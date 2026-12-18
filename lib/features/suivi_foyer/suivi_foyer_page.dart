@@ -20,6 +20,7 @@ import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
+import '../accueil_famille/enfant_de_l_adresse.dart';
 import '../pause_famille/entree_pause.dart';
 import '../point_seance/historique_seances.dart';
 import 'carte_messages_academie.dart';
@@ -63,36 +64,16 @@ class SuiviFoyerPage extends ConsumerStatefulWidget {
 }
 
 class _SuiviFoyerPageEtat extends ConsumerState<SuiviFoyerPage> {
-  bool _requeteLue = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_requeteLue) {
-      return;
-    }
-    _requeteLue = true;
-    // L'entree depuis la Classe (lot C) : `?eleve=&classe=`. Une demande,
-    // jamais une autorisation : un eleve inconnu du foyer est ignore par K1.
-    final String? eleve = parametreRequete(context, 'eleve');
-    final String? classe = parametreRequete(context, 'classe');
-    if (eleve == null && classe == null) {
-      return;
-    }
-    // Hors de la construction : un provider ne change pas pendant un build.
-    scheduleMicrotask(() {
-      if (!mounted) {
-        return;
-      }
-      if (eleve != null) {
-        ref.read(selectionEleveProvider.notifier).choisir(eleve);
-      }
-      if (classe != null) {
-        ref
-            .read(filtresSeancesProvider.notifier)
-            .poser(FiltresHistorique<StatutHistorique>(classeId: classe));
-      }
-    });
+  /// L'entree depuis la Classe (lot C) : `?eleve=&classe=`. Une demande,
+  /// jamais une autorisation : un eleve inconnu du foyer est ignore par K1.
+  /// H19-F (S1-08) : relue a CHAQUE ouverture de la page, plus seulement a la
+  /// premiere (`EnfantDeLAdresse` ; l'enfant, lui, y devient le choix).
+  void _surDemande(Map<String, String> parametres) {
+    final String? classe = parametres['classe'];
+    if (classe == null || classe.isEmpty) return;
+    ref
+        .read(filtresSeancesProvider.notifier)
+        .poser(FiltresHistorique<StatutHistorique>(classeId: classe));
   }
 
   @override
@@ -103,24 +84,28 @@ class _SuiviFoyerPageEtat extends ConsumerState<SuiviFoyerPage> {
     final FiltresHistorique<StatutHistorique> filtres = ref.watch(
       filtresSeancesProvider,
     );
-    return PageShell(
-      titre: t.historique.titre,
-      child: ColonneHistorique(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            EnteteHistorique(
-              segment: SegmentHistorique.seances,
-              maintenant: maintenant,
-            ),
-            Ecart.vLg,
-            _Corps(
-              maintenant: maintenant,
-              filtres: filtres,
-              onFiltres: ref.read(filtresSeancesProvider.notifier).poser,
-            ),
-          ],
+    return EnfantDeLAdresse(
+      chemin: Routes.tuteurSuivi,
+      surDemande: _surDemande,
+      builder: (BuildContext _, String? _) => PageShell(
+        titre: t.historique.titre,
+        child: ColonneHistorique(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              EnteteHistorique(
+                segment: SegmentHistorique.seances,
+                maintenant: maintenant,
+              ),
+              Ecart.vLg,
+              _Corps(
+                maintenant: maintenant,
+                filtres: filtres,
+                onFiltres: ref.read(filtresSeancesProvider.notifier).poser,
+              ),
+            ],
+          ),
         ),
       ),
     );

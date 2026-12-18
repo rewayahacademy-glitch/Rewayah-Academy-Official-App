@@ -247,10 +247,9 @@ import '../../features/foyer/fiche/inscription_page.dart';
 import '../../features/foyer/fiche/interface_page.dart';
 import '../../features/foyer/fiche/mouvements_page.dart';
 import '../../features/foyer/fiche_eleve_page.dart';
-import '../../features/foyer/finances_foyer.dart' show financesFoyerProvider;
 import '../../features/foyer/foyer_page.dart';
-import '../../features/foyer/invitation_conjoint.dart';
 import '../../features/foyer/nos_prix_page.dart';
+import '../../features/foyer/recharge_selon_espace.dart';
 import '../../features/foyer/routes_n2_foyer_adulte.dart';
 import '../../features/inscription/associe_page.dart';
 import '../../features/inscription/etapes/genre_etape.dart';
@@ -324,7 +323,6 @@ import '../communications/moderation.dart' show moderationOuverteProvider;
 import '../config/env.dart';
 import '../domain/enums.dart';
 import '../dossier/resignature_contrat.dart';
-import '../finance/montant.dart';
 import '../foyer/selection_eleve.dart' show selectionEleveProvider;
 import '../fraicheur/avis_ephemere.dart';
 import '../fraicheur/relecture_page.dart';
@@ -1574,56 +1572,16 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       ),
                     ),
                   ),
+                  // H19-F (S1-02) : la recharge et son resultat, la meme
+                  // page que dans l'espace de l'eleve adulte
+                  // (`recharge_selon_espace.dart`) ; ici, l'espace de la
+                  // famille.
                   GoRouteSure(
                     path: 'recharge',
                     pageBuilder: glissee(
-                      (GoRouterState etat) => Builder(
-                        builder: (BuildContext context) => RechargeFoyerPage(
-                          // Une autre selection (« Reessayer » apres un
-                          // echec, FI-8, `&reprise=`) ouvre une recharge
-                          // neuve. Sous le resultat, l'adresse garde les
-                          // memes parametres (plus `commande`, ignore ici) :
-                          // la page et sa commande restent, et le retour du
-                          // navigateur montre « Suivre le paiement », jamais
-                          // un second « Payer » (revue FI-8).
-                          key: ValueKey<String>(
-                            Routes.identiteRecharge(etat.uri.queryParameters),
-                          ),
-                          preselection: <String>{
-                            for (final String id
-                                in (etat.uri.queryParameters['profils'] ?? '')
-                                    .split(','))
-                              if (id.isNotEmpty) id,
-                          },
-                          montantsInitiaux: Routes.montantsDe(
-                            etat.uri.queryParameters['montants'],
-                          ),
-                          // L'abandon ramene d'ou la recharge est partie :
-                          // Compte > Paiements (`?depuis=compte`) ou le Foyer.
-                          onAbandon: () => GoRouter.of(context).go(
-                            etat.uri.queryParameters['depuis'] ==
-                                    Routes.origineCompte
-                                ? Routes.compteTuteurSousPage('paiements')
-                                : Routes.tuteurFoyer,
-                          ),
-                          // Apres le paiement, le Foyer relit ses finances
-                          // (soldes, etats) au lieu de montrer les anciennes.
-                          onTerminee: () {
-                            ProviderScope.containerOf(
-                              context,
-                              listen: false,
-                            ).invalidate(financesFoyerProvider);
-                            GoRouter.of(context).go(Routes.tuteurFoyer);
-                          },
-                          // Le paiement rend une commande : son resultat
-                          // (FI-8), qui relit l'etat, jamais un succes local.
-                          onPaye: (String commande) => GoRouter.of(context).go(
-                            Routes.resultatRechargePour(
-                              commande,
-                              recharge: etat.uri.queryParameters,
-                            ),
-                          ),
-                        ),
+                      (GoRouterState etat) => RechargeSelonEspace(
+                        etat: etat,
+                        espace: EspaceRecharge.famille,
                       ),
                     ),
                     routes: <RouteBase>[
@@ -1631,31 +1589,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       GoRouteSure(
                         path: 'result',
                         pageBuilder: glissee(
-                          (GoRouterState etat) => Builder(
-                            builder: (BuildContext context) =>
-                                ResultatRechargePage(
-                                  commandeId:
-                                      etat.uri.queryParameters['commande'] ??
-                                      '',
-                                  // Retour au Foyer : ses finances sont
-                                  // relues, jamais les soldes d'avant.
-                                  onRevenir: () {
-                                    ProviderScope.containerOf(
-                                      context,
-                                      listen: false,
-                                    ).invalidate(financesFoyerProvider);
-                                    GoRouter.of(context).go(Routes.tuteurFoyer);
-                                  },
-                                  onReprendre: (Map<String, Montant> m) =>
-                                      GoRouter.of(context).go(
-                                        Routes.rechargeReprise(
-                                          m,
-                                          commande: etat
-                                              .uri
-                                              .queryParameters['commande'],
-                                        ),
-                                      ),
-                                ),
+                          (GoRouterState etat) => ResultatRechargeSelonEspace(
+                            etat: etat,
+                            espace: EspaceRecharge.famille,
                           ),
                         ),
                       ),
