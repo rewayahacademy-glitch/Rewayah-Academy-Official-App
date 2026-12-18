@@ -12,7 +12,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
-    show FutureProviderFamily, ProviderOrFamily;
+    show FutureProviderFamily, ProviderFamily, ProviderOrFamily;
 
 import '../../core/domain/enums.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
@@ -88,7 +88,9 @@ class EnseignantVitrine {
 }
 
 /// Le parcours coranique declare a la candidature (codes du questionnaire,
-/// jamais une note ni un avis).
+/// jamais une note ni un avis). H21 : la langue maternelle, les ages des
+/// eleves et l'experience des debutants s'y ajoutent, pour la fiche ecrite a
+/// la premiere personne ; le serveur ne rend que des codes connus.
 @immutable
 class ParcoursDeclare {
   /// Cree le parcours.
@@ -97,6 +99,9 @@ class ParcoursDeclare {
     this.lecture,
     this.riwayat = const <String>[],
     this.ijaza,
+    this.langueMaternelle,
+    this.publics = const <String>[],
+    this.debutants,
   });
 
   /// Lit le parcours du serveur.
@@ -107,6 +112,9 @@ class ParcoursDeclare {
       lecture: _texte(j['lecture']),
       riwayat: _codes(j['riwayat']),
       ijaza: _texte(j['ijaza']),
+      langueMaternelle: _texte(j['langue_maternelle']),
+      publics: _codes(j['publics']),
+      debutants: _texte(j['debutants']),
     );
   }
 
@@ -122,16 +130,29 @@ class ParcoursDeclare {
   /// `ijazaPresentable` : `oui`, `pret_test` ou `non`.
   final String? ijaza;
 
+  /// `langueMaternelle` : un code de langue (`ar`, `ha`...), jamais « autre »
+  /// ni un texte libre (le serveur les ecarte).
+  final String? langueMaternelle;
+
+  /// `publics` : les tranches d'age (`6_9`, `10_13`, `14_17`, `adultes`).
+  final List<String> publics;
+
+  /// `experienceDebutants` : `oui` ou `non`.
+  final String? debutants;
+
   /// Vrai quand rien n'a ete declare.
   bool get vide =>
       memorisation == null &&
       lecture == null &&
       riwayat.isEmpty &&
-      ijaza == null;
+      ijaza == null &&
+      langueMaternelle == null &&
+      publics.isEmpty &&
+      debutants == null;
 }
 
-/// La fiche d'une personne : la ligne, plus le fuseau (le pays), le mot de
-/// presentation et le parcours declare.
+/// La fiche d'une personne : la ligne, plus le fuseau (le pays), la bio et le
+/// parcours declare.
 @immutable
 class FicheEnseignantVitrine {
   /// Cree la fiche.
@@ -139,17 +160,25 @@ class FicheEnseignantVitrine {
     required this.personne,
     this.fuseau,
     this.mot,
+    this.bioEcrite = false,
     this.parcours = const ParcoursDeclare(),
   });
 
-  /// Lit la fiche du serveur.
-  factory FicheEnseignantVitrine.depuisJson(Map<String, Object?> j) =>
-      FicheEnseignantVitrine(
-        personne: EnseignantVitrine.depuisJson(j),
-        fuseau: _texte(j['fuseau']),
-        mot: _texte(j['mot']),
-        parcours: ParcoursDeclare.depuisJson(j['parcours']),
-      );
+  /// Lit la fiche du serveur. Un serveur d'avant H21 ne rend pas
+  /// `bio_ecrite` : un mot present y est alors une bio (l'ecran ne la remplace
+  /// jamais par le texte de l'academie, quel que soit l'ordre de livraison).
+  factory FicheEnseignantVitrine.depuisJson(Map<String, Object?> j) {
+    final String? mot = _texte(j['mot']);
+    return FicheEnseignantVitrine(
+      personne: EnseignantVitrine.depuisJson(j),
+      fuseau: _texte(j['fuseau']),
+      mot: mot,
+      bioEcrite: j.containsKey('bio_ecrite')
+          ? j['bio_ecrite'] == true
+          : mot != null,
+      parcours: ParcoursDeclare.depuisJson(j['parcours']),
+    );
+  }
 
   /// La personne.
   final EnseignantVitrine personne;
@@ -157,11 +186,18 @@ class FicheEnseignantVitrine {
   /// Le fuseau IANA, ou `null`.
   final String? fuseau;
 
-  /// Le mot de presentation, tel que la personne l'a ecrit.
+  /// La bio, telle que la personne l'a ecrite, ou `null`.
   final String? mot;
+
+  /// Vrai quand la personne a ecrit sa bio (le serveur le dit : H21). Faux :
+  /// la fiche montre le texte de l'academie, ecrit a partir des reponses.
+  final bool bioEcrite;
 
   /// Le parcours coranique declare.
   final ParcoursDeclare parcours;
+
+  /// La bio a montrer, ou `null` quand la personne n'en a pas ecrit.
+  String? get bio => bioEcrite ? mot : null;
 }
 
 /// Les valeurs que les menus de filtre proposent : celles presentes dans la
@@ -320,6 +356,29 @@ final Provider<bool> peutOuvrirNosEnseignantsProvider = Provider<bool>((
           s.role == AppRole.student ||
           s.role == AppRole.admin);
 }, dependencies: <ProviderOrFamily>[sessionProvider]);
+
+/// La personne connectee peut-elle ouvrir la fiche [id] ? Qui peut ouvrir la
+/// page, et l'enseignant accepte pour sa propre fiche (H21 : « Voir ma
+/// fiche », depuis sa bio). C'est la regle du serveur
+/// (`nos_enseignants_fiche`, migration 20261220010000) ; la barriere reste le
+/// serveur.
+final ProviderFamily<bool, String> peutOuvrirFicheVitrineProvider =
+    Provider.family<bool, String>(
+      (Ref ref, String id) {
+        if (ref.watch(peutOuvrirNosEnseignantsProvider)) return true;
+        final SessionState s = ref.watch(sessionProvider);
+        return s.observation == null &&
+            s.role == AppRole.teacher &&
+            (s.accountStatus == AccountStatus.active ||
+                s.accountStatus == AccountStatus.provisionalActive) &&
+            id.isNotEmpty &&
+            s.profileId == id;
+      },
+      dependencies: <ProviderOrFamily>[
+        sessionProvider,
+        peutOuvrirNosEnseignantsProvider,
+      ],
+    );
 
 /// Les valeurs des filtres, lues une fois a l'ouverture.
 final FutureProvider<ValeursFiltresVitrine> filtresVitrineProvider =

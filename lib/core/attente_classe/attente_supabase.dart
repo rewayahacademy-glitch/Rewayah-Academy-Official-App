@@ -67,16 +67,28 @@ class PresentationEnseignantSupabase implements PortPresentationEnseignant {
     String? paysOrigine,
     String? paysResidence,
     String? mot,
-  }) => _client.rpc<void>(
-    'regler_presentation_aux_familles',
-    params: <String, dynamic>{
-      'p_montre': montre,
-      'p_pays_origine': paysOrigine,
-      'p_pays_residence': paysResidence,
-      'p_mot': mot,
-    },
-  );
+  }) async {
+    try {
+      await _client.rpc<void>(
+        'regler_presentation_aux_familles',
+        params: <String, dynamic>{
+          'p_montre': montre,
+          'p_pays_origine': paysOrigine,
+          'p_pays_residence': paysResidence,
+          'p_mot': mot,
+        },
+      );
+    } on PostgrestException catch (e) {
+      // H21 : la bio contient un telephone, un courriel ou un lien ; le
+      // serveur n'a rien ecrit, l'ecran dit pourquoi.
+      if (e.code == codeBioRefusee) throw const BioRefusee();
+      rethrow;
+    }
+  }
 }
+
+/// Le code d'erreur du serveur pour une bio refusee (H21).
+const String codeBioRefusee = 'RWBIO';
 
 /// Projection pure de `suivi_attente_foyer()`. Toute ligne invalide leve une
 /// [FormatException] : l'ecran dit alors que la lecture a echoue, il ne
