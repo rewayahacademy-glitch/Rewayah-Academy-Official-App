@@ -30,7 +30,8 @@ Migration `supabase/migrations/20261219700000_h20_ville_pays.sql`, **non install
    candidature avec ce fuseau. Sans cela, « Corriger ma ville » n'aurait pas corrigé les heures lues par la direction.
    Il n'écrit qu'au geste de la personne, jamais dans la migration. Le brief ne le nommait pas : décision prise selon
    la règle 8 (intérêt évident de la personne), à confirmer par le pilote.
-6. **La suite complète `flutter test` : voir le §6.** Le résultat y est écrit tel qu'il est sorti.
+6. **La suite complète `flutter test` n'a pas tourné jusqu'au bout sur la machine de l'agent** ; elle est verte dans la
+   CI (six lots) à la tête `6f984ce6f7`. Un arrêt de 148 tests, non reproduit, est expliqué au §6.
 7. **Le scénario SQL n'est pas ajouté à `ci.yml`.** Il est rejoué ici sur un Postgres nu (§5).
 8. **La liste « Villes à vérifier » de la direction (Comptes) n'est pas touchée.** Elle compare le pays libre du profil
    de l'enseignant, que la ville réécrit déjà depuis le 23/11 : elle ne voit pas cet écart. H20 lit le pays déclaré
@@ -155,7 +156,20 @@ seul côté, aucune boîte au milieu de l'écran.
 
 ## 6. Suite complète
 
-Résultat écrit au §6 bis à la fin de la session.
+- **Sur la machine de l'agent, la suite complète n'a pas tourné jusqu'au bout** (plus de 2 000 fichiers de tests,
+  machine partagée avec d'autres agents) : lancée puis arrêtée par l'agent vers 2 250 tests, sans échec relevé
+  jusque-là.
+- **Dans la CI, la suite complète a tourné en six lots** sur la tête `6f984ce6f7` (avant la fusion de H19-F) : les six
+  lots sont verts, comme « Migrations applicables (Postgres 17) », « Flutter (build web) » et « Captures R3 ». La tête
+  de la fusion est à relire dans la PR.
+- **Suites ciblées, ensemble** (`test/features/candidature`, `test/features/admin_candidature`, `test/core/lieu`,
+  `test/features/ville`, `test/features/journee`, `test/features/journee_test.dart`, `test/tool/garde_fous_test.dart`) :
+  1 358 réussis, 235 sautés (captures sans `CAPTURE_DIR`), aucun échec ; avant et après la fusion de H19-F.
+- **Un arrêt non expliqué, non reproduit.** Un premier passage des mêmes suites, plus tôt dans la session, s'est arrêté
+  sur 148 tests « did not complete » dans cinq fichiers de `candidature` et `admin_candidature`. Aucun test n'avait
+  échoué sur une vérification : c'est le processus de test qui s'est arrêté. Chacun des cinq fichiers, seul, passe
+  (16, 62, 44, 56 et 157 tests), et les deux passages suivants de toutes les suites ensemble passent. La cause n'est
+  pas prouvée (machine chargée, vraisemblablement).
 
 ## 7. Captures, PR, fichiers
 
