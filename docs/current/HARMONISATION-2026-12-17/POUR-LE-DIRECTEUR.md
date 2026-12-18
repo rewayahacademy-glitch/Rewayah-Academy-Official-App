@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 11 h (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 11 h 15 (heure de Paris).
 
 ---
 
@@ -63,6 +63,21 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   l'application installée, la même page propose de recevoir les notifications. Sur téléphone et tablette, une ligne
   discrète « Installer l'application sur ce téléphone » apparaît sur l'accueil du candidat, de la famille, de l'élève
   adulte et de l'enseignant ; elle disparaît dès que l'application est installée.
+- **Courriels de secours (11 h).** Un enseignant de l'équipe dont le téléphone ne reçoit pas les notifications reçoit
+  maintenant l'alerte de remplacement par courriel, avec un bouton pour installer l'application et activer les
+  notifications. Dès que son téléphone les reçoit, ces courriels s'arrêtent. Même chose pour vous, pour un incident
+  pendant un cours. Aujourd'hui, cela concerne 4 enseignants sur 5, et vous. Les candidats ne reçoivent jamais ces
+  alertes. Les messages à beaucoup de monde restent sans courriel : au-delà de 50 personnes pour une même alerte,
+  aucun courriel de plus ne part.
+- **Le lien pour installer l'application est dans les courriels.** Le candidat le trouve dans « candidature reçue » et
+  dans l'invitation à l'entretien ; la famille et l'élève dans la bienvenue, la classe prête, l'inscription, « tout est
+  prêt » et le rappel du premier cours ; l'enseignant dans son accueil dans l'équipe et quand une classe ou un élève
+  lui est confié.
+- **Deux courriels de moins.** L'appel « J'accepte » d'un remplacement partait par courriel à tous les enseignants, même
+  à ceux qui le recevaient déjà sur leur téléphone : il suit maintenant la règle ci-dessus. « Le remplacement est
+  attribué » ne part plus par courriel ; il reste sur le téléphone et dans la cloche. Les familles ne recevaient ce
+  courriel que si le cours n'avait pas commencé (aucun cas en 30 jours), avec un texte écrit pour les enseignants ;
+  elles le gardent dans la cloche.
 
 ## 2. Ce que je vous demande d'essayer
 
@@ -101,6 +116,10 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
    l'application sur ce téléphone ». Suivez les quatre gestes. Ouvrez ensuite Rewayah depuis sa nouvelle icône, touchez
    « Recevoir les notifications sur cet appareil », puis « Recevoir une notification d'essai » (geste 3). Si la
    notification arrive, la réparation pour iPhone est prouvée.
+14. **Le courriel de secours.** Pendant l'essai 2, un compte d'enseignant de test qui n'a pas activé les notifications
+   doit recevoir le courriel « Un remplacement se prépare », avec une phrase qui dit pourquoi il arrive par courriel et
+   un bouton pour installer l'application. Un compte dont le téléphone reçoit les notifications ne doit rien recevoir
+   par courriel.
 
 ## 3. La faille du remplacement : ce que j'ai fait
 
@@ -161,17 +180,15 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
 ## 6. En cours ce matin
 
 - **Notifications : très peu de gens les reçoivent.** Aujourd'hui, 2 appareils seulement sont abonnés dans toute
-  l'école (deux enseignants). La réparation pour iPhone est en place (point 1) ; reste à faire installer
-  l'application par le plus grand nombre (ci-dessous).
-- **Installer l'application, la suite.** La page et les lignes sur les accueils sont en place (point 1, geste 13).
-  Restent : un code à viser avec l'appareil photo du téléphone quand la page est ouverte sur un ordinateur (sur
-  iPhone, l'appareil photo ouvre Safari, le seul navigateur qui permet l'installation) ; une ligne pour les
-  candidats qui remplissent leur dossier sur ordinateur ; le lien dans les courriels.
-- **Le remplacement ne dépendra plus de la seule notification sur le téléphone.** Aujourd'hui, 2 enseignants sur 5
-  seulement la reçoivent. J'ai décidé : un enseignant de l'équipe (jamais un candidat) qui ne reçoit pas les
-  notifications sur son téléphone recevra l'alerte de remplacement par courriel, avec le lien pour installer
-  l'application ; dès que son téléphone les reçoit, les courriels s'arrêtent. Même règle pour vous, pour les incidents
-  pendant un cours. Les messages à beaucoup de monde restent sans courriel.
+  l'école, chez deux enseignants. L'un est un Android, qui les reçoit. L'autre est le seul iPhone abonné : Apple a
+  refusé ses trois derniers envois, tous partis avant la réparation de ce matin. La preuve viendra de la prochaine
+  alerte envoyée à cet enseignant, ou de votre essai (geste 13). En attendant, il reçoit les courriels de secours.
+- **Installer l'application, la suite.** La page, les lignes sur les accueils et le lien dans les courriels sont en
+  place (point 1). Restent : un code à viser avec l'appareil photo du téléphone quand la page est ouverte sur un
+  ordinateur (sur iPhone, l'appareil photo ouvre Safari, le seul navigateur qui permet l'installation) ; une ligne
+  pour les candidats qui remplissent leur dossier sur ordinateur ; la question des notifications posée au bon moment
+  (première classe d'un enseignant, première classe d'un enfant) ; une ligne « notifications sur ce téléphone » dans
+  le Compte. Tout cela est en vérification.
 - Votre tableau de bord : la case « Dossiers à valider » compte encore des candidats déjà comptés plus haut. Ce sera
   corrigé ensuite.
 - Les autres boutons : il en reste 26 qui ne montrent encore rien pendant qu'ils attendent, surtout dans la salle de
