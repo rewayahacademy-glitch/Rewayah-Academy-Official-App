@@ -14435,17 +14435,17 @@ class _Traductions$installer$iosAutre$ar extends Traductions$installer$iosAutre$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get phrase => 'على iPhone وiPad، تُثبَّت رواية من Safari. هذه الصفحة مفتوحة في مكان آخر (متصفح آخر، Gmail، WhatsApp…): افتحها في Safari.';
+	@override String get phrase => 'على iPhone وiPad، تُثبَّت رواية من Safari. هذه الصفحة مفتوحة في مكان آخر (متصفح آخر، جيميل، واتساب…): افتحها في Safari.';
 	@override String get etape1 => '1. انسخ رابط هذه الصفحة';
 	@override String get etape1Detail => 'الزر أعلاه ينسخه لك.';
 	@override String get etape2 => '2. افتح Safari والصق الرابط';
 	@override String get etape2Detail => 'المس شريط العنوان، والصق الرابط، ثم افتحه.';
 	@override String get etape3 => '3. اتبع الخطوات التي تظهر';
 	@override String get etape3Detail => '«مشاركة»، ثم «إضافة إلى الشاشة الرئيسية»: الصفحة ترشدك.';
-	@override String get raccourci => 'في بعض التطبيقات (Gmail، WhatsApp، Instagram) تقترح القائمة أيضًا «فتح في Safari»: وهو الأقصر.';
+	@override String get raccourci => 'في بعض التطبيقات (جيميل، واتساب، إنستغرام) تقترح القائمة أيضًا «فتح في Safari»: وهو الأقصر.';
 	@override String get copier => 'نسخ رابط هذه الصفحة';
 	@override String get copie => 'تم نسخ الرابط. الصقه في Safari.';
-	@override String copieEchec({required Object lien}) => 'تعذّر نسخ الرابط. اكتبه في Safari: ${lien}';
+	@override String copieEchec({required Object lien}) => 'تعذّر نسخ الرابط. اكتبه في Safari: ⁨${lien}⁩';
 }
 
 // Path: installer.menu
@@ -14461,8 +14461,8 @@ class _Traductions$installer$menu$ar extends Traductions$installer$menu$fr {
 	@override String get etape2Detail => 'أو «إضافة إلى الشاشة الرئيسية»، بحسب المتصفح.';
 	@override String get etape3 => '3. افتح رواية من أيقونتها';
 	@override String get etape3Detail => 'على الشاشة الرئيسية، كتطبيق. سيقترح عليك بعد ذلك تلقي الإشعارات.';
-	@override String get integre => 'هل الصفحة مفتوحة داخل تطبيق (Gmail، WhatsApp، Instagram)؟ افتحها أولًا في Chrome: القائمة، ثم «فتح في Chrome».';
-	@override String get ordinateur => 'على الحاسوب لا حاجة إلى شيء: تصل الإشعارات أيضًا في المتصفح. لتحصل على رواية في نافذتها الخاصة، تقترح قائمة المتصفح «تثبيت» (Chrome، Edge) أو «إضافة إلى Dock» (Safari).';
+	@override String get integre => 'هل الصفحة مفتوحة داخل تطبيق (جيميل، واتساب، إنستغرام)؟ افتحها أولًا في Chrome: القائمة، ثم «فتح في Chrome».';
+	@override String get ordinateur => 'على الحاسوب لا حاجة إلى شيء: تصل الإشعارات أيضًا في المتصفح. لتحصل على رواية في نافذتها الخاصة، تقترح قائمة المتصفح «تثبيت» (Chrome، إيدج)، ويضيفها Safari إلى شريط التطبيقات من قائمة «ملف».';
 	@override String get telephone => 'لتثبيتها على هاتفك، افتح هذا الرابط عليه:';
 }
 
@@ -53489,17 +53489,17 @@ extension on TraductionsAr {
 			'installer.ios.etape4' => '4. افتح رواية من أيقونتها',
 			'installer.ios.etape4Detail' => 'سجّل الدخول مرة واحدة: على iPhone لا يحتفظ التطبيق المثبّت بتسجيل دخولك في Safari. سيقترح عليك بعد ذلك تلقي الإشعارات.',
 			'installer.ios.introuvable' => 'لا ترى «إضافة إلى الشاشة الرئيسية»؟ ربما الصفحة مفتوحة داخل تطبيق آخر: المس أيقونة Safari (البوصلة) أو «فتح في Safari»، ثم ابدأ من الخطوة 1.',
-			'installer.iosAutre.phrase' => 'على iPhone وiPad، تُثبَّت رواية من Safari. هذه الصفحة مفتوحة في مكان آخر (متصفح آخر، Gmail، WhatsApp…): افتحها في Safari.',
+			'installer.iosAutre.phrase' => 'على iPhone وiPad، تُثبَّت رواية من Safari. هذه الصفحة مفتوحة في مكان آخر (متصفح آخر، جيميل، واتساب…): افتحها في Safari.',
 			'installer.iosAutre.etape1' => '1. انسخ رابط هذه الصفحة',
 			'installer.iosAutre.etape1Detail' => 'الزر أعلاه ينسخه لك.',
 			'installer.iosAutre.etape2' => '2. افتح Safari والصق الرابط',
 			'installer.iosAutre.etape2Detail' => 'المس شريط العنوان، والصق الرابط، ثم افتحه.',
 			'installer.iosAutre.etape3' => '3. اتبع الخطوات التي تظهر',
 			'installer.iosAutre.etape3Detail' => '«مشاركة»، ثم «إضافة إلى الشاشة الرئيسية»: الصفحة ترشدك.',
-			'installer.iosAutre.raccourci' => 'في بعض التطبيقات (Gmail، WhatsApp، Instagram) تقترح القائمة أيضًا «فتح في Safari»: وهو الأقصر.',
+			'installer.iosAutre.raccourci' => 'في بعض التطبيقات (جيميل، واتساب، إنستغرام) تقترح القائمة أيضًا «فتح في Safari»: وهو الأقصر.',
 			'installer.iosAutre.copier' => 'نسخ رابط هذه الصفحة',
 			'installer.iosAutre.copie' => 'تم نسخ الرابط. الصقه في Safari.',
-			'installer.iosAutre.copieEchec' => ({required Object lien}) => 'تعذّر نسخ الرابط. اكتبه في Safari: ${lien}',
+			'installer.iosAutre.copieEchec' => ({required Object lien}) => 'تعذّر نسخ الرابط. اكتبه في Safari: ⁨${lien}⁩',
 			'installer.menu.etape1' => '1. افتح قائمة المتصفح',
 			'installer.menu.etape1Detail' => 'النقاط الثلاث، أعلى الشاشة أو أسفلها.',
 			'installer.menu.etape2' => '2. المس «تثبيت التطبيق»',
@@ -53508,8 +53508,8 @@ extension on TraductionsAr {
 			'installer.menu.etape2Detail' => 'أو «إضافة إلى الشاشة الرئيسية»، بحسب المتصفح.',
 			'installer.menu.etape3' => '3. افتح رواية من أيقونتها',
 			'installer.menu.etape3Detail' => 'على الشاشة الرئيسية، كتطبيق. سيقترح عليك بعد ذلك تلقي الإشعارات.',
-			'installer.menu.integre' => 'هل الصفحة مفتوحة داخل تطبيق (Gmail، WhatsApp، Instagram)؟ افتحها أولًا في Chrome: القائمة، ثم «فتح في Chrome».',
-			'installer.menu.ordinateur' => 'على الحاسوب لا حاجة إلى شيء: تصل الإشعارات أيضًا في المتصفح. لتحصل على رواية في نافذتها الخاصة، تقترح قائمة المتصفح «تثبيت» (Chrome، Edge) أو «إضافة إلى Dock» (Safari).',
+			'installer.menu.integre' => 'هل الصفحة مفتوحة داخل تطبيق (جيميل، واتساب، إنستغرام)؟ افتحها أولًا في Chrome: القائمة، ثم «فتح في Chrome».',
+			'installer.menu.ordinateur' => 'على الحاسوب لا حاجة إلى شيء: تصل الإشعارات أيضًا في المتصفح. لتحصل على رواية في نافذتها الخاصة، تقترح قائمة المتصفح «تثبيت» (Chrome، إيدج)، ويضيفها Safari إلى شريط التطبيقات من قائمة «ملف».',
 			'installer.menu.telephone' => 'لتثبيتها على هاتفك، افتح هذا الرابط عليه:',
 			'installer.notifications.connexion' => 'سجّل الدخول في التطبيق: سيقترح عليك بعد ذلك تلقي تنبيهات دروسك.',
 			'installer.notifications.versEspace' => 'الذهاب إلى مساحتي',
