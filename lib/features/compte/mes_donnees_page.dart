@@ -514,6 +514,9 @@ class _CarteSuppression extends StatelessWidget {
           LienFleche(
             key: MesDonneesPage.annulerKey,
             libelle: s.annuler,
+            // H11-SUITE : la demande attend le serveur (compte, sensible) :
+            // l'anneau a la place de la fleche, aucun second envoi.
+            enCours: enCours,
             onPress: onAnnuler,
           ),
         ] else ...<Widget>[
@@ -530,6 +533,9 @@ class _CarteSuppression extends StatelessWidget {
           LienFleche(
             key: MesDonneesPage.demanderKey,
             libelle: s.demander,
+            // H11-SUITE : la demande attend le serveur (compte, sensible) :
+            // l'anneau a la place de la fleche, aucun second envoi.
+            enCours: enCours,
             onPress: onDemander,
           ),
         ],

@@ -522,6 +522,7 @@ class _EtatFeuillePrevenir extends ConsumerState<FeuillePrevenir> {
           key: FeuillePrevenir.cleEnregistrerReglage,
           libelle: f.reglage.enregistrer,
           alignerEnFin: true,
+          enCours: _reglageEnCours,
           onPress: _enregistrerReglage,
         ),
         if (retour != null) ...<Widget>[

@@ -40,6 +40,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/accessibilite/texte_agrandi.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/communications/port_brouillons.dart';
+import '../../core/fluidite/action_anticipee.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
@@ -299,22 +301,38 @@ class _TableauAujourdhuiState extends ConsumerState<TableauAujourdhui> {
     widget.onOuvrir(destination);
   }
 
+  /// H11-SUITE (DECISION-FLUIDITE §1, geste instantane, comme la cloche) :
+  /// la ligne se montre lue tout de suite, puis la lecture part par l'outil
+  /// commun. Si le serveur ne la confirme pas, la ligne redevient « non lue »
+  /// et l'avis en haut le dit, meme si le Studio a ete quitte.
   Future<void> _marquerLu(ActiviteStudio activite) async {
-    try {
-      await ref.read(portActiviteStudioProvider).marquerLu(activite.id);
-    } on Object {
-      // Le badge reste « non lu » : rien n'est affirme sans accuse.
-      return;
+    final PortActiviteStudio port = ref.read(portActiviteStudioProvider);
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    void poser({required bool lue}) {
+      final List<ActiviteStudio>? liste = _activites.value;
+      if (liste == null || !mounted) return;
+      setState(() {
+        _activites = AsyncValue<List<ActiviteStudio>>.data(<ActiviteStudio>[
+          for (final ActiviteStudio a in liste)
+            a.id != activite.id
+                ? a
+                : lue
+                ? a.marqueeLue()
+                : activite,
+        ]);
+      });
     }
-    if (!mounted) return;
-    final List<ActiviteStudio>? liste = _activites.value;
-    if (liste == null) return;
-    setState(() {
-      _activites = AsyncValue<List<ActiviteStudio>>.data(<ActiviteStudio>[
-        for (final ActiviteStudio a in liste)
-          a.id == activite.id ? a.marqueeLue() : a,
-      ]);
-    });
+
+    final ActionAnticipee action = ActionAnticipee(
+      nature: NatureAction.instantanee,
+      cle: activite.id,
+      envoi: port.marquerLu,
+      annuler: () => poser(lue: false),
+    );
+    poser(lue: true);
+    final bool lue = await action.tenter();
+    action.dispose();
+    if (!lue) avis.echec(t.notifications.lectureNonConfirmee);
   }
 
   @override

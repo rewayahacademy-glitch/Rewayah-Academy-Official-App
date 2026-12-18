@@ -102,6 +102,10 @@ class _InvitationsPageState extends ConsumerState<InvitationsPage> {
   final TextEditingController _email = TextEditingController();
   RoleInvite? _role;
   bool _envoi = false;
+
+  /// H11-SUITE : le code de l'invitation dont le retrait attend le serveur ;
+  /// son bouton montre l'anneau, un second appui n'envoie rien.
+  String? _revocation;
   String? _erreur;
   String? _succes;
 
@@ -199,7 +203,8 @@ class _InvitationsPageState extends ConsumerState<InvitationsPage> {
       consequence: r.revoquerConsequence,
       libelleConfirmer: r.revoquer,
     );
-    if (!oui || !mounted) return;
+    if (!oui || !mounted || _revocation != null) return;
+    setState(() => _revocation = i.code);
     try {
       await port.revoquer(i.code);
       if (mounted) setState(() => _erreur = null);
@@ -213,6 +218,8 @@ class _InvitationsPageState extends ConsumerState<InvitationsPage> {
       }
     } on Object {
       if (mounted) setState(() => _erreur = r.revoquerEchec);
+    } finally {
+      if (mounted) setState(() => _revocation = null);
     }
     ref.invalidate(_liste(role));
   }
@@ -475,6 +482,7 @@ class _InvitationsPageState extends ConsumerState<InvitationsPage> {
               libelleSemantique: r.revoquerPour(email: i.email),
               niveau: NiveauAction.destructive,
               pleineLargeur: false,
+              enCours: _revocation == i.code,
               onPress: () => unawaited(_revoquer(port, role, i)),
             )
           : null,

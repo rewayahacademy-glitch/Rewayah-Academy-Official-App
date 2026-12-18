@@ -113,6 +113,11 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
   final String _clePrise = const Uuid().v4();
   bool _priseEnCours = false;
 
+  /// H11-SUITE : « Placer dans la classe choisie » attend le serveur (une
+  /// inscription) : son bouton ou son lien montre l'anneau, et un second
+  /// toucher n'envoie rien.
+  bool _placementEnCours = false;
+
   /// Vrai quand la prise en charge n'a pas repondu a temps (§2 : « Resultat
   /// inconnu », avec « Verifier la demande »).
   bool _priseInconnue = false;
@@ -179,6 +184,8 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
   }
 
   Future<void> _placer(LigneDemandeCreneau l) async {
+    if (_placementEnCours) return;
+    setState(() => _placementEnCours = true);
     try {
       await ref
           .read(portVitrineDirectionProvider)
@@ -186,6 +193,8 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
       _apresGeste(t.cy.placer.fait);
     } on Object catch (e) {
       _apresEchec(e);
+    } finally {
+      if (mounted) setState(() => _placementEnCours = false);
     }
   }
 
@@ -751,6 +760,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
         LienFleche(
           key: const ValueKey<String>('cy-detail-placer'),
           libelle: a.placer,
+          enCours: _placementEnCours,
           onPress: () => unawaited(_placer(l)),
         ),
       if (principal != _GestePrincipal.proposer && d.peut('contre_proposer'))
@@ -838,7 +848,11 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
             // sa largeur (K-56).
             ActionPrincipale(
               key: ValueKey<String>('cy-detail-principal-${principal.name}'),
-              enCours: principal == _GestePrincipal.prendre && _priseEnCours,
+              enCours: switch (principal) {
+                _GestePrincipal.prendre => _priseEnCours,
+                _GestePrincipal.placer => _placementEnCours,
+                _ => false,
+              },
               libelle: switch (principal) {
                 _GestePrincipal.prendre => a.prendre,
                 _GestePrincipal.creer => t.cy.creneau.creer,
