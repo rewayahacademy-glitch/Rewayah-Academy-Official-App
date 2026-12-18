@@ -53720,8 +53720,6 @@ extension on TraductionsAr {
 			'suiviPedagogique.matiereSecondaire' => 'المادة الثانوية',
 			'suiviPedagogique.depuis' => 'في هذه المرحلة منذ',
 			'suiviPedagogique.dateJour' => ({required Object numero, required Object mois, required Object annee}) => '⁨${numero}⁩ ⁨${mois}⁩ ⁨${annee}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'suiviPedagogique.dureePrevue' => 'مدة المرحلة',
 			'suiviPedagogique.chemin' => ({required Object niveau}) => '⁨${niveau}⁩، مرحلة بعد مرحلة',
 			'suiviPedagogique.dureesEtape' => ({required Object prevue, required Object limite}) => 'عدد الأسابيع المقررة: ⁨${prevue}⁩، والحد الأقصى: ⁨${limite}⁩',
@@ -54236,8 +54234,6 @@ extension on TraductionsAr {
 			'motifs.affectationEnseignant.direction' => 'اختيار الإدارة',
 			'motifs.reglagesClasses.direction' => 'قرار الإدارة',
 			'motifs.reglagesClasses.manque' => 'عدد المعلمين من جنس واحد غير كافٍ',
-			_ => null,
-		} ?? switch (path) {
 			'motifs.reglagesClasses.essai' => 'تجربة لمدة',
 			'motifs.reglagesClasses.retour' => 'العودة إلى الإعداد السابق',
 			'identiteProfil.age' => ({required Object n}) => '⁨${n}⁩ سنة',
@@ -54752,8 +54748,6 @@ extension on TraductionsAr {
 			'ge.vitrine.apercu.fuseau' => ({required Object fuseau}) => 'الساعات المعروضة: ⁨${fuseau}⁩',
 			'ge.vitrine.interrupteur.titre' => 'التعيين المباشر من العائلة',
 			'ge.vitrine.interrupteur.detail' => 'إذا فُعّل، تُعيَّن العائلة بنقرة واحدة على بطاقة دون الإدارة، ويبدأ الدفع الأول فورًا. وإذا أُطفئ، فاختيار العائلة طلب تعيّنه الإدارة بنقرة واحدة.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.vitrine.interrupteur.nonBranche' => 'غير موصول بالخادم بعد: يبقى المفتاح مطفأً. اليوم، اختيار بطاقة يرسل طلبًا تعيّنونه بنقرة واحدة في «صفوف للفتح».',
 			'ge.vitrine.interrupteur.eteint' => 'مطفأ',
 			'ge.vitrine.interrupteur.allume' => 'مفعّل',
@@ -55268,8 +55262,6 @@ extension on TraductionsAr {
 			'ge.codes.capacite_non_detenue' => 'لا يمكنك منح إلا الصلاحيات التي تملكها بنفسك. ألغِ تعليم هذه، أو اطلبها من الإدارة أولًا.',
 			'ge.codes.invitation_close' => 'لم تعد هذه الدعوة معلّقة. أعد تحميل الصفحة لترى ما حدث.',
 			'ge.codes.invitation_expiree' => 'انتهت صلاحية هذه الدعوة. اطلب من الإدارة دعوتك من جديد.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.nom_parametre_invalide' => 'الاسم الأول واسم العائلة إلزاميان: املؤوا الحقلين ثم أعيدوا المحاولة.',
 			'ge.codes.nom_introuvable' => 'هذا الشخص لم يعد موجودًا أو لم يعد نشطًا: أعيدوا فتح قائمة الأسماء التي تحتاج إلى مراجعة.',
 			'ge.codes.nom_etat_incompatible' => 'لا يُصحَّح هنا إلا اسم طالب أو صاحب حساب: افتحوا ملفه لرؤية حالته.',
@@ -55784,8 +55776,6 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.placement.transferer' => 'النقل إلى حلقة موازية',
 			'ge.eleves.dossier.placement.retirer' => 'إخراج من الحلقة',
 			'ge.eleves.dossier.placement.photoTitre' => 'صورة الطفل ناقصة',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.placement.photoPhrase' => 'صورة الطفل ناقصة: اطلبوها من وليّ الأمر، أو أوقفوا هذه القاعدة في الإعدادات، الخصائص.',
 			'ge.eleves.dossier.placement.intro' => 'يرتّب الخادم الحلقات. لا شيء مخفي: الحلقات غير المناسبة في الأسفل مع السبب.',
 			'ge.eleves.dossier.placement.aucunConseil' => 'لا توجد حلقة موصى بها حاليًا.',
@@ -56300,8 +56290,6 @@ extension on TraductionsAr {
 			'vitrine.publicDe' => ({required Object public, required Object tranche}) => '⁨${public}⁩ ⁨${tranche}⁩',
 			'vitrine.trancheEntre' => ({required Object de, required Object a}) => 'من ⁨${de}⁩ إلى ⁨${a}⁩ سنة',
 			'vitrine.tranchePlus' => ({required Object de}) => 'من ⁨${de}⁩ سنة فما فوق',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.quitter' => 'خروج',
 			'vitrine.virgule' => '، ',
 			'vitrine.genreEtape' => 'قبل المقاعد',
@@ -56816,8 +56804,6 @@ extension on TraductionsAr {
 			'videoSobre.envoyerImageTutoie' => 'أرسل صورتك من جديد',
 			'videoSobre.imageARenvoyerTitre' => 'صورتك لا تُرسَل',
 			'videoSobre.imageARenvoyer' => 'المس الكاميرا لإرسال صورتك من جديد.',
-			_ => null,
-		} ?? switch (path) {
 			'videoSobre.imageARenvoyerTitreTutoie' => 'صورتك لا تُرسَل',
 			'videoSobre.imageARenvoyerTutoie' => 'المس الكاميرا لإرسال صورتك من جديد.',
 			'nosEnseignants.titre' => 'معلّمونا',

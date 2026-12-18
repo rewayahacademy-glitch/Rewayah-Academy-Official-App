@@ -52990,8 +52990,6 @@ extension on TraductionsEn {
 			'calendrier.pauses.termineePar' => ({required Object nom}) => 'Ended early by ${nom}',
 			'calendrier.pauses.refus.motifRequis' => 'A reason of at least three letters is required.',
 			'calendrier.pauses.refus.dejaDecidee' => 'This request has already been answered. Reload the list.',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.pauses.refus.debutPasse' => 'The month has already started: this break can no longer be accepted. You can refuse it.',
 			'calendrier.pauses.refus.datesInvalides' => 'The last day must be today or later, within a year.',
 			'calendrier.pauses.refus.exceptionTropLongue' => ({required Object mois}) => 'An exceptional break lasts ${mois} months at most. Shorten it; you can then grant a new one.',
@@ -53506,8 +53504,6 @@ extension on TraductionsEn {
 			'ge.vitrine.apercu.fuseau' => ({required Object fuseau}) => 'Times shown: ${fuseau}',
 			'ge.vitrine.interrupteur.titre' => 'Direct placement by the family',
 			'ge.vitrine.interrupteur.detail' => 'Switched on, the family would be placed in one click on a card, without the administration, and the first payment would start at once. Switched off, a family\'s choice is a request that the administration places in one click.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.vitrine.interrupteur.nonBranche' => 'Not connected to the server yet: the switch stays off. Today, choosing a card sends a request, which you place in one click in "Classes to open".',
 			'ge.vitrine.interrupteur.eteint' => 'Off',
 			'ge.vitrine.interrupteur.allume' => 'On',
@@ -54022,8 +54018,6 @@ extension on TraductionsEn {
 			'ge.codes.capacite_non_detenue' => 'You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.',
 			'ge.codes.invitation_close' => 'This invitation is no longer pending. Reload the page to see what happened.',
 			'ge.codes.invitation_expiree' => 'This invitation has expired. Ask the management to invite you again.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.nom_parametre_invalide' => 'First name and family name are required: fill in both fields, then try again.',
 			'ge.codes.nom_introuvable' => 'This person no longer exists or is no longer active: reopen the list of names to check.',
 			'ge.codes.nom_etat_incompatible' => 'Only the name of a student or an account holder can be corrected here: open the file to see its state.',
@@ -54538,8 +54532,6 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.placement.transferer' => 'Transfer to a parallel class',
 			'ge.eleves.dossier.placement.retirer' => 'Remove from the class',
 			'ge.eleves.dossier.placement.photoTitre' => 'The child\'s photo is missing',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.placement.photoPhrase' => 'The child\'s photo is missing: ask the guardian for it, or turn the rule off in Configuration, Features.',
 			'ge.eleves.dossier.placement.intro' => 'The server orders the classes. Nothing is hidden: classes that do not fit are at the bottom, with the reason.',
 			'ge.eleves.dossier.placement.aucunConseil' => 'No class is recommended at the moment.',
@@ -55054,8 +55046,6 @@ extension on TraductionsEn {
 			'vitrine.publicDe' => ({required Object public, required Object tranche}) => '${public} ${tranche}',
 			'vitrine.trancheEntre' => ({required Object de, required Object a}) => 'for ages ${de} to ${a}',
 			'vitrine.tranchePlus' => ({required Object de}) => 'for ages ${de} and over',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.quitter' => 'Quit',
 			'vitrine.virgule' => ', ',
 			'vitrine.genreEtape' => 'Before the places',
@@ -55570,8 +55560,6 @@ extension on TraductionsEn {
 			'videoSobre.envoyerImageTutoie' => 'Send your picture again',
 			'videoSobre.imageARenvoyerTitre' => 'Your picture is not being sent',
 			'videoSobre.imageARenvoyer' => 'Tap Camera to send your picture again.',
-			_ => null,
-		} ?? switch (path) {
 			'videoSobre.imageARenvoyerTitreTutoie' => 'Your picture is not being sent',
 			'videoSobre.imageARenvoyerTutoie' => 'Tap Camera to send your picture again.',
 			'nosEnseignants.titre' => 'Our teachers',
