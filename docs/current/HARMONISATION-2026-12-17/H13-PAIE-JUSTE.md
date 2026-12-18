@@ -276,8 +276,14 @@ titulaire 20 min payées, remplaçant 40. Titulaire 10, remplaçant 30 → somme
   contrôles verts (contester, délai de 30 jours après le mois de paie, doublon, cours déjà dans la file, décision
   maintenue ou fixée, part du remplaçant seul corrigée, retenue qui sort ce cours seul du relevé du mois, versement
   sans changement, montant fixé, mois déjà versé refusé, droits, notifications écrites). Sur la base rejouée, les trois
-  événements ont `courriel = false` dans `private.notification_courriel`. Les autres scénarios rejoués : les mêmes
-  échecs anciens qu'avant, aucun nouveau.
+  événements ont `courriel = false` dans `private.notification_courriel`.
+- **Correction après la CI (18/12)** : la première poussée a fait échouer deux scénarios de `ci.yml` que le premier
+  rejeu local n'avait pas passés dans l'ordre de la CI. `scenarios_af_liste_blanche_volatiles.sql` : les trois gestes
+  (`paie_contester`, `paie_retenir_cours`, `paie_examen_decider`) sont ajoutés à la liste blanche, avec leur garde
+  relue. `scenarios_autres_revenus.sql` : l'empreinte `md5_functiondef` du commentaire F86 de `releve_paie_seances`
+  suit maintenant la fonction retouchée (l'outil de la migration la recalcule, comme `20261211294000`). Après
+  correction, sur une base nue : les 252 scénarios de `ci.yml`, dans son ordre, passent tous ; les deux scénarios
+  H13 aussi ; aucune empreinte F86 d'une fonction de paie n'est périmée.
 - Tests Flutter : `test/features/admin_finance/h13_examen_paie_test.dart` (la file, la décision, les refus, la
   lecture du serveur), `test/features/revenus_enseignant/h13_contestation_test.dart` (le lien, la date limite, la
   feuille, les refus, la décision lue), `test/features/comptable/paiements/h13_retenue_test.dart` (retenir depuis le

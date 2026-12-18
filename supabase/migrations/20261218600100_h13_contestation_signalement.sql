@@ -114,12 +114,14 @@ BEGIN
 END;
 $preflight$;
 
--- Outil de la migration (detruit avec la session), le meme que la PR 1.
+-- Outil de la migration (detruit avec la session), le meme que la PR 1 ; l'empreinte md5_functiondef d'un
+-- commentaire (F86 des releves, scenarios_autres_revenus.sql) suit, comme 20261211294000.
 CREATE OR REPLACE FUNCTION pg_temp.h13_remplacer(p_fonction regprocedure, p_ancre text, p_neuf text)
 RETURNS void LANGUAGE plpgsql AS $$
 DECLARE
   v_def text := pg_catalog.pg_get_functiondef(p_fonction);
   v_n integer;
+  v_com text;
 BEGIN
   IF pg_catalog.strpos(v_def, p_neuf) > 0 THEN
     RETURN;
@@ -131,6 +133,12 @@ BEGIN
       v_n, p_fonction, pg_catalog.left(p_ancre, 120);
   END IF;
   EXECUTE pg_catalog.replace(v_def, p_ancre, p_neuf);
+  v_com := pg_catalog.obj_description(p_fonction, 'pg_proc');
+  IF v_com LIKE '%md5_functiondef=%' THEN
+    v_com := pg_catalog.regexp_replace(v_com, 'md5_functiondef=[0-9A-Za-z_]+',
+      'md5_functiondef=' || pg_catalog.md5(pg_catalog.pg_get_functiondef(p_fonction)));
+    EXECUTE pg_catalog.format('COMMENT ON FUNCTION %s IS %L', p_fonction, v_com);
+  END IF;
 END;
 $$;
 
