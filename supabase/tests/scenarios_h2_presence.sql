@@ -5,6 +5,8 @@
 --   passage de 3 s ; sortie de 61 s ; retour pendant la pre-alerte ; deuxieme sortie (cycle 3) ; remplacant pris ;
 --   titulaire qui revient apres ; identite en double ; seance non tenue malgre une entree de 5 s ; aucune pre-alerte
 --   hors des heures de cours.
+-- H15 (18/12/2026) : personne n'a de push qui marche dans ce scenario ; les alertes et l'incident de la direction partent
+-- donc aussi par courriel de repli (scenarios_h15_repli.sql prouve le cas du push qui marche).
 -- Rejeu : stub_auth.sql, toutes les migrations, puis ce fichier (ROLLBACK).
 BEGIN;
 SET CONSTRAINTS ALL IMMEDIATE;
@@ -192,13 +194,29 @@ SELECT pg_temp.vrai(pg_temp.prep('b2b20000-0000-0000-0000-000000000203','pre_ale
 SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.remplacements_preparation
                                  WHERE session_id IN ('b2b20000-0000-0000-0000-000000000202','b2b20000-0000-0000-0000-000000000204')),
   'B (identite en double) et E (present), D+3 : aucune pre-alerte');
--- La direction : A, personne n'est jamais entre, l'alerte d (cloche et push), sans courriel (porte de H3).
+-- La direction : A, personne n'est jamais entre, l'alerte d (cloche et push). H15 (18/12/2026, 20261218500000) : la
+-- direction de ce scenario n'a pas de push qui marche, l'alerte lui part donc aussi par courriel de repli, un seul
+-- (la notification puis l'appel direct qui porte la classe completent la meme ligne).
 SELECT pg_temp.vrai(
   (SELECT count(*) FROM pg_temp.notif('b2b20000-0000-0000-0000-000000000013','remplacement_personne_en_salle','b2b20000-0000-0000-0000-000000000201')) = 1
   AND NOT EXISTS (SELECT 1 FROM pg_temp.notif('b2b20000-0000-0000-0000-000000000013','remplacement_personne_en_salle','b2b20000-0000-0000-0000-000000000203'))
-  AND NOT EXISTS (SELECT 1 FROM public.courriels_sortants c WHERE c.modele = 'remplacement_personne_en_salle'
-                   AND c.donnees->>'session_id' LIKE 'b2b20000-%'),
-  'D+3 : direction alertee pour A (une fois, sans courriel) ; C, sortie de l''enseignant, est signalee par la sortie');
+  AND (SELECT count(*) FROM public.courriels_sortants c WHERE c.modele = 'remplacement_personne_en_salle'
+        AND c.donnees->>'session_id' LIKE 'b2b20000-%') = 1
+  AND EXISTS (SELECT 1 FROM public.courriels_sortants c WHERE c.modele = 'remplacement_personne_en_salle'
+               AND c.destinataire_profil = 'b2b20000-0000-0000-0000-000000000013'
+               AND c.donnees->>'session_id' = 'b2b20000-0000-0000-0000-000000000201'
+               AND (c.donnees->>'repli')::boolean AND c.donnees->>'classe' = 'H2 classe A'),
+  'D+3 : direction alertee pour A (une fois ; sans push, un seul courriel de repli avec la classe) ; C, sortie de l''enseignant, est signalee par la sortie');
+-- H15 : les enseignants de l'equipe (R1, R2) et les titulaires (A, C), sans push dans ce scenario, recoivent la
+-- pre-alerte et l'avertissement par courriel de repli, une ligne par personne et par seance.
+SELECT pg_temp.vrai(
+  (SELECT count(*) FROM public.courriels_sortants c WHERE c.modele = 'remplacement_pre_alerte'
+    AND c.donnees->>'session_id' = 'b2b20000-0000-0000-0000-000000000201' AND (c.donnees->>'repli')::boolean
+    AND c.destinataire_profil IN ('b2b20000-0000-0000-0000-000000000009','b2b20000-0000-0000-0000-000000000008')) = 2
+  AND EXISTS (SELECT 1 FROM public.courriels_sortants c WHERE c.modele = 'remplacement_avertissement'
+               AND c.destinataire_profil = 'b2b20000-0000-0000-0000-000000000001' AND (c.donnees->>'repli')::boolean
+               AND c.donnees->>'session_id' = 'b2b20000-0000-0000-0000-000000000201'),
+  'D+3, sans push : R1 et R2 ont la pre-alerte de A par courriel, TA son avertissement');
 SELECT private.as_sorties_enseignant(pg_temp.t('3 minutes'));
 SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM public.sorties_enseignant_salle x WHERE x.session_id = 'b2b20000-0000-0000-0000-000000000203')
   AND EXISTS (SELECT 1 FROM pg_temp.notif('b2b20000-0000-0000-0000-000000000013','enseignant_sorti_salle','b2b20000-0000-0000-0000-000000000203')),
@@ -384,9 +402,12 @@ SELECT pg_temp.vrai(
   AND EXISTS (SELECT 1 FROM pg_temp.notif('b2b20000-0000-0000-0000-000000000011','seance_reportee','b2b20000-0000-0000-0000-000000000203'))
   AND EXISTS (SELECT 1 FROM pg_temp.notif('b2b20000-0000-0000-0000-000000000013','seance_reportee','b2b20000-0000-0000-0000-000000000203') p
                WHERE p->>'portee' = 'direction')
-  AND NOT EXISTS (SELECT 1 FROM public.courriels_sortants c WHERE c.modele = 'seance_reportee_direction'
-                   AND c.donnees->>'session_id' LIKE 'b2b20000-%'),
-  'C, T+30 : eleve et tuteur prevenus ; la direction dans l''application (cloche et push), sans courriel');
+  AND (SELECT count(*) FROM public.courriels_sortants c WHERE c.modele = 'seance_reportee_direction'
+        AND c.donnees->>'session_id' LIKE 'b2b20000-%') = 1
+  AND EXISTS (SELECT 1 FROM public.courriels_sortants c WHERE c.modele = 'seance_reportee_direction'
+               AND c.destinataire_profil = 'b2b20000-0000-0000-0000-000000000013' AND (c.donnees->>'repli')::boolean
+               AND c.donnees->>'session_id' = 'b2b20000-0000-0000-0000-000000000203'),
+  'C, T+30 : eleve et tuteur prevenus ; la direction dans l''application (cloche et push) et, sans push, un courriel de repli (H15)');
 SELECT pg_temp.vrai(public.motif_refus_salle('b2b20000-0000-0000-0000-000000000203','b2b20000-0000-0000-0000-000000000003')->>'motif' = 'seance_reportee',
   'C : le titulaire lit "seance reportee"');
 SELECT pg_temp.vrai(

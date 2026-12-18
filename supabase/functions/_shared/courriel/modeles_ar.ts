@@ -5,13 +5,22 @@
 // Chiffres latins, comme dans l'application ; dates en `ar-u-nu-latn`.
 
 import { APP } from './gabarit.ts'
-import { GUIDE, type MotsGuide } from './outils.ts'
+import { GUIDE, type MotsGuide, type MotsInstaller } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
 import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+
+/// H15 (18/12/2026) : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
+export const INSTALLER_AR: MotsInstaller = {
+  cours: 'ثبّت التطبيق لتصلك تنبيهات دروسك على هاتفك.',
+  candidature: 'ثبّت التطبيق على هاتفك لتتابع طلبك.',
+  libelle: 'ثبّت التطبيق',
+  repli: 'تنبيهات التطبيق لا تصل إلى هاتفك، لذلك تصلك هذه الرسالة بالبريد.',
+  libelleRepli: 'فعّل الإشعارات',
+}
 
 /// C4 CANDIDATS (03/12/2026) : la ligne du guide de l'enseignant, dans cette langue.
 export const GUIDE_AR: MotsGuide = {
@@ -629,6 +638,7 @@ export const ARABE: LangueEcrite = {
   raisons: RAISON,
   desinscription: 'إيقاف تلقي هذه الرسائل',
   guide: GUIDE_AR,
+  installer: INSTALLER_AR,
   droiteAGauche: true,
   ecritEn: (n) => n ? `كُتبت هذه الرسالة باللغة ${n}، وتصلك كما كُتبت.` : 'تصلك هذه الرسالة كما كُتبت، بلغتها الأصلية.',
 }

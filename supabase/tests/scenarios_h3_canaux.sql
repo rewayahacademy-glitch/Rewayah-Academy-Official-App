@@ -40,6 +40,11 @@ INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, l
 INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
 SELECT pg_temp.u((1000 + i)::text), 'RA-26-4' || lpad(i::text, 3, '0'), 'teacher', NULL, 'Fixture', 'D' || i, 'provisional_active', 'male'
   FROM generate_series(1, 800) i;
+-- H15 (18/12/2026, 20261218500000) : la direction de ce scenario a un push qui marche (un abonnement actif) : elle
+-- n'a donc aucun courriel. Sans push, l'alerte lui part aussi par courriel de repli (scenarios_h15_repli.sql,
+-- scenarios_h2_presence.sql).
+INSERT INTO public.abonnements_push (profile_id, endpoint, p256dh, auth)
+VALUES (pg_temp.u('1'), 'https://fcm.googleapis.com/fcm/send/h3-direction', repeat('A', 87), repeat('B', 22));
 
 -- 0. Les reglages existent.
 SELECT pg_temp.vrai(public.app_config_int('notifications.seuil_diffusion', 0) = 50, 'seuil de diffusion a 50');
