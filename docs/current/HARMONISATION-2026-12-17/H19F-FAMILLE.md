@@ -32,9 +32,13 @@ Je t'avais dit de ratisser large. » ; 17/12 : « ça doit être facile de reven
 - **Deux textes nouveaux** (« Votre profil élève est introuvable », « Revenez à votre accueil, puis rouvrez votre
   parcours. ») et un troisième (« Revenir à vos paiements ») : écrits en français, anglais et arabe, déclarés dans
   `tool/libelles_sources.json` ; ni relus par le directeur ni par un arabophone.
-- **`dart run tool/verifier_revue.dart` sort en échec (1387 signalements)** sur la branche ; aucun ne porte sur une
-  ligne ou un texte de ce lot (filtre fait sur les 31 fichiers touchés : seules deux lignes anciennes de la salle,
-  exclues, `salle_page.dart:6186` et `6195`). Le même total sur `main` n'a pas été mesuré.
+- **`dart run tool/verifier_revue.dart`, toutes règles, sort en échec (1384 signalements)** : aucun ne vient de ce
+  lot (textes sans source, phrases d'échec réseau, boutons de la salle exclus, une case de la page des enseignants).
+  Les règles de la CI et de `test/tool/garde_fous_test.dart` sont vertes. Le socle (`tool/revue_socle.txt`) change de
+  trois lignes : `routes_accueil_adulte.dart` (le même `go` vers la recharge, avec `eleve: true`), le `go` vers le
+  résultat de la recharge, déplacé d'`app_router.dart` (non lu par la règle) vers `recharge_selon_espace.dart`
+  (inchangé : le résultat est une sous-route de la recharge, la pile se refait par l'arbre des routes), et
+  `parcours_offres_page.dart` passe de 4 à 3 boutons pleins.
 - **Règle H19-E** : lue sur sa branche (`origin/claude/h19e-espaces`, encore non fusionnée). Ce lot reste dans
   l'espace de l'élève sans `go` vers la famille ; un conflit de fusion est possible dans `app_router.dart` (ce lot
   n'y change que la route de la recharge).
@@ -145,7 +149,8 @@ recharge » : il est construit par `recharge_selon_espace.dart` (commun aux deux
 Contrôles : `dart run slang`, `build_runner` (aucun écart), `dart analyze --fatal-infos` (aucun),
 `verifier_jetons` (aucune violation), `verifier_branchement` (les deux fichiers nouveaux inscrits avec leur
 justification dans `tool/nouveaux_fichiers_autorises.txt`), `verifier_conversations`, `trier_libelles_sources
---verifier`. Groupes relancés verts : `test/features/{finance_recette,foyer,accueil_adulte,mon_espace_adulte,demo}`,
+--verifier`, `test/tool/garde_fous_test.dart` (dont `bouton-grise`, après la mise à jour du socle dite au §0),
+règles de la revue lancées par la CI. Groupes relancés verts : `test/features/{finance_recette,foyer,accueil_adulte,mon_espace_adulte,demo}`,
 `test/core/capacites` (+1342) ; `test/features/{historique,accueil_famille,classe_tuteur,notifications}`,
 `test/router` (+1144).
 
