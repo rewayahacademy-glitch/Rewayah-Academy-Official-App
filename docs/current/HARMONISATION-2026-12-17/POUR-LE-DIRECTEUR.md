@@ -139,7 +139,8 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 15. **Un candidat et son téléphone.** Sur votre ordinateur, ouvrez la page « Installer l'application » : visez le code
    avec l'appareil photo de votre téléphone, la page doit s'ouvrir sur le téléphone. Puis, avec un compte de candidat
    de test sur le téléphone, ouvrez le dossier : la question « Recevoir les notifications ? » doit apparaître une fois.
-   Activez-les, puis touchez « Recevoir une notification d'essai » dans le Compte : elle doit arriver.
+   Activez-les. Ensuite, dans l'onglet « Académie », ouvrez « Réglages », puis « Notifications », et touchez
+   « Recevoir une notification d'essai » : elle doit arriver.
 
 ## 3. La faille du remplacement : ce que j'ai fait
 
