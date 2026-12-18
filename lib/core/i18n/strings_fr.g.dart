@@ -22865,19 +22865,19 @@ class Traductions$enseignant$revenus$fr {
 	String get seanceDecidee => 'Montant fixé par la direction.';
 
 	/// fr: 'Séance payée en entier : vous étiez dans la salle {mesurees} minutes sur {fenetre} ; il en faut {due}.'
-	String dureeEntier({required Object mesurees, required Object fenetre, required Object due}) => 'Séance payée en entier : vous étiez dans la salle ${mesurees} minutes sur ${fenetre} ; il en faut ${due}.';
+	String dureeEntier({required Object mesurees, required Object fenetre, required Object due}) => 'Séance payée en entier : vous étiez dans la salle ${mesurees} minutes sur ${fenetre} ; il en faut ${due}.';
 
 	/// fr: 'Payée {payees} minutes : vous étiez dans la salle {mesurees} minutes sur {fenetre} ; il en faut {due} pour la séance entière.'
-	String dureePartiel({required Object payees, required Object mesurees, required Object fenetre, required Object due}) => 'Payée ${payees} minutes : vous étiez dans la salle ${mesurees} minutes sur ${fenetre} ; il en faut ${due} pour la séance entière.';
+	String dureePartiel({required Object payees, required Object mesurees, required Object fenetre, required Object due}) => 'Payée ${payees} minutes : vous étiez dans la salle ${mesurees} minutes sur ${fenetre} ; il en faut ${due} pour la séance entière.';
 
 	/// fr: 'Séance partagée avec un remplacement : vous avez fait {mesurees} minutes, contre {autres} minutes pour le remplacement. Votre part : {payees} minutes payées.'
-	String dureePartageTitulaire({required Object mesurees, required Object autres, required Object payees}) => 'Séance partagée avec un remplacement : vous avez fait ${mesurees} minutes, contre ${autres} minutes pour le remplacement. Votre part : ${payees} minutes payées.';
+	String dureePartageTitulaire({required Object mesurees, required Object autres, required Object payees}) => 'Séance partagée avec un remplacement : vous avez fait ${mesurees} minutes, contre ${autres} minutes pour le remplacement. Votre part : ${payees} minutes payées.';
 
 	/// fr: 'Séance partagée : vous avez fait {mesurees} minutes en remplacement, contre {autres} minutes pour le reste de la séance. Votre part : {payees} minutes payées.'
-	String dureePartageRemplacant({required Object mesurees, required Object autres, required Object payees}) => 'Séance partagée : vous avez fait ${mesurees} minutes en remplacement, contre ${autres} minutes pour le reste de la séance. Votre part : ${payees} minutes payées.';
+	String dureePartageRemplacant({required Object mesurees, required Object autres, required Object payees}) => 'Séance partagée : vous avez fait ${mesurees} minutes en remplacement, contre ${autres} minutes pour le reste de la séance. Votre part : ${payees} minutes payées.';
 
 	/// fr: 'Durée retenue par la direction : {payees} minutes payées.'
-	String dureeDecidee({required Object payees}) => 'Durée retenue par la direction : ${payees} minutes payées.';
+	String dureeDecidee({required Object payees}) => 'Durée retenue par la direction : ${payees} minutes payées.';
 
 	/// fr: 'Montant corrigé selon le guide en vigueur au 1er décembre 2026 : {ancien} avant, {nouveau} maintenant.'
 	String correctionSeance({required Object ancien, required Object nouveau}) => 'Montant corrigé selon le guide en vigueur au 1er décembre 2026 : ${ancien} avant, ${nouveau} maintenant.';
@@ -42577,7 +42577,7 @@ class Traductions$admin$regles$paie$fr {
 	String refusPlafond({required Object min, required Object max}) => 'Ce plafond n\'a pas été accepté : il va de ${min} à ${max}. Rien n\'a changé : choisissez un autre montant.';
 
 	/// fr: 'Ce qu'il faut pour qu'un enseignant soit payé pour une séance. La paie lit ces valeurs au moment où elle compte la séance et les écrit sur la séance : un changement vaut pour les séances comptées ensuite, jamais pour les séances déjà comptées.'
-	String get introDurees => 'Ce qu\'il faut pour qu\'un enseignant soit payé pour une séance. La paie lit ces valeurs au moment où elle compte la séance et les écrit sur la séance : un changement vaut pour les séances comptées ensuite, jamais pour les séances déjà comptées.';
+	String get introDurees => 'Ce qu\'il faut pour qu\'un enseignant soit payé pour une séance. La paie lit ces valeurs au moment où elle compte la séance et les écrit sur la séance : un changement vaut pour les séances comptées ensuite, jamais pour les séances déjà comptées.';
 
 	/// fr: 'Séance entière, classes d'enfants'
 	String get dureeEnfants => 'Séance entière, classes d\'enfants';
@@ -42592,7 +42592,7 @@ class Traductions$admin$regles$paie$fr {
 	String get presenceEleve => 'Présence minimale d\'un élève';
 
 	/// fr: 'Un élève compte comme présent à partir de ce temps dans la salle. En dessous, il compte comme absent : pour moitié si son mois est payé, sinon pas du tout.'
-	String get presenceEleveDetail => 'Un élève compte comme présent à partir de ce temps dans la salle. En dessous, il compte comme absent : pour moitié si son mois est payé, sinon pas du tout.';
+	String get presenceEleveDetail => 'Un élève compte comme présent à partir de ce temps dans la salle. En dessous, il compte comme absent : pour moitié si son mois est payé, sinon pas du tout.';
 
 	/// fr: 'Présence de l'enseignant quand aucun élève ne vient'
 	String get classeVide => 'Présence de l\'enseignant quand aucun élève ne vient';
@@ -42604,7 +42604,7 @@ class Traductions$admin$regles$paie$fr {
 	String bornesMinutes({required Object min, required Object max}) => 'Entre ${min} et ${max} minutes.';
 
 	/// fr: 'Cette valeur n'a pas été acceptée : elle va de {min} à {max} minutes. Rien n'a changé : choisissez une autre valeur.'
-	String refusMinutes({required Object min, required Object max}) => 'Cette valeur n\'a pas été acceptée : elle va de ${min} à ${max} minutes. Rien n\'a changé : choisissez une autre valeur.';
+	String refusMinutes({required Object min, required Object max}) => 'Cette valeur n\'a pas été acceptée : elle va de ${min} à ${max} minutes. Rien n\'a changé : choisissez une autre valeur.';
 
 	/// fr: 'Ces jours n'ont pas été acceptés : ils vont du 1er au 28, et le premier jour vient avant le dernier. Rien n'a changé : choisissez d'autres jours.'
 	String get refus => 'Ces jours n\'ont pas été acceptés : ils vont du 1er au 28, et le premier jour vient avant le dernier. Rien n\'a changé : choisissez d\'autres jours.';
@@ -79361,16 +79361,16 @@ extension on Traductions {
 			'admin.regles.paie.plafondDetail' => 'Quand la paie d\'une séance attend votre décision, le montant que vous fixez ne peut pas dépasser ce plafond. Il protège d\'une faute de frappe.',
 			'admin.regles.paie.bornesPlafond' => ({required Object min, required Object max}) => 'Entre ${min} et ${max}.',
 			'admin.regles.paie.refusPlafond' => ({required Object min, required Object max}) => 'Ce plafond n\'a pas été accepté : il va de ${min} à ${max}. Rien n\'a changé : choisissez un autre montant.',
-			'admin.regles.paie.introDurees' => 'Ce qu\'il faut pour qu\'un enseignant soit payé pour une séance. La paie lit ces valeurs au moment où elle compte la séance et les écrit sur la séance : un changement vaut pour les séances comptées ensuite, jamais pour les séances déjà comptées.',
+			'admin.regles.paie.introDurees' => 'Ce qu\'il faut pour qu\'un enseignant soit payé pour une séance. La paie lit ces valeurs au moment où elle compte la séance et les écrit sur la séance : un changement vaut pour les séances comptées ensuite, jamais pour les séances déjà comptées.',
 			'admin.regles.paie.dureeEnfants' => 'Séance entière, classes d\'enfants',
 			'admin.regles.paie.dureeAdultes' => 'Séance entière, classes d\'adultes',
 			'admin.regles.paie.dureeDetail' => 'L\'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. En dessous, il est payé ses minutes de présence. Lors d\'un remplacement, la séance se partage entre les enseignants selon leurs minutes.',
 			'admin.regles.paie.presenceEleve' => 'Présence minimale d\'un élève',
-			'admin.regles.paie.presenceEleveDetail' => 'Un élève compte comme présent à partir de ce temps dans la salle. En dessous, il compte comme absent : pour moitié si son mois est payé, sinon pas du tout.',
+			'admin.regles.paie.presenceEleveDetail' => 'Un élève compte comme présent à partir de ce temps dans la salle. En dessous, il compte comme absent : pour moitié si son mois est payé, sinon pas du tout.',
 			'admin.regles.paie.classeVide' => 'Présence de l\'enseignant quand aucun élève ne vient',
 			'admin.regles.paie.classeVideDetail' => 'Quand aucun élève ne vient, la séance est comptée si l\'enseignant attendu est entré à l\'heure et est resté au moins ce temps dans la salle.',
 			'admin.regles.paie.bornesMinutes' => ({required Object min, required Object max}) => 'Entre ${min} et ${max} minutes.',
-			'admin.regles.paie.refusMinutes' => ({required Object min, required Object max}) => 'Cette valeur n\'a pas été acceptée : elle va de ${min} à ${max} minutes. Rien n\'a changé : choisissez une autre valeur.',
+			'admin.regles.paie.refusMinutes' => ({required Object min, required Object max}) => 'Cette valeur n\'a pas été acceptée : elle va de ${min} à ${max} minutes. Rien n\'a changé : choisissez une autre valeur.',
 			'admin.regles.paie.refus' => 'Ces jours n\'ont pas été acceptés : ils vont du 1er au 28, et le premier jour vient avant le dernier. Rien n\'a changé : choisissez d\'autres jours.',
 			'admin.fonctionnalites.titre' => 'Fonctionnalités',
 			'admin.fonctionnalites.intro' => 'Les fonctionnalités qui changent le comportement de toute la plateforme.',
@@ -83637,11 +83637,11 @@ extension on Traductions {
 			'enseignant.revenus.seanceClasseSansPreuve' => ({required Object minutes}) => 'Aucun élève n\'est venu. Rien n\'est dû : la salle ne montre pas votre présence à l\'heure pendant ${minutes} minutes.',
 			'enseignant.revenus.seanceClasseAucunEleve' => 'Aucun élève n\'est venu. Rien n\'est dû : aucun élève n\'est à jour de son mois.',
 			'enseignant.revenus.seanceDecidee' => 'Montant fixé par la direction.',
-			'enseignant.revenus.dureeEntier' => ({required Object mesurees, required Object fenetre, required Object due}) => 'Séance payée en entier : vous étiez dans la salle ${mesurees} minutes sur ${fenetre} ; il en faut ${due}.',
-			'enseignant.revenus.dureePartiel' => ({required Object payees, required Object mesurees, required Object fenetre, required Object due}) => 'Payée ${payees} minutes : vous étiez dans la salle ${mesurees} minutes sur ${fenetre} ; il en faut ${due} pour la séance entière.',
-			'enseignant.revenus.dureePartageTitulaire' => ({required Object mesurees, required Object autres, required Object payees}) => 'Séance partagée avec un remplacement : vous avez fait ${mesurees} minutes, contre ${autres} minutes pour le remplacement. Votre part : ${payees} minutes payées.',
-			'enseignant.revenus.dureePartageRemplacant' => ({required Object mesurees, required Object autres, required Object payees}) => 'Séance partagée : vous avez fait ${mesurees} minutes en remplacement, contre ${autres} minutes pour le reste de la séance. Votre part : ${payees} minutes payées.',
-			'enseignant.revenus.dureeDecidee' => ({required Object payees}) => 'Durée retenue par la direction : ${payees} minutes payées.',
+			'enseignant.revenus.dureeEntier' => ({required Object mesurees, required Object fenetre, required Object due}) => 'Séance payée en entier : vous étiez dans la salle ${mesurees} minutes sur ${fenetre} ; il en faut ${due}.',
+			'enseignant.revenus.dureePartiel' => ({required Object payees, required Object mesurees, required Object fenetre, required Object due}) => 'Payée ${payees} minutes : vous étiez dans la salle ${mesurees} minutes sur ${fenetre} ; il en faut ${due} pour la séance entière.',
+			'enseignant.revenus.dureePartageTitulaire' => ({required Object mesurees, required Object autres, required Object payees}) => 'Séance partagée avec un remplacement : vous avez fait ${mesurees} minutes, contre ${autres} minutes pour le remplacement. Votre part : ${payees} minutes payées.',
+			'enseignant.revenus.dureePartageRemplacant' => ({required Object mesurees, required Object autres, required Object payees}) => 'Séance partagée : vous avez fait ${mesurees} minutes en remplacement, contre ${autres} minutes pour le reste de la séance. Votre part : ${payees} minutes payées.',
+			'enseignant.revenus.dureeDecidee' => ({required Object payees}) => 'Durée retenue par la direction : ${payees} minutes payées.',
 			'enseignant.revenus.correctionSeance' => ({required Object ancien, required Object nouveau}) => 'Montant corrigé selon le guide en vigueur au 1er décembre 2026 : ${ancien} avant, ${nouveau} maintenant.',
 			'enseignant.revenus.remplacementsGardes' => ({required Object montant, required Object minimum}) => 'Gains de remplacement gardés pour plus tard : ${montant}. Ils vous sont envoyés quand ils atteignent ${minimum}, le montant minimum fixé par la direction.',
 			'enseignant.revenus.remplacementsReportes' => ({required Object montant}) => 'Compris dans ce total, gains de remplacement gardés les mois précédents : ${montant}.',
