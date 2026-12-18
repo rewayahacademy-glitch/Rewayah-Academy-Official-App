@@ -158,6 +158,66 @@
     }
   };
 
+  // H14-B (18/12/2026) : installer l'application sur l'ecran d'accueil (pas
+  // d'application de magasin, decision du 30/10). Chrome et Edge annoncent
+  // qu'ils peuvent installer (beforeinstallprompt) : l'annonce est gardee, et
+  // la demande du navigateur ne s'ouvre qu'au geste de la personne
+  // (« Installer l'application », page /installer). Safari n'a pas cette
+  // annonce : la page montre le chemin du menu Partager.
+  var annonceInstallation = null;
+  var installeeIci = false;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    annonceInstallation = e;
+  });
+  window.addEventListener('appinstalled', function () {
+    installeeIci = true;
+    annonceInstallation = null;
+  });
+
+  window.rewayahInstall = {
+    // « ouverte », « installee », « proposable », « ios_safari »,
+    // « ios_autre » ou « autre ».
+    etat: function () {
+      if (ouverteDepuisEcranAccueil()) return Promise.resolve('ouverte');
+      if (installeeIci) return Promise.resolve('installee');
+      if (annonceInstallation) return Promise.resolve('proposable');
+      if (estIos()) {
+        // Chrome, Firefox, Edge, Opera, Google et les applications qui ouvrent
+        // les liens chez elles (Gmail, Instagram, Facebook, WhatsApp...) :
+        // seul Safari ajoute a coup sur l'application a l'ecran d'accueil.
+        var autre = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|GmailApp|Instagram|FBAN|FBAV|WhatsApp|Line\//.test(navigator.userAgent);
+        return Promise.resolve(autre ? 'ios_autre' : 'ios_safari');
+      }
+      return Promise.resolve('autre');
+    },
+
+    // Ouvre la demande du navigateur (une seule fois par annonce) ; rend
+    // « acceptee », « refusee » ou « indisponible ».
+    installer: function () {
+      var annonce = annonceInstallation;
+      if (!annonce) return Promise.resolve('indisponible');
+      annonceInstallation = null;
+      try {
+        annonce.prompt();
+      } catch (e) {
+        return Promise.resolve('indisponible');
+      }
+      return annonce.userChoice.then(function (choix) {
+        if (choix && choix.outcome === 'accepted') {
+          installeeIci = true;
+          return 'acceptee';
+        }
+        return 'refusee';
+      }, function () { return 'refusee'; });
+    },
+
+    // « oui » pour un telephone ou une tablette (iPhone, iPad, Android).
+    mobile: function () {
+      return estIos() || /Android/.test(navigator.userAgent) ? 'oui' : 'non';
+    }
+  };
+
   // Le toucher d'une notification quand la fenetre ne peut pas naviguer :
   // l'application lit l'adresse et y va.
   if ('serviceWorker' in navigator) {

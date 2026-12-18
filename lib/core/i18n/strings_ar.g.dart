@@ -118,6 +118,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$accueilHoraire$ar accueilHoraire = _Traductions$accueilHoraire$ar._(_root);
 	@override late final _Traductions$candidatsFlux$ar candidatsFlux = _Traductions$candidatsFlux$ar._(_root);
 	@override late final _Traductions$push1$ar push1 = _Traductions$push1$ar._(_root);
+	@override late final _Traductions$installer$ar installer = _Traductions$installer$ar._(_root);
 	@override late final _Traductions$nouveautes$ar nouveautes = _Traductions$nouveautes$ar._(_root);
 	@override late final _Traductions$suiviPedagogique$ar suiviPedagogique = _Traductions$suiviPedagogique$ar._(_root);
 	@override late final _Traductions$apprendre$ar apprendre = _Traductions$apprendre$ar._(_root);
@@ -2362,6 +2363,28 @@ class _Traductions$push1$ar extends Traductions$push1$fr {
 	@override late final _Traductions$push1$evenements$ar evenements = _Traductions$push1$evenements$ar._(_root);
 	@override late final _Traductions$push1$gestes$ar gestes = _Traductions$push1$gestes$ar._(_root);
 	@override late final _Traductions$push1$reglages$ar reglages = _Traductions$push1$reglages$ar._(_root);
+}
+
+// Path: installer
+class _Traductions$installer$ar extends Traductions$installer$fr {
+	_Traductions$installer$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'تثبيت التطبيق';
+	@override String get intro => 'ثبّت رواية على الشاشة الرئيسية لهاتفك: تُفتح كتطبيق، وتصلك تنبيهات دروسك حتى وهي مغلقة. لا حاجة إلى متجر تطبيقات: كل شيء يتم من متصفحك.';
+	@override String get proposable => 'يستطيع متصفحك تثبيت رواية بلمسة واحدة.';
+	@override String get installer => 'تثبيت التطبيق';
+	@override String get installee => 'تم: رواية على شاشتك الرئيسية. افتحها من أيقونتها.';
+	@override String get refusee => 'لم يتم التثبيت. يمكنك إعادته في أي وقت من قائمة متصفحك: «تثبيت التطبيق».';
+	@override String get ouverte => 'رواية مثبّتة على هذا الهاتف: أنت داخل التطبيق.';
+	@override String get lien => 'ثبّت التطبيق على هذا الهاتف';
+	@override String get lienTablette => 'ثبّت التطبيق على هذا الجهاز اللوحي';
+	@override late final _Traductions$installer$ios$ar ios = _Traductions$installer$ios$ar._(_root);
+	@override late final _Traductions$installer$iosAutre$ar iosAutre = _Traductions$installer$iosAutre$ar._(_root);
+	@override late final _Traductions$installer$menu$ar menu = _Traductions$installer$menu$ar._(_root);
+	@override late final _Traductions$installer$notifications$ar notifications = _Traductions$installer$notifications$ar._(_root);
 }
 
 // Path: nouveautes
@@ -14404,6 +14427,74 @@ class _Traductions$push1$reglages$ar extends Traductions$push1$reglages$fr {
 	@override String get essaiEnvoye => 'أُرسل إشعار تجريبي: يصل إلى أجهزتكم خلال دقيقة.';
 	@override String get essaiSansAppareil => 'لا يستقبل أي جهاز إشعاراتكم بعد: فعّلوا هذا الجهاز أولًا.';
 	@override String get essaiNonConfirme => 'لم يتأكد الإرسال التجريبي: ربما انقطع الاتصال. أعيدوا المحاولة بعد لحظة.';
+}
+
+// Path: installer.ios
+class _Traductions$installer$ios$ar extends Traductions$installer$ios$fr {
+	_Traductions$installer$ios$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get phrase => 'على iPhone وiPad، تُضاف رواية من Safari في أربع خطوات.';
+	@override String get etape1 => '1. المس «مشاركة»';
+	@override String get etape1Detail => 'المربع مع سهم إلى الأعلى، أسفل الشاشة. في iPhone حديث، تجده في قائمة النقاط الثلاث بجانب العنوان.';
+	@override String get etape2 => '2. المس «إضافة إلى الشاشة الرئيسية»';
+	@override String get etape2Detail => 'مرّر القائمة إلى الأسفل إن لم تجده.';
+	@override String get etape3 => '3. المس «إضافة»';
+	@override String get etape3Detail => 'أعلى الشاشة. إن ظهر مفتاح يقترح فتحه كتطبيق ويب، اتركه مفعّلًا.';
+	@override String get etape4 => '4. افتح رواية من أيقونتها';
+	@override String get etape4Detail => 'سجّل الدخول مرة واحدة: على iPhone لا يحتفظ التطبيق المثبّت بتسجيل دخولك في Safari. سيقترح عليك بعد ذلك تلقي الإشعارات.';
+	@override String get introuvable => 'لا ترى «إضافة إلى الشاشة الرئيسية»؟ ربما الصفحة مفتوحة داخل تطبيق آخر: المس أيقونة Safari (البوصلة) أو «فتح في Safari»، ثم ابدأ من الخطوة 1.';
+}
+
+// Path: installer.iosAutre
+class _Traductions$installer$iosAutre$ar extends Traductions$installer$iosAutre$fr {
+	_Traductions$installer$iosAutre$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get phrase => 'على iPhone وiPad، تُثبَّت رواية من Safari. هذه الصفحة مفتوحة في مكان آخر (متصفح آخر، جيميل، واتساب…): افتحها في Safari.';
+	@override String get etape1 => '1. انسخ رابط هذه الصفحة';
+	@override String get etape1Detail => 'الزر أعلاه ينسخه لك.';
+	@override String get etape2 => '2. افتح Safari والصق الرابط';
+	@override String get etape2Detail => 'المس شريط العنوان، والصق الرابط، ثم افتحه.';
+	@override String get etape3 => '3. اتبع الخطوات التي تظهر';
+	@override String get etape3Detail => '«مشاركة»، ثم «إضافة إلى الشاشة الرئيسية»: الصفحة ترشدك.';
+	@override String get raccourci => 'في بعض التطبيقات (جيميل، واتساب، إنستغرام) تقترح القائمة أيضًا «فتح في Safari»: وهو الأقصر.';
+	@override String get copier => 'نسخ رابط هذه الصفحة';
+	@override String get copie => 'تم نسخ الرابط. الصقه في Safari.';
+	@override String copieEchec({required Object lien}) => 'تعذّر نسخ الرابط. اكتبه في Safari: ⁨${lien}⁩';
+}
+
+// Path: installer.menu
+class _Traductions$installer$menu$ar extends Traductions$installer$menu$fr {
+	_Traductions$installer$menu$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get etape1 => '1. افتح قائمة المتصفح';
+	@override String get etape1Detail => 'النقاط الثلاث، أعلى الشاشة أو أسفلها.';
+	@override String get etape2 => '2. المس «تثبيت التطبيق»';
+	@override String get etape2Detail => 'أو «إضافة إلى الشاشة الرئيسية»، بحسب المتصفح.';
+	@override String get etape3 => '3. افتح رواية من أيقونتها';
+	@override String get etape3Detail => 'على الشاشة الرئيسية، كتطبيق. سيقترح عليك بعد ذلك تلقي الإشعارات.';
+	@override String get integre => 'هل الصفحة مفتوحة داخل تطبيق (جيميل، واتساب، إنستغرام)؟ افتحها أولًا في Chrome: القائمة، ثم «فتح في Chrome».';
+	@override String get ordinateur => 'على الحاسوب لا حاجة إلى شيء: تصل الإشعارات أيضًا في المتصفح. لتحصل على رواية في نافذتها الخاصة، تقترح قائمة المتصفح «تثبيت» (Chrome، إيدج)، ويضيفها Safari إلى شريط التطبيقات من قائمة «ملف».';
+	@override String get telephone => 'لتثبيتها على هاتفك، افتح هذا الرابط عليه:';
+}
+
+// Path: installer.notifications
+class _Traductions$installer$notifications$ar extends Traductions$installer$notifications$fr {
+	_Traductions$installer$notifications$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get connexion => 'سجّل الدخول في التطبيق: سيقترح عليك بعد ذلك تلقي تنبيهات دروسك.';
+	@override String get versEspace => 'الذهاب إلى مساحتي';
 }
 
 // Path: apprendre.sections
@@ -53554,6 +53645,49 @@ extension on TraductionsAr {
 			'push1.reglages.essaiEnvoye' => 'أُرسل إشعار تجريبي: يصل إلى أجهزتكم خلال دقيقة.',
 			'push1.reglages.essaiSansAppareil' => 'لا يستقبل أي جهاز إشعاراتكم بعد: فعّلوا هذا الجهاز أولًا.',
 			'push1.reglages.essaiNonConfirme' => 'لم يتأكد الإرسال التجريبي: ربما انقطع الاتصال. أعيدوا المحاولة بعد لحظة.',
+			'installer.titre' => 'تثبيت التطبيق',
+			'installer.intro' => 'ثبّت رواية على الشاشة الرئيسية لهاتفك: تُفتح كتطبيق، وتصلك تنبيهات دروسك حتى وهي مغلقة. لا حاجة إلى متجر تطبيقات: كل شيء يتم من متصفحك.',
+			'installer.proposable' => 'يستطيع متصفحك تثبيت رواية بلمسة واحدة.',
+			'installer.installer' => 'تثبيت التطبيق',
+			'installer.installee' => 'تم: رواية على شاشتك الرئيسية. افتحها من أيقونتها.',
+			'installer.refusee' => 'لم يتم التثبيت. يمكنك إعادته في أي وقت من قائمة متصفحك: «تثبيت التطبيق».',
+			'installer.ouverte' => 'رواية مثبّتة على هذا الهاتف: أنت داخل التطبيق.',
+			'installer.lien' => 'ثبّت التطبيق على هذا الهاتف',
+			'installer.lienTablette' => 'ثبّت التطبيق على هذا الجهاز اللوحي',
+			'installer.ios.phrase' => 'على iPhone وiPad، تُضاف رواية من Safari في أربع خطوات.',
+			'installer.ios.etape1' => '1. المس «مشاركة»',
+			'installer.ios.etape1Detail' => 'المربع مع سهم إلى الأعلى، أسفل الشاشة. في iPhone حديث، تجده في قائمة النقاط الثلاث بجانب العنوان.',
+			'installer.ios.etape2' => '2. المس «إضافة إلى الشاشة الرئيسية»',
+			_ => null,
+		} ?? switch (path) {
+			'installer.ios.etape2Detail' => 'مرّر القائمة إلى الأسفل إن لم تجده.',
+			'installer.ios.etape3' => '3. المس «إضافة»',
+			'installer.ios.etape3Detail' => 'أعلى الشاشة. إن ظهر مفتاح يقترح فتحه كتطبيق ويب، اتركه مفعّلًا.',
+			'installer.ios.etape4' => '4. افتح رواية من أيقونتها',
+			'installer.ios.etape4Detail' => 'سجّل الدخول مرة واحدة: على iPhone لا يحتفظ التطبيق المثبّت بتسجيل دخولك في Safari. سيقترح عليك بعد ذلك تلقي الإشعارات.',
+			'installer.ios.introuvable' => 'لا ترى «إضافة إلى الشاشة الرئيسية»؟ ربما الصفحة مفتوحة داخل تطبيق آخر: المس أيقونة Safari (البوصلة) أو «فتح في Safari»، ثم ابدأ من الخطوة 1.',
+			'installer.iosAutre.phrase' => 'على iPhone وiPad، تُثبَّت رواية من Safari. هذه الصفحة مفتوحة في مكان آخر (متصفح آخر، جيميل، واتساب…): افتحها في Safari.',
+			'installer.iosAutre.etape1' => '1. انسخ رابط هذه الصفحة',
+			'installer.iosAutre.etape1Detail' => 'الزر أعلاه ينسخه لك.',
+			'installer.iosAutre.etape2' => '2. افتح Safari والصق الرابط',
+			'installer.iosAutre.etape2Detail' => 'المس شريط العنوان، والصق الرابط، ثم افتحه.',
+			'installer.iosAutre.etape3' => '3. اتبع الخطوات التي تظهر',
+			'installer.iosAutre.etape3Detail' => '«مشاركة»، ثم «إضافة إلى الشاشة الرئيسية»: الصفحة ترشدك.',
+			'installer.iosAutre.raccourci' => 'في بعض التطبيقات (جيميل، واتساب، إنستغرام) تقترح القائمة أيضًا «فتح في Safari»: وهو الأقصر.',
+			'installer.iosAutre.copier' => 'نسخ رابط هذه الصفحة',
+			'installer.iosAutre.copie' => 'تم نسخ الرابط. الصقه في Safari.',
+			'installer.iosAutre.copieEchec' => ({required Object lien}) => 'تعذّر نسخ الرابط. اكتبه في Safari: ⁨${lien}⁩',
+			'installer.menu.etape1' => '1. افتح قائمة المتصفح',
+			'installer.menu.etape1Detail' => 'النقاط الثلاث، أعلى الشاشة أو أسفلها.',
+			'installer.menu.etape2' => '2. المس «تثبيت التطبيق»',
+			'installer.menu.etape2Detail' => 'أو «إضافة إلى الشاشة الرئيسية»، بحسب المتصفح.',
+			'installer.menu.etape3' => '3. افتح رواية من أيقونتها',
+			'installer.menu.etape3Detail' => 'على الشاشة الرئيسية، كتطبيق. سيقترح عليك بعد ذلك تلقي الإشعارات.',
+			'installer.menu.integre' => 'هل الصفحة مفتوحة داخل تطبيق (جيميل، واتساب، إنستغرام)؟ افتحها أولًا في Chrome: القائمة، ثم «فتح في Chrome».',
+			'installer.menu.ordinateur' => 'على الحاسوب لا حاجة إلى شيء: تصل الإشعارات أيضًا في المتصفح. لتحصل على رواية في نافذتها الخاصة، تقترح قائمة المتصفح «تثبيت» (Chrome، إيدج)، ويضيفها Safari إلى شريط التطبيقات من قائمة «ملف».',
+			'installer.menu.telephone' => 'لتثبيتها على هاتفك، افتح هذا الرابط عليه:',
+			'installer.notifications.connexion' => 'سجّل الدخول في التطبيق: سيقترح عليك بعد ذلك تلقي تنبيهات دروسك.',
+			'installer.notifications.versEspace' => 'الذهاب إلى مساحتي',
 			'nouveautes.badge' => 'جديد',
 			'nouveautes.lu' => 'جديد',
 			'suiviPedagogique.titreSoi' => 'موقعي في البرنامج',
@@ -53567,8 +53701,6 @@ extension on TraductionsAr {
 			'suiviPedagogique.rythme' => 'وتيرة التقدّم',
 			'suiviPedagogique.dansLesTemps' => ({required num ecoulees, required Object prevue}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(ecoulees, zero: 'ضمن المدة المقررة: ⁨${ecoulees}⁩ من ⁨${prevue}⁩ أسابيع', one: 'ضمن المدة المقررة: ⁨${ecoulees}⁩ من ⁨${prevue}⁩ أسابيع', two: 'ضمن المدة المقررة: ⁨${ecoulees}⁩ من ⁨${prevue}⁩ أسابيع', few: 'ضمن المدة المقررة: ⁨${ecoulees}⁩ من ⁨${prevue}⁩ أسابيع', many: 'ضمن المدة المقررة: ⁨${ecoulees}⁩ من ⁨${prevue}⁩ أسابيع', other: 'ضمن المدة المقررة: ⁨${ecoulees}⁩ من ⁨${prevue}⁩ أسابيع', ), 
 			'suiviPedagogique.auDelaDuPrevu' => ({required num ecoulees, required Object prevue}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(ecoulees, zero: 'تجاوز المدة المقررة: ⁨${ecoulees}⁩ من ⁨${prevue}⁩ أسابيع، قبل الموعد النهائي', one: 'تجاوز المدة المقررة: ⁨${ecoulees}⁩ من ⁨${prevue}⁩ أسابيع، قبل الموعد النهائي', two: 'تجاوز المدة المقررة: ⁨${ecoulees}⁩ من ⁨${prevue}⁩ أسابيع، قبل الموعد النهائي', few: 'تجاوز المدة المقررة: ⁨${ecoulees}⁩ من ⁨${prevue}⁩ أسابيع، قبل الموعد النهائي', many: 'تجاوز المدة المقررة: ⁨${ecoulees}⁩ من ⁨${prevue}⁩ أسابيع، قبل الموعد النهائي', other: 'تجاوز المدة المقررة: ⁨${ecoulees}⁩ من ⁨${prevue}⁩ أسابيع، قبل الموعد النهائي', ), 
-			_ => null,
-		} ?? switch (path) {
 			'suiviPedagogique.etapesTitre' => 'المراحل',
 			'suiviPedagogique.etapeFranchie' => 'المرحلة السابقة',
 			'suiviPedagogique.etapeFranchieLe' => ({required Object numero, required Object mois, required Object annee}) => 'المرحلة السابقة، الدخول في ⁨${numero}⁩ ⁨${mois}⁩ ⁨${annee}⁩',
@@ -54040,6 +54172,8 @@ extension on TraductionsAr {
 			'motifs.cloreSurcharge.termine' => 'انتهاء الحاجة المؤقتة',
 			'motifs.cloreSurcharge.famille' => 'طلب الأسرة',
 			'motifs.cloreSurcharge.changement' => 'تغيير الفصل أو المعلّم',
+			_ => null,
+		} ?? switch (path) {
 			'motifs.cloreSurcharge.parErreur' => 'قاعدة وُضعت بالخطأ',
 			'motifs.annulationEvaluation.absenceEleve' => 'غياب الطالب',
 			'motifs.annulationEvaluation.absenceEnseignant' => 'غياب المعلّم',
@@ -54081,8 +54215,6 @@ extension on TraductionsAr {
 			'motifs.presenceExcusee.prevenue' => 'غياب أُبلغ عنه مسبقًا',
 			'motifs.presenceExcusee.reseau' => 'انقطاع شبكة تم الإبلاغ عنه',
 			'motifs.presenceExcusee.conge' => 'يوم عطلة أو إجازة',
-			_ => null,
-		} ?? switch (path) {
 			'motifs.presenceExcusee.familiale' => 'سبب عائلي',
 			'motifs.signalement.pedagogique.renforcement' => 'يُنصح بتعزيز الدرس الجاري.',
 			'motifs.signalement.pedagogique.revision' => 'قليل من المراجعة في البيت سيفيد قبل الدرس القادم.',
@@ -54554,6 +54686,8 @@ extension on TraductionsAr {
 			'whatsapp.modeles.raisons.sansPremiereSeance' => 'لا حصة مقرّرة.',
 			'whatsapp.modeles.raisons.sansAbsence' => 'لا غياب مسجّل في آخر 30 يومًا.',
 			'whatsapp.modeles.raisons.paiementAJour' => 'لا دفع منتظر.',
+			_ => null,
+		} ?? switch (path) {
 			'whatsapp.modeles.raisons.dejaSuspendu' => 'الوصول معلّق بالفعل.',
 			'whatsapp.modeles.raisons.paiementEnAttente' => 'دفعٌ في انتظار التأكيد.',
 			'whatsapp.modeles.raisons.sansJourSuspension' => 'لا يوم تعليق في السياسة المعمول بها.',
@@ -54595,8 +54729,6 @@ extension on TraductionsAr {
 			'ge.vitrine.file.refusAucune' => 'لا يقترح المحرّك صفًّا آخر في الوقت الحالي.',
 			'ge.vitrine.file.refusSuite' => ({required Object prenom}) => 'لتعيين ⁨${prenom}⁩ في مكان آخر افتحوا ملفّه: يبقى طلب العائلة مفتوحًا.',
 			'ge.vitrine.file.jourHeure' => ({required Object jour, required Object heure}) => '⁨${jour}⁩ ⁨${heure}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'ge.vitrine.apercu.titre' => 'ما تراه العائلة',
 			'ge.vitrine.apercu.intro' => 'هذه هي البطاقات نفسها التي تراها عائلته، يحسبها الخادم نفسه في اللحظة نفسها. لا يُكتب شيء.',
 			'ge.vitrine.apercu.erreur' => 'تعذّرت قراءة واجهة هذا الطالب. أعيدوا المحاولة بعد قليل.',
@@ -55068,6 +55200,8 @@ extension on TraductionsAr {
 			'ge.codes.motif_requis' => 'السبب مطلوب، من 3 إلى 500 حرف.',
 			'ge.codes.cle_deja_utilisee' => 'سبق استعمال هذا الإجراء لأمر آخر. أعد فتح الصفحة وابدأ من جديد.',
 			'ge.codes.introuvable' => 'هذا العنصر لم يعد موجودًا أو ليس من النوع المطلوب.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.etat_incompatible' => 'هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.',
 			'ge.codes.parametre_invalide' => 'هناك قيمة غير مقبولة. راجع ما أدخلته.',
 			'ge.codes.nom_enfant_requis' => 'اسم عائلة الطفل مطلوب: اسأل العائلة عنه، فهو ليس اسم صاحب الحساب افتراضيًا.',
@@ -55109,8 +55243,6 @@ extension on TraductionsAr {
 			'ge.codes.autre' => 'هذه النسخة من التطبيق لا تفهم رد الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.',
 			'ge.codes.prenom_du_titulaire' => 'لا يجوز أن يكون اسم الطفل هو اسم صاحب الحساب.',
 			'ge.codes.dette_famille' => 'على العائلة دفعة متأخرة: الإضافة موقوفة.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.meme_foyer' => 'الطفل في هذه العائلة بالفعل.',
 			'ge.codes.est_titulaire' => 'لا يمكن لصاحب حساب العائلة أن يصبح طفلًا.',
 			'ge.codes.adresse_inconnue' => 'لا يوجد عنوان بريد إلكتروني مسجَّل لهذه العائلة.',
@@ -55582,6 +55714,8 @@ extension on TraductionsAr {
 			'ge.eleves.signal.paiementRetard' => 'دفع متأخر',
 			'ge.eleves.signal.photoManquante' => 'الصورة ناقصة',
 			'ge.eleves.signal.dossierIncomplet' => 'الملف ناقص',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.signal.signalementOuvert' => 'بلاغ مفتوح',
 			'ge.eleves.signal.demandeFamille' => 'طلب من العائلة',
 			'ge.eleves.signal.departPrevu' => 'مغادرة مقررة',
@@ -55623,8 +55757,6 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.indisponible.titre' => 'المرحلة والإدراج غير متاحين',
 			'ge.eleves.dossier.indisponible.phrase' => 'تعذّرت قراءة الملف كاملًا: المرحلة والإدراج والسجل غير متاحة. البطاقة أدناه صحيحة. أعيدوا التحميل للمحاولة.',
 			'ge.eleves.dossier.indisponible.action' => 'إعادة التحميل',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.famille.fait' => ({required Object nom}) => 'من عائلة ⁨${nom}⁩',
 			'ge.eleves.dossier.famille.membres' => ({required Object n}) => '⁨${n}⁩ أفراد',
 			'ge.eleves.dossier.famille.ouvrir' => 'فتح العائلة',
@@ -56096,6 +56228,8 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.vue.vide' => 'لا اسم يحتاج إلى مراجعة.',
 			'nomsDoubles.verif.vue.videDetail' => 'روجعت كل الأسماء. ستظهر هنا الأسماء القادمة.',
 			'nomsDoubles.verif.vue.erreur' => 'تعذّرت قراءة قائمة الأسماء التي تحتاج إلى مراجعة. أعيدوا المحاولة.',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.vue.colPersonne' => 'الشخص',
 			'nomsDoubles.verif.vue.colRole' => 'الصفة',
 			'nomsDoubles.verif.vue.colMotif' => 'السبب',
@@ -56137,8 +56271,6 @@ extension on TraductionsAr {
 			'vitrine.duree' => ({required Object duree}) => 'مدة الحصة: ⁨${duree}⁩ د',
 			'vitrine.choisir' => 'اختيار هذا الموعد',
 			'vitrine.erreurEnvoi' => 'لم يُؤكَّد اختيارك. أعد المحاولة بعد قليل.',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.heureToutAnnee' => 'بتوقيتكم · طوال السنة',
 			'vitrine.heureSaison' => 'بتوقيتكم · تتغير الساعة في الصيف',
 			'vitrine.enLangue' => ({required Object langue}) => 'بـ⁨${langue}⁩',
@@ -56610,6 +56742,8 @@ extension on TraductionsAr {
 			'avantSalle.introEncadrement' => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك مع الصف: لا أحد يراك ولا يسمعك.',
 			'avantSalle.conseilsEncadrement.ecouteurs' => 'بالسماعات لا يسمع الصف أي صدى.',
 			'avantSalle.conseilsEncadrement.lumiere' => 'اجعل الضوء أمامك لا خلفك: فيرى الصف وجهك.',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.retour' => 'رجوع',
 			'avantSalle.ouvreA' => ({required Object heure}) => 'تُفتح القاعة في ⁨${heure}⁩',
 			'avantSalle.dansUneMinute' => 'بعد أقل من دقيقة',
@@ -56651,8 +56785,6 @@ extension on TraductionsAr {
 			'avantSalle.conseilTitre' => 'نصيحة براكسيس',
 			'avantSalle.conseilSuivant' => 'النصيحة التالية',
 			'avantSalle.conseils.calme' => 'اجلس في مكان هادئ، بعيدًا عن التلفاز وضجيج البيت.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.conseils.ecouteurs' => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الصف أي صدى.',
 			'avantSalle.conseils.eau' => 'احتفظ بكوب ماء بقربك: التلاوة الطويلة تُتعب الصوت.',
 			'avantSalle.conseils.posture' => 'اجلس مستقيم الظهر والشاشة بمستوى عينيك: يصل صوتك أوضح.',

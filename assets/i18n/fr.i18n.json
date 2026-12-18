@@ -18618,6 +18618,57 @@
       "essaiNonConfirme": "L'essai n'est pas confirmé\u00a0: la connexion a peut-être été coupée. Réessayez dans un instant."
     }
   },
+  "installer": {
+    "titre": "Installer l'application",
+    "intro": "Installez Rewayah sur l'écran d'accueil de votre téléphone\u00a0: elle s'ouvre comme une application, et les alertes de vos cours arrivent même quand elle est fermée. Pas de magasin d'applications\u00a0: tout se fait depuis votre navigateur.",
+    "proposable": "Votre navigateur peut installer Rewayah en un geste.",
+    "installer": "Installer l'application",
+    "installee": "C'est fait\u00a0: Rewayah est sur votre écran d'accueil. Ouvrez-la depuis son icône.",
+    "refusee": "L'installation n'est pas faite. Vous pouvez la reprendre à tout moment par le menu de votre navigateur\u00a0: «\u00a0Installer l'application\u00a0».",
+    "ouverte": "Rewayah est installée sur ce téléphone\u00a0: vous êtes dans l'application.",
+    "lien": "Installer l'application sur ce téléphone",
+    "lienTablette": "Installer l'application sur cette tablette",
+    "ios": {
+      "phrase": "Sur iPhone et iPad, Rewayah s'ajoute depuis Safari, en quatre gestes.",
+      "etape1": "1. Touchez Partager",
+      "etape1Detail": "Le carré avec une flèche vers le haut, en bas de l'écran. Sur un iPhone récent, il est dans le menu aux trois points, à côté de l'adresse.",
+      "etape2": "2. Touchez «\u00a0Sur l'écran d'accueil\u00a0»",
+      "etape2Detail": "Faites défiler la liste vers le bas si vous ne le voyez pas.",
+      "etape3": "3. Touchez «\u00a0Ajouter\u00a0»",
+      "etape3Detail": "En haut de l'écran. Si un interrupteur propose de l'ouvrir comme une app web, laissez-le activé.",
+      "etape4": "4. Ouvrez Rewayah depuis son icône",
+      "etape4Detail": "Connectez-vous une fois\u00a0: sur iPhone, l'application installée ne garde pas la connexion de Safari. Elle vous proposera ensuite de recevoir les notifications.",
+      "introuvable": "Vous ne voyez pas «\u00a0Sur l'écran d'accueil\u00a0»\u00a0? La page est peut-être ouverte dans une autre application\u00a0: touchez l'icône de Safari (une boussole) ou «\u00a0Ouvrir dans Safari\u00a0», puis reprenez à l'étape 1."
+    },
+    "iosAutre": {
+      "phrase": "Sur iPhone et iPad, Rewayah s'installe depuis Safari. Cette page est ouverte ailleurs (un autre navigateur, Gmail, WhatsApp…)\u00a0: ouvrez-la dans Safari.",
+      "etape1": "1. Copiez le lien de cette page",
+      "etape1Detail": "Le bouton ci-dessus le copie pour vous.",
+      "etape2": "2. Ouvrez Safari et collez le lien",
+      "etape2Detail": "Touchez la barre d'adresse, collez le lien, puis ouvrez-le.",
+      "etape3": "3. Suivez les étapes qui s'affichent",
+      "etape3Detail": "Partager, puis «\u00a0Sur l'écran d'accueil\u00a0»\u00a0: la page vous guide.",
+      "raccourci": "Dans certaines applications (Gmail, WhatsApp, Instagram), le menu propose aussi «\u00a0Ouvrir dans Safari\u00a0»\u00a0: c'est le plus court.",
+      "copier": "Copier le lien de cette page",
+      "copie": "Lien copié. Collez-le dans Safari.",
+      "copieEchec": "Le lien n'a pas pu être copié. Recopiez-le dans Safari\u00a0: {lien}"
+    },
+    "menu": {
+      "etape1": "1. Ouvrez le menu du navigateur",
+      "etape1Detail": "Les trois points, en haut ou en bas de l'écran.",
+      "etape2": "2. Touchez «\u00a0Installer l'application\u00a0»",
+      "etape2Detail": "Ou «\u00a0Ajouter à l'écran d'accueil\u00a0», selon le navigateur.",
+      "etape3": "3. Ouvrez Rewayah depuis son icône",
+      "etape3Detail": "Sur l'écran d'accueil, comme une application. Elle vous proposera ensuite de recevoir les notifications.",
+      "integre": "La page est ouverte dans une application (Gmail, WhatsApp, Instagram)\u00a0? Ouvrez-la d'abord dans Chrome\u00a0: menu, puis «\u00a0Ouvrir dans Chrome\u00a0».",
+      "ordinateur": "Sur ordinateur, rien n'est nécessaire\u00a0: les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose «\u00a0Installer\u00a0» (Chrome, Edge) ou «\u00a0Ajouter au Dock\u00a0» (Safari).",
+      "telephone": "Pour l'installer sur votre téléphone, ouvrez ce lien sur lui\u00a0:"
+    },
+    "notifications": {
+      "connexion": "Connectez-vous dans l'application\u00a0: elle vous proposera ensuite de recevoir les alertes de vos cours.",
+      "versEspace": "Aller à mon espace"
+    }
+  },
   "nouveautes": {
     "badge": "Nouveau",
     "lu": "nouveau"

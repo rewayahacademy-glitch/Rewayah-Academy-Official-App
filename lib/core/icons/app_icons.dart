@@ -1247,6 +1247,36 @@ abstract final class AppIcons {
     IconData(0xe5de, fontFamily: _actif),
   );
 
+  // --- Installer l'application (H14-B, 18/12/2026) : les boutons tels que la
+  // personne les voit dans son navigateur ----------------------------------
+
+  /// Le bouton Partager de Safari (carre et fleche vers le haut) : Phosphor
+  /// `export` (0xeaf0).
+  static const AppIcon partagerSafari = AppIcon._(
+    IconData(0xeaf0, fontFamily: _repos),
+    IconData(0xeaf0, fontFamily: _actif),
+  );
+
+  /// « Sur l'ecran d'accueil » du menu Partager (carre et plus) : Phosphor
+  /// `plus-square` (0xed4a).
+  static const AppIcon ecranAccueil = AppIcon._(
+    IconData(0xed4a, fontFamily: _repos),
+    IconData(0xed4a, fontFamily: _actif),
+  );
+
+  /// Safari, dont l'icone est une boussole : Phosphor `compass` (0xe1c8).
+  static const AppIcon safari = AppIcon._(
+    IconData(0xe1c8, fontFamily: _repos),
+    IconData(0xe1c8, fontFamily: _actif),
+  );
+
+  /// Le menu d'un navigateur sur Android (trois points verticaux) : Phosphor
+  /// `dots-three-vertical` (0xe208).
+  static const AppIcon menuNavigateur = AppIcon._(
+    IconData(0xe208, fontFamily: _repos),
+    IconData(0xe208, fontFamily: _actif),
+  );
+
   /// Un document (texte, page) : Phosphor `file-text` (0xe23a).
   static const AppIcon document = AppIcon._(
     IconData(0xe23a, fontFamily: _repos),

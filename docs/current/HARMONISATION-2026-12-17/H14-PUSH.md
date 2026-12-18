@@ -117,3 +117,6 @@ sur cet appareil » du Compte, les candidats (aucune raison écrite de les écar
 prévoyait leur push « dès PUSH-1 », l'en-tête de `20261121000100` le reporte sans motif), la page d'installation
 `https://app.rewayahacademy.com/#/installer` (aucune page d'installation n'existait : `beforeinstallprompt` n'apparaît
 nulle part dans `lib/` ni `web/`).
+
+**H14-B, livré à part et en premier** (pilote, 18/12 : les courriels de H15 portent ce lien) : la page `/installer`,
+sa chaîne et ses captures sont dans `H14B-INSTALLER.md`.

@@ -122,6 +122,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$accueilHoraire$en accueilHoraire = _Traductions$accueilHoraire$en._(_root);
 	@override late final _Traductions$candidatsFlux$en candidatsFlux = _Traductions$candidatsFlux$en._(_root);
 	@override late final _Traductions$push1$en push1 = _Traductions$push1$en._(_root);
+	@override late final _Traductions$installer$en installer = _Traductions$installer$en._(_root);
 	@override late final _Traductions$nouveautes$en nouveautes = _Traductions$nouveautes$en._(_root);
 	@override late final _Traductions$suiviPedagogique$en suiviPedagogique = _Traductions$suiviPedagogique$en._(_root);
 	@override late final _Traductions$apprendre$en apprendre = _Traductions$apprendre$en._(_root);
@@ -2405,6 +2406,28 @@ class _Traductions$push1$en extends Traductions$push1$fr {
 	@override late final _Traductions$push1$evenements$en evenements = _Traductions$push1$evenements$en._(_root);
 	@override late final _Traductions$push1$gestes$en gestes = _Traductions$push1$gestes$en._(_root);
 	@override late final _Traductions$push1$reglages$en reglages = _Traductions$push1$reglages$en._(_root);
+}
+
+// Path: installer
+class _Traductions$installer$en extends Traductions$installer$fr {
+	_Traductions$installer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Install the app';
+	@override String get intro => 'Install Rewayah on your phone\'s home screen: it opens like an app, and your class alerts arrive even when it is closed. No app store needed: everything happens in your browser.';
+	@override String get proposable => 'Your browser can install Rewayah in one tap.';
+	@override String get installer => 'Install the app';
+	@override String get installee => 'Done: Rewayah is on your home screen. Open it from its icon.';
+	@override String get refusee => 'The app is not installed. You can do it at any time from your browser menu: "Install app".';
+	@override String get ouverte => 'Rewayah is installed on this phone: you are in the app.';
+	@override String get lien => 'Install the app on this phone';
+	@override String get lienTablette => 'Install the app on this tablet';
+	@override late final _Traductions$installer$ios$en ios = _Traductions$installer$ios$en._(_root);
+	@override late final _Traductions$installer$iosAutre$en iosAutre = _Traductions$installer$iosAutre$en._(_root);
+	@override late final _Traductions$installer$menu$en menu = _Traductions$installer$menu$en._(_root);
+	@override late final _Traductions$installer$notifications$en notifications = _Traductions$installer$notifications$en._(_root);
 }
 
 // Path: nouveautes
@@ -14111,6 +14134,74 @@ class _Traductions$push1$reglages$en extends Traductions$push1$reglages$fr {
 	@override String get essaiEnvoye => 'Test notification sent: it arrives on your devices within a minute.';
 	@override String get essaiSansAppareil => 'None of your devices receives notifications yet: turn on this device first.';
 	@override String get essaiNonConfirme => 'The test is not confirmed: the connection may have dropped. Try again in a moment.';
+}
+
+// Path: installer.ios
+class _Traductions$installer$ios$en extends Traductions$installer$ios$fr {
+	_Traductions$installer$ios$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get phrase => 'On iPhone and iPad, Rewayah is added from Safari, in four steps.';
+	@override String get etape1 => '1. Tap Share';
+	@override String get etape1Detail => 'The square with an arrow pointing up, at the bottom of the screen. On a recent iPhone, it is in the three-dot menu next to the address.';
+	@override String get etape2 => '2. Tap "Add to Home Screen"';
+	@override String get etape2Detail => 'Scroll down the list if you don\'t see it.';
+	@override String get etape3 => '3. Tap "Add"';
+	@override String get etape3Detail => 'At the top of the screen. If a switch offers to open it as a web app, leave it on.';
+	@override String get etape4 => '4. Open Rewayah from its icon';
+	@override String get etape4Detail => 'Sign in once: on iPhone, the installed app does not keep your Safari sign-in. It will then offer to send you notifications.';
+	@override String get introuvable => 'Can\'t see "Add to Home Screen"? The page may be open inside another app: tap the Safari icon (a compass) or "Open in Safari", then start again at step 1.';
+}
+
+// Path: installer.iosAutre
+class _Traductions$installer$iosAutre$en extends Traductions$installer$iosAutre$fr {
+	_Traductions$installer$iosAutre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get phrase => 'On iPhone and iPad, Rewayah is installed from Safari. This page is open somewhere else (another browser, Gmail, WhatsApp…): open it in Safari.';
+	@override String get etape1 => '1. Copy this page\'s link';
+	@override String get etape1Detail => 'The button above copies it for you.';
+	@override String get etape2 => '2. Open Safari and paste the link';
+	@override String get etape2Detail => 'Tap the address bar, paste the link, then open it.';
+	@override String get etape3 => '3. Follow the steps shown';
+	@override String get etape3Detail => 'Share, then "Add to Home Screen": the page guides you.';
+	@override String get raccourci => 'In some apps (Gmail, WhatsApp, Instagram), the menu also offers "Open in Safari": that is the shortest way.';
+	@override String get copier => 'Copy this page\'s link';
+	@override String get copie => 'Link copied. Paste it in Safari.';
+	@override String copieEchec({required Object lien}) => 'The link could not be copied. Type it in Safari: ${lien}';
+}
+
+// Path: installer.menu
+class _Traductions$installer$menu$en extends Traductions$installer$menu$fr {
+	_Traductions$installer$menu$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get etape1 => '1. Open the browser menu';
+	@override String get etape1Detail => 'The three dots, at the top or bottom of the screen.';
+	@override String get etape2 => '2. Tap "Install app"';
+	@override String get etape2Detail => 'Or "Add to Home screen", depending on the browser.';
+	@override String get etape3 => '3. Open Rewayah from its icon';
+	@override String get etape3Detail => 'On the home screen, like an app. It will then offer to send you notifications.';
+	@override String get integre => 'Is the page open inside an app (Gmail, WhatsApp, Instagram)? Open it in Chrome first: menu, then "Open in Chrome".';
+	@override String get ordinateur => 'On a computer, nothing is needed: notifications also arrive in the browser. To have Rewayah in its own window, the browser menu offers "Install" (Chrome, Edge) or "Add to Dock" (Safari).';
+	@override String get telephone => 'To install it on your phone, open this link on it:';
+}
+
+// Path: installer.notifications
+class _Traductions$installer$notifications$en extends Traductions$installer$notifications$fr {
+	_Traductions$installer$notifications$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get connexion => 'Sign in to the app: it will then offer to send you your class alerts.';
+	@override String get versEspace => 'Go to my space';
 }
 
 // Path: apprendre.sections
@@ -52446,6 +52537,47 @@ extension on TraductionsEn {
 			'push1.reglages.essaiEnvoye' => 'Test notification sent: it arrives on your devices within a minute.',
 			'push1.reglages.essaiSansAppareil' => 'None of your devices receives notifications yet: turn on this device first.',
 			'push1.reglages.essaiNonConfirme' => 'The test is not confirmed: the connection may have dropped. Try again in a moment.',
+			'installer.titre' => 'Install the app',
+			'installer.intro' => 'Install Rewayah on your phone\'s home screen: it opens like an app, and your class alerts arrive even when it is closed. No app store needed: everything happens in your browser.',
+			'installer.proposable' => 'Your browser can install Rewayah in one tap.',
+			'installer.installer' => 'Install the app',
+			'installer.installee' => 'Done: Rewayah is on your home screen. Open it from its icon.',
+			'installer.refusee' => 'The app is not installed. You can do it at any time from your browser menu: "Install app".',
+			'installer.ouverte' => 'Rewayah is installed on this phone: you are in the app.',
+			'installer.lien' => 'Install the app on this phone',
+			'installer.lienTablette' => 'Install the app on this tablet',
+			'installer.ios.phrase' => 'On iPhone and iPad, Rewayah is added from Safari, in four steps.',
+			'installer.ios.etape1' => '1. Tap Share',
+			'installer.ios.etape1Detail' => 'The square with an arrow pointing up, at the bottom of the screen. On a recent iPhone, it is in the three-dot menu next to the address.',
+			'installer.ios.etape2' => '2. Tap "Add to Home Screen"',
+			'installer.ios.etape2Detail' => 'Scroll down the list if you don\'t see it.',
+			'installer.ios.etape3' => '3. Tap "Add"',
+			'installer.ios.etape3Detail' => 'At the top of the screen. If a switch offers to open it as a web app, leave it on.',
+			'installer.ios.etape4' => '4. Open Rewayah from its icon',
+			'installer.ios.etape4Detail' => 'Sign in once: on iPhone, the installed app does not keep your Safari sign-in. It will then offer to send you notifications.',
+			'installer.ios.introuvable' => 'Can\'t see "Add to Home Screen"? The page may be open inside another app: tap the Safari icon (a compass) or "Open in Safari", then start again at step 1.',
+			'installer.iosAutre.phrase' => 'On iPhone and iPad, Rewayah is installed from Safari. This page is open somewhere else (another browser, Gmail, WhatsApp…): open it in Safari.',
+			'installer.iosAutre.etape1' => '1. Copy this page\'s link',
+			'installer.iosAutre.etape1Detail' => 'The button above copies it for you.',
+			'installer.iosAutre.etape2' => '2. Open Safari and paste the link',
+			'installer.iosAutre.etape2Detail' => 'Tap the address bar, paste the link, then open it.',
+			'installer.iosAutre.etape3' => '3. Follow the steps shown',
+			'installer.iosAutre.etape3Detail' => 'Share, then "Add to Home Screen": the page guides you.',
+			'installer.iosAutre.raccourci' => 'In some apps (Gmail, WhatsApp, Instagram), the menu also offers "Open in Safari": that is the shortest way.',
+			'installer.iosAutre.copier' => 'Copy this page\'s link',
+			'installer.iosAutre.copie' => 'Link copied. Paste it in Safari.',
+			'installer.iosAutre.copieEchec' => ({required Object lien}) => 'The link could not be copied. Type it in Safari: ${lien}',
+			'installer.menu.etape1' => '1. Open the browser menu',
+			'installer.menu.etape1Detail' => 'The three dots, at the top or bottom of the screen.',
+			'installer.menu.etape2' => '2. Tap "Install app"',
+			'installer.menu.etape2Detail' => 'Or "Add to Home screen", depending on the browser.',
+			'installer.menu.etape3' => '3. Open Rewayah from its icon',
+			'installer.menu.etape3Detail' => 'On the home screen, like an app. It will then offer to send you notifications.',
+			'installer.menu.integre' => 'Is the page open inside an app (Gmail, WhatsApp, Instagram)? Open it in Chrome first: menu, then "Open in Chrome".',
+			'installer.menu.ordinateur' => 'On a computer, nothing is needed: notifications also arrive in the browser. To have Rewayah in its own window, the browser menu offers "Install" (Chrome, Edge) or "Add to Dock" (Safari).',
+			'installer.menu.telephone' => 'To install it on your phone, open this link on it:',
+			'installer.notifications.connexion' => 'Sign in to the app: it will then offer to send you your class alerts.',
+			'installer.notifications.versEspace' => 'Go to my space',
 			'nouveautes.badge' => 'New',
 			'nouveautes.lu' => 'new',
 			'suiviPedagogique.titreSoi' => 'Where I stand',
@@ -52796,6 +52928,8 @@ extension on TraductionsEn {
 			'calendrier.dates.conflits.intro' => 'These sessions were set aside by the closure, but the teacher took another class at the same time. Free the teacher then try again, or confirm abandoning these sessions: they will never be restored. Times are Makkah time.',
 			'calendrier.dates.conflits.ligne' => ({required Object classe, required Object quand, required Object enseignant}) => '${classe}, ${quand}, ${enseignant}',
 			'calendrier.dates.conflits.autre' => ({required Object cours, required Object quand}) => 'Other class: ${cours}, ${quand}',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.dates.conflits.autreSansNom' => ({required Object quand}) => 'Other class at the same time, ${quand}',
 			'calendrier.dates.conflits.abandonner' => ({required Object n}) => 'Remove the closure and abandon these sessions (${n})',
 			'calendrier.dates.refus.fermetureTropLongue' => 'This closure is longer than the maximum allowed (Ramadan: 20 days, Eid al-Adha: 10 days). Shorten it.',
@@ -52837,8 +52971,6 @@ extension on TraductionsEn {
 			'calendrier.pauses.exceptionAction' => 'Grant an exceptional break',
 			'calendrier.pauses.exceptionTitre' => 'Exceptional break',
 			'calendrier.pauses.exceptionPhrase' => 'For a sudden illness or a granted interruption. It starts today, without notice; the stage deadline moves back by its length; it does not count towards the family\'s limit.',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.pauses.exceptionRecherche' => 'Search for the student by name',
 			'calendrier.pauses.exceptionRechercheAide' => 'At least two letters.',
 			'calendrier.pauses.exceptionAucun' => 'No student found.',
@@ -53310,6 +53442,8 @@ extension on TraductionsEn {
 			'whatsapp.modeles.raisons.sansPremiereSeance' => 'No session scheduled.',
 			'whatsapp.modeles.raisons.sansAbsence' => 'No absence recorded in the last 30 days.',
 			'whatsapp.modeles.raisons.paiementAJour' => 'No payment due.',
+			_ => null,
+		} ?? switch (path) {
 			'whatsapp.modeles.raisons.dejaSuspendu' => 'Access is already suspended.',
 			'whatsapp.modeles.raisons.paiementEnAttente' => 'A payment is awaiting confirmation.',
 			'whatsapp.modeles.raisons.sansJourSuspension' => 'The current policy has no suspension day.',
@@ -53351,8 +53485,6 @@ extension on TraductionsEn {
 			'ge.vitrine.file.refusAucune' => 'The engine suggests no other class for now.',
 			'ge.vitrine.file.refusSuite' => ({required Object prenom}) => 'To place ${prenom} elsewhere, open their file: the family\'s request stays open.',
 			'ge.vitrine.file.jourHeure' => ({required Object jour, required Object heure}) => '${jour} ${heure}',
-			_ => null,
-		} ?? switch (path) {
 			'ge.vitrine.apercu.titre' => 'What the family sees',
 			'ge.vitrine.apercu.intro' => 'These are the same cards the family sees, computed by the same server at the same moment. Nothing is written.',
 			'ge.vitrine.apercu.erreur' => 'This student\'s showcase could not be read. Try again in a moment.',
@@ -53824,6 +53956,8 @@ extension on TraductionsEn {
 			'ge.codes.motif_requis' => 'A reason of 3 to 500 characters is required.',
 			'ge.codes.cle_deja_utilisee' => 'This action was already used for something else. Reopen the page and start again.',
 			'ge.codes.introuvable' => 'This item no longer exists or is not the right kind.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.etat_incompatible' => 'This action does not apply in the current state. Reopen the page to see it.',
 			'ge.codes.parametre_invalide' => 'A value is not accepted. Check what you entered.',
 			'ge.codes.nom_enfant_requis' => 'The child\'s family name is required: ask the family, it is never the account holder\'s by default.',
@@ -53865,8 +53999,6 @@ extension on TraductionsEn {
 			'ge.codes.autre' => 'This version of the app cannot read the server\'s answer. Reload the page, then check the file before trying again.',
 			'ge.codes.prenom_du_titulaire' => 'The child\'s first name cannot be the account holder\'s.',
 			'ge.codes.dette_famille' => 'The family has an overdue payment: adding is blocked.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.meme_foyer' => 'The child is already in this family.',
 			'ge.codes.est_titulaire' => 'A family account holder cannot become a child.',
 			'ge.codes.adresse_inconnue' => 'No e-mail address is on file for this family.',
@@ -54338,6 +54470,8 @@ extension on TraductionsEn {
 			'ge.eleves.signal.paiementRetard' => 'Payment late',
 			'ge.eleves.signal.photoManquante' => 'Photo missing',
 			'ge.eleves.signal.dossierIncomplet' => 'File incomplete',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.signal.signalementOuvert' => 'Open report',
 			'ge.eleves.signal.demandeFamille' => 'Family request',
 			'ge.eleves.signal.departPrevu' => 'Leaving soon',
@@ -54379,8 +54513,6 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.indisponible.titre' => 'Phase and placement unavailable',
 			'ge.eleves.dossier.indisponible.phrase' => 'The file could not be read in full: phase, placement and journal are missing. The record below is still accurate. Reload to try again.',
 			'ge.eleves.dossier.indisponible.action' => 'Reload',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.famille.fait' => ({required Object nom}) => 'Part of the ${nom} family',
 			'ge.eleves.dossier.famille.membres' => ({required Object n}) => '${n} members',
 			'ge.eleves.dossier.famille.ouvrir' => 'Open the family',
@@ -54852,6 +54984,8 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.vue.vide' => 'No name to check.',
 			'nomsDoubles.verif.vue.videDetail' => 'Every name has been checked. The next ones will appear here.',
 			'nomsDoubles.verif.vue.erreur' => 'The list of names to check could not be read. Try again.',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.vue.colPersonne' => 'Person',
 			'nomsDoubles.verif.vue.colRole' => 'Role',
 			'nomsDoubles.verif.vue.colMotif' => 'Why',
@@ -54893,8 +55027,6 @@ extension on TraductionsEn {
 			'vitrine.duree' => ({required Object duree}) => '${duree} min per session',
 			'vitrine.choisir' => 'Choose this slot',
 			'vitrine.erreurEnvoi' => 'Your choice was not confirmed. Try again in a moment.',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.heureToutAnnee' => 'your time · all year',
 			'vitrine.heureSaison' => 'your time · changes in summer',
 			'vitrine.enLangue' => ({required Object langue}) => 'In ${langue}',
@@ -55366,6 +55498,8 @@ extension on TraductionsEn {
 			'avantSalle.introEncadrement' => 'You can already test your camera and microphone. Nothing is shared with the class: no one sees or hears you.',
 			'avantSalle.conseilsEncadrement.ecouteurs' => 'With headphones, the class hears no echo.',
 			'avantSalle.conseilsEncadrement.lumiere' => 'Put the light in front of you, not behind: the class sees your face.',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.retour' => 'Back',
 			'avantSalle.ouvreA' => ({required Object heure}) => 'The room opens at ${heure}',
 			'avantSalle.dansUneMinute' => 'In less than a minute',
@@ -55407,8 +55541,6 @@ extension on TraductionsEn {
 			'avantSalle.conseilTitre' => 'Praxis\'s tip',
 			'avantSalle.conseilSuivant' => 'Next tip',
 			'avantSalle.conseils.calme' => 'Sit in a quiet place, away from the television and household noise.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.conseils.ecouteurs' => 'With headphones, you hear the teacher better, and the class hears no echo.',
 			'avantSalle.conseils.eau' => 'Keep a glass of water nearby: reciting for a long time tires the voice.',
 			'avantSalle.conseils.posture' => 'Sit up straight, with the screen at eye level: your voice carries better.',
