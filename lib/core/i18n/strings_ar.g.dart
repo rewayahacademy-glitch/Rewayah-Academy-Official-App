@@ -18464,10 +18464,10 @@ class _Traductions$compte$tuteur$pageInformations$ar extends Traductions$compte$
 	@override String get refusTropDeDemandes => 'أُرسلت روابط كثيرة في وقت قصير. أعد المحاولة بعد قليل.';
 	@override String get refusInvalide => 'هذا العنوان مرفوض. تحقّق منه، أو اختر عنوانًا غيره.';
 	@override String get refusAutre => 'لم يُرسَل الرابط: بقي الطلب دون رد. أعد المحاولة بعد لحظة.';
-	@override String attente({required Object nouvelle}) => 'أُرسل رابط تأكيد إلى ${nouvelle}.';
-	@override String attenteLe({required Object nouvelle, required Object date}) => 'أُرسل رابط تأكيد إلى ${nouvelle} في ${date}.';
-	@override String attenteDouble({required Object actuelle}) => 'إن وصلك رابط أيضًا على ${actuelle}، فافتحه كذلك.';
-	@override String attenteActuelle({required Object actuelle}) => 'إلى حين التأكيد، يبقى ${actuelle} عنوان حسابك.';
+	@override String attente({required Object nouvelle}) => 'أُرسل رابط تأكيد إلى ⁨${nouvelle}⁩.';
+	@override String attenteLe({required Object nouvelle, required Object date}) => 'أُرسل رابط تأكيد إلى ⁨${nouvelle}⁩ في ⁨${date}⁩.';
+	@override String attenteDouble({required Object actuelle}) => 'إن وصلك رابط أيضًا على ⁨${actuelle}⁩، فافتحه كذلك.';
+	@override String attenteActuelle({required Object actuelle}) => 'إلى حين التأكيد، يبقى ⁨${actuelle}⁩ عنوان حسابك.';
 	@override String get renvoyer => 'إعادة إرسال الرابط';
 }
 
@@ -41068,10 +41068,10 @@ extension on TraductionsAr {
 			'compte.tuteur.pageInformations.refusTropDeDemandes' => 'أُرسلت روابط كثيرة في وقت قصير. أعد المحاولة بعد قليل.',
 			'compte.tuteur.pageInformations.refusInvalide' => 'هذا العنوان مرفوض. تحقّق منه، أو اختر عنوانًا غيره.',
 			'compte.tuteur.pageInformations.refusAutre' => 'لم يُرسَل الرابط: بقي الطلب دون رد. أعد المحاولة بعد لحظة.',
-			'compte.tuteur.pageInformations.attente' => ({required Object nouvelle}) => 'أُرسل رابط تأكيد إلى ${nouvelle}.',
-			'compte.tuteur.pageInformations.attenteLe' => ({required Object nouvelle, required Object date}) => 'أُرسل رابط تأكيد إلى ${nouvelle} في ${date}.',
-			'compte.tuteur.pageInformations.attenteDouble' => ({required Object actuelle}) => 'إن وصلك رابط أيضًا على ${actuelle}، فافتحه كذلك.',
-			'compte.tuteur.pageInformations.attenteActuelle' => ({required Object actuelle}) => 'إلى حين التأكيد، يبقى ${actuelle} عنوان حسابك.',
+			'compte.tuteur.pageInformations.attente' => ({required Object nouvelle}) => 'أُرسل رابط تأكيد إلى ⁨${nouvelle}⁩.',
+			'compte.tuteur.pageInformations.attenteLe' => ({required Object nouvelle, required Object date}) => 'أُرسل رابط تأكيد إلى ⁨${nouvelle}⁩ في ⁨${date}⁩.',
+			'compte.tuteur.pageInformations.attenteDouble' => ({required Object actuelle}) => 'إن وصلك رابط أيضًا على ⁨${actuelle}⁩، فافتحه كذلك.',
+			'compte.tuteur.pageInformations.attenteActuelle' => ({required Object actuelle}) => 'إلى حين التأكيد، يبقى ⁨${actuelle}⁩ عنوان حسابك.',
 			'compte.tuteur.pageInformations.renvoyer' => 'إعادة إرسال الرابط',
 			'compte.tuteur.pageSecurite.titre' => 'الدخول والأمان',
 			'compte.tuteur.pageSecurite.sousTitre' => 'كيف تدخل إلى حسابك.',
