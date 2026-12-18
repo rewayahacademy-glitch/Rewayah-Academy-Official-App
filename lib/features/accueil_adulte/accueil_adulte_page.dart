@@ -76,6 +76,7 @@ import '../acces_finance/acces_finance.dart';
 import '../acces_finance/carte_acces_finance.dart';
 import '../accueil_famille/carte_choisir_classe.dart';
 import '../accueil_famille/carte_entree_espace.dart';
+import '../accueil_famille/seances_reportees_famille.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../installer/installer_page.dart' show LienInstallerApplication;
@@ -676,6 +677,9 @@ class _Sections extends StatelessWidget {
       ),
       Ecart.vMd,
       ...lecture.identiteEtCarte(onRejoindre: onRejoindre),
+      // H18 (18/12/2026) : une seance que personne n'a donnee, et sa nouvelle
+      // date, sous la carte de la seance ; rien sinon.
+      const BlocSeancesReporteesFamille(),
       // N2 (E1) : Ma classe, en lien sous la carte de la Classe.
       if (onVoirMaClasse != null) ...<Widget>[
         Ecart.vMd,

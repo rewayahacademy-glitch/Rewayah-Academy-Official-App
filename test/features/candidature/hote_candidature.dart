@@ -271,6 +271,8 @@ const List<(String, List<String>)> parcoursComplet = <(String, List<String>)>[
   ('ijazaPresentable', <String>['option-ijazaPresentable-non']),
   ('experienceDebutants', <String>['option-experienceDebutants-oui']),
   ('publics', <String>['option-publics-6_9']),
+  // H20 (18/12/2026) : le pays ou l'on vit juste avant la ville.
+  ('paysResidence', <String>['option-paysResidence-GN']),
   ('fuseauIana', <String>['fuseau-oui']),
   ('jours', <String>['option-jour-1', 'option-jour-3', 'option-jour-5']),
   ('heures', <String>['heure-1-18', 'heure-1-19']),
@@ -278,7 +280,6 @@ const List<(String, List<String>)> parcoursComplet = <(String, List<String>)>[
   ('semaine', <String>[]),
   ('classesSouhaitees', <String>['option-classesSouhaitees-1']),
   ('debutPossible', <String>['option-debutPossible-mois_prochain']),
-  ('paysResidence', <String>['option-paysResidence-GN']),
   // VERSEMENT-QUESTIONS (16/11/2026) : le compte bancaire d'abord, puis le pays.
   ('compteBancaire', <String>['option-compteBancaire-non']),
   ('paysVersement', <String>[]),

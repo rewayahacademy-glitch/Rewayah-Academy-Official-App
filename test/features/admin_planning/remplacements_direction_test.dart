@@ -11,6 +11,8 @@
 //   explicite ;
 // - un refus du serveur (occupe) se dit en phrase, la liste est relue ;
 // - sans port, ni menu ni bilan ;
+// - H18-BIS : une seance annulee faute d'eleve qui peut entrer garde sa ligne,
+//   avec la phrase du serveur, sans menu ;
 // - un seul bouton plein dans la feuille ; 320 px et texte a 200 %.
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -56,6 +58,37 @@ List<SeancePlanning> _seances() => <SeancePlanning>[
 class _Planning implements PortPlanningDirection {
   @override
   Future<List<SeancePlanning>> semaine(DateTime lundi) async => _seances();
+}
+
+/// H18-BIS : une seance annulee a T + 30 parce qu'aucun eleve ne pouvait
+/// entrer.
+class _PlanningSansEleve implements PortPlanningDirection {
+  @override
+  Future<List<SeancePlanning>> semaine(DateTime lundi) async =>
+      <SeancePlanning>[
+        SeancePlanning(
+          id: 's-3',
+          classe: 'Ta',
+          debut: _debut,
+          dureeMinutes: 45,
+          statut: StatutSeance.annulee,
+          enseignant: 'Titulaire A',
+        ),
+      ];
+}
+
+class _RemplacementsSansEleve extends _Remplacements {
+  @override
+  Future<BilanRemplacements> periode(DateTime debut, DateTime fin) async =>
+      const BilanRemplacements(
+        parTitulaire: <RemplacementsTitulaire>[],
+        seances: <String, RemplacementSeanceDirection>{
+          's-3': RemplacementSeanceDirection(
+            seanceId: 's-3',
+            etat: EtatRemplacementSeance.sansEleveAccesSuspendu,
+          ),
+        },
+      );
 }
 
 class _Remplacements implements PortRemplacementsDirection {
@@ -159,6 +192,7 @@ class _Remplacements implements PortRemplacementsDirection {
 Future<void> _monter(
   WidgetTester tester, {
   PortRemplacementsDirection? port,
+  PortPlanningDirection? planning,
   Size taille = const Size(1440, 3000),
   double echelle = 1,
 }) async {
@@ -168,7 +202,9 @@ Future<void> _monter(
   await tester.pumpWidget(
     ProviderScope(
       overrides: <Override>[
-        portPlanningDirectionProvider.overrideWithValue(_Planning()),
+        portPlanningDirectionProvider.overrideWithValue(
+          planning ?? _Planning(),
+        ),
         portRemplacementsDirectionProvider.overrideWithValue(port),
         horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
         sessionProvider.overrideWith(SessionPlanning.new),
@@ -261,11 +297,32 @@ void main() {
             'hors_genre': true,
           },
           <String, dynamic>{'seance_id': 'x', 'etat': 'inconnu'},
+          // H18-BIS : l'annulation faute d'eleve, avec son motif.
+          <String, dynamic>{
+            'seance_id': 'a',
+            'etat': 'sans_eleve',
+            'motif': 'acces_suspendu',
+          },
+          <String, dynamic>{
+            'seance_id': 'v',
+            'etat': 'sans_eleve',
+            'motif': 'aucun_eleve',
+          },
+          <String, dynamic>{
+            'seance_id': 'y',
+            'etat': 'sans_eleve',
+            'motif': 'inconnu',
+          },
         ],
       });
       expect(b.parTitulaire.single.numeroDansFamille, 2);
       expect(b.parTitulaire.single.sansRemplacant, 1);
-      expect(b.seances.keys, <String>['s']);
+      expect(b.seances.keys, <String>['s', 'a', 'v']);
+      expect(
+        b.seances['a']!.etat,
+        EtatRemplacementSeance.sansEleveAccesSuspendu,
+      );
+      expect(b.seances['v']!.etat, EtatRemplacementSeance.sansEleveAucun);
       expect(b.seances['s']!.horsGenre, isTrue);
       expect(bilanDepuisJson(null).parTitulaire, isEmpty);
     });
@@ -303,6 +360,22 @@ void main() {
     // La seance deja remplacee n'a pas de menu.
     expect(
       find.bySemanticsLabel(t.commun.listes.actionsDe(objet: 'Ba')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('H18-BIS : la seance annulee faute d\'eleve garde sa ligne et '
+      'sa phrase, sans menu', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      port: _RemplacementsSansEleve(),
+      planning: _PlanningSansEleve(),
+    );
+    expect(find.textContaining(r.sansEleveAccesSuspendu), findsOneWidget);
+    expect(find.textContaining(r.absenceSansRemplacant), findsNothing);
+    expect(find.text(t.etat.seanceAnnulee), findsWidgets);
+    expect(
+      find.bySemanticsLabel(t.commun.listes.actionsDe(objet: 'Ta')),
       findsNothing,
     );
   });

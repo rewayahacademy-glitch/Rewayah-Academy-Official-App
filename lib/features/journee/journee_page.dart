@@ -58,6 +58,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe, isolerSens;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/lieu/ligne_ecart_ville.dart';
 import '../../core/livres/moteur_livres.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/planning/journee.dart';
@@ -124,6 +125,7 @@ import '../remplacements/remplacements_page.dart' show titreRemplacementUrgent;
 import '../revenus_enseignant/entree_revenus.dart';
 import '../tc_espace_groupe/carte_session.dart' show EmplacementEntreeVue;
 import 'absence_remplacement_vue.dart';
+import 'carte_nouvelle_date.dart';
 
 /// Combien de cahiers « A terminer » montre au plus (planche 1).
 const int maximumATerminer = 3;
@@ -257,6 +259,12 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
             // a rejoindre l'equipe, avec « Accepter » et « Refuser ». Rien sans
             // invitation en attente.
             const BandeauInvitationEquipe(),
+            // H20 (directeur, 18/12/2026) : la ville hors du pays declare, dite
+            // tant qu'elle n'est ni corrigee ni confirmee ; « Corriger ma
+            // ville » ouvre la page de la ville, qui revient ici. Rien sinon.
+            LigneEcartVille(
+              onCorriger: () => GoRouter.of(context).push<void>(Routes.ville),
+            ),
             // H14-C (directeur, 18/12/2026 : « une grande promesse est
             // construite autour… comme les remplacements ») : une ligne
             // discrète, rendue seulement sur un téléphone où l'application
@@ -453,6 +461,9 @@ class _Corps extends ConsumerWidget {
       // D6 : trois au plus, les plus proches d'abord ; au dela, « Voir
       // tout » sous la troisieme (DASH-ENS-LISTES).
       remplacements: _cartesRemplacements(trierRemplacements(confirmes)),
+      // H18 (18/12/2026) : chaque seance reportee de l'enseignant, avec la
+      // date proposee ; rien quand il n'y en a pas.
+      nouvellesDates: blocNouvellesDates(ref),
       maJournee: _MaJournee(
         journee: journee,
         prochain: dominant,
@@ -676,6 +687,7 @@ class _Composition extends StatelessWidget {
     this.urgent,
     this.remplacements = const <Widget>[],
     this.bienvenue,
+    this.nouvellesDates,
   });
 
   /// La largeur utile, a texte 100 %, a partir de laquelle le volet d'appui se
@@ -694,6 +706,10 @@ class _Composition extends StatelessWidget {
 
   final Widget prochaine;
   final List<Widget> remplacements;
+
+  /// H18 : les seances reportees qui attendent leur nouvelle date, apres les
+  /// remplacements et avant « A terminer » ; `null` sans seance reportee.
+  final Widget? nouvellesDates;
   final Widget maJournee;
   final Widget? aTerminer;
   final Widget? alertes;
@@ -702,11 +718,13 @@ class _Composition extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget? cahiers = aTerminer;
     final Widget? signaux = alertes;
+    final Widget? reportees = nouvellesDates;
     final List<Widget> pile = <Widget>[
       ?urgent,
       ?bienvenue,
       prochaine,
       ...remplacements,
+      ?reportees,
       ?cahiers,
     ];
     final List<Widget> volet = <Widget>[maJournee, ?signaux];

@@ -178,4 +178,34 @@ void main() {
     expect(r.exitCode, 0, reason: '${r.stdout}\n${r.stderr}');
     expect('${r.stdout}', contains('TOUT VERT'));
   }, timeout: const Timeout(Duration(minutes: 2)));
+
+  // H19-E (18/12/2026, rapport H19 enseignant S1-1) : l'alerte touchee alors
+  // que l'application est ouverte arrive par l'historique ; la sonde de
+  // push_client.js dit qu'elle vient d'ailleurs, pour que l'application
+  // l'ouvre au lieu de la refuser comme un retour.
+  test('H19-E : sonde de l\'historique (Node) : alerte touchee contre '
+      'retour', () async {
+    expect(client, contains("window.addEventListener('popstate'"));
+    ProcessResult version;
+    try {
+      version = await Process.run('node', <String>['--version']);
+    } on ProcessException {
+      markTestSkipped('Node absent : harnais non rejoue ici.');
+      return;
+    }
+    final int majeure =
+        int.tryParse(
+          RegExp(r'v(\d+)').firstMatch('${version.stdout}')?.group(1) ?? '',
+        ) ??
+        0;
+    if (majeure < 18) {
+      markTestSkipped('Node $majeure : il faut 18 ou plus.');
+      return;
+    }
+    final ProcessResult r = await Process.run('node', <String>[
+      'test/web/sonde_navigation_harnais.mjs',
+    ]);
+    expect(r.exitCode, 0, reason: '${r.stdout}\n${r.stderr}');
+    expect('${r.stdout}', contains('TOUT VERT'));
+  });
 }

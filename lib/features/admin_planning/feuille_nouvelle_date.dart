@@ -34,20 +34,37 @@ import '../admin_regroupements/regroupements_libelles.dart'
     show libelleHeureMinute;
 import 'planning_libelles.dart';
 
-/// Ouvre la feuille pour [seance].
-void ouvrirNouvelleDate(BuildContext context, SeanceReportee seance) {
+/// Ouvre la feuille pour [seance]. H18 : [enseignant] vrai quand c'est
+/// l'enseignant de la classe qui choisit (sa journee) : la feuille lui parle,
+/// lui rappelle le preavis et relit ses propres seances apres le geste.
+void ouvrirNouvelleDate(
+  BuildContext context,
+  SeanceReportee seance, {
+  bool enseignant = false,
+  VoidCallback? apresFixee,
+}) {
   unawaited(
     AppBottomSheet.ouvrir<void>(
       context,
       titre: t.snt.planning.feuilleTitre,
-      constructeur: (BuildContext _) => FeuilleNouvelleDate(seance: seance),
+      constructeur: (BuildContext _) => FeuilleNouvelleDate(
+        seance: seance,
+        enseignant: enseignant,
+        apresFixee: apresFixee,
+      ),
     ),
   );
 }
 
-/// La phrase d'un refus du serveur (K-59 : ce qui bloque, quoi faire).
-String phraseRefusNouvelleDate(NouvelleDateRefusee refus) {
+/// La phrase d'un refus du serveur (K-59 : ce qui bloque, quoi faire). H18 :
+/// [enseignant] vrai pour la phrase de l'enseignant (il n'a pas a « se
+/// connecter avec un compte de la direction »).
+String phraseRefusNouvelleDate(
+  NouvelleDateRefusee refus, {
+  bool enseignant = false,
+}) {
   final p = t.snt.planning;
+  final h = t.h18.enseignant;
   return switch (refus.motif) {
     MotifNouvelleDateRefusee.chevauchement => switch (refus.conflit) {
       null => p.refusChevauchement,
@@ -61,7 +78,12 @@ String phraseRefusNouvelleDate(NouvelleDateRefusee refus) {
     MotifNouvelleDateRefusee.dejaFixee => p.refusDejaFixee,
     MotifNouvelleDateRefusee.classeClose => p.refusClasseClose,
     MotifNouvelleDateRefusee.jourFerme => t.calendrier.refusNouvelleDateFermee,
-    MotifNouvelleDateRefusee.nonAutorisee => p.refusNonAutorisee,
+    MotifNouvelleDateRefusee.nonAutorisee =>
+      enseignant ? h.refusNonAutorise : p.refusNonAutorisee,
+    MotifNouvelleDateRefusee.tropProche => switch (refus.heures) {
+      final int heures => h.refusTropProche(heures: heures),
+      null => h.refusTropProcheSansHeures,
+    },
     MotifNouvelleDateRefusee.inconnu => p.erreur,
   };
 }
@@ -79,10 +101,22 @@ String quandSeanceReportee(DateTime instant) {
 /// Le contenu de la feuille.
 class FeuilleNouvelleDate extends ConsumerStatefulWidget {
   /// Cree la feuille.
-  const FeuilleNouvelleDate({required this.seance, super.key});
+  const FeuilleNouvelleDate({
+    required this.seance,
+    super.key,
+    this.enseignant = false,
+    this.apresFixee,
+  });
 
   /// La seance reportee.
   final SeanceReportee seance;
+
+  /// H18 : vrai quand l'enseignant de la classe choisit lui-meme.
+  final bool enseignant;
+
+  /// H18 : appele une fois la date fixee par le serveur (la journee de
+  /// l'enseignant relit ses seances) ; nul pour la direction.
+  final VoidCallback? apresFixee;
 
   @override
   ConsumerState<FeuilleNouvelleDate> createState() =>
@@ -98,6 +132,20 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
   bool _envoi = false;
   String? _message;
   DateTime? _fixee;
+
+  @override
+  void initState() {
+    super.initState();
+    // H18 (K-57, deduit > choisi) : la date que le serveur propose est deja
+    // choisie ; la personne la change si elle veut. L'heure n'est reprise que
+    // si elle tombe sur une demi-heure du menu (fuseau a 45 minutes : non).
+    if (widget.seance.proposee case final DateTime proposee) {
+      final DateTime locale = chezMoi(proposee);
+      final int minutes = locale.hour * 60 + locale.minute;
+      _jour = DateTime(locale.year, locale.month, locale.day);
+      if (minutes % _pas == 0) _minutes = minutes;
+    }
+  }
 
   Future<void> _fixer() async {
     final p = t.snt.planning;
@@ -130,7 +178,7 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
     try {
       await port.fixer(reportId: widget.seance.id, debut: debut);
     } on NouvelleDateRefusee catch (refus) {
-      message = phraseRefusNouvelleDate(refus);
+      message = phraseRefusNouvelleDate(refus, enseignant: widget.enseignant);
     } on Object {
       message = p.erreur;
     }
@@ -142,9 +190,12 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
     });
     if (message == null) {
       // La section et le planning relisent ce que le serveur a retenu.
+      // H18 : la journee de l'enseignant relit ses seances reportees.
       ref
         ..invalidate(seancesReporteesProvider)
+        ..invalidate(mesSeancesReporteesProvider)
         ..invalidate(planningSemaineProvider);
+      widget.apresFixee?.call();
     }
   }
 
@@ -157,7 +208,9 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
       return Semantics(
         liveRegion: true,
         child: TexteSansCoupure(
-          p.fixee(quand: quandSeanceReportee(fixee)),
+          widget.enseignant
+              ? t.h18.enseignant.fixee(quand: quandSeanceReportee(fixee))
+              : p.fixee(quand: quandSeanceReportee(fixee)),
           key: const ValueKey<String>('nouvelle-date-fixee'),
           style: textes.titleMedium,
         ),
@@ -182,7 +235,11 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
         ),
         Ecart.vXs,
         TexteSansCoupure(
-          s.enseignant.isEmpty
+          widget.enseignant
+              ? t.h18.enseignant.feuilleContexte(
+                  minutes: '${s.duree.inMinutes}',
+                )
+              : s.enseignant.isEmpty
               ? p.feuilleContexteSansNom(minutes: '${s.duree.inMinutes}')
               : p.feuilleContexte(
                   enseignant: s.enseignant,
@@ -190,6 +247,16 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
                 ),
           style: textes.bodyMedium,
         ),
+        // H18 : l'enseignant lit le preavis avant de choisir (K-58 : la
+        // limite se dit avant le choix, pas apres un refus).
+        if (widget.enseignant && s.preavisHeures != null) ...<Widget>[
+          Ecart.vXs,
+          TexteSansCoupure(
+            t.h18.enseignant.preavis(heures: s.preavisHeures!),
+            key: const ValueKey<String>('nouvelle-date-preavis'),
+            style: textes.bodyMedium,
+          ),
+        ],
         Ecart.vLg,
         ChampDate(
           key: const ValueKey<String>('nouvelle-date-jour'),

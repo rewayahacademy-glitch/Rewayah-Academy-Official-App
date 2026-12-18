@@ -6,6 +6,11 @@
 //
 // Repli : tant que les fonctions du lieu ne sont pas installees sur le serveur
 // (ou sans serveur), l'ancienne etape du fuseau reste celle de la personne.
+//
+// H20 (directeur, 18/12/2026) : le pays ou la personne vit est demande juste
+// avant (`planifierParcours`) ; ses villes viennent en tete, et une ville d'un
+// autre pays ne part qu'apres « Oui, c'est ma ville », reponse ecrite avec la
+// ville (`confirmer_ma_ville`).
 library;
 
 import 'dart:async';
@@ -16,6 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/lieu/choix_ville.dart';
 import '../../core/lieu/lieu.dart';
+import '../../core/lieu/ville_pays.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart' show AttenteVivante;
@@ -28,8 +34,13 @@ class VilleEtape extends ConsumerStatefulWidget {
     required this.options,
     required this.choisi,
     required this.onChange,
+    this.paysDeclare,
     super.key,
   });
+
+  /// H20 : le pays ou la personne a dit vivre (reponse `paysResidence`), ou
+  /// `null` quand elle ne l'a pas encore donne.
+  final String? paysDeclare;
 
   /// Les fuseaux que le serveur accepte pour le questionnaire.
   final List<String> options;
@@ -69,7 +80,12 @@ class _EtatVilleEtape extends ConsumerState<VilleEtape> {
       _enCours = true;
     });
     try {
-      await ref.read(portLieuProvider).enregistrer(v.id);
+      final String? pays = widget.paysDeclare;
+      // H20 : une ville hors du pays declare a ete confirmee dans la liste ;
+      // la reponse s'ecrit avec elle, sur le lieu.
+      await (horsDuPaysDeclare(v, pays)
+          ? ref.read(portVillePaysProvider).confirmer(v.id, paysDeclare: pays)
+          : ref.read(portLieuProvider).enregistrer(v.id));
       if (!mounted) return;
       setState(() => _enCours = false);
       widget.onChange(v.fuseau);
@@ -98,6 +114,7 @@ class _EtatVilleEtape extends ConsumerState<VilleEtape> {
         Text(t.lieu.consigneEnseignant, style: textes.bodyMedium),
         Ecart.vXl,
         ChoixVille(
+          paysDeclare: widget.paysDeclare,
           onChoisie: (Ville v) => unawaited(_choisir(v)),
           onIndisponible: () => setState(() => _repli = true),
         ),

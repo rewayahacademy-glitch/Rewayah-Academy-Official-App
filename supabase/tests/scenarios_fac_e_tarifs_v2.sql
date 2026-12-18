@@ -18,6 +18,10 @@
 -- A rejouer sur une base NEUVE : fixtures inserees puis annulees.
 \o /dev/null
 BEGIN;
+-- H22 (18/12/2026) : par defaut, une famille paie un mois a la fois
+-- (`paiement.mois_max` = 1). Ce scenario eprouve le paiement de plusieurs mois
+-- d'avance : la direction l'ouvre ici a 12, comme elle le ferait dans ses reglages.
+UPDATE public.app_config SET value = to_jsonb(12) WHERE key = 'paiement.mois_max';
 
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
 -- REMB-14 (migration 20261106100000) : ce scenario eprouve la v2 en
@@ -323,8 +327,8 @@ SET LOCAL ROLE authenticated;
 SELECT pg_temp.qui('fe000000-0000-4000-8000-0000000000d2', 'guardian', 'fe000000-0000-4000-8000-0000000000f2');
 -- PAIEMENT-FAMILLE-PRIX (23/11/2026) : la dette est toujours payee d'abord ; chaque offre = dette + N mois.
 SELECT pg_temp.vrai(pg_temp.formules('e4') -> 0 = '{"montant":{"mineur":6500,"devise":"USD"},"formule":"libre"}'::jsonb
-  AND (SELECT count(*) FROM jsonb_array_elements(pg_temp.formules('e4')) f WHERE (f -> 'montant' ->> 'mineur')::bigint > 6500) = 12,
-  'recharge : mois non regle, la dette (6500) est proposee d''abord, puis dette + 1 a 12 mois');
+  AND (SELECT count(*) FROM jsonb_array_elements(pg_temp.formules('e4')) f WHERE (f -> 'montant' ->> 'mineur')::bigint > 6500) = 11,
+  'recharge : mois non regle, la dette (6500) est proposee d''abord, puis dette + 1 a 11 mois (H22 : 12 mois au plus, ce qui est du compris)');
 SELECT set_config('test.r1', public.recharge_verifier_montants(jsonb_build_array(jsonb_build_object(
   'profilId', 'fe000000-0000-4000-8000-0000000000e4', 'mineur', 6500, 'devise', 'USD')))::text, true);
 SELECT set_config('test.c1', (public.recharge_payer((current_setting('test.r1')::jsonb ->> 'id')::uuid,

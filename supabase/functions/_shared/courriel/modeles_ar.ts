@@ -377,6 +377,13 @@ const MODELES: Record<string, Fabrique> = {
         + ' سيُعلَن الموعد الجديد في التطبيق.',
       'عرض الجدول', '/tuteur')
   },
+  seance_reportee_fixee: (d) => {
+    const quand = quandSeance(d, 'ar', 'الساعة')
+    return avis(d, 'حُدّد الموعد الجديد للحصة المؤجّلة', 'حُدّد الموعد الجديد للحصة المؤجّلة',
+      avec(quand ? `ستُعقد الحصة المؤجّلة في ${quand}.` : 'حُدّد الموعد الجديد للحصة المؤجّلة: تجدونه في التطبيق.',
+        precisions(d, PRECISIONS_AR)),
+      'عرض الجدول', '/tuteur')
+  },
   seance_reportee_direction: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
     const classe = typeof d.classe === 'string' ? ` للفصل ${d.classe}` : ''

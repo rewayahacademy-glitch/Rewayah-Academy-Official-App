@@ -62,13 +62,16 @@ void main() {
       expect(_codes(etapes).last, 'recapitulatif');
     });
 
-    test('le public puis le fuseau se posent avant les disponibilites', () {
+    test('le public, le pays puis la ville se posent avant les disponibilites', () {
       final List<String> codes = _codes(planifierParcours(_q()));
       final int jours = codes.indexOf('dispo.jours');
       expect(codes[jours - 1], 'fuseauIana');
-      expect(codes[jours - 2], 'publics');
+      // H20 : le pays ou l'on vit juste avant la ville.
+      expect(codes[jours - 2], 'paysResidence');
+      expect(codes[jours - 3], 'publics');
       expect(codes.where((String c) => c == 'fuseauIana').length, 1);
       expect(codes.where((String c) => c == 'publics').length, 1);
+      expect(codes.where((String c) => c == 'paysResidence').length, 1);
     });
 
     test('l ordre du serveur, les disponibilites en ecrans', () {
@@ -86,13 +89,13 @@ void main() {
         'ijazaPresentable',
         'experienceDebutants',
         'publics',
+        'paysResidence',
         'fuseauIana',
         'dispo.jours',
         'dispo.heures',
         'dispo.semaine',
         'classesSouhaitees',
         'debutPossible',
-        'paysResidence',
         // VERSEMENT-QUESTIONS (16/11/2026) : le compte bancaire d'abord.
         'compteBancaire',
         'paysVersement',

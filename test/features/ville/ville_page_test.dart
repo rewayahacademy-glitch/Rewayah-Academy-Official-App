@@ -3,6 +3,8 @@
 // bouton d'enregistrement n'existe qu'une fois une ville choisie ; le
 // quatrieme report est refuse par le serveur, la page le dit sans bouton grise.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -10,7 +12,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/lieu/choix_ville.dart';
 import 'package:rewayah_academy/core/lieu/lieu.dart';
+import 'package:rewayah_academy/core/lieu/ville_pays.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/redirection.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -51,6 +55,28 @@ const Ville _conakry = Ville(
   region: 'Conakry',
   fuseau: 'Africa/Conakry',
 );
+
+/// H20 : le pays declare (Liberia), et les reponses « Oui, c'est ma ville ».
+class _VillePays extends VillePaysAbsent {
+  final List<(int, String?)> confirmations = <(int, String?)>[];
+
+  @override
+  Future<EcartVillePays?> monEcart() async => const EcartVillePays(
+    paysDeclare: 'LR',
+    paysVille: 'GN',
+    parLaVille: true,
+    ecart: true,
+    aCorriger: true,
+    villeId: 2422465,
+    ville: 'Conakry',
+  );
+
+  @override
+  Future<ResultatVille> confirmer(int villeId, {String? paysDeclare}) async {
+    confirmations.add((villeId, paysDeclare));
+    return const ResultatVille(disponibilitesARelire: false);
+  }
+}
 
 class _Port extends LieuAbsent {
   _Port({this.restants = 3, this.relire = false});
@@ -138,6 +164,7 @@ void main() {
       AppRole role = AppRole.guardian,
       double largeur = 390,
       double echelle = 1,
+      _VillePays? villePays,
     }) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = Size(largeur, 1600);
@@ -149,6 +176,9 @@ void main() {
           echelle: echelle,
           surcharges: <Override>[
             portLieuProvider.overrideWithValue(port),
+            portVillePaysProvider.overrideWithValue(
+              villePays ?? const VillePaysAbsent(),
+            ),
             horsLigneProvider.overrideWith(
               (Ref _) => Stream<bool>.value(false),
             ),
@@ -232,6 +262,82 @@ void main() {
         expect(_chemin(r), Routes.enseignantCreneaux);
       },
     );
+
+    testWidgets('H20 : une ville hors du pays declare se confirme, puis '
+        's enregistre avec la reponse', (tester) async {
+      final _Port port = _Port()..requis = false;
+      final _VillePays villePays = _VillePays();
+      final GoRouter r = await monter(
+        tester,
+        port,
+        role: AppRole.teacher,
+        villePays: villePays,
+      );
+      // Conakry n'est pas au Liberia : rien n'est retenu avant la reponse, le
+      // bouton d'enregistrement n'existe pas encore.
+      await tester.tap(find.text('Conakry'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ChoixVille.cleConfirmation), findsOneWidget);
+      expect(find.text(t.lieu.enregistrer), findsNothing);
+      await tester.tap(find.byKey(ChoixVille.cleOui));
+      await tester.pumpAndSettle();
+      expect(find.text(t.lieu.enregistrer), findsOneWidget);
+      await tester.tap(find.text(t.lieu.enregistrer));
+      await tester.pumpAndSettle();
+      // La ville part avec la reponse (« Oui, c'est ma ville »), jamais seule.
+      expect(villePays.confirmations, <(int, String?)>[(2422465, 'LR')]);
+      expect(port.enregistrees, isEmpty);
+      expect(_chemin(r), Routes.enseignantJournee);
+    });
+
+    testWidgets('H20 : par-dessus l accueil du candidat, la page se retire '
+        'apres l enregistrement et par le retour', (tester) async {
+      final _Port port = _Port(relire: true)..requis = false;
+      final _VillePays villePays = _VillePays();
+      final GoRouter r = await monter(
+        tester,
+        port,
+        role: AppRole.teacher,
+        villePays: villePays,
+      );
+      r.go(Routes.enseignantJournee);
+      await tester.pumpAndSettle();
+      Future<void> ouvrir() async {
+        await tester.runAsync(() async {
+          // L'accueil du candidat pousse la page sans adresse (le routeur lui
+          // ferme `/ville`).
+          unawaited(
+            Navigator.of(tester.element(find.text('journee'))).push<void>(
+              MaterialPageRoute<void>(
+                builder: (BuildContext _) => const VillePage(parDessus: true),
+              ),
+            ),
+          );
+        });
+        await tester.pumpAndSettle();
+        expect(find.byType(VillePage), findsOneWidget);
+      }
+
+      await ouvrir();
+      await tester.tap(find.text('Conakry'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ChoixVille.cleOui));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.lieu.enregistrer));
+      await tester.pumpAndSettle();
+      // Retiree, sans la page des disponibilites (fermee au candidat), et
+      // l'adresse n'a pas bouge.
+      expect(villePays.confirmations, <(int, String?)>[(2422465, 'LR')]);
+      expect(find.byType(VillePage), findsNothing);
+      expect(find.text('journee'), findsOneWidget);
+      expect(_chemin(r), Routes.enseignantJournee);
+      // Le retour la retire aussi.
+      await ouvrir();
+      await tester.tap(find.bySemanticsLabel(t.commun.entete.retour).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(VillePage), findsNothing);
+      expect(_chemin(r), Routes.enseignantJournee);
+    });
 
     for (final double largeur in <double>[320, 1440]) {
       testWidgets('$largeur px, texte x2 : aucun debordement', (tester) async {

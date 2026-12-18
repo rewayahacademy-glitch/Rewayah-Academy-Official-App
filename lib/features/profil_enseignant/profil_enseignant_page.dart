@@ -43,6 +43,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../code_conduite/code_conduite.dart';
 import '../compte/donnees_compte.dart' show identiteTitulaireProvider;
+import '../compte/espaces_compte.dart';
 import '../compte/lignes_compte.dart';
 import '../compte/mes_donnees_page.dart';
 import '../dossier/politique_controle.dart';
@@ -228,6 +229,9 @@ class ProfilEnseignantPage extends ConsumerWidget {
     final Widget? avisRecevoir = avisRecevoirPaiements(context, ref);
     final LigneRubrique? aide = ligneAideCompte(ref);
     final LigneRubrique? publication = _lignePublication(context, ref);
+    final bool plusieursEspaces = ref.watch(
+      espacesCompteProvider.select((EspacesCompte e) => e.plusieurs),
+    );
     final bool codeAAccepter =
         acceptations.hasValue &&
         acceptationCodeConduite(acceptations.requireValue) == null;
@@ -262,6 +266,12 @@ class ProfilEnseignantPage extends ConsumerWidget {
         accessibilite: ligneAccessibiliteCompte(context),
       ),
       avantLignes: <SectionCompte, List<Widget>>{
+        // H19-E (STU-3, decision du pilote du 18/12/2026) : un seul geste pour
+        // changer d'espace, au meme endroit partout, le cercle Compte ; au
+        // telephone, c'est cet onglet « Profil ». Le meme selecteur que le
+        // Compte commun (`ComptePage`), qui ecrit l'espace cible.
+        if (plusieursEspaces)
+          SectionCompte.monEspace: <Widget>[const SelecteurEspaces()],
         if (avisRecevoir != null)
           SectionCompte.paiements: <Widget>[avisRecevoir],
         if (divergent)

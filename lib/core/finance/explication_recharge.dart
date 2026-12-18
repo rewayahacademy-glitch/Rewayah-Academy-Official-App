@@ -260,8 +260,10 @@ String? _detailLigne(LigneOption l, Montant? prixPlein) {
   final e = t.adulte.recharge.explication.avance;
   final String? prix = prixPlein == null ? null : _m(prixPlein);
   return switch (l.code) {
-    'remise_famille' || 'remise_prepaiement' when prix != null =>
-      e.tauxDuPrix(taux: pourcentage(l.pourMille ?? 0), prix: prix),
+    'remise_famille' || 'remise_prepaiement' when prix != null => e.tauxDuPrix(
+      taux: pourcentage(l.pourMille ?? 0),
+      prix: prix,
+    ),
     'arrondi' => e.arrondi,
     _ => null,
   };
@@ -347,6 +349,31 @@ String libelleOption(OptionPaiement o) {
     n: o.nbMois,
     montant: montant,
   );
+}
+
+/// La ligne d'un profil qui n'a qu'un choix (H22, directeur, 18/12/2026 :
+/// « par defaut, il ne peut payer qu'un seul mois ») : le montant et ce qu'il
+/// couvre, en une phrase, sans « moins » ni « plus ». « 75,90 $ : ce qui est
+/// du (novembre et decembre) », « 55 $ pour un mois (janvier) », « 55 $ pour
+/// un mois » avant le premier mois reel (le mois n'est pas encore connu).
+/// Aucun chiffre n'est calcule ici.
+String libelleChoixUnique(BeneficiaireRecharge b, OptionPaiement o) {
+  final e = t.adulte.recharge.explication;
+  final String montant = sansAncre(formaterMontant(o.montant));
+  final MoisCouverts? couverts = o.moisCouverts;
+  if (o.nbMois == 0) {
+    final String mois = _moisDus(b);
+    return mois.isEmpty
+        ? e.libelleDette(montant: montant)
+        : e.libelleDetteDe(montant: montant, mois: mois);
+  }
+  if (o.dette.estNul && o.nbMois == 1 && couverts != null) {
+    return e.libelleUnMoisDe(
+      montant: montant,
+      mois: moisCouvertsEnLettres(couverts),
+    );
+  }
+  return libelleOption(o);
 }
 
 /// Le libelle du montant [m] de [b], redige **au moment de l'affichage**,
