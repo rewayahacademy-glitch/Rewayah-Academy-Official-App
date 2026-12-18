@@ -15337,12 +15337,6 @@ class Traductions$admin$regles$fr {
 	/// fr: 'La durée d'une séance de cours particulier, avant toute exception individuelle. Une classe a la durée de son offre, ou celle de son public (adultes ou enfants).'
 	String get dureeSeanceDetail => 'La durée d\'une séance de cours particulier, avant toute exception individuelle. Une classe a la durée de son offre, ou celle de son public (adultes ou enfants).';
 
-	/// fr: 'Durée minimale payée'
-	String get dureeMinimalePayee => 'Durée minimale payée';
-
-	/// fr: 'En dessous de cette durée, une séance écourtée reste payée en entier.'
-	String get dureeMinimalePayeeDetail => 'En dessous de cette durée, une séance écourtée reste payée en entier.';
-
 	/// fr: 'Pause entre deux séances'
 	String get pauseEntreSeances => 'Pause entre deux séances';
 
@@ -22937,6 +22931,21 @@ class Traductions$enseignant$revenus$fr {
 
 	/// fr: 'Montant fixé par la direction.'
 	String get seanceDecidee => 'Montant fixé par la direction.';
+
+	/// fr: 'Séance payée en entier : vous étiez dans la salle {mesurees} minutes sur {fenetre} ; il en faut {due}.'
+	String dureeEntier({required Object mesurees, required Object fenetre, required Object due}) => 'Séance payée en entier : vous étiez dans la salle ${mesurees} minutes sur ${fenetre} ; il en faut ${due}.';
+
+	/// fr: 'Payée {payees} minutes : vous étiez dans la salle {mesurees} minutes sur {fenetre} ; il en faut {due} pour la séance entière.'
+	String dureePartiel({required Object payees, required Object mesurees, required Object fenetre, required Object due}) => 'Payée ${payees} minutes : vous étiez dans la salle ${mesurees} minutes sur ${fenetre} ; il en faut ${due} pour la séance entière.';
+
+	/// fr: 'Séance partagée avec un remplacement : vous avez fait {mesurees} minutes, contre {autres} minutes pour le remplacement. Votre part : {payees} minutes payées.'
+	String dureePartageTitulaire({required Object mesurees, required Object autres, required Object payees}) => 'Séance partagée avec un remplacement : vous avez fait ${mesurees} minutes, contre ${autres} minutes pour le remplacement. Votre part : ${payees} minutes payées.';
+
+	/// fr: 'Séance partagée : vous avez fait {mesurees} minutes en remplacement, contre {autres} minutes pour le reste de la séance. Votre part : {payees} minutes payées.'
+	String dureePartageRemplacant({required Object mesurees, required Object autres, required Object payees}) => 'Séance partagée : vous avez fait ${mesurees} minutes en remplacement, contre ${autres} minutes pour le reste de la séance. Votre part : ${payees} minutes payées.';
+
+	/// fr: 'Durée retenue par la direction : {payees} minutes payées.'
+	String dureeDecidee({required Object payees}) => 'Durée retenue par la direction : ${payees} minutes payées.';
 
 	/// fr: 'Montant corrigé selon le guide en vigueur au 1er décembre 2026 : {ancien} avant, {nouveau} maintenant.'
 	String correctionSeance({required Object ancien, required Object nouveau}) => 'Montant corrigé selon le guide en vigueur au 1er décembre 2026 : ${ancien} avant, ${nouveau} maintenant.';
@@ -42786,6 +42795,36 @@ class Traductions$admin$regles$paie$fr {
 
 	/// fr: 'Ce plafond n'a pas été accepté : il va de {min} à {max}. Rien n'a changé : choisissez un autre montant.'
 	String refusPlafond({required Object min, required Object max}) => 'Ce plafond n\'a pas été accepté : il va de ${min} à ${max}. Rien n\'a changé : choisissez un autre montant.';
+
+	/// fr: 'Ce qu'il faut pour qu'un enseignant soit payé pour une séance. La paie lit ces valeurs au moment où elle compte la séance et les écrit sur la séance : un changement vaut pour les séances comptées ensuite, jamais pour les séances déjà comptées.'
+	String get introDurees => 'Ce qu\'il faut pour qu\'un enseignant soit payé pour une séance. La paie lit ces valeurs au moment où elle compte la séance et les écrit sur la séance : un changement vaut pour les séances comptées ensuite, jamais pour les séances déjà comptées.';
+
+	/// fr: 'Séance entière, classes d'enfants'
+	String get dureeEnfants => 'Séance entière, classes d\'enfants';
+
+	/// fr: 'Séance entière, classes d'adultes'
+	String get dureeAdultes => 'Séance entière, classes d\'adultes';
+
+	/// fr: 'L'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. En dessous, il est payé ses minutes de présence. Lors d'un remplacement, la séance se partage entre les enseignants selon leurs minutes.'
+	String get dureeDetail => 'L\'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. En dessous, il est payé ses minutes de présence. Lors d\'un remplacement, la séance se partage entre les enseignants selon leurs minutes.';
+
+	/// fr: 'Présence minimale d'un élève'
+	String get presenceEleve => 'Présence minimale d\'un élève';
+
+	/// fr: 'Un élève compte comme présent à partir de ce temps dans la salle. En dessous, il compte comme absent : pour moitié si son mois est payé, sinon pas du tout.'
+	String get presenceEleveDetail => 'Un élève compte comme présent à partir de ce temps dans la salle. En dessous, il compte comme absent : pour moitié si son mois est payé, sinon pas du tout.';
+
+	/// fr: 'Présence de l'enseignant quand aucun élève ne vient'
+	String get classeVide => 'Présence de l\'enseignant quand aucun élève ne vient';
+
+	/// fr: 'Quand aucun élève ne vient, la séance est comptée si l'enseignant attendu est entré à l'heure et est resté au moins ce temps dans la salle.'
+	String get classeVideDetail => 'Quand aucun élève ne vient, la séance est comptée si l\'enseignant attendu est entré à l\'heure et est resté au moins ce temps dans la salle.';
+
+	/// fr: 'Entre {min} et {max} minutes.'
+	String bornesMinutes({required Object min, required Object max}) => 'Entre ${min} et ${max} minutes.';
+
+	/// fr: 'Cette valeur n'a pas été acceptée : elle va de {min} à {max} minutes. Rien n'a changé : choisissez une autre valeur.'
+	String refusMinutes({required Object min, required Object max}) => 'Cette valeur n\'a pas été acceptée : elle va de ${min} à ${max} minutes. Rien n\'a changé : choisissez une autre valeur.';
 
 	/// fr: 'Ces jours n'ont pas été acceptés : ils vont du 1er au 28, et le premier jour vient avant le dernier. Rien n'a changé : choisissez d'autres jours.'
 	String get refus => 'Ces jours n\'ont pas été acceptés : ils vont du 1er au 28, et le premier jour vient avant le dernier. Rien n\'a changé : choisissez d\'autres jours.';
@@ -79496,8 +79535,6 @@ extension on Traductions {
 			'admin.regles.absenceSeuilDetail' => 'Au-delà de ce nombre de minutes sans rejoindre la séance, l\'élève est marqué absent.',
 			'admin.regles.dureeSeance' => 'Durée de séance',
 			'admin.regles.dureeSeanceDetail' => 'La durée d\'une séance de cours particulier, avant toute exception individuelle. Une classe a la durée de son offre, ou celle de son public (adultes ou enfants).',
-			'admin.regles.dureeMinimalePayee' => 'Durée minimale payée',
-			'admin.regles.dureeMinimalePayeeDetail' => 'En dessous de cette durée, une séance écourtée reste payée en entier.',
 			'admin.regles.pauseEntreSeances' => 'Pause entre deux séances',
 			'admin.regles.pauseEntreSeancesDetail' => 'Le temps minimum laissé à un enseignant entre deux séances consécutives.',
 			'admin.regles.depassementSeance' => 'Dépassement autorisé après la fin prévue',
@@ -79580,14 +79617,24 @@ extension on Traductions {
 			'admin.regles.paie.plafondDetail' => 'Quand la paie d\'une séance attend votre décision, le montant que vous fixez ne peut pas dépasser ce plafond. Il protège d\'une faute de frappe.',
 			'admin.regles.paie.bornesPlafond' => ({required Object min, required Object max}) => 'Entre ${min} et ${max}.',
 			'admin.regles.paie.refusPlafond' => ({required Object min, required Object max}) => 'Ce plafond n\'a pas été accepté : il va de ${min} à ${max}. Rien n\'a changé : choisissez un autre montant.',
+			'admin.regles.paie.introDurees' => 'Ce qu\'il faut pour qu\'un enseignant soit payé pour une séance. La paie lit ces valeurs au moment où elle compte la séance et les écrit sur la séance : un changement vaut pour les séances comptées ensuite, jamais pour les séances déjà comptées.',
+			'admin.regles.paie.dureeEnfants' => 'Séance entière, classes d\'enfants',
+			'admin.regles.paie.dureeAdultes' => 'Séance entière, classes d\'adultes',
+			'admin.regles.paie.dureeDetail' => 'L\'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. En dessous, il est payé ses minutes de présence. Lors d\'un remplacement, la séance se partage entre les enseignants selon leurs minutes.',
+			'admin.regles.paie.presenceEleve' => 'Présence minimale d\'un élève',
+			'admin.regles.paie.presenceEleveDetail' => 'Un élève compte comme présent à partir de ce temps dans la salle. En dessous, il compte comme absent : pour moitié si son mois est payé, sinon pas du tout.',
+			'admin.regles.paie.classeVide' => 'Présence de l\'enseignant quand aucun élève ne vient',
+			'admin.regles.paie.classeVideDetail' => 'Quand aucun élève ne vient, la séance est comptée si l\'enseignant attendu est entré à l\'heure et est resté au moins ce temps dans la salle.',
+			_ => null,
+		} ?? switch (path) {
+			'admin.regles.paie.bornesMinutes' => ({required Object min, required Object max}) => 'Entre ${min} et ${max} minutes.',
+			'admin.regles.paie.refusMinutes' => ({required Object min, required Object max}) => 'Cette valeur n\'a pas été acceptée : elle va de ${min} à ${max} minutes. Rien n\'a changé : choisissez une autre valeur.',
 			'admin.regles.paie.refus' => 'Ces jours n\'ont pas été acceptés : ils vont du 1er au 28, et le premier jour vient avant le dernier. Rien n\'a changé : choisissez d\'autres jours.',
 			'admin.fonctionnalites.titre' => 'Fonctionnalités',
 			'admin.fonctionnalites.intro' => 'Les fonctionnalités qui changent le comportement de toute la plateforme.',
 			'admin.fonctionnalites.erreur' => 'Les fonctionnalités n\'ont pas pu être lues. Réessayez dans un instant.',
 			'admin.fonctionnalites.erreurEcriture' => ({required Object message}) => 'L\'enregistrement n\'a pas abouti : ${message}',
 			'admin.fonctionnalites.valeurInvalide' => 'Entrez un nombre valide.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.fonctionnalites.envoyer' => 'Enregistrer',
 			'admin.fonctionnalites.champValeur' => 'Valeur',
 			'admin.fonctionnalites.multiParticipants' => 'Séances multi-participants',
@@ -80092,6 +80139,8 @@ extension on Traductions {
 			'admin.ficheEleve.paiement.premierPasEncore' => 'Pas encore',
 			'admin.ficheEleve.paiement.facture' => 'Dernière facture',
 			'admin.ficheEleve.paiement.facAPayer' => ({required Object montant, required Object mois}) => '${montant} pour ${mois}, à payer',
+			_ => null,
+		} ?? switch (path) {
 			'admin.ficheEleve.paiement.tropPercu' => 'Trop-perçu à rendre',
 			'admin.ficheEleve.paiement.facPayee' => ({required Object montant, required Object mois}) => '${montant} pour ${mois}, payée',
 			'admin.ficheEleve.paiement.remise' => 'Remise en cours',
@@ -80100,8 +80149,6 @@ extension on Traductions {
 			'admin.ficheEleve.paiement.exonerer' => 'Exonérer',
 			'admin.ficheEleve.paiement.exonererAide' => 'Offrir l\'accès : plus rien à payer jusqu\'au mois choisi. Un accès fermé faute de paiement est rendu tout de suite.',
 			'admin.ficheEleve.paiement.reporter' => 'Reporter',
-			_ => null,
-		} ?? switch (path) {
 			'admin.ficheEleve.paiement.reporterAide' => 'L\'accès est offert jusqu\'au mois choisi, sans facture. Le paiement reprend de lui-même ensuite.',
 			'admin.ficheEleve.paiement.demander' => 'Demander maintenant',
 			'admin.ficheEleve.paiement.demanderAide' => 'Émet la facture du mois et prévient la famille. À utiliser quand le paiement doit arriver avant le premier cours.',
@@ -80606,6 +80653,8 @@ extension on Traductions {
 			'admin.finance.vue.etatPart' => ({required Object valeur}) => '${valeur} % des profils du mois',
 			'admin.finance.vue.etatVide' => 'Aucun état de paiement rendu pour ce mois.',
 			'admin.finance.vue.topClasses' => 'Top classes',
+			_ => null,
+		} ?? switch (path) {
 			'admin.finance.vue.topClassesDetail' => ({required Object deMois}) => 'Les classes qui ont le plus encaissé ${deMois}.',
 			'admin.finance.vue.topClasse' => ({required Object rang, required Object classe}) => '${rang}. Classe ${classe}',
 			'admin.finance.vue.topClassesVide' => 'Aucune classe n\'a encaissé ce mois.',
@@ -80614,8 +80663,6 @@ extension on Traductions {
 			'admin.finance.vue.operation' => ({required Object libelle, required Object prenom}) => '${libelle} · ${prenom}',
 			'admin.finance.vue.dernieresOperationsVide' => 'Aucun mouvement pour l\'instant.',
 			'admin.finance.vue.alerte.aRegulariser' => 'Période à régulariser',
-			_ => null,
-		} ?? switch (path) {
 			'admin.finance.vue.alerte.aRegulariserMontant' => ({required Object qui, required Object montant}) => '${qui} : il manque ${montant} pour financer la période en cours.',
 			'admin.finance.vue.alerte.aRegulariserSansMontant' => ({required Object qui}) => '${qui} : la période en cours n\'est pas financée.',
 			'admin.finance.vue.alerte.confirmation' => 'Paiement en attente de confirmation',
@@ -81120,6 +81167,8 @@ extension on Traductions {
 			'admin.finance.tarifs.refusInvalide' => 'Une valeur a été refusée : vérifiez la réduction, le mois et la raison.',
 			'admin.finance.tarifs.refusDejaActive' => ({required Object prenom}) => '${prenom} a déjà un accès offert, un prix spécial ou une bourse. Retirez-le d\'abord.',
 			'admin.finance.tarifs.refusMontant' => ({required Object dePrenom}) => 'Ce prix n\'est pas inférieur au prix normal ${dePrenom}. Entrez un prix plus bas, ou choisissez « Accès offert ».',
+			_ => null,
+		} ?? switch (path) {
 			'admin.finance.tarifs.inconnuTitre' => 'Réponse non reçue',
 			'admin.finance.tarifs.inconnuPhrase' => 'Nous ne savons pas si c\'est enregistré. Rouvrez la liste avant de réessayer.',
 			'admin.finance.tarifs.retirerTitre' => ({required Object prenom}) => 'Retirer pour ${prenom}',
@@ -81128,8 +81177,6 @@ extension on Traductions {
 			'admin.finance.tarifs.retireTitre' => 'C\'est retiré',
 			'admin.finance.tarifs.reporterTitre' => ({required Object dePrenom}) => 'Reporter le paiement ${dePrenom}',
 			'admin.finance.tarifs.reporterRaison' => 'Paiement reporté',
-			_ => null,
-		} ?? switch (path) {
 			'admin.finance.tarifs.reporterMois' => 'Dernier mois sans paiement',
 			'admin.finance.tarifs.reporterPhrase' => 'L\'accès est offert jusqu\'à la fin de ce mois, sans facture. Le paiement reprend de lui-même ensuite.',
 			'admin.finance.fac.factures' => 'Factures du mois',
@@ -81634,6 +81681,8 @@ extension on Traductions {
 			'admin.bibliotheque.catalogue.effacerFiltres' => 'Effacer les filtres',
 			'admin.bibliotheque.catalogue.voirPlus' => 'Voir plus de documents',
 			'admin.bibliotheque.catalogue.pageErreur' => 'La suite du catalogue n\'a pas pu être chargée.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.bibliotheque.catalogue.ouvrir' => ({required Object titre}) => 'Ouvrir le document ${titre}',
 			'admin.bibliotheque.catalogue.droitsEchus' => 'Droits échus',
 			'admin.bibliotheque.catalogue.alerteTitre' => 'Brouillons',
@@ -81642,8 +81691,6 @@ extension on Traductions {
 			'admin.bibliotheque.fiche.sections.edition' => 'Édition',
 			'admin.bibliotheque.fiche.sections.metadonnees' => 'Métadonnées',
 			'admin.bibliotheque.fiche.sections.workflow' => 'Publication',
-			_ => null,
-		} ?? switch (path) {
 			'admin.bibliotheque.fiche.sections.versions' => 'Versions',
 			'admin.bibliotheque.fiche.sections.droits' => 'Droits',
 			'admin.bibliotheque.fiche.sections.perimetre' => 'Périmètre',
@@ -82148,6 +82195,8 @@ extension on Traductions {
 			'nav.tuteur.reglages' => 'Réglages',
 			'nav.tuteur.suivi' => 'Suivi',
 			'nav.tuteur.historique' => 'Historique',
+			_ => null,
+		} ?? switch (path) {
 			'nav.tuteur.compte' => 'Compte',
 			'nav.enseignant.journee' => 'Aujourd\'hui',
 			'nav.enseignant.classes' => 'Classes',
@@ -82156,8 +82205,6 @@ extension on Traductions {
 			'nav.enseignant.compte' => 'Compte',
 			'nav.controleur.planning' => 'Planning',
 			'nav.controleur.controle' => 'Contrôle',
-			_ => null,
-		} ?? switch (path) {
 			'nav.controleur.historique' => 'Historique',
 			'nav.controleur.echanges' => 'Échanges',
 			'nav.controleur.compte' => 'Compte',
@@ -82662,6 +82709,8 @@ extension on Traductions {
 			'notifications.evenements.demandePresentation' => 'Une demande de présentation standard a été reçue.',
 			'notifications.evenements.classeValidee' => 'La classe est prête et attend son enseignant.',
 			'notifications.evenements.enseignantAffecte' => 'Un enseignant a été affecté à la classe.',
+			_ => null,
+		} ?? switch (path) {
 			'notifications.evenements.demandeClose' => 'Une demande de créneau a été clôturée.',
 			'notifications.evenements.remplacementPropose' => 'Un remplacement de cours vous est proposé.',
 			'notifications.evenements.remplacementPris' => 'Un remplacement de cours a été attribué.',
@@ -82670,8 +82719,6 @@ extension on Traductions {
 			'notifications.evenements.classeChangee' => 'Un élève de la famille a rejoint une autre classe, au même horaire.',
 			'notifications.evenements.paiementRelance' => 'Un paiement arrive à échéance. Il se règle dans Paiements.',
 			'notifications.evenements.paiementPremier' => 'Dernière étape : payer pour réserver la place avant le premier cours. Il se règle dans Paiements.',
-			_ => null,
-		} ?? switch (path) {
 			'notifications.evenements.accesSuspenduPaiement' => 'Un accès est suspendu : le paiement du mois n\'est pas reçu.',
 			'notifications.evenements.accesRetabliPaiement' => 'L\'accès est rétabli : le paiement est reçu.',
 			'notifications.evenements.paiementRecu' => 'Le paiement est reçu. Le solde est à jour.',
@@ -83176,6 +83223,8 @@ extension on Traductions {
 			'enseignant.pays.semantique' => ({required Object pays}) => 'Pays : ${pays}',
 			'enseignant.classes.titre' => 'Classes',
 			'enseignant.classes.vide' => 'Aucune classe attribuée',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.classes.videDetail' => 'Les classes confirmées apparaîtront ici.',
 			'enseignant.classes.erreur' => 'Vos classes n\'ont pas pu être lues. Réessayez dans un instant.',
 			'enseignant.classes.chargement' => 'Chargement de vos classes.',
@@ -83184,8 +83233,6 @@ extension on Traductions {
 			'enseignant.classes.eleveUn' => '1 élève',
 			'enseignant.classes.prochaine' => ({required Object jour, required Object heure}) => 'Prochaine séance : ${jour} à ${heure}',
 			'enseignant.classes.sansProchaine' => 'Aucune séance prévue',
-			_ => null,
-		} ?? switch (path) {
 			'enseignant.classes.commun' => 'Commun à toutes vos classes',
 			'enseignant.classes.quand' => ({required Object jour, required Object heure, required Object reste}) => '${jour} ${heure} · ${reste}',
 			'enseignant.classes.reste.imminent' => 'maintenant',
@@ -83690,6 +83737,8 @@ extension on Traductions {
 			'enseignant.creneaux.demandeTransmise' => 'Votre demande a été transmise.',
 			'enseignant.creneaux.demandeTransmiseDetail' => 'Elle apparaîtra dans vos classes après confirmation.',
 			'enseignant.creneaux.confirmerTitre' => 'Confirmer cette classe ?',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.creneaux.confirmer' => 'Confirmer cette classe',
 			'enseignant.creneaux.revenir' => 'Revenir',
 			'enseignant.creneaux.cleNiveau' => 'Niveau',
@@ -83698,8 +83747,6 @@ extension on Traductions {
 			'enseignant.creneaux.cleFuseau' => 'Fuseau de référence',
 			'enseignant.creneaux.cleHeureLocale' => 'Heure locale',
 			'enseignant.creneaux.cleDuree' => 'Durée',
-			_ => null,
-		} ?? switch (path) {
 			'enseignant.creneaux.plagesContexte' => 'Une ligne par plage. Touchez une plage pour la modifier ou la supprimer.',
 			'enseignant.creneaux.plageDe' => ({required Object heure}) => 'de ${heure} h',
 			'enseignant.creneaux.plageA' => ({required Object heure}) => 'à ${heure} h',
@@ -83848,6 +83895,11 @@ extension on Traductions {
 			'enseignant.revenus.seanceClasseSansPreuve' => ({required Object minutes}) => 'Aucun élève n\'est venu. Rien n\'est dû : la salle ne montre pas votre présence à l\'heure pendant ${minutes} minutes.',
 			'enseignant.revenus.seanceClasseAucunEleve' => 'Aucun élève n\'est venu. Rien n\'est dû : aucun élève n\'est à jour de son mois.',
 			'enseignant.revenus.seanceDecidee' => 'Montant fixé par la direction.',
+			'enseignant.revenus.dureeEntier' => ({required Object mesurees, required Object fenetre, required Object due}) => 'Séance payée en entier : vous étiez dans la salle ${mesurees} minutes sur ${fenetre} ; il en faut ${due}.',
+			'enseignant.revenus.dureePartiel' => ({required Object payees, required Object mesurees, required Object fenetre, required Object due}) => 'Payée ${payees} minutes : vous étiez dans la salle ${mesurees} minutes sur ${fenetre} ; il en faut ${due} pour la séance entière.',
+			'enseignant.revenus.dureePartageTitulaire' => ({required Object mesurees, required Object autres, required Object payees}) => 'Séance partagée avec un remplacement : vous avez fait ${mesurees} minutes, contre ${autres} minutes pour le remplacement. Votre part : ${payees} minutes payées.',
+			'enseignant.revenus.dureePartageRemplacant' => ({required Object mesurees, required Object autres, required Object payees}) => 'Séance partagée : vous avez fait ${mesurees} minutes en remplacement, contre ${autres} minutes pour le reste de la séance. Votre part : ${payees} minutes payées.',
+			'enseignant.revenus.dureeDecidee' => ({required Object payees}) => 'Durée retenue par la direction : ${payees} minutes payées.',
 			'enseignant.revenus.correctionSeance' => ({required Object ancien, required Object nouveau}) => 'Montant corrigé selon le guide en vigueur au 1er décembre 2026 : ${ancien} avant, ${nouveau} maintenant.',
 			'enseignant.revenus.remplacementsGardes' => ({required Object montant, required Object minimum}) => 'Gains de remplacement gardés pour plus tard : ${montant}. Ils vous sont envoyés quand ils atteignent ${minimum}, le montant minimum fixé par la direction.',
 			'enseignant.revenus.remplacementsReportes' => ({required Object montant}) => 'Compris dans ce total, gains de remplacement gardés les mois précédents : ${montant}.',
@@ -84199,6 +84251,8 @@ extension on Traductions {
 			'tc.groupe.emplacement.nonBranche' => 'Bientôt disponible',
 			'tc.groupe.emplacement.nonBrancheDetail' => 'Ce contenu sera rattaché à cet espace prochainement.',
 			'tc.bibliotheque.titre' => 'Bibliothèque',
+			_ => null,
+		} ?? switch (path) {
 			'tc.bibliotheque.rechercheIndication' => 'Titre, niveau, sourate ou page',
 			'tc.bibliotheque.rechercheLibelle' => 'Rechercher un document',
 			'tc.bibliotheque.effacerRecherche' => 'Tout afficher',
@@ -84212,8 +84266,6 @@ extension on Traductions {
 			'tc.bibliotheque.sections.resultats' => 'Résultats',
 			'tc.bibliotheque.vide.message' => 'Aucun document publié pour le moment',
 			'tc.bibliotheque.vide.invitation' => 'Vos enseignants déposeront ici les documents de vos cours.',
-			_ => null,
-		} ?? switch (path) {
 			'tc.bibliotheque.aucunResultat.message' => 'Aucun document ne correspond',
 			'tc.bibliotheque.aucunResultat.invitation' => 'Essayez un autre mot, ou relâchez les filtres.',
 			'tc.bibliotheque.indisponible.message' => 'La bibliothèque n\'a pas pu être chargée',
@@ -84713,6 +84765,8 @@ extension on Traductions {
 			'tc.parcours.signalement.categorieValeur.changement' => 'Changement',
 			'tc.parcours.signalement.categorieValeur.securiteEnfant' => 'Sécurité d\'un enfant',
 			'tc.parcours.signalement.categorieValeur.autre' => 'Autre',
+			_ => null,
+		} ?? switch (path) {
 			'tc.parcours.signalement.interne' => 'Note interne',
 			'tc.parcours.signalement.interneAide' => 'Lue par l\'administration seulement. Elle ne part jamais automatiquement à la famille.',
 			'tc.parcours.signalement.famille' => 'Message pour la famille',
@@ -84726,8 +84780,6 @@ extension on Traductions {
 			'tc.parcours.postCours.titre' => 'Après le cours',
 			'tc.parcours.postCours.duree' => ({required Object minutes}) => 'Durée réelle ${minutes} min',
 			'tc.parcours.postCours.exceptions' => 'À confirmer',
-			_ => null,
-		} ?? switch (path) {
 			'tc.parcours.postCours.toutEstNominal' => 'Rien ne demande votre attention.',
 			'tc.parcours.postCours.reprise' => 'Reprise proposée',
 			'tc.parcours.postCours.repriseInconnue' => 'Aucune position de reprise connue pour cette séance.',
@@ -85227,6 +85279,8 @@ extension on Traductions {
 			'motifs.cloreSurcharge.changement' => 'Changement de classe ou d\'enseignant',
 			'motifs.cloreSurcharge.parErreur' => 'Règle posée par erreur',
 			'motifs.annulationEvaluation.absenceEleve' => 'Absence de l\'élève',
+			_ => null,
+		} ?? switch (path) {
 			'motifs.annulationEvaluation.absenceEnseignant' => 'Absence de l\'enseignant',
 			'motifs.annulationEvaluation.pasPret' => 'Élève pas encore prêt',
 			'motifs.annulationEvaluation.report' => 'Report à une autre date',
@@ -85240,8 +85294,6 @@ extension on Traductions {
 			'motifs.blocage.renforcement' => 'Renforcement nécessaire avant d\'avancer',
 			'motifs.blocage.aRevoir' => 'Évaluation à revoir',
 			'motifs.blocage.absences' => 'Absences répétées',
-			_ => null,
-		} ?? switch (path) {
 			'motifs.derogation.aucuneClasse' => 'Aucune classe appropriée',
 			'motifs.derogation.avance' => 'Progression plus rapide que la classe',
 			'motifs.derogation.enseignant' => 'Décision de l\'enseignant',
@@ -85741,6 +85793,8 @@ extension on Traductions {
 			'com.messages.direct.iconeUnNonLu' => 'Messages, 1 non lu',
 			'com.messages.direct.iconeNonLus' => ({required Object nombre}) => 'Messages, ${nombre} non lus',
 			'com.messages.entree.titreClasse' => 'Échanger sur cette classe',
+			_ => null,
+		} ?? switch (path) {
 			'com.messages.entree.titreDossier' => 'Échanger sur ce dossier',
 			'com.messages.entree.titreCandidature' => 'Échanger au sujet de la candidature',
 			'com.messages.entree.titreObjet' => 'Échanger à ce sujet',
@@ -85754,8 +85808,6 @@ extension on Traductions {
 			'com.messages.entree.voirTout' => 'Voir toutes les conversations',
 			'com.messages.entree.toutes' => 'Toutes vos conversations',
 			'com.messages.entree.aLireUne' => '1 conversation à lire',
-			_ => null,
-		} ?? switch (path) {
 			'com.messages.entree.aLire' => ({required Object nombre}) => '${nombre} conversations à lire',
 			'com.messages.entree.ouverture' => 'Ouverture de la conversation',
 			'com.messages.entree.inaccessibleTitre' => 'Conversation inaccessible',
@@ -86255,6 +86307,8 @@ extension on Traductions {
 			'com.studio.enregistrer.semantiqueRetirer' => ({required Object titre}) => 'Retirer ${titre} des éléments enregistrés',
 			'com.studio.enregistrer.ajoute' => ({required Object titre}) => 'Ajouté aux éléments enregistrés : ${titre}.',
 			'com.studio.enregistrer.retire' => ({required Object titre}) => 'Retiré des éléments enregistrés : ${titre}.',
+			_ => null,
+		} ?? switch (path) {
 			'com.studio.enregistrer.nonConfirme' => 'L\'enregistrement n\'a pas encore été confirmé. Réessayez dans un instant.',
 			'com.studio.enregistres.detail' => 'Les canaux et les éléments que vous gardez sous la main. Chacun s\'ouvre à sa place d\'origine.',
 			'com.studio.enregistres.videTitre' => 'Aucun élément enregistré',
@@ -86268,8 +86322,6 @@ extension on Traductions {
 			'com.studio.recherche.champ' => 'Rechercher dans Le Studio',
 			'com.studio.recherche.aide' => 'Canal, message ou fichier',
 			'com.studio.recherche.aucunTitre' => 'Aucun résultat',
-			_ => null,
-		} ?? switch (path) {
 			'com.studio.recherche.aucun' => ({required Object texte}) => 'Rien ne correspond à « ${texte} » dans vos canaux. Essayez un autre mot.',
 			'com.studio.recherche.aucunDansFiltre' => 'Rien de ce type ne correspond. Choisissez Tout pour voir les autres résultats.',
 			'com.studio.recherche.resultatUn' => '1 résultat',
@@ -86769,6 +86821,8 @@ extension on Traductions {
 			'comptable.statuts.raison.delegationsSuspendues' => 'Délégations suspendues par la direction',
 			'comptable.statuts.raison.delegationExpiree' => 'Délégation expirée',
 			'comptable.statuts.raison.sortieEnAttenteDelai' => 'Sortie en attente du délai de sécurité',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.statuts.raison.coffreNonAutorise' => 'Coffre hors de la délégation',
 			'comptable.statuts.raison.beneficiaireExclu' => 'Bénéficiaire exclu de la délégation',
 			'comptable.statuts.raison.plafondExceptionDepasse' => 'Au-dessus du plafond de cette délégation',
@@ -86782,8 +86836,6 @@ extension on Traductions {
 			'comptable.alertes.remboursementEnAttente' => 'Remboursement en attente',
 			'comptable.alertes.reserveSousObjectif' => 'Réserve stratégique sous objectif',
 			'comptable.alertes.soldePrestataireInsuffisant' => 'Solde prestataire insuffisant',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.alertes.methodeModifieeRecemment' => 'Méthode modifiée récemment',
 			'comptable.alertes.doublonPotentiel' => 'Doublon potentiel',
 			'comptable.alertes.validationRequise' => 'Validation supplémentaire requise',
@@ -87283,6 +87335,8 @@ extension on Traductions {
 			'comptable.beneficiaires.recevoir.wise.phraseAucune' => ({required Object devise}) => 'Renseignez vos coordonnées bancaires pour recevoir votre paie. Elle vous est versée par virement Wise, en ${devise}.',
 			'comptable.beneficiaires.recevoir.wise.phraseComplete' => ({required Object devise}) => 'Vos coordonnées sont enregistrées. Votre prochaine paie y sera versée, en ${devise}.',
 			'comptable.beneficiaires.recevoir.wise.phraseIncomplete' => 'Vos coordonnées sont incomplètes. Complétez-les pour recevoir votre prochaine paie.',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.beneficiaires.recevoir.wise.masquees' => 'Pour votre sécurité, seuls les 4 derniers caractères des numéros sont affichés.',
 			'comptable.beneficiaires.recevoir.wise.lecteurs' => 'Seules la direction et la comptabilité lisent ces coordonnées, au moment de préparer le versement.',
 			'comptable.beneficiaires.recevoir.wise.renseigner' => 'Renseigner mes coordonnées',
@@ -87296,8 +87350,6 @@ extension on Traductions {
 			'comptable.beneficiaires.recevoir.wise.enregistrer' => 'Enregistrer mes coordonnées',
 			'comptable.beneficiaires.recevoir.wise.champRequis' => 'À renseigner.',
 			'comptable.beneficiaires.recevoir.wise.caracteresInterdits' => 'Sans virgule, point-virgule ni guillemet.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.beneficiaires.recevoir.wise.enregistrees' => 'Coordonnées enregistrées.',
 			'comptable.beneficiaires.recevoir.wise.retirees' => 'Coordonnées retirées.',
 			'comptable.beneficiaires.recevoir.wise.erreurTitre' => 'Coordonnées non enregistrées',
@@ -87797,6 +87849,8 @@ extension on Traductions {
 			'juridique.coord.societe' => 'Société : Rewayah Academy Ltd',
 			'juridique.coord.numero' => 'Numéro d\'immatriculation : 16624644, Angleterre et pays de Galles',
 			'juridique.coord.adresse' => 'Siège : 71-75 Shelton Street, Covent Garden, Londres WC2H 9JQ, Royaume-Uni',
+			_ => null,
+		} ?? switch (path) {
 			'juridique.aCompleter' => ({required Object quoi}) => '[à compléter par la direction : ${quoi}]',
 			'juridique.quoi.hebergeur' => 'hébergeur légal et ses coordonnées',
 			'juridique.quoi.lieuxHebergement' => 'pays où sont hébergées les informations',
@@ -87810,8 +87864,6 @@ extension on Traductions {
 			'juridique.valeurs.dureesConservation' => 'Compte et profil : tant que le compte existe. Après une demande de suppression et un délai de réflexion de 14 jours, le nom, l\'adresse e-mail et les coordonnées sont effacés. Factures et paiements : 6 ans, comme l\'exige la loi comptable du Royaume-Uni. Pièce d\'identité d\'un enseignant : 90 jours au plus après la vérification. Messages : tant que le compte existe ; après la suppression, leur auteur devient anonyme.',
 			'juridique.valeurs.droitApplicable' => 'Droit d\'Angleterre et du pays de Galles, tribunaux d\'Angleterre et du pays de Galles. Si vous êtes un consommateur, vous gardez la protection des règles impératives de votre pays de résidence.',
 			'juridique.valeurs.confirmationConseil' => ({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours, one: 'Droit de rétractation : vous pouvez annuler dans un délai de ${jours} jour à compter du paiement, sans donner de raison. Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.', other: 'Droit de rétractation : vous pouvez annuler dans un délai de ${jours} jours à compter du paiement, sans donner de raison. Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.', ), 
-			_ => null,
-		} ?? switch (path) {
 			'juridique.valeurs.confirmationConseilSansDuree' => 'Droit de rétractation : vous pouvez annuler pendant le délai de rétractation, qui court à compter du paiement, sans donner de raison. Sa durée est celle de la politique tarifaire en vigueur (page Tarifs). Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.',
 			'juridique.valeurs.remboursementModalites' => 'Le remboursement se fait sur le moyen de paiement utilisé, dans les 14 jours qui suivent votre demande.',
 			'juridique.valeurs.responsableEnfants' => ({required Object nom, required Object contact}) => '${nom}, joignable à ${contact}.',
@@ -88311,6 +88363,8 @@ extension on Traductions {
 			'admissions.erreur' => 'Le geste n\'a pas abouti. Rien n\'est confirmé. Réessayez dans un instant.',
 			'admissions.faitAcceptee' => ({required Object deNom}) => 'La demande ${deNom} est acceptée ; l\'e‑mail est en route.',
 			'admissions.faitRefusee' => ({required Object deNom}) => 'La demande ${deNom} est refusée ; l\'e‑mail est en route.',
+			_ => null,
+		} ?? switch (path) {
 			'admissions.faitPrecisions' => ({required Object nom}) => 'Les précisions sont demandées à ${nom} ; l\'e‑mail est en route.',
 			'admissions.faitContact' => ({required Object nom}) => 'Le message à ${nom} est en route.',
 			'admissions.faitRefusAnnule' => ({required Object deNom}) => 'Le refus de la demande ${deNom} est annulé.',
@@ -88324,8 +88378,6 @@ extension on Traductions {
 			'admissions.modeles.generalPhrase' => '« Nous ne pouvons pas donner suite à votre demande pour le moment. »',
 			'admissions.modeles.besoins' => 'Nos classes ne répondent pas à la demande',
 			'admissions.modeles.besoinsPhrase' => '« Nos classes ne répondent pas encore à ce que vous cherchez. »',
-			_ => null,
-		} ?? switch (path) {
 			'admissions.modeles.niveau' => 'Niveau pas encore proposé',
 			'admissions.modeles.niveauPhrase' => '« Le niveau demandé n\'est pas encore proposé. »',
 			'admissions.modeles.sansReponse' => 'Pas de réponse',
@@ -88825,6 +88877,8 @@ extension on Traductions {
 			'candidatsFlux.invitationsPersonnelles.comptes.aRenvoyer' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} code expiré à renvoyer', other: '${n} codes expirés à renvoyer', ), 
 			'candidatsFlux.invitationsPersonnelles.comptes.dejaInvites' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} personne a déjà un code valide', other: '${n} personnes ont déjà un code valide', ), 
 			'candidatsFlux.invitationsPersonnelles.comptes.dejaInscrits' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} personne déjà inscrite : un compte existe à son adresse, aucune invitation ne part', other: '${n} personnes déjà inscrites : un compte existe à leur adresse, aucune invitation ne part', ), 
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.invitationsPersonnelles.comptes.revoquees' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} code retiré par la direction : pas d\'envoi groupé pour cette personne', other: '${n} codes retirés par la direction : pas d\'envoi groupé pour ces personnes', ), 
 			'candidatsFlux.invitationsPersonnelles.comptes.desinscrits' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} personne ne veut plus recevoir les messages du recrutement', other: '${n} personnes ne veulent plus recevoir les messages du recrutement', ), 
 			'candidatsFlux.invitationsPersonnelles.comptes.sansAdresse' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} réponse sans adresse e-mail', other: '${n} réponses sans adresse e-mail', ), 
@@ -88838,8 +88892,6 @@ extension on Traductions {
 			'candidatsFlux.invitationsPersonnelles.resultat.tout' => 'Plus personne n\'attend son code.',
 			'candidatsFlux.invitationsPersonnelles.resultat.pasDeuxFois' => 'Une même personne ne reçoit jamais deux codes valides en même temps, même si vous envoyez à nouveau.',
 			'candidatsFlux.invitationsPersonnelles.sansDonnees' => 'Le nombre de personnes à inviter n\'a pas pu être chargé.',
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.file.rythme' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Pour ne pas finir dans les courriers indésirables, au plus ${n} message de ce type part chaque jour. Les autres attendent leur tour et partent d\'eux-mêmes les jours suivants.', other: 'Pour ne pas finir dans les courriers indésirables, au plus ${n} messages de ce type partent chaque jour. Les autres attendent leur tour et partent d\'eux-mêmes les jours suivants.', ), 
 			'candidatsFlux.file.attente' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} message attend son tour.', other: '${n} messages attendent leur tour.', ), 
 			'candidatsFlux.file.jours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Tout devrait être parti d\'ici un jour environ.', other: 'Tout devrait être parti d\'ici ${n} jours environ.', ), 
@@ -89339,6 +89391,8 @@ extension on Traductions {
 			'calendrier.dates.refus.retraitConflits' => 'La fermeture n\'est pas retirée : des séances mises de côté ne peuvent pas être rétablies. Lisez la liste, puis libérez l\'enseignant ou confirmez l\'abandon de ces séances.',
 			'calendrier.dates.refus.raccourcissementConflits' => 'La fermeture n\'est pas modifiée : des séances mises de côté ne pourraient pas être rétablies. Retirez la fermeture entière ou libérez l\'enseignant.',
 			'calendrier.dates.refus.datesInvalides' => 'Le dernier jour doit venir après le premier, à moins d\'un an.',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.dates.refus.porteeInvalide' => 'Choisissez la tranche d\'âge ou la classe visée.',
 			'calendrier.dates.refus.evenementInvalide' => 'Le titre manque ou le genre de date est illisible. Vérifiez-les, puis réessayez.',
 			'calendrier.dates.refus.introuvable' => 'Cette date n\'existe plus. Rechargez la liste.',
@@ -89352,8 +89406,6 @@ extension on Traductions {
 			'calendrier.pauses.ligneDescription' => ({required Object mois, required Object n}) => 'Mois demandé : ${mois}. Mois déjà accordés : ${n}.',
 			'calendrier.pauses.repondreAvant' => ({required Object date}) => 'Répondre avant le ${date}',
 			'calendrier.pauses.enRetard' => 'Délai dépassé',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.pauses.accepter' => 'Accepter',
 			'calendrier.pauses.refuser' => 'Refuser',
 			'calendrier.pauses.refusTitre' => 'Répondre à la demande',
@@ -89853,6 +89905,8 @@ extension on Traductions {
 			'whatsapp.modeles.raisons.rienNeManque' => 'Rien ne manque au dossier.',
 			'whatsapp.modeles.raisons.horsDossier' => 'Ce modèle part de la séance ou de l\'horaire, pas du dossier.',
 			'whatsapp.modeles.raisons.registreGroupesAbsent' => 'Aucun lien d\'invitation WhatsApp de l\'académie n\'est encore enregistré dans l\'application.',
+			_ => null,
+		} ?? switch (path) {
 			'whatsapp.modeles.raisons.dejaEnClasse' => 'L\'élève a déjà une classe.',
 			'whatsapp.modeles.raisons.champInconnu' => 'Une information manque pour remplir ce modèle.',
 			'whatsapp.modeles.langues.fr' => 'Français',
@@ -89866,8 +89920,6 @@ extension on Traductions {
 			'ge.vitrine.file.intro' => 'Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l\'élève d\'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.',
 			'ge.vitrine.file.erreur' => 'La liste des classes choisies n\'a pas pu être lue. Rien n\'est placé. Réessayez dans un instant.',
 			'ge.vitrine.file.vide' => 'Aucun choix de classe en attente',
-			_ => null,
-		} ?? switch (path) {
 			'ge.vitrine.file.videDetail' => 'Quand une famille choisit une classe dans la vitrine, son choix arrive ici.',
 			'ge.vitrine.file.placer' => 'Placer',
 			'ge.vitrine.file.placerPour' => ({required Object prenom, required Object classe}) => 'Placer ${prenom} dans ${classe}',
@@ -90367,6 +90419,8 @@ extension on Traductions {
 			'ge.codes.aucun_place' => 'Personne n\'a pu être placé. Lisez la raison de chaque ligne.',
 			'ge.codes.eleve_non_officiel' => 'Cet élève n\'est pas dans l\'effectif officiel, ou il est parti : acceptez d\'abord son inscription.',
 			'ge.codes.classe_fermee' => 'Cette classe est fermée : choisissez une autre classe.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.classe_pleine' => 'Cette classe est pleine : choisissez une autre classe, ou libérez une place.',
 			'ge.codes.deja_en_classe' => 'Cet élève est déjà dans une classe : retirez-le d\'abord de sa classe, ou transférez-le.',
 			'ge.codes.type_incompatible' => 'Cette classe n\'est pas faite pour ce public : choisissez une classe d\'enfants ou d\'adultes, selon l\'élève.',
@@ -90380,8 +90434,6 @@ extension on Traductions {
 			'ge.codes.capacite_manquante' => 'Vous n\'avez pas le droit de faire ce geste. Demandez-le à la direction.',
 			'ge.codes.age_hors_bornes' => 'L\'âge indiqué n\'est pas possible.',
 			'ge.codes.autre_titulaire' => 'Cette personne est déjà titulaire d\'une autre famille.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.classe_incompatible' => 'La classe ne convient pas à cet élève.',
 			'ge.codes.doublon_probable' => 'Une personne très semblable existe déjà.',
 			'ge.codes.foyer_sans_titulaire' => 'Cette famille n\'a pas de titulaire.',
@@ -90881,6 +90933,8 @@ extension on Traductions {
 			'ge.eleves.plusSignaux' => ({required Object n}) => '${n} de plus',
 			'ge.eleves.depart' => ({required Object date}) => 'Départ le ${date}',
 			'ge.eleves.ouvrir' => ({required Object nom}) => 'Ouvrir le dossier : ${nom}',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'Famille ${nom} · ${n}',
 			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'Ouvrir la famille ${nom}, ${n} membres',
 			'ge.eleves.familleNom' => ({required Object nom}) => 'Famille ${nom}',
@@ -90894,8 +90948,6 @@ extension on Traductions {
 			'ge.eleves.videRecherche' => 'Aucun élève ne correspond.',
 			'ge.eleves.videRechercheDetail' => 'Essayez un autre nom, ou retirez un filtre.',
 			'ge.eleves.erreur' => 'La liste des élèves n’a pas pu être lue. Réessayez.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.effacerFiltres' => 'Effacer les filtres',
 			'ge.eleves.phases.accepteSansClasse' => 'Sans classe',
 			'ge.eleves.phases.enClasse' => 'En classe',
@@ -91395,6 +91447,8 @@ extension on Traductions {
 			'nomsDoubles.verif.dossier.corriger' => 'Corriger le nom',
 			'nomsDoubles.verif.dossier.confirmer' => 'Confirmer le nom',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'Corriger le nom',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.phrase' => 'Vérifiez l\'orthographe avec la famille. Gardez le nom tel quel pour le confirmer, ou changez-le. Rien n\'est corrigé sans votre motif.',
 			'nomsDoubles.verif.dossier.prenom' => 'Prénom',
 			'nomsDoubles.verif.dossier.nom' => 'Nom de famille',
@@ -91408,8 +91462,6 @@ extension on Traductions {
 			'vitrine.titre' => 'Choisir un créneau',
 			'vitrine.publicGarcons' => 'Garçons',
 			'vitrine.publicFilles' => 'Filles',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.publicHommes' => 'Hommes',
 			'vitrine.publicMixte' => 'Classe mixte',
 			'vitrine.classeOuverte' => 'Classe ouverte, avec son enseignant',
@@ -91909,6 +91961,8 @@ extension on Traductions {
 			'avantSalle.rejoindre' => 'Rejoindre la salle',
 			'avantSalle.horsLigne' => 'Vous êtes hors ligne. La salle ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.',
 			'avantSalle.revenirAvant' => 'Ce cours ne vous est pas encore ouvert. Revenez à partir de 20 minutes avant l\'heure du cours pour essayer votre caméra et votre micro ; la salle ouvre 5 minutes avant.',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.essaiTitre' => 'Votre caméra et votre micro',
 			'avantSalle.essaiRien' => 'L\'essai reste sur cet appareil. Le navigateur peut vous demander l\'accès à la caméra et au micro : acceptez.',
 			'avantSalle.essayer' => 'Essayer ma caméra et mon micro',
@@ -91922,8 +91976,6 @@ extension on Traductions {
 			'avantSalle.microParlez' => 'Parlez : la barre bouge si votre micro vous entend.',
 			'avantSalle.changerCamera' => 'Changer de caméra',
 			'avantSalle.changerMicro' => 'Changer de micro',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.cameraNumero' => ({required Object n}) => 'Caméra ${n}',
 			'avantSalle.microNumero' => ({required Object n}) => 'Micro ${n}',
 			'avantSalle.arreter' => 'Arrêter l\'essai',
