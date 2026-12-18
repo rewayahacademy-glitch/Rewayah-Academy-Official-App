@@ -215,6 +215,9 @@ const Map<String, int> _domaines = <String, int>{
   // H13, PR 2 (18/12/2026) : contester la paie d'une seance, la retenir,
   // la decision de la direction et ses notifications.
   'paieExamen': 80,
+  // H18 (18/12/2026) : la seance reportee et sa nouvelle date (famille,
+  // enseignant, planning, cloche), arabe des l'origine.
+  'h18': 32,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;

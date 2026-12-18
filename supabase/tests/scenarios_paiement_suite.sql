@@ -10,6 +10,10 @@
 -- Les mois sont relatifs a l'horloge de la base. A rejouer sur une base NEUVE : fixtures inserees puis annulees.
 \o /dev/null
 BEGIN;
+-- H22 (18/12/2026) : par defaut, une famille paie un mois a la fois
+-- (`paiement.mois_max` = 1). Ce scenario eprouve le paiement de plusieurs mois
+-- d'avance : la direction l'ouvre ici a 12, comme elle le ferait dans ses reglages.
+UPDATE public.app_config SET value = to_jsonb(12) WHERE key = 'paiement.mois_max';
 
 CREATE FUNCTION pg_temp.qui(p_id uuid, p_role text, p_foyer uuid DEFAULT NULL)
 RETURNS void LANGUAGE plpgsql AS $$

@@ -223,6 +223,7 @@ const CYCLE_DIRECTION = [
 // ALERTES-SERVEUR (11/12/2026, migration 20261211294700) : a la direction, poses par le serveur.
 const ALERTES_SERVEUR = ['enseignant_sorti_salle', 'paie_versement_manquant', 'remboursement_du']
 const H13_PAIE = ['paie_contestation_deposee', 'paie_cours_retenu', 'paie_examen_decide']
+const H18_REPORTS = ['remplacant_arrive', 'seance_reportee_fixee', 'seance_reportee_sans_date']
 const CYCLE_FAMILLE = ['demande_prise_en_charge', 'creneau_contre_propose', 'places_disponibles', 'premier_cours_demain']
 const EVENEMENTS = [
   'seance_annulee', 'seance_deplacee', 'enseignante_absente', 'remplacement_propose', 'remplacement_pris',
@@ -232,7 +233,7 @@ const EVENEMENTS = [
   'demande_close', 'demande_presentation', 'controle_mission_attribuee', 'controle_mission_non_controlee',
   'paiement_relance', 'acces_suspendu_paiement', 'acces_retabli_paiement', 'paiement_recu', 'remboursement_effectue',
   'litige_ouvert', 'litige_clos', 'message_academie_eleve', ...NOUVEAUX, ...RECRUTEMENT, ...CYCLE_DIRECTION,
-  ...CYCLE_FAMILLE.filter((e) => e !== 'premier_cours_demain'), ...ALERTES_SERVEUR, ...H13_PAIE,
+  ...CYCLE_FAMILLE.filter((e) => e !== 'premier_cours_demain'), ...ALERTES_SERVEUR, ...H13_PAIE, ...H18_REPORTS,
 ]
 const PORTEES = ['direction', 'comptable', 'soi', 'foyer', 'classe', 'heure_ete', 'heure_hiver', 'heure_classe', 'conversion_refusee',
   'moment_ouvert', 'sans_moment', 'remplacant_maintenant', 'remplacant', null]
@@ -563,7 +564,8 @@ Deno.test('push-cle : GET rend la cle, OPTIONS en CORS, sans cle 503, format fau
 /// Dette connue, datee : deux evenements de la contrainte n'ont pas de texte
 /// propre et partent avec le texte generique. Les retirer d'ici des qu'ils en
 /// ont un ; en ajouter un exige une decision, jamais un oubli.
-const SANS_TEXTE_CONNU = new Set(['remplacant_arrive', 'seance_terminee'])
+// H18 (18/12/2026) : « remplacant_arrive » a son texte (le tuteur le recoit en push).
+const SANS_TEXTE_CONNU = new Set(['seance_terminee'])
 
 /// Les evenements de la derniere contrainte litterale `notifications_evenement_check`
 /// des migrations (commentaires SQL ignores), plus ceux du recrutement.

@@ -190,6 +190,20 @@ def tarifs_depuis_base(env: dict[str, str] | None = None, ouvrir=None) -> dict:
     return valider_tarifs(brut)
 
 
+def prepaiement_permis(prepaiement: dict, mois_max: int) -> dict | None:
+    """H22 (directeur, 18/12/2026 : « par défaut, il ne peut payer qu'un seul mois ») : la remise du trimestre n'est
+    dite que si 3 mois peuvent se payer en une fois, celle de l'année que si 12 le peuvent ; la même règle que la base
+    (`private.pub_tarifs_politique`, réglage `paiement.mois_max`). Le fichier de la décision porte ce nombre
+    (`regles_publiques.mois_payables_en_une_fois`, 1) : la direction ouvre plusieurs mois, le pilote change ce nombre."""
+    if type(mois_max) is not int or not 1 <= mois_max <= 12:
+        raise TarifsInvalides("regles_publiques.mois_payables_en_une_fois : un entier de 1 à 12")
+    trimestre = prepaiement["trimestriel_pour_mille"] if mois_max >= 3 else None
+    annee = prepaiement["annuel_pour_mille"] if mois_max >= 12 else None
+    if trimestre is None and annee is None:
+        return None
+    return {"trimestrielPourMille": trimestre, "annuelPourMille": annee}
+
+
 def tarifs_depuis_fichier(chemin: Path = TARIFS_FALLBACK) -> dict:
     """Le fichier de la décision, mis dans la même forme que la réponse de la base."""
     f = json.loads(chemin.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
@@ -206,8 +220,7 @@ def tarifs_depuis_fichier(chemin: Path = TARIFS_FALLBACK) -> dict:
         "essaisMax": 0,
         "remisesFoyer": [{"aPartirDuRang": r["a_partir_du_rang"], "pourMille": r["pour_mille"]}
                          for r in remises["foyer"]],
-        "prepaiement": {"trimestrielPourMille": remises["prepaiement"]["trimestriel_pour_mille"],
-                        "annuelPourMille": remises["prepaiement"]["annuel_pour_mille"]},
+        "prepaiement": prepaiement_permis(remises["prepaiement"], f["regles_publiques"]["mois_payables_en_une_fois"]),
         "parrainageCreditMineur": remises["parrainage_credit_mineur"],
         "bourse": {"pourMille": remises["bourse"]["pour_mille"], "dureeMois": remises["bourse"]["revue_mois"]},
         "cumulMaxPourMille": remises["cumul_max_pour_mille"],
@@ -502,7 +515,9 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
         liste = ('<ul class="remises">' + "".join(
             f'<li class="remise"><span class="remise__valeur">{esc(v)}</span><span class="remise__objet">{esc(lie(o))}</span></li>'
             for v, o in remises) + "</ul>") if remises else ""
-        cumul = (f'<p class="price-note">{esc(lie("Les remises du foyer, du prépaiement et du parrainage ne dépassent jamais " + fmt_pour_mille(p["cumulMaxPourMille"]) + " du prix."))}</p>'
+        # H22 : le paiement d'avance n'est nommé que si sa remise peut s'appliquer.
+        qui = "du foyer, du prépaiement et du parrainage" if pre else "du foyer et du parrainage"
+        cumul = (f'<p class="price-note">{esc(lie("Les remises " + qui + " ne dépassent jamais " + fmt_pour_mille(p["cumulMaxPourMille"]) + " du prix."))}</p>'
                  if p["cumulMaxPourMille"] else "")
         return liste + cumul
     if nom == "echeances":

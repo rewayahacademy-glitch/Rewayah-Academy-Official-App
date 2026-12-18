@@ -108,13 +108,37 @@ export const TEXTES: Record<string, Ligne> = {
       ? 'تعذّر نقل فصل إلى توقيت مكة المكرمة: اطّلعوا على الفصول في التطبيق.'
       : 'تغيّر موعد الفصل: اطّلعوا على الموعد الجديد في التطبيق.',
   },
+  // H18 (18/12/2026) : le tuteur, hors de la salle, recoit aussi ce push ; « restez-y » ne s'adresse qu'a l'eleve.
   titulaire_en_retard: {
     fr: (p) => estStaff(p)
       ? 'Un enseignant n\'est pas dans sa salle : un remplaçant est recherché.'
+      : p === 'foyer'
+      ? 'L\'enseignant n\'est pas encore dans la salle : un remplaçant est recherché.'
       : 'L\'enseignant n\'est pas dans la salle : restez-y, un remplaçant est recherché.',
     ar: (p) => estStaff(p)
       ? 'معلم ليس في قاعته: يجري البحث عن بديل.'
+      : p === 'foyer'
+      ? 'المعلم ليس في القاعة بعد: يجري البحث عن بديل.'
       : 'المعلم ليس في القاعة: ابقوا فيها، يجري البحث عن بديل.',
+  },
+  // H18 : une seule phrase quand un remplacant prend le cours deja commence (le tuteur en push).
+  remplacant_arrive: {
+    fr: (p) => p === 'soi'
+      ? 'Un remplaçant arrive pour donner le cours : restez dans la salle.'
+      : 'Un remplaçant arrive pour donner le cours.',
+    ar: (p) => p === 'soi'
+      ? 'بديل في الطريق لإعطاء الدرس: ابقوا في القاعة.'
+      : 'بديل في الطريق لإعطاء الدرس.',
+  },
+  // H18 : la nouvelle date d'une seance reportee, fixee par l'enseignant, la direction ou l'application.
+  seance_reportee_fixee: {
+    fr: 'La séance reportée a sa nouvelle date : consultez-la dans l\'application.',
+    ar: 'حُدّد الموعد الجديد للحصة المؤجّلة: اطّلعوا عليه في التطبيق.',
+  },
+  // H18 : la direction relancee, une seule fois, quand l'application n'a pas pu fixer la nouvelle date.
+  seance_reportee_sans_date: {
+    fr: 'Une séance reportée attend sa nouvelle date : fixez-la dans le planning.',
+    ar: 'حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.',
   },
   seance_reportee: {
     fr: (p) => estStaff(p)

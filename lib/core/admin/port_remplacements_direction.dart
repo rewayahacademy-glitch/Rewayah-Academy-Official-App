@@ -26,6 +26,14 @@ enum EtatRemplacementSeance {
 
   /// Un collegue l'a prise, ou la direction a designe un remplacant.
   remplacee,
+
+  /// H18-BIS (18/12/2026) : seance annulee par l'application, sans enseignant,
+  /// parce qu'aucun eleve de la classe ne pouvait entrer (acces suspendu) : ni
+  /// remplacement ni report (migration `20261220100000`).
+  sansEleveAccesSuspendu,
+
+  /// H18-BIS : la meme annulation, pour une classe qui n'avait aucun eleve.
+  sansEleveAucun,
 }
 
 /// Une seance concernee par un remplacement.

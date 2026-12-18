@@ -339,6 +339,18 @@ class _Corps extends StatelessWidget {
     final List<Widget> classes = clesClasses.any(absentes.contains)
         ? const <Widget>[]
         : _sectionClasses(textes, v, erreurEcriture, onEcrit);
+    // H22 (directeur, 18/12/2026 : « Ca doit etre activable pour plusieurs
+    // mois dans les reglages de l'admin ») : les mois qu'une famille peut
+    // payer en une fois, en fin de page (rien d'existant ne se deplace). Un
+    // serveur d'avant H22 ne rend pas la cle : la section n'est pas montree.
+    final List<Widget> paiementFamilles = absentes.contains(clePaiementMoisMax)
+        ? const <Widget>[]
+        : _sectionPaiementFamilles(
+            textes,
+            v[clePaiementMoisMax] ?? 1,
+            erreurEcriture,
+            onEcrit,
+          );
     // PRIERE-1 : les reglages de la priere de l'ecole ; absents d'un serveur
     // d'avant le lot, la section n'est pas montree.
     final List<Widget> priere = sectionReglesPriere(
@@ -360,6 +372,7 @@ class _Corps extends StatelessWidget {
           ...paie,
           ...priere,
           ...classes,
+          ...paiementFamilles,
         ],
       );
     }
@@ -502,6 +515,7 @@ class _Corps extends StatelessWidget {
         ...paie,
         ...priere,
         ...classes,
+        ...paiementFamilles,
       ],
     );
   }
@@ -613,6 +627,62 @@ List<Widget> _sectionClasses(
           min: minimum,
           max: _classesPlafond,
           aide: aideMaximum,
+        ),
+      ],
+    ),
+  ];
+}
+
+/// La section « Paiement des familles » (H22, directeur, 18/12/2026 : « Pour
+/// chaque personne, par defaut, il ne peut payer qu'un seul mois. On ne peut
+/// pas accumuler [...] Ca doit etre activable pour plusieurs mois dans les
+/// reglages de l'admin »). Une ligne : les mois qu'un profil peut payer en
+/// une fois, ce qui est du compris (`paiement.mois_max`, 1 par defaut). Le
+/// serveur le lit au moment de proposer et d'accepter un paiement ; son
+/// declencheur (`reglage_paie_hors_bornes`) refuse hors de 1 a 12, et ce
+/// refus se dit en mots simples, avec ses bornes.
+List<Widget> _sectionPaiementFamilles(
+  TextTheme textes,
+  int valeur,
+  String Function(String message) erreurEcriture,
+  VoidCallback onEcrit,
+) {
+  final p = t.admin.regles.paiementFamilles;
+  const ({int min, int max}) b = bornesPaiementMoisMax;
+  return <Widget>[
+    Ecart.vXl,
+    Text(
+      p.section,
+      key: const ValueKey<String>('regles-paiement-familles'),
+      style: textes.titleMedium,
+    ),
+    Ecart.vSm,
+    Text(p.intro, style: textes.bodyMedium),
+    Ecart.vMd,
+    CarteLignes(
+      lignes: <Widget>[
+        ConfigLigneEntiere(
+          key: const ValueKey<String>('regles-paiement-mois-max'),
+          titre: p.moisMax,
+          description: p.moisMaxDetail,
+          cle: clePaiementMoisMax,
+          valeur: valeur,
+          min: b.min,
+          max: b.max,
+          aideBornes: LibellesGroupe.insecable(
+            p.bornes(min: '${b.min}', max: '${b.max}'),
+          ),
+          affichage: (int n) => LibellesGroupe.insecable(p.unite(n: n)),
+          champValeur: t.admin.regles.champValeur,
+          envoyer: t.admin.regles.envoyer,
+          valeurInvalide: t.admin.regles.valeurInvalide,
+          erreurEcriture: (String message) =>
+              message.contains('reglage_paie_hors_bornes')
+              ? LibellesGroupe.insecable(
+                  p.refus(min: '${b.min}', max: '${b.max}'),
+                )
+              : erreurEcriture(message),
+          onEcrit: onEcrit,
         ),
       ],
     ),
