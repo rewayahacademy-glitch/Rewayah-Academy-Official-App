@@ -693,6 +693,35 @@ void main() {
       expect(find.text('temoin:/eleve/adulte/demandes/:id'), findsOneWidget);
     });
 
+    // H19-F, S1-06 : « Choisir un autre creneau » d'une demande close de
+    // l'adulte menait au parcours du tuteur (`/tuteur/parcours/<id>`), que son
+    // retour refuse (changement d'espace) : une impasse. Il reste chez lui.
+    testWidgets('demande close : choisir un autre creneau reste chez l eleve', (
+      tester,
+    ) async {
+      await monterRecrutement(
+        tester,
+        chemin: '/eleve/adulte/demandes/:demandeId',
+        depart: '/eleve/adulte/demandes/demo-demande-bilal',
+        ecran: (s) => FriseDemandePage(
+          demandeId: s.pathParameters['demandeId']!,
+          chemins: CheminsSuivi.adulte,
+        ),
+        autres: <String>[
+          '/eleve/adulte/demandes',
+          '/eleve/adulte/parcours',
+          '/tuteur/parcours/:eleveId',
+        ],
+        surcharges: _avec(FriseDemandesDemo(_serveur())),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('frise-cloture-rechoisir')),
+      );
+      await laisser(tester);
+      expect(find.text('temoin:/eleve/adulte/parcours'), findsOneWidget);
+      expect(find.text('temoin:/tuteur/parcours/:eleveId'), findsNothing);
+    });
+
     testWidgets('vide : pas de bouton sans parcours de demande', (
       tester,
     ) async {
