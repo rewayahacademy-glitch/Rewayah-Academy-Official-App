@@ -104,6 +104,7 @@ class LectureDossier {
     this.relisible = false,
     this.fermee = false,
     this.retiree = false,
+    this.sansMoment = false,
   });
 
   /// Le titre de l'etat ; `null` quand la ligne d'etapes le dit deja
@@ -139,6 +140,10 @@ class LectureDossier {
 
   /// Vrai quand la candidature n'est plus en cours (refus, retrait).
   final bool fermee;
+
+  /// Vrai quand la candidature est retenue pour l'entretien et qu'aucun moment
+  /// n'est ouvert : rien a choisir, la carte « Rien a faire » dit pourquoi.
+  final bool sansMoment;
 
   /// Vrai quand la candidature est retiree.
   final bool retiree;
@@ -288,7 +293,7 @@ List<LigneDossier> lignesDuDossier(EtatDossier d) {
 }
 
 /// Ce que l'onglet Dossier dit de [d]. [d] porte une candidature.
-LectureDossier lireDossier(EtatDossier d) {
+LectureDossier lireDossier(EtatDossier d, {bool? momentsOuverts}) {
   final CandidatureDossier c = d.candidature;
   final r = t.recrutement.portail;
   final a = t.recrutement.accueil;
@@ -299,8 +304,14 @@ LectureDossier lireDossier(EtatDossier d) {
       titre: r.refuseeTitre,
       phrases: <PhraseDossier>[
         // Le texte du modele de la direction, mot pour mot ; jamais le motif.
-        if (c.refusTexte != null)
-          _phrase(c.refusTexte!, cle: 'portail-refus-texte', forte: true),
+        // CAN-2 : le texte du modele que la direction a choisi (le serveur
+        // rend sa cle) ; sans modele connu, le titre seul dit l'etat.
+        if (phraseRefusCandidat(c) != null)
+          _phrase(
+            phraseRefusCandidat(c)!,
+            cle: 'portail-refus-texte',
+            forte: true,
+          ),
       ],
       lignes: const <LigneDossier>[],
       fermee: true,
@@ -319,8 +330,12 @@ LectureDossier lireDossier(EtatDossier d) {
     return LectureDossier(
       titre: r.enPauseTitre,
       phrases: <PhraseDossier>[
-        if (c.pauseTexte != null)
-          _phrase(c.pauseTexte!, cle: 'portail-pause-texte', forte: true),
+        if (phrasePauseCandidat(c) != null)
+          _phrase(
+            phrasePauseCandidat(c)!,
+            cle: 'portail-pause-texte',
+            forte: true,
+          ),
         if (c.repriseLe != null)
           _phrase(r.repriseLe(date: _jour(c.repriseLe!)), muette: true),
         _phrase(r.libreDePartir, muette: true),
@@ -334,7 +349,12 @@ LectureDossier lireDossier(EtatDossier d) {
 
   // « Faisons connaissance » : les accords, la piece, l'entretien.
   if (c.etape == EtapeCandidature.verifications) {
-    return _salleDeux(d, lignes, majorite: majorite);
+    return _salleDeux(
+      d,
+      lignes,
+      majorite: majorite,
+      momentsOuverts: momentsOuverts,
+    );
   }
   if (c.etape == EtapeCandidature.confirmee) {
     // « Bienvenue dans l'equipe » : la ligne d'etapes et la phrase de passage
@@ -395,6 +415,10 @@ LectureDossier lireDossier(EtatDossier d) {
   return LectureDossier(
     titre: r.enExamenTitre,
     phrases: <PhraseDossier>[
+      // CAN-2 : depuis quand (la date d'envoi). Qui fait quoi (« l'academie
+      // lit vos reponses ») reste dit par la carte et par « Ensuite », pas
+      // une troisieme fois (ACCUEIL-CANDIDAT, 20/11/2026).
+      if (phraseEnvoyeeLe(c) != null) _phrase(phraseEnvoyeeLe(c)!),
       // AUDIT-PORTAIL-CANDIDAT : la piece refusee se dit, avec son chemin.
       if (pieceRefusee(d))
         _phrase(
@@ -418,6 +442,7 @@ LectureDossier _salleDeux(
   EtatDossier d,
   List<LigneDossier> lignes, {
   required bool majorite,
+  bool? momentsOuverts,
 }) {
   final CandidatureDossier c = d.candidature;
   final a = t.recrutement.accueil;
@@ -426,6 +451,7 @@ LectureDossier _salleDeux(
       d.manquants.contains(PieceManquante.pieceIdentite) || pieceADeposer(d);
   final bool refusee = d.etape == EtapeDossier.refuse;
   final String? entretien = libelleEntretienPortail(c);
+  final r = t.recrutement.portail;
 
   ActionDossier? action;
   if (!majorite) {
@@ -448,7 +474,12 @@ LectureDossier _salleDeux(
         chemin: Routes.attentePiece,
       );
     } else if (c.etat == EtatCandidature.entretienAPlanifier &&
-        entretien != null) {
+        entretien != null &&
+        // CAN-2 : « Choisissez le moment » ne se dit que s'il existe un
+        // moment a choisir. En production (17/12/2026), 387 candidats
+        // attendaient leur entretien et aucun moment n'etait ouvert : la
+        // carte leur demandait d'agir, la page leur disait de ne rien faire.
+        momentsOuverts != false) {
       action = ActionDossier(
         phrase: a.aFaire.entretien,
         libelle: entretien,
@@ -460,7 +491,12 @@ LectureDossier _salleDeux(
   final String titre;
   final List<PhraseDossier> phrases;
   if (refusee) {
-    titre = t.attente.refuse;
+    // CAN-2 : « Dossier refuse » est le mot du refus de la candidature ; une
+    // piece a reprendre n'est pas un refus. Il ne reste que quand la
+    // correction n'est plus possible.
+    titre = d.correctionAutorisee == false
+        ? t.attente.refuse
+        : r.pieceAReprendreTitre;
     phrases = <PhraseDossier>[
       // La base refuse un verdict negatif sans motif : cette phrase existe
       // toujours quand on arrive ici.
@@ -475,6 +511,18 @@ LectureDossier _salleDeux(
     titre = t.attente.dossierIncomplet;
     // Ce qui reste se lit dans « A faire maintenant » et dans les lignes.
     phrases = const <PhraseDossier>[];
+  } else if (c.etat == EtatCandidature.entretienAPlanifier) {
+    // Retenue pour l'entretien : le titre dit l'etat, la phrase dit quoi faire
+    // (choisir) ou que rien n'est a faire (aucun moment ouvert), la meme que
+    // la page « Faisons connaissance ».
+    titre = r.entretienAFixerTitre;
+    phrases = const <PhraseDossier>[];
+  } else if (c.etat == EtatCandidature.entretienPlanifie) {
+    titre = r.entretienFixeTitre;
+    phrases = <PhraseDossier>[_phrase(r.entretienFixe)];
+  } else if (c.etat == EtatCandidature.decisionEnAttente) {
+    titre = r.apresEntretienTitre;
+    phrases = <PhraseDossier>[_phrase(r.apresEntretien)];
   } else {
     titre = t.attente.titre;
     phrases = <PhraseDossier>[
@@ -499,5 +547,10 @@ LectureDossier _salleDeux(
     attendMajorite: majorite,
     ensuite: a.etapes.ensuiteConnaissance,
     actualisable: action == null,
+    // Retenue, aucun moment ouvert : la carte « Rien a faire » dit pourquoi,
+    // et le lien vers un choix vide n'est pas propose.
+    sansMoment:
+        c.etat == EtatCandidature.entretienAPlanifier &&
+        momentsOuverts == false,
   );
 }

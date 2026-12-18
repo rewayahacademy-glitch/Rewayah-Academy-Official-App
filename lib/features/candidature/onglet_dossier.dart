@@ -16,6 +16,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/mode_accessibilite.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/candidature/entretien_candidat.dart';
 import '../../core/candidature/modeles_candidature.dart';
 import '../../core/dossier/etat_dossier.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
@@ -124,7 +125,21 @@ class OngletDossier extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final CandidatureDossier c = dossier.candidature;
-    final LectureDossier lu = lireDossier(dossier);
+    // CAN-2 : les moments d'entretien ne se lisent que pour qui attend de le
+    // choisir ; une lecture qui echoue laisse la carte d'avant (jamais une
+    // promesse d'attente sans preuve).
+    final bool attendUnMoment =
+        c.etat == EtatCandidature.entretienAPlanifier &&
+        c.etape == EtapeCandidature.verifications;
+    final bool? momentsOuverts = attendUnMoment
+        ? ref
+              .watch(creneauxOuvertsProvider)
+              .whenOrNull(data: (List<CreneauOuvert> l) => l.isNotEmpty)
+        : null;
+    final LectureDossier lu = lireDossier(
+      dossier,
+      momentsOuverts: momentsOuverts,
+    );
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     final GoRouter? routeur = GoRouter.maybeOf(context);
@@ -233,6 +248,7 @@ class OngletDossier extends ConsumerWidget {
               phrase: lu.attendMajorite
                   ? t.recrutement.accueil.aFaire.majorite
                   : null,
+              detail: lu.sansMoment ? t.recrutement.portail.sansMoment : null,
             ),
           if (lu.ensuite != null) ...<Widget>[
             Ecart.vMd,
@@ -242,6 +258,7 @@ class OngletDossier extends ConsumerWidget {
           // (« Voir mon entretien »), quand il n'est pas deja l'action a
           // faire maintenant.
           if (entretien != null &&
+              !lu.sansMoment &&
               action?.chemin != Routes.attenteEntretien) ...<Widget>[
             Ecart.vSm,
             Align(
@@ -513,10 +530,14 @@ class PraxisDuDossier extends StatelessWidget {
 /// l'academie. [phrase] remplace la phrase par defaut (l'age a declarer).
 class CarteRienAFaire extends StatelessWidget {
   /// Cree la carte.
-  const CarteRienAFaire({super.key, this.phrase});
+  const CarteRienAFaire({super.key, this.phrase, this.detail});
 
   /// La phrase, ou `null` pour « Nous vous ecrirons ici ».
   final String? phrase;
+
+  /// Pourquoi il n'y a rien a faire, quand l'etat le dit (le titre reste
+  /// « Rien a faire pour l'instant ») ; `null` pour « Nous vous ecrirons ici ».
+  final String? detail;
 
   @override
   Widget build(BuildContext context) {
@@ -555,7 +576,7 @@ class CarteRienAFaire extends StatelessWidget {
                   ),
                   Ecart.vXs,
                   Text(
-                    phrase ?? a.rien,
+                    phrase ?? detail ?? a.rien,
                     style: fond.applyTo(textes.bodyMedium ?? const TextStyle()),
                   ),
                 ],

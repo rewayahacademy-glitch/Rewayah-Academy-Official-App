@@ -88,3 +88,26 @@ Deno.test('C4 : l arabe garde son sens de lecture et le lien du guide', () => {
   assert(html.includes('dir="rtl"') && html.includes('دليل المعلّم') && html.includes(GUIDE))
   assert(LANGUES.ar.guide !== undefined)
 })
+
+// CAN-1 (harmonisation du 17/12/2026, lot H4) : aucun delai chiffre dans AUCUN courriel ecrit a un candidat, dans les cinq
+// langues. Un candidat a cite « it's said that review take less than 48 hours » : la promesse ne vient pas d'ici, et ce test
+// garde qu'elle n'y entre jamais. Admis : l'heure d'un rendez-vous deja fixe (« dans 15 minutes »), qui n'est pas une reponse promise.
+Deno.test('CAN-1 : aucun courriel de candidat ne promet un delai chiffre (cinq langues)', () => {
+  const delai = /\b\d+\s*(h\b|jours?|semaines?|mois|days?|weeks?|months?|días|dias|semanas|meses|horas?|hours?|heures?)\b|\b48\b|\b72\b|deux jours|trois jours|two days|three days|dos días|três dias|dois dias|يومين|ثلاثة أيام|٤٨|[0-9٠-٩]+\s*(ساعة|ساعات|يوم|أيام|يومًا|أسبوع|أسابيع)/i
+  const candidats = [...MODELES_CANDIDAT, 'attente_candidat', 'invitation_candidat_importe', 'lien_inscription', 'invitation_enseignant']
+  const variantes = [{}, { creneauxOuverts: false }, { creneauxOuverts: true }]
+  const fautes: string[] = []
+  for (const l of ECRITES) {
+    for (const m of candidats) {
+      for (const v of variantes) {
+        const r = rendre({ modele: m, categorie: 'recrutement', essentielle: false, donnees: { ...DONNEES, ...v } }, l)
+        const { texte } = composer(r.contenu)
+        // « dans 15 minutes » / « 15 دقيقة » : un rendez-vous fixe, pas une reponse promise.
+        const sansRdv = texte.replace(/\b15\s*(minutes?|min|دقيقة)\b|15 دقيقة/gi, '')
+        const m1 = sansRdv.match(delai)
+        if (m1) fautes.push(`${l} ${m} ${JSON.stringify(v)} : « ${m1[0]} »`)
+      }
+    }
+  }
+  assertEquals(fautes, [])
+})
