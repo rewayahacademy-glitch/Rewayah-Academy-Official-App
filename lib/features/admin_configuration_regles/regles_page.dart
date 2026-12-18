@@ -7,6 +7,8 @@ import '../../core/admin/config_edition.dart';
 import '../../core/admin/service_configuration.dart';
 import '../../core/admin/whatsapp_direction.dart';
 import '../../core/capacites/port_politique_revue_kyc.dart';
+import '../../core/finance/format_montant.dart';
+import '../../core/finance/montant.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/dates_appareil.dart';
@@ -279,9 +281,22 @@ class _Corps extends StatelessWidget {
     final ({int debut, int fin})? fenetre = fenetreVersementDe(
       _valeur(valeurs, clePaieFenetreVersement)?.valeur,
     );
+    // H1-SUITE (18/12/2026) : le plafond d'un montant fixe pour une seance,
+    // en unite mineure, dit dans la devise de reference. Sans l'une ou
+    // l'autre (serveur d'avant le lot), la ligne n'est pas montree.
+    final ({int mineur, String devise})? plafond = switch ((
+      _valeur(valeurs, clePaieSeanceMontantMax)?.valeur,
+      _valeur(valeurs, cleDeviseReference)?.valeur,
+    )) {
+      (final num mineur, final String devise) => (
+        mineur: mineur.toInt(),
+        devise: devise,
+      ),
+      _ => null,
+    };
     final List<Widget> paie = fenetre == null
         ? const <Widget>[]
-        : _sectionPaie(textes, fenetre, erreurEcriture, onEcrit);
+        : _sectionPaie(textes, fenetre, plafond, erreurEcriture, onEcrit);
     // PAUSE-SERVEUR (12/11/2026) : la pause pendant la seance. Un serveur
     // d'avant le lot ne rend pas toutes les cles : la section n'est pas
     // montree.
@@ -733,10 +748,14 @@ String jourDePaie(int n) => LibellesGroupe.valeurSeule(
 /// La section « Paie des enseignants » (REVENUS-VERITE, exige 4 : un reglage
 /// de la direction, A5). Deux lignes, chacune ecrit l'objet entier
 /// `{"jourDebut", "jourFin"}` ; les bornes se tiennent l'une l'autre, et le
-/// refus du declencheur serveur se dit en mots simples.
+/// refus du declencheur serveur se dit en mots simples. H1-SUITE : une
+/// troisieme ligne, le plafond d'un montant fixe pour une seance (reglage
+/// `paie.seance_montant_max_mineur`), saisi en unites entieres de la devise
+/// de reference ; ses bornes sont celles du declencheur serveur.
 List<Widget> _sectionPaie(
   TextTheme textes,
   ({int debut, int fin}) fenetre,
+  ({int mineur, String devise})? plafond,
   String Function(String message) erreurEcriture,
   VoidCallback onEcrit,
 ) {
@@ -796,9 +815,50 @@ List<Widget> _sectionPaie(
           ecrireValeur: (ServiceConfiguration s, int v) =>
               ecrire(s, fenetre.debut, v),
         ),
+        if (plafond != null) _lignePlafond(plafond, erreurEcriture, onEcrit),
       ],
     ),
   ];
+}
+
+/// Le plafond d'un montant fixe pour une seance : la valeur est ecrite en
+/// unite mineure (`paie.seance_montant_max_mineur`), saisie en unites
+/// entieres ; le declencheur serveur garde ses bornes (de 100 a 100000 en
+/// unite mineure) et son refus se dit en mots simples.
+Widget _lignePlafond(
+  ({int mineur, String devise}) plafond,
+  String Function(String message) erreurEcriture,
+  VoidCallback onEcrit,
+) {
+  final p = t.admin.regles.paie;
+  int facteur = 1;
+  for (int i = 0; i < decimalesDe(plafond.devise); i++) {
+    facteur *= 10;
+  }
+  // Les bornes du declencheur serveur, en unites entieres de la devise.
+  final int min = (100 + facteur - 1) ~/ facteur;
+  final int max = 100000 ~/ facteur;
+  String dire(int n) => formaterMontant(Montant(n * facteur, plafond.devise));
+  return ConfigLigneEntiere(
+    key: const ValueKey<String>('regles-paie-plafond'),
+    titre: p.plafond,
+    description: p.plafondDetail,
+    cle: clePaieSeanceMontantMax,
+    valeur: plafond.mineur ~/ facteur,
+    min: min,
+    max: max,
+    aideBornes: p.bornesPlafond(min: dire(min), max: dire(max)),
+    affichage: dire,
+    champValeur: t.admin.regles.champValeur,
+    envoyer: t.admin.regles.envoyer,
+    valeurInvalide: t.admin.regles.valeurInvalide,
+    erreurEcriture: (String message) => message.contains("plafond d'une seance")
+        ? p.refusPlafond(min: dire(min), max: dire(max))
+        : erreurEcriture(message),
+    onEcrit: onEcrit,
+    ecrireValeur: (ServiceConfiguration s, int v) =>
+        s.ecrire(clePaieSeanceMontantMax, v * facteur),
+  );
 }
 
 ValeurConfig? _valeur(List<ValeurConfig> valeurs, String cle) {

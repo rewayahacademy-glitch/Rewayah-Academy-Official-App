@@ -340,6 +340,7 @@ class _PaiementsAEffectuerPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          const BlocSeancesPaieADecider(),
           // REGLAGES-PAIE : le minimum de versement des remplacements, que la
           // direction fixe elle-meme, au-dessus de la paie qu'il change.
           if (espace.reglagesPaie) ...<Widget>[

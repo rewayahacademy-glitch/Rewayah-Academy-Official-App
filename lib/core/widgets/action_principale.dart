@@ -160,11 +160,18 @@ class ActionPrincipale extends StatelessWidget {
   /// ENTREE-PRAXIS (maquette « Praxis vous accueille », pilote, 20/11/2026) :
   /// pendant [enCours], le bouton garde la peinture de son niveau (plein et
   /// violet pour l'action principale affirmee) au lieu de la peinture inerte,
-  /// affiche ce libelle d'attente (« Envoi du lien… ») a la place de l'anneau,
-  /// et le fait battre doucement (aucun battement sous « Réduire les
-  /// effets »). Il reste inactif : pas de second envoi. Le lecteur d'ecran
-  /// garde [libelle] et la region vivante. Nul par defaut : rien ne change
-  /// ailleurs.
+  /// affiche ce libelle d'attente (« Envoi du lien… ») a la place de
+  /// [libelle], et le fait battre doucement (aucun battement sous « Réduire
+  /// les effets »). Il reste inactif : pas de second envoi. Le lecteur
+  /// d'ecran garde [libelle] et la region vivante. Nul par defaut : rien ne
+  /// change ailleurs.
+  ///
+  /// H11 (directeur, 18/12/2026 : « les états de chargement […] tu en as
+  /// supprimé quelques-uns. Par exemple, les boutons de connexion ») :
+  /// l'anneau qui tourne ([AttenteVivante]) revient devant ce libelle. Le
+  /// 20/11 (aeed714742), il avait ete retire de l'attente pleine : sous
+  /// « Réduire les effets », le bouton de connexion ne montrait plus rien qui
+  /// attende (ni anneau, ni battement), seulement un autre mot.
   final String? libelleAttente;
 
   /// ENTREE-PRAXIS (maquette) : un bouton secondaire au filet le plus pale de
@@ -233,9 +240,10 @@ class ActionPrincipale extends StatelessWidget {
   static const double _opaciteAttente = 0.6;
 
   /// La marge laterale du bouton : au repos, [repos] ; en attente sans
-  /// prefixe, diminuee de la demi-place de l'anneau (jamais negative).
+  /// prefixe, diminuee de la demi-place de l'anneau (jamais negative),
+  /// attente pleine comprise (H11).
   double _margeLaterale(double repos) =>
-      enCours && !_attentePleine && prefixe == null
+      enCours && (prefixe == null || _attentePleine)
       ? math.max(0, repos - _AvecIndicateur.placeAnneau / 2)
       : repos;
 
@@ -358,9 +366,12 @@ class ActionPrincipale extends StatelessWidget {
                 // anime sur `micro` en mouvement normal, immediat en
                 // mouvement reduit (ou l'anneau ne tourne pas).
                 child: _AvecIndicateur(
-                  enCours: enCours && !_attentePleine,
+                  // H11 : l'attente pleine garde l'anneau devant son libelle.
+                  enCours: enCours,
                   reussite: reussite,
-                  avecPrefixe: prefixe != null,
+                  // L'attente pleine ne montre pas le prefixe : l'anneau
+                  // entre dans la rangee, devant le libelle d'attente.
+                  avecPrefixe: prefixe != null && !_attentePleine,
                   encre: peinture.encre(const TextStyle()).color,
                   child: _attentePleine
                       ? _BattementAttente(
@@ -890,7 +901,9 @@ class _AvecIndicateur extends StatelessWidget {
 ///   annoncee au lecteur d'ecran (« Chargement », region vivante).
 /// - Mouvement reduit (systeme ou `ReglageMouvement`) : aucune rotation ; un
 ///   pictogramme d'attente fixe ([AppIcons.attente]) et le libelle attenue.
-@visibleForTesting
+/// - H11 (18/12/2026) : la meme attente sert a la ligne d'un groupe
+///   (`LigneRubrique.enCours`), a la place de son chevron ; jamais un
+///   second anneau ailleurs.
 class AttenteVivante extends StatelessWidget {
   /// Cree l'attente, dans l'encre du bouton.
   const AttenteVivante({required this.encre, super.key});
