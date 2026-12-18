@@ -207,10 +207,19 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
 - **Installer l'application : tout est en place** (point 1). Ce qui n'a jamais été essayé sur un vrai téléphone :
   les quatre gestes sur iPhone, le code à viser, et les mots exacts des réglages d'un iPhone récent. Vos gestes 13
   et 15 le diront.
-- Les autres boutons : il en reste 26 qui ne montrent encore rien pendant qu'ils attendent, surtout dans la salle de
-  cours (15) et chez les candidats (5). Ils seront repris un par un.
-- La page Compte, sur ordinateur, s'étale encore sur toute la largeur de l'écran ; la ville et le fuseau horaire se
-  changent à deux endroits différents. Les deux seront corrigés.
+- **Quatre chantiers lancés vers midi**, dans votre ordre (l'argent d'abord) :
+  1. **La caisse qui paie les enseignants ne passera jamais sous zéro.** Elle contient l'argent déjà payé par les
+     familles. Aujourd'hui, rien ne l'empêche de devenir négative. Demain : s'il manque de l'argent, on prend sur la
+     trésorerie libre ; s'il n'y en a pas assez non plus, le cours reste dû à l'enseignant, il le voit « en attente »,
+     et vous lisez en une phrase combien il manque. Deux réglages qui ne servaient à rien disparaissent de vos pages :
+     le « Seuil d'absence » et la « durée minimale payée » d'un élève.
+  2. **Une vérification complète du remplacement et des notifications**, faite par quelqu'un qui ne les a pas écrits :
+     un enseignant qui ne vient pas, un enseignant qui entre et ressort, personne qui accepte. Ce que voit l'élève,
+     ce que reçoit l'équipe, ce que vous recevez. Vous aurez un tableau « tenu / pas tenu », avec des nombres.
+  3. **Les 26 derniers boutons qui ne montrent rien pendant qu'ils attendent**, surtout dans la salle de cours (15)
+     et chez les candidats (5).
+  4. **La page Compte sur ordinateur** ne s'étalera plus sur toute la largeur. La ville et le fuseau horaire ne se
+     changeront plus qu'à un seul endroit, et l'on revient ensuite là où l'on était.
 
 ## 7. Vos questions en attente
 
