@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, au matin.
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 6 heures (heure de Paris : 7 heures).
 
 ---
 
@@ -17,7 +17,14 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 - **Remplacement.** Un enseignant qui entre quelques secondes puis ressort ne bloque plus l'alerte (point 3).
 - **Notifications.** Les alertes urgentes (remplacement, incident pendant un cours) arrivent sur le téléphone et dans
   la cloche, plus par courriel. Un message envoyé à plus de 50 personnes ne part jamais en un courriel par personne.
-- **Candidats.** On ne leur promet plus de réponse en 48 heures.
+- **Candidats.** On ne leur promet plus de réponse en 48 heures, ni d'entretien. Un candidat accepté lit « Votre
+  dossier est accepté », puis deux phrases : un dossier accepté n'est pas un appel automatique à l'entretien ;
+  l'académie appelle une personne seulement quand elle a besoin d'elle. « Lire la suite » ouvre l'explication entière
+  (les inscriptions des élèves, la langue des classes). Le guide de l'enseignant dit la même chose.
+- **Candidat refusé ou mis en pause.** Il est maintenant prévenu, dans sa cloche et par courriel, avec la phrase que
+  vous avez choisie. Quand vous refusez beaucoup de candidats d'un coup (plus de 50), aucun courriel ne part à chacun.
+- **« Pas clair » dans le guide.** Le candidat qui trouve une partie pas claire peut écrire pourquoi, en une ligne.
+  Vous lisez qui l'a dit, depuis quand, et sa phrase, dans les commentaires du guide.
 - **Tableau de bord.** Il devrait être plus fluide, sans les petits traits qui clignotaient.
 - **Boutons de connexion.** « Recevoir le lien » et « Continuer avec Google » montrent de nouveau qu'ils travaillent (un petit cercle qui tourne). Dans la cloche, une notification ouverte passe tout de suite à « lue ».
 - **Profil et réglages.** Chacun peut changer l'adresse avec laquelle il se connecte, depuis son Compte : un courriel
@@ -36,6 +43,11 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 6. **Changer l'adresse de connexion** d'un de vos comptes : Compte, puis « Changer d'adresse de connexion ». Vous devez
    recevoir deux courriels, en français, l'un à l'ancienne adresse, l'autre à la nouvelle. S'ils arrivent en anglais,
    dites-le-moi : le texte en français existe, il faudra le recoller dans Supabase (je vous dirai où, en trois gestes).
+7. **Refuser un candidat de test** (puis en mettre un autre en pause) : il doit recevoir un courriel en français et une
+   notification dans sa cloche, avec la phrase que vous avez choisie. Sur l'application du candidat, la page
+   d'attente doit dire la même chose.
+8. **Un candidat accepté** : ouvrir son espace avec un compte de test et vérifier qu'on ne lui promet plus d'entretien,
+   et que « Lire la suite » ouvre l'explication entière.
 
 ## 3. La faille du remplacement : ce que j'ai fait
 
@@ -93,8 +105,10 @@ Ces cinq changements sont en construction depuis ce matin. Je vous dirai quand l
 
 ## 6. En cours ce matin
 
-- Ce que lisent les candidats acceptés : une vérité courte, avec « Lire la suite ». Aucun entretien promis : on
-  contacte une personne quand on a besoin d'elle, selon les inscriptions et la langue des classes.
+- Les factures : une facture à 0 $ se fermera toute seule (les deux qui existent sont sur vos comptes) ; aucune
+  famille ne sera suspendue le jour même où sa facture part, sans rappel avant ; si un remboursement échoue chez la
+  banque, la famille le lira (« l'académie s'en occupe ») et vous le verrez dans vos tâches.
+- La paie juste (les cinq changements du point 5).
 - Votre tableau de bord : retirer les informations montrées deux fois.
 - Les autres boutons : une centaine ne montrent encore rien pendant qu'ils attendent. Ils seront repris un par un.
 - La page Compte, sur ordinateur, s'étale encore sur toute la largeur de l'écran ; la ville et le fuseau horaire se
