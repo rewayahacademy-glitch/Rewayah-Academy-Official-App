@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../communications/visibilite_onglet.dart';
+import '../fluidite/premier_contenu.dart';
 import 'capacites_direction.dart';
 import 'compteurs_supabase.dart';
 import 'page_curseur.dart';
@@ -213,9 +214,10 @@ final FutureProvider<CompteursGestion> compteursGestionProvider =
           return const CompteursGestion();
         }
       }
-      final CompteursGestion lus = await ref
-          .watch(portCompteursProvider)
-          .lire();
+      final PortCompteurs port = ref.watch(portCompteursProvider);
+      // H7 : le premier contenu de l'ecran passe d'abord.
+      await attendrePremierContenu(ref);
+      final CompteursGestion lus = await port.lire();
       // Le minuteur ne part qu'apres une lecture reussie : une lecture en echec
       // ne relance rien en boucle.
       relireApresSiVue(ref, const Duration(seconds: 60));

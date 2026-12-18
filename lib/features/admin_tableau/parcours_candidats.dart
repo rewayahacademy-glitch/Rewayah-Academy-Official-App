@@ -11,7 +11,9 @@
 // faux.
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../core/candidature/attentes_recrutement.dart';
 import '../../core/candidature/modeles_candidature.dart';
@@ -23,6 +25,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/vivant/ilot_vivant.dart';
 import '../../core/vivant/niveau_eau.dart';
 import '../../core/vivant/nombre_rouleaux.dart';
 import '../../core/vivant/ressort.dart';
@@ -105,12 +108,18 @@ class _EtatParcours extends State<ParcoursCandidats>
   final Ressort _barriere = Ressort(0, raideur: 120, frein: 9);
   bool _pret = false;
 
+  /// La phase des points, en secondes : avancee par [_HorlogeDesPoints].
+  final ValueNotifier<double> _tempsDesPoints = ValueNotifier<double>(0);
+
   @override
   Iterable<Ressort> get ressorts => <Ressort>[..._parts, _barriere];
 
-  // Les points avancent doucement tant que le parcours est a l'ecran.
-  @override
-  bool get toujours => true;
+  // H7 (17/12/2026) : l'horloge des ressorts se tait quand les largeurs sont
+  // posees. Les points, qui avancent tant que le parcours est a l'ecran, ont
+  // leur propre horloge ([_HorlogeDesPoints]) : elle ne fait que repeindre
+  // leurs liens, sans reconstruire le parcours ni remettre en page l'ecran
+  // (avant, chaque image reconstruisait le parcours et sa mise en page, donc
+  // tout le tableau de bord, meme au telephone ou aucun point n'est dessine).
 
   bool get _ferme =>
       widget.attentes.etat(EtatCandidature.entretienAPlanifier).nombre > 0 &&
@@ -144,6 +153,12 @@ class _EtatParcours extends State<ParcoursCandidats>
       r.poser();
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => reveil());
+  }
+
+  @override
+  void dispose() {
+    _tempsDesPoints.dispose();
+    super.dispose();
   }
 
   @override
@@ -275,19 +290,22 @@ class _EtatParcours extends State<ParcoursCandidats>
         children: <Widget>[
           Positioned.fill(
             child: ExcludeSemantics(
-              child: CustomPaint(
-                painter: _PeintreLien(
-                  temps: temps,
-                  // Devant la barriere fermee, les points pietinent.
-                  pietine: i == 2 && _ferme && _barriere.x < 0.5,
-                  rail: palette.borderHairline.asBorderSide().color,
-                  point: i == 2
-                      ? (_ferme
-                            ? palette.pointsStatut.alerte.pastille().color!
-                            : palette.pointsStatut.succes.pastille().color!)
-                      : palette.surfacePrimary.background,
-                  versLaGauche: rtl,
-                  immobile: effetsReduits,
+              // H7 : seul ce lien se repeint quand ses points avancent.
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _PeintreLien(
+                    temps: _tempsDesPoints,
+                    // Devant la barriere fermee, les points pietinent.
+                    pietine: i == 2 && _ferme && _barriere.x < 0.5,
+                    rail: palette.borderHairline.asBorderSide().color,
+                    point: i == 2
+                        ? (_ferme
+                              ? palette.pointsStatut.alerte.pastille().color!
+                              : palette.pointsStatut.succes.pastille().color!)
+                        : palette.surfacePrimary.background,
+                    versLaGauche: rtl,
+                    immobile: effetsReduits,
+                  ),
                 ),
               ),
             ),
@@ -298,57 +316,67 @@ class _EtatParcours extends State<ParcoursCandidats>
     );
     // Le versement : une tuile plus petite, accrochee sous « En examen ».
     const double retrait = AppSpacing.xxxl;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              for (int i = 0; i < 4; i++) ...<Widget>[
-                if (i > 0) lien(i - 1),
-                SizedBox(
-                  width: l[i],
-                  child: _tuile(ParcoursCandidats.chemin[i]),
-                ),
+    // Les points n'existent qu'ici : leur horloge aussi (au telephone, le
+    // parcours empile n'en dessine aucun et ne produit aucune image au repos).
+    return _HorlogeDesPoints(
+      temps: _tempsDesPoints,
+      actif: !effetsReduits,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (int i = 0; i < 4; i++) ...<Widget>[
+                  if (i > 0) lien(i - 1),
+                  SizedBox(
+                    width: l[i],
+                    child: _tuile(ParcoursCandidats.chemin[i]),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
-        Padding(
-          padding: EdgeInsetsDirectional.only(start: l[0] + creux + retrait),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              SizedBox(
-                width: AppSpacing.titreEcran,
-                height: AppSpacing.xxl,
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: _PeintreLien(
-                      temps: temps,
-                      pietine: false,
-                      rail: palette.borderHairline.asBorderSide().color,
-                      point: palette.pointsStatut.attention.pastille().color!,
-                      versLaGauche: false,
-                      vertical: true,
-                      immobile: effetsReduits,
+          Padding(
+            padding: EdgeInsetsDirectional.only(start: l[0] + creux + retrait),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                SizedBox(
+                  width: AppSpacing.titreEcran,
+                  height: AppSpacing.xxl,
+                  child: ExcludeSemantics(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _PeintreLien(
+                          temps: _tempsDesPoints,
+                          pietine: false,
+                          rail: palette.borderHairline.asBorderSide().color,
+                          point: palette.pointsStatut.attention
+                              .pastille()
+                              .color!,
+                          versLaGauche: false,
+                          vertical: true,
+                          immobile: effetsReduits,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: math.max(160, math.min(280, l[1] - retrait)),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: math.max(160, math.min(280, l[1] - retrait)),
+                  ),
+                  child: _tuile(ParcoursCandidats.versement, petite: true),
                 ),
-                child: _tuile(ParcoursCandidats.versement, petite: true),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -496,7 +524,10 @@ class _TuileEtat extends StatelessWidget {
           else
             SizedBox(
               height: AppSpacing.lg,
-              child: NiveauEau(niveau: 0.7, couleur: eau.background),
+              // H7 : l'eau respire a chaque image, dans son ilot.
+              child: IlotVivant.remplit(
+                child: NiveauEau(niveau: 0.7, couleur: eau.background),
+              ),
             ),
         ],
       );
@@ -532,7 +563,9 @@ class _TuileEtat extends StatelessWidget {
               if (!vide)
                 SizedBox(
                   height: AppSpacing.md + 28 * part.clamp(0, 1),
-                  child: NiveauEau(niveau: 0.72, couleur: eau.background),
+                  child: IlotVivant.remplit(
+                    child: NiveauEau(niveau: 0.72, couleur: eau.background),
+                  ),
                 )
               else
                 Ecart.vMd,
@@ -667,9 +700,11 @@ class _PeintreLien extends CustomPainter {
     required this.versLaGauche,
     required this.immobile,
     this.vertical = false,
-  });
+  }) : super(repaint: temps);
 
-  final double temps;
+  /// La phase, lue au moment de peindre : quand elle avance, seul le lien se
+  /// repeint (H7), rien n'est reconstruit ni remis en page.
+  final ValueListenable<double> temps;
   final bool pietine;
   final Color rail;
   final Color point;
@@ -679,7 +714,7 @@ class _PeintreLien extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final double t = immobile ? 0.4 : temps;
+    final double t = immobile ? 0.4 : temps.value;
     final Paint trait = Paint()
       ..color = rail
       ..strokeWidth = 3
@@ -725,4 +760,70 @@ class _PeintreLien extends CustomPainter {
       ancien.point != point ||
       ancien.rail != rail ||
       ancien.immobile != immobile;
+}
+
+/// L'horloge des points du parcours (H7, 17/12/2026).
+///
+/// Elle avance [temps] a chaque image tant que les points sont a l'ecran et
+/// que les effets ne sont pas reduits, au meme pas que l'horloge des ressorts
+/// (un pas d'image compte au plus 32 ms). Elle ne reconstruit rien : les
+/// liens ecoutent [temps] et se repeignent seuls.
+class _HorlogeDesPoints extends StatefulWidget {
+  const _HorlogeDesPoints({
+    required this.temps,
+    required this.actif,
+    required this.child,
+  });
+
+  final ValueNotifier<double> temps;
+  final bool actif;
+  final Widget child;
+
+  @override
+  State<_HorlogeDesPoints> createState() => _EtatHorlogeDesPoints();
+}
+
+class _EtatHorlogeDesPoints extends State<_HorlogeDesPoints>
+    with SingleTickerProviderStateMixin<_HorlogeDesPoints> {
+  late final Ticker _horloge = createTicker(_tic);
+  Duration _avant = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _suivre();
+  }
+
+  @override
+  void didUpdateWidget(_HorlogeDesPoints oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _suivre();
+  }
+
+  void _suivre() {
+    if (widget.actif && !_horloge.isActive) {
+      _avant = Duration.zero;
+      // Le futur de l'horloge ne se complete qu'a son arret : on ne l'attend
+      // pas.
+      // ignore: discarded_futures
+      _horloge.start();
+    } else if (!widget.actif && _horloge.isActive) {
+      _horloge.stop();
+    }
+  }
+
+  void _tic(Duration d) {
+    final double dt = math.min(0.032, (d - _avant).inMicroseconds / 1e6);
+    _avant = d;
+    widget.temps.value += dt;
+  }
+
+  @override
+  void dispose() {
+    _horloge.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

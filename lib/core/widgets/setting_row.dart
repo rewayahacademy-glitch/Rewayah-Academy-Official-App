@@ -100,163 +100,182 @@ class SettingRow extends StatelessWidget {
           : aPlat
           ? AppRadius.arrondiSm
           : AppRadius.arrondiMd,
-      constructeur: (context, etat) => Container(
-        constraints: BoxConstraints(
-          minHeight: nue ? metriques.cibleTactile : AppPage.hauteurReglage,
-        ),
-        alignment: nue ? AlignmentDirectional.bottomStart : null,
-        padding: nue
-            ? null
-            : const EdgeInsetsDirectional.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.md,
-              ),
-        decoration: nue
-            ? null
-            : BoxDecoration(
-                color: etat.survole || etat.presse
-                    ? Color.alphaBlend(
-                        palette.calqueInteraction(presse: etat.presse),
-                        palette.surfaceRaised.background,
-                      )
-                    : palette.surfaceRaised.background,
-                borderRadius: aPlat ? null : AppRadius.arrondiMd,
-                border: aPlat
-                    ? null
-                    : Border(bottom: palette.contourCarte.asBorderSide()),
-              ),
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints c) {
-            final TextStyle styleTitre =
-                Theme.of(context).textTheme.titleMedium ?? const TextStyle();
-            final TextStyle styleSecondaire = palette.inkMuted.applyTo(
-              Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
-            );
-            // Texte agrandi : aucun mot n'est coupe au milieu (« autom /
-            // atiquement ») ; a l'echelle 1, un simple texte, sans mesure.
-            final bool agrandi = MediaQuery.textScalerOf(context).scale(1) > 1;
-            Widget texte(String s, TextStyle style) => agrandi
-                ? TexteSansCoupure(s, style: style)
-                : Text(s, style: style);
-            // WEB-BUREAU, B4 : une description garde la largeur de lecture
-            // (800), meme dans une ligne qui occupe toute la colonne.
-            Widget lecture(Widget enfant) => Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppPage.largeurLecture,
+      constructeur: (context, etat) => _fond(
+        aPlat: aPlat && !nue,
+        couleur: etat.survole || etat.presse
+            ? Color.alphaBlend(
+                palette.calqueInteraction(presse: etat.presse),
+                palette.surfaceRaised.background,
+              )
+            : palette.surfaceRaised.background,
+        enfant: Container(
+          constraints: BoxConstraints(
+            minHeight: nue ? metriques.cibleTactile : AppPage.hauteurReglage,
+          ),
+          alignment: nue ? AlignmentDirectional.bottomStart : null,
+          padding: nue
+              ? null
+              : const EdgeInsetsDirectional.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
                 ),
-                child: enfant,
-              ),
-            );
-            // Le titre nomme deja la ligne (libelle du lien) : il n'est pas
-            // lu deux fois.
-            final Widget titreNu = lien && !fusion
-                ? ExcludeSemantics(child: texte(title, styleTitre))
-                : texte(title, styleTitre);
-            final Widget titre = titreLecture ? lecture(titreNu) : titreNu;
-            final Widget ecartLegende = nue ? Ecart.vSm : Ecart.vXs;
-            final Widget? icone = icon == null
-                ? null
-                : IconTheme(
-                    data: palette.inkMuted.asIconTheme(size: AppSpacing.xxl),
-                    child: Icon(icon!.repos),
-                  );
-            // Texte agrandi avec un controle : la ligne passe en colonne
-            // (icone et titre, puis description et valeur pleine largeur,
-            // puis le controle en fin) ; aucun mot n'est comprime ni coupe.
-            if (controle != null &&
-                MediaQuery.textScalerOf(context).scale(1) > seuilTexteEmpile) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      if (icone != null) ...<Widget>[icone, Ecart.hMd],
-                      Expanded(child: titre),
-                    ],
-                  ),
-                  if (description != null) ...<Widget>[
-                    Ecart.vXs,
-                    lecture(texte(description!, styleSecondaire)),
-                  ],
-                  if (value != null) ...<Widget>[
-                    Ecart.vXs,
-                    texte(value!, styleSecondaire),
-                  ],
-                  Ecart.vXs,
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: controle,
-                  ),
-                ],
+          // A plat, le fond passe par [FondDeLigne] (H7) : meme couleur, meme
+          // place au repos, et le filet de la carte reste couvert en defilant.
+          decoration: nue || aPlat
+              ? null
+              : BoxDecoration(
+                  color: etat.survole || etat.presse
+                      ? Color.alphaBlend(
+                          palette.calqueInteraction(presse: etat.presse),
+                          palette.surfaceRaised.background,
+                        )
+                      : palette.surfaceRaised.background,
+                  borderRadius: AppRadius.arrondiMd,
+                  border: Border(bottom: palette.contourCarte.asBorderSide()),
+                ),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints c) {
+              final TextStyle styleTitre =
+                  Theme.of(context).textTheme.titleMedium ?? const TextStyle();
+              final TextStyle styleSecondaire = palette.inkMuted.applyTo(
+                Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
               );
-            }
-            final bool dessous =
-                value != null &&
-                _valeurDoitPasserDessous(
-                  context,
-                  c.maxWidth,
-                  styleTitre,
-                  styleSecondaire,
-                );
-            return Row(
-              children: <Widget>[
-                if (icone != null) ...<Widget>[icone, Ecart.hMd],
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      titre,
-                      if (description != null) ...<Widget>[
-                        ecartLegende,
-                        lecture(texte(description!, styleSecondaire)),
-                      ],
-                      // Etroit ou texte agrandi : la valeur passe sous le
-                      // libelle au lieu de comprimer la colonne de gauche.
-                      if (dessous) ...<Widget>[
-                        Ecart.vXs,
-                        texte(value!, styleSecondaire),
-                      ],
-                    ],
+              // Texte agrandi : aucun mot n'est coupe au milieu (« autom /
+              // atiquement ») ; a l'echelle 1, un simple texte, sans mesure.
+              final bool agrandi =
+                  MediaQuery.textScalerOf(context).scale(1) > 1;
+              Widget texte(String s, TextStyle style) => agrandi
+                  ? TexteSansCoupure(s, style: style)
+                  : Text(s, style: style);
+              // WEB-BUREAU, B4 : une description garde la largeur de lecture
+              // (800), meme dans une ligne qui occupe toute la colonne.
+              Widget lecture(Widget enfant) => Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppPage.largeurLecture,
                   ),
+                  child: enfant,
                 ),
-                if (value != null && !dessous) ...<Widget>[
-                  Ecart.hMd,
-                  Text(
-                    value!,
-                    textAlign: TextAlign.end,
-                    style: styleSecondaire,
-                  ),
-                ],
-                if (controle != null) ...<Widget>[Ecart.hSm, controle!],
-                if (onPress != null) ...<Widget>[
-                  Ecart.hSm,
-                  // Le chevron n'est pas lu : le role (lien, bouton) le dit.
-                  // Nue en mode enfant, il grandit avec les icones de la
-                  // carte : seul signe, pour qui ne lit pas, que la ligne
-                  // s'ouvre.
-                  ExcludeSemantics(
-                    child: IconTheme(
-                      data: palette.inkMuted.asIconTheme(
-                        size: nue && metriques.estEnfant
-                            ? AppSpacing.xxl
-                            : AppSpacing.xl,
-                      ),
-                      child: Icon(AppIcons.chevron.repos),
+              );
+              // Le titre nomme deja la ligne (libelle du lien) : il n'est pas
+              // lu deux fois.
+              final Widget titreNu = lien && !fusion
+                  ? ExcludeSemantics(child: texte(title, styleTitre))
+                  : texte(title, styleTitre);
+              final Widget titre = titreLecture ? lecture(titreNu) : titreNu;
+              final Widget ecartLegende = nue ? Ecart.vSm : Ecart.vXs;
+              final Widget? icone = icon == null
+                  ? null
+                  : IconTheme(
+                      data: palette.inkMuted.asIconTheme(size: AppSpacing.xxl),
+                      child: Icon(icon!.repos),
+                    );
+              // Texte agrandi avec un controle : la ligne passe en colonne
+              // (icone et titre, puis description et valeur pleine largeur,
+              // puis le controle en fin) ; aucun mot n'est comprime ni coupe.
+              if (controle != null &&
+                  MediaQuery.textScalerOf(context).scale(1) >
+                      seuilTexteEmpile) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        if (icone != null) ...<Widget>[icone, Ecart.hMd],
+                        Expanded(child: titre),
+                      ],
+                    ),
+                    if (description != null) ...<Widget>[
+                      Ecart.vXs,
+                      lecture(texte(description!, styleSecondaire)),
+                    ],
+                    if (value != null) ...<Widget>[
+                      Ecart.vXs,
+                      texte(value!, styleSecondaire),
+                    ],
+                    Ecart.vXs,
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: controle,
+                    ),
+                  ],
+                );
+              }
+              final bool dessous =
+                  value != null &&
+                  _valeurDoitPasserDessous(
+                    context,
+                    c.maxWidth,
+                    styleTitre,
+                    styleSecondaire,
+                  );
+              return Row(
+                children: <Widget>[
+                  if (icone != null) ...<Widget>[icone, Ecart.hMd],
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        titre,
+                        if (description != null) ...<Widget>[
+                          ecartLegende,
+                          lecture(texte(description!, styleSecondaire)),
+                        ],
+                        // Etroit ou texte agrandi : la valeur passe sous le
+                        // libelle au lieu de comprimer la colonne de gauche.
+                        if (dessous) ...<Widget>[
+                          Ecart.vXs,
+                          texte(value!, styleSecondaire),
+                        ],
+                      ],
                     ),
                   ),
+                  if (value != null && !dessous) ...<Widget>[
+                    Ecart.hMd,
+                    Text(
+                      value!,
+                      textAlign: TextAlign.end,
+                      style: styleSecondaire,
+                    ),
+                  ],
+                  if (controle != null) ...<Widget>[Ecart.hSm, controle!],
+                  if (onPress != null) ...<Widget>[
+                    Ecart.hSm,
+                    // Le chevron n'est pas lu : le role (lien, bouton) le dit.
+                    // Nue en mode enfant, il grandit avec les icones de la
+                    // carte : seul signe, pour qui ne lit pas, que la ligne
+                    // s'ouvre.
+                    ExcludeSemantics(
+                      child: IconTheme(
+                        data: palette.inkMuted.asIconTheme(
+                          size: nue && metriques.estEnfant
+                              ? AppSpacing.xxl
+                              : AppSpacing.xl,
+                        ),
+                        child: Icon(AppIcons.chevron.repos),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
     return fusion ? MergeSemantics(child: ligne) : ligne;
   }
+
+  /// Le fond d'une ligne a plat dans une carte ([FondDeLigne]) ; ailleurs,
+  /// la ligne garde sa decoration, [enfant] est rendu tel quel.
+  static Widget _fond({
+    required bool aPlat,
+    required Color couleur,
+    required Widget enfant,
+  }) => aPlat ? FondDeLigne(couleur: couleur, child: enfant) : enfant;
 
   /// Vrai quand la valeur, en fin de ligne, ne laisserait pas au texte de
   /// gauche la place de ses mots entiers : un mot n'est jamais coupe.
