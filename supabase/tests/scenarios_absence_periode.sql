@@ -90,6 +90,10 @@ SELECT pg_temp.u(x.id), pg_temp.u(x.ens), pg_temp.a(x.d) + x.h * interval '1 hou
                ('31', 'b1', 'c3', 9, 0),
                ('16', 'b1', 'c1', 20, 0),
                ('41', 'b3', 'c4', 3, 0), ('42', 'b3', 'c4', 10, 0)) AS x(id, ens, grp, d, h);
+-- H23 (18/12/2026) : une seance sans eleve qui peut entrer n'est proposee a personne (H18-BIS, H23). Nour est dans la
+-- classe c1, pour que l'alerte de la seance J+3 parte a l'equipe comme avant.
+INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
+VALUES (pg_temp.u('c1'), pg_temp.u('e1'), now() - interval '1 day');
 
 -- ------------------------------------------------------------------
 -- 1. Les reglages bornes

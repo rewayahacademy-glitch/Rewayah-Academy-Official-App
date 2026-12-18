@@ -309,9 +309,14 @@ const MODELES: Record<string, Fabrique> = {
   classe_supprimee: (d) => avis(d, 'La clase está cerrada', 'La clase está cerrada',
     avec('La clase está cerrada.', precisions(d, PRECISIONS_ES)) + ' La dirección se pone en contacto con usted para lo que sigue.',
     'Abrir la aplicación', '/tuteur'),
-  remplacement_propose: (d) => avis(d, 'Se le propone una sustitución', 'Se le propone una sustitución',
-    'Se le propone la sustitución de una clase. Responda en la aplicación para que la clase quede cubierta.',
-    'Ver la sustitución', '/enseignant/journee/remplacements'),
+  // H23 (18/12/2026) : el día y la hora de la sesión en la hora del docente (ver modeles_fr.ts).
+  remplacement_propose: (d) => {
+    const quand = quandSeance(d, PRECISIONS_ES.locale, PRECISIONS_ES.a)
+    return avis(d, 'Se le propone una sustitución', 'Se le propone una sustitución',
+      (quand ? `Se le propone la sustitución de una clase el ${quand}.` : 'Se le propone la sustitución de una clase.')
+        + ' Responda en la aplicación para que la clase quede cubierta.',
+      'Ver la sustitución', '/enseignant/journee/remplacements')
+  },
   // H17 (18/12/2026) : la frase propia del sustituto (ver modeles_fr.ts).
   remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
     ? avis(d, 'Se le confía la sesión', 'Se le confía la sesión',

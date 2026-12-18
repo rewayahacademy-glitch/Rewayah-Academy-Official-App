@@ -602,14 +602,53 @@ function lireChoix(c: string | Choix, portee: string | null): string {
   return typeof c === 'string' ? c : c(portee)
 }
 
+// H23 (18/12/2026) : le jour et l'heure de la seance, dans le fuseau de la personne, tels que le serveur les pose
+// dans `debut_local` (« AAAA-MM-JJTHH:MM:SS », migration 20261220300000). Les noms des jours et des mois sont ceux
+// de l'application (chiffres latins), sans annee pour tenir sur un ecran verrouille.
+const JOURS: Record<Langue, string[]> = {
+  fr: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
+  ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+}
+const MOIS: Record<Langue, string[]> = {
+  fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre',
+    'décembre'],
+  ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+}
+
+/// « samedi 19 décembre à 19:00 » (« السبت 19 ديسمبر الساعة 19:00 ») ; nul quand la valeur manque ou est illisible.
+export function quandDuPush(debutLocal: string | null | undefined, l: Langue): string | null {
+  if (typeof debutLocal !== 'string') return null
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(debutLocal)
+  if (!m) return null
+  const [a, mo, j, h, mi] = m.slice(1).map(Number)
+  if (mo < 1 || mo > 12 || j < 1 || j > 31 || h > 23 || mi > 59) return null
+  const date = new Date(Date.UTC(a, mo - 1, j))
+  if (date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== j) return null
+  const heure = `${m[4]}:${m[5]}`
+  return l === 'ar'
+    ? `${JOURS.ar[date.getUTCDay()]} ${j} ${MOIS.ar[mo - 1]} الساعة ${heure}`
+    : `${JOURS.fr[date.getUTCDay()]} ${j} ${MOIS.fr[mo - 1]} à ${heure}`
+}
+
+/// H23 : la proposition de remplacement dit le jour et l'heure quand le serveur les donne. Les autres evenements
+/// gardent leur phrase (la famille et le remplacant retenu lisent deja la seance dans l'application).
+function texteDate(evenement: string, l: Langue, quand: string): string | null {
+  if (evenement !== 'remplacement_propose') return null
+  return l === 'ar'
+    ? `عُرض عليكم تعويض حصة يوم ${quand}: أجيبوا في التطبيق.`
+    : `Un remplacement vous est proposé le ${quand} : répondez dans l'application.`
+}
+
 /// Le titre et le texte d'un push. Toute langue autre que l'arabe tombe en
 /// francais, sauf l'anglais d'un evenement qui a sa ligne `en`. `nombre` > 1 avec une etiquette : texte au pluriel avec le nombre.
+/// `debutLocal` (H23) : le jour et l'heure de la seance chez la personne, dits par les textes du remplacement.
 export function texteDuPush(
   evenement: string,
   portee: string | null,
   langue: string | null,
   nombre: number,
   tag: string | null = null,
+  debutLocal: string | null = null,
 ): TextePush {
   const l: Langue = langue === 'ar' ? 'ar' : 'fr'
   const n = Number.isFinite(nombre) ? Math.floor(nombre) : 1
@@ -619,6 +658,9 @@ export function texteDuPush(
     pl ??= GENERIQUE_PLURIEL
     return { titre: TITRE, texte: `${pl[l](n, portee)}.` }
   }
+  const quand = quandDuPush(debutLocal, l)
+  const avecDate = quand ? texteDate(evenement, l, quand) : null
+  if (avecDate) return { titre: TITRE, texte: avecDate }
   const ligne = TEXTES[evenement]
   if (langue === 'en' && ligne?.en) return { titre: TITRE, texte: lireChoix(ligne.en, portee) }
   return { titre: TITRE, texte: ligne ? lireChoix(ligne[l], portee) : GENERIQUE[l] }

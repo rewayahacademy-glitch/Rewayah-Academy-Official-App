@@ -247,7 +247,11 @@ NotificationContenu contenuNotificationPour(
       _ => evenements.toutEstPret,
     },
     'demande_close' => evenements.demandeClose,
-    'remplacement_propose' => evenements.remplacementPropose,
+    // H23 (18/12/2026) : la proposition dit le jour et l'heure de la seance chez l'enseignant.
+    'remplacement_propose' =>
+      quand == null
+          ? evenements.remplacementPropose
+          : evenements.remplacementProposeQuand(quand: quand),
     'remplacement_pris' =>
       quand == null
           ? evenements.remplacementPris

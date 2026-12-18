@@ -118,7 +118,8 @@ INSERT INTO auth.users (id, email) VALUES
  (pg_temp.u('11'), 'h17-r1@test.invalid'), (pg_temp.u('12'), 'h17-r2@test.invalid'), (pg_temp.u('13'), 'h17-r3@test.invalid'),
  (pg_temp.u('15'), 'h17-c@test.invalid'), (pg_temp.u('21'), 'h17-adm@test.invalid'), (pg_temp.u('22'), 'h17-adm2@test.invalid'),
  (pg_temp.u('31'), 'h17-p@test.invalid'), (pg_temp.u('32'), 'h17-s@test.invalid'), (pg_temp.u('33'), 'h17-s2@test.invalid');
-INSERT INTO public.households (id, timezone) VALUES (pg_temp.u('f1'), 'Europe/Paris');
+INSERT INTO public.households (id, timezone) VALUES (pg_temp.u('f1'), 'Europe/Paris'), (pg_temp.u('f2'), 'Europe/Paris');
+INSERT INTO auth.users (id, email) VALUES (pg_temp.u('34'), 'h17-s3@test.invalid');
 INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender) VALUES
  (pg_temp.u('1'), 'H17-T', 'teacher', NULL, 'Titulaire', 'A', 'provisional_active', 'male'),
  (pg_temp.u('2'), 'H17-T2', 'teacher', NULL, 'Titulaire', 'B', 'provisional_active', 'male'),
@@ -131,7 +132,8 @@ INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, l
  (pg_temp.u('22'), 'H17-ADM2', 'admin', NULL, 'Direction', 'Deux', 'active', 'male'),
  (pg_temp.u('31'), 'H17-P', 'guardian', pg_temp.u('f1'), 'Tuteur', 'P', 'active', 'female'),
  (pg_temp.u('32'), 'H17-S', 'student', pg_temp.u('f1'), 'Eleve', 'S', 'active', 'male'),
- (pg_temp.u('33'), 'H17-S2', 'student', pg_temp.u('f1'), 'Eleve', 'Deux', 'active', 'male');
+ (pg_temp.u('33'), 'H17-S2', 'student', pg_temp.u('f1'), 'Eleve', 'Deux', 'active', 'male'),
+ (pg_temp.u('34'), 'H17-S3', 'student', pg_temp.u('f2'), 'Eleve', 'Trois', 'active', 'male');
 UPDATE public.households SET primary_guardian_id = pg_temp.u('31') WHERE id = pg_temp.u('f1');
 INSERT INTO public.teacher_profiles (profile_id, kyc_status, languages)
 SELECT p.id, CASE WHEN p.account_status = 'pending_kyc' THEN 'pending' ELSE 'approved' END,
@@ -182,9 +184,12 @@ VALUES
  (pg_temp.u('aa1'), pg_temp.u('1'), 'enfant', 5, 'H17 classe A', extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris') + interval '3 days')::int, 18, 'Europe/Paris', 'hommes', NULL, now() - interval '1 day'),
  (pg_temp.u('bb1'), pg_temp.u('2'), 'enfant', 5, 'H17 classe B', extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris') + interval '4 days')::int, 18, 'Europe/Paris', 'hommes', 'ar', now() - interval '1 day'),
  (pg_temp.u('cc1'), pg_temp.u('3'), 'enfant', 5, 'H17 classe C', extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris') + interval '3 days')::int, 18, 'Europe/Paris', 'hommes', NULL, now() - interval '1 day');
+-- H23 (18/12/2026) : une seance sans eleve qui peut entrer n'est proposee a personne ; S3 (un autre foyer) est dans la
+-- classe B, pour que l'absence declaree de B (maillon 2 bis) soit proposee a l'equipe comme avant.
 INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
 VALUES (pg_temp.u('aa1'), pg_temp.u('32'), now() - interval '1 day'),
-       (pg_temp.u('cc1'), pg_temp.u('33'), now() - interval '1 day');
+       (pg_temp.u('cc1'), pg_temp.u('33'), now() - interval '1 day'),
+       (pg_temp.u('bb1'), pg_temp.u('34'), now() - interval '1 day');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id) VALUES
  (pg_temp.u('a'), pg_temp.u('1'), date_trunc('second', now()) - interval '10 minutes', date_trunc('second', now()) + interval '50 minutes', 'planned', 'standard', pg_temp.u('aa1')),
  (pg_temp.u('b'), pg_temp.u('2'), date_trunc('second', now()) + interval '1 day', date_trunc('second', now()) + interval '1 day 1 hour', 'planned', 'standard', pg_temp.u('bb1')),
