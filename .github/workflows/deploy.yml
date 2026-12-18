@@ -45,9 +45,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Version fixee (directeur, 18/12/2026) : « latest » interroge l'API de GitHub
+      # a chaque deploiement, et ce midi la limite de demandes de GitHub a fait
+      # echouer l'etape. 3.7.0 est la version qui a deploye avec succes le 18/12.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.7.0
 
       - name: Refuse de partir si le jeton manque
         env:
@@ -99,7 +102,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.7.0
 
       - name: Apply migrations
         # DIRECT (non poolé, port 5432) : la connexion via pooler (6543) rejette le DDL.
