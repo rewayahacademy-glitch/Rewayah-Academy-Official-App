@@ -148,6 +148,21 @@ enum AttenteVersement {
   signalee,
 }
 
+/// H16-CAISSE (directeur, 18/12/2026, Q11) : la seance est due a
+/// l'enseignant, mais son versement attend que l'argent arrive (la paie n'est
+/// pas encore ecrite). Rendu par le serveur ; jamais calcule ici.
+@immutable
+class AttenteFonds {
+  /// Cree l'attente.
+  const AttenteFonds({required this.du, required this.depuis});
+
+  /// Ce qui lui est du pour la seance (sa part quand le cours est partage).
+  final Montant du;
+
+  /// Depuis quand le versement attend.
+  final DateTime depuis;
+}
+
 /// La presence d'un eleve a une seance, telle que la mesure la salle
 /// (`private.presence_temps_reel`). Une presence partielle etait payee comme une
 /// presence (REVENUS, 07/11/2026) ; avec PAIE-45-47 le motif ecrit par le
@@ -314,6 +329,7 @@ class RevenusSeance {
     required this.montant,
     required this.eleves,
     this.attente,
+    this.attenteFonds,
     this.enRemplacement = false,
     this.minutesPayees,
     this.minutesConnectees,
@@ -376,6 +392,11 @@ class RevenusSeance {
 
   /// Pourquoi le versement attend, ou `null`.
   final AttenteVersement? attente;
+
+  /// H16-CAISSE : avec [AttenteVersement.direction], la seance est due
+  /// (ce montant) et son versement attend l'argent ; `null` sinon (et pour un
+  /// serveur d'avant le lot).
+  final AttenteFonds? attenteFonds;
 
   /// Vrai quand la seance a ete assuree en remplacement.
   final bool enRemplacement;

@@ -366,6 +366,13 @@ class _VueDecisionExamenPaieEtat extends ConsumerState<VueDecisionExamenPaie> {
             _erreurEnvoi = r.erreurDejaDecide;
           case RefusExamenPaie.calculImpossible:
             _erreurEnvoi = r.erreurCalcul;
+          // H16-CAISSE : l'argent manque ; rien n'est ecrit, l'examen reste
+          // ouvert, ce qui manque est dit quand le serveur le rend.
+          case RefusExamenPaie.fondsInsuffisants:
+            final Montant? manque = e.manque;
+            _erreurEnvoi = manque == null
+                ? r.erreurFondsSansMontant
+                : r.erreurFonds(manque: formaterMontant(manque));
           case _:
             _erreurEnvoi = s.erreurEnvoi;
         }

@@ -6914,8 +6914,6 @@
       "valeurInvalide": "Enter a valid number.",
       "envoyer": "Save",
       "champValeur": "Value",
-      "absenceSeuil": "Absence threshold",
-      "absenceSeuilDetail": "Beyond this number of minutes without joining the session, the student is marked absent.",
       "dureeSeance": "Session length",
       "dureeSeanceDetail": "The length of a private lesson session, before any individual exception. A class has the length of its offer, or that of its audience (adults or children).",
       "pauseEntreSeances": "Break between two sessions",
@@ -8533,6 +8531,7 @@
           "reglageDureeAbsent": "Session of {date}: a pay setting was missing when it ended.",
           "tauxChangeAbsent": "Session of {date}: the exchange rate of its currency was missing.",
           "dejaPayee": "Session of {date}, already paid: a line stayed open in this list. Reviewing it closes the line, without changing its pay.",
+          "fondsInsuffisants": "Session of {date}: {du} is due to {enseignant}, but the client funds committed and the free cash are not enough, {manque} is missing. Nothing is paid; the session has been waiting since {depuis}.",
           "autre": "Session of {date}: its pay could not be calculated."
         },
         "presents(param=n)": {
@@ -8551,6 +8550,7 @@
           "fixerMontant": "Set the amount for this session",
           "retenirDuree": "Keep the class length",
           "relireDejaPayee": "Review this already paid session",
+          "reessayerFonds": "Retry the pay for this session",
           "reprendre": "Restart the calculation for this session"
         },
         "retour": "Back to the sessions awaiting a decision",
@@ -8561,11 +8561,13 @@
         "motifAide": "Written on the session with your name and the time. At least 5 characters.",
         "retenirDetail": "The pay for this session is calculated on {minutes} min, the class length at its schedule.",
         "reprendreDetail": "The pay calculation is restarted. If the cause remains, the session stays in this list.",
+        "reessayerFondsDetail": "The pay of {du} is written if the client funds committed cover it; what is missing is taken from the free cash. If there is still not enough, nothing is paid and the session stays in this list.",
         "reprendreDejaPayee": "This session's pay is already written. Reviewing it closes the line that stayed open: nothing is decided, nothing changes in its pay.",
         "confirmerMontant": "Pay {montant} for this session",
         "confirmerSansMontant": "Pay this session",
         "confirmerDuree": "Keep {minutes} min",
         "confirmerReprendre": "Restart the calculation",
+        "confirmerReessayer": "Retry the pay",
         "confirmerDejaPayee": "Review the session",
         "attente": "Writing the decision…",
         "erreurMontant": "Enter an amount above zero, for example 12 or 7.50.",
@@ -8587,6 +8589,9 @@
           "dejaPayeeSansDate": "Already paid {montant}: nothing was decided, the pay stays as written.",
           "rienDu": "Nothing is due: no student counted. Removed from the list on {date}.",
           "abandonnee": "Abandoned on {date}: no pay.",
+          "montantEnAttente": "Amount of {montant} set by {par} on {date}: not paid yet.",
+          "dureeEnAttente": "{minutes} min kept by {par} on {date}: not paid yet.",
+          "fondsManqueEncore": "Nothing is paid: {manque} is still missing. The session is still waiting in this list.",
           "relancee": "Calculation restarted: the cause remains, the session still awaits a decision."
         },
         "laDirection": "the management"
@@ -12114,6 +12119,8 @@
       "attenteCahierDetail": "Nothing is paid to you for this session while the week's handover notebook is missing. Once this handover notebook is submitted, this amount is paid to you.",
       "attenteDirection": "Waiting for the management",
       "attenteDirectionDetail": "The management has yet to decide the pay for this session: no amount is set yet.",
+      "attenteFonds": "Due, payment pending",
+      "attenteFondsDetail": "This session is due to you: {montant}. This amount is not paid yet; it has been waiting for the management since {date}.",
       "seancesVide": "No session held this month.",
       "calculSection": "How it is calculated",
       "autresSection": "Other income",
@@ -22937,6 +22944,8 @@
       "erreurPhrase": "Write your decision in at least 5 characters.",
       "erreurDejaDecide": "This review is already decided: go back to the list to read the decision.",
       "erreurCalcul": "The pay for this session cannot be written: the pay rule or the exchange rate of its day is missing. Set them, then try again.",
+      "erreurFonds": "Nothing is written: the client funds committed and the free cash do not cover this amount, {manque} is missing. The review stays open: decide again when the money is there.",
+      "erreurFondsSansMontant": "Nothing is written: the client funds committed and the free cash do not cover this amount. The review stays open: decide again when the money is there.",
       "erreurMontant": "This amount cannot be read. Type for example 12, 7.50 or 0, or leave empty to keep the amount."
     },
     "releve": {

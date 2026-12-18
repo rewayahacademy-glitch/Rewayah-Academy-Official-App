@@ -82,13 +82,53 @@ SeancePaie _duree() => SeancePaie(
   montantDuree: _usd(199),
 );
 
+/// H16-CAISSE (18/12/2026) : une seance dont la paie est due mais que
+/// l'argent ne couvre pas ; rien n'est verse.
+SeancePaie _fonds({int manque = 80, DecisionSeancePaie? decision}) =>
+    SeancePaie(
+      seanceId: 's7',
+      debut: DateTime.utc(2026, 12, 16, 16),
+      etat: EtatSeancePaie.enFile,
+      devise: 'USD',
+      classe: 'An-Nour',
+      enseignant: 'Enseignante Demo',
+      cause: CauseSeancePaie.fondsInsuffisants,
+      geste: GesteSeancePaie.reprendre,
+      decision: decision,
+      montantMax: _usd(10000),
+      fonds: FondsSeancePaie(
+        du: _usd(190),
+        manque: _usd(manque),
+        depuis: DateTime.utc(2026, 12, 16, 17),
+        constateLe: DateTime.utc(2026, 12, 18, 9),
+      ),
+    );
+
+/// La meme seance, payee apres l'arrivee de l'argent.
+SeancePaie _fondsPayee(SeancePaie s) => SeancePaie(
+  seanceId: s.seanceId,
+  debut: s.debut,
+  etat: EtatSeancePaie.payee,
+  devise: s.devise,
+  classe: s.classe,
+  enseignant: s.enseignant,
+  montant: _usd(190),
+  payeeLe: DateTime.utc(2026, 12, 18, 9, 30),
+  traiteLe: DateTime.utc(2026, 12, 18, 9, 30),
+  traitePar: 'Direction Demo',
+);
+
 class _File implements PortReglagesPaie {
   _File({
     this.peutDecider = true,
     List<SeancePaie>? seances,
     this.indisponible = false,
     this.refus,
+    this.apresReprise,
   }) : seances = seances ?? <SeancePaie>[_octobre(), _duree()];
+
+  /// H16-CAISSE : ce que le serveur rend apres « Reessayer la paie ».
+  final SeancePaie Function(SeancePaie)? apresReprise;
 
   final bool peutDecider;
   final List<SeancePaie> seances;
@@ -170,6 +210,13 @@ class _File implements PortReglagesPaie {
     final SeancePaie s = seances.firstWhere(
       (SeancePaie x) => x.seanceId == seanceId,
     );
+    if (apresReprise case final SeancePaie Function(SeancePaie) f) {
+      final SeancePaie ecrite = f(s);
+      seances
+        ..remove(s)
+        ..add(ecrite);
+      return ecrite;
+    }
     if (s.cause != CauseSeancePaie.dejaPayee) return s;
     // Le serveur ferme la ligne restee ouverte sans rien decider.
     seances.remove(s);
@@ -561,6 +608,133 @@ void main() {
       });
     },
   );
+
+  group('H16-CAISSE : la paie attend l argent (18/12/2026)', () {
+    testWidgets('la seance dit qui, combien est du, combien manque, depuis '
+        'quand ; le verbe est « Reessayer la paie »', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, _File(seances: <SeancePaie>[_fonds()]));
+      await _ouvrir(tester);
+      final String cause = causeSeancePaie(_fonds());
+      expect(find.text(cause), findsOneWidget);
+      expect(cause, contains('Enseignante Demo'));
+      expect(cause, contains(formaterMontant(_usd(190))));
+      expect(cause, contains(formaterMontant(_usd(80))));
+      expect(cause, contains("Rien n'est versé"));
+      expect(cause, contains(quandSeancePaie(DateTime.utc(2026, 12, 16, 17))));
+      expect(find.text(r.geste.reessayerFonds), findsOneWidget);
+      // Jamais « payee » : aucune verite tant que l'argent manque.
+      expect(find.byKey(FeuilleSeancesPaie.cleVerite('s7')), findsNothing);
+      verifierUnSeulBoutonPlein(tester, maximum: 0);
+    });
+
+    testWidgets('reessayer quand l argent manque toujours : aucune coche de '
+        'reussite, le bouton revient pret et l issue dit ce qui manque', (
+      WidgetTester tester,
+    ) async {
+      final _File port = _File(
+        seances: <SeancePaie>[_fonds()],
+        apresReprise: (SeancePaie s) => _fonds(manque: 30),
+      );
+      await _monter(tester, port);
+      await _ouvrir(tester);
+      await tester.tap(find.byKey(FeuilleSeancesPaie.cleGeste('s7')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(r.reessayerFondsDetail(du: formaterMontant(_usd(190)))),
+        findsOneWidget,
+      );
+      expect(find.text(r.confirmerReessayer), findsOneWidget);
+      verifierUnSeulBoutonPlein(tester);
+      await tester.tap(find.byKey(FeuilleSeancesPaie.cleConfirmer));
+      await tester.pumpAndSettle();
+      expect(port.reprises, <String>['s7']);
+      final Text issue = tester.widget<Text>(
+        find.byKey(FeuilleSeancesPaie.cleIssue),
+      );
+      expect(
+        issue.data,
+        r.verite.fondsManqueEncore(manque: formaterMontant(_usd(30))),
+      );
+      // Le bouton est toujours la, pret, avec son verbe.
+      expect(find.byKey(FeuilleSeancesPaie.cleConfirmer), findsOneWidget);
+      expect(find.text(r.confirmerReessayer), findsOneWidget);
+      verifierUnSeulBoutonPlein(tester);
+    });
+
+    testWidgets('reessayer quand l argent est arrive : la paie s ecrit et '
+        'la verite « Payee » reste sur la seance', (WidgetTester tester) async {
+      final _File port = _File(
+        seances: <SeancePaie>[_fonds()],
+        apresReprise: _fondsPayee,
+      );
+      await _monter(tester, port);
+      await _ouvrir(tester);
+      await tester.tap(find.byKey(FeuilleSeancesPaie.cleGeste('s7')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(FeuilleSeancesPaie.cleConfirmer));
+      await tester.pumpAndSettle();
+      expect(find.byKey(FeuilleSeancesPaie.cleIssue), findsNothing);
+      final Text verite = tester.widget<Text>(
+        find.byKey(FeuilleSeancesPaie.cleVerite('s7')),
+      );
+      expect(verite.data, startsWith('Payée '));
+      expect(verite.data, contains(formaterMontant(_usd(190))));
+      expect(find.byKey(FeuilleSeancesPaie.cleGeste('s7')), findsNothing);
+    });
+
+    test('une decision ecrite que l argent ne couvre pas : « pas encore '
+        'verse », jamais « payee »', () {
+      final SeancePaie s = _fonds(
+        decision: DecisionSeancePaie(
+          montant: _usd(150),
+          motif: 'Ancienne politique',
+          par: 'Direction Demo',
+          le: DateTime.utc(2026, 12, 18, 8),
+        ),
+      );
+      final String? verite = veriteSeancePaie(s);
+      expect(verite, isNotNull);
+      expect(verite, contains(formaterMontant(_usd(150))));
+      expect(verite, contains('pas encore versé'));
+      expect(verite, isNot(contains('Payée')));
+      expect(fondsManqueEncore(s), contains(formaterMontant(_usd(80))));
+      expect(fondsManqueEncore(_octobre()), isNull);
+    });
+
+    test('decodage : la cause et le constat du serveur', () {
+      final SeancePaie s = ReglagesPaieSupabase.decoderSeance(<String, Object?>{
+        'seanceId': 's7',
+        'debut': '2026-12-16T16:00:00+00:00',
+        'devise': 'USD',
+        'etat': 'en_file',
+        'cause': 'fonds_insuffisants',
+        'geste': 'reprendre',
+        'fonds': <String, Object?>{
+          'du': <String, Object?>{'mineur': 190, 'devise': 'USD'},
+          'manque': <String, Object?>{'mineur': 80, 'devise': 'USD'},
+          'depuis': '2026-12-16T17:00:00+00:00',
+          'constateLe': '2026-12-18T09:00:00+00:00',
+        },
+      });
+      expect(s.cause, CauseSeancePaie.fondsInsuffisants);
+      expect(s.fonds!.du, _usd(190));
+      expect(s.fonds!.manque, _usd(80));
+      expect(s.fonds!.depuis.toUtc(), DateTime.utc(2026, 12, 16, 17));
+      expect(s.fonds!.constateLe!.toUtc(), DateTime.utc(2026, 12, 18, 9));
+      // Un serveur d'avant le lot : aucun constat.
+      final SeancePaie avant = ReglagesPaieSupabase.decoderSeance(
+        <String, Object?>{
+          'seanceId': 's1',
+          'debut': '2026-10-24T16:00:00+00:00',
+          'devise': 'USD',
+          'etat': 'en_file',
+        },
+      );
+      expect(avant.fonds, isNull);
+    });
+  });
 
   group('decodage', () {
     test('la file et une seance telles que le serveur les rend', () {

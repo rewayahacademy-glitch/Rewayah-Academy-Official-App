@@ -7007,8 +7007,6 @@
       "valeurInvalide": "Entrez un nombre valide.",
       "envoyer": "Enregistrer",
       "champValeur": "Valeur",
-      "absenceSeuil": "Seuil d'absence",
-      "absenceSeuilDetail": "Au-delà de ce nombre de minutes sans rejoindre la séance, l'élève est marqué absent.",
       "dureeSeance": "Durée de séance",
       "dureeSeanceDetail": "La durée d'une séance de cours particulier, avant toute exception individuelle. Une classe a la durée de son offre, ou celle de son public (adultes ou enfants).",
       "pauseEntreSeances": "Pause entre deux séances",
@@ -8626,6 +8624,7 @@
           "reglageDureeAbsent": "Séance du {date} : un réglage de la paie manquait quand elle s'est terminée.",
           "tauxChangeAbsent": "Séance du {date} : le taux de change de sa devise manquait.",
           "dejaPayee": "Séance du {date}, déjà payée : une ligne est restée ouverte dans cette liste. La relire la ferme, sans rien changer à sa paie.",
+          "fondsInsuffisants": "Séance du {date}\u00a0: {du} sont dus à {enseignant}, mais les fonds clients engagés et la trésorerie libre ne suffisent pas, il manque {manque}. Rien n'est versé\u00a0; la séance attend depuis le {depuis}.",
           "autre": "Séance du {date} : sa paie n'a pas pu être calculée."
         },
         "presents(param=n)": {
@@ -8644,6 +8643,7 @@
           "fixerMontant": "Fixer le montant de cette séance",
           "retenirDuree": "Retenir la durée de la classe",
           "relireDejaPayee": "Relire cette séance déjà payée",
+          "reessayerFonds": "Réessayer la paie de cette séance",
           "reprendre": "Relancer le calcul de cette séance"
         },
         "retour": "Revenir aux séances à décider",
@@ -8654,11 +8654,13 @@
         "motifAide": "Écrit sur la séance avec votre nom et l'heure. 5 caractères au moins.",
         "retenirDetail": "La paie de cette séance est calculée sur {minutes} min, la durée de la classe à son horaire.",
         "reprendreDetail": "Le calcul de la paie est relancé. Si la cause demeure, la séance reste dans cette liste.",
+        "reessayerFondsDetail": "La paie de {du} s'écrit si les fonds clients engagés la couvrent\u00a0; ce qui manque est pris sur la trésorerie libre. S'il n'y a toujours pas assez, rien n'est versé et la séance reste dans cette liste.",
         "reprendreDejaPayee": "La paie de cette séance est déjà écrite. La relire ferme la ligne restée ouverte : rien n'est décidé, rien ne change à sa paie.",
         "confirmerMontant": "Payer {montant} pour cette séance",
         "confirmerSansMontant": "Payer cette séance",
         "confirmerDuree": "Retenir {minutes} min",
         "confirmerReprendre": "Relancer le calcul",
+        "confirmerReessayer": "Réessayer la paie",
         "confirmerDejaPayee": "Relire la séance",
         "attente": "Écriture de la décision…",
         "erreurMontant": "Saisissez un montant supérieur à zéro, par exemple 12 ou 7,50.",
@@ -8680,6 +8682,9 @@
           "dejaPayeeSansDate": "Déjà payée {montant} : rien n'a été décidé, la paie reste celle écrite.",
           "rienDu": "Rien n'est dû : aucun élève compté. Sortie de la liste le {date}.",
           "abandonnee": "Abandonnée le {date} : aucune paie.",
+          "montantEnAttente": "Montant de {montant} fixé par {par} le {date}\u00a0: pas encore versé.",
+          "dureeEnAttente": "{minutes}\u00a0min retenues par {par} le {date}\u00a0: pas encore versé.",
+          "fondsManqueEncore": "Rien n'est versé\u00a0: il manque encore {manque}. La séance attend toujours dans cette liste.",
           "relancee": "Calcul relancé : la cause demeure, la séance attend toujours une décision."
         },
         "laDirection": "la direction"
@@ -12102,6 +12107,8 @@
       "attenteCahierDetail": "Rien ne vous est versé pour cette séance tant que le cahier de transmission de la semaine manque. Une fois ce cahier de transmission déposé, ce montant vous est versé.",
       "attenteDirection": "En attente de la direction",
       "attenteDirectionDetail": "La direction doit encore décider de la paie de cette séance\u00a0: aucun montant n'est encore fixé.",
+      "attenteFonds": "Due, versement en attente",
+      "attenteFondsDetail": "Cette séance vous est due\u00a0: {montant}. Ce montant n'est pas encore versé\u00a0; il attend la direction depuis le {date}.",
       "seancesVide": "Aucune séance tenue ce mois-ci.",
       "calculSection": "Comment c'est calculé",
       "autresSection": "Autres revenus",
@@ -22925,6 +22932,8 @@
       "erreurPhrase": "Écrivez votre décision en 5 caractères au moins.",
       "erreurDejaDecide": "Cet examen est déjà décidé\u00a0: revenez à la liste pour lire la décision.",
       "erreurCalcul": "La paie de cette séance ne peut pas être écrite\u00a0: la règle de paie ou le taux de change de son jour manque. Réglez-les, puis recommencez.",
+      "erreurFonds": "Rien n'est écrit\u00a0: les fonds clients engagés et la trésorerie libre ne couvrent pas ce montant, il manque {manque}. L'examen reste ouvert\u00a0: décidez de nouveau quand l'argent sera là.",
+      "erreurFondsSansMontant": "Rien n'est écrit\u00a0: les fonds clients engagés et la trésorerie libre ne couvrent pas ce montant. L'examen reste ouvert\u00a0: décidez de nouveau quand l'argent sera là.",
       "erreurMontant": "Ce montant n'est pas lisible. Saisissez par exemple 12, 7,50 ou 0, ou laissez vide pour garder le montant."
     },
     "releve": {

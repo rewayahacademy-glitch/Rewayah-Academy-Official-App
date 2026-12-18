@@ -6,8 +6,11 @@
 // double verification de la direction, delai, plafond) ; rien n'est
 // recalcule ici.
 
+import 'dart:convert';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../finance/montant.dart';
 import 'port_examens_paie.dart';
 import 'port_reglages_paie.dart' show SeancePaie;
 import 'reglages_paie_supabase.dart';
@@ -72,7 +75,15 @@ class ExamensPaieSupabase implements PortExamensPaie {
     try {
       return await appelerFinance(_appel, fonction, _dependance, p);
     } on PostgrestException catch (e) {
-      if (e.code == '22023') throw ExamenPaieRefuse(refusDe(e.message));
+      if (e.code == '22023') {
+        final RefusExamenPaie raison = refusDe(e.message);
+        throw ExamenPaieRefuse(
+          raison,
+          manque: raison == RefusExamenPaie.fondsInsuffisants
+              ? manqueDe(e.details)
+              : null,
+        );
+      }
       rethrow;
     }
   }
@@ -106,8 +117,25 @@ class ExamensPaieSupabase implements PortExamensPaie {
         when m.startsWith('politique_absente') ||
             m.startsWith('taux_change_absent') =>
       RefusExamenPaie.calculImpossible,
+    final String m when m.startsWith('fonds_insuffisants') =>
+      RefusExamenPaie.fondsInsuffisants,
     _ => RefusExamenPaie.montant,
   };
+
+  /// H16-CAISSE : ce qui manque, lu dans le detail JSON du refus
+  /// (`{"manqueMineur": 60, "devise": "USD"}`) ; `null` s'il est illisible.
+  static Montant? manqueDe(Object? details) {
+    try {
+      final Object? j = details is String ? jsonDecode(details) : details;
+      if (j is! Map<String, dynamic>) return null;
+      final Object? mineur = j['manqueMineur'];
+      final Object? devise = j['devise'];
+      if (mineur is! int || mineur <= 0 || devise is! String) return null;
+      return Montant(mineur, devise);
+    } on FormatException {
+      return null;
+    }
+  }
 
   /// Decode la cle `examen` d'une seance des revenus de l'enseignant ;
   /// `null` pour un serveur d'avant le lot.
