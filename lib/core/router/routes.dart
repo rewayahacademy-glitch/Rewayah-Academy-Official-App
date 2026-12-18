@@ -1618,6 +1618,15 @@ abstract final class Routes {
   /// formulaire (le serveur dit seulement si le lien est ouvert).
   static const String avis = '/avis';
 
+  /// H14-B (directeur, 18/12/2026 : « ajouter un lien de téléchargement de
+  /// l'app là où c'est visible ») : la page qui installe l'application sur
+  /// l'ecran d'accueil (il n'y a pas d'application de magasin, decision du
+  /// 30/10). **Ouverte sans connexion et a tout moment** (comme `/juridique`
+  /// et `/avis`, `deciderRedirection`) : les courriels portent son lien
+  /// (`https://app.rewayahacademy.com/#/installer`), a des personnes connectees
+  /// ou non, en attente comme actives. Elle ne lit aucune donnee sans session.
+  static const String installer = '/installer';
+
   /// LETTRE-CANDIDATS (directeur, 20/11/2026) : les pages a lire qui se
   /// partagent par un lien, **ouvertes a toute personne connectee**, en
   /// attente comme active, jamais sans connexion (`deciderRedirection` : un

@@ -13,6 +13,19 @@ import 'push_supabase.dart';
 final Provider<NavigateurPush> navigateurPushProvider =
     Provider<NavigateurPush>((Ref ref) => const NavigateurPushSysteme());
 
+/// H14-B : l'installation de l'application web ; remplacee par les tests.
+final Provider<InstallationApplication> installationProvider =
+    Provider<InstallationApplication>(
+      (Ref ref) => const InstallationSysteme(),
+    );
+
+/// H14-B : ce que permet cet appareil pour installer l'application, relu a
+/// chaque ouverture de la page ou d'un lien.
+final FutureProvider<EtatInstallation> etatInstallationProvider =
+    FutureProvider.autoDispose<EtatInstallation>(
+      (Ref ref) => ref.watch(installationProvider).etat(),
+    );
+
 /// Le serveur ; nul hors du demarrage applicatif (tests, apercu isole).
 final Provider<PortPush?> portPushProvider = Provider<PortPush?>((Ref ref) {
   try {

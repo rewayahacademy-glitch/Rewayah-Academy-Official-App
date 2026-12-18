@@ -26,3 +26,18 @@ class NavigateurPushSysteme implements NavigateurPush {
   @override
   String get appareil => 'Application';
 }
+
+/// Hors web : rien a installer (H14-B).
+class InstallationSysteme implements InstallationApplication {
+  /// Cree l'installation.
+  const InstallationSysteme();
+
+  @override
+  Future<EtatInstallation> etat() async => EtatInstallation.sansObjet;
+
+  @override
+  Future<bool> installer() async => false;
+
+  @override
+  bool get mobile => false;
+}

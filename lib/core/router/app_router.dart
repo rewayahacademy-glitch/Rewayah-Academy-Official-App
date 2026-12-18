@@ -264,6 +264,7 @@ import '../../features/inscription/invitation_en_cours.dart'
 import '../../features/inscription/questionnaire/questionnaire_inscription.dart'
     show questionnaireInscriptionProvider;
 import '../../features/inscription/questionnaire/questionnaire_page.dart';
+import '../../features/installer/installer_page.dart';
 import '../../features/journal_sorties/accord_sorties_page.dart';
 import '../../features/journee/journee_page.dart';
 import '../../features/juridique/juridique_pages.dart';
@@ -766,6 +767,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: '${Routes.avis}/:jeton',
         builder: (BuildContext _, GoRouterState etat) =>
             AvisPublicPage(jeton: etat.pathParameters['jeton'] ?? ''),
+      ),
+      // H14-B : installer l'application sur l'ecran d'accueil, atteinte avec
+      // le lien d'un courriel ou de l'application (`Routes.installer`,
+      // `deciderRedirection`). Sans connexion.
+      GoRouteSure(
+        path: Routes.installer,
+        builder: (BuildContext _, GoRouterState _) => const InstallerPage(),
       ),
       // LETTRE-CANDIDATS : la lettre aux candidats enseignants, ouverte a
       // toute personne connectee par un lien partage (`Routes.lecture`).
