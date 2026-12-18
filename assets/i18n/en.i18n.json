@@ -8893,6 +8893,8 @@
       "statutEleveAbsent": "Student absent",
       "remplacement": {
         "absenceSansRemplacant": "Absence declared by the teacher, no replacement",
+        "sansEleveAccesSuspendu": "No student in the class could join (access suspended): no replacement and no rescheduling.",
+        "sansEleveAucun": "The class had no students: no replacement and no rescheduling.",
         "remplacePar": "Replaced by {nom}",
         "remplaceParHorsGenre": "Replaced by {nom}, outside the class's gender (management's choice)",
         "action": "Assign a replacement for this {deClasse} session",

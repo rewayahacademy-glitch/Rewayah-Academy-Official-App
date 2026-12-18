@@ -73,6 +73,15 @@ SET LOCAL session_replication_role = replica;
 INSERT INTO public.groupes (id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana)
 VALUES ('a8000000-0000-4000-8000-000000000201', 'a8000000-0000-4000-8000-000000000009',
         'adulte', 6, 'HA classe', 2, 12, 'UTC');
+-- H18-BIS (20261220100000) : une seance dont aucun eleve ne peut entrer n'appelle aucun remplacement ; la classe a
+-- donc un eleve qui peut entrer (s7).
+INSERT INTO auth.users (id, email) VALUES ('a8000000-0000-4000-8000-000000000010', 'ha-eleve@test.invalid');
+INSERT INTO public.households (id, timezone) VALUES ('a8000000-0000-4000-8000-000000000301', 'UTC');
+INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender) VALUES
+  ('a8000000-0000-4000-8000-000000000010', 'HA-10', 'student', 'a8000000-0000-4000-8000-000000000301',
+   'Eleve', 'Ha', 'active', 'male');
+INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
+VALUES ('a8000000-0000-4000-8000-000000000201', 'a8000000-0000-4000-8000-000000000010', '2030-01-01 00:00+00');
 SET LOCAL session_replication_role = origin;
 CREATE TEMP TABLE t (v timestamptz);
 INSERT INTO t VALUES ('2030-01-08 12:00+00');

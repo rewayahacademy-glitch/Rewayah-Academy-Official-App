@@ -10445,6 +10445,8 @@
       "statutEleveAbsent": "الطالب غائب",
       "remplacement": {
         "absenceSansRemplacant": "أعلن المعلم غيابه، ولا يوجد بديل",
+        "sansEleveAccesSuspendu": "لم يكن بإمكان أي طالب في الفصل الدخول (الوصول موقوف): لا بديل ولا تأجيل.",
+        "sansEleveAucun": "لم يكن في الفصل أي طالب: لا بديل ولا تأجيل.",
         "remplacePar": "يحل محله ⁨{nom}⁩",
         "remplaceParHorsGenre": "يحل محله ⁨{nom}⁩، من غير جنس الفصل (اختيار الإدارة)",
         "action": "تعيين بديل لهذه الحصة من ⁨{deClasse}⁩",
