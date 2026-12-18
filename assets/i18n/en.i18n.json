@@ -11881,6 +11881,7 @@
       "revenus": "My income",
       "revenusDetail": "What your sessions earn you, student by student",
       "disponibilitesDetail": "The days and times you can teach",
+      "bioDetail": "What families read about you on the “Our teachers” page",
       "plafondValeur(param=nombre)": {
         "one": "{nombre} h per week",
         "other": "{nombre} h per week"
@@ -18995,20 +18996,25 @@
       "pretSansDate": "{prenom}: all set."
     },
     "presentation": {
-      "titre": "What families see of you",
-      "phrase": "The families of your classes already see your title, first name, class language and photo. The academy's families and students also see, on the “Our teachers” page, your first name and the initial of your last name, your photo, your languages, the country of your time zone, your introduction and the Quranic background declared in your application. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.",
-      "montrer": "Show my country of residence and my introduction on the tracking card",
+      "titre": "My bio and my profile",
+      "phrase": "The academy's families and students read your bio on your profile, on the “Our teachers” page.",
+      "montrer": "Show my country of residence and my bio on the tracking card",
       "paysOrigine": "Country of origin",
       "paysResidence": "Country of residence",
       "choisirPays": "Choose a country",
       "nonRenseigne": "Not provided",
-      "mot": "My introduction",
-      "motAide": "500 characters at most. Families read it exactly as you write it.",
-      "nonConfirme": "You have not confirmed this choice yet. Until you do, your country of residence and your introduction, if entered, are shown on the tracking card.",
+      "nonConfirme": "You have not confirmed this choice yet. Until you do, your country of residence and your bio, if entered, are shown on the tracking card.",
       "enregistrer": "Save",
       "enregistre": "Saved.",
       "erreur": "Your choice is not confirmed: it may not have reached Rewayah. Try again in a moment.",
-      "effacerPays": "Do not provide"
+      "effacerPays": "Do not provide",
+      "phraseSuite": "They also see there your first name and the initial of your last name, your photo, your languages, the country of your time zone and the Quranic background declared in your application. The families of your classes already see your title, first name, class language and photo. Below, you choose to also show your country of residence and your bio on the card tracking their request.",
+      "bio": "My bio",
+      "bioAide": "500 characters at most. Families read it exactly as you write it.",
+      "bioAcademie": "Written by the academy from your answers: change it if you wish. 500 characters at most.",
+      "bioRefusee": "Your bio cannot contain a phone number, an email address or a link: families write to you in the app.",
+      "bioTropLongue": "Your bio is longer than 500 characters: shorten it, then save.",
+      "voirFiche": "See my profile"
     },
     "mePresenter": {
       "lien": "Introduce myself to the families",
@@ -22560,23 +22566,68 @@
     "indisponible": "This page is for families, students and the management.",
     "fiche": {
       "titre": "Introduction",
-      "langues": "Languages",
       "pays": "Country",
-      "genre": "Gender",
-      "femme": "Woman",
-      "homme": "Man",
-      "mot": "Introduction",
-      "parcours": "Declared Quranic background",
-      "parcoursDetail": "What the teacher declared when joining the academy.",
-      "memorisation": "Memorisation",
-      "lecture": "Reading and tajwid",
-      "riwayat": "Riwayat",
-      "ijaza": "Ijaza",
-      "lectureValeurs": {
-        "lecture_sans_regles_tajwid": "Reads without applying the tajwid rules",
-        "tajwid_applique": "Applies the tajwid rules",
-        "tajwid_enseigne": "Applies tajwid and can teach it"
+      "salutation": "Assalamu alaykum",
+      "phrases": {
+        "prenom": "My name is {prenom}.",
+        "habite": "I live {lieu} and teach the Quran at Rewayah Academy.",
+        "enseigne": "I teach the Quran at Rewayah Academy.",
+        "langues": "I have spoken {maternelle} since childhood; in class, I explain in {langues}.",
+        "languesCours": "In class, I explain in {langues}.",
+        "maternelle": "I have spoken {maternelle} since childhood."
       },
+      "lieu": {
+        "en": "in {pays}",
+        "au": "in {pays}",
+        "aux": "in the {pays}",
+        "a": "in {pays}",
+        "aLa": "in {pays}",
+        "aL": "in {pays}"
+      },
+      "listeEt": "{debut} and {fin}",
+      "quiJeSuis": "Who I am",
+      "habite": "I live in",
+      "langueMaternelle": "Mother tongue",
+      "expliqueEn": "I explain in",
+      "coran": "The Quran",
+      "memorisation": "Memorisation",
+      "memorisationValeurs": {
+        "coran_entier": "The whole Quran",
+        "moins_10_juz": "Under 10 juz",
+        "de_10_a_29_juz": "10 to 29 juz"
+      },
+      "tajwid": "Tajwid",
+      "tajwidValeurs": {
+        "tajwid_applique": "I apply it",
+        "tajwid_enseigne": "I apply it and can teach it"
+      },
+      "ijaza": "Ijaza",
+      "ijazaOui": "I have one",
+      "riwayat": {
+        "titre": "The riwayat I recite",
+        "riwaya": "Riwaya",
+        "transmise": "Transmitted from",
+        "imam": "Imam {nom}",
+        "note": "A riwaya is a way of reciting the Quran, passed down from teacher to teacher from one of the great readers."
+      },
+      "eleves": "My students",
+      "ages": "Ages",
+      "agesValeurs": {
+        "enfants69": "children aged 6 to 9",
+        "enfants1013": "children aged 10 to 13",
+        "enfants613": "children aged 6 to 13",
+        "enfantsDes6": "children from age 6",
+        "enfantsDes10": "children from age 10",
+        "adolescents1417": "teenagers aged 14 to 17",
+        "adolescents": "teenagers",
+        "adultes": "adults"
+      },
+      "debutants": "Beginners",
+      "debutantsOui": "I have taught some",
+      "pied": "Introduction written by the academy from his answers, when he joined the academy.",
+      "piedF": "Introduction written by the academy from her answers, when she joined the academy.",
+      "piedBio": "The bio is written by {prenom}; the rest of the profile, by the academy, from his answers when he joined the academy.",
+      "piedBioF": "The bio is written by {prenom}; the rest of the profile, by the academy, from her answers when she joined the academy.",
       "introuvable": "This person is no longer introduced on the page.",
       "introuvableDetail": "They may have left the academy.",
       "retour": "Back to Our teachers",

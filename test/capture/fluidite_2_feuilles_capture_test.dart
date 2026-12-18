@@ -317,6 +317,7 @@ final List<_Feuille> _feuilles = <_Feuille>[
         ecran: (_) => const PresentationFamillesPage(),
         autres: <String>['/enseignant/profil'],
         surcharges: <Override>[
+          sansPersonneConnectee(),
           portPresentationEnseignantProvider.overrideWithValue(_Presentation()),
         ],
         largeur: vue.taille.width,
