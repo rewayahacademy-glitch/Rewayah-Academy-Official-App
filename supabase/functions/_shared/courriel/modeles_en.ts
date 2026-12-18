@@ -289,9 +289,18 @@ const MODELES: Record<string, Fabrique> = {
   remplacement_propose: (d) => avis(d, 'A replacement is offered to you', 'A replacement is offered to you',
     'A class replacement is offered to you. Reply in the app so that the class is covered.',
     'View the replacement', '/enseignant/journee/remplacements'),
-  remplacement_pris: (d) => avis(d, 'The replacement has been assigned', 'The replacement has been assigned',
-    'The class replacement has been assigned.',
-    'View my day', '/enseignant/journee/remplacements'),
+  // H17 (18/12/2026) : the replacement teacher's own sentence (see modeles_fr.ts).
+  remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
+    ? avis(d, 'The session is assigned to you', 'The session is assigned to you',
+      'The session is assigned to you as a replacement: join the room now, the class is waiting.',
+      'View my day', '/enseignant/journee')
+    : d.portee === 'remplacant'
+      ? avis(d, 'A session is assigned to you', 'A session is assigned to you',
+        'A session is assigned to you as a replacement. You will find it in your day.',
+        'View my day', '/enseignant/journee')
+      : avis(d, 'The replacement has been assigned', 'The replacement has been assigned',
+        'The class replacement has been assigned.',
+        'View my day', '/enseignant/journee/remplacements'),
   controle_mission_attribuee: (d) => avis(d, 'A review mission has been assigned to you', 'New review mission',
     'A review mission has been assigned to you.', 'Open the mission', '/controleur'),
   controle_mission_non_controlee: (d) => avis(d, 'A mission was left without verification', 'Mission without verification',

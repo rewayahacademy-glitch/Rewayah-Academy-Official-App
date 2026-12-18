@@ -456,9 +456,19 @@ export const MODELES: Record<string, Fabrique> = {
   remplacement_propose: (d) => avis(d, 'Un remplacement vous est proposé', 'Un remplacement vous est proposé',
     'Un remplacement de cours vous est proposé. Répondez dans l’application pour que la classe soit assurée.',
     'Voir le remplacement', '/enseignant/journee/remplacements'),
-  remplacement_pris: (d) => avis(d, 'Le remplacement est attribué', 'Le remplacement est attribué',
-    'Le remplacement de cours a été attribué.',
-    'Voir ma journée', '/enseignant/journee/remplacements'),
+  // H17 (18/12/2026) : le remplacant retenu (portee « remplacant_maintenant » ou « remplacant ») lit sa propre phrase ;
+  // il ne recoit ce courriel qu'en repli, quand son push ne marche pas. L'equipe n'en recoit aucun (courriels.modeles_jamais).
+  remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
+    ? avis(d, 'La séance vous est confiée', 'La séance vous est confiée',
+      'La séance vous est confiée en remplacement : entrez dans la salle maintenant, la classe vous attend.',
+      'Voir ma journée', '/enseignant/journee')
+    : d.portee === 'remplacant'
+      ? avis(d, 'Une séance vous est confiée', 'Une séance vous est confiée',
+        'Une séance vous est confiée en remplacement. Retrouvez-la dans votre journée.',
+        'Voir ma journée', '/enseignant/journee')
+      : avis(d, 'Le remplacement est attribué', 'Le remplacement est attribué',
+        'Le remplacement de cours a été attribué.',
+        'Voir ma journée', '/enseignant/journee/remplacements'),
   controle_mission_attribuee: (d) => avis(d, 'Une mission de contrôle vous est attribuée', 'Nouvelle mission de contrôle',
     'Une mission de contrôle vous a été attribuée.', 'Ouvrir la mission', '/controleur'),
   controle_mission_non_controlee: (d) => avis(d, 'Une mission est restée sans vérification', 'Mission sans vérification',
