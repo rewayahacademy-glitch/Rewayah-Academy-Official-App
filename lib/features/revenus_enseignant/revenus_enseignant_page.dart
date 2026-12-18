@@ -890,8 +890,12 @@ class _SectionSeance extends StatelessWidget {
                 StatusPill(libelle: r.remplacement, ton: TonEtat.neutre),
               if (seance.attente case final AttenteVersement a)
                 StatusPill(
+                  // H16-CAISSE : due, son versement attend (jamais « payee »).
                   libelle: switch (a) {
                     AttenteVersement.cahier => r.attenteCahier,
+                    AttenteVersement.direction
+                        when seance.attenteFonds != null =>
+                      r.attenteFonds,
                     AttenteVersement.direction => r.attenteDirection,
                     AttenteVersement.signalee => r.attenteSignalee,
                   },
@@ -996,11 +1000,23 @@ class _SectionSeance extends StatelessWidget {
         ],
         if (seance.attente case final AttenteVersement a) ...<Widget>[
           Ecart.vXs,
-          Text(switch (a) {
-            AttenteVersement.cahier => r.attenteCahierDetail,
-            AttenteVersement.direction => r.attenteDirectionDetail,
-            AttenteVersement.signalee => r.attenteSignaleeDetail,
-          }, style: attenue),
+          Text(
+            switch (a) {
+              AttenteVersement.cahier => r.attenteCahierDetail,
+              // H16-CAISSE : ce qui lui est du et depuis quand, sans rien
+              // promettre (le montant est calcule, il n'est pas verse).
+              AttenteVersement.direction => switch (seance.attenteFonds) {
+                final AttenteFonds f => r.attenteFondsDetail(
+                  montant: formaterMontant(f.du),
+                  date: _jourMois(chezMoi(f.depuis)),
+                ),
+                null => r.attenteDirectionDetail,
+              },
+              AttenteVersement.signalee => r.attenteSignaleeDetail,
+            },
+            key: ValueKey<String>('revenus-attente-${seance.seanceId}'),
+            style: attenue,
+          ),
         ] else if (_phraseSeance(seance) case final String phrase) ...<Widget>[
           Ecart.vXs,
           Text(

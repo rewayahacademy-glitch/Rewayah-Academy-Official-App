@@ -197,8 +197,35 @@ String causeSeancePaie(SeancePaie s) {
     CauseSeancePaie.reglageDureeAbsent => c.reglageDureeAbsent(date: date),
     CauseSeancePaie.tauxChangeAbsent => c.tauxChangeAbsent(date: date),
     CauseSeancePaie.dejaPayee => c.dejaPayee(date: date),
+    // H16-CAISSE : qui, quoi, combien manque, depuis quand, en une phrase.
+    CauseSeancePaie.fondsInsuffisants => switch (s.fonds) {
+      final FondsSeancePaie f => c.fondsInsuffisants(
+        date: date,
+        du: formaterMontant(f.du),
+        enseignant:
+            s.enseignant ?? t.admin.finance.seancesPaie.enseignantInconnu,
+        manque: formaterMontant(f.manque),
+        depuis: quandSeancePaie(f.depuis),
+      ),
+      null => c.autre(date: date),
+    },
     CauseSeancePaie.autre || null => c.autre(date: date),
   };
+}
+
+/// H16-CAISSE : apres un geste, la paie attend toujours l'argent (ce qui
+/// manque encore, relu par le serveur) ; `null` si la seance n'attend pas
+/// l'argent.
+String? fondsManqueEncore(SeancePaie s) {
+  if (s.etat != EtatSeancePaie.enFile ||
+      s.cause != CauseSeancePaie.fondsInsuffisants) {
+    return null;
+  }
+  final Montant? manque = s.fonds?.manque;
+  final v = t.admin.finance.seancesPaie.verite;
+  return manque == null
+      ? v.relancee
+      : v.fondsManqueEncore(manque: formaterMontant(manque));
 }
 
 /// La verite d'une seance sortie de la file, telle que le serveur l'a ecrite
@@ -210,6 +237,25 @@ String? veriteSeancePaie(SeancePaie s) {
   final DateTime? le = s.decision?.le ?? s.traiteLe;
   switch (s.etat) {
     case EtatSeancePaie.enFile:
+      // H16-CAISSE : la decision de la direction est ecrite, mais l'argent
+      // manque : elle se lit sur la seance, « pas encore verse ».
+      final DecisionSeancePaie? d = s.decision;
+      if (s.cause != CauseSeancePaie.fondsInsuffisants ||
+          d == null ||
+          le == null) {
+        return null;
+      }
+      final String date = quandSeancePaie(le);
+      if (d.montant case final Montant m) {
+        return v.montantEnAttente(
+          montant: formaterMontant(m),
+          par: par,
+          date: date,
+        );
+      }
+      if (d.minutes case final int minutes) {
+        return v.dureeEnAttente(minutes: minutes, par: par, date: date);
+      }
       return null;
     case EtatSeancePaie.payee:
       final Montant? montant = s.montant ?? s.decision?.montant;
@@ -260,6 +306,15 @@ class FeuilleSeancesPaie extends ConsumerStatefulWidget {
   /// La cle de la verite ecrite sur une seance.
   static Key cleVerite(String id) => ValueKey<String>('seance-paie-verite-$id');
 
+  /// H16-CAISSE : la cle de la phrase « il manque encore » apres un geste,
+  /// quand la seance porte deja une verite (decision ecrite, pas versee).
+  static Key cleRelance(String id) =>
+      ValueKey<String>('seance-paie-relance-$id');
+
+  /// H16-CAISSE : la cle de l'issue d'un geste dont la paie attend toujours
+  /// l'argent, dans la decision.
+  static const Key cleIssue = ValueKey<String>('seance-paie-issue');
+
   /// La cle du champ du montant.
   static const Key cleMontant = ValueKey<String>('seance-paie-montant');
 
@@ -296,6 +351,10 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
   bool _envoi = false;
   Object? _reussite;
 
+  /// H16-CAISSE : l'issue d'un geste dont la paie attend toujours l'argent
+  /// (rien n'est verse) ; `null` sinon.
+  String? _issue;
+
   @override
   void dispose() {
     _montant.dispose();
@@ -312,6 +371,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
     _erreurMotif = null;
     _erreurEnvoi = null;
     _reussite = null;
+    _issue = null;
   });
 
   void _revenir() => setState(() {
@@ -369,6 +429,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
     setState(() {
       _envoi = true;
       _erreurEnvoi = null;
+      _issue = null;
     });
     try {
       final SeancePaie ecrite = await avecDoubleVerification<SeancePaie>(
@@ -377,6 +438,23 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
         geste,
       );
       if (!mounted) return;
+      // H16-CAISSE : le serveur a repondu, mais l'argent manque toujours :
+      // rien n'est verse. Pas de coche de reussite ; le bouton revient pret
+      // (« Reessayer la paie ») et l'issue se lit dessus, sur la seance.
+      if (fondsManqueEncore(ecrite) case final String issue) {
+        setState(() {
+          _envoi = false;
+          _issue = issue;
+          _reglees[ecrite.seanceId] = ecrite;
+          _montant.clear();
+          _motif.clear();
+        });
+        ref
+          ..invalidate(seancesPaieADeciderProvider)
+          ..invalidate(obligationsPayablesProvider)
+          ..invalidate(obligationPayableProvider);
+        return;
+      }
       // La reussite se voit apres la confirmation du serveur (FLUIDITE §2) ;
       // la seance garde ce que le serveur a ecrit.
       setState(() {
@@ -560,6 +638,10 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
   String _verbe(SeancePaie s, GesteSeancePaie geste) {
     final g = t.admin.finance.seancesPaie.geste;
     if (s.cause == CauseSeancePaie.dejaPayee) return g.relireDejaPayee;
+    if (s.cause == CauseSeancePaie.fondsInsuffisants &&
+        geste == GesteSeancePaie.reprendre) {
+      return g.reessayerFonds;
+    }
     return switch (geste) {
       GesteSeancePaie.fixerMontant => g.fixerMontant,
       GesteSeancePaie.retenirDuree => g.retenirDuree,
@@ -584,9 +666,12 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
     // pas d'autre cause a dire ; l'examen dit la sienne et ses mesures.
     final bool parExamen =
         verite == null && s.cause == null && s.examens.isNotEmpty;
-    // Un calcul relance dont la cause demeure : la seance attend toujours.
+    // Un calcul relance dont la cause demeure : la seance attend toujours ;
+    // H16-CAISSE : faute d'argent, ce qui manque encore.
     final bool relancee =
         s.etat == EtatSeancePaie.enFile && _reglees.containsKey(s.seanceId);
+    final String relance =
+        fondsManqueEncore(s) ?? t.admin.finance.seancesPaie.verite.relancee;
     // Le serveur propose un geste tant qu'une ligne est ouverte, meme sur une
     // seance deja payee (sa verite se lit, puis la ligne a fermer).
     final GesteSeancePaie? geste = s.geste;
@@ -611,6 +696,14 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
         if (verite != null && geste != null) ...<Widget>[
           Ecart.vXs,
           Text(causeSeancePaie(s), style: attenue),
+          if (relancee) ...<Widget>[
+            Ecart.vXs,
+            Text(
+              relance,
+              key: FeuilleSeancesPaie.cleRelance(s.seanceId),
+              style: corps,
+            ),
+          ],
         ],
         if (verite != null && peutDecider && geste != null) ...<Widget>[
           Ecart.vXs,
@@ -631,7 +724,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
           if (relancee) ...<Widget>[
             Ecart.vXs,
             Text(
-              t.admin.finance.seancesPaie.verite.relancee,
+              relance,
               key: FeuilleSeancesPaie.cleVerite(s.seanceId),
               style: corps,
             ),
@@ -679,6 +772,10 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
     // seance deja payee en garde un (la relire ferme sa ligne).
     final bool attend = s.geste != null;
     final bool dejaPayee = s.cause == CauseSeancePaie.dejaPayee;
+    // H16-CAISSE : la paie attend l'argent ; « Reessayer la paie ».
+    final FondsSeancePaie? fonds = s.cause == CauseSeancePaie.fondsInsuffisants
+        ? s.fonds
+        : null;
     final GesteSeancePaie geste = s.geste ?? GesteSeancePaie.reprendre;
     final int? mineur = mineurDepuisSaisie(_montant.text, s.devise);
     final Montant? max = s.montantMax;
@@ -693,7 +790,11 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
       GesteSeancePaie.retenirDuree =>
         fenetre == null ? _verbe(s, geste) : r.confirmerDuree(minutes: fenetre),
       GesteSeancePaie.reprendre =>
-        dejaPayee ? r.confirmerDejaPayee : r.confirmerReprendre,
+        dejaPayee
+            ? r.confirmerDejaPayee
+            : fonds != null
+            ? r.confirmerReessayer
+            : r.confirmerReprendre,
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -779,10 +880,26 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
               style: textes.bodyMedium,
             ),
             GesteSeancePaie.reprendre => Text(
-              dejaPayee ? r.reprendreDejaPayee : r.reprendreDetail,
+              dejaPayee
+                  ? r.reprendreDejaPayee
+                  : fonds != null
+                  ? r.reessayerFondsDetail(du: formaterMontant(fonds.du))
+                  : r.reprendreDetail,
               style: textes.bodyMedium,
             ),
           },
+        ],
+        // H16-CAISSE : l'issue du geste qui vient d'etre fait, quand l'argent
+        // manque toujours (aucune coche de reussite : rien n'est verse).
+        if (_issue case final String issue) ...<Widget>[
+          Ecart.vMd,
+          Text(
+            issue,
+            key: FeuilleSeancesPaie.cleIssue,
+            style: palette.inkStrong.applyTo(
+              textes.bodyMedium ?? const TextStyle(),
+            ),
+          ),
         ],
         if (_erreurEnvoi case final String e) ...<Widget>[
           Ecart.vMd,

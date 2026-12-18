@@ -19,6 +19,12 @@
 -- Tout est annule a la fin.
 \o /dev/null
 BEGIN;
+-- H16-CAISSE (20261219100000) : les fonds clients engages ne passent jamais sous zero ;
+-- la base neuve n'a rien encaisse : une entree de fixture couvre les paies du scenario.
+INSERT INTO public.tresorerie_mouvements (coffre, sens, montant_minor, devise, montant_ref_minor, devise_ref,
+                                         survenu_le, source_type, regle, source_id)
+VALUES ('fonds_clients_engages', 'entree', 100000000, 'USD', 100000000, 'USD',
+        '2026-01-01', 'encaissement', 'fixture_h16', 'fixture-h16');
 SET CONSTRAINTS ALL IMMEDIATE;
 
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
