@@ -13,6 +13,7 @@ import '../../core/priere/libelle_priere.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart' show AttenteVivante;
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/choice_card_group.dart';
@@ -335,11 +336,20 @@ class _Feuille extends ConsumerStatefulWidget {
 class _FeuilleEtat extends ConsumerState<_Feuille> {
   String? _erreur;
 
+  /// H11-SUITE : le choix part au serveur ; la feuille montre l'attente sous
+  /// les choix, et un second choix n'envoie rien tant qu'elle dure.
+  bool _envoi = false;
+
   Future<void> _choisir(String valeur) async {
     if (valeur == widget.courante) {
       Navigator.of(context).pop();
       return;
     }
+    if (_envoi) return;
+    setState(() {
+      _envoi = true;
+      _erreur = null;
+    });
     try {
       await ref.read(serviceConfigurationProvider).ecrire(widget.cle, valeur);
       widget.onEcrit();
@@ -348,6 +358,8 @@ class _FeuilleEtat extends ConsumerState<_Feuille> {
       if (mounted) {
         setState(() => _erreur = widget.erreurEcriture('$erreur'));
       }
+    } finally {
+      if (mounted) setState(() => _envoi = false);
     }
   }
 
@@ -373,6 +385,20 @@ class _FeuilleEtat extends ConsumerState<_Feuille> {
             }
           },
         ),
+        if (_envoi) ...<Widget>[
+          Ecart.vMd,
+          Row(
+            key: const ValueKey<String>('priere-regle-envoi'),
+            children: <Widget>[
+              const SizedBox.square(
+                dimension: AppSpacing.lg,
+                child: AttenteVivante(encre: null, taille: AppSpacing.lg),
+              ),
+              Ecart.hSm,
+              Expanded(child: Text(t.priere.enregistrement)),
+            ],
+          ),
+        ],
         if (_erreur != null) ...<Widget>[
           Ecart.vMd,
           Text(

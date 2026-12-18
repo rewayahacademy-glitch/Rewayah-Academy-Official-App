@@ -301,6 +301,9 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
                 title: p.demander,
                 description: p.demanderAide,
                 lien: true,
+                // H11-SUITE : une demande de paiement (argent) attend le
+                // serveur, attente visible.
+                enCours: _enCours,
                 onPress: _demander,
               ),
               ?(_p.remise == null

@@ -53,6 +53,9 @@ abstract final class ClesQuestionsPraxis {
 
   /// « Ouvrir la conversation », dans la feuille.
   static const Key conversation = ValueKey<String>('praxis-question-fil');
+
+  /// L'attente de la reponse qui part, dans la colonne d'etat de sa ligne.
+  static const Key envoi = ValueKey<String>('praxis-question-envoi');
 }
 
 /// Le bloc « Questions de Praxis ».
@@ -67,6 +70,11 @@ class QuestionsPraxis extends ConsumerStatefulWidget {
 class _QuestionsPraxisEtat extends ConsumerState<QuestionsPraxis> {
   String? _message;
   String? _erreur;
+
+  // H11-SUITE : la question dont la reponse part. Sa ligne montre l'attente
+  // (anneau et phrase dans la colonne d'etat) et n'offre plus « Repondre »
+  // tant que le serveur n'a pas dit oui ou non : une seule reponse part.
+  String? _reponseEnVol;
 
   // HEURES-PROFIL H2 : a l'heure du profil.
   String _quand(DateTime instant) {
@@ -89,7 +97,12 @@ class _QuestionsPraxisEtat extends ConsumerState<QuestionsPraxis> {
         onEnvoyer: (String r) => Navigator.of(contexte).pop(r),
       ),
     );
-    if (texte == null || !mounted) return;
+    if (texte == null || !mounted || _reponseEnVol != null) return;
+    setState(() {
+      _reponseEnVol = q.id;
+      _message = null;
+      _erreur = null;
+    });
     String? message;
     String? erreur;
     try {
@@ -118,6 +131,7 @@ class _QuestionsPraxisEtat extends ConsumerState<QuestionsPraxis> {
     ref.invalidate(questionsPraxisProvider);
     if (!mounted) return;
     setState(() {
+      _reponseEnVol = null;
       _message = message;
       _erreur = erreur;
     });
@@ -212,8 +226,20 @@ class _QuestionsPraxisEtat extends ConsumerState<QuestionsPraxis> {
         ColonneDonnees<QuestionPraxis>(
           titre: t.admin.praxis.questions.colonneStatut,
           texte: _statut,
-          rendu: (BuildContext _, QuestionPraxis q) =>
-              StatusPill(libelle: _statut(q), ton: _ton(q)),
+          rendu: (BuildContext _, QuestionPraxis q) => _reponseEnVol == q.id
+              ? Row(
+                  key: ClesQuestionsPraxis.envoi,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    const SizedBox.square(
+                      dimension: AppSpacing.lg,
+                      child: AttenteVivante(encre: null, taille: AppSpacing.lg),
+                    ),
+                    Ecart.hXs,
+                    Flexible(child: Text(t.admin.praxis.questions.statutEnvoi)),
+                  ],
+                )
+              : StatusPill(libelle: _statut(q), ton: _ton(q)),
         ),
         ColonneDonnees<QuestionPraxis>(
           titre: t.admin.praxis.questions.colonneReponse,
@@ -226,7 +252,7 @@ class _QuestionsPraxisEtat extends ConsumerState<QuestionsPraxis> {
         points: true,
         libelle: t.admin.praxis.questions.actions,
         actions: <EntreeAction>[
-          if (q.ouverte)
+          if (q.ouverte && _reponseEnVol != q.id)
             EntreeAction(
               libelle: t.admin.praxis.questions.actionRepondre,
               onChoix: () => unawaited(_repondre(q)),

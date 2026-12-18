@@ -6,6 +6,7 @@ import '../theme/app_metriques.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import 'action_principale.dart' show AttenteVivante;
 import 'carte_lignes.dart';
 import 'pressable.dart';
 
@@ -31,7 +32,16 @@ class SettingRow extends StatelessWidget {
     this.lien = false,
     this.libelleSemantique,
     this.titreLecture = false,
+    this.enCours = false,
   });
+
+  /// Vrai : le geste de la ligne attend le serveur (H11-SUITE, directeur,
+  /// 18/12/2026 : « tout bouton qui attend le serveur montre son attente »).
+  /// L'anneau partage (`AttenteVivante`) prend la place du chevron et la
+  /// ligne ne se presse plus ; sur une ligne a [controle] (l'interrupteur
+  /// d'un reglage SENSIBLE), il se pose devant le controle, qui garde la
+  /// valeur relue, et l'ecran rend le controle inactif pendant l'attente.
+  final bool enCours;
 
   final String title;
   final String? description;
@@ -80,7 +90,9 @@ class SettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     final AppMetriques metriques = AppMetriques.of(context);
-    final active = enabled && onPress != null;
+    // H11-SUITE : une ligne en attente ne se presse plus (un second appui ne
+    // relance rien).
+    final active = enabled && onPress != null && !enCours;
     // Dans une [CarteLignes], la surface est celle de la carte : la ligne se
     // rend a plat, sans fond ni rayon ni filet propres (K-55).
     final bool aPlat = LigneDansCarte.de(context);
@@ -198,7 +210,7 @@ class SettingRow extends StatelessWidget {
                     Ecart.vXs,
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
-                      child: controle,
+                      child: _controleRendu(palette),
                     ),
                   ],
                 );
@@ -241,8 +253,25 @@ class SettingRow extends StatelessWidget {
                       style: styleSecondaire,
                     ),
                   ],
-                  if (controle != null) ...<Widget>[Ecart.hSm, controle!],
-                  if (onPress != null) ...<Widget>[
+                  if (controle != null) ...<Widget>[
+                    Ecart.hSm,
+                    _controleRendu(palette)!,
+                  ],
+                  if (onPress != null &&
+                      enCours &&
+                      controle == null) ...<Widget>[
+                    Ecart.hSm,
+                    // H11-SUITE : l'anneau prend la place du chevron, a sa
+                    // taille : rien ne bouge.
+                    SizedBox.square(
+                      dimension: AppSpacing.xl,
+                      child: AttenteVivante(
+                        encre: palette.inkAccent
+                            .applyTo(const TextStyle())
+                            .color,
+                      ),
+                    ),
+                  ] else if (onPress != null) ...<Widget>[
                     Ecart.hSm,
                     // Le chevron n'est pas lu : le role (lien, bouton) le dit.
                     // Nue en mode enfant, il grandit avec les icones de la
@@ -267,6 +296,25 @@ class SettingRow extends StatelessWidget {
       ),
     );
     return fusion ? MergeSemantics(child: ligne) : ligne;
+  }
+
+  /// Le [controle], precede de l'anneau d'attente quand [enCours].
+  Widget? _controleRendu(AppPalette palette) {
+    final Widget? c = controle;
+    if (c == null || !enCours) return c;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        SizedBox.square(
+          dimension: AppSpacing.xl,
+          child: AttenteVivante(
+            encre: palette.inkAccent.applyTo(const TextStyle()).color,
+          ),
+        ),
+        Ecart.hSm,
+        c,
+      ],
+    );
   }
 
   /// Le fond d'une ligne a plat dans une carte ([FondDeLigne]) ; ailleurs,
@@ -311,7 +359,8 @@ class SettingRow extends StatelessWidget {
         (icon != null ? AppSpacing.xxl + AppSpacing.md : 0) +
         AppSpacing.md +
         (onPress != null ? AppSpacing.sm + AppSpacing.xl : 0) +
-        (controle != null ? AppSpacing.sm + largeurControle! : 0);
+        (controle != null ? AppSpacing.sm + largeurControle! : 0) +
+        (controle != null && enCours ? AppSpacing.xl + AppSpacing.sm : 0);
     final double gauche = largeur - reserve - mesure(value!, styleSecondaire);
     final double titre = motLong(title, styleTitre);
     final double desc = motLong(description, styleSecondaire);

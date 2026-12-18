@@ -408,6 +408,10 @@ class FauxServiceAppairage implements ServiceAppairage {
   final List<({String prenom, String nom, int age, String? genre})>
   enfantsCrees = <({String prenom, String nom, int age, String? genre})>[];
 
+  /// H11-SUITE : retient l'ecriture des reglages jusqu'a sa completion, pour
+  /// voir ce que l'ecran montre avant la reponse du serveur.
+  Completer<void>? attenteEcriture;
+
   /// Les reglages ecrits, dans l'ordre.
   ///
   /// C'est ce qui permet de mesurer l'invariant I6 cote ecran : `TUT-05`
@@ -485,6 +489,7 @@ class FauxServiceAppairage implements ServiceAppairage {
     CameraPolicy? camera,
     String? cleAvatar,
   }) async {
+    if (attenteEcriture case final Completer<void> c) await c.future;
     _peutEchouer();
     reglagesEcrits.add((
       eleveId: eleveId,

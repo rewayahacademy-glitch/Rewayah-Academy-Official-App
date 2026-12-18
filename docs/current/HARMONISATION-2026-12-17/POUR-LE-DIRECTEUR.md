@@ -33,6 +33,9 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   deux fois sont retirées : la phrase du haut ne répète plus un nombre, les boutons en double ont disparu, et
   « Demandes à trancher » et « Élèves à placer » montrent enfin les mêmes nombres que leurs pages (avant, deux cases
   affichaient un nombre faux).
+- **Les boutons qui attendent.** Presque tous les boutons de l'application (269 sur 309) montrent maintenant qu'ils
+  travaillent, et un second appui ne fait rien. Les interrupteurs bougent tout de suite quand on les touche, et
+  reviennent en arrière avec une phrase claire si le serveur refuse.
 - **Boutons de connexion.** « Recevoir le lien » et « Continuer avec Google » montrent de nouveau qu'ils travaillent (un petit cercle qui tourne). Dans la cloche, une notification ouverte passe tout de suite à « lue ».
 - **Profil et réglages.** Chacun peut changer l'adresse avec laquelle il se connecte, depuis son Compte : un courriel
   part à l'ancienne adresse et un autre à la nouvelle, et le changement ne se fait qu'une fois les deux confirmés. Un
@@ -135,7 +138,8 @@ Ces cinq changements sont en construction depuis ce matin. Je vous dirai quand l
   pendant un cours. Les messages à beaucoup de monde restent sans courriel.
 - Votre tableau de bord : la case « Dossiers à valider » compte encore des candidats déjà comptés plus haut. Ce sera
   corrigé ensuite.
-- Les autres boutons : une centaine ne montrent encore rien pendant qu'ils attendent. Ils seront repris un par un.
+- Les autres boutons : il en reste 26 qui ne montrent encore rien pendant qu'ils attendent, surtout dans la salle de
+  cours (15) et chez les candidats (5). Ils seront repris un par un.
 - La page Compte, sur ordinateur, s'étale encore sur toute la largeur de l'écran ; la ville et le fuseau horaire se
   changent à deux endroits différents. Les deux seront corrigés.
 

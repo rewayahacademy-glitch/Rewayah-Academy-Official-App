@@ -364,7 +364,12 @@ class _SectionPraxisEtat extends ConsumerState<SectionPraxis> {
     await _chargerEtat(silencieux: true);
   }
 
+  /// La cle dont la revocation attend le serveur (H11-SUITE : un droit,
+  /// geste sensible, attente visible sur son bouton).
+  String? _revocation;
+
   Future<void> _revoquer(ClePraxis cle) async {
+    if (_revocation != null) return;
     final String? motif = await AppBottomSheet.ouvrir<String>(
       context,
       titre: t.admin.praxis.revoquerTitre,
@@ -378,6 +383,7 @@ class _SectionPraxisEtat extends ConsumerState<SectionPraxis> {
     final String cleRevocation = const Uuid().v4();
     String? message;
     String? erreur;
+    setState(() => _revocation = cle.id);
     try {
       await avecDoubleVerification<bool>(
         context,
@@ -398,6 +404,7 @@ class _SectionPraxisEtat extends ConsumerState<SectionPraxis> {
     if (!mounted) {
       return;
     }
+    _revocation = null;
     setState(() {
       _message = message;
       _erreurReglage = erreur;
@@ -869,6 +876,7 @@ class _SectionPraxisEtat extends ConsumerState<SectionPraxis> {
                   niveau: NiveauAction.destructive,
                   compacte: true,
                   pleineLargeur: false,
+                  enCours: _revocation == c.id,
                   onPress: () => unawaited(_revoquer(c)),
                 ),
         ),
