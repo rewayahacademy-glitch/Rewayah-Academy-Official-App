@@ -12,6 +12,7 @@ import '../../core/communications/libelles_communication_slang.dart';
 import '../../core/domain/enums.dart';
 import '../../core/enseignant/port_absences_periode.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/service_offres.dart';
@@ -49,7 +50,6 @@ import '../revenus_enseignant/revenus_enseignant_page.dart'
     show heuresDuMoisPourProfil, revenusMoisEnCoursProvider;
 import 'accord_publication_profil.dart';
 import 'declaration_choix.dart';
-import 'feuille_fuseau.dart';
 import 'photo_publique.dart';
 
 /// Le nom public de l'enseignant, avec son titre Sayyid ou Sayyida (R18, E16).
@@ -71,6 +71,28 @@ final Provider<String?> nomPublicEnseignantProvider = Provider<String?>((
 /// FUSEAU-IDENTITE-PRO : la cle de la ligne « Fuseau horaire » de la feuille
 /// « Identite professionnelle ».
 const ValueKey<String> cleLigneFuseau = ValueKey<String>('profil-fuseau');
+
+/// « +3 », « +5:30 », « -4 », « +0 » : le decalage sur UTC.
+String decalageCourt(Duration decalage) {
+  final String signe = decalage.isNegative ? '-' : '+';
+  final int minutes = decalage.inMinutes.abs();
+  final int h = minutes ~/ 60;
+  final int m = minutes % 60;
+  return m == 0 ? '$signe$h' : '$signe$h:${m.toString().padLeft(2, '0')}';
+}
+
+/// Le fuseau du profil a afficher : « Riyad · UTC+3 », ou `null` sans
+/// fuseau de profil. Le decalage est celui que le serveur rend
+/// (`mon_horloge`), jamais un calcul du client.
+String? fuseauDuProfilAffiche(MonHorloge? horloge) {
+  final String? fuseau = horloge?.moi?.fuseau;
+  final Duration? decalage = horloge?.moi?.decalage;
+  if (fuseau == null || fuseau.trim().isEmpty || decalage == null) return null;
+  return t.enseignant.profil.fuseauValeur(
+    ville: villeDuFuseauLibelle(fuseau),
+    decalage: decalageCourt(decalage),
+  );
+}
 
 /// `ENS-05` : le Compte de l'enseignant, compose dans le gabarit unique
 /// [PageCompte] (PROFILS P3, pilote et garde-cap du 11/11/2026).
@@ -661,20 +683,6 @@ class _DeclarationState extends ConsumerState<_Declaration> {
   ServiceDeclarationEnseignant get _service =>
       ref.read(serviceDeclarationProvider);
 
-  /// FUSEAU-IDENTITE-PRO : la feuille du fuseau ecrit elle-meme (le refus du
-  /// serveur s'y dit) ; ici, seulement la confirmation.
-  Future<void> _reglerFuseau(String? pays) async {
-    final bool fait = await ouvrirFeuilleFuseau(context, ref, pays: pays);
-    if (fait && mounted) {
-      setState(
-        () => _message = (
-          message: t.enseignant.profil.enregistre,
-          nature: NatureAvis.reussite,
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
@@ -768,12 +776,14 @@ class _DeclarationState extends ConsumerState<_Declaration> {
                       ),
                     ),
             ),
-            // FUSEAU-IDENTITE-PRO : l'enseignant regle lui-meme son fuseau
-            // (`maj_profil_enseignant`, p_timezone). La valeur est celle du
-            // serveur, « Riyad · UTC+3 » ; sans fuseau, « Non renseigne » ; lecture
-            // en echec, « Heure de cet appareil » (les heures retombent sur lui).
-            // Hors ligne, la ligne redevient une lecture (le geste est retire,
-            // jamais grise) ; en ligne, elle ouvre la feuille du fuseau.
+            // FUSEAU-IDENTITE-PRO : la valeur est celle du serveur,
+            // « Riyad · UTC+3 » ; sans fuseau, « Non renseigne » ; lecture en
+            // echec, « Heure de cet appareil » (les heures retombent sur lui).
+            // H12-BIS (18/12/2026) : le fuseau vient de la ville, et la ville
+            // n'a qu'un editeur : en ligne, la ligne ouvre `/ville` (qui ecrit
+            // la ville ET le fuseau, puis revient ici) ; l'ancienne feuille,
+            // qui n'ecrivait que le fuseau, a disparu. Hors ligne, la ligne
+            // redevient une lecture (le geste est retire, jamais grise).
             if (widget.horsLigne)
               LigneRubrique(
                 cle: cleLigneFuseau,
@@ -789,7 +799,8 @@ class _DeclarationState extends ConsumerState<_Declaration> {
                 legende: t.enseignant.profil.fuseauDetail,
                 valeur: valeurFuseau,
                 icone: AppIcons.horloge,
-                onPress: () => unawaited(_reglerFuseau(profil.pays)),
+                onPress: () =>
+                    unawaited(GoRouter.of(context).push<void>(Routes.ville)),
               ),
             LigneRubrique(
               libelle: t.enseignant.profil.plafond,
