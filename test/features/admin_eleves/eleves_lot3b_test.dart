@@ -3,6 +3,8 @@
 // enregistrees) et le volet dans l'adresse (`?volet=<id>`, retour arriere qui
 // le ferme). Donnees de test seulement.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope, Ref;
@@ -21,6 +23,7 @@ import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
+import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/admin_eleves/libelles_eleves.dart';
 import 'package:rewayah_academy/features/admin_eleves/volet_eleve.dart';
@@ -374,6 +377,33 @@ void main() {
       expect(m.eleves.vues, isEmpty);
       expect(_avis(tester), e.vuesListe.retiree(nom: 'Ancienne'));
       expect(find.text(e.vuesListe.vide), findsOneWidget);
+    });
+
+    // H11-TER (regle 9) : retirer une vue est un retrait, on attend le
+    // serveur, l'attente se voit sur la ligne, un second appui ne part pas.
+    testWidgets('« Retirer » attend le serveur : anneau sur la ligne, un seul '
+        'envoi', (tester) async {
+      final _Monte m = await _monter(tester);
+      await m.eleves.enregistrerVue('Ancienne', <String, Object?>{
+        'vue': 'a_placer',
+        'tri': 'nom',
+        'filtre': <String, Object?>{},
+      });
+      m.eleves.retraitEnAttente = Completer<void>();
+      await tester.tap(find.byKey(ElevesPage.cleMesVues));
+      await laisser(tester);
+      final Finder retirer = find.byKey(FeuilleVuesEleves.cleRetirer('vue-1'));
+      expect(find.byKey(LienFleche.cleAttente), findsNothing);
+      await tester.tap(retirer);
+      await tester.pump();
+      expect(find.byKey(LienFleche.cleAttente), findsOneWidget);
+      await tester.tap(retirer);
+      await tester.pump();
+      expect(m.eleves.retraits, 1);
+      m.eleves.retraitEnAttente!.complete();
+      await laisser(tester);
+      expect(find.byKey(LienFleche.cleAttente), findsNothing);
+      expect(_avis(tester), e.vuesListe.retiree(nom: 'Ancienne'));
     });
 
     // Verificateur de #954 : un nom de 60 signes (le plafond du serveur) se

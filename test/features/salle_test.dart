@@ -156,12 +156,21 @@ class FauxGestesSalle implements PortGestesSalle {
   /// Les eleves sortis que la base rendrait.
   List<EleveSorti> sortisRendus = const <EleveSorti>[];
 
+  /// H11-TER : le serveur ne repond pas encore (le geste attend) ou refuse.
+  Completer<void>? appliquerEnAttente;
+  Exception? appliquerEchec;
+
   @override
   Future<void> appliquer(
     String seanceId,
     String eleveId,
     GesteSalle geste,
-  ) async => gestes.add((eleveId, geste));
+  ) async {
+    gestes.add((eleveId, geste));
+    await appliquerEnAttente?.future;
+    final Exception? echec = appliquerEchec;
+    if (echec != null) throw echec;
+  }
 
   /// GESTES-POINTEUR : les recitations demandees au serveur, dans l'ordre
   /// (`null` : « Terminer la recitation »).
@@ -4953,6 +4962,99 @@ void main() {
     }
   }, skip: sautSansCapture);
 
+  // H11-TER (directeur, 18/12/2026, regle 9) : captures R3 d'une commande en
+  // direct refusee. La page est tournee ; la salle ne confirme pas ; la phrase
+  // vraie est en haut de l'ecran. Vraies polices. Sautees sans CAPTURE_DIR.
+  group('H11-TER : captures d une commande de la salle refusee', () {
+    setUpAll(() async {
+      await chargerPolicesDuDepot();
+      await chargerPoliceMadina15();
+    });
+    tearDown(() async {
+      await LocaleSettings.setLocale(AppLocale.fr);
+    });
+
+    for (final (String nom, Size taille, AppLocale langue) cas
+        in <(String, Size, AppLocale)>[
+          ('390-fr', const Size(390, 844), AppLocale.fr),
+          ('1440-fr', const Size(1440, 900), AppLocale.fr),
+          ('1440-ar', const Size(1440, 900), AppLocale.ar),
+        ]) {
+      testWidgets('page tournee puis refusee, ${cas.$1}', (
+        WidgetTester tester,
+      ) async {
+        masquerRubanDebug();
+        await tester.runAsync(() => LocaleSettings.setLocale(cas.$3));
+        tester.view.physicalSize = cas.$2;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final FauxMoteurSalle moteur = FauxMoteurSalle();
+        await _monterSalle(
+          tester,
+          direction: cas.$3 == AppLocale.ar ? TextDirection.rtl : null,
+          surcharges: <Override>[
+            ..._surcharges(
+              video: FauxServiceVideo(acces0: _acces('teacher')),
+              moteur: moteur,
+              preVol: FauxServicePreVol(),
+              role: AppRole.teacher,
+            ),
+            ...surchargesMadina15(page: 293),
+            pageCoranProvider.overrideWith(
+              (Ref _, int n) async => PageCoran(
+                numero: n,
+                versets: <VersetCoran>[
+                  VersetCoran(
+                    sourateNumero: 18,
+                    numero: 1,
+                    texte: 'verset',
+                    pageNumero: n,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+        await moteur.presenterContenu(
+          ContenuPresente(
+            page: 293,
+            sourate: 18,
+            verset: 1,
+            presentePar: 'p1',
+            emisLe: DateTime.now(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'salle-${cas.$1}-1-repos');
+        moteur.presentationEchec = Exception('salle indisponible');
+        final int avant = moteur.contenusPresentesDemandes.length;
+        if (cas.$2.width < 600) {
+          // Au telephone la page se tourne au doigt (constat S-1).
+          for (final double sens in <double>[300, -300]) {
+            if (moteur.contenusPresentesDemandes.length > avant) break;
+            await tester.fling(
+              find.byKey(const ValueKey<String>('glisser-page-salle')),
+              Offset(sens, 0),
+              1500,
+            );
+            await tester.pump(const Duration(milliseconds: 600));
+          }
+        } else {
+          await tester.tap(
+            find.bySemanticsLabel(RegExp(t.salle.seance.pageSuivante)).first,
+          );
+          await tester.pump();
+        }
+        expect(moteur.contenusPresentesDemandes.length, greaterThan(avant));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text(t.salle.gestes.pageEchecTitre), findsOneWidget);
+        await capturerVue(tester, 'salle-${cas.$1}-2-refusee-annulee');
+        await tester.pump(AppMouvement.annonceGesteMaintien);
+        await tester.pumpAndSettle();
+      });
+    }
+  }, skip: sautSansCapture);
+
   // S0 (arbitrage du pilote, 24/10/2026) : la salle de seance montee dans
   // `/salle`, aux trois largeurs, des deux cotes, en clair et en sombre.
   group('S0 : captures de la salle de seance', () {
@@ -6060,6 +6162,250 @@ void main() {
     });
   });
 
+  // H11-TER (directeur, 18/12/2026, regle 9 : « tout geste courant se voit
+  // tout de suite » ; un seul envoi a la fois ; une phrase vraie quand le
+  // serveur ou la salle ne confirme pas) : les commandes en direct de la salle.
+  group(
+    'H11-TER : commandes en direct, un envoi a la fois, la phrase en haut',
+    () {
+      Future<(FauxMoteurSalle, FauxGestesSalle)> monterEleve(
+        WidgetTester tester,
+      ) async {
+        final FauxMoteurSalle moteur = FauxMoteurSalle();
+        final FauxGestesSalle gestes = FauxGestesSalle();
+        await _monterSalle(
+          tester,
+          surcharges: _surcharges(
+            video: FauxServiceVideo(acces0: _acces('teacher')),
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+            role: AppRole.teacher,
+            gestes: gestes,
+          ),
+        );
+        moteur.poser(EtatSalle.connecte);
+        moteur.publier(<ParticipantSalle>[
+          _personne(identite: 't1', role: 'teacher', nom: 'Omar', local: true),
+          _personne(identite: 'e1', role: 'student', nom: 'Yusuf', micro: true),
+        ]);
+        await tester.pumpAndSettle();
+        return (moteur, gestes);
+      }
+
+      testWidgets('couper le micro d un eleve : un second appui pendant '
+          'l envoi ne part pas, puis le refus revient avec sa phrase', (
+        WidgetTester tester,
+      ) async {
+        final (FauxMoteurSalle _, FauxGestesSalle gestes) = await monterEleve(
+          tester,
+        );
+        gestes.appliquerEnAttente = Completer<void>();
+        gestes.appliquerEchec = Exception('serveur video indisponible');
+        final String couper = t.salle.gestes.couperMicro(dePrenom: 'de Yusuf');
+
+        await tester.tap(find.byKey(const ValueKey<String>('gestes-e1')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(couper));
+        await tester.pump();
+        expect(gestes.gestes, hasLength(1));
+
+        // Le serveur n'a pas repondu : un second appui ne part pas.
+        await tester.tap(find.byKey(const ValueKey<String>('gestes-e1')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(couper));
+        await tester.pump();
+        expect(gestes.gestes, hasLength(1));
+        expect(
+          find.text(t.salle.gestes.gesteEchecTitre(prenom: 'Yusuf')),
+          findsNothing,
+        );
+
+        // Le serveur refuse : la phrase vraie, en haut de l'ecran.
+        gestes.appliquerEnAttente!.complete();
+        await tester.pump();
+        await tester.pump();
+        expect(
+          find.text(t.salle.gestes.gesteEchecTitre(prenom: 'Yusuf')),
+          findsOneWidget,
+        );
+        expect(find.text(t.salle.gestes.echec), findsOneWidget);
+        await tester.pump(AppMouvement.annonceGesteMaintien);
+        await tester.pumpAndSettle();
+
+        // Libere : un nouvel essai part (rien n'est reste bloque).
+        gestes.appliquerEnAttente = null;
+        gestes.appliquerEchec = null;
+        await tester.tap(find.byKey(const ValueKey<String>('gestes-e1')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(couper));
+        await tester.pump();
+        expect(gestes.gestes, hasLength(2));
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('ranger le document : un second appui pendant l envoi ne '
+          'part pas ; refus : le document reste, la phrase est en haut', (
+        WidgetTester tester,
+      ) async {
+        tester.view.physicalSize = const Size(1366, 768);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final FauxMoteurSalle moteur = FauxMoteurSalle();
+        await _monterSalle(
+          tester,
+          surcharges: <Override>[
+            ..._surcharges(
+              video: FauxServiceVideo(acces0: _acces('teacher')),
+              moteur: moteur,
+              preVol: FauxServicePreVol(),
+              role: AppRole.teacher,
+            ),
+            ...surchargesMadina15(page: 604),
+          ],
+          groupeId: 'g1',
+        );
+        await moteur.presenterContenu(
+          ContenuPresente(
+            page: 604,
+            sourate: 114,
+            verset: 1,
+            presentePar: 'p1',
+            emisLe: DateTime.now(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final int avant = moteur.contenusPresentesDemandes.length;
+        moteur.presentationEnAttente = Completer<void>();
+        moteur.presentationEchec = Exception('salle indisponible');
+
+        Future<void> ranger() async {
+          await tester.tap(find.byKey(_croixRanger));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(t.salle.partage.fermerConfirmer).last);
+          await tester.pump();
+        }
+
+        await ranger();
+        expect(moteur.contenusPresentesDemandes.length, avant + 1);
+        // Le serveur n'a pas repondu : un second geste ne part pas.
+        if (find.byKey(_croixRanger).evaluate().isNotEmpty) {
+          await ranger();
+        }
+        expect(moteur.contenusPresentesDemandes.length, avant + 1);
+
+        // Refus : le document reste ouvert, la phrase vraie est en haut.
+        moteur.presentationEnAttente!.complete();
+        await tester.pump();
+        await tester.pump();
+        expect(find.byKey(_croixRanger), findsOneWidget);
+        expect(find.text(t.salle.gestes.fermerEchecTitre), findsOneWidget);
+        expect(find.text(t.salle.gestes.fermerEchec), findsOneWidget);
+        await tester.pump(AppMouvement.annonceGesteMaintien);
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('tourner la page de la classe : un second appui pendant '
+          'l envoi ne part pas ; refus : la phrase est en haut', (
+        WidgetTester tester,
+      ) async {
+        tester.view.physicalSize = const Size(1366, 768);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final FauxMoteurSalle moteur = FauxMoteurSalle();
+        await _monterSalle(
+          tester,
+          surcharges: <Override>[
+            ..._surcharges(
+              video: FauxServiceVideo(acces0: _acces('teacher')),
+              moteur: moteur,
+              preVol: FauxServicePreVol(),
+              role: AppRole.teacher,
+            ),
+            ...surchargesMadina15(page: 43),
+            pageCoranProvider.overrideWith(
+              (Ref _, int n) async => PageCoran(
+                numero: n,
+                versets: <VersetCoran>[
+                  VersetCoran(
+                    sourateNumero: 2,
+                    numero: 1,
+                    texte: 'verset',
+                    pageNumero: n,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+        await moteur.presenterContenu(_contenu());
+        await tester.pumpAndSettle();
+        final int avant = moteur.contenusPresentesDemandes.length;
+        moteur.presentationEnAttente = Completer<void>();
+        moteur.presentationEchec = Exception('salle indisponible');
+        final Finder suivante = find
+            .bySemanticsLabel(RegExp(t.salle.seance.pageSuivante))
+            .first;
+
+        await tester.tap(suivante);
+        await tester.pump();
+        await tester.tap(suivante);
+        await tester.pump();
+        expect(moteur.contenusPresentesDemandes.length, avant + 1);
+
+        moteur.presentationEnAttente!.complete();
+        await tester.pump();
+        await tester.pump();
+        expect(find.text(t.salle.gestes.pageEchecTitre), findsOneWidget);
+        expect(find.text(t.salle.gestes.pageEchec), findsOneWidget);
+        await tester.pump(AppMouvement.annonceGesteMaintien);
+        await tester.pumpAndSettle();
+
+        // Libere : la fleche repart (rien n'est reste bloque).
+        moteur.presentationEchec = null;
+        moteur.presentationEnAttente = null;
+        await tester.tap(suivante);
+        await tester.pumpAndSettle();
+        expect(moteur.contenusPresentesDemandes.length, avant + 2);
+      });
+
+      testWidgets('faire reciter : un second appui pendant l envoi ne part '
+          'pas deux fois', (WidgetTester tester) async {
+        final FauxMoteurSalle moteur = FauxMoteurSalle();
+        final _GestesLents gestes = _GestesLents();
+        await _monterSalle(
+          tester,
+          surcharges: _surcharges(
+            video: FauxServiceVideo(acces0: _acces('teacher')),
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+            role: AppRole.teacher,
+            gestes: gestes,
+          ),
+        );
+        moteur.poser(EtatSalle.connecte);
+        moteur.publier(<ParticipantSalle>[
+          _personne(identite: 't1', role: 'teacher', nom: 'Omar', local: true),
+          _personne(identite: 'e1', role: 'student', nom: 'Yusuf', micro: true),
+        ]);
+        await tester.pumpAndSettle();
+        final String reciter = t.salle.gestes.faireReciter(prenom: 'Yusuf');
+        for (int i = 0; i < 2; i++) {
+          await tester.tap(find.byKey(const ValueKey<String>('gestes-e1')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(reciter));
+          await tester.pump();
+        }
+        expect(gestes.appels, 1);
+        gestes.accord.complete(IssueRecitation.ouverte);
+        await tester.pump();
+        await tester.pump();
+        expect(gestes.appels, 1);
+        await tester.pump(AppMouvement.alerteChrono);
+        await tester.pumpAndSettle();
+      });
+    },
+  );
+
   // Directeur, test en production du 26/10/2026 (09:15) : le jeton LiveKit ne
   // porte aucun nom. La salle nomme chacun par l'annuaire de la seance
   // (« Sayyida Amina », « Yasmine »), montre la photo quand elle est connue,
@@ -6871,5 +7217,17 @@ class _PreVolApresEssai extends FauxServicePreVol {
   Future<ResultatPreVol> verifier() {
     essaiFermeAuPreVol.add(pistes.fermee);
     return super.verifier();
+  }
+}
+
+/// H11-TER : « Faire reciter » dont le serveur n'a pas encore repondu.
+class _GestesLents extends FauxGestesSalle {
+  int appels = 0;
+  final Completer<IssueRecitation> accord = Completer<IssueRecitation>();
+
+  @override
+  Future<IssueRecitation> faireReciter(String seanceId, String eleveId) {
+    appels++;
+    return accord.future;
   }
 }

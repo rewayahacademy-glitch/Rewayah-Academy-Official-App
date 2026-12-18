@@ -38,6 +38,7 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/page_compte.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/pays_enseignant.dart' show nomPaysDansLaLangue;
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../code_conduite/code_conduite.dart';
@@ -70,6 +71,9 @@ final Provider<String?> nomPublicEnseignantProvider = Provider<String?>((
 
 /// FUSEAU-IDENTITE-PRO : la cle de la ligne « Fuseau horaire » de la feuille
 /// « Identite professionnelle ».
+/// Cle de la ligne « Pays » (H12-TER).
+const ValueKey<String> cleLignePays = ValueKey<String>('profil-pays');
+
 const ValueKey<String> cleLigneFuseau = ValueKey<String>('profil-fuseau');
 
 /// « +3 », « +5:30 », « -4 », « +0 » : le decalage sur UTC.
@@ -471,8 +475,9 @@ class ProfilEnseignantPage extends ConsumerWidget {
 
   /// Le resume de l'identite professionnelle : le pays, sinon rien.
   static String? _resumeIdentite(ProfilEnseignant profil) {
-    final String? pays = profil.pays?.trim();
-    return pays == null || pays.isEmpty ? null : pays;
+    return nomPaysDansLaLangue(
+      profil.pays?.trim().isEmpty ?? true ? null : profil.pays!.trim(),
+    );
   }
 }
 
@@ -608,9 +613,9 @@ class _DeclarationState extends ConsumerState<_Declaration> {
 
   /// H12 (directeur, 18/12/2026 : « les etats de chargement partout ») : la
   /// ligne dont la valeur part au serveur, designee par le titre de sa feuille
-  /// (`modifierPays` ou `modifierLangues`), ou `null`.
+  /// (`modifierLangues`), ou `null`.
   /// Pendant l'ecriture, sa valeur montre sa forme d'attente, et un second
-  /// appui sur l'une des deux lignes ne fait rien (`_editer` sort tout de
+  /// appui sur la ligne ne fait rien (`_editer` sort tout de
   /// suite) : aucun second envoi, et la ligne n'est jamais grisee.
   String? _enEcriture;
 
@@ -690,9 +695,6 @@ class _DeclarationState extends ConsumerState<_Declaration> {
     // FUSEAU-IDENTITE-PRO (garde-cap, 12/11/2026) : le fuseau du profil, lu
     // par `mon_horloge` (sans repli sur Paris), jamais par `mon_fuseau`.
     final AsyncValue<MonHorloge?> horloge = ref.watch(monHorlogeProvider);
-    final AsyncValue<String?> fuseau = horloge.whenData(
-      (MonHorloge? h) => h?.moi?.fuseau,
-    );
     // FUSEAU-IDENTITE-PRO : la valeur du serveur, « Riyad · UTC+3 » ; sans
     // fuseau, « Non renseigne » ; lecture en echec, « Heure de cet appareil »
     // (les heures retombent alors sur lui).
@@ -721,32 +723,34 @@ class _DeclarationState extends ConsumerState<_Declaration> {
         GroupeReglages(
           titre: t.enseignant.profil.identite,
           lignes: <LigneRubrique>[
-            LigneRubrique(
-              libelle: t.enseignant.profil.pays,
-              valeur: _enEcriture == t.enseignant.profil.modifierPays
-                  ? null
-                  : profil.pays ?? t.enseignant.profil.nonRenseigne,
-              marque: _enEcriture == t.enseignant.profil.modifierPays
-                  ? _attente('pays')
-                  : null,
-              icone: AppIcons.foyer,
-              // Un bouton qui ne peut pas aboutir n'est pas rendu : hors
-              // ligne, la ligne redevient une lecture et la phrase l'explique.
-              onPress: widget.horsLigne
-                  ? null
-                  : () => unawaited(
-                      _editer<String>(
-                        titre: t.enseignant.profil.modifierPays,
-                        // Le fuseau deja lu preselectionne le pays ; tant
-                        // qu'il n'est pas la, la liste reste dans son ordre.
-                        feuille: () => FeuillePays(
-                          paysDeclare: profil.pays,
-                          fuseau: fuseau.value,
-                        ),
-                        ecrire: (String pays) => _service.declarer(pays: pays),
-                      ),
-                    ),
-            ),
+            // H12-TER (18/12/2026) : le pays est une lecture, celle du pays
+            // de la ville (`/ville` ecrit la ville, le fuseau et le pays ; la
+            // feuille « Pays » est supprimee, un seul editeur). Le nom est
+            // ecrit en toutes lettres dans la langue de l'ecran, jamais le
+            // code ; en ligne la ligne ouvre `/ville`, hors ligne elle est une
+            // lecture sans geste (jamais grisee).
+            // Deux branches, comme la ligne Fuseau : hors ligne, la ligne
+            // n'a pas de geste du tout (regle `bouton-grise`).
+            if (widget.horsLigne)
+              LigneRubrique(
+                cle: cleLignePays,
+                libelle: t.enseignant.profil.pays,
+                valeur:
+                    nomPaysDansLaLangue(profil.pays) ??
+                    t.enseignant.profil.nonRenseigne,
+                icone: AppIcons.foyer,
+              )
+            else
+              LigneRubrique(
+                cle: cleLignePays,
+                libelle: t.enseignant.profil.pays,
+                valeur:
+                    nomPaysDansLaLangue(profil.pays) ??
+                    t.enseignant.profil.nonRenseigne,
+                icone: AppIcons.foyer,
+                onPress: () =>
+                    unawaited(GoRouter.of(context).push<void>(Routes.ville)),
+              ),
             LigneRubrique(
               libelle: t.enseignant.profil.langues,
               valeur: _enEcriture == t.enseignant.profil.modifierLangues

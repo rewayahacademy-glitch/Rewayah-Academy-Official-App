@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/pause_seance/port_pause_seance.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
 import 'package:rewayah_academy/features/salle/avant_salle.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart';
@@ -36,6 +37,18 @@ class _FauxSon implements SonDeTest {
   Future<void> jouer() async {
     joues++;
     if (echec) throw StateError('pas de sortie');
+  }
+}
+
+/// H11-TER : un bip dont la fin se fait attendre.
+class _SonLent implements SonDeTest {
+  int joues = 0;
+  final Completer<void> fin = Completer<void>();
+
+  @override
+  Future<void> jouer() {
+    joues++;
+    return fin.future;
   }
 }
 
@@ -270,6 +283,26 @@ void main() {
       );
       expect(find.text(t.avantSalle.sonEchec), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('H11-TER : « Ecouter un son » montre son attente tant que le '
+        'bip joue, et un second appui ne le rejoue pas', (
+      WidgetTester tester,
+    ) async {
+      final _SonLent son = _SonLent();
+      await _monter(tester, essai: FauxEssaiMateriel(), son: son);
+      final Finder lien = find.byKey(const ValueKey<String>('avant-salle-son'));
+      expect(find.byKey(LienFleche.cleAttente), findsNothing);
+      await _toucher(tester, lien);
+      expect(son.joues, 1);
+      expect(find.byKey(LienFleche.cleAttente), findsOneWidget);
+      await _toucher(tester, lien);
+      expect(son.joues, 1);
+      son.fin.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(LienFleche.cleAttente), findsNothing);
+      expect(find.text(t.avantSalle.sonJoue), findsOneWidget);
     });
 
     testWidgets('pendant l entree : ni interrupteur, ni son (rien a regler)', (

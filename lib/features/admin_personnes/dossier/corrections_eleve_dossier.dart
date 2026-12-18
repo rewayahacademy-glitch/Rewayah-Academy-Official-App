@@ -671,7 +671,10 @@ class _EtatRelancer extends ConsumerState<RelancerFamille> {
             libelle: widget.libelle ?? k.relancer,
             fleche: false,
             alignerEnDebut: true,
-            onPress: _enCours ? null : _relancer,
+            // H11-TER : l'attente se voit (l'anneau prend la place du
+            // libelle d'avant), un seul envoi.
+            enCours: _enCours,
+            onPress: _relancer,
           ),
         if (phrase != null)
           Text(phrase, key: RelancerFamille.clePhrase, style: muet),
