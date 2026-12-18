@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/appairage/service_appairage.dart';
 import '../../../core/domain/enums.dart';
-import '../../../core/fluidite/bascule_anticipee.dart';
+import '../../../core/fluidite/action_anticipee.dart';
 import '../../../core/foyer/selection_eleve.dart';
 import '../../../core/i18n/elision.dart';
 import '../../../core/i18n/strings.g.dart';

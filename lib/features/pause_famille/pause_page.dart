@@ -13,7 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/calendrier/libelles_calendrier.dart';
 import '../../core/calendrier/port_calendrier.dart';
-import '../../core/fluidite/bascule_anticipee.dart';
+import '../../core/fluidite/action_anticipee.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';

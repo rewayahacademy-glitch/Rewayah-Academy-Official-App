@@ -247,6 +247,7 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
             libelle: _vue == VueDemandes.uneParUne
                 ? t.cy.suite
                 : t.cy.suiteCreneaux,
+            enCours: _suiteEnCours,
             onPress: () {
               if (!_suiteEnCours) unawaited(_lireSuite(curseur));
             },
@@ -557,6 +558,7 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
         // WHATSAPP-LISTES : capacite et reseau lus dans le build.
         whatsapp: whatsappDansLesListes(ref),
         inconnues: _prisesInconnues,
+        prisesEnCours: _prisesEnCours,
         onVerifier: (LigneDemandeCreneau l) {
           setState(() => _prisesInconnues.remove(l.id));
           _relire();
@@ -845,8 +847,14 @@ class _TableFile extends StatelessWidget {
     required this.onGeste,
     required this.inconnues,
     required this.onVerifier,
+    this.prisesEnCours = const <String>{},
     this.whatsapp = false,
   });
+
+  /// H11-SUITE : les demandes dont la prise en charge attend le serveur. Leur
+  /// ligne montre l'anneau dans la colonne « Prise en charge » et n'offre plus
+  /// « Prendre en charge » : une seule demande part.
+  final Set<String> prisesEnCours;
 
   /// WHATSAPP-LISTES : vrai quand « Ecrire sur WhatsApp » se propose.
   final bool whatsapp;
@@ -966,6 +974,20 @@ class _TableFile extends StatelessWidget {
               ? '${_etat(l)} ${t.cy.detail.inconnu}'
               : _etat(l),
           rendu: (BuildContext c, LigneDemandeCreneau l) {
+            if (prisesEnCours.contains(l.id)) {
+              return Row(
+                key: ValueKey<String>('cy-prise-attente-${l.id}'),
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const SizedBox.square(
+                    dimension: AppSpacing.lg,
+                    child: AttenteVivante(encre: null, taille: AppSpacing.lg),
+                  ),
+                  Ecart.hXs,
+                  Flexible(child: Text(k.priseEnvoi)),
+                ],
+              );
+            }
             if (!inconnues.contains(l.id)) return Text(_etat(l));
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1010,7 +1032,9 @@ class _TableFile extends StatelessWidget {
               icone: AppIcons.dossiers,
               onChoix: () => unawaited(onGeste(l, 'dossier')),
             ),
-          if (l.etat == EtatCycle.aTraiter && l.peut('prendre_en_charge'))
+          if (l.etat == EtatCycle.aTraiter &&
+              l.peut('prendre_en_charge') &&
+              !prisesEnCours.contains(l.id))
             EntreeAction(
               libelle: a.prendre,
               icone: AppIcons.personne,

@@ -9863,6 +9863,7 @@
         "colonneReponse": "إجابتكم",
         "statutOuverte": "بلا إجابة",
         "statutRepondue": "تمت الإجابة",
+        "statutEnvoi": "جارٍ إرسال الإجابة إلى Praxis",
         "statutTransmise": "نُقلت إلى الشخص",
         "actions": "إجراءات السؤال",
         "actionRepondre": "الإجابة على Praxis",
@@ -23135,6 +23136,7 @@
         "other": "\u2068{n}\u2069 يوم"
       },
       "priseParLe": "\u2068{nom}\u2069، يوم \u2068{date}\u2069",
+      "priseEnvoi": "جارٍ إرسال التكفّل بالطلب",
       "aucunCreneau": "لم يُختر أي موعد",
       "attenteDepassee": "تجاوز الانتظار الحد المحدد (\u2068{heures}\u2069 س)",
       "reponseAcceptee": "قبلت الأسرة الموعد المقترح.",

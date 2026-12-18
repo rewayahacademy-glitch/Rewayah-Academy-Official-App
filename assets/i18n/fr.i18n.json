@@ -7968,6 +7968,7 @@
         "colonneReponse": "Votre réponse",
         "statutOuverte": "Sans réponse",
         "statutRepondue": "Répondue",
+        "statutEnvoi": "Réponse en cours d'envoi à Praxis",
         "statutTransmise": "Transmise à la personne",
         "actions": "Actions de la question",
         "actionRepondre": "Répondre à Praxis",
@@ -21947,6 +21948,7 @@
         "other": "{n} j"
       },
       "priseParLe": "{nom}, le {date}",
+      "priseEnvoi": "Prise en charge en cours d'envoi",
       "aucunCreneau": "Aucun créneau choisi",
       "attenteDepassee": "Attend depuis plus de {heures} heures",
       "reponseAcceptee": "La famille a accepté le créneau proposé.",

@@ -7875,6 +7875,7 @@
         "colonneReponse": "Your answer",
         "statutOuverte": "Unanswered",
         "statutRepondue": "Answered",
+        "statutEnvoi": "Sending the reply to Praxis",
         "statutTransmise": "Passed on to the person",
         "actions": "Question actions",
         "actionRepondre": "Answer Praxis",
@@ -21959,6 +21960,7 @@
         "other": "{n} d"
       },
       "priseParLe": "{nom}, on {date}",
+      "priseEnvoi": "Taking it on: waiting for the server",
       "aucunCreneau": "No slot chosen",
       "attenteDepassee": "Waiting for more than {heures} hours",
       "reponseAcceptee": "The family accepted the proposed slot.",

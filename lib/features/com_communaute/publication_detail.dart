@@ -25,7 +25,6 @@ import '../../core/communications/moderation.dart';
 import '../../core/communications/port_brouillons.dart';
 import '../../core/communications/port_elements_enregistres.dart';
 import '../../core/fluidite/action_anticipee.dart';
-import '../../core/fluidite/bascule_anticipee.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
