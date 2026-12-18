@@ -2423,6 +2423,8 @@ class _Traductions$installer$en extends Traductions$installer$fr {
 	@override String get installee => 'Done: Rewayah is on your home screen. Open it from its icon.';
 	@override String get refusee => 'The app is not installed. You can do it at any time from your browser menu: "Install app".';
 	@override String get ouverte => 'Rewayah is installed on this phone: you are in the app.';
+	@override String get lien => 'Install the app on this phone';
+	@override String get lienTablette => 'Install the app on this tablet';
 	@override late final _Traductions$installer$ios$en ios = _Traductions$installer$ios$en._(_root);
 	@override late final _Traductions$installer$iosAutre$en iosAutre = _Traductions$installer$iosAutre$en._(_root);
 	@override late final _Traductions$installer$menu$en menu = _Traductions$installer$menu$en._(_root);
@@ -52626,6 +52628,8 @@ extension on TraductionsEn {
 			'installer.installee' => 'Done: Rewayah is on your home screen. Open it from its icon.',
 			'installer.refusee' => 'The app is not installed. You can do it at any time from your browser menu: "Install app".',
 			'installer.ouverte' => 'Rewayah is installed on this phone: you are in the app.',
+			'installer.lien' => 'Install the app on this phone',
+			'installer.lienTablette' => 'Install the app on this tablet',
 			'installer.ios.phrase' => 'On iPhone and iPad, Rewayah is added from Safari, in four steps.',
 			'installer.ios.etape1' => '1. Tap Share',
 			'installer.ios.etape1Detail' => 'The square with an arrow pointing up, at the bottom of the screen. On a recent iPhone, it is in the three-dot menu next to the address.',
@@ -52986,10 +52990,10 @@ extension on TraductionsEn {
 			'calendrier.dates.notification.conflit.generale' => 'A session is no longer under a closure but cannot be restored: the teacher took another class at the same time. Free them, the session will be restored the following night.',
 			'calendrier.dates.notification.conflit.avecNom' => ({required Object classe, required Object jour, required Object heure, required Object enseignant}) => 'The session of class ${classe}, on ${jour} at ${heure} (Makkah time), is no longer under a closure but cannot be restored: ${enseignant} has another class at the same time. Free the teacher, the session will be restored the following night.',
 			'calendrier.dates.notification.conflit.sansNom' => ({required Object classe, required Object jour, required Object heure}) => 'The session of class ${classe}, on ${jour} at ${heure} (Makkah time), is no longer under a closure but cannot be restored: the teacher has another class at the same time. Free them, the session will be restored the following night.',
-			'calendrier.dates.notification.conflit.rappelGenerale' => 'Reminder: a session that is no longer under a closure still cannot be restored: the teacher has another class at the same time. Free them to restore it.',
-			'calendrier.dates.notification.conflit.rappelAvecNom' => ({required Object classe, required Object jour, required Object heure, required Object enseignant}) => 'Reminder: the session of class ${classe}, on ${jour} at ${heure} (Makkah time), still cannot be restored: ${enseignant} has another class at the same time. Free the teacher to restore it.',
 			_ => null,
 		} ?? switch (path) {
+			'calendrier.dates.notification.conflit.rappelGenerale' => 'Reminder: a session that is no longer under a closure still cannot be restored: the teacher has another class at the same time. Free them to restore it.',
+			'calendrier.dates.notification.conflit.rappelAvecNom' => ({required Object classe, required Object jour, required Object heure, required Object enseignant}) => 'Reminder: the session of class ${classe}, on ${jour} at ${heure} (Makkah time), still cannot be restored: ${enseignant} has another class at the same time. Free the teacher to restore it.',
 			'calendrier.dates.notification.conflit.rappelSansNom' => ({required Object classe, required Object jour, required Object heure}) => 'Reminder: the session of class ${classe}, on ${jour} at ${heure} (Makkah time), still cannot be restored: the teacher has another class at the same time. Free them to restore it.',
 			'calendrier.dates.notification.quandLocal' => ({required Object local, required Object mecque}) => '${local} (${mecque}, Makkah time)',
 			'calendrier.dates.notification.quandMecque' => ({required Object jour, required Object heure}) => '${jour} at ${heure}, Makkah time',
@@ -53500,10 +53504,10 @@ extension on TraductionsEn {
 			'whatsapp.modeles.crochets' => 'A bracket must hold two forms separated by "/".',
 			'whatsapp.modeles.noms.bienvenue' => 'Welcome',
 			'whatsapp.modeles.noms.manqueDossier' => 'Missing from the file',
-			'whatsapp.modeles.noms.classeAttribuee' => 'Class assigned',
-			'whatsapp.modeles.noms.premierCours' => 'First class reminder',
 			_ => null,
 		} ?? switch (path) {
+			'whatsapp.modeles.noms.classeAttribuee' => 'Class assigned',
+			'whatsapp.modeles.noms.premierCours' => 'First class reminder',
 			'whatsapp.modeles.noms.absence' => 'Absence from a session',
 			'whatsapp.modeles.noms.paiementAttendu' => 'Payment due, before suspension',
 			'whatsapp.modeles.noms.paiementSuspendu' => 'Payment due, access suspended',
@@ -54014,10 +54018,10 @@ extension on TraductionsEn {
 			'ge.codes.regle_refusee' => 'A server rule refuses this action. Nothing changed.',
 			'ge.codes.classe_complete' => 'This class is full: choose another slot.',
 			'ge.codes.placement_impossible' => 'This student cannot join this class. Choose another slot.',
-			'ge.codes.creneaux_invalides' => 'This slot cannot be read: it needs as many days as the request, and a time from 0 to 23.',
-			'ge.codes.creneau_identique' => 'This is the slot the family already asked for: choose another one.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.creneaux_invalides' => 'This slot cannot be read: it needs as many days as the request, and a time from 0 to 23.',
+			'ge.codes.creneau_identique' => 'This is the slot the family already asked for: choose another one.',
 			'ge.codes.aucun_enseignant' => 'No teacher is free for this slot: choose another one.',
 			'ge.codes.creneau_complet' => 'This slot has no place left: choose another one.',
 			'ge.codes.aucun_horaire_ouvert' => 'No slot is open for this student in the showcase: nothing was sent to the family.',
@@ -54528,10 +54532,10 @@ extension on TraductionsEn {
 			'ge.eleves.rechercheAide' => 'Name, email or phone',
 			'ge.eleves.parFamille' => 'By family',
 			'ge.eleves.col.situation' => 'Situation',
-			'ge.eleves.col.eleve' => 'Student',
-			'ge.eleves.col.famille' => 'Family',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.col.eleve' => 'Student',
+			'ge.eleves.col.famille' => 'Family',
 			'ge.eleves.col.classe' => 'Class',
 			'ge.eleves.col.etat' => 'Status',
 			'ge.eleves.col.entree' => 'Joined',
@@ -55042,10 +55046,10 @@ extension on TraductionsEn {
 			'nomsDoubles.autreNom' => 'A different name',
 			'nomsDoubles.autreNomDetail' => 'For a relative who does not have your family name.',
 			'nomsDoubles.champNom' => ({required Object prenom}) => '${prenom}\'s family name',
-			'nomsDoubles.questionLien' => ({required Object prenom}) => 'Your relationship with ${prenom}',
-			'nomsDoubles.lienAide' => 'For another relative in your care, choose "Other" and specify the relationship. It appears in the family\'s file.',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.questionLien' => ({required Object prenom}) => 'Your relationship with ${prenom}',
+			'nomsDoubles.lienAide' => 'For another relative in your care, choose "Other" and specify the relationship. It appears in the family\'s file.',
 			'nomsDoubles.lienParent' => 'Parent',
 			'nomsDoubles.lienGrandParent' => 'Grandparent',
 			'nomsDoubles.lienOncleTante' => 'Uncle or aunt',
@@ -55556,10 +55560,10 @@ extension on TraductionsEn {
 			'avantSalle.tu.cameraRefusee' => 'Your browser refuses access to the camera. Allow it in the site settings (the icon to the left of the address), then try again. The microphone works.',
 			'avantSalle.tu.microParlez' => 'Speak: the bar moves if your microphone hears you.',
 			'avantSalle.tu.horsLigne' => 'You are offline. The room cannot open on this device until the connection is back.',
-			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'You can test your camera and microphone. The room opens 5 minutes before; the session starts in ${duree}.',
-			'avantSalle.tu.heureInconnue' => 'The server time cannot be read right now. You can ask to enter: the room lets you in if it is open.',
 			_ => null,
 		} ?? switch (path) {
+			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'You can test your camera and microphone. The room opens 5 minutes before; the session starts in ${duree}.',
+			'avantSalle.tu.heureInconnue' => 'The server time cannot be read right now. You can ask to enter: the room lets you in if it is open.',
 			'avantSalle.tu.conseils.calme' => 'Sit in a quiet place, away from the television and household noise.',
 			'avantSalle.tu.conseils.ecouteurs' => 'With headphones, you hear the teacher better, and the class hears no echo.',
 			'avantSalle.tu.conseils.eau' => 'Keep a glass of water nearby: reciting for a long time tires the voice.',

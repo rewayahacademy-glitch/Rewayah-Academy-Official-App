@@ -4540,6 +4540,12 @@ class Traductions$installer$fr {
 	/// fr: 'Rewayah est installée sur ce téléphone : vous êtes dans l'application.'
 	String get ouverte => 'Rewayah est installée sur ce téléphone : vous êtes dans l\'application.';
 
+	/// fr: 'Installer l'application sur ce téléphone'
+	String get lien => 'Installer l\'application sur ce téléphone';
+
+	/// fr: 'Installer l'application sur cette tablette'
+	String get lienTablette => 'Installer l\'application sur cette tablette';
+
 	late final Traductions$installer$ios$fr ios = Traductions$installer$ios$fr.internal(_root);
 	late final Traductions$installer$iosAutre$fr iosAutre = Traductions$installer$iosAutre$fr.internal(_root);
 	late final Traductions$installer$menu$fr menu = Traductions$installer$menu$fr.internal(_root);
@@ -89459,6 +89465,8 @@ extension on Traductions {
 			'installer.installee' => 'C\'est fait : Rewayah est sur votre écran d\'accueil. Ouvrez-la depuis son icône.',
 			'installer.refusee' => 'L\'installation n\'est pas faite. Vous pouvez la reprendre à tout moment par le menu de votre navigateur : « Installer l\'application ».',
 			'installer.ouverte' => 'Rewayah est installée sur ce téléphone : vous êtes dans l\'application.',
+			'installer.lien' => 'Installer l\'application sur ce téléphone',
+			'installer.lienTablette' => 'Installer l\'application sur cette tablette',
 			'installer.ios.phrase' => 'Sur iPhone et iPad, Rewayah s\'ajoute depuis Safari, en quatre gestes.',
 			'installer.ios.etape1' => '1. Touchez Partager',
 			'installer.ios.etape1Detail' => 'Le carré avec une flèche vers le haut, en bas de l\'écran. Sur un iPhone récent, il est dans le menu aux trois points, à côté de l\'adresse.',
@@ -89819,10 +89827,10 @@ extension on Traductions {
 			'calendrier.dates.notification.conflit.generale' => 'Une séance n\'est plus sous une fermeture mais ne peut pas être rétablie : l\'enseignant a pris un autre cours à la même heure. Libérez-le, la séance sera rétablie la nuit suivante.',
 			'calendrier.dates.notification.conflit.avecNom' => ({required Object classe, required Object jour, required Object heure, required Object enseignant}) => 'La séance de la classe ${classe}, le ${jour} à ${heure} (heure de La Mecque), n\'est plus sous une fermeture mais ne peut pas être rétablie : ${enseignant} a un autre cours à la même heure. Libérez l\'enseignant, la séance sera rétablie la nuit suivante.',
 			'calendrier.dates.notification.conflit.sansNom' => ({required Object classe, required Object jour, required Object heure}) => 'La séance de la classe ${classe}, le ${jour} à ${heure} (heure de La Mecque), n\'est plus sous une fermeture mais ne peut pas être rétablie : l\'enseignant a un autre cours à la même heure. Libérez-le, la séance sera rétablie la nuit suivante.',
-			'calendrier.dates.notification.conflit.rappelGenerale' => 'Rappel : une séance qui n\'est plus sous une fermeture ne peut toujours pas être rétablie : l\'enseignant a un autre cours à la même heure. Libérez-le pour la rétablir.',
-			'calendrier.dates.notification.conflit.rappelAvecNom' => ({required Object classe, required Object jour, required Object heure, required Object enseignant}) => 'Rappel : la séance de la classe ${classe}, le ${jour} à ${heure} (heure de La Mecque), ne peut toujours pas être rétablie : ${enseignant} a un autre cours à la même heure. Libérez l\'enseignant pour la rétablir.',
 			_ => null,
 		} ?? switch (path) {
+			'calendrier.dates.notification.conflit.rappelGenerale' => 'Rappel : une séance qui n\'est plus sous une fermeture ne peut toujours pas être rétablie : l\'enseignant a un autre cours à la même heure. Libérez-le pour la rétablir.',
+			'calendrier.dates.notification.conflit.rappelAvecNom' => ({required Object classe, required Object jour, required Object heure, required Object enseignant}) => 'Rappel : la séance de la classe ${classe}, le ${jour} à ${heure} (heure de La Mecque), ne peut toujours pas être rétablie : ${enseignant} a un autre cours à la même heure. Libérez l\'enseignant pour la rétablir.',
 			'calendrier.dates.notification.conflit.rappelSansNom' => ({required Object classe, required Object jour, required Object heure}) => 'Rappel : la séance de la classe ${classe}, le ${jour} à ${heure} (heure de La Mecque), ne peut toujours pas être rétablie : l\'enseignant a un autre cours à la même heure. Libérez-le pour la rétablir.',
 			'calendrier.dates.notification.quandLocal' => ({required Object local, required Object mecque}) => '${local} (${mecque}, heure de La Mecque)',
 			'calendrier.dates.notification.quandMecque' => ({required Object jour, required Object heure}) => '${jour} à ${heure}, heure de La Mecque',
@@ -90333,10 +90341,10 @@ extension on Traductions {
 			'whatsapp.modeles.crochets' => 'Un crochet doit contenir deux formes séparées par « / ».',
 			'whatsapp.modeles.noms.bienvenue' => 'Bienvenue',
 			'whatsapp.modeles.noms.manqueDossier' => 'Il manque au dossier',
-			'whatsapp.modeles.noms.classeAttribuee' => 'Classe attribuée',
-			'whatsapp.modeles.noms.premierCours' => 'Rappel du premier cours',
 			_ => null,
 		} ?? switch (path) {
+			'whatsapp.modeles.noms.classeAttribuee' => 'Classe attribuée',
+			'whatsapp.modeles.noms.premierCours' => 'Rappel du premier cours',
 			'whatsapp.modeles.noms.absence' => 'Absence à une séance',
 			'whatsapp.modeles.noms.paiementAttendu' => 'Paiement attendu, avant la suspension',
 			'whatsapp.modeles.noms.paiementSuspendu' => 'Paiement attendu, accès suspendu',
@@ -90847,10 +90855,10 @@ extension on Traductions {
 			'ge.codes.regle_refusee' => 'Une règle du serveur refuse ce geste. Rien n\'a changé.',
 			'ge.codes.classe_complete' => 'Cette classe est complète : choisissez un autre créneau.',
 			'ge.codes.placement_impossible' => 'Cet élève ne peut pas entrer dans cette classe. Choisissez un autre créneau.',
-			'ge.codes.creneaux_invalides' => 'Ce créneau ne se lit pas : il faut autant de jours que dans la demande, et une heure de 0 à 23.',
-			'ge.codes.creneau_identique' => 'C\'est le créneau que la famille a déjà demandé : choisissez-en un autre.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.creneaux_invalides' => 'Ce créneau ne se lit pas : il faut autant de jours que dans la demande, et une heure de 0 à 23.',
+			'ge.codes.creneau_identique' => 'C\'est le créneau que la famille a déjà demandé : choisissez-en un autre.',
 			'ge.codes.aucun_enseignant' => 'Aucun enseignant n\'est libre sur ce créneau : choisissez-en un autre.',
 			'ge.codes.creneau_complet' => 'Ce créneau n\'a plus de place : choisissez-en un autre.',
 			'ge.codes.aucun_horaire_ouvert' => 'Aucun créneau n’est ouvert pour cet élève dans la vitrine : rien n’a été envoyé à la famille.',
@@ -91361,10 +91369,10 @@ extension on Traductions {
 			'ge.eleves.rechercheAide' => 'Nom, e-mail ou téléphone',
 			'ge.eleves.parFamille' => 'Par famille',
 			'ge.eleves.col.situation' => 'Situation',
-			'ge.eleves.col.eleve' => 'Élève',
-			'ge.eleves.col.famille' => 'Famille',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.col.eleve' => 'Élève',
+			'ge.eleves.col.famille' => 'Famille',
 			'ge.eleves.col.classe' => 'Classe',
 			'ge.eleves.col.etat' => 'État',
 			'ge.eleves.col.entree' => 'Entrée',
@@ -91875,10 +91883,10 @@ extension on Traductions {
 			'nomsDoubles.autreNom' => 'Un autre nom',
 			'nomsDoubles.autreNomDetail' => 'Pour un proche qui ne porte pas votre nom de famille.',
 			'nomsDoubles.champNom' => ({required Object prenom}) => 'Nom de famille pour ${prenom}',
-			'nomsDoubles.questionLien' => ({required Object prenom}) => 'Votre lien avec ${prenom}',
-			'nomsDoubles.lienAide' => 'Pour un autre proche dont vous avez la charge, choisissez « Autre » et précisez le lien. Il apparaît dans le dossier de la famille.',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.questionLien' => ({required Object prenom}) => 'Votre lien avec ${prenom}',
+			'nomsDoubles.lienAide' => 'Pour un autre proche dont vous avez la charge, choisissez « Autre » et précisez le lien. Il apparaît dans le dossier de la famille.',
 			'nomsDoubles.lienParent' => 'Parent',
 			'nomsDoubles.lienGrandParent' => 'Grand-parent',
 			'nomsDoubles.lienOncleTante' => 'Oncle ou tante',
@@ -92389,10 +92397,10 @@ extension on Traductions {
 			'avantSalle.tu.cameraRefusee' => 'Le navigateur refuse l\'accès à la caméra. Autorise-la dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessaie. Le micro fonctionne.',
 			'avantSalle.tu.microParlez' => 'Parle : la barre bouge si ton micro t\'entend.',
 			'avantSalle.tu.horsLigne' => 'Tu es hors ligne. La salle ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.',
-			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'Tu peux essayer ta caméra et ton micro. La salle ouvre 5 minutes avant ; la séance commence dans ${duree}.',
-			'avantSalle.tu.heureInconnue' => 'L\'heure du serveur ne se lit pas pour le moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte.',
 			_ => null,
 		} ?? switch (path) {
+			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'Tu peux essayer ta caméra et ton micro. La salle ouvre 5 minutes avant ; la séance commence dans ${duree}.',
+			'avantSalle.tu.heureInconnue' => 'L\'heure du serveur ne se lit pas pour le moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte.',
 			'avantSalle.tu.conseils.calme' => 'Installe-toi dans un endroit calme, loin de la télévision et des bruits de la maison.',
 			'avantSalle.tu.conseils.ecouteurs' => 'Avec des écouteurs, tu entends mieux l\'enseignant, et la classe n\'entend pas d\'écho.',
 			'avantSalle.tu.conseils.eau' => 'Garde un verre d\'eau près de toi : réciter longtemps fatigue la voix.',

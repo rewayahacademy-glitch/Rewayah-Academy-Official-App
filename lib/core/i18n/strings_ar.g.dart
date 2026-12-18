@@ -2380,6 +2380,8 @@ class _Traductions$installer$ar extends Traductions$installer$fr {
 	@override String get installee => 'تم: رواية على شاشتك الرئيسية. افتحها من أيقونتها.';
 	@override String get refusee => 'لم يتم التثبيت. يمكنك إعادته في أي وقت من قائمة متصفحك: «تثبيت التطبيق».';
 	@override String get ouverte => 'رواية مثبّتة على هذا الهاتف: أنت داخل التطبيق.';
+	@override String get lien => 'ثبّت التطبيق على هذا الهاتف';
+	@override String get lienTablette => 'ثبّت التطبيق على هذا الجهاز اللوحي';
 	@override late final _Traductions$installer$ios$ar ios = _Traductions$installer$ios$ar._(_root);
 	@override late final _Traductions$installer$iosAutre$ar iosAutre = _Traductions$installer$iosAutre$ar._(_root);
 	@override late final _Traductions$installer$menu$ar menu = _Traductions$installer$menu$ar._(_root);
@@ -53736,6 +53738,8 @@ extension on TraductionsAr {
 			'installer.installee' => 'تم: رواية على شاشتك الرئيسية. افتحها من أيقونتها.',
 			'installer.refusee' => 'لم يتم التثبيت. يمكنك إعادته في أي وقت من قائمة متصفحك: «تثبيت التطبيق».',
 			'installer.ouverte' => 'رواية مثبّتة على هذا الهاتف: أنت داخل التطبيق.',
+			'installer.lien' => 'ثبّت التطبيق على هذا الهاتف',
+			'installer.lienTablette' => 'ثبّت التطبيق على هذا الجهاز اللوحي',
 			'installer.ios.phrase' => 'على iPhone وiPad، تُضاف رواية من Safari في أربع خطوات.',
 			'installer.ios.etape1' => '1. المس «مشاركة»',
 			'installer.ios.etape1Detail' => 'المربع مع سهم إلى الأعلى، أسفل الشاشة. في iPhone حديث، تجده في قائمة النقاط الثلاث بجانب العنوان.',
@@ -54230,10 +54234,10 @@ extension on TraductionsAr {
 			'motifs.ajoutEleve.attente' => 'الخروج من قائمة الانتظار',
 			'motifs.ajoutEleve.transfert' => 'النقل من فصل آخر',
 			'motifs.ajoutEleve.famille' => 'طلب الأسرة',
-			'motifs.retraitEleve.famille' => 'طلب الأسرة',
-			'motifs.retraitEleve.transfert' => 'النقل إلى فصل آخر',
 			_ => null,
 		} ?? switch (path) {
+			'motifs.retraitEleve.famille' => 'طلب الأسرة',
+			'motifs.retraitEleve.transfert' => 'النقل إلى فصل آخر',
 			'motifs.retraitEleve.ecartNiveau' => 'فارق مستوى دائم',
 			'motifs.retraitEleve.finInscription' => 'انتهاء التسجيل',
 			'motifs.clotureClasse.finCycle' => 'نهاية مرحلة الفصل',
@@ -54744,10 +54748,10 @@ extension on TraductionsAr {
 			'whatsapp.modeles.crochets' => 'يجب أن يحوي المعقوف صيغتين بينهما «/».',
 			'whatsapp.modeles.noms.bienvenue' => 'الترحيب',
 			'whatsapp.modeles.noms.manqueDossier' => 'نقص في الملف',
-			'whatsapp.modeles.noms.classeAttribuee' => 'تخصيص الفصل',
-			'whatsapp.modeles.noms.premierCours' => 'تذكير بأول حصة',
 			_ => null,
 		} ?? switch (path) {
+			'whatsapp.modeles.noms.classeAttribuee' => 'تخصيص الفصل',
+			'whatsapp.modeles.noms.premierCours' => 'تذكير بأول حصة',
 			'whatsapp.modeles.noms.absence' => 'غياب عن حصة',
 			'whatsapp.modeles.noms.paiementAttendu' => 'دفع منتظر قبل التعليق',
 			'whatsapp.modeles.noms.paiementSuspendu' => 'دفع منتظر بعد التعليق',
@@ -55258,10 +55262,10 @@ extension on TraductionsAr {
 			'ge.codes.regle_refusee' => 'قاعدة في الخادم ترفض هذا الإجراء. لم يتغيّر شيء.',
 			'ge.codes.classe_complete' => 'هذا الفصل مكتمل: اختر موعدًا آخر.',
 			'ge.codes.placement_impossible' => 'لا يمكن إلحاق هذا الطالب بهذا الفصل. اختر موعدًا آخر.',
-			'ge.codes.creneaux_invalides' => 'لا يُقرأ هذا الموعد: يلزم عدد أيام الطلب نفسه، وساعة من 0 إلى 23.',
-			'ge.codes.creneau_identique' => 'هذا هو الموعد الذي طلبته الأسرة: اختر موعدًا آخر.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.creneaux_invalides' => 'لا يُقرأ هذا الموعد: يلزم عدد أيام الطلب نفسه، وساعة من 0 إلى 23.',
+			'ge.codes.creneau_identique' => 'هذا هو الموعد الذي طلبته الأسرة: اختر موعدًا آخر.',
 			'ge.codes.aucun_enseignant' => 'لا معلم متاح في هذا الموعد: اختر موعدًا آخر.',
 			'ge.codes.creneau_complet' => 'لم يبق مقعد في هذا الموعد: اختر موعدًا آخر.',
 			'ge.codes.aucun_horaire_ouvert' => 'لا موعد مفتوح لهذا الطالب في الواجهة: لم يُرسل شيء إلى الأسرة.',
@@ -55772,10 +55776,10 @@ extension on TraductionsAr {
 			'ge.eleves.rechercheAide' => 'الاسم أو البريد أو الهاتف',
 			'ge.eleves.parFamille' => 'حسب العائلة',
 			'ge.eleves.col.situation' => 'الوضع',
-			'ge.eleves.col.eleve' => 'الطالب',
-			'ge.eleves.col.famille' => 'العائلة',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.col.eleve' => 'الطالب',
+			'ge.eleves.col.famille' => 'العائلة',
 			'ge.eleves.col.classe' => 'الفصل',
 			'ge.eleves.col.etat' => 'الحالة',
 			'ge.eleves.col.entree' => 'الدخول',
@@ -56286,10 +56290,10 @@ extension on TraductionsAr {
 			'nomsDoubles.autreNom' => 'اسم آخر',
 			'nomsDoubles.autreNomDetail' => 'لقريب لا يحمل اسم عائلتك.',
 			'nomsDoubles.champNom' => ({required Object prenom}) => 'اسم عائلة ⁨${prenom}⁩',
-			'nomsDoubles.questionLien' => ({required Object prenom}) => 'صلتك بـ ⁨${prenom}⁩',
-			'nomsDoubles.lienAide' => 'لقريب آخر في رعايتك، اختر «أخرى» وحدّد الصلة. تظهر في ملف العائلة.',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.questionLien' => ({required Object prenom}) => 'صلتك بـ ⁨${prenom}⁩',
+			'nomsDoubles.lienAide' => 'لقريب آخر في رعايتك، اختر «أخرى» وحدّد الصلة. تظهر في ملف العائلة.',
 			'nomsDoubles.lienParent' => 'والد أو والدة',
 			'nomsDoubles.lienGrandParent' => 'جد أو جدة',
 			'nomsDoubles.lienOncleTante' => 'عم أو عمة أو خال أو خالة',
@@ -56800,10 +56804,10 @@ extension on TraductionsAr {
 			'avantSalle.tu.cameraRefusee' => 'يرفض المتصفح الوصول إلى الكاميرا. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة. الميكروفون يعمل.',
 			'avantSalle.tu.microParlez' => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.',
 			'avantSalle.tu.horsLigne' => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.',
-			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ الحصة بعد ⁨${duree}⁩.',
-			'avantSalle.tu.heureInconnue' => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.',
 			_ => null,
 		} ?? switch (path) {
+			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ الحصة بعد ⁨${duree}⁩.',
+			'avantSalle.tu.heureInconnue' => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.',
 			'avantSalle.tu.conseils.calme' => 'اجلس في مكان هادئ، بعيدًا عن التلفاز وضجيج البيت.',
 			'avantSalle.tu.conseils.ecouteurs' => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الصف أي صدى.',
 			'avantSalle.tu.conseils.eau' => 'احتفظ بكوب ماء بقربك: التلاوة الطويلة تُتعب الصوت.',
