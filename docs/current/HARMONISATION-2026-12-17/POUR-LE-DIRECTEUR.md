@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 11 h 15 (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 11 h 30 (heure de Paris).
 
 ---
 
@@ -32,7 +32,10 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 - **Tableau de bord.** Il devrait être plus fluide, sans les petits traits qui clignotaient. Les informations montrées
   deux fois sont retirées : la phrase du haut ne répète plus un nombre, les boutons en double ont disparu, et
   « Demandes à trancher » et « Élèves à placer » montrent enfin les mêmes nombres que leurs pages (avant, deux cases
-  affichaient un nombre faux).
+  affichaient un nombre faux). Depuis 11 h 20, la case « Dossiers à valider » a disparu : elle comptait des candidats
+  déjà montrés dans « Le parcours des candidats » (plus de 400 lignes, aucune qui n'y soit déjà). Leurs pièces
+  d'identité restent dans « Pièce d'identité à valider ». Dans la barre de gauche, le nombre à côté de « Élèves et
+  familles » est maintenant celui de la case « Élèves à placer ».
 - **Les boutons qui attendent.** Presque tous les boutons de l'application (269 sur 309) montrent maintenant qu'ils
   travaillent, et un second appui ne fait rien. Les interrupteurs bougent tout de suite quand on les touche, et
   reviennent en arrière avec une phrase claire si le serveur refuse.
@@ -102,6 +105,8 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
    et que « Lire la suite » ouvre l'explication entière.
 9. **Votre tableau de bord**, au téléphone et à l'ordinateur : chaque nombre ne doit apparaître qu'une fois, et en
    touchant « Demandes à trancher » ou « Élèves à placer », vous devez retrouver le même nombre sur la page qui s'ouvre.
+   La case « Dossiers à valider » ne doit plus apparaître. Dans la barre de gauche, le nombre à côté de « Élèves et
+   familles » doit être le même que celui de la case « Élèves à placer ».
 10. **Les factures d'un compte de test à 0 $** : dans Compte, puis Paiements, le mois de décembre ne doit plus être
    « à payer ».
 11. **Les réglages de la paie** : Réglages, puis « Paie des enseignants ». Vous devez y lire 45, 70, 10 et 15 minutes.
@@ -189,8 +194,6 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   pour les candidats qui remplissent leur dossier sur ordinateur ; la question des notifications posée au bon moment
   (première classe d'un enseignant, première classe d'un enfant) ; une ligne « notifications sur ce téléphone » dans
   le Compte. Tout cela est en vérification.
-- Votre tableau de bord : la case « Dossiers à valider » compte encore des candidats déjà comptés plus haut. Ce sera
-  corrigé ensuite.
 - Les autres boutons : il en reste 26 qui ne montrent encore rien pendant qu'ils attendent, surtout dans la salle de
   cours (15) et chez les candidats (5). Ils seront repris un par un.
 - La page Compte, sur ordinateur, s'étale encore sur toute la largeur de l'écran ; la ville et le fuseau horaire se
