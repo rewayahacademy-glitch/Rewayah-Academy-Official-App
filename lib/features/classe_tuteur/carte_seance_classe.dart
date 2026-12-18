@@ -66,8 +66,10 @@ import 'rejoindre_avec_eleve.dart';
     droite: null,
     ton: TonEtat.accent,
   ),
+  // ELV-2-BIS : sous « Annulée », le motif ecrit sur la seance quand le
+  // serveur le rend ; sinon la phrase d'avant.
   EtatSeanceFamille.annulee || EtatSeanceFamille.annuleeTardive => (
-    gauche: affichage.ligneEtat,
+    gauche: affichage.raisonAnnulation ?? affichage.ligneEtat,
     droite: null,
     ton: TonEtat.alerte,
   ),
@@ -533,7 +535,7 @@ class _Bandeau extends StatelessWidget {
             ),
             if (annulee) ...<Widget>[
               Ecart.vSm,
-              LigneRaisonSeance(raison: gauche),
+              LigneRaisonSeance(raison: gauche, repliable: true),
             ],
           ],
         ),

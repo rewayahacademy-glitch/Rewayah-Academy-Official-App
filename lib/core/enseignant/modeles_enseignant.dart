@@ -17,6 +17,7 @@ import '../coran/service_coran.dart' show PositionLecture;
 import '../domain/enums.dart';
 import '../planning/service_planning.dart' show Creneau, numeroDeSeance;
 import '../presence/service_presence.dart' show EtatPresence;
+import '../seance_annulee/motif_annulation.dart';
 
 /// Une seance telle que l'enseignant la lit : **une ligne par seance**.
 ///
@@ -48,6 +49,7 @@ class SeanceEnseignant {
     this.cahierSemaineDepose = false,
     this.numero,
     this.groupeGenre,
+    this.motifAnnulation,
   });
 
   /// Lit une ligne de `cours_du_moment_mes_classes()` dont la seance n'existe
@@ -107,11 +109,21 @@ class SeanceEnseignant {
             (json['prayer_pause_minutes'] as num?)?.toInt() ?? 0,
         numero: numeroDeSeance(json['seance_numero']),
         groupeGenre: GenreClasse.depuisSql(json['groupe_genre']),
+        // ELV-2-BIS : le motif d'une seance annulee, lu des que la vue le
+        // porte (20261220400000), nul avant.
+        motifAnnulation: MotifAnnulation.depuis(
+          texte: json['motif_annulation'],
+          code: json['motif_annulation_code'],
+        ),
       );
 
   /// Le genre de la classe (`groupe_genre`, P6-AGE-GENRE-CLASSE) ; `null` :
   /// seance hors classe ou vue pas encore a jour, rien ne s'affiche.
   final GenreClasse? groupeGenre;
+
+  /// ELV-2-BIS : pourquoi la seance est annulee, quand le serveur le dit ;
+  /// `null` pour une seance qui n'est pas annulee, ou sans motif.
+  final MotifAnnulation? motifAnnulation;
 
   /// Le rang de la seance dans sa classe (« Seance 14 »), calcule par le
   /// serveur (`seance_numero`) ; `null` : rien ne s'affiche.

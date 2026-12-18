@@ -8,6 +8,7 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart' show nomFuseauClasse;
@@ -60,6 +61,7 @@ class AffichageSeance {
     this.numero,
     this.classePublic,
     this.classeGenre,
+    this.motifAnnulation,
   });
 
   /// Calcule l'affichage de [seance] a [maintenantServeurUtc].
@@ -120,6 +122,7 @@ class AffichageSeance {
       numero: seance.numero,
       classePublic: seance.classePublic,
       classeGenre: seance.classeGenre,
+      motifAnnulation: seance.motifAnnulation,
       debutUtc: seance.debutUtc,
       horlogeFoyer: foyer,
       horlogeClasse: classe,
@@ -184,6 +187,18 @@ class AffichageSeance {
 
   /// Ce que dit la classe d'elle-meme (« Filles », « Adultes »), ou `null`.
   String? get publicClasse => libellePublicClasseSql(classePublic, classeGenre);
+
+  /// ELV-2-BIS : le motif de l'annulation rendu par le serveur.
+  final MotifAnnulation? motifAnnulation;
+
+  /// ELV-2-BIS : pourquoi la seance annulee n'a pas lieu, pour la famille,
+  /// quand le serveur le dit ; `null` pour une seance qui n'est pas annulee
+  /// ou sans motif (l'ecran garde sa phrase).
+  String? get raisonAnnulation =>
+      etat == EtatSeanceFamille.annulee ||
+          etat == EtatSeanceFamille.annuleeTardive
+      ? motifAnnulation?.phrase(pour: LecteurMotif.famille)
+      : null;
 
   /// L'etat de la seance (K2).
   final EtatSeanceFamille etat;
@@ -437,6 +452,9 @@ class BlocSeance extends StatelessWidget {
   /// Le rang « Seance 14 » (tests).
   static const Key numeroKey = ValueKey<String>('bloc-seance-numero');
 
+  /// ELV-2-BIS : la ligne qui dit pourquoi la seance est annulee.
+  static const Key motifKey = ValueKey<String>('bloc-seance-motif');
+
   /// Ce qu'il faut afficher.
   final AffichageSeance affichage;
 
@@ -529,6 +547,12 @@ class BlocSeance extends StatelessWidget {
       ],
       Ecart.vLg,
       ligneEtat,
+      // ELV-2-BIS : le motif ecrit sur la seance annulee, resume puis
+      // « Lire la suite » quand il est long (regle 7).
+      if (affichage.raisonAnnulation case final String raison) ...<Widget>[
+        Ecart.vSm,
+        LigneRaisonSeance(key: motifKey, raison: raison, repliable: true),
+      ],
       if (affichage.aRecharger && onRecharger != null) ...<Widget>[
         Ecart.vSm,
         Align(

@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
+import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/presence/retard_en_direct.dart';
@@ -23,6 +24,7 @@ import 'package:rewayah_academy/core/regles/service_regles.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/billet_salle.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/seance_annulee/motif_annulation.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_groupe/concierge_seance.dart';
@@ -367,6 +369,67 @@ void main() {
     });
   });
 
+  // ELV-2-BIS, captures : CAPTURE_DIR=docs/current/captures/E2E/elv2-salle-attente
+  // ; le cours annule du jour dit le motif ecrit par la direction (resume,
+  // « Lire la suite »), 390, 1280 et 1440, francais et arabe.
+  group('ELV-2-BIS captures', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+    for (final Size taille in <Size>[
+      const Size(390, 1600),
+      const Size(1280, 1000),
+      const Size(1440, 1000),
+    ]) {
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        final String nom =
+            'enseignant_annulee_${taille.width.toInt()}_${langue.languageCode}';
+        testWidgets(nom, (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          fixerVueCapture(tester, taille, 1);
+          addTearDown(tester.view.reset);
+          final SeanceEnseignant base = _anNour(statut: StatutSeance.annulee);
+          await tester.pumpWidget(
+            hoteCapture(
+              const JourneePage(),
+              surcharges: _surcharges(
+                enseignant: FauxServiceEnseignant()
+                  ..groupesRendus = DonneesEnseignantDemo.groupes()
+                  ..seancesRendues = <SeanceEnseignant>[
+                    SeanceEnseignant(
+                      id: base.id,
+                      debut: base.debut,
+                      fin: base.fin,
+                      statut: base.statut,
+                      nbParticipants: base.nbParticipants,
+                      cahierDepose: base.cahierDepose,
+                      groupeId: base.groupeId,
+                      groupeLibelle: base.groupeLibelle,
+                      motifAnnulation: const MotifAnnulation(
+                        code: CodeMotifAnnulation.classeFermee,
+                        texte:
+                            'Les élèves de cette classe rejoignent la classe '
+                            'du mardi à 18 h, avec le même enseignant, dès '
+                            'la semaine prochaine. Les familles ont reçu un '
+                            'message avec le nouvel horaire et le lien de '
+                            'la nouvelle classe.',
+                      ),
+                    ),
+                  ],
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey<String>('journee-cours-annule-motif')),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+          debugPrint('PNG ${await capturer(tester, nom)}');
+        });
+      }
+    }
+  });
+
   // H14-C, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/h14-liens
   // flutter test --no-pub test/features/journee_test.dart
   //   --plain-name 'captures H14-C'
@@ -439,6 +502,79 @@ void main() {
         findsOneWidget,
       );
       expect(tester.widget<AppCard>(carte).surface, isNotNull);
+    });
+
+    // ELV-2-BIS (pilote, 18/12/2026) : le motif ecrit sur la seance (H18-BIS)
+    // se lit sous « Annulée » ; un motif long se resume, « Lire la suite ».
+    testWidgets('ELV-2-BIS : le motif de la direction, resume puis « Lire '
+        'la suite »', (WidgetTester tester) async {
+      final SeanceEnseignant base = _anNour(statut: StatutSeance.annulee);
+      final String long = List<String>.filled(
+        12,
+        'La classe change de jour et d heure pour la nouvelle annee.',
+      ).join(' ');
+      await _ouvrir(
+        tester,
+        enseignant: FauxServiceEnseignant()
+          ..groupesRendus = DonneesEnseignantDemo.groupes()
+          ..seancesRendues = <SeanceEnseignant>[
+            SeanceEnseignant(
+              id: base.id,
+              debut: base.debut,
+              fin: base.fin,
+              statut: base.statut,
+              nbParticipants: base.nbParticipants,
+              cahierDepose: base.cahierDepose,
+              groupeId: base.groupeId,
+              groupeLibelle: base.groupeLibelle,
+              motifAnnulation: MotifAnnulation(texte: long),
+            ),
+          ],
+      );
+      final Finder motif = find.byKey(
+        const ValueKey<String>('journee-cours-annule-motif'),
+      );
+      expect(motif, findsOneWidget);
+      expect(
+        find.descendant(of: motif, matching: find.text(isolerSens(long))),
+        findsOneWidget,
+      );
+      expect(find.text(t.etat.motifNonCommunique), findsNothing);
+      expect(
+        find.descendant(
+          of: motif,
+          matching: find.text(t.commun.texteLong.lireLaSuite),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ELV-2-BIS : un code connu se traduit (acces suspendu)', (
+      WidgetTester tester,
+    ) async {
+      final SeanceEnseignant base = _anNour(statut: StatutSeance.annulee);
+      await _ouvrir(
+        tester,
+        enseignant: FauxServiceEnseignant()
+          ..groupesRendus = DonneesEnseignantDemo.groupes()
+          ..seancesRendues = <SeanceEnseignant>[
+            SeanceEnseignant(
+              id: base.id,
+              debut: base.debut,
+              fin: base.fin,
+              statut: base.statut,
+              nbParticipants: base.nbParticipants,
+              cahierDepose: base.cahierDepose,
+              groupeId: base.groupeId,
+              groupeLibelle: base.groupeLibelle,
+              motifAnnulation: const MotifAnnulation(
+                code: CodeMotifAnnulation.accesSuspendu,
+              ),
+            ),
+          ],
+      );
+      expect(find.text(t.etat.motifs.accesSuspenduEnseignant), findsOneWidget);
+      expect(find.text(t.etat.motifNonCommunique), findsNothing);
     });
 
     // SALLE-CORR-3 (releve VERIF-CORR-2) : la carte nomme sa Classe et y mene.

@@ -329,7 +329,15 @@
     "motifNonCommunique": "Reason not given",
     "aucunRemplacantTrouve": "No replacement found",
     "seanceNonFacturee": "session not billed",
-    "raisonEtSuite": "{raison} · {suite}"
+    "raisonEtSuite": "{raison} · {suite}",
+    "motifs": {
+      "accesSuspenduEnseignant": "No student in the class could enter (access suspended): no replacement and no postponement.",
+      "accesSuspenduFamille": "Access to this class was suspended: no replacement and no postponement.",
+      "accesSuspenduEnfant": "Access to this class was closed: there was no lesson. Your guardian can manage access.",
+      "aucunEleve": "The class had no students: no replacement and no postponement.",
+      "classeFermee": "The class is closed.",
+      "classeFermeeAvec": "The class is closed: {motif}"
+    }
   },
   "destructif": {
     "irreversible": "This action cannot be undone.",
@@ -343,7 +351,8 @@
       "enseignantBientotTutoie": "Your teacher will be here soon.",
       "elevesPasEncore": "Your students are not in class yet",
       "observation": "You are observing the session.",
-      "observationDetail": "Your microphone and camera stay off."
+      "observationDetail": "Your microphone and camera stay off.",
+      "remplacantArriveTutoie": "A replacement is arriving: stay in the room."
     },
     "scenePause": {
       "titre": "The class is on a break",
@@ -6281,7 +6290,7 @@
         "genreContexte": "A class of children aged 6 to 13 can be mixed, with a male or female teacher. From age 14, a class of children is not mixed. A class of adults is mixed only by a setting of the management. Students already registered do not change.",
         "consequence": "The upcoming sessions of this slot are cancelled, never deleted; families and the teacher are notified. Past sessions do not change.",
         "motif": "Reason",
-        "motifAide": "It is kept with the cancelled sessions and in the log.",
+        "motifAide": "The teacher and the families read it with the cancelled sessions; it is also kept in the log.",
         "envoyerModifier": "Save the slot",
         "envoyerRetirer": "Remove the slot",
         "envoyerGenre": "Save the gender",

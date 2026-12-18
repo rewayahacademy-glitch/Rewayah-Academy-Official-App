@@ -11,6 +11,7 @@ import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import 'status_pill.dart';
+import 'texte_tout_lire.dart';
 
 /// Les deux etats de seance qu'un coup d'oeil doit reconnaitre, partout ou
 /// une seance apparait (ON-AIR-1, ANNUL-VIS-1, demande du directeur du
@@ -358,15 +359,28 @@ class TexteHeureSeance extends StatelessWidget {
 ///
 /// Rien n'est invente : [raison] et [suite] viennent de la donnee, une
 /// [suite] nulle ne laisse aucune trace.
+///
+/// ELV-2-BIS (18/12/2026) : la raison peut etre le motif ecrit par la
+/// direction, jusqu'a 300 signes. [repliable] : un texte long se resume puis
+/// se tronque (regle 7 du directeur) : trois lignes, puis « Lire la suite »,
+/// qui le deplie sur place ([TexteToutLire]) ; un texte court reste tel quel.
 class LigneRaisonSeance extends StatelessWidget {
   /// Cree la ligne.
-  const LigneRaisonSeance({required this.raison, super.key, this.suite});
+  const LigneRaisonSeance({
+    required this.raison,
+    super.key,
+    this.suite,
+    this.repliable = false,
+  });
 
   /// Pourquoi la seance n'a pas lieu.
   final String raison;
 
   /// Ce qui suit, ou `null` quand on ne le sait pas.
   final String? suite;
+
+  /// Vrai quand [raison] peut etre longue (le motif de la direction).
+  final bool repliable;
 
   @override
   Widget build(BuildContext context) {
@@ -375,11 +389,12 @@ class LigneRaisonSeance extends StatelessWidget {
     final String texte = apres == null || apres.isEmpty
         ? raison
         : t.etat.raisonEtSuite(raison: raison, suite: apres);
-    return Text(
-      texte,
-      style: palette.inkMuted.applyTo(
-        Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
-      ),
+    final TextStyle style = palette.inkMuted.applyTo(
+      Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
     );
+    if (repliable) {
+      return TexteToutLire(texte, style: style, lireLaSuite: true);
+    }
+    return Text(texte, style: style);
   }
 }

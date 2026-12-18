@@ -18,6 +18,8 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/pause_seance/port_pause_seance.dart'
     show MotifPause, PauseSeance, StatutPause;
+import '../../core/salle_attente/port_salle_attente.dart';
+import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
@@ -33,6 +35,7 @@ import '../../core/widgets/cadre_visage.dart';
 import '../../core/widgets/grille_visages.dart';
 import '../../core/widgets/porte_lumiere.dart';
 import '../../core/widgets/scene_attente.dart';
+import '../admin_planning/feuille_nouvelle_date.dart' show quandSeanceReportee;
 import '../salle_seance/media_salle.dart';
 import 'scene_pause.dart';
 import 'vue_salle.dart';
@@ -59,7 +62,17 @@ class SceneClasse extends StatelessWidget {
     this.apresLaFin = false,
     this.actionApresFin,
     this.pause,
+    this.attente,
   });
+
+  /// ELV-2-BIS (pilote, 18/12/2026) : l'etat d'attente de la seance, tel que
+  /// le serveur le rend (`salle_etat_attente`), lu pour l'eleve et pour le
+  /// tuteur qui observe tant que personne d'autre n'est la. La pancarte et la
+  /// scene d'attente disent ce qui se passe vraiment (un remplacant recherche,
+  /// un remplacant qui arrive, la seance reportee ou annulee et pourquoi) ;
+  /// `null` (lecture pas encore faite, en echec, autre role) : la phrase
+  /// d'avant.
+  final EtatAttenteSalle? attente;
 
   /// L17 : la pause de la seance, telle que le serveur la rend. Quand elle
   /// est EN COURS, la scene de la classe cede la place a la scene de la pause
@@ -268,6 +281,7 @@ class SceneClasse extends StatelessWidget {
         pancarte: fond && !apresLaFin,
         construireSeul: (GlobalKey cle, {required bool premier}) => _Seul(
           role: vue.role,
+          attente: attente,
           eleveInterrompu: eleveInterrompu,
           apresLaFin: apresLaFin,
           attendu: attendu,
@@ -614,6 +628,7 @@ class _CadreParticipantEtat extends ConsumerState<_CadreParticipant> {
 class _Seul extends StatelessWidget {
   const _Seul({
     required this.role,
+    this.attente,
     this.eleveInterrompu = false,
     this.apresLaFin = false,
     this.attendu,
@@ -640,6 +655,9 @@ class _Seul extends StatelessWidget {
 
   /// SALLE-1D (F01) : la seance est finie ; la scene ne dit plus qui on attend.
   final bool apresLaFin;
+
+  /// ELV-2-BIS : l'etat d'attente servi ([SceneClasse.attente]).
+  final EtatAttenteSalle? attente;
 
   /// AGE-SALLE : un enfant est tutoye.
   final bool tutoie;
@@ -811,11 +829,93 @@ class _Seul extends StatelessWidget {
     return (PraxisPancarte.largeurMinimale, reduit);
   }
 
+  /// ELV-2-BIS : le titre et la phrase de la scene quand la seance n'aura pas
+  /// lieu comme prevu (reportee, annulee) ; `null` : la phrase de l'attente.
+  (String, String)? _phraseServie(EtatAttenteSalle? lue) {
+    switch (lue?.situation) {
+      case SituationAttente.reportee:
+        final DateTime? nouvelle = lue?.nouvelleDebut;
+        return (
+          t.snt.salle.reporteeTitre,
+          nouvelle == null
+              ? t.snt.salle.reportee
+              : t.h18.notifications.fixeeQuand(
+                  quand: quandSeanceReportee(nouvelle),
+                ),
+        );
+      case SituationAttente.annulee:
+        return (
+          t.salle.refusAnnulee,
+          phraseMotifAnnulation(
+            lue?.motif,
+            pour: tutoie ? LecteurMotif.enfant : LecteurMotif.famille,
+          ),
+        );
+      case SituationAttente.attenteTitulaire ||
+          SituationAttente.remplacantCherche ||
+          SituationAttente.remplacantArrive ||
+          SituationAttente.terminee ||
+          null:
+        return null;
+    }
+  }
+
+  /// ELV-2-BIS : la pancarte de Praxis selon l'etat servi ; `null` : celle
+  /// d'avant (attente du titulaire, seance finie, rien de lu). Aucune
+  /// promesse de delai : le serveur n'en rend aucun.
+  (String, String?)? _pancarteServie(
+    EtatAttenteSalle? lue, {
+    required bool premier,
+  }) {
+    final SituationAttente? situation = lue?.situation;
+    if (situation == null) return null;
+    final String? phrase = switch (situation) {
+      SituationAttente.remplacantCherche =>
+        t.h18.notifications.titulaireEnRetardFoyer,
+      SituationAttente.remplacantArrive =>
+        role == RoleSalle.tuteurObservateur
+            ? t.h18.notifications.remplacantArriveFoyer
+            : tutoie
+            ? t.salle.pancarte.remplacantArriveTutoie
+            : t.notifications.evenements.remplacantArrive,
+      SituationAttente.reportee =>
+        lue?.nouvelleDebut == null
+            ? t.h18.famille.titre
+            : t.h18.famille.titreFixee,
+      SituationAttente.annulee => t.tuteur.accueil.motifAnnulee,
+      SituationAttente.attenteTitulaire || SituationAttente.terminee => null,
+    };
+    if (phrase == null) return null;
+    if (role == RoleSalle.tuteurObservateur) {
+      return (phrase, t.salle.pancarte.observationDetail);
+    }
+    // « Premier arrive » ne se dit qu'en attendant un enseignant.
+    final bool attendUnEnseignant =
+        situation == SituationAttente.remplacantCherche ||
+        situation == SituationAttente.remplacantArrive;
+    if (premier && attendUnEnseignant) {
+      return (
+        tutoie
+            ? t.salle.pancarte.premierArriveTutoie
+            : t.salle.pancarte.premierArrive,
+        phrase,
+      );
+    }
+    return (phrase, null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final String? nom = attendu?.trim();
+    // ELV-2-BIS : l'etat servi ne vaut que pour l'eleve et le tuteur qui
+    // observe, et seulement avant la fin prevue.
+    final EtatAttenteSalle? lue =
+        apresLaFin ||
+            (role != RoleSalle.eleve && role != RoleSalle.tuteurObservateur)
+        ? null
+        : attente;
 
     // Qui manque depend de qui attend. Apres la fin prevue, plus personne
     // n'est attendu : la fin se dit, et le cahier de transmission attend
@@ -833,40 +933,55 @@ class _Seul extends StatelessWidget {
               t.salle.apresFin.detailEleve,
             ),
           }
-        : switch (role) {
-            RoleSalle.eleve => (
-              nom == null || nom.isEmpty
-                  ? (tutoie
+        : _phraseServie(lue) ??
+              switch (role) {
+                // ELV-2-BIS : un remplacant est recherche ou arrive : l'eleve
+                // attend un enseignant, plus forcement celui de la classe (le
+                // titre ne le nomme plus).
+                RoleSalle.eleve
+                    when lue?.situation == SituationAttente.remplacantCherche ||
+                        lue?.situation == SituationAttente.remplacantArrive =>
+                  (
+                    tutoie
                         ? t.salle.seulEnseignantTutoie
-                        : t.salle.seulEnseignant)
-                  : t.salle.attenteDe(
-                      deNom: deDevant(nom, cle: 'salle.attenteDe'),
-                    ),
-              tutoie
-                  ? t.salle.seulEnseignantDetailTutoie
-                  : t.salle.seulEnseignantDetail,
-            ),
-            RoleSalle.enseignant when eleveInterrompu => (
-              t.salle.seulEleveInterrompu,
-              t.salle.seulEleveInterrompuDetail,
-            ),
-            RoleSalle.enseignant => (
-              t.salle.seulEleve,
-              t.salle.seulEleveDetail,
-            ),
-            RoleSalle.candidat || RoleSalle.intervieweur => (
-              t.salle.seulEntretien,
-              t.salle.seulEntretienDetail,
-            ),
-            RoleSalle.tuteurObservateur ||
-            RoleSalle.controleur ||
-            RoleSalle.administrateurIncognito ||
-            RoleSalle.administrateurVisible ||
-            RoleSalle.inconnu => (
-              t.salle.seulObservation,
-              t.salle.seulObservationDetail,
-            ),
-          };
+                        : t.salle.seulEnseignant,
+                    tutoie
+                        ? t.salle.seulEnseignantDetailTutoie
+                        : t.salle.seulEnseignantDetail,
+                  ),
+                RoleSalle.eleve => (
+                  nom == null || nom.isEmpty
+                      ? (tutoie
+                            ? t.salle.seulEnseignantTutoie
+                            : t.salle.seulEnseignant)
+                      : t.salle.attenteDe(
+                          deNom: deDevant(nom, cle: 'salle.attenteDe'),
+                        ),
+                  tutoie
+                      ? t.salle.seulEnseignantDetailTutoie
+                      : t.salle.seulEnseignantDetail,
+                ),
+                RoleSalle.enseignant when eleveInterrompu => (
+                  t.salle.seulEleveInterrompu,
+                  t.salle.seulEleveInterrompuDetail,
+                ),
+                RoleSalle.enseignant => (
+                  t.salle.seulEleve,
+                  t.salle.seulEleveDetail,
+                ),
+                RoleSalle.candidat || RoleSalle.intervieweur => (
+                  t.salle.seulEntretien,
+                  t.salle.seulEntretienDetail,
+                ),
+                RoleSalle.tuteurObservateur ||
+                RoleSalle.controleur ||
+                RoleSalle.administrateurIncognito ||
+                RoleSalle.administrateurVisible ||
+                RoleSalle.inconnu => (
+                  t.salle.seulObservation,
+                  t.salle.seulObservationDetail,
+                ),
+              };
 
     // PRAXIS-PANCARTE (directeur, 11/12/2026) : la phrase de la pancarte,
     // celle de la spec de la salle (§6). Chaque phrase dit seulement ce que
@@ -877,34 +992,38 @@ class _Seul extends StatelessWidget {
     // n'apprendrait rien (arbitrage du lot, 11/12/2026).
     final (String, String?)? texteDePancarte = !pancarte || apresLaFin
         ? null
-        : switch (role) {
-            RoleSalle.eleve when premier => (
-              tutoie
-                  ? t.salle.pancarte.premierArriveTutoie
-                  : t.salle.pancarte.premierArrive,
-              tutoie
-                  ? t.salle.pancarte.enseignantBientotTutoie
-                  : t.salle.pancarte.enseignantBientot,
-            ),
-            RoleSalle.eleve => (
-              tutoie
-                  ? t.salle.pancarte.enseignantBientotTutoie
-                  : t.salle.pancarte.enseignantBientot,
-              null,
-            ),
-            RoleSalle.enseignant when eleveInterrompu => null,
-            RoleSalle.enseignant => (t.salle.pancarte.elevesPasEncore, null),
-            RoleSalle.tuteurObservateur => (
-              t.salle.pancarte.observation,
-              t.salle.pancarte.observationDetail,
-            ),
-            RoleSalle.candidat ||
-            RoleSalle.intervieweur ||
-            RoleSalle.controleur ||
-            RoleSalle.administrateurIncognito ||
-            RoleSalle.administrateurVisible ||
-            RoleSalle.inconnu => null,
-          };
+        : _pancarteServie(lue, premier: premier) ??
+              switch (role) {
+                RoleSalle.eleve when premier => (
+                  tutoie
+                      ? t.salle.pancarte.premierArriveTutoie
+                      : t.salle.pancarte.premierArrive,
+                  tutoie
+                      ? t.salle.pancarte.enseignantBientotTutoie
+                      : t.salle.pancarte.enseignantBientot,
+                ),
+                RoleSalle.eleve => (
+                  tutoie
+                      ? t.salle.pancarte.enseignantBientotTutoie
+                      : t.salle.pancarte.enseignantBientot,
+                  null,
+                ),
+                RoleSalle.enseignant when eleveInterrompu => null,
+                RoleSalle.enseignant => (
+                  t.salle.pancarte.elevesPasEncore,
+                  null,
+                ),
+                RoleSalle.tuteurObservateur => (
+                  t.salle.pancarte.observation,
+                  t.salle.pancarte.observationDetail,
+                ),
+                RoleSalle.candidat ||
+                RoleSalle.intervieweur ||
+                RoleSalle.controleur ||
+                RoleSalle.administrateurIncognito ||
+                RoleSalle.administrateurVisible ||
+                RoleSalle.inconnu => null,
+              };
 
     // SALLE-200-1 : la phrase d'attente defile plutot que de deborder quand
     // le texte est agrandi sur un petit ecran.

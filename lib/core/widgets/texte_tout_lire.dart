@@ -58,8 +58,14 @@ class Depliant extends StatelessWidget {
 /// suite »).
 class TexteToutLire extends StatefulWidget {
   /// Un apercu : [texte] replie sur [lignes] lignes, « Tout lire » s'il
-  /// depasse.
-  const TexteToutLire(this.texte, {this.style, super.key}) : suite = null;
+  /// depasse ([lireLaSuite] : « Lire la suite », la regle 7 du directeur,
+  /// pour un texte qu'on lit d'abord en partie, le motif d'une annulation).
+  const TexteToutLire(
+    this.texte, {
+    this.style,
+    this.lireLaSuite = false,
+    super.key,
+  }) : suite = null;
 
   /// Un resume : [texte] toujours lu en entier, puis « Lire la suite » qui
   /// deplie [suite] dessous (paragraphes separes par une ligne vide).
@@ -68,7 +74,7 @@ class TexteToutLire extends StatefulWidget {
     required String this.suite,
     this.style,
     super.key,
-  });
+  }) : lireLaSuite = true;
 
   /// Le texte, ou le resume, deja isole (`isolerSens`) si besoin.
   final String texte;
@@ -78,6 +84,10 @@ class TexteToutLire extends StatefulWidget {
 
   /// Le style du texte.
   final TextStyle? style;
+
+  /// Vrai quand le lien d'un apercu dit « Lire la suite » plutot que « Tout
+  /// lire » (ELV-2-BIS).
+  final bool lireLaSuite;
 
   /// Le nombre de lignes d'un apercu replie.
   static const int lignes = 3;
@@ -170,7 +180,11 @@ class _TexteToutLireState extends State<TexteToutLire> {
             ),
             if (depasse) ...<Widget>[
               Ecart.vXs,
-              _lien(t.commun.texteLong.toutLire),
+              _lien(
+                widget.lireLaSuite
+                    ? t.commun.texteLong.lireLaSuite
+                    : t.commun.texteLong.toutLire,
+              ),
             ],
           ],
         );

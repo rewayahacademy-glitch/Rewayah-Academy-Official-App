@@ -249,6 +249,8 @@ import 'core/recrutement/port_invitations_enseignant.dart';
 import 'core/recrutement/port_signature_contrat.dart';
 import 'core/recrutement/port_statuts_signature.dart';
 import 'core/recrutement/port_statuts_signature_supabase.dart';
+import 'core/salle_attente/port_salle_attente.dart';
+import 'core/salle_attente/salle_attente_supabase.dart';
 import 'core/session/client_http_garde.dart';
 import 'core/session/port_capacite_eleve.dart';
 import 'core/session/port_capacite_eleve_supabase.dart';
@@ -1012,6 +1014,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   // fonctions `pause_*` de `20261012061517_x2_22_pause_seance.sql`.
   portPauseSeanceProvider.overrideWithValue(
     PauseSeanceSupabase(Supabase.instance.client),
+  ),
+  // ELV-2-BIS : l'etat d'attente de la salle (eleve, tuteur qui observe), sur
+  // `salle_etat_attente` de `20261220400000_elv2_salle_attente.sql`.
+  portSalleAttenteProvider.overrideWithValue(
+    SalleAttenteSupabase(Supabase.instance.client),
   ),
   portHistoriqueObservationsProvider.overrideWithValue(
     HistoriqueObservationsSupabase(() => Supabase.instance.client),

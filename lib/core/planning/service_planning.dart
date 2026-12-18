@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/enums.dart';
+import '../seance_annulee/motif_annulation.dart';
 import '../session/session_controleur.dart';
 
 /// Une case de la grille hebdomadaire.
@@ -110,6 +111,7 @@ class Seance {
     this.classeGenre,
     this.groupeId,
     this.aCreer = false,
+    this.motifAnnulation,
   });
 
   /// Lit une ligne de `cours_du_moment_mes_classes()` dont la seance n'existe
@@ -161,6 +163,12 @@ class Seance {
     numero: numeroDeSeance(json['seance_numero']),
     classePublic: json['groupe_type_public'] as String?,
     classeGenre: json['groupe_genre'] as String?,
+    // ELV-2-BIS : le motif d'une seance annulee (texte de la direction ou
+    // code), lu des que `mes_seances_v` le porte (20261220400000), nul avant.
+    motifAnnulation: MotifAnnulation.depuis(
+      texte: json['motif_annulation'],
+      code: json['motif_annulation_code'],
+    ),
   );
 
   /// Lit une ligne de la vue, ou rend `null` si elle est illisible.
@@ -249,6 +257,10 @@ class Seance {
   /// Vrai quand la seance n'existe pas encore en base ([id] n'est alors qu'un
   /// repere local) : « Rejoindre » passe par le concierge, qui la cree.
   final bool aCreer;
+
+  /// ELV-2-BIS : pourquoi la seance est annulee, quand le serveur le dit ;
+  /// `null` pour une seance qui n'est pas annulee, ou sans motif.
+  final MotifAnnulation? motifAnnulation;
 
   /// La duree prevue.
   Duration get duree => fin.difference(debut);

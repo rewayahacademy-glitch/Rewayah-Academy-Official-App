@@ -13,6 +13,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/accessibilite/age_eleve.dart';
 import '../../core/accessibilite/mode_accessibilite.dart';
+import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/coran/service_coran.dart'
     show pageDuVersetProvider, pagesMushafMedine;
 import '../../core/coran/vue_lecteur.dart' show EtatLecteur;
@@ -36,6 +37,8 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
+import '../../core/salle_attente/port_salle_attente.dart';
+import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
@@ -757,6 +760,69 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// Le tutoiement de la salle affichee (lu a la composition).
   bool _tutoieSalle = false;
 
+  /// ELV-2-BIS (pilote, 18/12/2026) : la relecture de l'etat d'attente de la
+  /// seance (eleve, tuteur qui observe), tant que la salle attend.
+  Timer? _relireAttente;
+
+  /// ELV-2-BIS : le rythme de cette relecture : assez court pour que la
+  /// pancarte suive le remplacement, assez long pour ne pas charger le
+  /// serveur (une lecture courte, seulement quand personne d'autre n'est la).
+  static const Duration rythmeAttente = Duration(seconds: 20);
+
+  /// ELV-2-BIS : l'etat d'attente servi, pour l'eleve et le tuteur qui
+  /// observe, seul dans la salle avant la fin prevue ; `null` ailleurs, avant
+  /// la premiere lecture et sans source (la salle garde sa phrase d'avant).
+  /// Relu toutes les [rythmeAttente] tant que la salle attend ; la relecture
+  /// s'arrete des que quelqu'un arrive, a la fin, et avec la page.
+  EtatAttenteSalle? _attenteServie(VueSalle vue) {
+    final bool attend =
+        !_apresLaFin &&
+        (vue.role == RoleSalle.eleve ||
+            vue.role == RoleSalle.tuteurObservateur) &&
+        vue.dominant == null &&
+        vue.autres.isEmpty;
+    if (!attend) {
+      _arreterRelectureAttente();
+      return null;
+    }
+    final AsyncValue<EtatAttenteSalle> lecture = ref.watch(
+      etatAttenteSalleProvider(widget.seanceId),
+    );
+    if (lecture.error is CapaciteIndisponible) {
+      _arreterRelectureAttente();
+      return null;
+    }
+    // La relecture part apres la premiere reponse (valeur ou echec passager),
+    // jamais pendant la toute premiere lecture.
+    if (!lecture.hasValue && !lecture.hasError) return null;
+    _relireAttente ??= Timer.periodic(rythmeAttente, (Timer _) {
+      if (mounted) ref.invalidate(etatAttenteSalleProvider(widget.seanceId));
+    });
+    return lecture.value;
+  }
+
+  void _arreterRelectureAttente() {
+    _relireAttente?.cancel();
+    _relireAttente = null;
+  }
+
+  /// ELV-2-BIS : le motif d'une seance annulee, quand la salle refuse
+  /// l'entree pour cette raison et que le serveur le dit a cette personne
+  /// (l'eleve, le tuteur) ; `null` sinon (la phrase d'avant).
+  String? _motifImpasse() {
+    if (_detailRefus?.motif != MotifServeurSalle.annulee) return null;
+    final EtatAttenteSalle? etat = ref
+        .watch(etatAttenteSalleProvider(widget.seanceId))
+        .value;
+    final MotifAnnulation? motif = etat?.motif;
+    if (etat?.situation != SituationAttente.annulee || motif == null) {
+      return null;
+    }
+    return motif.phrase(
+      pour: _tutoieSalle ? LecteurMotif.enfant : LecteurMotif.famille,
+    );
+  }
+
   /// L17 : au debut de la pause, ferme le micro et la camera de cet
   /// appareil (le serveur de visio ne les ferme pas pour tous : chaque
   /// appareil le fait pour lui). Une fois par debut de pause.
@@ -1152,6 +1218,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     _suiviReseau.fermer();
     _envoiReleve.fermer();
     _finAnnonce?.cancel();
+    _arreterRelectureAttente();
     unawaited(_sEtats?.cancel());
     unawaited(_sParticipants?.cancel());
     unawaited(_sQualite?.cancel());
@@ -2873,6 +2940,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       scene: SceneClasse(
         vue: vue,
         pause: pause,
+        // ELV-2-BIS : ce qui se passe vraiment (remplacant recherche ou qui
+        // arrive, seance reportee ou annulee), lu au serveur pour l'eleve.
+        attente: _attenteServie(vue),
         attendu: enseignant ? null : seance.nomEnseignant,
         // S04 : la meme reponse que le panneau des eleves.
         eleveInterrompu:
@@ -4439,6 +4509,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             ? _Impasse(
                 cause: vue.cause,
                 detail: _detailRefus,
+                motifAnnulation: _motifImpasse(),
                 microRefuse: _microRefuseAvant,
                 onReessayer: _entrer,
                 onRentrer: _rentrer,
@@ -4493,7 +4564,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                 document: _PresentationLue(vue: presentation),
                 presentationLue: true,
               )
-            : _Corps(vue: vue, lignes: lignes),
+            // ELV-2-BIS : le tuteur qui observe lit la meme verite que
+            // l'eleve (remplacant, report, annulation et son motif).
+            : _Corps(vue: vue, lignes: lignes, attente: _attenteServie(vue)),
       ),
     );
   }
@@ -5769,10 +5842,13 @@ class _CorpsDocument extends StatelessWidget {
 
 /// La scene, et la presence quand l'ecran a la place de la garder ouverte.
 class _Corps extends StatelessWidget {
-  const _Corps({required this.vue, required this.lignes});
+  const _Corps({required this.vue, required this.lignes, this.attente});
 
   final VueSalle vue;
   final List<_Presence> lignes;
+
+  /// ELV-2-BIS : l'etat d'attente servi (tuteur qui observe), ou `null`.
+  final EtatAttenteSalle? attente;
 
   @override
   Widget build(BuildContext context) {
@@ -5782,13 +5858,15 @@ class _Corps extends StatelessWidget {
     // VISAGES (point 8) : rien n'est presente ici, la scene est en mode
     // Classe : son fond doux.
     if (!colonne) {
-      return SceneClasse(vue: vue, fond: true);
+      return SceneClasse(vue: vue, fond: true, attente: attente);
     }
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Expanded(child: SceneClasse(vue: vue, fond: true)),
+        Expanded(
+          child: SceneClasse(vue: vue, fond: true, attente: attente),
+        ),
         _ColonnePresence(vue: vue, lignes: lignes),
       ],
     );
@@ -6301,9 +6379,14 @@ class _Impasse extends StatelessWidget {
     required this.onRentrer,
     this.detail,
     this.microRefuse = false,
+    this.motifAnnulation,
   });
 
   final CauseImpasse cause;
+
+  /// ELV-2-BIS : pourquoi la seance est annulee, quand le serveur le dit a
+  /// cette personne ; `null` : la phrase d'avant.
+  final String? motifAnnulation;
 
   /// SITUATIONS-GRAVES (11/11/2026) : le navigateur refuse le micro (lu
   /// avant l'entree) ; l'impasse du materiel dit cette cause-la.
@@ -6325,7 +6408,10 @@ class _Impasse extends StatelessWidget {
 
   /// FN-025 : le refus dit sa raison et l'heure du serveur, quand le serveur
   /// les donne ; sinon le refus generique.
-  static (String, String) _ditAcces(DetailRefusSalle? detail) {
+  static (String, String) _ditAcces(
+    DetailRefusSalle? detail, {
+    String? motifAnnulation,
+  }) {
     final DateTime? fin = detail?.finUtc;
     final DateTime? ouverture = detail?.ouvertureUtc;
     return switch (detail?.motif) {
@@ -6336,6 +6422,11 @@ class _Impasse extends StatelessWidget {
       MotifServeurSalle.pasEncoreOuverte when ouverture != null => (
         t.salle.refusAcces,
         t.salle.refusPasEncoreOuverte(heure: DepuisSalle.heure(ouverture)),
+      ),
+      // ELV-2-BIS : une seance annulee dit pourquoi, quand on le sait.
+      MotifServeurSalle.annulee when motifAnnulation != null => (
+        t.salle.refusAnnulee,
+        motifAnnulation,
       ),
       MotifServeurSalle.annulee => (t.salle.refusAcces, t.salle.refusAnnulee),
       MotifServeurSalle.accesPerdu => (
@@ -6398,7 +6489,7 @@ class _Impasse extends StatelessWidget {
         t.salle.refusMateriel,
         t.salle.refusMaterielDetail,
       ),
-      CauseImpasse.acces => _ditAcces(detail),
+      CauseImpasse.acces => _ditAcces(detail, motifAnnulation: motifAnnulation),
       CauseImpasse.configuration => (
         t.salle.refusConfiguration,
         t.salle.refusConfigurationDetail,
