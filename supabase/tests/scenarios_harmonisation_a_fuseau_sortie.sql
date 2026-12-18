@@ -115,6 +115,16 @@ END $$;
 
 -- La base de rejeu peut porter des seances d'autres scenarios : la garde se
 -- lit a un instant T loin de tout, et l'on verifie d'abord qu'il est vide.
+-- La branche e (seance non tenue) n'a pas de borne dans le passe : une seance
+-- prevue laissee par un scenario qui valide ses lignes (suivi_attente_affectations,
+-- rejoue avant celui-ci dans ci.yml) la ferait dire oui a T. Elles sont mises de
+-- cote ici, dans la transaction du fichier, que le ROLLBACK final annule.
+SET LOCAL session_replication_role = replica;
+UPDATE public.sessions SET deleted_at = pg_catalog.now()
+ WHERE deleted_at IS NULL AND groupe_id IS DISTINCT FROM 'a8000000-0000-4000-8000-000000000201';
+UPDATE public.seances_reportees SET relance_le = pg_catalog.now()
+ WHERE relance_le IS NULL AND seance_nouvelle_id IS NULL;
+SET LOCAL session_replication_role = origin;
 -- s1 : rien a faire.
 SELECT pg_temp.vrai(NOT pg_temp.a_faire((SELECT v FROM t)), 's1 : aucune seance : la garde dit non');
 SELECT pg_temp.vrai(
