@@ -54,6 +54,58 @@ enum StatutMouvement {
   enConfirmation,
 }
 
+/// Ou en est le remboursement d'un paiement (H1-SUITE R2, 18/12/2026), tel
+/// que le serveur le dit (`private.h1s_remboursement_json`). Personne ne sait
+/// quand l'argent arrive sur le compte de la famille (Stripe ne le dit pas) :
+/// aucun etat « recu par votre banque ».
+enum EtatRemboursement {
+  /// La direction a lance le remboursement ; Stripe ne l'a pas encore pris.
+  demande,
+
+  /// Stripe l'a accepte et l'a envoye a la banque de la famille.
+  envoye,
+
+  /// Stripe l'a refuse : la direction en est prevenue.
+  echec,
+}
+
+/// Le remboursement d'un paiement, sur la ligne de ce paiement (H1-SUITE R2).
+/// Rien n'est calcule ici : le montant et les dates sont ceux du serveur.
+@immutable
+class RemboursementPaiement {
+  /// Cree le remboursement.
+  const RemboursementPaiement({
+    required this.etat,
+    required this.montant,
+    this.demandeLe,
+    this.envoyeLe,
+    this.echecLe,
+  });
+
+  /// Ou il en est.
+  final EtatRemboursement etat;
+
+  /// Le montant rendu.
+  final Montant montant;
+
+  /// Quand la direction l'a lance ; `null` pour un remboursement fait hors de
+  /// l'application (tableau de bord Stripe).
+  final DateTime? demandeLe;
+
+  /// Quand Stripe l'a accepte.
+  final DateTime? envoyeLe;
+
+  /// Quand Stripe l'a refuse.
+  final DateTime? echecLe;
+
+  /// Le jour qui va avec l'etat : celui de la demande, de l'envoi ou du refus.
+  DateTime? get jour => switch (etat) {
+    EtatRemboursement.demande => demandeLe,
+    EtatRemboursement.envoye => envoyeLe ?? demandeLe,
+    EtatRemboursement.echec => echecLe ?? demandeLe,
+  };
+}
+
 /// Le recu d'un paiement (guide §5.4 « Succes ») : rien d'autre que ce que
 /// la source rend.
 @immutable
@@ -96,6 +148,7 @@ class MouvementProfil {
     this.statut = StatutMouvement.enregistre,
     this.periode,
     this.recu,
+    this.remboursement,
   });
 
   /// L'identifiant.
@@ -120,6 +173,10 @@ class MouvementProfil {
   /// mouvement en confirmation ne le montre pas : il n'est pas encore
   /// credite.
   final RecuPaiement? recu;
+
+  /// Le remboursement de ce paiement, quand il en existe un (H1-SUITE R2) ;
+  /// `null` sinon : la ligne reste celle d'avant.
+  final RemboursementPaiement? remboursement;
 }
 
 /// Un mouvement du foyer : le mouvement d'un profil, avec le profil qu'il

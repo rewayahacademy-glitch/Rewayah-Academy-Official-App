@@ -109,6 +109,250 @@ class ReglagePaieRefuse implements Exception {
   String toString() => 'ReglagePaieRefuse($raison)';
 }
 
+/// H1-SUITE (18/12/2026) : pourquoi une seance terminee n'a pas de paie
+/// ecrite, telle que le serveur la nomme (`paie_seances_a_regler`).
+enum CauseSeancePaie {
+  /// La politique du jour de la seance n'a aucun taux par eleve (octobre
+  /// 2026, v1.0.0) : la direction fixe le montant.
+  politiqueSansTaux,
+
+  /// La seance s'est arretee sur un echec technique : sa duree n'est pas
+  /// mesuree.
+  echecTechnique,
+
+  /// La presence de l'enseignant n'a pas ete mesuree.
+  dureeNonMesuree,
+
+  /// Un reglage de la paie manquait quand la seance s'est terminee.
+  reglageDureeAbsent,
+
+  /// Le taux de change de la devise manquait.
+  tauxChangeAbsent,
+
+  /// Une autre cause : le calcul se reprend.
+  autre,
+}
+
+/// Le geste que le serveur propose pour une seance de la file.
+enum GesteSeancePaie {
+  /// La direction saisit le montant et son motif.
+  fixerMontant,
+
+  /// La direction retient la duree de la classe proposee par le serveur.
+  retenirDuree,
+
+  /// La direction relance le calcul (la cause a ete corrigee ailleurs).
+  reprendre,
+}
+
+/// Ou en est une seance de la file.
+enum EtatSeancePaie {
+  /// Elle attend une decision.
+  enFile,
+
+  /// Sa paie est ecrite.
+  payee,
+
+  /// Elle a ete abandonnee (aucune paie).
+  abandonnee,
+
+  /// Rien n'est du (aucun eleve compte, classe absente) : elle sort de la
+  /// file avec son motif.
+  rienDu,
+}
+
+/// Ce que donnerait la regle d'aujourd'hui pour une seance d'une ancienne
+/// politique sans taux : une information calculee par le serveur, jamais
+/// preremplie ni appliquee seule.
+@immutable
+class TarifAujourdhui {
+  /// Cree l'information.
+  const TarifAujourdhui({
+    required this.politique,
+    required this.montant,
+    required this.taux,
+    required this.presents,
+    required this.minutes,
+  });
+
+  /// La politique en vigueur aujourd'hui.
+  final String politique;
+
+  /// Le montant qu'elle donnerait.
+  final Montant montant;
+
+  /// Son taux par eleve present et par heure, pour le public de la classe.
+  final Montant taux;
+
+  /// Les eleves qu'elle compterait.
+  final int presents;
+
+  /// Les minutes qu'elle paierait.
+  final int minutes;
+}
+
+/// La decision de la direction ecrite sur la seance : qui, quoi, quand.
+@immutable
+class DecisionSeancePaie {
+  /// Cree la decision.
+  const DecisionSeancePaie({
+    this.montant,
+    this.minutes,
+    this.motif,
+    this.par,
+    this.le,
+  });
+
+  /// Le montant fixe, ou `null`.
+  final Montant? montant;
+
+  /// La duree retenue en minutes, ou `null`.
+  final int? minutes;
+
+  /// Le motif saisi, ou `null`.
+  final String? motif;
+
+  /// Qui a decide (nom), ou `null`.
+  final String? par;
+
+  /// Quand.
+  final DateTime? le;
+}
+
+/// Une seance terminee dont la paie n'est pas ecrite, ou qui vient d'etre
+/// reglee (la reponse d'un geste).
+@immutable
+class SeancePaie {
+  /// Cree la seance.
+  const SeancePaie({
+    required this.seanceId,
+    required this.debut,
+    required this.etat,
+    required this.devise,
+    this.classe,
+    this.adulte = false,
+    this.enseignant,
+    this.cause,
+    this.geste,
+    this.enseignantMinutes = 0,
+    this.elevesPresents = 0,
+    this.elevesInscrits = 0,
+    this.fenetreMinutes,
+    this.montantDuree,
+    this.tarifAujourdhui,
+    this.decision,
+    this.montant,
+    this.traiteLe,
+    this.traitePar,
+    this.traiteSysteme = false,
+    this.traiteMotif,
+  });
+
+  /// L'identifiant de la seance.
+  final String seanceId;
+
+  /// Son debut.
+  final DateTime debut;
+
+  /// Ou elle en est.
+  final EtatSeancePaie etat;
+
+  /// La devise de la paie de son jour.
+  final String devise;
+
+  /// Le nom de sa classe, ou `null`.
+  final String? classe;
+
+  /// Vrai pour une classe d'adultes.
+  final bool adulte;
+
+  /// Le nom de l'enseignant qui l'a tenue, ou `null`.
+  final String? enseignant;
+
+  /// Pourquoi elle attend ; `null` une fois reglee.
+  final CauseSeancePaie? cause;
+
+  /// Le geste propose ; `null` une fois reglee.
+  final GesteSeancePaie? geste;
+
+  /// Les minutes de presence mesurees de l'enseignant.
+  final int enseignantMinutes;
+
+  /// Les eleves comptes presents.
+  final int elevesPresents;
+
+  /// Les eleves inscrits a la seance.
+  final int elevesInscrits;
+
+  /// La duree de la classe a son horaire, ou `null`.
+  final int? fenetreMinutes;
+
+  /// Le montant que donne cette duree, propose par le serveur.
+  final Montant? montantDuree;
+
+  /// Ce que donnerait la regle d'aujourd'hui (politique sans taux).
+  final TarifAujourdhui? tarifAujourdhui;
+
+  /// La decision de la direction, une fois prise.
+  final DecisionSeancePaie? decision;
+
+  /// La paie ecrite, une fois payee.
+  final Montant? montant;
+
+  /// Quand la seance est sortie de la file.
+  final DateTime? traiteLe;
+
+  /// Qui l'en a sortie (nom), ou `null`.
+  final String? traitePar;
+
+  /// Vrai quand le serveur l'a sortie seul (rien n'etait du).
+  final bool traiteSysteme;
+
+  /// Le motif de sa sortie, tel que le serveur l'a ecrit.
+  final String? traiteMotif;
+}
+
+/// Les seances en attente de decision, et la capacite d'en decider.
+@immutable
+class SeancesPaieADecider {
+  /// Cree la lecture.
+  const SeancesPaieADecider({required this.peutDecider, required this.seances});
+
+  /// Vrai quand la personne connectee peut decider (la direction) ; faux
+  /// pour la comptabilite, qui lit seulement.
+  final bool peutDecider;
+
+  /// Les seances, de la plus ancienne a la plus recente.
+  final List<SeancePaie> seances;
+}
+
+/// La raison d'un refus d'un geste sur une seance de la file.
+enum RefusSeancePaie {
+  /// Un montant nul ou illisible.
+  montant,
+
+  /// Un motif absent ou trop court.
+  motif,
+
+  /// La seance n'attend plus de decision (deja reglee).
+  dejaReglee,
+
+  /// La duree de la classe est inconnue : il faut fixer le montant.
+  fenetre,
+}
+
+/// Un refus du serveur sur un geste de la file, distinct d'une coupure.
+class SeancePaieRefusee implements Exception {
+  /// Cree le refus.
+  const SeancePaieRefusee(this.raison);
+
+  /// La raison.
+  final RefusSeancePaie raison;
+
+  @override
+  String toString() => 'SeancePaieRefusee($raison)';
+}
+
 /// Les reglages de la paie, cote direction.
 abstract interface class PortReglagesPaie {
   /// Les reglages en vigueur et a venir.
@@ -128,6 +372,25 @@ abstract interface class PortReglagesPaie {
   /// Change les reglages du point de fin de seance ; rend ceux que le
   /// serveur a ecrits.
   Future<ReglagesPointSeance> fixerPointSeance(ReglagesPointSeance reglages);
+
+  /// H1-SUITE : les seances terminees dont la paie attend une decision.
+  Future<SeancesPaieADecider> seancesADecider();
+
+  /// Paie la seance [seanceId] au montant [montantMineur] fixe par la
+  /// direction, avec son [motif] ; rend la seance telle qu'elle est ecrite.
+  Future<SeancePaie> fixerMontantSeance({
+    required String seanceId,
+    required int montantMineur,
+    required String motif,
+  });
+
+  /// Retient la duree de la classe proposee par le serveur ; rend la seance
+  /// telle qu'elle est ecrite.
+  Future<SeancePaie> retenirDureeSeance(String seanceId);
+
+  /// Relance le calcul de la seance ; rend la seance telle qu'elle est
+  /// ecrite (toujours en file si la cause demeure).
+  Future<SeancePaie> reprendreSeance(String seanceId);
 }
 
 /// **Aucune source serveur** (demonstration, tests) : le bloc n'est pas
@@ -156,6 +419,29 @@ class ReglagesPaieIndisponibles implements PortReglagesPaie {
   @override
   Future<ReglagesPointSeance> fixerPointSeance(ReglagesPointSeance reglages) =>
       Future<ReglagesPointSeance>.error(_manque);
+
+  static const CapaciteIndisponible _manqueFile = CapaciteIndisponible(
+    'H1-SUITE',
+  );
+
+  @override
+  Future<SeancesPaieADecider> seancesADecider() =>
+      Future<SeancesPaieADecider>.error(_manqueFile);
+
+  @override
+  Future<SeancePaie> fixerMontantSeance({
+    required String seanceId,
+    required int montantMineur,
+    required String motif,
+  }) => Future<SeancePaie>.error(_manqueFile);
+
+  @override
+  Future<SeancePaie> retenirDureeSeance(String seanceId) =>
+      Future<SeancePaie>.error(_manqueFile);
+
+  @override
+  Future<SeancePaie> reprendreSeance(String seanceId) =>
+      Future<SeancePaie>.error(_manqueFile);
 }
 
 /// Le port des reglages de la paie ; `main.dart` le branche sur Supabase.
@@ -171,4 +457,18 @@ final reglagesPaieProvider = FutureProvider.autoDispose<ReglagesPaie>(
 final reglagesPointSeanceProvider =
     FutureProvider.autoDispose<ReglagesPointSeance>(
       (Ref ref) => ref.watch(portReglagesPaieProvider).lirePointSeance(),
+    );
+
+/// H1-SUITE : les seances dont la paie attend la direction, relues apres
+/// chaque geste.
+///
+/// Trois essais espaces au plus, puis « Reessayer » a la main ; aucun pour un
+/// serveur d'avant le lot (le bloc n'est pas rendu).
+final seancesPaieADeciderProvider =
+    FutureProvider.autoDispose<SeancesPaieADecider>(
+      (Ref ref) => ref.watch(portReglagesPaieProvider).seancesADecider(),
+      retry: (int essai, Object erreur) =>
+          erreur is CapaciteIndisponible || essai >= 2
+          ? null
+          : ProviderContainer.defaultRetry(essai, erreur),
     );

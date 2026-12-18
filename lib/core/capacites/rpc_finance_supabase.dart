@@ -235,6 +235,34 @@ MouvementProfil mouvementProfilJson(Object? brut) {
       final Object? s => throw FormatException('statut inconnu: $s'),
     },
     periode: periode == null ? null : dateJson(periode, 'periode'),
+    // H1-SUITE R2 : la cle n'existe que sur un paiement rembourse ; sans
+    // elle, la ligne se decode exactement comme avant.
+    remboursement: remboursementJson(j['remboursement']),
+  );
+}
+
+/// Le remboursement d'un paiement (`private.h1s_remboursement_json`, H1-SUITE
+/// R2), ou `null` quand la cle est absente. Une forme inattendue est refusee
+/// ([FormatException]), comme pour tout le decodage de la finance.
+RemboursementPaiement? remboursementJson(Object? brut) {
+  if (brut == null) return null;
+  final Map<String, dynamic> j = objetJson(brut, 'remboursement');
+  DateTime? instant(String cle) {
+    final Object? v = j[cle];
+    return v == null ? null : instantJson(v, cle);
+  }
+
+  return RemboursementPaiement(
+    etat: switch (j['etat']) {
+      'demande' => EtatRemboursement.demande,
+      'envoye' => EtatRemboursement.envoye,
+      'echec' => EtatRemboursement.echec,
+      final Object? e => throw FormatException('remboursement inconnu: $e'),
+    },
+    montant: montantJson(j['montant'], 'montant'),
+    demandeLe: instant('demandeLe'),
+    envoyeLe: instant('envoyeLe'),
+    echecLe: instant('echecLe'),
   );
 }
 

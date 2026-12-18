@@ -6,6 +6,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_paiements_foyer.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
+import '../../core/finance/mouvements_profil.dart' show RemboursementPaiement;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/retour_bureau.dart';
@@ -18,6 +19,7 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
+import '../foyer/fiche/mouvements_page.dart' show phraseRemboursement;
 import '../foyer/finances_foyer.dart' show financesFoyerProvider;
 import 'carte_rubriques.dart';
 import 'donnees_compte.dart';
@@ -173,11 +175,16 @@ String? libelleStatutPaiement(String statut) => switch (statut) {
 };
 
 /// La legende d'un paiement : son statut, et « Justificatif disponible »
-/// seulement si le serveur le dit ; `null` quand il n'y a rien a dire.
+/// seulement si le serveur le dit ; puis, a la ligne, ou en est son
+/// remboursement quand il en existe un (H1-SUITE R2, la meme phrase que les
+/// mouvements) ; `null` quand il n'y a rien a dire.
 String? legendePaiement(PaiementFoyer p) {
   final List<String> morceaux = <String>[
     ?libelleStatutPaiement(p.statutServeur),
     if (p.justificatifDisponible) t.compte.tuteur.pagePaiements.justificatif,
   ];
-  return morceaux.isEmpty ? null : morceaux.join(' · ');
+  final String? etat = morceaux.isEmpty ? null : morceaux.join(' · ');
+  final RemboursementPaiement? r = p.remboursement;
+  if (r == null) return etat;
+  return <String>[?etat, phraseRemboursement(r)].join('\n');
 }

@@ -976,7 +976,15 @@ declare
     -- garde positive private.exiger_capacite('eleves.noter') puis le geste existant noter_contact_eleve, et pose le code
     -- du modele sur la note qu'il vient d'ecrire. Aucun effacement. Relues par l'agent du lot le 15/12/2026.
     'modifier_whatsapp_modele(text,text,text,uuid)',
-    'noter_contact_whatsapp(uuid,text,text,timestamp with time zone,text)'
+    'noter_contact_whatsapp(uuid,text,text,timestamp with time zone,text)',
+    -- H1-SUITE (20261218100000, 18/12) : les gestes de la file de paie, par seance. Garde positive
+    -- private.h1s_garde_decision (direction, app_account_valid(), aal2), puis les gestes existants
+    -- decider_tresorerie_montant / decider_tresorerie_duree (meme garde) ; montant > 0 et motif borne (5 a 500) ;
+    -- n'ecrivent que la ligne de la file, la paie de la seance (tresorerie_mouvements, paie_seances_motifs) et le
+    -- journal ; aucun effacement. Relues par l'agent du lot le 18/12/2026.
+    'paie_seance_fixer_montant(uuid,bigint,text)',
+    'paie_seance_retenir_duree(uuid)',
+    'paie_seance_reprendre(uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
