@@ -1,0 +1,105 @@
+# Pour le directeur : où en est l'application
+
+Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, au matin.
+
+---
+
+## 1. Ce qui a changé cette nuit
+
+Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
+
+- **Payer.** Le bouton « Payer » des familles refusait des cartes pourtant valables. C'est corrigé.
+- **Paie des enseignants.** Un nouvel écran, dans Finance, montre les séances dont la paie attend votre décision.
+  Les deux séances de novembre où personne n'était présent sont fermées sans paie. Les dix séances d'octobre, que vous
+  avez données avec votre propre compte, sont fermées sans paie, comme vous l'avez demandé le 18/12.
+- **Remboursements.** Une famille voit où en est son remboursement : « demandé », puis « envoyé à votre banque ».
+- **Remplacement.** Un enseignant qui entre quelques secondes puis ressort ne bloque plus l'alerte (point 3).
+- **Notifications.** Les alertes urgentes (remplacement, incident pendant un cours) arrivent sur le téléphone et dans
+  la cloche, plus par courriel. Un message envoyé à plus de 50 personnes ne part jamais en un courriel par personne.
+- **Candidats.** On ne leur promet plus de réponse en 48 heures.
+- **Tableau de bord.** Il devrait être plus fluide, sans les petits traits qui clignotaient.
+- **Boutons de connexion.** « Recevoir le lien » et « Continuer avec Google » montrent de nouveau qu'ils travaillent (un petit cercle qui tourne). Dans la cloche, une notification ouverte passe tout de suite à « lue ».
+- **Profil et réglages.** Chacun peut changer l'adresse avec laquelle il se connecte, depuis son Compte : un courriel
+  part à l'ancienne adresse et un autre à la nouvelle, et le changement ne se fait qu'une fois les deux confirmés. Un
+  bouton « Déconnecter mes autres appareils » ferme l'application partout ailleurs. Les pages en double sont retirées.
+  Chaque changement d'adresse, de prénom ou de nom est maintenant noté, avec qui l'a fait et quand.
+
+## 2. Ce que je vous demande d'essayer
+
+1. **Un vrai paiement** par carte, sur un de vos comptes de test.
+2. **Le remplacement** : avec un compte d'enseignant de test, pendant un cours, entrer dans la salle 5 secondes puis
+   ressortir, et attendre 2 minutes. Les autres enseignants doivent recevoir une nouvelle alerte.
+3. **Les notifications sur votre iPhone** : ouvrir l'application une fois, pour qu'elles se réactivent.
+4. **La connexion d'un collaborateur** avec son propre compte.
+5. **Finance, puis Paie** : vérifier que plus aucune séance n'attend votre décision.
+6. **Changer l'adresse de connexion** d'un de vos comptes : Compte, puis « Changer d'adresse de connexion ». Vous devez
+   recevoir deux courriels, en français, l'un à l'ancienne adresse, l'autre à la nouvelle. S'ils arrivent en anglais,
+   dites-le-moi : le texte en français existe, il faudra le recoller dans Supabase (je vous dirai où, en trois gestes).
+
+## 3. La faille du remplacement : ce que j'ai fait
+
+**Avant.** Il suffisait que l'enseignant entre une seconde dans la salle : l'application le croyait présent pour tout le
+cours. S'il ressortait aussitôt, plus aucune alerte ne partait, et les élèves attendaient seuls.
+
+**Maintenant**, l'application vérifie qu'il est vraiment là pendant tout le cours.
+
+- Une coupure courte, de moins d'une minute (un réseau qui saute), ne change rien.
+- S'il sort plus d'une minute, la classe redevient « sans enseignant » : les autres enseignants reçoivent une nouvelle
+  alerte, lui reçoit un avertissement, et vous êtes prévenu. Cette minute est un réglage que vous pouvez changer.
+- S'il revient avant qu'un autre enseignant accepte, il reprend son cours et l'alerte s'arrête.
+- Si un autre enseignant accepte avant son retour, la classe passe au remplaçant. Le titulaire qui revient ensuite ne
+  peut plus reprendre ce cours-là, et l'application le lui dit en une phrase.
+- Cela vaut autant de fois que nécessaire pendant un même cours.
+
+## 4. La paie d'un enseignant : comment elle se calcule aujourd'hui
+
+Pour chaque cours, l'application mesure le temps où l'enseignant est réellement dans la salle. Seul compte le temps
+pendant l'heure prévue (1 heure pour les enfants, 1 h 30 pour les adultes) : ni avant, ni après.
+
+- **Le cours est payé en entier** si l'enseignant a été là au moins **45 minutes** (enfants) ou **70 minutes**
+  (adultes).
+- **En dessous**, il est payé pour les minutes où il était là, pas plus.
+- **Après 8 minutes de retard**, il perd ce cours : il ne peut plus l'ouvrir, et un remplaçant le donne s'il y en a un.
+- **Chaque élève compte** : présent s'il est resté au moins 10 minutes ; absent mais à jour de son mois : la moitié ;
+  absent et mois non payé : rien.
+- **Si aucun élève ne vient**, le cours est payé seulement si l'enseignant était là à l'heure et y est resté au moins
+  15 minutes.
+- **Le point de fin de cours** doit être écrit pour que la paie du mois soit versée.
+
+À savoir : toute la paie calculée jusqu'ici (14 cours, 14,41 $) concerne votre propre compte d'enseignant. Aucun
+versement n'a jamais été fait.
+
+## 5. Ce que je change pour éviter les litiges
+
+Votre demande : qu'un enseignant ne puisse pas dire « j'ai enseigné et je n'ai pas été payé », et qu'il ne soit pas
+payé quand il n'a pas fait son cours. Voici ce qui sera fait :
+
+1. **Les chiffres deviennent des réglages que vous pouvez changer**, dans Réglages, « Paie des enseignants » : les
+   45 et 70 minutes, les 10 minutes d'un élève, les 15 minutes d'une classe vide. Un changement vaut pour les cours qui
+   suivent, jamais pour un cours déjà compté.
+2. **Chaque cours dit à l'enseignant pourquoi il est payé ainsi**, en une phrase. Par exemple : « Payé en entier : vous
+   étiez là 52 minutes sur 60, il en faut 45. » Ou : « Payé 30 minutes : vous étiez là 30 minutes sur 60. »
+3. **En cas de remplacement pendant un cours**, chaque enseignant est payé pour ses propres minutes. C'est votre règle
+   du 03/12, qui n'était pas encore appliquée : aujourd'hui, le titulaire qui a fait les 20 premières minutes ne reçoit
+   rien.
+4. **Un bouton « Je conteste »** sur chaque cours, pendant 30 jours après le relevé du mois (votre règle du 03/12). La
+   contestation arrive dans vos « Séances à décider », avec les heures d'entrée et de sortie mesurées ; votre décision
+   s'écrit sur le cours, et l'enseignant la lit.
+5. **Quand une famille signale un problème sur un cours**, la paie de ce cours seul attend votre décision. Le reste du
+   mois est versé normalement. L'enseignant voit pourquoi ce cours attend.
+
+Ces cinq changements sont en construction depuis ce matin. Je vous dirai quand les essayer.
+
+## 6. En cours ce matin
+
+- Ce que lisent les candidats acceptés : une vérité courte, avec « Lire la suite ». Aucun entretien promis : on
+  contacte une personne quand on a besoin d'elle, selon les inscriptions et la langue des classes.
+- Votre tableau de bord : retirer les informations montrées deux fois.
+- Les autres boutons : une centaine ne montrent encore rien pendant qu'ils attendent. Ils seront repris un par un.
+- La page Compte, sur ordinateur, s'étale encore sur toute la largeur de l'écran ; la ville et le fuseau horaire se
+  changent à deux endroits différents. Les deux seront corrigés.
+
+## 7. Vos questions en attente
+
+Aucune pour l'instant.
