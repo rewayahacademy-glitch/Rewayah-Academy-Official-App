@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers midi (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 13 h 30 (heure de Paris).
 
 ---
 
@@ -92,6 +92,13 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 - **Sur ordinateur, la page d'installation montre un code** à viser avec l'appareil photo du téléphone ; le lien reste
   écrit dessous. Le candidat qui remplit son dossier sur ordinateur voit la ligne « Installer l'application sur votre
   téléphone ».
+- **Le remplaçant est prévenu (13 h 15).** Une vérification complète du remplacement a trouvé un défaut grave : quand
+  le titulaire n'entrait pas et qu'un collègue s'était dit prêt, l'application lui confiait bien le cours, mais ne le
+  lui disait pas. Il attendait, la classe attendait. C'est arrivé les deux seules fois où un remplaçant a été trouvé
+  (18 et 27 novembre) : il n'est jamais entré. Maintenant, il reçoit tout de suite « La séance vous est confiée :
+  entrez dans la salle maintenant, la classe vous attend. », sur son téléphone et dans la cloche, et par courriel s'il
+  n'a pas les notifications. En même temps, toute l'équipe recevait « Un remplacement vous est proposé » pour un cours
+  déjà pris (7 courriels le 27 novembre) : c'est fini.
 
 ## 2. Ce que je vous demande d'essayer
 
@@ -141,6 +148,11 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
    de test sur le téléphone, ouvrez le dossier : la question « Recevoir les notifications ? » doit apparaître une fois.
    Activez-les. Ensuite, dans l'onglet « Académie », ouvrez « Réglages », puis « Notifications », et touchez
    « Recevoir une notification d'essai » : elle doit arriver.
+16. **Le remplaçant prévenu.** Il faut deux téléphones et une classe d'essai qui commence dans quelques minutes, avec
+   un enseignant de test qui n'entre pas. Trois minutes après le début, le second enseignant de test reçoit « Un
+   remplacement se prépare » : il ouvre Remplacements et touche « Je suis prêt ». Cinq minutes plus tard, son téléphone
+   affiche « La séance vous est confiée : entrez dans la salle maintenant ». Aucun autre enseignant ne reçoit « Un
+   remplacement vous est proposé ». Il ouvre sa journée et rejoint la salle : elle s'ouvre.
 
 ## 3. La faille du remplacement : ce que j'ai fait
 
@@ -198,7 +210,21 @@ payé quand il n'a pas fait son cours. Voici ce qui sera fait :
 **Les cinq changements sont en place** : 1, 2 et 3 depuis 9 h 30, 4 et 5 depuis 10 heures (gestes 11 et 12 du
 point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
 
-## 6. En cours ce matin
+## 6. Ce qui reste faux, et ce qui est en cours
+
+- **Ce que la vérification du remplacement a trouvé, et qui n'est pas encore réparé** :
+  - dans la salle, l'élève lit toujours « Votre enseignant arrive bientôt », même quand un remplaçant arrive, ou quand
+    personne ne vient ;
+  - si personne ne se propose, la famille n'apprend rien pendant 30 minutes ; puis le cours est reporté ;
+  - **un cours reporté n'a jamais de nouvelle date** : votre règle du 3 novembre dit qu'il est rattrapé plus tard avec
+    l'enseignant, mais personne ne fixe la date ; aujourd'hui, il faut la fixer à la main. Les 15 cours reportés depuis
+    le 20 novembre sont tous sur vos comptes (11 sur votre compte d'enseignant, 4 sur un compte de test) : aucun vrai
+    élève n'a perdu de cours ;
+  - le « résumé du jour » pour la direction n'existe pas encore : sans notifications sur votre téléphone, vous recevez
+    un courriel par incident ;
+  - un remplaçant qui sort et ne revient pas ne relance pas encore l'alerte (la direction est prévenue de sa sortie).
+
+  Je les reprends dans cet ordre, dès que les chantiers en cours sur la salle sont finis.
 
 - **Notifications : très peu de gens les reçoivent.** Aujourd'hui, 2 appareils seulement sont abonnés dans toute
   l'école, chez deux enseignants. L'un est un Android, qui les reçoit. L'autre est le seul iPhone abonné : Apple a
@@ -207,15 +233,14 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
 - **Installer l'application : tout est en place** (point 1). Ce qui n'a jamais été essayé sur un vrai téléphone :
   les quatre gestes sur iPhone, le code à viser, et les mots exacts des réglages d'un iPhone récent. Vos gestes 13
   et 15 le diront.
-- **Quatre chantiers lancés vers midi**, dans votre ordre (l'argent d'abord) :
+- **Chantiers lancés vers midi**, dans votre ordre (l'argent d'abord) :
   1. **La caisse qui paie les enseignants ne passera jamais sous zéro.** Elle contient l'argent déjà payé par les
      familles. Aujourd'hui, rien ne l'empêche de devenir négative. Demain : s'il manque de l'argent, on prend sur la
      trésorerie libre ; s'il n'y en a pas assez non plus, le cours reste dû à l'enseignant, il le voit « en attente »,
      et vous lisez en une phrase combien il manque. Deux réglages qui ne servaient à rien disparaissent de vos pages :
      le « Seuil d'absence » et la « durée minimale payée » d'un élève.
-  2. **Une vérification complète du remplacement et des notifications**, faite par quelqu'un qui ne les a pas écrits :
-     un enseignant qui ne vient pas, un enseignant qui entre et ressort, personne qui accepte. Ce que voit l'élève,
-     ce que reçoit l'équipe, ce que vous recevez. Vous aurez un tableau « tenu / pas tenu », avec des nombres.
+  2. **Fait : la vérification complète du remplacement et des notifications.** Voir le point 1 (« Le remplaçant est
+     prévenu ») et le début de ce point 6.
   3. **Les 26 derniers boutons qui ne montrent rien pendant qu'ils attendent**, surtout dans la salle de cours (15)
      et chez les candidats (5).
   4. **La page Compte sur ordinateur** ne s'étalera plus sur toute la largeur. La ville et le fuseau horaire ne se
