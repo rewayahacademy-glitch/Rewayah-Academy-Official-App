@@ -24,7 +24,7 @@
 --      retire (« Retirer un profil en double », refus « historique ») alors qu'il n'a rien paye.
 --
 -- UPDATE : au plus 2 lignes de factures_mensuelles a l'installation (gardees par un compte, comme
--- 20261218120000) ; INSERT : une ligne audit_logs par facture fermee. DROP 0, DELETE 0, TRUNCATE 0.
+-- 20261218120000) ; INSERT : une ligne audit_logs par facture fermee. Aucun effacement (ni objet, ni ligne).
 -- Aucun argent ecrit : une facture de 0 $ n'a ni debit ni credit.
 --
 -- Empreintes relues en production le 18/12/2026 (lecture seule), identiques sur une base rejouee :

@@ -34,7 +34,7 @@
 --
 -- Rien n'est ecrit a l'installation : ni avis, ni suspension, ni retablissement. Les suspensions en cours
 -- ne changent pas (consigne du lot : aucune suspension d'une vraie famille levee ni changee ; le code
--- corrige vaut pour les suivantes). UPDATE 0, INSERT 0, DROP 0, DELETE 0, TRUNCATE 0.
+-- corrige vaut pour les suivantes). UPDATE 0, INSERT 0, aucun effacement (ni objet, ni ligne).
 --
 -- Empreintes relues en production le 18/12/2026 (lecture seule), identiques sur une base rejouee :
 --   md5(prosrc) private.fac_traiter_relances            = 3cb5d6df2216e496a28716716415eafb

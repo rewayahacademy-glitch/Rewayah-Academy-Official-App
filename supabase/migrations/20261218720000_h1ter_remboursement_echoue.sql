@@ -34,7 +34,7 @@
 -- serait compte trop court par remboursement_evenement_stripe : non prouve, aucun cas en production.
 --
 -- Rien n'est ecrit a l'installation (0 remboursement en production le 18/12). UPDATE 0, INSERT 0,
--- DROP 0, DELETE 0, TRUNCATE 0.
+-- aucun effacement (ni objet, ni ligne).
 --
 -- Empreintes relues en production le 18/12/2026 (lecture seule), identiques sur une base rejouee :
 --   md5(prosrc) private.h1s_remboursement_json       = 872e4b35b0dfdf140328dc9e1e0c99d1
