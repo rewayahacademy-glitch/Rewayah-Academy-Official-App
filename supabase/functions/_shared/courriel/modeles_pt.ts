@@ -291,9 +291,18 @@ const MODELES: Record<string, Fabrique> = {
   remplacement_propose: (d) => avis(d, 'É-lhe proposta uma substituição', 'É-lhe proposta uma substituição',
     'É-lhe proposta a substituição de uma aula. Responda na aplicação para que a turma fique assegurada.',
     'Ver a substituição', '/enseignant/journee/remplacements'),
-  remplacement_pris: (d) => avis(d, 'A substituição foi atribuída', 'A substituição foi atribuída',
-    'A substituição da aula foi atribuída.',
-    'Ver o meu dia', '/enseignant/journee/remplacements'),
+  // H17 (18/12/2026) : a frase própria do substituto (ver modeles_fr.ts).
+  remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
+    ? avis(d, 'A sessão é-lhe confiada', 'A sessão é-lhe confiada',
+      'A sessão é-lhe confiada como substituto: entre na sala agora, a turma está à espera.',
+      'Ver o meu dia', '/enseignant/journee')
+    : d.portee === 'remplacant'
+      ? avis(d, 'É-lhe confiada uma sessão', 'É-lhe confiada uma sessão',
+        'É-lhe confiada uma sessão como substituto. Encontra-a no seu dia.',
+        'Ver o meu dia', '/enseignant/journee')
+      : avis(d, 'A substituição foi atribuída', 'A substituição foi atribuída',
+        'A substituição da aula foi atribuída.',
+        'Ver o meu dia', '/enseignant/journee/remplacements'),
   controle_mission_attribuee: (d) => avis(d, 'Foi-lhe atribuída uma missão de controlo', 'Nova missão de controlo',
     'Foi-lhe atribuída uma missão de controlo.', 'Abrir a missão', '/controleur'),
   controle_mission_non_controlee: (d) => avis(d, 'Uma missão ficou sem verificação', 'Missão sem verificação',

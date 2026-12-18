@@ -290,9 +290,18 @@ const MODELES: Record<string, Fabrique> = {
   remplacement_propose: (d) => avis(d, 'Se le propone una sustitución', 'Se le propone una sustitución',
     'Se le propone la sustitución de una clase. Responda en la aplicación para que la clase quede cubierta.',
     'Ver la sustitución', '/enseignant/journee/remplacements'),
-  remplacement_pris: (d) => avis(d, 'La sustitución ha sido asignada', 'La sustitución ha sido asignada',
-    'La sustitución de la clase ha sido asignada.',
-    'Ver mi jornada', '/enseignant/journee/remplacements'),
+  // H17 (18/12/2026) : la frase propia del sustituto (ver modeles_fr.ts).
+  remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
+    ? avis(d, 'Se le confía la sesión', 'Se le confía la sesión',
+      'Se le confía la sesión como sustituto: entre en la sala ahora, la clase le espera.',
+      'Ver mi jornada', '/enseignant/journee')
+    : d.portee === 'remplacant'
+      ? avis(d, 'Se le confía una sesión', 'Se le confía una sesión',
+        'Se le confía una sesión como sustituto. La encontrará en su jornada.',
+        'Ver mi jornada', '/enseignant/journee')
+      : avis(d, 'La sustitución ha sido asignada', 'La sustitución ha sido asignada',
+        'La sustitución de la clase ha sido asignada.',
+        'Ver mi jornada', '/enseignant/journee/remplacements'),
   controle_mission_attribuee: (d) => avis(d, 'Se le ha asignado una misión de control', 'Nueva misión de control',
     'Se le ha asignado una misión de control.', 'Abrir la misión', '/controleur'),
   controle_mission_non_controlee: (d) => avis(d, 'Una misión se ha quedado sin verificar', 'Misión sin verificar',

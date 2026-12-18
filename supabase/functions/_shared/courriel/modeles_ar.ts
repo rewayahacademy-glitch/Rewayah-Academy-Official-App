@@ -395,9 +395,18 @@ const MODELES: Record<string, Fabrique> = {
   remplacement_propose: (d) => avis(d, 'عُرض عليك تعويض', 'عُرض عليك تعويض',
     'عُرض عليك تعويض حصة. أجب في التطبيق حتى يكون الفصل مضمونًا.',
     'عرض التعويض', '/enseignant/journee/remplacements'),
-  remplacement_pris: (d) => avis(d, 'أُسند التعويض', 'أُسند التعويض',
-    'أُسند تعويض الحصة.',
-    'عرض يومي', '/enseignant/journee/remplacements'),
+  // H17 (18/12/2026) : جملة المعلم البديل (انظر modeles_fr.ts).
+  remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
+    ? avis(d, 'أُسندت إليكم الحصة', 'أُسندت إليكم الحصة',
+      'أُسندت إليكم الحصة تعويضًا: ادخلوا القاعة الآن، الفصل بانتظاركم.',
+      'عرض يومي', '/enseignant/journee')
+    : d.portee === 'remplacant'
+      ? avis(d, 'أُسندت إليكم حصة', 'أُسندت إليكم حصة',
+        'أُسندت إليكم حصة تعويض. تجدونها في يومكم.',
+        'عرض يومي', '/enseignant/journee')
+      : avis(d, 'أُسند التعويض', 'أُسند التعويض',
+        'أُسند تعويض الحصة.',
+        'عرض يومي', '/enseignant/journee/remplacements'),
   controle_mission_attribuee: (d) => avis(d, 'أُسندت إليك مهمة مراقبة', 'مهمة مراقبة جديدة',
     'أُسندت إليك مهمة مراقبة.', 'فتح المهمة', '/controleur'),
   controle_mission_non_controlee: (d) => avis(d, 'بقيت مهمة دون تحقق', 'مهمة دون تحقق',
