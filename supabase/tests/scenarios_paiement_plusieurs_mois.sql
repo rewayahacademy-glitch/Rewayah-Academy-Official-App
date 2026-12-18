@@ -11,6 +11,10 @@
 -- Les mois sont relatifs a l'horloge de la base. A rejouer sur une base NEUVE : fixtures inserees puis annulees.
 \o /dev/null
 BEGIN;
+-- H22 (18/12/2026) : par defaut, une famille paie un mois a la fois
+-- (`paiement.mois_max` = 1). Ce scenario eprouve le paiement de plusieurs mois
+-- d'avance : la direction l'ouvre ici a 12, comme elle le ferait dans ses reglages.
+UPDATE public.app_config SET value = to_jsonb(12) WHERE key = 'paiement.mois_max';
 
 CREATE FUNCTION pg_temp.qui(p_id uuid, p_role text, p_foyer uuid DEFAULT NULL)
 RETURNS void LANGUAGE plpgsql AS $$
@@ -288,10 +292,11 @@ INSERT INTO public.dettes_famille(household_id, montant_mineur, devise, motif) V
 -- ------------------------------------------------------------------
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.qui(pg_temp.id('d1'), 'guardian', pg_temp.id('f1'));
-SELECT pg_temp.vrai(pg_temp.profil('11') ->> 'etat' = 'en_classe' AND pg_temp.nb_offres('11') = 13
+-- H22 : 12 mois au plus en un paiement, ce qui est du compris : un mois du, puis 1 a 11 mois d'avance.
+SELECT pg_temp.vrai(pg_temp.profil('11') ->> 'etat' = 'en_classe' AND pg_temp.nb_offres('11') = 12
   AND (SELECT bool_and((o ->> 'nbMois')::int = n - 1)
          FROM jsonb_array_elements(pg_temp.profil('11') -> 'options') WITH ORDINALITY t(o, n)),
-  '1 : 11 doit son mois : treize offres, la dette seule (0) puis dette + 1 a 12 mois');
+  '1 : 11 doit son mois : douze offres, la dette seule (0) puis dette + 1 a 11 mois (H22 : 12 mois au plus)');
 SELECT pg_temp.vrai((SELECT bool_and((o -> 'dette' ->> 'mineur')::bigint = 5500
                                       AND (o -> 'montant' ->> 'mineur')::bigint
                                           = 5500 + (o -> 'avance' ->> 'mineur')::bigint)
@@ -300,13 +305,16 @@ SELECT pg_temp.vrai((SELECT bool_and((o -> 'dette' ->> 'mineur')::bigint = 5500
 SELECT pg_temp.vrai(pg_temp.avance('11', 1) = 5500 AND pg_temp.avance('11', 2) = 11000,
   '1 : 1 et 2 mois : prix plein, sans remise de prepaiement');
 SELECT pg_temp.vrai(pg_temp.avance('11', 3) = 15700 AND pg_temp.avance('11', 6) = 31400
-  AND pg_temp.avance('11', 12) = 59400,
-  '1 : prepaiement 3 mois 157 USD (-5 %), 6 mois 314 USD (-5 %), 12 mois 594 USD (-10 %)');
-SELECT set_config('test.r1', public.recharge_verifier_montants(jsonb_build_array(pg_temp.choix('11', 12)))::text, true);
-SELECT pg_temp.vrai((current_setting('test.r1')::jsonb #>> '{total,mineur}')::bigint = 5500 + 59400
+  AND pg_temp.avance('11', 11) = 57500 AND pg_temp.offre('11', 12) IS NULL,
+  '1 : prepaiement 3 mois 157 USD (-5 %), 6 mois 314 USD (-5 %), 11 mois 575 USD (-5 %) ; pas de 12e mois avec une dette');
+SELECT set_config('test.r1', public.recharge_verifier_montants(jsonb_build_array(pg_temp.choix('11', 11)))::text, true);
+SELECT pg_temp.vrai((current_setting('test.r1')::jsonb #>> '{total,mineur}')::bigint = 5500 + 57500
   AND current_setting('test.r1')::jsonb -> 'detteFamille' = 'null'::jsonb
-  AND (current_setting('test.r1')::jsonb #>> '{lignes,0,nbMois}')::int = 12,
-  '1 : la verification accepte la dette + 12 mois (645,00 USD), sans dette de famille');
+  AND (current_setting('test.r1')::jsonb #>> '{lignes,0,nbMois}')::int = 11,
+  '1 : la verification accepte la dette + 11 mois (630,00 USD), sans dette de famille');
+SELECT pg_temp.refus(format($q$SELECT public.recharge_verifier_montants(jsonb_build_array(jsonb_build_object(
+  'profilId', %L, 'mineur', 5500 + 59400, 'devise', 'USD', 'nbMois', 12)))$q$, pg_temp.id('11')), '22023',
+  '1 : la dette + 12 mois (13 mois en un paiement) est refusee (H22)');
 RESET ROLE;
 
 -- ------------------------------------------------------------------
@@ -325,8 +333,9 @@ RESET ROLE;
 -- ------------------------------------------------------------------
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.qui(pg_temp.id('d2'), 'guardian', pg_temp.id('f2'));
-SELECT pg_temp.vrai(pg_temp.nb_offres('21') = 12 AND pg_temp.nb_offres('22') = 13,
-  '3 : les offres de F2 ne changent pas avec la dette de famille (12 pour 21, 13 pour 22)');
+SELECT pg_temp.vrai(pg_temp.nb_offres('21') = 12 AND pg_temp.nb_offres('22') = 12
+  AND pg_temp.avance('21', 12) = 59400,
+  '3 : les offres de F2 ne changent pas avec la dette de famille (12 pour 21, 12 pour 22 qui doit un mois) ; 12 mois 594 USD (-10 %)');
 -- Payer ce qui est du : la dette de famille n'est pas ajoutee.
 SELECT set_config('test.r3a', public.recharge_verifier_montants(jsonb_build_array(pg_temp.choix('22', 0)))::text, true);
 SELECT pg_temp.vrai((current_setting('test.r3a')::jsonb #>> '{total,mineur}')::bigint = 5500

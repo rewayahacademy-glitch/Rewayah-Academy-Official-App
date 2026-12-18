@@ -7065,6 +7065,18 @@
         "refus": "Le minimum pour ouvrir une classe ne peut pas dépasser le maximum d'une classe\u00a0: un autre réglage a changé entre-temps. Fermez cette fenêtre, puis rouvrez la ligne pour voir les valeurs à jour.",
         "refusValeur": "Le nombre d'élèves doit être un nombre entier de 1 à {max}. Choisissez une autre valeur."
       },
+      "paiementFamilles": {
+        "section": "Paiement des familles",
+        "intro": "Ce qu'une famille peut payer en une fois, pour chaque profil.",
+        "moisMax": "Mois payables en une fois",
+        "moisMaxDetail": "1\u00a0: chaque famille paie un mois à la fois. Au-delà, elle peut payer plusieurs mois d'avance, ce qui est dû compris\u00a0; la remise de paiement d'avance s'applique dès 3\u00a0mois.",
+        "unite": {
+          "one": "{n}\u00a0mois",
+          "other": "{n}\u00a0mois"
+        },
+        "bornes": "De {min} à {max}\u00a0mois. Ce qui est dû compte dans ce nombre et se paie toujours en entier.",
+        "refus": "Ce nombre n'a pas été accepté\u00a0: il va de {min} à {max}\u00a0mois. Rien n'a changé\u00a0: choisissez un autre nombre."
+      },
       "entretiensSection": "Entretiens",
       "entretiensIntro": "Les fondateurs se cochent dans les Comptes, vues Direction et Enseignants.",
       "regleFondateurs": "Exiger des fondateurs",
@@ -8405,9 +8417,9 @@
         "uniteJourDuMois": "du mois",
         "jourDuMoisValeur": "Le {jour} du mois",
         "prepaiementTrimestriel": "Trimestre payé d'avance",
-        "prepaiementTrimestrielDetail": "La remise sur trois mois réglés en une fois\u00a0; la famille la voit au moment de payer.",
+        "prepaiementTrimestrielDetail": "La remise sur trois mois réglés en une fois. Elle ne s'applique que si «\u00a0Mois payables en une fois\u00a0» (Configuration, Règles) va jusqu'à 3 au moins\u00a0; la famille la voit alors au moment de payer.",
         "prepaiementAnnuel": "Année payée d'avance",
-        "prepaiementAnnuelDetail": "La remise sur douze mois réglés en une fois.",
+        "prepaiementAnnuelDetail": "La remise sur douze mois réglés en une fois. Elle ne s'applique que si «\u00a0Mois payables en une fois\u00a0» (Configuration, Règles) va jusqu'à 12.",
         "cumulMax": "Plafond des remises cumulées",
         "cumulMaxDetail": "Remise du foyer et paiement d'avance ensemble ne dépassent jamais cette part du prix.",
         "parrainage": "Crédit de parrainage",
@@ -13320,6 +13332,10 @@
           "other": "{montant}\u00a0: ce qui est dû et {n}\u00a0mois d'avance"
         },
         "libelleUnMois": "{montant} pour un mois",
+        "libelleDetteDe": "{montant}\u00a0: ce qui est dû ({mois})",
+        "libelleUnMoisDe": "{montant} pour un mois ({mois})",
+        "voirDetail": "Voir le détail",
+        "masquerDetail": "Masquer le détail",
         "synthese": {
           "detteSeule": "Vous payez {montant}, ce qui est dû ({mois}).",
           "detteEtAvance(plural, param=n)": {

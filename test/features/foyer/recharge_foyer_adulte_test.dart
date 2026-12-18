@@ -632,7 +632,9 @@ void main() {
     }
 
     Future<void> jusquAuRecapitulatif(WidgetTester tester) async {
-      await choisir(tester, 'b1', _offreA);
+      // H22 (18/12/2026) : un seul montant propose, il est retenu a la
+      // coche ; il n'y a ni « moins » ni « plus ».
+      await taper(tester, find.byKey(RechargeFoyerPage.caseDe('b1')));
       // « Payer » sous le moyen de paiement : amene a l'ecran.
       final Finder payer = find.byKey(RechargeFoyerPage.payerKey);
       if (payer.evaluate().isNotEmpty) {
@@ -736,7 +738,9 @@ void main() {
         horsLigne: Stream<bool>.value(true),
       );
       await tester.pumpAndSettle();
-      await choisir(tester, 'b1', _offreA);
+      // H22 (18/12/2026) : un seul montant propose, il est retenu a la
+      // coche ; il n'y a ni « moins » ni « plus ».
+      await taper(tester, find.byKey(RechargeFoyerPage.caseDe('b1')));
       expect(bouton(tester, RechargeFoyerPage.payerKey).onPress, isNull);
       expect(find.text(t.adulte.recharge.horsLignePayer), findsOneWidget);
     });
@@ -844,7 +848,13 @@ void main() {
       expect(find.textContaining("Rien n'est payé"), findsNothing);
       expect(find.textContaining("n'a pas été payé"), findsNothing);
       expect(bouton(tester, RechargeFoyerPage.payerKey).onPress, isNull);
-      expect(actif(tester, RechargeFoyerPage.plusDe('b1')), isFalse);
+      expect(find.byKey(RechargeFoyerPage.plusDe('b1')), findsNothing);
+      expect(
+        tester
+            .widget<Checkbox>(find.byKey(RechargeFoyerPage.caseDe('b1')))
+            .onChanged,
+        isNull,
+      );
       // Le retour ne rouvre pas les choix : il mene aux paiements du foyer.
       // SANS-BARRE-FIXE : la tete (et son disque retour) defile avec le
       // contenu (PLAN-TROIS-SALLES §2.2) ; on la fait revenir dans la vue.

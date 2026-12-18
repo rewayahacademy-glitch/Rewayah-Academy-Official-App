@@ -113,6 +113,14 @@ reglagesEntiersProposes = <String, ReglageEntierPropose>{
   'compte.suppression_delai_jours': ReglageEntierPropose(
     proposees: <int>[7, 14, 30],
   ),
+  // H22 (directeur, 18/12/2026) : les mois payables en une fois. Defaut 1
+  // (20261220200000_h22_un_mois.sql) ; 3 ouvre la remise du trimestre, 12
+  // celle de l'annee (politique commerciale) ; plafond 12, celui du
+  // declencheur serveur.
+  'paiement.mois_max': ReglageEntierPropose(
+    proposees: <int>[1, 3, 6, 12],
+    max: 12,
+  ),
 };
 
 /// Une ligne Configuration qui edite un entier de `app_config` par une

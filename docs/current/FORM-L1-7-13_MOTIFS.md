@@ -292,6 +292,7 @@ pour `enseignant.classes_max` (1 à 80, bornes écrites par le serveur, voir sa 
 | Élèves au plus par classe d'enfants | `groupe.capacite_enfant` | 4, 5, 6 | minimum à 1000 | 5 : semis de `0043` ; 4 et 6 : semis des deux autres capacités (`groupe.capacite_debutant`, `20261017110800` ; `groupe.capacite_adulte`, `0043`). Bornes : `20261213400000` (jamais sous le minimum, `23514` ; 1000 au plus, plafond de garde, `22023`). |
 | Élèves au plus par classe d'adultes | `groupe.capacite_adulte` | 4, 5, 6 | minimum à 1000 | 6 : semis de `0043` ; 4 et 5 : semis des deux autres capacités (`20261017110800`, `0043`). Bornes : `20261213400000` (jamais sous le minimum, `23514` ; 1000 au plus, plafond de garde, `22023`). |
 | Élèves au plus par classe de débutants | `groupe.capacite_debutant` | 4, 5, 6 | minimum à 1000 | 4 : `20261017110800` ; 5 et 6 : semis des capacités enfants et adultes (`0043`). Bornes : `20261213400000` (jamais sous le minimum, `23514` ; 1000 au plus, plafond de garde, `22023`). |
+| Mois payables en une fois (Règles, section « Paiement des familles », H22, 18/12/2026) | `paiement.mois_max` | 1, 3, 6, 12 | 1 à 12 | 1 : défaut, décision du directeur du 18/12/2026 (« par défaut, il ne peut payer qu'un seul mois ») ; 3 : la remise du trimestre de la politique commerciale ; 12 : celle de l'année ; 6 : un semestre, entre les deux. Bornes écrites par le serveur : déclencheur `app_config_paie_reglages_h13` (`20261220200000`), entier de 1 à 12 (`22023`). |
 
 ## Corrections du 08/10 (vérification croisée refusée)
 
