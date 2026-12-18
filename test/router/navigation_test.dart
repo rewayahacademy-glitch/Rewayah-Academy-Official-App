@@ -27,7 +27,6 @@ import 'package:rewayah_academy/features/classe_tuteur/ressources_classe_page.da
 import 'package:rewayah_academy/features/classe_tuteur/travail_classe_page.dart';
 import 'package:rewayah_academy/features/com_messages/messages_page.dart';
 import 'package:rewayah_academy/features/compte/acces_page.dart';
-import 'package:rewayah_academy/features/compte/aide_page.dart';
 import 'package:rewayah_academy/features/compte/compte_page.dart';
 import 'package:rewayah_academy/features/compte/compte_tuteur_page.dart';
 import 'package:rewayah_academy/features/compte/informations_page.dart';
@@ -287,7 +286,6 @@ void main() {
       (Routes.compteTuteurSousPage('securite'), SecuriteComptePage, 3),
       (Routes.compteTuteurSousPage('acces'), AccesComptePage, 3),
       (Routes.compteTuteurSousPage('paiements'), PaiementsComptePage, 3),
-      (Routes.compteTuteurSousPage('aide'), AideComptePage, 3),
       (Routes.tuteurCompteConsentements, ConsentementObservationPage, 3),
     ];
 
@@ -335,7 +333,6 @@ void main() {
       SecuriteComptePage: compte,
       AccesComptePage: compte,
       PaiementsComptePage: compte,
-      AideComptePage: compte,
       ConsentementObservationPage: compte,
     };
 
@@ -506,6 +503,10 @@ void main() {
       Routes.compte: Routes.tuteurCompte,
       Routes.compteProfil: Routes.compteTuteurSousPage('informations'),
       Routes.compteReglages: Routes.tuteurCompte,
+      // H12 : la connexion du titulaire, et l'ancienne page d'aide du Compte.
+      Routes.compteConnexion: Routes.compteTuteurSousPage('securite'),
+      Routes.compteInformations: Routes.compteTuteurSousPage('informations'),
+      Routes.compteTuteurSousPage('aide'): Routes.tuteurCompte,
       Routes.compteProfils: Routes.tuteurFoyer,
       Routes.compteProfilEnfantPour('e1'): Routes.ficheElevePour('e1'),
       Routes.tcGroupes: Routes.tuteurAccueil,
@@ -552,6 +553,9 @@ void main() {
       expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 3);
     });
 
+    // H12 (18/12/2026) : `/compte/reglages`, doublon des Preferences du
+    // Compte, revient au Compte ; l'enseignant et l'admin y restent (jamais le
+    // Compte du tuteur).
     testWidgets('l enseignant et l admin gardent /compte', (
       WidgetTester tester,
     ) async {
@@ -561,8 +565,9 @@ void main() {
           Routes.compteReglages,
           session: _session(role),
         );
-        expect(_lieu(routeur), Routes.compteReglages, reason: role.valeurSql);
-        expect(find.byType(ReglagesComptePage), findsOneWidget);
+        expect(_lieu(routeur), Routes.compte, reason: role.valeurSql);
+        expect(find.byType(ComptePage), findsOneWidget);
+        expect(find.byType(ReglagesComptePage), findsNothing);
       }
     });
 

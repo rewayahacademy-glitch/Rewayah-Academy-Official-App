@@ -1519,8 +1519,21 @@ abstract final class Routes {
   /// Profil de la personne connectee.
   static const String compteProfil = '/compte/profil';
 
-  /// Preferences locales de l'application.
+  /// Ancienne page des preferences locales (H12, 18/12/2026) : aucune ligne
+  /// ne l'ouvrait, et le Compte porte deja ces preferences ; l'adresse
+  /// revient au Compte.
   static const String compteReglages = '/compte/reglages';
+
+  /// H12 (18/12/2026) : les informations personnelles du titulaire, depuis le
+  /// Compte commun (direction, comptable, controleur, associe, eleve adulte) :
+  /// la page commune au tuteur et a l'enseignant. Le tuteur la rejoint sous
+  /// `/tuteur/compte/informations`.
+  static const String compteInformations = '/compte/informations';
+
+  /// H12 : la connexion et la securite du titulaire, depuis le Compte commun
+  /// (la page commune). Le tuteur la rejoint sous `/tuteur/compte/securite` ;
+  /// [compteSecurite] reste la double verification de la direction.
+  static const String compteConnexion = '/compte/connexion';
 
   /// Securite de la direction : la double verification (MFA-DIRECTION,
   /// 03/11/2026).
