@@ -867,7 +867,9 @@ void main() {
       );
 
       // Dans les sources : un seul ecran de recharge, construit par le
-      // routeur et par la demonstration adulte (la meme page), et un seul
+      // constructeur commun aux deux espaces (famille et eleve adulte,
+      // H19-F S1-02 : `recharge_selon_espace.dart`, appele par les deux
+      // routes) et par la demonstration adulte (la meme page), et un seul
       // appel au paiement.
       final List<String> constructions = <String>[];
       final List<String> paiements = <String>[];
@@ -886,7 +888,7 @@ void main() {
         }
       }
       expect(constructions.toSet(), <String>{
-        'lib/core/router/app_router.dart',
+        'lib/features/foyer/recharge_selon_espace.dart',
         'lib/features/demo/demo_adulte_page.dart',
       });
       expect(paiements, hasLength(1));
