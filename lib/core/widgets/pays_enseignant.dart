@@ -439,9 +439,9 @@ const Set<String> drapeauxEmbarques = <String>{
   'ZW',
 };
 
-/// Les 19 pays proposes par FORM-L8 (`paysProposes`, noms en francais tels
-/// qu'enregistres par `maj_profil_enseignant`) et leur code ISO 3166-1
-/// alpha-2. Un test verifie que chaque pays de la liste de FORM-L8 y figure.
+/// Les 19 pays de FORM-L8 (noms en francais tels qu'enregistres par
+/// `maj_profil_enseignant` avant H12-TER, qui a supprime la liste de choix)
+/// et leur code ISO 3166-1 alpha-2.
 const Map<String, String> codesIsoDesPays = <String, String>{
   'France': 'FR',
   'Belgique': 'BE',
@@ -516,6 +516,11 @@ final Map<String, String> _codesParNomFrancais = <String, String>{
 /// inconnu, il reste tel quel (jamais un trou). Nul si [nom] est nul.
 String? nomPaysDansLaLangue(String? nom) {
   if (nom == null) return null;
+  // H12-TER : la ville ecrit un code ISO (« GN ») ; il se lit par son nom.
+  final PaysIso? parCode = nom.trim().length == 2
+      ? paysDuCode(nom.trim())
+      : null;
+  if (parCode != null) return parCode.nom;
   final String? code =
       codeIsoDuPays(nom) ?? _codesParNomFrancais[formeDeRecherche(nom)];
   return code == null ? nom : (paysDuCode(code)?.nom ?? nom);

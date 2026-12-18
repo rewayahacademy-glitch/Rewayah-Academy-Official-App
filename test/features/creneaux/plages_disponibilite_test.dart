@@ -15,6 +15,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/i18n/villes_fuseau.dart';
@@ -23,6 +24,7 @@ import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/profil/service_declaration.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
@@ -35,7 +37,6 @@ import 'package:rewayah_academy/features/creneaux/creneaux_page.dart';
 import 'package:rewayah_academy/features/creneaux/feuille_plage.dart';
 import 'package:rewayah_academy/features/creneaux/plages.dart';
 import 'package:rewayah_academy/features/creneaux/plages_disponibilite.dart';
-import 'package:rewayah_academy/features/profil_enseignant/feuille_fuseau.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/aucun_mot_coupe.dart';
@@ -83,6 +84,7 @@ Widget _hote(
   double echelle = 1,
   String? fuseauProfil = 'Europe/Paris',
   List<Override> extra = const <Override>[],
+  GoRouter? routeur,
 }) => ProviderScope(
   overrides: <Override>[
     sourceSessionProvider.overrideWithValue(FausseSourceSession(_session)),
@@ -108,19 +110,49 @@ Widget _hote(
     ...extra,
   ],
   child: TranslationProvider(
-    child: MaterialApp(
-      theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
-      darkTheme: AppTheme.pour(InterfaceMode.standard, Brightness.dark),
-      themeMode: theme,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: (BuildContext context, Widget? app) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(echelle)),
-        child: app!,
-      ),
-      home: const CreneauxPage(),
-    ),
+    child: routeur == null
+        ? MaterialApp(
+            theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+            darkTheme: AppTheme.pour(InterfaceMode.standard, Brightness.dark),
+            themeMode: theme,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            builder: (BuildContext context, Widget? app) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(echelle)),
+              child: app!,
+            ),
+            home: const CreneauxPage(),
+          )
+        // H12-BIS : le reglage du fuseau ouvre la page de la ville ; le test
+        // qui le touche monte l'ecran sous un routeur.
+        : MaterialApp.router(
+            theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            routerConfig: routeur,
+          ),
   ),
+);
+
+/// H12-BIS : les disponibilites, puis la page de la ville (une page muette
+/// qui se referme : la vraie est prouvee dans `ville_page_test.dart`).
+GoRouter _routeurVille() => GoRouter(
+  initialLocation: Routes.enseignantCreneaux,
+  routes: <RouteBase>[
+    GoRoute(
+      path: Routes.enseignantCreneaux,
+      builder: (BuildContext _, GoRouterState _) => const CreneauxPage(),
+    ),
+    GoRoute(
+      path: Routes.ville,
+      builder: (BuildContext contexte, GoRouterState _) => Scaffold(
+        body: TextButton(
+          onPressed: () => GoRouter.of(contexte).pop(),
+          child: const Text('page-ville'),
+        ),
+      ),
+    ),
+  ],
 );
 
 Future<void> _monter(
@@ -135,6 +167,7 @@ Future<void> _monter(
   double echelle = 1,
   String? fuseauProfil = 'Europe/Paris',
   List<Override> extra = const <Override>[],
+  GoRouter? routeur,
 }) async {
   tester.view.physicalSize = vue;
   tester.view.devicePixelRatio = 1;
@@ -147,6 +180,7 @@ Future<void> _monter(
       echelle: echelle,
       fuseauProfil: fuseauProfil,
       extra: extra,
+      routeur: routeur,
     ),
   );
   await tester.pumpAndSettle();
@@ -802,6 +836,7 @@ void main() {
       (WidgetTester tester) async {
         final FauxServicePlanning planning = FauxServicePlanning()
           ..creneaux[_monId] = _plage(1, 17, 19);
+        final GoRouter routeur = _routeurVille();
         await _monter(
           tester,
           planning,
@@ -809,6 +844,7 @@ void main() {
           extra: <Override>[
             serviceDeclarationProvider.overrideWithValue(_DeclarationMuette()),
           ],
+          routeur: routeur,
         );
         expect(
           find.byKey(const ValueKey<String>('plages-fuseau-manquant')),
@@ -822,12 +858,28 @@ void main() {
         await tester.tap(find.text(_de(17)), warnIfMissed: false);
         await tester.pumpAndSettle();
         expect(_feuille, findsNothing);
-        // Le lien : la feuille du fuseau, la meme qu'Identite professionnelle.
+        // H12-BIS : le lien ouvre la page de la ville (la meme que
+        // l'Identite professionnelle et les Informations), seule facon de
+        // poser le fuseau ; elle revient ici. Contre-preuve : l'ancienne
+        // feuille n'ecrivait que le fuseau, sans la ville.
         await _toucher(
           tester,
           find.byKey(const ValueKey<String>('plages-regler-fuseau')),
         );
-        expect(find.byType(FeuilleFuseau), findsOneWidget);
+        expect(
+          routeur.routerDelegate.currentConfiguration.last.matchedLocation,
+          Routes.ville,
+        );
+        expect(find.text('page-ville'), findsOneWidget);
+        await _toucher(tester, find.text('page-ville'));
+        expect(
+          routeur.routerDelegate.currentConfiguration.last.matchedLocation,
+          Routes.enseignantCreneaux,
+        );
+        expect(
+          find.byKey(const ValueKey<String>('plages-fuseau-manquant')),
+          findsOneWidget,
+        );
         expect(planning.poses, isEmpty);
       },
     );

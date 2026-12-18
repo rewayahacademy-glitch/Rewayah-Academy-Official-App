@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/strings.g.dart';
@@ -10,6 +11,7 @@ import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/planning/service_planning.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -22,7 +24,6 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/skeleton.dart';
-import '../profil_enseignant/feuille_fuseau.dart' show ouvrirFeuilleFuseau;
 import 'feuille_plage.dart';
 import 'plages.dart';
 
@@ -188,7 +189,9 @@ class _PlagesDisponibiliteEtat extends ConsumerState<PlagesDisponibilite> {
           ),
         ],
         // Sans fuseau de profil : la phrase dit pourquoi rien ne se pose, et
-        // mene au reglage (la meme feuille que « Identite professionnelle »).
+        // mene a la ville (H12-BIS : la meme page que « Identite
+        // professionnelle » et les Informations, seule facon de poser le
+        // fuseau ; elle revient ici apres l'enregistrement).
         if (fuseauProfil == null && !horsLigne) ...<Widget>[
           Ecart.vMd,
           TexteSansCoupure(
@@ -208,7 +211,8 @@ class _PlagesDisponibiliteEtat extends ConsumerState<PlagesDisponibilite> {
               // (les deux ne sont jamais rendues ensemble).
               niveau: NiveauAction.secondaire,
               pleineLargeur: !bureau,
-              onPress: () => unawaited(ouvrirFeuilleFuseau(context, ref)),
+              onPress: () =>
+                  unawaited(GoRouter.of(context).push<void>(Routes.ville)),
             ),
           ),
         ],

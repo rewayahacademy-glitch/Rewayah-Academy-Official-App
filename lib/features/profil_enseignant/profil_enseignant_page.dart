@@ -12,6 +12,7 @@ import '../../core/communications/libelles_communication_slang.dart';
 import '../../core/domain/enums.dart';
 import '../../core/enseignant/port_absences_periode.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/service_offres.dart';
@@ -37,6 +38,7 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/page_compte.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/pays_enseignant.dart' show nomPaysDansLaLangue;
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../code_conduite/code_conduite.dart';
@@ -49,7 +51,6 @@ import '../revenus_enseignant/revenus_enseignant_page.dart'
     show heuresDuMoisPourProfil, revenusMoisEnCoursProvider;
 import 'accord_publication_profil.dart';
 import 'declaration_choix.dart';
-import 'feuille_fuseau.dart';
 import 'photo_publique.dart';
 
 /// Le nom public de l'enseignant, avec son titre Sayyid ou Sayyida (R18, E16).
@@ -70,7 +71,32 @@ final Provider<String?> nomPublicEnseignantProvider = Provider<String?>((
 
 /// FUSEAU-IDENTITE-PRO : la cle de la ligne « Fuseau horaire » de la feuille
 /// « Identite professionnelle ».
+/// Cle de la ligne « Pays » (H12-TER).
+const ValueKey<String> cleLignePays = ValueKey<String>('profil-pays');
+
 const ValueKey<String> cleLigneFuseau = ValueKey<String>('profil-fuseau');
+
+/// « +3 », « +5:30 », « -4 », « +0 » : le decalage sur UTC.
+String decalageCourt(Duration decalage) {
+  final String signe = decalage.isNegative ? '-' : '+';
+  final int minutes = decalage.inMinutes.abs();
+  final int h = minutes ~/ 60;
+  final int m = minutes % 60;
+  return m == 0 ? '$signe$h' : '$signe$h:${m.toString().padLeft(2, '0')}';
+}
+
+/// Le fuseau du profil a afficher : « Riyad · UTC+3 », ou `null` sans
+/// fuseau de profil. Le decalage est celui que le serveur rend
+/// (`mon_horloge`), jamais un calcul du client.
+String? fuseauDuProfilAffiche(MonHorloge? horloge) {
+  final String? fuseau = horloge?.moi?.fuseau;
+  final Duration? decalage = horloge?.moi?.decalage;
+  if (fuseau == null || fuseau.trim().isEmpty || decalage == null) return null;
+  return t.enseignant.profil.fuseauValeur(
+    ville: villeDuFuseauLibelle(fuseau),
+    decalage: decalageCourt(decalage),
+  );
+}
 
 /// `ENS-05` : le Compte de l'enseignant, compose dans le gabarit unique
 /// [PageCompte] (PROFILS P3, pilote et garde-cap du 11/11/2026).
@@ -449,8 +475,9 @@ class ProfilEnseignantPage extends ConsumerWidget {
 
   /// Le resume de l'identite professionnelle : le pays, sinon rien.
   static String? _resumeIdentite(ProfilEnseignant profil) {
-    final String? pays = profil.pays?.trim();
-    return pays == null || pays.isEmpty ? null : pays;
+    return nomPaysDansLaLangue(
+      profil.pays?.trim().isEmpty ?? true ? null : profil.pays!.trim(),
+    );
   }
 }
 
@@ -586,9 +613,9 @@ class _DeclarationState extends ConsumerState<_Declaration> {
 
   /// H12 (directeur, 18/12/2026 : « les etats de chargement partout ») : la
   /// ligne dont la valeur part au serveur, designee par le titre de sa feuille
-  /// (`modifierPays` ou `modifierLangues`), ou `null`.
+  /// (`modifierLangues`), ou `null`.
   /// Pendant l'ecriture, sa valeur montre sa forme d'attente, et un second
-  /// appui sur l'une des deux lignes ne fait rien (`_editer` sort tout de
+  /// appui sur la ligne ne fait rien (`_editer` sort tout de
   /// suite) : aucun second envoi, et la ligne n'est jamais grisee.
   String? _enEcriture;
 
@@ -661,20 +688,6 @@ class _DeclarationState extends ConsumerState<_Declaration> {
   ServiceDeclarationEnseignant get _service =>
       ref.read(serviceDeclarationProvider);
 
-  /// FUSEAU-IDENTITE-PRO : la feuille du fuseau ecrit elle-meme (le refus du
-  /// serveur s'y dit) ; ici, seulement la confirmation.
-  Future<void> _reglerFuseau(String? pays) async {
-    final bool fait = await ouvrirFeuilleFuseau(context, ref, pays: pays);
-    if (fait && mounted) {
-      setState(
-        () => _message = (
-          message: t.enseignant.profil.enregistre,
-          nature: NatureAvis.reussite,
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
@@ -682,9 +695,6 @@ class _DeclarationState extends ConsumerState<_Declaration> {
     // FUSEAU-IDENTITE-PRO (garde-cap, 12/11/2026) : le fuseau du profil, lu
     // par `mon_horloge` (sans repli sur Paris), jamais par `mon_fuseau`.
     final AsyncValue<MonHorloge?> horloge = ref.watch(monHorlogeProvider);
-    final AsyncValue<String?> fuseau = horloge.whenData(
-      (MonHorloge? h) => h?.moi?.fuseau,
-    );
     // FUSEAU-IDENTITE-PRO : la valeur du serveur, « Riyad · UTC+3 » ; sans
     // fuseau, « Non renseigne » ; lecture en echec, « Heure de cet appareil »
     // (les heures retombent alors sur lui).
@@ -713,32 +723,34 @@ class _DeclarationState extends ConsumerState<_Declaration> {
         GroupeReglages(
           titre: t.enseignant.profil.identite,
           lignes: <LigneRubrique>[
-            LigneRubrique(
-              libelle: t.enseignant.profil.pays,
-              valeur: _enEcriture == t.enseignant.profil.modifierPays
-                  ? null
-                  : profil.pays ?? t.enseignant.profil.nonRenseigne,
-              marque: _enEcriture == t.enseignant.profil.modifierPays
-                  ? _attente('pays')
-                  : null,
-              icone: AppIcons.foyer,
-              // Un bouton qui ne peut pas aboutir n'est pas rendu : hors
-              // ligne, la ligne redevient une lecture et la phrase l'explique.
-              onPress: widget.horsLigne
-                  ? null
-                  : () => unawaited(
-                      _editer<String>(
-                        titre: t.enseignant.profil.modifierPays,
-                        // Le fuseau deja lu preselectionne le pays ; tant
-                        // qu'il n'est pas la, la liste reste dans son ordre.
-                        feuille: () => FeuillePays(
-                          paysDeclare: profil.pays,
-                          fuseau: fuseau.value,
-                        ),
-                        ecrire: (String pays) => _service.declarer(pays: pays),
-                      ),
-                    ),
-            ),
+            // H12-TER (18/12/2026) : le pays est une lecture, celle du pays
+            // de la ville (`/ville` ecrit la ville, le fuseau et le pays ; la
+            // feuille « Pays » est supprimee, un seul editeur). Le nom est
+            // ecrit en toutes lettres dans la langue de l'ecran, jamais le
+            // code ; en ligne la ligne ouvre `/ville`, hors ligne elle est une
+            // lecture sans geste (jamais grisee).
+            // Deux branches, comme la ligne Fuseau : hors ligne, la ligne
+            // n'a pas de geste du tout (regle `bouton-grise`).
+            if (widget.horsLigne)
+              LigneRubrique(
+                cle: cleLignePays,
+                libelle: t.enseignant.profil.pays,
+                valeur:
+                    nomPaysDansLaLangue(profil.pays) ??
+                    t.enseignant.profil.nonRenseigne,
+                icone: AppIcons.foyer,
+              )
+            else
+              LigneRubrique(
+                cle: cleLignePays,
+                libelle: t.enseignant.profil.pays,
+                valeur:
+                    nomPaysDansLaLangue(profil.pays) ??
+                    t.enseignant.profil.nonRenseigne,
+                icone: AppIcons.foyer,
+                onPress: () =>
+                    unawaited(GoRouter.of(context).push<void>(Routes.ville)),
+              ),
             LigneRubrique(
               libelle: t.enseignant.profil.langues,
               valeur: _enEcriture == t.enseignant.profil.modifierLangues
@@ -768,12 +780,14 @@ class _DeclarationState extends ConsumerState<_Declaration> {
                       ),
                     ),
             ),
-            // FUSEAU-IDENTITE-PRO : l'enseignant regle lui-meme son fuseau
-            // (`maj_profil_enseignant`, p_timezone). La valeur est celle du
-            // serveur, « Riyad · UTC+3 » ; sans fuseau, « Non renseigne » ; lecture
-            // en echec, « Heure de cet appareil » (les heures retombent sur lui).
-            // Hors ligne, la ligne redevient une lecture (le geste est retire,
-            // jamais grise) ; en ligne, elle ouvre la feuille du fuseau.
+            // FUSEAU-IDENTITE-PRO : la valeur est celle du serveur,
+            // « Riyad · UTC+3 » ; sans fuseau, « Non renseigne » ; lecture en
+            // echec, « Heure de cet appareil » (les heures retombent sur lui).
+            // H12-BIS (18/12/2026) : le fuseau vient de la ville, et la ville
+            // n'a qu'un editeur : en ligne, la ligne ouvre `/ville` (qui ecrit
+            // la ville ET le fuseau, puis revient ici) ; l'ancienne feuille,
+            // qui n'ecrivait que le fuseau, a disparu. Hors ligne, la ligne
+            // redevient une lecture (le geste est retire, jamais grise).
             if (widget.horsLigne)
               LigneRubrique(
                 cle: cleLigneFuseau,
@@ -789,7 +803,8 @@ class _DeclarationState extends ConsumerState<_Declaration> {
                 legende: t.enseignant.profil.fuseauDetail,
                 valeur: valeurFuseau,
                 icone: AppIcons.horloge,
-                onPress: () => unawaited(_reglerFuseau(profil.pays)),
+                onPress: () =>
+                    unawaited(GoRouter.of(context).push<void>(Routes.ville)),
               ),
             LigneRubrique(
               libelle: t.enseignant.profil.plafond,

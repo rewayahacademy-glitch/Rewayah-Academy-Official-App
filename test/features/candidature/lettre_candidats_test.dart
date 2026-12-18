@@ -299,6 +299,33 @@ void main() {
       expect(find.byKey(InteractionsPartie.cleJaime('p1')), findsNothing);
     });
 
+    // H11-TER (regle 9 : tout geste courant se voit tout de suite) : l'avis
+    // est deja affiche ; un double appui ne le retire pas aussitot et ne part
+    // pas deux fois.
+    testWidgets('J\'aime : un double appui pendant l\'envoi ne part qu\'une '
+        'fois', (WidgetTester tester) async {
+      final FauxPortInteractions port = FauxPortInteractions()
+        ..accord = Completer<void>();
+      await _monter(tester, interactions: port);
+      await versPartie(tester, 'guide-jaime-p1');
+      await tester.tap(find.byKey(InteractionsPartie.cleJaime('p1')));
+      await tester.pump();
+      expect(
+        find.bySemanticsLabel(t.recrutement.lettre.jaimeLecteur(n: 4)),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(InteractionsPartie.cleJaime('p1')));
+      await tester.pump();
+      expect(port.avisRecus, 1);
+      expect(
+        find.bySemanticsLabel(t.recrutement.lettre.jaimeLecteur(n: 4)),
+        findsOneWidget,
+      );
+      port.accord!.complete();
+      await tester.pumpAndSettle();
+      expect(port.avisRecus, 1);
+    });
+
     testWidgets('J\'aime : le total monte tout de suite, retouche le retire', (
       WidgetTester tester,
     ) async {

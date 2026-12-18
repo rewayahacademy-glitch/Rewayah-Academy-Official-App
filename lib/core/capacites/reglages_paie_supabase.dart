@@ -207,6 +207,7 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
         'reglage_duree_absent' => CauseSeancePaie.reglageDureeAbsent,
         'taux_change_absent' => CauseSeancePaie.tauxChangeAbsent,
         'deja_payee' => CauseSeancePaie.dejaPayee,
+        'fonds_insuffisants' => CauseSeancePaie.fondsInsuffisants,
         _ => CauseSeancePaie.autre,
       },
       geste: switch (j['geste']) {
@@ -235,6 +236,20 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
       dejaPayee: j['dejaPayee'] == true,
       // H13 : les examens de ce cours (absents d'un serveur d'avant le lot).
       examens: ExamensPaieSupabase.decoderExamens(j['examens']),
+      // H16-CAISSE : absent d'un serveur d'avant le lot.
+      fonds: j['fonds'] == null ? null : _fonds(objetJson(j['fonds'], 'fonds')),
+    );
+  }
+
+  static FondsSeancePaie _fonds(Map<String, dynamic> f) {
+    final Object? constateLe = f['constateLe'];
+    return FondsSeancePaie(
+      du: montantJson(f['du'], 'du'),
+      manque: montantJson(f['manque'], 'manque'),
+      depuis: instantJson(f['depuis'], 'depuis'),
+      constateLe: constateLe == null
+          ? null
+          : instantJson(constateLe, 'constateLe'),
     );
   }
 

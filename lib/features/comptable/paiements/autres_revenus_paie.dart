@@ -15,6 +15,8 @@
 // mois »), indisponible (serveur d'avant le lot : la carte n'est pas
 // rendue), erreur (phrase et « Reessayer »).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -23,6 +25,7 @@ import '../../../core/capacites/capacite_indisponible.dart';
 import '../../../core/capacites/port_autres_revenus.dart';
 import '../../../core/finance/format_montant.dart';
 import '../../../core/finance/montant.dart';
+import '../../../core/fraicheur/avis_ephemere.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -155,12 +158,7 @@ class CarteAutresRevenus extends ConsumerWidget {
               if (m.peutAttribuer)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: LienFleche(
-                    key: cleAnnuler(l.id),
-                    libelle: a.annuler(libelle: l.libelle),
-                    legende: true,
-                    onPress: () => _annuler(context, ref, l, relire),
-                  ),
+                  child: _LienAnnuler(revenu: l, relire: relire),
                 ),
             ],
           if (m.peutAttribuer) ...<Widget>[
@@ -229,33 +227,57 @@ class CarteAutresRevenus extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Future<void> _annuler(
-    BuildContext context,
-    WidgetRef ref,
-    AutreRevenu l,
-    VoidCallback relire,
-  ) async {
+/// « Annuler » un autre revenu (H11-TER, directeur, 18/12/2026 : « tout bouton
+/// qui attend le serveur montre son attente »). Annuler un revenu touche la
+/// paie : c'est un geste sensible, on attend le serveur, l'anneau commun prend
+/// la place de la fleche, un second appui ne part pas, et un refus se dit dans
+/// l'avis en haut de l'ecran (un seul canal), jamais dans une bulle du bas.
+class _LienAnnuler extends ConsumerStatefulWidget {
+  const _LienAnnuler({required this.revenu, required this.relire});
+
+  final AutreRevenu revenu;
+  final VoidCallback relire;
+
+  @override
+  ConsumerState<_LienAnnuler> createState() => _EtatLienAnnuler();
+}
+
+class _EtatLienAnnuler extends ConsumerState<_LienAnnuler> {
+  bool _enCours = false;
+
+  Future<void> _annuler() async {
+    if (_enCours) return;
     final a = t.admin.finance.autres;
     final bool oui = await ConfirmDestructive.demander(
       context,
       question: a.annulerTitre,
-      consequence: a.annulerPhrase(libelle: l.libelle),
+      consequence: a.annulerPhrase(libelle: widget.revenu.libelle),
       libelleConfirmer: a.annulerOui,
       libelleAnnuler: a.annulerNon,
       annulerParDefaut: true,
     );
-    if (!oui) return;
+    if (!oui || !mounted) return;
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    setState(() => _enCours = true);
     try {
-      await ref.read(portAutresRevenusProvider).annuler(l.id);
-      relire();
+      await ref.read(portAutresRevenusProvider).annuler(widget.revenu.id);
+      widget.relire();
     } on Object {
-      if (context.mounted) {
-        ScaffoldMessenger.maybeOf(context)
-            ?.showSnackBar(SnackBar(content: Text(a.erreurAnnulation)));
-      }
+      avis.echec(a.erreurAnnulation);
     }
+    if (mounted) setState(() => _enCours = false);
   }
+
+  @override
+  Widget build(BuildContext context) => LienFleche(
+    key: CarteAutresRevenus.cleAnnuler(widget.revenu.id),
+    libelle: t.admin.finance.autres.annuler(libelle: widget.revenu.libelle),
+    legende: true,
+    enCours: _enCours,
+    onPress: () => unawaited(_annuler()),
+  );
 }
 
 /// Ouvre la feuille d'attribution ; vrai si un autre revenu a ete attribue.

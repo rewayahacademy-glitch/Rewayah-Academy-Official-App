@@ -292,15 +292,24 @@ enum RefusExamenPaie {
 
   /// Aucune politique, ou aucun taux de change, pour ecrire l'argent.
   calculImpossible,
+
+  /// H16-CAISSE (directeur, 18/12/2026, Q11) : les fonds clients engages et
+  /// la tresorerie libre ne couvrent pas l'ecart ; rien n'est ecrit, l'examen
+  /// reste ouvert ([ExamenPaieRefuse.manque] dit ce qui manque).
+  fondsInsuffisants,
 }
 
 /// Un refus du serveur, en mots que l'ecran peut dire.
 class ExamenPaieRefuse implements Exception {
   /// Cree le refus.
-  const ExamenPaieRefuse(this.raison);
+  const ExamenPaieRefuse(this.raison, {this.manque});
 
   /// La raison.
   final RefusExamenPaie raison;
+
+  /// H16-CAISSE : ce qui manque (USD), quand le serveur le dit ; `null`
+  /// sinon.
+  final Montant? manque;
 
   @override
   String toString() => 'ExamenPaieRefuse($raison)';
