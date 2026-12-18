@@ -129,6 +129,11 @@ class ProfilEnseignantPage extends ConsumerWidget {
     'compte-ens-lettre-candidats',
   );
 
+  /// H12 : la forme d'attente de la ligne `pays` ou `langues` pendant que son
+  /// choix part au serveur.
+  static Key ecritureKey(String champ) =>
+      ValueKey<String>('profil-enseignant-ecriture-$champ');
+
   /// L'ouverture par defaut : la pose de la branche Profil.
   static void ouvrirRevenus(BuildContext context) =>
       unawaited(context.push(Routes.enseignantRevenus));
@@ -576,6 +581,14 @@ class _Declaration extends ConsumerStatefulWidget {
 class _DeclarationState extends ConsumerState<_Declaration> {
   RetourAvis? _message;
 
+  /// H12 (directeur, 18/12/2026 : « les etats de chargement partout ») : la
+  /// ligne dont la valeur part au serveur, designee par le titre de sa feuille
+  /// (`modifierPays` ou `modifierLangues`), ou `null`.
+  /// Pendant l'ecriture, sa valeur montre sa forme d'attente, et un second
+  /// appui sur l'une des deux lignes ne fait rien (`_editer` sort tout de
+  /// suite) : aucun second envoi, et la ligne n'est jamais grisee.
+  String? _enEcriture;
+
   /// Ouvre une feuille de choix, puis ecrit la reponse et relit le profil.
   ///
   /// Pays et langues se **choisissent** (K-57, FORM-L8) : la feuille rend la
@@ -585,6 +598,7 @@ class _DeclarationState extends ConsumerState<_Declaration> {
     required Widget Function() feuille,
     required Future<void> Function(T choix) ecrire,
   }) async {
+    if (_enEcriture != null) return;
     // La feuille vit dans la route du navigateur, au-dessus d'un eventuel
     // ProviderScope imbrique (la demonstration) : on lui passe le conteneur
     // de l'ecran, comme pour la photo publique.
@@ -595,14 +609,19 @@ class _DeclarationState extends ConsumerState<_Declaration> {
       constructeur: (BuildContext _) =>
           UncontrolledProviderScope(container: conteneur, child: feuille()),
     );
-    if (choix == null || !mounted) {
+    if (choix == null || !mounted || _enEcriture != null) {
       return;
     }
+    setState(() {
+      _enEcriture = titre;
+      _message = null;
+    });
     try {
       await ecrire(choix);
       if (!mounted) {
         return;
       }
+      setState(() => _enEcriture = null);
       // Le faux comme la base relisent ce qui a ete ecrit : l'ecran n'a aucun
       // etat local de profil, il reaffiche ce que la lecture rend.
       ref.invalidate(profilEnseignantProvider);
@@ -614,15 +633,24 @@ class _DeclarationState extends ConsumerState<_Declaration> {
       );
     } on Object {
       if (mounted) {
-        setState(
-          () => _message = (
+        setState(() {
+          _enEcriture = null;
+          _message = (
             message: t.enseignant.profil.editionErreur,
             nature: NatureAvis.echec,
-          ),
-        );
+          );
+        });
       }
     }
   }
+
+  /// La forme d'attente d'une valeur qui part au serveur (la meme que celle
+  /// des langues en lecture).
+  Widget _attente(String champ) => SizedBox(
+    key: ProfilEnseignantPage.ecritureKey(champ),
+    width: AppSpacing.respiration * 2,
+    child: const Skeleton(hauteur: AppSpacing.md),
+  );
 
   /// Le service se lit au moment du geste, jamais pendant `build` : le lire au
   /// montage construirait le client Supabase pour un ecran qu'on ne fait que
@@ -684,7 +712,12 @@ class _DeclarationState extends ConsumerState<_Declaration> {
           lignes: <LigneRubrique>[
             LigneRubrique(
               libelle: t.enseignant.profil.pays,
-              valeur: profil.pays ?? t.enseignant.profil.nonRenseigne,
+              valeur: _enEcriture == t.enseignant.profil.modifierPays
+                  ? null
+                  : profil.pays ?? t.enseignant.profil.nonRenseigne,
+              marque: _enEcriture == t.enseignant.profil.modifierPays
+                  ? _attente('pays')
+                  : null,
               icone: AppIcons.foyer,
               // Un bouton qui ne peut pas aboutir n'est pas rendu : hors
               // ligne, la ligne redevient une lecture et la phrase l'explique.
@@ -705,10 +738,15 @@ class _DeclarationState extends ConsumerState<_Declaration> {
             ),
             LigneRubrique(
               libelle: t.enseignant.profil.langues,
-              valeur: langues.valeur,
+              valeur: _enEcriture == t.enseignant.profil.modifierLangues
+                  ? null
+                  : langues.valeur,
               // Le referentiel n'est pas encore lu : la ligne montre sa forme
-              // de chargement, jamais les codes bruts.
-              marque: langues.enChargement
+              // de chargement, jamais les codes bruts. H12 : la meme forme
+              // pendant que le choix part au serveur.
+              marque: _enEcriture == t.enseignant.profil.modifierLangues
+                  ? _attente('langues')
+                  : langues.enChargement
                   ? const SizedBox(
                       width: AppSpacing.respiration * 2,
                       child: Skeleton(hauteur: AppSpacing.md),

@@ -559,6 +559,11 @@ String? _aliasTuteur(String chemin) {
   if (chemin == Routes.compteReglages) {
     return Routes.tuteurCompte;
   }
+  // H12 : la connexion du titulaire porte un autre nom sous le Compte du
+  // tuteur (`/compte/securite` y est deja la meme page).
+  if (chemin == Routes.compteConnexion) {
+    return Routes.compteTuteurSousPage('securite');
+  }
   if (chemin == Routes.compteProfils) {
     return Routes.tuteurFoyer;
   }
