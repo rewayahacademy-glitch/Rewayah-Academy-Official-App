@@ -623,6 +623,85 @@ void main() {
       expect(config.ecritures, isEmpty);
     });
 
+    // H1-SUITE (pilote, 18/12/2026) : le plafond d'un montant fixe pour une
+    // seance est un reglage de la direction (`paie.seance_montant_max_mineur`),
+    // jamais une constante ; il se lit et s'ecrit dans la devise de reference.
+    Map<String, Object?> avecPlafond() => <String, Object?>{
+      ...avecPaie(),
+      clePaieSeanceMontantMax: 10000,
+      cleDeviseReference: 'USD',
+    };
+
+    testWidgets('le plafond d une seance se lit en dollars, 100 dollars', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        _Config(avecPlafond()),
+        taille: const Size(390, 3000),
+      );
+      final Finder ligne = find.byKey(
+        const ValueKey<String>('regles-paie-plafond'),
+      );
+      expect(ligne, findsOneWidget);
+      expect(
+        find.descendant(
+          of: ligne,
+          matching: find.text(t.admin.regles.paie.plafond),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: ligne, matching: find.textContaining('100')),
+        findsWidgets,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('relever le plafond ecrit l unite mineure', (
+      WidgetTester tester,
+    ) async {
+      final _Config config = _Config(avecPlafond());
+      await _monter(tester, config, taille: const Size(390, 3000));
+      await ouvrir(tester, t.admin.regles.paie.plafond);
+      await tester.tap(find.byKey(ChoixNombre.clePlus));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.admin.regles.envoyer));
+      await tester.pumpAndSettle();
+      expect(config.ecritures, hasLength(1));
+      expect(config.ecritures.single.$1, clePaieSeanceMontantMax);
+      expect(config.ecritures.single.$2, 10100);
+    });
+
+    testWidgets('sans le plafond (serveur d avant le lot), pas de ligne', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, _Config(avecPaie()), taille: const Size(390, 3000));
+      expect(
+        find.byKey(const ValueKey<String>('regles-paie-plafond')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('un refus du declencheur du plafond se dit en mots simples', (
+      WidgetTester tester,
+    ) async {
+      final _Config config = _Config(avecPlafond())
+        ..erreurEcriture = Exception(
+          "plafond d'une seance : un entier de 100 a 100000 (de 1 a 1000 "
+          'dans la devise)',
+        );
+      await _monter(tester, config, taille: const Size(390, 3000));
+      await ouvrir(tester, t.admin.regles.paie.plafond);
+      await tester.tap(find.byKey(ChoixNombre.clePlus));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.admin.regles.envoyer));
+      await tester.pumpAndSettle();
+      expect(find.textContaining("n'a pas été accepté"), findsOneWidget);
+      expect(find.textContaining('100000'), findsNothing);
+      expect(config.ecritures, isEmpty);
+    });
+
     test('la forme de la valeur', () {
       expect(
         fenetreVersementDe(<String, Object?>{'jourDebut': 3, 'jourFin': 12}),

@@ -21,6 +21,7 @@ class PaiementFoyer {
     required this.statutServeur,
     required this.date,
     required this.justificatifDisponible,
+    this.remboursement,
   });
 
   /// Identifiant.
@@ -41,6 +42,10 @@ class PaiementFoyer {
 
   /// Vrai quand un justificatif est telechargeable.
   final bool justificatifDisponible;
+
+  /// Le remboursement de ce paiement, quand il en existe un (H1-SUITE R2,
+  /// cle `remboursement` de `paiements_foyer`) ; `null` sinon.
+  final RemboursementPaiement? remboursement;
 }
 
 /// Une exception sur le solde d'un beneficiaire, quand le serveur la rend
