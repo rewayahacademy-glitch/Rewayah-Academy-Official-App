@@ -19,6 +19,7 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   la cloche, plus par courriel. Un message envoyé à plus de 50 personnes ne part jamais en un courriel par personne.
 - **Candidats.** On ne leur promet plus de réponse en 48 heures.
 - **Tableau de bord.** Il devrait être plus fluide, sans les petits traits qui clignotaient.
+- **Boutons de connexion.** « Recevoir le lien » et « Continuer avec Google » montrent de nouveau qu'ils travaillent (un petit cercle qui tourne). Dans la cloche, une notification ouverte passe tout de suite à « lue ».
 
 ## 2. Ce que je vous demande d'essayer
 
@@ -88,8 +89,7 @@ Ces cinq changements sont confiés à un agent dès qu'une place se libère (qua
 - Ce que lisent les candidats acceptés : une vérité courte, avec « Lire la suite ». Aucun entretien promis : on
   contacte une personne quand on a besoin d'elle, selon les inscriptions et la langue des classes.
 - Votre tableau de bord : retirer les informations montrées deux fois.
-- Les boutons : chaque bouton montre qu'il travaille (y compris « Se connecter »), et les gestes courants s'affichent
-  tout de suite.
+- Les autres boutons : une centaine montrent encore rien pendant qu'ils attendent. Ils seront repris un par un.
 - Les pages Profil et Réglages : complètes, sans doublons. Changer l'adresse de connexion demandera une confirmation
   par courriel.
 

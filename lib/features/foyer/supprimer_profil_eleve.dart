@@ -112,6 +112,8 @@ class _SupprimerProfilEleveState extends ConsumerState<SupprimerProfilEleve> {
     if (!mounted) return;
     if (message == null || message == s.dejaRetire) {
       // Le profil n'existe plus dans le foyer : relu, et la page y revient.
+      // L'attente s'arrete avec le geste (H11) : la page s'en va.
+      setState(() => _enCours = false);
       ref.invalidate(elevesDuFoyerProvider);
       (widget.onAller ?? GoRouter.of(context).go)(Routes.tuteurFoyer);
       return;
@@ -155,8 +157,10 @@ class _SupprimerProfilEleveState extends ConsumerState<SupprimerProfilEleve> {
               icone: AppIcons.toutEffacer,
               libelle: s.ligne(dePrenom: deDevant(widget.profil.prenom)),
               legende: s.legende,
-              // Pendant l'envoi, la ligne ne repart pas.
+              // Pendant l'envoi, la ligne ne repart pas, et son anneau
+              // dit l'attente (H11 : suppression, geste sensible).
               onPress: _enCours ? null : () => unawaited(_supprimer()),
+              enCours: _enCours,
             ),
           ],
         ),
