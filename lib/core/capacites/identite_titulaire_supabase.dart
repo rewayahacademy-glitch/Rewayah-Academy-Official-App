@@ -53,6 +53,11 @@ class IdentiteTitulaireSupabase implements PortIdentiteTitulaire {
       courriel: utilisateur.email,
       appMetadata: utilisateur.appMetadata,
       motDePassePossible: motDePassePossible,
+      // H12 : la demande de changement d'adresse en cours, telle que la
+      // session la connait (mise a jour par `updateUser`, et a chaque
+      // renouvellement de la session), sans requete de plus.
+      courrielEnAttente: utilisateur.newEmail,
+      courrielDemandeLe: utilisateur.emailChangeSentAt,
     );
   }
 
@@ -85,9 +90,15 @@ IdentiteTitulaire identiteDepuis(
   required String? courriel,
   required Map<String, dynamic> appMetadata,
   bool motDePassePossible = false,
+  String? courrielEnAttente,
+  String? courrielDemandeLe,
 }) {
   String texte(Object? valeur) => valeur is String ? valeur.trim() : '';
   final String adresse = courriel?.trim() ?? '';
+  final String attente = courrielEnAttente?.trim() ?? '';
+  // Une demande vers l'adresse deja en place n'en est pas une.
+  final bool enAttente =
+      attente.isNotEmpty && attente.toLowerCase() != adresse.toLowerCase();
   return IdentiteTitulaire(
     prenom: texte(ligne['first_name']),
     nom: texte(ligne['last_name']),
@@ -97,6 +108,10 @@ IdentiteTitulaire identiteDepuis(
       motDePassePossible: motDePassePossible,
     ),
     statut: AccountStatus.depuisSql(ligne['account_status'] as String?),
+    courrielEnAttente: enAttente ? attente : null,
+    courrielDemandeLe: enAttente && courrielDemandeLe != null
+        ? DateTime.tryParse(courrielDemandeLe)
+        : null,
   );
 }
 

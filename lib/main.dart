@@ -132,6 +132,7 @@ import 'core/capacites/port_reglages_paie.dart';
 import 'core/capacites/port_remboursements_direction.dart';
 import 'core/capacites/port_retraits_comptes.dart';
 import 'core/capacites/port_revenus_enseignant.dart';
+import 'core/capacites/port_securite_compte.dart';
 import 'core/capacites/port_series_tresorerie.dart';
 import 'core/capacites/port_support.dart';
 import 'core/capacites/port_suppressions_admin.dart';
@@ -146,6 +147,7 @@ import 'core/capacites/remboursements_direction_supabase.dart';
 import 'core/capacites/retraits_comptes_supabase.dart';
 import 'core/capacites/revenus_enseignant_supabase.dart';
 import 'core/capacites/revue_dossiers_depuis_validation.dart';
+import 'core/capacites/securite_compte_supabase.dart';
 import 'core/capacites/series_tresorerie_supabase.dart';
 import 'core/capacites/support_supabase.dart';
 import 'core/capacites/suppressions_admin_supabase.dart';
@@ -834,6 +836,11 @@ List<Override> _surchargesAppReelle() => <Override>[
       Supabase.instance.client,
       motDePassePossible: Env.authParMotDePasseActive,
     ),
+  ),
+  // H12 (18/12/2026) : changer d'adresse de connexion et fermer les sessions
+  // des autres appareils, par le service d'authentification.
+  portSecuriteCompteProvider.overrideWithValue(
+    SecuriteCompteSupabase(Supabase.instance.client),
   ),
   // NOM-PROPRE (INCIDENT-CANDIDATS, 14/11/2026) : le nom a corriger.
   portNomPropreProvider.overrideWithValue(

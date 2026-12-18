@@ -10377,7 +10377,6 @@
         "prenom": "Prénom",
         "nom": "Nom",
         "courriel": "Adresse de connexion",
-        "langue": "Langue de l'interface",
         "fuseau": "Fuseau des séances",
         "fuseauIndisponible": "Non chargé",
         "fuseauAppareil": "Heure de cet appareil",
@@ -10390,7 +10389,23 @@
         "tropLong": "Pas plus de 80 caractères.",
         "echec": "Votre prénom et votre nom n'ont pas été changés.",
         "horsLigne": "La modification revient avec la connexion.",
-        "noteModifiable": "Votre adresse de connexion se change avec l'académie."
+        "noteModifiable": "Votre adresse de connexion se change avec l'académie.",
+        "changerCourriel": "Changer d'adresse de connexion",
+        "courrielIntro": "Un lien de confirmation part à la nouvelle adresse. Tant qu'il n'est pas ouvert, votre adresse actuelle reste celle du compte.",
+        "nouveauCourriel": "Nouvelle adresse",
+        "envoyerLien": "Envoyer le lien de confirmation",
+        "courrielVide": "Écrivez la nouvelle adresse.",
+        "courrielForme": "Cette adresse n'est pas complète\u00a0: vérifiez-la.",
+        "courrielIdentique": "C'est déjà l'adresse de votre compte.",
+        "refusDejaUtilisee": "Cette adresse est déjà celle d'un autre compte. Choisissez-en une autre, ou écrivez à l'académie.",
+        "refusTropDeDemandes": "Trop de liens sont partis en peu de temps. Réessayez un peu plus tard.",
+        "refusInvalide": "Cette adresse est refusée. Vérifiez-la, ou choisissez-en une autre.",
+        "refusAutre": "Le lien n'est pas parti\u00a0: la demande est restée sans réponse. Réessayez dans un instant.",
+        "attente": "Un lien de confirmation a été envoyé à {nouvelle}.",
+        "attenteLe": "Un lien de confirmation a été envoyé à {nouvelle} le {date}.",
+        "attenteDouble": "Si un lien arrive aussi à {actuelle}, ouvrez-le aussi.",
+        "attenteActuelle": "Jusqu'à la confirmation, {actuelle} reste l'adresse de votre compte.",
+        "renvoyer": "Renvoyer le lien"
       },
       "pageSecurite": {
         "titre": "Connexion et sécurité",
@@ -10398,7 +10413,13 @@
         "methode": "Méthode de connexion",
         "adresse": "Adresse de connexion",
         "appareils": "Les appareils connectés à votre compte ne sont pas encore listés dans l'application.",
-        "deconnexion": "Pour fermer la session de cet appareil, utilisez «\u00a0Se déconnecter\u00a0» en bas de Mon compte."
+        "deconnexion": "Pour fermer la session de cet appareil, utilisez «\u00a0Se déconnecter\u00a0» en bas de Mon compte.",
+        "fermerAutres": "Déconnecter mes autres appareils",
+        "fermerQuestion": "Déconnecter vos autres appareils\u00a0?",
+        "fermerConsequence": "Chaque autre appareil où votre compte est ouvert devra se reconnecter. Cet appareil reste connecté.",
+        "fermerConfirmer": "Déconnecter les autres appareils",
+        "fermerFait": "Vos autres appareils sont déconnectés\u00a0: ils devront se reconnecter.",
+        "fermerEchec": "Les autres appareils n'ont pas été déconnectés\u00a0: la demande est restée sans réponse. Réessayez dans un instant."
       },
       "pageAcces": {
         "titre": "Accès des profils élèves",

@@ -10380,7 +10380,6 @@
         "prenom": "First name",
         "nom": "Last name",
         "courriel": "Sign-in address",
-        "langue": "Interface language",
         "fuseau": "Time zone of sessions",
         "fuseauIndisponible": "Not loaded",
         "fuseauAppareil": "This device's time",
@@ -10393,7 +10392,23 @@
         "tropLong": "No more than 80 characters.",
         "echec": "Your first and last name were not changed.",
         "horsLigne": "Editing comes back with the connection.",
-        "noteModifiable": "Your sign-in address is changed through the academy."
+        "noteModifiable": "Your sign-in address is changed through the academy.",
+        "changerCourriel": "Change sign-in address",
+        "courrielIntro": "A confirmation link is sent to the new address. Until it is opened, your current address remains the account's address.",
+        "nouveauCourriel": "New address",
+        "envoyerLien": "Send the confirmation link",
+        "courrielVide": "Write the new address.",
+        "courrielForme": "This address is incomplete: check it.",
+        "courrielIdentique": "This is already your account's address.",
+        "refusDejaUtilisee": "This address already belongs to another account. Choose another one, or write to the academy.",
+        "refusTropDeDemandes": "Too many links were sent in a short time. Try again a little later.",
+        "refusInvalide": "This address is refused. Check it, or choose another one.",
+        "refusAutre": "The link was not sent: the request got no answer. Try again in a moment.",
+        "attente": "A confirmation link was sent to {nouvelle}.",
+        "attenteLe": "A confirmation link was sent to {nouvelle} on {date}.",
+        "attenteDouble": "If a link also arrives at {actuelle}, open it too.",
+        "attenteActuelle": "Until confirmation, {actuelle} remains your account's address.",
+        "renvoyer": "Resend the link"
       },
       "pageSecurite": {
         "titre": "Sign-in and security",
@@ -10401,7 +10416,13 @@
         "methode": "Sign-in method",
         "adresse": "Sign-in address",
         "appareils": "The devices connected to your account are not yet listed in the app.",
-        "deconnexion": "To end the session on this device, use \"Sign out\" at the bottom of My account."
+        "deconnexion": "To end the session on this device, use \"Sign out\" at the bottom of My account.",
+        "fermerAutres": "Sign out my other devices",
+        "fermerQuestion": "Sign out your other devices?",
+        "fermerConsequence": "Every other device where your account is open will have to sign in again. This device stays signed in.",
+        "fermerConfirmer": "Sign out the other devices",
+        "fermerFait": "Your other devices are signed out: they will have to sign in again.",
+        "fermerEchec": "The other devices were not signed out: the request got no answer. Try again in a moment."
       },
       "pageAcces": {
         "titre": "Access of the student profiles",

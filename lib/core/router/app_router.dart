@@ -899,10 +899,31 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.compteProfil,
         redirect: (BuildContext _, GoRouterState _) => Routes.compte,
       ),
+      // H12 (18/12/2026) : les preferences locales vivent dans le Compte ;
+      // l'ancienne page, qu'aucune ligne n'ouvrait, y revient.
       GoRouteSure(
         path: Routes.compteReglages,
-        builder: (BuildContext _, GoRouterState _) =>
-            const _CoquilleSecondaire(child: ReglagesComptePage()),
+        redirect: (BuildContext _, GoRouterState _) => Routes.compte,
+      ),
+      // H12 : les informations personnelles et la connexion du titulaire,
+      // pages communes au tuteur et a l'enseignant, depuis le Compte commun.
+      GoRouteSure(
+        path: Routes.compteInformations,
+        builder: (BuildContext contexte, GoRouterState _) =>
+            _CoquilleSecondaire(
+              child: InformationsComptePage(
+                onRetour: () => retourBureau(contexte, repli: Routes.compte),
+              ),
+            ),
+      ),
+      GoRouteSure(
+        path: Routes.compteConnexion,
+        builder: (BuildContext contexte, GoRouterState _) =>
+            _CoquilleSecondaire(
+              child: SecuriteComptePage(
+                onRetour: () => retourBureau(contexte, repli: Routes.compte),
+              ),
+            ),
       ),
       GoRouteSure(
         path: Routes.compteSecurite,
@@ -1420,11 +1441,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       ),
                     ],
                   ),
+                  // H12 (18/12/2026) : l'aide du Compte est la ligne du canal
+                  // (« Aide et contact »), lue sur place ; cette page la
+                  // repetait sans qu'aucune ligne ne l'ouvre. L'adresse
+                  // revient au Compte.
                   GoRouteSure(
                     path: 'aide',
-                    pageBuilder: glissee(
-                      (GoRouterState _) => const AideComptePage(),
-                    ),
+                    redirect: (BuildContext _, GoRouterState _) =>
+                        Routes.tuteurCompte,
                   ),
                   GoRouteSure(
                     path: 'consentements',
