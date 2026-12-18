@@ -46,13 +46,22 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   facture part : elle reçoit d'abord un rappel, puis a trois jours pour payer. Si la banque d'une famille refuse un
   remboursement, la famille lit « Le remboursement n'a pas abouti ; l'académie s'en occupe », la somme revient sur son
   solde, et vous voyez la raison dans vos tâches.
+- **Notifications sur iPhone (ce matin).** Depuis le 2 décembre, Apple refusait toutes nos notifications : notre
+  serveur se présentait à Apple sous une forme qu'Apple n'accepte pas. C'est corrigé, et un refus d'Apple ne
+  désabonne plus personne. Un nouveau bouton, « Recevoir une notification d'essai », permet à chacun de vérifier que
+  son téléphone les reçoit. **Ce n'est pas encore prouvé** : la preuve viendra du premier essai (point 2, geste 3).
 
 ## 2. Ce que je vous demande d'essayer
 
 1. **Un vrai paiement** par carte, sur un de vos comptes de test.
 2. **Le remplacement** : avec un compte d'enseignant de test, pendant un cours, entrer dans la salle 5 secondes puis
    ressortir, et attendre 2 minutes. Les autres enseignants doivent recevoir une nouvelle alerte.
-3. **Les notifications sur votre iPhone** : ouvrir l'application une fois, pour qu'elles se réactivent.
+3. **Les notifications sur votre téléphone** (sur un iPhone si vous en avez un, sinon sur Android ou à
+   l'ordinateur) : aujourd'hui, aucun de vos appareils ne les reçoit. Ouvrez l'application, puis Compte, puis
+   « Notifications ». Activez-les sur cet appareil et acceptez quand le téléphone vous le demande. Appuyez ensuite
+   sur « Recevoir une notification d'essai » : elle doit arriver dans la minute. Dites-moi si elle arrive ou non.
+   Sur iPhone, l'application doit d'abord être sur l'écran d'accueil (Safari, bouton Partager, « Sur l'écran
+   d'accueil »), puis ouverte depuis cette icône : Apple n'envoie de notifications qu'à cette condition.
 4. **La connexion d'un collaborateur** avec son propre compte.
 5. **Finance, puis Paie** : vérifier que plus aucune séance n'attend votre décision.
 6. **Changer l'adresse de connexion** d'un de vos comptes : Compte, puis « Changer d'adresse de connexion ». Vous devez
@@ -125,10 +134,9 @@ Ces cinq changements sont en construction depuis ce matin. Je vous dirai quand l
 ## 6. En cours ce matin
 
 - La paie juste (les cinq changements du point 5).
-- **Les notifications sur iPhone ne marchent pas du tout aujourd'hui.** Sur les deux dernières semaines, toutes les
-  notifications envoyées à un iPhone ont été refusées par Apple ; toutes celles envoyées à un téléphone Android sont
-  arrivées. La faute est sans doute de notre côté. C'est la première chose corrigée. Ensuite, vous recevrez une
-  notification d'essai pour le prouver sur votre iPhone.
+- **Notifications : très peu de gens les reçoivent.** Aujourd'hui, 2 appareils seulement sont abonnés dans toute
+  l'école (deux enseignants). La réparation pour iPhone est en place (point 1) ; reste à faire installer
+  l'application par le plus grand nombre (ci-dessous).
 - **Installer l'application.** Elle n'est pas dans les magasins d'Apple et de Google (votre décision du 30/10, à
   cause de leur commission). On l'installe sur l'écran d'accueil. Une page d'installation, adaptée au téléphone, dira
   quoi faire : un bouton « Installer » sur Android ; les étapes en images sur iPhone (Safari, Partager, « Sur l'écran
