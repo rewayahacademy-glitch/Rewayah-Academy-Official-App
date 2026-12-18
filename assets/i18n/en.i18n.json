@@ -10816,6 +10816,7 @@
       "enseignantAffecte": "A teacher has been assigned to the class.",
       "demandeClose": "A time slot request has been closed.",
       "remplacementPropose": "A class replacement is being offered to you.",
+      "remplacementProposeQuand": "A class replacement is being offered to you for the session of {quand}.",
       "remplacementPris": "A class replacement has been assigned.",
       "controleMissionAttribuee": "A review mission has been assigned to you.",
       "controleMissionNonControlee": "A review mission was left without a check.",
@@ -11676,13 +11677,15 @@
         "notice": "Your assignment to the class stays unchanged.",
         "declarer": "Declare my absence",
         "echec": "The request did not go through. Try again in a moment.",
+        "sansElevePhrase": "No student can enter this session: it is not offered to any replacement. If nothing changes, it will be cancelled, without postponement.",
         "etats": {
           "enregistree": "Absence recorded",
           "recherche": "Looking for a replacement",
           "remplacantConfirme": "Replacement confirmed",
           "aucunRemplacant": "No replacement confirmed",
           "seanceAnnulee": "Session cancelled",
-          "demandeAnnulee": "Request cancelled"
+          "demandeAnnulee": "Request cancelled",
+          "sansEleve": "Absence recorded, no replacement"
         }
       },
       "remplacement": {
@@ -12038,6 +12041,12 @@
       "erreur": "This class could not be loaded. Try again in a moment.",
       "introuvable": "This class is not one of yours",
       "introuvableDetail": "It may have been closed, or it belongs to another teacher.",
+      "remplacant": {
+        "confirme": "You are taking this session as a replacement for the class teacher.",
+        "proposee": "This session is offered to you as a replacement: the class teacher is absent.",
+        "repondre": "Reply in Replacements",
+        "chargement": "Loading the replacement."
+      },
       "revue": "Open the class review",
       "elevesTitre": "Students",
       "preparationTitre": "To prepare",

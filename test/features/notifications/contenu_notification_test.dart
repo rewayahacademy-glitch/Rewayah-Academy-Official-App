@@ -753,4 +753,33 @@ void main() {
       }
     });
   });
+
+  // H23 (18/12/2026) : la proposition de remplacement dit le jour et l'heure de la seance chez l'enseignant
+  // (debut_local, migration 20261220300000) ; sans date, la phrase d'avant.
+  test('H23 : la proposition de remplacement dit le jour et l heure', () {
+    final String avec = contenuNotificationPour(
+      'remplacement_propose',
+      <String, dynamic>{
+        'session_id': 'b2300000-0000-0000-0000-000000000201',
+        'debut_local': '2026-12-19T19:00:00',
+      },
+    ).titre;
+    expect(avec, contains('19:00'));
+    expect(avec, contains('19'));
+    expect(avec, contains('décembre'));
+    expect(avec, isNot(t.notifications.evenements.remplacementPropose));
+    expect(
+      contenuNotificationPour('remplacement_propose', const <String, dynamic>{
+        'session_id': 'x',
+      }).titre,
+      t.notifications.evenements.remplacementPropose,
+    );
+    LocaleSettings.setLocale(AppLocale.ar);
+    final String arabe = contenuNotificationPour(
+      'remplacement_propose',
+      <String, dynamic>{'debut_local': '2026-12-19T19:00:00'},
+    ).titre;
+    expect(arabe, contains('19:00'));
+    expect(arabe, isNot(contains('{quand}')));
+  });
 }

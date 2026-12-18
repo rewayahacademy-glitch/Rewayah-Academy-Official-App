@@ -8,7 +8,9 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
 import '../../core/communications/modeles_communication.dart';
 import '../../core/domain/enums.dart' show StatutSeance;
+import '../../core/enseignant/absence_remplacement.dart';
 import '../../core/enseignant/modeles_enseignant.dart';
+import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/fraicheur/classe_disparue.dart';
 import '../../core/i18n/isolat_bidi.dart';
@@ -41,6 +43,7 @@ import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/carte_groupee.dart' show FiletCarte;
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/groupe_reglages.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/setting_row.dart';
@@ -51,6 +54,8 @@ import '../com_annonces/annonces_de_classe.dart';
 import '../com_messages/entree_messages_contexte.dart';
 import '../enseignant_classes/mes_classes_page.dart' show teinteClasse;
 import '../foyer/photo_eleve.dart' show PhotoEleve;
+import '../journee/absence_remplacement_vue.dart' show PanneauOffreRemplacement;
+import '../journee/journee_page.dart' show dateLisible;
 import '../tc_espace_groupe/bloc_cartes_classe.dart';
 import '../tc_espace_groupe/carte_session.dart';
 import '../tc_espace_groupe/emplacements_groupe.dart';
@@ -293,14 +298,10 @@ class _CorpsState extends ConsumerState<_Corps> {
 
     if (groupe == null) {
       // `mes_groupes_v` ne rend que les groupes actifs de l'appelant : une
-      // absence ici n'est pas une erreur de lecture, c'est un groupe cloture ou
-      // celui d'un collegue. Un etat subi : l'enseignant ne peut rien y faire.
-      return EmptyState(
-        message: t.enseignant.ficheGroupe.introuvable,
-        invitation: t.enseignant.ficheGroupe.introuvableDetail,
-        icone: AppIcons.rienAAfficher,
-        registre: RegistreVide.subi,
-      );
+      // absence ici n'est pas une erreur de lecture. H23 (18/12/2026) : c'est
+      // peut-etre la Classe d'une seance qu'il remplace, ou qu'on lui propose ;
+      // sinon un groupe cloture ou celui d'un collegue.
+      return _VueRemplacant(groupeId: groupeId, membres: membres.requireValue);
     }
 
     // Maquette `enseignant/classe.html` : l'identite de la Classe dans un
@@ -992,19 +993,216 @@ class _EnteteGroupe extends ConsumerWidget {
   }
 }
 
+/// H23 (18/12/2026) : l'offre de remplacement de la Classe [groupeId] que
+/// l'enseignant connecte lit, ou nulle. Celle qu'il assure d'abord (la plus
+/// proche), puis celle ou il est retenu, puis celle qu'on lui propose, puis
+/// celle qui se prepare. Une seance prise par un collegue n'ouvre rien : la
+/// Classe n'est pas la sienne.
+OffreCommune? offreRemplacementDeLaClasse(
+  List<OffreCommune> offres,
+  String groupeId,
+) {
+  const List<EtatOffreCommune> ordre = <EtatOffreCommune>[
+    EtatOffreCommune.priseParMoi,
+    EtatOffreCommune.pretParMoi,
+    EtatOffreCommune.ouverte,
+    EtatOffreCommune.preparation,
+  ];
+  for (final EtatOffreCommune etat in ordre) {
+    OffreCommune? retenue;
+    for (final OffreCommune o in offres) {
+      if (o.etat != etat || o.offre.groupeId != groupeId) continue;
+      if (retenue == null || o.offre.debut.isBefore(retenue.offre.debut)) {
+        retenue = o;
+      }
+    }
+    if (retenue != null) return retenue;
+  }
+  return null;
+}
+
+/// H23 (18/12/2026, plainte du directeur) : « Voir la classe » ne dit plus au
+/// remplacant « Cette classe n'est pas l'une des votres ». La fiche montre la
+/// seance qu'il assure, avec les eleves que le serveur lui ouvre
+/// (`mon_groupe_detail`, migration 20261220300000), ou celle qu'on lui
+/// propose, avec seulement ce que montre sa carte (Classe, date, heure,
+/// duree, effectif). La phrase dit la verite de l'objet ; le geste reste dans
+/// Remplacements, jamais ici. Sans offre lue pour cette Classe, l'etat d'avant.
+class _VueRemplacant extends ConsumerWidget {
+  const _VueRemplacant({required this.groupeId, required this.membres});
+
+  final String groupeId;
+
+  /// Les eleves rendus par le serveur ; vides tant que la seance n'est pas a
+  /// l'enseignant (le serveur ne les ouvre qu'au remplacant retenu).
+  final List<MembreSeance> membres;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<List<OffreCommune>> offres = ref.watch(
+      offresCommunesProvider,
+    );
+    if (offres.hasError && !offres.hasValue) {
+      return EmptyState(
+        key: const ValueKey<String>('fiche-remplacant-erreur'),
+        message: t.enseignant.ficheGroupe.erreur,
+        icone: AppIcons.avertissement,
+        libelleAction: t.commun.reessayer,
+        onAction: () => ref.invalidate(offresCommunesProvider),
+      );
+    }
+    if (!offres.hasValue) {
+      return Semantics(
+        label: t.enseignant.ficheGroupe.remplacant.chargement,
+        child: const ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Skeleton.tuileBento(hauteur: 140),
+              Ecart.vXl,
+              Skeleton.liste(lignes: 3),
+            ],
+          ),
+        ),
+      );
+    }
+    final OffreCommune? trouvee = offreRemplacementDeLaClasse(
+      offres.requireValue,
+      groupeId,
+    );
+    if (trouvee == null) {
+      // Un groupe cloture ou celui d'un collegue : un etat subi.
+      return EmptyState(
+        key: const ValueKey<String>('fiche-introuvable'),
+        message: t.enseignant.ficheGroupe.introuvable,
+        invitation: t.enseignant.ficheGroupe.introuvableDetail,
+        icone: AppIcons.rienAAfficher,
+        registre: RegistreVide.subi,
+      );
+    }
+    final OffreRemplacement offre = trouvee.offre;
+    final bool assuree = trouvee.etat == EtatOffreCommune.priseParMoi;
+    final String phrase = switch (trouvee.etat) {
+      EtatOffreCommune.priseParMoi =>
+        t.enseignant.ficheGroupe.remplacant.confirme,
+      EtatOffreCommune.pretParMoi => t.enseignant.remplacements.pretPhrase,
+      EtatOffreCommune.preparation =>
+        t.enseignant.remplacements.preparationPhrase,
+      _ => t.enseignant.ficheGroupe.remplacant.proposee,
+    };
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AppPalette palette = AppPalette.of(context);
+
+    final Widget entete = _BandeauClasse(
+      teinte: teinteClasse(palette, groupeId),
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Semantics(
+              header: true,
+              child: TexteSansCoupure(
+                offre.classeDistincte,
+                style: textes.headlineSmall ?? const TextStyle(),
+              ),
+            ),
+            Ecart.vSm,
+            StatusPill(
+              libelle: t.enseignant.classes.remplacement,
+              ton: TonEtat.accent,
+            ),
+          ],
+        ),
+      ),
+    );
+    final Widget seance = Column(
+      key: ValueKey<String>('fiche-remplacant-${offre.seanceId}'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          phrase,
+          key: const ValueKey<String>('fiche-remplacant-phrase'),
+          style: palette.inkStrong.applyTo(
+            textes.bodyLarge ?? const TextStyle(),
+          ),
+        ),
+        Ecart.vLg,
+        PanneauOffreRemplacement(
+          offre: offre,
+          date: dateLisible(offre.debut),
+          heureLocale: true,
+          avecClasse: false,
+        ),
+        if (!assuree) ...<Widget>[
+          Ecart.vLg,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              key: const ValueKey<String>('fiche-remplacant-repondre'),
+              libelle: t.enseignant.ficheGroupe.remplacant.repondre,
+              alignerEnDebut: true,
+              onPress: () => unawaited(
+                GoRouter.of(context).push<void>(Routes.enseignantRemplacements),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+    // Les eleves, seulement pour la seance qu'il assure : la ligne ne s'ouvre
+    // pas (la fiche d'un eleve reste a son enseignant) et la revue n'est pas
+    // proposee.
+    final Widget? eleves = assuree
+        ? _Membres(
+            membres: membres,
+            projections: const <String, ProjectionEleve>{},
+          )
+        : null;
+    return LayoutBuilder(
+      builder: (BuildContext contexte, BoxConstraints contraintes) {
+        final double facteur = MediaQuery.textScalerOf(contexte).scale(1);
+        final bool deuxColonnes =
+            contraintes.maxWidth / facteur >= AppGabarit.seuilEtendu;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            entete,
+            Ecart.vSection,
+            if (deuxColonnes)
+              _Rangee(
+                debut: FocusTraversalGroup(child: seance),
+                fin: FocusTraversalGroup(
+                  child: eleves ?? const SizedBox.shrink(),
+                ),
+              )
+            else ...<Widget>[
+              seance,
+              if (eleves != null) ...<Widget>[Ecart.vSection, eleves],
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// La section « Eleves », ou le fait qu'il n'y en ait aucun.
 class _Membres extends StatelessWidget {
   const _Membres({
     required this.membres,
     required this.projections,
-    required this.onRevue,
+    this.onRevue,
     this.onOuvrirEleve,
     this.noeud,
   });
 
   final List<MembreSeance> membres;
   final Map<String, ProjectionEleve> projections;
-  final VoidCallback onRevue;
+
+  /// « Ouvrir la revue de la classe » ; nul chez le remplacant (H23), qui
+  /// n'a que la seance qu'il assure.
+  final VoidCallback? onRevue;
   final void Function(String studentId)? onOuvrirEleve;
 
   /// Le noeud de focus de la ligne d'un eleve.
@@ -1044,7 +1242,7 @@ class _Membres extends StatelessWidget {
                 ),
             ],
           ),
-        ...<Widget>[
+        if (onRevue case final VoidCallback revue) ...<Widget>[
           Ecart.vSm,
           // Au bord de fin, sous la carte : un lien, pas une action
           // principale.
@@ -1055,7 +1253,7 @@ class _Membres extends StatelessWidget {
                 libelle: t.enseignant.ficheGroupe.revue,
                 niveau: NiveauAction.tertiaire,
                 pleineLargeur: false,
-                onPress: onRevue,
+                onPress: revue,
               ),
             ),
           ),

@@ -47,6 +47,7 @@ String libelleEtatAbsence(EtatAbsence etat) => switch (etat) {
   EtatAbsence.seanceAnnulee => t.enseignant.journee.absence.etats.seanceAnnulee,
   EtatAbsence.demandeAnnulee =>
     t.enseignant.journee.absence.etats.demandeAnnulee,
+  EtatAbsence.sansEleve => t.enseignant.journee.absence.etats.sansEleve,
 };
 
 /// Le ton de la pastille d'un etat d'absence : le mot porte le sens, la
@@ -55,7 +56,9 @@ TonEtat tonEtatAbsence(EtatAbsence etat) => switch (etat) {
   EtatAbsence.remplacantConfirme => TonEtat.succes,
   EtatAbsence.aucunRemplacant || EtatAbsence.seanceAnnulee => TonEtat.alerte,
   EtatAbsence.recherche => TonEtat.avertissement,
-  EtatAbsence.enregistree || EtatAbsence.demandeAnnulee => TonEtat.neutre,
+  EtatAbsence.enregistree ||
+  EtatAbsence.demandeAnnulee ||
+  EtatAbsence.sansEleve => TonEtat.neutre,
 };
 
 /// La pastille d'etat d'une absence, annoncee une fois a son apparition.
