@@ -152,6 +152,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$alertesServeur$en alertesServeur = _Traductions$alertesServeur$en._(_root);
 	@override late final _Traductions$fichePartage$en fichePartage = _Traductions$fichePartage$en._(_root);
 	@override late final _Traductions$paieExamen$en paieExamen = _Traductions$paieExamen$en._(_root);
+	@override late final _Traductions$h18$en h18 = _Traductions$h18$en._(_root);
 }
 
 // Path: commun
@@ -3313,6 +3314,19 @@ class _Traductions$paieExamen$en extends Traductions$paieExamen$fr {
 	@override late final _Traductions$paieExamen$direction$en direction = _Traductions$paieExamen$direction$en._(_root);
 	@override late final _Traductions$paieExamen$releve$en releve = _Traductions$paieExamen$releve$en._(_root);
 	@override late final _Traductions$paieExamen$notifications$en notifications = _Traductions$paieExamen$notifications$en._(_root);
+}
+
+// Path: h18
+class _Traductions$h18$en extends Traductions$h18$fr {
+	_Traductions$h18$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$h18$famille$en famille = _Traductions$h18$famille$en._(_root);
+	@override late final _Traductions$h18$enseignant$en enseignant = _Traductions$h18$enseignant$en._(_root);
+	@override late final _Traductions$h18$planning$en planning = _Traductions$h18$planning$en._(_root);
+	@override late final _Traductions$h18$notifications$en notifications = _Traductions$h18$notifications$en._(_root);
 }
 
 // Path: commun.langue
@@ -16934,6 +16948,75 @@ class _Traductions$paieExamen$notifications$en extends Traductions$paieExamen$no
 	@override String get retenueSansClasse => 'The pay for one of your sessions is waiting for the management\'s decision: the session was reported. The rest of your month is paid as usual.';
 	@override String decide({required Object classe}) => 'The management decided the pay for your session of ${classe}: read its decision in “My income”.';
 	@override String get decideSansClasse => 'The management decided the pay for one of your sessions: read its decision in “My income”.';
+}
+
+// Path: h18.famille
+class _Traductions$h18$famille$en extends Traductions$h18$famille$fr {
+	_Traductions$h18$famille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Session postponed · New date to come';
+	@override String get titreFixee => 'Session postponed · New date set';
+	@override String aVenir({required Object quand}) => 'The session of ${quand} did not take place: no teacher joined the room in time. The new date will be written here as soon as it is set.';
+	@override String fixee({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'The session of ${quand} did not take place. It will take place on ${nouvelle}, with the class teacher: date set by ${qui} on ${le}.';
+	@override String get quiEnseignant => 'the teacher';
+	@override String get quiDirection => 'the management';
+	@override String get quiApplication => 'the app';
+	@override String get erreurLecture => 'The postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment.';
+}
+
+// Path: h18.enseignant
+class _Traductions$h18$enseignant$en extends Traductions$h18$enseignant$fr {
+	_Traductions$h18$enseignant$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Session postponed · New date to come';
+	@override String proposee({required Object quand}) => 'Proposed date: ${quand}.';
+	@override String echeance({required Object quand}) => 'If you do nothing before ${quand}, the app sets this date and notifies the class.';
+	@override String get sansProposition => 'No free time was found for you and your students in the next four weeks: choose the new date.';
+	@override String get relance => 'The app found no free time: the management is notified. You can still set the date yourself.';
+	@override String get confirmer => 'Confirm this date';
+	@override String get autre => 'Choose another date';
+	@override String get choisir => 'Choose the new date';
+	@override String get horsLigne => 'No connection: reconnect the device to set the new date.';
+	@override String fixee({required Object quand}) => 'New date set by you: ${quand}. The class is notified.';
+	@override String feuilleContexte({required Object minutes}) => 'The new session is held with you and lasts ${minutes} minutes, like the postponed session. The class is notified of the new date.';
+	@override String preavis({required Object heures}) => 'Choose a time at least ${heures} hours from now: the class must be notified in time.';
+	@override String refusTropProche({required Object heures}) => 'The date is not set: that time is too close. Choose one at least ${heures} hours from now, so the class is notified in time.';
+	@override String get refusTropProcheSansHeures => 'The date is not set: that time is too close to notify the class in time. Choose a later day.';
+	@override String get refusNonAutorise => 'The date is not set: you no longer teach this class. The management will set the new date.';
+	@override String get erreurLecture => 'Your postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment.';
+}
+
+// Path: h18.planning
+class _Traductions$h18$planning$en extends Traductions$h18$planning$fr {
+	_Traductions$h18$planning$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String proposee({required Object quand, required Object echeance}) => 'The app will set ${quand} if nobody does it before ${echeance}.';
+	@override String proposeeSansEcheance({required Object quand}) => 'Proposed date: ${quand}.';
+	@override String get relance => 'The app found no free time: set the date yourself.';
+}
+
+// Path: h18.notifications
+class _Traductions$h18$notifications$en extends Traductions$h18$notifications$fr {
+	_Traductions$h18$notifications$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get fixee => 'Postponed session: the new date is set.';
+	@override String fixeeQuand({required Object quand}) => 'Postponed session: the new date is set for ${quand}.';
+	@override String get sansDate => 'A postponed session is waiting for its new date: no free time found. Set it in the schedule.';
+	@override String sansDateClasse({required Object classe}) => 'The postponed session of class ${classe} is waiting for its new date: no free time found. Set it in the schedule.';
+	@override String get titulaireEnRetardFoyer => 'The teacher is not in the room yet: a replacement is being sought.';
+	@override String get remplacantArriveFoyer => 'A replacement is arriving to give the lesson.';
 }
 
 // Path: commun.etats.recharge1
@@ -56185,6 +56268,41 @@ extension on TraductionsEn {
 			'paieExamen.notifications.retenueSansClasse' => 'The pay for one of your sessions is waiting for the management\'s decision: the session was reported. The rest of your month is paid as usual.',
 			'paieExamen.notifications.decide' => ({required Object classe}) => 'The management decided the pay for your session of ${classe}: read its decision in “My income”.',
 			'paieExamen.notifications.decideSansClasse' => 'The management decided the pay for one of your sessions: read its decision in “My income”.',
+			'h18.famille.titre' => 'Session postponed · New date to come',
+			'h18.famille.titreFixee' => 'Session postponed · New date set',
+			'h18.famille.aVenir' => ({required Object quand}) => 'The session of ${quand} did not take place: no teacher joined the room in time. The new date will be written here as soon as it is set.',
+			'h18.famille.fixee' => ({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'The session of ${quand} did not take place. It will take place on ${nouvelle}, with the class teacher: date set by ${qui} on ${le}.',
+			'h18.famille.quiEnseignant' => 'the teacher',
+			'h18.famille.quiDirection' => 'the management',
+			'h18.famille.quiApplication' => 'the app',
+			'h18.famille.erreurLecture' => 'The postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment.',
+			'h18.enseignant.titre' => 'Session postponed · New date to come',
+			'h18.enseignant.proposee' => ({required Object quand}) => 'Proposed date: ${quand}.',
+			_ => null,
+		} ?? switch (path) {
+			'h18.enseignant.echeance' => ({required Object quand}) => 'If you do nothing before ${quand}, the app sets this date and notifies the class.',
+			'h18.enseignant.sansProposition' => 'No free time was found for you and your students in the next four weeks: choose the new date.',
+			'h18.enseignant.relance' => 'The app found no free time: the management is notified. You can still set the date yourself.',
+			'h18.enseignant.confirmer' => 'Confirm this date',
+			'h18.enseignant.autre' => 'Choose another date',
+			'h18.enseignant.choisir' => 'Choose the new date',
+			'h18.enseignant.horsLigne' => 'No connection: reconnect the device to set the new date.',
+			'h18.enseignant.fixee' => ({required Object quand}) => 'New date set by you: ${quand}. The class is notified.',
+			'h18.enseignant.feuilleContexte' => ({required Object minutes}) => 'The new session is held with you and lasts ${minutes} minutes, like the postponed session. The class is notified of the new date.',
+			'h18.enseignant.preavis' => ({required Object heures}) => 'Choose a time at least ${heures} hours from now: the class must be notified in time.',
+			'h18.enseignant.refusTropProche' => ({required Object heures}) => 'The date is not set: that time is too close. Choose one at least ${heures} hours from now, so the class is notified in time.',
+			'h18.enseignant.refusTropProcheSansHeures' => 'The date is not set: that time is too close to notify the class in time. Choose a later day.',
+			'h18.enseignant.refusNonAutorise' => 'The date is not set: you no longer teach this class. The management will set the new date.',
+			'h18.enseignant.erreurLecture' => 'Your postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment.',
+			'h18.planning.proposee' => ({required Object quand, required Object echeance}) => 'The app will set ${quand} if nobody does it before ${echeance}.',
+			'h18.planning.proposeeSansEcheance' => ({required Object quand}) => 'Proposed date: ${quand}.',
+			'h18.planning.relance' => 'The app found no free time: set the date yourself.',
+			'h18.notifications.fixee' => 'Postponed session: the new date is set.',
+			'h18.notifications.fixeeQuand' => ({required Object quand}) => 'Postponed session: the new date is set for ${quand}.',
+			'h18.notifications.sansDate' => 'A postponed session is waiting for its new date: no free time found. Set it in the schedule.',
+			'h18.notifications.sansDateClasse' => ({required Object classe}) => 'The postponed session of class ${classe} is waiting for its new date: no free time found. Set it in the schedule.',
+			'h18.notifications.titulaireEnRetardFoyer' => 'The teacher is not in the room yet: a replacement is being sought.',
+			'h18.notifications.remplacantArriveFoyer' => 'A replacement is arriving to give the lesson.',
 			_ => null,
 		};
 	}

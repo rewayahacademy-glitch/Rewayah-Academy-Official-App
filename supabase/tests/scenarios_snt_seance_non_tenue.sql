@@ -303,8 +303,9 @@ SELECT pg_temp.vrai(pg_temp.statut('b5e00000-0000-0000-0000-000000000201') = 'te
       = (SELECT n FROM avis_k1),
   '6. la cloture automatique ne retraite pas une seance reportee (aucune seconde notification)');
 
--- 7. La direction fixe la nouvelle date.
-SELECT pg_temp.en_tant_que('b5e00000-0000-0000-0000-000000000001', 'teacher');
+-- 7. La direction fixe la nouvelle date. H18 (18/12/2026) : le titulaire qui enseigne la classe la fixe aussi
+-- (scenarios_h18_nouvelle_date.sql) ; un autre enseignant, jamais.
+SELECT pg_temp.en_tant_que('b5e00000-0000-0000-0000-000000000016', 'teacher');
 SET LOCAL ROLE authenticated;
 DO $autre_role$
 BEGIN
@@ -312,7 +313,7 @@ BEGIN
     PERFORM public.fixer_nouvelle_date_seance(
       (SELECT id FROM public.seances_reportees WHERE session_id = 'b5e00000-0000-0000-0000-000000000201'),
       now() + interval '4 days');
-    RAISE EXCEPTION 'ROUGE : 7. un enseignant fixe la nouvelle date';
+    RAISE EXCEPTION 'ROUGE : 7. un autre enseignant fixe la nouvelle date';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
   BEGIN
@@ -320,7 +321,7 @@ BEGIN
     RAISE EXCEPTION 'ROUGE : 7. un enseignant lit les seances reportees';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-  RAISE NOTICE 'OK 7. un enseignant ne fixe ni ne lit (authenticated)';
+  RAISE NOTICE 'OK 7. un autre enseignant ne fixe ni ne lit (authenticated)';
 END;
 $autre_role$;
 RESET ROLE;
@@ -399,11 +400,11 @@ SELECT pg_temp.vrai(
          FROM public.seances_reportees WHERE session_id = 'b5e00000-0000-0000-0000-000000000201'),
   '7. nouvelle seance : meme classe, titulaire T1, 60 minutes, l''eleve inscrit ; seance reportee close');
 SELECT pg_temp.vrai(
-  EXISTS (SELECT 1 FROM public.notifications n WHERE n.evenement = 'seance_deplacee'
+  EXISTS (SELECT 1 FROM public.notifications n WHERE n.evenement = 'seance_reportee_fixee'
            AND n.destinataire = 'b5e00000-0000-0000-0000-000000000021'
            AND n.params->>'session_id' = (SELECT id FROM nouvelle)::text
            AND n.params ? 'debut_local'),
-  '7. le tuteur est prevenu de la nouvelle date (seance_deplacee)');
+  '7. le tuteur est prevenu de la nouvelle date (seance_reportee_fixee depuis H18)');
 SELECT pg_temp.vrai(pg_temp.argent() = (SELECT n FROM argent_avant),
   '7. fixer la nouvelle date n''ecrit aucun argent');
 DO $garde$

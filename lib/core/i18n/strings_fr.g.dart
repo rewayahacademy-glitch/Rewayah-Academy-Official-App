@@ -154,6 +154,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$alertesServeur$fr alertesServeur = Traductions$alertesServeur$fr.internal(_root);
 	late final Traductions$fichePartage$fr fichePartage = Traductions$fichePartage$fr.internal(_root);
 	late final Traductions$paieExamen$fr paieExamen = Traductions$paieExamen$fr.internal(_root);
+	late final Traductions$h18$fr h18 = Traductions$h18$fr.internal(_root);
 }
 
 // Path: commun
@@ -6415,6 +6416,19 @@ class Traductions$paieExamen$fr {
 	late final Traductions$paieExamen$direction$fr direction = Traductions$paieExamen$direction$fr.internal(_root);
 	late final Traductions$paieExamen$releve$fr releve = Traductions$paieExamen$releve$fr.internal(_root);
 	late final Traductions$paieExamen$notifications$fr notifications = Traductions$paieExamen$notifications$fr.internal(_root);
+}
+
+// Path: h18
+class Traductions$h18$fr {
+	Traductions$h18$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$h18$famille$fr famille = Traductions$h18$famille$fr.internal(_root);
+	late final Traductions$h18$enseignant$fr enseignant = Traductions$h18$enseignant$fr.internal(_root);
+	late final Traductions$h18$planning$fr planning = Traductions$h18$planning$fr.internal(_root);
+	late final Traductions$h18$notifications$fr notifications = Traductions$h18$notifications$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -35337,6 +35351,141 @@ class Traductions$paieExamen$notifications$fr {
 
 	/// fr: 'La direction a décidé de la paie d'une de vos séances : lisez sa décision dans « Mes revenus ».'
 	String get decideSansClasse => 'La direction a décidé de la paie d\'une de vos séances : lisez sa décision dans « Mes revenus ».';
+}
+
+// Path: h18.famille
+class Traductions$h18$famille$fr {
+	Traductions$h18$famille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Séance reportée · Nouvelle date à venir'
+	String get titre => 'Séance reportée · Nouvelle date à venir';
+
+	/// fr: 'Séance reportée · Nouvelle date fixée'
+	String get titreFixee => 'Séance reportée · Nouvelle date fixée';
+
+	/// fr: 'La séance du {quand} n'a pas eu lieu : aucun enseignant n'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu'elle sera fixée.'
+	String aVenir({required Object quand}) => 'La séance du ${quand} n\'a pas eu lieu : aucun enseignant n\'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu\'elle sera fixée.';
+
+	/// fr: 'La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant de la classe : date fixée par {qui} le {le}.'
+	String fixee({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'La séance du ${quand} n\'a pas eu lieu. Elle aura lieu le ${nouvelle}, avec l\'enseignant de la classe : date fixée par ${qui} le ${le}.';
+
+	/// fr: 'l'enseignant'
+	String get quiEnseignant => 'l\'enseignant';
+
+	/// fr: 'la direction'
+	String get quiDirection => 'la direction';
+
+	/// fr: 'l'application'
+	String get quiApplication => 'l\'application';
+
+	/// fr: 'Les séances reportées n'ont pas pu être lues : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
+	String get erreurLecture => 'Les séances reportées n\'ont pas pu être lues : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
+}
+
+// Path: h18.enseignant
+class Traductions$h18$enseignant$fr {
+	Traductions$h18$enseignant$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Séance reportée · Nouvelle date à venir'
+	String get titre => 'Séance reportée · Nouvelle date à venir';
+
+	/// fr: 'Date proposée : {quand}.'
+	String proposee({required Object quand}) => 'Date proposée : ${quand}.';
+
+	/// fr: 'Sans geste de votre part avant le {quand}, l'application fixe cette date et prévient la classe.'
+	String echeance({required Object quand}) => 'Sans geste de votre part avant le ${quand}, l\'application fixe cette date et prévient la classe.';
+
+	/// fr: 'Aucun moment libre n'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines : choisissez la nouvelle date.'
+	String get sansProposition => 'Aucun moment libre n\'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines : choisissez la nouvelle date.';
+
+	/// fr: 'L'application n'a pas trouvé de moment libre : la direction est prévenue. Vous pouvez encore fixer la date vous-même.'
+	String get relance => 'L\'application n\'a pas trouvé de moment libre : la direction est prévenue. Vous pouvez encore fixer la date vous-même.';
+
+	/// fr: 'Confirmer cette date'
+	String get confirmer => 'Confirmer cette date';
+
+	/// fr: 'Choisir une autre date'
+	String get autre => 'Choisir une autre date';
+
+	/// fr: 'Choisir la nouvelle date'
+	String get choisir => 'Choisir la nouvelle date';
+
+	/// fr: 'Connexion absente : reconnectez l'appareil pour fixer la nouvelle date.'
+	String get horsLigne => 'Connexion absente : reconnectez l\'appareil pour fixer la nouvelle date.';
+
+	/// fr: 'Nouvelle date fixée par vous : {quand}. La classe est prévenue.'
+	String fixee({required Object quand}) => 'Nouvelle date fixée par vous : ${quand}. La classe est prévenue.';
+
+	/// fr: 'La nouvelle séance se tient avec vous et dure {minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.'
+	String feuilleContexte({required Object minutes}) => 'La nouvelle séance se tient avec vous et dure ${minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.';
+
+	/// fr: 'Choisissez un moment au moins {heures} heures après maintenant : la classe doit être prévenue à temps.'
+	String preavis({required Object heures}) => 'Choisissez un moment au moins ${heures} heures après maintenant : la classe doit être prévenue à temps.';
+
+	/// fr: 'La date n'est pas fixée : ce moment est trop proche. Choisissez-en un au moins {heures} heures après maintenant, pour que la classe soit prévenue à temps.'
+	String refusTropProche({required Object heures}) => 'La date n\'est pas fixée : ce moment est trop proche. Choisissez-en un au moins ${heures} heures après maintenant, pour que la classe soit prévenue à temps.';
+
+	/// fr: 'La date n'est pas fixée : ce moment est trop proche pour prévenir la classe à temps. Choisissez un jour plus lointain.'
+	String get refusTropProcheSansHeures => 'La date n\'est pas fixée : ce moment est trop proche pour prévenir la classe à temps. Choisissez un jour plus lointain.';
+
+	/// fr: 'La date n'est pas fixée : vous n'enseignez plus cette classe. La direction fixera la nouvelle date.'
+	String get refusNonAutorise => 'La date n\'est pas fixée : vous n\'enseignez plus cette classe. La direction fixera la nouvelle date.';
+
+	/// fr: 'Vos séances reportées n'ont pas pu être lues : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
+	String get erreurLecture => 'Vos séances reportées n\'ont pas pu être lues : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
+}
+
+// Path: h18.planning
+class Traductions$h18$planning$fr {
+	Traductions$h18$planning$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'L'application fixera le {quand} si personne ne le fait avant le {echeance}.'
+	String proposee({required Object quand, required Object echeance}) => 'L\'application fixera le ${quand} si personne ne le fait avant le ${echeance}.';
+
+	/// fr: 'Date proposée : {quand}.'
+	String proposeeSansEcheance({required Object quand}) => 'Date proposée : ${quand}.';
+
+	/// fr: 'Aucun moment libre trouvé par l'application : fixez la date vous-même.'
+	String get relance => 'Aucun moment libre trouvé par l\'application : fixez la date vous-même.';
+}
+
+// Path: h18.notifications
+class Traductions$h18$notifications$fr {
+	Traductions$h18$notifications$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Séance reportée : la nouvelle date est fixée.'
+	String get fixee => 'Séance reportée : la nouvelle date est fixée.';
+
+	/// fr: 'Séance reportée : la nouvelle date est fixée au {quand}.'
+	String fixeeQuand({required Object quand}) => 'Séance reportée : la nouvelle date est fixée au ${quand}.';
+
+	/// fr: 'Une séance reportée attend sa nouvelle date : aucun moment libre trouvé. Fixez-la dans le planning.'
+	String get sansDate => 'Une séance reportée attend sa nouvelle date : aucun moment libre trouvé. Fixez-la dans le planning.';
+
+	/// fr: 'La séance reportée de la classe {classe} attend sa nouvelle date : aucun moment libre trouvé. Fixez-la dans le planning.'
+	String sansDateClasse({required Object classe}) => 'La séance reportée de la classe ${classe} attend sa nouvelle date : aucun moment libre trouvé. Fixez-la dans le planning.';
+
+	/// fr: 'L'enseignant n'est pas encore dans la salle : un remplaçant est recherché.'
+	String get titulaireEnRetardFoyer => 'L\'enseignant n\'est pas encore dans la salle : un remplaçant est recherché.';
+
+	/// fr: 'Un remplaçant arrive pour donner le cours.'
+	String get remplacantArriveFoyer => 'Un remplaçant arrive pour donner le cours.';
 }
 
 // Path: commun.etats.recharge1
@@ -93148,6 +93297,41 @@ extension on Traductions {
 			'paieExamen.notifications.retenueSansClasse' => 'La paie d\'une de vos séances attend la décision de la direction : la séance a été signalée. Le reste de votre mois est versé normalement.',
 			'paieExamen.notifications.decide' => ({required Object classe}) => 'La direction a décidé de la paie de votre séance de la classe ${classe} : lisez sa décision dans « Mes revenus ».',
 			'paieExamen.notifications.decideSansClasse' => 'La direction a décidé de la paie d\'une de vos séances : lisez sa décision dans « Mes revenus ».',
+			'h18.famille.titre' => 'Séance reportée · Nouvelle date à venir',
+			'h18.famille.titreFixee' => 'Séance reportée · Nouvelle date fixée',
+			'h18.famille.aVenir' => ({required Object quand}) => 'La séance du ${quand} n\'a pas eu lieu : aucun enseignant n\'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu\'elle sera fixée.',
+			'h18.famille.fixee' => ({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'La séance du ${quand} n\'a pas eu lieu. Elle aura lieu le ${nouvelle}, avec l\'enseignant de la classe : date fixée par ${qui} le ${le}.',
+			'h18.famille.quiEnseignant' => 'l\'enseignant',
+			'h18.famille.quiDirection' => 'la direction',
+			'h18.famille.quiApplication' => 'l\'application',
+			'h18.famille.erreurLecture' => 'Les séances reportées n\'ont pas pu être lues : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
+			'h18.enseignant.titre' => 'Séance reportée · Nouvelle date à venir',
+			'h18.enseignant.proposee' => ({required Object quand}) => 'Date proposée : ${quand}.',
+			_ => null,
+		} ?? switch (path) {
+			'h18.enseignant.echeance' => ({required Object quand}) => 'Sans geste de votre part avant le ${quand}, l\'application fixe cette date et prévient la classe.',
+			'h18.enseignant.sansProposition' => 'Aucun moment libre n\'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines : choisissez la nouvelle date.',
+			'h18.enseignant.relance' => 'L\'application n\'a pas trouvé de moment libre : la direction est prévenue. Vous pouvez encore fixer la date vous-même.',
+			'h18.enseignant.confirmer' => 'Confirmer cette date',
+			'h18.enseignant.autre' => 'Choisir une autre date',
+			'h18.enseignant.choisir' => 'Choisir la nouvelle date',
+			'h18.enseignant.horsLigne' => 'Connexion absente : reconnectez l\'appareil pour fixer la nouvelle date.',
+			'h18.enseignant.fixee' => ({required Object quand}) => 'Nouvelle date fixée par vous : ${quand}. La classe est prévenue.',
+			'h18.enseignant.feuilleContexte' => ({required Object minutes}) => 'La nouvelle séance se tient avec vous et dure ${minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.',
+			'h18.enseignant.preavis' => ({required Object heures}) => 'Choisissez un moment au moins ${heures} heures après maintenant : la classe doit être prévenue à temps.',
+			'h18.enseignant.refusTropProche' => ({required Object heures}) => 'La date n\'est pas fixée : ce moment est trop proche. Choisissez-en un au moins ${heures} heures après maintenant, pour que la classe soit prévenue à temps.',
+			'h18.enseignant.refusTropProcheSansHeures' => 'La date n\'est pas fixée : ce moment est trop proche pour prévenir la classe à temps. Choisissez un jour plus lointain.',
+			'h18.enseignant.refusNonAutorise' => 'La date n\'est pas fixée : vous n\'enseignez plus cette classe. La direction fixera la nouvelle date.',
+			'h18.enseignant.erreurLecture' => 'Vos séances reportées n\'ont pas pu être lues : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
+			'h18.planning.proposee' => ({required Object quand, required Object echeance}) => 'L\'application fixera le ${quand} si personne ne le fait avant le ${echeance}.',
+			'h18.planning.proposeeSansEcheance' => ({required Object quand}) => 'Date proposée : ${quand}.',
+			'h18.planning.relance' => 'Aucun moment libre trouvé par l\'application : fixez la date vous-même.',
+			'h18.notifications.fixee' => 'Séance reportée : la nouvelle date est fixée.',
+			'h18.notifications.fixeeQuand' => ({required Object quand}) => 'Séance reportée : la nouvelle date est fixée au ${quand}.',
+			'h18.notifications.sansDate' => 'Une séance reportée attend sa nouvelle date : aucun moment libre trouvé. Fixez-la dans le planning.',
+			'h18.notifications.sansDateClasse' => ({required Object classe}) => 'La séance reportée de la classe ${classe} attend sa nouvelle date : aucun moment libre trouvé. Fixez-la dans le planning.',
+			'h18.notifications.titulaireEnRetardFoyer' => 'L\'enseignant n\'est pas encore dans la salle : un remplaçant est recherché.',
+			'h18.notifications.remplacantArriveFoyer' => 'Un remplaçant arrive pour donner le cours.',
 			_ => null,
 		};
 	}

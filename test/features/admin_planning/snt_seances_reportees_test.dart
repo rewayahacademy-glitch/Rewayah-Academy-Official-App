@@ -77,6 +77,13 @@ class _Reportees implements PortSeancesReportees {
     if (refus case final NouvelleDateRefusee r) throw r;
     return 's-nouvelle';
   }
+
+  @override
+  Future<List<SeanceReportee>> mesReports() async => const <SeanceReportee>[];
+
+  @override
+  Future<List<ReportFamille>> reportsFamille() async =>
+      const <ReportFamille>[];
 }
 
 Future<void> _laisser(WidgetTester tester) async {
