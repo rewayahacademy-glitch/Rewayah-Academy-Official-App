@@ -3306,7 +3306,7 @@
       "enExamenTitre": "Your application has been sent",
       "envoyeeLe": "Sent on {date}.",
       "entretienAFixerTitre": "Your interview is still to be set",
-      "sansMoment": "The academy will write to you as soon as an interview time is open. You will choose it here.",
+      "sansMoment": "No interview time is open yet. When one opens, you will choose it here.",
       "entretienFixeTitre": "Your interview is set",
       "entretienFixe": "The day and time are in \"Let's get to know each other\".",
       "apresEntretienTitre": "Your interview took place",

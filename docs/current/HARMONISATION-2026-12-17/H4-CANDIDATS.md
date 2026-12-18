@@ -85,7 +85,7 @@ d'état de la salle 1 (`StatutCandidature`, `portail_candidature.dart`) lit les 
 | :- | :- |
 | en examen (salle 1) | « Votre candidature est envoyée » + « Envoyée le {date}. » ; la carte « Rien à faire » et « Ensuite : si votre candidature est retenue, nous faisons connaissance en entretien » disent la suite (la phrase « L'académie lit vos réponses » avait été retirée le 20/11 pour ne pas répéter la carte) |
 | à planifier, des moments sont ouverts | « Votre entretien est à fixer » + carte « À faire maintenant : Choisissez le moment de votre entretien » |
-| à planifier, aucun moment ouvert | « Votre entretien est à fixer » + carte « Rien à faire pour l'instant : L'académie vous écrit dès qu'un moment d'entretien est ouvert. Vous le choisirez ici. » ; le lien « Choisir le moment » n'est plus proposé |
+| à planifier, aucun moment ouvert | « Votre entretien est à fixer » + carte « Rien à faire pour l'instant : Aucun moment d'entretien n'est encore ouvert. Quand il le sera, vous le choisirez ici. » (pilote, 18/12 : la première phrase proposée, « L'académie vous écrit dès qu'un moment d'entretien est ouvert », était fausse en production, voir Q6) ; le lien « Choisir le moment » n'est plus proposé |
 | à planifier, moments illisibles (erreur réseau) | comme avant le lot : la carte « Choisissez le moment » (jamais une promesse d'attente sans preuve) |
 | planifié | « Votre entretien est fixé » + « Le jour et l'heure sont dans « Faisons connaissance ». » (même phrase que la notification `entretien.notifications.reserve`) |
 | décision en attente | « Votre entretien a eu lieu » + « La direction étudie votre candidature et vous écrit la suite ici. » |
@@ -167,3 +167,10 @@ Voir la PR (commandes et résultats). Tests ajoutés ou étendus : `test/feature
 - **Q4.** Le mot du candidat « fixé » et celui de la direction « planifié » : on garde les deux ?
 - **Q5.** La poussée `retenu_entretien` dit « Rien à faire pour l'instant » en dur ; à rendre vraie aussi quand des moments
   sont ouverts (fichier hors de ma zone : à donner au lot H3 ou à moi sur ordre).
+- **Q6 (pilote, 18/12/2026, vérifié en production).** Le courriel `retenu_entretien` (variante « aucun moment ouvert ») et sa
+  poussée promettent « nous vous écrirons dès qu'un moment sera ouvert ». Rien ne le fait : `ouvrir_creneau_entretien`
+  n'écrit à personne, le seul déclencheur de `entretien_creneaux` (`entretiens_signal_trg`) ne fait que rafraîchir les
+  écrans, et le modèle `entretien_creneau_ouvert` (R22) existe dans `_shared/courriel/` sans qu'aucune fonction ne
+  l'envoie. L'application ne reprend donc pas cette promesse. À trancher : tenir la promesse (prévenir à l'ouverture
+  d'un moment, par poussée et cloche plutôt que par courriel au-delà de 50 personnes, arbitrage H3), ou la retirer du
+  courriel et de la poussée.

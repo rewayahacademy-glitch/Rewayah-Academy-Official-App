@@ -12921,7 +12921,7 @@ class _Traductions$recrutement$portail$ar extends Traductions$recrutement$portai
 	@override String get enExamenTitre => 'أُرسل طلب ترشحك';
 	@override String envoyeeLe({required Object date}) => 'أُرسل في ⁨${date}⁩.';
 	@override String get entretienAFixerTitre => 'موعد مقابلتك لم يُحدَّد بعد';
-	@override String get sansMoment => 'ستكتب إليك الأكاديمية حين يُفتح موعد للمقابلة، وستختاره هنا.';
+	@override String get sansMoment => 'لم يُفتح أي موعد مقابلة بعد. حين يُفتح موعد، ستختاره هنا.';
 	@override String get entretienFixeTitre => 'حُدّد موعد مقابلتك';
 	@override String get entretienFixe => 'اليوم والساعة في «لنتعارف».';
 	@override String get apresEntretienTitre => 'جرت مقابلتك';
@@ -50940,7 +50940,7 @@ extension on TraductionsAr {
 			'recrutement.portail.enExamenTitre' => 'أُرسل طلب ترشحك',
 			'recrutement.portail.envoyeeLe' => ({required Object date}) => 'أُرسل في ⁨${date}⁩.',
 			'recrutement.portail.entretienAFixerTitre' => 'موعد مقابلتك لم يُحدَّد بعد',
-			'recrutement.portail.sansMoment' => 'ستكتب إليك الأكاديمية حين يُفتح موعد للمقابلة، وستختاره هنا.',
+			'recrutement.portail.sansMoment' => 'لم يُفتح أي موعد مقابلة بعد. حين يُفتح موعد، ستختاره هنا.',
 			'recrutement.portail.entretienFixeTitre' => 'حُدّد موعد مقابلتك',
 			'recrutement.portail.entretienFixe' => 'اليوم والساعة في «لنتعارف».',
 			'recrutement.portail.apresEntretienTitre' => 'جرت مقابلتك',

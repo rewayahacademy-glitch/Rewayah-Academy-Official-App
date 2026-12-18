@@ -6268,7 +6268,7 @@ class _Traductions$recrutement$portail$en extends Traductions$recrutement$portai
 	@override String get enExamenTitre => 'Your application has been sent';
 	@override String envoyeeLe({required Object date}) => 'Sent on ${date}.';
 	@override String get entretienAFixerTitre => 'Your interview is still to be set';
-	@override String get sansMoment => 'The academy will write to you as soon as an interview time is open. You will choose it here.';
+	@override String get sansMoment => 'No interview time is open yet. When one opens, you will choose it here.';
 	@override String get entretienFixeTitre => 'Your interview is set';
 	@override String get entretienFixe => 'The day and time are in "Let\'s get to know each other".';
 	@override String get apresEntretienTitre => 'Your interview took place';
@@ -39738,7 +39738,7 @@ extension on TraductionsEn {
 			'recrutement.portail.enExamenTitre' => 'Your application has been sent',
 			'recrutement.portail.envoyeeLe' => ({required Object date}) => 'Sent on ${date}.',
 			'recrutement.portail.entretienAFixerTitre' => 'Your interview is still to be set',
-			'recrutement.portail.sansMoment' => 'The academy will write to you as soon as an interview time is open. You will choose it here.',
+			'recrutement.portail.sansMoment' => 'No interview time is open yet. When one opens, you will choose it here.',
 			'recrutement.portail.entretienFixeTitre' => 'Your interview is set',
 			'recrutement.portail.entretienFixe' => 'The day and time are in "Let\'s get to know each other".',
 			'recrutement.portail.apresEntretienTitre' => 'Your interview took place',

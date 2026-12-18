@@ -3306,7 +3306,7 @@
       "enExamenTitre": "Votre candidature est envoyée",
       "envoyeeLe": "Envoyée le {date}.",
       "entretienAFixerTitre": "Votre entretien est à fixer",
-      "sansMoment": "L'académie vous écrit dès qu'un moment d'entretien est ouvert. Vous le choisirez ici.",
+      "sansMoment": "Aucun moment d'entretien n'est encore ouvert. Quand il le sera, vous le choisirez ici.",
       "entretienFixeTitre": "Votre entretien est fixé",
       "entretienFixe": "Le jour et l'heure sont dans « Faisons connaissance ».",
       "apresEntretienTitre": "Votre entretien a eu lieu",
