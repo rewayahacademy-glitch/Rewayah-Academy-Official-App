@@ -92,6 +92,22 @@ VALUES
  ('a3000000-0000-0000-0000-000000000104','a3000000-0000-0000-0000-000000000004','enfant',5,'A3 classe 4',extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris') + interval '3 days')::int,18,'Europe/Paris','hommes', now() - interval '1 day');
 INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
 VALUES ('a3000000-0000-0000-0000-000000000101','a3000000-0000-0000-0000-000000000012', now() - interval '1 day');
+-- H18-BIS (20261220100000) : une seance dont aucun eleve ne peut entrer n'appelle aucun remplacement. Les classes 2,
+-- 3 et 4 ont donc chacune un eleve qui peut entrer (un autre foyer, sans tuteur), pour que le circuit y soit prouve.
+INSERT INTO auth.users (id, email) VALUES
+ ('a3000000-0000-0000-0000-000000000014','a3-s2@test.invalid'), ('a3000000-0000-0000-0000-000000000015','a3-s3@test.invalid'),
+ ('a3000000-0000-0000-0000-000000000016','a3-s4@test.invalid');
+INSERT INTO public.households (id, timezone) VALUES ('a3000000-0000-0000-0000-000000000302','Europe/Paris');
+INSERT INTO public.profiles
+ (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+VALUES
+ ('a3000000-0000-0000-0000-000000000014','A3-S2','student','a3000000-0000-0000-0000-000000000302','Eleve','Deux','active','male'),
+ ('a3000000-0000-0000-0000-000000000015','A3-S3','student','a3000000-0000-0000-0000-000000000302','Eleve','Trois','active','male'),
+ ('a3000000-0000-0000-0000-000000000016','A3-S4','student','a3000000-0000-0000-0000-000000000302','Eleve','Quatre','active','male');
+INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at) VALUES
+ ('a3000000-0000-0000-0000-000000000102','a3000000-0000-0000-0000-000000000014', now() - interval '1 day'),
+ ('a3000000-0000-0000-0000-000000000103','a3000000-0000-0000-0000-000000000015', now() - interval '1 day'),
+ ('a3000000-0000-0000-0000-000000000104','a3000000-0000-0000-0000-000000000016', now() - interval '1 day');
 -- Le jour des classes est celui de dans trois jours : les seances que leur
 -- creation genere ne chevauchent jamais les seances d'essai, posees autour
 -- de maintenant (sessions_no_teacher_overlap).
@@ -204,10 +220,12 @@ SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM jsonb_array_elements(public.offres_rem
 RESET ROLE;
 SELECT set_config('request.jwt.claim.sub','',true); SELECT set_config('request.jwt.claims','',true);
 SELECT set_config('test.uid','',true); SELECT set_config('test.jwt','',true);
-SELECT pg_temp.vrai(pg_temp.notifie('a3000000-0000-0000-0000-000000000012', 'titulaire_en_retard', 'a3000000-0000-0000-0000-000000000201')
-  AND pg_temp.notifie('a3000000-0000-0000-0000-000000000011', 'titulaire_en_retard', 'a3000000-0000-0000-0000-000000000201')
+-- H18 (18/12/2026) : un fait, une phrase. L'absence automatique est prise avec le remplacant dans le meme instant : la
+-- famille lit « un remplacant arrive » seulement ; la direction lit toujours le retard du titulaire.
+SELECT pg_temp.vrai(NOT pg_temp.notifie('a3000000-0000-0000-0000-000000000012', 'titulaire_en_retard', 'a3000000-0000-0000-0000-000000000201')
+  AND NOT pg_temp.notifie('a3000000-0000-0000-0000-000000000011', 'titulaire_en_retard', 'a3000000-0000-0000-0000-000000000201')
   AND pg_temp.notifie('a3000000-0000-0000-0000-000000000013', 'titulaire_en_retard', 'a3000000-0000-0000-0000-000000000201'),
-  'minute 8 : eleve, tuteur et direction prevenus du retard');
+  'minute 8 : la direction est prevenue du retard ; la famille, pas deux fois (H18)');
 SELECT pg_temp.vrai(pg_temp.notifie('a3000000-0000-0000-0000-000000000012', 'remplacant_arrive', 'a3000000-0000-0000-0000-000000000201')
   AND pg_temp.notifie('a3000000-0000-0000-0000-000000000011', 'remplacant_arrive', 'a3000000-0000-0000-0000-000000000201'),
   'minute 8 : eleve et tuteur prevenus qu''un remplacant arrive');

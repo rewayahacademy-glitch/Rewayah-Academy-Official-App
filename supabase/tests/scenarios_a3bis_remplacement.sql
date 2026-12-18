@@ -110,6 +110,20 @@ SELECT ('a3b00000-0000-0000-0000-00000000010' || n)::uuid, ('a3b00000-0000-0000-
        extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris') + interval '3 days')::int, 18, 'Europe/Paris', 'hommes',
        now() - interval '1 day'
   FROM generate_series(1, 6) n;
+-- H18-BIS (20261220100000) : une seance dont aucun eleve ne peut entrer n'appelle aucun remplacement. Chaque classe a
+-- donc un eleve qui peut entrer (un foyer sans tuteur), pour que le circuit y soit prouve.
+INSERT INTO auth.users (id, email)
+SELECT ('a3b00000-0000-0000-0000-00000000003' || n)::uuid, 'a3b-e' || n || '@test.invalid' FROM generate_series(1, 6) n;
+INSERT INTO public.households (id, timezone) VALUES ('a3b00000-0000-0000-0000-000000000301', 'Europe/Paris');
+INSERT INTO public.profiles
+ (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+SELECT ('a3b00000-0000-0000-0000-00000000003' || n)::uuid, 'A3B-E' || n, 'student',
+       'a3b00000-0000-0000-0000-000000000301', 'Eleve', n::text, 'active', 'male'
+  FROM generate_series(1, 6) n;
+INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
+SELECT ('a3b00000-0000-0000-0000-00000000010' || n)::uuid, ('a3b00000-0000-0000-0000-00000000003' || n)::uuid,
+       now() - interval '1 day'
+  FROM generate_series(1, 6) n;
 -- S1 : sans pret. S2 : R1 pret. S3 : titulaire entre. S4 : creee tard, R2 pret.
 -- Toutes commencent il y a 2 minutes ; S1 a S3 ont ete creees la veille.
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id)

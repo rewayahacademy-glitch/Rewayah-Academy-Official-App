@@ -39,23 +39,29 @@ String libelleEnseignantPlanning(String? nom) => nom == null || nom.isEmpty
     : t.admin.planning.avecEnseignant(nom: nom);
 
 /// La ligne qui dit le remplacement d'une seance, ou `null` sans evenement.
-String? libelleRemplacementSeance(RemplacementSeanceDirection? r) =>
-    switch (r) {
-      null => null,
-      RemplacementSeanceDirection(
-        etat: EtatRemplacementSeance.absenceDeclaree,
-      ) =>
-        t.admin.planning.remplacement.absenceSansRemplacant,
-      RemplacementSeanceDirection(
-        :final String? remplacant,
-        :final bool horsGenre,
-      ) =>
-        horsGenre
-            ? t.admin.planning.remplacement.remplaceParHorsGenre(
-                nom: remplacant ?? '',
-              )
-            : t.admin.planning.remplacement.remplacePar(nom: remplacant ?? ''),
-    };
+String? libelleRemplacementSeance(
+  RemplacementSeanceDirection? r,
+) => switch (r) {
+  null => null,
+  RemplacementSeanceDirection(etat: EtatRemplacementSeance.absenceDeclaree) =>
+    t.admin.planning.remplacement.absenceSansRemplacant,
+  // H18-BIS : la phrase ecrite sur la seance par le serveur.
+  RemplacementSeanceDirection(
+    etat: EtatRemplacementSeance.sansEleveAccesSuspendu,
+  ) =>
+    t.admin.planning.remplacement.sansEleveAccesSuspendu,
+  RemplacementSeanceDirection(etat: EtatRemplacementSeance.sansEleveAucun) =>
+    t.admin.planning.remplacement.sansEleveAucun,
+  RemplacementSeanceDirection(
+    :final String? remplacant,
+    :final bool horsGenre,
+  ) =>
+    horsGenre
+        ? t.admin.planning.remplacement.remplaceParHorsGenre(
+            nom: remplacant ?? '',
+          )
+        : t.admin.planning.remplacement.remplacePar(nom: remplacant ?? ''),
+};
 
 /// L'etat d'une seance, quand il merite la pastille d'etat de seance
 /// (en direct, annulee), sinon `null`.

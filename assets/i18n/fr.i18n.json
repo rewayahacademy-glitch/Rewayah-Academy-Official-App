@@ -8998,6 +8998,8 @@
       "statutEleveAbsent": "Élève absent",
       "remplacement": {
         "absenceSansRemplacant": "Absence déclarée par l'enseignant, sans remplaçant",
+        "sansEleveAccesSuspendu": "Aucun élève de la classe ne pouvait entrer (accès suspendu)\u00a0: pas de remplacement ni de report.",
+        "sansEleveAucun": "La classe n'avait aucun élève\u00a0: pas de remplacement ni de report.",
         "remplacePar": "Remplacé par {nom}",
         "remplaceParHorsGenre": "Remplacé par {nom}, hors du genre de la classe (choix de la direction)",
         "action": "Désigner un remplaçant pour cette séance {deClasse}",
@@ -23035,6 +23037,49 @@
       "retenueSansClasse": "La paie d'une de vos séances attend la décision de la direction\u00a0: la séance a été signalée. Le reste de votre mois est versé normalement.",
       "decide": "La direction a décidé de la paie de votre séance de la classe {classe}\u00a0: lisez sa décision dans «\u00a0Mes revenus\u00a0».",
       "decideSansClasse": "La direction a décidé de la paie d'une de vos séances\u00a0: lisez sa décision dans «\u00a0Mes revenus\u00a0»."
+    }
+  },
+  "h18": {
+    "famille": {
+      "titre": "Séance reportée · Nouvelle date à venir",
+      "titreFixee": "Séance reportée · Nouvelle date fixée",
+      "aVenir": "La séance du {quand} n'a pas eu lieu\u00a0: aucun enseignant n'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu'elle sera fixée.",
+      "fixee": "La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant de la classe\u00a0: date fixée par {qui} le {le}.",
+      "quiEnseignant": "l'enseignant",
+      "quiDirection": "la direction",
+      "quiApplication": "l'application",
+      "erreurLecture": "Les séances reportées n'ont pas pu être lues\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
+    },
+    "enseignant": {
+      "titre": "Séance reportée · Nouvelle date à venir",
+      "proposee": "Date proposée\u00a0: {quand}.",
+      "echeance": "Sans geste de votre part avant le {quand}, l'application fixe cette date et prévient la classe.",
+      "sansProposition": "Aucun moment libre n'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines\u00a0: choisissez la nouvelle date.",
+      "relance": "L'application n'a pas trouvé de moment libre\u00a0: la direction est prévenue. Vous pouvez encore fixer la date vous-même.",
+      "confirmer": "Confirmer cette date",
+      "autre": "Choisir une autre date",
+      "choisir": "Choisir la nouvelle date",
+      "horsLigne": "Connexion absente\u00a0: reconnectez l'appareil pour fixer la nouvelle date.",
+      "fixee": "Nouvelle date fixée par vous\u00a0: {quand}. La classe est prévenue.",
+      "feuilleContexte": "La nouvelle séance se tient avec vous et dure {minutes}\u00a0minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.",
+      "preavis": "Choisissez un moment au moins {heures}\u00a0heures après maintenant\u00a0: la classe doit être prévenue à temps.",
+      "refusTropProche": "La date n'est pas fixée\u00a0: ce moment est trop proche. Choisissez-en un au moins {heures}\u00a0heures après maintenant, pour que la classe soit prévenue à temps.",
+      "refusTropProcheSansHeures": "La date n'est pas fixée\u00a0: ce moment est trop proche pour prévenir la classe à temps. Choisissez un jour plus lointain.",
+      "refusNonAutorise": "La date n'est pas fixée\u00a0: vous n'enseignez plus cette classe. La direction fixera la nouvelle date.",
+      "erreurLecture": "Vos séances reportées n'ont pas pu être lues\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
+    },
+    "planning": {
+      "proposee": "L'application fixera le {quand} si personne ne le fait avant le {echeance}.",
+      "proposeeSansEcheance": "Date proposée\u00a0: {quand}.",
+      "relance": "Aucun moment libre trouvé par l'application\u00a0: fixez la date vous-même."
+    },
+    "notifications": {
+      "fixee": "Séance reportée\u00a0: la nouvelle date est fixée.",
+      "fixeeQuand": "Séance reportée\u00a0: la nouvelle date est fixée au {quand}.",
+      "sansDate": "Une séance reportée attend sa nouvelle date\u00a0: aucun moment libre trouvé. Fixez-la dans le planning.",
+      "sansDateClasse": "La séance reportée de la classe {classe} attend sa nouvelle date\u00a0: aucun moment libre trouvé. Fixez-la dans le planning.",
+      "titulaireEnRetardFoyer": "L'enseignant n'est pas encore dans la salle\u00a0: un remplaçant est recherché.",
+      "remplacantArriveFoyer": "Un remplaçant arrive pour donner le cours."
     }
   }
 }
