@@ -510,7 +510,13 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     if (p.niveau.value > 0.12) setState(() => _entendu = true);
   }
 
+  /// H11-TER : le bip joue ; tant qu'il joue, le lien montre l'attente et un
+  /// second appui ne le rejoue pas par-dessus.
+  bool _sonEnCours = false;
+
   Future<void> _ecouterSon() async {
+    if (_sonEnCours) return;
+    setState(() => _sonEnCours = true);
     try {
       await ref.read(sonDeTestProvider).jouer();
       if (mounted) setState(() => _son = _EtatSon.joue);
@@ -518,6 +524,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
       journalDev('essai : son du haut-parleur : $e');
       if (mounted) setState(() => _son = _EtatSon.echec);
     }
+    if (mounted) setState(() => _sonEnCours = false);
   }
 
   Future<void> _ouvrir({String? cameraId, String? microId}) async {
@@ -1341,6 +1348,7 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                 libelle: t.avantSalle.ecouterSon,
                 icone: AppIcons.libelleAudio,
                 fleche: false,
+                enCours: _sonEnCours,
                 onPress: () => unawaited(_ecouterSon()),
               ),
             ),

@@ -2,14 +2,19 @@
 // La direction (capacite peutAttribuer rendue par le serveur) attribue et
 // annule ; la comptabilite lit ; un serveur d'avant le lot : pas de carte.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/port_autres_revenus.dart';
 import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/features/comptable/paiements/autres_revenus_paie.dart';
 
 import '../../../support/garde_interface.dart';
@@ -17,7 +22,16 @@ import '../../../support/harnais.dart';
 import 'support_paiements.dart';
 
 class _Port implements PortAutresRevenus {
-  _Port({required this.peutAttribuer, this.indisponible = false});
+  _Port({
+    required this.peutAttribuer,
+    this.indisponible = false,
+    this.accord,
+    this.echecAnnulation = false,
+  });
+
+  /// H11-TER : le serveur n'a pas encore repondu a « Annuler ».
+  final Completer<void>? accord;
+  final bool echecAnnulation;
 
   final bool peutAttribuer;
   final bool indisponible;
@@ -73,6 +87,8 @@ class _Port implements PortAutresRevenus {
   @override
   Future<void> annuler(String id) async {
     annulations.add(id);
+    await accord?.future;
+    if (echecAnnulation) throw StateError('serveur indisponible');
     lignes.removeWhere((AutreRevenu l) => l.id == id);
   }
 }
@@ -210,6 +226,52 @@ void main() {
     expect(port.annulations, <String>['a1']);
     expect(find.text('Remplacement du 12'), findsNothing);
     expect(find.text(t.admin.finance.autres.vide), findsOneWidget);
+  });
+
+  // H11-TER (regle 9) : annuler un revenu touche la paie, donc on attend le
+  // serveur, l'attente se voit, un second appui ne part pas, et un refus se dit
+  // dans l'avis en haut de l'ecran (un seul canal), jamais dans une bulle.
+  testWidgets('annuler attend le serveur : anneau, un seul envoi', (
+    WidgetTester tester,
+  ) async {
+    final Completer<void> accord = Completer<void>();
+    final _Port port = _Port(peutAttribuer: true, accord: accord);
+    await _monter(tester, port);
+    final Finder lien = find.byKey(CarteAutresRevenus.cleAnnuler('a1'));
+    expect(find.byKey(LienFleche.cleAttente), findsNothing);
+    await tester.tap(lien);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.admin.finance.autres.annulerOui));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(port.annulations, <String>['a1']);
+    expect(find.byKey(LienFleche.cleAttente), findsOneWidget);
+    await tester.tap(lien);
+    await tester.pump();
+    expect(find.text(t.admin.finance.autres.annulerOui), findsNothing);
+    expect(port.annulations, <String>['a1']);
+    accord.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(LienFleche.cleAttente), findsNothing);
+    expect(find.text('Remplacement du 12'), findsNothing);
+  });
+
+  testWidgets('annuler refuse : la ligne reste, la phrase vraie est dans '
+      'l avis en haut', (WidgetTester tester) async {
+    final _Port port = _Port(peutAttribuer: true, echecAnnulation: true);
+    await _monter(tester, port);
+    await tester.tap(find.byKey(CarteAutresRevenus.cleAnnuler('a1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.admin.finance.autres.annulerOui));
+    await tester.pumpAndSettle();
+    expect(find.text('Remplacement du 12'), findsOneWidget);
+    expect(find.byKey(LienFleche.cleAttente), findsNothing);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(
+      ProviderScope.containerOf(tester.element(find.byType(CarteAutresRevenus)))
+          .read(avisEphemereProvider),
+      t.admin.finance.autres.erreurAnnulation,
+    );
   });
 
   testWidgets('en arabe, a 320 : aucun debordement', (

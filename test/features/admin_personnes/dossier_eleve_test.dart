@@ -1659,6 +1659,32 @@ void main() {
       );
     });
 
+    // H11-TER (regle 9) : « Relancer » attend le serveur : l'anneau se voit,
+    // un second appui ne relance pas deux fois la famille.
+    testWidgets('« Relancer la famille » attend le serveur : anneau, un seul '
+        'envoi', (tester) async {
+      final FauxRelanceFamille relance = FauxRelanceFamille()
+        ..accord = Completer<void>();
+      await _monter(tester, dossier: incomplet, autres: plus(relance));
+      final Finder bouton = find.descendant(
+        of: find.byKey(TeteDossier.cleManque('dossier')),
+        matching: find.byKey(RelancerFamille.cle),
+      );
+      await tester.ensureVisible(bouton);
+      await tester.pumpAndSettle();
+      expect(find.byKey(LienFleche.cleAttente), findsNothing);
+      await tester.tap(bouton);
+      await tester.pump();
+      expect(find.byKey(LienFleche.cleAttente), findsOneWidget);
+      await tester.tap(bouton);
+      await tester.pump();
+      expect(relance.relances, <String>['e1']);
+      relance.accord!.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(LienFleche.cleAttente), findsNothing);
+      expect(relance.relances, <String>['e1']);
+    });
+
     testWidgets('numero WhatsApp : le composant WhatsApp unique, ses deux '
         'gestes', (tester) async {
       await _monter(

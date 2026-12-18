@@ -23,6 +23,7 @@ import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.d
 import 'package:rewayah_academy/features/salle/avant_salle.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart';
 
+import '../../capture/outil_capture.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
 
@@ -113,6 +114,7 @@ Future<void> _monter(
   DateTime Function()? horlogeImposee,
   bool tutoiement = false,
   bool suitLeCours = true,
+  TextDirection? direction,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -123,19 +125,22 @@ Future<void> _monter(
       _maintenant.add(tester.binding.clock.now().difference(zero));
   await tester.pumpWidget(
     hote(
-      MediaQuery.withClampedTextScaling(
-        minScaleFactor: echelle,
-        maxScaleFactor: echelle,
-        child: Scaffold(
-          body: AvantSalle(
-            ouvertureUtc:
-                ouverture ?? _maintenant.add(const Duration(minutes: 10)),
-            testerMateriel: testerMateriel,
-            onRejoindre: onRejoindre ?? (_) {},
-            onRetour: () {},
-            horloge: horlogeImposee ?? horloge,
-            tutoiement: tutoiement,
-            suitLeCours: suitLeCours,
+      Directionality(
+        textDirection: direction ?? TextDirection.ltr,
+        child: MediaQuery.withClampedTextScaling(
+          minScaleFactor: echelle,
+          maxScaleFactor: echelle,
+          child: Scaffold(
+            body: AvantSalle(
+              ouvertureUtc:
+                  ouverture ?? _maintenant.add(const Duration(minutes: 10)),
+              testerMateriel: testerMateriel,
+              onRejoindre: onRejoindre ?? (_) {},
+              onRetour: () {},
+              horloge: horlogeImposee ?? horloge,
+              tutoiement: tutoiement,
+              suitLeCours: suitLeCours,
+            ),
           ),
         ),
       ),
@@ -290,6 +295,11 @@ void main() {
     // SALLE-1C : l'image et le micro restent devant la personne pendant
     // l'entree (le moteur n'ouvre ni l'un ni l'autre en rejoignant) ; ils sont
     // rendus quand l'ecran s'en va.
+    expect(entrees, 1);
+    // H11-TER (regle 9) : « Rejoindre » est une entree (presence) : il attend
+    // avec l'anneau commun, et un second appui ne rentre pas une seconde fois.
+    expect(find.byType(AttenteVivante), findsOneWidget);
+    await _toucher(tester, 'avant-salle-rejoindre');
     expect(entrees, 1);
     expect(essai.ouvertes.single.fermee, isFalse);
     await tester.pumpWidget(const SizedBox());
@@ -847,6 +857,43 @@ void main() {
       });
     }
   }
+
+  // H11-TER (regle 9) : captures R3 de « Rejoindre la salle » qui attend.
+  // Vraies polices. Sautees sans CAPTURE_DIR.
+  group('H11-TER : captures de l entree', () {
+    setUpAll(chargerPolicesDuDepot);
+    tearDown(() async {
+      await LocaleSettings.setLocale(AppLocale.fr);
+    });
+    for (final (String nom, Size taille, AppLocale langue) cas
+        in <(String, Size, AppLocale)>[
+          ('390-fr', const Size(390, 844), AppLocale.fr),
+          ('1440-fr', const Size(1440, 900), AppLocale.fr),
+          ('1440-ar', const Size(1440, 900), AppLocale.ar),
+        ]) {
+      testWidgets('rejoindre attend, ${cas.$1}', (WidgetTester tester) async {
+        masquerRubanDebug();
+        await tester.runAsync(() => LocaleSettings.setLocale(cas.$3));
+        _horlogeZero = tester.binding.clock.now();
+        await _monter(
+          tester,
+          essai: _FauxEssai(),
+          ouverture: _maintenant.subtract(const Duration(minutes: 1)),
+          taille: cas.$2,
+          direction: cas.$3 == AppLocale.ar ? TextDirection.rtl : null,
+        );
+        await tester.pump();
+        await tester.pump();
+        await capturerVue(tester, 'entrer-${cas.$1}-1-repos');
+        await _toucher(tester, 'avant-salle-rejoindre');
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byType(AttenteVivante), findsOneWidget);
+        await capturerVue(tester, 'entrer-${cas.$1}-2-attente');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }, skip: sautSansCapture);
 }
 
 /// Un chronometre monotone qui suit le temps simule du test.
