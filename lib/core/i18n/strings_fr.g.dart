@@ -48510,7 +48510,7 @@ class Traductions$enseignant$journee$absence$fr {
 	String get echec => 'La demande n\'a pas abouti. Réessayez dans un instant.';
 
 	/// fr: 'Aucun élève ne peut entrer dans cette séance : elle n'est proposée à aucun remplaçant. Si rien ne change, elle sera annulée, sans report.'
-	String get sansElevePhrase => 'Aucun élève ne peut entrer dans cette séance : elle n\'est proposée à aucun remplaçant. Si rien ne change, elle sera annulée, sans report.';
+	String get sansElevePhrase => 'Aucun élève ne peut entrer dans cette séance : elle n\'est proposée à aucun remplaçant. Si rien ne change, elle sera annulée, sans report.';
 
 	late final Traductions$enseignant$journee$absence$etats$fr etats = Traductions$enseignant$journee$absence$etats$fr.internal(_root);
 }
@@ -48545,7 +48545,7 @@ class Traductions$enseignant$ficheGroupe$remplacant$fr {
 	String get confirme => 'Vous assurez cette séance en remplacement de l\'enseignant de la classe.';
 
 	/// fr: 'Cette séance vous est proposée en remplacement : l'enseignant de la classe est absent.'
-	String get proposee => 'Cette séance vous est proposée en remplacement : l\'enseignant de la classe est absent.';
+	String get proposee => 'Cette séance vous est proposée en remplacement : l\'enseignant de la classe est absent.';
 
 	/// fr: 'Répondre dans Remplacements'
 	String get repondre => 'Répondre dans Remplacements';
@@ -84553,7 +84553,7 @@ extension on Traductions {
 			'enseignant.journee.absence.notice' => 'Votre affectation à la classe reste inchangée.',
 			'enseignant.journee.absence.declarer' => 'Déclarer mon absence',
 			'enseignant.journee.absence.echec' => 'La demande n\'a pas abouti. Réessayez dans un instant.',
-			'enseignant.journee.absence.sansElevePhrase' => 'Aucun élève ne peut entrer dans cette séance : elle n\'est proposée à aucun remplaçant. Si rien ne change, elle sera annulée, sans report.',
+			'enseignant.journee.absence.sansElevePhrase' => 'Aucun élève ne peut entrer dans cette séance : elle n\'est proposée à aucun remplaçant. Si rien ne change, elle sera annulée, sans report.',
 			'enseignant.journee.absence.etats.enregistree' => 'Absence enregistrée',
 			'enseignant.journee.absence.etats.recherche' => 'Recherche d\'un remplaçant',
 			'enseignant.journee.absence.etats.remplacantConfirme' => 'Remplaçant confirmé',
@@ -84888,7 +84888,7 @@ extension on Traductions {
 			'enseignant.ficheGroupe.introuvable' => 'Cette classe n\'est pas l\'une des vôtres',
 			'enseignant.ficheGroupe.introuvableDetail' => 'Elle a peut-être été clôturée, ou elle appartient à un autre enseignant.',
 			'enseignant.ficheGroupe.remplacant.confirme' => 'Vous assurez cette séance en remplacement de l\'enseignant de la classe.',
-			'enseignant.ficheGroupe.remplacant.proposee' => 'Cette séance vous est proposée en remplacement : l\'enseignant de la classe est absent.',
+			'enseignant.ficheGroupe.remplacant.proposee' => 'Cette séance vous est proposée en remplacement : l\'enseignant de la classe est absent.',
 			'enseignant.ficheGroupe.remplacant.repondre' => 'Répondre dans Remplacements',
 			'enseignant.ficheGroupe.remplacant.chargement' => 'Chargement du remplacement.',
 			'enseignant.ficheGroupe.revue' => 'Ouvrir la revue de la classe',

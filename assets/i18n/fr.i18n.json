@@ -11663,7 +11663,7 @@
         "notice": "Votre affectation à la classe reste inchangée.",
         "declarer": "Déclarer mon absence",
         "echec": "La demande n'a pas abouti. Réessayez dans un instant.",
-        "sansElevePhrase": "Aucun élève ne peut entrer dans cette séance : elle n'est proposée à aucun remplaçant. Si rien ne change, elle sera annulée, sans report.",
+        "sansElevePhrase": "Aucun élève ne peut entrer dans cette séance\u00a0: elle n'est proposée à aucun remplaçant. Si rien ne change, elle sera annulée, sans report.",
         "etats": {
           "enregistree": "Absence enregistrée",
           "recherche": "Recherche d'un remplaçant",
@@ -12029,7 +12029,7 @@
       "introuvableDetail": "Elle a peut-être été clôturée, ou elle appartient à un autre enseignant.",
       "remplacant": {
         "confirme": "Vous assurez cette séance en remplacement de l'enseignant de la classe.",
-        "proposee": "Cette séance vous est proposée en remplacement : l'enseignant de la classe est absent.",
+        "proposee": "Cette séance vous est proposée en remplacement\u00a0: l'enseignant de la classe est absent.",
         "repondre": "Répondre dans Remplacements",
         "chargement": "Chargement du remplacement."
       },
