@@ -140,7 +140,8 @@ n'est pas « clos ». Le déclencheur `push1_signalement` (après insertion, ou 
 donc un signal) ; « transmis » ou « clos » ne met à jour que les notifications qui attendaient un geste (aucune
 écriture si aucune n'attend) ; « en examen » n'écrit rien. `student_concern` n'est pas dans la publication
 `supabase_realtime` (`sessions`, `groupes`, `groupe_membres`, `annotation_layer`, `session_shared_content`,
-`groupe_creneaux`, `notifications`, `demande_evenements`, `com_signaux`). Donc une alerte qui finit peut ne produire
+`groupe_creneaux`, `notifications`, `demande_evenements`, `com_signaux` ; depuis H9, #990, migration
+`20261217900100`, `session_shared_content` en sort et `student_concern` n'y entre toujours pas). Donc une alerte qui finit peut ne produire
 aucun signal : retirer l'horloge la laisserait affichée. `alertes_supabase.dart` et `veille_fraicheur.dart` ne sont pas
 touchés.
 

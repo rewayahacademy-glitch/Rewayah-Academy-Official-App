@@ -300,7 +300,7 @@ const MODELES: Record<string, Fabrique> = {
       'عرض الجدول', '/tuteur')
   },
   // A3 (31/10/2026) : le titulaire n’est pas entré dans la salle.
-  remplacement_avertissement: (d) => avis(d, 'لستم في القاعة بعد', 'لستم في القاعة بعد',
+  remplacement_avertissement: (d) => avis(d, 'لستم في القاعة', 'لستم في القاعة',
     (typeof d.minutes === 'string' ? `ادخلوا خلال ${d.minutes} دقائق` : 'ادخلوا بسرعة') + ': بعد هذه المدة، إذا تقدّم معلم لاستبدالكم، فستفقدون الوصول إلى حصة اليوم.',
     'عرض يومي', '/enseignant/journee'),
   remplacement_pre_alerte: (d) => avis(d, 'يجري التحضير لاستبدال', 'يجري التحضير لاستبدال',
@@ -309,8 +309,8 @@ const MODELES: Record<string, Fabrique> = {
   remplacement_inutile: (d) => avis(d, 'لم يعد الاستبدال ضروريًا', 'لم يعد الاستبدال ضروريًا',
     'وصل معلم الفصل. شكرًا لاستعدادكم.',
     'عرض الاستبدالات', '/enseignant/journee/remplacements'),
-  titulaire_en_retard: (d) => avis(d, 'المعلم الأصلي متأخر', 'المعلم الأصلي متأخر',
-    d.portee === 'direction' ? 'معلم أصلي لم يدخل قاعته. يجري البحث عن بديل.' : 'تبحث الأكاديمية عن بديل: ابقوا في القاعة.',
+  titulaire_en_retard: (d) => avis(d, 'المعلم الأصلي ليس في القاعة', 'المعلم الأصلي ليس في القاعة',
+    d.portee === 'direction' ? 'معلم أصلي ليس في قاعته. يجري البحث عن بديل.' : 'تبحث الأكاديمية عن بديل: ابقوا في القاعة.',
     'فتح التطبيق', '/tuteur'),
   // A3-bis (02/11/2026).
   // SNT (03/11/2026).

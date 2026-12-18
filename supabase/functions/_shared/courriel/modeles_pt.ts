@@ -209,7 +209,7 @@ const MODELES: Record<string, Fabrique> = {
       'Ver o planeamento', '/tuteur')
   },
   // A3 (31/10/2026) : le titulaire n’est pas entré dans la salle.
-  remplacement_avertissement: (d) => avis(d, 'Ainda não está na sala', 'Ainda não está na sala',
+  remplacement_avertissement: (d) => avis(d, 'Não está na sala', 'Não está na sala',
     (typeof d.minutes === 'string' ? `Entre nos próximos ${d.minutes} minutos` : 'Entre o quanto antes') + ': depois desse prazo, se um professor se tiver oferecido para o substituir, perde o acesso à sessão de hoje.',
     'Ver o meu dia', '/enseignant/journee'),
   remplacement_pre_alerte: (d) => avis(d, 'Está a preparar-se uma substituição', 'Está a preparar-se uma substituição',
@@ -218,8 +218,8 @@ const MODELES: Record<string, Fabrique> = {
   remplacement_inutile: (d) => avis(d, 'A substituição já não é necessária', 'A substituição já não é necessária',
     'O professor da turma chegou. Obrigado por ter estado pronto.',
     'Ver as substituições', '/enseignant/journee/remplacements'),
-  titulaire_en_retard: (d) => avis(d, 'O professor titular está atrasado', 'O professor titular está atrasado',
-    d.portee === 'direction' ? 'Um professor titular não entrou na sua sala. Procura-se um substituto.' : 'A academia procura um substituto: fiquem na sala.',
+  titulaire_en_retard: (d) => avis(d, 'O professor titular não está na sala', 'O professor titular não está na sala',
+    d.portee === 'direction' ? 'Um professor titular não está na sua sala. Procura-se um substituto.' : 'A academia procura um substituto: fiquem na sala.',
     'Abrir a aplicação', '/tuteur'),
   // A3-bis (02/11/2026).
   // SNT (03/11/2026).
