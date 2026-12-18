@@ -8,8 +8,10 @@
 //    Suivants » par curseur, « Tout effacer », la page reservee ; le drapeau
 //    du pays sur la ligne de legende (12/12/2026) ; la vraie photo.
 // 3. La fiche : le pays du fuseau avec son drapeau (detail de profil), aucun
-//    pays pour un fuseau generique, le mot, le parcours declare, la personne
-//    absente, l'erreur ; jamais un nom de famille complet.
+//    pays pour un fuseau generique, la bio, le parcours declare, la personne
+//    absente, l'erreur ; jamais un nom de famille complet. La fiche ecrite a
+//    la premiere personne (H21) a ses propres tests :
+//    `fiche_humaine_h21_test.dart`.
 // 4. L'entree du Compte et les routes.
 // 5. Les captures (R3) : 390, 1280 et 1440, francais clair et arabe sombre.
 //
@@ -180,6 +182,7 @@ class _FauxPort implements PortNosEnseignants {
           ? 'Je transmets le Coran avec patience, une lettre après '
                 "l'autre."
           : null,
+      bioEcrite: id == 'ens-aminata',
       parcours: id == 'ens-aminata'
           ? const ParcoursDeclare(
               memorisation: 'coran_entier',
@@ -754,25 +757,19 @@ void main() {
       await _monterFiche(tester, _FauxPort(), _aminata.id);
       expect(find.text(isolerSens('Aminata D.')), findsWidgets);
       expect(find.byKey(FicheEnseignantVitrinePage.clePays), findsOneWidget);
-      expect(find.text(t.nosEnseignants.fiche.pays), findsOneWidget);
+      expect(find.text(t.nosEnseignants.fiche.habite), findsOneWidget);
       expect(find.text(nomDuPays('FR')), findsOneWidget);
       expect(find.byKey(PaysEnseignant.drapeauKey), findsOneWidget);
       expect(find.text(t.nosEnseignants.statut.academieF), findsOneWidget);
-      expect(find.text('Français, Poular (peul, fulfulde)'), findsOneWidget);
-      expect(find.byKey(FicheEnseignantVitrinePage.cleMot), findsOneWidget);
+      expect(find.text('Français, poular (peul, fulfulde)'), findsOneWidget);
+      expect(find.byKey(FicheEnseignantVitrinePage.cleBio), findsOneWidget);
+      expect(find.byKey(FicheEnseignantVitrinePage.cleCoran), findsOneWidget);
+      expect(find.byKey(FicheEnseignantVitrinePage.cleRiwayat), findsOneWidget);
+      expect(find.text(t.nosEnseignants.fiche.ijazaOui), findsOneWidget);
       expect(
-        find.byKey(FicheEnseignantVitrinePage.cleParcours),
+        find.text(t.nosEnseignants.fiche.tajwidValeurs.tajwid_enseigne),
         findsOneWidget,
       );
-      expect(
-        find.text(t.recrutement.dossier3.synthese.ijazaValeurs.oui),
-        findsOneWidget,
-      );
-      expect(
-        find.text(t.nosEnseignants.fiche.lectureValeurs.tajwid_enseigne),
-        findsOneWidget,
-      );
-      expect(find.text(t.nosEnseignants.fiche.femme), findsOneWidget);
       verifierUnSeulBoutonPlein(tester);
       expect(tester.takeException(), isNull);
     });
@@ -783,9 +780,12 @@ void main() {
       await _monterFiche(tester, _FauxPort(), _youssouf.id);
       expect(find.byKey(FicheEnseignantVitrinePage.clePays), findsNothing);
       expect(find.byKey(PaysEnseignant.drapeauKey), findsNothing);
-      // Ni mot, ni parcours : la fiche ne montre que ce qui existe.
-      expect(find.byKey(FicheEnseignantVitrinePage.cleMot), findsNothing);
-      expect(find.byKey(FicheEnseignantVitrinePage.cleParcours), findsNothing);
+      // Sans parcours : ni « Le Coran », ni riwayat, ni « Mes eleves » ; la
+      // carte du haut porte le texte de l'academie.
+      expect(find.byKey(FicheEnseignantVitrinePage.cleBio), findsOneWidget);
+      expect(find.byKey(FicheEnseignantVitrinePage.cleCoran), findsNothing);
+      expect(find.byKey(FicheEnseignantVitrinePage.cleRiwayat), findsNothing);
+      expect(find.byKey(FicheEnseignantVitrinePage.cleEleves), findsNothing);
     });
 
     testWidgets('l ijaza n est dite que lorsqu elle est declaree', (
