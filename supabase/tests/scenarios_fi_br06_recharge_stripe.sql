@@ -11,6 +11,10 @@
 -- A rejouer sur une base NEUVE : fixtures inserees puis annulees.
 \o /dev/null
 BEGIN;
+-- H22 (18/12/2026) : par defaut, une famille paie un mois a la fois
+-- (`paiement.mois_max` = 1). Ce scenario eprouve le paiement de plusieurs mois
+-- d'avance : la direction l'ouvre ici a 12, comme elle le ferait dans ses reglages.
+UPDATE public.app_config SET value = to_jsonb(12) WHERE key = 'paiement.mois_max';
 
 -- FAC-E-01 : ce scenario eprouve la politique v1 ; la v2 (en vigueur le
 -- 1er novembre 2026) est retiree le temps du scenario, annule a la fin.

@@ -77,6 +77,10 @@ const Set<String> evenementsNotificationConnus = <String>{
   // SNT (03/11/2026, migrations 20261106500000 et 20261106500001) : la
   // seance non tenue, reportee.
   'seance_reportee',
+  // H18 (18/12/2026, migration 20261219400000) : la nouvelle date fixee, et la
+  // direction relancee quand l'application n'a trouve aucun moment libre.
+  'seance_reportee_fixee',
+  'seance_reportee_sans_date',
   // D1-ter (03/11/2026, migrations 20261107200000 et 20261107200001) : la
   // direction a transmis un message sur l'eleve.
   'message_academie_eleve',
@@ -803,6 +807,8 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'seance_annulee' ||
   'seance_deplacee' ||
   'seance_reportee' ||
+  'seance_reportee_fixee' ||
+  'seance_reportee_sans_date' ||
   'enseignante_absente' ||
   'remplacement_avertissement' ||
   'titulaire_en_retard' ||

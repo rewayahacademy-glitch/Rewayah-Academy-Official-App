@@ -99,6 +99,11 @@ const int nombrePresentations = 3;
 /// ceux qui sont poses (« memes heures ? » demande deux jours au moins ; le
 /// reglage jour par jour, un « non »). Un champ facultatif dont le serveur ne
 /// rend aucune option (les moyens de paiement connus) n'est pas pose.
+///
+/// H20 (directeur, 18/12/2026) : le pays ou la personne vit se pose juste
+/// avant sa ville, pour que la ville se cherche d'abord dans ce pays et qu'une
+/// ville d'un autre pays (Liberia, au Costa Rica) se confirme avant d'etre
+/// retenue.
 List<EtapeParcours> planifierParcours(
   Questionnaire questionnaire, {
   bool avecPresentation = true,
@@ -112,6 +117,10 @@ List<EtapeParcours> planifierParcours(
     'disponibilitesDeclarees',
   );
   final bool groupe = dispo != null;
+  final ChampQuestionnaire? paysResidence = questionnaire.champ(
+    'paysResidence',
+  );
+  final bool paysAvantVille = fuseau != null && paysResidence != null;
   // VERSEMENT-QUESTIONS (directeur, 16/11/2026) : le compte bancaire d'abord ;
   // « oui », le pays de ce compte ; « non », le pays du mobile money puis ses
   // services. Le serveur garde l'ordre de sa definition (une version nouvelle
@@ -128,6 +137,7 @@ List<EtapeParcours> planifierParcours(
     for (final ChampQuestionnaire c in questionnaire.champs) ...<EtapeParcours>[
       if (c.code == 'disponibilitesDeclarees') ...<EtapeParcours>[
         ?(publics == null ? null : EtapeChamp(publics)),
+        if (paysAvantVille) EtapeChamp(paysResidence),
         ?(fuseau == null ? null : EtapeChamp(fuseau)),
         EtapeDisponibilites(c, SousEtapeDisponibilites.jours),
         EtapeDisponibilites(c, SousEtapeDisponibilites.heures),
@@ -138,7 +148,12 @@ List<EtapeParcours> planifierParcours(
         EtapeDisponibilites(c, SousEtapeDisponibilites.semaine),
       ] else if (groupe && (c.code == 'fuseauIana' || c.code == 'publics'))
         ...const <EtapeParcours>[]
-      else if (compteDabord && c.code == 'paysVersement')
+      else if (paysAvantVille && c.code == 'paysResidence')
+        ...const <EtapeParcours>[]
+      else if (paysAvantVille && c.code == 'fuseauIana') ...<EtapeParcours>[
+        EtapeChamp(paysResidence),
+        EtapeChamp(c),
+      ] else if (compteDabord && c.code == 'paysVersement')
         ...const <EtapeParcours>[]
       else if (compteDabord && c.code == 'compteBancaire') ...<EtapeParcours>[
         EtapeChamp(c),

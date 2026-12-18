@@ -200,6 +200,15 @@ class RechargeFoyerPage extends ConsumerStatefulWidget {
   static Key explicationDe(String beneficiaire) =>
       Key('recharge.explication.$beneficiaire');
 
+  /// Un seul choix (H22) : le lien « Voir le detail » / « Masquer le detail »
+  /// de l'explication d'un beneficiaire.
+  static Key detailLienDe(String beneficiaire) =>
+      Key('recharge.explication.lien.$beneficiaire');
+
+  /// Un seul choix (H22) : le detail deplie d'un beneficiaire.
+  static Key detailDe(String beneficiaire) =>
+      Key('recharge.explication.detail.$beneficiaire');
+
   @override
   ConsumerState<RechargeFoyerPage> createState() => _RechargeFoyerPageState();
 }
@@ -274,8 +283,14 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
 
   /// Le montant retenu pour [b] : celui que le titulaire a choisi, sinon le
   /// montant rappele s'il est propose (FI-8), sinon le montant suggere par
-  /// la source. Un montant nul n'est jamais retenu.
+  /// la source. Un montant nul n'est jamais retenu. Un profil qui n'a
+  /// qu'un choix (H22, 18/12/2026 : un mois a la fois par defaut) le retient
+  /// a la coche : la case seule decide, il n'y a ni « moins » ni « plus ».
   Montant? _montantDe(BeneficiaireRecharge b) {
+    if (_unSeulChoix(b)) {
+      final Montant seul = b.montantsProposes.single;
+      return seul.estNul ? null : seul;
+    }
     final Montant? rappele = widget.montantsInitiaux[b.id];
     final Montant? m = _montants.containsKey(b.id)
         ? _montants[b.id]
@@ -284,6 +299,11 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         : b.montantSuggere;
     return m == null || m.estNul ? null : m;
   }
+
+  /// Vrai quand la source ne propose qu'un montant a [b] : un mois a la fois
+  /// (le reglage de la direction, 1 par defaut), ce qui est du seul, ou un
+  /// seul mois avant le debut des cours.
+  bool _unSeulChoix(BeneficiaireRecharge b) => b.montantsProposes.length == 1;
 
   /// Les frais dus par la famille tels que le serveur les lit, ou `null`.
   Montant? get _fraisDus {
@@ -297,15 +317,15 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
             MontantRecharge(beneficiaireId: '', montant: m, detteFamille: true),
         ]
       : <MontantRecharge>[
-        for (final BeneficiaireRecharge b in liste)
-          if (_selection.contains(b.id))
-            if (_montantDe(b) case final Montant m)
-              MontantRecharge(
-                beneficiaireId: b.id,
-                montant: m,
-                nbMois: b.optionPour(m)?.nbMois,
-              ),
-      ];
+          for (final BeneficiaireRecharge b in liste)
+            if (_selection.contains(b.id))
+              if (_montantDe(b) case final Montant m)
+                MontantRecharge(
+                  beneficiaireId: b.id,
+                  montant: m,
+                  nbMois: b.optionPour(m)?.nbMois,
+                ),
+        ];
 
   /// Au moins un beneficiaire coche, et un montant pour chacun.
   bool _pret(List<BeneficiaireRecharge> liste) {
@@ -900,7 +920,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       ),
       null => b.soldeRendu,
     };
-    final String? suggere = switch (b.montantSuggere) {
+    // Un seul choix (H22) : la ligne du montant dit deja ce qui est paye ;
+    // « Montant suggere » la repetait sans rien a choisir.
+    final String? suggere = switch (_unSeulChoix(b) ? null : b.montantSuggere) {
       final Montant m => t.adulte.recharge.montantSuggere(
         montant: libelleMontant(b, m) ?? formaterMontant(m),
       ),
@@ -1047,7 +1069,10 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     );
   }
 
-  Widget? _explicationPrincipale(BeneficiaireRecharge b, {required bool coche}) {
+  Widget? _explicationPrincipale(
+    BeneficiaireRecharge b, {
+    required bool coche,
+  }) {
     final String? vide = phraseEtat(b);
     if (vide != null) {
       return _Note(
@@ -1072,6 +1097,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       key: RechargeFoyerPage.explicationDe(b.id),
       beneficiaire: b,
       option: option,
+      replie: _unSeulChoix(b),
     );
   }
 
@@ -1084,6 +1110,11 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   /// peut pas aboutir n'est jamais grise (K-56) : au premier et au dernier
   /// montant, comme les fleches de `BarrePrecedentSuivant`, il disparait et
   /// sa place reste, pour que le montant ne bouge pas.
+  ///
+  /// Un seul choix (H22, directeur, 18/12/2026 : « par defaut, il ne peut
+  /// payer qu'un seul mois ») : ni « moins » ni « plus », ni leur place ;
+  /// coche, une seule ligne vraie dit le montant et ce qu'il couvre
+  /// (« 75,90 $ : ce qui est du (novembre et decembre) »).
   Widget _montantProfil(
     BeneficiaireRecharge b, {
     required bool coche,
@@ -1095,6 +1126,24 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     final String? devise = proposes.firstOrNull?.devise;
     final Montant? zero = devise == null ? null : Montant(0, devise);
     final Montant? affiche = coche ? choisi ?? zero : zero;
+    if (_unSeulChoix(b)) {
+      return Semantics(
+        label: t.adulte.recharge.montantPour(prenom: b.prenom),
+        liveRegion: modifiable,
+        child: KeyedSubtree(
+          key: RechargeFoyerPage.montantDe(b.id),
+          child: switch (affiche) {
+            null => const SizedBox.shrink(),
+            final Montant m => _montantLu(
+              b,
+              m,
+              attenue: !coche || choisi == null,
+              seul: coche && choisi != null,
+            ),
+          },
+        ),
+      );
+    }
     const Widget place = SizedBox.square(dimension: AppTouchTarget.standard);
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -1148,15 +1197,20 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
 
   /// Le montant [m] de [b] : le libelle que la source redige pour lui,
   /// tel quel (la demonstration EA le marque « (demonstration) », F12),
-  /// sinon le montant formate.
+  /// sinon le montant formate. [seul] : la ligne du choix unique, qui dit
+  /// aussi les mois couverts (H22).
   Widget _montantLu(
     BeneficiaireRecharge b,
     Montant m, {
     required bool attenue,
-  }) => switch (libelleMontant(b, m)) {
+    bool seul = false,
+  }) => switch (switch (b.optionPour(m)) {
+    final OptionPaiement o when seul => libelleChoixUnique(b, o),
+    _ => libelleMontant(b, m),
+  }) {
     final String redige => Text(
       redige,
-      textAlign: TextAlign.center,
+      textAlign: seul ? TextAlign.end : TextAlign.center,
       style:
           (attenue
                   ? AppPalette.of(context).inkMuted
@@ -1294,16 +1348,16 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
                   ],
                   // PAIEMENT-CORRECTIF : la dette de la famille se paie avec
                   // les mois d'avance, dite a part, comprise dans le total.
-                  if (recapitulatif.detteFamille case final String dette)
-                    ...<Widget>[
-                      Ecart.vMd,
-                      LigneCleValeur(
-                        key: RechargeFoyerPage.detteFamilleKey,
-                        cle: t.adulte.recharge.detteFamilleLigne,
-                        valeur: dette,
-                        chiffres: true,
-                      ),
-                    ],
+                  if (recapitulatif.detteFamille
+                      case final String dette) ...<Widget>[
+                    Ecart.vMd,
+                    LigneCleValeur(
+                      key: RechargeFoyerPage.detteFamilleKey,
+                      cle: t.adulte.recharge.detteFamilleLigne,
+                      valeur: dette,
+                      chiffres: true,
+                    ),
+                  ],
                 ],
               ),
               Ecart.vMd,
@@ -1504,40 +1558,98 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
 /// Le bloc d'explication d'un profil : la phrase de l'offre choisie, puis le
 /// detail ligne par ligne (le meme mot pour le meme fait que partout, K-58).
 /// Tout vient du serveur ; rien n'est calcule ici (FI6).
-class _ExplicationProfil extends StatelessWidget {
+///
+/// [replie] (H22, un seul choix) : la ligne du montant dit deja ce qui est
+/// paye et pour quels mois ; le detail (prix, remise de famille, prorata)
+/// reste a portee, replie sous « Voir le detail » (regle 7 : un texte long
+/// se resume puis se deplie). Avant le premier mois, la phrase qui dit quand
+/// le mois sera compte ouvre le detail.
+class _ExplicationProfil extends StatefulWidget {
   const _ExplicationProfil({
     required this.beneficiaire,
     required this.option,
+    this.replie = false,
     super.key,
   });
 
   final BeneficiaireRecharge beneficiaire;
   final OptionPaiement option;
+  final bool replie;
+
+  @override
+  State<_ExplicationProfil> createState() => _ExplicationProfilState();
+}
+
+class _ExplicationProfilState extends State<_ExplicationProfil> {
+  bool _ouvert = false;
 
   @override
   Widget build(BuildContext context) {
-    final List<LigneExplication> lignes = detailOption(beneficiaire, option);
+    final BeneficiaireRecharge b = widget.beneficiaire;
+    final OptionPaiement o = widget.option;
+    final List<Widget> detail = <Widget>[
+      for (final LigneExplication l in detailOption(b, o))
+        if (l.valeur == null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: _Note(texte: l.cle, attenuee: l.note),
+          )
+        else
+          LigneCleValeur(
+            cle: l.cle,
+            valeur: l.valeur!,
+            detailCle: l.detail,
+            chiffres: true,
+            valeurEnFin: true,
+            valeurForte: l.fort,
+          ),
+    ];
+    if (!widget.replie) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          _Note(texte: phraseSynthese(b, o)),
+          Ecart.vSm,
+          ...detail,
+        ],
+      );
+    }
+    final e = t.adulte.recharge.explication;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        _Note(texte: phraseSynthese(beneficiaire, option)),
-        Ecart.vSm,
-        for (final LigneExplication l in lignes)
-          if (l.valeur == null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: _Note(texte: l.cle, attenuee: l.note),
-            )
-          else
-            LigneCleValeur(
-              cle: l.cle,
-              valeur: l.valeur!,
-              detailCle: l.detail,
-              chiffres: true,
-              valeurEnFin: true,
-              valeurForte: l.fort,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Semantics(
+            expanded: _ouvert,
+            child: LienFleche(
+              key: RechargeFoyerPage.detailLienDe(b.id),
+              libelle: _ouvert ? e.masquerDetail : e.voirDetail,
+              fleche: false,
+              alignerEnDebut: true,
+              onPress: () => setState(() => _ouvert = !_ouvert),
             ),
+          ),
+        ),
+        Depliant(
+          child: _ouvert
+              ? Column(
+                  key: RechargeFoyerPage.detailDe(b.id),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Ecart.vSm,
+                    if (o.nbMois > 0 && o.moisCouverts == null) ...<Widget>[
+                      _Note(texte: phraseSynthese(b, o)),
+                      Ecart.vSm,
+                    ],
+                    ...detail,
+                  ],
+                )
+              : const SizedBox(width: double.infinity),
+        ),
       ],
     );
   }

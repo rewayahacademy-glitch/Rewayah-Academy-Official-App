@@ -153,9 +153,11 @@ class QuestionEtape extends ConsumerWidget {
         // du parcours ne pose jamais ce champ comme une simple question.
         return const SizedBox.shrink();
       case FormeQuestion.fuseau:
+        final Object? pays = controleur.reponse('paysResidence');
         return VilleEtape(
           options: <String>[for (final o in champ.options) o.code],
           choisi: controleur.fuseau,
+          paysDeclare: pays is String ? pays : null,
           onChange: (String zone) => controleur.repondre(champ.code, zone),
         );
       case FormeQuestion.classes:

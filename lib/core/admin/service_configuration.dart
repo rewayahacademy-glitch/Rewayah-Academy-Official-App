@@ -239,6 +239,10 @@ const List<String> clesRegles = <String>[
   // classe et ses trois maximums, regles par la direction (migration
   // 20261213400000_reglages_classes_bornes.sql pour la garde serveur).
   ...clesClasses,
+  // H22 (directeur, 18/12/2026) : les mois qu'une famille peut payer en une
+  // fois, pour chaque profil (migration 20261220200000). Un serveur d'avant
+  // H22 ne le rend pas.
+  clePaiementMoisMax,
 ];
 
 /// PRIERE-1 : les reglages de la priere, `app_config` (cles `priere.*`).
@@ -344,6 +348,17 @@ const String clePaieContestationJours = 'paie.contestation_jours';
 
 /// Les bornes du delai de contestation (declencheur serveur).
 const ({int min, int max}) bornesPaieContestationJours = (min: 1, max: 365);
+
+/// H22 (directeur, 18/12/2026 : « Pour chaque personne, par defaut, il ne
+/// peut payer qu'un seul mois [...] Ca doit etre activable pour plusieurs mois
+/// dans les reglages de l'admin ») : le nombre de mois qu'un profil peut payer
+/// en une fois, ce qui est du compris (1 par defaut ; de 1 a 12, verifie par
+/// le declencheur `app_config_paie_reglages_h13`, migration 20261220200000).
+/// Le serveur le lit au moment de proposer et d'accepter un paiement.
+const String clePaiementMoisMax = 'paiement.mois_max';
+
+/// Les bornes du reglage des mois payables en une fois (declencheur serveur).
+const ({int min, int max}) bornesPaiementMoisMax = (min: 1, max: 12);
 
 /// La devise de reference de l'academie (`app_config`), pour dire un montant
 /// de reglage en unite de la devise.

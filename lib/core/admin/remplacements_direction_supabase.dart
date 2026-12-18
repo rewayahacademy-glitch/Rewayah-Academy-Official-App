@@ -36,6 +36,13 @@ BilanRemplacements bilanDepuisJson(Object? reponse) {
     final EtatRemplacementSeance? etat = switch (s['etat']) {
       'absence_declaree' => EtatRemplacementSeance.absenceDeclaree,
       'remplacee' => EtatRemplacementSeance.remplacee,
+      // H18-BIS (migration 20261220100000) : le motif dit pourquoi aucun
+      // eleve ne pouvait entrer.
+      'sans_eleve' => switch (s['motif']) {
+        'aucun_eleve' => EtatRemplacementSeance.sansEleveAucun,
+        'acces_suspendu' => EtatRemplacementSeance.sansEleveAccesSuspendu,
+        _ => null,
+      },
       _ => null,
     };
     if (etat == null) continue;

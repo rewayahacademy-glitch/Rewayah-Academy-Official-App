@@ -458,14 +458,16 @@ void main() {
   });
 
   group('L13 : valeurs proposees des reglages entiers', () {
-    test('les dix-neuf cles ont une proposition coherente', () {
+    test('les vingt cles ont une proposition coherente', () {
       // La quatorzieme : le delai de reflexion de la suppression de compte
       // (CPT-SUPPR-EXPORT, `compte.suppression_delai_jours`). La quinzieme :
       // le nombre maximal de Classes par enseignant (decision du directeur du
-      // 22/10/2026, `enseignant.classes_max`). Les quatre dernieres : le
+      // 22/10/2026, `enseignant.classes_max`). Les quatre suivantes : le
       // minimum et les trois maximums d'une classe (REGLAGES-CLASSES,
-      // 13/12/2026, `groupe.minimum_lancement`, `groupe.capacite_*`).
-      expect(reglagesEntiersProposes, hasLength(19));
+      // 13/12/2026, `groupe.minimum_lancement`, `groupe.capacite_*`). La
+      // vingtieme : les mois payables en une fois (H22, directeur,
+      // 18/12/2026, `paiement.mois_max`, de 1 a 12).
+      expect(reglagesEntiersProposes, hasLength(20));
       for (final MapEntry<String, ReglageEntierPropose> e
           in reglagesEntiersProposes.entries) {
         // Aucune borne inventee (08/10) : seuls les plafonds a source ecrite
@@ -474,6 +476,7 @@ void main() {
         expect(e.value.max, switch (e.key) {
           'max_devices_per_student' => 2,
           'enseignant.classes_max' => 80,
+          'paiement.mois_max' => 12,
           _ => isNull,
         }, reason: e.key);
         for (final int v in e.value.proposees) {

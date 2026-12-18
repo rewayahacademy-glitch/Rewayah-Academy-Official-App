@@ -14,6 +14,10 @@
 -- A rejouer sur une base NEUVE : fixtures inserees puis annulees.
 \o /dev/null
 BEGIN;
+-- H22 (18/12/2026) : par defaut, une famille paie un mois a la fois
+-- (`paiement.mois_max` = 1). Ce scenario eprouve le paiement de plusieurs mois
+-- d'avance : la direction l'ouvre ici a 12, comme elle le ferait dans ses reglages.
+UPDATE public.app_config SET value = to_jsonb(12) WHERE key = 'paiement.mois_max';
 
 -- Les remboursements relisent la politique du jour du paiement : v2.0.0 (55 / 65 USD) couvre les 40 derniers
 -- jours, v1.0.0 (50 / 60 USD) est reculee avant elle.
@@ -291,9 +295,9 @@ SET LOCAL ROLE authenticated;
 SELECT pg_temp.qui(pg_temp.id('d3'), 'guardian', pg_temp.id('f3'));
 SELECT set_config('test.p31', pg_temp.profil('31')::text, true);
 SELECT pg_temp.vrai(current_setting('test.p31')::jsonb ->> 'etat' = 'en_classe'
-  AND jsonb_array_length(current_setting('test.p31')::jsonb -> 'options') = 13
+  AND jsonb_array_length(current_setting('test.p31')::jsonb -> 'options') = 12
   AND (SELECT bool_and((o ->> 'nbMois')::int = n - 1) FROM jsonb_array_elements(current_setting('test.p31')::jsonb -> 'options') WITH ORDINALITY t(o, n)),
-  '5 : une dette : treize offres, la dette seule (0), puis dette + 1 a 12 mois');
+  '5 : une dette : douze offres, la dette seule (0), puis dette + 1 a 11 mois (H22 : 12 mois au plus, ce qui est du compris)');
 SELECT pg_temp.vrai((pg_temp.offre('31', 0) -> 'montant' ->> 'mineur')::bigint = current_setting('test.fac31')::bigint
   AND (pg_temp.offre('31', 0) ->> 'formule') = 'libre',
   '5 : l''offre 0 est la dette, au prix de la facture');
@@ -308,9 +312,10 @@ SELECT pg_temp.vrai(pg_temp.non(pg_temp.offre('31', 1), 'moins_de_trois_mois')
   '5 : 1 et 2 mois : aucune remise de prepaiement, dite « moins de trois mois » ; 1er inscrit : pas de remise famille, dite');
 SELECT pg_temp.vrai(pg_temp.ligne(pg_temp.offre('31', 3), 'remise_prepaiement') -> 'montant' ->> 'mineur' = '-825'
   AND (pg_temp.ligne(pg_temp.offre('31', 3), 'remise_prepaiement') ->> 'pourMille')::int = 50
-  AND (pg_temp.offre('31', 12) -> 'avance' ->> 'mineur')::bigint = 59400
-  AND (pg_temp.ligne(pg_temp.offre('31', 12), 'remise_prepaiement') ->> 'pourMille')::int = 100,
-  '5 : 3 a 11 mois : le taux trimestriel de la politique (5 %) ; 12 mois : le taux annuel (10 %), 594 USD');
+  AND (pg_temp.offre('31', 11) -> 'avance' ->> 'mineur')::bigint = 57500
+  AND (pg_temp.ligne(pg_temp.offre('31', 11), 'remise_prepaiement') ->> 'pourMille')::int = 50
+  AND pg_temp.offre('31', 12) IS NULL,
+  '5 : 3 a 11 mois : le taux trimestriel de la politique (5 %), 11 mois 575 USD ; pas de 12e mois avec une dette (H22)');
 SELECT pg_temp.vrai((pg_temp.offre('31', 2) -> 'moisCouverts' ->> 'debut')::date = pg_temp.suivant()
   AND (pg_temp.offre('31', 2) -> 'moisCouverts' ->> 'fin')::date = (pg_temp.suivant() + interval '1 month')::date
   AND pg_temp.offre('31', 0) -> 'moisCouverts' = 'null'::jsonb,
@@ -438,8 +443,10 @@ SELECT pg_temp.qui(pg_temp.id('d6'), 'guardian', pg_temp.id('f6'));
 SELECT pg_temp.vrai(pg_temp.profil('61') ->> 'etat' = 'en_classe'
   AND jsonb_array_length(pg_temp.profil('61') -> 'options') = 12
   AND pg_temp.profil('61') #>> '{dette,total,mineur}' = '0'
-  AND pg_temp.montant('61', 3) = 15700,
-  '8 : mois regle : douze offres (1 a 12 mois), pas de dette ; 3 mois = 157 USD');
+  AND pg_temp.montant('61', 3) = 15700
+  AND (pg_temp.offre('61', 12) -> 'avance' ->> 'mineur')::bigint = 59400
+  AND (pg_temp.ligne(pg_temp.offre('61', 12), 'remise_prepaiement') ->> 'pourMille')::int = 100,
+  '8 : mois regle : douze offres (1 a 12 mois), pas de dette ; 3 mois = 157 USD ; 12 mois : le taux annuel (10 %), 594 USD');
 SELECT set_config('test.m61', pg_temp.montant('61', 3)::text, true);
 RESET ROLE;
 SELECT set_config('test.c61', pg_temp.payer('d6', 'f6', jsonb_build_array(
