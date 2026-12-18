@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 9 h 30 (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 10 h (heure de Paris).
 
 ---
 
@@ -55,6 +55,8 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   enseignants » ; chaque cours dit à l'enseignant, en une phrase, pourquoi il est payé ainsi ; et un cours remplacé en
   route est partagé entre les deux enseignants selon leurs minutes. Les valeurs n'ont pas changé : rien ne bouge pour
   les cours déjà comptés. Un enseignant qui entre quelques secondes puis ressort compte 0 minute, donc 0 $.
+  Depuis 10 heures, les deux derniers changements sont aussi en place : l'enseignant peut contester la paie d'un cours,
+  et vous pouvez retenir la paie d'un cours qu'une famille vous signale (point 5).
 
 ## 2. Ce que je vous demande d'essayer
 
@@ -83,6 +85,12 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
    « à payer ».
 11. **Les réglages de la paie** : Réglages, puis « Paie des enseignants ». Vous devez y lire 45, 70, 10 et 15 minutes.
    Essayez d'écrire 0 ou 500 : l'application doit refuser avec une phrase claire. Remettez ensuite la bonne valeur.
+12. **Contester et retenir la paie d'un cours.** Avec un compte d'enseignant de test, dans « Mes revenus », touchez
+   « Je conteste la paie de cette séance » sous un cours terminé et écrivez une phrase. Vous devez recevoir un avis, et
+   le cours doit apparaître dans vos « Séances à décider », avec les heures d'entrée et de sortie de l'enseignant.
+   Gardez le montant ou fixez-en un autre, avec une phrase : l'enseignant doit la lire sous son cours. Ensuite, dans
+   la paie d'un enseignant, sur la ligne d'un autre cours, touchez « Retenir la paie de cette séance » : ce cours seul
+   doit passer « en attente », et le reste du mois rester à payer.
 
 ## 3. La faille du remplacement : ce que j'ai fait
 
@@ -130,18 +138,18 @@ payé quand il n'a pas fait son cours. Voici ce qui sera fait :
 3. **En cas de remplacement pendant un cours**, chaque enseignant est payé pour ses propres minutes. C'est votre règle
    du 03/12, qui n'était pas encore appliquée : aujourd'hui, le titulaire qui a fait les 20 premières minutes ne reçoit
    rien.
-4. **Un bouton « Je conteste »** sur chaque cours, pendant 30 jours après le relevé du mois (votre règle du 03/12). La
-   contestation arrive dans vos « Séances à décider », avec les heures d'entrée et de sortie mesurées ; votre décision
-   s'écrit sur le cours, et l'enseignant la lit.
-5. **Quand une famille signale un problème sur un cours**, la paie de ce cours seul attend votre décision. Le reste du
-   mois est versé normalement. L'enseignant voit pourquoi ce cours attend.
+4. **Un bouton « Je conteste »** sur chaque cours, jusqu'à 30 jours après la fin du mois du cours (votre règle du
+   03/12 ; ce délai est lui aussi un réglage). La contestation arrive dans vos « Séances à décider », avec les heures
+   d'entrée et de sortie mesurées ; votre décision s'écrit sur le cours, et l'enseignant la lit.
+5. **Quand une famille vous signale un problème sur un cours**, vous retenez la paie de ce cours seul, depuis la paie
+   de l'enseignant. Elle attend votre décision ; le reste du mois est versé normalement. L'enseignant voit pourquoi ce
+   cours attend. Une famille n'a pas de bouton pour signaler elle-même : elle vous écrit, et c'est vous qui retenez.
 
-**Les changements 1, 2 et 3 sont en place depuis ce matin** (geste 11 du point 2). Les changements 4 et 5 (« Je
-conteste » et le signalement d'une famille) sont terminés et en vérification ; je vous dirai quand les essayer.
+**Les cinq changements sont en place** : 1, 2 et 3 depuis 9 h 30, 4 et 5 depuis 10 heures (gestes 11 et 12 du
+point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
 
 ## 6. En cours ce matin
 
-- La paie juste : les changements 4 et 5 du point 5 (« Je conteste » et le signalement d'une famille).
 - **Notifications : très peu de gens les reçoivent.** Aujourd'hui, 2 appareils seulement sont abonnés dans toute
   l'école (deux enseignants). La réparation pour iPhone est en place (point 1) ; reste à faire installer
   l'application par le plus grand nombre (ci-dessous).
