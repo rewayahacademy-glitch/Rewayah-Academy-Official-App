@@ -110,7 +110,19 @@ couleur ni taille ne change ; les cases restantes gardent leur place.
 4. **« Accès échus »** garde son libellé : c'est celui du filtre de la liste qu'il ouvre (Familles), et il ne compte pas
    la même chose que « Accès coupé pour paiement ».
 
-## 6. Vérifications
+5. **Les fonctions `dossiers_en_attente()` et `indicateurs_admin()` ont été réécrites par H9-BIS** (migration
+   `20261218900000`, mêmes nombres, plus rapides) : une migration qui réglerait 1 ou 2 part de ce corps-là (son
+   contrôle d'empreinte refuse tout autre).
 
-Voir le bilan de la PR : analyse, tests, vérificateurs, captures `docs/current/captures/E2E/h10-tableau/` (390 au rapport
-2,625 et 1440, avant et après, chaque case avec un nombre).
+## 6. Vérifications (locales ; rien n'est prouvé en production)
+
+- Captures `docs/current/captures/E2E/h10-tableau/`, vraies polices, données fictives, chaque case avec un nombre :
+  `h10_tableau_390_2625.png` et `h10_tableau_1440.png` (après), `h10_tableau_390_2625_avant.png` et
+  `h10_tableau_1440_avant.png` (le même test, `test/capture/h10_tableau_capture_test.dart`, lancé sur `main` avant H10).
+- Tests de la page mis à jour hors de `test/features/admin_tableau/` (la navigation et les données servies, jamais ce
+  qu'ils vérifient) : `test/features/tableau_de_bord_test.dart`, `test/core/cartes_collees_test.dart` (les compteurs des
+  élèves servis, sinon la case « Élèves à placer » ne s'affiche pas), `test/features/alertes/alertes_ecrans_test.dart`
+  (compteurs servis à zéro pour la phrase calme), `test/router/ar_admin_rtl_test.dart` (« طلاب بانتظار التسكين », le
+  mot de la vue « À placer »), `test/features/admin_classes/classes_coque_test.dart` (l'outil « Pilotage » n'existe
+  plus).
+- Analyse, vérificateurs et suite de tests : chiffres dans le bilan de la PR.
