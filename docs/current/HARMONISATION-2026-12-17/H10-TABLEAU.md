@@ -3,7 +3,7 @@
 Directeur, 18/12/2026 au matin (`DIRECTEUR-2026-12-18-MATIN.md`) : « Pour mon tableau de bord tu le simplifies car il
 affiche des doublons (une donnée mais de deux manières différentes j'ai l'impression). »
 
-Branche `claude/h10-tableau`, zone `lib/features/admin_tableau/**`, aucune migration, aucune fonction Edge, rien dans
+Branche `claude/h10-tableau`, PR brouillon #1000, zone `lib/features/admin_tableau/**`, aucune migration, aucune fonction Edge, rien dans
 `lib/core/` hors du code généré des libellés (`dart run slang`).
 
 **Non prouvé en production** : « fait » voudra dire vu par le directeur sur son tableau de bord, après fusion.
