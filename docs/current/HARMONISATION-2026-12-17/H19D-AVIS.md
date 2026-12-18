@@ -112,10 +112,11 @@ Choix du lot (règle 8) :
 
 ## 4. Vérifications faites
 
-- Migration appliquée deux fois sur le rejeu de `main` (préflight, postflight, seconde passe sans effet) ; rejeu complet
-  sur Postgres nu : `stub_auth.sql`, toutes les migrations, puis les 491 scénarios `scenarios_*.sql` (résultat dans la
-  PR) ; trois échouent déjà sur `main` sans ce lot (`scenarios_fuseaux_connus`, `scenarios_photo_candidature_figee`,
-  `scenarios_photo_lecture_courante`).
+- Migration appliquée deux fois sur le rejeu de `main` (préflight, postflight, seconde passe sans effet).
+- Rejeu complet sur Postgres 16 nu : `stub_auth.sql`, toutes les migrations (celle-ci comprise), puis **les 491
+  scénarios `scenarios_*.sql`, chacun sur une copie fraîche** : 488 verts, 3 rouges, les mêmes avec la même erreur sur
+  `main` sans ce lot (`scenarios_fuseaux_connus`, `scenarios_photo_candidature_figee`,
+  `scenarios_photo_lecture_courante` : sans rapport avec les avis). Avant ce lot, sur `main` : 487 verts sur 490.
 - Le scénario du lot échoue sur `main` sans la migration (premier contrôle, S2-4) et passe avec.
 - Deno : `deno test -A supabase/functions/_shared/courriel/` 93 réussis, 0 échec ; `deno check` des modèles et de
   `courriels-envoi/index.ts`.
