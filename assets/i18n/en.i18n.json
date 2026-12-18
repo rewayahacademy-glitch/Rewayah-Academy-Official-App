@@ -2603,7 +2603,7 @@
         "demandeSansDate": "Refund of {montant} requested by the management.",
         "envoye": "Refund of {montant} sent to your bank on {date}. It appears on your statement in about 5 to 10 business days, depending on your bank.",
         "envoyeSansDate": "Refund of {montant} sent to your bank. It appears on your statement in about 5 to 10 business days, depending on your bank.",
-        "echec": "The refund of {montant} could not go through. The management has been notified and can send it again."
+        "echec": "The refund of {montant} did not go through; the academy is taking care of it."
       },
       "voirRecu": "See the receipt",
       "voirRecuSemantique": "See receipt {reference}",
@@ -18567,6 +18567,14 @@
       "coordonneesValidees": "Your payout details are approved.",
       "remboursementDemande": "A refund is requested.",
       "remboursementEchec": "A refund did not go through.",
+      "remboursementEchecCause": {
+        "annule": "Canceled at the academy's request: a refund did not go through.",
+        "carteExpiree": "Card expired or canceled: a refund did not go through.",
+        "cartePerdue": "Card reported lost or stolen: a refund did not go through.",
+        "contestation": "Payment disputed by the family: a refund did not go through.",
+        "refuse": "Declined by Stripe's partners: a refund did not go through.",
+        "soldeInsuffisant": "Stripe balance insufficient for 45 days: a refund did not go through."
+      },
       "cahierEnRetard": "A session's handover notebook is waiting for your information."
     },
     "gestes": {

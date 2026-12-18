@@ -14013,6 +14013,7 @@ class _Traductions$push1$evenements$en extends Traductions$push1$evenements$fr {
 	@override String get coordonneesValidees => 'Your payout details are approved.';
 	@override String get remboursementDemande => 'A refund is requested.';
 	@override String get remboursementEchec => 'A refund did not go through.';
+	@override late final _Traductions$push1$evenements$remboursementEchecCause$en remboursementEchecCause = _Traductions$push1$evenements$remboursementEchecCause$en._(_root);
 	@override String get cahierEnRetard => 'A session\'s handover notebook is waiting for your information.';
 }
 
@@ -17706,7 +17707,7 @@ class _Traductions$ficheEleve$mouvements$suiviRemboursement$en extends Traductio
 	@override String demandeSansDate({required Object montant}) => 'Refund of ${montant} requested by the management.';
 	@override String envoye({required Object montant, required Object date}) => 'Refund of ${montant} sent to your bank on ${date}. It appears on your statement in about 5 to 10 business days, depending on your bank.';
 	@override String envoyeSansDate({required Object montant}) => 'Refund of ${montant} sent to your bank. It appears on your statement in about 5 to 10 business days, depending on your bank.';
-	@override String echec({required Object montant}) => 'The refund of ${montant} could not go through. The management has been notified and can send it again.';
+	@override String echec({required Object montant}) => 'The refund of ${montant} did not go through; the academy is taking care of it.';
 }
 
 // Path: ficheEleve.mouvements.recu
@@ -28258,6 +28259,21 @@ class _Traductions$candidatsFlux$file$reglage$en extends Traductions$candidatsFl
 	);
 	@override String get invalide => 'Enter a whole number from 1 to 2,000, without spaces.';
 	@override String get echec => 'Setting not confirmed. Probable cause: the connection to the server was interrupted. Try again in a moment.';
+}
+
+// Path: push1.evenements.remboursementEchecCause
+class _Traductions$push1$evenements$remboursementEchecCause$en extends Traductions$push1$evenements$remboursementEchecCause$fr {
+	_Traductions$push1$evenements$remboursementEchecCause$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get annule => 'Canceled at the academy\'s request: a refund did not go through.';
+	@override String get carteExpiree => 'Card expired or canceled: a refund did not go through.';
+	@override String get cartePerdue => 'Card reported lost or stolen: a refund did not go through.';
+	@override String get contestation => 'Payment disputed by the family: a refund did not go through.';
+	@override String get refuse => 'Declined by Stripe\'s partners: a refund did not go through.';
+	@override String get soldeInsuffisant => 'Stripe balance insufficient for 45 days: a refund did not go through.';
 }
 
 // Path: apprendre.bibliotheque.classeErreur
@@ -39337,7 +39353,7 @@ extension on TraductionsEn {
 			'ficheEleve.mouvements.suiviRemboursement.demandeSansDate' => ({required Object montant}) => 'Refund of ${montant} requested by the management.',
 			'ficheEleve.mouvements.suiviRemboursement.envoye' => ({required Object montant, required Object date}) => 'Refund of ${montant} sent to your bank on ${date}. It appears on your statement in about 5 to 10 business days, depending on your bank.',
 			'ficheEleve.mouvements.suiviRemboursement.envoyeSansDate' => ({required Object montant}) => 'Refund of ${montant} sent to your bank. It appears on your statement in about 5 to 10 business days, depending on your bank.',
-			'ficheEleve.mouvements.suiviRemboursement.echec' => ({required Object montant}) => 'The refund of ${montant} could not go through. The management has been notified and can send it again.',
+			'ficheEleve.mouvements.suiviRemboursement.echec' => ({required Object montant}) => 'The refund of ${montant} did not go through; the academy is taking care of it.',
 			'ficheEleve.mouvements.voirRecu' => 'See the receipt',
 			'ficheEleve.mouvements.voirRecuSemantique' => ({required Object reference}) => 'See receipt ${reference}',
 			'ficheEleve.mouvements.recu.titre' => 'Receipt',
@@ -52199,6 +52215,12 @@ extension on TraductionsEn {
 			'push1.evenements.coordonneesValidees' => 'Your payout details are approved.',
 			'push1.evenements.remboursementDemande' => 'A refund is requested.',
 			'push1.evenements.remboursementEchec' => 'A refund did not go through.',
+			'push1.evenements.remboursementEchecCause.annule' => 'Canceled at the academy\'s request: a refund did not go through.',
+			'push1.evenements.remboursementEchecCause.carteExpiree' => 'Card expired or canceled: a refund did not go through.',
+			'push1.evenements.remboursementEchecCause.cartePerdue' => 'Card reported lost or stolen: a refund did not go through.',
+			'push1.evenements.remboursementEchecCause.contestation' => 'Payment disputed by the family: a refund did not go through.',
+			'push1.evenements.remboursementEchecCause.refuse' => 'Declined by Stripe\'s partners: a refund did not go through.',
+			'push1.evenements.remboursementEchecCause.soldeInsuffisant' => 'Stripe balance insufficient for 45 days: a refund did not go through.',
 			'push1.evenements.cahierEnRetard' => 'A session\'s handover notebook is waiting for your information.',
 			'push1.gestes.examiner' => 'Review',
 			'push1.gestes.verifierPiece' => 'Check the document',
@@ -52656,14 +52678,14 @@ extension on TraductionsEn {
 			'calendrier.pauses.refus.datesInvalides' => 'The last day must be today or later, within a year.',
 			'calendrier.pauses.refus.exceptionTropLongue' => ({required Object mois}) => 'An exceptional break lasts ${mois} months at most. Shorten it; you can then grant a new one.',
 			'calendrier.pauses.refus.nonTerminable' => 'This break is already ended or is not an exceptional break.',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.pauses.refus.eleveIntrouvable' => 'This student cannot be found.',
 			'calendrier.pauses.refus.nonAutorise' => 'Only the management can decide on a break.',
 			'calendrier.pauses.refus.inconnu' => 'The decision is not confirmed: the request may not have reached Rewayah. Try again in a moment.',
 			'pause.titre' => 'Class breaks',
 			'pause.entree' => 'Request a one-month break',
 			'pause.sousTitre' => ({required Object dePrenom}) => '${dePrenom}\'s break',
-			_ => null,
-		} ?? switch (path) {
 			'pause.indisponible' => 'The breaks could not be opened: the request may not have reached Rewayah. Try again in a moment.',
 			'pause.erreur' => 'The breaks could not be loaded: the request may not have reached Rewayah. Try again in a moment.',
 			'pause.regleTitre' => 'The rule',
@@ -53170,14 +53192,14 @@ extension on TraductionsEn {
 			'ge.vitrine.interrupteur.eteint' => 'Off',
 			'ge.vitrine.interrupteur.allume' => 'On',
 			'ge.vitrine.interrupteur.avertissement' => 'Switched on, the family is placed without your approval. Switch it on only after ten real placements without error.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.vitrine.interrupteur.motif' => 'Setting changed from Configuration',
 			'ge.vitrine.interrupteur.erreur' => 'The setting was not confirmed. Reload the page to see the real state.',
 			'ge.vitrine.interrupteur.lecture' => 'The state of this setting could not be read. Nothing is changed.',
 			'ge.vitrine.publier.action' => 'Publish this time slot',
 			'ge.vitrine.publier.titre' => 'Publish this time slot in the showcase?',
 			'ge.vitrine.publier.phrase' => ({required Object n, required Object creneau}) => '${n} families asked for this slot: ${creneau}. Once published, it appears in the showcase of every family with the same audience and language.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.vitrine.publier.confirmer' => 'Publish in the showcase',
 			'ge.vitrine.publier.fait' => 'The time slot is published in the showcase.',
 			'ge.vitrine.publier.doublon' => 'This time slot is already in the showcase.',
@@ -53684,14 +53706,14 @@ extension on TraductionsEn {
 			'ge.codes.nom_introuvable' => 'This person no longer exists or is no longer active: reopen the list of names to check.',
 			'ge.codes.nom_etat_incompatible' => 'Only the name of a student or an account holder can be corrected here: open the file to see its state.',
 			'ge.codes.nom_rien_a_changer' => 'The name is already this one: choose "Confirm the name".',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.nom_motif_requis' => 'Write a reason of 3 to 500 characters, then try again.',
 			'ge.codes.nom_cle_deja_utilisee' => 'This correction has already been used for something else: close the sheet, reopen the file, then start again.',
 			'ge.codes.nom_doublon_probable' => 'A person with this name already exists. Check that it is not a duplicate, then try again with another name.',
 			'ge.codes.a_retablir' => 'This person already had a student profile, which was removed: choose Restore the student profile.',
 			'ge.codes.double_titulaire' => 'The family\'s account holder is never removed as a duplicate profile: choose the other profile.',
 			'ge.codes.garde_pas_eleve' => 'The profile to keep is not a student: choose another profile of the family.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.historique_a_fusionner' => 'This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.',
 			'ge.codes.facture_sans_equivalent' => 'A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again.',
 			'ge.codes.bourse_a_reporter' => 'This profile has a grant or special price that the kept profile does not have in the same form. First carry the grant over to the kept profile (same kind, at least the same months, an equal or larger discount), then try again.',
@@ -54198,14 +54220,14 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.placement.intro' => 'The server orders the classes. Nothing is hidden: classes that do not fit are at the bottom, with the reason.',
 			'ge.eleves.dossier.placement.aucunConseil' => 'No class is recommended at the moment.',
 			'ge.eleves.dossier.placement.aucuneClasse' => 'No class to offer at the moment.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.placement.conseilErreur' => 'The recommended classes could not be read. Nothing is placed. Reload to try again.',
 			'ge.eleves.dossier.placement.bandeConseille' => 'Recommended',
 			'ge.eleves.dossier.placement.bandePossible' => 'Also possible',
 			'ge.eleves.dossier.placement.bandeNeConvientPas' => 'Do not fit',
 			'ge.eleves.dossier.placement.conseille' => 'Recommended',
 			'ge.eleves.dossier.placement.places' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No place available', one: '${n} place available', other: '${n} places available', ), 
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.placement.sansEnseignant' => 'Waiting for a teacher',
 			'ge.eleves.dossier.placement.enseignant' => ({required Object nom}) => 'With ${nom}',
 			'ge.eleves.dossier.placement.pourquoi' => 'Why?',
@@ -54712,14 +54734,14 @@ extension on TraductionsEn {
 			'vitrine.virgule' => ', ',
 			'vitrine.genreEtape' => 'Before the places',
 			'vitrine.genreQuestion' => ({required Object prenom}) => '${prenom} is…',
+			_ => null,
+		} ?? switch (path) {
 			'vitrine.genreQuestionSoi' => 'You are…',
 			'vitrine.genreFille' => 'a girl',
 			'vitrine.genreGarcon' => 'a boy',
 			'vitrine.genreFemme' => 'a woman',
 			'vitrine.genreHomme' => 'a man',
 			'vitrine.genreRaison' => 'This answer is used to offer the right classes. It is only asked once.',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.genreAttente' => 'Tap an answer to continue.',
 			'vitrine.genreErreur' => 'Your answer was not confirmed. Try again in a moment.',
 			'vitrine.jours1' => 'Choose your three days',
@@ -55226,14 +55248,14 @@ extension on TraductionsEn {
 			'nosEnseignants.intro' => 'The academy\'s teachers. Tap a person to read their introduction.',
 			'nosEnseignants.ligne' => 'Our teachers',
 			'nosEnseignants.ligneDetail' => 'The academy\'s teachers, their languages and their background',
+			_ => null,
+		} ?? switch (path) {
 			'nosEnseignants.recherche' => 'Search a first name',
 			'nosEnseignants.filtres.genre' => 'Gender',
 			'nosEnseignants.filtres.tousGenres' => 'All',
 			'nosEnseignants.filtres.femmes' => 'Women',
 			'nosEnseignants.filtres.hommes' => 'Men',
 			'nosEnseignants.filtres.langue' => 'Language',
-			_ => null,
-		} ?? switch (path) {
 			'nosEnseignants.filtres.toutesLangues' => 'All languages',
 			'nosEnseignants.filtres.pays' => 'Country',
 			'nosEnseignants.filtres.tousPays' => 'All countries',

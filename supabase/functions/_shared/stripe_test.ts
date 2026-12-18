@@ -19,7 +19,12 @@ import {
   type SessionsCheckout,
   parametresRemboursementDirection,
 } from './stripe.ts'
-import { parametres, parametresRemboursement, remboursementsDeLaCharge } from '../stripe-webhook/index.ts'
+import {
+  parametres,
+  parametresEchecRemboursement,
+  parametresRemboursement,
+  remboursementsDeLaCharge,
+} from '../stripe-webhook/index.ts'
 
 const SECRET = 'whsec_test_rewayah'
 const stripe = clientStripe('sk_test_rewayah')
@@ -152,6 +157,51 @@ Deno.test('FN-115b : sans paiement ou d un autre type, rien ; le credit reste a 
   assertEquals(parametresRemboursement({ id: 'e', type: 'charge.refunded', data: { object: { amount_refunded: 1 } } }), null)
   assertEquals(parametresRemboursement({ id: 'e', type: 'checkout.session.completed', data: { object: {} } }), null)
   assertEquals(parametres({ id: 'e', type: 'charge.refunded', data: { object: { id: 'ch_1' } } }), null)
+})
+
+// H1-TER (18/12/2026) : un remboursement refuse par Stripe apres son envoi.
+Deno.test('H1-TER : refund.failed, le remboursement, son paiement, son montant et sa cause', () => {
+  const objet = {
+    id: 're_1', object: 'refund', payment_intent: 'pi_1', amount: 3000, currency: 'usd', status: 'failed',
+    failure_reason: 'expired_or_canceled_card',
+  }
+  assertEquals(parametresEchecRemboursement({ id: 'evt_f', type: 'refund.failed', livemode: true, data: { object: objet } }), {
+    p_evenement: 'evt_f', p_type: 'refund.failed', p_environnement: 'live', p_remboursement: 're_1', p_paiement: 'pi_1',
+    p_montant: 3000, p_devise: 'usd', p_statut: 'failed', p_cause: 'expired_or_canceled_card',
+  })
+  // L'ancien nom de l'evenement, un paiement developpe, une annulation sans cause.
+  assertEquals(
+    parametresEchecRemboursement({
+      id: 'evt_c', type: 'charge.refund.updated',
+      data: { object: { ...objet, payment_intent: { id: 'pi_2' }, status: 'canceled', failure_reason: null } },
+    }),
+    {
+      p_evenement: 'evt_c', p_type: 'charge.refund.updated', p_environnement: 'test', p_remboursement: 're_1',
+      p_paiement: 'pi_2', p_montant: 3000, p_devise: 'usd', p_statut: 'canceled', p_cause: null,
+    },
+  )
+})
+
+Deno.test('H1-TER : un remboursement en attente ou abouti, ou un autre objet, rien', () => {
+  const objet = { id: 're_1', object: 'refund', payment_intent: 'pi_1', amount: 3000, currency: 'usd' }
+  for (const status of ['pending', 'requires_action', 'succeeded']) {
+    assertEquals(parametresEchecRemboursement({ id: 'e', type: 'refund.updated', data: { object: { ...objet, status } } }), null)
+  }
+  assertEquals(
+    parametresEchecRemboursement({ id: 'e', type: 'refund.updated', data: { object: { ...objet, payment_intent: null, status: 'failed' } } }),
+    null,
+  )
+  assertEquals(
+    parametresEchecRemboursement({ id: 'e', type: 'charge.refunded', data: { object: { ...objet, status: 'failed' } } }),
+    null,
+  )
+  assertEquals(
+    parametresEchecRemboursement({ id: 'e', type: 'refund.failed', data: { object: { ...objet, object: 'charge', status: 'failed' } } }),
+    null,
+  )
+  // Les chemins existants ne lisent pas ces evenements.
+  assertEquals(parametresRemboursement({ id: 'e', type: 'refund.failed', data: { object: { ...objet, status: 'failed' } } }), null)
+  assertEquals(parametres({ id: 'e', type: 'refund.failed', data: { object: { ...objet, status: 'failed' } } }), null)
 })
 
 // FN-115c (pilote, 02/11/2026).
