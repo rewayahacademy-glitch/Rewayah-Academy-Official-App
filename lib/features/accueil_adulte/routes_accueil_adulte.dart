@@ -25,6 +25,7 @@ import '../../core/session/session_state.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../attente_classe/suivi_attente_page.dart';
 import '../foyer/nos_prix_page.dart';
+import '../foyer/recharge_selon_espace.dart';
 import '../foyer/routes_n2_foyer_adulte.dart' show RoutesN2;
 import '../mon_espace_adulte/mes_finances_page.dart';
 import '../parcours_offres/parcours_offres_page.dart';
@@ -145,9 +146,11 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
       // paiements »), la fleche y ramene ; sinon son accueil.
       onRetour: () => retourBureau(contexte, repli: Routes.eleveAdulte),
       // LE moteur de recharge du foyer, son seul profil coche (guide, section 4) :
-      // jamais un second centre de paiement.
+      // jamais un second centre de paiement. H19-F (S1-02) : la meme page,
+      // ouverte dans son espace d'eleve, ou l'abandon et la fin le ramenent.
       onRecharger: (String profilId) =>
-          GoRouter.of(contexte).go(Routes.rechargePour(<String>[profilId])),
+          GoRouter.of(contexte)
+              .go(Routes.rechargePour(<String>[profilId], eleve: true)),
       onMouvements: () =>
           GoRouter.of(contexte).go(Routes.eleveFinancesMouvements),
       onNosPrix: () => GoRouter.of(contexte).go(Routes.eleveFinancesPrix),
@@ -164,6 +167,23 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
         builder: (BuildContext contexte, GoRouterState _) => NosPrixPage(
           onRetour: () => GoRouter.of(contexte).go(Routes.eleveFinances),
         ),
+      ),
+      // H19-F (S1-02) : la recharge et son resultat, dans son espace (la
+      // meme page que celle de la famille, `recharge_selon_espace.dart`).
+      GoRouteSure(
+        path: 'recharge',
+        builder: (BuildContext _, GoRouterState etat) =>
+            RechargeSelonEspace(etat: etat, espace: EspaceRecharge.eleveAdulte),
+        routes: <RouteBase>[
+          GoRouteSure(
+            path: 'result',
+            builder: (BuildContext _, GoRouterState etat) =>
+                ResultatRechargeSelonEspace(
+                  etat: etat,
+                  espace: EspaceRecharge.eleveAdulte,
+                ),
+          ),
+        ],
       ),
     ],
   ),
