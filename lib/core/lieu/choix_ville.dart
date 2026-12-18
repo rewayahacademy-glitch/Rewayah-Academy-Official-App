@@ -215,6 +215,9 @@ class _EtatChoixVille extends ConsumerState<ChoixVille> {
             '${_recherche ? 'r' : 'p'}${_liste.map((Ville v) => v.id).join(',')}',
           ),
           autoriserSaisieLibre: false,
+          // H12-TER : des cartes de meme largeur a toutes les tailles d'ecran
+          // (jamais la grille bento, dont les tuiles sont inegales).
+          compacte: true,
           valeurInitiale: retenueDansLaListe
               ? ReponseChoix(valeurs: <String>{'${retenue.id}'})
               : null,
