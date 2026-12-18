@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 11 h 30 (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers midi (heure de Paris).
 
 ---
 
@@ -81,6 +81,17 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   attribué » ne part plus par courriel ; il reste sur le téléphone et dans la cloche. Les familles ne recevaient ce
   courriel que si le cours n'avait pas commencé (aucun cas en 30 jours), avec un texte écrit pour les enseignants ;
   elles le gardent dans la cloche.
+- **Notifications : la question au bon moment (midi).** L'application redemande les notifications quand elles
+  comptent, avec une phrase qui dit pourquoi : l'enseignant qui entre dans l'équipe de remplacement ou reçoit sa
+  première classe, la famille dont l'enfant a sa classe, l'élève adulte qui a sa classe, le candidat dans son dossier.
+  Une seule fois par moment et par téléphone, jamais en boucle. Sur un iPhone où l'application n'est pas encore sur
+  l'écran d'accueil, la question propose d'abord de l'installer. Dans le Compte, une ligne « Notifications sur ce
+  téléphone » dit si elles marchent et permet de les activer d'un geste.
+- **Les candidats reçoivent maintenant les notifications** des nouvelles de leur dossier, et seulement celles-là :
+  entretien proposé, rappel, dossier refusé ou mis en pause. Avant, ils ne pouvaient pas les recevoir du tout.
+- **Sur ordinateur, la page d'installation montre un code** à viser avec l'appareil photo du téléphone ; le lien reste
+  écrit dessous. Le candidat qui remplit son dossier sur ordinateur voit la ligne « Installer l'application sur votre
+  téléphone ».
 
 ## 2. Ce que je vous demande d'essayer
 
@@ -125,6 +136,10 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
    doit recevoir le courriel « Un remplacement se prépare », avec une phrase qui dit pourquoi il arrive par courriel et
    un bouton pour installer l'application. Un compte dont le téléphone reçoit les notifications ne doit rien recevoir
    par courriel.
+15. **Un candidat et son téléphone.** Sur votre ordinateur, ouvrez la page « Installer l'application » : visez le code
+   avec l'appareil photo de votre téléphone, la page doit s'ouvrir sur le téléphone. Puis, avec un compte de candidat
+   de test sur le téléphone, ouvrez le dossier : la question « Recevoir les notifications ? » doit apparaître une fois.
+   Activez-les, puis touchez « Recevoir une notification d'essai » dans le Compte : elle doit arriver.
 
 ## 3. La faille du remplacement : ce que j'ai fait
 
@@ -188,12 +203,9 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   l'école, chez deux enseignants. L'un est un Android, qui les reçoit. L'autre est le seul iPhone abonné : Apple a
   refusé ses trois derniers envois, tous partis avant la réparation de ce matin. La preuve viendra de la prochaine
   alerte envoyée à cet enseignant, ou de votre essai (geste 13). En attendant, il reçoit les courriels de secours.
-- **Installer l'application, la suite.** La page, les lignes sur les accueils et le lien dans les courriels sont en
-  place (point 1). Restent : un code à viser avec l'appareil photo du téléphone quand la page est ouverte sur un
-  ordinateur (sur iPhone, l'appareil photo ouvre Safari, le seul navigateur qui permet l'installation) ; une ligne
-  pour les candidats qui remplissent leur dossier sur ordinateur ; la question des notifications posée au bon moment
-  (première classe d'un enseignant, première classe d'un enfant) ; une ligne « notifications sur ce téléphone » dans
-  le Compte. Tout cela est en vérification.
+- **Installer l'application : tout est en place** (point 1). Ce qui n'a jamais été essayé sur un vrai téléphone :
+  les quatre gestes sur iPhone, le code à viser, et les mots exacts des réglages d'un iPhone récent. Vos gestes 13
+  et 15 le diront.
 - Les autres boutons : il en reste 26 qui ne montrent encore rien pendant qu'ils attendent, surtout dans la salle de
   cours (15) et chez les candidats (5). Ils seront repris un par un.
 - La page Compte, sur ordinateur, s'étale encore sur toute la largeur de l'écran ; la ville et le fuseau horaire se
