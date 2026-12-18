@@ -89,7 +89,7 @@ Ces cinq changements sont confiés à un agent dès qu'une place se libère (qua
 - Ce que lisent les candidats acceptés : une vérité courte, avec « Lire la suite ». Aucun entretien promis : on
   contacte une personne quand on a besoin d'elle, selon les inscriptions et la langue des classes.
 - Votre tableau de bord : retirer les informations montrées deux fois.
-- Les autres boutons : une centaine montrent encore rien pendant qu'ils attendent. Ils seront repris un par un.
+- Les autres boutons : une centaine ne montrent encore rien pendant qu'ils attendent. Ils seront repris un par un.
 - Les pages Profil et Réglages : complètes, sans doublons. Changer l'adresse de connexion demandera une confirmation
   par courriel.
 
