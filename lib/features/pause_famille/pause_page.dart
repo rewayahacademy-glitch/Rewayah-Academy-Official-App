@@ -13,6 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/calendrier/libelles_calendrier.dart';
 import '../../core/calendrier/port_calendrier.dart';
+import '../../core/fluidite/action_anticipee.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -49,6 +51,10 @@ class _PausePageEtat extends ConsumerState<PausePage> {
   bool _envoi = false;
   String? _erreur;
   String? _confirmation;
+
+  /// La pause dont l'annulation attend le serveur (H11-SUITE) : son lien
+  /// montre l'anneau et ne se presse plus ; aucune autre annulation ne part.
+  String? _annulation;
 
   String? get _eleve {
     if (widget.eleveId != null) return widget.eleveId;
@@ -103,32 +109,42 @@ class _PausePageEtat extends ConsumerState<PausePage> {
     }
   }
 
+  /// H11-SUITE (annuler une pause : geste qui change l'objet, attendu) : le
+  /// lien montre l'anneau jusqu'a la relecture de la liste, ou la pause se
+  /// lit « Annulée » et son lien disparait. Un refus ou un echec est dit par
+  /// l'avis en haut de l'ecran (regle 4), meme si la page est fermee, avec la
+  /// cause vraie ; le lien revient tel quel.
   Future<void> _annuler(PauseEleve pause, LecturePauses lecture) async {
     final PortPauses? port = ref.read(portPausesProvider);
     final String? eleve = _eleve;
-    if (port == null || eleve == null) return;
+    if (port == null || eleve == null || _annulation != null) return;
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
     setState(() {
+      _annulation = pause.id;
       _erreur = null;
       _confirmation = null;
     });
     try {
       await port.annuler(pause.id);
       ref.invalidate(lecturePausesProvider(eleve));
+      // L'anneau reste jusqu'a la relecture : le lien ne revient pas actif
+      // le temps que la pause se lise annulee.
+      try {
+        await ref.read(lecturePausesProvider(eleve).future);
+      } on Object {
+        // La relecture a son propre etat d'echec (BlocAsynchrone).
+      }
     } on PauseRefusee catch (r) {
-      if (mounted) {
-        setState(
-          () => _erreur = messageRefusDemandePause(
-            r.motif,
-            preavisJours: lecture.regle.preavisJours,
-          ),
-        );
-      }
-    } on Object {
-      if (mounted) {
-        setState(
-          () => _erreur = messageRefusDemandePause(MotifRefusPause.inconnu),
-        );
-      }
+      avis.echec(
+        messageRefusDemandePause(
+          r.motif,
+          preavisJours: lecture.regle.preavisJours,
+        ),
+      );
+    } on Object catch (e) {
+      avis.echec(phraseChangementNonConfirme(e));
+    } finally {
+      if (mounted) setState(() => _annulation = null);
     }
   }
 
@@ -215,6 +231,7 @@ class _PausePageEtat extends ConsumerState<PausePage> {
             key: ValueKey<String>('pause-annuler-${p.id}'),
             libelle: t.pause.annuler(mois: moisEnMots(p.debut)),
             alignerEnDebut: true,
+            enCours: _annulation == p.id,
             onPress: () => _annuler(p, l),
           ),
         ),
