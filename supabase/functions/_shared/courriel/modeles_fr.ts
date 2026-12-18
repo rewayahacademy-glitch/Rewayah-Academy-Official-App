@@ -496,8 +496,10 @@ export const MODELES: Record<string, Fabrique> = {
       'La séance vous est confiée en remplacement : entrez dans la salle maintenant, la classe vous attend.',
       'Voir ma journée', '/enseignant/journee')
     : d.portee === 'remplacant'
+      // H25 (18/12/2026) : le jour et l'heure de la seance chez lui, quand le serveur les donne.
       ? avis(d, 'Une séance vous est confiée', 'Une séance vous est confiée',
-        'Une séance vous est confiée en remplacement. Retrouvez-la dans votre journée.',
+        (quandSeance(d) ? `Une séance vous est confiée en remplacement, le ${quandSeance(d)}.`
+          : 'Une séance vous est confiée en remplacement.') + ' Retrouvez-la dans votre journée.',
         'Voir ma journée', '/enseignant/journee')
       : avis(d, 'Le remplacement est attribué', 'Le remplacement est attribué',
         'Le remplacement de cours a été attribué.',

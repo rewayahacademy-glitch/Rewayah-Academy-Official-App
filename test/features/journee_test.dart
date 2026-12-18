@@ -1,5 +1,7 @@
 // ENS-02 Aujourd'hui (EN-2) : carte « Prochaine seance » (E11), « Ma
 // journee », « A terminer » (K-45), « Alertes utiles », une ou deux colonnes.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -426,6 +428,223 @@ void main() {
           expect(tester.takeException(), isNull);
           debugPrint('PNG ${await capturer(tester, nom)}');
         });
+      }
+    }
+  });
+
+  // H25 (18/12/2026) : l'absence du titulaire, la verite avant et apres le
+  // geste. Apres un rechargement, la carte lit l'etat que le serveur a ecrit
+  // sur la seance (`absence_etat`) ; avant le geste, la phrase sous « Signaler
+  // mon absence » dit ce qui va vraiment se passer.
+  group('H25 : l absence, la verite avant et apres le geste', () {
+    Future<void> monter(
+      WidgetTester tester, {
+      EtatAbsence? absenceServeur,
+      LectureSansEleve? lecture,
+      bool attendre = true,
+    }) async {
+      _fenetre(tester, const Size(390, 2400));
+      await tester.pumpWidget(
+        _hoteCarte(
+          luminosite: Brightness.light,
+          echelleTexte: 1,
+          surcharges: <Override>[
+            ..._surcharges(
+              enseignant: FauxServiceEnseignant()
+                ..groupesRendus = DonneesEnseignantDemo.groupes()
+                ..seancesRendues = <SeanceEnseignant>[
+                  _anNourAbsence(absenceServeur),
+                ],
+            ),
+            declarationAbsenceProvider.overrideWithValue(
+              const _DeclarationSansReponse(),
+            ),
+            if (lecture != null)
+              lectureSansEleveProvider.overrideWithValue(lecture),
+          ],
+        ),
+      );
+      if (attendre) await tester.pumpAndSettle();
+    }
+
+    final Finder declarer = find.byKey(
+      const ValueKey<String>('journee-declarer-absence'),
+    );
+    final Finder contexte = find.byKey(
+      const ValueKey<String>('journee-absence-contexte'),
+    );
+    final Finder contexteSansEleve = find.byKey(
+      const ValueKey<String>('journee-absence-contexte-sans-eleve'),
+    );
+
+    testWidgets('apres un rechargement, la carte garde « sans remplacement »', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester, absenceServeur: EtatAbsence.sansEleve);
+      expect(
+        find.text(t.enseignant.journee.absence.etats.sansEleve),
+        findsWidgets,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('journee-absence-sans-eleve')),
+        findsOneWidget,
+      );
+      // L'absence est deja ecrite : plus de geste, plus de phrase d'avant.
+      expect(declarer, findsNothing);
+      expect(contexte, findsNothing);
+      expect(contexteSansEleve, findsNothing);
+      expect(find.text("Recherche d'un remplaçant"), findsNothing);
+    });
+
+    testWidgets('apres un rechargement, « Absence enregistree » reste', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester, absenceServeur: EtatAbsence.enregistree);
+      expect(
+        find.text(t.enseignant.journee.absence.etats.enregistree),
+        findsWidgets,
+      );
+      expect(declarer, findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('journee-absence-sans-eleve')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('avant le geste, sans eleve : aucune recherche promise', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester, lecture: const _LectureSansEleve(true));
+      expect(declarer, findsOneWidget);
+      expect(contexteSansEleve, findsOneWidget);
+      expect(
+        find.text(t.enseignant.journee.absence.ouvrirContexteSansEleve),
+        findsOneWidget,
+      );
+      expect(contexte, findsNothing);
+      expect(
+        find.text(t.enseignant.journee.absence.ouvrirContexte),
+        findsNothing,
+      );
+    });
+
+    testWidgets('avant le geste, des eleves peuvent entrer : la recherche', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester, lecture: const _LectureSansEleve(false));
+      expect(declarer, findsOneWidget);
+      expect(
+        find.text(t.enseignant.journee.absence.ouvrirContexte),
+        findsOneWidget,
+      );
+      expect(contexteSansEleve, findsNothing);
+    });
+
+    testWidgets('pendant la lecture, aucune suite dite', (
+      WidgetTester tester,
+    ) async {
+      final Completer<bool?> reponse = Completer<bool?>();
+      await monter(
+        tester,
+        lecture: _LectureSansEleve.attendue(reponse.future),
+        attendre: false,
+      );
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(declarer, findsOneWidget);
+      expect(contexte, findsNothing);
+      expect(contexteSansEleve, findsNothing);
+      reponse.complete(true);
+      await tester.pumpAndSettle();
+      expect(contexteSansEleve, findsOneWidget);
+    });
+
+    testWidgets('le serveur ne repond pas : la phrase d avant', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester, lecture: const _LectureSansEleve(null));
+      expect(contexte, findsOneWidget);
+      expect(contexteSansEleve, findsNothing);
+    });
+
+    test('la vue porte l etat de l absence, mot pour mot', () {
+      SeanceEnseignant lu(Object? etat) =>
+          SeanceEnseignant.depuisJson(<String, dynamic>{
+            'session_id': 's-h25',
+            'started_at': '2026-12-20T16:00:00Z',
+            'ended_at': '2026-12-20T16:45:00Z',
+            'status': 'planned',
+            'nb_participants': 2,
+            'cahier_depose': false,
+            'absence_etat': etat,
+          });
+      expect(lu('sans_eleve').absence, EtatAbsence.sansEleve);
+      expect(lu('enregistree').absence, EtatAbsence.enregistree);
+      expect(lu('remplacant_confirme').absence, EtatAbsence.remplacantConfirme);
+      expect(lu(null).absence, isNull);
+      expect(lu('inconnu').absence, isNull);
+    });
+  });
+
+  // H25, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/h25-remplacement-suite
+  // flutter test --no-pub test/features/journee_test.dart --plain-name 'H25 captures'
+  group('H25 captures', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+    for (final (String cas, EtatAbsence? absence, LectureSansEleve? lecture)
+        in <(String, EtatAbsence?, LectureSansEleve?)>[
+          ('avant-geste-sans-eleve', null, const _LectureSansEleve(true)),
+          ('apres-rechargement-sans-eleve', EtatAbsence.sansEleve, null),
+        ]) {
+      for (final Size taille in <Size>[
+        const Size(1280, 1000),
+        const Size(1440, 1000),
+      ]) {
+        for (final AppLocale langue in <AppLocale>[
+          AppLocale.fr,
+          AppLocale.ar,
+        ]) {
+          final String nom =
+              'journee_${cas}_${taille.width.toInt()}_${langue.languageCode}';
+          testWidgets(nom, (WidgetTester tester) async {
+            await tester.runAsync(() => LocaleSettings.setLocale(langue));
+            fixerVueCapture(tester, taille, 1);
+            addTearDown(tester.view.reset);
+            await tester.pumpWidget(
+              hoteCapture(
+                const JourneePage(),
+                surcharges: <Override>[
+                  ..._surcharges(
+                    enseignant: FauxServiceEnseignant()
+                      ..groupesRendus = DonneesEnseignantDemo.groupes()
+                      ..seancesRendues = <SeanceEnseignant>[
+                        _anNourAbsence(absence),
+                      ],
+                  ),
+                  declarationAbsenceProvider.overrideWithValue(
+                    const _DeclarationSansReponse(),
+                  ),
+                  if (lecture != null)
+                    lectureSansEleveProvider.overrideWithValue(lecture),
+                ],
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(
+              find.byKey(
+                ValueKey<String>(
+                  absence == null
+                      ? 'journee-absence-contexte-sans-eleve'
+                      : 'journee-absence-sans-eleve',
+                ),
+              ),
+              findsOneWidget,
+            );
+            expect(tester.takeException(), isNull);
+            debugPrint('PNG ${await capturer(tester, nom)}');
+          });
+        }
       }
     }
   });
@@ -2762,4 +2981,44 @@ class _CahiersEnPanne extends FauxServiceEnseignant {
   @override
   Future<List<CahierEnRetard>> cahiersEnRetard() async =>
       throw StateError('lecture des cahiers en retard impossible');
+}
+
+/// H25 : la seance d'An-Nour, avec l'etat d'absence que la vue porte.
+SeanceEnseignant _anNourAbsence(EtatAbsence? absence) {
+  final SeanceEnseignant base = _anNour();
+  return SeanceEnseignant(
+    id: base.id,
+    debut: base.debut,
+    fin: base.fin,
+    statut: base.statut,
+    nbParticipants: base.nbParticipants,
+    cahierDepose: base.cahierDepose,
+    groupeId: base.groupeId,
+    groupeLibelle: base.groupeLibelle,
+    absence: absence,
+  );
+}
+
+/// H25 : une declaration qui ne repond jamais d'un etat (le geste n'est pas
+/// touche ici ; sa presence fait seulement paraitre « Signaler mon absence »).
+class _DeclarationSansReponse implements DeclarationAbsence {
+  const _DeclarationSansReponse();
+
+  @override
+  Future<EtatAbsence?> declarer(String seanceId) async => null;
+}
+
+/// H25 : ce que le serveur dit avant le geste (un eleve peut-il entrer ?).
+class _LectureSansEleve implements LectureSansEleve {
+  const _LectureSansEleve(this._rendu) : _attendue = null;
+
+  const _LectureSansEleve.attendue(Future<bool?> reponse)
+    : _rendu = null,
+      _attendue = reponse;
+
+  final bool? _rendu;
+  final Future<bool?>? _attendue;
+
+  @override
+  Future<bool?> sansEleve(String seanceId) async => _attendue ?? _rendu;
 }

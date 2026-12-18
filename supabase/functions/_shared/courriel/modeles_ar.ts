@@ -435,7 +435,9 @@ const MODELES: Record<string, Fabrique> = {
       'عرض يومي', '/enseignant/journee')
     : d.portee === 'remplacant'
       ? avis(d, 'أُسندت إليكم حصة', 'أُسندت إليكم حصة',
-        'أُسندت إليكم حصة تعويض. تجدونها في يومكم.',
+        (quandSeance(d, PRECISIONS_AR.locale, PRECISIONS_AR.a)
+          ? `أُسندت إليكم حصة تعويض يوم ${quandSeance(d, PRECISIONS_AR.locale, PRECISIONS_AR.a)}.`
+          : 'أُسندت إليكم حصة تعويض.') + ' تجدونها في يومكم.',
         'عرض يومي', '/enseignant/journee')
       : avis(d, 'أُسند التعويض', 'أُسند التعويض',
         'أُسند تعويض الحصة.',

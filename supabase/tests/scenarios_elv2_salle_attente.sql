@@ -302,7 +302,8 @@ SELECT pg_temp.vrai(
   AND (SELECT pg_catalog.array_agg(a.attname::text ORDER BY a.attnum DESC)
          FROM pg_catalog.pg_attribute a
         WHERE a.attrelid = 'public.mes_seances_enseignant_v'::pg_catalog.regclass AND a.attnum > 0
-          AND NOT a.attisdropped)[1:2]
+          -- H25 (20261220700000) ajoute ensuite l'etat de l'absence du titulaire.
+          AND NOT a.attisdropped AND a.attname <> 'absence_etat')[1:2]
     = ARRAY['motif_annulation_code', 'motif_annulation'],
   'C. les deux colonnes sont en derniere position des deux vues');
 

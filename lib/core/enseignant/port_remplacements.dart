@@ -101,6 +101,10 @@ enum ResultatPriseRemplacement {
   /// Refus du serveur : l'enseignant ne peut pas prendre ce cours, le sien
   /// par exemple (`RemplacantIncompatible`).
   incompatible,
+
+  /// H25 : refus du serveur, aucun eleve ne peut entrer dans la seance
+  /// (`RemplacementSansEleve`) : elle n'est plus a remplacer.
+  sansEleve,
 }
 
 /// Le port du tableau commun des remplacements.
