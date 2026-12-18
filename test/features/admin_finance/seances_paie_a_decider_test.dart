@@ -11,6 +11,7 @@ import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/admin_finance/seances_paie_a_decider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
@@ -33,12 +34,35 @@ SeancePaie _octobre() => SeancePaie(
   elevesPresents: 2,
   elevesInscrits: 3,
   tarifAujourdhui: TarifAujourdhui(
-    politique: 'v2.3.0',
-    montant: _usd(317),
-    taux: _usd(190),
+    politique: 'v2.2.0',
+    montant: _usd(332),
+    taux: _usd(199),
     presents: 2,
     minutes: 50,
   ),
+  montantMax: _usd(10000),
+);
+
+/// Une seance deja payee (250) dont une ligne de la file est restee
+/// ouverte : le serveur la dit « payee » et propose de la relire.
+SeancePaie _payeeOuverte() => SeancePaie(
+  seanceId: 's2',
+  debut: DateTime.utc(2026, 10, 25, 16),
+  etat: EtatSeancePaie.payee,
+  devise: 'USD',
+  classe: 'Al-Huda',
+  enseignant: 'Enseignante Demo',
+  cause: CauseSeancePaie.dejaPayee,
+  geste: GesteSeancePaie.reprendre,
+  decision: DecisionSeancePaie(
+    montant: _usd(250),
+    motif: 'Ancienne politique',
+    par: 'Direction Demo',
+    le: DateTime.utc(2026, 12, 18, 8),
+  ),
+  montant: _usd(250),
+  payeeLe: DateTime.utc(2026, 12, 18, 8),
+  montantMax: _usd(10000),
 );
 
 /// Une seance dont la presence de l'enseignant n'est pas mesuree : le
@@ -138,9 +162,33 @@ class _File implements PortReglagesPaie {
     );
   }
 
+  final List<String> reprises = <String>[];
+
   @override
-  Future<SeancePaie> reprendreSeance(String seanceId) async =>
-      seances.firstWhere((SeancePaie x) => x.seanceId == seanceId);
+  Future<SeancePaie> reprendreSeance(String seanceId) async {
+    reprises.add(seanceId);
+    final SeancePaie s = seances.firstWhere(
+      (SeancePaie x) => x.seanceId == seanceId,
+    );
+    if (s.cause != CauseSeancePaie.dejaPayee) return s;
+    // Le serveur ferme la ligne restee ouverte sans rien decider.
+    seances.remove(s);
+    return SeancePaie(
+      seanceId: s.seanceId,
+      debut: s.debut,
+      etat: EtatSeancePaie.payee,
+      devise: s.devise,
+      classe: s.classe,
+      enseignant: s.enseignant,
+      decision: s.decision,
+      montant: s.montant,
+      payeeLe: s.payeeLe,
+      traiteLe: DateTime.utc(2026, 12, 18, 9, 30),
+      traitePar: 'Direction Demo',
+      traiteMotif: 'Déjà payée le 18/12/2026 : aucune décision écrite.',
+      dejaPayee: true,
+    );
+  }
 
   @override
   Future<ReglagesPaie> lire() =>
@@ -247,8 +295,10 @@ void main() {
       final Text tarif = tester.widget<Text>(
         find.byKey(const ValueKey<String>('seance-paie-tarif-s1')),
       );
-      expect(tarif.data, contains("Au tarif d'aujourd'hui"));
-      expect(tarif.data, contains(formaterMontant(_usd(317))));
+      expect(tarif.data, contains("Au tarif de paie en vigueur aujourd'hui"));
+      // La politique employee est nommee (Q13, 18/12/2026).
+      expect(tarif.data, contains('v2.2.0'));
+      expect(tarif.data, contains(formaterMontant(_usd(332))));
       expect(tarif.data, contains("Rien n'est appliqué sans votre décision"));
       expect(
         find.text(
@@ -372,6 +422,146 @@ void main() {
     });
   });
 
+  group('plafond du montant tape (correctif du 18/12/2026)', () {
+    Future<void> saisir(WidgetTester tester, String montant) async {
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(FeuilleSeancesPaie.cleMontant),
+          matching: find.byType(EditableText),
+        ),
+        montant,
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(FeuilleSeancesPaie.cleMotif),
+          matching: find.byType(EditableText),
+        ),
+        'Ancienne politique',
+      );
+      await tester.tap(find.byKey(FeuilleSeancesPaie.cleConfirmer));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('l aide dit le plafond ; au-dessus, rien ne part et la '
+        'phrase dit le plafond', (WidgetTester tester) async {
+      final _File port = _File();
+      await _monter(tester, port);
+      await _ouvrir(tester);
+      await tester.tap(find.byKey(FeuilleSeancesPaie.cleGeste('s1')));
+      await tester.pumpAndSettle();
+      final String max = formaterMontant(_usd(10000));
+      expect(find.text(r.montantAidePlafond(max: max)), findsOneWidget);
+      await saisir(tester, '100,01');
+      expect(find.text(r.erreurPlafond(max: max)), findsOneWidget);
+      expect(port.montants, isEmpty);
+      // Au plafond exactement : la decision part.
+      await saisir(tester, '100');
+      expect(port.montants.single.mineur, 10000);
+    });
+
+    testWidgets('le refus du serveur pour le plafond, et pour un plafond '
+        'absent, se disent', (WidgetTester tester) async {
+      await _monter(tester, _File(refus: RefusSeancePaie.plafond));
+      await _ouvrir(tester);
+      await tester.tap(find.byKey(FeuilleSeancesPaie.cleGeste('s1')));
+      await tester.pumpAndSettle();
+      await saisir(tester, '12');
+      expect(
+        find.text(r.erreurPlafond(max: formaterMontant(_usd(10000)))),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('un plafond absent : la phrase dit quoi regler', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, _File(refus: RefusSeancePaie.plafondAbsent));
+      await _ouvrir(tester);
+      await tester.tap(find.byKey(FeuilleSeancesPaie.cleGeste('s1')));
+      await tester.pumpAndSettle();
+      await saisir(tester, '12');
+      expect(find.text(r.erreurPlafondAbsent), findsOneWidget);
+      expect(find.text('Ancienne politique'), findsOneWidget);
+    });
+
+    test('le serveur : plafond et plafond absent avant « montant »', () async {
+      Future<RefusSeancePaie?> refus(String message) async {
+        final ReglagesPaieSupabase a = ReglagesPaieSupabase.avecAppel(
+          (String f, Map<String, dynamic>? p) async =>
+              throw PostgrestException(message: message, code: '22023'),
+        );
+        try {
+          await a.fixerMontantSeance(
+            seanceId: 's1',
+            montantMineur: 1,
+            motif: 'motif',
+          );
+        } on SeancePaieRefusee catch (e) {
+          return e.raison;
+        }
+        return null;
+      }
+
+      expect(
+        await refus(
+          "montant_au_dessus_du_plafond : 10001 depasse le plafond d'une "
+          "seance, 10000 (unite mineure) ; aucun montant n'est ecrit",
+        ),
+        RefusSeancePaie.plafond,
+      );
+      expect(
+        await refus(
+          "plafond_absent : le plafond d'une seance est absent ; aucun "
+          "montant n'est ecrit",
+        ),
+        RefusSeancePaie.plafondAbsent,
+      );
+      expect(await refus('montant_invalide'), RefusSeancePaie.montant);
+      expect(
+        await refus('seance_deja_payee : la paie est deja ecrite'),
+        RefusSeancePaie.dejaReglee,
+      );
+    });
+  });
+
+  group(
+    'seance deja payee, ligne restee ouverte (correctif du 18/12/2026)',
+    () {
+      testWidgets('elle dit « payee » et propose de la relire ; la relire '
+          'ferme la ligne sans rien decider, et le dit', (
+        WidgetTester tester,
+      ) async {
+        final _File port = _File(seances: <SeancePaie>[_payeeOuverte()]);
+        await _monter(tester, port);
+        await _ouvrir(tester);
+        final Text avant = tester.widget<Text>(
+          find.byKey(FeuilleSeancesPaie.cleVerite('s2')),
+        );
+        expect(avant.data, startsWith('Payée '));
+        expect(avant.data, contains(formaterMontant(_usd(250))));
+        expect(find.text(causeSeancePaie(_payeeOuverte())), findsOneWidget);
+        expect(find.text(r.geste.relireDejaPayee), findsOneWidget);
+        // Aucun champ de montant : une seance payee ne se decide plus.
+        await tester.tap(find.byKey(FeuilleSeancesPaie.cleGeste('s2')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(FeuilleSeancesPaie.cleMontant), findsNothing);
+        expect(find.text(r.reprendreDejaPayee), findsOneWidget);
+        expect(find.text(r.confirmerDejaPayee), findsOneWidget);
+        verifierUnSeulBoutonPlein(tester);
+        await tester.tap(find.byKey(FeuilleSeancesPaie.cleConfirmer));
+        await tester.pumpAndSettle();
+        expect(port.reprises, <String>['s2']);
+        expect(port.montants, isEmpty);
+        final Text apres = tester.widget<Text>(
+          find.byKey(FeuilleSeancesPaie.cleVerite('s2')),
+        );
+        expect(apres.data, startsWith('Déjà payée '));
+        expect(apres.data, contains(formaterMontant(_usd(250))));
+        expect(find.byKey(FeuilleSeancesPaie.cleGeste('s2')), findsNothing);
+      });
+    },
+  );
+
   group('decodage', () {
     test('la file et une seance telles que le serveur les rend', () {
       final SeancesPaieADecider f = ReglagesPaieSupabase.decoderFile(
@@ -398,9 +588,9 @@ void main() {
               'fenetreMinutes': 60,
               'montantDuree': null,
               'tarifAujourdhui': <String, Object?>{
-                'politique': 'v2.3.0',
-                'montant': <String, Object?>{'mineur': 317, 'devise': 'USD'},
-                'taux': <String, Object?>{'mineur': 190, 'devise': 'USD'},
+                'politique': 'v2.2.0',
+                'montant': <String, Object?>{'mineur': 332, 'devise': 'USD'},
+                'taux': <String, Object?>{'mineur': 199, 'devise': 'USD'},
                 'presents': 2,
                 'minutes': 50,
               },
@@ -419,8 +609,31 @@ void main() {
       expect(s.cause, CauseSeancePaie.politiqueSansTaux);
       expect(s.geste, GesteSeancePaie.fixerMontant);
       expect(s.etat, EtatSeancePaie.enFile);
-      expect(s.tarifAujourdhui!.montant, _usd(317));
+      expect(s.tarifAujourdhui!.montant, _usd(332));
       expect(s.traiteSysteme, isFalse);
+      // Sans les cles du correctif : aucun plafond, ni date de paie.
+      expect(s.montantMax, isNull);
+      expect(s.payeeLe, isNull);
+      expect(s.dejaPayee, isFalse);
+      final SeancePaie payee = ReglagesPaieSupabase.decoderSeance(
+        <String, Object?>{
+          'seanceId': 's2',
+          'debut': '2026-10-25T16:00:00+00:00',
+          'devise': 'USD',
+          'etat': 'payee',
+          'cause': 'deja_payee',
+          'geste': 'reprendre',
+          'montant': <String, Object?>{'mineur': 250, 'devise': 'USD'},
+          'payeeLe': '2026-12-18T08:00:00+00:00',
+          'montantMax': <String, Object?>{'mineur': 10000, 'devise': 'USD'},
+          'dejaPayee': true,
+        },
+      );
+      expect(payee.cause, CauseSeancePaie.dejaPayee);
+      expect(payee.geste, GesteSeancePaie.reprendre);
+      expect(payee.montantMax, _usd(10000));
+      expect(payee.payeeLe!.toUtc(), DateTime.utc(2026, 12, 18, 8));
+      expect(payee.dejaPayee, isTrue);
       expect(
         () => ReglagesPaieSupabase.decoderSeance(<String, Object?>{
           'seanceId': 's1',

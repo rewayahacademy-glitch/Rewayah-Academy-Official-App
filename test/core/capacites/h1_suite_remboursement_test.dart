@@ -92,6 +92,22 @@ void main() {
         DateTime.utc(2026, 12, 10, 9),
       );
       expect(remboursementJson(_remb('echec'))!.etat, EtatRemboursement.echec);
+      // « Envoye » sans date d'envoi connue : aucune date, jamais celle de la
+      // demande (correctif de la relecture du 18/12/2026).
+      final RemboursementPaiement sansEnvoi = remboursementJson(
+        <String, Object?>{..._remb('envoye'), 'envoyeLe': null},
+      )!;
+      expect(sansEnvoi.demandeLe, isNotNull);
+      expect(sansEnvoi.jour, isNull);
+      expect(
+        phraseRemboursement(sansEnvoi),
+        phraseRemboursement(
+          const RemboursementPaiement(
+            etat: EtatRemboursement.envoye,
+            montant: Montant(4000, 'USD'),
+          ),
+        ),
+      );
       expect(() => remboursementJson(_remb('recu')), throwsFormatException);
       expect(
         () => remboursementJson(<String, Object?>{'etat': 'envoye'}),

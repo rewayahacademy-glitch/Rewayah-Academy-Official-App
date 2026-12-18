@@ -55,8 +55,20 @@ $preflight$;
 -- 1. L'etat du remboursement d'une entree de paiement (credit)
 -- ---------------------------------------------------------------------------
 -- Une entree « credit » porte la commande (reference_id) et l'eleve
--- (beneficiaire_id) ; la demande de la direction vise le meme couple. La plus
--- recente decide (un echec suivi d'une nouvelle demande dit la nouvelle).
+-- (beneficiaire_id) ; les demandes de la direction et les faits de
+-- remboursement visent le meme couple. Ordre de verite (l'argent parti n'est
+-- jamais cache par un echec) :
+--   1. une demande en cours (`confirmee` : « demande » ; `envoyee` :
+--      « envoye »), la plus recente ;
+--   2. sinon, un fait de remboursement : charge.refunded ecrit
+--      (remboursements_paiement, origine 'remboursement'), ou une demande
+--      `remboursee` : « envoye » ;
+--   3. sinon seulement, une demande en `echec` : « echec ».
+-- Les dates : aucune colonne ne garde le passage a `envoyee` (maj_le change a
+-- chaque reponse de Stripe, puis a l'arrivee de charge.refunded) ; « envoye »
+-- porte donc la date du fait ecrit par charge.refunded
+-- (remboursements_paiement.cree_le, qui ne change plus), sinon aucune date.
+-- L'echec porte maj_le, pose une fois au passage de `confirmee` a `echec`.
 CREATE OR REPLACE FUNCTION private.h1s_remboursement_json(p_entree bigint)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -68,6 +80,7 @@ DECLARE
   e public.wallet_entries;
   d public.remboursements_demandes;
   v_montant bigint;
+  v_premier timestamptz;
   v_le timestamptz;
 BEGIN
   SELECT w.* INTO e FROM public.wallet_entries w WHERE w.id = p_entree;
@@ -75,30 +88,74 @@ BEGIN
      OR e.reference_id IS NULL OR e.beneficiaire_id IS NULL THEN
     RETURN NULL;
   END IF;
+
+  -- 1. Une demande en cours, la plus recente.
   SELECT r.* INTO d FROM public.remboursements_demandes r
    WHERE r.commande_id = e.reference_id AND r.profile_id = e.beneficiaire_id
+     AND r.etat IN ('confirmee', 'envoyee')
    ORDER BY r.demande_le DESC, r.id DESC
    LIMIT 1;
   IF d.id IS NOT NULL THEN
+    IF d.etat = 'envoyee' THEN
+      -- Le premier fait de remboursement ecrit depuis cette demande.
+      SELECT min(rp.cree_le) INTO v_le
+        FROM public.remboursements_paiement rp
+       WHERE rp.commande_id = e.reference_id AND rp.profile_id = e.beneficiaire_id
+         AND rp.origine = 'remboursement' AND rp.cree_le >= d.demande_le;
+    END IF;
     RETURN pg_catalog.jsonb_build_object(
-      'etat', CASE d.etat WHEN 'confirmee' THEN 'demande' WHEN 'echec' THEN 'echec' ELSE 'envoye' END,
+      'etat', CASE d.etat WHEN 'confirmee' THEN 'demande' ELSE 'envoye' END,
       'montant', private.bf1_montant(d.montant_mineur, d.devise),
       'demandeLe', d.demande_le,
-      'envoyeLe', CASE WHEN d.etat IN ('envoyee', 'remboursee') THEN d.maj_le END,
-      'echecLe', CASE WHEN d.etat = 'echec' THEN d.maj_le END);
+      'envoyeLe', v_le,
+      'echecLe', NULL);
   END IF;
-  -- Rembourse hors de l'application : seul charge.refunded l'a ecrit.
-  SELECT sum(rp.montant_mineur), max(rp.cree_le) INTO v_montant, v_le
+
+  -- 2. Un fait de remboursement : l'argent est parti.
+  SELECT sum(rp.montant_mineur), min(rp.cree_le), max(rp.cree_le) INTO v_montant, v_premier, v_le
     FROM public.remboursements_paiement rp
    WHERE rp.commande_id = e.reference_id AND rp.profile_id = e.beneficiaire_id
      AND rp.origine = 'remboursement';
+  SELECT r.* INTO d FROM public.remboursements_demandes r
+   WHERE r.commande_id = e.reference_id AND r.profile_id = e.beneficiaire_id
+     AND r.etat = 'remboursee'
+   ORDER BY r.demande_le DESC, r.id DESC
+   LIMIT 1;
   IF v_montant IS NOT NULL THEN
     RETURN pg_catalog.jsonb_build_object(
       'etat', 'envoye',
       'montant', private.bf1_montant(v_montant, e.currency),
-      'demandeLe', NULL,
+      'demandeLe', CASE WHEN d.demande_le <= v_premier THEN d.demande_le END,
       'envoyeLe', v_le,
       'echecLe', NULL);
+  END IF;
+  IF d.id IS NOT NULL THEN
+    -- Soldee sans trace de charge.refunded lisible ici : l'argent est parti,
+    -- sans date stable.
+    SELECT sum(r.montant_mineur) INTO v_montant FROM public.remboursements_demandes r
+     WHERE r.commande_id = e.reference_id AND r.profile_id = e.beneficiaire_id
+       AND r.etat = 'remboursee';
+    RETURN pg_catalog.jsonb_build_object(
+      'etat', 'envoye',
+      'montant', private.bf1_montant(v_montant, d.devise),
+      'demandeLe', d.demande_le,
+      'envoyeLe', NULL,
+      'echecLe', NULL);
+  END IF;
+
+  -- 3. Un echec, seulement s'il n'existe rien d'autre.
+  SELECT r.* INTO d FROM public.remboursements_demandes r
+   WHERE r.commande_id = e.reference_id AND r.profile_id = e.beneficiaire_id
+     AND r.etat = 'echec'
+   ORDER BY r.demande_le DESC, r.id DESC
+   LIMIT 1;
+  IF d.id IS NOT NULL THEN
+    RETURN pg_catalog.jsonb_build_object(
+      'etat', 'echec',
+      'montant', private.bf1_montant(d.montant_mineur, d.devise),
+      'demandeLe', d.demande_le,
+      'envoyeLe', NULL,
+      'echecLe', d.maj_le);
   END IF;
   RETURN NULL;
 END;
@@ -113,7 +170,7 @@ BEGIN
 END;
 $agent_ro$;
 COMMENT ON FUNCTION private.h1s_remboursement_json(bigint) IS
-  'H1-SUITE : l''etat du remboursement d''une entree de paiement (credit), pour la famille : demande (la direction l''a lance), envoye (Stripe l''a accepte, ou charge.refunded), echec ; montant et dates. Null sans remboursement. Privee.';
+  'H1-SUITE : l''etat du remboursement d''une entree de paiement (credit), pour la famille : une demande en cours d''abord (demande, envoye), puis un fait de remboursement (envoye), puis seulement un echec ; montant et dates stables (envoye : remboursements_paiement.cree_le, sinon aucune). Null sans remboursement. Privee.';
 
 -- ---------------------------------------------------------------------------
 -- 2. La ligne « recharge » des mouvements

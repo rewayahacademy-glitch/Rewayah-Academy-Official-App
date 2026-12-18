@@ -146,7 +146,12 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
       );
     } on PostgrestException catch (e) {
       if (e.code == '22023') {
+        // Le plafond d'abord : ses phrases disent aussi « montant ».
         throw SeancePaieRefusee(switch (e.message) {
+          final String m when m.contains('plafond_absent') =>
+            RefusSeancePaie.plafondAbsent,
+          final String m when m.contains('montant_au_dessus_du_plafond') =>
+            RefusSeancePaie.plafond,
           final String m when m.contains('montant') => RefusSeancePaie.montant,
           final String m when m.contains('motif') => RefusSeancePaie.motif,
           final String m when m.contains('fenetre') => RefusSeancePaie.fenetre,
@@ -178,6 +183,7 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
     final Object? tarif = j['tarifAujourdhui'];
     final Object? decision = j['decision'];
     final Object? traiteLe = j['traiteLe'];
+    final Object? payeeLe = j['payeeLe'];
     return SeancePaie(
       seanceId: texteJson(j, 'seanceId'),
       debut: instantJson(j['debut'], 'debut'),
@@ -199,6 +205,7 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
         'duree_non_mesuree' => CauseSeancePaie.dureeNonMesuree,
         'reglage_duree_absent' => CauseSeancePaie.reglageDureeAbsent,
         'taux_change_absent' => CauseSeancePaie.tauxChangeAbsent,
+        'deja_payee' => CauseSeancePaie.dejaPayee,
         _ => CauseSeancePaie.autre,
       },
       geste: switch (j['geste']) {
@@ -222,6 +229,9 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
       traitePar: texteNullableJson(j, 'traitePar'),
       traiteSysteme: j['traiteSysteme'] != null,
       traiteMotif: texteNullableJson(j, 'traiteMotif'),
+      montantMax: montantNullableJson(j['montantMax'], 'montantMax'),
+      payeeLe: payeeLe == null ? null : instantJson(payeeLe, 'payeeLe'),
+      dejaPayee: j['dejaPayee'] == true,
     );
   }
 

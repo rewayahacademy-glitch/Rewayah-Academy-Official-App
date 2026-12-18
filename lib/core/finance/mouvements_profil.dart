@@ -92,17 +92,21 @@ class RemboursementPaiement {
   /// l'application (tableau de bord Stripe).
   final DateTime? demandeLe;
 
-  /// Quand Stripe l'a accepte.
+  /// Quand l'argent est parti : la date ou Stripe a confirme le
+  /// remboursement (`charge.refunded`), stable ensuite ; `null` tant qu'elle
+  /// n'est pas connue (aucune date stable du passage a « envoyee »).
   final DateTime? envoyeLe;
 
   /// Quand Stripe l'a refuse.
   final DateTime? echecLe;
 
-  /// Le jour qui va avec l'etat : celui de la demande, de l'envoi ou du refus.
+  /// Le jour qui va avec l'etat : celui de la demande, de l'envoi ou du refus,
+  /// jamais celui d'une autre marche (« envoye le » ne porte jamais la date
+  /// de la demande).
   DateTime? get jour => switch (etat) {
     EtatRemboursement.demande => demandeLe,
-    EtatRemboursement.envoye => envoyeLe ?? demandeLe,
-    EtatRemboursement.echec => echecLe ?? demandeLe,
+    EtatRemboursement.envoye => envoyeLe,
+    EtatRemboursement.echec => echecLe,
   };
 }
 

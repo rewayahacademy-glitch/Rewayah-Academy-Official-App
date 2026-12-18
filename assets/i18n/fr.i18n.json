@@ -7081,6 +7081,10 @@
         "premier": "le 1er",
         "bornesDebut": "Entre le 1er et le {max}, le dernier jour de versement.",
         "bornesFin": "Entre le {min}, le premier jour de versement, et le 28.",
+        "plafond": "Plafond d'un montant fixé pour une séance",
+        "plafondDetail": "Quand la paie d'une séance attend votre décision, le montant que vous fixez ne peut pas dépasser ce plafond. Il protège d'une faute de frappe.",
+        "bornesPlafond": "Entre {min} et {max}.",
+        "refusPlafond": "Ce plafond n'a pas été accepté : il va de {min} à {max}. Rien n'a changé : choisissez un autre montant.",
         "refus": "Ces jours n'ont pas été acceptés\u00a0: ils vont du 1er au 28, et le premier jour vient avant le dernier. Rien n'a changé\u00a0: choisissez d'autres jours."
       }
     },
@@ -8587,6 +8591,7 @@
           "dureeNonMesuree": "Séance du {date} : la présence de l'enseignant n'a pas été mesurée.",
           "reglageDureeAbsent": "Séance du {date} : un réglage de la paie manquait quand elle s'est terminée.",
           "tauxChangeAbsent": "Séance du {date} : le taux de change de sa devise manquait.",
+          "dejaPayee": "Séance du {date}, déjà payée : une ligne est restée ouverte dans cette liste. La relire la ferme, sans rien changer à sa paie.",
           "autre": "Séance du {date} : sa paie n'a pas pu être calculée."
         },
         "presents(param=n)": {
@@ -8596,32 +8601,39 @@
         "enseignantMesure": "Présence de l'enseignant mesurée : {minutes} min.",
         "enseignantNonMesure": "Présence de l'enseignant non mesurée.",
         "tarif(param=n)": {
-          "one": "Au tarif d'aujourd'hui, pour information seulement : {montant} ({taux} par élève présent et par heure, {n} élève, {minutes} min). Rien n'est appliqué sans votre décision.",
-          "other": "Au tarif d'aujourd'hui, pour information seulement : {montant} ({taux} par élève présent et par heure, {n} élèves, {minutes} min). Rien n'est appliqué sans votre décision."
+          "one": "Au tarif de paie en vigueur aujourd'hui (politique {politique}), pour information seulement : {montant} ({taux} par élève présent et par heure, {n} élève, {minutes} min). Rien n'est appliqué sans votre décision.",
+          "other": "Au tarif de paie en vigueur aujourd'hui (politique {politique}), pour information seulement : {montant} ({taux} par élève présent et par heure, {n} élèves, {minutes} min). Rien n'est appliqué sans votre décision."
         },
         "proposition": "Retenir la durée de la classe à son horaire, {minutes} min, donne {montant}.",
         "propositionSansMontant": "Retenir la durée de la classe à son horaire : {minutes} min.",
         "geste": {
           "fixerMontant": "Fixer le montant de cette séance",
           "retenirDuree": "Retenir la durée de la classe",
+          "relireDejaPayee": "Relire cette séance déjà payée",
           "reprendre": "Relancer le calcul de cette séance"
         },
         "retour": "Revenir aux séances à décider",
         "montant": "Montant de la paie en {devise}",
         "montantAide": "Saisi par vous, jamais proposé à votre place. Par exemple 12 ou 7,50.",
+        "montantAidePlafond": "Saisi par vous, jamais proposé à votre place. Par exemple 12 ou 7,50. Au plus {max} par séance, plafond fixé dans les réglages de la direction.",
         "motif": "Motif de la décision",
         "motifAide": "Écrit sur la séance avec votre nom et l'heure. 5 caractères au moins.",
         "retenirDetail": "La paie de cette séance est calculée sur {minutes} min, la durée de la classe à son horaire.",
         "reprendreDetail": "Le calcul de la paie est relancé. Si la cause demeure, la séance reste dans cette liste.",
+        "reprendreDejaPayee": "La paie de cette séance est déjà écrite. La relire ferme la ligne restée ouverte : rien n'est décidé, rien ne change à sa paie.",
         "confirmerMontant": "Payer {montant} pour cette séance",
         "confirmerSansMontant": "Payer cette séance",
         "confirmerDuree": "Retenir {minutes} min",
         "confirmerReprendre": "Relancer le calcul",
+        "confirmerDejaPayee": "Relire la séance",
         "attente": "Écriture de la décision…",
         "erreurMontant": "Saisissez un montant supérieur à zéro, par exemple 12 ou 7,50.",
         "erreurMotif": "Écrivez le motif de la décision, en 5 caractères au moins.",
         "erreurDejaReglee": "Cette séance n'attend plus de décision : elle vient d'être réglée. Revenez à la liste pour la relire.",
         "erreurFenetre": "La durée de la classe à son horaire est inconnue : choisissez plutôt de fixer le montant.",
+        "erreurPlafond": "Ce montant dépasse le plafond d'une séance, {max}, fixé dans les réglages de la direction. Rien n'est écrit : saisissez un montant plus petit, ou changez d'abord le plafond dans les réglages.",
+        "erreurPlafondSansMontant": "Ce montant dépasse le plafond d'une séance fixé dans les réglages de la direction. Rien n'est écrit : saisissez un montant plus petit, ou changez d'abord le plafond dans les réglages.",
+        "erreurPlafondAbsent": "Le plafond d'une séance n'est pas réglé : aucun montant ne peut être écrit. Réglez-le dans les réglages de la direction, rubrique « Paie des enseignants », puis revenez.",
         "erreurDroit": "Seule la direction décide de la paie d'une séance, avec la double vérification. Reconnectez-vous avec le compte de la direction.",
         "erreurEnvoi": "La décision n'est pas confirmée : la demande n'est peut-être pas parvenue jusqu'à Rewayah. Réessayez.",
         "verite": {
@@ -8630,6 +8642,8 @@
           "payeeDuree": "Payée {montant} : {minutes} min retenues par {par} le {date}.",
           "payee": "Payée {montant} : paie écrite le {date}.",
           "payeeSansDate": "Payée {montant}.",
+          "dejaPayee": "Déjà payée {montant} le {date} : rien n'a été décidé, la paie reste celle écrite ce jour-là.",
+          "dejaPayeeSansDate": "Déjà payée {montant} : rien n'a été décidé, la paie reste celle écrite.",
           "rienDu": "Rien n'est dû : aucun élève compté. Sortie de la liste le {date}.",
           "abandonnee": "Abandonnée le {date} : aucune paie.",
           "relancee": "Calcul relancé : la cause demeure, la séance attend toujours une décision."

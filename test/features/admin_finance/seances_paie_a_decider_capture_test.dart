@@ -58,6 +58,7 @@ class _Paie implements PortReglagesPaie {
         presents: 2,
         minutes: 50,
       ),
+      montantMax: _usd(10000),
     ),
     SeancePaie(
       seanceId: 's2',
@@ -79,6 +80,7 @@ class _Paie implements PortReglagesPaie {
         presents: 1,
         minutes: 43,
       ),
+      montantMax: _usd(10000),
     ),
     SeancePaie(
       seanceId: 's5',

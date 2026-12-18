@@ -23,6 +23,14 @@
 // (serveur d'avant le lot, personne hors finance : rien), hors ligne (la
 // lecture echoue et dit « Reessayer » ; un geste dit qu'il n'est pas confirme,
 // sans rien perdre de la saisie).
+//
+// Correctifs de la relecture (18/12/2026) : le montant tape a un plafond, le
+// reglage de la direction `paie.seance_montant_max_mineur` rendu par le
+// serveur avec chaque seance (l'aide le dit, la phrase de refus le dit, rien
+// n'est ecrit au-dessus) ; une seance deja payee dont une ligne est restee
+// ouverte dit « payee », et la relire ferme la ligne sans rien decider
+// (« Deja payee le ... », ecrit par le serveur). Le tarif d'aujourd'hui nomme
+// la politique employee.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -186,6 +194,7 @@ String causeSeancePaie(SeancePaie s) {
     CauseSeancePaie.dureeNonMesuree => c.dureeNonMesuree(date: date),
     CauseSeancePaie.reglageDureeAbsent => c.reglageDureeAbsent(date: date),
     CauseSeancePaie.tauxChangeAbsent => c.tauxChangeAbsent(date: date),
+    CauseSeancePaie.dejaPayee => c.dejaPayee(date: date),
     CauseSeancePaie.autre || null => c.autre(date: date),
   };
 }
@@ -204,6 +213,13 @@ String? veriteSeancePaie(SeancePaie s) {
       final Montant? montant = s.montant ?? s.decision?.montant;
       if (montant == null) return null;
       final String m = formaterMontant(montant);
+      // Un geste arrive sur une seance deja payee : rien n'a ete decide.
+      if (s.dejaPayee) {
+        final DateTime? payee = s.payeeLe;
+        return payee == null
+            ? v.dejaPayeeSansDate(montant: m)
+            : v.dejaPayee(montant: m, date: quandSeancePaie(payee));
+      }
       if (le == null) return v.payeeSansDate(montant: m);
       final String date = quandSeancePaie(le);
       final DecisionSeancePaie? d = s.decision;
@@ -317,12 +333,21 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
         final int? mineur = mineurDepuisSaisie(_montant.text, s.devise);
         final String motif = _motif.text.trim();
         final bool motifLisible = motif.length >= 5 && motif.length <= 500;
+        // Le plafond rendu par le serveur : au-dessus, rien ne part (le
+        // serveur refuserait de meme).
+        final Montant? max = s.montantMax;
+        final bool auDessus =
+            mineur != null && max != null && mineur > max.mineur;
         setState(() {
-          _erreurMontant = mineur == null ? r.erreurMontant : null;
+          _erreurMontant = mineur == null
+              ? r.erreurMontant
+              : auDessus
+              ? r.erreurPlafond(max: formaterMontant(max))
+              : null;
           _erreurMotif = motifLisible ? null : r.erreurMotif;
           _erreurEnvoi = null;
         });
-        if (mineur == null || !motifLisible) return;
+        if (mineur == null || auDessus || !motifLisible) return;
         geste = () => port.fixerMontantSeance(
           seanceId: s.seanceId,
           montantMineur: mineur,
@@ -370,6 +395,13 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
         switch (e.raison) {
           case RefusSeancePaie.montant:
             _erreurMontant = r.erreurMontant;
+          case RefusSeancePaie.plafond:
+            final Montant? max = s.montantMax;
+            _erreurMontant = max == null
+                ? r.erreurPlafondSansMontant
+                : r.erreurPlafond(max: formaterMontant(max));
+          case RefusSeancePaie.plafondAbsent:
+            _erreurEnvoi = r.erreurPlafondAbsent;
           case RefusSeancePaie.motif:
             _erreurMotif = r.erreurMotif;
           case RefusSeancePaie.dejaReglee:
@@ -477,6 +509,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
       if (tarif != null)
         Text(
           r.tarif(
+            politique: tarif.politique,
             n: tarif.presents,
             montant: formaterMontant(tarif.montant),
             taux: formaterMontant(tarif.taux),
@@ -498,8 +531,9 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
     ];
   }
 
-  String _verbe(GesteSeancePaie geste) {
+  String _verbe(SeancePaie s, GesteSeancePaie geste) {
     final g = t.admin.finance.seancesPaie.geste;
+    if (s.cause == CauseSeancePaie.dejaPayee) return g.relireDejaPayee;
     return switch (geste) {
       GesteSeancePaie.fixerMontant => g.fixerMontant,
       GesteSeancePaie.retenirDuree => g.retenirDuree,
@@ -523,6 +557,8 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
     // Un calcul relance dont la cause demeure : la seance attend toujours.
     final bool relancee =
         s.etat == EtatSeancePaie.enFile && _reglees.containsKey(s.seanceId);
+    // Le serveur propose un geste tant qu'une ligne est ouverte, meme sur une
+    // seance deja payee (sa verite se lit, puis la ligne a fermer).
     final GesteSeancePaie? geste = s.geste;
     return Column(
       key: FeuilleSeancesPaie.cleLigne(s.seanceId),
@@ -541,8 +577,24 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
             verite,
             key: FeuilleSeancesPaie.cleVerite(s.seanceId),
             style: corps,
-          )
-        else ...<Widget>[
+          ),
+        if (verite != null && geste != null) ...<Widget>[
+          Ecart.vXs,
+          Text(causeSeancePaie(s), style: attenue),
+        ],
+        if (verite != null && peutDecider && geste != null) ...<Widget>[
+          Ecart.vXs,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              key: FeuilleSeancesPaie.cleGeste(s.seanceId),
+              libelle: _verbe(s, geste),
+              alignerEnDebut: true,
+              onPress: () => _ouvrir(s.seanceId),
+            ),
+          ),
+        ],
+        if (verite == null) ...<Widget>[
           Text(causeSeancePaie(s), style: corps),
           Ecart.vXs,
           ..._mesures(s, attenue),
@@ -560,7 +612,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
               alignment: AlignmentDirectional.centerStart,
               child: LienFleche(
                 key: FeuilleSeancesPaie.cleGeste(s.seanceId),
-                libelle: _verbe(geste),
+                libelle: _verbe(s, geste),
                 alignerEnDebut: true,
                 onPress: () => _ouvrir(s.seanceId),
               ),
@@ -580,8 +632,13 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
       textes.bodyMedium ?? const TextStyle(),
     );
     final String? verite = veriteSeancePaie(s);
+    // Une ligne est ouverte tant que le serveur propose un geste ; une
+    // seance deja payee en garde un (la relire ferme sa ligne).
+    final bool attend = s.geste != null;
+    final bool dejaPayee = s.cause == CauseSeancePaie.dejaPayee;
     final GesteSeancePaie geste = s.geste ?? GesteSeancePaie.reprendre;
     final int? mineur = mineurDepuisSaisie(_montant.text, s.devise);
+    final Montant? max = s.montantMax;
     final int? fenetre = s.fenetreMinutes;
     final String libelle = switch (geste) {
       GesteSeancePaie.fixerMontant =>
@@ -591,8 +648,9 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
                 montant: formaterMontant(Montant(mineur, s.devise)),
               ),
       GesteSeancePaie.retenirDuree =>
-        fenetre == null ? _verbe(geste) : r.confirmerDuree(minutes: fenetre),
-      GesteSeancePaie.reprendre => r.confirmerReprendre,
+        fenetre == null ? _verbe(s, geste) : r.confirmerDuree(minutes: fenetre),
+      GesteSeancePaie.reprendre =>
+        dejaPayee ? r.confirmerDejaPayee : r.confirmerReprendre,
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -618,16 +676,16 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
         ),
         Ecart.vXs,
         Text(causeSeancePaie(s), style: corps),
-        Ecart.vXs,
-        ..._mesures(s, attenue),
+        if (!dejaPayee) ...<Widget>[Ecart.vXs, ..._mesures(s, attenue)],
         Ecart.vLg,
         if (verite != null)
           Text(
             verite,
             key: FeuilleSeancesPaie.cleVerite(s.seanceId),
             style: corps,
-          )
-        else ...<Widget>[
+          ),
+        if (verite != null && attend) Ecart.vMd,
+        if (attend) ...<Widget>[
           switch (geste) {
             GesteSeancePaie.fixerMontant => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -641,7 +699,9 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
                     decimal: true,
                   ),
                   obligatoire: true,
-                  aide: r.montantAide,
+                  aide: max == null
+                      ? r.montantAide
+                      : r.montantAidePlafond(max: formaterMontant(max)),
                   erreur: _erreurMontant,
                   onChanged: (_) => setState(() => _erreurMontant = null),
                 ),
@@ -676,7 +736,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
               style: textes.bodyMedium,
             ),
             GesteSeancePaie.reprendre => Text(
-              r.reprendreDetail,
+              dejaPayee ? r.reprendreDejaPayee : r.reprendreDetail,
               style: textes.bodyMedium,
             ),
           },
@@ -694,7 +754,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
         // revient a la liste, ou la verite reste ecrite sur la seance. Sans
         // duree de classe, « retenir » ne peut pas aboutir : pas de bouton
         // (le serveur ne le propose d'ailleurs pas).
-        if ((verite == null &&
+        if ((attend &&
                 !(geste == GesteSeancePaie.retenirDuree && fenetre == null)) ||
             _reussite != null) ...<Widget>[
           Ecart.vXl,

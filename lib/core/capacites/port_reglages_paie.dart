@@ -129,6 +129,10 @@ enum CauseSeancePaie {
   /// Le taux de change de la devise manquait.
   tauxChangeAbsent,
 
+  /// La paie de la seance est deja ecrite, mais une ligne de la file est
+  /// restee ouverte : aucune decision ne s'y ecrit, la relire la ferme.
+  dejaPayee,
+
   /// Une autre cause : le calcul se reprend.
   autre,
 }
@@ -246,6 +250,9 @@ class SeancePaie {
     this.traitePar,
     this.traiteSysteme = false,
     this.traiteMotif,
+    this.montantMax,
+    this.payeeLe,
+    this.dejaPayee = false,
   });
 
   /// L'identifiant de la seance.
@@ -310,6 +317,18 @@ class SeancePaie {
 
   /// Le motif de sa sortie, tel que le serveur l'a ecrit.
   final String? traiteMotif;
+
+  /// Le plafond d'un montant fixe pour une seance, lu par le serveur dans
+  /// le reglage de la direction (`paie.seance_montant_max_mineur`) ; `null`
+  /// quand le reglage manque (le serveur refuse alors tout montant).
+  final Montant? montantMax;
+
+  /// Quand la paie de la seance a ete ecrite, une fois payee.
+  final DateTime? payeeLe;
+
+  /// Vrai quand le geste n'a rien decide parce que la seance etait deja
+  /// payee : la ligne restee ouverte est fermee, la paie reste celle ecrite.
+  final bool dejaPayee;
 }
 
 /// Les seances en attente de decision, et la capacite d'en decider.
@@ -330,6 +349,12 @@ class SeancesPaieADecider {
 enum RefusSeancePaie {
   /// Un montant nul ou illisible.
   montant,
+
+  /// Un montant au-dessus du plafond d'une seance (reglage de la direction).
+  plafond,
+
+  /// Le reglage du plafond d'une seance manque : aucun montant n'est ecrit.
+  plafondAbsent,
 
   /// Un motif absent ou trop court.
   motif,
