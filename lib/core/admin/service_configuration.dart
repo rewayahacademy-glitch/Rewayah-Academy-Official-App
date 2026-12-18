@@ -210,6 +210,11 @@ const List<String> clesRegles = <String>[
   // un objet {"jourDebut", "jourFin"}. Un serveur d'avant ce lot ne le rend
   // pas.
   clePaieFenetreVersement,
+  // H1-SUITE (18/12/2026, migration 20261218100000) : le plafond d'un
+  // montant fixe pour une seance, et la devise de reference pour le dire. Un
+  // serveur d'avant ce lot ne rend pas le plafond.
+  clePaieSeanceMontantMax,
+  cleDeviseReference,
   // PAUSE-SERVEUR (directeur, 12/11/2026) : la pause est un reglage, le
   // rappel apres un Non est reglable par la direction.
   ...clesPause,
@@ -279,6 +284,16 @@ const List<String> clesPriere = <String>[
 /// `jourFin` du mois suivant (defaut du 1er au 10 ; 1 <= debut <= fin <= 28,
 /// verifie par le declencheur `app_config_paie_fenetre_versement`).
 const String clePaieFenetreVersement = 'paie.fenetre_versement';
+
+/// H1-SUITE : le plafond d'un montant fixe a la main pour une seance dont la
+/// paie attend la direction, en unite mineure (entier de 100 a 100000,
+/// verifie par le declencheur `app_config_paie_seance_montant_max`). Lu par
+/// `paie_seance_fixer_montant` et `decider_tresorerie_montant`.
+const String clePaieSeanceMontantMax = 'paie.seance_montant_max_mineur';
+
+/// La devise de reference de l'academie (`app_config`), pour dire un montant
+/// de reglage en unite de la devise.
+const String cleDeviseReference = 'devise_reference';
 
 /// Les deux jours du jour de paie, lus dans [valeur] ; nul si la valeur n'a
 /// pas cette forme.

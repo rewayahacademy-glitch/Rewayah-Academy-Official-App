@@ -2593,6 +2593,13 @@
         "enregistre": "Recorded",
         "enConfirmation": "Being confirmed"
       },
+      "suiviRemboursement": {
+        "demande": "Refund of {montant} requested by the management on {date}.",
+        "demandeSansDate": "Refund of {montant} requested by the management.",
+        "envoye": "Refund of {montant} sent to your bank on {date}. It appears on your statement in about 5 to 10 business days, depending on your bank.",
+        "envoyeSansDate": "Refund of {montant} sent to your bank. It appears on your statement in about 5 to 10 business days, depending on your bank.",
+        "echec": "The refund of {montant} could not go through. The management has been notified and can send it again."
+      },
       "voirRecu": "See the receipt",
       "voirRecuSemantique": "See receipt {reference}",
       "recu": {
@@ -6989,6 +6996,10 @@
         "premier": "the 1st",
         "bornesDebut": "Between the 1st and the {max}, the last payment day.",
         "bornesFin": "Between the {min}, the first payment day, and the 28th.",
+        "plafond": "Ceiling for an amount set for one session",
+        "plafondDetail": "When a session's pay awaits your decision, the amount you set cannot exceed this ceiling. It guards against a typing mistake.",
+        "bornesPlafond": "Between {min} and {max}.",
+        "refusPlafond": "This ceiling was not accepted: it runs from {min} to {max}. Nothing changed: choose another amount.",
         "refus": "These days were not accepted: they run from the 1st to the 28th, and the first day comes before the last. Nothing changed: choose other days."
       }
     },
@@ -8474,6 +8485,86 @@
       "reserveDelegation": "Reserve and delegation",
       "aValider": "To validate",
       "paiements": "Payments",
+      "seancesPaie": {
+        "titre": "Sessions awaiting a decision",
+        "resume(param=n)": {
+          "one": "{n} finished session is waiting for a decision on its pay.",
+          "other": "{n} finished sessions are waiting for a decision on their pay."
+        },
+        "decider": "Decide on the waiting sessions",
+        "voir": "See the waiting sessions",
+        "erreurLecture": "The sessions waiting for a decision on their pay could not be read: the request may not have reached Rewayah. Try again in a moment.",
+        "intro": "These sessions are finished, but their pay is not written yet. For each one, the cause is stated; your decision is written on the session, with your name and the time.",
+        "introLecture": "These sessions are finished, but their pay is not written yet. Only the management decides, and what it decides is written here.",
+        "vide": "No session is waiting for a decision.",
+        "ligne": "{classe} · {enseignant}",
+        "classeInconnue": "Unnamed class",
+        "enseignantInconnu": "Unnamed teacher",
+        "cause": {
+          "politiqueSansTaux": "Session of {date}, former policy with no per-student rate: the management sets the amount.",
+          "echecTechnique": "Session of {date}, stopped by a technical failure: the teacher's presence is not measured.",
+          "dureeNonMesuree": "Session of {date}: the teacher's presence was not measured.",
+          "reglageDureeAbsent": "Session of {date}: a pay setting was missing when it ended.",
+          "tauxChangeAbsent": "Session of {date}: the exchange rate of its currency was missing.",
+          "dejaPayee": "Session of {date}, already paid: a line stayed open in this list. Reviewing it closes the line, without changing its pay.",
+          "autre": "Session of {date}: its pay could not be calculated."
+        },
+        "presents(param=n)": {
+          "one": "{n} student counted present out of {inscrits}.",
+          "other": "{n} students counted present out of {inscrits}."
+        },
+        "enseignantMesure": "Teacher's presence measured: {minutes} min.",
+        "enseignantNonMesure": "Teacher's presence not measured.",
+        "tarif(param=n)": {
+          "one": "At the pay rate in force today (policy {politique}), for information only: {montant} ({taux} per present student per hour, {n} student, {minutes} min). Nothing is applied without your decision.",
+          "other": "At the pay rate in force today (policy {politique}), for information only: {montant} ({taux} per present student per hour, {n} students, {minutes} min). Nothing is applied without your decision."
+        },
+        "proposition": "Keeping the class length at its schedule, {minutes} min, gives {montant}.",
+        "propositionSansMontant": "Keeping the class length at its schedule: {minutes} min.",
+        "geste": {
+          "fixerMontant": "Set the amount for this session",
+          "retenirDuree": "Keep the class length",
+          "relireDejaPayee": "Review this already paid session",
+          "reprendre": "Restart the calculation for this session"
+        },
+        "retour": "Back to the sessions awaiting a decision",
+        "montant": "Pay amount in {devise}",
+        "montantAide": "Entered by you, never suggested for you. For example 12 or 7.50.",
+        "montantAidePlafond": "Entered by you, never suggested for you. For example 12 or 7.50. At most {max} per session, a ceiling set in the management settings.",
+        "motif": "Reason for the decision",
+        "motifAide": "Written on the session with your name and the time. At least 5 characters.",
+        "retenirDetail": "The pay for this session is calculated on {minutes} min, the class length at its schedule.",
+        "reprendreDetail": "The pay calculation is restarted. If the cause remains, the session stays in this list.",
+        "reprendreDejaPayee": "This session's pay is already written. Reviewing it closes the line that stayed open: nothing is decided, nothing changes in its pay.",
+        "confirmerMontant": "Pay {montant} for this session",
+        "confirmerSansMontant": "Pay this session",
+        "confirmerDuree": "Keep {minutes} min",
+        "confirmerReprendre": "Restart the calculation",
+        "confirmerDejaPayee": "Review the session",
+        "attente": "Writing the decision…",
+        "erreurMontant": "Enter an amount above zero, for example 12 or 7.50.",
+        "erreurMotif": "Write the reason for the decision, in at least 5 characters.",
+        "erreurDejaReglee": "This session no longer awaits a decision: it has just been settled. Go back to the list to read it again.",
+        "erreurFenetre": "The class length at its schedule is unknown: choose to set the amount instead.",
+        "erreurPlafond": "This amount is above the ceiling for one session, {max}, set in the management settings. Nothing is written: enter a smaller amount, or first change the ceiling in the settings.",
+        "erreurPlafondSansMontant": "This amount is above the ceiling for one session set in the management settings. Nothing is written: enter a smaller amount, or first change the ceiling in the settings.",
+        "erreurPlafondAbsent": "The ceiling for one session is not set: no amount can be written. Set it in the management settings, under \"Teachers' pay\", then come back.",
+        "erreurDroit": "Only the management decides the pay for a session, with two-step verification. Sign in again with the management account.",
+        "erreurEnvoi": "The decision is not confirmed: the request may not have reached Rewayah. Try again.",
+        "verite": {
+          "payeeMontant": "Paid {montant}: amount set by {par} on {date}. Reason: {motif}",
+          "payeeMontantSansMotif": "Paid {montant}: amount set by {par} on {date}.",
+          "payeeDuree": "Paid {montant}: {minutes} min kept by {par} on {date}.",
+          "payee": "Paid {montant}: pay written on {date}.",
+          "payeeSansDate": "Paid {montant}.",
+          "dejaPayee": "Already paid {montant} on {date}: nothing was decided, the pay stays as written that day.",
+          "dejaPayeeSansDate": "Already paid {montant}: nothing was decided, the pay stays as written.",
+          "rienDu": "Nothing is due: no student counted. Removed from the list on {date}.",
+          "abandonnee": "Abandoned on {date}: no pay.",
+          "relancee": "Calculation restarted: the cause remains, the session still awaits a decision."
+        },
+        "laDirection": "the management"
+      },
       "reglagesPaie": {
         "point": {
           "titre": "End-of-session check-in",
@@ -11934,6 +12025,7 @@
         "one": "{n} session is counted at connection time: its paid length is not specified. The academy statement is authoritative.",
         "other": "{n} sessions are counted at connection time: their paid length is not specified. The academy statement is authoritative."
       },
+      "aucunElevePresent": "No student was present: nothing is due for this session.",
       "aucunMontant": "No amount for this session.",
       "absentAvant": "2. An absent student does not count",
       "absentAvantDetail": "For an absent student, nothing is paid for this session.",
@@ -11960,7 +12052,7 @@
       "attenteCahier": "Waiting for the week's handover notebook",
       "attenteCahierDetail": "Nothing is paid to you for this session while the week's handover notebook is missing. Once this handover notebook is submitted, this amount is paid to you.",
       "attenteDirection": "Waiting for the management",
-      "attenteDirectionDetail": "The management must confirm the length of this session: no amount is set yet.",
+      "attenteDirectionDetail": "The management has yet to decide the pay for this session: no amount is set yet.",
       "seancesVide": "No session held this month.",
       "calculSection": "How it is calculated",
       "autresSection": "Other income",

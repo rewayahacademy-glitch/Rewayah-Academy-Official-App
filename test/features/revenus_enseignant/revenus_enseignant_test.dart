@@ -1369,6 +1369,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // H1-SUITE : la seance a un eleve present ; quand aucun eleve n'est
+    // present, la raison est dite (test « aucun eleve present » ci-dessous).
     testWidgets('REVENUS-2 : une seance au montant nul n affiche aucun '
         'montant, ni 0 ni total, et dit « aucun montant »', (
       WidgetTester tester,
@@ -1378,9 +1380,9 @@ void main() {
           RevenusEleveSeance(
             eleveId: 'e1',
             prenom: 'Lina',
-            present: false,
+            present: true,
             montant: Montant(0, 'USD'),
-            presence: PresenceRevenus.absente,
+            presence: PresenceRevenus.presente,
           ),
         ], montant: const Montant(0, 'USD')),
       ]);
@@ -1412,6 +1414,99 @@ void main() {
         ),
         findsNothing,
       );
+    });
+
+    testWidgets('H1-SUITE : une seance fermee a zero, aucun eleve present, '
+        'dit pourquoi rien n est du, sans 0 ni total', (
+      WidgetTester tester,
+    ) async {
+      final RevenusEnseignant r = avec(<RevenusSeance>[
+        seance('s-absents', const <RevenusEleveSeance>[
+          RevenusEleveSeance(
+            eleveId: 'e1',
+            prenom: 'Lina',
+            present: false,
+            montant: Montant(0, 'USD'),
+            presence: PresenceRevenus.absente,
+          ),
+        ], montant: const Montant(0, 'USD')),
+      ]);
+      await monterPage(tester, _PortFige(Future<RevenusEnseignant>.value(r)));
+      await _attendre(tester);
+      await _deplierClasse(tester, r.seances.single.classeId);
+      final Finder sec = find.byKey(
+        const ValueKey<String>('revenus-seance-s-absents'),
+      );
+      expect(
+        find.byKey(
+          const ValueKey<String>('revenus-aucun-eleve-present-s-absents'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: sec,
+          matching: find.text(t.enseignant.revenus.aucunElevePresent),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('revenus-aucun-montant-s-absents')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: sec, matching: find.byType(LigneFinance)),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: sec,
+          matching: find.text(formaterMontant(const Montant(0, 'USD'))),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('H1-SUITE : une seance qui attend la direction dit que la '
+        'direction doit encore decider, jamais « indisponible »', (
+      WidgetTester tester,
+    ) async {
+      final RevenusClasse c = DonneesFinanceDemo.revenus().classes.first;
+      final RevenusEnseignant r = avec(<RevenusSeance>[
+        RevenusSeance(
+          seanceId: 's-attente',
+          debut: DateTime(2026, 10, 24, 18),
+          classeId: c.classeId,
+          classe: c.classe,
+          type: c.type,
+          minutes: 60,
+          montant: null,
+          eleves: const <RevenusEleveSeance>[
+            RevenusEleveSeance(
+              eleveId: 'e1',
+              prenom: 'Lina',
+              present: true,
+              montant: null,
+              presence: PresenceRevenus.presente,
+            ),
+          ],
+          attente: AttenteVersement.direction,
+        ),
+      ]);
+      await monterPage(tester, _PortFige(Future<RevenusEnseignant>.value(r)));
+      await _attendre(tester);
+      await _deplierClasse(tester, r.seances.single.classeId);
+      final Finder sec = find.byKey(
+        const ValueKey<String>('revenus-seance-s-attente'),
+      );
+      expect(
+        find.descendant(
+          of: sec,
+          matching: find.text(t.enseignant.revenus.attenteDirectionDetail),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(RevenusEnseignantPage.indisponibleKey), findsNothing);
     });
 
     test('REVENUS : un serveur plus ancien (sans presence) reste lisible : '

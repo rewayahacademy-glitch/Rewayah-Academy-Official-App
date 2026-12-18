@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/port_obligations_payables.dart';
 import 'package:rewayah_academy/core/capacites/port_reglages_paie.dart';
 import 'package:rewayah_academy/core/comptable/modeles_comptable.dart';
@@ -65,6 +66,26 @@ class _Reglages implements PortReglagesPaie {
   @override
   Future<ReglagesPointSeance> fixerPointSeance(ReglagesPointSeance r) async =>
       r;
+
+  // H1-SUITE : la file des seances a decider n'est pas l'objet de ce test.
+  @override
+  Future<SeancesPaieADecider> seancesADecider() =>
+      Future<SeancesPaieADecider>.error(const CapaciteIndisponible('H1-SUITE'));
+
+  @override
+  Future<SeancePaie> fixerMontantSeance({
+    required String seanceId,
+    required int montantMineur,
+    required String motif,
+  }) => Future<SeancePaie>.error(const CapaciteIndisponible('H1-SUITE'));
+
+  @override
+  Future<SeancePaie> retenirDureeSeance(String seanceId) =>
+      Future<SeancePaie>.error(const CapaciteIndisponible('H1-SUITE'));
+
+  @override
+  Future<SeancePaie> reprendreSeance(String seanceId) =>
+      Future<SeancePaie>.error(const CapaciteIndisponible('H1-SUITE'));
 }
 
 ObligationPayable _avec(ObligationPayable o, PartRemplacement? r) =>

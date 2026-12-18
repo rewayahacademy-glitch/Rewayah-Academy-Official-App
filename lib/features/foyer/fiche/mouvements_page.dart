@@ -166,6 +166,59 @@ String dateHeureMouvement(DateTime date) {
   );
 }
 
+/// H1-SUITE R2 (18/12/2026) : ou en est le remboursement d'un paiement, en
+/// une phrase, la meme sur chaque ecran de la famille (mouvements d'un profil,
+/// derniers mouvements du foyer, paiements du compte, mouvements de l'eleve
+/// adulte). Trois marches seulement : demande par la direction, envoye a la
+/// banque (avec le delai de la banque, docs.stripe.com/refunds : « 5-10
+/// business days »), ou parti en echec. Jamais « recu par votre banque » :
+/// personne ne le sait.
+String phraseRemboursement(RemboursementPaiement r) {
+  final String montant = formaterMontant(r.montant);
+  final DateTime? jour = r.jour;
+  final String? date = jour == null ? null : dateEcheance(jourChezMoi(jour));
+  final p = t.ficheEleve.mouvements.suiviRemboursement;
+  return switch (r.etat) {
+    EtatRemboursement.demande =>
+      date == null
+          ? p.demandeSansDate(montant: montant)
+          : p.demande(montant: montant, date: date),
+    EtatRemboursement.envoye =>
+      date == null
+          ? p.envoyeSansDate(montant: montant)
+          : p.envoye(montant: montant, date: date),
+    EtatRemboursement.echec => p.echec(montant: montant),
+  };
+}
+
+/// La phrase du remboursement, posee sous la ligne de son paiement. L'echec
+/// se dit par les mots, l'encre d'alerte ne fait que l'appuyer.
+class PhraseRemboursement extends StatelessWidget {
+  /// Cree la phrase.
+  const PhraseRemboursement(this.remboursement, {super.key});
+
+  /// La cle de la phrase du paiement [id] (tests).
+  static Key cle(String id) => ValueKey<String>('remboursement-$id');
+
+  /// Le remboursement.
+  final RemboursementPaiement remboursement;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextStyle base =
+        Theme.of(context).textTheme.bodySmall ?? const TextStyle();
+    return Text(
+      phraseRemboursement(remboursement),
+      style: switch (remboursement.etat) {
+        EtatRemboursement.echec => palette.inkAlert.applyTo(base),
+        EtatRemboursement.demande ||
+        EtatRemboursement.envoye => palette.inkMuted.applyTo(base),
+      },
+    );
+  }
+}
+
 /// Le statut d'un mouvement, en texte.
 String libelleStatut(StatutMouvement s) => switch (s) {
   StatutMouvement.enregistre => t.ficheEleve.mouvements.statut.enregistre,
@@ -430,6 +483,8 @@ class _Liste extends StatelessWidget {
                 montant: m.montant,
                 statut: _pastille(m),
               ),
+              if (m.remboursement case final RemboursementPaiement r)
+                PhraseRemboursement(r, key: PhraseRemboursement.cle(m.id)),
               if (_recuMontrable(m) case final RecuPaiement recu)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -484,43 +539,62 @@ class _Tableau extends StatelessWidget {
             ),
           ),
           for (final MouvementProfil m in mouvements)
-            _LigneTableau(
-              date: Text(dateHeureMouvement(m.date), style: chiffres),
-              libelle: Row(
-                children: <Widget>[
-                  ExcludeSemantics(
-                    child: IconTheme(
-                      data: palette.inkMuted.asIconTheme(size: AppSpacing.xl),
-                      child: Icon(iconeMouvement(m.nature).repos),
+            _avecRemboursement(
+              m,
+              _LigneTableau(
+                date: Text(dateHeureMouvement(m.date), style: chiffres),
+                libelle: Row(
+                  children: <Widget>[
+                    ExcludeSemantics(
+                      child: IconTheme(
+                        data: palette.inkMuted.asIconTheme(size: AppSpacing.xl),
+                        child: Icon(iconeMouvement(m.nature).repos),
+                      ),
                     ),
-                  ),
-                  Ecart.hSm,
-                  Expanded(child: Text(libelleMouvement(m), style: cellule)),
-                ],
-              ),
-              montant: Text(
-                formaterMontant(m.montant, signe: true),
-                style: chiffres,
-                textAlign: TextAlign.end,
-              ),
-              statut: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child:
-                    _pastille(m) ??
-                    Text(libelleStatut(m.statut), style: cellule),
-              ),
-              recu: switch (_recuMontrable(m)) {
-                final RecuPaiement recu => Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: _lienRecu(context, m, recu),
+                    Ecart.hSm,
+                    Expanded(child: Text(libelleMouvement(m), style: cellule)),
+                  ],
                 ),
-                null => const SizedBox.shrink(),
-              },
+                montant: Text(
+                  formaterMontant(m.montant, signe: true),
+                  style: chiffres,
+                  textAlign: TextAlign.end,
+                ),
+                statut: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child:
+                      _pastille(m) ??
+                      Text(libelleStatut(m.statut), style: cellule),
+                ),
+                recu: switch (_recuMontrable(m)) {
+                  final RecuPaiement recu => Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _lienRecu(context, m, recu),
+                  ),
+                  null => const SizedBox.shrink(),
+                },
+              ),
             ),
         ],
       ),
     );
   }
+
+  /// La ligne, suivie de la phrase de son remboursement quand il en existe
+  /// un (H1-SUITE R2), sur toute la largeur du tableau.
+  static Widget _avecRemboursement(MouvementProfil m, Widget ligne) =>
+      switch (m.remboursement) {
+        null => ligne,
+        final RemboursementPaiement r => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ligne,
+            Ecart.vXs,
+            PhraseRemboursement(r, key: PhraseRemboursement.cle(m.id)),
+          ],
+        ),
+      };
 }
 
 /// Une ligne du tableau : cinq colonnes de parts fixes.
