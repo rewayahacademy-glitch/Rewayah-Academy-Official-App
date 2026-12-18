@@ -78,6 +78,19 @@ export const MOTS_CONVERSION_REFUSEE_AR: MotsConversionRefusee = {
   bouton: 'عرض الجدول',
 }
 
+/// H4-BIS (18/12/2026) : la phrase courte d'un refus ou d'une pause d'un candidat enseignant, d'apres le modele
+/// du geste ; les memes phrases que l'ecran du candidat (`recrutement.portail.modeles`).
+const DECISION_CANDIDAT_AR: Record<string, string> = {
+  refus_general: 'بعد الدراسة، لن تمضي الأكاديمية في طلب ترشحك في الوقت الحالي.',
+  refus_niveau: 'لن تمضي الأكاديمية في طلب ترشحك في الوقت الحالي: لم يُبلغ المستوى المطلوب.',
+  refus_besoins: 'لن تمضي الأكاديمية في طلب ترشحك في الوقت الحالي: لا تحتاج إلى هذا الملف اليوم.',
+  refus_sans_reponse: 'لن تمضي الأكاديمية في طلب ترشحك: لم يصلها ردّ على رسالتها الأخيرة.',
+  pause_attente_besoin: 'تحتفظ الأكاديمية بطلب ترشحك جانبًا: لا تحتاج إلى هذا الملف اليوم.',
+  pause_attente_informations: 'تنتظر الأكاديمية منك معلومة لتواصل. اكتب إليها من تبويب «الرسائل» في التطبيق.',
+  pause_demande_candidat: 'طلب ترشحك متوقف مؤقتًا بناءً على طلبك.',
+  pause_general: 'أوقفت الأكاديمية طلب ترشحك مؤقتًا.',
+}
+
 const MODELES: Record<string, Fabrique> = {
   // COURRIELS-COMPLETS (11/12/2026) : les avis du quotidien (modeles_quotidien.ts), ecrits a la main.
   ...quotidien('ar', avis),
@@ -118,10 +131,23 @@ const MODELES: Record<string, Fabrique> = {
     'الدخول إلى التطبيق', '/'),
   // SALLE-1 (07/11/2026) : texte valide par le garde-cap le 07/11/2026.
   // COURRIEL-ENTRETIEN (16/11/2026) : voir modeles_fr.ts ; sans `creneauxOuverts === true`, aucune invitation a choisir.
-  retenu_entretien: (d) => avis(d, 'اختير طلبك لمقابلة', 'لنتعارف',
-    d.creneauxOuverts === true
-      ? 'قرأت الإدارة طلبك وتقترح عليك مقابلة بالفيديو للتعارف. اختر في التطبيق الموعد الذي يناسبك.'
-      : 'قرأت الإدارة طلبك وتقترح عليك مقابلة بالفيديو للتعارف. سنكتب إليك حين تُفتح مواعيد المقابلات؛ لا شيء مطلوب منك الآن.',
+  // H4-BIS (directeur, 18/12/2026 : « aucun entretien n'est promis ») : le dossier est accepte ; sans moment
+  // d'entretien vraiment ouvert, le resume de la verite (deux phrases, sans promesse ni delai) et « Lire la suite »,
+  // qui ouvre la candidature ou le texte entier se lit ; avec un moment ouvert, l'invitation a le choisir.
+  retenu_entretien: (d) => d.creneauxOuverts === true
+    ? avis(d, 'قُبل ملفك', 'قُبل ملفك',
+      'قبلت الإدارة ملفك، وفُتح لك موعد لمقابلة بالفيديو. اختره في التطبيق؛ يُحجز كل موعد لأول من يختاره.',
+      'اختيار موعدي', '/attente/entretien')
+    : avis(d, 'قُبل ملفك', 'قُبل ملفك',
+      'قبول الملف لا يعني دعوة تلقائية إلى المقابلة: لا تتصل الأكاديمية بأحد إلا حين تحتاج إليه. فواصل أعمالك.',
+      'اقرأ المزيد', '/attente'),
+  // H4-BIS (18/12/2026, Q7 et Q8 du directeur) : refus et pause d'un candidat enseignant, une phrase courte choisie
+  // d'apres le modele du geste (jamais le motif interne), la meme que l'ecran (`recrutement.portail.modeles`).
+  candidature_refusee: (d) => avis(d, 'بشأن طلب ترشحك', 'طلب ترشحك',
+    DECISION_CANDIDAT_AR[String(d.modele ?? '')] ?? DECISION_CANDIDAT_AR.refus_general,
+    'عرض طلبي', '/attente'),
+  candidature_en_pause: (d) => avis(d, 'طلب ترشحك متوقف مؤقتًا', 'طلب ترشحك متوقف مؤقتًا',
+    DECISION_CANDIDAT_AR[String(d.modele ?? '')] ?? DECISION_CANDIDAT_AR.pause_general,
     'عرض طلبي', '/attente'),
   // PE-A7 (20/11/2026) : voir modeles_fr.ts.
   entretien_creneau_ouvert: (d) => avis(d, 'فُتح موعد لمقابلتك', 'لنتعارف',
@@ -567,7 +593,7 @@ const MODELES: Record<string, Fabrique> = {
       { type: 'texte', texte: bonjour(d, PAROLE) },
       { type: 'texte', texte: 'وصلنا طلبك لتعليم القرآن في Rewayah Academy. جزاك الله خيرًا على ثقتك.' },
       { type: 'texte', texte: 'تقرأ الإدارة كل ملف على حدة. لم يُقبل طلبك بعد، ولا نستطيع أن نعطيك موعدًا، لأن ذلك يتوقف على عدد الطلبات وعلى الفصول التي نفتحها.' },
-      { type: 'texte', texte: 'ما يأتي بعد ذلك:\n1. تدرس الإدارة ملفك.\n2. إن وافق ملفك الفصول التي نفتحها، تقترح عليك مقابلة بالفيديو، «لنتعارف». ستصلك حينها رسالة، وتختار موعدك في التطبيق.\n3. تتابع طلبك في أي وقت من التطبيق، في تبويب «الملف».' },
+      { type: 'texte', texte: 'ما يأتي بعد ذلك:\n1. تدرس الإدارة ملفك.\n2. إن قُبل ملفك تصلك رسالة. ولا تدعو الأكاديمية إلى مقابلة التعارف بالفيديو، «لنتعارف»، إلا من تحتاج إليه؛ فتختار حينها موعدك في التطبيق.\n3. تتابع طلبك في أي وقت من التطبيق، في تبويب «الملف».' },
       { type: 'texte', texte: 'وإلى ذلك الحين، اقرأ دليل المعلّم: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. فيه جواب أكثر الأسئلة.' },
       { type: 'bouton', libelle: GUIDE_AR.libelle, href: GUIDE },
       { type: 'texte', texte: 'عندك سؤال أو واجهتك صعوبة؟ اكتب إلى الإدارة من تبويب «الرسائل» في التطبيق.' },

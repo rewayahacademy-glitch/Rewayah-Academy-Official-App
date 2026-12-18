@@ -1,6 +1,6 @@
 // PE-B5 (directeur, 19/11/2026) : l'onglet Dossier de l'accueil du candidat.
-// Une ligne d'etapes, UN seul « a faire maintenant » (ou « rien a faire, nous
-// vous ecrirons »), puis le dossier element par element : chaque ligne se
+// Une ligne d'etapes, UN seul « a faire maintenant » (ou « rien a faire »,
+// jamais une promesse d'ecrire : H4-BIS, 18/12/2026), puis le dossier element par element : chaque ligne se
 // deplie au toucher et dit ce qu'elle est (retours du directeur sur la
 // maquette, PLAN §15.2).
 //
@@ -37,6 +37,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/carte_groupee.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/status_pill.dart';
+import '../../core/widgets/texte_tout_lire.dart';
 import '../com_annonces/port_annonces_direction.dart';
 import 'carte_entretien_proche.dart';
 import 'carte_guide_candidat.dart';
@@ -47,30 +48,12 @@ import 'majorite_etape.dart';
 import 'portail_candidature.dart';
 import 'praxis_candidat.dart';
 
+// H4-BIS (18/12/2026) : `Depliant` est monte au core avec « Lire la suite » ;
+// les ecrans qui l'importaient d'ici le trouvent toujours ici.
+export '../../core/widgets/texte_tout_lire.dart' show Depliant;
+
 bool _effetsReduits(BuildContext context) =>
     EffetsReduits.de(context) || AppMouvement.mouvementReduit(context);
-
-/// Ce qui se deplie sous une ligne : la hauteur suit le contenu en douceur.
-/// Sous « Reduire les effets », le contenu est pose d'emblee, sans mouvement
-/// (un `AnimatedSize` de duree nulle se relance pendant sa propre mise en
-/// page : il n'est alors pas construit du tout).
-class Depliant extends StatelessWidget {
-  /// Cree le depliant.
-  const Depliant({required this.child, super.key});
-
-  /// Le contenu ; une boite vide de pleine largeur quand la ligne est repliee.
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => _effetsReduits(context)
-      ? child
-      : AnimatedSize(
-          duration: AppMouvement.apparition,
-          curve: AppMouvement.entree,
-          alignment: AlignmentDirectional.topStart,
-          child: child,
-        );
-}
 
 /// L'onglet Dossier : ou en est la candidature, ce qu'il y a a faire
 /// maintenant, ce qui se passe ensuite.
@@ -186,7 +169,9 @@ class OngletDossier extends ConsumerWidget {
         // MAJEUR (directeur, 16/11/2026) : l'age a attester, la ou le
         // candidat est (rien n'est rendu une fois fait).
         CarteMajorite(candidature: c),
-        if (passage != null) ...<Widget>[
+        // H4-BIS : sans moment ouvert, la phrase de passage redirait
+        // « accepte » au-dessus du titre qui le dit deja.
+        if (passage != null && !lu.sansMoment) ...<Widget>[
           Text(passage, key: EnteteSalle.passageKey, style: textes.bodyLarge),
           Ecart.vLg,
         ],
@@ -242,13 +227,16 @@ class OngletDossier extends ConsumerWidget {
                   : null,
               onPress: () => routeur?.go(action.chemin),
             )
+          else if (lu.sansMoment && !lu.attendMajorite)
+            // H4-BIS (directeur, 18/12/2026) : la verite, resumee puis
+            // tronquee ; la meme carte sur la page « Faisons connaissance ».
+            CarteRienAFaire.verite(key: cleRien)
           else
             CarteRienAFaire(
               key: cleRien,
               phrase: lu.attendMajorite
                   ? t.recrutement.accueil.aFaire.majorite
                   : null,
-              detail: lu.sansMoment ? t.recrutement.portail.sansMoment : null,
             ),
           if (lu.ensuite != null) ...<Widget>[
             Ecart.vMd,
@@ -530,14 +518,29 @@ class PraxisDuDossier extends StatelessWidget {
 /// l'academie. [phrase] remplace la phrase par defaut (l'age a declarer).
 class CarteRienAFaire extends StatelessWidget {
   /// Cree la carte.
-  const CarteRienAFaire({super.key, this.phrase, this.detail});
+  const CarteRienAFaire({super.key, this.phrase, this.detail}) : suite = null;
 
-  /// La phrase, ou `null` pour « Nous vous ecrirons ici ».
+  /// H4-BIS (directeur, 18/12/2026 : « tu ne promets rien, tu leur dis la
+  /// verite » ; « il faut le resumer, puis le tronquer ») : le candidat
+  /// accepte sans moment d'entretien ouvert lit le resume, puis « Lire la
+  /// suite ». La meme carte dans l'onglet Dossier et sur la page « Faisons
+  /// connaissance ».
+  CarteRienAFaire.verite({super.key})
+    : phrase = null,
+      detail = t.recrutement.verite.resume,
+      suite = t.recrutement.verite.suite;
+
+  /// La phrase, ou `null` pour « Ce qui change s'affiche ici ».
   final String? phrase;
 
   /// Pourquoi il n'y a rien a faire, quand l'etat le dit (le titre reste
-  /// « Rien a faire pour l'instant ») ; `null` pour « Nous vous ecrirons ici ».
+  /// « Rien a faire pour l'instant ») ; `null` pour « Ce qui change s'affiche
+  /// ici ».
   final String? detail;
+
+  /// La suite de [detail], derriere « Lire la suite » ; `null` : [detail] se
+  /// lit seul.
+  final String? suite;
 
   @override
   Widget build(BuildContext context) {
@@ -575,10 +578,25 @@ class CarteRienAFaire extends StatelessWidget {
                     ),
                   ),
                   Ecart.vXs,
-                  Text(
-                    phrase ?? detail ?? a.rien,
-                    style: fond.applyTo(textes.bodyMedium ?? const TextStyle()),
-                  ),
+                  if (suite case final String reste)
+                    // Le lien prend l'encre de la carte, souligne.
+                    EncreLienSurFond(
+                      encre: fond.applyTo,
+                      child: TexteToutLire.resume(
+                        detail ?? a.rien,
+                        suite: reste,
+                        style: fond.applyTo(
+                          textes.bodyMedium ?? const TextStyle(),
+                        ),
+                      ),
+                    )
+                  else
+                    Text(
+                      phrase ?? detail ?? a.rien,
+                      style: fond.applyTo(
+                        textes.bodyMedium ?? const TextStyle(),
+                      ),
+                    ),
                 ],
               ),
             ),
