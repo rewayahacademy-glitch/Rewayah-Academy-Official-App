@@ -2876,7 +2876,6 @@
       "vide": "لا ملف معلم",
       "videDetail": "ليس لهذا الحساب ملف معلم. الأكاديمية وحدها يمكنها إنشاؤه.",
       "horsLigne": "لا شبكة: لا يمكن تعديل شيء هنا الآن.",
-      "modifierPays": "تعديل البلد",
       "fuseauAppareil": "توقيت هذا الجهاز",
       "fuseauValeur": "⁨{ville}⁩ · UTC⁨{decalage}⁩",
       "modifierLangues": "تعديل اللغات",
@@ -2894,9 +2893,6 @@
       "revenusHeures": "⁨{heures}⁩ مقدَّمة في ⁨{mois}⁩",
       "publicationDonnee": "ممنوحة",
       "publicationNonDonnee": "غير ممنوحة",
-      "paysConsigne": "اختر البلد الذي تعيش فيه. إن لم يكن في القائمة، فالمس «أخرى».",
-      "paysDuFuseau": "بحسب توقيتك",
-      "paysRequis": "اختر بلدًا، أو اكتبه في «أخرى».",
       "remuneration": "المكافأة"
     },
     "creneaux": {

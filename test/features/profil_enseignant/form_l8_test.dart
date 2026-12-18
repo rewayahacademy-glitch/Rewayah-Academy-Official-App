@@ -13,7 +13,6 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/widgets/choice_card_group.dart';
-import 'package:rewayah_academy/features/parcours_offres/libelles_parcours.dart';
 import 'package:rewayah_academy/features/profil_enseignant/declaration_choix.dart';
 import 'package:rewayah_academy/features/profil_enseignant/profil_enseignant_page.dart';
 
@@ -45,77 +44,6 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 }
 
 void main() {
-  group('Pays proposes', () {
-    test('chaque pays vient du libelle de son fuseau (aucun pays invente)', () {
-      for (final PaysPropose p in paysProposes) {
-        expect(p.fuseaux, isNotEmpty, reason: p.nom);
-        for (final String iana in p.fuseaux) {
-          final FuseauPropose f = fuseauxProposes.firstWhere(
-            (FuseauPropose f) => f.iana == iana,
-          );
-          expect(f.libelle, contains(p.nom), reason: '${p.nom} / $iana');
-        }
-      }
-      expect(paysProposes.map((PaysPropose p) => p.nom).toSet().length, 19);
-    });
-
-    test('les pays du fuseau passent en tete, l ordre reste stable', () {
-      final List<String> conakry = paysOrdonnes('Africa/Conakry')
-          .map((PaysPropose p) => p.nom)
-          .toList();
-      expect(conakry.take(4), <String>[
-        'Guinée',
-        'Sénégal',
-        'Mali',
-        'Mauritanie',
-      ]);
-      expect(conakry[4], 'France');
-      expect(paysOrdonnes(null).first.nom, 'France');
-    });
-
-    test('preselection : declare > fuseau > rien', () {
-      expect(
-        paysPreselectionne(
-          paysDeclare: 'Maroc',
-          fuseau: 'Europe/Paris',
-        )!.valeurs,
-        <String>{'Maroc'},
-      );
-      final ReponseChoix libre = paysPreselectionne(
-        paysDeclare: 'Qatar',
-        fuseau: 'Europe/Paris',
-      )!;
-      expect(libre.valeurs, <String>{ChoiceCardGroup.valeurAutre});
-      expect(libre.saisieLibre, 'Qatar');
-      expect(paysPreselectionne(fuseau: 'Africa/Conakry')!.valeurs, <String>{
-        'Guinée',
-      });
-      expect(paysPreselectionne(fuseau: 'Asia/Tokyo'), isNull);
-    });
-
-    test('reponse : la carte, ou le texte de « Autre »', () {
-      expect(
-        paysDeLaReponse(const ReponseChoix(valeurs: <String>{'Mali'})),
-        'Mali',
-      );
-      expect(
-        paysDeLaReponse(
-          const ReponseChoix(
-            valeurs: <String>{ChoiceCardGroup.valeurAutre},
-            saisieLibre: '  Qatar ',
-          ),
-        ),
-        'Qatar',
-      );
-      expect(
-        paysDeLaReponse(
-          const ReponseChoix(valeurs: <String>{ChoiceCardGroup.valeurAutre}),
-        ),
-        isNull,
-      );
-    });
-  });
-
   group('Langues', () {
     test('publiees d abord, puis les declarees hors liste, sans doublon', () {
       final List<OptionChoix> options = optionsLangues(
@@ -228,27 +156,6 @@ void main() {
   });
 
   group('Ecran ENS-05 (demonstration)', () {
-    testWidgets('le pays se choisit : France pre-coche, Maroc enregistre', (
-      WidgetTester tester,
-    ) async {
-      await _monterProfil(tester);
-      await _toucher(tester, find.text(t.enseignant.profil.pays));
-
-      expect(find.text(t.enseignant.profil.paysConsigne), findsOneWidget);
-      // Aucun champ de saisie tant que « Autre » n'est pas choisi.
-      expect(find.byType(TextField), findsNothing);
-      // Le fuseau de la demonstration est Europe/Paris : ses trois pays sont
-      // en tete et dits « d'apres votre fuseau ».
-      expect(find.text(t.enseignant.profil.paysDuFuseau), findsNWidgets(3));
-
-      await _toucher(tester, find.byKey(FeuillePays.carteKey('Maroc')));
-      await _toucher(tester, find.byKey(FeuillePays.enregistrerKey));
-
-      expect(find.text('Maroc'), findsOneWidget);
-      expect(find.text(t.enseignant.profil.enregistre), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('les langues se cochent, la langue hors liste est gardee', (
       WidgetTester tester,
     ) async {

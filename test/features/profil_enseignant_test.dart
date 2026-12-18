@@ -8,6 +8,7 @@ import 'package:rewayah_academy/core/auth/service_auth.dart';
 import 'package:rewayah_academy/core/capacites/port_support.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart';
+import 'package:rewayah_academy/core/i18n/pays_iso.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/i18n/villes_fuseau.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
@@ -494,7 +495,8 @@ void main() {
       // PROFILS P3 : le detail s'ouvre par la ligne « Identité
       // professionnelle ».
       await _ouvrir(tester, ProfilEnseignantPage.identiteKey);
-      expect(find.text('GN'), findsOneWidget);
+      // Le nom du pays suit la langue de l'ecran (jamais le code « GN »).
+      expect(find.text(nomDuPays('GN')), findsOneWidget);
       expect(find.text('Français, Arabe'), findsOneWidget);
       expect(
         find.text(
@@ -715,21 +717,20 @@ void main() {
       await tester.pumpAndSettle();
       monte.declaration.erreurAJeter = StateError('refus du serveur');
 
-      // FORM-L8 : le pays se choisit dans la liste. « GN », declare hors
-      // liste, revient dans « Autre » ; on choisit le Senegal.
-      await _taperLigne(tester, t.enseignant.profil.pays);
-      await tester.ensureVisible(find.byKey(FeuillePays.carteKey('Sénégal')));
-      await tester.tap(find.byKey(FeuillePays.carteKey('Sénégal')));
+      // H12-TER : le pays n'a plus d'editeur ; l'echec se prouve sur les
+      // langues (on decoche « Francais »).
+      await _taperLigne(tester, t.enseignant.profil.langues);
+      await tester.tap(find.byKey(FeuilleLangues.carteKey('Français')));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byKey(FeuillePays.enregistrerKey));
-      await tester.tap(find.byKey(FeuillePays.enregistrerKey));
+      await tester.ensureVisible(find.byKey(FeuilleLangues.enregistrerKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(FeuilleLangues.enregistrerKey));
       await tester.pumpAndSettle();
 
       expect(find.text(t.enseignant.profil.editionErreur), findsOneWidget);
       // L'ecran n'a aucun etat local de profil : il reaffiche ce que la lecture
       // rend, donc l'ancienne valeur.
-      expect(find.text('GN'), findsOneWidget);
-      expect(find.text('Sénégal'), findsNothing);
+      expect(find.text('Français, Arabe'), findsOneWidget);
     });
 
     testWidgets(
@@ -741,17 +742,17 @@ void main() {
         final Completer<void> retenue = Completer<void>();
         monte.declaration.retenue = retenue;
 
-        await _taperLigne(tester, t.enseignant.profil.pays);
+        await _taperLigne(tester, t.enseignant.profil.langues);
         // Contre-preuve : la feuille ouverte, rien n'est encore en route.
         expect(
-          find.byKey(ProfilEnseignantPage.ecritureKey('pays')),
+          find.byKey(ProfilEnseignantPage.ecritureKey('langues')),
           findsNothing,
         );
-        await tester.ensureVisible(find.byKey(FeuillePays.carteKey('Sénégal')));
-        await tester.tap(find.byKey(FeuillePays.carteKey('Sénégal')));
+        await tester.tap(find.byKey(FeuilleLangues.carteKey('Poular')));
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.byKey(FeuillePays.enregistrerKey));
-        await tester.tap(find.byKey(FeuillePays.enregistrerKey));
+        await tester.ensureVisible(find.byKey(FeuilleLangues.enregistrerKey));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(FeuilleLangues.enregistrerKey));
         // La forme d'attente scintille : on avance le temps, sans attendre le
         // repos (il ne vient qu'avec la reponse).
         await tester.pump();
@@ -759,10 +760,9 @@ void main() {
 
         // L'ecriture est en route : la valeur montre sa forme d'attente.
         expect(
-          find.byKey(ProfilEnseignantPage.ecritureKey('pays')),
+          find.byKey(ProfilEnseignantPage.ecritureKey('langues')),
           findsOneWidget,
         );
-        expect(find.text('GN'), findsNothing);
         // Un second appui sur une ligne n'ouvre rien et n'envoie rien.
         await tester.tap(find.text(t.enseignant.profil.langues));
         await tester.pump();
@@ -772,9 +772,8 @@ void main() {
         retenue.complete();
         await tester.pumpAndSettle();
         expect(monte.declaration.ecritures, hasLength(1));
-        expect(monte.declaration.ecritures.single.pays, 'Sénégal');
         expect(
-          find.byKey(ProfilEnseignantPage.ecritureKey('pays')),
+          find.byKey(ProfilEnseignantPage.ecritureKey('langues')),
           findsNothing,
         );
         expect(find.text(t.enseignant.profil.enregistre), findsOneWidget);
@@ -1204,6 +1203,100 @@ void main() {
         Routes.enseignantProfilIdentite,
       );
       expect(find.text('page-ville'), findsNothing);
+    });
+
+    testWidgets(
+      'H12-TER : le pays se lit en toutes lettres, jamais en code ; toucher '
+      'la ligne ouvre la ville',
+      (WidgetTester tester) async {
+        LocaleSettings.setLocaleSync(AppLocale.fr);
+        final _Monte monte = await _monter(tester, profil: _profilDeTest());
+        await tester.pumpAndSettle();
+        await _ouvrir(tester, ProfilEnseignantPage.identiteKey);
+        expect(find.text('Guinée'), findsOneWidget);
+        expect(find.text('GN'), findsNothing);
+        final GoRouter routeur = GoRouter.of(
+          tester.element(find.byKey(cleLignePays)),
+        );
+        await tester.ensureVisible(find.byKey(cleLignePays));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(cleLignePays));
+        await tester.pumpAndSettle();
+        expect(
+          routeur.routerDelegate.currentConfiguration.last.matchedLocation,
+          Routes.ville,
+        );
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(monte.declaration.ecritures, isEmpty);
+      },
+    );
+
+    testWidgets('H12-TER : en arabe, le nom du pays est en arabe', (
+      WidgetTester tester,
+    ) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      await _monter(tester, profil: _profilDeTest());
+      await tester.pumpAndSettle();
+      await _ouvrir(tester, ProfilEnseignantPage.identiteKey);
+      expect(find.text('غينيا'), findsOneWidget);
+      expect(find.text('GN'), findsNothing);
+    });
+
+    testWidgets('H12-TER : un ancien nom libre reste tel quel, rien se dit', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, profil: _profilDeTest(pays: 'Qatar'));
+      await tester.pumpAndSettle();
+      await _ouvrir(tester, ProfilEnseignantPage.identiteKey);
+      expect(find.text('Qatar'), findsOneWidget);
+    });
+
+    testWidgets('H12-TER : un ancien nom francais se lit dans la langue', (
+      WidgetTester tester,
+    ) async {
+      LocaleSettings.setLocaleSync(AppLocale.fr);
+      await _monter(tester, profil: _profilDeTest(pays: 'France'));
+      await tester.pumpAndSettle();
+      await _ouvrir(tester, ProfilEnseignantPage.identiteKey);
+      expect(find.text('France'), findsOneWidget);
+    });
+
+    testWidgets('H12-TER : sans pays, « Non renseigné »', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, profil: _profilDeTest(pays: null));
+      await tester.pumpAndSettle();
+      await _ouvrir(tester, ProfilEnseignantPage.identiteKey);
+      final Finder ligne = find.byKey(cleLignePays);
+      expect(
+        find.descendant(
+          of: ligne,
+          matching: find.text(t.enseignant.profil.nonRenseigne),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('H12-TER : hors ligne, la ligne Pays se lit, sans geste', (
+      WidgetTester tester,
+    ) async {
+      LocaleSettings.setLocaleSync(AppLocale.fr);
+      await _monter(tester, profil: _profilDeTest(), horsLigne: true);
+      await tester.pumpAndSettle();
+      await _ouvrir(tester, ProfilEnseignantPage.identiteKey);
+      final GoRouter routeur = GoRouter.of(
+        tester.element(find.byKey(cleLignePays)),
+      );
+      await tester.ensureVisible(find.byKey(cleLignePays));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(cleLignePays), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(
+        routeur.routerDelegate.currentConfiguration.last.matchedLocation,
+        Routes.enseignantProfilIdentite,
+      );
+      expect(find.text('Guinée'), findsOneWidget);
     });
   });
 }
