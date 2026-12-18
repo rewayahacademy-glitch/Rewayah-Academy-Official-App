@@ -90,15 +90,38 @@ String? phrasePassage(CandidatureDossier c) {
   };
 }
 
-/// La phrase du refus, lue par la personne : le texte rendu par le serveur,
-/// sinon `null` et le titre seul dit l'etat. Le serveur ne rend aujourd'hui
-/// que la CLE du modele (`refusModele`) ; aucun texte n'est invente a partir
-/// d'elle tant que le directeur n'a pas valide les phrases (CAN-2, question
-/// Q1 de `H4-CANDIDATS.md`).
-String? phraseRefusCandidat(CandidatureDossier c) => c.refusTexte;
+/// La phrase d'un modele de refus ou de pause, d'apres la CLE que le serveur
+/// rend (`refusModele` / `pauseModele`, `private.candidature_modeles_message`)
+/// ; `null` pour une cle inconnue de cette version (le titre seul dit alors
+/// l'etat, jamais une phrase inventee). H4-BIS (18/12/2026, Q7 du pilote) :
+/// les phrases sont ecrites dans le style de la verite, en ligne a la fusion ;
+/// le courriel et la notification disent les memes
+/// (`_shared/courriel/modeles_*.ts`, `candidature_refusee`,
+/// `candidature_en_pause`).
+String? phraseModeleCandidat(String? cle) {
+  final m = t.recrutement.portail.modeles;
+  return switch (cle) {
+    'refus_general' => m.refusGeneral,
+    'refus_niveau' => m.refusNiveau,
+    'refus_besoins' => m.refusBesoins,
+    'refus_sans_reponse' => m.refusSansReponse,
+    'pause_attente_besoin' => m.pauseAttenteBesoin,
+    'pause_attente_informations' => m.pauseAttenteInformations,
+    'pause_demande_candidat' => m.pauseDemandeCandidat,
+    'pause_general' => m.pauseGeneral,
+    _ => null,
+  };
+}
+
+/// La phrase du refus, lue par la personne : celle du modele choisi par la
+/// direction, sinon le texte que le serveur rendrait, sinon `null` (le titre
+/// seul dit l'etat).
+String? phraseRefusCandidat(CandidatureDossier c) =>
+    phraseModeleCandidat(c.refusModele) ?? c.refusTexte;
 
 /// La phrase de la pause, lue par la personne (voir [phraseRefusCandidat]).
-String? phrasePauseCandidat(CandidatureDossier c) => c.pauseTexte;
+String? phrasePauseCandidat(CandidatureDossier c) =>
+    phraseModeleCandidat(c.pauseModele) ?? c.pauseTexte;
 
 /// « Envoyee le 12/11/2026. » : depuis quand la candidature est entre les
 /// mains de l'academie, ou `null` quand le serveur ne donne pas la date.

@@ -5,6 +5,9 @@
 // que seuls lui, la direction et Praxis lisent. L'avis s'affiche tout de suite
 // et revient en arriere si le serveur refuse (DECISION-FLUIDITE) ; un
 // commentaire attend la confirmation du serveur avant d'entrer dans le fil.
+// H4-BIS (18/12/2026) : apres un « Pas clair », le fil demande en une ligne
+// ce qui n'est pas clair ; c'est facultatif (on ferme la feuille pour passer)
+// et la direction lit cette ligne sous la partie, avec le nom et la date.
 // Tant que le serveur des interactions n'est pas branche, rien ne s'affiche :
 // la lecture du guide n'en depend pas.
 import 'dart:async';
@@ -55,11 +58,27 @@ class InteractionsGuideNotifier extends AsyncNotifier<InteractionsGuide> {
 
   /// Ecrit un commentaire ; il entre dans le fil une fois confirme. Rend le
   /// commentaire, ou nul si le serveur ne l'a pas confirme.
-  Future<CommentaireGuide?> commenter(String partie, String corps) async {
+  Future<CommentaireGuide?> commenter(String partie, String corps) => _ajouter(
+    () => ref
+        .read(portInteractionsProvider)
+        .commenter(partie: partie, corps: corps),
+  );
+
+  /// Dit en une ligne ce qui n'est pas clair dans [partie] (H4-BIS) ; la
+  /// ligne entre dans le fil une fois confirmee. Rend le commentaire, ou nul
+  /// si le serveur ne l'a pas confirme.
+  Future<CommentaireGuide?> preciserPasClair(String partie, String phrase) =>
+      _ajouter(
+        () => ref
+            .read(portInteractionsProvider)
+            .preciserPasClair(partie: partie, phrase: phrase),
+      );
+
+  Future<CommentaireGuide?> _ajouter(
+    Future<CommentaireGuide> Function() ecrire,
+  ) async {
     try {
-      final CommentaireGuide c = await ref
-          .read(portInteractionsProvider)
-          .commenter(partie: partie, corps: corps);
+      final CommentaireGuide c = await ecrire();
       final InteractionsGuide? courant = state.value;
       if (courant != null) {
         state = AsyncData<InteractionsGuide>(
@@ -215,6 +234,12 @@ class FilCommentaires extends ConsumerStatefulWidget {
   /// La cle du bouton d'envoi.
   static const Key cleEnvoyer = ValueKey<String>('guide-envoyer');
 
+  /// La cle du champ d'une ligne « ce qui n'est pas clair » (H4-BIS).
+  static const Key cleChampPasClair = ValueKey<String>('guide-champ-pas-clair');
+
+  /// La bulle du texte qui part, avant la reponse du serveur (H4-BIS).
+  static const Key cleEnVol = ValueKey<String>('guide-en-vol');
+
   @override
   ConsumerState<FilCommentaires> createState() => _EtatFil();
 }
@@ -223,6 +248,15 @@ class _EtatFil extends ConsumerState<FilCommentaires> {
   final TextEditingController _texte = TextEditingController();
   bool _envoi = false;
   String? _erreur;
+
+  /// Le texte qui part, montre tout de suite dans sa bulle « Envoi en cours »
+  /// (regle 9 du directeur, 18/12/2026 : tout geste courant se voit tout de
+  /// suite) ; nul hors d'un envoi.
+  String? _enVol;
+
+  // Vrai tant que le champ attend la ligne « ce qui n'est pas clair » ; une
+  // fois envoyee, le champ redevient celui du fil.
+  late bool _ligneAttendue = widget.pasClair;
 
   @override
   void dispose() {
@@ -234,24 +268,39 @@ class _EtatFil extends ConsumerState<FilCommentaires> {
     final String corps = _texte.text.trim();
     if (corps.isEmpty || _envoi) return;
     final l = t.recrutement.lettre;
-    if (corps.length > longueurMaxCommentaire) {
-      setState(() => _erreur = l.tropLong(max: longueurMaxCommentaire));
+    final bool ligne = _ligneAttendue;
+    final int max = ligne ? longueurMaxPasClair : longueurMaxCommentaire;
+    if (corps.length > max) {
+      setState(
+        () => _erreur = ligne
+            ? l.tropLongPasClair(max: max)
+            : l.tropLong(max: max),
+      );
       return;
     }
+    // Le texte quitte le champ et se lit dans le fil tout de suite ; un echec
+    // le rend au champ, avec la phrase de l'echec.
     setState(() {
       _envoi = true;
       _erreur = null;
+      _enVol = corps;
+      _texte.clear();
     });
-    final CommentaireGuide? c = await ref
-        .read(interactionsGuideProvider.notifier)
-        .commenter(widget.code, corps);
+    final InteractionsGuideNotifier fil = ref.read(
+      interactionsGuideProvider.notifier,
+    );
+    final CommentaireGuide? c = ligne
+        ? await fil.preciserPasClair(widget.code, corps)
+        : await fil.commenter(widget.code, corps);
     if (!mounted) return;
     setState(() {
       _envoi = false;
+      _enVol = null;
       if (c == null) {
         _erreur = l.echecEnvoi;
+        if (_texte.text.isEmpty) _texte.text = corps;
       } else {
-        _texte.clear();
+        _ligneAttendue = false;
       }
     });
   }
@@ -353,7 +402,7 @@ class _EtatFil extends ConsumerState<FilCommentaires> {
           ],
         ),
         Ecart.vLg,
-        if (widget.pasClair) ...<Widget>[
+        if (_ligneAttendue) ...<Widget>[
           Text(
             l.questionPasClair,
             key: FilCommentaires.cleQuestion,
@@ -361,12 +410,31 @@ class _EtatFil extends ConsumerState<FilCommentaires> {
           ),
           Ecart.vLg,
         ],
-        if (fil.isEmpty && !widget.pasClair)
+        if (fil.isEmpty && !_ligneAttendue)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
             child: Text(l.filVide, style: muet, textAlign: TextAlign.center),
           ),
         for (final CommentaireGuide c in fil) ...<Widget>[bulle(c), Ecart.vSm],
+        if (_enVol case final String enVol) ...<Widget>[
+          KeyedSubtree(
+            key: FilCommentaires.cleEnVol,
+            child: bulle(
+              CommentaireGuide(
+                id: '',
+                partie: widget.code,
+                corps: enVol,
+                creeLe: DateTime.now(),
+                auteur: AuteurCommentaire.moi,
+              ),
+            ),
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Text(t.com.socle.composants.composer.enCours, style: muet),
+          ),
+          Ecart.vSm,
+        ],
         Ecart.vSm,
         // Le champ et sa fleche d'envoi, sur une seule ligne, comme dans la
         // messagerie de l'application.
@@ -374,15 +442,28 @@ class _EtatFil extends ConsumerState<FilCommentaires> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: <Widget>[
             Expanded(
-              child: ZoneSaisie(
-                controleur: _texte,
-                cleChamp: FilCommentaires.cleChamp,
-                libelle: l.champ,
-                libelleVisible: false,
-                minLignes: 1,
-                maxLignes: 5,
-                erreur: _erreur,
-              ),
+              // Apres un « Pas clair » : une seule ligne, envoyee aussi par
+              // la touche du clavier (H4-BIS).
+              child: _ligneAttendue
+                  ? ZoneSaisie(
+                      controleur: _texte,
+                      cleChamp: FilCommentaires.cleChampPasClair,
+                      libelle: l.champPasClair,
+                      libelleVisible: false,
+                      maxLignes: 1,
+                      erreur: _erreur,
+                      actionClavier: TextInputAction.send,
+                      onSubmitted: (String _) => unawaited(_envoyer()),
+                    )
+                  : ZoneSaisie(
+                      controleur: _texte,
+                      cleChamp: FilCommentaires.cleChamp,
+                      libelle: l.champ,
+                      libelleVisible: false,
+                      minLignes: 1,
+                      maxLignes: 5,
+                      erreur: _erreur,
+                    ),
             ),
             Ecart.hSm,
             Transform.flip(
@@ -390,7 +471,7 @@ class _EtatFil extends ConsumerState<FilCommentaires> {
               child: BoutonIcone(
                 key: FilCommentaires.cleEnvoyer,
                 icone: AppIcons.envoyerMessage,
-                libelle: l.envoyer,
+                libelle: _ligneAttendue ? l.envoyerPasClair : l.envoyer,
                 forme: FormeBoutonIcone.disque,
                 onPress: () => unawaited(_envoyer()),
               ),

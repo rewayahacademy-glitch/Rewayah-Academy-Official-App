@@ -164,7 +164,7 @@ Deno.test('retenu_entretien en es, pt : ecrit a la main, jamais vide, jamais tra
   const ligne = { modele: 'retenu_entretien', categorie: 'recrutement', essentielle: false,
     donnees: { prenom: 'Awa', jeton_desinscription: 'abc', creneauxOuverts: true } }
   const fr = composer(rendre(ligne, 'fr').contenu)
-  assert(fr.texte.includes('Choisissez dans l’application le créneau qui vous convient.'), fr.texte)
+  assert(fr.texte.includes('Choisissez-le dans l’application'), fr.texte)
   for (const cible of ['es', 'pt']) {
     const r = rendre(ligne, cible)
     assertEquals(r.contenu.langue, cible, cible)
@@ -172,8 +172,9 @@ Deno.test('retenu_entretien en es, pt : ecrit a la main, jamais vide, jamais tra
     const { html } = composer(r.contenu)
     assert(html.includes(`lang="${cible}"`) && html.includes('https://app.rewayahacademy.com/#/attente'), `${cible} : lien`)
   }
-  assert(composer(rendre(ligne, 'es').contenu).texte.includes('Conozcámonos'))
-  assert(composer(rendre(ligne, 'pt').contenu).texte.includes('Vamos conhecer-nos'))
+  // H4-BIS (18/12/2026) : le titre dit le dossier accepte, jamais un entretien promis.
+  assert(composer(rendre(ligne, 'es').contenu).texte.includes('Su expediente ha sido aceptado'))
+  assert(composer(rendre(ligne, 'pt').contenu).texte.includes('O seu processo foi aceite'))
 })
 
 Deno.test('un message de la direction part dans sa langue d ecriture, son cadre dans celle du destinataire', () => {
@@ -717,6 +718,8 @@ Deno.test('creneau_change : refus de conversion, avis propre a la direction', ()
 
 // COURRIEL-ENTRETIEN (16/11/2026) : 6 courriels sont partis le 16/11 en invitant a choisir un creneau alors qu'aucun
 // moment n'etait ouvert. Le texte suit l'etat : il n'invite a choisir que si le serveur a pose `creneauxOuverts: true`.
+// H4-BIS (directeur, 18/12/2026 : « aucun entretien n'est promis ») : sans moment ouvert, la verite courte, sans
+// « nous vous écrirons » ; le bouton « Lire la suite » ouvre la candidature, ou le texte entier se lit.
 Deno.test('retenu_entretien : invite a choisir seulement quand des moments sont ouverts, sinon dit la verite', () => {
   const base = { modele: 'retenu_entretien', categorie: 'recrutement', essentielle: false }
   for (const langue of ['fr', 'ar', 'en']) {
@@ -725,17 +728,41 @@ Deno.test('retenu_entretien : invite a choisir seulement quand des moments sont 
         { prenom: 'Awa', creneauxOuverts: 'true' }, { prenom: 'Awa', creneauxOuverts: null }]) {
       const ferme = composer(rendre({ ...base, donnees }, langue).contenu).texte
       assert(ferme !== ouvert, `${langue} : meme texte ouvert et ferme`)
-      assert(!ferme.includes('Choisissez dans l’application') && !ferme.includes('اختر في التطبيق')
-        && !ferme.includes('Choose the time'),
+      assert(!ferme.includes('Choisissez-le dans l’application') && !ferme.includes('اختره في التطبيق')
+        && !ferme.includes('Choose it in the app'),
         `${langue} : invite a choisir sans moment ouvert : ${ferme}`)
+      // Aucune promesse : ni « nous vous écrirons », ni un entretien propose.
+      assert(!/écrirons|vous propose un entretien|will write|invites you to|سنكتب|وتقترح عليك/.test(ferme),
+        `${langue} : promesse sans moment ouvert : ${ferme}`)
     }
   }
   const fr = composer(rendre({ ...base, donnees: { prenom: 'Awa' } }, 'fr').contenu).texte
-  assert(fr.includes('Nous vous écrirons dès que les moments d’entretien seront ouverts ; vous n’avez rien à faire pour l’instant.'), fr)
+  assert(fr.includes('Un dossier accepté n’est pas un appel automatique à l’entretien : l’académie n’appelle une personne '
+    + 'que lorsqu’elle a besoin d’elle. Continuez vos occupations.'), fr)
+  assert(fr.includes('Lire la suite : https://app.rewayahacademy.com/#/attente'), fr)
   assert(composer(rendre({ ...base, donnees: { prenom: 'Awa', creneauxOuverts: true } }, 'fr').contenu).texte
-    .includes('Choisissez dans l’application le créneau qui vous convient.'))
+    .includes('Choisissez-le dans l’application : chaque créneau revient à la première personne qui le choisit.'))
   const ar = composer(rendre({ ...base, donnees: { prenom: 'Awa' } }, 'ar').contenu).texte
-  assert(ar.includes('لا شيء مطلوب منك الآن'), ar)
+  assert(ar.includes('قبول الملف لا يعني دعوة تلقائية إلى المقابلة'), ar)
+})
+
+// H4-BIS (18/12/2026, Q7 et Q8 du directeur) : le refus et la pause d'un candidat enseignant, une phrase courte par
+// modele, ecrite a la main dans les cinq langues ; un modele inconnu prend la phrase generale, jamais un code.
+Deno.test('candidature_refusee et candidature_en_pause : la phrase du modele, jamais le code', () => {
+  const base = { categorie: 'recrutement', essentielle: false }
+  const lire = (modele: string, donnees: Record<string, unknown>, l = 'fr') =>
+    composer(rendre({ ...base, modele, donnees }, l).contenu).texte
+  assert(lire('candidature_refusee', { modele: 'refus_niveau' }).includes('le niveau demandé n’est pas atteint'))
+  assert(lire('candidature_refusee', {}).includes('Après étude, l’académie ne donne pas suite à votre candidature'))
+  assert(lire('candidature_refusee', { modele: 'xx' }).includes('Après étude'))
+  assert(lire('candidature_en_pause', { modele: 'pause_demande_candidat' }).includes('à votre demande'))
+  assert(lire('candidature_en_pause', {}).includes('L’académie a mis votre candidature en pause.'))
+  for (const l of ['fr', 'en', 'ar', 'es', 'pt']) {
+    for (const m of ['candidature_refusee', 'candidature_en_pause']) {
+      const texte = lire(m, { modele: 'refus_sans_reponse' }, l)
+      assert(!/refus_|pause_|_/.test(texte.split('--')[0].replace(/https:\S+/g, '')), `${l} ${m} : code interne`)
+    }
+  }
 })
 
 // ---------------------------------------------------------------------------------------------------------------

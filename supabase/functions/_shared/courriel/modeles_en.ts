@@ -73,6 +73,19 @@ export const MOTS_CONVERSION_REFUSEE_EN: MotsConversionRefusee = {
   bouton: 'View the schedule',
 }
 
+/// H4-BIS (18/12/2026) : la phrase courte d'un refus ou d'une pause d'un candidat enseignant, d'apres le modele
+/// du geste ; les memes phrases que l'ecran du candidat (`recrutement.portail.modeles`).
+const DECISION_CANDIDAT_EN: Record<string, string> = {
+  refus_general: 'After review, the academy is not taking your application further for now.',
+  refus_niveau: 'The academy is not taking your application further for now: the level required has not been reached.',
+  refus_besoins: 'The academy is not taking your application further for now: it does not need this profile today.',
+  refus_sans_reponse: 'The academy is not taking your application further: it did not receive a reply to its last message.',
+  pause_attente_besoin: 'The academy is keeping your application aside: it does not need this profile today.',
+  pause_attente_informations: 'The academy is waiting for some information from you before it can continue. Write to it from the Messages tab of the app.',
+  pause_demande_candidat: 'Your application is on hold, at your request.',
+  pause_general: 'The academy has put your application on hold.',
+}
+
 const MODELES: Record<string, Fabrique> = {
   // COURRIELS-COMPLETS (11/12/2026) : les avis du quotidien (modeles_quotidien.ts), ecrits a la main.
   ...quotidien('en', avis),
@@ -345,10 +358,23 @@ const MODELES: Record<string, Fabrique> = {
   },
   // PE-A1 (20/11/2026) : les courriels du candidat enseignant, ecrits a la main en anglais (ils partaient
   // traduits automatiquement du francais). Memes liens, memes boutons que modeles_fr.ts.
-  retenu_entretien: (d) => avis(d, 'Your application is selected for an interview', 'Let’s get to know each other',
-    d.creneauxOuverts === true
-      ? 'The management has read your application and invites you to a video interview, to get to know each other. Choose the time that suits you in the app.'
-      : 'The management has read your application and invites you to a video interview, to get to know each other. We will write to you as soon as interview times are open; there is nothing for you to do for now.',
+  // H4-BIS (directeur, 18/12/2026 : « aucun entretien n'est promis ») : le dossier est accepte ; sans moment
+  // d'entretien vraiment ouvert, le resume de la verite (deux phrases, sans promesse ni delai) et « Lire la suite »,
+  // qui ouvre la candidature ou le texte entier se lit ; avec un moment ouvert, l'invitation a le choisir.
+  retenu_entretien: (d) => d.creneauxOuverts === true
+    ? avis(d, 'Your file is accepted', 'Your file is accepted',
+      'The management has accepted your file, and a video interview time is open for you. Choose it in the app: each time goes to the first person who chooses it.',
+      'Choose my time', '/attente/entretien')
+    : avis(d, 'Your file is accepted', 'Your file is accepted',
+      'An accepted file is not an automatic call to an interview: the academy calls a person only when it needs them. Carry on with your usual activities.',
+      'Read more', '/attente'),
+  // H4-BIS (18/12/2026, Q7 et Q8 du directeur) : refus et pause d'un candidat enseignant, une phrase courte choisie
+  // d'apres le modele du geste (jamais le motif interne), la meme que l'ecran (`recrutement.portail.modeles`).
+  candidature_refusee: (d) => avis(d, 'About your application', 'Your application',
+    DECISION_CANDIDAT_EN[String(d.modele ?? '')] ?? DECISION_CANDIDAT_EN.refus_general,
+    'See my application', '/attente'),
+  candidature_en_pause: (d) => avis(d, 'Your application is on hold', 'Your application is on hold',
+    DECISION_CANDIDAT_EN[String(d.modele ?? '')] ?? DECISION_CANDIDAT_EN.pause_general,
     'See my application', '/attente'),
   // AUDIT-FAMILLE-6 (22/11/2026) : voir modeles_fr.ts. Ecrit a la main (avant : traduit du francais a l'envoi).
   admission_acceptee: (d) => {
@@ -458,7 +484,7 @@ const MODELES: Record<string, Fabrique> = {
       { type: 'texte', texte: bonjour(d, PAROLE) },
       { type: 'texte', texte: 'We have received your application to teach the Qur’an at Rewayah Academy. Thank you for your trust.' },
       { type: 'texte', texte: 'The management reads every application, one by one. Your application is not accepted yet: we cannot give you a date, because it depends on the number of applications and on the classes we open.' },
-      { type: 'texte', texte: 'What happens next:\n1. The management reviews your application.\n2. If your profile matches the classes we open, it offers you a video interview, “Let’s get to know each other”. You will then receive an e-mail, and you will choose your time in the app.\n3. You can follow your application at any time in the app, in the File tab.' },
+      { type: 'texte', texte: 'What happens next:\n1. The management reviews your application.\n2. If your file is accepted, you receive an e-mail. The academy calls to a video interview, “Let’s get to know each other”, only the people it needs; you then choose your time in the app.\n3. You can follow your application at any time in the app, in the File tab.' },
       { type: 'texte', texte: 'In the meantime, read the teacher’s guide: pay, hours, waiting for a class, and our rules. It answers most questions.' },
       { type: 'bouton', libelle: GUIDE_EN.libelle, href: GUIDE },
       { type: 'texte', texte: 'A question or a problem? Write to the management from the Messages tab of the app.' },
