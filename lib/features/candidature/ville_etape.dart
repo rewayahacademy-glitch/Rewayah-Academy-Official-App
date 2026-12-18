@@ -18,6 +18,7 @@ import '../../core/lieu/choix_ville.dart';
 import '../../core/lieu/lieu.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart' show AttenteVivante;
 import 'fuseau_etape.dart';
 
 /// L'etape de la ville du candidat.
@@ -39,6 +40,9 @@ class VilleEtape extends ConsumerStatefulWidget {
   /// Appele avec le fuseau de la ville retenue.
   final ValueChanged<String> onChange;
 
+  /// L'attente de l'enregistrement de la ville (tests).
+  static const Key cleAttente = ValueKey<String>('ville-attente');
+
   @override
   ConsumerState<VilleEtape> createState() => _EtatVilleEtape();
 }
@@ -47,21 +51,34 @@ class _EtatVilleEtape extends ConsumerState<VilleEtape> {
   bool _repli = false;
   bool _echec = false;
 
+  /// H11-TER (directeur, 18/12/2026 : « tout bouton qui attend le serveur
+  /// montre son attente ») : l'enregistrement de la ville attend le serveur ;
+  /// l'attente se voit sous la liste, un second choix ne part pas.
+  bool _enCours = false;
+
   Future<void> _choisir(Ville v) async {
+    if (_enCours) return;
     // Une ville dont le fuseau n'est pas accepte par le questionnaire ne
     // peut pas partir : on le dit, sans rien enregistrer.
     if (!widget.options.contains(v.fuseau)) {
       setState(() => _echec = true);
       return;
     }
-    setState(() => _echec = false);
+    setState(() {
+      _echec = false;
+      _enCours = true;
+    });
     try {
       await ref.read(portLieuProvider).enregistrer(v.id);
       if (!mounted) return;
+      setState(() => _enCours = false);
       widget.onChange(v.fuseau);
     } on Object {
       if (!mounted) return;
-      setState(() => _echec = true);
+      setState(() {
+        _enCours = false;
+        _echec = true;
+      });
     }
   }
 
@@ -84,6 +101,26 @@ class _EtatVilleEtape extends ConsumerState<VilleEtape> {
           onChoisie: (Ville v) => unawaited(_choisir(v)),
           onIndisponible: () => setState(() => _repli = true),
         ),
+        if (_enCours) ...<Widget>[
+          Ecart.vMd,
+          Row(
+            key: VilleEtape.cleAttente,
+            children: <Widget>[
+              SizedBox.square(
+                dimension: AppSpacing.xl,
+                child: AttenteVivante(
+                  encre: AppPalette.of(context).inkAccent
+                      .applyTo(const TextStyle())
+                      .color,
+                ),
+              ),
+              Ecart.hSm,
+              Expanded(
+                child: Text(t.lieu.enregistrement, style: textes.bodyMedium),
+              ),
+            ],
+          ),
+        ],
         if (_echec) ...<Widget>[
           Ecart.vMd,
           Semantics(

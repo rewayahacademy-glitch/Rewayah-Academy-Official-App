@@ -1601,6 +1601,11 @@ class _FeuilleVuesElevesState extends ConsumerState<FeuilleVuesEleves> {
   String? _erreurNom;
   bool _enCours = false;
 
+  /// H11-TER : la vue dont le retrait attend le serveur. Retirer est un
+  /// retrait (DECISION-FLUIDITE §1, sensible) : on attend, l'attente se voit
+  /// sur la ligne, un second appui ne part pas.
+  String? _retrait;
+
   Future<List<VueEnregistree>> _lire() =>
       ref.read(portElevesProvider).mesVues();
 
@@ -1659,15 +1664,18 @@ class _FeuilleVuesElevesState extends ConsumerState<FeuilleVuesEleves> {
   }
 
   Future<void> _retirer(VueEnregistree v) async {
+    if (_retrait != null) return;
     final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    setState(() => _retrait = v.id);
     try {
       await ref.read(portElevesProvider).retirerVue(v.id);
       avis.dire(t.ge.eleves.vuesListe.retiree(nom: v.nom));
     } on Object catch (e) {
-      avis.dire(_phraseRefus(e));
+      avis.echec(_phraseRefus(e));
     }
     if (!mounted) return;
     setState(() {
+      _retrait = null;
       _vues = _lire();
     });
   }
@@ -1728,7 +1736,10 @@ class _FeuilleVuesElevesState extends ConsumerState<FeuilleVuesEleves> {
                         libelle: k.retirerCourt,
                         libelleSemantique: k.retirer(nom: v.nom),
                         fleche: false,
-                        onPress: () => unawaited(_retirer(v)),
+                        enCours: _retrait == v.id,
+                        onPress: _retrait == null
+                            ? () => unawaited(_retirer(v))
+                            : null,
                       ),
                     ],
                   ),

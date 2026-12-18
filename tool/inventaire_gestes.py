@@ -93,6 +93,87 @@ FEUILLES_QUI_ATTENDENT = re.compile(
 # (fichier, fonction) -> (classe, raison). Une ligne s'enleve des que
 # l'heuristique la lit seule.
 RELUS_A_LA_MAIN: dict[tuple[str, str], tuple[str, str]] = {
+    # H11-TER : relus a la main (raison dite a cote de chacun).
+    ("lib/features/notifications/reglages_push.dart", "essayer"): (
+        "a",
+        "l'etat envoiEssai est lu par le bouton de la feuille (H14-A)",
+    ),
+    ("lib/features/admin_finance/reserve_delegation/finance_delegation_policy_panel.dart", "(fermeture)"): (
+        "a",
+        "le panneau pose _enCours et enCours: sur son bouton Enregistrer",
+    ),
+    ("lib/features/admin_finance/reserve_delegation/strategic_reserve_policy_panel.dart", "(fermeture)"): (
+        "a",
+        "le panneau pose _enCours et enCours: sur son bouton Enregistrer",
+    ),
+    ("lib/features/candidature/majorite_etape.dart", "_declarer"): (
+        "a",
+        "l'appelant pose _enCours sur son bouton (anneau, un seul envoi)",
+    ),
+    ("lib/features/candidature/pays_versement_portail.dart", "enregistrer"): (
+        "a",
+        "saisie.enCours pose l'anneau et bloque le second envoi",
+    ),
+    ("lib/features/candidature/ville_etape.dart", "_choisir"): (
+        "a",
+        "anneau et « Enregistrement de votre ville en cours », un seul envoi (H11-TER)",
+    ),
+    ("lib/features/admin_guide/commentaires_guide_page.dart", "_repondre"): (
+        "a",
+        "anneau a la place du verbe pendant l'envoi, un seul envoi (H11-TER)",
+    ),
+    ("lib/features/salle/salle_page.dart", "_entrerUneFois"): (
+        "a",
+        "entree = presence : « Rejoindre » montre l'anneau (AvantSalle enCours), un seul appui",
+    ),
+    ("lib/features/salle/salle_page.dart", "_geste"): (
+        "b",
+        "commande en direct : un envoi a la fois, refus dit en haut (H11-TER)",
+    ),
+    ("lib/features/salle/salle_page.dart", "_faireReciterUneFois"): (
+        "b",
+        "commande en direct : un envoi a la fois, refus dit en haut (H11-TER)",
+    ),
+    ("lib/features/salle/salle_page.dart", "_terminerRecitation"): (
+        "b",
+        "commande en direct : un envoi a la fois, refus dit en haut",
+    ),
+    ("lib/features/salle/salle_page.dart", "_basculerPauseUneFois"): (
+        "b",
+        "commande en direct : un envoi a la fois, refus dit en haut",
+    ),
+    ("lib/features/salle/salle_page.dart", "_partagerLue"): (
+        "b",
+        "commande en direct : un envoi a la fois, refus dit en haut (H11-TER)",
+    ),
+    ("lib/features/salle/salle_page.dart", "_cacherLue"): (
+        "b",
+        "commande en direct : un envoi a la fois, refus dit en haut (H11-TER)",
+    ),
+    ("lib/features/salle/salle_page.dart", "_fermerDocument"): (
+        "b",
+        "commande en direct : un envoi a la fois, le document reste si refus (H11-TER)",
+    ),
+    ("lib/features/salle/salle_page.dart", "_partagerSupport"): (
+        "b",
+        "commande en direct : un envoi a la fois, refus dit en haut (H11-TER)",
+    ),
+    ("lib/features/salle/salle_page.dart", "_tournerPage"): (
+        "b",
+        "commande en direct : un envoi a la fois, la page revient si refus (H11-TER)",
+    ),
+    ("lib/features/salle_enseignant/panneau_enseignant.dart", "_presenterPage"): (
+        "b",
+        "un geste a la fois, commandes grisees, refus dit en haut (LocalFeedback)",
+    ),
+    ("lib/features/salle_enseignant/panneau_enseignant.dart", "_ouvrirBibliotheque"): (
+        "b",
+        "un geste a la fois, commandes grisees, refus dit en haut (LocalFeedback)",
+    ),
+    ("lib/features/salle_seance/ecriture_seance.dart", "annulerSurLaSurface"): (
+        "b",
+        "un envoi a la fois, refus dit en haut (H11-TER)",
+    ),
     ("lib/features/admin_comptes/gestes_compte.dart", "supprimerComptes"): (
         "a",
         "onDebut rappele avant l'envoi : chaque page appelante pose son attente",

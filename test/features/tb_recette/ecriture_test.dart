@@ -15,6 +15,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
@@ -626,6 +627,43 @@ void main() {
   });
 
   group('Annuler : la derniere operation personnelle (§7, n. 21)', () {
+    // H11-TER (regle 9) : un « Annuler » que le depot ne confirme pas ne se
+    // tait plus : le trait reste, et une phrase vraie le dit en haut.
+    testWidgets('Annuler non confirme par le depot : le trait reste, la '
+        'phrase est en haut', (WidgetTester tester) async {
+      final _DepotQuiRefuse depot = _DepotQuiRefuse('prof');
+      addTearDown(depot.liberer);
+      await _monter(
+        tester,
+        surcharges: <Override>[
+          portAnnotationsProvider.overrideWithValue(depot),
+        ],
+      );
+      await _armerEcrire(tester);
+      await _glisser(
+        tester,
+        _surPage(tester, 0.2, 0.2),
+        _surPage(tester, 0.6, 0.25),
+      );
+      expect(_traits(tester), hasLength(1));
+      depot.refuse = true;
+      final Finder annuler = find.descendant(
+        of: _palette,
+        matching: find.byKey(BarreStylet.cleAnnuler),
+      );
+      await _taper(tester, annuler);
+      expect(_traits(tester), hasLength(1), reason: 'rien n a ete retire');
+      expect(annuler, findsOneWidget, reason: 'Annuler reste propose');
+      expect(
+        _conteneur(tester).read(avisEphemereProvider),
+        t.salle.gestes.traitEchec,
+      );
+      // Le depot revient : le meme geste reussit.
+      depot.refuse = false;
+      await _taper(tester, annuler);
+      expect(_traits(tester), isEmpty);
+    });
+
     testWidgets('Annuler ne retire pas le trait d un autre', (
       WidgetTester tester,
     ) async {
@@ -1151,4 +1189,17 @@ void main() {
 
   // La palette courte mesuree (largeurs, hauteur de la page, polices du
   // depot, RTL) : palette_courte_test.dart.
+}
+
+/// H11-TER : un depot qui ne confirme pas le retrait d'un trait.
+class _DepotQuiRefuse extends AnnotationsMemoire {
+  _DepotQuiRefuse(super.auteur);
+
+  bool refuse = false;
+
+  @override
+  Future<void> retirerTrait(String coucheId, String traitId) async {
+    if (refuse) throw StateError('depot indisponible');
+    await super.retirerTrait(coucheId, traitId);
+  }
 }
