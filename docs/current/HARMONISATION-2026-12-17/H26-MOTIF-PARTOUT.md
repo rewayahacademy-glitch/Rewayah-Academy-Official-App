@@ -23,6 +23,9 @@ suffisent ; aucune vue n'est touchée. Captures avec les vraies polices :
   « séance annulée » ne porte pas le motif (elle part du serveur, zone `supabase/functions/` d'un autre agent ; et une
   notification informe, le motif se lit sur la séance) ; la page « Classes » de l'enseignant saute les séances
   annulées (elle montre la prochaine vivante).
+- **La suite complète des tests n'a pas tourné d'un seul trait** (redémarrage de la machine) : tous les fichiers de
+  tests qui importent un fichier touché sont verts, aucun échec ailleurs dans ce qui a tourné ; le reste est laissé à
+  la CI de la PR (§5).
 - **Les textes nouveaux n'ont été relus ni par le directeur ni par un arabophone** : une seule clé nouvelle,
   `historique.seances.etatAvecMotif` (« {état} : {motif} », lue par le lecteur d'écran), en français, anglais et
   arabe. L'application n'a pas d'espagnol ni de portugais.
@@ -163,7 +166,13 @@ garde la largeur de la colonne de la classe (jamais étirée sur toute la largeu
 - Tests voisins : texte replié, pastilles, Historique, suivi de la famille, suivi de l'élève, page Classe et ses
   sous-tests, salle (attente, téléphone, ordinateur, salle), motif côté famille, Aujourd'hui, accueil de l'élève,
   routeur, cartes collées, garde d'interface, galerie, accessibilité droite-à-gauche et texte agrandi : verts.
-- Suite complète `flutter test` : voir le dernier paragraphe de ce fichier.
+- Suite complète `flutter test` : **pas tournée d'un seul trait**. Un premier passage a été coupé par un redémarrage
+  de la machine à 7 094 tests réussis, 3 021 sautés, aucun échec de test (trois fichiers en erreur à l'arrêt, « Cannot
+  close sink while adding stream », relancés seuls : 245 réussis, 7 sautés, verts). Ensuite, les 383 fichiers de tests
+  qui importent un fichier touché par ce lot (pastilles, texte replié, motif, Historique, suivi de l'élève, page
+  Classe, salle, routeur) et que le premier passage n'avait pas atteints ont tourné : 5 768 réussis, 4 282 sautés
+  (captures et tests réservés à la pile locale), aucun échec. Les autres fichiers de la suite, sans lien d'import avec
+  ce lot, n'ont pas été relancés ; la CI de la PR les fera tourner.
 - Captures : `test/capture/h26_motif_partout_capture_test.dart`, lancé avec `CAPTURE_DIR`.
 
 ## 6. NON FAIT
