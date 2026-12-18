@@ -164,15 +164,21 @@ class FicheEnseignantVitrine {
     this.parcours = const ParcoursDeclare(),
   });
 
-  /// Lit la fiche du serveur.
-  factory FicheEnseignantVitrine.depuisJson(Map<String, Object?> j) =>
-      FicheEnseignantVitrine(
-        personne: EnseignantVitrine.depuisJson(j),
-        fuseau: _texte(j['fuseau']),
-        mot: _texte(j['mot']),
-        bioEcrite: j['bio_ecrite'] == true,
-        parcours: ParcoursDeclare.depuisJson(j['parcours']),
-      );
+  /// Lit la fiche du serveur. Un serveur d'avant H21 ne rend pas
+  /// `bio_ecrite` : un mot present y est alors une bio (l'ecran ne la remplace
+  /// jamais par le texte de l'academie, quel que soit l'ordre de livraison).
+  factory FicheEnseignantVitrine.depuisJson(Map<String, Object?> j) {
+    final String? mot = _texte(j['mot']);
+    return FicheEnseignantVitrine(
+      personne: EnseignantVitrine.depuisJson(j),
+      fuseau: _texte(j['fuseau']),
+      mot: mot,
+      bioEcrite: j.containsKey('bio_ecrite')
+          ? j['bio_ecrite'] == true
+          : mot != null,
+      parcours: ParcoursDeclare.depuisJson(j['parcours']),
+    );
+  }
 
   /// La personne.
   final EnseignantVitrine personne;

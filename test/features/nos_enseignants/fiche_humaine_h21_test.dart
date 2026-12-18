@@ -221,13 +221,36 @@ void main() {
       expect(f.parcours.vide, isFalse);
     });
 
-    test('sans « bio_ecrite », aucune bio : la fiche dit l academie', () {
+    test('bio_ecrite faux : aucune bio, la fiche dit l academie', () {
       final FicheEnseignantVitrine f = FicheEnseignantVitrine.depuisJson(
-        const <String, Object?>{'id': 'p1', 'prenom': 'Sahura', 'mot': 'x'},
+        const <String, Object?>{
+          'id': 'p1',
+          'prenom': 'Sahura',
+          'mot': 'x',
+          'bio_ecrite': false,
+        },
       );
       expect(f.bioEcrite, isFalse);
       expect(f.bio, isNull);
     });
+
+    test(
+      'serveur d avant H21 (sans bio_ecrite) : un mot present est une bio',
+      () {
+        final FicheEnseignantVitrine avec = FicheEnseignantVitrine.depuisJson(
+          const <String, Object?>{
+            'id': 'p1',
+            'prenom': 'Sahura',
+            'mot': 'Ma bio.',
+          },
+        );
+        expect(avec.bio, 'Ma bio.');
+        final FicheEnseignantVitrine sans = FicheEnseignantVitrine.depuisJson(
+          const <String, Object?>{'id': 'p1', 'prenom': 'Sahura'},
+        );
+        expect(sans.bio, isNull);
+      },
+    );
   });
 
   group('Le lieu du pays', () {
