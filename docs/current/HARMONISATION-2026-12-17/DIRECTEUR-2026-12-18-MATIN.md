@@ -48,7 +48,7 @@ dans `CLAUDE.md` (le seul fichier que chaque session reçoit).
 | # | Décision du pilote, 18/12 | Pourquoi |
 | :- | :- | :- |
 | Q1 H2 | **Installée le 18/12/2026 à 02:53 UTC** sur l'accord du directeur (« oui installe H2 »), après une première tentative à 02:35 restée sans confirmation, où rien n'avait changé. Vérifiée en production en lecture seule : 11 corps conformes, index et clé des cycles en place, données inchangées (42 et 3 lignes), droits inchangés, tâche de chaque minute sans erreur | Ferme la faille dite par le directeur le 17/12 (entrer quelques secondes, sortir, plus aucune alerte) |
-| Q2 H9 publication | **Le pilote l'installe le 18/12 au matin**, après vérification qu'aucun écran n'écoute `session_shared_content` | Plus grosse charge de la base ; même confirmation du serveur pour le mot `DROP` |
+| Q2 H9 publication | **Installée par le pilote le 18/12 à 02:56 UTC** : aucun écran de `lib/` ne s'abonne à `session_shared_content` (une lecture par `select`, une écriture par RPC), 0 abonnement actif en base ; la publication porte désormais les huit tables écoutées. Le fichier ne contient aucun `DROP` : aucune confirmation n'a été demandée | Plus grosse charge de la base ; le gain se mesure après une journée d'usage |
 | Q3 version de l'outil Supabase dans `deploy.yml` | **Bloquée par le garde-fou** (`.github/` protégé ; le pilote ne modifie pas le garde-fou). Conséquence connue : un déploiement des fonctions Edge échoue parfois ; la fusion suivante les redéploie toutes | Le pilote ne contourne pas un garde-fou |
 | Q4 `cgv.s4` (taxe) | **La phrase fausse est retirée** (fr, en, ar) | Stripe Tax est éteint : la phrase est fausse |
 | Q5 cache du site | **Reportée** (`vercel.json` protégé) | Même raison que Q3 |

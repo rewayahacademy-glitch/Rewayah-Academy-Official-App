@@ -57,7 +57,7 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
 | # | Question | Ce que je ferai sur votre réponse |
 | :- | :- | :- |
 | Q1 | « installe H2 » ? | **Répondu (« oui installe H2 ») : installée le 18/12 à 02:53 UTC, vérifiée** |
-| Q2 | « installe H9 publication » ? | Je retire `session_shared_content` du temps réel (aucun écran ne l'écoute depuis M1-A8). La lecture du journal par le temps réel est la plus grosse charge de la base (39 440 s cumulées) et, selon H9-BIS, la cause probable des pages lentes ; le gain de ce retrait n'est pas mesuré d'avance |
+| Q2 | « installe H9 publication » ? | **Décidé et fait par le pilote (« fais le nécessaire ») : installée le 18/12 à 02:56 UTC, vérifiée** |
 | Q3 | Fixer la version de l'outil Supabase dans `deploy.yml` (fichier protégé) ? | Je l'écris, une ligne |
 | Q4 | Conditions générales `cgv.s4` : « La taxe due selon votre pays est ajoutée au paiement » est faux aujourd'hui (Stripe Tax éteint). On retire la phrase ? | Je change le texte du contrat en fr, en, ar |
 | Q5 | Site public : mettre en cache les fichiers (CSS, images) avec des noms à empreinte ? | Lot court sur `site-public/` et `vercel.json` |
