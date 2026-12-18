@@ -1156,6 +1156,95 @@ jobs:
         shell: bash
         run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_cand_prevenir_courriel.sql
 
+      # HARMONISATION (directeur, 17-18/12/2026) : paiement, presence reelle, canaux, collaborateurs, publication,
+      # tableau, trace du compte, ville, paie juste, contestation, push, repli sans push, caisse, remplacant
+      # prevenu, facturation, verite des entretiens. Rejoues verts le 18/12 sur une base neuve (stub_auth.sql puis
+      # toutes les migrations), a la suite des scenarios ci-dessus, dans cet ordre.
+
+      - name: Scenario SQL h1_paiement
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h1_paiement.sql
+
+      - name: Scenario SQL h2_presence
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h2_presence.sql
+
+      - name: Scenario SQL h3_canaux
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h3_canaux.sql
+
+      - name: Scenario SQL h5_collaborateur
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h5_collaborateur.sql
+
+      - name: Scenario SQL h9_equivalence
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h9_equivalence.sql
+
+      - name: Scenario SQL h9_publication
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h9_publication.sql
+
+      - name: Scenario SQL h10bis_tableau
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h10bis_tableau.sql
+
+      - name: Scenario SQL h12_trace_compte
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h12_trace_compte.sql
+
+      - name: Scenario SQL h12bis_ville
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h12bis_ville.sql
+
+      - name: Scenario SQL h13_contestation
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h13_contestation.sql
+
+      - name: Scenario SQL h13_paie_juste
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h13_paie_juste.sql
+
+      - name: Scenario SQL h14_push
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h14_push.sql
+
+      - name: Scenario SQL h15_repli
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h15_repli.sql
+
+      - name: Scenario SQL h16_caisse
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h16_caisse.sql
+
+      - name: Scenario SQL h17_bout_en_bout
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h17_bout_en_bout.sql
+
+      - name: Scenario SQL h1_suite
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h1_suite.sql
+
+      - name: Scenario SQL h1ter_facturation
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h1ter_facturation.sql
+
+      - name: Scenario SQL h4bis_verite
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h4bis_verite.sql
+
+      - name: Scenario SQL h9bis_direction
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h9bis_direction.sql
+
+      - name: Scenario SQL h9bis_enseignants
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h9bis_enseignants.sql
+
+      - name: Scenario SQL h9bis_villes
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h9bis_villes.sql
+
   edge-r2:
     name: Fonctions Edge -- stockage R2 (Deno)
     if: github.event_name != 'pull_request' || github.base_ref == 'main' || github.base_ref == 'ccr-1b1bfa0b-m1kvkk'
