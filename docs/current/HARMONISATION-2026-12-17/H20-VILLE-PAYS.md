@@ -104,7 +104,7 @@ seul côté, aucune boîte au milieu de l'écran.
 
 `supabase/migrations/20261219700000_h20_ville_pays.sql`
 
-- **md5** : `342918e5af22f277bf0fd9d7346f3d60`
+- **md5** : `cb5a648a181a13700dbd1f014a3dc27c`
 - **Mots d'effacement** : DROP 0, DELETE 0, TRUNCATE 0 (ces trois mots n'apparaissent que dans la ligne de commentaire
   de l'en-tête qui les compte). Sans BEGIN ni COMMIT de premier niveau. Rejouable (appliquée deux fois sans erreur).
 - **Aucune donnée de personne écrite par la migration.** Le seul INSERT remplit la table de référence des fuseaux
@@ -125,6 +125,11 @@ seul côté, aucune boîte au milieu de l'écran.
     `public.ecart_ville_pays_direction(uuid)` : `SECURITY DEFINER`, `search_path = ''`, gardes positives, fermées à
     `anon` et à `PUBLIC`, ouvertes à `authenticated` seulement. La porte de la direction est celle de
     `lire_candidature` (administration ou mission, genre, permission de lire).
+  - `confirmer_ma_ville` reprend mot pour mot la garde du compte de `enregistrer_ma_ville` : un compte valide, ou le
+    candidat enseignant (compte en attente de vérification, non supprimé), pour son propre lieu seulement. Un compte
+    désactivé ne confirme rien (prouvé par le scénario). Elle est la seule des trois à écrire : elle entre dans la
+    liste blanche des fonctions volatiles ouvertes à `authenticated` (`scenarios_af_liste_blanche_volatiles.sql`), avec
+    sa justification, comme les lots précédents.
   - Déclencheurs `lieux_candidature_fuseau` (le fuseau de la candidature suit la ville) et `lieux_pays_confirme_suit`
     (une nouvelle ville efface la réponse donnée pour l'ancienne).
 - **Contrôle de sortie** : `prosecdef`, `search_path`, droits de `anon` et de `authenticated`, RLS de la table privée,
@@ -134,7 +139,8 @@ seul côté, aucune boîte au milieu de l'écran.
 
 | Vérification | Résultat |
 | :--- | :--- |
-| Rejeu sur un Postgres 16 nu : `stub_auth.sql`, puis les 766 migrations du dépôt, puis `scenarios_h20_ville_pays.sql` | toutes les migrations sans erreur (61 s) ; scénario : 19 « H20 OK », sortie 0 (les rôles du stub existaient déjà sur la grappe locale : 4 erreurs « role already exists » attendues sur `stub_auth`) |
+| Rejeu sur un Postgres 16 nu : `stub_auth.sql`, puis les 766 migrations du dépôt, puis, dans l'ordre de `ci.yml`, ses 273 scénarios, puis `scenarios_h20_ville_pays.sql` | toutes les migrations sans erreur ; les 273 scénarios de la CI verts (liste blanche des fonctions volatiles comprise) ; scénario H20 : 20 « H20 OK », sortie 0 (les rôles du stub existaient déjà sur la grappe locale : 4 erreurs « role already exists » attendues sur `stub_auth`) |
+| CI « Migrations applicables (Postgres 17) » | rouge à la tête `2b8917a2c3` : `confirmer_ma_ville` manquait à la liste blanche des fonctions volatiles ; corrigé par `6f984ce6f7` (liste blanche et garde du compte), rejoué en local ci-dessus |
 | Migration appliquée une seconde fois | sans erreur |
 | `dart run slang`, `dart run build_runner build --delete-conflicting-outputs` | faits |
 | `dart analyze --fatal-infos` | aucune remarque |
