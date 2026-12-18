@@ -121,9 +121,13 @@ SELECT pg_temp.vrai((SELECT a.attname FROM pg_catalog.pg_attribute a
   ORDER BY a.attnum DESC LIMIT 1) = 'genre', 'mes_groupes_famille_v : genre en derniere colonne');
 SELECT pg_temp.vrai((SELECT a.attname FROM pg_catalog.pg_attribute a
   WHERE a.attrelid = 'public.mes_seances_v'::pg_catalog.regclass AND a.attnum > 0 AND NOT a.attisdropped
+  -- ELV-2-BIS (20261220400000) ajoute ensuite le motif d'une seance annulee.
+  AND a.attname NOT IN ('motif_annulation', 'motif_annulation_code')
   ORDER BY a.attnum DESC LIMIT 1) = 'groupe_genre', 'mes_seances_v : groupe_genre en derniere colonne');
 SELECT pg_temp.vrai((SELECT a.attname FROM pg_catalog.pg_attribute a
   WHERE a.attrelid = 'public.mes_seances_enseignant_v'::pg_catalog.regclass AND a.attnum > 0 AND NOT a.attisdropped
+  -- ELV-2-BIS (20261220400000) ajoute ensuite le motif d'une seance annulee.
+  AND a.attname NOT IN ('motif_annulation', 'motif_annulation_code')
   ORDER BY a.attnum DESC LIMIT 1) = 'groupe_genre', 'mes_seances_enseignant_v : groupe_genre en derniere colonne');
 SELECT pg_temp.vrai((SELECT pg_catalog.count(*) FROM pg_catalog.pg_class c
   WHERE c.oid IN ('public.mes_groupes_v'::pg_catalog.regclass, 'public.mes_groupes_famille_v'::pg_catalog.regclass,

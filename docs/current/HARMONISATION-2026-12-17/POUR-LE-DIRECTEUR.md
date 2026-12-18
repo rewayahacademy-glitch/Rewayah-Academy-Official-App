@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 22 h (heure de votre téléphone). Les
+servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 1 h 35 (heure de votre téléphone). Les
 heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moins que votre téléphone.
 
 ---
@@ -9,6 +9,23 @@ heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moin
 ## 1. Ce qui a changé cette nuit
 
 Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
+
+### Cette nuit, à 1 h 30 (heure de votre téléphone)
+
+- **Dans la salle, l'élève lit ce qui se passe vraiment.** Avant, un élève seul dans la salle lisait toujours « Votre
+  enseignant arrive bientôt », même quand son enseignant était absent. Maintenant, la phrase suit ce qui se passe, et
+  change toute seule pendant qu'il attend : un remplaçant est recherché ; un remplaçant arrive (à un enfant : « reste
+  dans la salle ») ; le cours est reporté (avec la nouvelle date quand elle est fixée) ; le cours est annulé, et
+  pourquoi. Le parent qui regarde le cours lit la même chose. Aucune heure d'arrivée n'est promise.
+- **Un cours annulé dit pourquoi.** Sous « Annulée », l'enseignant (dans « Aujourd'hui »), la famille (son accueil,
+  sa classe, le détail d'une séance passée) et l'élève lisent la raison : la classe est fermée, aucun élève ne pouvait
+  entrer, ou la phrase que la direction a écrite en changeant l'horaire. Une phrase longue est coupée, avec « Lire la
+  suite ». Avant, ces écrans disaient « Motif non communiqué ».
+- **À essayer** : avec un compte d'élève de test, entrez dans la salle d'un cours où l'enseignant n'est pas encore
+  arrivé, puis, avec le compte de l'enseignant, déclarez une absence : en moins de 20 secondes, sans rien toucher,
+  la phrase de l'élève devient « un remplaçant est recherché ».
+- **Pas encore fait** : la raison d'une annulation ne se lit pas encore dans la liste des séances passées (seulement
+  en ouvrant une séance), ni dans la page de la classe de l'enseignant.
 
 ### Ce soir, entre 21 h 40 et 21 h 55 (heure de votre téléphone)
 

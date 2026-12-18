@@ -9,6 +9,7 @@ import '../../core/planning/service_planning.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/suivi/service_suivi.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -305,6 +306,20 @@ class _Contenu extends ConsumerWidget {
                 presenceIllisible && ligne.montrePresence
                     ? t.historique.presenceIllisible
                     : phrase ?? '',
+              ),
+            ),
+          // ELV-2-BIS : pourquoi la seance a ete annulee, tel que le serveur
+          // l'ecrit sur elle (resume, « Lire la suite » s'il est long).
+          if (statut == StatutHistorique.annule &&
+              seance.motifAnnulation != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
+              child: LigneRaisonSeance(
+                key: const ValueKey<String>('historique-seance-motif'),
+                raison: seance.motifAnnulation!.phrase(
+                  pour: LecteurMotif.famille,
+                ),
+                repliable: true,
               ),
             ),
         ]),

@@ -22,6 +22,7 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
+import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
@@ -337,6 +338,19 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                     _BlocPrincipal(
                       etat: etat,
                       prochain: prochain,
+                      // ELV-2-BIS : le motif de la seance annulee du jour, a
+                      // « tu » pour l'enfant (mineur ou Interface guidee, la
+                      // regle de `_entrerEnSalle`).
+                      motifAnnulee: annulee?.motifAnnulation?.phrase(
+                        pour:
+                            AppMetriques.of(context).estEnfant ||
+                                ref
+                                    .read(portAgeEleveProvider)
+                                    .ageDeLEleve()
+                                    .tutoiement
+                            ? LecteurMotif.enfant
+                            : LecteurMotif.famille,
+                      ),
                       interruptions: interruptions,
                       maintenant: maintenant,
                       horsLigne: horsLigne,
@@ -362,6 +376,7 @@ class _BlocPrincipal extends StatelessWidget {
     required this.prochain,
     required this.interruptions,
     required this.maintenant,
+    this.motifAnnulee,
     this.horsLigne = false,
     this.accesFerme = false,
     this.accesEnLecture = false,
@@ -369,6 +384,10 @@ class _BlocPrincipal extends StatelessWidget {
 
   final EtatAccueilEleve etat;
   final Seance? prochain;
+
+  /// ELV-2-BIS : pourquoi la seance annulee du jour n'a pas lieu, deja en
+  /// mots, ou `null`.
+  final String? motifAnnulee;
   final List<InterruptionPriere> interruptions;
   final DateTime maintenant;
 
@@ -426,6 +445,7 @@ class _BlocPrincipal extends StatelessWidget {
         EtatAccueilEleve.seanceAnnulee => _SansCoursAujourdhui(
           message: t.eleve.accueil.annulee,
           annulee: true,
+          motif: motifAnnulee,
           prochain: prochain,
           interruptions: interruptions,
           paire: paire,
@@ -730,8 +750,11 @@ class _RejoindreEtat extends State<_Rejoindre> {
 ///
 /// Les deux etats partagent leur forme : une illustration neutre, un message
 /// court, et **le prochain cours exprime en jours**. Aucune explication
-/// technique, pas de statut, pas de motif : l'enfant a besoin de savoir quand
-/// il revoit son enseignant, pas pourquoi la base a change une ligne.
+/// technique, pas de statut : l'enfant a besoin de savoir quand il revoit son
+/// enseignant, pas pourquoi la base a change une ligne. ELV-2-BIS
+/// (18/12/2026) : le motif ecrit par la direction sur la seance annulee se
+/// lit sous la pastille, resume puis « Lire la suite » ; un motif connu est
+/// dit a « tu » a l'enfant et ne parle jamais d'argent.
 class _SansCoursAujourdhui extends StatelessWidget {
   const _SansCoursAujourdhui({
     required this.message,
@@ -740,9 +763,14 @@ class _SansCoursAujourdhui extends StatelessWidget {
     required this.paire,
     required this.maintenant,
     this.annulee = false,
+    this.motif,
   });
 
   final String message;
+
+  /// ELV-2-BIS : pourquoi la seance annulee n'a pas lieu, deja en mots, ou
+  /// `null` quand le serveur ne le dit pas.
+  final String? motif;
 
   /// Vrai quand le message dit une seance annulee : la pastille « Annulee »
   /// ouvre le bloc (ANNUL-VIS-1), le mot ne reste pas seul dans le texte.
@@ -767,6 +795,14 @@ class _SansCoursAujourdhui extends StatelessWidget {
             child: PastilleEtatSeance(etat: EtatPastilleSeance.annulee),
           ),
           Ecart.vSm,
+          if (motif case final String raison) ...<Widget>[
+            LigneRaisonSeance(
+              key: const ValueKey<String>('accueil-eleve-motif'),
+              raison: raison,
+              repliable: true,
+            ),
+            Ecart.vSm,
+          ],
         ],
         _etatVide(cours, jours),
         _Interruptions(interruptions: interruptions, paire: paire),

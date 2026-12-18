@@ -355,6 +355,18 @@ class _Ligne extends StatelessWidget {
                         annulee: annulee,
                       ),
                     ],
+                    // ELV-2-BIS : pourquoi elle n'a pas lieu, quand le
+                    // serveur l'ecrit sur la seance (resume, « Lire la
+                    // suite » s'il est long).
+                    if (affichage.raisonAnnulation
+                        case final String raison) ...<Widget>[
+                      Ecart.vXs,
+                      LigneRaisonSeance(
+                        key: const ValueKey<String>('planning-classe-motif'),
+                        raison: raison,
+                        repliable: true,
+                      ),
+                    ],
                   ],
                 ),
                 ?pastille,

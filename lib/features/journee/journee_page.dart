@@ -75,6 +75,7 @@ import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
@@ -1050,13 +1051,23 @@ class _CarteProchaineSeance extends ConsumerWidget {
                 Ecart.vMd,
               ],
               if (seanceAnnulee) ...<Widget>[
+                // ELV-2-BIS : le motif ecrit sur la seance (code ou texte de
+                // la direction) d'abord ; sans lui, la phrase d'avant.
                 LigneRaisonSeance(
-                  raison: absence == EtatAbsence.seanceAnnulee
-                      ? t.etat.aucunRemplacantTrouve
-                      : t.etat.motifNonCommunique,
-                  suite: absence == EtatAbsence.seanceAnnulee
+                  key: const ValueKey<String>('journee-carte-motif'),
+                  raison:
+                      cours.motifAnnulation?.phrase(
+                        pour: LecteurMotif.enseignant,
+                      ) ??
+                      (absence == EtatAbsence.seanceAnnulee
+                          ? t.etat.aucunRemplacantTrouve
+                          : t.etat.motifNonCommunique),
+                  suite:
+                      cours.motifAnnulation == null &&
+                          absence == EtatAbsence.seanceAnnulee
                       ? t.etat.seanceNonFacturee
                       : null,
+                  repliable: true,
                 ),
                 Ecart.vMd,
               ],
@@ -2223,7 +2234,15 @@ class _CarteCoursAnnule extends StatelessWidget {
             ),
           ),
           Ecart.vXs,
-          LigneRaisonSeance(raison: t.etat.motifNonCommunique),
+          // ELV-2-BIS : pourquoi, tel que le serveur l'ecrit sur la seance.
+          LigneRaisonSeance(
+            key: const ValueKey<String>('journee-cours-annule-motif'),
+            raison: phraseMotifAnnulation(
+              cours.motifAnnulation,
+              pour: LecteurMotif.enseignant,
+            ),
+            repliable: true,
+          ),
           Ecart.vMd,
           LienFleche(
             key: const ValueKey<String>('journee-cours-annule-classe'),
