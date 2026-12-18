@@ -88,6 +88,9 @@ bool _horsDefinition(String modele) =>
     modele.startsWith('/attente') ||
     modele.startsWith('/juridique') ||
     modele.startsWith('/avis') ||
+    // Page d'entree publique, ouverte depuis les courriels avant connexion
+    // (H14-B, pilote 18/12).
+    modele == Routes.installer ||
     modele == Routes.bienvenue ||
     modele == Routes.accesRefuse ||
     modele == Routes.horsLigne ||

@@ -104,6 +104,13 @@ String? deciderRedirection({
     return null;
   }
 
+  // La page d'installation (H14-B) s'ouvre avec le lien d'un courriel ou de
+  // l'application : sans connexion, connecte, en attente ou suspendu. Elle
+  // ne montre que le chemin de l'ecran d'accueil.
+  if (_dansLeSousArbre(cheminDemande, Routes.installer)) {
+    return null;
+  }
+
   switch (session.porte) {
     // Tant que la session n'est pas resolue, on ne decide rien : rediriger sur
     // un etat inconnu ferait clignoter l'ecran au demarrage.
