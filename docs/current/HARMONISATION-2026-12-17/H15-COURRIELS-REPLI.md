@@ -62,8 +62,17 @@ l'application.**
 | La personne installe l'application et active les notifications (H14) | `abonnements_push`, puis le premier push réussi (`push_sortants` « envoye ») | Plus aucun courriel de repli dès ce premier push réussi | — | Si un push échoue plus tard, le courriel revient pour l'alerte suivante |
 | Un courriel de jalon part (candidature reçue, dossier accepté, bienvenue de la famille, classe prête, élève inscrit, tout est prêt, premier cours demain, bienvenue dans l'équipe, classe confiée) | Rien de nouveau en base | Une ligne courte avant la note du pied : « Installez l’application pour recevoir les alertes de vos cours sur votre téléphone. Installer l’application » ; le candidat lit « Installez l’application sur votre téléphone pour suivre votre candidature. » (un compte de candidat ne reçoit pas de push aujourd'hui : on ne lui promet pas d'alertes) | — | La page d'installation (H14) |
 
-Ce qui ne bouge pas : les fonctions du remplacement, les diffusions (annonces), `remplacement_inutile`,
-`remplacement_pris`, les courriels des familles, les courriels d'authentification (Supabase Auth).
+Ce qui ne bouge pas : les fonctions du remplacement, les diffusions (annonces), `remplacement_inutile`, les courriels
+des familles (sauf ci-dessous), les courriels d'authentification (Supabase Auth).
+
+**`remplacement_pris`** (« Le remplacement est attribué », envoyé à l'équipe, jamais au titulaire ni au remplaçant ;
+5 courriels en 30 jours en production) : décision du pilote du 18/12, au nom de la règle du 17/12 (« pas de courriel
+pour le remplacement »). Il rejoint `courriels.modeles_jamais` et sa ligne de `private.notification_courriel` passe à
+faux. **Sans repli** : il ferme une offre et n'attend aucun geste, et l'application le dit à qui l'ouvre ; il ne
+s'adresse pas au titulaire. Conséquence à connaître : le même modèle partait aussi, avec ce texte d'enseignant (« Voir
+ma journée »), aux familles d'une séance pas encore commencée quand un remplaçant la prend (aucun cas en 30 jours) ;
+elles le gardent dans la cloche et en push. Leur donner un courriel « un remplaçant assurera la séance » demanderait un
+texte pour la famille et une règle par portée : non fait.
 
 ## 4. Ce qui bouge par rapport à l'application actuelle
 

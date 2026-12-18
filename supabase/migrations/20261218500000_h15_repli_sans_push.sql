@@ -23,11 +23,17 @@
 --      l'equipe) rejoint `courriels.modeles_jamais` : avant ce lot il partait par courriel a TOUS les enseignants, push ou
 --      non, contre l'arbitrage du 17/12 ; il suit desormais la meme regle que les autres alertes de remplacement. La table
 --      de decision `private.notification_courriel` est mise d'accord (comme H3 l'a fait pour la pre-alerte).
+--      Decision du pilote (18/12, regle du 17/12 « pas de courriel pour le remplacement ») : `remplacement_pris` (« le
+--      remplacement est attribue », a l'equipe, jamais au titulaire) rejoint aussi `courriels.modeles_jamais`, sans
+--      repli : il ferme une offre et n'attend aucun geste ; l'application le dit a qui l'ouvre. Il partait aussi, avec
+--      le meme texte d'enseignant, aux familles d'une seance pas encore commencee (aucun cas en 30 jours) : elles le
+--      gardent dans la cloche et en push.
 --   6. Deux index : les envois push d'une personne (lecture du dernier envoi), les lignes de repli de la file.
 -- Les fonctions du remplacement (`remplacement_auto_passer`, etc.), du push et des diffusions ne sont pas touchees.
 --
 -- Mots d'effacement : DROP 0, DELETE 0, TRUNCATE 0. UPDATE de deux tables de reglage (public.app_config, cle
--- courriels.modeles_jamais ; private.notification_courriel, evenement remplacement_propose) ; aucune donnee de personne.
+-- courriels.modeles_jamais ; private.notification_courriel, evenements remplacement_propose et remplacement_pris) ;
+-- aucune donnee de personne.
 -- Sans BEGIN ni COMMIT de premier niveau. Rejouable.
 
 -- ---------------------------------------------------------------------------------------------------------------------
@@ -82,11 +88,17 @@ UPDATE public.app_config
  WHERE key = 'courriels.modeles_jamais'
    AND pg_catalog.jsonb_typeof(value) = 'array'
    AND NOT value ? 'remplacement_propose';
+-- « Le remplacement est attribue » : push et cloche seulement (decision du pilote du 18/12), sans repli.
+UPDATE public.app_config
+   SET value = value || '["remplacement_pris"]'::jsonb, updated_at = pg_catalog.now()
+ WHERE key = 'courriels.modeles_jamais'
+   AND pg_catalog.jsonb_typeof(value) = 'array'
+   AND NOT value ? 'remplacement_pris';
 
 -- La table de decision dit la verite (meme geste que H3 pour la pre-alerte et l'avertissement).
 UPDATE private.notification_courriel
    SET courriel = false
- WHERE evenement = 'remplacement_propose' AND courriel;
+ WHERE evenement IN ('remplacement_propose', 'remplacement_pris') AND courriel;
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- 2. Index.
@@ -406,6 +418,8 @@ BEGIN
     END IF;
   END LOOP;
   IF NOT ('remplacement_propose' = ANY (private.app_config_liste('courriels.modeles_jamais')))
+     OR NOT ('remplacement_pris' = ANY (private.app_config_liste('courriels.modeles_jamais')))
+     OR 'remplacement_pris' = ANY (private.app_config_liste('courriels.repli_sans_push'))
      OR NOT ('remplacement_pre_alerte' = ANY (private.app_config_liste('courriels.repli_sans_push'))) THEN
     RAISE EXCEPTION 'H15 : reglages absents';
   END IF;

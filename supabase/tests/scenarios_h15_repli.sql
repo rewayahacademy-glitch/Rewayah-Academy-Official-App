@@ -13,7 +13,7 @@
 --   4. la direction : « personne en salle » arrive par deux chemins (notification, puis appel direct avec la classe) ->
 --      une seule ligne, completee ; la limite d'un courriel par jour (DIR-3) ne bloque pas le repli ; la seance reportee
 --      et la sortie de l'enseignant -> une ligne, la cloche toujours posee ;
---   5. un modele hors de la liste (remplacement_inutile) reste interdit ;
+--   5. un modele hors de la liste (remplacement_inutile, remplacement_pris) reste interdit ;
 --   6. une diffusion a des enseignants sans push -> aucun courriel ;
 --   7. au plus notifications.seuil_diffusion courriels de repli par alerte ;
 --   8. le push se met a marcher -> plus de courriel ;
@@ -138,6 +138,12 @@ SELECT pg_temp.vrai('remplacement_propose' = ANY (private.app_config_liste('cour
   AND NOT private.notification_avec_courriel('remplacement_propose', NULL)
   AND NOT EXISTS (SELECT 1 FROM private.notification_courriel WHERE evenement = 'remplacement_propose' AND courriel),
   'remplacement_propose : plus de courriel a toute l''equipe (table de decision d''accord)');
+SELECT pg_temp.vrai('remplacement_pris' = ANY (private.app_config_liste('courriels.modeles_jamais'))
+  AND NOT ('remplacement_pris' = ANY (private.app_config_liste('courriels.repli_sans_push')))
+  AND NOT private.notification_avec_courriel('remplacement_pris', NULL)
+  AND NOT private.notification_avec_courriel('remplacement_pris', 'foyer')
+  AND NOT EXISTS (SELECT 1 FROM private.notification_courriel WHERE evenement = 'remplacement_pris' AND courriel),
+  'remplacement_pris : plus de courriel (decision du pilote du 18/12), ni repli');
 SELECT pg_temp.vrai(NOT ('remplacement_inutile' = ANY (private.app_config_liste('courriels.repli_sans_push')))
   AND 'remplacement_inutile' = ANY (private.app_config_liste('courriels.modeles_jamais')),
   'remplacement_inutile : interdit et hors du repli');
@@ -275,6 +281,15 @@ SELECT private.push1_ajouter(pg_temp.u('11'), 'remplacement_inutile', jsonb_buil
 SELECT pg_temp.vrai(public.courriel_enfiler('classes', 'remplacement_inutile', 'h15-t1@test.invalid', pg_temp.u('11'),
   jsonb_build_object('session_id', pg_temp.u('d1')), 'h15:inutile:1') IS NULL
   AND pg_temp.lignes('11', 'remplacement_inutile') = 0, 'remplacement_inutile : aucun courriel, meme sans push');
+
+-- « Le remplacement est attribue » : aucune ligne, meme sans push.
+INSERT INTO public.notifications (destinataire, evenement, params, destination)
+SELECT pg_temp.u(q), 'remplacement_pris', jsonb_build_object('session_id', pg_temp.u('d4')), '/enseignant/journee/remplacements'
+  FROM unnest(ARRAY['11', '12']) q;
+SELECT pg_temp.vrai(public.courriel_enfiler('classes', 'remplacement_pris', 'h15-t1@test.invalid', pg_temp.u('11'),
+  jsonb_build_object('session_id', pg_temp.u('d4')), 'h15:pris:1') IS NULL
+  AND NOT EXISTS (SELECT 1 FROM public.courriels_sortants WHERE modele = 'remplacement_pris'),
+  'remplacement_pris : aucun courriel, meme pour un enseignant sans push');
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- 6. Une diffusion a des enseignants sans push : aucun courriel.
