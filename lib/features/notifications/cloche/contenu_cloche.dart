@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/accessibilite/texte_agrandi.dart';
 import '../../../core/capacites/capacite_indisponible.dart';
 import '../../../core/capacites/port_notifications.dart';
+import '../../../core/fraicheur/avis_ephemere.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
 import '../../../core/reseau/service_reseau.dart';
@@ -42,8 +43,11 @@ import '../../suivi_foyer/filtres_historique.dart';
 import '../detail_notification.dart';
 import '../notifications_page.dart'
     show
+        LecturesAnticipees,
         LigneNotification,
+        avecLecturesAnticipees,
         horlogeNotificationsProvider,
+        lecturesAnticipeesProvider,
         notificationsTuteurProvider;
 import '../notifications_supabase_provider.dart';
 import 'annonces_cloche.dart';
@@ -157,18 +161,31 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
 
   // -- Gestes ---------------------------------------------------------------
 
+  /// H11 (DECISION-FLUIDITE §1, geste instantane) : la notification est
+  /// montree lue tout de suite, partout (ligne, onglets, point de la cloche,
+  /// halo du cercle Compte) ; le serveur est appele ensuite. Un echec la
+  /// rend non lue et l'avis le dit, meme si la cloche a ete fermee entre-temps
+  /// (une notification qui mene ailleurs ferme la surface).
   Future<void> _lireNotification(NotificationTuteur n) async {
     if (n.lue) return;
     final PortNotifications port = ref.read(notificationsPagePortProvider);
+    // Un port qui ne sait pas enregistrer une lecture : rien n'est affirme.
+    if (port is! PortLectureNotifications) return;
+    final LecturesAnticipees avance = ref.read(
+      lecturesAnticipeesProvider.notifier,
+    )..poser(<String>[n.id]);
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
     try {
-      if (port case final PortLectureNotifications lecture) {
-        await lecture.marquerLue(n.id);
-      }
+      await (port as PortLectureNotifications).marquerLue(n.id);
     } on CapaciteIndisponible {
+      avance.retirer(<String>[n.id]);
       return;
     } on Object {
+      avance.retirer(<String>[n.id]);
       if (mounted) {
         setState(() => _retour = t.notifications.lectureNonConfirmee);
+      } else {
+        avis.echec(t.notifications.lectureNonConfirmee);
       }
       return;
     }
@@ -322,15 +339,17 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
 
     final bool notifsIndispo = valeur.error is CapaciteIndisponible;
+    // H11 : les lectures faites d'avance s'appliquent a la liste montree.
+    final Set<String> luesAvance = ref.watch(lecturesAnticipeesProvider);
     final List<NotificationTuteur> notifs = valeur.hasValue && !notifsIndispo
-        ? <NotificationTuteur>[
+        ? avecLecturesAnticipees(<NotificationTuteur>[
             ...valeur.requireValue,
             ..._plusNotifs.where(
               (NotificationTuteur p) => !valeur.requireValue.any(
                 (NotificationTuteur n) => n.id == p.id,
               ),
             ),
-          ]
+          ], luesAvance)
         : const <NotificationTuteur>[];
 
     final List<ElementCloche> elements = elementsOnglet(
@@ -1069,7 +1088,10 @@ class ActionToutLireCloche extends ConsumerWidget {
     );
     final Map<String, bool> fermetures = ref.watch(fermeturesClocheProvider);
     final List<NotificationTuteur> notifs = valeur.hasValue
-        ? valeur.requireValue
+        ? avecLecturesAnticipees(
+            valeur.requireValue,
+            ref.watch(lecturesAnticipeesProvider),
+          )
         : const <NotificationTuteur>[];
     if (!valeur.hasValue && annonces.chargement) return const SizedBox.shrink();
     final bool rien =
@@ -1138,7 +1160,9 @@ class ActionToutLireCloche extends ConsumerWidget {
 }
 
 /// Marque lues toutes les notifications (si le port le sait) et vues les
-/// annonces lues ; un echec garde tout et le dit ([retourClocheProvider]).
+/// annonces lues. H11 (DECISION-FLUIDITE §1, geste instantane) : tout est
+/// montre lu tout de suite ; un echec rend les notifications non lues et le
+/// dit ([retourClocheProvider]).
 Future<void> toutLireCloche(
   WidgetRef ref, {
   required List<NotificationTuteur> notifications,
@@ -1153,18 +1177,26 @@ Future<void> toutLireCloche(
   }
   final PortNotifications port = ref.read(notificationsPagePortProvider);
   if (port is! PortLectureGroupeeNotifications) return;
-  if (!notifications.any((NotificationTuteur n) => !n.lue)) return;
+  final List<String> nonLues = <String>[
+    for (final NotificationTuteur n in notifications)
+      if (!n.lue) n.id,
+  ];
+  if (nonLues.isEmpty) return;
+  final LecturesAnticipees avance = ref.read(
+    lecturesAnticipeesProvider.notifier,
+  )..poser(nonLues);
+  final RetourCloche retour = ref.read(retourClocheProvider.notifier);
   try {
     await (port as PortLectureGroupeeNotifications).marquerToutesLues();
   } on CapaciteIndisponible {
+    avance.retirer(nonLues);
     return;
   } on Object {
-    ref
-        .read(retourClocheProvider.notifier)
-        .poser(t.notifications.lectureNonConfirmee);
+    avance.retirer(nonLues);
+    retour.poser(t.notifications.lectureNonConfirmee);
     return;
   }
-  ref.read(retourClocheProvider.notifier).poser(null);
+  retour.poser(null);
   ref.invalidate(notificationsTuteurProvider);
 }
 

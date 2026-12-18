@@ -126,17 +126,55 @@ class NotificationsPage extends ConsumerWidget {
 /// « Reessayer » aurait de plus ete inerte (`BlocAsynchrone` le tient pour
 /// « en cours »).
 final FutureProvider<List<NotificationTuteur>> notificationsTuteurProvider =
-    FutureProvider<List<NotificationTuteur>>(
-      (Ref ref) async {
-        final List<NotificationTuteur> liste = await ref
-            .watch(notificationsPagePortProvider)
-            .liste();
-        // CONTRAT-V1 §4.6 : une correction de compte renouvelle la session.
-        surNotificationsDeSession(ref, liste);
-        return liste;
-      },
-      retry: (int _, Object _) => null,
-    );
+    FutureProvider<List<NotificationTuteur>>((Ref ref) async {
+      final List<NotificationTuteur> liste = await ref
+          .watch(notificationsPagePortProvider)
+          .liste();
+      // CONTRAT-V1 §4.6 : une correction de compte renouvelle la session.
+      surNotificationsDeSession(ref, liste);
+      return liste;
+    }, retry: (int _, Object _) => null);
+
+/// H11 (directeur, 18/12/2026 : « Il faut que tout soit fluide, rapide » ;
+/// DECISION-FLUIDITE-2026-11-07 §1 : marquer une notification comme lue est
+/// un geste instantane) : les notifications montrees lues d'avance, avant la
+/// reponse du serveur. Un echec les retire : la notification redevient non
+/// lue, et l'avis le dit. Une lecture confirmee y reste : elle ne fait que
+/// redire ce que la liste relue porte deja.
+///
+/// Une seule source pour tout ce qui compte les non-lus : la cloche (ligne,
+/// onglets, « Tout marquer comme lu »), son point ([nonLuesProvider]) et le
+/// halo du cercle Compte appliquent ces lectures par
+/// [avecLecturesAnticipees] : le point tombe avec la ligne, partout a la fois.
+class LecturesAnticipees extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const <String>{};
+
+  /// Montre [ids] lues tout de suite.
+  void poser(Iterable<String> ids) => state = <String>{...state, ...ids};
+
+  /// Le serveur a refuse : [ids] redeviennent ce que dit la liste.
+  void retirer(Iterable<String> ids) =>
+      state = <String>{...state}..removeAll(ids);
+}
+
+/// Les lectures affichees d'avance ([LecturesAnticipees]).
+final NotifierProvider<LecturesAnticipees, Set<String>>
+lecturesAnticipeesProvider = NotifierProvider<LecturesAnticipees, Set<String>>(
+  LecturesAnticipees.new,
+);
+
+/// La liste telle qu'elle s'affiche : celle du serveur, avec les lectures
+/// faites d'avance ([lecturesAnticipeesProvider]). Pure.
+List<NotificationTuteur> avecLecturesAnticipees(
+  List<NotificationTuteur> liste,
+  Set<String> lues,
+) => lues.isEmpty
+    ? liste
+    : <NotificationTuteur>[
+        for (final NotificationTuteur n in liste)
+          !n.lue && lues.contains(n.id) ? n.marqueeLue() : n,
+      ];
 
 /// L'horloge du centre de notifications : l'instant de reference de la date
 /// compacte des lignes (sans l'annee en cours, N-10). Surchargee par les

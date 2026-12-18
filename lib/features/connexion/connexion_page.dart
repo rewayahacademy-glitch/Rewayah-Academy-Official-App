@@ -197,8 +197,14 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   /// (appareil d'un eleve, liens du bas) vient en faisant defiler la page.
   final GlobalKey _pli = GlobalKey(debugLabel: 'entree-praxis-pli');
 
-  /// ENTREE-PRAXIS : la fenetre de Google vient d'etre demandee.
+  /// ENTREE-PRAXIS : la fenetre de Google vient d'etre demandee. H11 : le
+  /// bouton de Google attend tant qu'elle l'est ([_Saisie.googleEnCours]).
   bool _googleDemande = false;
+
+  /// H11 : au retour sur la page sans session (fenetre de Google fermee,
+  /// page rendue par le bouton « Retour » du navigateur), le bouton de Google
+  /// redevient pressable au lieu de rester en attente.
+  late final AppLifecycleListener _cycle;
 
   /// ENTREE-PRAXIS : la derniere erreur vient de Google, pas de l'envoi du
   /// lien (le bouton principal ne dit alors pas « Réessayer »).
@@ -317,6 +323,12 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   @override
   void initState() {
     super.initState();
+    // H11 : ecoute du retour sur la page (voir [_cycle]).
+    _cycle = AppLifecycleListener(
+      onResume: () {
+        if (_googleDemande && mounted) setState(() => _googleDemande = false);
+      },
+    );
     // INSCRIPTION-MESURE : la page d'entree est vue (sans donnee personnelle).
     ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.accueilVue);
     _controle = ref.read(fabriqueControleurAntiRobotProvider)();
@@ -379,6 +391,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
 
   @override
   void dispose() {
+    _cycle.dispose();
     _courriel.dispose();
     _code.dispose();
     _motDePasse.dispose();
@@ -569,6 +582,8 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
   }
 
   Future<void> _google() async {
+    // H11 : un second appui pendant la demande ne relance rien.
+    if (_googleDemande) return;
     ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.modeGoogle);
     setState(() {
       _erreur = null;
@@ -716,6 +731,7 @@ class _ConnexionPageState extends ConsumerState<ConnexionPage> {
                   (_praxisErreur == SituationEntree.serveur ||
                       _praxisErreur == SituationEntree.horsLigne),
               envoi: _envoi,
+              googleEnCours: _googleDemande,
               onChanged: () => setState(() {}),
               onSoumettre: () => unawaited(_soumettre()),
               onGoogle: () => unawaited(_google()),
@@ -812,6 +828,7 @@ class _Saisie extends StatelessWidget {
     required this.erreur,
     this.reessayer = false,
     required this.envoi,
+    this.googleEnCours = false,
     required this.onChanged,
     required this.onSoumettre,
     required this.onGoogle,
@@ -864,6 +881,11 @@ class _Saisie extends StatelessWidget {
   /// ne tient pas a l'adresse (serveur, reseau) : le bouton dit « Réessayer ».
   final bool reessayer;
   final bool envoi;
+
+  /// H11 (directeur, 18/12/2026) : la connexion avec Google est demandee ; le
+  /// bouton attend (anneau, inactif) jusqu'au depart de la page, ou jusqu'a
+  /// l'echec.
+  final bool googleEnCours;
   final VoidCallback onChanged;
   final VoidCallback onSoumettre;
   final VoidCallback onGoogle;
@@ -1146,6 +1168,9 @@ class _Saisie extends StatelessWidget {
                   key: pli,
                   libelle: t.connexion.avecGoogle,
                   onPress: onGoogle,
+                  // H11 : la connexion est sensible (DECISION-FLUIDITE §1) :
+                  // le bouton attend, un second appui ne relance rien.
+                  enCours: googleEnCours,
                   niveau: NiveauAction.secondaire,
                   // ENTREE-PRAXIS : le filet pale de la maquette.
                   filetPale: true,

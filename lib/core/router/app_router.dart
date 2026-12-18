@@ -4171,6 +4171,7 @@ class _CoquilleNavigation extends ConsumerWidget {
             ref.watch(notificationsTuteurProvider),
             cheminNotifications: cheminCloche,
             vues: ref.watch(nouveautesVuesProvider),
+            luesAnticipees: ref.watch(lecturesAnticipeesProvider),
           );
 
     // NAV-REFONTE 2b : le halo vert de la salle ouverte s'ajoute, lu dans le
