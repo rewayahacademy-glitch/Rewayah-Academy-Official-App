@@ -17,6 +17,10 @@ Un document cité par ce fichier n'est lu que si un agent pense à l'ouvrir. Ces
 
 Détail : `docs/current/CONTRAT-COMPORTEMENT-2026-12-13.md`.
 
+## HARMONISATION GLOBALE, « VERSION FINALE » (directeur, 17/12/2026 : « Tout doit fonctionner comme un seul corps »)
+
+Il n'y a plus de base de test : tout ce qui est fusionné dans `main` ou installé en base se voit chez de vrais élèves, enseignants et candidats. Ordre : inscription et paiement d'abord (qui doit payer paie, qui doit être payé l'est, qui doit être remboursé l'est), puis séances et remplacement, notifications, collaborateurs et contextes, fluidité, base, site. Plan, objectifs chiffrés par rôle, état de chaque lot H1 à H9 et arbitrages du pilote : `docs/current/HARMONISATION-2026-12-17/00-LIRE-D-ABORD.md` ; dernier bilan et questions ouvertes au directeur : `docs/current/HARMONISATION-2026-12-17/BILAN-NUIT-2026-12-18.md`. Arbitrages déjà pris (ne pas les reposer) : les alertes de remplacement et les incidents de séance ne partent plus par courriel (push et cloche) ; une diffusion à plus de 50 personnes n'envoie jamais un courriel par personne ; la présence d'un enseignant est la présence réelle (une sortie de plus de `salle.sorties.delai_secondes` relance le remplacement) ; le retour ne change jamais de contexte (profil, Studio) ; aucun délai chiffré n'est promis aux candidats.
+
 ## À LIRE AVANT TOUT (directeur, 11/12/2026 : « toutes ces specs, ces demandes, ces consignes vont se perdre à jamais »)
 
 `docs/current/REPRISE-2026-12-11/LIRE-EN-PREMIER.md` : priorité enseignant et famille ; méthode obligatoire en amont (inventaire validé avant toute ligne de code, corriger l'existant, jamais recréer, critères d'acceptation exacts, maquette = critère du layout, captures avec les vraies polices, images au directeur) ; décisions du 11/12 (salle d'un seul corps, couleurs des boutons, barre de navigation existante gardée, cercle Compte, page Classes) ; état des lots en cours. Prévaut sur la pause du 04/12, levée.
