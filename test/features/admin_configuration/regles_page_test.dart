@@ -781,6 +781,53 @@ void main() {
       expect(config.ecritures, <(String, Object)>[(clePaieDureeEnfants, 60)]);
     });
 
+    // H13, PR 2 (directeur, 18/12/2026 : « eviter tout litige ») : le delai
+    // pour contester la paie d'une seance, en jours apres la fin de son mois.
+    testWidgets('H13 : le delai pour contester, dans la section de la paie, '
+        's ecrit sous sa cle ; un refus se dit avec ses bornes', (
+      WidgetTester tester,
+    ) async {
+      final _Config config = _Config(<String, Object?>{
+        ...avecDurees(),
+        clePaieContestationJours: 30,
+      });
+      await _monter(tester, config, taille: const Size(390, 4400));
+      final p = t.admin.regles.paie;
+      final Finder ligne = find.byKey(
+        const ValueKey<String>('regles-paie-contestation'),
+      );
+      expect(ligne, findsOneWidget);
+      expect(
+        find.descendant(of: ligne, matching: find.text(p.contestation)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: ligne, matching: find.textContaining('30')),
+        findsWidgets,
+      );
+      await ouvrir(tester, p.contestation);
+      await tester.tap(find.byKey(ChoixNombre.clePlus));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.admin.regles.envoyer));
+      await tester.pumpAndSettle();
+      expect(config.ecritures, <(String, Object)>[
+        (clePaieContestationJours, 31),
+      ]);
+    });
+
+    testWidgets('H13 : un serveur d avant la contestation : aucune ligne de '
+        'delai', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        _Config(avecDurees()),
+        taille: const Size(390, 4000),
+      );
+      expect(
+        find.byKey(const ValueKey<String>('regles-paie-contestation')),
+        findsNothing,
+      );
+    });
+
     testWidgets('H13 : un refus du declencheur se dit avec ses bornes', (
       WidgetTester tester,
     ) async {
