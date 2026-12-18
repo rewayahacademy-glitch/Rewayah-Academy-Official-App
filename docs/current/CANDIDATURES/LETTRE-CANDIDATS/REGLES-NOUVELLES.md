@@ -42,9 +42,9 @@ Le guide (`LETTRE-fr.md`) ne dit nulle part quand une séance est payée en enti
 
 | # | Ce que l'application fait (H13) | Ce que dit le guide | État |
 | --- | --- | --- | --- |
-| P10 | Un enseignant présent dans la salle au moins la durée réglée par la direction (45 minutes pour les enfants, 70 pour les adultes au départ, page des réglages, « Paie des enseignants ») est payé pour toute la séance ; en dessous, ses minutes de présence. La valeur employée est écrite sur la séance ; un changement ne touche jamais une séance déjà comptée | Rien (ni durée, ni minutes) | Codé (H13, PR 1), non installé |
-| P11 | Un remplacement pendant la séance : la séance se partage entre les enseignants selon leurs minutes de présence (par exemple 20 et 40 minutes : un tiers et deux tiers) ; un remplaçant pris la veille qui ne vient pas n'a rien, l'enseignant qui a fait le cours a tout | « Le remplaçant reçoit 100 % de la séance » (partie 6), vrai pour un remplacement de toute la séance | Codé (H13, PR 1), non installé |
-| P12 | Sous chaque séance de « Mes revenus », une phrase dit pourquoi elle est payée cette durée (minutes de présence, durée réglée, partage) | Rien | Codé (H13, PR 1), non installé |
+| P10 | Un enseignant présent dans la salle au moins la durée réglée par la direction (45 minutes pour les enfants, 70 pour les adultes au départ, page des réglages, « Paie des enseignants ») est payé pour toute la séance ; en dessous, ses minutes de présence. La valeur employée est écrite sur la séance ; un changement ne touche jamais une séance déjà comptée | Rien (ni durée, ni minutes) | Codé (H13, PR #1003), non installé |
+| P11 | Un remplacement pendant la séance : la séance se partage entre les enseignants selon leurs minutes de présence (par exemple 20 et 40 minutes : un tiers et deux tiers) ; un remplaçant pris la veille qui ne vient pas n'a rien, l'enseignant qui a fait le cours a tout | « Le remplaçant reçoit 100 % de la séance » (partie 6), vrai pour un remplacement de toute la séance | Codé (H13, PR #1003), non installé |
+| P12 | Sous chaque séance de « Mes revenus », une phrase dit pourquoi elle est payée cette durée (minutes de présence, durée réglée, partage) | Rien | Codé (H13, PR #1003), non installé |
 
 Toutes les lignes ci-dessous (20/11) sont **fermées par ce tableau** : une ligne marquée « lot suivant » reste à faire sous le nom donné, sans question au directeur.
 
