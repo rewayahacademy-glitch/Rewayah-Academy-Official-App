@@ -75,6 +75,19 @@ const REFUS_ADMISSION: Record<string, string> = {
   refus_sans_reponse: 'Não podemos dar seguimento ao seu pedido: não recebemos resposta à nossa última mensagem.',
 }
 
+/// H4-BIS (18/12/2026) : la phrase courte d'un refus ou d'une pause d'un candidat enseignant, d'apres le modele
+/// du geste ; les memes phrases que l'ecran du candidat (`recrutement.portail.modeles`).
+const DECISION_CANDIDAT_PT: Record<string, string> = {
+  refus_general: 'Após análise, a academia não dá seguimento à sua candidatura por agora.',
+  refus_niveau: 'A academia não dá seguimento à sua candidatura por agora: o nível pedido não foi atingido.',
+  refus_besoins: 'A academia não dá seguimento à sua candidatura por agora: hoje não precisa deste perfil.',
+  refus_sans_reponse: 'A academia não dá seguimento à sua candidatura: não recebeu resposta à sua última mensagem.',
+  pause_attente_besoin: 'A academia deixa a sua candidatura de lado: hoje não precisa deste perfil.',
+  pause_attente_informations: 'A academia aguarda uma informação sua para continuar. Escreva-lhe a partir do separador «Messages» da aplicação.',
+  pause_demande_candidat: 'A sua candidatura está em pausa, a seu pedido.',
+  pause_general: 'A academia colocou a sua candidatura em pausa.',
+}
+
 const MODELES: Record<string, Fabrique> = {
   // COURRIELS-COMPLETS (11/12/2026) : les avis du quotidien (modeles_quotidien.ts), ecrits a la main.
   ...quotidien('pt', avis),
@@ -375,7 +388,7 @@ const MODELES: Record<string, Fabrique> = {
       { type: 'texte', texte: bonjour(d, PAROLE) },
       { type: 'texte', texte: 'Recebemos a sua candidatura para ensinar o Alcorão na Rewayah Academy. Obrigado pela sua confiança.' },
       { type: 'texte', texte: 'A direção lê cada processo, um a um. A sua candidatura ainda não está aceite: não lhe podemos dar um prazo, porque depende do número de candidaturas e das turmas que abrimos.' },
-      { type: 'texte', texte: 'O que se segue:\n1. A direção analisa o seu processo.\n2. Se o seu perfil corresponder às turmas que abrimos, propõe-lhe uma entrevista por vídeo, «Vamos conhecer-nos». Receberá então um e-mail e escolherá o seu momento na aplicação.\n3. Pode acompanhar a sua candidatura a qualquer momento na aplicação, separador «Dossier».' },
+      { type: 'texte', texte: 'O que se segue:\n1. A direção analisa o seu processo.\n2. Se o seu processo for aceite, receberá um e-mail. A academia só chama para a entrevista por vídeo, «Vamos conhecer-nos», as pessoas de que precisa; escolherá então o seu momento na aplicação.\n3. Pode acompanhar a sua candidatura a qualquer momento na aplicação, separador «Dossier».' },
       { type: 'texte', texte: 'Entretanto, leia o guia do professor: a remuneração, as horas, a espera por uma turma e as nossas regras. Responde à maioria das perguntas.' },
       { type: 'bouton', libelle: GUIDE_PT.libelle, href: GUIDE },
       { type: 'texte', texte: 'Uma pergunta ou uma dificuldade? Escreva à direção a partir do separador «Messages» da aplicação.' },
@@ -386,10 +399,23 @@ const MODELES: Record<string, Fabrique> = {
   // COURRIELS-SANS-GOOGLE (directeur, 11/12/2026) : les 22 modeles qui manquaient en portugais (ils partaient en
   // anglais depuis R-09, traduits du francais avant). Ecrits a la main, memes liens, memes variables, memes blocs que
   // modeles_en.ts et modeles_fr.ts (`modeles_parite_test.ts`).
-  retenu_entretien: (d) => avis(d, 'A sua candidatura foi selecionada para uma entrevista', 'Vamos conhecer-nos',
-    d.creneauxOuverts === true
-      ? 'A direção leu a sua candidatura e propõe-lhe uma entrevista por vídeo, para nos conhecermos. Escolha na aplicação o horário que lhe convém.'
-      : 'A direção leu a sua candidatura e propõe-lhe uma entrevista por vídeo, para nos conhecermos. Escrevemos-lhe assim que os horários de entrevista estiverem abertos; por agora não tem nada a fazer.',
+  // H4-BIS (directeur, 18/12/2026 : « aucun entretien n'est promis ») : le dossier est accepte ; sans moment
+  // d'entretien vraiment ouvert, le resume de la verite (deux phrases, sans promesse ni delai) et « Lire la suite »,
+  // qui ouvre la candidature ou le texte entier se lit ; avec un moment ouvert, l'invitation a le choisir.
+  retenu_entretien: (d) => d.creneauxOuverts === true
+    ? avis(d, 'O seu processo foi aceite', 'O seu processo foi aceite',
+      'A direção aceitou o seu processo e há um horário de entrevista por vídeo aberto para si. Escolha-o na aplicação: cada horário fica para a primeira pessoa que o escolher.',
+      'Escolher o meu horário', '/attente/entretien')
+    : avis(d, 'O seu processo foi aceite', 'O seu processo foi aceite',
+      'Um processo aceite não é uma convocatória automática para entrevista: a academia só chama uma pessoa quando precisa dela. Continue com as suas ocupações.',
+      'Ler mais', '/attente'),
+  // H4-BIS (18/12/2026, Q7 et Q8 du directeur) : refus et pause d'un candidat enseignant, une phrase courte choisie
+  // d'apres le modele du geste (jamais le motif interne), la meme que l'ecran (`recrutement.portail.modeles`).
+  candidature_refusee: (d) => avis(d, 'Sobre a sua candidatura', 'A sua candidatura',
+    DECISION_CANDIDAT_PT[String(d.modele ?? '')] ?? DECISION_CANDIDAT_PT.refus_general,
+    'Ver a minha candidatura', '/attente'),
+  candidature_en_pause: (d) => avis(d, 'A sua candidatura está em pausa', 'A sua candidatura está em pausa',
+    DECISION_CANDIDAT_PT[String(d.modele ?? '')] ?? DECISION_CANDIDAT_PT.pause_general,
     'Ver a minha candidatura', '/attente'),
   admission_acceptee: (d) => {
     const c = avis(d, 'O seu pedido foi aceite', 'Boas-vindas à Rewayah Academy',

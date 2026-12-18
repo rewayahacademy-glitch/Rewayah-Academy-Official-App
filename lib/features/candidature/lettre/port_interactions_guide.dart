@@ -24,6 +24,9 @@ import '../../../core/capacites/capacite_indisponible.dart';
 // les commentaires ; absent, vrai.
 // `donner_avis_guide(p_partie, p_avis)` rend la ligne de la partie a jour ;
 // `commenter_guide(p_partie, p_corps)` rend le commentaire cree.
+// `preciser_pas_clair(p_partie, p_phrase)` (H4-BIS, 18/12/2026) : la ligne
+// facultative du lecteur qui vient de donner « Pas clair » ; rend le
+// commentaire cree, marque `pas_clair`, que la direction lit sous la partie.
 
 /// L'avis d'un lecteur sur une partie.
 enum AvisGuide {
@@ -195,6 +198,13 @@ abstract interface class PortInteractionsGuide {
     required String partie,
     required String corps,
   });
+
+  /// Dit en une ligne ce qui n'est pas clair dans [partie], apres un « Pas
+  /// clair » ; rend le commentaire cree.
+  Future<CommentaireGuide> preciserPasClair({
+    required String partie,
+    required String phrase,
+  });
 }
 
 /// Tant que le serveur n'est pas branche : les interactions n'apparaissent
@@ -219,6 +229,12 @@ class PortInteractionsIndisponible implements PortInteractionsGuide {
     required String partie,
     required String corps,
   }) => Future<CommentaireGuide>.error(_absent);
+
+  @override
+  Future<CommentaireGuide> preciserPasClair({
+    required String partie,
+    required String phrase,
+  }) => Future<CommentaireGuide>.error(_absent);
 }
 
 /// Le port des interactions en service ; l'adaptateur Supabase le remplace.
@@ -229,3 +245,7 @@ final Provider<PortInteractionsGuide> portInteractionsProvider =
 
 /// La longueur maximale d'un commentaire, que le serveur verifie aussi.
 const int longueurMaxCommentaire = 2000;
+
+/// La longueur maximale de la ligne « ce qui n'est pas clair », que le serveur
+/// verifie aussi (`preciser_pas_clair`, H4-BIS).
+const int longueurMaxPasClair = 280;

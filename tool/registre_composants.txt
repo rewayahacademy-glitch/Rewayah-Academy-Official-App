@@ -133,6 +133,7 @@ lib/core/widgets/status_pill.dart
 lib/core/widgets/surface_recherche.dart
 lib/core/widgets/tete_panneau.dart
 lib/core/widgets/texte_protege.dart
+lib/core/widgets/texte_tout_lire.dart
 lib/core/widgets/timeline_row.dart
 lib/core/widgets/vue_etat_communication.dart
 lib/core/widgets/zone_saisie.dart

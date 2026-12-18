@@ -82,8 +82,13 @@ class FauxPortInteractions implements PortInteractionsGuide {
   final Map<String, AvisPartie> _avis = <String, AvisPartie>{};
   final List<CommentaireGuide> _fil = <CommentaireGuide>[];
 
+  final List<String> _precisions = <String>[];
+
   /// Les commentaires recus.
   List<CommentaireGuide> get fil => List<CommentaireGuide>.unmodifiable(_fil);
+
+  /// Les lignes « ce qui n'est pas clair » recues, `partie:phrase` (H4-BIS).
+  List<String> get precisions => List<String>.unmodifiable(_precisions);
 
   AvisPartie _ligne(String code) =>
       _avis[code] ?? AvisPartie(code: code, jaime: jaime, pasClair: 0);
@@ -121,5 +126,18 @@ class FauxPortInteractions implements PortInteractionsGuide {
     );
     _fil.add(c);
     return c;
+  }
+
+  @override
+  Future<CommentaireGuide> preciserPasClair({
+    required String partie,
+    required String phrase,
+  }) async {
+    if (enPanne) throw Exception('panne');
+    if (_ligne(partie).monAvis != AvisGuide.pasClair) {
+      throw Exception('guide : aucun Pas clair sur cette partie');
+    }
+    _precisions.add('$partie:$phrase');
+    return commenter(partie: partie, corps: phrase);
   }
 }

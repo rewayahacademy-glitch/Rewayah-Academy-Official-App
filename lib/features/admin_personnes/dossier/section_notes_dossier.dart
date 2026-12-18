@@ -35,7 +35,7 @@ import '../../../core/widgets/filter_pill.dart';
 import '../../../core/widgets/lien_fleche.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/skeleton.dart';
-import '../../admin_eleves/texte_tout_lire.dart';
+import '../../../core/widgets/texte_tout_lire.dart';
 import 'feuille_confirmation.dart';
 
 /// La premiere page des notes d'un eleve.
