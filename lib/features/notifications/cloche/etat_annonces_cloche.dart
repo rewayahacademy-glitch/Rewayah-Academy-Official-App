@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show NotifierProviderFamily;
 
 import '../../../core/capacites/capacite_indisponible.dart';
+import '../../../core/fluidite/premier_contenu.dart';
 import 'annonces_cloche.dart';
 
 /// Les annonces lues pour un mode (ouvertes seulement, ou toutes).
@@ -87,6 +88,8 @@ class AnnoncesCloche extends Notifier<EtatAnnoncesCloche> {
 
   Future<void> _premiere(SourceAnnoncesCloche source) async {
     try {
+      // H7 : la cloche attend le premier contenu de l'ecran.
+      await attendrePremierContenu(ref);
       final PageAnnoncesCloche page = await source.page(fermees: fermees);
       if (!ref.mounted) return;
       state = EtatAnnoncesCloche(

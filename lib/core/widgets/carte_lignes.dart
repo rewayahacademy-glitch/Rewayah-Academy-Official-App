@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../theme/app_elevation.dart';
 import '../theme/app_palette.dart';
@@ -33,17 +34,24 @@ class CarteLignes extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: AppRadius.arrondiMd,
-        child: LigneDansCarte(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              for (int i = 0; i < lignes.length; i++) ...<Widget>[
-                if (i > 0) const FiletCarte(),
-                lignes[i],
-              ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (int i = 0; i < lignes.length; i++) ...<Widget>[
+              if (i > 0) const FiletCarte(),
+              // H7 : chaque ligne sait si un filet la precede ([FondDeLigne]).
+              // La cle de la ligne suit la ligne (ordre change, etat garde).
+              LigneDansCarte(
+                key: switch (lignes[i].key) {
+                  final Key cle => ValueKey<Key>(cle),
+                  null => null,
+                },
+                apresFilet: i > 0,
+                child: lignes[i],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -54,14 +62,115 @@ class CarteLignes extends StatelessWidget {
 /// rendent a plat, la surface est celle de la carte.
 class LigneDansCarte extends InheritedWidget {
   /// Cree la marque.
-  const LigneDansCarte({required super.child, super.key});
+  const LigneDansCarte({
+    required super.child,
+    this.apresFilet = false,
+    super.key,
+  });
+
+  /// Vrai quand un [FiletCarte] precede la ligne : il est peint dans le haut
+  /// de sa place (un filet n'a pas de hauteur propre).
+  final bool apresFilet;
 
   /// Vrai quand [context] est a l'interieur d'une [CarteLignes].
   static bool de(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LigneDansCarte>() != null;
 
+  /// Vrai quand la ligne de [context] suit un filet de sa carte.
+  static bool apresFiletDe(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<LigneDansCarte>()
+          ?.apresFilet ??
+      false;
+
   @override
-  bool updateShouldNotify(LigneDansCarte ancien) => false;
+  bool updateShouldNotify(LigneDansCarte ancien) =>
+      apresFilet != ancien.apresFilet;
+}
+
+/// Le fond plein d'une ligne posee dans une carte (H7, traits fugitifs du
+/// 17/12/2026).
+///
+/// Un [FiletCarte] n'a pas de hauteur : il se peint dans le haut de la ligne
+/// qui le suit. Une ligne qui peint son propre fond (la couleur de la carte,
+/// ou celle du survol) le recouvre, mais son bord du haut et le bord du filet
+/// tombent sur le meme pixel : a un rapport de pixels non entier (2,625 ou
+/// 2,75 sur les telephones), ce pixel melange les deux couches et le filet
+/// reparait un instant, en trait fin, a chaque position du defilement ou la
+/// ligne ne tombe pas juste sur un pixel. Ce fond deborde donc d'un pixel
+/// physique au-dessus de la ligne quand un filet la precede : le pixel
+/// partage est couvert en entier et le filet reste cache a toutes les
+/// positions, comme il l'est quand la ligne tombe juste. Hors d'une
+/// [CarteLignes], ou en premiere ligne, il peint exactement sa place, comme
+/// un `ColoredBox`.
+class FondDeLigne extends SingleChildRenderObjectWidget {
+  /// Cree le fond de [couleur] sous [child].
+  const FondDeLigne({required this.couleur, super.child, super.key});
+
+  /// La couleur du fond.
+  final Color couleur;
+
+  /// Ce que le fond deborde au-dessus de sa ligne, en points logiques.
+  static double debordPour(BuildContext context) =>
+      LigneDansCarte.apresFiletDe(context)
+      ? 1 / MediaQuery.devicePixelRatioOf(context)
+      : 0;
+
+  @override
+  RenderFondDeLigne createRenderObject(BuildContext context) =>
+      RenderFondDeLigne(couleur, debordPour(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    RenderFondDeLigne renderObject,
+  ) {
+    renderObject
+      ..couleur = couleur
+      ..debord = debordPour(context);
+  }
+}
+
+/// Le rendu de [FondDeLigne]. Public pour que les tests lisent le debord.
+class RenderFondDeLigne extends RenderProxyBox {
+  /// Cree le rendu de la couleur et du debord donnes.
+  RenderFondDeLigne(this._couleur, this._debord);
+
+  Color _couleur;
+
+  /// La couleur du fond.
+  Color get couleur => _couleur;
+  set couleur(Color valeur) {
+    if (valeur == _couleur) return;
+    _couleur = valeur;
+    markNeedsPaint();
+  }
+
+  double _debord;
+
+  /// Ce que le fond deborde au-dessus de la ligne.
+  double get debord => _debord;
+  set debord(double valeur) {
+    if (valeur == _debord) return;
+    _debord = valeur;
+    markNeedsPaint();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (size > Size.zero) {
+      context.canvas.drawRect(
+        Rect.fromLTRB(
+          offset.dx,
+          offset.dy - _debord,
+          offset.dx + size.width,
+          offset.dy + size.height,
+        ),
+        Paint()..color = _couleur,
+      );
+    }
+    super.paint(context, offset);
+  }
 }
 
 /// UNE ligne d'une carte a lignes fines construite **ligne a ligne** (liste

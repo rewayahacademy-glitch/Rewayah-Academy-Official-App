@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../communications/visibilite_onglet.dart';
+import '../fluidite/premier_contenu.dart';
 import 'demandes_creneaux_supabase.dart';
 import 'reponse_geste.dart';
 
@@ -637,10 +638,11 @@ final FutureProvider<PageGroupesCreneaux> groupesCreneauxProvider =
 /// rien.
 final FutureProvider<int?> nombreDemandesCreneauxATraiterProvider =
     FutureProvider<int?>((Ref ref) async {
+      final PortDemandesCreneaux port = ref.watch(portDemandesCreneauxProvider);
+      // H7 : le premier contenu de l'ecran passe d'abord.
+      await attendrePremierContenu(ref);
       try {
-        final PageDemandesCreneaux p = await ref
-            .watch(portDemandesCreneauxProvider)
-            .uneParUne(taille: 1);
+        final PageDemandesCreneaux p = await port.uneParUne(taille: 1);
         relireApresSiVue(ref, const Duration(seconds: 60));
         return p.compteurs['a_traiter'];
       } on Object {
