@@ -123,22 +123,41 @@ self.addEventListener('push', function (event) {
   event.waitUntil(self.registration.showNotification(titre, options));
 });
 
+// H19-E (18/12/2026, rapport H19 enseignant S1-1) : l'application deja
+// ouverte recoit l'adresse de l'alerte ; elle l'ouvre comme un geste
+// volontaire (sonde de push_client.js), dans l'espace de la cible. Si la
+// fenetre ne peut pas naviguer (focus refuse ou sans fenetre rendue, pas de
+// navigate, navigation refusee), on lui ecrit l'adresse : elle y va seule.
+// Avant, un focus sans fenetre rendue laissait le toucher sans effet.
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
   var destination = (event.notification.data && event.notification.data.destination) || '/';
   var adresse = adresseDe(destination);
+  function prevenir(fenetre) {
+    try {
+      fenetre.postMessage({ type: 'rewayah-push-ouvrir', destination: cheminSur(destination) });
+    } catch (e) {
+      // La fenetre s'est fermee entre-temps : rien a faire.
+    }
+  }
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (fenetres) {
       for (var i = 0; i < fenetres.length; i++) {
         var f = fenetres[i];
         if (new URL(f.url).origin === self.location.origin && 'focus' in f) {
           return f.focus().then(function (ouverte) {
-            if (ouverte && 'navigate' in ouverte) {
-              return ouverte.navigate(adresse).catch(function () {
-                ouverte.postMessage({ type: 'rewayah-push-ouvrir', destination: cheminSur(destination) });
+            var cible = ouverte || f;
+            if ('navigate' in cible) {
+              return cible.navigate(adresse).then(function (apres) {
+                if (!apres) prevenir(cible);
+              }, function () {
+                prevenir(cible);
               });
             }
+            prevenir(cible);
             return undefined;
+          }, function () {
+            prevenir(f);
           });
         }
       }

@@ -427,6 +427,12 @@ class NavShell extends StatelessWidget {
     'nav-shell-barre-basse-defile',
   );
   static const Key railKey = ValueKey<String>('nav-shell-rail');
+
+  /// H19-E (STU-3 au telephone) : la cle du nom de l'espace ecrit en haut,
+  /// sous la barre basse, quand la personne a plusieurs espaces.
+  static const Key cleContexteTelephone = ValueKey<String>(
+    'nav-shell-contexte-telephone',
+  );
   static const Key barreLateraleKey = ValueKey<String>(
     'nav-shell-barre-laterale',
   );
@@ -539,7 +545,9 @@ class NavShell extends StatelessWidget {
 
   /// H5-H6 (STU-3) : le nom du contexte ou la personne travaille (« Enseignant »,
   /// « Bureau de la direction »), ecrit sous son nom au pied du panneau, quand
-  /// elle en a plusieurs. Nul : rien.
+  /// elle en a plusieurs. Nul : rien. H19-E (STU-3 au telephone) : sous la
+  /// barre basse, le meme nom est ecrit en haut de l'ecran, comme le bureau
+  /// ecrit le sien dans sa barre ; rien ne bouge dans la barre du bas.
   final String? contexte;
 
   /// Vrai quand le rail replie garde le **nom visible** de chaque
@@ -645,7 +653,13 @@ class NavShell extends StatelessWidget {
           onAller: onAller,
           halo: halo,
           onHaloTouche: onHaloTouche,
-          child: child,
+          child: switch (contexte) {
+            final String ici => _ContexteEcritEnHaut(
+              contexte: ici,
+              child: child,
+            ),
+            null => child,
+          },
         ),
       );
     }
@@ -886,6 +900,54 @@ class _CoquilleBarreBasseEtat extends State<_CoquilleBarreBasse> {
           );
         },
       ),
+    );
+  }
+}
+
+/// H19-E (STU-3 au telephone, decision du pilote du 18/12/2026 : « l'espace
+/// de l'enseignant ecrit son nom comme le bureau ecrit "Bureau de la
+/// direction", rien deplace dans la barre du bas ») : le nom de l'espace ou
+/// travaille la personne qui en a plusieurs, une ligne en haut de l'ecran,
+/// dans la zone sure, au-dessus de la page. Texte seul, jamais un bouton : on
+/// change d'espace au cercle Compte (« Profil »), la ligne qui ecrit la cible.
+class _ContexteEcritEnHaut extends StatelessWidget {
+  const _ContexteEcritEnHaut({required this.contexte, required this.child});
+
+  final String contexte;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final double haut = MediaQuery.paddingOf(context).top;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: AppPage.gouttiereMobile,
+            end: AppPage.gouttiereMobile,
+            top: haut + AppSpacing.sm,
+          ),
+          child: Text(
+            contexte,
+            key: NavShell.cleContexteTelephone,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.graisse(
+              Theme.of(context).textTheme.labelLarge ?? const TextStyle(),
+              FontWeight.w600,
+            ).copyWith(color: palette.inkMuted.asBorderSide().color),
+          ),
+        ),
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: child,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -672,8 +672,13 @@ void main() {
           // COM-FUS (m4 de COM-F-b-R) : le meme cas pour le controleur.
           (AppRole.controller, Routes.controleur, _DeuxEspacesControle.new),
         ]) {
-      testWidgets('${role.name}, compte a deux espaces : raccourci puis '
-          'cloche, une fois', (WidgetTester tester) async {
+      // H19-E (STU-3) : l'enseignant n'a plus le raccourci (voir plus bas).
+      final String attendu = role == AppRole.teacher
+          ? 'contexte ecrit, cloche seule'
+          : 'raccourci puis cloche, une fois';
+      testWidgets('${role.name}, compte a deux espaces : $attendu', (
+        WidgetTester tester,
+      ) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -706,6 +711,17 @@ void main() {
 
         final Finder raccourci = find.byType(RaccourciEspaces);
         final Finder cloche = find.byType(ClocheNotifications);
+        if (role == AppRole.teacher) {
+          // H19-E (STU-3, decision du pilote du 18/12/2026 : « un seul geste
+          // pour changer d'espace, au meme endroit partout, le cercle
+          // Compte ») : l'enseignant n'a plus le raccourci d'en-tete ; sa
+          // coquille ecrit en haut le nom de l'espace ou il est, la cloche
+          // reste seule dans la rangee.
+          expect(raccourci, findsNothing);
+          expect(cloche, findsOneWidget);
+          expect(find.byKey(NavShell.cleContexteTelephone), findsOneWidget);
+          return;
+        }
         expect(raccourci, findsOneWidget);
         expect(cloche, findsOneWidget);
         // Meme ligne, Espaces avant la cloche (sens de lecture).

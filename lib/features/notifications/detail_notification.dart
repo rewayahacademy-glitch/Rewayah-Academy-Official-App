@@ -79,6 +79,7 @@ class DetailNotification extends StatelessWidget {
     required this.notification,
     super.key,
     this.onOuvrir,
+    this.libelleOuvrir,
   });
 
   /// La notification.
@@ -86,6 +87,11 @@ class DetailNotification extends StatelessWidget {
 
   /// Ouvre la destination de la notification ; sans lui, aucun lien.
   final VoidCallback? onOuvrir;
+
+  /// H19-E (regle 3) : le libelle du lien quand la destination est dans un
+  /// autre espace (« Ouvrir dans le bureau de la direction ») ; nul : le
+  /// libelle commun.
+  final String? libelleOuvrir;
 
   /// La cle du lien vers la destination, pour les tests.
   static const ValueKey<String> cleOuvrir = ValueKey<String>(
@@ -176,7 +182,7 @@ class DetailNotification extends StatelessWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: LienFleche(
               key: cleOuvrir,
-              libelle: t.notifications.detail.ouvrir,
+              libelle: libelleOuvrir ?? t.notifications.detail.ouvrir,
               alignerEnFin: true,
               onPress: ouvrir,
             ),
