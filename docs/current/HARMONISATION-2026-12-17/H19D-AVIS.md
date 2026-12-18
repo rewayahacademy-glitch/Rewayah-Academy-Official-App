@@ -4,7 +4,7 @@ Directeur, 18/12/2026 : « Surtout les interactions entre les entités, les écr
 seul corps) et règle 4 (la vérité d'un geste s'écrit sur l'objet, la même partout). Relevé de départ :
 `H19-PARCOURS-DIRECTION.md` (branche `claude/h19-direction`, PR #1019), points S1-3, S2-2, S2-3, S2-4, S2-7, S2-14.
 
-Branche `claude/h19d-avis`, PR brouillon (numéro dans le registre). Côté serveur seulement, plus deux adresses dans la
+Branche `claude/h19d-avis`, PR brouillon #1023. Côté serveur seulement, plus deux adresses dans la
 liste des pages que l'application accepte d'ouvrir depuis un avis.
 
 ## 0. Ce qui est faux, bloqué ou non prouvé
