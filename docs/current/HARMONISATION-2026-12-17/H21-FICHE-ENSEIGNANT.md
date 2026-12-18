@@ -1,7 +1,7 @@
 # H21 : la fiche de l'enseignant parle à la première personne, et l'enseignant modifie sa bio (18/12/2026)
 
 Décision du directeur du 18/12/2026 : maquette B (« un mini CV »), « version 2 », et « tu permets à l'enseignant
-accepté de le modifier dans son profil, la bio ». Branche `claude/h21-fiche-enseignant`, PR brouillon.
+accepté de le modifier dans son profil, la bio ». Branche `claude/h21-fiche-enseignant`, PR brouillon #1028.
 Migration `20261220010000_h21_fiche_humaine.sql` (0 DROP, 0 DELETE, 0 TRUNCATE), **non installée**.
 
 ## 0. D'abord ce qui est faux, bloqué ou non prouvé
