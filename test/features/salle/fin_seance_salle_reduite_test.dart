@@ -79,6 +79,10 @@ Future<FauxMoteurSalle> _reduire(
         moteur,
         moderer: role == 'teacher',
         acces: _acces(role),
+        // Heure fixe du debut du chrono : sans elle, le debut suivait l'heure
+        // reelle de la machine (moins 52 min) et tombait a « :42 » une minute
+        // par heure, ce que les tests du compte a rebours interdisent de lire.
+        maintenant: DateTime.utc(2026, 12, 18, 6),
         horloge: horloge,
         autres: <Override>[
           signalRappelProvider.overrideWithValue(() {}),
