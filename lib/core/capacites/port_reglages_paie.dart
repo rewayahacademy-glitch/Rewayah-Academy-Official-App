@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../finance/montant.dart';
 import 'capacite_indisponible.dart';
+import 'port_examens_paie.dart' show ExamenPaie;
 
 /// Un minimum deja fixe pour un mois a venir.
 @immutable
@@ -253,6 +254,7 @@ class SeancePaie {
     this.montantMax,
     this.payeeLe,
     this.dejaPayee = false,
+    this.examens = const <ExamenPaie>[],
   });
 
   /// L'identifiant de la seance.
@@ -329,6 +331,13 @@ class SeancePaie {
   /// Vrai quand le geste n'a rien decide parce que la seance etait deja
   /// payee : la ligne restee ouverte est fermee, la paie reste celle ecrite.
   final bool dejaPayee;
+
+  /// H13 (18/12/2026) : les examens de la paie de ce cours (contestation
+  /// d'un enseignant, signalement), ouverts ou decides ; vide sinon.
+  final List<ExamenPaie> examens;
+
+  /// Vrai quand un examen de ce cours attend la decision de la direction.
+  bool get examenOuvert => examens.any((ExamenPaie e) => e.decision == null);
 }
 
 /// Les seances en attente de decision, et la capacite d'en decider.

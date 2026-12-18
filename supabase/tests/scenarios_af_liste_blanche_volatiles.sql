@@ -993,7 +993,20 @@ declare
     -- journal ; aucun effacement. Relues par l'agent du lot le 18/12/2026.
     'paie_seance_fixer_montant(uuid,bigint,text)',
     'paie_seance_retenir_duree(uuid)',
-    'paie_seance_reprendre(uuid)'
+    'paie_seance_reprendre(uuid)',
+    -- H13 PR 2 (20261218600100, 18/12) : contester la paie d'un cours, retenir la paie d'un cours signale, decider.
+    -- paie_contester : garde positive enseignant (app_role() = 'teacher', app_account_valid()), sur un de ses seuls
+    -- cours termines (private.h13_enseignant_du_cours), phrase bornee (10 a 1000), une par enseignant et par cours,
+    -- dans le delai paie.contestation_jours ; n'ecrit qu'une ligne de public.paie_examens et une notification a la
+    -- direction (cloche et push). paie_retenir_cours et paie_examen_decider : garde positive
+    -- private.h1s_garde_decision (direction, app_account_valid(), aal2), phrase bornee, montant de 0 au plafond
+    -- (private.h1s_verifier_plafond). paie_retenir_cours n'ecrit qu'une ligne de public.paie_examens ;
+    -- paie_examen_decider ecrit la decision sur cette ligne et, si le montant change, une paire de mouvements de
+    -- correction (tresorerie_mouvements, regle remuneration_examen, jamais l'ecriture d'origine) ; chacune une
+    -- notification a l'enseignant (cloche et push). Aucun effacement. Relues par l'agent du lot le 18/12/2026.
+    'paie_contester(uuid,text)',
+    'paie_retenir_cours(uuid,uuid,text,text)',
+    'paie_examen_decider(uuid,bigint,text)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

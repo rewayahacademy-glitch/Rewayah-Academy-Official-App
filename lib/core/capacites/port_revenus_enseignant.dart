@@ -20,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../finance/montant.dart';
 import 'capacite_indisponible.dart';
 import 'port_autres_revenus.dart';
+import 'port_examens_paie.dart' show ExamenSeanceEnseignant;
 
 export 'port_autres_revenus.dart' show AutreRevenu, NatureAutreRevenu;
 
@@ -141,6 +142,10 @@ enum AttenteVersement {
   /// La direction doit encore trancher la duree : aucun montant tant
   /// qu'elle ne l'a pas fait.
   direction,
+
+  /// H13 : le cours est signale (une famille, un eleve ou la direction) ; sa
+  /// paie attend la decision de la direction, le reste du mois est verse.
+  signalee,
 }
 
 /// La presence d'un eleve a une seance, telle que la mesure la salle
@@ -317,6 +322,7 @@ class RevenusSeance {
     this.minutesPreuveRequises,
     this.correction,
     this.duree,
+    this.examen,
   });
 
   /// L'identifiant de la seance.
@@ -385,6 +391,11 @@ class RevenusSeance {
   /// `null` pour une seance comptee avant H13 ou quand la duree n'est pas
   /// affirmable.
   final DureePayee? duree;
+
+  /// H13 (PR 2) : l'examen de la paie de ce cours (s'il peut le contester et
+  /// jusqu'a quand, sa contestation, le signalement, chaque decision) ;
+  /// `null` pour un serveur d'avant le lot.
+  final ExamenSeanceEnseignant? examen;
 
   /// Vrai quand le serveur a ecrit un montant non nul pour la seance. Sinon
   /// (montant nul, ou `null` en attente de la direction), l'ecran dit

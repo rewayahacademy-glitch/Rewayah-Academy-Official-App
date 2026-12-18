@@ -131,32 +131,50 @@ l'enseignant attendu à l'heure du début. »
 Exemple, cours d'enfants de 60 minutes : titulaire 20 min, remplaçant 40 min → somme 60 ≥ 45 → cours entier ;
 titulaire 20 min payées, remplaçant 40. Titulaire 10, remplaçant 30 → somme 40 < 45 → 40 minutes payées : 10 et 30.
 
-## 5. Contester un cours (PR 2, DECISION-TARIFS point 7)
+## 5. Contester un cours (PR 2, DECISION-TARIFS point 7) : livré par la PR 2
 
-- **Qui** : un enseignant compté pour ce cours (titulaire ou remplaçant). **Quand** : jusqu'à la fin du mois payé plus
-  `paie.contestation_jours` jours (le mois payé est celui où la paie du cours est écrite, sinon celui de la fin du
-  cours ; aucun « relevé mensuel » n'existe, la fin du mois payé en tient lieu). Réglage absent : la contestation est
-  acceptée (jamais un droit perdu à cause d'un réglage manquant).
-- **Comment** : « Je conteste » sur le cours, une phrase obligatoire. Une contestation par enseignant et par cours.
-- **Où elle arrive** : la file « Séances à décider » de la direction, cause « contestée », avec la phrase, les minutes
-  et les heures d'entrée et de sortie mesurées de chaque enseignant compté.
-- **Décisions** : « Maintenir » (avec une phrase) ou « Fixer un montant » pour cet enseignant (avec une phrase,
-  plafond `paie.seance_montant_max_mineur`). Un montant fixé sur un cours déjà payé s'écrit en correction
-  (`source_type` `correction`, `regle` `remuneration_contestation`, `source_id` = la contestation), jamais en modifiant
-  l'écriture d'origine.
-- **Trace** : la décision s'écrit sur la contestation (qui, quoi, quand, la phrase). L'enseignant est prévenu par la
-  cloche et le push (`paie_contestation_decidee`), jamais par un courriel ; la direction par la cloche et le push
-  (`paie_contestation_deposee`).
+- **Qui** : un enseignant compté pour ce cours (titulaire ou remplaçant), dont la paie de ce cours est écrite.
+  **Quand** : jusqu'au dernier jour du mois de paie du cours plus `paie.contestation_jours` jours (30 au départ ; le
+  mois de paie est celui où la paie du cours est écrite ; aucun « relevé mensuel » n'existe, la fin du mois de paie en
+  tient lieu). L'enseignant lit la date limite sous le lien (« Vous pouvez contester la paie de cette séance jusqu'au
+  samedi 30 janvier 2027. »). Réglage absent ou illisible : aucune limite n'est inventée, la contestation reste
+  ouverte (jamais un droit perdu à cause d'un réglage manquant).
+- **Comment** : « Je conteste la paie de cette séance » sous la séance, dans « Mes revenus » ; une feuille, une phrase
+  obligatoire (10 à 1 000 caractères, lue telle quelle par la direction), « Envoyer ma contestation ». Une
+  contestation par enseignant et par cours (`UNIQUE (session_id, enseignant_id, nature)`). Refus en une phrase qui dit
+  quoi faire : déjà contestée, cours déjà dans la file, délai passé, cours introuvable.
+- **Où elle arrive** : la file « Séances à décider » de la direction (paie des enseignants), même quand la paie du
+  cours est déjà écrite : « Enseignant Demo conteste la paie de cette séance depuis le … », sa phrase, la paie
+  d'aujourd'hui, la présence mesurée et **chaque entrée et sortie de la salle** de cet enseignant pour ce cours
+  (heures à l'heure de la direction), puis « Examiner la contestation ».
+- **Décisions** (`paie_examen_decider`, administrateur en double vérification, comme les autres gestes de la file) :
+  champ vide = « Maintenir le montant de cette séance » ; un montant (0 compris, jusqu'au plafond
+  `paie.seance_montant_max_mineur`) = « Fixer la paie de cette séance à … » ; une phrase obligatoire (5 à 1 000
+  caractères), lue par l'enseignant. Un montant fixé s'écrit en **correction** (une paire de mouvements
+  `source_type` `correction`, `regle` `remuneration_examen`, l'examen en `source_id`), jamais en modifiant
+  l'écriture d'origine ; elle compte dans le mois de paie du cours.
+- **Trace** : la décision s'écrit sur l'examen (qui, quoi, quand, la phrase) et se lit sur le cours, des deux côtés
+  (« Vous avez contesté la paie de cette séance le … » ; « Le …, la direction a fixé la paie de cette séance à … :
+  « … » »). La direction est prévenue par la cloche et le push (`paie_contestation_deposee`) ; l'enseignant par la
+  cloche et le push (`paie_examen_decide`). **Aucun courriel** (`notification_courriel` à `false` pour les trois
+  événements).
 
-## 6. Cours signalé par une famille (PR 2)
+## 6. Cours signalé par une famille, un élève ou la direction (PR 2) : livré par la PR 2
 
-- Aucune famille ne peut aujourd'hui signaler un cours dans l'application. La direction, quand une famille lui signale
-  un cours (message, appel), **retient la paie de ce cours** depuis la file ou le relevé, avec la raison écrite.
-- Tant que la retenue est ouverte : la paie de ce cours seul attend (montant nul et « en attente » dans le relevé, donc
-  hors de l'export Wise et du versement) ; le reste du mois est payé normalement. L'enseignant lit : « La paie de ce
-  cours attend une décision de la direction : … » (la raison).
-- Décisions : « Payer comme prévu » (la retenue se lève, avec une phrase) ou « Fixer un montant » (correction, comme
-  au §5).
+- Aucune famille ne peut aujourd'hui signaler un cours dans l'application. La direction, quand une famille ou un élève
+  lui signale un cours (message, appel), ou quand elle-même voit un problème, **retient la paie de ce cours** depuis le
+  relevé de l'enseignant (Finance, paiements, détail : « Retenir la paie de cette séance » sous la ligne du cours).
+  Elle choisit toujours qui signale (rien n'est choisi d'avance : une origine fausse serait un litige) et écrit une
+  note (10 à 1 000 caractères), **que l'enseignant ne lit jamais**.
+- Tant que la retenue est ouverte : **la paie de ce cours seul attend** (hors du montant du relevé, donc hors de
+  l'export Wise et du versement) ; le reste du mois est versé normalement. Le cours entre dans la file « Séances à
+  décider » (« Séance signalée par une famille, notée par … le … : la paie de cette séance, pour …, attend votre
+  décision. »). Refusée si le mois de cet enseignant est déjà versé (la phrase dit d'écrire à l'enseignant).
+- L'enseignant lit sur le cours la pastille « Séance signalée : paie en attente de la direction » et « Une famille a
+  signalé cette séance le … » ; il est prévenu par la cloche et le push (`paie_cours_retenu`), jamais par un courriel.
+- Décisions : champ vide = « Verser la paie de cette séance sans la changer » ; un montant = « Fixer la paie de cette
+  séance à … » (correction, comme au §5) ; une phrase lue par l'enseignant. L'enseignant est prévenu
+  (`paie_examen_decide`).
 
 ## 7. La chaîne des conséquences (règle 2)
 
@@ -166,11 +184,11 @@ titulaire 20 min payées, remplaçant 40. Titulaire 10, remplaçant 30 → somme
 | Un réglage manque | le cours dit « attend la direction » | idem | le cours entre dans la file, cause « réglage absent » ; « Reprendre » après avoir remis le réglage | rien | rien tant qu'il n'est pas repris | hors relevé payable |
 | Un cours se clôt (non partagé) | la phrase du §3 sur « Mes revenus » | — | relevé inchangé | rien | 2 mouvements, comme avant ; motifs + valeurs employées | inchangé |
 | Un cours partagé se clôt | sa part et sa phrase (« Vous avez fait 20 minutes de ce cours… ») | sa part, comptée en remplacement | une ligne par enseignant dans le relevé ; chacun a sa part | rien | 2 mouvements pour le cours ; une ligne par enseignant dans `paie_seance_enseignants` | chacun dans son relevé ; le remplaçant suit le minimum P5 |
-| L'enseignant conteste | « Contestée le … » sur le cours, sa phrase | idem pour sa part | une ligne « contestée » dans la file ; cloche et push | rien | rien | le cours reste payé comme calculé jusqu'à la décision |
-| La direction maintient | la décision et sa phrase ; cloche et push | — | la ligne quitte la file | rien | rien | inchangé |
-| La direction fixe un montant | le nouveau montant et la phrase ; cloche et push | — | la ligne quitte la file | rien | une correction (2 mouvements) | le relevé et Wise prennent le nouveau montant |
-| La direction retient un cours signalé | « attend une décision de la direction : … » | idem | la ligne « retenue » dans la file | rien (aucun écran famille) | rien | ce cours sort du montant du relevé et de Wise |
-| La direction lève la retenue | le montant revient | idem | la ligne quitte la file | rien | rien | le cours rentre dans le relevé et Wise |
+| L'enseignant conteste | « Vous avez contesté … le … », sa phrase ; le lien disparaît | rien | la séance dans la file avec la phrase, la présence et les entrées et sorties ; cloche et push ; dans le relevé, « Contestée par l'enseignant le … » | rien | rien | le cours reste payé comme calculé jusqu'à la décision |
+| La direction maintient | « Le …, la direction a maintenu le montant de cette séance : « … » » ; cloche et push | — | la séance quitte la file ; la décision s'écrit sur l'examen | rien | rien | inchangé |
+| La direction fixe un montant | « Le …, la direction a fixé la paie de cette séance à … : « … » » ; cloche et push | — | la séance quitte la file | rien | une correction (2 mouvements, `remuneration_examen`) dans le mois de paie du cours | le relevé et Wise prennent le nouveau montant |
+| La direction retient un cours signalé | pastille « Séance signalée : paie en attente de la direction », « Une famille a signalé cette séance le … » ; cloche et push | — | la séance dans la file ; dans le relevé, « Paie retenue : séance signalée par une famille, noté par … le … » | rien (aucun écran famille) | rien | ce cours seul sort du montant du relevé et de Wise ; le reste du mois est versé |
+| La direction verse sans changement | la décision et sa phrase ; le montant revient ; cloche et push | — | la séance quitte la file | rien | rien | le cours rentre dans le relevé et Wise |
 
 ## 8. Ce qui bouge par rapport à l'application actuelle
 
@@ -181,6 +199,8 @@ titulaire 20 min payées, remplaçant 40. Titulaire 10, remplaçant 30 → somme
 | Une phrase sous chaque cours de « Mes revenus » | page de l'enseignant | « éviter que le prof se plaigne qu'il a enseigné, mais qu'il n'a pas été payé » |
 | « Je conteste » sur chaque cours (PR 2) | page de l'enseignant | idem, et DECISION-TARIFS point 7 |
 | Les causes « contestée » et « retenue » dans la file « Séances à décider » (PR 2) | Finance, paie des enseignants | « éviter aussi qu'il soit payé alors qu'il n'a pas bien enseigné » |
+| « Retenir la paie de cette séance » sous la ligne d'une séance, dans le relevé d'un enseignant (PR 2), et la phrase de l'examen sous la ligne | Finance, paiements, détail d'un paiement | idem |
+| L'introduction de la file dit aussi « ou elle est contestée par l'enseignant ou signalée » (elle disait seulement « leur paie n'est pas encore écrite », faux pour une séance contestée déjà payée) | Finance, paie des enseignants, « Séances à décider » | règle 4 : la vérité d'un geste, la même partout |
 
 ## 9. Valeurs et choix pris par l'agent (à confirmer ou corriger par le directeur)
 
@@ -192,11 +212,28 @@ titulaire 20 min payées, remplaçant 40. Titulaire 10, remplaçant 30 → somme
 5. Délai de contestation compté depuis la fin du mois payé (aucun relevé mensuel n'existe).
 6. Réglage du délai absent : la contestation est acceptée.
 7. Une contestation par enseignant et par cours ; la décision est définitive.
-8. La retenue d'un cours signalé est posée par la direction (aucun bouton côté famille dans ce lot).
+8. La retenue d'un cours signalé est posée par la direction (aucun bouton côté famille dans ce lot) ; qui signale se
+   choisit toujours (famille, élève, direction), jamais par défaut.
+9. Longueurs : phrase de l'enseignant et note de la direction 10 à 1 000 caractères ; phrase de décision 5 à 1 000.
+10. Montant décidé : de 0 au plafond de la direction ; champ vide = maintenir (ou verser sans changement).
+11. Une correction décidée compte dans le mois de paie du cours (pas dans le mois de la décision).
+12. Retenue refusée une fois le mois de l'enseignant versé (on ne retient pas un argent déjà parti ; la phrase dit
+    d'écrire à l'enseignant).
+13. La note de la direction n'est jamais montrée à l'enseignant ; il lit qui a signalé, quand, puis la décision.
+14. Les notifications ne portent ni la phrase, ni la note, ni un montant : la classe seulement (et le nom de
+    l'enseignant pour la direction) ; le détail est dans la page de destination.
 
 ## 10. Ce qui n'est pas fait
 
 - Aucun bouton « signaler ce cours » pour les familles : il faudrait un écran famille, hors du brief.
+- Un titulaire remplacé pendant tout le cours (0 minute mesurée, donc pas compté) ne peut pas contester ce cours dans
+  l'application : il écrit à la direction, qui peut fixer un montant depuis la file si le cours y est.
+- La liste des entrées et sorties montrée à la direction est celle de l'enseignant examiné, sur toute la séance
+  (100 au plus) ; celles du remplaçant se lisent sur sa propre contestation.
+- La contestation n'est pas une notification « À faire » (le badge de la cloche dit « À lire ») : la file « Séances à
+  décider » porte le geste.
+- **Le scénario `supabase/tests/scenarios_h13_contestation.sql` n'est pas non plus dans `ci.yml`** : au pilote de
+  l'ajouter après `scenarios_h13_paie_juste.sql`.
 - `absence_threshold_minutes` reste un réglage mort de la page (à supprimer ou à brancher : question au pilote).
 - Le guide de l'enseignant (`LETTRE-fr.md`) ne cite aucune durée de 45 minutes : rien à brancher ; les lignes P10 à
   P12 (durée réglée, partage au prorata, phrase par séance) sont ajoutées à
@@ -227,3 +264,39 @@ titulaire 20 min payées, remplaçant 40. Titulaire 10, remplaçant 30 → somme
 - Le déclencheur des réglages est `SECURITY DEFINER` : la direction écrit en `authenticated` et n'a pas l'usage du
   schéma privé où vivent les bornes (trouvé par la relecture des scénarios : sans cela, toute écriture de la page des
   réglages échouait, même sur une autre clé).
+
+## 12. Preuves locales (PR 2)
+
+- Migration `20261218600100_h13_contestation_signalement.sql` : table `paie_examens`, gestes `paie_contester`,
+  `paie_retenir_cours`, `paie_examen_decider`, lectures de la file, du relevé et de « Mes revenus » étendues, réglage
+  `paie.contestation_jours` (30), trois événements de notification (cloche et push, aucun courriel). Mots dangereux :
+  `DROP` 2 (la réécriture des deux CHECK de `notifications`, exception admise), `DELETE` 0, `TRUNCATE` 0.
+- Base nue : `stub_auth.sql`, puis toutes les migrations (755, `main` du 18/12 compris), puis la migration rejouée une
+  seconde fois : sans erreur. `scenarios_h13_paie_juste.sql` 32 contrôles verts, `scenarios_h13_contestation.sql` 29
+  contrôles verts (contester, délai de 30 jours après le mois de paie, doublon, cours déjà dans la file, décision
+  maintenue ou fixée, part du remplaçant seul corrigée, retenue qui sort ce cours seul du relevé du mois, versement
+  sans changement, montant fixé, mois déjà versé refusé, droits, notifications écrites). Sur la base rejouée, les trois
+  événements ont `courriel = false` dans `private.notification_courriel`.
+- **Correction après la CI (18/12)** : la première poussée a fait échouer deux scénarios de `ci.yml` que le premier
+  rejeu local n'avait pas passés dans l'ordre de la CI. `scenarios_af_liste_blanche_volatiles.sql` : les trois gestes
+  (`paie_contester`, `paie_retenir_cours`, `paie_examen_decider`) sont ajoutés à la liste blanche, avec leur garde
+  relue. `scenarios_autres_revenus.sql` : l'empreinte `md5_functiondef` du commentaire F86 de `releve_paie_seances`
+  suit maintenant la fonction retouchée (l'outil de la migration la recalcule, comme `20261211294000`). Après
+  correction, sur une base nue : les 252 scénarios de `ci.yml`, dans son ordre, passent tous ; les deux scénarios
+  H13 aussi ; aucune empreinte F86 d'une fonction de paie n'est périmée.
+- **Après la fusion de `main` avec H1-TER (#1004) et H14-A (#1007), installés en production** : aucune fonction
+  retouchée par eux n'est dans les deux contrôles d'empreinte H13 ; les 14 empreintes relues en production le 18/12
+  après H1-TER sont celles des fichiers. Rejeu dans l'ordre des fichiers (759 migrations, H13 avant H1-TER et H14-A) :
+  les 252 scénarios de `ci.yml`, les deux scénarios H13, ceux de H1-TER et de H14 passent. Rejeu dans l'ordre de la
+  production (tout sauf H13, puis la PR 1, puis la PR 2, puis la PR 2 une seconde fois) : sans erreur ; scénarios H13,
+  H1-TER, H14, liste blanche et F86 verts ; le CHECK des événements porte `push_essai` et les trois événements H13.
+- Tests Flutter : `test/features/admin_finance/h13_examen_paie_test.dart` (la file, la décision, les refus, la
+  lecture du serveur), `test/features/revenus_enseignant/h13_contestation_test.dart` (le lien, la date limite, la
+  feuille, les refus, la décision lue), `test/features/comptable/paiements/h13_retenue_test.dart` (retenir depuis le
+  relevé, qui signale obligatoire, mois versé ; les trois notifications), `regles_page_test.dart` (le délai).
+- Captures R3, vraies polices, données de démonstration, dans `docs/current/captures/E2E/h13-paie-juste/`
+  (`test/capture/h13_contestation_capture_test.dart`) : `h13_contester_seance_*` et `h13_contester_feuille_*`
+  (enseignant : 390, 1280 et 1440 en français, 1440 en arabe sombre, 1280 en anglais), `h13_file_*` et
+  `h13_decision_*` (direction : 390, 1280 et 1440 en français, 1440 en arabe), `h13_releve_retenir_*`,
+  `h13_releve_feuille_*` et `h13_releve_retenue_fr_1280` (relevé). Le relevé de démonstration regroupe les séances par
+  classe ; en production, une ligne par séance porte le lien.
