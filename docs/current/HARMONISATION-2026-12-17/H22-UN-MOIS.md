@@ -64,7 +64,11 @@ doit être activable pour plusieurs mois dans les réglages de l'admin. »
 - **Dans les captures, « 2ᵉ inscrit » s'écrit « 2≡ inscrit »** : la lettre « ᵉ » du texte existant de la remise de
   famille n'est pas dans les polices du dépôt. Défaut antérieur, hors lot (texte non touché) ; à vérifier sur un vrai
   navigateur, qui peut prendre une police de secours.
-- **`flutter test` complet** : voir la PR (CI) ; en local, les fichiers touchés passent en entier (§4).
+- **`flutter test` complet** : vert dans la CI de la PR #1029 (run 50350737378, commit `5077cf6861` : les six lots
+  de tests, la construction web, les captures R3, les migrations applicables). En local, la suite entière n'a pas
+  été menée à son terme (machine partagée, trop longue) : arrêtée à 920 tests passés, 10 sautés, 1 échec, celui de
+  `test/web/ouverture_logo_seul_test.dart` (« Target crashed » : le navigateur de test s'est arrêté ; `web/` n'est
+  pas touché par ce lot, et ce test est vert dans la CI). Les fichiers touchés passent en entier (§4).
 - **`dart run tool/verifier_revue.dart`, toutes règles, sort en échec (1384 signalements)**, comme sur `main` :
   aucun ne vient de ce lot ; les règles de la CI sont vertes.
 
@@ -193,7 +197,7 @@ un mois peut payer ce mois et 11 mois d'avance, pas 12 (ce qui est dû compte da
 
 - Les huit commandes de `CLAUDE.md` : `dart run slang`, `build_runner`, `dart analyze --fatal-infos` (aucun
   problème), `verifier_jetons`, `verifier_branchement`, `verifier_conversations`, `trier_libelles_sources --verifier`
-  verts ; `flutter test` : voir la PR.
+  verts ; `flutter test` : vert dans la CI (§0).
 - Tests ciblés verts : `test/features/foyer/recharge_un_mois_test.dart` (nouveau, 14 tests dont les captures),
   `test/features/foyer/recharge_foyer_adulte_test.dart` (18), `test/features/admin_configuration/regles_page_test.dart`
   et `test/features/form_l1_motifs_test.dart` (78).
