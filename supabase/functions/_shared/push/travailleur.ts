@@ -6,7 +6,7 @@
 
 import { json, refus } from '../clients.ts'
 import { texteDuPush } from './textes.ts'
-import { type Abonnement, envoyerPush, type Fetch, lireVapid, type Vapid } from './web_push.ts'
+import { type Abonnement, type CacheJetons, envoyerPush, type Fetch, lireVapid, type Vapid } from './web_push.ts'
 
 /// Comparaison en temps constant (reprise de courriels-envoi).
 export function egal(a: string, b: string): boolean {
@@ -47,7 +47,7 @@ export function chargeUtile(l: LignePush): Uint8Array {
 /// 404 et 410 ; l'erreur, courte et sans donnee personnelle, quand rien n'est
 /// passe.
 export async function traiterLigne(
-  l: LignePush, vapid: Vapid, options: { fetch?: Fetch; maintenantMs?: number } = {},
+  l: LignePush, vapid: Vapid, options: { fetch?: Fetch; maintenantMs?: number; jetons?: CacheJetons } = {},
 ): Promise<Resultat> {
   const abonnements = Array.isArray(l.abonnements) ? l.abonnements : []
   if (abonnements.length === 0) return { ok: false, erreur: 'aucun abonnement', morts: [], refuses: [] }
@@ -57,7 +57,9 @@ export async function traiterLigne(
   const refuses: string[] = []
   const erreurs = new Set<string>()
   for (const a of abonnements) {
-    const r = await envoyerPush(a, clair, vapid, { tag: l.tag, fetch: options.fetch, maintenantMs: options.maintenantMs })
+    const r = await envoyerPush(a, clair, vapid, {
+      tag: l.tag, fetch: options.fetch, maintenantMs: options.maintenantMs, jetons: options.jetons,
+    })
     if (r.etat === 'ok') ok = true
     else if (r.etat === 'mort') {
       morts.push(a.id)
@@ -86,6 +88,8 @@ export interface Dependances {
 
 export function creerTravailleur(dep: Dependances): (req: Request) => Promise<Response> {
   const maintenant = dep.maintenant ?? (() => Date.now())
+  // H14 : un en-tete VAPID par service de push et par heure, tant que la fonction reste en memoire (Apple).
+  const jetons: CacheJetons = new Map()
   return async (req) => {
     if (req.method !== 'POST') return refus('methode', 405)
     const secret = dep.env('COURRIELS_ENVOI_SECRET')
@@ -101,6 +105,10 @@ export function creerTravailleur(dep: Dependances): (req: Request) => Promise<Re
       return refus('vapid invalide', 500)
     }
     if (!vapid) return refus('vapid absent', 500)
+    // H14 : la forme du sujet, jamais sa valeur. « corrige » ou « remplace » : le secret VAPID_SUBJECT est a reposer
+    // sous la forme « mailto:adresse@domaine » (sans espace ni chevrons) ou « https://rewayahacademy.com ».
+    const sujet = vapid.formeSujet ?? 'tel_quel'
+    if (sujet !== 'tel_quel') console.warn(`vapid : sujet ${sujet} (forme refusee par Apple), secret VAPID_SUBJECT a reposer`)
 
     const db = dep.base()
     const debut = maintenant()
@@ -120,7 +128,7 @@ export function creerTravailleur(dep: Dependances): (req: Request) => Promise<Re
 
       const resultats = await Promise.all(lot.map(async (l): Promise<Resultat> => {
         try {
-          return await traiterLigne(l, vapid, { fetch: dep.fetch, maintenantMs: maintenant() })
+          return await traiterLigne(l, vapid, { fetch: dep.fetch, maintenantMs: maintenant(), jetons })
         } catch (e) {
           return { ok: false, erreur: String((e as Error).message ?? e).slice(0, 200), morts: [], refuses: [] }
         }
@@ -143,6 +151,6 @@ export function creerTravailleur(dep: Dependances): (req: Request) => Promise<Re
         }
       }
     }
-    return json({ envoyes, echecs, abonnements_retires: retires })
+    return json({ envoyes, echecs, abonnements_retires: retires, sujet })
   }
 }

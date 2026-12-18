@@ -78,6 +78,47 @@ export interface Vapid {
   publique: Uint8Array // 65 octets
   prive: Uint8Array // 32 octets
   sujet: string // mailto: ou https:
+  /// H14 : ce que `lireVapid` a fait du secret `VAPID_SUBJECT` (jamais sa valeur). Absent : tel quel.
+  formeSujet?: FormeSujet
+}
+
+/// H14 (18/12/2026) : l'adresse publique de l'academie (`DECISION-DOMAINE-2026-10-23.md`), sujet VAPID de secours
+/// quand le secret `VAPID_SUBJECT` a une forme que le service d'Apple refuse.
+export const SUJET_DE_SECOURS = 'https://rewayahacademy.com'
+
+/// Ce que `sujetVapid` a fait du secret : rien (`tel_quel`), espaces, guillemets ou chevrons retires (`corrige`),
+/// ou remplace par l'adresse du site (`remplace`). Seule cette forme sort, jamais la valeur.
+export type FormeSujet = 'tel_quel' | 'corrige' | 'remplace'
+
+const MAILTO_VALIDE = /^mailto:[^@\s<>"'\/:?#]+@([a-z0-9-]+\.)+[a-z]{2,}$/i
+const HOTE_VALIDE = /^([a-z0-9-]+\.)+[a-z]{2,}$/i
+
+/// H14 (18/12/2026) : le sujet du jeton VAPID. Apple refuse tout envoi (403 « BadJwtToken ») quand ce sujet n'est pas
+/// une adresse `mailto:` ou une URL valides ; FCM (Chrome, Android) ne le verifie pas. Constat de production : tous les
+/// envois vers un iPhone refuses en 403 depuis le 02/12, tous les envois vers Android passes. La consigne de pose du
+/// secret ecrivait « mailto:<adresse> » : des chevrons, ou une espace apres « mailto: », suffisent au refus d'Apple.
+/// Ici : espaces, guillemets et chevrons retires ; une adresse nue recoit « mailto: » ; un sujet qui reste invalide
+/// pour Apple (sans domaine, localhost, http) est remplace par l'adresse du site. Nul si le secret n'a ni « mailto: »,
+/// ni « https: », ni la forme d'une adresse : c'est une erreur de configuration, dite par `lireVapid`.
+export function sujetVapid(brut: string): { sujet: string; forme: FormeSujet } | null {
+  const tel = brut.trim()
+  let s = tel.replace(/[\s<>"']/g, '')
+  if (/^mailto:/i.test(s)) s = `mailto:${s.slice(7)}`
+  else if (/^https:/i.test(s)) s = `https:${s.slice(6)}`
+  else if (/^[^@:\/]+@[^@\/]+\.[^@\/]+$/.test(s)) s = `mailto:${s}`
+  else return null
+  let valide = MAILTO_VALIDE.test(s)
+  if (s.startsWith('https:')) {
+    try {
+      const u = new URL(s)
+      valide = u.protocol === 'https:' && HOTE_VALIDE.test(u.hostname) && !/(^|\.)localhost$/i.test(u.hostname) &&
+        u.username === '' && u.password === ''
+    } catch {
+      valide = false
+    }
+  }
+  if (!valide) return { sujet: SUJET_DE_SECOURS, forme: 'remplace' }
+  return { sujet: s, forme: s === tel ? 'tel_quel' : 'corrige' }
 }
 
 /// Lit les trois secrets VAPID. `null` si l'un manque ; une erreur s'ils sont
@@ -100,8 +141,8 @@ function octetsDeSecret(texte: string): Uint8Array<ArrayBuffer> | null {
 export function lireVapid(env: (nom: string) => string | undefined): Vapid | null {
   const pub = env('VAPID_PUBLIC_KEY')?.trim()
   const priv = env('VAPID_PRIVATE_KEY')?.trim()
-  let sujet = env('VAPID_SUBJECT')?.trim()
-  if (!pub || !priv || !sujet) return null
+  const sujetBrut = env('VAPID_SUBJECT')?.trim()
+  if (!pub || !priv || !sujetBrut) return null
   const publique = octetsDeSecret(pub)
   if (publique === null) throw new Error('vapid invalide : cle publique illisible (ni base64url ni base64)')
   if (!clePubliqueValide(publique)) {
@@ -110,10 +151,10 @@ export function lireVapid(env: (nom: string) => string | undefined): Vapid | nul
   const prive = octetsDeSecret(priv)
   if (prive === null) throw new Error('vapid invalide : cle privee illisible (ni base64url ni base64)')
   if (prive.length !== 32) throw new Error(`vapid invalide : cle privee de ${prive.length} octets (32 attendus)`)
-  // Une adresse e-mail nue devient « mailto:<adresse> ».
-  if (!/^(mailto:|https:)/.test(sujet) && /^[^@\s:]+@[^@\s]+\.[^@\s]+$/.test(sujet)) sujet = `mailto:${sujet}`
-  if (!/^(mailto:|https:)/.test(sujet)) throw new Error('vapid invalide : sujet sans mailto: ni https:')
-  return { publique, prive, sujet }
+  // Une adresse e-mail nue devient « mailto:adresse » ; une forme refusee par Apple est corrigee ou remplacee (H14).
+  const s = sujetVapid(sujetBrut)
+  if (s === null) throw new Error('vapid invalide : sujet sans mailto: ni https:')
+  return { publique, prive, sujet: s.sujet, formeSujet: s.forme }
 }
 
 /// Le JWT VAPID : {aud: origine de l'endpoint, exp: maintenant + 12 h, sub}.
@@ -136,6 +177,25 @@ export async function jwtVapid(vapid: Vapid, endpoint: string, maintenantMs = Da
 
 export async function autorisationVapid(vapid: Vapid, endpoint: string, maintenantMs = Date.now()): Promise<string> {
   return `vapid t=${await jwtVapid(vapid, endpoint, maintenantMs)}, k=${versBase64Url(vapid.publique)}`
+}
+
+/// H14 (18/12/2026) : les en-tetes VAPID deja signes, par service de push. Apple : « Don't refresh your JWT more
+/// frequently than once per hour » ; une diffusion a des centaines d'iPhone signait un jeton par envoi. Un en-tete sert
+/// donc une heure au plus par service (le jeton vit 12 h), tant que le travailleur reste en memoire.
+export type CacheJetons = Map<string, { valeur: string; creeMs: number }>
+
+export const DUREE_JETON_MS = 3600 * 1000
+
+export async function autorisationVapidEnCache(
+  vapid: Vapid, endpoint: string, maintenantMs: number, cache: CacheJetons,
+): Promise<string> {
+  const cle = `${new URL(endpoint).origin}|${vapid.sujet}|${versBase64Url(vapid.publique)}`
+  const deja = cache.get(cle)
+  const age = deja ? maintenantMs - deja.creeMs : -1
+  if (deja && age >= 0 && age < DUREE_JETON_MS) return deja.valeur
+  const valeur = await autorisationVapid(vapid, endpoint, maintenantMs)
+  cache.set(cle, { valeur, creeMs: maintenantMs })
+  return valeur
 }
 
 // ---------------------------------------------------------------------------
@@ -297,7 +357,13 @@ export async function envoyerPush(
   abonnement: Abonnement,
   clair: Uint8Array,
   vapid: Vapid,
-  options: { tag?: string | null; fetch?: Fetch; maintenantMs?: number; chiffrement?: OptionsChiffrement } = {},
+  options: {
+    tag?: string | null
+    fetch?: Fetch
+    maintenantMs?: number
+    chiffrement?: OptionsChiffrement
+    jetons?: CacheJetons
+  } = {},
 ): Promise<Issue> {
   // Aucun envoi hors des services de push connus : l'abonnement est ignore.
   if (!hoteAutorise(abonnement.endpoint)) return { etat: 'echec', erreur: 'hote refuse' }
@@ -305,7 +371,9 @@ export async function envoyerPush(
   let autorisation: string
   try {
     corps = await chiffrer(clair, abonnement.p256dh, abonnement.auth, options.chiffrement)
-    autorisation = await autorisationVapid(vapid, abonnement.endpoint, options.maintenantMs)
+    autorisation = options.jetons
+      ? await autorisationVapidEnCache(vapid, abonnement.endpoint, options.maintenantMs ?? Date.now(), options.jetons)
+      : await autorisationVapid(vapid, abonnement.endpoint, options.maintenantMs)
   } catch (e) {
     return { etat: 'echec', erreur: `preparation : ${(e as Error).message ?? 'inconnue'}`.slice(0, 80) }
   }

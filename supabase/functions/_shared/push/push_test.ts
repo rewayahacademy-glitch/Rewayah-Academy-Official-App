@@ -5,6 +5,8 @@
 import { assert, assertEquals, assertMatch, assertNotEquals } from 'jsr:@std/assert@1'
 import {
   autorisationVapid,
+  autorisationVapidEnCache,
+  type CacheJetons,
   chiffrer,
   clePubliqueBrute,
   dechiffrer,
@@ -14,6 +16,8 @@ import {
   hoteAutorise,
   jwkP256,
   lireVapid,
+  SUJET_DE_SECOURS,
+  sujetVapid,
   topicDe,
   type Vapid,
   versBase64Url,
@@ -415,7 +419,7 @@ Deno.test('travailleur : reserve par lots de 50, envoie, consigne ok et morts', 
   const t = creerTravailleur({ env: (n) => env[n], base: espion.base, fetch: f })
   const r = await t(requete('secret-de-test'))
   assertEquals(r.status, 200)
-  assertEquals(await r.json(), { envoyes: 1, echecs: 0, abonnements_retires: 1 })
+  assertEquals(await r.json(), { envoyes: 1, echecs: 0, abonnements_retires: 1, sujet: 'tel_quel' })
   assertEquals(espion.appels.map((x) => x.nom), ['push_reserver', 'push_consigner', 'push_reserver'])
   assertEquals(espion.appels[0].args, { p_lot: 50 })
   assertEquals(espion.appels[1].args, { p_id: 'n1', p_ok: true, p_erreur: null, p_abonnements_morts: ['parti'] })
@@ -677,4 +681,108 @@ Deno.test('textes du cycle d une demande de creneau : direction et famille, FR e
   for (const e of [...CYCLE_DIRECTION, ...CYCLE_FAMILLE]) {
     assert(!/familles|أسر\b/.test(lire(e, 'fr') + lire(e, 'ar')), `${e} : nombre de familles`)
   }
+})
+
+// ---------------------------------------------------------------------------
+// H14 (18/12/2026) : tous les envois vers un iPhone refuses (403) depuis le 02/12, tous les envois vers Android passes.
+// Apple refuse un sujet VAPID qui n'est pas une adresse « mailto: » ou une URL valides ; FCM ne le verifie pas.
+
+/// Le sujet du jeton, lu dans le JWT signe.
+async function sujetDuJeton(vapid: Vapid, endpoint: string): Promise<string> {
+  const entete = await autorisationVapid(vapid, endpoint, Date.UTC(2026, 11, 18, 12))
+  const charge = entete.slice('vapid t='.length).split(',')[0].split('.')[1]
+  return JSON.parse(td.decode(depuisBase64Url(charge))).sub
+}
+
+Deno.test('H14 sujet VAPID : espaces, guillemets et chevrons retires, adresse nue completee, forme dite', () => {
+  assertEquals(sujetVapid('mailto:direction@example.org'), { sujet: 'mailto:direction@example.org', forme: 'tel_quel' })
+  assertEquals(sujetVapid('https://rewayahacademy.com'), { sujet: 'https://rewayahacademy.com', forme: 'tel_quel' })
+  for (const [brut, attendu] of [
+    ['mailto: direction@example.org', 'mailto:direction@example.org'],
+    ['mailto:<direction@example.org>', 'mailto:direction@example.org'],
+    ['<mailto:direction@example.org>', 'mailto:direction@example.org'],
+    ['"mailto:direction@example.org"', 'mailto:direction@example.org'],
+    ['MAILTO:direction@example.org', 'mailto:direction@example.org'],
+    ['direction@example.org', 'mailto:direction@example.org'],
+    [' https://rewayahacademy.com/ ', 'https://rewayahacademy.com/'],
+  ]) {
+    const s = sujetVapid(brut)!
+    assertEquals(s.sujet, attendu, brut)
+    assert(s.forme !== 'remplace', brut)
+  }
+  assertEquals(sujetVapid('mailto: direction@example.org')!.forme, 'corrige')
+  assertEquals(sujetVapid(' mailto:direction@example.org ')!.forme, 'tel_quel', 'les bords ne comptent pas')
+  // Ce qu'Apple refuse et qu'on ne peut pas corriger : l'adresse du site, dite « remplace ».
+  for (const brut of ['https://localhost', 'https://localhost:3000', 'mailto:direction', 'mailto:direction@localhost',
+    'https://intranet', 'https://user:mdp@rewayahacademy.com', 'mailto:']) {
+    assertEquals(sujetVapid(brut), { sujet: SUJET_DE_SECOURS, forme: 'remplace' }, brut)
+  }
+  // Ni mailto:, ni https:, ni adresse : erreur de configuration (lireVapid la dit).
+  for (const brut of ['Rewayah Academy', 'http://rewayahacademy.com', 'directeur@exemple', '']) {
+    assertEquals(sujetVapid(brut), null, brut)
+  }
+})
+
+Deno.test('H14 lireVapid : le jeton signe porte le sujet corrige, la forme sort sans la valeur', async () => {
+  const env = await envVapid()
+  const avec = (sujet: string) => lireVapid((n) => ({ ...env, VAPID_SUBJECT: sujet } as Record<string, string>)[n])!
+  const corrige = avec('mailto: <direction@example.org>')
+  assertEquals(corrige.formeSujet, 'corrige')
+  assertEquals(await sujetDuJeton(corrige, 'https://web.push.apple.com/QGx'), 'mailto:direction@example.org')
+  const remplace = avec('https://localhost')
+  assertEquals(remplace.formeSujet, 'remplace')
+  assertEquals(await sujetDuJeton(remplace, 'https://web.push.apple.com/QGx'), SUJET_DE_SECOURS)
+  assertEquals(avec(env.VAPID_SUBJECT).formeSujet, 'tel_quel')
+})
+
+Deno.test('H14 travailleur : la forme du sujet est dans la reponse, jamais sa valeur', async () => {
+  const env = { ...await envVapid(), VAPID_SUBJECT: 'mailto:<secret-de-forme@example.org>' }
+  const espion = baseEspion()
+  const t = creerTravailleur({ env: (n) => (env as Record<string, string>)[n], base: espion.base })
+  const corps = await (await t(requete('secret-de-test'))).text()
+  assertEquals(JSON.parse(corps).sujet, 'corrige')
+  assert(!corps.includes('secret-de-forme'), 'la valeur du secret ne sort pas')
+})
+
+Deno.test('H14 jeton VAPID : un en-tete par service et par heure (Apple), jamais un par envoi', async () => {
+  const vapid = await vapidDeTest()
+  const cache: CacheJetons = new Map()
+  const t0 = Date.UTC(2026, 11, 18, 12)
+  const a1 = await autorisationVapidEnCache(vapid, 'https://web.push.apple.com/QGx', t0, cache)
+  const a2 = await autorisationVapidEnCache(vapid, 'https://web.push.apple.com/autre', t0 + 59 * 60 * 1000, cache)
+  assertEquals(a1, a2, 'meme service, moins d une heure : le meme en-tete')
+  const fcm = await autorisationVapidEnCache(vapid, 'https://fcm.googleapis.com/fcm/send/x', t0, cache)
+  assertNotEquals(fcm, a1, 'un autre service a son propre jeton (aud)')
+  const apres = await autorisationVapidEnCache(vapid, 'https://web.push.apple.com/QGx', t0 + 60 * 60 * 1000, cache)
+  assertNotEquals(apres, a1, 'au bout d une heure : un jeton neuf')
+  const enArriere = await autorisationVapidEnCache(vapid, 'https://web.push.apple.com/QGx', t0 - 1000, cache)
+  assertNotEquals(enArriere, apres, 'horloge qui recule : un jeton neuf')
+  // Le jeton servi vit encore au moins 11 heures.
+  const charge = JSON.parse(td.decode(depuisBase64Url(a2.slice('vapid t='.length).split(',')[0].split('.')[1])))
+  assert(charge.exp * 1000 - (t0 + 59 * 60 * 1000) >= 11 * 3600 * 1000)
+})
+
+Deno.test('H14 travailleur : une diffusion vers des iPhone signe un seul jeton', async () => {
+  const env = await envVapid()
+  const a = await abonne()
+  const une = (i: number) =>
+    ligne([{ id: `v${i}`, endpoint: `https://web.push.apple.com/QG${i}`, p256dh: a.p256dh, auth: a.authB64 }], { id: `n${i}` })
+  const espion = baseEspion([Array.from({ length: 20 }, (_, i) => une(i))])
+  const jetons = new Set<string>()
+  const f: Fetch = (_u, init) => {
+    jetons.add(String((init.headers as Record<string, string>)['Authorization']))
+    return Promise.resolve(new Response(null, { status: 201 }))
+  }
+  const t = creerTravailleur({ env: (n) => env[n], base: espion.base, fetch: f })
+  assertEquals((await (await t(requete('secret-de-test'))).json()).envoyes, 20)
+  assertEquals(jetons.size, 1)
+})
+
+Deno.test('H14 notification d essai : son texte propre, FR, AR et EN, sans nom ni nombre', () => {
+  for (const l of ['fr', 'ar', 'en']) {
+    const t = texteDuPush('push_essai', null, l, 1).texte
+    assertNotEquals(t, GENERIQUE[l === 'ar' ? 'ar' : 'fr'], l)
+    assert(!/\d/.test(t), l)
+  }
+  assert(texteDuPush('push_essai', null, 'fr', 1).texte.startsWith('Notification d\'essai'))
 })

@@ -168,6 +168,11 @@ abstract interface class PortPush {
 
   /// Coupe ou garde une categorie, pour tous les appareils de la personne.
   Future<void> reglerCategorie(CategoriePush categorie, {required bool actif});
+
+  /// H14 (18/12/2026) : une notification d'essai sur les appareils abonnes de
+  /// la personne (`push_essai`). Vrai : elle part, dans la minute ; faux :
+  /// aucun appareil abonne.
+  Future<bool> essai();
 }
 
 /// Tout ce que la feuille des reglages affiche.
