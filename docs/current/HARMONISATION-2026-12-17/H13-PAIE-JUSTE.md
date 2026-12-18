@@ -219,6 +219,11 @@ titulaire 20 min payées, remplaçant 40. Titulaire 10, remplaçant 30 → somme
   côtés (`fuseaux_connus`, `ge_socle`, `h9_publication`, `mix_s1`, `pe_a4_comptes_egares`, `photo_candidature_figee`,
   `photo_lecture_courante`, `reglages_classes`, `x2_15_incidents` : aucun de la paie), aucun échec nouveau ; tous
   les scénarios de la paie passent (`paie_*`, `h1_suite`, `point_de_seance_paie`, `guide_prime_paie`, `a3bis_*`).
+- Captures R3, vraies polices, dans `docs/current/captures/E2E/h13-paie-juste/` : la section « Paie des enseignants »
+  de la page Règles (1280 et 1440 en français et en arabe, 390 en français ; `test/capture/h13_paie_juste_capture_test.dart`),
+  la feuille d'un réglage ouverte (1280 et 1440), et la phrase de paie sous chaque séance de « Mes revenus » (390, 1280 et
+  1440, en français, en arabe et en anglais ; groupe « Captures H13 » de `h13_paie_juste_test.dart`). Données de
+  démonstration ; elles prouvent le rendu, pas un parcours en production.
 - Le déclencheur des réglages est `SECURITY DEFINER` : la direction écrit en `authenticated` et n'a pas l'usage du
   schéma privé où vivent les bornes (trouvé par la relecture des scénarios : sans cela, toute écriture de la page des
   réglages échouait, même sur une autre clé).
