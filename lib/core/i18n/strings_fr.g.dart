@@ -1918,8 +1918,8 @@ class Traductions$dossiers$fr {
 	/// fr: 'Aucun dossier n'attend de validation.'
 	String get aucun => 'Aucun dossier n\'attend de validation.';
 
-	/// fr: 'Les nouveaux dossiers apparaîtront ici lorsqu'ils seront prêts.'
-	String get aucunDetail => 'Les nouveaux dossiers apparaîtront ici lorsqu\'ils seront prêts.';
+	/// fr: 'Les pièces d'identité des candidats se valident depuis leur fiche de candidature.'
+	String get aucunDetail => 'Les pièces d\'identité des candidats se valident depuis leur fiche de candidature.';
 
 	late final Traductions$dossiers$file$fr file = Traductions$dossiers$file$fr.internal(_root);
 	late final Traductions$dossiers$detail$fr detail = Traductions$dossiers$detail$fr.internal(_root);
@@ -77949,7 +77949,7 @@ extension on Traductions {
 			'recrutement.talents.erreurs.retraitEchec' => 'Le retrait n\'a pas abouti. Réessayez dans un instant.',
 			'dossiers.titre' => 'Dossiers à valider',
 			'dossiers.aucun' => 'Aucun dossier n\'attend de validation.',
-			'dossiers.aucunDetail' => 'Les nouveaux dossiers apparaîtront ici lorsqu\'ils seront prêts.',
+			'dossiers.aucunDetail' => 'Les pièces d\'identité des candidats se valident depuis leur fiche de candidature.',
 			'dossiers.file.chargement' => 'Chargement des dossiers…',
 			'dossiers.file.erreur' => 'Impossible de charger les dossiers.',
 			'dossiers.file.horsLigne' => 'Les dossiers n\'ont pas pu être actualisés.',

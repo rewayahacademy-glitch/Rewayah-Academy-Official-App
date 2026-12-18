@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
+    show nombreDemandesCreneauxATraiterProvider;
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
@@ -310,12 +313,10 @@ void main() {
     ) async {
       final FauxServiceAdmin admin = FauxServiceAdmin()
         ..indicateursRendus = const IndicateursAdmin(
-          dossiersEnAttente: 3,
-          foyersSansEnseignant: 2,
+          dossiersAValider: 3,
           rapportsManquants: 1,
           incidents24h: 0,
           comptesEchus: 0,
-          demandesEnAttente: 4,
         );
       final FauxServiceValidation validation = FauxServiceValidation()
         ..file = <DossierAValider>[
@@ -355,6 +356,13 @@ void main() {
               ),
             ),
           ),
+          // H10 : « Demandes à trancher » porte le nombre de la page qu'elle
+          // ouvre, pour qui voit les classes (H10-BIS : sans, pas de case).
+          capacitesDirectionProvider.overrideWith(
+            (_) async =>
+                const CapacitesDirection(codes: <String>{'classes.voir'}),
+          ),
+          nombreDemandesCreneauxATraiterProvider.overrideWith((_) async => 4),
         ],
         // VIVANT (20/11/2026) : les cases du bento sont comptees
         // (`CaseVivante`). Sans lecture du recrutement, la page montre huit

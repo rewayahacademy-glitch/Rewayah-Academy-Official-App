@@ -5,41 +5,46 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../matching/service_matching.dart';
 import 'personnes_modifiees.dart';
 
-/// Les six compteurs de `ADM-01`.
+/// Les compteurs de la grille de `ADM-01`, lus au serveur en un appel
+/// (`indicateurs_direction`, H10-BIS du 18/12/2026).
 ///
-/// **Le zero est une valeur comme une autre**, jamais une raison de masquer un
-/// compteur : un compteur qui disparait a zero fait douter s'il a ete charge ou
-/// s'il est reellement nul.
+/// Une donnee, une seule definition : chaque nombre est celui de la page que
+/// sa case ouvre. Les deux compteurs d'avant les classes de
+/// `indicateurs_admin()` (demandes de `matching_requests`, foyers sans
+/// affectation individuelle) ne sont plus lus ; « Demandes à trancher » et
+/// « Élèves à placer » lisent le nombre de leur page (`tableau_de_bord_page`).
+///
+/// **Le zero est une valeur comme une autre** : une case a zero reste, avec
+/// son filet discret. Une exception : « Dossiers a valider », presque toujours
+/// a zero depuis que les pieces des candidats sont comptees dans leur parcours
+/// (H10-BIS), ne s'affiche que quand un dossier attend.
 @immutable
 class IndicateursAdmin {
   /// Cree un releve.
   const IndicateursAdmin({
-    required this.dossiersEnAttente,
-    required this.foyersSansEnseignant,
+    required this.dossiersAValider,
     required this.rapportsManquants,
     required this.incidents24h,
     required this.comptesEchus,
-    required this.demandesEnAttente,
   });
 
-  /// Lit la ligne rendue par `indicateurs_admin()`.
+  /// Lit la ligne rendue par `indicateurs_direction()`, ou, tant que la
+  /// migration 20261218300000 n'est pas installee, par `indicateurs_admin()`.
   factory IndicateursAdmin.depuisJson(Map<String, dynamic> json) {
     int lire(String cle) => (json[cle] as num?)?.toInt() ?? 0;
     return IndicateursAdmin(
-      dossiersEnAttente: lire('dossiers_en_attente'),
-      foyersSansEnseignant: lire('foyers_sans_enseignant'),
+      dossiersAValider: json.containsKey('dossiers_a_valider')
+          ? lire('dossiers_a_valider')
+          : lire('dossiers_en_attente'),
       rapportsManquants: lire('rapports_manquants'),
       incidents24h: lire('incidents_24h'),
       comptesEchus: lire('comptes_echus'),
-      demandesEnAttente: lire('demandes_en_attente'),
     );
   }
 
-  /// Dossiers d'identite en attente de validation.
-  final int dossiersEnAttente;
-
-  /// Foyers dont au moins un eleve n'a pas d'enseignant.
-  final int foyersSansEnseignant;
+  /// Les personnes de « Dossiers a valider » : une piece en attente que le
+  /// parcours des candidats ne compte pas deja (`dossiers_a_valider`).
+  final int dossiersAValider;
 
   /// Seances terminees sans cahier de transmission.
   final int rapportsManquants;
@@ -49,14 +54,11 @@ class IndicateursAdmin {
 
   /// Comptes provisoires dont l'acces est echu (ADR-014).
   final int comptesEchus;
-
-  /// Demandes des quatre parties en attente de decision (ADR-017).
-  final int demandesEnAttente;
 }
 
 /// Le centre de commande et la file des demandes.
 abstract interface class ServiceAdmin {
-  /// Les six compteurs, en une seule lecture.
+  /// Les compteurs de la grille, en une seule lecture.
   Future<IndicateursAdmin> indicateurs();
 
   /// La file de `ADM-06`, anciennete d'abord.
@@ -82,9 +84,15 @@ class ServiceAdminSupabase implements ServiceAdmin {
 
   @override
   Future<IndicateursAdmin> indicateurs() async {
-    final List<dynamic> reponse = await _client.rpc<List<dynamic>>(
-      'indicateurs_admin',
-    );
+    List<dynamic> reponse;
+    try {
+      reponse = await _client.rpc<List<dynamic>>('indicateurs_direction');
+    } on PostgrestException catch (erreur) {
+      // Fonction absente (migration H10-BIS pas encore installee) : les
+      // compteurs d'avant, le temps de l'installer.
+      if (erreur.code != 'PGRST202' && erreur.code != '42883') rethrow;
+      reponse = await _client.rpc<List<dynamic>>('indicateurs_admin');
+    }
     if (reponse.isEmpty) {
       throw StateError('aucun indicateur rendu');
     }
@@ -123,7 +131,7 @@ final Provider<ServiceAdmin> serviceAdminProvider = Provider<ServiceAdmin>(
   (Ref ref) => ServiceAdminSupabase(Supabase.instance.client),
 );
 
-/// Les six compteurs de `ADM-01`.
+/// Les compteurs de la grille de `ADM-01`.
 final FutureProvider<IndicateursAdmin> indicateursProvider =
     FutureProvider<IndicateursAdmin>((Ref ref) {
       ref.watch(personnesModifieesProvider);

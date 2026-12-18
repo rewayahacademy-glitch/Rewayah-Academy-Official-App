@@ -422,13 +422,11 @@ List<Override> surchargesDemoAdmin({
     serviceValidationProvider.overrideWithValue(ServiceValidationDemo(e)),
     indicateursProvider.overrideWith(
       (Ref ref) async => IndicateursAdmin(
-        dossiersEnAttente: e.nombreAVerifier,
-        foyersSansEnseignant: 0,
+        dossiersAValider: e.nombreAVerifier,
         rapportsManquants: 0,
         incidents24h: 0,
         comptesEchus: 0,
         // AD-X : les deux demandes fictives de l'Espace de traitement.
-        demandesEnAttente: 2,
       ),
     ),
     demandesProvider.overrideWith(

@@ -79,6 +79,11 @@ VALUES
  ('a3b00000-0000-0000-0000-000000000014','A3B-C','accountant',NULL,'Comptable','C','active','female');
 INSERT INTO public.teacher_profiles (profile_id, kyc_status)
 SELECT id, 'approved' FROM public.profiles WHERE id::text LIKE 'a3b00000-%' AND role = 'teacher';
+-- H15 (18/12/2026, 20261218500000) : la direction de ce scenario a un push qui marche (un abonnement actif) : elle
+-- n'a donc aucun courriel. Sans push, l'alerte lui part aussi par courriel de repli (scenarios_h15_repli.sql,
+-- scenarios_h2_presence.sql).
+INSERT INTO public.abonnements_push (profile_id, endpoint, p256dh, auth)
+VALUES ('a3b00000-0000-0000-0000-000000000013', 'https://fcm.googleapis.com/fcm/send/a3bis-direction', repeat('A', 87), repeat('B', 22));
 DO $fixture_contrats$
 DECLARE v_teacher record; v_teacher_version text; v_notice_version text;
 BEGIN

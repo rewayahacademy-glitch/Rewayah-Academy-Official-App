@@ -9,6 +9,13 @@
 // `decider_dossier` (ServiceValidation.decider), sans idempotence ni revision
 // serveur (AD-BR-06, AD-BR-07) : apres un resultat inconnu, l'etat est relu
 // (file en cache, puis rechargement existant de `dossiers_en_attente`).
+//
+// H10-BIS (18/12/2026) : la LISTE de la page « Dossiers a valider » lit
+// `dossiers_a_valider` (`lireFile`), la meme regle que la case du tableau de
+// bord : rien de ce que le parcours des candidats compte deja. Le detail, la
+// piece et la decision lisent toujours `dossiers_en_attente`, qui contient
+// chaque ligne de la liste, et la piece d'un candidat ouverte depuis son
+// dossier.
 
 import 'dart:async';
 
@@ -39,8 +46,15 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
   /// par `dossiers_en_attente`. Nuls (doubles de test), la piece et la
   /// decision restent indisponibles. En production, les trois sont branches
   /// depuis le 24/10/2026 (`surchargeRevueDossiersProduction`, Boucle 1, K1).
+  ///
+  /// [lireFile] (H10-BIS) rend la liste de la page, quand elle n'est pas
+  /// [lire] : en production, « Dossiers a valider » (`dossiers_a_valider`),
+  /// sans les pieces que le parcours des candidats compte deja. Le detail, la
+  /// piece et la decision lisent toujours [lire] : la piece d'un candidat se
+  /// revoit aussi depuis son dossier.
   const RevueDossiersDepuisValidation(
     this.lire, {
+    this.lireFile,
     this.apercu,
     this.horloge,
     this.deciderExistant,
@@ -54,6 +68,9 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
   final Future<List<DossierAValider>> Function()? relire;
 
   final Future<List<DossierAValider>> Function() lire;
+
+  /// La liste de la page, quand elle n'est pas [lire] (H10-BIS).
+  final Future<List<DossierAValider>> Function()? lireFile;
 
   /// Signe l'URL courte d'une piece, par son identifiant de document (la
   /// cle d'objet reste cote serveur) ; nul, la piece reste indisponible.
@@ -90,8 +107,9 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
   /// `dossiers_en_attente` rend aussi les tuteurs `pending_kyc` (BR-1.c), ils
   /// sont ecartes ici, sans nouvel appel : liste, detail, piece et decision
   /// lisent tous cette file filtree.
-  Future<List<DossierAValider>> _lire() async =>
-      enseignantsSeulement(await _lireBrut());
+  Future<List<DossierAValider>> _lire([
+    Future<List<DossierAValider>> Function()? source,
+  ]) async => enseignantsSeulement(await _lireBrut(source ?? lire));
 
   /// Garde les seules lignes d'enseignants. Une ligne au role illisible
   /// (repliee sur `guardian` par `DossierAValider.depuisJson`) est ecartee.
@@ -102,9 +120,11 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
       if (d.role == AppRole.teacher) d,
   ];
 
-  Future<List<DossierAValider>> _lireBrut() async {
+  Future<List<DossierAValider>> _lireBrut(
+    Future<List<DossierAValider>> Function() source,
+  ) async {
     try {
-      return await lire();
+      return await source();
     } on Object catch (e) {
       // Riverpod 3 enveloppe l'erreur d'un provider lu par `.future`.
       Object cause = e;
@@ -150,7 +170,7 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
     if (curseur != null) {
       return const PageDossiers(elements: <DossierEnFile>[]);
     }
-    final List<DossierAValider> lignes = await _lire();
+    final List<DossierAValider> lignes = await _lire(lireFile);
     // La RPC rend une ligne par piece visible (left join) : une personne, une
     // ligne, la plus ancienne gardee (AD-BR-01).
     final Set<String> vus = <String>{};
@@ -458,10 +478,15 @@ final Override surchargeRevueDossiersProduction = portRevueDossiersProvider
       final ServiceValidation service = ref.read(serviceValidationProvider);
       return RevueDossiersDepuisValidation(
         () => ref.read(dossiersEnAttenteProvider.future),
+        // H10-BIS : la liste de « Dossiers a valider », celle que compte la
+        // case du tableau de bord.
+        lireFile: () => ref.read(dossiersAValiderProvider.future),
         apercu: service.apercu,
         deciderExistant: service.decider,
         relire: () {
-          ref.invalidate(dossiersEnAttenteProvider);
+          ref
+            ..invalidate(dossiersAValiderProvider)
+            ..invalidate(dossiersEnAttenteProvider);
           return ref.read(dossiersEnAttenteProvider.future);
         },
       );

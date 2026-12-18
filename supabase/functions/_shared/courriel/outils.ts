@@ -31,6 +31,8 @@ export interface LangueEcrite {
   droiteAGauche?: boolean
   /// C4 : la ligne du guide de l'enseignant dans cette langue.
   guide?: MotsGuide
+  /// H15 : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
+  installer: MotsInstaller
   /// COURRIELS-SANS-GOOGLE (11/12/2026) : la ligne du pied d'un message ecrit par une personne dans une autre
   /// langue (`nomLangue` : le nom de cette langue dans la langue du destinataire, ou nul s'il est inconnu).
   ecritEn: (nomLangue: string | null) => string
@@ -331,6 +333,40 @@ export const GUIDE_FR: MotsGuide = {
 /// Le bloc du guide (un lien discret, jamais un second bouton : un seul geste principal par courriel).
 export function blocGuide(m: MotsGuide = GUIDE_FR): Bloc {
   return { type: 'lien', texte: m.texte, libelle: m.libelle, href: GUIDE }
+}
+
+/// H15 (directeur, 18/12/2026 : « il faut ajouter un lien de téléchargement de l'app là où c'est visible surtout pour
+/// les candidats sans oublier les élèves/famille, tu peux même ajouter le lien sur les e-mails ») : l'adresse de la page
+/// d'installation de l'application (route `/installer`, lot H14), sous le fragment `#/` comme chaque lien de ces courriels
+/// (CAND-04 : l'application route sur le fragment ; `web/index.html` reecrit aussi `/installer` en `/#/installer`, mais un
+/// courriel ne compte pas sur cette reecriture).
+export const INSTALLER = `${APP}/#/installer`
+
+/// La ligne d'installation, dans la langue d'un courriel (une phrase courte et le texte du lien, regle 7).
+export interface MotsInstaller {
+  /// Famille, eleve, enseignant : le telephone recoit les alertes des cours.
+  cours: string
+  /// Candidat : suivre sa candidature (un compte pending_kyc ne recoit pas de push : rien n'est promis de plus).
+  candidature: string
+  /// Le texte du lien.
+  libelle: string
+  /// Le courriel de repli (`donnees.repli`) : pourquoi il arrive, en une phrase.
+  repli: string
+  /// Le texte du lien du repli.
+  libelleRepli: string
+}
+
+export const INSTALLER_FR: MotsInstaller = {
+  cours: 'Installez l’application pour recevoir les alertes de vos cours sur votre téléphone.',
+  candidature: 'Installez l’application sur votre téléphone pour suivre votre candidature.',
+  libelle: 'Installer l’application',
+  repli: 'Les alertes de l’application n’arrivent pas sur votre téléphone : c’est pourquoi vous recevez cet e-mail.',
+  libelleRepli: 'Activer les notifications',
+}
+
+/// Le bloc d'installation (un lien discret, jamais un second bouton : un seul geste principal par courriel).
+export function blocInstaller(texte: string, libelle: string): Bloc {
+  return { type: 'lien', texte, libelle, href: INSTALLER }
 }
 
 /// COURRIELS-SANS-GOOGLE (directeur, 11/12/2026) : la langue d'ecriture d'un texte libre (annonce, message de la

@@ -34,12 +34,10 @@ List<Override> _surcharges() => <Override>[
   serviceAdminProvider.overrideWithValue(
     FauxServiceAdmin()
       ..indicateursRendus = const IndicateursAdmin(
-        dossiersEnAttente: 4,
-        foyersSansEnseignant: 1,
+        dossiersAValider: 4,
         rapportsManquants: 2,
         incidents24h: 0,
         comptesEchus: 1,
-        demandesEnAttente: 2,
       ),
   ),
   serviceValidationProvider.overrideWithValue(FauxServiceValidation()),

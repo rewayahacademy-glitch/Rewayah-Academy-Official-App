@@ -107,6 +107,8 @@ class CompteursGestion {
     'inscriptions.aCompleter' => aCompleter,
     'inscriptions.interrompues' => interrompues,
     'eleves.sansClasse' => sansClasse,
+    // H10-BIS : la vue « À placer » de la page Eleves (barre, tableau).
+    'eleves.aPlacer' => situations.aPlacer,
     'eleves.enPause' => enPause,
     'eleves.suspendus' => suspendus,
     'eleves.aSuivre' => aSuivre,

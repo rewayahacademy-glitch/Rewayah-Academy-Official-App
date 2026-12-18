@@ -469,12 +469,10 @@ void main() {
           serviceValidationProvider.overrideWithValue(FauxServiceValidation()),
           indicateursProvider.overrideWith(
             (Ref ref) async => const IndicateursAdmin(
-              dossiersEnAttente: 0,
-              foyersSansEnseignant: 0,
+              dossiersAValider: 0,
               rapportsManquants: 0,
               incidents24h: 0,
               comptesEchus: 0,
-              demandesEnAttente: 0,
             ),
           ),
           demandesProvider.overrideWith((Ref ref) async => const <Demande>[]),
