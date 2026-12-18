@@ -13,6 +13,25 @@
   var PORTEE = './';
   var WORKER = 'push_worker.js';
 
+  // H19-E (18/12/2026, rapport H19 enseignant S1-1) : la sonde de
+  // l'historique, lue par lib/core/navigation/navigation_externe_web.dart.
+  // Une adresse qui arrive dans la page deja ouverte (une alerte touchee,
+  // ouverte par le worker ; un lien colle dans la barre) n'a pas la marque que
+  // Flutter pose sur ses propres entrees (serialCount) : l'application l'ouvre
+  // comme un geste volontaire, au lieu de la prendre pour un retour et de la
+  // refuser. Ecoutee en capture, avant Flutter ; un rang par arrivee, pour
+  // n'etre lue qu'une fois. Rien n'est garde, rien n'est envoye.
+  var rangNavigation = 0;
+  window.rewayahNavigation = { externe: false, rang: 0 };
+  window.addEventListener('popstate', function (e) {
+    var etat = e.state;
+    rangNavigation += 1;
+    window.rewayahNavigation = {
+      externe: !(etat && typeof etat === 'object' && etat.serialCount != null),
+      rang: rangNavigation
+    };
+  }, true);
+
   function estIos() {
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

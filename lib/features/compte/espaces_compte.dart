@@ -25,6 +25,7 @@ import '../../core/gestion_eleves/capacites_direction.dart'
 import '../../core/gestion_eleves/porte_bureau.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/navigation/retour_ferme_feuille.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
@@ -263,8 +264,13 @@ class EspaceOuvert extends Notifier<EspaceTravail?> {
   EspaceTravail? build() {
     // Une autre personne, un autre contexte : rien n'est garde d'un compte a
     // l'autre.
-    ref.watch(sessionProvider.select((SessionState s) => s.profileId));
-    return null;
+    final String? profil = ref.watch(
+      sessionProvider.select((SessionState s) => s.profileId),
+    );
+    // H19-E (S1-3) : apres un rechargement de la page, l'espace ouvert est
+    // celui que l'onglet a garde pour cette personne (jamais le serveur) :
+    // le Compte ouvert depuis le bureau se rouvre dans le bureau.
+    return espaceDuContexte(RetourFermeFeuille.contexteRetenuPour(profil));
   }
 
   /// Retient [espace] comme contexte ouvert.
@@ -272,6 +278,16 @@ class EspaceOuvert extends Notifier<EspaceTravail?> {
     if (state != espace) state = espace;
   }
 }
+
+/// L'espace de travail d'une racine de contexte ([contexteDe]), ou `null`
+/// (la famille, l'eleve, une page commune).
+EspaceTravail? espaceDuContexte(String? racine) => switch (racine) {
+  Routes.admin => EspaceTravail.bureau,
+  '/enseignant' => EspaceTravail.enseignement,
+  Routes.comptable => EspaceTravail.comptabilite,
+  Routes.controleur => EspaceTravail.controle,
+  _ => null,
+};
 
 /// Le contexte ouvert ([EspaceOuvert]), qui suit la session de sa portee.
 final NotifierProvider<EspaceOuvert, EspaceTravail?> espaceOuvertProvider =

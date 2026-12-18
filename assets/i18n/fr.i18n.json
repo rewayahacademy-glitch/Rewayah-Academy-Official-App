@@ -10083,6 +10083,32 @@
     "sansPhoto": "Pas encore de photo"
   },
   "nav": {
+    "espaces": {
+      "dans": {
+        "bureau": "Vous êtes dans le bureau de la direction.",
+        "enseignant": "Vous êtes dans votre espace enseignant.",
+        "comptable": "Vous êtes dans votre espace comptable.",
+        "controle": "Vous êtes dans votre espace de contrôle.",
+        "famille": "Vous êtes dans l'espace de votre famille.",
+        "eleve": "Vous êtes dans votre espace élève."
+      },
+      "revenir": {
+        "bureau": "Revenir au bureau de la direction",
+        "enseignant": "Revenir à votre espace enseignant",
+        "comptable": "Revenir à votre espace comptable",
+        "controle": "Revenir à votre espace de contrôle",
+        "famille": "Revenir à l'espace de votre famille",
+        "eleve": "Revenir à votre espace élève"
+      },
+      "ouvrir": {
+        "bureau": "Ouvrir dans le bureau de la direction",
+        "enseignant": "Ouvrir dans votre espace enseignant",
+        "comptable": "Ouvrir dans votre espace comptable",
+        "controle": "Ouvrir dans votre espace de contrôle",
+        "famille": "Ouvrir dans l'espace de votre famille",
+        "eleve": "Ouvrir dans votre espace élève"
+      }
+    },
     "eleve": {
       "accueil": "Accueil",
       "maClasse": "Ma classe",

@@ -13,6 +13,7 @@ import '../../core/fluidite/premier_contenu.dart';
 import '../../core/gestion_eleves/rafraichir_session.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/navigation/noms_espaces.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -98,8 +99,11 @@ class NotificationsPage extends ConsumerWidget {
                 forme: FormeCloche.page,
                 naviguer: (String chemin) {
                   // BUREAU-NAV : dans le bureau, l'objet s'empile sur la
-                  // page ; ailleurs, il la remplace.
-                  if (chemin.startsWith('${Routes.admin}/')) {
+                  // page ; ailleurs, il la remplace. H19-E (regle 2) : une
+                  // page d'un autre espace remplace toujours, le routeur
+                  // l'annonce.
+                  if (espaceAilleurs(chemin) == null &&
+                      chemin.startsWith('${Routes.admin}/')) {
                     unawaited(routeur.push<void>(chemin));
                   } else {
                     routeur.go(chemin);

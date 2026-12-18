@@ -5,7 +5,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../router/reprise_salle_natif.dart'
+    if (dart.library.js_interop) '../router/reprise_salle_web.dart'
+    as onglet;
 import '../router/routes.dart';
+import 'navigation_externe.dart' as navigation_externe;
+
+/// H19-E : un changement d'espace a annoncer en haut de l'ecran. [ici] est
+/// la racine de l'espace ou l'on est, [autre] celle de l'espace quitte (ou
+/// refuse), [vers] l'adresse ou ramene « Revenir a ... ».
+typedef ChangementDEspace = ({String ici, String autre, Uri vers});
 
 /// RETOUR-FERME-FEUILLE (garde-cap, 12/11/2026) : le retour du NAVIGATEUR
 /// ferme d'abord la feuille du bas ouverte, au lieu de changer d'onglet.
@@ -39,6 +48,18 @@ import '../router/routes.dart';
 /// dans le navigateur l'entree quittee (`replace: true`). Sur le web seulement
 /// ([gardeContextes]) : ailleurs, une adresse poussee est un lien profond, pas
 /// un retour.
+///
+/// H19-E (18/12/2026, rapports H19 enseignant S1-1 et S1-3, famille S1-03) :
+/// - une adresse VENUE D'AILLEURS (une alerte du telephone touchee alors que
+///   l'application est ouverte, un lien colle dans la barre) n'est pas un
+///   retour : c'est un geste volontaire. La feuille ouverte se ferme, et le
+///   routeur ouvre la cible, dans son espace ([adresseVenueDAilleurs]) ;
+/// - un changement d'espace s'annonce ([annoncer], pose par le routeur) :
+///   « Vous etes dans ... », avec « Revenir a ... » ; un retour refuse dit la
+///   meme chose, au lieu de ne rien faire ;
+/// - l'espace retenu ([contexteRetenu]) survit au rechargement de la page,
+///   dans le stockage de l'onglet (jamais le serveur) : une page commune
+///   ouverte depuis le bureau s'y rouvre.
 class RetourFermeFeuille with WidgetsBindingObserver {
   RetourFermeFeuille._();
 
@@ -71,12 +92,111 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   /// retour de cette page vers l'espace de l'enseignant change de contexte.
   static String? _dernierContexte;
 
+  /// Vrai quand le stockage de l'onglet a ete lu pour la personne courante.
+  static bool _gardeLue = false;
+
+  /// H19-E : le contexte montre depuis l'ouverture de l'application (jamais
+  /// relu du stockage) : un changement d'espace ne s'annonce qu'entre deux
+  /// pages vues dans cette visite, jamais a l'arrivee ni au rechargement.
+  static String? _contexteVu;
+
+  /// H19-E : la derniere adresse vue dans chaque contexte, ou ramene
+  /// « Revenir a ... ».
+  static final Map<String, Uri> _dernieresAdresses = <String, Uri>{};
+
+  /// H19-E : l'adresse ou le routeur vient de renvoyer d'un espace a un
+  /// autre ([noterRenvoi]) : son arrivee ne s'annonce pas.
+  static String? _renvoiVers;
+
+  /// La cle du stockage de l'onglet qui garde l'espace ouvert (S1-3).
+  static const String cleGarde = 'rewayah.espace_ouvert';
+
+  /// La personne connectee (`sessionProvider`), posee par le routeur : un
+  /// espace garde ne passe jamais d'un compte a l'autre.
+  static String? Function()? personne;
+
+  /// H19-E : annonce un changement d'espace (avis du haut), pose par le
+  /// routeur ; nul : rien n'est annonce.
+  static void Function(ChangementDEspace changement)? annoncer;
+
+  /// H19-E (S1-1) : vrai quand l'adresse arrivee du navigateur vient
+  /// d'ailleurs, et non d'un retour (sonde de `web/push_client.js`). Les
+  /// tests la remplacent.
+  @visibleForTesting
+  static bool Function(Uri cible) adresseVenueDAilleurs =
+      navigation_externe.adresseVenueDAilleurs;
+
+  /// Le contexte retenu : celui de la derniere page d'un contexte montree,
+  /// sinon celui garde dans l'onglet pour la meme personne (rechargement),
+  /// sinon `null`.
+  static String? get contexteRetenu => contexteRetenuPour(personne?.call());
+
+  /// [contexteRetenu] pour la personne [profil] (lue par l'espace ouvert du
+  /// compte, qui connait sa session).
+  static String? contexteRetenuPour(String? profil) {
+    if (_dernierContexte != null || _gardeLue || profil == null) {
+      return _dernierContexte;
+    }
+    _gardeLue = true;
+    final String? brut = onglet.lireDansOnglet(cleGarde);
+    final int separateur = brut?.indexOf('|') ?? -1;
+    if (brut == null || separateur <= 0) return null;
+    if (brut.substring(0, separateur) != profil) return null;
+    final String contexte = brut.substring(separateur + 1);
+    if (!racinesDesContextes.contains(contexte)) return null;
+    return _dernierContexte = contexte;
+  }
+
+  /// Le contexte de la page montree, sinon le contexte retenu (une page
+  /// commune) ; `null` sans routeur.
+  static String? get contexteIci {
+    final Uri? ici = adresseCourante?.call();
+    if (ici == null) return null;
+    return contexteDe(ici.path) ?? contexteRetenu;
+  }
+
   /// Note l'adresse que le routeur vient de montrer (`routeurProvider`, a
   /// chaque changement) : une page d'un contexte en fait le contexte retenu,
-  /// une page commune garde celui d'ou l'on vient.
+  /// une page commune garde celui d'ou l'on vient. H19-E : passer d'un
+  /// contexte a un autre s'annonce ; la connexion oublie tout.
   static void noterAdresse(Uri adresse) {
+    if (adresse.path == Routes.connexion ||
+        adresse.path.startsWith('${Routes.connexion}/')) {
+      _oublierLaVisite();
+      return;
+    }
     final String? contexte = contexteDe(adresse.path);
-    if (contexte != null) _dernierContexte = contexte;
+    if (contexte == null) return;
+    final String? quitte = _contexteVu;
+    final bool renvoye = _renvoiVers == adresse.path;
+    _renvoiVers = null;
+    _dernieresAdresses[contexte] = adresse;
+    _contexteVu = contexte;
+    _gardeLue = true;
+    if (_dernierContexte != contexte) {
+      _dernierContexte = contexte;
+      final String? qui = personne?.call();
+      if (qui != null) onglet.ecrireDansOnglet(cleGarde, '$qui|$contexte');
+    }
+    if (renvoye || quitte == null || quitte == contexte) return;
+    final Uri? retour = _dernieresAdresses[quitte];
+    if (retour != null) {
+      annoncer?.call((ici: contexte, autre: quitte, vers: retour));
+    }
+  }
+
+  /// H19-E : le routeur dit chaque decision de sa redirection ([demande],
+  /// et [vers] l'adresse ou il renvoie, ou `null`). Un renvoi d'un espace a
+  /// un autre n'est pas un geste de la personne : l'arrivee a [vers] ne
+  /// s'annonce pas. Une autre demande efface ce renvoi (la chaine de
+  /// redirection redemande d'abord [vers] lui-meme).
+  static void noterRenvoi({required Uri demande, required String? vers}) {
+    final String? cible = vers == null ? null : Uri.tryParse(vers)?.path;
+    if (cible != null && contexteDe(cible) != contexteDe(demande.path)) {
+      _renvoiVers = cible;
+      return;
+    }
+    if (_renvoiVers != demande.path) _renvoiVers = null;
   }
 
   /// L'enfant choisi sur l'accueil de la famille (`selectionEleveProvider`),
@@ -87,7 +207,18 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   static void oublier() {
     adresseCourante = null;
     enfantChoisi = null;
+    personne = null;
+    annoncer = null;
+    _oublierLaVisite();
+  }
+
+  static void _oublierLaVisite() {
     _dernierContexte = null;
+    _renvoiVers = null;
+    _gardeLue = false;
+    _contexteVu = null;
+    _dernieresAdresses.clear();
+    onglet.ecrireDansOnglet(cleGarde, null);
   }
 
   /// Vrai quand la garde des contextes agit : sur le web, ou le retour du
@@ -99,6 +230,13 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   Future<bool> didPushRouteInformation(
     RouteInformation routeInformation,
   ) async {
+    // H19-E (S1-1) : lue avant toute attente, la sonde ne vaut que pour
+    // cette arrivee. Une alerte touchee ouvre sa cible, feuille ouverte ou
+    // non, dans l'espace de la cible : le routeur l'ouvre (`go`).
+    if (adresseVenueDAilleurs(routeInformation.uri)) {
+      await FeuillesOuvertes.fermerFeuilleVisible(republier: false);
+      return false;
+    }
     if (await FeuillesOuvertes.fermerFeuilleVisible()) return true;
     return _garderLeContexte(routeInformation.uri);
   }
@@ -106,15 +244,24 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   bool _garderLeContexte(Uri cible) {
     final Uri? ici = adresseCourante?.call();
     if (!gardeContextes || ici == null) return false;
-    if (!retourChangeDeContexte(
-          depuis: ici.path,
-          vers: cible.path,
-          contexteRetenu: _dernierContexte,
-        ) &&
+    final String? retenu = contexteRetenu;
+    final bool autreContexte = retourChangeDeContexte(
+      depuis: ici.path,
+      vers: cible.path,
+      contexteRetenu: retenu,
+    );
+    if (!autreContexte &&
         !retourChangeDEnfant(cible: cible, choisi: enfantChoisi?.call())) {
       return false;
     }
     unawaited(SystemNavigator.routeInformationUpdated(uri: ici, replace: true));
+    // H19-E (S3-4) : le retour refuse ne se tait plus : l'avis du haut dit
+    // ou l'on est et porte le geste volontaire qui mene a l'autre espace.
+    final String? depuis = contexteDe(ici.path) ?? retenu;
+    final String? vers = contexteDe(cible.path);
+    if (autreContexte && depuis != null && vers != null) {
+      annoncer?.call((ici: depuis, autre: vers, vers: cible));
+    }
     return true;
   }
 }
@@ -194,7 +341,10 @@ abstract final class FeuillesOuvertes {
   /// Ferme la feuille du dessus si elle est a l'ecran. Vrai quand une
   /// feuille etait a l'ecran : le retour est alors consomme, meme si la
   /// feuille interdit sa fermeture (comme un retour Android).
-  static Future<bool> fermerFeuilleVisible() async {
+  ///
+  /// [republier] faux (une adresse venue d'ailleurs, H19-E) : la nouvelle
+  /// adresse est celle a ouvrir, rien n'est remis dans le navigateur.
+  static Future<bool> fermerFeuilleVisible({bool republier = true}) async {
     FeuilleInscrite? visible;
     for (final FeuilleInscrite f in _pile.reversed) {
       if (f._enScene()) {
@@ -213,7 +363,7 @@ abstract final class FeuillesOuvertes {
     await navigateur.maybePop();
     // La barre d'adresse a deja recule : on y remet l'adresse courante, en
     // nouvelle entree, pour que le retour suivant mene a l'onglet precedent.
-    if (adresse != null) {
+    if (republier && adresse != null) {
       unawaited(
         SystemNavigator.routeInformationUpdated(uri: adresse, replace: false),
       );

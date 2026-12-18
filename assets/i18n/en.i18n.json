@@ -10086,6 +10086,32 @@
     "sansPhoto": "No photo yet"
   },
   "nav": {
+    "espaces": {
+      "dans": {
+        "bureau": "You are in the management office.",
+        "enseignant": "You are in your teacher space.",
+        "comptable": "You are in your accountant space.",
+        "controle": "You are in your review space.",
+        "famille": "You are in your family's space.",
+        "eleve": "You are in your student space."
+      },
+      "revenir": {
+        "bureau": "Back to the management office",
+        "enseignant": "Back to your teacher space",
+        "comptable": "Back to your accountant space",
+        "controle": "Back to your review space",
+        "famille": "Back to your family's space",
+        "eleve": "Back to your student space"
+      },
+      "ouvrir": {
+        "bureau": "Open in the management office",
+        "enseignant": "Open in your teacher space",
+        "comptable": "Open in your accountant space",
+        "controle": "Open in your review space",
+        "famille": "Open in your family's space",
+        "eleve": "Open in your student space"
+      }
+    },
     "eleve": {
       "accueil": "Home",
       "maClasse": "My class",
