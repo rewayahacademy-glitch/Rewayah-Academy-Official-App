@@ -12551,7 +12551,7 @@ class Traductions$recrutement$portail$fr {
 	String get entretienFixeTitre => 'Votre entretien est fixé';
 
 	/// fr: 'Le jour et l'heure sont dans « Faisons connaissance ».'
-	String get entretienFixe => 'Le jour et l\'heure sont dans « Faisons connaissance ».';
+	String get entretienFixe => 'Le jour et l\'heure sont dans « Faisons connaissance ».';
 
 	/// fr: 'Votre entretien a eu lieu'
 	String get apresEntretienTitre => 'Votre entretien a eu lieu';
@@ -75980,7 +75980,7 @@ extension on Traductions {
 			'recrutement.portail.entretienAFixerTitre' => 'Votre entretien est à fixer',
 			'recrutement.portail.sansMoment' => 'Aucun moment d\'entretien n\'est encore ouvert. Quand il le sera, vous le choisirez ici.',
 			'recrutement.portail.entretienFixeTitre' => 'Votre entretien est fixé',
-			'recrutement.portail.entretienFixe' => 'Le jour et l\'heure sont dans « Faisons connaissance ».',
+			'recrutement.portail.entretienFixe' => 'Le jour et l\'heure sont dans « Faisons connaissance ».',
 			'recrutement.portail.apresEntretienTitre' => 'Votre entretien a eu lieu',
 			'recrutement.portail.apresEntretien' => 'La direction étudie votre candidature et vous écrit la suite ici.',
 			'recrutement.portail.pieceAReprendreTitre' => 'Une pièce de votre dossier est à reprendre',
