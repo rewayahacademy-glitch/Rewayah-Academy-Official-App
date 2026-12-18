@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/alertes/alerte.dart';
 import 'package:rewayah_academy/core/alertes/port_alertes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -126,6 +127,21 @@ List<Override> _surcharges({
           ),
   ),
   serviceValidationProvider.overrideWithValue(FauxServiceValidation()),
+  // H10 (18/12/2026) : « Élèves à placer » se lit dans les compteurs de la
+  // page Élèves ; servis a zero, ils laissent la phrase calme possible.
+  compteursGestionProvider.overrideWith(
+    (Ref _) async => const CompteursGestion(
+      situations: SituationsEleves(
+        aPlacer: 0,
+        demandes: 0,
+        bloques: 0,
+        enClasse: 5,
+        enPause: 0,
+        partis: 0,
+        tous: 5,
+      ),
+    ),
+  ),
 ];
 
 Future<void> _monter(

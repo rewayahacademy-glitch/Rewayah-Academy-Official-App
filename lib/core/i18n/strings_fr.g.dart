@@ -13975,8 +13975,8 @@ class Traductions$admin$tableau$fr {
 	/// fr: 'Familles et enseignants attendent une réponse.'
 	String get demandesDetail => 'Familles et enseignants attendent une réponse.';
 
-	/// fr: 'Élèves sans enseignant'
-	String get foyers => 'Élèves sans enseignant';
+	/// fr: 'Élèves à placer'
+	String get foyers => 'Élèves à placer';
 
 	/// fr: 'Cahiers manquants'
 	String get rapports => 'Cahiers manquants';
@@ -14043,12 +14043,6 @@ class Traductions$admin$tableau$fr {
 
 	late final Traductions$admin$tableau$activite$fr activite = Traductions$admin$tableau$activite$fr.internal(_root);
 
-	/// fr: 'Classes à ouvrir'
-	String get outilsRegroupements => 'Classes à ouvrir';
-
-	/// fr: 'Les demandes des familles réunies quand elles se ressemblent, et la création de leur classe.'
-	String get outilsRegroupementsDetail => 'Les demandes des familles réunies quand elles se ressemblent, et la création de leur classe.';
-
 	/// fr: 'Offres vitrine'
 	String get outilsOffres => 'Offres vitrine';
 
@@ -14060,12 +14054,6 @@ class Traductions$admin$tableau$fr {
 		one: 'En attente depuis ${jours} jour',
 		other: 'En attente depuis ${jours} jours',
 	);
-
-	/// fr: 'Pilotage des horaires'
-	String get outilsPilotage => 'Pilotage des horaires';
-
-	/// fr: 'Par horaire : les classes, leur remplissage, les demandes en attente et les enseignants libres ou manquants.'
-	String get outilsPilotageDetail => 'Par horaire : les classes, leur remplissage, les demandes en attente et les enseignants libres ou manquants.';
 
 	/// fr: 'Planning de la semaine'
 	String get outilsPlanning => 'Planning de la semaine';
@@ -40770,12 +40758,6 @@ class Traductions$admin$tableau$eleves$fr {
 	/// fr: 'Élèves : à faire aujourd’hui'
 	String get titre => 'Élèves : à faire aujourd’hui';
 
-	/// fr: 'À placer : {n}'
-	String aPlacer({required Object n}) => 'À placer : ${n}';
-
-	/// fr: 'Demandes d’horaire en attente : {n}'
-	String demandes({required Object n}) => 'Demandes d’horaire en attente : ${n}';
-
 	/// fr: 'Accès coupé pour paiement : {n}'
 	String bloques({required Object n}) => 'Accès coupé pour paiement : ${n}';
 
@@ -40797,18 +40779,6 @@ class Traductions$admin$tableau$vivant$fr {
 
 	// Translations
 
-	/// fr: '(one) {Vérifier la pièce} (other) {Vérifier les {n} pièces}'
-	String verifierPieces({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: 'Vérifier la pièce',
-		other: 'Vérifier les ${n} pièces',
-	);
-
-	/// fr: '(one) {Répondre au message} (other) {Répondre aux {n} messages}'
-	String repondreMessages({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: 'Répondre au message',
-		other: 'Répondre aux ${n} messages',
-	);
-
 	/// fr: 'Ce qui a changé'
 	String get activiteTitre => 'Ce qui a changé';
 
@@ -40824,35 +40794,7 @@ class Traductions$admin$tableau$vivant$fr {
 	/// fr: 'Bonsoir.'
 	String get bonsoir => 'Bonsoir.';
 
-	/// fr: '(one) {{n} candidat attend un entretien et aucun créneau n'est ouvert.} (other) {{n} candidats attendent un entretien et aucun créneau n'est ouvert.}'
-	String praxisCreneaux({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} candidat attend un entretien et aucun créneau n\'est ouvert.',
-		other: '${n} candidats attendent un entretien et aucun créneau n\'est ouvert.',
-	);
-
-	/// fr: '(one) {{n} pièce d'identité attend votre validation.} (other) {{n} pièces d'identité attendent votre validation.}'
-	String praxisPieces({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} pièce d\'identité attend votre validation.',
-		other: '${n} pièces d\'identité attendent votre validation.',
-	);
-
-	/// fr: '(one) {{n} dossier d'identité attend votre validation.} (other) {{n} dossiers d'identité attendent votre validation.}'
-	String praxisDossiers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} dossier d\'identité attend votre validation.',
-		other: '${n} dossiers d\'identité attendent votre validation.',
-	);
-
-	/// fr: '(one) {{n} demande attend votre réponse.} (other) {{n} demandes attendent votre réponse.}'
-	String praxisDemandes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} demande attend votre réponse.',
-		other: '${n} demandes attendent votre réponse.',
-	);
-
-	/// fr: '(one) {{n} conversation attend votre lecture.} (other) {{n} conversations attendent votre lecture.}'
-	String praxisMessages({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} conversation attend votre lecture.',
-		other: '${n} conversations attendent votre lecture.',
-	);
+	late final Traductions$admin$tableau$vivant$praxisCommencer$fr praxisCommencer = Traductions$admin$tableau$vivant$praxisCommencer$fr.internal(_root);
 
 	/// fr: 'Ouvrir des créneaux'
 	String get ouvrirCreneaux => 'Ouvrir des créneaux';
@@ -64818,6 +64760,30 @@ class Traductions$admin$equipe$feuille$revoquer$fr {
 	String get revoquee => 'Invitation révoquée.';
 }
 
+// Path: admin.tableau.vivant.praxisCommencer
+class Traductions$admin$tableau$vivant$praxisCommencer$fr {
+	Traductions$admin$tableau$vivant$praxisCommencer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Commencez par ouvrir des créneaux d'entretien.'
+	String get creneaux => 'Commencez par ouvrir des créneaux d\'entretien.';
+
+	/// fr: 'Commencez par les pièces d'identité à valider.'
+	String get pieces => 'Commencez par les pièces d\'identité à valider.';
+
+	/// fr: 'Commencez par les dossiers à valider.'
+	String get dossiers => 'Commencez par les dossiers à valider.';
+
+	/// fr: 'Commencez par les demandes à trancher.'
+	String get demandes => 'Commencez par les demandes à trancher.';
+
+	/// fr: 'Commencez par les conversations non lues.'
+	String get messages => 'Commencez par les conversations non lues.';
+}
+
 // Path: admin.groupes.dossier.gestes
 class Traductions$admin$groupes$dossier$gestes$fr {
 	Traductions$admin$groupes$dossier$gestes$fr.internal(this._root);
@@ -78407,24 +78373,20 @@ extension on Traductions {
 			'admin.importInscriptions.erreur' => 'Les droits d\'import n\'ont pas pu être lus. Réessayez.',
 			'admin.importInscriptions.sansDonnees' => 'l\'import des inscriptions',
 			'admin.tableau.eleves.titre' => 'Élèves : à faire aujourd’hui',
-			'admin.tableau.eleves.aPlacer' => ({required Object n}) => 'À placer : ${n}',
-			'admin.tableau.eleves.demandes' => ({required Object n}) => 'Demandes d’horaire en attente : ${n}',
 			'admin.tableau.eleves.bloques' => ({required Object n}) => 'Accès coupé pour paiement : ${n}',
 			'admin.tableau.eleves.rien' => 'Rien à faire aujourd’hui pour les élèves.',
 			'admin.tableau.eleves.echec' => 'Les nombres des élèves n’ont pas pu être lus.',
 			'admin.tableau.eleves.effectif' => ({required Object tous, required Object enClasse, required Object enPause}) => '${tous} élèves : ${enClasse} en classe, ${enPause} en pause.',
-			'admin.tableau.vivant.verifierPieces' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Vérifier la pièce', other: 'Vérifier les ${n} pièces', ), 
-			'admin.tableau.vivant.repondreMessages' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Répondre au message', other: 'Répondre aux ${n} messages', ), 
 			'admin.tableau.vivant.activiteTitre' => 'Ce qui a changé',
 			'admin.tableau.vivant.semaineCreneaux' => 'Créneaux d\'entretien des sept prochains jours',
 			'admin.tableau.vivant.bonjour' => 'Bonjour.',
 			'admin.tableau.vivant.bonApresMidi' => 'Bon après-midi.',
 			'admin.tableau.vivant.bonsoir' => 'Bonsoir.',
-			'admin.tableau.vivant.praxisCreneaux' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} candidat attend un entretien et aucun créneau n\'est ouvert.', other: '${n} candidats attendent un entretien et aucun créneau n\'est ouvert.', ), 
-			'admin.tableau.vivant.praxisPieces' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} pièce d\'identité attend votre validation.', other: '${n} pièces d\'identité attendent votre validation.', ), 
-			'admin.tableau.vivant.praxisDossiers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} dossier d\'identité attend votre validation.', other: '${n} dossiers d\'identité attendent votre validation.', ), 
-			'admin.tableau.vivant.praxisDemandes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} demande attend votre réponse.', other: '${n} demandes attendent votre réponse.', ), 
-			'admin.tableau.vivant.praxisMessages' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} conversation attend votre lecture.', other: '${n} conversations attendent votre lecture.', ), 
+			'admin.tableau.vivant.praxisCommencer.creneaux' => 'Commencez par ouvrir des créneaux d\'entretien.',
+			'admin.tableau.vivant.praxisCommencer.pieces' => 'Commencez par les pièces d\'identité à valider.',
+			'admin.tableau.vivant.praxisCommencer.dossiers' => 'Commencez par les dossiers à valider.',
+			'admin.tableau.vivant.praxisCommencer.demandes' => 'Commencez par les demandes à trancher.',
+			'admin.tableau.vivant.praxisCommencer.messages' => 'Commencez par les conversations non lues.',
 			'admin.tableau.vivant.ouvrirCreneaux' => 'Ouvrir des créneaux',
 			'admin.tableau.vivant.parcoursTitre' => 'Le parcours des candidats',
 			'admin.tableau.vivant.parcoursAide' => 'Chaque case est large comme le nombre de ses candidats.',
@@ -78450,7 +78412,7 @@ extension on Traductions {
 			'admin.tableau.dossiers' => 'Dossiers à valider',
 			'admin.tableau.dossiersDetail' => 'Ouvrir la file, le plus ancien en premier.',
 			'admin.tableau.demandesDetail' => 'Familles et enseignants attendent une réponse.',
-			'admin.tableau.foyers' => 'Élèves sans enseignant',
+			'admin.tableau.foyers' => 'Élèves à placer',
 			'admin.tableau.rapports' => 'Cahiers manquants',
 			'admin.tableau.incidents' => 'Incidents (24 h)',
 			'admin.tableau.comptes' => 'Accès échus',
@@ -78477,13 +78439,9 @@ extension on Traductions {
 			'admin.tableau.activite.vide' => 'Aucune activité récente.',
 			'admin.tableau.activite.erreur' => 'L\'activité récente n\'a pas pu être lue : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant ; les compteurs restent justes.',
 			'admin.tableau.activite.ligne' => ({required Object qui, required Object quand}) => '${qui} · ${quand}',
-			'admin.tableau.outilsRegroupements' => 'Classes à ouvrir',
-			'admin.tableau.outilsRegroupementsDetail' => 'Les demandes des familles réunies quand elles se ressemblent, et la création de leur classe.',
 			'admin.tableau.outilsOffres' => 'Offres vitrine',
 			'admin.tableau.outilsOffresDetail' => 'Créer, publier et retirer les créneaux que les familles voient dans la vitrine.',
 			'admin.tableau.attenteJours' => ({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours, one: 'En attente depuis ${jours} jour', other: 'En attente depuis ${jours} jours', ), 
-			'admin.tableau.outilsPilotage' => 'Pilotage des horaires',
-			'admin.tableau.outilsPilotageDetail' => 'Par horaire : les classes, leur remplissage, les demandes en attente et les enseignants libres ou manquants.',
 			'admin.tableau.outilsPlanning' => 'Planning de la semaine',
 			'admin.tableau.outilsPlanningDetail' => 'Les séances de la semaine, jour par jour, avec leur classe et leur enseignant.',
 			'admin.traitement.titre' => 'Espace de traitement',
@@ -78895,8 +78853,6 @@ extension on Traductions {
 			'admin.groupes.formulaire.genreGarconsDetail' => 'À choisir pour une classe de garçons : seuls les enseignants hommes pourront la prendre.',
 			'admin.groupes.formulaire.genreFillesDetail' => 'À choisir pour une classe de filles : seules les enseignantes pourront la prendre.',
 			'admin.groupes.formulaire.genreIndetermineDetail' => 'À choisir quand le genre n\'est pas encore connu : tout enseignant dont le genre est renseigné pourra la prendre.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.groupes.formulaire.autresCreneauxTitre' => 'Autres créneaux de la semaine',
 			'admin.groupes.formulaire.autresCreneauxContexte' => 'Une classe se réunit trois fois par semaine par défaut, à des jours fixes. Retirez une ligne pour une classe qui se réunit moins souvent ; aucune date à saisir.',
 			'admin.groupes.formulaire.creneauNumero' => ({required Object n}) => 'Créneau ${n}',
@@ -78905,6 +78861,8 @@ extension on Traductions {
 			'admin.groupes.formulaire.manqueAutreCreneau' => ({required Object n}) => 'Choisissez le jour et l\'heure du créneau ${n}, ou retirez-le.',
 			'admin.groupes.formulaire.creneauEnDouble' => 'Deux créneaux tombent le même jour à la même heure : changez-en un.',
 			'admin.groupes.formulaire.duree' => 'Durée',
+			_ => null,
+		} ?? switch (path) {
 			'admin.groupes.formulaire.dureeClasse' => 'Durée de la classe',
 			'admin.groupes.formulaire.dureeValeur' => ({required Object minutes}) => '${minutes} min',
 			'admin.groupes.formulaire.dureeContexte' => 'Par défaut, un créneau dure le temps de la classe, fixé par son public. Choisissez une autre durée pour ce créneau seulement.',
@@ -79427,6 +79385,8 @@ extension on Traductions {
 			'admin.fonctionnalites.multiParticipantsDetail' => 'Autorise plusieurs élèves dans une même séance de visioconférence.',
 			'admin.fonctionnalites.photoEnfant' => 'Photo obligatoire pour placer un enfant',
 			'admin.fonctionnalites.photoEnfantDetail' => 'Allumé, un enfant sans photo ne peut pas être placé dans une classe : seul son tuteur peut la déposer depuis son espace. Éteint, la photo n\'est plus demandée pour placer.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.fonctionnalites.participantsMax' => 'Participants maximum',
 			'admin.fonctionnalites.participantsMaxDetail' => 'Le nombre de participants autorisés quand les séances multi-participants sont actives.',
 			'admin.fonctionnalites.uniteNombre' => ({required Object n}) => '${n}',
@@ -79941,6 +79901,8 @@ extension on Traductions {
 			'admin.ficheEleve.paiement.retirer' => 'Retirer la remise',
 			'admin.ficheEleve.paiement.retirerAide' => 'Le prix normal s\'applique de nouveau.',
 			'admin.ficheEleve.paiement.demandeTitre' => 'Paiement demandé',
+			_ => null,
+		} ?? switch (path) {
 			'admin.ficheEleve.paiement.demandePhrase' => 'La facture du mois est émise et la famille est prévenue.',
 			'admin.ficheEleve.paiement.rienTitre' => 'Rien à payer',
 			'admin.ficheEleve.paiement.rienPhrase' => 'Aucune facture ne reste à payer ce mois-ci.',
@@ -80455,6 +80417,8 @@ extension on Traductions {
 			'admin.finance.vue.alerte.confirmationSansMontant' => ({required Object qui}) => '${qui} : un paiement attend sa confirmation.',
 			'admin.finance.vue.alerte.sousMinimum' => 'Classe sous le minimum d\'ouverture',
 			'admin.finance.vue.alerte.sousMinimumDetail' => ({required Object qui}) => '${qui} : moins d\'élèves inscrits que le minimum d\'ouverture.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.finance.vue.alerte.quiPrenomClasse' => ({required Object prenom, required Object classe}) => '${prenom}, classe ${classe}',
 			'admin.finance.vue.alerte.quiClasse' => ({required Object classe}) => 'Classe ${classe}',
 			'admin.finance.vue.alerte.quiInconnu' => 'Un profil',
@@ -80969,6 +80933,8 @@ extension on Traductions {
 			'admin.finance.fac.moisCourant' => 'Le mois en cours.',
 			'admin.finance.fac.moisSuivant' => 'Le mois prochain, à émettre avant son début.',
 			'admin.finance.fac.emettre' => 'Émettre',
+			_ => null,
+		} ?? switch (path) {
 			'admin.finance.fac.emettreMois' => ({required Object deMois}) => 'Émettre les factures ${deMois}',
 			'admin.finance.fac.explication' => 'Chaque élève inscrit reçoit sa facture du mois, au prix publié en vigueur, avec la réduction famille. Les crédits déjà reçus règlent aussitôt les mois qu\'ils couvrent. Une facture déjà émise ne l\'est jamais une seconde fois.',
 			'admin.finance.fac.faitTitre' => 'Émission terminée',
@@ -81483,6 +81449,8 @@ extension on Traductions {
 			'admin.bibliotheque.fiche.afficherSection' => ({required Object nom}) => 'Afficher la section ${nom}',
 			'admin.bibliotheque.fiche.masquerSection' => ({required Object nom}) => 'Masquer la section ${nom}',
 			'admin.bibliotheque.fiche.apercuAucunFichier' => 'Aucun fichier n\'est déposé pour cette version.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.bibliotheque.fiche.apercuFichier' => 'Un fichier est déposé. Son rendu se contrôle à l\'étape « Vérifier et publier ».',
 			'admin.bibliotheque.fiche.apercuPublie' => 'Version publiée : le contenu est figé.',
 			'admin.bibliotheque.fiche.deposer' => 'Déposer un fichier',
@@ -81997,6 +81965,8 @@ extension on Traductions {
 			'nav.admin.dossiers' => 'Dossiers',
 			'nav.admin.demandes' => 'Demandes',
 			'nav.admin.journal' => 'Journal',
+			_ => null,
+		} ?? switch (path) {
 			'nav.admin.comptes' => 'Comptes',
 			'nav.admin.accesAgents' => 'Accès des agents',
 			'nav.admin.accueil' => 'Accueil',
@@ -82511,6 +82481,8 @@ extension on Traductions {
 			'notifications.evenements.accesSuspenduLitige' => 'Un accès est suspendu : un paiement est contesté auprès de la banque.',
 			'notifications.evenements.remboursementEffectue' => 'Un remboursement est fait. Le solde est à jour.',
 			'notifications.evenements.remboursementEffectueDirection' => 'Un remboursement a été fait à une famille.',
+			_ => null,
+		} ?? switch (path) {
 			'notifications.evenements.litigeOuvert' => 'Un paiement est contesté auprès de la banque. L\'accès est suspendu pendant l\'examen.',
 			'notifications.evenements.litigeOuvertDirection' => 'Une famille conteste un paiement auprès de sa banque.',
 			'notifications.evenements.litigeClosGagne' => 'La contestation est close : la banque a donné raison à l\'académie.',
@@ -83025,6 +82997,8 @@ extension on Traductions {
 			'enseignant.classes.reste.demain' => 'demain',
 			'enseignant.classes.reste.jours' => ({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours, one: 'dans ${jours} jour', other: 'dans ${jours} jours', ), 
 			'enseignant.classes.remplacement' => 'Remplacement',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.classes.rappelCahier' => 'Un cahier de transmission reste à valider',
 			'enseignant.classes.cahierAValider' => 'Point de fin de séance à faire',
 			'enseignant.classes.titreClasse' => ({required Object nom}) => 'Classe ${nom}',
@@ -83539,6 +83513,8 @@ extension on Traductions {
 			'enseignant.creneaux.ajouterPlage' => 'Ajouter une plage',
 			'enseignant.creneaux.feuilleAjouterTitre' => 'Nouvelle plage de disponibilité',
 			'enseignant.creneaux.feuilleModifierTitre' => ({required Object jour}) => 'Modifier la plage du ${jour}',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.creneaux.feuilleContexte' => 'Choisissez un ou plusieurs jours, puis l\'heure de début et l\'heure de fin. Un cours peut commencer à chaque heure pleine de la plage.',
 			'enseignant.creneaux.raccourcis' => 'Raccourcis',
 			'enseignant.creneaux.raccourciSoiree' => 'Soirée 17 h-23 h',
@@ -84058,6 +84034,8 @@ extension on Traductions {
 			'tc.bibliotheque.introuvable.message' => 'Ce document ne vous est pas ouvert',
 			'tc.bibliotheque.introuvable.invitation' => 'Il a peut-être été retiré, ou il est réservé à une autre classe. Votre enseignant peut vous le rouvrir.',
 			'tc.bibliotheque.offline.aTelecharger' => 'À télécharger',
+			_ => null,
+		} ?? switch (path) {
 			'tc.bibliotheque.offline.enCours' => 'Téléchargement',
 			'tc.bibliotheque.offline.enCache' => 'En cache',
 			'tc.bibliotheque.offline.telecharge' => 'Téléchargé',
@@ -84572,6 +84550,8 @@ extension on Traductions {
 			'tc.parcours.postCours.valider' => 'Valider',
 			'tc.parcours.postCours.enFile' => 'Enregistré. Il partira dès le retour du réseau.',
 			'tc.parcours.postCours.envoye' => 'Cours clôturé.',
+			_ => null,
+		} ?? switch (path) {
 			'tc.indisponible' => 'Cette fonction n\'est pas encore disponible. Rien n\'est perdu, le cours continue et elle arrivera bientôt.',
 			'adulte.nav.accueil' => 'Accueil',
 			'adulte.nav.maClasse' => 'Ma classe',
@@ -85086,6 +85066,8 @@ extension on Traductions {
 			'motifs.cloreException.classe' => 'Élève placé dans une classe adaptée',
 			'motifs.cloreException.inutile' => 'L\'exception n\'est plus nécessaire',
 			'motifs.cloreException.parErreur' => 'Exception posée par erreur',
+			_ => null,
+		} ?? switch (path) {
 			'motifs.placement.debutant' => 'Débutant : parcours de base',
 			'motifs.placement.lecture' => 'Niveau constaté à la lecture',
 			'motifs.placement.declaratif' => 'Pré-diagnostic déclaratif confirmé',
@@ -85600,6 +85582,8 @@ extension on Traductions {
 			'com.messages.entree.ouvertureEchouee' => 'Il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'com.messages.videDetail' => 'Une conversation s\'ouvre depuis une classe, un élève ou un dossier.',
 			'com.messages.choisirTitre' => 'Choisissez une conversation',
+			_ => null,
+		} ?? switch (path) {
 			'com.messages.choisir' => 'Choisissez une conversation dans la liste pour la lire et y répondre.',
 			'com.messages.recherche.champ' => 'Rechercher une conversation',
 			'com.messages.recherche.aide' => 'Nom, classe ou dossier',
@@ -86114,6 +86098,8 @@ extension on Traductions {
 			'com.studio.recherche.tout' => 'Tout',
 			'com.studio.recherche.canaux' => 'Canaux',
 			'com.studio.recherche.messages' => 'Messages',
+			_ => null,
+		} ?? switch (path) {
 			'com.studio.recherche.fichiers' => 'Fichiers',
 			'com.studio.recherche.dansCanal' => ({required Object canal}) => 'Dans ${canal}',
 			'com.studio.recherche.messageDe' => ({required Object auteur, required Object canal}) => '${auteur}, dans ${canal}',
@@ -86628,6 +86614,8 @@ extension on Traductions {
 			'comptable.aujourdhui.elementDepuis' => ({required Object date}) => 'En attente depuis le ${date}',
 			'comptable.aujourdhui.aTraiterVide' => 'Rien à traiter aujourd\'hui.',
 			'comptable.aujourdhui.aTraiterVideDetail' => 'Les paiements, relances et rapprochements à faire apparaîtront ici.',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.aujourdhui.alertesVide' => 'Aucune alerte en ce moment.',
 			'comptable.aujourdhui.alertesResume' => ({required Object n}) => 'Alertes à surveiller : ${n}',
 			'comptable.aujourdhui.paiementsAEffectuer' => 'Paiements à effectuer',
@@ -87142,6 +87130,8 @@ extension on Traductions {
 			'comptable.beneficiaires.recevoir.wise.champ.numeroCompte' => 'Numéro de compte ou IBAN',
 			'comptable.beneficiaires.recevoir.wise.champ.iban' => 'IBAN',
 			'comptable.beneficiaires.recevoir.wise.champ.swift' => 'Code SWIFT (BIC) de la banque',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.beneficiaires.recevoir.wise.champ.adressePays' => 'Pays de votre adresse',
 			'comptable.beneficiaires.recevoir.wise.champ.adresseVille' => 'Ville',
 			'comptable.beneficiaires.recevoir.wise.champ.adresseLigne' => 'Adresse (rue, quartier)',
@@ -87656,6 +87646,8 @@ extension on Traductions {
 			'juridique.mentions.titre' => 'Mentions légales',
 			'juridique.mentions.resume' => 'Qui exploite Rewayah Academy et comment la joindre.',
 			'juridique.mentions.intro' => 'Voici qui exploite Rewayah Academy et comment la joindre.',
+			_ => null,
+		} ?? switch (path) {
 			'juridique.mentions.s1.titre' => '1. Qui exploite le service',
 			'juridique.mentions.s1.blocs.0' => 'Rewayah Academy propose des cours de Coran en visio, en Classes stables : les mêmes élèves, un horaire qui revient chaque semaine et un enseignant attitré.',
 			'juridique.mentions.s2.titre' => '2. Nous joindre',
@@ -88170,6 +88162,8 @@ extension on Traductions {
 			'accueilInscrits.phrase' => 'Votre inscription a été reprise. Vous n\'avez pas à tout ressaisir.',
 			'accueilInscrits.motTitre' => 'Un mot de la direction',
 			'accueilInscrits.elevesTitre' => 'Vos enfants déjà inscrits',
+			_ => null,
+		} ?? switch (path) {
 			'accueilInscrits.elevesPhrase' => 'Leur prénom est déjà rempli. Il reste à indiquer leur âge.',
 			'accueilInscrits.aJour' => 'À jour',
 			'accueilInscrits.aCompleter' => 'À compléter',
@@ -88684,6 +88678,8 @@ extension on Traductions {
 			'candidatsFlux.file.desinscrits' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} personne a demandé à ne plus recevoir de messages du recrutement : elle ne recevra pas le lien.', other: '${n} personnes ont demandé à ne plus recevoir de messages du recrutement : elles ne recevront pas le lien.', ), 
 			'candidatsFlux.file.reglage.libelle' => 'Messages de ce type par jour',
 			'candidatsFlux.file.reglage.aide' => 'De 1 à 2 000. Les messages liés à un compte, une classe, une inscription ou un paiement partent toujours sans attendre.',
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.file.reglage.enregistrer' => 'Enregistrer le réglage',
 			'candidatsFlux.file.reglage.enregistre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Réglage enregistré : ${n} message par jour.', other: 'Réglage enregistré : ${n} messages par jour.', ), 
 			'candidatsFlux.file.reglage.invalide' => 'Écrivez un nombre entier de 1 à 2 000, sans espace.',
@@ -89198,6 +89194,8 @@ extension on Traductions {
 			'pause.regle.plafond' => ({required num delai, required Object mois, required Object fenetre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(delai, one: 'Jusqu\'à ${mois} mois de pause sur ${fenetre} mois. Au-delà, la direction décide et répond sous ${delai} jour.', other: 'Jusqu\'à ${mois} mois de pause sur ${fenetre} mois. Au-delà, la direction décide et répond sous ${delai} jours.', ), 
 			'pause.regle.placeGardee' => 'Pendant la pause, la place est gardée.',
 			'pause.regle.dateLimite' => 'La date limite de l\'étape recule de la durée de la pause.',
+			_ => null,
+		} ?? switch (path) {
 			'pause.regle.absence' => 'Une absence de quelques jours reste une absence : on ne demande que des mois entiers.',
 			'pause.choisir' => 'Choisissez le mois',
 			'pause.moisDansRegle' => 'Acceptée tout de suite',
@@ -89712,6 +89710,8 @@ extension on Traductions {
 			'ge.vitrine.publier.nonConfirme' => 'La publication n\'est pas confirmée. Ouvrez Offres pour voir l\'état réel avant de recommencer.',
 			'ge.equipe.titre' => 'Équipe de la direction',
 			'ge.equipe.sousTitre' => 'Les collaborateurs qui vous aident à tenir l\'académie, et ce que chacun peut faire.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.inviter' => 'Inviter une personne',
 			'ge.equipe.roles.associe' => 'Collaborateur',
 			'ge.equipe.roles.teacher' => 'Enseignant',
@@ -90226,6 +90226,8 @@ extension on Traductions {
 			'ge.codes.chevauchement' => 'Cette personne a déjà une classe ou une séance à cet horaire : choisissez une autre personne, ou changez l\'horaire de la classe.',
 			'ge.codes.classe_indisponible' => 'Cette classe n\'attend plus d\'enseignant, ou elle n\'est plus ouverte : rechargez la page pour voir son état.',
 			'ge.codes.deja_demande_aujourdhui' => ({required Object par}) => 'Le numéro a déjà été demandé aujourd\'hui, par ${par} : une nouvelle demande sera possible demain.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.etape_hors_programme' => 'Cette étape n\'est pas dans le programme publié : choisissez une étape de la liste.',
 			'ge.codes.numero_deja_connu' => 'Le numéro de cette famille est déjà connu : rien n\'a été demandé.',
 			'ge.codes.numero_illisible' => 'Ce numéro ne se lit pas : choisissez le pays, puis écrivez le numéro sans l\'indicatif.',
@@ -90740,6 +90742,8 @@ extension on Traductions {
 			'ge.eleves.dossier.placement.confirmer' => 'Placer dans cette classe',
 			'ge.eleves.dossier.placement.reserveTitre' => 'À savoir avant de placer',
 			'ge.eleves.dossier.placement.reservePhrase' => ({required Object liste, required Object prenom, required Object classe}) => 'Cette classe a des réserves : ${liste}. Placer quand même ${prenom} dans ${classe} ?',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.placement.motifLibelle' => 'Motif (gardé dans le journal)',
 			'ge.eleves.dossier.placement.motifPlacer' => 'Placement depuis le dossier de l\'élève',
 			'ge.eleves.dossier.placement.motifRetirer' => 'Retrait depuis le dossier de l\'élève',
@@ -91254,6 +91258,8 @@ extension on Traductions {
 			'vitrine.joursPrets' => 'Vos trois jours',
 			'vitrine.joursRaison' => ({required Object prenom}) => 'Une classe a trois séances par semaine, à la même heure. Choisissez trois jours où ${prenom} est libre.',
 			'vitrine.joursRaisonSoi' => 'Une classe a trois séances par semaine, à la même heure. Choisissez trois jours où vous êtes libre.',
+			_ => null,
+		} ?? switch (path) {
 			'vitrine.joursRetour' => 'Retour retire le dernier jour choisi.',
 			'vitrine.jourRang1' => ({required Object jour}) => '1er : ${jour}',
 			'vitrine.jourRang2' => ({required Object jour}) => '2e : ${jour}',
@@ -91768,6 +91774,8 @@ extension on Traductions {
 			'nosEnseignants.col.personne' => 'Prénom',
 			'nosEnseignants.col.langues' => 'Langues',
 			'nosEnseignants.suite' => 'Voir les enseignants suivants',
+			_ => null,
+		} ?? switch (path) {
 			'nosEnseignants.suiteErreur' => 'Les enseignants suivants n\'ont pas pu être lus. Réessayez dans un instant.',
 			'nosEnseignants.vide' => 'Aucun enseignant à présenter pour l\'instant',
 			'nosEnseignants.videDetail' => 'La page se remplit quand un enseignant rejoint l\'académie.',
