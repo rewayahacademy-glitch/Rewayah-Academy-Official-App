@@ -316,6 +316,7 @@ class RevenusSeance {
     this.minutesEnseignantPreuve,
     this.minutesPreuveRequises,
     this.correction,
+    this.duree,
   });
 
   /// L'identifiant de la seance.
@@ -379,11 +380,106 @@ class RevenusSeance {
   /// compte deja.
   final CorrectionPaie? correction;
 
+  /// H13 : pourquoi la seance est payee cette duree, en valeurs ecrites par
+  /// le serveur avec la paie (`mes_durees_payees_enseignant`, cle `duree`) ;
+  /// `null` pour une seance comptee avant H13 ou quand la duree n'est pas
+  /// affirmable.
+  final DureePayee? duree;
+
   /// Vrai quand le serveur a ecrit un montant non nul pour la seance. Sinon
   /// (montant nul, ou `null` en attente de la direction), l'ecran dit
   /// « aucun montant » : il ne redit aucune regle (revue du garde-cap,
   /// 08/11/2026, option i).
   bool get aUnMontant => (montant?.mineur ?? 0) > 0;
+}
+
+/// Le cas de la duree payee d'une seance (H13).
+enum CasDureePayee {
+  /// La duree reglee est atteinte : le cours entier est paye.
+  entier,
+
+  /// En dessous de la duree reglee : les minutes de presence sont payees.
+  partiel,
+
+  /// Un remplacement pendant le cours : chacun est paye ses minutes.
+  partage,
+
+  /// La duree a ete tranchee par la direction.
+  decidee,
+}
+
+/// La duree payee d'une seance et sa raison (H13), telle que le serveur l'a
+/// ecrite au moment ou il a compte la seance : jamais recalculee ici.
+@immutable
+class DureePayee {
+  /// Cree la duree.
+  const DureePayee({
+    required this.cas,
+    required this.payees,
+    this.mesurees,
+    this.fenetre,
+    this.due,
+    this.autres,
+    this.remplacant = false,
+  });
+
+  /// Lit la cle `duree` de `mes_durees_payees_enseignant` ; `null` quand elle
+  /// est absente ou d'une forme inconnue (l'ecran garde alors la duree seule).
+  static DureePayee? depuisJson(Object? j) {
+    if (j is! Map<String, dynamic>) return null;
+    final CasDureePayee? cas = switch (j['cas']) {
+      'entier' => CasDureePayee.entier,
+      'partiel' => CasDureePayee.partiel,
+      'partage' => CasDureePayee.partage,
+      'decidee' => CasDureePayee.decidee,
+      _ => null,
+    };
+    final Object? payees = j['payees'];
+    if (cas == null || payees is! num) return null;
+    int? entier(String cle) => switch (j[cle]) {
+      final num n => n.toInt(),
+      _ => null,
+    };
+    final DureePayee d = DureePayee(
+      cas: cas,
+      payees: payees.toInt(),
+      mesurees: entier('mesurees'),
+      fenetre: entier('fenetre'),
+      due: entier('due'),
+      autres: entier('autres'),
+      remplacant: j['role'] == 'remplacant',
+    );
+    final bool complet = switch (cas) {
+      CasDureePayee.entier =>
+        d.mesurees != null && d.fenetre != null && d.due != null,
+      CasDureePayee.partiel =>
+        d.mesurees != null && d.fenetre != null && d.due != null,
+      CasDureePayee.partage => d.mesurees != null && d.autres != null,
+      CasDureePayee.decidee => true,
+    };
+    return complet ? d : null;
+  }
+
+  /// Le cas.
+  final CasDureePayee cas;
+
+  /// Les minutes payees a cet enseignant.
+  final int payees;
+
+  /// Les minutes de presence mesurees de cet enseignant dans la salle.
+  final int? mesurees;
+
+  /// Les minutes du cours (la fenetre payable).
+  final int? fenetre;
+
+  /// La duree qui donnait droit au cours entier quand le cours a ete compte.
+  final int? due;
+
+  /// Pour un cours partage, les minutes des autres enseignants.
+  final int? autres;
+
+  /// Pour un cours partage, vrai quand cet enseignant etait le remplacant.
+  final bool remplacant;
 }
 
 /// La correction de la paie d'une seance (PAIE-SUITE), telle que le serveur
