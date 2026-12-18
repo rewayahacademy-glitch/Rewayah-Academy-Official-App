@@ -24,17 +24,27 @@ import 'notifications_page.dart';
 
 /// Le nombre de notifications non lues de la personne connectee, `null` tant
 /// qu'aucune liste n'est connue (chargement, echec, capacite absente). Pure :
-/// derive de la liste, jamais compte a part.
-int? nonLuesDepuis(AsyncValue<List<NotificationTuteur>> liste) {
+/// derive de la liste, jamais compte a part. H11 : les lectures faites
+/// d'avance ([luesAnticipees]) ne comptent plus.
+int? nonLuesDepuis(
+  AsyncValue<List<NotificationTuteur>> liste, {
+  Set<String> luesAnticipees = const <String>{},
+}) {
   final List<NotificationTuteur>? valeur = liste.value;
   if (valeur == null) return null;
-  return valeur.where((NotificationTuteur n) => !n.lue).length;
+  return avecLecturesAnticipees(
+    valeur,
+    luesAnticipees,
+  ).where((NotificationTuteur n) => !n.lue).length;
 }
 
 /// Les non-lus de la cloche, pour toutes les coquilles (tuteur, eleve,
 /// enseignante, controleur).
 final Provider<int?> nonLuesProvider = Provider<int?>(
-  (Ref ref) => nonLuesDepuis(ref.watch(notificationsTuteurProvider)),
+  (Ref ref) => nonLuesDepuis(
+    ref.watch(notificationsTuteurProvider),
+    luesAnticipees: ref.watch(lecturesAnticipeesProvider),
+  ),
 );
 
 /// NAV-REFONTE, etape 2a (decision du directeur du 09/11/2026) : le halo du
@@ -54,9 +64,15 @@ EtatHaloCompte? haloDepuisNotifications(
   AsyncValue<List<NotificationTuteur>> liste, {
   required String? cheminNotifications,
   Set<String> vues = const <String>{},
+  Set<String> luesAnticipees = const <String>{},
 }) {
-  final List<NotificationTuteur>? valeur = liste.value;
-  if (valeur == null || cheminNotifications == null) return null;
+  final List<NotificationTuteur>? brute = liste.value;
+  if (brute == null || cheminNotifications == null) return null;
+  // H11 : une lecture faite d'avance eteint le halo comme la cloche.
+  final List<NotificationTuteur> valeur = avecLecturesAnticipees(
+    brute,
+    luesAnticipees,
+  );
   for (final NotificationTuteur n in valeur) {
     if (n.niveau == NiveauAttention.urgent && (n.gesteEnAttente || !n.lue)) {
       return EtatHaloCompte.urgent(

@@ -537,6 +537,9 @@ class _EntreeMessagesContexteState
           ? BadgeNonLu(indicateur: c.attention, compact: true)
           : null,
       onPress: () => unawaited(_ouvrir(c, liste)),
+      // H11 : la ligne touchee montre l'anneau d'attente partage, a la place
+      // de son chevron, le temps que la conversation s'ouvre.
+      enCours: enOuverture,
     );
   }
 
