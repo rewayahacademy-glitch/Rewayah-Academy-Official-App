@@ -901,7 +901,9 @@ class _AvecIndicateur extends StatelessWidget {
 ///   annoncee au lecteur d'ecran (« Chargement », region vivante).
 /// - Mouvement reduit (systeme ou `ReglageMouvement`) : aucune rotation ; un
 ///   pictogramme d'attente fixe ([AppIcons.attente]) et le libelle attenue.
-@visibleForTesting
+/// - H11 (18/12/2026) : la meme attente sert a la ligne d'un groupe
+///   (`LigneRubrique.enCours`), a la place de son chevron ; jamais un
+///   second anneau ailleurs.
 class AttenteVivante extends StatelessWidget {
   /// Cree l'attente, dans l'encre du bouton.
   const AttenteVivante({required this.encre, super.key});

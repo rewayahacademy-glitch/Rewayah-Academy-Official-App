@@ -108,7 +108,10 @@ void main() {
               ],
               child: TranslationProvider(
                 child: MaterialApp(
-                  theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+                  theme: AppTheme.pour(
+                    InterfaceMode.standard,
+                    Brightness.light,
+                  ),
                   home: ConnexionPage(
                     urlRetour: Uri.parse('https://exemple.test/connexion'),
                   ),

@@ -9,6 +9,7 @@ import '../theme/app_elevation.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import 'action_principale.dart' show AttenteVivante;
 import 'pressable.dart';
 import 'texte_protege.dart';
 
@@ -39,7 +40,16 @@ class LigneRubrique {
     this.protegee = false,
     this.destructive = false,
     this.cle,
+    this.enCours = false,
   });
+
+  /// Vrai : le geste de la ligne attend le serveur (H11, directeur,
+  /// 18/12/2026 : « les etats de chargement partout, il faut les ajouter »).
+  /// L'anneau d'attente partage (`AttenteVivante`, celui d'`ActionPrincipale`)
+  /// prend la place du chevron, a la meme taille : rien ne bouge ; la ligne
+  /// ne se presse plus, un second appui ne relance rien. Sans effet sur une
+  /// ligne a [controle], qui porte sa propre attente.
+  final bool enCours;
 
   /// La cle de la ligne rendue, pour qu'un test ou le robot la retrouve
   /// (`compte-securite`, `rubrique-mes-donnees`). Facultative.
@@ -206,7 +216,8 @@ class _Ligne extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Une ligne a controle ne se presse pas : l'interrupteur garde son geste.
-    if (ligne.controle != null || ligne.onPress == null) {
+    // Une ligne en attente non plus (H11) : un second appui ne relance rien.
+    if (ligne.controle != null || ligne.onPress == null || ligne.enCours) {
       return MergeSemantics(
         child: Semantics(
           checked: ligne.cochee,
@@ -355,7 +366,16 @@ class _Ligne extends StatelessWidget {
         // AD-NETTOYAGE-2 (n12) : `_rangee` ne sert qu'aux lignes sans controle
         // (les autres passent par `_RangeeMesuree`) : ni bloc controle, ni
         // test sur le controle ici.
-        if (ligne.onPress != null && ligne.cochee == null) ...<Widget>[
+        // H11 : en attente, l'anneau prend la place du chevron, a sa taille.
+        if (ligne.enCours) ...<Widget>[
+          Ecart.hSm,
+          SizedBox.square(
+            dimension: AppSpacing.xl,
+            child: AttenteVivante(
+              encre: palette.inkAccent.applyTo(const TextStyle()).color,
+            ),
+          ),
+        ] else if (ligne.onPress != null && ligne.cochee == null) ...<Widget>[
           Ecart.hSm,
           ExcludeSemantics(
             child: IconTheme(
@@ -380,7 +400,7 @@ class _Ligne extends StatelessWidget {
   /// (interrupteur) n'est pas mesure : une ligne a marque n'en porte pas.
   double get _fixesEnFin =>
       AppSpacing.sm +
-      (ligne.onPress != null && ligne.cochee == null
+      ((ligne.onPress != null && ligne.cochee == null) || ligne.enCours
           ? AppSpacing.sm + AppSpacing.xl
           : 0);
 

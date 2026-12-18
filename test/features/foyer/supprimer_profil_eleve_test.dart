@@ -2,6 +2,8 @@
 // Confirmation qui dit la consequence ; succes : le foyer est relu et la page
 // y revient ; refus traduits ; hors ligne, rien ne part.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -13,6 +15,8 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/foyer/selection_eleve.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart'
+    show AttenteVivante;
 import 'package:rewayah_academy/core/widgets/confirm_destructive.dart';
 import 'package:rewayah_academy/features/foyer/supprimer_profil_eleve.dart';
 
@@ -247,5 +251,41 @@ void main() {
     await _confirmer(tester);
     expect(port.envois, isEmpty);
     expect(find.textContaining('le réseau est absent'), findsOneWidget);
+  });
+
+  // H11 (directeur, 18/12/2026 : « les états de chargement partout ») :
+  // supprimer un profil est un geste sensible ; pendant l'envoi, la ligne
+  // montre l'anneau d'attente partage et ne repart pas. Contre-epreuve du
+  // 18/12 : sans `enCours` sur la ligne, aucun anneau.
+  testWidgets('pendant l envoi : l anneau d attente sur la ligne, un seul '
+      'envoi', (tester) async {
+    final Completer<ResultatSuppressionEnfant> reponse =
+        Completer<ResultatSuppressionEnfant>();
+    final (_Port port, List<String> chemins) = await _monter(
+      tester,
+      () => reponse.future,
+    );
+    await tester.tap(find.text('Supprimer le profil de Yasmine'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(ConfirmDestructive.champSaisieKey),
+      'Yasmine',
+    );
+    await tester.pump();
+    await tester.tap(find.text('Oui, supprimer Yasmine'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(AttenteVivante), findsOneWidget);
+    await tester.tap(
+      find.text('Supprimer le profil de Yasmine'),
+      warnIfMissed: false,
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(port.envois, hasLength(1));
+
+    reponse.complete(ResultatSuppressionEnfant.retire);
+    await tester.pumpAndSettle();
+    expect(find.byType(AttenteVivante), findsNothing);
+    expect(chemins.single, Routes.tuteurFoyer);
   });
 }

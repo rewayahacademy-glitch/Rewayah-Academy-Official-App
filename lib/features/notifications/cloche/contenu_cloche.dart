@@ -169,25 +169,28 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
   Future<void> _lireNotification(NotificationTuteur n) async {
     if (n.lue) return;
     final PortNotifications port = ref.read(notificationsPagePortProvider);
-    // Un port qui ne sait pas enregistrer une lecture : rien n'est affirme.
-    if (port is! PortLectureNotifications) return;
-    final LecturesAnticipees avance = ref.read(
-      lecturesAnticipeesProvider.notifier,
-    )..poser(<String>[n.id]);
-    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
-    try {
-      await (port as PortLectureNotifications).marquerLue(n.id);
-    } on CapaciteIndisponible {
-      avance.retirer(<String>[n.id]);
-      return;
-    } on Object {
-      avance.retirer(<String>[n.id]);
-      if (mounted) {
-        setState(() => _retour = t.notifications.lectureNonConfirmee);
-      } else {
-        avis.echec(t.notifications.lectureNonConfirmee);
+    // Un port qui ne sait pas enregistrer une lecture n'affirme rien d'avance.
+    if (port case final PortLectureNotifications lecture) {
+      final LecturesAnticipees avance = ref.read(
+        lecturesAnticipeesProvider.notifier,
+      )..poser(<String>[n.id]);
+      final AvisEphemereControleur avis = ref.read(
+        avisEphemereProvider.notifier,
+      );
+      try {
+        await lecture.marquerLue(n.id);
+      } on CapaciteIndisponible {
+        avance.retirer(<String>[n.id]);
+        return;
+      } on Object {
+        avance.retirer(<String>[n.id]);
+        if (mounted) {
+          setState(() => _retour = t.notifications.lectureNonConfirmee);
+        } else {
+          avis.echec(t.notifications.lectureNonConfirmee);
+        }
+        return;
       }
-      return;
     }
     if (!mounted) return;
     ref.invalidate(notificationsTuteurProvider);

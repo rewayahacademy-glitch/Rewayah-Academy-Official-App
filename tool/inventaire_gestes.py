@@ -220,6 +220,12 @@ def classer(texte_brut: str, texte: str, corps: str, premier_appel: int, nom: st
     relais = set(etats)
     for e in etats:
         relais |= {m.group(1) for m in re.finditer(r"\b(\w+)\s*:\s*%s\b" % re.escape(e), texte)}
+        # Ou par une variable locale (`final bool enOuverture = _ouverture ==
+        # c.cle;` puis `enCours: enOuverture`).
+        relais |= {
+            m.group(1)
+            for m in re.finditer(r"\bfinal\s+bool\s+(\w+)\s*=[^;]*\b%s\b" % re.escape(e), texte)
+        }
     if any(re.search(r"\b%s\b" % re.escape(e), cles) for e in relais):
         return "a"
     # L'appel passe par une aide commune de l'ecran (`await envoyer((port, cle)
