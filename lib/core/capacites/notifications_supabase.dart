@@ -140,6 +140,9 @@ const Set<String> evenementsNotificationConnus = <String>{
   'remboursement_du',
   'creneau_contre_propose',
   'places_disponibles',
+  // H14-A (18/12/2026, migration 20261218800000) : la notification d'essai,
+  // demandee par la personne depuis ses reglages des notifications.
+  'push_essai',
 };
 
 const Set<String> _destinationsAutorisees = <String>{
@@ -838,6 +841,7 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'creneau_contre_propose' ||
   'places_disponibles' => TypeNotification.messageMetier,
   'message_candidat_recu' => TypeNotification.messageMetier,
+  'push_essai' => TypeNotification.messageMetier,
   'annonce_direction' => TypeNotification.annonceDirection,
   'remplacement_personne_en_salle' => TypeNotification.remplacement,
   'signalement_eleve_recu' => TypeNotification.evenementOperationnel,
