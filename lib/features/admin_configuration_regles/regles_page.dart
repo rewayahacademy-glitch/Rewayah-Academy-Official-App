@@ -116,12 +116,6 @@ List<_ChampRegle> _champs() => <_ChampRegle>[
     affichage: uniteMinutesRegle,
   ),
   (
-    titre: t.admin.regles.dureeMinimalePayee,
-    description: t.admin.regles.dureeMinimalePayeeDetail,
-    cle: 'session_paid_minimum_minutes',
-    affichage: uniteMinutesRegle,
-  ),
-  (
     titre: t.admin.regles.pauseEntreSeances,
     description: t.admin.regles.pauseEntreSeancesDetail,
     cle: 'break_minutes_between_sessions',
@@ -294,9 +288,35 @@ class _Corps extends StatelessWidget {
       ),
       _ => null,
     };
+    // H13 (directeur, 18/12/2026) : quand un enseignant est paye pour une
+    // seance. Un serveur d'avant H13 ne rend pas les trois cles nouvelles, et
+    // n'y lit pas la duree des enfants : aucune ligne, plutot qu'une phrase
+    // que la paie ne tiendrait pas.
+    final List<({String cle, int min, int max, int valeur})> durees =
+        reglagesPaieDurees.any(
+          (({String cle, int min, int max}) r) => absentes.contains(r.cle),
+        )
+        ? const <({String cle, int min, int max, int valeur})>[]
+        : <({String cle, int min, int max, int valeur})>[
+            for (final ({String cle, int min, int max}) r in reglagesPaieDurees)
+              (cle: r.cle, min: r.min, max: r.max, valeur: v[r.cle] ?? 0),
+          ];
+    // H13 (PR 2) : le delai pour contester la paie d'une seance ; un serveur
+    // d'avant ne le rend pas, la ligne n'est pas montree.
+    final int? contestation = absentes.contains(clePaieContestationJours)
+        ? null
+        : v[clePaieContestationJours];
     final List<Widget> paie = fenetre == null
         ? const <Widget>[]
-        : _sectionPaie(textes, fenetre, plafond, erreurEcriture, onEcrit);
+        : _sectionPaie(
+            textes,
+            fenetre,
+            plafond,
+            durees,
+            contestation,
+            erreurEcriture,
+            onEcrit,
+          );
     // PAUSE-SERVEUR (12/11/2026) : la pause pendant la seance. Un serveur
     // d'avant le lot ne rend pas toutes les cles : la section n'est pas
     // montree.
@@ -752,10 +772,17 @@ String jourDePaie(int n) => LibellesGroupe.valeurSeule(
 /// troisieme ligne, le plafond d'un montant fixe pour une seance (reglage
 /// `paie.seance_montant_max_mineur`), saisi en unites entieres de la devise
 /// de reference ; ses bornes sont celles du declencheur serveur.
+///
+/// H13 (directeur, 18/12/2026 : « Quand est-ce que le prof merite un tarif
+/// de cours ? [...] Il faut que ce reglage soit fonctionnel ») : en tete, les
+/// quatre reglages que la paie lit au moment ou elle compte une seance
+/// ([durees]) ; leurs bornes sont celles du declencheur serveur.
 List<Widget> _sectionPaie(
   TextTheme textes,
   ({int debut, int fin}) fenetre,
   ({int mineur, String devise})? plafond,
+  List<({String cle, int min, int max, int valeur})> durees,
+  int? contestation,
   String Function(String message) erreurEcriture,
   VoidCallback onEcrit,
 ) {
@@ -774,6 +801,18 @@ List<Widget> _sectionPaie(
       key: const ValueKey<String>('regles-paie'),
       style: textes.titleMedium,
     ),
+    if (durees.isNotEmpty) ...<Widget>[
+      Ecart.vSm,
+      Text(p.introDurees, style: textes.bodyMedium),
+      Ecart.vMd,
+      CarteLignes(
+        lignes: <Widget>[
+          for (final ({String cle, int min, int max, int valeur}) r in durees)
+            _ligneDureePaie(r, erreurEcriture, onEcrit),
+        ],
+      ),
+      Ecart.vLg,
+    ],
     Ecart.vSm,
     Text(p.intro, style: textes.bodyMedium),
     Ecart.vMd,
@@ -816,9 +855,93 @@ List<Widget> _sectionPaie(
               ecrire(s, fenetre.debut, v),
         ),
         if (plafond != null) _lignePlafond(plafond, erreurEcriture, onEcrit),
+        if (contestation != null)
+          _ligneContestation(contestation, erreurEcriture, onEcrit),
       ],
     ),
   ];
+}
+
+/// H13 (PR 2, directeur, 18/12/2026 : « eviter tout litige ») : le delai,
+/// en jours apres la fin du mois de paie d'une seance, pendant lequel
+/// l'enseignant peut la contester (`paie.contestation_jours`, 30 au depart,
+/// decision du 03/12/2026 point 7). Le refus du declencheur serveur
+/// (`reglage_paie_hors_bornes`) se dit en mots simples, avec ses bornes.
+Widget _ligneContestation(
+  int valeur,
+  String Function(String message) erreurEcriture,
+  VoidCallback onEcrit,
+) {
+  final p = t.admin.regles.paie;
+  const ({int min, int max}) b = bornesPaieContestationJours;
+  return ConfigLigneEntiere(
+    key: const ValueKey<String>('regles-paie-contestation'),
+    titre: p.contestation,
+    description: p.contestationDetail,
+    cle: clePaieContestationJours,
+    valeur: valeur,
+    min: b.min,
+    max: b.max,
+    aideBornes: LibellesGroupe.insecable(
+      p.bornesJours(min: '${b.min}', max: '${b.max}'),
+    ),
+    affichage: (int n) =>
+        LibellesGroupe.insecable(t.admin.finance.pol.jours(n: n)),
+    champValeur: t.admin.regles.champValeur,
+    envoyer: t.admin.regles.envoyer,
+    valeurInvalide: t.admin.regles.valeurInvalide,
+    erreurEcriture: (String message) =>
+        message.contains('reglage_paie_hors_bornes')
+        ? LibellesGroupe.insecable(
+            p.refusJours(min: '${b.min}', max: '${b.max}'),
+          )
+        : erreurEcriture(message),
+    onEcrit: onEcrit,
+  );
+}
+
+/// Une ligne de reglage de la paie d'une seance (H13), en minutes. Le refus
+/// du declencheur serveur (`reglage_paie_hors_bornes`) se dit en mots
+/// simples, avec ses bornes.
+Widget _ligneDureePaie(
+  ({String cle, int min, int max, int valeur}) r,
+  String Function(String message) erreurEcriture,
+  VoidCallback onEcrit,
+) {
+  final p = t.admin.regles.paie;
+  final (String titre, String detail, String nom) = switch (r.cle) {
+    clePaieDureeEnfants => (p.dureeEnfants, p.dureeDetail, 'duree-enfants'),
+    clePaieDureeAdultes => (p.dureeAdultes, p.dureeDetail, 'duree-adultes'),
+    clePaiePresenceEleve => (
+      p.presenceEleve,
+      p.presenceEleveDetail,
+      'presence-eleve',
+    ),
+    _ => (p.classeVide, p.classeVideDetail, 'classe-vide'),
+  };
+  return ConfigLigneEntiere(
+    key: ValueKey<String>('regles-paie-$nom'),
+    titre: titre,
+    description: detail,
+    cle: r.cle,
+    valeur: r.valeur,
+    min: r.min,
+    max: r.max,
+    aideBornes: LibellesGroupe.insecable(
+      p.bornesMinutes(min: '${r.min}', max: '${r.max}'),
+    ),
+    affichage: uniteMinutesRegle,
+    champValeur: t.admin.regles.champValeur,
+    envoyer: t.admin.regles.envoyer,
+    valeurInvalide: t.admin.regles.valeurInvalide,
+    erreurEcriture: (String message) =>
+        message.contains('reglage_paie_hors_bornes')
+        ? LibellesGroupe.insecable(
+            p.refusMinutes(min: '${r.min}', max: '${r.max}'),
+          )
+        : erreurEcriture(message),
+    onEcrit: onEcrit,
+  );
 }
 
 /// Le plafond d'un montant fixe pour une seance : la valeur est ecrite en

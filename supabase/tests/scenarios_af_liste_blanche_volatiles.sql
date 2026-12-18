@@ -759,6 +759,11 @@ declare
     'push_inscrire(text,text,text,text)',
     'push_desinscrire(text)',
     'push_regler_categorie(text,boolean)',
+    -- H14-A (18/12/2026) : la notification d'essai. Qui peut appeler : un compte que le push accepte (garde positive
+    -- private.push_compte_autorise(auth.uid())). Ce qu'elle ecrit : une notification « push_essai » a l'appelant
+    -- seul et sa ligne de public.push_sortants, une par minute au plus, rien s'il n'a aucun appareil abonne. Relue
+    -- par l'agent.
+    'push_essai()',
     -- INVITATION-SECOND-ADULTE (07/11) : le titulaire renvoie l'invitation en
     -- attente de son foyer (garde positive app_role() = 'guardian' et
     -- app_account_valid(), titulaire du foyer actif ; trois renvois au plus).
@@ -989,6 +994,19 @@ declare
     'paie_seance_fixer_montant(uuid,bigint,text)',
     'paie_seance_retenir_duree(uuid)',
     'paie_seance_reprendre(uuid)',
+    -- H13 PR 2 (20261218600100, 18/12) : contester la paie d'un cours, retenir la paie d'un cours signale, decider.
+    -- paie_contester : garde positive enseignant (app_role() = 'teacher', app_account_valid()), sur un de ses seuls
+    -- cours termines (private.h13_enseignant_du_cours), phrase bornee (10 a 1000), une par enseignant et par cours,
+    -- dans le delai paie.contestation_jours ; n'ecrit qu'une ligne de public.paie_examens et une notification a la
+    -- direction (cloche et push). paie_retenir_cours et paie_examen_decider : garde positive
+    -- private.h1s_garde_decision (direction, app_account_valid(), aal2), phrase bornee, montant de 0 au plafond
+    -- (private.h1s_verifier_plafond). paie_retenir_cours n'ecrit qu'une ligne de public.paie_examens ;
+    -- paie_examen_decider ecrit la decision sur cette ligne et, si le montant change, une paire de mouvements de
+    -- correction (tresorerie_mouvements, regle remuneration_examen, jamais l'ecriture d'origine) ; chacune une
+    -- notification a l'enseignant (cloche et push). Aucun effacement. Relues par l'agent du lot le 18/12/2026.
+    'paie_contester(uuid,text)',
+    'paie_retenir_cours(uuid,uuid,text,text)',
+    'paie_examen_decider(uuid,bigint,text)',
     -- H10-BIS (20261218300000, 18/12) : la file de « Dossiers a valider » (pieces en attente hors du parcours des
     -- candidats). Garde positive app_role() = 'admin' ET app_account_valid() ; volatile parce qu'elle lit les pieces par
     -- read_kyc_documents(), qui journalise la lecture (log_sensitive_access) ; n'ecrit que cette ligne de journal, et

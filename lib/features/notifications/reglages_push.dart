@@ -12,7 +12,10 @@
 //   - le serveur decide qui peut s'abonner et ce qui part ; la feuille ne fait
 //     qu'afficher et transmettre ;
 //   - un seul bouton plein (K-56), au pied de la feuille ; un bouton qui ne peut pas aboutir
-//     n'est pas rendu, une phrase dit pourquoi et quoi faire (K-59).
+//     n'est pas rendu, une phrase dit pourquoi et quoi faire (K-59) ;
+//   - H14-A (18/12/2026) : un appareil qui recoit propose « Recevoir une
+//     notification d'essai », pour voir de ses yeux que les alertes arrivent
+//     (directeur : « Assure-toi que les notifs marchent »).
 
 import 'dart:async';
 
@@ -55,10 +58,14 @@ class GestePush {
     this.retour,
     this.nature = NatureAvis.reussite,
     this.essai = 0,
+    this.envoiEssai = false,
   });
 
   /// Un geste attend la reponse.
   final bool enCours;
+
+  /// H14-A : la notification d'essai attend la reponse du serveur.
+  final bool envoiEssai;
 
   /// Le dernier retour, a dire a la personne.
   final String? retour;
@@ -71,8 +78,8 @@ class GestePush {
   final int essai;
 }
 
-/// Les gestes de l'appareil : activer (apres le toucher), retirer. Les
-/// categories se reglent par `BasculeAnticipee` (H11-SUITE).
+/// Les gestes de l'appareil : activer (apres le toucher), retirer, essayer
+/// (H14-A). Les categories se reglent par `BasculeAnticipee` (H11-SUITE).
 class GestesPush extends Notifier<GestePush> {
   @override
   GestePush build() => const GestePush();
@@ -128,6 +135,29 @@ class GestesPush extends Notifier<GestePush> {
     }
     _fin(message, nature: nature);
   }
+
+  /// H14-A (18/12/2026) : « Recevoir une notification d'essai ». Le serveur la
+  /// pose pour la personne seule ; elle arrive dans la minute sur ses appareils
+  /// abonnes.
+  Future<void> essayer() async {
+    final PortPush? port = ref.read(portPushProvider);
+    if (port == null || state.enCours || state.envoiEssai) return;
+    state = GestePush(envoiEssai: true, essai: state.essai);
+    String message;
+    NatureAvis nature = NatureAvis.echec;
+    try {
+      if (await port.essai()) {
+        message = t.push1.reglages.essaiEnvoye;
+        nature = NatureAvis.reussite;
+      } else {
+        message = t.push1.reglages.essaiSansAppareil;
+      }
+    } on Object {
+      message = t.push1.reglages.essaiNonConfirme;
+    }
+    _fin(message, nature: nature);
+  }
+
 }
 
 /// Les gestes de la feuille, partages par le corps et le pied.
@@ -146,6 +176,9 @@ class ReglagesPushVue extends ConsumerWidget {
   static const ValueKey<String> cleDesactiver = ValueKey<String>(
     'push-desactiver',
   );
+
+  /// La cle de « Recevoir une notification d'essai », pour les tests.
+  static const ValueKey<String> cleEssai = ValueKey<String>('push-essai');
 
   /// La cle d'une bascule de categorie, pour les tests.
   static ValueKey<String> cleCategorie(CategoriePush c) =>
@@ -208,6 +241,21 @@ class ReglagesPushVue extends ConsumerWidget {
         // L'etat de cet appareil d'abord : c'est ce que la personne vient
         // regler ; le bouton est au pied de la feuille.
         Text(phraseAppareil(e), style: textes.titleSmall),
+        // H14-A : l'essai, seulement quand cet appareil recoit (sinon le pied
+        // propose d'activer).
+        if (e.actif)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ActionPrincipale(
+              key: cleEssai,
+              libelle: reglages.essai,
+              niveau: NiveauAction.tertiaire,
+              pleineLargeur: false,
+              enCours: geste.envoiEssai,
+              onPress: () =>
+                  unawaited(ref.read(gestesPushProvider.notifier).essayer()),
+            ),
+          ),
         LocalFeedback(
           key: ValueKey<int>(geste.essai),
           message: geste.retour,

@@ -327,6 +327,20 @@ export const TEXTES: Record<string, Ligne> = {
     fr: 'Un premier mois payé est à rembourser : confirmez-le dans l\'application.',
     ar: 'شهر أول مدفوع يجب استرداده: أكّدوا الاسترداد في التطبيق.',
   },
+  // H13 (PR 2, migration 20261218600100) : la paie d'une seance examinee.
+  // Ni nom, ni montant, ni phrase : le detail est dans l'application.
+  paie_contestation_deposee: {
+    fr: 'Un enseignant conteste la paie d\'une séance : examinez-la dans l\'application.',
+    ar: 'يعترض معلّم على راتب حصة: ادرسوا الاعتراض في التطبيق.',
+  },
+  paie_cours_retenu: {
+    fr: 'La paie d\'une de vos séances attend la décision de la direction : lisez pourquoi dans l\'application.',
+    ar: 'راتب إحدى حصصك ينتظر قرار الإدارة: اقرأ السبب في التطبيق.',
+  },
+  paie_examen_decide: {
+    fr: 'La direction a décidé de la paie d\'une de vos séances : lisez sa décision dans l\'application.',
+    ar: 'قرّرت الإدارة بشأن راتب إحدى حصصك: اقرأ قرارها في التطبيق.',
+  },
   cahier_en_retard: {
     fr: (p) => estStaff(p)
       ? 'Un cahier de séance est en retard : consultez-le dans l\'application.'
@@ -370,6 +384,12 @@ export const TEXTES: Record<string, Ligne> = {
     fr: 'Votre candidature est en pause : le détail est dans l\'application.',
     ar: 'طلب ترشحكم متوقف مؤقتًا: التفاصيل في التطبيق.',
     en: 'Your application is on hold: the details are in the app.',
+  },
+  // H14 (18/12/2026) : la notification d'essai, demandee par la personne elle-meme depuis ses reglages.
+  push_essai: {
+    fr: 'Notification d\'essai\u00a0: si vous la lisez, cet appareil reçoit bien vos alertes.',
+    ar: 'إشعار تجريبي: إن قرأتموه فهذا الجهاز يستقبل تنبيهاتكم.',
+    en: 'Test notification: if you can read it, this device receives your alerts.',
   },
   entretien_reserve: {
     fr: (p) => estStaff(p)

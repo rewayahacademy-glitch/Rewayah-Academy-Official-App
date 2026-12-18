@@ -173,7 +173,6 @@ const List<String> clesClasses = <String>[
 const List<String> clesRegles = <String>[
   'absence_threshold_minutes',
   'session_duration_minutes',
-  'session_paid_minimum_minutes',
   'break_minutes_between_sessions',
   // CHRONO-ETAT (directeur, 11/11/2026) : le depassement autorise apres la
   // fin prevue d'une seance (la salle reste ouverte, le chrono compte en
@@ -215,6 +214,15 @@ const List<String> clesRegles = <String>[
   // serveur d'avant ce lot ne rend pas le plafond.
   clePaieSeanceMontantMax,
   cleDeviseReference,
+  // H13 (directeur, 18/12/2026) : quand un enseignant est paye pour une
+  // seance, regle par la direction et lu par la paie au moment ou elle compte
+  // la seance (migration 20261218600000). La duree des enfants est la cle
+  // existante `session_paid_minimum_minutes`. Un serveur d'avant H13 ne rend
+  // pas les trois autres.
+  ...clesPaieDurees,
+  // H13 (PR 2, migration 20261218600100) : le delai pour contester la paie
+  // d'une seance. Un serveur d'avant ne le rend pas.
+  clePaieContestationJours,
   // PAUSE-SERVEUR (directeur, 12/11/2026) : la pause est un reglage, le
   // rappel apres un Non est reglable par la direction.
   ...clesPause,
@@ -290,6 +298,50 @@ const String clePaieFenetreVersement = 'paie.fenetre_versement';
 /// verifie par le declencheur `app_config_paie_seance_montant_max`). Lu par
 /// `paie_seance_fixer_montant` et `decider_tresorerie_montant`.
 const String clePaieSeanceMontantMax = 'paie.seance_montant_max_mineur';
+
+/// H13 : la presence de l'enseignant qui donne droit a la seance entiere,
+/// classes d'enfants, en minutes (cle existante, 45 au depart ; de 1 a 240,
+/// verifie par le declencheur `app_config_paie_reglages_h13`).
+const String clePaieDureeEnfants = 'session_paid_minimum_minutes';
+
+/// H13 : la meme duree pour les classes d'adultes (70 au depart).
+const String clePaieDureeAdultes = 'paie.duree_due_adulte_minutes';
+
+/// H13 : la presence minimale d'un eleve pour compter present (10 au
+/// depart ; de 1 a 120).
+const String clePaiePresenceEleve = 'paie.presence_eleve_minutes';
+
+/// H13 : la presence de l'enseignant attendu qui fait compter une seance ou
+/// aucun eleve n'est venu (15 au depart ; de 1 a 120).
+const String clePaieClasseVide = 'paie.classe_vide_minutes';
+
+/// H13 : les quatre reglages de la paie d'une seance, dans l'ordre de
+/// l'ecran, avec les bornes du declencheur serveur
+/// (`private.h13_bornes_reglage`).
+const List<({String cle, int min, int max})> reglagesPaieDurees =
+    <({String cle, int min, int max})>[
+      (cle: clePaieDureeEnfants, min: 1, max: 240),
+      (cle: clePaieDureeAdultes, min: 1, max: 240),
+      (cle: clePaiePresenceEleve, min: 1, max: 120),
+      (cle: clePaieClasseVide, min: 1, max: 120),
+    ];
+
+/// H13 : les cles des quatre reglages de la paie d'une seance.
+const List<String> clesPaieDurees = <String>[
+  clePaieDureeEnfants,
+  clePaieDureeAdultes,
+  clePaiePresenceEleve,
+  clePaieClasseVide,
+];
+
+/// H13 (PR 2) : le nombre de jours, apres la fin du mois de paie d'une
+/// seance, pendant lesquels l'enseignant peut contester sa paie (30 au
+/// depart, decision du 03/12/2026 point 7 ; de 1 a 365, verifie par le
+/// declencheur `app_config_paie_reglages_h13`).
+const String clePaieContestationJours = 'paie.contestation_jours';
+
+/// Les bornes du delai de contestation (declencheur serveur).
+const ({int min, int max}) bornesPaieContestationJours = (min: 1, max: 365);
 
 /// La devise de reference de l'academie (`app_config`), pour dire un montant
 /// de reglage en unite de la devise.
