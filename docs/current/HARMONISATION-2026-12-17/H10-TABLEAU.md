@@ -132,7 +132,7 @@ couleur ni taille ne change ; les cases restantes gardent leur place.
 
 ## 7. H10-BIS : le côté serveur et la barre latérale (18/12/2026)
 
-Branche `claude/h10bis-tableau`, PR brouillon (numéro dans le registre, ligne H10). Migration
+Branche `claude/h10bis-tableau`, PR brouillon #1010. Migration
 `supabase/migrations/20261218300000_h10bis_tableau.sql`, **non installée** ; scénario
 `supabase/tests/scenarios_h10bis_tableau.sql`. **Non prouvé en production.**
 
@@ -181,7 +181,7 @@ les deux anciennes fonctions et refuse tout autre corps ; retirer des colonnes d
 | `demandes_en_attente`, `foyers_sans_enseignant` | lus par l'application | plus lus nulle part (`IndicateursAdmin` n'a plus que quatre champs) ; `indicateurs_admin()` reste installée, sans lecteur |
 | Barre latérale, « Élèves et familles » | `sansClasse` (avec les élèves dont la demande attend) | `situations.aPlacer` : le nombre de la case « Élèves à placer » et de la vue « À placer » |
 | Barre latérale, « Demandes de créneaux » ; pastille des messages | même lecture que la case (H10) ; même lecture que la case des conversations | inchangées, déjà une seule définition |
-| Avant l'installation | — | l'application se replie sur `indicateurs_admin()` et `dossiers_en_attente()` (fonction absente) : mêmes nombres qu'avant H10-BIS |
+| Avant l'installation | — | l'application se replie sur `indicateurs_admin()` et `dossiers_en_attente()` (fonction absente) : la case et la page restent comme après H10, sauf que la case compte les personnes de la file, plus ses lignes |
 
 ### 7.4 La case est cachée à 0, pas retirée (règle 8, décidé par l'agent)
 
@@ -192,8 +192,8 @@ où se valident les pièces des candidats.
 
 ### 7.5 Non fait
 
-1. **Rien n'est installé** : la migration attend la fusion et le pilote ; tant qu'elle n'est pas installée, rien ne
-   change en production pour la case ni la page (le repli lit les anciennes fonctions).
+1. **Rien n'est installé** : la migration attend la fusion et le pilote ; tant qu'elle n'est pas installée, la case et
+   la page lisent les anciennes fonctions (le doublon reste ; la case compte des personnes, plus des lignes).
 2. **Le scénario n'est pas dans `.github/workflows/ci.yml`** (le garde-fou refuse `.github/`) : au pilote de l'ajouter
    après `scenarios_h9bis_direction.sql`.
 3. **`indicateurs_admin()` et ses six colonnes restent en base**, sans lecteur ; l'effacer est une décision du directeur.
@@ -202,10 +202,15 @@ où se valident les pièces des candidats.
 
 ### 7.6 Vérifications (locales)
 
-- Postgres 17 nu : `stub_auth.sql`, les 757 migrations dans l'ordre (la nouvelle à sa place, avant H9-BIS), puis la
-  nouvelle rejouée deux fois de plus ; les 252 scénarios de `ci.yml`, puis le nouveau (file pleine, hommes seulement,
-  file vide ; portée de genre, refus, journal, droits, empreinte F86) : tous verts. Une mutation de la règle (sans
-  l'exclusion des candidatures) fait échouer le scénario.
+- Postgres 16 nu (la CI emploie 17) : `stub_auth.sql`, les 760 migrations de `main` du 18/12 dans l'ordre (la
+  nouvelle à sa place, avant H9-BIS) ; les 252 scénarios de `ci.yml`, puis le nouveau (file pleine, hommes seulement,
+  file vide ; portée de genre, refus, journal, droits, empreinte F86) ; la nouvelle rejouée deux fois de plus, puis son
+  scénario encore : tous verts. Une mutation de la règle (sans l'exclusion des candidatures) fait échouer le scénario.
+- Empreintes des fonctions créées, sur la base rejouée (md5 de `prosrc` / de `pg_get_functiondef`) :
+  `dossiers_a_valider()` `4978ac4a5b47eafa263a28c9c914d9dd` / `313c86c47ead5748d2a5ca23b3d1852b` ;
+  `indicateurs_direction()` `fb1161bb36c7422a54c76c00a97a140c` / `5c0fcfe4575706432e1a9faba38f560e` ;
+  `private.h10bis_pieces_hors_parcours(boolean, gender)` `92f9065bd026c649b838a6350d046049` /
+  `0c686be25b58bffd44fe7bb17a5c8e84`.
 - Empreintes lues en production avant (md5 de `prosrc`) : `indicateurs_admin()` `5371317164e8a3a49e5e8de7592efaa7`,
   `read_kyc_documents()` `3cb899d0effdce4ff10256db9b5e576c`, `dossiers_en_attente()` `014e284ea0ec2233dfccfe56b2930cc5`
   (non retouchée) ; le contrôle d'avant de la migration refuse tout autre corps des deux premières.
