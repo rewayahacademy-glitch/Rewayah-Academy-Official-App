@@ -2080,5 +2080,22 @@ void main() {
       await capturerVue(tester, '02-candidat-1440-ordinateur');
       await tester.pumpWidget(const SizedBox());
     });
+
+    // 1280 : un iPad a l'horizontale (Safari) ; un ordinateur de cette largeur
+    // ne montre rien, comme a 1440.
+    testWidgets('candidat 1280 iPad', (WidgetTester tester) async {
+      await _accueil(
+        tester,
+        candidatureAFaire(),
+        taille: const Size(1280, 900),
+        avecAvis: true,
+        avecMessagerie: true,
+        reprise: _Reprise(_enCours),
+        surchargesEnPlus: <Override>[appareil()],
+      );
+      expect(find.byKey(LienInstallerApplication.cle), findsOneWidget);
+      await capturerVue(tester, '02-candidat-1280-ipad');
+      await tester.pumpWidget(const SizedBox());
+    });
   }, skip: sautSansCapture);
 }

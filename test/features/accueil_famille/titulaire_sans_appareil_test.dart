@@ -328,6 +328,17 @@ void main() {
       await capturerVue(tester, '05-famille-390-iphone');
       await tester.pumpWidget(const SizedBox());
     });
+    // 1280 : un iPad a l'horizontale (Safari).
+    testWidgets('famille 1280 iPad', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        taille: const Size(1280, 900),
+        surcharges: <Override>[appareil()],
+      );
+      expect(find.byKey(LienInstallerApplication.cle), findsOneWidget);
+      await capturerVue(tester, '05-famille-1280-ipad');
+      await tester.pumpWidget(const SizedBox());
+    });
     testWidgets('famille 1440 ordinateur', (WidgetTester tester) async {
       await _monter(
         tester,

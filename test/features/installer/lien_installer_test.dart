@@ -278,6 +278,35 @@ void main() {
         await capturerVue(tester, '04-eleve-adulte-390-application');
         await tester.pumpWidget(const SizedBox());
       });
+
+      // 1280 : un iPad a l'horizontale (Safari) ; 1440 : un ordinateur, sans
+      // le lien.
+      for (final (String nom, Size taille, bool mobile)
+          in <(String, Size, bool)>[
+            ('03-eleve-adulte-1280-ipad', const Size(1280, 900), true),
+            ('04-eleve-adulte-1440-ordinateur', const Size(1440, 900), false),
+          ]) {
+        testWidgets(nom, (WidgetTester tester) async {
+          await monterAccueilAdulteReel(
+            tester,
+            depart: Routes.eleveAdulte,
+            taille: taille,
+            surcharges: <Override>[
+              ...surchargesAccueilAdulte(
+                accueil: Valeur(accueilDemo()),
+                historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
+              ),
+              appareil(mobile: mobile),
+            ],
+          );
+          expect(
+            find.byKey(LienInstallerApplication.cle),
+            mobile ? findsOneWidget : findsNothing,
+          );
+          await capturerVue(tester, nom);
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
     },
   );
 }

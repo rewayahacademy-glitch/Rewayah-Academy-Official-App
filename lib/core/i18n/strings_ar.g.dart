@@ -2379,6 +2379,7 @@ class _Traductions$installer$ar extends Traductions$installer$fr {
 	@override String get refusee => 'لم يتم التثبيت. يمكنك إعادته في أي وقت من قائمة متصفحك: «تثبيت التطبيق».';
 	@override String get ouverte => 'رواية مثبّتة على هذا الهاتف: أنت داخل التطبيق.';
 	@override String get lien => 'ثبّت التطبيق على هذا الهاتف';
+	@override String get lienTablette => 'ثبّت التطبيق على هذا الجهاز اللوحي';
 	@override late final _Traductions$installer$ios$ar ios = _Traductions$installer$ios$ar._(_root);
 	@override late final _Traductions$installer$iosAutre$ar iosAutre = _Traductions$installer$iosAutre$ar._(_root);
 	@override late final _Traductions$installer$menu$ar menu = _Traductions$installer$menu$ar._(_root);
@@ -53479,6 +53480,7 @@ extension on TraductionsAr {
 			'installer.refusee' => 'لم يتم التثبيت. يمكنك إعادته في أي وقت من قائمة متصفحك: «تثبيت التطبيق».',
 			'installer.ouverte' => 'رواية مثبّتة على هذا الهاتف: أنت داخل التطبيق.',
 			'installer.lien' => 'ثبّت التطبيق على هذا الهاتف',
+			'installer.lienTablette' => 'ثبّت التطبيق على هذا الجهاز اللوحي',
 			'installer.ios.phrase' => 'على iPhone وiPad، تُضاف رواية من Safari في أربع خطوات.',
 			'installer.ios.etape1' => '1. المس «مشاركة»',
 			'installer.ios.etape1Detail' => 'المربع مع سهم إلى الأعلى، أسفل الشاشة. في iPhone حديث، تجده في قائمة النقاط الثلاث بجانب العنوان.',
@@ -53502,9 +53504,9 @@ extension on TraductionsAr {
 			'installer.iosAutre.copieEchec' => ({required Object lien}) => 'تعذّر نسخ الرابط. اكتبه في Safari: ⁨${lien}⁩',
 			'installer.menu.etape1' => '1. افتح قائمة المتصفح',
 			'installer.menu.etape1Detail' => 'النقاط الثلاث، أعلى الشاشة أو أسفلها.',
-			'installer.menu.etape2' => '2. المس «تثبيت التطبيق»',
 			_ => null,
 		} ?? switch (path) {
+			'installer.menu.etape2' => '2. المس «تثبيت التطبيق»',
 			'installer.menu.etape2Detail' => 'أو «إضافة إلى الشاشة الرئيسية»، بحسب المتصفح.',
 			'installer.menu.etape3' => '3. افتح رواية من أيقونتها',
 			'installer.menu.etape3Detail' => 'على الشاشة الرئيسية، كتطبيق. سيقترح عليك بعد ذلك تلقي الإشعارات.',
@@ -54016,9 +54018,9 @@ extension on TraductionsAr {
 			'motifs.derogation.avance' => 'تقدم أسرع من الفصل',
 			'motifs.derogation.enseignant' => 'قرار المعلّم',
 			'motifs.derogation.direction' => 'موافقة الإدارة التعليمية',
-			'motifs.cloreException.stables' => 'المتطلبات السابقة ثابتة الآن',
 			_ => null,
 		} ?? switch (path) {
+			'motifs.cloreException.stables' => 'المتطلبات السابقة ثابتة الآن',
 			'motifs.cloreException.classe' => 'الطالب في فصل مناسب',
 			'motifs.cloreException.inutile' => 'لم يعد الاستثناء لازمًا',
 			'motifs.cloreException.parErreur' => 'استثناء وُضع بالخطأ',
@@ -54530,9 +54532,9 @@ extension on TraductionsAr {
 			'whatsapp.lectureEchec' => 'تعذّرت قراءة الرقم. أعد المحاولة بعد لحظة.',
 			'ge.vitrine.file.titre' => 'الصفوف التي اختارتها العائلات',
 			'ge.vitrine.file.intro' => 'كل سطر طالب اختارت عائلته صفًّا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الصف قادرًا على استقباله.',
-			'ge.vitrine.file.erreur' => 'تعذّرت قراءة قائمة الصفوف المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.vitrine.file.erreur' => 'تعذّرت قراءة قائمة الصفوف المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.',
 			'ge.vitrine.file.vide' => 'لا يوجد اختيار صف في الانتظار',
 			'ge.vitrine.file.videDetail' => 'حين تختار عائلة صفًّا في الواجهة يصل اختيارها إلى هنا.',
 			'ge.vitrine.file.placer' => 'تعيين',
@@ -55044,9 +55046,9 @@ extension on TraductionsAr {
 			'ge.codes.pas_dans_cette_classe' => 'هذا الطالب ليس في هذا الصف.',
 			'ge.codes.deja_parti' => 'هذا الطالب غادر بالفعل.',
 			'ge.codes.capacite_manquante' => 'ليست لديك صلاحية هذا الإجراء. اطلبه من الإدارة.',
-			'ge.codes.age_hors_bornes' => 'العمر المذكور غير ممكن.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.age_hors_bornes' => 'العمر المذكور غير ممكن.',
 			'ge.codes.autre_titulaire' => 'هذا الشخص مسؤول عن عائلة أخرى بالفعل.',
 			'ge.codes.classe_incompatible' => 'الصف لا يناسب هذا الطالب.',
 			'ge.codes.doublon_probable' => 'يوجد شخص مشابه جدًا بالفعل.',
@@ -55558,9 +55560,9 @@ extension on TraductionsAr {
 			'ge.eleves.vide' => 'لا طلاب في هذا العرض.',
 			'ge.eleves.videDetail' => 'يظهر الطلاب هنا بمجرد قبول الطلب.',
 			'ge.eleves.videRecherche' => 'لا طالب يطابق البحث.',
-			'ge.eleves.videRechercheDetail' => 'جرّب اسما آخر أو أزل مرشحا.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.videRechercheDetail' => 'جرّب اسما آخر أو أزل مرشحا.',
 			'ge.eleves.erreur' => 'تعذرت قراءة قائمة الطلاب. أعد المحاولة.',
 			'ge.eleves.effacerFiltres' => 'مسح المرشحات',
 			'ge.eleves.phases.accepteSansClasse' => 'بلا حلقة',
@@ -56072,9 +56074,9 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.lien.oncleTante' => 'عم أو عمة أو خال أو خالة',
 			'nomsDoubles.verif.lien.frereSoeur' => 'أخ أو أخت',
 			'vitrine.titre' => 'اختيار موعد',
-			'vitrine.publicGarcons' => 'أولاد',
 			_ => null,
 		} ?? switch (path) {
+			'vitrine.publicGarcons' => 'أولاد',
 			'vitrine.publicFilles' => 'بنات',
 			'vitrine.publicHommes' => 'رجال',
 			'vitrine.publicMixte' => 'فصل مختلط',
@@ -56586,9 +56588,9 @@ extension on TraductionsAr {
 			'avantSalle.cameraRefusee' => 'يرفض المتصفح الوصول إلى الكاميرا. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة. الميكروفون يعمل.',
 			'avantSalle.microTitre' => 'مستوى الميكروفون',
 			'avantSalle.microParlez' => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.',
-			'avantSalle.changerCamera' => 'تغيير الكاميرا',
 			_ => null,
 		} ?? switch (path) {
+			'avantSalle.changerCamera' => 'تغيير الكاميرا',
 			'avantSalle.changerMicro' => 'تغيير الميكروفون',
 			'avantSalle.cameraNumero' => ({required Object n}) => 'الكاميرا ⁨${n}⁩',
 			'avantSalle.microNumero' => ({required Object n}) => 'الميكروفون ⁨${n}⁩',

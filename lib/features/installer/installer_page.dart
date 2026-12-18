@@ -35,6 +35,7 @@ import '../../core/push/port_push.dart';
 import '../../core/push/reglages_push.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -492,11 +493,7 @@ class _EtapeNotifications extends ConsumerWidget {
 class LienInstallerApplication extends ConsumerWidget {
   /// Crée le lien. [ecartAvant] et [ecartApres] : l'espace autour, rendu
   /// seulement avec le lien.
-  const LienInstallerApplication({
-    this.ecartAvant,
-    this.ecartApres,
-    super.key,
-  });
+  const LienInstallerApplication({this.ecartAvant, this.ecartApres, super.key});
 
   /// L'espace au-dessus du lien, s'il est rendu.
   final Widget? ecartAvant;
@@ -537,7 +534,13 @@ class LienInstallerApplication extends ConsumerWidget {
           child: LienFleche(
             key: cle,
             icone: AppIcons.telecharger,
-            libelle: t.installer.lien,
+            // Une tablette (le cote court de l'ecran atteint le seuil de la
+            // tablette, `AppGabarit`) n'est pas un telephone.
+            libelle:
+                MediaQuery.sizeOf(context).shortestSide >=
+                    AppGabarit.seuilTablette
+                ? t.installer.lienTablette
+                : t.installer.lien,
             alignerEnDebut: true,
             onPress: () =>
                 unawaited(GoRouter.of(context).push<void>(Routes.installer)),

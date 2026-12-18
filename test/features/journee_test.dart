@@ -375,6 +375,8 @@ void main() {
     for (final (String nom, Size taille, Override lu)
         in <(String, Size, Override)>[
           ('07-enseignant-390-iphone', const Size(390, 844), appareil()),
+          // 1280 : un iPad a l'horizontale (Safari).
+          ('07-enseignant-1280-ipad', const Size(1280, 900), appareil()),
           (
             '08-enseignant-1440-ordinateur',
             const Size(1440, 900),

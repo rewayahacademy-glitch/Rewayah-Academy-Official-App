@@ -4541,6 +4541,9 @@ class Traductions$installer$fr {
 	/// fr: 'Installer l'application sur ce téléphone'
 	String get lien => 'Installer l\'application sur ce téléphone';
 
+	/// fr: 'Installer l'application sur cette tablette'
+	String get lienTablette => 'Installer l\'application sur cette tablette';
+
 	late final Traductions$installer$ios$fr ios = Traductions$installer$ios$fr.internal(_root);
 	late final Traductions$installer$iosAutre$fr iosAutre = Traductions$installer$iosAutre$fr.internal(_root);
 	late final Traductions$installer$menu$fr menu = Traductions$installer$menu$fr.internal(_root);
@@ -88953,6 +88956,7 @@ extension on Traductions {
 			'installer.refusee' => 'L\'installation n\'est pas faite. Vous pouvez la reprendre à tout moment par le menu de votre navigateur : « Installer l\'application ».',
 			'installer.ouverte' => 'Rewayah est installée sur ce téléphone : vous êtes dans l\'application.',
 			'installer.lien' => 'Installer l\'application sur ce téléphone',
+			'installer.lienTablette' => 'Installer l\'application sur cette tablette',
 			'installer.ios.phrase' => 'Sur iPhone et iPad, Rewayah s\'ajoute depuis Safari, en quatre gestes.',
 			'installer.ios.etape1' => '1. Touchez Partager',
 			'installer.ios.etape1Detail' => 'Le carré avec une flèche vers le haut, en bas de l\'écran. Sur un iPhone récent, il est dans le menu aux trois points, à côté de l\'adresse.',
@@ -89354,9 +89358,9 @@ extension on Traductions {
 			'calendrier.pauses.videTitre' => 'Aucune demande en attente',
 			'calendrier.pauses.videDetail' => 'Une demande au-delà du plafond apparaîtra ici.',
 			'calendrier.pauses.ligneDescription' => ({required Object mois, required Object n}) => 'Mois demandé : ${mois}. Mois déjà accordés : ${n}.',
-			'calendrier.pauses.repondreAvant' => ({required Object date}) => 'Répondre avant le ${date}',
 			_ => null,
 		} ?? switch (path) {
+			'calendrier.pauses.repondreAvant' => ({required Object date}) => 'Répondre avant le ${date}',
 			'calendrier.pauses.enRetard' => 'Délai dépassé',
 			'calendrier.pauses.accepter' => 'Accepter',
 			'calendrier.pauses.refuser' => 'Refuser',
@@ -89868,9 +89872,9 @@ extension on Traductions {
 			'whatsapp.lectureEchec' => 'Le numéro n\'a pas pu être lu. Réessayez dans un instant.',
 			'ge.vitrine.file.titre' => 'Classes choisies par les familles',
 			'ge.vitrine.file.intro' => 'Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l\'élève d\'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.',
-			'ge.vitrine.file.erreur' => 'La liste des classes choisies n\'a pas pu être lue. Rien n\'est placé. Réessayez dans un instant.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.vitrine.file.erreur' => 'La liste des classes choisies n\'a pas pu être lue. Rien n\'est placé. Réessayez dans un instant.',
 			'ge.vitrine.file.vide' => 'Aucun choix de classe en attente',
 			'ge.vitrine.file.videDetail' => 'Quand une famille choisit une classe dans la vitrine, son choix arrive ici.',
 			'ge.vitrine.file.placer' => 'Placer',
@@ -90382,9 +90386,9 @@ extension on Traductions {
 			'ge.codes.pas_dans_cette_classe' => 'Cet élève n\'est pas dans cette classe.',
 			'ge.codes.deja_parti' => 'Cet élève est déjà parti.',
 			'ge.codes.capacite_manquante' => 'Vous n\'avez pas le droit de faire ce geste. Demandez-le à la direction.',
-			'ge.codes.age_hors_bornes' => 'L\'âge indiqué n\'est pas possible.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.age_hors_bornes' => 'L\'âge indiqué n\'est pas possible.',
 			'ge.codes.autre_titulaire' => 'Cette personne est déjà titulaire d\'une autre famille.',
 			'ge.codes.classe_incompatible' => 'La classe ne convient pas à cet élève.',
 			'ge.codes.doublon_probable' => 'Une personne très semblable existe déjà.',
@@ -90896,9 +90900,9 @@ extension on Traductions {
 			'ge.eleves.vide' => 'Aucun élève dans cette vue.',
 			'ge.eleves.videDetail' => 'Les élèves apparaissent ici dès qu’une demande est acceptée.',
 			'ge.eleves.videRecherche' => 'Aucun élève ne correspond.',
-			'ge.eleves.videRechercheDetail' => 'Essayez un autre nom, ou retirez un filtre.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.videRechercheDetail' => 'Essayez un autre nom, ou retirez un filtre.',
 			'ge.eleves.erreur' => 'La liste des élèves n’a pas pu être lue. Réessayez.',
 			'ge.eleves.effacerFiltres' => 'Effacer les filtres',
 			'ge.eleves.phases.accepteSansClasse' => 'Sans classe',
@@ -91410,9 +91414,9 @@ extension on Traductions {
 			'nomsDoubles.verif.lien.oncleTante' => 'oncle ou tante',
 			'nomsDoubles.verif.lien.frereSoeur' => 'frère ou sœur',
 			'vitrine.titre' => 'Choisir un créneau',
-			'vitrine.publicGarcons' => 'Garçons',
 			_ => null,
 		} ?? switch (path) {
+			'vitrine.publicGarcons' => 'Garçons',
 			'vitrine.publicFilles' => 'Filles',
 			'vitrine.publicHommes' => 'Hommes',
 			'vitrine.publicMixte' => 'Classe mixte',
@@ -91924,9 +91928,9 @@ extension on Traductions {
 			'avantSalle.cameraRefusee' => 'Le navigateur refuse l\'accès à la caméra. Autorisez-la dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessayez. Le micro fonctionne.',
 			'avantSalle.microTitre' => 'Niveau de votre micro',
 			'avantSalle.microParlez' => 'Parlez : la barre bouge si votre micro vous entend.',
-			'avantSalle.changerCamera' => 'Changer de caméra',
 			_ => null,
 		} ?? switch (path) {
+			'avantSalle.changerCamera' => 'Changer de caméra',
 			'avantSalle.changerMicro' => 'Changer de micro',
 			'avantSalle.cameraNumero' => ({required Object n}) => 'Caméra ${n}',
 			'avantSalle.microNumero' => ({required Object n}) => 'Micro ${n}',

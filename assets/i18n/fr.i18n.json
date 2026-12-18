@@ -18608,6 +18608,7 @@
     "refusee": "L'installation n'est pas faite. Vous pouvez la reprendre à tout moment par le menu de votre navigateur\u00a0: « Installer l'application ».",
     "ouverte": "Rewayah est installée sur ce téléphone\u00a0: vous êtes dans l'application.",
     "lien": "Installer l'application sur ce téléphone",
+    "lienTablette": "Installer l'application sur cette tablette",
     "ios": {
       "phrase": "Sur iPhone et iPad, Rewayah s'ajoute depuis Safari, en quatre gestes.",
       "etape1": "1. Touchez Partager",
