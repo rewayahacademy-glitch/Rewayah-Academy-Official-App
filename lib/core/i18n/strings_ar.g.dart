@@ -53515,6 +53515,8 @@ extension on TraductionsAr {
 			'installer.ios.introuvable' => 'لا ترى «إضافة إلى الشاشة الرئيسية»؟ ربما الصفحة مفتوحة داخل تطبيق آخر: المس أيقونة Safari (البوصلة) أو «فتح في Safari»، ثم ابدأ من الخطوة 1.',
 			'installer.iosAutre.phrase' => 'على iPhone وiPad، تُثبَّت رواية من Safari. هذه الصفحة مفتوحة في مكان آخر (متصفح آخر، جيميل، واتساب…): افتحها في Safari.',
 			'installer.iosAutre.etape1' => '1. انسخ رابط هذه الصفحة',
+			_ => null,
+		} ?? switch (path) {
 			'installer.iosAutre.etape1Detail' => 'الزر أعلاه ينسخه لك.',
 			'installer.iosAutre.etape2' => '2. افتح Safari والصق الرابط',
 			'installer.iosAutre.etape2Detail' => 'المس شريط العنوان، والصق الرابط، ثم افتحه.',
@@ -53528,8 +53530,6 @@ extension on TraductionsAr {
 			'installer.menu.etape1Detail' => 'النقاط الثلاث، أعلى الشاشة أو أسفلها.',
 			'installer.menu.etape2' => '2. المس «تثبيت التطبيق»',
 			'installer.menu.etape2Detail' => 'أو «إضافة إلى الشاشة الرئيسية»، بحسب المتصفح.',
-			_ => null,
-		} ?? switch (path) {
 			'installer.menu.etape3' => '3. افتح رواية من أيقونتها',
 			'installer.menu.etape3Detail' => 'على الشاشة الرئيسية، كتطبيق. سيقترح عليك بعد ذلك تلقي الإشعارات.',
 			'installer.menu.integre' => 'هل الصفحة مفتوحة داخل تطبيق (جيميل، واتساب، إنستغرام)؟ افتحها أولًا في Chrome: القائمة، ثم «فتح في Chrome».',
@@ -53556,8 +53556,6 @@ extension on TraductionsAr {
 			'suiviPedagogique.etapeEnCours' => 'جارية',
 			'suiviPedagogique.etapeAVenir' => 'قادمة',
 			'suiviPedagogique.sourates' => 'سور الأساسيات المعتمدة',
-			_ => null,
-		} ?? switch (path) {
 			'suiviPedagogique.souratesDe' => ({required Object validees, required Object total}) => '⁨${validees}⁩ من ⁨${total}⁩',
 			'suiviPedagogique.revision' => 'المراجعة أسبوعيًا',
 			'suiviPedagogique.revisionHeures' => ({required Object heures}) => '⁨${heures}⁩ س',
@@ -54031,6 +54029,8 @@ extension on TraductionsAr {
 			'motifs.annulationEvaluation.parErreur' => 'تقييم مُجدوَل بالخطأ',
 			'motifs.changementNiveau.reussie' => 'تقييم ناجح',
 			'motifs.changementNiveau.stable' => 'وحدة متقنة وثابتة',
+			_ => null,
+		} ?? switch (path) {
 			'motifs.changementNiveau.enseignant' => 'قرار المعلّم',
 			'motifs.changementNiveau.reevaluation' => 'إعادة تقييم بطلب من الأسرة',
 			'motifs.changementNiveau.placement' => 'تصحيح مستوى الإسناد',
@@ -54044,8 +54044,6 @@ extension on TraductionsAr {
 			'motifs.derogation.direction' => 'موافقة الإدارة التعليمية',
 			'motifs.cloreException.stables' => 'المتطلبات السابقة ثابتة الآن',
 			'motifs.cloreException.classe' => 'الطالب في فصل مناسب',
-			_ => null,
-		} ?? switch (path) {
 			'motifs.cloreException.inutile' => 'لم يعد الاستثناء لازمًا',
 			'motifs.cloreException.parErreur' => 'استثناء وُضع بالخطأ',
 			'motifs.placement.debutant' => 'مبتدئ: المسار الأساسي',
@@ -54072,8 +54070,6 @@ extension on TraductionsAr {
 			'motifs.signalement.pedagogique.regularite' => 'سيصنع انتظام العمل في البيت الفارق.',
 			'motifs.signalement.pedagogique.echange' => 'يُقترح تواصل مع الأكاديمية.',
 			'motifs.signalement.presence.absences' => 'عدة غيابات حديثة: الانتظام يساعد على التقدم.',
-			_ => null,
-		} ?? switch (path) {
 			'motifs.signalement.presence.retards' => 'تأخر في الحضور في الحصص الأخيرة.',
 			'motifs.signalement.presence.prevenir' => 'نرجو إبلاغ الأكاديمية عند الغياب.',
 			'motifs.signalement.technique.son' => 'أعاق الصوت أو الاتصال الدرس.',
@@ -54547,6 +54543,8 @@ extension on TraductionsAr {
 			'whatsapp.modeles.raisons.rienNeManque' => 'لا ينقص الملف شيء.',
 			'whatsapp.modeles.raisons.horsDossier' => 'يُرسل هذا النموذج من الحصة أو الموعد، لا من الملف.',
 			'whatsapp.modeles.raisons.registreGroupesAbsent' => 'لا يوجد بعدُ رابط دعوة واتساب للأكاديمية محفوظ في التطبيق.',
+			_ => null,
+		} ?? switch (path) {
 			'whatsapp.modeles.raisons.dejaEnClasse' => 'للطالب فصل بالفعل.',
 			'whatsapp.modeles.raisons.champInconnu' => 'تنقص معلومة لملء هذا النموذج.',
 			'whatsapp.modeles.langues.fr' => 'الفرنسية',
@@ -54560,8 +54558,6 @@ extension on TraductionsAr {
 			'ge.vitrine.file.intro' => 'كل سطر طالب اختارت عائلته صفًّا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الصف قادرًا على استقباله.',
 			'ge.vitrine.file.erreur' => 'تعذّرت قراءة قائمة الصفوف المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.',
 			'ge.vitrine.file.vide' => 'لا يوجد اختيار صف في الانتظار',
-			_ => null,
-		} ?? switch (path) {
 			'ge.vitrine.file.videDetail' => 'حين تختار عائلة صفًّا في الواجهة يصل اختيارها إلى هنا.',
 			'ge.vitrine.file.placer' => 'تعيين',
 			'ge.vitrine.file.placerPour' => ({required Object prenom, required Object classe}) => 'تعيين ⁨${prenom}⁩ في ⁨${classe}⁩',
@@ -54588,8 +54584,6 @@ extension on TraductionsAr {
 			'ge.vitrine.apercu.aucune' => 'لا يوجد موعد منشور لهذا الطالب: ترى عائلته «المواعيد تُفتح قريبًا» ويمكنها طلب موعد من اختيارها.',
 			'ge.vitrine.apercu.personnalise' => 'ويمكن لعائلته أيضًا طلب موعد من اختيارها.',
 			'ge.vitrine.apercu.place' => 'مقعد ينتظركم',
-			_ => null,
-		} ?? switch (path) {
 			'ge.vitrine.apercu.ouvreBientot' => 'يُفتح قريبًا',
 			'ge.vitrine.apercu.enFormation' => 'قيد التكوين',
 			'ge.vitrine.apercu.conseillee' => 'مقترحة',
@@ -55063,6 +55057,8 @@ extension on TraductionsAr {
 			'ge.codes.aucun_place' => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.',
 			'ge.codes.eleve_non_officiel' => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو غادر: اقبلوا تسجيله أولًا.',
 			'ge.codes.classe_fermee' => 'هذه الحلقة مغلقة: اختاروا حلقة أخرى.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.classe_pleine' => 'هذه الحلقة ممتلئة: اختاروا حلقة أخرى، أو أخلوا مقعدًا.',
 			'ge.codes.deja_en_classe' => 'هذا الطالب في حلقة بالفعل: أخرجوه منها أولًا، أو انقلوه.',
 			'ge.codes.type_incompatible' => 'هذه الحلقة لا تناسب هذه الفئة: اختاروا حلقة للأطفال أو للبالغين بحسب الطالب.',
@@ -55076,8 +55072,6 @@ extension on TraductionsAr {
 			'ge.codes.capacite_manquante' => 'ليست لديك صلاحية هذا الإجراء. اطلبه من الإدارة.',
 			'ge.codes.age_hors_bornes' => 'العمر المذكور غير ممكن.',
 			'ge.codes.autre_titulaire' => 'هذا الشخص مسؤول عن عائلة أخرى بالفعل.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.classe_incompatible' => 'الصف لا يناسب هذا الطالب.',
 			'ge.codes.doublon_probable' => 'يوجد شخص مشابه جدًا بالفعل.',
 			'ge.codes.foyer_sans_titulaire' => 'ليس لهذه العائلة مسؤول.',
@@ -55104,8 +55098,6 @@ extension on TraductionsAr {
 			'ge.codes.seance_en_cours' => 'هناك حصة جارية لهذا الشخص: انتظروا حتى تنتهي ثم أعيدوا المحاولة.',
 			'ge.codes.est_tuteur' => 'هذا الشخص هو بالفعل وليّ أمر عائلته.',
 			'ge.codes.titulaire_sans_adresse' => 'ليس لصاحب حساب هذه العائلة عنوان بريد إلكتروني مسجَّل.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.non_auteur' => 'لا يسحب الملاحظة إلا كاتبها.',
 			'ge.codes.genre_classe_a_regler' => 'لم يُحدَّد جنس هذه الحلقة بعد: حدّدوه في بطاقة الحلقة ثم أعيدوا المحاولة.',
 			'ge.codes.genre_eleve_inconnu' => 'جنس الطالب غير معروف: صحّحوه عبر «تصحيح الحساب» ثم أعيدوا المحاولة.',
@@ -55579,6 +55571,8 @@ extension on TraductionsAr {
 			'ge.eleves.plusSignaux' => ({required Object n}) => '⁨${n}⁩ أخرى',
 			'ge.eleves.depart' => ({required Object date}) => 'المغادرة في ⁨${date}⁩',
 			'ge.eleves.ouvrir' => ({required Object nom}) => 'فتح ملف ⁨${nom}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'عائلة ⁨${nom}⁩ · ⁨${n}⁩',
 			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'فتح عائلة ⁨${nom}⁩، عدد الأفراد: ⁨${n}⁩',
 			'ge.eleves.familleNom' => ({required Object nom}) => 'عائلة ⁨${nom}⁩',
@@ -55592,8 +55586,6 @@ extension on TraductionsAr {
 			'ge.eleves.videRecherche' => 'لا طالب يطابق البحث.',
 			'ge.eleves.videRechercheDetail' => 'جرّب اسما آخر أو أزل مرشحا.',
 			'ge.eleves.erreur' => 'تعذرت قراءة قائمة الطلاب. أعد المحاولة.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.effacerFiltres' => 'مسح المرشحات',
 			'ge.eleves.phases.accepteSansClasse' => 'بلا حلقة',
 			'ge.eleves.phases.enClasse' => 'في حلقة',
@@ -55620,8 +55612,6 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.famille.fratrie' => 'الإخوة والأخوات',
 			'ge.eleves.dossier.famille.aucunAutre' => 'لا يوجد طفل آخر في هذه العائلة.',
 			'ge.eleves.dossier.famille.ouvrirEleve' => ({required Object prenom}) => 'فتح ملف ⁨${prenom}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.manque.titre' => 'ما ينقص',
 			'ge.eleves.dossier.manque.photo' => 'صورة الطفل ناقصة.',
 			'ge.eleves.dossier.manque.dossier' => 'ملف التسجيل لم يكتمل.',
@@ -56095,6 +56085,8 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.dossier.corriger' => 'تصحيح الاسم',
 			'nomsDoubles.verif.dossier.confirmer' => 'تأكيد الاسم',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'تصحيح الاسم',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.phrase' => 'تحققوا من الكتابة مع العائلة. أبقوا الاسم كما هو لتأكيده، أو غيّروه. لا يُصحَّح شيء دون سبب منكم.',
 			'nomsDoubles.verif.dossier.prenom' => 'الاسم الأول',
 			'nomsDoubles.verif.dossier.nom' => 'اسم العائلة',
@@ -56108,8 +56100,6 @@ extension on TraductionsAr {
 			'vitrine.titre' => 'اختيار موعد',
 			'vitrine.publicGarcons' => 'أولاد',
 			'vitrine.publicFilles' => 'بنات',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.publicHommes' => 'رجال',
 			'vitrine.publicMixte' => 'فصل مختلط',
 			'vitrine.classeOuverte' => 'فصل مفتوح مع معلّمه',
@@ -56136,8 +56126,6 @@ extension on TraductionsAr {
 			'vitrine.langues.poular' => 'الفولانية',
 			'vitrine.langues.francais' => 'الفرنسية',
 			'vitrine.langues.english' => 'الإنجليزية',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.langues.man' => 'المالينكية',
 			'vitrine.langues.ar' => 'العربية',
 			'vitrine.langues.pt' => 'البرتغالية',
@@ -56611,6 +56599,8 @@ extension on TraductionsAr {
 			'avantSalle.rejoindre' => 'الانضمام إلى القاعة',
 			'avantSalle.horsLigne' => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.',
 			'avantSalle.revenirAvant' => 'هذا الدرس غير مفتوح لك بعد. عُد قبل موعد الدرس بعشرين دقيقة على الأكثر لتجربة الكاميرا والميكروفون؛ وتُفتح القاعة قبل موعدها بخمس دقائق.',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.essaiTitre' => 'الكاميرا والميكروفون',
 			'avantSalle.essaiRien' => 'تبقى التجربة على هذا الجهاز. قد يطلب منك المتصفح إذن الوصول إلى الكاميرا والميكروفون: وافق عليه.',
 			'avantSalle.essayer' => 'تجربة الكاميرا والميكروفون',
@@ -56624,8 +56614,6 @@ extension on TraductionsAr {
 			'avantSalle.microParlez' => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.',
 			'avantSalle.changerCamera' => 'تغيير الكاميرا',
 			'avantSalle.changerMicro' => 'تغيير الميكروفون',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.cameraNumero' => ({required Object n}) => 'الكاميرا ⁨${n}⁩',
 			'avantSalle.microNumero' => ({required Object n}) => 'الميكروفون ⁨${n}⁩',
 			'avantSalle.arreter' => 'إيقاف التجربة',
@@ -56652,8 +56640,6 @@ extension on TraductionsAr {
 			'avantSalle.conseils.lumiere' => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.',
 			'avantSalle.conseils.batterie' => 'صِل جهازك بالشاحن، أو تحقق من بطاريته، قبل بدء الدرس.',
 			'avantSalle.conseils.page' => 'افتح صفحتك قبل الموعد: فيبدأ الدرس أسرع.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.conseils.chaqueJour' => 'المراجعة القليلة كل يوم أنفع من المراجعة الطويلة مرة واحدة.',
 			'avantSalle.conseils.voixHaute' => 'تلاوة ما تراجعه بصوت مسموع تساعد على حفظه.',
 			'avantSalle.conseils.deMemoire' => 'التسميع من الحفظ دون النظر يثبّت المحفوظ أكثر من إعادة القراءة.',

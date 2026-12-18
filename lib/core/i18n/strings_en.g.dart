@@ -52785,6 +52785,8 @@ extension on TraductionsEn {
 			'calendrier.dates.refus.retraitConflits' => 'The closure is not removed: sessions set aside cannot be restored. Read the list, then free the teacher or confirm abandoning these sessions.',
 			'calendrier.dates.refus.raccourcissementConflits' => 'The closure is not changed: sessions set aside could not be restored. Remove the whole closure or free the teacher.',
 			'calendrier.dates.refus.datesInvalides' => 'The last day must come after the first, within a year.',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.dates.refus.porteeInvalide' => 'Choose the age group or class concerned.',
 			'calendrier.dates.refus.evenementInvalide' => 'The title is missing or the kind of date is unreadable. Check them, then try again.',
 			'calendrier.dates.refus.introuvable' => 'This date no longer exists. Reload the list.',
@@ -52798,8 +52800,6 @@ extension on TraductionsEn {
 			'calendrier.pauses.ligneDescription' => ({required Object mois, required Object n}) => 'Month requested: ${mois}. Months already granted: ${n}.',
 			'calendrier.pauses.repondreAvant' => ({required Object date}) => 'Reply before ${date}',
 			'calendrier.pauses.enRetard' => 'Deadline passed',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.pauses.accepter' => 'Accept',
 			'calendrier.pauses.refuser' => 'Refuse',
 			'calendrier.pauses.refusTitre' => 'Reply to the request',
@@ -52826,8 +52826,6 @@ extension on TraductionsEn {
 			'calendrier.pauses.exceptionEleve' => ({required Object nom}) => 'Student: ${nom}',
 			'calendrier.pauses.exceptionChanger' => 'Choose another student',
 			'calendrier.pauses.exceptionMotif' => 'Reason',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.pauses.exceptionDuree' => ({required Object mois}) => 'It lasts ${mois} months at most; beyond that, you grant a new break.',
 			'calendrier.pauses.exceptionMotifAide' => 'One word is enough (illness, interruption). No health details.',
 			'calendrier.pauses.exceptionFin' => 'Last day of the break',
@@ -53301,6 +53299,8 @@ extension on TraductionsEn {
 			'whatsapp.modeles.raisons.rienNeManque' => 'Nothing is missing from the file.',
 			'whatsapp.modeles.raisons.horsDossier' => 'This template starts from the session or the schedule, not from the file.',
 			'whatsapp.modeles.raisons.registreGroupesAbsent' => 'No academy WhatsApp invitation link is saved in the app yet.',
+			_ => null,
+		} ?? switch (path) {
 			'whatsapp.modeles.raisons.dejaEnClasse' => 'The student already has a class.',
 			'whatsapp.modeles.raisons.champInconnu' => 'Some information is missing to fill in this template.',
 			'whatsapp.modeles.langues.fr' => 'French',
@@ -53314,8 +53314,6 @@ extension on TraductionsEn {
 			'ge.vitrine.file.intro' => 'Each line is a student whose family chose a class in the showcase. Placing the student in one click puts them in that class; the server refuses if the class can no longer take them.',
 			'ge.vitrine.file.erreur' => 'The list of chosen classes could not be read. Nothing is placed. Try again in a moment.',
 			'ge.vitrine.file.vide' => 'No class choice waiting',
-			_ => null,
-		} ?? switch (path) {
 			'ge.vitrine.file.videDetail' => 'When a family chooses a class in the showcase, the choice arrives here.',
 			'ge.vitrine.file.placer' => 'Place',
 			'ge.vitrine.file.placerPour' => ({required Object prenom, required Object classe}) => 'Place ${prenom} in ${classe}',
@@ -53342,8 +53340,6 @@ extension on TraductionsEn {
 			'ge.vitrine.apercu.aucune' => 'No time slot is published for this student: their family sees "Time slots opening soon" and can ask for a slot of their choice.',
 			'ge.vitrine.apercu.personnalise' => 'Their family can also ask for a slot of their choice.',
 			'ge.vitrine.apercu.place' => 'A place is waiting for you',
-			_ => null,
-		} ?? switch (path) {
 			'ge.vitrine.apercu.ouvreBientot' => 'Opening soon',
 			'ge.vitrine.apercu.enFormation' => 'Forming',
 			'ge.vitrine.apercu.conseillee' => 'Recommended',
@@ -53817,6 +53813,8 @@ extension on TraductionsEn {
 			'ge.codes.aucun_place' => 'Nobody could be placed. Read the reason on each line.',
 			'ge.codes.eleve_non_officiel' => 'This student is not in the official roll, or has left: accept their registration first.',
 			'ge.codes.classe_fermee' => 'This class is closed: choose another class.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.classe_pleine' => 'This class is full: choose another class, or free a place.',
 			'ge.codes.deja_en_classe' => 'This student is already in a class: remove them from it first, or transfer them.',
 			'ge.codes.type_incompatible' => 'This class is not made for this audience: choose a class of children or of adults, to match the student.',
@@ -53830,8 +53828,6 @@ extension on TraductionsEn {
 			'ge.codes.capacite_manquante' => 'You are not allowed to do this. Ask the management.',
 			'ge.codes.age_hors_bornes' => 'The age given is not possible.',
 			'ge.codes.autre_titulaire' => 'This person already heads another family.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.classe_incompatible' => 'The class does not suit this student.',
 			'ge.codes.doublon_probable' => 'A very similar person already exists.',
 			'ge.codes.foyer_sans_titulaire' => 'This family has no head.',
@@ -53858,8 +53854,6 @@ extension on TraductionsEn {
 			'ge.codes.seance_en_cours' => 'A session of this person is in progress: wait until it ends, then try again.',
 			'ge.codes.est_tuteur' => 'This person is already their family\'s guardian.',
 			'ge.codes.titulaire_sans_adresse' => 'This family\'s account holder has no e-mail address on file.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.non_auteur' => 'Only the author of a note can remove it.',
 			'ge.codes.genre_classe_a_regler' => 'This class\'s gender is not set yet: set it in the class record, then try again.',
 			'ge.codes.genre_eleve_inconnu' => 'The student\'s gender is not known: correct it with “Correct the account”, then try again.',
@@ -54333,6 +54327,8 @@ extension on TraductionsEn {
 			'ge.eleves.plusSignaux' => ({required Object n}) => '${n} more',
 			'ge.eleves.depart' => ({required Object date}) => 'Leaves on ${date}',
 			'ge.eleves.ouvrir' => ({required Object nom}) => 'Open the file of ${nom}',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'Family ${nom} · ${n}',
 			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'Open the family ${nom}, ${n} members',
 			'ge.eleves.familleNom' => ({required Object nom}) => '${nom} family',
@@ -54346,8 +54342,6 @@ extension on TraductionsEn {
 			'ge.eleves.videRecherche' => 'No student matches.',
 			'ge.eleves.videRechercheDetail' => 'Try another name, or remove a filter.',
 			'ge.eleves.erreur' => 'The student list could not be read. Try again.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.effacerFiltres' => 'Clear the filters',
 			'ge.eleves.phases.accepteSansClasse' => 'No class',
 			'ge.eleves.phases.enClasse' => 'In a class',
@@ -54374,8 +54368,6 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.famille.fratrie' => 'Brothers and sisters',
 			'ge.eleves.dossier.famille.aucunAutre' => 'No other child in this family.',
 			'ge.eleves.dossier.famille.ouvrirEleve' => ({required Object prenom}) => 'Open ${prenom}\'s file',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.manque.titre' => 'What is missing',
 			'ge.eleves.dossier.manque.photo' => 'The child\'s photo is missing.',
 			'ge.eleves.dossier.manque.dossier' => 'The registration file is not finished.',
@@ -54849,6 +54841,8 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.dossier.corriger' => 'Correct the name',
 			'nomsDoubles.verif.dossier.confirmer' => 'Confirm the name',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'Correct the name',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.phrase' => 'Check the spelling with the family. Keep the name as it is to confirm it, or change it. Nothing is corrected without your reason.',
 			'nomsDoubles.verif.dossier.prenom' => 'First name',
 			'nomsDoubles.verif.dossier.nom' => 'Family name',
@@ -54862,8 +54856,6 @@ extension on TraductionsEn {
 			'vitrine.titre' => 'Choose a slot',
 			'vitrine.publicGarcons' => 'Boys',
 			'vitrine.publicFilles' => 'Girls',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.publicHommes' => 'Men',
 			'vitrine.publicMixte' => 'Mixed class',
 			'vitrine.classeOuverte' => 'Open class, with its teacher',
@@ -54890,8 +54882,6 @@ extension on TraductionsEn {
 			'vitrine.langues.poular' => 'Fula',
 			'vitrine.langues.francais' => 'French',
 			'vitrine.langues.english' => 'English',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.langues.man' => 'Malinke',
 			'vitrine.langues.ar' => 'Arabic',
 			'vitrine.langues.pt' => 'Portuguese',
@@ -55365,6 +55355,8 @@ extension on TraductionsEn {
 			'avantSalle.rejoindre' => 'Join the room',
 			'avantSalle.horsLigne' => 'You are offline. The room cannot open on this device until the connection is back.',
 			'avantSalle.revenirAvant' => 'This class is not open to you yet. Come back any time from 20 minutes before the class time to test your camera and microphone; the room opens 5 minutes before.',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.essaiTitre' => 'Your camera and microphone',
 			'avantSalle.essaiRien' => 'The test stays on this device. Your browser may ask for access to the camera and microphone: accept.',
 			'avantSalle.essayer' => 'Test my camera and microphone',
@@ -55378,8 +55370,6 @@ extension on TraductionsEn {
 			'avantSalle.microParlez' => 'Speak: the bar moves if your microphone hears you.',
 			'avantSalle.changerCamera' => 'Change camera',
 			'avantSalle.changerMicro' => 'Change microphone',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.cameraNumero' => ({required Object n}) => 'Camera ${n}',
 			'avantSalle.microNumero' => ({required Object n}) => 'Microphone ${n}',
 			'avantSalle.arreter' => 'Stop the test',
@@ -55406,8 +55396,6 @@ extension on TraductionsEn {
 			'avantSalle.conseils.lumiere' => 'Put the light in front of you, not behind: the teacher sees your face.',
 			'avantSalle.conseils.batterie' => 'Plug in your device, or check its battery, before the class starts.',
 			'avantSalle.conseils.page' => 'Open your page before the time: the class starts sooner.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.conseils.chaqueJour' => 'Revising a little every day helps more than revising for a long time all at once.',
 			'avantSalle.conseils.voixHaute' => 'Reciting aloud what you revise helps you remember it.',
 			'avantSalle.conseils.deMemoire' => 'Reciting from memory, without looking, helps you remember better than rereading.',
