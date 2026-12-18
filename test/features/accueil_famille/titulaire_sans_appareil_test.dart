@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/push/port_push.dart' show EtatInstallation;
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
@@ -32,6 +33,7 @@ import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
 import 'package:rewayah_academy/features/accueil_famille/bandeau_blocage.dart';
 import 'package:rewayah_academy/features/accueil_famille/feuille_autre_appareil.dart';
+import 'package:rewayah_academy/features/installer/installer_page.dart';
 
 import '../../capture/outil_capture.dart'
     show
@@ -47,6 +49,7 @@ import '../../support/demo/adulte_demo.dart';
 import '../../support/harnais.dart';
 import '../accueil_adulte/support_accueil_adulte_route.dart'
     show Valeur, accueilDemo, surchargesAccueilAdulte;
+import '../installer/fausse_installation.dart';
 
 /// Le profil eleve du titulaire : l'identifiant de son propre compte.
 const String _titulaireId = 'p-guardian';
@@ -81,6 +84,9 @@ Future<GoRouter> _monter(
   ThemeMode theme = ThemeMode.light,
   String depart = Routes.tuteurAccueil,
   UsageTitulaire usage = UsageTitulaire.famille,
+  // H14-C : l'appareil simule (par defaut, celui des tests : aucun lien
+  // d'installation).
+  List<Override> surcharges = const <Override>[],
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -115,6 +121,7 @@ Future<GoRouter> _monter(
             ],
           ),
         ),
+        ...surcharges,
       ],
       child: TranslationProvider(
         child: RepaintBoundary(
@@ -245,6 +252,92 @@ void main() {
       await _choisir(tester, 'Aaron');
       expect(find.byType(BandeauBlocage), findsNothing);
       expect(_lien, findsOneWidget);
+    });
+  });
+
+  // H14-C (directeur, 18/12/2026 : « sans oublier les élèves/famille ») : le
+  // lien « Installer l'application sur ce téléphone », fixe avec la rangee,
+  // sous « Utiliser un autre appareil » ; cache dans l'application installee.
+  group('H14-C : le lien d installation sur l accueil de la famille', () {
+    Finder lienInstaller() => find.byKey(LienInstallerApplication.cle);
+
+    testWidgets('iPhone dans Safari : sous « Utiliser un autre appareil », '
+        'avant le contenu ; il mene a /installer', (WidgetTester tester) async {
+      final GoRouter routeur = await _monter(
+        tester,
+        surcharges: <Override>[appareil()],
+      );
+      expect(lienInstaller(), findsOneWidget);
+      expect(
+        tester.getTopLeft(lienInstaller()).dy,
+        greaterThan(tester.getBottomLeft(_lien).dy - 1),
+      );
+      expect(
+        tester.getTopLeft(lienInstaller()).dy,
+        lessThan(tester.getTopLeft(find.byKey(AccueilFamillePage.corpsKey)).dy),
+      );
+      await tester.tap(lienInstaller());
+      await stabiliser(tester);
+      expect(lieu(routeur), Routes.installer);
+      expect(find.byType(InstallerPage), findsOneWidget);
+    });
+
+    testWidgets('le profil d un enfant en alerte : l alerte reste en tete, '
+        'le lien s efface comme « Utiliser un autre appareil »', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, surcharges: <Override>[appareil()]);
+      await _choisir(tester, 'Zoe');
+      expect(find.byType(BandeauBlocage), findsOneWidget);
+      expect(lienInstaller(), findsNothing);
+      await _choisir(tester, 'Aaron');
+      expect(lienInstaller(), findsOneWidget);
+    });
+
+    testWidgets('ouverte depuis l ecran d accueil, ou sur ordinateur : rien', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        surcharges: <Override>[appareil(lu: EtatInstallation.ouverte)],
+      );
+      expect(_lien, findsOneWidget);
+      expect(lienInstaller(), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await _monter(
+        tester,
+        taille: const Size(1440, 900),
+        surcharges: <Override>[
+          appareil(lu: EtatInstallation.proposable, mobile: false),
+        ],
+      );
+      expect(_lien, findsOneWidget);
+      expect(lienInstaller(), findsNothing);
+    });
+  });
+
+  // H14-C, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/h14-liens
+  // flutter test --no-pub
+  //   test/features/accueil_famille/titulaire_sans_appareil_test.dart
+  //   --plain-name 'captures H14-C'
+  group('captures H14-C', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    testWidgets('famille 390 iPhone', (WidgetTester tester) async {
+      await _monter(tester, surcharges: <Override>[appareil()]);
+      await capturerVue(tester, '05-famille-390-iphone');
+      await tester.pumpWidget(const SizedBox());
+    });
+    testWidgets('famille 1440 ordinateur', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        taille: const Size(1440, 900),
+        surcharges: <Override>[
+          appareil(lu: EtatInstallation.proposable, mobile: false),
+        ],
+      );
+      await capturerVue(tester, '06-famille-1440-ordinateur');
+      await tester.pumpWidget(const SizedBox());
     });
   });
 

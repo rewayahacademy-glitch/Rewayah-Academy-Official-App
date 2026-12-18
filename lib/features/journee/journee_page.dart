@@ -119,6 +119,7 @@ import '../bienvenue_enseignant/carte_bienvenue_equipe.dart';
 import '../com_communaute/entree_communaute.dart';
 import '../fiche_groupe/preparation_seance.dart'
     show PreparationSeance, preparationSeanceProvider;
+import '../installer/installer_page.dart' show LienInstallerApplication;
 import '../remplacements/remplacements_page.dart' show titreRemplacementUrgent;
 import '../revenus_enseignant/entree_revenus.dart';
 import '../tc_espace_groupe/carte_session.dart' show EmplacementEntreeVue;
@@ -256,6 +257,11 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
             // a rejoindre l'equipe, avec « Accepter » et « Refuser ». Rien sans
             // invitation en attente.
             const BandeauInvitationEquipe(),
+            // H14-C (directeur, 18/12/2026 : « une grande promesse est
+            // construite autour… comme les remplacements ») : une ligne
+            // discrète, rendue seulement sur un téléphone où l'application
+            // n'est pas installée ; les alertes urgentes restent au-dessus.
+            const LienInstallerApplication(ecartApres: Ecart.vSm),
             _Corps(maintenant: maintenant),
           ],
         ),

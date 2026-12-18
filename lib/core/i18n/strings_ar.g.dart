@@ -2378,6 +2378,7 @@ class _Traductions$installer$ar extends Traductions$installer$fr {
 	@override String get installee => 'تم: رواية على شاشتك الرئيسية. افتحها من أيقونتها.';
 	@override String get refusee => 'لم يتم التثبيت. يمكنك إعادته في أي وقت من قائمة متصفحك: «تثبيت التطبيق».';
 	@override String get ouverte => 'رواية مثبّتة على هذا الهاتف: أنت داخل التطبيق.';
+	@override String get lien => 'ثبّت التطبيق على هذا الهاتف';
 	@override late final _Traductions$installer$ios$ar ios = _Traductions$installer$ios$ar._(_root);
 	@override late final _Traductions$installer$iosAutre$ar iosAutre = _Traductions$installer$iosAutre$ar._(_root);
 	@override late final _Traductions$installer$menu$ar menu = _Traductions$installer$menu$ar._(_root);
@@ -53477,6 +53478,7 @@ extension on TraductionsAr {
 			'installer.installee' => 'تم: رواية على شاشتك الرئيسية. افتحها من أيقونتها.',
 			'installer.refusee' => 'لم يتم التثبيت. يمكنك إعادته في أي وقت من قائمة متصفحك: «تثبيت التطبيق».',
 			'installer.ouverte' => 'رواية مثبّتة على هذا الهاتف: أنت داخل التطبيق.',
+			'installer.lien' => 'ثبّت التطبيق على هذا الهاتف',
 			'installer.ios.phrase' => 'على iPhone وiPad، تُضاف رواية من Safari في أربع خطوات.',
 			'installer.ios.etape1' => '1. المس «مشاركة»',
 			'installer.ios.etape1Detail' => 'المربع مع سهم إلى الأعلى، أسفل الشاشة. في iPhone حديث، تجده في قائمة النقاط الثلاث بجانب العنوان.',
@@ -53501,9 +53503,9 @@ extension on TraductionsAr {
 			'installer.menu.etape1' => '1. افتح قائمة المتصفح',
 			'installer.menu.etape1Detail' => 'النقاط الثلاث، أعلى الشاشة أو أسفلها.',
 			'installer.menu.etape2' => '2. المس «تثبيت التطبيق»',
-			'installer.menu.etape2Detail' => 'أو «إضافة إلى الشاشة الرئيسية»، بحسب المتصفح.',
 			_ => null,
 		} ?? switch (path) {
+			'installer.menu.etape2Detail' => 'أو «إضافة إلى الشاشة الرئيسية»، بحسب المتصفح.',
 			'installer.menu.etape3' => '3. افتح رواية من أيقونتها',
 			'installer.menu.etape3Detail' => 'على الشاشة الرئيسية، كتطبيق. سيقترح عليك بعد ذلك تلقي الإشعارات.',
 			'installer.menu.integre' => 'هل الصفحة مفتوحة داخل تطبيق (Gmail، WhatsApp، Instagram)؟ افتحها أولًا في Chrome: القائمة، ثم «فتح في Chrome».',
@@ -54015,9 +54017,9 @@ extension on TraductionsAr {
 			'motifs.derogation.enseignant' => 'قرار المعلّم',
 			'motifs.derogation.direction' => 'موافقة الإدارة التعليمية',
 			'motifs.cloreException.stables' => 'المتطلبات السابقة ثابتة الآن',
-			'motifs.cloreException.classe' => 'الطالب في فصل مناسب',
 			_ => null,
 		} ?? switch (path) {
+			'motifs.cloreException.classe' => 'الطالب في فصل مناسب',
 			'motifs.cloreException.inutile' => 'لم يعد الاستثناء لازمًا',
 			'motifs.cloreException.parErreur' => 'استثناء وُضع بالخطأ',
 			'motifs.placement.debutant' => 'مبتدئ: المسار الأساسي',
@@ -54529,9 +54531,9 @@ extension on TraductionsAr {
 			'ge.vitrine.file.titre' => 'الصفوف التي اختارتها العائلات',
 			'ge.vitrine.file.intro' => 'كل سطر طالب اختارت عائلته صفًّا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الصف قادرًا على استقباله.',
 			'ge.vitrine.file.erreur' => 'تعذّرت قراءة قائمة الصفوف المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.',
-			'ge.vitrine.file.vide' => 'لا يوجد اختيار صف في الانتظار',
 			_ => null,
 		} ?? switch (path) {
+			'ge.vitrine.file.vide' => 'لا يوجد اختيار صف في الانتظار',
 			'ge.vitrine.file.videDetail' => 'حين تختار عائلة صفًّا في الواجهة يصل اختيارها إلى هنا.',
 			'ge.vitrine.file.placer' => 'تعيين',
 			'ge.vitrine.file.placerPour' => ({required Object prenom, required Object classe}) => 'تعيين ⁨${prenom}⁩ في ⁨${classe}⁩',
@@ -55043,9 +55045,9 @@ extension on TraductionsAr {
 			'ge.codes.deja_parti' => 'هذا الطالب غادر بالفعل.',
 			'ge.codes.capacite_manquante' => 'ليست لديك صلاحية هذا الإجراء. اطلبه من الإدارة.',
 			'ge.codes.age_hors_bornes' => 'العمر المذكور غير ممكن.',
-			'ge.codes.autre_titulaire' => 'هذا الشخص مسؤول عن عائلة أخرى بالفعل.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.autre_titulaire' => 'هذا الشخص مسؤول عن عائلة أخرى بالفعل.',
 			'ge.codes.classe_incompatible' => 'الصف لا يناسب هذا الطالب.',
 			'ge.codes.doublon_probable' => 'يوجد شخص مشابه جدًا بالفعل.',
 			'ge.codes.foyer_sans_titulaire' => 'ليس لهذه العائلة مسؤول.',
@@ -55557,9 +55559,9 @@ extension on TraductionsAr {
 			'ge.eleves.videDetail' => 'يظهر الطلاب هنا بمجرد قبول الطلب.',
 			'ge.eleves.videRecherche' => 'لا طالب يطابق البحث.',
 			'ge.eleves.videRechercheDetail' => 'جرّب اسما آخر أو أزل مرشحا.',
-			'ge.eleves.erreur' => 'تعذرت قراءة قائمة الطلاب. أعد المحاولة.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.erreur' => 'تعذرت قراءة قائمة الطلاب. أعد المحاولة.',
 			'ge.eleves.effacerFiltres' => 'مسح المرشحات',
 			'ge.eleves.phases.accepteSansClasse' => 'بلا حلقة',
 			'ge.eleves.phases.enClasse' => 'في حلقة',
@@ -56071,9 +56073,9 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.lien.frereSoeur' => 'أخ أو أخت',
 			'vitrine.titre' => 'اختيار موعد',
 			'vitrine.publicGarcons' => 'أولاد',
-			'vitrine.publicFilles' => 'بنات',
 			_ => null,
 		} ?? switch (path) {
+			'vitrine.publicFilles' => 'بنات',
 			'vitrine.publicHommes' => 'رجال',
 			'vitrine.publicMixte' => 'فصل مختلط',
 			'vitrine.classeOuverte' => 'فصل مفتوح مع معلّمه',
@@ -56585,9 +56587,9 @@ extension on TraductionsAr {
 			'avantSalle.microTitre' => 'مستوى الميكروفون',
 			'avantSalle.microParlez' => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.',
 			'avantSalle.changerCamera' => 'تغيير الكاميرا',
-			'avantSalle.changerMicro' => 'تغيير الميكروفون',
 			_ => null,
 		} ?? switch (path) {
+			'avantSalle.changerMicro' => 'تغيير الميكروفون',
 			'avantSalle.cameraNumero' => ({required Object n}) => 'الكاميرا ⁨${n}⁩',
 			'avantSalle.microNumero' => ({required Object n}) => 'الميكروفون ⁨${n}⁩',
 			'avantSalle.arreter' => 'إيقاف التجربة',

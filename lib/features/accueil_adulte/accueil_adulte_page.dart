@@ -78,6 +78,7 @@ import '../accueil_famille/carte_choisir_classe.dart';
 import '../accueil_famille/carte_entree_espace.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
+import '../installer/installer_page.dart' show LienInstallerApplication;
 import '../parcours_offres/libelles_parcours.dart' show detailEtape, titreEtape;
 import '../tc_espace_groupe/emplacements_groupe.dart';
 import '../tc_espace_groupe/espace_groupe_page.dart'
@@ -331,6 +332,10 @@ class _AvecSuiviAttente extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
       const CarteSuiviAttente(chemins: CheminsAttente.adulte),
+      // H14-C (directeur, 18/12/2026 : « sans oublier les élèves/famille ») :
+      // une ligne discrète sous la salutation, rendue seulement sur un
+      // téléphone où l'application n'est pas installée.
+      const LienInstallerApplication(ecartApres: Ecart.vSm),
       child,
     ],
   );

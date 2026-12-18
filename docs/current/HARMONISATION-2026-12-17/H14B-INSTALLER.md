@@ -21,7 +21,7 @@ Rewayah à l'écran d'accueil.
 - **Sur iPhone, l'application installée ne garde pas la connexion de Safari** (stockage séparé,
   règle d'Apple) : la personne se reconnecte une fois. La page le dit à l'étape 4.
 - Les liens visibles dans l'application (candidat, famille, élève, enseignant) ne sont **pas** dans
-  ce morceau : ils suivent (pilote : « Ensuite, les liens visibles »).
+  ce morceau : ils sont dans le morceau suivant, `H14C-LIENS.md`.
 
 ## 1. La chaîne du geste (règle 2)
 

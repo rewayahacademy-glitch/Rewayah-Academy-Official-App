@@ -2421,6 +2421,7 @@ class _Traductions$installer$en extends Traductions$installer$fr {
 	@override String get installee => 'Done: Rewayah is on your home screen. Open it from its icon.';
 	@override String get refusee => 'The app is not installed. You can do it at any time from your browser menu: "Install app".';
 	@override String get ouverte => 'Rewayah is installed on this phone: you are in the app.';
+	@override String get lien => 'Install the app on this phone';
 	@override late final _Traductions$installer$ios$en ios = _Traductions$installer$ios$en._(_root);
 	@override late final _Traductions$installer$iosAutre$en iosAutre = _Traductions$installer$iosAutre$en._(_root);
 	@override late final _Traductions$installer$menu$en menu = _Traductions$installer$menu$en._(_root);
@@ -52369,6 +52370,7 @@ extension on TraductionsEn {
 			'installer.installee' => 'Done: Rewayah is on your home screen. Open it from its icon.',
 			'installer.refusee' => 'The app is not installed. You can do it at any time from your browser menu: "Install app".',
 			'installer.ouverte' => 'Rewayah is installed on this phone: you are in the app.',
+			'installer.lien' => 'Install the app on this phone',
 			'installer.ios.phrase' => 'On iPhone and iPad, Rewayah is added from Safari, in four steps.',
 			'installer.ios.etape1' => '1. Tap Share',
 			'installer.ios.etape1Detail' => 'The square with an arrow pointing up, at the bottom of the screen. On a recent iPhone, it is in the three-dot menu next to the address.',
@@ -52771,9 +52773,9 @@ extension on TraductionsEn {
 			'calendrier.pauses.videDetail' => 'A request beyond the limit will appear here.',
 			'calendrier.pauses.ligneDescription' => ({required Object mois, required Object n}) => 'Month requested: ${mois}. Months already granted: ${n}.',
 			'calendrier.pauses.repondreAvant' => ({required Object date}) => 'Reply before ${date}',
-			'calendrier.pauses.enRetard' => 'Deadline passed',
 			_ => null,
 		} ?? switch (path) {
+			'calendrier.pauses.enRetard' => 'Deadline passed',
 			'calendrier.pauses.accepter' => 'Accept',
 			'calendrier.pauses.refuser' => 'Refuse',
 			'calendrier.pauses.refusTitre' => 'Reply to the request',
@@ -53285,9 +53287,9 @@ extension on TraductionsEn {
 			'ge.vitrine.file.titre' => 'Classes chosen by families',
 			'ge.vitrine.file.intro' => 'Each line is a student whose family chose a class in the showcase. Placing the student in one click puts them in that class; the server refuses if the class can no longer take them.',
 			'ge.vitrine.file.erreur' => 'The list of chosen classes could not be read. Nothing is placed. Try again in a moment.',
-			'ge.vitrine.file.vide' => 'No class choice waiting',
 			_ => null,
 		} ?? switch (path) {
+			'ge.vitrine.file.vide' => 'No class choice waiting',
 			'ge.vitrine.file.videDetail' => 'When a family chooses a class in the showcase, the choice arrives here.',
 			'ge.vitrine.file.placer' => 'Place',
 			'ge.vitrine.file.placerPour' => ({required Object prenom, required Object classe}) => 'Place ${prenom} in ${classe}',
@@ -53799,9 +53801,9 @@ extension on TraductionsEn {
 			'ge.codes.deja_parti' => 'This student has already left.',
 			'ge.codes.capacite_manquante' => 'You are not allowed to do this. Ask the management.',
 			'ge.codes.age_hors_bornes' => 'The age given is not possible.',
-			'ge.codes.autre_titulaire' => 'This person already heads another family.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.autre_titulaire' => 'This person already heads another family.',
 			'ge.codes.classe_incompatible' => 'The class does not suit this student.',
 			'ge.codes.doublon_probable' => 'A very similar person already exists.',
 			'ge.codes.foyer_sans_titulaire' => 'This family has no head.',
@@ -54313,9 +54315,9 @@ extension on TraductionsEn {
 			'ge.eleves.videDetail' => 'Students appear here as soon as a request is accepted.',
 			'ge.eleves.videRecherche' => 'No student matches.',
 			'ge.eleves.videRechercheDetail' => 'Try another name, or remove a filter.',
-			'ge.eleves.erreur' => 'The student list could not be read. Try again.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.erreur' => 'The student list could not be read. Try again.',
 			'ge.eleves.effacerFiltres' => 'Clear the filters',
 			'ge.eleves.phases.accepteSansClasse' => 'No class',
 			'ge.eleves.phases.enClasse' => 'In a class',
@@ -54827,9 +54829,9 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.lien.frereSoeur' => 'brother or sister',
 			'vitrine.titre' => 'Choose a slot',
 			'vitrine.publicGarcons' => 'Boys',
-			'vitrine.publicFilles' => 'Girls',
 			_ => null,
 		} ?? switch (path) {
+			'vitrine.publicFilles' => 'Girls',
 			'vitrine.publicHommes' => 'Men',
 			'vitrine.publicMixte' => 'Mixed class',
 			'vitrine.classeOuverte' => 'Open class, with its teacher',
@@ -55341,9 +55343,9 @@ extension on TraductionsEn {
 			'avantSalle.microTitre' => 'Your microphone level',
 			'avantSalle.microParlez' => 'Speak: the bar moves if your microphone hears you.',
 			'avantSalle.changerCamera' => 'Change camera',
-			'avantSalle.changerMicro' => 'Change microphone',
 			_ => null,
 		} ?? switch (path) {
+			'avantSalle.changerMicro' => 'Change microphone',
 			'avantSalle.cameraNumero' => ({required Object n}) => 'Camera ${n}',
 			'avantSalle.microNumero' => ({required Object n}) => 'Microphone ${n}',
 			'avantSalle.arreter' => 'Stop the test',

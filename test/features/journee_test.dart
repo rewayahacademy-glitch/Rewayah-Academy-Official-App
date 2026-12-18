@@ -18,6 +18,7 @@ import 'package:rewayah_academy/core/presence/retard_en_direct.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/priere/pause_prevue.dart';
 import 'package:rewayah_academy/core/priere/service_priere.dart';
+import 'package:rewayah_academy/core/push/port_push.dart' show EtatInstallation;
 import 'package:rewayah_academy/core/regles/service_regles.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/billet_salle.dart';
@@ -41,6 +42,8 @@ import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.d
     show AncreServeur, ancreServeurMesureeProvider;
 import 'package:rewayah_academy/features/bienvenue_enseignant/carte_bienvenue_equipe.dart';
 import 'package:rewayah_academy/features/com_communaute/entree_communaute.dart';
+import 'package:rewayah_academy/features/installer/installer_page.dart'
+    show LienInstallerApplication;
 import 'package:rewayah_academy/features/journee/journee_page.dart';
 
 import '../capture/outil_capture.dart'
@@ -59,6 +62,7 @@ import '../support/garde_interface.dart';
 import '../support/garde_lumiere.dart';
 import '../support/harnais.dart';
 import '../support/hors_ligne_une_fois.dart';
+import 'installer/fausse_installation.dart';
 
 const String _monId = 't1';
 
@@ -312,6 +316,89 @@ void main() {
       );
       expect(find.byKey(CarteBienvenueEquipe.cle), findsNothing);
     });
+  });
+
+  // H14-C (directeur, 18/12/2026 : « une grande promesse est construite
+  // autour… comme les remplacements ») : le lien « Installer l'application sur
+  // ce telephone », une ligne discrete sous les alertes de tete, cachee dans
+  // l'application installee et sur ordinateur.
+  group('H14-C : le lien d installation de l enseignant', () {
+    Finder lien() => find.byKey(LienInstallerApplication.cle);
+
+    testWidgets('iPhone dans Safari : sous les alertes, avant la journee', (
+      WidgetTester tester,
+    ) async {
+      await _ouvrir(
+        tester,
+        enseignant: FauxServiceEnseignant(),
+        autres: <Override>[appareil()],
+      );
+      expect(lien(), findsOneWidget);
+      expect(find.text(t.installer.lien), findsOneWidget);
+      expect(
+        tester.getTopLeft(lien()).dy,
+        lessThan(tester.getTopLeft(find.byKey(CarteBienvenueEquipe.cle)).dy),
+      );
+    });
+
+    testWidgets('ouverte depuis l ecran d accueil : rien', (
+      WidgetTester tester,
+    ) async {
+      await _ouvrir(
+        tester,
+        enseignant: FauxServiceEnseignant(),
+        autres: <Override>[appareil(lu: EtatInstallation.ouverte)],
+      );
+      expect(find.byKey(CarteBienvenueEquipe.cle), findsOneWidget);
+      expect(lien(), findsNothing);
+    });
+
+    testWidgets('sur ordinateur : rien', (WidgetTester tester) async {
+      await _ouvrir(
+        tester,
+        enseignant: FauxServiceEnseignant(),
+        taille: const Size(1440, 900),
+        autres: <Override>[
+          appareil(lu: EtatInstallation.proposable, mobile: false),
+        ],
+      );
+      expect(find.byKey(CarteBienvenueEquipe.cle), findsOneWidget);
+      expect(lien(), findsNothing);
+    });
+  });
+
+  // H14-C, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/h14-liens
+  // flutter test --no-pub test/features/journee_test.dart
+  //   --plain-name 'captures H14-C'
+  group('captures H14-C', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    for (final (String nom, Size taille, Override lu)
+        in <(String, Size, Override)>[
+          ('07-enseignant-390-iphone', const Size(390, 844), appareil()),
+          (
+            '08-enseignant-1440-ordinateur',
+            const Size(1440, 900),
+            appareil(lu: EtatInstallation.proposable, mobile: false),
+          ),
+        ]) {
+      testWidgets(nom, (WidgetTester tester) async {
+        fixerVueCapture(tester, taille, 1);
+        await tester.pumpWidget(
+          hoteCapture(
+            const JourneePage(),
+            surcharges: <Override>[
+              ..._surcharges(
+                enseignant: _avecUneSeance(FauxServiceEnseignant()),
+              ),
+              lu,
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        debugPrint('PNG ${await capturer(tester, nom)}');
+      });
+    }
   });
 
   group('ANNUL-VIS-1 : le cours annule du jour', () {

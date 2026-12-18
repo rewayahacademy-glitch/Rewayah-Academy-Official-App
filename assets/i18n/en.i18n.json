@@ -18619,6 +18619,7 @@
     "installee": "Done: Rewayah is on your home screen. Open it from its icon.",
     "refusee": "The app is not installed. You can do it at any time from your browser menu: \"Install app\".",
     "ouverte": "Rewayah is installed on this phone: you are in the app.",
+    "lien": "Install the app on this phone",
     "ios": {
       "phrase": "On iPhone and iPad, Rewayah is added from Safari, in four steps.",
       "etape1": "1. Tap Share",
