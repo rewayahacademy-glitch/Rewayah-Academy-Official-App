@@ -7,7 +7,7 @@ pour envoyer un message, on voit directement le signe que le message a été env
 arrière-plan. […] Et les états de chargement partout, il faut les ajouter. Ils existaient avant, mais tu en as supprimé
 quelques-uns. Par exemple, les boutons de connexion. »
 
-Branche `claude/h11-gestes`, PR brouillon vers `main`. Aucune migration, aucun fichier neuf sous `lib/`.
+Branche `claude/h11-gestes`, PR #997 (brouillon) vers `main`. Aucune migration, aucun fichier neuf sous `lib/`.
 
 ## 0. D'abord : ce qui est faux, bloqué ou non prouvé
 
