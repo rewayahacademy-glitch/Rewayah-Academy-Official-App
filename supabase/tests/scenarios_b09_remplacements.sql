@@ -43,6 +43,16 @@ INSERT INTO public.groupes
  (id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana, genre_public)
 VALUES ('b0900000-0000-0000-0000-000000000101',
  'b0900000-0000-0000-0000-000000000001','enfant',5,'B09 class',1,18,'Europe/Paris','hommes');
+-- H23 (18/12/2026) : une seance sans eleve qui peut entrer n'est proposee a personne ; un eleve dans la classe, pour
+-- que l'absence soit proposee a l'equipe comme avant.
+INSERT INTO auth.users (id, email) VALUES ('b0900000-0000-0000-0000-000000000041','b09-student@test.invalid');
+INSERT INTO public.households (id, timezone) VALUES ('b0900000-0000-0000-0000-000000000051','Europe/Paris');
+INSERT INTO public.profiles
+ (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+VALUES ('b0900000-0000-0000-0000-000000000041','B09-STUDENT','student','b0900000-0000-0000-0000-000000000051',
+ 'Student','F','active','male');
+INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
+VALUES ('b0900000-0000-0000-0000-000000000101','b0900000-0000-0000-0000-000000000041', now() - interval '1 day');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id)
 VALUES ('b0900000-0000-0000-0000-000000000201',
  'b0900000-0000-0000-0000-000000000001', ((date_trunc('day', clock_timestamp() at time zone 'Europe/Paris') + interval '2 days 3 hours') at time zone 'Europe/Paris'), ((date_trunc('day', clock_timestamp() at time zone 'Europe/Paris') + interval '2 days 4 hours') at time zone 'Europe/Paris'),

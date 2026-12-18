@@ -436,14 +436,20 @@ Ce que j'ai lu dans l'application, pour votre compte d'enseignant à l'adresse d
 - **Votre remarque reste juste.** L'application proposait un remplacement à des enseignants qui ont déjà un cours à
   cette heure-là. Et le bouton « Voir la classe » refusait le remplaçant (« cette classe n'est pas l'une des vôtres »),
   alors qu'il venait de l'accepter.
-- **En cours de correction** : l'alerte ne part qu'aux enseignants libres à cette heure-là ; aucun remplacement n'est
-  proposé pour une classe où aucun élève ne peut entrer ; le remplaçant peut ouvrir la classe qu'il a acceptée ;
-  l'alerte écrit le jour et l'heure du cours.
+- **Corrigé cette nuit à 0 h 21 (votre heure)** : l'alerte ne part qu'aux enseignants libres à cette heure-là, et
+  jamais à l'enseignant qu'on remplace ; aucun remplacement n'est proposé pour une classe où aucun élève ne peut
+  entrer ; le remplaçant peut ouvrir la classe qu'il a acceptée ; l'alerte écrit le jour et l'heure du cours.
+  **À essayer** : la prochaine alerte de remplacement que vous recevez dit le jour et l'heure, et « Voir la classe »
+  s'ouvre après « J'accepte ».
 - **Correction (vers 23 h 45)** : j'avais écrit ici « demain, vous n'avez pas besoin d'aller dans cette classe, elle
   sera annulée ». **C'était faux à ce moment-là.** Comme vous avez accepté de la remplacer, l'application aurait
   reporté la séance et prévenu la direction, au lieu de l'annuler. La correction est prête : une classe où aucun élève
   ne peut entrer est annulée 30 minutes après l'heure, sans être payée et sans prévenir personne, **même si un
-  remplaçant l'a acceptée**. Je l'installe avant 19 h demain (votre heure) et je l'écris ici à l'heure près.
+  remplaçant l'a acceptée**. **Installée cette nuit à 0 h 23 (votre heure).**
+  Demain samedi, vous n'avez pas besoin d'aller dans la classe de 19 h : elle sera annulée à 19 h 30, sans paie et
+  sans message à personne. Je le vérifie moi-même après 19 h 30 et je l'écris ici.
+- **Ce qui reste à corriger** : le petit message qui confirme au remplaçant « la séance vous est attribuée » ne dit
+  pas encore le jour et l'heure ; sur un téléphone réglé en anglais, l'alerte arrive encore en français.
 
 ## 7. Vos questions en attente
 

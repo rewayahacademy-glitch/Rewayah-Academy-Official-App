@@ -27,6 +27,9 @@ export interface LignePush {
   tag: string | null
   destination: string
   abonnements: Abonnement[]
+  /// H23 (migration 20261220300000) : le jour et l'heure de la seance chez la personne, quand la notification les
+  /// porte ; absent tant que la migration n'est pas installee (le texte reste alors celui d'avant).
+  debut_local?: string | null
 }
 
 export interface Resultat {
@@ -39,7 +42,7 @@ export interface Resultat {
 
 /// La charge utile en clair : { titre, texte, destination, tag }.
 export function chargeUtile(l: LignePush): Uint8Array {
-  const { titre, texte } = texteDuPush(l.evenement, l.portee, l.langue, l.nombre ?? 1, l.tag)
+  const { titre, texte } = texteDuPush(l.evenement, l.portee, l.langue, l.nombre ?? 1, l.tag, l.debut_local ?? null)
   return new TextEncoder().encode(JSON.stringify({ titre, texte, destination: l.destination, tag: l.tag ?? null }))
 }
 

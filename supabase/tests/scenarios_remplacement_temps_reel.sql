@@ -127,6 +127,15 @@ VALUES ('7e500000-0000-4000-8000-000000000101', '7e500000-0000-4000-8000-0000000
 -- changer un seul de ses controles (meme correction que scenarios_fn025_motif_refus_salle).
 DELETE FROM public.sessions
  WHERE groupe_id IN ('7e500000-0000-4000-8000-000000000101');
+-- H23 (18/12/2026) : une seance sans eleve qui peut entrer n'est proposee a personne ; un eleve dans la classe, pour
+-- que les absences soient proposees a l'equipe comme avant.
+INSERT INTO auth.users (id, email) VALUES ('7e500000-0000-4000-8000-000000000041', 'rt-eleve@test.invalid');
+INSERT INTO public.households (id, timezone) VALUES ('7e500000-0000-4000-8000-000000000051', 'Europe/Paris');
+INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender) VALUES
+ ('7e500000-0000-4000-8000-000000000041', 'RT-E', 'student', '7e500000-0000-4000-8000-000000000051', 'Eleve', 'Rt',
+  'active', 'male');
+INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
+VALUES ('7e500000-0000-4000-8000-000000000101', '7e500000-0000-4000-8000-000000000041', now() - interval '1 day');
 
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id) VALUES
  ('7e500000-0000-4000-8000-000000000201', '7e500000-0000-4000-8000-000000000001',

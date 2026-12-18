@@ -22,7 +22,7 @@ import {
   type Vapid,
   versBase64Url,
 } from './web_push.ts'
-import { GENERIQUE, nombreAr, TEXTES, texteDuPush } from './textes.ts'
+import { GENERIQUE, nombreAr, quandDuPush, TEXTES, texteDuPush } from './textes.ts'
 import { chargeUtile, creerTravailleur, type LignePush, traiterLigne } from './travailleur.ts'
 import { repondreCle } from './cle.ts'
 
@@ -281,6 +281,46 @@ Deno.test('textes : chaque evenement a son texte, non generique, en FR et en AR'
   // Toute langue autre que l'arabe : francais.
   assertEquals(texteDuPush('seance_annulee', null, 'es', 1), texteDuPush('seance_annulee', null, 'fr', 1))
   assertEquals(texteDuPush('seance_annulee', null, 'ar', 1).titre, 'Rewayah Academy')
+})
+
+// H23 (18/12/2026, migration 20261220300000) : la proposition de remplacement dit le jour et l'heure chez la personne.
+Deno.test('H23 : la proposition de remplacement dit le jour et l\'heure', () => {
+  assertEquals(
+    texteDuPush('remplacement_propose', null, 'fr', 1, null, '2026-12-19T19:00:00').texte,
+    'Un remplacement vous est proposé le samedi 19 décembre à 19:00 : répondez dans l\'application.',
+  )
+  assertEquals(
+    texteDuPush('remplacement_propose', null, 'ar', 1, null, '2026-12-19T19:00:00').texte,
+    'عُرض عليكم تعويض حصة يوم السبت 19 ديسمبر الساعة 19:00: أجيبوا في التطبيق.',
+  )
+  // Sans date lisible (migration pas encore installee, valeur abimee) : la phrase d'avant.
+  for (const v of [null, '', 'demain', '2026-02-30T10:00:00', '2026-13-01T10:00:00', '2026-12-19T25:00:00']) {
+    assertEquals(texteDuPush('remplacement_propose', null, 'fr', 1, null, v), texteDuPush('remplacement_propose', null, 'fr', 1))
+  }
+  // Les autres evenements gardent leur phrase, meme avec une date.
+  for (const e of ['remplacement_pris', 'remplacement_pre_alerte', 'seance_annulee']) {
+    for (const p of [null, 'foyer', 'remplacant']) {
+      assertEquals(texteDuPush(e, p, 'fr', 1, null, '2026-12-19T19:00:00'), texteDuPush(e, p, 'fr', 1))
+    }
+  }
+  // Toute date d'une annee tient dans la longueur, sans mot interdit ni code.
+  for (let jour = 0; jour < 366; jour++) {
+    const d = new Date(Date.UTC(2028, 0, 1 + jour)).toISOString().slice(0, 10)
+    for (const l of ['fr', 'ar']) {
+      const { texte } = texteDuPush('remplacement_propose', null, l, 1, null, `${d}T23:59:00`)
+      assert(texte.length <= 120, `${d}/${l} : ${texte.length}`)
+      assert(!/groupe|admin|enseignante|_|[—–]/i.test(texte), texte)
+      assert(texte.includes('23:59'), texte)
+    }
+  }
+  assertEquals(quandDuPush('2026-12-21T08:05:00', 'fr'), 'lundi 21 décembre à 08:05')
+})
+
+Deno.test('H23 : la charge utile porte la date de la ligne', () => {
+  const c = JSON.parse(td.decode(chargeUtile(ligne([], { evenement: 'remplacement_propose', debut_local: '2026-12-19T19:00:00' }))))
+  assertEquals(c.texte, 'Un remplacement vous est proposé le samedi 19 décembre à 19:00 : répondez dans l\'application.')
+  const sans = JSON.parse(td.decode(chargeUtile(ligne([], { evenement: 'remplacement_propose' }))))
+  assertEquals(sans.texte, 'Un remplacement vous est proposé : répondez dans l\'application.')
 })
 
 Deno.test('textes imposes : signalement, paiement echoue selon la portee', () => {

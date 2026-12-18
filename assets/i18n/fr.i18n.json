@@ -10811,6 +10811,7 @@
       "enseignantAffecte": "Un enseignant a été affecté à la classe.",
       "demandeClose": "Une demande de créneau a été clôturée.",
       "remplacementPropose": "Un remplacement de cours vous est proposé.",
+      "remplacementProposeQuand": "Un remplacement vous est proposé pour la séance du {quand}.",
       "remplacementPris": "Un remplacement de cours a été attribué.",
       "controleMissionAttribuee": "Une mission de contrôle vous a été attribuée.",
       "controleMissionNonControlee": "Une mission de contrôle est restée sans vérification.",
@@ -11662,13 +11663,15 @@
         "notice": "Votre affectation à la classe reste inchangée.",
         "declarer": "Déclarer mon absence",
         "echec": "La demande n'a pas abouti. Réessayez dans un instant.",
+        "sansElevePhrase": "Aucun élève ne peut entrer dans cette séance\u00a0: elle n'est proposée à aucun remplaçant. Si rien ne change, elle sera annulée, sans report.",
         "etats": {
           "enregistree": "Absence enregistrée",
           "recherche": "Recherche d'un remplaçant",
           "remplacantConfirme": "Remplaçant confirmé",
           "aucunRemplacant": "Aucun remplaçant confirmé",
           "seanceAnnulee": "Séance annulée",
-          "demandeAnnulee": "Demande annulée"
+          "demandeAnnulee": "Demande annulée",
+          "sansEleve": "Absence enregistrée, sans remplacement"
         }
       },
       "remplacement": {
@@ -12024,6 +12027,12 @@
       "erreur": "Cette classe n'a pas pu être lue. Réessayez dans un instant.",
       "introuvable": "Cette classe n'est pas l'une des vôtres",
       "introuvableDetail": "Elle a peut-être été clôturée, ou elle appartient à un autre enseignant.",
+      "remplacant": {
+        "confirme": "Vous assurez cette séance en remplacement de l'enseignant de la classe.",
+        "proposee": "Cette séance vous est proposée en remplacement\u00a0: l'enseignant de la classe est absent.",
+        "repondre": "Répondre dans Remplacements",
+        "chargement": "Chargement du remplacement."
+      },
       "revue": "Ouvrir la revue de la classe",
       "elevesTitre": "Élèves",
       "preparationTitre": "À préparer",
