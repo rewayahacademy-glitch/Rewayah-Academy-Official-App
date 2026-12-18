@@ -289,13 +289,14 @@ class ProfilEnseignantPage extends ConsumerWidget {
                   unawaited(context.push(Routes.enseignantProfilIdentite)),
             ),
           ?publication,
-          // SUIVI-ATTENTE (S4) : ce que les familles voient de l'enseignant,
-          // tant que le reglage est branche.
+          // SUIVI-ATTENTE (S4), H21 : « Ma bio et ma fiche », ce que les
+          // familles lisent de l'enseignant, tant que le reglage est branche.
           if (ref.watch(portPresentationEnseignantProvider) != null)
             LigneRubrique(
               cle: presentationKey,
               icone: AppIcons.eleves,
               libelle: t.suiviAttente.presentation.titre,
+              legende: t.enseignant.profil.bioDetail,
               onPress: () => unawaited(
                 context.push(Routes.enseignantPresentationFamilles),
               ),

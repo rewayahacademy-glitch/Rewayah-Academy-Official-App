@@ -1,7 +1,9 @@
 // SUIVI-ATTENTE (S4, S5) : le cote de l'enseignant.
 //
-// - « Ce que les familles voient de vous » : le reglage de visibilite, les deux
-//   pays choisis dans la liste, le mot, l'enregistrement et son echec ;
+// - « Ma bio et ma fiche » (ex « Ce que les familles voient de vous », H21) :
+//   le reglage de visibilite, le pays choisi dans la liste, la bio,
+//   l'enregistrement et son echec (le texte de l'academie, la bio refusee et
+//   « Voir ma fiche » : `bio_enseignant_h21_test.dart`) ;
 // - « Me presenter » : le message deja redige (masculin ou feminin selon le
 //   titre), modifiable ; un message par famille ou eleve adulte par les
 //   Messages existants ; jamais la direction ; jamais deux fois a la meme
@@ -29,6 +31,7 @@ import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart'
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/garde_interface.dart';
+import '../../support/harnais.dart' show sansPersonneConnectee;
 import '../../support/monter_recrutement.dart';
 import '../com_messages/support_messages.dart';
 
@@ -81,6 +84,9 @@ Future<void> _page(
   ecran: (_) => const PresentationFamillesPage(),
   autres: <String>['/enseignant/profil'],
   surcharges: <Override>[
+    // H21 : la page lit la session (son identifiant donne sa fiche) ; ici,
+    // personne : ni fiche, ni texte de l'academie.
+    sansPersonneConnectee(),
     portPresentationEnseignantProvider.overrideWithValue(port),
   ],
   largeur: largeur,
@@ -187,7 +193,8 @@ void main() {
 
   group('ce que les familles voient de l\'enseignant (S4)', () {
     testWidgets(
-      'pas encore confirme : on le dit, les champs attendent le oui',
+      'pas encore confirme : on le dit, le pays attend le oui ; la bio est '
+      'toujours la (H21)',
       (WidgetTester tester) async {
         await _page(
           tester,
@@ -197,7 +204,8 @@ void main() {
         );
         expect(_cle('presentation-non-confirme'), findsOneWidget);
         expect(_cle('presentation-origine'), findsNothing);
-        expect(_cle('presentation-mot'), findsNothing);
+        expect(_cle('presentation-residence'), findsNothing);
+        expect(_cle('presentation-bio'), findsOneWidget);
         verifierUnSeulBoutonPlein(tester);
       },
     );
@@ -231,7 +239,7 @@ void main() {
         await laisser(tester);
         expect(find.text('France'), findsOneWidget);
         await tester.enterText(
-          _cle('presentation-mot'),
+          _cle('presentation-bio'),
           '  Heureux de vous retrouver.  ',
         );
         await tester.ensureVisible(_cle('presentation-enregistrer'));
