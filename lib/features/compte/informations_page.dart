@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/port_identite_titulaire.dart';
+import '../../core/capacites/port_securite_compte.dart';
 import '../../core/fluidite/action_anticipee.dart';
+import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
@@ -28,15 +30,24 @@ import '../../core/widgets/pays_enseignant.dart';
 import '../../core/widgets/skeleton.dart';
 import 'carte_rubriques.dart';
 import 'donnees_compte.dart';
-import 'lignes_compte.dart';
 
 /// Les informations personnelles du titulaire du compte, tous roles : le
 /// tuteur (`/tuteur/compte/informations`) et l'enseignant
 /// (`/enseignant/profil/informations`, COMPTE-ENSEIGNANT-IDENTITE, 12/11/2026),
-/// en lecture seule.
+/// et tout autre compte adulte depuis le Compte commun (`/compte/informations`,
+/// H12, 18/12/2026).
 ///
-/// Aucune ecriture n'existe pour le tuteur (DB-CPT-01) : pas de formulaire,
-/// pas de bouton « Modifier » qui ne pourrait pas aboutir ; une phrase le dit.
+/// Le prenom et le nom se modifient quand le serveur le permet
+/// (EDIT-INFOS-PERSO, capacite `peutModifierMonIdentiteProvider`) ; sinon une
+/// phrase le dit, sans bouton qui ne pourrait pas aboutir.
+///
+/// H12 (directeur, 18/12/2026 : « permettre aux gens de modifier leurs infos
+/// en toute securite ») : l'adresse de connexion d'un compte qui entre par
+/// lien recu par courriel se change par confirmation du service
+/// d'authentification ([FeuilleCourriel]) ; rien ne change sur le compte avant
+/// l'ouverture du lien, et la demande en attente s'ecrit sous l'adresse, sur
+/// l'objet. La langue n'est plus repetee ici en lecture seule : elle se
+/// choisit dans les Preferences du Compte, seul endroit (doublon retire).
 /// Pas de telephone ni de ville : aucune colonne ne les porte pour le tuteur.
 /// Le fuseau est celui du profil, lu par `mon_horloge()` (garde-cap,
 /// 12/11/2026) : sans fuseau de profil, la ligne dit « Heure de cet
@@ -79,6 +90,24 @@ class InformationsComptePage extends ConsumerStatefulWidget {
   /// La ligne du pays du fuseau (DRAPEAUX-ENSEIGNANTS).
   static const Key paysKey = Key('informations.pays');
 
+  /// H12 : « Changer d'adresse de connexion ».
+  static const Key changerCourrielKey = Key('informations.changerCourriel');
+
+  /// H12 : « Renvoyer le lien », quand une demande attend sa confirmation.
+  static const Key renvoyerKey = Key('informations.renvoyer');
+
+  /// H12 : la phrase de la demande en attente, sous l'adresse.
+  static const Key attenteKey = Key('informations.attente');
+
+  /// H12 : le champ de la nouvelle adresse, dans la feuille.
+  static const Key champCourrielKey = Key('informations.champCourriel');
+
+  /// H12 : « Envoyer le lien de confirmation », dans la feuille.
+  static const Key envoyerLienKey = Key('informations.envoyerLien');
+
+  /// H12 : la phrase du refus, dans la feuille.
+  static const Key refusCourrielKey = Key('informations.refusCourriel');
+
   @override
   ConsumerState<InformationsComptePage> createState() =>
       _InformationsComptePageState();
@@ -97,6 +126,10 @@ class _InformationsComptePageState
   NomsAffiches? _essai;
   ActionAnticipee? _action;
   bool _echec = false;
+
+  /// H12 : la demande d'adresse acceptee par le service, tant que la lecture
+  /// de l'identite ne la rend pas encore.
+  DemandeCourriel? _demande;
 
   @override
   void dispose() {
@@ -163,6 +196,25 @@ class _InformationsComptePageState
         ),
       );
 
+  /// H12 : la feuille de la nouvelle adresse ; [preremplie], l'adresse deja
+  /// en attente (« Renvoyer le lien »). La demande acceptee s'ecrit sous
+  /// l'adresse ; l'identite est relue (`new_email` de la session).
+  Future<void> _ouvrirFeuilleCourriel({
+    required String? actuelle,
+    String? preremplie,
+  }) async {
+    final DemandeCourriel? demande =
+        await AppBottomSheet.ouvrir<DemandeCourriel>(
+          context,
+          titre: t.compte.tuteur.pageInformations.changerCourriel,
+          constructeur: (BuildContext _) =>
+              FeuilleCourriel(actuelle: actuelle, preremplie: preremplie),
+        );
+    if (demande == null || !mounted) return;
+    setState(() => _demande = demande);
+    ref.invalidate(identiteTitulaireProvider);
+  }
+
   @override
   Widget build(BuildContext context) {
     final VoidCallback? onRetour = widget.onRetour;
@@ -173,6 +225,10 @@ class _InformationsComptePageState
     final bool peutModifier =
         ref.watch(peutModifierMonIdentiteProvider).value ?? false;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    // H12 : le changement d'adresse n'est propose que si son adaptateur est
+    // branche (jamais dans une demonstration ni un test qui ne le fournit pas).
+    final bool securiteBranchee =
+        ref.watch(portSecuriteCompteProvider) is! SecuriteCompteIndisponible;
     final AsyncValue<MonHorloge?> horloge = ref.watch(monHorlogeProvider);
     final String valeurFuseau = switch (horloge) {
       AsyncValue<MonHorloge?>(hasError: true) =>
@@ -201,6 +257,21 @@ class _InformationsComptePageState
           construire: (IdentiteTitulaire identite) {
             final NomsAffiches noms =
                 _affiche ?? (prenom: identite.prenom, nom: identite.nom);
+            // H12 : un compte adulte qui entre par lien recu par courriel
+            // change son adresse lui-meme ; Google et une methode inconnue
+            // gardent la phrase « avec l'academie ».
+            final bool courrielModifiable =
+                peutModifier &&
+                securiteBranchee &&
+                identite.methodeConnexion == MethodeConnexion.lienCourriel;
+            final String? enAttente =
+                identite.courrielEnAttente ??
+                _demandeEncoreAttendue(identite)?.nouvelle;
+            final DateTime? demandeLe =
+                identite.courrielDemandeLe ??
+                (identite.courrielEnAttente == null
+                    ? _demandeEncoreAttendue(identite)?.envoyeeLe
+                    : null);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
@@ -225,11 +296,6 @@ class _InformationsComptePageState
                           t.compte.tuteur.identite.courrielAbsent,
                     ),
                     LigneRubrique(
-                      icone: AppIcons.direction,
-                      libelle: t.compte.tuteur.pageInformations.langue,
-                      valeur: nomLangueCompte(langueEffective(context)),
-                    ),
-                    LigneRubrique(
                       icone: AppIcons.historique,
                       libelle: t.compte.tuteur.pageInformations.fuseau,
                       valeur: valeurFuseau,
@@ -248,6 +314,45 @@ class _InformationsComptePageState
                       ),
                   ],
                 ),
+                // H12 : la demande en attente, sur l'objet (sous l'adresse),
+                // en une phrase vraie quelle que soit la regle du projet
+                // (double confirmation ou non) ; hors ligne, elle reste lue.
+                if (enAttente != null) ...<Widget>[
+                  Ecart.vMd,
+                  Text(
+                    key: InformationsComptePage.attenteKey,
+                    phraseAttenteCourriel(
+                      nouvelle: enAttente,
+                      actuelle: identite.courriel,
+                      demandeLe: demandeLe,
+                    ),
+                    style: palette.inkMuted.applyTo(
+                      textes.bodyMedium ?? const TextStyle(),
+                    ),
+                  ),
+                ],
+                if (courrielModifiable && !horsLigne) ...<Widget>[
+                  Ecart.vSm,
+                  if (enAttente != null)
+                    LienFleche(
+                      key: InformationsComptePage.renvoyerKey,
+                      libelle: t.compte.tuteur.pageInformations.renvoyer,
+                      onPress: () => unawaited(
+                        _ouvrirFeuilleCourriel(
+                          actuelle: identite.courriel,
+                          preremplie: enAttente,
+                        ),
+                      ),
+                    )
+                  else
+                    LienFleche(
+                      key: InformationsComptePage.changerCourrielKey,
+                      libelle: t.compte.tuteur.pageInformations.changerCourriel,
+                      onPress: () => unawaited(
+                        _ouvrirFeuilleCourriel(actuelle: identite.courriel),
+                      ),
+                    ),
+                ],
                 if (peutModifier) ...<Widget>[
                   Ecart.vLg,
                   if (horsLigne)
@@ -285,15 +390,19 @@ class _InformationsComptePageState
                       ),
                   ],
                 ],
-                Ecart.vLg,
-                Text(
-                  peutModifier
-                      ? t.compte.tuteur.pageInformations.noteModifiable
-                      : t.compte.tuteur.pageInformations.note,
-                  style: palette.inkMuted.applyTo(
-                    textes.bodyMedium ?? const TextStyle(),
+                // H12 : « se change avec l'academie » n'est plus dit a qui
+                // change son adresse lui-meme.
+                if (!courrielModifiable) ...<Widget>[
+                  Ecart.vLg,
+                  Text(
+                    peutModifier
+                        ? t.compte.tuteur.pageInformations.noteModifiable
+                        : t.compte.tuteur.pageInformations.note,
+                    style: palette.inkMuted.applyTo(
+                      textes.bodyMedium ?? const TextStyle(),
+                    ),
                   ),
-                ),
+                ],
               ],
             );
           },
@@ -302,12 +411,46 @@ class _InformationsComptePageState
     );
   }
 
+  /// La demande acceptee ici, tant que l'adresse du compte n'est pas deja
+  /// devenue la nouvelle (confirmee entre-temps).
+  DemandeCourriel? _demandeEncoreAttendue(IdentiteTitulaire identite) {
+    final DemandeCourriel? demande = _demande;
+    if (demande == null) return null;
+    final String actuelle = identite.courriel?.trim().toLowerCase() ?? '';
+    return demande.nouvelle.trim().toLowerCase() == actuelle ? null : demande;
+  }
+
   static String _ou(String valeur) =>
       valeur.trim().isEmpty ? t.compte.nonDisponible : valeur.trim();
 }
 
+/// H12 : la phrase de la demande d'adresse en attente, vraie que le projet
+/// exige la double confirmation ou non : le lien part a [nouvelle] (et peut
+/// partir aussi a [actuelle]) ; jusqu'a la confirmation, [actuelle] reste
+/// l'adresse du compte. Chaque adresse est isolee dans son sens de lecture
+/// (une adresse latine dans une phrase arabe). Pure.
+String phraseAttenteCourriel({
+  required String nouvelle,
+  required String? actuelle,
+  DateTime? demandeLe,
+}) {
+  final String n = isolerSens(nouvelle.trim());
+  final String envoi = demandeLe == null
+      ? t.compte.tuteur.pageInformations.attente(nouvelle: n)
+      : t.compte.tuteur.pageInformations.attenteLe(
+          nouvelle: n,
+          date: dateLongue(demandeLe),
+        );
+  final String a = actuelle?.trim() ?? '';
+  if (a.isEmpty) return envoi;
+  final String ancienne = isolerSens(a);
+  return '$envoi '
+      '${t.compte.tuteur.pageInformations.attenteDouble(actuelle: ancienne)} '
+      '${t.compte.tuteur.pageInformations.attenteActuelle(actuelle: ancienne)}';
+}
+
 /// La feuille « Modifier mes informations » : le prenom et le nom, rien
-/// d'autre (l'adresse de connexion se change avec l'academie).
+/// d'autre (l'adresse de connexion a sa feuille, [FeuilleCourriel]).
 class FeuilleNoms extends StatefulWidget {
   /// Cree la feuille.
   const FeuilleNoms({
@@ -425,3 +568,151 @@ class _FeuilleNomsState extends State<FeuilleNoms> {
     );
   }
 }
+
+/// H12 : la feuille « Changer d'adresse de connexion ».
+///
+/// Une phrase dit ce qui va se passer avant le geste (K-58) ; la nouvelle
+/// adresse est saisie (rien a deduire ni a choisir) ; « Envoyer le lien de
+/// confirmation » attend la reponse du service (action sensible : le compte,
+/// DECISION-FLUIDITE §2), ne part qu'une fois, et se ferme sur la demande
+/// acceptee. Un refus se lit dans la feuille, en une phrase par cause (K-59) ;
+/// rien n'est ecrit sur le compte.
+class FeuilleCourriel extends ConsumerStatefulWidget {
+  /// Cree la feuille.
+  const FeuilleCourriel({required this.actuelle, super.key, this.preremplie});
+
+  /// L'adresse actuelle du compte, ou `null` si elle n'est pas lue.
+  final String? actuelle;
+
+  /// L'adresse deja en attente (« Renvoyer le lien »), ou `null`.
+  final String? preremplie;
+
+  @override
+  ConsumerState<FeuilleCourriel> createState() => _FeuilleCourrielState();
+}
+
+class _FeuilleCourrielState extends ConsumerState<FeuilleCourriel> {
+  late final TextEditingController _courriel = TextEditingController(
+    text: widget.preremplie ?? '',
+  );
+  bool _tente = false;
+  bool _envoi = false;
+  RefusCourriel? _refus;
+
+  @override
+  void dispose() {
+    _courriel.dispose();
+    super.dispose();
+  }
+
+  String? _erreurSaisie() {
+    if (!_tente) return null;
+    return switch (defautCourriel(_courriel.text, actuelle: widget.actuelle)) {
+      null => null,
+      DefautCourriel.vide => t.compte.tuteur.pageInformations.courrielVide,
+      DefautCourriel.forme => t.compte.tuteur.pageInformations.courrielForme,
+      DefautCourriel.identique =>
+        t.compte.tuteur.pageInformations.courrielIdentique,
+    };
+  }
+
+  Future<void> _envoyer() async {
+    if (_envoi) return;
+    if (defautCourriel(_courriel.text, actuelle: widget.actuelle) != null) {
+      setState(() => _tente = true);
+      return;
+    }
+    final PortSecuriteCompte port = ref.read(portSecuriteCompteProvider);
+    setState(() {
+      _envoi = true;
+      _refus = null;
+    });
+    try {
+      final DemandeCourriel demande = await port.demanderChangementCourriel(
+        _courriel.text.trim(),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop(demande);
+    } on ChangementCourrielRefuse catch (refus) {
+      if (!mounted) return;
+      setState(() {
+        _envoi = false;
+        _refus = refus.raison;
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _envoi = false;
+        _refus = RefusCourriel.autre;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    final RefusCourriel? refus = _refus;
+    return AutofillGroup(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            t.compte.tuteur.pageInformations.courrielIntro,
+            style: textes.bodyMedium,
+          ),
+          Ecart.vLg,
+          ChampEtiquete(
+            libelle: t.compte.tuteur.pageInformations.nouveauCourriel,
+            controller: _courriel,
+            cleChamp: InformationsComptePage.champCourrielKey,
+            erreur: _erreurSaisie(),
+            obligatoire: true,
+            keyboardType: TextInputType.emailAddress,
+            autocorrection: false,
+            directionTexte: TextDirection.ltr,
+            remplissage: const <String>[AutofillHints.email],
+            actionClavier: TextInputAction.done,
+            onSubmitted: (String _) => unawaited(_envoyer()),
+            onChanged: (String _) {
+              if (_tente || _refus != null) {
+                setState(() => _refus = null);
+              }
+            },
+          ),
+          if (refus != null) ...<Widget>[
+            Ecart.vMd,
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                key: InformationsComptePage.refusCourrielKey,
+                phraseRefusCourriel(refus),
+                style: palette.inkAlert.applyTo(
+                  textes.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+            ),
+          ],
+          Ecart.vLg,
+          ActionPrincipale(
+            key: InformationsComptePage.envoyerLienKey,
+            libelle: t.compte.tuteur.pageInformations.envoyerLien,
+            enCours: _envoi,
+            onPress: () => unawaited(_envoyer()),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// H12 : la phrase d'un refus du changement d'adresse, une par cause. Pure.
+String phraseRefusCourriel(RefusCourriel refus) => switch (refus) {
+  RefusCourriel.dejaUtilisee =>
+    t.compte.tuteur.pageInformations.refusDejaUtilisee,
+  RefusCourriel.tropDeDemandes =>
+    t.compte.tuteur.pageInformations.refusTropDeDemandes,
+  RefusCourriel.invalide => t.compte.tuteur.pageInformations.refusInvalide,
+  RefusCourriel.autre => t.compte.tuteur.pageInformations.refusAutre,
+};

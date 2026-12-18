@@ -35,6 +35,7 @@ import '../nos_enseignants/ligne_nos_enseignants.dart';
 import '../nos_enseignants/routes_nos_enseignants.dart';
 import '../paiements_recus/rubrique_recevoir_paiements.dart';
 import '../salle_seance/libelles_salle_b.dart';
+import 'donnees_compte.dart';
 import 'espaces_compte.dart';
 import 'lignes_compte.dart';
 import 'ma_photo.dart';
@@ -89,6 +90,8 @@ class _ComptePageState extends ConsumerState<ComptePage> {
         ref.watch(peutPoserMaPhotoProvider).value ?? false;
     final bool pushAutorise =
         ref.watch(notificationsAutoriseesProvider).value ?? false;
+    final bool identiteAdulte =
+        ref.watch(peutModifierMonIdentiteProvider).value ?? false;
 
     // L'identite, tout de suite : le role tient lieu de nom tant que le
     // prenom (`profiles` par soi) n'est pas lu, ou s'il est vide, et n'est
@@ -185,17 +188,34 @@ class _ComptePageState extends ConsumerState<ComptePage> {
               ref,
               chemin: RoutesNosEnseignants.liste,
             ),
-            if (projection.afficheAppareils && projection.afficheFoyer)
-              LigneRubrique(
-                icone: AppIcons.appareil,
-                libelle: t.compte.appareils,
-                legende: t.compte.appareilsDetail,
-                onPress: () => unawaited(context.push(Routes.tuteurFoyer)),
-              ),
+            // H12 (18/12/2026) : la ligne « Appareils », qui menait au Foyer
+            // (meme cible que « Mes profils ») et ne s'affichait qu'au
+            // tuteur, que `/compte` renvoie a son propre Compte, est retiree :
+            // elle n'etait jamais vue.
           ],
           // CPT-BEN-2 : « Recevoir mes paiements », selon la capacite du port.
           SectionCompte.paiements: <LigneRubrique>[?recevoir],
           SectionCompte.compteSecurite: <LigneRubrique>[
+            // H12 (directeur, 18/12/2026 : « Il faut permettre aux gens de
+            // modifier leurs infos en toute securite ») : les deux lignes
+            // communes du titulaire du compte, comme chez le tuteur et
+            // l'enseignant. Elles manquaient a la direction, au comptable, au
+            // controleur, a l'associe et a l'eleve adulte : ni nom ni adresse
+            // n'y etaient lisibles ni modifiables. Capacite servie
+            // (`photo_adulte_moi`, compte adulte), jamais un role.
+            if (identiteAdulte) ...<LigneRubrique>[
+              ligneInformationsCompte(
+                onPress: () =>
+                    unawaited(context.push(Routes.compteInformations)),
+              ),
+              ligneConnexionCompte(
+                methode: ref
+                    .watch(identiteTitulaireProvider)
+                    .value
+                    ?.methodeConnexion,
+                onPress: () => unawaited(context.push(Routes.compteConnexion)),
+              ),
+            ],
             // HORS-SALLE-2 : l'eleve adulte autonome decide pour lui-meme du
             // journal des sorties ; seulement quand la direction l'a allume
             // (capacite servie par `accords_sorties`, jamais un role).
@@ -248,6 +268,10 @@ class _ComptePageState extends ConsumerState<ComptePage> {
 }
 
 /// Preferences qui restent dans l'appareil et prennent effet immediatement.
+///
+/// H12 (18/12/2026) : ne s'ouvre plus qu'a « Mon espace » de l'Interface
+/// guidee (`MonEspaceAccessibilite`) ; son ancienne adresse `/compte/reglages`,
+/// qu'aucune ligne n'ouvrait, revient au Compte (doublon de ses preferences).
 class ReglagesComptePage extends ConsumerWidget {
   /// Cree les reglages locaux.
   const ReglagesComptePage({
@@ -280,9 +304,6 @@ class ReglagesComptePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final PreferencesLocales preferences = ref.watch(
       preferencesLocalesProvider,
-    );
-    final bool foyerDisponible = ref.watch(
-      sessionProvider.select((SessionState session) => session.aUnFoyer),
     );
     final bool notificationsAutorisees =
         ref.watch(notificationsAutoriseesProvider).value ?? false;
@@ -394,25 +415,11 @@ class ReglagesComptePage extends ConsumerWidget {
               ),
             ],
           ),
-          // MA-GR-1 : l'ecart de section n'accompagne le bloc appareils et
-          // confidentialite que s'il est affiche ; masque (Mode
-          // Accessibilite), un seul ecart reste avant l'aide.
-          // FOYER-ELEVE : seulement pour qui tient un foyer (`aUnFoyer`) ; la
-          // confidentialite grisee (« Bientot disponible ») n'est plus montree
-          // (« 100 % operationnel », directeur, 11/11/2026).
-          if (foyerDisponible) ...<Widget>[
-            Ecart.vSection,
-            CarteLignes(
-              lignes: <Widget>[
-                SettingRow(
-                  title: t.compte.appareils,
-                  description: t.compte.appareilsDetail,
-                  icon: AppIcons.appareil,
-                  onPress: () => context.push(Routes.tuteurFoyer),
-                ),
-              ],
-            ),
-          ],
+          // H12 (18/12/2026) : la ligne « Appareils » (seulement pour qui
+          // tient un foyer) est retiree : elle menait au Foyer et non aux
+          // appareils, et ces reglages ne s'ouvrent plus qu'a « Mon espace »
+          // de l'Interface guidee, ou aucun tuteur n'arrive ; `/compte/reglages`
+          // revient au Compte, qui porte deja ces preferences.
           if (apres case final Widget bloc) ...<Widget>[Ecart.vSection, bloc],
         ],
       ),
@@ -427,7 +434,6 @@ class _CompteProjection {
     required this.statut,
     required this.espaces,
     required this.afficheFoyer,
-    required this.afficheAppareils,
     required this.afficheBibliotheque,
     this.profileId,
   });
@@ -445,7 +451,6 @@ class _CompteProjection {
       },
       espaces: _espacesPour(role),
       afficheFoyer: session.aUnFoyer,
-      afficheAppareils: session.peutGererAppareils,
       // Hors du Compte quand « Ma classe » la porte (garde-cap, 11/11/2026).
       afficheBibliotheque:
           session.peutOuvrirBibliotheque && !session.bibliothequeDansMaClasse,
@@ -462,7 +467,6 @@ class _CompteProjection {
   String? get statutConnu => statut == t.compte.nonDisponible ? null : statut;
   final List<_EspaceCompte> espaces;
   final bool afficheFoyer;
-  final bool afficheAppareils;
 
   /// BIBLIO-LECTURE : l'entree de la Bibliotheque, pour qui peut l'ouvrir.
   final bool afficheBibliotheque;

@@ -1,14 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/port_identite_titulaire.dart';
+import '../../core/capacites/port_securite_compte.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/reseau/service_reseau.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
+import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
@@ -22,8 +28,14 @@ import 'donnees_compte.dart';
 /// Ce qui est vrai en production : on entre par un lien a usage unique ou par
 /// Google (`service_auth.dart`). **Aucun mot de passe** n'est donc rendu, et
 /// aucune liste d'appareils connectes (aucune API de sessions, DB-CPT-02) : une
-/// phrase le dit. La deconnexion a une seule place, au pied de Mon compte.
-class SecuriteComptePage extends ConsumerWidget {
+/// phrase le dit. La deconnexion de cet appareil a une seule place, au pied de
+/// Mon compte.
+///
+/// H12 (directeur, 18/12/2026) : « Deconnecter mes autres appareils », geste
+/// que le service d'authentification fait deja (toutes les sessions du compte
+/// sauf celle-ci), apres confirmation, avec l'attente visible ; le resultat
+/// s'ecrit sur la page, une phrase vraie.
+class SecuriteComptePage extends ConsumerStatefulWidget {
   /// Cree la page.
   const SecuriteComptePage({super.key, this.onRetour});
 
@@ -31,8 +43,57 @@ class SecuriteComptePage extends ConsumerWidget {
   /// espace » de l'eleve adulte (EA-4) y passe son propre retour.
   final VoidCallback? onRetour;
 
+  /// H12 : « Deconnecter mes autres appareils ».
+  static const Key fermerAutresKey = Key('securite.fermerAutres');
+
+  /// H12 : la phrase du resultat (fait ou echec).
+  static const Key resultatKey = Key('securite.resultat');
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SecuriteComptePage> createState() => _SecuriteComptePageState();
+}
+
+class _SecuriteComptePageState extends ConsumerState<SecuriteComptePage> {
+  bool _envoi = false;
+
+  /// `true` : fait ; `false` : echec ; `null` : rien tente.
+  bool? _fait;
+
+  Future<void> _fermerAutres() async {
+    if (_envoi) return;
+    final PortSecuriteCompte port = ref.read(portSecuriteCompteProvider);
+    final bool oui = await ConfirmDestructive.demander(
+      context,
+      question: t.compte.tuteur.pageSecurite.fermerQuestion,
+      consequence: t.compte.tuteur.pageSecurite.fermerConsequence,
+      libelleConfirmer: t.compte.tuteur.pageSecurite.fermerConfirmer,
+    );
+    if (!oui || !mounted) return;
+    setState(() {
+      _envoi = true;
+      _fait = null;
+    });
+    bool fait;
+    try {
+      await port.fermerAutresSessions();
+      fait = true;
+    } on Object {
+      fait = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _envoi = false;
+      _fait = fait;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final VoidCallback? onRetour = widget.onRetour;
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    final bool securiteBranchee =
+        ref.watch(portSecuriteCompteProvider) is! SecuriteCompteIndisponible;
+    final bool? fait = _fait;
     final AppPalette palette = AppPalette.of(context);
     final TextStyle phrase = palette.inkMuted.applyTo(
       Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
@@ -73,6 +134,33 @@ class SecuriteComptePage extends ConsumerWidget {
             Text(t.compte.tuteur.pageSecurite.appareils, style: phrase),
             Ecart.vSm,
             Text(t.compte.tuteur.pageSecurite.deconnexion, style: phrase),
+            // H12 : hors ligne, le geste n'est pas propose (le bandeau de la
+            // page le dit) ; sans adaptateur, non plus.
+            if (securiteBranchee && !horsLigne) ...<Widget>[
+              Ecart.vLg,
+              ActionPrincipale(
+                key: SecuriteComptePage.fermerAutresKey,
+                libelle: t.compte.tuteur.pageSecurite.fermerAutres,
+                niveau: NiveauAction.secondaire,
+                enCours: _envoi,
+                onPress: () => unawaited(_fermerAutres()),
+              ),
+            ],
+            if (fait != null) ...<Widget>[
+              Ecart.vMd,
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  key: SecuriteComptePage.resultatKey,
+                  fait
+                      ? t.compte.tuteur.pageSecurite.fermerFait
+                      : t.compte.tuteur.pageSecurite.fermerEchec,
+                  style: (fait ? palette.inkMuted : palette.inkAlert).applyTo(
+                    Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
