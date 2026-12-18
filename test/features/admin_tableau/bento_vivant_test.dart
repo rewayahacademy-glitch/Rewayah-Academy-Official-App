@@ -4,6 +4,8 @@
 // case qui porte un nombre ouvre la liste deja filtree, a son adresse (contrat de
 // navigation §2). La phrase de Praxis suit des regles ecrites.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -19,13 +21,19 @@ import 'package:rewayah_academy/core/candidature/port_candidatures_direction.dar
 import 'package:rewayah_academy/core/candidature/port_prevenir_candidats.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/vivant/niveau_eau.dart';
 import 'package:rewayah_academy/core/vivant/praxis_vivant.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/avatar_nom.dart';
+import 'package:rewayah_academy/core/widgets/bouton_outil.dart';
 import 'package:rewayah_academy/core/widgets/setting_row.dart';
 import 'package:rewayah_academy/features/admin_tableau/activite_recente.dart';
 import 'package:rewayah_academy/features/admin_tableau/bento_vivant.dart';
@@ -62,11 +70,23 @@ AttentesRecrutement _attentes({int creneaux = 0}) => AttentesRecrutement(
 
 const IndicateursAdmin _indicateurs = IndicateursAdmin(
   dossiersEnAttente: 0,
-  foyersSansEnseignant: 2,
+  foyersSansEnseignant: 7,
   rapportsManquants: 1,
   incidents24h: 0,
   comptesEchus: 0,
   demandesEnAttente: 4,
+);
+
+/// Les situations des eleves de la page Eleves (H10 : « Élèves à placer » en
+/// porte le nombre, jamais celui des foyers des indicateurs).
+const SituationsEleves _situations = SituationsEleves(
+  aPlacer: 2,
+  demandes: 1,
+  bloques: 0,
+  enClasse: 10,
+  enPause: 1,
+  partis: 0,
+  tous: 14,
 );
 
 /// Une page de la liste des candidatures : des personnes fictives, avec leur
@@ -114,7 +134,25 @@ List<Override> _surcharges({
       const <EtatCandidature, PageCandidatures>{},
   FauxServiceJournal? journal,
   List<DossierAValider> dossiers = const <DossierAValider>[],
+  SituationsEleves situations = _situations,
+  Future<CompteursGestion> Function()? lireCompteurs,
+  Future<int?> Function()? lireATraiter,
 }) => <Override>[
+  compteursGestionProvider.overrideWith(
+    (_) =>
+        lireCompteurs?.call() ??
+        Future<CompteursGestion>.value(
+          CompteursGestion(situations: situations),
+        ),
+  ),
+  // H10 : avec la capacite de voir les classes, « Demandes à trancher » porte
+  // le nombre de la page qu'elle ouvre (celui de la barre).
+  if (lireATraiter != null) ...<Override>[
+    capacitesDirectionProvider.overrideWith(
+      (_) async => const CapacitesDirection(codes: <String>{'classes.voir'}),
+    ),
+    nombreDemandesCreneauxATraiterProvider.overrideWith((_) => lireATraiter()),
+  ],
   serviceAdminProvider.overrideWithValue(
     FauxServiceAdmin()..indicateursRendus = indicateurs,
   ),
@@ -254,7 +292,24 @@ void main() {
       );
       expect(p, const PhrasePraxis(SujetPraxis.creneaux, 5));
       expect(p.humeur, HumeurPraxis.soucieux);
-      expect(p.texte, t.admin.tableau.vivant.praxisCreneaux(n: 5));
+      expect(p.texte, t.admin.tableau.vivant.praxisCommencer.creneaux);
+    });
+
+    // H10 (directeur, 18/12/2026 : « il affiche des doublons ») : la phrase
+    // dit par quoi commencer, jamais le nombre de la case d'en dessous.
+    test('H10 : la phrase ne porte aucun nombre', () {
+      final c = t.admin.tableau.vivant.praxisCommencer;
+      for (final (SujetPraxis, String) cas in <(SujetPraxis, String)>[
+        (SujetPraxis.creneaux, c.creneaux),
+        (SujetPraxis.pieces, c.pieces),
+        (SujetPraxis.dossiers, c.dossiers),
+        (SujetPraxis.demandes, c.demandes),
+        (SujetPraxis.messages, c.messages),
+      ]) {
+        final String? texte = PhrasePraxis(cas.$1, 37).texte;
+        expect(texte, cas.$2);
+        expect(texte, isNot(matches(RegExp(r'\d'))), reason: cas.$2);
+      }
     });
 
     test('avec un creneau ouvert, la plus grande file parle', () {
@@ -348,9 +403,10 @@ void main() {
       expect(find.byKey(BentoVivant.cleCourriels), findsNothing);
       expect(find.byType(ParcoursCandidats), findsNothing);
       expect(find.byType(NiveauEau), findsNothing);
-      // 4 demandes a trancher : la plus grande file lue.
+      // 4 demandes a trancher : la plus grande file lue ; Praxis dit par
+      // ou commencer, le nombre est dans la case (H10).
       expect(
-        find.text(t.admin.tableau.vivant.praxisDemandes(n: 4)),
+        find.text(t.admin.tableau.vivant.praxisCommencer.demandes),
         findsOneWidget,
       );
       expect(find.text(t.admin.tableau.vivant.bonjour), findsOneWidget);
@@ -402,17 +458,19 @@ void main() {
         dans(BentoVivant.cleEtat(EtatCandidature.entretienPlanifie), '0'),
         findsOneWidget,
       );
-      // Le blocage : 5 entretiens a planifier, aucun creneau. Dit par
-      // Praxis et par la case, avec des mots (jamais la couleur seule).
+      // Le blocage : 5 entretiens a planifier, aucun creneau. Dit une fois,
+      // avec des mots (jamais la couleur seule), dans la case de Praxis ; la
+      // tuile garde sa teinte et le cadenas ferme (H10).
       expect(
-        find.text(t.admin.tableau.vivant.praxisCreneaux(n: 5)),
+        find.text(t.admin.tableau.vivant.praxisCommencer.creneaux),
         findsOneWidget,
       );
       expect(
-        dans(
-          BentoVivant.cleEtat(EtatCandidature.entretienAPlanifier),
-          t.admin.candidatures.attentes.aucunCreneau,
-        ),
+        dans(BentoVivant.cleHeros, t.admin.candidatures.attentes.aucunCreneau),
+        findsOneWidget,
+      );
+      expect(
+        find.text(t.admin.candidatures.attentes.aucunCreneau),
         findsOneWidget,
       );
       // Large comme son groupe : 40 personnes prennent plus de place que 12.
@@ -449,11 +507,49 @@ void main() {
               comptesEchus: 0,
               demandesEnAttente: 0,
             ),
+            situations: const SituationsEleves(
+              aPlacer: 0,
+              demandes: 0,
+              bloques: 0,
+              enClasse: 3,
+              enPause: 0,
+              partis: 0,
+              tous: 3,
+            ),
           ),
         ),
       );
       await _vivre(tester);
       expect(find.text(t.admin.tableau.calme), findsOneWidget);
+    });
+
+    testWidgets('H10 : des eleves a placer, la phrase calme ne se dit pas, '
+        'meme si le compteur des foyers vaut 0', (WidgetTester tester) async {
+      fixerVueCapture(tester, const Size(1440, 1400), 1);
+      await tester.pumpWidget(
+        hote(
+          _page(),
+          surcharges: _surcharges(
+            indicateurs: const IndicateursAdmin(
+              dossiersEnAttente: 0,
+              foyersSansEnseignant: 0,
+              rapportsManquants: 0,
+              incidents24h: 0,
+              comptesEchus: 0,
+              demandesEnAttente: 0,
+            ),
+          ),
+        ),
+      );
+      await _vivre(tester);
+      expect(find.text(t.admin.tableau.calme), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(BentoVivant.cleEleves),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('compteurs en erreur : la phrase et « Reessayer », pas de '
@@ -504,7 +600,13 @@ void main() {
         'demandes',
         Routes.adminOperationsDemandesCreneaux,
       ),
-      (BentoVivant.cleEleves, 'eleves', Routes.adminOperationsDemandesCreneaux),
+      // H10 : la vue « À placer » de la page Eleves, dont elle porte le
+      // nombre.
+      (
+        BentoVivant.cleEleves,
+        'eleves',
+        RoutesGestionEleves.elevesVue('a_placer'),
+      ),
       (BentoVivant.cleCahiers, 'cahiers', Routes.adminPedagogieQualite),
       (
         BentoVivant.cleIncidents,
@@ -550,39 +652,54 @@ void main() {
       });
     }
 
-    testWidgets('les gestes de Praxis : creneaux, pieces, messages', (
+    // H10 : « Vérifier les N pièces » et « Répondre aux N messages »
+    // repetaient le nombre et l'adresse des cases voisines ; seul « Ouvrir
+    // des créneaux », qui n'a pas de case, reste dans la case de Praxis.
+    testWidgets('le geste de Praxis : ouvrir des creneaux, et lui seul', (
       WidgetTester tester,
     ) async {
-      final v = t.admin.tableau.vivant;
-      for (final (String, String) cas in <(String, String)>[
-        (v.ouvrirCreneaux, Routes.adminPersonnesCreneauxEntretien),
-        (
-          v.verifierPieces(n: 3),
-          '/admin/personnes/candidatures?issue=enCours&pause=non&piece=oui',
-        ),
-        (v.repondreMessages(n: 7), Routes.adminCommunicationsMessages),
-      ]) {
-        fixerVueCapture(tester, const Size(1440, 1600), 1);
-        await tester.pumpWidget(
-          _routant(
-            _surcharges(
-              attentes: _attentes(),
-              courriels: const EtatFileCourriels(
-                parJour: 900,
-                partis24h: 412,
-                enAttente: 0,
-                joursEstimes: 0,
-              ),
-              messages: 7,
+      fixerVueCapture(tester, const Size(1440, 1600), 1);
+      await tester.pumpWidget(
+        _routant(
+          _surcharges(
+            attentes: _attentes(),
+            courriels: const EtatFileCourriels(
+              parJour: 900,
+              partis24h: 412,
+              enAttente: 0,
+              joursEstimes: 0,
             ),
+            messages: 7,
           ),
+        ),
+      );
+      await _vivre(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(BentoVivant.cleHeros),
+          matching: find.byType(ActionPrincipale),
+        ),
+        findsOneWidget,
+      );
+      // Les nombres des pieces (3), des messages (7) et des entretiens a
+      // planifier (5) : une fois, dans leur case, jamais dans celle de Praxis
+      // (sa semaine ne porte que les creneaux libres de chaque jour).
+      for (final String n in <String>['3', '5', '7']) {
+        expect(
+          find.descendant(
+            of: find.byKey(BentoVivant.cleHeros),
+            matching: find.textContaining(n),
+          ),
+          findsNothing,
+          reason: n,
         );
-        await _vivre(tester);
-        await tester.tap(find.text(cas.$1));
-        await _vivre(tester, 10);
-        expect(find.text('ALLE ${cas.$2}'), findsOneWidget);
-        await tester.pumpWidget(const SizedBox());
       }
+      await tester.tap(find.text(t.admin.tableau.vivant.ouvrirCreneaux));
+      await _vivre(tester, 10);
+      expect(
+        find.text('ALLE ${Routes.adminPersonnesCreneauxEntretien}'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('la semaine des creneaux : sept jours, pleins seulement ou un '
@@ -714,6 +831,8 @@ void main() {
       for (final (Key, String, String) cas in <(Key, String, String)>[
         (BentoVivant.cleDossiers, t.admin.tableau.dossiers, '0'),
         (BentoVivant.cleDemandes, t.admin.tableau.demandes, '4'),
+        // H10 : les eleves a placer de la page Eleves (2), jamais les foyers
+        // des indicateurs (7).
         (BentoVivant.cleEleves, t.admin.tableau.foyers, '2'),
         (BentoVivant.cleCahiers, t.admin.tableau.rapports, '1'),
         (BentoVivant.cleIncidents, t.admin.tableau.incidents, '0'),
@@ -743,6 +862,120 @@ void main() {
       expect(find.byType(ActiviteRecente), findsOneWidget);
       expect(find.text(t.admin.tableau.vivant.activiteTitre), findsOneWidget);
       expect(find.byKey(BentoVivant.cleDate), findsOneWidget);
+      // H10 : la section des eleves ne repete ni les eleves a placer ni les
+      // demandes ; elle garde ce qu'elle seule montre (l'effectif).
+      expect(
+        find.byKey(const ValueKey<String>('tableau-eleves-a_placer')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('tableau-eleves-demandes')),
+        findsNothing,
+      );
+      expect(
+        find.text(
+          t.admin.tableau.eleves.effectif(
+            tous: '14',
+            enClasse: '10',
+            enPause: '1',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('H10 : « Demandes à trancher » porte le nombre de la page '
+        'qu elle ouvre, jamais celui des indicateurs', (
+      WidgetTester tester,
+    ) async {
+      fixerVueCapture(tester, const Size(1440, 1600), 1);
+      await tester.pumpWidget(
+        hote(_page(), surcharges: _surcharges(lireATraiter: () async => 9)),
+      );
+      await _vivre(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(BentoVivant.cleDemandes),
+          matching: find.text('9'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(BentoVivant.cleDemandes),
+          matching: find.text('4'),
+        ),
+        findsNothing,
+      );
+      // Praxis parle de la plus grande file affichee.
+      expect(
+        find.text(t.admin.tableau.vivant.praxisCommencer.demandes),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('H10 : nombre « a traiter » illisible, celui des indicateurs '
+        'comme avant', (WidgetTester tester) async {
+      fixerVueCapture(tester, const Size(1440, 1600), 1);
+      await tester.pumpWidget(
+        hote(_page(), surcharges: _surcharges(lireATraiter: () async => null)),
+      );
+      await _vivre(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(BentoVivant.cleDemandes),
+          matching: find.text('4'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('H10 : les nombres des eleves en lecture, la forme des cases ; '
+        'en echec, pas de case, la section des eleves le dit', (
+      WidgetTester tester,
+    ) async {
+      fixerVueCapture(tester, const Size(1440, 1600), 1);
+      final Completer<CompteursGestion> lecture = Completer<CompteursGestion>();
+      final Completer<int?> aTraiter = Completer<int?>();
+      await tester.pumpWidget(
+        hote(
+          _page(),
+          surcharges: _surcharges(
+            lireCompteurs: () => lecture.future,
+            lireATraiter: () => aTraiter.future,
+          ),
+        ),
+      );
+      await _vivre(tester);
+      // En lecture : la forme de la case, a sa place ; aucun nombre qui
+      // changerait a l'arrivee du bon.
+      for (final Key cle in <Key>[
+        BentoVivant.cleEleves,
+        BentoVivant.cleDemandes,
+      ]) {
+        expect(find.byKey(cle), findsOneWidget);
+        expect(
+          find.descendant(of: find.byKey(cle), matching: find.byType(Text)),
+          findsNothing,
+        );
+      }
+      expect(find.text(t.admin.tableau.calme), findsNothing);
+      lecture.completeError(StateError('panne'));
+      aTraiter.complete(9);
+      await _vivre(tester);
+      expect(find.byKey(BentoVivant.cleEleves), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('tableau-eleves-echec')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(BentoVivant.cleDemandes),
+          matching: find.text('9'),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -755,25 +988,30 @@ void main() {
       await _vivre(tester);
       final Finder outils = find.byKey(BentoVivant.cleOutils);
       expect(outils, findsOneWidget);
-      // Chaque destination d'avant a encore son entree, dans la case.
-      for (final String libelle in <String>[
-        t.admin.tableau.outilsRegroupements,
+      // Chaque destination a son entree, une seule (H10 : « Classes à
+      // ouvrir » ouvrait la page de la case « Demandes à trancher »,
+      // « Pilotage des horaires » la page Classes, deja dans les outils).
+      final List<String> libelles = <String>[
         t.admin.tableau.outilsOffres,
         t.avis.admin.outil,
         t.courriels.admin.outil,
-        t.admin.tableau.outilsPilotage,
         t.admin.tableau.outilsPlanning,
         t.admin.groupes.titre,
         t.com.socle.navigation.communications,
         t.admin.tableau.outilsComptes,
         t.admin.tableau.outilsAccesAgents,
-      ]) {
+      ];
+      for (final String libelle in libelles) {
         expect(
           find.descendant(of: outils, matching: find.text(libelle)),
           findsOneWidget,
           reason: libelle,
         );
       }
+      expect(
+        find.descendant(of: outils, matching: find.byType(BoutonOutil)),
+        findsNWidgets(libelles.length),
+      );
       // Plus de liste de reglages sous la grille, ni de descriptions.
       expect(find.byType(SettingRow), findsNothing);
       expect(find.byKey(BentoVivant.cleDate), findsNothing);
@@ -1152,7 +1390,7 @@ void main() {
       );
       // La phrase est la, entiere ; les nombres, le cadenas et l'eau aussi.
       expect(
-        find.text(t.admin.tableau.vivant.praxisCreneaux(n: 5)),
+        find.text(t.admin.tableau.vivant.praxisCommencer.creneaux),
         findsOneWidget,
       );
       expect(find.byKey(BentoVivant.cleCadenas), findsOneWidget);
