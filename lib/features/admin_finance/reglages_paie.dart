@@ -48,6 +48,9 @@ import 'reglages_point_seance_feuille.dart';
 
 export 'reglages_point_seance_feuille.dart'
     show FeuillePointSeance, ouvrirReglagesPointSeance;
+// H1-SUITE : les seances dont la paie attend la direction, posees avant ces
+// reglages en tete de la paie des enseignants.
+export 'seances_paie_a_decider.dart' show BlocSeancesPaieADecider;
 
 /// Le plafond du serveur (`fixer_minimum_remplacement`) : 100 000,00.
 const int _plafondMineur = 10000000;

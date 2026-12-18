@@ -90,6 +90,26 @@ class _Port implements PortReglagesPaie {
     point = r;
     return r;
   }
+
+  // H1-SUITE : la file des seances a decider n'est pas l'objet de ce test.
+  @override
+  Future<SeancesPaieADecider> seancesADecider() =>
+      Future<SeancesPaieADecider>.error(const CapaciteIndisponible('H1-SUITE'));
+
+  @override
+  Future<SeancePaie> fixerMontantSeance({
+    required String seanceId,
+    required int montantMineur,
+    required String motif,
+  }) => Future<SeancePaie>.error(const CapaciteIndisponible('H1-SUITE'));
+
+  @override
+  Future<SeancePaie> retenirDureeSeance(String seanceId) =>
+      Future<SeancePaie>.error(const CapaciteIndisponible('H1-SUITE'));
+
+  @override
+  Future<SeancePaie> reprendreSeance(String seanceId) =>
+      Future<SeancePaie>.error(const CapaciteIndisponible('H1-SUITE'));
 }
 
 Future<void> _monterBloc(WidgetTester tester, _Port port) async {
