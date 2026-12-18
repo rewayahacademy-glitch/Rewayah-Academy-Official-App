@@ -284,6 +284,12 @@ titulaire 20 min payées, remplaçant 40. Titulaire 10, remplaçant 30 → somme
   suit maintenant la fonction retouchée (l'outil de la migration la recalcule, comme `20261211294000`). Après
   correction, sur une base nue : les 252 scénarios de `ci.yml`, dans son ordre, passent tous ; les deux scénarios
   H13 aussi ; aucune empreinte F86 d'une fonction de paie n'est périmée.
+- **Après la fusion de `main` avec H1-TER (#1004, installé en production)** : aucune fonction retouchée par H1-TER
+  n'est dans les deux contrôles d'empreinte H13 ; les 14 empreintes relues en production le 18/12 après H1-TER sont
+  celles des fichiers. Rejeu dans l'ordre des fichiers (758 migrations, H13 avant H1-TER) : les 252 scénarios de
+  `ci.yml`, les deux scénarios H13 et celui de H1-TER passent. Rejeu dans l'ordre de la production (tout sauf H13,
+  puis la PR 1, puis la PR 2, puis la PR 2 une seconde fois) : sans erreur, scénarios H13, H1-TER, liste blanche et
+  F86 verts.
 - Tests Flutter : `test/features/admin_finance/h13_examen_paie_test.dart` (la file, la décision, les refus, la
   lecture du serveur), `test/features/revenus_enseignant/h13_contestation_test.dart` (le lien, la date limite, la
   feuille, les refus, la décision lue), `test/features/comptable/paiements/h13_retenue_test.dart` (retenir depuis le
