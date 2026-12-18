@@ -23,6 +23,7 @@
 
 import type { Contenu } from './gabarit.ts'
 import type { Donnees, Fabrique } from './outils.ts'
+import { ouvreUnDossier } from './outils.ts'
 
 export type LangueQuotidien = 'fr' | 'en' | 'ar' | 'es' | 'pt'
 /// [sujet, titre, phrase, bouton]
@@ -43,6 +44,8 @@ const capacites = (d: Donnees) =>
   d.invitation === true ? 'invitation' : d.invitation_acceptee === true ? 'acceptee'
     : d.invitation_refusee === true ? 'refusee' : 'x'
 const direction = (d: Donnees) => d.portee === 'direction' ? 'direction' : 'x'
+// H19-D (S2-7) : le lien ouvre le dossier du candidat (sa reference) ; sinon la liste, avec son bouton d'avant.
+const dossier = (d: Donnees) => ouvreUnDossier(d, '/admin/personnes/candidatures') ? 'dossier' : 'x'
 
 export const QUOTIDIEN: Record<string, Entree> = {
   // --- La classe et la salle -------------------------------------------------------------------------------------
@@ -463,7 +466,7 @@ export const QUOTIDIEN: Record<string, Entree> = {
     },
   },
   remboursement_demande: {
-    repli: '/admin/finance',
+    repli: '/admin/finance/paiements',
     textes: {
       fr: { x: ['Un remboursement est demandé', 'Un remboursement est demandé', 'Un remboursement est demandé.', 'Ouvrir la finance'] },
       en: { x: ['A refund is requested', 'A refund is requested', 'A refund is requested.', 'Open finance'] },
@@ -473,7 +476,7 @@ export const QUOTIDIEN: Record<string, Entree> = {
     },
   },
   remboursement_echec: {
-    repli: '/admin/finance',
+    repli: '/admin/finance/paiements',
     textes: {
       fr: { x: ['Un remboursement n’a pas abouti', 'Un remboursement n’a pas abouti', 'Un remboursement n’a pas abouti.', 'Ouvrir la finance'] },
       en: { x: ['A refund did not go through', 'A refund did not go through', 'A refund did not go through.', 'Open finance'] },
@@ -551,32 +554,83 @@ export const QUOTIDIEN: Record<string, Entree> = {
   },
   candidature_enseignant_a_examiner: {
     repli: '/admin/personnes/candidatures',
+    // H19-D (S2-7) : la notification porte le dossier du candidat ; le bouton le dit.
+    variante: dossier,
     textes: {
-      fr: { x: ['Une candidature est à examiner', 'Une candidature est à examiner', 'Une candidature d’enseignant est à examiner.', 'Ouvrir les candidatures'] },
-      en: { x: ['An application is to be reviewed', 'An application is to be reviewed', 'A teacher application is waiting to be reviewed.', 'Open the applications'] },
-      ar: { x: ['طلب ترشّح ينتظر الدراسة', 'طلب ترشّح ينتظر الدراسة', 'طلب ترشّح معلم ينتظر الدراسة.', 'فتح الترشيحات'] },
-      es: { x: ['Una candidatura por examinar', 'Una candidatura por examinar', 'Hay una candidatura de profesor por examinar.', 'Abrir las candidaturas'] },
-      pt: { x: ['Uma candidatura a examinar', 'Uma candidatura a examinar', 'Há uma candidatura de professor a examinar.', 'Abrir as candidaturas'] },
+      fr: {
+        x: ['Une candidature est à examiner', 'Une candidature est à examiner', 'Une candidature d’enseignant est à examiner.', 'Ouvrir les candidatures'],
+        dossier: ['Une candidature est à examiner', 'Une candidature est à examiner', 'Une candidature d’enseignant est à examiner.', 'Ouvrir la candidature'],
+      },
+      en: {
+        x: ['An application is to be reviewed', 'An application is to be reviewed', 'A teacher application is waiting to be reviewed.', 'Open the applications'],
+        dossier: ['An application is to be reviewed', 'An application is to be reviewed', 'A teacher application is waiting to be reviewed.', 'Open the application'],
+      },
+      ar: {
+        x: ['طلب ترشّح ينتظر الدراسة', 'طلب ترشّح ينتظر الدراسة', 'طلب ترشّح معلم ينتظر الدراسة.', 'فتح الترشيحات'],
+        dossier: ['طلب ترشّح ينتظر الدراسة', 'طلب ترشّح ينتظر الدراسة', 'طلب ترشّح معلم ينتظر الدراسة.', 'فتح الترشيح'],
+      },
+      es: {
+        x: ['Una candidatura por examinar', 'Una candidatura por examinar', 'Hay una candidatura de profesor por examinar.', 'Abrir las candidaturas'],
+        dossier: ['Una candidatura por examinar', 'Una candidatura por examinar', 'Hay una candidatura de profesor por examinar.', 'Abrir la candidatura'],
+      },
+      pt: {
+        x: ['Uma candidatura a examinar', 'Uma candidatura a examinar', 'Há uma candidatura de professor a examinar.', 'Abrir as candidaturas'],
+        dossier: ['Uma candidatura a examinar', 'Uma candidatura a examinar', 'Há uma candidatura de professor a examinar.', 'Abrir a candidatura'],
+      },
     },
   },
   piece_identite_deposee: {
     repli: '/admin/personnes/candidatures',
+    // H19-D (S2-7) : la notification porte le dossier du candidat ; le bouton le dit.
+    variante: dossier,
     textes: {
-      fr: { x: ['Une pièce d’identité est à vérifier', 'Une pièce d’identité est à vérifier', 'Une pièce d’identité est à vérifier.', 'Ouvrir les dossiers'] },
-      en: { x: ['An identity document is to be checked', 'An identity document is to be checked', 'An identity document is waiting to be checked.', 'Open the files'] },
-      ar: { x: ['وثيقة هوية تنتظر التحقق', 'وثيقة هوية تنتظر التحقق', 'وثيقة هوية تنتظر التحقق.', 'فتح الملفات'] },
-      es: { x: ['Un documento de identidad por verificar', 'Un documento de identidad por verificar', 'Hay un documento de identidad por verificar.', 'Abrir los expedientes'] },
-      pt: { x: ['Um documento de identidade a verificar', 'Um documento de identidade a verificar', 'Há um documento de identidade a verificar.', 'Abrir os processos'] },
+      fr: {
+        x: ['Une pièce d’identité est à vérifier', 'Une pièce d’identité est à vérifier', 'Une pièce d’identité est à vérifier.', 'Ouvrir les dossiers'],
+        dossier: ['Une pièce d’identité est à vérifier', 'Une pièce d’identité est à vérifier', 'Une pièce d’identité est à vérifier.', 'Ouvrir le dossier'],
+      },
+      en: {
+        x: ['An identity document is to be checked', 'An identity document is to be checked', 'An identity document is waiting to be checked.', 'Open the files'],
+        dossier: ['An identity document is to be checked', 'An identity document is to be checked', 'An identity document is waiting to be checked.', 'Open the file'],
+      },
+      ar: {
+        x: ['وثيقة هوية تنتظر التحقق', 'وثيقة هوية تنتظر التحقق', 'وثيقة هوية تنتظر التحقق.', 'فتح الملفات'],
+        dossier: ['وثيقة هوية تنتظر التحقق', 'وثيقة هوية تنتظر التحقق', 'وثيقة هوية تنتظر التحقق.', 'فتح الملف'],
+      },
+      es: {
+        x: ['Un documento de identidad por verificar', 'Un documento de identidad por verificar', 'Hay un documento de identidad por verificar.', 'Abrir los expedientes'],
+        dossier: ['Un documento de identidad por verificar', 'Un documento de identidad por verificar', 'Hay un documento de identidad por verificar.', 'Abrir el expediente'],
+      },
+      pt: {
+        x: ['Um documento de identidade a verificar', 'Um documento de identidade a verificar', 'Há um documento de identidade a verificar.', 'Abrir os processos'],
+        dossier: ['Um documento de identidade a verificar', 'Um documento de identidade a verificar', 'Há um documento de identidade a verificar.', 'Abrir o processo'],
+      },
     },
   },
   entretien_annule: {
     repli: '/admin/personnes/candidatures',
+    // H19-D (S2-7) : la notification porte le dossier du candidat ; le bouton le dit.
+    variante: dossier,
     textes: {
-      fr: { x: ['Un entretien n’aura pas lieu', 'Un entretien n’aura pas lieu', 'L’entretien que vous meniez n’aura pas lieu. La raison est dans le dossier du candidat.', 'Ouvrir les candidatures'] },
-      en: { x: ['An interview will not take place', 'An interview will not take place', 'The interview you were leading will not take place. The reason is in the candidate’s file.', 'Open the applications'] },
-      ar: { x: ['لن تُجرى مقابلة', 'لن تُجرى مقابلة', 'المقابلة التي كنت ستجريها لن تُجرى. تجد السبب في ملف المترشّح.', 'فتح الترشيحات'] },
-      es: { x: ['Una entrevista no tendrá lugar', 'Una entrevista no tendrá lugar', 'La entrevista que usted dirigía no tendrá lugar. El motivo está en el expediente del candidato.', 'Abrir las candidaturas'] },
-      pt: { x: ['Uma entrevista não se realizará', 'Uma entrevista não se realizará', 'A entrevista que conduzia não se realizará. O motivo está no processo do candidato.', 'Abrir as candidaturas'] },
+      fr: {
+        x: ['Un entretien n’aura pas lieu', 'Un entretien n’aura pas lieu', 'L’entretien que vous meniez n’aura pas lieu. La raison est dans le dossier du candidat.', 'Ouvrir les candidatures'],
+        dossier: ['Un entretien n’aura pas lieu', 'Un entretien n’aura pas lieu', 'L’entretien que vous meniez n’aura pas lieu. La raison est dans le dossier du candidat.', 'Ouvrir la candidature'],
+      },
+      en: {
+        x: ['An interview will not take place', 'An interview will not take place', 'The interview you were leading will not take place. The reason is in the candidate’s file.', 'Open the applications'],
+        dossier: ['An interview will not take place', 'An interview will not take place', 'The interview you were leading will not take place. The reason is in the candidate’s file.', 'Open the application'],
+      },
+      ar: {
+        x: ['لن تُجرى مقابلة', 'لن تُجرى مقابلة', 'المقابلة التي كنت ستجريها لن تُجرى. تجد السبب في ملف المترشّح.', 'فتح الترشيحات'],
+        dossier: ['لن تُجرى مقابلة', 'لن تُجرى مقابلة', 'المقابلة التي كنت ستجريها لن تُجرى. تجد السبب في ملف المترشّح.', 'فتح الترشيح'],
+      },
+      es: {
+        x: ['Una entrevista no tendrá lugar', 'Una entrevista no tendrá lugar', 'La entrevista que usted dirigía no tendrá lugar. El motivo está en el expediente del candidato.', 'Abrir las candidaturas'],
+        dossier: ['Una entrevista no tendrá lugar', 'Una entrevista no tendrá lugar', 'La entrevista que usted dirigía no tendrá lugar. El motivo está en el expediente del candidato.', 'Abrir la candidatura'],
+      },
+      pt: {
+        x: ['Uma entrevista não se realizará', 'Uma entrevista não se realizará', 'A entrevista que conduzia não se realizará. O motivo está no processo do candidato.', 'Abrir as candidaturas'],
+        dossier: ['Uma entrevista não se realizará', 'Uma entrevista não se realizará', 'A entrevista que conduzia não se realizará. O motivo está no processo do candidato.', 'Abrir a candidatura'],
+      },
     },
   },
   versement_coordonnees_a_valider: {

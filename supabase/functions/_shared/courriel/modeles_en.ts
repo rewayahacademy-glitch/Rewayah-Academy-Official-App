@@ -9,6 +9,7 @@ import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, 
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
 
 /// H15 (18/12/2026) : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
 export const INSTALLER_EN: MotsInstaller = {
@@ -42,6 +43,20 @@ export const PRECISIONS_EN: Precisions = {
 }
 
 const avis = avisDans(PAROLE)
+
+// H19-D (S1-3, 18/12/2026) : « Accepter et placer » ; voir `admissionPlacee` (outils.ts).
+export const ADMISSION_PLACEE_EN: MotsAdmissionPlacee = {
+  phrase: 'The management has accepted your request. Your space is open.',
+  rejoint: (prenom, classe) => prenom === null
+    ? (classe ? `You join the class “${classe}”.` : 'You join your class.')
+    : (classe ? `${prenom} joins the class “${classe}”.` : `${prenom} joins their class.`),
+  sansEnseignant: 'A teacher still has to be assigned to it; you will be notified.',
+  aPlacer: (noms, soi) => `${noms === null ? 'For your own classes' : soi ? `For you and for ${noms}` : `For ${noms}`}, choose a time in the app, among those that are open; we will let you know as soon as a class is ready.`,
+  paiement: 'The first payment is made at the start, before the first class.',
+  voirClasse: 'View the class',
+  voirClasses: 'View the classes',
+  choisir: 'Choose a time',
+}
 
 const RAISON: Record<string, string> = {
   compte: 'You are receiving this e-mail because it concerns your Rewayah Academy account.',
@@ -336,14 +351,14 @@ const MODELES: Record<string, Fabrique> = {
     return avis(d, 'A refund has been made', 'A refund has been made',
       m === null ? 'A refund has been made to the payment method used. The balance is up to date in the app.'
         : `A refund of ${m} has been made to the payment method used. The balance is up to date in the app.`,
-      'Open the app', '/tuteur/foyer/recharge')
+      'Open the app', '/tuteur/compte/paiements')
   },
   litige_ouvert: (d) => {
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'A payment is disputed with the bank', 'A payment is disputed',
       m === null ? 'A payment is disputed with the bank. During the review, the students concerned cannot access sessions or resources. If this is a mistake, write to us.'
         : `A payment of ${m} is disputed with the bank. During the review, the students concerned cannot access sessions or resources. If this is a mistake, write to us.`,
-      'Open the app', '/tuteur/foyer/recharge')
+      'Open the app', '/tuteur/compte/paiements')
   },
   litige_clos: (d) => {
     const f = montantLisible({ montant_mineur: d.frais_mineur, devise: d.devise }, PAROLE.locale)
@@ -351,7 +366,7 @@ const MODELES: Record<string, Fabrique> = {
       d.issue === 'gagne' ? 'The bank ruled in favour of the academy: the payment is restored and access returns once the month is paid again.'
         : f === null ? 'The bank ruled in your favour: the payment is treated as a full refund. The dispute fees are added to the household balance.'
         : `The bank ruled in your favour: the payment is treated as a full refund. The dispute fees (${f}) are added to the household balance.`,
-      'Open the app', '/tuteur/foyer/recharge')
+      'Open the app', '/tuteur/compte/paiements')
   },
   invitation_foyer: (d) => {
     const qui = typeof d.invite_par === 'string' && d.invite_par.trim() ? d.invite_par.trim() : 'A member of your family'
@@ -396,6 +411,10 @@ const MODELES: Record<string, Fabrique> = {
     'See my application', '/attente'),
   // AUDIT-FAMILLE-6 (22/11/2026) : voir modeles_fr.ts. Ecrit a la main (avant : traduit du francais a l'envoi).
   admission_acceptee: (d) => {
+    // H19-D (S1-3) : des eleves places dans le meme geste : le courriel dit leurs classes.
+    const placee = admissionPlacee(d, ADMISSION_PLACEE_EN, PRECISIONS_EN, avis,
+      'Your request is accepted', 'Welcome to Rewayah Academy')
+    if (placee) return placee
     const c = avis(d, 'Your request is accepted', 'Welcome to Rewayah Academy',
       'The management has accepted your request. Your space is open. Here is what comes next:',
       'Choose a time', '/')
@@ -553,7 +572,8 @@ const MODELES: Record<string, Fabrique> = {
     const quand = quandSeance(d, PAROLE.locale, PRECISIONS_EN.a)
     return avis(d, 'An interview starts in 15 minutes', 'An interview starts in 15 minutes',
       `You are leading an interview that starts in 15 minutes${quand ? `, ${quand}` : ''}. Join it from the application’s page.`,
-      'See the applications', '/admin/personnes/candidatures')
+      ouvreUnDossier(d, '/admin/personnes/candidatures') ? 'See the application' : 'See the applications',
+      '/admin/personnes/candidatures')
   },
   message_candidat_recu: (d) => avis(d, 'A candidate has written to you', 'A candidate has written to you',
     'A candidate has written to the management about their application. Read the message and reply from the app.',
