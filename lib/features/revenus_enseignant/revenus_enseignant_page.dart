@@ -72,6 +72,8 @@ import '../../core/widgets/selecteur_mois.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 
+import 'contestation_paie.dart';
+
 /// Le mois choisi sur les revenus ; nul : le mois en cours (FI-Q18 (a)).
 /// Remis a nul quand la personne connectee change.
 class MoisRevenus extends Notifier<DateTime?> {
@@ -891,6 +893,7 @@ class _SectionSeance extends StatelessWidget {
                   libelle: switch (a) {
                     AttenteVersement.cahier => r.attenteCahier,
                     AttenteVersement.direction => r.attenteDirection,
+                    AttenteVersement.signalee => r.attenteSignalee,
                   },
                   ton: TonEtat.avertissement,
                 ),
@@ -996,6 +999,7 @@ class _SectionSeance extends StatelessWidget {
           Text(switch (a) {
             AttenteVersement.cahier => r.attenteCahierDetail,
             AttenteVersement.direction => r.attenteDirectionDetail,
+            AttenteVersement.signalee => r.attenteSignaleeDetail,
           }, style: attenue),
         ] else if (_phraseSeance(seance) case final String phrase) ...<Widget>[
           Ecart.vXs,
@@ -1031,6 +1035,9 @@ class _SectionSeance extends StatelessWidget {
           Ecart.vXs,
           Text(r.partielleNote, style: attenue),
         ],
+        // H13 (PR 2) : la contestation et le signalement de cette seance,
+        // et « Je conteste la paie de cette seance » tant que c'est permis.
+        ExamenSeanceRevenus(seance: seance),
       ],
     );
   }

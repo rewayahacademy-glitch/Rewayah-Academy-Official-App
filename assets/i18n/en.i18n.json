@@ -7010,7 +7010,11 @@
         "classeVideDetail": "When no student comes, the session is counted if the expected teacher came in on time and stayed in the room for at least this time.",
         "bornesMinutes": "Between {min} and {max} minutes.",
         "refusMinutes": "This value was not accepted: it runs from {min} to {max} minutes. Nothing changed: choose another value.",
-        "refus": "These days were not accepted: they run from the 1st to the 28th, and the first day comes before the last. Nothing changed: choose other days."
+        "refus": "These days were not accepted: they run from the 1st to the 28th, and the first day comes before the last. Nothing changed: choose other days.",
+        "contestation": "Time to dispute the pay for a session",
+        "contestationDetail": "A teacher can dispute the pay for a session up to this number of days after the end of that session's month. The management then reviews the measured times and decides.",
+        "bornesJours": "Between {min} and {max} days.",
+        "refusJours": "This time was not accepted: it runs from {min} to {max} days. Nothing changed: choose another number."
       }
     },
     "fonctionnalites": {
@@ -8505,8 +8509,8 @@
         "decider": "Decide on the waiting sessions",
         "voir": "See the waiting sessions",
         "erreurLecture": "The sessions waiting for a decision on their pay could not be read: the request may not have reached Rewayah. Try again in a moment.",
-        "intro": "These sessions are finished, but their pay is not written yet. For each one, the cause is stated; your decision is written on the session, with your name and the time.",
-        "introLecture": "These sessions are finished, but their pay is not written yet. Only the management decides, and what it decides is written here.",
+        "intro": "These sessions are finished, but their pay is not written yet, or it is disputed by the teacher or reported. For each one, the cause is stated; your decision is written on the session, with your name and the time.",
+        "introLecture": "These sessions are finished, but their pay is not written yet, or it is disputed by the teacher or reported. Only the management decides, and what it decides is written here.",
         "vide": "No session is waiting for a decision.",
         "ligne": "{classe} · {enseignant}",
         "classeInconnue": "Unnamed class",
@@ -12121,7 +12125,9 @@
       "releveVideDetail": "Each month will appear here once closed by the academy.",
       "mention": "This amount is an estimate, not a final payment. The statement closed by the academy is authoritative.",
       "vide": "No hours taught this month",
-      "videDetail": "The estimate will appear after your first session taught of the month."
+      "videDetail": "The estimate will appear after your first session taught of the month.",
+      "attenteSignalee": "Session reported: pay waiting for the management",
+      "attenteSignaleeDetail": "The pay for this session is waiting for the management's decision. The rest of your month is paid as usual."
     }
   },
   "controleur": {
@@ -22827,6 +22833,101 @@
         "phrase": "Scan to find the academy."
       },
       "mention": "REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644"
+    }
+  },
+  "paieExamen": {
+    "enseignant": {
+      "contester": "I dispute the pay for this session",
+      "jusquAu": "You can dispute the pay for this session until {date}.",
+      "contestee": "You disputed the pay for this session on {date}. The management reviews your entry and exit times measured by the room, then decides.",
+      "votrePhrase": "Your sentence: “{phrase}”",
+      "maintenu": "On {date}, the management kept the amount for this session: “{phrase}”",
+      "fixe": "On {date}, the management set the pay for this session at {montant}: “{phrase}”",
+      "signaleFamille": "A family reported this session on {date}.",
+      "signaleEleve": "A student reported this session on {date}.",
+      "signaleDirection": "The management reported this session on {date}.",
+      "signaleMaintenu": "On {date}, after reviewing the report, the management paid this session without changing it: “{phrase}”",
+      "signaleFixe": "On {date}, after reviewing the report, the management set the pay for this session at {montant}: “{phrase}”",
+      "feuilleTitre": "Dispute the pay for this session",
+      "feuilleIntro": "Say in one sentence what is wrong with the pay for this session. The management reviews your entry and exit times measured by the room, then decides. You will read its decision under this session.",
+      "champ": "What is wrong",
+      "champAide": "Between 10 and 1000 characters. The management reads your sentence as you write it.",
+      "envoyer": "Send my dispute",
+      "attente": "Sending your dispute…",
+      "erreurPhrase": "Write what is wrong in at least 10 characters.",
+      "erreurDejaContestee": "This session is already disputed: the management is reviewing your sentence. Wait for its decision, it will be written under the session.",
+      "erreurEnFile": "The management is already deciding the pay for this session. Wait for its decision, it will be written under the session.",
+      "erreurClose": "The time to dispute this session has passed: the pay stays as written. For an obvious error, write to the management in Messages.",
+      "erreurIntrouvable": "This session is not one of your finished sessions: reload the page.",
+      "erreurEnvoi": "Your dispute is not confirmed: the request may not have reached Rewayah. Try again: your sentence is kept.",
+      "contesteeLe": "You disputed the pay for this session on {date}."
+    },
+    "direction": {
+      "contestation": "{enseignant} disputes the pay for this session since {date}.",
+      "signaleFamille": "Session reported by a family, noted by {par} on {date}: the pay of {enseignant} is waiting for your decision.",
+      "signaleEleve": "Session reported by a student, noted by {par} on {date}: the pay of {enseignant} is waiting for your decision.",
+      "signaleDirection": "Session reported by the management, noted by {par} on {date}: the pay of {enseignant} is waiting for your decision.",
+      "phraseEnseignant": "Their sentence: “{phrase}”",
+      "noteDirection": "Management note, not read by the teacher: “{phrase}”",
+      "montantActuel": "Pay of {enseignant} for this session today: {montant}.",
+      "sansMontant": "No pay is written for this session yet.",
+      "minutes": "Presence of {enseignant} measured: {minutes} min.",
+      "sansMinutes": "No presence of {enseignant} is measured.",
+      "passages": "Room entries and exits: {liste}",
+      "entree": "Entered at {heure}",
+      "sortie": "Left at {heure}",
+      "examinerContestation": "Review the dispute",
+      "examinerSignalement": "Review the report",
+      "decisionIntro": "Keep the amount, or set another one. Your sentence is written on the session with your name and the time; the teacher reads it.",
+      "montant": "New amount in {devise}, if you change it",
+      "montantAide": "Leave empty to keep the amount. For example 12, 7.50, or 0 if the session must not be paid.",
+      "montantAidePlafond": "Leave empty to keep the amount. For example 12, 7.50, or 0 if the session must not be paid. At most {max} per session.",
+      "phrase": "Your decision, in one sentence",
+      "phraseAide": "The teacher reads it under this session. At least 5 characters.",
+      "maintenir": "Keep the amount for this session",
+      "lever": "Pay this session without changing it",
+      "fixer": "Set the pay for this session at {montant}",
+      "maintenu": "Amount kept by {par} on {date}: “{phrase}”",
+      "leve": "Paid without change by {par} on {date}: “{phrase}”",
+      "fixe": "Pay set at {montant} by {par} on {date}: “{phrase}”",
+      "erreurPhrase": "Write your decision in at least 5 characters.",
+      "erreurDejaDecide": "This review is already decided: go back to the list to read the decision.",
+      "erreurCalcul": "The pay for this session cannot be written: the pay rule or the exchange rate of its day is missing. Set them, then try again.",
+      "erreurMontant": "This amount cannot be read. Type for example 12, 7.50 or 0, or leave empty to keep the amount."
+    },
+    "releve": {
+      "retenir": "Hold the pay for this session",
+      "retenueFamille": "Pay held: session reported by a family, noted by {par} on {date}. Your decision is taken in “Sessions awaiting a decision”.",
+      "retenueEleve": "Pay held: session reported by a student, noted by {par} on {date}. Your decision is taken in “Sessions awaiting a decision”.",
+      "retenueDirection": "Pay held: session reported by the management, noted by {par} on {date}. Your decision is taken in “Sessions awaiting a decision”.",
+      "retenueDecidee": "Report decided on {date}.",
+      "contestee": "The teacher disputes the pay for this session since {date}.",
+      "contesteeDecidee": "Teacher's dispute decided on {date}.",
+      "feuilleIntro": "The pay for this session waits for your decision; the rest of the teacher's month is paid as usual. The teacher is told: they read who reported the session, never your note.",
+      "origine": "Who reports this session?",
+      "origineFamille": "A family",
+      "origineFamilleDetail": "A parent or a guardian reported the session.",
+      "origineEleve": "A student",
+      "origineEleveDetail": "The student reported the session.",
+      "origineDirection": "The management",
+      "origineDirectionDetail": "You noticed a problem in this session yourself.",
+      "note": "Note for the management",
+      "noteAide": "What is reported, in one sentence. At least 10 characters. The teacher does not read it.",
+      "attente": "Writing the hold…",
+      "erreurNote": "Write what is reported in at least 10 characters.",
+      "erreurMoisVerse": "This teacher's month is already paid: the pay for this session can no longer be held. If the session is a problem, write to the teacher in Messages.",
+      "erreurDejaSignale": "This session is already reported: its pay is already waiting for your decision.",
+      "erreurIntrouvable": "This teacher is not paid for this session: reload the page.",
+      "erreurEnvoi": "The hold is not confirmed: the request may not have reached Rewayah. Try again: your note is kept.",
+      "erreurOrigine": "Choose who reports this session: the family, the student or the management."
+    },
+    "notifications": {
+      "contestation": "{enseignant} disputes the pay for a session of {classe}.",
+      "contestationSansNom": "A teacher disputes the pay for a session.",
+      "retenue": "The pay for your session of {classe} is waiting for the management's decision: the session was reported. The rest of your month is paid as usual.",
+      "retenueSansClasse": "The pay for one of your sessions is waiting for the management's decision: the session was reported. The rest of your month is paid as usual.",
+      "decide": "The management decided the pay for your session of {classe}: read its decision in “My income”.",
+      "decideSansClasse": "The management decided the pay for one of your sessions: read its decision in “My income”."
     }
   }
 }

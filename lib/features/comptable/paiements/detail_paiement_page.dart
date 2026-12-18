@@ -59,6 +59,7 @@ import 'confirmation/confirmation_payout.dart';
 import 'espace_paiements.dart';
 import 'ligne_obligation.dart';
 import 'paiements_donnees.dart';
+import 'retenue_seance_paie.dart';
 import 'signaler_ecart.dart';
 
 /// Le detail d'une obligation payable, sous l'onglet « A effectuer ».
@@ -530,7 +531,13 @@ class _CarteLignes extends StatelessWidget {
           SectionHeader(titre: d.lignes),
           Ecart.vSm,
           for (final LigneCalcul ligne in obligation.lignes)
-            _LigneDeCalcul(ligne: ligne),
+            _LigneDeCalcul(
+              ligne: ligne,
+              enseignantId:
+                  obligation.beneficiaire.type == TypeBeneficiaire.enseignant
+                  ? obligation.beneficiaire.id
+                  : null,
+            ),
           DecoratedBox(
             decoration: BoxDecoration(
               border: Border(top: palette.borderHairline.asBorderSide()),
@@ -580,9 +587,12 @@ class _CarteLignes extends StatelessWidget {
 /// Une ligne de calcul : libelle, source, auteur et validation d'un
 /// ajustement (§23), montant masquable au bord de fin.
 class _LigneDeCalcul extends StatelessWidget {
-  const _LigneDeCalcul({required this.ligne});
+  const _LigneDeCalcul({required this.ligne, this.enseignantId});
 
   final LigneCalcul ligne;
+
+  /// L'enseignant du releve (H13, PR 2) : retenir la paie d'une seance.
+  final String? enseignantId;
 
   @override
   Widget build(BuildContext context) {
@@ -633,6 +643,10 @@ class _LigneDeCalcul extends StatelessWidget {
           Ecart.vXs,
           _Correction(correction: c),
         ],
+        // H13 (PR 2) : le signalement ou la contestation de cette seance, et
+        // « Retenir la paie de cette seance » tant que le serveur le permet.
+        if (enseignantId case final String id)
+          ExamenLigneReleveVue(ligne: ligne, enseignantId: id),
       ],
     );
     return Padding(
