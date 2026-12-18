@@ -309,15 +309,17 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   page. Les défauts moyens suivront, par paquets ; le plus fréquent : après certaines pages, le retour du téléphone
   rouvre la page qu'on vient de fermer.
 - **Fait (intégré à 17 h 25, en ligne dans quelques minutes) : le parent qui suit aussi des cours, et le choix de
-  l'enfant.** Depuis son espace d'élève, « Profil », « Payer », la sortie de la salle, son parcours et « Choisir un
-  autre créneau » restent dans son espace, et le retour le ramène où il était. Un parent qui choisit son deuxième
-  enfant dans Suivi le retrouve sur l'Accueil ; « Historique » depuis une classe montre le bon enfant. Aucun
-  changement sur le serveur. **Décidé** : un élève adulte qui paie depuis son espace ne paie que pour lui ; payer
-  pour un enfant se fait depuis l'espace de la famille. **Encore faux** : quand l'adulte ajoute sa propre photo, le
-  texte d'aide parle de lui à la troisième personne (« Une photo du visage de Bocar… son enseignant ») ; il dira
-  « votre visage » au prochain chantier.
-  **À essayer** : connecté comme parent, passez dans votre espace d'élève, touchez « Profil », puis la flèche de
-  retour : vous devez revenir dans votre espace d'élève, pas dans celui de la famille.
+  l'enfant.** Depuis son espace d'élève, « Recharger » (dans ses paiements), la fin d'un cours, son parcours (choisir
+  un créneau, ajouter sa photo) et « Choisir un autre créneau » restent dans son espace, et le retour le ramène où il
+  était. Un parent qui choisit son deuxième enfant dans Suivi le retrouve sur l'Accueil ; « Historique » depuis une
+  classe montre le bon enfant. Aucun changement sur le serveur. **Décidé** : un élève adulte qui paie depuis son
+  espace ne paie que pour lui ; payer pour un enfant se fait depuis l'espace de la famille.
+  **Encore faux** : « Profil », dans la barre de son espace d'élève, le mène toujours dans le compte de la famille ;
+  c'est le chantier des espaces et des alertes, en cours. Et quand l'adulte ajoute sa propre photo, le texte d'aide
+  parle de lui comme d'un autre (« Une photo du visage de Bocar… son enseignant ») ; il dira « votre visage » au
+  prochain chantier.
+  **À essayer** : dans votre espace d'élève, ouvrez vos paiements, touchez « Recharger », puis la flèche de retour :
+  vous devez revenir à vos paiements d'élève, pas au Foyer de la famille.
 - **La ville choisie ne correspond pas au pays déclaré (votre remarque de 14 h 50).** Le candidat que vous pensiez
   Gambien a déclaré vivre au Liberia, puis a choisi la ville « Liberia »… au Costa Rica. Ses heures sont décalées de
   6 heures. Une trentaine de personnes sont dans un cas voisin. **Décidé** : au choix de la ville, les villes du pays
