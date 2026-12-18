@@ -145,6 +145,25 @@ class _EntretiensVide implements PortEntretiensDirection {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Le dossier fictif d'une personne qui a declare vivre au Liberia et dont la
+/// ville retenue est Liberia, au Costa Rica.
+DetailCandidature _dossierLiberia() => detailTest(
+  paysResidence: 'LR',
+  documents: <DocumentReponses>[
+    DocumentReponses(
+      questionnaireVersion: 'salle-examen-1',
+      reponses: <String, Object?>{
+        ...reponsesTest(),
+        'fuseauIana': 'America/Costa_Rica',
+        'paysResidence': 'LR',
+        'paysVersement': 'LR',
+      },
+      importe: false,
+      soumisLe: DateTime.utc(2026, 12, 10, 14),
+    ),
+  ],
+);
+
 MonHorloge _horloge() => MonHorloge.lire(<String, Object?>{
   'maintenant': '2026-12-18T15:00:00Z',
   'moi': <String, Object?>{
@@ -357,7 +376,7 @@ void main() {
           tester,
           port: FauxCandidaturesDirection(
             capacitesRendues: capacitesGestes,
-            details: <DetailCandidature>[detailTest()],
+            details: <DetailCandidature>[_dossierLiberia()],
           ),
           largeur: taille.width,
           hauteur: taille.height,

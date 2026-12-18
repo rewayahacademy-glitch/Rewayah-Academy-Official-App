@@ -5,7 +5,7 @@ Directeur, 18/12/2026 vers 13 h 50 UTC : « [un candidat] que je pense Gambien m
 au Costa Rica. Son fuseau horaire et son pays d'enseignant ont suivi la ville : ses heures sont décalées de six heures.
 Environ 34 personnes ont une ville hors du pays qu'elles ont déclaré.
 
-Décision du pilote (brief H20), appliquée ici. Branche `claude/h20-ville-pays`, PR brouillon (numéro dans le §7).
+Décision du pilote (brief H20), appliquée ici. Branche `claude/h20-ville-pays`, PR brouillon #1025.
 Migration `supabase/migrations/20261219700000_h20_ville_pays.sql`, **non installée** (le pilote installe).
 
 ## 0. D'abord ce qui est faux, bloqué ou non prouvé
