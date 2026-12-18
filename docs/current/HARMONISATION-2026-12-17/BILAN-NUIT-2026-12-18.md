@@ -16,7 +16,10 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
 4. Le déploiement automatique des fonctions a échoué une fois (00:03) : GitHub a limité la recherche de la version
    « latest » de l'outil Supabase. Rattrapé au déploiement suivant (00:12, succès). Le remède (fixer la version dans
    `deploy.yml`) touche un fichier protégé : il attend votre ordre.
-5. La promesse « examen sous 48 heures » n'est ni dans l'application, ni dans les courriels, ni sur le site : elle vient
+5. **387 candidats attendent leur entretien et aucun moment d'entretien n'est ouvert** (table `entretien_creneaux` vide
+   en production) : cette étape ne peut pas avancer sans vous (geste 5). Jusqu'ici leur écran leur demandait « Choisissez
+   le moment » et menait à un choix vide ; le lot H4 (PR #993) leur dit la vérité.
+6. La promesse « examen sous 48 heures » n'est ni dans l'application, ni dans les courriels, ni sur le site : elle vient
    d'un texte publié ailleurs (annonce, réseau social, groupe). **Vous seul pouvez la retirer.**
 
 ## 2. Ce qui est en ligne cette nuit
@@ -41,17 +44,20 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
    aucun « ne se charge pas ».
 3. **Ouvrir l'application sur votre iPhone** (le push se réabonne).
 4. **Retirer la phrase « examen sous 48 heures »** là où elle est publiée.
+5. **Ouvrir des moments d'entretien** (bureau de la direction, entretiens) : 387 candidats attendent.
 
 ## 4. Vos réponses attendues (une phrase suffit)
 
 | # | Question | Ce que je ferai sur votre réponse |
 | :- | :- | :- |
 | Q1 | « installe H2 » ? | J'installe la migration de la présence réelle (2 `DROP` d'un index et d'une clé remplacés, 0 donnée effacée) et je vérifie |
-| Q2 | « installe H9 publication » ? | Je retire `session_shared_content` du temps réel (aucun écran ne l'écoute depuis M1-A8 ; c'est la plus grosse charge de la base) |
+| Q2 | « installe H9 publication » ? | Je retire `session_shared_content` du temps réel (aucun écran ne l'écoute depuis M1-A8). La lecture du journal par le temps réel est la plus grosse charge de la base (39 440 s cumulées) et, selon H9-BIS, la cause probable des pages lentes ; le gain de ce retrait n'est pas mesuré d'avance |
 | Q3 | Fixer la version de l'outil Supabase dans `deploy.yml` (fichier protégé) ? | Je l'écris, une ligne |
 | Q4 | Conditions générales `cgv.s4` : « La taxe due selon votre pays est ajoutée au paiement » est faux aujourd'hui (Stripe Tax éteint). On retire la phrase ? | Je change le texte du contrat en fr, en, ar |
 | Q5 | Site public : mettre en cache les fichiers (CSS, images) avec des noms à empreinte ? | Lot court sur `site-public/` et `vercel.json` |
 | Q6 | Ajouter à la CI les nouveaux scénarios SQL et les tests des courriels (fichier `ci.yml` protégé) ? | Je l'écris |
+| Q7 | Un candidat refusé ou mis en pause ne lit que le titre (« Candidature refusée ») : la direction choisit un modèle de refus, mais aucun texte n'existe pour le candidat. Huit phrases sont proposées dans `H4-CANDIDATS.md` §7 (fr, en, ar). Vous les validez, ou vous les corrigez ? | Je les mets en ligne telles que vous les validez ; rien n'est en ligne avant |
+| Q8 | Refus, pause, pièce refusée, complément demandé : le candidat doit-il recevoir un courriel et une notification ? Aujourd'hui il l'apprend en ouvrant l'application | Je branche les canaux existants (H3) |
 
 ## 5. En cours cette nuit (agents)
 
@@ -59,7 +65,8 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
 | :- | :- |
 | H7 Fluidité | Les traits fugitifs (cause trouvée : un filet de séparation peint sur la ligne voisine), les saccades du défilement, et le tableau de bord qui lance ses lectures après le premier contenu |
 | H1-SUITE | L'écran de la direction pour décider les 20 séances en file de paie ; « remboursement demandé, envoyé » sur le paiement de la famille ; le recompte de Finance |
-| H9-BIS | Les lectures lentes qui restent : choix d'une classe par une famille (2 s), liste des candidatures, des enseignants, tableau de bord |
+| H9-BIS (PR #992, en vérification par le pilote) | Réécrits : tableau de bord de la direction (`indicateurs_admin`, `dossiers_en_attente`), `villes_proposees`, `lister_enseignants` (local : 195 → 7 ms, 288 → 75 ms, 31 → 5 ms, 106 → 91 ms). **Non améliorés** : le choix d'une classe par une famille (`vitrine_pour_eleve`) et la liste des candidatures (gain sûr impossible sans changer le schéma) |
+| H4 Candidats (PR #993) | Une phrase vraie par étape de la candidature (entretien à fixer, fixé, tenu ; pièce à reprendre) ; aucun délai chiffré (test) ; les phrases de refus attendent Q7 |
 
 ## 6. Non fait (et pourquoi)
 
@@ -67,4 +74,6 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
   après l'installation de H2.
 - STU-3 au téléphone dans l'espace enseignant (sélecteur Studio ⇄ compte personnel) : demande un changement de la barre de
   navigation, qui attend votre ordre selon le rapport de l'agent H5 (règle « rien ne se déplace sans son ordre »).
-- CAN-2 (chaque étape de la candidature dite en une phrase, la même partout) : pas commencé.
+- `vitrine_pour_eleve` (2 s pour une famille qui choisit une classe) et `lister_candidatures` : non accélérés (voir H9-BIS).
+- Courriel et push sur refus, pause, pièce refusée (Q8) ; la phrase du push « retenu pour l'entretien » dit « Rien à faire »
+  en dur, à rendre vraie quand des moments seront ouverts.
