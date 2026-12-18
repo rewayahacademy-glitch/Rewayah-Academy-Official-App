@@ -12,6 +12,11 @@
 //                                                   | "praxis",
 //                                         "parent_id": "..." | null}]}]}]}
 // Les parties viennent du serveur triees par « Pas clair » decroissant.
+// H4-BIS (18/12/2026) : chaque partie porte aussi `pas_clair_lecteurs`,
+//   [{"lecteur_id": "...", "lecteur": "Prenom Nom", "depuis": "ISO 8601",
+//     "phrase": "..." | null}]
+// qui a trouve la partie pas claire, depuis quand, et sa ligne facultative.
+// Absent (serveur d'avant H4-BIS) : liste vide.
 // `repondre_commentaire_guide(p_commentaire, p_corps)` rend le message cree.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -93,6 +98,33 @@ class FilGuide {
       messages.isNotEmpty && messages.last.auteur == AuteurMessageGuide.lecteur;
 }
 
+/// Un lecteur qui a trouve une partie pas claire (H4-BIS).
+class LecteurPasClair {
+  /// Cree la ligne.
+  const LecteurPasClair({
+    required this.lecteur,
+    required this.depuis,
+    this.phrase,
+  });
+
+  /// Lit une ligne du serveur.
+  factory LecteurPasClair.depuisJson(Map<String, dynamic> brut) =>
+      LecteurPasClair(
+        lecteur: brut['lecteur'] as String,
+        depuis: DateTime.parse(brut['depuis'] as String),
+        phrase: brut['phrase'] as String?,
+      );
+
+  /// Le nom du lecteur.
+  final String lecteur;
+
+  /// Depuis quand son « Pas clair » est pose.
+  final DateTime depuis;
+
+  /// Ce qu'il a ecrit en une ligne ; nul s'il n'a rien ecrit.
+  final String? phrase;
+}
+
 /// Une partie du guide, ses totaux et ses fils.
 class PartieGuideDirection {
   /// Cree la partie.
@@ -102,6 +134,7 @@ class PartieGuideDirection {
     required this.jaime,
     required this.pasClair,
     required this.fils,
+    this.pasClairLecteurs = const <LecteurPasClair>[],
   });
 
   /// Lit une partie du serveur.
@@ -114,6 +147,12 @@ class PartieGuideDirection {
         fils: <FilGuide>[
           for (final Object? f in brut['fils'] as List<dynamic>)
             FilGuide.depuisJson(f! as Map<String, dynamic>),
+        ],
+        pasClairLecteurs: <LecteurPasClair>[
+          for (final Object? r
+              in brut['pas_clair_lecteurs'] as List<dynamic>? ??
+                  const <Object?>[])
+            LecteurPasClair.depuisJson(r! as Map<String, dynamic>),
         ],
       );
 
@@ -131,6 +170,9 @@ class PartieGuideDirection {
 
   /// Les fils des lecteurs.
   final List<FilGuide> fils;
+
+  /// Qui a trouve la partie pas claire, le plus recent d'abord (H4-BIS).
+  final List<LecteurPasClair> pasClairLecteurs;
 }
 
 /// Le port de la page de la direction.

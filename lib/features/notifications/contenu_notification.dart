@@ -195,8 +195,19 @@ NotificationContenu contenuNotificationPour(
     'demande_presentation' => evenements.demandePresentation,
     // SALLE-3-ACCUEIL : l'accueil dans l'equipe, a l'activation du compte.
     'bienvenue_equipe' => evenements.bienvenueEquipe,
-    // NOTIF-RETENU : l'admission en salle 2, la suite est l'entretien.
-    'retenu_entretien' => evenements.retenuEntretien,
+    // NOTIF-RETENU : l'admission en salle 2. H4-BIS (directeur, 18/12/2026 :
+    // aucun entretien n'est promis) : la portee posee a l'admission dit si un moment
+    // d'entretien etait ouvert ; sans portee (avis d'avant), la phrase vraie
+    // dans les deux cas.
+    'retenu_entretien' => switch (portee) {
+      'sans_moment' => evenements.retenuEntretienSansMoment,
+      'moment_ouvert' => evenements.retenuEntretienMomentOuvert,
+      _ => evenements.retenuEntretien,
+    },
+    // H4-BIS (Q7, Q8 du pilote, 18/12/2026) : le refus et la pause d'une
+    // candidature ; la phrase du modele se lit dans le Dossier.
+    'candidature_refusee' => evenements.candidatureRefusee,
+    'candidature_en_pause' => evenements.candidatureEnPause,
     // CALENDRIER-ET-PAUSES : la reponse de la direction a une demande de pause.
     // Le prenom n'est donne que pour un enfant (le tuteur est destinataire) ;
     // sans prenom, c'est l'adulte lui-meme.

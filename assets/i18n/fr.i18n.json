@@ -276,6 +276,11 @@
       "aideInternet": "Aide Internet",
       "prime": "Prime",
       "mission": "Mission"
+    },
+    "texteLong": {
+      "toutLire": "Tout lire",
+      "lireLaSuite": "Lire la suite",
+      "reduire": "Réduire"
     }
   },
   "miseAJour": {
@@ -2933,7 +2938,7 @@
       "titre": "Tout ce que vous devez savoir avant de continuer",
       "chapeau": "La paie, les heures, l'attente d'une classe, nos règles, et ce qui est dur dans ce travail. À la fin, vous saurez si vous continuez avec nous.",
       "duree": "Environ 15 minutes de lecture",
-      "miseAJour": "Mise à jour : 20 novembre 2026",
+      "miseAJour": "Mise à jour\u00a0: 18 décembre 2026",
       "sommaire": "Sommaire",
       "revenirSommaire": "Revenir au sommaire",
       "allerA": "Aller à la partie : {titre}",
@@ -2959,7 +2964,10 @@
       "commentaires": "Vos commentaires sur cette partie : {n}",
       "filTitre": "Vos commentaires",
       "filPrive": "Seules la direction et Praxis lisent vos commentaires. Les autres lecteurs ne les voient pas.",
-      "questionPasClair": "Qu'est-ce qui n'est pas clair dans cette partie ? Écrivez-le, la direction vous répond ici. Vous pouvez aussi fermer sans rien écrire.",
+      "questionPasClair": "Qu'est-ce qui n'est pas clair\u00a0? Dites-le en une ligne si vous le voulez\u00a0: la direction le lit.",
+      "champPasClair": "Ce qui n'est pas clair",
+      "envoyerPasClair": "Envoyer ce qui n'est pas clair",
+      "tropLongPasClair": "Une ligne suffit\u00a0: {max} caractères au plus.",
       "filVide": "Vous n'avez rien écrit sur cette partie.",
       "champ": "Votre commentaire",
       "envoyer": "Envoyer mon commentaire",
@@ -3287,8 +3295,13 @@
       "candidature": "Votre candidature",
       "connaissance": "Faisons connaissance",
       "equipe": "Bienvenue dans l'équipe",
-      "retenue": "Bonne nouvelle\u00a0: l'académie a retenu votre candidature. Prochaine étape\u00a0: faisons connaissance.",
+      "retenue": "Bonne nouvelle\u00a0: l'académie a accepté votre dossier.",
       "arrivee": "Bienvenue\u00a0: vous entrez dans l'équipe de l'académie."
+    },
+    "verite": {
+      "titre": "Votre dossier est accepté",
+      "resume": "Un dossier accepté n'est pas un appel automatique à l'entretien\u00a0: l'académie n'appelle une personne que lorsqu'elle a besoin d'elle. Continuez vos occupations.",
+      "suite": "Vous vous êtes inscrit et vous avez accepté d'être contacté. Les candidatures sont très nombreuses\u00a0: l'académie ne contacte une personne que lorsqu'elle est sûre d'avoir besoin d'elle.\n\nElle recrute ses enseignants selon les inscriptions des élèves\u00a0: plus d'élèves, c'est plus de classes, donc plus d'enseignants. La langue compte aussi\u00a0: presque aucun de nos élèves ne parle arabe aujourd'hui, et la plupart des candidats sont arabophones\u00a0; ils attendent donc que des classes s'ouvrent en arabe.\n\nComme le dit le guide\u00a0: ne quittez rien pour nous. L'académie vous appellera si elle a besoin de vous."
     },
     "paiement": {
       "inconnu": "Aucun moyen de versement déclaré",
@@ -3313,16 +3326,25 @@
       "enExamenTitre": "Votre candidature est envoyée",
       "envoyeeLe": "Envoyée le {date}.",
       "entretienAFixerTitre": "Votre entretien est à fixer",
-      "sansMoment": "Aucun moment d'entretien n'est encore ouvert. Quand il le sera, vous le choisirez ici.",
       "entretienFixeTitre": "Votre entretien est fixé",
       "entretienFixe": "Le jour et l'heure sont dans «\u00a0Faisons connaissance\u00a0».",
       "apresEntretienTitre": "Votre entretien a eu lieu",
       "apresEntretien": "La direction étudie votre candidature et vous écrit la suite ici.",
       "pieceAReprendreTitre": "Une pièce de votre dossier est à reprendre",
-      "enExamen": "L'académie lit vos réponses et vous préviendra ici.",
+      "enExamen": "L'académie lit vos réponses. Ce qui change s'affiche ici.",
       "versementImpossible": "L'académie ne peut pas encore vous verser de rémunération dans le pays que vous avez choisi. Votre candidature n'est pas refusée\u00a0: elle reste en attente. Si un proche de confiance vit dans un pays pris en charge, vous pouvez choisir le pays de ce proche. Sinon, l'académie vous préviendra dès qu'un moyen sera possible.",
       "libreDePartir": "Vous restez libre de retirer votre candidature.",
       "enPauseTitre": "Votre candidature est en pause",
+      "modeles": {
+        "refusGeneral": "Après étude, l'académie ne donne pas suite à votre candidature pour le moment.",
+        "refusNiveau": "L'académie ne donne pas suite à votre candidature pour le moment\u00a0: le niveau demandé n'est pas atteint.",
+        "refusBesoins": "L'académie ne donne pas suite à votre candidature pour le moment\u00a0: elle n'a pas besoin de ce profil aujourd'hui.",
+        "refusSansReponse": "L'académie ne donne pas suite à votre candidature\u00a0: elle n'a pas reçu de réponse à son dernier message.",
+        "pauseAttenteBesoin": "L'académie garde votre candidature de côté\u00a0: elle n'a pas besoin de ce profil aujourd'hui.",
+        "pauseAttenteInformations": "L'académie attend une information de votre part pour continuer. Écrivez-lui depuis l'onglet Messages.",
+        "pauseDemandeCandidat": "Votre candidature est en pause, à votre demande.",
+        "pauseGeneral": "L'académie a mis votre candidature en pause."
+      },
       "repriseLe": "Reprise prévue le {date}.",
       "refuseeTitre": "Votre candidature n'a pas été retenue",
       "retireeTitre": "Candidature retirée",
@@ -3373,7 +3395,6 @@
       "horaire": "{date}, de {debut} à {fin}",
       "choisir": "Choisissez un moment.",
       "reserver": "Réserver ce moment",
-      "aucunCreneau": "Votre candidature est retenue pour l'entretien. Vous n'avez rien à faire pour l'instant : l'académie vous informera dès qu'un moment sera ouvert, et vous le choisirez ici.",
       "erreurLecture": "Les moments n'ont pas pu être chargés. Réessayez.",
       "pris": "Ce moment vient d'être pris. Choisissez-en un autre.",
       "dejaPlanifie": "Votre entretien est déjà fixé.",
@@ -3447,17 +3468,17 @@
         "aVenir": "à venir",
         "lecture": "{position}, {nom}, {etat}",
         "detail1": "Vous envoyez vos réponses et vos documents. L'académie les lit.",
-        "detail2": "Un entretien en visio avec l'académie, au moment que vous choisissez.",
+        "detail2": "Si l'académie a besoin de vous\u00a0: un entretien en visio, au moment que vous choisissez.",
         "detail3": "Votre espace d'enseignant s'ouvre.",
         "ensuiteACompleter": "Ensuite : l'académie lit votre candidature.",
-        "ensuiteEnExamen": "Ensuite : si votre candidature est retenue, nous faisons connaissance en entretien.",
+        "ensuiteEnExamen": "Ensuite\u00a0: si votre dossier est accepté, l'académie vous appelle à l'entretien seulement si elle a besoin de vous.",
         "ensuiteConnaissance": "Ensuite : après l'entretien, l'académie vous donne sa réponse ici.",
         "ensuiteEquipe": "Ensuite : votre espace d'enseignant s'ouvre."
       },
       "aFaire": {
         "titre": "À faire maintenant",
         "rienTitre": "Rien à faire pour l'instant",
-        "rien": "Vous n'avez rien à faire. Nous vous écrirons ici dès qu'il y a du nouveau.",
+        "rien": "Vous n'avez rien à faire pour l'instant. Ce qui change s'affiche ici.",
         "majorite": "Dites d'abord si vous avez 18 ans ou plus, dans la carte ci-dessus.",
         "cadre": "Lisez et acceptez le cadre religieux et pédagogique.",
         "accords": "Lisez et acceptez le contrat et nos accords.",
@@ -4865,9 +4886,9 @@
           },
           "etAutres": "et {n} autres",
           "reporteesEnFin": "Ces candidatures restent retenues, en fin de sélection : le prochain geste portera d'abord sur les suivantes.",
-          "effetPause": "Les candidatures concernées n'avancent plus tant que la pause n'est pas levée.",
+          "effetPause": "Les candidatures concernées n'avancent plus tant que la pause n'est pas levée. Chaque personne reçoit une notification, et un courriel tant que le lot ne dépasse pas le seuil des diffusions.",
           "effetLever": "Les candidatures concernées reprennent là où elles s'étaient arrêtées.",
-          "effetRefuser": "Les candidatures concernées sont fermées. Vous pourrez les rouvrir une à une.",
+          "effetRefuser": "Les candidatures concernées sont fermées. Chaque personne reçoit une notification, et un courriel tant que le lot ne dépasse pas le seuil des diffusions. Vous pourrez les rouvrir une à une.",
           "effetDispenser": "Les candidatures concernées passent à la décision, comme après un entretien tenu et favorable. Les entretiens déjà planifiés sont annulés. Aucun message n'est envoyé.",
           "motifCommun": "Le même motif et le même message valent pour toutes les candidatures concernées.",
           "motifCommunDispense": "Le même motif et la même catégorie valent pour toutes les candidatures concernées.",
@@ -5331,9 +5352,9 @@
         "cloreComplement": "Le complément demandé est clos. La candidature reste dans sa salle.",
         "modifierComplement": "La personne reçoit une nouvelle demande, qui remplace la précédente.",
         "annulerComplement": "La demande est annulée. La candidature revient à l'examen. La personne n'est pas prévenue.",
-        "mettreEnPause": "La candidature n'avance plus tant que la pause n'est pas levée.",
+        "mettreEnPause": "La candidature n'avance plus tant que la pause n'est pas levée. La personne reçoit une notification, et un courriel si elle a une adresse.",
         "leverPause": "La candidature reprend là où elle s'était arrêtée.",
-        "refuser": "La candidature est fermée. Vous pourrez la rouvrir.",
+        "refuser": "La candidature est fermée. La personne reçoit une notification, et un courriel si elle a une adresse. Vous pourrez la rouvrir.",
         "retrait": "La candidature est fermée à la demande de la personne. Vous pourrez la rouvrir.",
         "rouvrir": "La candidature reprend son étape d'origine, si les contrôles du serveur le permettent.",
         "responsable": "Le responsable suit cette candidature.",
@@ -9018,6 +9039,16 @@
       "titre": "Commentaires du guide",
       "intro": "Les questions des lecteurs du guide de l'enseignant, partie par partie. Les parties les moins claires viennent en premier. Chaque lecteur ne voit que son fil.",
       "totaux": "{jaime} J'aime · {pasClair} Pas clair",
+      "pasClairTitre(plural, param=n)": {
+        "one": "Pas clair pour {n} lecteur",
+        "other": "Pas clair pour {n} lecteurs"
+      },
+      "pasClairDepuis": "{nom} · depuis le {date}",
+      "pasClairSansPhrase": "N'a rien écrit.",
+      "autresPasClair(plural, param=n)": {
+        "one": "Voir l'autre lecteur",
+        "other": "Voir les {n} autres lecteurs"
+      },
       "aucun": "Aucun commentaire sur cette partie.",
       "attend": "Attend une réponse",
       "direction": "Direction",
@@ -10701,7 +10732,11 @@
       "annonceDirection": "Annonce de l'académie",
       "annonceDirectionTitre": "Annonce : {titre}",
       "bienvenueEquipe": "Bienvenue dans l'équipe. Il vous reste à configurer votre espace.",
-      "retenuEntretien": "Vous êtes retenu pour un entretien. Vous n'avez rien à faire pour l'instant : l'académie vous informera dès qu'un moment sera ouvert.",
+      "retenuEntretien": "Votre dossier est accepté\u00a0: lisez la suite dans votre candidature.",
+      "retenuEntretienSansMoment": "Votre dossier est accepté. Ce n'est pas un appel automatique à l'entretien\u00a0: lisez la suite dans votre candidature.",
+      "retenuEntretienMomentOuvert": "Votre dossier est accepté\u00a0: choisissez le moment de votre entretien dans votre candidature.",
+      "candidatureRefusee": "L'académie ne donne pas suite à votre candidature\u00a0: le détail est dans l'application.",
+      "candidatureEnPause": "Votre candidature est en pause\u00a0: le détail est dans l'application.",
       "pauseRepondueAcceptee": "La pause d'un mois {dePrenom} est acceptée pour {mois}. Sa date limite recule d'autant. Sa place est gardée.",
       "pauseRepondueAccepteeAdulte": "Votre pause d'un mois est acceptée pour {mois}. Votre date limite recule d'autant. Votre place est gardée.",
       "pauseRepondueRefusee": "La pause d'un mois {dePrenom} pour {mois} n'est pas acceptée. Le motif est dans l'application.",
@@ -16959,7 +16994,7 @@
       "s4": {
         "titre": "4. Prix et paiement",
         "blocs": [
-          "Les prix figurent sur la page Tarifs et dans l'application, au moment de choisir une formule. Ils sont en dollars américains et hors taxes. La taxe due selon votre pays est ajoutée au paiement.",
+          "Les prix figurent sur la page Tarifs et dans l'application, au moment de choisir une formule. Ils sont en dollars américains et hors taxes.",
           "L'abonnement se renouvelle chaque mois. Les remises sont calculées par le système sur la facture du foyer.",
           "Le paiement passe par un prestataire de paiement.",
           "Il n'y a pas d'essai gratuit. Pendant le délai de rétractation, qui court à partir du paiement, vous êtes remboursé de ce que vous avez payé, sauf les séances déjà suivies (voir le texte Annulation et remboursement).",
@@ -20867,10 +20902,6 @@
       }
     },
     "eleves": {
-      "texte": {
-        "reduire": "Réduire",
-        "toutLire": "Tout lire"
-      },
       "choisis(param=n)": {
         "one": "{n} élève choisi",
         "other": "{n} élèves choisis"
