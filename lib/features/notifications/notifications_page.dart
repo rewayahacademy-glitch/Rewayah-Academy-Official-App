@@ -9,6 +9,7 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/capacites/port_notifications.dart';
 import '../../core/communications/modeles_communication.dart'
     show IndicateurAttention;
+import '../../core/fluidite/premier_contenu.dart';
 import '../../core/gestion_eleves/rafraichir_session.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -127,9 +128,10 @@ class NotificationsPage extends ConsumerWidget {
 /// « en cours »).
 final FutureProvider<List<NotificationTuteur>> notificationsTuteurProvider =
     FutureProvider<List<NotificationTuteur>>((Ref ref) async {
-      final List<NotificationTuteur> liste = await ref
-          .watch(notificationsPagePortProvider)
-          .liste();
+      final PortNotifications port = ref.watch(notificationsPagePortProvider);
+      // H7 : la cloche attend le premier contenu de l'ecran.
+      await attendrePremierContenu(ref);
+      final List<NotificationTuteur> liste = await port.liste();
       // CONTRAT-V1 §4.6 : une correction de compte renouvelle la session.
       surNotificationsDeSession(ref, liste);
       return liste;
