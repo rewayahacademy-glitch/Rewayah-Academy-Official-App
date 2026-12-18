@@ -1,26 +1,35 @@
-/// SUIVI-ATTENTE (S4) : « Ce que les familles voient de vous », dans le Compte
-/// de l'enseignant.
+/// SUIVI-ATTENTE (S4), puis H21 (directeur, 18/12/2026 : « tu permets a
+/// l'enseignant accepte de modifier dans son profil la bio ») : « Ma bio et ma
+/// fiche », dans le Compte de l'enseignant.
 ///
-/// Avant le premier cours, les familles d'une classe voient la civilite, le
-/// prenom, la langue du cours et la photo de l'enseignant (la meme que partout
-/// dans l'application : ce reglage ne la masque pas). L'enseignant choisit de
-/// montrer aussi son pays de residence et un mot de presentation, quand il les
-/// a saisis. DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : le pays
-/// d'origine n'est plus demande ni affiche ; celui deja saisi reste au serveur,
-/// renvoye tel quel a l'enregistrement (aucune donnee effacee). Le choix est vrai par defaut pour tous ;
-/// tant qu'il n'est pas confirme, l'ecran le dit (`nonConfirme`). Aucun texte ne
-/// promet un masquage que le serveur ne fait pas.
+/// En premier, sa bio : celle qu'il a ecrite, ou, s'il n'en a pas, le texte
+/// de l'academie (`texteAcademie`, le meme que sa fiche montre), avec la
+/// phrase « Écrite par l'académie à partir de vos réponses » (K-57 : deduit,
+/// puis saisi). Enregistrer sans toucher a ce texte ne l'ecrit pas : la fiche
+/// continue de dire qu'il vient de l'academie. Le serveur refuse une bio qui
+/// contient un telephone, un courriel ou un lien (`BioRefusee`) ; l'ecran dit
+/// pourquoi, rien n'est ecrit. « Voir ma fiche » ouvre sa fiche publique,
+/// telle que les familles la lisent, quand elle existe.
+///
+/// Plus bas, sans changement d'effet : montrer aussi le pays de residence et
+/// la bio sur la carte du suivi des familles. DRAPEAUX (decision du directeur
+/// du 03/12/2026, 21 h 40) : le pays d'origine n'est plus demande ni affiche ;
+/// celui deja saisi reste au serveur, renvoye tel quel a l'enregistrement
+/// (aucune donnee effacee). Le choix est vrai par defaut pour tous ; tant
+/// qu'il n'est pas confirme, l'ecran le dit (`nonConfirme`).
 ///
 /// Pays : choisis dans la liste des pays (`ChampRecherche` et `SettingRow`,
 /// comme les coordonnees de versement), jamais saisis. Etats : chargement,
 /// contenu, erreur (« Reessayer »), enregistrement en cours, enregistre,
-/// echec (K-59).
+/// echec (K-59), bio refusee.
 library;
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
+import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/attente_classe/modele_attente.dart';
@@ -28,6 +37,7 @@ import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/session/session_controleur.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -35,43 +45,116 @@ import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/champ_recherche.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/texte_tout_lire.dart';
 import '../../core/widgets/zone_saisie.dart';
 import '../consentements/texte_observation.dart' show CaseAccordTexte;
+import '../nos_enseignants/libelles_nos_enseignants.dart' show texteAcademie;
+import '../nos_enseignants/port_nos_enseignants.dart';
+import '../nos_enseignants/routes_nos_enseignants.dart';
 
-/// La page du reglage de l'enseignant.
+/// Ce que la page lit : le reglage, et la fiche de l'enseignant (d'ou le
+/// texte de l'academie), `null` quand elle n'a pas pu etre lue.
+@immutable
+class _Lu {
+  const _Lu(this.presentation, this.fiche);
+
+  final PresentationAuxFamilles presentation;
+  final FicheEnseignantVitrine? fiche;
+}
+
+/// Le reglage et la fiche de l'enseignant [id]. Une fiche illisible ne bloque
+/// pas la page : la bio reste modifiable, sans texte de l'academie.
+final FutureProviderFamily<_Lu, String?> _luProvider = FutureProvider
+    .autoDispose
+    .family<_Lu, String?>((Ref ref, String? id) async {
+      final Future<FicheEnseignantVitrine?> fiche = id == null
+          ? Future<FicheEnseignantVitrine?>.value()
+          : ref.watch(ficheVitrineProvider(id).future);
+      final PresentationAuxFamilles presentation = await ref.watch(
+        presentationEnseignantProvider.future,
+      );
+      FicheEnseignantVitrine? lue;
+      try {
+        lue = await fiche;
+      } on Object {
+        lue = null;
+      }
+      return _Lu(presentation, lue);
+    });
+
+/// Le texte sans ses marques d'isolement (U+2066 a U+2069) : invisibles a
+/// l'ecran, elles n'ont rien a faire dans un champ que l'on modifie.
+String _sansIsolats(String texte) =>
+    texte.replaceAll(RegExp('[\u2066-\u2069]'), '');
+
+/// La page de la bio et du reglage de l'enseignant.
 class PresentationFamillesPage extends ConsumerWidget {
   /// Cree la page.
   const PresentationFamillesPage({super.key});
 
+  /// La cle du lien « Voir ma fiche ».
+  static const Key cleVoirFiche = ValueKey<String>('presentation-voir-fiche');
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PageShell(
-    titre: t.suiviAttente.presentation.titre,
-    sousTitre: t.suiviAttente.presentation.phrase,
-    onRetour: () => retourBureau(context, repli: Routes.enseignantProfil),
-    child: Align(
-      alignment: AlignmentDirectional.topStart,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: AppPage.largeurFormulaire),
-        child: BlocAsynchrone<PresentationAuxFamilles>(
-          key: const ValueKey<String>('presentation-bloc'),
-          valeur: ref.watch(presentationEnseignantProvider),
-          squelette: const Skeleton.liste(lignes: 3),
-          onReessayer: () => ref.invalidate(presentationEnseignantProvider),
-          titreEchec: t.suiviAttente.presentation.erreur,
-          construire: (PresentationAuxFamilles lu) => _Formulaire(initial: lu),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final f = t.suiviAttente.presentation;
+    final String? id = ref.watch(sessionProvider).profileId;
+    return PageShell(
+      titre: f.titre,
+      onRetour: () => retourBureau(context, repli: Routes.enseignantProfil),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppPage.largeurFormulaire,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // Regle 7 (directeur, 18/12/2026) : quelques lignes, puis
+              // « Lire la suite ».
+              TexteToutLire.resume(
+                f.phrase,
+                suite: f.phraseSuite,
+                style: AppPalette.of(context).inkMuted.applyTo(
+                  Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+              Ecart.vXl,
+              BlocAsynchrone<_Lu>(
+                key: const ValueKey<String>('presentation-bloc'),
+                valeur: ref.watch(_luProvider(id)),
+                squelette: const Skeleton.liste(lignes: 3),
+                onReessayer: () {
+                  ref.invalidate(presentationEnseignantProvider);
+                  if (id != null) ref.invalidate(ficheVitrineProvider(id));
+                },
+                titreEchec: f.erreur,
+                construire: (_Lu lu) => _Formulaire(
+                  initial: lu.presentation,
+                  fiche: lu.fiche,
+                  id: id,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Formulaire extends ConsumerStatefulWidget {
-  const _Formulaire({required this.initial});
+  const _Formulaire({required this.initial, required this.fiche, this.id});
 
   final PresentationAuxFamilles initial;
+  final FicheEnseignantVitrine? fiche;
+  final String? id;
 
   @override
   ConsumerState<_Formulaire> createState() => _FormulaireEtat();
@@ -83,17 +166,30 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
   // renvoye tel quel, jamais efface par cet ecran.
   late final String? _origine = widget.initial.paysOrigine;
   late String? _residence = widget.initial.paysResidence;
-  late final TextEditingController _mot = TextEditingController(
-    text: widget.initial.mot ?? '',
+  // Le texte de l'academie, ecrit a partir des reponses ; `null` sans fiche.
+  late final String? _academie = switch (widget.fiche) {
+    final FicheEnseignantVitrine fiche => _sansIsolats(texteAcademie(fiche)),
+    null => null,
+  };
+  // Vrai quand l'enseignant a ecrit sa bio (elle est au serveur).
+  late bool _bioEcrite = (widget.initial.mot ?? '').trim().isNotEmpty;
+  late final TextEditingController _bio = TextEditingController(
+    text: _bioEcrite ? widget.initial.mot : (_academie ?? ''),
   );
   bool _enCours = false;
   bool? _reussi;
+  String? _erreurBio;
 
   @override
   void dispose() {
-    _mot.dispose();
+    _bio.dispose();
     super.dispose();
   }
+
+  /// Vrai quand le champ porte encore le texte de l'academie, sans bio
+  /// ecrite : l'enregistrer ne l'ecrit pas.
+  bool get _texteDeLAcademie =>
+      !_bioEcrite && _academie != null && _bio.text.trim() == _academie.trim();
 
   Future<void> _choisirPays() async {
     final f = t.avis.form.pays;
@@ -130,20 +226,39 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
       portPresentationEnseignantProvider,
     );
     if (port == null || _enCours) return;
+    final String texte = _bio.text.trim();
+    if (texte.length > longueurMaxMotPresentation) {
+      setState(() {
+        _erreurBio = t.suiviAttente.presentation.bioTropLongue;
+        _reussi = null;
+      });
+      return;
+    }
+    // Le texte de l'academie laisse tel quel n'est pas ecrit : la fiche
+    // continue de dire qu'il vient de l'academie (H21, decision 3).
+    final String? mot = texte.isEmpty || _texteDeLAcademie ? null : texte;
     setState(() {
       _enCours = true;
       _reussi = null;
+      _erreurBio = null;
     });
-    final String mot = _mot.text.trim();
     try {
       await port.regler(
         montre: _montre,
         paysOrigine: _origine,
         paysResidence: _residence,
-        mot: mot.isEmpty ? null : mot,
+        mot: mot,
       );
+      _bioEcrite = mot != null;
       ref.invalidate(presentationEnseignantProvider);
+      if (widget.id case final String id) {
+        ref.invalidate(ficheVitrineProvider(id));
+      }
       if (mounted) setState(() => _reussi = true);
+    } on BioRefusee {
+      if (mounted) {
+        setState(() => _erreurBio = t.suiviAttente.presentation.bioRefusee);
+      }
     } on Object {
       if (mounted) setState(() => _reussi = false);
     } finally {
@@ -158,10 +273,46 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
     final f = t.suiviAttente.presentation;
     String pays(String? code) =>
         code == null ? f.nonRenseigne : nomDuPays(code);
+    final String? id = widget.id;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        ZoneSaisie(
+          cleChamp: const ValueKey<String>('presentation-bio'),
+          controleur: _bio,
+          libelle: f.bio,
+          explication: _texteDeLAcademie ? f.bioAcademie : f.bioAide,
+          erreur: _erreurBio,
+          minLignes: 4,
+          maxLignes: 8,
+          onChanged: (String _) => setState(() {
+            _reussi = null;
+            _erreurBio = null;
+          }),
+        ),
+        // « Voir ma fiche » : seulement quand la fiche existe (un lien qui
+        // menerait a « n'est plus presentee » n'est pas rendu).
+        if (widget.fiche != null && id != null) ...<Widget>[
+          Ecart.vSm,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              key: PresentationFamillesPage.cleVoirFiche,
+              libelle: f.voirFiche,
+              alignerEnDebut: true,
+              onPress: () => unawaited(
+                GoRouter.of(context).push(
+                  RoutesNosEnseignants.fichePour(
+                    RoutesNosEnseignants.liste,
+                    id,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+        Ecart.vXl,
         if (!widget.initial.confirme) ...<Widget>[
           TexteSansCoupure(
             f.nonConfirme,
@@ -194,16 +345,6 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
                 onPress: () => unawaited(_choisirPays()),
               ),
             ],
-          ),
-          Ecart.vLg,
-          ZoneSaisie(
-            cleChamp: const ValueKey<String>('presentation-mot'),
-            controleur: _mot,
-            libelle: f.mot,
-            aide: f.motAide,
-            minLignes: 4,
-            maxLignes: 8,
-            onChanged: (String _) => setState(() => _reussi = null),
           ),
         ],
         if (_reussi != null) ...<Widget>[

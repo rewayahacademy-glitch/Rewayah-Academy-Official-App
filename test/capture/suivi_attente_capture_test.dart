@@ -27,6 +27,7 @@ import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart'
 
 import '../features/com_messages/support_messages.dart';
 import '../support/attente_donnees.dart';
+import '../support/harnais.dart' show sansPersonneConnectee;
 import 'outil_capture.dart';
 
 typedef _Variante = ({
@@ -230,6 +231,7 @@ final List<_Ecran> _ecrans = <_Ecran>[
     nom: '16_enseignant_ce_que_les_familles_voient',
     ecran: () => const PresentationFamillesPage(),
     surcharges: () => <Override>[
+      sansPersonneConnectee(),
       portPresentationEnseignantProvider.overrideWithValue(
         _PortPresentationCapture(),
       ),
