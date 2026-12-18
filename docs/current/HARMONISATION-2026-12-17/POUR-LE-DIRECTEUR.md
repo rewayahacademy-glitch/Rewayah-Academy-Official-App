@@ -1,13 +1,44 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 18 h 10 (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 22 h (heure de votre téléphone). Les
+heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moins que votre téléphone.
 
 ---
 
 ## 1. Ce qui a changé cette nuit
 
 Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
+
+### Ce soir, entre 21 h 40 et 21 h 55 (heure de votre téléphone)
+
+Installé sur le serveur après la fin du cours de Thierno, dans cet ordre. L'application elle-même se met à jour dans
+les minutes qui suivent ; si rien ne change chez vous, fermez-la et rouvrez-la.
+
+- **Un cours reporté reçoit maintenant une nouvelle date.** Quand ni l'enseignant ni un remplaçant n'entre, le cours
+  est reporté à 30 minutes, comme avant. Nouveau : l'enseignant lit dans « Aujourd'hui » une date proposée ; il la
+  confirme ou en choisit une autre. S'il ne fait rien pendant 48 heures, l'application fixe la date, au moins 24 heures
+  à l'avance, et prévient la famille et l'élève. Vous voyez la liste dans le planning et pouvez fixer la date
+  vous-même. Les 48 heures et les 24 heures sont deux réglages à vous. Les cours reportés avant ce soir, dont celui de
+  ce soir, n'ont pas de date : ils restent dans votre planning, c'est vous qui la fixez.
+- **Une classe dont aucun élève ne peut entrer** (accès suspendu, ou classe sans élève) ne lance plus d'alerte de
+  remplacement ni de report. 30 minutes après l'heure, la séance est annulée avec la phrase « Aucun élève de la classe
+  ne pouvait entrer (accès suspendu) : pas de remplacement ni de report. » Elle n'est pas payée à l'enseignant.
+- **Payer : un mois à la fois.** Chaque personne paie ce qu'elle doit, ou le mois suivant, et rien de plus. Pour
+  ouvrir plusieurs mois : Configuration, Règles, « Paiement des familles », « Mois payables en une fois » (aujourd'hui
+  1). Tant qu'il est à 1, les remises pour paiement d'avance (5 % et 10 %) ne s'appliquent pas et ne sont plus
+  promises, site public compris. Les deux factures de novembre réclamées à tort (votre compte Dyna, et une vraie
+  famille qui avait payé hors de l'application) sont annulées, avec une phrase qui dit pourquoi : rien ne leur est plus
+  réclamé pour novembre. Un accès offert accordé après une facture la corrige désormais tout seul.
+- **La ville et le pays déclaré.** Quand la ville choisie n'est pas dans le pays déclaré (votre candidat lu « Costa
+  Rica »), la personne voit sur son accueil « Corriger ma ville » ; en choisissant, les villes de son pays viennent
+  d'abord. Vous lisez la même phrase dans son dossier, jusqu'à son geste. Je ne change la ville de personne à sa place.
+- **Passer d'un espace à l'autre sans s'y perdre.** Un enseignant qui vous aide et touche l'alerte « La séance vous
+  est confiée » depuis le bureau arrive sur la séance, dans son espace d'enseignant, avec en haut « Revenir au bureau
+  de la direction ». Dans la cloche, une notification qui concerne un autre espace dit « Ouvrir dans … ». Recharger
+  une page ouverte depuis le bureau la rouvre dans le bureau. Le parent qui suit aussi des cours touche « Profil »
+  dans son espace d'élève : son Compte s'ouvre sans le faire sortir de cet espace. Rien de cela n'a encore été essayé
+  sur un vrai téléphone.
 
 - **Payer.** Le bouton « Payer » des familles refusait des cartes pourtant valables. C'est corrigé.
 - **Paie des enseignants.** Un nouvel écran, dans Finance, montre les séances dont la paie attend votre décision.
@@ -241,7 +272,7 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
     Finance › Politiques commerciales, permet d'ouvrir plusieurs mois. Tant qu'il est à 1, les remises de paiement
     d'avance (5 % pour 3 mois, 10 % pour un an) ne s'appliquent plus, et je les retire des pages qui les promettent,
     site public compris. Les deux factures de novembre réclamées à tort sont annulées, et l'erreur ne se reproduira
-    plus : un accès offert accordé après une facture la corrigera. Ce chantier est lancé.
+    plus : un accès offert accordé après une facture la corrigera. **Installé ce soir** (point 1).
 - **Ce que la vérification du remplacement a trouvé, et qui n'est pas encore réparé** :
   - dans la salle, l'élève lit toujours « Votre enseignant arrive bientôt », même quand un remplaçant arrive, ou quand
     personne ne vient ;
@@ -253,24 +284,23 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
     suspension de son compte, le 15 novembre : il ne pouvait plus entrer dans la salle. Les 11 autres sont sur vos
     comptes de test ;
   - une classe dont aucun élève ne peut entrer (compte suspendu) lance quand même l'alerte de remplacement à toute
-    l'équipe, puis le report : c'est le cas de la classe de Thierno chaque vendredi. **Prêt, relu, installé ce soir
-    juste après le cours reporté** (il en a besoin) : quand aucun élève de la classe ne peut entrer, personne n'est
+    l'équipe, puis le report : c'est le cas de la classe de Thierno chaque vendredi. **Installé ce soir à 21 h 45
+    (heure de votre téléphone)** : quand aucun élève de la classe ne peut entrer, personne n'est
     prévenu, ni l'enseignant, ni l'équipe, ni la famille, ni vous ; 30 minutes après l'heure, la séance est annulée,
     sans report ni nouvelle date. Elle n'est pas payée à l'enseignant, et la facture de la famille ne change pas. Vous
     la voyez dans le planning avec la phrase « Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de
     remplacement ni de report. » Si un élève paie avant la séance, ou pendant, tout redevient normal à la minute
     suivante. Sur 15 cours reportés depuis le 20 novembre, 9 étaient dans ce cas : deux classes dont le seul élève est
-    suspendu, et une classe active qui n'a jamais eu d'élève. **Il faut que ce soit en place avant demain 17 h** :
-    cette classe sans élève a une séance à cette heure-là. **Ce soir, à 19 h, la classe de Thierno passe encore par
-    l'ancien circuit** : alerte, puis report à 19 h 30. Je ne peux pas l'éviter, ce chantier ne s'installe qu'après
-    celui du cours reporté, qui attend la fin de ce cours. **Encore faux** : l'enseignant voit « annulée » sans la
+    suspendu, et une classe active qui n'a jamais eu d'élève. Il est en place avant la séance de demain de cette
+    classe sans élève. Ce soir, la classe de Thierno est passée une dernière fois par l'ancien circuit (point 6 bis).
+    **Encore faux** : l'enseignant voit « annulée » sans la
     phrase, aucun de ses écrans ne lit encore le motif ;
   - le « résumé du jour » pour la direction n'existe pas encore : sans notifications sur votre téléphone, vous recevez
     un courriel par incident ;
   - un remplaçant qui sort et ne revient pas ne relance pas encore l'alerte (la direction est prévenue de sa sortie).
 
-  **Le cours reporté a maintenant toujours une nouvelle date (prêt à 16 h, installé ce soir après le cours de
-  Thierno)** : quand personne n'entre, la famille est prévenue une seule fois (« un remplaçant est recherché ») ; à
+  **Le cours reporté a maintenant toujours une nouvelle date (installé ce soir à 21 h 42, heure de votre
+  téléphone)** : quand personne n'entre, la famille est prévenue une seule fois (« un remplaçant est recherché ») ; à
   30 minutes, le cours est reporté ; l'enseignant voit dans « Aujourd'hui » une date proposée, la confirme ou en
   choisit une autre ; sans geste de sa part pendant 48 heures, l'application fixe la date et prévient la famille et
   l'élève. Vous gardez la liste dans le planning et pouvez fixer la date vous-même. Les 48 heures et le préavis de
@@ -324,8 +354,8 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   était. Un parent qui choisit son deuxième enfant dans Suivi le retrouve sur l'Accueil ; « Historique » depuis une
   classe montre le bon enfant. Aucun changement sur le serveur. **Décidé** : un élève adulte qui paie depuis son
   espace ne paie que pour lui ; payer pour un enfant se fait depuis l'espace de la famille.
-  **Encore faux** : « Profil », dans la barre de son espace d'élève, le mène toujours dans le compte de la famille ;
-  c'est le chantier des espaces et des alertes, en cours. Et quand l'adulte ajoute sa propre photo, le texte d'aide
+  **Corrigé ce soir** (point 1) : « Profil », dans la barre de son espace d'élève, ouvre son Compte sans le faire
+  sortir de cet espace. **Encore faux** : quand l'adulte ajoute sa propre photo, le texte d'aide
   parle de lui comme d'un autre (« Une photo du visage de Bocar… son enseignant ») ; il dira « votre visage » au
   prochain chantier.
   **À essayer** : dans votre espace d'élève, ouvrez vos paiements, touchez « Recharger », puis la flèche de retour :
@@ -334,8 +364,7 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   Gambien a déclaré vivre au Liberia, puis a choisi la ville « Liberia »… au Costa Rica. Ses heures sont décalées de
   6 heures. Une trentaine de personnes sont dans un cas voisin. **Décidé** : au choix de la ville, les villes du pays
   déclaré d'abord, et une question si la ville est dans un autre pays ; les personnes concernées verront « Corriger ma
-  ville » à leur prochaine ouverture ; je ne change pas leur ville à leur place. La ligne Pays est en ligne ; ce
-  chantier part dès qu'un des quatre chantiers en cours se termine.
+  ville » à leur prochaine ouverture ; je ne change pas leur ville à leur place. **Installé ce soir** (point 1).
 - **Fait (en ligne à 16 h 25) : les avis et les courriels de la direction disent la vérité et ouvrent la bonne page** : quand vous acceptez une demande en
   plaçant l'enfant, la famille reçoit un seul courriel qui dit sa classe et sa première séance ; « Un remboursement
   est demandé » vous ouvre les paiements, et la famille remboursée arrive sur ses paiements, plus sur « Payer » ;
@@ -387,6 +416,31 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   2. changez une phrase de la bio, enregistrez, puis rouvrez la fiche ;
   3. écrivez un numéro de téléphone dans la bio : elle doit être refusée, avec une phrase sous le champ ;
   4. connecté comme famille, ouvrez « Nos enseignants », puis un enseignant.
+
+## 6 bis. Votre signalement de ce soir : l'alerte de remplacement et « cette classe n'est pas l'une des vôtres »
+
+Ce que j'ai lu dans l'application, pour votre compte d'enseignant à l'adresse de l'académie :
+
+- **Votre séance de ce soir** (la classe de Thierno, de 21 h à 22 h 30 à votre heure) : vous êtes entré dans la
+  salle à 21 h 13 et en êtes sorti à 21 h 18, sans revenir. Deux minutes plus tard, la règle « un enseignant qui sort
+  et ne revient pas relance la recherche d'un remplaçant » s'est appliquée. Thierno n'est jamais entré (son compte est
+  suspendu). À 21 h 30, la salle était vide : la séance a été reportée, sans nouvelle date, car la nouvelle règle de
+  date ne s'installait qu'après ce cours. Vous pouvez fixer une date dans le planning, ou la laisser, puisque Thierno
+  ne peut pas entrer.
+- **L'alerte que vous avez acceptée n'était pas pour la même heure.** C'était la séance de **demain samedi, de 19 h à
+  20 h** (votre heure), d'une classe de votre compte de test « Sam Tester », qui a déclaré une absence cet après-midi.
+  Votre écran montrait les deux cartes l'une sous l'autre, d'où l'impression d'un même moment.
+- **Pourquoi à vous, alors que c'est vous qu'on remplace ?** L'application écarte bien l'enseignant remplacé, mais
+  « Sam Tester » et votre compte de l'académie sont deux comptes différents : elle ne peut pas savoir que c'est la
+  même personne.
+- **Votre remarque reste juste.** L'application proposait un remplacement à des enseignants qui ont déjà un cours à
+  cette heure-là. Et le bouton « Voir la classe » refusait le remplaçant (« cette classe n'est pas l'une des vôtres »),
+  alors qu'il venait de l'accepter.
+- **En cours de correction** : l'alerte ne part qu'aux enseignants libres à cette heure-là ; aucun remplacement n'est
+  proposé pour une classe où aucun élève ne peut entrer ; le remplaçant peut ouvrir la classe qu'il a acceptée ;
+  l'alerte écrit le jour et l'heure du cours.
+- **Demain, vous n'avez pas besoin d'aller dans cette classe** : elle n'a aucun élève. 30 minutes après l'heure, la
+  séance sera annulée, sans être payée.
 
 ## 7. Vos questions en attente
 
