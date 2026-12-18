@@ -782,4 +782,89 @@ void main() {
     expect(arabe, contains('19:00'));
     expect(arabe, isNot(contains('{quand}')));
   });
+
+  // H25 (18/12/2026, migration 20261220700000) : le remplacant retenu lit
+  // que la seance lui est confiee, avec le jour et l'heure ; « maintenant »
+  // sans date ; l'equipe garde sa phrase ; « a La Mecque » faute de fuseau.
+  group('H25 : le remplacant retenu', () {
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+    final evenements = t.notifications.evenements;
+    test('seance a venir : confiee, avec le jour et l heure', () {
+      final String titre = contenuNotificationPour(
+        'remplacement_pris',
+        <String, dynamic>{
+          'session_id': 's',
+          'portee': 'remplacant',
+          'debut_local': '2026-12-19T19:00:00',
+        },
+      ).titre;
+      expect(titre, contains('vous est confiée'));
+      expect(titre, contains('19 décembre'));
+      expect(titre, contains('19:00'));
+      expect(titre, isNot(contains('La Mecque')));
+      expect(
+        contenuNotificationPour('remplacement_pris', <String, dynamic>{
+          'portee': 'remplacant',
+        }).titre,
+        evenements.remplacementConfie,
+      );
+    });
+    test('seance commencee : maintenant, sans date', () {
+      expect(
+        contenuNotificationPour('remplacement_pris', <String, dynamic>{
+          'portee': 'remplacant_maintenant',
+          'debut_local': '2026-12-19T19:00:00',
+        }).titre,
+        evenements.remplacementConfieMaintenant,
+      );
+    });
+    test('l equipe garde sa phrase', () {
+      expect(
+        contenuNotificationPour('remplacement_pris', <String, dynamic>{
+          'debut_local': '2026-12-19T19:00:00',
+        }).titre,
+        contains('sera assurée par un enseignant remplaçant'),
+      );
+      expect(
+        contenuNotificationPour(
+          'remplacement_pris',
+          const <String, dynamic>{},
+        ).titre,
+        evenements.remplacementPris,
+      );
+    });
+    test(
+      'heure de La Mecque faute de fuseau, en francais et en arabe',
+      () async {
+        final Map<String, dynamic> params = <String, dynamic>{
+          'portee': 'remplacant',
+          'debut_local': '2026-12-19T19:00:00',
+          'heure_mecque': true,
+        };
+        expect(
+          contenuNotificationPour('remplacement_pris', params).titre,
+          contains('19:00 à La Mecque'),
+        );
+        expect(
+          contenuNotificationPour('remplacement_propose', <String, dynamic>{
+            'debut_local': '2026-12-19T19:00:00',
+            'heure_mecque': true,
+          }).titre,
+          contains('19:00 à La Mecque'),
+        );
+        await LocaleSettings.setLocale(AppLocale.ar);
+        final String arabe = contenuNotificationPour(
+          'remplacement_pris',
+          params,
+        ).titre;
+        expect(arabe, contains('مكة المكرمة'));
+        expect(arabe, isNot(contains('{quand}')));
+        await LocaleSettings.setLocale(AppLocale.en);
+        expect(
+          contenuNotificationPour('remplacement_pris', params).titre,
+          contains('Makkah time'),
+        );
+      },
+    );
+  });
 }

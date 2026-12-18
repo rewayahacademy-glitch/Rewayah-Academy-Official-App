@@ -22,16 +22,19 @@ import '../suivi_foyer/filtres_historique.dart'
 
 /// L'heure locale d'une seance telle que le serveur la rend
 /// (`YYYY-MM-DDTHH:MM:SS`, deja dans le fuseau de la personne), en toutes
-/// lettres ; `null` quand elle manque ou ne se lit pas.
+/// lettres ; `null` quand elle manque ou ne se lit pas. H25 : suivie de « a La
+/// Mecque » quand le serveur dit que c'est l'heure de La Mecque, faute de
+/// fuseau enregistre (`heure_mecque`, migration 20261220700000).
 String? quandDepuis(Map<String, dynamic> params) {
   final dynamic brut = params['debut_local'];
   if (brut is! String) return null;
   final DateTime? instant = DateTime.tryParse(brut);
   if (instant == null || instant.isUtc) return null;
-  return t.notifications.quand(
-    date: dateLongueHistorique(instant),
-    heure: heureMinute(instant),
-  );
+  final String date = dateLongueHistorique(instant);
+  final String heure = heureMinute(instant);
+  return params['heure_mecque'] == true
+      ? t.notifications.quandMecque(date: date, heure: heure)
+      : t.notifications.quand(date: date, heure: heure);
 }
 
 /// L'annonce d'un changement d'heure (notification `creneau_change` de motif
@@ -252,10 +255,20 @@ NotificationContenu contenuNotificationPour(
       quand == null
           ? evenements.remplacementPropose
           : evenements.remplacementProposeQuand(quand: quand),
-    'remplacement_pris' =>
-      quand == null
-          ? evenements.remplacementPris
-          : evenements.remplacementPrisQuand(quand: quand),
+    // H25 (18/12/2026) : le remplacant retenu lit que la seance lui est
+    // confiee, avec le jour et l'heure ; « maintenant » (seance commencee)
+    // sans date. L'equipe garde sa phrase.
+    'remplacement_pris' => switch (portee) {
+      'remplacant_maintenant' => evenements.remplacementConfieMaintenant,
+      'remplacant' =>
+        quand == null
+            ? evenements.remplacementConfie
+            : evenements.remplacementConfieQuand(quand: quand),
+      _ =>
+        quand == null
+            ? evenements.remplacementPris
+            : evenements.remplacementPrisQuand(quand: quand),
+    },
     'controle_mission_attribuee' => evenements.controleMissionAttribuee,
     'controle_mission_non_controlee' => evenements.controleMissionNonControlee,
     'classe_changee' => evenements.classeChangee,
@@ -339,9 +352,7 @@ NotificationContenu contenuNotificationPour(
           : t.h18.notifications.fixeeQuand(quand: quand),
     'seance_reportee_sans_date' => switch ('${params['classe'] ?? ''}'.trim()) {
       '' => t.h18.notifications.sansDate,
-      final String classe => t.h18.notifications.sansDateClasse(
-        classe: classe,
-      ),
+      final String classe => t.h18.notifications.sansDateClasse(classe: classe),
     },
     'enseignante_absente' =>
       quand == null

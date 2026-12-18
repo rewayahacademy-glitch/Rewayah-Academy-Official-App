@@ -97,6 +97,12 @@ void main() {
       refusPriseServeur('RemplacantIncompatible'),
       ResultatPriseRemplacement.incompatible,
     );
+    // H25 (18/12/2026) : aucun eleve ne peut entrer, la seance n'est plus a
+    // remplacer.
+    expect(
+      refusPriseServeur('RemplacementSansEleve'),
+      ResultatPriseRemplacement.sansEleve,
+    );
     expect(refusPriseServeur('RemplacementNonAutorise'), isNull);
   });
 }

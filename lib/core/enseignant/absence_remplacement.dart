@@ -21,6 +21,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../classes/nom_classe_distinct.dart';
 
@@ -49,6 +50,18 @@ enum EtatAbsence {
   /// par le serveur (`sansEleve` de `declarer_absence_seance`), jamais deduit.
   sansEleve,
 }
+
+/// H25 (18/12/2026) : l'etat de l'absence du titulaire tel que la vue de ses
+/// seances le porte (`absence_etat` de `mes_seances_enseignant_v`, migration
+/// 20261220700000), pour que la carte de la journee le garde apres un
+/// rechargement ; `null` quand rien n'est ecrit ou que la vue ne le porte pas
+/// encore. Les memes etats que la reponse du geste (`etatAbsenceServeur`).
+EtatAbsence? etatAbsenceDepuisVue(Object? valeur) => switch (valeur) {
+  'sans_eleve' => EtatAbsence.sansEleve,
+  'enregistree' => EtatAbsence.enregistree,
+  'remplacant_confirme' => EtatAbsence.remplacantConfirme,
+  _ => null,
+};
 
 /// Une offre de remplacement : une seance d'une autre Classe a assurer.
 ///
@@ -123,6 +136,29 @@ final Provider<DeclarationAbsence?> declarationAbsenceProvider =
 /// Le port de reponse aux offres : absent avant BR-1.
 final Provider<ReponseRemplacement?> reponseRemplacementProvider =
     Provider<ReponseRemplacement?>((Ref _) => null);
+
+/// H25 (18/12/2026) : le port qui dit au titulaire, avant le geste « Signaler
+/// mon absence », si un eleve peut entrer dans sa seance (la regle de H18-BIS,
+/// lue par le serveur : `ma_seance_sans_eleve`).
+abstract interface class LectureSansEleve {
+  /// Vrai quand aucun eleve ne peut entrer dans [seanceId], faux sinon ;
+  /// `null` quand le serveur ne le dit pas.
+  Future<bool?> sansEleve(String seanceId);
+}
+
+/// Le port de lecture : absent hors production (demonstration, tests), la
+/// carte garde alors sa phrase d'avant.
+final Provider<LectureSansEleve?> lectureSansEleveProvider =
+    Provider<LectureSansEleve?>((Ref _) => null);
+
+/// Ce que le titulaire lit avant le geste, par seance ; `null` sans port, ou
+/// quand le serveur ne repond pas.
+final FutureProviderFamily<bool?, String> seanceSansEleveProvider =
+    FutureProvider.family<bool?, String>((Ref ref, String seanceId) async {
+      final LectureSansEleve? port = ref.watch(lectureSansEleveProvider);
+      if (port == null) return null;
+      return port.sansEleve(seanceId);
+    });
 
 /// Les etats d'absence rendus par le serveur, par seance.
 class EtatsAbsenceControleur extends Notifier<Map<String, EtatAbsence>> {
