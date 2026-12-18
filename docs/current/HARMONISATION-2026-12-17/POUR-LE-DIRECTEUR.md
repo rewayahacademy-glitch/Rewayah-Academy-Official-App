@@ -118,10 +118,21 @@ Ces cinq changements sont en construction depuis ce matin. Je vous dirai quand l
   famille ne sera suspendue le jour même où sa facture part, sans rappel avant ; si un remboursement échoue chez la
   banque, la famille le lira (« l'académie s'en occupe ») et vous le verrez dans vos tâches.
 - La paie juste (les cinq changements du point 5).
-- Les notifications sur le téléphone : redemander l'autorisation au bon moment (l'enseignant qui reçoit sa première
-  classe, la famille dont l'enfant reçoit sa classe), avec une phrase qui dit pourquoi ; sur iPhone, expliquer d'abord
-  comment ajouter l'application à l'écran d'accueil ; montrer dans le Compte si elles sont activées. Les candidats
-  pourront les recevoir pour leur propre dossier.
+- **Les notifications sur iPhone ne marchent pas du tout aujourd'hui.** Sur les deux dernières semaines, toutes les
+  notifications envoyées à un iPhone ont été refusées par Apple ; toutes celles envoyées à un téléphone Android sont
+  arrivées. La faute est sans doute de notre côté. C'est la première chose corrigée. Ensuite, vous recevrez une
+  notification d'essai pour le prouver sur votre iPhone.
+- **Installer l'application.** Elle n'est pas dans les magasins d'Apple et de Google (votre décision du 30/10, à
+  cause de leur commission). On l'installe sur l'écran d'accueil. Une page d'installation, adaptée au téléphone, dira
+  quoi faire : un bouton « Installer » sur Android ; les étapes en images sur iPhone (Safari, Partager, « Sur l'écran
+  d'accueil »). Le lien se verra chez les candidats d'abord, puis chez les familles, les élèves et les enseignants, et
+  dans les courriels. Une fois l'application installée, elle demandera l'autorisation des notifications, en disant
+  pourquoi. Les candidats pourront les recevoir pour leur propre dossier.
+- **Le remplacement ne dépendra plus de la seule notification sur le téléphone.** Aujourd'hui, 2 enseignants sur 5
+  seulement la reçoivent. J'ai décidé : un enseignant de l'équipe (jamais un candidat) qui ne reçoit pas les
+  notifications sur son téléphone recevra l'alerte de remplacement par courriel, avec le lien pour installer
+  l'application ; dès que son téléphone les reçoit, les courriels s'arrêtent. Même règle pour vous, pour les incidents
+  pendant un cours. Les messages à beaucoup de monde restent sans courriel.
 - Votre tableau de bord : la case « Dossiers à valider » compte encore des candidats déjà comptés plus haut. Ce sera
   corrigé ensuite.
 - Les autres boutons : une centaine ne montrent encore rien pendant qu'ils attendent. Ils seront repris un par un.
