@@ -10,7 +10,7 @@
 --   3. une autre ville efface la reponse ; un autre pays declare la rend caduque ;
 --   4. le fuseau de la candidature suit la ville que la personne choisit (et seulement a son geste) ;
 --   5. la direction lit l'ecart dans le dossier, dans sa portee (genre), sans aucune ecriture ;
---   6. les refus (famille, pays inconnu, ville inconnue, compte non connecte) et les droits.
+--   6. les refus (famille, compte desactive, pays inconnu, ville inconnue, compte non connecte) et les droits.
 -- A rejouer sur une base NEUVE apres stub_auth.sql et toutes les migrations ; tout est annule a la fin.
 -- Chaque controle reussi ecrit « H20 OK » ; un echec leve 'H20 ROUGE : ...'.
 \set ON_ERROR_STOP on
@@ -335,6 +335,22 @@ BEGIN
   RAISE NOTICE 'H20 OK : fuseau generique, pas d''ecart';
 END
 $c3$;
+RESET ROLE;
+
+-- Un compte desactive ne confirme rien (la garde du compte de enregistrer_ma_ville, recopiee).
+UPDATE public.profiles SET account_status = 'disabled' WHERE id = pg_temp.u('c3');
+SELECT pg_temp.en_tant(pg_temp.u('c3'), 'teacher');
+SET LOCAL ROLE authenticated;
+DO $c3d$
+BEGIN
+  BEGIN
+    PERFORM public.confirmer_ma_ville(current_setting('h20.liberia')::bigint, 'LR');
+    RAISE EXCEPTION 'H20 ROUGE : un compte desactive confirme une ville';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  RAISE NOTICE 'H20 OK : un compte desactive ne confirme rien';
+END
+$c3d$;
 RESET ROLE;
 
 -- =====================================================================

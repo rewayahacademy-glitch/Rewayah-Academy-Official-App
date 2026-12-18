@@ -356,6 +356,16 @@ BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'ville non autorisee' USING ERRCODE = '42501';
   END IF;
+  -- La garde du compte de public.enregistrer_ma_ville, recopiee : un compte valide, ou le candidat enseignant
+  -- (compte `teacher` en `pending_kyc`, non supprime), pour son propre lieu seulement.
+  IF NOT (coalesce(public.app_account_valid(), false)
+          OR (public.app_role() = 'teacher'
+              AND EXISTS (SELECT 1 FROM public.profiles p
+                           WHERE p.id = v_uid AND p.role = 'teacher'::public.app_role
+                             AND p.account_status = 'pending_kyc'::public.account_status
+                             AND p.deleted_at IS NULL))) THEN
+    RAISE EXCEPTION 'ville non autorisee' USING ERRCODE = '42501';
+  END IF;
   SELECT p.p_role, p.p_foyer INTO v_role, v_foyer FROM private.proprietaire_lieu() p;
   IF v_role IS DISTINCT FROM 'teacher' THEN
     RAISE EXCEPTION 'seul un enseignant confirme sa ville hors de son pays' USING ERRCODE = '42501';

@@ -1011,7 +1011,14 @@ declare
     -- candidats). Garde positive app_role() = 'admin' ET app_account_valid() ; volatile parce qu'elle lit les pieces par
     -- read_kyc_documents(), qui journalise la lecture (log_sensitive_access) ; n'ecrit que cette ligne de journal, et
     -- aucune quand rien n'attend. Aucun effacement. Relue par l'agent du lot le 18/12/2026.
-    'dossiers_a_valider()'
+    'dossiers_a_valider()',
+    -- H20 (20261219700000, 18/12) : « Oui, c'est ma ville », quand la ville est hors du pays declare. Garde du compte
+    -- recopiee de enregistrer_ma_ville (app_account_valid(), ou le candidat enseignant en pending_kyc non supprime),
+    -- puis garde positive du role par private.proprietaire_lieu() = 'teacher' ; pays verifie dans
+    -- private.pays_iso_3166, ville dans villes_ref. N'ecrit que le lieu de l'appelant (par enregistrer_ma_ville si la
+    -- ville change, puis les trois colonnes pays_confirme_*) et une ligne de journal (log_sensitive_access). Aucun
+    -- effacement. Relue par l'agent du lot le 18/12/2026.
+    'confirmer_ma_ville(bigint,text)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
