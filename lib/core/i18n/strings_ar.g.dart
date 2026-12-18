@@ -14337,6 +14337,7 @@ class _Traductions$push1$evenements$ar extends Traductions$push1$evenements$fr {
 	@override String get coordonneesValidees => 'صودق على بيانات التحويل الخاصة بكم.';
 	@override String get remboursementDemande => 'طُلب استرداد مبلغ.';
 	@override String get remboursementEchec => 'تعذّر إتمام استرداد.';
+	@override late final _Traductions$push1$evenements$remboursementEchecCause$ar remboursementEchecCause = _Traductions$push1$evenements$remboursementEchecCause$ar._(_root);
 	@override String get cahierEnRetard => 'دفتر نقل إحدى الحصص بانتظار معلوماتكم.';
 }
 
@@ -25951,7 +25952,7 @@ class _Traductions$ficheEleve$mouvements$suiviRemboursement$ar extends Traductio
 	@override String demandeSansDate({required Object montant}) => 'طلبت الإدارة استرداد ⁨${montant}⁩.';
 	@override String envoye({required Object montant, required Object date}) => 'أُرسل استرداد ⁨${montant}⁩ إلى مصرفك بتاريخ ⁨${date}⁩. يظهر في كشف حسابك خلال 5 إلى 10 أيام عمل تقريبًا، حسب مصرفك.';
 	@override String envoyeSansDate({required Object montant}) => 'أُرسل استرداد ⁨${montant}⁩ إلى مصرفك. يظهر في كشف حسابك خلال 5 إلى 10 أيام عمل تقريبًا، حسب مصرفك.';
-	@override String echec({required Object montant}) => 'تعذّر إرسال استرداد ⁨${montant}⁩. أُبلغت الإدارة ويمكنها إعادة إرساله.';
+	@override String echec({required Object montant}) => 'لم يكتمل استرداد ⁨${montant}⁩، والأكاديمية تتولّى الأمر.';
 }
 
 // Path: ficheEleve.mouvements.recu
@@ -29510,6 +29511,21 @@ class _Traductions$candidatsFlux$file$reglage$ar extends Traductions$candidatsFl
 	);
 	@override String get invalide => 'اكتبوا عددًا صحيحًا من 1 إلى 2000، دون مسافة.';
 	@override String get echec => 'الإعداد غير مؤكد. السبب المحتمل: انقطع الاتصال بالخادم. أعيدوا المحاولة بعد لحظة.';
+}
+
+// Path: push1.evenements.remboursementEchecCause
+class _Traductions$push1$evenements$remboursementEchecCause$ar extends Traductions$push1$evenements$remboursementEchecCause$fr {
+	_Traductions$push1$evenements$remboursementEchecCause$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get annule => 'أُلغي بطلب من الأكاديمية: تعذّر إتمام استرداد.';
+	@override String get carteExpiree => 'البطاقة منتهية الصلاحية أو ملغاة: تعذّر إتمام استرداد.';
+	@override String get cartePerdue => 'أُبلغ عن فقدان البطاقة أو سرقتها: تعذّر إتمام استرداد.';
+	@override String get contestation => 'اعترضت الأسرة على الدفعة: تعذّر إتمام استرداد.';
+	@override String get refuse => 'رفضه شركاء سترايب: تعذّر إتمام استرداد.';
+	@override String get soldeInsuffisant => 'رصيد سترايب غير كافٍ منذ 45 يومًا: تعذّر إتمام استرداد.';
 }
 
 // Path: apprendre.bibliotheque.classeErreur
@@ -48837,7 +48853,7 @@ extension on TraductionsAr {
 			'ficheEleve.mouvements.suiviRemboursement.demandeSansDate' => ({required Object montant}) => 'طلبت الإدارة استرداد ⁨${montant}⁩.',
 			'ficheEleve.mouvements.suiviRemboursement.envoye' => ({required Object montant, required Object date}) => 'أُرسل استرداد ⁨${montant}⁩ إلى مصرفك بتاريخ ⁨${date}⁩. يظهر في كشف حسابك خلال 5 إلى 10 أيام عمل تقريبًا، حسب مصرفك.',
 			'ficheEleve.mouvements.suiviRemboursement.envoyeSansDate' => ({required Object montant}) => 'أُرسل استرداد ⁨${montant}⁩ إلى مصرفك. يظهر في كشف حسابك خلال 5 إلى 10 أيام عمل تقريبًا، حسب مصرفك.',
-			'ficheEleve.mouvements.suiviRemboursement.echec' => ({required Object montant}) => 'تعذّر إرسال استرداد ⁨${montant}⁩. أُبلغت الإدارة ويمكنها إعادة إرساله.',
+			'ficheEleve.mouvements.suiviRemboursement.echec' => ({required Object montant}) => 'لم يكتمل استرداد ⁨${montant}⁩، والأكاديمية تتولّى الأمر.',
 			'ficheEleve.mouvements.voirRecu' => 'عرض الإيصال',
 			'ficheEleve.mouvements.voirRecuSemantique' => ({required Object reference}) => 'عرض الإيصال ⁨${reference}⁩',
 			'ficheEleve.mouvements.recu.titre' => 'الإيصال',
@@ -53479,6 +53495,12 @@ extension on TraductionsAr {
 			'push1.evenements.coordonneesValidees' => 'صودق على بيانات التحويل الخاصة بكم.',
 			'push1.evenements.remboursementDemande' => 'طُلب استرداد مبلغ.',
 			'push1.evenements.remboursementEchec' => 'تعذّر إتمام استرداد.',
+			'push1.evenements.remboursementEchecCause.annule' => 'أُلغي بطلب من الأكاديمية: تعذّر إتمام استرداد.',
+			'push1.evenements.remboursementEchecCause.carteExpiree' => 'البطاقة منتهية الصلاحية أو ملغاة: تعذّر إتمام استرداد.',
+			'push1.evenements.remboursementEchecCause.cartePerdue' => 'أُبلغ عن فقدان البطاقة أو سرقتها: تعذّر إتمام استرداد.',
+			'push1.evenements.remboursementEchecCause.contestation' => 'اعترضت الأسرة على الدفعة: تعذّر إتمام استرداد.',
+			'push1.evenements.remboursementEchecCause.refuse' => 'رفضه شركاء سترايب: تعذّر إتمام استرداد.',
+			'push1.evenements.remboursementEchecCause.soldeInsuffisant' => 'رصيد سترايب غير كافٍ منذ 45 يومًا: تعذّر إتمام استرداد.',
 			'push1.evenements.cahierEnRetard' => 'دفتر نقل إحدى الحصص بانتظار معلوماتكم.',
 			'push1.gestes.examiner' => 'دراسة',
 			'push1.gestes.verifierPiece' => 'التحقق من الوثيقة',

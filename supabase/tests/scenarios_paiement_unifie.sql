@@ -143,8 +143,15 @@ INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at) VALUES
 SELECT private.fac_traiter_relances((private.fac_mois_courant() + interval '27 days')::date);
 SELECT pg_temp.vrai(NOT private.fac_eleve_suspendu(pg_temp.id('e4')),
   '2 : une premiere facture emise depuis moins de 3 jours n''est pas suspendue la nuit');
-SELECT pg_temp.vrai(private.fac_eleve_suspendu(pg_temp.id('e5')),
-  '2 : une premiere facture de 10 jours est suspendue (regle d''avant, inchangee)');
+-- H1-TER (18/12/2026) : une facture emise apres son echeance, sans aucun avis, recoit d'abord l'avis
+-- d'echeance (jours_avant 0) ; la suspension ne vient qu'a la fin de la grace comptee depuis cet avis.
+SELECT pg_temp.vrai(NOT private.fac_eleve_suspendu(pg_temp.id('e5'))
+  AND EXISTS (SELECT 1 FROM public.relances_paiement r JOIN public.factures_mensuelles f ON f.id = r.facture_id
+               WHERE f.profile_id = pg_temp.id('e5') AND r.action = 'relance' AND r.jours_avant = 0),
+  '2 : une premiere facture de 10 jours sans avis : l''avis d''abord, pas de suspension le meme jour (H1-TER)');
+SELECT private.fac_traiter_relances((private.fac_mois_courant() + interval '30 days')::date);
+SELECT pg_temp.vrai(private.fac_eleve_suspendu(pg_temp.id('e5')) AND NOT private.fac_eleve_suspendu(pg_temp.id('e4')),
+  '2 : une premiere facture de 10 jours est suspendue a la fin de la grace ; le delai de 3 jours protege toujours l''autre');
 
 -- ------------------------------------------------------------------
 -- 3. P6 : l'entree en classe emet la premiere facture et previent la famille

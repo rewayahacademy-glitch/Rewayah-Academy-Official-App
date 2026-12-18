@@ -2610,7 +2610,7 @@
         "demandeSansDate": "Remboursement de {montant} demandé par la direction.",
         "envoye": "Remboursement de {montant} envoyé à votre banque le {date}. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.",
         "envoyeSansDate": "Remboursement de {montant} envoyé à votre banque. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.",
-        "echec": "Le remboursement de {montant} n'a pas pu partir. La direction en est prévenue et peut le relancer."
+        "echec": "Le remboursement de {montant} n'a pas abouti\u00a0; l'académie s'en occupe."
       },
       "voirRecu": "Voir le reçu",
       "voirRecuSemantique": "Voir le reçu {reference}",
@@ -18556,6 +18556,14 @@
       "coordonneesValidees": "Vos coordonnées de versement sont validées.",
       "remboursementDemande": "Un remboursement est demandé.",
       "remboursementEchec": "Un remboursement n'a pas abouti.",
+      "remboursementEchecCause": {
+        "annule": "Annulé à la demande de l'académie\u00a0: un remboursement n'a pas abouti.",
+        "carteExpiree": "Carte expirée ou annulée\u00a0: un remboursement n'a pas abouti.",
+        "cartePerdue": "Carte déclarée perdue ou volée\u00a0: un remboursement n'a pas abouti.",
+        "contestation": "Paiement contesté par la famille\u00a0: un remboursement n'a pas abouti.",
+        "refuse": "Refusé par les partenaires de Stripe\u00a0: un remboursement n'a pas abouti.",
+        "soldeInsuffisant": "Solde Stripe insuffisant pendant 45 jours\u00a0: un remboursement n'a pas abouti."
+      },
       "cahierEnRetard": "Le cahier de transmission d'une séance attend vos informations."
     },
     "gestes": {

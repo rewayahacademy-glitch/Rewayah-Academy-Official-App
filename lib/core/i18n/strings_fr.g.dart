@@ -29491,6 +29491,8 @@ class Traductions$push1$evenements$fr {
 	/// fr: 'Un remboursement n'a pas abouti.'
 	String get remboursementEchec => 'Un remboursement n\'a pas abouti.';
 
+	late final Traductions$push1$evenements$remboursementEchecCause$fr remboursementEchecCause = Traductions$push1$evenements$remboursementEchecCause$fr.internal(_root);
+
 	/// fr: 'Le cahier de transmission d'une séance attend vos informations.'
 	String get cahierEnRetard => 'Le cahier de transmission d\'une séance attend vos informations.';
 }
@@ -36862,8 +36864,8 @@ class Traductions$ficheEleve$mouvements$suiviRemboursement$fr {
 	/// fr: 'Remboursement de {montant} envoyé à votre banque. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.'
 	String envoyeSansDate({required Object montant}) => 'Remboursement de ${montant} envoyé à votre banque. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.';
 
-	/// fr: 'Le remboursement de {montant} n'a pas pu partir. La direction en est prévenue et peut le relancer.'
-	String echec({required Object montant}) => 'Le remboursement de ${montant} n\'a pas pu partir. La direction en est prévenue et peut le relancer.';
+	/// fr: 'Le remboursement de {montant} n'a pas abouti ; l'académie s'en occupe.'
+	String echec({required Object montant}) => 'Le remboursement de ${montant} n\'a pas abouti ; l\'académie s\'en occupe.';
 }
 
 // Path: ficheEleve.mouvements.recu
@@ -57950,6 +57952,33 @@ class Traductions$candidatsFlux$file$reglage$fr {
 	String get echec => 'Réglage non confirmé. Cause probable : la connexion au serveur s\'est interrompue. Réessayez dans un instant.';
 }
 
+// Path: push1.evenements.remboursementEchecCause
+class Traductions$push1$evenements$remboursementEchecCause$fr {
+	Traductions$push1$evenements$remboursementEchecCause$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Annulé à la demande de l'académie : un remboursement n'a pas abouti.'
+	String get annule => 'Annulé à la demande de l\'académie : un remboursement n\'a pas abouti.';
+
+	/// fr: 'Carte expirée ou annulée : un remboursement n'a pas abouti.'
+	String get carteExpiree => 'Carte expirée ou annulée : un remboursement n\'a pas abouti.';
+
+	/// fr: 'Carte déclarée perdue ou volée : un remboursement n'a pas abouti.'
+	String get cartePerdue => 'Carte déclarée perdue ou volée : un remboursement n\'a pas abouti.';
+
+	/// fr: 'Paiement contesté par la famille : un remboursement n'a pas abouti.'
+	String get contestation => 'Paiement contesté par la famille : un remboursement n\'a pas abouti.';
+
+	/// fr: 'Refusé par les partenaires de Stripe : un remboursement n'a pas abouti.'
+	String get refuse => 'Refusé par les partenaires de Stripe : un remboursement n\'a pas abouti.';
+
+	/// fr: 'Solde Stripe insuffisant pendant 45 jours : un remboursement n'a pas abouti.'
+	String get soldeInsuffisant => 'Solde Stripe insuffisant pendant 45 jours : un remboursement n\'a pas abouti.';
+}
+
 // Path: apprendre.bibliotheque.classeErreur
 class Traductions$apprendre$bibliotheque$classeErreur$fr {
 	Traductions$apprendre$bibliotheque$classeErreur$fr.internal(this._root);
@@ -76182,7 +76211,7 @@ extension on Traductions {
 			'ficheEleve.mouvements.suiviRemboursement.demandeSansDate' => ({required Object montant}) => 'Remboursement de ${montant} demandé par la direction.',
 			'ficheEleve.mouvements.suiviRemboursement.envoye' => ({required Object montant, required Object date}) => 'Remboursement de ${montant} envoyé à votre banque le ${date}. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.',
 			'ficheEleve.mouvements.suiviRemboursement.envoyeSansDate' => ({required Object montant}) => 'Remboursement de ${montant} envoyé à votre banque. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.',
-			'ficheEleve.mouvements.suiviRemboursement.echec' => ({required Object montant}) => 'Le remboursement de ${montant} n\'a pas pu partir. La direction en est prévenue et peut le relancer.',
+			'ficheEleve.mouvements.suiviRemboursement.echec' => ({required Object montant}) => 'Le remboursement de ${montant} n\'a pas abouti ; l\'académie s\'en occupe.',
 			'ficheEleve.mouvements.voirRecu' => 'Voir le reçu',
 			'ficheEleve.mouvements.voirRecuSemantique' => ({required Object reference}) => 'Voir le reçu ${reference}',
 			'ficheEleve.mouvements.recu.titre' => 'Reçu',
@@ -89057,6 +89086,12 @@ extension on Traductions {
 			'push1.evenements.coordonneesValidees' => 'Vos coordonnées de versement sont validées.',
 			'push1.evenements.remboursementDemande' => 'Un remboursement est demandé.',
 			'push1.evenements.remboursementEchec' => 'Un remboursement n\'a pas abouti.',
+			'push1.evenements.remboursementEchecCause.annule' => 'Annulé à la demande de l\'académie : un remboursement n\'a pas abouti.',
+			'push1.evenements.remboursementEchecCause.carteExpiree' => 'Carte expirée ou annulée : un remboursement n\'a pas abouti.',
+			'push1.evenements.remboursementEchecCause.cartePerdue' => 'Carte déclarée perdue ou volée : un remboursement n\'a pas abouti.',
+			'push1.evenements.remboursementEchecCause.contestation' => 'Paiement contesté par la famille : un remboursement n\'a pas abouti.',
+			'push1.evenements.remboursementEchecCause.refuse' => 'Refusé par les partenaires de Stripe : un remboursement n\'a pas abouti.',
+			'push1.evenements.remboursementEchecCause.soldeInsuffisant' => 'Solde Stripe insuffisant pendant 45 jours : un remboursement n\'a pas abouti.',
 			'push1.evenements.cahierEnRetard' => 'Le cahier de transmission d\'une séance attend vos informations.',
 			'push1.gestes.examiner' => 'Examiner',
 			'push1.gestes.verifierPiece' => 'Vérifier la pièce',

@@ -96,6 +96,48 @@ export function parametresRemboursement(
   }
 }
 
+/// H1-TER (18/12/2026) : un remboursement refuse par Stripe apres son envoi
+/// (la banque de la famille le rejette, ou il est annule). L'objet de ces
+/// evenements est le remboursement lui-meme : `refund.failed`, et
+/// `refund.updated` ou `charge.refund.updated` (ancien nom) quand son statut
+/// passe a `failed` ou `canceled`. Le directeur les ajoute aux evenements de
+/// son webhook Stripe. La base remet la somme sur le solde de l'eleve et
+/// previent la direction (`remboursement_echec_stripe`).
+export const TYPES_ECHEC_REMBOURSEMENT = new Set([
+  'refund.failed',
+  'refund.updated',
+  'charge.refund.updated',
+])
+
+/// Les parametres de `remboursement_echec_stripe` lus dans un evenement ; nul
+/// pour un remboursement qui n'a pas echoue (en attente, abouti).
+export function parametresEchecRemboursement(
+  evenement: Stripe.Event | Record<string, unknown>,
+): Record<string, unknown> | null {
+  const e = evenement as Record<string, unknown>
+  const type = String(e.type ?? '')
+  const objet = (e.data as { object?: Record<string, unknown> } | undefined)?.object
+  if (!TYPES_ECHEC_REMBOURSEMENT.has(type) || !objet) return null
+  if (objet.object !== undefined && objet.object !== 'refund') return null
+  const statut = objet.status
+  if (statut !== 'failed' && statut !== 'canceled') return null
+  if (typeof objet.id !== 'string') return null
+  const pi = objet.payment_intent
+  const paiement = typeof pi === 'string' ? pi : (pi as { id?: unknown } | null)?.id
+  if (typeof paiement !== 'string') return null
+  return {
+    p_evenement: String(e.id),
+    p_type: type,
+    p_environnement: e.livemode === true ? 'live' : 'test',
+    p_remboursement: objet.id,
+    p_paiement: paiement,
+    p_montant: typeof objet.amount === 'number' ? objet.amount : null,
+    p_devise: typeof objet.currency === 'string' ? objet.currency : null,
+    p_statut: statut,
+    p_cause: typeof objet.failure_reason === 'string' ? objet.failure_reason : null,
+  }
+}
+
 /// FN-115c : les identifiants des remboursements d'une charge, le plus
 /// recent d'abord, quand l'evenement les porte (`refunds.data`). Sinon, le
 /// webhook les demande a Stripe.
@@ -155,9 +197,10 @@ if (import.meta.main) {
 
     const p = parametres(evenement)
     const r = p ? null : parametresRemboursement(evenement)
-    if (!p && !r) return new Response('ignore', { status: 200 })
-    const fonction = p ? 'recharge_evenement_stripe' : 'remboursement_evenement_stripe'
-    const parametresAppel = (p ?? r) as Record<string, unknown>
+    const x = p || r ? null : parametresEchecRemboursement(evenement)
+    if (!p && !r && !x) return new Response('ignore', { status: 200 })
+    const fonction = p ? 'recharge_evenement_stripe' : r ? 'remboursement_evenement_stripe' : 'remboursement_echec_stripe'
+    const parametresAppel = (p ?? r ?? x) as Record<string, unknown>
     let vise: { profil: string; remboursement: string } | null = null
     if (r && r.p_type === 'charge.refunded') {
       vise = await profilVise(clientStripe(cle), evenement, String(r.p_paiement))

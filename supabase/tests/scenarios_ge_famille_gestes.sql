@@ -169,13 +169,14 @@ INSERT INTO public.session_participants (session_id, profile_id, role) VALUES
   ('fa0000e1-0000-4000-8000-000000000003', pg_temp.p(52), 'student');
 
 -- Factures : famille A facturee deux fois (le mois courant et le suivant, pour la titulaire ET pour son double) ; le
--- garcon de B, le mois courant.
+-- garcon de B, le mois courant. Depuis H1-TER (18/12/2026), une facture de 0 $ se ferme des son emission : les
+-- factures « a financer » de ce scenario ont donc un montant.
 INSERT INTO public.factures_mensuelles (id, profile_id, household_id, mois, politique_version, devise, rang_familial, lignes, total_mineur, statut)
 VALUES
   ('fa0000f1-0000-4000-8000-000000000001', pg_temp.p(41), pg_temp.f('0a'), private.fac_mois_courant(), 'v2.2.0', 'USD', 1, '[]'::jsonb, 6500, 'a_financer'),
-  ('fa0000f1-0000-4000-8000-000000000002', pg_temp.p(41), pg_temp.f('0a'), (private.fac_mois_courant() + interval '1 month')::date, 'v2.2.0', 'USD', 1, '[]'::jsonb, 0, 'a_financer'),
+  ('fa0000f1-0000-4000-8000-000000000002', pg_temp.p(41), pg_temp.f('0a'), (private.fac_mois_courant() + interval '1 month')::date, 'v2.2.0', 'USD', 1, '[]'::jsonb, 6500, 'a_financer'),
   ('fa0000f1-0000-4000-8000-000000000003', pg_temp.p(42), pg_temp.f('0a'), private.fac_mois_courant(), 'v2.2.0', 'USD', 2, '[]'::jsonb, 5060, 'a_financer'),
-  ('fa0000f1-0000-4000-8000-000000000004', pg_temp.p(42), pg_temp.f('0a'), (private.fac_mois_courant() + interval '1 month')::date, 'v2.2.0', 'USD', 2, '[]'::jsonb, 0, 'a_financer'),
+  ('fa0000f1-0000-4000-8000-000000000004', pg_temp.p(42), pg_temp.f('0a'), (private.fac_mois_courant() + interval '1 month')::date, 'v2.2.0', 'USD', 2, '[]'::jsonb, 5060, 'a_financer'),
   ('fa0000f1-0000-4000-8000-000000000005', pg_temp.p(52), pg_temp.f('0b'), private.fac_mois_courant(), 'v2.2.0', 'USD', 1, '[]'::jsonb, 5500, 'a_financer');
 
 -- Une pause acceptee, a venir, du double de A (annulee par le retrait, elle ne revient pas avec l'inverse).
@@ -603,8 +604,12 @@ BEGIN
   v_r := public.apercu_correction('retirer_profil_double', pg_temp.p(63), jsonb_build_object('garde', pg_temp.p(62)));
   PERFORM pg_temp.vrai((v_r ->> 'possible')::boolean, 'famille C : sans historique, le retrait serait possible');
   FOR v_cas IN SELECT * FROM (VALUES
-    ('facturesFinancees', $$INSERT INTO public.factures_mensuelles (profile_id, household_id, mois, politique_version, devise, rang_familial, lignes, total_mineur, statut, financee_le)
-                           VALUES (pg_temp.p(63), pg_temp.f('0c'), private.fac_mois_courant(), 'v2.2.0', 'USD', 2, '[]'::jsonb, 0, 'financee', now())$$, 1),
+    -- Une facture financee porte de l'argent (son debit) ; un mois a 0 $ ferme n'en porte pas (H1-TER).
+    ('facturesFinancees', $$WITH d AS (
+                             INSERT INTO public.wallet_entries (wallet_id, amount_minor, currency, reference_type)
+                             VALUES ('fa0000aa-0000-4000-8000-00000000000a', 5060, 'USD', 'debit') RETURNING id)
+                           INSERT INTO public.factures_mensuelles (profile_id, household_id, mois, politique_version, devise, rang_familial, lignes, total_mineur, statut, financee_le, debit_entry_id)
+                           SELECT pg_temp.p(63), pg_temp.f('0c'), private.fac_mois_courant(), 'v2.2.0', 'USD', 2, '[]'::jsonb, 5060, 'financee', now(), d.id FROM d$$, 1),
     ('paiements', $$INSERT INTO public.paiements_saisis (cle, profile_id, entry_id, montant_mineur, devise, saisi_par)
                    VALUES (gen_random_uuid(), pg_temp.p(63), 1, 100, 'USD', pg_temp.p(1))$$, 1),
     ('paiements', $$INSERT INTO public.paiements_soumis (cle, validation_id, profile_id, montant_mineur, devise, soumis_par)
@@ -695,7 +700,7 @@ BEGIN
   VALUES ('fa0000f1-0000-4000-8000-0000000000c2', pg_temp.p(62), pg_temp.f('0c'), v_passe, 'v2.2.0', 'USD', 2, '[]'::jsonb, 5060, 'a_financer');
   -- Un mois a venir ou seul le double est facture : annule.
   INSERT INTO public.factures_mensuelles (id, profile_id, household_id, mois, politique_version, devise, rang_familial, lignes, total_mineur, statut)
-  VALUES ('fa0000f1-0000-4000-8000-0000000000c3', pg_temp.p(63), pg_temp.f('0c'), v_futur, 'v2.2.0', 'USD', 1, '[]'::jsonb, 0, 'a_financer');
+  VALUES ('fa0000f1-0000-4000-8000-0000000000c3', pg_temp.p(63), pg_temp.f('0c'), v_futur, 'v2.2.0', 'USD', 1, '[]'::jsonb, 5500, 'a_financer');
   v_r := public.apercu_correction('retirer_profil_double', pg_temp.p(63), jsonb_build_object('garde', pg_temp.p(62)));
   PERFORM pg_temp.vrai((v_r ->> 'possible')::boolean AND (v_r #>> '{effets,facturesAnnulees}')::int = 2
     AND jsonb_array_length(v_r #> '{effets,rangARevoir}') = 1 AND (v_r #>> '{effets,rangARevoir,0}')::date = v_passe,

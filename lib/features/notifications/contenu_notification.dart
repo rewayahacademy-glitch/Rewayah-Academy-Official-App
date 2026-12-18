@@ -445,7 +445,18 @@ NotificationContenu contenuNotificationPour(
     'versement_coordonnees_a_valider' => push1.coordonneesAValider,
     'versement_coordonnees_validees' => push1.coordonneesValidees,
     'remboursement_demande' => push1.remboursementDemande,
-    'remboursement_echec' => push1.remboursementEchec,
+    // H1-TER (18/12/2026) : un remboursement refuse par Stripe apres son
+    // envoi ; la direction lit la cause donnee par Stripe (failure_reason).
+    'remboursement_echec' => switch (params['cause']) {
+      'lost_or_stolen_card' => push1.remboursementEchecCause.cartePerdue,
+      'expired_or_canceled_card' => push1.remboursementEchecCause.carteExpiree,
+      'charge_for_pending_refund_disputed' =>
+        push1.remboursementEchecCause.contestation,
+      'insufficient_funds' => push1.remboursementEchecCause.soldeInsuffisant,
+      'declined' => push1.remboursementEchecCause.refuse,
+      'merchant_request' || 'canceled' => push1.remboursementEchecCause.annule,
+      _ => push1.remboursementEchec,
+    },
     'cahier_en_retard' => push1.cahierEnRetard,
     // GESTION-ELEVES (CONTRAT-V1 §1.8, 28/11/2026) : les sept evenements de
     // la vague 1. Aucun nom, aucun motif : le detail est dans la destination.
