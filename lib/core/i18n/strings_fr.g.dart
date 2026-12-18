@@ -46522,10 +46522,10 @@ class Traductions$admin$planning$remplacement$fr {
 	String get absenceSansRemplacant => 'Absence déclarée par l\'enseignant, sans remplaçant';
 
 	/// fr: 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.'
-	String get sansEleveAccesSuspendu => 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.';
+	String get sansEleveAccesSuspendu => 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.';
 
 	/// fr: 'La classe n'avait aucun élève : pas de remplacement ni de report.'
-	String get sansEleveAucun => 'La classe n\'avait aucun élève : pas de remplacement ni de report.';
+	String get sansEleveAucun => 'La classe n\'avait aucun élève : pas de remplacement ni de report.';
 
 	/// fr: 'Remplacé par {nom}'
 	String remplacePar({required Object nom}) => 'Remplacé par ${nom}';
@@ -82105,8 +82105,8 @@ extension on Traductions {
 			'admin.planning.statutEnseignantAbsent' => 'Enseignant absent',
 			'admin.planning.statutEleveAbsent' => 'Élève absent',
 			'admin.planning.remplacement.absenceSansRemplacant' => 'Absence déclarée par l\'enseignant, sans remplaçant',
-			'admin.planning.remplacement.sansEleveAccesSuspendu' => 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.',
-			'admin.planning.remplacement.sansEleveAucun' => 'La classe n\'avait aucun élève : pas de remplacement ni de report.',
+			'admin.planning.remplacement.sansEleveAccesSuspendu' => 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.',
+			'admin.planning.remplacement.sansEleveAucun' => 'La classe n\'avait aucun élève : pas de remplacement ni de report.',
 			'admin.planning.remplacement.remplacePar' => ({required Object nom}) => 'Remplacé par ${nom}',
 			'admin.planning.remplacement.remplaceParHorsGenre' => ({required Object nom}) => 'Remplacé par ${nom}, hors du genre de la classe (choix de la direction)',
 			'admin.planning.remplacement.action' => ({required Object deClasse}) => 'Désigner un remplaçant pour cette séance ${deClasse}',
