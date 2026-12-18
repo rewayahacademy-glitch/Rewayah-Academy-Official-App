@@ -300,7 +300,11 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
     RegleAbsence? regle,
   ) => RevenusSeance(
     motifPaie: MotifPaieSeance.depuisJson(m?['motif']),
-    minutesPreuveRequises: regle?.classeVideMinutes,
+    // H13 : la valeur employee pour cette seance quand le serveur l'a ecrite,
+    // sinon la regle du mois.
+    minutesPreuveRequises:
+        _minutesOuNul(m, 'classeVideMinutes') ?? regle?.classeVideMinutes,
+    duree: DureePayee.depuisJson(durees[s['seanceId']]?['duree']),
     minutesEnseignantPreuve: _minutesOuNul(m, 'enseignantMinutes'),
     seanceId: texteJson(s, 'seanceId'),
     minutesPayees: _minutesOuNul(durees[s['seanceId']], 'minutesPayees'),
