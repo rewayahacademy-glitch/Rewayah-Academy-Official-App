@@ -11,6 +11,8 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/photos/photo_personne.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/session/session_state.dart';
+import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -241,6 +243,21 @@ class _EditeurPhotoEleveState extends ConsumerState<EditeurPhotoEleve> {
     final bool avecApercu = photo != null && _phase != _Phase.repos;
     final bool enCours =
         _phase == _Phase.envoi || _phase == _Phase.enregistrement;
+    // H24 (H19-F) : l'eleve qui pose sa propre photo (l'adulte dans son
+    // parcours, ou dans sa fiche) lit « votre visage », « votre enseignant »,
+    // et « ton » en Interface guidee ; le parent qui pose la photo de son
+    // enfant garde la troisieme personne. Meme test que l'envoi plus bas
+    // (`poserMaPhoto`).
+    final bool sienne =
+        _profil.eleveId ==
+        ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+    final String legende = !sienne
+        ? t.ficheEleve.informations.photoLegende(
+            dePrenom: deDevant(_profil.prenom),
+          )
+        : AppMetriques.of(context).estEnfant
+        ? t.ficheEleve.informations.photoLegendeSoiTu
+        : t.ficheEleve.informations.photoLegendeSoi;
 
     final Widget portrait = avecApercu
         ? _Apercu(photo: photo)
@@ -283,9 +300,7 @@ class _EditeurPhotoEleveState extends ConsumerState<EditeurPhotoEleve> {
                   Text(
                     avecApercu
                         ? t.ficheEleve.informations.apercuPhrase
-                        : t.ficheEleve.informations.photoLegende(
-                            dePrenom: deDevant(_profil.prenom),
-                          ),
+                        : legende,
                     style: attenue,
                   ),
                 ],

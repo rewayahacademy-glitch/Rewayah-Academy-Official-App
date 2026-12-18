@@ -55,7 +55,15 @@ final RegExp _ecritureDeDroiteAGauche = RegExp(
 );
 
 /// Le nom d'une langue, ou `null` pour un code sans texte.
-String? nomLangueVitrine(String code) => nomDeLangue(code);
+///
+/// H24 (regle 8 du directeur : l'interet evident de la famille) : `autre`
+/// (« Une autre langue », coche par le candidat sans nommer la langue) n'est
+/// jamais montre. Le serveur n'en connait pas le nom (aucun texte libre n'est
+/// demande ni rendu) ; « Une autre langue » ne dit rien a une famille, ni dans
+/// la liste, ni dans le menu des langues, comme deja sur la fiche
+/// ([langueDansPhrase]).
+String? nomLangueVitrine(String code) =>
+    code == 'autre' ? null : nomDeLangue(code);
 
 /// Les langues d'une personne, nommees, separees par une virgule.
 String languesVitrine(List<String> codes) =>

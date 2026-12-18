@@ -379,7 +379,7 @@ void main() {
       expect(find.byKey(RechargeFoyerPage.detailDe(_mariam)), findsOneWidget);
       expect(_texte('Au prorata des séances du mois'), findsOneWidget);
       expect(_texte('Début le 14 novembre'), findsOneWidget);
-      expect(_texte('Remise de famille, 2ᵉ inscrit'), findsWidgets);
+      expect(_texte('Remise de famille, deuxième inscrit'), findsWidgets);
       expect(find.text('Masquer le détail'), findsOneWidget);
       await _taper(tester, find.byKey(RechargeFoyerPage.detailLienDe(_mariam)));
       expect(_texte('Au prorata des séances du mois'), findsNothing);
@@ -563,5 +563,41 @@ void main() {
         });
       }
     });
+
+    // Captures H24 : le rang de famille en toutes lettres (« deuxième
+    // inscrit »), detail ouvert, a 390, 1280 et 1440, en francais et en arabe :
+    //   CAPTURE_DIR=docs/current/captures/E2E/h24-petits-defauts flutter test \
+    //     --no-pub test/features/foyer/recharge_un_mois_test.dart \
+    //     --plain-name h24
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      group('h24 ${langue.languageCode}', () {
+        setUp(() => LocaleSettings.setLocale(langue));
+        tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+        for (final double largeur in <double>[390, 1280, 1440]) {
+          final String nom =
+              'h24_rang_famille_${langue.languageCode}_${largeur.toInt()}';
+          testWidgets(nom, (WidgetTester tester) async {
+            await troisEtats(
+              tester,
+              Size(largeur, largeur < 600 ? 2700 : 1700),
+              direction: langue == AppLocale.ar
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              detail: true,
+            );
+            expect(
+              _texte(
+                langue == AppLocale.ar
+                    ? 'المسجَّل الثاني'
+                    : 'Remise de famille, deuxième inscrit',
+              ),
+              findsWidgets,
+            );
+            expect(tester.takeException(), isNull);
+            debugPrint('PNG ${await capturerVue(tester, nom)}');
+          });
+        }
+      });
+    }
   });
 }
