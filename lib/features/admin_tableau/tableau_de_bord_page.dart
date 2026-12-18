@@ -84,26 +84,42 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
   /// sont demandees.
   bool _secondaire = false;
 
+  /// Le plus long que les lectures secondaires attendent les chiffres (pilote,
+  /// 18/12/2026) : la lecture des indicateurs n'a pas de delai de reponse ; si
+  /// elle ne repond pas, la cloche, les messages et les compteurs de la barre
+  /// partent quand meme apres ce temps, jamais retenus indefiniment.
+  static const Duration _attenteMaxPremierContenu = Duration(seconds: 3);
+
+  Timer? _garde;
+
   @override
   void initState() {
     super.initState();
     _passage.demander();
+    _garde = Timer(_attenteMaxPremierContenu, _libererSecondaire);
   }
 
   @override
   void dispose() {
+    _garde?.cancel();
     _passage.liberer();
     super.dispose();
+  }
+
+  /// Les lectures secondaires partent (une fois).
+  void _libererSecondaire() {
+    if (!mounted || _secondaire) return;
+    _garde?.cancel();
+    _passage.liberer();
+    setState(() => _secondaire = true);
   }
 
   /// Apres l'image du premier contenu : les lectures secondaires partent.
   void _apresPremierContenu() {
     if (_secondaire) return;
-    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-      if (!mounted || _secondaire) return;
-      _passage.liberer();
-      setState(() => _secondaire = true);
-    });
+    WidgetsBinding.instance.addPostFrameCallback(
+      (Duration _) => _libererSecondaire(),
+    );
   }
 
   @override

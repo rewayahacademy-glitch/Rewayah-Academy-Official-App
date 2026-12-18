@@ -163,4 +163,62 @@ void main() {
       );
     }
   });
+
+  // Pilote, 18/12/2026 : la lecture des chiffres n'a pas de delai de reponse.
+  // Si elle ne repond jamais, la cloche, les messages et les compteurs ne sont
+  // pas retenus indefiniment : ils partent apres trois secondes.
+  testWidgets(
+    'chiffres sans reponse : les lectures secondaires partent apres 3 s',
+    (WidgetTester tester) async {
+      final Completer<IndicateursAdmin> jamais = Completer<IndicateursAdmin>();
+      final List<String> appels = <String>[];
+      await tester.pumpWidget(
+        hote(
+          TableauDeBordPage(horloge: () => DateTime(2026, 9, 8, 17)),
+          surcharges: <Override>[
+            serviceAdminProvider.overrideWithValue(FauxServiceAdmin()),
+            indicateursProvider.overrideWith((Ref _) {
+              appels.add('indicateurs');
+              return jamais.future;
+            }),
+            dossiersEnAttenteProvider.overrideWith((Ref _) {
+              appels.add('dossiers');
+              return Future<List<DossierAValider>>.value(
+                const <DossierAValider>[],
+              );
+            }),
+            attentesRecrutementProvider.overrideWith((Ref _) {
+              appels.add('recrutement');
+              return Future<AttentesRecrutement>.error(StateError('absent'));
+            }),
+            etatFileCourrielsProvider.overrideWith((Ref _) {
+              appels.add('courriels');
+              return Future<EtatFileCourriels>.error(StateError('absent'));
+            }),
+            nonLusFilsProvider.overrideWith((Ref _) {
+              appels.add('messages');
+              return Future<List<NonLusFil>>.value(const <NonLusFil>[]);
+            }),
+            portCompteursProvider.overrideWithValue(_CompteursComptes(appels)),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      // Deux secondes sans chiffres : rien d'autre n'est encore parti.
+      expect(appels, <String>['indicateurs']);
+
+      await tester.pump(const Duration(seconds: 1, milliseconds: 100));
+      await tester.pump();
+      await tester.pump();
+      expect(appels.toSet(), <String>{
+        'indicateurs',
+        'dossiers',
+        'recrutement',
+        'courriels',
+        'messages',
+        'compteurs',
+      });
+    },
+  );
 }

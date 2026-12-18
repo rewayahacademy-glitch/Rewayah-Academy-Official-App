@@ -227,3 +227,12 @@ pixel à la base (§3.2).
 - Les relectures de 60 s des compteurs des élèves et des demandes : les remplacer quand leurs tables auront un signal.
 - Les doublons de `mes_capacites` et de `signalements_ouverts_direction` au chargement.
 - La salle : mesurer avec une vraie vidéo ; Praxis du candidat dans un `IlotVivant` (hors zone).
+
+## Ajout du pilote (18/12/2026) : une garde de trois secondes
+
+La lecture des chiffres du tableau de bord (`indicateurs_admin`) n'a pas de délai de réponse. Sans garde, une lecture qui
+ne répond jamais aurait retenu indéfiniment la cloche, les messages et les compteurs de la barre. Le tableau de bord
+libère donc les lectures secondaires au plus tard trois secondes après son ouverture, même sans chiffres
+(`_attenteMaxPremierContenu` dans `tableau_de_bord_page.dart`). Preuve : le test « chiffres sans réponse : les lectures
+secondaires partent après 3 s » de `h7_premier_contenu_test.dart`, qui échoue sans la garde (seule `indicateurs` est
+lue) et passe avec.
