@@ -90,6 +90,41 @@ String? phrasePassage(CandidatureDossier c) {
   };
 }
 
+/// Le texte d'un modele de message de la direction, lu par la personne
+/// (CAN-2, harmonisation du 17/12/2026). Le serveur rend la cle du modele
+/// (`refus_general`, `pause_general`...), jamais son texte : sans ce
+/// rangement, la personne en pause ou refusee ne lisait que le titre. Une
+/// cle que cette version ne connait pas (ou « Autre message ») rend `null` :
+/// le titre dit l'etat, aucun texte n'est invente.
+String? texteModeleCandidat(String? cle) {
+  if (cle == null) return null;
+  final Object? valeur = t.$meta.getTranslation(
+    'recrutement.portail.modeles.$cle',
+  );
+  return valeur is String && valeur.isNotEmpty ? valeur : null;
+}
+
+/// La phrase du refus, lue par la personne : le texte rendu par le serveur
+/// s'il existe, sinon celui du modele choisi.
+String? phraseRefusCandidat(CandidatureDossier c) =>
+    c.refusTexte ?? texteModeleCandidat(c.refusModele);
+
+/// La phrase de la pause, lue par la personne (voir [phraseRefusCandidat]).
+String? phrasePauseCandidat(CandidatureDossier c) =>
+    c.pauseTexte ?? texteModeleCandidat(c.pauseModele);
+
+/// « Envoyee le 12/11/2026. » : depuis quand la candidature est entre les
+/// mains de l'academie, ou `null` quand le serveur ne donne pas la date.
+String? phraseEnvoyeeLe(CandidatureDossier c) {
+  final DateTime? le = c.questionnaire.envoyeLe;
+  if (le == null) return null;
+  final String jour = isolerSens(
+    '${le.day.toString().padLeft(2, '0')}/'
+    '${le.month.toString().padLeft(2, '0')}/${le.year}',
+  );
+  return t.recrutement.portail.envoyeeLe(date: jour);
+}
+
 /// Vrai quand le contrat, l'avis d'enregistrement et le code de conduite sont
 /// acceptes (lus dans `etat_dossier()`, jamais deduits).
 bool accordsFaits(EtatDossier d) =>
@@ -327,9 +362,9 @@ class StatutCandidature extends StatelessWidget {
       corps = <Widget>[
         titre(r.refuseeTitre),
         // Le texte du modele de la direction, mot pour mot ; jamais le motif.
-        if (c.refusTexte != null)
+        if (phraseRefusCandidat(c) != null)
           paragraphe(
-            c.refusTexte!,
+            phraseRefusCandidat(c)!,
             cle: const ValueKey<String>('portail-refus-texte'),
             style: textes.bodyLarge,
           ),
@@ -339,9 +374,9 @@ class StatutCandidature extends StatelessWidget {
     } else if (c.enPause) {
       corps = <Widget>[
         titre(r.enPauseTitre),
-        if (c.pauseTexte != null)
+        if (phrasePauseCandidat(c) != null)
           paragraphe(
-            c.pauseTexte!,
+            phrasePauseCandidat(c)!,
             cle: const ValueKey<String>('portail-pause-texte'),
             style: textes.bodyLarge,
           ),
@@ -472,6 +507,7 @@ class StatutCandidature extends StatelessWidget {
       // En examen : la direction lit les reponses.
       corps = <Widget>[
         titre(r.enExamenTitre),
+        if (phraseEnvoyeeLe(c) != null) paragraphe(phraseEnvoyeeLe(c)!),
         paragraphe(r.enExamen),
         // AUDIT-PORTAIL-CANDIDAT : la piece refusee se dit, avec son
         // chemin (« Deposer ma piece », sous la carte).
