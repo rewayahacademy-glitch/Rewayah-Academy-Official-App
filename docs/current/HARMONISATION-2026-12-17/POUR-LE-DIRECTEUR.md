@@ -439,8 +439,11 @@ Ce que j'ai lu dans l'application, pour votre compte d'enseignant à l'adresse d
 - **En cours de correction** : l'alerte ne part qu'aux enseignants libres à cette heure-là ; aucun remplacement n'est
   proposé pour une classe où aucun élève ne peut entrer ; le remplaçant peut ouvrir la classe qu'il a acceptée ;
   l'alerte écrit le jour et l'heure du cours.
-- **Demain, vous n'avez pas besoin d'aller dans cette classe** : elle n'a aucun élève. 30 minutes après l'heure, la
-  séance sera annulée, sans être payée.
+- **Correction (vers 23 h 45)** : j'avais écrit ici « demain, vous n'avez pas besoin d'aller dans cette classe, elle
+  sera annulée ». **C'était faux à ce moment-là.** Comme vous avez accepté de la remplacer, l'application aurait
+  reporté la séance et prévenu la direction, au lieu de l'annuler. La correction est prête : une classe où aucun élève
+  ne peut entrer est annulée 30 minutes après l'heure, sans être payée et sans prévenir personne, **même si un
+  remplaçant l'a acceptée**. Je l'installe avant 19 h demain (votre heure) et je l'écris ici à l'heure près.
 
 ## 7. Vos questions en attente
 
