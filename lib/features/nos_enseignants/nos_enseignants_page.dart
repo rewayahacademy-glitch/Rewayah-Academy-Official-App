@@ -23,7 +23,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
-import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/strings.g.dart';
@@ -497,11 +496,11 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
         flex: 3,
         // Un nom d'une autre ecriture garde son point a sa place (« .Aminata
         // D » en arabe sans isolat).
-        texte: (EnseignantVitrine e) => isolerSens(e.nomAffiche),
+        texte: nomVitrine,
         rendu: tableau
             ? (BuildContext _, EnseignantVitrine e) => AvatarNom.enLigne(
                 prenom: e.prenom,
-                nom: isolerSens(e.nomAffiche),
+                nom: nomVitrine(e),
                 personneId: e.id,
                 diametre: AppAvatar.petit,
               )

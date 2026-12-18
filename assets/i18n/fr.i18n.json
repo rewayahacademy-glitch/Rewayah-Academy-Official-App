@@ -11881,6 +11881,7 @@
       "revenus": "Mes revenus",
       "revenusDetail": "Ce que vous rapportent vos séances, élève par élève",
       "disponibilitesDetail": "Les jours et heures où vous pouvez enseigner",
+      "bioDetail": "Ce que les familles lisent sur vous, page «\u00a0Nos enseignants\u00a0»",
       "plafondValeur(param=nombre)": {
         "one": "{nombre} h par semaine",
         "other": "{nombre} h par semaine"
@@ -18996,20 +18997,25 @@
       "pretSansDate": "{prenom}\u00a0: tout est prêt."
     },
     "presentation": {
-      "titre": "Ce que les familles voient de vous",
-      "phrase": "Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Les familles et les élèves de l'académie voient aussi, sur la page «\u00a0Nos enseignants\u00a0», votre prénom et l'initiale de votre nom, votre photo, vos langues, le pays de votre fuseau horaire, votre mot de présentation et le parcours coranique déclaré à votre candidature. Ce réglage ne concerne que la carte du suivi de leur demande\u00a0: vous choisissez d'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.",
-      "montrer": "Montrer mon pays de résidence et mon mot sur la carte du suivi",
+      "titre": "Ma bio et ma fiche",
+      "phrase": "Les familles et les élèves de l'académie lisent votre bio sur votre fiche, page «\u00a0Nos enseignants\u00a0».",
+      "montrer": "Montrer mon pays de résidence et ma bio sur la carte du suivi",
       "paysOrigine": "Pays d'origine",
       "paysResidence": "Pays de résidence",
       "choisirPays": "Choisir un pays",
       "nonRenseigne": "Non renseigné",
-      "mot": "Mon mot de présentation",
-      "motAide": "500 caractères au plus. Les familles le lisent tel que vous l'écrivez.",
-      "nonConfirme": "Vous n'avez pas encore confirmé ce choix. Tant que vous ne l'avez pas fait, votre pays de résidence et votre mot, s'ils sont saisis, sont montrés sur la carte du suivi.",
+      "nonConfirme": "Vous n'avez pas encore confirmé ce choix. Tant que vous ne l'avez pas fait, votre pays de résidence et votre bio, s'ils sont saisis, sont montrés sur la carte du suivi.",
       "enregistrer": "Enregistrer",
       "enregistre": "Enregistré.",
       "erreur": "Votre choix n'est pas confirmé\u00a0: il n'est peut-être pas parvenu jusqu'à Rewayah. Réessayez dans un instant.",
-      "effacerPays": "Ne pas renseigner"
+      "effacerPays": "Ne pas renseigner",
+      "phraseSuite": "Ils y voient aussi votre prénom et l'initiale de votre nom, votre photo, vos langues, le pays de votre fuseau horaire et le parcours coranique déclaré à votre candidature. Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Plus bas, vous choisissez de montrer aussi votre pays de résidence et votre bio sur la carte du suivi de leur demande.",
+      "bio": "Ma bio",
+      "bioAide": "500 caractères au plus. Les familles la lisent telle que vous l'écrivez.",
+      "bioAcademie": "Écrite par l'académie à partir de vos réponses\u00a0: vous pouvez la modifier. 500 caractères au plus.",
+      "bioRefusee": "Votre bio ne peut contenir ni numéro de téléphone, ni adresse de courriel, ni lien\u00a0: les familles vous écrivent dans l'application.",
+      "bioTropLongue": "Votre bio dépasse 500 caractères. Raccourcissez votre texte, puis enregistrez.",
+      "voirFiche": "Voir ma fiche"
     },
     "mePresenter": {
       "lien": "Me présenter aux familles",
@@ -22561,23 +22567,68 @@
     "indisponible": "Cette page est réservée aux familles, aux élèves et à la direction.",
     "fiche": {
       "titre": "Présentation",
-      "langues": "Langues",
       "pays": "Pays",
-      "genre": "Genre",
-      "femme": "Femme",
-      "homme": "Homme",
-      "mot": "Mot de présentation",
-      "parcours": "Parcours coranique déclaré",
-      "parcoursDetail": "Ce que l'enseignant a déclaré en rejoignant l'académie.",
-      "memorisation": "Mémorisation",
-      "lecture": "Lecture et tajwid",
-      "riwayat": "Riwayat",
-      "ijaza": "Ijaza",
-      "lectureValeurs": {
-        "lecture_sans_regles_tajwid": "Lit sans appliquer les règles du tajwid",
-        "tajwid_applique": "Applique les règles du tajwid",
-        "tajwid_enseigne": "Applique le tajwid et sait l'enseigner"
+      "salutation": "Assalamou alaykum",
+      "phrases": {
+        "prenom": "Je m'appelle {prenom}.",
+        "habite": "J'habite {lieu} et j'enseigne le Coran à Rewayah Academy.",
+        "enseigne": "J'enseigne le Coran à Rewayah Academy.",
+        "langues": "Je parle {maternelle} depuis l'enfance\u00a0; en cours, j'explique en {langues}.",
+        "languesCours": "En cours, j'explique en {langues}.",
+        "maternelle": "Je parle {maternelle} depuis l'enfance."
       },
+      "lieu": {
+        "en": "en {pays}",
+        "au": "au {pays}",
+        "aux": "aux {pays}",
+        "a": "à {pays}",
+        "aLa": "à la {pays}",
+        "aL": "à l'{pays}"
+      },
+      "listeEt": "{debut} et {fin}",
+      "quiJeSuis": "Qui je suis",
+      "habite": "J'habite",
+      "langueMaternelle": "Langue maternelle",
+      "expliqueEn": "J'explique en",
+      "coran": "Le Coran",
+      "memorisation": "Mémorisation",
+      "memorisationValeurs": {
+        "coran_entier": "Tout le Coran",
+        "moins_10_juz": "Moins de 10 juz",
+        "de_10_a_29_juz": "De 10 à 29 juz"
+      },
+      "tajwid": "Tajwid",
+      "tajwidValeurs": {
+        "tajwid_applique": "Je l'applique",
+        "tajwid_enseigne": "Je l'applique et je sais l'enseigner"
+      },
+      "ijaza": "Ijaza",
+      "ijazaOui": "J'en ai une",
+      "riwayat": {
+        "titre": "Les riwayat que je récite",
+        "riwaya": "Riwaya",
+        "transmise": "Transmise d'après",
+        "imam": "l'imam {nom}",
+        "note": "Une riwaya est une façon de réciter le Coran, transmise de maître en maître depuis l'un des grands lecteurs."
+      },
+      "eleves": "Mes élèves",
+      "ages": "Âges",
+      "agesValeurs": {
+        "enfants69": "enfants de 6 à 9 ans",
+        "enfants1013": "enfants de 10 à 13 ans",
+        "enfants613": "enfants de 6 à 13 ans",
+        "enfantsDes6": "enfants à partir de 6 ans",
+        "enfantsDes10": "enfants à partir de 10 ans",
+        "adolescents1417": "adolescents de 14 à 17 ans",
+        "adolescents": "adolescents",
+        "adultes": "adultes"
+      },
+      "debutants": "Débutants",
+      "debutantsOui": "J'en ai déjà eu",
+      "pied": "Présentation écrite par l'académie à partir de ses réponses, quand il a rejoint l'académie.",
+      "piedF": "Présentation écrite par l'académie à partir de ses réponses, quand elle a rejoint l'académie.",
+      "piedBio": "La bio est écrite par {prenom}\u00a0; le reste de la fiche, par l'académie, à partir de ses réponses quand il a rejoint l'académie.",
+      "piedBioF": "La bio est écrite par {prenom}\u00a0; le reste de la fiche, par l'académie, à partir de ses réponses quand elle a rejoint l'académie.",
       "introuvable": "Cette personne n'est plus présentée sur la page.",
       "introuvableDetail": "Elle a peut-être quitté l'académie.",
       "retour": "Revenir à Nos enseignants",

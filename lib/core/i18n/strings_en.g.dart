@@ -10540,6 +10540,7 @@ class _Traductions$enseignant$profil$en extends Traductions$enseignant$profil$fr
 	@override String get revenus => 'My income';
 	@override String get revenusDetail => 'What your sessions earn you, student by student';
 	@override String get disponibilitesDetail => 'The days and times you can teach';
+	@override String get bioDetail => 'What families read about you on the “Our teachers” page';
 	@override String plafondValeur({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(nombre,
 		one: '${nombre} h per week',
 		other: '${nombre} h per week',
@@ -14511,20 +14512,25 @@ class _Traductions$suiviAttente$presentation$en extends Traductions$suiviAttente
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'What families see of you';
-	@override String get phrase => 'The families of your classes already see your title, first name, class language and photo. The academy\'s families and students also see, on the “Our teachers” page, your first name and the initial of your last name, your photo, your languages, the country of your time zone, your introduction and the Quranic background declared in your application. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.';
-	@override String get montrer => 'Show my country of residence and my introduction on the tracking card';
+	@override String get titre => 'My bio and my profile';
+	@override String get phrase => 'The academy\'s families and students read your bio on your profile, on the “Our teachers” page.';
+	@override String get montrer => 'Show my country of residence and my bio on the tracking card';
 	@override String get paysOrigine => 'Country of origin';
 	@override String get paysResidence => 'Country of residence';
 	@override String get choisirPays => 'Choose a country';
 	@override String get nonRenseigne => 'Not provided';
-	@override String get mot => 'My introduction';
-	@override String get motAide => '500 characters at most. Families read it exactly as you write it.';
-	@override String get nonConfirme => 'You have not confirmed this choice yet. Until you do, your country of residence and your introduction, if entered, are shown on the tracking card.';
+	@override String get nonConfirme => 'You have not confirmed this choice yet. Until you do, your country of residence and your bio, if entered, are shown on the tracking card.';
 	@override String get enregistrer => 'Save';
 	@override String get enregistre => 'Saved.';
 	@override String get erreur => 'Your choice is not confirmed: it may not have reached Rewayah. Try again in a moment.';
 	@override String get effacerPays => 'Do not provide';
+	@override String get phraseSuite => 'They also see there your first name and the initial of your last name, your photo, your languages, the country of your time zone and the Quranic background declared in your application. The families of your classes already see your title, first name, class language and photo. Below, you choose to also show your country of residence and your bio on the card tracking their request.';
+	@override String get bio => 'My bio';
+	@override String get bioAide => '500 characters at most. Families read it exactly as you write it.';
+	@override String get bioAcademie => 'Written by the academy from your answers: change it if you wish. 500 characters at most.';
+	@override String get bioRefusee => 'Your bio cannot contain a phone number, an email address or a link: families write to you in the app.';
+	@override String get bioTropLongue => 'Your bio is longer than 500 characters: shorten it, then save.';
+	@override String get voirFiche => 'See my profile';
 }
 
 // Path: suiviAttente.mePresenter
@@ -16495,19 +16501,32 @@ class _Traductions$nosEnseignants$fiche$en extends Traductions$nosEnseignants$fi
 
 	// Translations
 	@override String get titre => 'Introduction';
-	@override String get langues => 'Languages';
 	@override String get pays => 'Country';
-	@override String get genre => 'Gender';
-	@override String get femme => 'Woman';
-	@override String get homme => 'Man';
-	@override String get mot => 'Introduction';
-	@override String get parcours => 'Declared Quranic background';
-	@override String get parcoursDetail => 'What the teacher declared when joining the academy.';
+	@override String get salutation => 'Assalamu alaykum';
+	@override late final _Traductions$nosEnseignants$fiche$phrases$en phrases = _Traductions$nosEnseignants$fiche$phrases$en._(_root);
+	@override late final _Traductions$nosEnseignants$fiche$lieu$en lieu = _Traductions$nosEnseignants$fiche$lieu$en._(_root);
+	@override String listeEt({required Object debut, required Object fin}) => '${debut} and ${fin}';
+	@override String get quiJeSuis => 'Who I am';
+	@override String get habite => 'I live in';
+	@override String get langueMaternelle => 'Mother tongue';
+	@override String get expliqueEn => 'I explain in';
+	@override String get coran => 'The Quran';
 	@override String get memorisation => 'Memorisation';
-	@override String get lecture => 'Reading and tajwid';
-	@override String get riwayat => 'Riwayat';
+	@override late final _Traductions$nosEnseignants$fiche$memorisationValeurs$en memorisationValeurs = _Traductions$nosEnseignants$fiche$memorisationValeurs$en._(_root);
+	@override String get tajwid => 'Tajwid';
+	@override late final _Traductions$nosEnseignants$fiche$tajwidValeurs$en tajwidValeurs = _Traductions$nosEnseignants$fiche$tajwidValeurs$en._(_root);
 	@override String get ijaza => 'Ijaza';
-	@override late final _Traductions$nosEnseignants$fiche$lectureValeurs$en lectureValeurs = _Traductions$nosEnseignants$fiche$lectureValeurs$en._(_root);
+	@override String get ijazaOui => 'I have one';
+	@override late final _Traductions$nosEnseignants$fiche$riwayat$en riwayat = _Traductions$nosEnseignants$fiche$riwayat$en._(_root);
+	@override String get eleves => 'My students';
+	@override String get ages => 'Ages';
+	@override late final _Traductions$nosEnseignants$fiche$agesValeurs$en agesValeurs = _Traductions$nosEnseignants$fiche$agesValeurs$en._(_root);
+	@override String get debutants => 'Beginners';
+	@override String get debutantsOui => 'I have taught some';
+	@override String get pied => 'Introduction written by the academy from his answers, when he joined the academy.';
+	@override String get piedF => 'Introduction written by the academy from her answers, when she joined the academy.';
+	@override String piedBio({required Object prenom}) => 'The bio is written by ${prenom}; the rest of the profile, by the academy, from his answers when he joined the academy.';
+	@override String piedBioF({required Object prenom}) => 'The bio is written by ${prenom}; the rest of the profile, by the academy, from her answers when she joined the academy.';
 	@override String get introuvable => 'This person is no longer introduced on the page.';
 	@override String get introuvableDetail => 'They may have left the academy.';
 	@override String get retour => 'Back to Our teachers';
@@ -30718,16 +30737,88 @@ class _Traductions$avantSalle$entree$tu$en extends Traductions$avantSalle$entree
 	@override String get connexion => 'Connecting you to the class…';
 }
 
-// Path: nosEnseignants.fiche.lectureValeurs
-class _Traductions$nosEnseignants$fiche$lectureValeurs$en extends Traductions$nosEnseignants$fiche$lectureValeurs$fr {
-	_Traductions$nosEnseignants$fiche$lectureValeurs$en._(TraductionsEn root) : this._root = root, super.internal(root);
+// Path: nosEnseignants.fiche.phrases
+class _Traductions$nosEnseignants$fiche$phrases$en extends Traductions$nosEnseignants$fiche$phrases$fr {
+	_Traductions$nosEnseignants$fiche$phrases$en._(TraductionsEn root) : this._root = root, super.internal(root);
 
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get lecture_sans_regles_tajwid => 'Reads without applying the tajwid rules';
-	@override String get tajwid_applique => 'Applies the tajwid rules';
-	@override String get tajwid_enseigne => 'Applies tajwid and can teach it';
+	@override String prenom({required Object prenom}) => 'My name is ${prenom}.';
+	@override String habite({required Object lieu}) => 'I live ${lieu} and teach the Quran at Rewayah Academy.';
+	@override String get enseigne => 'I teach the Quran at Rewayah Academy.';
+	@override String langues({required Object maternelle, required Object langues}) => 'I have spoken ${maternelle} since childhood; in class, I explain in ${langues}.';
+	@override String languesCours({required Object langues}) => 'In class, I explain in ${langues}.';
+	@override String maternelle({required Object maternelle}) => 'I have spoken ${maternelle} since childhood.';
+}
+
+// Path: nosEnseignants.fiche.lieu
+class _Traductions$nosEnseignants$fiche$lieu$en extends Traductions$nosEnseignants$fiche$lieu$fr {
+	_Traductions$nosEnseignants$fiche$lieu$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String en({required Object pays}) => 'in ${pays}';
+	@override String au({required Object pays}) => 'in ${pays}';
+	@override String aux({required Object pays}) => 'in the ${pays}';
+	@override String a({required Object pays}) => 'in ${pays}';
+	@override String aLa({required Object pays}) => 'in ${pays}';
+	@override String aL({required Object pays}) => 'in ${pays}';
+}
+
+// Path: nosEnseignants.fiche.memorisationValeurs
+class _Traductions$nosEnseignants$fiche$memorisationValeurs$en extends Traductions$nosEnseignants$fiche$memorisationValeurs$fr {
+	_Traductions$nosEnseignants$fiche$memorisationValeurs$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get coran_entier => 'The whole Quran';
+	@override String get moins_10_juz => 'Under 10 juz';
+	@override String get de_10_a_29_juz => '10 to 29 juz';
+}
+
+// Path: nosEnseignants.fiche.tajwidValeurs
+class _Traductions$nosEnseignants$fiche$tajwidValeurs$en extends Traductions$nosEnseignants$fiche$tajwidValeurs$fr {
+	_Traductions$nosEnseignants$fiche$tajwidValeurs$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get tajwid_applique => 'I apply it';
+	@override String get tajwid_enseigne => 'I apply it and can teach it';
+}
+
+// Path: nosEnseignants.fiche.riwayat
+class _Traductions$nosEnseignants$fiche$riwayat$en extends Traductions$nosEnseignants$fiche$riwayat$fr {
+	_Traductions$nosEnseignants$fiche$riwayat$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The riwayat I recite';
+	@override String get riwaya => 'Riwaya';
+	@override String get transmise => 'Transmitted from';
+	@override String imam({required Object nom}) => 'Imam ${nom}';
+	@override String get note => 'A riwaya is a way of reciting the Quran, passed down from teacher to teacher from one of the great readers.';
+}
+
+// Path: nosEnseignants.fiche.agesValeurs
+class _Traductions$nosEnseignants$fiche$agesValeurs$en extends Traductions$nosEnseignants$fiche$agesValeurs$fr {
+	_Traductions$nosEnseignants$fiche$agesValeurs$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get enfants69 => 'children aged 6 to 9';
+	@override String get enfants1013 => 'children aged 10 to 13';
+	@override String get enfants613 => 'children aged 6 to 13';
+	@override String get enfantsDes6 => 'children from age 6';
+	@override String get enfantsDes10 => 'children from age 10';
+	@override String get adolescents1417 => 'teenagers aged 14 to 17';
+	@override String get adolescents => 'teenagers';
+	@override String get adultes => 'adults';
 }
 
 // Path: fichePartage.feuille.situations
@@ -47358,6 +47449,7 @@ extension on TraductionsEn {
 			'enseignant.profil.revenus' => 'My income',
 			'enseignant.profil.revenusDetail' => 'What your sessions earn you, student by student',
 			'enseignant.profil.disponibilitesDetail' => 'The days and times you can teach',
+			'enseignant.profil.bioDetail' => 'What families read about you on the “Our teachers” page',
 			'enseignant.profil.plafondValeur' => ({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(nombre, one: '${nombre} h per week', other: '${nombre} h per week', ), 
 			'enseignant.profil.revenusHeures' => ({required Object heures, required Object mois}) => '${heures} taught in ${mois}',
 			'enseignant.profil.publicationDonnee' => 'Given',
@@ -47375,9 +47467,9 @@ extension on TraductionsEn {
 			'enseignant.creneaux.plagesDansFuseau' => ({required Object villes}) => 'These slots are in the time of ${villes}.',
 			'enseignant.creneaux.heureEngagee' => ({required Object heures}) => 'You already have a class on ${heures}. Removing this time does not end the session: a reassignment is needed.',
 			'enseignant.creneaux.heuresEngagees' => ({required Object heures}) => 'You already have a class on ${heures}. Removing these times does not end the sessions: a reassignment is needed.',
-			'enseignant.creneaux.feedErreur' => 'The waiting families could not be loaded',
 			_ => null,
 		} ?? switch (path) {
+			'enseignant.creneaux.feedErreur' => 'The waiting families could not be loaded',
 			'enseignant.creneaux.feedErreurDetail' => 'Nothing is lost: no one was taken, and your times stay set.',
 			'enseignant.creneaux.horsLignePrise' => 'You will be able to take a student when the connection is back. The requests below stay available to read.',
 			'enseignant.creneaux.horsLigneDemande' => 'This request can be sent when the connection is back.',
@@ -47889,9 +47981,9 @@ extension on TraductionsEn {
 			'tc.groupe.horloges.apercuOuEnseignant' => ({required Object ville}) => 'At the teacher\'s (${ville})',
 			'tc.groupe.horloges.apercuChez' => ({required Object ou, required Object heure}) => '${ou}: ${heure} all year.',
 			'tc.groupe.horloges.apercuChezPuis' => ({required Object ou, required Object heure, required Object apres, required Object date}) => '${ou}: ${heure}, then ${apres} from ${date}.',
-			'tc.groupe.horloges.heureEtVille' => ({required Object heure, required Object ville}) => '${heure} ${ville}',
 			_ => null,
 		} ?? switch (path) {
+			'tc.groupe.horloges.heureEtVille' => ({required Object heure, required Object ville}) => '${heure} ${ville}',
 			'tc.groupe.horloges.mecqueEnSecond' => ({required Object heure}) => 'Makkah time: ${heure}',
 			'tc.groupe.horloges.heureDeVille' => ({required Object heure, required Object deVille}) => '${heure} (${deVille} time)',
 			'tc.groupe.horloges.laMecque' => 'Makkah',
@@ -48403,9 +48495,9 @@ extension on TraductionsEn {
 			'tc.parcours.feedback.rythme.bien' => 'Just right',
 			'tc.parcours.feedback.rythme.tresBien' => 'Too fast',
 			'tc.parcours.feedback.participation.intitule' => 'Were you able to take part?',
-			'tc.parcours.feedback.participation.intituleTu' => 'Were you able to take part?',
 			_ => null,
 		} ?? switch (path) {
+			'tc.parcours.feedback.participation.intituleTu' => 'Were you able to take part?',
 			'tc.parcours.feedback.participation.difficile' => 'A little',
 			'tc.parcours.feedback.participation.bien' => 'Enough',
 			'tc.parcours.feedback.participation.tresBien' => 'A lot',
@@ -48917,9 +49009,9 @@ extension on TraductionsEn {
 			'formulaire.champObligatoire' => ({required Object champ}) => '${champ}, required field',
 			'formulaire.legendeObligatoire' => 'Fields marked with a dot are required.',
 			'formulaire.manqueAccord' => 'Your agreement is missing: tick the box to continue.',
-			'motifs.ajoutEleve.diagnostic' => 'Placement after diagnosis',
 			_ => null,
 		} ?? switch (path) {
+			'motifs.ajoutEleve.diagnostic' => 'Placement after diagnosis',
 			'motifs.ajoutEleve.attente' => 'Leaving the waiting list',
 			'motifs.ajoutEleve.transfert' => 'Transfer from another class',
 			'motifs.ajoutEleve.famille' => 'Family request',
@@ -49431,9 +49523,9 @@ extension on TraductionsEn {
 			'com.socle.navigation.provisoire.communauteDetail' => 'The space for exchange between teachers will arrive here soon.',
 			'com.socle.navigation.provisoire.studioTitre' => _root.com.socle.lexique.studio,
 			'com.socle.navigation.provisoire.studioDetail' => 'The team\'s workspace will arrive here soon.',
-			'com.socle.navigation.provisoire.administrationTitre' => 'Communications administration',
 			_ => null,
 		} ?? switch (path) {
+			'com.socle.navigation.provisoire.administrationTitre' => 'Communications administration',
 			'com.socle.navigation.provisoire.administrationDetail' => 'Announcements, moderation and messages will be managed here soon.',
 			'com.socle.navigation.provisoire.publierAnnonceTitre' => 'Publish an announcement',
 			'com.socle.navigation.provisoire.publierAnnonceDetail' => 'Publishing an announcement for a class will arrive here soon.',
@@ -49945,9 +50037,9 @@ extension on TraductionsEn {
 			'com.studio.visibilite.visibleDetail' => 'Open to the whole team.',
 			'com.studio.visibilite.restreintDetail' => 'Open to part of the team, which you belong to.',
 			'com.studio.visibilite.priveDetail' => 'Private channel, open to its members only. You belong to it.',
-			'com.studio.canal.membresUn' => '1 member',
 			_ => null,
 		} ?? switch (path) {
+			'com.studio.canal.membresUn' => '1 member',
 			'com.studio.canal.membres' => ({required Object nombre}) => '${nombre} members',
 			'com.studio.canal.aide' => ({required Object nom}) => 'Write in ${nom}',
 			'com.studio.canal.lectureSeule' => 'You can read this channel. Writing is not open to you here.',
@@ -50459,9 +50551,9 @@ extension on TraductionsEn {
 			'comptable.statuts.reserve.regleInactive' => 'Rule inactive',
 			'comptable.statuts.reserve.alimentationPrevue' => 'Funding planned',
 			'comptable.statuts.reserve.mouvementSensible' => 'Sensitive movement',
-			'comptable.statuts.obligation.brouillon' => 'Draft',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.statuts.obligation.brouillon' => 'Draft',
 			'comptable.statuts.obligation.aApprouver' => 'To approve',
 			'comptable.statuts.obligation.approuvee' => 'Approved',
 			'comptable.statuts.obligation.refusee' => 'Declined',
@@ -50973,9 +51065,9 @@ extension on TraductionsEn {
 			'comptable.beneficiaires.recevoir.prefereeChoisie' => 'Preferred method updated.',
 			'comptable.beneficiaires.recevoir.erreurAction' => 'The change is not confirmed: the request may not have reached Rewayah. Try again in a moment.',
 			'comptable.beneficiaires.recevoir.erreurIndisponible' => 'This change is not yet connected to the payment service. Try again later.',
-			'comptable.beneficiaires.recevoir.journalTitre' => 'History of my changes',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.beneficiaires.recevoir.journalTitre' => 'History of my changes',
 			'comptable.beneficiaires.recevoir.journalVide' => 'No change recorded yet.',
 			'comptable.beneficiaires.recevoir.seulVous' => 'Only you can change this information: neither accounting nor the management can do it for you.',
 			'comptable.beneficiaires.recevoir.titre' => 'Receive my payments',
@@ -51487,9 +51579,9 @@ extension on TraductionsEn {
 			'recherche.contexte.eleveDeClasse' => ({required Object classe}) => 'Student of class ${classe}',
 			'recherche.contexte.enseignantDeClasse' => ({required Object classe}) => 'Teacher of class ${classe}',
 			'recherche.contexte.personneFoyer' => 'Profile in your household',
-			'recherche.contexte.personneFoyerClasse' => ({required Object classe}) => 'Profile in your household · ${classe}',
 			_ => null,
 		} ?? switch (path) {
+			'recherche.contexte.personneFoyerClasse' => ({required Object classe}) => 'Profile in your household · ${classe}',
 			'recherche.contexte.personneParIdentifiant' => 'Found by its identifier',
 			'recherche.contexte.personneParIdentifiantClasse' => ({required Object classe}) => 'Found by its identifier · ${classe}',
 			'recherche.contexte.canalStudio' => 'Studio channel',
@@ -52001,9 +52093,9 @@ extension on TraductionsEn {
 			'admissions.contacter' => ({required Object nom}) => 'Write to ${nom}',
 			'admissions.refuser' => 'Refuse the request',
 			'admissions.refuserContexte' => 'Choose the sentence the person will receive, then write the reason for the management. The person never sees the reason.',
-			'admissions.refuserQuestion' => ({required Object deNom}) => 'Refuse ${deNom}\'s request?',
 			_ => null,
 		} ?? switch (path) {
+			'admissions.refuserQuestion' => ({required Object deNom}) => 'Refuse ${deNom}\'s request?',
 			'admissions.refuserConsequence' => 'The person receives a "We cannot proceed" email. The refusal can be undone for seven days.',
 			'admissions.motifInterne' => 'Reason, for the management',
 			'admissions.motifInterneAide' => 'It stays in the request\'s log.',
@@ -52515,9 +52607,9 @@ extension on TraductionsEn {
 			'candidatsFlux.prevenir.erreurs.titre' => 'Sending not confirmed',
 			'candidatsFlux.prevenir.erreurs.nonConfirme' => 'The sending may not have reached Rewayah. Try again: no address will receive the message twice.',
 			'candidatsFlux.prevenir.erreurs.generique' => 'The sending did not go through and nothing is confirmed. Try again: no address will receive the message twice.',
-			'candidatsFlux.invitationsPersonnelles.aucuneImportee' => 'No form answer is imported yet. Import the forms first: without them, the codes would find no answer, and no sending is possible.',
 			_ => null,
 		} ?? switch (path) {
+			'candidatsFlux.invitationsPersonnelles.aucuneImportee' => 'No form answer is imported yet. Import the forms first: without them, the codes would find no answer, and no sending is possible.',
 			'candidatsFlux.invitationsPersonnelles.varianteA' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'including ${n} person who received the end-of-October waiting email', other: 'including ${n} people who received the end-of-October waiting email', ), 
 			'candidatsFlux.invitationsPersonnelles.lienCopie.action' => 'Copy the sign-up link',
 			'candidatsFlux.invitationsPersonnelles.lienCopie.titre' => 'Personal sign-up link',
@@ -52924,20 +53016,25 @@ extension on TraductionsEn {
 			'suiviAttente.carte.suivre' => 'Follow my request',
 			'suiviAttente.carte.pret' => ({required Object prenom, required Object quand}) => '${prenom}: all set. First class: ${quand}',
 			'suiviAttente.carte.pretSansDate' => ({required Object prenom}) => '${prenom}: all set.',
-			'suiviAttente.presentation.titre' => 'What families see of you',
-			'suiviAttente.presentation.phrase' => 'The families of your classes already see your title, first name, class language and photo. The academy\'s families and students also see, on the “Our teachers” page, your first name and the initial of your last name, your photo, your languages, the country of your time zone, your introduction and the Quranic background declared in your application. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.',
-			'suiviAttente.presentation.montrer' => 'Show my country of residence and my introduction on the tracking card',
+			'suiviAttente.presentation.titre' => 'My bio and my profile',
+			'suiviAttente.presentation.phrase' => 'The academy\'s families and students read your bio on your profile, on the “Our teachers” page.',
+			'suiviAttente.presentation.montrer' => 'Show my country of residence and my bio on the tracking card',
 			'suiviAttente.presentation.paysOrigine' => 'Country of origin',
 			'suiviAttente.presentation.paysResidence' => 'Country of residence',
 			'suiviAttente.presentation.choisirPays' => 'Choose a country',
 			'suiviAttente.presentation.nonRenseigne' => 'Not provided',
-			'suiviAttente.presentation.mot' => 'My introduction',
-			'suiviAttente.presentation.motAide' => '500 characters at most. Families read it exactly as you write it.',
-			'suiviAttente.presentation.nonConfirme' => 'You have not confirmed this choice yet. Until you do, your country of residence and your introduction, if entered, are shown on the tracking card.',
+			'suiviAttente.presentation.nonConfirme' => 'You have not confirmed this choice yet. Until you do, your country of residence and your bio, if entered, are shown on the tracking card.',
 			'suiviAttente.presentation.enregistrer' => 'Save',
 			'suiviAttente.presentation.enregistre' => 'Saved.',
 			'suiviAttente.presentation.erreur' => 'Your choice is not confirmed: it may not have reached Rewayah. Try again in a moment.',
 			'suiviAttente.presentation.effacerPays' => 'Do not provide',
+			'suiviAttente.presentation.phraseSuite' => 'They also see there your first name and the initial of your last name, your photo, your languages, the country of your time zone and the Quranic background declared in your application. The families of your classes already see your title, first name, class language and photo. Below, you choose to also show your country of residence and your bio on the card tracking their request.',
+			'suiviAttente.presentation.bio' => 'My bio',
+			'suiviAttente.presentation.bioAide' => '500 characters at most. Families read it exactly as you write it.',
+			'suiviAttente.presentation.bioAcademie' => 'Written by the academy from your answers: change it if you wish. 500 characters at most.',
+			'suiviAttente.presentation.bioRefusee' => 'Your bio cannot contain a phone number, an email address or a link: families write to you in the app.',
+			'suiviAttente.presentation.bioTropLongue' => 'Your bio is longer than 500 characters: shorten it, then save.',
+			'suiviAttente.presentation.voirFiche' => 'See my profile',
 			'suiviAttente.mePresenter.lien' => 'Introduce myself to the families',
 			'suiviAttente.mePresenter.titre' => 'Introduce myself',
 			'suiviAttente.mePresenter.contexte' => 'A message is already written. You can edit it before sending. It goes in Messages, to the families of the class and to adult students.',
@@ -53024,14 +53121,14 @@ extension on TraductionsEn {
 			'calendrier.dates.categorie.autre' => 'Other closure',
 			'calendrier.dates.categorieAide' => 'Ramadan: from 20 Ramadan to 7 Shawwal inclusive. Eid al-Adha: from 9 to 18 Dhu al-Hijjah inclusive.',
 			'calendrier.dates.portee.ecole' => 'The whole academy',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.dates.portee.tranche' => 'An age group',
 			'calendrier.dates.portee.classe' => 'A class',
 			'calendrier.dates.publiee' => 'Published',
 			'calendrier.dates.nonPubliee' => 'Not published',
 			'calendrier.dates.publier' => 'Publish',
 			'calendrier.dates.retirer' => 'Remove from publication',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.dates.modifier' => 'Edit',
 			'calendrier.dates.periode' => ({required Object du, required Object au}) => 'From ${du} to ${au}',
 			'calendrier.dates.unJour' => ({required Object jour}) => 'On ${jour}',
@@ -53538,14 +53635,14 @@ extension on TraductionsEn {
 			'whatsapp.raisonSansDemande' => 'No number can be requested or added here: this person has no admission request to keep the number on.',
 			'whatsapp.raisonSansFamille' => 'No number can be requested or added here: the person who made the admission request has no family account yet.',
 			'whatsapp.demandeFaite' => 'Number requested: the family received a notification in the app.',
+			_ => null,
+		} ?? switch (path) {
 			'whatsapp.demandeSansNotification' => 'Number requested, but no guardian has an active account to receive the notification: the request is noted on the record, tell the family another way.',
 			'whatsapp.ajoutTitre' => 'Add the WhatsApp number',
 			'whatsapp.corrigerTitre' => 'Correct the WhatsApp number',
 			'whatsapp.ajoutPhrase' => 'The number is kept on the family\'s admission request. Each guardian with an active account is told in the app, with no email.',
 			'whatsapp.ajoutAction' => 'Set this number',
 			'whatsapp.ajoutFait' => 'The number is set on the admission request.',
-			_ => null,
-		} ?? switch (path) {
 			'whatsapp.accueilDemande' => ({required Object le}) => 'The management asked for your number on ${le}.',
 			'whatsapp.longueurACorriger' => ({required Object pays, required Object attendu}) => 'This number does not match the length of a number from this country (${pays}, ${attendu} digits after the country code): to be corrected.',
 			'whatsapp.longueurACorrigerPlage' => ({required Object pays, required Object min, required Object max}) => 'This number does not match the length of a number from this country (${pays}, ${min} to ${max} digits after the country code): to be corrected.',
@@ -54052,14 +54149,14 @@ extension on TraductionsEn {
 			'ge.antifuite.decisions.rappel_fait' => 'Reminder given',
 			'ge.antifuite.decisions.a_suivre' => 'To follow',
 			'ge.antifuite.suite' => 'Show more',
+			_ => null,
+		} ?? switch (path) {
 			'ge.antifuite.lire.action' => 'Read the message',
 			'ge.antifuite.lire.titre' => 'Read the message',
 			'ge.antifuite.lire.consequence' => 'You are about to read the message as it was written, contact included. Every reading is noted in the log.',
 			'ge.antifuite.lire.motif' => 'Why read it',
 			'ge.antifuite.lire.motifAide' => 'A short sentence, kept in the log.',
 			'ge.antifuite.lire.envoyer' => 'Read the message',
-			_ => null,
-		} ?? switch (path) {
 			'ge.antifuite.lire.recu' => 'What the family received',
 			'ge.antifuite.lire.original' => 'What the person had written',
 			'ge.antifuite.lire.envoyeLe' => ({required Object date}) => 'Sent on ${date}',
@@ -54566,14 +54663,14 @@ extension on TraductionsEn {
 			'ge.eleves.etat.enPause' => 'On a break',
 			'ge.eleves.etat.enPauseDu' => ({required Object debut, required Object fin}) => 'On a break from ${debut} to ${fin}',
 			'ge.eleves.etat.enPauseJusqua' => ({required Object fin}) => 'On a break until ${fin}',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.etat.bloque' => 'Access cut off, payment overdue',
 			'ge.eleves.etat.bloqueDepuis' => ({required Object date}) => 'Access cut off since ${date}, payment overdue',
 			'ge.eleves.etat.parti' => 'Left the academy',
 			'ge.eleves.etat.partiLe' => ({required Object date}) => 'Left the academy on ${date}',
 			'ge.eleves.etat.avecDepart' => ({required Object etat, required Object date}) => '${etat} · leaving on ${date}',
 			'ge.eleves.ouvrirApercu' => ({required Object nom}) => 'Open the preview: ${nom}',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.titre' => 'Students',
 			'ge.eleves.vues' => 'Student list views',
 			'ge.eleves.vue.demandes' => 'Requests',
@@ -55080,14 +55177,14 @@ extension on TraductionsEn {
 			'ge.familles.page.erreur' => 'The family could not be read. Try again.',
 			'ge.familles.page.retour' => 'Back to families',
 			'ge.familles.page.profilRetire' => 'Student profile removed',
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.page.doublesTitre' => 'Duplicate profiles removed',
 			'ge.familles.page.doubleLigne' => ({required Object nom, required Object garde}) => 'Duplicate profile removed: ${nom} (kept: ${garde})',
 			'ge.personnes.precedent' => 'Previous',
 			'ge.personnes.suivant' => 'Next',
 			'ge.personnes.retourListe' => 'Back to the list',
 			'ge.personnes.reessayer' => 'Try again',
-			_ => null,
-		} ?? switch (path) {
 			'ge.personnes.ouvrirPersonne' => ({required Object nom}) => 'Open ${nom}',
 			'ge.personnes.ageAnnee' => ({required Object annee}) => 'born in ${annee}',
 			'nomsDoubles.nomRepeteSoi' => ({required Object nom}) => 'Your family name is written "${nom}", with the same word twice. Is that intended?',
@@ -55594,14 +55691,14 @@ extension on TraductionsEn {
 			'guideCandidat.phrase' => 'Read it first: pay, hours, waiting for a class, and our rules. About 15 minutes.',
 			'guideCandidat.lu' => 'Read',
 			'guideCandidat.pasLu' => 'Not read yet',
+			_ => null,
+		} ?? switch (path) {
 			'guideCandidat.lire' => 'Read the guide',
 			'guideCandidat.relire' => 'Read the guide again',
 			'avantSalle.titre' => 'Before class',
 			'avantSalle.heureInconnue' => 'The server time cannot be read right now. You can ask to enter: the room lets you in if it is open.',
 			'avantSalle.demanderEntree' => 'Ask to enter',
 			'avantSalle.reglages.camera' => 'Camera',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.reglages.micro' => 'Microphone',
 			'avantSalle.reglages.ouverte' => 'On',
 			'avantSalle.reglages.fermee' => 'Off',
@@ -55741,21 +55838,56 @@ extension on TraductionsEn {
 			'nosEnseignants.erreur' => 'The list of teachers could not be read. Try again in a moment.',
 			'nosEnseignants.indisponible' => 'This page is for families, students and the management.',
 			'nosEnseignants.fiche.titre' => 'Introduction',
-			'nosEnseignants.fiche.langues' => 'Languages',
 			'nosEnseignants.fiche.pays' => 'Country',
-			'nosEnseignants.fiche.genre' => 'Gender',
-			'nosEnseignants.fiche.femme' => 'Woman',
-			'nosEnseignants.fiche.homme' => 'Man',
-			'nosEnseignants.fiche.mot' => 'Introduction',
-			'nosEnseignants.fiche.parcours' => 'Declared Quranic background',
-			'nosEnseignants.fiche.parcoursDetail' => 'What the teacher declared when joining the academy.',
+			'nosEnseignants.fiche.salutation' => 'Assalamu alaykum',
+			'nosEnseignants.fiche.phrases.prenom' => ({required Object prenom}) => 'My name is ${prenom}.',
+			'nosEnseignants.fiche.phrases.habite' => ({required Object lieu}) => 'I live ${lieu} and teach the Quran at Rewayah Academy.',
+			'nosEnseignants.fiche.phrases.enseigne' => 'I teach the Quran at Rewayah Academy.',
+			'nosEnseignants.fiche.phrases.langues' => ({required Object maternelle, required Object langues}) => 'I have spoken ${maternelle} since childhood; in class, I explain in ${langues}.',
+			'nosEnseignants.fiche.phrases.languesCours' => ({required Object langues}) => 'In class, I explain in ${langues}.',
+			'nosEnseignants.fiche.phrases.maternelle' => ({required Object maternelle}) => 'I have spoken ${maternelle} since childhood.',
+			'nosEnseignants.fiche.lieu.en' => ({required Object pays}) => 'in ${pays}',
+			'nosEnseignants.fiche.lieu.au' => ({required Object pays}) => 'in ${pays}',
+			'nosEnseignants.fiche.lieu.aux' => ({required Object pays}) => 'in the ${pays}',
+			'nosEnseignants.fiche.lieu.a' => ({required Object pays}) => 'in ${pays}',
+			'nosEnseignants.fiche.lieu.aLa' => ({required Object pays}) => 'in ${pays}',
+			'nosEnseignants.fiche.lieu.aL' => ({required Object pays}) => 'in ${pays}',
+			'nosEnseignants.fiche.listeEt' => ({required Object debut, required Object fin}) => '${debut} and ${fin}',
+			'nosEnseignants.fiche.quiJeSuis' => 'Who I am',
+			'nosEnseignants.fiche.habite' => 'I live in',
+			'nosEnseignants.fiche.langueMaternelle' => 'Mother tongue',
+			'nosEnseignants.fiche.expliqueEn' => 'I explain in',
+			'nosEnseignants.fiche.coran' => 'The Quran',
 			'nosEnseignants.fiche.memorisation' => 'Memorisation',
-			'nosEnseignants.fiche.lecture' => 'Reading and tajwid',
-			'nosEnseignants.fiche.riwayat' => 'Riwayat',
+			'nosEnseignants.fiche.memorisationValeurs.coran_entier' => 'The whole Quran',
+			'nosEnseignants.fiche.memorisationValeurs.moins_10_juz' => 'Under 10 juz',
+			'nosEnseignants.fiche.memorisationValeurs.de_10_a_29_juz' => '10 to 29 juz',
+			'nosEnseignants.fiche.tajwid' => 'Tajwid',
+			'nosEnseignants.fiche.tajwidValeurs.tajwid_applique' => 'I apply it',
+			'nosEnseignants.fiche.tajwidValeurs.tajwid_enseigne' => 'I apply it and can teach it',
 			'nosEnseignants.fiche.ijaza' => 'Ijaza',
-			'nosEnseignants.fiche.lectureValeurs.lecture_sans_regles_tajwid' => 'Reads without applying the tajwid rules',
-			'nosEnseignants.fiche.lectureValeurs.tajwid_applique' => 'Applies the tajwid rules',
-			'nosEnseignants.fiche.lectureValeurs.tajwid_enseigne' => 'Applies tajwid and can teach it',
+			'nosEnseignants.fiche.ijazaOui' => 'I have one',
+			'nosEnseignants.fiche.riwayat.titre' => 'The riwayat I recite',
+			'nosEnseignants.fiche.riwayat.riwaya' => 'Riwaya',
+			'nosEnseignants.fiche.riwayat.transmise' => 'Transmitted from',
+			'nosEnseignants.fiche.riwayat.imam' => ({required Object nom}) => 'Imam ${nom}',
+			'nosEnseignants.fiche.riwayat.note' => 'A riwaya is a way of reciting the Quran, passed down from teacher to teacher from one of the great readers.',
+			'nosEnseignants.fiche.eleves' => 'My students',
+			'nosEnseignants.fiche.ages' => 'Ages',
+			'nosEnseignants.fiche.agesValeurs.enfants69' => 'children aged 6 to 9',
+			'nosEnseignants.fiche.agesValeurs.enfants1013' => 'children aged 10 to 13',
+			'nosEnseignants.fiche.agesValeurs.enfants613' => 'children aged 6 to 13',
+			'nosEnseignants.fiche.agesValeurs.enfantsDes6' => 'children from age 6',
+			'nosEnseignants.fiche.agesValeurs.enfantsDes10' => 'children from age 10',
+			'nosEnseignants.fiche.agesValeurs.adolescents1417' => 'teenagers aged 14 to 17',
+			'nosEnseignants.fiche.agesValeurs.adolescents' => 'teenagers',
+			'nosEnseignants.fiche.agesValeurs.adultes' => 'adults',
+			'nosEnseignants.fiche.debutants' => 'Beginners',
+			'nosEnseignants.fiche.debutantsOui' => 'I have taught some',
+			'nosEnseignants.fiche.pied' => 'Introduction written by the academy from his answers, when he joined the academy.',
+			'nosEnseignants.fiche.piedF' => 'Introduction written by the academy from her answers, when she joined the academy.',
+			'nosEnseignants.fiche.piedBio' => ({required Object prenom}) => 'The bio is written by ${prenom}; the rest of the profile, by the academy, from his answers when he joined the academy.',
+			'nosEnseignants.fiche.piedBioF' => ({required Object prenom}) => 'The bio is written by ${prenom}; the rest of the profile, by the academy, from her answers when she joined the academy.',
 			'nosEnseignants.fiche.introuvable' => 'This person is no longer introduced on the page.',
 			'nosEnseignants.fiche.introuvableDetail' => 'They may have left the academy.',
 			'nosEnseignants.fiche.retour' => 'Back to Our teachers',
