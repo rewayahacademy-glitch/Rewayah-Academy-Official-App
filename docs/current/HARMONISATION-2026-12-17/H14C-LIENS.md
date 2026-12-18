@@ -28,7 +28,7 @@ interdite), cachée en mode application. »
 | Maillon | Ce qui se passe | Où |
 | :--- | :--- | :--- |
 | Lecture de l'appareil | Téléphone ou tablette (`mobile`), puis l'état d'installation déjà lu par H14-B | `installationProvider`, `etatInstallationProvider` |
-| Rendu | Une ligne `LienFleche` (icône de téléchargement, « Installer l'application sur ce téléphone », flèche), au bord de début. Aucun fond, aucune bordure, aucune couleur sur un côté | `LienInstallerApplication` (`installer_page.dart`) |
+| Rendu | Une ligne `LienFleche` (icône de téléchargement, « Installer l'application sur ce téléphone », ou « sur cette tablette » quand le côté court de l'écran atteint le seuil de la tablette d'`AppGabarit`, flèche), au bord de début. Aucun fond, aucune bordure, aucune couleur sur un côté | `LienInstallerApplication` (`installer_page.dart`) |
 | Caché | Ordinateur ; application ouverte depuis l'écran d'accueil (`ouverte`) ; installée pendant la visite (`installee`) ; hors du web (`sansObjet`) ; appareil pas encore lu ; lecture en échec. Rien ne prend de place, ni le lien ni ses écarts | `aSaPlace` |
 | Candidat | Dossier, sous « À faire maintenant » et « Ensuite », avant les lignes du dossier. Pas pour une candidature retirée ou fermée (la reprise passe d'abord) | `OngletDossier` |
 | Famille | Accueil, fixe avec la rangée des profils, sous « Utiliser un autre appareil ». Il s'efface, comme lui, devant « Rejoindre » ou une alerte (paiement, appareil d'un enfant), qui restent en tête | `AccueilFamillePage` (`contenuProfil`) |
