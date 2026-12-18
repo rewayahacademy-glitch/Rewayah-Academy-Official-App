@@ -8,9 +8,11 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
 1. **Aucun paiement réel n'a encore abouti.** La cause trouvée (notre formulaire ne lisait pas le total avant de
    confirmer : Stripe refusait, l'écran disait « carte refusée ») est corrigée et en ligne, mais seul un vrai paiement de
    votre part le prouve (geste 1).
-2. **La faille du remplacement (entrer 3 secondes puis sortir) n'est PAS encore fermée en production** : le correctif
-   (H2) est dans `main` mais sa migration attend votre « installe H2 » (le serveur Supabase vous demande de confirmer
-   deux `DROP` : un index et une clé remplacés, aucune donnée effacée).
+2. **La faille du remplacement (entrer 3 secondes puis sortir) : correctif installé en production le 18/12 à 02:53 UTC**
+   (H2, après votre « oui installe H2 » et votre confirmation des deux `DROP`) et vérifié en lecture seule (corps des
+   fonctions, index, clé, droits, données inchangées, tâche de chaque minute sans erreur). Non prouvé tant que votre geste
+   ne l'a pas montré : un enseignant de test entre 5 s puis ressort pendant son cours, une nouvelle pré-alerte doit partir
+   après 60 s.
 3. **20 séances tenues attendent leur paie depuis le 24/10** : aucun écran ne permettait de les décider. Un agent y
    travaille cette nuit (H1-SUITE) ; rien n'est encore livré.
 4. Le déploiement automatique des fonctions a échoué une fois (00:03) : GitHub a limité la recherche de la version
@@ -54,7 +56,7 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
 
 | # | Question | Ce que je ferai sur votre réponse |
 | :- | :- | :- |
-| Q1 | « installe H2 » ? | J'installe la migration de la présence réelle (2 `DROP` d'un index et d'une clé remplacés, 0 donnée effacée) et je vérifie |
+| Q1 | « installe H2 » ? | **Répondu (« oui installe H2 ») : installée le 18/12 à 02:53 UTC, vérifiée** |
 | Q2 | « installe H9 publication » ? | Je retire `session_shared_content` du temps réel (aucun écran ne l'écoute depuis M1-A8). La lecture du journal par le temps réel est la plus grosse charge de la base (39 440 s cumulées) et, selon H9-BIS, la cause probable des pages lentes ; le gain de ce retrait n'est pas mesuré d'avance |
 | Q3 | Fixer la version de l'outil Supabase dans `deploy.yml` (fichier protégé) ? | Je l'écris, une ligne |
 | Q4 | Conditions générales `cgv.s4` : « La taxe due selon votre pays est ajoutée au paiement » est faux aujourd'hui (Stripe Tax éteint). On retire la phrase ? | Je change le texte du contrat en fr, en, ar |
