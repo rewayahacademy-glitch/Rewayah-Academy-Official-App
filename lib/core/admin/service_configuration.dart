@@ -171,7 +171,9 @@ const List<String> clesClasses = <String>[
 /// Les cles du domaine Configuration > Regles -- les defauts de plateforme,
 /// jamais les surcharges par profil (Operations > Regles individuelles).
 const List<String> clesRegles = <String>[
-  'absence_threshold_minutes',
+  // H16-CAISSE (directeur, 18/12/2026) : `absence_threshold_minutes` n'est
+  // plus lu ni montre (aucune fonction du serveur ne le lit) ; la ligne
+  // d'app_config reste en base.
   'session_duration_minutes',
   'break_minutes_between_sessions',
   // CHRONO-ETAT (directeur, 11/11/2026) : le depassement autorise apres la

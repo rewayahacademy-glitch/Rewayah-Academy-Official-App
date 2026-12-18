@@ -278,6 +278,12 @@ END;
 $append_only_delete$;
 
 RESET ROLE;
+-- H16-CAISSE (20261219100000) : les fonds clients engages ne passent jamais sous zero ;
+-- posee apres le controle des series (17000) : une entree de fixture couvre les paies qui suivent.
+INSERT INTO public.tresorerie_mouvements (coffre, sens, montant_minor, devise, montant_ref_minor, devise_ref,
+                                         survenu_le, source_type, regle, source_id)
+VALUES ('fonds_clients_engages', 'entree', 100000000, 'USD', 100000000, 'USD',
+        '2026-01-01', 'encaissement', 'fixture_h16', 'fixture-h16');
 UPDATE public.sessions SET status='preflight' WHERE id='6f000000-0000-4000-8000-000000000118';
 UPDATE public.sessions SET status='in_progress' WHERE id='6f000000-0000-4000-8000-000000000118';
 UPDATE public.sessions SET status='ended' WHERE id='6f000000-0000-4000-8000-000000000118';

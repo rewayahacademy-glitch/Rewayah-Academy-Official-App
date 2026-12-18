@@ -326,6 +326,8 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
       'signalee' => AttenteVersement.signalee,
       final Object x => throw FormatException('attente inconnue: $x'),
     },
+    // H16-CAISSE (migration 20261219100000) : absente avant le lot.
+    attenteFonds: _attenteFonds(s['attenteFonds']),
     // H13 (PR 2, migration 20261218600100) : l'examen de la paie de ce cours.
     examen: ExamensPaieSupabase.decoderEnseignant(s['examen']),
     enRemplacement: booleenJson(s, 'enRemplacement'),
@@ -337,6 +339,15 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
         _eleve(objetJson(e, 'eleve'), elevesMotif),
     ]),
   );
+
+  static AttenteFonds? _attenteFonds(Object? brut) {
+    if (brut == null) return null;
+    final Map<String, dynamic> a = objetJson(brut, 'attenteFonds');
+    return AttenteFonds(
+      du: montantJson(a['du'], 'du'),
+      depuis: instantJson(a['depuis'], 'depuis'),
+    );
+  }
 
   static RevenusEleveSeance _eleve(
     Map<String, dynamic> e,

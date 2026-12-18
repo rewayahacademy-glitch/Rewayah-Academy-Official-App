@@ -59,7 +59,14 @@ class FeuilleRegles extends ConsumerWidget {
       historiqueReglesProvider(profilId),
     );
 
-    final List<RegleProfil> lignes = regles.value ?? const <RegleProfil>[];
+    // H16-CAISSE (decision du 18/12/2026) : la duree minimale payee ne se
+    // regle plus eleve par eleve (aucune fonction de paie ne lit cette
+    // surcharge) : sa ligne sort de la feuille ; rien n'est efface (aucune
+    // surcharge en production le 18/12), l'historique reste lisible.
+    final List<RegleProfil> lignes = <RegleProfil>[
+      for (final RegleProfil regle in regles.value ?? const <RegleProfil>[])
+        if (regle.cle != CleRegle.minimumPayable) regle,
+    ];
     final List<SurchargeClose> passees =
         closes.value ?? const <SurchargeClose>[];
 
