@@ -1,7 +1,7 @@
 # H1-TER : la facturation des familles sans défaut (18/12/2026)
 
 Ordre du directeur (17/12) : « qui doit payer paie, qui doit être payé l'est, qui doit être remboursé
-l'est ». Ce lot suit H1 (#986) et H1-SUITE (#996). Branche `claude/h1-ter-facturation`, PR brouillon.
+l'est ». Ce lot suit H1 (#986) et H1-SUITE (#996). Branche `claude/h1-ter-facturation`, PR brouillon #1004.
 
 ## 0. Ce qui est faux, bloqué ou non prouvé (à lire d'abord)
 
