@@ -26921,7 +26921,7 @@ class _Traductions$recrutement$portail$modeles$ar extends Traductions$recrutemen
 	@override String get refusGeneral => 'بعد الدراسة، لن تمضي الأكاديمية في طلب ترشحك في الوقت الحالي.';
 	@override String get refusNiveau => 'لن تمضي الأكاديمية في طلب ترشحك في الوقت الحالي: لم يُبلغ المستوى المطلوب.';
 	@override String get refusBesoins => 'لن تمضي الأكاديمية في طلب ترشحك في الوقت الحالي: لا تحتاج إلى هذا الملف اليوم.';
-	@override String get refusSansReponse => 'لن تمضي الأكاديمية في طلب ترشحك: لم يصلها ردّ على رسالتها الأخيرة.';
+	@override String get refusSansReponse => 'لن تمضي الأكاديمية في طلب ترشحك: لم يصلها رد على رسالتها الأخيرة.';
 	@override String get pauseAttenteBesoin => 'تحتفظ الأكاديمية بطلب ترشحك جانبًا: لا تحتاج إلى هذا الملف اليوم.';
 	@override String get pauseAttenteInformations => 'تنتظر الأكاديمية منك معلومة لتواصل. اكتب إليها من تبويب «الرسائل».';
 	@override String get pauseDemandeCandidat => 'طلب ترشحك متوقف مؤقتًا بناءً على طلبك.';
@@ -51241,7 +51241,7 @@ extension on TraductionsAr {
 			'recrutement.portail.modeles.refusGeneral' => 'بعد الدراسة، لن تمضي الأكاديمية في طلب ترشحك في الوقت الحالي.',
 			'recrutement.portail.modeles.refusNiveau' => 'لن تمضي الأكاديمية في طلب ترشحك في الوقت الحالي: لم يُبلغ المستوى المطلوب.',
 			'recrutement.portail.modeles.refusBesoins' => 'لن تمضي الأكاديمية في طلب ترشحك في الوقت الحالي: لا تحتاج إلى هذا الملف اليوم.',
-			'recrutement.portail.modeles.refusSansReponse' => 'لن تمضي الأكاديمية في طلب ترشحك: لم يصلها ردّ على رسالتها الأخيرة.',
+			'recrutement.portail.modeles.refusSansReponse' => 'لن تمضي الأكاديمية في طلب ترشحك: لم يصلها رد على رسالتها الأخيرة.',
 			'recrutement.portail.modeles.pauseAttenteBesoin' => 'تحتفظ الأكاديمية بطلب ترشحك جانبًا: لا تحتاج إلى هذا الملف اليوم.',
 			'recrutement.portail.modeles.pauseAttenteInformations' => 'تنتظر الأكاديمية منك معلومة لتواصل. اكتب إليها من تبويب «الرسائل».',
 			'recrutement.portail.modeles.pauseDemandeCandidat' => 'طلب ترشحك متوقف مؤقتًا بناءً على طلبك.',
