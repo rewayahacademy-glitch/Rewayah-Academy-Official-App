@@ -7103,7 +7103,11 @@
         "classeVideDetail": "Quand aucun élève ne vient, la séance est comptée si l'enseignant attendu est entré à l'heure et est resté au moins ce temps dans la salle.",
         "bornesMinutes": "Entre {min} et {max} minutes.",
         "refusMinutes": "Cette valeur n'a pas été acceptée\u00a0: elle va de {min} à {max} minutes. Rien n'a changé\u00a0: choisissez une autre valeur.",
-        "refus": "Ces jours n'ont pas été acceptés\u00a0: ils vont du 1er au 28, et le premier jour vient avant le dernier. Rien n'a changé\u00a0: choisissez d'autres jours."
+        "refus": "Ces jours n'ont pas été acceptés\u00a0: ils vont du 1er au 28, et le premier jour vient avant le dernier. Rien n'a changé\u00a0: choisissez d'autres jours.",
+        "contestation": "Délai pour contester la paie d'une séance",
+        "contestationDetail": "Un enseignant peut contester la paie d'une séance jusqu'à ce nombre de jours après la fin du mois de cette séance. La direction relit alors ses heures mesurées et décide.",
+        "bornesJours": "Entre {min} et {max} jours.",
+        "refusJours": "Ce délai n'a pas été accepté\u00a0: il va de {min} à {max} jours. Rien n'a changé\u00a0: choisissez un autre nombre."
       }
     },
     "fonctionnalites": {
@@ -8598,8 +8602,8 @@
         "decider": "Décider des séances en attente",
         "voir": "Voir les séances en attente",
         "erreurLecture": "Les séances qui attendent une décision sur leur paie n'ont pas pu être lues : la demande n'est peut-être pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-        "intro": "Ces séances sont terminées, mais leur paie n'est pas encore écrite. Pour chacune, la cause est dite ; votre décision est écrite sur la séance, avec votre nom et l'heure.",
-        "introLecture": "Ces séances sont terminées, mais leur paie n'est pas encore écrite. Seule la direction en décide, et ce qu'elle décide s'écrit ici.",
+        "intro": "Ces séances sont terminées, mais leur paie n'est pas encore écrite, ou elle est contestée par l'enseignant ou signalée. Pour chacune, la cause est dite ; votre décision est écrite sur la séance, avec votre nom et l'heure.",
+        "introLecture": "Ces séances sont terminées, mais leur paie n'est pas encore écrite, ou elle est contestée par l'enseignant ou signalée. Seule la direction en décide, et ce qu'elle décide s'écrit ici.",
         "vide": "Aucune séance n'attend de décision.",
         "ligne": "{classe} · {enseignant}",
         "classeInconnue": "Classe sans nom",
@@ -12108,7 +12112,9 @@
       "releveVideDetail": "Chaque mois apparaîtra ici une fois arrêté par l'académie.",
       "mention": "Ce montant est une estimation, pas une paie définitive. Le relevé arrêté par l'académie fait foi.",
       "vide": "Aucune heure assurée ce mois-ci",
-      "videDetail": "L'estimation apparaîtra après votre première séance assurée du mois."
+      "videDetail": "L'estimation apparaîtra après votre première séance assurée du mois.",
+      "attenteSignalee": "Séance signalée\u00a0: paie en attente de la direction",
+      "attenteSignaleeDetail": "La paie de cette séance attend la décision de la direction. Le reste de votre mois est versé normalement."
     }
   },
   "controleur": {
@@ -22751,6 +22757,101 @@
         "phrase": "Scannez pour retrouver l'académie."
       },
       "mention": "REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644"
+    }
+  },
+  "paieExamen": {
+    "enseignant": {
+      "contester": "Je conteste la paie de cette séance",
+      "jusquAu": "Vous pouvez contester la paie de cette séance jusqu'au {date}.",
+      "contestee": "Vous avez contesté la paie de cette séance le {date}. La direction relit vos heures d'entrée et de sortie mesurées par la salle, puis décide.",
+      "votrePhrase": "Votre phrase\u00a0: «\u00a0{phrase}\u00a0»",
+      "maintenu": "Le {date}, la direction a maintenu le montant de cette séance\u00a0: «\u00a0{phrase}\u00a0»",
+      "fixe": "Le {date}, la direction a fixé la paie de cette séance à {montant}\u00a0: «\u00a0{phrase}\u00a0»",
+      "signaleFamille": "Une famille a signalé cette séance le {date}.",
+      "signaleEleve": "Un élève a signalé cette séance le {date}.",
+      "signaleDirection": "La direction a signalé cette séance le {date}.",
+      "signaleMaintenu": "Le {date}, après examen du signalement, la direction a versé la paie de cette séance sans la changer\u00a0: «\u00a0{phrase}\u00a0»",
+      "signaleFixe": "Le {date}, après examen du signalement, la direction a fixé la paie de cette séance à {montant}\u00a0: «\u00a0{phrase}\u00a0»",
+      "feuilleTitre": "Contester la paie de cette séance",
+      "feuilleIntro": "Dites en une phrase ce qui ne va pas dans la paie de cette séance. La direction relit vos heures d'entrée et de sortie mesurées par la salle, puis décide. Vous lirez sa décision sous cette séance.",
+      "champ": "Ce qui ne va pas",
+      "champAide": "Entre 10 et 1000 caractères. La direction lit votre phrase telle que vous l'écrivez.",
+      "envoyer": "Envoyer ma contestation",
+      "attente": "Envoi de votre contestation…",
+      "erreurPhrase": "Écrivez ce qui ne va pas en 10 caractères au moins.",
+      "erreurDejaContestee": "Cette séance est déjà contestée\u00a0: la direction examine votre phrase. Attendez sa décision, elle s'écrira sous la séance.",
+      "erreurEnFile": "La direction décide déjà de la paie de cette séance. Attendez sa décision, elle s'écrira sous la séance.",
+      "erreurClose": "Le délai pour contester cette séance est passé\u00a0: la paie reste celle qui est écrite. Pour une erreur évidente, écrivez à la direction dans Messages.",
+      "erreurIntrouvable": "Cette séance n'est pas une de vos séances terminées\u00a0: rechargez la page.",
+      "erreurEnvoi": "Votre contestation n'est pas confirmée\u00a0: la demande n'est peut-être pas parvenue jusqu'à Rewayah. Réessayez\u00a0: votre phrase est gardée.",
+      "contesteeLe": "Vous avez contesté la paie de cette séance le {date}."
+    },
+    "direction": {
+      "contestation": "{enseignant} conteste la paie de cette séance depuis le {date}.",
+      "signaleFamille": "Séance signalée par une famille, notée par {par} le {date}\u00a0: la paie de cette séance, pour {enseignant}, attend votre décision.",
+      "signaleEleve": "Séance signalée par un élève, notée par {par} le {date}\u00a0: la paie de cette séance, pour {enseignant}, attend votre décision.",
+      "signaleDirection": "Séance signalée par la direction, notée par {par} le {date}\u00a0: la paie de cette séance, pour {enseignant}, attend votre décision.",
+      "phraseEnseignant": "Sa phrase\u00a0: «\u00a0{phrase}\u00a0»",
+      "noteDirection": "Note de la direction, que l'enseignant ne lit pas\u00a0: «\u00a0{phrase}\u00a0»",
+      "montantActuel": "Paie de cette séance aujourd'hui, pour {enseignant}\u00a0: {montant}.",
+      "sansMontant": "Aucune paie n'est encore écrite pour cette séance.",
+      "minutes": "Présence mesurée pour {enseignant}\u00a0: {minutes}\u00a0min.",
+      "sansMinutes": "Aucune présence n'est mesurée pour {enseignant}.",
+      "passages": "Entrées et sorties de la salle\u00a0: {liste}",
+      "entree": "Entrée à {heure}",
+      "sortie": "Sortie à {heure}",
+      "examinerContestation": "Examiner la contestation",
+      "examinerSignalement": "Examiner le signalement",
+      "decisionIntro": "Gardez le montant, ou fixez-en un autre. Votre phrase est écrite sur la séance avec votre nom et l'heure\u00a0; l'enseignant la lit.",
+      "montant": "Nouveau montant en {devise}, si vous le changez",
+      "montantAide": "Laissez vide pour garder le montant. Par exemple 12, 7,50, ou 0 si la séance ne doit pas être payée.",
+      "montantAidePlafond": "Laissez vide pour garder le montant. Par exemple 12, 7,50, ou 0 si la séance ne doit pas être payée. Au plus {max} par séance.",
+      "phrase": "Votre décision, en une phrase",
+      "phraseAide": "L'enseignant la lit sous cette séance. 5 caractères au moins.",
+      "maintenir": "Maintenir le montant de cette séance",
+      "lever": "Verser la paie de cette séance sans la changer",
+      "fixer": "Fixer la paie de cette séance à {montant}",
+      "maintenu": "Montant maintenu par {par} le {date}\u00a0: «\u00a0{phrase}\u00a0»",
+      "leve": "Paie versée sans changement par {par} le {date}\u00a0: «\u00a0{phrase}\u00a0»",
+      "fixe": "Paie fixée à {montant} par {par} le {date}\u00a0: «\u00a0{phrase}\u00a0»",
+      "erreurPhrase": "Écrivez votre décision en 5 caractères au moins.",
+      "erreurDejaDecide": "Cet examen est déjà décidé\u00a0: revenez à la liste pour lire la décision.",
+      "erreurCalcul": "La paie de cette séance ne peut pas être écrite\u00a0: la règle de paie ou le taux de change de son jour manque. Réglez-les, puis recommencez.",
+      "erreurMontant": "Ce montant n'est pas lisible. Saisissez par exemple 12, 7,50 ou 0, ou laissez vide pour garder le montant."
+    },
+    "releve": {
+      "retenir": "Retenir la paie de cette séance",
+      "retenueFamille": "Paie retenue\u00a0: séance signalée par une famille, notée par {par} le {date}. Votre décision se prend dans «\u00a0Séances à décider\u00a0».",
+      "retenueEleve": "Paie retenue\u00a0: séance signalée par un élève, notée par {par} le {date}. Votre décision se prend dans «\u00a0Séances à décider\u00a0».",
+      "retenueDirection": "Paie retenue\u00a0: séance signalée par la direction, notée par {par} le {date}. Votre décision se prend dans «\u00a0Séances à décider\u00a0».",
+      "retenueDecidee": "Signalement décidé le {date}.",
+      "contestee": "L'enseignant conteste la paie de cette séance depuis le {date}.",
+      "contesteeDecidee": "Contestation de l'enseignant décidée le {date}.",
+      "feuilleIntro": "La paie de cette séance attend votre décision\u00a0; le reste du mois de l'enseignant est versé normalement. L'enseignant est prévenu\u00a0: il lit qui a signalé la séance, jamais votre note.",
+      "origine": "Qui signale cette séance\u00a0?",
+      "origineFamille": "Une famille",
+      "origineFamilleDetail": "Un parent ou un tuteur a signalé la séance.",
+      "origineEleve": "Un élève",
+      "origineEleveDetail": "L'élève lui-même a signalé la séance.",
+      "origineDirection": "La direction",
+      "origineDirectionDetail": "Vous avez vous-même remarqué un problème dans cette séance.",
+      "note": "Note pour la direction",
+      "noteAide": "Ce qui est signalé, en une phrase. 10 caractères au moins. L'enseignant ne la lit pas.",
+      "attente": "Écriture de la retenue…",
+      "erreurNote": "Écrivez ce qui est signalé en 10 caractères au moins.",
+      "erreurMoisVerse": "Le mois de cet enseignant est déjà versé\u00a0: la paie de cette séance ne peut plus être retenue. Si la séance pose problème, écrivez à l'enseignant dans Messages.",
+      "erreurDejaSignale": "Cette séance est déjà signalée\u00a0: sa paie attend déjà votre décision.",
+      "erreurIntrouvable": "Cet enseignant n'est pas payé pour cette séance\u00a0: rechargez la page.",
+      "erreurEnvoi": "La retenue n'est pas confirmée\u00a0: la demande n'est peut-être pas parvenue jusqu'à Rewayah. Réessayez\u00a0: votre note est gardée.",
+      "erreurOrigine": "Choisissez qui signale cette séance\u00a0: la famille, l'élève ou la direction."
+    },
+    "notifications": {
+      "contestation": "{enseignant} conteste la paie d'une séance de la classe {classe}.",
+      "contestationSansNom": "Un enseignant conteste la paie d'une séance.",
+      "retenue": "La paie de votre séance de la classe {classe} attend la décision de la direction\u00a0: la séance a été signalée. Le reste de votre mois est versé normalement.",
+      "retenueSansClasse": "La paie d'une de vos séances attend la décision de la direction\u00a0: la séance a été signalée. Le reste de votre mois est versé normalement.",
+      "decide": "La direction a décidé de la paie de votre séance de la classe {classe}\u00a0: lisez sa décision dans «\u00a0Mes revenus\u00a0».",
+      "decideSansClasse": "La direction a décidé de la paie d'une de vos séances\u00a0: lisez sa décision dans «\u00a0Mes revenus\u00a0»."
     }
   }
 }

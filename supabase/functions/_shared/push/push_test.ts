@@ -218,6 +218,7 @@ const CYCLE_DIRECTION = [
 ]
 // ALERTES-SERVEUR (11/12/2026, migration 20261211294700) : a la direction, poses par le serveur.
 const ALERTES_SERVEUR = ['enseignant_sorti_salle', 'paie_versement_manquant', 'remboursement_du']
+const H13_PAIE = ['paie_contestation_deposee', 'paie_cours_retenu', 'paie_examen_decide']
 const CYCLE_FAMILLE = ['demande_prise_en_charge', 'creneau_contre_propose', 'places_disponibles', 'premier_cours_demain']
 const EVENEMENTS = [
   'seance_annulee', 'seance_deplacee', 'enseignante_absente', 'remplacement_propose', 'remplacement_pris',
@@ -227,7 +228,7 @@ const EVENEMENTS = [
   'demande_close', 'demande_presentation', 'controle_mission_attribuee', 'controle_mission_non_controlee',
   'paiement_relance', 'acces_suspendu_paiement', 'acces_retabli_paiement', 'paiement_recu', 'remboursement_effectue',
   'litige_ouvert', 'litige_clos', 'message_academie_eleve', ...NOUVEAUX, ...RECRUTEMENT, ...CYCLE_DIRECTION,
-  ...CYCLE_FAMILLE.filter((e) => e !== 'premier_cours_demain'), ...ALERTES_SERVEUR,
+  ...CYCLE_FAMILLE.filter((e) => e !== 'premier_cours_demain'), ...ALERTES_SERVEUR, ...H13_PAIE,
 ]
 const PORTEES = ['direction', 'comptable', 'soi', 'foyer', 'classe', 'heure_ete', 'heure_hiver', 'heure_classe', 'conversion_refusee',
   'moment_ouvert', 'sans_moment', null]

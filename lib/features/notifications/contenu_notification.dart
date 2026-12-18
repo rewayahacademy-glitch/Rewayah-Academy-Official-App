@@ -374,6 +374,18 @@ NotificationContenu contenuNotificationPour(
     ),
     // ALERTES-SERVEUR (11/12/2026) : a la direction, poses par le serveur.
     'paie_versement_manquant' => _versementManquant(params),
+    // H13 (PR 2) : la paie d'une seance examinee. La classe et le nom de
+    // l'enseignant quand le serveur les a ecrits ; jamais la phrase ni la
+    // note, ni un montant (le detail est dans la page de destination).
+    'paie_contestation_deposee' => _contestationDeposee(params),
+    'paie_cours_retenu' => switch (_texteParam(params, 'classe')) {
+      final String classe => t.paieExamen.notifications.retenue(classe: classe),
+      null => t.paieExamen.notifications.retenueSansClasse,
+    },
+    'paie_examen_decide' => switch (_texteParam(params, 'classe')) {
+      final String classe => t.paieExamen.notifications.decide(classe: classe),
+      null => t.paieExamen.notifications.decideSansClasse,
+    },
     'remboursement_du' =>
       params['motif'] == 'delai_depasse'
           ? t.alertesServeur.notifications.remboursementDuDelai
@@ -842,6 +854,21 @@ String _absencePeriode(Map<String, dynamic> params) {
 /// ALERTES-SERVEUR (P9) : un versement de paie manquant pour le mois ecoule.
 /// Le nom quand un seul enseignant manque, le nombre sinon ; la phrase
 /// generale quand le mois ne se lit pas.
+/// Un texte du serveur, sans ses blancs ; `null` quand il manque.
+String? _texteParam(Map<String, dynamic> params, String cle) {
+  final String texte = '${params[cle] ?? ''}'.trim();
+  return texte.isEmpty ? null : texte;
+}
+
+/// H13 (PR 2) : a la direction, un enseignant conteste la paie d'une seance.
+String _contestationDeposee(Map<String, dynamic> params) {
+  final n = t.paieExamen.notifications;
+  final String? enseignant = _texteParam(params, 'enseignant');
+  final String? classe = _texteParam(params, 'classe');
+  if (enseignant == null || classe == null) return n.contestationSansNom;
+  return n.contestation(enseignant: enseignant, classe: classe);
+}
+
 String _versementManquant(Map<String, dynamic> params) {
   final n = t.alertesServeur.notifications;
   final String? mois = moisDepuisCle(params['mois']);

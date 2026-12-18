@@ -327,6 +327,20 @@ export const TEXTES: Record<string, Ligne> = {
     fr: 'Un premier mois payé est à rembourser : confirmez-le dans l\'application.',
     ar: 'شهر أول مدفوع يجب استرداده: أكّدوا الاسترداد في التطبيق.',
   },
+  // H13 (PR 2, migration 20261218600100) : la paie d'une seance examinee.
+  // Ni nom, ni montant, ni phrase : le detail est dans l'application.
+  paie_contestation_deposee: {
+    fr: 'Un enseignant conteste la paie d\'une séance : examinez-la dans l\'application.',
+    ar: 'يعترض معلّم على راتب حصة: ادرسوا الاعتراض في التطبيق.',
+  },
+  paie_cours_retenu: {
+    fr: 'La paie d\'une de vos séances attend la décision de la direction : lisez pourquoi dans l\'application.',
+    ar: 'راتب إحدى حصصك ينتظر قرار الإدارة: اقرأ السبب في التطبيق.',
+  },
+  paie_examen_decide: {
+    fr: 'La direction a décidé de la paie d\'une de vos séances : lisez sa décision dans l\'application.',
+    ar: 'قرّرت الإدارة بشأن راتب إحدى حصصك: اقرأ قرارها في التطبيق.',
+  },
   cahier_en_retard: {
     fr: (p) => estStaff(p)
       ? 'Un cahier de séance est en retard : consultez-le dans l\'application.'
