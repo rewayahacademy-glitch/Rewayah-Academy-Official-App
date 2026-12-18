@@ -168,8 +168,16 @@ class FauxEleves implements PortEleves {
     );
   }
 
+  /// H11-TER : le serveur n'a pas encore repondu au retrait d'une vue.
+  Completer<void>? retraitEnAttente;
+
+  /// H11-TER : nombre d'appels a `retirerVue`.
+  int retraits = 0;
+
   @override
   Future<ReponseGeste> retirerVue(String id) async {
+    retraits++;
+    await retraitEnAttente?.future;
     final int avant = vues.length;
     vues.removeWhere((v) => v.id == id);
     if (vues.length == avant) throw const GesteRefuse('introuvable');

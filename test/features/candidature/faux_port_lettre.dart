@@ -1,6 +1,7 @@
 // LETTRE-CANDIDATS : un faux serveur de la lettre pour les tests. Le texte
 // vient des fichiers du depot (`docs/current/CANDIDATURES/LETTRE-CANDIDATS/`),
 // jamais de l'application : c'est le meme texte que le serveur rendra.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:rewayah_academy/features/candidature/lettre/port_interactions_guide.dart';
@@ -75,6 +76,13 @@ class FauxPortInteractions implements PortInteractionsGuide {
   /// Vrai : tout appel d'ecriture echoue.
   bool enPanne;
 
+  /// H11-TER : le serveur n'a pas encore repondu a un avis tant que l'accord
+  /// attend.
+  Completer<void>? accord;
+
+  /// H11-TER : le nombre d'avis recus.
+  int avisRecus = 0;
+
   /// Faux : le serveur dit que la direction ne lit pas encore les
   /// commentaires (GUIDE-AVIS, 21/11/2026).
   final bool commentairesOuverts;
@@ -107,6 +115,8 @@ class FauxPortInteractions implements PortInteractionsGuide {
     required String partie,
     AvisGuide? avis,
   }) async {
+    avisRecus++;
+    await accord?.future;
     if (enPanne) throw Exception('panne');
     return _avis[partie] = _ligne(partie).avec(avis);
   }

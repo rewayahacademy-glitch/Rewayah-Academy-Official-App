@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 14 h 45 (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 15 h 15 (heure de Paris).
 
 ---
 
@@ -104,6 +104,9 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   endroit : « Changer de ville », dans vos Informations (familles et enseignants), et la ligne « Fuseau » de
   l'enseignant y mène aussi. Après avoir choisi, on revient là où l'on était. L'ancienne petite fenêtre du fuseau
   horaire, qui faisait la même chose autrement, est supprimée.
+- **Les boutons qui attendaient sans rien montrer (15 h 05).** Les 26 derniers, surtout dans la salle de cours et
+  chez les candidats, montrent maintenant qu'ils travaillent. Dans la salle, un geste (micro, caméra, page) part une
+  fois ; s'il n'aboutit pas, une phrase le dit en haut.
 - **La caisse qui paie les enseignants (14 h 25).** Elle ne peut plus passer sous zéro. S'il manque de l'argent pour
   payer un cours, on prend d'abord sur la trésorerie libre. S'il n'y en a pas assez non plus, le cours reste dû à
   l'enseignant : il lit « Due, versement en attente », et vous lisez dans Finance, « Séances à décider », combien il
@@ -254,6 +257,34 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   je les corrige, les plus graves d'abord.
   **Décidé** (ce n'était pas une vraie question) : au téléphone, l'enseignant collaborateur lira dans le cercle
   Compte le nom de l'espace où il est ; rien ne bouge dans la barre du bas.
+  **Ce que la revue a trouvé (15 h)** : 15 défauts graves, une quarantaine de moyens. Rien n'a été essayé sur un
+  téléphone : tout vient de la lecture de l'application. Les graves, comme une personne les vivrait :
+  - un enseignant qui vous aide, s'il est dans le bureau, touche l'alerte « La séance vous est confiée, entrez dans la
+    salle » : l'application s'ouvre et rien ne bouge ; la classe attend ;
+  - dans la cloche de son propre espace, « Un dossier vous est confié » ou « Vos droits ont changé » le font passer
+    dans le bureau sans le dire, et sa flèche ne le ramène plus ;
+  - si son téléphone met l'application en veille dans le bureau, elle se rouvre dans son espace d'enseignant, sans le
+    dire ;
+  - un parent qui suit aussi des cours touche « Profil » dans son espace d'élève : il arrive dans le Compte de la
+    famille, et le retour ne le ramène pas. Même chose quand il recharge son compte, sort de la salle de cours, revoit
+    son parcours ou choisit un autre créneau ;
+  - dans sa cloche d'élève, une notification sur un de ses enfants ouvre la classe de l'enfant, puis la flèche et le
+    retour ne font plus rien ;
+  - un parent choisit son deuxième enfant dans Suivi, passe par l'Accueil, revient : c'est le premier enfant qui
+    s'affiche ; « Historique » depuis une classe peut montrer un autre enfant ;
+  - quand vous acceptez une demande en plaçant l'enfant du même geste, la famille reçoit quand même « Choisissez un
+    horaire, nous vous prévenons dès que votre classe est prête » ;
+  - « Un remboursement est demandé » vous ouvre la page des prix ; la famille remboursée arrive sur « Payer ».
+  **Trois chantiers de correction tournent depuis 15 h** : les espaces et les alertes (pour tous les rôles), les
+  parcours du parent qui est aussi élève, et les courriels et notifications qui disent la vérité et ouvrent la bonne
+  page. Les défauts moyens suivront, par paquets ; le plus fréquent : après certaines pages, le retour du téléphone
+  rouvre la page qu'on vient de fermer.
+- **La ville choisie ne correspond pas au pays déclaré (votre remarque de 14 h 50).** Le candidat que vous pensiez
+  Gambien a déclaré vivre au Liberia, puis a choisi la ville « Liberia »… au Costa Rica. Ses heures sont décalées de
+  6 heures. Une trentaine de personnes sont dans un cas voisin. **Décidé** : au choix de la ville, les villes du pays
+  déclaré d'abord, et une question si la ville est dans un autre pays ; les personnes concernées verront « Corriger ma
+  ville » à leur prochaine ouverture ; je ne change pas leur ville à leur place. Chantier lancé dès que la ligne Pays
+  est en ligne.
 - **Chantiers lancés vers midi**, dans votre ordre (l'argent d'abord) :
   1. **Fait : la caisse qui paie les enseignants ne passe jamais sous zéro** (point 1, 14 h 25).
      **Ce qu'il faut savoir** : la caisse ne contient que 15,59 $. Un seul paiement de famille y est jamais
@@ -264,7 +295,7 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
      vous n'aurez rien à cliquer (chantier suivant).
   2. **Fait : la vérification complète du remplacement et des notifications.** Voir le point 1 (« Le remplaçant est
      prévenu ») et le début de ce point 6.
-  3. **Les 26 derniers boutons qui ne montrent rien pendant qu'ils attendent**, surtout dans la salle de cours (15)
+  3. **Fait (15 h 05) : les 26 derniers boutons qui ne montrent rien pendant qu'ils attendent**, surtout dans la salle de cours (15)
      et chez les candidats (5) : relus, en dernière vérification.
   4. **Fait : la page Compte sur ordinateur** (point 1).
   5. **La ligne « Pays » des enseignants** affiche aujourd'hui « GN » ou « FR » chez les 5 enseignants actifs. Elle

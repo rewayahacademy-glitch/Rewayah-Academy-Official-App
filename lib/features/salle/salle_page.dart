@@ -806,6 +806,35 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
+  /// H11-TER (directeur, 18/12/2026) : les commandes en direct de la salle
+  /// (tourner la page, presenter, cacher, ranger, pause, readmettre, gestes
+  /// sur un eleve) sont des gestes courants. **Un seul envoi a la fois par
+  /// geste** : un double appui ne part pas deux fois (deux tours de page qui
+  /// se croisent feraient reculer la classe). Rend faux, sans rien faire, si
+  /// le meme geste est deja en vol.
+  final Set<String> _gestesEnVol = <String>{};
+
+  Future<void> _unALaFois(String cle, Future<void> Function() geste) async {
+    if (!_gestesEnVol.add(cle)) return;
+    try {
+      await geste();
+    } finally {
+      _gestesEnVol.remove(cle);
+    }
+  }
+
+  /// H11-TER : l'avis en haut de l'ecran quand une commande que le serveur
+  /// ou la salle n'a pas confirmee est revenue en arriere : une phrase vraie,
+  /// ce qui n'a pas change et quoi faire (K-59, D5 : « non confirme »).
+  void _gesteNonConfirme(String cle, String titre, String message) => _annoncer(
+    AnnonceGeste(
+      cle: ValueKey<String>(cle),
+      titre: titre,
+      message: message,
+      ton: TonEtat.alerte,
+    ),
+  );
+
   void _annoncer(AnnonceGeste annonce) {
     if (!mounted) return;
     _finAnnonce?.cancel();
@@ -1762,22 +1791,31 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       );
       if (!accepte || !mounted) return;
     }
-    try {
-      await ref
-          .read(portGestesSalleProvider)
-          .appliquer(widget.seanceId, eleve.identite, geste);
-      if (!mounted) return;
-      setState(() => _echecGeste = null);
-      if (geste == GesteSalle.faireSortir) {
-        ref.invalidate(elevesSortisProvider(widget.seanceId));
-        if (_synchro?.parole.value?.profilId == eleve.identite) {
-          unawaited(_terminerRecitation(partie: true));
+    // H11-TER : un seul geste a la fois sur un meme eleve.
+    await _unALaFois('geste:${eleve.identite}', () async {
+      try {
+        await ref
+            .read(portGestesSalleProvider)
+            .appliquer(widget.seanceId, eleve.identite, geste);
+        if (!mounted) return;
+        setState(() => _echecGeste = null);
+        if (geste == GesteSalle.faireSortir) {
+          ref.invalidate(elevesSortisProvider(widget.seanceId));
+          if (_synchro?.parole.value?.profilId == eleve.identite) {
+            unawaited(_terminerRecitation(partie: true));
+          }
         }
+      } catch (e) {
+        journalDev('geste $geste impossible : $e');
+        // H11-TER : la phrase vient en haut de l'ecran (regle 4), pas sous
+        // la liste ; rien n'a change chez l'eleve.
+        _gesteNonConfirme(
+          'geste-echec',
+          t.salle.gestes.gesteEchecTitre(prenom: eleve.nom),
+          t.salle.gestes.echec,
+        );
       }
-    } catch (e) {
-      journalDev('geste $geste impossible : $e');
-      if (mounted) setState(() => _echecGeste = t.salle.gestes.echec);
-    }
+    });
   }
 
   /// GESTES-POINTEUR (directeur, 11/11/2026) : « Faire reciter Yasmine ».
@@ -1786,7 +1824,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// publier retire, `salle-gestes`). Ensuite seulement l'application le dit
   /// a la classe. S'il refuse ou ne repond pas, rien n'est annonce : aucun
   /// ecran ne pretend qu'une recitation a commence.
-  Future<void> _faireReciter(ParoleSalle eleve) async {
+  Future<void> _faireReciter(ParoleSalle eleve) =>
+      _unALaFois('reciter', () => _faireReciterUneFois(eleve));
+
+  Future<void> _faireReciterUneFois(ParoleSalle eleve) async {
     final IssueRecitation issue;
     try {
       issue = await ref
@@ -1889,18 +1930,23 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   }
 
   /// Readmet un eleve sorti ; la liste des sortis se relit.
-  Future<void> _readmettre(EleveSorti eleve) async {
-    try {
-      await ref
-          .read(portGestesSalleProvider)
-          .readmettre(widget.seanceId, eleve.profilId);
-      if (mounted) setState(() => _echecGeste = null);
-    } catch (e) {
-      journalDev('readmission impossible : $e');
-      if (mounted) setState(() => _echecGeste = t.salle.gestes.echec);
-    }
-    ref.invalidate(elevesSortisProvider(widget.seanceId));
-  }
+  Future<void> _readmettre(EleveSorti eleve) =>
+      _unALaFois('readmettre:${eleve.profilId}', () async {
+        try {
+          await ref
+              .read(portGestesSalleProvider)
+              .readmettre(widget.seanceId, eleve.profilId);
+          if (mounted) setState(() => _echecGeste = null);
+        } catch (e) {
+          journalDev('readmission impossible : $e');
+          _gesteNonConfirme(
+            'readmission-echec',
+            t.salle.gestes.readmettreEchecTitre(prenom: eleve.prenom),
+            t.salle.gestes.echec,
+          );
+        }
+        ref.invalidate(elevesSortisProvider(widget.seanceId));
+      });
 
   /// Point 2 (30/10/2026) : donner la parole agit chez toute la classe. La
   /// file locale (pastille du roster) suit, et le canal de donnees de
@@ -3066,7 +3112,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// titre, la reussite ne dit rien (spec section 10.2).
   /// N3, S2 : demarre la pause programmee, ou la termine si elle est en
   /// cours. Le serveur horodate ; on relit son etat dans tous les cas.
-  Future<void> _basculerPause(PauseSeance pause) async {
+  Future<void> _basculerPause(PauseSeance pause) =>
+      _unALaFois('pause', () => _basculerPauseUneFois(pause));
+
+  Future<void> _basculerPauseUneFois(PauseSeance pause) async {
     final PortPauseSeance port = ref.read(portPauseSeanceProvider);
     final String cle = const Uuid().v4();
     String? echec;
@@ -3301,6 +3350,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// instantanee (DECISION-FLUIDITE) : l'etat le dit tout de suite ; sans
   /// confirmation dans le delai, « Reessayer ».
   Future<void> _partagerLue(ContenuPresente lue) async {
+    // H11-TER : un seul envoi a la fois ; un second appui pendant l'envoi
+    // ne part pas (l'etat « Envoi en cours » est deja a l'ecran).
+    if (_envoiPartage) return;
     setState(() {
       _lecture ??= lue;
       _envoiPartage = true;
@@ -3330,11 +3382,21 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       _echecPartage = !envoye;
       if (envoye) _cachePartage = false;
     });
+    // H11-TER : l'etat « Reessayer » reste sur l'objet ; l'avis en haut dit
+    // pourquoi, une fois (regle 4).
+    if (!envoye) {
+      _gesteNonConfirme(
+        'partage-echec',
+        t.salle.gestes.partageEchecTitre,
+        t.salle.gestes.partageEchec,
+      );
+    }
   }
 
   /// L16 : « Cacher » : la classe ne voit plus la page ; l'enseignant la
   /// garde ouverte, et « Montrer » la rend a la classe.
   Future<void> _cacherLue(ContenuPresente lue) async {
+    if (_envoiPartage) return;
     setState(() {
       _lecture ??= lue;
       _envoiPartage = true;
@@ -3355,6 +3417,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       _envoiPartage = false;
       _cachePartage = cachee;
     });
+    if (!cachee) {
+      _gesteNonConfirme(
+        'cacher-echec',
+        t.salle.gestes.cacherEchecTitre,
+        t.salle.gestes.cacherEchec,
+      );
+    }
   }
 
   /// L16 : fermer le document que l'enseignant regarde. Si la classe le voit,
@@ -3371,7 +3440,29 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         libelleConfirmer: t.salle.partage.fermerConfirmer,
       );
       if (!accepte || !mounted) return;
-      await ref.read(presentateurCoranProvider).fermer();
+      if (_envoiPartage) return;
+      // H11-TER : le partage s'arrete par le serveur ; tant qu'il n'a pas
+      // repondu, l'etat « Envoi en cours » est a l'ecran, un second appui ne
+      // part pas, et un refus laisse le document ouvert avec sa phrase.
+      setState(() {
+        _envoiPartage = true;
+        _echecPartage = false;
+      });
+      try {
+        await ref
+            .read(presentateurCoranProvider)
+            .fermer()
+            .timeout(AppDelais.requeteMax);
+      } on Object {
+        if (!mounted) return;
+        setState(() => _envoiPartage = false);
+        _gesteNonConfirme(
+          'fermer-echec',
+          t.salle.gestes.fermerEchecTitre,
+          t.salle.gestes.fermerEchec,
+        );
+        return;
+      }
     }
     if (!mounted) return;
     setState(() {
@@ -3392,14 +3483,25 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     int numero,
   ) async {
     final ContenuPresente? privee = _lecture;
-    if (privee == null) return _tournerPage(lue, support, numero);
+    // H11-TER : tourner la page de la classe est un geste courant, un seul
+    // envoi a la fois ; la page de l'enseignant seul est locale et se voit
+    // tout de suite.
+    if (privee == null) {
+      return _unALaFois('page', () => _tournerPage(lue, support, numero));
+    }
     final bool suit =
         classe != null &&
         classe.support == privee.support &&
         classe.page == privee.page &&
         !_cachePartage;
-    setState(() => _lecture = _contenuALaPage(privee, numero));
-    if (suit) await _tournerPage(classe, support, numero);
+    if (!suit) {
+      setState(() => _lecture = _contenuALaPage(privee, numero));
+      return;
+    }
+    await _unALaFois('page', () async {
+      setState(() => _lecture = _contenuALaPage(privee, numero));
+      await _tournerPage(classe, support, numero);
+    });
   }
 
   /// PARTAGE-GENERIQUE : la page [support] rendue par le lecteur de son
@@ -3482,11 +3584,30 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     SupportDeSalle? support,
     int numero,
   ) async {
-    if (presentee.estCoran) {
-      await ref.read(presentateurCoranProvider).presenterPage(numero);
-    } else if (support != null) {
-      await _partagerSupport(support, numero);
+    bool envoye = true;
+    try {
+      if (presentee.estCoran) {
+        envoye =
+            await ref
+                .read(presentateurCoranProvider)
+                .presenterPage(numero)
+                .timeout(AppDelais.requeteMax) ==
+            SortPresentation.envoye;
+      } else if (support != null) {
+        await _partagerSupport(support, numero).timeout(AppDelais.requeteMax);
+      }
+    } on Object {
+      envoye = false;
     }
+    if (envoye || !mounted) return;
+    // H11-TER : la classe n'a pas change de page ; la page de l'enseignant
+    // revient avec elle, et une phrase le dit en haut de l'ecran.
+    setState(() => _lecture = null);
+    _gesteNonConfirme(
+      'page-echec',
+      t.salle.gestes.pageEchecTitre,
+      t.salle.gestes.pageEchec,
+    );
   }
 
   /// S0 : la bibliotheque du Coran, puis la page presentee a la classe ;
