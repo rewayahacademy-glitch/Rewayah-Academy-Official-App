@@ -69,9 +69,10 @@ attente sert au bouton et à la ligne). Rien ne bouge à l'écran : l'anneau de 
 | Ouvrir une conversation (Classe, élève, dossier) | `lib/features/com_messages/entree_messages_contexte.dart` | texte seul | anneau sur la ligne touchée | `test/features/com_messages/entrees_etats_test.dart` (le test de l'ouverture échoue sans `enCours`) |
 | Supprimer le profil d'un enfant | `lib/features/foyer/supprimer_profil_eleve.dart` | ligne inactive, rien ne dit l'attente | anneau sur la ligne | `test/features/foyer/supprimer_profil_eleve_test.dart` (le nouveau test échoue sans `enCours`) |
 
-Effet du composant ailleurs : les deux autres écrans qui donnent un `libelleAttente`
-(`admin_finance/reglages_paie.dart`, `admin_finance/reglages_point_seance_feuille.dart`, zone H1-SUITE) gagnent l'anneau
-dans leur bouton ; rien d'autre ne change (`test/features/admin_finance/reglages_paie_test.dart` vert).
+Effet du composant ailleurs : les autres écrans qui donnent un `libelleAttente` (`admin_finance/reglages_paie.dart`,
+`admin_finance/reglages_point_seance_feuille.dart`, et `admin_finance/seances_paie_a_decider.dart` arrivé avec H1-SUITE,
+#996 ; zone H1-SUITE, rien n'y est touché) gagnent l'anneau dans leur bouton ; rien d'autre ne change
+(`reglages_paie_test.dart` et `seances_paie_a_decider_test.dart` verts après la fusion de `main`).
 
 ## 4. L'inventaire : comment le refaire
 
