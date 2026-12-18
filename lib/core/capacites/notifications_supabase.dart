@@ -138,6 +138,13 @@ const Set<String> evenementsNotificationConnus = <String>{
   // (P9 du guide) et une garantie de demande a rembourser (VT-PAIEMENT).
   'paie_versement_manquant',
   'remboursement_du',
+  // H13 (PR 2, migration 20261218600100) : la paie d'une seance examinee.
+  // A la direction, un enseignant conteste ; a l'enseignant, la paie d'une
+  // de ses seances est retenue, puis la direction a decide. Cloche et push,
+  // jamais de courriel.
+  'paie_contestation_deposee',
+  'paie_cours_retenu',
+  'paie_examen_decide',
   'creneau_contre_propose',
   'places_disponibles',
   // H14-A (18/12/2026, migration 20261218800000) : la notification d'essai,
@@ -195,6 +202,10 @@ const Set<String> _destinationsAutorisees = <String>{
   '/admin/eleves',
   '/admin/familles',
   '/admin/equipe/signalements-contact',
+  // H13 (PR 2, migration 20261218600100) : la paie des enseignants de la
+  // direction (« Seances a decider ») et « Mes revenus » de l'enseignant.
+  '/admin/finance/paie',
+  '/enseignant/revenus',
 };
 
 /// GE-NOTIFS (migration 20261210115500, alignee le 13/12/2026, ligne 50) : le
@@ -822,7 +833,11 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'remboursement_demande' ||
   'remboursement_echec' ||
   'versement_coordonnees_a_valider' ||
-  'versement_coordonnees_validees' => TypeNotification.accesFinance,
+  'versement_coordonnees_validees' ||
+  // H13 (PR 2) : la paie d'une seance examinee.
+  'paie_contestation_deposee' ||
+  'paie_cours_retenu' ||
+  'paie_examen_decide' => TypeNotification.accesFinance,
   'admission_recue' ||
   'candidature_enseignant_a_examiner' ||
   'demande_horaire_recue' ||

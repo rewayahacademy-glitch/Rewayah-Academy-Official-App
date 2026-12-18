@@ -36,6 +36,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/capacites/port_examens_paie.dart' show ExamenPaie;
 import '../../core/capacites/port_reglages_paie.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
@@ -55,6 +56,7 @@ import '../../core/widgets/skeleton.dart';
 import '../comptable/paiements/paiements_donnees.dart'
     show obligationPayableProvider, obligationsPayablesProvider;
 import '../mfa_controleur/double_verification.dart';
+import 'examen_paie_decision.dart';
 import 'paiements/paiements_page.dart' show mineurDepuisSaisie;
 
 /// Les seances dont la paie attend la direction, en tete de la paie des
@@ -282,6 +284,10 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
   /// La seance dont la decision est ouverte, ou `null` pour la liste.
   String? _ouverte;
 
+  /// H13 (PR 2) : l'examen (contestation ou signalement) dont la decision
+  /// est ouverte, ou `null`.
+  String? _examenOuvert;
+
   final TextEditingController _montant = TextEditingController();
   final TextEditingController _motif = TextEditingController();
   String? _erreurMontant;
@@ -299,6 +305,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
 
   void _ouvrir(String id) => setState(() {
     _ouverte = id;
+    _examenOuvert = null;
     _montant.clear();
     _motif.clear();
     _erreurMontant = null;
@@ -309,6 +316,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
 
   void _revenir() => setState(() {
     _ouverte = null;
+    _examenOuvert = null;
     _erreurEnvoi = null;
   });
 
@@ -436,6 +444,24 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
       if (ouverte != null && file.peutDecider) {
         return _decision(ouverte, palette, textes);
       }
+      // H13 (PR 2) : la decision d'une contestation ou d'un signalement.
+      if (_examenOuvert case final String id when file.peutDecider) {
+        for (final SeancePaie s in seances) {
+          for (final ExamenPaie e in s.examens) {
+            if (e.id != id) continue;
+            return VueDecisionExamenPaie(
+              key: ValueKey<String>('examen-paie-decision-$id'),
+              seance: s,
+              examen: e,
+              onRevenir: _revenir,
+              // La seance garde ce que le serveur a ecrit : sa decision se lit
+              // ici, meme sortie de la file.
+              onEcrite: (SeancePaie ecrite) =>
+                  setState(() => _reglees[ecrite.seanceId] = ecrite),
+            );
+          }
+        }
+      }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -554,6 +580,10 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
       textes.bodyMedium ?? const TextStyle(),
     );
     final String? verite = veriteSeancePaie(s);
+    // H13 (PR 2) : une seance entree dans la file par son seul examen n'a
+    // pas d'autre cause a dire ; l'examen dit la sienne et ses mesures.
+    final bool parExamen =
+        verite == null && s.cause == null && s.examens.isNotEmpty;
     // Un calcul relance dont la cause demeure : la seance attend toujours.
     final bool relancee =
         s.etat == EtatSeancePaie.enFile && _reglees.containsKey(s.seanceId);
@@ -594,7 +624,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
             ),
           ),
         ],
-        if (verite == null) ...<Widget>[
+        if (verite == null && !parExamen) ...<Widget>[
           Text(causeSeancePaie(s), style: corps),
           Ecart.vXs,
           ..._mesures(s, attenue),
@@ -618,6 +648,19 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
               ),
             ),
           ],
+        ],
+        // H13 (PR 2) : la contestation de l'enseignant ou le signalement de
+        // la seance, ses mesures, sa decision, et « Examiner ».
+        if (s.examens.isNotEmpty) ...<Widget>[
+          if (!parExamen) Ecart.vMd,
+          ExamensSeancePaie(
+            examens: s.examens,
+            peutDecider: peutDecider,
+            onExaminer: (ExamenPaie e) => setState(() {
+              _ouverte = null;
+              _examenOuvert = e.id;
+            }),
+          ),
         ],
       ],
     );
