@@ -904,12 +904,22 @@ class _AvecIndicateur extends StatelessWidget {
 /// - H11 (18/12/2026) : la meme attente sert a la ligne d'un groupe
 ///   (`LigneRubrique.enCours`), a la place de son chevron ; jamais un
 ///   second anneau ailleurs.
+/// - H11-SUITE (18/12/2026) : et au lien (`LienFleche.enCours`), a la place
+///   de sa fleche, a sa taille ([taille]).
 class AttenteVivante extends StatelessWidget {
   /// Cree l'attente, dans l'encre du bouton.
-  const AttenteVivante({required this.encre, super.key});
+  const AttenteVivante({
+    required this.encre,
+    super.key,
+    this.taille = AppSpacing.xl,
+  });
 
   /// L'encre de l'anneau : celle du libelle.
   final Color? encre;
+
+  /// La taille du pictogramme fixe (mouvement reduit) : celle de l'icone
+  /// qu'il remplace. L'anneau, lui, remplit la boite que lui donne le parent.
+  final double taille;
 
   @override
   Widget build(BuildContext context) {
@@ -920,7 +930,7 @@ class AttenteVivante extends StatelessWidget {
       child: ExcludeSemantics(
         child: fixe
             ? IconTheme(
-                data: IconThemeData(color: encre, size: AppSpacing.xl),
+                data: IconThemeData(color: encre, size: taille),
                 child: Icon(AppIcons.attente.repos),
               )
             : RepaintBoundary(

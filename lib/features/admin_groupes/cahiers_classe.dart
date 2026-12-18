@@ -230,7 +230,8 @@ class _FeuilleCahiersClasseEtat extends ConsumerState<FeuilleCahiersClasse> {
             LienFleche(
               libelle: l.plus,
               alignerEnDebut: true,
-              onPress: _plus ? () {} : () => unawaited(_lirePlus()),
+              enCours: _plus,
+              onPress: () => unawaited(_lirePlus()),
             ),
           ],
         ],

@@ -5,6 +5,7 @@ import '../icons/app_icons.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import 'action_principale.dart' show AttenteVivante;
 import 'pressable.dart';
 
 /// L'encre des liens posés sur une surface qui n'est pas celle de la page
@@ -65,7 +66,20 @@ class LienFleche extends StatelessWidget {
     this.libelleSemantique,
     this.encre,
     this.focusNode,
+    this.enCours = false,
   });
+
+  /// Vrai : le geste du lien attend le serveur (H11-SUITE, directeur,
+  /// 18/12/2026 : « tout bouton qui attend le serveur montre son attente »).
+  /// L'anneau d'attente partage (`AttenteVivante`, celui d'`ActionPrincipale`
+  /// et de `LigneRubrique.enCours`) prend la place de la fleche, a sa taille :
+  /// rien ne bouge ; le lien ne se presse plus, un second appui ne relance
+  /// rien ; « Chargement » est dit au lecteur d'ecran. Un lien sans fleche
+  /// montre l'anneau au meme endroit, apres le libelle.
+  final bool enCours;
+
+  /// La cle de l'anneau d'attente, pour les tests ([enCours]).
+  static const Key cleAttente = ValueKey<String>('lien-fleche-attente');
 
   /// Le noeud de focus du lien, pour y ramener le focus quand c'est lui qui
   /// manque (BOUTONS-GRISES-1 : « Choisissez d'abord la photo »). Par defaut,
@@ -131,7 +145,8 @@ class LienFleche extends StatelessWidget {
     final Color? couleurIcone = encreLien(const TextStyle()).color;
 
     return Pressable.selon(
-      onPress: onPress,
+      // H11-SUITE : en attente, le lien ne se presse plus.
+      onPress: enCours ? null : onPress,
       libelleSemantique: libelleSemantique ?? libelle,
       lien: annonceLien,
       focusNode: focusNode,
@@ -143,23 +158,26 @@ class LienFleche extends StatelessWidget {
             ? const EdgeInsetsDirectional.only(end: AppSpacing.xs)
             : const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         // Le libelle est deja porte par `Pressable` : le texte visible est
-        // retire de l'arbre semantique pour ne pas etre lu deux fois.
-        child: ExcludeSemantics(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            // K-54 : sous la cible minimale de 48, le contenu reste au centre.
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              if (icone != null) ...<Widget>[
-                IconTheme(
+        // retire de l'arbre semantique pour ne pas etre lu deux fois. Seule
+        // l'attente (H11-SUITE) y reste : « Chargement » est dit.
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          // K-54 : sous la cible minimale de 48, le contenu reste au centre.
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            if (icone != null) ...<Widget>[
+              ExcludeSemantics(
+                child: IconTheme(
                   data: IconThemeData(color: couleurIcone, size: AppSpacing.lg),
                   child: Icon(icone!.repos),
                 ),
-                Ecart.hXs,
-              ],
-              // COUPE-MOTS-1 : le libelle passe a la ligne entre les mots,
-              // jamais dans un mot (« Ecrire a l'admini / stration » a 200 %).
-              Flexible(
+              ),
+              Ecart.hXs,
+            ],
+            // COUPE-MOTS-1 : le libelle passe a la ligne entre les mots,
+            // jamais dans un mot (« Ecrire a l'admini / stration » a 200 %).
+            Flexible(
+              child: ExcludeSemantics(
                 child: TexteSansCoupure(
                   libelle,
                   textAlign: alignerEnFin ? TextAlign.end : null,
@@ -170,15 +188,24 @@ class LienFleche extends StatelessWidget {
                   ),
                 ),
               ),
-              if (fleche) ...<Widget>[
-                Ecart.hXs,
-                IconTheme(
+            ),
+            if (enCours) ...<Widget>[
+              Ecart.hXs,
+              SizedBox.square(
+                key: LienFleche.cleAttente,
+                dimension: tailleIcone,
+                child: AttenteVivante(encre: couleurIcone, taille: tailleIcone),
+              ),
+            ] else if (fleche) ...<Widget>[
+              Ecart.hXs,
+              ExcludeSemantics(
+                child: IconTheme(
                   data: IconThemeData(color: couleurIcone, size: tailleIcone),
                   child: Icon(AppIcons.flecheAction.repos),
                 ),
-              ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );

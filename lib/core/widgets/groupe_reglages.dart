@@ -47,8 +47,11 @@ class LigneRubrique {
   /// 18/12/2026 : « les etats de chargement partout, il faut les ajouter »).
   /// L'anneau d'attente partage (`AttenteVivante`, celui d'`ActionPrincipale`)
   /// prend la place du chevron, a la meme taille : rien ne bouge ; la ligne
-  /// ne se presse plus, un second appui ne relance rien. Sans effet sur une
-  /// ligne a [controle], qui porte sa propre attente.
+  /// ne se presse plus, un second appui ne relance rien. Sur une ligne a
+  /// [controle] (l'interrupteur d'un reglage SENSIBLE, qui attend le serveur
+  /// au lieu d'etre pose d'avance : H11-SUITE), l'anneau se pose devant le
+  /// controle, qui garde la valeur relue ; l'ecran rend le controle inactif
+  /// pendant l'attente.
   final bool enCours;
 
   /// La cle de la ligne rendue, pour qu'un test ou le robot la retrouve
@@ -296,7 +299,24 @@ class _Ligne extends StatelessWidget {
                             sens: Directionality.of(context),
                             children: <Widget>[
                               _textes(palette, textes),
-                              ligne.controle!,
+                              if (ligne.enCours)
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    SizedBox.square(
+                                      dimension: AppSpacing.xl,
+                                      child: AttenteVivante(
+                                        encre: palette.inkAccent
+                                            .applyTo(const TextStyle())
+                                            .color,
+                                      ),
+                                    ),
+                                    Ecart.hSm,
+                                    ligne.controle!,
+                                  ],
+                                )
+                              else
+                                ligne.controle!,
                             ],
                           )
                         // Sans marque, aucune mesure : la ligne reste compatible

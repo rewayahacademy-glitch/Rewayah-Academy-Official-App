@@ -185,10 +185,13 @@ class _LienMaPhotoState extends ConsumerState<LienMaPhoto> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (!horsLigne && etat.etape != EtapeMaPhoto.envoi) ...<Widget>[
+          if (!horsLigne) ...<Widget>[
+            // H11-SUITE : pendant l'envoi, le lien reste a sa place et montre
+            // l'anneau a la place de sa fleche ; il ne se presse plus.
             LienFleche(
               key: LienMaPhoto.choisirKey,
               libelle: t.ficheEleve.informations.choisir,
+              enCours: etat.etape == EtapeMaPhoto.envoi,
               onPress: () => _envoi.choisir(ref, moi),
             ),
             if (etat.etape != EtapeMaPhoto.repos || etat.refus != null)
