@@ -66,6 +66,7 @@ import '../acces_finance/carte_acces_finance.dart';
 import '../classe_tuteur/rejoindre_avec_eleve.dart';
 import '../foyer/foyer_second_adulte.dart';
 import '../foyer/invitation_conjoint.dart' show invitationRecueProvider;
+import '../installer/installer_page.dart' show LienInstallerApplication;
 import '../suivi_foyer/bloc_compte_rendu.dart' show compteRenduFamilleProvider;
 import 'ancre_horloge_serveur.dart';
 import 'bandeau_blocage.dart';
@@ -657,6 +658,12 @@ class _CorpsAccueilA extends ConsumerWidget {
     // 432 (train du 11/11, choix du garde-cap) : le lien discret « Utiliser
     // un autre appareil » reste fixe avec la rangee, juste apres
     // lienEspaceEleve ; seul le contenu du profil change.
+    // H14-C (directeur, 18/12/2026 : « sans oublier les élèves/famille ») :
+    // « Installer l'application sur ce téléphone », fixe avec la rangée comme
+    // « Utiliser un autre appareil », rendu seulement sur un téléphone où
+    // l'application n'est pas installée. Comme lui, il s'efface devant
+    // « Rejoindre » ou une alerte, qui restent en tête (lu a l'appel).
+    bool lienInstaller = true;
     Widget contenuProfil(
       Widget rangee,
       List<Widget> contenu, {
@@ -668,6 +675,7 @@ class _CorpsAccueilA extends ConsumerWidget {
         rangee,
         ?lienEspaceEleve,
         ?autreAppareil,
+        if (lienInstaller) const LienInstallerApplication(),
         FonduContenuProfil(
           profilId: eleveId,
           child: Column(
@@ -1017,6 +1025,7 @@ class _CorpsAccueilA extends ConsumerWidget {
       nature: lumierePourFamille(signaux, MotifFamille.cahier),
       child: AppCard(marge: marge, child: derniereSeance),
     );
+    lienInstaller = bandeau == null;
     return contenuProfil(selecteurAvec(horlogeClasse), <Widget>[
       Ecart.vXl,
       LayoutBuilder(

@@ -2379,6 +2379,8 @@ class _Traductions$installer$ar extends Traductions$installer$fr {
 	@override String get installee => 'تم: رواية على شاشتك الرئيسية. افتحها من أيقونتها.';
 	@override String get refusee => 'لم يتم التثبيت. يمكنك إعادته في أي وقت من قائمة متصفحك: «تثبيت التطبيق».';
 	@override String get ouverte => 'رواية مثبّتة على هذا الهاتف: أنت داخل التطبيق.';
+	@override String get lien => 'ثبّت التطبيق على هذا الهاتف';
+	@override String get lienTablette => 'ثبّت التطبيق على هذا الجهاز اللوحي';
 	@override late final _Traductions$installer$ios$ar ios = _Traductions$installer$ios$ar._(_root);
 	@override late final _Traductions$installer$iosAutre$ar iosAutre = _Traductions$installer$iosAutre$ar._(_root);
 	@override late final _Traductions$installer$menu$ar menu = _Traductions$installer$menu$ar._(_root);
@@ -53650,14 +53652,16 @@ extension on TraductionsAr {
 			'installer.installee' => 'تم: رواية على شاشتك الرئيسية. افتحها من أيقونتها.',
 			'installer.refusee' => 'لم يتم التثبيت. يمكنك إعادته في أي وقت من قائمة متصفحك: «تثبيت التطبيق».',
 			'installer.ouverte' => 'رواية مثبّتة على هذا الهاتف: أنت داخل التطبيق.',
+			'installer.lien' => 'ثبّت التطبيق على هذا الهاتف',
+			'installer.lienTablette' => 'ثبّت التطبيق على هذا الجهاز اللوحي',
 			'installer.ios.phrase' => 'على iPhone وiPad، تُضاف رواية من Safari في أربع خطوات.',
 			'installer.ios.etape1' => '1. المس «مشاركة»',
 			'installer.ios.etape1Detail' => 'المربع مع سهم إلى الأعلى، أسفل الشاشة. في iPhone حديث، تجده في قائمة النقاط الثلاث بجانب العنوان.',
 			'installer.ios.etape2' => '2. المس «إضافة إلى الشاشة الرئيسية»',
-			'installer.ios.etape2Detail' => 'مرّر القائمة إلى الأسفل إن لم تجده.',
-			'installer.ios.etape3' => '3. المس «إضافة»',
 			_ => null,
 		} ?? switch (path) {
+			'installer.ios.etape2Detail' => 'مرّر القائمة إلى الأسفل إن لم تجده.',
+			'installer.ios.etape3' => '3. المس «إضافة»',
 			'installer.ios.etape3Detail' => 'أعلى الشاشة. إن ظهر مفتاح يقترح فتحه كتطبيق ويب، اتركه مفعّلًا.',
 			'installer.ios.etape4' => '4. افتح رواية من أيقونتها',
 			'installer.ios.etape4Detail' => 'سجّل الدخول مرة واحدة: على iPhone لا يحتفظ التطبيق المثبّت بتسجيل دخولك في Safari. سيقترح عليك بعد ذلك تلقي الإشعارات.',
@@ -54170,10 +54174,10 @@ extension on TraductionsAr {
 			'motifs.cloreSurcharge.termine' => 'انتهاء الحاجة المؤقتة',
 			'motifs.cloreSurcharge.famille' => 'طلب الأسرة',
 			'motifs.cloreSurcharge.changement' => 'تغيير الفصل أو المعلّم',
-			'motifs.cloreSurcharge.parErreur' => 'قاعدة وُضعت بالخطأ',
-			'motifs.annulationEvaluation.absenceEleve' => 'غياب الطالب',
 			_ => null,
 		} ?? switch (path) {
+			'motifs.cloreSurcharge.parErreur' => 'قاعدة وُضعت بالخطأ',
+			'motifs.annulationEvaluation.absenceEleve' => 'غياب الطالب',
 			'motifs.annulationEvaluation.absenceEnseignant' => 'غياب المعلّم',
 			'motifs.annulationEvaluation.pasPret' => 'الطالب غير جاهز بعد',
 			'motifs.annulationEvaluation.report' => 'التأجيل إلى تاريخ آخر',
@@ -54686,10 +54690,10 @@ extension on TraductionsAr {
 			'whatsapp.modeles.raisons.sansPremiereSeance' => 'لا حصة مقرّرة.',
 			'whatsapp.modeles.raisons.sansAbsence' => 'لا غياب مسجّل في آخر 30 يومًا.',
 			'whatsapp.modeles.raisons.paiementAJour' => 'لا دفع منتظر.',
-			'whatsapp.modeles.raisons.dejaSuspendu' => 'الوصول معلّق بالفعل.',
-			'whatsapp.modeles.raisons.paiementEnAttente' => 'دفعٌ في انتظار التأكيد.',
 			_ => null,
 		} ?? switch (path) {
+			'whatsapp.modeles.raisons.dejaSuspendu' => 'الوصول معلّق بالفعل.',
+			'whatsapp.modeles.raisons.paiementEnAttente' => 'دفعٌ في انتظار التأكيد.',
 			'whatsapp.modeles.raisons.sansJourSuspension' => 'لا يوم تعليق في السياسة المعمول بها.',
 			'whatsapp.modeles.raisons.suspensionPassee' => 'مضى يوم التعليق.',
 			'whatsapp.modeles.raisons.pasSuspendu' => 'الوصول غير معلّق.',
@@ -55202,10 +55206,10 @@ extension on TraductionsAr {
 			'ge.codes.motif_requis' => 'السبب مطلوب، من 3 إلى 500 حرف.',
 			'ge.codes.cle_deja_utilisee' => 'سبق استعمال هذا الإجراء لأمر آخر. أعد فتح الصفحة وابدأ من جديد.',
 			'ge.codes.introuvable' => 'هذا العنصر لم يعد موجودًا أو ليس من النوع المطلوب.',
-			'ge.codes.etat_incompatible' => 'هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.',
-			'ge.codes.parametre_invalide' => 'هناك قيمة غير مقبولة. راجع ما أدخلته.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.etat_incompatible' => 'هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.',
+			'ge.codes.parametre_invalide' => 'هناك قيمة غير مقبولة. راجع ما أدخلته.',
 			'ge.codes.nom_enfant_requis' => 'اسم عائلة الطفل مطلوب: اسأل العائلة عنه، فهو ليس اسم صاحب الحساب افتراضيًا.',
 			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. الباقون ينتظرون صفًا.',
 			'ge.codes.fait_partiel_groupe' => ({required Object places, required Object refuses}) => 'تم الوضع جزئيًا. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. اقرأ السبب في كل سطر.',
@@ -55718,10 +55722,10 @@ extension on TraductionsAr {
 			'ge.eleves.signal.paiementRetard' => 'دفع متأخر',
 			'ge.eleves.signal.photoManquante' => 'الصورة ناقصة',
 			'ge.eleves.signal.dossierIncomplet' => 'الملف ناقص',
-			'ge.eleves.signal.signalementOuvert' => 'بلاغ مفتوح',
-			'ge.eleves.signal.demandeFamille' => 'طلب من العائلة',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.signal.signalementOuvert' => 'بلاغ مفتوح',
+			'ge.eleves.signal.demandeFamille' => 'طلب من العائلة',
 			'ge.eleves.signal.departPrevu' => 'مغادرة مقررة',
 			'ge.eleves.signal.accesEchu' => 'انتهى الوصول',
 			'ge.eleves.signal.inconnu' => 'للتحقق',
@@ -56234,10 +56238,10 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.vue.vide' => 'لا اسم يحتاج إلى مراجعة.',
 			'nomsDoubles.verif.vue.videDetail' => 'روجعت كل الأسماء. ستظهر هنا الأسماء القادمة.',
 			'nomsDoubles.verif.vue.erreur' => 'تعذّرت قراءة قائمة الأسماء التي تحتاج إلى مراجعة. أعيدوا المحاولة.',
-			'nomsDoubles.verif.vue.colPersonne' => 'الشخص',
-			'nomsDoubles.verif.vue.colRole' => 'الصفة',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.verif.vue.colPersonne' => 'الشخص',
+			'nomsDoubles.verif.vue.colRole' => 'الصفة',
 			'nomsDoubles.verif.vue.colMotif' => 'السبب',
 			'nomsDoubles.verif.vue.identiteMasquee' => 'الهوية مخفية',
 			'nomsDoubles.verif.dossier.titre' => 'اسم يحتاج إلى مراجعة',
@@ -56750,10 +56754,10 @@ extension on TraductionsAr {
 			'avantSalle.introEncadrement' => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك مع الصف: لا أحد يراك ولا يسمعك.',
 			'avantSalle.conseilsEncadrement.ecouteurs' => 'بالسماعات لا يسمع الصف أي صدى.',
 			'avantSalle.conseilsEncadrement.lumiere' => 'اجعل الضوء أمامك لا خلفك: فيرى الصف وجهك.',
-			'avantSalle.retour' => 'رجوع',
-			'avantSalle.ouvreA' => ({required Object heure}) => 'تُفتح القاعة في ⁨${heure}⁩',
 			_ => null,
 		} ?? switch (path) {
+			'avantSalle.retour' => 'رجوع',
+			'avantSalle.ouvreA' => ({required Object heure}) => 'تُفتح القاعة في ⁨${heure}⁩',
 			'avantSalle.dansUneMinute' => 'بعد أقل من دقيقة',
 			'avantSalle.dansMinutes' => ({required Object n}) => 'بعد ⁨${n}⁩ د',
 			'avantSalle.ouverte' => 'القاعة مفتوحة.',

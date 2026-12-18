@@ -2422,6 +2422,8 @@ class _Traductions$installer$en extends Traductions$installer$fr {
 	@override String get installee => 'Done: Rewayah is on your home screen. Open it from its icon.';
 	@override String get refusee => 'The app is not installed. You can do it at any time from your browser menu: "Install app".';
 	@override String get ouverte => 'Rewayah is installed on this phone: you are in the app.';
+	@override String get lien => 'Install the app on this phone';
+	@override String get lienTablette => 'Install the app on this tablet';
 	@override late final _Traductions$installer$ios$en ios = _Traductions$installer$ios$en._(_root);
 	@override late final _Traductions$installer$iosAutre$en iosAutre = _Traductions$installer$iosAutre$en._(_root);
 	@override late final _Traductions$installer$menu$en menu = _Traductions$installer$menu$en._(_root);
@@ -52542,6 +52544,8 @@ extension on TraductionsEn {
 			'installer.installee' => 'Done: Rewayah is on your home screen. Open it from its icon.',
 			'installer.refusee' => 'The app is not installed. You can do it at any time from your browser menu: "Install app".',
 			'installer.ouverte' => 'Rewayah is installed on this phone: you are in the app.',
+			'installer.lien' => 'Install the app on this phone',
+			'installer.lienTablette' => 'Install the app on this tablet',
 			'installer.ios.phrase' => 'On iPhone and iPad, Rewayah is added from Safari, in four steps.',
 			'installer.ios.etape1' => '1. Tap Share',
 			'installer.ios.etape1Detail' => 'The square with an arrow pointing up, at the bottom of the screen. On a recent iPhone, it is in the three-dot menu next to the address.',
@@ -52924,10 +52928,10 @@ extension on TraductionsEn {
 			'calendrier.dates.conflits.intro' => 'These sessions were set aside by the closure, but the teacher took another class at the same time. Free the teacher then try again, or confirm abandoning these sessions: they will never be restored. Times are Makkah time.',
 			'calendrier.dates.conflits.ligne' => ({required Object classe, required Object quand, required Object enseignant}) => '${classe}, ${quand}, ${enseignant}',
 			'calendrier.dates.conflits.autre' => ({required Object cours, required Object quand}) => 'Other class: ${cours}, ${quand}',
-			'calendrier.dates.conflits.autreSansNom' => ({required Object quand}) => 'Other class at the same time, ${quand}',
-			'calendrier.dates.conflits.abandonner' => ({required Object n}) => 'Remove the closure and abandon these sessions (${n})',
 			_ => null,
 		} ?? switch (path) {
+			'calendrier.dates.conflits.autreSansNom' => ({required Object quand}) => 'Other class at the same time, ${quand}',
+			'calendrier.dates.conflits.abandonner' => ({required Object n}) => 'Remove the closure and abandon these sessions (${n})',
 			'calendrier.dates.refus.fermetureTropLongue' => 'This closure is longer than the maximum allowed (Ramadan: 20 days, Eid al-Adha: 10 days). Shorten it.',
 			'calendrier.dates.refus.fermetureCommencee' => 'This closure has already started or is past: it can no longer be removed, shortened or moved. You can only extend it.',
 			'calendrier.dates.refus.fermeturePassee' => 'This closure starts before today: it cannot be published. Choose a date from today.',
@@ -53440,10 +53444,10 @@ extension on TraductionsEn {
 			'whatsapp.modeles.raisons.sansPremiereSeance' => 'No session scheduled.',
 			'whatsapp.modeles.raisons.sansAbsence' => 'No absence recorded in the last 30 days.',
 			'whatsapp.modeles.raisons.paiementAJour' => 'No payment due.',
-			'whatsapp.modeles.raisons.dejaSuspendu' => 'Access is already suspended.',
-			'whatsapp.modeles.raisons.paiementEnAttente' => 'A payment is awaiting confirmation.',
 			_ => null,
 		} ?? switch (path) {
+			'whatsapp.modeles.raisons.dejaSuspendu' => 'Access is already suspended.',
+			'whatsapp.modeles.raisons.paiementEnAttente' => 'A payment is awaiting confirmation.',
 			'whatsapp.modeles.raisons.sansJourSuspension' => 'The current policy has no suspension day.',
 			'whatsapp.modeles.raisons.suspensionPassee' => 'The suspension day has passed.',
 			'whatsapp.modeles.raisons.pasSuspendu' => 'Access is not suspended.',
@@ -53956,10 +53960,10 @@ extension on TraductionsEn {
 			'ge.codes.motif_requis' => 'A reason of 3 to 500 characters is required.',
 			'ge.codes.cle_deja_utilisee' => 'This action was already used for something else. Reopen the page and start again.',
 			'ge.codes.introuvable' => 'This item no longer exists or is not the right kind.',
-			'ge.codes.etat_incompatible' => 'This action does not apply in the current state. Reopen the page to see it.',
-			'ge.codes.parametre_invalide' => 'A value is not accepted. Check what you entered.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.etat_incompatible' => 'This action does not apply in the current state. Reopen the page to see it.',
+			'ge.codes.parametre_invalide' => 'A value is not accepted. Check what you entered.',
 			'ge.codes.nom_enfant_requis' => 'The child\'s family name is required: ask the family, it is never the account holder\'s by default.',
 			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'The request is accepted. Placed: ${places}. Refused: ${refuses}. The others are waiting for a class.',
 			'ge.codes.fait_partiel_groupe' => ({required Object places, required Object refuses}) => 'Placement partly done. Placed: ${places}. Refused: ${refuses}. Read the reason on each line.',
@@ -54472,10 +54476,10 @@ extension on TraductionsEn {
 			'ge.eleves.signal.paiementRetard' => 'Payment late',
 			'ge.eleves.signal.photoManquante' => 'Photo missing',
 			'ge.eleves.signal.dossierIncomplet' => 'File incomplete',
-			'ge.eleves.signal.signalementOuvert' => 'Open report',
-			'ge.eleves.signal.demandeFamille' => 'Family request',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.signal.signalementOuvert' => 'Open report',
+			'ge.eleves.signal.demandeFamille' => 'Family request',
 			'ge.eleves.signal.departPrevu' => 'Leaving soon',
 			'ge.eleves.signal.accesEchu' => 'Access expired',
 			'ge.eleves.signal.inconnu' => 'To check',
@@ -54988,10 +54992,10 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.vue.vide' => 'No name to check.',
 			'nomsDoubles.verif.vue.videDetail' => 'Every name has been checked. The next ones will appear here.',
 			'nomsDoubles.verif.vue.erreur' => 'The list of names to check could not be read. Try again.',
-			'nomsDoubles.verif.vue.colPersonne' => 'Person',
-			'nomsDoubles.verif.vue.colRole' => 'Role',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.verif.vue.colPersonne' => 'Person',
+			'nomsDoubles.verif.vue.colRole' => 'Role',
 			'nomsDoubles.verif.vue.colMotif' => 'Why',
 			'nomsDoubles.verif.vue.identiteMasquee' => 'Identity hidden',
 			'nomsDoubles.verif.dossier.titre' => 'Name to check',
@@ -55504,10 +55508,10 @@ extension on TraductionsEn {
 			'avantSalle.introEncadrement' => 'You can already test your camera and microphone. Nothing is shared with the class: no one sees or hears you.',
 			'avantSalle.conseilsEncadrement.ecouteurs' => 'With headphones, the class hears no echo.',
 			'avantSalle.conseilsEncadrement.lumiere' => 'Put the light in front of you, not behind: the class sees your face.',
-			'avantSalle.retour' => 'Back',
-			'avantSalle.ouvreA' => ({required Object heure}) => 'The room opens at ${heure}',
 			_ => null,
 		} ?? switch (path) {
+			'avantSalle.retour' => 'Back',
+			'avantSalle.ouvreA' => ({required Object heure}) => 'The room opens at ${heure}',
 			'avantSalle.dansUneMinute' => 'In less than a minute',
 			'avantSalle.dansMinutes' => ({required Object n}) => 'In ${n} min',
 			'avantSalle.ouverte' => 'The room is open.',

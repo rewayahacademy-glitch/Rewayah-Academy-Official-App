@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/communications/ma_candidature_fil.dart';
 import 'package:rewayah_academy/core/dossier/service_dossier.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/push/port_push.dart' show EtatInstallation;
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/controle_segmente.dart';
@@ -46,12 +47,15 @@ import 'package:rewayah_academy/features/com_messages/entree_messages_contexte.d
 import 'package:rewayah_academy/features/com_messages/fil_en_place.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
 import 'package:rewayah_academy/features/dossier/attente_page.dart';
+import 'package:rewayah_academy/features/installer/installer_page.dart'
+    show LienInstallerApplication;
 
 import '../../capture/outil_capture.dart';
 import '../../fixtures/candidature/faux_ma_candidature.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
 import '../com_messages/support_messages.dart';
+import '../installer/fausse_installation.dart';
 import 'hote_candidature.dart';
 
 Finder _texte(String t) => find.text(t);
@@ -258,6 +262,9 @@ Future<FauxServiceDossier> _accueil(
   int nonLus = 2,
   bool lectureRemetAZero = false,
   bool? guideLu,
+  // H14-C : l'appareil simule (par defaut, celui des tests : rien a
+  // installer, aucun lien).
+  List<Override> surchargesEnPlus = const <Override>[],
 }) async {
   final FauxServiceDossier dossier = FauxServiceDossier()
     ..etatRendu = etatCandidat(
@@ -295,6 +302,7 @@ Future<FauxServiceDossier> _accueil(
           Routes.attenteCadre,
           Routes.attenteCandidature,
           Routes.attenteEntretien,
+          Routes.installer,
         ])
           GoRoute(
             path: chemin,
@@ -377,6 +385,7 @@ Future<FauxServiceDossier> _accueil(
           capaciteEcrireOuverteTest,
           baseLocaleEnMemoire(),
         ],
+        ...surchargesEnPlus,
       ],
     ),
   );
@@ -1125,6 +1134,74 @@ void main() {
       await _accueil(tester, candidatureAFaire(), accordsFaits: false);
       await tester.pump(const Duration(seconds: 2));
       expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+  });
+
+  // H14-C (directeur, 18/12/2026 : « un lien de téléchargement de l'app là où
+  // c'est visible surtout pour les candidats ») : une ligne discrete sous ce
+  // qu'il y a a faire, cachee en mode application et sur ordinateur.
+  group('H14-C : le lien d installation dans le dossier', () {
+    testWidgets('iPhone dans Safari : la ligne sous « a faire », avant les '
+        'lignes du dossier ; elle mene a /installer', (
+      WidgetTester tester,
+    ) async {
+      await _accueil(
+        tester,
+        candidatureAFaire(),
+        surchargesEnPlus: <Override>[appareil()],
+      );
+      final Finder lien = find.byKey(LienInstallerApplication.cle);
+      expect(lien, findsOneWidget);
+      expect(_texte(t.installer.lien), findsOneWidget);
+      expect(
+        tester.getTopLeft(lien).dy,
+        greaterThan(
+          tester.getBottomLeft(find.byKey(OngletDossier.cleAFaire)).dy,
+        ),
+      );
+      expect(
+        tester.getTopLeft(lien).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(OngletDossier.cleLigne('piece'))).dy,
+        ),
+      );
+      await _toucher(tester, lien);
+      expect(_texte('PAGE ${Routes.installer}'), findsOneWidget);
+    });
+
+    testWidgets('ouverte depuis l ecran d accueil, ou sur ordinateur : rien', (
+      WidgetTester tester,
+    ) async {
+      await _accueil(
+        tester,
+        candidatureAFaire(),
+        surchargesEnPlus: <Override>[appareil(lu: EtatInstallation.ouverte)],
+      );
+      expect(find.byKey(OngletDossier.cleAFaire), findsOneWidget);
+      expect(find.byKey(LienInstallerApplication.cle), findsNothing);
+      await _accueil(
+        tester,
+        candidatureAFaire(),
+        taille: const Size(1440, 900),
+        surchargesEnPlus: <Override>[
+          appareil(lu: EtatInstallation.proposable, mobile: false),
+        ],
+      );
+      expect(find.byKey(OngletDossier.cleAFaire), findsOneWidget);
+      expect(find.byKey(LienInstallerApplication.cle), findsNothing);
+    });
+
+    testWidgets('candidature retiree : rien (sa reprise passe d abord)', (
+      WidgetTester tester,
+    ) async {
+      await _accueil(
+        tester,
+        _retiree,
+        reprise: _Reprise(_enCours),
+        surchargesEnPlus: <Override>[appareil()],
+      );
+      expect(find.byType(CarteReprise), findsOneWidget);
+      expect(find.byKey(LienInstallerApplication.cle), findsNothing);
     });
   });
 
@@ -1945,6 +2022,80 @@ void main() {
         ),
       );
       await capturerVue(tester, '$d/retrait-6-delai-passe');
+    });
+  }, skip: sautSansCapture);
+
+  // H14-C, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/h14-liens
+  // flutter test --no-pub test/features/candidature/accueil_candidat_test.dart
+  //   --plain-name 'captures H14-C'
+  group('captures H14-C', () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+
+    for (final (AppLocale langue, String l) in <(AppLocale, String)>[
+      (AppLocale.fr, 'fr'),
+      (AppLocale.ar, 'ar'),
+    ]) {
+      testWidgets('candidat 390 iPhone $l', (WidgetTester tester) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        await _accueil(
+          tester,
+          candidatureAFaire(),
+          direction: langue == AppLocale.ar ? TextDirection.rtl : null,
+          avecAvis: true,
+          avecMessagerie: true,
+          reprise: _Reprise(_enCours),
+          surchargesEnPlus: <Override>[appareil()],
+        );
+        await capturerVue(tester, '01-candidat-390-iphone-$l');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    testWidgets('candidat 390 dans l application', (WidgetTester tester) async {
+      await _accueil(
+        tester,
+        candidatureAFaire(),
+        avecAvis: true,
+        avecMessagerie: true,
+        reprise: _Reprise(_enCours),
+        surchargesEnPlus: <Override>[appareil(lu: EtatInstallation.ouverte)],
+      );
+      await capturerVue(tester, '02-candidat-390-application');
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('candidat 1440 ordinateur', (WidgetTester tester) async {
+      await _accueil(
+        tester,
+        candidatureAFaire(),
+        taille: const Size(1440, 900),
+        avecAvis: true,
+        avecMessagerie: true,
+        reprise: _Reprise(_enCours),
+        surchargesEnPlus: <Override>[
+          appareil(lu: EtatInstallation.proposable, mobile: false),
+        ],
+      );
+      await capturerVue(tester, '02-candidat-1440-ordinateur');
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    // 1280 : un iPad a l'horizontale (Safari) ; un ordinateur de cette largeur
+    // ne montre rien, comme a 1440.
+    testWidgets('candidat 1280 iPad', (WidgetTester tester) async {
+      await _accueil(
+        tester,
+        candidatureAFaire(),
+        taille: const Size(1280, 900),
+        avecAvis: true,
+        avecMessagerie: true,
+        reprise: _Reprise(_enCours),
+        surchargesEnPlus: <Override>[appareil()],
+      );
+      expect(find.byKey(LienInstallerApplication.cle), findsOneWidget);
+      await capturerVue(tester, '02-candidat-1280-ipad');
+      await tester.pumpWidget(const SizedBox());
     });
   }, skip: sautSansCapture);
 }

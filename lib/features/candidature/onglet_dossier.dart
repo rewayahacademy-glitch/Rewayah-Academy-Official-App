@@ -39,6 +39,7 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/texte_tout_lire.dart';
 import '../com_annonces/port_annonces_direction.dart';
+import '../installer/installer_page.dart' show LienInstallerApplication;
 import 'carte_entretien_proche.dart';
 import 'carte_guide_candidat.dart';
 import 'carte_reprise.dart';
@@ -259,6 +260,11 @@ class OngletDossier extends ConsumerWidget {
               ),
             ),
           ],
+          // H14-C (directeur, 18/12/2026 : « un lien de téléchargement de
+          // l'app là où c'est visible surtout pour les candidats ») : une
+          // ligne discrète sous ce qu'il y a à faire, rendue seulement sur
+          // un téléphone où l'application n'est pas encore installée.
+          const LienInstallerApplication(ecartAvant: Ecart.vSm),
         ],
         if (lu.lignes.isNotEmpty) ...<Widget>[
           Ecart.vXl,

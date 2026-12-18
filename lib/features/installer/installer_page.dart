@@ -35,6 +35,7 @@ import '../../core/push/port_push.dart';
 import '../../core/push/reglages_push.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -473,6 +474,79 @@ class _EtapeNotifications extends ConsumerWidget {
           Ecart.vLg,
         ],
         versEspace,
+      ],
+    );
+  }
+}
+
+/// H14-C (pilote, 18/12/2026 : « une ligne discrète, jamais un bandeau de
+/// couleur sur un côté, cachée en mode application ») : le lien « Installer
+/// l'application sur ce téléphone », posé là où chacun revient le plus
+/// souvent (dossier du candidat, accueil de la famille et de l'élève adulte,
+/// journée de l'enseignant). Il mène à `/installer`, qui dit le pourquoi et
+/// les gestes de cet appareil.
+///
+/// Rendu seulement sur un téléphone ou une tablette, quand l'application n'y
+/// est pas encore installée ; rien sur ordinateur, rien dans l'application
+/// ouverte depuis l'écran d'accueil, rien tant que l'appareil n'est pas lu
+/// ou si sa lecture échoue (aucun lien qui mènerait à rien d'utile).
+class LienInstallerApplication extends ConsumerWidget {
+  /// Crée le lien. [ecartAvant] et [ecartApres] : l'espace autour, rendu
+  /// seulement avec le lien.
+  const LienInstallerApplication({this.ecartAvant, this.ecartApres, super.key});
+
+  /// L'espace au-dessus du lien, s'il est rendu.
+  final Widget? ecartAvant;
+
+  /// L'espace au-dessous du lien, s'il est rendu.
+  final Widget? ecartApres;
+
+  /// La clé du lien.
+  static const Key cle = ValueKey<String>('installer-lien');
+
+  /// Vrai : le lien a sa place sur cet appareil, dans cet état.
+  static bool aSaPlace(EtatInstallation? etat, {required bool mobile}) =>
+      mobile &&
+      switch (etat) {
+        EtatInstallation.proposable ||
+        EtatInstallation.iosSafari ||
+        EtatInstallation.iosAutre ||
+        EtatInstallation.autre => true,
+        EtatInstallation.ouverte ||
+        EtatInstallation.installee ||
+        EtatInstallation.sansObjet ||
+        null => false,
+      };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool mobile = ref.watch(installationProvider).mobile;
+    if (!mobile) return const SizedBox.shrink();
+    final EtatInstallation? etat = ref.watch(etatInstallationProvider).value;
+    if (!aSaPlace(etat, mobile: mobile)) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        ?ecartAvant,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: LienFleche(
+            key: cle,
+            icone: AppIcons.telecharger,
+            // Une tablette (le cote court de l'ecran atteint le seuil de la
+            // tablette, `AppGabarit`) n'est pas un telephone.
+            libelle:
+                MediaQuery.sizeOf(context).shortestSide >=
+                    AppGabarit.seuilTablette
+                ? t.installer.lienTablette
+                : t.installer.lien,
+            alignerEnDebut: true,
+            onPress: () =>
+                unawaited(GoRouter.of(context).push<void>(Routes.installer)),
+          ),
+        ),
+        ?ecartApres,
       ],
     );
   }
