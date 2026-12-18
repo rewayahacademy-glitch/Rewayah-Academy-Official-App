@@ -220,6 +220,9 @@ const List<String> clesRegles = <String>[
   // existante `session_paid_minimum_minutes`. Un serveur d'avant H13 ne rend
   // pas les trois autres.
   ...clesPaieDurees,
+  // H13 (PR 2, migration 20261218600100) : le delai pour contester la paie
+  // d'une seance. Un serveur d'avant ne le rend pas.
+  clePaieContestationJours,
   // PAUSE-SERVEUR (directeur, 12/11/2026) : la pause est un reglage, le
   // rappel apres un Non est reglable par la direction.
   ...clesPause,
@@ -330,6 +333,15 @@ const List<String> clesPaieDurees = <String>[
   clePaiePresenceEleve,
   clePaieClasseVide,
 ];
+
+/// H13 (PR 2) : le nombre de jours, apres la fin du mois de paie d'une
+/// seance, pendant lesquels l'enseignant peut contester sa paie (30 au
+/// depart, decision du 03/12/2026 point 7 ; de 1 a 365, verifie par le
+/// declencheur `app_config_paie_reglages_h13`).
+const String clePaieContestationJours = 'paie.contestation_jours';
+
+/// Les bornes du delai de contestation (declencheur serveur).
+const ({int min, int max}) bornesPaieContestationJours = (min: 1, max: 365);
 
 /// La devise de reference de l'academie (`app_config`), pour dire un montant
 /// de reglage en unite de la devise.

@@ -15,6 +15,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../capacites/port_examens_paie.dart' show ExamenLigneReleve;
 import '../finance/montant.dart';
 import 'statuts_comptable.dart';
 
@@ -312,6 +313,7 @@ class LigneCalcul {
     this.date,
     this.route,
     this.correction,
+    this.examen,
   });
 
   /// L'identifiant de la ligne (pour « Signaler un ecart »).
@@ -341,6 +343,11 @@ class LigneCalcul {
   /// La correction de paie de la seance (PAIE-SUITE, 11/12/2026), quand le
   /// serveur en a ecrit une : le [montant] est deja le nouveau.
   final CorrectionPaie? correction;
+
+  /// H13 (18/12/2026) : pour un cours du releve d'un enseignant, si la
+  /// direction peut retenir sa paie et ou en sont ses examens ; `null`
+  /// ailleurs, ou pour un serveur d'avant le lot.
+  final ExamenLigneReleve? examen;
 }
 
 /// Une correction de paie d'une seance (PAIE-SUITE, migration
