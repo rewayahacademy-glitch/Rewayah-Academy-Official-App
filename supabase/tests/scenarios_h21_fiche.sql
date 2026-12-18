@@ -7,8 +7,9 @@
 --   3. l'enseignant accepte lit SA fiche, jamais celle d'un autre ; un candidat et un enseignant desactive ne lisent
 --      pas la leur ;
 --   4. la bio : l'enseignant accepte l'ecrit ; un numero (chiffres arabes compris), un courriel, un lien sont refuses
---      avec le code RWBIO, et rien n'est ecrit ; un texte avec des nombres ordinaires passe ; un candidat et un compte
---      qui n'est pas enseignant sont refuses (42501) ; effacer la bio rend `bio_ecrite` faux.
+--      avec le code RWBIO, et rien n'est ecrit ; un texte avec des nombres ordinaires passe, un intervalle d'annees
+--      (« 1998-2005 », « de 2015 a 2020 ») et deux mots colles par un point (« p.ex. », « fin.et ») aussi ; un
+--      candidat et un compte qui n'est pas enseignant sont refuses (42501) ; effacer la bio rend `bio_ecrite` faux.
 begin;
 
 set local session_replication_role = replica;
@@ -230,7 +231,12 @@ begin
     'Mon site : www.exemple.org',
     'Voir https://exemple.net/coran',
     'Retrouvez-moi sur wa.me/moi',
-    'Ma page Exemple.com'
+    'Ma page Exemple.com',
+    -- Reprise du pilote (18/12) : les vrais liens et un vrai numero de 9 chiffres restent refuses.
+    'Ecrivez-moi sur wa.me/221771234567',
+    'www.exemple.com',
+    'exemple.com',
+    'Mon numero : 771234567'
   ] loop
     perform pg_temp.verifier(
       pg_temp.etat_appel(pg_catalog.format(
@@ -239,6 +245,19 @@ begin
   end loop;
   perform pg_temp.verifier(pg_temp.bio('a2100000-0000-0000-0000-000000000011') is null,
     'apres les refus, aucune bio n''est ecrite');
+
+  -- Reprise du pilote (18/12) : un intervalle d'annees n'est pas un numero, deux mots colles par un point ne sont
+  -- pas un lien ; chacune de ces bios est ecrite telle quelle.
+  foreach v_tel in array array[
+    'J''ai etudie a Dakar de 1998-2005.',
+    'J''ai enseigne de 2015 à 2020 a Conakry.',
+    'Ijaza obtenue en 2015/2020, p.ex. en lecture Hafs.',
+    'Je reprends la lecture a la fin.et je recommence.'
+  ] loop
+    perform public.regler_presentation_aux_familles(true, null, 'NG', v_tel);
+    perform pg_temp.verifier(pg_temp.bio('a2100000-0000-0000-0000-000000000011') = v_tel,
+      'bio acceptee attendue pour : ' || v_tel);
+  end loop;
 
   -- Une bio ordinaire, avec des nombres qui ne sont pas un numero.
   perform public.regler_presentation_aux_familles(true, null, 'NG',

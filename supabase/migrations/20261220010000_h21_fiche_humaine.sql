@@ -20,10 +20,17 @@
 --      Jamais : nom de famille, ville, age, telephone, courriel, disponibilites, classes souhaitees, date de debut,
 --      paie, versement, etat de la candidature, note de la direction (ni lus ni rendus ici).
 --   2. public.regler_presentation_aux_familles(boolean,text,text,text) : la bio est publique (n'importe quel lecteur
---      de la page la lit) ; elle est refusee, avec le code distinct RWBIO, si elle contient un numero de telephone
---      (7 chiffres ou plus, espaces, points, tirets et « + » compris, chiffres arabes compris), une adresse de
---      courriel ou un lien (http, www, un nom de domaine). Aucune relecture prealable par la direction : la bio est
---      montree telle qu'elle est ecrite (commentaire de la colonne). Le reste de la fonction ne change pas.
+--      de la page la lit) ; elle est refusee, avec le code distinct RWBIO, si elle contient :
+--      - un numero de telephone : 7 chiffres ou plus, espaces, points, tirets et « + » compris, chiffres arabes
+--        compris ; un intervalle d'annees (« 1998-2005 », « de 2015 a 2020 », « 2015/2020 ») n'en est pas un, il
+--        est retire avant le compte ; une annee seule reste permise ;
+--      - une adresse de courriel ;
+--      - un lien : « http:// », « https:// », « ftp:// », « www. », ou un mot suivi d'un point et d'une extension
+--        d'une liste fermee (com, org, net, fr, sa, sn, gn, ma, dz, tn, ml, ci, eg, uk, us, io, me, co, info, app,
+--        link, ly, gl, be, ch, ca), en minuscules ou en majuscules : « p.ex. » et « fin.et » passent,
+--        « wa.me/221... » et « exemple.com » sont refuses.
+--      Aucune relecture prealable par la direction : la bio est montree telle qu'elle est ecrite (commentaire de la
+--      colonne). Le reste de la fonction ne change pas.
 --
 -- Aucune suppression d'objet ni de ligne, aucune ecriture de donnees, aucune table, colonne ou fonction nouvelle.
 -- Rejouable une seule fois : le preflight controle l'empreinte md5(prosrc) des deux corps remplaces, relus en
@@ -139,6 +146,7 @@ DECLARE
   v_origine text := nullif(pg_catalog.btrim(p_pays_origine), '');
   v_residence text := nullif(pg_catalog.btrim(p_pays_residence), '');
   v_mot text := nullif(pg_catalog.btrim(p_mot), '');
+  v_sans_annees text;
 BEGIN
   IF NOT coalesce(public.app_account_valid() AND public.app_role() = 'teacher', false) THEN
     RAISE EXCEPTION 'reglage reserve a un enseignant actif' USING ERRCODE = '42501';
@@ -151,12 +159,23 @@ BEGIN
   END IF;
   -- H21 (18/12/2026) : la bio est publique ; elle ne porte ni numero de telephone (7 chiffres ou plus, separes ou
   -- non par des espaces, des points ou des tirets, « + » compris, chiffres arabes compris), ni adresse de courriel,
-  -- ni lien (http, www, un nom de domaine). Les familles ecrivent a l'enseignant dans l'application.
+  -- ni lien. Les familles ecrivent a l'enseignant dans l'application.
+  -- Un intervalle d'annees (19xx ou 20xx, un tiret, une barre, « a », « au » ou un espace, puis 19xx ou 20xx) n'est
+  -- pas un numero : il est retire avant le compte des chiffres. Une annee seule n'atteint jamais 7 chiffres.
+  v_sans_annees := pg_catalog.regexp_replace(coalesce(v_mot, ''),
+    '(^|[^0-9٠-٩۰-۹])(19|20)[0-9]{2}([[:space:]]*[-–—/][[:space:]]*|[[:space:]]+(à|a|au)[[:space:]]+|[[:space:]]+)'
+    '(19|20)[0-9]{2}(?![0-9٠-٩۰-۹])',
+    '\1 ', 'g');
+  -- Un lien : http, https, ftp, www, ou un mot suivi d'un point et d'une extension de la liste fermee, toute en
+  -- minuscules ou toute en majuscules (« p.ex. », « fin.et », « Coran.Me » ne sont pas des liens).
   IF v_mot IS NOT NULL AND (
-       v_mot ~ '\+?[0-9٠-٩۰-۹]([[:space:].\-]{0,2}[0-9٠-٩۰-۹]){6,}'
+       v_sans_annees ~ '\+?[0-9٠-٩۰-۹]([[:space:].\-]{0,2}[0-9٠-٩۰-۹]){6,}'
        OR v_mot ~ '[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+'
        OR v_mot ~* '(https?|ftp)://|www\.'
-       OR v_mot ~ '(^|[^A-Za-z0-9@._-])[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9-]+)*\.[a-z]{2,24}($|[^A-Za-z0-9])'
+       OR v_mot ~ ('(^|[^A-Za-z0-9@._-])[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9-]+)*\.'
+                   '(com|org|net|fr|sa|sn|gn|ma|dz|tn|ml|ci|eg|uk|us|io|me|co|info|app|link|ly|gl|be|ch|ca'
+                   '|COM|ORG|NET|FR|SA|SN|GN|MA|DZ|TN|ML|CI|EG|UK|US|IO|ME|CO|INFO|APP|LINK|LY|GL|BE|CH|CA)'
+                   '($|[^A-Za-z0-9])')
      ) THEN
     RAISE EXCEPTION 'bio : ni telephone, ni courriel, ni lien' USING ERRCODE = 'RWBIO';
   END IF;
@@ -194,7 +213,7 @@ BEGIN
   END IF;
   IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p
        WHERE p.oid = 'public.regler_presentation_aux_familles(boolean,text,text,text)'::pg_catalog.regprocedure)
-     IS DISTINCT FROM 'ae113a005855bbf88357dd5b8b968efa' THEN
+     IS DISTINCT FROM 'f81982dcdf56b020bf52875b585d7185' THEN
     RAISE EXCEPTION 'H21 : regler_presentation_aux_familles n''a pas l''empreinte attendue apres remplacement';
   END IF;
   FOREACH v_f IN ARRAY ARRAY['public.nos_enseignants_fiche(uuid)',

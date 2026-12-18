@@ -18,10 +18,11 @@ Migration `20261220010000_h21_fiche_humaine.sql` (0 DROP, 0 DELETE, 0 TRUNCATE),
 3. **« Lire la suite » sur une bio longue : non fait comme demandé.** Le brief demandait 4 lignes puis « Lire la
    suite ». Le seul composant partagé (`TexteToutLire`) montre 3 lignes puis « Tout lire ». Le changer touche
    `lib/core/widgets/`, hors de ma zone. La bio longue se replie donc à 3 lignes, avec « Tout lire ».
-4. **Le refus serveur a des faux positifs connus.** « 1998-2005 » est pris pour un numéro de téléphone. Deux mots
-   collés par un point sans espace (« p.ex. », « fin.et ») sont pris pour un site. L'enseignant lit alors la phrase
-   de refus et doit reformuler. Aucune vraie bio en production n'est touchée : une seule bio existe aujourd'hui,
-   65 caractères, sans chiffre, adresse ni lien (lu en lecture seule).
+4. **Le refus serveur est resserré (reprise du pilote du 18/12).** Une période d'années (« 1998-2005 », « de 2015 à
+   2020 », « 2015/2020 ») n'est plus prise pour un numéro de téléphone. Deux mots collés par un point (« p.ex. »,
+   « fin.et ») ne sont plus pris pour un site : seul un nom suivi d'une extension connue l'est. Un vrai numéro, un
+   courriel et un vrai lien restent refusés. Aucune vraie bio en production n'est touchée : une seule bio existe
+   aujourd'hui, 65 caractères, sans chiffre, adresse ni lien (lu en lecture seule).
 5. **La suite complète `flutter test` n'a pas été lancée.** Passées : `test/features/nos_enseignants/`,
    `test/features/attente_classe/`, `test/features/drapeaux_enseignants/`, `test/features/profil_enseignant/`,
    `test/features/profil_enseignant_test.dart`, `test/features/compte/` (deux fichiers touchant l'enseignant),
@@ -108,7 +109,7 @@ résidence et « Enregistrer » restent à leur place.
 ### Serveur
 
 Migration `supabase/migrations/20261220010000_h21_fiche_humaine.sql` (md5 du fichier :
-`87543e7b50176ed36002a8148caef030`). Relue en entière : **0 DROP, 0 DELETE, 0 TRUNCATE**, aucun BEGIN ni COMMIT
+`c9a374a3c3a35842dc5896af603dadde`). Relue en entière : **0 DROP, 0 DELETE, 0 TRUNCATE**, aucun BEGIN ni COMMIT
 seul, aucune donnée de personne écrite, aucun GRANT à `anon`. Elle commence par un contrôle des empreintes. Si une
 fonction a changé depuis la lecture de la production, elle s'arrête. Si elle est déjà installée, elle refuse de
 tourner une seconde fois.
@@ -116,7 +117,7 @@ tourner une seconde fois.
 | Fonction | md5(prosrc) avant (production = `main`) | après |
 | :--- | :--- | :--- |
 | `public.nos_enseignants_fiche(uuid)` | `a60f0930816da507ca8a7d7abf8af167` | `5d05532277a6be03f609531d7a2ae0fa` |
-| `public.regler_presentation_aux_familles(...)` | `f84c22697012a84f713060c31a8a930e` | `ae113a005855bbf88357dd5b8b968efa` |
+| `public.regler_presentation_aux_familles(...)` | `f84c22697012a84f713060c31a8a930e` | `f81982dcdf56b020bf52875b585d7185` |
 | `public.ma_presentation_aux_familles()` | `ce46fed59ddb586e7f366f2ebcc90019` | inchangée |
 
 **`nos_enseignants_fiche`**
@@ -128,8 +129,14 @@ tourner une seconde fois.
   - `debutants` : `oui` ou `non`.
 
 **`regler_presentation_aux_familles`**
-- Refus `RWBIO` (code propre) pour un téléphone (7 chiffres ou plus, latins ou arabes), un courriel,
-  `http(s)://`, `ftp://`, `www.` ou un nom de domaine.
+- Refus `RWBIO` (code propre) pour :
+  - un téléphone : 7 chiffres ou plus, latins ou arabes, séparés au plus par deux espaces, points ou tirets. Avant
+    de compter, une période d'années est retirée : `19xx` ou `20xx`, puis `-`, `–`, `—`, `/`, « à », « a », « au »
+    ou une espace, puis `19xx` ou `20xx`. Une année seule ne fait jamais 7 chiffres ;
+  - un courriel (inchangé) ;
+  - un lien : `http(s)://`, `ftp://`, `www.`, ou un nom suivi d'un point et d'une extension de la liste fermée
+    `com org net fr sa sn gn ma dz tn ml ci eg uk us io me co info app link ly gl be ch ca` (minuscules ou
+    majuscules), suivie d'une fin de mot. « p.ex. » et « fin.et » passent.
 - Le reste est inchangé.
 
 Droits : `anon` n'a pas EXECUTE, `authenticated` l'a.
@@ -138,7 +145,12 @@ Droits : `anon` n'a pas EXECUTE, `authenticated` l'a.
 - forme de la fiche (10 clés, 7 clés de parcours), rien de sensible ;
 - l'enseignant lit sa propre fiche, pas celle d'un collègue, pas la liste, pas un identifiant nul ;
 - un candidat ou un enseignant désactivé est refusé ;
-- 8 textes refusés avec `RWBIO`, sans écriture ; une bio ordinaire passe ; 501 caractères donnent `22023` ;
+- 12 textes refusés avec `RWBIO`, sans écriture : `+234 803 123 4567`, `0803.123.45.67`, chiffres arabes,
+  un courriel, `www.exemple.org`, `https://exemple.net/coran`, `wa.me/moi`, `Ma page Exemple.com`,
+  `wa.me/221771234567`, `www.exemple.com`, `exemple.com`, `771234567` (9 chiffres) ;
+- 4 textes acceptés et écrits tels quels : « 1998-2005 », « de 2015 à 2020 », « 2015/2020, p.ex. », « fin.et » ;
+  ce bloc passe au rouge sur la version précédente de la migration ;
+- une bio ordinaire passe ; 501 caractères donnent `22023` ;
 - l'effacement marche ; un candidat ou un tuteur reçoit `42501` ;
 - avec la case décochée, la fiche montre toujours la bio.
 
@@ -147,6 +159,11 @@ Rejeu complet sur Postgres nu (`tool/rejouer_scenarios.sh`) :
 - après H21 : 488 verts, les **mêmes** 3 rouges, déjà rouges sur `main` (`scenarios_fuseaux_connus.sql`,
   `scenarios_photo_candidature_figee.sql`, `scenarios_photo_lecture_courante.sql`) ;
 - aucun scénario ne passe du vert au rouge.
+
+Après la reprise du refus (18/12), sur un Postgres nu neuf (stub, puis les 766 migrations de la branche) :
+`scenarios_h21_fiche`, `scenarios_nos_enseignants` et `scenarios_suivi_attente` verts ; empreintes « après » relues
+dans la base : celles du tableau ci-dessus. Aucun contrôle côté écran ne cherche un téléphone ou un lien : l'écran
+ne vérifie que la longueur et traduit le refus `RWBIO` du serveur par sa phrase, qui reste juste.
 
 ### Application
 
@@ -223,7 +240,7 @@ Vérifications passées :
    publique d'un enseignant).
 4. Si le directeur veut « 4 lignes puis Lire la suite » pour la bio : il faut une option dans `TexteToutLire`
    (`lib/core/widgets/`), pour tous les écrans.
-5. Les faux positifs du refus (« 1998-2005 », « p.ex. ») : à resserrer par une nouvelle migration si le directeur
-   le souhaite.
+5. Le refus reste une règle de forme. Une adresse écrite en toutes lettres (« wa point me ») ou un domaine avec une
+   extension hors de la liste passe : la lecture humaine de la direction reste le dernier filet.
 6. La liste « Nos enseignants » montre encore la langue `autre` comme « Une autre langue ». C'était déjà le cas
    avant H21 ; ce lot ne l'a pas changé.
