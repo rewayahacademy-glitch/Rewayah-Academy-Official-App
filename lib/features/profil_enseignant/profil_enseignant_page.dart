@@ -729,19 +729,28 @@ class _DeclarationState extends ConsumerState<_Declaration> {
             // ecrit en toutes lettres dans la langue de l'ecran, jamais le
             // code ; en ligne la ligne ouvre `/ville`, hors ligne elle est une
             // lecture sans geste (jamais grisee).
-            LigneRubrique(
-              cle: cleLignePays,
-              libelle: t.enseignant.profil.pays,
-              valeur:
-                  nomPaysDansLaLangue(profil.pays) ??
-                  t.enseignant.profil.nonRenseigne,
-              icone: AppIcons.foyer,
-              onPress: widget.horsLigne
-                  ? null
-                  : () => unawaited(
-                      GoRouter.of(context).push<void>(Routes.ville),
-                    ),
-            ),
+            // Deux branches, comme la ligne Fuseau : hors ligne, la ligne
+            // n'a pas de geste du tout (regle `bouton-grise`).
+            if (widget.horsLigne)
+              LigneRubrique(
+                cle: cleLignePays,
+                libelle: t.enseignant.profil.pays,
+                valeur:
+                    nomPaysDansLaLangue(profil.pays) ??
+                    t.enseignant.profil.nonRenseigne,
+                icone: AppIcons.foyer,
+              )
+            else
+              LigneRubrique(
+                cle: cleLignePays,
+                libelle: t.enseignant.profil.pays,
+                valeur:
+                    nomPaysDansLaLangue(profil.pays) ??
+                    t.enseignant.profil.nonRenseigne,
+                icone: AppIcons.foyer,
+                onPress: () =>
+                    unawaited(GoRouter.of(context).push<void>(Routes.ville)),
+              ),
             LigneRubrique(
               libelle: t.enseignant.profil.langues,
               valeur: _enEcriture == t.enseignant.profil.modifierLangues
