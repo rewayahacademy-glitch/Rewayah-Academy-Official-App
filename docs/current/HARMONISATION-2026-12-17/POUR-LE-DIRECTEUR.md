@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 16 h (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 16 h 30 (heure de Paris).
 
 ---
 
@@ -297,10 +297,12 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   déclaré d'abord, et une question si la ville est dans un autre pays ; les personnes concernées verront « Corriger ma
   ville » à leur prochaine ouverture ; je ne change pas leur ville à leur place. La ligne Pays est en ligne ; ce
   chantier part dès qu'un des quatre chantiers en cours se termine.
-- **Les avis et les courriels de la direction (prêt à 16 h, en vérification)** : quand vous acceptez une demande en
+- **Fait (en ligne à 16 h 25) : les avis et les courriels de la direction disent la vérité et ouvrent la bonne page** : quand vous acceptez une demande en
   plaçant l'enfant, la famille reçoit un seul courriel qui dit sa classe et sa première séance ; « Un remboursement
   est demandé » vous ouvre les paiements, et la famille remboursée arrive sur ses paiements, plus sur « Payer » ;
   « Nouvelle demande d'inscription » ouvre la demande elle-même ; un courriel sur un candidat ouvre son dossier.
+  **À essayer** : à la prochaine demande d'inscription, touchez l'avis « Nouvelle demande d'inscription » : la demande
+  elle-même doit s'ouvrir, pas toute la liste.
   **Pas encore réparé** : la cloche « classe validée » dit « attend son enseignant » même quand elle l'a déjà ;
   l'alerte d'une séance et la contestation d'une paie ne mènent pas encore à la séance concernée.
 - **Chantiers lancés vers midi**, dans votre ordre (l'argent d'abord) :
