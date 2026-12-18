@@ -2438,6 +2438,8 @@
       "trancheNonLue": "Not loaded",
       "photo": "Photo",
       "photoLegende": "A photo of {dePrenom}'s face. It is not an ID document. Their teacher, the students in their class and the management see it.",
+      "photoLegendeSoi": "A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.",
+      "photoLegendeSoiTu": "A photo of your face. It is not an ID document. Your teacher, the students in your class and the management see it.",
       "photoAucune": "No photo yet",
       "photoPresente": "Photo saved",
       "choisir": "Choose a photo",
@@ -13417,12 +13419,26 @@
           "et": "{liste} and {dernier}",
           "plage": "{debut} to {fin}"
         },
+        "inscrit": {
+          "n1": "first member",
+          "n2": "second member",
+          "n3": "third member",
+          "n4": "fourth member",
+          "n5": "fifth member",
+          "n6": "sixth member",
+          "n7": "seventh member",
+          "n8": "eighth member",
+          "n9": "ninth member",
+          "n10": "tenth member",
+          "autre": "member no. {rang}"
+        },
         "ligne": {
           "prix(plural, param=n)": {
             "one": "Price for the month",
             "other": "Price for {n} months"
           },
-          "remiseFamille": "Family discount, member no. {rang} ({taux})",
+          "remiseFamille": "Family discount, {inscrit} ({taux})",
+          "remiseFamilleSansRang": "Family discount ({taux})",
           "remisePrepaiement": "Discount for paying ahead ({taux})",
           "plafond": "Discounts capped at {taux} of the price",
           "arrondi": "Rounded to the dollar",
@@ -13451,7 +13467,8 @@
           },
           "solde": "Profile balance",
           "factureTarif": "Price for the month",
-          "factureRemiseRang": "Family discount, member no. {rang}",
+          "factureRemiseRang": "Family discount, {inscrit}",
+          "factureRemiseFamille": "Family discount",
           "factureProrata": "In proportion to the month's sessions",
           "facturePrepaiement": "Share of the payment made ahead"
         },

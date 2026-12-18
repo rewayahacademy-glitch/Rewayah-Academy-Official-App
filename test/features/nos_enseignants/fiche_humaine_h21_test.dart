@@ -563,7 +563,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('une bio longue : quelques lignes, puis « Tout lire »', (
+    // H24 (regle 7 du directeur, 18/12/2026) : quatre lignes, puis « Lire la
+    // suite », qui ouvre la bio entiere ; plus « Tout lire » a trois lignes.
+    testWidgets('une bio longue : quatre lignes, puis « Lire la suite »', (
       WidgetTester tester,
     ) async {
       final String longue = List<String>.filled(
@@ -572,10 +574,14 @@ void main() {
       ).join(' ');
       final _Port port = _PortBio(longue);
       await _monter(tester, 'ens-sahura', port: port);
+      Text bio() => tester.widget<Text>(find.text(isolerDonnee(longue)));
       expect(find.byKey(TexteToutLire.cleLien), findsOneWidget);
-      expect(find.text(t.commun.texteLong.toutLire), findsOneWidget);
+      expect(bio().maxLines, 4);
+      expect(find.text(t.commun.texteLong.lireLaSuite), findsOneWidget);
+      expect(find.text(t.commun.texteLong.toutLire), findsNothing);
       await tester.tap(find.byKey(TexteToutLire.cleLien));
       await stabiliser(tester);
+      expect(bio().maxLines, isNull);
       expect(find.text(t.commun.texteLong.reduire), findsOneWidget);
       expect(
         find.text(
@@ -719,12 +725,81 @@ void main() {
       );
     });
   });
+
+  // Captures H24 (regle 7) : une bio longue, repliee a quatre lignes puis
+  // « Lire la suite », a 390, 1280 et 1440, en francais et en arabe ; puis
+  // depliee. Jamais sans CAPTURE_DIR :
+  //   CAPTURE_DIR=docs/current/captures/E2E/h24-petits-defauts flutter test \
+  //     --no-pub test/features/nos_enseignants/fiche_humaine_h21_test.dart \
+  //     --plain-name h24
+  group('Capture : h24 (bio en portion)', skip: sautSansCapture, () {
+    const String longueFr =
+        "Je m'appelle Sahura et j'enseigne le Coran depuis douze ans. J'ai "
+        "appris la lecture avec ma mère, puis j'ai mémorisé le Coran auprès "
+        "d'une enseignante de mon quartier. Avec les enfants, je commence "
+        'toujours par les lettres, une à une, avec patience. Avec les '
+        "adultes, je prends le temps d'expliquer chaque règle du tajwid avant "
+        "de la faire appliquer. J'aime voir un élève lire seul sa première "
+        'sourate. Je demande à chacun de réviser un peu chaque jour, même '
+        'cinq minutes : la régularité compte plus que la durée.';
+    const String longueAr =
+        'اسمي سهورة وأعلّم القرآن منذ اثني عشر عامًا. تعلّمت القراءة مع '
+        'أمي، ثم حفظت القرآن عند معلّمة في حيّنا. مع الصغار أبدأ دائمًا '
+        'بالحروف، حرفًا حرفًا، بصبر. ومع الكبار أشرح كل حكم من أحكام '
+        'التجويد قبل تطبيقه. أحب أن أرى الطالب يقرأ أول سورة وحده. وأطلب من '
+        'كل واحد أن يراجع قليلًا كل يوم، ولو خمس دقائق: المواظبة أهم من '
+        'طول الوقت. وفي كل حصة أستمع إلى كل طالب، وأصحّح له بلطف، وأكتب '
+        'له ما يراجعه حتى الحصة القادمة. وأحرص على أن يفهم الطالب معنى ما '
+        'يقرأ، لأن الفهم يعين على الحفظ ويقرّب القلب من كلام الله. وأحب أن '
+        'أتواصل مع الأهل كل شهر لأخبرهم أين وصل أبناؤهم وما الخطوة التالية.';
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      for (final double largeur in <double>[390, 1280, 1440]) {
+        for (final bool ouverte in <bool>[false, true]) {
+          final String nom =
+              'h24_bio_${ouverte ? 'ouverte' : 'portion'}_'
+              '${langue.languageCode}_${largeur.toInt()}';
+          testWidgets(nom, (WidgetTester tester) async {
+            masquerRubanDebug();
+            await tester.runAsync(() => LocaleSettings.setLocale(langue));
+            addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+            fixerVueCapture(
+              tester,
+              Size(largeur, largeur < 600 ? 1700 : 1300),
+              1,
+            );
+            await tester.pumpWidget(
+              hoteCapture(
+                FicheEnseignantVitrinePage(id: 'ens-sahura', onRetour: () {}),
+                surcharges: _surcharges(
+                  _PortBio(langue == AppLocale.ar ? longueAr : longueFr),
+                ),
+              ),
+            );
+            await stabiliser(tester);
+            expect(find.byKey(TexteToutLire.cleLien), findsOneWidget);
+            if (ouverte) {
+              await tester.ensureVisible(find.byKey(TexteToutLire.cleLien));
+              await stabiliser(tester);
+              await tester.tap(find.byKey(TexteToutLire.cleLien));
+              await stabiliser(tester);
+              await tester.drag(
+                find.byType(Scrollable).first,
+                const Offset(0, 4000),
+              );
+              await stabiliser(tester);
+            }
+            expect(tester.takeException(), isNull);
+            debugPrint('PNG ${await capturerVue(tester, nom)}');
+          });
+        }
+      }
+    }
+  });
 }
 
 /// Sahura, avec une longue bio ecrite par elle.
 class _PortBio extends _Port {
   _PortBio(this.bio);
-
   final String bio;
 
   @override
