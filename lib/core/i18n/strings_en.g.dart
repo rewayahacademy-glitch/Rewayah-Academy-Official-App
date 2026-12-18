@@ -13802,7 +13802,7 @@ class _Traductions$snt$planning$en extends Traductions$snt$planning$fr {
 
 	// Translations
 	@override String get section => 'Postponed sessions';
-	@override String get intro => 'No teacher joined the room in time. Each session will be held with the class teacher, who can confirm the proposed date; otherwise the app sets it when the deadline is reached. Set the date yourself for those still without one.';
+	@override String get intro => 'No teacher joined the room in time. Set the new date of each session: it will be held with the class teacher.';
 	@override String ligne({required Object classe}) => 'Postponed session of class ${classe}';
 	@override String ligneQuand({required Object quand}) => 'Planned for ${quand}';
 	@override String get fixer => 'Set the new date';
@@ -16952,18 +16952,18 @@ class _Traductions$h18$enseignant$en extends Traductions$h18$enseignant$fr {
 	// Translations
 	@override String get titre => 'Session postponed · New date to come';
 	@override String proposee({required Object quand}) => 'Proposed date: ${quand}.';
-	@override String echeance({required Object quand}) => 'If you do nothing before ${quand}, the app sets this date and notifies the family.';
+	@override String echeance({required Object quand}) => 'If you do nothing before ${quand}, the app sets this date and notifies the class.';
 	@override String get sansProposition => 'No free time was found for you and your students in the next four weeks: choose the new date.';
 	@override String get relance => 'The app found no free time: the management is notified. You can still set the date yourself.';
 	@override String get confirmer => 'Confirm this date';
 	@override String get autre => 'Choose another date';
 	@override String get choisir => 'Choose the new date';
 	@override String get horsLigne => 'No connection: reconnect the device to set the new date.';
-	@override String fixee({required Object quand}) => 'New date set by you: ${quand}. The family is notified.';
-	@override String feuilleContexte({required Object minutes}) => 'The new session is held with you and lasts ${minutes} minutes, like the postponed session. The family is notified of the new date.';
-	@override String preavis({required Object heures}) => 'Choose a time at least ${heures} hours from now: the family must be notified in time.';
-	@override String refusTropProche({required Object heures}) => 'The date is not set: that time is too close. Choose one at least ${heures} hours from now, so the family is notified in time.';
-	@override String get refusTropProcheSansHeures => 'The date is not set: that time is too close to notify the family in time. Choose a later day.';
+	@override String fixee({required Object quand}) => 'New date set by you: ${quand}. The class is notified.';
+	@override String feuilleContexte({required Object minutes}) => 'The new session is held with you and lasts ${minutes} minutes, like the postponed session. The class is notified of the new date.';
+	@override String preavis({required Object heures}) => 'Choose a time at least ${heures} hours from now: the class must be notified in time.';
+	@override String refusTropProche({required Object heures}) => 'The date is not set: that time is too close. Choose one at least ${heures} hours from now, so the class is notified in time.';
+	@override String get refusTropProcheSansHeures => 'The date is not set: that time is too close to notify the class in time. Choose a later day.';
 	@override String get refusNonAutorise => 'The date is not set: you no longer teach this class. The management will set the new date.';
 	@override String get erreurLecture => 'Your postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment.';
 }
@@ -52184,7 +52184,7 @@ extension on TraductionsEn {
 			'snt.salle.reporteeTitre' => 'Session postponed',
 			'snt.salle.reportee' => 'No teacher joined the room in time: the session is postponed. New date to come, the class will be notified.',
 			'snt.planning.section' => 'Postponed sessions',
-			'snt.planning.intro' => 'No teacher joined the room in time. Each session will be held with the class teacher, who can confirm the proposed date; otherwise the app sets it when the deadline is reached. Set the date yourself for those still without one.',
+			'snt.planning.intro' => 'No teacher joined the room in time. Set the new date of each session: it will be held with the class teacher.',
 			'snt.planning.ligne' => ({required Object classe}) => 'Postponed session of class ${classe}',
 			'snt.planning.ligneQuand' => ({required Object quand}) => 'Planned for ${quand}',
 			'snt.planning.fixer' => 'Set the new date',
@@ -56120,18 +56120,18 @@ extension on TraductionsEn {
 			'h18.famille.erreurLecture' => 'The postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment.',
 			'h18.enseignant.titre' => 'Session postponed · New date to come',
 			'h18.enseignant.proposee' => ({required Object quand}) => 'Proposed date: ${quand}.',
-			'h18.enseignant.echeance' => ({required Object quand}) => 'If you do nothing before ${quand}, the app sets this date and notifies the family.',
+			'h18.enseignant.echeance' => ({required Object quand}) => 'If you do nothing before ${quand}, the app sets this date and notifies the class.',
 			'h18.enseignant.sansProposition' => 'No free time was found for you and your students in the next four weeks: choose the new date.',
 			'h18.enseignant.relance' => 'The app found no free time: the management is notified. You can still set the date yourself.',
 			'h18.enseignant.confirmer' => 'Confirm this date',
 			'h18.enseignant.autre' => 'Choose another date',
 			'h18.enseignant.choisir' => 'Choose the new date',
 			'h18.enseignant.horsLigne' => 'No connection: reconnect the device to set the new date.',
-			'h18.enseignant.fixee' => ({required Object quand}) => 'New date set by you: ${quand}. The family is notified.',
-			'h18.enseignant.feuilleContexte' => ({required Object minutes}) => 'The new session is held with you and lasts ${minutes} minutes, like the postponed session. The family is notified of the new date.',
-			'h18.enseignant.preavis' => ({required Object heures}) => 'Choose a time at least ${heures} hours from now: the family must be notified in time.',
-			'h18.enseignant.refusTropProche' => ({required Object heures}) => 'The date is not set: that time is too close. Choose one at least ${heures} hours from now, so the family is notified in time.',
-			'h18.enseignant.refusTropProcheSansHeures' => 'The date is not set: that time is too close to notify the family in time. Choose a later day.',
+			'h18.enseignant.fixee' => ({required Object quand}) => 'New date set by you: ${quand}. The class is notified.',
+			'h18.enseignant.feuilleContexte' => ({required Object minutes}) => 'The new session is held with you and lasts ${minutes} minutes, like the postponed session. The class is notified of the new date.',
+			'h18.enseignant.preavis' => ({required Object heures}) => 'Choose a time at least ${heures} hours from now: the class must be notified in time.',
+			'h18.enseignant.refusTropProche' => ({required Object heures}) => 'The date is not set: that time is too close. Choose one at least ${heures} hours from now, so the class is notified in time.',
+			'h18.enseignant.refusTropProcheSansHeures' => 'The date is not set: that time is too close to notify the class in time. Choose a later day.',
 			'h18.enseignant.refusNonAutorise' => 'The date is not set: you no longer teach this class. The management will set the new date.',
 			'h18.enseignant.erreurLecture' => 'Your postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment.',
 			'h18.planning.proposee' => ({required Object quand, required Object echeance}) => 'The app will set ${quand} if nobody does it before ${echeance}.',

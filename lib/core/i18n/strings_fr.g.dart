@@ -29047,8 +29047,8 @@ class Traductions$snt$planning$fr {
 	/// fr: 'Séances reportées'
 	String get section => 'Séances reportées';
 
-	/// fr: 'Aucun enseignant n'a rejoint la salle à temps. Chaque séance se tiendra avec l'enseignant de la classe : il peut confirmer la date proposée, sinon l'application la fixe à l'échéance. Fixez vous-même celles qui restent sans date.'
-	String get intro => 'Aucun enseignant n\'a rejoint la salle à temps. Chaque séance se tiendra avec l\'enseignant de la classe : il peut confirmer la date proposée, sinon l\'application la fixe à l\'échéance. Fixez vous-même celles qui restent sans date.';
+	/// fr: 'Aucun enseignant n'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance : elle se tiendra avec l'enseignant de la classe.'
+	String get intro => 'Aucun enseignant n\'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance : elle se tiendra avec l\'enseignant de la classe.';
 
 	/// fr: 'Séance reportée de la classe {classe}'
 	String ligne({required Object classe}) => 'Séance reportée de la classe ${classe}';
@@ -35334,8 +35334,8 @@ class Traductions$h18$enseignant$fr {
 	/// fr: 'Date proposée : {quand}.'
 	String proposee({required Object quand}) => 'Date proposée : ${quand}.';
 
-	/// fr: 'Sans geste de votre part avant le {quand}, l'application fixe cette date et prévient la famille.'
-	String echeance({required Object quand}) => 'Sans geste de votre part avant le ${quand}, l\'application fixe cette date et prévient la famille.';
+	/// fr: 'Sans geste de votre part avant le {quand}, l'application fixe cette date et prévient la classe.'
+	String echeance({required Object quand}) => 'Sans geste de votre part avant le ${quand}, l\'application fixe cette date et prévient la classe.';
 
 	/// fr: 'Aucun moment libre n'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines : choisissez la nouvelle date.'
 	String get sansProposition => 'Aucun moment libre n\'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines : choisissez la nouvelle date.';
@@ -35355,20 +35355,20 @@ class Traductions$h18$enseignant$fr {
 	/// fr: 'Connexion absente : reconnectez l'appareil pour fixer la nouvelle date.'
 	String get horsLigne => 'Connexion absente : reconnectez l\'appareil pour fixer la nouvelle date.';
 
-	/// fr: 'Nouvelle date fixée par vous : {quand}. La famille est prévenue.'
-	String fixee({required Object quand}) => 'Nouvelle date fixée par vous : ${quand}. La famille est prévenue.';
+	/// fr: 'Nouvelle date fixée par vous : {quand}. La classe est prévenue.'
+	String fixee({required Object quand}) => 'Nouvelle date fixée par vous : ${quand}. La classe est prévenue.';
 
-	/// fr: 'La nouvelle séance se tient avec vous et dure {minutes} minutes, comme la séance reportée. La famille est prévenue de la nouvelle date.'
-	String feuilleContexte({required Object minutes}) => 'La nouvelle séance se tient avec vous et dure ${minutes} minutes, comme la séance reportée. La famille est prévenue de la nouvelle date.';
+	/// fr: 'La nouvelle séance se tient avec vous et dure {minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.'
+	String feuilleContexte({required Object minutes}) => 'La nouvelle séance se tient avec vous et dure ${minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.';
 
-	/// fr: 'Choisissez un moment au moins {heures} heures après maintenant : la famille doit être prévenue à temps.'
-	String preavis({required Object heures}) => 'Choisissez un moment au moins ${heures} heures après maintenant : la famille doit être prévenue à temps.';
+	/// fr: 'Choisissez un moment au moins {heures} heures après maintenant : la classe doit être prévenue à temps.'
+	String preavis({required Object heures}) => 'Choisissez un moment au moins ${heures} heures après maintenant : la classe doit être prévenue à temps.';
 
-	/// fr: 'La date n'est pas fixée : ce moment est trop proche. Choisissez-en un au moins {heures} heures après maintenant, pour que la famille soit prévenue à temps.'
-	String refusTropProche({required Object heures}) => 'La date n\'est pas fixée : ce moment est trop proche. Choisissez-en un au moins ${heures} heures après maintenant, pour que la famille soit prévenue à temps.';
+	/// fr: 'La date n'est pas fixée : ce moment est trop proche. Choisissez-en un au moins {heures} heures après maintenant, pour que la classe soit prévenue à temps.'
+	String refusTropProche({required Object heures}) => 'La date n\'est pas fixée : ce moment est trop proche. Choisissez-en un au moins ${heures} heures après maintenant, pour que la classe soit prévenue à temps.';
 
-	/// fr: 'La date n'est pas fixée : ce moment est trop proche pour prévenir la famille à temps. Choisissez un jour plus lointain.'
-	String get refusTropProcheSansHeures => 'La date n\'est pas fixée : ce moment est trop proche pour prévenir la famille à temps. Choisissez un jour plus lointain.';
+	/// fr: 'La date n'est pas fixée : ce moment est trop proche pour prévenir la classe à temps. Choisissez un jour plus lointain.'
+	String get refusTropProcheSansHeures => 'La date n\'est pas fixée : ce moment est trop proche pour prévenir la classe à temps. Choisissez un jour plus lointain.';
 
 	/// fr: 'La date n'est pas fixée : vous n'enseignez plus cette classe. La direction fixera la nouvelle date.'
 	String get refusNonAutorise => 'La date n\'est pas fixée : vous n\'enseignez plus cette classe. La direction fixera la nouvelle date.';
@@ -89101,7 +89101,7 @@ extension on Traductions {
 			'snt.salle.reporteeTitre' => 'Séance reportée',
 			'snt.salle.reportee' => 'Aucun enseignant n\'a rejoint la salle à temps : la séance est reportée. Nouvelle date à venir, la classe en sera prévenue.',
 			'snt.planning.section' => 'Séances reportées',
-			'snt.planning.intro' => 'Aucun enseignant n\'a rejoint la salle à temps. Chaque séance se tiendra avec l\'enseignant de la classe : il peut confirmer la date proposée, sinon l\'application la fixe à l\'échéance. Fixez vous-même celles qui restent sans date.',
+			'snt.planning.intro' => 'Aucun enseignant n\'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance : elle se tiendra avec l\'enseignant de la classe.',
 			'snt.planning.ligne' => ({required Object classe}) => 'Séance reportée de la classe ${classe}',
 			'snt.planning.ligneQuand' => ({required Object quand}) => 'Prévue le ${quand}',
 			'snt.planning.fixer' => 'Fixer la nouvelle date',
@@ -93037,18 +93037,18 @@ extension on Traductions {
 			'h18.famille.erreurLecture' => 'Les séances reportées n\'ont pas pu être lues : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'h18.enseignant.titre' => 'Séance reportée · Nouvelle date à venir',
 			'h18.enseignant.proposee' => ({required Object quand}) => 'Date proposée : ${quand}.',
-			'h18.enseignant.echeance' => ({required Object quand}) => 'Sans geste de votre part avant le ${quand}, l\'application fixe cette date et prévient la famille.',
+			'h18.enseignant.echeance' => ({required Object quand}) => 'Sans geste de votre part avant le ${quand}, l\'application fixe cette date et prévient la classe.',
 			'h18.enseignant.sansProposition' => 'Aucun moment libre n\'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines : choisissez la nouvelle date.',
 			'h18.enseignant.relance' => 'L\'application n\'a pas trouvé de moment libre : la direction est prévenue. Vous pouvez encore fixer la date vous-même.',
 			'h18.enseignant.confirmer' => 'Confirmer cette date',
 			'h18.enseignant.autre' => 'Choisir une autre date',
 			'h18.enseignant.choisir' => 'Choisir la nouvelle date',
 			'h18.enseignant.horsLigne' => 'Connexion absente : reconnectez l\'appareil pour fixer la nouvelle date.',
-			'h18.enseignant.fixee' => ({required Object quand}) => 'Nouvelle date fixée par vous : ${quand}. La famille est prévenue.',
-			'h18.enseignant.feuilleContexte' => ({required Object minutes}) => 'La nouvelle séance se tient avec vous et dure ${minutes} minutes, comme la séance reportée. La famille est prévenue de la nouvelle date.',
-			'h18.enseignant.preavis' => ({required Object heures}) => 'Choisissez un moment au moins ${heures} heures après maintenant : la famille doit être prévenue à temps.',
-			'h18.enseignant.refusTropProche' => ({required Object heures}) => 'La date n\'est pas fixée : ce moment est trop proche. Choisissez-en un au moins ${heures} heures après maintenant, pour que la famille soit prévenue à temps.',
-			'h18.enseignant.refusTropProcheSansHeures' => 'La date n\'est pas fixée : ce moment est trop proche pour prévenir la famille à temps. Choisissez un jour plus lointain.',
+			'h18.enseignant.fixee' => ({required Object quand}) => 'Nouvelle date fixée par vous : ${quand}. La classe est prévenue.',
+			'h18.enseignant.feuilleContexte' => ({required Object minutes}) => 'La nouvelle séance se tient avec vous et dure ${minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.',
+			'h18.enseignant.preavis' => ({required Object heures}) => 'Choisissez un moment au moins ${heures} heures après maintenant : la classe doit être prévenue à temps.',
+			'h18.enseignant.refusTropProche' => ({required Object heures}) => 'La date n\'est pas fixée : ce moment est trop proche. Choisissez-en un au moins ${heures} heures après maintenant, pour que la classe soit prévenue à temps.',
+			'h18.enseignant.refusTropProcheSansHeures' => 'La date n\'est pas fixée : ce moment est trop proche pour prévenir la classe à temps. Choisissez un jour plus lointain.',
 			'h18.enseignant.refusNonAutorise' => 'La date n\'est pas fixée : vous n\'enseignez plus cette classe. La direction fixera la nouvelle date.',
 			'h18.enseignant.erreurLecture' => 'Vos séances reportées n\'ont pas pu être lues : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'h18.planning.proposee' => ({required Object quand, required Object echeance}) => 'L\'application fixera le ${quand} si personne ne le fait avant le ${echeance}.',
