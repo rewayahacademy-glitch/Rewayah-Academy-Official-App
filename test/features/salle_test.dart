@@ -367,6 +367,12 @@ Future<void> _monterSalle(
           builder: (BuildContext _, GoRouterState _) =>
               const Text('classes eleve'),
         ),
+        // H19-F (S1-04) : Ma classe de l'eleve adulte, dans son espace.
+        GoRoute(
+          path: Routes.eleveAdulteClasse,
+          builder: (BuildContext _, GoRouterState _) =>
+              const Text('ma classe adulte'),
+        ),
         GoRoute(
           path: Routes.enseignantJournee,
           builder: (BuildContext _, GoRouterState _) =>
@@ -551,6 +557,61 @@ void main() {
             .data,
         'retour /origine-test/classe-g1',
       );
+    });
+
+    // H19-F (S1-04) : l'adulte, tuteur de sa famille et eleve de sa propre
+    // classe, entre depuis son espace d'eleve. La seance finie, « Retour a la
+    // Classe » le menait a `/tc/groupes`, que le routeur change en accueil de
+    // la famille : il sortait de son espace sans l'avoir demande.
+    for (final String origine in <String>[
+      Routes.eleveAdulte,
+      Routes.eleveFinances,
+    ]) {
+      testWidgets('S1-04 : seance finie, « Retour a la Classe » reste dans '
+          'l espace eleve ($origine)', (WidgetTester tester) async {
+        final _MoteurFermeture moteur = _MoteurFermeture();
+        await _monterSalle(
+          tester,
+          surcharges: _surcharges(
+            video: FauxServiceVideo(acces0: _acces('student')),
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+            role: AppRole.guardian,
+          ),
+          retour: origine,
+        );
+        moteur.poser(EtatSalle.connecte);
+        await tester.pumpAndSettle();
+        moteur.salleFermee = true;
+        moteur.poser(EtatSalle.echec);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.salle.fin.retourClasse));
+        await tester.pumpAndSettle();
+        expect(find.text('ma classe adulte'), findsOneWidget);
+        expect(find.text('classes eleve'), findsNothing);
+      });
+    }
+
+    testWidgets('S1-04 : hors de l espace adulte, « Retour a la Classe » '
+        'garde les Classes', (WidgetTester tester) async {
+      final _MoteurFermeture moteur = _MoteurFermeture();
+      await _monterSalle(
+        tester,
+        surcharges: _surcharges(
+          video: FauxServiceVideo(acces0: _acces('student')),
+          moteur: moteur,
+          preVol: FauxServicePreVol(),
+        ),
+        retour: Routes.tcGroupes,
+      );
+      moteur.poser(EtatSalle.connecte);
+      await tester.pumpAndSettle();
+      moteur.salleFermee = true;
+      moteur.poser(EtatSalle.echec);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.salle.fin.retourClasse));
+      await tester.pumpAndSettle();
+      expect(find.text('classes eleve'), findsOneWidget);
     });
 
     test('SALF-03h : les huit entrees en salle passent `retour`', () {

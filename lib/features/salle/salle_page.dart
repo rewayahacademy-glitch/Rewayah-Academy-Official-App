@@ -2106,7 +2106,23 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       _rentrer();
       return;
     }
+    // H19-F (S1-04) : l'adulte entre depuis son espace d'eleve retrouve sa
+    // Classe dans cet espace. `/tc/groupes` le menait, comme tuteur, a
+    // l'accueil de la famille : la sortie changeait d'espace sans le dire.
+    final String? retour = cheminRetourValide(widget.retour);
+    if (retour != null && _dansEspaceEleveAdulte(retour)) {
+      GoRouter.of(context).go(Routes.eleveAdulteClasse);
+      return;
+    }
     GoRouter.of(context).go(Routes.tcGroupes);
+  }
+
+  /// Vrai quand [chemin] est une page de l'espace de l'eleve adulte (son
+  /// accueil et ses pages, ses paiements).
+  static bool _dansEspaceEleveAdulte(String chemin) {
+    final String seul = chemin.split('?').first;
+    bool sous(String racine) => seul == racine || seul.startsWith('$racine/');
+    return sous(Routes.eleveAdulte) || sous(Routes.eleveFinances);
   }
 
   /// D10 : l'enseignant sorti retourne dans la meme salle, par le meme
