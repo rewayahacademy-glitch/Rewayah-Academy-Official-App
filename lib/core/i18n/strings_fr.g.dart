@@ -4539,6 +4539,12 @@ class Traductions$installer$fr {
 	/// fr: 'Rewayah est installée sur ce téléphone : vous êtes dans l'application.'
 	String get ouverte => 'Rewayah est installée sur ce téléphone : vous êtes dans l\'application.';
 
+	/// fr: 'Installer l'application sur ce téléphone'
+	String get lien => 'Installer l\'application sur ce téléphone';
+
+	/// fr: 'Installer l'application sur cette tablette'
+	String get lienTablette => 'Installer l\'application sur cette tablette';
+
 	late final Traductions$installer$ios$fr ios = Traductions$installer$ios$fr.internal(_root);
 	late final Traductions$installer$iosAutre$fr iosAutre = Traductions$installer$iosAutre$fr.internal(_root);
 	late final Traductions$installer$menu$fr menu = Traductions$installer$menu$fr.internal(_root);
@@ -89330,6 +89336,8 @@ extension on Traductions {
 			'installer.installee' => 'C\'est fait : Rewayah est sur votre écran d\'accueil. Ouvrez-la depuis son icône.',
 			'installer.refusee' => 'L\'installation n\'est pas faite. Vous pouvez la reprendre à tout moment par le menu de votre navigateur : « Installer l\'application ».',
 			'installer.ouverte' => 'Rewayah est installée sur ce téléphone : vous êtes dans l\'application.',
+			'installer.lien' => 'Installer l\'application sur ce téléphone',
+			'installer.lienTablette' => 'Installer l\'application sur cette tablette',
 			'installer.ios.phrase' => 'Sur iPhone et iPad, Rewayah s\'ajoute depuis Safari, en quatre gestes.',
 			'installer.ios.etape1' => '1. Touchez Partager',
 			'installer.ios.etape1Detail' => 'Le carré avec une flèche vers le haut, en bas de l\'écran. Sur un iPhone récent, il est dans le menu aux trois points, à côté de l\'adresse.',
@@ -89712,10 +89720,10 @@ extension on Traductions {
 			'calendrier.dates.conflits.intro' => 'Ces séances ont été mises de côté par la fermeture, mais l\'enseignant a pris un autre cours à la même heure. Libérez l\'enseignant puis réessayez, ou confirmez l\'abandon de ces séances : elles ne seront jamais rétablies. Les heures sont celles de La Mecque.',
 			'calendrier.dates.conflits.ligne' => ({required Object classe, required Object quand, required Object enseignant}) => '${classe}, ${quand}, ${enseignant}',
 			'calendrier.dates.conflits.autre' => ({required Object cours, required Object quand}) => 'Autre cours : ${cours}, ${quand}',
-			'calendrier.dates.conflits.autreSansNom' => ({required Object quand}) => 'Autre cours à la même heure, ${quand}',
-			'calendrier.dates.conflits.abandonner' => ({required Object n}) => 'Retirer la fermeture et abandonner ces séances (${n})',
 			_ => null,
 		} ?? switch (path) {
+			'calendrier.dates.conflits.autreSansNom' => ({required Object quand}) => 'Autre cours à la même heure, ${quand}',
+			'calendrier.dates.conflits.abandonner' => ({required Object n}) => 'Retirer la fermeture et abandonner ces séances (${n})',
 			'calendrier.dates.refus.fermetureTropLongue' => 'Cette fermeture est plus longue que le maximum permis (Ramadan : 20 jours, Aïd al-Adha : 10 jours). Raccourcissez-la.',
 			'calendrier.dates.refus.fermetureCommencee' => 'Cette fermeture a déjà commencé ou est passée : elle ne peut plus être retirée, raccourcie ni déplacée. Vous pouvez seulement la prolonger.',
 			'calendrier.dates.refus.fermeturePassee' => 'Cette fermeture commence avant aujourd\'hui : elle ne peut pas être publiée. Choisissez une date à partir d\'aujourd\'hui.',
@@ -90226,10 +90234,10 @@ extension on Traductions {
 			'whatsapp.modeles.raisons.sansPremiereSeance' => 'Aucune séance prévue.',
 			'whatsapp.modeles.raisons.sansAbsence' => 'Aucune absence notée ces 30 derniers jours.',
 			'whatsapp.modeles.raisons.paiementAJour' => 'Aucun paiement attendu.',
-			'whatsapp.modeles.raisons.dejaSuspendu' => 'L\'accès est déjà suspendu.',
-			'whatsapp.modeles.raisons.paiementEnAttente' => 'Un paiement attend sa confirmation.',
 			_ => null,
 		} ?? switch (path) {
+			'whatsapp.modeles.raisons.dejaSuspendu' => 'L\'accès est déjà suspendu.',
+			'whatsapp.modeles.raisons.paiementEnAttente' => 'Un paiement attend sa confirmation.',
 			'whatsapp.modeles.raisons.sansJourSuspension' => 'La politique en vigueur n\'a pas de jour de suspension.',
 			'whatsapp.modeles.raisons.suspensionPassee' => 'Le jour de suspension est passé.',
 			'whatsapp.modeles.raisons.pasSuspendu' => 'L\'accès n\'est pas suspendu.',
@@ -90740,10 +90748,10 @@ extension on Traductions {
 			'ge.codes.motif_requis' => 'Un motif de 3 à 500 signes est nécessaire.',
 			'ge.codes.cle_deja_utilisee' => 'Ce geste a déjà servi pour autre chose. Rouvrez la page et recommencez.',
 			'ge.codes.introuvable' => 'Cet élément n\'existe plus ou n\'est pas du bon type.',
-			'ge.codes.etat_incompatible' => 'Ce geste ne vaut pas dans l\'état actuel. Rouvrez la page pour voir l\'état.',
-			'ge.codes.parametre_invalide' => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez saisi.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.etat_incompatible' => 'Ce geste ne vaut pas dans l\'état actuel. Rouvrez la page pour voir l\'état.',
+			'ge.codes.parametre_invalide' => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez saisi.',
 			'ge.codes.nom_enfant_requis' => 'Le nom de famille de l\'enfant est obligatoire : demandez-le à la famille, il n\'est jamais celui du titulaire par défaut.',
 			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'La demande est acceptée. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.',
 			'ge.codes.fait_partiel_groupe' => ({required Object places, required Object refuses}) => 'Placement fait en partie. Placés : ${places}. Refusés : ${refuses}. Lisez la raison de chaque ligne.',
@@ -91254,10 +91262,10 @@ extension on Traductions {
 			'ge.eleves.signal.paiementRetard' => 'Paiement en retard',
 			'ge.eleves.signal.photoManquante' => 'Photo manquante',
 			'ge.eleves.signal.dossierIncomplet' => 'Dossier incomplet',
-			'ge.eleves.signal.signalementOuvert' => 'Signalement ouvert',
-			'ge.eleves.signal.demandeFamille' => 'Demande de la famille',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.signal.signalementOuvert' => 'Signalement ouvert',
+			'ge.eleves.signal.demandeFamille' => 'Demande de la famille',
 			'ge.eleves.signal.departPrevu' => 'Départ prévu',
 			'ge.eleves.signal.accesEchu' => 'Accès échu',
 			'ge.eleves.signal.inconnu' => 'À vérifier',
@@ -91768,10 +91776,10 @@ extension on Traductions {
 			'nomsDoubles.verif.vue.vide' => 'Aucun nom à vérifier.',
 			'nomsDoubles.verif.vue.videDetail' => 'Tous les noms ont été contrôlés. Les prochains apparaîtront ici.',
 			'nomsDoubles.verif.vue.erreur' => 'La liste des noms à vérifier n\'a pas pu être lue. Réessayez.',
-			'nomsDoubles.verif.vue.colPersonne' => 'Personne',
-			'nomsDoubles.verif.vue.colRole' => 'Rôle',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.verif.vue.colPersonne' => 'Personne',
+			'nomsDoubles.verif.vue.colRole' => 'Rôle',
 			'nomsDoubles.verif.vue.colMotif' => 'Pourquoi',
 			'nomsDoubles.verif.vue.identiteMasquee' => 'Identité masquée',
 			'nomsDoubles.verif.dossier.titre' => 'Nom à vérifier',
@@ -92282,10 +92290,10 @@ extension on Traductions {
 			'avantSalle.introEncadrement' => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé avec la classe : personne ne vous voit ni ne vous entend.',
 			'avantSalle.conseilsEncadrement.ecouteurs' => 'Avec des écouteurs, la classe n\'entend pas d\'écho.',
 			'avantSalle.conseilsEncadrement.lumiere' => 'Placez la lumière devant vous, pas derrière : la classe voit votre visage.',
-			'avantSalle.retour' => 'Retour',
-			'avantSalle.ouvreA' => ({required Object heure}) => 'La salle ouvre à ${heure}',
 			_ => null,
 		} ?? switch (path) {
+			'avantSalle.retour' => 'Retour',
+			'avantSalle.ouvreA' => ({required Object heure}) => 'La salle ouvre à ${heure}',
 			'avantSalle.dansUneMinute' => 'Dans moins d\'une minute',
 			'avantSalle.dansMinutes' => ({required Object n}) => 'Dans ${n} min',
 			'avantSalle.ouverte' => 'La salle est ouverte.',
