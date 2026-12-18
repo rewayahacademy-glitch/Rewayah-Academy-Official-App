@@ -13,7 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/widgets/avatar_nom.dart';
 import 'package:rewayah_academy/core/widgets/pays_enseignant.dart';
-import 'package:rewayah_academy/features/profil_enseignant/declaration_choix.dart';
 
 import '../../capture/outil_capture.dart';
 import 'support_ens_pays1.dart';
@@ -73,15 +72,12 @@ Widget _seul(Widget enfant, {TextDirection sens = TextDirection.ltr}) =>
 void main() {
   group('correspondance des pays', () {
     test('chacun des 19 pays de FORM-L8 a son code ISO', () {
-      expect(paysProposes, hasLength(19));
-      for (final PaysPropose p in paysProposes) {
-        final String? code = codeIsoDuPays(p.nom);
-        expect(code, isNotNull, reason: p.nom);
-        expect(code, matches(RegExp(r'^[A-Z]{2}$')), reason: p.nom);
+      expect(codesIsoDesPays, hasLength(19));
+      for (final String nom in codesIsoDesPays.keys) {
+        final String? code = codeIsoDuPays(nom);
+        expect(code, isNotNull, reason: nom);
+        expect(code, matches(RegExp(r'^[A-Z]{2}$')), reason: nom);
       }
-      expect(codesIsoDesPays.keys.toSet(), <String>{
-        for (final PaysPropose p in paysProposes) p.nom,
-      });
       expect(codesIsoDesPays.values.toSet(), hasLength(19));
     });
 
