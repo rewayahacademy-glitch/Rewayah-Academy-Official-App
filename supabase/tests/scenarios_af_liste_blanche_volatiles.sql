@@ -759,6 +759,11 @@ declare
     'push_inscrire(text,text,text,text)',
     'push_desinscrire(text)',
     'push_regler_categorie(text,boolean)',
+    -- H14-A (18/12/2026) : la notification d'essai. Qui peut appeler : un compte que le push accepte (garde positive
+    -- private.push_compte_autorise(auth.uid())). Ce qu'elle ecrit : une notification « push_essai » a l'appelant
+    -- seul et sa ligne de public.push_sortants, une par minute au plus, rien s'il n'a aucun appareil abonne. Relue
+    -- par l'agent.
+    'push_essai()',
     -- INVITATION-SECOND-ADULTE (07/11) : le titulaire renvoie l'invitation en
     -- attente de son foyer (garde positive app_role() = 'guardian' et
     -- app_account_valid(), titulaire du foyer actif ; trois renvois au plus).
