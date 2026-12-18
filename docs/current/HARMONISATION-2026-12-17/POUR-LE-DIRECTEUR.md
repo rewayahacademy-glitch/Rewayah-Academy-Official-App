@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 16 h 30 (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 17 h 15 (heure de Paris).
 
 ---
 
@@ -225,6 +225,24 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
 
 ## 6. Ce qui reste faux, et ce qui est en cours
 
+- **Le paiement d'un foyer (votre vidéo de 16 h 55)** : voici la logique d'aujourd'hui, profil par profil.
+  - **Vous (Dyna)** : votre accès est offert de novembre à janvier, mais la facture de novembre (65 $) avait été faite
+    quelques heures avant cet accès offert, et elle n'a jamais été annulée. La page vous réclame donc 65 $ tout en
+    disant « rien à payer ». C'est une erreur. Une vraie famille est dans le même cas : elle a payé hors de
+    l'application, la direction lui a mis un accès offert, et on lui réclame encore 65 $ pour novembre. Elle n'est pas
+    bloquée, mais c'est faux.
+  - **Hallowx** : les 75,90 $ sont ce qu'il doit déjà : novembre en partie (il a commencé le 12 novembre, 2 séances
+    sur 4 : 25,30 $) et décembre (55 $ moins la remise du deuxième inscrit du foyer : 50,60 $). Ensuite, l'application
+    laissait ajouter jusqu'à 12 mois d'avance.
+  - **Hassanatou** : elle n'a pas encore de classe, seulement un créneau choisi : un seul mois.
+  - **Décidé, selon votre demande** : par défaut, chaque personne paie un mois à la fois. Si elle doit déjà quelque
+    chose, elle paie ce qu'elle doit, en entier (sinon l'élève resterait bloqué), et rien de plus ; si elle ne doit
+    rien, elle paie le mois suivant. Plus de boutons « + » et « − ». Un réglage « Mois payables en une fois », dans
+    Finance › Politiques commerciales, permet d'ouvrir plusieurs mois. Tant qu'il est à 1, les remises de paiement
+    d'avance (5 % pour 3 mois, 10 % pour un an) ne s'appliquent plus, et je les retire des pages qui les promettent,
+    site public compris. Les deux factures de novembre réclamées à tort sont annulées, et l'erreur ne se reproduira
+    plus : un accès offert accordé après une facture la corrigera. Ce chantier part dès qu'une place se libère (le
+    chantier du parcours des familles touche la même page et se termine).
 - **Ce que la vérification du remplacement a trouvé, et qui n'est pas encore réparé** :
   - dans la salle, l'élève lit toujours « Votre enseignant arrive bientôt », même quand un remplaçant arrive, ou quand
     personne ne vient ;

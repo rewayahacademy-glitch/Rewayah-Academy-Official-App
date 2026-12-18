@@ -203,3 +203,12 @@ Quatre agents au plus en même temps : H1, H2, H3, H5-H6 d'abord ; H7, H8, H9 en
    (aucune colonne nouvelle) ; tant qu'elle est vide, l'académie l'écrit à partir des réponses ; les rubriques (Coran,
    riwayat, élèves) restent écrites par l'académie ; le serveur refuse téléphone, courriel et lien ; aucune relecture
    préalable par la direction (règle déjà écrite au commentaire de la colonne).
+9. **Un mois à la fois par défaut** (directeur, 18/12 vers 16 h UTC, vidéo : « Pour chaque personne, par défaut, il
+   ne peut payer qu'un seul mois. On ne peut pas accumuler. […] Ça doit être activable pour plusieurs mois dans les
+   réglages de l'admin ») : lot H22. Réglage `paiement.mois_max`, 1 par défaut. En un paiement, un profil paie au plus
+   ce nombre de mois, ce qui est dû compris ; **ce qui est dû se paie toujours en entier** (le couper laisserait
+   l'élève bloqué) ; avec 1, un profil qui doit quelque chose paie ce qu'il doit, sinon un mois. Les remises de
+   paiement d'avance (5 % dès 3 mois, 10 % à 12) ne s'appliquent que si le réglage le permet ; aucune page ne les
+   promet tant qu'il est à 1. Même lot : une facture couverte par un accès offert, une bourse ou un prix spécial
+   accordé après son émission est recalculée (2 factures de novembre réclamées à tort au 18/12, dont une vraie
+   famille qui avait payé hors de l'application).
