@@ -1,5 +1,7 @@
 # Bilan de la nuit du 17 au 18/12/2026 (pilote), pour le directeur
 
+> **Page technique, pour les agents.** La page du directeur, en mots simples, est `POUR-LE-DIRECTEUR.md` (règle 10 de `CLAUDE.md`, 18/12/2026).
+
 Tenu à jour par le pilote jusqu'à votre réveil. « Fait » veut dire « prouvé par vous en production » : **rien ne l'est
 encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé en base, soit en cours.
 
