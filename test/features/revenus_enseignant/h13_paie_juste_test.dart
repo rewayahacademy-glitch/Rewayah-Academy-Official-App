@@ -5,8 +5,9 @@
 // (migration 20261218600000, cle `duree` de `mes_durees_payees_enseignant`).
 // L'ecran ne calcule rien.
 //
-// Captures R3 (`CAPTURE_DIR`, sautees sinon) : francais, arabe et anglais, 390
-// et 1440, donnees de demonstration.
+// Captures R3 (`CAPTURE_DIR`, sautees sinon) : francais, arabe et anglais, 390,
+// 1280 et 1440, vraies polices, donnees de demonstration ; rangees dans
+// `docs/current/captures/E2E/h13-paie-juste/`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -373,6 +374,7 @@ void main() {
       for (final (Size taille, ThemeMode theme, String suffixe) cas
           in <(Size, ThemeMode, String)>[
             (const Size(390, 844), ThemeMode.light, 'clair'),
+            (const Size(1280, 800), ThemeMode.light, 'clair'),
             (const Size(1440, 900), ThemeMode.dark, 'sombre'),
           ]) {
         final String nom =
