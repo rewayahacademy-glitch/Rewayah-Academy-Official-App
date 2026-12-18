@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 15 h 30 (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 16 h (heure de Paris).
 
 ---
 
@@ -230,14 +230,26 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
     personne ne vient ;
   - si personne ne se propose, la famille n'apprend rien pendant 30 minutes ; puis le cours est reporté ;
   - **un cours reporté n'a jamais de nouvelle date** : votre règle du 3 novembre dit qu'il est rattrapé plus tard avec
-    l'enseignant, mais personne ne fixe la date ; aujourd'hui, il faut la fixer à la main. Les 15 cours reportés depuis
-    le 20 novembre sont tous sur vos comptes (11 sur votre compte d'enseignant, 4 sur un compte de test) : aucun vrai
-    élève n'a perdu de cours ;
+    l'enseignant, mais personne ne fixe la date ; aujourd'hui, il faut la fixer à la main. **Correction (16 h)** : j'avais
+    écrit qu'aucun vrai élève n'avait perdu de cours ; c'était faux. Sur les 15 cours reportés depuis le 20 novembre,
+    4 sont ceux de Thierno avec vous (les vendredis 20/11, 27/11, 04/12 et 11/12). Ils tombent tous après la
+    suspension de son compte, le 15 novembre : il ne pouvait plus entrer dans la salle. Les 11 autres sont sur vos
+    comptes de test ;
+  - une classe dont aucun élève ne peut entrer (compte suspendu) lance quand même l'alerte de remplacement à toute
+    l'équipe, puis le report : c'est le cas de la classe de Thierno chaque vendredi. **Décidé** : une telle séance ne
+    prévient plus personne et n'est plus reportée ; chantier suivant sur les séances ;
   - le « résumé du jour » pour la direction n'existe pas encore : sans notifications sur votre téléphone, vous recevez
     un courriel par incident ;
   - un remplaçant qui sort et ne revient pas ne relance pas encore l'alerte (la direction est prévenue de sa sortie).
 
-  Je les reprends dans cet ordre, dès que les chantiers en cours sur la salle sont finis.
+  **Le cours reporté a maintenant toujours une nouvelle date (prêt à 16 h, installé ce soir après le cours de
+  Thierno)** : quand personne n'entre, la famille est prévenue une seule fois (« un remplaçant est recherché ») ; à
+  30 minutes, le cours est reporté ; l'enseignant voit dans « Aujourd'hui » une date proposée, la confirme ou en
+  choisit une autre ; sans geste de sa part pendant 48 heures, l'application fixe la date et prévient la famille et
+  l'élève. Vous gardez la liste dans le planning et pouvez fixer la date vous-même. Les 48 heures et le préavis de
+  24 heures sont deux réglages à vous. Les 15 anciens cours reportés restent dans votre planning seulement : je ne
+  montre pas aux familles une date que personne ne fixera.
+  Je reprends les autres points dans cet ordre, dès que les chantiers en cours sur la salle sont finis.
 
 - **Notifications : très peu de gens les reçoivent.** Aujourd'hui, 2 appareils seulement sont abonnés dans toute
   l'école, chez deux enseignants. L'un est un Android, qui les reçoit. L'autre est le seul iPhone abonné : Apple a
@@ -285,6 +297,12 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   déclaré d'abord, et une question si la ville est dans un autre pays ; les personnes concernées verront « Corriger ma
   ville » à leur prochaine ouverture ; je ne change pas leur ville à leur place. La ligne Pays est en ligne ; ce
   chantier part dès qu'un des quatre chantiers en cours se termine.
+- **Les avis et les courriels de la direction (prêt à 16 h, en vérification)** : quand vous acceptez une demande en
+  plaçant l'enfant, la famille reçoit un seul courriel qui dit sa classe et sa première séance ; « Un remboursement
+  est demandé » vous ouvre les paiements, et la famille remboursée arrive sur ses paiements, plus sur « Payer » ;
+  « Nouvelle demande d'inscription » ouvre la demande elle-même ; un courriel sur un candidat ouvre son dossier.
+  **Pas encore réparé** : la cloche « classe validée » dit « attend son enseignant » même quand elle l'a déjà ;
+  l'alerte d'une séance et la contestation d'une paie ne mènent pas encore à la séance concernée.
 - **Chantiers lancés vers midi**, dans votre ordre (l'argent d'abord) :
   1. **Fait : la caisse qui paie les enseignants ne passe jamais sous zéro** (point 1, 14 h 25).
      **Ce qu'il faut savoir** : la caisse ne contient que 15,59 $. Un seul paiement de famille y est jamais
@@ -311,13 +329,17 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   mini CV » (deux lignes de salutation, puis des rubriques courtes et le tableau). Rien de sensible n'y est montré :
   ni nom de famille, ni ville, ni âge, ni coordonnées, ni paie, ni disponibilités. Le pays d'origine n'y est pas :
   vous avez décidé le 3 décembre de ne plus le demander, et le système ne le connaît que pour une personne sur 581 ;
-  la fiche dit où l'enseignant habite et sa langue maternelle. J'attends votre choix pour coder.
+  la fiche dit où l'enseignant habite et sa langue maternelle. **Votre choix (15 h 40) : la maquette B**, et
+  l'enseignant accepté peut modifier sa bio dans son profil. **Décidé** : la bio est la carte du haut (« Assalamou
+  alaykum ») ; tant qu'il ne l'a pas écrite, l'académie l'écrit pour lui à partir de ses réponses, et il la trouve
+  préremplie dans son profil ; les rubriques en dessous (le Coran, les riwayat, ses élèves) restent écrites par
+  l'académie, pour qu'une bio ne puisse pas changer ce qu'il a déclaré ; la bio ne peut contenir ni téléphone, ni
+  courriel, ni lien (elle est publique), et elle est montrée telle qu'il l'écrit, sans relecture. Le chantier a
+  démarré à 15 h 50.
 
 ## 7. Vos questions en attente
 
-Une seule question, et des choses à faire de votre côté :
-
-- **La fiche d'un enseignant : maquette A ou maquette B (ou un mélange) ?** Je code dès votre réponse.
+Aucune question ouverte : des choses à faire de votre côté :
 
 - **Dans Stripe** (le site où arrivent les paiements) : ouvrez Développeurs, puis Webhooks, puis l'adresse déjà
   enregistrée de l'application, et ajoutez trois événements : `refund.failed`, `refund.updated` et
