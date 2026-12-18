@@ -39,6 +39,14 @@ const SessionState _enseignant = SessionState(
   accountStatus: AccountStatus.active,
   lectureProfil: LectureProfil.presente,
 );
+// Un candidat enseignant : compte en attente (H20-BIS).
+const SessionState _candidat = SessionState(
+  resolue: true,
+  role: AppRole.teacher,
+  profileId: 'u4',
+  accountStatus: AccountStatus.pendingKyc,
+  lectureProfil: LectureProfil.presente,
+);
 const SessionState _eleve = SessionState(
   resolue: true,
   role: AppRole.student,
@@ -155,6 +163,21 @@ void main() {
     test('un autre role ne voit pas la page', () {
       expect(decider(_eleve, Routes.ville), Routes.racinePour(AppRole.student));
     });
+
+    test('H20-BIS : le candidat ouvre /ville a son adresse, rien d autre', () {
+      expect(decider(_candidat, Routes.ville), isNull);
+      expect(decider(_candidat, Routes.attente), isNull);
+      // Le reste reste ferme au candidat.
+      expect(decider(_candidat, Routes.enseignantCreneaux), Routes.attente);
+      // Une famille en attente n'a pas de ville a corriger ici.
+      expect(
+        decider(
+          _tuteur.copyWith(accountStatus: AccountStatus.pendingKyc),
+          Routes.ville,
+        ),
+        Routes.attente,
+      );
+    });
   });
 
   group('page', () {
@@ -162,6 +185,7 @@ void main() {
       WidgetTester tester,
       _Port port, {
       AppRole role = AppRole.guardian,
+      bool candidat = false,
       double largeur = 390,
       double echelle = 1,
       _VillePays? villePays,
@@ -184,7 +208,11 @@ void main() {
             ),
             sourceSessionProvider.overrideWithValue(
               FausseSourceSession(
-                role == AppRole.teacher ? _enseignant : _tuteur,
+                candidat
+                    ? _candidat
+                    : role == AppRole.teacher
+                    ? _enseignant
+                    : _tuteur,
               ),
             ),
           ],
@@ -204,6 +232,10 @@ void main() {
             GoRoute(
               path: Routes.enseignantJournee,
               builder: (BuildContext _, GoRouterState _) => ecran('journee'),
+            ),
+            GoRoute(
+              path: Routes.attente,
+              builder: (BuildContext _, GoRouterState _) => ecran('attente'),
             ),
           ],
         ),
@@ -290,32 +322,26 @@ void main() {
       expect(_chemin(r), Routes.enseignantJournee);
     });
 
-    testWidgets('H20 : par-dessus l accueil du candidat, la page se retire '
-        'apres l enregistrement et par le retour', (tester) async {
+    testWidgets('H20-BIS : ouverte depuis l accueil du candidat, la page y '
+        'revient apres l enregistrement et par le retour', (tester) async {
       final _Port port = _Port(relire: true)..requis = false;
       final _VillePays villePays = _VillePays();
       final GoRouter r = await monter(
         tester,
         port,
         role: AppRole.teacher,
+        candidat: true,
         villePays: villePays,
       );
-      r.go(Routes.enseignantJournee);
+      r.go(Routes.attente);
       await tester.pumpAndSettle();
       Future<void> ouvrir() async {
-        await tester.runAsync(() async {
-          // L'accueil du candidat pousse la page sans adresse (le routeur lui
-          // ferme `/ville`).
-          unawaited(
-            Navigator.of(tester.element(find.text('journee'))).push<void>(
-              MaterialPageRoute<void>(
-                builder: (BuildContext _) => const VillePage(parDessus: true),
-              ),
-            ),
-          );
-        });
+        // « Corriger ma ville » : la page s'ouvre a son adresse, au-dessus
+        // de l'accueil du candidat.
+        unawaited(r.push<void>(Routes.ville));
         await tester.pumpAndSettle();
         expect(find.byType(VillePage), findsOneWidget);
+        expect(r.state.matchedLocation, Routes.ville);
       }
 
       await ouvrir();
@@ -325,18 +351,32 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.lieu.enregistrer));
       await tester.pumpAndSettle();
-      // Retiree, sans la page des disponibilites (fermee au candidat), et
-      // l'adresse n'a pas bouge.
+      // Retour a l'accueil du candidat, sans la page des disponibilites
+      // (fermee au candidat).
       expect(villePays.confirmations, <(int, String?)>[(2422465, 'LR')]);
       expect(find.byType(VillePage), findsNothing);
-      expect(find.text('journee'), findsOneWidget);
-      expect(_chemin(r), Routes.enseignantJournee);
-      // Le retour la retire aussi.
+      expect(find.text('attente'), findsOneWidget);
+      expect(_chemin(r), Routes.attente);
+      // Le retour y ramene aussi.
       await ouvrir();
       await tester.tap(find.bySemanticsLabel(t.commun.entete.retour).first);
       await tester.pumpAndSettle();
       expect(find.byType(VillePage), findsNothing);
-      expect(_chemin(r), Routes.enseignantJournee);
+      expect(_chemin(r), Routes.attente);
+    });
+
+    testWidgets('H20-BIS : adresse ouverte directement par le candidat, le '
+        'retour mene a son accueil', (tester) async {
+      final GoRouter r = await monter(
+        tester,
+        _Port()..requis = false,
+        role: AppRole.teacher,
+        candidat: true,
+      );
+      expect(_chemin(r), Routes.ville);
+      await tester.tap(find.bySemanticsLabel(t.commun.entete.retour).first);
+      await tester.pumpAndSettle();
+      expect(_chemin(r), Routes.attente);
     });
 
     for (final double largeur in <double>[320, 1440]) {
