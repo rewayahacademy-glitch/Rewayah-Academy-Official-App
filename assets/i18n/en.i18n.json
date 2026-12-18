@@ -2610,7 +2610,7 @@
         "demandeSansDate": "Refund of {montant} requested by the management.",
         "envoye": "Refund of {montant} sent to your bank on {date}. It appears on your statement in about 5 to 10 business days, depending on your bank.",
         "envoyeSansDate": "Refund of {montant} sent to your bank. It appears on your statement in about 5 to 10 business days, depending on your bank.",
-        "echec": "The refund of {montant} could not go through. The management has been notified and can send it again."
+        "echec": "The refund of {montant} did not go through; the academy is taking care of it."
       },
       "voirRecu": "See the receipt",
       "voirRecuSemantique": "See receipt {reference}",
@@ -10824,7 +10824,8 @@
       "famillePhoto": "The administration is waiting for {dePrenom}'s photo. You can add it from your home page.",
       "familleDossier": "The administration is waiting for {dePrenom}'s registration form to be finished. You can finish it from your home page.",
       "familleDossierSoi": "The administration is waiting for you to finish your registration form. Tap \"Personalise the journey\" on your home page to finish it.",
-      "famillePhotoDossier": "The administration is waiting for {dePrenom}'s photo and for the registration form to be finished. You can complete them from your home page."
+      "famillePhotoDossier": "The administration is waiting for {dePrenom}'s photo and for the registration form to be finished. You can complete them from your home page.",
+      "pushEssai": "Test notification: if it showed on your device, everything works."
     },
     "filtres": {
       "libelle": "Filter notifications",
@@ -18549,6 +18550,14 @@
       "coordonneesValidees": "Your payout details are approved.",
       "remboursementDemande": "A refund is requested.",
       "remboursementEchec": "A refund did not go through.",
+      "remboursementEchecCause": {
+        "annule": "Canceled at the academy's request: a refund did not go through.",
+        "carteExpiree": "Card expired or canceled: a refund did not go through.",
+        "cartePerdue": "Card reported lost or stolen: a refund did not go through.",
+        "contestation": "Payment disputed by the family: a refund did not go through.",
+        "refuse": "Declined by Stripe's partners: a refund did not go through.",
+        "soldeInsuffisant": "Stripe balance insufficient for 45 days: a refund did not go through."
+      },
       "cahierEnRetard": "A session's handover notebook is waiting for your information."
     },
     "gestes": {
@@ -18595,7 +18604,11 @@
       "erreurTitre": "The settings could not be loaded",
       "erreur": "Your settings could not be loaded: the connection may have dropped. Try again in a moment.",
       "horsLigne": "Notification settings can be changed when the connection is back.",
-      "changementNonConfirme": "The change is not yet confirmed: the connection may have dropped. Try again in a moment."
+      "changementNonConfirme": "The change is not yet confirmed: the connection may have dropped. Try again in a moment.",
+      "essai": "Send me a test notification",
+      "essaiEnvoye": "Test notification sent: it arrives on your devices within a minute.",
+      "essaiSansAppareil": "None of your devices receives notifications yet: turn on this device first.",
+      "essaiNonConfirme": "The test is not confirmed: the connection may have dropped. Try again in a moment."
     }
   },
   "installer": {

@@ -27,6 +27,7 @@ import 'package:rewayah_academy/core/push/invitation_push.dart';
 import 'package:rewayah_academy/core/push/port_push.dart';
 import 'package:rewayah_academy/core/push/reglages_push.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/inscription/questionnaire/memoire_appareil.dart';
 import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
@@ -138,6 +139,18 @@ class _Serveur implements PortPush {
     journal.add('categorie:${categorie.name}:$actif');
     categories[categorie] = actif;
   }
+
+  /// H14-A : l'essai repond quand ce verrou est leve.
+  Completer<void>? attenteEssai;
+  bool echecEssai = false;
+
+  @override
+  Future<bool> essai() async {
+    await attenteEssai?.future;
+    if (echec || echecEssai) throw StateError('serveur');
+    journal.add('essai');
+    return inscrit;
+  }
 }
 
 Future<void> _monter(
@@ -228,6 +241,54 @@ void main() {
       expect(nav.journal, <String>['desactiver']);
       expect(serveur.journal, <String>['desinscrire:https://push.test/moi']);
       expect(find.text(t.push1.reglages.desactive), findsOneWidget);
+    });
+
+    testWidgets('H14-A : un appareil qui recoit demande une notification '
+        'd\'essai ; l\'attente se voit, le retour se dit', (
+      WidgetTester tester,
+    ) async {
+      final _Navigateur nav = _Navigateur(EtatAppareilPush.actif);
+      final _Serveur serveur = _Serveur()..inscrit = true;
+      await _monter(tester, nav, serveur);
+      expect(find.byKey(ReglagesPushVue.cleEssai), findsOneWidget);
+      verifierUnSeulBoutonPlein(tester);
+      // Le serveur repond plus tard : l'attente se voit sur le bouton.
+      serveur.attenteEssai = Completer<void>();
+      await tester.tap(find.byKey(ReglagesPushVue.cleEssai));
+      await tester.pump();
+      expect(
+        tester
+            .widget<ActionPrincipale>(find.byKey(ReglagesPushVue.cleEssai))
+            .enCours,
+        isTrue,
+      );
+      serveur.attenteEssai!.complete();
+      await tester.pumpAndSettle();
+      expect(serveur.journal, <String>['essai']);
+      expect(find.text(t.push1.reglages.essaiEnvoye), findsOneWidget);
+      expect(
+        nav.journal,
+        isEmpty,
+        reason: 'l\'essai ne touche pas l\'appareil',
+      );
+    });
+
+    testWidgets('H14-A : un appareil qui ne recoit pas n\'offre pas d\'essai', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, _Navigateur(EtatAppareilPush.inactif), _Serveur());
+      expect(find.byKey(ReglagesPushVue.cleEssai), findsNothing);
+    });
+
+    testWidgets('H14-A : un essai non confirme se dit, sans rien d\'autre', (
+      WidgetTester tester,
+    ) async {
+      final _Serveur serveur = _Serveur()..inscrit = true;
+      await _monter(tester, _Navigateur(EtatAppareilPush.actif), serveur);
+      serveur.echecEssai = true;
+      await tester.tap(find.byKey(ReglagesPushVue.cleEssai));
+      await tester.pumpAndSettle();
+      expect(find.text(t.push1.reglages.essaiNonConfirme), findsOneWidget);
     });
 
     testWidgets('couper une categorie la regle sur le serveur', (
