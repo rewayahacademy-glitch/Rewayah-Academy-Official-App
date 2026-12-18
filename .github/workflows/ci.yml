@@ -1245,6 +1245,42 @@ jobs:
         shell: bash
         run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h9bis_villes.sql
 
+      - name: Scenario SQL harmonisation_a_fuseau_sortie
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_harmonisation_a_fuseau_sortie.sql
+
+      - name: Scenario SQL harmonisation_a_pret_par_rang
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_harmonisation_a_pret_par_rang.sql
+
+      - name: Scenario SQL h18_nouvelle_date
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h18_nouvelle_date.sql
+
+      - name: Scenario SQL h18bis_sans_eleve
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h18bis_sans_eleve.sql
+
+      - name: Scenario SQL h19d_avis
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h19d_avis.sql
+
+      - name: Scenario SQL h20_ville_pays
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h20_ville_pays.sql
+
+      - name: Scenario SQL h21_fiche
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h21_fiche.sql
+
+      - name: Scenario SQL h22_un_mois
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h22_un_mois.sql
+
+      - name: Scenario SQL h23_remplacement_juste
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h23_remplacement_juste.sql
+
   edge-r2:
     name: Fonctions Edge -- stockage R2 (Deno)
     if: github.event_name != 'pull_request' || github.base_ref == 'main' || github.base_ref == 'ccr-1b1bfa0b-m1kvkk'
