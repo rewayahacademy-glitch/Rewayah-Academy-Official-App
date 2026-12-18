@@ -22,6 +22,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -41,7 +42,8 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/version/ligne_version.dart';
-import 'package:rewayah_academy/core/widgets/attente_vivante.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart'
+    show AttenteVivante;
 import 'package:rewayah_academy/features/compte/compte_page.dart';
 import 'package:rewayah_academy/features/compte/lignes_compte.dart';
 import 'package:rewayah_academy/features/inscription/questionnaire/memoire_appareil.dart';
