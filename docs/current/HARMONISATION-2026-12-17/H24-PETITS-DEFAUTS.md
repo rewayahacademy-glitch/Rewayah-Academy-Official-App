@@ -1,6 +1,6 @@
 # H24 : cinq défauts visibles relevés par les lots de la journée (18/12/2026)
 
-Lot H24 du pilote. Branche `claude/h24-petits-defauts`, PR brouillon vers `main`. **Aucune migration** (aucun des
+Lot H24 du pilote. Branche `claude/h24-petits-defauts`, PR brouillon #1031 vers `main`. **Aucune migration** (aucun des
 cinq défauts ne demande le serveur), donc aucun scénario SQL. Captures avec les vraies polices :
 `docs/current/captures/E2E/h24-petits-defauts/`.
 
