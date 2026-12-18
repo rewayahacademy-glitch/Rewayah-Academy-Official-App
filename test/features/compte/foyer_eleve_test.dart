@@ -4,7 +4,6 @@
 // des appareils et des profils que l'eleve ne gere pas (releve du 04/11).
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show SemanticsAction, SemanticsNode;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -81,17 +80,17 @@ void main() {
       });
     }
 
-    testWidgets('qui tient un foyer : la ligne est la, et active', (
-      WidgetTester tester,
-    ) async {
-      final SemanticsHandle semantique = tester.ensureSemantics();
+    // H12 (directeur, 18/12/2026 : « s'il y en a qui ne servent a rien, tu
+    // […] les supprimes ») : la ligne « Appareils » du Compte commun ne
+    // s'affichait qu'a qui tient un foyer, que `/compte` renvoie a son propre
+    // Compte (`/tuteur/compte`) : jamais vue, et elle menait au Foyer, comme
+    // « Mes profils ». Elle est retiree ; le Foyer reste ouvert par « Mes
+    // profils ».
+    testWidgets('qui tient un foyer : plus de ligne « Appareils », « Mes '
+        'profils » reste', (WidgetTester tester) async {
       await _monter(tester, const ComptePage(), AppRole.guardian);
-      expect(_ligneFoyerCompte(), findsOneWidget);
-      // Active : la ligne est un bouton qui se presse.
-      final SemanticsNode noeud = tester.getSemantics(_ligneFoyerCompte());
-      expect(noeud.flagsCollection.isButton, isTrue);
-      expect(noeud.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-      semantique.dispose();
+      expect(_ligneFoyerCompte(), findsNothing);
+      expect(find.text(t.compte.profils), findsOneWidget);
     });
   });
 
@@ -118,12 +117,14 @@ void main() {
       expect(_ligneFoyer(), findsNothing);
     });
 
-    testWidgets('qui tient un foyer : la ligne est la, et active', (
+    // H12 : ces reglages ne s'ouvrent plus qu'a « Mon espace » de
+    // l'Interface guidee, ou aucun tuteur n'arrive ; leur ligne « Appareils »
+    // (qui menait au Foyer) est retiree.
+    testWidgets('qui tient un foyer : plus de ligne « Appareils »', (
       WidgetTester tester,
     ) async {
       await _monter(tester, const ReglagesComptePage(), AppRole.guardian);
-      expect(_ligneFoyer(), findsOneWidget);
-      expect(tester.widget<SettingRow>(_ligneFoyer()).onPress, isNotNull);
+      expect(_ligneFoyer(), findsNothing);
       // PROFILS P4 (garde-cap, 11/11/2026) : l'interrupteur des
       // notifications du foyer, que rien ne lisait, est retire.
       expect(find.text(t.compte.notificationsFoyerDetail), findsNothing);

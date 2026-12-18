@@ -27,6 +27,8 @@ class IdentiteTitulaire {
     required this.methodeConnexion,
     this.courriel,
     this.statut,
+    this.courrielEnAttente,
+    this.courrielDemandeLe,
   });
 
   /// Prenom (`profiles.first_name`).
@@ -43,6 +45,16 @@ class IdentiteTitulaire {
 
   /// Statut du compte. `null` : illisible, jamais « actif » par defaut.
   final AccountStatus? statut;
+
+  /// H12 (18/12/2026) : la nouvelle adresse demandee et pas encore confirmee
+  /// (`new_email` du service d'authentification). `null` : aucune demande en
+  /// cours. Tant qu'elle n'est pas confirmee, [courriel] reste l'adresse du
+  /// compte.
+  final String? courrielEnAttente;
+
+  /// L'heure de l'envoi du lien de confirmation (`email_change_sent_at`), ou
+  /// `null` si le service ne la rend pas.
+  final DateTime? courrielDemandeLe;
 }
 
 /// L'identite du titulaire du compte, tous roles (contrat K6, consommateur :

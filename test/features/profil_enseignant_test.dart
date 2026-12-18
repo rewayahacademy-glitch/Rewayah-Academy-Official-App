@@ -52,12 +52,20 @@ class _FauxDeclaration implements ServiceDeclarationEnseignant {
   /// Ce que la prochaine ecriture doit jeter.
   Object? erreurAJeter;
 
+  /// H12 : tant qu'elle n'est pas terminee, l'ecriture reste en route (la
+  /// forme d'attente de la ligne se voit).
+  Completer<void>? retenue;
+
   @override
   Future<void> declarer({
     String? pays,
     List<String>? langues,
     String? fuseau,
   }) async {
+    final Completer<void>? attente = retenue;
+    if (attente != null) {
+      await attente.future;
+    }
     final Object? erreur = erreurAJeter;
     if (erreur != null) {
       // ignore: only_throw_errors
@@ -711,6 +719,55 @@ void main() {
       expect(find.text('GN'), findsOneWidget);
       expect(find.text('Sénégal'), findsNothing);
     });
+
+    testWidgets(
+      'H12 : pendant l ecriture, la ligne attend et ne repart pas deux fois',
+      (WidgetTester tester) async {
+        // Directeur, 18/12/2026 : « les etats de chargement partout ».
+        final _Monte monte = await _monter(tester, profil: _profilDeTest());
+        await tester.pumpAndSettle();
+        final Completer<void> retenue = Completer<void>();
+        monte.declaration.retenue = retenue;
+
+        await _taperLigne(tester, t.enseignant.profil.pays);
+        // Contre-preuve : la feuille ouverte, rien n'est encore en route.
+        expect(
+          find.byKey(ProfilEnseignantPage.ecritureKey('pays')),
+          findsNothing,
+        );
+        await tester.ensureVisible(find.byKey(FeuillePays.carteKey('Sénégal')));
+        await tester.tap(find.byKey(FeuillePays.carteKey('Sénégal')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(FeuillePays.enregistrerKey));
+        await tester.tap(find.byKey(FeuillePays.enregistrerKey));
+        // La forme d'attente scintille : on avance le temps, sans attendre le
+        // repos (il ne vient qu'avec la reponse).
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
+
+        // L'ecriture est en route : la valeur montre sa forme d'attente.
+        expect(
+          find.byKey(ProfilEnseignantPage.ecritureKey('pays')),
+          findsOneWidget,
+        );
+        expect(find.text('GN'), findsNothing);
+        // Un second appui sur une ligne n'ouvre rien et n'envoie rien.
+        await tester.tap(find.text(t.enseignant.profil.langues));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(find.byKey(FeuilleLangues.enregistrerKey), findsNothing);
+
+        retenue.complete();
+        await tester.pumpAndSettle();
+        expect(monte.declaration.ecritures, hasLength(1));
+        expect(monte.declaration.ecritures.single.pays, 'Sénégal');
+        expect(
+          find.byKey(ProfilEnseignantPage.ecritureKey('pays')),
+          findsNothing,
+        );
+        expect(find.text(t.enseignant.profil.enregistre), findsOneWidget);
+      },
+    );
 
     testWidgets('le plafond hebdomadaire ne s edite pas', (
       WidgetTester tester,
