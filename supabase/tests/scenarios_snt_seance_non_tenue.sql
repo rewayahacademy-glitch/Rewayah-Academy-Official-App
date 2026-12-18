@@ -140,6 +140,15 @@ INSERT INTO public.profiles
 VALUES ('b5e00000-0000-0000-0000-000000000024','SNT-E4','student','b5e00000-0000-0000-0000-000000000902','Eleve','Quatre','active','male');
 INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
 VALUES ('b5e00000-0000-0000-0000-000000000104', 'b5e00000-0000-0000-0000-000000000024', now() - interval '1 day');
+-- H18-TER (20261220600000) : une seance sans eleve qui peut entrer est annulee meme quand un remplacant l'a prise.
+-- K3 (« remplacant pris mais pas entre ») a donc aussi son eleve, qui peut entrer (un autre foyer, sans tuteur).
+INSERT INTO auth.users (id, email) VALUES ('b5e00000-0000-0000-0000-000000000025','snt-e5@test.invalid');
+INSERT INTO public.households (id, timezone) VALUES ('b5e00000-0000-0000-0000-000000000903', 'Europe/Paris');
+INSERT INTO public.profiles
+ (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+VALUES ('b5e00000-0000-0000-0000-000000000025','SNT-E5','student','b5e00000-0000-0000-0000-000000000903','Eleve','Cinq','active','male');
+INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
+VALUES ('b5e00000-0000-0000-0000-000000000103', 'b5e00000-0000-0000-0000-000000000025', now() - interval '1 day');
 
 -- Seances commencees il y a 2 minutes, 60 minutes, creees la veille.
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id)
