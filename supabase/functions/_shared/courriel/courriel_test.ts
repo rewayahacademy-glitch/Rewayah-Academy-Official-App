@@ -277,7 +277,9 @@ Deno.test('langue non ecrite : repli anglais sans traduction ; francais inchange
   const fr = rendre(l, 'fr').contenu
   assertEquals(fr.sujet, 'Votre classe est prête')
   assertEquals(fr.blocs[0], { type: 'texte', texte: 'Bonjour Awa,' })
-  assertEquals(fr.blocs[3], { type: 'note', texte: 'Le détail se trouve dans l’application, une fois connecté.' })
+  // H15 (18/12/2026) : la ligne d'installation de l'application precede la note.
+  assertEquals(fr.blocs[3].type === 'lien' && fr.blocs[3].href, 'https://app.rewayahacademy.com/#/installer')
+  assertEquals(fr.blocs[4], { type: 'note', texte: 'Le détail se trouve dans l’application, une fois connecté.' })
   assertEquals(fr.raison, 'Vous recevez cet e-mail parce qu’il concerne une demande faite sur Rewayah Academy.')
 })
 

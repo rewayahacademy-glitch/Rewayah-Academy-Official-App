@@ -3,13 +3,22 @@
 // memes boutons. Competence `mots-rewayah`.
 
 import { APP } from './gabarit.ts'
-import { GUIDE, type MotsGuide } from './outils.ts'
+import { GUIDE, type MotsGuide, type MotsInstaller } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
 import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+
+/// H15 (18/12/2026) : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
+export const INSTALLER_PT: MotsInstaller = {
+  cours: 'Instale a aplicação para receber no seu telemóvel os alertas das suas aulas.',
+  candidature: 'Instale a aplicação no seu telemóvel para acompanhar a sua candidatura.',
+  libelle: 'Instalar a aplicação',
+  repli: 'Os alertas da aplicação não chegam ao seu telemóvel: por isso recebe este e-mail.',
+  libelleRepli: 'Ativar as notificações',
+}
 
 /// C4 CANDIDATS (03/12/2026) : la ligne du guide de l'enseignant, dans cette langue.
 export const GUIDE_PT: MotsGuide = {
@@ -607,5 +616,6 @@ export const PORTUGAIS: LangueEcrite = {
   raisons: RAISON,
   desinscription: 'Deixar de receber estes e-mails',
   guide: GUIDE_PT,
+  installer: INSTALLER_PT,
   ecritEn: (n) => n ? `Esta mensagem foi escrita em ${n}; é-lhe enviada tal como foi escrita.` : 'Esta mensagem é-lhe enviada tal como foi escrita, na sua língua original.',
 }
