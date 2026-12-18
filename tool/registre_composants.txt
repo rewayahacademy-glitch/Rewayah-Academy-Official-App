@@ -64,7 +64,6 @@ lib/core/widgets/halo_compte.dart
 lib/core/widgets/halo_lumiere.dart
 lib/core/widgets/identite_profil.dart
 lib/core/widgets/ile_liquide.dart
-lib/core/widgets/ilot_vivant.dart
 lib/core/widgets/indicateur_liquide.dart
 lib/core/widgets/languette_bord.dart
 lib/core/widgets/lien_fleche.dart
@@ -106,7 +105,6 @@ lib/core/widgets/pile_cartes.dart
 lib/core/widgets/pin_pad.dart
 lib/core/widgets/point_rappel.dart
 lib/core/widgets/porte_lumiere.dart
-lib/core/widgets/premier_contenu.dart
 lib/core/widgets/pressable.dart
 lib/core/widgets/proposition_courriel.dart
 lib/core/widgets/puce_filtre_actif.dart

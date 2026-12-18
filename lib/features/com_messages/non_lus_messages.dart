@@ -12,8 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/communications/veille_messages.dart';
+import '../../core/fluidite/premier_contenu.dart';
 import '../../core/observabilite/journal_dev.dart';
-import '../../core/widgets/premier_contenu.dart';
 import 'port_messages_metier.dart';
 
 /// Les fils metier non lus de la personne connectee : la lecture legere

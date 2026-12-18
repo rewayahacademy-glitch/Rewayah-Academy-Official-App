@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show NotifierProviderFamily;
 
 import '../../../core/capacites/capacite_indisponible.dart';
-import '../../../core/widgets/premier_contenu.dart';
+import '../../../core/fluidite/premier_contenu.dart';
 import 'annonces_cloche.dart';
 
 /// Les annonces lues pour un mode (ouvertes seulement, ou toutes).

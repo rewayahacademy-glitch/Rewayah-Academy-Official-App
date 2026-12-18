@@ -84,7 +84,7 @@ minute tant que l'onglet est visible, en plus des signaux.
   alertes (`signalements_ouverts_direction`) et ses six chiffres (`indicateurs_admin`). Les autres lectures du tableau de
   bord (`dossiers_en_attente`, `attentes_recrutement`, `etat_file_courriels`, messages non lus) et celles de la barre
   (`compteurs_gestion_eleves`, `demandes_creneaux_direction`, non-lus, cloche : `notifications`, `com_mes_annonces`)
-  attendent l'image qui montre les chiffres (`PremierContenu`, `lib/core/widgets/premier_contenu.dart`). Sur toute autre
+  attendent l'image qui montre les chiffres (`PremierContenu`, `lib/core/fluidite/premier_contenu.dart`). Sur toute autre
   page, rien n'attend. Les doublons de `mes_capacites` et de `signalements_ouverts_direction` restent (causes non
   établies).
 - **Une seule lecture des non-lus** pour le compteur de la barre et le dernier message du tableau de bord
@@ -173,7 +173,7 @@ ne dessine aucun point). La lumière qui tourne (`HaloLumiere`) fait de même pe
 
 ### 3.2 La correction, une fois, dans le core
 
-- `IlotVivant` (`lib/core/widgets/ilot_vivant.dart`) : une portée de construction à lui (un `LayoutBuilder`), une
+- `IlotVivant` (`lib/core/vivant/ilot_vivant.dart`) : une portée de construction à lui (un `LayoutBuilder`), une
   taille qui ne vient que des contraintes reçues (frontière de mise en page) et sa propre couche (frontière de dessin).
   Il répond lui-même aux mesures (intrinsèques, mise en page à blanc) comme l'enfant qu'il entoure. Posé autour de
   Praxis (`heros_praxis.dart`), de l'eau (`bento_vivant.dart`, `parcours_candidats.dart`) et de la lumière qui tourne

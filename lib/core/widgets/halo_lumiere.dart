@@ -22,7 +22,7 @@ import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
-import 'ilot_vivant.dart';
+import '../vivant/ilot_vivant.dart';
 
 /// Ce qu'une lumiere signale, **par priorite decroissante** : l'ordre de
 /// l'enum est celui de l'arbitre (rouge > vert > orange > bleu > dore ; le

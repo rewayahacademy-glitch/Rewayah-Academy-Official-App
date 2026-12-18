@@ -16,7 +16,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../communications/visibilite_onglet.dart';
-import '../widgets/premier_contenu.dart';
+import '../fluidite/premier_contenu.dart';
 import 'demandes_creneaux_supabase.dart';
 import 'reponse_geste.dart';
 

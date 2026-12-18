@@ -9,6 +9,7 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/capacites/port_notifications.dart';
 import '../../core/communications/modeles_communication.dart'
     show IndicateurAttention;
+import '../../core/fluidite/premier_contenu.dart';
 import '../../core/gestion_eleves/rafraichir_session.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -22,7 +23,6 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/badge_non_lu.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
-import '../../core/widgets/premier_contenu.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/vue_etat_communication.dart';
 import '../suivi_foyer/composants_historique.dart';

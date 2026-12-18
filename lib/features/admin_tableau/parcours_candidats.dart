@@ -25,13 +25,13 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/vivant/ilot_vivant.dart';
 import '../../core/vivant/niveau_eau.dart';
 import '../../core/vivant/nombre_rouleaux.dart';
 import '../../core/vivant/ressort.dart';
 import '../../core/vivant/surface_penchee.dart';
 import '../../core/vivant/toucher_vivant.dart';
 import '../../core/widgets/avatar_nom.dart';
-import '../../core/widgets/ilot_vivant.dart';
 import '../admin_candidatures/files_candidatures.dart' show depuisQuand;
 import 'adresses_vivant.dart';
 

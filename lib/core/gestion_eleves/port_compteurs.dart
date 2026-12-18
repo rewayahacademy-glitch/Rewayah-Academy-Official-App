@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../communications/visibilite_onglet.dart';
-import '../widgets/premier_contenu.dart';
+import '../fluidite/premier_contenu.dart';
 import 'capacites_direction.dart';
 import 'compteurs_supabase.dart';
 import 'page_curseur.dart';
