@@ -4,10 +4,33 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/inscription/questionnaire/memoire_appareil.dart';
 import '../capacites/capacite_indisponible.dart';
 import 'navigateur_push.dart';
 import 'port_push.dart';
 import 'push_supabase.dart';
+
+/// La cle de la memoire de l'appareil : la demande de la premiere connexion
+/// a deja recu sa reponse (NOTIF-DEFAUT).
+const String cleMemoireInvitationPush = 'rewayah.notifications.invitation';
+
+/// H14 : la cle de la memoire de l'appareil pour un moment de la demande.
+String cleMemoireMoment(MomentPush moment) {
+  final String? code = moment.code;
+  return code == null
+      ? cleMemoireInvitationPush
+      : '$cleMemoireInvitationPush.$code';
+}
+
+/// H14 : oublie les reponses de cet appareil a la demande. Appele quand la
+/// deconnexion retire l'abonnement de l'appareil : la personne suivante qui
+/// se connecte ici est invitee a son tour (sans cela, la reponse « deja
+/// demande » survivait a l'abonnement retire, et l'appareil restait muet).
+void oublierInvitationsPush() {
+  for (final MomentPush m in MomentPush.values) {
+    effacerMemoireAppareil(cleMemoireMoment(m));
+  }
+}
 
 /// Le Web Push du navigateur ; remplace par les tests.
 final Provider<NavigateurPush> navigateurPushProvider =
@@ -15,9 +38,7 @@ final Provider<NavigateurPush> navigateurPushProvider =
 
 /// H14-B : l'installation de l'application web ; remplacee par les tests.
 final Provider<InstallationApplication> installationProvider =
-    Provider<InstallationApplication>(
-      (Ref ref) => const InstallationSysteme(),
-    );
+    Provider<InstallationApplication>((Ref ref) => const InstallationSysteme());
 
 /// H14-B : ce que permet cet appareil pour installer l'application, relu a
 /// chaque ouverture de la page ou d'un lien.
@@ -90,11 +111,14 @@ Future<void> desactiverPush(NavigateurPush navigateur, PortPush port) async {
 
 /// A la deconnexion : retire l'abonnement de cet appareil s'il y en a un
 /// (navigateur d'abord, puis serveur quand il est joignable). Sans abonnement,
-/// rien n'est appele.
+/// rien n'est appele. Un abonnement retire efface les reponses a la demande
+/// (H14) : la personne suivante sur cet appareil sera invitee.
 Future<void> desactiverPushSiPossible(
   NavigateurPush navigateur,
   PortPush? port,
 ) async {
   final String? adresse = await navigateur.desactiver();
-  if (adresse != null && port != null) await port.desinscrire(adresse);
+  if (adresse == null) return;
+  oublierInvitationsPush();
+  if (port != null) await port.desinscrire(adresse);
 }

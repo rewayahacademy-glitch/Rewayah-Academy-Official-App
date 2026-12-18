@@ -13,11 +13,14 @@ import 'package:go_router/go_router.dart';
 import '../../core/accessibilite/mode_accessibilite.dart';
 import '../../core/capacites/port_identite_titulaire.dart';
 import '../../core/capacites/port_support.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/preferences/preferences_locales.dart';
+import '../../core/push/port_push.dart';
 import '../../core/push/reglages_push.dart';
 import '../../core/router/routes.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -175,6 +178,104 @@ LigneRubrique ligneNotificationsCompte(BuildContext context) => LigneRubrique(
   legende: t.compte.tuteur.pagePreferences.notificationsDetail,
   onPress: () => unawaited(ouvrirReglagesPush(context)),
 );
+
+/// H14 (18/12/2026) : les gestes de la ligne « Notifications sur ce
+/// telephone » du Compte. La meme logique que la feuille des reglages
+/// ([GestesPush]), dans un etat a elle : son retour se dit en haut de l'ecran
+/// (l'avis), jamais deux fois quand la feuille est ouverte.
+final NotifierProvider<GestesPush, GestePush> gestesPushCompteProvider =
+    NotifierProvider.autoDispose<GestesPush, GestePush>(GestesPush.new);
+
+/// La cle de la ligne « Notifications sur ce telephone », pour les tests.
+const Key cleLigneAppareilPush = ValueKey<String>('compte-push-appareil');
+
+/// H14 (18/12/2026, pilote : « une ligne du Compte, Notifications sur ce
+/// telephone, avec Activer qui montre son attente ») : ce que recoit CET
+/// appareil, et le geste qui le change, sans ouvrir la feuille.
+/// - pas encore active : « Activer », la demande du systeme suit le toucher,
+///   l'anneau d'attente tient la place du chevron, l'avis en haut dit la
+///   suite ; la ligne relue dit ensuite « Activees » ;
+/// - iPhone ou iPad hors de l'ecran d'accueil : « Installer », la page
+///   /installer ;
+/// - bloque par le navigateur : « Les rouvrir », la feuille qui dit comment ;
+/// - active : « Activees », la feuille (essai, retrait, categories).
+/// Rien tant que la lecture n'est pas faite, pour un compte sans push, ou un
+/// navigateur sans push : une ligne qui ne marche pas n'est pas fournie.
+LigneRubrique? ligneAppareilPushCompte(BuildContext context, WidgetRef ref) {
+  final EtatReglagesPush? e = ref.watch(reglagesPushProvider).value;
+  final GestePush geste = ref.watch(gestesPushCompteProvider);
+  if (e == null || !e.serveur.autorise) return null;
+  final l = t.push1.ligne;
+  // Une tablette (le cote court de l'ecran atteint le seuil de la tablette,
+  // `AppGabarit`) n'est pas un telephone.
+  final String libelle = !ref.watch(installationProvider).mobile
+      ? l.ordinateur
+      : MediaQuery.sizeOf(context).shortestSide >= AppGabarit.seuilTablette
+      ? l.tablette
+      : l.telephone;
+  LigneRubrique ligne(String legende, String valeur, VoidCallback geste) =>
+      LigneRubrique(
+        cle: cleLigneAppareilPush,
+        icone: AppIcons.appareil,
+        libelle: libelle,
+        legende: legende,
+        valeur: valeur,
+        onPress: geste,
+      );
+  if (e.actif) {
+    return ligne(
+      l.activeesLegende,
+      l.activees,
+      () => unawaited(ouvrirReglagesPush(context)),
+    );
+  }
+  final String? cle = e.clePublique;
+  return switch (e.appareil) {
+    EtatAppareilPush.iosEcranAccueil => ligne(
+      l.installerLegende,
+      l.installer,
+      () => unawaited(GoRouter.of(context).push<void>(Routes.installer)),
+    ),
+    EtatAppareilPush.refuse => ligne(
+      l.bloqueesLegende,
+      l.rouvrir,
+      () => unawaited(ouvrirReglagesPush(context)),
+    ),
+    EtatAppareilPush.inactif ||
+    EtatAppareilPush.actif when cle != null => LigneRubrique(
+      cle: cleLigneAppareilPush,
+      icone: AppIcons.appareil,
+      libelle: libelle,
+      legende: l.inactiveLegende,
+      valeur: l.activer,
+      enCours: geste.enCours,
+      onPress: () => unawaited(_activerDepuisCompte(context, cle)),
+    ),
+    _ => null,
+  };
+}
+
+/// « Activer » depuis le Compte : la demande du systeme part avant toute
+/// attente ; le retour se dit en haut de l'ecran. Le conteneur est lu avant
+/// l'attente : la page peut avoir change quand la reponse arrive.
+Future<void> _activerDepuisCompte(BuildContext context, String cle) async {
+  final ProviderContainer conteneur = ProviderScope.containerOf(
+    context,
+    listen: false,
+  );
+  final AvisEphemereControleur avis = conteneur.read(
+    avisEphemereProvider.notifier,
+  );
+  await conteneur.read(gestesPushCompteProvider.notifier).activer(cle);
+  final GestePush g = conteneur.read(gestesPushCompteProvider);
+  final String? retour = g.retour;
+  if (retour == null) return;
+  if (g.nature == NatureAvis.reussite) {
+    avis.reussite(retour);
+  } else {
+    avis.echec(retour);
+  }
+}
 
 /// « Accessibilite » : seulement les reglages qui agissent vraiment
 /// (mouvement reduit, lu par `mode_accessibilite.dart` ; reduction des

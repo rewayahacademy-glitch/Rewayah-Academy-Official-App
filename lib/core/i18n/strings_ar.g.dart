@@ -2362,6 +2362,7 @@ class _Traductions$push1$ar extends Traductions$push1$fr {
 	@override late final _Traductions$push1$evenements$ar evenements = _Traductions$push1$evenements$ar._(_root);
 	@override late final _Traductions$push1$gestes$ar gestes = _Traductions$push1$gestes$ar._(_root);
 	@override late final _Traductions$push1$reglages$ar reglages = _Traductions$push1$reglages$ar._(_root);
+	@override late final _Traductions$push1$ligne$ar ligne = _Traductions$push1$ligne$ar._(_root);
 }
 
 // Path: installer
@@ -14319,6 +14320,9 @@ class _Traductions$push1$invitation$ar extends Traductions$push1$invitation$fr {
 	@override String get phrase => 'تنبيه على هذا الجهاز عندما يتغيّر فصلكم أو يُنتظر حضوركم، حتى والتطبيق مغلق. يمكنكم إيقافه في أي وقت من التفضيلات.';
 	@override String get activer => 'تفعيل';
 	@override String get plusTard => 'لاحقًا';
+	@override late final _Traductions$push1$invitation$moments$ar moments = _Traductions$push1$invitation$moments$ar._(_root);
+	@override late final _Traductions$push1$invitation$installer$ar installer = _Traductions$push1$invitation$installer$ar._(_root);
+	@override late final _Traductions$push1$invitation$bloquee$ar bloquee = _Traductions$push1$invitation$bloquee$ar._(_root);
 }
 
 // Path: push1.evenements
@@ -14409,6 +14413,26 @@ class _Traductions$push1$reglages$ar extends Traductions$push1$reglages$fr {
 	@override String get essaiEnvoye => 'أُرسل إشعار تجريبي: يصل إلى أجهزتكم خلال دقيقة.';
 	@override String get essaiSansAppareil => 'لا يستقبل أي جهاز إشعاراتكم بعد: فعّلوا هذا الجهاز أولًا.';
 	@override String get essaiNonConfirme => 'لم يتأكد الإرسال التجريبي: ربما انقطع الاتصال. أعيدوا المحاولة بعد لحظة.';
+}
+
+// Path: push1.ligne
+class _Traductions$push1$ligne$ar extends Traductions$push1$ligne$fr {
+	_Traductions$push1$ligne$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get telephone => 'الإشعارات على هذا الهاتف';
+	@override String get tablette => 'الإشعارات على هذا الجهاز اللوحي';
+	@override String get ordinateur => 'الإشعارات على هذا الحاسوب';
+	@override String get inactiveLegende => 'لم تُفعَّل هنا بعد. يصل التنبيه حتى والتطبيق مغلق.';
+	@override String get activer => 'تفعيل';
+	@override String get activees => 'مفعّلة';
+	@override String get activeesLegende => 'تصل التنبيهات إلى هذا الجهاز، حتى والتطبيق مغلق.';
+	@override String get installer => 'تثبيت';
+	@override String get installerLegende => 'على iPhone وiPad، تصل عبر التطبيق المضاف إلى الشاشة الرئيسية.';
+	@override String get rouvrir => 'إعادة فتحها';
+	@override String get bloqueesLegende => 'يحجبها متصفح هذا الجهاز.';
 }
 
 // Path: installer.ios
@@ -29464,6 +29488,44 @@ class _Traductions$candidatsFlux$file$reglage$ar extends Traductions$candidatsFl
 	);
 	@override String get invalide => 'اكتبوا عددًا صحيحًا من 1 إلى 2000، دون مسافة.';
 	@override String get echec => 'الإعداد غير مؤكد. السبب المحتمل: انقطع الاتصال بالخادم. أعيدوا المحاولة بعد لحظة.';
+}
+
+// Path: push1.invitation.moments
+class _Traductions$push1$invitation$moments$ar extends Traductions$push1$invitation$moments$fr {
+	_Traductions$push1$invitation$moments$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get equipe => 'أنتم الآن ضمن الفريق: تصلكم طلبات التعويض على هذا الجهاز، حتى والتطبيق مغلق.';
+	@override String get premiereClasse => 'لديكم فصلكم الأول: يصلكم على هذا الجهاز تغيير الموعد أو نقل حصة أو طلب تعويض، حتى والتطبيق مغلق.';
+	@override String get classeEnfant => 'لطفلكم فصله الآن: إذا أُلغيت حصة أو نُقلت أو تولّاها معلم بديل، تعرفون ذلك على هذا الجهاز، حتى والتطبيق مغلق.';
+	@override String get classe => 'لديكم فصلكم الآن: إذا أُلغيت حصة أو نُقلت أو تولّاها معلم بديل، تعرفون ذلك على هذا الجهاز، حتى والتطبيق مغلق.';
+	@override String get candidature => 'تصلكم أخبار ترشّحكم على هذا الجهاز، حتى والتطبيق مغلق.';
+}
+
+// Path: push1.invitation.installer
+class _Traductions$push1$invitation$installer$ar extends Traductions$push1$invitation$installer$fr {
+	_Traductions$push1$invitation$installer$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get phrase => 'على iPhone وiPad، لا تصل الإشعارات إلا إلى التطبيق المضاف إلى الشاشة الرئيسية. تكفي بضع لمسات في Safari.';
+	@override String get bouton => 'تثبيت التطبيق';
+}
+
+// Path: push1.invitation.bloquee
+class _Traductions$push1$invitation$bloquee$ar extends Traductions$push1$invitation$bloquee$fr {
+	_Traductions$push1$invitation$bloquee$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الإشعارات محجوبة';
+	@override String get phrase => 'هذا المتصفح يحجب إشعارات رواية. لإعادة فتحها، المسوا الأيقونة المجاورة لعنوان الموقع، ثم اسمحوا بالإشعارات.';
+	@override String get phraseIos => 'إشعارات رواية محجوبة على هذا الجهاز. لإعادة فتحها: الإعدادات، ثم الإشعارات، ثم Rewayah، ثم السماح بالإشعارات.';
+	@override String get compris => 'فهمت';
 }
 
 // Path: push1.evenements.remboursementEchecCause
@@ -53428,6 +53490,17 @@ extension on TraductionsAr {
 			'push1.invitation.phrase' => 'تنبيه على هذا الجهاز عندما يتغيّر فصلكم أو يُنتظر حضوركم، حتى والتطبيق مغلق. يمكنكم إيقافه في أي وقت من التفضيلات.',
 			'push1.invitation.activer' => 'تفعيل',
 			'push1.invitation.plusTard' => 'لاحقًا',
+			'push1.invitation.moments.equipe' => 'أنتم الآن ضمن الفريق: تصلكم طلبات التعويض على هذا الجهاز، حتى والتطبيق مغلق.',
+			'push1.invitation.moments.premiereClasse' => 'لديكم فصلكم الأول: يصلكم على هذا الجهاز تغيير الموعد أو نقل حصة أو طلب تعويض، حتى والتطبيق مغلق.',
+			'push1.invitation.moments.classeEnfant' => 'لطفلكم فصله الآن: إذا أُلغيت حصة أو نُقلت أو تولّاها معلم بديل، تعرفون ذلك على هذا الجهاز، حتى والتطبيق مغلق.',
+			'push1.invitation.moments.classe' => 'لديكم فصلكم الآن: إذا أُلغيت حصة أو نُقلت أو تولّاها معلم بديل، تعرفون ذلك على هذا الجهاز، حتى والتطبيق مغلق.',
+			'push1.invitation.moments.candidature' => 'تصلكم أخبار ترشّحكم على هذا الجهاز، حتى والتطبيق مغلق.',
+			'push1.invitation.installer.phrase' => 'على iPhone وiPad، لا تصل الإشعارات إلا إلى التطبيق المضاف إلى الشاشة الرئيسية. تكفي بضع لمسات في Safari.',
+			'push1.invitation.installer.bouton' => 'تثبيت التطبيق',
+			'push1.invitation.bloquee.titre' => 'الإشعارات محجوبة',
+			'push1.invitation.bloquee.phrase' => 'هذا المتصفح يحجب إشعارات رواية. لإعادة فتحها، المسوا الأيقونة المجاورة لعنوان الموقع، ثم اسمحوا بالإشعارات.',
+			'push1.invitation.bloquee.phraseIos' => 'إشعارات رواية محجوبة على هذا الجهاز. لإعادة فتحها: الإعدادات، ثم الإشعارات، ثم Rewayah، ثم السماح بالإشعارات.',
+			'push1.invitation.bloquee.compris' => 'فهمت',
 			'push1.evenements.admissionRecue' => 'طلب قبول جديد بانتظار الدراسة.',
 			'push1.evenements.candidatureEnseignant' => 'طلب انضمام معلم بانتظار الدراسة.',
 			'push1.evenements.demandeHoraireRecue' => 'طلب موعد جديد بانتظار الدراسة.',
@@ -53496,6 +53569,19 @@ extension on TraductionsAr {
 			'push1.reglages.essaiEnvoye' => 'أُرسل إشعار تجريبي: يصل إلى أجهزتكم خلال دقيقة.',
 			'push1.reglages.essaiSansAppareil' => 'لا يستقبل أي جهاز إشعاراتكم بعد: فعّلوا هذا الجهاز أولًا.',
 			'push1.reglages.essaiNonConfirme' => 'لم يتأكد الإرسال التجريبي: ربما انقطع الاتصال. أعيدوا المحاولة بعد لحظة.',
+			'push1.ligne.telephone' => 'الإشعارات على هذا الهاتف',
+			'push1.ligne.tablette' => 'الإشعارات على هذا الجهاز اللوحي',
+			'push1.ligne.ordinateur' => 'الإشعارات على هذا الحاسوب',
+			'push1.ligne.inactiveLegende' => 'لم تُفعَّل هنا بعد. يصل التنبيه حتى والتطبيق مغلق.',
+			'push1.ligne.activer' => 'تفعيل',
+			'push1.ligne.activees' => 'مفعّلة',
+			'push1.ligne.activeesLegende' => 'تصل التنبيهات إلى هذا الجهاز، حتى والتطبيق مغلق.',
+			'push1.ligne.installer' => 'تثبيت',
+			_ => null,
+		} ?? switch (path) {
+			'push1.ligne.installerLegende' => 'على iPhone وiPad، تصل عبر التطبيق المضاف إلى الشاشة الرئيسية.',
+			'push1.ligne.rouvrir' => 'إعادة فتحها',
+			'push1.ligne.bloqueesLegende' => 'يحجبها متصفح هذا الجهاز.',
 			'installer.titre' => 'تثبيت التطبيق',
 			'installer.intro' => 'ثبّت رواية على الشاشة الرئيسية لهاتفك: تُفتح كتطبيق، وتصلك تنبيهات دروسك حتى وهي مغلقة. لا حاجة إلى متجر تطبيقات: كل شيء يتم من متصفحك.',
 			'installer.proposable' => 'يستطيع متصفحك تثبيت رواية بلمسة واحدة.',
@@ -53515,8 +53601,6 @@ extension on TraductionsAr {
 			'installer.ios.introuvable' => 'لا ترى «إضافة إلى الشاشة الرئيسية»؟ ربما الصفحة مفتوحة داخل تطبيق آخر: المس أيقونة Safari (البوصلة) أو «فتح في Safari»، ثم ابدأ من الخطوة 1.',
 			'installer.iosAutre.phrase' => 'على iPhone وiPad، تُثبَّت رواية من Safari. هذه الصفحة مفتوحة في مكان آخر (متصفح آخر، جيميل، واتساب…): افتحها في Safari.',
 			'installer.iosAutre.etape1' => '1. انسخ رابط هذه الصفحة',
-			_ => null,
-		} ?? switch (path) {
 			'installer.iosAutre.etape1Detail' => 'الزر أعلاه ينسخه لك.',
 			'installer.iosAutre.etape2' => '2. افتح Safari والصق الرابط',
 			'installer.iosAutre.etape2Detail' => 'المس شريط العنوان، والصق الرابط، ثم افتحه.',
@@ -54007,6 +54091,8 @@ extension on TraductionsAr {
 			'motifs.clotureClasse.remplissage' => 'قلة الامتلاء',
 			'motifs.clotureClasse.transfert' => 'نقل الطلاب إلى فصول أخرى',
 			'motifs.clotureClasse.remplacement' => 'غياب المعلّم دون استبدال',
+			_ => null,
+		} ?? switch (path) {
 			'motifs.clotureClasse.parErreur' => 'فصل أُنشئ بالخطأ',
 			'motifs.refusDemande.aucunEnseignant' => 'لا معلّم متاح في هذا الموعد',
 			'motifs.refusDemande.exceptionnel' => 'تغيير المعلّم يبقى استثنائيًا',
@@ -54029,8 +54115,6 @@ extension on TraductionsAr {
 			'motifs.annulationEvaluation.parErreur' => 'تقييم مُجدوَل بالخطأ',
 			'motifs.changementNiveau.reussie' => 'تقييم ناجح',
 			'motifs.changementNiveau.stable' => 'وحدة متقنة وثابتة',
-			_ => null,
-		} ?? switch (path) {
 			'motifs.changementNiveau.enseignant' => 'قرار المعلّم',
 			'motifs.changementNiveau.reevaluation' => 'إعادة تقييم بطلب من الأسرة',
 			'motifs.changementNiveau.placement' => 'تصحيح مستوى الإسناد',
@@ -54521,6 +54605,8 @@ extension on TraductionsAr {
 			'whatsapp.modeles.noms.seanceReportee' => 'تأجيل حصة',
 			'whatsapp.modeles.noms.changementHoraire' => 'تغيير الموعد',
 			'whatsapp.modeles.noms.lienGroupe' => 'رابط دعوة واتساب للأكاديمية',
+			_ => null,
+		} ?? switch (path) {
 			'whatsapp.modeles.noms.enAttente' => 'ما زال في الانتظار',
 			'whatsapp.modeles.noms.confirmerNumero' => 'تأكيد الرقم',
 			'whatsapp.modeles.noms.candidatureManque' => 'نقص في طلب الترشح',
@@ -54543,8 +54629,6 @@ extension on TraductionsAr {
 			'whatsapp.modeles.raisons.rienNeManque' => 'لا ينقص الملف شيء.',
 			'whatsapp.modeles.raisons.horsDossier' => 'يُرسل هذا النموذج من الحصة أو الموعد، لا من الملف.',
 			'whatsapp.modeles.raisons.registreGroupesAbsent' => 'لا يوجد بعدُ رابط دعوة واتساب للأكاديمية محفوظ في التطبيق.',
-			_ => null,
-		} ?? switch (path) {
 			'whatsapp.modeles.raisons.dejaEnClasse' => 'للطالب فصل بالفعل.',
 			'whatsapp.modeles.raisons.champInconnu' => 'تنقص معلومة لملء هذا النموذج.',
 			'whatsapp.modeles.langues.fr' => 'الفرنسية',
@@ -55035,6 +55119,8 @@ extension on TraductionsAr {
 			'ge.codes.famille_injoignable' => 'ليس للأسرة حساب يُبلَّغ. راسلها من ملف الطالب.',
 			'ge.codes.rien_ne_manque' => 'لا ينقص الملفَّ شيءٌ تستطيع العائلة تقديمه: لا شيء يُطلب منها.',
 			'ge.codes.deja_relance_aujourdhui' => ({required Object par}) => 'ذُكّرت العائلة اليوم من قبل، ذكّرها ⁨${par}⁩: يمكن تذكير جديد غدًا.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.creneaux_differents' => 'هذه الطلبات ليست على الموعد نفسه: أعد تحميل القائمة.',
 			'ge.codes.trop_de_demandes' => 'يجمع الفصل 6 طلبات على الأكثر: احذف بعضها.',
 			'ge.codes.sous_minimum' => ({required Object minimum, required Object nb}) => 'يُفتح الفصل حين يبلغ عدد الطلاب ⁨${minimum}⁩ (إعداد الإدارة)؛ عدد الطلبات المختارة: ⁨${nb}⁩.',
@@ -55057,8 +55143,6 @@ extension on TraductionsAr {
 			'ge.codes.aucun_place' => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.',
 			'ge.codes.eleve_non_officiel' => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو غادر: اقبلوا تسجيله أولًا.',
 			'ge.codes.classe_fermee' => 'هذه الحلقة مغلقة: اختاروا حلقة أخرى.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.classe_pleine' => 'هذه الحلقة ممتلئة: اختاروا حلقة أخرى، أو أخلوا مقعدًا.',
 			'ge.codes.deja_en_classe' => 'هذا الطالب في حلقة بالفعل: أخرجوه منها أولًا، أو انقلوه.',
 			'ge.codes.type_incompatible' => 'هذه الحلقة لا تناسب هذه الفئة: اختاروا حلقة للأطفال أو للبالغين بحسب الطالب.',
@@ -55549,6 +55633,8 @@ extension on TraductionsAr {
 			'ge.eleves.sansClasse' => 'بلا فصل',
 			'ge.eleves.sansFamille' => 'بلا عائلة',
 			'ge.eleves.enfant' => 'طفل',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.adulte' => 'بالغ',
 			'ge.eleves.phase.accepteSansClasse' => 'بلا فصل',
 			'ge.eleves.phase.enClasse' => 'في فصل',
@@ -55571,8 +55657,6 @@ extension on TraductionsAr {
 			'ge.eleves.plusSignaux' => ({required Object n}) => '⁨${n}⁩ أخرى',
 			'ge.eleves.depart' => ({required Object date}) => 'المغادرة في ⁨${date}⁩',
 			'ge.eleves.ouvrir' => ({required Object nom}) => 'فتح ملف ⁨${nom}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'عائلة ⁨${nom}⁩ · ⁨${n}⁩',
 			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'فتح عائلة ⁨${nom}⁩، عدد الأفراد: ⁨${n}⁩',
 			'ge.eleves.familleNom' => ({required Object nom}) => 'عائلة ⁨${nom}⁩',
@@ -56063,6 +56147,8 @@ extension on TraductionsAr {
 			'nomsDoubles.lienFrereSoeur' => 'أخ أو أخت',
 			'nomsDoubles.nomAChoisir' => ({required Object prenom}) => 'اختر اسم عائلة ⁨${prenom}⁩.',
 			'nomsDoubles.lienAChoisir' => ({required Object prenom}) => 'اختر صلتك بـ ⁨${prenom}⁩.',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.pastille' => 'اسم يحتاج إلى مراجعة',
 			'nomsDoubles.verif.filtre' => 'أسماء تحتاج إلى مراجعة',
 			'nomsDoubles.verif.motif.motRepeteDansNom' => 'الكلمة نفسها مكتوبة مرتين في اسم العائلة.',
@@ -56085,8 +56171,6 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.dossier.corriger' => 'تصحيح الاسم',
 			'nomsDoubles.verif.dossier.confirmer' => 'تأكيد الاسم',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'تصحيح الاسم',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.phrase' => 'تحققوا من الكتابة مع العائلة. أبقوا الاسم كما هو لتأكيده، أو غيّروه. لا يُصحَّح شيء دون سبب منكم.',
 			'nomsDoubles.verif.dossier.prenom' => 'الاسم الأول',
 			'nomsDoubles.verif.dossier.nom' => 'اسم العائلة',
@@ -56577,6 +56661,8 @@ extension on TraductionsAr {
 			'avantSalle.tu.conseils.posture' => 'اجلس مستقيم الظهر والشاشة بمستوى عينيك: يصل صوتك أوضح.',
 			'avantSalle.tu.conseils.lumiere' => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.',
 			'avantSalle.tu.conseils.batterie' => 'صِل جهازك بالشاحن، أو تحقق من بطاريته، قبل بدء الدرس.',
+			_ => null,
+		} ?? switch (path) {
 			'avantSalle.tu.conseils.page' => 'افتح صفحتك قبل الموعد: فيبدأ الدرس أسرع.',
 			'avantSalle.essayerBouton' => 'تجربة الكاميرا والميكروفون',
 			'avantSalle.essayerAvec' => ({required Object prenom}) => 'تجربة الكاميرا والميكروفون مع ⁨${prenom}⁩',
@@ -56599,8 +56685,6 @@ extension on TraductionsAr {
 			'avantSalle.rejoindre' => 'الانضمام إلى القاعة',
 			'avantSalle.horsLigne' => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.',
 			'avantSalle.revenirAvant' => 'هذا الدرس غير مفتوح لك بعد. عُد قبل موعد الدرس بعشرين دقيقة على الأكثر لتجربة الكاميرا والميكروفون؛ وتُفتح القاعة قبل موعدها بخمس دقائق.',
-			_ => null,
-		} ?? switch (path) {
 			'avantSalle.essaiTitre' => 'الكاميرا والميكروفون',
 			'avantSalle.essaiRien' => 'تبقى التجربة على هذا الجهاز. قد يطلب منك المتصفح إذن الوصول إلى الكاميرا والميكروفون: وافق عليه.',
 			'avantSalle.essayer' => 'تجربة الكاميرا والميكروفون',

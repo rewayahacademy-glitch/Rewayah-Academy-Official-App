@@ -176,6 +176,9 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
           notifications: pushAutorise
               ? ligneNotificationsCompte(context)
               : null,
+          notificationsAppareil: pushAutorise
+              ? ligneAppareilPushCompte(context, ref)
+              : null,
           accessibilite: ligneAccessibiliteCompte(context),
         ),
         sections: <SectionCompte, List<LigneRubrique>>{

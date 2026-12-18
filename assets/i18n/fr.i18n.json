@@ -18533,7 +18533,24 @@
       "titre": "Recevoir les notifications\u00a0?",
       "phrase": "Une alerte sur cet appareil quand votre classe change ou qu'on vous attend, même application fermée. Vous pourrez la couper à tout moment dans Préférences.",
       "activer": "Activer",
-      "plusTard": "Plus tard"
+      "plusTard": "Plus tard",
+      "moments": {
+        "equipe": "Vous faites partie de l'équipe\u00a0: les demandes de remplacement arrivent sur cet appareil, même application fermée.",
+        "premiereClasse": "Vous avez votre première classe\u00a0: un horaire changé, une séance déplacée ou une demande de remplacement arrive sur cet appareil, même application fermée.",
+        "classeEnfant": "Votre enfant a sa classe\u00a0: si une séance est annulée, déplacée ou confiée à un remplaçant, vous le savez sur cet appareil, même application fermée.",
+        "classe": "Vous avez votre classe\u00a0: si une séance est annulée, déplacée ou confiée à un remplaçant, vous le savez sur cet appareil, même application fermée.",
+        "candidature": "Les nouvelles de votre candidature arrivent sur cet appareil, même application fermée."
+      },
+      "installer": {
+        "phrase": "Sur iPhone et iPad, les notifications arrivent seulement dans l'application ajoutée à l'écran d'accueil. Quelques gestes dans Safari suffisent.",
+        "bouton": "Installer l'application"
+      },
+      "bloquee": {
+        "titre": "Les notifications sont bloquées",
+        "phrase": "Ce navigateur bloque les notifications de Rewayah. Pour les rouvrir, touchez l'icône à côté de l'adresse du site, puis autorisez les notifications.",
+        "phraseIos": "Les notifications de Rewayah sont bloquées sur cet appareil. Pour les rouvrir\u00a0: Réglages, Notifications, Rewayah, puis Autoriser les notifications.",
+        "compris": "Compris"
+      }
     },
     "evenements": {
       "admissionRecue": "Une nouvelle demande d'admission est à examiner.",
@@ -18610,6 +18627,19 @@
       "essaiEnvoye": "Notification d'essai envoyée\u00a0: elle arrive dans la minute sur vos appareils.",
       "essaiSansAppareil": "Aucun appareil ne reçoit encore vos notifications\u00a0: activez d'abord cet appareil.",
       "essaiNonConfirme": "L'essai n'est pas confirmé\u00a0: la connexion a peut-être été coupée. Réessayez dans un instant."
+    },
+    "ligne": {
+      "telephone": "Notifications sur ce téléphone",
+      "tablette": "Notifications sur cette tablette",
+      "ordinateur": "Notifications sur cet ordinateur",
+      "inactiveLegende": "Pas encore activées ici. Une alerte arrive même application fermée.",
+      "activer": "Activer",
+      "activees": "Activées",
+      "activeesLegende": "Les alertes arrivent sur cet appareil, même application fermée.",
+      "installer": "Installer",
+      "installerLegende": "Sur iPhone et iPad, elles passent par l'application ajoutée à l'écran d'accueil.",
+      "rouvrir": "Les rouvrir",
+      "bloqueesLegende": "Bloquées par le navigateur de cet appareil."
     }
   },
   "installer": {

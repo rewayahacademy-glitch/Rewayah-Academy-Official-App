@@ -18545,7 +18545,24 @@
       "titre": "Receive notifications?",
       "phrase": "An alert on this device when your class changes or you are expected, even with the app closed. You can turn it off at any time in Preferences.",
       "activer": "Turn on",
-      "plusTard": "Later"
+      "plusTard": "Later",
+      "moments": {
+        "equipe": "You are part of the team: replacement requests arrive on this device, even with the app closed.",
+        "premiereClasse": "You have your first class: a changed schedule, a moved session or a replacement request arrives on this device, even with the app closed.",
+        "classeEnfant": "Your child has their class: if a session is cancelled, moved or given to a replacement teacher, you will know on this device, even with the app closed.",
+        "classe": "You have your class: if a session is cancelled, moved or given to a replacement teacher, you will know on this device, even with the app closed.",
+        "candidature": "News about your application arrives on this device, even with the app closed."
+      },
+      "installer": {
+        "phrase": "On iPhone and iPad, notifications only arrive in the app added to the home screen. A few taps in Safari are enough.",
+        "bouton": "Install the app"
+      },
+      "bloquee": {
+        "titre": "Notifications are blocked",
+        "phrase": "This browser blocks Rewayah's notifications. To allow them again, tap the icon next to the site address, then allow notifications.",
+        "phraseIos": "Rewayah's notifications are blocked on this device. To allow them again: Settings, Notifications, Rewayah, then Allow Notifications.",
+        "compris": "Got it"
+      }
     },
     "evenements": {
       "admissionRecue": "A new admission request needs review.",
@@ -18622,6 +18639,19 @@
       "essaiEnvoye": "Test notification sent: it arrives on your devices within a minute.",
       "essaiSansAppareil": "None of your devices receives notifications yet: turn on this device first.",
       "essaiNonConfirme": "The test is not confirmed: the connection may have dropped. Try again in a moment."
+    },
+    "ligne": {
+      "telephone": "Notifications on this phone",
+      "tablette": "Notifications on this tablet",
+      "ordinateur": "Notifications on this computer",
+      "inactiveLegende": "Not turned on here yet. An alert arrives even with the app closed.",
+      "activer": "Turn on",
+      "activees": "On",
+      "activeesLegende": "Alerts arrive on this device, even with the app closed.",
+      "installer": "Install",
+      "installerLegende": "On iPhone and iPad, they come through the app added to the home screen.",
+      "rouvrir": "Allow again",
+      "bloqueesLegende": "Blocked by this device's browser."
     }
   },
   "installer": {

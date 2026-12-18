@@ -22,6 +22,7 @@ class GroupePreferences extends StatelessWidget {
     super.key,
     this.langue,
     this.notifications,
+    this.notificationsAppareil,
     this.accessibilite,
   });
 
@@ -31,6 +32,10 @@ class GroupePreferences extends StatelessWidget {
   /// « Notifications ».
   final LigneRubrique? notifications;
 
+  /// H14 (18/12/2026) : « Notifications sur ce telephone », juste sous
+  /// « Notifications » : ce que recoit cet appareil et son geste.
+  final LigneRubrique? notificationsAppareil;
+
   /// « Accessibilité ».
   final LigneRubrique? accessibilite;
 
@@ -38,6 +43,7 @@ class GroupePreferences extends StatelessWidget {
   List<LigneRubrique> get lignes => <LigneRubrique>[
     ?langue,
     ?notifications,
+    ?notificationsAppareil,
     ?accessibilite,
   ];
 
