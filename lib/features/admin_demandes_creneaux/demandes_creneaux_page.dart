@@ -126,6 +126,9 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
   /// LOT 4 : les demandes dont la prise en charge est en cours.
   final Set<String> _prisesEnCours = <String>{};
 
+  /// H11-SUITE : les demandes dont le placement attend le serveur.
+  final Set<String> _placementsEnCours = <String>{};
+
   /// Les prises en charge dont le resultat est inconnu (delai depasse).
   final Set<String> _prisesInconnues = <String>{};
 
@@ -558,7 +561,11 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
         // WHATSAPP-LISTES : capacite et reseau lus dans le build.
         whatsapp: whatsappDansLesListes(ref),
         inconnues: _prisesInconnues,
-        prisesEnCours: _prisesEnCours,
+        envois: <String, String>{
+          for (final String id in _placementsEnCours)
+            id: t.cy.ligne.placementEnvoi,
+          for (final String id in _prisesEnCours) id: t.cy.ligne.priseEnvoi,
+        },
         onVerifier: (LigneDemandeCreneau l) {
           setState(() => _prisesInconnues.remove(l.id));
           _relire();
@@ -648,6 +655,9 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
           ),
         );
       case 'placer_choix_classe':
+        // H11-SUITE : une inscription attend le serveur ; la ligne le montre.
+        if (_placementsEnCours.contains(l.id)) return;
+        setState(() => _placementsEnCours.add(l.id));
         try {
           await ref
               .read(portVitrineDirectionProvider)
@@ -655,6 +665,8 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
           _apresGeste(t.cy.placer.fait);
         } on Object catch (e) {
           _apresEchec(e);
+        } finally {
+          if (mounted) setState(() => _placementsEnCours.remove(l.id));
         }
     }
   }
@@ -847,14 +859,15 @@ class _TableFile extends StatelessWidget {
     required this.onGeste,
     required this.inconnues,
     required this.onVerifier,
-    this.prisesEnCours = const <String>{},
+    this.envois = const <String, String>{},
     this.whatsapp = false,
   });
 
-  /// H11-SUITE : les demandes dont la prise en charge attend le serveur. Leur
-  /// ligne montre l'anneau dans la colonne « Prise en charge » et n'offre plus
-  /// « Prendre en charge » : une seule demande part.
-  final Set<String> prisesEnCours;
+  /// H11-SUITE : les demandes dont un geste (prise en charge, placement)
+  /// attend le serveur, avec la phrase de ce geste. Leur ligne montre
+  /// l'anneau dans la colonne « Prise en charge » et n'offre plus ces gestes :
+  /// une seule demande part.
+  final Map<String, String> envois;
 
   /// WHATSAPP-LISTES : vrai quand « Ecrire sur WhatsApp » se propose.
   final bool whatsapp;
@@ -974,7 +987,7 @@ class _TableFile extends StatelessWidget {
               ? '${_etat(l)} ${t.cy.detail.inconnu}'
               : _etat(l),
           rendu: (BuildContext c, LigneDemandeCreneau l) {
-            if (prisesEnCours.contains(l.id)) {
+            if (envois[l.id] case final String envoi) {
               return Row(
                 key: ValueKey<String>('cy-prise-attente-${l.id}'),
                 mainAxisSize: MainAxisSize.min,
@@ -984,7 +997,7 @@ class _TableFile extends StatelessWidget {
                     child: AttenteVivante(encre: null, taille: AppSpacing.lg),
                   ),
                   Ecart.hXs,
-                  Flexible(child: Text(k.priseEnvoi)),
+                  Flexible(child: Text(envoi)),
                 ],
               );
             }
@@ -1034,13 +1047,13 @@ class _TableFile extends StatelessWidget {
             ),
           if (l.etat == EtatCycle.aTraiter &&
               l.peut('prendre_en_charge') &&
-              !prisesEnCours.contains(l.id))
+              !envois.containsKey(l.id))
             EntreeAction(
               libelle: a.prendre,
               icone: AppIcons.personne,
               onChoix: () => unawaited(onGeste(l, 'prendre_en_charge')),
             ),
-          if (l.peut('placer_choix_classe'))
+          if (l.peut('placer_choix_classe') && !envois.containsKey(l.id))
             EntreeAction(
               libelle: a.placer,
               icone: AppIcons.classes,

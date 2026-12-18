@@ -2718,6 +2718,7 @@
       "hanafi": "Ombre double (école hanafite)"
     },
     "aValider": "Valeur par défaut en vigueur, à valider par le directeur et ses associés.",
+    "enregistrement": "Enregistrement du choix en cours",
     "enseignant": {
       "titre": "Mes heures de prière",
       "intro": "Les heures du jour, calculées par Rewayah pour votre lieu. Vous pouvez ajuster chaque prière de 30 minutes au plus.",
@@ -21949,6 +21950,7 @@
       },
       "priseParLe": "{nom}, le {date}",
       "priseEnvoi": "Prise en charge en cours d'envoi",
+      "placementEnvoi": "Placement dans la classe en cours d'envoi",
       "aucunCreneau": "Aucun créneau choisi",
       "attenteDepassee": "Attend depuis plus de {heures} heures",
       "reponseAcceptee": "La famille a accepté le créneau proposé.",

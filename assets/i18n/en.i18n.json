@@ -2718,6 +2718,7 @@
       "hanafi": "Double shadow (Hanafi school)"
     },
     "aValider": "Default value in force, to be approved by the director and his partners.",
+    "enregistrement": "Saving the choice",
     "enseignant": {
       "titre": "My prayer times",
       "intro": "The times of the day, calculated by Rewayah for your location. You can adjust each prayer by 30 minutes at most.",
@@ -21961,6 +21962,7 @@
       },
       "priseParLe": "{nom}, on {date}",
       "priseEnvoi": "Taking it on: waiting for the server",
+      "placementEnvoi": "Placing in the class: waiting for the server",
       "aucunCreneau": "No slot chosen",
       "attenteDepassee": "Waiting for more than {heures} hours",
       "reponseAcceptee": "The family accepted the proposed slot.",

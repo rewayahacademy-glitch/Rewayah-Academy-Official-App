@@ -134,6 +134,9 @@ class _PolitiqueRevueKycPageState extends ConsumerState<PolitiqueRevueKycPage> {
                     LigneRubrique(
                       libelle: t.admin.politiqueRevueKyc.libelle,
                       legende: t.admin.politiqueRevueKyc.aide,
+                      // H11-SUITE : une politique de revue (des droits) attend
+                      // le serveur, attente visible (Q32 : sans optimisme).
+                      enCours: _envoi,
                       controle: Switch.adaptive(
                         value: p.genreRelecteurApplique,
                         onChanged: _envoi ? null : (bool v) => _basculer(p, v),

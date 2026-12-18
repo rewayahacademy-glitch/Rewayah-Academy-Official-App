@@ -98,6 +98,10 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
   final TextEditingController _nomFige = TextEditingController();
   bool _accuse = false;
   bool _envoi = false;
+
+  /// H11-SUITE : la copie signee se prepare au serveur (une adresse signee) :
+  /// le lien montre l'anneau, un second appui n'envoie rien.
+  bool _copieEnCours = false;
   bool _versionPerimee = false;
   String? _erreur;
   String? _erreurNom;
@@ -181,8 +185,9 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
 
   Future<void> _copie(ContratCourant contrat) async {
     final PortSignatureContrat? port = ref.read(portSignatureContratProvider);
-    if (port == null) return;
+    if (port == null || _copieEnCours) return;
     final r = t.recrutement.signature;
+    setState(() => _copieEnCours = true);
     try {
       final String url = await port.copieSigneeUrl(contrat.kind);
       final ResultatOuverture res = await ref.read(ouvreurLienProvider)(
@@ -195,6 +200,8 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
       }
     } on Object {
       if (mounted) setState(() => _info = r.copieErreur);
+    } finally {
+      if (mounted) setState(() => _copieEnCours = false);
     }
   }
 
@@ -368,6 +375,7 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
             LienFleche(
               key: const ValueKey<String>('signature-copie'),
               libelle: r.copie,
+              enCours: _copieEnCours,
               onPress: () => unawaited(_copie(contrat)),
             ),
           Ecart.vLg,

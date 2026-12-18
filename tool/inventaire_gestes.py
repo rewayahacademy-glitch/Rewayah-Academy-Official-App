@@ -29,6 +29,19 @@ Classement (heuristique, a relire a la main pour les zones prioritaires) :
 - c : rien de visible (defaut) ;
 - ? : l'attente est peut-etre deleguee (la fonction est passee telle quelle a un autre
   widget, ou l'ecran lit un `AsyncValue.isLoading`) : a verifier.
+
+H11-SUITE (18/12/2026), affinages apres relecture a la main :
+- les appels a l'appareil seul (choisir un fichier ou une photo, le code de
+  l'appareil, une permission) ne sont pas des appels au serveur ;
+- `onError`, `onResume` et les relectures (`_charger*`, `_lire*`, `_relire*`,
+  qui montrent un squelette) ne sont pas des gestes ;
+- une feuille commune qui attend elle-meme la fermeture qu'on lui passe
+  (`FeuilleConfirmation`, `FeuilleGesteDirection`, `SectionRevisionEtape`,
+  `FeuilleRegleEleve`, `_FeuilleAction`) vaut a ;
+- la fermeture `envoi:` d'`ActionAnticipee(` vaut b ;
+- `xxxEnCours:` et `enCours: switch (...) { ... }` sont lus comme `enCours:` ;
+- les gestes relus a la main que l'heuristique ne sait pas lire sont dans
+  `RELUS_A_LA_MAIN`, chacun avec sa raison.
 """
 
 from __future__ import annotations
@@ -59,9 +72,92 @@ LECTURE = re.compile(
 )
 
 CLE_ATTENTE = re.compile(
-    r"(?:enCours|actionEnCours|envoiEnCours|libelleAttente|occupe|attente)\s*:\s*([^,\n)]*)"
+    r"(?:[eE]nCours|libelleAttente|occupe|attente)\s*:\s*(switch\b[^}]*\}|[^,\n)]*)"
     r"|enabled\s*:\s*!\s*(\w+)",
 )
+
+# H11-SUITE : ce qui ne parle qu'a l'appareil (fichier, photo, code local,
+# permission) n'attend pas le serveur.
+APPAREIL_SEUL = re.compile(
+    r"^(choisir\w*|empreintePin|enregistrerEmpreintePin|permission|ouvrirSession|libererCache)$"
+)
+
+# H11-SUITE : les feuilles communes qui attendent elles-memes la fermeture
+# qu'on leur passe (`enCours: _envoi` dans la feuille).
+FEUILLES_QUI_ATTENDENT = re.compile(
+    r"\b(?:FeuilleConfirmation|FeuilleGesteDirection|SectionRevisionEtape|"
+    r"FeuilleRegleEleve|_FeuilleAction)\b"
+)
+
+# H11-SUITE : gestes relus a la main, que l'heuristique ne sait pas lire.
+# (fichier, fonction) -> (classe, raison). Une ligne s'enleve des que
+# l'heuristique la lit seule.
+RELUS_A_LA_MAIN: dict[tuple[str, str], tuple[str, str]] = {
+    ("lib/features/admin_comptes/gestes_compte.dart", "supprimerComptes"): (
+        "a",
+        "onDebut rappele avant l'envoi : chaque page appelante pose son attente",
+    ),
+    ("lib/features/admin_demandes_creneaux/demandes_creneaux_page.dart", "_prendre"): (
+        "a",
+        "ligne en attente (anneau et phrase dans la colonne Prise en charge)",
+    ),
+    ("lib/features/admin_demandes_creneaux/demandes_creneaux_page.dart", "_geste"): (
+        "a",
+        "placer : ligne en attente (anneau et phrase dans la colonne Prise en charge)",
+    ),
+    ("lib/features/admin_acces_agents/questions_praxis.dart", "_repondre"): (
+        "a",
+        "ligne en attente (anneau et phrase dans la colonne d'etat)",
+    ),
+    ("lib/features/cahier/cahier_page.dart", "_publierTransmission"): (
+        "a",
+        "suite interne de l'envoi du cahier, deja en attente sur son bouton",
+    ),
+    ("lib/features/cahier/cahier_page.dart", "_ajuster"): (
+        "a",
+        "la feuille du retrait d'une sourate porte l'attente (retrait_sourate.dart)",
+    ),
+    ("lib/features/fiche_groupe/sourates_retirables_classe.dart", "_retirer"): (
+        "a",
+        "la feuille du retrait d'une sourate porte l'attente (retrait_sourate.dart)",
+    ),
+    ("lib/features/appareils/appareils_eleve_page.dart", "_retirer"): (
+        "a",
+        "retraitEnCours lu par la liste des appareils (liste_appareils_eleve.dart)",
+    ),
+    ("lib/features/appareils/appairage_page.dart", "_demarrer"): (
+        "a",
+        "la page passe a sa vue de preparation pendant la demande du code",
+    ),
+    ("lib/features/admin_pedagogie_bibliotheque/publication/publication_page.dart", "_publier"): (
+        "a",
+        "publier attend sur son bouton (envoi) ; la relecture du controle garde la phrase du blocage",
+    ),
+    ("lib/features/tc_flux_academique/carte_feedback_seance.dart", "_repondre"): (
+        "b",
+        "le merci s'affiche tout de suite, l'etat revient si l'ecriture echoue",
+    ),
+    ("lib/features/admin_pedagogie_bibliotheque/import/import_page.dart", "_annuler"): (
+        "a",
+        "depot.annulation lu par enCours: du bouton « Annuler le depot »",
+    ),
+    ("lib/features/controleur/echanges_controleur_page.dart", "_ouvrir"): (
+        "a",
+        "le fil passe a AsyncValue.loading, montre en squelette",
+    ),
+    ("lib/features/priere_serveur/regles_priere.dart", "_choisir"): (
+        "a",
+        "la feuille montre l'anneau et « Enregistrement du choix en cours »",
+    ),
+    ("lib/features/com_communaute/publication_detail.dart", "_envoyer"): (
+        "b",
+        "la reponse est posee tout de suite dans la file des envois, « Reessayer » si echec",
+    ),
+    ("lib/features/com_annonces/annonces_de_classe.dart", "(fermeture)"): (
+        "b",
+        "fermeture envoi d'ActionAnticipee",
+    ),
+}
 
 ASSIGN_AVANT = re.compile(r"\b(_\w+)\s*=\s*(?!null\b|false\b|=)([^;]+);")
 SET_ADD_AVANT = re.compile(r"\b(_\w+)\s*\.\s*(?:add|addAll)\(")
@@ -174,7 +270,7 @@ def appels_serveur(corps: str):
         if not a:
             continue
         methode = next(g for g in a.groups() if g)
-        if LECTURE.match(methode):
+        if LECTURE.match(methode) or APPAREIL_SEUL.match(methode):
             continue
         if re.search(r"\.\s*future\s*\)", expression[: a.end()]):
             continue
@@ -183,7 +279,14 @@ def appels_serveur(corps: str):
 
 # Recharger une liste ou une page n'est pas un geste : l'ecran montre deja son
 # squelette (BlocAsynchrone) ; ces declencheurs sont ecartes.
-RELECTURE = re.compile(r"^on(Reessayer|Rafraichir|Actualiser|Suivant|Precedent|VoirPlus|Plus|Charger\w*)$")
+RELECTURE = re.compile(
+    r"^on(Reessayer|Rafraichir|Actualiser|Suivant|Precedent|VoirPlus|Plus|Charger\w*|Error|Resume)$"
+)
+
+# H11-SUITE : une relecture (squelette ou etat de chargement de l'ecran) n'est
+# pas un geste, quel que soit son declencheur (« Reessayer », « Afficher la
+# suite »).
+NOM_RELECTURE = re.compile(r"^_?(?:charger|lire|relire)\w*$")
 
 
 def declencheur(texte: str, nom: str, argument: str | None) -> str:
@@ -199,9 +302,22 @@ def declencheur(texte: str, nom: str, argument: str | None) -> str:
     return "interne"
 
 
-def classer(texte_brut: str, texte: str, corps: str, premier_appel: int, nom: str) -> str:
+def classer(
+    texte_brut: str, texte: str, corps: str, premier_appel: int, nom: str, argument: str | None = None
+) -> str:
     if re.search(r"ActionAnticipee\s*\(|\.\s*tenter\s*\(", corps):
         return "b"
+    if argument == "envoi" and re.search(r"ActionAnticipee\s*\(", texte):
+        return "b"
+    # Une feuille commune qui attend elle-meme : la fermeture qu'on lui passe
+    # (`onConfirmer:`, `onEnvoyer:`, `onValider:`, `onRegler:`), ou la
+    # fonction qui l'ouvre.
+    if FEUILLES_QUI_ATTENDENT.search(texte) and (
+        argument in {"onConfirmer", "onEnvoyer", "onValider", "onRegler"}
+        or FEUILLES_QUI_ATTENDENT.search(corps)
+        or re.search(r"\bon(?:Confirmer|Envoyer|Valider|Regler)\s*:\s*[^;]{0,120}\b%s\b" % re.escape(nom), texte)
+    ):
+        return "a"
     avant = corps[:premier_appel]
     # Une lecture anticipee posee avant l'appel et retiree en cas d'echec
     # (`lecturesAnticipeesProvider.notifier..poser(...)`, H11).
@@ -230,9 +346,10 @@ def classer(texte_brut: str, texte: str, corps: str, premier_appel: int, nom: st
         return "a"
     # L'appel passe par une aide commune de l'ecran (`await envoyer((port, cle)
     # async { ... })`) qui pose elle-meme l'etat lu par `enCours:`.
-    if re.search(r"\bawait\s+_?(?:envoyer|executer|soumettre|agir|lancer|geste|appliquer)\w*\s*\(", corps[: premier_appel + 80]) and re.search(
-        r"\benCours\s*:\s*(?:widget\s*\.\s*)?_?(?:enCours|envoi\w*|occupe)\b", texte
-    ):
+    if re.search(
+        r"\b(?:await|=>)\s+_?(?:envoyer|executer|soumettre|agir|lancer|geste|appliquer|faire|ecrire)\w*\s*\(",
+        corps[: premier_appel + 80],
+    ) and re.search(r"\benCours\s*:\s*(?:widget\s*\.\s*)?_?(?:enCours|envoi\w*|occupe|geste)\b", texte):
         return "a"
     # Delegue a la messagerie partagee (FilDiscussion) : le message s'affiche
     # tout de suite, « Envoi… », « Envoye », « Non confirme · Reessayer ».
@@ -313,7 +430,11 @@ def inventaire(racine: str):
                             break
                 if qui == "interne" or RELECTURE.match(qui.split(" ")[0]):
                     continue
+                if NOM_RELECTURE.match(nom):
+                    continue
                 position, methode, extrait = appels[0]
+                fichier = chemin.replace(os.sep, "/")
+                relu = RELUS_A_LA_MAIN.get((fichier, nom))
                 gestes.append(
                     Geste(
                         fichier=chemin.replace(os.sep, "/"),
@@ -322,9 +443,11 @@ def inventaire(racine: str):
                         declencheur=qui,
                         appel=methode,
                         classe=(
-                            parent_classe
+                            relu[0]
+                            if relu
+                            else parent_classe
                             if parent_classe in ("a", "b")
-                            else classer(brut[debut : fin + 1], texte, corps, position, nom)
+                            else classer(brut[debut : fin + 1], texte, corps, position, nom, argument)
                         ),
                     )
                 )
