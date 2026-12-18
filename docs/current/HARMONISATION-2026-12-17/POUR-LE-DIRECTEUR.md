@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 10 h (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 11 h (heure de Paris).
 
 ---
 
@@ -57,6 +57,12 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   les cours déjà comptés. Un enseignant qui entre quelques secondes puis ressort compte 0 minute, donc 0 $.
   Depuis 10 heures, les deux derniers changements sont aussi en place : l'enseignant peut contester la paie d'un cours,
   et vous pouvez retenir la paie d'un cours qu'une famille vous signale (point 5).
+- **Installer l'application (fin de matinée).** Une page explique comment mettre Rewayah sur l'écran d'accueil, selon
+  l'appareil : un bouton « Installer » sur Android ; les quatre gestes en images sur iPhone dans Safari ; et, sur
+  iPhone dans un autre navigateur (Gmail, WhatsApp, Chrome), comment rouvrir la page dans Safari. Une fois
+  l'application installée, la même page propose de recevoir les notifications. Sur téléphone et tablette, une ligne
+  discrète « Installer l'application sur ce téléphone » apparaît sur l'accueil du candidat, de la famille, de l'élève
+  adulte et de l'enseignant ; elle disparaît dès que l'application est installée.
 
 ## 2. Ce que je vous demande d'essayer
 
@@ -91,6 +97,10 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
    Gardez le montant ou fixez-en un autre, avec une phrase : l'enseignant doit la lire sous son cours. Ensuite, dans
    la paie d'un enseignant, sur la ligne d'un autre cours, touchez « Retenir la paie de cette séance » : ce cours seul
    doit passer « en attente », et le reste du mois rester à payer.
+13. **Installer l'application sur votre iPhone.** Ouvrez Rewayah dans Safari, puis touchez sur l'accueil « Installer
+   l'application sur ce téléphone ». Suivez les quatre gestes. Ouvrez ensuite Rewayah depuis sa nouvelle icône, touchez
+   « Recevoir les notifications sur cet appareil », puis « Recevoir une notification d'essai » (geste 3). Si la
+   notification arrive, la réparation pour iPhone est prouvée.
 
 ## 3. La faille du remplacement : ce que j'ai fait
 
@@ -153,12 +163,10 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
 - **Notifications : très peu de gens les reçoivent.** Aujourd'hui, 2 appareils seulement sont abonnés dans toute
   l'école (deux enseignants). La réparation pour iPhone est en place (point 1) ; reste à faire installer
   l'application par le plus grand nombre (ci-dessous).
-- **Installer l'application.** Elle n'est pas dans les magasins d'Apple et de Google (votre décision du 30/10, à
-  cause de leur commission). On l'installe sur l'écran d'accueil. Une page d'installation, adaptée au téléphone, dira
-  quoi faire : un bouton « Installer » sur Android ; les étapes en images sur iPhone (Safari, Partager, « Sur l'écran
-  d'accueil »). Le lien se verra chez les candidats d'abord, puis chez les familles, les élèves et les enseignants, et
-  dans les courriels. Une fois l'application installée, elle demandera l'autorisation des notifications, en disant
-  pourquoi. Les candidats pourront les recevoir pour leur propre dossier.
+- **Installer l'application, la suite.** La page et les lignes sur les accueils sont en place (point 1, geste 13).
+  Restent : un code à viser avec l'appareil photo du téléphone quand la page est ouverte sur un ordinateur (sur
+  iPhone, l'appareil photo ouvre Safari, le seul navigateur qui permet l'installation) ; une ligne pour les
+  candidats qui remplissent leur dossier sur ordinateur ; le lien dans les courriels.
 - **Le remplacement ne dépendra plus de la seule notification sur le téléphone.** Aujourd'hui, 2 enseignants sur 5
   seulement la reçoivent. J'ai décidé : un enseignant de l'équipe (jamais un candidat) qui ne reçoit pas les
   notifications sur son téléphone recevra l'alerte de remplacement par courriel, avec le lien pour installer
