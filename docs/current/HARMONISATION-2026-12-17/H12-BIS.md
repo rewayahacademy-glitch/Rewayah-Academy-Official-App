@@ -5,7 +5,7 @@ aux gens de modifier leurs infos en toute sécurité. » Règle du 21/11/2026 : 
 colonne de téléphone étirée sur toute la largeur ». Arbitrage du 17/12 : « le retour ne change jamais de contexte »
 (FAM-6). Suite de `H12-PROFILS-REGLAGES.md` §6.1 et §6.4.
 
-Branche `claude/h12bis-compte`, PR brouillon (numéro dans `docs/current/REGISTRE-LOTS.md`). Statut : **à livrer, rien
+Branche `claude/h12bis-compte`, PR brouillon #1013. Statut : **à livrer, rien
 n'est prouvé en production. Aucune migration.**
 
 ## 0. D'abord ce qui est faux, bloqué ou non prouvé
