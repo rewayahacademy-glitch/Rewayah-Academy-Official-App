@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -172,12 +171,14 @@ void main() {
         admin: FauxServiceAdmin()..file = <Demande>[_demande()],
       );
 
-      // Trois regles, une seule surchargee : un bouton de cloture sur les
-      // autres echouerait apres le geste, et un bouton qui echoue apres le
-      // geste coute plus cher qu'un bouton absent.
-      expect(find.text(t.admin.demandes.changer), findsNWidgets(3));
+      // Deux regles affichees, une seule surchargee : un bouton de cloture
+      // sur l'autre echouerait apres le geste, et un bouton qui echoue apres
+      // le geste coute plus cher qu'un bouton absent. H16-CAISSE (18/12/2026) :
+      // la duree minimale payee, rendue par le serveur, ne s'affiche plus.
+      expect(find.text(t.admin.demandes.changer), findsNWidgets(2));
       expect(find.text(t.admin.demandes.clore), findsOneWidget);
-      expect(find.text(t.admin.demandes.sansSurcharge), findsNWidgets(2));
+      expect(find.text(t.admin.demandes.sansSurcharge), findsOneWidget);
+      expect(find.text(t.admin.demandes.regleMinimum), findsNothing);
     });
 
     testWidgets('la mesure inverse : sans aucune surcharge, aucune cloture', (
@@ -261,8 +262,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Le troisieme « Changer » est celui de la pause entre deux cours.
-      await tester.tap(find.text(t.admin.demandes.changer).at(2));
+      // Le second « Changer » est celui de la pause entre deux cours (la
+      // duree minimale payee ne s'affiche plus, H16-CAISSE).
+      await tester.tap(find.text(t.admin.demandes.changer).at(1));
       await tester.pumpAndSettle();
 
       expect(

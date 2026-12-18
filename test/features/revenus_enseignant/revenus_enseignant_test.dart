@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/port_revenus_enseignant.dart';
+import 'package:rewayah_academy/core/capacites/revenus_enseignant_supabase.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
@@ -1507,6 +1508,113 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(RevenusEnseignantPage.indisponibleKey), findsNothing);
+    });
+
+    testWidgets('H16-CAISSE : une seance due dont le versement attend '
+        'l argent dit « due », le montant et depuis quand, jamais « payee »', (
+      WidgetTester tester,
+    ) async {
+      final RevenusClasse c = DonneesFinanceDemo.revenus().classes.first;
+      final RevenusEnseignant r = avec(<RevenusSeance>[
+        RevenusSeance(
+          seanceId: 's-fonds',
+          debut: DateTime(2026, 12, 16, 18),
+          classeId: c.classeId,
+          classe: c.classe,
+          type: c.type,
+          minutes: 60,
+          montant: null,
+          eleves: const <RevenusEleveSeance>[
+            RevenusEleveSeance(
+              eleveId: 'e1',
+              prenom: 'Lina',
+              present: true,
+              montant: null,
+              presence: PresenceRevenus.presente,
+            ),
+          ],
+          attente: AttenteVersement.direction,
+          attenteFonds: AttenteFonds(
+            du: const Montant(190, 'USD'),
+            depuis: DateTime(2026, 12, 16, 19),
+          ),
+        ),
+      ]);
+      await monterPage(tester, _PortFige(Future<RevenusEnseignant>.value(r)));
+      await _attendre(tester);
+      await _deplierClasse(tester, r.seances.single.classeId);
+      final Finder sec = find.byKey(
+        const ValueKey<String>('revenus-seance-s-fonds'),
+      );
+      expect(
+        find.descendant(
+          of: sec,
+          matching: find.text(t.enseignant.revenus.attenteFonds),
+        ),
+        findsOneWidget,
+      );
+      final Text detail = tester.widget<Text>(
+        find.byKey(const ValueKey<String>('revenus-attente-s-fonds')),
+      );
+      expect(detail.data, contains(formaterMontant(const Montant(190, 'USD'))));
+      expect(detail.data, contains('pas encore versé'));
+      expect(
+        find.descendant(
+          of: sec,
+          matching: find.text(t.enseignant.revenus.attenteDirectionDetail),
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(RevenusEnseignantPage.indisponibleKey), findsNothing);
+    });
+
+    test('H16-CAISSE : le serveur rend l attente de l argent ; un serveur '
+        'd avant le lot n en rend aucune', () {
+      Map<String, Object?> mois(Object? attenteFonds) => <String, Object?>{
+        'debut': '2026-12-01',
+        'fin': '2026-12-31',
+        'devise': 'USD',
+        'regle': <String, Object?>{'parElevePresent': true},
+        'classes': <Object?>[],
+        'total': <String, Object?>{
+          'minutesAssurees': 0,
+          'capacite': 0,
+          'tauxHoraireMoyen': <String, Object?>{'mineur': 0, 'devise': 'USD'},
+        },
+        'totalEstime': <String, Object?>{'mineur': 0, 'devise': 'USD'},
+        'totalARecevoir': <String, Object?>{'mineur': 0, 'devise': 'USD'},
+        'seances': <Object?>[
+          <String, Object?>{
+            'seanceId': 's1',
+            'debut': '2026-12-16T18:00:00+00:00',
+            'classeId': 'c1',
+            'classe': 'An-Nour',
+            'type': 'enfants',
+            'enRemplacement': false,
+            'minutes': 60,
+            'attente': 'direction',
+            'attenteFonds': attenteFonds,
+            'montant': null,
+            'eleves': <Object?>[],
+          },
+        ],
+      };
+      final RevenusSeance avecFonds = RevenusEnseignantSupabase.decoderRevenus(
+        mois(<String, Object?>{
+          'du': <String, Object?>{'mineur': 190, 'devise': 'USD'},
+          'depuis': '2026-12-16T19:00:00+00:00',
+        }),
+      ).seances.single;
+      expect(avecFonds.attente, AttenteVersement.direction);
+      expect(avecFonds.attenteFonds!.du, const Montant(190, 'USD'));
+      expect(
+        avecFonds.attenteFonds!.depuis.toUtc(),
+        DateTime.utc(2026, 12, 16, 19),
+      );
+      final RevenusSeance sans = RevenusEnseignantSupabase.decoderRevenus(
+        mois(null),
+      ).seances.single;
+      expect(sans.attenteFonds, isNull);
     });
 
     test('REVENUS : un serveur plus ancien (sans presence) reste lisible : '
