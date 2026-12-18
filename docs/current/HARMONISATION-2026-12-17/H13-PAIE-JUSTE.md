@@ -210,11 +210,12 @@ titulaire 20 min payées, remplaçant 40. Titulaire 10, remplaçant 30 → somme
 
 ## 11. Preuves locales (PR 1)
 
-- Base nue : `stub_auth.sql`, puis les 749 migrations, puis la migration H13 rejouée une seconde fois : sans erreur.
+- Base nue : `stub_auth.sql`, puis les 751 migrations (celles de `main` du 18/12 au matin, après #994, #998 et la paie
+  d'octobre, plus H13), puis la migration H13 rejouée une seconde fois : sans erreur.
 - `scenarios_h13_paie_juste.sql` : 32 contrôles verts (52, 30 et 44 minutes ; réglage changé entre deux séances ;
   réglage illisible puis remis ; remplacements 20 + 40, 10 + 30, remplaçant absent, classe vide ; relevé, prestations,
   phrases ; droits ; écriture d'un réglage par la direction en `authenticated`, refus hors bornes).
-- Les 480 scénarios de `supabase/tests/` rejoués avec et sans la migration H13 : les mêmes 9 échecs anciens des deux
+- Les 481 scénarios de `supabase/tests/` rejoués avec et sans la migration H13 (après la fusion de `main` du 18/12) : les mêmes 9 échecs anciens des deux
   côtés (`fuseaux_connus`, `ge_socle`, `h9_publication`, `mix_s1`, `pe_a4_comptes_egares`, `photo_candidature_figee`,
   `photo_lecture_courante`, `reglages_classes`, `x2_15_incidents` : aucun de la paie), aucun échec nouveau ; tous
   les scénarios de la paie passent (`paie_*`, `h1_suite`, `point_de_seance_paie`, `guide_prime_paie`, `a3bis_*`).
