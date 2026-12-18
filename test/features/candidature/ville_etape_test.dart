@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/lieu/choix_ville.dart';
 import 'package:rewayah_academy/core/lieu/lieu.dart';
+import 'package:rewayah_academy/core/lieu/ville_pays.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/features/candidature/fuseau_etape.dart';
 import 'package:rewayah_academy/features/candidature/ville_etape.dart';
@@ -72,6 +73,17 @@ class _Port implements PortLieu {
   Future<LieuChoisi?> monLieu() async => null;
 }
 
+/// H20 : les reponses « Oui, c'est ma ville » vues par le serveur.
+class _VillePays extends VillePaysAbsent {
+  final List<(int, String?)> confirmations = <(int, String?)>[];
+
+  @override
+  Future<ResultatVille> confirmer(int villeId, {String? paysDeclare}) async {
+    confirmations.add((villeId, paysDeclare));
+    return const ResultatVille(disponibilitesARelire: false);
+  }
+}
+
 Future<void> _monter(
   WidgetTester tester,
   PortLieu port,
@@ -79,6 +91,8 @@ Future<void> _monter(
   ValueChanged<String> onChange, {
   Size taille = const Size(390, 1600),
   TextDirection? direction,
+  String? paysDeclare,
+  PortVillePays villePays = const VillePaysAbsent(),
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = taille;
@@ -90,6 +104,7 @@ Future<void> _monter(
       surcharges: <Override>[
         portLieuProvider.overrideWithValue(port),
         horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+        portVillePaysProvider.overrideWithValue(villePays),
       ],
       routes: <RouteBase>[
         GoRoute(
@@ -100,6 +115,7 @@ Future<void> _monter(
                 options: options,
                 choisi: null,
                 onChange: onChange,
+                paysDeclare: paysDeclare,
               ),
             ),
           ),
@@ -126,6 +142,70 @@ void main() {
     await tester.tap(find.text('Conakry'));
     await tester.pumpAndSettle();
     expect(port.enregistrees, <int>[2422465]);
+    expect(repondu, 'Africa/Conakry');
+  });
+
+  // H20 (directeur, 18/12/2026 : « [un candidat] que je pense Gambien mais le
+  // systeme lit son pays "Costa-Rica" ») : dans le questionnaire, une ville
+  // hors du pays declare ne part qu'apres « Oui, c'est ma ville », avec la
+  // reponse ; « Choisir une autre ville » ne part pas ; une ville du pays part
+  // tout de suite, sans question.
+  testWidgets('H20 : une ville hors du pays declare se confirme avant de '
+      'partir, avec la reponse', (tester) async {
+    final _Port port = _Port();
+    final _VillePays villePays = _VillePays();
+    String? repondu;
+    await _monter(
+      tester,
+      port,
+      <String>['Africa/Conakry', 'Asia/Kolkata'],
+      (String f) => repondu = f,
+      paysDeclare: 'GN',
+      villePays: villePays,
+    );
+    // Le pays declare d'abord : Conakry avant Kolkata.
+    expect(
+      tester.getTopLeft(find.text('Conakry')).dy,
+      lessThan(tester.getTopLeft(find.text('Kolkata')).dy),
+    );
+    await tester.tap(find.text('Kolkata'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChoixVille.cleConfirmation), findsOneWidget);
+    expect(port.enregistrees, isEmpty);
+    expect(villePays.confirmations, isEmpty);
+    expect(repondu, isNull);
+    await tester.tap(find.byKey(ChoixVille.cleAutre));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChoixVille.cleConfirmation), findsNothing);
+    expect(villePays.confirmations, isEmpty);
+    await tester.tap(find.text('Kolkata'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ChoixVille.cleOui));
+    await tester.pumpAndSettle();
+    expect(villePays.confirmations, <(int, String?)>[(1275004, 'GN')]);
+    expect(port.enregistrees, isEmpty);
+    expect(repondu, 'Asia/Kolkata');
+  });
+
+  testWidgets('H20 : une ville du pays declare part tout de suite', (
+    tester,
+  ) async {
+    final _Port port = _Port();
+    final _VillePays villePays = _VillePays();
+    String? repondu;
+    await _monter(
+      tester,
+      port,
+      <String>['Africa/Conakry'],
+      (String f) => repondu = f,
+      paysDeclare: 'GN',
+      villePays: villePays,
+    );
+    await tester.tap(find.text('Conakry'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ChoixVille.cleConfirmation), findsNothing);
+    expect(port.enregistrees, <int>[2422465]);
+    expect(villePays.confirmations, isEmpty);
     expect(repondu, 'Africa/Conakry');
   });
 

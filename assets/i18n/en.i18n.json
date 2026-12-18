@@ -9999,7 +9999,17 @@
     "changementsLigne": "{date}, {ville}: families: {familles}; teachers: {enseignants}; from {avant} to {apres}.",
     "changementsAucun": "No time change in the next {jours} days for families and teachers.",
     "changementsErreur": "The list of time changes did not load. Reload the page to read it again.",
-    "incoherencesVide": "No city to verify for now."
+    "incoherencesVide": "No city to verify for now.",
+    "ecartConfirmation": "{ville} ({paysVille}) is not in the country where you said you live ({paysDeclare}). Is this really your city?",
+    "ecartOui": "Yes, this is my city",
+    "ecartAutre": "Choose another city",
+    "ecartLigne": "Your city, {ville} ({paysVille}), is not in the country where you said you live ({paysDeclare}).",
+    "ecartLigneFuseau": "Your time zone is that of another country ({paysVille}) than the one where you said you live ({paysDeclare}).",
+    "ecartCorriger": "Correct my city",
+    "ecartChoisir": "Choose my city",
+    "ecartDirection": "City: {ville} ({paysVille}); declared country: {paysDeclare}. The person must correct their city or confirm it.",
+    "ecartDirectionFuseau": "Time zone of another country ({paysVille}); declared country: {paysDeclare}. The person must choose their city.",
+    "ecartDirectionConfirmee": "City: {ville} ({paysVille}); declared country: {paysDeclare}. Confirmed by the person on {date}."
   },
   "parcours": {
     "titre": "{dePrenom}'s journey",

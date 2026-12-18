@@ -471,6 +471,13 @@ void main() {
         await toucherCle(tester, 'option-publics-6_9');
         await toucherCle(tester, 'option-publics-adultes');
         await continuer(tester);
+        // H20 (18/12/2026) : le pays ou l'on vit, puis la ville.
+        expect(
+          _texte(t.recrutement.parcours.q.paysResidence.titre),
+          findsOneWidget,
+        );
+        await toucherCle(tester, 'option-paysResidence-GN');
+        await continuer(tester);
         expect(find.byKey(FuseauEtape.carteKey), findsOneWidget);
       },
     );
@@ -774,6 +781,23 @@ void main() {
           findsOneWidget,
         );
         await continuer(tester);
+        // H20 (18/12/2026) : la ville vient juste apres le pays, puis les
+        // disponibilites ; on les passe jusqu'au compte bancaire.
+        bool apresLePays = false;
+        for (final (String nom, List<String> touches) in parcoursComplet) {
+          if (nom == 'compteBancaire') {
+            break;
+          }
+          if (apresLePays) {
+            for (final String cle in touches) {
+              await toucherCle(tester, cle);
+            }
+            await continuer(tester);
+          }
+          if (nom == 'paysResidence') {
+            apresLePays = true;
+          }
+        }
         // VERSEMENT-QUESTIONS : le compte bancaire d'abord ; « oui », le pays de
         // ce compte repart de la residence, modifiable.
         await toucherCle(tester, 'option-compteBancaire-oui');
@@ -1073,6 +1097,8 @@ void main() {
               'ijazaPresentable': 'oui',
               'experienceDebutants': 'oui',
               'publics': <String>['adultes'],
+              // H20 : le pays ou l'on vit precede la ville.
+              'paysResidence': 'GN',
               'fuseauIana': 'Africa/Conakry',
             },
           ),

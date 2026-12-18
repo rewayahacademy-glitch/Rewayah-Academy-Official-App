@@ -9996,7 +9996,17 @@
     "changementsLigne": "{date}, {ville}\u00a0: familles\u00a0: {familles}\u00a0; enseignants\u00a0: {enseignants}\u00a0; de {avant} à {apres}.",
     "changementsAucun": "Aucun changement d'heure dans les {jours} prochains jours chez les familles et les enseignants.",
     "changementsErreur": "La liste des changements d'heure ne s'est pas chargée. Rechargez la page pour la relire.",
-    "incoherencesVide": "Aucune ville à vérifier pour le moment."
+    "incoherencesVide": "Aucune ville à vérifier pour le moment.",
+    "ecartConfirmation": "{ville} ({paysVille}) n'est pas dans le pays où vous avez indiqué vivre ({paysDeclare}). Est-ce bien votre ville\u00a0?",
+    "ecartOui": "Oui, c'est ma ville",
+    "ecartAutre": "Choisir une autre ville",
+    "ecartLigne": "Votre ville, {ville} ({paysVille}), n'est pas dans le pays où vous avez indiqué vivre ({paysDeclare}).",
+    "ecartLigneFuseau": "Votre fuseau horaire est celui d'un autre pays ({paysVille}) que celui où vous avez indiqué vivre ({paysDeclare}).",
+    "ecartCorriger": "Corriger ma ville",
+    "ecartChoisir": "Choisir ma ville",
+    "ecartDirection": "Ville\u00a0: {ville} ({paysVille})\u00a0; pays déclaré\u00a0: {paysDeclare}. La personne doit corriger sa ville ou la confirmer.",
+    "ecartDirectionFuseau": "Fuseau horaire d'un autre pays ({paysVille})\u00a0; pays déclaré\u00a0: {paysDeclare}. La personne doit choisir sa ville.",
+    "ecartDirectionConfirmee": "Ville\u00a0: {ville} ({paysVille})\u00a0; pays déclaré\u00a0: {paysDeclare}. Confirmée par la personne le {date}."
   },
   "parcours": {
     "titre": "Le parcours {dePrenom}",
