@@ -13,7 +13,8 @@ Branche `claude/h18-nouvelle-date`, PR brouillon (numéro dans le registre des l
 
 1. **Rien n'est installé ni fusionné.** La migration `20261219400000_h18_nouvelle_date.sql` attend le pilote. Elle
    exige H17 (`20261219200000`) installée : son préflight refuse de s'installer sinon, et refuse aussi si l'un des cinq
-   corps de production remplacés a changé depuis la lecture du 18/12. Les textes du téléphone et du courriel ne partent
+   corps de production remplacés a changé depuis la lecture du 18/12. Relu en production l'après-midi du 18/12, après la
+   fusion de H16 : H17 est installée, les cinq corps sont toujours ceux attendus, 15 reports sans date. Les textes du téléphone et du courriel ne partent
    qu'après le redéploiement des fonctions `push-envoi` et `courriels-envoi` (textes partagés modifiés) ; sans lui, les
    événements nouveaux restent dans la cloche seulement.
 2. **Non prouvé en production** : rien de ce lot n'a tourné chez une vraie personne. Preuves locales seulement :
@@ -281,5 +282,10 @@ enseignant, famille, direction ; 390 en français ; 1280 et 1440 en français et
 - Base : scénario H18 « H18 OK » ; H17, H2, H15, notifications des classes, SNT, remplacement automatique rejoués
   verts ; comparaison des 489 scénarios avant/après : aucun ne passe de vert à rouge (§0, point 8).
 - Deno `supabase/functions/_shared/` : 401 réussis, 0 échec.
-- Flutter : `dart analyze --fatal-infos` sans remarque ; tests H18 et du planning verts ; suite complète : voir la PR.
+- Base après fusion de `main` (H16 compris) : H18, H17, H16, SNT, remplacement automatique, H2, H15, notifications des
+  classes, fuseau de sortie, A3-bis, absence par période : verts ; empreintes des 14 fonctions identiques au tableau §3.
+- Flutter : `dart analyze --fatal-infos` sans remarque ; suite complète en deux passes (la première arrêtée par la
+  limite de temps vers les tests du Coran, la seconde a repris à partir de là) : deux échecs trouvés, tous deux dus à
+  ce lot et corrigés (unités insécables, domaine arabe `h18`), puis rejoués verts ; tests H18, planning, i18n rejoués
+  verts après la fusion de `main`.
 - `verifier_jetons`, `verifier_conversations`, `trier_libelles_sources --verifier` : verts.
