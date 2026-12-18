@@ -369,6 +369,56 @@ void main() {
       );
     });
 
+    test('H1-TER : un remboursement refuse par Stripe dit sa cause a la '
+        'direction, la phrase generale sinon', () {
+      final p = t.push1.evenements;
+      String titre(Map<String, dynamic> params) => contenuNotificationPour(
+        'remboursement_echec',
+        <String, dynamic>{'portee': 'direction', ...params},
+      ).titre;
+      expect(
+        titre(const <String, dynamic>{'cause': 'expired_or_canceled_card'}),
+        p.remboursementEchecCause.carteExpiree,
+      );
+      expect(
+        titre(const <String, dynamic>{'cause': 'lost_or_stolen_card'}),
+        p.remboursementEchecCause.cartePerdue,
+      );
+      expect(
+        titre(const <String, dynamic>{
+          'cause': 'charge_for_pending_refund_disputed',
+        }),
+        p.remboursementEchecCause.contestation,
+      );
+      expect(
+        titre(const <String, dynamic>{'cause': 'insufficient_funds'}),
+        p.remboursementEchecCause.soldeInsuffisant,
+      );
+      expect(
+        titre(const <String, dynamic>{'cause': 'declined'}),
+        p.remboursementEchecCause.refuse,
+      );
+      expect(
+        titre(const <String, dynamic>{'cause': 'merchant_request'}),
+        p.remboursementEchecCause.annule,
+      );
+      expect(
+        titre(const <String, dynamic>{'cause': 'canceled'}),
+        p.remboursementEchecCause.annule,
+      );
+      // Sans cause (refus a l'envoi) ou cause inconnue : la phrase generale,
+      // jamais le code de Stripe.
+      expect(titre(const <String, dynamic>{}), p.remboursementEchec);
+      expect(
+        titre(const <String, dynamic>{'cause': 'unknown'}),
+        p.remboursementEchec,
+      );
+      expect(
+        titre(const <String, dynamic>{'cause': 'nouvelle_cause'}),
+        isNot(contains('nouvelle_cause')),
+      );
+    });
+
     test(
       'une suspension dit sa cause : remboursement, contestation ou impaye',
       () {
