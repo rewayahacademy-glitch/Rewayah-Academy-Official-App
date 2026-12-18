@@ -58,6 +58,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe, isolerSens;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/lieu/ligne_ecart_ville.dart';
 import '../../core/livres/moteur_livres.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/planning/journee.dart';
@@ -257,6 +258,12 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
             // a rejoindre l'equipe, avec « Accepter » et « Refuser ». Rien sans
             // invitation en attente.
             const BandeauInvitationEquipe(),
+            // H20 (directeur, 18/12/2026) : la ville hors du pays declare, dite
+            // tant qu'elle n'est ni corrigee ni confirmee ; « Corriger ma
+            // ville » ouvre la page de la ville, qui revient ici. Rien sinon.
+            LigneEcartVille(
+              onCorriger: () => GoRouter.of(context).push<void>(Routes.ville),
+            ),
             // H14-C (directeur, 18/12/2026 : « une grande promesse est
             // construite autour… comme les remplacements ») : une ligne
             // discrète, rendue seulement sur un téléphone où l'application
