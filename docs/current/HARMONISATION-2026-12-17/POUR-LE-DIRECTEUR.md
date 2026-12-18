@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 15 h 15 (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 15 h 30 (heure de Paris).
 
 ---
 
@@ -283,8 +283,8 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   Gambien a déclaré vivre au Liberia, puis a choisi la ville « Liberia »… au Costa Rica. Ses heures sont décalées de
   6 heures. Une trentaine de personnes sont dans un cas voisin. **Décidé** : au choix de la ville, les villes du pays
   déclaré d'abord, et une question si la ville est dans un autre pays ; les personnes concernées verront « Corriger ma
-  ville » à leur prochaine ouverture ; je ne change pas leur ville à leur place. Chantier lancé dès que la ligne Pays
-  est en ligne.
+  ville » à leur prochaine ouverture ; je ne change pas leur ville à leur place. La ligne Pays est en ligne ; ce
+  chantier part dès qu'un des quatre chantiers en cours se termine.
 - **Chantiers lancés vers midi**, dans votre ordre (l'argent d'abord) :
   1. **Fait : la caisse qui paie les enseignants ne passe jamais sous zéro** (point 1, 14 h 25).
      **Ce qu'il faut savoir** : la caisse ne contient que 15,59 $. Un seul paiement de famille y est jamais
@@ -298,21 +298,26 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   3. **Fait (15 h 05) : les 26 derniers boutons qui ne montrent rien pendant qu'ils attendent**, surtout dans la salle de cours (15)
      et chez les candidats (5) : relus, en dernière vérification.
   4. **Fait : la page Compte sur ordinateur** (point 1).
-  5. **La ligne « Pays » des enseignants** affiche aujourd'hui « GN » ou « FR » chez les 5 enseignants actifs. Elle
-     montrera « Guinée », « France », dans la langue de l'écran, et se changera par la ville, comme le fuseau : relue,
-     en vérification.
+  5. **Fait (15 h 20) : la ligne « Pays » des enseignants** affichait « GN » ou « FR ». Elle montre maintenant
+     « Guinée », « France », dans la langue de l'écran, et se change par la ville, comme le fuseau. À essayer : dans
+     votre profil d'enseignant, la ligne « Pays ».
+  6. **Fait (15 h 25) : les fichiers de mise en ligne** (votre « oui » de 15 h 05). L'outil qui met en ligne les
+     fonctions du serveur a maintenant une version fixe : la limite de GitHub ne peut plus bloquer une mise en ligne.
+     La vérification automatique rejoue 21 contrôles de plus (paiement, paie juste, remplacement, notifications,
+     caisse) : tous passent. Le garde-fou n'a été ouvert que pour ces deux fichiers, quelques minutes ; il est
+     revenu exactement comme avant. Ce changement passe ses propres vérifications avant d'entrer.
+- **La fiche d'un enseignant que voient les familles (votre demande de 15 h 05).** Deux maquettes vous ont été
+  envoyées : A, « la lettre » (l'enseignant se présente en quelques phrases, puis le tableau des riwayat) ; B, « le
+  mini CV » (deux lignes de salutation, puis des rubriques courtes et le tableau). Rien de sensible n'y est montré :
+  ni nom de famille, ni ville, ni âge, ni coordonnées, ni paie, ni disponibilités. Le pays d'origine n'y est pas :
+  vous avez décidé le 3 décembre de ne plus le demander, et le système ne le connaît que pour une personne sur 581 ;
+  la fiche dit où l'enseignant habite et sa langue maternelle. J'attends votre choix pour coder.
 
 ## 7. Vos questions en attente
 
-Une seule question, et une chose à faire de votre côté :
+Une seule question, et des choses à faire de votre côté :
 
-- **Puis-je modifier le garde-fou qui m'interdit de toucher aux fichiers de mise en ligne ?** Ce midi, l'étape qui
-  met en ligne les fonctions du serveur a échoué, parce que GitHub limite le nombre de demandes qu'on lui fait.
-  Rien n'a manqué cette fois (ces fonctions n'avaient pas changé), mais cela peut arriver le jour où elles changent.
-  Pour l'éviter, il faut fixer une version dans le fichier de mise en ligne, et ajouter à la vérification
-  automatique sept scénarios écrits ces deux derniers jours (paie, remplacement, notifications). Le garde-fou
-  m'interdit ces fichiers et je ne le contourne pas. Si vous répondez oui, je change seulement ces deux fichiers et
-  je vous dis exactement quoi.
+- **La fiche d'un enseignant : maquette A ou maquette B (ou un mélange) ?** Je code dès votre réponse.
 
 - **Dans Stripe** (le site où arrivent les paiements) : ouvrez Développeurs, puis Webhooks, puis l'adresse déjà
   enregistrée de l'application, et ajoutez trois événements : `refund.failed`, `refund.updated` et
