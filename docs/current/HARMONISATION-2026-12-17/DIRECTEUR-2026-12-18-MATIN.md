@@ -1,0 +1,82 @@
+# Le directeur, 18/12/2026 au réveil : réponses, ordres nouveaux, et décisions du pilote
+
+Source : message du directeur du 18/12/2026 (matin), en réponse au bilan de la nuit
+(`BILAN-NUIT-2026-12-18.md`). Ce fichier fait foi pour toutes les sessions ; ses règles générales sont aussi écrites
+dans `CLAUDE.md` (le seul fichier que chaque session reçoit).
+
+## 1. Ce que le directeur a dit (citations)
+
+- « Tu m'as laissé des questions mais des fausses questions... Les comptes qui doivent payer sont les miens (test) sauf
+  celui de Thierno Amadou mais rien n'empêche de corriger... Pour le reste tu fais le nécessaire je viens de me réveiller
+  je ne peux pas tout rattraper. »
+- « Pour mon tableau de bord tu le simplifies car il affiche des doublons (une donnée mais de deux manières différentes
+  j'ai l'impression). »
+- « Pour l'entretien des enseignants tu ne promets rien, tu leur dis la vérité » : ils se sont inscrits et ont donné
+  leur accord pour être contactés ; vu le nombre de candidatures, l'académie ne contacte une personne que lorsqu'elle est
+  sûre d'avoir besoin d'elle ; un dossier accepté ne veut pas dire un appel automatique à l'entretien ; on embauche les
+  enseignants en fonction des inscriptions des élèves (plus d'élèves, plus d'enseignants) ; tout dépend aussi de la
+  langue : presque aucun de nos élèves ne parle arabe, et 80 à 90 % des candidats sont arabophones, ils attendent donc
+  l'ouverture de classes en arabe ; on les appellera au besoin, qu'ils continuent leurs occupations, « comme on l'a dit
+  dans le guide ». « Il faut résumer ceci. »
+- « À chaque fois que tu ajoutes des notices, des détails, tu écris tout le texte. C'est pour cela que toutes les pages
+  sont longues. […] L'usage voudrait, si le texte est long, d'écrire une portion et proposer un lien pour lire le reste
+  […] d'abord il faut le résumer, puis le tronquer, et n'oublie pas le guide est déjà long. Donc faut pas que sa notice
+  soit longue. »
+- « Il faut aussi permettre à la direction de lire les commentaires. Et actuellement on peut le lire, mais la rubrique
+  "n'est pas claire". Celle-là on ne peut pas le lire. »
+- « Il faut que tout soit fluide, rapide. Il faut utiliser les standards, les actions UI qui donnent l'impression que
+  c'est rapide quand le système doit […] faire du travail en arrière-plan. […] Comme pour envoyer un message, on voit
+  directement le signe que le message a été envoyé. […] Et les états de chargement partout, il faut les ajouter. Ils
+  existaient avant, mais tu en as supprimé quelques-uns. Par exemple, les boutons de connexion. »
+- « Il faut revoir […] toutes les pages de profil et de paramètres. Ils ne sont pas complets. S'il y a des
+  fonctionnalités doubles dans ces pages, tu les supprimes. Et s'il y en a qui ne servent à rien, tu actives leur
+  logique ou bien tu les supprimes. Il faut permettre aux gens de modifier leurs infos en toute sécurité. »
+
+## 2. Règles générales qui en sortent (écrites aussi dans `CLAUDE.md`)
+
+1. **Un texte long se résume puis se tronque** : quelques lignes, puis « Lire la suite » qui ouvre le texte entier.
+   Une notice ajoutée à côté d'un texte déjà long (le guide) est courte. Valable pour tout écran, courriel, push.
+2. **Aucune promesse aux candidats enseignants** (ni délai, ni entretien, ni « nous vous écrirons ») : la vérité
+   résumée du §1, et c'est tout.
+3. **Une question au directeur doit être une vraie question** : si la réponse est dans une décision datée, une
+   migration, un réglage ou l'intérêt évident de l'utilisateur final, le pilote décide et l'écrit.
+4. **Un geste qui part au serveur se voit tout de suite** (`DECISION-FLUIDITE-2026-11-07.md`, déjà en vigueur) et
+   **tout bouton qui attend le serveur montre son attente** (les boutons de connexion d'abord).
+
+## 3. Les questions de la nuit, décidées par le pilote (« tu fais le nécessaire »)
+
+| # | Décision du pilote, 18/12 | Pourquoi |
+| :- | :- | :- |
+| Q1 H2 | **Le pilote l'installe le 18/12 au matin** (état réel : tableau des lots de `00-LIRE-D-ABORD.md` ; le serveur Supabase demande au directeur de confirmer les 2 `DROP` d'un index et d'une clé remplacés) | Ferme la faille dite par le directeur le 17/12 (entrer quelques secondes, sortir, plus aucune alerte) |
+| Q2 H9 publication | **Le pilote l'installe le 18/12 au matin**, après vérification qu'aucun écran n'écoute `session_shared_content` | Plus grosse charge de la base ; même confirmation du serveur pour le mot `DROP` |
+| Q3 version de l'outil Supabase dans `deploy.yml` | **Bloquée par le garde-fou** (`.github/` protégé ; le pilote ne modifie pas le garde-fou). Conséquence connue : un déploiement des fonctions Edge échoue parfois ; la fusion suivante les redéploie toutes | Le pilote ne contourne pas un garde-fou |
+| Q4 `cgv.s4` (taxe) | **La phrase fausse est retirée** (fr, en, ar) | Stripe Tax est éteint : la phrase est fausse |
+| Q5 cache du site | **Reportée** (`vercel.json` protégé) | Même raison que Q3 |
+| Q6 CI | **Bloquée par le garde-fou** (`ci.yml` protégé) ; les scénarios sont rejoués par le pilote à chaque lot | Même raison que Q3 |
+| Q7 refus et pause | **Écrits par le lot H4-BIS** dans le style de la vérité (§1), courts, en ligne à la fusion | Le directeur a donné le ton ; pas de validation phrase à phrase |
+| Q8 canaux du refus | **Déjà décidé par H3** (`H3-NOTIFICATIONS.md` §2 : « dossier retenu ou refusé » = courriel, plus cloche et push) : branché par H4-BIS | Fausse question |
+| Q9 « nous vous écrirons » | **Retiré** du courriel et du push `retenu_entretien`, remplacé par la vérité (§1) | Ordre du directeur |
+| Q10 octobre | Le lot H1-SUITE liste à qui sont ces 10 séances ; une séance d'un compte de test se ferme « séance de test, rien dû » ; une séance d'un vrai enseignant se paie au montant calculé par le serveur pour la politique en vigueur ce jour-là | « Les comptes […] sont les miens (test) » |
+| Q11 fonds des clients engagés | **Règle** : il ne passe jamais sous zéro ; ce qui manque est pris sur la trésorerie libre ; s'il n'y a pas assez, la paie est refusée avec une phrase vraie à la direction. À coder après l'installation de H1-SUITE | Qui doit être payé l'est, sans compte négatif |
+| Q12 crédit de 30 $ du 15/11 | **Test du directeur** (ses comptes) : noté comme tel | Réponse du directeur |
+| Q13 1,99 $ ou 1,90 $ | **Les deux sont justes, chacun à sa date** : 1,99 $ (47 %) jusqu'au 31/12/2026 (politique v2.2.0) ; 1,90 $ (45 % pour un enfant) dès le 01/01/2027 (v2.3.0, décision du 03/12, migration `20261211143000`). `CLAUDE.md` corrigé | La question venait d'une lecture fausse de la date d'effet |
+
+## 4. Les sommes dues en production (lecture du 18/12, matin)
+
+8 factures « à financer » (315,90 $ en tout) : toutes sur des comptes de test du directeur, sauf la famille de
+**Thierno Amadou Barry** (vraie famille) : 55 $ pour novembre, 55 $ pour décembre. Faits : classe rejointe le 30/10,
+**aucune séance suivie**, accès suspendu le 15/11 (le jour même de l'émission de la facture de novembre), 3 relances
+pour décembre (24/11, 28/11, 30/11), aucune connexion du parent depuis le 30/10, aucune tentative de paiement.
+Rien ne la bloque techniquement ; la règle du mois réservé (`A-HARMONISER-REGLES-ARGENT-ET-ARRET.md`) laisse les
+factures dues. Le pilote n'annule rien sur une vraie famille. Défaut de logique noté : une suspension le jour même de
+l'émission d'une facture, sans relance avant (facture de novembre émise le 15/11). Deux factures à 0 $ restent
+« à financer » (comptes de test) : une facture à 0 $ doit se fermer seule.
+
+## 5. Lots ouverts le 18/12 au matin
+
+| Lot | Contenu | Zone |
+| :- | :- | :- |
+| H4-BIS Candidats, vérité courte | Texte de vérité résumé et tronqué (accueil du candidat, courriel et push `retenu_entretien`, notice du guide) ; composant partagé « Lire la suite » ; refus et pause (Q7, Q8) ; « Pas clair » lisible par la direction ; `cgv.s4` (Q4) | `features/candidature`, `features/admin_guide`, `_shared/courriel`, i18n de ces zones |
+| H10 Tableau de bord simplifié | Une donnée, une seule fois | `features/admin_tableau` (après la fusion de H7) |
+| H11 Gestes instantanés et chargements | Attente visible sur tout bouton qui part au serveur (connexion d'abord) ; gestes courants affichés tout de suite avec retour arrière | `lib/core/` (composants), `features/auth`, messages |
+| H12 Profils et réglages | Toutes les pages de profil et de réglages de chaque rôle : complètes, sans doublon, rien d'inerte, modification des informations en sécurité | pages de profil, compte, réglages |
