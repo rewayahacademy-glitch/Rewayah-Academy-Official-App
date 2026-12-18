@@ -1,6 +1,6 @@
 # H22 : un mois à la fois par défaut, plusieurs mois seulement si la direction l'ouvre (18/12/2026)
 
-Lot H22 du pilote. Branche `claude/h22-un-mois`, PR brouillon vers `main`. Migration
+Lot H22 du pilote. Branche `claude/h22-un-mois`, PR brouillon #1029 vers `main`. Migration
 `supabase/migrations/20261220200000_h22_un_mois.sql`, scénario `supabase/tests/scenarios_h22_un_mois.sql`.
 Décision écrite : `docs/current/DECISION-TARIFS-2026-10-18.md`, section « Décision du directeur du 18/12/2026 : un
 mois à la fois ».
