@@ -342,8 +342,9 @@ void main() {
       // (reportees + remplacements non pourvus).
       expect(find.text('4'), findsWidgets);
       expect(find.text('8'), findsWidgets);
-      // Plus de « Pilotage » ni d'offres sous Operations.
-      expect(find.text(t.admin.tableau.outilsPilotage), findsNothing);
+      // Plus de « Pilotage » ni d'offres sous Operations (H10, 18/12/2026 :
+      // le libelle n'existe plus, l'accueil non plus ne l'affiche).
+      expect(find.textContaining('Pilotage'), findsNothing);
     },
   );
 
