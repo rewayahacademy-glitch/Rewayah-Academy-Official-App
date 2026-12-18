@@ -16,9 +16,26 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 - **Remboursements.** Une famille voit où en est son remboursement : « demandé », puis « envoyé à votre banque ».
 - **Remplacement.** Un enseignant qui entre quelques secondes puis ressort ne bloque plus l'alerte (point 3).
 - **Notifications.** Les alertes urgentes (remplacement, incident pendant un cours) arrivent sur le téléphone et dans
-  la cloche, plus par courriel. Un message envoyé à plus de 50 personnes ne part jamais en un courriel par personne.
-- **Candidats.** On ne leur promet plus de réponse en 48 heures.
-- **Tableau de bord.** Il devrait être plus fluide, sans les petits traits qui clignotaient.
+  la cloche, plus par courriel. Un message à beaucoup de monde est un seul message, lu dans l'application ; aucun
+  courriel ne part, sauf si vous cochez « important » (alors chacun reçoit le sien, envoyés par paquets de 100). Le
+  courriel reste pour ce qui concerne une seule personne : son compte, l'argent, les grandes étapes. Résultat : 10
+  courriels en 24 heures, contre une centaine par semaine avant. **Point faible** : 2 personnes seulement sur 766
+  reçoivent les notifications sur leur téléphone ; le travail pour corriger cela a commencé (point 6).
+- **Candidats.** On ne leur promet plus de réponse en 48 heures, ni d'entretien. Un candidat accepté lit « Votre
+  dossier est accepté », puis deux phrases : un dossier accepté n'est pas un appel automatique à l'entretien ;
+  l'académie appelle une personne seulement quand elle a besoin d'elle. « Lire la suite » ouvre l'explication entière
+  (les inscriptions des élèves, la langue des classes). Le guide de l'enseignant dit la même chose.
+- **Candidat refusé ou mis en pause.** Il est maintenant prévenu, dans sa cloche et par courriel, avec la phrase que
+  vous avez choisie. Quand vous refusez beaucoup de candidats d'un coup (plus de 50), aucun courriel ne part à chacun.
+- **« Pas clair » dans le guide.** Le candidat qui trouve une partie pas claire peut écrire pourquoi, en une ligne.
+  Vous lisez qui l'a dit, depuis quand, et sa phrase, dans les commentaires du guide.
+- **Tableau de bord.** Il devrait être plus fluide, sans les petits traits qui clignotaient. Les informations montrées
+  deux fois sont retirées : la phrase du haut ne répète plus un nombre, les boutons en double ont disparu, et
+  « Demandes à trancher » et « Élèves à placer » montrent enfin les mêmes nombres que leurs pages (avant, deux cases
+  affichaient un nombre faux).
+- **Les boutons qui attendent.** Presque tous les boutons de l'application (269 sur 309) montrent maintenant qu'ils
+  travaillent, et un second appui ne fait rien. Les interrupteurs bougent tout de suite quand on les touche, et
+  reviennent en arrière avec une phrase claire si le serveur refuse.
 - **Boutons de connexion.** « Recevoir le lien » et « Continuer avec Google » montrent de nouveau qu'ils travaillent (un petit cercle qui tourne). Dans la cloche, une notification ouverte passe tout de suite à « lue ».
 - **Profil et réglages.** Chacun peut changer l'adresse avec laquelle il se connecte, depuis son Compte : un courriel
   part à l'ancienne adresse et un autre à la nouvelle, et le changement ne se fait qu'une fois les deux confirmés. Un
@@ -36,6 +53,13 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 6. **Changer l'adresse de connexion** d'un de vos comptes : Compte, puis « Changer d'adresse de connexion ». Vous devez
    recevoir deux courriels, en français, l'un à l'ancienne adresse, l'autre à la nouvelle. S'ils arrivent en anglais,
    dites-le-moi : le texte en français existe, il faudra le recoller dans Supabase (je vous dirai où, en trois gestes).
+7. **Refuser un candidat de test** (puis en mettre un autre en pause) : il doit recevoir un courriel en français et une
+   notification dans sa cloche, avec la phrase que vous avez choisie. Sur l'application du candidat, la page
+   d'attente doit dire la même chose.
+8. **Un candidat accepté** : ouvrir son espace avec un compte de test et vérifier qu'on ne lui promet plus d'entretien,
+   et que « Lire la suite » ouvre l'explication entière.
+9. **Votre tableau de bord**, au téléphone et à l'ordinateur : chaque nombre ne doit apparaître qu'une fois, et en
+   touchant « Demandes à trancher » ou « Élèves à placer », vous devez retrouver le même nombre sur la page qui s'ouvre.
 
 ## 3. La faille du remplacement : ce que j'ai fait
 
@@ -93,10 +117,29 @@ Ces cinq changements sont en construction depuis ce matin. Je vous dirai quand l
 
 ## 6. En cours ce matin
 
-- Ce que lisent les candidats acceptés : une vérité courte, avec « Lire la suite ». Aucun entretien promis : on
-  contacte une personne quand on a besoin d'elle, selon les inscriptions et la langue des classes.
-- Votre tableau de bord : retirer les informations montrées deux fois.
-- Les autres boutons : une centaine ne montrent encore rien pendant qu'ils attendent. Ils seront repris un par un.
+- Les factures : une facture à 0 $ se fermera toute seule (les deux qui existent sont sur vos comptes) ; aucune
+  famille ne sera suspendue le jour même où sa facture part, sans rappel avant ; si un remboursement échoue chez la
+  banque, la famille le lira (« l'académie s'en occupe ») et vous le verrez dans vos tâches.
+- La paie juste (les cinq changements du point 5).
+- **Les notifications sur iPhone ne marchent pas du tout aujourd'hui.** Sur les deux dernières semaines, toutes les
+  notifications envoyées à un iPhone ont été refusées par Apple ; toutes celles envoyées à un téléphone Android sont
+  arrivées. La faute est sans doute de notre côté. C'est la première chose corrigée. Ensuite, vous recevrez une
+  notification d'essai pour le prouver sur votre iPhone.
+- **Installer l'application.** Elle n'est pas dans les magasins d'Apple et de Google (votre décision du 30/10, à
+  cause de leur commission). On l'installe sur l'écran d'accueil. Une page d'installation, adaptée au téléphone, dira
+  quoi faire : un bouton « Installer » sur Android ; les étapes en images sur iPhone (Safari, Partager, « Sur l'écran
+  d'accueil »). Le lien se verra chez les candidats d'abord, puis chez les familles, les élèves et les enseignants, et
+  dans les courriels. Une fois l'application installée, elle demandera l'autorisation des notifications, en disant
+  pourquoi. Les candidats pourront les recevoir pour leur propre dossier.
+- **Le remplacement ne dépendra plus de la seule notification sur le téléphone.** Aujourd'hui, 2 enseignants sur 5
+  seulement la reçoivent. J'ai décidé : un enseignant de l'équipe (jamais un candidat) qui ne reçoit pas les
+  notifications sur son téléphone recevra l'alerte de remplacement par courriel, avec le lien pour installer
+  l'application ; dès que son téléphone les reçoit, les courriels s'arrêtent. Même règle pour vous, pour les incidents
+  pendant un cours. Les messages à beaucoup de monde restent sans courriel.
+- Votre tableau de bord : la case « Dossiers à valider » compte encore des candidats déjà comptés plus haut. Ce sera
+  corrigé ensuite.
+- Les autres boutons : il en reste 26 qui ne montrent encore rien pendant qu'ils attendent, surtout dans la salle de
+  cours (15) et chez les candidats (5). Ils seront repris un par un.
 - La page Compte, sur ordinateur, s'étale encore sur toute la largeur de l'écran ; la ville et le fuseau horaire se
   changent à deux endroits différents. Les deux seront corrigés.
 
