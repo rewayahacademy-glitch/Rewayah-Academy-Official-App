@@ -15,6 +15,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'autres_revenus_supabase.dart';
 import 'capacite_indisponible.dart';
+import 'examens_paie_supabase.dart';
 import 'port_revenus_enseignant.dart';
 import 'rpc_finance_supabase.dart';
 
@@ -300,7 +301,11 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
     RegleAbsence? regle,
   ) => RevenusSeance(
     motifPaie: MotifPaieSeance.depuisJson(m?['motif']),
-    minutesPreuveRequises: regle?.classeVideMinutes,
+    // H13 : la valeur employee pour cette seance quand le serveur l'a ecrite,
+    // sinon la regle du mois.
+    minutesPreuveRequises:
+        _minutesOuNul(m, 'classeVideMinutes') ?? regle?.classeVideMinutes,
+    duree: DureePayee.depuisJson(durees[s['seanceId']]?['duree']),
     minutesEnseignantPreuve: _minutesOuNul(m, 'enseignantMinutes'),
     seanceId: texteJson(s, 'seanceId'),
     minutesPayees: _minutesOuNul(durees[s['seanceId']], 'minutesPayees'),
@@ -318,8 +323,11 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
       null => null,
       'cahier' => AttenteVersement.cahier,
       'direction' => AttenteVersement.direction,
+      'signalee' => AttenteVersement.signalee,
       final Object x => throw FormatException('attente inconnue: $x'),
     },
+    // H13 (PR 2, migration 20261218600100) : l'examen de la paie de ce cours.
+    examen: ExamensPaieSupabase.decoderEnseignant(s['examen']),
     enRemplacement: booleenJson(s, 'enRemplacement'),
     // PAIE-SUITE (migration 20261211260000) : absente avant ou sans
     // correction.

@@ -96,6 +96,7 @@ import 'core/capacites/coordonnees_versement_supabase.dart';
 import 'core/capacites/courriels_supabase.dart';
 import 'core/capacites/dette_famille_supabase.dart';
 import 'core/capacites/enseignants_classe_supabase.dart';
+import 'core/capacites/examens_paie_supabase.dart';
 import 'core/capacites/identite_titulaire_supabase.dart';
 import 'core/capacites/langues_communication_supabase.dart';
 import 'core/capacites/mes_donnees_supabase.dart';
@@ -114,6 +115,7 @@ import 'core/capacites/port_coordonnees_versement.dart';
 import 'core/capacites/port_courriels.dart';
 import 'core/capacites/port_dette_famille.dart';
 import 'core/capacites/port_enseignants_classe.dart';
+import 'core/capacites/port_examens_paie.dart';
 import 'core/capacites/port_identite_titulaire.dart';
 import 'core/capacites/port_langues_communication.dart';
 import 'core/capacites/port_mes_donnees.dart';
@@ -910,6 +912,12 @@ List<Override> _surchargesAppReelle() => <Override>[
   // remplacements, lu et fixe par la direction sur la paie des enseignants.
   portReglagesPaieProvider.overrideWithValue(
     ReglagesPaieSupabase(Supabase.instance.client),
+  ),
+  // H13 (migration 20261218600100) : la contestation d'un cours par
+  // l'enseignant, la retenue d'un cours signale et la decision de la
+  // direction.
+  portExamensPaieProvider.overrideWithValue(
+    ExamensPaieSupabase(Supabase.instance.client),
   ),
   portMesFinancesProvider.overrideWithValue(
     MesFinancesSupabase(Supabase.instance.client),

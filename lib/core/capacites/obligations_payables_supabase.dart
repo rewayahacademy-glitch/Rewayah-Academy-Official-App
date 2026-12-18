@@ -21,6 +21,7 @@ import '../finance/montant.dart';
 import '../i18n/strings.g.dart';
 import 'autres_revenus_supabase.dart';
 import 'capacite_indisponible.dart';
+import 'examens_paie_supabase.dart';
 import 'port_autres_revenus.dart';
 import 'port_obligations_payables.dart';
 import 'port_revenus_enseignant.dart' show AttentePoint, SeanceSansPoint;
@@ -224,6 +225,8 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
                 ),
           date: instantJson(s['debut'], 'debut'),
           correction: correctionJson(s['correction']),
+          // H13 (PR 2) : la retenue possible et les examens de ce cours.
+          examen: ExamensPaieSupabase.decoderReleve(s['examen']),
         ),
       );
     }

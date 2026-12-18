@@ -198,3 +198,46 @@ class EtatReglagesPush {
   /// inscrit sur le serveur.
   bool get actif => appareil == EtatAppareilPush.actif && serveur.cetAppareil;
 }
+
+/// H14-B (18/12/2026) : l'application est-elle installee sur cet appareil, et
+/// comment l'installer. Il n'y a pas d'application de magasin (decision du
+/// 30/10) : « installer » veut dire l'ajouter a l'ecran d'accueil.
+enum EtatInstallation {
+  /// Ouverte depuis l'ecran d'accueil (mode application).
+  ouverte,
+
+  /// Installee pendant cette visite ; la page est encore dans le navigateur.
+  installee,
+
+  /// Le navigateur propose l'installation en un geste (Chrome, Edge :
+  /// Android et ordinateur).
+  proposable,
+
+  /// iPhone ou iPad, dans Safari : les etapes du menu Partager.
+  iosSafari,
+
+  /// iPhone ou iPad, dans un autre navigateur ou dans une application
+  /// (Chrome, Gmail, WhatsApp, Instagram...) : ouvrir le lien dans Safari.
+  iosAutre,
+
+  /// Un autre navigateur : son menu.
+  autre,
+
+  /// Hors du web (tests, application native) : rien a installer.
+  sansObjet,
+}
+
+/// L'installation de l'application web (web : `web/push_client.js`, objet
+/// `rewayahInstall` ; ailleurs : rien).
+abstract interface class InstallationApplication {
+  /// Ce que permet cet appareil.
+  Future<EtatInstallation> etat();
+
+  /// Ouvre la demande d'installation du navigateur (seulement quand l'etat
+  /// est [EtatInstallation.proposable]). Vrai : la personne a accepte.
+  Future<bool> installer();
+
+  /// Un telephone ou une tablette (iPhone, iPad, Android) : les liens vers la
+  /// page d'installation ne se montrent que la.
+  bool get mobile;
+}

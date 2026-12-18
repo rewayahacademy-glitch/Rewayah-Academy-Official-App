@@ -13,6 +13,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'capacite_indisponible.dart';
+import 'examens_paie_supabase.dart';
 import 'port_reglages_paie.dart';
 import 'rpc_finance_supabase.dart';
 
@@ -232,6 +233,8 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
       montantMax: montantNullableJson(j['montantMax'], 'montantMax'),
       payeeLe: payeeLe == null ? null : instantJson(payeeLe, 'payeeLe'),
       dejaPayee: j['dejaPayee'] == true,
+      // H13 : les examens de ce cours (absents d'un serveur d'avant le lot).
+      examens: ExamensPaieSupabase.decoderExamens(j['examens']),
     );
   }
 

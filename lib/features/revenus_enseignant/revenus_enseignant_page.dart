@@ -72,6 +72,8 @@ import '../../core/widgets/selecteur_mois.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 
+import 'contestation_paie.dart';
+
 /// Le mois choisi sur les revenus ; nul : le mois en cours (FI-Q18 (a)).
 /// Remis a nul quand la personne connectee change.
 class MoisRevenus extends Notifier<DateTime?> {
@@ -891,6 +893,7 @@ class _SectionSeance extends StatelessWidget {
                   libelle: switch (a) {
                     AttenteVersement.cahier => r.attenteCahier,
                     AttenteVersement.direction => r.attenteDirection,
+                    AttenteVersement.signalee => r.attenteSignalee,
                   },
                   ton: TonEtat.avertissement,
                 ),
@@ -919,6 +922,19 @@ class _SectionSeance extends StatelessWidget {
             chiffres: true,
             valeurEnFin: true,
           ),
+        // H13 (directeur, 18/12/2026 : « eviter que le prof se plaigne qu'il
+        // a enseigne, mais qu'il n'a pas ete paye ») : pourquoi cette duree,
+        // en une phrase ecrite avec les valeurs que le serveur a employees
+        // quand il a compte la seance.
+        if (_phraseDuree(seance) case final String phrase) ...<Widget>[
+          Ecart.vXs,
+          Text(
+            phrase,
+            key: ValueKey<String>('revenus-phrase-duree-${seance.seanceId}'),
+            style: attenue,
+          ),
+          Ecart.vXs,
+        ],
         for (final RevenusEleveSeance e in seance.eleves)
           // PAIE-45-47 : quand le serveur a ecrit un motif, il est dit avec la
           // part rendue par le serveur (une part nulle : pas de montant).
@@ -983,6 +999,7 @@ class _SectionSeance extends StatelessWidget {
           Text(switch (a) {
             AttenteVersement.cahier => r.attenteCahierDetail,
             AttenteVersement.direction => r.attenteDirectionDetail,
+            AttenteVersement.signalee => r.attenteSignaleeDetail,
           }, style: attenue),
         ] else if (_phraseSeance(seance) case final String phrase) ...<Widget>[
           Ecart.vXs,
@@ -1018,6 +1035,9 @@ class _SectionSeance extends StatelessWidget {
           Ecart.vXs,
           Text(r.partielleNote, style: attenue),
         ],
+        // H13 (PR 2) : la contestation et le signalement de cette seance,
+        // et « Je conteste la paie de cette seance » tant que c'est permis.
+        ExamenSeanceRevenus(seance: seance),
       ],
     );
   }
@@ -1059,6 +1079,55 @@ String? _phraseSeance(RevenusSeance s) {
     MotifPaieSeance.classeAbsenteAucunEleveAJour => r.seanceClasseAucunEleve,
     MotifPaieSeance.decideeDirection => r.seanceDecidee,
     MotifPaieSeance.normale || null => null,
+  };
+}
+
+/// La phrase de la duree payee d'une seance (H13), avec les valeurs ecrites
+/// par le serveur ; `null` quand il n'en a pas ecrit, quand la direction doit
+/// encore decider, ou quand le motif de la seance (classe ou personne n'est
+/// venu, montant fixe par la direction) dit deja ce qui compte.
+String? _phraseDuree(RevenusSeance s) {
+  final DureePayee? d = s.duree;
+  if (d == null || s.attente == AttenteVersement.direction) return null;
+  switch (s.motifPaie) {
+    case MotifPaieSeance.classeAbsenteComptee ||
+        MotifPaieSeance.classeAbsenteSansPreuve ||
+        MotifPaieSeance.classeAbsenteAucunEleveAJour ||
+        MotifPaieSeance.decideeDirection:
+      return null;
+    case MotifPaieSeance.normale || null:
+      break;
+  }
+  final r = t.enseignant.revenus;
+  return switch (d.cas) {
+    CasDureePayee.entier => LibellesGroupe.insecable(
+      r.dureeEntier(mesurees: d.mesurees!, fenetre: d.fenetre!, due: d.due!),
+    ),
+    CasDureePayee.partiel => LibellesGroupe.insecable(
+      r.dureePartiel(
+        payees: d.payees,
+        mesurees: d.mesurees!,
+        fenetre: d.fenetre!,
+        due: d.due!,
+      ),
+    ),
+    CasDureePayee.partage when d.remplacant => LibellesGroupe.insecable(
+      r.dureePartageRemplacant(
+        mesurees: d.mesurees!,
+        autres: d.autres!,
+        payees: d.payees,
+      ),
+    ),
+    CasDureePayee.partage => LibellesGroupe.insecable(
+      r.dureePartageTitulaire(
+        mesurees: d.mesurees!,
+        autres: d.autres!,
+        payees: d.payees,
+      ),
+    ),
+    CasDureePayee.decidee => LibellesGroupe.insecable(
+      r.dureeDecidee(payees: d.payees),
+    ),
   };
 }
 

@@ -16,6 +16,47 @@ extension type _PontPush._(JSObject _) implements JSObject {
   external JSString appareil();
 }
 
+@JS('rewayahInstall')
+external _PontInstallation? get _pontInstallation;
+
+/// `window.rewayahInstall` (`web/push_client.js`, H14-B).
+extension type _PontInstallation._(JSObject _) implements JSObject {
+  external JSPromise<JSString> etat();
+  external JSPromise<JSString> installer();
+  external JSString mobile();
+}
+
+/// H14-B : l'installation de l'application web, par `web/push_client.js`.
+/// Sans ce fichier, rien n'est propose.
+class InstallationSysteme implements InstallationApplication {
+  /// Cree l'installation.
+  const InstallationSysteme();
+
+  @override
+  Future<EtatInstallation> etat() async {
+    final _PontInstallation? p = _pontInstallation;
+    if (p == null) return EtatInstallation.sansObjet;
+    return switch ((await p.etat().toDart).toDart) {
+      'ouverte' => EtatInstallation.ouverte,
+      'installee' => EtatInstallation.installee,
+      'proposable' => EtatInstallation.proposable,
+      'ios_safari' => EtatInstallation.iosSafari,
+      'ios_autre' => EtatInstallation.iosAutre,
+      _ => EtatInstallation.autre,
+    };
+  }
+
+  @override
+  Future<bool> installer() async {
+    final _PontInstallation? p = _pontInstallation;
+    if (p == null) return false;
+    return (await p.installer().toDart).toDart == 'acceptee';
+  }
+
+  @override
+  bool get mobile => _pontInstallation?.mobile().toDart == 'oui';
+}
+
 /// Le Web Push du navigateur, par `web/push_client.js`. Sans ce fichier (page
 /// servie sans lui), le navigateur est traite comme sans push.
 class NavigateurPushSysteme implements NavigateurPush {

@@ -34,6 +34,20 @@ Partout où l'application contredit le guide (`LETTRE-fr.md`, en ligne depuis le
 
 PAIE-SUITE (11/12/2026) ferme P5 et la correction des séances de décembre (ligne P1) : codé et testé localement sur une base neuve, rien n'est installé ni prouvé en production.
 
+## 18/12/2026 : quand une séance est payée (H13, ordre du directeur)
+
+> « Quand est-ce que le prof mérite un tarif de cours ? Actuellement, je pense que c'est 45 minutes. Il faut que ce réglage soit fonctionnel pour qu'on puisse changer cela. Et éviter tout litige. » (directeur, 18/12/2026)
+
+Le guide (`LETTRE-fr.md`) ne dit nulle part quand une séance est payée en entier, ni comment se paie une séance où l'enseignant est remplacé en cours de route : il ne promet ni 45 minutes, ni un partage. Rien ne le contredit ; l'application ajoute des règles que le guide ne dit pas, notées ici pour qu'une prochaine version du guide les reprenne. Lot **H13**, branche `claude/h13-paie-juste`, migration `20261218600000_h13_paie_reglages_prorata.sql`, **non installée**, rien n'est prouvé par le directeur en production. Détail : `docs/current/HARMONISATION-2026-12-17/H13-PAIE-JUSTE.md`.
+
+| # | Ce que l'application fait (H13) | Ce que dit le guide | État |
+| --- | --- | --- | --- |
+| P10 | Un enseignant présent dans la salle au moins la durée réglée par la direction (45 minutes pour les enfants, 70 pour les adultes au départ, page des réglages, « Paie des enseignants ») est payé pour toute la séance ; en dessous, ses minutes de présence. La valeur employée est écrite sur la séance ; un changement ne touche jamais une séance déjà comptée | Rien (ni durée, ni minutes) | Codé (H13, PR #1003), non installé |
+| P11 | Un remplacement pendant la séance : la séance se partage entre les enseignants selon leurs minutes de présence (par exemple 20 et 40 minutes : un tiers et deux tiers) ; un remplaçant pris la veille qui ne vient pas n'a rien, l'enseignant qui a fait le cours a tout | « Le remplaçant reçoit 100 % de la séance » (partie 6), vrai pour un remplacement de toute la séance | Codé (H13, PR #1003), non installé |
+| P12 | Sous chaque séance de « Mes revenus », une phrase dit pourquoi elle est payée cette durée (minutes de présence, durée réglée, partage) | Rien | Codé (H13, PR #1003), non installé |
+| P13 | L'enseignant peut contester la paie d'une séance, en une phrase, depuis « Mes revenus », jusqu'à 30 jours après la fin du mois de paie de la séance (réglage de la direction) ; la direction relit ses entrées et sorties mesurées, maintient le montant ou en fixe un autre, avec une phrase que l'enseignant lit sous la séance ; prévenu par la cloche et le push, jamais par courriel | Rien | Codé (H13 PR 2, branche `claude/h13-paie-juste-contestation`, migration `20261218600100`), non installé |
+| P14 | Quand une famille, un élève ou la direction signale une séance, la direction peut retenir la paie de cette séance seule : le reste du mois est versé ; l'enseignant lit que la séance est signalée et par qui (famille, élève, direction), puis la décision ; la note de la direction ne lui est jamais montrée | Rien | Codé (H13 PR 2), non installé |
+
 Toutes les lignes ci-dessous (20/11) sont **fermées par ce tableau** : une ligne marquée « lot suivant » reste à faire sous le nom donné, sans question au directeur.
 
 

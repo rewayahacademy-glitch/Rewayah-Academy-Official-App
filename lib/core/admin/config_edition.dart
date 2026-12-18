@@ -331,7 +331,10 @@ class _FeuilleEntiereEtat extends State<_FeuilleEntiere> {
         if (widget.proposition case final ReglageEntierPropose p)
           SelecteurEntier(
             proposees: p.proposees,
-            max: p.max,
+            // H13 : les bornes de la ligne, quand elle en a (celles du
+            // declencheur serveur), gardent aussi « Autre ».
+            min: widget.min ?? 0,
+            max: _max,
             affichage: widget.affichage,
             valeurInitiale: widget.valeurInitiale,
             libelleChamp: widget.champValeur,
