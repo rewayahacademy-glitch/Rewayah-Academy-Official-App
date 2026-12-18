@@ -208,6 +208,8 @@ NotificationContenu contenuNotificationPour(
     // candidature ; la phrase du modele se lit dans le Dossier.
     'candidature_refusee' => evenements.candidatureRefusee,
     'candidature_en_pause' => evenements.candidatureEnPause,
+    // H14-A (18/12/2026) : l'essai demande par la personne elle-meme.
+    'push_essai' => evenements.pushEssai,
     // CALENDRIER-ET-PAUSES : la reponse de la direction a une demande de pause.
     // Le prenom n'est donne que pour un enfant (le tuteur est destinataire) ;
     // sans prenom, c'est l'adulte lui-meme.

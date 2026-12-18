@@ -10815,7 +10815,8 @@
       "famillePhoto": "The administration is waiting for {dePrenom}'s photo. You can add it from your home page.",
       "familleDossier": "The administration is waiting for {dePrenom}'s registration form to be finished. You can finish it from your home page.",
       "familleDossierSoi": "The administration is waiting for you to finish your registration form. Tap \"Personalise the journey\" on your home page to finish it.",
-      "famillePhotoDossier": "The administration is waiting for {dePrenom}'s photo and for the registration form to be finished. You can complete them from your home page."
+      "famillePhotoDossier": "The administration is waiting for {dePrenom}'s photo and for the registration form to be finished. You can complete them from your home page.",
+      "pushEssai": "Test notification: if it showed on your device, everything works."
     },
     "filtres": {
       "libelle": "Filter notifications",
@@ -18586,7 +18587,11 @@
       "erreurTitre": "The settings could not be loaded",
       "erreur": "Your settings could not be loaded: the connection may have dropped. Try again in a moment.",
       "horsLigne": "Notification settings can be changed when the connection is back.",
-      "changementNonConfirme": "The change is not yet confirmed: the connection may have dropped. Try again in a moment."
+      "changementNonConfirme": "The change is not yet confirmed: the connection may have dropped. Try again in a moment.",
+      "essai": "Send me a test notification",
+      "essaiEnvoye": "Test notification sent: it arrives on your devices within a minute.",
+      "essaiSansAppareil": "None of your devices receives notifications yet: turn on this device first.",
+      "essaiNonConfirme": "The test is not confirmed: the connection may have dropped. Try again in a moment."
     }
   },
   "nouveautes": {

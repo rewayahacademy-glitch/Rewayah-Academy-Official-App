@@ -74,6 +74,12 @@ class PushSupabase implements PortPush {
       },
     );
   }
+
+  @override
+  Future<bool> essai() async {
+    final Object? brut = await _client.rpc<Object?>('push_essai');
+    return brut is Map && brut['envoye'] == true;
+  }
 }
 
 /// Decode la reponse de `push_mes_reglages` ; une categorie inconnue (serveur

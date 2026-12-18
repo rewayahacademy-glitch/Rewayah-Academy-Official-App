@@ -10812,7 +10812,8 @@
       "famillePhoto": "La direction attend la photo {dePrenom}. Vous pouvez l'ajouter depuis votre accueil.",
       "familleDossier": "La direction attend la fin de la fiche d'inscription {dePrenom}. Vous pouvez la terminer depuis votre accueil.",
       "familleDossierSoi": "La direction attend la fin de votre fiche d'inscription. Touchez «\u00a0Personnaliser le parcours\u00a0» sur votre accueil pour la terminer.",
-      "famillePhotoDossier": "La direction attend la photo {dePrenom} et la fin de sa fiche d'inscription. Vous pouvez les compléter depuis votre accueil."
+      "famillePhotoDossier": "La direction attend la photo {dePrenom} et la fin de sa fiche d'inscription. Vous pouvez les compléter depuis votre accueil.",
+      "pushEssai": "Notification d'essai\u00a0: si elle s'est affichée sur votre appareil, tout fonctionne."
     },
     "filtres": {
       "libelle": "Filtrer les notifications",
@@ -18574,7 +18575,11 @@
       "erreurTitre": "Les réglages n'ont pas pu être lus",
       "erreur": "Vos réglages n'ont pas pu être lus\u00a0: la connexion a peut-être été coupée. Réessayez dans un instant.",
       "horsLigne": "Les réglages des notifications se changeront quand la connexion reviendra.",
-      "changementNonConfirme": "Le changement n'est pas encore confirmé\u00a0: la connexion a peut-être été coupée. Réessayez dans un instant."
+      "changementNonConfirme": "Le changement n'est pas encore confirmé\u00a0: la connexion a peut-être été coupée. Réessayez dans un instant.",
+      "essai": "Recevoir une notification d'essai",
+      "essaiEnvoye": "Notification d'essai envoyée\u00a0: elle arrive dans la minute sur vos appareils.",
+      "essaiSansAppareil": "Aucun appareil ne reçoit encore vos notifications\u00a0: activez d'abord cet appareil.",
+      "essaiNonConfirme": "L'essai n'est pas confirmé\u00a0: la connexion a peut-être été coupée. Réessayez dans un instant."
     }
   },
   "nouveautes": {

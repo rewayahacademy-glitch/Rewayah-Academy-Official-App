@@ -82,6 +82,9 @@ class _Serveur implements PortPush {
     CategoriePush categorie, {
     required bool actif,
   }) async {}
+
+  @override
+  Future<bool> essai() async => true;
 }
 
 void main() {
