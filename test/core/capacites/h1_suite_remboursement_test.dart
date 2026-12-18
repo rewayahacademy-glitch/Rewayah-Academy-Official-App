@@ -157,7 +157,10 @@ void main() {
       expect(demande, contains('demandé par la direction'));
       expect(envoye, contains('envoyé à votre banque'));
       expect(envoye, contains('5 à 10 jours ouvrés'));
-      expect(echec, contains("n'a pas pu partir"));
+      // H1-TER (18/12/2026) : le meme texte quand Stripe refuse avant ou
+      // apres l'envoi ; la famille lit que l'academie s'en occupe.
+      expect(echec, contains("n'a pas abouti"));
+      expect(echec, contains("l'académie s'en occupe"));
       for (final String p in <String>[demande, envoye, echec]) {
         expect(p.toLowerCase(), isNot(contains('reçu par votre banque')));
       }
