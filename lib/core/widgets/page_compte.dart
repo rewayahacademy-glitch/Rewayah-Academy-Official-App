@@ -90,7 +90,8 @@ class PageCompte extends StatelessWidget {
   /// ce qu'il faut regler, Mon espace et Paiements a gauche ; Preferences,
   /// Compte et securite, Aide et la deconnexion a droite), jamais une colonne
   /// de telephone etiree. Memes lignes, memes etats, meme ordre de lecture.
-  /// Opt-in par role.
+  /// Opt-in par role. Faux, ou sous le seuil : une seule colonne, tenue a la
+  /// largeur des sous-pages du Compte ([ColonneSousPage], H12-BIS).
   final bool deuxColonnes;
 
   /// La largeur de contenu a partir de laquelle [deuxColonnes] s'applique.
@@ -254,14 +255,20 @@ class PageCompte extends StatelessWidget {
               ],
             );
           }
-          return pile(<Widget>[
-            entete,
-            ?apresEntete,
-            ...sections(SectionCompte.values),
-            deconnexion,
-            ?sousSortie,
-            version,
-          ]);
+          // H12-BIS (regle du directeur du 21/11/2026 : « sur ordinateur,
+          // jamais une carte ou une colonne de telephone etiree sur toute la
+          // largeur ») : en une colonne, la page tient la largeur de ses
+          // sous-pages (Informations, Connexion et securite), calee au debut.
+          return ColonneSousPage(
+            child: pile(<Widget>[
+              entete,
+              ?apresEntete,
+              ...sections(SectionCompte.values),
+              deconnexion,
+              ?sousSortie,
+              version,
+            ]),
+          );
         },
       ),
     );
@@ -301,4 +308,29 @@ class PageCompte extends StatelessWidget {
       ],
     );
   }
+}
+
+/// La colonne du Compte et de ses sous-pages : largeur de lecture des reglages
+/// (`AppPage.largeurReglages`), calee au debut. Sur bureau, la page ne
+/// s'etire pas sur 1 100 points de large (regle du directeur du 21/11/2026).
+///
+/// H12-BIS (18/12/2026) : le composant vivait avec les sous-pages
+/// (`features/compte/carte_rubriques.dart`, qui le reexporte) ; il sert
+/// desormais aussi la page Compte elle-meme, en une colonne : une seule
+/// largeur, un seul alignement pour tout le Compte.
+class ColonneSousPage extends StatelessWidget {
+  /// Cree la colonne.
+  const ColonneSousPage({required this.child, super.key});
+
+  /// Le contenu.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.topStart,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
+      child: child,
+    ),
+  );
 }
