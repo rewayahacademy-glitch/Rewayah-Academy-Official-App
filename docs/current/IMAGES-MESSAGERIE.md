@@ -377,7 +377,7 @@ le prouve pas.** Tant qu'elle manque, aucun envoi d'image n'aboutit.
 
 **Constat du directeur (03/12)** : plus aucune photo du chat ne se peint, ni envoyée ni reçue,
 anciennes comprises. **Cause non établie.** Le serveur rend bien les adresses signées et lit les objets
-(voir `RETOURS-TERRAIN-INSCRIPTIONS.md`, R48). L'hypothèse restante est que le GET du navigateur vers R2
+(voir `RETOURS-TERRAIN-INSCRIPTIONS.md`, R51 ; cause localisée le 11/12 : `REPRISE-2026-12-10/C3-PHOTOS-CHAT.md`). L'hypothèse restante est que le GET du navigateur vers R2
 ne rend pas d'image ; elle n'est pas prouvée, les deux sondes ci-dessous sont faites pour la trancher.
 **Second défaut ouvert** : depuis le 01/12, aucun envoi d'image n'atteint le serveur. La cause n'est pas
 trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
