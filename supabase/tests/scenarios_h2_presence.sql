@@ -362,11 +362,13 @@ SELECT pg_temp.vrai(
                  AND r.enseignant_remplacant_id = 'b2b20000-0000-0000-0000-000000000009')
   AND private.c29_enseignant_effectif_session('b2b20000-0000-0000-0000-000000000201') = 'b2b20000-0000-0000-0000-000000000009',
   'cycle 3, D+18:01 : absence automatique, R1 prend le cours et devient l''enseignant de la seance (paie comprise)');
+-- H18 (18/12/2026) : un fait, une phrase. L'absence automatique (prise dans le meme instant) ne dit plus « l'enseignant
+-- manque » ; « personne n'est pret » ne l'a dit qu'une fois par seance, a l'echeance d'un cycle precedent.
 SELECT pg_temp.vrai(
-  EXISTS (SELECT 1 FROM pg_temp.notif('b2b20000-0000-0000-0000-000000000014','titulaire_en_retard','b2b20000-0000-0000-0000-000000000201'))
+  (SELECT count(*) FROM pg_temp.notif('b2b20000-0000-0000-0000-000000000014','titulaire_en_retard','b2b20000-0000-0000-0000-000000000201')) <= 1
   AND EXISTS (SELECT 1 FROM pg_temp.notif('b2b20000-0000-0000-0000-000000000014','remplacant_arrive','b2b20000-0000-0000-0000-000000000201'))
   AND EXISTS (SELECT 1 FROM pg_temp.notif('b2b20000-0000-0000-0000-000000000011','remplacant_arrive','b2b20000-0000-0000-0000-000000000201')),
-  'cycle 3, D+18:01 : l''eleve de la classe et son tuteur lisent que l''enseignant manque, puis qu''un remplacant arrive');
+  'cycle 3, D+18:01 : l''eleve de la classe et son tuteur lisent qu''un remplacant arrive ; « l''enseignant manque » au plus une fois (H18)');
 
 -- R1 entre ; le titulaire qui revient apres est refuse, avec la phrase vraie.
 DO $jeton$

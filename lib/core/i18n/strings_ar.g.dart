@@ -152,6 +152,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$alertesServeur$ar alertesServeur = _Traductions$alertesServeur$ar._(_root);
 	@override late final _Traductions$fichePartage$ar fichePartage = _Traductions$fichePartage$ar._(_root);
 	@override late final _Traductions$paieExamen$ar paieExamen = _Traductions$paieExamen$ar._(_root);
+	@override late final _Traductions$h18$ar h18 = _Traductions$h18$ar._(_root);
 }
 
 // Path: notifications
@@ -3397,6 +3398,19 @@ class _Traductions$paieExamen$ar extends Traductions$paieExamen$fr {
 	@override late final _Traductions$paieExamen$direction$ar direction = _Traductions$paieExamen$direction$ar._(_root);
 	@override late final _Traductions$paieExamen$releve$ar releve = _Traductions$paieExamen$releve$ar._(_root);
 	@override late final _Traductions$paieExamen$notifications$ar notifications = _Traductions$paieExamen$notifications$ar._(_root);
+}
+
+// Path: h18
+class _Traductions$h18$ar extends Traductions$h18$fr {
+	_Traductions$h18$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$h18$famille$ar famille = _Traductions$h18$famille$ar._(_root);
+	@override late final _Traductions$h18$enseignant$ar enseignant = _Traductions$h18$enseignant$ar._(_root);
+	@override late final _Traductions$h18$planning$ar planning = _Traductions$h18$planning$ar._(_root);
+	@override late final _Traductions$h18$notifications$ar notifications = _Traductions$h18$notifications$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -14037,7 +14051,7 @@ class _Traductions$snt$planning$ar extends Traductions$snt$planning$fr {
 
 	// Translations
 	@override String get section => 'حصص مؤجلة';
-	@override String get intro => 'لم ينضمّ أي معلم إلى القاعة في الوقت. حدّدوا الموعد الجديد لكل حصة: ستُعقد مع معلم الفصل.';
+	@override String get intro => 'لم ينضمّ أي معلم إلى القاعة في الوقت. ستُعقد كل حصة مع معلم الفصل، ويمكنه تأكيد الموعد المقترح، وإلا حدّده التطبيق عند انقضاء المهلة. حدّدوا بأنفسكم موعد الحصص التي بقيت دون موعد.';
 	@override String ligne({required Object classe}) => 'حصة مؤجلة للفصل ⁨${classe}⁩';
 	@override String ligneQuand({required Object quand}) => 'كانت مقرّرة ⁨${quand}⁩';
 	@override String get fixer => 'تحديد الموعد الجديد';
@@ -17592,6 +17606,75 @@ class _Traductions$paieExamen$notifications$ar extends Traductions$paieExamen$no
 	@override String get retenueSansClasse => 'راتب إحدى حصصك ينتظر قرار الإدارة: أُبلغ عن الحصة. يُصرف باقي شهرك كالمعتاد.';
 	@override String decide({required Object classe}) => 'قرّرت الإدارة بشأن راتب حصتك من ⁨${classe}⁩: اقرأ قرارها في «دخلي».';
 	@override String get decideSansClasse => 'قرّرت الإدارة بشأن راتب إحدى حصصك: اقرأ قرارها في «دخلي».';
+}
+
+// Path: h18.famille
+class _Traductions$h18$famille$ar extends Traductions$h18$famille$fr {
+	_Traductions$h18$famille$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'حصة مؤجّلة · الموعد الجديد قريبًا';
+	@override String get titreFixee => 'حصة مؤجّلة · حُدّد الموعد الجديد';
+	@override String aVenir({required Object quand}) => 'لم تُعقد حصة ⁨${quand}⁩: لم ينضمّ أي معلم إلى القاعة في الوقت. سيُكتب الموعد الجديد هنا فور تحديده.';
+	@override String fixee({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'لم تُعقد حصة ⁨${quand}⁩. ستُعقد في ⁨${nouvelle}⁩ مع معلم الفصل: حدّد الموعدَ ⁨${qui}⁩ في ⁨${le}⁩.';
+	@override String get quiEnseignant => 'المعلم';
+	@override String get quiDirection => 'الإدارة';
+	@override String get quiApplication => 'التطبيق';
+	@override String get erreurLecture => 'تعذّرت قراءة الحصص المؤجلة: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة بعد لحظة.';
+}
+
+// Path: h18.enseignant
+class _Traductions$h18$enseignant$ar extends Traductions$h18$enseignant$fr {
+	_Traductions$h18$enseignant$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'حصة مؤجّلة · الموعد الجديد قريبًا';
+	@override String proposee({required Object quand}) => 'الموعد المقترح: ⁨${quand}⁩.';
+	@override String echeance({required Object quand}) => 'إن لم تفعلوا شيئًا قبل ⁨${quand}⁩، يحدّد التطبيق هذا الموعد ويُبلغ الأسرة.';
+	@override String get sansProposition => 'لم يُعثر على وقت فارغ لكم ولطلابكم في الأسابيع الأربعة القادمة: اختاروا الموعد الجديد.';
+	@override String get relance => 'لم يجد التطبيق وقتًا فارغًا: أُبلغت الإدارة. يمكنكم مع ذلك تحديد الموعد بأنفسكم.';
+	@override String get confirmer => 'تأكيد هذا الموعد';
+	@override String get autre => 'اختيار موعد آخر';
+	@override String get choisir => 'اختيار الموعد الجديد';
+	@override String get horsLigne => 'لا يوجد اتصال: أعيدوا اتصال الجهاز لتحديد الموعد الجديد.';
+	@override String fixee({required Object quand}) => 'حدّدتم الموعد الجديد: ⁨${quand}⁩. أُبلغت الأسرة.';
+	@override String feuilleContexte({required Object minutes}) => 'تُعقد الحصة الجديدة معكم ومدتها ⁨${minutes}⁩ د مثل الحصة المؤجلة. تُبلَّغ الأسرة بالموعد الجديد.';
+	@override String preavis({required Object heures}) => 'اختاروا وقتًا بعد ⁨${heures}⁩ ساعة على الأقل من الآن: يجب إبلاغ الأسرة في الوقت.';
+	@override String refusTropProche({required Object heures}) => 'لم يُحدَّد الموعد: هذا الوقت قريب جدًا. اختاروا وقتًا بعد ⁨${heures}⁩ ساعة على الأقل من الآن، لتُبلَّغ الأسرة في الوقت.';
+	@override String get refusTropProcheSansHeures => 'لم يُحدَّد الموعد: هذا الوقت قريب جدًا لإبلاغ الأسرة في الوقت. اختاروا يومًا أبعد.';
+	@override String get refusNonAutorise => 'لم يُحدَّد الموعد: لم تعودوا تدرّسون هذا الفصل. ستحدّد الإدارة الموعد الجديد.';
+	@override String get erreurLecture => 'تعذّرت قراءة حصصكم المؤجلة: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة بعد لحظة.';
+}
+
+// Path: h18.planning
+class _Traductions$h18$planning$ar extends Traductions$h18$planning$fr {
+	_Traductions$h18$planning$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String proposee({required Object quand, required Object echeance}) => 'سيحدّد التطبيق ⁨${quand}⁩ إن لم يفعل ذلك أحد قبل ⁨${echeance}⁩.';
+	@override String proposeeSansEcheance({required Object quand}) => 'الموعد المقترح: ⁨${quand}⁩.';
+	@override String get relance => 'لم يجد التطبيق وقتًا فارغًا: حدّدوا الموعد بأنفسكم.';
+}
+
+// Path: h18.notifications
+class _Traductions$h18$notifications$ar extends Traductions$h18$notifications$fr {
+	_Traductions$h18$notifications$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get fixee => 'حصة مؤجّلة: حُدّد الموعد الجديد.';
+	@override String fixeeQuand({required Object quand}) => 'حصة مؤجّلة: حُدّد الموعد الجديد في ⁨${quand}⁩.';
+	@override String get sansDate => 'حصة مؤجّلة تنتظر موعدها الجديد: لم يُعثر على وقت فارغ. حدّدوه في الجدول.';
+	@override String sansDateClasse({required Object classe}) => 'الحصة المؤجّلة للفصل ⁨${classe}⁩ تنتظر موعدها الجديد: لم يُعثر على وقت فارغ. حدّدوه في الجدول.';
+	@override String get titulaireEnRetardFoyer => 'المعلم ليس في القاعة بعد: يجري البحث عن بديل.';
+	@override String get remplacantArriveFoyer => 'بديل في الطريق لإعطاء الدرس.';
 }
 
 // Path: commun.etats.recharge1
@@ -53209,7 +53292,7 @@ extension on TraductionsAr {
 			'snt.salle.reporteeTitre' => 'حصة مؤجلة',
 			'snt.salle.reportee' => 'لم ينضمّ أي معلم إلى القاعة في الوقت: أُجّلت الحصة. الموعد الجديد قريبًا، وسيُبلَّغ به الفصل.',
 			'snt.planning.section' => 'حصص مؤجلة',
-			'snt.planning.intro' => 'لم ينضمّ أي معلم إلى القاعة في الوقت. حدّدوا الموعد الجديد لكل حصة: ستُعقد مع معلم الفصل.',
+			'snt.planning.intro' => 'لم ينضمّ أي معلم إلى القاعة في الوقت. ستُعقد كل حصة مع معلم الفصل، ويمكنه تأكيد الموعد المقترح، وإلا حدّده التطبيق عند انقضاء المهلة. حدّدوا بأنفسكم موعد الحصص التي بقيت دون موعد.',
 			'snt.planning.ligne' => ({required Object classe}) => 'حصة مؤجلة للفصل ⁨${classe}⁩',
 			'snt.planning.ligneQuand' => ({required Object quand}) => 'كانت مقرّرة ⁨${quand}⁩',
 			'snt.planning.fixer' => 'تحديد الموعد الجديد',
@@ -57271,6 +57354,39 @@ extension on TraductionsAr {
 			'paieExamen.notifications.retenueSansClasse' => 'راتب إحدى حصصك ينتظر قرار الإدارة: أُبلغ عن الحصة. يُصرف باقي شهرك كالمعتاد.',
 			'paieExamen.notifications.decide' => ({required Object classe}) => 'قرّرت الإدارة بشأن راتب حصتك من ⁨${classe}⁩: اقرأ قرارها في «دخلي».',
 			'paieExamen.notifications.decideSansClasse' => 'قرّرت الإدارة بشأن راتب إحدى حصصك: اقرأ قرارها في «دخلي».',
+			'h18.famille.titre' => 'حصة مؤجّلة · الموعد الجديد قريبًا',
+			'h18.famille.titreFixee' => 'حصة مؤجّلة · حُدّد الموعد الجديد',
+			'h18.famille.aVenir' => ({required Object quand}) => 'لم تُعقد حصة ⁨${quand}⁩: لم ينضمّ أي معلم إلى القاعة في الوقت. سيُكتب الموعد الجديد هنا فور تحديده.',
+			'h18.famille.fixee' => ({required Object quand, required Object nouvelle, required Object qui, required Object le}) => 'لم تُعقد حصة ⁨${quand}⁩. ستُعقد في ⁨${nouvelle}⁩ مع معلم الفصل: حدّد الموعدَ ⁨${qui}⁩ في ⁨${le}⁩.',
+			'h18.famille.quiEnseignant' => 'المعلم',
+			'h18.famille.quiDirection' => 'الإدارة',
+			'h18.famille.quiApplication' => 'التطبيق',
+			'h18.famille.erreurLecture' => 'تعذّرت قراءة الحصص المؤجلة: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة بعد لحظة.',
+			'h18.enseignant.titre' => 'حصة مؤجّلة · الموعد الجديد قريبًا',
+			'h18.enseignant.proposee' => ({required Object quand}) => 'الموعد المقترح: ⁨${quand}⁩.',
+			'h18.enseignant.echeance' => ({required Object quand}) => 'إن لم تفعلوا شيئًا قبل ⁨${quand}⁩، يحدّد التطبيق هذا الموعد ويُبلغ الأسرة.',
+			'h18.enseignant.sansProposition' => 'لم يُعثر على وقت فارغ لكم ولطلابكم في الأسابيع الأربعة القادمة: اختاروا الموعد الجديد.',
+			'h18.enseignant.relance' => 'لم يجد التطبيق وقتًا فارغًا: أُبلغت الإدارة. يمكنكم مع ذلك تحديد الموعد بأنفسكم.',
+			'h18.enseignant.confirmer' => 'تأكيد هذا الموعد',
+			'h18.enseignant.autre' => 'اختيار موعد آخر',
+			'h18.enseignant.choisir' => 'اختيار الموعد الجديد',
+			'h18.enseignant.horsLigne' => 'لا يوجد اتصال: أعيدوا اتصال الجهاز لتحديد الموعد الجديد.',
+			'h18.enseignant.fixee' => ({required Object quand}) => 'حدّدتم الموعد الجديد: ⁨${quand}⁩. أُبلغت الأسرة.',
+			'h18.enseignant.feuilleContexte' => ({required Object minutes}) => 'تُعقد الحصة الجديدة معكم ومدتها ⁨${minutes}⁩ د مثل الحصة المؤجلة. تُبلَّغ الأسرة بالموعد الجديد.',
+			'h18.enseignant.preavis' => ({required Object heures}) => 'اختاروا وقتًا بعد ⁨${heures}⁩ ساعة على الأقل من الآن: يجب إبلاغ الأسرة في الوقت.',
+			'h18.enseignant.refusTropProche' => ({required Object heures}) => 'لم يُحدَّد الموعد: هذا الوقت قريب جدًا. اختاروا وقتًا بعد ⁨${heures}⁩ ساعة على الأقل من الآن، لتُبلَّغ الأسرة في الوقت.',
+			'h18.enseignant.refusTropProcheSansHeures' => 'لم يُحدَّد الموعد: هذا الوقت قريب جدًا لإبلاغ الأسرة في الوقت. اختاروا يومًا أبعد.',
+			'h18.enseignant.refusNonAutorise' => 'لم يُحدَّد الموعد: لم تعودوا تدرّسون هذا الفصل. ستحدّد الإدارة الموعد الجديد.',
+			'h18.enseignant.erreurLecture' => 'تعذّرت قراءة حصصكم المؤجلة: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة بعد لحظة.',
+			'h18.planning.proposee' => ({required Object quand, required Object echeance}) => 'سيحدّد التطبيق ⁨${quand}⁩ إن لم يفعل ذلك أحد قبل ⁨${echeance}⁩.',
+			'h18.planning.proposeeSansEcheance' => ({required Object quand}) => 'الموعد المقترح: ⁨${quand}⁩.',
+			'h18.planning.relance' => 'لم يجد التطبيق وقتًا فارغًا: حدّدوا الموعد بأنفسكم.',
+			'h18.notifications.fixee' => 'حصة مؤجّلة: حُدّد الموعد الجديد.',
+			'h18.notifications.fixeeQuand' => ({required Object quand}) => 'حصة مؤجّلة: حُدّد الموعد الجديد في ⁨${quand}⁩.',
+			'h18.notifications.sansDate' => 'حصة مؤجّلة تنتظر موعدها الجديد: لم يُعثر على وقت فارغ. حدّدوه في الجدول.',
+			'h18.notifications.sansDateClasse' => ({required Object classe}) => 'الحصة المؤجّلة للفصل ⁨${classe}⁩ تنتظر موعدها الجديد: لم يُعثر على وقت فارغ. حدّدوه في الجدول.',
+			'h18.notifications.titulaireEnRetardFoyer' => 'المعلم ليس في القاعة بعد: يجري البحث عن بديل.',
+			'h18.notifications.remplacantArriveFoyer' => 'بديل في الطريق لإعطاء الدرس.',
 			_ => null,
 		};
 	}

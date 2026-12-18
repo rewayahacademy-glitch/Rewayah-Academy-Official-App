@@ -417,6 +417,14 @@ export const MODELES: Record<string, Fabrique> = {
         + ' La nouvelle date vous sera donnée dans l’application.',
       'Voir le planning', '/tuteur')
   },
+  // H18 (18/12/2026) : la nouvelle date d'une seance reportee est fixee (par l'enseignant, la direction ou l'application).
+  seance_reportee_fixee: (d) => {
+    const quand = quandSeance(d)
+    return avis(d, 'La séance reportée a sa nouvelle date', 'La séance reportée a sa nouvelle date',
+      avec(quand ? `La séance reportée aura lieu le ${quand}.` : 'La séance reportée a sa nouvelle date : elle est dans l’application.',
+        precisions(d, PRECISIONS_FR)),
+      'Voir le planning', '/tuteur')
+  },
   seance_reportee_direction: (d) => {
     const quand = quandSeance(d)
     const classe = typeof d.classe === 'string' ? ` de la classe ${d.classe}` : ''

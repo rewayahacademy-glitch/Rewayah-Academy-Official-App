@@ -336,10 +336,12 @@ SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM jsonb_array_elements(public.offres_rem
   'maillon 2 : l''ecran de R1 dit « pris par moi »');
 RESET ROLE;
 SELECT pg_temp.personne();
+-- H18 (18/12/2026) : un fait, une phrase. L'absence automatique n'existe qu'avec la prise du meme instant : la famille
+-- ne lit plus « l'enseignant manque » avant « un remplacant arrive ».
 SELECT pg_temp.vrai(
-  pg_temp.n('32', 'titulaire_en_retard', 'a') = 1 AND pg_temp.n('32', 'remplacant_arrive', 'a') = 1
-  AND pg_temp.n('31', 'remplacant_arrive', 'a') = 1,
-  'maillon 2 : l''eleve et son tuteur lisent que l''enseignant manque, puis qu''un remplacant arrive (cloche)');
+  pg_temp.n('32', 'titulaire_en_retard', 'a') = 0 AND pg_temp.n('32', 'remplacant_arrive', 'a') = 1
+  AND pg_temp.n('31', 'titulaire_en_retard', 'a') = 0 AND pg_temp.n('31', 'remplacant_arrive', 'a') = 1,
+  'maillon 2 : l''eleve et son tuteur lisent une seule phrase, qu''un remplacant arrive (cloche ; H18)');
 -- Le jeton de la salle : delivre par le serveur au remplacant des la prise (la tache tourne chaque minute) ; refuse au
 -- titulaire une fois le remplacant entre.
 DO $jeton$

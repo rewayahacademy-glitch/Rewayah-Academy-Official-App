@@ -326,6 +326,19 @@ NotificationContenu contenuNotificationPour(
       quand == null
           ? t.snt.notifications.seanceReportee
           : t.snt.notifications.seanceReporteeQuand(quand: quand),
+    // H18 (18/12/2026) : la nouvelle date d'une seance reportee est fixee
+    // (famille, eleve, enseignant) ; la direction, relancee quand
+    // l'application n'a trouve aucun moment libre.
+    'seance_reportee_fixee' =>
+      quand == null
+          ? t.h18.notifications.fixee
+          : t.h18.notifications.fixeeQuand(quand: quand),
+    'seance_reportee_sans_date' => switch ('${params['classe'] ?? ''}'.trim()) {
+      '' => t.h18.notifications.sansDate,
+      final String classe => t.h18.notifications.sansDateClasse(
+        classe: classe,
+      ),
+    },
     'enseignante_absente' =>
       quand == null
           ? evenements.enseignanteAbsente
@@ -342,11 +355,17 @@ NotificationContenu contenuNotificationPour(
     },
     'remplacement_pre_alerte' => evenements.remplacementPreAlerte,
     'remplacement_inutile' => evenements.remplacementInutile,
-    'titulaire_en_retard' =>
-      portee == 'direction'
-          ? evenements.titulaireEnRetardDirection
-          : evenements.titulaireEnRetard,
-    'remplacant_arrive' => evenements.remplacantArrive,
+    // H18 (18/12/2026) : le tuteur, hors de la salle, recoit aussi ces deux
+    // avis ; « restez dans la salle » ne s'adresse qu'a celui qui y est.
+    'titulaire_en_retard' => switch (portee) {
+      'direction' => evenements.titulaireEnRetardDirection,
+      'foyer' => t.h18.notifications.titulaireEnRetardFoyer,
+      _ => evenements.titulaireEnRetard,
+    },
+    'remplacant_arrive' =>
+      portee == 'foyer'
+          ? t.h18.notifications.remplacantArriveFoyer
+          : evenements.remplacantArrive,
     // GUIDE-PRIME (11/12/2026) : le guide de l'enseignant prime (parties 6
     // et 10).
     'assiduite_avertissement' => _assiduiteAvertissement(params),

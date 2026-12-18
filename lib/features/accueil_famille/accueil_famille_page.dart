@@ -82,6 +82,7 @@ import 'liste_preparation.dart';
 import 'parcours_du_profil_choisi.dart';
 import 'pile_a_faire.dart';
 import 'salle_rejoignable.dart';
+import 'seances_reportees_famille.dart';
 
 /// SALLE-1D (E06, reprise du 10/12/2026) : le bouton « Rejoindre » de l'Accueil
 /// du parent, epingle en bas de l'ecran au telephone, au-dessus de la barre
@@ -998,6 +999,9 @@ class _CorpsAccueilA extends ConsumerWidget {
           Ecart.vLg,
         ],
         carte,
+        // H18 (18/12/2026) : une seance que personne n'a donnee, et sa
+        // nouvelle date, sous la carte de la seance ; rien sinon.
+        BlocSeancesReporteesFamille(eleveId: eleveId),
         // PROFILS P2 : la Bibliotheque, sous la classe du profil choisi.
         const LigneBibliothequeClasse(),
       ],

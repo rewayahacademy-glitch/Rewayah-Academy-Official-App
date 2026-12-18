@@ -250,6 +250,13 @@ const MODELES: Record<string, Fabrique> = {
         + ' The new date will be given in the app.',
       'View the schedule', '/tuteur')
   },
+  seance_reportee_fixee: (d) => {
+    const quand = quandSeance(d, 'en-GB', 'at')
+    return avis(d, 'The postponed session has its new date', 'The postponed session has its new date',
+      avec(quand ? `The postponed session will take place on ${quand}.` : 'The postponed session has its new date: it is in the app.',
+        precisions(d, PRECISIONS_EN)),
+      'View the schedule', '/tuteur')
+  },
   seance_reportee_direction: (d) => {
     const quand = quandSeance(d, 'en-GB', 'at')
     const classe = typeof d.classe === 'string' ? ` of the class ${d.classe}` : ''

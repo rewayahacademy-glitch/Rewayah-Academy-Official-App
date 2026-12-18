@@ -251,6 +251,13 @@ const MODELES: Record<string, Fabrique> = {
         + ' La nueva fecha se indicará en la aplicación.',
       'Ver la planificación', '/tuteur')
   },
+  seance_reportee_fixee: (d) => {
+    const quand = quandSeance(d, 'es-ES', 'a las')
+    return avis(d, 'La sesión aplazada tiene nueva fecha', 'La sesión aplazada tiene nueva fecha',
+      avec(quand ? `La sesión aplazada tendrá lugar el ${quand}.` : 'La sesión aplazada tiene nueva fecha: está en la aplicación.',
+        precisions(d, PRECISIONS_ES)),
+      'Ver la planificación', '/tuteur')
+  },
   seance_reportee_direction: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     const classe = typeof d.classe === 'string' ? ` de la clase ${d.classe}` : ''
