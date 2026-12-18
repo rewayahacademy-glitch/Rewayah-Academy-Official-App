@@ -12,8 +12,10 @@ Je t'avais dit de ratisser large. » ; 17/12 : « ça doit être facile de reven
 - **Rien n'est prouvé en production.** Les six défauts sont corrigés dans le code et prouvés par des tests (un
   test par défaut, qui échoue sur `main` et passe ici) et par des captures ; « fait » attend l'essai du directeur
   après fusion.
-- **La suite complète `flutter test`** : voir le dernier message du lot au pilote (résultat exact, lancé sur la
-  branche après la fusion de `main` du 18/12).
+- **La suite complète `flutter test`** : verte dans la CI de la PR (run 50327513479, commit `73f894f65e` : les six
+  lots de tests, la construction web, les captures R3, les migrations). En local, la suite entière n'a pas été
+  menée à son terme (trop longue ici : arrêtée à 3787 tests passés, 1645 sautés, aucun échec) ; les groupes touchés
+  ont été relancés en entier (§3). L'aperçu Vercel de la PR a été sauté par son flux (PR en brouillon).
 - **La recharge de l'élève adulte ne propose plus de régulariser un autre membre** : ouverte depuis ses paiements
   d'élève, elle coche son seul profil et ne lit aucune finance d'un autre membre (comme la démonstration adulte,
   FI-9b). Payer pour un enfant reste dans l'espace de la famille. Choix de l'agent (l'intérêt évident : on paie
