@@ -384,12 +384,25 @@ class PresentationAuxFamilles {
   /// Pays de residence (code ISO), nul si non declare.
   final String? paysResidence;
 
-  /// Son mot de presentation (500 caracteres au plus).
+  /// Sa bio (500 caracteres au plus), ou nul : la fiche montre alors le
+  /// texte de l'academie (H21).
   final String? mot;
 }
 
 /// Longueur maximale du mot de presentation (miroir de la contrainte serveur).
 const int longueurMaxMotPresentation = 500;
+
+/// H21 : le serveur refuse une bio qui contient un numero de telephone, une
+/// adresse de courriel ou un lien (`regler_presentation_aux_familles`, code
+/// `RWBIO`, migration 20261220010000) ; rien n'est ecrit. Les familles
+/// ecrivent a l'enseignant dans l'application.
+class BioRefusee implements Exception {
+  /// Cree le refus.
+  const BioRefusee();
+
+  @override
+  String toString() => 'BioRefusee';
+}
 
 /// Le port du reglage de l'enseignant.
 abstract interface class PortPresentationEnseignant {
