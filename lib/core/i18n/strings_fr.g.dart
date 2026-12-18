@@ -4533,7 +4533,7 @@ class Traductions$installer$fr {
 	String get installee => 'C\'est fait : Rewayah est sur votre écran d\'accueil. Ouvrez-la depuis son icône.';
 
 	/// fr: 'L'installation n'est pas faite. Vous pouvez la reprendre à tout moment par le menu de votre navigateur : « Installer l'application ».'
-	String get refusee => 'L\'installation n\'est pas faite. Vous pouvez la reprendre à tout moment par le menu de votre navigateur : « Installer l\'application ».';
+	String get refusee => 'L\'installation n\'est pas faite. Vous pouvez la reprendre à tout moment par le menu de votre navigateur : « Installer l\'application ».';
 
 	/// fr: 'Rewayah est installée sur ce téléphone : vous êtes dans l'application.'
 	String get ouverte => 'Rewayah est installée sur ce téléphone : vous êtes dans l\'application.';
@@ -29690,13 +29690,13 @@ class Traductions$installer$ios$fr {
 	String get etape1Detail => 'Le carré avec une flèche vers le haut, en bas de l\'écran. Sur un iPhone récent, il est dans le menu aux trois points, à côté de l\'adresse.';
 
 	/// fr: '2. Touchez « Sur l'écran d'accueil »'
-	String get etape2 => '2. Touchez « Sur l\'écran d\'accueil »';
+	String get etape2 => '2. Touchez « Sur l\'écran d\'accueil »';
 
 	/// fr: 'Faites défiler la liste vers le bas si vous ne le voyez pas.'
 	String get etape2Detail => 'Faites défiler la liste vers le bas si vous ne le voyez pas.';
 
 	/// fr: '3. Touchez « Ajouter »'
-	String get etape3 => '3. Touchez « Ajouter »';
+	String get etape3 => '3. Touchez « Ajouter »';
 
 	/// fr: 'En haut de l'écran. Si un interrupteur propose de l'ouvrir comme une app web, laissez-le activé.'
 	String get etape3Detail => 'En haut de l\'écran. Si un interrupteur propose de l\'ouvrir comme une app web, laissez-le activé.';
@@ -29708,7 +29708,7 @@ class Traductions$installer$ios$fr {
 	String get etape4Detail => 'Connectez-vous une fois : sur iPhone, l\'application installée ne garde pas la connexion de Safari. Elle vous proposera ensuite de recevoir les notifications.';
 
 	/// fr: 'Vous ne voyez pas « Sur l'écran d'accueil » ? La page est peut-être ouverte dans une autre application : touchez l'icône de Safari (une boussole) ou « Ouvrir dans Safari », puis reprenez à l'étape 1.'
-	String get introuvable => 'Vous ne voyez pas « Sur l\'écran d\'accueil » ? La page est peut-être ouverte dans une autre application : touchez l\'icône de Safari (une boussole) ou « Ouvrir dans Safari », puis reprenez à l\'étape 1.';
+	String get introuvable => 'Vous ne voyez pas « Sur l\'écran d\'accueil » ? La page est peut-être ouverte dans une autre application : touchez l\'icône de Safari (une boussole) ou « Ouvrir dans Safari », puis reprenez à l\'étape 1.';
 }
 
 // Path: installer.iosAutre
@@ -29738,10 +29738,10 @@ class Traductions$installer$iosAutre$fr {
 	String get etape3 => '3. Suivez les étapes qui s\'affichent';
 
 	/// fr: 'Partager, puis « Sur l'écran d'accueil » : la page vous guide.'
-	String get etape3Detail => 'Partager, puis « Sur l\'écran d\'accueil » : la page vous guide.';
+	String get etape3Detail => 'Partager, puis « Sur l\'écran d\'accueil » : la page vous guide.';
 
 	/// fr: 'Dans certaines applications (Gmail, WhatsApp, Instagram), le menu propose aussi « Ouvrir dans Safari » : c'est le plus court.'
-	String get raccourci => 'Dans certaines applications (Gmail, WhatsApp, Instagram), le menu propose aussi « Ouvrir dans Safari » : c\'est le plus court.';
+	String get raccourci => 'Dans certaines applications (Gmail, WhatsApp, Instagram), le menu propose aussi « Ouvrir dans Safari » : c\'est le plus court.';
 
 	/// fr: 'Copier le lien de cette page'
 	String get copier => 'Copier le lien de cette page';
@@ -29768,10 +29768,10 @@ class Traductions$installer$menu$fr {
 	String get etape1Detail => 'Les trois points, en haut ou en bas de l\'écran.';
 
 	/// fr: '2. Touchez « Installer l'application »'
-	String get etape2 => '2. Touchez « Installer l\'application »';
+	String get etape2 => '2. Touchez « Installer l\'application »';
 
 	/// fr: 'Ou « Ajouter à l'écran d'accueil », selon le navigateur.'
-	String get etape2Detail => 'Ou « Ajouter à l\'écran d\'accueil », selon le navigateur.';
+	String get etape2Detail => 'Ou « Ajouter à l\'écran d\'accueil », selon le navigateur.';
 
 	/// fr: '3. Ouvrez Rewayah depuis son icône'
 	String get etape3 => '3. Ouvrez Rewayah depuis son icône';
@@ -29780,10 +29780,10 @@ class Traductions$installer$menu$fr {
 	String get etape3Detail => 'Sur l\'écran d\'accueil, comme une application. Elle vous proposera ensuite de recevoir les notifications.';
 
 	/// fr: 'La page est ouverte dans une application (Gmail, WhatsApp, Instagram) ? Ouvrez-la d'abord dans Chrome : menu, puis « Ouvrir dans Chrome ».'
-	String get integre => 'La page est ouverte dans une application (Gmail, WhatsApp, Instagram) ? Ouvrez-la d\'abord dans Chrome : menu, puis « Ouvrir dans Chrome ».';
+	String get integre => 'La page est ouverte dans une application (Gmail, WhatsApp, Instagram) ? Ouvrez-la d\'abord dans Chrome : menu, puis « Ouvrir dans Chrome ».';
 
 	/// fr: 'Sur ordinateur, rien n'est nécessaire : les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose « Installer » (Chrome, Edge) ou « Ajouter au Dock » (Safari).'
-	String get ordinateur => 'Sur ordinateur, rien n\'est nécessaire : les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose « Installer » (Chrome, Edge) ou « Ajouter au Dock » (Safari).';
+	String get ordinateur => 'Sur ordinateur, rien n\'est nécessaire : les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose « Installer » (Chrome, Edge) ou « Ajouter au Dock » (Safari).';
 
 	/// fr: 'Pour l'installer sur votre téléphone, ouvrez ce lien sur lui :'
 	String get telephone => 'Pour l\'installer sur votre téléphone, ouvrez ce lien sur lui :';
@@ -88999,37 +88999,37 @@ extension on Traductions {
 			'installer.proposable' => 'Votre navigateur peut installer Rewayah en un geste.',
 			'installer.installer' => 'Installer l\'application',
 			'installer.installee' => 'C\'est fait : Rewayah est sur votre écran d\'accueil. Ouvrez-la depuis son icône.',
-			'installer.refusee' => 'L\'installation n\'est pas faite. Vous pouvez la reprendre à tout moment par le menu de votre navigateur : « Installer l\'application ».',
+			'installer.refusee' => 'L\'installation n\'est pas faite. Vous pouvez la reprendre à tout moment par le menu de votre navigateur : « Installer l\'application ».',
 			'installer.ouverte' => 'Rewayah est installée sur ce téléphone : vous êtes dans l\'application.',
 			'installer.ios.phrase' => 'Sur iPhone et iPad, Rewayah s\'ajoute depuis Safari, en quatre gestes.',
 			'installer.ios.etape1' => '1. Touchez Partager',
 			'installer.ios.etape1Detail' => 'Le carré avec une flèche vers le haut, en bas de l\'écran. Sur un iPhone récent, il est dans le menu aux trois points, à côté de l\'adresse.',
-			'installer.ios.etape2' => '2. Touchez « Sur l\'écran d\'accueil »',
+			'installer.ios.etape2' => '2. Touchez « Sur l\'écran d\'accueil »',
 			'installer.ios.etape2Detail' => 'Faites défiler la liste vers le bas si vous ne le voyez pas.',
-			'installer.ios.etape3' => '3. Touchez « Ajouter »',
+			'installer.ios.etape3' => '3. Touchez « Ajouter »',
 			'installer.ios.etape3Detail' => 'En haut de l\'écran. Si un interrupteur propose de l\'ouvrir comme une app web, laissez-le activé.',
 			'installer.ios.etape4' => '4. Ouvrez Rewayah depuis son icône',
 			'installer.ios.etape4Detail' => 'Connectez-vous une fois : sur iPhone, l\'application installée ne garde pas la connexion de Safari. Elle vous proposera ensuite de recevoir les notifications.',
-			'installer.ios.introuvable' => 'Vous ne voyez pas « Sur l\'écran d\'accueil » ? La page est peut-être ouverte dans une autre application : touchez l\'icône de Safari (une boussole) ou « Ouvrir dans Safari », puis reprenez à l\'étape 1.',
+			'installer.ios.introuvable' => 'Vous ne voyez pas « Sur l\'écran d\'accueil » ? La page est peut-être ouverte dans une autre application : touchez l\'icône de Safari (une boussole) ou « Ouvrir dans Safari », puis reprenez à l\'étape 1.',
 			'installer.iosAutre.phrase' => 'Sur iPhone et iPad, Rewayah s\'installe depuis Safari. Cette page est ouverte ailleurs (un autre navigateur, Gmail, WhatsApp…) : ouvrez-la dans Safari.',
 			'installer.iosAutre.etape1' => '1. Copiez le lien de cette page',
 			'installer.iosAutre.etape1Detail' => 'Le bouton ci-dessus le copie pour vous.',
 			'installer.iosAutre.etape2' => '2. Ouvrez Safari et collez le lien',
 			'installer.iosAutre.etape2Detail' => 'Touchez la barre d\'adresse, collez le lien, puis ouvrez-le.',
 			'installer.iosAutre.etape3' => '3. Suivez les étapes qui s\'affichent',
-			'installer.iosAutre.etape3Detail' => 'Partager, puis « Sur l\'écran d\'accueil » : la page vous guide.',
-			'installer.iosAutre.raccourci' => 'Dans certaines applications (Gmail, WhatsApp, Instagram), le menu propose aussi « Ouvrir dans Safari » : c\'est le plus court.',
+			'installer.iosAutre.etape3Detail' => 'Partager, puis « Sur l\'écran d\'accueil » : la page vous guide.',
+			'installer.iosAutre.raccourci' => 'Dans certaines applications (Gmail, WhatsApp, Instagram), le menu propose aussi « Ouvrir dans Safari » : c\'est le plus court.',
 			'installer.iosAutre.copier' => 'Copier le lien de cette page',
 			'installer.iosAutre.copie' => 'Lien copié. Collez-le dans Safari.',
 			'installer.iosAutre.copieEchec' => ({required Object lien}) => 'Le lien n\'a pas pu être copié. Recopiez-le dans Safari : ${lien}',
 			'installer.menu.etape1' => '1. Ouvrez le menu du navigateur',
 			'installer.menu.etape1Detail' => 'Les trois points, en haut ou en bas de l\'écran.',
-			'installer.menu.etape2' => '2. Touchez « Installer l\'application »',
-			'installer.menu.etape2Detail' => 'Ou « Ajouter à l\'écran d\'accueil », selon le navigateur.',
+			'installer.menu.etape2' => '2. Touchez « Installer l\'application »',
+			'installer.menu.etape2Detail' => 'Ou « Ajouter à l\'écran d\'accueil », selon le navigateur.',
 			'installer.menu.etape3' => '3. Ouvrez Rewayah depuis son icône',
 			'installer.menu.etape3Detail' => 'Sur l\'écran d\'accueil, comme une application. Elle vous proposera ensuite de recevoir les notifications.',
-			'installer.menu.integre' => 'La page est ouverte dans une application (Gmail, WhatsApp, Instagram) ? Ouvrez-la d\'abord dans Chrome : menu, puis « Ouvrir dans Chrome ».',
-			'installer.menu.ordinateur' => 'Sur ordinateur, rien n\'est nécessaire : les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose « Installer » (Chrome, Edge) ou « Ajouter au Dock » (Safari).',
+			'installer.menu.integre' => 'La page est ouverte dans une application (Gmail, WhatsApp, Instagram) ? Ouvrez-la d\'abord dans Chrome : menu, puis « Ouvrir dans Chrome ».',
+			'installer.menu.ordinateur' => 'Sur ordinateur, rien n\'est nécessaire : les notifications arrivent aussi dans le navigateur. Pour avoir Rewayah dans sa propre fenêtre, le menu du navigateur propose « Installer » (Chrome, Edge) ou « Ajouter au Dock » (Safari).',
 			'installer.menu.telephone' => 'Pour l\'installer sur votre téléphone, ouvrez ce lien sur lui :',
 			'installer.notifications.connexion' => 'Connectez-vous dans l\'application : elle vous proposera ensuite de recevoir les alertes de vos cours.',
 			'installer.notifications.versEspace' => 'Aller à mon espace',
