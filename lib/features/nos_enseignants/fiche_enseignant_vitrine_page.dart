@@ -219,9 +219,11 @@ class _ContenuFiche extends StatelessWidget {
               ),
               Ecart.vSm,
               // La bio garde le sens de son ecriture, ligne a ligne ; le
-              // texte de l'academie est dans la langue de l'ecran.
+              // texte de l'academie est dans la langue de l'ecran. H24
+              // (regle 7 du directeur) : une bio longue montre quatre
+              // lignes, puis « Lire la suite » l'ouvre en entier.
               if (bio != null)
-                TexteToutLire(isolerDonnee(bio), style: corps)
+                TexteToutLire.portion(isolerDonnee(bio), style: corps)
               else
                 Text(texteAcademie(fiche), style: corps),
             ],

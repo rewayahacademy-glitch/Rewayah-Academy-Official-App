@@ -26,6 +26,8 @@ Future<void> _monter(WidgetTester tester, Widget enfant) => tester.pumpWidget(
 );
 
 Future<void> _toucher(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(TexteToutLire.cleLien));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(TexteToutLire.cleLien));
   await tester.pumpAndSettle();
 }
@@ -59,6 +61,57 @@ void main() {
     await _monter(tester, const TexteToutLire('Courte note.'));
     expect(find.text('Courte note.'), findsOneWidget);
     expect(find.byKey(TexteToutLire.cleLien), findsNothing);
+  });
+
+  // H24 (regle 7 du directeur, 18/12/2026 : « écrire une portion et proposer
+  // un lien pour lire le reste ») : la portion montre quatre lignes, puis
+  // « Lire la suite » ouvre le texte entier ; « Réduire » le replie.
+  testWidgets('portion : quatre lignes, puis « Lire la suite » ouvre tout', (
+    tester,
+  ) async {
+    final String long = List<String>.filled(
+      30,
+      'Une phrase de la bio, assez longue pour depasser.',
+    ).join(' ');
+    await _monter(tester, TexteToutLire.portion(long));
+    Text texte() => tester.widget<Text>(find.text(long));
+    expect(texte().maxLines, TexteToutLire.lignesPortion);
+    expect(TexteToutLire.lignesPortion, 4);
+    final double ligne = tester.getSize(find.text(long)).height / 4;
+    expect(find.text(t.commun.texteLong.lireLaSuite), findsOneWidget);
+    expect(find.text(t.commun.texteLong.toutLire), findsNothing);
+
+    await _toucher(tester);
+    expect(texte().maxLines, isNull);
+    // Le texte entier tient bien plus de quatre lignes, sans cadre qui
+    // defile : sa hauteur suit son contenu.
+    expect(tester.getSize(find.text(long)).height, greaterThan(ligne * 8));
+    expect(find.byType(Scrollable), findsOneWidget);
+    expect(find.text(t.commun.texteLong.reduire), findsOneWidget);
+
+    await _toucher(tester);
+    expect(texte().maxLines, TexteToutLire.lignesPortion);
+    expect(find.text(t.commun.texteLong.lireLaSuite), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('portion courte : aucun lien, le texte se lit en entier', (
+    tester,
+  ) async {
+    await _monter(tester, const TexteToutLire.portion('Ma bio, courte.'));
+    expect(find.text('Ma bio, courte.'), findsOneWidget);
+    expect(find.byKey(TexteToutLire.cleLien), findsNothing);
+  });
+
+  testWidgets('portion en arabe : « اقرأ المزيد »', (tester) async {
+    await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+    final String long = List<String>.filled(
+      30,
+      'أحب تعليم القرآن للصغار والكبار، بصبر ولطف.',
+    ).join(' ');
+    await _monter(tester, TexteToutLire.portion(long));
+    expect(find.text('اقرأ المزيد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('la verite du candidat : resume, puis le texte entier', (

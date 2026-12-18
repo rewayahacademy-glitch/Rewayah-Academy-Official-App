@@ -2438,6 +2438,8 @@
       "trancheNonLue": "Non lue",
       "photo": "Photo",
       "photoLegende": "Une photo du visage {dePrenom}. Ce n'est pas une pièce d'identité. Son enseignant, les élèves de sa classe et la direction la voient.",
+      "photoLegendeSoi": "Une photo de votre visage. Ce n'est pas une pièce d'identité. Votre enseignant, les élèves de votre classe et la direction la voient.",
+      "photoLegendeSoiTu": "Une photo de ton visage. Ce n'est pas une pièce d'identité. Ton enseignant, les élèves de ta classe et la direction la voient.",
       "photoAucune": "Pas encore de photo",
       "photoPresente": "Photo enregistrée",
       "choisir": "Choisir une photo",
@@ -13396,12 +13398,26 @@
           "et": "{liste} et {dernier}",
           "plage": "de {debut} à {fin}"
         },
+        "inscrit": {
+          "n1": "premier inscrit",
+          "n2": "deuxième inscrit",
+          "n3": "troisième inscrit",
+          "n4": "quatrième inscrit",
+          "n5": "cinquième inscrit",
+          "n6": "sixième inscrit",
+          "n7": "septième inscrit",
+          "n8": "huitième inscrit",
+          "n9": "neuvième inscrit",
+          "n10": "dixième inscrit",
+          "autre": "inscrit numéro {rang}"
+        },
         "ligne": {
           "prix(plural, param=n)": {
             "one": "Prix du mois",
             "other": "Prix de {n}\u00a0mois"
           },
-          "remiseFamille": "Remise de famille, {rang}ᵉ inscrit ({taux})",
+          "remiseFamille": "Remise de famille, {inscrit} ({taux})",
+          "remiseFamilleSansRang": "Remise de famille ({taux})",
           "remisePrepaiement": "Remise de paiement d'avance ({taux})",
           "plafond": "Remises limitées à {taux} du prix",
           "arrondi": "Arrondi au dollar",
@@ -13430,7 +13446,8 @@
           },
           "solde": "Solde du profil",
           "factureTarif": "Prix du mois",
-          "factureRemiseRang": "Remise de famille, {rang}ᵉ inscrit",
+          "factureRemiseRang": "Remise de famille, {inscrit}",
+          "factureRemiseFamille": "Remise de famille",
           "factureProrata": "Au prorata des séances du mois",
           "facturePrepaiement": "Part du paiement d'avance"
         },

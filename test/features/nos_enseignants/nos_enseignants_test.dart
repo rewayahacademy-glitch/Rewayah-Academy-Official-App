@@ -42,6 +42,7 @@ import 'package:rewayah_academy/core/widgets/pays_enseignant.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/core/widgets/status_pill.dart';
 import 'package:rewayah_academy/features/nos_enseignants/fiche_enseignant_vitrine_page.dart';
+import 'package:rewayah_academy/features/nos_enseignants/libelles_nos_enseignants.dart';
 import 'package:rewayah_academy/features/nos_enseignants/ligne_nos_enseignants.dart';
 import 'package:rewayah_academy/features/nos_enseignants/nos_enseignants_page.dart';
 import 'package:rewayah_academy/features/nos_enseignants/nos_enseignants_supabase.dart';
@@ -115,10 +116,12 @@ class _FauxPort implements PortNosEnseignants {
   _FauxPort({
     this.personnes = const <EnseignantVitrine>[_aminata, _ibrahima, _youssouf],
     this.taille = taillePageVitrine,
+    this.valeurs = _valeurs,
   });
 
   final List<EnseignantVitrine> personnes;
   final int taille;
+  final ValeursFiltresVitrine valeurs;
   final List<_Demande> demandes = <_Demande>[];
   Error? erreurPremiere;
   Error? erreurSuite;
@@ -165,7 +168,7 @@ class _FauxPort implements PortNosEnseignants {
   }
 
   @override
-  Future<ValeursFiltresVitrine> filtres() async => _valeurs;
+  Future<ValeursFiltresVitrine> filtres() async => valeurs;
 
   @override
   Future<FicheEnseignantVitrine?> fiche(String id) async {
@@ -569,6 +572,56 @@ void main() {
       expect(port.demandes.last.genre, isNull);
       expect(port.demandes.last.langue, isNull);
       expect(find.byType(DataCollection<EnseignantVitrine>), findsOneWidget);
+    });
+
+    // H24 (regle 8 du directeur, l'interet evident de la famille) : la langue
+    // `autre` (« Une autre langue », sans nom) ne dit rien a une famille ; le
+    // serveur n'en connait pas le nom. Elle n'est montree ni sur la ligne ni
+    // dans le menu des langues, comme deja sur la fiche (H21).
+    test('la langue « autre » n a pas de nom a montrer', () {
+      expect(nomLangueVitrine('autre'), isNull);
+      expect(languesVitrine(<String>['francais', 'autre']), 'Français');
+      expect(languesVitrine(<String>['autre']), isEmpty);
+      expect(nomLangueVitrine('poular'), isNotNull);
+    });
+
+    testWidgets('la langue « autre » : ni sur la ligne, ni dans le menu', (
+      WidgetTester tester,
+    ) async {
+      const EnseignantVitrine moussa = EnseignantVitrine(
+        id: 'ens-moussa',
+        prenom: 'Moussa',
+        initiale: 'T',
+        genre: 'male',
+        langues: <String>['francais', 'autre'],
+        fuseau: 'UTC',
+      );
+      final _FauxPort port = _FauxPort(
+        personnes: const <EnseignantVitrine>[moussa],
+        valeurs: const ValeursFiltresVitrine(
+          total: 1,
+          genres: <String>['male'],
+          langues: <String>['autre', 'francais'],
+          fuseaux: <String>['UTC'],
+        ),
+      );
+      final String autre = t.recrutement.parcours.langues.autre;
+      for (final Size taille in <Size>[
+        const Size(1440, 900),
+        const Size(390, 900),
+      ]) {
+        await _monterListe(tester, port, taille: taille);
+        expect(
+          find.byKey(NosEnseignantsPage.cleLigne(moussa.id)),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Français'), findsWidgets);
+        expect(find.textContaining(autre), findsNothing, reason: '$taille');
+      }
+      await ouvrirMenuFiltre(tester, find.byKey(NosEnseignantsPage.cleLangue));
+      expect(find.text('Français'), findsWidgets);
+      expect(find.textContaining(autre), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('le pays choisi envoie ses fuseaux au serveur', (
@@ -1025,6 +1078,85 @@ void main() {
             'PNG ${await capturerVue(tester, 'DRAPEAUX-ENSEIGNANTS/nos_enseignants_${ecran}_$nom')}',
           );
         });
+      }
+    }
+  });
+
+  // Captures H24 : la langue « autre » ne se montre plus, ni sur la ligne ni
+  // dans le menu des langues, a 390, 1280 et 1440, en francais et en arabe.
+  // Jamais sans CAPTURE_DIR :
+  //   CAPTURE_DIR=docs/current/captures/E2E/h24-petits-defauts flutter test \
+  //     --no-pub test/features/nos_enseignants/nos_enseignants_test.dart \
+  //     --plain-name h24
+  group('Capture : h24 (langue autre)', skip: sautSansCapture, () {
+    const EnseignantVitrine moussa = EnseignantVitrine(
+      id: 'ens-moussa',
+      prenom: 'Moussa',
+      initiale: 'T',
+      genre: 'male',
+      langues: <String>['francais', 'autre'],
+      fuseau: 'Africa/Dakar',
+    );
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      for (final double l in <double>[390, 1280, 1440]) {
+        for (final bool menu in <bool>[false, true]) {
+          final String nom =
+              'h24_langue_autre_${menu ? 'menu' : 'liste'}_'
+              '${langue.languageCode}_${l.toInt()}';
+          testWidgets(nom, (WidgetTester tester) async {
+            masquerRubanDebug();
+            await tester.runAsync(() => LocaleSettings.setLocale(langue));
+            addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+            fixerVueCapture(tester, Size(l, 900), 1);
+            await tester.pumpWidget(
+              hoteCapture(
+                _liste(),
+                surcharges: _surcharges(
+                  _FauxPort(
+                    personnes: const <EnseignantVitrine>[
+                      _aminata,
+                      moussa,
+                      _youssouf,
+                    ],
+                    valeurs: const ValeursFiltresVitrine(
+                      total: 3,
+                      genres: <String>['female', 'male'],
+                      langues: <String>[
+                        'autre',
+                        'english',
+                        'francais',
+                        'poular',
+                      ],
+                      fuseaux: <String>['Africa/Dakar', 'Europe/Paris', 'UTC'],
+                    ),
+                  ),
+                ),
+                themeMode: langue == AppLocale.ar
+                    ? ThemeMode.dark
+                    : ThemeMode.light,
+              ),
+            );
+            await stabiliser(tester);
+            await tester.runAsync(() async {
+              for (final Element e in find.byType(Image).evaluate()) {
+                await precacheImage((e.widget as Image).image, e);
+              }
+            });
+            await tester.pump();
+            if (menu) {
+              await ouvrirMenuFiltre(
+                tester,
+                find.byKey(NosEnseignantsPage.cleLangue),
+              );
+            }
+            expect(
+              find.textContaining(t.recrutement.parcours.langues.autre),
+              findsNothing,
+            );
+            expect(tester.takeException(), isNull);
+            debugPrint('PNG ${await capturerVue(tester, nom)}');
+          });
+        }
       }
     }
   });

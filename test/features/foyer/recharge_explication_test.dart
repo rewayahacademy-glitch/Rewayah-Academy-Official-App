@@ -398,7 +398,10 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(_texte('Remise de famille, 2ᵉ inscrit (8 %)'), findsOneWidget);
+      expect(
+        _texte('Remise de famille, deuxième inscrit (8 %)'),
+        findsOneWidget,
+      );
       expect(
         _texte('Pas de remise de paiement d\'avance en dessous de 3 mois.'),
         findsOneWidget,
@@ -406,7 +409,10 @@ void main() {
       expect(port.envois.last.single.nbMois, 1);
 
       await _taper(tester, find.byKey(RechargeFoyerPage.plusDe(_mariam)));
-      expect(_texte('Puis 2 mois d\'avance (décembre et janvier)'), findsOneWidget);
+      expect(
+        _texte('Puis 2 mois d\'avance (décembre et janvier)'),
+        findsOneWidget,
+      );
       expect(port.envois.last.single.nbMois, 2);
       expect(port.envois.last.single.montant, const Montant(12650, 'USD'));
 
@@ -426,7 +432,10 @@ void main() {
 
       // Et on revient : « moins » ramene a l'offre d'avant.
       await _taper(tester, find.byKey(RechargeFoyerPage.moinsDe(_mariam)));
-      expect(_texte('Puis 2 mois d\'avance (décembre et janvier)'), findsOneWidget);
+      expect(
+        _texte('Puis 2 mois d\'avance (décembre et janvier)'),
+        findsOneWidget,
+      );
     },
   );
 

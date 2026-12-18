@@ -502,6 +502,26 @@ void main() {
       }
     });
 
+    // H24 (H19-F) : la personne qui pose SA photo lit « votre visage » et
+    // « votre enseignant », plus son prenom a la troisieme personne ; le
+    // parent qui pose celle de son enfant garde « son enseignant » (plus haut).
+    testWidgets('sa propre photo : la legende dit « votre visage »', (
+      WidgetTester tester,
+    ) async {
+      await monterPhoto(
+        tester,
+        session: sessionActive(AppRole.guardian).copyWith(profileId: a1),
+      );
+      expect(
+        find.text(t.ficheEleve.informations.photoLegendeSoi),
+        findsOneWidget,
+      );
+      expect(find.textContaining('votre visage'), findsOneWidget);
+      expect(find.textContaining('Votre enseignant'), findsOneWidget);
+      expect(find.textContaining('Son enseignant'), findsNothing);
+      expect(find.textContaining('du visage'), findsNothing);
+    });
+
     testWidgets('identite en lecture, sans code interne ni age invente', (
       WidgetTester tester,
     ) async {
