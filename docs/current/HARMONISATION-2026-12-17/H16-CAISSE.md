@@ -5,7 +5,7 @@ engagés" ne passe jamais sous zéro ; ce qui manque est pris sur la trésorerie
 est refusée avec une phrase vraie à la direction ». Avec la consigne du pilote : aucun enseignant ne doit pouvoir dire
 « j'ai enseigné et je n'ai pas été payé » sans trace.
 
-Branche `claude/h16-caisse`, PR en brouillon. Migration `supabase/migrations/20261219100000_h16_caisse_plancher.sql`.
+Branche `claude/h16-caisse`, PR #1015 (brouillon). Migration `supabase/migrations/20261219100000_h16_caisse_plancher.sql`.
 
 ## 0. Ce qui est faux, bloqué ou non prouvé
 
