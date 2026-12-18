@@ -1,7 +1,7 @@
 // H4 CANDIDATS (harmonisation du 17/12/2026, CAN-2) : captures R3 de l'onglet
 // Dossier du candidat, une phrase par etat : retenu pour l'entretien sans
 // moment ouvert (« Rien a faire pour l'instant »), entretien fixe, entretien
-// tenu, candidature refusee avec le message de la direction. 390 et 1440,
+// tenu, candidature refusee (le titre seul, aucun message invente). 390 et 1440,
 // francais et arabe. Donnees fictives.
 //
 // CAPTURE_DIR=docs/current/captures/E2E/h4-candidats flutter test --no-pub

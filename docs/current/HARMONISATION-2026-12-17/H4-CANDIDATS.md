@@ -15,8 +15,8 @@ Aucune donnée personnelle ici : le dépôt est public. Statut de tout ce qui su
 2. **Une personne refusée ou mise en pause ne lisait que le titre, jamais le message de la direction.** Le serveur
    (`private.candidature_etat_candidat`) rend `refusModele` / `pauseModele` (une clé) ; l'application lisait
    `refusTexte` / `pauseTexte` (un champ que le serveur n'a jamais rendu). 18 refus et 1 pause en production au 18/12.
-   Corrigé : la clé est lue et chacune des 8 clés a sa phrase (fr, en, ar). **Ces 8 phrases sont nouvelles : le directeur
-   doit les relire (question Q1).** Tant qu'il ne les a pas validées, elles sont dans l'application dès la fusion.
+   Corrigé : la clé est lue (`refusModele` / `pauseModele`), **mais aucun texte n'est affiché** : le titre seul, comme
+   avant. Les 8 phrases proposées sont en §7 (Q1), en attente de validation du directeur (décision du pilote du 18/12).
 3. **« It's said that review take less than 48 hours »** : cette promesse ne vient pas de l'application (vérifié : écrans,
    courriels, site, base). Le directeur la retire à la source. CAN-1 est tenu et désormais gardé par un test sur les
    textes du candidat en fr, en, ar (`test/i18n/candidat_sans_delai_test.dart`) et sur les courriels de candidat en cinq
@@ -90,7 +90,7 @@ d'état de la salle 1 (`StatutCandidature`, `portail_candidature.dart`) lit les 
 | planifié | « Votre entretien est fixé » + « Le jour et l'heure sont dans « Faisons connaissance ». » (même phrase que la notification `entretien.notifications.reserve`) |
 | décision en attente | « Votre entretien a eu lieu » + « La direction étudie votre candidature et vous écrit la suite ici. » |
 | pièce refusée, correction possible | « Une pièce de votre dossier est à reprendre » (« Dossier refusé » reste quand la correction n'est plus possible) |
-| refusée / en pause | le texte du modèle choisi par la direction, huit phrases (`recrutement.portail.modeles.*`), titre inchangé ; clé inconnue ou « Autre message » : le titre seul |
+| refusée / en pause | le titre seul (inchangé) ; la clé du modèle est lue, les 8 phrases attendent le directeur (Q1) |
 | arabe, en examen | « أُرسل طلب ترشحك » (était « قيد الدراسة », qui ne disait pas « envoyée » comme le français) |
 
 ## 4. Objectifs
@@ -98,7 +98,7 @@ d'état de la salle 1 (`StatutCandidature`, `portail_candidature.dart`) lit les 
 | Code | Objectif | Statut |
 | :- | :- | :- |
 | CAN-1 | Aucun délai chiffré promis (application, courriels, site) | **Atteint côté application et courriels** (tests nommés au §6). Le site public : non relu par ce lot (hors zone). La source de la phrase des 48 heures est hors de l'application : à retirer par le directeur. |
-| CAN-2 | Chaque étape dit son état en une phrase, la même partout | **Atteint pour le candidat** (application) ; **non atteint** : courriel et poussée n'écrivent rien pour refus, pause, pièce refusée, complément (Q2) ; la poussée `retenu_entretien` est hors de ma zone. Les tests vérifient chaque état de la salle 2 et les 8 modèles en fr, en, ar. |
+| CAN-2 | Chaque étape dit son état en une phrase, la même partout | **Atteint pour le candidat** (application) ; **non atteint** : courriel et poussée n'écrivent rien pour refus, pause, pièce refusée, complément (Q2) ; la poussée `retenu_entretien` est hors de ma zone. Les tests vérifient chaque état de la salle 2 (fr, en, ar) et que refus et pause restent au titre seul. |
 
 ## 5. Carte des conséquences (geste : le candidat ouvre son Dossier)
 
@@ -121,10 +121,45 @@ Voir la PR (commandes et résultats). Tests ajoutés ou étendus : `test/feature
 
 ## 7. Questions au directeur
 
-- **Q1.** Les huit phrases lues par une personne refusée ou en pause (`recrutement.portail.modeles.*`) sont nouvelles et
-  écrites par l'agent : à relire, mot à mot, en fr, en, ar. Elles ne promettent aucun délai. Exemple :
-  « Après étude, l'académie ne peut pas donner suite à votre candidature pour le moment. » La phrase `refus_niveau` dit
-  « le niveau demandé n'est pas encore atteint » : à confirmer ou à adoucir.
+- **Q1. PROPOSITION, à valider par le directeur : rien de ceci n'est dans l'application.** Les huit phrases que lirait une
+  personne refusée ou en pause, selon le modèle choisi (`refusModele` / `pauseModele`). Écrites par l'agent, sans délai
+  promis. `refus_niveau` dit « le niveau demandé n'est pas encore atteint » : à confirmer ou à adoucir. Si le directeur
+  les valide : clés `recrutement.portail.modeles.<clé>` (fr, en, ar), lues par `phraseRefusCandidat` /
+  `phrasePauseCandidat` (`portail_candidature.dart`).
+
+  **Français**
+
+  - `refus_general` : Après étude, l'académie ne peut pas donner suite à votre candidature pour le moment.
+  - `refus_niveau` : L'académie ne peut pas donner suite à votre candidature pour le moment : le niveau demandé n'est pas encore atteint.
+  - `refus_besoins` : L'académie ne peut pas donner suite à votre candidature pour le moment : elle n'a pas besoin de ce profil actuellement.
+  - `refus_sans_reponse` : L'académie ne peut pas donner suite à votre candidature : elle n'a pas reçu de réponse à son dernier message.
+  - `pause_attente_besoin` : L'académie garde votre candidature. Elle la reprendra quand elle aura besoin de votre profil.
+  - `pause_attente_informations` : L'académie attend des informations pour continuer l'étude de votre candidature. Écrivez-lui depuis l'onglet Messages.
+  - `pause_demande_candidat` : Votre candidature est en pause, à votre demande.
+  - `pause_general` : L'académie a mis votre candidature en pause.
+
+  **Anglais**
+
+  - `refus_general` : After review, the academy cannot take your application further for now.
+  - `refus_niveau` : The academy cannot take your application further for now: the level required has not been reached yet.
+  - `refus_besoins` : The academy cannot take your application further for now: it has no need for this profile at the moment.
+  - `refus_sans_reponse` : The academy cannot take your application further: it did not receive a reply to its last message.
+  - `pause_attente_besoin` : The academy is keeping your application. It will pick it up again when it needs your profile.
+  - `pause_attente_informations` : The academy is waiting for some information before it can continue reading your application. Write to it from the Messages tab.
+  - `pause_demande_candidat` : Your application is on hold, at your request.
+  - `pause_general` : The academy has put your application on hold.
+
+  **Arabe**
+
+  - `refus_general` : بعد الدراسة، تتعذّر على الأكاديمية متابعة طلب ترشحك في الوقت الحالي.
+  - `refus_niveau` : تتعذّر على الأكاديمية متابعة طلب ترشحك في الوقت الحالي: لم يُبلغ بعدُ المستوى المطلوب.
+  - `refus_besoins` : تتعذّر على الأكاديمية متابعة طلب ترشحك في الوقت الحالي: لا حاجة لها بهذا الملف الآن.
+  - `refus_sans_reponse` : تتعذّر على الأكاديمية متابعة طلب ترشحك: لم يصلها ردّ على رسالتها الأخيرة.
+  - `pause_attente_besoin` : تحتفظ الأكاديمية بطلب ترشحك، وستستأنف دراسته حين تحتاج إلى ملفك.
+  - `pause_attente_informations` : تنتظر الأكاديمية معلومات لتواصل دراسة طلب ترشحك. اكتب إليها من تبويب الرسائل.
+  - `pause_demande_candidat` : طلب ترشحك متوقف مؤقتًا بناءً على طلبك.
+  - `pause_general` : أوقفت الأكاديمية طلب ترشحك مؤقتًا.
+
 - **Q2.** Refus, pause, pièce refusée, complément demandé : faut-il un courriel et une notification, comme pour l'entretien ?
   Aujourd'hui le candidat ne l'apprend qu'en ouvrant l'application (ou par le message que la direction choisit d'envoyer
   à la main). Je n'ai pas créé de modèle sans votre ordre (H3 : pas de volume de courriels de plus sans décision).

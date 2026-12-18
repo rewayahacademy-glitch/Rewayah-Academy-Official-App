@@ -1,8 +1,8 @@
 // CAN-2 (harmonisation du 17/12/2026, lot H4) : chaque etape de la candidature
 // dit son etat en une phrase, la meme partout. Ce que l'onglet Dossier du
-// candidat dit de chaque etat de la salle 2, et le message de la direction
-// que la personne refusee ou en pause lit enfin (le serveur rend la CLE du
-// modele, jamais son texte).
+// candidat dit de chaque etat de la salle 2, et la lecture de la cle du modele
+// de refus ou de pause que rend le serveur (jamais son texte : aucune phrase
+// n'est inventee, le titre seul dit l'etat).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidature.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -10,17 +10,6 @@ import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/candidature/lecture_dossier.dart';
 import 'package:rewayah_academy/features/candidature/portail_candidature.dart';
-
-const List<String> _cles = <String>[
-  'refus_general',
-  'refus_niveau',
-  'refus_besoins',
-  'refus_sans_reponse',
-  'pause_attente_besoin',
-  'pause_attente_informations',
-  'pause_demande_candidat',
-  'pause_general',
-];
 
 EtatDossier _salle2(
   EtatCandidature etat, {
@@ -101,12 +90,7 @@ void main() {
         }
       });
 
-      test('chaque modele de refus et de pause a sa phrase', () {
-        for (final String cle in _cles) {
-          expect(texteModeleCandidat(cle), isNotNull, reason: cle);
-        }
-        expect(texteModeleCandidat('autre'), isNull);
-        expect(texteModeleCandidat(null), isNull);
+      test('refus et pause : le titre seul, aucun texte invente', () {
         final LectureDossier refus = lireDossier(
           _salle2(
             EtatCandidature.entretienAPlanifier,
@@ -114,10 +98,7 @@ void main() {
             refusModele: 'refus_besoins',
           ),
         );
-        expect(
-          refus.phrases.single.texte,
-          t.recrutement.portail.modeles.refus_besoins,
-        );
+        expect(refus.phrases, isEmpty);
         final LectureDossier pause = lireDossier(
           _salle2(
             EtatCandidature.entretienAPlanifier,
@@ -126,8 +107,8 @@ void main() {
           ),
         );
         expect(
-          pause.phrases.first.texte,
-          t.recrutement.portail.modeles.pause_general,
+          pause.phrases.map((p) => p.texte),
+          isNot(contains(contains('pause_general'))),
         );
       });
 
@@ -169,6 +150,6 @@ void main() {
     );
     expect(c.refusModele, 'refus_general');
     expect(c.pauseModele, isNull);
-    expect(phraseRefusCandidat(c), isNotNull);
+    expect(phraseRefusCandidat(c), isNull);
   });
 }

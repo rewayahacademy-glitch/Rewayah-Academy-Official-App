@@ -3312,16 +3312,6 @@
       "apresEntretienTitre": "Votre entretien a eu lieu",
       "apresEntretien": "La direction étudie votre candidature et vous écrit la suite ici.",
       "pieceAReprendreTitre": "Une pièce de votre dossier est à reprendre",
-      "modeles": {
-        "refus_general": "Après étude, l'académie ne peut pas donner suite à votre candidature pour le moment.",
-        "refus_niveau": "L'académie ne peut pas donner suite à votre candidature pour le moment : le niveau demandé n'est pas encore atteint.",
-        "refus_besoins": "L'académie ne peut pas donner suite à votre candidature pour le moment : elle n'a pas besoin de ce profil actuellement.",
-        "refus_sans_reponse": "L'académie ne peut pas donner suite à votre candidature : elle n'a pas reçu de réponse à son dernier message.",
-        "pause_attente_besoin": "L'académie garde votre candidature. Elle la reprendra quand elle aura besoin de votre profil.",
-        "pause_attente_informations": "L'académie attend des informations pour continuer l'étude de votre candidature. Écrivez-lui depuis l'onglet Messages.",
-        "pause_demande_candidat": "Votre candidature est en pause, à votre demande.",
-        "pause_general": "L'académie a mis votre candidature en pause."
-      },
       "enExamen": "L'académie lit vos réponses et vous préviendra ici.",
       "versementImpossible": "L'académie ne peut pas encore vous verser de rémunération dans le pays que vous avez choisi. Votre candidature n'est pas refusée\u00a0: elle reste en attente. Si un proche de confiance vit dans un pays pris en charge, vous pouvez choisir le pays de ce proche. Sinon, l'académie vous préviendra dès qu'un moyen sera possible.",
       "libreDePartir": "Vous restez libre de retirer votre candidature.",

@@ -415,8 +415,8 @@ class CandidatureDossier {
   final String? refusTexte;
 
   /// La cle du modele de pause que la direction a choisi (`pause_general`...),
-  /// telle que le serveur la rend ; le texte lu par la personne s'en deduit
-  /// (`texteModeleCandidat`). `null` sans pause.
+  /// telle que le serveur la rend. Aucun texte n'en est deduit tant que le
+  /// directeur n'a pas valide les phrases (CAN-2). `null` sans pause.
   final String? pauseModele;
 
   /// La cle du modele de refus que la direction a choisi (`refus_general`...) ;

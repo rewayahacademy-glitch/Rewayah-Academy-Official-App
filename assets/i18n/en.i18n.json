@@ -3312,16 +3312,6 @@
       "apresEntretienTitre": "Your interview took place",
       "apresEntretien": "The management is reviewing your application and will write to you here with what comes next.",
       "pieceAReprendreTitre": "A document in your file needs to be redone",
-      "modeles": {
-        "refus_general": "After review, the academy cannot take your application further for now.",
-        "refus_niveau": "The academy cannot take your application further for now: the level required has not been reached yet.",
-        "refus_besoins": "The academy cannot take your application further for now: it has no need for this profile at the moment.",
-        "refus_sans_reponse": "The academy cannot take your application further: it did not receive a reply to its last message.",
-        "pause_attente_besoin": "The academy is keeping your application. It will pick it up again when it needs your profile.",
-        "pause_attente_informations": "The academy is waiting for some information before it can continue reading your application. Write to it from the Messages tab.",
-        "pause_demande_candidat": "Your application is on hold, at your request.",
-        "pause_general": "The academy has put your application on hold."
-      },
       "enExamen": "The academy is reading your answers and will notify you here.",
       "versementImpossible": "The academy cannot yet pay you in the country you chose. Your application is not refused: it stays on hold. If a trusted relative lives in a supported country, you can choose that relative's country. Otherwise, the academy will tell you as soon as a method becomes possible.",
       "libreDePartir": "You remain free to withdraw your application.",
