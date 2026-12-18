@@ -5,7 +5,7 @@ Comme les remplacements pour être sûr que l'élève ne manque jamais ses cours
 
 Vérificateur indépendant : je n'ai écrit aucun des lots vérifiés (H2, H3, H13, H14, H15). Production lue en lecture
 seule le 18/12/2026 (projet `gggmtelinlpseweouyav`). Rien n'a été écrit, installé ni envoyé en production.
-Branche `claude/h17-verif-remplacement`.
+Branche `claude/h17-verif-remplacement`, PR brouillon #1012.
 
 ## 0. Ce qui est faux, cassé ou non prouvé
 
