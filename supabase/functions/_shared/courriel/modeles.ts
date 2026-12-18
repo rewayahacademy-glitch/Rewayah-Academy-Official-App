@@ -20,7 +20,7 @@ import { ARABE } from './modeles_ar.ts'
 import { ESPAGNOL } from './modeles_es.ts'
 import { PORTUGAIS } from './modeles_pt.ts'
 import type { Fabrique, LangueEcrite, Ligne } from './outils.ts'
-import { blocGuide, GUIDE, GUIDE_FR, langueDuTexte, nomDeLangue } from './outils.ts'
+import { blocGuide, blocInstaller, GUIDE, GUIDE_FR, INSTALLER, INSTALLER_FR, langueDuTexte, nomDeLangue } from './outils.ts'
 
 export type { LangueEcrite, Ligne }
 export { FRANCAIS }
@@ -92,7 +92,7 @@ export function rendre(l: Ligne, langue = 'fr'): Rendu {
   const m = choix ? LANGUES[choix].modeles[l.modele] : undefined
   if (!choix || !m) throw new Error(`modele inconnu : ${l.modele}`)
   const base = LANGUES[choix]
-  const c = avecGuide(l.modele, m(d), base)
+  const c = avecInstaller(l.modele, d, avecGuide(l.modele, m(d), base), base)
   return {
     contenu: {
       ...c,
@@ -129,6 +129,39 @@ export function avecGuide(modele: string, c: Omit<Contenu, 'raison'>, langue: La
   if (!MODELES_CANDIDAT.includes(modele)) return c
   if (c.blocs.some((b) => (b.type === 'lien' || b.type === 'bouton') && b.href === GUIDE)) return c
   const bloc = blocGuide(langue.guide ?? GUIDE_FR)
+  const bouton = c.blocs.findIndex((b) => b.type === 'bouton')
+  const note = c.blocs.findIndex((b, i) => b.type === 'note' && i > bouton)
+  const place = note >= 0 ? note : c.lettre && c.blocs.length >= 2 ? c.blocs.length - 2 : c.blocs.length
+  return { ...c, blocs: [...c.blocs.slice(0, place), bloc, ...c.blocs.slice(place)] }
+}
+
+/// H15 (directeur, 18/12/2026 : « il faut ajouter un lien de téléchargement de l'app là où c'est visible surtout pour les
+/// candidats sans oublier les élèves/famille, tu peux même ajouter le lien sur les e-mails ») : les courriels qui portent
+/// la ligne d'installation de l'application. Le candidat : la candidature recue et le dossier accepte (un compte de
+/// candidat ne recoit pas de push : la ligne dit « suivre votre candidature », rien de plus). La famille et l'eleve : la
+/// demande acceptee (la bienvenue), la classe prete, l'eleve inscrit, tout est pret, le premier cours demain.
+/// L'enseignant : l'accueil dans l'equipe, la classe confiee, l'eleve qui rejoint sa classe.
+export const MODELES_INSTALLER_CANDIDAT: readonly string[] = ['candidature_recue', 'retenu_entretien']
+export const MODELES_INSTALLER: readonly string[] = [
+  ...MODELES_INSTALLER_CANDIDAT,
+  'admission_acceptee', 'classe_validee', 'eleve_inscrit', 'tout_est_pret', 'premier_cours_demain',
+  'compte_enseignant_valide', 'enseignant_affecte',
+]
+
+/// Ajoute la ligne d'installation : pour un courriel de repli (`donnees.repli`, migration 20261218500000 : une alerte
+/// qui part par courriel parce que le push n'atteint pas la personne), la phrase qui dit pourquoi il arrive ; pour un
+/// modele de la liste, l'invitation a installer. Meme place que le guide : avant la premiere note qui suit le bouton,
+/// sinon, pour une lettre, avant la benediction et la signature, sinon a la fin. Jamais deux fois.
+export function avecInstaller(
+  modele: string, d: Record<string, unknown>, c: Omit<Contenu, 'raison'>, langue: LangueEcrite,
+): Omit<Contenu, 'raison'> {
+  const repli = d.repli === true
+  if (!repli && !MODELES_INSTALLER.includes(modele)) return c
+  if (c.blocs.some((b) => (b.type === 'lien' || b.type === 'bouton') && b.href === INSTALLER)) return c
+  const m = langue.installer ?? INSTALLER_FR
+  const bloc = repli
+    ? blocInstaller(m.repli, m.libelleRepli)
+    : blocInstaller(MODELES_INSTALLER_CANDIDAT.includes(modele) ? m.candidature : m.cours, m.libelle)
   const bouton = c.blocs.findIndex((b) => b.type === 'bouton')
   const note = c.blocs.findIndex((b, i) => b.type === 'note' && i > bouton)
   const place = note >= 0 ? note : c.lettre && c.blocs.length >= 2 ? c.blocs.length - 2 : c.blocs.length

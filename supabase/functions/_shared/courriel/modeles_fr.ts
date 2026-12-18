@@ -11,7 +11,7 @@
 
 import { APP } from './gabarit.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
-import { GUIDE, GUIDE_FR } from './outils.ts'
+import { GUIDE, GUIDE_FR, INSTALLER_FR } from './outils.ts'
 import { avec, avisDans, bonjour, dateLongue, type Donnees, type Fabrique, type LangueEcrite, libre, PAROLE_FR, montantLisible,
   precisions, type Precisions, quandLocal, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
@@ -704,5 +704,6 @@ export const FRANCAIS: LangueEcrite = {
   raisons: RAISON,
   desinscription: 'Ne plus recevoir ces e-mails',
   guide: GUIDE_FR,
+  installer: INSTALLER_FR,
   ecritEn: (n) => n ? `Ce message a été écrit en ${n} ; il vous est envoyé tel quel.` : 'Ce message vous est envoyé tel qu’il a été écrit, dans sa langue d’origine.',
 }
