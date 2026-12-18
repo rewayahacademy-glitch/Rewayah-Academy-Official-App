@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/admin/admin_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/routes.dart';
@@ -30,6 +31,9 @@ import 'port_commentaires_guide.dart';
 /// l'enseignant, partie par partie, les moins claires d'abord, et repond dans
 /// le fil de chaque lecteur. Circuit a part, hors de la messagerie
 /// (directeur, 21/11/2026).
+///
+/// H4-BIS (18/12/2026) : sous les totaux, qui a trouve la partie pas claire,
+/// depuis quand, et sa ligne s'il en a ecrit une. Lire n'ecrit rien.
 class CommentairesGuidePage extends ConsumerStatefulWidget {
   /// Cree la page.
   const CommentairesGuidePage({super.key});
@@ -48,6 +52,10 @@ class CommentairesGuidePage extends ConsumerStatefulWidget {
   /// La cle de la carte d'une partie.
   static ValueKey<String> clePartie(String code) =>
       ValueKey<String>('guide-com-partie-$code');
+
+  /// La cle du bloc « Pas clair » de [code] (H4-BIS).
+  static ValueKey<String> clePasClair(String code) =>
+      ValueKey<String>('guide-com-pas-clair-$code');
 
   /// La cle du lien qui montre les autres fils de [code].
   static ValueKey<String> cleAutresFils(String code) =>
@@ -117,6 +125,7 @@ class _EtatPage extends ConsumerState<CommentairesGuidePage> {
                       for (final FilGuide f in p.fils)
                         if (f.attendReponse) f,
                     ],
+                    pasClairLecteurs: p.pasClairLecteurs,
                   ),
             ];
       final Widget selecteur = SelecteurSection<FiltreFilsGuide>(
@@ -245,6 +254,7 @@ class _CartePartie extends StatefulWidget {
 
 class _EtatCartePartie extends State<_CartePartie> {
   bool _tous = false;
+  bool _tousPasClair = false;
 
   @override
   Widget build(BuildContext context) {
@@ -271,6 +281,17 @@ class _EtatCartePartie extends State<_CartePartie> {
             l.totaux(jaime: partie.jaime, pasClair: partie.pasClair),
             style: muet,
           ),
+          if (partie.pasClairLecteurs.isNotEmpty) ...<Widget>[
+            Ecart.vLg,
+            _PasClair(
+              key: CommentairesGuidePage.clePasClair(partie.code),
+              lecteurs: partie.pasClairLecteurs,
+              tous: _tousPasClair,
+              onBasculer: () => setState(() => _tousPasClair = !_tousPasClair),
+            ),
+            Ecart.vMd,
+            const FiletCarte(),
+          ],
           Ecart.vLg,
           if (partie.fils.isEmpty)
             Text(l.aucun, style: muet)
@@ -294,6 +315,72 @@ class _EtatCartePartie extends State<_CartePartie> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// H4-BIS : qui a trouve la partie pas claire, depuis quand, et sa ligne.
+/// Les trois plus recents d'abord ; les autres a la demande.
+class _PasClair extends StatelessWidget {
+  const _PasClair({
+    required this.lecteurs,
+    required this.tous,
+    required this.onBasculer,
+    super.key,
+  });
+
+  final List<LecteurPasClair> lecteurs;
+  final bool tous;
+  final VoidCallback onBasculer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = t.admin.guideCommentaires;
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AppPalette palette = AppPalette.of(context);
+    final TextStyle muet = palette.inkMuted.applyTo(
+      textes.bodySmall ?? const TextStyle(),
+    );
+    const int max = CommentairesGuidePage.filsVisibles;
+    final List<LecteurPasClair> montres = tous || lecteurs.length <= max
+        ? lecteurs
+        : lecteurs.take(max).toList();
+    final int caches = lecteurs.length - max;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(l.pasClairTitre(n: lecteurs.length), style: textes.titleSmall),
+        for (final LecteurPasClair r in montres) ...<Widget>[
+          Ecart.vSm,
+          Text(
+            l.pasClairDepuis(
+              nom: r.lecteur,
+              date: dateDansLaPhrase(
+                '${dateDeLAppareil(r.depuis.toLocal())} '
+                '${r.depuis.toLocal().year}',
+              ),
+            ),
+            style: muet,
+          ),
+          if (r.phrase case final String phrase when phrase.trim().isNotEmpty)
+            Text(phrase, style: textes.bodyMedium)
+          else
+            Text(l.pasClairSansPhrase, style: muet),
+        ],
+        if (caches > 0) ...<Widget>[
+          Ecart.vSm,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              libelle: tous
+                  ? t.commun.texteLong.reduire
+                  : l.autresPasClair(n: caches),
+              alignerEnDebut: true,
+              onPress: onBasculer,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

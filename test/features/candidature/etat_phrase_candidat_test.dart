@@ -1,8 +1,12 @@
 // CAN-2 (harmonisation du 17/12/2026, lot H4) : chaque etape de la candidature
 // dit son etat en une phrase, la meme partout. Ce que l'onglet Dossier du
 // candidat dit de chaque etat de la salle 2, et la lecture de la cle du modele
-// de refus ou de pause que rend le serveur (jamais son texte : aucune phrase
-// n'est inventee, le titre seul dit l'etat).
+// de refus ou de pause que rend le serveur (jamais son texte ni son code).
+//
+// H4-BIS (18/12/2026) : sans moment d'entretien ouvert, le titre dit le
+// dossier accepte (directeur : aucun entretien n'est promis) ; le refus et la
+// pause disent la phrase courte de leur modele (Q7, `recrutement.portail
+// .modeles`), jamais le code.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidature.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -58,7 +62,7 @@ void main() {
           _salle2(EtatCandidature.entretienAPlanifier),
           momentsOuverts: false,
         );
-        expect(lu.titre, t.recrutement.portail.entretienAFixerTitre);
+        expect(lu.titre, t.recrutement.verite.titre);
         expect(lu.action, isNull);
         expect(lu.sansMoment, isTrue);
       });
@@ -90,7 +94,7 @@ void main() {
         }
       });
 
-      test('refus et pause : le titre seul, aucun texte invente', () {
+      test('refus et pause : la phrase du modele, jamais le code', () {
         final LectureDossier refus = lireDossier(
           _salle2(
             EtatCandidature.entretienAPlanifier,
@@ -98,7 +102,10 @@ void main() {
             refusModele: 'refus_besoins',
           ),
         );
-        expect(refus.phrases, isEmpty);
+        expect(
+          refus.phrases.map((p) => p.texte),
+          contains(t.recrutement.portail.modeles.refusBesoins),
+        );
         final LectureDossier pause = lireDossier(
           _salle2(
             EtatCandidature.entretienAPlanifier,
@@ -109,6 +116,10 @@ void main() {
         expect(
           pause.phrases.map((p) => p.texte),
           isNot(contains(contains('pause_general'))),
+        );
+        expect(
+          pause.phrases.map((p) => p.texte),
+          contains(t.recrutement.portail.modeles.pauseGeneral),
         );
       });
 
@@ -150,6 +161,8 @@ void main() {
     );
     expect(c.refusModele, 'refus_general');
     expect(c.pauseModele, isNull);
-    expect(phraseRefusCandidat(c), isNull);
+    expect(phraseRefusCandidat(c), t.recrutement.portail.modeles.refusGeneral);
+    // Une cle inconnue n'est jamais montree.
+    expect(phraseModeleCandidat('refus_inconnu'), isNull);
   });
 }

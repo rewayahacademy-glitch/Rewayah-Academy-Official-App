@@ -25,6 +25,8 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/skeleton.dart';
 
+import 'onglet_dossier.dart' show CarteRienAFaire;
+
 /// L'horaire d'un moment : « Lundi 10 novembre, de 18:00 a 18:45 », a l'heure
 /// du PROFIL, l'appareil seulement en repli (HEURES-PROFIL H4, garde-cap,
 /// 12/11/2026). Les formateurs ne lisent que les champs : sur [chezMoi].
@@ -175,11 +177,10 @@ class _ChoixEtat extends ConsumerState<ChoixCreneauEntretien> {
     if (creneaux.isEmpty) {
       // Directeur, 16/11/2026 : les candidats retenus ne doivent pas croire
       // qu'ils ont un geste a faire ; aucun « Reessayer », une phrase claire.
-      return EtatSysteme(
-        key: ChoixCreneauEntretien.aucunKey,
-        nature: NatureEtat.dossierEnAttente,
-        phrase: t.recrutement.entretien.aucunCreneau,
-      );
+      // H4-BIS (directeur, 18/12/2026 : « tu ne promets rien, tu leur dis la
+      // verite ») : la meme carte que l'onglet Dossier, resumee puis tronquee,
+      // jamais « l'academie vous informera ».
+      return CarteRienAFaire.verite(key: ChoixCreneauEntretien.aucunKey);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

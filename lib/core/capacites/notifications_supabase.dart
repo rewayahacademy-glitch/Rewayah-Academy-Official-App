@@ -92,6 +92,12 @@ const Set<String> evenementsNotificationConnus = <String>{
   // SALLE-3-ACCUEIL (07/11/2026, migrations 20261119000000 et 20261119000100) :
   // la direction accueille un enseignant dans l'equipe.
   'bienvenue_equipe',
+  // NOTIF-RETENU (08/11/2026) : l'admission d'une candidature en salle 2 ;
+  // H4-BIS (18/12/2026, migration 20261218200100) : le refus et la pause d'une
+  // candidature, au candidat.
+  'retenu_entretien',
+  'candidature_refusee',
+  'candidature_en_pause',
   // CALENDRIER-ET-PAUSES (12/11/2026, migration 20261123911000) : la reponse de
   // la direction a une demande de pause, au tuteur ou a l'adulte (jamais a un
   // mineur).
@@ -795,6 +801,10 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'entretien_tenu' ||
   'entretien_a_replanifier' ||
   'entretien_annule' => TypeNotification.messageMetier,
+  // H4-BIS : la decision sur une candidature, lue par le candidat.
+  'retenu_entretien' ||
+  'candidature_refusee' ||
+  'candidature_en_pause' => TypeNotification.decisionDossier,
   'controle_mission_attribuee' => TypeNotification.mission,
   'controle_mission_non_controlee' => TypeNotification.evenementOperationnel,
   'paiement_relance' ||

@@ -57,11 +57,11 @@ import 'package:rewayah_academy/core/session/source_session.dart';
 import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/pays_enseignant.dart';
+import 'package:rewayah_academy/core/widgets/texte_tout_lire.dart';
 import 'package:rewayah_academy/features/admin_admissions/ligne_whatsapp_direction.dart';
 import 'package:rewayah_academy/features/admin_eleves/bloc_nom_a_verifier.dart';
 import 'package:rewayah_academy/features/admin_eleves/libelles_eleves.dart'
     show dateInsecable;
-import 'package:rewayah_academy/features/admin_eleves/texte_tout_lire.dart';
 import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/corrections_eleve_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/ecrire_email_dossier.dart';
@@ -2917,7 +2917,7 @@ void main() {
       final double replie = tester.getSize(texte).height;
       await _toucher(tester, find.byKey(TexteToutLire.cleLien));
       expect(tester.getSize(texte).height, greaterThan(replie));
-      expect(find.text(t.ge.eleves.texte.reduire), findsOneWidget);
+      expect(find.text(t.commun.texteLong.reduire), findsOneWidget);
       await _toucher(tester, find.byKey(TexteToutLire.cleLien));
       expect(tester.getSize(texte).height, replie);
       expect(tester.takeException(), isNull);

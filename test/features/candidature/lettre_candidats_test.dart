@@ -368,6 +368,72 @@ void main() {
       },
     );
 
+    // H4-BIS (directeur, 18/12/2026 : « la rubrique "n'est pas claire" […] on
+    // ne peut pas le lire ») : apres « Pas clair », une ligne facultative ; elle
+    // part par preciser_pas_clair (marquee « Pas clair » pour la direction),
+    // entre dans le fil, et la question s'efface.
+    testWidgets('pas clair : une ligne facultative, envoyee a la direction', (
+      WidgetTester tester,
+    ) async {
+      final FauxPortInteractions port = FauxPortInteractions();
+      await _monter(tester, interactions: port);
+      await versPartie(tester, 'guide-pas-clair-p1');
+      await tester.tap(find.byKey(InteractionsPartie.clePasClair('p1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(FilCommentaires.cleQuestion), findsOneWidget);
+      expect(find.byKey(FilCommentaires.cleChampPasClair), findsOneWidget);
+      expect(find.byKey(FilCommentaires.cleChamp), findsNothing);
+      // Trop long : la limite se dit, rien ne part.
+      final Finder champ = find.descendant(
+        of: find.byKey(FilCommentaires.cleChampPasClair),
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(champ, 'x' * (longueurMaxPasClair + 1));
+      await tester.tap(find.byKey(FilCommentaires.cleEnvoyer));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          t.recrutement.lettre.tropLongPasClair(max: longueurMaxPasClair),
+        ),
+        findsOneWidget,
+      );
+      expect(port.precisions, isEmpty);
+      await tester.enterText(champ, 'Le tableau de la paie.');
+      await tester.tap(find.byKey(FilCommentaires.cleEnvoyer));
+      await tester.pumpAndSettle();
+      expect(port.precisions, <String>['p1:Le tableau de la paie.']);
+      expect(port.fil.single.corps, 'Le tableau de la paie.');
+      expect(find.text('Le tableau de la paie.'), findsOneWidget);
+      // La ligne est donnee : la question s'efface, le champ ordinaire revient.
+      expect(find.byKey(FilCommentaires.cleQuestion), findsNothing);
+      expect(find.byKey(FilCommentaires.cleChamp), findsOneWidget);
+    });
+
+    testWidgets('pas clair : un echec le dit et rend la ligne au champ', (
+      WidgetTester tester,
+    ) async {
+      final FauxPortInteractions port = FauxPortInteractions();
+      await _monter(tester, interactions: port);
+      await versPartie(tester, 'guide-pas-clair-p1');
+      await tester.tap(find.byKey(InteractionsPartie.clePasClair('p1')));
+      await tester.pumpAndSettle();
+      port.enPanne = true;
+      final Finder champ = find.descendant(
+        of: find.byKey(FilCommentaires.cleChampPasClair),
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(champ, 'Le tableau de la paie.');
+      await tester.tap(find.byKey(FilCommentaires.cleEnvoyer));
+      await tester.pumpAndSettle();
+      expect(find.text(t.recrutement.lettre.echecEnvoi), findsOneWidget);
+      expect(find.byKey(FilCommentaires.cleEnVol), findsNothing);
+      expect(
+        tester.widget<EditableText>(champ).controller.text,
+        'Le tableau de la paie.',
+      );
+      expect(port.precisions, isEmpty);
+    });
+
     // GUIDE-AVIS (21/11/2026) : tant que la direction ne lit pas les
     // commentaires, ni « Commenter » ni le fil ; les avis se donnent.
     testWidgets('commentaires fermes : pas de Commenter, Pas clair compte '

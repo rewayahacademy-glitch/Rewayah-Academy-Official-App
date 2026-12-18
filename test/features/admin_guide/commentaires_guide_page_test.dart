@@ -145,9 +145,98 @@ class _Nombreux extends _Faux {
   ];
 }
 
+/// H4-BIS : une partie dont cinq lecteurs ont dit « Pas clair », l'un sans
+/// phrase.
+class _PasClairs extends _Faux {
+  @override
+  Future<List<PartieGuideDirection>> lire() async {
+    lectures++;
+    return <PartieGuideDirection>[
+      PartieGuideDirection(
+        code: 'p4',
+        titre: 'La paie',
+        jaime: 1,
+        pasClair: 5,
+        fils: const <FilGuide>[],
+        pasClairLecteurs: <LecteurPasClair>[
+          for (int i = 0; i < 5; i++)
+            LecteurPasClair(
+              lecteur: 'Lecteur $i',
+              depuis: DateTime.utc(2026, 12, 18 - i, 9),
+              phrase: i == 1 ? null : 'Phrase du lecteur $i',
+            ),
+        ],
+      ),
+    ];
+  }
+}
+
 void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
   final l = t.admin.guideCommentaires;
+
+  // H4-BIS (directeur, 18/12/2026 : « la rubrique "n'est pas claire" […] on ne
+  // peut pas le lire ») : sous chaque partie, qui a dit « Pas clair », depuis
+  // quand, et sa phrase ; trois d'abord, le reste a la demande. Lire n'ecrit
+  // rien : la page ne fait qu'une lecture.
+  testWidgets('pas clair : qui, depuis quand, sa phrase', (
+    WidgetTester tester,
+  ) async {
+    final _PasClairs port = _PasClairs();
+    await _monter(tester, port);
+    final Finder rubrique = find.byKey(CommentairesGuidePage.clePasClair('p4'));
+    expect(rubrique, findsOneWidget);
+    Finder dans(String texte) =>
+        find.descendant(of: rubrique, matching: find.textContaining(texte));
+    expect(dans(l.pasClairTitre(n: 5)), findsOneWidget);
+    expect(dans('Lecteur 0'), findsOneWidget);
+    expect(dans('Phrase du lecteur 0'), findsOneWidget);
+    expect(dans(l.pasClairSansPhrase), findsOneWidget);
+    expect(dans('Lecteur 3'), findsNothing);
+    expect(dans('2026'), findsNWidgets(3));
+    final Finder autres = find.text(l.autresPasClair(n: 2));
+    await tester.ensureVisible(autres);
+    await tester.tap(autres);
+    await tester.pumpAndSettle();
+    expect(dans('Lecteur 4'), findsOneWidget);
+    expect(dans('Phrase du lecteur 4'), findsOneWidget);
+    expect(port.lectures, 1);
+    expect(port.reponses, isEmpty);
+    verifierUnSeulBoutonPlein(tester, maximum: 0);
+  });
+
+  test('pas clair : les lecteurs se lisent du serveur, absents = aucun', () {
+    final PartieGuideDirection p = PartieGuideDirection.depuisJson(
+      <String, dynamic>{
+        'code': 'p4',
+        'titre': 'La paie',
+        'jaime': 0,
+        'pas_clair': 1,
+        'fils': <dynamic>[],
+        'pas_clair_lecteurs': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'lecteur_id': 'u1',
+            'lecteur': 'Amina Exemple',
+            'depuis': '2026-12-18T09:00:00Z',
+            'phrase': null,
+          },
+        ],
+      },
+    );
+    expect(p.pasClairLecteurs.single.lecteur, 'Amina Exemple');
+    expect(p.pasClairLecteurs.single.depuis, DateTime.utc(2026, 12, 18, 9));
+    expect(p.pasClairLecteurs.single.phrase, isNull);
+    final PartieGuideDirection sans = PartieGuideDirection.depuisJson(
+      <String, dynamic>{
+        'code': 'p1',
+        'titre': 'Pourquoi',
+        'jaime': 0,
+        'pas_clair': 0,
+        'fils': <dynamic>[],
+      },
+    );
+    expect(sans.pasClairLecteurs, isEmpty);
+  });
 
   testWidgets('les parties dans l\'ordre du serveur, totaux et fils nommes', (
     WidgetTester tester,
