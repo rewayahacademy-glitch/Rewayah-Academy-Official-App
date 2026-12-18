@@ -149,7 +149,7 @@ Source : `supabase/templates/magic_link.html` et la ligne `[magic_link]` de `sup
 
 ## 4. Change Email Address (Changement d’adresse)
 
-Quand il part : Une personne change l’adresse de son compte (aucun écran de l’application ne le propose aujourd’hui ; possible depuis le tableau de bord).
+Quand il part : Une personne change l’adresse de son compte (depuis le 18/12/2026, Compte, puis « Changer d’adresse de connexion » ; la double confirmation est active par défaut chez Supabase : ce courriel part à l’ancienne et à la nouvelle adresse ; aussi possible depuis le tableau de bord).
 
 Source : `supabase/templates/email_change.html` et la ligne `[email_change]` de `supabase/templates/sujets.txt`.
 
@@ -221,7 +221,7 @@ Source : `supabase/templates/password_changed_notification.html` et la ligne `[p
 
 ## 8. Email address changed (Adresse e-mail changée)
 
-Quand il part : L’adresse du compte a changé (aucun écran de l’application ne le propose aujourd’hui ; possible depuis le tableau de bord). Seulement si l’avis est activé dans le projet (clé `auth.email.notification.email_changed`).
+Quand il part : L’adresse du compte a changé (depuis le 18/12/2026, Compte, puis « Changer d’adresse de connexion » ; aussi possible depuis le tableau de bord). Seulement si l’avis est activé dans le projet (clé `auth.email.notification.email_changed`).
 
 Source : `supabase/templates/email_changed_notification.html` et la ligne `[email_changed_notification]` de `supabase/templates/sujets.txt`.
 

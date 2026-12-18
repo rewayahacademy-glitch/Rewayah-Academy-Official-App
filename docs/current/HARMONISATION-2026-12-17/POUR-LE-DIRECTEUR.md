@@ -20,6 +20,10 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 - **Candidats.** On ne leur promet plus de réponse en 48 heures.
 - **Tableau de bord.** Il devrait être plus fluide, sans les petits traits qui clignotaient.
 - **Boutons de connexion.** « Recevoir le lien » et « Continuer avec Google » montrent de nouveau qu'ils travaillent (un petit cercle qui tourne). Dans la cloche, une notification ouverte passe tout de suite à « lue ».
+- **Profil et réglages.** Chacun peut changer l'adresse avec laquelle il se connecte, depuis son Compte : un courriel
+  part à l'ancienne adresse et un autre à la nouvelle, et le changement ne se fait qu'une fois les deux confirmés. Un
+  bouton « Déconnecter mes autres appareils » ferme l'application partout ailleurs. Les pages en double sont retirées.
+  Chaque changement d'adresse, de prénom ou de nom est maintenant noté, avec qui l'a fait et quand.
 
 ## 2. Ce que je vous demande d'essayer
 
@@ -29,6 +33,9 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 3. **Les notifications sur votre iPhone** : ouvrir l'application une fois, pour qu'elles se réactivent.
 4. **La connexion d'un collaborateur** avec son propre compte.
 5. **Finance, puis Paie** : vérifier que plus aucune séance n'attend votre décision.
+6. **Changer l'adresse de connexion** d'un de vos comptes : Compte, puis « Changer d'adresse de connexion ». Vous devez
+   recevoir deux courriels, en français, l'un à l'ancienne adresse, l'autre à la nouvelle. S'ils arrivent en anglais,
+   dites-le-moi : le texte en français existe, il faudra le recoller dans Supabase (je vous dirai où, en trois gestes).
 
 ## 3. La faille du remplacement : ce que j'ai fait
 
@@ -82,7 +89,7 @@ payé quand il n'a pas fait son cours. Voici ce qui sera fait :
 5. **Quand une famille signale un problème sur un cours**, la paie de ce cours seul attend votre décision. Le reste du
    mois est versé normalement. L'enseignant voit pourquoi ce cours attend.
 
-Ces cinq changements sont confiés à un agent dès qu'une place se libère (quatre travaillent déjà).
+Ces cinq changements sont en construction depuis ce matin. Je vous dirai quand les essayer.
 
 ## 6. En cours ce matin
 
@@ -90,8 +97,8 @@ Ces cinq changements sont confiés à un agent dès qu'une place se libère (qua
   contacte une personne quand on a besoin d'elle, selon les inscriptions et la langue des classes.
 - Votre tableau de bord : retirer les informations montrées deux fois.
 - Les autres boutons : une centaine ne montrent encore rien pendant qu'ils attendent. Ils seront repris un par un.
-- Les pages Profil et Réglages : complètes, sans doublons. Changer l'adresse de connexion demandera une confirmation
-  par courriel.
+- La page Compte, sur ordinateur, s'étale encore sur toute la largeur de l'écran ; la ville et le fuseau horaire se
+  changent à deux endroits différents. Les deux seront corrigés.
 
 ## 7. Vos questions en attente
 
