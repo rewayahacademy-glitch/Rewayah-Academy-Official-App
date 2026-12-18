@@ -206,6 +206,8 @@ const NOUVEAUX = [
 // contrainte en place (pas de liste litterale) : la liste est donc ecrite ici.
 const RECRUTEMENT = [
   'bienvenue_equipe', 'retenu_entretien', 'entretien_reserve', 'entretien_rappel', 'entretien_tenu', 'entretien_a_replanifier',
+  // H4-BIS (18/12/2026, migration 20261218200100).
+  'candidature_refusee', 'candidature_en_pause',
 ]
 // CY-S1 / CY-S2 (03/12/2026) : le cycle d'une demande de creneau. Leur contrainte est posee par une migration qui
 // relit la contrainte en place (CY-S1, 20261210207000 : `%s OR evenement = ANY (ARRAY[...])`) : la liste est donc ecrite
@@ -227,7 +229,8 @@ const EVENEMENTS = [
   'litige_ouvert', 'litige_clos', 'message_academie_eleve', ...NOUVEAUX, ...RECRUTEMENT, ...CYCLE_DIRECTION,
   ...CYCLE_FAMILLE.filter((e) => e !== 'premier_cours_demain'), ...ALERTES_SERVEUR,
 ]
-const PORTEES = ['direction', 'comptable', 'soi', 'foyer', 'classe', 'heure_ete', 'heure_hiver', 'heure_classe', 'conversion_refusee', null]
+const PORTEES = ['direction', 'comptable', 'soi', 'foyer', 'classe', 'heure_ete', 'heure_hiver', 'heure_classe', 'conversion_refusee',
+  'moment_ouvert', 'sans_moment', null]
 const EMOJI = /\p{Extended_Pictographic}/u
 
 function tousLesTextes(): { cle: string; titre: string; texte: string }[] {
@@ -606,6 +609,25 @@ Deno.test('textes du recrutement : le candidat et la direction ne lisent pas la 
     }
   }
   assert(lire('bienvenue_equipe', 'soi', 'fr').startsWith('Bienvenue dans l\'équipe'))
+})
+
+// H4-BIS (directeur, 18/12/2026 : « aucun entretien n'est promis ») : le push du dossier accepte ne promet rien ;
+// il n'invite a choisir un moment que si la notification dit qu'un moment est vraiment ouvert.
+Deno.test('H4-BIS : dossier accepte sans promesse, refus et pause sans motif', () => {
+  const lire = (e: string, p: string | null, l: string) => texteDuPush(e, p, l, 1).texte
+  for (const l of ['fr', 'ar', 'en']) {
+    assertNotEquals(lire('retenu_entretien', 'moment_ouvert', l), lire('retenu_entretien', 'sans_moment', l), l)
+    // Une notification d'avant (sans portee) lit la verite sans moment.
+    assertEquals(lire('retenu_entretien', null, l), lire('retenu_entretien', 'sans_moment', l), l)
+    for (const p of ['moment_ouvert', 'sans_moment', null]) {
+      assert(!/écrirons|retenu pour|will write|ستخبركم|سنكتب/.test(lire('retenu_entretien', p, l)), `${p}/${l} : promesse`)
+    }
+  }
+  assert(lire('retenu_entretien', 'sans_moment', 'fr').includes('pas un appel automatique'))
+  assert(lire('retenu_entretien', 'moment_ouvert', 'fr').includes('choisissez le moment'))
+  for (const e of ['candidature_refusee', 'candidature_en_pause']) {
+    for (const l of ['fr', 'ar', 'en']) assertNotEquals(lire(e, null, l), lire('retenu_entretien', null, l), `${e}/${l}`)
+  }
 })
 
 // HORLOGE-ET-LIEU (I1, 13/11/2026) : l'annonce d'un changement d'heure a son propre

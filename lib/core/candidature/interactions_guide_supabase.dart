@@ -9,6 +9,10 @@
 // `commentaires_ouverts`, si l'ecran propose « Commenter ». Une fonction que le serveur ne
 // connait pas encore est une capacite indisponible : la barre d'avis ne
 // s'affiche pas et la lecture du guide reste entiere.
+//
+// H4-BIS (18/12/2026) : `preciser_pas_clair(p_partie, p_phrase)` ecrit la
+// ligne facultative du lecteur qui vient de donner « Pas clair »
+// (`20261218200200_h4bis_pas_clair.sql`).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -27,6 +31,9 @@ const String fonctionDonnerAvis = 'donner_avis_guide';
 
 /// La RPC du lecteur qui ecrit dans son fil (GUIDE-COMMENTAIRES).
 const String fonctionCommenter = 'commenter_guide';
+
+/// La RPC du lecteur qui dit en une ligne ce qui n'est pas clair (H4-BIS).
+const String fonctionPreciserPasClair = 'preciser_pas_clair';
 
 /// Un appel RPC injectable (tests) ; en production, `client.rpc`.
 typedef AppelAvisGuide = Future<Object?> Function(
@@ -92,6 +99,17 @@ class InteractionsGuideSupabase implements PortInteractionsGuide {
     await _appeler(fonctionCommenter, <String, dynamic>{
       'p_partie': partie,
       'p_corps': corps,
+    }),
+  );
+
+  @override
+  Future<CommentaireGuide> preciserPasClair({
+    required String partie,
+    required String phrase,
+  }) async => CommentaireGuide.depuisJson(
+    await _appeler(fonctionPreciserPasClair, <String, dynamic>{
+      'p_partie': partie,
+      'p_phrase': phrase,
     }),
   );
 }

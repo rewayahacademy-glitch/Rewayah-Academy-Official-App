@@ -178,6 +178,8 @@ Many of you think: "I pass the interview, and the next day I have a class." **No
 3. **You wait for a class.** A few days, or several months.
 4. **A class is given to you.** You get a message, and the class appears on your home page.
 
+**An accepted file is not an automatic call to an interview.** The academy calls a person only when it needs them: this depends on student enrolments and on their language.
+
 
 ### Why do you have to wait?
 
@@ -299,7 +301,7 @@ To do this, write to **support@rewayahacademy.com**.
 
 ## 13. Your questions
 
-**I have registered. Am I already a teacher at the academy?** Not yet. You are a candidate. Your file still has to be reviewed, then comes the interview.
+**I have registered. Am I already a teacher at the academy?** Not yet. You are a candidate. Your file is reviewed; the academy calls to an interview only the people it needs.
 
 **Do I have to pay to be accepted or to be trained?** No. Nothing, ever. If anyone asks you for money in our name, it is a fraud: tell us.
 

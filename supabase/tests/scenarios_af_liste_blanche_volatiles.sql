@@ -184,6 +184,10 @@ declare
     -- qu'une ligne de private.guide_commentaires. Relues par l'agent du lot le 21/11/2026.
     'commenter_guide(text,text)',
     'repondre_commentaire_guide(uuid,text)',
+    -- H4-BIS (18/12/2026) : le lecteur qui a pose « Pas clair » dit en une ligne ce qui n'est pas clair (garde : celle de
+    -- la lecture du guide, private.guide_avis_acces, comme donner_avis_guide ; refus si son avis sur la partie n'est pas
+    -- « pas_clair »). N'ecrit qu'une ligne de private.guide_commentaires, la sienne. Relue par l'agent du lot le 18/12/2026.
+    'preciser_pas_clair(text,text)',
     'creer_mission(text,text[],uuid)',
     'retirer_mission(uuid,text,uuid)',
     'agent_pre_request()',

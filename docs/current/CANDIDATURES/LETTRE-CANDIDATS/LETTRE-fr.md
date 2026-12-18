@@ -182,6 +182,8 @@ Beaucoup d'entre vous pensent : « Je passe l'entretien, et le lendemain j'ai un
 3. **Vous attendez une classe.** Quelques jours, ou plusieurs mois.
 4. **Une classe vous est confiée.** Vous recevez un message, et la classe apparaît sur votre accueil.
 
+**Un dossier accepté n'est pas un appel automatique à l'entretien.** L'académie n'appelle une personne que lorsqu'elle a besoin d'elle : cela dépend des inscriptions des élèves et de leur langue.
+
 
 ### Pourquoi faut-il attendre ?
 
@@ -303,7 +305,7 @@ Pour cela, écrivez à **support@rewayahacademy.com**.
 
 ## 13. Vos questions
 
-**Je me suis inscrit. Suis-je déjà enseignant de l'académie ?** Pas encore. Vous êtes candidat. Il reste l'étude de votre dossier, puis l'entretien.
+**Je me suis inscrit. Suis-je déjà enseignant de l'académie ?** Pas encore. Vous êtes candidat. Votre dossier est étudié ; l'académie n'appelle à l'entretien que les personnes dont elle a besoin.
 
 **Dois-je payer pour être admis ou pour la formation ?** Non. Rien, jamais. Si quelqu'un vous demande de l'argent en notre nom, c'est une fraude : prévenez-nous.
 

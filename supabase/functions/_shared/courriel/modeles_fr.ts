@@ -86,6 +86,19 @@ export const MOTS_CONVERSION_REFUSEE_FR: MotsConversionRefusee = {
   bouton: 'Voir le planning',
 }
 
+/// H4-BIS (18/12/2026) : la phrase courte d'un refus ou d'une pause d'un candidat enseignant, d'apres le modele
+/// du geste ; les memes phrases que l'ecran du candidat (`recrutement.portail.modeles`).
+const DECISION_CANDIDAT_FR: Record<string, string> = {
+  refus_general: 'Après étude, l’académie ne donne pas suite à votre candidature pour le moment.',
+  refus_niveau: 'L’académie ne donne pas suite à votre candidature pour le moment : le niveau demandé n’est pas atteint.',
+  refus_besoins: 'L’académie ne donne pas suite à votre candidature pour le moment : elle n’a pas besoin de ce profil aujourd’hui.',
+  refus_sans_reponse: 'L’académie ne donne pas suite à votre candidature : elle n’a pas reçu de réponse à son dernier message.',
+  pause_attente_besoin: 'L’académie garde votre candidature de côté : elle n’a pas besoin de ce profil aujourd’hui.',
+  pause_attente_informations: 'L’académie attend une information de votre part pour continuer. Écrivez-lui depuis l’onglet Messages de l’application.',
+  pause_demande_candidat: 'Votre candidature est en pause, à votre demande.',
+  pause_general: 'L’académie a mis votre candidature en pause.',
+}
+
 export const MODELES: Record<string, Fabrique> = {
   // COURRIELS-COMPLETS (11/12/2026) : les avis du quotidien (modeles_quotidien.ts), ecrits a la main.
   ...quotidien('fr', avis),
@@ -142,10 +155,23 @@ export const MODELES: Record<string, Fabrique> = {
   // a l'admission : vrai seulement quand au moins un moment d'entretien du bon cote est ouvert et choisissable.
   // Sans la cle (courriel d'avant, ou absente), le texte qui n'invite pas a choisir : jamais une invitation a faire
   // quelque chose d'impossible.
-  retenu_entretien: (d) => avis(d, 'Votre candidature est retenue pour un entretien', 'Faisons connaissance',
-    d.creneauxOuverts === true
-      ? 'La direction a lu votre candidature et vous propose un entretien en visio, pour faire connaissance. Choisissez dans l’application le créneau qui vous convient.'
-      : 'La direction a lu votre candidature et vous propose un entretien en visio, pour faire connaissance. Nous vous écrirons dès que les moments d’entretien seront ouverts ; vous n’avez rien à faire pour l’instant.',
+  // H4-BIS (directeur, 18/12/2026 : « aucun entretien n'est promis ») : le dossier est accepte ; sans moment
+  // d'entretien vraiment ouvert, le resume de la verite (deux phrases, sans promesse ni delai) et « Lire la suite »,
+  // qui ouvre la candidature ou le texte entier se lit ; avec un moment ouvert, l'invitation a le choisir.
+  retenu_entretien: (d) => d.creneauxOuverts === true
+    ? avis(d, 'Votre dossier est accepté', 'Votre dossier est accepté',
+      'La direction a accepté votre dossier, et un moment d’entretien en visio est ouvert pour vous. Choisissez-le dans l’application : chaque créneau revient à la première personne qui le choisit.',
+      'Choisir mon créneau', '/attente/entretien')
+    : avis(d, 'Votre dossier est accepté', 'Votre dossier est accepté',
+      'Un dossier accepté n’est pas un appel automatique à l’entretien : l’académie n’appelle une personne que lorsqu’elle a besoin d’elle. Continuez vos occupations.',
+      'Lire la suite', '/attente'),
+  // H4-BIS (18/12/2026, Q7 et Q8 du directeur) : refus et pause d'un candidat enseignant, une phrase courte choisie
+  // d'apres le modele du geste (jamais le motif interne), la meme que l'ecran (`recrutement.portail.modeles`).
+  candidature_refusee: (d) => avis(d, 'Réponse à votre candidature', 'Votre candidature',
+    DECISION_CANDIDAT_FR[String(d.modele ?? '')] ?? DECISION_CANDIDAT_FR.refus_general,
+    'Voir ma candidature', '/attente'),
+  candidature_en_pause: (d) => avis(d, 'Votre candidature est en pause', 'Votre candidature est en pause',
+    DECISION_CANDIDAT_FR[String(d.modele ?? '')] ?? DECISION_CANDIDAT_FR.pause_general,
     'Voir ma candidature', '/attente'),
   // C4 CANDIDATS (03/12/2026, migration 20261210213000 ; PDF du directeur du 01/12, §8) : l'accuse de reception d'une
   // candidature d'enseignant, une fois, a l'envoi. Il confirme et remercie, dit que le dossier va etre lu, donne les
@@ -161,7 +187,7 @@ export const MODELES: Record<string, Fabrique> = {
       { type: 'texte', texte: 'La direction lit chaque dossier, un par un. Votre candidature n’est pas encore acceptée : nous ne pouvons pas vous donner de délai, car il dépend du nombre de dossiers et des classes à ouvrir.' },
       { type: 'texte', texte: 'La suite :\n' +
         '1. La direction examine votre dossier.\n' +
-        '2. Si votre profil correspond aux classes à ouvrir, elle vous propose un entretien en visio, « Faisons connaissance ». Vous recevrez alors un courriel, et vous choisirez votre moment dans l’application.\n' +
+        '2. Si votre dossier est accepté, vous recevez un courriel. L’académie n’appelle à l’entretien en visio, « Faisons connaissance », que les personnes dont elle a besoin ; vous choisissez alors votre moment dans l’application.\n' +
         '3. Vous suivez votre candidature à tout moment dans l’application, onglet Dossier.' },
       { type: 'texte', texte: 'En attendant, lisez le guide de l’enseignant : la paie, les heures, l’attente d’une classe et nos règles. Il répond à la plupart des questions.' },
       { type: 'bouton', libelle: 'Lire le guide de l’enseignant', href: GUIDE },

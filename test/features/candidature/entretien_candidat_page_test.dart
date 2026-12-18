@@ -193,13 +193,16 @@ void main() {
     expect(find.byKey(ContenuEntretien.carteKey), findsNothing);
   });
 
-  testWidgets('aucun moment ouvert : une phrase, rien a faire, aucun bouton', (
+  // H4-BIS (18/12/2026) : sans moment ouvert, la verite courte, rien a faire,
+  // aucun bouton ; jamais un appel promis.
+  testWidgets('aucun moment ouvert : la verite courte, aucun bouton', (
     WidgetTester tester,
   ) async {
     await _monter(tester, _FauxEntretien());
     expect(find.byKey(ChoixCreneauEntretien.aucunKey), findsOneWidget);
     expect(find.text(t.commun.reessayer), findsNothing);
-    expect(find.text(t.recrutement.entretien.aucunCreneau), findsOneWidget);
+    expect(find.text(t.recrutement.verite.resume), findsOneWidget);
+    expect(find.text(t.recrutement.verite.suite), findsNothing);
     expect(find.byKey(ChoixCreneauEntretien.reserverKey), findsNothing);
   });
 
