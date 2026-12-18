@@ -362,8 +362,14 @@ class TexteHeureSeance extends StatelessWidget {
 ///
 /// ELV-2-BIS (18/12/2026) : la raison peut etre le motif ecrit par la
 /// direction, jusqu'a 300 signes. [repliable] : un texte long se resume puis
-/// se tronque (regle 7 du directeur) : trois lignes, puis « Lire la suite »,
-/// qui le deplie sur place ([TexteToutLire]) ; un texte court reste tel quel.
+/// se tronque (regle 7 du directeur) : quelques lignes, puis « Lire la
+/// suite », qui le deplie sur place ([TexteToutLire]) ; un texte court reste
+/// tel quel.
+///
+/// H26 (18/12/2026) : dans une ligne de liste, [lignesMax] borne la raison a
+/// quelques lignes. Repliable, « Lire la suite » vient apres elles ; sinon
+/// (une ligne qui se touche et ouvre le detail, ou le texte entier se lit),
+/// la raison se coupe par « … », sans lien : jamais un bouton dans un bouton.
 class LigneRaisonSeance extends StatelessWidget {
   /// Cree la ligne.
   const LigneRaisonSeance({
@@ -371,7 +377,8 @@ class LigneRaisonSeance extends StatelessWidget {
     super.key,
     this.suite,
     this.repliable = false,
-  });
+    this.lignesMax,
+  }) : assert(lignesMax == null || lignesMax > 0, 'au moins une ligne');
 
   /// Pourquoi la seance n'a pas lieu.
   final String raison;
@@ -381,6 +388,10 @@ class LigneRaisonSeance extends StatelessWidget {
 
   /// Vrai quand [raison] peut etre longue (le motif de la direction).
   final bool repliable;
+
+  /// Le nombre de lignes au plus, dans une ligne de liste ; `null` : la
+  /// raison entiere (ou la portion de [TexteToutLire] si [repliable]).
+  final int? lignesMax;
 
   @override
   Widget build(BuildContext context) {
@@ -393,7 +404,20 @@ class LigneRaisonSeance extends StatelessWidget {
       Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
     );
     if (repliable) {
-      return TexteToutLire.portion(texte, style: style);
+      return TexteToutLire.portion(
+        texte,
+        style: style,
+        lignesRepliees: lignesMax,
+      );
+    }
+    final int? lignes = lignesMax;
+    if (lignes != null) {
+      return Text(
+        texte,
+        style: style,
+        maxLines: lignes,
+        overflow: TextOverflow.ellipsis,
+      );
     }
     return Text(texte, style: style);
   }

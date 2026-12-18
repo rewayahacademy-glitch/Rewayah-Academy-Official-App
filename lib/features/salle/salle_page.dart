@@ -18,6 +18,8 @@ import '../../core/coran/service_coran.dart'
     show pageDuVersetProvider, pagesMushafMedine;
 import '../../core/coran/vue_lecteur.dart' show EtatLecteur;
 import '../../core/domain/enums.dart';
+import '../../core/enseignant/absence_remplacement.dart'
+    show EtatAbsence, etatsAbsenceProvider;
 import '../../core/enseignant/modeles_enseignant.dart'
     show GroupeEnseignant, SeanceEnseignant;
 import '../../core/enseignant/service_enseignant.dart'
@@ -809,8 +811,31 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// ELV-2-BIS : le motif d'une seance annulee, quand la salle refuse
   /// l'entree pour cette raison et que le serveur le dit a cette personne
   /// (l'eleve, le tuteur) ; `null` sinon (la phrase d'avant).
+  ///
+  /// H26 (18/12/2026) : l'enseignant aussi lit pourquoi. `salle_etat_attente`
+  /// le refuse (il n'attend personne) ; sa seance, lue dans ses seances
+  /// (`mes_seances_enseignant_v`), porte le motif ecrit par le serveur, dit
+  /// avec la regle de sa carte d'Aujourd'hui (« Motif non communiqué » plutot
+  /// qu'un refus muet). Une seance absente de ses seances : la phrase d'avant.
   String? _motifImpasse() {
     if (_detailRefus?.motif != MotifServeurSalle.annulee) return null;
+    if (ref.watch(sessionProvider).role == AppRole.teacher) {
+      SeanceEnseignant? sienne;
+      for (final SeanceEnseignant s
+          in ref.watch(seancesEnseignantProvider).value ??
+              const <SeanceEnseignant>[]) {
+        if (s.id == widget.seanceId) sienne = s;
+      }
+      if (sienne == null) return null;
+      return phraseRaisonEtSuite(
+        raisonAnnulationEnseignant(
+          sienne.motifAnnulation,
+          apresAbsenceSansRemplacant:
+              ref.watch(etatsAbsenceProvider)[sienne.id] ==
+              EtatAbsence.seanceAnnulee,
+        ),
+      );
+    }
     final EtatAttenteSalle? etat = ref
         .watch(etatAttenteSalleProvider(widget.seanceId))
         .value;

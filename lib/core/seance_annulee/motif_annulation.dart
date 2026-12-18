@@ -109,3 +109,35 @@ String phraseMotifAnnulation(
   MotifAnnulation? motif, {
   required LecteurMotif pour,
 }) => motif?.phrase(pour: pour) ?? t.etat.motifNonCommunique;
+
+/// H26 (18/12/2026) : pourquoi une seance annulee, dit a l'enseignant, la
+/// meme regle que la carte d'Aujourd'hui (ELV-2-BIS) : le motif ecrit sur la
+/// seance d'abord ; sans lui, apres son absence sans remplacant
+/// ([apresAbsenceSansRemplacant]), « Aucun remplaçant trouvé » suivi de
+/// « Séance non facturée » ; sinon « Motif non communiqué ». La page Classe et
+/// la salle de l'enseignant la lisent ici, jamais une copie.
+({String raison, String? suite}) raisonAnnulationEnseignant(
+  MotifAnnulation? motif, {
+  required bool apresAbsenceSansRemplacant,
+}) {
+  if (motif != null) {
+    return (raison: motif.phrase(pour: LecteurMotif.enseignant), suite: null);
+  }
+  if (apresAbsenceSansRemplacant) {
+    return (
+      raison: t.etat.aucunRemplacantTrouve,
+      suite: t.etat.seanceNonFacturee,
+    );
+  }
+  return (raison: t.etat.motifNonCommunique, suite: null);
+}
+
+/// H26 : la raison et sa suite en une phrase (« … · … »), la forme de
+/// `LigneRaisonSeance`, pour un endroit qui n'a qu'une ligne de texte (la
+/// salle qui refuse l'entree).
+String phraseRaisonEtSuite(({String raison, String? suite}) pourquoi) {
+  final String? suite = pourquoi.suite;
+  return suite == null || suite.isEmpty
+      ? pourquoi.raison
+      : t.etat.raisonEtSuite(raison: pourquoi.raison, suite: suite);
+}

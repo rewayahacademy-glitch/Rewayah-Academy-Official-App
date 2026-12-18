@@ -300,11 +300,27 @@ class LigneHistorique extends StatelessWidget {
     super.key,
     this.annulee = false,
     this.enTable = false,
+    this.raison,
   });
 
   /// Vrai (L7, 11/12/2026) : la ligne est une ligne de table, en colonnes
   /// alignees sur [EnteteTableHistorique] ; faux : la ligne de telephone.
   final bool enTable;
+
+  /// H26 (18/12/2026) : pourquoi la seance annulee n'a pas eu lieu, deja en
+  /// mots (la phrase du detail, la meme partout), ou `null`. Posee sous la
+  /// pastille, coupee a [lignesRaison] lignes : la ligne entiere ouvre le
+  /// detail, ou elle se lit en entier (jamais un lien dans la ligne).
+  final String? raison;
+
+  /// Les lignes de [raison] au plus, dans la ligne : celles d'une portion de
+  /// la regle 7 (`TexteToutLire.lignesPortion`), pour qu'une raison connue
+  /// (une phrase) se lise en entier dans la colonne etroite du telephone ; un
+  /// texte long de la direction se coupe, le detail le dit en entier.
+  static const int lignesRaison = 4;
+
+  /// La cle de la raison, dans la ligne.
+  static const Key raisonKey = ValueKey<String>('historique-ligne-motif');
 
   /// Vrai quand la seance est annulee : pastille « Annulee » et horaire barre
   /// (ANNUL-VIS-1).
@@ -378,9 +394,26 @@ class LigneHistorique extends StatelessWidget {
         Text(sousTitre, style: doux),
       ],
     );
-    final Widget pastille = annulee
+    final Widget pastilleSeule = annulee
         ? PastilleEtatSeance(etat: EtatPastilleSeance.annulee, libelle: statut)
         : StatusPill(libelle: statut, ton: ton);
+    // H26 : la raison d'une seance annulee, sous sa pastille, la ou elle est.
+    final String? motif = raison;
+    final Widget pastille = motif == null
+        ? pastilleSeule
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              pastilleSeule,
+              Ecart.vXs,
+              LigneRaisonSeance(
+                key: raisonKey,
+                raison: motif,
+                lignesMax: lignesRaison,
+              ),
+            ],
+          );
     final Widget chevron = IconTheme(
       data: palette.inkMuted.asIconTheme(size: AppSpacing.xl),
       child: Icon(AppIcons.chevron.repos),
@@ -560,7 +593,11 @@ class EntreeHistorique {
     required this.semantique,
     required this.onPress,
     this.annulee = false,
+    this.raison,
   });
+
+  /// Voir [LigneHistorique.raison].
+  final String? raison;
 
   /// La cle de la ligne rendue (retrouvee par les tests et les robots).
   final Key cle;
@@ -605,6 +642,7 @@ class EntreeHistorique {
     onPress: onPress,
     annulee: annulee,
     enTable: enTable,
+    raison: raison,
   );
 }
 

@@ -329,7 +329,8 @@
       "filtreVideTitre": "لا حصة مطابقة",
       "filtreVidePhrase": "غيّر عوامل التصفية لتجد الحصص الأخرى.",
       "tronquee": "تُعرض أحدث ⁨{nombre}⁩ حصة.",
-      "ouvrir": "حصة ⁨{date}⁩، ⁨{classe}⁩، ⁨{etat}⁩"
+      "ouvrir": "حصة ⁨{date}⁩، ⁨{classe}⁩، ⁨{etat}⁩",
+      "etatAvecMotif": "⁨{etat}⁩: ⁨{motif}⁩"
     },
     "observations": {
       "indisponibleTitre": "سجل المتابعات غير متاح",

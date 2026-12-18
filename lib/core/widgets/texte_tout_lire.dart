@@ -66,6 +66,7 @@ class TexteToutLire extends StatefulWidget {
   /// depasse.
   const TexteToutLire(this.texte, {this.style, super.key})
     : suite = null,
+      lignesRepliees = null,
       _portion = false;
 
   /// Un resume : [texte] toujours lu en entier, puis « Lire la suite » qui
@@ -75,14 +76,23 @@ class TexteToutLire extends StatefulWidget {
     required String this.suite,
     this.style,
     super.key,
-  }) : _portion = false;
+  }) : lignesRepliees = null,
+       _portion = false;
 
   /// Une portion (regle 7 du directeur, 18/12/2026) : [texte] replie sur
   /// [lignesPortion] lignes, puis « Lire la suite » qui l'ouvre en entier
   /// sur place, s'il depasse.
-  const TexteToutLire.portion(this.texte, {this.style, super.key})
-    : suite = null,
-      _portion = true;
+  ///
+  /// H26 (18/12/2026) : [lignesRepliees] replie sur moins de lignes la ou la
+  /// portion est une ligne de liste (le motif d'une seance annulee dans
+  /// l'historique de l'eleve) ; `null` : [lignesPortion].
+  const TexteToutLire.portion(
+    this.texte, {
+    this.style,
+    this.lignesRepliees,
+    super.key,
+  }) : suite = null,
+       _portion = true;
 
   /// Le texte, ou le resume, deja isole (`isolerSens`) si besoin.
   final String texte;
@@ -95,6 +105,10 @@ class TexteToutLire extends StatefulWidget {
 
   /// Vrai pour une portion ([TexteToutLire.portion]).
   final bool _portion;
+
+  /// Le nombre de lignes d'une portion repliee, quand il n'est pas
+  /// [lignesPortion] ; `null` hors d'une portion.
+  final int? lignesRepliees;
 
   /// Le nombre de lignes d'un apercu replie.
   static const int lignes = 3;
@@ -116,8 +130,9 @@ class TexteToutLire extends StatefulWidget {
 class _TexteToutLireState extends State<TexteToutLire> {
   bool _ouvert = false;
 
-  int get _lignes =>
-      widget._portion ? TexteToutLire.lignesPortion : TexteToutLire.lignes;
+  int get _lignes => widget._portion
+      ? widget.lignesRepliees ?? TexteToutLire.lignesPortion
+      : TexteToutLire.lignes;
 
   bool _depasse(BoxConstraints c, TextStyle style) {
     if (!c.hasBoundedWidth || c.maxWidth <= 0) return false;

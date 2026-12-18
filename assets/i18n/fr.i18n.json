@@ -10684,7 +10684,8 @@
       "filtreVideTitre": "Aucune séance ne correspond",
       "filtreVidePhrase": "Changez les filtres pour retrouver les autres séances.",
       "tronquee": "Les {nombre} séances les plus récentes sont affichées.",
-      "ouvrir": "Séance du {date}, {classe}, {etat}"
+      "ouvrir": "Séance du {date}, {classe}, {etat}",
+      "etatAvecMotif": "{etat}\u00a0: {motif}"
     },
     "observations": {
       "indisponibleTitre": "Historique des observations indisponible",

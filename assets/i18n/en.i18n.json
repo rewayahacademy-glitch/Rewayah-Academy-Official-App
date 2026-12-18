@@ -10687,7 +10687,8 @@
       "filtreVideTitre": "No session matches",
       "filtreVidePhrase": "Change the filters to find the other sessions.",
       "tronquee": "The {nombre} most recent sessions are shown.",
-      "ouvrir": "Session of {date}, {classe}, {etat}"
+      "ouvrir": "Session of {date}, {classe}, {etat}",
+      "etatAvecMotif": "{etat}: {motif}"
     },
     "observations": {
       "indisponibleTitre": "Observation history unavailable",
