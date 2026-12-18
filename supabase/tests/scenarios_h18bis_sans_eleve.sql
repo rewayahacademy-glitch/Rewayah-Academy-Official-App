@@ -4,8 +4,8 @@
 --      sans eleve, ou dont tous les eleves sont suspendus, n'a personne ; un eleve qui paie, ou qui recoit une bourse
 --      entiere, peut entrer aussitot ;
 --   B. avant T + 30 : ni avertissement au titulaire, ni pre-alerte a l'equipe, ni alerte a la direction (push ou
---      courriel) quand aucun eleve ne peut entrer ; le circuit ordinaire partout ailleurs (deux eleves dont un suspendu,
---      un eleve qui a paye avant la seance, un remplacant deja en route) ;
+--      courriel) quand aucun eleve ne peut entrer, meme avec un remplacant deja en route (H18-TER) ; le circuit ordinaire
+--      partout ailleurs (deux eleves dont un suspendu, un eleve qui a paye avant la seance) ;
 --   C. a l'echeance du titulaire, la famille ne lit pas « un remplacant est recherche » quand plus aucun eleve ne peut
 --      entrer (suspendu apres l'ouverture du cycle) ; elle le lit dans la classe ordinaire ;
 --   D. a T + 30 : la seance est annulee (planned ou in_progress), sa phrase ecrite sur elle, une trace dans
@@ -103,7 +103,7 @@ GRANT EXECUTE ON FUNCTION pg_temp.vrai(boolean, text), pg_temp.u(text) TO authen
 -- direction, sans abonnement push (une alerte lui partirait donc aussi par courriel). Un foyer par classe.
 --   K1 : un seul eleve (E1), suspendu.                     -> annulee, jamais reportee
 --   K2 : deux eleves, E2 peut entrer, E3 suspendu.          -> circuit ordinaire
---   K3 : un seul eleve (E4), suspendu ; R1 a pris.          -> remplacant en route : circuit ordinaire
+--   K3 : un seul eleve (E4), suspendu ; R1 a pris.          -> annulee aussi (H18-TER : personne ne l'attend)
 --   K4 : aucun eleve ; le titulaire est passe quelques     -> annulee depuis in_progress
 --        secondes (seance ouverte).
 --   K5 : un seul eleve (E5), suspendu, qui paie avant.      -> circuit ordinaire
@@ -273,8 +273,8 @@ SELECT pg_temp.vrai(
   AND pg_temp.n('13', 'remplacement_personne_en_salle', '205') = 1,
   'B. K5 (l''eleve a paye avant la seance) : le circuit ordinaire');
 SELECT pg_temp.vrai(
-  pg_temp.n('13', 'remplacement_personne_en_salle', '203') = 1,
-  'B. K3 (remplacant en route, pas encore entre) : la direction est alertee, comme avant');
+  pg_temp.n('13', 'remplacement_personne_en_salle', '203') = 0,
+  'B. K3 (remplacant en route, aucun eleve ne peut entrer) : la direction n''est pas alertee (H18-TER)');
 SELECT pg_temp.vrai(
   EXISTS (SELECT 1 FROM public.remplacements_preparation WHERE session_id = pg_temp.u('206') AND evenement = 'pre_alerte'),
   'B. K6 (son eleve peut encore entrer) : la pre-alerte part');
@@ -307,9 +307,9 @@ VALUES (pg_temp.u('206'), 'absence_declaree', pg_temp.u('6'), pg_temp.u('13'), p
 -- ---------------------------------------------------------------------------------------------------------------------
 CREATE TEMP TABLE passage_30 AS
   SELECT private.remplacement_auto_passer(pg_temp.debut('201') + interval '30 minutes') AS r;
-SELECT pg_temp.vrai((SELECT (r ->> 'sans_eleve')::integer = 3 AND (r ->> 'reportees')::integer = 3
+SELECT pg_temp.vrai((SELECT (r ->> 'sans_eleve')::integer = 4 AND (r ->> 'reportees')::integer = 2
                             AND (r ->> 'erreurs')::integer = 0 FROM passage_30),
-  'D. T + 30 : trois seances annulees sans eleve (K1, K4, K6), trois reportees (K2, K3, K5), aucune erreur');
+  'D. T + 30 : quatre seances annulees sans eleve (K1, K3, K4, K6), deux reportees (K2, K5), aucune erreur');
 SELECT pg_temp.vrai(
   pg_temp.statut('201') = 'canceled'
   AND (SELECT motif_annulation FROM public.sessions WHERE id = pg_temp.u('201'))
@@ -331,26 +331,31 @@ SELECT pg_temp.vrai(
   'D. K6 : annulee malgre l''absence declaree a la main, aucun report');
 SELECT pg_temp.vrai(
   pg_temp.statut('202') = 'teacher_absent' AND pg_temp.reports('202') = 1
-  AND pg_temp.statut('203') = 'teacher_absent' AND pg_temp.reports('203') = 1
   AND pg_temp.statut('205') = 'teacher_absent' AND pg_temp.reports('205') = 1
   AND (SELECT date_proposee IS NOT NULL FROM public.seances_reportees WHERE session_id = pg_temp.u('202'))
   AND NOT EXISTS (SELECT 1 FROM public.seances_sans_eleve
-                   WHERE session_id IN (pg_temp.u('202'), pg_temp.u('203'), pg_temp.u('205'))),
-  'D. K2, K3 (remplacant en route, eleve suspendu) et K5 : reportees avec une date proposee, comme avant');
-SELECT pg_temp.vrai(pg_temp.n('9', 'seance_reportee', '203') = 1,
-  'D. K3 : le remplacant en route lit le report, comme avant');
+                   WHERE session_id IN (pg_temp.u('202'), pg_temp.u('205'))),
+  'D. K2 et K5 : reportees avec une date proposee, comme avant');
+SELECT pg_temp.vrai(
+  pg_temp.statut('203') = 'canceled' AND pg_temp.reports('203') = 0
+  AND (SELECT motif_annulation FROM public.sessions WHERE id = pg_temp.u('203'))
+      = 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.'
+  AND (SELECT motif = 'acces_suspendu' AND eleves = 1 FROM public.seances_sans_eleve WHERE session_id = pg_temp.u('203'))
+  AND pg_temp.n('9', 'seance_reportee', '203') = 0,
+  'D. K3 (H18-TER) : annulee malgre le remplacant en route, sa phrase, sa trace, aucun report ni « seance reportee »');
 SELECT private.remplacement_auto_passer(pg_temp.debut('201') + interval '31 minutes');
 -- (Sans rien a faire, la sortie rapide de H18 rend ses compteurs sans la cle « sans_eleve » : zero.)
 SELECT pg_temp.vrai(
   coalesce((private.remplacement_auto_passer(pg_temp.debut('201') + interval '32 minutes') ->> 'sans_eleve')::integer, 0) = 0
-  AND (SELECT pg_catalog.count(*) FROM public.seances_sans_eleve WHERE session_id::text LIKE 'b1b00000-%') = 3
-  AND (SELECT pg_catalog.count(*) FROM public.seances_reportees WHERE session_id::text LIKE 'b1b00000-%') = 3,
+  AND (SELECT pg_catalog.count(*) FROM public.seances_sans_eleve WHERE session_id::text LIKE 'b1b00000-%') = 4
+  AND (SELECT pg_catalog.count(*) FROM public.seances_reportees WHERE session_id::text LIKE 'b1b00000-%') = 2,
   'D. deux passages de plus : rien de nouveau');
 -- Apres la fin prevue et apres l'echeance des reports : rien ne revient sur ces seances.
 SELECT private.remplacement_auto_passer(pg_temp.debut('201') + interval '3 days');
 SELECT pg_temp.vrai(
   pg_temp.statut('201') = 'canceled' AND pg_temp.statut('204') = 'canceled' AND pg_temp.statut('206') = 'canceled'
-  AND pg_temp.reports('201') + pg_temp.reports('204') + pg_temp.reports('206') = 0,
+  AND pg_temp.statut('203') = 'canceled'
+  AND pg_temp.reports('201') + pg_temp.reports('203') + pg_temp.reports('204') + pg_temp.reports('206') = 0,
   'D. trois jours plus tard : toujours annulees, jamais reportees ni redatees');
 
 -- ---------------------------------------------------------------------------------------------------------------------
@@ -418,8 +423,8 @@ SELECT pg_temp.vrai(
   (SELECT pg_catalog.array_agg(e ->> 'etat') FROM planning, pg_catalog.jsonb_array_elements(planning.s) e
     WHERE e ->> 'seance_id' = pg_temp.u('206')::text) = ARRAY['sans_eleve']
   AND (SELECT pg_catalog.array_agg(e ->> 'etat') FROM planning, pg_catalog.jsonb_array_elements(planning.s) e
-        WHERE e ->> 'seance_id' = pg_temp.u('203')::text) = ARRAY['remplacee'],
-  'G. K6 : une seule ligne, « sans eleve » a la place de l''absence declaree ; K3 reste « remplacee »');
+        WHERE e ->> 'seance_id' = pg_temp.u('203')::text) = ARRAY['sans_eleve'],
+  'G. K6 et K3 : une seule ligne chacune, « sans eleve » a la place de l''absence declaree et du remplacement');
 SELECT pg_temp.qui('1', 'teacher');
 SET LOCAL ROLE authenticated;
 DO $refus$

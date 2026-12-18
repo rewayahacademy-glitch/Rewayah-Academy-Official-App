@@ -23,9 +23,10 @@
 // qu'il a declare met ses villes en tete ; une ville d'un autre pays se
 // confirme dans la liste (« Oui, c'est ma ville ») avant que le bouton
 // « Enregistrer ma ville » se montre, et la reponse s'ecrit avec la ville.
-// Le candidat l'ouvre depuis son accueil, par-dessus lui (`parDessus`) : le
-// routeur lui ferme l'adresse `/ville` ; la page se retire alors d'elle-meme,
-// sans toucher a l'historique du navigateur, et l'accueil reparait.
+// Le candidat l'ouvre depuis son accueil (« Corriger ma ville ») ; H20-BIS
+// (18/12/2026) : a sa propre adresse, ouverte par le routeur dans la porte de
+// l'attente. Le retour, l'enregistrement et la fleche ramenent a son accueil,
+// et le retour du navigateur fait la meme chose.
 
 import 'dart:async';
 
@@ -42,6 +43,7 @@ import '../../core/profil/service_profil_enseignant.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/session/session_state.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -52,11 +54,7 @@ import '../../core/widgets/page_shell.dart';
 /// La page de la ville.
 class VillePage extends ConsumerStatefulWidget {
   /// Cree la page.
-  const VillePage({super.key, this.parDessus = false});
-
-  /// H20 : ouverte par-dessus l'accueil du candidat (`Navigator.push`, sans
-  /// adresse) ; le retour, l'enregistrement et « Plus tard » la retirent.
-  final bool parDessus;
+  const VillePage({super.key});
 
   @override
   ConsumerState<VillePage> createState() => _EtatVillePage();
@@ -74,14 +72,18 @@ class _EtatVillePage extends ConsumerState<VillePage> {
 
   AppRole? get _role => ref.read(sessionProvider).role;
 
+  /// Un candidat (compte en attente) : son accueil est `/attente`, la page des
+  /// disponibilites lui est fermee, et la page revient toujours d'ou il vient.
+  bool get _candidat => ref.read(sessionProvider).porte == PorteAcces.attente;
+
   String get _racine {
     final AppRole? role = _role;
     return role == null ? Routes.racine : Routes.racinePour(role);
   }
 
   void _versLaRacine() {
-    if (widget.parDessus) {
-      Navigator.of(context).pop();
+    if (_candidat) {
+      retourBureau(context, repli: Routes.attente);
       return;
     }
     GoRouter.of(context).go(_racine);
@@ -92,7 +94,7 @@ class _EtatVillePage extends ConsumerState<VillePage> {
   /// d'ou l'on vient (FAM-6), l'accueil seulement s'il n'y a rien derriere
   /// (adresse ouverte directement).
   void _sortir() {
-    if (_exigee || widget.parDessus) {
+    if (_exigee || _candidat) {
       _versLaRacine();
       return;
     }
@@ -135,12 +137,9 @@ class _EtatVillePage extends ConsumerState<VillePage> {
           : ref.read(portLieuProvider).enregistrer(v.id));
       await _rafraichir();
       if (!mounted) return;
-      // Par-dessus l'accueil du candidat, la page des disponibilites lui est
-      // fermee : ses heures sont dans sa candidature, lues au fuseau de sa
-      // ville.
-      if (r.disponibilitesARelire &&
-          _role == AppRole.teacher &&
-          !widget.parDessus) {
+      // Au candidat, la page des disponibilites est fermee : ses heures sont
+      // dans sa candidature, lues au fuseau de sa ville.
+      if (r.disponibilitesARelire && _role == AppRole.teacher && !_candidat) {
         setState(() {
           _envoi = false;
           _relire = true;
@@ -221,8 +220,8 @@ class _EtatVillePage extends ConsumerState<VillePage> {
       titre: h.titre,
       // Sans obligation (changer de ville), on revient d'ou l'on vient
       // (FAM-6) ; pendant l'etape exigee, la page est la seule porte.
-      onRetour: widget.parDessus
-          ? () => Navigator.of(context).pop()
+      onRetour: _candidat
+          ? () => retourBureau(context, repli: Routes.attente)
           : obligatoire
           ? null
           : () => retourBureau(context, repli: _racine),

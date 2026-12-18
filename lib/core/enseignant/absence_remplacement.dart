@@ -43,6 +43,11 @@ enum EtatAbsence {
 
   /// `Demande annulee`.
   demandeAnnulee,
+
+  /// H23 (18/12/2026) : l'absence est ecrite, mais aucun eleve ne peut entrer
+  /// dans la seance (H18-BIS) : elle n'est proposee a aucun remplacant. Rendu
+  /// par le serveur (`sansEleve` de `declarer_absence_seance`), jamais deduit.
+  sansEleve,
 }
 
 /// Une offre de remplacement : une seance d'une autre Classe a assurer.

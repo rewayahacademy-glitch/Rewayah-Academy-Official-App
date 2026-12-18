@@ -56,6 +56,7 @@
       "enseignantAffecte": "تم تعيين معلم للفصل.",
       "demandeClose": "أُغلق طلب الموعد.",
       "remplacementPropose": "عُرضت عليك حصة بديلة.",
+      "remplacementProposeQuand": "عُرضت عليك حصة بديلة يوم ⁨{quand}⁩.",
       "remplacementPris": "تم إسناد حصة بديلة.",
       "controleMissionAttribuee": "تم إسناد مهمة مراقبة إليك.",
       "controleMissionNonControlee": "لم تتم مراجعة مهمة مراقبة.",
@@ -2441,13 +2442,15 @@
         "notice": "يبقى إسنادك إلى الفصل كما هو.",
         "declarer": "التصريح بغيابي",
         "echec": "لم يكتمل الطلب. أعد المحاولة بعد لحظة.",
+        "sansElevePhrase": "لا يستطيع أي طالب دخول هذه الحصة: لن تُعرض على أي بديل. إن لم يتغير شيء فستُلغى دون تأجيل.",
         "etats": {
           "enregistree": "سُجِّل الغياب",
           "recherche": "جارٍ البحث عن بديل",
           "remplacantConfirme": "البديل مؤكَّد",
           "aucunRemplacant": "لا بديل مؤكَّد",
           "seanceAnnulee": "أُلغيت الحصة",
-          "demandeAnnulee": "أُلغي الطلب"
+          "demandeAnnulee": "أُلغي الطلب",
+          "sansEleve": "سُجِّل الغياب، دون استخلاف"
         }
       },
       "remplacement": {
@@ -2484,6 +2487,12 @@
       "erreur": "تعذّرت قراءة هذا الفصل. أعد المحاولة بعد لحظة.",
       "introuvable": "هذا الفصل ليس من فصولك",
       "introuvableDetail": "ربما أُغلق، أو هو لمعلم آخر.",
+      "remplacant": {
+        "confirme": "تتولّى هذه الحصة استخلافًا عن معلم الفصل.",
+        "proposee": "عُرضت عليك هذه الحصة للاستخلاف: معلم الفصل غائب.",
+        "repondre": "الرد في الاستبدالات",
+        "chargement": "جارٍ تحميل الاستخلاف."
+      },
       "revue": "فتح مراجعة الفصل",
       "ressourcesTitre": "الموارد الأخيرة",
       "progressionTitre": "تقدم الفصل",

@@ -926,3 +926,21 @@ Deno.test('message libre : une image hors du site, sans texte de remplacement ou
     donnees: { sujet: 'S', corps: 'C', raison: '' } }, 'fr')
   assertEquals(sans.raison, FRANCAIS.raisons.direction)
 })
+
+// H23 (18/12/2026, migration 20261220300000) : le courriel de repli d'une proposition de remplacement dit le jour et
+// l'heure de la seance chez l'enseignant ; sans date, la phrase d'avant.
+Deno.test('H23 : la proposition de remplacement dit la seance, dans les cinq langues', () => {
+  const avec = (langue: string) => contenuPour({ modele: 'remplacement_propose', categorie: 'classes', essentielle: true,
+    donnees: { session_id: 's', debut_local: '2026-12-19T19:00:00' } }, langue)
+  const sans = (langue: string) => contenuPour({ modele: 'remplacement_propose', categorie: 'classes', essentielle: true,
+    donnees: { session_id: 's' } }, langue)
+  const texte = (c: ReturnType<typeof contenuPour>) => composer(c).texte
+  assert(texte(avec('fr')).includes('pour la séance du 19 décembre 2026 à 19:00.'), texte(avec('fr')))
+  assert(texte(avec('en')).includes('19:00'), texte(avec('en')))
+  for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {
+    assert(texte(avec(l)).includes('19:00'), `${l} : ${texte(avec(l))}`)
+    assert(!texte(sans(l)).includes('19:00'), l)
+    assert(!/undefined|null/.test(texte(avec(l))), l)
+  }
+  assert(texte(sans('fr')).includes('Un remplacement de cours vous est proposé. Répondez dans l’application'), texte(sans('fr')))
+})
