@@ -9363,15 +9363,15 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String seanceDeplaceeQuand({required Object quand}) => 'A session is moved to ${quand}.';
 	@override String get enseignanteAbsente => 'The teacher will be absent from a session. A replacement is being sought.';
 	@override String enseignanteAbsenteQuand({required Object quand}) => 'The teacher will be absent from the session of ${quand}. A replacement is being sought.';
-	@override String get remplacementAvertissement => 'You are not in the room yet. Join quickly: otherwise you lose access to today\'s session.';
+	@override String get remplacementAvertissement => 'You are not in the room. Join quickly: otherwise you lose access to today\'s session.';
 	@override String remplacementAvertissementMinutes({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(minutes,
-		one: 'You are not in the room yet. Join within the minute: otherwise you lose access to today\'s session.',
-		other: 'You are not in the room yet. Join within ${minutes} minutes: otherwise you lose access to today\'s session.',
+		one: 'You are not in the room. Join within the minute: otherwise you lose access to today\'s session.',
+		other: 'You are not in the room. Join within ${minutes} minutes: otherwise you lose access to today\'s session.',
 	);
 	@override String get remplacementPreAlerte => 'A replacement is being prepared: a teacher is not yet in their room. Declare yourself ready in Replacements.';
 	@override String get remplacementInutile => 'The replacement is no longer needed: the class teacher has arrived. Thank you for being ready.';
-	@override String get titulaireEnRetard => 'The class teacher is late. The academy is looking for a replacement: stay in the room.';
-	@override String get titulaireEnRetardDirection => 'A class teacher has not entered their room. A replacement is being sought: see the schedule.';
+	@override String get titulaireEnRetard => 'The class teacher is not in the room. The academy is looking for a replacement: stay in the room.';
+	@override String get titulaireEnRetardDirection => 'A class teacher is not in their room. A replacement is being sought: see the schedule.';
 	@override String get remplacantArrive => 'A replacement is arriving: stay in the room.';
 	@override String get classeSupprimee => 'The class is closed.';
 	@override String get classeSupprimeeSoi => 'Your class is closed.';
@@ -13719,10 +13719,10 @@ class _Traductions$a3bis$notifications$en extends Traductions$a3bis$notification
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get avertissement => 'You are not in the room yet. Come in quickly: if a teacher has offered to replace you, you lose access to today\'s session.';
+	@override String get avertissement => 'You are not in the room. Come in quickly: if a teacher has offered to replace you, you lose access to today\'s session.';
 	@override String avertissementMinutes({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(minutes,
-		one: 'You are not in the room yet. Come in within the minute: after that, if a teacher has offered to replace you, you lose access to today\'s session.',
-		other: 'You are not in the room yet. Come in within ${minutes} minutes: after that, if a teacher has offered to replace you, you lose access to today\'s session.',
+		one: 'You are not in the room. Come in within the minute: after that, if a teacher has offered to replace you, you lose access to today\'s session.',
+		other: 'You are not in the room. Come in within ${minutes} minutes: after that, if a teacher has offered to replace you, you lose access to today\'s session.',
 	);
 }
 
@@ -13735,7 +13735,7 @@ class _Traductions$a3bis$regles$en extends Traductions$a3bis$regles$fr {
 	// Translations
 	@override String get perteDetail => 'If a teacher has offered, they replace the teacher, who can no longer join today\'s session, and families are notified. If nobody has offered, the teacher can still come in: the session stays open to replacement until it ends.';
 	@override String get alerteDirection => 'Management alert';
-	@override String get alerteDirectionDetail => 'If neither the teacher nor a replacement has joined the room, the management receives an email, once per session.';
+	@override String get alerteDirectionDetail => 'If neither the teacher nor a replacement is in the room, the management receives an alert in the app, once per session.';
 	@override String get avertissementDetail => 'The teacher is warned that they risk losing the session. Free teachers can offer to replace them.';
 	@override String get seanceTardive => 'Session created late';
 	@override String get seanceTardiveDetail => 'A session created less than this delay before its start is never taken from the teacher automatically. The management alert is still sent.';
@@ -45702,12 +45702,12 @@ extension on TraductionsEn {
 			'notifications.evenements.seanceDeplaceeQuand' => ({required Object quand}) => 'A session is moved to ${quand}.',
 			'notifications.evenements.enseignanteAbsente' => 'The teacher will be absent from a session. A replacement is being sought.',
 			'notifications.evenements.enseignanteAbsenteQuand' => ({required Object quand}) => 'The teacher will be absent from the session of ${quand}. A replacement is being sought.',
-			'notifications.evenements.remplacementAvertissement' => 'You are not in the room yet. Join quickly: otherwise you lose access to today\'s session.',
-			'notifications.evenements.remplacementAvertissementMinutes' => ({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(minutes, one: 'You are not in the room yet. Join within the minute: otherwise you lose access to today\'s session.', other: 'You are not in the room yet. Join within ${minutes} minutes: otherwise you lose access to today\'s session.', ), 
+			'notifications.evenements.remplacementAvertissement' => 'You are not in the room. Join quickly: otherwise you lose access to today\'s session.',
+			'notifications.evenements.remplacementAvertissementMinutes' => ({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(minutes, one: 'You are not in the room. Join within the minute: otherwise you lose access to today\'s session.', other: 'You are not in the room. Join within ${minutes} minutes: otherwise you lose access to today\'s session.', ), 
 			'notifications.evenements.remplacementPreAlerte' => 'A replacement is being prepared: a teacher is not yet in their room. Declare yourself ready in Replacements.',
 			'notifications.evenements.remplacementInutile' => 'The replacement is no longer needed: the class teacher has arrived. Thank you for being ready.',
-			'notifications.evenements.titulaireEnRetard' => 'The class teacher is late. The academy is looking for a replacement: stay in the room.',
-			'notifications.evenements.titulaireEnRetardDirection' => 'A class teacher has not entered their room. A replacement is being sought: see the schedule.',
+			'notifications.evenements.titulaireEnRetard' => 'The class teacher is not in the room. The academy is looking for a replacement: stay in the room.',
+			'notifications.evenements.titulaireEnRetardDirection' => 'A class teacher is not in their room. A replacement is being sought: see the schedule.',
 			'notifications.evenements.remplacantArrive' => 'A replacement is arriving: stay in the room.',
 			'notifications.evenements.classeSupprimee' => 'The class is closed.',
 			'notifications.evenements.classeSupprimeeSoi' => 'Your class is closed.',
@@ -51432,11 +51432,11 @@ extension on TraductionsEn {
 			'a3bis.salle.titulaireEntre' => 'The class teacher joined the room first: the replacement is no longer needed. Thank you for being ready.',
 			'a3bis.salle.remplacantEntreTitre' => 'A replacement has taken the class',
 			'a3bis.salle.remplacantEntre' => 'The replacement who took the class joined the room first: today\'s session is taken from you. You remain the class teacher.',
-			'a3bis.notifications.avertissement' => 'You are not in the room yet. Come in quickly: if a teacher has offered to replace you, you lose access to today\'s session.',
-			'a3bis.notifications.avertissementMinutes' => ({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(minutes, one: 'You are not in the room yet. Come in within the minute: after that, if a teacher has offered to replace you, you lose access to today\'s session.', other: 'You are not in the room yet. Come in within ${minutes} minutes: after that, if a teacher has offered to replace you, you lose access to today\'s session.', ), 
+			'a3bis.notifications.avertissement' => 'You are not in the room. Come in quickly: if a teacher has offered to replace you, you lose access to today\'s session.',
+			'a3bis.notifications.avertissementMinutes' => ({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(minutes, one: 'You are not in the room. Come in within the minute: after that, if a teacher has offered to replace you, you lose access to today\'s session.', other: 'You are not in the room. Come in within ${minutes} minutes: after that, if a teacher has offered to replace you, you lose access to today\'s session.', ), 
 			'a3bis.regles.perteDetail' => 'If a teacher has offered, they replace the teacher, who can no longer join today\'s session, and families are notified. If nobody has offered, the teacher can still come in: the session stays open to replacement until it ends.',
 			'a3bis.regles.alerteDirection' => 'Management alert',
-			'a3bis.regles.alerteDirectionDetail' => 'If neither the teacher nor a replacement has joined the room, the management receives an email, once per session.',
+			'a3bis.regles.alerteDirectionDetail' => 'If neither the teacher nor a replacement is in the room, the management receives an alert in the app, once per session.',
 			'a3bis.regles.avertissementDetail' => 'The teacher is warned that they risk losing the session. Free teachers can offer to replace them.',
 			'a3bis.regles.seanceTardive' => 'Session created late',
 			'a3bis.regles.seanceTardiveDetail' => 'A session created less than this delay before its start is never taken from the teacher automatically. The management alert is still sent.',

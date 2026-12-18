@@ -63,8 +63,8 @@ export const TEXTES: Record<string, Ligne> = {
     ar: 'يجري التحضير لتعويض حصة: أعلنوا استعدادكم في التطبيق.',
   },
   remplacement_avertissement: {
-    fr: 'Vous n\'êtes pas encore dans la salle : rejoignez-la maintenant.',
-    ar: 'لستم في القاعة بعد: انضموا إليها الآن.',
+    fr: 'Vous n\'êtes pas dans la salle : rejoignez-la maintenant.',
+    ar: 'لستم في القاعة: انضموا إليها الآن.',
   },
   remplacement_inutile: {
     fr: 'Le remplacement n\'est plus nécessaire : merci de votre disponibilité.',
@@ -100,11 +100,11 @@ export const TEXTES: Record<string, Ligne> = {
   },
   titulaire_en_retard: {
     fr: (p) => estStaff(p)
-      ? 'Un enseignant n\'est pas entré dans sa salle : un remplaçant est recherché.'
-      : 'L\'enseignant est en retard : restez dans la salle, un remplaçant est recherché.',
+      ? 'Un enseignant n\'est pas dans sa salle : un remplaçant est recherché.'
+      : 'L\'enseignant n\'est pas dans la salle : restez-y, un remplaçant est recherché.',
     ar: (p) => estStaff(p)
-      ? 'معلم لم يدخل قاعته: يجري البحث عن بديل.'
-      : 'المعلم متأخر: ابقوا في القاعة، يجري البحث عن بديل.',
+      ? 'معلم ليس في قاعته: يجري البحث عن بديل.'
+      : 'المعلم ليس في القاعة: ابقوا فيها، يجري البحث عن بديل.',
   },
   seance_reportee: {
     fr: (p) => estStaff(p)

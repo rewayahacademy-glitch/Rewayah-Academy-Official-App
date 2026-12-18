@@ -10654,15 +10654,15 @@
       "seanceDeplaceeQuand": "A session is moved to {quand}.",
       "enseignanteAbsente": "The teacher will be absent from a session. A replacement is being sought.",
       "enseignanteAbsenteQuand": "The teacher will be absent from the session of {quand}. A replacement is being sought.",
-      "remplacementAvertissement": "You are not in the room yet. Join quickly: otherwise you lose access to today's session.",
+      "remplacementAvertissement": "You are not in the room. Join quickly: otherwise you lose access to today's session.",
       "remplacementAvertissementMinutes(param=minutes)": {
-        "one": "You are not in the room yet. Join within the minute: otherwise you lose access to today's session.",
-        "other": "You are not in the room yet. Join within {minutes} minutes: otherwise you lose access to today's session."
+        "one": "You are not in the room. Join within the minute: otherwise you lose access to today's session.",
+        "other": "You are not in the room. Join within {minutes} minutes: otherwise you lose access to today's session."
       },
       "remplacementPreAlerte": "A replacement is being prepared: a teacher is not yet in their room. Declare yourself ready in Replacements.",
       "remplacementInutile": "The replacement is no longer needed: the class teacher has arrived. Thank you for being ready.",
-      "titulaireEnRetard": "The class teacher is late. The academy is looking for a replacement: stay in the room.",
-      "titulaireEnRetardDirection": "A class teacher has not entered their room. A replacement is being sought: see the schedule.",
+      "titulaireEnRetard": "The class teacher is not in the room. The academy is looking for a replacement: stay in the room.",
+      "titulaireEnRetardDirection": "A class teacher is not in their room. A replacement is being sought: see the schedule.",
       "remplacantArrive": "A replacement is arriving: stay in the room.",
       "classeSupprimee": "The class is closed.",
       "classeSupprimeeSoi": "Your class is closed.",
@@ -17740,16 +17740,16 @@
       "remplacantEntre": "The replacement who took the class joined the room first: today's session is taken from you. You remain the class teacher."
     },
     "notifications": {
-      "avertissement": "You are not in the room yet. Come in quickly: if a teacher has offered to replace you, you lose access to today's session.",
+      "avertissement": "You are not in the room. Come in quickly: if a teacher has offered to replace you, you lose access to today's session.",
       "avertissementMinutes(param=minutes)": {
-        "one": "You are not in the room yet. Come in within the minute: after that, if a teacher has offered to replace you, you lose access to today's session.",
-        "other": "You are not in the room yet. Come in within {minutes} minutes: after that, if a teacher has offered to replace you, you lose access to today's session."
+        "one": "You are not in the room. Come in within the minute: after that, if a teacher has offered to replace you, you lose access to today's session.",
+        "other": "You are not in the room. Come in within {minutes} minutes: after that, if a teacher has offered to replace you, you lose access to today's session."
       }
     },
     "regles": {
       "perteDetail": "If a teacher has offered, they replace the teacher, who can no longer join today's session, and families are notified. If nobody has offered, the teacher can still come in: the session stays open to replacement until it ends.",
       "alerteDirection": "Management alert",
-      "alerteDirectionDetail": "If neither the teacher nor a replacement has joined the room, the management receives an email, once per session.",
+      "alerteDirectionDetail": "If neither the teacher nor a replacement is in the room, the management receives an alert in the app, once per session.",
       "avertissementDetail": "The teacher is warned that they risk losing the session. Free teachers can offer to replace them.",
       "seanceTardive": "Session created late",
       "seanceTardiveDetail": "A session created less than this delay before its start is never taken from the teacher automatically. The management alert is still sent.",
