@@ -18,7 +18,10 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
    `deploy.yml`) touche un fichier protégé : il attend votre ordre.
 5. **387 candidats attendent leur entretien et aucun moment d'entretien n'est ouvert** (table `entretien_creneaux` vide
    en production) : cette étape ne peut pas avancer sans vous (geste 5). Jusqu'ici leur écran leur demandait « Choisissez
-   le moment » et menait à un choix vide ; le lot H4 (PR #993) leur dit la vérité.
+   le moment » et menait à un choix vide ; le lot H4 (PR #993) leur dit la vérité. **Une promesse déjà envoyée est
+   fausse** : le courriel et la notification « retenu pour un entretien » disent « nous vous écrirons dès qu'un moment
+   sera ouvert », mais ouvrir un moment n'écrit à personne (vérifié en base le 18/12 : `ouvrir_creneau_entretien`
+   n'envoie rien ; le modèle de courriel existe, rien ne l'envoie). Voir Q9.
 6. La promesse « examen sous 48 heures » n'est ni dans l'application, ni dans les courriels, ni sur le site : elle vient
    d'un texte publié ailleurs (annonce, réseau social, groupe). **Vous seul pouvez la retirer.**
 
@@ -32,6 +35,7 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
 | H8 Site public | Site allégé (scripts différés, textes sans taxe ni conversion fausses, 5 langues) | oui | aucune | ouvrir le site sur un téléphone |
 | H2-bis Textes | « n'est pas dans la salle » au lieu de « en retard » (vrai aussi quand l'enseignant sort) ; la direction « reçoit une alerte dans l'application, une seule fois par séance » | oui | aucune | lire les phrases |
 | H9 Base | La liste des conversations est construite en une requête (283 → 61 ms en local au volume de production ; la production mesurera) ; 9 index ; une politique de sécurité lue une fois par requête | oui | 2 migrations sur 3 installées | aucune action |
+| H9-BIS Lectures lentes | Le tableau de bord de la direction (comptes en attente de validation), la liste des enseignants et le choix de la ville se calculent en une passe au lieu d'une lecture par compte (local : 195 → 7 ms, 288 → 75 ms, 106 → 91 ms, 31 → 5 ms ; la production mesurera). Mêmes lignes, mêmes nombres (prouvé par comparaison ancien/nouveau corps) | oui (#992) | 3 migrations installées le 18/12 à 01:19, corps identiques au rejeu du pilote | ouvrir le tableau de bord et la liste des enseignants |
 
 ## 3. Vos gestes, dans l'ordre (5 minutes chacun)
 
@@ -58,6 +62,7 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
 | Q6 | Ajouter à la CI les nouveaux scénarios SQL et les tests des courriels (fichier `ci.yml` protégé) ? | Je l'écris |
 | Q7 | Un candidat refusé ou mis en pause ne lit que le titre (« Candidature refusée ») : la direction choisit un modèle de refus, mais aucun texte n'existe pour le candidat. Huit phrases sont proposées dans `H4-CANDIDATS.md` §7 (fr, en, ar). Vous les validez, ou vous les corrigez ? | Je les mets en ligne telles que vous les validez ; rien n'est en ligne avant |
 | Q8 | Refus, pause, pièce refusée, complément demandé : le candidat doit-il recevoir un courriel et une notification ? Aujourd'hui il l'apprend en ouvrant l'application | Je branche les canaux existants (H3) |
+| Q9 | Le courriel et la notification « retenu pour un entretien » promettent « nous vous écrirons dès qu'un moment sera ouvert », et rien ne le fait. On tient la promesse (à l'ouverture d'un moment, notification et cloche aux candidats qui peuvent le prendre, jamais un courriel par personne au-delà de 50) ou on la retire des deux textes ? | Je fais l'un ou l'autre ; en attendant, l'application ne la répète pas |
 
 ## 5. En cours cette nuit (agents)
 
@@ -65,8 +70,7 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
 | :- | :- |
 | H7 Fluidité | Les traits fugitifs (cause trouvée : un filet de séparation peint sur la ligne voisine), les saccades du défilement, et le tableau de bord qui lance ses lectures après le premier contenu |
 | H1-SUITE | L'écran de la direction pour décider les 20 séances en file de paie ; « remboursement demandé, envoyé » sur le paiement de la famille ; le recompte de Finance |
-| H9-BIS (PR #992, en vérification par le pilote) | Réécrits : tableau de bord de la direction (`indicateurs_admin`, `dossiers_en_attente`), `villes_proposees`, `lister_enseignants` (local : 195 → 7 ms, 288 → 75 ms, 31 → 5 ms, 106 → 91 ms). **Non améliorés** : le choix d'une classe par une famille (`vitrine_pour_eleve`) et la liste des candidatures (gain sûr impossible sans changer le schéma) |
-| H4 Candidats (PR #993) | Une phrase vraie par étape de la candidature (entretien à fixer, fixé, tenu ; pièce à reprendre) ; aucun délai chiffré (test) ; les phrases de refus attendent Q7 |
+| H4 Candidats (PR #993, CI en cours) | Une phrase vraie par étape de la candidature (entretien à fixer, fixé, tenu ; pièce à reprendre) ; aucun délai chiffré (test) ; les phrases de refus attendent Q7. Corrigé par le pilote : sans moment ouvert, la carte dit « Aucun moment d'entretien n'est encore ouvert. Quand il le sera, vous le choisirez ici. » (et non « l'académie vous écrit », faux, Q9) |
 
 ## 6. Non fait (et pourquoi)
 
@@ -76,4 +80,4 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
   navigation, qui attend votre ordre selon le rapport de l'agent H5 (règle « rien ne se déplace sans son ordre »).
 - `vitrine_pour_eleve` (2 s pour une famille qui choisit une classe) et `lister_candidatures` : non accélérés (voir H9-BIS).
 - Courriel et push sur refus, pause, pièce refusée (Q8) ; la phrase du push « retenu pour l'entretien » dit « Rien à faire »
-  en dur, à rendre vraie quand des moments seront ouverts.
+  en dur, à rendre vraie quand des moments seront ouverts, et sa promesse d'écrire attend Q9.
