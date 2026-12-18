@@ -1237,13 +1237,19 @@ class _BasculeState extends State<_Bascule> {
               physics: widget.tirable
                   ? const AlwaysScrollableScrollPhysics()
                   : null,
+              // H7 (17/12/2026) : le contenu qui defile a sa propre couche.
+              // Sans elle, chaque image du defilement repeignait toute la
+              // page (`SingleChildScrollView` ne la pose pas, a la difference
+              // d'une liste) ; avec elle, la page deja peinte se deplace.
               child: widget.defilante
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        avecGouttiere(enTete),
-                        avecGouttiere(corps),
-                      ],
+                  ? RepaintBoundary(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          avecGouttiere(enTete),
+                          avecGouttiere(corps),
+                        ],
+                      ),
                     )
                   // PAGESHELL-200-1 : le corps non defilant recoit la
                   // hauteur reellement disponible sous la tete, pas toute
@@ -1287,7 +1293,9 @@ class _BasculeState extends State<_Bascule> {
                   physics: widget.tirable
                       ? const AlwaysScrollableScrollPhysics()
                       : null,
-                  child: avecGouttiere(corps),
+                  // H7 : le corps qui defile a sa propre couche (voir plus
+                  // haut).
+                  child: RepaintBoundary(child: avecGouttiere(corps)),
                 )
               else
                 avecGouttiere(corps),

@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/communications/veille_messages.dart';
 import '../com_messages/entete_fil_contexte.dart' show titreFil;
+import '../com_messages/non_lus_messages.dart';
 import '../com_messages/port_messages_metier.dart';
 
 /// Qui a ecrit, puis la premiere ligne de son message : la conversation non
@@ -28,8 +29,13 @@ final FutureProvider<(String, String)?> dernierNonLuProvider =
         // d'entre eux est le premier rencontre : les pages se lisent jusqu'a
         // lui, puis s'arretent. Meme fil qu'avant, sans lire toute la liste.
         if (port is PortPagesFils) {
+          // H7 : la lecture des non-lus du compteur de la barre, partagee
+          // (une seule lecture au chargement).
+          final List<NonLusFil> lus = await ref.watch(
+            nonLusFilsProvider.future,
+          );
           final Set<String> nonLus = <String>{
-            for (final NonLusFil n in await lireNonLus(port)) n.filId,
+            for (final NonLusFil n in lus) n.filId,
           };
           if (nonLus.isEmpty) return null;
           ResumeFil? premier;
