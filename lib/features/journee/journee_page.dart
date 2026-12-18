@@ -1030,6 +1030,18 @@ class _CarteProchaineSeance extends ConsumerWidget {
                 ),
                 Ecart.vMd,
               ],
+              // H23 : la verite de l'absence, sur la seance, quand aucun eleve
+              // ne peut entrer (elle n'est proposee a personne).
+              if (absence == EtatAbsence.sansEleve) ...<Widget>[
+                Text(
+                  t.enseignant.journee.absence.sansElevePhrase,
+                  key: const ValueKey<String>('journee-absence-sans-eleve'),
+                  style: palette.inkMuted.applyTo(
+                    textes.bodyMedium ?? const TextStyle(),
+                  ),
+                ),
+                Ecart.vMd,
+              ],
               if (seanceAnnulee) ...<Widget>[
                 LigneRaisonSeance(
                   raison: absence == EtatAbsence.seanceAnnulee

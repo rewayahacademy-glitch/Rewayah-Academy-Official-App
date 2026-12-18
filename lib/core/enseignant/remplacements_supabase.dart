@@ -71,6 +71,11 @@ String cleRemplacement(String action, String seanceId) =>
 EtatAbsence? etatAbsenceServeur(Object? reponse) {
   if (reponse is! Map) return null;
   return switch (reponse['etat']) {
+    // H23 (migration 20261220300000) : aucun eleve ne peut entrer, l'absence
+    // n'est proposee a personne. Sans la cle (migration pas encore installee),
+    // l'etat d'avant.
+    'absence_declaree' when reponse['sansEleve'] == true =>
+      EtatAbsence.sansEleve,
     'absence_declaree' => EtatAbsence.enregistree,
     'remplacement_pris' ||
     'remplacement_designe_admin' => EtatAbsence.remplacantConfirme,

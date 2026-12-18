@@ -420,9 +420,14 @@ const MODELES: Record<string, Fabrique> = {
   classe_supprimee: (d) => avis(d, 'أُغلق الفصل', 'أُغلق الفصل',
     avec('أُغلق الفصل.', precisions(d, PRECISIONS_AR)) + ' تتواصل الإدارة معكم بشأن ما يلي.',
     'فتح التطبيق', '/tuteur'),
-  remplacement_propose: (d) => avis(d, 'عُرض عليك تعويض', 'عُرض عليك تعويض',
-    'عُرض عليك تعويض حصة. أجب في التطبيق حتى يكون الفصل مضمونًا.',
-    'عرض التعويض', '/enseignant/journee/remplacements'),
+  // H23 (18/12/2026) : يوم الحصة وساعتها بتوقيت المعلم (انظر modeles_fr.ts).
+  remplacement_propose: (d) => {
+    const quand = quandSeance(d, PRECISIONS_AR.locale, PRECISIONS_AR.a)
+    return avis(d, 'عُرض عليك تعويض', 'عُرض عليك تعويض',
+      (quand ? `عُرض عليك تعويض حصة يوم ${quand}.` : 'عُرض عليك تعويض حصة.')
+        + ' أجب في التطبيق حتى يكون الفصل مضمونًا.',
+      'عرض التعويض', '/enseignant/journee/remplacements')
+  },
   // H17 (18/12/2026) : جملة المعلم البديل (انظر modeles_fr.ts).
   remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
     ? avis(d, 'أُسندت إليكم الحصة', 'أُسندت إليكم الحصة',

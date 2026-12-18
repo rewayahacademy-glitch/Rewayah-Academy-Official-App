@@ -8,6 +8,7 @@ import 'package:rewayah_academy/core/admin/service_groupes.dart'
     show TypePublicGroupe;
 import 'package:rewayah_academy/core/communications/modeles_communication.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
+import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
@@ -67,6 +68,11 @@ List<Override> _surcharges(FauxServiceEnseignant enseignant) => <Override>[
   // Lot salle 3 (25/10/2026) : la carte lit l'horloge de la Classe ; aucune
   // seance ni occurrence ici, elle dit « Aucune seance prevue ».
   portHorlogeSeanceProvider.overrideWithValue(const PortHorlogeMuet()),
+  // H23 (18/12/2026) : une Classe absente de ses groupes est cherchee parmi
+  // ses remplacements ; aucun ici, la fiche reste « introuvable ».
+  offresCommunesProvider.overrideWith(
+    (Ref _) => Stream<List<OffreCommune>>.value(const <OffreCommune>[]),
+  ),
 ];
 
 /// Un service qui rend un groupe et ses membres.

@@ -4,8 +4,11 @@
 // la seule declaration.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/enseignant/absence_remplacement.dart';
+import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
+import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/features/journee/absence_remplacement_vue.dart';
 import 'package:rewayah_academy/features/remplacements/remplacements_page.dart';
 
@@ -56,7 +59,9 @@ final Finder _carteRemplacement = find.byKey(
 );
 
 void main() {
-  test('les six etats serveur, mot pour mot du doc 04 §17.2', () {
+  // H23 (18/12/2026) : un septieme etat, rendu par le serveur quand aucun
+  // eleve ne peut entrer (l'absence n'est proposee a personne).
+  test('les sept etats serveur, mot pour mot du doc 04 §17.2 et de H23', () {
     expect(EtatAbsence.values.map(libelleEtatAbsence).toList(), <String>[
       'Absence enregistrée',
       "Recherche d'un remplaçant",
@@ -64,6 +69,7 @@ void main() {
       'Aucun remplaçant confirmé',
       'Séance annulée',
       'Demande annulée',
+      'Absence enregistrée, sans remplacement',
     ]);
   });
 
@@ -171,5 +177,31 @@ void main() {
       await _monter(tester, etat: EtatDemoEnseignant.vide);
       expect(find.textContaining('Remplacement urgent'), findsNothing);
     });
+  });
+
+  // H23 (18/12/2026) : quand le serveur rend « sansEleve », la seance dit sa
+  // verite en une phrase sur l'objet : l'absence n'est proposee a personne.
+  testWidgets('H23 : sans eleve, la seance le dit, aucune recherche promise', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester);
+    final ProviderContainer conteneur = ProviderScope.containerOf(
+      tester.element(_declarerAbsence.first),
+    );
+    final List<SeanceEnseignant> seances = await conteneur.read(
+      seancesEnseignantProvider.future,
+    );
+    for (final SeanceEnseignant seance in seances) {
+      conteneur
+          .read(etatsAbsenceProvider.notifier)
+          .retenir(seance.id, EtatAbsence.sansEleve);
+    }
+    await stabiliser(tester);
+    expect(
+      find.byKey(const ValueKey<String>('journee-absence-sans-eleve')),
+      findsWidgets,
+    );
+    expect(find.text('Absence enregistrée, sans remplacement'), findsWidgets);
+    expect(find.text("Recherche d'un remplaçant"), findsNothing);
   });
 }

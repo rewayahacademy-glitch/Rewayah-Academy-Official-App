@@ -481,9 +481,14 @@ export const MODELES: Record<string, Fabrique> = {
   classe_supprimee: (d) => avis(d, 'La classe est fermée', 'La classe est fermée',
     avec('La classe est fermée.', precisions(d, PRECISIONS_FR)) + ' La direction vous contacte pour la suite.',
     'Ouvrir l’application', '/tuteur'),
-  remplacement_propose: (d) => avis(d, 'Un remplacement vous est proposé', 'Un remplacement vous est proposé',
-    'Un remplacement de cours vous est proposé. Répondez dans l’application pour que la classe soit assurée.',
-    'Voir le remplacement', '/enseignant/journee/remplacements'),
+  // H23 (18/12/2026) : le jour et l'heure de la seance chez l'enseignant (`debut_local`, migration 20261220300000).
+  remplacement_propose: (d) => {
+    const quand = quandSeance(d)
+    return avis(d, 'Un remplacement vous est proposé', 'Un remplacement vous est proposé',
+      (quand ? `Un remplacement de cours vous est proposé pour la séance du ${quand}.` : 'Un remplacement de cours vous est proposé.')
+        + ' Répondez dans l’application pour que la classe soit assurée.',
+      'Voir le remplacement', '/enseignant/journee/remplacements')
+  },
   // H17 (18/12/2026) : le remplacant retenu (portee « remplacant_maintenant » ou « remplacant ») lit sa propre phrase ;
   // il ne recoit ce courriel qu'en repli, quand son push ne marche pas. L'equipe n'en recoit aucun (courriels.modeles_jamais).
   remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
