@@ -6,7 +6,7 @@ porte à l'autre ; à 30 minutes sans enseignant en classe, la séance est repou
 l'enseignant, sans remboursement ; un élève absent à cette séance la paie quand même. **La facture d'une séance
 reportée ne change pas : ce lot ne touche à aucune somme.**
 
-Branche `claude/h18-nouvelle-date`, PR brouillon (numéro dans le registre des lots). Production lue en lecture seule
+Branche `claude/h18-nouvelle-date`, PR brouillon #1022. Production lue en lecture seule
 (projet `gggmtelinlpseweouyav`) ; rien n'y a été écrit, installé ni envoyé.
 
 ## 0. Ce qui est faux, bloqué ou non prouvé
