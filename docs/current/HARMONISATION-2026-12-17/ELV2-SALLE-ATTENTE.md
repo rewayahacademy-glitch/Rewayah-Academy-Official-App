@@ -7,6 +7,10 @@ de l'annulation (H18-BIS) se lit sous « Annulée » partout où l'enseignant, l
 Branche `claude/elv2-salle-attente`, partie de `main` à `44f842da4a`. Production lue en lecture seule (projet
 `gggmtelinlpseweouyav`) ; rien n'y a été écrit, installé ni envoyé.
 
+**La pull request n'a pas pu être ouverte par l'agent** : l'outil GitHub de création de PR a répondu deux fois
+« 403 Resource not accessible by integration ». La branche est poussée ; au pilote d'ouvrir la PR brouillon vers
+`main` (aucun contournement tenté).
+
 ## 0. Ce qui est faux, bloqué ou non prouvé
 
 1. **Rien n'est installé ni fusionné.** La migration `20261220400000_elv2_salle_attente.sql` attend le pilote. Tant
@@ -185,7 +189,7 @@ l'enseignant disent la même chose ; D. aucune écriture.
 | `dart run build_runner build --delete-conflicting-outputs` | fait |
 | `dart analyze --fatal-infos` | aucune remarque |
 | `flutter test` (dossiers touchés) | verts ; `entree_1c_test.dart` et `fin_1d_test.dart` n'ont pas fini pendant une première passe chargée (captures en parallèle), verts relancés seuls |
-| `flutter test` (suite complète) | voir la PR |
+| `flutter test` (suite complète, sur le code du commit du lot) | 26 984 réussis, 12 437 sautés (captures sans `CAPTURE_DIR`, etc.), 0 échec |
 | `dart run tool/verifier_jetons.dart` | aucune violation |
 | `dart run tool/verifier_branchement.dart` | aucun fichier nouveau non atteint |
 | `dart run tool/verifier_conversations.dart` | conforme |
