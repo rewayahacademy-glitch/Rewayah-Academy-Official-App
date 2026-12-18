@@ -59,7 +59,7 @@ Chaque objectif devient un test (scénario SQL, test de widget ou mesure). Un ob
 | FAM-2 | 0 commande sans état final : toute commande est `paid`, `stale` ou `failed` au plus 30 min après sa création ; la famille voit la cause en une phrase | Scénario SQL sur la tâche de nettoyage |
 | FAM-3 | Après le webhook, la facture est financée et la suspension levée en moins de 10 s ; l'accès à la salle suit sans relancer l'application | Scénario SQL + test |
 | FAM-4 | Chaque somme due a un bouton « Payer » sur l'accueil du foyer et dans le compte ; aucun chemin de paiement ne mène à un écran vide | Test de widget de chaque point d'entrée |
-| FAM-5 | Remboursement : la famille voit « demandé », « envoyé », « reçu par votre banque » | Scénario SQL + test |
+| FAM-5 | Remboursement : la famille voit « demandé par la direction le … » puis « envoyé à votre banque le … » avec le délai annoncé par Stripe (pilote, 18/12 : « reçu par votre banque » est retiré, personne ne peut le savoir) | Scénario SQL + test |
 | FAM-6 | Le retour (geste ou bouton) ne change jamais de profil ; changer de profil = toucher le sélecteur, qui dit le nom du profil cible | Test de navigation sur chaque racine de profil |
 
 ### Élève
@@ -157,7 +157,8 @@ Quatre agents au plus en même temps : H1, H2, H3, H5-H6 d'abord ; H7, H8, H9 en
 | H9 Base | #990 | oui (`af6b221`) | **`h9_messagerie_lot` et `h9_index_et_rls` installées et vérifiées** (versions `20261218001405`, `20261218001445`) ; **`h9_publication_realtime` NON installée** sans « installe H9 publication » du directeur (elle retire une table du temps réel) | mesure en production du temps de la messagerie (statistiques de la base, après une journée d'usage) |
 | H9-BIS Lectures lentes | #992 | oui (`47f70fb`) | **3 migrations installées et vérifiées le 18/12 vers 01:19** (`h9bis_direction_dossiers`, `h9bis_villes_proposees`, `h9bis_lister_enseignants` ; md5 des corps identiques au rejeu du pilote, droits inchangés, `anon` sans exécution) | mesure en production (statistiques de la base après une journée) ; `vitrine_pour_eleve` et `lister_candidatures` non accélérés |
 | H4 Candidats | #993 | non (CI en cours) | aucune | Q7 (phrases de refus et de pause), Q8 (courriel et push sur refus), Q9 (promesse « nous vous écrirons » du courriel et du push `retenu_entretien`, fausse) |
-| H7 Fluidité | à venir | non | aucune | diagnostic fait (traits fugitifs : filets peints sur la ligne suivante) ; correction en cours |
+| H7 Fluidité | #995 | non (CI en cours) | aucune | preuve du directeur au téléphone (tableau de bord, une vraie séance) ; la minuterie d'une minute des alertes reste (signal `student_concern` absent) |
+| H1-SUITE Paie en file, remboursement vu par la famille | #996 | non (CI en cours ; relecture indépendante en cours) | 2 migrations à installer après fusion (`h1_suite_paie_file` : 2 lignes fermées à l'installation ; `h1_suite_remboursement_famille`) | montant des 10 séances d'octobre (Q10) ; échec tardif d'un remboursement chez Stripe non traité |
 
 ## 5. Arbitrages du pilote (17/12/2026), sur délégation du directeur (« Tu es l'orchestrateur absolu »)
 
