@@ -130,6 +130,16 @@ VALUES ('b5e00000-0000-0000-0000-000000000105', 'b5e00000-0000-0000-0000-0000000
         now() - interval '1 day');
 INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
 VALUES ('b5e00000-0000-0000-0000-000000000101', 'b5e00000-0000-0000-0000-000000000022', now() - interval '1 day');
+-- H18-BIS (20261220100000) : une seance dont aucun eleve ne peut entrer, sans remplacant en route, est annulee et
+-- jamais reportee. K4 (« ouverte par un eleve ») a donc son eleve, qui peut entrer (un autre foyer, sans tuteur) ;
+-- K3 a son remplacant en route, K2 est tenue.
+INSERT INTO auth.users (id, email) VALUES ('b5e00000-0000-0000-0000-000000000024','snt-e4@test.invalid');
+INSERT INTO public.households (id, timezone) VALUES ('b5e00000-0000-0000-0000-000000000902', 'Europe/Paris');
+INSERT INTO public.profiles
+ (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+VALUES ('b5e00000-0000-0000-0000-000000000024','SNT-E4','student','b5e00000-0000-0000-0000-000000000902','Eleve','Quatre','active','male');
+INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
+VALUES ('b5e00000-0000-0000-0000-000000000104', 'b5e00000-0000-0000-0000-000000000024', now() - interval '1 day');
 
 -- Seances commencees il y a 2 minutes, 60 minutes, creees la veille.
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id)

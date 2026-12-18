@@ -8986,6 +8986,8 @@
       "statutEleveAbsent": "Élève absent",
       "remplacement": {
         "absenceSansRemplacant": "Absence déclarée par l'enseignant, sans remplaçant",
+        "sansEleveAccesSuspendu": "Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.",
+        "sansEleveAucun": "La classe n'avait aucun élève : pas de remplacement ni de report.",
         "remplacePar": "Remplacé par {nom}",
         "remplaceParHorsGenre": "Remplacé par {nom}, hors du genre de la classe (choix de la direction)",
         "action": "Désigner un remplaçant pour cette séance {deClasse}",
