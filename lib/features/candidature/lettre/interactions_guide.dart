@@ -136,12 +136,19 @@ class InteractionsPartie extends ConsumerStatefulWidget {
 class _EtatInteractions extends ConsumerState<InteractionsPartie> {
   bool _echec = false;
 
+  /// H11-TER : un avis part a la fois ; un double appui ne part pas deux
+  /// fois (le premier est deja affiche, le second le retirerait).
+  bool _enVol = false;
+
   Future<void> _avis(AvisPartie ligne, AvisGuide choisi) async {
+    if (_enVol) return;
+    _enVol = true;
     // Toucher l'avis deja donne le retire.
     final AvisGuide? avis = ligne.monAvis == choisi ? null : choisi;
     final bool ok = await ref
         .read(interactionsGuideProvider.notifier)
         .donnerAvis(widget.code, avis);
+    _enVol = false;
     if (mounted) setState(() => _echec = !ok);
   }
 
@@ -152,6 +159,7 @@ class _EtatInteractions extends ConsumerState<InteractionsPartie> {
     AvisGuide choisi, {
     required bool commentaires,
   }) {
+    if (_enVol) return;
     final bool ouvrir =
         commentaires &&
         choisi == AvisGuide.pasClair &&

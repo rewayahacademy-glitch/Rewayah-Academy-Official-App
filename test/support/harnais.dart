@@ -1533,9 +1533,18 @@ class FauxMoteurSalle
     yield* _contenus.stream;
   }
 
+  /// H11-TER : la presentation attend la reponse du serveur / de la salle.
+  Completer<void>? presentationEnAttente;
+
+  /// H11-TER : la presentation est refusee (erreur levee a l'appelant).
+  Exception? presentationEchec;
+
   @override
   Future<void> presenterContenu(ContenuPresente contenu) async {
     contenusPresentesDemandes.add(contenu);
+    await presentationEnAttente?.future;
+    final Exception? echecPresentation = presentationEchec;
+    if (echecPresentation != null) throw echecPresentation;
     // **Le meme refus silencieux que le vrai moteur**, lu au meme endroit : les
     // capacites du jeton avec lequel on est entre. Un faux plus permissif
     // laisserait passer un ecran d'eleve qui presente, et le defaut ne se

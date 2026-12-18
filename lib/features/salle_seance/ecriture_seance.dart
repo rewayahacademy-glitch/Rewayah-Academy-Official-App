@@ -29,6 +29,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/tc_bibliotheque/content_position.dart';
 import '../../core/tc_outils/annotation_layer.dart';
@@ -151,14 +152,31 @@ Future<void> annulerSurLaSurface(WidgetRef ref, VueSeance vue) async {
   }
   // m32 : une cible disparue ne consomme pas l'operation en silence.
   if (!peutAnnulerSurLaSurface(ref, vue, suivre: false)) return;
-  await ref
-      .read(historiquePersonnelProvider.notifier)
-      .annuler(
-        surLaSurface(vue.ancrageSurface),
-        depot,
-        emettre: (EvenementOutil e) => emettreEcriture(ref, vue, e),
-      );
+  // H11-TER : un seul « Annuler » a la fois ; un double appui ne part pas
+  // deux fois (le controleur l'ignore aussi, mais il rendrait `null`, et ce
+  // `null` ne doit pas se lire comme un echec).
+  if (_annulationEnVol) return;
+  _annulationEnVol = true;
+  final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+  final OperationDefaite? defaite;
+  try {
+    defaite = await ref
+        .read(historiquePersonnelProvider.notifier)
+        .annuler(
+          surLaSurface(vue.ancrageSurface),
+          depot,
+          emettre: (EvenementOutil e) => emettreEcriture(ref, vue, e),
+        );
+  } finally {
+    _annulationEnVol = false;
+  }
+  // H11-TER (regle 9) : une cible existait et rien n'a ete defait : le depot
+  // n'a pas confirme. Le trait reste a l'ecran (rien n'a ete retire) et une
+  // phrase vraie le dit en haut de l'ecran, au lieu du silence d'avant.
+  if (defaite == null) avis.echec(t.salle.gestes.traitEchec);
 }
+
+bool _annulationEnVol = false;
 
 /// Plan de la salle du 26/10/2026 (§3) : « Retablir » a-t-il quelque chose
 /// a refaire sur la surface montree ?
