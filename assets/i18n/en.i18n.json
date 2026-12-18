@@ -283,6 +283,11 @@
       "aideInternet": "Internet allowance",
       "prime": "Bonus",
       "mission": "Mission"
+    },
+    "texteLong": {
+      "toutLire": "Read all",
+      "lireLaSuite": "Read more",
+      "reduire": "Show less"
     }
   },
   "miseAJour": {
@@ -2941,7 +2946,7 @@
       "titre": "Everything you need to know before you continue",
       "chapeau": "Pay, hours, waiting for a class, our rules, and what is hard in this work. At the end, you will know if you continue with us.",
       "duree": "About 15 minutes of reading",
-      "miseAJour": "Updated: 20 November 2026",
+      "miseAJour": "Updated: 18 December 2026",
       "sommaire": "Contents",
       "revenirSommaire": "Back to the contents",
       "allerA": "Go to the part: {titre}",
@@ -2967,7 +2972,10 @@
       "commentaires": "Your comments on this part: {n}",
       "filTitre": "Your comments",
       "filPrive": "Only the management and Praxis read your comments. Other readers do not see them.",
-      "questionPasClair": "What is not clear in this part? Write it down and the management will answer you here. You can also close without writing anything.",
+      "questionPasClair": "What is not clear? Say it in one line if you wish: the management reads it.",
+      "champPasClair": "What is not clear",
+      "envoyerPasClair": "Send what is not clear",
+      "tropLongPasClair": "One line is enough: {max} characters at most.",
       "filVide": "You have not written anything about this part.",
       "champ": "Your comment",
       "envoyer": "Send my comment",
@@ -3295,8 +3303,13 @@
       "candidature": "Your application",
       "connaissance": "Let's get to know each other",
       "equipe": "Welcome to the team",
-      "retenue": "Good news: the academy has accepted your application. Next step: let's get to know each other.",
+      "retenue": "Good news: the academy has accepted your file.",
       "arrivee": "Welcome: you are joining the academy's team."
+    },
+    "verite": {
+      "titre": "Your file is accepted",
+      "resume": "An accepted file is not an automatic call to an interview: the academy calls a person only when it needs them. Carry on with your usual activities.",
+      "suite": "You applied and agreed to be contacted. There are a great many applications, so the academy contacts a person only when it is sure it needs them.\n\nIt hires its teachers according to student enrolments: more students means more classes, and so more teachers. Language matters too: almost none of our students speak Arabic today, and most candidates are Arabic speakers, so they are waiting for classes in Arabic to open.\n\nAs the guide says: do not leave anything for us. The academy will call you if it needs you."
     },
     "paiement": {
       "inconnu": "No payout method declared",
@@ -3321,16 +3334,25 @@
       "enExamenTitre": "Your application has been sent",
       "envoyeeLe": "Sent on {date}.",
       "entretienAFixerTitre": "Your interview is still to be set",
-      "sansMoment": "No interview time is open yet. When one opens, you will choose it here.",
       "entretienFixeTitre": "Your interview is set",
       "entretienFixe": "The day and time are in \"Let's get to know each other\".",
       "apresEntretienTitre": "Your interview took place",
       "apresEntretien": "The management is reviewing your application and will write to you here with what comes next.",
       "pieceAReprendreTitre": "A document in your file needs to be redone",
-      "enExamen": "The academy is reading your answers and will notify you here.",
+      "enExamen": "The academy is reading your answers. Any change shows here.",
       "versementImpossible": "The academy cannot yet pay you in the country you chose. Your application is not refused: it stays on hold. If a trusted relative lives in a supported country, you can choose that relative's country. Otherwise, the academy will tell you as soon as a method becomes possible.",
       "libreDePartir": "You remain free to withdraw your application.",
       "enPauseTitre": "Your application is on hold",
+      "modeles": {
+        "refusGeneral": "After review, the academy is not taking your application further for now.",
+        "refusNiveau": "The academy is not taking your application further for now: the level required has not been reached.",
+        "refusBesoins": "The academy is not taking your application further for now: it does not need this profile today.",
+        "refusSansReponse": "The academy is not taking your application further: it did not receive a reply to its last message.",
+        "pauseAttenteBesoin": "The academy is keeping your application aside: it does not need this profile today.",
+        "pauseAttenteInformations": "The academy is waiting for some information from you before it can continue. Write to it from the Messages tab.",
+        "pauseDemandeCandidat": "Your application is on hold, at your request.",
+        "pauseGeneral": "The academy has put your application on hold."
+      },
       "repriseLe": "Resumes on {date}.",
       "refuseeTitre": "Your application was not accepted",
       "retireeTitre": "Application withdrawn",
@@ -3381,7 +3403,6 @@
       "horaire": "{date}, from {debut} to {fin}",
       "choisir": "Choose a time.",
       "reserver": "Book this time",
-      "aucunCreneau": "Your application has been selected for an interview. You have nothing to do for now: the academy will let you know as soon as a time is open, and you will choose it here.",
       "erreurLecture": "The times could not be loaded. Try again.",
       "pris": "This time has just been taken. Choose another.",
       "dejaPlanifie": "Your interview is already set.",
@@ -3455,17 +3476,17 @@
         "aVenir": "to come",
         "lecture": "{position}, {nom}, {etat}",
         "detail1": "You send your answers and your documents. The academy reads them.",
-        "detail2": "A video interview with the academy, at the time you choose.",
+        "detail2": "If the academy needs you: a video interview, at the time you choose.",
         "detail3": "Your teacher space opens.",
         "ensuiteACompleter": "Next: the academy reads your application.",
-        "ensuiteEnExamen": "Next: if your application is selected, we get to know each other in an interview.",
+        "ensuiteEnExamen": "Next: if your file is accepted, the academy calls you to an interview only if it needs you.",
         "ensuiteConnaissance": "Next: after the interview, the academy gives you its answer here.",
         "ensuiteEquipe": "Next: your teacher space opens."
       },
       "aFaire": {
         "titre": "To do now",
         "rienTitre": "Nothing to do for now",
-        "rien": "You have nothing to do. We will write to you here as soon as there is news.",
+        "rien": "You have nothing to do for now. Any change shows here.",
         "majorite": "First say whether you are 18 or older, in the card above.",
         "cadre": "Read and accept the religious and teaching framework.",
         "accords": "Read and accept the contract and our agreements.",
@@ -4873,9 +4894,9 @@
           },
           "etAutres": "and {n} others",
           "reporteesEnFin": "These applications stay selected, at the end of the selection: the next action will first cover the following ones.",
-          "effetPause": "The applications concerned do not move forward until the pause is lifted.",
+          "effetPause": "The applications concerned do not move forward until the pause is lifted. Each person gets a notification, and an email as long as the batch stays within the broadcast threshold.",
           "effetLever": "The applications concerned resume where they had stopped.",
-          "effetRefuser": "The applications concerned are closed. You can reopen them one by one.",
+          "effetRefuser": "The applications concerned are closed. Each person gets a notification, and an email as long as the batch stays within the broadcast threshold. You can reopen them one by one.",
           "effetDispenser": "The selected applications move on to the decision, as after a successful interview. Interviews already scheduled are cancelled. No message is sent.",
           "motifCommun": "The same reason and the same message apply to all the applications concerned.",
           "motifCommunDispense": "The same reason and the same category apply to all the selected applications.",
@@ -5339,9 +5360,9 @@
         "cloreComplement": "The requested additional information is closed. The application stays in its room.",
         "modifierComplement": "The person receives a new request that replaces the previous one.",
         "annulerComplement": "The request is cancelled. The application goes back to review. The person is not notified.",
-        "mettreEnPause": "The application does not move forward until the pause is lifted.",
+        "mettreEnPause": "The application does not move forward until the pause is lifted. The person gets a notification, and an email if they have an address.",
         "leverPause": "The application resumes where it had stopped.",
-        "refuser": "The application is closed. You can reopen it.",
+        "refuser": "The application is closed. The person gets a notification, and an email if they have an address. You can reopen it.",
         "retrait": "The application is closed at the person's request. You can reopen it.",
         "rouvrir": "The application returns to its original stage, if the server's checks allow it.",
         "responsable": "The manager follows this application.",
@@ -8934,6 +8955,16 @@
       "titre": "Guide comments",
       "intro": "Questions from readers of the teacher's guide, part by part. The least clear parts come first. Each reader only sees their own thread.",
       "totaux": "{jaime} likes · {pasClair} not clear",
+      "pasClairTitre(plural, param=n)": {
+        "one": "Not clear for {n} reader",
+        "other": "Not clear for {n} readers"
+      },
+      "pasClairDepuis": "{nom} · since {date}",
+      "pasClairSansPhrase": "Wrote nothing.",
+      "autresPasClair(plural, param=n)": {
+        "one": "See the other reader",
+        "other": "See the {n} other readers"
+      },
       "aucun": "No comments on this part.",
       "attend": "Waiting for an answer",
       "direction": "Management",
@@ -10713,7 +10744,11 @@
       "annonceDirection": "Academy announcement",
       "annonceDirectionTitre": "Announcement: {titre}",
       "bienvenueEquipe": "Welcome to the team. You still need to set up your space.",
-      "retenuEntretien": "You have been selected for an interview. You have nothing to do for now: the academy will let you know as soon as a time is open.",
+      "retenuEntretien": "Your file is accepted: read more in your application.",
+      "retenuEntretienSansMoment": "Your file is accepted. This is not an automatic call to an interview: read more in your application.",
+      "retenuEntretienMomentOuvert": "Your file is accepted: choose the time of your interview in your application.",
+      "candidatureRefusee": "The academy is not taking your application further: the details are in the app.",
+      "candidatureEnPause": "Your application is on hold: the details are in the app.",
       "pauseRepondueAcceptee": "{dePrenom}'s one-month pause is accepted for {mois}. Their deadline moves back by the same amount. Their place is kept.",
       "pauseRepondueAccepteeAdulte": "Your one-month pause is accepted for {mois}. Your deadline moves back by the same amount. Your place is kept.",
       "pauseRepondueRefusee": "{dePrenom}'s one-month pause for {mois} is not accepted. The reason is in the app.",
@@ -16980,7 +17015,7 @@
       "s4": {
         "titre": "4. Prices and payment",
         "blocs": [
-          "Prices appear on the Prices page and in the app, when choosing a plan. They are in US dollars and exclude tax. The tax due according to your country is added to the payment.",
+          "Prices appear on the Prices page and in the app, when choosing a plan. They are in US dollars and exclude tax.",
           "The subscription renews every month. Discounts are calculated by the system on the household's invoice.",
           "Payment goes through a payment provider.",
           "There is no free trial. During the withdrawal period, which runs from payment, you are refunded what you paid, except for sessions already attended (see the Cancellation and refund text).",
@@ -20888,10 +20923,6 @@
       }
     },
     "eleves": {
-      "texte": {
-        "reduire": "Show less",
-        "toutLire": "Read all"
-      },
       "choisis(param=n)": {
         "one": "{n} student chosen",
         "other": "{n} students chosen"

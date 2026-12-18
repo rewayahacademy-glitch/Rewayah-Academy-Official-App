@@ -283,6 +283,10 @@ const List<String> composantsDuCatalogue = <String>[
   // PE-A8 (20/11/2026, PR 660) : la proposition d'adresse sous un champ
   // d'adresse (connexion, questionnaire des familles).
   'PropositionCourriel',
+  // H4-BIS (18/12/2026, directeur : « un texte long se résume puis se
+  // tronque ») : « Tout lire » d'un apercu et « Lire la suite » d'un resume,
+  // monte de lib/features/admin_eleves/ au core.
+  'TexteToutLire',
 ];
 
 /// Les trois largeurs de `docs/archive/2026-09-pre-remise-a-plat/design/05-regles-responsive.md` section 8.

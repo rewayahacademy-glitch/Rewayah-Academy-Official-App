@@ -452,6 +452,8 @@ LectureDossier _salleDeux(
   final bool refusee = d.etape == EtapeDossier.refuse;
   final String? entretien = libelleEntretienPortail(c);
   final r = t.recrutement.portail;
+  final bool sansMoment =
+      c.etat == EtatCandidature.entretienAPlanifier && momentsOuverts == false;
 
   ActionDossier? action;
   if (!majorite) {
@@ -514,8 +516,12 @@ LectureDossier _salleDeux(
   } else if (c.etat == EtatCandidature.entretienAPlanifier) {
     // Retenue pour l'entretien : le titre dit l'etat, la phrase dit quoi faire
     // (choisir) ou que rien n'est a faire (aucun moment ouvert), la meme que
-    // la page « Faisons connaissance ».
-    titre = r.entretienAFixerTitre;
+    // la page « Faisons connaissance ». H4-BIS (directeur, 18/12/2026 : « tu
+    // ne promets rien ») : sans moment ouvert, le titre ne parle plus
+    // d'entretien ; la verite se lit dans la carte « Rien a faire ».
+    titre = momentsOuverts == false
+        ? t.recrutement.verite.titre
+        : r.entretienAFixerTitre;
     phrases = const <PhraseDossier>[];
   } else if (c.etat == EtatCandidature.entretienPlanifie) {
     titre = r.entretienFixeTitre;
@@ -545,12 +551,12 @@ LectureDossier _salleDeux(
     ],
     action: action,
     attendMajorite: majorite,
-    ensuite: a.etapes.ensuiteConnaissance,
+    // H4-BIS : sans moment ouvert, aucun « apres l'entretien » (aucun
+    // entretien n'est promis).
+    ensuite: sansMoment ? null : a.etapes.ensuiteConnaissance,
     actualisable: action == null,
     // Retenue, aucun moment ouvert : la carte « Rien a faire » dit pourquoi,
     // et le lien vers un choix vide n'est pas propose.
-    sansMoment:
-        c.etat == EtatCandidature.entretienAPlanifier &&
-        momentsOuverts == false,
+    sansMoment: sansMoment,
   );
 }

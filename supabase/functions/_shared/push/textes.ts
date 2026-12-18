@@ -346,9 +346,30 @@ export const TEXTES: Record<string, Ligne> = {
   },
   // NOTIF-RETENU (08/11/2026) : le candidat admis en salle 2. Ni nom ni date.
   retenu_entretien: {
-    // COURRIEL-ENTRETIEN (16/11/2026) : aucun moment n'est promis a l'envoi ; meme sens que l'application.
-    fr: 'Vous êtes retenu pour un entretien. Rien à faire pour l\'instant : nous vous écrirons dès qu\'un moment sera ouvert.',
-    ar: 'اختير طلبكم لمقابلة. لا شيء مطلوب منكم الآن: ستخبركم الأكاديمية حين يُفتح موعد.',
+    // H4-BIS (directeur, 18/12/2026 : « aucun entretien n'est promis ») : le dossier est accepte. La portee de la
+    // notification dit si un moment d'entretien est vraiment ouvert (`moment_ouvert`) ; sinon (`sans_moment`, ou une
+    // notification d'avant), la verite courte : ce n'est pas un appel automatique, la suite se lit dans l'application.
+    fr: (p) => p === 'moment_ouvert'
+      ? 'Votre dossier est accepté : choisissez le moment de votre entretien dans l\'application.'
+      : 'Votre dossier est accepté. Ce n\'est pas un appel automatique à l\'entretien : lisez la suite dans l\'application.',
+    ar: (p) => p === 'moment_ouvert'
+      ? 'قُبل ملفكم: اختاروا موعد مقابلتكم في التطبيق.'
+      : 'قُبل ملفكم، وهذا لا يعني دعوة تلقائية إلى المقابلة: اقرؤوا التفاصيل في التطبيق.',
+    en: (p) => p === 'moment_ouvert'
+      ? 'Your file is accepted: choose the time of your interview in the app.'
+      : 'Your file is accepted. This is not an automatic call to an interview: read more in the app.',
+  },
+  // H4-BIS (18/12/2026, Q7 et Q8 du directeur) : le refus et la pause d'un candidat enseignant. Ni motif ni nom sur
+  // l'ecran verrouille : la phrase du modele se lit dans l'application.
+  candidature_refusee: {
+    fr: 'L\'académie ne donne pas suite à votre candidature : le détail est dans l\'application.',
+    ar: 'لن تمضي الأكاديمية في طلب ترشحكم: التفاصيل في التطبيق.',
+    en: 'The academy is not taking your application further: the details are in the app.',
+  },
+  candidature_en_pause: {
+    fr: 'Votre candidature est en pause : le détail est dans l\'application.',
+    ar: 'طلب ترشحكم متوقف مؤقتًا: التفاصيل في التطبيق.',
+    en: 'Your application is on hold: the details are in the app.',
   },
   entretien_reserve: {
     fr: (p) => estStaff(p)

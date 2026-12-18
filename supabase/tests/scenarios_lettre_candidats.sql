@@ -4,7 +4,7 @@
 -- Ce que le scenario prouve (il ECHOUE sans la migration, il PASSE avec) :
 --   1. anonyme : aucun droit d'execution (42501), aucune lecture de la table ;
 --   2. tuteur, eleve, direction, comptable : refus « role », sans texte ;
---   3. enseignant actif : la lettre, 14 parties p1 a p14, version 2026-11-20 ;
+--   3. enseignant actif : la lettre, 14 parties p1 a p14, version 2026-12-18 (H4-BIS) ;
 --   4. candidat sans accord : refus « accords », manques contrat, conduite, cadre (dans cet ordre) ;
 --   5. candidat a qui manque un seul accord (le code de conduite) : manques = conduite ;
 --   6. candidat aux trois accords : la lettre ;
@@ -57,8 +57,10 @@ $$;
 CREATE FUNCTION pg_temp.ouverte(r jsonb, p_langue text) RETURNS boolean
 LANGUAGE sql AS $$
   SELECT (r ->> 'acces') = 'true'
-     -- GUIDE-ARABE-NATIF (21/11/2026) : l'arabe et l'anglais ont une version 2026-11-21, le francais reste en 2026-11-20.
-     AND r ->> 'version' = CASE p_langue WHEN 'fr' THEN '2026-11-20' ELSE '2026-11-21' END
+     -- GUIDE-ARABE-NATIF (21/11/2026) : l'arabe et l'anglais ont eu une version 2026-11-21, le francais 2026-11-20.
+     -- H4-BIS (18/12/2026, migration 20261218200000) : les trois langues passent a la version 2026-12-18 (partie 7 :
+     -- un dossier accepte n'est pas un appel automatique a l'entretien ; partie 13 : aucun entretien promis).
+     AND r ->> 'version' = '2026-12-18'
      AND r ->> 'langue' = p_langue
      AND jsonb_array_length(r -> 'parties') = 14
      AND ARRAY(SELECT x ->> 'code' FROM jsonb_array_elements(r -> 'parties') WITH ORDINALITY e(x, o) ORDER BY o)

@@ -155,6 +155,7 @@ import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/surface_recherche.dart';
 import '../../../core/widgets/tete_panneau.dart';
 import '../../../core/widgets/texte_protege.dart';
+import '../../../core/widgets/texte_tout_lire.dart';
 import '../../../core/widgets/timeline_row.dart';
 import '../../../core/widgets/vue_etat_communication.dart';
 import '../../../core/widgets/zone_saisie.dart';
@@ -4310,6 +4311,34 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
             onPress: _rien,
             fleche: false,
           ),
+        ),
+      ),
+    ],
+  ),
+  EntreeGalerie(
+    nom: 'TexteToutLire',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie(
+        'apercu court, sans lien',
+        (BuildContext _) => const TexteToutLire('Une note courte.'),
+      ),
+      EtatGalerie(
+        'apercu long, replie',
+        (BuildContext _) => const TexteToutLire(
+          'Une note longue, ecrite par la direction apres un appel avec la '
+          'famille. Elle raconte ce qui a ete dit, ce qui a ete promis de '
+          'part et d autre, et ce qu il reste a verifier avant la prochaine '
+          'seance. Elle raconte aussi la suite prevue, les documents a '
+          'joindre, les personnes a prevenir et les dates a retenir. Elle '
+          'depasse trois lignes : « Tout lire » la deplie.',
+        ),
+      ),
+      EtatGalerie(
+        'resume, suite repliee',
+        (BuildContext _) => const TexteToutLire.resume(
+          'Un resume de deux phrases. Il se lit seul.',
+          suite: 'La suite, en paragraphes.\n\nElle se deplie sur place.',
         ),
       ),
     ],
