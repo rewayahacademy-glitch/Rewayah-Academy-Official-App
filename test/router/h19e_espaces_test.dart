@@ -535,6 +535,11 @@ void main() {
 
   group('captures H19-E', () {
     setUpAll(chargerPolicesDuDepot);
+    // L'arabe est charge a part (slang) : une fois, hors du temps simule.
+    setUpAll(() async {
+      await LocaleSettings.setLocale(AppLocale.ar);
+      LocaleSettings.setLocaleSync(AppLocale.fr);
+    });
     for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
       for (final Size taille in <Size>[
         const Size(390, 844),
