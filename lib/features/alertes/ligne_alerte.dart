@@ -127,8 +127,10 @@ class LigneAlerte extends StatelessWidget {
       StatutSignalement.ouvert || null => null,
       final StatutSignalement s => s,
     };
-    return ColoredBox(
-      color: actif
+    // H7 : le fond de la ligne couvre aussi le filet qui la precede, a
+    // toutes les positions du defilement ([FondDeLigne]).
+    return FondDeLigne(
+      couleur: actif
           ? Color.alphaBlend(
               palette.calqueInteraction(presse: etat.presse),
               palette.surfaceRaised.background,

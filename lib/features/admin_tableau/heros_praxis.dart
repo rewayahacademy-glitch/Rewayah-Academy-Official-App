@@ -19,6 +19,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/vivant/ilot_vivant.dart';
 import '../../core/vivant/praxis_vivant.dart';
 import '../../core/vivant/texte_qui_s_ecrit.dart';
 import '../../core/widgets/action_principale.dart';
@@ -313,13 +314,19 @@ class _EtatHerosPraxis extends State<HerosPraxis> {
           PositionedDirectional(
             end: AppSpacing.xxl,
             top: -PraxisVivant.assisePour(taille),
+            // H7 : Praxis se reconstruit a chaque image quand il est eveille ;
+            // son ilot evite de remettre en page et de repeindre tout le
+            // tableau de bord a chaque image ([IlotVivant]).
             child: IgnorePointer(
-              child: PraxisVivant(
-                humeur: widget.phrase.humeur,
-                taille: taille,
-                assis: true,
-                parle: _parle,
-                regard: widget.regard,
+              child: IlotVivant(
+                taille: Size(taille, PraxisVivant.hauteurPour(taille)),
+                child: PraxisVivant(
+                  humeur: widget.phrase.humeur,
+                  taille: taille,
+                  assis: true,
+                  parle: _parle,
+                  regard: widget.regard,
+                ),
               ),
             ),
           ),
