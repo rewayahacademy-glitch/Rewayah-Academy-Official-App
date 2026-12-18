@@ -11,6 +11,7 @@ import 'package:rewayah_academy/core/admin/service_configuration.dart';
 import 'package:rewayah_academy/core/capacites/port_politique_revue_kyc.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/widgets/choix_nombre.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_configuration_regles/regles_page.dart';
@@ -700,6 +701,143 @@ void main() {
       expect(find.textContaining("n'a pas été accepté"), findsOneWidget);
       expect(find.textContaining('100000'), findsNothing);
       expect(config.ecritures, isEmpty);
+    });
+
+    // H13 (directeur, 18/12/2026 : « Quand est-ce que le prof merite un
+    // tarif de cours ? [...] Il faut que ce reglage soit fonctionnel ») : les
+    // quatre reglages que la paie lit quand elle compte une seance.
+    Map<String, Object?> avecDurees() => <String, Object?>{
+      ...avecPaie(),
+      clePaieDureeAdultes: 70,
+      clePaiePresenceEleve: 10,
+      clePaieClasseVide: 15,
+    };
+
+    testWidgets('H13 : les quatre reglages de la paie d une seance, dans la '
+        'section de la paie, et plus dans les regles generales', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        _Config(avecDurees()),
+        taille: const Size(390, 4000),
+      );
+      final p = t.admin.regles.paie;
+      for (final (String nom, String titre) l in <(String, String)>[
+        ('duree-enfants', p.dureeEnfants),
+        ('duree-adultes', p.dureeAdultes),
+        ('presence-eleve', p.presenceEleve),
+        ('classe-vide', p.classeVide),
+      ]) {
+        final Finder ligne = find.byKey(
+          ValueKey<String>('regles-paie-${l.$1}'),
+        );
+        expect(ligne, findsOneWidget);
+        expect(
+          find.descendant(of: ligne, matching: find.text(l.$2)),
+          findsOneWidget,
+        );
+      }
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('regles-paie-duree-enfants')),
+          matching: find.textContaining('45'),
+        ),
+        findsWidgets,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('regles-paie-duree-adultes')),
+          matching: find.textContaining('70'),
+        ),
+        findsWidgets,
+      );
+      expect(find.text(p.introDurees), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('H13 : un serveur d avant le lot : aucune ligne de duree', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, _Config(avecPaie()), taille: const Size(390, 3000));
+      expect(
+        find.byKey(const ValueKey<String>('regles-paie-duree-enfants')),
+        findsNothing,
+      );
+      expect(find.text(t.admin.regles.paie.introDurees), findsNothing);
+    });
+
+    testWidgets('H13 : changer la duree des enfants l ecrit sous sa cle', (
+      WidgetTester tester,
+    ) async {
+      final _Config config = _Config(avecDurees());
+      await _monter(tester, config, taille: const Size(390, 4000));
+      await ouvrir(tester, t.admin.regles.paie.dureeEnfants);
+      // Les valeurs proposees de la cle existante (30, 45, 60).
+      await tester.tap(find.text(uniteMinutesRegle(60)).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.admin.regles.envoyer));
+      await tester.pumpAndSettle();
+      expect(config.ecritures, <(String, Object)>[(clePaieDureeEnfants, 60)]);
+    });
+
+    testWidgets('H13 : un refus du declencheur se dit avec ses bornes', (
+      WidgetTester tester,
+    ) async {
+      final _Config config = _Config(avecDurees())
+        ..erreurEcriture = Exception(
+          'reglage_paie_hors_bornes : paie.duree_due_adulte_minutes attend '
+          'un nombre entier de 1 a 240',
+        );
+      await _monter(tester, config, taille: const Size(390, 4000));
+      await ouvrir(tester, t.admin.regles.paie.dureeAdultes);
+      await tester.tap(find.byKey(ChoixNombre.clePlus));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.admin.regles.envoyer));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          LibellesGroupe.insecable(
+            t.admin.regles.paie.refusMinutes(min: '1', max: '240'),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('reglage_paie'), findsNothing);
+      expect(config.ecritures, isEmpty);
+    });
+
+    testWidgets('H13 : en arabe, les lignes ont leurs textes, sans « أجر »', (
+      WidgetTester tester,
+    ) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+      await _monter(
+        tester,
+        _Config(avecDurees()),
+        taille: const Size(390, 4000),
+      );
+      final p = t.admin.regles.paie;
+      for (final String x in <String>[
+        p.introDurees,
+        p.dureeEnfants,
+        p.dureeAdultes,
+        p.dureeDetail,
+        p.presenceEleve,
+        p.presenceEleveDetail,
+        p.classeVide,
+        p.classeVideDetail,
+        p.refusMinutes(min: '1', max: '240'),
+        t.enseignant.revenus.dureeEntier(mesurees: 52, fenetre: 60, due: 45),
+        t.enseignant.revenus.dureePartageRemplacant(
+          mesurees: 40,
+          autres: 20,
+          payees: 40,
+        ),
+      ]) {
+        expect(x, isNot(contains('أجر')));
+      }
+      expect(find.text(p.dureeEnfants), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     test('la forme de la valeur', () {
