@@ -163,6 +163,11 @@ const Set<String> _destinationsAutorisees = <String>{
   '/admin/securite-audit/tirages',
   // La recharge du foyer : le bouton Payer des relances (FAC-F-01).
   '/tuteur/foyer/recharge',
+  // H19-D (migration 20261219900000) : un remboursement ou un litige ouvre
+  // les paiements de la famille (le tuteur) ou « Mes mouvements » (l'eleve
+  // adulte), plus la recharge ; la meme liste que la contrainte SQL.
+  '/tuteur/compte/paiements',
+  '/eleve/finances/mouvements',
   // Fiche du 27/10 : les accueils et les classes de chaque role.
   '/eleve',
   '/tuteur',

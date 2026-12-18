@@ -33,7 +33,6 @@ import '../../core/offres/service_offres.dart'
 import '../../core/photos/photo_personne.dart' show photoPersonneProvider;
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
-import '../../core/router/etat_routeur_sur.dart' show adresseRouteurSur;
 import '../../core/router/routes.dart';
 import '../../core/seance_famille/port_seances_famille.dart';
 import '../../core/seance_famille/seance_famille.dart';
@@ -75,6 +74,7 @@ import 'bloc_seance.dart';
 import 'carte_choisir_classe.dart';
 import 'carte_classe_attente.dart';
 import 'carte_classe_seance.dart';
+import 'enfant_de_l_adresse.dart';
 import 'feuille_autre_appareil.dart';
 import 'ligne_bibliotheque_classe.dart';
 import 'ligne_derniere_seance.dart';
@@ -239,47 +239,54 @@ class _AccueilFamillePageEtat extends ConsumerState<AccueilFamillePage>
       }
     });
 
-    final Widget page = PageShell(
-      titre: t.tuteur.accueil.titre,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          // N2 (FA2) : une invitation au forfait famille attend la reponse,
-          // en tete, meme quand le foyer est encore vide.
-          if (invitationArrivee)
-            AlertesSecondAdulte(
-              aller: (String chemin) =>
-                  unawaited(GoRouter.of(context).push<void>(chemin)),
-              avecReprise: false,
-            ),
-          // PARCOURS-BOUT-EN-BOUT (B4) : l'appareil n'est pas a l'heure de la
-          // ville du foyer.
-          const AvertissementFuseau(),
-          BlocAsynchrone<List<ProfilEleveFoyer>>(
-            // Tant que l'invitation n'est pas arrivee : l'attente, pas le vide.
-            valeur: invitationArrivee
-                ? profils
-                : const AsyncValue<List<ProfilEleveFoyer>>.loading(),
-            squelette: const _Squelette(),
-            onReessayer: () => ref.invalidate(elevesDuFoyerProvider),
-            vide: EtatSysteme(
-              nature: NatureEtat.aucunResultat,
-              titre: t.tuteur.accueil.foyerVideTitre,
-              phrase: t.tuteur.accueil.foyerVidePhrase,
-              libelleAction: t.tuteur.accueil.ajouterProfil,
-              onAction: () => unawaited(
-                GoRouter.of(context).push<void>(Routes.tuteurAjouterEnfant),
+    // H19-F (S1-07) : l'enfant regarde a un seul detenteur, la memoire ; une
+    // ouverture de l'Accueil avec `?eleve=` le demande, un retour sur
+    // l'onglet le garde, et l'adresse le dit (`EnfantDeLAdresse`).
+    final Widget page = EnfantDeLAdresse(
+      chemin: Routes.tuteurAccueil,
+      builder: (BuildContext context, String? enfantDemande) => PageShell(
+        titre: t.tuteur.accueil.titre,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            // N2 (FA2) : une invitation au forfait famille attend la reponse,
+            // en tete, meme quand le foyer est encore vide.
+            if (invitationArrivee)
+              AlertesSecondAdulte(
+                aller: (String chemin) =>
+                    unawaited(GoRouter.of(context).push<void>(chemin)),
+                avecReprise: false,
+              ),
+            // PARCOURS-BOUT-EN-BOUT (B4) : l'appareil n'est pas a l'heure de la
+            // ville du foyer.
+            const AvertissementFuseau(),
+            BlocAsynchrone<List<ProfilEleveFoyer>>(
+              // Tant que l'invitation n'est pas arrivee : l'attente, pas le vide.
+              valeur: invitationArrivee
+                  ? profils
+                  : const AsyncValue<List<ProfilEleveFoyer>>.loading(),
+              squelette: const _Squelette(),
+              onReessayer: () => ref.invalidate(elevesDuFoyerProvider),
+              vide: EtatSysteme(
+                nature: NatureEtat.aucunResultat,
+                titre: t.tuteur.accueil.foyerVideTitre,
+                phrase: t.tuteur.accueil.foyerVidePhrase,
+                libelleAction: t.tuteur.accueil.ajouterProfil,
+                onAction: () => unawaited(
+                  GoRouter.of(context).push<void>(Routes.tuteurAjouterEnfant),
+                ),
+              ),
+              construire: (List<ProfilEleveFoyer> liste) => _Contenu(
+                profils: liste,
+                maintenantServeurUtc: maintenant,
+                onOuvrirEspaceEleve: widget.onOuvrirEspaceEleve,
+                titulaireId: widget.titulaireId,
+                enfantDemande: enfantDemande,
               ),
             ),
-            construire: (List<ProfilEleveFoyer> liste) => _Contenu(
-              profils: liste,
-              maintenantServeurUtc: maintenant,
-              onOuvrirEspaceEleve: widget.onOuvrirEspaceEleve,
-              titulaireId: widget.titulaireId,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
     // SALLE-1D (E06) : le bouton « Rejoindre » epingle, s'il y en a un.
@@ -368,12 +375,17 @@ class _Contenu extends ConsumerStatefulWidget {
     required this.maintenantServeurUtc,
     required this.onOuvrirEspaceEleve,
     required this.titulaireId,
+    required this.enfantDemande,
   });
 
   final List<ProfilEleveFoyer> profils;
   final DateTime? maintenantServeurUtc;
   final VoidCallback? onOuvrirEspaceEleve;
   final String? titulaireId;
+
+  /// L'enfant que l'adresse vient de demander, pas encore le choix
+  /// (`EnfantDeLAdresse`) ; nul : le choix de la session.
+  final String? enfantDemande;
 
   @override
   ConsumerState<_Contenu> createState() => _ContenuEtat();
@@ -432,23 +444,12 @@ class _ContenuEtat extends ConsumerState<_Contenu> {
   @override
   Widget build(BuildContext context) {
     // NAV-FAMILLE-ENSEIGNANT (11/12/2026) : l'enfant choisi est dans
-    // l'adresse (`?eleve=`) : un rechargement ou un retour le garde. La
-    // memoire de session suit l'adresse (les autres onglets la lisent).
-    // Seulement l'adresse de l'Accueil : celle d'une page posee dessus (la
-    // Classe et son `?eleve=`) ne choisit rien ici.
-    final Uri? adresse = adresseRouteurSur(context);
-    final String? demandeAdresse = adresse?.path == Routes.tuteurAccueil
-        ? adresse?.queryParameters['eleve']
-        : null;
-    final String? demande = demandeAdresse ?? ref.watch(selectionEleveProvider);
-    if (demandeAdresse != null &&
-        demandeAdresse != ref.read(selectionEleveProvider)) {
-      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-        if (mounted) {
-          ref.read(selectionEleveProvider.notifier).choisir(demandeAdresse);
-        }
-      });
-    }
+    // l'adresse (`?eleve=`) : un rechargement le garde. H19-F (S1-07) : la
+    // memoire de session est le seul detenteur du choix ; l'adresse n'est
+    // lue qu'a une ouverture (`EnfantDeLAdresse`), jamais a chaque redessin :
+    // le retour sur l'onglet ne defait plus le choix fait dans Suivi.
+    final String? memoire = ref.watch(selectionEleveProvider);
+    final String? demande = widget.enfantDemande ?? memoire;
     final String choisi = profilRetenu(widget.profils, demande)!.eleveId;
     final bool pret = _force || _lecturesPretes(choisi);
     if (pret) {
@@ -593,18 +594,10 @@ class _CorpsAccueilA extends ConsumerWidget {
           ),
       ],
       selectionId: selectionId,
-      onSelection: (String id) {
-        ref.read(selectionEleveProvider.notifier).choisir(id);
-        // L'adresse est remplacee : pas de marche de retour par enfant.
-        unawaited(
-          routeur.replace<void>(
-            Uri(
-              path: Routes.tuteurAccueil,
-              queryParameters: <String, String>{'eleve': id},
-            ).toString(),
-          ),
-        );
-      },
+      // L'adresse suit le choix (`EnfantDeLAdresse`, H19-F S1-07) : remplacee,
+      // pas de marche de retour par enfant.
+      onSelection: (String id) =>
+          ref.read(selectionEleveProvider.notifier).choisir(id),
       onAjouter: () =>
           unawaited(routeur.push<void>(Routes.tuteurAjouterEnfant)),
     );

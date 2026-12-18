@@ -210,6 +210,11 @@ abstract final class Routes {
   static const String familleDepuisEspaceEleve =
       '$tuteurAccueil?retour=%2Feleve%2Fadulte';
 
+  /// Ma classe de l'eleve adulte (E1, branche Apprendre) : la Classe ou le
+  /// ramene « Retour a la Classe » de la salle quand il y est entre depuis son
+  /// espace (H19-F, S1-04). Meme adresse que `RoutesN2.eleveAdulteClasse`.
+  static const String eleveAdulteClasse = '$eleveAdulte/classe';
+
   /// L'historique de ses seances passees, « Voir tout » des dernieres
   /// seances de l'Accueil adulte (D6).
   static const String eleveAdulteSeances = '/eleve/adulte/seances';
@@ -233,6 +238,16 @@ abstract final class Routes {
   /// « Nos prix, en toute transparence » (TRANSPARENCE, 30/10/2026), depuis
   /// ses finances.
   static const String eleveFinancesPrix = '$eleveFinances/prix';
+
+  /// H19-F (S1-02) : la recharge de l'eleve adulte, dans SON espace. La meme
+  /// page que [tuteurFoyerRecharge] (`RechargeFoyerPage`), jamais une copie :
+  /// seule l'adresse, et donc la barre, le retour et la fin, restent ceux de
+  /// l'eleve : l'abandon et la fin le ramenent a ses finances.
+  static const String eleveFinancesRecharge = '$eleveFinances/recharge';
+
+  /// Le resultat d'une recharge payee depuis l'espace de l'eleve adulte.
+  static const String eleveFinancesRechargeResultat =
+      '$eleveFinancesRecharge/result';
 
   // --- fin du bloc DASH-EA-PROD ---------------------------------------------
 
@@ -293,11 +308,14 @@ abstract final class Routes {
   /// repartition de chaque paiement en pourcentages, depuis le Foyer.
   static const String tuteurFoyerPrix = '/tuteur/foyer/prix';
 
-  /// La recharge avec [profils] deja coches (`?profils=a,b`).
-  static String rechargePour(Iterable<String> profils) => Uri(
-    path: tuteurFoyerRecharge,
-    queryParameters: <String, String>{'profils': profils.join(',')},
-  ).toString();
+  /// La recharge avec [profils] deja coches (`?profils=a,b`). [eleve] : la
+  /// recharge de l'espace de l'eleve adulte ([eleveFinancesRecharge],
+  /// H19-F, S1-02).
+  static String rechargePour(Iterable<String> profils, {bool eleve = false}) =>
+      Uri(
+        path: eleve ? eleveFinancesRecharge : tuteurFoyerRecharge,
+        queryParameters: <String, String>{'profils': profils.join(',')},
+      ).toString();
 
   /// La recharge ouverte depuis Compte > Paiements (`?depuis=compte`) :
   /// l'abandon y ramene, jamais au Foyer (revue FI-7).
@@ -317,11 +335,13 @@ abstract final class Routes {
   /// (`&reprise=`), pour qu'une reprise ouvre toujours une recharge neuve.
   /// La recharge est une seule page (R3-01) : le recapitulatif et le moyen
   /// de paiement s'y lisent des que la selection rappelee est complete.
+  /// [eleve] : comme [rechargePour] (H19-F, S1-02).
   static String rechargeReprise(
     Map<String, Montant> montants, {
     String? commande,
+    bool eleve = false,
   }) => Uri(
-    path: tuteurFoyerRecharge,
+    path: eleve ? eleveFinancesRecharge : tuteurFoyerRecharge,
     queryParameters: <String, String>{
       'profils': montants.keys.join(','),
       'montants': <String>[
@@ -353,11 +373,13 @@ abstract final class Routes {
   /// les parametres de la recharge qui a paye, gardes dans l'adresse pour
   /// que la recharge sous le resultat reste la meme page (sa commande, son
   /// « Suivre le paiement »), y compris au retour du navigateur.
+  /// [eleve] : le resultat dans l'espace de l'eleve adulte (H19-F, S1-02).
   static String resultatRechargePour(
     String commandeId, {
     Map<String, String> recharge = const <String, String>{},
+    bool eleve = false,
   }) => Uri(
-    path: tuteurFoyerRechargeResultat,
+    path: eleve ? eleveFinancesRechargeResultat : tuteurFoyerRechargeResultat,
     queryParameters: <String, String>{
       for (final MapEntry<String, String> e in recharge.entries)
         if (!_horsIdentite.contains(e.key)) e.key: e.value,

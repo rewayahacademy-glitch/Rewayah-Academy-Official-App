@@ -143,6 +143,12 @@ void main() {
         expect(billet!.sessionId, 'demo-seance-an-nour');
         expect(billet!.preparation, isFalse);
         expect(billet!.groupeId, GroupesDemonstration.anNour);
+        // H19-F (S1-04) : le billet porte l'adresse d'ou l'on entre ; la
+        // sortie de la salle y ramene (SALF-03).
+        expect(
+          billet!.retour,
+          CheminsTcA.espaceGroupe(GroupesDemonstration.anNour),
+        );
       });
     });
   }

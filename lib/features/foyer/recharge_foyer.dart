@@ -68,6 +68,7 @@ class RechargeFoyerPage extends ConsumerStatefulWidget {
     this.preselection = const <String>{},
     this.montantsInitiaux = const <String, Montant>{},
     this.regularisation = true,
+    this.libelleRevenirPaiements,
   });
 
   /// Les profils deja coches a l'ouverture : « Recharger Mariam » ouvre le
@@ -85,6 +86,11 @@ class RechargeFoyerPage extends ConsumerStatefulWidget {
   /// regulariser ») : l'eleve adulte autonome ne recharge que son profil,
   /// et rien d'un autre membre n'est charge pour lui (FI-9b).
   final bool regularisation;
+
+  /// Le geste qui ramene aux paiements quand le paiement est indisponible ;
+  /// nul : « Revenir aux paiements du foyer » (H19-F, S1-02 : l'eleve adulte,
+  /// dans son espace, revient a SES paiements).
+  final String? libelleRevenirPaiements;
 
   /// Le paiement a rendu la commande [commandeId] : ouvrir son resultat.
   final ValueChanged<String> onPaye;
@@ -1248,7 +1254,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         titre: t.adulte.recharge.paiementIndisponibleTitre,
         phrase: t.adulte.recharge.paiementIndisponiblePhrase,
         dependance: 'FI-BR-06',
-        libelleAction: t.adulte.recharge.revenirPaiements,
+        libelleAction:
+            widget.libelleRevenirPaiements ??
+            t.adulte.recharge.revenirPaiements,
         onAction: widget.onTerminee,
       ),
       // La commande est rendue : son suivi, jamais un second paiement.

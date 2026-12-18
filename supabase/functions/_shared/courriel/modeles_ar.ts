@@ -12,6 +12,7 @@ import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, 
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
 
 /// H15 (18/12/2026) : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
 export const INSTALLER_AR: MotsInstaller = {
@@ -47,6 +48,21 @@ export const PRECISIONS_AR: Precisions = {
 }
 
 const avis = avisDans(PAROLE)
+
+// H19-D (S1-3, 18/12/2026) : « Accepter et placer » ; voir `admissionPlacee` (outils.ts).
+// Un nom en lettres latines dans une phrase arabe est isole (U+2068 ... U+2069), comme dans PRECISIONS_AR.
+export const ADMISSION_PLACEE_AR: MotsAdmissionPlacee = {
+  phrase: 'قبلت الإدارة طلبك. مساحتك مفتوحة.',
+  rejoint: (prenom, classe) => prenom === null
+    ? (classe ? `تنضم إلى الفصل «\u2068${classe}\u2069».` : 'تنضم إلى فصلك.')
+    : (classe ? `ينضم \u2068${prenom}\u2069 إلى الفصل «\u2068${classe}\u2069».` : `ينضم \u2068${prenom}\u2069 إلى فصله.`),
+  sansEnseignant: 'بقي أن يُعيَّن له معلمه، وسنُعلمك بذلك.',
+  aPlacer: (noms, soi) => `${noms === null ? 'بالنسبة إلى دروسك أنت' : soi ? `بالنسبة إليك وإلى \u2068${noms}\u2069` : `بالنسبة إلى \u2068${noms}\u2069`}، اختر موعدًا في التطبيق من بين المواعيد المفتوحة، وسنخبرك فور أن يصبح الفصل جاهزًا.`,
+  paiement: 'تُدفع الدفعة الأولى في البداية، قبل أول حصة.',
+  voirClasse: 'عرض الفصل',
+  voirClasses: 'عرض الفصول',
+  choisir: 'اختيار موعد',
+}
 
 const RAISON: Record<string, string> = {
   compte: 'وصلتك هذه الرسالة لأنها تخص حسابك في Rewayah Academy.',
@@ -105,6 +121,10 @@ const MODELES: Record<string, Fabrique> = {
   ...quotidien('ar', avis),
   // AUDIT-FAMILLE-6 (22/11/2026) : voir modeles_fr.ts.
   admission_acceptee: (d) => {
+    // H19-D (S1-3) : des eleves places dans le meme geste : le courriel dit leurs classes.
+    const placee = admissionPlacee(d, ADMISSION_PLACEE_AR, PRECISIONS_AR, avis,
+      'قُبل طلبك', 'أهلا بك في أكاديمية الرواية')
+    if (placee) return placee
     const c = avis(d, 'قُبل طلبك', 'أهلا بك في أكاديمية الرواية',
       'قبلت الإدارة طلبك. مساحتك مفتوحة. وهذه هي الخطوات التالية:',
       'اختيار موعد', '/')
@@ -189,7 +209,8 @@ const MODELES: Record<string, Fabrique> = {
     const quand = quandSeance(d, 'ar', 'الساعة')
     return avis(d, 'تبدأ مقابلة بعد 15 دقيقة', 'تبدأ مقابلة بعد 15 دقيقة',
       `تُجري مقابلة تبدأ بعد 15 دقيقة${quand ? `، يوم ${quand}` : ''}. انضمّ إليها من بطاقة الترشح.`,
-      'عرض الترشحات', '/admin/personnes/candidatures')
+      ouvreUnDossier(d, '/admin/personnes/candidatures') ? 'عرض الترشح' : 'عرض الترشحات',
+      '/admin/personnes/candidatures')
   },
   entretien_tenu: (d) => avis(d, 'شكرًا على هذه المقابلة', 'شكرًا على هذه المقابلة',
     'جرت مقابلتك. تدرس الإدارة ترشحك وتكتب إليك بالخطوة التالية في التطبيق.',
@@ -449,14 +470,14 @@ const MODELES: Record<string, Fabrique> = {
     return avis(d, 'تمّ استرداد مبلغ', 'تمّ استرداد مبلغ',
       m === null ? 'تمّ الاسترداد إلى وسيلة الدفع المستعملة. الرصيد محدَّث في التطبيق.'
         : `تمّ استرداد ${m} إلى وسيلة الدفع المستعملة. الرصيد محدَّث في التطبيق.`,
-      'فتح التطبيق', '/tuteur/foyer/recharge')
+      'فتح التطبيق', '/tuteur/compte/paiements')
   },
   litige_ouvert: (d) => {
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'دفعة معترَض عليها لدى البنك', 'دفعة معترَض عليها',
       m === null ? 'دفعة معترَض عليها لدى البنك. طوال مدة الفحص، يُعلَّق دخول الطلاب المعنيين إلى الحصص والموارد. إذا كان ذلك خطأ، فاكتبوا لنا.'
         : `دفعة بقيمة ${m} معترَض عليها لدى البنك. طوال مدة الفحص، يُعلَّق دخول الطلاب المعنيين إلى الحصص والموارد. إذا كان ذلك خطأ، فاكتبوا لنا.`,
-      'فتح التطبيق', '/tuteur/foyer/recharge')
+      'فتح التطبيق', '/tuteur/compte/paiements')
   },
   litige_clos: (d) => {
     const f = montantLisible({ montant_mineur: d.frais_mineur, devise: d.devise }, PAROLE.locale)
@@ -464,7 +485,7 @@ const MODELES: Record<string, Fabrique> = {
       d.issue === 'gagne' ? 'حكم البنك لصالح الأكاديمية: أُعيدت الدفعة، ويعود الدخول متى دُفع الشهر من جديد.'
         : f === null ? 'حكم البنك لصالحكم: تُعامَل الدفعة كاسترداد كامل. وتُضاف رسوم الاعتراض إلى رصيد الأسرة.'
         : `حكم البنك لصالحكم: تُعامَل الدفعة كاسترداد كامل. وتُضاف رسوم الاعتراض (${f}) إلى رصيد الأسرة.`,
-      'فتح التطبيق', '/tuteur/foyer/recharge')
+      'فتح التطبيق', '/tuteur/compte/paiements')
   },
   invitation_foyer: (d) => {
     const qui = typeof d.invite_par === 'string' && d.invite_par.trim() ? d.invite_par.trim() : 'أحد أفراد أسرتك'

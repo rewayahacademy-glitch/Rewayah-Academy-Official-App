@@ -10009,6 +10009,8 @@
     "erreurChargementDetail": "An error occurred on our side. Try again in a moment; your answers are saved.",
     "introuvableTitre": "This student profile cannot be found",
     "introuvableDetail": "It may have been removed from the household. Go back to the Household to choose a student profile.",
+    "introuvableDetailSoi": "Go back to your home page, then open your journey again.",
+    "introuvableTitreSoi": "Your student profile cannot be found",
     "finTitre": "Preference saved for {prenom}",
     "finDetail": "This time slot is noted as your preference. It does not reserve a place yet.",
     "finAjouterDetail": "Does someone else in the household want to learn?",
@@ -13400,6 +13402,7 @@
         "moisCouverts": "Months covered"
       },
       "revenirPaiements": "Back to the household payments",
+      "revenirMesPaiements": "Back to your payments",
       "phraseUnique": "Tick the profile, then choose the amount.",
       "profils": "Profiles to pay for",
       "profilUnique": "Profile to pay for",

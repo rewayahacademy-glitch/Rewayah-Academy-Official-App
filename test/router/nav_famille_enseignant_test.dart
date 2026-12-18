@@ -43,6 +43,9 @@ import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
 import 'package:rewayah_academy/features/appareils/ajouter_enfant_page.dart';
 import 'package:rewayah_academy/features/appareils/appairage_page.dart';
+import 'package:rewayah_academy/features/classe_tuteur/classe_tuteur_page.dart';
+import 'package:rewayah_academy/features/classe_tuteur/contexte_classe.dart'
+    show cheminClasse;
 import 'package:rewayah_academy/features/classe_tuteur/progression_classe_page.dart';
 import 'package:rewayah_academy/features/creneaux/creneaux_page.dart';
 import 'package:rewayah_academy/features/enseignant_classes/mes_classes_page.dart';
@@ -62,6 +65,8 @@ import 'package:rewayah_academy/features/profil_enseignant/profil_enseignant_pag
 import 'package:rewayah_academy/features/revenus_enseignant/entree_revenus.dart';
 import 'package:rewayah_academy/features/revenus_enseignant/revenus_enseignant_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/detail_seance_page.dart';
+import 'package:rewayah_academy/features/suivi_foyer/donnees_historique.dart'
+    show filtresSeancesProvider;
 import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
 
 import '../capture/outil_capture.dart'
@@ -484,6 +489,77 @@ void main() {
       expect(find.byType(AccueilFamillePage), findsOneWidget);
       expect(lieu(routeur), '${Routes.tuteurAccueil}?eleve=$_a2');
       expect(_choisi(tester), _a2);
+    });
+
+    // H19-F (S1-07, directeur 18/12/2026 : « ratisser large ») : l'enfant
+    // choisi a un seul detenteur ; l'onglet Accueil ne defait plus le choix
+    // fait dans Suivi, et l'adresse de chaque page le dit.
+    testWidgets('H19-F S1-07 : A2 choisi dans Suivi reste choisi au retour sur '
+        'l Accueil (ouvert sur A1), puis dans Suivi ; les adresses le disent', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await _famille(
+        tester,
+        depart: '${Routes.tuteurAccueil}?eleve=$_a1',
+      );
+      await stabiliser(tester);
+      expect(_choisi(tester), _a1);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
+      expect(find.byType(SuiviFoyerPage), findsOneWidget);
+      expect(_choisi(tester), _a1);
+      expect(lieu(routeur), '${Routes.tuteurSuivi}?eleve=$_a1');
+      await toucher(
+        tester,
+        find.descendant(
+          of: find.byType(SelecteurProfils),
+          matching: find.text('Élève A2'),
+        ),
+      );
+      await stabiliser(tester);
+      expect(_choisi(tester), _a2);
+      expect(lieu(routeur), '${Routes.tuteurSuivi}?eleve=$_a2');
+      // Pas de marche de retour par enfant.
+      expect(routeur.canPop(), isFalse);
+
+      await toucherDestination(tester, t.nav.tuteur.accueil);
+      await stabiliser(tester);
+      expect(find.byType(AccueilFamillePage), findsOneWidget);
+      expect(_choisi(tester), _a2);
+      expect(lieu(routeur), '${Routes.tuteurAccueil}?eleve=$_a2');
+
+      await toucherDestination(tester, t.nav.tuteur.suivi);
+      await stabiliser(tester);
+      expect(find.byType(SuiviFoyerPage), findsOneWidget);
+      expect(_choisi(tester), _a2);
+      expect(lieu(routeur), '${Routes.tuteurSuivi}?eleve=$_a2');
+    });
+
+    // H19-F (S1-08) : la demande de l'adresse est relue a chaque ouverture.
+    testWidgets('H19-F S1-08 : Suivi deja ouvert sur A1 ; « Historique » de la '
+        'Classe de A2 montre A2 et sa classe', (WidgetTester tester) async {
+      final GoRouter routeur = await _famille(
+        tester,
+        depart: Routes.tuteurSuivi,
+      );
+      await stabiliser(tester);
+      expect(find.byType(SuiviFoyerPage), findsOneWidget);
+      expect(_choisi(tester), _a1);
+      await toucherDestination(tester, t.nav.tuteur.accueil);
+      expect(find.byType(AccueilFamillePage), findsOneWidget);
+      // La Classe de A2, posee sur l'Accueil (une notification, un lien).
+      unawaited(routeur.push(cheminClasse('classe-b', _a2)));
+      await stabiliser(tester);
+      expect(find.byType(ClasseTuteurPage), findsOneWidget);
+      await toucher(tester, find.text(t.classe.historique));
+      await stabiliser(tester);
+      expect(find.byType(SuiviFoyerPage), findsOneWidget);
+      expect(_choisi(tester), _a2);
+      final ProviderContainer conteneur = ProviderScope.containerOf(
+        tester.element(find.byType(SuiviFoyerPage)),
+      );
+      expect(conteneur.read(filtresSeancesProvider).classeId, 'classe-b');
+      expect(routeur.state.uri.path, Routes.tuteurSuivi);
+      expect(routeur.state.uri.queryParameters['eleve'], _a2);
     });
 
     testWidgets('NAV-05 : Historique filtre et defile -> une seance -> '

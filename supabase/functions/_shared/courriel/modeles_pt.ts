@@ -10,6 +10,7 @@ import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, 
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
 
 /// H15 (18/12/2026) : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
 export const INSTALLER_PT: MotsInstaller = {
@@ -43,6 +44,20 @@ export const PRECISIONS_PT: Precisions = {
 }
 
 const avis = avisDans(PAROLE)
+
+// H19-D (S1-3, 18/12/2026) : « Accepter et placer » ; voir `admissionPlacee` (outils.ts).
+export const ADMISSION_PLACEE_PT: MotsAdmissionPlacee = {
+  phrase: 'A direção aceitou o seu pedido. O seu espaço está aberto.',
+  rejoint: (prenom, classe) => prenom === null
+    ? (classe ? `Entra na turma «${classe}».` : 'Entra na sua turma.')
+    : (classe ? `${prenom} entra na turma «${classe}».` : `${prenom} entra na sua turma.`),
+  sansEnseignant: 'Falta atribuir-lhe o docente; será avisado.',
+  aPlacer: (noms, soi) => `${noms === null ? 'Para as suas próprias aulas' : soi ? `Para si e para ${noms}` : `Para ${noms}`}, escolha um horário na aplicação, entre os que estão abertos; avisamos assim que uma turma estiver pronta.`,
+  paiement: 'O primeiro pagamento faz-se no início, antes da primeira aula.',
+  voirClasse: 'Ver a turma',
+  voirClasses: 'Ver as turmas',
+  choisir: 'Escolher um horário',
+}
 
 const RAISON: Record<string, string> = {
   compte: 'Recebe este e-mail porque diz respeito à sua conta da Rewayah Academy.',
@@ -345,14 +360,14 @@ const MODELES: Record<string, Fabrique> = {
     return avis(d, 'Foi feito um reembolso', 'Foi feito um reembolso',
       m === null ? 'Foi feito um reembolso no meio de pagamento utilizado. O saldo está atualizado na aplicação.'
         : `Foi feito um reembolso de ${m} no meio de pagamento utilizado. O saldo está atualizado na aplicação.`,
-      'Abrir a aplicação', '/tuteur/foyer/recharge')
+      'Abrir a aplicação', '/tuteur/compte/paiements')
   },
   litige_ouvert: (d) => {
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'Um pagamento está contestado junto do banco', 'Um pagamento está contestado',
       m === null ? 'Um pagamento está contestado junto do banco. Durante a análise, os alunos em causa não têm acesso às sessões nem aos recursos. Se for um erro, escreva-nos.'
         : `Um pagamento de ${m} está contestado junto do banco. Durante a análise, os alunos em causa não têm acesso às sessões nem aos recursos. Se for um erro, escreva-nos.`,
-      'Abrir a aplicação', '/tuteur/foyer/recharge')
+      'Abrir a aplicação', '/tuteur/compte/paiements')
   },
   litige_clos: (d) => {
     const f = montantLisible({ montant_mineur: d.frais_mineur, devise: d.devise }, PAROLE.locale)
@@ -360,7 +375,7 @@ const MODELES: Record<string, Fabrique> = {
       d.issue === 'gagne' ? 'O banco deu razão à academia: o pagamento é restabelecido e o acesso volta assim que o mês estiver novamente pago.'
         : f === null ? 'O banco deu-lhe razão: o pagamento é tratado como um reembolso total. As despesas da contestação são acrescentadas ao saldo da família.'
         : `O banco deu-lhe razão: o pagamento é tratado como um reembolso total. As despesas da contestação (${f}) são acrescentadas ao saldo da família.`,
-      'Abrir a aplicação', '/tuteur/foyer/recharge')
+      'Abrir a aplicação', '/tuteur/compte/paiements')
   },
   invitation_foyer: (d) => {
     const qui = typeof d.invite_par === 'string' && d.invite_par.trim() ? d.invite_par.trim() : 'Um membro da sua família'
@@ -443,6 +458,10 @@ const MODELES: Record<string, Fabrique> = {
     DECISION_CANDIDAT_PT[String(d.modele ?? '')] ?? DECISION_CANDIDAT_PT.pause_general,
     'Ver a minha candidatura', '/attente'),
   admission_acceptee: (d) => {
+    // H19-D (S1-3) : des eleves places dans le meme geste : le courriel dit leurs classes.
+    const placee = admissionPlacee(d, ADMISSION_PLACEE_PT, PRECISIONS_PT, avis,
+      'O seu pedido foi aceite', 'Boas-vindas à Rewayah Academy')
+    if (placee) return placee
     const c = avis(d, 'O seu pedido foi aceite', 'Boas-vindas à Rewayah Academy',
       'A direção aceitou o seu pedido. O seu espaço está aberto. Eis o que se segue:',
       'Escolher um horário', '/')
@@ -558,7 +577,8 @@ const MODELES: Record<string, Fabrique> = {
     const quand = quandSeance(d, PAROLE.locale, PRECISIONS_PT.a)
     return avis(d, 'Uma entrevista começa dentro de 15 minutos', 'Uma entrevista começa dentro de 15 minutos',
       `Conduz uma entrevista que começa dentro de 15 minutos${quand ? `, ${quand}` : ''}. Entre a partir da ficha da candidatura.`,
-      'Ver as candidaturas', '/admin/personnes/candidatures')
+      ouvreUnDossier(d, '/admin/personnes/candidatures') ? 'Ver a candidatura' : 'Ver as candidaturas',
+      '/admin/personnes/candidatures')
   },
   message_candidat_recu: (d) => avis(d, 'Um candidato escreveu-lhe', 'Um candidato escreveu-lhe',
     'Um candidato escreveu à direção sobre a sua candidatura. Leia a mensagem e responda a partir da aplicação.',

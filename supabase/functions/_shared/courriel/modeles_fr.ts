@@ -15,6 +15,7 @@ import { GUIDE, GUIDE_FR, INSTALLER_FR } from './outils.ts'
 import { avec, avisDans, bonjour, dateLongue, type Donnees, type Fabrique, type LangueEcrite, libre, PAROLE_FR, montantLisible,
   precisions, type Precisions, quandLocal, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
 
 export const RAISON: Record<string, string> = {
   compte: 'Vous recevez cet e-mail parce qu’il concerne votre compte Rewayah Academy.',
@@ -27,6 +28,20 @@ export const RAISON: Record<string, string> = {
 }
 
 const avis = avisDans(PAROLE_FR)
+
+// H19-D (S1-3, 18/12/2026) : « Accepter et placer » ; voir `admissionPlacee` (outils.ts).
+export const ADMISSION_PLACEE_FR: MotsAdmissionPlacee = {
+  phrase: 'La direction a accepté votre demande. Votre espace est ouvert.',
+  rejoint: (prenom, classe) => prenom === null
+    ? (classe ? `Vous rejoignez la classe « ${classe} ».` : 'Vous rejoignez votre classe.')
+    : (classe ? `${prenom} rejoint la classe « ${classe} ».` : `${prenom} rejoint sa classe.`),
+  sansEnseignant: 'Il reste à lui affecter son enseignant ; vous serez prévenu.',
+  aPlacer: (noms, soi) => `${noms === null ? 'Pour vos propres cours' : soi ? `Pour vous et pour ${noms}` : `Pour ${noms}`}, choisissez un horaire dans l’application, parmi ceux qui sont ouverts ; nous vous prévenons dès qu’une classe est prête.`,
+  paiement: 'Le premier paiement se fait au début, avant le premier cours.',
+  voirClasse: 'Voir la classe',
+  voirClasses: 'Voir les classes',
+  choisir: 'Choisir un horaire',
+}
 
 /// La phrase courte d'un refus d'admission, choisie pour la famille d'apres
 /// le modele du refus (la famille ne voit jamais le motif interne).
@@ -112,6 +127,10 @@ export const MODELES: Record<string, Fabrique> = {
   // AUDIT-FAMILLE-6 (22/11/2026) : l'acceptation dit la suite concrete (choisir un horaire, etre prevenu, payer au
   // debut) ; avant, « Votre espace est ouvert » sans rien d'autre (R22, R33, L10).
   admission_acceptee: (d) => {
+    // H19-D (S1-3) : des eleves places dans le meme geste : le courriel dit leurs classes.
+    const placee = admissionPlacee(d, ADMISSION_PLACEE_FR, PRECISIONS_FR, avis,
+      'Votre demande est acceptée', 'Bienvenue à Rewayah Academy')
+    if (placee) return placee
     const c = avis(d, 'Votre demande est acceptée', 'Bienvenue à Rewayah Academy',
       'La direction a accepté votre demande. Votre espace est ouvert. Voici la suite :',
       'Choisir un horaire', '/')
@@ -233,7 +252,8 @@ export const MODELES: Record<string, Fabrique> = {
     const quand = quandSeance(d)
     return avis(d, 'Un entretien commence dans 15 minutes', 'Un entretien commence dans 15 minutes',
       `Vous menez un entretien qui commence dans 15 minutes${quand ? `, le ${quand}` : ''}. Rejoignez-le depuis la fiche de la candidature.`,
-      'Voir les candidatures', '/admin/personnes/candidatures')
+      ouvreUnDossier(d, '/admin/personnes/candidatures') ? 'Voir la candidature' : 'Voir les candidatures',
+      '/admin/personnes/candidatures')
   },
   // MESSAGERIE-PUSH (14/11/2026) : a la direction, quand un candidat ecrit.
   // Aucun nom ni texte : le message se lit dans l'application.
@@ -512,14 +532,14 @@ export const MODELES: Record<string, Fabrique> = {
     return avis(d, 'Un remboursement est fait', 'Un remboursement est fait',
       m === null ? 'Un remboursement est fait sur le moyen de paiement utilisé. Le solde est à jour dans l’application.'
         : `Un remboursement de ${m} est fait sur le moyen de paiement utilisé. Le solde est à jour dans l’application.`,
-      'Ouvrir l’application', '/tuteur/foyer/recharge')
+      'Ouvrir l’application', '/tuteur/compte/paiements')
   },
   litige_ouvert: (d) => {
     const m = montantLisible(d)
     return avis(d, 'Un paiement est contesté auprès de la banque', 'Un paiement est contesté',
       m === null ? 'Un paiement est contesté auprès de la banque. Pendant l’examen, l’accès des élèves concernés aux séances et aux ressources est suspendu. Si c’est une erreur, écrivez-nous.'
         : `Un paiement de ${m} est contesté auprès de la banque. Pendant l’examen, l’accès des élèves concernés aux séances et aux ressources est suspendu. Si c’est une erreur, écrivez-nous.`,
-      'Ouvrir l’application', '/tuteur/foyer/recharge')
+      'Ouvrir l’application', '/tuteur/compte/paiements')
   },
   litige_clos: (d) => {
     const f = montantLisible({ montant_mineur: d.frais_mineur, devise: d.devise })
@@ -527,7 +547,7 @@ export const MODELES: Record<string, Fabrique> = {
       d.issue === 'gagne' ? 'La banque a donné raison à l’académie\u00a0: le paiement est rétabli et l’accès revient dès que le mois est de nouveau payé.'
         : f === null ? 'La banque vous a donné raison\u00a0: le paiement est traité comme un remboursement total. Les frais de la contestation sont ajoutés au solde du foyer.'
         : `La banque vous a donné raison\u00a0: le paiement est traité comme un remboursement total. Les frais de la contestation (${f}) sont ajoutés au solde du foyer.`,
-      'Ouvrir l’application', '/tuteur/foyer/recharge')
+      'Ouvrir l’application', '/tuteur/compte/paiements')
   },
   invitation_foyer: (d) => {
     const qui = typeof d.invite_par === 'string' && d.invite_par.trim() ? d.invite_par.trim() : 'Un membre de votre famille'
