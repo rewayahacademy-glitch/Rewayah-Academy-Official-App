@@ -31,9 +31,10 @@ Migration `supabase/migrations/20261219700000_h20_ville_pays.sql`, **non install
    Il n'écrit qu'au geste de la personne, jamais dans la migration. Le brief ne le nommait pas : décision prise selon
    la règle 8 (intérêt évident de la personne), à confirmer par le pilote.
 6. **La suite complète `flutter test` n'a pas tourné jusqu'au bout sur la machine de l'agent** ; elle est verte dans la
-   CI (six lots) aux têtes `6f984ce6f7` et `0fd6d094ea`. **Un test s'arrête parfois sur cette machine sans être expliqué** :
-   « francais, 320 x2 : le parcours alternatif se lit », du fichier de lisibilité du questionnaire. Il passe dans la CI
-   et 9 fois sur 10 sur cette machine ; je n'ai pas prouvé s'il s'arrêtait déjà avant ce lot (§6).
+   CI (six lots) aux têtes `6f984ce6f7` et `0fd6d094ea`. **Un test s'arrête parfois sur cette machine chargée** :
+   « francais, 320 x2 : le parcours alternatif se lit », du fichier de lisibilité du questionnaire. **Il s'arrête de la
+   même façon sur `main` sans ce lot** (prouvé le 18/12, §6) : l'arrêt n'est pas causé par H20 ; sa cause n'est pas
+   trouvée. Il passe dans la CI.
 7. **Le scénario SQL n'est pas ajouté à `ci.yml`.** Il est rejoué ici sur un Postgres nu (§5).
 8. **La liste « Villes à vérifier » de la direction (Comptes) n'est pas touchée.** Elle compare le pays libre du profil
    de l'enseignant, que la ville réécrit déjà depuis le 23/11 : elle ne voit pas cet écart. H20 lit le pays déclaré
@@ -161,21 +162,21 @@ seul côté, aucune boîte au milieu de l'écran.
 - **Sur la machine de l'agent, la suite complète n'a pas tourné jusqu'au bout** (plus de 2 000 fichiers de tests,
   machine partagée avec d'autres agents) : lancée puis arrêtée par l'agent vers 2 250 tests, sans échec relevé
   jusque-là.
-- **Dans la CI, la suite complète a tourné en six lots** sur la tête `6f984ce6f7` (avant la fusion de H19-F) : les six
-  lots sont verts, comme « Migrations applicables (Postgres 17) », « Flutter (build web) » et « Captures R3 ». La tête
-  de la fusion est à relire dans la PR.
+- **Dans la CI, la suite complète a tourné en six lots** sur la tête `6f984ce6f7`, puis sur `0fd6d094ea` (après la
+  fusion de H19-F) : les six lots sont verts les deux fois, comme « Migrations applicables (Postgres 17) », « Flutter
+  (build web) » et « Captures R3 ». Les têtes suivantes (fusion de H21, compte rendu) sont à relire dans la PR.
 - **Suites ciblées, ensemble** (`test/features/candidature`, `test/features/admin_candidature`, `test/core/lieu`,
   `test/features/ville`, `test/features/journee`, `test/features/journee_test.dart`, `test/tool/garde_fous_test.dart`) :
   1 358 réussis, 235 sautés (captures sans `CAPTURE_DIR`), aucun échec ; avant et après la fusion de H19-F.
-- **Un arrêt non expliqué, qui revient.** Trois fois, le processus de test s'est arrêté pendant le même test,
+- **Un arrêt qui existait déjà sur `main`.** Le processus de test s'arrête parfois pendant le même test,
   « francais, 320 x2 : le parcours alternatif se lit » (`test/features/candidature/candidature_lisibilite_test.dart`),
-  et les tests suivants du fichier sont marqués « did not complete » : deux fois dans un passage de plusieurs
-  dossiers ensemble (la première fois, 148 tests de cinq fichiers ; la seconde, 9 tests de ce seul fichier), une fois
-  ce fichier lancé seul. Aucune vérification n'a échoué : c'est le processus qui s'arrête, après plusieurs minutes,
-  sur une machine partagée très chargée (charge de 8 à 10 sur 4 cœurs). Le même fichier, seul, passe 9 fois sur 10
-  (16 tests, 35 à 45 s) ; ce test seul passe en 6 s ; les deux passages de toutes les suites ensemble passent
-  (1 358 réussis) ; la CI le passe à chaque tête. Ce lot ne touche à ce parcours que par l'ordre des questions (le
-  pays avant la ville, même nombre d'écrans). **Non prouvé** : si l'arrêt existait déjà sur `main`, et sa cause.
+  et les tests suivants du fichier sont marqués « did not complete », sans aucune vérification en échec. Sur cette
+  machine partagée (charge de 8 à 10 sur 4 cœurs) : 3 passages de plusieurs dossiers ensemble sur 5 ; ce fichier seul,
+  1 fois sur 7 ; ce fichier lancé trois fois en même temps, 2 fois sur 3. **Le même essai sur `main` à `5a00231fda`
+  (sans H20)** : ce fichier lancé trois fois en même temps s'arrête 2 fois sur 3, au même test (la troisième fois, le
+  compilateur s'est arrêté). L'arrêt n'est donc pas causé par ce lot ; sa cause n'est pas trouvée (charge de la
+  machine, vraisemblablement). Ce test seul passe en 6 s, les deux passages complets des suites ciblées passent
+  (1 358 réussis), la CI le passe à chaque tête.
 
 ## 7. Captures, PR, fichiers
 
