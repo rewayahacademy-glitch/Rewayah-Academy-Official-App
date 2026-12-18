@@ -56,7 +56,8 @@
 --      paie_seance_fixer_montant, paie_seance_retenir_duree,
 --      paie_seance_reprendre. Chacun rend l'objet tel qu'il est ecrit.
 --   8. mes_revenus_enseignant : `regle` non nulle des que le mois a des
---      seances (octobre n'est plus « indisponible »).
+--      seances (octobre n'est plus « indisponible »), et une devise meme avant
+--      toute decision (la devise de la politique, jamais `null`).
 --   9. Le rattrapage des seances ou rien n'est du (voir l'encadre).
 
 -- ---------------------------------------------------------------------------
