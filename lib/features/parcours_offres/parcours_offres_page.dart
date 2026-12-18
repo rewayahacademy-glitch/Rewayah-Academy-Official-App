@@ -157,7 +157,25 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
   /// Quitte le questionnaire sans rien perdre : le brouillon reste, et la
   /// prochaine visite reprend a la meme question.
   // NAV-FAMILLE-ENSEIGNANT : la page d'ou l'on est entre ; sinon l'Accueil.
-  void _quitter() => retourBureau(context, repli: Routes.tuteurAccueil);
+  // H19-F (S1-05) : l'Accueil de son espace ; pour soi, celui de l'eleve
+  // adulte, jamais celui de la famille.
+  void _quitter() => retourBureau(
+    context,
+    repli: widget.soi ? Routes.eleveAdulte : Routes.tuteurAccueil,
+  );
+
+  /// Le bouton qui sort du parcours vers l'accueil de son espace (H19-F,
+  /// S1-05) : le Foyer pour la famille, l'accueil de l'eleve adulte pour
+  /// soi. Le libelle dit ou il mene.
+  ActionPrincipale _retourEspace({
+    NiveauAction niveau = NiveauAction.principale,
+  }) => ActionPrincipale(
+    libelle: widget.soi ? t.parcours.retourAccueil : t.parcours.retourFoyer,
+    niveau: niveau,
+    onPress: () =>
+        GoRouter.of(context)
+            .go(widget.soi ? Routes.eleveAdulte : Routes.tuteurFoyer),
+  );
 
   /// FOYER-PARCOURS (07/11/2026) : apres un envoi reussi (horaire choisi ou
   /// demande enregistree), les reponses en cours sont effacees. La prochaine
@@ -282,16 +300,17 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
     }
 
     if (_apprenant == null) {
+      // H19-F (S1-05) : pour soi, la phrase parle de son accueil d'eleve,
+      // comme le bouton.
       return _EtatParcours(
-        titre: t.parcours.introuvableTitre,
-        detail: t.parcours.introuvableDetail,
+        titre: widget.soi
+            ? t.parcours.introuvableTitreSoi
+            : t.parcours.introuvableTitre,
+        detail: widget.soi
+            ? t.parcours.introuvableDetailSoi
+            : t.parcours.introuvableDetail,
         onRetour: _quitter,
-        actions: <Widget>[
-          ActionPrincipale(
-            libelle: t.parcours.retourFoyer,
-            onPress: () => GoRouter.of(context).go(Routes.tuteurFoyer),
-          ),
-        ],
+        actions: <Widget>[_retourEspace()],
       );
     }
 
@@ -444,11 +463,7 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
           onPress: () => setState(() => _b.page = 0),
         ),
         Ecart.vMd,
-        ActionPrincipale(
-          libelle: t.parcours.retourFoyer,
-          niveau: NiveauAction.secondaire,
-          onPress: () => GoRouter.of(context).go(Routes.tuteurFoyer),
-        ),
+        _retourEspace(niveau: NiveauAction.secondaire),
       ],
     );
   }

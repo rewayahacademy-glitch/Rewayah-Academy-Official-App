@@ -10006,6 +10006,8 @@
     "erreurChargementDetail": "Une erreur est survenue de notre côté. Réessayez dans un instant\u00a0; vos réponses sont gardées.",
     "introuvableTitre": "Ce profil élève est introuvable",
     "introuvableDetail": "Il a peut-être été retiré du foyer. Revenez au Foyer pour choisir un profil élève.",
+    "introuvableDetailSoi": "Revenez à votre accueil, puis rouvrez votre parcours.",
+    "introuvableTitreSoi": "Votre profil élève est introuvable",
     "finTitre": "Préférence enregistrée pour {prenom}",
     "finDetail": "Cet horaire est noté comme votre préférence. Il ne réserve pas encore de place.",
     "finAjouterDetail": "Une autre personne du foyer souhaite apprendre\u00a0?",

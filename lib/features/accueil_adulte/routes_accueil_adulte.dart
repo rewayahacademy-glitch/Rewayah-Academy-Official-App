@@ -18,6 +18,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/apprendre/documents_apprendre.dart' show cheminApprendre;
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/go_route_sure.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
@@ -140,7 +141,9 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
     redirect: (BuildContext contexte, GoRouterState _) =>
         _redirectionFinances(contexte),
     builder: (BuildContext contexte, GoRouterState _) => MesFinancesPage(
-      onRetour: () => GoRouter.of(contexte).go(Routes.eleveAdulte),
+      // H19-F (S1-05) : ouverte par-dessus son parcours (« Voir les
+      // paiements »), la fleche y ramene ; sinon son accueil.
+      onRetour: () => retourBureau(contexte, repli: Routes.eleveAdulte),
       // LE moteur de recharge du foyer, son seul profil coche (guide, section 4) :
       // jamais un second centre de paiement.
       onRecharger: (String profilId) =>
