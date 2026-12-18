@@ -387,8 +387,20 @@ class FausPauses implements PortPauses {
     )!;
   }
 
+  /// H11-SUITE : retient l'annulation jusqu'a sa completion.
+  Completer<void>? attenteAnnulation;
+
+  /// H11-SUITE : l'erreur levee par l'annulation.
+  Object? erreurAnnulation;
+
   @override
-  Future<void> annuler(String pauseId) async => annulees.add(pauseId);
+  Future<void> annuler(String pauseId) async {
+    if (attenteAnnulation case final Completer<void> c) await c.future;
+    if (erreurAnnulation case final Object e) {
+      Error.throwWithStackTrace(e, StackTrace.current);
+    }
+    annulees.add(pauseId);
+  }
 
   @override
   Future<FilePauses> file() async {

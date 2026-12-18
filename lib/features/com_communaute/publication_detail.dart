@@ -24,6 +24,9 @@ import '../../core/communications/modeles_communication.dart';
 import '../../core/communications/moderation.dart';
 import '../../core/communications/port_brouillons.dart';
 import '../../core/communications/port_elements_enregistres.dart';
+import '../../core/fluidite/action_anticipee.dart';
+import '../../core/fluidite/bascule_anticipee.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -261,20 +264,52 @@ class _PublicationDetailState extends ConsumerState<PublicationDetail> {
     widget.onSignale?.call(objet);
   }
 
+  /// L'etat montre d'avance, tant que la relecture ne l'a pas rejoint
+  /// (H11-SUITE).
+  final Map<ObjetLie, bool> _enregistreAvance = <ObjetLie, bool>{};
+
+  /// H11-SUITE (DECISION-FLUIDITE §1, geste instantane) : « Enregistrer la
+  /// publication » se montre fait tout de suite (pastille « Enregistrée »,
+  /// libelle « Retirer… ») ; l'ecriture part ensuite par l'outil commun.
+  /// Si le serveur ne confirme pas, tout revient comme avant et l'avis en
+  /// haut de l'ecran dit la cause.
   Future<void> _basculerEnregistrement(ObjetLie objet, bool enregistre) async {
+    if (_enregistreAvance.containsKey(objet)) return;
     final PortElementsEnregistres port = ref.read(
       portElementsEnregistresProvider,
     );
-    try {
-      if (enregistre) {
-        await port.retirer(objet);
-      } else {
-        await port.enregistrer(objet);
-      }
-    } on Object {
-      // L'etat relu dira ce qui est vrai : rien n'est affirme ici.
+    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
+    Object? erreur;
+    final ActionAnticipee action = ActionAnticipee(
+      nature: NatureAction.instantanee,
+      cle: 'enregistrement:${objet.libelle}:$enregistre',
+      envoi: (String _) async {
+        try {
+          enregistre
+              ? await port.retirer(objet)
+              : await port.enregistrer(objet);
+        } on Object catch (e) {
+          erreur = e;
+          rethrow;
+        }
+      },
+    );
+    setState(() => _enregistreAvance[objet] = !enregistre);
+    final bool confirme = await action.tenter();
+    action.dispose();
+    if (!confirme) {
+      avis.echec(phraseChangementNonConfirme(erreur ?? StateError('?')));
+      if (mounted) setState(() => _enregistreAvance.remove(objet));
+      return;
     }
-    if (mounted) ref.invalidate(estEnregistreProvider(objet));
+    if (!mounted) return;
+    ref.invalidate(estEnregistreProvider(objet));
+    try {
+      await ref.read(estEnregistreProvider(objet).future);
+    } on Object {
+      // La relecture a son propre etat ; l'avance tombe de toute facon.
+    }
+    if (mounted) setState(() => _enregistreAvance.remove(objet));
   }
 
   @override
@@ -366,9 +401,9 @@ class _PublicationDetailState extends ConsumerState<PublicationDetail> {
     final AsyncValue<bool> enregistrement = ref.watch(
       estEnregistreProvider(objet),
     );
-    final bool? enregistre = enregistrement.hasError
-        ? null
-        : enregistrement.value;
+    final bool? enregistre =
+        _enregistreAvance[objet] ??
+        (enregistrement.hasError ? null : enregistrement.value);
     final AsyncValue<List<ReponseCommunaute>> reponses = ref.watch(
       reponsesCommunauteProvider(publication.id),
     );

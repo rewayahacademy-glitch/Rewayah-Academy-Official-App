@@ -13,12 +13,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/calendrier/port_calendrier.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
+import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/pause_famille/entree_pause.dart';
@@ -293,6 +295,66 @@ void main() {
       await tester.tap(find.text(t.pause.annuler(mois: 'février 2027')));
       await tester.pump(const Duration(milliseconds: 400));
       expect(port.annulees, <String>['a']);
+    });
+
+    // H11-SUITE (directeur, 18/12/2026 : « tout bouton qui attend le serveur
+    // montre son attente ») : le lien montre l'anneau a la place de sa
+    // fleche, ne repart pas sur un second appui, puis revient.
+    Map<String, Object?> pauseAnnulable() => lecturePausesServeur(
+      pauses: <Object?>[
+        pauseServeur(
+          id: 'a',
+          statut: 'acceptee',
+          debut: '2027-02-01',
+          fin: '2027-02-28',
+          annulable: true,
+        ),
+      ],
+    );
+
+    testWidgets('annuler : l anneau pendant l attente, un seul envoi', (
+      WidgetTester tester,
+    ) async {
+      final Completer<void> reponse = Completer<void>();
+      final FausPauses port = FausPauses(lecture: pauseAnnulable())
+        ..attenteAnnulation = reponse;
+      await _monter(tester, port);
+      final Finder lien = find.byKey(const ValueKey<String>('pause-annuler-a'));
+      expect(
+        find.descendant(of: lien, matching: find.byKey(LienFleche.cleAttente)),
+        findsNothing,
+      );
+      await tester.tap(find.text(t.pause.annuler(mois: 'février 2027')));
+      await tester.pump();
+      expect(
+        find.descendant(of: lien, matching: find.byKey(LienFleche.cleAttente)),
+        findsOneWidget,
+      );
+      // Un second appui pendant l'attente ne relance rien.
+      await tester.tap(
+        find.text(t.pause.annuler(mois: 'février 2027')),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      reponse.complete();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(port.annulees, <String>['a']);
+      expect(find.byKey(LienFleche.cleAttente), findsNothing);
+    });
+
+    testWidgets('annuler en echec : l avis en haut dit la cause, le lien '
+        'revient', (WidgetTester tester) async {
+      final FausPauses port = FausPauses(lecture: pauseAnnulable())
+        ..erreurAnnulation = const PauseRefusee(MotifRefusPause.nonAnnulable);
+      await _monter(tester, port);
+      await tester.tap(find.text(t.pause.annuler(mois: 'février 2027')));
+      await tester.pump(const Duration(milliseconds: 400));
+      final ProviderContainer conteneur = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp).first),
+      );
+      expect(conteneur.read(avisEphemereProvider), t.pause.refus.nonAnnulable);
+      expect(find.byKey(LienFleche.cleAttente), findsNothing);
+      expect(find.text(t.pause.annuler(mois: 'février 2027')), findsOneWidget);
     });
   });
 

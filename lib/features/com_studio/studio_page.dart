@@ -62,6 +62,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/communications/port_elements_enregistres.dart';
+import '../../core/fluidite/action_anticipee.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
@@ -676,37 +677,52 @@ class _EspaceStudioState extends ConsumerState<EspaceStudio> {
     setState(() => _enregistrements = etat);
   }
 
+  /// Les enregistrements dont l'envoi est en vol (H11-SUITE).
+  final Set<ObjetLie> _enregistrementsEnVol = <ObjetLie>{};
+
+  /// H11-SUITE (DECISION-FLUIDITE §1, geste instantane, comme « marquer
+  /// comme lu ») : l'element se montre enregistre (ou retire) tout de suite ;
+  /// l'ecriture part ensuite par l'outil commun. Si le serveur ne confirme
+  /// pas, il revient comme avant et l'avis le dit (« non confirme »).
   Future<void> _basculerEnregistrement(ObjetLie objet) async {
     final EtatEnregistrements? etat = _enregistrements;
     if (etat == null || !etat.disponible) return;
+    if (_enregistrementsEnVol.contains(objet)) return;
     final PortElementsEnregistres port = ref.read(
       portElementsEnregistresProvider,
     );
     final bool retirer = etat.contient(objet);
     final e = t.com.studio.enregistrer;
-    try {
-      if (retirer) {
-        await port.retirer(objet);
-      } else {
-        await port.enregistrer(objet);
-      }
-    } on Object {
-      if (!mounted) return;
-      setState(() {
-        _numeroRetour++;
-        _retour = (message: e.nonConfirme, nature: NatureAvis.echec);
-      });
-      return;
+    EtatEnregistrements avec({required bool present}) {
+      final Set<ObjetLie> objets = <ObjetLie>{...?_enregistrements?.objets};
+      present ? objets.add(objet) : objets.remove(objet);
+      return EtatEnregistrements.disponibles(objets);
     }
-    if (!mounted) return;
-    final Set<ObjetLie> objets = <ObjetLie>{...etat.objets};
-    if (retirer) {
-      objets.remove(objet);
-    } else {
-      objets.add(objet);
-    }
+
+    final ActionAnticipee action = ActionAnticipee(
+      nature: NatureAction.instantanee,
+      cle: 'enregistrement:${objet.libelle}:$retirer',
+      envoi: (String _) =>
+          retirer ? port.retirer(objet) : port.enregistrer(objet),
+      annuler: () {
+        if (!mounted) return;
+        setState(() {
+          _enregistrements = avec(present: retirer);
+          _numeroRetour++;
+          _retour = (message: e.nonConfirme, nature: NatureAvis.echec);
+        });
+      },
+    );
     setState(() {
-      _enregistrements = EtatEnregistrements.disponibles(objets);
+      _enregistrementsEnVol.add(objet);
+      _enregistrements = avec(present: !retirer);
+    });
+    final bool confirme = await action.tenter();
+    action.dispose();
+    if (!mounted) return;
+    setState(() {
+      _enregistrementsEnVol.remove(objet);
+      if (!confirme) return;
       _numeroRetour++;
       _retour = (
         message: retirer

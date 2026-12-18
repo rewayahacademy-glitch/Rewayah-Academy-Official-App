@@ -37,6 +37,13 @@
     "erreurElement": "Cet élément n'a pas pu s'afficher. Réessayez dans un instant.",
     "reessayer": "Réessayer",
     "chargement": "Chargement",
+    "changementNonConfirme": {
+      "reseau": "Changement non confirmé\u00a0: la connexion de cet appareil est coupée ou trop lente. Il est revenu comme avant\u00a0; réessayez quand la connexion revient.",
+      "indisponible": "Changement non confirmé\u00a0: Rewayah ne peut pas le traiter pour le moment. Il est revenu comme avant\u00a0; réessayez dans quelques minutes.",
+      "session": "Changement non enregistré\u00a0: votre session a expiré. Reconnectez-vous, puis refaites-le.",
+      "refuse": "Rewayah refuse ce changement pour ce compte\u00a0: il est revenu comme avant, et un nouvel essai donnerait le même résultat. Écrivez à l'académie si c'est une erreur.",
+      "autre": "Changement non confirmé, pour une raison que l'application ne sait pas nommer. Il est revenu comme avant\u00a0; réessayez, et si cela recommence, écrivez à l'académie."
+    },
     "reussite": "C'est fait.",
     "demonstration": {
       "repere": "Démonstration",

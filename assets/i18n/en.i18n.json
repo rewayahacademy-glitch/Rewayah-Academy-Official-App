@@ -37,6 +37,13 @@
     "erreurElement": "This item could not be displayed. Try again in a moment.",
     "reessayer": "Try again",
     "chargement": "Loading",
+    "changementNonConfirme": {
+      "reseau": "Change not confirmed: this device's connection is down or too slow. It is back as it was; try again when the connection returns.",
+      "indisponible": "Change not confirmed: Rewayah cannot process it right now. It is back as it was; try again in a few minutes.",
+      "session": "Change not saved: your session has expired. Sign back in, then make the change again.",
+      "refuse": "Rewayah refuses this change for this account: it is back as it was, and trying again would give the same result. Write to the academy if you think this is a mistake.",
+      "autre": "Change not confirmed, for a reason the app cannot name. It is back as it was; try again, and if it happens again, write to the academy."
+    },
     "reussite": "Done.",
     "demonstration": {
       "repere": "Demo",

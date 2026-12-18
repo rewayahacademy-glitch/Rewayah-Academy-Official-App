@@ -172,6 +172,8 @@ class _MonEspaceAccessibiliteEtat extends State<MonEspaceAccessibilite> {
           ? t.compte.reessayer
           : null,
       icone: AppIcons.reglages,
+      // H11-SUITE : pendant l'envoi, l'anneau a la place du chevron.
+      enCours: _demande == EtatDemandePresentation.enCours,
       onPress: pressable ? () => unawaited(_demander(port)) : null,
     );
   }
