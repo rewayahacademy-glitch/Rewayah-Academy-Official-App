@@ -711,11 +711,16 @@ Map<String, String> compteurDuSousLien() => <String, String>{
 };
 
 /// La cle du compteur d'un domaine : le compteur « a faire » de son premier
-/// sous-lien utile (Inscriptions : a decider ; Eleves et familles : sans
-/// classe ; Classes : a ouvrir).
+/// sous-lien utile (Inscriptions : a decider ; Eleves et familles : a placer ;
+/// Classes : a surveiller).
+///
+/// H10-BIS (18/12/2026) : Eleves et familles montre les eleves « à placer »,
+/// le nombre de la case du tableau de bord et de la vue de la page Eleves
+/// (`situations.aPlacer`) ; « sans classe » comptait aussi les eleves dont la
+/// demande attend, deja dans « Demandes à trancher ».
 String? cleCompteurDuDomaine(AdminDomaine domaine) => switch (domaine) {
   AdminDomaine.inscriptions => 'inscriptions.aDecider',
-  AdminDomaine.elevesFamilles => 'eleves.sansClasse',
+  AdminDomaine.elevesFamilles => 'eleves.aPlacer',
   AdminDomaine.classes => 'classes.aSurveiller',
   _ => null,
 };

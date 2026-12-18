@@ -1496,7 +1496,7 @@ class _Traductions$dossiers$ar extends Traductions$dossiers$fr {
 	// Translations
 	@override String get titre => 'ملفات للاعتماد';
 	@override String get aucun => 'لا ملف ينتظر الاعتماد.';
-	@override String get aucunDetail => 'ستظهر الملفات الجديدة هنا حين تصبح جاهزة.';
+	@override String get aucunDetail => 'يُصادَق على وثائق هوية المرشحين من ملف ترشّحهم.';
 	@override late final _Traductions$dossiers$file$ar file = _Traductions$dossiers$file$ar._(_root);
 	@override late final _Traductions$dossiers$detail$ar detail = _Traductions$dossiers$detail$ar._(_root);
 	@override late final _Traductions$dossiers$visionneuse$ar visionneuse = _Traductions$dossiers$visionneuse$ar._(_root);
@@ -50421,7 +50421,7 @@ extension on TraductionsAr {
 			'adulte.finances.mouvementsVidePhrase' => 'لا دفعة ولا قسط شهري مسجَّل بعد لملفك. ستظهر الحركات هنا بعد أول دفعة.',
 			'dossiers.titre' => 'ملفات للاعتماد',
 			'dossiers.aucun' => 'لا ملف ينتظر الاعتماد.',
-			'dossiers.aucunDetail' => 'ستظهر الملفات الجديدة هنا حين تصبح جاهزة.',
+			'dossiers.aucunDetail' => 'يُصادَق على وثائق هوية المرشحين من ملف ترشّحهم.',
 			'dossiers.file.chargement' => 'جارٍ تحميل الملفات…',
 			'dossiers.file.erreur' => 'تعذّر تحميل الملفات.',
 			'dossiers.file.horsLigne' => 'أنت غير متصل. لا يمكن تحديث الملفات.',

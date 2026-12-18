@@ -118,12 +118,10 @@ List<Override> _surcharges({
       ..indicateursRendus =
           indicateurs ??
           const IndicateursAdmin(
-            dossiersEnAttente: 0,
-            foyersSansEnseignant: 0,
+            dossiersAValider: 0,
             rapportsManquants: 0,
             incidents24h: 0,
             comptesEchus: 0,
-            demandesEnAttente: 0,
           ),
   ),
   serviceValidationProvider.overrideWithValue(FauxServiceValidation()),

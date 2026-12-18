@@ -247,8 +247,9 @@ void main() {
         matching: find.text(t.commun.reessayer),
       );
       expect(reessayer, findsOneWidget);
-      // Une source en echec n'emporte que ce qu'elle remplit (D11).
-      expect(find.text(t.admin.tableau.dossiers), findsOneWidget);
+      // Une source en echec n'emporte que ce qu'elle remplit (D11). H10-BIS :
+      // la case des cahiers (celle des dossiers n'existe pas a zero).
+      expect(find.text(t.admin.tableau.rapports), findsOneWidget);
 
       journal
         ..erreurEntrees = null

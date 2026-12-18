@@ -20,6 +20,9 @@ import 'revue_dossier.dart';
 /// Relit la file, le service existant (cache de production partage) et le
 /// detail lu par le port (AD-6).
 void actualiserDossiers(WidgetRef ref) {
+  // H10-BIS : la liste (`dossiers_a_valider`) et la revue d'une piece
+  // (`dossiers_en_attente`) se relisent ensemble.
+  ref.invalidate(dossiersAValiderProvider);
   ref.invalidate(dossiersEnAttenteProvider);
   ref.invalidate(dossierPourRevueProvider);
   // AD-11 : le compteur de l'Accueil (ADM-01) suit la file apres decision.

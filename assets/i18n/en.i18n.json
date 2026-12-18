@@ -4509,7 +4509,7 @@
   "dossiers": {
     "titre": "Files to approve",
     "aucun": "No file is waiting for approval.",
-    "aucunDetail": "New files will appear here when they are ready.",
+    "aucunDetail": "Candidates' ID documents are validated from their application file.",
     "file": {
       "chargement": "Loading files…",
       "erreur": "Unable to load the files.",

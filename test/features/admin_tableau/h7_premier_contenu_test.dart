@@ -97,7 +97,7 @@ void main() {
             appels.add('indicateurs');
             return chiffres.future;
           }),
-          dossiersEnAttenteProvider.overrideWith((Ref _) {
+          dossiersAValiderProvider.overrideWith((Ref _) {
             appels.add('dossiers');
             return Future<List<DossierAValider>>.value(
               const <DossierAValider>[],
@@ -127,13 +127,12 @@ void main() {
     expect(find.byType(BentoVivant), findsNothing);
 
     chiffres.complete(
+      // H10-BIS : un dossier attend, la file de la case se lit.
       const IndicateursAdmin(
-        dossiersEnAttente: 0,
-        foyersSansEnseignant: 0,
+        dossiersAValider: 1,
         rapportsManquants: 0,
         incidents24h: 0,
         comptesEchus: 0,
-        demandesEnAttente: 0,
       ),
     );
     // L'image des chiffres : la grille s'affiche ; les autres lectures ne
@@ -183,7 +182,7 @@ void main() {
               appels.add('indicateurs');
               return jamais.future;
             }),
-            dossiersEnAttenteProvider.overrideWith((Ref _) {
+            dossiersAValiderProvider.overrideWith((Ref _) {
               appels.add('dossiers');
               return Future<List<DossierAValider>>.value(
                 const <DossierAValider>[],
@@ -213,9 +212,10 @@ void main() {
       await tester.pump(const Duration(seconds: 1, milliseconds: 100));
       await tester.pump();
       await tester.pump();
+      // H10-BIS : la file des dossiers ne se lit que quand le compteur dit
+      // qu'un dossier attend ; sans chiffres, elle ne part pas.
       expect(appels.toSet(), <String>{
         'indicateurs',
-        'dossiers',
         'recrutement',
         'courriels',
         'messages',
@@ -243,7 +243,7 @@ void main() {
             appels.add('indicateurs');
             return chiffres.future;
           }),
-          dossiersEnAttenteProvider.overrideWith(
+          dossiersAValiderProvider.overrideWith(
             (Ref _) async => const <DossierAValider>[],
           ),
           attentesRecrutementProvider.overrideWith(
@@ -267,12 +267,10 @@ void main() {
 
     chiffres.complete(
       const IndicateursAdmin(
-        dossiersEnAttente: 0,
-        foyersSansEnseignant: 0,
+        dossiersAValider: 0,
         rapportsManquants: 0,
         incidents24h: 0,
         comptesEchus: 0,
-        demandesEnAttente: 0,
       ),
     );
     for (var i = 0; i < 3; i++) {

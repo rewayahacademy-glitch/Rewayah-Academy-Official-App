@@ -713,12 +713,10 @@ class FauxServiceAdmin implements ServiceAdmin {
   /// Les six compteurs rendus. **Tous a zero par defaut**, parce que c'est
   /// l'etat que l'invariant I9 demande de savoir afficher.
   IndicateursAdmin indicateursRendus = const IndicateursAdmin(
-    dossiersEnAttente: 0,
-    foyersSansEnseignant: 0,
+    dossiersAValider: 0,
     rapportsManquants: 0,
     incidents24h: 0,
     comptesEchus: 0,
-    demandesEnAttente: 0,
   );
 
   /// La file rendue.

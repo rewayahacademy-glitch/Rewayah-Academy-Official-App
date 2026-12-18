@@ -19,7 +19,10 @@ import 'package:rewayah_academy/core/admin/service_admin.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
+    show nombreDemandesCreneauxATraiterProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -163,15 +166,35 @@ void main() {
         serviceAdminProvider.overrideWithValue(
           FauxServiceAdmin()
             ..indicateursRendus = const IndicateursAdmin(
-              dossiersEnAttente: 0,
-              foyersSansEnseignant: 2,
+              dossiersAValider: 1,
               rapportsManquants: 1,
               incidents24h: 0,
               comptesEchus: 0,
-              demandesEnAttente: 4,
             ),
         ),
-        serviceValidationProvider.overrideWithValue(FauxServiceValidation()),
+        // H10-BIS : la case des dossiers n'existe que quand un dossier
+        // attend ; celle des demandes, pour qui voit les classes.
+        serviceValidationProvider.overrideWithValue(
+          FauxServiceValidation()
+            ..file = <DossierAValider>[
+              DossierAValider(
+                documentId: 'doc1',
+                profilId: 'p1',
+                type: TypePiece.carteIdentite,
+                cleObjet: 'p1/piece.webp',
+                deposeLe: DateTime(2026, 9, 5, 9),
+                prenom: 'Exemple',
+                nom: 'Fictif',
+                identifiantImmuable: 'TEACHER-EF-000001',
+                role: AppRole.teacher,
+              ),
+            ],
+        ),
+        capacitesDirectionProvider.overrideWith(
+          (Ref _) async =>
+              const CapacitesDirection(codes: <String>{'classes.voir'}),
+        ),
+        nombreDemandesCreneauxATraiterProvider.overrideWith((Ref _) async => 2),
         // H10 (18/12/2026) : « Élèves à placer » lit les compteurs de la page
         // Élèves.
         compteursGestionProvider.overrideWith(

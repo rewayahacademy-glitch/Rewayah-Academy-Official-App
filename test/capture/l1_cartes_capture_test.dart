@@ -25,12 +25,10 @@ List<Override> _surchargesTableau() => <Override>[
   serviceAdminProvider.overrideWithValue(
     FauxServiceAdmin()
       ..indicateursRendus = const IndicateursAdmin(
-        dossiersEnAttente: 3,
-        foyersSansEnseignant: 2,
+        dossiersAValider: 3,
         rapportsManquants: 1,
         incidents24h: 0,
         comptesEchus: 0,
-        demandesEnAttente: 4,
       ),
   ),
   serviceValidationProvider.overrideWithValue(

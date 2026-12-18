@@ -211,12 +211,10 @@ Future<FauxServiceValidation> _monterCoque(
         ),
         indicateursProvider.overrideWith(
           (Ref ref) async => const IndicateursAdmin(
-            dossiersEnAttente: 1,
-            foyersSansEnseignant: 0,
+            dossiersAValider: 1,
             rapportsManquants: 0,
             incidents24h: 0,
             comptesEchus: 0,
-            demandesEnAttente: 0,
           ),
         ),
         demandesProvider.overrideWith((Ref ref) async => const <Demande>[]),

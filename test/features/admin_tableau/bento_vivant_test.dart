@@ -69,12 +69,10 @@ AttentesRecrutement _attentes({int creneaux = 0}) => AttentesRecrutement(
 );
 
 const IndicateursAdmin _indicateurs = IndicateursAdmin(
-  dossiersEnAttente: 0,
-  foyersSansEnseignant: 7,
+  dossiersAValider: 0,
   rapportsManquants: 1,
   incidents24h: 0,
   comptesEchus: 0,
-  demandesEnAttente: 4,
 );
 
 /// Les situations des eleves de la page Eleves (H10 : « Élèves à placer » en
@@ -137,6 +135,7 @@ List<Override> _surcharges({
   SituationsEleves situations = _situations,
   Future<CompteursGestion> Function()? lireCompteurs,
   Future<int?> Function()? lireATraiter,
+  bool voitClasses = true,
 }) => <Override>[
   compteursGestionProvider.overrideWith(
     (_) =>
@@ -146,12 +145,15 @@ List<Override> _surcharges({
         ),
   ),
   // H10 : avec la capacite de voir les classes, « Demandes à trancher » porte
-  // le nombre de la page qu'elle ouvre (celui de la barre).
-  if (lireATraiter != null) ...<Override>[
+  // le nombre de la page qu'elle ouvre (celui de la barre) ; 4 par defaut.
+  // H10-BIS : sans elle, la case ne s'affiche pas.
+  if (voitClasses) ...<Override>[
     capacitesDirectionProvider.overrideWith(
       (_) async => const CapacitesDirection(codes: <String>{'classes.voir'}),
     ),
-    nombreDemandesCreneauxATraiterProvider.overrideWith((_) => lireATraiter()),
+    nombreDemandesCreneauxATraiterProvider.overrideWith(
+      (_) => lireATraiter?.call() ?? Future<int?>.value(4),
+    ),
   ],
   serviceAdminProvider.overrideWithValue(
     FauxServiceAdmin()..indicateursRendus = indicateurs,
@@ -499,13 +501,12 @@ void main() {
         hote(
           _page(),
           surcharges: _surcharges(
+            lireATraiter: () async => 0,
             indicateurs: const IndicateursAdmin(
-              dossiersEnAttente: 0,
-              foyersSansEnseignant: 0,
+              dossiersAValider: 0,
               rapportsManquants: 0,
               incidents24h: 0,
               comptesEchus: 0,
-              demandesEnAttente: 0,
             ),
             situations: const SituationsEleves(
               aPlacer: 0,
@@ -531,12 +532,10 @@ void main() {
           _page(),
           surcharges: _surcharges(
             indicateurs: const IndicateursAdmin(
-              dossiersEnAttente: 0,
-              foyersSansEnseignant: 0,
+              dossiersAValider: 0,
               rapportsManquants: 0,
               incidents24h: 0,
               comptesEchus: 0,
-              demandesEnAttente: 0,
             ),
           ),
         ),
@@ -630,13 +629,30 @@ void main() {
                 joursEstimes: 0,
               ),
               messages: 7,
+              // H10-BIS : la case des dossiers n'existe que si un dossier
+              // attend.
+              indicateurs: const IndicateursAdmin(
+                dossiersAValider: 2,
+                rapportsManquants: 1,
+                incidents24h: 0,
+                comptesEchus: 0,
+              ),
+              dossiers: _dossiersCapture(),
             ),
           ),
         );
         await _vivre(tester);
-        await tester.ensureVisible(find.byKey(cas.$1));
+        // Le nombre (et son libelle) ouvre la file ; un nom ouvrirait SON
+        // dossier.
+        final Finder cible = cas.$1 == BentoVivant.cleDossiers
+            ? find.descendant(
+                of: find.byKey(cas.$1),
+                matching: find.text(t.admin.tableau.dossiers),
+              )
+            : find.byKey(cas.$1);
+        await tester.ensureVisible(cible);
         await _vivre(tester, 5);
-        await tester.tap(find.byKey(cas.$1));
+        await tester.tap(cible);
         await _vivre(tester, 10);
         expect(find.text('ALLE ${cas.$3}'), findsOneWidget);
         // L'adresse du routeur dit la page et son filtre : un rechargement
@@ -827,9 +843,11 @@ void main() {
       await _vivre(tester);
       expect(find.text(t.admin.tableau.titre), findsNothing);
       expect(find.text(t.admin.tableau.sousTitre), findsNothing);
-      // Chaque libelle de compteur une fois, dans sa case.
+      // Chaque libelle de compteur une fois, dans sa case. H10-BIS :
+      // « Dossiers à valider » n'existe pas a zero.
+      expect(find.byKey(BentoVivant.cleDossiers), findsNothing);
+      expect(find.text(t.admin.tableau.dossiers), findsNothing);
       for (final (Key, String, String) cas in <(Key, String, String)>[
-        (BentoVivant.cleDossiers, t.admin.tableau.dossiers, '0'),
         (BentoVivant.cleDemandes, t.admin.tableau.demandes, '4'),
         // H10 : les eleves a placer de la page Eleves (2), jamais les foyers
         // des indicateurs (7).
@@ -915,20 +933,39 @@ void main() {
       );
     });
 
-    testWidgets('H10 : nombre « a traiter » illisible, celui des indicateurs '
-        'comme avant', (WidgetTester tester) async {
+    // H10-BIS : plus de second nombre. L'ancien repli lisait les demandes
+    // d'avant les classes des indicateurs.
+    testWidgets('H10-BIS : nombre « a traiter » illisible, pas de case', (
+      WidgetTester tester,
+    ) async {
       fixerVueCapture(tester, const Size(1440, 1600), 1);
       await tester.pumpWidget(
         hote(_page(), surcharges: _surcharges(lireATraiter: () async => null)),
       );
       await _vivre(tester);
-      expect(
-        find.descendant(
-          of: find.byKey(BentoVivant.cleDemandes),
-          matching: find.text('4'),
-        ),
-        findsOneWidget,
+      expect(find.byKey(BentoVivant.cleDemandes), findsNothing);
+      expect(find.text(t.admin.tableau.demandes), findsNothing);
+      expect(find.text(t.admin.tableau.calme), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('H10-BIS : sans la capacite des classes, pas de case des '
+        'demandes ; les autres restent', (WidgetTester tester) async {
+      fixerVueCapture(tester, const Size(1440, 1600), 1);
+      await tester.pumpWidget(
+        hote(_page(), surcharges: _surcharges(voitClasses: false)),
       );
+      await _vivre(tester);
+      expect(find.byKey(BentoVivant.cleDemandes), findsNothing);
+      for (final Key cle in <Key>[
+        BentoVivant.cleEleves,
+        BentoVivant.cleCahiers,
+        BentoVivant.cleIncidents,
+        BentoVivant.cleEchus,
+      ]) {
+        expect(find.byKey(cle), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('H10 : les nombres des eleves en lecture, la forme des cases ; '
@@ -1341,10 +1378,14 @@ void main() {
         hote(_page(), surcharges: _surcharges(attentes: _attentes())),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 32));
-      await tester.pump(const Duration(milliseconds: 32));
       PraxisVivant praxis() =>
           tester.widget<PraxisVivant>(find.byType(PraxisVivant));
+      // H10-BIS : la phrase attend les nombres qu'elle compare (les
+      // demandes se lisent apres les chiffres) ; des qu'elle s'ecrit, il
+      // parle.
+      for (int i = 0; i < 60 && !praxis().parle; i++) {
+        await tester.pump(const Duration(milliseconds: 32));
+      }
       expect(praxis().assis, isTrue);
       expect(praxis().parle, isTrue, reason: 'la phrase s ecrit');
       await _vivre(tester);
@@ -1539,12 +1580,10 @@ void main() {
                 journal: _journalCapture(),
                 dossiers: _dossiersCapture(),
                 indicateurs: const IndicateursAdmin(
-                  dossiersEnAttente: 2,
-                  foyersSansEnseignant: 2,
+                  dossiersAValider: 2,
                   rapportsManquants: 1,
                   incidents24h: 0,
                   comptesEchus: 0,
-                  demandesEnAttente: 4,
                 ),
               ),
             ),
