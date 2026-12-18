@@ -341,9 +341,8 @@ import '../icons/app_icons.dart';
 import '../import_inscriptions/accueil_inscrits.dart';
 import '../lieu/lieu.dart';
 import '../mouvement/transitions.dart';
-import '../navigation/noms_espaces.dart';
 import '../navigation/retour_ferme_feuille.dart'
-    show ChangementDEspace, RetourFermeFeuille;
+    show ChangementDEspace, RetourFermeFeuille, revenirA, vousEtesDans;
 import '../recherche/controleur_recherche.dart';
 import '../recherche/modeles_recherche.dart';
 import '../session/atterrissage_adulte.dart';

@@ -53,7 +53,7 @@ de ces racines (le Compte, la salle, la recherche, la Bibliothèque) est une pag
 Pour H19-F (S1-02 recharge, S1-04 sortie de salle, S1-05, S1-06) : d'abord **rester dans l'espace** (l'origine
 voyage en `?retour=` ou `?depuis=`, comme les autres entrées) ; si la page vit forcément dans l'autre espace,
 l'ouvrir par `go` : l'annonce et « Revenir à … » viennent seules (règle 2). Les mots sont dans
-`lib/core/navigation/noms_espaces.dart` (`vousEtesDans`, `revenirA`, `ouvrirDans`, `espaceAilleurs`) : ne pas
+`lib/core/navigation/retour_ferme_feuille.dart` (`vousEtesDans`, `revenirA`, `ouvrirDans`, `espaceAilleurs`) : ne pas
 les réécrire dans un écran.
 
 ## 2. La chaîne de chaque geste (écrite avant le code, vérifiée maillon par maillon)
@@ -130,9 +130,8 @@ Même règle, même code : la ligne dit « Ouvrir dans l'espace de votre famille
 | :--- | :--- |
 | `web/push_client.js` | sonde de l'historique : un `popstate` sans la marque de Flutter (`serialCount`) est une adresse venue d'ailleurs (`window.rewayahNavigation`) |
 | `web/push_worker.js` | `notificationclick` : navigue avec la fenêtre trouvée quand `focus()` n'en rend pas ; message de secours (`rewayah-push-ouvrir`) si la navigation échoue ou n'existe pas, ou si le focus est refusé |
-| `lib/core/navigation/navigation_externe*.dart` (nouveaux) | lecture de la sonde (web), `false` ailleurs |
-| `lib/core/navigation/retour_ferme_feuille.dart` | adresse venue d'ailleurs = geste volontaire ; annonce d'un changement d'espace ; retour refusé annoncé ; renvoi du routeur non annoncé ; espace gardé dans l'onglet par personne |
-| `lib/core/navigation/noms_espaces.dart` (nouveau) | les mots d'un changement d'espace, une fois |
+| `lib/core/router/historique_navigateur*.dart` | lecture de la sonde (web), `false` ailleurs, dans le fichier qui parle déjà à l'historique du navigateur (aucun fichier nouveau) |
+| `lib/core/navigation/retour_ferme_feuille.dart` | les mots d'un changement d'espace, une fois, à côté des contextes qu'ils nomment ; adresse venue d'ailleurs = geste volontaire ; annonce d'un changement d'espace ; retour refusé annoncé ; renvoi du routeur non annoncé ; espace gardé dans l'onglet par personne |
 | `lib/core/router/app_router.dart` | pose l'annonce (avis du haut, « Revenir à … ») ; note les renvois ; coquille du Compte de l'élève adulte ; ⇄ d'en-tête au seul contrôleur |
 | `lib/core/router/redirection.dart` | `espaceEleveOuvert` : le Compte de l'élève adulte reste dans son espace |
 | `lib/core/widgets/nav_shell.dart` | au téléphone, le nom de l'espace écrit en haut (personne à plusieurs espaces) |

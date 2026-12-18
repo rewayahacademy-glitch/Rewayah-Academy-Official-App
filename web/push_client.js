@@ -14,7 +14,7 @@
   var WORKER = 'push_worker.js';
 
   // H19-E (18/12/2026, rapport H19 enseignant S1-1) : la sonde de
-  // l'historique, lue par lib/core/navigation/navigation_externe_web.dart.
+  // l'historique, lue par lib/core/router/historique_navigateur_web.dart.
   // Une adresse qui arrive dans la page deja ouverte (une alerte touchee,
   // ouverte par le worker ; un lien colle dans la barre) n'a pas la marque que
   // Flutter pose sur ses propres entrees (serialCount) : l'application l'ouvre

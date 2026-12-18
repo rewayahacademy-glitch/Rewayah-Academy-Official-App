@@ -20,7 +20,8 @@ import '../../../core/capacites/port_notifications.dart';
 import '../../../core/fraicheur/avis_ephemere.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
-import '../../../core/navigation/noms_espaces.dart';
+import '../../../core/navigation/retour_ferme_feuille.dart'
+    show espaceAilleurs, ouvrirDans;
 import '../../../core/reseau/service_reseau.dart';
 import '../../../core/tc_bibliotheque/ouvreur_onglet.dart';
 import '../../../core/tc_horloge/mon_horloge.dart';

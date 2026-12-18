@@ -13,7 +13,7 @@ import '../../core/fluidite/premier_contenu.dart';
 import '../../core/gestion_eleves/rafraichir_session.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
-import '../../core/navigation/noms_espaces.dart';
+import '../../core/navigation/retour_ferme_feuille.dart' show espaceAilleurs;
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';

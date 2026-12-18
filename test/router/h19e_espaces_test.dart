@@ -30,10 +30,10 @@ import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/navigation/navigation_externe.dart'
-    as navigation_externe;
 import 'package:rewayah_academy/core/navigation/retour_ferme_feuille.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
+import 'package:rewayah_academy/core/router/historique_navigateur.dart'
+    as historique;
 import 'package:rewayah_academy/core/router/redirection.dart';
 import 'package:rewayah_academy/core/router/reprise_salle_natif.dart' as onglet;
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -222,7 +222,7 @@ void main() {
     addTearDown(() {
       RetourFermeFeuille.gardeContextes = false;
       RetourFermeFeuille.adresseVenueDAilleurs =
-          navigation_externe.adresseVenueDAilleurs;
+          historique.adresseVenueDAilleurs;
       RetourFermeFeuille.desinstaller();
     });
   }
