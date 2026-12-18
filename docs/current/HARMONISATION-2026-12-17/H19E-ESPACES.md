@@ -222,10 +222,12 @@ arabe. Commande en tête de `test/router/h19e_espaces_test.dart`.
 
 - PR brouillon **#1026** (branche `claude/h19e-espaces`), non fusionnée, non prouvée en production.
 - CI de la tête `1f5175e0fa` : construction web, captures R3, migrations, Deno, lots de tests 1, 4 et 5 verts ;
-  lots 2 et 3 rouges, un test chacun, tous deux corrigés ensuite (§5, tests mis à jour).
-- `main` fusionné deux fois dans la branche. Conflits rencontrés : `docs/current/REGISTRE-LOTS.md` (les deux
-  lignes gardées) ; à la seconde fusion (H19-F), les textes générés `strings_*.g.dart` (version de `main` reprise,
-  puis régénérés). `app_router.dart` fusionné sans conflit et relu : la recharge de l'élève adulte de H19-F et les
-  coquilles de H19-E sont toutes deux présentes.
+  lots 2 et 3 rouges, un test chacun, tous deux corrigés ensuite (§5, tests mis à jour). CI de la tête
+  `fc05017cd9` (après correction) : tout vert, les six lots de tests compris.
+- `main` fusionné trois fois dans la branche. Conflits rencontrés : `docs/current/REGISTRE-LOTS.md` (les deux
+  lignes gardées, chaque fois) ; aux fusions de H19-F et de H21, les textes générés `strings_*.g.dart` (version
+  de `main` reprise, puis régénérés). Fusions automatiques relues : `app_router.dart` (la recharge de l'élève
+  adulte de H19-F et les coquilles de H19-E présentes), `profil_enseignant_page.dart` (le sélecteur d'espaces
+  de H19-E et la légende de la bio de H21 présents).
 - « Corriger, pas recréer » : les quatre fichiers que j'avais ajoutés dans `lib/` sont repliés dans des fichiers
   existants (§3) ; aucun fichier nouveau dans `lib/`.
