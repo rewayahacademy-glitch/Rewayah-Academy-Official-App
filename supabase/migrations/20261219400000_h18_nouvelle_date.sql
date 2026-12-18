@@ -640,6 +640,9 @@ BEGIN
           JOIN public.sessions s ON s.id = r.session_id
           JOIN public.groupes g ON g.id = r.groupe_id AND g.ended_at IS NULL AND g.etat = 'active'
          WHERE r.seance_nouvelle_id IS NULL
+           -- Pilote, 18/12/2026 : un report d'avant H18 (sans echeance) reste a la direction seule, comme avant H18 ;
+           -- l'application ne lui a promis aucune date.
+           AND r.echeance IS NOT NULL
            AND r.enseignant_titulaire_id = auth.uid()
            AND g.teacher_id = auth.uid()
          ORDER BY s.started_at, r.id
@@ -682,7 +685,10 @@ BEGIN
          WHERE EXISTS (SELECT 1 FROM public.groupe_membres m
                         WHERE m.groupe_id = r.groupe_id AND m.left_at IS NULL
                           AND (m.student_id = auth.uid() OR public.est_du_foyer(m.student_id)))
-           AND (r.seance_nouvelle_id IS NULL
+           -- Pilote, 18/12/2026 : un report d'avant H18 sans nouvelle date (sans echeance) n'est pas montre a la famille :
+           -- aucune date ne lui a ete promise ; la direction le lit dans le planning, comme avant H18. Une fois date par
+           -- la direction, la famille lit la nouvelle date.
+           AND ((r.seance_nouvelle_id IS NULL AND r.echeance IS NOT NULL)
                 OR (n.deleted_at IS NULL AND n.status IN ('planned', 'preflight', 'in_progress')
                     AND n.ended_at > pg_catalog.now()))
          ORDER BY s.started_at, r.id

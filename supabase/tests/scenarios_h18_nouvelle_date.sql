@@ -273,6 +273,35 @@ $ens_famille$;
 RESET ROLE;
 
 -- ---------------------------------------------------------------------------------------------------------------------
+-- D bis. Un report d'avant H18 (sans echeance) reste a la direction seule (pilote, 18/12/2026) : ni le titulaire ni la
+--        famille ne le lisent, la direction le lit dans le planning. Le report de X1 est mis sans echeance le temps de
+--        la lecture, puis rendu tel quel.
+-- ---------------------------------------------------------------------------------------------------------------------
+SELECT set_config('h18.ech1', (pg_temp.report('201')).echeance::text, true);
+UPDATE public.seances_reportees SET echeance = NULL WHERE session_id = pg_temp.u('201');
+SELECT pg_temp.qui('1', 'teacher');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(public.mes_seances_reportees() = '[]'::jsonb,
+  'D bis. le titulaire ne lit pas un report d''avant H18 (aucune date promise)');
+RESET ROLE;
+SELECT pg_temp.qui('21', 'guardian');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(public.seances_reportees_famille() = '[]'::jsonb,
+  'D bis. la famille ne lit pas un report d''avant H18 sans nouvelle date');
+RESET ROLE;
+SELECT pg_temp.qui('13', 'admin');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(
+  EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(public.lister_seances_reportees()) e
+           WHERE (e ->> 'session_id')::uuid = pg_temp.u('201') AND e ->> 'echeance' IS NULL),
+  'D bis. la direction lit le report d''avant H18 dans le planning');
+RESET ROLE;
+UPDATE public.seances_reportees SET echeance = current_setting('h18.ech1')::timestamptz
+ WHERE session_id = pg_temp.u('201');
+SELECT pg_temp.vrai((pg_temp.report('201')).echeance = current_setting('h18.ech1')::timestamptz,
+  'D bis. le report de X1 retrouve son echeance');
+
+-- ---------------------------------------------------------------------------------------------------------------------
 -- E. Le titulaire confirme la date proposee.
 -- ---------------------------------------------------------------------------------------------------------------------
 SELECT set_config('h18.r1', (pg_temp.report('201')).id::text, true);

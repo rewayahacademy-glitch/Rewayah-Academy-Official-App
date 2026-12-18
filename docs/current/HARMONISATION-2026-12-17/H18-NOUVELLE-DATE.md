@@ -21,15 +21,13 @@ Branche `claude/h18-nouvelle-date`, PR brouillon #1022. Production lue en lectur
    Postgres 16 nu (`stub_auth`, toutes les migrations, scénario H18 : 40 vérifications), tests Flutter, tests Deno des
    textes du téléphone et des courriels. Le push, la cloche et le courriel de « nouvelle date fixée » ne sont prouvés
    qu'en base locale.
-3. **Les 15 séances déjà reportées (lues le 18/12) ne seront pas datées seules.** Elles n'ont pas d'échéance (la colonne
-   naît avec ce lot), donc l'application ne les fixe pas d'elle-même. À l'installation, sans autre geste :
-   - 14 d'entre elles (classes ouvertes, même enseignant) apparaissent dans « Aujourd'hui » de leur enseignant avec une
-     date proposée (« Confirmer cette date » / « Choisir une autre date ») et restent dans le planning de la direction ;
-   - les familles concernées voient sur leur accueil « Séance reportée · Nouvelle date à venir », certaines pour une
-     séance du 20/11.
-   Leur donner une échéance (un `UPDATE` de 14 lignes de `seances_reportees`, `echeance = now() + 48 h`) est une
-   écriture sur des données existantes : **décision du pilote ou du directeur**, non faite ici. Sans elle, ces 14
-   attendent le geste de l'enseignant ou de la direction, comme aujourd'hui, mais elles sont enfin visibles de tous.
+3. **Les 15 séances déjà reportées (lues le 18/12) restent à la direction seule (décision du pilote, 18/12).** Elles
+   n'ont pas d'échéance (la colonne naît avec ce lot) : l'application ne leur a promis aucune date. Après installation,
+   ni leur enseignant (« Aujourd'hui ») ni leur famille (accueil) ne les lisent ; la direction les lit dans le planning,
+   comme avant ce lot, et peut toujours fixer une date (la famille lit alors la nouvelle date). Raison : quatre d'entre
+   elles sont celles d'une vraie famille (vendredis 20/11, 27/11, 04/12 et 11/12) et l'on ne sait pas si ces cours ont
+   eu lieu hors de la salle ; montrer « Nouvelle date à venir » sans mécanisme qui la fixe serait une promesse fausse.
+   Question posée au directeur. Contrôle : section « D bis » du scénario.
 4. **Les deux réglages nouveaux ne se règlent pas encore depuis l'application.** `seances_reportees.delai_heures` (48)
    et `seances_reportees.preavis_heures` (24) sont dans les réglages de la direction en base, validés par un
    déclencheur, mais la page des réglages de la direction est hors de ma zone (H16) : à y ajouter.
