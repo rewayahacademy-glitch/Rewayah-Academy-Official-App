@@ -11,6 +11,10 @@ import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/pressable.dart';
 
+// H12-BIS : la colonne du Compte vit avec la page Compte ; les sous-pages
+// l'importent ici comme avant.
+export '../../core/widgets/page_compte.dart' show ColonneSousPage;
+
 // Composants du Compte du tuteur (lot E, chantier Tuteur V1).
 //
 // **Pourquoi ce fichier existe.** Les cartes de « Mon compte » (maquettes V3,
@@ -370,25 +374,5 @@ class BoutonEntete extends StatelessWidget {
     libelle: libelle,
     forme: FormeBoutonIcone.carre,
     onPress: onPress,
-  );
-}
-
-/// La colonne des sous-pages du Compte : largeur de lecture des reglages
-/// (`AppPage.largeurReglages`), calee au debut. Sur bureau, la page ne
-/// s'etire pas sur 1 100 points de large.
-class ColonneSousPage extends StatelessWidget {
-  /// Cree la colonne.
-  const ColonneSousPage({required this.child, super.key});
-
-  /// Le contenu.
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.topStart,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
-      child: child,
-    ),
   );
 }

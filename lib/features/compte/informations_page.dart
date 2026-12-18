@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/port_identite_titulaire.dart';
 import '../../core/capacites/port_securite_compte.dart';
@@ -11,6 +12,7 @@ import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/lieu/lieu.dart';
 import '../../core/profil/service_profil_enseignant.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/retour_bureau.dart';
@@ -49,7 +51,13 @@ import 'feuille_courriel.dart';
 /// l'ouverture du lien, et la demande en attente s'ecrit sous l'adresse, sur
 /// l'objet. La langue n'est plus repetee ici en lecture seule : elle se
 /// choisit dans les Preferences du Compte, seul endroit (doublon retire).
-/// Pas de telephone ni de ville : aucune colonne ne les porte pour le tuteur.
+/// Pas de telephone : aucune colonne ne le porte.
+///
+/// H12-BIS (18/12/2026) : qui a une ville a donner (le tuteur, l'eleve adulte,
+/// l'enseignant : `etatLieuProvider` non nul) lit ici sa ville (`mon_lieu`) et
+/// la change par « Changer de ville », qui ouvre `/ville`, seul editeur de la
+/// ville et du fuseau ; la page revient ici apres l'enregistrement.
+///
 /// Le fuseau est celui du profil, lu par `mon_horloge()` (garde-cap,
 /// 12/11/2026) : sans fuseau de profil, la ligne dit « Heure de cet
 /// appareil », jamais une ville supposee (`mon_fuseau()` se repliait sur
@@ -93,6 +101,12 @@ class InformationsComptePage extends ConsumerStatefulWidget {
 
   /// H12 : « Changer d'adresse de connexion ».
   static const Key changerCourrielKey = Key('informations.changerCourriel');
+
+  /// H12-BIS : la ligne de la ville choisie.
+  static const Key villeKey = Key('informations.ville');
+
+  /// H12-BIS : « Changer de ville », qui ouvre `/ville`.
+  static const Key changerVilleKey = Key('informations.changerVille');
 
   /// H12 : « Renvoyer le lien », quand une demande attend sa confirmation.
   static const Key renvoyerKey = Key('informations.renvoyer');
@@ -245,6 +259,12 @@ class _InformationsComptePageState
     // Le pays du fuseau du profil, sans appel de plus : la meme lecture.
     final String? fuseauProfil = horloge.value?.moi?.fuseau;
     final bool paysConnu = paysDuFuseau(fuseauProfil) != null;
+    // H12-BIS : la ville, seulement pour qui en a une a donner ; sa lecture
+    // ne part pas pour les autres comptes.
+    final bool aUneVille = ref.watch(etatLieuProvider).value != null;
+    final AsyncValue<LieuChoisi?>? lieu = aUneVille
+        ? ref.watch(monLieuProvider)
+        : null;
 
     return PageShell(
       titre: t.compte.tuteur.pageInformations.titre,
@@ -296,6 +316,31 @@ class _InformationsComptePageState
                           identite.courriel ??
                           t.compte.tuteur.identite.courrielAbsent,
                     ),
+                    if (lieu != null)
+                      LigneRubrique(
+                        cle: InformationsComptePage.villeKey,
+                        icone: AppIcons.maison,
+                        libelle: t.lieu.colonneVille,
+                        valeur: switch (lieu) {
+                          AsyncValue<LieuChoisi?>(
+                            hasValue: true,
+                            :final LieuChoisi? value,
+                          ) =>
+                            value == null
+                                ? t.lieu.villeAbsente
+                                : isolerSens(value.ville),
+                          AsyncValue<LieuChoisi?>(hasError: true) =>
+                            t.compte.tuteur.pageInformations.fuseauIndisponible,
+                          _ => null,
+                        },
+                        // Pendant la lecture, la forme d'attente de la valeur.
+                        marque: lieu.hasValue || lieu.hasError
+                            ? null
+                            : const SizedBox(
+                                width: AppSpacing.respiration * 2,
+                                child: Skeleton(hauteur: AppSpacing.md),
+                              ),
+                      ),
                     LigneRubrique(
                       icone: AppIcons.historique,
                       libelle: t.compte.tuteur.pageInformations.fuseau,
@@ -353,6 +398,19 @@ class _InformationsComptePageState
                         _ouvrirFeuilleCourriel(actuelle: identite.courriel),
                       ),
                     ),
+                ],
+                // H12-BIS : la seule entree volontaire vers la ville (et donc
+                // le fuseau) ; la page de la ville revient ici. Hors ligne,
+                // elle n'est pas rendue (la liste des villes vient du
+                // serveur), jamais grisee.
+                if (lieu != null && !horsLigne) ...<Widget>[
+                  Ecart.vSm,
+                  LienFleche(
+                    key: InformationsComptePage.changerVilleKey,
+                    libelle: t.compte.tuteur.pageInformations.changerVille,
+                    onPress: () =>
+                        unawaited(GoRouter.of(context).push<void>(Routes.ville)),
+                  ),
                 ],
                 if (peutModifier) ...<Widget>[
                   Ecart.vLg,
