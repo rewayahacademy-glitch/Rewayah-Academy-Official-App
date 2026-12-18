@@ -308,7 +308,7 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   parcours du parent qui est aussi élève, et les courriels et notifications qui disent la vérité et ouvrent la bonne
   page. Les défauts moyens suivront, par paquets ; le plus fréquent : après certaines pages, le retour du téléphone
   rouvre la page qu'on vient de fermer.
-- **Fait (intégré à 17 h 25, en ligne dans quelques minutes) : le parent qui suit aussi des cours, et le choix de
+- **Fait (en ligne à 17 h 35) : le parent qui suit aussi des cours, et le choix de
   l'enfant.** Depuis son espace d'élève, « Recharger » (dans ses paiements), la fin d'un cours, son parcours (choisir
   un créneau, ajouter sa photo) et « Choisir un autre créneau » restent dans son espace, et le retour le ramène où il
   était. Un parent qui choisit son deuxième enfant dans Suivi le retrouve sur l'Accueil ; « Historique » depuis une
