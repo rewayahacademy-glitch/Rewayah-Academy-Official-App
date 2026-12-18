@@ -27,6 +27,7 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/appairage/service_appairage.dart';
 import '../../core/attente_classe/modele_attente.dart';
 import '../../core/communications/visibilite_onglet.dart';
+import '../../core/domain/enums.dart' show CameraPolicy, InterfaceMode;
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
@@ -37,6 +38,7 @@ import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/port_vitrine.dart';
 import '../../core/offres/service_offres.dart';
 import '../../core/offres/vitrine.dart';
+import '../../core/photos/photo_personne.dart' show photoPersonneProvider;
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
@@ -447,9 +449,14 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         _Bloque(
           texte: bloque,
           dette: sujet.prerequis.contains(PrerequisVitrine.familleEnDette),
-          onPaiements: () =>
-              GoRouter.of(context)
-                  .push(Routes.ficheEleveSousPage(widget.eleveId, 'finances')),
+          // H19-F (S1-05) : pour soi, ses paiements dans son espace d'eleve
+          // (la fiche de la famille changeait d'espace, et la fleche s'y
+          // bloquait).
+          onPaiements: () => GoRouter.of(context).push(
+            soi
+                ? Routes.eleveFinances
+                : Routes.ficheEleveSousPage(widget.eleveId, 'finances'),
+          ),
         ),
       );
     }
@@ -998,7 +1005,18 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
 
   Widget _pagePhoto(_Contexte c) {
     final EleveDuFoyer? eleve = c.eleve;
-    final bool lu = ref.watch(elevesDuFoyerProvider).hasValue;
+    final AsyncValue<List<EleveDuFoyer>> liste = ref.watch(
+      elevesDuFoyerProvider,
+    );
+    final bool lu = liste.hasValue || (c.soi && liste.hasError);
+    // H19-F (S1-05) : pour soi, hors de la liste du foyer, la photo se pose
+    // ici meme (sa propre photo), et la lecture de sa photo dit si elle est
+    // posee. La fiche de la famille changeait d'espace sous le parcours.
+    final bool posee =
+        eleve?.cleAvatar != null ||
+        (c.soi &&
+            eleve == null &&
+            ref.watch(photoPersonneProvider(widget.eleveId)).value != null);
     return PageParcours(
       numero: c.numero,
       actionFixe: true,
@@ -1008,9 +1026,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           : t.vitrine.photoQuestion(dePrenom: deDevant(c.prenom)),
       explication: t.vitrine.photoRaison,
       libelleAction: t.commun.continuer,
-      onAction: eleve?.cleAvatar == null
-          ? null
-          : () => _aller(EtapeVitrine.verifier),
+      onAction: posee ? () => _aller(EtapeVitrine.verifier) : null,
       pourquoiInactif: t.vitrine.photoAttente,
       onRetour: _retour,
       onQuitter: _quitter,
@@ -1019,6 +1035,16 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           ? EditeurPhotoEleve(profil: ProfilEleveFoyer.depuis(eleve))
           : !lu
           ? const Skeleton.liste(lignes: 2)
+          : c.soi
+          ? EditeurPhotoEleve(
+              profil: ProfilEleveFoyer(
+                eleveId: widget.eleveId,
+                prenom: c.prenom,
+                nature: NatureProfilEleve.titulaire,
+                mode: InterfaceMode.standard,
+                camera: CameraPolicy.allowed,
+              ),
+            )
           // Un profil hors de la liste du foyer : sa fiche porte la photo.
           // On y va par-dessus le parcours, qui reste derriere.
           : LienFleche(

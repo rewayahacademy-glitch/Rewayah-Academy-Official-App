@@ -53,6 +53,7 @@ class CheminsSuivi {
     required this.liste,
     required this.detail,
     required this.accueil,
+    required this.choisirPour,
     this.demander,
   });
 
@@ -68,20 +69,29 @@ class CheminsSuivi {
   /// Ou faire une demande ; nul quand aucun parcours n'existe pour ce profil.
   final String? demander;
 
+  /// Ou choisir un autre creneau apres une demande close, dans l'espace de la
+  /// page (H19-F, S1-06 : l'adulte restait coince dans le parcours du tuteur,
+  /// adresse que son retour refuse).
+  final String Function(String eleveId) choisirPour;
+
   /// La famille (tuteur).
   static const CheminsSuivi tuteur = CheminsSuivi(
     liste: Routes.tuteurDemandes,
     detail: Routes.tuteurDemande,
     accueil: Routes.tuteurAccueil,
+    choisirPour: Routes.parcoursPour,
     demander: Routes.tuteurAccueil,
   );
 
-  /// L'eleve adulte autonome.
+  /// L'eleve adulte autonome : son parcours vit dans son espace d'eleve.
   static const CheminsSuivi adulte = CheminsSuivi(
     liste: Routes.eleveAdulteDemandes,
     detail: Routes.eleveAdulteDemande,
     accueil: Routes.eleveAdulte,
+    choisirPour: _parcoursAdulte,
   );
+
+  static String _parcoursAdulte(String _) => Routes.eleveAdulteParcours;
 }
 
 /// L'entree de la route des demandes : la liste a frise quand le port existe,
@@ -561,9 +571,8 @@ class _Cloture extends StatelessWidget {
             libelle: t.suiviFamille.close.choisirAutre(prenom: frise.prenom),
             alignerEnFin: true,
             onPress: () => unawaited(
-              GoRouter.maybeOf(
-                context,
-              )?.push<void>(Routes.parcoursPour(frise.eleveId)),
+              GoRouter.maybeOf(context)
+                  ?.push<void>(chemins.choisirPour(frise.eleveId)),
             ),
           ),
         ],

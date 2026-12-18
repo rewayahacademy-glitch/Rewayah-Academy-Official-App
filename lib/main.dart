@@ -249,7 +249,6 @@ import 'core/recrutement/port_invitations_enseignant.dart';
 import 'core/recrutement/port_signature_contrat.dart';
 import 'core/recrutement/port_statuts_signature.dart';
 import 'core/recrutement/port_statuts_signature_supabase.dart';
-import 'core/router/routes.dart';
 import 'core/session/client_http_garde.dart';
 import 'core/session/port_capacite_eleve.dart';
 import 'core/session/port_capacite_eleve_supabase.dart';
@@ -343,6 +342,7 @@ import 'features/fiche_groupe/sourates_classe_supabase.dart';
 import 'features/foyer/invitation_conjoint.dart';
 import 'features/foyer/invitation_conjoint_supabase.dart';
 import 'features/foyer/invitation_envoyee.dart';
+import 'features/foyer/recharge_selon_espace.dart' show resultatApresPaiement;
 import 'features/foyer/reponse_invitation_supabase.dart';
 import 'features/foyer/reprise_foyer_supabase.dart';
 import 'features/foyer/role_foyer.dart';
@@ -958,8 +958,13 @@ List<Override> _surchargesAppReelle() => <Override>[
   portRechargeFoyerProvider.overrideWithValue(
     RechargeFoyerSupabase(
       Supabase.instance.client,
+      // H19-F (S1-02) : payee depuis l'espace de l'eleve adulte, la
+      // recharge y ramene (la route courante est dans le `#`).
       adresseRetour: () => adresseApplication(
-        Routes.resultatRechargePour(RechargeFoyerSupabase.marqueCommande),
+        resultatApresPaiement(
+          Uri.base.fragment,
+          RechargeFoyerSupabase.marqueCommande,
+        ),
       ),
       ouvrirPage: ouvrirPagePaiement,
     ),
