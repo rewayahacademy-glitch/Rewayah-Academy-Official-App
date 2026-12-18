@@ -97,6 +97,7 @@ class BentoVivant extends StatefulWidget {
     this.lumieres = const <MotifDirection, NatureHalo?>{},
     this.alertes,
     this.outils = const <OutilAccueil>[],
+    this.demandes,
     this.demandesEnLecture = false,
     this.elevesAPlacer,
     this.elevesEnLecture = false,
@@ -108,10 +109,13 @@ class BentoVivant extends StatefulWidget {
   /// L'instant courant (salutation, anciennete, semaine).
   final DateTime maintenant;
 
-  /// Les compteurs de l'academie, lus au serveur. `demandesEnAttente` est le
-  /// nombre affiche dans « Demandes à trancher » (H10 : celui de la page
-  /// qu'elle ouvre, quand il est lu).
+  /// Les compteurs de l'academie, lus au serveur (`indicateurs_direction`).
   final IndicateursAdmin indicateurs;
+
+  /// « Demandes à trancher » (H10) : le nombre « a traiter » de la page
+  /// Demandes de creneaux qu'ouvre la case, celui de la barre laterale ;
+  /// `null` hors lecture (capacite absente, echec) : la case ne s'affiche pas.
+  final int? demandes;
 
   /// Vrai : le nombre de « Demandes à trancher » est en lecture, la case
   /// montre sa forme (jamais un nombre qui changerait a l'arrivee du bon).
@@ -126,7 +130,9 @@ class BentoVivant extends StatefulWidget {
   /// forme.
   final bool elevesEnLecture;
 
-  /// Les dossiers d'identite a valider (ceux de la file affichee).
+  /// Les personnes de « Dossiers à valider » (H10-BIS : celles de la page
+  /// qu'ouvre la case, hors du parcours des candidats). A zero, la case ne
+  /// s'affiche pas.
   final int dossiers;
 
   /// Les plus anciens dossiers d'identite : chaque nom ouvre SON dossier.
@@ -297,7 +303,8 @@ class _EtatBentoVivant extends State<BentoVivant> {
       ),
     );
     final bool avecNoms =
-        widget.nomsDossiers.isNotEmpty || widget.dossiersErreur != null;
+        widget.dossiers > 0 &&
+        (widget.nomsDossiers.isNotEmpty || widget.dossiersErreur != null);
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints c) {
@@ -374,31 +381,37 @@ class _EtatBentoVivant extends State<BentoVivant> {
                 ],
               );
 
-        final Widget dossiers = lumiere(
-          MotifDirection.dossiers,
-          _CaseDossiers(
-            key: BentoVivant.cleDossiers,
-            nombre: widget.dossiers,
-            noms: widget.nomsDossiers,
-            erreur: widget.dossiersErreur,
-            enLigne: deux,
-            onPress: () => _ouvrir(Routes.adminPersonnesDossiers),
-          ),
-        );
+        // H10-BIS : les dossiers que le parcours des candidats ne compte pas
+        // deja ; presque toujours aucun, et la case n'existe pas a zero.
+        final Widget? dossiers = widget.dossiers <= 0
+            ? null
+            : lumiere(
+                MotifDirection.dossiers,
+                _CaseDossiers(
+                  key: BentoVivant.cleDossiers,
+                  nombre: widget.dossiers,
+                  noms: widget.nomsDossiers,
+                  erreur: widget.dossiersErreur,
+                  enLigne: deux,
+                  onPress: () => _ouvrir(Routes.adminPersonnesDossiers),
+                ),
+              );
         // La forme d'une case-chiffre le temps de sa lecture : la hauteur
         // d'une case, a sa place.
         Widget forme(Key cle) => Skeleton.tuileBento(key: cle, hauteur: 128);
         // H10 : le nombre de la page « Demandes de créneaux » qu'ouvre la
-        // case, le meme que la barre laterale.
-        Widget demandes({bool compacte = false}) => widget.demandesEnLecture
+        // case, le meme que la barre laterale. Hors lecture, pas de case.
+        final int? nombreDemandes = widget.demandes;
+        final Widget? demandes = widget.demandesEnLecture
             ? forme(BentoVivant.cleDemandes)
+            : nombreDemandes == null
+            ? null
             : chiffre(
                 BentoVivant.cleDemandes,
-                ind.demandesEnAttente,
+                nombreDemandes,
                 tb.demandes,
                 AppIcons.attribution,
                 Routes.adminOperationsDemandesCreneaux,
-                compacte: compacte,
                 motif: MotifDirection.demandes,
               );
         // H10 : les eleves a placer de la page Eleves, qui s'ouvre sur cette
@@ -451,9 +464,15 @@ class _EtatBentoVivant extends State<BentoVivant> {
           ],
         );
         // Une case absente (lecture sans valeur) laisse l'autre seule.
-        Widget paire(Widget? a, Widget? b) => a == null || b == null
-            ? (a ?? b)!
+        Widget? paire(Widget? a, Widget? b) => a == null || b == null
+            ? (a ?? b)
             : _Rang(cases: <(int, Widget)>[(1, a), (1, b)]);
+        // Les cases presentes, deux par deux, dans leur ordre : une case
+        // absente ne laisse pas de trou.
+        List<Widget> parDeux(List<Widget> cases) => <Widget>[
+          for (int i = 0; i < cases.length; i += 2)
+            ?paire(cases[i], i + 1 < cases.length ? cases[i + 1] : null),
+        ];
 
         final List<Widget> blocs = <Widget>[
           // La place de Praxis, assis sur le bord de sa case.
@@ -488,8 +507,8 @@ class _EtatBentoVivant extends State<BentoVivant> {
             if (avecNoms) ...<Widget>[
               _Rang(
                 cases: <(int, Widget)>[
-                  (2, dossiers),
-                  (1, demandes()),
+                  if (dossiers != null) (2, dossiers),
+                  if (demandes != null) (1, demandes),
                   if (casEleves != null) (1, casEleves),
                 ],
               ),
@@ -503,8 +522,8 @@ class _EtatBentoVivant extends State<BentoVivant> {
             ] else ...<Widget>[
               _Rang(
                 cases: <(int, Widget)>[
-                  (1, dossiers),
-                  (1, demandes()),
+                  if (dossiers != null) (1, dossiers),
+                  if (demandes != null) (1, demandes),
                   if (casEleves != null) (1, casEleves),
                   (1, cahiers()),
                 ],
@@ -519,19 +538,23 @@ class _EtatBentoVivant extends State<BentoVivant> {
             ],
           ] else if (paires) ...<Widget>[
             if (avecNoms) ...<Widget>[
-              dossiers,
-              paire(demandes(), casEleves),
-              paire(cahiers(), incidents()),
+              ?dossiers,
+              ?paire(demandes, casEleves),
+              ?paire(cahiers(), incidents()),
               echus(),
-            ] else ...<Widget>[
-              paire(dossiers, demandes()),
-              paire(casEleves, cahiers()),
-              paire(incidents(), echus()),
-            ],
+            ] else
+              ...parDeux(<Widget>[
+                ?dossiers,
+                ?demandes,
+                ?casEleves,
+                cahiers(),
+                incidents(),
+                echus(),
+              ]),
             widget.activite(deuxColonnes: deux),
           ] else ...<Widget>[
-            dossiers,
-            demandes(),
+            ?dossiers,
+            ?demandes,
             ?casEleves,
             cahiers(),
             incidents(),

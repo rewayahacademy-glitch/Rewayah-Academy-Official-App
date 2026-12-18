@@ -988,7 +988,12 @@ declare
     -- journal ; aucun effacement. Relues par l'agent du lot le 18/12/2026.
     'paie_seance_fixer_montant(uuid,bigint,text)',
     'paie_seance_retenir_duree(uuid)',
-    'paie_seance_reprendre(uuid)'
+    'paie_seance_reprendre(uuid)',
+    -- H10-BIS (20261218300000, 18/12) : la file de « Dossiers a valider » (pieces en attente hors du parcours des
+    -- candidats). Garde positive app_role() = 'admin' ET app_account_valid() ; volatile parce qu'elle lit les pieces par
+    -- read_kyc_documents(), qui journalise la lecture (log_sensitive_access) ; n'ecrit que cette ligne de journal, et
+    -- aucune quand rien n'attend. Aucun effacement. Relue par l'agent du lot le 18/12/2026.
+    'dossiers_a_valider()'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

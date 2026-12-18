@@ -99,14 +99,17 @@ couleur ni taille ne change ; les cases restantes gardent leur place.
    valider » compte déjà (6), et les pièces de candidatures refusées ou retirées (10).
    Le régler demande une migration (hors zone) : la file ADM-02 et son compteur ne garderaient que les pièces déposées
    par des personnes hors du parcours des candidats en cours (les pièces des candidats sont déjà « Pièce d'identité à
-   valider »). C'est aussi la page ADM-02 qui change : à décider par le pilote.
+   valider »). C'est aussi la page ADM-02 qui change : à décider par le pilote. **Repris par H10-BIS (§7), non
+   installé.**
 2. **Les compteurs d'`indicateurs_admin()` d'avant les classes.** `demandes_en_attente` ne lit que `matching_requests`
    et `foyers_sans_enseignant` les affectations individuelles. Proposition (migration) : les aligner sur
    `demandes_creneaux_direction().compteurs.a_traiter` et sur les élèves à placer ; la page n'aurait alors plus besoin
-   des deux lectures de remplacement, et le premier contenu porterait déjà les bons nombres.
+   des deux lectures de remplacement, et le premier contenu porterait déjà les bons nombres. **H10-BIS (§7) : les deux
+   compteurs ne sont plus lus par l'application ; la fonction reste installée.**
 3. **La pastille des messages non lus et les nombres de la barre latérale** répètent, sur ordinateur, des nombres de la
    page (conversations non lues, demandes à traiter, élèves à placer). Ils sont dans la coquille (`lib/core/`, hors zone)
-   et servent sur toutes les pages : non touchés.
+   et servent sur toutes les pages : non touchés. **H10-BIS (§7) : « Élèves et familles » portait les élèves sans
+   classe, la case « Élèves à placer » ; il porte désormais le nombre de la case.**
 4. **« Accès échus »** garde son libellé : c'est celui du filtre de la liste qu'il ouvre (Familles), et il ne compte pas
    la même chose que « Accès coupé pour paiement ».
 
@@ -126,3 +129,89 @@ couleur ni taille ne change ; les cases restantes gardent leur place.
   mot de la vue « À placer »), `test/features/admin_classes/classes_coque_test.dart` (l'outil « Pilotage » n'existe
   plus).
 - Analyse, vérificateurs et suite de tests : chiffres dans le bilan de la PR.
+
+## 7. H10-BIS : le côté serveur et la barre latérale (18/12/2026)
+
+Branche `claude/h10bis-tableau`, PR brouillon (numéro dans le registre, ligne H10). Migration
+`supabase/migrations/20261218300000_h10bis_tableau.sql`, **non installée** ; scénario
+`supabase/tests/scenarios_h10bis_tableau.sql`. **Non prouvé en production.**
+
+### 7.1 Mesure (production, lecture seule, nombres agrégés, 18/12/2026)
+
+| Lecture | Avant H10-BIS | Ce que le parcours des candidats ne compte pas déjà |
+| :--- | :--- | :--- |
+| File `dossiers_en_attente()` (les trois noms de la case, la page « Dossiers à valider ») | 404 lignes : 388 candidats sans pièce (tuile « Entretien à planifier »), 6 pièces de candidatures en cours (case « Pièce d'identité à valider »), 10 pièces de candidatures refusées ou retirées | 0 |
+| Compteur `indicateurs_admin().dossiers_en_attente` (le nombre de la case) | 17 pièces en attente, de 16 personnes, toutes de comptes enseignants qui portent une candidature | 0 pièce, 0 personne |
+| Pièces en attente de tuteurs, contrôleurs ou administrateurs | 0 | — |
+| Barre latérale, « Élèves et familles » | les élèves sans classe, environ 16, dont environ 6 avec une demande d'horaire vivante (déjà comptés par « Demandes à trancher ») | la case « Élèves à placer » : environ 10 |
+
+Les nombres des élèves sont approchés : leurs compteurs exacts passent par des fonctions privées, qu'une lecture en
+production n'appelle pas.
+
+### 7.2 La règle (décision du pilote, registre ligne H10)
+
+« Dossiers à valider » ne compte que ce que le parcours des candidats ne compte pas déjà : une pièce en attente, visible
+du lecteur (même règle de genre que `read_kyc_documents()`), déposée par un compte enseignant qui n'a **aucune**
+candidature. Une candidature en cours a son dossier dans Candidatures, où la pièce se décide ; une candidature close n'a
+plus rien à décider. La règle est écrite une seule fois, `private.h10bis_pieces_hors_parcours(boolean, gender)`, et lue
+par les deux fonctions neuves :
+
+- `public.dossiers_a_valider()` : la file de la case et de la page, mêmes colonnes que `dossiers_en_attente()`, une ligne
+  par pièce ; la lecture des pièces passe par `read_kyc_documents()`, qui la journalise ; rien en attente, rien n'est lu
+  ni journalisé ; un lecteur sans genre (hors exception du super-administrateur) reçoit le même refus que
+  `dossiers_en_attente()`.
+- `public.indicateurs_direction()` : les compteurs de la grille encore lus. Les dossiers à valider (personnes distinctes,
+  même règle, sans journal) ; cahiers manquants, incidents des 24 heures et accès échus recopiés mot pour mot
+  d'`indicateurs_admin()`.
+
+Pourquoi des fonctions neuves plutôt qu'une retouche (détail dans l'en-tête de la migration) : la revue d'une pièce sur
+la fiche d'un candidat lit `dossiers_en_attente()` ; la plage imposée passe avant H9-BIS (`20261218900000`), qui réécrit
+les deux anciennes fonctions et refuse tout autre corps ; retirer des colonnes demanderait d'effacer la fonction.
+
+### 7.3 La chaîne, maillon par maillon
+
+| Maillon | Avant | Après H10-BIS |
+| :--- | :--- | :--- |
+| Nombre de la case « Dossiers à valider » | `indicateurs_admin().dossiers_en_attente` (pièces, candidats compris) | `indicateurs_direction().dossiers_a_valider` (personnes hors du parcours) ; **la case n'existe pas à 0** : en production, elle disparaît |
+| Trois noms de la case | `dossiers_en_attente()` | `dossiers_a_valider()`, lue seulement si le nombre dépasse 0 ; une personne une fois ; quand la liste est lue, le nombre affiché est celui de ses personnes |
+| Page « Dossiers à valider » (ADM-02) | `dossiers_en_attente()` : 404 lignes possibles | `dossiers_a_valider()` : la même liste que la case, une ligne par personne ; détail, pièce et décision inchangés ; vide : « Aucun dossier n'attend de validation. », puis « Les pièces d'identité des candidats se valident depuis leur fiche de candidature. » |
+| Fiche d'un candidat, revue de sa pièce | `dossiers_en_attente()` | inchangée |
+| Phrase de Praxis, lumière des dossiers | nombre des indicateurs | nombre affiché par la case |
+| « Demandes à trancher » | sans la capacité des classes ou sans réponse, `indicateurs_admin().demandes_en_attente` (`matching_requests`, 0) | plus de repli : sans la capacité, pas de case ; en lecture, la forme de la case |
+| `demandes_en_attente`, `foyers_sans_enseignant` | lus par l'application | plus lus nulle part (`IndicateursAdmin` n'a plus que quatre champs) ; `indicateurs_admin()` reste installée, sans lecteur |
+| Barre latérale, « Élèves et familles » | `sansClasse` (avec les élèves dont la demande attend) | `situations.aPlacer` : le nombre de la case « Élèves à placer » et de la vue « À placer » |
+| Barre latérale, « Demandes de créneaux » ; pastille des messages | même lecture que la case (H10) ; même lecture que la case des conversations | inchangées, déjà une seule définition |
+| Avant l'installation | — | l'application se replie sur `indicateurs_admin()` et `dossiers_en_attente()` (fonction absente) : mêmes nombres qu'avant H10-BIS |
+
+### 7.4 La case est cachée à 0, pas retirée (règle 8, décidé par l'agent)
+
+En production elle n'a rien à compter. Mais un compte enseignant créé par invitation, sans candidature, peut encore
+déposer une pièce, et cette pièce n'a pas d'autre place : la case revient alors, avec son nom, et ouvre la page qui le
+montre. La page n'est pas orpheline : elle garde ses entrées (Studio, accès rapide, redirections), et son état vide dit
+où se valident les pièces des candidats.
+
+### 7.5 Non fait
+
+1. **Rien n'est installé** : la migration attend la fusion et le pilote ; tant qu'elle n'est pas installée, rien ne
+   change en production pour la case ni la page (le repli lit les anciennes fonctions).
+2. **Le scénario n'est pas dans `.github/workflows/ci.yml`** (le garde-fou refuse `.github/`) : au pilote de l'ajouter
+   après `scenarios_h9bis_direction.sql`.
+3. **`indicateurs_admin()` et ses six colonnes restent en base**, sans lecteur ; l'effacer est une décision du directeur.
+4. **Un lecteur sans genre** (hors exception du super-administrateur) a un compteur à 0, donc pas de case ; s'il ouvre
+   la page, il lit le refus « genre du lecteur inconnu », comme avant.
+
+### 7.6 Vérifications (locales)
+
+- Postgres 17 nu : `stub_auth.sql`, les 757 migrations dans l'ordre (la nouvelle à sa place, avant H9-BIS), puis la
+  nouvelle rejouée deux fois de plus ; les 252 scénarios de `ci.yml`, puis le nouveau (file pleine, hommes seulement,
+  file vide ; portée de genre, refus, journal, droits, empreinte F86) : tous verts. Une mutation de la règle (sans
+  l'exclusion des candidatures) fait échouer le scénario.
+- Empreintes lues en production avant (md5 de `prosrc`) : `indicateurs_admin()` `5371317164e8a3a49e5e8de7592efaa7`,
+  `read_kyc_documents()` `3cb899d0effdce4ff10256db9b5e576c`, `dossiers_en_attente()` `014e284ea0ec2233dfccfe56b2930cc5`
+  (non retouchée) ; le contrôle d'avant de la migration refuse tout autre corps des deux premières.
+- Captures `docs/current/captures/E2E/h10bis-tableau/` (vraies polices, données fictives) : `h10bis_tableau_390_2625.png`
+  et `h10bis_tableau_1440.png` (aucun dossier hors du parcours : pas de case), `h10bis_tableau_1440_un_dossier.png` (une
+  pièce hors du parcours : la case et son nom), `h10bis_barre_1440.png` (l'application entière sur le vrai routeur :
+  « Élèves et familles » porte 4, le nombre de la case « Élèves à placer »). Test :
+  `test/capture/h10bis_tableau_capture_test.dart`.
+- Analyse, vérificateurs et suite de tests : chiffres dans la PR.

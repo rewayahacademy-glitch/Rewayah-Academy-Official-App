@@ -62,6 +62,7 @@ class _PolitiqueRevueKycPageState extends ConsumerState<PolitiqueRevueKycPage> {
       }
       // La file ouverte se relit (P-ADM-07.9, 15.4).
       ref
+        ..invalidate(dossiersAValiderProvider)
         ..invalidate(dossiersEnAttenteProvider)
         ..invalidate(dossierPourRevueProvider)
         ..invalidate(fileDossiersProvider);

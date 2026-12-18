@@ -240,6 +240,34 @@ class ServiceValidationSupabase implements ServiceValidation {
     }
   }
 
+  /// H10-BIS (18/12/2026) : la file de « Dossiers a valider », celle de la
+  /// case du tableau de bord et de la page qu'elle ouvre : les pieces en
+  /// attente que le parcours des candidats ne compte pas deja
+  /// (`dossiers_a_valider`, migration 20261218300000). Les pieces des
+  /// candidats se decident depuis leur dossier, dans Candidatures : elles
+  /// restent dans [enAttente], que la revue d'une piece lit. Fonction absente
+  /// (`PGRST202`, `42883`, migration pas encore installee) : repli sur
+  /// [enAttente], la file d'avant.
+  Future<List<DossierAValider>> aValider() async {
+    try {
+      final List<dynamic> lignes = await _client.rpc<List<dynamic>>(
+        'dossiers_a_valider',
+      );
+      return lignes
+          .cast<Map<String, dynamic>>()
+          .map(DossierAValider.depuisJson)
+          .toList();
+    } on PostgrestException catch (erreur) {
+      if (erreur.message.contains('genre du lecteur inconnu')) {
+        throw const GenreLecteurInconnu();
+      }
+      if (erreur.code == 'PGRST202' || erreur.code == '42883') {
+        return enAttente();
+      }
+      rethrow;
+    }
+  }
+
   /// PERSONNES-UNE-PAGE (d) : la meme file, avec la candidature enseignante de
   /// chaque compte (`dossiers_en_attente_references`, migration
   /// 20261130969000). Fonction absente (`PGRST202`, `42883`) : repli
@@ -309,7 +337,10 @@ final Provider<ServiceValidation> serviceValidationProvider =
       (Ref ref) => ServiceValidationSupabase(Supabase.instance.client),
     );
 
-/// La file des dossiers a valider.
+/// La file des pieces en attente, candidats compris : la revue d'une piece
+/// (detail de « Dossiers a valider », dossier d'un candidat) la lit. Depuis
+/// H10-BIS, elle ne compte plus rien sur le tableau de bord
+/// ([dossiersAValiderProvider]).
 ///
 /// `retry: null` (aucune retentative automatique) : Riverpod 3 relance tout
 /// seul, avec un delai croissant (200 ms a 6,4 s, jusqu'a dix fois, ~32 s au
@@ -326,6 +357,19 @@ final FutureProvider<List<DossierAValider>> dossiersEnAttenteProvider =
       (Ref ref) => ref.watch(serviceValidationProvider).enAttente(),
       retry: (int retryCount, Object error) => null,
     );
+
+/// H10-BIS : la file de « Dossiers a valider » (case du tableau de bord, page
+/// qu'elle ouvre) : seulement ce que le parcours des candidats ne compte pas
+/// deja. Les doubles de test et la demonstration rendent leur file
+/// ([ServiceValidation.enAttente]). Aucune retentative automatique (meme
+/// raison que [dossiersEnAttenteProvider]).
+final FutureProvider<List<DossierAValider>> dossiersAValiderProvider =
+    FutureProvider<List<DossierAValider>>((Ref ref) {
+      final ServiceValidation service = ref.watch(serviceValidationProvider);
+      return service is ServiceValidationSupabase
+          ? service.aValider()
+          : service.enAttente();
+    }, retry: (int retryCount, Object error) => null);
 
 /// PERSONNES-UNE-PAGE (d) : les pieces a verifier, avec la reference du
 /// dossier de candidature quand le service sait la rendre ; sinon la file

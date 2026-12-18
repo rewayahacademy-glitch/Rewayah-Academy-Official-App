@@ -64,16 +64,10 @@ List<Override> _surcharges() => <Override>[
   serviceAdminProvider.overrideWithValue(
     FauxServiceAdmin()
       ..indicateursRendus = const IndicateursAdmin(
-        dossiersEnAttente: 2,
-        // Le compteur des foyers sans affectation individuelle : il n'est
-        // plus affiche apres H10.
-        foyersSansEnseignant: 7,
+        dossiersAValider: 2,
         rapportsManquants: 1,
         incidents24h: 2,
         comptesEchus: 1,
-        // Les demandes des indicateurs (avant H10) ; apres, le nombre de la
-        // page des demandes de creneaux (5).
-        demandesEnAttente: 1,
       ),
   ),
   serviceValidationProvider.overrideWithValue(
