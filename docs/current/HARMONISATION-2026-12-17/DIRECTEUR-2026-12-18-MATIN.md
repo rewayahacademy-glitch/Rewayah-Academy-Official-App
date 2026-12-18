@@ -47,7 +47,7 @@ dans `CLAUDE.md` (le seul fichier que chaque session reçoit).
 
 | # | Décision du pilote, 18/12 | Pourquoi |
 | :- | :- | :- |
-| Q1 H2 | **Le pilote l'installe le 18/12 au matin** (état réel : tableau des lots de `00-LIRE-D-ABORD.md` ; le serveur Supabase demande au directeur de confirmer les 2 `DROP` d'un index et d'une clé remplacés) | Ferme la faille dite par le directeur le 17/12 (entrer quelques secondes, sortir, plus aucune alerte) |
+| Q1 H2 | **Le pilote l'installe le 18/12 au matin.** Tentative de 02:35 UTC (après relecture entière du fichier, md5 des 11 corps de production identiques, rejeu des 746 migrations et du scénario H2 en local) : le serveur Supabase a demandé au directeur de confirmer les 2 `DROP`, sans réponse dans le temps imparti ; **rien n'a changé en base** (vérifié). À relancer quand le directeur peut répondre à la fenêtre (le serveur Supabase demande au directeur de confirmer les 2 `DROP` d'un index et d'une clé remplacés) | Ferme la faille dite par le directeur le 17/12 (entrer quelques secondes, sortir, plus aucune alerte) |
 | Q2 H9 publication | **Le pilote l'installe le 18/12 au matin**, après vérification qu'aucun écran n'écoute `session_shared_content` | Plus grosse charge de la base ; même confirmation du serveur pour le mot `DROP` |
 | Q3 version de l'outil Supabase dans `deploy.yml` | **Bloquée par le garde-fou** (`.github/` protégé ; le pilote ne modifie pas le garde-fou). Conséquence connue : un déploiement des fonctions Edge échoue parfois ; la fusion suivante les redéploie toutes | Le pilote ne contourne pas un garde-fou |
 | Q4 `cgv.s4` (taxe) | **La phrase fausse est retirée** (fr, en, ar) | Stripe Tax est éteint : la phrase est fausse |
