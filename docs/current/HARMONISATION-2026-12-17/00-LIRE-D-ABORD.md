@@ -144,18 +144,18 @@ Chaque objectif devient un test (scénario SQL, test de widget ou mesure). Un ob
 
 Quatre agents au plus en même temps : H1, H2, H3, H5-H6 d'abord ; H7, H8, H9 ensuite.
 
-### État des lots (pilote, 17/12/2026 au soir ; « fait » = prouvé par le directeur en production, aucun ne l'est encore)
+### État des lots (pilote, nuit du 17 au 18/12/2026 ; « fait » = prouvé par le directeur en production, aucun ne l'est encore)
 
 | Lot | PR | Dans `main` | Migration en production | Ce qui manque |
 | :- | :- | :- | :- | :- |
 | H3 Notifications | #985 | oui (`092f87f`) | **installées et vérifiées** (`h3_canaux_garde_courriel`, `h3_diffusion_et_push`) | preuve du directeur : iPhone réabonné au push à la prochaine ouverture de l'application |
 | H2 Présence | #987 | oui (`a749780`) | **NON installée** : le serveur Supabase demande la confirmation du directeur pour les 2 `DROP` (index et clé remplacés, aucune donnée effacée) ; personne n'a répondu, rien n'a changé en base | réponse du directeur « installe H2 » ; le lot ne contient que du SQL, la production marche comme avant en attendant |
-| H1 Paiement | #986 | non (CI en cours après fusion de `main`) | non | fusion puis installation immédiate (la fonction `recharge-payer` se déploie à la fusion) ; un vrai paiement du directeur |
-| H5-H6 Contextes | #988 | non (CI en cours) | non | fusion puis installation ; preuve du directeur en collaborateur |
-| H8 Site | #989 | non (CI en cours) | aucune | fusion ; mesure sur le site en ligne |
-| H2-bis Textes | à venir | non | aucune | phrases vraies quand l'enseignant sort en cours de séance, et « alerte dans l'application » au lieu de « e-mail » |
-| H7 Fluidité | à venir | non | aucune | diagnostic des traits et des appels, puis correction |
-| H9 Base | à venir | non | à venir | rapport de l'agent |
+| H1 Paiement | #986 | oui (`e1760c0`) | **installée et vérifiée** (version `20261217230758`) ; fonction `recharge-payer` redéployée (version 90) | un vrai paiement du directeur ; suite H1 (paie en file, états du remboursement) non commencée |
+| H5-H6 Contextes | #988 | oui (`b878a0a`) | **installée et vérifiée** (version `20261217233540`) | connexion du directeur avec un compte de collaborateur ; STU-3 (sélecteur de contexte au téléphone) attend son ordre |
+| H8 Site | #989 | oui (`f52826b`) | aucune | mesure sur le site en ligne ; décision sur la politique de cache |
+| H2-bis Textes | #991 | oui (`dc667e9`) | aucune ; textes des notifications et courriels partis avec les fonctions à la fusion de #990 (le déploiement de `dc667e9` a échoué : GitHub a limité la recherche de la version « latest » de l'outil Supabase dans `deploy.yml`) | lecture par le directeur des phrases (fr, en, ar) ; fixer la version de l'outil dans `deploy.yml` (fichier protégé : ordre du directeur) |
+| H9 Base | #990 | oui (`af6b221`) | **`h9_messagerie_lot` et `h9_index_et_rls` installées et vérifiées** (versions `20261218001405`, `20261218001445`) ; **`h9_publication_realtime` NON installée** sans « installe H9 publication » du directeur (elle retire une table du temps réel) | mesure en production du temps de la messagerie (statistiques de la base, après une journée d'usage) |
+| H7 Fluidité | à venir | non | aucune | diagnostic fait (traits fugitifs : filets peints sur la ligne suivante) ; correction en cours |
 
 ## 5. Arbitrages du pilote (17/12/2026), sur délégation du directeur (« Tu es l'orchestrateur absolu »)
 
