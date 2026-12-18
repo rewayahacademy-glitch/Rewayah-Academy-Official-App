@@ -18463,7 +18463,7 @@ class _Traductions$compte$tuteur$pageInformations$ar extends Traductions$compte$
 	@override String get refusDejaUtilisee => 'هذا العنوان مستعمل في حساب آخر. اختر عنوانًا غيره، أو راسل الأكاديمية.';
 	@override String get refusTropDeDemandes => 'أُرسلت روابط كثيرة في وقت قصير. أعد المحاولة بعد قليل.';
 	@override String get refusInvalide => 'هذا العنوان مرفوض. تحقّق منه، أو اختر عنوانًا غيره.';
-	@override String get refusAutre => 'لم يُرسَل الرابط: بقي الطلب دون ردّ. أعد المحاولة بعد لحظة.';
+	@override String get refusAutre => 'لم يُرسَل الرابط: بقي الطلب دون رد. أعد المحاولة بعد لحظة.';
 	@override String attente({required Object nouvelle}) => 'أُرسل رابط تأكيد إلى ${nouvelle}.';
 	@override String attenteLe({required Object nouvelle, required Object date}) => 'أُرسل رابط تأكيد إلى ${nouvelle} في ${date}.';
 	@override String attenteDouble({required Object actuelle}) => 'إن وصلك رابط أيضًا على ${actuelle}، فافتحه كذلك.';
@@ -18489,7 +18489,7 @@ class _Traductions$compte$tuteur$pageSecurite$ar extends Traductions$compte$tute
 	@override String get fermerConsequence => 'كل جهاز آخر فُتح عليه حسابك سيحتاج إلى الدخول من جديد. يبقى هذا الجهاز متصلًا.';
 	@override String get fermerConfirmer => 'تسجيل الخروج من الأجهزة الأخرى';
 	@override String get fermerFait => 'سُجّل الخروج من أجهزتك الأخرى: ستحتاج إلى الدخول من جديد.';
-	@override String get fermerEchec => 'لم يُسجَّل الخروج من الأجهزة الأخرى: بقي الطلب دون ردّ. أعد المحاولة بعد لحظة.';
+	@override String get fermerEchec => 'لم يُسجَّل الخروج من الأجهزة الأخرى: بقي الطلب دون رد. أعد المحاولة بعد لحظة.';
 }
 
 // Path: compte.tuteur.pageAcces
@@ -41067,7 +41067,7 @@ extension on TraductionsAr {
 			'compte.tuteur.pageInformations.refusDejaUtilisee' => 'هذا العنوان مستعمل في حساب آخر. اختر عنوانًا غيره، أو راسل الأكاديمية.',
 			'compte.tuteur.pageInformations.refusTropDeDemandes' => 'أُرسلت روابط كثيرة في وقت قصير. أعد المحاولة بعد قليل.',
 			'compte.tuteur.pageInformations.refusInvalide' => 'هذا العنوان مرفوض. تحقّق منه، أو اختر عنوانًا غيره.',
-			'compte.tuteur.pageInformations.refusAutre' => 'لم يُرسَل الرابط: بقي الطلب دون ردّ. أعد المحاولة بعد لحظة.',
+			'compte.tuteur.pageInformations.refusAutre' => 'لم يُرسَل الرابط: بقي الطلب دون رد. أعد المحاولة بعد لحظة.',
 			'compte.tuteur.pageInformations.attente' => ({required Object nouvelle}) => 'أُرسل رابط تأكيد إلى ${nouvelle}.',
 			'compte.tuteur.pageInformations.attenteLe' => ({required Object nouvelle, required Object date}) => 'أُرسل رابط تأكيد إلى ${nouvelle} في ${date}.',
 			'compte.tuteur.pageInformations.attenteDouble' => ({required Object actuelle}) => 'إن وصلك رابط أيضًا على ${actuelle}، فافتحه كذلك.',
@@ -41084,7 +41084,7 @@ extension on TraductionsAr {
 			'compte.tuteur.pageSecurite.fermerConsequence' => 'كل جهاز آخر فُتح عليه حسابك سيحتاج إلى الدخول من جديد. يبقى هذا الجهاز متصلًا.',
 			'compte.tuteur.pageSecurite.fermerConfirmer' => 'تسجيل الخروج من الأجهزة الأخرى',
 			'compte.tuteur.pageSecurite.fermerFait' => 'سُجّل الخروج من أجهزتك الأخرى: ستحتاج إلى الدخول من جديد.',
-			'compte.tuteur.pageSecurite.fermerEchec' => 'لم يُسجَّل الخروج من الأجهزة الأخرى: بقي الطلب دون ردّ. أعد المحاولة بعد لحظة.',
+			'compte.tuteur.pageSecurite.fermerEchec' => 'لم يُسجَّل الخروج من الأجهزة الأخرى: بقي الطلب دون رد. أعد المحاولة بعد لحظة.',
 			'compte.tuteur.pageAcces.titre' => 'وصول ملفات الطلاب',
 			'compte.tuteur.pageAcces.sousTitre' => 'حالة وصول كل ملف طالب.',
 			'compte.tuteur.pageAcces.sansEcheance' => 'دون تاريخ انتهاء',
