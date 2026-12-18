@@ -116,11 +116,12 @@ void main() {
 
       await tester.tap(onglet(t.nav.eleve.profil).last);
       await stabiliser(tester);
-      // Ecart connu du lot B2 : l'adulte est un compte tuteur, `/compte` le
-      // mene au compte du tuteur (comme « Mon espace » avant B2). Le garder
-      // dans sa barre demande de distinguer « pour moi » du parent qui suit
-      // aussi des cours, ce que fait le lot B (`usageTitulaireProvider`).
-      expect(lieu(routeur), Routes.tuteurCompte);
+      // L'ecart connu du lot B2 est ferme par H19-E (famille S1-01, 18/12) :
+      // l'adulte est un compte tuteur, mais depuis son espace eleve `/compte`
+      // reste sous la barre de l'eleve, Profil allume, au lieu de le mener au
+      // compte du tuteur sans qu'il le veuille.
+      expect(lieu(routeur), Routes.compte);
+      expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 3);
 
       routeur.go(Routes.eleve);
       await stabiliser(tester);

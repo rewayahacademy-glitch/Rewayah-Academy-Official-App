@@ -470,6 +470,11 @@ void main() {
       expect(va(Routes.compte, eleve: false), Routes.tuteurCompte);
       // Les profils du foyer restent ceux de la famille.
       expect(va(Routes.compteProfils, eleve: true), isNot(isNull));
+      // La ligne Bibliotheque de ce Compte : la Bibliotheque de l'eleve
+      // (Apprendre), jamais l'ancienne liste ; dans l'espace famille, la
+      // Bibliotheque du tuteur reste ou elle est.
+      expect(va(Routes.tcBibliotheque, eleve: true), Routes.eleveApprendre);
+      expect(va(Routes.tcBibliotheque, eleve: false), isNull);
     });
 
     testWidgets('le Compte s ouvre sous la barre de l eleve, Profil allume, '

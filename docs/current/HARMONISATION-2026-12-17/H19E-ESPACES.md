@@ -2,7 +2,7 @@
 
 Lot H19-E du pilote. Défauts graves des rapports H19 : enseignant S1-1, S1-2, S1-3 et STU-3 au téléphone ;
 direction S1-1, S1-2 (les mêmes, côté collaborateur) ; famille S1-01 et S1-03 (ajoutés par le pilote le 18/12).
-Branche `claude/h19e-espaces`, PR brouillon vers `main` (numéro au §9). Aucune migration, rien dans `supabase/`.
+Branche `claude/h19e-espaces`, PR brouillon #1026 vers `main`. Aucune migration, rien dans `supabase/`.
 
 ## 0. Faux, bloqué, non prouvé (à lire en premier)
 
@@ -114,6 +114,7 @@ Même règle, même code : la ligne dit « Ouvrir dans l'espace de votre famille
 | Geste | toucher « Profil » dans la barre de l'élève | idem |
 | Adresse | `/compte`, renvoyée à `/tuteur/compte` | `/compte` (les profils du foyer, `/compte/profils`, restent ceux de la famille) |
 | Coquille | celle de la famille, sans le dire ; le retour vers l'espace élève est refusé | la barre de l'élève adulte, « Profil » allumé |
+| Ligne « Bibliothèque » de ce Compte | (on n'y arrivait pas) | ouvre la Bibliothèque de l'élève, dans Apprendre, sous sa barre ; jamais l'ancienne liste de l'espace famille ; le retour ramène au Compte |
 
 ### STU-3 au téléphone
 
@@ -133,7 +134,7 @@ Même règle, même code : la ligne dit « Ouvrir dans l'espace de votre famille
 | `lib/core/router/historique_navigateur*.dart` | lecture de la sonde (web), `false` ailleurs, dans le fichier qui parle déjà à l'historique du navigateur (aucun fichier nouveau) |
 | `lib/core/navigation/retour_ferme_feuille.dart` | les mots d'un changement d'espace, une fois, à côté des contextes qu'ils nomment ; adresse venue d'ailleurs = geste volontaire ; annonce d'un changement d'espace ; retour refusé annoncé ; renvoi du routeur non annoncé ; espace gardé dans l'onglet par personne |
 | `lib/core/router/app_router.dart` | pose l'annonce (avis du haut, « Revenir à … ») ; note les renvois ; coquille du Compte de l'élève adulte ; ⇄ d'en-tête au seul contrôleur |
-| `lib/core/router/redirection.dart` | `espaceEleveOuvert` : le Compte de l'élève adulte reste dans son espace |
+| `lib/core/router/redirection.dart` | `espaceEleveOuvert` : le Compte de l'élève adulte reste dans son espace ; l'ancienne liste de la Bibliothèque le mène à Apprendre, comme l'élève |
 | `lib/core/widgets/nav_shell.dart` | au téléphone, le nom de l'espace écrit en haut (personne à plusieurs espaces) |
 | `lib/features/compte/espaces_compte.dart` | l'espace ouvert se relit de l'onglet après un rechargement |
 | `lib/features/profil_enseignant/profil_enseignant_page.dart` | le sélecteur d'espaces dans « Profil » |
@@ -174,8 +175,18 @@ Travailleur du push et sonde (Node, faux navigateur) : `test/web/worker_ouvertur
 `push_worker.js` : 2 cas rouges (focus sans fenêtre rendue ; fenêtre sans `navigate`) ; avec l'ancien
 `push_client.js` : la sonde n'existe pas. Avec les nouveaux : tout vert.
 
-Tests existants mis à jour : `test/core/communications/routes_communications_test.dart` (l'enseignant n'a plus
-l'icône ⇄ ; il a la cloche et le nom de l'espace écrit). Navigation et contextes existants : verts (H5-H6,
+Tests existants mis à jour (la navigation, jamais ce qu'ils vérifient) :
+- `test/core/communications/routes_communications_test.dart` : l'enseignant n'a plus l'icône ⇄ ; il a la cloche
+  et le nom de l'espace écrit.
+- `test/features/apprendre/espace_apprendre_test.dart` (« double casquette : le Profil de la barre élève… ») : il
+  attendait `/tuteur/compte` pour garder l'élève loin de l'ancienne liste de la Bibliothèque. Il attend
+  maintenant `/compte` sous la barre de l'élève, et garde son intention : depuis ce Compte, la ligne
+  « Bibliothèque » ouvre la Bibliothèque unique de l'élève (Apprendre, onglet Bibliothèque), jamais
+  `BibliothequePage` ; le retour ramène au Compte, « Profil » allumé. Sans la nouvelle règle de
+  `redirection.dart`, il échoue (`/tc/bibliotheque` au lieu de `/eleve/apprendre`, vérifié).
+- `test/features/accueil_adulte/accueil_adulte_route_test.dart` (« lot B2 : barre Aujourd'hui… ») : il notait
+  comme « écart connu » que « Profil » menait au Compte du tuteur ; H19-E ferme cet écart, il attend `/compte`,
+  « Profil » allumé. Navigation et contextes existants : verts (H5-H6,
 FAM-6, NAV-FAMILLE-ENSEIGNANT, une porte, cloche, notifications, Compte, Profil de l'enseignant).
 
 Vérifications du dépôt : `dart run slang`, `build_runner` (aucune différence), `dart analyze --fatal-infos`
@@ -209,4 +220,12 @@ arabe. Commande en tête de `test/router/h19e_espaces_test.dart`.
 
 ## 9. État
 
-Voir le message final au pilote et la PR.
+- PR brouillon **#1026** (branche `claude/h19e-espaces`), non fusionnée, non prouvée en production.
+- CI de la tête `1f5175e0fa` : construction web, captures R3, migrations, Deno, lots de tests 1, 4 et 5 verts ;
+  lots 2 et 3 rouges, un test chacun, tous deux corrigés ensuite (§5, tests mis à jour).
+- `main` fusionné deux fois dans la branche. Conflits rencontrés : `docs/current/REGISTRE-LOTS.md` (les deux
+  lignes gardées) ; à la seconde fusion (H19-F), les textes générés `strings_*.g.dart` (version de `main` reprise,
+  puis régénérés). `app_router.dart` fusionné sans conflit et relu : la recharge de l'élève adulte de H19-F et les
+  coquilles de H19-E sont toutes deux présentes.
+- « Corriger, pas recréer » : les quatre fichiers que j'avais ajoutés dans `lib/` sont repliés dans des fichiers
+  existants (§3) ; aucun fichier nouveau dans `lib/`.
