@@ -49,10 +49,7 @@ const String _nouvelle = 'nouvelle.a@exemple.test';
 
 /// Une identite dont la methode et la demande en attente se reglent.
 class _Identite implements PortIdentiteTitulaire {
-  _Identite({
-    this.methode = MethodeConnexion.lienCourriel,
-    this.enAttente,
-  });
+  _Identite({this.methode = MethodeConnexion.lienCourriel, this.enAttente});
 
   final MethodeConnexion methode;
   String? enAttente;
@@ -107,8 +104,8 @@ List<Override> _surcharges({
   peutPoserMaPhotoProvider.overrideWith((Ref _) async => adulte),
   horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(horsLigne)),
   ?switch (securite) {
-    final PortSecuriteCompte port => portSecuriteCompteProvider
-        .overrideWithValue(port),
+    final PortSecuriteCompte port =>
+      portSecuriteCompteProvider.overrideWithValue(port),
     null => null,
   },
 ];
@@ -545,10 +542,7 @@ void main() {
         find.text(t.compte.tuteur.pageSecurite.fermerEchec),
         findsOneWidget,
       );
-      expect(
-        find.text(t.compte.tuteur.pageSecurite.fermerFait),
-        findsNothing,
-      );
+      expect(find.text(t.compte.tuteur.pageSecurite.fermerFait), findsNothing);
     });
 
     testWidgets('hors ligne : le geste n\'est pas propose', (

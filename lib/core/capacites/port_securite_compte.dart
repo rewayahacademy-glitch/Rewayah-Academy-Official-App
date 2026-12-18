@@ -82,7 +82,8 @@ DefautCourriel? defautCourriel(String? saisie, {String? actuelle}) {
   final String texte = saisie?.trim() ?? '';
   if (texte.isEmpty) return DefautCourriel.vide;
   if (!_formeCourriel.hasMatch(texte)) return DefautCourriel.forme;
-  if (actuelle != null && texte.toLowerCase() == actuelle.trim().toLowerCase()) {
+  if (actuelle != null &&
+      texte.toLowerCase() == actuelle.trim().toLowerCase()) {
     return DefautCourriel.identique;
   }
   return null;
@@ -118,4 +119,6 @@ class SecuriteCompteIndisponible implements PortSecuriteCompte {
 
 /// Le port employe par l'application (branche dans `main.dart`).
 final Provider<PortSecuriteCompte> portSecuriteCompteProvider =
-    Provider<PortSecuriteCompte>((Ref ref) => const SecuriteCompteIndisponible());
+    Provider<PortSecuriteCompte>(
+      (Ref ref) => const SecuriteCompteIndisponible(),
+    );

@@ -129,6 +129,11 @@ class ProfilEnseignantPage extends ConsumerWidget {
     'compte-ens-lettre-candidats',
   );
 
+  /// H12 : la forme d'attente de la ligne `pays` ou `langues` pendant que son
+  /// choix part au serveur.
+  static Key ecritureKey(String champ) =>
+      ValueKey<String>('profil-enseignant-ecriture-$champ');
+
   /// L'ouverture par defaut : la pose de la branche Profil.
   static void ouvrirRevenus(BuildContext context) =>
       unawaited(context.push(Routes.enseignantRevenus));
@@ -577,21 +582,18 @@ class _DeclarationState extends ConsumerState<_Declaration> {
   RetourAvis? _message;
 
   /// H12 (directeur, 18/12/2026 : « les etats de chargement partout ») : la
-  /// ligne dont la valeur part au serveur (`pays` ou `langues`), ou `null`.
-  /// Pendant l'ecriture, sa valeur montre sa forme d'attente et elle ne se
-  /// touche plus : aucun second envoi.
+  /// ligne dont la valeur part au serveur, designee par le titre de sa feuille
+  /// (`modifierPays` ou `modifierLangues`), ou `null`.
+  /// Pendant l'ecriture, sa valeur montre sa forme d'attente, et un second
+  /// appui sur l'une des deux lignes ne fait rien (`_editer` sort tout de
+  /// suite) : aucun second envoi, et la ligne n'est jamais grisee.
   String? _enEcriture;
-
-  /// La cle de la ligne en cours d'ecriture, pour les tests.
-  static Key cleEcriture(String champ) =>
-      ValueKey<String>('profil-enseignant-ecriture-$champ');
 
   /// Ouvre une feuille de choix, puis ecrit la reponse et relit le profil.
   ///
   /// Pays et langues se **choisissent** (K-57, FORM-L8) : la feuille rend la
   /// valeur retenue, ou `null` si l'enseignant la referme sans enregistrer.
   Future<void> _editer<T extends Object>({
-    required String champ,
     required String titre,
     required Widget Function() feuille,
     required Future<void> Function(T choix) ecrire,
@@ -611,7 +613,7 @@ class _DeclarationState extends ConsumerState<_Declaration> {
       return;
     }
     setState(() {
-      _enEcriture = champ;
+      _enEcriture = titre;
       _message = null;
     });
     try {
@@ -645,7 +647,7 @@ class _DeclarationState extends ConsumerState<_Declaration> {
   /// La forme d'attente d'une valeur qui part au serveur (la meme que celle
   /// des langues en lecture).
   Widget _attente(String champ) => SizedBox(
-    key: cleEcriture(champ),
+    key: ProfilEnseignantPage.ecritureKey(champ),
     width: AppSpacing.respiration * 2,
     child: const Skeleton(hauteur: AppSpacing.md),
   );
@@ -710,18 +712,19 @@ class _DeclarationState extends ConsumerState<_Declaration> {
           lignes: <LigneRubrique>[
             LigneRubrique(
               libelle: t.enseignant.profil.pays,
-              valeur: _enEcriture == 'pays'
+              valeur: _enEcriture == t.enseignant.profil.modifierPays
                   ? null
                   : profil.pays ?? t.enseignant.profil.nonRenseigne,
-              marque: _enEcriture == 'pays' ? _attente('pays') : null,
+              marque: _enEcriture == t.enseignant.profil.modifierPays
+                  ? _attente('pays')
+                  : null,
               icone: AppIcons.foyer,
               // Un bouton qui ne peut pas aboutir n'est pas rendu : hors
               // ligne, la ligne redevient une lecture et la phrase l'explique.
-              onPress: widget.horsLigne || _enEcriture != null
+              onPress: widget.horsLigne
                   ? null
                   : () => unawaited(
                       _editer<String>(
-                        champ: 'pays',
                         titre: t.enseignant.profil.modifierPays,
                         // Le fuseau deja lu preselectionne le pays ; tant
                         // qu'il n'est pas la, la liste reste dans son ordre.
@@ -735,11 +738,13 @@ class _DeclarationState extends ConsumerState<_Declaration> {
             ),
             LigneRubrique(
               libelle: t.enseignant.profil.langues,
-              valeur: _enEcriture == 'langues' ? null : langues.valeur,
+              valeur: _enEcriture == t.enseignant.profil.modifierLangues
+                  ? null
+                  : langues.valeur,
               // Le referentiel n'est pas encore lu : la ligne montre sa forme
               // de chargement, jamais les codes bruts. H12 : la meme forme
               // pendant que le choix part au serveur.
-              marque: _enEcriture == 'langues'
+              marque: _enEcriture == t.enseignant.profil.modifierLangues
                   ? _attente('langues')
                   : langues.enChargement
                   ? const SizedBox(
@@ -748,11 +753,10 @@ class _DeclarationState extends ConsumerState<_Declaration> {
                     )
                   : null,
               icone: AppIcons.cours,
-              onPress: widget.horsLigne || _enEcriture != null
+              onPress: widget.horsLigne
                   ? null
                   : () => unawaited(
                       _editer<List<String>>(
-                        champ: 'langues',
                         titre: t.enseignant.profil.modifierLangues,
                         feuille: () =>
                             FeuilleLangues(declarees: profil.langues),

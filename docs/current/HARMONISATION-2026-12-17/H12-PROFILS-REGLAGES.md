@@ -78,7 +78,7 @@ le Compte (ce sont les réglages de l'enfant, pas du titulaire). Hors des correc
 | Élément | État | Après H12 |
 | :--- | :--- | :--- |
 | Photo, Présentation, Absences, Prière, Créneaux, Revenus, Contrats, Publication | branchés | inchangés |
-| Identité pro : **Pays**, **Langues** | écrivaient après la fermeture de la feuille **sans aucune attente visible**, et la ligne restait touchable (second envoi possible) | **attente visible** sur la valeur, ligne non touchable pendant l'écriture |
+| Identité pro : **Pays**, **Langues** | écrivaient après la fermeture de la feuille **sans aucune attente visible**, et un second appui ouvrait une seconde feuille (second envoi possible) | **attente visible** sur la valeur ; un second appui sur l'une des deux lignes ne fait rien pendant l'écriture (la ligne n'est pas grisée) |
 | Identité pro : Fuseau (`FeuilleFuseau`, `maj_profil_enseignant(p_timezone)`) | branché, mais **n'écrit que le fuseau**, alors que `/ville` écrit la ville ET le fuseau | **signalé** (§6) |
 | Informations personnelles, Méthode de connexion | pages communes | reçoivent le changement d'adresse et la déconnexion des autres appareils |
 | Double vérification | capacité `peutActiverDoubleVerification` (direction seulement) | inchangé |
@@ -153,8 +153,9 @@ plus sans sa trace.
 
 ### Pays et langues de l'enseignant (Identité pro)
 
-Feuille de choix, puis écriture ; **ajouté** : pendant l'écriture, la valeur de la ligne montre sa forme d'attente et la
-ligne ne se touche plus ; ensuite relecture du profil et l'avis existant.
+Feuille de choix, puis écriture ; **ajouté** : pendant l'écriture, la valeur de la ligne montre sa forme d'attente et un
+second appui sur l'une des deux lignes ne fait rien (aucun second envoi ; la ligne n'est pas grisée, règle
+`bouton-grise`) ; ensuite relecture du profil et l'avis existant.
 
 ## 4. Ce qui bouge par rapport à l'application actuelle
 
@@ -196,6 +197,10 @@ Rien d'autre ne change de place.
 4. **Composants partagés (zone H11, non touchés)** : `LienFleche` n'a pas d'état d'attente ; « Renvoyer le lien » ouvre
    donc la feuille, où le bouton attend. `LigneRubrique` n'a pas d'état d'attente : l'Identité pro pose un `Skeleton`
    dans `marque`. À reprendre dans le composant par H11 si le pilote le juge utile.
+   **Vu sur les captures** : le Compte commun (`PageCompte`, `lib/core/widgets/page_compte.dart`) occupe toute la
+   largeur du contenu sur ordinateur (environ 930 points à 1280, 1090 à 1440), alors que ses sous-pages (Informations,
+   Connexion et sécurité) sont tenues à 760. Ce n'est pas ce lot qui l'a élargi ; la règle du 21/11 (« jamais une carte
+   ou une colonne de téléphone étirée sur toute la largeur ») vise ce composant, hors de la zone de H12.
 5. `docs/current/COURRIELS/SUPABASE-AUTH-A-COLLER.md` (« aucun écran ne propose de changer d'adresse ») est à corriger
    par le lot des courriels, avec la vérification de §0.2.
 6. Prénom et nom affichés tout de suite (action instantanée de DECISION-FLUIDITE) : inchangé ; la trace serveur suffit.
@@ -208,6 +213,15 @@ Rien d'autre ne change de place.
   verte. Scénario `supabase/tests/scenarios_h12_trace_compte.sql` : 17 cas verts ; contre-preuve (déclencheurs
   désactivés) : rouge au premier cas.
 - Aucune fonction de production remplacée.
-- Tests : `test/features/compte/h12_profils_reglages_test.dart` (27 cas, chacun avec sa contre-preuve), tests de
-  navigation et du Compte mis à jour (navigation seulement).
-- Captures R3 : `docs/current/captures/E2E/h12-profils-reglages/`.
+- md5 du fichier de migration : `15680e420cb5f0e6e3eba87dc59d4944`.
+- Tests : `test/features/compte/h12_profils_reglages_test.dart` (27 cas, chacun avec sa contre-preuve), et dans
+  `test/features/profil_enseignant_test.dart` l'attente de l'Identité pro (contre-preuve : sans la garde de `_editer`,
+  le second appui ouvre la feuille des langues, le test rougit) ; tests de navigation et du Compte mis à jour
+  (navigation seulement).
+- La feuille « Changer d'adresse de connexion » vit dans `lib/features/compte/feuille_courriel.dart` : un fichier, un
+  bouton plein (règle `plein-multiple`) ; `informations_page.dart` garde la feuille des noms. `verifier_revue` : 1415,
+  aucune violation ajoutée.
+- Captures R3 : `docs/current/captures/E2E/h12-profils-reglages/` (test `test/capture/h12_profils_reglages_capture_test.dart`,
+  vraies polices) : Informations avec une demande en attente, la feuille de changement d'adresse, Connexion et sécurité,
+  le Compte de la direction avec ses deux lignes ; 390x844 @3, 1280x800 et 1440x900, français et arabe. Regardées : les
+  sous-pages restent à 760 sur ordinateur ; l'adresse reste de gauche à droite dans la phrase arabe.
