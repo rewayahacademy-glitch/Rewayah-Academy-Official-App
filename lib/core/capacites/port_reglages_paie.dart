@@ -134,6 +134,12 @@ enum CauseSeancePaie {
   /// restee ouverte : aucune decision ne s'y ecrit, la relire la ferme.
   dejaPayee,
 
+  /// H16-CAISSE (directeur, 18/12/2026, Q11) : la paie est due, mais les
+  /// fonds clients engages et la tresorerie libre ne la couvrent pas ; rien
+  /// n'est verse, la seance attend que l'argent arrive (voir
+  /// [SeancePaie.fonds]).
+  fondsInsuffisants,
+
   /// Une autre cause : le calcul se reprend.
   autre,
 }
@@ -224,6 +230,32 @@ class DecisionSeancePaie {
   final DateTime? le;
 }
 
+/// H16-CAISSE (18/12/2026) : une paie due que l'argent ne couvre pas encore,
+/// telle que le serveur l'a constatee au dernier essai.
+@immutable
+class FondsSeancePaie {
+  /// Cree le constat.
+  const FondsSeancePaie({
+    required this.du,
+    required this.manque,
+    required this.depuis,
+    this.constateLe,
+  });
+
+  /// Ce qui est du pour la seance (devise de la seance).
+  final Montant du;
+
+  /// Ce qui manquait aux fonds clients engages et a la tresorerie libre au
+  /// dernier essai (USD, la devise des soldes).
+  final Montant manque;
+
+  /// Depuis quand la seance attend l'argent.
+  final DateTime depuis;
+
+  /// Le dernier essai arrete faute d'argent.
+  final DateTime? constateLe;
+}
+
 /// Une seance terminee dont la paie n'est pas ecrite, ou qui vient d'etre
 /// reglee (la reponse d'un geste).
 @immutable
@@ -255,6 +287,7 @@ class SeancePaie {
     this.payeeLe,
     this.dejaPayee = false,
     this.examens = const <ExamenPaie>[],
+    this.fonds,
   });
 
   /// L'identifiant de la seance.
@@ -335,6 +368,10 @@ class SeancePaie {
   /// H13 (18/12/2026) : les examens de la paie de ce cours (contestation
   /// d'un enseignant, signalement), ouverts ou decides ; vide sinon.
   final List<ExamenPaie> examens;
+
+  /// H16-CAISSE : ce qui est du et ce qui manque quand la paie attend
+  /// l'argent ([CauseSeancePaie.fondsInsuffisants]) ; `null` sinon.
+  final FondsSeancePaie? fonds;
 
   /// Vrai quand un examen de ce cours attend la decision de la direction.
   bool get examenOuvert => examens.any((ExamenPaie e) => e.decision == null);

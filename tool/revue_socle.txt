@@ -323,8 +323,6 @@ libelle-sans-source|assets/i18n/fr.i18n.json|admin.qualite.intro : Les anomalies
 libelle-sans-source|assets/i18n/fr.i18n.json|admin.qualite.traiterEnvoyer : Marquer traité
 libelle-sans-source|assets/i18n/fr.i18n.json|admin.qualite.traiterErreur : Le traitement n'a pas abouti : {message}
 libelle-sans-source|assets/i18n/fr.i18n.json|admin.qualite.traiterTitre : Marquer traité : {personne}
-libelle-sans-source|assets/i18n/fr.i18n.json|admin.regles.absenceSeuil : Seuil d'absence
-libelle-sans-source|assets/i18n/fr.i18n.json|admin.regles.absenceSeuilDetail : Au-delà de ce nombre de minutes sans rejoindre la séance, l'élève est marqué absent.
 libelle-sans-source|assets/i18n/fr.i18n.json|admin.regles.ageCameraAuto : Âge minimum caméra automatique
 libelle-sans-source|assets/i18n/fr.i18n.json|admin.regles.ageCameraAutoDetail : En dessous de cet âge, l'activation de la caméra reste soumise à l'accord du tuteur.
 libelle-sans-source|assets/i18n/fr.i18n.json|admin.regles.ageInterfaceEnfant : Âge maximum interface enfant

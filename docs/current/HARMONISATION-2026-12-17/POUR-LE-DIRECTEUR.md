@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 14 h (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 14 h 45 (heure de Paris).
 
 ---
 
@@ -104,6 +104,11 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   endroit : « Changer de ville », dans vos Informations (familles et enseignants), et la ligne « Fuseau » de
   l'enseignant y mène aussi. Après avoir choisi, on revient là où l'on était. L'ancienne petite fenêtre du fuseau
   horaire, qui faisait la même chose autrement, est supprimée.
+- **La caisse qui paie les enseignants (14 h 25).** Elle ne peut plus passer sous zéro. S'il manque de l'argent pour
+  payer un cours, on prend d'abord sur la trésorerie libre. S'il n'y en a pas assez non plus, le cours reste dû à
+  l'enseignant : il lit « Due, versement en attente », et vous lisez dans Finance, « Séances à décider », combien il
+  manque. Le « Seuil d'absence » et la « durée minimale payée » d'un élève, deux réglages qui ne servaient à rien,
+  ont disparu de vos pages.
 
 ## 2. Ce que je vous demande d'essayer
 
@@ -238,14 +243,20 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
 - **Installer l'application : tout est en place** (point 1). Ce qui n'a jamais été essayé sur un vrai téléphone :
   les quatre gestes sur iPhone, le code à viser, et les mots exacts des réglages d'un iPhone récent. Vos gestes 13
   et 15 le diront.
+- **Votre question de 14 h 30 : « est-ce que tu as ratissé large ? »** Pas assez, et je l'ai dit. Ce qui a été revu
+  partout : chaque bouton (montre-t-il son attente), chaque notification, chaque cas de paiement, et chaque passage
+  d'un espace à un autre (vos deux exemples, le tuteur dans son profil d'élève et l'enseignant collaborateur, sont
+  corrigés depuis la nuit du 17 au 18, non encore essayés par vous). Ce qui n'avait pas été revu : pour chaque bouton
+  de chaque écran, où il mène, où ramène le retour, où l'on atterrit après une action, et ce que les autres voient
+  ensuite. **Une revue complète a commencé à 14 h 35**, en trois parties en même temps : familles et élèves ;
+  enseignants, collaborateurs et candidats ; direction et ce que voient les autres après chacun de vos gestes.
+  Chaque défaut y est raconté comme une personne le vivrait. Je vous en donnerai ici la liste, en mots simples, puis
+  je les corrige, les plus graves d'abord.
+  **Décidé** (ce n'était pas une vraie question) : au téléphone, l'enseignant collaborateur lira dans le cercle
+  Compte le nom de l'espace où il est ; rien ne bouge dans la barre du bas.
 - **Chantiers lancés vers midi**, dans votre ordre (l'argent d'abord) :
-  1. **La caisse qui paie les enseignants ne passera jamais sous zéro** (relue, en dernière vérification). Elle
-     contient l'argent déjà payé par les familles. Aujourd'hui, rien ne l'empêche de devenir négative. Demain : s'il
-     manque de l'argent, on prend sur la trésorerie libre ; s'il n'y en a pas assez non plus, le cours reste dû à
-     l'enseignant, il le voit « Due, versement en attente », et vous lisez en une phrase combien il manque. Deux
-     réglages qui ne servaient à rien disparaissent de vos pages : le « Seuil d'absence » et la « durée minimale
-     payée » d'un élève.
-     **Ce qu'il faut savoir avant** : la caisse ne contient que 15,59 $. Un seul paiement de famille y est jamais
+  1. **Fait : la caisse qui paie les enseignants ne passe jamais sous zéro** (point 1, 14 h 25).
+     **Ce qu'il faut savoir** : la caisse ne contient que 15,59 $. Un seul paiement de famille y est jamais
      entré par l'application (30 $, le 15 novembre) ; six factures (315,90 $ en tout) attendent depuis le 24 novembre.
      Au rythme actuel, la caisse sera vide dans un à deux mois. L'argent qu'une famille vous verse hors de
      l'application doit être saisi dans Finance (« saisir un paiement ») pour que la caisse le connaisse.

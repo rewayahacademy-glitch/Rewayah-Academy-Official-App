@@ -102,13 +102,10 @@ typedef _ChampRegle = ({
 String uniteMinutesRegle(int n) =>
     LibellesGroupe.valeurSeule(t.admin.regles.uniteMinutes(n: '$n'));
 
+// H16-CAISSE (directeur, 18/12/2026) : le « Seuil d'absence »
+// (`absence_threshold_minutes`) n'est lu par aucune fonction du serveur : sa
+// ligne est retiree (la valeur reste en base, rien n'est efface).
 List<_ChampRegle> _champs() => <_ChampRegle>[
-  (
-    titre: t.admin.regles.absenceSeuil,
-    description: t.admin.regles.absenceSeuilDetail,
-    cle: 'absence_threshold_minutes',
-    affichage: uniteMinutesRegle,
-  ),
   (
     titre: t.admin.regles.dureeSeance,
     description: t.admin.regles.dureeSeanceDetail,
