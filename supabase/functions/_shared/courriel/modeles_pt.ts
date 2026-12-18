@@ -325,7 +325,9 @@ const MODELES: Record<string, Fabrique> = {
       'Ver o meu dia', '/enseignant/journee')
     : d.portee === 'remplacant'
       ? avis(d, 'É-lhe confiada uma sessão', 'É-lhe confiada uma sessão',
-        'É-lhe confiada uma sessão como substituto. Encontra-a no seu dia.',
+        (quandSeance(d, PRECISIONS_PT.locale, PRECISIONS_PT.a)
+          ? `É-lhe confiada uma sessão como substituto, a ${quandSeance(d, PRECISIONS_PT.locale, PRECISIONS_PT.a)}.`
+          : 'É-lhe confiada uma sessão como substituto.') + ' Encontra-a no seu dia.',
         'Ver o meu dia', '/enseignant/journee')
       : avis(d, 'A substituição foi atribuída', 'A substituição foi atribuída',
         'A substituição da aula foi atribuída.',

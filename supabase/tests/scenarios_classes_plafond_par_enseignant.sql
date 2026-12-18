@@ -181,6 +181,17 @@ SELECT gen_random_uuid(), ('c1a50000-0000-4000-8000-0000000000' || t.k)::uuid, '
 INSERT INTO public.groupes (id, teacher_id, etat, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana)
 VALUES ('c1a5ffff-0000-4000-8000-0000000000a3', 'c1a50000-0000-4000-8000-0000000000a3', 'active', 'adulte', 6,
         'Fixture TH classe remplacee', 5, 20, 'Europe/Paris');
+-- H25 (20261220700000) : « J'accepte » refuse une seance ou aucun eleve ne peut entrer ; la classe de TH a donc un
+-- eleve (adulte, son propre foyer), pour que ses seances restent a remplacer.
+INSERT INTO auth.users (id, email)
+VALUES ('c1a50000-0000-4000-8000-0000000000c3', 'plafond-c3@example.test');
+INSERT INTO public.households (id, timezone) VALUES ('c1a5aaaa-0000-4000-8000-000000000001', 'Europe/Paris');
+INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+VALUES ('c1a50000-0000-4000-8000-0000000000c3', 'PLAFSTUDENT00C3', 'student', 'c1a5aaaa-0000-4000-8000-000000000001',
+        'Fixture', 'EleveDeTH', 'active', 'male');
+INSERT INTO public.student_profiles (profile_id) VALUES ('c1a50000-0000-4000-8000-0000000000c3');
+INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
+VALUES ('c1a5ffff-0000-4000-8000-0000000000a3', 'c1a50000-0000-4000-8000-0000000000c3', now() - interval '1 day');
 
 -- Trois classes en attente d'un enseignant : jeudi, vendredi et samedi a 10 h.
 INSERT INTO public.groupes (id, teacher_id, etat, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana)
