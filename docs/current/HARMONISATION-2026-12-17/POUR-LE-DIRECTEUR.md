@@ -16,7 +16,11 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 - **Remboursements.** Une famille voit où en est son remboursement : « demandé », puis « envoyé à votre banque ».
 - **Remplacement.** Un enseignant qui entre quelques secondes puis ressort ne bloque plus l'alerte (point 3).
 - **Notifications.** Les alertes urgentes (remplacement, incident pendant un cours) arrivent sur le téléphone et dans
-  la cloche, plus par courriel. Un message envoyé à plus de 50 personnes ne part jamais en un courriel par personne.
+  la cloche, plus par courriel. Un message à beaucoup de monde est un seul message, lu dans l'application ; aucun
+  courriel ne part, sauf si vous cochez « important » (alors chacun reçoit le sien, envoyés par paquets de 100). Le
+  courriel reste pour ce qui concerne une seule personne : son compte, l'argent, les grandes étapes. Résultat : 10
+  courriels en 24 heures, contre une centaine par semaine avant. **Point faible** : 2 personnes seulement sur 766
+  reçoivent les notifications sur leur téléphone ; le travail pour corriger cela a commencé (point 6).
 - **Candidats.** On ne leur promet plus de réponse en 48 heures, ni d'entretien. Un candidat accepté lit « Votre
   dossier est accepté », puis deux phrases : un dossier accepté n'est pas un appel automatique à l'entretien ;
   l'académie appelle une personne seulement quand elle a besoin d'elle. « Lire la suite » ouvre l'explication entière
@@ -25,7 +29,10 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   vous avez choisie. Quand vous refusez beaucoup de candidats d'un coup (plus de 50), aucun courriel ne part à chacun.
 - **« Pas clair » dans le guide.** Le candidat qui trouve une partie pas claire peut écrire pourquoi, en une ligne.
   Vous lisez qui l'a dit, depuis quand, et sa phrase, dans les commentaires du guide.
-- **Tableau de bord.** Il devrait être plus fluide, sans les petits traits qui clignotaient.
+- **Tableau de bord.** Il devrait être plus fluide, sans les petits traits qui clignotaient. Les informations montrées
+  deux fois sont retirées : la phrase du haut ne répète plus un nombre, les boutons en double ont disparu, et
+  « Demandes à trancher » et « Élèves à placer » montrent enfin les mêmes nombres que leurs pages (avant, deux cases
+  affichaient un nombre faux).
 - **Boutons de connexion.** « Recevoir le lien » et « Continuer avec Google » montrent de nouveau qu'ils travaillent (un petit cercle qui tourne). Dans la cloche, une notification ouverte passe tout de suite à « lue ».
 - **Profil et réglages.** Chacun peut changer l'adresse avec laquelle il se connecte, depuis son Compte : un courriel
   part à l'ancienne adresse et un autre à la nouvelle, et le changement ne se fait qu'une fois les deux confirmés. Un
@@ -48,6 +55,8 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
    d'attente doit dire la même chose.
 8. **Un candidat accepté** : ouvrir son espace avec un compte de test et vérifier qu'on ne lui promet plus d'entretien,
    et que « Lire la suite » ouvre l'explication entière.
+9. **Votre tableau de bord**, au téléphone et à l'ordinateur : chaque nombre ne doit apparaître qu'une fois, et en
+   touchant « Demandes à trancher » ou « Élèves à placer », vous devez retrouver le même nombre sur la page qui s'ouvre.
 
 ## 3. La faille du remplacement : ce que j'ai fait
 
@@ -109,7 +118,12 @@ Ces cinq changements sont en construction depuis ce matin. Je vous dirai quand l
   famille ne sera suspendue le jour même où sa facture part, sans rappel avant ; si un remboursement échoue chez la
   banque, la famille le lira (« l'académie s'en occupe ») et vous le verrez dans vos tâches.
 - La paie juste (les cinq changements du point 5).
-- Votre tableau de bord : retirer les informations montrées deux fois.
+- Les notifications sur le téléphone : redemander l'autorisation au bon moment (l'enseignant qui reçoit sa première
+  classe, la famille dont l'enfant reçoit sa classe), avec une phrase qui dit pourquoi ; sur iPhone, expliquer d'abord
+  comment ajouter l'application à l'écran d'accueil ; montrer dans le Compte si elles sont activées. Les candidats
+  pourront les recevoir pour leur propre dossier.
+- Votre tableau de bord : la case « Dossiers à valider » compte encore des candidats déjà comptés plus haut. Ce sera
+  corrigé ensuite.
 - Les autres boutons : une centaine ne montrent encore rien pendant qu'ils attendent. Ils seront repris un par un.
 - La page Compte, sur ordinateur, s'étale encore sur toute la largeur de l'écran ; la ville et le fuseau horaire se
   changent à deux endroits différents. Les deux seront corrigés.
