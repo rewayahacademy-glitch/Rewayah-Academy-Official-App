@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 13 h 30 (heure de Paris).
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 14 h (heure de Paris).
 
 ---
 
@@ -99,6 +99,11 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   entrez dans la salle maintenant, la classe vous attend. », sur son téléphone et dans la cloche, et par courriel s'il
   n'a pas les notifications. En même temps, toute l'équipe recevait « Un remplacement vous est proposé » pour un cours
   déjà pris (7 courriels le 27 novembre) : c'est fini.
+- **La page Compte (13 h 45).** Sur ordinateur, elle ne s'étale plus sur toute la largeur : elle a la même largeur
+  que ses sous-pages, pour tous les rôles (au téléphone, rien ne change). La ville ne se change plus qu'à un seul
+  endroit : « Changer de ville », dans vos Informations (familles et enseignants), et la ligne « Fuseau » de
+  l'enseignant y mène aussi. Après avoir choisi, on revient là où l'on était. L'ancienne petite fenêtre du fuseau
+  horaire, qui faisait la même chose autrement, est supprimée.
 
 ## 2. Ce que je vous demande d'essayer
 
@@ -234,21 +239,38 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
   les quatre gestes sur iPhone, le code à viser, et les mots exacts des réglages d'un iPhone récent. Vos gestes 13
   et 15 le diront.
 - **Chantiers lancés vers midi**, dans votre ordre (l'argent d'abord) :
-  1. **La caisse qui paie les enseignants ne passera jamais sous zéro.** Elle contient l'argent déjà payé par les
-     familles. Aujourd'hui, rien ne l'empêche de devenir négative. Demain : s'il manque de l'argent, on prend sur la
-     trésorerie libre ; s'il n'y en a pas assez non plus, le cours reste dû à l'enseignant, il le voit « en attente »,
-     et vous lisez en une phrase combien il manque. Deux réglages qui ne servaient à rien disparaissent de vos pages :
-     le « Seuil d'absence » et la « durée minimale payée » d'un élève.
+  1. **La caisse qui paie les enseignants ne passera jamais sous zéro** (relue, en dernière vérification). Elle
+     contient l'argent déjà payé par les familles. Aujourd'hui, rien ne l'empêche de devenir négative. Demain : s'il
+     manque de l'argent, on prend sur la trésorerie libre ; s'il n'y en a pas assez non plus, le cours reste dû à
+     l'enseignant, il le voit « Due, versement en attente », et vous lisez en une phrase combien il manque. Deux
+     réglages qui ne servaient à rien disparaissent de vos pages : le « Seuil d'absence » et la « durée minimale
+     payée » d'un élève.
+     **Ce qu'il faut savoir avant** : la caisse ne contient que 15,59 $. Un seul paiement de famille y est jamais
+     entré par l'application (30 $, le 15 novembre) ; six factures (315,90 $ en tout) attendent depuis le 24 novembre.
+     Au rythme actuel, la caisse sera vide dans un à deux mois. L'argent qu'une famille vous verse hors de
+     l'application doit être saisi dans Finance (« saisir un paiement ») pour que la caisse le connaisse.
+     **Décidé** : dès qu'un paiement arrive, les paies en attente partent toutes seules, la plus ancienne d'abord ;
+     vous n'aurez rien à cliquer (chantier suivant).
   2. **Fait : la vérification complète du remplacement et des notifications.** Voir le point 1 (« Le remplaçant est
      prévenu ») et le début de ce point 6.
   3. **Les 26 derniers boutons qui ne montrent rien pendant qu'ils attendent**, surtout dans la salle de cours (15)
-     et chez les candidats (5).
-  4. **La page Compte sur ordinateur** ne s'étalera plus sur toute la largeur. La ville et le fuseau horaire ne se
-     changeront plus qu'à un seul endroit, et l'on revient ensuite là où l'on était.
+     et chez les candidats (5) : relus, en dernière vérification.
+  4. **Fait : la page Compte sur ordinateur** (point 1).
+  5. **La ligne « Pays » des enseignants** affiche aujourd'hui « GN » ou « FR » chez les 5 enseignants actifs. Elle
+     montrera « Guinée », « France », dans la langue de l'écran, et se changera par la ville, comme le fuseau : relue,
+     en vérification.
 
 ## 7. Vos questions en attente
 
-Aucune question. Une chose à faire de votre côté, et une information :
+Une seule question, et une chose à faire de votre côté :
+
+- **Puis-je modifier le garde-fou qui m'interdit de toucher aux fichiers de mise en ligne ?** Ce midi, l'étape qui
+  met en ligne les fonctions du serveur a échoué, parce que GitHub limite le nombre de demandes qu'on lui fait.
+  Rien n'a manqué cette fois (ces fonctions n'avaient pas changé), mais cela peut arriver le jour où elles changent.
+  Pour l'éviter, il faut fixer une version dans le fichier de mise en ligne, et ajouter à la vérification
+  automatique sept scénarios écrits ces deux derniers jours (paie, remplacement, notifications). Le garde-fou
+  m'interdit ces fichiers et je ne le contourne pas. Si vous répondez oui, je change seulement ces deux fichiers et
+  je vous dis exactement quoi.
 
 - **Dans Stripe** (le site où arrivent les paiements) : ouvrez Développeurs, puis Webhooks, puis l'adresse déjà
   enregistrée de l'application, et ajoutez trois événements : `refund.failed`, `refund.updated` et
