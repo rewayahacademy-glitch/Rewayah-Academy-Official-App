@@ -49,7 +49,12 @@ def politique_valide() -> dict:
 
 
 def donnees() -> dict:
+    """Les donnees du simulateur quand la direction ouvre 12 mois payables en une fois (H22) : le calcul du paiement
+    d'avance reste juste pour le jour ou elle l'ouvre. Ce que le site publie par defaut (un mois) : `TestUnMois`."""
     tarifs, _ = TARIFS.charger_tarifs(env={}, journal=lambda *_: None)
+    tarifs = copy.deepcopy(tarifs)
+    decision = json.loads(TARIFS_DECISION.read_text(encoding="utf-8"))
+    tarifs["courante"]["prepaiement"] = TARIFS.prepaiement_permis(decision["remises"]["prepaiement"], 12)
     return TARIFS.donnees_simulateur_dict(tarifs)
 
 
@@ -239,12 +244,14 @@ class PageGeneree(unittest.TestCase):
         # Le texte courant lie ses petits mots par des espaces insecables : les phrases se comparent sans elles.
         plat = texte.replace(NBSP, " ")
         for attendu in (f"55{NBSP}$", f"65{NBSP}$", f"105,60{NBSP}$", f"152,35{NBSP}$", f"199,10{NBSP}$",
-                        f"8{NBSP}%", f"15{NBSP}%", f"5{NBSP}%", f"10{NBSP}%", f"30{NBSP}%", f"25{NBSP}%",
+                        f"8{NBSP}%", f"15{NBSP}%", f"30{NBSP}%", f"25{NBSP}%",
                         f"20{NBSP}$", "6 à 17 ans", "18 ans et plus", "hors taxes",
                         "dans les 14 jours qui suivent le paiement", "moins les séances déjà suivies"):
             self.assertIn(attendu, texte if NBSP in attendu else plat)
         for caduc in ("Aucun montant n'est affiché", "Les deux premiers membres gardent leur tarif",
-                      "momentanément indisponibles", "50 $", "60 $", "première semaine", "en entier", "intégral"):
+                      "momentanément indisponibles", "50 $", "60 $", "première semaine", "en entier", "intégral",
+                      # H22 (directeur, 18/12/2026) : un mois a la fois ; aucune remise de paiement d'avance promise.
+                      "Paiement au trimestre", "Paiement à l'année", "prépaiement"):
             self.assertNotIn(caduc, self.tarifs_html)
         self.assertNotIn("—", self.tarifs_html)
 
@@ -301,7 +308,8 @@ class PageGeneree(unittest.TestCase):
         for page in (self.tarifs_html, self.accueil):
             m = re.search(r'<script type="application/json" id="tarifs-data">(.*?)</script>', page, re.S)
             self.assertIsNotNone(m)
-            self.assertEqual(json.loads(m.group(1)), donnees())
+            tarifs, _ = TARIFS.charger_tarifs(env={}, journal=lambda *_: None)
+            self.assertEqual(json.loads(m.group(1)), TARIFS.donnees_simulateur_dict(tarifs))
 
     def test_aucune_adresse_ni_cle_dans_le_html(self) -> None:
         # avis.js (avis en direct, directeur 06/11/2026) nomme l'en-tete « apikey » qu'il envoie ; il ne porte ni adresse ni cle :
@@ -343,6 +351,36 @@ class PageGeneree(unittest.TestCase):
         mentions = (OUTPUT / "fr" / "legal" / "mentions.html").read_text(encoding="utf-8")
         self.assertIn("Supabase Inc.", mentions)
         self.assertIn("Irlande", mentions)
+
+
+class TestUnMois(unittest.TestCase):
+    """H22 (directeur, 18/12/2026 : « par défaut, il ne peut payer qu'un seul mois ») : le site suit la même règle que la
+    base (`private.pub_tarifs_politique`) ; la remise du trimestre n'est dite qu'à partir de 3 mois payables en une
+    fois, celle de l'année qu'à 12."""
+
+    def test_la_decision_publie_un_mois(self) -> None:
+        decision = json.loads(TARIFS_DECISION.read_text(encoding="utf-8"))
+        self.assertEqual(decision["regles_publiques"]["mois_payables_en_une_fois"], 1)
+        self.assertNotIn("trimestre", decision["site_public"]["encart_remises"])
+        self.assertNotIn("année", decision["site_public"]["encart_remises"])
+        self.assertIsNone(TARIFS.tarifs_depuis_fichier()["courante"]["prepaiement"])
+
+    def test_le_simulateur_ne_propose_que_chaque_mois(self) -> None:
+        tarifs, _ = TARIFS.charger_tarifs(env={}, journal=lambda *_: None)
+        d = TARIFS.donnees_simulateur_dict(tarifs)
+        self.assertIsNone(d["prepaiement"]["trimestre"]["pourMille"])
+        self.assertIsNone(d["prepaiement"]["annee"]["pourMille"])
+
+    def test_les_seuils_sont_ceux_de_la_base(self) -> None:
+        pre = {"trimestriel_pour_mille": 50, "annuel_pour_mille": 100}
+        self.assertIsNone(TARIFS.prepaiement_permis(pre, 1))
+        self.assertIsNone(TARIFS.prepaiement_permis(pre, 2))
+        self.assertEqual(TARIFS.prepaiement_permis(pre, 3), {"trimestrielPourMille": 50, "annuelPourMille": None})
+        self.assertEqual(TARIFS.prepaiement_permis(pre, 11), {"trimestrielPourMille": 50, "annuelPourMille": None})
+        self.assertEqual(TARIFS.prepaiement_permis(pre, 12), {"trimestrielPourMille": 50, "annuelPourMille": 100})
+        for faux in (0, 13, "3", None):
+            with self.assertRaises(TARIFS.TarifsInvalides):
+                TARIFS.prepaiement_permis(pre, faux)
 
 
 # --- Calcul : reference Python et JavaScript --------------------------------

@@ -16,6 +16,8 @@ import 'package:rewayah_academy/core/widgets/choix_nombre.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_configuration_regles/regles_page.dart';
 
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/harnais.dart';
 
 /// Un service de configuration en memoire : ce que `app_config` rendrait.
@@ -1194,6 +1196,184 @@ void main() {
       expect(find.text(t.admin.regles.classes.minimum), findsOneWidget);
       expect(t.admin.regles.classes.unite(n: 4), contains('\u2068'));
       expect(tester.takeException(), isNull);
+    });
+  });
+  // H22 (directeur, 18/12/2026 : « Pour chaque personne, par defaut, il ne
+  // peut payer qu'un seul mois [...] Ca doit etre activable pour plusieurs
+  // mois dans les reglages de l'admin ») : une ligne, en fin de page.
+  group('H22 : mois payables en une fois', () {
+    Map<String, Object?> avecMois(Object? n) => <String, Object?>{
+      ..._toutesLesCles(),
+      'paiement.mois_max': n,
+    };
+
+    Future<void> ouvrir(WidgetTester tester) async {
+      final Finder f = find.text(t.admin.regles.paiementFamilles.moisMax);
+      await tester.ensureVisible(f);
+      await tester.pump();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    String mois(int n) =>
+        LibellesGroupe.insecable(t.admin.regles.paiementFamilles.unite(n: n));
+
+    testWidgets('la section dit le reglage, 1 mois par defaut', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        _Config(avecMois(1)),
+        taille: const Size(1440, 2400),
+      );
+      final p = t.admin.regles.paiementFamilles;
+      expect(
+        find.byKey(const ValueKey<String>('regles-paiement-familles')),
+        findsOneWidget,
+      );
+      for (final String texte in <String>[
+        p.section,
+        p.intro,
+        p.moisMax,
+        p.moisMaxDetail,
+      ]) {
+        expect(find.text(texte), findsOneWidget, reason: texte);
+      }
+      expect(find.text(mois(1)), findsOneWidget);
+      expect(sansAncre(mois(1)), '1\u00a0mois');
+      expect(clesRegles, contains(clePaiementMoisMax));
+      expect(clePaiementMoisMax, 'paiement.mois_max');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('un serveur d avant H22 : la section n est pas montree', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        _Config(avecMois(null)),
+        taille: const Size(1440, 2400),
+      );
+      expect(find.text(t.admin.regles.paiementFamilles.section), findsNothing);
+      expect(find.text(t.admin.regles.dureeSeance), findsOneWidget);
+    });
+
+    testWidgets('ouvrir 3 mois l ecrit sous paiement.mois_max', (
+      WidgetTester tester,
+    ) async {
+      final _Config config = _Config(avecMois(1));
+      await _monter(tester, config, taille: const Size(1440, 2400));
+      await ouvrir(tester);
+      // Les valeurs proposees : 1, 3, 6 et 12 ; les bornes du serveur.
+      for (final int n in <int>[1, 3, 6, 12]) {
+        expect(find.text(mois(n)), findsWidgets, reason: '$n');
+      }
+      expect(
+        find.text(
+          LibellesGroupe.insecable(
+            t.admin.regles.paiementFamilles.bornes(min: '1', max: '12'),
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(mois(3)).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.admin.regles.envoyer));
+      await tester.pumpAndSettle();
+      expect(config.ecritures, <(String, Object)>[('paiement.mois_max', 3)]);
+      expect(find.text(mois(3)), findsOneWidget);
+    });
+
+    testWidgets('le refus du serveur se dit en une phrase, avec ses bornes', (
+      WidgetTester tester,
+    ) async {
+      final _Config config = _Config(avecMois(1))
+        ..erreurEcriture = Exception(
+          'reglage_paie_hors_bornes : paiement.mois_max attend un nombre '
+          'entier de 1 a 12',
+        );
+      await _monter(tester, config, taille: const Size(1440, 2400));
+      await ouvrir(tester);
+      await tester.tap(find.text(mois(6)).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.admin.regles.envoyer));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          LibellesGroupe.insecable(
+            t.admin.regles.paiementFamilles.refus(min: '1', max: '12'),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('paiement.mois_max'), findsNothing);
+      expect(config.ecritures, isEmpty);
+    });
+
+    testWidgets('en arabe et au telephone, la section se lit', (
+      WidgetTester tester,
+    ) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+      await _monter(tester, _Config(avecMois(12)));
+      expect(
+        find.text(t.admin.regles.paiementFamilles.moisMax),
+        findsOneWidget,
+      );
+      expect(t.admin.regles.paiementFamilles.unite(n: 12), contains('\u2068'));
+      expect(tester.takeException(), isNull);
+    });
+
+    // Preuve R3 : la ligne du reglage et sa feuille, vraies polices
+    // (CAPTURE_DIR=docs/current/captures/E2E/h22-un-mois).
+    group('captures R3', skip: sautSansCapture, () {
+      setUpAll(chargerPolicesDuDepot);
+
+      Future<void> jusquALaSection(WidgetTester tester, Size taille) async {
+        masquerRubanDebug();
+        await _monter(tester, _Config(avecMois(1)), taille: taille);
+        final Finder titre = find.byKey(
+          const ValueKey<String>('regles-paiement-familles'),
+        );
+        await tester.scrollUntilVisible(
+          titre,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.drag(
+          find.byType(Scrollable).first,
+          const Offset(0, -2000),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('h22_reglage_mois_payables_fr_1280', (
+        WidgetTester tester,
+      ) async {
+        await jusquALaSection(tester, const Size(1280, 900));
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'h22_reglage_mois_payables_fr_1280')}',
+        );
+      });
+
+      testWidgets('h22_reglage_mois_payables_fr_412', (
+        WidgetTester tester,
+      ) async {
+        await jusquALaSection(tester, const Size(412, 900));
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'h22_reglage_mois_payables_fr_412')}',
+        );
+      });
+
+      testWidgets('h22_reglage_feuille_ouverte_fr_412', (
+        WidgetTester tester,
+      ) async {
+        await jusquALaSection(tester, const Size(412, 900));
+        await ouvrir(tester);
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'h22_reglage_feuille_ouverte_fr_412')}',
+        );
+      });
     });
   });
 }

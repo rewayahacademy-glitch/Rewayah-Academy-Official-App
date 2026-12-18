@@ -6972,6 +6972,18 @@
         "refus": "The minimum to open a class cannot exceed the maximum of a class: another setting changed in the meantime. Close this window, then reopen the row to see the up-to-date values.",
         "refusValeur": "The number of students must be a whole number from 1 to {max}. Choose another value."
       },
+      "paiementFamilles": {
+        "section": "Family payments",
+        "intro": "What a family can pay at once, for each profile.",
+        "moisMax": "Months payable at once",
+        "moisMaxDetail": "1: each family pays one month at a time. Above 1, it can pay several months ahead, what is due included; the pay-ahead discount applies from 3 months.",
+        "unite": {
+          "one": "{n} month",
+          "other": "{n} months"
+        },
+        "bornes": "From {min} to {max} months. What is due counts in this number and is always paid in full.",
+        "refus": "This number was not accepted: it runs from {min} to {max} months. Nothing changed: choose another number."
+      },
       "entretiensSection": "Interviews",
       "entretiensIntro": "Founders are ticked in Accounts, Management and Teachers views.",
       "regleFondateurs": "Require founders",
@@ -8312,9 +8324,9 @@
         "uniteJourDuMois": "of the month",
         "jourDuMoisValeur": "On day {jour} of the month",
         "prepaiementTrimestriel": "Quarter paid in advance",
-        "prepaiementTrimestrielDetail": "The discount for three months paid at once; the family sees it when paying.",
+        "prepaiementTrimestrielDetail": "The discount for three months paid at once. It applies only if \"Months payable at once\" (Settings, Rules) is at least 3; the family then sees it when paying.",
         "prepaiementAnnuel": "Year paid in advance",
-        "prepaiementAnnuelDetail": "The discount for twelve months paid at once.",
+        "prepaiementAnnuelDetail": "The discount for twelve months paid at once. It applies only if \"Months payable at once\" (Settings, Rules) is 12.",
         "cumulMax": "Cap on combined discounts",
         "cumulMaxDetail": "The household discount and advance payment together never exceed this share of the price.",
         "parrainage": "Referral credit",
@@ -13335,6 +13347,10 @@
           "other": "{montant}: what is due and {n} months ahead"
         },
         "libelleUnMois": "{montant} for one month",
+        "libelleDetteDe": "{montant}: what is due ({mois})",
+        "libelleUnMoisDe": "{montant} for one month ({mois})",
+        "voirDetail": "See the details",
+        "masquerDetail": "Hide the details",
         "synthese": {
           "detteSeule": "You pay {montant}, what is due ({mois}).",
           "detteEtAvance(plural, param=n)": {
