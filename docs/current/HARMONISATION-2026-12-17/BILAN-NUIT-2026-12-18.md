@@ -13,8 +13,10 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
    fonctions, index, clé, droits, données inchangées, tâche de chaque minute sans erreur). Non prouvé tant que votre geste
    ne l'a pas montré : un enseignant de test entre 5 s puis ressort pendant son cours, une nouvelle pré-alerte doit partir
    après 60 s.
-3. **20 séances tenues attendent leur paie depuis le 24/10** : aucun écran ne permettait de les décider. Un agent y
-   travaille cette nuit (H1-SUITE) ; rien n'est encore livré.
+3. **Séances tenues en attente de paie depuis le 24/10** : aucun écran ne permettait de les décider. H1-SUITE
+   (fusionné #996) a été installé le 18/12 à 03:43 et 03:45 UTC et vérifié en lecture seule : les 2 séances de novembre
+   (personne de mesuré présent) sont fermées « rien n'est dû », tracées ; **les 10 séances d'octobre attendent votre
+   décision** dans Finance > Paie (« Séances à décider »). Non prouvé tant que vous n'avez pas ouvert cet écran.
 4. Le déploiement automatique des fonctions a échoué une fois (00:03) : GitHub a limité la recherche de la version
    « latest » de l'outil Supabase. Rattrapé au déploiement suivant (00:12, succès). Le remède (fixer la version dans
    `deploy.yml`) touche un fichier protégé : il attend votre ordre.
@@ -77,7 +79,7 @@ encore**. Tout ce qui suit est soit dans `main` (donc en ligne), soit installé 
 | H7 Fluidité | Les traits fugitifs (cause trouvée : un filet de séparation peint sur la ligne voisine), les saccades du défilement, et le tableau de bord qui lance ses lectures après le premier contenu |
 | H1-SUITE | L'écran de la direction pour décider les 20 séances en file de paie ; « remboursement demandé, envoyé » sur le paiement de la famille ; le recompte de Finance |
 | H7 Fluidité (PR #995, CI en cours) | Traits fugitifs du tableau de bord (filet peint sous la ligne suivante : 4 → 0 au balayage), page repeinte à chaque image (787 → 4 objets peints à l'arrêt), lectures secondaires après les chiffres (garde de 3 s ajoutée par le pilote). Non fait : minuterie d'une minute des alertes (signal temps réel absent), salle avec une vraie vidéo |
-| H1-SUITE (PR #996, CI et relecture indépendante en cours) | Écran « Séances à décider » dans Finance > Paie (10 séances d'octobre à fixer par vous, 2 de novembre fermées à l'installation : aucun élève présent) ; la famille lit « demandé par la direction le … », puis « envoyé à votre banque le … » avec le délai de Stripe. Non fait : l'échec tardif d'un remboursement chez Stripe (il faudrait abonner le webhook à `refund.failed` et `charge.refund.updated`) |
+| H1-SUITE (fusionné #996, deux migrations installées le 18/12 à 03:43 et 03:45 UTC) | Écran « Séances à décider » dans Finance > Paie (10 séances d'octobre à fixer par vous, 2 de novembre fermées à l'installation : aucun élève présent) ; la famille lit « demandé par la direction le … », puis « envoyé à votre banque le … » avec le délai de Stripe. Non fait : l'échec tardif d'un remboursement chez Stripe (il faudrait abonner le webhook à `refund.failed` et `charge.refund.updated`) |
 | H4 Candidats (PR #993, CI en cours) | Une phrase vraie par étape de la candidature (entretien à fixer, fixé, tenu ; pièce à reprendre) ; aucun délai chiffré (test) ; les phrases de refus attendent Q7. Corrigé par le pilote : sans moment ouvert, la carte dit « Aucun moment d'entretien n'est encore ouvert. Quand il le sera, vous le choisirez ici. » (et non « l'académie vous écrit », faux, Q9) |
 
 ## 6. Non fait (et pourquoi)
