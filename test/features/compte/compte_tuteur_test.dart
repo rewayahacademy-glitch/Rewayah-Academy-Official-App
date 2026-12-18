@@ -552,15 +552,20 @@ void main() {
       });
     }
 
-    testWidgets('Aide : indisponible, aucun faux contact', (
+    // H12 (directeur, 18/12/2026) : la page Aide du Compte, qu'aucune ligne
+    // n'ouvrait, repetait la ligne du canal ; son adresse revient au Compte.
+    // Ce qui etait verifie (aucun faux contact sans canal) l'est la ou l'aide
+    // se lit : sans canal, aucune ligne d'aide et aucune adresse inventee.
+    testWidgets('Aide : l\'adresse revient au Compte, aucun faux contact', (
       WidgetTester tester,
     ) async {
-      await monterCompte(tester, depart: Routes.compteTuteurSousPage('aide'));
-      expect(find.byType(AideComptePage), findsOneWidget);
-      expect(
-        _texte(t.compte.tuteur.pageAide.indisponibleTitre),
-        findsOneWidget,
+      final GoRouter routeur = await monterCompte(
+        tester,
+        depart: Routes.compteTuteurSousPage('aide'),
       );
+      expect(lieu(routeur), Routes.tuteurCompte);
+      expect(find.byType(AideComptePage), findsNothing);
+      expect(find.byType(CompteTuteurPage), findsOneWidget);
       expect(find.textContaining('@'), findsNothing);
     });
 
