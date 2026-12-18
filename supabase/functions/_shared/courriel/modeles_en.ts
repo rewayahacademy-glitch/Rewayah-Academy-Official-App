@@ -207,7 +207,7 @@ const MODELES: Record<string, Fabrique> = {
       'View the schedule', '/tuteur')
   },
   // A3 (31/10/2026) : le titulaire n’est pas entré dans la salle.
-  remplacement_avertissement: (d) => avis(d, 'You are not in the room yet', 'You are not in the room yet',
+  remplacement_avertissement: (d) => avis(d, 'You are not in the room', 'You are not in the room',
     (typeof d.minutes === 'string' ? `Join within ${d.minutes} minutes` : 'Join now') + ': after that, if a teacher has offered to replace you, you lose access to today’s session.',
     'View my day', '/enseignant/journee'),
   remplacement_pre_alerte: (d) => avis(d, 'A replacement is being prepared', 'A replacement is being prepared',
@@ -216,8 +216,8 @@ const MODELES: Record<string, Fabrique> = {
   remplacement_inutile: (d) => avis(d, 'The replacement is no longer needed', 'The replacement is no longer needed',
     'The class teacher has arrived. Thank you for being ready.',
     'View replacements', '/enseignant/journee/remplacements'),
-  titulaire_en_retard: (d) => avis(d, 'The class teacher is late', 'The class teacher is late',
-    d.portee === 'direction' ? 'A class teacher has not entered their room. A replacement is being sought.' : 'The academy is looking for a replacement: stay in the room.',
+  titulaire_en_retard: (d) => avis(d, 'The class teacher is not in the room', 'The class teacher is not in the room',
+    d.portee === 'direction' ? 'A class teacher is not in their room. A replacement is being sought.' : 'The academy is looking for a replacement: stay in the room.',
     'Open the app', '/tuteur'),
   // A3-bis (02/11/2026).
   // SNT (03/11/2026).
