@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, au matin.
+servent aux agents, pas à vous. Mise à jour : 18 décembre 2026, vers 9 h 30 (heure de Paris).
 
 ---
 
@@ -50,6 +50,11 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   serveur se présentait à Apple sous une forme qu'Apple n'accepte pas. C'est corrigé, et un refus d'Apple ne
   désabonne plus personne. Un nouveau bouton, « Recevoir une notification d'essai », permet à chacun de vérifier que
   son téléphone les reçoit. **Ce n'est pas encore prouvé** : la preuve viendra du premier essai (point 2, geste 3).
+- **Paie juste (ce matin).** Les trois premiers changements du point 5 sont en place : les 45 et 70 minutes, les
+  10 minutes d'un élève et les 15 minutes d'une classe vide se règlent maintenant dans vos Réglages, « Paie des
+  enseignants » ; chaque cours dit à l'enseignant, en une phrase, pourquoi il est payé ainsi ; et un cours remplacé en
+  route est partagé entre les deux enseignants selon leurs minutes. Les valeurs n'ont pas changé : rien ne bouge pour
+  les cours déjà comptés. Un enseignant qui entre quelques secondes puis ressort compte 0 minute, donc 0 $.
 
 ## 2. Ce que je vous demande d'essayer
 
@@ -76,6 +81,8 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
    touchant « Demandes à trancher » ou « Élèves à placer », vous devez retrouver le même nombre sur la page qui s'ouvre.
 10. **Les factures d'un compte de test à 0 $** : dans Compte, puis Paiements, le mois de décembre ne doit plus être
    « à payer ».
+11. **Les réglages de la paie** : Réglages, puis « Paie des enseignants ». Vous devez y lire 45, 70, 10 et 15 minutes.
+   Essayez d'écrire 0 ou 500 : l'application doit refuser avec une phrase claire. Remettez ensuite la bonne valeur.
 
 ## 3. La faille du remplacement : ce que j'ai fait
 
@@ -129,11 +136,12 @@ payé quand il n'a pas fait son cours. Voici ce qui sera fait :
 5. **Quand une famille signale un problème sur un cours**, la paie de ce cours seul attend votre décision. Le reste du
    mois est versé normalement. L'enseignant voit pourquoi ce cours attend.
 
-Ces cinq changements sont en construction depuis ce matin. Je vous dirai quand les essayer.
+**Les changements 1, 2 et 3 sont en place depuis ce matin** (geste 11 du point 2). Les changements 4 et 5 (« Je
+conteste » et le signalement d'une famille) sont terminés et en vérification ; je vous dirai quand les essayer.
 
 ## 6. En cours ce matin
 
-- La paie juste (les cinq changements du point 5).
+- La paie juste : les changements 4 et 5 du point 5 (« Je conteste » et le signalement d'une famille).
 - **Notifications : très peu de gens les reçoivent.** Aujourd'hui, 2 appareils seulement sont abonnés dans toute
   l'école (deux enseignants). La réparation pour iPhone est en place (point 1) ; reste à faire installer
   l'application par le plus grand nombre (ci-dessous).
