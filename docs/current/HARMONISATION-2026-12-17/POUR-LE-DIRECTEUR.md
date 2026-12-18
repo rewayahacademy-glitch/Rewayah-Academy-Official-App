@@ -253,8 +253,18 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
     suspension de son compte, le 15 novembre : il ne pouvait plus entrer dans la salle. Les 11 autres sont sur vos
     comptes de test ;
   - une classe dont aucun élève ne peut entrer (compte suspendu) lance quand même l'alerte de remplacement à toute
-    l'équipe, puis le report : c'est le cas de la classe de Thierno chaque vendredi. **Décidé** : une telle séance ne
-    prévient plus personne et n'est plus reportée ; chantier suivant sur les séances ;
+    l'équipe, puis le report : c'est le cas de la classe de Thierno chaque vendredi. **Prêt, relu, installé ce soir
+    juste après le cours reporté** (il en a besoin) : quand aucun élève de la classe ne peut entrer, personne n'est
+    prévenu, ni l'enseignant, ni l'équipe, ni la famille, ni vous ; 30 minutes après l'heure, la séance est annulée,
+    sans report ni nouvelle date. Elle n'est pas payée à l'enseignant, et la facture de la famille ne change pas. Vous
+    la voyez dans le planning avec la phrase « Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de
+    remplacement ni de report. » Si un élève paie avant la séance, ou pendant, tout redevient normal à la minute
+    suivante. Sur 15 cours reportés depuis le 20 novembre, 9 étaient dans ce cas : deux classes dont le seul élève est
+    suspendu, et une classe active qui n'a jamais eu d'élève. **Il faut que ce soit en place avant demain 17 h** :
+    cette classe sans élève a une séance à cette heure-là. **Ce soir, à 19 h, la classe de Thierno passe encore par
+    l'ancien circuit** : alerte, puis report à 19 h 30. Je ne peux pas l'éviter, ce chantier ne s'installe qu'après
+    celui du cours reporté, qui attend la fin de ce cours. **Encore faux** : l'enseignant voit « annulée » sans la
+    phrase, aucun de ses écrans ne lit encore le motif ;
   - le « résumé du jour » pour la direction n'existe pas encore : sans notifications sur votre téléphone, vous recevez
     un courriel par incident ;
   - un remplaçant qui sort et ne revient pas ne relance pas encore l'alerte (la direction est prévenue de sa sortie).
