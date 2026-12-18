@@ -9,6 +9,15 @@
 // Un enseignant qui change de fuseau voit ensuite « Relisez vos
 // disponibilites » : elles gardent leurs instants (Q4, architecte), seule leur
 // lecture change.
+//
+// H12-BIS (18/12/2026) : c'est la seule facon de changer de ville, donc de
+// fuseau (le serveur ecrit les deux ensemble, `enregistrer_ma_ville`). Ouverte
+// volontairement (« Changer de ville » des Informations, ligne Fuseau de
+// l'Identite professionnelle, disponibilites sans fuseau), elle revient d'ou
+// l'on vient, apres l'enregistrement comme par le retour : le retour ne change
+// jamais de contexte (FAM-6, arbitrage 5 du pilote du 17/12). Exigee (etape
+// forcee par la porte du routeur), elle garde son comportement : l'accueil du
+// role apres le choix ou le report, et aucun retour.
 
 import 'dart:async';
 
@@ -20,6 +29,8 @@ import '../../core/domain/enums.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/lieu/choix_ville.dart';
 import '../../core/lieu/lieu.dart';
+import '../../core/profil/service_profil_enseignant.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -44,16 +55,38 @@ class _EtatVillePage extends ConsumerState<VillePage> {
   bool _echec = false;
   bool _relire = false;
 
+  /// Vrai quand l'etape etait exigee au moment du geste (lu avant l'envoi :
+  /// apres le choix, le serveur ne l'exige plus).
+  bool _exigee = false;
+
   AppRole? get _role => ref.read(sessionProvider).role;
 
-  void _versLaRacine() {
+  String get _racine {
     final AppRole? role = _role;
-    GoRouter.of(context)
-        .go(role == null ? Routes.racine : Routes.racinePour(role));
+    return role == null ? Routes.racine : Routes.racinePour(role);
+  }
+
+  void _versLaRacine() => GoRouter.of(context).go(_racine);
+
+  /// Apres le choix, le report ou « Continuer » : l'etape exigee mene a
+  /// l'accueil du role (comme avant) ; ouverte volontairement, la page revient
+  /// d'ou l'on vient (FAM-6), l'accueil seulement s'il n'y a rien derriere
+  /// (adresse ouverte directement).
+  void _sortir() {
+    if (_exigee) {
+      _versLaRacine();
+      return;
+    }
+    retourBureau(context, repli: _racine);
   }
 
   Future<void> _rafraichir() async {
-    ref.invalidate(monHorlogeProvider);
+    ref
+      ..invalidate(monHorlogeProvider)
+      ..invalidate(monLieuProvider)
+      // Le serveur recopie aussi le pays de la ville dans le profil de
+      // l'enseignant : l'Identite professionnelle relit le sien.
+      ..invalidate(profilEnseignantProvider);
     try {
       final EtatLieu? _ = await ref.refresh(etatLieuProvider.future);
     } on Object {
@@ -64,6 +97,7 @@ class _EtatVillePage extends ConsumerState<VillePage> {
   Future<void> _enregistrer() async {
     final Ville? v = _choisie;
     if (v == null || _envoi) return;
+    _exigee = ref.read(villeAFournirProvider);
     setState(() {
       _envoi = true;
       _echec = false;
@@ -81,7 +115,7 @@ class _EtatVillePage extends ConsumerState<VillePage> {
         });
         return;
       }
-      _versLaRacine();
+      _sortir();
     } on Object {
       if (!mounted) return;
       setState(() {
@@ -120,22 +154,25 @@ class _EtatVillePage extends ConsumerState<VillePage> {
     if (_relire) {
       return PageShell(
         titre: h.disponibilitesTitre,
-        actions: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            _boutonPlein(
-              libelle: h.disponibilitesLien,
-              onPress: () => GoRouter.of(context).go(Routes.enseignantCreneaux),
-            ),
-            Ecart.vMd,
-            LienFleche(
-              libelle: t.commun.continuer,
-              fleche: false,
-              alignerEnDebut: true,
-              onPress: _versLaRacine,
-            ),
-          ],
+        actions: _lisible(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _boutonPlein(
+                libelle: h.disponibilitesLien,
+                onPress: () =>
+                    GoRouter.of(context).go(Routes.enseignantCreneaux),
+              ),
+              Ecart.vMd,
+              LienFleche(
+                libelle: t.commun.continuer,
+                fleche: false,
+                alignerEnDebut: true,
+                onPress: _sortir,
+              ),
+            ],
+          ),
         ),
         child: _lisible(Text(h.disponibilitesPhrase, style: textes.bodyMedium)),
       );
@@ -146,54 +183,61 @@ class _EtatVillePage extends ConsumerState<VillePage> {
     final bool enseignant = _role == AppRole.teacher;
     return PageShell(
       titre: h.titre,
-      // Sans obligation (changer de ville), on peut revenir ; pendant l'etape
-      // exigee, la page est la seule porte.
-      onRetour: obligatoire ? null : _versLaRacine,
-      actions: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (_echec) ...<Widget>[
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                h.echec,
-                textAlign: TextAlign.center,
-                style: palette.inkAlert.applyTo(
-                  textes.bodyMedium ?? const TextStyle(),
+      // Sans obligation (changer de ville), on revient d'ou l'on vient
+      // (FAM-6) ; pendant l'etape exigee, la page est la seule porte.
+      onRetour: obligatoire
+          ? null
+          : () => retourBureau(context, repli: _racine),
+      // H12-BIS : la page s'ouvre aussi depuis le Compte, sur ordinateur ;
+      // le bouton tient la colonne du texte et des villes, jamais toute la
+      // largeur (regle du 21/11/2026).
+      actions: _lisible(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (_echec) ...<Widget>[
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  h.echec,
+                  textAlign: TextAlign.center,
+                  style: palette.inkAlert.applyTo(
+                    textes.bodyMedium ?? const TextStyle(),
+                  ),
                 ),
               ),
-            ),
-            Ecart.vMd,
+              Ecart.vMd,
+            ],
+            // Un bouton qui ne peut pas aboutir n'est pas rendu.
+            if (_choisie != null)
+              _boutonPlein(
+                libelle: h.enregistrer,
+                onPress: () => unawaited(_enregistrer()),
+                enCours: _envoi,
+              ),
+            if (peutReporter) ...<Widget>[
+              Ecart.vMd,
+              Text(
+                h.plusTardPhrase,
+                textAlign: TextAlign.center,
+                style: textes.bodySmall,
+              ),
+              LienFleche(
+                libelle: h.plusTard,
+                fleche: false,
+                onPress: () => unawaited(_plusTard()),
+              ),
+            ] else if (obligatoire) ...<Widget>[
+              Ecart.vMd,
+              Text(
+                h.obligatoire,
+                textAlign: TextAlign.center,
+                style: textes.bodySmall,
+              ),
+            ],
           ],
-          // Un bouton qui ne peut pas aboutir n'est pas rendu.
-          if (_choisie != null)
-            _boutonPlein(
-              libelle: h.enregistrer,
-              onPress: () => unawaited(_enregistrer()),
-              enCours: _envoi,
-            ),
-          if (peutReporter) ...<Widget>[
-            Ecart.vMd,
-            Text(
-              h.plusTardPhrase,
-              textAlign: TextAlign.center,
-              style: textes.bodySmall,
-            ),
-            LienFleche(
-              libelle: h.plusTard,
-              fleche: false,
-              onPress: () => unawaited(_plusTard()),
-            ),
-          ] else if (obligatoire) ...<Widget>[
-            Ecart.vMd,
-            Text(
-              h.obligatoire,
-              textAlign: TextAlign.center,
-              style: textes.bodySmall,
-            ),
-          ],
-        ],
+        ),
       ),
       child: _lisible(
         Column(
