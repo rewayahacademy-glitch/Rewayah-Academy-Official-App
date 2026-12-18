@@ -41,6 +41,11 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   part à l'ancienne adresse et un autre à la nouvelle, et le changement ne se fait qu'une fois les deux confirmés. Un
   bouton « Déconnecter mes autres appareils » ferme l'application partout ailleurs. Les pages en double sont retirées.
   Chaque changement d'adresse, de prénom ou de nom est maintenant noté, avec qui l'a fait et quand.
+- **Factures (ce matin).** Une facture à 0 $ se ferme maintenant toute seule, avec une phrase qui dit pourquoi ; les
+  deux qui restaient ouvertes, sur vos comptes, sont fermées. Plus aucune famille n'est suspendue le jour même où sa
+  facture part : elle reçoit d'abord un rappel, puis a trois jours pour payer. Si la banque d'une famille refuse un
+  remboursement, la famille lit « Le remboursement n'a pas abouti ; l'académie s'en occupe », la somme revient sur son
+  solde, et vous voyez la raison dans vos tâches.
 
 ## 2. Ce que je vous demande d'essayer
 
@@ -60,6 +65,8 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
    et que « Lire la suite » ouvre l'explication entière.
 9. **Votre tableau de bord**, au téléphone et à l'ordinateur : chaque nombre ne doit apparaître qu'une fois, et en
    touchant « Demandes à trancher » ou « Élèves à placer », vous devez retrouver le même nombre sur la page qui s'ouvre.
+10. **Les factures d'un compte de test à 0 $** : dans Compte, puis Paiements, le mois de décembre ne doit plus être
+   « à payer ».
 
 ## 3. La faille du remplacement : ce que j'ai fait
 
@@ -117,9 +124,6 @@ Ces cinq changements sont en construction depuis ce matin. Je vous dirai quand l
 
 ## 6. En cours ce matin
 
-- Les factures : une facture à 0 $ se fermera toute seule (les deux qui existent sont sur vos comptes) ; aucune
-  famille ne sera suspendue le jour même où sa facture part, sans rappel avant ; si un remboursement échoue chez la
-  banque, la famille le lira (« l'académie s'en occupe ») et vous le verrez dans vos tâches.
 - La paie juste (les cinq changements du point 5).
 - **Les notifications sur iPhone ne marchent pas du tout aujourd'hui.** Sur les deux dernières semaines, toutes les
   notifications envoyées à un iPhone ont été refusées par Apple ; toutes celles envoyées à un téléphone Android sont
@@ -145,4 +149,11 @@ Ces cinq changements sont en construction depuis ce matin. Je vous dirai quand l
 
 ## 7. Vos questions en attente
 
-Aucune pour l'instant.
+Aucune question. Une chose à faire de votre côté, et une information :
+
+- **Dans Stripe** (le site où arrivent les paiements) : ouvrez Développeurs, puis Webhooks, puis l'adresse déjà
+  enregistrée de l'application, et ajoutez trois événements : `refund.failed`, `refund.updated` et
+  `charge.refund.updated`. Sans eux, l'application ne saura pas qu'une banque a refusé un remboursement.
+- **Le compte de Thierno Amadou** est suspendu depuis le 15 novembre. Ce jour-là, sa facture de novembre est partie et
+  l'accès a été coupé le jour même, sans rappel : c'était le défaut corrigé ce matin. Il doit toujours novembre et
+  décembre (55 $ chacun). Comme vous l'avez dit, ce compte doit payer : je ne lève pas la suspension.
