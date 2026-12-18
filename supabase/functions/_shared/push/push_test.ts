@@ -235,7 +235,7 @@ const EVENEMENTS = [
   ...CYCLE_FAMILLE.filter((e) => e !== 'premier_cours_demain'), ...ALERTES_SERVEUR, ...H13_PAIE,
 ]
 const PORTEES = ['direction', 'comptable', 'soi', 'foyer', 'classe', 'heure_ete', 'heure_hiver', 'heure_classe', 'conversion_refusee',
-  'moment_ouvert', 'sans_moment', null]
+  'moment_ouvert', 'sans_moment', 'remplacant_maintenant', 'remplacant', null]
 const EMOJI = /\p{Extended_Pictographic}/u
 
 function tousLesTextes(): { cle: string; titre: string; texte: string }[] {
@@ -786,4 +786,18 @@ Deno.test('H14 notification d essai : son texte propre, FR, AR et EN, sans nom n
     assert(!/\d/.test(t), l)
   }
   assert(texteDuPush('push_essai', null, 'fr', 1).texte.startsWith('Notification d\'essai'))
+})
+
+Deno.test('H17 remplacant retenu : sa propre phrase, FR et AR ; l equipe garde la phrase generale', () => {
+  const equipe = texteDuPush('remplacement_pris', null, 'fr', 1).texte
+  assertEquals(equipe, 'Le remplacement est attribué : consultez votre journée dans l\'application.')
+  const maintenant = texteDuPush('remplacement_pris', 'remplacant_maintenant', 'fr', 1).texte
+  assert(maintenant.includes('entrez dans la salle maintenant'), maintenant)
+  assert(texteDuPush('remplacement_pris', 'remplacant', 'fr', 1).texte.startsWith('Une séance vous est confiée'))
+  for (const l of ['fr', 'ar']) {
+    const vus = new Set(['remplacant_maintenant', 'remplacant', null].map((p) => texteDuPush('remplacement_pris', p, l, 1).texte))
+    assertEquals(vus.size, 3, l)
+  }
+  assertNotEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'ar', 1).texte,
+    texteDuPush('remplacement_pris', null, 'ar', 1).texte)
 })

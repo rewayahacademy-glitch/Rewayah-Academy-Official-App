@@ -50,9 +50,19 @@ export const TEXTES: Record<string, Ligne> = {
     fr: 'Un remplacement vous est proposé : répondez dans l\'application.',
     ar: 'عُرض عليكم تعويض حصة: أجيبوا في التطبيق.',
   },
+  // H17 (18/12/2026) : le remplacant retenu a sa propre phrase (portee « remplacant_maintenant » : la seance a
+  // commence ; « remplacant » : elle est a venir) ; l'equipe garde la phrase generale.
   remplacement_pris: {
-    fr: 'Le remplacement est attribué : consultez votre journée dans l\'application.',
-    ar: 'أُسند التعويض: اطّلعوا على يومكم في التطبيق.',
+    fr: (p) => p === 'remplacant_maintenant'
+      ? 'La séance vous est confiée : entrez dans la salle maintenant, la classe vous attend.'
+      : p === 'remplacant'
+        ? 'Une séance vous est confiée en remplacement : consultez votre journée dans l\'application.'
+        : 'Le remplacement est attribué : consultez votre journée dans l\'application.',
+    ar: (p) => p === 'remplacant_maintenant'
+      ? 'أُسندت إليكم الحصة: ادخلوا القاعة الآن، الفصل بانتظاركم.'
+      : p === 'remplacant'
+        ? 'أُسندت إليكم حصة تعويض: اطّلعوا على يومكم في التطبيق.'
+        : 'أُسند التعويض: اطّلعوا على يومكم في التطبيق.',
   },
   remplacement_designe_admin: {
     fr: 'La direction vous a désigné pour un remplacement : consultez la séance dans l\'application.',
