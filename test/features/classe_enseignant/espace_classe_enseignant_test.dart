@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
 import 'package:rewayah_academy/core/widgets/pastille_etat_seance.dart';
 import 'package:rewayah_academy/core/widgets/stat_tile.dart';
@@ -341,7 +342,8 @@ void main() {
       expect(find.text('Fiche du groupe'), findsNothing);
       final Finder titre = find.text(DonneesClasseDemo.classe);
       expect(titre, findsOneWidget);
-      final Finder retour = find.text(t.commun.retour);
+      // H19-G (enseignant S2-9) : la fleche d'en-tete, comme toute page.
+      final Finder retour = find.byType(DisqueRetour);
       expect(
         tester.getTopLeft(retour).dy,
         lessThan(tester.getTopLeft(titre).dy),

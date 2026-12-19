@@ -35,6 +35,7 @@ import '../../core/offres/offre_horaire.dart'
     show NiveauDeclare, ObjectifApprentissage;
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
@@ -99,13 +100,9 @@ class FicheEleveDirectionPage extends ConsumerWidget {
   /// etiree.
   static const double largeurMax = 1120;
 
-  void _retour(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go(RoutesGestionEleves.eleves);
-    }
-  }
+  // H19-G (direction S2-1) : le retour commun.
+  void _retour(BuildContext context) =>
+      retourBureau(context, repli: RoutesGestionEleves.eleves);
 
   void _relire(WidgetRef ref) =>
       ref.invalidate(ficheEleveDirectionProvider(eleveId));

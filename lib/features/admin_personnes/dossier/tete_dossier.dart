@@ -7,6 +7,8 @@
 // n'est pas lisible, la fiche reste exacte et un bandeau le dit.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -358,8 +360,11 @@ class _Famille extends ConsumerWidget {
                     libelleSemantique: k.ouvrirEleve(
                       prenom: e.prenom.isEmpty ? (e.matricule ?? '') : e.prenom,
                     ),
-                    onPress: () =>
-                        context.go(RoutesGestionEleves.elevePour(e.id)),
+                    // H19-G (direction S2-12) : le frere ou la soeur
+                    // s'empile ; le retour rend ce dossier.
+                    onPress: () => unawaited(
+                      context.push<void>(RoutesGestionEleves.elevePour(e.id)),
+                    ),
                   ),
               ],
             ),

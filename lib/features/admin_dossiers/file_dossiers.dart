@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/admin/service_admin.dart';
 import '../../core/capacites/capacite_indisponible.dart';
@@ -9,6 +8,7 @@ import '../../core/dossier/service_validation.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/etat_systeme.dart';
@@ -57,13 +57,8 @@ Widget? etatErreurDossiers(
       dependance: erreur.dependance,
       libelleAction: t.commun.etats.actions.retourAccueil,
       // BE-LISTE : revient a l'ecran precedent s'il y en a un.
-      onAction: () {
-        if (context.canPop()) {
-          context.pop();
-        } else {
-          context.go('/admin');
-        }
-      },
+      // H19-G : par le retour commun.
+      onAction: () => retourBureau(context, repli: '/admin'),
     );
   }
   if (ref.read(horsLigneProvider).value ?? false) {

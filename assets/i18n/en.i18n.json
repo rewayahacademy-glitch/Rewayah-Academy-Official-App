@@ -10035,6 +10035,7 @@
     "pourPrenom": "For {prenom}",
     "retourAccueil": "Back to home",
     "retourFoyer": "Back to the Household",
+    "retourProfil": "Back to {dePrenom}'s profile",
     "reessayer": "Try again",
     "indisponibleTitre": "The questionnaire is not available yet",
     "indisponibleDetail": "The academy has not opened this step yet. You have nothing to do for now: nothing is lost, and you can fill it in as soon as it opens.",

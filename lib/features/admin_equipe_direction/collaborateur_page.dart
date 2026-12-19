@@ -32,6 +32,7 @@ import '../../core/gestion_eleves/port_equipe_direction.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -260,7 +261,9 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
               dossiers: c.ligne.dossiers,
             ),
       listeBureau: true,
-      onRetour: () => context.go(RoutesGestionEleves.equipe),
+      // H19-G (direction S2-13) : la page d'ou l'on vient ; l'equipe
+      // seulement apres un lien direct.
+      onRetour: () => retourBureau(context, repli: RoutesGestionEleves.equipe),
       actions: c != null && modifiable && n > 0
           ? ActionPrincipale(
               key: CollaborateurPage.cleEnregistrer,

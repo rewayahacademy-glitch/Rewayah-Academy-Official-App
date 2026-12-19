@@ -981,7 +981,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.compteSorties,
         builder: (BuildContext context, GoRouterState _) => _CoquilleSecondaire(
           child: AccordSortiesPage(
-            onRetour: () => GoRouter.of(context).go(Routes.compte),
+            onRetour: () => retourBureau(context, repli: Routes.compte),
           ),
         ),
       ),
@@ -1024,6 +1024,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   role: AppRole.student,
                   navigationShell: n,
                   chemin: etat.uri.path,
+                  depuis: etat.uri.queryParameters['depuis'],
                 ),
         branches: <StatefulShellBranch>[
           StatefulShellBranch(
@@ -1054,7 +1055,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                     : Routes.eleve,
                 builder: (BuildContext contexte, GoRouterState _) =>
                     NotificationsPage(
-                      onRetour: () => GoRouter.of(contexte).go(Routes.eleve),
+                      // H19-G : la page d'ou l'on a ouvert la cloche.
+                      onRetour: () =>
+                          retourBureau(contexte, repli: Routes.eleve),
                     ),
               ),
               // SUIVI-ATTENTE : le suivi de l'attente, version simple, de l'eleve
@@ -1133,11 +1136,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         builder: (BuildContext contexte, GoRouterState _) =>
             _CoquilleSecondaire(
               // Ouverte depuis le Compte, le retour y ramene ; sinon l'Accueil.
+              // H19-G : le retour commun (la page fermee ne se rouvre pas).
               child: AideComptePage(
-                onRetour: () {
-                  final GoRouter routeur = GoRouter.of(contexte);
-                  routeur.canPop() ? routeur.pop() : routeur.go(Routes.eleve);
-                },
+                onRetour: () => retourBureau(contexte, repli: Routes.eleve),
               ),
             ),
       ),
@@ -1213,6 +1214,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   role: AppRole.guardian,
                   navigationShell: n,
                   chemin: etat.uri.path,
+                  depuis: etat.uri.queryParameters['depuis'],
                 ),
         branches: <StatefulShellBranch>[
           // Accueil : notifications, choix d'une classe, classe et ses pages.
@@ -1714,6 +1716,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   role: AppRole.teacher,
                   navigationShell: n,
                   chemin: etat.uri.path,
+                  depuis: etat.uri.queryParameters['depuis'],
                 ),
         branches: <StatefulShellBranch>[
           StatefulShellBranch(
@@ -2032,6 +2035,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   role: AppRole.controller,
                   navigationShell: n,
                   chemin: etat.uri.path,
+                  depuis: etat.uri.queryParameters['depuis'],
                 ),
         branches: <StatefulShellBranch>[
           StatefulShellBranch(
@@ -2047,8 +2051,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 path: Routes.controleurNotifications,
                 builder: (BuildContext contexte, GoRouterState _) =>
                     NotificationsPage(
+                      // H19-G : la page d'ou l'on a ouvert la cloche.
                       onRetour: () =>
-                          GoRouter.of(contexte).go(Routes.controleur),
+                          retourBureau(contexte, repli: Routes.controleur),
                     ),
               ),
             ],
@@ -2320,8 +2325,10 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         builder: (BuildContext contexte, GoRouterState _) => _CoquilleAdmin(
           domaine: null,
           notificationsOuvertes: true,
+          // H19-G (direction S2-8) : la page d'ou l'on a ouvert la cloche ;
+          // l'Accueil seulement apres un lien direct.
           child: NotificationsPage(
-            onRetour: () => GoRouter.of(contexte).go(Routes.admin),
+            onRetour: () => retourBureau(contexte, repli: Routes.admin),
           ),
         ),
       ),
@@ -2611,9 +2618,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             cle: 'd_enseignants_page',
             charger: d_enseignants_page.loadLibrary,
             construire: () => d_enseignants_page.EnseignantsPage(
+              // H19-G (S3-1) : le dossier garde son origine dans l'adresse ;
+              // apres un rechargement, son parent reste cette liste.
               ouvrirCandidature: (LigneCandidature ligne) =>
                   GoRouter.of(contexte).push<void>(
-                    Routes.adminPersonnesCandidaturePour(ligne.reference),
+                    Routes.adminPersonnesCandidaturePour(
+                      ligne.reference,
+                      depuisEnseignants: true,
+                    ),
                     extra: ligne.id,
                   ),
             ),
@@ -3888,6 +3900,20 @@ String? proprietaireDeLaPage(String chemin) {
   return null;
 }
 
+/// H19-G (enseignant S3-2, contrat de navigation §3 : « l'onglet allume est
+/// celui d'ou l'on vient ») : la destination qui reste allumee quand la page
+/// [chemin] a ete ouverte depuis un autre onglet ([depuis]) ; `null` : la
+/// regle habituelle (la branche de la page). Mes revenus, rangee sous
+/// Profil, ouverte depuis Aujourd'hui (`?depuis=journee`), garde Aujourd'hui
+/// allume.
+@visibleForTesting
+String? ongletDOrigine(String chemin, String? depuis) {
+  if (chemin == Routes.enseignantRevenus && depuis == Routes.origineJournee) {
+    return Routes.enseignantJournee;
+  }
+  return null;
+}
+
 class _CoquilleSecondaire extends ConsumerWidget {
   const _CoquilleSecondaire({
     required this.child,
@@ -3940,24 +3966,32 @@ class _CoquilleSecondaire extends ConsumerWidget {
       final List<AdminDomaine>? domainesAssocie = domainesDeLAssocie(
         capsAssocie,
       );
-      return AdminShell(
-        domaines: domainesAssocie ?? const <AdminDomaine>[AdminDomaine.equipe],
-        domaineActif: null,
-        onAller: aller,
-        onCompte: () => aller(Routes.compte),
-        onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-        onRetour: () => aller(Routes.racinePour(AppRole.associe)),
-        sousLiens: domainesAssocie != null
-            ? sousLiensDeLAssocie(capsAssocie!, sousLiensAdmin())
-            : <AdminDomaine, List<SousLien>>{
-                AdminDomaine.equipe: <SousLien>[
-                  (
-                    libelle: t.admin.candidatures.titre,
-                    chemin: Routes.adminPersonnesCandidatures,
-                  ),
-                ],
-              },
-        child: child,
+      final String racineAssocie = Routes.racinePour(AppRole.associe);
+      return _RetourDeCoquille(
+        aLaRacine: false,
+        repli: racineAssocie,
+        child: AdminShell(
+          domaines:
+              domainesAssocie ?? const <AdminDomaine>[AdminDomaine.equipe],
+          domaineActif: null,
+          onAller: aller,
+          // H19-G (enseignant S2-6) : « Mon compte » s'empile.
+          onCompte: () => _empiler(context, Routes.compte),
+          onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
+          // H19-G : le retour commun (la page fermee ne se rouvre pas).
+          onRetour: () => retourBureau(context, repli: racineAssocie),
+          sousLiens: domainesAssocie != null
+              ? sousLiensDeLAssocie(capsAssocie!, sousLiensAdmin())
+              : <AdminDomaine, List<SousLien>>{
+                  AdminDomaine.equipe: <SousLien>[
+                    (
+                      libelle: t.admin.candidatures.titre,
+                      chemin: Routes.adminPersonnesCandidatures,
+                    ),
+                  ],
+                },
+          child: child,
+        ),
       );
     }
     // H5-H6 (17/12/2026, STU-3) : une page commune (le Compte, la recherche)
@@ -3971,54 +4005,59 @@ class _CoquilleSecondaire extends ConsumerWidget {
       final String? premiere = premierePageBureau(capsBureau);
       return MarqueContexte(
         espace: EspaceTravail.bureau,
-        child: AdminShell(
-          domaines: domainesDuBureau(capsBureau),
-          domaineActif: null,
-          onAller: aller,
-          onCompte: () => aller(Routes.compte),
-          onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-          onRetour: () => retourBureau(context, repli: premiere),
-          sousLiens: sousLiensDuBureau(capsBureau, sousLiensAdmin()),
-          cheminCourant: adresseRouteurSur(context)?.toString(),
-          entreeEspace: entreeMonEspace(effectif),
-          contexte: libelleEspace(EspaceTravail.bureau),
-          child: child,
+        child: _RetourDeCoquille(
+          aLaRacine: false,
+          repli: premiere,
+          child: AdminShell(
+            domaines: domainesDuBureau(capsBureau),
+            domaineActif: null,
+            onAller: aller,
+            // H19-G (enseignant S2-6) : « Mon compte » s'empile.
+            onCompte: () => _empiler(context, Routes.compte),
+            onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
+            onRetour: () => retourBureau(context, repli: premiere),
+            sousLiens: sousLiensDuBureau(capsBureau, sousLiensAdmin()),
+            cheminCourant: adresseRouteurSur(context)?.toString(),
+            entreeEspace: entreeMonEspace(effectif),
+            contexte: libelleEspace(EspaceTravail.bureau),
+            child: child,
+          ),
         ),
       );
     }
     if (effectif == AppRole.admin) {
-      return AdminShell(
-        onRechercheMetier:
-            (ref
-                    .watch(
-                      rechercheServieProvider(EspaceRecherche.administration),
-                    )
-                    .value ??
-                false)
-            ? () => aller(Routes.recherche)
-            : null,
-        domaines: domainesAdmin(voitDirection: session.peutVoirDirection),
-        domaineActif: null,
-        onAller: aller,
-        onCompte: () => aller(Routes.compte),
-        // P1 : la deconnexion dans le menu du compte, en haut a droite.
-        onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-        // BUREAU-NAV : une page du compte empilee se retire ; sinon l'Accueil.
-        onRetour: () {
-          final GoRouter routeur = GoRouter.of(context);
-          if (routeur.canPop()) {
-            routeur.pop();
-          } else {
-            aller(Routes.admin);
-          }
-        },
-        // COM-F : la cloche et Le Studio, comme sur toute page admin. Le
-        // Studio n'est montre que s'il a un serveur (PORTS-DIRECTION).
-        onNotifications: () => aller(Routes.adminNotifications),
-        onStudio: ref.watch(studioOuvertProvider)
-            ? () => aller(Routes.adminStudio)
-            : null,
-        child: child,
+      return _RetourDeCoquille(
+        aLaRacine: false,
+        repli: Routes.admin,
+        child: AdminShell(
+          onRechercheMetier:
+              (ref
+                      .watch(
+                        rechercheServieProvider(EspaceRecherche.administration),
+                      )
+                      .value ??
+                  false)
+              ? () => _empiler(context, Routes.recherche)
+              : null,
+          domaines: domainesAdmin(voitDirection: session.peutVoirDirection),
+          domaineActif: null,
+          onAller: aller,
+          // H19-G (enseignant S2-6) : « Mon compte » s'empile.
+          onCompte: () => _empiler(context, Routes.compte),
+          // P1 : la deconnexion dans le menu du compte, en haut a droite.
+          onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
+          // BUREAU-NAV : une page du compte empilee se retire ; sinon l'Accueil.
+          // H19-G : par le retour commun (la page fermee ne se rouvre pas).
+          onRetour: () => retourBureau(context, repli: Routes.admin),
+          // COM-F : la cloche et Le Studio, comme sur toute page admin. Le
+          // Studio n'est montre que s'il a un serveur (PORTS-DIRECTION).
+          // H19-G (direction S2-8) : la page des notifications s'empile.
+          onNotifications: () => _empiler(context, Routes.adminNotifications),
+          onStudio: ref.watch(studioOuvertProvider)
+              ? () => aller(Routes.adminStudio)
+              : null,
+          child: child,
+        ),
       );
     }
 
@@ -4097,26 +4136,32 @@ class _CoquilleSecondaire extends ConsumerWidget {
     final bool rechercheServie =
         espaceRecherche != null &&
         (ref.watch(rechercheServieProvider(espaceRecherche)).value ?? false);
-    return RaccourciRecherche(
-      actif: rechercheServie && avecRaccourciRecherche,
-      child: NavShell(
-        destinations: destinations,
-        indexActif: actif == -1 ? null : actif,
-        onAller: aller,
-        secondaires: secondairesPour(role: effectif),
-        onAllerSecondaire: aller,
-        // Rail a libelles hors tuteur, comme avant le chantier Tuteur V1.
-        libellesDansLeRail: espaceEleve || effectif != AppRole.guardian,
-        // NAV-REFONTE etape 3 : le menu du Compte (Compte, theme, sortie) vit
-        // au pied du panneau, a partir de 600 ; il quitte l'en-tete (P1).
-        onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-        // V1-EQUIPE-INVITER-EXISTANT : « Bureau de la direction », seulement
-        // pour une personne dont une capacite ouvre une page.
-        entreeEspace: entreeBureauDeLaDirection(capsBureau),
-        // H5-H6 (STU-3) : le contexte ecrit sous le nom, quand la personne en a
-        // plusieurs.
-        contexte: contexteEcrit(ref),
-        child: child,
+    // H19-G (enseignant S2-7) : les pages hors des onglets (le Compte, une
+    // page d'une seance, la recherche) ont le meme retour que la coquille du
+    // role : la touche retour du systeme et le glissement depuis le bord.
+    return _RetourDeCoquille(
+      aLaRacine: false,
+      child: RaccourciRecherche(
+        actif: rechercheServie && avecRaccourciRecherche,
+        child: NavShell(
+          destinations: destinations,
+          indexActif: actif == -1 ? null : actif,
+          onAller: aller,
+          secondaires: secondairesPour(role: effectif),
+          onAllerSecondaire: aller,
+          // Rail a libelles hors tuteur, comme avant le chantier Tuteur V1.
+          libellesDansLeRail: espaceEleve || effectif != AppRole.guardian,
+          // NAV-REFONTE etape 3 : le menu du Compte (Compte, theme, sortie) vit
+          // au pied du panneau, a partir de 600 ; il quitte l'en-tete (P1).
+          onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
+          // V1-EQUIPE-INVITER-EXISTANT : « Bureau de la direction », seulement
+          // pour une personne dont une capacite ouvre une page.
+          entreeEspace: entreeBureauDeLaDirection(capsBureau),
+          // H5-H6 (STU-3) : le contexte ecrit sous le nom, quand la personne en a
+          // plusieurs.
+          contexte: contexteEcrit(ref),
+          child: child,
+        ),
       ),
     );
   }
@@ -4128,6 +4173,7 @@ class _CoquilleNavigation extends ConsumerWidget {
     required this.role,
     required this.navigationShell,
     required this.chemin,
+    this.depuis,
   });
 
   /// Le role dont cette coquille tient les destinations.
@@ -4138,6 +4184,21 @@ class _CoquilleNavigation extends ConsumerWidget {
 
   /// Le chemin courant : il dit si l'ecran est une tache focalisee.
   final String chemin;
+
+  /// L'origine portee par l'adresse (`?depuis=`), qui peut garder allume
+  /// l'onglet d'ou la page a ete ouverte ([ongletDOrigine]).
+  final String? depuis;
+
+  /// Le rang, dans [destinations], de l'onglet d'origine ([ongletDOrigine]) ;
+  /// `null` : aucun.
+  int? _indexDOrigine(List<Destination> destinations) {
+    final String? origine = ongletDOrigine(chemin, depuis);
+    if (origine == null) return null;
+    final int rang = destinations.indexWhere(
+      (Destination d) => d.chemin == origine,
+    );
+    return rang == -1 ? null : rang;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -4219,13 +4280,15 @@ class _CoquilleNavigation extends ConsumerWidget {
                 completes: destinations,
                 // ONGLETS-FAMILLE : la branche cachee du Foyer (rang apres la
                 // liste) allume le Compte, ou elle est rangee.
-                indexComplet: navigationShell.currentIndex < destinations.length
-                    ? navigationShell.currentIndex
-                    : role == AppRole.guardian
-                    ? destinations.indexWhere(
-                        (Destination d) => d.chemin == Routes.tuteurCompte,
-                      )
-                    : null,
+                indexComplet:
+                    _indexDOrigine(destinations) ??
+                    (navigationShell.currentIndex < destinations.length
+                        ? navigationShell.currentIndex
+                        : role == AppRole.guardian
+                        ? destinations.indexWhere(
+                            (Destination d) => d.chemin == Routes.tuteurCompte,
+                          )
+                        : null),
               ),
         masquerBarreBasse:
             Routes.estConversationOuverte(chemin) ||
@@ -4309,78 +4372,17 @@ class _CoquilleNavigation extends ConsumerWidget {
     );
 
     // NAV-FAMILLE-ENSEIGNANT (contrat de navigation §4, 11/12/2026) : le
-    // tuteur et l'enseignant ont le retour du bureau ([retourBureau]). La
-    // touche retour du systeme ferme d'abord ce qui est empile (une feuille,
-    // une page : le routeur s'en charge) ; sinon le parent logique, et
-    // l'Accueil du role a la racine d'un onglet ; a l'Accueil, rien.
-    // Glisser du doigt depuis le bord de debut (a droite en arabe ; la PWA
-    // n'a pas le geste du systeme) fait la meme chose que la fleche. Le
-    // geste est lu sans entrer dans l'arene des gestes : un carrousel ou une
-    // liste horizontale garde le sien, et s'il a defile, ce n'etait pas un
-    // retour.
+    // retour du bureau ([retourBureau]) ; la touche retour du systeme ferme
+    // d'abord ce qui est empile, sinon le parent logique, et l'Accueil du
+    // role a la racine d'un onglet ; a l'Accueil, rien. Glisser du doigt
+    // depuis le bord de debut fait la meme chose que la fleche.
+    // H19-G (famille S2-01 et S2-16, enseignant S2-7) : pour tous les roles,
+    // l'eleve compris, et le geste du bord appelle la fleche de la page
+    // affichee ([FlecheDePage]) : exactement ce qu'elle fait.
     final String? accueilDuRole = ContexteFilAriane.de(context)?.accueil.chemin;
-    Widget avecRetour(Widget enfant) {
-      if ((role != AppRole.guardian && role != AppRole.teacher) ||
-          accueilDuRole == null) {
-        return enfant;
-      }
-      PointerDownEvent? depart;
-      bool defile = false;
-      return BackButtonListener(
-        onBackButtonPressed: () async {
-          // Une boite posee au-dessus de la coquille (la fiche d'un eleve
-          // sur ordinateur) se ferme d'abord, pas la page dessous.
-          if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
-            return Navigator.of(context).maybePop();
-          }
-          final GoRouter? routeur = GoRouter.maybeOf(context);
-          if (routeur == null || routeur.canPop()) return false;
-          if (chemin == accueilDuRole) return false;
-          retourBureau(context);
-          return true;
-        },
-        child: NotificationListener<ScrollUpdateNotification>(
-          onNotification: (ScrollUpdateNotification n) {
-            if (n.metrics.axis == Axis.horizontal && n.dragDetails != null) {
-              defile = true;
-            }
-            return false;
-          },
-          child: Listener(
-            key: cleBordRetour,
-            onPointerDown: (PointerDownEvent e) {
-              final bool rtl = Directionality.of(context) == TextDirection.rtl;
-              final double largeur = MediaQuery.sizeOf(context).width;
-              final bool auBord = rtl
-                  ? e.position.dx >= largeur - AppSpacing.xl
-                  : e.position.dx <= AppSpacing.xl;
-              depart = e.kind == PointerDeviceKind.touch && auBord ? e : null;
-              defile = false;
-            },
-            onPointerCancel: (PointerCancelEvent _) => depart = null,
-            onPointerUp: (PointerUpEvent e) {
-              final PointerDownEvent? d = depart;
-              depart = null;
-              if (d == null || defile) return;
-              final double sens =
-                  Directionality.of(context) == TextDirection.rtl ? -1 : 1;
-              final Offset trajet = e.position - d.position;
-              final double avance = trajet.dx * sens;
-              final int ms = (e.timeStamp - d.timeStamp).inMilliseconds;
-              final bool rapide =
-                  ms > 0 && avance * 1000 / ms > _vitesseBordRetour;
-              if (avance > 0 &&
-                  avance > 2 * trajet.dy.abs() &&
-                  (avance >= AppSpacing.respiration ||
-                      (rapide && avance >= AppSpacing.xxxl))) {
-                retourBureau(context);
-              }
-            },
-            child: enfant,
-          ),
-        ),
-      );
-    }
+    Widget avecRetour(Widget enfant) => accueilDuRole == null
+        ? enfant
+        : _RetourDeCoquille(aLaRacine: chemin == accueilDuRole, child: enfant);
 
     // RECH-D5 : une seule loupe par coque, quel que soit le role, rendue
     // seulement si un domaine de recherche est servi a l'espace de la
@@ -4433,7 +4435,7 @@ class _CoquilleNavigation extends ConsumerWidget {
       return RaccourciRecherche(
         actif: rechercheServie,
         child: role == AppRole.controller
-            ? GardeControle(child: EnteteEspaces(child: avecCloche))
+            ? GardeControle(child: EnteteEspaces(child: avecRetour(avecCloche)))
             // H5-H6 (STU-3) : la coquille de l'enseignant ou du comptable pose
             // son contexte ; une page commune s'ouvre ensuite dans celle-ci.
             : MarqueContexte(
@@ -4472,12 +4474,132 @@ class _CoquilleNavigation extends ConsumerWidget {
 }
 
 /// Ce qui lit le glissement du doigt depuis le bord de debut, qui vaut la
-/// fleche retour (tuteur, enseignant), pour les tests.
+/// fleche retour (tous les roles), pour les tests.
 const Key cleBordRetour = ValueKey<String>('coquille-bord-retour');
+
+/// H19-G (contrat de navigation §5 ; enseignant S2-6, direction S2-9) :
+/// « Mon compte » et la loupe de l'en-tete descendent d'un niveau : ils
+/// s'empilent, et le retour rend la page d'ou on les a ouverts. La page deja
+/// ouverte ne s'empile pas sur elle-meme.
+void _empiler(BuildContext context, String chemin) {
+  final GoRouter routeur = GoRouter.of(context);
+  if (cheminAffiche(routeur) == chemin) return;
+  unawaited(routeur.push<void>(chemin));
+}
 
 /// Vitesse (px/s) au-dela de laquelle un glissement depuis le bord revient,
 /// comme le geste d'une feuille.
 const double _vitesseBordRetour = 700;
+
+/// H19-G (contrat de navigation §4, 19/12/2026) : le retour de toute
+/// coquille (la famille, l'eleve, l'enseignant, le controleur, la direction,
+/// le bureau d'un collaborateur, les pages communes), une seule fois.
+///
+/// - La touche retour du systeme ferme d'abord la boite posee au-dessus,
+///   puis laisse le routeur retirer la page empilee ; sinon (lien direct,
+///   rechargement, onglet) la fleche de la page affichee, ou le parent
+///   logique ; a la racine du role, rien (le telephone quitte).
+/// - Glisser du doigt depuis le bord de debut (a droite en arabe ; la PWA
+///   n'a pas le geste du systeme) fait exactement ce que fait la fleche de
+///   la page affichee ([FlecheDePage]) ; sans fleche, le retour commun, sauf
+///   a la racine. Le geste est lu sans entrer dans l'arene des gestes : un
+///   carrousel ou une liste horizontale garde le sien, et s'il a defile, ce
+///   n'etait pas un retour.
+class _RetourDeCoquille extends StatefulWidget {
+  const _RetourDeCoquille({
+    required this.aLaRacine,
+    required this.child,
+    this.repli,
+  });
+
+  /// La page est la racine du role (l'Accueil, la premiere page d'un
+  /// bureau) : aucun retour.
+  final bool aLaRacine;
+
+  /// Le parent que la coquille connait mieux que l'arbre des adresses.
+  final String? repli;
+
+  final Widget child;
+
+  @override
+  State<_RetourDeCoquille> createState() => _RetourDeCoquilleState();
+}
+
+class _RetourDeCoquilleState extends State<_RetourDeCoquille> {
+  PointerDownEvent? _depart;
+  bool _defile = false;
+
+  /// Le geste du bord : la fleche de la page affichee, sinon le retour
+  /// commun hors de la racine.
+  void _reculer() {
+    final VoidCallback? fleche = FlecheDePage.affichee();
+    if (fleche != null) {
+      fleche();
+      return;
+    }
+    if (widget.aLaRacine) return;
+    retourBureau(context, repli: widget.repli);
+  }
+
+  Future<bool> _toucheRetour() async {
+    // Une boite posee au-dessus de la coquille (la fiche d'un eleve sur
+    // ordinateur) se ferme d'abord, pas la page dessous.
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
+      return Navigator.of(context).maybePop();
+    }
+    final GoRouter? routeur = GoRouter.maybeOf(context);
+    // Une page empilee : le routeur la retire (ses `PopScope` decident).
+    if (routeur == null || routeur.canPop()) return false;
+    if (widget.aLaRacine) return false;
+    _reculer();
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) => BackButtonListener(
+    onBackButtonPressed: _toucheRetour,
+    child: NotificationListener<ScrollUpdateNotification>(
+      onNotification: (ScrollUpdateNotification n) {
+        if (n.metrics.axis == Axis.horizontal && n.dragDetails != null) {
+          _defile = true;
+        }
+        return false;
+      },
+      child: Listener(
+        key: cleBordRetour,
+        onPointerDown: (PointerDownEvent e) {
+          final bool rtl = Directionality.of(context) == TextDirection.rtl;
+          final double largeur = MediaQuery.sizeOf(context).width;
+          final bool auBord = rtl
+              ? e.position.dx >= largeur - AppSpacing.xl
+              : e.position.dx <= AppSpacing.xl;
+          _depart = e.kind == PointerDeviceKind.touch && auBord ? e : null;
+          _defile = false;
+        },
+        onPointerCancel: (PointerCancelEvent _) => _depart = null,
+        onPointerUp: (PointerUpEvent e) {
+          final PointerDownEvent? d = _depart;
+          _depart = null;
+          if (d == null || _defile) return;
+          final double sens = Directionality.of(context) == TextDirection.rtl
+              ? -1
+              : 1;
+          final Offset trajet = e.position - d.position;
+          final double avance = trajet.dx * sens;
+          final int ms = (e.timeStamp - d.timeStamp).inMilliseconds;
+          final bool rapide = ms > 0 && avance * 1000 / ms > _vitesseBordRetour;
+          if (avance > 0 &&
+              avance > 2 * trajet.dy.abs() &&
+              (avance >= AppSpacing.respiration ||
+                  (rapide && avance >= AppSpacing.xxxl))) {
+            _reculer();
+          }
+        },
+        child: widget.child,
+      ),
+    ),
+  );
+}
 
 /// Les actions d'en-tete du Studio (revue COM-R, R-05), posees par la route
 /// comme celles de l'`AdminShell` : a partir de 600, la bascule clair /
@@ -4649,20 +4771,15 @@ class _CoquilleAdmin extends ConsumerWidget {
     // pages decident) ; seulement quand rien ne s'est ferme (bas de la pile :
     // lien direct, rechargement, onglet), le parent logique au lieu de
     // quitter. Sur l'Accueil, rien ne change (au telephone, on quitte).
-    return BackButtonListener(
-      onBackButtonPressed: () async {
-        if (aLaRacine) return false;
-        if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
-        if (await Navigator.of(context).maybePop()) return true;
-        if (!context.mounted) return true;
-        retourBureau(context);
-        return true;
-      },
+    // H19-G : le meme retour que toute coquille ([_RetourDeCoquille]) : la
+    // touche retour du systeme et le glissement depuis le bord.
+    return _RetourDeCoquille(
+      aLaRacine: aLaRacine,
       child: RaccourciRecherche(
         actif: rechercheServie && !restreint,
         child: AdminShell(
           onRechercheMetier: rechercheServie && !restreint
-              ? () => aller(Routes.recherche)
+              ? () => _empiler(context, Routes.recherche)
               : null,
           domaines: bureauExterne
               ? domainesDuBureau(capacites)
@@ -4687,7 +4804,7 @@ class _CoquilleAdmin extends ConsumerWidget {
                   d: compteurs!.pourSousLien(cle)!,
           },
           onAller: aller,
-          onCompte: () => aller(Routes.compte),
+          onCompte: () => _empiler(context, Routes.compte),
           // P1 : la deconnexion dans le menu du compte, en haut a droite.
           onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
           // BUREAU-NAV (contrat de navigation, §4 et §5) : le retour ramene

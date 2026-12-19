@@ -128,40 +128,17 @@ class FicheGroupePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Pas de titre d'ecran (CL-4.4b) : comme chez l'eleve, le nom de la
-    // Classe EST le titre, porte par `IdentiteGroupe`. Le chemin de sortie,
-    // visible et en haut, au bord de debut : cet ecran n'a pas de barre de
-    // navigation pour le porter.
+    // Classe EST le titre, porte par `IdentiteGroupe`. H19-G (enseignant
+    // S2-9) : la fleche d'en-tete, comme toute page ; elle recule d'un pas
+    // (Aujourd'hui ou Classes, d'ou la fiche a ete ouverte), et sans page
+    // d'avant (rechargement, sortie de la salle), « Classes », a qui la fiche
+    // appartient.
     return PageShell(
-      entete: const SortieEspaceClasse(),
+      onRetour: () => retourBureau(context, repli: Routes.enseignantClasses),
       child: _Corps(
         groupeId: groupeId,
         onPreparer: onPreparer,
         onOuvrirEleve: onOuvrirEleve,
-      ),
-    );
-  }
-}
-
-/// Le retour vers la Journee, au bord de debut (contrat B). La revue de la
-/// Classe le reprend tel quel (EN-RC).
-class SortieEspaceClasse extends StatelessWidget {
-  /// Cree le retour.
-  const SortieEspaceClasse({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return _EnDebut(
-      child: ActionPrincipale(
-        // Libelle neutre : la fiche s'ouvre depuis Mes classes comme depuis
-        // Aujourd'hui, et le retour ramene la ou l'on etait (R1).
-        libelle: t.commun.retour,
-        niveau: NiveauAction.tertiaire,
-        pleineLargeur: false,
-        // `pop` quand la pile le permet ; sinon `go` vers la Journee : la
-        // fiche peut avoir ete ouverte par une adresse, et une sortie qui ne
-        // fonctionne que sur une pile existante laisserait l'enseignant
-        // enferme.
-        onPress: () => retourBureau(context, repli: Routes.enseignantJournee),
       ),
     );
   }
@@ -547,25 +524,6 @@ class _Rangee extends StatelessWidget {
           Expanded(child: fin),
         ],
       ),
-    );
-  }
-}
-
-/// Pose une action au bord de debut, a sa largeur naturelle.
-///
-/// `IntrinsicWidth` : sans lui, `ActionPrincipale` s'etirerait sur toute la
-/// largeur et centrerait son libelle. Borne par la largeur disponible, le
-/// libelle passe a la ligne a 200 % au lieu de deborder.
-class _EnDebut extends StatelessWidget {
-  const _EnDebut({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: IntrinsicWidth(child: child),
     );
   }
 }

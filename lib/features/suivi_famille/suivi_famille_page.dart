@@ -28,6 +28,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/offres/port_frise_demande.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
@@ -107,15 +108,10 @@ class SuiviDemandesEntree extends ConsumerWidget {
       : const SuiviFamillePage();
 }
 
-void _retour(BuildContext context, String repli) {
-  final GoRouter? routeur = GoRouter.maybeOf(context);
-  if (routeur == null) return;
-  if (routeur.canPop()) {
-    routeur.pop();
-  } else {
-    routeur.go(repli);
-  }
-}
+// H19-G (famille S2-03) : le retour commun ; la page fermee ne se rouvre
+// pas par le retour du navigateur.
+void _retour(BuildContext context, String repli) =>
+    retourBureau(context, repli: repli);
 
 /// Le bloc asynchrone commun a la liste et au detail.
 Widget _bloc({
