@@ -22,8 +22,9 @@ const REPLIQUES: Replique[] = [
   { debut: 4.3, fin: 6.9, texte: "Pour les enfants et pour les adultes." },
   { debut: T.lecture + 0.5, fin: T.lecture + 5.3, texte: "Trois fois par semaine, votre enfant retrouve la même petite classe et le même enseignant." },
   { debut: T.pere + 0.5, fin: T.pere + 3.3, texte: "Petit à petit, il apprend à lire le Coran seul." },
-  { debut: T.progres + 0.8, fin: T.progres + 3.1, texte: "Et vous, vous le voyez progresser." },
 ];
+// Sur les écrans du téléphone, le sous-titre monte au-dessus de l'appareil pour ne pas le couvrir.
+const HAUT: Replique[] = [{ debut: T.progres + 0.8, fin: T.progres + 3.1, texte: "Et vous, vous le voyez progresser." }];
 
 export const LaSelle: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "#16161E" }}>
@@ -46,6 +47,7 @@ export const LaSelle: React.FC = () => (
       <Fin />
     </Sequence>
     <SousTitres repliques={REPLIQUES} revelation="phrase" />
+    <SousTitres repliques={HAUT} hauteur={0.15} taille={46} revelation="phrase" />
     <Son fichier="parc.wav" a={0} duree={T.lecture} volume={0.5} fondu={0.5} />
     <Son fichier="maison.wav" a={T.lecture} duree={T.fin - T.lecture} volume={0.35} fondu={0.6} />
     <Son fichier="page.wav" a={T.lecture + 1.2} volume={0.6} />
