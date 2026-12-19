@@ -12,11 +12,11 @@ Une vidéo porte **une** idée, deux au plus. Ce sont des valeurs, pas des figur
 | :--- | :--- |
 | **La famille** | Le parent reste le pilier : il sait où en est son enfant sans courir après personne. |
 | **L'autonomie** | Un jour, l'enfant tient seul : il lit seul, il se lève seul pour apprendre. |
-| **Les repères** | Dans un monde qui va vite et pousse ailleurs, l'enfant garde des repères solides et sait qui il est. |
-| **La proximité à distance** | Où que soit le parent, au travail ou en voyage, il sait que l'enfant apprend comme il faut. |
+| **L'ancrage** | Loin des terres d'islam, l'enfant grandit ancré dans les valeurs islamiques authentiques, où qu'il vive. |
+| **La proximité à distance** | Où que soit le parent, il peut entrer dans la classe de son enfant en direct, depuis son téléphone, et tout gérer depuis son propre espace. Il n'a pas besoin d'être assis à côté. |
 | **La régularité** | La même classe, le même enseignant, trois fois par semaine. |
 
-**Un choix que j'ai fait sur les repères** : les vidéos disent ce que l'enfant gagne (des repères, une identité tranquille), jamais contre qui. Une publicité qui attaque « l'Occident » serait refusée par Meta et TikTok, et elle ferait fuir les familles qu'on veut toucher. La valeur passe quand même : par le calme de l'enfant au milieu du bruit.
+**L'ancrage** (directeur, 19/12) : aider ces familles, qui vivent loin des terres d'islam, à ancrer chez leurs enfants les valeurs islamiques authentiques. Les vidéos le disent en positif : ce que l'enfant reçoit et garde, où qu'il vive.
 
 **Praxis** n'est plus forcé dans chaque plan. Il signe la fin de chaque vidéo, sur le seuil de la porte : c'est cette fin, toujours la même, qui fait reconnaître la marque.
 
@@ -63,45 +63,41 @@ Une vidéo porte **une** idée, deux au plus. Ce sont des valeurs, pas des figur
 
 ## V2 « Où que vous soyez » (proximité, 25 secondes)
 
-**L'idée.** Le moment que le parent paie : être loin, et savoir quand même que son enfant était en classe. Ce que l'application montre vraiment au parent : la dernière séance de son enfant, sa date, sa durée et sa présence confirmée. Je ne promets pas d'alerte en direct, parce que l'application n'en envoie pas pour cela aujourd'hui.
+**L'idée.** Le moment que le parent paie : être loin, au travail ou en voyage, ouvrir son téléphone et **entrer dans la classe de son enfant, en direct**. Ce que l'application fait vraiment : le parent entre dans la salle sans micro ni caméra, il regarde sans déranger ; et depuis son propre espace, il suit l'étape de son enfant, ses séances passées, il choisit la classe et paie.
 
 | # | Durée | Ce qu'on voit | Ce qu'on entend (votre voix) | Sons |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | 0-4 s | Le soir, au bout d'un couloir d'hôpital, une infirmière voilée, fatiguée, en pause, regarde son téléphone et souffle de soulagement. | « Rewayah Academy. Vous n'êtes pas à la maison. » | bip lointain d'un appareil, couloir calme |
-| 2 | 4-8 s | Gros plan sur le téléphone (fait ici) : la dernière séance de l'enfant, présence confirmée. | « Et pourtant, vous savez qu'il était en classe. » | clic léger |
-| 3 | 8-14 s | Trois parents, trois lieux, deux secondes chacun : un père sur un chantier au petit matin, gilet orange ; une mère dans un aéroport, valise à la main ; un père chauffeur de taxi à l'arrêt, la nuit. Chacun jette un œil à son téléphone. | « Au travail, en voyage, à l'autre bout du monde. » | chantier, annonce d'aéroport sans paroles claires, clignotant |
-| 4 | 14-21 s | À la maison, l'enfant, de dos, seul devant la tablette, la classe à l'écran (fait ici). Un tapis de prière plié sur le dossier d'une chaise. | « La même classe, le même enseignant, trois fois par semaine. Vous n'avez pas besoin d'être assis à côté. » | voix lointaines de la classe, sans paroles claires |
+| 1 | 0-4 s | Le soir, au bout d'un couloir d'hôpital, une infirmière voilée, en pause, ouvre son téléphone. Son visage fatigué s'éclaire. | « Rewayah Academy. Vous êtes au travail. » | bip lointain d'un appareil, couloir calme |
+| 2 | 4-10 s | Gros plan sur son téléphone (fait ici, à partir de la vraie salle) : la petite classe en direct, l'enseignant, et son enfant qui lit. | « Et vous êtes quand même dans sa classe. En direct, sans micro, sans caméra, sans le déranger. » | voix lointaine de la classe, sans paroles claires |
+| 3 | 10-15 s | Deux autres parents, deux lieux, deux secondes et demie chacun : un père sur un chantier au petit matin, gilet orange ; une mère dans un aéroport, valise à la main. Chacun regarde son téléphone et sourit. | « Au travail, en voyage, à l'autre bout du monde. » | chantier, annonce d'aéroport sans paroles claires |
+| 4 | 15-21 s | Le téléphone (fait ici) : l'espace du parent, l'étape de l'enfant, ses séances, sa classe. | « Son étape, ses séances, sa classe : tout se gère depuis votre espace. Vous n'avez pas besoin d'être assis à côté. » | clics légers |
 | 5 | 21-25 s | La fin commune. | « Rewayah Academy. Découvrez les classes. » | porte de bois |
 
-**Repère islamique** : le tapis de prière plié du plan 4.
+**Repère islamique** : un tapis de prière plié, posé sur le banc du couloir à côté de l'infirmière (plan 1).
 
 **Plan 1, l'infirmière**
-> Vertical 9:16, cinematic, realistic, night in a quiet hospital corridor. At the far end, a nurse in her thirties wearing a modest hijab and blue scrubs leans against the wall on her break. She looks at her phone, and her tired face relaxes; she exhales with relief and smiles slightly. The phone screen faces away from the camera. Cool fluorescent light with a warm window glow, medium shot, slow push-in, 35mm film look. No readable signs, no text, no music.
+> Vertical 9:16, cinematic, realistic, night in a quiet hospital corridor. A nurse in her thirties wearing a modest hijab and blue scrubs sits on a bench on her break, a small folded prayer mat beside her. She opens her phone and her tired face lights up with a soft, moved smile, as if she sees someone she loves. The phone screen faces away from the camera. Cool fluorescent light with a warm window glow, medium shot, slow push-in, 35mm film look. No readable signs, no text, no music.
 
 **Plan 3a, le chantier**
-> Vertical 9:16, cinematic, realistic, dawn on a construction site in a European city. A man in his forties with a short beard, wearing a hi-vis orange vest and a helmet, takes a short pause, glances at his phone, and nods quietly to himself. The phone screen faces away from the camera. Cold blue morning light, cranes in the background, medium close-up, 35mm film look. No text, no music.
+> Vertical 9:16, cinematic, realistic, dawn on a construction site in a European city. A man in his forties with a short beard, wearing a hi-vis orange vest and a helmet, takes a short pause, looks at his phone held close, and smiles quietly. The phone screen faces away from the camera. Cold blue morning light, cranes in the background, medium close-up, 35mm film look. No text, no music.
 
 **Plan 3b, l'aéroport**
-> Vertical 9:16, cinematic, realistic, an airport departure hall at night. A woman in her thirties wearing a modest hijab and a long coat, rolling a suitcase, stops near a large window with planes outside, checks her phone and smiles softly. The phone screen faces away from the camera. Reflections on the glass, medium shot, 35mm film look. No readable signs, no text, no music.
+> Vertical 9:16, cinematic, realistic, an airport departure hall at night. A woman in her thirties wearing a modest hijab and a long coat, rolling a suitcase, stops near a large window with planes outside, looks at her phone and smiles tenderly. The phone screen faces away from the camera. Reflections on the glass, medium shot, 35mm film look. No readable signs, no text, no music.
 
-**Plan 3c, le taxi**
-> Vertical 9:16, cinematic, realistic, night inside a parked taxi in a city. A man in his fifties with a grey beard sits at the wheel and looks at his phone, lit by the dashboard and the street lights; he smiles with quiet relief. The phone screen faces away from the camera. Rain drops on the windshield, bokeh city lights, close-up, 35mm film look. No text, no music.
-
-**Plan 4, l'enfant à la maison**
-> Vertical 9:16, cinematic, realistic, late afternoon in a tidy family living room. A child of about nine, seen only from behind, sits alone at a table in front of a tablet standing upright; the screen shows a soft glow with no readable interface. On the back of a nearby chair hangs a folded prayer mat. Warm window light, calm, still camera, 35mm film look. No text, no music.
+**Plans 2 et 4** : rien à générer, je fabrique les écrans du téléphone ici.
 
 ---
 
-## V3 « Le calme » (repères, 25 secondes)
+## V3 « Le calme » (ancrage, 25 secondes)
 
-**L'idée.** Le motif cassé, à nous : tout bouge autour, une seule personne reste nette et calme. Elle sait où elle se tient.
+**L'idée.** Ces enfants grandissent loin des terres d'islam. Le motif cassé, à nous : tout bouge autour d'eux, une seule personne reste nette et calme, ancrée.
 
 | # | Durée | Ce qu'on voit | Ce qu'on entend (votre voix) | Sons |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | 0-5 s | Une grande gare en accéléré : la foule devient des traînées de lumière, les écrans clignotent. Au milieu, nette et immobile, une adolescente voilée assise sur un banc, un petit Coran fermé sur les genoux, les mains posées dessus. | « Rewayah Academy. Autour d'eux, tout va vite. » | rumeur de foule accélérée, puis presque rien autour d'elle |
-| 2 | 5-10 s | Une rue commerçante en accéléré, la nuit, vitrines et écrans. Un adolescent marche au ralenti, seul net dans le flot, le regard tranquille. | « Les modes passent, les écrans changent. » | rue en accéléré, pas lents de l'adolescent |
-| 3 | 10-18 s | À la maison, le soir, l'adolescente devant l'ordinateur, la classe à l'écran (fait ici). Elle lit, posée. | « Trois fois par semaine, la même classe leur donne des repères qui ne bougent pas. » | maison calme, voix lointaine de la classe, sans paroles claires |
-| 4 | 18-21 s | Gros plan : une main tourne la page d'un cahier d'exercices. | « Des repères qui restent. » | page tournée |
+| 1 | 0-5 s | Une grande gare en accéléré : la foule devient des traînées de lumière, les écrans clignotent. Au milieu, nette et immobile, une adolescente voilée assise sur un banc, un petit Coran fermé sur les genoux, les mains posées dessus. | « Rewayah Academy. Ils grandissent loin des terres d'islam. » | rumeur de foule accélérée, puis presque rien autour d'elle |
+| 2 | 5-10 s | Une rue commerçante en accéléré, la nuit, vitrines et écrans. Un adolescent marche au ralenti, seul net dans le flot, le regard tranquille. | « Autour d'eux, tout va vite. » | rue en accéléré, pas lents de l'adolescent |
+| 3 | 10-18 s | À la maison, le soir, l'adolescente devant l'ordinateur, la classe à l'écran (fait ici). Elle lit, posée. | « Trois fois par semaine, avec la même classe, ils apprennent le Coran et ce qu'il enseigne. » | maison calme, voix lointaine de la classe, sans paroles claires |
+| 4 | 18-21 s | Gros plan : une main tourne la page d'un cahier d'exercices. | « Un islam authentique, qui grandit avec eux, où qu'ils vivent. » | page tournée |
 | 5 | 21-25 s | La fin commune. | « Rewayah Academy. Découvrez les classes. » | porte de bois |
 
 **Repère islamique** : le petit Coran fermé du plan 1, tenu avec respect, jamais ouvert à l'écran.

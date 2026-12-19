@@ -23,7 +23,7 @@ Demande du directeur (19/12/2026) : des vidéos pour les réseaux sociaux qui ci
 
 Les écoles concurrentes francophones vantent toutes la même chose : cours individuels, essai gratuit, enseignant au choix, « sans engagement ». **Presque aucune ne parle de la classe stable** : la même petite classe, le même enseignant, trois fois par semaine, et un suivi que la famille voit. C'est exactement notre promesse : **la régularité qu'on n'arrive pas à tenir seul, et que toute la famille voit**. C'est notre terrain, et nous y sommes seuls.
 
-**La famille d'abord** (directeur, 19/12 : « n'oublie pas le poids que la famille a et que l'app priorise »). L'application est faite pour la famille entière : un seul compte de parent pour plusieurs enfants, l'étape de chaque enfant visible par le parent, et les parents qui peuvent apprendre eux aussi. La famille est une **valeur que portent les vidéos**, pas un figurant obligé dans chaque scène (directeur, 19/12). Elle s'ajoute à d'autres idées : l'autonomie de l'enfant, des repères islamiques solides dans un monde qui pousse ailleurs, la proximité à distance (le parent peut être loin et savoir que l'enfant apprend comme il faut), la régularité. Une vidéo en porte une, deux au plus ; le détail est dans `SCENARIOS-LOT-1-2026-12-19.md`.
+**La famille d'abord** (directeur, 19/12 : « n'oublie pas le poids que la famille a et que l'app priorise »). L'application est faite pour la famille entière : un seul compte de parent pour plusieurs enfants, l'étape de chaque enfant visible par le parent, et les parents qui peuvent apprendre eux aussi. La famille est une **valeur que portent les vidéos**, pas un figurant obligé dans chaque scène (directeur, 19/12). Elle s'ajoute à d'autres idées : l'autonomie de l'enfant, l'ancrage des valeurs islamiques authentiques chez des familles qui vivent loin des terres d'islam, la proximité à distance (le parent, où qu'il soit, entre dans la classe en direct et gère tout depuis son propre espace), la régularité. Une vidéo en porte une, deux au plus ; le détail est dans `SCENARIOS-LOT-1-2026-12-19.md`.
 
 ## 3. Les publics
 
@@ -86,7 +86,7 @@ Cinq avis sont publiés sur le site (lus le 19/12/2026 : 4,6 sur 5 en moyenne, q
 
 ## 7. Le premier lot
 
-1. **V1 « La selle »** (autonomie), **V2 « Où que vous soyez »** (proximité), **V3 « Le calme »** (repères), en français puis en arabe.
+1. **V1 « La selle »** (autonomie), **V2 « Où que vous soyez »** (proximité), **V3 « Le calme »** (ancrage), en français puis en arabe.
 2. **V4 « Le moment »** (famille), en français.
 3. **C1 « Sans le son »**.
 4. **E1 à E3**, trois questions de parents.
