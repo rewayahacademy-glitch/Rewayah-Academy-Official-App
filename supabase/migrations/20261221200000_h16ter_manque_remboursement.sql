@@ -596,7 +596,8 @@ BEGIN
   END IF;
   -- L'heure du fuseau comptable ; un reglage illisible ne bloque pas le geste (UTC, dit).
   v_zone := private.bf1_fuseau_comptable();
-  IF v_zone IS NULL OR NOT EXISTS (SELECT 1 FROM pg_catalog.pg_timezone_names z WHERE z.name = v_zone) THEN
+  -- Valide par app_private.fuseau_connu, jamais par la vue des fuseaux (H28, ~300 ms par lecture).
+  IF NOT app_private.fuseau_connu(v_zone) THEN
     v_zone := 'UTC';
   END IF;
   v_motif := pg_catalog.left(

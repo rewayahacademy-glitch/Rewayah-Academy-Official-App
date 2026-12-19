@@ -139,7 +139,7 @@ vraiment remise.
 ## 3. Migration
 
 `supabase/migrations/20261221200000_h16ter_manque_remboursement.sql`, md5 du fichier
-`0b717bcee01195ef54a870c0781c0f8a` (la version poussée avant les décisions du pilote sur l'apport et l'avis,
+`7582766dc1121a96cf24746669563fa3` (la version poussée avant les décisions du pilote sur l'apport et l'avis,
 `63c1411b…`, n'a jamais été installée : même numéro, fichier remplacé) ; ASCII ; aucun `BEGIN`/`COMMIT` de premier
 niveau ; rejouable (appliquée deux fois de suite sans erreur, sur la base neuve et sur une base dont la contrainte
 des notifications a l'ordre de la production) ; aucune ligne existante modifiée ni supprimée à l'installation.
@@ -180,7 +180,7 @@ lecture seule, identiques à une base neuve rejouée depuis `main` ; le bloc 0 r
 | `private.h16bis_reprendre_paies(uuid,text)` (corps recopié ; une phrase de plus : « à l'arrivée d'un apport de la direction ») | `e9dc38cece07503eee3a5e30967a90f9` | `6fc7729d86d65168c81372cd0a103062` |
 | `public.paie_seances_a_regler()` | `3aa8b424055e6859354d93dd2837fd6c` | `bb5b43428d983fd26b24a0c61273389b` |
 | `private.h16ter_manque_json(bigint)` | (nouvelle) | `63c8bc37af61ecf7839674b04106042a` |
-| `public.paie_remboursement_somme_remise(bigint,uuid)` (le geste : l'apport, la ligne, l'audit, la reprise) | (nouvelle) | `203097f2276f3edf16cc48c636cfe489` |
+| `public.paie_remboursement_somme_remise(bigint,uuid)` (le geste : l'apport, la ligne, l'audit, la reprise) | (nouvelle) | `f4b4f0d73af9dfd86b673d08cbafd944` |
 
 Fonctions appelées sans être touchées (préflight : présentes ; `notifier_direction` relue en production,
 `3fc371bc5e3030368a30dee8c38e7352`) : `private.notifier_direction`, `private.push1_journaliser`,
