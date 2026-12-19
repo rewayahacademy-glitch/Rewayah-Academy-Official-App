@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 3 h 40 (heure de votre téléphone). Les
+servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 4 h 50 (heure de votre téléphone). Les
 heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moins que votre téléphone.
 
 ---
@@ -9,6 +9,23 @@ heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moin
 ## 1. Ce qui a changé cette nuit
 
 Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
+
+### Cette nuit, à 4 h 45 (heure de votre téléphone) : l'argent des enseignants
+
+- **La paie d'un enseignant repart toute seule quand l'argent arrive.** Quand la caisse ne suffisait pas, un cours
+  restait « Due, versement en attente » jusqu'à ce que vous cliquiez « Réessayer la paie ». Maintenant, dès qu'un
+  paiement de famille entre, les paies en attente partent seules, la plus ancienne d'abord, tant qu'il y a de quoi
+  payer. La ligne de vos « Séances à décider » dit alors « Paie de la séance écrite automatiquement le …, à
+  l'arrivée d'un paiement ». Aujourd'hui, aucune paie n'attend : vous ne verrez rien changer tant qu'il n'en manque pas.
+- **Un remboursement n'est jamais refusé faute d'argent dans la caisse.** S'il manque, on prend d'abord sur la
+  trésorerie libre, et la caisse ne passe jamais sous zéro.
+- **Ce qui manque encore** : si même la trésorerie libre ne suffit pas pour un remboursement, la somme qui manque
+  est notée, mais vous ne la voyez encore dans aucune liste. J'ai décidé de l'ajouter à vos « Séances à décider »,
+  avec un bouton « J'ai remis la somme » ; c'est le prochain chantier de l'argent.
+- **Rappel** : seul l'argent saisi dans l'application compte. Un paiement reçu par un autre moyen se saisit dans
+  Finance (« saisir un paiement ») ; c'est ce geste qui libère les paies en attente.
+- **Rien à essayer pour l'instant** : il faudrait qu'une paie manque puis qu'un paiement arrive. Je vous le
+  signalerai le jour où cela arrive vraiment.
 
 ### Cette nuit, à 3 h 30 (heure de votre téléphone)
 
@@ -418,8 +435,9 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
      entré par l'application (30 $, le 15 novembre) ; six factures (315,90 $ en tout) attendent depuis le 24 novembre.
      Au rythme actuel, la caisse sera vide dans un à deux mois. L'argent qu'une famille vous verse hors de
      l'application doit être saisi dans Finance (« saisir un paiement ») pour que la caisse le connaisse.
-     **Décidé** : dès qu'un paiement arrive, les paies en attente partent toutes seules, la plus ancienne d'abord ;
-     vous n'aurez rien à cliquer (chantier suivant).
+     **Fait (19/12, 4 h 45)** : dès qu'un paiement arrive, les paies en attente partent toutes seules, la plus
+     ancienne d'abord ; vous n'avez rien à cliquer. Reste à faire : la somme qui manque à un remboursement, à
+     montrer dans vos « Séances à décider » avec « J'ai remis la somme ».
   2. **Fait : la vérification complète du remplacement et des notifications.** Voir le point 1 (« Le remplaçant est
      prévenu ») et le début de ce point 6.
   3. **Fait (15 h 05) : les 26 derniers boutons qui ne montrent rien pendant qu'ils attendent**, surtout dans la salle de cours (15)

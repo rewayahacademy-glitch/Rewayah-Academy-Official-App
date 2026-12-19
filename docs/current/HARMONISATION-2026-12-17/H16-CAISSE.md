@@ -20,11 +20,13 @@ Branche `claude/h16-caisse`, PR #1015 (brouillon). Migration `supabase/migration
   directeur doit le savoir avant l'installation.
 - **Aucune reprise automatique.** Rien ne relance une paie refusée quand l'argent arrive (aucune tâche planifiée,
   relu le 18/12). La direction clique « Réessayer la paie de cette séance » dans la file (ou la reprise groupée
-  existante). Une relance automatique à chaque encaissement serait un lot à part.
+  existante). Une relance automatique à chaque encaissement serait un lot à part. *(Lot H16-BIS du 19/12,
+  `H16BIS-REPRISE.md` : relance automatique à chaque entrée d'argent, une fois installé.)*
 - **Les remboursements aux familles sortent encore de cette caisse sans plancher** (hors lot, consigne du pilote) :
   le remboursement d'une recharge (branche remboursement de `public.x217_alimenter_wallet_entry`) et sa reprise
   (`_reprise`). Ils ne prennent pas non plus le verrou de la caisse : un remboursement simultané d'une paie pourrait,
-  en théorie, faire passer la caisse sous zéro.
+  en théorie, faire passer la caisse sous zéro. *(Lot H16-BIS du 19/12, `H16BIS-REPRISE.md` : plancher et verrou
+  pour les remboursements, une fois installé.)*
 - **Le scénario `scenarios_h16_caisse.sql` n'est pas dans la CI** : `.github/workflows/ci.yml` est interdit d'écriture
   aux agents. Le pilote l'ajoute à la liste. Les 19 scénarios de paie existants modifiés (15 tournent en CI)
   reçoivent une entrée de fixture dans la caisse (une base neuve n'a rien encaissé) ; ils passent.
