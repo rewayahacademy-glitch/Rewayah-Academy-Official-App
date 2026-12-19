@@ -18,11 +18,19 @@ Demande du directeur (19/12/2026) : analyser les 9 outils d'une vidéo de la pag
 
 **À installer sur votre ordinateur, pas ici.** *Cap* (remplaçant gratuit de Loom) pour filmer l'écran de l'application. Pour les écrans de l'application, je peux aussi les filmer moi-même avec les vraies polices.
 
+**Votre voix (19/12/2026).** Votre enregistrement de 53 secondes suffit : j'en utilise 15. Le clone vous ressemble à 94 %, contre 65 % pour une voix ordinaire. Le projet sur GitHub est public, donc votre voix n'y est pas : elle est rangée dans un dossier privé de votre compte Hugging Face. Pour que « Rewayah » et « Coran » soient bien dits, l'outil les écrit lui-même autrement avant de parler (« Riwaya », « Corane »). Le texte affiché à l'écran reste le bon. Chaque voix fabriquée doit tout de même être réécoutée avant publication : un mot peut glisser.
+
+**Dans toutes vos sessions.** Les outils s'installent maintenant tout seuls au démarrage de chaque nouvelle session de votre environnement par défaut. Ce n'est prouvé qu'à la prochaine session neuve. L'environnement « praxis-routine » ne les a pas.
+
 **Ce qui reste vrai.** Il n'y a pas de musique dans nos vidéos (décision du style Silhouette) : aucun outil de musique n'est donc proposé. Une vidéo réaliste générée par IA (personnes, décors filmés) de bonne qualité demande une carte graphique puissante ou un abonnement : gratuitement, c'est limité à quelques essais par jour. Notre style n'en a pas besoin.
 
 ## Pour les agents
 
-Installer : `bash outils/video/installer.sh` (environ 5 minutes ; aucun GPU requis ; Python 3.13, Node 22).
+**Sessions cloud : déjà installé dans `/opt/outils-video`** par le script de démarrage de l'environnement par défaut (19/12/2026) : `.venv/` (Python), `studio/` (Remotion vierge), `voix.py`, `sous_titres.py`. Vérifier : `ls /opt/outils-video`. Si absent (autre environnement, ancienne session) : `bash outils/video/installer.sh`, ou rejouer le script de démarrage.
+
+- Voix du directeur (accord écrit du 19/12/2026, usage Rewayah seulement) : `/opt/outils-video/.venv/bin/python -I /opt/outils-video/voix.py "Texte" sortie.wav` (voix par défaut : `... sortie.wav defaut`). Référence dans le dépôt Hugging Face **privé** `rewayah/voix-rewayah` (`directeur/reference.wav`, 15 s ; original `directeur/enregistrement-original.m4a`), lue grâce à la clé Hugging Face que le proxy de la session ajoute. **Jamais dans ce dépôt GitHub : il est public.**
+- Prononciation corrigée automatiquement dans `voix.py` : Rewayah → Riwaya, Coran → Corane (vérifié par retranscription).
+- Sous-titres : le texte affiché vient du script écrit, jamais de la transcription (Whisper entend « eux-mêmes » pour « le même ») ; Whisper ne sert qu'aux temps.
 
 | Rôle | Outil | Version testée | Commande |
 | :--- | :--- | :--- | :--- |
