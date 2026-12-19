@@ -322,7 +322,7 @@ export const LaTable: React.FC = () => (
     <Sequence from={s(T_FIN)}>
       <Fin />
     </Sequence>
-    <Son fichier="table/salle.wav" a={0} duree={T_FIN} volume={0.35} fondu={1} />
+    <Son fichier="table/salle.wav" a={0} duree={T_FIN} volume={1} fondu={1} />
     <Son fichier="table/projecteur.wav" a={0.55} volume={0.7} />
     <Son fichier="porte.wav" a={T_FIN + 0.2} volume={0.6} />
     {LIGNES.map((l) => (
