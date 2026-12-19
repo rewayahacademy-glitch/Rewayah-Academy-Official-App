@@ -20,6 +20,8 @@ Demande du directeur (19/12/2026) : analyser les 9 outils d'une vidéo de la pag
 
 **Votre voix (19/12/2026).** Votre enregistrement de 53 secondes suffit : j'en utilise 15. Le clone vous ressemble à 94 %, contre 65 % pour une voix ordinaire. Le projet sur GitHub est public, donc votre voix n'y est pas : elle est rangée dans un dossier privé de votre compte Hugging Face. La voix garde votre débit et vos pauses naturels : rien n'est ajouté ni ralenti (les deux ont été essayés et refusés le 19/12). Elle passe ensuite par un traitement de studio : bruit nettoyé, voix égalisée, « s » adoucis, volume réglé pour les réseaux sociaux. Chaque phrase est réécoutée par la machine et refaite si elle ne dit pas le texte. Pour que « Rewayah » et « Coran » soient bien dits, l'outil les écrit autrement avant de parler (« Riwaya », « Corane ») ; en arabe, le nom se dit « أَكَادِيمِيَّةُ الرِّوَايَةِ ». **Tout texte arabe s'écrit entièrement vocalisé (harakats) et grammaticalement relu** (directeur, 19/12/2026) : l'outil prévient s'il en manque. Chaque voix doit être réécoutée avant publication.
 
+**Effets sonores et bruits de fond (19/12/2026).** Aucun des 9 outils de la vidéo n'en faisait. L'outil ajouté fabrique un effet ou une ambiance à partir d'une phrase, jamais de musique ; il est gratuit pour nous (moins d'un million de dollars de revenus par an) ; comptez environ 7 minutes par son. Freesound est écarté : sa clé gratuite interdit l'usage commercial.
+
 **Dans toutes vos sessions.** Les outils s'installent maintenant tout seuls au démarrage de chaque nouvelle session de votre environnement par défaut. Ce n'est prouvé qu'à la prochaine session neuve. L'environnement « praxis-routine » ne les a pas.
 
 **Ce qui reste vrai.** Il n'y a pas de musique dans nos vidéos (décision du style Silhouette) : aucun outil de musique n'est donc proposé. Une vidéo réaliste générée par IA (personnes, décors filmés) de bonne qualité demande une carte graphique puissante ou un abonnement : gratuitement, c'est limité à quelques essais par jour. Notre style n'en a pas besoin.
@@ -37,6 +39,7 @@ Demande du directeur (19/12/2026) : analyser les 9 outils d'une vidéo de la pag
 | Animation, montage, rendu 1080 × 1920 | Remotion | 4.0.550 | `cd studio && npx remotion studio` ; rendu `npx remotion render Essai out/essai.mp4` (5 s rendues en 11 s) |
 | Voix off FR | Chatterbox Multilingual (`chatterbox-tts`) | 0.1.7, torch 2.6 CPU | `.venv/bin/python -I voix.py "Texte" voix.wav [ref.wav]` (environ 2 s de calcul par seconde de voix, plus 40 s de chargement) |
 | Sous-titres `.srt` horodatés | faster-whisper (modèle `small`) | 1.2.1 | `.venv/bin/python -I sous_titres.py voix16k.wav sortie.srt` |
+| Effets sonores, ambiances (jamais de musique) | Stable Audio Open 1.0 (diffusers 0.43, `.venv-sons`) | 19/12/2026 | `ETAPES=30 /opt/outils-video/.venv-sons/bin/python -I /opt/outils-video/sons.py "description en anglais" son.wav 2` (environ 7 min, 11 s par étape ; modèle de 5 Go téléchargé au premier usage) |
 | Assemblage, encodage | ffmpeg | système | `ffmpeg -i video.mp4 -i voix.wav -map 0:v -map 1:a -c:v copy -c:a aac -shortest final.mp4` |
 
 Notes :
@@ -45,3 +48,6 @@ Notes :
 - Chatterbox : code sous licence MIT ; Resemble a arrêté son offre commerciale en août 2026, le modèle reste ouvert. Chaque fichier porte un filigrane inaudible. Cloner une voix seulement avec l'accord écrit de la personne. Relire la transcription de la voix générée : un mot peut glisser (« le même » entendu « eux-mêmes » à l'essai).
 - Toute vidéo suit `style-silhouette-rewayah` (aplats, Bab, polices DM Sans, Plus Jakarta Sans, Uthman Taha Naskh, fin avec le logo, pas de musique) et `marque-rewayah`. L'essai de `exemples/` est un test technique avec une police système : il n'est pas un modèle à montrer.
 - Le studio de `studio/` est le point de départ des vidéos : une composition par vidéo, dans `src/`.
+
+- Script de démarrage : `script-demarrage-environnement.sh` (copie exacte). Il télécharge `voix.py`, `sous_titres.py`, `sons.py` depuis ce dépôt (`main`, sinon la branche `claude/peaceful-babbage-kw51qm`) : **modifier ces fichiers ici suffit**, pas besoin de toucher au script.
+- Publicités réalistes (vidéo générée) : Google Flow (Veo), 50 crédits gratuits par jour ; Higgsfield écarté (aucun crédit gratuit, filigrane, pas d'usage commercial en gratuit). Le style Silhouette ne s'applique pas aux publicités réalistes (directeur, 19/12/2026), seulement aux publications ordinaires.
