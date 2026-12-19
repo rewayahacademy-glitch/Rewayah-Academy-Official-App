@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 7 h 10 (heure de votre téléphone). Les
+servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 7 h 50 (heure de votre téléphone). Les
 heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moins que votre téléphone.
 
 ---
@@ -9,6 +9,20 @@ heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moin
 ## 1. Ce qui a changé cette nuit
 
 Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
+
+### Ce matin, vers 7 h 45 (heure de votre téléphone) : des textes vrais, et des contrôles qui ne dormaient plus
+
+- Deux phrases pouvaient être fausses pour une famille : la cloche disait « la classe attend son enseignant » même quand
+  elle en avait déjà un, et le courriel du premier paiement disait « il ne reste que l'affectation de l'enseignant ».
+  Elles disent maintenant seulement ce qui est sûr (« la classe est prête »), dans toutes les langues. Aucune famille ne
+  les avait encore reçues.
+- Pendant des semaines, beaucoup de vérifications écrites par les agents n'étaient jamais refaites à chaque mise en
+  ligne. Je les ai toutes refaites : presque toutes passent et sont de nouveau refaites à chaque fois, ce qui protège
+  l'application contre les retours en arrière. Les quelques autres étaient simplement dépassées par vos décisions
+  récentes ; aucune ne cachait un problème chez un utilisateur. L'une d'elles a montré une lenteur dans le
+  remplacement (la lecture des fuseaux horaires), corrigée dans le lot du remplacement en cours.
+
+Rien à essayer de votre côté pour ce point.
 
 ### Ce matin, vers 7 h 05 (heure de votre téléphone) : le bouton retour
 
