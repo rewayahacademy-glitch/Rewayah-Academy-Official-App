@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 9 h 50 (heure de votre téléphone). Les
+servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 19 h 40 (heure de votre téléphone). Les
 heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moins que votre téléphone.
 
 ---
@@ -58,6 +58,7 @@ Sinon, rien à essayer facilement : je le surveille dans les séances réelles.
 
 **À essayer** : ce matin vers 9 h, ouvrez votre boîte. Vous devez trouver un seul courriel de résumé, et plus aucun
 courriel par message de candidat. Si l'heure ne vous convient pas, dites-le moi : c'est un réglage.
+**Vérifié à 19 h 36** : le résumé est bien parti ce matin à 9 h 04 (votre heure), un seul, à votre adresse.
 
 ### Ce matin, vers 7 h 45 (heure de votre téléphone) : des textes vrais, et des contrôles qui ne dormaient plus
 
@@ -598,6 +599,9 @@ Ce que j'ai lu dans l'application, pour votre compte d'enseignant à l'adresse d
   remplaçant l'a acceptée**. **Installée cette nuit à 0 h 23 (votre heure).**
   Demain samedi, vous n'avez pas besoin d'aller dans la classe de 19 h : elle sera annulée à 19 h 30, sans paie et
   sans message à personne. Je le vérifie moi-même après 19 h 30 et je l'écris ici.
+  **Vérifié à 19 h 36 (votre heure)** : la séance de 19 h est bien annulée, depuis 19 h 30, avec la raison
+  « aucun élève ». Elle n'est pas reportée, personne n'est payé pour elle, et aucun message n'est parti aujourd'hui à
+  son sujet (les seuls messages sont ceux d'hier : l'alerte de remplacement et « remplacement pris »).
 - **Corrigé cette nuit à 3 h 30** : le message qui confirme au remplaçant « la séance vous est confiée » dit maintenant
   le jour et l'heure ; sur un téléphone réglé en anglais, l'alerte arrive en anglais.
 
