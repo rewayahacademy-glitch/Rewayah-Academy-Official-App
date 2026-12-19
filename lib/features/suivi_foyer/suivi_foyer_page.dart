@@ -11,6 +11,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/planning/service_planning.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/router/routes.dart';
+import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/suivi/groupes_seances.dart';
 import '../../core/suivi/service_suivi.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
@@ -321,6 +322,13 @@ class _Liste extends ConsumerWidget {
   ) {
     final String nom = nomLu ?? t.historique.classeInconnue;
     final String statut = libelleStatut(l);
+    final bool annulee = statutDe(l) == StatutHistorique.annule;
+    // H26 (18/12/2026) : la raison d'une annulation se lit aussi dans la
+    // liste, la meme phrase que le detail (ELV-2-BIS), coupee a quatre
+    // lignes ; sans raison connue, rien de plus, comme le detail.
+    final String? raison = annulee
+        ? l.seance.motifAnnulation?.phrase(pour: LecteurMotif.famille)
+        : null;
     return EntreeHistorique(
       cle: ValueKey<String>('seance-${l.seance.id}-${l.seance.eleveId}'),
       date: dateCourte(chezMoi(l.seance.debut)),
@@ -329,11 +337,14 @@ class _Liste extends ConsumerWidget {
       sousTitre: enseignantAffiche(l.seance, classe),
       statut: statut,
       ton: statutDe(l).ton,
-      annulee: statutDe(l) == StatutHistorique.annule,
+      annulee: annulee,
+      raison: raison,
       semantique: t.historique.seances.ouvrir(
         date: dateLongueHistorique(l.seance.debut),
         classe: nom,
-        etat: statut,
+        etat: raison == null
+            ? statut
+            : t.historique.seances.etatAvecMotif(etat: statut, motif: raison),
       ),
       // NAV-FAMILLE-ENSEIGNANT : empile (la liste, ses filtres et sa
       // position restent dessous) ; l'adresse du detail reste la vraie.

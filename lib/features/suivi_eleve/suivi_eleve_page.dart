@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/accessibilite/age_eleve.dart' show portAgeEleveProvider;
 import '../../core/domain/enums.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -11,10 +12,12 @@ import '../../core/presence/service_presence.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
+import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/suivi/service_suivi.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -111,6 +114,14 @@ class _SuiviElevePageEtat extends ConsumerState<SuiviElevePage> {
         horsLigne:
             seances.hasError && (ref.watch(horsLigneProvider).value ?? false),
         maintenant: _maintenant,
+        // H26 (18/12/2026) : la raison d'une annulation, a « tu » pour
+        // l'enfant (mineur ou Interface guidee), la regle de l'Accueil de
+        // l'eleve (ELV-2-BIS).
+        lecteur:
+            AppMetriques.of(context).estEnfant ||
+                ref.read(portAgeEleveProvider).ageDeLEleve().tutoiement
+            ? LecteurMotif.enfant
+            : LecteurMotif.famille,
         onReessayer: _relire,
       ),
     );
@@ -140,6 +151,7 @@ class _Corps extends StatelessWidget {
     required this.erreur,
     required this.horsLigne,
     required this.maintenant,
+    required this.lecteur,
     required this.onReessayer,
   });
 
@@ -148,6 +160,7 @@ class _Corps extends StatelessWidget {
   final bool erreur;
   final bool horsLigne;
   final DateTime maintenant;
+  final LecteurMotif lecteur;
   final VoidCallback onReessayer;
 
   @override
@@ -232,7 +245,7 @@ class _Corps extends StatelessWidget {
       tete: tete,
       lignes: vue.lignes,
       cle: (LigneSuivi ligne) => ValueKey<String>(ligne.seance.id),
-      colonnes: _colonnesSuiviEleve(maintenant: maintenant),
+      colonnes: _colonnesSuiviEleve(maintenant: maintenant, lecteur: lecteur),
       piedDePage: erreurLecture == null
           ? _PiedDePage(vue: vue)
           : Column(
@@ -269,6 +282,7 @@ class _PiedDePage extends StatelessWidget {
 
 List<ColonneDonnees<LigneSuivi>> _colonnesSuiviEleve({
   required DateTime maintenant,
+  required LecteurMotif lecteur,
 }) => <ColonneDonnees<LigneSuivi>>[
   ColonneDonnees<LigneSuivi>(
     titre: t.eleve.suivi.colonneDate,
@@ -297,32 +311,63 @@ List<ColonneDonnees<LigneSuivi>> _colonnesSuiviEleve({
     role: RoleColonne.aPart,
     flex: 4,
     texte: (LigneSuivi l) => _libelleEtat(l, maintenant),
-    rendu: (BuildContext context, LigneSuivi ligne) => Semantics(
-      label:
-          '${t.eleve.suivi.colonneEtat} : ${_libelleEtat(ligne, maintenant)}',
-      excludeSemantics: true,
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        // Une seance annulee se reconnait d'un coup d'oeil (ANNUL-VIS-1).
-        child: ligne.sort == SortDuCours.annule
-            ? PastilleEtatSeance(
-                etat: EtatPastilleSeance.annulee,
-                libelle: libelleStatut(ligne),
-              )
-            : _enCours(ligne, maintenant)
-            ? LignePresence(
-                nom: t.eleve.suivi.moi,
-                vue: ligne.presence,
-                afficherConsolide: false,
-              )
-            : StatusPill(
-                libelle: libelleStatut(ligne),
-                ton: statutDe(ligne).ton,
-              ),
-      ),
-    ),
+    rendu: (BuildContext context, LigneSuivi ligne) {
+      final Widget etat = Semantics(
+        label:
+            '${t.eleve.suivi.colonneEtat} : ${_libelleEtat(ligne, maintenant)}',
+        excludeSemantics: true,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          // Une seance annulee se reconnait d'un coup d'oeil (ANNUL-VIS-1).
+          child: ligne.sort == SortDuCours.annule
+              ? PastilleEtatSeance(
+                  etat: EtatPastilleSeance.annulee,
+                  libelle: libelleStatut(ligne),
+                )
+              : _enCours(ligne, maintenant)
+              ? LignePresence(
+                  nom: t.eleve.suivi.moi,
+                  vue: ligne.presence,
+                  afficherConsolide: false,
+                )
+              : StatusPill(
+                  libelle: libelleStatut(ligne),
+                  ton: statutDe(ligne).ton,
+                ),
+        ),
+      );
+      // H26 (18/12/2026) : la raison d'une annulation sous sa pastille, la
+      // meme phrase que l'Accueil (ELV-2-BIS) ; deux lignes, puis « Lire la
+      // suite » (regle 7). Sans raison connue, la pastille seule.
+      final String? raison = ligne.sort == SortDuCours.annule
+          ? ligne.seance.motifAnnulation?.phrase(pour: lecteur)
+          : null;
+      if (raison == null) return etat;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          etat,
+          Ecart.vXs,
+          LigneRaisonSeance(
+            key: cleRaisonSuiviEleve,
+            raison: raison,
+            repliable: true,
+            lignesMax: lignesRaisonSuiviEleve,
+          ),
+        ],
+      );
+    },
   ),
 ];
+
+/// H26 : la raison d'une seance annulee, sous sa pastille, dans la liste
+/// « Ma classe » de l'eleve.
+const Key cleRaisonSuiviEleve = ValueKey<String>('suivi-eleve-motif');
+
+/// H26 : une ligne de liste, pas un bloc : deux lignes avant « Lire la
+/// suite ».
+const int lignesRaisonSuiviEleve = 2;
 
 /// Vrai tant que le cours n'est pas fini : l'etat en direct a alors un sens
 /// (« Cours à venir », « En salle »). La mesure du serveur ne vaut qu'une

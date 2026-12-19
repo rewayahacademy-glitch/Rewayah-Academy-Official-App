@@ -243,7 +243,8 @@ function tousLesTextes(): { cle: string; titre: string; texte: string }[] {
   const r: { cle: string; titre: string; texte: string }[] = []
   for (const e of [...EVENEMENTS, 'inconnu']) {
     for (const p of PORTEES) {
-      for (const l of ['fr', 'ar']) {
+      // H25 : l'anglais aussi.
+      for (const l of ['fr', 'ar', 'en']) {
         for (const n of [1, 2, 3, 11, 100]) {
           const t = texteDuPush(e, p, l, n, n > 1 ? 'tag' : null)
           r.push({ cle: `${e}/${p}/${l}/${n}`, ...t })
@@ -275,10 +276,12 @@ Deno.test('textes : chaque evenement a son texte, non generique, en FR et en AR'
     for (const p of PORTEES) {
       assertNotEquals(texteDuPush(e, p, 'fr', 1).texte, GENERIQUE.fr, e)
       assertNotEquals(texteDuPush(e, p, 'ar', 1).texte, GENERIQUE.ar, e)
+      assertNotEquals(texteDuPush(e, p, 'en', 1).texte, GENERIQUE.en, e)
     }
   }
   assertEquals(texteDuPush('evenement_inconnu', null, 'fr', 1).texte, 'Une nouvelle notification vous attend dans l\'application.')
-  // Toute langue autre que l'arabe : francais.
+  assertEquals(texteDuPush('evenement_inconnu', null, 'en', 1).texte, GENERIQUE.en)
+  // Toute langue autre que l'arabe et l'anglais (H25) : francais.
   assertEquals(texteDuPush('seance_annulee', null, 'es', 1), texteDuPush('seance_annulee', null, 'fr', 1))
   assertEquals(texteDuPush('seance_annulee', null, 'ar', 1).titre, 'Rewayah Academy')
 })
@@ -297,9 +300,11 @@ Deno.test('H23 : la proposition de remplacement dit le jour et l\'heure', () => 
   for (const v of [null, '', 'demain', '2026-02-30T10:00:00', '2026-13-01T10:00:00', '2026-12-19T25:00:00']) {
     assertEquals(texteDuPush('remplacement_propose', null, 'fr', 1, null, v), texteDuPush('remplacement_propose', null, 'fr', 1))
   }
-  // Les autres evenements gardent leur phrase, meme avec une date.
+  // Les autres evenements gardent leur phrase, meme avec une date. H25 : sauf le remplacant retenu d'une seance a
+  // venir (remplacement_pris, portee « remplacant »), qui lit desormais le jour et l'heure (test H25 ci-dessous).
   for (const e of ['remplacement_pris', 'remplacement_pre_alerte', 'seance_annulee']) {
     for (const p of [null, 'foyer', 'remplacant']) {
+      if (e === 'remplacement_pris' && p === 'remplacant') continue
       assertEquals(texteDuPush(e, p, 'fr', 1, null, '2026-12-19T19:00:00'), texteDuPush(e, p, 'fr', 1))
     }
   }
@@ -314,6 +319,85 @@ Deno.test('H23 : la proposition de remplacement dit le jour et l\'heure', () => 
     }
   }
   assertEquals(quandDuPush('2026-12-21T08:05:00', 'fr'), 'lundi 21 décembre à 08:05')
+})
+
+// H25 (18/12/2026, migration 20261220700000) : le remplacant retenu lit le jour et l'heure ; « a La Mecque » quand
+// l'heure est celle de La Mecque faute de fuseau ; l'anglais pour une personne de langue anglaise.
+Deno.test('H25 : le remplacant retenu lit le jour et l\'heure, en FR, AR et EN', () => {
+  const d = '2026-12-19T19:00:00'
+  assertEquals(texteDuPush('remplacement_pris', 'remplacant', 'fr', 1, null, d).texte,
+    'Une séance vous est confiée en remplacement le samedi 19 décembre à 19:00 : consultez votre journée.')
+  assertEquals(texteDuPush('remplacement_pris', 'remplacant', 'ar', 1, null, d).texte,
+    'أُسندت إليكم حصة تعويض يوم السبت 19 ديسمبر الساعة 19:00: اطّلعوا على يومكم في التطبيق.')
+  assertEquals(texteDuPush('remplacement_pris', 'remplacant', 'en', 1, null, d).texte,
+    'A session is assigned to you as a replacement on Saturday 19 December at 19:00: see your day in the app.')
+  assertEquals(texteDuPush('remplacement_designe_admin', null, 'fr', 1, null, d).texte,
+    'La direction vous a désigné pour un remplacement le samedi 19 décembre à 19:00 : consultez la séance.')
+  // « Maintenant » (la seance a commence) reste sans date, meme si une date arrivait ; l'equipe aussi.
+  for (const l of ['fr', 'ar', 'en']) {
+    for (const p of ['remplacant_maintenant', null]) {
+      assertEquals(texteDuPush('remplacement_pris', p, l, 1, null, d, true), texteDuPush('remplacement_pris', p, l, 1))
+    }
+  }
+  // Sans date lisible : la phrase d'avant.
+  assertEquals(texteDuPush('remplacement_pris', 'remplacant', 'fr', 1, null, null, true),
+    texteDuPush('remplacement_pris', 'remplacant', 'fr', 1))
+})
+
+Deno.test('H25 : l\'heure de La Mecque est dite quand elle remplace un fuseau manquant', () => {
+  const d = '2026-12-19T19:00:00'
+  assertEquals(texteDuPush('remplacement_propose', null, 'fr', 1, null, d, true).texte,
+    'Un remplacement vous est proposé le samedi 19 décembre à 19:00 à La Mecque : répondez dans l\'application.')
+  assertEquals(texteDuPush('remplacement_propose', null, 'ar', 1, null, d, true).texte,
+    'عُرض عليكم تعويض حصة يوم السبت 19 ديسمبر الساعة 19:00 بتوقيت مكة المكرمة: أجيبوا في التطبيق.')
+  assertEquals(texteDuPush('remplacement_propose', null, 'en', 1, null, d, true).texte,
+    'A replacement is offered to you on Saturday 19 December at 19:00 Makkah time: reply in the app.')
+  assertEquals(texteDuPush('remplacement_pris', 'remplacant', 'fr', 1, null, d, true).texte,
+    'Une séance vous est confiée en remplacement le samedi 19 décembre à 19:00 à La Mecque : consultez votre journée.')
+  assertEquals(quandDuPush(d, 'en'), 'Saturday 19 December at 19:00')
+  assertEquals(quandDuPush(d, 'fr', true), 'samedi 19 décembre à 19:00 à La Mecque')
+  // Toute date d'une annee, chaque langue, chaque texte date, avec ou sans La Mecque : longueur tenue, aucun mot interdit.
+  for (let jour = 0; jour < 366; jour++) {
+    const j = new Date(Date.UTC(2028, 0, 1 + jour)).toISOString().slice(0, 10)
+    for (const l of ['fr', 'ar', 'en']) {
+      for (const [e, p] of [['remplacement_propose', null], ['remplacement_pris', 'remplacant'],
+        ['remplacement_designe_admin', null]] as [string, string | null][]) {
+        for (const mecque of [false, true]) {
+          const { texte } = texteDuPush(e, p, l, 1, null, `${j}T23:59:00`, mecque)
+          assert(texte.length <= 120, `${j}/${l}/${e}/${mecque} : ${texte.length} « ${texte} »`)
+          assert(!/groupe|admin|enseignante|_|[—–]/i.test(texte), texte)
+          assert(texte.includes('23:59'), texte)
+          assertEquals(/La Mecque|مكة|Makkah/.test(texte), mecque, texte)
+        }
+      }
+    }
+  }
+})
+
+Deno.test('H25 : chaque evenement a son texte anglais, en anglais', () => {
+  for (const e of EVENEMENTS) {
+    for (const p of PORTEES) {
+      const en = texteDuPush(e, p, 'en', 1).texte
+      assertNotEquals(en, texteDuPush(e, p, 'fr', 1).texte, `${e}/${p}`)
+      // Ni accent francais ni lettre arabe : seuls l'ASCII et les marques d'isolement de #Ra_staff.
+      assert(/^[\x20-\x7E\u2066\u2069]+$/.test(en), `${e}/${p} : « ${en} »`)
+    }
+  }
+  assertEquals(texteDuPush('admission_recue', 'direction', 'en', 3, 'candidatures').texte, '3 new applications to review.')
+  assertEquals(texteDuPush('seance_annulee', null, 'en', 1).texte, 'A session is cancelled: check the schedule in the app.')
+})
+
+Deno.test('H25 : la charge utile dit La Mecque quand la ligne le porte', () => {
+  const c = JSON.parse(td.decode(chargeUtile(ligne([], {
+    evenement: 'remplacement_pris', portee: 'remplacant', debut_local: '2026-12-19T19:00:00', heure_mecque: true,
+  }))))
+  assertEquals(c.texte,
+    'Une séance vous est confiée en remplacement le samedi 19 décembre à 19:00 à La Mecque : consultez votre journée.')
+  const sans = JSON.parse(td.decode(chargeUtile(ligne([], {
+    evenement: 'remplacement_pris', portee: 'remplacant', debut_local: '2026-12-19T19:00:00',
+  }))))
+  assertEquals(sans.texte,
+    'Une séance vous est confiée en remplacement le samedi 19 décembre à 19:00 : consultez votre journée.')
 })
 
 Deno.test('H23 : la charge utile porte la date de la ligne', () => {

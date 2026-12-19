@@ -18,6 +18,7 @@ import '../domain/enums.dart';
 import '../planning/service_planning.dart' show Creneau, numeroDeSeance;
 import '../presence/service_presence.dart' show EtatPresence;
 import '../seance_annulee/motif_annulation.dart';
+import 'absence_remplacement.dart' show EtatAbsence, etatAbsenceDepuisVue;
 
 /// Une seance telle que l'enseignant la lit : **une ligne par seance**.
 ///
@@ -50,6 +51,7 @@ class SeanceEnseignant {
     this.numero,
     this.groupeGenre,
     this.motifAnnulation,
+    this.absence,
   });
 
   /// Lit une ligne de `cours_du_moment_mes_classes()` dont la seance n'existe
@@ -115,6 +117,9 @@ class SeanceEnseignant {
           texte: json['motif_annulation'],
           code: json['motif_annulation_code'],
         ),
+        // H25 : l'etat de l'absence du titulaire, lu des que la vue le porte
+        // (20261220700000), nul avant.
+        absence: etatAbsenceDepuisVue(json['absence_etat']),
       );
 
   /// Le genre de la classe (`groupe_genre`, P6-AGE-GENRE-CLASSE) ; `null` :
@@ -124,6 +129,12 @@ class SeanceEnseignant {
   /// ELV-2-BIS : pourquoi la seance est annulee, quand le serveur le dit ;
   /// `null` pour une seance qui n'est pas annulee, ou sans motif.
   final MotifAnnulation? motifAnnulation;
+
+  /// H25 : l'etat de l'absence declaree par le titulaire, tel que le serveur
+  /// l'a ecrit (« Absence enregistree », sans remplacement, remplacant
+  /// confirme) ; `null` sans absence, pour le remplacant, ou pour une seance
+  /// annulee. La carte le garde apres un rechargement.
+  final EtatAbsence? absence;
 
   /// Le rang de la seance dans sa classe (« Seance 14 »), calcule par le
   /// serveur (`seance_numero`) ; `null` : rien ne s'affiche.

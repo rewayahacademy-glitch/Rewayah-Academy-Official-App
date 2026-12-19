@@ -944,3 +944,28 @@ Deno.test('H23 : la proposition de remplacement dit la seance, dans les cinq lan
   }
   assert(texte(sans('fr')).includes('Un remplacement de cours vous est proposé. Répondez dans l’application'), texte(sans('fr')))
 })
+
+// H25 (18/12/2026, migration 20261220700000) : le remplacant retenu d'une seance a venir lit le jour et l'heure dans son
+// courriel de repli ; « maintenant » reste sans date ; « heure de La Mecque » quand le serveur dit que c'est son heure.
+Deno.test('H25 : le remplacant retenu lit la seance, et La Mecque faute de fuseau, dans les cinq langues', () => {
+  const rendu = (langue: string, donnees: Record<string, unknown>) => composer(contenuPour({ modele: 'remplacement_pris',
+    categorie: 'classes', essentielle: true, donnees: { session_id: 's', ...donnees } }, langue)).texte
+  const date = { portee: 'remplacant', debut_local: '2026-12-19T19:00:00' }
+  assert(rendu('fr', date).includes('Une séance vous est confiée en remplacement, le 19 décembre 2026 à 19:00.'),
+    rendu('fr', date))
+  assert(rendu('fr', { ...date, heure_mecque: true }).includes('le 19 décembre 2026 à 19:00 (heure de La Mecque).'),
+    rendu('fr', { ...date, heure_mecque: true }))
+  assert(rendu('en', { ...date, heure_mecque: true }).includes('19:00 (Makkah time).'), rendu('en', { ...date, heure_mecque: true }))
+  assert(rendu('ar', { ...date, heure_mecque: true }).includes('بتوقيت مكة المكرمة'), rendu('ar', { ...date, heure_mecque: true }))
+  for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {
+    assert(rendu(l, date).includes('19:00'), `${l} : ${rendu(l, date)}`)
+    assert(!/Mecque|Makkah|مكة|Meca/.test(rendu(l, date)), `${l} : La Mecque sans raison`)
+    assert(/Mecque|Makkah|مكة|Meca/.test(rendu(l, { ...date, heure_mecque: true })), `${l} : La Mecque manque`)
+    assert(!rendu(l, { portee: 'remplacant' }).includes('19:00'), l)
+    // « Maintenant » : sans date, meme si une date arrivait.
+    assert(!rendu(l, { portee: 'remplacant_maintenant', debut_local: '2026-12-19T19:00:00' }).includes('19:00'), l)
+    assert(!/undefined|null/.test(rendu(l, { ...date, heure_mecque: true })), l)
+  }
+  // Un fuseau connu l'emporte : la ville, jamais La Mecque par defaut.
+  assert(rendu('fr', { ...date, fuseau: 'Europe/Paris', heure_mecque: true }).includes('(heure de Paris)'))
+})

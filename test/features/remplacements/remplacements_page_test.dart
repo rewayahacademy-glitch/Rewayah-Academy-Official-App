@@ -36,7 +36,14 @@ import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/journee/absence_remplacement_vue.dart';
 import 'package:rewayah_academy/features/remplacements/remplacements_page.dart';
 
-import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
+import '../../capture/outil_capture.dart'
+    show
+        capturer,
+        chargerPolicesDuDepot,
+        fixerVueCapture,
+        hoteCapture,
+        sautSansCapture,
+        stabiliser;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/demo/remplacements_demo.dart';
 import '../../support/garde_interface.dart';
@@ -691,6 +698,11 @@ void main() {
             ResultatPriseRemplacement.incompatible,
             t.enseignant.remplacements.refusIncompatible,
           ),
+          // H25 (18/12/2026) : aucun eleve ne peut entrer dans la seance.
+          (
+            ResultatPriseRemplacement.sansEleve,
+            t.enseignant.remplacements.refusSansEleve,
+          ),
         ]) {
       testWidgets('${refus.name} : la phrase, plus de bouton, rien de '
           'confirme', (WidgetTester tester) async {
@@ -713,6 +725,59 @@ void main() {
         expect(_confirmesDans(tester), isEmpty);
         await _demonter(tester);
       });
+    }
+  });
+
+  // H25, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/h25-remplacement-suite
+  // flutter test --no-pub test/features/remplacements/remplacements_page_test.dart
+  //   --plain-name 'H25 captures'
+  group('H25 captures', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+    for (final Size taille in <Size>[
+      const Size(1280, 1000),
+      const Size(1440, 1000),
+    ]) {
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        final String nom =
+            'remplacements_refus_sans_eleve_${taille.width.toInt()}_'
+            '${langue.languageCode}';
+        testWidgets(nom, (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          fixerVueCapture(tester, taille, 1);
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            hoteCapture(
+              const RemplacementsPage(),
+              surcharges: <Override>[
+                sessionProvider.overrideWith(_Connecte.new),
+                portRemplacementsProvider.overrideWithValue(
+                  _PortRefus(
+                    _port(_tableau()),
+                    ResultatPriseRemplacement.sansEleve,
+                  ),
+                ),
+                portPretRemplacementProvider.overrideWithValue(null),
+                horsLigneProvider.overrideWith(
+                  (Ref _) => Stream<bool>.value(false),
+                ),
+                remplacementsConfirmesProvider.overrideWith(
+                  () => _ConfirmesFixes(const <OffreRemplacement>[]),
+                ),
+              ],
+            ),
+          );
+          await stabiliser(tester);
+          await tester.tap(_prendre(_fatiha));
+          await stabiliser(tester);
+          expect(
+            find.text(t.enseignant.remplacements.refusSansEleve),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+          debugPrint('PNG ${await capturer(tester, nom)}');
+        });
+      }
     }
   });
 
