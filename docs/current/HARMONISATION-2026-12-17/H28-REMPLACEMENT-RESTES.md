@@ -66,10 +66,13 @@ avec ses décisions du même jour (règle 8 : elles ne se redemandent pas).
     "sessions_no_teacher_overlap"` : ses données de départ se chevauchent. Elle vient d'avant ce lot. Les fonctions
     d'absence qui lisent le fuseau sont prouvées par les scénarios H23 et H25 (dans `ci.yml`, verts) et par la
     section F du scénario de ce lot.
-13. **`scenarios_cy_s1.sql` a été rouge une fois, puis vert.** Il a échoué pendant le premier rejeu complet, quand la
-    suite Flutter entière tournait en même temps sur la machine ; ses mesures de temps étaient alors trois fois plus
-    lentes. Rejoué seul sur la même base, il est vert (14 cas sur 14), et vert aussi sur une base qui porte déjà ce
-    lot. Le rejeu complet a été refait sur une machine au repos (§3.1).
+13. **`scenarios_cy_s1.sql` a été rouge une fois dans le rejeu complet, puis vert.** Il a échoué pendant que la suite
+    Flutter entière tournait en même temps sur la machine ; ses mesures de temps étaient alors trois fois plus lentes.
+    Rejoué seul sur la même base, il est vert (14 cas sur 14), et vert aussi sur une autre base qui porte ce lot. Le
+    rejeu complet n'a pas été refait sur une machine au repos : le pilote a demandé de finir.
+14. **La suite Flutter complète n'est pas allée au bout avant la remise** : arrêtée à la demande du pilote, elle en
+    était à 13 593 tests verts, 5 852 sautés et 0 rouge, après 55 minutes. Les dossiers touchés par ce lot sont verts
+    en entier (§3.3).
 
 ## 1. La chaîne de chaque point (règle 2 : un seul corps)
 
@@ -291,8 +294,10 @@ celle à quatre arguments. Droits :
 ### 3.1 Base (Postgres 16 local, base neuve)
 
 - **Rejeu complet** : `stub_auth.sql`, toutes les migrations (H27-BIS et H19-G compris), les 287 scénarios de
-  `ci.yml` dans leur ordre, puis celui de H28. Résultat : voir le compte rendu du pilote (rejeu final sur machine au
-  repos, §0 point 13).
+  `ci.yml` dans leur ordre, puis celui de H28 et quatre scénarios hors `ci.yml`, soit 292 scénarios. 290 verts.
+  Deux rouges :
+  - `scenarios_cy_s1.sql` : rouge sous la charge, vert seul (§0 point 13) ;
+  - `scenarios_absence_periode.sql` : rouge, comme sur `main` (§0 point 12).
 - **Scénario H28** (`scenarios_h28_remplacement_restes.sql`) : 46 vérifications « H28 OK », dont une par décision et
   son contre-test. `BEGIN` … `ROLLBACK`.
 - **Hors `ci.yml`, rejoués en plus** :
@@ -316,7 +321,7 @@ celle à quatre arguments. Droits :
 - `test/features/admin_planning/` : 71 tests verts, dont les 5 nouveaux de H28 et les cas d'adaptateur `SeanceTenue`
   et `RemplacantDejaRetenu`.
 - `test/features/salle_test.dart`, `test/core/video/`, `test/features/journee_test.dart` : verts.
-- Suite complète : voir le compte rendu du pilote.
+- Suite complète : 13 593 tests verts, 5 852 sautés et 0 rouge au moment de l'arrêt (§0 point 14).
 - **Captures** (`docs/current/captures/E2E/h28-remplacement-restes/`, polices réelles, données de test), tirées de
   `test/capture/h28_remplacement_restes_capture_test.dart` : `feuille_direction_en_cours` et
   `salle_remplacant_confiee_autre`, chacune à 1280 et 1440, en français et en arabe, soit 8 images.
