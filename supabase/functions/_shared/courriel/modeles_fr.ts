@@ -286,7 +286,7 @@ export const MODELES: Record<string, Fabrique> = {
     'Une demande de présentation a été reçue. Elle vous attend dans l’application.',
     'Ouvrir la demande', '/tuteur/demandes'),
   classe_validee: (d) => avis(d, 'Votre classe est prête', 'Votre classe est prête',
-    'La classe correspondant à votre demande est prête. Il reste à lui affecter son enseignant ; vous serez prévenu.',
+    'La classe correspondant à votre demande est prête. Vous serez prévenu à chaque nouvelle étape.',
     'Voir la classe', '/tuteur/demandes'),
   // SUIVI-ATTENTE (12/11/2026) : a l'affectation, l'enseignant recoit son propre
   // courriel (S5, trace) : la classe, ses eleves, le premier cours, et le geste
@@ -525,7 +525,7 @@ export const MODELES: Record<string, Fabrique> = {
     if (d.premier === true) {
       const jours = typeof d.remboursement_jours === 'number' && d.remboursement_jours > 0 ? `${d.remboursement_jours} jours` : 'jours'
       return avis(d, 'Dernière étape : payer pour réserver la place', 'Dernière étape : payer',
-        `Vos classes sont prêtes. Il ne reste que l’affectation de l’enseignant. Nous recevons beaucoup de faux comptes, de spam et d’arnaques, et nous ne pouvons pas engager un enseignant pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux. Vous pouvez annuler dans les ${jours} qui suivent votre premier paiement : nous remboursons ce qui n’a pas été suivi.`,
+        `Vos classes sont prêtes. Nous recevons beaucoup de faux comptes, de spam et d’arnaques, et nous ne pouvons pas engager un enseignant pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux. Vous pouvez annuler dans les ${jours} qui suivent votre premier paiement : nous remboursons ce qui n’a pas été suivi.`,
         'Payer', '/tuteur/foyer/recharge')
     }
     const j = typeof d.jours_avant === 'number' ? d.jours_avant : null
