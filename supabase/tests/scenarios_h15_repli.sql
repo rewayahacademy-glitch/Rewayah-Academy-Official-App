@@ -227,9 +227,10 @@ SELECT pg_temp.vrai(pg_temp.replis('11', 'remplacement_propose') = 1
 -- ---------------------------------------------------------------------------------------------------------------------
 -- 4. La direction.
 -- ---------------------------------------------------------------------------------------------------------------------
--- DIR-3 en place : A1 a deja recu un courriel automatique aujourd'hui ; un second ordinaire est refuse.
+-- DIR-3 en place : depuis le 19/12/2026 (migration 20261221400000), la direction ne recoit plus aucun courriel
+-- automatique d'information par fait, des le premier du jour ; le repli ci-dessous passe quand meme.
 SELECT pg_temp.vrai(public.courriel_enfiler('classes', 'classe_creee', 'h15-a1@test.invalid', pg_temp.u('1'),
-  '{}'::jsonb, 'h15:dir3:1') IS NOT NULL, 'direction : premier courriel automatique du jour');
+  '{}'::jsonb, 'h15:dir3:1') IS NULL, 'direction : aucun courriel automatique d''information (DIR-3)');
 SELECT pg_temp.vrai(public.courriel_enfiler('classes', 'classe_creee', 'h15-a1@test.invalid', pg_temp.u('1'),
   '{}'::jsonb, 'h15:dir3:2') IS NULL, 'direction : le second ordinaire est refuse (DIR-3)');
 -- « Personne en salle », comme le circuit (etape d) : la notification, puis l'appel direct qui porte la classe.
