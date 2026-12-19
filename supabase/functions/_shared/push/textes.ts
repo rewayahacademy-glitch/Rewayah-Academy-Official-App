@@ -477,7 +477,7 @@ export const TEXTES: Record<string, Ligne> = {
   // remboursement. Ni nom ni montant : le detail est dans Finance.
   somme_a_remettre: {
     fr: 'Une somme manquait pour rembourser une famille : voyez-la dans la Finance de l\'application.',
-    ar: 'نقص مبلغ لردّ ما دفعته أسرة: اطّلعوا عليه في قسم المالية في التطبيق.',
+    ar: 'نقص مبلغ لرد ما دفعته أسرة: اطّلعوا عليه في قسم المالية في التطبيق.',
     en: 'An amount was missing to refund a family: see it in Finance in the app.',
   },
   paie_examen_decide: {

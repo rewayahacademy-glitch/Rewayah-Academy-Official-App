@@ -34138,8 +34138,8 @@ class _Traductions$admin$finance$seancesPaie$manque$ar extends Traductions$admin
 		other: '⁨${n}⁩ مبلغ نقص في عمليات استرداد: يجب إرجاعها.',
 	);
 	@override String get voir => 'عرض المبالغ التي يجب إرجاعها';
-	@override String get intro => 'مبلغ يجب إرجاعه: نقص هذا المبلغ في الخزينة الحرة للأكاديمية لردّ ما دفعته أسرة. خرج الاسترداد. حين ترجعونه، صرّحوا بذلك: يُكتب في الخزينة الحرة مع اسمكم والوقت.';
-	@override String get introLecture => 'مبلغ يجب إرجاعه: نقص هذا المبلغ في الخزينة الحرة للأكاديمية لردّ ما دفعته أسرة. خرج الاسترداد. الإدارة وحدها تصرّح بإرجاعه، فيُكتب المبلغ حينها في الخزينة الحرة، ويُكتب ذلك هنا.';
+	@override String get intro => 'مبلغ يجب إرجاعه: نقص هذا المبلغ في الخزينة الحرة للأكاديمية لرد ما دفعته أسرة. خرج الاسترداد. حين ترجعونه، صرّحوا بذلك: يُكتب في الخزينة الحرة مع اسمكم والوقت.';
+	@override String get introLecture => 'مبلغ يجب إرجاعه: نقص هذا المبلغ في الخزينة الحرة للأكاديمية لرد ما دفعته أسرة. خرج الاسترداد. الإدارة وحدها تصرّح بإرجاعه، فيُكتب المبلغ حينها في الخزينة الحرة، ويُكتب ذلك هنا.';
 	@override String phrase({required Object remboursement, required Object famille, required Object date, required Object manque}) => 'استرداد ⁨${remboursement}⁩ لأسرة ⁨${famille}⁩ بتاريخ ⁨${date}⁩: نقص ⁨${manque}⁩ في الخزينة الحرة للأكاديمية.';
 	@override String phraseSansFamille({required Object remboursement, required Object date, required Object manque}) => 'استرداد ⁨${remboursement}⁩ لأسرة بتاريخ ⁨${date}⁩: نقص ⁨${manque}⁩ في الخزينة الحرة للأكاديمية.';
 	@override String get geste => 'أرجعتُ المبلغ';
@@ -34150,7 +34150,7 @@ class _Traductions$admin$finance$seancesPaie$manque$ar extends Traductions$admin
 	@override String get erreurDroit => 'الإدارة وحدها تصرّح بإرجاع مبلغ، مع التحقق بخطوتين. سجّلوا الدخول من جديد بحساب الإدارة.';
 	@override String get erreurEnvoi => 'لم يتأكد ذلك: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة: الإجراء نفسه لا يُكتب مرتين أبدًا.';
 	@override String get deja => 'كان هذا المبلغ قد أُرجع من قبل: لم يكتب ضغطكم شيئًا إضافيًا.';
-	@override String get notification => 'نقص مبلغ لردّ ما دفعته أسرة: يجب إرجاعه. اطّلعوا عليه في المالية، أجور المعلمين.';
+	@override String get notification => 'نقص مبلغ لرد ما دفعته أسرة: يجب إرجاعه. اطّلعوا عليه في المالية، أجور المعلمين.';
 }
 
 // Path: admin.finance.reglagesPaie.point
@@ -44877,8 +44877,8 @@ extension on TraductionsAr {
 			_ => null,
 		} ?? switch (path) {
 			'admin.finance.seancesPaie.manque.voir' => 'عرض المبالغ التي يجب إرجاعها',
-			'admin.finance.seancesPaie.manque.intro' => 'مبلغ يجب إرجاعه: نقص هذا المبلغ في الخزينة الحرة للأكاديمية لردّ ما دفعته أسرة. خرج الاسترداد. حين ترجعونه، صرّحوا بذلك: يُكتب في الخزينة الحرة مع اسمكم والوقت.',
-			'admin.finance.seancesPaie.manque.introLecture' => 'مبلغ يجب إرجاعه: نقص هذا المبلغ في الخزينة الحرة للأكاديمية لردّ ما دفعته أسرة. خرج الاسترداد. الإدارة وحدها تصرّح بإرجاعه، فيُكتب المبلغ حينها في الخزينة الحرة، ويُكتب ذلك هنا.',
+			'admin.finance.seancesPaie.manque.intro' => 'مبلغ يجب إرجاعه: نقص هذا المبلغ في الخزينة الحرة للأكاديمية لرد ما دفعته أسرة. خرج الاسترداد. حين ترجعونه، صرّحوا بذلك: يُكتب في الخزينة الحرة مع اسمكم والوقت.',
+			'admin.finance.seancesPaie.manque.introLecture' => 'مبلغ يجب إرجاعه: نقص هذا المبلغ في الخزينة الحرة للأكاديمية لرد ما دفعته أسرة. خرج الاسترداد. الإدارة وحدها تصرّح بإرجاعه، فيُكتب المبلغ حينها في الخزينة الحرة، ويُكتب ذلك هنا.',
 			'admin.finance.seancesPaie.manque.phrase' => ({required Object remboursement, required Object famille, required Object date, required Object manque}) => 'استرداد ⁨${remboursement}⁩ لأسرة ⁨${famille}⁩ بتاريخ ⁨${date}⁩: نقص ⁨${manque}⁩ في الخزينة الحرة للأكاديمية.',
 			'admin.finance.seancesPaie.manque.phraseSansFamille' => ({required Object remboursement, required Object date, required Object manque}) => 'استرداد ⁨${remboursement}⁩ لأسرة بتاريخ ⁨${date}⁩: نقص ⁨${manque}⁩ في الخزينة الحرة للأكاديمية.',
 			'admin.finance.seancesPaie.manque.geste' => 'أرجعتُ المبلغ',
@@ -44889,7 +44889,7 @@ extension on TraductionsAr {
 			'admin.finance.seancesPaie.manque.erreurDroit' => 'الإدارة وحدها تصرّح بإرجاع مبلغ، مع التحقق بخطوتين. سجّلوا الدخول من جديد بحساب الإدارة.',
 			'admin.finance.seancesPaie.manque.erreurEnvoi' => 'لم يتأكد ذلك: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة: الإجراء نفسه لا يُكتب مرتين أبدًا.',
 			'admin.finance.seancesPaie.manque.deja' => 'كان هذا المبلغ قد أُرجع من قبل: لم يكتب ضغطكم شيئًا إضافيًا.',
-			'admin.finance.seancesPaie.manque.notification' => 'نقص مبلغ لردّ ما دفعته أسرة: يجب إرجاعه. اطّلعوا عليه في المالية، أجور المعلمين.',
+			'admin.finance.seancesPaie.manque.notification' => 'نقص مبلغ لرد ما دفعته أسرة: يجب إرجاعه. اطّلعوا عليه في المالية، أجور المعلمين.',
 			'admin.finance.reglagesPaie.point.titre' => 'نقطة نهاية الحصة',
 			'admin.finance.reglagesPaie.point.resume' => ({required Object heures, required Object n}) => 'يمكن تصحيحها خلال ⁨${heures}⁩ س بعد الإرسال · «تابَعَ» تُحتسب ⁨${n}⁩ مرة في الأسبوع على الأكثر',
 			'admin.finance.reglagesPaie.point.cahierOui' => 'تقوم مقام الدفتر',
