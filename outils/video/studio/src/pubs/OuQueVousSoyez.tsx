@@ -1,81 +1,86 @@
 /**
- * V2 « Où que vous soyez » (proximité). Scénario : docs/current/marque/SCENARIOS-LOT-1-2026-12-19.md.
- * Vérité de l'application : le parent entre dans la salle sans micro ni caméra, visite limitée
- * (compte à rebours et nombre de visites, visibles à l'écran) ; son espace montre la classe et les séances.
+ * V2 « Où que vous soyez » (proximité), version adaptée du 19/12/2026 : aucune vidéo de la salle en
+ * direct n'est disponible, les écrans sont la vidéo d'écran réelle du directeur (noms, matricule,
+ * photos floutés, rien de changé), découpée en quatre passages ralentis (public/ecran/p1 à p4.mp4).
+ * Scénario : docs/current/marque/SCENARIOS-LOT-1-2026-12-19.md.
  */
 import React from "react";
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile } from "remotion";
-import { EcranAccueilFamille } from "../composants/ecrans/EcranAccueilFamille";
-import { EcranSalleDirect, SupportLettres } from "../composants/ecrans/EcranSalleDirect";
-import { DUREE_FIN, Fin } from "../composants/Fin";
-import { FILTRE_ETALONNAGE, Plan } from "../composants/Plan";
+import { Fin } from "../composants/Fin";
+import { Plan } from "../composants/Plan";
 import { Replique, SousTitres } from "../composants/SousTitres";
 import { Telephone } from "../composants/Telephone";
+import { Toucher } from "../composants/Toucher";
 import { s, Son } from "./commun";
 
-const T = { infirmiere: 0, salle: 3.2, accueil: 8.6, retour: 13.4, fin: 15.6 };
-export const DUREE_OU_QUE_VOUS_SOYEZ = s(T.fin + DUREE_FIN);
+// Découpage en secondes ; chaque passage d'écran dure ce que dure son fichier ralenti.
+const T = { infirmiere: 0, p1: 5, p2: 11.1, p3: 15.4, p4: 21.6, sourire: 25.9, fin: 28.6, total: 35.4 };
+export const DUREE_OU_QUE_VOUS_SOYEZ = s(T.total);
 
-const FOND = <Plan src="plans/infirmiere.mp4" vitesse={0.8} zoom={1.12} flouGlobal={22} voile={0.42} poussee={[1, 1.04]} />;
+const FOND = <Plan src="plans/infirmiere.mp4" vitesse={0.6} zoom={1.12} flouGlobal={22} voile={0.45} poussee={[1, 1.04]} />;
+const MENTION = "Application réelle · noms floutés";
 
-const REPLIQUES: Replique[] = [
-  { debut: 0.3, fin: 3.0, texte: "Rewayah Academy. Vous êtes au travail." },
-  { debut: 3.4, fin: 5.4, texte: "Et vous êtes quand même dans sa classe." },
-  { debut: 5.4, fin: 8.3, texte: "En direct, sans micro, sans caméra, sans le déranger." },
-  { debut: 8.8, fin: 10.9, texte: "Sa classe, ses séances, ses paiements :" },
-  { debut: 10.9, fin: 13.3, texte: "tout se gère depuis votre espace." },
-  { debut: 13.6, fin: 15.5, texte: "Vous n'avez pas besoin d'être assis à côté." },
+const Ecran: React.FC<{ fichier: string; touchers?: { x: number; y: number; a: number }[]; entree?: number | false }> = ({ fichier, touchers = [], entree = false }) => (
+  <AbsoluteFill>
+    {FOND}
+    <Telephone largeur={640} y={1060} inclinaison={[2, 0, 0]} entree={entree} derive mention={MENTION}>
+      <OffthreadVideo src={staticFile(`ecran/${fichier}`)} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+      {touchers.map((t, i) => <Toucher key={i} {...t} />)}
+    </Telephone>
+  </AbsoluteFill>
+);
+
+const HAUT: Replique[] = [
+  { debut: T.p1 + 0.4, fin: T.p1 + 3.5, texte: "Rewayah Academy, l'école de Coran en ligne." },
+  { debut: T.p1 + 3.9, fin: T.p1 + 6.1, texte: "Tous vos enfants, dans un seul espace." },
+  { debut: T.p2 + 0.2, fin: T.p2 + 4.3, texte: "Sa classe, son enseignant, son prochain cours." },
+  { debut: T.p3 + 0.4, fin: T.p3 + 5.7, texte: "Son étape, les sourates validées, la page où la classe s'est arrêtée." },
+  { debut: T.p4 + 0.3, fin: T.p4 + 3.9, texte: "Et pendant le cours, vous pouvez entrer dans sa classe, sans le déranger." },
+];
+const BAS: Replique[] = [
+  { debut: 0.4, fin: 2.9, texte: "Il est dix-huit heures. Vous êtes au travail." },
+  { debut: 3.1, fin: 4.95, texte: "Mais vous savez où en est votre enfant." },
+  { debut: T.sourire + 0.3, fin: T.sourire + 2.4, texte: "Pas besoin d'être à côté de lui." },
 ];
 
 export const OuQueVousSoyez: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "#16161E" }}>
-    <Sequence from={s(T.infirmiere)} durationInFrames={s(T.salle - T.infirmiere)}>
-      <Plan src="plans/infirmiere.mp4" vitesse={0.9} zoom={1.12} cadrage={[0.55, 0.45]} />
+    <Sequence from={s(T.infirmiere)} durationInFrames={s(T.p1)}>
+      <Plan src="plans/infirmiere.mp4" vitesse={0.8} zoom={1.12} cadrage={[0.55, 0.45]} />
     </Sequence>
-    <Sequence from={s(T.salle)} durationInFrames={s(T.accueil - T.salle)}>
-      <AbsoluteFill>
-        {FOND}
-        <Telephone largeur={590} y={1120} inclinaison={[3, -5, 0]} entree={0.1}>
-          <EcranSalleDirect
-            classe="Classe du lundi, mercredi, vendredi"
-            support={<SupportLettres />}
-            participants={[
-              { nom: "Ustadh Ibrahima", initiales: "IB" },
-              {
-                nom: "Yusuf",
-                parle: true,
-                video: <OffthreadVideo src={staticFile("plans/lecture.mp4")} muted playbackRate={0.8} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "22% 30%", transform: "scale(1.5)", transformOrigin: "25% 32%", filter: FILTRE_ETALONNAGE }} />,
-              },
-            ]}
-          />
-        </Telephone>
-      </AbsoluteFill>
+    <Sequence from={s(T.p1)} durationInFrames={s(T.p2 - T.p1)}>
+      <Ecran fichier="p1.mp4" entree={0} touchers={[{ x: 54, y: 129, a: 2.5 }, { x: 145, y: 133, a: 5.3 }]} />
     </Sequence>
-    <Sequence from={s(T.accueil)} durationInFrames={s(T.retour - T.accueil)}>
-      <AbsoluteFill>
-        {FOND}
-        <Telephone largeur={590} y={1120} inclinaison={[3, 5, 0]} entree={0.1}>
-          <EcranAccueilFamille />
-        </Telephone>
-      </AbsoluteFill>
+    <Sequence from={s(T.p2)} durationInFrames={s(T.p3 - T.p2)}>
+      <Ecran fichier="p2.mp4" touchers={[{ x: 325, y: 687, a: 1.0 }]} />
     </Sequence>
-    <Sequence from={s(T.retour)} durationInFrames={s(T.fin - T.retour)}>
-      <Plan src="plans/infirmiere.mp4" debut={1.8} vitesse={0.9} zoom={1.12} cadrage={[0.55, 0.45]} />
+    <Sequence from={s(T.p3)} durationInFrames={s(T.p4 - T.p3)}>
+      <Ecran fichier="p3.mp4" />
     </Sequence>
-    <Sequence from={s(T.fin)} durationInFrames={s(DUREE_FIN)}>
+    <Sequence from={s(T.p4)} durationInFrames={s(T.sourire - T.p4)}>
+      <Ecran fichier="p4.mp4" />
+    </Sequence>
+    <Sequence from={s(T.sourire)} durationInFrames={s(T.fin - T.sourire)}>
+      <Plan src="plans/infirmiere.mp4" debut={1.9} vitesse={0.8} zoom={1.12} cadrage={[0.55, 0.45]} />
+    </Sequence>
+    <Sequence from={s(T.fin)} durationInFrames={s(T.total - T.fin)}>
       <Fin />
     </Sequence>
-    <SousTitres repliques={REPLIQUES.slice(0, 1)} revelation="phrase" />
-    <SousTitres repliques={REPLIQUES.slice(1, 5)} hauteur={0.2} taille={48} revelation="phrase" />
-    <SousTitres repliques={REPLIQUES.slice(5)} revelation="phrase" />
-    <Son fichier="hopital.wav" a={0} duree={T.fin} volume={0.4} fondu={0.6} />
-    <Son fichier="tap.wav" a={T.salle + 0.1} volume={0.6} />
-    <Son fichier="tap.wav" a={T.accueil + 0.1} volume={0.6} />
-    <Son fichier="porte.wav" a={T.fin + 0.2} volume={0.7} />
-    <Son fichier="o1.wav" a={0.3} />
-    <Son fichier="o2.wav" a={3.4} />
-    <Son fichier="o3.wav" a={8.8} />
-    <Son fichier="o4.wav" a={13.6} />
-    <Son fichier="fin.wav" a={T.fin + 1.1} />
+    <SousTitres repliques={BAS} revelation="phrase" />
+    <SousTitres repliques={HAUT} hauteur={0.15} taille={46} revelation="phrase" />
+    <Son fichier="hopital.wav" a={0} duree={T.fin} volume={0.35} fondu={0.8} />
+    <Son fichier="tap.wav" a={T.p1 + 2.45} volume={0.45} />
+    <Son fichier="tap.wav" a={T.p1 + 5.25} volume={0.45} />
+    <Son fichier="tap.wav" a={T.p2 + 0.95} volume={0.45} />
+    <Son fichier="porte.wav" a={T.fin + 0.2} volume={0.6} />
+    <Son fichier="b1.wav" a={0.4} />
+    <Son fichier="c2.wav" a={3.1} />
+    <Son fichier="c3.wav" a={T.p1 + 0.4} />
+    <Son fichier="c4.wav" a={T.p1 + 3.9} />
+    <Son fichier="c5.wav" a={T.p2 + 0.2} />
+    <Son fichier="c6.wav" a={T.p3 + 0.4} />
+    <Son fichier="c7.wav" a={T.p4 + 0.3} />
+    <Son fichier="b6.wav" a={T.sourire + 0.3} />
+    <Son fichier="bfin.wav" a={T.fin + 0.6} />
   </AbsoluteFill>
 );

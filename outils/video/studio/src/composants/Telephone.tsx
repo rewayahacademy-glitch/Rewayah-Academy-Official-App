@@ -32,9 +32,11 @@ export type TelephoneProps = {
   inclinaison?: [number, number, number];
   entree?: number | false;
   derive?: boolean;
+  /** La mention écrite dans la barre d'état (« Écran de démonstration » pour un écran recopié). */
+  mention?: string;
 };
 
-export const Telephone: React.FC<TelephoneProps> = ({ children, largeur = 640, x, y, inclinaison = [0, 0, 0], entree = 0, derive = true }) => {
+export const Telephone: React.FC<TelephoneProps> = ({ children, largeur = 640, x, y, inclinaison = [0, 0, 0], entree = 0, derive = true, mention = "Écran de démonstration" }) => {
   const image = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const k = largeur / (ECRAN.largeur + BORD * 2);
@@ -65,7 +67,7 @@ export const Telephone: React.FC<TelephoneProps> = ({ children, largeur = 640, x
             <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 50, pointerEvents: "none" }}>
               <div style={{ position: "absolute", left: 34, top: 17, fontFamily: P.texte, fontWeight: 600, fontSize: 15, color: C.encre }}>18:02</div>
               <div style={{ position: "absolute", left: 195 - 54, top: 12, width: 108, height: 30, borderRadius: 999, backgroundColor: "#0B0A12" }} />
-              <div style={{ position: "absolute", right: 18, top: 20, fontFamily: P.texte, fontWeight: 500, fontSize: 9.5, color: C.doux }}>Écran de démonstration</div>
+              <div style={{ position: "absolute", right: 18, top: 20, fontFamily: P.texte, fontWeight: 500, fontSize: 9.5, color: C.doux }}>{mention}</div>
             </div>
           </div>
         </div>
