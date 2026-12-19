@@ -4,7 +4,9 @@
  * dans ce dépôt public).
  */
 import React from "react";
-import { Audio, getStaticFiles, interpolate, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Audio, getStaticFiles, interpolate, OffthreadVideo, Sequence, staticFile } from "remotion";
+import { Telephone } from "../composants/Telephone";
+import { Toucher } from "../composants/Toucher";
 import { FORMAT } from "../marque/jetons";
 
 export const s = (secondes: number) => Math.round(secondes * FORMAT.ips);
@@ -27,3 +29,22 @@ export const Son: React.FC<{ fichier: string; a: number; duree?: number; volume?
     </Sequence>
   );
 };
+
+/**
+ * Un passage de la vidéo d'écran réelle du directeur (public/ecran/), noms et photos floutés, dans
+ * le téléphone, devant un plan flouté. `touchers` : là où le doigt touche, en points d'écran 390×844.
+ */
+export const EcranReel: React.FC<{
+  fond: React.ReactNode;
+  fichier: string;
+  touchers?: { x: number; y: number; a: number }[];
+  entree?: number | false;
+}> = ({ fond, fichier, touchers = [], entree = false }) => (
+  <AbsoluteFill>
+    {fond}
+    <Telephone largeur={640} y={1060} inclinaison={[2, 0, 0]} entree={entree} derive mention="Application réelle · noms floutés">
+      <OffthreadVideo src={staticFile(`ecran/${fichier}`)} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+      {touchers.map((t, i) => <Toucher key={i} {...t} />)}
+    </Telephone>
+  </AbsoluteFill>
+);

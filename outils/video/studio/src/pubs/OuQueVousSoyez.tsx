@@ -5,30 +5,18 @@
  * Scénario : docs/current/marque/SCENARIOS-LOT-1-2026-12-19.md.
  */
 import React from "react";
-import { AbsoluteFill, OffthreadVideo, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Sequence } from "remotion";
 import { Fin } from "../composants/Fin";
 import { Plan } from "../composants/Plan";
 import { Replique, SousTitres } from "../composants/SousTitres";
-import { Telephone } from "../composants/Telephone";
-import { Toucher } from "../composants/Toucher";
-import { s, Son } from "./commun";
+import { EcranReel, s, Son } from "./commun";
 
 // Découpage en secondes ; chaque passage d'écran dure ce que dure son fichier ralenti.
 const T = { infirmiere: 0, p1: 5, p2: 11.1, p3: 15.4, p4: 21.6, sourire: 25.9, fin: 28.6, total: 35.4 };
 export const DUREE_OU_QUE_VOUS_SOYEZ = s(T.total);
 
 const FOND = <Plan src="plans/infirmiere.mp4" vitesse={0.6} zoom={1.12} flouGlobal={22} voile={0.45} poussee={[1, 1.04]} />;
-const MENTION = "Application réelle · noms floutés";
-
-const Ecran: React.FC<{ fichier: string; touchers?: { x: number; y: number; a: number }[]; entree?: number | false }> = ({ fichier, touchers = [], entree = false }) => (
-  <AbsoluteFill>
-    {FOND}
-    <Telephone largeur={640} y={1060} inclinaison={[2, 0, 0]} entree={entree} derive mention={MENTION}>
-      <OffthreadVideo src={staticFile(`ecran/${fichier}`)} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-      {touchers.map((t, i) => <Toucher key={i} {...t} />)}
-    </Telephone>
-  </AbsoluteFill>
-);
+const Ecran: React.FC<{ fichier: string; touchers?: { x: number; y: number; a: number }[]; entree?: number | false }> = (p) => <EcranReel fond={FOND} {...p} />;
 
 const HAUT: Replique[] = [
   { debut: T.p1 + 0.4, fin: T.p1 + 3.5, texte: "Rewayah Academy, l'école de Coran en ligne." },
