@@ -5,12 +5,12 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
-import 'package:go_router/go_router.dart';
 
 import '../accessibilite/mode_accessibilite.dart' show EffetsReduits;
 import '../accessibilite/texte_sans_coupure.dart';
 import '../fraicheur/relecture_page.dart';
 import '../router/fil_ariane.dart';
+import '../router/retour_bureau.dart';
 import '../theme/app_color_pair.dart';
 import '../theme/app_defilement.dart';
 import '../theme/app_elevation.dart';
@@ -278,14 +278,10 @@ class PageShell extends StatelessWidget {
                 position != null &&
                 !NavigationDeCoquille.visibleAuDessus(context) &&
                 (position.peutRevenir || fil.isNotEmpty)
-            ? () {
-                final GoRouter routeur = GoRouter.of(context);
-                if (routeur.canPop()) {
-                  routeur.pop();
-                } else if (plan.accueil.chemin case final String accueil) {
-                  routeur.go(accueil);
-                }
-              }
+            // H19-G : le retour commun (il recule dans l'historique du
+            // navigateur ; la page fermee ne se rouvre pas) ; sans page
+            // d'avant, l'accueil du role, comme avant.
+            ? () => retourBureau(context, repli: plan.accueil.chemin)
             : null);
     final bool enteteRiche =
         retour != null ||

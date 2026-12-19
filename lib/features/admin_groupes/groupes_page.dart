@@ -23,6 +23,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/planning/heures_classe.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_horloge/apercu_creneau.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
@@ -119,7 +120,6 @@ class FicheClasseAdminPage extends ConsumerWidget {
         : classeListeDeLigne(lu.classe, capacites);
     final bool gerer =
         lu?.droits.gerer ?? capacites.a(CapaciteDirection.classesGerer);
-    final GoRouter routeur = GoRouter.of(context);
     // PLAN-DE-CLASSE A : le libelle du geste suit ce que le serveur dit de la
     // classe (donner une etape, ou changer celle qu'elle a).
     final AsyncValue<EtapeClasse?> etape = ref.watch(
@@ -128,21 +128,18 @@ class FicheClasseAdminPage extends ConsumerWidget {
     final bool aUneEtape = etape.value?.niveauId != null;
     // La classe close, ou qui a recu son enseignant, change de ligne : retour
     // a la liste, relue.
+    // H19-G (direction S2-1) : par le retour commun.
     void retourListe() => WidgetsBinding.instance
       ..addPostFrameCallback((_) {
-        if (routeur.canPop()) {
-          routeur.pop();
-        } else {
-          routeur.go(Routes.adminOperationsGroupes);
-        }
+        if (!context.mounted) return;
+        retourBureau(context, repli: Routes.adminOperationsGroupes);
       })
       ..ensureVisualUpdate();
 
     return PageShell(
       titre: fiche?.nom ?? t.admin.groupes.titre,
-      onRetour: routeur.canPop()
-          ? routeur.pop
-          : () => routeur.go(Routes.adminOperationsGroupes),
+      onRetour: () =>
+          retourBureau(context, repli: Routes.adminOperationsGroupes),
       child: switch (fiche) {
         final ClasseListee c => _CorpsFiche(
           key: cleFiche,

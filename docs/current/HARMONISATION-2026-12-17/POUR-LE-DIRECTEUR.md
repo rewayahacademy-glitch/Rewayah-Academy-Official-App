@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 6 h 25 (heure de votre téléphone). Les
+servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 7 h 10 (heure de votre téléphone). Les
 heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moins que votre téléphone.
 
 ---
@@ -9,6 +9,18 @@ heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moin
 ## 1. Ce qui a changé cette nuit
 
 Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
+
+### Ce matin, vers 7 h 05 (heure de votre téléphone) : le bouton retour
+
+Le retour (la flèche en haut, ou le geste de retour du téléphone) recule maintenant d'un seul pas et vous ramène là où
+vous étiez : la liste que vous regardiez, à la même place, avec le même filtre. Il ne vous fait plus sauter à l'accueil,
+et il ne change jamais de profil ni d'espace.
+
+À essayer : depuis la liste des élèves, ouvrez un dossier, puis faites retour. Vous devez retrouver la liste, au même
+endroit. Faites la même chose depuis la cloche : ouvrez une notification, puis retour.
+
+Une limite connue : si vous rechargez la page pendant qu'un dossier est ouvert, vous revenez à la liste, pas au dossier.
+C'était déjà le cas avant ; je l'ai gardé, car l'autre réglage casse d'autres choses.
 
 ### Ce matin, vers 5 h 55 (heure de votre téléphone) : le remplaçant qui ne vient pas
 

@@ -35,6 +35,7 @@ import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/dossier/etat_dossier.dart';
 import '../../core/dossier/service_dossier.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/skeleton.dart';
@@ -78,7 +79,7 @@ class _TalentsPageEtat extends ConsumerState<TalentsPage> {
     _versLePortail = true;
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (mounted) {
-        context.go(Routes.attente);
+        sansEntreeNouvelle(context, () => context.go(Routes.attente));
       }
     });
   }
@@ -222,7 +223,7 @@ class _CorpsEtat extends ConsumerState<_Corps> {
           key: TalentsPage.retireKey,
           message: t.recrutement.talents.lecture.retire,
           libelleAction: t.recrutement.questionnaire.retourDossier,
-          onAction: () => context.go(Routes.attente),
+          onAction: () => retourBureau(context, repli: Routes.attente),
         ),
       );
     }
@@ -270,7 +271,7 @@ class _CorpsEtat extends ConsumerState<_Corps> {
         message: nonEnvoye ? r.nonEnvoyeTitre : r.closTitre,
         invitation: nonEnvoye ? r.nonEnvoye : r.clos,
         libelleAction: t.recrutement.questionnaire.retourDossier,
-        onAction: () => context.go(Routes.attente),
+        onAction: () => retourBureau(context, repli: Routes.attente),
       ),
     );
   }

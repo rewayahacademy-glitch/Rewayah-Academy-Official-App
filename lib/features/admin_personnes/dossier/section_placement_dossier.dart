@@ -10,6 +10,8 @@
 // « Placer ici » n'est pas rendu (il ne pourrait pas aboutir).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -379,8 +381,13 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
                 children: <Widget>[
                   LienFleche(
                     libelle: k.ouvrirClasse,
-                    onPress: () =>
-                        context.go(Routes.adminOperationsGroupePour(classe.id)),
+                    // H19-G (direction S2-12) : la classe s'empile sur le
+                    // dossier ; le retour rend l'eleve.
+                    onPress: () => unawaited(
+                      context.push<void>(
+                        Routes.adminOperationsGroupePour(classe.id),
+                      ),
+                    ),
                   ),
                   if (transfert)
                     LienFleche(

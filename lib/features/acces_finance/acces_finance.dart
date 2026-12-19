@@ -36,6 +36,7 @@ import '../../core/finance/finances_profil.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
@@ -310,10 +311,18 @@ class BandeauPlace extends StatelessWidget {
                 ? null
                 : t.foyer.finances.rechargerPour(prenom: prenom!),
             alignerEnDebut: true,
-            onPress: () => unawaited(
-              GoRouter.of(context)
-                  .push<void>(Routes.rechargePour(<String>[acces.eleveId])),
-            ),
+            // H19-G (famille S2-08) : la recharge sait d'ou elle part.
+            onPress: () {
+              final GoRouter routeur = GoRouter.of(context);
+              unawaited(
+                routeur.push<void>(
+                  Routes.avecRetour(
+                    Routes.rechargePour(<String>[acces.eleveId]),
+                    cheminCourant(routeur),
+                  ),
+                ),
+              );
+            },
           )
         : null;
     return BandeauAttention(

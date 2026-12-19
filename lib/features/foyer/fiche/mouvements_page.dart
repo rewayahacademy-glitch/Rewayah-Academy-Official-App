@@ -411,9 +411,14 @@ class _FiltrePersonne extends ConsumerWidget {
         onChoix: (String? id) {
           if (id == null || id == profil.eleveId) return;
           // Changer d'enfant remplace la page : pas de marche de retour.
-          unawaited(
-            GoRouter.of(context)
-                .replace<void>(Routes.ficheEleveSousPage(id, 'mouvements')),
+          // H19-G (famille S2-04) : ni dans le navigateur.
+          sansEntreeNouvelle(
+            context,
+            () => unawaited(
+              GoRouter.of(
+                context,
+              ).replace<void>(Routes.ficheEleveSousPage(id, 'mouvements')),
+            ),
           );
         },
       ),

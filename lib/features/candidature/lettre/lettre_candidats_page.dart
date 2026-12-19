@@ -28,6 +28,7 @@ import '../../../core/capacites/capacite_indisponible.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/reseau/etat_sans_donnees.dart';
 import '../../../core/reseau/service_reseau.dart';
+import '../../../core/router/retour_bureau.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/session/session_controleur.dart';
 import '../../../core/session/session_state.dart';
@@ -130,14 +131,8 @@ class _EtatLettre extends ConsumerState<LettreCandidatsPage> {
     super.dispose();
   }
 
-  void _retour() {
-    final GoRouter routeur = GoRouter.of(context);
-    if (routeur.canPop()) {
-      routeur.pop();
-    } else {
-      routeur.go(Routes.racine);
-    }
-  }
+  // H19-G : le retour commun (la page fermee ne se rouvre pas).
+  void _retour() => retourBureau(context, repli: Routes.racine);
 
   // Praxis suit la lecture (directeur, 20/11 : « il est en haut, il saute et
   // rebondit avec le scroll pour suivre ») : quand il est la, la tete de la

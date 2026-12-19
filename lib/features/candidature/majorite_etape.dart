@@ -34,6 +34,7 @@ import '../../core/candidature/modeles_candidature.dart';
 import '../../core/candidature/port_ma_candidature.dart';
 import '../../core/dossier/service_dossier.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -234,7 +235,7 @@ class _MajoriteEtapeState extends ConsumerState<MajoriteEtape> {
     }
     return PageShell(
       titre: r.titre,
-      onRetour: () => GoRouter.of(context).go(Routes.attente),
+      onRetour: () => retourBureau(context, repli: Routes.attente),
       actions: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

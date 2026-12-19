@@ -38,6 +38,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/push/port_push.dart';
 import '../../core/push/reglages_push.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -146,14 +147,10 @@ class InstallerPage extends ConsumerWidget {
 
 /// Le retour : la page precedente si elle existe, sinon la racine, que la
 /// garde envoie au bon endroit (connexion, attente, accueil).
-void _retour(BuildContext context) {
-  final GoRouter routeur = GoRouter.of(context);
-  if (routeur.canPop()) {
-    routeur.pop();
-  } else {
-    routeur.go(Routes.racine);
-  }
-}
+///
+/// H19-G : le retour commun (la page fermee ne se rouvre pas).
+void _retour(BuildContext context) =>
+    retourBureau(context, repli: Routes.racine);
 
 /// Le seul bouton plein de la page (K-56). Son verbe suit l'appareil
 /// (installer, copier le lien, se connecter, recevoir les notifications) :

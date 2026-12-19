@@ -32,6 +32,7 @@ import '../../core/gestion_eleves/port_noms.dart';
 import '../../core/gestion_eleves/retour_geste.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -134,13 +135,9 @@ class _FamillePageState extends ConsumerState<FamillePage> {
     setState(() => _retour = phrase);
   }
 
-  void _retourListe() {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go(RoutesGestionEleves.familles);
-    }
-  }
+  // H19-G (direction S2-1) : le retour commun.
+  void _retourListe() =>
+      retourBureau(context, repli: RoutesGestionEleves.familles);
 
   Future<void> _ecrire(String foyer) async {
     final bool? envoye = await ouvrirFeuilleEcrireFamille(
