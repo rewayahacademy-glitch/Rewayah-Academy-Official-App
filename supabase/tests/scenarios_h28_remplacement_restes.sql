@@ -14,6 +14,10 @@
 --   L (en cours depuis 40 minutes) : trop tard pour designer.
 --   B (demain) : la designation d'avant la seance ne change pas (controle).
 --   M (dans trois jours) : une pre-alerte ecrite avant ce lot (sans remplacement_id) suit toujours la regle de H27.
+--   F (ajout du pilote, 19/12) : private.absence_fuseau et public.whatsapp_modeles_eleve ne lisent plus la vue des
+--                  fuseaux ; le fuseau de l'enseignant se lit comme avant (connu : le sien ; inconnu ou absent : La
+--                  Mecque). Le comportement de public.whatsapp_modeles_eleve est prouve par scenarios_whatsapp_modeles.sql,
+--                  la table et son repli par scenarios_fuseaux_connus.sql.
 -- Rejeu : stub_auth.sql, toutes les migrations, puis ce fichier (ROLLBACK), psql -v ON_ERROR_STOP=1.
 BEGIN;
 SET CONSTRAINTS ALL IMMEDIATE;
@@ -529,5 +533,34 @@ BEGIN
   RAISE NOTICE 'H28 OK la contrainte : seule une pre-alerte nommee porte la prise dont elle parle';
 END
 $contrainte$;
+
+-- F. Le fuseau sans lire la vue des fuseaux (ajout du pilote, 19/12).
+SELECT pg_temp.vrai(
+  NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc p
+               WHERE p.oid IN ('private.absence_fuseau(uuid)'::regprocedure,
+                               'public.whatsapp_modeles_eleve(uuid,text)'::regprocedure)
+                 AND p.prosrc ILIKE '%pg_timezone_names%')
+  AND (SELECT pg_catalog.count(*) FROM pg_catalog.pg_proc p
+        WHERE p.oid IN ('private.absence_fuseau(uuid)'::regprocedure,
+                        'public.whatsapp_modeles_eleve(uuid,text)'::regprocedure)
+          AND p.prosrc LIKE '%app_private.fuseau_connu(%') = 2,
+  'F : absence_fuseau et whatsapp_modeles_eleve passent par app_private.fuseau_connu, sans lire la vue des fuseaux');
+UPDATE public.teacher_profiles SET timezone_iana = 'Europe/Paris' WHERE profile_id = pg_temp.u('2');
+UPDATE public.teacher_profiles SET timezone_iana = 'Mars/Olympus' WHERE profile_id = pg_temp.u('4');
+UPDATE public.teacher_profiles SET timezone_iana = '' WHERE profile_id = pg_temp.u('12');
+SELECT pg_temp.vrai(
+  private.absence_fuseau(pg_temp.u('2')) = 'Europe/Paris'
+  AND private.absence_fuseau(pg_temp.u('4')) = 'Asia/Riyadh'
+  AND private.absence_fuseau(pg_temp.u('12')) = 'Asia/Riyadh'
+  AND private.absence_fuseau(pg_temp.u('fff')) = 'Asia/Riyadh',
+  'F : le fuseau de l''enseignant, connu : le sien ; inconnu, vide ou sans profil : La Mecque (comme avant)');
+SELECT pg_temp.vrai(
+  NOT pg_catalog.has_function_privilege('authenticated', 'private.absence_fuseau(uuid)', 'EXECUTE')
+  AND NOT pg_catalog.has_function_privilege('service_role', 'private.absence_fuseau(uuid)', 'EXECUTE')
+  AND NOT pg_catalog.has_function_privilege('anon', 'private.absence_fuseau(uuid)', 'EXECUTE')
+  AND pg_catalog.has_function_privilege('authenticated', 'public.whatsapp_modeles_eleve(uuid,text)', 'EXECUTE')
+  AND NOT pg_catalog.has_function_privilege('anon', 'public.whatsapp_modeles_eleve(uuid,text)', 'EXECUTE')
+  AND NOT pg_catalog.has_function_privilege('service_role', 'public.whatsapp_modeles_eleve(uuid,text)', 'EXECUTE'),
+  'F : memes droits qu''avant (absence_fuseau : aucun client ; whatsapp_modeles_eleve : authenticated seul)');
 
 ROLLBACK;
