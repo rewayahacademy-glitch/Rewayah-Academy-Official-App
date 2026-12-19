@@ -805,10 +805,38 @@ function texteDate(evenement: string, portee: string | null, l: Langue, quand: s
   return null
 }
 
+// H27 (19/12/2026) : une seance annulee dit pourquoi dans le push, avec la phrase des ecrans (H26, etat.motifs). Le code
+// vient de la file (public.push_reserver, motif_code) : un motif connu se dit ; le texte libre de la direction ne part
+// jamais sur un ecran verrouille (il peut nommer une personne) : le push dit qu'il est ecrit dans l'application. Un code
+// inconnu (serveur plus recent) garde la phrase generale.
+export const MOTIFS_ANNULATION: Record<string, { fr: string; ar: string; en: string }> = {
+  classe_fermee: {
+    fr: 'Une séance est annulée : la classe est fermée.',
+    ar: 'أُلغيت حصة: الفصل مغلق.',
+    en: 'A session is cancelled: the class is closed.',
+  },
+  acces_suspendu: {
+    fr: 'Une séance est annulée : l\'accès à la classe est suspendu.',
+    ar: 'أُلغيت حصة: الدخول إلى الفصل معلّق.',
+    en: 'A session is cancelled: access to the class is suspended.',
+  },
+  aucun_eleve: {
+    fr: 'Une séance est annulée : la classe n\'a aucun élève.',
+    ar: 'أُلغيت حصة: لا طالب في الفصل.',
+    en: 'A session is cancelled: the class has no students.',
+  },
+  libre: {
+    fr: 'Une séance est annulée : le motif est écrit dans l\'application.',
+    ar: 'أُلغيت حصة: السبب مكتوب في التطبيق.',
+    en: 'A session is cancelled: the reason is written in the app.',
+  },
+}
+
 /// Le titre et le texte d'un push, en francais, en arabe ou en anglais (H25) ; toute autre langue tombe en francais.
 /// `nombre` > 1 avec une etiquette : texte au pluriel avec le nombre.
 /// `debutLocal` (H23) : le jour et l'heure de la seance chez la personne, dits par les textes du remplacement ;
 /// `heureMecque` (H25) : cette heure est celle de La Mecque, faute de fuseau enregistre.
+/// `motifCode` (H27) : pourquoi une seance annulee (MOTIFS_ANNULATION).
 export function texteDuPush(
   evenement: string,
   portee: string | null,
@@ -817,6 +845,7 @@ export function texteDuPush(
   tag: string | null = null,
   debutLocal: string | null = null,
   heureMecque = false,
+  motifCode: string | null = null,
 ): TextePush {
   const l: Langue = langue === 'ar' ? 'ar' : langue === 'en' ? 'en' : 'fr'
   const n = Number.isFinite(nombre) ? Math.floor(nombre) : 1
@@ -826,6 +855,10 @@ export function texteDuPush(
     pl ??= GENERIQUE_PLURIEL
     return { titre: TITRE, texte: `${pl[l](n, portee)}.` }
   }
+  const motif = evenement === 'seance_annulee' && motifCode && Object.hasOwn(MOTIFS_ANNULATION, motifCode)
+    ? MOTIFS_ANNULATION[motifCode]
+    : undefined
+  if (motif) return { titre: TITRE, texte: motif[l] }
   const quand = quandDuPush(debutLocal, l, heureMecque === true)
   const avecDate = quand ? texteDate(evenement, portee, l, quand) : null
   if (avecDate) return { titre: TITRE, texte: avecDate }

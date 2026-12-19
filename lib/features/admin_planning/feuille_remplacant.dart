@@ -107,13 +107,16 @@ class _FeuilleRemplacantEtat extends ConsumerState<FeuilleRemplacant> {
           _message = r.refusDejaPris;
         case ResultatDesignation.seanceIndisponible:
           _message = r.refusSeance;
+        case ResultatDesignation.sansEleve:
+          _message = r.refusSansEleve;
         case null:
           _message = r.erreur;
       }
     });
     if (resultat != ResultatDesignation.designe &&
         resultat != ResultatDesignation.dejaPris &&
-        resultat != ResultatDesignation.seanceIndisponible) {
+        resultat != ResultatDesignation.seanceIndisponible &&
+        resultat != ResultatDesignation.sansEleve) {
       if (resultat != null) {
         ref.invalidate(remplacantsPossiblesProvider(widget.seance.id));
       }

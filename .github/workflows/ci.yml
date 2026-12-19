@@ -1216,6 +1216,13 @@ jobs:
       - name: Scenario SQL h16_caisse
         shell: bash
         run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h16_caisse.sql
+      - name: Scenario SQL h16bis_reprise
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h16bis_reprise.sql
+
+      - name: Scenario SQL h27_remplacement_bout
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h27_remplacement_bout.sql
 
       - name: Scenario SQL h17_bout_en_bout
         shell: bash

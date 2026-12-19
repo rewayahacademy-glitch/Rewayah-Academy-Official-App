@@ -32,6 +32,9 @@ export interface LignePush {
   debut_local?: string | null
   /// H25 (migration 20261220700000) : l'heure de debut_local est celle de La Mecque, faute de fuseau enregistre.
   heure_mecque?: boolean | null
+  /// H27 (migration 20261221000000) : pourquoi une seance annulee (classe_fermee, acces_suspendu, aucun_eleve, libre) ;
+  /// absent tant que la migration n'est pas installee (le texte reste alors celui d'avant).
+  motif_code?: string | null
 }
 
 export interface Resultat {
@@ -45,7 +48,7 @@ export interface Resultat {
 /// La charge utile en clair : { titre, texte, destination, tag }.
 export function chargeUtile(l: LignePush): Uint8Array {
   const { titre, texte } = texteDuPush(l.evenement, l.portee, l.langue, l.nombre ?? 1, l.tag, l.debut_local ?? null,
-    l.heure_mecque === true)
+    l.heure_mecque === true, l.motif_code ?? null)
   return new TextEncoder().encode(JSON.stringify({ titre, texte, destination: l.destination, tag: l.tag ?? null }))
 }
 

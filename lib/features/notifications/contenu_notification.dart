@@ -14,6 +14,7 @@ import '../../core/capacites/notifications_supabase.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../admin_demandes_creneaux/libelles_demandes_creneaux.dart'
     show creneauEnMots;
@@ -524,7 +525,35 @@ NotificationContenu contenuNotificationPour(
     // la phrase dit quoi faire (K-59).
     _ => evenements.inconnu,
   };
-  return NotificationContenu(titre: titre);
+  return NotificationContenu(
+    titre: titre,
+    texte: evenement == 'seance_annulee'
+        ? raisonSeanceAnnuleeDepuis(params, portee: portee)
+        : null,
+  );
+}
+
+/// H27 (19/12/2026) : pourquoi une seance annulee, dans la cloche, avec la
+/// phrase des ecrans (H26, `motif_annulation.dart`) : a l'enseignant (portee
+/// `classe`) la raison de sa carte d'Aujourd'hui ; aux autres, la phrase de
+/// la famille. Le serveur pose le motif sur la notification
+/// (`motif_annulation_code`, `motif_annulation`, migration 20261221000000) ;
+/// sans motif (notification d'avant, aucun motif ecrit), `null` : le titre
+/// suffit, la raison se lit sur la seance. Pure.
+String? raisonSeanceAnnuleeDepuis(
+  Map<String, dynamic> params, {
+  required String portee,
+}) {
+  final MotifAnnulation? motif = MotifAnnulation.depuis(
+    texte: params['motif_annulation'],
+    code: params['motif_annulation_code'],
+  );
+  if (motif == null) return null;
+  return portee == 'classe'
+      ? phraseRaisonEtSuite(
+          raisonAnnulationEnseignant(motif, apresAbsenceSansRemplacant: false),
+        )
+      : phraseMotifAnnulation(motif, pour: LecteurMotif.famille);
 }
 
 /// MANQUES-GESTES (14/12/2026) : le texte de `famille_manques`, d'apres ce
