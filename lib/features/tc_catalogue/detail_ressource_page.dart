@@ -6,6 +6,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/etat_routeur_sur.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_bibliotheque/contenu_arabe.dart';
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
@@ -113,9 +114,8 @@ class _DetailEtat extends ConsumerState<DetailRessourcePage> {
     if (retour != null) {
       return () => routeur.go(retour);
     }
-    return routeur.canPop()
-        ? routeur.pop
-        : () => routeur.go(Routes.tcBibliotheque);
+    // H19-G : le retour commun (la page fermee ne se rouvre pas).
+    return () => retourBureau(context, repli: Routes.tcBibliotheque);
   }
 
   Future<void> _telecharger() async {

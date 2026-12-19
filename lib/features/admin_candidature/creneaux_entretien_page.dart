@@ -20,7 +20,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/candidature/creneaux_direction.dart';
@@ -111,14 +110,9 @@ class _EtatPage extends ConsumerState<CreneauxEntretienPage> {
       titre: c.titre,
       // BE-LISTE : le retour ramene d'ou l'on vient (la liste, filtres
       // gardes) ; sans pile (lien ouvert directement), la liste.
-      onRetour: () {
-        final GoRouter routeur = GoRouter.of(context);
-        if (routeur.canPop()) {
-          retourBureau(context);
-        } else {
-          routeur.go(Routes.adminPersonnesCandidatures);
-        }
-      },
+      // H19-G (direction S2-13) : le retour commun, sans entree nouvelle.
+      onRetour: () =>
+          retourBureau(context, repli: Routes.adminPersonnesCandidatures),
       // Une colonne de lecture (garde bureau B4) : les cartes et les
       // phrases ne s'etirent pas sur toute la largeur d'un ordinateur.
       child: Align(

@@ -21,10 +21,10 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -80,7 +80,7 @@ class _DoubleVerificationPageState
     return PageShell(
       titre: d.titre,
       sousTitre: d.sousTitre,
-      onRetour: () => GoRouter.of(context).go(Routes.compte),
+      onRetour: () => retourBureau(context, repli: Routes.compte),
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(

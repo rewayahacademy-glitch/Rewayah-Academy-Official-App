@@ -40,7 +40,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:uuid/uuid.dart';
 
@@ -59,6 +58,7 @@ import '../../core/offres/offre_horaire.dart' show LangueCours, NiveauDeclare;
 import '../../core/offres/service_offres.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/theme/app_palette.dart';
@@ -129,14 +129,11 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
       ..invalidate(nombreDemandesCreneauxATraiterProvider);
   }
 
-  void _retourListe() {
-    final GoRouter routeur = GoRouter.of(context);
-    if (routeur.canPop()) {
-      routeur.pop();
-    } else {
-      routeur.go('${RoutesDemandesCreneaux.liste}?vue=une_par_une');
-    }
-  }
+  // H19-G (direction S2-1) : le retour commun.
+  void _retourListe() => retourBureau(
+    context,
+    repli: '${RoutesDemandesCreneaux.liste}?vue=une_par_une',
+  );
 
   /// CONTRAT-COMPORTEMENT §2 : la demande relue montre son nouvel etat (§0),
   /// l'avis en haut le redit ; rien n'est pose dans le contenu.

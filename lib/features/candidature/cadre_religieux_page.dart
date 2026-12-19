@@ -38,6 +38,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/profil/service_acceptations.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -69,7 +70,12 @@ class CadreReligieuxPage extends ConsumerWidget {
       // Une adresse tapee sans candidature : le portail dit ou on en est.
       if (!lu.profilExiste || !lu.candidature.existe) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted) GoRouter.of(context).go(Routes.attente);
+          if (context.mounted) {
+            sansEntreeNouvelle(
+              context,
+              () => GoRouter.of(context).go(Routes.attente),
+            );
+          }
         });
         return PageSimple(
           titre: t.recrutement.cadre.titre,
@@ -198,11 +204,11 @@ class _ContenuCadreEtat extends ConsumerState<ContenuCadre> {
             libelle: widget.candidature.questionnaireOuvert
                 ? t.recrutement.portail.completer
                 : t.commun.retour,
-            onPress: () => GoRouter.of(context).go(
-              widget.candidature.questionnaireOuvert
-                  ? Routes.attenteCandidature
-                  : Routes.attente,
-            ),
+            // H19-G : « Retour » recule d'un pas (la page est empilee) ;
+            // « Completer » mene au formulaire.
+            onPress: () => widget.candidature.questionnaireOuvert
+                ? GoRouter.of(context).go(Routes.attenteCandidature)
+                : retourBureau(context, repli: Routes.attente),
           ),
         ],
       );

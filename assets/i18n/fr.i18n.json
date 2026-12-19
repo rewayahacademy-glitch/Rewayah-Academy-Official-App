@@ -10038,6 +10038,7 @@
     "pourPrenom": "Pour {prenom}",
     "retourAccueil": "Retour à l'accueil",
     "retourFoyer": "Retour au Foyer",
+    "retourProfil": "Retour au profil {dePrenom}",
     "reessayer": "Réessayer",
     "indisponibleTitre": "Le questionnaire n'est pas encore disponible",
     "indisponibleDetail": "Cette étape n'est pas encore ouverte par l'académie. Vous n'avez rien à faire pour l'instant\u00a0: rien n'est perdu, et vous pourrez la remplir dès qu'elle sera ouverte.",

@@ -11,13 +11,13 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/candidature/port_ma_candidature.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
@@ -39,7 +39,7 @@ class PageSimple extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PageShell(
     titre: titre ?? t.recrutement.questionnaire.titre,
-    onRetour: () => GoRouter.of(context).go(Routes.attente),
+    onRetour: () => retourBureau(context, repli: Routes.attente),
     child: Align(
       alignment: AlignmentDirectional.topCenter,
       child: ConstrainedBox(

@@ -317,16 +317,20 @@ class _EtatCandidatureDirectionPage
       // navigateur ne rouvre pas le dossier qu'on vient de fermer.
       retourBureau(context);
     } else {
-      // Sans pile (page rechargee) : la liste, avec la file du dossier.
+      // Sans pile (page rechargee) : la liste, avec la file du dossier ;
+      // H19-G (S3-1) : la liste des enseignants quand on en vient. A la
+      // place de l'entree du dossier (la page fermee ne se rouvre pas).
       final FileDuDossier? file = _file;
-      context.go(
-        file == null
-            ? Routes.adminPersonnesCandidatures
-            : Uri(
-                path: Routes.adminPersonnesCandidatures,
-                queryParameters: file.adresse.isEmpty ? null : file.adresse,
-              ).toString(),
-      );
+      final String cible =
+          widget.requete?['depuis'] == Routes.origineEnseignants
+          ? Routes.adminPersonnesEnseignants
+          : file == null
+          ? Routes.adminPersonnesCandidatures
+          : Uri(
+              path: Routes.adminPersonnesCandidatures,
+              queryParameters: file.adresse.isEmpty ? null : file.adresse,
+            ).toString();
+      sansEntreeNouvelle(context, () => context.go(cible));
     }
   }
 

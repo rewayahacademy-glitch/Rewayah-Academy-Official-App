@@ -556,10 +556,14 @@ class OngletsFiche extends StatelessWidget {
   Widget build(BuildContext context) {
     // NAV-FAMILLE-ENSEIGNANT : changer d'onglet remplace la page, sans
     // nouvelle marche de retour.
+    // H19-G (famille S2-04) : ni dans le navigateur (l'entree de l'onglet
+    // prend la place de la courante) ; la fleche sort de la fiche.
     final void Function(String chemin) aller =
         onAller ??
-        (String chemin) =>
-            unawaited(GoRouter.of(context).replace<void>(chemin));
+        (String chemin) => sansEntreeNouvelle(
+          context,
+          () => unawaited(GoRouter.of(context).replace<void>(chemin)),
+        );
     return ControleSegmente<OngletFiche>(
       key: cle,
       segments: <Segment<OngletFiche>>[

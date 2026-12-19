@@ -22,6 +22,7 @@ import '../../core/profil/service_acceptations.dart';
 import '../../core/recrutement/port_signature_contrat.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_mouvement.dart';
@@ -226,7 +227,7 @@ class _AccordsPageState extends ConsumerState<AccordsPage> {
       final bool illisible = etat.hasError || etat.hasValue;
       return PageShell(
         titre: t.accords.titre,
-        onRetour: () => GoRouter.of(context).go(Routes.attente),
+        onRetour: () => retourBureau(context, repli: Routes.attente),
         actions: illisible
             ? ActionPrincipale(
                 libelle: t.commun.reessayer,
@@ -509,7 +510,7 @@ class _AccordsPageState extends ConsumerState<AccordsPage> {
 
     return PageShell(
       titre: t.accords.titre,
-      onRetour: () => GoRouter.of(context).go(Routes.attente),
+      onRetour: () => retourBureau(context, repli: Routes.attente),
       // Le pied suit la colonne bornee du texte ; au-dela du mobile, le
       // bouton garde la largeur de son libelle, au bord de fin.
       actions: _Colonne(
@@ -799,9 +800,15 @@ class _AccordsPageState extends ConsumerState<AccordsPage> {
   /// Apres les accords : la piece d'identite pour l'enseignant qui ne l'a
   /// pas encore deposee (elle demande un fichier, elle reste une etape), le
   /// portail sinon, qui dit l'etat du compte.
-  void _suite({required bool pieceAFournir}) =>
-      GoRouter.of(context)
-          .go(pieceAFournir ? Routes.attentePiece : Routes.attente);
+  ///
+  /// H19-G (enseignant S2-1) : a la place des accords dans l'historique ; le
+  /// retour du navigateur ne rouvre pas des accords deja donnes.
+  void _suite({required bool pieceAFournir}) => sansEntreeNouvelle(
+    context,
+    () =>
+        GoRouter.of(context)
+            .go(pieceAFournir ? Routes.attentePiece : Routes.attente),
+  );
 }
 
 /// La colonne de la page, bornee comme le portail d'attente.

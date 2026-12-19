@@ -1039,8 +1039,8 @@ void main() {
       expect(find.byType(MesClassesPage), findsOneWidget);
       await toucher(tester, find.textContaining('An-Nour').first);
       expect(find.byType(FicheGroupePage), findsOneWidget);
-      final Finder retour = find.text(t.commun.retour);
-      await toucher(tester, retour.first);
+      // H19-G (enseignant S2-9) : la fleche d'en-tete de la fiche.
+      await _retour(tester);
       expect(find.byType(MesClassesPage), findsOneWidget);
       expect(routeur.state.uri.path, Routes.enseignantClasses);
       expect(find.textContaining('An-Nour'), findsWidgets);
@@ -1105,7 +1105,8 @@ void main() {
       await stabiliser(tester);
       await toucher(tester, find.text('Notification fictive').last);
       expect(find.byType(FicheGroupePage), findsOneWidget);
-      await toucher(tester, find.text(t.commun.retour).first);
+      // H19-G (enseignant S2-9) : la fleche d'en-tete de la fiche.
+      await _retour(tester);
       expect(find.byType(MesClassesPage), findsOneWidget);
       expect(routeur.state.uri.path, Routes.enseignantClasses);
     });

@@ -172,6 +172,14 @@ List<SegmentFil> ancetresFil({
       ]);
     }
   }
+  // H19-G (enseignant S2-9, contrat §6) : la fiche d'une classe appartient a
+  // « Classes » (la barre l'y allume) ; sans page d'avant (rechargement,
+  // sortie de la salle), c'est son parent, comme pour sa fleche.
+  if (segments.isEmpty &&
+      page.startsWith('${Routes.enseignantGroupe}/') &&
+      plan.racines.containsKey(Routes.enseignantClasses)) {
+    segments = <SegmentFil>[plan._segment(Routes.enseignantClasses)];
+  }
   if (segments.isEmpty) {
     final String? compte = plan.compte;
     if (compte != null &&
@@ -204,7 +212,29 @@ List<SegmentFil> ancetresFil({
       );
     }
   }
+  // H19-G (S3-1, contrat §6) : un dossier ouvert depuis la liste des
+  // enseignants (`depuis=enseignants`) a cette liste pour parent, meme apres
+  // un rechargement ou un lien direct.
+  if (ancetres.isNotEmpty &&
+      page.startsWith('${Routes.adminPersonnesCandidatures}/') &&
+      _depuisDeLAdresse(chemin) == Routes.origineEnseignants &&
+      plan._libelle(Routes.adminPersonnesEnseignants) != null) {
+    ancetres[ancetres.length - 1] = plan._segment(
+      Routes.adminPersonnesEnseignants,
+    );
+  }
   return ancetres;
+}
+
+/// La valeur de `depuis` dans l'adresse [chemin], ou `null`.
+String? _depuisDeLAdresse(String chemin) {
+  final int i = chemin.indexOf('?');
+  if (i == -1) return null;
+  try {
+    return Uri.splitQueryString(chemin.substring(i + 1))['depuis'];
+  } on FormatException {
+    return null;
+  }
 }
 
 /// Le filtre, le tri et la page de la liste d'ou vient la page [chemin]
