@@ -202,6 +202,12 @@ class _File implements PortReglagesPaie {
     );
   }
 
+  @override
+  Future<SommeARemettre> remettreSomme({
+    required int ligne,
+    required String cle,
+  }) => throw UnimplementedError();
+
   final List<String> reprises = <String>[];
 
   @override

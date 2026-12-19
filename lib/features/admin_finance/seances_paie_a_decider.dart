@@ -31,6 +31,12 @@
 // ouverte dit « payee », et la relire ferme la ligne sans rien decider
 // (« Deja payee le ... », ecrit par le serveur). Le tarif d'aujourd'hui nomme
 // la politique employee.
+//
+// H16-TER (19/12/2026, decision du pilote) : la meme liste rend les sommes
+// qui manquaient a la tresorerie libre pour rembourser une famille
+// (`somme_a_remettre.dart`) ; elles passent en tete, parce qu'une tresorerie
+// libre sous zero ne couvre plus aucune paie. Le bloc s'affiche des qu'une
+// seance ou une somme attend.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,6 +64,7 @@ import '../comptable/paiements/paiements_donnees.dart'
 import '../mfa_controleur/double_verification.dart';
 import 'examen_paie_decision.dart';
 import 'paiements/paiements_page.dart' show mineurDepuisSaisie;
+import 'somme_a_remettre.dart';
 
 /// Les seances dont la paie attend la direction, en tete de la paie des
 /// enseignants ; rien quand la file est vide.
@@ -97,13 +104,21 @@ class BlocSeancesPaieADecider extends ConsumerWidget {
     if (valeur.hasValue) {
       final SeancesPaieADecider file = valeur.requireValue;
       // Une file vide ne dit rien : le bloc n'est pas rendu.
-      if (file.seances.isEmpty) return const SizedBox.shrink();
+      if (file.vide) return const SizedBox.shrink();
       rangee = <Widget>[
         enTete,
-        Text(r.resume(n: file.seances.length), style: corps),
+        // H16-TER : les sommes a remettre d'abord, puis les seances.
+        if (file.manques.isNotEmpty)
+          Text(r.manque.resume(n: file.manques.length), style: corps),
+        if (file.seances.isNotEmpty)
+          Text(r.resume(n: file.seances.length), style: corps),
         LienFleche(
           key: cleOuvrir,
-          libelle: file.peutDecider ? r.decider : r.voir,
+          libelle: file.seances.isEmpty
+              ? r.manque.voir
+              : file.peutDecider
+              ? r.decider
+              : r.voir,
           legende: true,
           onPress: () => ouvrirSeancesPaieADecider(context),
         ),
@@ -355,6 +370,13 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
   /// (rien n'est verse) ; `null` sinon.
   String? _issue;
 
+  /// H16-TER : les sommes telles que le serveur les a rendues apres
+  /// « J'ai remis la somme » ; leur verite reste lue ici, sorties de la file.
+  final Map<int, SommeARemettre> _remises = <int, SommeARemettre>{};
+
+  /// H16-TER : la somme dont la decision est ouverte, ou `null`.
+  int? _manqueOuvert;
+
   @override
   void dispose() {
     _montant.dispose();
@@ -365,6 +387,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
   void _ouvrir(String id) => setState(() {
     _ouverte = id;
     _examenOuvert = null;
+    _manqueOuvert = null;
     _montant.clear();
     _motif.clear();
     _erreurMontant = null;
@@ -377,8 +400,23 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
   void _revenir() => setState(() {
     _ouverte = null;
     _examenOuvert = null;
+    _manqueOuvert = null;
     _erreurEnvoi = null;
   });
+
+  /// H16-TER : les sommes de la file, plus celles remises ici (leur verite),
+  /// de la plus ancienne a la plus recente.
+  List<SommeARemettre> _manques(SeancesPaieADecider file) {
+    final Map<int, SommeARemettre> parId = <int, SommeARemettre>{
+      for (final SommeARemettre m in file.manques) m.id: m,
+      ..._remises,
+    };
+    return parId.values.toList()..sort(
+      (SommeARemettre a, SommeARemettre b) => a.le.compareTo(b.le) != 0
+          ? a.le.compareTo(b.le)
+          : a.id.compareTo(b.id),
+    );
+  }
 
   /// Les seances de la file, plus celles reglees ici (leur verite), de la
   /// plus ancienne a la plus recente.
@@ -516,6 +554,20 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
     if (valeur.hasValue) {
       final SeancesPaieADecider file = valeur.requireValue;
       final List<SeancePaie> seances = _seances(file);
+      final List<SommeARemettre> manques = _manques(file);
+      // H16-TER : « J'ai remis la somme ».
+      if (_manqueOuvert case final int id when file.peutDecider) {
+        for (final SommeARemettre m in manques) {
+          if (m.id != id) continue;
+          return DecisionSommeARemettre(
+            key: ValueKey<String>('somme-a-remettre-decision-$id'),
+            somme: m,
+            onRevenir: _revenir,
+            onEcrite: (SommeARemettre ecrite) =>
+                setState(() => _remises[ecrite.id] = ecrite),
+          );
+        }
+      }
       final SeancePaie? ouverte = seances
           .where((SeancePaie s) => s.seanceId == _ouverte)
           .firstOrNull;
@@ -544,12 +596,21 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Text(
-            file.peutDecider ? r.intro : r.introLecture,
-            style: textes.bodyMedium,
-          ),
+          // L'explication des sommes, tant qu'une est a remettre.
+          if (manques.any((SommeARemettre m) => !m.remise)) ...<Widget>[
+            Text(
+              file.peutDecider ? r.manque.intro : r.manque.introLecture,
+              style: textes.bodyMedium,
+            ),
+            Ecart.vSm,
+          ],
+          if (seances.isNotEmpty || manques.isEmpty)
+            Text(
+              file.peutDecider ? r.intro : r.introLecture,
+              style: textes.bodyMedium,
+            ),
           Ecart.vLg,
-          if (seances.isEmpty)
+          if (seances.isEmpty && manques.isEmpty)
             Text(
               r.vide,
               style: palette.inkMuted.applyTo(
@@ -559,6 +620,16 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
           else
             CarteGroupee(
               sections: <Widget>[
+                for (final SommeARemettre m in manques)
+                  LigneSommeARemettre(
+                    somme: m,
+                    peutDecider: file.peutDecider,
+                    onRemettre: () => setState(() {
+                      _ouverte = null;
+                      _examenOuvert = null;
+                      _manqueOuvert = m.id;
+                    }),
+                  ),
                 for (final SeancePaie s in seances)
                   _ligne(s, file.peutDecider, palette, textes),
               ],

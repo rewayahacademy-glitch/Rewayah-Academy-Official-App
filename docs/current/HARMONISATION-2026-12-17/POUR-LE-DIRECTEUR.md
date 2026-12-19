@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 8 h 50 (heure de votre téléphone). Les
+servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 9 h 50 (heure de votre téléphone). Les
 heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moins que votre téléphone.
 
 ---
@@ -9,6 +9,18 @@ heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moin
 ## 1. Ce qui a changé cette nuit
 
 Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
+
+### Ce matin, vers 9 h 50 (heure de votre téléphone) : l'argent qui manque pour rembourser une famille
+
+- Quand une famille doit être remboursée et que l'argent de l'académie ne suffit pas, le remboursement part quand
+  même (c'était déjà la règle). Ce qui change : la somme qui manquait ne reste plus cachée. Elle apparaît dans
+  Finance, Paie des enseignants, « Séances à décider », avec une phrase simple : quelle famille, combien, quand.
+- Vous en êtes prévenu dans la cloche et sur votre téléphone, jamais par courriel.
+- Quand vous avez remis cet argent, un seul bouton : « J'ai remis la somme ». L'application l'écrit avec votre nom et
+  l'heure, et les paies d'enseignants qui attendaient cet argent partent aussitôt.
+- Aujourd'hui, aucun remboursement n'a jamais manqué d'argent : la liste est vide, et c'est normal.
+
+**Rien à essayer pour l'instant** : cela n'apparaîtra qu'au premier remboursement qui manque d'argent.
 
 ### Ce matin, vers 8 h 50 (heure de votre téléphone) : le remplacement, les derniers trous bouchés
 

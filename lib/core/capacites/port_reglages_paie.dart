@@ -377,11 +377,71 @@ class SeancePaie {
   bool get examenOuvert => examens.any((ExamenPaie e) => e.decision == null);
 }
 
+/// H16-TER (19/12/2026) : la somme qui manquait a la tresorerie libre pour
+/// rembourser une famille. Le remboursement est parti (il n'est jamais
+/// refuse) ; la direction remet la somme, puis le dit par son seul geste,
+/// « J'ai remis la somme ». Tout est ecrit par le serveur
+/// (`private.h16ter_manque_json`) ; rien n'est calcule ici.
+@immutable
+class SommeARemettre {
+  /// Cree la ligne.
+  const SommeARemettre({
+    required this.id,
+    required this.remboursement,
+    required this.manque,
+    required this.le,
+    this.famille,
+    this.remise = false,
+    this.remisePar,
+    this.remiseLe,
+    this.deja = false,
+    this.seancesPayees = 0,
+  });
+
+  /// Le numero de la ligne dans la file (la cle du geste).
+  final int id;
+
+  /// Le remboursement, dans la devise de la famille.
+  final Montant remboursement;
+
+  /// Ce qui manquait a la tresorerie libre : la somme a remettre.
+  final Montant manque;
+
+  /// Quand le remboursement a ete ecrit et le manque constate.
+  final DateTime le;
+
+  /// Le nom de la famille, ou `null` (l'ecran dit « une famille »).
+  final String? famille;
+
+  /// Vrai quand la direction a dit avoir remis la somme.
+  final bool remise;
+
+  /// Qui l'a dit (nom), ou `null`.
+  final String? remisePar;
+
+  /// Quand elle l'a dit.
+  final DateTime? remiseLe;
+
+  /// Reponse du geste « J'ai remis la somme » : vrai quand la somme etait
+  /// deja remise avant cet appui (le meme geste rejoue, ou une autre personne
+  /// de la direction arrivee la premiere) ; rien n'a ete ecrit de plus.
+  /// Toujours faux dans la liste.
+  final bool deja;
+
+  /// Reponse du geste : le nombre de paies qui attendaient faute d'argent et
+  /// que l'apport a permis d'ecrire. Toujours 0 dans la liste.
+  final int seancesPayees;
+}
+
 /// Les seances en attente de decision, et la capacite d'en decider.
 @immutable
 class SeancesPaieADecider {
   /// Cree la lecture.
-  const SeancesPaieADecider({required this.peutDecider, required this.seances});
+  const SeancesPaieADecider({
+    required this.peutDecider,
+    required this.seances,
+    this.manques = const <SommeARemettre>[],
+  });
 
   /// Vrai quand la personne connectee peut decider (la direction) ; faux
   /// pour la comptabilite, qui lit seulement.
@@ -389,6 +449,13 @@ class SeancesPaieADecider {
 
   /// Les seances, de la plus ancienne a la plus recente.
   final List<SeancePaie> seances;
+
+  /// H16-TER : les sommes a remettre, de la plus ancienne a la plus recente ;
+  /// vide quand rien ne manque (ou d'un serveur d'avant le lot).
+  final List<SommeARemettre> manques;
+
+  /// Vrai quand rien n'attend la direction.
+  bool get vide => seances.isEmpty && manques.isEmpty;
 }
 
 /// La raison d'un refus d'un geste sur une seance de la file.
@@ -462,6 +529,16 @@ abstract interface class PortReglagesPaie {
   /// Relance le calcul de la seance ; rend la seance telle qu'elle est
   /// ecrite (toujours en file si la cause demeure).
   Future<SeancePaie> reprendreSeance(String seanceId);
+
+  /// H16-TER : « J'ai remis la somme » sur la ligne [ligne], avec la [cle] du
+  /// geste (la meme a chaque nouvel essai). Rend la ligne telle que le
+  /// serveur l'a ecrite (qui, quand) ; une ligne deja fermee est rendue
+  /// telle qu'elle est. Une ligne introuvable devient [SeancePaieRefusee]
+  /// ([RefusSeancePaie.dejaReglee]) ; un refus de droit remonte tel quel.
+  Future<SommeARemettre> remettreSomme({
+    required int ligne,
+    required String cle,
+  });
 }
 
 /// **Aucune source serveur** (demonstration, tests) : le bloc n'est pas
@@ -513,6 +590,12 @@ class ReglagesPaieIndisponibles implements PortReglagesPaie {
   @override
   Future<SeancePaie> reprendreSeance(String seanceId) =>
       Future<SeancePaie>.error(_manqueFile);
+
+  @override
+  Future<SommeARemettre> remettreSomme({
+    required int ligne,
+    required String cle,
+  }) => Future<SommeARemettre>.error(_manqueFile);
 }
 
 /// Le port des reglages de la paie ; `main.dart` le branche sur Supabase.
