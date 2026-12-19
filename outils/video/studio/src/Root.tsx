@@ -1,5 +1,36 @@
-import { Composition } from "remotion";
-import { Essai } from "./Composition";
+/**
+ * Les compositions du studio vidéo de Rewayah Academy.
+ * - `Gabarit` : la démonstration complète du modèle de publicité (à copier pour chaque publicité) ;
+ * - `Apercu…` : chaque composant seul.
+ * Rendu : `npx remotion render Gabarit sortie.mp4` (voir LISEZ-MOI.md).
+ */
+import React from "react";
+import { Composition, Folder } from "remotion";
+import "./marque/polices";
+import { ApercuEtalonnage, ApercuIcones, ApercuPlan, ApercuPraxis, ApercuSousTitres, ApercuTelephoneAccueil, ApercuTelephoneSalle } from "./Apercus";
+import { DUREE_FIN, Fin } from "./composants/Fin";
+import { DUREE_GABARIT, Gabarit, SceneTelephone } from "./Gabarit";
+import { FORMAT } from "./marque/jetons";
+import { DUREE_LA_SELLE, LaSelle } from "./pubs/LaSelle";
+import { DUREE_OU_QUE_VOUS_SOYEZ, OuQueVousSoyez } from "./pubs/OuQueVousSoyez";
+
+const format = { width: FORMAT.largeur, height: FORMAT.hauteur, fps: FORMAT.ips };
+
 export const RemotionRoot: React.FC = () => (
-  <Composition id="Essai" component={Essai} durationInFrames={150} fps={30} width={1080} height={1920} />
+  <>
+    <Composition id="Gabarit" component={Gabarit} durationInFrames={DUREE_GABARIT} {...format} />
+    <Composition id="LaSelle" component={LaSelle} durationInFrames={DUREE_LA_SELLE} {...format} />
+    <Composition id="OuQueVousSoyez" component={OuQueVousSoyez} durationInFrames={DUREE_OU_QUE_VOUS_SOYEZ} {...format} />
+    <Folder name="Apercus">
+      <Composition id="ApercuPlan" component={ApercuPlan} durationInFrames={150} {...format} />
+      <Composition id="ApercuEtalonnage" component={ApercuEtalonnage} durationInFrames={90} {...format} defaultProps={{ src: "plans/pere-porte.mp4" }} />
+      <Composition id="ApercuSousTitres" component={ApercuSousTitres} durationInFrames={150} {...format} />
+      <Composition id="ApercuTelephoneSalle" component={ApercuTelephoneSalle} durationInFrames={90} {...format} />
+      <Composition id="ApercuTelephoneAccueil" component={ApercuTelephoneAccueil} durationInFrames={90} {...format} />
+      <Composition id="ApercuSceneTelephone" component={SceneTelephone} durationInFrames={138} {...format} />
+      <Composition id="ApercuPraxis" component={ApercuPraxis} durationInFrames={180} {...format} />
+      <Composition id="ApercuIcones" component={ApercuIcones} durationInFrames={1} {...format} />
+      <Composition id="ApercuFin" component={Fin} durationInFrames={DUREE_FIN * FORMAT.ips} {...format} />
+    </Folder>
+  </>
 );
