@@ -20,7 +20,7 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 - Il part à 7 h à l'heure de votre foyer, réglée sur Paris : à **9 h à l'heure de votre téléphone**. Le premier est
   attendu ce matin.
 - Ce qui ne change pas : l'urgent (un enseignant absent, une séance sans personne) arrive toujours tout de suite. Les
-  courriels qui touchent l'argent, la sécurité ou un message écrit par une personne partent toujours.
+  courriels qui touchent l'argent ou la sécurité de votre compte partent toujours, ainsi que les rappels d'entretien.
 
 **À essayer** : ce matin vers 9 h, ouvrez votre boîte. Vous devez trouver un seul courriel de résumé, et plus aucun
 courriel par message de candidat. Si l'heure ne vous convient pas, dites-le moi : c'est un réglage.
