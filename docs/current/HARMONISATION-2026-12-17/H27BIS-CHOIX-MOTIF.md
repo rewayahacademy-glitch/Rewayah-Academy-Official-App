@@ -175,8 +175,10 @@ texte) avec le lien.
 
 Postgres 16 nu, cluster neuf (la CI tourne sur Postgres 17) : `stub_auth.sql`, **777 migrations sans erreur**, puis
 les **286 scénarios de `ci.yml` dans leur ordre** (dont `scenarios_h27_remplacement_bout.sql` adapté), puis
-`scenarios_h27bis_choix_motif.sql` : **287 scénarios, 0 échec**. Rejoué sur la tête poussée de la branche (§0 du
-compte rendu au pilote).
+`scenarios_h27bis_choix_motif.sql` : **287 scénarios, 0 échec**. Rejoué deux fois, la seconde sur le commit
+`7d2fe4d499` (fichier de migration final, md5 `27a0f99c89277b8c5f3462ffe840510a`) : même résultat. Sur cette base, la
+migration appliquée une seconde fois passe, la fonction a le corps `ffabb643…`, sans droit pour `anon` ni
+`authenticated`, et les scénarios de H27 et de H27-BIS repassent.
 
 ### 3.4 Application
 
