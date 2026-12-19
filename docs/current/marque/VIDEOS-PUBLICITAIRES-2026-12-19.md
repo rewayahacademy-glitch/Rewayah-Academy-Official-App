@@ -9,7 +9,7 @@ Demande du directeur (19/12/2026) : des vidéos pour les réseaux sociaux qui ci
 | Le vieux publicitaire : « peins-moi une scène » | On ne vend pas une liste de fonctions ; on montre le moment que le client paie. | **Gardé.** Les plateformes le confirment : montrer des personnes et leur vie. |
 | Le vieux publicitaire : « coupe le son » | Si on comprend la publicité sans le son, elle est bonne. | **Gardé.** La plupart des gens défilent sans le son : sous-titres et images qui parlent seules. |
 | Le vieux publicitaire : « commence au sommet » | On ouvre sur le moment le plus fort, puis on explique. | **Gardé.** TikTok : presque tout se joue dans les 6 premières secondes. |
-| L'Égyptien et le poulet | Une seule émotion, retrouvée dans d'autres mondes, avec un personnage étrange qui revient à chaque plan. | **Gardé, avec une nuance** : l'élément étrange doit être **notre marque**, sinon on retient le poulet et pas Rewayah. Le nôtre sera **Praxis** (directeur, 19/12 : la porte sert de décor, pas de personnage), ou un vrai objet. |
+| L'Égyptien et le poulet | Une seule émotion, retrouvée dans d'autres mondes, avec un personnage étrange qui revient à chaque plan. | **Gardé, avec une nuance** : l'élément étrange doit être **notre marque**, sinon on retient le poulet et pas Rewayah. Mais on ne reprend que la leçon, jamais la recette ni les scènes (directeur, 19/12 : « c'est pour que tu utilises l'enseignement pour trouver notre propre scénario »). |
 | L'Égyptien et le lapin : « casser le motif » | Une image inattendue arrête le pouce ; vendre la sensation, pas l'objet. | **Gardé, même nuance.** |
 | Deux personnes à une table, l'écran derrière | Montrer un logiciel en conversation, dans un décor sombre. | **Gardé** pour l'application sur ordinateur. Format courant et reconnu ; aucune étude ne mesure son efficacité. |
 
@@ -23,7 +23,7 @@ Demande du directeur (19/12/2026) : des vidéos pour les réseaux sociaux qui ci
 
 Les écoles concurrentes francophones vantent toutes la même chose : cours individuels, essai gratuit, enseignant au choix, « sans engagement ». **Presque aucune ne parle de la classe stable** : la même petite classe, le même enseignant, trois fois par semaine, et un suivi que la famille voit. C'est exactement notre promesse : **la régularité qu'on n'arrive pas à tenir seul, et que toute la famille voit**. C'est notre terrain, et nous y sommes seuls.
 
-**La famille d'abord** (directeur, 19/12 : « n'oublie pas le poids que la famille a et que l'app priorise »). L'application est faite pour la famille entière : un seul compte de parent pour plusieurs enfants, l'étape de chaque enfant visible par le parent, et les parents qui peuvent apprendre eux aussi. Chaque vidéo montre donc la famille autour de l'élève, pas un élève seul.
+**La famille d'abord** (directeur, 19/12 : « n'oublie pas le poids que la famille a et que l'app priorise »). L'application est faite pour la famille entière : un seul compte de parent pour plusieurs enfants, l'étape de chaque enfant visible par le parent, et les parents qui peuvent apprendre eux aussi. La famille est une **valeur que portent les vidéos**, pas un figurant obligé dans chaque scène (directeur, 19/12). Elle s'ajoute à d'autres idées : l'autonomie de l'enfant, des repères islamiques solides dans un monde qui pousse ailleurs, la proximité à distance (le parent peut être loin et savoir que l'enfant apprend comme il faut), la régularité. Une vidéo en porte une, deux au plus ; le détail est dans `SCENARIOS-LOT-1-2026-12-19.md`.
 
 ## 3. Les publics
 
@@ -37,9 +37,9 @@ En arabe : **des classes en arabe sont possibles** (directeur, 19/12 : la grande
 
 ## 4. Les sept types de vidéos
 
-### A. « Praxis passe » : la série qui fait reconnaître la marque
-*Inspirée du poulet et du lapin.* Une même émotion, la régularité qui tient, retrouvée dans des mondes inattendus, avec **Praxis** qui apparaît à chaque plan, comme le poulet. La porte en arche n'est qu'un décor, celui de la fin (directeur, 19/12). Praxis n'est jamais généré par Google Flow, qui ne sait pas le reproduire : je l'ajoute ici, au montage, à partir de son dessin de référence. Exemples de plans : le boulanger qui ouvre à la même heure depuis vingt ans ; la marée ; le train du matin. Chaque fois, Praxis est là, dans un coin. À la fin, la porte s'ouvre sur une petite classe en ligne : « Trois fois par semaine. La même classe. Le même enseignant. » Signature : « بوّابتك نحو القرآن ».
-Pour : tout le monde, pour faire connaître la marque. Durée : 20 à 30 s. Fabrication : plans générés par Google Flow, voix, effets, montage ici.
+### A. « Les idées » : la série qui fait reconnaître la marque
+*Leçons gardées : ouvrir sur le moment le plus fort, casser le motif, se faire comprendre sans le son.* Chaque vidéo porte une de nos idées (autonomie, proximité à distance, repères, famille) avec une scène tirée de la vie de nos familles. Ce qui fait reconnaître la marque, c'est la fin, toujours la même : la porte en arche (un décor) qui s'ouvre, Praxis sur le seuil, la signature « بوّابتك نحو القرآن ». Praxis n'est jamais généré par Google Flow, qui ne sait pas le dessiner : je l'ajoute au montage.
+Pour : tout le monde. Durée : 25 s. Fabrication : plans générés par Google Flow à partir des textes que je donne ; voix, effets, écrans, Praxis et montage ici.
 
 ### B. « Le moment » : des scènes qui touchent
 *Inspirée du vieux publicitaire.* On ouvre au sommet. Exemple parents : en voiture, l'enfant à l'arrière récite Al-Fatiha, juste, et reprend doucement son père sur une lettre ; le regard du père dans le rétroviseur. Puis on montre comment on en est arrivé là : la classe, l'enseignant, les trois rendez-vous. Exemple adultes : à la fin d'un repas de famille, on demande à un homme de diriger la prière ; il hésite... puis on le voit lire sans trembler.
@@ -86,8 +86,8 @@ Cinq avis sont publiés sur le site (lus le 19/12/2026 : 4,6 sur 5 en moyenne, q
 
 ## 7. Le premier lot
 
-1. **A1 « Praxis passe »** en français, puis en arabe.
-2. **B1 « Le moment », version parents**, en français.
+1. **V1 « La selle »** (autonomie), **V2 « Où que vous soyez »** (proximité), **V3 « Le calme »** (repères), en français puis en arabe.
+2. **V4 « Le moment »** (famille), en français.
 3. **C1 « Sans le son »**.
 4. **E1 à E3**, trois questions de parents.
 5. **D « La table »**, vous et Praxis, quand vous pourrez être filmé.
