@@ -235,8 +235,10 @@ paiement reste branchée, et chaque droit par `has_function_privilege`.
 - **Flutter** : `dart analyze --fatal-infos` propre ; `h16ter_somme_a_remettre_test.dart` : 13 tests verts (dont
   « déjà remise » : aucune réussite, la phrase, la vérité du serveur, plus de bouton ; le décodage de `deja` et
   `seancesPayees` ; l'avis connu, sa page atteignable, son texte en français, anglais et arabe, sans montant) ;
-  `test/features/admin_finance`, `test/features/notifications`, `test/features/finance_recette` et
-  `test/core/reseau/etat_sans_donnees_test.dart` : voir le décompte du dernier rendu au pilote ; `verifier_jetons`,
+  `test/features/admin_finance`, `test/features/notifications`, `test/features/finance_recette`,
+  `test/features/comptable`, `test/capture/h13_contestation_capture_test.dart` et
+  `test/core/reseau/etat_sans_donnees_test.dart` ensemble, sur l'arbre commité : 1066 réussis, 829 sautés (captures
+  sans `CAPTURE_DIR`), 0 échec ; `verifier_jetons`,
   `verifier_branchement`, `verifier_conversations`, `trier_libelles_sources --verifier`, `verifier_revue` (règles de
   la CI) : sans remarque ; `dart run slang` stable.
 - **Captures** (vraies polices, 1280 et 1440, français et arabe) : `docs/current/captures/E2E/H16TER/`,
