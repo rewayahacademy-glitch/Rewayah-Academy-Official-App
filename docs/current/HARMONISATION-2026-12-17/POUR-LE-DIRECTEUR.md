@@ -12,6 +12,8 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 
 ### Cette nuit, à 3 h 30 (heure de votre téléphone)
 
+**En ligne depuis 3 h 38.** Si vous ne voyez pas ces changements, fermez l'application et rouvrez-la.
+
 - **L'enseignant retenu pour un remplacement lit le jour et l'heure** de la séance, à son heure à lui, dans la cloche,
   sur son téléphone et dans le courriel de secours. C'était le défaut que vous aviez relevé (« la séance vous est
   attribuée », sans jour ni heure).
