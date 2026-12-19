@@ -13,6 +13,7 @@ import '../../core/dossier/service_dossier.dart';
 import '../../core/fichiers/formats_admis.dart';
 import '../../core/fichiers/phrase_refus_fichier.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/deconnexion.dart';
 import '../../core/theme/app_palette.dart';
@@ -114,8 +115,13 @@ class _DepotPiecePageState extends ConsumerState<DepotPiecePage> {
       ref.invalidate(etatDossierProvider);
       // Reussi : le portail dit « Piece recue » a la ligne de la piece ; on y
       // revient tout de suite (un second appui enverrait la meme piece).
+      // H19-G (enseignant S2-1) : a la place de la page du depot dans
+      // l'historique ; le retour du navigateur ne rouvre pas la piece envoyee.
       if (mounted) {
-        GoRouter.of(context).go(Routes.attente);
+        sansEntreeNouvelle(
+          context,
+          () => GoRouter.of(context).go(Routes.attente),
+        );
       }
     } on Object catch (erreur) {
       if (mounted) {
@@ -150,7 +156,9 @@ class _DepotPiecePageState extends ConsumerState<DepotPiecePage> {
       titre: t.kyc.titre,
       // Le depot s'ouvre depuis le portail d'attente : on y revient sans
       // rien perdre du dossier.
-      onRetour: _envoi ? null : () => GoRouter.of(context).go(Routes.attente),
+      onRetour: _envoi
+          ? null
+          : () => retourBureau(context, repli: Routes.attente),
       // SALLE-1-TOUT-ICI (arbitrage du garde-cap du 07/11, option c) : la
       // piece ne conclut pas une lecture ; « Envoyer ma piece » se voit donc
       // sans defiler a 390 x 844. Le choix de la piece, puis les gestes, puis

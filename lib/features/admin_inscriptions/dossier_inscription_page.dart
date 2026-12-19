@@ -15,6 +15,7 @@ import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/capacites_effectives.dart';
 import '../../core/gestion_eleves/port_arrivees.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/barre_precedent_suivant.dart';
@@ -71,14 +72,11 @@ class _EtatDossierInscription extends ConsumerState<DossierInscriptionPage> {
     recherche: widget.recherche,
   );
 
-  void _revenir() {
-    final GoRouter routeur = GoRouter.of(context);
-    if (routeur.canPop()) {
-      routeur.pop();
-    } else {
-      routeur.go(RoutesGestionEleves.inscriptionsVue(widget.vue.code));
-    }
-  }
+  // H19-G (direction S2-1) : le retour commun.
+  void _revenir() => retourBureau(
+    context,
+    repli: RoutesGestionEleves.inscriptionsVue(widget.vue.code),
+  );
 
   void _voisine(String? reference) {
     if (reference == null) return;

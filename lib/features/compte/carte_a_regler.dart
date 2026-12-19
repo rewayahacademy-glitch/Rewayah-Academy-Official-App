@@ -32,6 +32,7 @@ import '../../core/finance/montant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -170,13 +171,20 @@ class _Contenu extends StatelessWidget {
                   ? t.foyer.finances.rechargerPour(prenom: profils.first.prenom)
                   : t.foyer.finances.rechargerPlusieurs,
               pleineLargeur: false,
-              onPress: () => unawaited(
-                GoRouter.of(context).push<void>(
-                  Routes.rechargePour(<String>[
-                    for (final FinancesProfil p in profils) p.profilId,
-                  ]),
-                ),
-              ),
+              // H19-G (famille S2-08) : la recharge sait d'ou elle part.
+              onPress: () {
+                final GoRouter routeur = GoRouter.of(context);
+                unawaited(
+                  routeur.push<void>(
+                    Routes.avecRetour(
+                      Routes.rechargePour(<String>[
+                        for (final FinancesProfil p in profils) p.profilId,
+                      ]),
+                      cheminCourant(routeur),
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         ],

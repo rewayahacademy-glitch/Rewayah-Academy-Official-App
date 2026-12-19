@@ -36,6 +36,7 @@ import '../../../core/admin/admin_domaine.dart';
 import '../../../core/admin/modeles_bibliotheque_admin.dart';
 import '../../../core/admin/port_bibliotheque_admin.dart';
 import '../../../core/i18n/strings.g.dart';
+import '../../../core/router/retour_bureau.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/tc_bibliotheque/contenu_arabe.dart';
 import '../../../core/tc_bibliotheque/donnees_catalogue.dart';
@@ -79,8 +80,9 @@ class ImportPage extends StatelessWidget {
         onglets: ongletsPedagogie(),
         indexActif: rangBibliotheque,
       ),
+      // H19-G (direction S2-13) : recule d'un pas, filtres gardes.
       onRetour: () =>
-          GoRouter.of(context).go(Routes.adminPedagogieBibliotheque),
+          retourBureau(context, repli: Routes.adminPedagogieBibliotheque),
       child: PorteBibliotheque(
         construire:
             (

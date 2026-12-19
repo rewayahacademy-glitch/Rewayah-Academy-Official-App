@@ -19,6 +19,8 @@
 // (« Reessayer »), hors ligne (bandeau de `PageShell`).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -423,8 +425,11 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
               if (p.depuisLe != null) r.depuis(date: dateCourte(p.depuisLe!)),
             ].join(' · '),
             lien: true,
-            onPress: () =>
-                context.go(RoutesGestionEleves.collaborateurPour(p.id)),
+            // H19-G (direction S2-13) : la fiche s'empile ; le retour rend
+            // la liste de l'equipe, filtres gardes.
+            onPress: () => unawaited(
+              context.push<void>(RoutesGestionEleves.collaborateurPour(p.id)),
+            ),
           ),
       ],
     );

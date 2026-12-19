@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
 import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
 import 'package:rewayah_academy/core/widgets/pressable.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
@@ -118,6 +119,10 @@ List<RouteBase> _routes() => <RouteBase>[
   GoRoute(
     path: Routes.enseignantJournee,
     builder: (BuildContext _, GoRouterState _) => const Text('journee'),
+  ),
+  GoRoute(
+    path: Routes.enseignantClasses,
+    builder: (BuildContext _, GoRouterState _) => const Text('classes'),
   ),
 ];
 
@@ -539,7 +544,12 @@ void main() {
   });
 
   group('ENS-07 : une pose, avec sa sortie', () {
-    testWidgets('la sortie ramene a la journee', (WidgetTester tester) async {
+    // H19-G (enseignant S2-9) : la fleche d'en-tete ; sans page d'avant
+    // (rechargement, sortie de la salle), « Classes », a qui la fiche
+    // appartient, et plus la Journee.
+    testWidgets('la fleche sans page d avant ramene a Classes', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         hoteRoutant(
           depart: Routes.groupePour(_groupeId),
@@ -549,10 +559,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(t.commun.retour));
+      expect(find.byType(DisqueRetour), findsOneWidget);
+      await tester.tap(find.byType(DisqueRetour));
       await tester.pumpAndSettle();
 
-      expect(find.text('journee'), findsOneWidget);
+      expect(find.text('classes'), findsOneWidget);
+      expect(find.text('journee'), findsNothing);
     });
 
     // R1 : ouvert par-dessus un ecran, le Retour y ramene (branche `pop`).
@@ -581,7 +593,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(FicheGroupePage), findsOneWidget);
 
-      await tester.tap(find.text(t.commun.retour));
+      await tester.tap(find.byType(DisqueRetour));
       await tester.pumpAndSettle();
 
       expect(find.text('precedent'), findsOneWidget);

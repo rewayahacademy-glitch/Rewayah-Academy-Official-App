@@ -139,8 +139,9 @@ void main() {
     expect(find.text(t.adulte.recharge.pourquoiPayer), findsOneWidget);
     await tester.tap(find.text(g.payer));
     await tester.pumpAndSettle();
+    // H19-G (famille S2-08) : la recharge sait d'ou elle part.
     expect(ouvertes, <String>[
-      Routes.rechargePour(<String>['e1']),
+      Routes.avecRetour(Routes.rechargePour(<String>['e1']), '/suivi'),
     ]);
   });
 

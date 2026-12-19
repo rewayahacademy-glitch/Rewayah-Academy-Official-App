@@ -571,6 +571,18 @@ Future<_Monte> _monter(
           builder: (BuildContext _, GoRouterState _) =>
               const Scaffold(body: Text('liste-personnes')),
         ),
+        // H19-G (direction S2-12) : la classe et le frere ou la soeur
+        // s'ouvrent par-dessus le dossier.
+        GoRoute(
+          path: RoutesGestionEleves.eleve,
+          builder: (BuildContext _, GoRouterState e) =>
+              Scaffold(body: Text('dossier-${e.pathParameters['eleveId']}')),
+        ),
+        GoRoute(
+          path: '${Routes.adminOperationsGroupes}/:groupeId',
+          builder: (BuildContext _, GoRouterState e) =>
+              Scaffold(body: Text('classe-${e.pathParameters['groupeId']}')),
+        ),
         // V1-GESTES-SUITE : un geste qui retire le profil d'eleve mene ici.
         GoRoute(
           path: RoutesGestionEleves.famille,
@@ -859,6 +871,37 @@ void main() {
         findsOneWidget,
       );
       expect(m.placement.envois, isEmpty);
+    });
+  });
+
+  group('H19-G (direction S2-12) : la classe et le frere s empilent', () {
+    testWidgets('« Ouvrir la classe » s empile sur le dossier ; le retour '
+        'rend l eleve', (tester) async {
+      await _monter(
+        tester,
+        dansUneClasse: true,
+        dossier: _dossier(phase: PhaseEleve.enClasse),
+      );
+      await _toucher(tester, find.text('Ouvrir la classe'));
+      expect(find.text('classe-c1'), findsOneWidget);
+      final GoRouter r = GoRouter.of(tester.element(find.text('classe-c1')));
+      // Avant H19-G : la fiche de la classe remplacait le dossier.
+      expect(r.canPop(), isTrue);
+      r.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(FicheEleveDirectionPage), findsOneWidget);
+    });
+
+    testWidgets('un frere s empile sur le dossier ; le retour rend ce '
+        'dossier', (tester) async {
+      await _monter(tester);
+      await _toucher(tester, find.text('Idriss'));
+      expect(find.text('dossier-e2'), findsOneWidget);
+      final GoRouter r = GoRouter.of(tester.element(find.text('dossier-e2')));
+      expect(r.canPop(), isTrue);
+      r.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(FicheEleveDirectionPage), findsOneWidget);
     });
   });
 

@@ -16,7 +16,6 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/elision.dart';
@@ -25,6 +24,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/offres/port_suivi_demandes.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -51,15 +51,9 @@ class ChangementClassePage extends ConsumerWidget {
   /// La demande dont la classe a change.
   final String demandeId;
 
-  void _retour(BuildContext context) {
-    final GoRouter? routeur = GoRouter.maybeOf(context);
-    if (routeur == null) return;
-    if (routeur.canPop()) {
-      routeur.pop();
-    } else {
-      routeur.go(Routes.tuteurDemandes);
-    }
-  }
+  // H19-G (famille S2-03) : le retour commun.
+  void _retour(BuildContext context) =>
+      retourBureau(context, repli: Routes.tuteurDemandes);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

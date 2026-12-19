@@ -336,7 +336,9 @@ void main() {
       );
       await stabiliser(tester);
       await toucherVoirTout(tester);
-      expect(_chemin(routeur), Routes.adminNotifications);
+      // H19-G (direction S2-8) : la page des notifications s'empile sur la
+      // page d'ou l'on a ouvert la cloche.
+      expect(Uri.parse(lieu(routeur)).path, Routes.adminNotifications);
       expect(find.byType(NotificationsPage), findsOneWidget);
       // Dans la coquille admin, aucun domaine allume.
       expect(find.byType(AdminShell), findsOneWidget);
@@ -579,7 +581,9 @@ void main() {
       await tester.tap(cloche);
       await stabiliser(tester);
       await toucherVoirTout(tester);
-      expect(_chemin(routeur), Routes.adminNotifications);
+      // H19-G (direction S2-8) : la page des notifications s'empile sur la
+      // page d'ou l'on a ouvert la cloche.
+      expect(Uri.parse(lieu(routeur)).path, Routes.adminNotifications);
       expect(find.byType(NotificationsPage), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

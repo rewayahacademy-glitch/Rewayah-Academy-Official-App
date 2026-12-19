@@ -468,6 +468,11 @@ class AdminShell extends StatelessWidget {
             ),
             ChromeNavigation.barreLaterale => null,
           },
+          // H19-G (contrat de navigation §4 : « le glissement depuis le bord
+          // et la fleche font exactement la meme chose » ; enseignant S2-7) :
+          // hors de la racine, glisser depuis le bord recule (la coquille le
+          // lit) ; il n'ouvre plus le menu, qui reste sur son bouton.
+          drawerEnableOpenDragGesture: onRetour == null,
           body: switch (chrome) {
             ChromeNavigation.barreBasse => Column(
               children: <Widget>[
