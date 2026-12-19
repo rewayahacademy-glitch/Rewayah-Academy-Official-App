@@ -434,6 +434,9 @@ void main() {
           'acces_perdu',
           'titulaire_entre',
           'remplacant_entre',
+          // H28 (19/12/2026) : la seance confiee a un autre enseignant ne
+          // revient pas au remplacant parti.
+          'confiee_autre',
         ]),
       );
       expect(refusDefinitifDeVerification(403, null), isFalse);

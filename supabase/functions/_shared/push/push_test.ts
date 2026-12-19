@@ -245,8 +245,8 @@ function tousLesTextes(): { cle: string; titre: string; texte: string }[] {
   const r: { cle: string; titre: string; texte: string }[] = []
   for (const e of [...EVENEMENTS, 'inconnu']) {
     for (const p of PORTEES) {
-      // H25 : l'anglais aussi.
-      for (const l of ['fr', 'ar', 'en']) {
+      // H25 : l'anglais aussi. H28 : l'espagnol et le portugais (leurs lignes, ou le francais).
+      for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {
         for (const n of [1, 2, 3, 11, 100]) {
           const t = texteDuPush(e, p, l, n, n > 1 ? 'tag' : null)
           r.push({ cle: `${e}/${p}/${l}/${n}`, ...t })
@@ -283,8 +283,10 @@ Deno.test('textes : chaque evenement a son texte, non generique, en FR et en AR'
   }
   assertEquals(texteDuPush('evenement_inconnu', null, 'fr', 1).texte, 'Une nouvelle notification vous attend dans l\'application.')
   assertEquals(texteDuPush('evenement_inconnu', null, 'en', 1).texte, GENERIQUE.en)
-  // Toute langue autre que l'arabe et l'anglais (H25) : francais.
-  assertEquals(texteDuPush('seance_annulee', null, 'es', 1), texteDuPush('seance_annulee', null, 'fr', 1))
+  // Toute langue autre que l'arabe et l'anglais (H25) : francais. H28 : l'espagnol et le portugais ont les lignes du
+  // remplacement et de l'annulation (test H28 ci-dessous) ; le peul, toujours le francais.
+  assertEquals(texteDuPush('seance_annulee', null, 'ff', 1), texteDuPush('seance_annulee', null, 'fr', 1))
+  assertEquals(texteDuPush('paiement_recu', null, 'es', 1), texteDuPush('paiement_recu', null, 'fr', 1))
   assertEquals(texteDuPush('seance_annulee', null, 'ar', 1).titre, 'Rewayah Academy')
 })
 
@@ -947,8 +949,9 @@ Deno.test('H27 seance annulee : le push dit pourquoi, FR, AR et EN ; jamais le t
       assert(t.length <= 120, `${code}/${l} : ${t.length}`)
       assert(!EMOJI.test(t) && !/groupe|admin|enseignante|_|[—–]/i.test(t), t)
     }
-    // Une langue sans texte propre tombe en francais ; jamais une ligne vide.
-    assertEquals(texteDuPush('seance_annulee', 'foyer', 'es', 1, null, null, false, code),
+    // Une langue sans texte propre (le peul ; H28 : l'espagnol et le portugais ont le leur) tombe en francais ; jamais
+    // une ligne vide.
+    assertEquals(texteDuPush('seance_annulee', 'foyer', 'ff', 1, null, null, false, code),
       texteDuPush('seance_annulee', 'foyer', 'fr', 1, null, null, false, code))
   }
   // Sans motif, code inconnu ou nom d'une propriete d'objet : la phrase d'avant.
@@ -968,4 +971,107 @@ Deno.test('H27 : la charge utile dit le motif quand la ligne le porte', () => {
   assertEquals(c.texte, 'Une séance est annulée : la classe est fermée.')
   const sans = JSON.parse(td.decode(chargeUtile(ligne([], { evenement: 'seance_annulee' }))))
   assertEquals(sans.texte, 'Une séance est annulée : consultez le planning dans l\'application.')
+})
+
+// H28 (19/12/2026) : les pushs du remplacement et de l'annulation en espagnol et en portugais (H27, §0 point 7). Le peul
+// n'a pas de textes ecrits : il lit le francais.
+const H28_ES_PT = [
+  'seance_annulee', 'enseignante_absente', 'remplacement_propose', 'remplacement_pris', 'remplacement_designe_admin',
+  'remplacement_pre_alerte', 'remplacement_avertissement', 'remplacement_inutile', 'remplacement_personne_en_salle',
+  'titulaire_en_retard', 'remplacant_arrive', 'enseignant_sorti_salle', 'seance_reportee', 'seance_reportee_fixee',
+  'seance_reportee_sans_date',
+]
+
+Deno.test('H28 : le remplacement et l\'annulation en espagnol et en portugais, les deux ensemble', () => {
+  for (const e of H28_ES_PT) {
+    assert(TEXTES[e]?.es !== undefined && TEXTES[e]?.pt !== undefined, `${e} sans es ou pt`)
+    for (const p of PORTEES) {
+      const fr = texteDuPush(e, p, 'fr', 1).texte
+      const es = texteDuPush(e, p, 'es', 1).texte
+      const pt = texteDuPush(e, p, 'pt', 1).texte
+      assertNotEquals(es, fr, `${e}/${p} : es`)
+      assertNotEquals(pt, fr, `${e}/${p} : pt`)
+      assertNotEquals(es, pt, `${e}/${p} : es et pt`)
+      // Le peul lit le francais.
+      assertEquals(texteDuPush(e, p, 'ff', 1).texte, fr, `${e}/${p} : ff`)
+      // Une portee qui change la phrase francaise change aussi l'espagnole et la portugaise (et l'inverse).
+      for (const q of PORTEES) {
+        const memeFr = fr === texteDuPush(e, q, 'fr', 1).texte
+        assertEquals(es === texteDuPush(e, q, 'es', 1).texte, memeFr, `${e} : ${p} / ${q} en es`)
+        assertEquals(pt === texteDuPush(e, q, 'pt', 1).texte, memeFr, `${e} : ${p} / ${q} en pt`)
+      }
+    }
+  }
+  // Parite : une ligne a l'espagnol si et seulement si elle a le portugais ; aucune autre ligne ne les a.
+  for (const [e, ligne] of Object.entries(TEXTES)) {
+    assertEquals(ligne.es !== undefined, ligne.pt !== undefined, `${e} : es sans pt ou pt sans es`)
+    assertEquals(ligne.es !== undefined, H28_ES_PT.includes(e), `${e} : es/pt hors de la liste du lot`)
+  }
+  assertEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'es', 1).texte,
+    'Se le confía la sesión: entre en la sala ahora, la clase le espera.')
+  assertEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'pt', 1).texte,
+    'A sessão é-lhe confiada: entre na sala agora, a turma está à espera.')
+  assertEquals(texteDuPush('seance_annulee', null, 'es', 1).texte,
+    'Una sesión está anulada: consulte el calendario en la aplicación.')
+  // Les autres evenements, et les push regroupes, restent en francais.
+  assertEquals(texteDuPush('paiement_recu', 'foyer', 'pt', 1), texteDuPush('paiement_recu', 'foyer', 'fr', 1))
+  assertEquals(texteDuPush('evenement_inconnu', null, 'es', 1).texte, GENERIQUE.fr)
+  assertEquals(texteDuPush('admission_recue', 'direction', 'pt', 3, 'candidatures'),
+    texteDuPush('admission_recue', 'direction', 'fr', 3, 'candidatures'))
+})
+
+Deno.test('H28 : le motif d\'une seance annulee en espagnol et en portugais', () => {
+  assertEquals(texteDuPush('seance_annulee', 'foyer', 'es', 1, null, null, false, 'classe_fermee').texte,
+    'Una sesión está anulada: la clase está cerrada.')
+  assertEquals(texteDuPush('seance_annulee', 'foyer', 'pt', 1, null, null, false, 'classe_fermee').texte,
+    'Uma sessão está anulada: a turma está encerrada.')
+  for (const code of Object.keys(MOTIFS_ANNULATION)) {
+    const vus = new Set(['fr', 'ar', 'en', 'es', 'pt'].map((l) =>
+      texteDuPush('seance_annulee', 'foyer', l, 1, null, null, false, code).texte))
+    assertEquals(vus.size, 5, code)
+    for (const l of ['es', 'pt']) {
+      const t = texteDuPush('seance_annulee', 'foyer', l, 1, null, null, false, code).texte
+      assertNotEquals(t, texteDuPush('seance_annulee', 'foyer', l, 1).texte, `${code}/${l}`)
+      assert(t.length <= 120 && !EMOJI.test(t) && !/groupe|admin|_|[—–]/i.test(t), t)
+    }
+  }
+})
+
+Deno.test('H28 : le jour et l\'heure en espagnol et en portugais, La Mecque comprise', () => {
+  const d = '2026-12-19T19:00:00'
+  assertEquals(quandDuPush(d, 'es'), 'sábado 19 de diciembre a las 19:00')
+  assertEquals(quandDuPush(d, 'pt'), 'sábado, 19 de dezembro, às 19:00')
+  assertEquals(quandDuPush('2026-12-21T08:05:00', 'pt', true), 'segunda-feira, 21 de dezembro, às 08:05, hora de Meca')
+  assertEquals(texteDuPush('remplacement_propose', null, 'es', 1, null, d).texte,
+    'Se le propone la sustitución del sábado 19 de diciembre a las 19:00: responda en la aplicación.')
+  assertEquals(texteDuPush('remplacement_propose', null, 'pt', 1, null, d, true).texte,
+    'É-lhe proposta a substituição de sábado, 19 de dezembro, às 19:00, hora de Meca: responda na aplicação.')
+  assertEquals(texteDuPush('remplacement_pris', 'remplacant', 'es', 1, null, d, true).texte,
+    'Se le confía como sustituto la sesión del sábado 19 de diciembre a las 19:00, hora de La Meca: consulte su jornada.')
+  assertEquals(texteDuPush('remplacement_designe_admin', null, 'pt', 1, null, d).texte,
+    'A direção designou-o para a substituição de sábado, 19 de dezembro, às 19:00: consulte a sessão.')
+  // « Maintenant » reste sans date ; sans date lisible, la phrase sans date.
+  for (const l of ['es', 'pt']) {
+    assertEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', l, 1, null, d),
+      texteDuPush('remplacement_pris', 'remplacant_maintenant', l, 1))
+    assertEquals(texteDuPush('remplacement_propose', null, l, 1, null, 'demain'), texteDuPush('remplacement_propose', null, l, 1))
+  }
+  // Le peul lit la date en francais.
+  assertEquals(texteDuPush('remplacement_propose', null, 'ff', 1, null, d), texteDuPush('remplacement_propose', null, 'fr', 1, null, d))
+  // Toute date d'une annee, chaque texte date, avec ou sans La Mecque : longueur tenue, aucun mot interdit.
+  for (let jour = 0; jour < 366; jour++) {
+    const j = new Date(Date.UTC(2028, 0, 1 + jour)).toISOString().slice(0, 10)
+    for (const l of ['es', 'pt']) {
+      for (const [e, p] of [['remplacement_propose', null], ['remplacement_pris', 'remplacant'],
+        ['remplacement_designe_admin', null]] as [string, string | null][]) {
+        for (const mecque of [false, true]) {
+          const { texte } = texteDuPush(e, p, l, 1, null, `${j}T23:59:00`, mecque)
+          assert(texte.length <= 120, `${j}/${l}/${e}/${mecque} : ${texte.length} « ${texte} »`)
+          assert(!/groupe|admin|_|[—–]/i.test(texte), texte)
+          assert(texte.includes('23:59'), texte)
+          assertEquals(/Meca/.test(texte), mecque, texte)
+        }
+      }
+    }
+  }
 })

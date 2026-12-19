@@ -2147,6 +2147,16 @@ void main() {
             t.a3bis.salle.remplacantEntreTitre,
             t.a3bis.salle.remplacantEntre,
           ),
+          // H28 (19/12/2026) : le remplacant parti qui revient lit que la
+          // seance a ete confiee a un autre enseignant pendant son absence.
+          (
+            DetailRefusSalle(
+              motif: MotifServeurSalle.confieeAutre,
+              finUtc: finServeur,
+            ),
+            t.a3bis.salle.confieeAutreTitre,
+            t.a3bis.salle.confieeAutre,
+          ),
           // SNT (03/11/2026) : la seance n'a pas ete tenue, elle est reportee.
           (
             DetailRefusSalle(

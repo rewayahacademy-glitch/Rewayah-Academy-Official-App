@@ -51,6 +51,12 @@ void main() {
           ?.motif,
       MotifServeurSalle.seanceReportee,
     );
+    // H28 (19/12/2026) : le remplacant parti, remplace a son tour.
+    expect(
+      DetailRefusSalle.depuis(<String, dynamic>{'motif': 'confiee_autre'})
+          ?.motif,
+      MotifServeurSalle.confieeAutre,
+    );
   });
 
   test('le refus generique, ou une forme inattendue : aucun motif', () {

@@ -72,6 +72,17 @@ Deno.test('seance_reportee (SNT) passe : la salle d une seance reportee dit pour
   )
 })
 
+// H28 (19/12/2026) : le remplacant parti, remplace a son tour, lit que la
+// seance a ete confiee a un autre enseignant, pas le refus generique.
+Deno.test('confiee_autre (H28) passe : le remplacant parti lit que la seance est confiee a un autre', () => {
+  assertEquals(
+    lireMotifSalle({ motif: 'confiee_autre', fin_utc: '2026-12-19T19:00:00+00:00', ouverture_utc: null, grace_minutes: 15 }),
+    { motif: 'confiee_autre', fin_utc: '2026-12-19T19:00:00+00:00', ouverture_utc: null, grace_minutes: 15 },
+  )
+  // Le refus de la base (« non inscrit ») n'est un motif personnel ni avant ni apres : seule la base le dit.
+  assertEquals(motifPersonnel('non inscrit a cette seance'), null)
+})
+
 // SITUATIONS-GRAVES (11/11/2026) : chaque refus dit sa vraie raison.
 Deno.test('les refus qui ne concernent que l\'appelant ont leur motif', () => {
   const vide = { fin_utc: null, ouverture_utc: null, grace_minutes: null }
