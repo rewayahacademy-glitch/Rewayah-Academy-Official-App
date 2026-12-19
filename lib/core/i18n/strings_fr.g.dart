@@ -66718,61 +66718,61 @@ class Traductions$admin$finance$seancesPaie$manque$fr {
 	// Translations
 
 	/// fr: 'Somme à remettre : {manque}'
-	String titre({required Object manque}) => 'Somme à remettre : ${manque}';
+	String titre({required Object manque}) => 'Somme à remettre : ${manque}';
 
 	/// fr: 'Somme remise : {manque}'
-	String titreRemise({required Object manque}) => 'Somme remise : ${manque}';
+	String titreRemise({required Object manque}) => 'Somme remise : ${manque}';
 
 	/// fr: 'Somme à remettre.'
 	String get aRemettre => 'Somme à remettre.';
 
 	/// fr: '(one) {{n} somme manquait à un remboursement : elle est à remettre.} (other) {{n} sommes manquaient à des remboursements : elles sont à remettre.}'
 	String resume({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} somme manquait à un remboursement : elle est à remettre.',
-		other: '${n} sommes manquaient à des remboursements : elles sont à remettre.',
+		one: '${n} somme manquait à un remboursement : elle est à remettre.',
+		other: '${n} sommes manquaient à des remboursements : elles sont à remettre.',
 	);
 
 	/// fr: 'Voir les sommes à remettre'
 	String get voir => 'Voir les sommes à remettre';
 
 	/// fr: 'Une somme à remettre : il manquait cette somme dans la trésorerie libre de l'académie pour rembourser une famille. Le remboursement est parti. Quand vous l'avez remise, dites-le : elle est écrite dans la trésorerie libre, avec votre nom et l'heure.'
-	String get intro => 'Une somme à remettre : il manquait cette somme dans la trésorerie libre de l\'académie pour rembourser une famille. Le remboursement est parti. Quand vous l\'avez remise, dites-le : elle est écrite dans la trésorerie libre, avec votre nom et l\'heure.';
+	String get intro => 'Une somme à remettre : il manquait cette somme dans la trésorerie libre de l\'académie pour rembourser une famille. Le remboursement est parti. Quand vous l\'avez remise, dites-le : elle est écrite dans la trésorerie libre, avec votre nom et l\'heure.';
 
 	/// fr: 'Une somme à remettre : il manquait cette somme dans la trésorerie libre de l'académie pour rembourser une famille. Le remboursement est parti. Seule la direction dit qu'elle est remise ; la somme est alors écrite dans la trésorerie libre, et c'est écrit ici.'
-	String get introLecture => 'Une somme à remettre : il manquait cette somme dans la trésorerie libre de l\'académie pour rembourser une famille. Le remboursement est parti. Seule la direction dit qu\'elle est remise ; la somme est alors écrite dans la trésorerie libre, et c\'est écrit ici.';
+	String get introLecture => 'Une somme à remettre : il manquait cette somme dans la trésorerie libre de l\'académie pour rembourser une famille. Le remboursement est parti. Seule la direction dit qu\'elle est remise ; la somme est alors écrite dans la trésorerie libre, et c\'est écrit ici.';
 
 	/// fr: 'Remboursement de {remboursement} à la famille {famille}, le {date} : il manquait {manque} dans la trésorerie libre de l'académie.'
-	String phrase({required Object remboursement, required Object famille, required Object date, required Object manque}) => 'Remboursement de ${remboursement} à la famille ${famille}, le ${date} : il manquait ${manque} dans la trésorerie libre de l\'académie.';
+	String phrase({required Object remboursement, required Object famille, required Object date, required Object manque}) => 'Remboursement de ${remboursement} à la famille ${famille}, le ${date} : il manquait ${manque} dans la trésorerie libre de l\'académie.';
 
 	/// fr: 'Remboursement de {remboursement} à une famille, le {date} : il manquait {manque} dans la trésorerie libre de l'académie.'
-	String phraseSansFamille({required Object remboursement, required Object date, required Object manque}) => 'Remboursement de ${remboursement} à une famille, le ${date} : il manquait ${manque} dans la trésorerie libre de l\'académie.';
+	String phraseSansFamille({required Object remboursement, required Object date, required Object manque}) => 'Remboursement de ${remboursement} à une famille, le ${date} : il manquait ${manque} dans la trésorerie libre de l\'académie.';
 
 	/// fr: 'J'ai remis la somme'
 	String get geste => 'J\'ai remis la somme';
 
 	/// fr: 'Dites-le ici quand vous avez remis {manque} dans la trésorerie libre de l'académie. Ce geste écrit l'arrivée de {manque} dans la trésorerie libre, une seule fois : son solde remonte d'autant, et les paies d'enseignants qui attendaient cet argent s'écrivent aussitôt. La ligne dit que la somme est remise, avec votre nom et l'heure, puis elle sort de cette liste.'
-	String detail({required Object manque}) => 'Dites-le ici quand vous avez remis ${manque} dans la trésorerie libre de l\'académie. Ce geste écrit l\'arrivée de ${manque} dans la trésorerie libre, une seule fois : son solde remonte d\'autant, et les paies d\'enseignants qui attendaient cet argent s\'écrivent aussitôt. La ligne dit que la somme est remise, avec votre nom et l\'heure, puis elle sort de cette liste.';
+	String detail({required Object manque}) => 'Dites-le ici quand vous avez remis ${manque} dans la trésorerie libre de l\'académie. Ce geste écrit l\'arrivée de ${manque} dans la trésorerie libre, une seule fois : son solde remonte d\'autant, et les paies d\'enseignants qui attendaient cet argent s\'écrivent aussitôt. La ligne dit que la somme est remise, avec votre nom et l\'heure, puis elle sort de cette liste.';
 
 	/// fr: 'J'ai remis {manque}'
 	String confirmer({required Object manque}) => 'J\'ai remis ${manque}';
 
 	/// fr: 'Somme de {manque} remise par {par} le {date} : apport écrit dans la trésorerie libre.'
-	String remise({required Object manque, required Object par, required Object date}) => 'Somme de ${manque} remise par ${par} le ${date} : apport écrit dans la trésorerie libre.';
+	String remise({required Object manque, required Object par, required Object date}) => 'Somme de ${manque} remise par ${par} le ${date} : apport écrit dans la trésorerie libre.';
 
 	/// fr: 'Cette somme n'est plus à remettre : la ligne a déjà été fermée ou n'existe plus. Revenez à la liste pour la relire.'
-	String get erreurIntrouvable => 'Cette somme n\'est plus à remettre : la ligne a déjà été fermée ou n\'existe plus. Revenez à la liste pour la relire.';
+	String get erreurIntrouvable => 'Cette somme n\'est plus à remettre : la ligne a déjà été fermée ou n\'existe plus. Revenez à la liste pour la relire.';
 
 	/// fr: 'Seule la direction dit qu'une somme est remise, avec la double vérification. Reconnectez-vous avec le compte de la direction.'
 	String get erreurDroit => 'Seule la direction dit qu\'une somme est remise, avec la double vérification. Reconnectez-vous avec le compte de la direction.';
 
 	/// fr: 'Ce n'est pas confirmé : la demande n'est peut-être pas parvenue jusqu'à Rewayah. Réessayez : le même geste ne s'écrit jamais deux fois.'
-	String get erreurEnvoi => 'Ce n\'est pas confirmé : la demande n\'est peut-être pas parvenue jusqu\'à Rewayah. Réessayez : le même geste ne s\'écrit jamais deux fois.';
+	String get erreurEnvoi => 'Ce n\'est pas confirmé : la demande n\'est peut-être pas parvenue jusqu\'à Rewayah. Réessayez : le même geste ne s\'écrit jamais deux fois.';
 
 	/// fr: 'Cette somme était déjà remise : votre appui n'a rien écrit de plus.'
-	String get deja => 'Cette somme était déjà remise : votre appui n\'a rien écrit de plus.';
+	String get deja => 'Cette somme était déjà remise : votre appui n\'a rien écrit de plus.';
 
 	/// fr: 'Une somme manquait pour rembourser une famille : elle est à remettre. Voyez-la dans Finance, Paie des enseignants.'
-	String get notification => 'Une somme manquait pour rembourser une famille : elle est à remettre. Voyez-la dans Finance, Paie des enseignants.';
+	String get notification => 'Une somme manquait pour rembourser une famille : elle est à remettre. Voyez-la dans Finance, Paie des enseignants.';
 }
 
 // Path: admin.finance.reglagesPaie.point
@@ -82254,24 +82254,24 @@ extension on Traductions {
 			'admin.finance.seancesPaie.verite.fondsManqueEncore' => ({required Object manque}) => 'Rien n\'est versé : il manque encore ${manque}. La séance attend toujours dans cette liste.',
 			'admin.finance.seancesPaie.verite.relancee' => 'Calcul relancé : la cause demeure, la séance attend toujours une décision.',
 			'admin.finance.seancesPaie.laDirection' => 'la direction',
-			'admin.finance.seancesPaie.manque.titre' => ({required Object manque}) => 'Somme à remettre : ${manque}',
-			'admin.finance.seancesPaie.manque.titreRemise' => ({required Object manque}) => 'Somme remise : ${manque}',
+			'admin.finance.seancesPaie.manque.titre' => ({required Object manque}) => 'Somme à remettre : ${manque}',
+			'admin.finance.seancesPaie.manque.titreRemise' => ({required Object manque}) => 'Somme remise : ${manque}',
 			'admin.finance.seancesPaie.manque.aRemettre' => 'Somme à remettre.',
-			'admin.finance.seancesPaie.manque.resume' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} somme manquait à un remboursement : elle est à remettre.', other: '${n} sommes manquaient à des remboursements : elles sont à remettre.', ), 
+			'admin.finance.seancesPaie.manque.resume' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} somme manquait à un remboursement : elle est à remettre.', other: '${n} sommes manquaient à des remboursements : elles sont à remettre.', ), 
 			'admin.finance.seancesPaie.manque.voir' => 'Voir les sommes à remettre',
-			'admin.finance.seancesPaie.manque.intro' => 'Une somme à remettre : il manquait cette somme dans la trésorerie libre de l\'académie pour rembourser une famille. Le remboursement est parti. Quand vous l\'avez remise, dites-le : elle est écrite dans la trésorerie libre, avec votre nom et l\'heure.',
-			'admin.finance.seancesPaie.manque.introLecture' => 'Une somme à remettre : il manquait cette somme dans la trésorerie libre de l\'académie pour rembourser une famille. Le remboursement est parti. Seule la direction dit qu\'elle est remise ; la somme est alors écrite dans la trésorerie libre, et c\'est écrit ici.',
-			'admin.finance.seancesPaie.manque.phrase' => ({required Object remboursement, required Object famille, required Object date, required Object manque}) => 'Remboursement de ${remboursement} à la famille ${famille}, le ${date} : il manquait ${manque} dans la trésorerie libre de l\'académie.',
-			'admin.finance.seancesPaie.manque.phraseSansFamille' => ({required Object remboursement, required Object date, required Object manque}) => 'Remboursement de ${remboursement} à une famille, le ${date} : il manquait ${manque} dans la trésorerie libre de l\'académie.',
+			'admin.finance.seancesPaie.manque.intro' => 'Une somme à remettre : il manquait cette somme dans la trésorerie libre de l\'académie pour rembourser une famille. Le remboursement est parti. Quand vous l\'avez remise, dites-le : elle est écrite dans la trésorerie libre, avec votre nom et l\'heure.',
+			'admin.finance.seancesPaie.manque.introLecture' => 'Une somme à remettre : il manquait cette somme dans la trésorerie libre de l\'académie pour rembourser une famille. Le remboursement est parti. Seule la direction dit qu\'elle est remise ; la somme est alors écrite dans la trésorerie libre, et c\'est écrit ici.',
+			'admin.finance.seancesPaie.manque.phrase' => ({required Object remboursement, required Object famille, required Object date, required Object manque}) => 'Remboursement de ${remboursement} à la famille ${famille}, le ${date} : il manquait ${manque} dans la trésorerie libre de l\'académie.',
+			'admin.finance.seancesPaie.manque.phraseSansFamille' => ({required Object remboursement, required Object date, required Object manque}) => 'Remboursement de ${remboursement} à une famille, le ${date} : il manquait ${manque} dans la trésorerie libre de l\'académie.',
 			'admin.finance.seancesPaie.manque.geste' => 'J\'ai remis la somme',
-			'admin.finance.seancesPaie.manque.detail' => ({required Object manque}) => 'Dites-le ici quand vous avez remis ${manque} dans la trésorerie libre de l\'académie. Ce geste écrit l\'arrivée de ${manque} dans la trésorerie libre, une seule fois : son solde remonte d\'autant, et les paies d\'enseignants qui attendaient cet argent s\'écrivent aussitôt. La ligne dit que la somme est remise, avec votre nom et l\'heure, puis elle sort de cette liste.',
+			'admin.finance.seancesPaie.manque.detail' => ({required Object manque}) => 'Dites-le ici quand vous avez remis ${manque} dans la trésorerie libre de l\'académie. Ce geste écrit l\'arrivée de ${manque} dans la trésorerie libre, une seule fois : son solde remonte d\'autant, et les paies d\'enseignants qui attendaient cet argent s\'écrivent aussitôt. La ligne dit que la somme est remise, avec votre nom et l\'heure, puis elle sort de cette liste.',
 			'admin.finance.seancesPaie.manque.confirmer' => ({required Object manque}) => 'J\'ai remis ${manque}',
-			'admin.finance.seancesPaie.manque.remise' => ({required Object manque, required Object par, required Object date}) => 'Somme de ${manque} remise par ${par} le ${date} : apport écrit dans la trésorerie libre.',
-			'admin.finance.seancesPaie.manque.erreurIntrouvable' => 'Cette somme n\'est plus à remettre : la ligne a déjà été fermée ou n\'existe plus. Revenez à la liste pour la relire.',
+			'admin.finance.seancesPaie.manque.remise' => ({required Object manque, required Object par, required Object date}) => 'Somme de ${manque} remise par ${par} le ${date} : apport écrit dans la trésorerie libre.',
+			'admin.finance.seancesPaie.manque.erreurIntrouvable' => 'Cette somme n\'est plus à remettre : la ligne a déjà été fermée ou n\'existe plus. Revenez à la liste pour la relire.',
 			'admin.finance.seancesPaie.manque.erreurDroit' => 'Seule la direction dit qu\'une somme est remise, avec la double vérification. Reconnectez-vous avec le compte de la direction.',
-			'admin.finance.seancesPaie.manque.erreurEnvoi' => 'Ce n\'est pas confirmé : la demande n\'est peut-être pas parvenue jusqu\'à Rewayah. Réessayez : le même geste ne s\'écrit jamais deux fois.',
-			'admin.finance.seancesPaie.manque.deja' => 'Cette somme était déjà remise : votre appui n\'a rien écrit de plus.',
-			'admin.finance.seancesPaie.manque.notification' => 'Une somme manquait pour rembourser une famille : elle est à remettre. Voyez-la dans Finance, Paie des enseignants.',
+			'admin.finance.seancesPaie.manque.erreurEnvoi' => 'Ce n\'est pas confirmé : la demande n\'est peut-être pas parvenue jusqu\'à Rewayah. Réessayez : le même geste ne s\'écrit jamais deux fois.',
+			'admin.finance.seancesPaie.manque.deja' => 'Cette somme était déjà remise : votre appui n\'a rien écrit de plus.',
+			'admin.finance.seancesPaie.manque.notification' => 'Une somme manquait pour rembourser une famille : elle est à remettre. Voyez-la dans Finance, Paie des enseignants.',
 			'admin.finance.reglagesPaie.point.titre' => 'Point de fin de séance',
 			'admin.finance.reglagesPaie.point.resume' => ({required Object heures, required Object n}) => 'Corrigeable ${heures} h après l\'envoi · « A suivi » compte au plus ${n} fois par semaine',
 			'admin.finance.reglagesPaie.point.cahierOui' => 'Tient lieu de cahier',
