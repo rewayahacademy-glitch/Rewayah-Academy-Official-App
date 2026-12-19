@@ -5,7 +5,7 @@ Lot confié par le pilote le 19/12/2026, suite de H16 (`H16-CAISSE.md`) et de la
 manque est pris sur la trésorerie libre ». Ce lot ferme deux lignes du §0 de H16 : « aucune reprise automatique » et
 « les remboursements aux familles sortent encore de cette caisse sans plancher ».
 
-Branche `claude/h16bis-reprise`, PR brouillon (numéro dans le registre). Migration
+Branche `claude/h16bis-reprise`, PR brouillon #1039. Migration
 `supabase/migrations/20261220900000_h16bis_reprise.sql`. Scénario `supabase/tests/scenarios_h16bis_reprise.sql`.
 
 ## 0. Ce qui est faux, bloqué ou non prouvé
