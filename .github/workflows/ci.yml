@@ -1305,6 +1305,9 @@ jobs:
       - name: Scenario SQL h25_remplacement_suite
         shell: bash
         run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h25_remplacement_suite.sql
+      - name: Scenario SQL h28_remplacement_restes
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h28_remplacement_restes.sql
 
       # H29 (pilote, 19/12/2026) : 208 scenarios ecrits par des lots passes et jamais rejoues ici. Ils restent la
       # DERNIERE etape du job : les scenarios ajoutes plus tard se placent au-dessus. Liste, et scenarios encore
