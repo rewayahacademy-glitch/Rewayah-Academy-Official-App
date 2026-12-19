@@ -33,6 +33,7 @@ import '../../../core/admin/port_bibliotheque_admin.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
 import '../../../core/reseau/etat_sans_donnees.dart';
+import '../../../core/router/retour_bureau.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -67,8 +68,10 @@ class PublicationPage extends StatelessWidget {
         onglets: ongletsPedagogie(),
         indexActif: rangBibliotheque,
       ),
+      // H19-G (direction S2-13) : recule d'un pas ; sans page d'avant, la
+      // fiche du document.
       onRetour: () =>
-          GoRouter.of(context).go(Routes.adminPedagogieSupport(supportId)),
+          retourBureau(context, repli: Routes.adminPedagogieSupport(supportId)),
       child: PorteBibliotheque(
         construire: (
           BuildContext context,

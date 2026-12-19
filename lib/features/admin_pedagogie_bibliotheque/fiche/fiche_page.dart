@@ -38,6 +38,7 @@ import '../../../core/i18n/dates_appareil.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
 import '../../../core/reseau/etat_sans_donnees.dart';
+import '../../../core/router/retour_bureau.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/tc_bibliotheque/donnees_catalogue.dart';
 import '../../../core/tc_bibliotheque/library_resource.dart';
@@ -84,8 +85,9 @@ class FichePage extends StatelessWidget {
         onglets: ongletsPedagogie(),
         indexActif: rangBibliotheque,
       ),
+      // H19-G (direction S2-13) : recule d'un pas, filtres gardes.
       onRetour: () =>
-          GoRouter.of(context).go(Routes.adminPedagogieBibliotheque),
+          retourBureau(context, repli: Routes.adminPedagogieBibliotheque),
       child: PorteBibliotheque(
         construire: (
           BuildContext context,

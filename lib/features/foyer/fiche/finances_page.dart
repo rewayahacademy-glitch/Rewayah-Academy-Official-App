@@ -19,6 +19,7 @@ import '../../../core/icons/app_icons.dart';
 import '../../../core/nouveautes/nouveautes.dart';
 import '../../../core/reseau/etat_sans_donnees.dart';
 import '../../../core/reseau/service_reseau.dart';
+import '../../../core/router/chemin_retour.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/tc_horloge/mon_horloge.dart';
 import '../../../core/theme/app_gabarit.dart';
@@ -186,10 +187,18 @@ class _CorpsFinances extends ConsumerWidget {
         libelleRecharger: t.foyer.finances.rechargerPour(
           prenom: finance.prenom,
         ),
-        onRecharger: () => unawaited(
-          GoRouter.of(context)
-              .push<void>(Routes.rechargePour(<String>[finance.profilId])),
-        ),
+        // H19-G (famille S2-08) : la recharge sait d'ou elle part.
+        onRecharger: () {
+          final GoRouter routeur = GoRouter.of(context);
+          unawaited(
+            routeur.push<void>(
+              Routes.avecRetour(
+                Routes.rechargePour(<String>[finance.profilId]),
+                cheminCourant(routeur),
+              ),
+            ),
+          );
+        },
         semantiqueMouvements: t.ficheEleve.finances.voirMouvementsSemantique(
           dePrenom: deDevant(
             finance.prenom,

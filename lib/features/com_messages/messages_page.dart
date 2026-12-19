@@ -38,6 +38,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -140,7 +141,15 @@ class MessagesPage extends StatelessWidget {
       adresseRouteurSur(context) ?? Uri(),
       filOuvert: filId != null,
     );
-    GoRouter.of(context).go('$liste/${Uri.encodeComponent(id)}');
+    final String cible = '$liste/${Uri.encodeComponent(id)}';
+    // H19-G : passer d'un fil a un autre (liste et fil cote a cote) remplace
+    // le fil dans l'historique, comme un onglet ; ouvrir un fil depuis la
+    // liste ajoute un pas, que la fleche du fil recule.
+    if (filId != null) {
+      sansEntreeNouvelle(context, () => GoRouter.of(context).go(cible));
+    } else {
+      GoRouter.of(context).go(cible);
+    }
   }
 
   /// Le retour de la page passe d'abord par le chemin du retour systeme :
@@ -152,7 +161,17 @@ class MessagesPage extends StatelessWidget {
     // Un fil ouvert depuis une page (la Classe) ramene a cette page ; sans
     // origine (liste des Messages, lien direct), le comportement habituel.
     final String? origine = retourDuFil(adresseRouteurSur(context));
-    GoRouter.of(context).go(origine ?? chemin);
+    // H19-G (enseignant S2-1) : la fleche recule d'un pas dans l'historique
+    // (la liste, ou la page d'ou le fil a ete ouvert) ; le retour du
+    // navigateur ne rouvre donc jamais la conversation fermee. Sans page
+    // d'avant (lien direct, application installee), la page d'origine, a la
+    // place du fil.
+    if (reculerDUnPas()) return;
+    if (!context.mounted) return;
+    sansEntreeNouvelle(
+      context,
+      () => GoRouter.of(context).go(origine ?? chemin),
+    );
   }
 
   @override

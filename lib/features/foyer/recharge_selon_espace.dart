@@ -18,6 +18,8 @@ import '../../core/capacites/port_mes_finances.dart'
     show mesFinancesProvider, mesMouvementsProvider;
 import '../../core/finance/montant.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/chemin_retour.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import 'finances_foyer.dart' show financesFoyerProvider;
 import 'invitation_conjoint.dart' show RechargeFoyerPage, ResultatRechargePage;
@@ -43,11 +45,38 @@ EspaceRecharge espaceDeLaRecharge(String route) {
 
 /// L'adresse du resultat ou le prestataire ramene apres un paiement parti de
 /// [route], [marque] a la place de l'identifiant de la commande.
-String resultatApresPaiement(String route, String marque) =>
-    Routes.resultatRechargePour(
-      marque,
-      eleve: espaceDeLaRecharge(route) == EspaceRecharge.eleveAdulte,
-    );
+///
+/// H19-G (famille S2-08) : la page d'ou la recharge est partie (`retour=`)
+/// voyage avec le resultat.
+String resultatApresPaiement(String route, String marque) {
+  final String? retour = cheminRetourValide(
+    Uri.tryParse(route)?.queryParameters['retour'],
+  );
+  return Routes.resultatRechargePour(
+    marque,
+    recharge: <String, String>{'retour': ?retour},
+    eleve: espaceDeLaRecharge(route) == EspaceRecharge.eleveAdulte,
+  );
+}
+
+/// H19-G (famille S2-08) : la page d'ou la recharge est partie (`retour=`),
+/// si elle est une destination permise ; sinon `null`.
+String? origineRecharge(Map<String, String> parametres) =>
+    cheminRetourValide(parametres['retour']);
+
+/// Le mot du retour du resultat vers [cible] quand ce ne sont pas les soldes
+/// (l'Accueil, les demandes) ; `null` : « Retour aux soldes ».
+String? libelleRetourVers(String cible) {
+  final String chemin = cible.split('?').first;
+  if (chemin == Routes.tuteurAccueil || chemin == Routes.eleveAdulte) {
+    return t.commun.etats.actions.retourAccueil;
+  }
+  if (chemin == Routes.tuteurDemandes ||
+      chemin.startsWith('${Routes.tuteurDemandes}/')) {
+    return t.suiviFamille.retour;
+  }
+  return null;
+}
 
 /// Ou la recharge ramene quand on l'abandonne ou qu'elle est finie.
 String sortieRecharge(EspaceRecharge espace, Map<String, String> parametres) =>
@@ -113,13 +142,12 @@ class RechargeSelonEspace extends StatelessWidget {
       libelleRevenirPaiements: espace == EspaceRecharge.eleveAdulte
           ? t.adulte.recharge.revenirMesPaiements
           : null,
-      onAbandon: () =>
-          GoRouter.of(context).go(sortieRecharge(espace, parametres)),
+      onAbandon: () => _sortir(context, parametres),
       // Apres le paiement, l'espace relit ses finances (soldes, etats) au
       // lieu de montrer les anciennes.
       onTerminee: () {
         _relireFinances(context, espace);
-        GoRouter.of(context).go(sortieRecharge(espace, parametres));
+        _sortir(context, parametres);
       },
       // Le paiement rend une commande : son resultat (FI-8), qui relit
       // l'etat, jamais un succes local ; dans le meme espace.
@@ -131,6 +159,30 @@ class RechargeSelonEspace extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// H19-G (famille S2-08, S2-16) : l'abandon et la fin ramenent d'ou la
+/// recharge est partie (l'Accueil, la fiche d'un enfant, le Compte), avec
+/// sa position : la page empilee se retire par le retour commun. Une
+/// recharge ouverte par un `go` (Compte > Paiements, revue FI-7) recule
+/// dans le navigateur, sinon ouvre sa sortie, jamais le Foyer qui la porte
+/// dans les adresses. Une recharge reprise apres un echec (`reprise=`) n'a
+/// plus son origine sous elle : elle ouvre l'origine a la place de son
+/// entree.
+extension on RechargeSelonEspace {
+  void _sortir(BuildContext context, Map<String, String> parametres) {
+    final String cible =
+        origineRecharge(parametres) ?? sortieRecharge(espace, parametres);
+    final GoRouter routeur = GoRouter.of(context);
+    if (!parametres.containsKey('reprise')) {
+      if (pageEmpilee(routeur)) {
+        retourBureau(context, repli: cible);
+        return;
+      }
+      if (reculerDUnPas()) return;
+    }
+    sansEntreeNouvelle(context, () => routeur.go(cible));
   }
 }
 
@@ -152,23 +204,27 @@ class ResultatRechargeSelonEspace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Map<String, String> parametres = etat.uri.queryParameters;
+    // H19-G (famille S2-08) : la page d'ou la recharge est partie ; sinon
+    // les soldes de l'espace (le Foyer, Compte > Paiements, ses finances).
+    final String? origine = origineRecharge(parametres);
+    final String cible = origine ?? sortieRecharge(espace, parametres);
     return ResultatRechargePage(
       commandeId: parametres['commande'] ?? '',
+      libelleRevenir: libelleRetourVers(cible),
       // « Retour aux soldes » : ses finances sont relues, jamais les soldes
-      // d'avant ; la famille revient au Foyer, l'eleve a ses finances.
+      // d'avant.
       onRevenir: () {
         _relireFinances(context, espace);
-        GoRouter.of(context).go(
-          espace == EspaceRecharge.famille
-              ? Routes.tuteurFoyer
-              : Routes.eleveFinances,
-        );
+        GoRouter.of(context).go(cible);
       },
       onReprendre: (Map<String, Montant> m) => GoRouter.of(context).go(
-        Routes.rechargeReprise(
-          m,
-          commande: parametres['commande'],
-          eleve: espace == EspaceRecharge.eleveAdulte,
+        Routes.avecRetour(
+          Routes.rechargeReprise(
+            m,
+            commande: parametres['commande'],
+            eleve: espace == EspaceRecharge.eleveAdulte,
+          ),
+          origine,
         ),
       ),
     );

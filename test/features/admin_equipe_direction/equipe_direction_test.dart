@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/equipe/modeles_equipe.dart';
@@ -22,6 +23,7 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/features/admin_equipe_direction/collaborateur_page.dart';
 import 'package:rewayah_academy/features/admin_equipe_direction/equipe_direction_page.dart';
 
@@ -304,6 +306,34 @@ void main() {
       expect(port.gestes.single.valeurs['courriel'], 'nouvelle@example.test');
       expect(port.gestes.single.valeurs['capacites'], isNull);
       expect(port.gestes.single.valeurs['cle'], isA<String>());
+    });
+  });
+
+  group('H19-G (direction S2-13) : la fiche d un collaborateur', () {
+    testWidgets('s empile sur l equipe ; sa fleche rend la liste', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, FauxEquipeDirection(), RoutesGestionEleves.equipe);
+      final Finder sara = find.text('Sara Test');
+      await tester.ensureVisible(sara);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(sara);
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(CollaborateurPage), findsOneWidget);
+      // Avant H19-G : la fiche remplacait la liste.
+      expect(
+        GoRouter.of(tester.element(find.byType(CollaborateurPage))).canPop(),
+        isTrue,
+      );
+      await tester.tap(find.byType(DisqueRetour).last);
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(CollaborateurPage), findsNothing);
+      expect(find.byType(EquipeDirectionPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 

@@ -7,6 +7,7 @@ import '../../../core/icons/app_icons.dart';
 import '../../../core/recherche/controleur_recherche.dart';
 import '../../../core/recherche/etat_recherche.dart';
 import '../../../core/recherche/modeles_recherche.dart';
+import '../../../core/router/retour_bureau.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_gabarit.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -101,14 +102,9 @@ class _EtatEcranRecherche extends ConsumerState<EcranRecherche> {
   RechercheControleur get _controleur =>
       ref.read(rechercheControleurProvider(widget.contexte).notifier);
 
-  void _retour() {
-    final GoRouter routeur = GoRouter.of(context);
-    if (routeur.canPop()) {
-      routeur.pop();
-    } else {
-      routeur.go(Routes.racine);
-    }
-  }
+  // H19-G (direction S2-9) : le retour commun ; la recherche empilee par la
+  // loupe se retire et la page d'avant revient.
+  void _retour() => retourBureau(context, repli: Routes.racine);
 
   void _modifier() {
     _focus.requestFocus();

@@ -19,9 +19,12 @@
 //
 // Contrat de navigation §2 : une case qui porte un nombre ouvre la liste deja
 // filtree, le filtre dans l'adresse ; une personne (une carte de la pile, un
-// nom) ouvre SON dossier. La page s'ouvre par `go` : l'adresse du navigateur
-// la dit (un rechargement rend le meme ecran, contrat §5), et le retour du
-// bureau (`retourBureau`, BUREAU-NAV) ramene au parent logique.
+// nom) ouvre SON dossier. Une liste s'ouvre par `go` (on change de
+// rubrique : l'adresse du navigateur la dit, un rechargement rend le meme
+// ecran, contrat §5). H19-G (direction S2-11, 19/12/2026) : un dossier
+// descend d'un niveau, il s'empile ; le retour rend le tableau de bord.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -351,8 +354,12 @@ class _EtatBentoVivant extends State<BentoVivant> {
                 hauteurMin: deux ? BentoVivant.hauteurRang : 0,
                 onOuvrirFile: () => _ouvrir(adressePieces),
                 // Une personne ouvre SON dossier, dans la file des pieces.
-                onOuvrirDossier: (LigneCandidature l) =>
-                    _ouvrir(adresseDossierDansLesPieces(l.reference)),
+                // H19-G (direction S2-11) : le dossier s'empile ; le retour
+                // rend le tableau de bord.
+                onOuvrirDossier: (LigneCandidature l) => unawaited(
+                  GoRouter.of(context)
+                      .push<void>(adresseDossierDansLesPieces(l.reference)),
+                ),
               );
         final Widget? caseMessages = messages <= 0
             ? null

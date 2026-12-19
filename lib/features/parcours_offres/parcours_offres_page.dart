@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/service_offres.dart';
+import '../../core/router/fil_ariane.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
@@ -164,18 +165,40 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
     repli: widget.soi ? Routes.eleveAdulte : Routes.tuteurAccueil,
   );
 
-  /// Le bouton qui sort du parcours vers l'accueil de son espace (H19-F,
-  /// S1-05) : le Foyer pour la famille, l'accueil de l'eleve adulte pour
-  /// soi. Le libelle dit ou il mene.
+  /// Le bouton qui sort du parcours (H19-F, S1-05). H19-G (famille S3-01) :
+  /// il ramene d'ou l'on vient, comme la fleche ([_quitter]) : l'Accueil,
+  /// le Foyer, le profil d'un eleve, les demandes ; sans page d'avant (lien
+  /// direct), l'accueil de son espace. Le libelle nomme cette page.
   ActionPrincipale _retourEspace({
     NiveauAction niveau = NiveauAction.principale,
   }) => ActionPrincipale(
-    libelle: widget.soi ? t.parcours.retourAccueil : t.parcours.retourFoyer,
+    libelle: _libelleRetour(),
     niveau: niveau,
-    onPress: () =>
-        GoRouter.of(context)
-            .go(widget.soi ? Routes.eleveAdulte : Routes.tuteurFoyer),
+    onPress: _quitter,
   );
+
+  /// Le nom de la page ou mene [_quitter] : celle d'avant dans la pile,
+  /// sinon l'accueil de son espace.
+  String _libelleRetour() {
+    final String origine =
+        positionDansLaPile(context)?.precedent ??
+        (widget.soi ? Routes.eleveAdulte : Routes.tuteurAccueil);
+    if (origine == Routes.tuteurAccueil || origine == Routes.eleveAdulte) {
+      return t.parcours.retourAccueil;
+    }
+    if (origine == Routes.tuteurFoyer) return t.parcours.retourFoyer;
+    if (origine.startsWith('${Routes.tuteurFoyer}/')) {
+      final String? prenom = _apprenant?.prenom;
+      if (prenom != null && prenom.isNotEmpty) {
+        return t.parcours.retourProfil(dePrenom: deDevant(prenom));
+      }
+    }
+    if (origine == Routes.tuteurDemandes ||
+        origine.startsWith('${Routes.tuteurDemandes}/')) {
+      return t.suiviFamille.retour;
+    }
+    return t.commun.retour;
+  }
 
   /// FOYER-PARCOURS (07/11/2026) : apres un envoi reussi (horaire choisi ou
   /// demande enregistree), les reponses en cours sont effacees. La prochaine

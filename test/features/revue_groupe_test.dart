@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/planning/service_planning.dart'
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
 import 'package:rewayah_academy/features/revue_groupe/anomalies_revue.dart';
 import 'package:rewayah_academy/features/revue_groupe/revue_groupe_page.dart';
@@ -109,12 +110,10 @@ void main() {
       );
       // Rien a faire, donc aucun bouton : proposer une action serait inviter a
       // inventer un probleme.
-      // Seul le retour de l'Espace Classe (decision EN-RC).
-      expect(find.byType(ActionPrincipale), findsOneWidget);
-      expect(
-        find.widgetWithText(ActionPrincipale, t.commun.retour),
-        findsOneWidget,
-      );
+      // Seul le retour de l'Espace Classe (decision EN-RC), la fleche
+      // d'en-tete depuis H19-G.
+      expect(find.byType(ActionPrincipale), findsNothing);
+      expect(find.byType(DisqueRetour), findsOneWidget);
       expect(find.text(t.commun.reessayer), findsNothing);
       // Et surtout : aucune carte, aucune colonne, aucun tiret en attendant.
       expect(find.byType(AppCard), findsNothing);
@@ -168,12 +167,10 @@ void main() {
         );
         // L'enseignant signale, l'academie tranche : aucune action de decision
         // n'est rendue, meme pas grisee.
-        // Seul le retour de l'Espace Classe (decision EN-RC).
-        expect(find.byType(ActionPrincipale), findsOneWidget);
-        expect(
-          find.widgetWithText(ActionPrincipale, t.commun.retour),
-          findsOneWidget,
-        );
+        // Seul le retour de l'Espace Classe (decision EN-RC), la fleche
+        // d'en-tete depuis H19-G.
+        expect(find.byType(ActionPrincipale), findsNothing);
+        expect(find.byType(DisqueRetour), findsOneWidget);
         expect(find.text(t.enseignant.revue.pasDeDecision), findsOneWidget);
       },
     );

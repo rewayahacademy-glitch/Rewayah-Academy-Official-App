@@ -27,6 +27,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/mouvement/apparition_douce.dart';
+import '../../../core/navigation/retour_ferme_feuille.dart' show EchapRecule;
 import '../../../core/theme/app_gabarit.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -188,6 +189,8 @@ class _GardeSortieFocusState extends State<GardeSortieFocus> {
       return false;
     }
     if (!_aucunDialoguePrioritaire()) return false;
+    // H19-G : le Focus a pris cet appui ; la page ne recule pas en plus.
+    EchapRecule.prendre(evenement);
     widget.onQuitter();
     return true;
   }

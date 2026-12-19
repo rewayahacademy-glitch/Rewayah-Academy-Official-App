@@ -9,6 +9,7 @@ import '../../core/i18n/jour_du_mois.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/protection_enfants/responsable_protection.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -21,14 +22,10 @@ import 'textes_juridiques.dart';
 
 /// Le retour d'une page juridique : la page precedente si elle existe (Compte,
 /// connexion, liste), sinon la racine, que la garde envoie au bon endroit.
-void _retour(BuildContext context) {
-  final GoRouter routeur = GoRouter.of(context);
-  if (routeur.canPop()) {
-    routeur.pop();
-  } else {
-    routeur.go(Routes.racine);
-  }
-}
+///
+/// H19-G : le retour commun (la page fermee ne se rouvre pas).
+void _retour(BuildContext context) =>
+    retourBureau(context, repli: Routes.racine);
 
 String _dateDuTexte() {
   final DateTime d = VersionsJuridiques.date;

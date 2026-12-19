@@ -69,14 +69,8 @@ List<GoRoute> routesNosEnseignants({
           builder: (BuildContext context, GoRouterState etat) => habille(
             FicheEnseignantVitrinePage(
               id: etat.pathParameters['id'] ?? '',
-              onRetour: () {
-                final GoRouter routeur = GoRouter.of(context);
-                if (routeur.canPop()) {
-                  routeur.pop();
-                } else {
-                  routeur.go(cheminAbsolu);
-                }
-              },
+              // H19-G (famille S2-03) : le retour commun.
+              onRetour: () => retourBureau(context, repli: cheminAbsolu),
             ),
           ),
         ),
