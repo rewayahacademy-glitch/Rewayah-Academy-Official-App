@@ -19784,8 +19784,8 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Une demande de présentation standard a été reçue.'
 	String get demandePresentation => 'Une demande de présentation standard a été reçue.';
 
-	/// fr: 'La classe est prête et attend son enseignant.'
-	String get classeValidee => 'La classe est prête et attend son enseignant.';
+	/// fr: 'La classe est prête.'
+	String get classeValidee => 'La classe est prête.';
 
 	/// fr: 'Un enseignant a été affecté à la classe.'
 	String get enseignantAffecte => 'Un enseignant a été affecté à la classe.';
@@ -83935,7 +83935,7 @@ extension on Traductions {
 			'notifications.evenements.pauseRepondueRefuseeAdulte' => ({required Object mois}) => 'Votre pause d\'un mois pour ${mois} n\'est pas acceptée. Le motif est dans l\'application.',
 			'notifications.evenements.demandeRecue' => 'Une nouvelle demande de créneau a été reçue.',
 			'notifications.evenements.demandePresentation' => 'Une demande de présentation standard a été reçue.',
-			'notifications.evenements.classeValidee' => 'La classe est prête et attend son enseignant.',
+			'notifications.evenements.classeValidee' => 'La classe est prête.',
 			'notifications.evenements.enseignantAffecte' => 'Un enseignant a été affecté à la classe.',
 			'notifications.evenements.demandeClose' => 'Une demande de créneau a été clôturée.',
 			'notifications.evenements.remplacementPropose' => 'Un remplacement de cours vous est proposé.',
