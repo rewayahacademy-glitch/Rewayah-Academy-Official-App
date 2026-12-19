@@ -946,13 +946,13 @@ class _CarteProchaineSeance extends ConsumerWidget {
         cours.debut.isAfter(maintenant);
     // H25 : avant le geste, ce que le serveur dit de la seance (un eleve
     // peut-il entrer ?). Sans port (demonstration), la phrase d'avant.
-    final ({String texte, String cle})? contexteAbsence = !peutDeclarer
+    // H27 : pendant la lecture, l'attente ; si la lecture echoue, une phrase
+    // vraie et « Reessayer », jamais une suite peut-etre fausse.
+    final _ContexteAbsence? contexteAbsence = !peutDeclarer
         ? null
-        : _contexteAbsence(
-            ref.watch(lectureSansEleveProvider) == null
-                ? const AsyncData<bool?>(null)
-                : ref.watch(seanceSansEleveProvider(cours.id)),
-          );
+        : ref.watch(lectureSansEleveProvider) == null
+        ? _contexteAbsence(const AsyncData<bool?>(false))
+        : _contexteAbsence(ref.watch(seanceSansEleveProvider(cours.id)));
     // Tant que la reponse est inconnue, l'appareil est repute en ligne.
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final SessionClockVM horloge = SessionClockVM.depuisFenetre(
@@ -1234,17 +1234,42 @@ class _CarteProchaineSeance extends ConsumerWidget {
                     ),
                     // LIB-ABS-1 : la suite de l'absence, dite sous le bouton.
                     // H25 : la vraie suite ; quand aucun eleve ne peut entrer,
-                    // personne ne sera recherche. Rien tant que le serveur
-                    // n'a pas repondu, pour ne jamais dire une suite fausse.
+                    // personne ne sera recherche. H27 : l'attente pendant la
+                    // lecture ; si elle echoue, une phrase vraie et
+                    // « Reessayer », pour ne jamais dire une suite fausse.
                     if (contexteAbsence != null) ...<Widget>[
                       Ecart.vXs,
-                      Text(
-                        contexteAbsence.texte,
-                        key: ValueKey<String>(contexteAbsence.cle),
-                        style: palette.inkMuted.applyTo(
-                          textes.bodyMedium ?? const TextStyle(),
+                      if (contexteAbsence.texte case final String texte)
+                        Text(
+                          texte,
+                          key: ValueKey<String>(contexteAbsence.cle),
+                          style: palette.inkMuted.applyTo(
+                            textes.bodyMedium ?? const TextStyle(),
+                          ),
+                        )
+                      else
+                        Semantics(
+                          label: t.commun.chargement,
+                          child: Skeleton.texte(
+                            key: ValueKey<String>(contexteAbsence.cle),
+                            lignes: 1,
+                          ),
                         ),
-                      ),
+                      if (contexteAbsence.echec)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: LienFleche(
+                            key: const ValueKey<String>(
+                              'journee-absence-contexte-reessayer',
+                            ),
+                            libelle: t.commun.reessayer,
+                            alignerEnDebut: true,
+                            enCours: contexteAbsence.enCours,
+                            onPress: () => ref.invalidate(
+                              seanceSansEleveProvider(cours.id),
+                            ),
+                          ),
+                        ),
                     ],
                   ],
                   if (avant) ...<Widget>[
@@ -2402,24 +2427,54 @@ bool _memeJour(DateTime a, DateTime b) {
 /// L'heure d'un instant, a l'heure du profil ([heureChezMoi]).
 String _hhmm(DateTime quand) => heureChezMoi(quand);
 
+/// H25 (18/12/2026) : ce qui se dit sous « Signaler mon absence ».
+///
+/// [texte] nul : la lecture est en cours, l'attente se voit ([Skeleton]).
+/// [echec] : la lecture n'a pas abouti ; la phrase le dit, vraie dans les deux
+/// cas, et « Reessayer » relance la lecture ([enCours] pendant la relance).
+@immutable
+class _ContexteAbsence {
+  const _ContexteAbsence({
+    required this.cle,
+    this.texte,
+    this.echec = false,
+    this.enCours = false,
+  });
+
+  final String? texte;
+  final String cle;
+  final bool echec;
+  final bool enCours;
+}
+
 /// H25 (18/12/2026) : la phrase sous « Signaler mon absence ». Aucun eleve ne
 /// peut entrer : l'absence sera ecrite, personne ne sera recherche, la seance
-/// sera annulee a son heure (H18-BIS). Sinon, ou quand le serveur ne le dit
-/// pas, la phrase d'avant. Rien pendant la lecture.
-({String texte, String cle})? _contexteAbsence(AsyncValue<bool?> sansEleve) {
+/// sera annulee a son heure (H18-BIS). Un eleve peut entrer : un remplacant
+/// sera recherche. H27 (19/12/2026) : pendant la premiere lecture, l'attente ;
+/// une lecture en erreur, ou sans reponse (`null`), ne dit plus « un
+/// remplacant sera recherche », qui serait faux pour une seance sans eleve :
+/// une phrase vraie et « Reessayer ».
+_ContexteAbsence _contexteAbsence(AsyncValue<bool?> sansEleve) {
   if (sansEleve.isLoading && !sansEleve.hasValue && !sansEleve.hasError) {
-    return null;
+    return const _ContexteAbsence(cle: 'journee-absence-contexte-lecture');
   }
-  if (sansEleve.value ?? false) {
-    return (
+  final bool? valeur = sansEleve.hasError ? null : sansEleve.value;
+  return switch (valeur) {
+    true => _ContexteAbsence(
       texte: t.enseignant.journee.absence.ouvrirContexteSansEleve,
       cle: 'journee-absence-contexte-sans-eleve',
-    );
-  }
-  return (
-    texte: t.enseignant.journee.absence.ouvrirContexte,
-    cle: 'journee-absence-contexte',
-  );
+    ),
+    false => _ContexteAbsence(
+      texte: t.enseignant.journee.absence.ouvrirContexte,
+      cle: 'journee-absence-contexte',
+    ),
+    null => _ContexteAbsence(
+      texte: t.enseignant.journee.absence.ouvrirContexteEchec,
+      cle: 'journee-absence-contexte-echec',
+      echec: true,
+      enCours: sansEleve.isLoading,
+    ),
+  };
 }
 
 /// « Rejoindre la salle » de la seance [cours] : le seul geste, partage par la

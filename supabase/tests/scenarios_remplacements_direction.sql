@@ -56,6 +56,17 @@ INSERT INTO public.groupes
 VALUES
  ('d1200000-0000-0000-0000-000000000101','d1200000-0000-0000-0000-000000000001','enfant',5,'RD classe',1,18,'Europe/Paris','hommes'),
  ('d1200000-0000-0000-0000-000000000102','d1200000-0000-0000-0000-000000000003','enfant',5,'RD autre classe',1,18,'Europe/Paris','hommes');
+-- H27 (19/12/2026) : la direction ne designe plus de remplacant pour une seance dont aucun eleve ne peut entrer
+-- (RemplacementSansEleve) ; la classe du titulaire a son eleve, pour que les designations verifient ce qu'elles
+-- verifiaient.
+INSERT INTO auth.users (id, email) VALUES ('d1200000-0000-0000-0000-000000000007','rd-eleve@test.invalid');
+INSERT INTO public.households (id, timezone) VALUES ('d12000ff-0000-0000-0000-00000000000a','Europe/Paris');
+INSERT INTO public.profiles
+ (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+VALUES
+ ('d1200000-0000-0000-0000-000000000007','RD-ELV','student','d12000ff-0000-0000-0000-00000000000a','Eleve','G','active','male');
+INSERT INTO public.groupe_membres (groupe_id, student_id)
+VALUES ('d1200000-0000-0000-0000-000000000101','d1200000-0000-0000-0000-000000000007');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id)
 VALUES
  ('d1200000-0000-0000-0000-000000000201','d1200000-0000-0000-0000-000000000001',

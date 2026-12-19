@@ -706,6 +706,11 @@ Map<String, dynamic> _parametresAffichables(Map<dynamic, dynamic> bruts) {
     // direction pour ce public (jamais un identifiant).
     'titre',
     'extrait',
+    // H27 (19/12/2026) : pourquoi une seance annulee, la regle des vues
+    // (H26) : le code (`classe_fermee`, `acces_suspendu`, `aucun_eleve`) et
+    // le texte ecrit par la direction (jamais un identifiant).
+    'motif_annulation',
+    'motif_annulation_code',
   };
   // FN-028 : des comptes et un drapeau, jamais un identifiant.
   // CY-E2 : les nombres des notifications des demandes de creneaux (CY-S1,
