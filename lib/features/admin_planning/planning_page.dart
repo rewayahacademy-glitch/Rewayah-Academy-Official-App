@@ -230,23 +230,20 @@ class _Jours extends StatelessWidget {
   /// ou seance commencee, avant sa fin) : un geste qui ne peut pas aboutir
   /// n'est pas rendu. Le serveur rejuge la fenetre a l'entree.
   bool _regardable(SeancePlanning s, DateTime maintenant) =>
-      peutRegarder &&
-      onRegarder != null &&
-      (s.statut == StatutSeance.enCours ||
-          s.statut == StatutSeance.preflight ||
-          (s.statut == StatutSeance.planifiee &&
-              !maintenant.isBefore(s.debut) &&
-              maintenant.isBefore(
-                s.debut.add(Duration(minutes: s.dureeMinutes)),
-              )));
+      peutRegarder && onRegarder != null && s.enCoursA(maintenant);
 
   /// Le geste est propose sur une seance prevue, a venir, pas encore
-  /// remplacee ; le serveur rejuge tout a l'envoi.
-  bool _designable(SeancePlanning s) =>
+  /// remplacee ; H28 (19/12/2026) : et pendant la seance, remplacee ou non
+  /// (le remplacant retenu a pu la laisser). Le serveur rejuge tout a
+  /// l'envoi : fenetre (`seance_non_tenue_minutes`), enseignant dans la
+  /// salle, eleves, enseignant libre et jamais deja retenu.
+  bool _designable(SeancePlanning s, DateTime maintenant) =>
       peutDesigner &&
-      s.statut == StatutSeance.planifiee &&
-      s.debut.isAfter(DateTime.now()) &&
-      remplacements[s.id]?.etat != EtatRemplacementSeance.remplacee;
+      (s.enCoursA(maintenant) ||
+          (s.statut == StatutSeance.planifiee &&
+              s.debut.isAfter(maintenant) &&
+              remplacements[s.id]?.etat !=
+                  EtatRemplacementSeance.remplacee));
 
   @override
   Widget build(BuildContext context) {
@@ -292,7 +289,7 @@ class _Jours extends StatelessWidget {
                             ),
                             onChoix: () => onRegarder!(s),
                           ),
-                        if (_designable(s))
+                        if (_designable(s, DateTime.now()))
                           EntreeAction(
                             libelle: t.admin.planning.remplacement.action(
                               deClasse: deDevant(s.classe),

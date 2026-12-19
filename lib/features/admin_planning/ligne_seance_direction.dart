@@ -60,11 +60,16 @@ class LigneSeanceDirection extends StatelessWidget {
     return SettingRow(
       title: classe,
       description: detail,
+      // H28 (19/12/2026) : une seance en cours a desormais son menu (la
+      // designation pendant la seance) ; a 320 px en texte x2, la pastille
+      // « En direct » et le menu ne tiennent plus sur une ligne : le menu
+      // passe dessous au lieu de deborder.
       controle: actions.isEmpty
           ? etat
-          : Row(
-              mainAxisSize: MainAxisSize.min,
+          : Wrap(
               spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 etat,
                 MenuActions(points: true, objet: classe, actions: actions),
