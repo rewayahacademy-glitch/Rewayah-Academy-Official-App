@@ -930,7 +930,29 @@ class _CarteProchaineSeance extends ConsumerWidget {
     final DeclarationAbsence? declaration = ref.watch(
       declarationAbsenceProvider,
     );
-    final EtatAbsence? absence = ref.watch(etatsAbsenceProvider)[cours.id];
+    // H25 : la reponse du geste de cette session d'abord, sinon l'etat que le
+    // serveur a ecrit sur la seance (`absence_etat`) : la carte le garde apres
+    // un rechargement.
+    final EtatAbsence? absence =
+        ref.watch(etatsAbsenceProvider)[cours.id] ?? cours.absence;
+    // ENS-13 : l'absence s'ouvre depuis sa seance (E3), une fois, avant la
+    // seance.
+    final bool peutDeclarer =
+        declaration != null &&
+        absence == null &&
+        !enCours &&
+        !cours.aCreer &&
+        cours.statut == StatutSeance.planifiee &&
+        cours.debut.isAfter(maintenant);
+    // H25 : avant le geste, ce que le serveur dit de la seance (un eleve
+    // peut-il entrer ?). Sans port (demonstration), la phrase d'avant.
+    final ({String texte, String cle})? contexteAbsence = !peutDeclarer
+        ? null
+        : _contexteAbsence(
+            ref.watch(lectureSansEleveProvider) == null
+                ? const AsyncData<bool?>(null)
+                : ref.watch(seanceSansEleveProvider(cours.id)),
+          );
     // Tant que la reponse est inconnue, l'appareil est repute en ligne.
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final SessionClockVM horloge = SessionClockVM.depuisFenetre(
@@ -1177,12 +1199,7 @@ class _CarteProchaineSeance extends ConsumerWidget {
                   // ENS-13 : l'absence s'ouvre depuis sa seance (E3), une fois,
                   // avant la seance. Ensuite, l'etat rendu par le serveur reste
                   // lisible sur la pastille (doc 04 §17.2).
-                  if (declaration != null &&
-                      absence == null &&
-                      !enCours &&
-                      !cours.aCreer &&
-                      cours.statut == StatutSeance.planifiee &&
-                      cours.debut.isAfter(maintenant)) ...<Widget>[
+                  if (peutDeclarer) ...<Widget>[
                     Ecart.vSm,
                     // Au bord de debut, a largeur naturelle (contrat B).
                     Align(
@@ -1216,14 +1233,19 @@ class _CarteProchaineSeance extends ConsumerWidget {
                       ),
                     ),
                     // LIB-ABS-1 : la suite de l'absence, dite sous le bouton.
-                    Ecart.vXs,
-                    Text(
-                      t.enseignant.journee.absence.ouvrirContexte,
-                      key: const ValueKey<String>('journee-absence-contexte'),
-                      style: palette.inkMuted.applyTo(
-                        textes.bodyMedium ?? const TextStyle(),
+                    // H25 : la vraie suite ; quand aucun eleve ne peut entrer,
+                    // personne ne sera recherche. Rien tant que le serveur
+                    // n'a pas repondu, pour ne jamais dire une suite fausse.
+                    if (contexteAbsence != null) ...<Widget>[
+                      Ecart.vXs,
+                      Text(
+                        contexteAbsence.texte,
+                        key: ValueKey<String>(contexteAbsence.cle),
+                        style: palette.inkMuted.applyTo(
+                          textes.bodyMedium ?? const TextStyle(),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                   if (avant) ...<Widget>[
                     Ecart.vXl,
@@ -2379,6 +2401,26 @@ bool _memeJour(DateTime a, DateTime b) {
 
 /// L'heure d'un instant, a l'heure du profil ([heureChezMoi]).
 String _hhmm(DateTime quand) => heureChezMoi(quand);
+
+/// H25 (18/12/2026) : la phrase sous « Signaler mon absence ». Aucun eleve ne
+/// peut entrer : l'absence sera ecrite, personne ne sera recherche, la seance
+/// sera annulee a son heure (H18-BIS). Sinon, ou quand le serveur ne le dit
+/// pas, la phrase d'avant. Rien pendant la lecture.
+({String texte, String cle})? _contexteAbsence(AsyncValue<bool?> sansEleve) {
+  if (sansEleve.isLoading && !sansEleve.hasValue && !sansEleve.hasError) {
+    return null;
+  }
+  if (sansEleve.value ?? false) {
+    return (
+      texte: t.enseignant.journee.absence.ouvrirContexteSansEleve,
+      cle: 'journee-absence-contexte-sans-eleve',
+    );
+  }
+  return (
+    texte: t.enseignant.journee.absence.ouvrirContexte,
+    cle: 'journee-absence-contexte',
+  );
+}
 
 /// « Rejoindre la salle » de la seance [cours] : le seul geste, partage par la
 /// carte de la Journee et la feuille « En ce moment » du halo vert

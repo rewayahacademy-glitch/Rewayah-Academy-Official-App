@@ -109,12 +109,38 @@ class DeclarationAbsenceSupabase implements DeclarationAbsence {
   }
 }
 
+/// H25 (18/12/2026) : ce que le titulaire lit avant le geste, servi par
+/// Supabase (`ma_seance_sans_eleve`, migration 20261220700000).
+class LectureSansEleveSupabase implements LectureSansEleve {
+  /// Cree l'adaptateur sur le client de l'application.
+  const LectureSansEleveSupabase(this._client);
+
+  final SupabaseClient _client;
+
+  @override
+  Future<bool?> sansEleve(String seanceId) async {
+    try {
+      final Object? reponse = await _client.rpc<Object?>(
+        'ma_seance_sans_eleve',
+        params: <String, dynamic>{'p_session': seanceId},
+      );
+      return reponse is bool ? reponse : null;
+    } on PostgrestException {
+      // Fonction pas encore installee, ou refus : rien n'est dit, la carte
+      // garde sa phrase d'avant.
+      return null;
+    }
+  }
+}
+
 /// Le refus nomme par `prendre_remplacement` (REMPLACEMENT-TEMPS-REEL, R5) ;
 /// nul pour toute autre erreur.
 ResultatPriseRemplacement? refusPriseServeur(String message) =>
     switch (message) {
       'RemplacantOccupe' => ResultatPriseRemplacement.occupe,
       'RemplacantIncompatible' => ResultatPriseRemplacement.incompatible,
+      // H25 (migration 20261220700000) : aucun eleve ne peut entrer.
+      'RemplacementSansEleve' => ResultatPriseRemplacement.sansEleve,
       _ => null,
     };
 

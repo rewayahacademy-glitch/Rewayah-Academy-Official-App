@@ -1,4 +1,4 @@
-// PUSH-1 : les textes des notifications push, en francais et en arabe.
+// PUSH-1 : les textes des notifications push, en francais, en arabe et (H25, 18/12/2026) en anglais.
 //
 // Regle du garde-cap (le texte se lit sur un ecran verrouille) : jamais de nom
 // de personne, jamais de montant, jamais de motif de signalement. Le detail se
@@ -9,7 +9,7 @@
 // Titre court (40 caracteres au plus), texte d'une phrase (120 au plus) qui dit
 // le fait et le geste attendu.
 
-export type Langue = 'fr' | 'ar'
+export type Langue = 'fr' | 'ar' | 'en'
 
 export interface TextePush {
   titre: string
@@ -23,19 +23,22 @@ const estStaff = (p: string | null) => p !== null && STAFF.has(p)
 const estFamille = (p: string | null) => p === 'foyer' || p === 'soi'
 
 type Choix = (portee: string | null) => string
-// `en` facultatif : un evenement qui l'a (LOT 3B, places_disponibles) part en anglais a une personne de langue
-// anglaise ; les autres tombent encore en francais.
-type Ligne = { fr: string | Choix; ar: string | Choix; en?: string | Choix }
+// H25 (18/12/2026) : chaque evenement a sa ligne anglaise, lue par toute personne de langue anglaise (avant ce lot,
+// seuls cinq evenements l'avaient ; les autres partaient en francais). Les autres langues (espagnol, portugais,
+// peul) tombent encore en francais.
+type Ligne = { fr: string | Choix; ar: string | Choix; en: string | Choix }
 
 /// Les textes au singulier, par evenement.
 export const TEXTES: Record<string, Ligne> = {
   seance_annulee: {
     fr: 'Une séance est annulée : consultez le planning dans l\'application.',
     ar: 'أُلغيت حصة: اطّلعوا على الجدول في التطبيق.',
+    en: 'A session is cancelled: check the schedule in the app.',
   },
   seance_deplacee: {
     fr: 'Une séance est déplacée : consultez la nouvelle date dans l\'application.',
     ar: 'نُقلت حصة إلى موعد جديد: اطّلعوا عليه في التطبيق.',
+    en: 'A session is moved: check the new date in the app.',
   },
   // Le code dit « enseignante » ; on ecrit toujours « enseignant absent ».
   enseignante_absente: {
@@ -45,10 +48,14 @@ export const TEXTES: Record<string, Ligne> = {
     ar: (p) => estStaff(p)
       ? 'معلم غائب: ابحثوا عن بديل في التطبيق.'
       : 'المعلم غائب عن حصة: تابعوا المستجدات في التطبيق.',
+    en: (p) => estStaff(p)
+      ? 'A teacher is absent: find a replacement in the app.'
+      : 'The teacher is absent for a session: follow what happens next in the app.',
   },
   remplacement_propose: {
     fr: 'Un remplacement vous est proposé : répondez dans l\'application.',
     ar: 'عُرض عليكم تعويض حصة: أجيبوا في التطبيق.',
+    en: 'A replacement is offered to you: reply in the app.',
   },
   // H17 (18/12/2026) : le remplacant retenu a sa propre phrase (portee « remplacant_maintenant » : la seance a
   // commence ; « remplacant » : elle est a venir) ; l'equipe garde la phrase generale.
@@ -63,26 +70,36 @@ export const TEXTES: Record<string, Ligne> = {
       : p === 'remplacant'
         ? 'أُسندت إليكم حصة تعويض: اطّلعوا على يومكم في التطبيق.'
         : 'أُسند التعويض: اطّلعوا على يومكم في التطبيق.',
+    en: (p) => p === 'remplacant_maintenant'
+      ? 'The session is assigned to you: enter the room now, the class is waiting for you.'
+      : p === 'remplacant'
+      ? 'A session is assigned to you as a replacement: see your day in the app.'
+      : 'The replacement is assigned: see your day in the app.',
   },
   remplacement_designe_admin: {
     fr: 'La direction vous a désigné pour un remplacement : consultez la séance dans l\'application.',
     ar: 'عيّنتكم الإدارة لتعويض حصة: اطّلعوا عليها في التطبيق.',
+    en: 'The management has chosen you for a replacement: see the session in the app.',
   },
   remplacement_pre_alerte: {
     fr: 'Un remplacement se prépare : dites si vous êtes disponible dans l\'application.',
     ar: 'يجري التحضير لتعويض حصة: أعلنوا استعدادكم في التطبيق.',
+    en: 'A replacement is being prepared: say whether you are available in the app.',
   },
   remplacement_avertissement: {
     fr: 'Vous n\'êtes pas dans la salle : rejoignez-la maintenant.',
     ar: 'لستم في القاعة: انضموا إليها الآن.',
+    en: 'You are not in the room: join it now.',
   },
   remplacement_inutile: {
     fr: 'Le remplacement n\'est plus nécessaire : merci de votre disponibilité.',
     ar: 'لم يعد التعويض ضروريًا: شكرًا لاستعدادكم.',
+    en: 'The replacement is no longer needed: thank you for being available.',
   },
   remplacement_personne_en_salle: {
     fr: 'Personne n\'est dans la salle d\'une classe : trouvez un remplaçant ou prévenez les familles.',
     ar: 'لا أحد في قاعة أحد الفصول: ابحثوا عن بديل أو أبلغوا الأسر.',
+    en: 'Nobody is in the room of a class: find a replacement or inform the families.',
   },
   // HORLOGE-ET-LIEU (I1, 13/11/2026) : l'annonce d'un changement d'heure (portee
   // `heure_ete`, `heure_hiver`, `heure_classe`) et le refus d'une conversion
@@ -107,6 +124,15 @@ export const TEXTES: Record<string, Ligne> = {
       : p === 'conversion_refusee'
       ? 'تعذّر نقل فصل إلى توقيت مكة المكرمة: اطّلعوا على الفصول في التطبيق.'
       : 'تغيّر موعد الفصل: اطّلعوا على الموعد الجديد في التطبيق.',
+    en: (p) => p === 'heure_ete'
+      ? 'The time of your lesson changes with summer time. Open the app.'
+      : p === 'heure_hiver'
+      ? 'The time of your lesson changes with winter time. Open the app.'
+      : p === 'heure_classe'
+      ? 'The time of your lesson changes with a clock change. Open the app.'
+      : p === 'conversion_refusee'
+      ? 'A class could not move to Makkah time: check the classes in the app.'
+      : 'The class schedule changes: check the new schedule in the app.',
   },
   // H18 (18/12/2026) : le tuteur, hors de la salle, recoit aussi ce push ; « restez-y » ne s'adresse qu'a l'eleve.
   titulaire_en_retard: {
@@ -120,6 +146,11 @@ export const TEXTES: Record<string, Ligne> = {
       : p === 'foyer'
       ? 'المعلم ليس في القاعة بعد: يجري البحث عن بديل.'
       : 'المعلم ليس في القاعة: ابقوا فيها، يجري البحث عن بديل.',
+    en: (p) => estStaff(p)
+      ? 'A teacher is not in their room: a replacement is being sought.'
+      : p === 'foyer'
+      ? 'The teacher is not in the room yet: a replacement is being sought.'
+      : 'The teacher is not in the room: stay there, a replacement is being sought.',
   },
   // H18 : une seule phrase quand un remplacant prend le cours deja commence (le tuteur en push).
   remplacant_arrive: {
@@ -129,16 +160,21 @@ export const TEXTES: Record<string, Ligne> = {
     ar: (p) => p === 'soi'
       ? 'بديل في الطريق لإعطاء الدرس: ابقوا في القاعة.'
       : 'بديل في الطريق لإعطاء الدرس.',
+    en: (p) => p === 'soi'
+      ? 'A replacement is coming to give the lesson: stay in the room.'
+      : 'A replacement is coming to give the lesson.',
   },
   // H18 : la nouvelle date d'une seance reportee, fixee par l'enseignant, la direction ou l'application.
   seance_reportee_fixee: {
     fr: 'La séance reportée a sa nouvelle date : consultez-la dans l\'application.',
     ar: 'حُدّد الموعد الجديد للحصة المؤجّلة: اطّلعوا عليه في التطبيق.',
+    en: 'The postponed session has its new date: see it in the app.',
   },
   // H18 : la direction relancee, une seule fois, quand l'application n'a pas pu fixer la nouvelle date.
   seance_reportee_sans_date: {
     fr: 'Une séance reportée attend sa nouvelle date : fixez-la dans le planning.',
     ar: 'حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.',
+    en: 'A postponed session is waiting for its new date: set it in the schedule.',
   },
   seance_reportee: {
     fr: (p) => estStaff(p)
@@ -147,22 +183,29 @@ export const TEXTES: Record<string, Ligne> = {
     ar: (p) => estStaff(p)
       ? 'أُجّلت حصة: حدّدوا الموعد الجديد في التطبيق.'
       : 'أُجّلت حصة: سيُعلَن الموعد الجديد في التطبيق.',
+    en: (p) => estStaff(p)
+      ? 'A session is postponed: set the new date in the app.'
+      : 'A session is postponed: the new date will be given in the app.',
   },
   classe_validee: {
     fr: 'Votre classe est prête : consultez-la dans l\'application.',
     ar: 'فصلكم جاهز: اطّلعوا عليه في التطبيق.',
+    en: 'Your class is ready: see it in the app.',
   },
   classe_creee: {
     fr: 'Une nouvelle classe est créée : consultez-la dans l\'application.',
     ar: 'أُنشئ فصل جديد: اطّلعوا عليه في التطبيق.',
+    en: 'A new class is created: see it in the app.',
   },
   classe_changee: {
     fr: 'La classe a changé : consultez les détails dans l\'application.',
     ar: 'طرأ تغيير على الفصل: اطّلعوا على التفاصيل في التطبيق.',
+    en: 'The class has changed: see the details in the app.',
   },
   classe_supprimee: {
     fr: 'La classe est fermée : la direction vous donne la suite dans l\'application.',
     ar: 'أُغلق الفصل: تُعلمكم الإدارة بما يلي في التطبيق.',
+    en: 'The class is closed: the management gives you the next steps in the app.',
   },
   // SUIVI-ATTENTE (S5, S8) : l'enseignant (portee « classe ») a sa propre
   // phrase et le geste « Me presenter » ; la famille et l'eleve adulte lisent
@@ -174,6 +217,9 @@ export const TEXTES: Record<string, Ligne> = {
     ar: (p) => p === 'classe'
       ? 'أُسند إليكم فصل: عرّفوا بأنفسكم للأسر في التطبيق.'
       : 'عُيّن معلم للفصل: اطّلعوا على المتابعة في التطبيق.',
+    en: (p) => p === 'classe'
+      ? 'A class is entrusted to you: introduce yourself to the families in the app.'
+      : 'A teacher is assigned to the class: see the follow-up in the app.',
   },
   // SUIVI-ATTENTE (S8) : « Tout est pret », a la famille ou a l'eleve adulte ; jamais
   // a un enfant, aucun prenom.
@@ -181,14 +227,17 @@ export const TEXTES: Record<string, Ligne> = {
   premier_cours_demain: {
     fr: 'Le premier cours a lieu demain : retrouvez l\'heure dans l\'application.',
     ar: 'الحصة الأولى غدًا: اطّلعوا على الموعد في التطبيق.',
+    en: 'The first lesson is tomorrow: find the time in the app.',
   },
   tout_est_pret: {
     fr: 'Tout est prêt pour le premier cours : consultez le suivi dans l\'application.',
     ar: 'كل شيء جاهز للحصة الأولى: اطّلعوا على المتابعة في التطبيق.',
+    en: 'Everything is ready for the first lesson: see the follow-up in the app.',
   },
   enseignant_change: {
     fr: 'L\'enseignant de la classe change : consultez la classe dans l\'application.',
     ar: 'تغيّر معلم الفصل: اطّلعوا على الفصل في التطبيق.',
+    en: 'The teacher of the class changes: see the class in the app.',
   },
   eleve_inscrit: {
     fr: (p) => estFamille(p)
@@ -201,6 +250,11 @@ export const TEXTES: Record<string, Ligne> = {
       : estStaff(p)
       ? 'سُجّل طالب في فصل: اطّلعوا على الفصل في التطبيق.'
       : 'ينضم طالب إلى فصلكم: اطّلعوا على القائمة في التطبيق.',
+    en: (p) => estFamille(p)
+      ? 'The enrolment in the class is done: see the schedule in the app.'
+      : estStaff(p)
+      ? 'A student is enrolled in a class: see the class in the app.'
+      : 'A student joins your class: see the list in the app.',
   },
   eleve_retire: {
     // Garde-cap, 07/11 : l'eleve adulte lui-meme (portee « soi »).
@@ -218,6 +272,13 @@ export const TEXTES: Record<string, Ligne> = {
       : estStaff(p)
       ? 'سُحب طالب من فصل: اطّلعوا على الفصل في التطبيق.'
       : 'يغادر طالب فصلكم: اطّلعوا على القائمة المحدّثة في التطبيق.',
+    en: (p) => p === 'soi'
+      ? 'You are no longer part of a Class.'
+      : estFamille(p)
+      ? 'A student of the household leaves a class: see the details in the app.'
+      : estStaff(p)
+      ? 'A student is removed from a class: see the class in the app.'
+      : 'A student leaves your class: see the updated list in the app.',
   },
   demande_recue: {
     fr: (p) => estStaff(p)
@@ -226,6 +287,9 @@ export const TEXTES: Record<string, Ligne> = {
     ar: (p) => estStaff(p)
       ? 'وصل طلب تسجيل جديد: ادرسوه في التطبيق.'
       : 'وصل طلبكم: تابعوه في التطبيق.',
+    en: (p) => estStaff(p)
+      ? 'A new enrolment request has arrived: review it in the app.'
+      : 'Your request is received: follow it in the app.',
   },
   demande_close: {
     fr: (p) => estStaff(p)
@@ -234,30 +298,39 @@ export const TEXTES: Record<string, Ligne> = {
     ar: (p) => estStaff(p)
       ? 'أُغلق طلب: اطّلعوا عليه في التطبيق.'
       : 'أُغلق طلبكم: اطّلعوا على الرد في التطبيق.',
+    en: (p) => estStaff(p)
+      ? 'A request is closed: see it in the app.'
+      : 'Your request is closed: see the answer in the app.',
   },
   demande_presentation: {
     fr: 'Une demande de présentation est reçue : ouvrez-la dans l\'application.',
     ar: 'وصل طلب تقديم: افتحوه في التطبيق.',
+    en: 'A presentation request is received: open it in the app.',
   },
   controle_mission_attribuee: {
     fr: 'Une mission de contrôle vous est attribuée : ouvrez-la dans l\'application.',
     ar: 'أُسندت إليكم مهمة مراقبة: افتحوها في التطبيق.',
+    en: 'A check mission is assigned to you: open it in the app.',
   },
   controle_mission_non_controlee: {
     fr: 'Une mission de contrôle n\'a pas été faite : consultez-la dans l\'application.',
     ar: 'بقيت مهمة مراقبة دون تحقق: اطّلعوا عليها في التطبيق.',
+    en: 'A check mission was not done: see it in the app.',
   },
   paiement_relance: {
     fr: 'Le paiement du mois arrive bientôt : réglez-le dans l\'application.',
     ar: 'يحين قريبًا موعد دفعة الشهر: سدّدوها في التطبيق.',
+    en: 'The payment for the month is due soon: pay it in the app.',
   },
   acces_suspendu_paiement: {
     fr: 'L\'accès à la classe est suspendu faute de paiement : réglez-le dans l\'application.',
     ar: 'أُوقف الوصول إلى الفصل لعدم وصول الدفعة: سدّدوها في التطبيق.',
+    en: 'Access to the class is suspended for lack of payment: pay it in the app.',
   },
   acces_retabli_paiement: {
     fr: 'Le paiement est arrivé : l\'accès à la classe est rétabli.',
     ar: 'وصلت الدفعة: أُعيد الوصول إلى الفصل.',
+    en: 'The payment has arrived: access to the class is restored.',
   },
   paiement_recu: {
     fr: (p) => estStaff(p)
@@ -266,10 +339,14 @@ export const TEXTES: Record<string, Ligne> = {
     ar: (p) => estStaff(p)
       ? 'وصلت دفعة: اطّلعوا عليها في التطبيق.'
       : 'وصلت دفعتكم: الرصيد محدَّث في التطبيق.',
+    en: (p) => estStaff(p)
+      ? 'A payment has arrived: see it in the app.'
+      : 'Your payment has arrived: the balance is up to date in the app.',
   },
   remboursement_effectue: {
     fr: 'Un remboursement est effectué : le solde est à jour dans l\'application.',
     ar: 'تمّ استرداد مبلغ: الرصيد محدَّث في التطبيق.',
+    en: 'A refund is made: the balance is up to date in the app.',
   },
   litige_ouvert: {
     fr: (p) => estStaff(p)
@@ -278,46 +355,58 @@ export const TEXTES: Record<string, Ligne> = {
     ar: (p) => estStaff(p)
       ? 'دفعة معترَض عليها لدى البنك: عالجوا الاعتراض في التطبيق.'
       : 'دفعة معترَض عليها لدى البنك: اطّلعوا على التفاصيل في التطبيق.',
+    en: (p) => estStaff(p)
+      ? 'A payment is disputed with the bank: handle the dispute in the app.'
+      : 'A payment is disputed with the bank: see the details in the app.',
   },
   litige_clos: {
     fr: 'La contestation d\'un paiement est close : consultez l\'issue dans l\'application.',
     ar: 'أُغلق الاعتراض على دفعة: اطّلعوا على النتيجة في التطبيق.',
+    en: 'The dispute over a payment is closed: see the outcome in the app.',
   },
   // #Ra_staff (directeur, 14/11/2026) : l'equipe se nomme ainsi dans toute
   // interaction, isolee de gauche a droite.
   message_academie_eleve: {
     fr: '\u2066#Ra_staff\u2069 vous a écrit : lisez le message dans l\'application.',
     ar: 'كتب إليكم \u2066#Ra_staff\u2069: اقرؤوا الرسالة في التطبيق.',
+    en: '\u2066#Ra_staff\u2069 wrote to you: read the message in the app.',
   },
 
   // Nouveaux evenements PUSH-1.
   admission_recue: {
     fr: 'Une nouvelle candidature est à examiner dans l\'application.',
     ar: 'طلب جديد بانتظار الدراسة في التطبيق.',
+    en: 'A new application is waiting to be reviewed in the app.',
   },
   candidature_enseignant_a_examiner: {
     fr: 'Une candidature d\'enseignant est à examiner dans l\'application.',
     ar: 'طلب انضمام معلم بانتظار الدراسة في التطبيق.',
+    en: 'A teacher application is waiting to be reviewed in the app.',
   },
   demande_horaire_recue: {
     fr: 'Une nouvelle demande d\'horaire est à examiner dans l\'application.',
     ar: 'طلب موعد جديد بانتظار الدراسة في التطبيق.',
+    en: 'A new schedule request is waiting to be reviewed in the app.',
   },
   creneau_personnalise_demande: {
     fr: 'Un horaire personnalisé est demandé : examinez la demande dans l\'application.',
     ar: 'طُلب موعد خاص: ادرسوا الطلب في التطبيق.',
+    en: 'A custom schedule is requested: review the request in the app.',
   },
   piece_identite_deposee: {
     fr: 'Une pièce d\'identité est déposée : vérifiez-la dans l\'application.',
     ar: 'أُودعت وثيقة هوية: تحقّقوا منها في التطبيق.',
+    en: 'An identity document is submitted: check it in the app.',
   },
   signalement_eleve_recu: {
     fr: 'Un signalement attend votre décision dans l\'application.',
     ar: 'بلاغ بانتظار قراركم في التطبيق.',
+    en: 'A report is awaiting your decision in the app.',
   },
   suppression_compte_demandee: {
     fr: 'Une suppression de compte est demandée : traitez la demande dans l\'application.',
     ar: 'طُلب حذف حساب: عالجوا الطلب في التطبيق.',
+    en: 'An account deletion is requested: handle the request in the app.',
   },
   paiement_echoue: {
     fr: (p) => estStaff(p)
@@ -326,54 +415,68 @@ export const TEXTES: Record<string, Ligne> = {
     ar: (p) => estStaff(p)
       ? 'تعذّر إتمام دفعة: اطّلعوا على التفاصيل في التطبيق.'
       : 'لم تكتمل دفعتكم: افتحوا التطبيق واضغطوا على «شحن».',
+    en: (p) => estStaff(p)
+      ? 'A payment did not go through: see the details in the app.'
+      : 'Your payment did not go through: open the app and pay again.',
   },
   versement_coordonnees_a_valider: {
     fr: 'Des coordonnées de versement sont à valider dans l\'application.',
     ar: 'بيانات تحويل بانتظار المصادقة في التطبيق.',
+    en: 'Payout details are waiting to be validated in the app.',
   },
   // MESSAGERIE-PUSH (14/11/2026) : a la direction, quand un candidat ecrit.
   message_candidat_recu: {
     fr: 'Un candidat vous a écrit : lisez son message dans l\'application.',
     ar: 'كتب إليكم مرشّح: اقرؤوا رسالته في التطبيق.',
+    en: 'A candidate wrote to you: read their message in the app.',
   },
   versement_coordonnees_validees: {
     fr: 'Vos coordonnées de versement sont validées : vérifiez-les dans l\'application.',
     ar: 'صودق على بيانات التحويل الخاصة بكم: راجعوها في التطبيق.',
+    en: 'Your payout details are validated: check them in the app.',
   },
   remboursement_demande: {
     fr: 'Un remboursement est demandé : traitez la demande dans l\'application.',
     ar: 'طُلب استرداد مبلغ: عالجوا الطلب في التطبيق.',
+    en: 'A refund is requested: handle the request in the app.',
   },
   remboursement_echec: {
     fr: 'Un remboursement n\'a pas abouti : consultez le détail dans l\'application.',
     ar: 'تعذّر إتمام استرداد: اطّلعوا على التفاصيل في التطبيق.',
+    en: 'A refund did not go through: see the details in the app.',
   },
   // ALERTES-SERVEUR (11/12/2026) : a la direction, poses par le serveur. Ni nom ni montant sur l'ecran verrouille.
   enseignant_sorti_salle: {
     fr: 'Un enseignant est sorti de sa salle pendant son cours : voyez le planning dans l\'application.',
     ar: 'خرج معلّم من قاعته أثناء درسه: اطّلعوا على الجدول في التطبيق.',
+    en: 'A teacher left their room during their lesson: see the schedule in the app.',
   },
   paie_versement_manquant: {
     fr: 'Un versement de paie n\'est pas encore noté : notez-le dans l\'application.',
     ar: 'لم يُسجَّل بعدُ تحويل راتب: سجّلوه في التطبيق.',
+    en: 'A pay transfer is not recorded yet: record it in the app.',
   },
   remboursement_du: {
     fr: 'Un premier mois payé est à rembourser : confirmez-le dans l\'application.',
     ar: 'شهر أول مدفوع يجب استرداده: أكّدوا الاسترداد في التطبيق.',
+    en: 'A first paid month is to be refunded: confirm it in the app.',
   },
   // H13 (PR 2, migration 20261218600100) : la paie d'une seance examinee.
   // Ni nom, ni montant, ni phrase : le detail est dans l'application.
   paie_contestation_deposee: {
     fr: 'Un enseignant conteste la paie d\'une séance : examinez-la dans l\'application.',
     ar: 'يعترض معلّم على راتب حصة: ادرسوا الاعتراض في التطبيق.',
+    en: 'A teacher disputes the pay of a session: review it in the app.',
   },
   paie_cours_retenu: {
     fr: 'La paie d\'une de vos séances attend la décision de la direction : lisez pourquoi dans l\'application.',
     ar: 'راتب إحدى حصصك ينتظر قرار الإدارة: اقرأ السبب في التطبيق.',
+    en: 'The pay of one of your sessions awaits the decision of the management: read why in the app.',
   },
   paie_examen_decide: {
     fr: 'La direction a décidé de la paie d\'une de vos séances : lisez sa décision dans l\'application.',
     ar: 'قرّرت الإدارة بشأن راتب إحدى حصصك: اقرأ قرارها في التطبيق.',
+    en: 'The management has decided on the pay of one of your sessions: read the decision in the app.',
   },
   cahier_en_retard: {
     fr: (p) => estStaff(p)
@@ -382,6 +485,9 @@ export const TEXTES: Record<string, Ligne> = {
     ar: (p) => estStaff(p)
       ? 'دفتر حصة متأخر: اطّلعوا عليه في التطبيق.'
       : 'دفتر إحدى الحصص لم يُملأ بعد: أكملوه في التطبيق.',
+    en: (p) => estStaff(p)
+      ? 'A session notebook is late: see it in the app.'
+      : 'The notebook of a session is waiting to be filled in: complete it in the app.',
   },
 
   // PUSH-TEXTES (07/11/2026) : le recrutement. Les mots viennent des
@@ -391,6 +497,7 @@ export const TEXTES: Record<string, Ligne> = {
   bienvenue_equipe: {
     fr: 'Bienvenue dans l\'équipe : il vous reste à configurer votre espace dans l\'application.',
     ar: 'مرحبًا بكم في الفريق: بقي أن تهيّئوا مساحتكم في التطبيق.',
+    en: 'Welcome to the team: you still need to set up your space in the app.',
   },
   // NOTIF-RETENU (08/11/2026) : le candidat admis en salle 2. Ni nom ni date.
   retenu_entretien: {
@@ -432,6 +539,9 @@ export const TEXTES: Record<string, Ligne> = {
     ar: (p) => estStaff(p)
       ? 'حجز مترشح مقابلة تُجرونها: اطّلعوا عليها في التطبيق.'
       : 'حُدّد موعد مقابلتكم: اليوم والساعة في «لنتعارف».',
+    en: (p) => estStaff(p)
+      ? 'A candidate booked an interview that you lead: see it in the app.'
+      : 'Your interview is set: the day and time are in "Let\'s get to know each other".',
   },
   entretien_rappel: {
     fr: (p) => estStaff(p)
@@ -440,14 +550,19 @@ export const TEXTES: Record<string, Ligne> = {
     ar: (p) => estStaff(p)
       ? 'تُجرون مقابلة تبدأ قريبًا: افتحوها في التطبيق.'
       : 'تقترب مقابلتكم: انضمّوا إليها من «لنتعارف».',
+    en: (p) => estStaff(p)
+      ? 'You lead an interview that starts soon: open it in the app.'
+      : 'Your interview is coming up: join it from "Let\'s get to know each other".',
   },
   entretien_tenu: {
     fr: 'Votre entretien a bien eu lieu : la direction étudie votre candidature et vous écrit la suite.',
     ar: 'جرت مقابلتكم: تدرس الإدارة ترشحكم وتكتب إليكم بالخطوة التالية.',
+    en: 'Your interview took place: the management is studying your application and will write to you.',
   },
   entretien_a_replanifier: {
     fr: 'Votre entretien n\'a pas eu lieu : choisissez un autre moment dans l\'application.',
     ar: 'لم تُعقد مقابلتكم: اختاروا موعدًا آخر في التطبيق.',
+    en: 'Your interview did not take place: choose another time in the app.',
   },
 
   // CY-S2 (03/12/2026) : le cycle d'une demande de creneau. Memes mots que les
@@ -459,34 +574,42 @@ export const TEXTES: Record<string, Ligne> = {
   creneaux_nouvelles_demandes: {
     fr: 'Une nouvelle demande de créneau est à traiter : examinez-la dans l\'application.',
     ar: 'طلب موعد جديد بانتظار المعالجة: ادرسوه في التطبيق.',
+    en: 'A new slot request is waiting to be handled: review it in the app.',
   },
   creneaux_classe_peut_ouvrir: {
     fr: 'Un créneau a assez de demandes : la classe peut ouvrir, consultez-le dans l\'application.',
     ar: 'لموعدٍ طلبات كافية ويمكن فتح الفصل: اطّلعوا عليه في التطبيق.',
+    en: 'A slot has enough requests: the class can open, see it in the app.',
   },
   creneaux_demande_attend: {
     fr: 'Une ou plusieurs demandes de créneau attendent leur prise en charge : ouvrez la liste dans l\'application.',
     ar: 'طلب موعد أو أكثر ينتظر التكفّل: افتحوا القائمة في التطبيق.',
+    en: 'One or more slot requests are waiting to be taken in hand: open the list in the app.',
   },
   creneaux_resume_matin: {
     fr: 'Le point du matin sur les demandes de créneaux est prêt : consultez-le dans l\'application.',
     ar: 'ملخص الصباح لطلبات المواعيد جاهز: اطّلعوا عليه في التطبيق.',
+    en: 'The morning summary of slot requests is ready: see it in the app.',
   },
   creneaux_reponse_famille: {
     fr: 'Une famille a répondu au créneau proposé : consultez sa réponse dans l\'application.',
     ar: 'أجابت أسرة عن الموعد المقترح: اطّلعوا على جوابها في التطبيق.',
+    en: 'A family answered the proposed slot: see their answer in the app.',
   },
   creneaux_demande_annulee: {
     fr: 'Une famille a retiré une demande déjà prise en charge : consultez la liste dans l\'application.',
     ar: 'سحبت أسرة طلبًا كان قيد المتابعة: اطّلعوا على القائمة في التطبيق.',
+    en: 'A family withdrew a request already being handled: see the list in the app.',
   },
   demande_prise_en_charge: {
     fr: 'La direction étudie votre demande de créneau : suivez-la dans l\'application.',
     ar: 'تدرس الإدارة طلب الموعد الخاص بكم: تابعوه في التطبيق.',
+    en: 'The management is studying your slot request: follow it in the app.',
   },
   creneau_contre_propose: {
     fr: 'La direction vous propose un autre créneau : répondez dans l\'application avant l\'échéance.',
     ar: 'تقترح عليكم الإدارة موعدًا آخر: أجيبوا في التطبيق قبل انقضاء المهلة.',
+    en: 'The management proposes another slot to you: reply in the app before the deadline.',
   },
   places_disponibles: {
     // Les mots de la page de la famille (« Choisir un créneau ») ; jamais « vitrine » ni « places libres ».
@@ -499,6 +622,7 @@ export const TEXTES: Record<string, Ligne> = {
 export const GENERIQUE: Record<Langue, string> = {
   fr: 'Une nouvelle notification vous attend dans l\'application.',
   ar: 'إشعار جديد بانتظاركم في التطبيق.',
+  en: 'A new notification is waiting for you in the app.',
 }
 
 // ---------------------------------------------------------------------------
@@ -525,10 +649,12 @@ export function nombreAr(n: number, f: FormesAr): string {
 interface Pluriel {
   fr: (n: number, p: string | null) => string
   ar: (n: number, p: string | null) => string
+  en: (n: number, p: string | null) => string
 }
 
 const CANDIDATURES: Pluriel = {
   fr: (n) => `${n} nouvelles candidatures à examiner`,
+  en: (n) => `${n} new applications to review`,
   ar: (n) => nombreAr(n, {
     deux: 'طلبان جديدان بانتظار الدراسة',
     pluriel: (k) => `${k} طلبات جديدة بانتظار الدراسة`,
@@ -539,6 +665,7 @@ const CANDIDATURES: Pluriel = {
 
 const PIECES: Pluriel = {
   fr: (n) => `${n} pièces d'identité à vérifier`,
+  en: (n) => `${n} identity documents to check`,
   ar: (n) => nombreAr(n, {
     deux: 'وثيقتا هوية بانتظار التحقق',
     pluriel: (k) => `${k} وثائق هوية بانتظار التحقق`,
@@ -549,6 +676,7 @@ const PIECES: Pluriel = {
 
 const SIGNALEMENTS: Pluriel = {
   fr: (n) => `${n} signalements attendent votre décision`,
+  en: (n) => `${n} reports are awaiting your decision`,
   ar: (n) => nombreAr(n, {
     deux: 'بلاغان بانتظار قراركم',
     pluriel: (k) => `${k} بلاغات بانتظار قراركم`,
@@ -559,6 +687,7 @@ const SIGNALEMENTS: Pluriel = {
 
 const PAIEMENTS_ECHOUES: Pluriel = {
   fr: (n) => `${n} paiements ont échoué : consultez le détail dans l'application`,
+  en: (n) => `${n} payments did not go through: see the details in the app`,
   ar: (n) => nombreAr(n, {
     deux: 'تعذّر إتمام دفعتين: اطّلعوا على التفاصيل في التطبيق',
     pluriel: (k) => `تعذّر إتمام ${k} دفعات: اطّلعوا على التفاصيل في التطبيق`,
@@ -569,6 +698,7 @@ const PAIEMENTS_ECHOUES: Pluriel = {
 
 const MESSAGES_CANDIDATS: Pluriel = {
   fr: (n) => `${n} candidats vous ont écrit : lisez leurs messages dans l'application`,
+  en: (n) => `${n} candidates wrote to you: read their messages in the app`,
   ar: (n) => nombreAr(n, {
     deux: 'كتب إليكم مرشّحان: اقرؤوا رسائلهما في التطبيق',
     pluriel: (k) => `كتب إليكم ${k} مرشّحين: اقرؤوا رسائلهم في التطبيق`,
@@ -579,6 +709,7 @@ const MESSAGES_CANDIDATS: Pluriel = {
 
 const GENERIQUE_PLURIEL: Pluriel = {
   fr: (n) => `${n} nouvelles notifications vous attendent dans l'application`,
+  en: (n) => `${n} new notifications are waiting for you in the app`,
   ar: (n) => nombreAr(n, {
     deux: 'إشعاران جديدان بانتظاركم في التطبيق',
     pluriel: (k) => `${k} إشعارات جديدة بانتظاركم في التطبيق`,
@@ -608,15 +739,27 @@ function lireChoix(c: string | Choix, portee: string | null): string {
 const JOURS: Record<Langue, string[]> = {
   fr: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
   ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
 }
 const MOIS: Record<Langue, string[]> = {
   fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre',
     'décembre'],
   ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November',
+    'December'],
 }
 
-/// « samedi 19 décembre à 19:00 » (« السبت 19 ديسمبر الساعة 19:00 ») ; nul quand la valeur manque ou est illisible.
-export function quandDuPush(debutLocal: string | null | undefined, l: Langue): string | null {
+// H25 (18/12/2026) : l'heure dite est celle de La Mecque faute de fuseau enregistre (le serveur pose alors
+// `heure_mecque`, migration 20261220700000) ; le texte le dit, avec les mots de l'application (« 21:00 a La Mecque »).
+const A_LA_MECQUE: Record<Langue, string> = {
+  fr: ' à La Mecque',
+  ar: ' بتوقيت مكة المكرمة',
+  en: ' Makkah time',
+}
+
+/// « samedi 19 décembre à 19:00 » (« السبت 19 ديسمبر الساعة 19:00 », « Saturday 19 December at 19:00 ») ; suivi de
+/// « à La Mecque » quand `mecque` (H25) ; nul quand la valeur manque ou est illisible.
+export function quandDuPush(debutLocal: string | null | undefined, l: Langue, mecque = false): string | null {
   if (typeof debutLocal !== 'string') return null
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(debutLocal)
   if (!m) return null
@@ -625,23 +768,47 @@ export function quandDuPush(debutLocal: string | null | undefined, l: Langue): s
   const date = new Date(Date.UTC(a, mo - 1, j))
   if (date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== j) return null
   const heure = `${m[4]}:${m[5]}`
-  return l === 'ar'
-    ? `${JOURS.ar[date.getUTCDay()]} ${j} ${MOIS.ar[mo - 1]} الساعة ${heure}`
-    : `${JOURS.fr[date.getUTCDay()]} ${j} ${MOIS.fr[mo - 1]} à ${heure}`
+  const jour = JOURS[l][date.getUTCDay()]
+  const quand = l === 'ar'
+    ? `${jour} ${j} ${MOIS.ar[mo - 1]} الساعة ${heure}`
+    : l === 'en'
+    ? `${jour} ${j} ${MOIS.en[mo - 1]} at ${heure}`
+    : `${jour} ${j} ${MOIS.fr[mo - 1]} à ${heure}`
+  return mecque ? quand + A_LA_MECQUE[l] : quand
 }
 
-/// H23 : la proposition de remplacement dit le jour et l'heure quand le serveur les donne. Les autres evenements
-/// gardent leur phrase (la famille et le remplacant retenu lisent deja la seance dans l'application).
-function texteDate(evenement: string, l: Langue, quand: string): string | null {
-  if (evenement !== 'remplacement_propose') return null
-  return l === 'ar'
-    ? `عُرض عليكم تعويض حصة يوم ${quand}: أجيبوا في التطبيق.`
-    : `Un remplacement vous est proposé le ${quand} : répondez dans l'application.`
+/// H23 : la proposition de remplacement dit le jour et l'heure quand le serveur les donne. H25 : le remplacant retenu
+/// d'une seance a venir aussi (portee « remplacant » ; « maintenant » reste sans date), et la designation par la
+/// direction. Les autres evenements gardent leur phrase.
+function texteDate(evenement: string, portee: string | null, l: Langue, quand: string): string | null {
+  if (evenement === 'remplacement_propose') {
+    return l === 'ar'
+      ? `عُرض عليكم تعويض حصة يوم ${quand}: أجيبوا في التطبيق.`
+      : l === 'en'
+      ? `A replacement is offered to you on ${quand}: reply in the app.`
+      : `Un remplacement vous est proposé le ${quand} : répondez dans l'application.`
+  }
+  if (evenement === 'remplacement_pris' && portee === 'remplacant') {
+    return l === 'ar'
+      ? `أُسندت إليكم حصة تعويض يوم ${quand}: اطّلعوا على يومكم في التطبيق.`
+      : l === 'en'
+      ? `A session is assigned to you as a replacement on ${quand}: see your day in the app.`
+      : `Une séance vous est confiée en remplacement le ${quand} : consultez votre journée.`
+  }
+  if (evenement === 'remplacement_designe_admin') {
+    return l === 'ar'
+      ? `عيّنتكم الإدارة لتعويض حصة يوم ${quand}: اطّلعوا عليها في التطبيق.`
+      : l === 'en'
+      ? `The management chose you for a replacement on ${quand}: see the session in the app.`
+      : `La direction vous a désigné pour un remplacement le ${quand} : consultez la séance.`
+  }
+  return null
 }
 
-/// Le titre et le texte d'un push. Toute langue autre que l'arabe tombe en
-/// francais, sauf l'anglais d'un evenement qui a sa ligne `en`. `nombre` > 1 avec une etiquette : texte au pluriel avec le nombre.
-/// `debutLocal` (H23) : le jour et l'heure de la seance chez la personne, dits par les textes du remplacement.
+/// Le titre et le texte d'un push, en francais, en arabe ou en anglais (H25) ; toute autre langue tombe en francais.
+/// `nombre` > 1 avec une etiquette : texte au pluriel avec le nombre.
+/// `debutLocal` (H23) : le jour et l'heure de la seance chez la personne, dits par les textes du remplacement ;
+/// `heureMecque` (H25) : cette heure est celle de La Mecque, faute de fuseau enregistre.
 export function texteDuPush(
   evenement: string,
   portee: string | null,
@@ -649,8 +816,9 @@ export function texteDuPush(
   nombre: number,
   tag: string | null = null,
   debutLocal: string | null = null,
+  heureMecque = false,
 ): TextePush {
-  const l: Langue = langue === 'ar' ? 'ar' : 'fr'
+  const l: Langue = langue === 'ar' ? 'ar' : langue === 'en' ? 'en' : 'fr'
   const n = Number.isFinite(nombre) ? Math.floor(nombre) : 1
   if (n > 1 && tag) {
     let pl = PLURIELS[evenement]
@@ -658,10 +826,9 @@ export function texteDuPush(
     pl ??= GENERIQUE_PLURIEL
     return { titre: TITRE, texte: `${pl[l](n, portee)}.` }
   }
-  const quand = quandDuPush(debutLocal, l)
-  const avecDate = quand ? texteDate(evenement, l, quand) : null
+  const quand = quandDuPush(debutLocal, l, heureMecque === true)
+  const avecDate = quand ? texteDate(evenement, portee, l, quand) : null
   if (avecDate) return { titre: TITRE, texte: avecDate }
   const ligne = TEXTES[evenement]
-  if (langue === 'en' && ligne?.en) return { titre: TITRE, texte: lireChoix(ligne.en, portee) }
   return { titre: TITRE, texte: ligne ? lireChoix(ligne[l], portee) : GENERIQUE[l] }
 }

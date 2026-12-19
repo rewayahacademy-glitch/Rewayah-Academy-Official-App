@@ -323,7 +323,9 @@ const MODELES: Record<string, Fabrique> = {
       'View my day', '/enseignant/journee')
     : d.portee === 'remplacant'
       ? avis(d, 'A session is assigned to you', 'A session is assigned to you',
-        'A session is assigned to you as a replacement. You will find it in your day.',
+        (quandSeance(d, PRECISIONS_EN.locale, PRECISIONS_EN.a)
+          ? `A session is assigned to you as a replacement, on ${quandSeance(d, PRECISIONS_EN.locale, PRECISIONS_EN.a)}.`
+          : 'A session is assigned to you as a replacement.') + ' You will find it in your day.',
         'View my day', '/enseignant/journee')
       : avis(d, 'The replacement has been assigned', 'The replacement has been assigned',
         'The class replacement has been assigned.',

@@ -173,16 +173,29 @@ export interface Precisions {
   premiere: (quand: string) => string
 }
 
+/// H25 (18/12/2026, migration 20261220700000) : l'heure dite est celle de La Mecque faute de fuseau enregistre
+/// (`heure_mecque`, pose par le serveur) ; le courriel le dit, comme l'application.
+const HEURE_DE_LA_MECQUE: Record<string, string> = {
+  fr: 'heure de La Mecque',
+  en: 'Makkah time',
+  ar: 'بتوقيت مكة المكرمة',
+  es: 'hora de La Meca',
+  pt: 'hora de Meca',
+}
+
 /// La date et l'heure locales d'une cle (`debut_local` ou `prochaine_local`,
 /// « AAAA-MM-JJTHH:MM:SS », deja dans le fuseau du destinataire), suivies de
 /// la ville de ce fuseau entre parentheses quand le serveur le donne (UX-026,
-/// UX-030) : « 6 novembre 2026 à 18:00 (heure de Paris) ». Nul sans date.
+/// UX-030) : « 6 novembre 2026 à 18:00 (heure de Paris) », ou de La Mecque
+/// quand le serveur dit que c'est son heure, faute de fuseau (H25). Nul sans date.
 export function quandLocal(d: Donnees, cle: string, locale = 'fr-FR', a = 'à'): string | null {
   const v = d[cle]
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) return null
   const jour = dateLongue(v.slice(0, 10), locale)
   if (!jour) return null
+  const langue = locale.slice(0, 2).toLowerCase()
   const zone = heureDeLaVille(d, locale)
+    ?? (d.heure_mecque === true ? HEURE_DE_LA_MECQUE[langue] ?? HEURE_DE_LA_MECQUE.fr : null)
   return `${jour} ${a} ${v.slice(11, 16)}${zone ? ` (${zone})` : ''}`
 }
 

@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 1 h 35 (heure de votre téléphone). Les
+servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 3 h 40 (heure de votre téléphone). Les
 heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moins que votre téléphone.
 
 ---
@@ -9,6 +9,25 @@ heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moin
 ## 1. Ce qui a changé cette nuit
 
 Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
+
+### Cette nuit, à 3 h 30 (heure de votre téléphone)
+
+- **L'enseignant retenu pour un remplacement lit le jour et l'heure** de la séance, à son heure à lui, dans la cloche,
+  sur son téléphone et dans le courriel de secours. C'était le défaut que vous aviez relevé (« la séance vous est
+  attribuée », sans jour ni heure).
+- **Les messages sur le téléphone partent en anglais** aux personnes qui ont choisi l'anglais (avant : tout en
+  français, sauf l'arabe). L'espagnol et le portugais reçoivent encore le français.
+- **Personne ne peut plus accepter de remplacer une séance où aucun élève ne peut entrer.** Le bouton « J'accepte »
+  le refuse avec une phrase claire.
+- **Avant de signaler son absence**, l'enseignant lit ce qui va vraiment se passer : s'il n'y a aucun élève, on ne lui
+  dit plus qu'un remplaçant sera cherché. **Après**, sa carte garde « Absence enregistrée » même si la page est
+  rechargée.
+- **La raison d'une annulation se lit aussi** dans l'historique de la famille, dans « Ma classe » de l'élève, sur la
+  page de la classe de l'enseignant, et quand l'enseignant ouvre la salle d'un cours annulé.
+- **À essayer** : avec un compte d'enseignant de test, signalez une absence sur une séance d'une classe sans élève,
+  rechargez la page : la carte doit toujours dire « Absence enregistrée, sans remplacement ».
+- **À savoir, pas corrigé** : 92 enseignants sur 738 ont l'heure de Paris réglée par défaut (ou rien). Celui qui ne
+  l'a jamais changée lit l'heure de Paris sans le savoir. Ce sera un prochain lot : lui demander son fuseau.
 
 ### Cette nuit, à 1 h 30 (heure de votre téléphone)
 
@@ -24,8 +43,8 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
 - **À essayer** : avec un compte d'élève de test, entrez dans la salle d'un cours où l'enseignant n'est pas encore
   arrivé, puis, avec le compte de l'enseignant, déclarez une absence : en moins de 20 secondes, sans rien toucher,
   la phrase de l'élève devient « un remplaçant est recherché ».
-- **Pas encore fait** : la raison d'une annulation ne se lit pas encore dans la liste des séances passées (seulement
-  en ouvrant une séance), ni dans la page de la classe de l'enseignant.
+- **Fait à 3 h 30** : la raison se lit aussi dans la liste des séances passées et sur la page de la classe de
+  l'enseignant (voir plus haut).
 
 ### Ce soir, entre 21 h 40 et 21 h 55 (heure de votre téléphone)
 
@@ -465,8 +484,8 @@ Ce que j'ai lu dans l'application, pour votre compte d'enseignant à l'adresse d
   remplaçant l'a acceptée**. **Installée cette nuit à 0 h 23 (votre heure).**
   Demain samedi, vous n'avez pas besoin d'aller dans la classe de 19 h : elle sera annulée à 19 h 30, sans paie et
   sans message à personne. Je le vérifie moi-même après 19 h 30 et je l'écris ici.
-- **Ce qui reste à corriger** : le petit message qui confirme au remplaçant « la séance vous est attribuée » ne dit
-  pas encore le jour et l'heure ; sur un téléphone réglé en anglais, l'alerte arrive encore en français.
+- **Corrigé cette nuit à 3 h 30** : le message qui confirme au remplaçant « la séance vous est confiée » dit maintenant
+  le jour et l'heure ; sur un téléphone réglé en anglais, l'alerte arrive en anglais.
 
 ## 7. Vos questions en attente
 

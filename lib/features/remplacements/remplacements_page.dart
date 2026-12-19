@@ -193,6 +193,8 @@ class _RemplacementsPageEtat extends ConsumerState<RemplacementsPage> {
           _refus[id] = t.enseignant.remplacements.refusOccupe;
         case ResultatPriseRemplacement.incompatible:
           _refus[id] = t.enseignant.remplacements.refusIncompatible;
+        case ResultatPriseRemplacement.sansEleve:
+          _refus[id] = t.enseignant.remplacements.refusSansEleve;
       }
     });
     // La carte « Remplacement » de la Journee n'apparait que sur la

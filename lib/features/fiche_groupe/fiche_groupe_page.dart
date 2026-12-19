@@ -64,6 +64,7 @@ import '../tc_flux_academique/tendance_feedback_classe.dart';
 import 'bloc_pause_classe.dart';
 import 'fiche_eleve_enseignant.dart';
 import 'preparation_seance.dart';
+import 'seances_annulees_classe.dart';
 import 'sourates_retirables_classe.dart';
 
 /// `ENS-07` : la fiche d'un groupe, telle que son enseignant la lit.
@@ -358,6 +359,10 @@ class _CorpsState extends ConsumerState<_Corps> {
     // La Classe, dans l'ordre de lecture : seance, preparation, cartes,
     // progression, ressources.
     final List<Widget> classe = <Widget>[
+      // H26 (18/12/2026) : les seances annulees qui tombent avant la
+      // prochaine seance, chacune avec sa raison (la carte de seance lit
+      // l'horloge de la Classe, qui ne rend jamais une seance annulee).
+      SeancesAnnuleesClasse(groupeId: groupe.id, ecartApres: Ecart.vLg),
       seance,
       Ecart.vSection,
       preparation,

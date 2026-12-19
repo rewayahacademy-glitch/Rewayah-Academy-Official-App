@@ -81,6 +81,9 @@
       "toutEstPretPour": "كل شيء جاهز لـ\u2068{prenom}\u2069: اطّلعوا على متابعة الطلب.",
       "enseignantAffecteClasse": "أُسند إليك فصل.",
       "remplacementPrisQuand": "سيتولى معلم بديل حصة ⁨{quand}⁩.",
+      "remplacementConfie": "أُسندت إليك حصة بديلة.",
+      "remplacementConfieQuand": "أُسندت إليك الحصة البديلة يوم ⁨{quand}⁩.",
+      "remplacementConfieMaintenant": "أُسندت إليك الحصة: ادخل القاعة الآن، الفصل بانتظارك.",
       "classeCreee": "تم إنشاء فصل.",
       "classeCreeeSoi": "تم إنشاء فصلك. موعده في التطبيق.",
       "classeCreeeFoyer": "تم إنشاء فصل لأحد طلاب أسرتك.",
@@ -162,6 +165,7 @@
     },
     "titre": "الإشعارات",
     "quand": "⁨{date}⁩ الساعة ⁨{heure}⁩",
+    "quandMecque": "⁨{date}⁩ الساعة ⁨{heure}⁩ بتوقيت مكة المكرمة",
     "indisponibleTitre": "الإشعارات غير متاحة بعد",
     "indisponiblePhrase": "ستظهر هنا تذكيرات الحصص ورسائل الأكاديمية بمجرد فتحها.",
     "videTitre": "لا إشعارات",
@@ -329,7 +333,8 @@
       "filtreVideTitre": "لا حصة مطابقة",
       "filtreVidePhrase": "غيّر عوامل التصفية لتجد الحصص الأخرى.",
       "tronquee": "تُعرض أحدث ⁨{nombre}⁩ حصة.",
-      "ouvrir": "حصة ⁨{date}⁩، ⁨{classe}⁩، ⁨{etat}⁩"
+      "ouvrir": "حصة ⁨{date}⁩، ⁨{classe}⁩، ⁨{etat}⁩",
+      "etatAvecMotif": "⁨{etat}⁩: ⁨{motif}⁩"
     },
     "observations": {
       "indisponibleTitre": "سجل المتابعات غير متاح",
@@ -2199,6 +2204,7 @@
       "prisAvantVous": "أخذ معلّم آخر هذا الدرس. شكرًا. لم يتغيّر شيء في جدولك.",
       "refusOccupe": "لديك درس في هذا الوقت، فلا يمكنك تولّي هذا الدرس.",
       "refusIncompatible": "لا يمكنك أخذ هذا الدرس.",
+      "refusSansEleve": "لا يستطيع أي طالب دخول هذه الحصة: لم تعد بحاجة إلى بديل.",
       "enTete": "أنت في المقدّمة، التأكيد خلال ثوانٍ.",
       "attente": "قبِل زميل أيضًا: التأكيد خلال ثوانٍ.",
       "secondes": "\u2068{n}\u2069 ث",
@@ -2437,6 +2443,7 @@
       "absence": {
         "ouvrir": "الإبلاغ عن غيابي في هذه الحصة",
         "ouvrirContexte": "سيُبحث عن بديل لطلابك.",
+        "ouvrirContexteSansEleve": "لا يستطيع أي طالب دخول هذه الحصة: سيُسجَّل غيابك دون البحث عن بديل. إن لم يتغير شيء فستُلغى الحصة في موعدها دون تأجيل.",
         "titre": "لن تستطيع تولي هذه الحصة؟",
         "cleDate": "التاريخ",
         "notice": "يبقى إسنادك إلى الفصل كما هو.",
