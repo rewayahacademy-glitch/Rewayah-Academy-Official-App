@@ -12,6 +12,7 @@ import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, 
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+import { avecMotifAnnulation, type MotsMotifAnnulation } from './outils.ts'
 import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
 
 /// H15 (18/12/2026) : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
@@ -45,6 +46,18 @@ export const PRECISIONS_AR: Precisions = {
   classe: (n) => `الفصل: «\u2068${n}\u2069».`,
   eleves: (n, plusieurs) => plusieurs ? `الطلاب: \u2068${n}\u2069.` : `الطالب: \u2068${n}\u2069.`,
   premiere: (q) => `الحصة الأولى: ${q}.`,
+}
+
+/// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
+export const MOTIF_ANNULATION_AR: MotsMotifAnnulation = {
+  accesSuspenduEnseignant: 'لم يكن بوسع أي طالب في الفصل الدخول (الدخول معلّق): لا بديل ولا تأجيل.',
+  accesSuspenduFamille: 'كان الدخول إلى هذا الفصل معلّقًا: لا بديل ولا تأجيل.',
+  aucunEleve: 'لم يكن في الفصل أي طالب: لا بديل ولا تأجيل.',
+  classeFermee: 'الفصل مغلق.',
+  classeFermeeAvec: (m) => `الفصل مغلق: «${m}».`,
+  libre: (m) => `السبب: «${m}».`,
+  suite: 'السبب كاملًا في التطبيق.',
+  lireLaSuite: 'اقرأ المزيد',
 }
 
 const avis = avisDans(PAROLE)
@@ -338,9 +351,9 @@ const MODELES: Record<string, Fabrique> = {
   },
   seance_annulee: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
-    return avis(d, 'أُلغيت حصة', 'أُلغيت حصة',
+    return avecMotifAnnulation(avis(d, 'أُلغيت حصة', 'أُلغيت حصة',
       avec(quand ? `أُلغيت حصة ${quand}.` : 'أُلغيت إحدى حصص الفصل.', precisions(d, PRECISIONS_AR)),
-      'عرض الجدول', '/tuteur')
+      'عرض الجدول', '/tuteur'), d, MOTIF_ANNULATION_AR, '/tuteur')
   },
   seance_deplacee: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
