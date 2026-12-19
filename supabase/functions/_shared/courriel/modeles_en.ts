@@ -9,6 +9,7 @@ import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, 
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+import { avecMotifAnnulation, type MotsMotifAnnulation } from './outils.ts'
 import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
 
 /// H15 (18/12/2026) : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
@@ -40,6 +41,18 @@ export const PRECISIONS_EN: Precisions = {
   classe: (n) => `Class: “${n}”.`,
   eleves: (n, plusieurs) => plusieurs ? `Students: ${n}.` : `Student: ${n}.`,
   premiere: (q) => `First session: ${q}.`,
+}
+
+/// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
+export const MOTIF_ANNULATION_EN: MotsMotifAnnulation = {
+  accesSuspenduEnseignant: 'No student in the class could enter (access suspended): no replacement and no postponement.',
+  accesSuspenduFamille: 'Access to this class was suspended: no replacement and no postponement.',
+  aucunEleve: 'The class had no students: no replacement and no postponement.',
+  classeFermee: 'The class is closed.',
+  classeFermeeAvec: (m) => `The class is closed: “${m}”.`,
+  libre: (m) => `Reason: “${m}”.`,
+  suite: 'The full reason is in the app.',
+  lireLaSuite: 'Read more',
 }
 
 const avis = avisDans(PAROLE)
@@ -226,9 +239,9 @@ const MODELES: Record<string, Fabrique> = {
   },
   seance_annulee: (d) => {
     const quand = quandSeance(d, 'en-GB', 'at')
-    return avis(d, 'A session is cancelled', 'A session is cancelled',
+    return avecMotifAnnulation(avis(d, 'A session is cancelled', 'A session is cancelled',
       avec(quand ? `The session of ${quand} is cancelled.` : 'A class session is cancelled.', precisions(d, PRECISIONS_EN)),
-      'View the schedule', '/tuteur')
+      'View the schedule', '/tuteur'), d, MOTIF_ANNULATION_EN, '/tuteur')
   },
   seance_deplacee: (d) => {
     const quand = quandSeance(d, 'en-GB', 'at')
