@@ -65,6 +65,9 @@ ResultatDesignation? resultatDesignationDepuisErreur(String message) =>
       'RemplacementDejaPris' => ResultatDesignation.dejaPris,
       'SeanceIndisponible' => ResultatDesignation.seanceIndisponible,
       'RemplacementSansEleve' => ResultatDesignation.sansEleve,
+      // H28 (migration 20261221300000) : pendant la seance.
+      'SeanceTenue' => ResultatDesignation.seanceTenue,
+      'RemplacantDejaRetenu' => ResultatDesignation.dejaRetenu,
       _ => null,
     };
 

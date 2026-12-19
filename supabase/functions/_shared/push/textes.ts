@@ -1,4 +1,5 @@
-// PUSH-1 : les textes des notifications push, en francais, en arabe et (H25, 18/12/2026) en anglais.
+// PUSH-1 : les textes des notifications push, en francais, en arabe et (H25, 18/12/2026) en anglais ; H28 (19/12/2026) :
+// ceux du remplacement et de l'annulation aussi en espagnol et en portugais.
 //
 // Regle du garde-cap (le texte se lit sur un ecran verrouille) : jamais de nom
 // de personne, jamais de montant, jamais de motif de signalement. Le detail se
@@ -9,7 +10,11 @@
 // Titre court (40 caracteres au plus), texte d'une phrase (120 au plus) qui dit
 // le fait et le geste attendu.
 
-export type Langue = 'fr' | 'ar' | 'en'
+/// Les langues des listes completes (generique, pluriels) : toute autre langue y lit le francais.
+type LangueBase = 'fr' | 'ar' | 'en'
+/// H28 (19/12/2026) : l'espagnol et le portugais, pour les textes du remplacement et de l'annulation seulement. Le peul
+/// (`ff`) n'a pas de textes ecrits (`modeles_ecrits` faux) : il lit le francais, comme toute langue inconnue.
+export type Langue = LangueBase | 'es' | 'pt'
 
 export interface TextePush {
   titre: string
@@ -24,9 +29,10 @@ const estFamille = (p: string | null) => p === 'foyer' || p === 'soi'
 
 type Choix = (portee: string | null) => string
 // H25 (18/12/2026) : chaque evenement a sa ligne anglaise, lue par toute personne de langue anglaise (avant ce lot,
-// seuls cinq evenements l'avaient ; les autres partaient en francais). Les autres langues (espagnol, portugais,
-// peul) tombent encore en francais.
-type Ligne = { fr: string | Choix; ar: string | Choix; en: string | Choix }
+// seuls cinq evenements l'avaient ; les autres partaient en francais). H28 (19/12/2026) : les lignes du remplacement et
+// de l'annulation ont aussi l'espagnol et le portugais (les deux ensemble, toujours), avec les mots des courriels de ces
+// langues ; une ligne sans eux, et toute autre langue (peul), se lisent en francais.
+type Ligne = { fr: string | Choix; ar: string | Choix; en: string | Choix; es?: string | Choix; pt?: string | Choix }
 
 /// Les textes au singulier, par evenement.
 export const TEXTES: Record<string, Ligne> = {
@@ -34,6 +40,8 @@ export const TEXTES: Record<string, Ligne> = {
     fr: 'Une séance est annulée : consultez le planning dans l\'application.',
     ar: 'أُلغيت حصة: اطّلعوا على الجدول في التطبيق.',
     en: 'A session is cancelled: check the schedule in the app.',
+    es: 'Una sesión está anulada: consulte el calendario en la aplicación.',
+    pt: 'Uma sessão está anulada: consulte o calendário na aplicação.',
   },
   seance_deplacee: {
     fr: 'Une séance est déplacée : consultez la nouvelle date dans l\'application.',
@@ -51,11 +59,19 @@ export const TEXTES: Record<string, Ligne> = {
     en: (p) => estStaff(p)
       ? 'A teacher is absent: find a replacement in the app.'
       : 'The teacher is absent for a session: follow what happens next in the app.',
+    es: (p) => estStaff(p)
+      ? 'Un profesor está ausente: busque un sustituto en la aplicación.'
+      : 'El profesor está ausente en una sesión: siga las novedades en la aplicación.',
+    pt: (p) => estStaff(p)
+      ? 'Um professor está ausente: procure um substituto na aplicação.'
+      : 'O professor está ausente numa sessão: acompanhe as novidades na aplicação.',
   },
   remplacement_propose: {
     fr: 'Un remplacement vous est proposé : répondez dans l\'application.',
     ar: 'عُرض عليكم تعويض حصة: أجيبوا في التطبيق.',
     en: 'A replacement is offered to you: reply in the app.',
+    es: 'Se le propone una sustitución: responda en la aplicación.',
+    pt: 'É-lhe proposta uma substituição: responda na aplicação.',
   },
   // H17 (18/12/2026) : le remplacant retenu a sa propre phrase (portee « remplacant_maintenant » : la seance a
   // commence ; « remplacant » : elle est a venir) ; l'equipe garde la phrase generale.
@@ -75,31 +91,51 @@ export const TEXTES: Record<string, Ligne> = {
       : p === 'remplacant'
       ? 'A session is assigned to you as a replacement: see your day in the app.'
       : 'The replacement is assigned: see your day in the app.',
+    es: (p) => p === 'remplacant_maintenant'
+      ? 'Se le confía la sesión: entre en la sala ahora, la clase le espera.'
+      : p === 'remplacant'
+      ? 'Se le confía una sesión como sustituto: consulte su jornada en la aplicación.'
+      : 'La sustitución ha sido asignada: consulte su jornada en la aplicación.',
+    pt: (p) => p === 'remplacant_maintenant'
+      ? 'A sessão é-lhe confiada: entre na sala agora, a turma está à espera.'
+      : p === 'remplacant'
+      ? 'É-lhe confiada uma sessão como substituto: consulte o seu dia na aplicação.'
+      : 'A substituição foi atribuída: consulte o seu dia na aplicação.',
   },
   remplacement_designe_admin: {
     fr: 'La direction vous a désigné pour un remplacement : consultez la séance dans l\'application.',
     ar: 'عيّنتكم الإدارة لتعويض حصة: اطّلعوا عليها في التطبيق.',
     en: 'The management has chosen you for a replacement: see the session in the app.',
+    es: 'La dirección le ha designado para una sustitución: consulte la sesión en la aplicación.',
+    pt: 'A direção designou-o para uma substituição: consulte a sessão na aplicação.',
   },
   remplacement_pre_alerte: {
     fr: 'Un remplacement se prépare : dites si vous êtes disponible dans l\'application.',
     ar: 'يجري التحضير لتعويض حصة: أعلنوا استعدادكم في التطبيق.',
     en: 'A replacement is being prepared: say whether you are available in the app.',
+    es: 'Se prepara un reemplazo: indique si está disponible en la aplicación.',
+    pt: 'Está a preparar-se uma substituição: indique se está disponível na aplicação.',
   },
   remplacement_avertissement: {
     fr: 'Vous n\'êtes pas dans la salle : rejoignez-la maintenant.',
     ar: 'لستم في القاعة: انضموا إليها الآن.',
     en: 'You are not in the room: join it now.',
+    es: 'No está en la sala: entre ahora.',
+    pt: 'Não está na sala: entre agora.',
   },
   remplacement_inutile: {
     fr: 'Le remplacement n\'est plus nécessaire : merci de votre disponibilité.',
     ar: 'لم يعد التعويض ضروريًا: شكرًا لاستعدادكم.',
     en: 'The replacement is no longer needed: thank you for being available.',
+    es: 'El reemplazo ya no es necesario: gracias por su disponibilidad.',
+    pt: 'A substituição já não é necessária: obrigado pela sua disponibilidade.',
   },
   remplacement_personne_en_salle: {
     fr: 'Personne n\'est dans la salle d\'une classe : trouvez un remplaçant ou prévenez les familles.',
     ar: 'لا أحد في قاعة أحد الفصول: ابحثوا عن بديل أو أبلغوا الأسر.',
     en: 'Nobody is in the room of a class: find a replacement or inform the families.',
+    es: 'No hay nadie en la sala de una clase: busque un sustituto o avise a las familias.',
+    pt: 'Ninguém está na sala de uma turma: procure um substituto ou avise as famílias.',
   },
   // HORLOGE-ET-LIEU (I1, 13/11/2026) : l'annonce d'un changement d'heure (portee
   // `heure_ete`, `heure_hiver`, `heure_classe`) et le refus d'une conversion
@@ -151,6 +187,16 @@ export const TEXTES: Record<string, Ligne> = {
       : p === 'foyer'
       ? 'The teacher is not in the room yet: a replacement is being sought.'
       : 'The teacher is not in the room: stay there, a replacement is being sought.',
+    es: (p) => estStaff(p)
+      ? 'Un profesor no está en su sala: se busca un sustituto.'
+      : p === 'foyer'
+      ? 'El profesor aún no está en la sala: se busca un sustituto.'
+      : 'El profesor no está en la sala: quédese en ella, se busca un sustituto.',
+    pt: (p) => estStaff(p)
+      ? 'Um professor não está na sua sala: procura-se um substituto.'
+      : p === 'foyer'
+      ? 'O professor ainda não está na sala: procura-se um substituto.'
+      : 'O professor não está na sala: fique nela, procura-se um substituto.',
   },
   // H18 : une seule phrase quand un remplacant prend le cours deja commence (le tuteur en push).
   remplacant_arrive: {
@@ -163,18 +209,28 @@ export const TEXTES: Record<string, Ligne> = {
     en: (p) => p === 'soi'
       ? 'A replacement is coming to give the lesson: stay in the room.'
       : 'A replacement is coming to give the lesson.',
+    es: (p) => p === 'soi'
+      ? 'Llega un profesor de reemplazo para dar la clase: quédese en la sala.'
+      : 'Llega un profesor de reemplazo para dar la clase.',
+    pt: (p) => p === 'soi'
+      ? 'Chega um professor substituto para dar a aula: fique na sala.'
+      : 'Chega um professor substituto para dar a aula.',
   },
   // H18 : la nouvelle date d'une seance reportee, fixee par l'enseignant, la direction ou l'application.
   seance_reportee_fixee: {
     fr: 'La séance reportée a sa nouvelle date : consultez-la dans l\'application.',
     ar: 'حُدّد الموعد الجديد للحصة المؤجّلة: اطّلعوا عليه في التطبيق.',
     en: 'The postponed session has its new date: see it in the app.',
+    es: 'La sesión aplazada ya tiene nueva fecha: consúltela en la aplicación.',
+    pt: 'A sessão adiada já tem nova data: consulte-a na aplicação.',
   },
   // H18 : la direction relancee, une seule fois, quand l'application n'a pas pu fixer la nouvelle date.
   seance_reportee_sans_date: {
     fr: 'Une séance reportée attend sa nouvelle date : fixez-la dans le planning.',
     ar: 'حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.',
     en: 'A postponed session is waiting for its new date: set it in the schedule.',
+    es: 'Una sesión aplazada espera su nueva fecha: fíjela en el calendario.',
+    pt: 'Uma sessão adiada aguarda a nova data: defina-a no calendário.',
   },
   seance_reportee: {
     fr: (p) => estStaff(p)
@@ -186,6 +242,12 @@ export const TEXTES: Record<string, Ligne> = {
     en: (p) => estStaff(p)
       ? 'A session is postponed: set the new date in the app.'
       : 'A session is postponed: the new date will be given in the app.',
+    es: (p) => estStaff(p)
+      ? 'Una sesión se aplaza: fije la nueva fecha en la aplicación.'
+      : 'Una sesión se aplaza: la nueva fecha se indicará en la aplicación.',
+    pt: (p) => estStaff(p)
+      ? 'Uma sessão é adiada: defina a nova data na aplicação.'
+      : 'Uma sessão é adiada: a nova data será indicada na aplicação.',
   },
   classe_validee: {
     fr: 'Votre classe est prête : consultez-la dans l\'application.',
@@ -450,6 +512,8 @@ export const TEXTES: Record<string, Ligne> = {
     fr: 'Un enseignant est sorti de sa salle pendant son cours : voyez le planning dans l\'application.',
     ar: 'خرج معلّم من قاعته أثناء درسه: اطّلعوا على الجدول في التطبيق.',
     en: 'A teacher left their room during their lesson: see the schedule in the app.',
+    es: 'Un profesor ha salido de su sala durante su clase: consulte el calendario en la aplicación.',
+    pt: 'Um professor saiu da sua sala durante a aula: consulte o calendário na aplicação.',
   },
   paie_versement_manquant: {
     fr: 'Un versement de paie n\'est pas encore noté : notez-le dans l\'application.',
@@ -619,7 +683,7 @@ export const TEXTES: Record<string, Ligne> = {
   },
 }
 
-export const GENERIQUE: Record<Langue, string> = {
+export const GENERIQUE: Record<LangueBase, string> = {
   fr: 'Une nouvelle notification vous attend dans l\'application.',
   ar: 'إشعار جديد بانتظاركم في التطبيق.',
   en: 'A new notification is waiting for you in the app.',
@@ -650,6 +714,11 @@ interface Pluriel {
   fr: (n: number, p: string | null) => string
   ar: (n: number, p: string | null) => string
   en: (n: number, p: string | null) => string
+}
+
+/// La langue des listes completes (generique, pluriels) : l'espagnol et le portugais y lisent le francais (H28).
+function base(l: Langue): LangueBase {
+  return l === 'es' || l === 'pt' ? 'fr' : l
 }
 
 const CANDIDATURES: Pluriel = {
@@ -740,6 +809,8 @@ const JOURS: Record<Langue, string[]> = {
   fr: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
   ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+  pt: ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'],
 }
 const MOIS: Record<Langue, string[]> = {
   fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre',
@@ -747,6 +818,10 @@ const MOIS: Record<Langue, string[]> = {
   ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November',
     'December'],
+  es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre',
+    'diciembre'],
+  pt: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro',
+    'dezembro'],
 }
 
 // H25 (18/12/2026) : l'heure dite est celle de La Mecque faute de fuseau enregistre (le serveur pose alors
@@ -755,10 +830,14 @@ const A_LA_MECQUE: Record<Langue, string> = {
   fr: ' à La Mecque',
   ar: ' بتوقيت مكة المكرمة',
   en: ' Makkah time',
+  // H28 : les mots des courriels de ces langues (« hora de La Meca », « hora de Meca »).
+  es: ', hora de La Meca',
+  pt: ', hora de Meca',
 }
 
-/// « samedi 19 décembre à 19:00 » (« السبت 19 ديسمبر الساعة 19:00 », « Saturday 19 December at 19:00 ») ; suivi de
-/// « à La Mecque » quand `mecque` (H25) ; nul quand la valeur manque ou est illisible.
+/// « samedi 19 décembre à 19:00 » (« السبت 19 ديسمبر الساعة 19:00 », « Saturday 19 December at 19:00 », H28 :
+/// « sábado 19 de diciembre a las 19:00 », « sábado, 19 de dezembro, às 19:00 ») ; suivi de « à La Mecque » quand
+/// `mecque` (H25) ; nul quand la valeur manque ou est illisible.
 export function quandDuPush(debutLocal: string | null | undefined, l: Langue, mecque = false): string | null {
   if (typeof debutLocal !== 'string') return null
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(debutLocal)
@@ -773,19 +852,28 @@ export function quandDuPush(debutLocal: string | null | undefined, l: Langue, me
     ? `${jour} ${j} ${MOIS.ar[mo - 1]} الساعة ${heure}`
     : l === 'en'
     ? `${jour} ${j} ${MOIS.en[mo - 1]} at ${heure}`
+    : l === 'es'
+    ? `${jour} ${j} de ${MOIS.es[mo - 1]} a las ${heure}`
+    : l === 'pt'
+    ? `${jour}, ${j} de ${MOIS.pt[mo - 1]}, às ${heure}`
     : `${jour} ${j} ${MOIS.fr[mo - 1]} à ${heure}`
   return mecque ? quand + A_LA_MECQUE[l] : quand
 }
 
 /// H23 : la proposition de remplacement dit le jour et l'heure quand le serveur les donne. H25 : le remplacant retenu
 /// d'une seance a venir aussi (portee « remplacant » ; « maintenant » reste sans date), et la designation par la
-/// direction. Les autres evenements gardent leur phrase.
+/// direction. Les autres evenements gardent leur phrase. H28 : en espagnol et en portugais aussi (« la sustitución del
+/// sábado... », « a substituição de sábado... » : la date apres « de », qui convient a tous les jours de la semaine).
 function texteDate(evenement: string, portee: string | null, l: Langue, quand: string): string | null {
   if (evenement === 'remplacement_propose') {
     return l === 'ar'
       ? `عُرض عليكم تعويض حصة يوم ${quand}: أجيبوا في التطبيق.`
       : l === 'en'
       ? `A replacement is offered to you on ${quand}: reply in the app.`
+      : l === 'es'
+      ? `Se le propone la sustitución del ${quand}: responda en la aplicación.`
+      : l === 'pt'
+      ? `É-lhe proposta a substituição de ${quand}: responda na aplicação.`
       : `Un remplacement vous est proposé le ${quand} : répondez dans l'application.`
   }
   if (evenement === 'remplacement_pris' && portee === 'remplacant') {
@@ -793,6 +881,10 @@ function texteDate(evenement: string, portee: string | null, l: Langue, quand: s
       ? `أُسندت إليكم حصة تعويض يوم ${quand}: اطّلعوا على يومكم في التطبيق.`
       : l === 'en'
       ? `A session is assigned to you as a replacement on ${quand}: see your day in the app.`
+      : l === 'es'
+      ? `Se le confía como sustituto la sesión del ${quand}: consulte su jornada.`
+      : l === 'pt'
+      ? `É-lhe confiada como substituto a sessão de ${quand}: consulte o seu dia.`
       : `Une séance vous est confiée en remplacement le ${quand} : consultez votre journée.`
   }
   if (evenement === 'remplacement_designe_admin') {
@@ -800,6 +892,10 @@ function texteDate(evenement: string, portee: string | null, l: Langue, quand: s
       ? `عيّنتكم الإدارة لتعويض حصة يوم ${quand}: اطّلعوا عليها في التطبيق.`
       : l === 'en'
       ? `The management chose you for a replacement on ${quand}: see the session in the app.`
+      : l === 'es'
+      ? `La dirección le designa como sustituto el ${quand}: consulte la sesión.`
+      : l === 'pt'
+      ? `A direção designou-o para a substituição de ${quand}: consulte a sessão.`
       : `La direction vous a désigné pour un remplacement le ${quand} : consultez la séance.`
   }
   return null
@@ -809,30 +905,41 @@ function texteDate(evenement: string, portee: string | null, l: Langue, quand: s
 // vient de la file (public.push_reserver, motif_code) : un motif connu se dit ; le texte libre de la direction ne part
 // jamais sur un ecran verrouille (il peut nommer une personne) : le push dit qu'il est ecrit dans l'application. Un code
 // inconnu (serveur plus recent) garde la phrase generale.
-export const MOTIFS_ANNULATION: Record<string, { fr: string; ar: string; en: string }> = {
+// H28 (19/12/2026) : en espagnol et en portugais aussi, avec les mots des courriels de H27-BIS (« La clase está
+// cerrada », « A turma está encerrada »).
+export const MOTIFS_ANNULATION: Record<string, Record<Langue, string>> = {
   classe_fermee: {
     fr: 'Une séance est annulée : la classe est fermée.',
     ar: 'أُلغيت حصة: الفصل مغلق.',
     en: 'A session is cancelled: the class is closed.',
+    es: 'Una sesión está anulada: la clase está cerrada.',
+    pt: 'Uma sessão está anulada: a turma está encerrada.',
   },
   acces_suspendu: {
     fr: 'Une séance est annulée : l\'accès à la classe est suspendu.',
     ar: 'أُلغيت حصة: الدخول إلى الفصل معلّق.',
     en: 'A session is cancelled: access to the class is suspended.',
+    es: 'Una sesión está anulada: el acceso a la clase está suspendido.',
+    pt: 'Uma sessão está anulada: o acesso à turma está suspenso.',
   },
   aucun_eleve: {
     fr: 'Une séance est annulée : la classe n\'a aucun élève.',
     ar: 'أُلغيت حصة: لا طالب في الفصل.',
     en: 'A session is cancelled: the class has no students.',
+    es: 'Una sesión está anulada: la clase no tiene ningún alumno.',
+    pt: 'Uma sessão está anulada: a turma não tem nenhum aluno.',
   },
   libre: {
     fr: 'Une séance est annulée : le motif est écrit dans l\'application.',
     ar: 'أُلغيت حصة: السبب مكتوب في التطبيق.',
     en: 'A session is cancelled: the reason is written in the app.',
+    es: 'Una sesión está anulada: el motivo está escrito en la aplicación.',
+    pt: 'Uma sessão está anulada: o motivo está escrito na aplicação.',
   },
 }
 
-/// Le titre et le texte d'un push, en francais, en arabe ou en anglais (H25) ; toute autre langue tombe en francais.
+/// Le titre et le texte d'un push, en francais, en arabe ou en anglais (H25), et (H28) en espagnol ou en portugais pour
+/// le remplacement et l'annulation ; toute autre langue, et toute ligne sans la langue, tombe en francais.
 /// `nombre` > 1 avec une etiquette : texte au pluriel avec le nombre.
 /// `debutLocal` (H23) : le jour et l'heure de la seance chez la personne, dits par les textes du remplacement ;
 /// `heureMecque` (H25) : cette heure est celle de La Mecque, faute de fuseau enregistre.
@@ -847,13 +954,13 @@ export function texteDuPush(
   heureMecque = false,
   motifCode: string | null = null,
 ): TextePush {
-  const l: Langue = langue === 'ar' ? 'ar' : langue === 'en' ? 'en' : 'fr'
+  const l: Langue = langue === 'ar' || langue === 'en' || langue === 'es' || langue === 'pt' ? langue : 'fr'
   const n = Number.isFinite(nombre) ? Math.floor(nombre) : 1
   if (n > 1 && tag) {
     let pl = PLURIELS[evenement]
     if (!pl && evenement === 'paiement_echoue' && estStaff(portee)) pl = PAIEMENTS_ECHOUES
     pl ??= GENERIQUE_PLURIEL
-    return { titre: TITRE, texte: `${pl[l](n, portee)}.` }
+    return { titre: TITRE, texte: `${pl[base(l)](n, portee)}.` }
   }
   const motif = evenement === 'seance_annulee' && motifCode && Object.hasOwn(MOTIFS_ANNULATION, motifCode)
     ? MOTIFS_ANNULATION[motifCode]
@@ -863,5 +970,5 @@ export function texteDuPush(
   const avecDate = quand ? texteDate(evenement, portee, l, quand) : null
   if (avecDate) return { titre: TITRE, texte: avecDate }
   const ligne = TEXTES[evenement]
-  return { titre: TITRE, texte: ligne ? lireChoix(ligne[l], portee) : GENERIQUE[l] }
+  return { titre: TITRE, texte: ligne ? lireChoix(ligne[l] ?? ligne.fr, portee) : GENERIQUE[base(l)] }
 }

@@ -74,6 +74,9 @@ const Set<String> motifsDefinitifs = <String>{
   'acces_perdu',
   'titulaire_entre',
   'remplacant_entre',
+  // H28 (19/12/2026) : la seance a ete confiee a un autre enseignant pendant
+  // l'absence du remplacant qui l'avait prise ; elle ne lui revient pas.
+  'confiee_autre',
 };
 
 /// Un refus passager : la salle n'est pas encore ouverte.

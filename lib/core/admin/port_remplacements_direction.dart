@@ -154,12 +154,22 @@ enum ResultatDesignation {
   /// La seance a deja un remplacant.
   dejaPris,
 
-  /// La seance n'est plus a venir.
+  /// La seance ne peut plus recevoir de remplacant : terminee, annulee,
+  /// reportee, ou commencee depuis plus que `seance_non_tenue_minutes` (H28).
   seanceIndisponible,
 
   /// H27 (19/12/2026) : aucun eleve ne peut entrer dans la seance ; elle
   /// n'est plus a remplacer (`RemplacementSansEleve`).
   sansEleve,
+
+  /// H28 (19/12/2026) : pendant la seance, un enseignant est dans la salle
+  /// (celui qui la tient, le titulaire ou le dernier remplacant) : elle n'a
+  /// pas besoin de remplacant (`SeanceTenue`).
+  seanceTenue,
+
+  /// H28 : cet enseignant a deja ete retenu pour cette seance (pris ou
+  /// designe) et l'a laissee : il ne la reprend pas (`RemplacantDejaRetenu`).
+  dejaRetenu,
 }
 
 /// La reponse du serveur a une reaffectation de Classe
