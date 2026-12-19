@@ -11,7 +11,9 @@
 --   B (demain, avec eleve) : les memes gestes marchent (controle).
 --   Annulations a venir : la notification porte le motif (texte de la direction, classe fermee, aucun) ; la file des
 --                  push le rend au travailleur.
---   Preferences : R4 a coupe la categorie "remplacements" ; son push ne compte pas, le courriel de repli part.
+--   Preferences : R4 a coupe la categorie "remplacements" ; son push ne compte pas pour une alerte de remplacement.
+--                  H27-BIS (19/12/2026, 20261221100000) : la pre-alerte, offre a toute l'equipe, respecte son choix
+--                  (aucun courriel, son push marche) ; une alerte qui le concerne (avertissement) part par courriel.
 -- Rejeu : stub_auth.sql, toutes les migrations, puis ce fichier (ROLLBACK), psql -v ON_ERROR_STOP=1.
 BEGIN;
 SET CONSTRAINTS ALL IMMEDIATE;
@@ -228,9 +230,10 @@ SELECT pg_temp.vrai(
   AND NOT private.push_marche(pg_temp.u('14'), 'remplacement_pris:remplacant_maintenant')
   AND private.push_marche(pg_temp.u('14'), 'seance_annulee')
   AND private.push_marche(pg_temp.u('15'), 'remplacement_pre_alerte')
-  AND private.courriel_repli_sans_push('remplacement_pre_alerte', pg_temp.u('14'))
+  AND NOT private.courriel_repli_sans_push('remplacement_pre_alerte', pg_temp.u('14'))
+  AND private.courriel_repli_sans_push('remplacement_avertissement', pg_temp.u('14'))
   AND NOT private.courriel_repli_sans_push('remplacement_pre_alerte', pg_temp.u('15')),
-  'point 4 : R4 a coupe "remplacements" : son push marche pour une seance annulee, pas pour une alerte de remplacement (repli par courriel) ; R5 n''a rien coupe (pas de repli)');
+  'point 4 : R4 a coupe "remplacements" : son push marche pour une seance annulee, pas pour une alerte de remplacement ; H27-BIS : la pre-alerte respecte son choix (pas de courriel), l''avertissement part par courriel ; R5 n''a rien coupe (pas de repli)');
 
 -- =====================================================================================================================
 -- Les titulaires de A et N n'entrent pas ; R1 (A) et R3 (N) se disent prets ; a D+8 chacun prend la seance.
@@ -274,8 +277,8 @@ SELECT pg_temp.vrai(
   'point 1, N : la pre-alerte du cycle 2 va a l''equipe libre (R2, R4, R5) ; ni au titulaire, ni a R3 parti, ni a R1 qui fait cours');
 SELECT pg_temp.vrai(
   pg_temp.pushs('15', 'remplacement_pre_alerte', 'e') = 2 AND pg_temp.replis('15', 'remplacement_pre_alerte', 'e') = 0
-  AND pg_temp.pushs('14', 'remplacement_pre_alerte', 'e') = 0 AND pg_temp.replis('14', 'remplacement_pre_alerte', 'e') >= 1,
-  'point 4 : R5 recoit le push ; R4, qui a coupe la categorie, n''est pas compte joint : le courriel de repli part');
+  AND pg_temp.pushs('14', 'remplacement_pre_alerte', 'e') = 0 AND pg_temp.replis('14', 'remplacement_pre_alerte', 'e') = 0,
+  'point 4 : R5 recoit le push ; R4, qui a coupe la categorie alors que son push marche : ni push ni courriel, la cloche la garde (H27-BIS)');
 SELECT pg_temp.vrai(
   (SELECT count(*) FROM pg_temp.notifs('21', 'remplacement_personne_en_salle', 'e') x
     WHERE x.params ->> 'source_id' = 'h27-remplacant:' || pg_temp.u('e')::text || ':' || pg_temp.u('13')::text) = 1

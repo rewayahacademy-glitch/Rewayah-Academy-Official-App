@@ -10,6 +10,7 @@ import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, 
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+import { avecMotifAnnulation, type MotsMotifAnnulation } from './outils.ts'
 import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
 
 /// H15 (18/12/2026) : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
@@ -41,6 +42,18 @@ export const PRECISIONS_PT: Precisions = {
   classe: (n) => `Turma: «${n}».`,
   eleves: (n, plusieurs) => plusieurs ? `Alunos: ${n}.` : `Aluno: ${n}.`,
   premiere: (q) => `Primeira sessão: ${q}.`,
+}
+
+/// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
+export const MOTIF_ANNULATION_PT: MotsMotifAnnulation = {
+  accesSuspenduEnseignant: 'Nenhum aluno da turma podia entrar (acesso suspenso): nem substituição nem adiamento.',
+  accesSuspenduFamille: 'O acesso a esta turma estava suspenso: nem substituição nem adiamento.',
+  aucunEleve: 'A turma não tinha nenhum aluno: nem substituição nem adiamento.',
+  classeFermee: 'A turma está encerrada.',
+  classeFermeeAvec: (m) => `A turma está encerrada: «${m}».`,
+  libre: (m) => `Motivo: «${m}».`,
+  suite: 'O motivo completo encontra-se na aplicação.',
+  lireLaSuite: 'Ler mais',
 }
 
 const avis = avisDans(PAROLE)
@@ -228,9 +241,9 @@ const MODELES: Record<string, Fabrique> = {
   },
   seance_annulee: (d) => {
     const quand = quandSeance(d, 'pt-PT', 'às')
-    return avis(d, 'Uma sessão está anulada', 'Uma sessão está anulada',
+    return avecMotifAnnulation(avis(d, 'Uma sessão está anulada', 'Uma sessão está anulada',
       avec(quand ? `A sessão de ${quand} está anulada.` : 'Uma sessão da turma está anulada.', precisions(d, PRECISIONS_PT)),
-      'Ver o planeamento', '/tuteur')
+      'Ver o planeamento', '/tuteur'), d, MOTIF_ANNULATION_PT, '/tuteur')
   },
   seance_deplacee: (d) => {
     const quand = quandSeance(d, 'pt-PT', 'às')

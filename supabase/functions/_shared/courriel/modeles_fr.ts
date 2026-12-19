@@ -15,6 +15,7 @@ import { GUIDE, GUIDE_FR, INSTALLER_FR } from './outils.ts'
 import { avec, avisDans, bonjour, dateLongue, type Donnees, type Fabrique, type LangueEcrite, libre, PAROLE_FR, montantLisible,
   precisions, type Precisions, quandLocal, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+import { avecMotifAnnulation, type MotsMotifAnnulation } from './outils.ts'
 import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
 
 export const RAISON: Record<string, string> = {
@@ -70,6 +71,18 @@ export const PRECISIONS_FR: Precisions = {
   classe: (n) => `Classe : « ${n} ».`,
   eleves: (n, plusieurs) => plusieurs ? `Élèves : ${n}.` : `Élève : ${n}.`,
   premiere: (q) => `Première séance : le ${q}.`,
+}
+
+/// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
+export const MOTIF_ANNULATION_FR: MotsMotifAnnulation = {
+  accesSuspenduEnseignant: 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.',
+  accesSuspenduFamille: 'L’accès à cette classe était suspendu : pas de remplacement ni de report.',
+  aucunEleve: 'La classe n’avait aucun élève : pas de remplacement ni de report.',
+  classeFermee: 'La classe est fermée.',
+  classeFermeeAvec: (m) => `La classe est fermée : « ${m} ».`,
+  libre: (m) => `Motif : « ${m} ».`,
+  suite: 'Le motif entier se lit dans l’application.',
+  lireLaSuite: 'Lire la suite',
 }
 
 // INVITATION-COMPTE (07/11/2026) : le code a usage unique du candidat, pose
@@ -397,10 +410,10 @@ export const MODELES: Record<string, Fabrique> = {
   },
   seance_annulee: (d) => {
     const quand = quandSeance(d)
-    return avis(d, 'Une séance est annulée', 'Une séance est annulée',
+    return avecMotifAnnulation(avis(d, 'Une séance est annulée', 'Une séance est annulée',
       avec(quand ? `La séance du ${quand} est annulée.` : 'Une séance de la classe est annulée.',
         precisions(d, PRECISIONS_FR)),
-      'Voir le planning', '/tuteur')
+      'Voir le planning', '/tuteur'), d, MOTIF_ANNULATION_FR, '/tuteur')
   },
   seance_deplacee: (d) => {
     const quand = quandSeance(d)
