@@ -110,6 +110,12 @@ class _Port implements PortReglagesPaie {
   @override
   Future<SeancePaie> reprendreSeance(String seanceId) =>
       Future<SeancePaie>.error(const CapaciteIndisponible('H1-SUITE'));
+
+  @override
+  Future<SommeARemettre> remettreSomme({
+    required int ligne,
+    required String cle,
+  }) => Future<SommeARemettre>.error(const CapaciteIndisponible('H1-SUITE'));
 }
 
 Future<void> _monterBloc(WidgetTester tester, _Port port) async {

@@ -8,7 +8,10 @@
 // 20261218100000) : la file des seances dont la paie attend la direction
 // (`paie_seances_a_regler`) et ses trois gestes (`paie_seance_fixer_montant`,
 // `paie_seance_retenir_duree`, `paie_seance_reprendre`), qui rendent la
-// seance telle qu'elle est ecrite.
+// seance telle qu'elle est ecrite. H16-TER (19/12/2026, migration
+// 20261221200000) : la meme lecture rend les sommes qui manquaient a un
+// remboursement (`manques`), et « J'ai remis la somme »
+// (`paie_remboursement_somme_remise`) ferme l'une d'elles.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -137,6 +140,29 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
   Future<SeancePaie> reprendreSeance(String seanceId) =>
       _geste('paie_seance_reprendre', <String, dynamic>{'p_seance': seanceId});
 
+  @override
+  Future<SommeARemettre> remettreSomme({
+    required int ligne,
+    required String cle,
+  }) async {
+    try {
+      return decoderManque(
+        await appelerFinance(
+          _appel,
+          'paie_remboursement_somme_remise',
+          _dependanceFile,
+          <String, dynamic>{'p_ligne': ligne, 'p_cle_idempotence': cle},
+        ),
+      );
+    } on PostgrestException catch (e) {
+      // La ligne n'est plus une somme a remettre (ou n'existe pas).
+      if (e.code == '22023') {
+        throw const SeancePaieRefusee(RefusSeancePaie.dejaReglee);
+      }
+      rethrow;
+    }
+  }
+
   /// Un geste de la file. Un refus de valeur (22023) devient
   /// [SeancePaieRefusee] ; un refus de droit (42501) remonte tel quel, pour
   /// que l'ecran demande la double verification puis rejoue le geste.
@@ -172,6 +198,41 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
         for (final Object? s in listeJson(j['seances'], 'seances'))
           decoderSeance(s),
       ]),
+      // H16-TER : absent d'un serveur d'avant le lot.
+      manques: j['manques'] == null
+          ? const <SommeARemettre>[]
+          : List<SommeARemettre>.unmodifiable(<SommeARemettre>[
+              for (final Object? m in listeJson(j['manques'], 'manques'))
+                decoderManque(m),
+            ]),
+    );
+  }
+
+  /// Decode une somme a remettre (`private.h16ter_manque_json`).
+  static SommeARemettre decoderManque(Object? brut) {
+    final Map<String, dynamic> j = objetJson(brut, 'manque');
+    final String? famille = texteNullableJson(j, 'famille');
+    final bool remise = switch (j['etat']) {
+      'a_remettre' => false,
+      'remise' => true,
+      final Object? e => throw FormatException('etat de somme inconnu: $e'),
+    };
+    return SommeARemettre(
+      id: entierJson(j, 'id'),
+      remboursement: montantJson(j['remboursement'], 'remboursement'),
+      manque: montantJson(j['manque'], 'manque'),
+      le: instantJson(j['le'], 'le'),
+      famille: famille == null || famille.trim().isEmpty ? null : famille,
+      remise: remise,
+      remisePar: remise ? texteNullableJson(j, 'remisePar') : null,
+      // Une somme remise porte toujours son moment (contrainte de la file).
+      remiseLe: remise ? instantJson(j['remiseLe'], 'remiseLe') : null,
+      // Reponse du geste seulement (H16-TER) : absents de la liste.
+      deja: j['deja'] == true,
+      seancesPayees: switch (j['seancesPayees']) {
+        final int n when n > 0 => n,
+        _ => 0,
+      },
     );
   }
 

@@ -86,6 +86,12 @@ class _Reglages implements PortReglagesPaie {
   @override
   Future<SeancePaie> reprendreSeance(String seanceId) =>
       Future<SeancePaie>.error(const CapaciteIndisponible('H1-SUITE'));
+
+  @override
+  Future<SommeARemettre> remettreSomme({
+    required int ligne,
+    required String cle,
+  }) => Future<SommeARemettre>.error(const CapaciteIndisponible('H1-SUITE'));
 }
 
 ObligationPayable _avec(ObligationPayable o, PartRemplacement? r) =>

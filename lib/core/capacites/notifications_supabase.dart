@@ -149,6 +149,10 @@ const Set<String> evenementsNotificationConnus = <String>{
   'paie_contestation_deposee',
   'paie_cours_retenu',
   'paie_examen_decide',
+  // H16-TER (19/12/2026, migration 20261221200000) : a la direction, une
+  // somme a manque a un remboursement ; elle est a remettre dans « Seances a
+  // decider ». Cloche et push, jamais de courriel.
+  'somme_a_remettre',
   'creneau_contre_propose',
   'places_disponibles',
   // H14-A (18/12/2026, migration 20261218800000) : la notification d'essai,
@@ -853,7 +857,9 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   // H13 (PR 2) : la paie d'une seance examinee.
   'paie_contestation_deposee' ||
   'paie_cours_retenu' ||
-  'paie_examen_decide' => TypeNotification.accesFinance,
+  'paie_examen_decide' ||
+  // H16-TER : une somme a remettre.
+  'somme_a_remettre' => TypeNotification.accesFinance,
   'admission_recue' ||
   'candidature_enseignant_a_examiner' ||
   'demande_horaire_recue' ||

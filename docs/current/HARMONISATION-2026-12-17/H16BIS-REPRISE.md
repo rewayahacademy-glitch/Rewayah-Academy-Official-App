@@ -18,7 +18,8 @@ Branche `claude/h16bis-reprise`, PR brouillon #1039. Migration
   reprise automatique ne joue que lorsqu'un paiement est écrit dans l'application (recharge, paiement saisi par la
   direction). Si les familles paient ailleurs sans que le paiement soit saisi, ce lot ne change rien pour les
   enseignants. Ce n'est pas un défaut de ce lot, mais le directeur doit le savoir.
-- **Le manque d'un remboursement n'apparaît dans aucune liste de la direction.** Quand ni la caisse ni la
+- **Le manque d'un remboursement n'apparaît dans aucune liste de la direction.** (Repris par H16-TER, branche
+  `claude/h16ter-manque-remboursement`, non installée : `H16TER-MANQUE-REMBOURSEMENT.md`.) Quand ni la caisse ni la
   trésorerie libre ne couvrent un remboursement, le remboursement est écrit quand même (décision du pilote : un
   remboursement dû n'est jamais refusé), la trésorerie libre passe sous zéro, et le manque est écrit sur le
   transfert (sa note), dans le journal d'audit (`tresorerie_remboursement_manque`) et dans les journaux du serveur.

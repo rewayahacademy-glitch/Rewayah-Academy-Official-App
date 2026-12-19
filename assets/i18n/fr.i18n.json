@@ -8710,7 +8710,30 @@
           "fondsManqueEncore": "Rien n'est versé\u00a0: il manque encore {manque}. La séance attend toujours dans cette liste.",
           "relancee": "Calcul relancé : la cause demeure, la séance attend toujours une décision."
         },
-        "laDirection": "la direction"
+        "laDirection": "la direction",
+        "manque": {
+          "titre": "Somme à remettre : {manque}",
+          "titreRemise": "Somme remise : {manque}",
+          "aRemettre": "Somme à remettre.",
+          "resume(param=n)": {
+            "one": "{n} somme manquait à un remboursement : elle est à remettre.",
+            "other": "{n} sommes manquaient à des remboursements : elles sont à remettre."
+          },
+          "voir": "Voir les sommes à remettre",
+          "intro": "Une somme à remettre : il manquait cette somme dans la trésorerie libre de l'académie pour rembourser une famille. Le remboursement est parti. Quand vous l'avez remise, dites-le : elle est écrite dans la trésorerie libre, avec votre nom et l'heure.",
+          "introLecture": "Une somme à remettre : il manquait cette somme dans la trésorerie libre de l'académie pour rembourser une famille. Le remboursement est parti. Seule la direction dit qu'elle est remise ; la somme est alors écrite dans la trésorerie libre, et c'est écrit ici.",
+          "phrase": "Remboursement de {remboursement} à la famille {famille}, le {date} : il manquait {manque} dans la trésorerie libre de l'académie.",
+          "phraseSansFamille": "Remboursement de {remboursement} à une famille, le {date} : il manquait {manque} dans la trésorerie libre de l'académie.",
+          "geste": "J'ai remis la somme",
+          "detail": "Dites-le ici quand vous avez remis {manque} dans la trésorerie libre de l'académie. Ce geste écrit l'arrivée de {manque} dans la trésorerie libre, une seule fois : son solde remonte d'autant, et les paies d'enseignants qui attendaient cet argent s'écrivent aussitôt. La ligne dit que la somme est remise, avec votre nom et l'heure, puis elle sort de cette liste.",
+          "confirmer": "J'ai remis {manque}",
+          "remise": "Somme de {manque} remise par {par} le {date} : apport écrit dans la trésorerie libre.",
+          "erreurIntrouvable": "Cette somme n'est plus à remettre : la ligne a déjà été fermée ou n'existe plus. Revenez à la liste pour la relire.",
+          "erreurDroit": "Seule la direction dit qu'une somme est remise, avec la double vérification. Reconnectez-vous avec le compte de la direction.",
+          "erreurEnvoi": "Ce n'est pas confirmé : la demande n'est peut-être pas parvenue jusqu'à Rewayah. Réessayez : le même geste ne s'écrit jamais deux fois.",
+          "deja": "Cette somme était déjà remise : votre appui n'a rien écrit de plus.",
+          "notification": "Une somme manquait pour rembourser une famille : elle est à remettre. Voyez-la dans Finance, Paie des enseignants."
+        }
       },
       "reglagesPaie": {
         "point": {

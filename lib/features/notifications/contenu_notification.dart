@@ -423,6 +423,9 @@ NotificationContenu contenuNotificationPour(
       final String classe => t.paieExamen.notifications.decide(classe: classe),
       null => t.paieExamen.notifications.decideSansClasse,
     },
+    // H16-TER (19/12/2026) : a la direction, une somme a manque a un
+    // remboursement. Ni nom ni montant : la ligne se lit dans Finance.
+    'somme_a_remettre' => t.admin.finance.seancesPaie.manque.notification,
     'remboursement_du' =>
       params['motif'] == 'delai_depasse'
           ? t.alertesServeur.notifications.remboursementDuDelai
