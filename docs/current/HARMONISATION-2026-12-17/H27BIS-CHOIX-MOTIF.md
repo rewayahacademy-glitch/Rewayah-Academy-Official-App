@@ -15,9 +15,10 @@ Lot confié par le pilote le 19/12/2026 : deux restes de H27 (`H27-REMPLACEMENT-
 
 1. **Rien n'est installé ni fusionné, rien n'est prouvé en production.** Les preuves sont locales (§3).
 2. **La migration exige H27 installée d'abord.** Son préflight refuse tout autre corps de
-   `private.courriel_repli_sans_push` que celui de H27 (`f8c400b0…`) ou le sien (`ffabb643…`). En production, le
-   19/12, la fonction a encore le corps de H15 (`c90fb302b094c20c864d9251b13d8db4`) et `private.push_marche(uuid,text)`
-   n'existe pas : installée avant H27, elle s'arrête sur « corps inattendu », sans rien changer.
+   `private.courriel_repli_sans_push` que celui de H27 (`f8c400b0…`) ou le sien (`ffabb643…`). Relu en production le
+   19/12, après la fusion de #1040 : le corps est `f8c400b0ff0a20d20b97db5cbad3ad91` (H27 installée),
+   `private.push_marche(uuid,text)` existe, le réglage `courriels.repli_respecte_choix` n'existe pas encore : le
+   préflight passera. Plus tôt le même jour, la production portait encore le corps de H15 (`c90fb302…`).
 3. **Le pas `Scenario SQL h27bis_choix_motif` n'est pas dans `.github/workflows/ci.yml`** (`.github/` est interdit par
    le garde-fou) : au pilote de l'ajouter, **après** celui de H27 (`scenarios_h27_remplacement_bout.sql`, déjà dans
    `ci.yml`).
@@ -117,7 +118,7 @@ NOTHING`) ; chacun de ses modèles doit appartenir à `courriels.repli_sans_push
 `supabase/migrations/20261221100000_h27bis_choix_motif.sql` : ASCII, aucun mot d'effacement, sans `BEGIN`/`COMMIT` de
 premier niveau, rejouable (appliquée deux fois de suite sans erreur).
 
-| Fonction | Production (19/12) | Après H27 | Après H27-BIS |
+| Fonction | Avant H27 (production, 19/12 au matin) | Après H27 (production, 19/12 après #1040) | Après H27-BIS |
 | :--- | :--- | :--- | :--- |
 | `private.courriel_repli_sans_push(text,uuid)` | `c90fb302b094c20c864d9251b13d8db4` (H15) | `f8c400b0ff0a20d20b97db5cbad3ad91` | `ffabb6432301df9cc24787e23182af8e` |
 
