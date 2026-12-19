@@ -26,8 +26,9 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   page de la classe de l'enseignant, et quand l'enseignant ouvre la salle d'un cours annulé.
 - **À essayer** : avec un compte d'enseignant de test, signalez une absence sur une séance d'une classe sans élève,
   rechargez la page : la carte doit toujours dire « Absence enregistrée, sans remplacement ».
-- **À savoir, pas corrigé** : 92 enseignants sur 738 ont l'heure de Paris réglée par défaut (ou rien). Celui qui ne
-  l'a jamais changée lit l'heure de Paris sans le savoir. Ce sera un prochain lot : lui demander son fuseau.
+- **À savoir, corrigé ici à 3 h 45** : j'avais écrit « 92 enseignants à l'heure de Paris par défaut ». C'était mal
+  compté : sur ces 92, 90 sont des candidats pas encore acceptés et 1 a été refusé. **Un seul enseignant accepté** a
+  l'heure de Paris sans l'avoir peut-être choisie. Rien d'urgent : il pourra la changer dans son Compte.
 
 ### Cette nuit, à 1 h 30 (heure de votre téléphone)
 
