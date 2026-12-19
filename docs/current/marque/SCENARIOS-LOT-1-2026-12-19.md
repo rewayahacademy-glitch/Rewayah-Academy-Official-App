@@ -69,10 +69,21 @@ La première version montée était trop basique : elle ne disait jamais qu'on e
 | Le père à la porte | « Et vous, vous le voyez progresser. » |
 | La fin | « Rewayah Academy. Découvrez nos classes. » |
 
-**V2 « Où que vous soyez »** (proximité, environ 35 secondes).
+**V2 « Où que vous soyez »** (proximité, environ 35 secondes). Adaptée le 19/12 : aucune vidéo de la salle en direct n'est disponible pour l'instant (directeur : « il faut adapter le scénario pour que les ressources que tu disposes te suffisent »). Les écrans sont la vidéo d'écran réelle du directeur, noms, matricule et photos floutés, rien de changé.
 
 | Plan | Ce qu'on voit | Votre voix |
 | :--- | :--- | :--- |
+| L'infirmière | En pause, elle prend son téléphone. | « Il est dix-huit heures. Vous êtes au travail. » « Mais vous savez où en est votre enfant. » |
+| Son téléphone : l'accueil | Les trois enfants, on passe d'un profil à l'autre. | « Rewayah Academy, l'école de Coran en ligne. » « Tous vos enfants, dans un seul espace. » |
+| La carte de la classe | Le jour, l'heure, la durée, l'enseignant. | « Sa classe, son enseignant, son prochain cours. » |
+| « Où en est » l'enfant | L'étape du programme, les sourates validées, la page du mushaf où la classe s'est arrêtée, les objectifs. | « Son étape, les sourates validées, la page où la classe s'est arrêtée. » |
+| La carte de la classe | « Le bouton pour rejoindre apparaîtra 20 minutes avant le début. » | « Et pendant le cours, vous pouvez entrer dans sa classe, sans le déranger. » |
+| L'infirmière | Elle sourit. | « Pas besoin d'être à côté de lui. » |
+| La fin | La porte, Praxis, le logo. | « Rewayah Academy, l'école de Coran en ligne. Découvrez nos classes. » |
+
+La liste réelle de nos enseignants (noms floutés, pays et langues lisibles) est gardée pour une vidéo à part sur l'équipe.
+
+--- | :--- | :--- |
 | L'infirmière | Elle est en pause, fatiguée. | « Il est dix-huit heures. Vous êtes au travail. » |
 | L'infirmière | Elle prend son téléphone. | « C'est l'heure du cours de Coran de votre fils. » |
 | Le téléphone, vivant | Son doigt ouvre l'application, choisit le profil de son fils, touche le bouton pour entrer dans la classe. | « Avec Rewayah Academy, vous ouvrez son espace, et vous entrez dans sa classe. » |
