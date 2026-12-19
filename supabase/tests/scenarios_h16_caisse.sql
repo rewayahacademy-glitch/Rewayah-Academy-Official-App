@@ -166,6 +166,18 @@ BEGIN
 END $$;
 CREATE TRIGGER h16_temoin_caisse AFTER INSERT ON public.tresorerie_mouvements
   FOR EACH STATEMENT EXECUTE FUNCTION pg_temp.temoin_caisse();
+-- H16-BIS (19/12/2026, migration 20261220900000) : depuis, l'arrivee de l'argent reprend seule
+-- les paies qui l'attendent. Ce scenario prouve le bouton « Reessayer la paie » a la main
+-- (toujours la, pour une seance que la reprise a laissee) : la reprise automatique est coupee
+-- ici, pour ce scenario seulement (annule a la fin) ; elle se prouve dans
+-- scenarios_h16bis_reprise.sql.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_trigger t WHERE t.tgrelid = 'public.tresorerie_mouvements'::regclass
+                AND t.tgname = 'tresorerie_mouvements_h16bis_reprise') THEN
+    ALTER TABLE public.tresorerie_mouvements DISABLE TRIGGER tresorerie_mouvements_h16bis_reprise;
+  END IF;
+END $$;
 
 -- ------------------------------------------------------------------
 -- 1. La correction de decembre (PAIE-SUITE) : s92, ecart +86
