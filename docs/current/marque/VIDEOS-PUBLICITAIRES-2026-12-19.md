@@ -9,7 +9,7 @@ Demande du directeur (19/12/2026) : des vidéos pour les réseaux sociaux qui ci
 | Le vieux publicitaire : « peins-moi une scène » | On ne vend pas une liste de fonctions ; on montre le moment que le client paie. | **Gardé.** Les plateformes le confirment : montrer des personnes et leur vie. |
 | Le vieux publicitaire : « coupe le son » | Si on comprend la publicité sans le son, elle est bonne. | **Gardé.** La plupart des gens défilent sans le son : sous-titres et images qui parlent seules. |
 | Le vieux publicitaire : « commence au sommet » | On ouvre sur le moment le plus fort, puis on explique. | **Gardé.** TikTok : presque tout se joue dans les 6 premières secondes. |
-| L'Égyptien et le poulet | Une seule émotion, retrouvée dans d'autres mondes, avec un personnage étrange qui revient à chaque plan. | **Gardé, avec une nuance** : l'élément étrange doit être **notre marque**, sinon on retient le poulet et pas Rewayah. Le nôtre sera la porte (Bab). |
+| L'Égyptien et le poulet | Une seule émotion, retrouvée dans d'autres mondes, avec un personnage étrange qui revient à chaque plan. | **Gardé, avec une nuance** : l'élément étrange doit être **notre marque**, sinon on retient le poulet et pas Rewayah. Le nôtre sera **Praxis** (directeur, 19/12 : la porte sert de décor, pas de personnage), ou un vrai objet. |
 | L'Égyptien et le lapin : « casser le motif » | Une image inattendue arrête le pouce ; vendre la sensation, pas l'objet. | **Gardé, même nuance.** |
 | Deux personnes à une table, l'écran derrière | Montrer un logiciel en conversation, dans un décor sombre. | **Gardé** pour l'application sur ordinateur. Format courant et reconnu ; aucune étude ne mesure son efficacité. |
 
@@ -21,7 +21,9 @@ Demande du directeur (19/12/2026) : des vidéos pour les réseaux sociaux qui ci
 
 ## 2. Notre angle : ce que personne ne dit
 
-Les écoles concurrentes francophones vantent toutes la même chose : cours individuels, essai gratuit, enseignant au choix, « sans engagement ». **Presque aucune ne parle de la classe stable** : la même petite classe, le même enseignant, trois fois par semaine, et un suivi que la famille voit. C'est exactement notre promesse : **la régularité qu'on n'arrive pas à tenir seul**. C'est notre terrain, et nous y sommes seuls.
+Les écoles concurrentes francophones vantent toutes la même chose : cours individuels, essai gratuit, enseignant au choix, « sans engagement ». **Presque aucune ne parle de la classe stable** : la même petite classe, le même enseignant, trois fois par semaine, et un suivi que la famille voit. C'est exactement notre promesse : **la régularité qu'on n'arrive pas à tenir seul, et que toute la famille voit**. C'est notre terrain, et nous y sommes seuls.
+
+**La famille d'abord** (directeur, 19/12 : « n'oublie pas le poids que la famille a et que l'app priorise »). L'application est faite pour la famille entière : un seul compte de parent pour plusieurs enfants, l'étape de chaque enfant visible par le parent, et les parents qui peuvent apprendre eux aussi. Chaque vidéo montre donc la famille autour de l'élève, pas un élève seul.
 
 ## 3. Les publics
 
@@ -31,12 +33,12 @@ Les écoles concurrentes francophones vantent toutes la même chose : cours indi
 | **Adultes qui apprennent pour eux** | Lire enfin sans hésiter : à la prière, pendant Ramadan, devant ses enfants. | Une petite classe d'adultes, un enseignant patient, un rythme tenu. Jamais de honte ni de reproche. |
 | **Parents qui hésitent** (déjà curieux) | Avoir des réponses claires avant de s'engager. | La vraie application, les règles telles qu'elles sont (absence, remplacement, prix). |
 
-En arabe : les cours ne se donnent pas en arabe (décision du 22/10). Les vidéos en arabe visent donc les parents arabophones qui vivent dans un pays francophone ou anglophone. Chaque vidéo en arabe dit clairement la langue des cours, pour ne pas attirer des clients qu'on ne peut pas servir.
+En arabe : **des classes en arabe sont possibles** (directeur, 19/12 : la grande majorité des enseignants candidats sont arabes, la main-d'œuvre est là ; l'arabe est déjà une langue de cours dans l'application depuis le 11/12, la décision du 22/10 est caduque). Les vidéos en arabe visent donc les familles arabophones, où qu'elles vivent.
 
 ## 4. Les sept types de vidéos
 
-### A. « La porte » : la série qui fait reconnaître la marque
-*Inspirée du poulet et du lapin.* Une même émotion, la régularité qui tient, retrouvée dans des mondes inattendus, avec **notre porte en arche** qui apparaît à chaque plan, comme le poulet. Exemples de plans : le boulanger qui ouvre à la même heure depuis vingt ans ; la marée ; le train du matin. Chaque fois, la porte est là, dans un coin. À la fin, elle s'ouvre sur une petite classe en ligne : « Trois fois par semaine. La même classe. Le même enseignant. » Signature : « بوّابتك نحو القرآن ».
+### A. « Praxis passe » : la série qui fait reconnaître la marque
+*Inspirée du poulet et du lapin.* Une même émotion, la régularité qui tient, retrouvée dans des mondes inattendus, avec **Praxis** qui apparaît à chaque plan, comme le poulet. La porte en arche n'est qu'un décor, celui de la fin (directeur, 19/12). Praxis n'est jamais généré par Google Flow, qui ne sait pas le reproduire : je l'ajoute ici, au montage, à partir de son dessin de référence. Exemples de plans : le boulanger qui ouvre à la même heure depuis vingt ans ; la marée ; le train du matin. Chaque fois, Praxis est là, dans un coin. À la fin, la porte s'ouvre sur une petite classe en ligne : « Trois fois par semaine. La même classe. Le même enseignant. » Signature : « بوّابتك نحو القرآن ».
 Pour : tout le monde, pour faire connaître la marque. Durée : 20 à 30 s. Fabrication : plans générés par Google Flow, voix, effets, montage ici.
 
 ### B. « Le moment » : des scènes qui touchent
@@ -48,8 +50,8 @@ Pour : parents, puis adultes. Durée : 25 à 35 s. Fiction assumée et signalée
 Pour : tout le monde ; c'est la vidéo la moins chère à fabriquer et à renouveler. Durée : 15 à 20 s.
 
 ### D. « La table » : l'application expliquée en conversation
-*Inspirée des deux personnes devant l'écran.* Un décor sombre, deux personnes à une table, l'application sur ordinateur projetée en grand derrière elles. Une séance longue, découpée en 10 à 20 extraits : « Que voit un parent ? », « Et si l'enseignant est absent ? », « Comment se passe un cours ? ».
-Pour : les parents qui hésitent, et la version ordinateur. Fabrication : de vraies personnes, filmées (le plus fort), ou générées et signalées.
+*Inspirée des deux personnes devant l'écran.* Un décor sombre, **vous et Praxis** à une table (directeur, 19/12), l'application sur ordinateur projetée en grand derrière vous. Vous êtes filmé en vrai ; Praxis est ajouté au montage, avec sa propre voix (pas la vôtre). Une séance longue, découpée en 10 à 20 extraits : « Que voit un parent ? », « Et si l'enseignant est absent ? », « Comment se passe un cours ? ».
+Pour : les parents qui hésitent, et la version ordinateur. Un extrait peut montrer la liste de l'équipe enseignante, **noms et visages floutés** : on voit qu'une vraie équipe existe, sans exposer personne. On ne dit que des choses vraies : si la liste montre des candidats, on dit « candidats », pas « nos enseignants ».
 
 ### E. « Les questions des parents » : une question, une réponse
 Chaque vidéo répond à une seule vraie question, avec la réponse officielle : « À partir de quel âge ? », « Et s'il manque un cours ? », « Combien ça coûte ? ». Votre voix, l'écran de l'application, sous-titres.
@@ -58,14 +60,15 @@ Pour : les personnes qui ont déjà vu une autre vidéo (on les leur remontre). 
 ### F. « Praxis montre » : les tutoriels
 Praxis, en animation, montre une fonction de l'application. C'est du contenu ordinaire plus que de la publicité : il fait vivre le compte entre deux campagnes.
 
-### G. Les vrais avis (dès qu'on en a)
-La recherche est nette : rien ne vaut un vrai parent ou un élève qui récite. Aujourd'hui, aucun avis n'est recueilli. Le lien de collecte existe déjà dans l'application (règle des avis du 19/10/2026) : il suffit de l'envoyer aux familles. Pour filmer un enfant, il faut l'accord écrit **des deux parents** (loi française de 2024).
+### G. Les vrais avis écrits
+Cinq avis sont publiés sur le site (lus le 19/12/2026 : 4,6 sur 5 en moyenne, quatre d'élèves adultes, un d'un parent). On en fait des cartes : le texte exact, jamais retouché, le nom tel qu'il est publié, le pays, la note. Un passage coupé est marqué « […] ». Avant de les mettre dans une publicité payante, on prévient chaque auteur : l'accord qu'ils ont donné vise le site, pas la publicité. Les avis filmés viendront plus tard ; pour filmer un enfant, il faut l'accord écrit **des deux parents** (loi française de 2024).
 
 ## 5. Les règles de toutes nos vidéos
 
 - **Format** : vertical, de 15 à 35 secondes. Le message passe dans la première seconde. Le nom Rewayah est vu et dit avant la 5e seconde. Sous-titres incrustés. On laisse libres le haut et le bas de l'image, que l'application recouvre.
 - **Son** : jamais de musique. Votre voix, des effets sonores, des ambiances. Les plateformes le valorisent.
 - **Vérité** : aucun faux témoignage, aucun chiffre inventé, aucune promesse de durée, aucun verset dans une publicité. Les prix exacts, avec « hors taxes ».
+- **Repères islamiques discrets** (directeur, 19/12 : permis dans les vidéos, toujours interdits dans l'application) : de vrais objets, en usage, un seul par plan au plus. Par exemple : un pupitre de bois (rahla) avec un Coran ouvert, une misbaha posée sur la table, un tapis de prière plié sur une chaise, les gouttes de l'ablution sur un poignet, une page tournée à la main, une paire de chaussures d'enfant rangée devant une porte. Interdits, parce qu'ils font « image d'IA » : le croissant avec la lanterne et la lumière dorée, la silhouette de mosquée au coucher du soleil, les lettres arabes qui flottent, les motifs géométriques plaqués sur l'image.
 - **Pudeur** : des femmes voilées et pudiques ; les enfants plutôt de dos, de profil ou par leurs mains.
 - **IA signalée** : « Images et voix créées avec l'IA », en petit à l'écran, et la case cochée sur Meta et TikTok.
 - **Fin commune** : la porte qui s'ouvre, le logo, « بوّابتك نحو القرآن », et une demande simple : « Découvrez les classes », avec le lien d'inscription que vous choisirez (site ou application).
@@ -83,13 +86,16 @@ La recherche est nette : rien ne vaut un vrai parent ou un élève qui récite. 
 
 ## 7. Le premier lot
 
-1. **A1 « La porte »** en français, puis en arabe.
+1. **A1 « Praxis passe »** en français, puis en arabe.
 2. **B1 « Le moment », version parents**, en français.
 3. **C1 « Sans le son »**.
 4. **E1 à E3**, trois questions de parents.
-5. **D**, si vous acceptez d'y figurer (question ci-dessous).
+5. **D « La table »**, vous et Praxis, quand vous pourrez être filmé.
 
-## 8. Ce qu'il vous reste à décider
+## 8. Ce dont j'ai besoin de vous
 
-1. **« La table » : qui s'assoit ?** Vous-même, filmé en vrai, avec un enseignant ou un parent (c'est ce qui inspire le plus confiance) ; ou deux personnes créées par IA et signalées. Je recommande la première solution.
-2. **Les vrais avis** : voulez-vous que le lien de collecte parte aux familles dès maintenant ? Ce sont eux qui feront nos meilleures vidéos dans quelques mois.
+1. **Une capture de la liste de l'équipe enseignante** dans votre espace de direction, sur ordinateur. Je floute les noms et les visages moi-même. Dites-moi aussi si cette liste montre des enseignants en poste ou des candidats, pour écrire la phrase juste.
+2. **Pour « La table »** : vous filmer assis à une table, de face, dans une pièce sombre, avec un téléphone posé sur un pied (les détails sont dans les scénarios).
+3. **Les cinq auteurs d'avis** : les prévenir que leur avis paraîtra dans une publicité. Si l'un refuse, sa carte n'est pas faite.
+
+Les scénarios plan par plan du premier lot : `SCENARIOS-LOT-1-2026-12-19.md`.
