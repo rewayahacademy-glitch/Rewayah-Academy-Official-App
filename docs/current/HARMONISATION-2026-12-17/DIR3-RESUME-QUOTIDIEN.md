@@ -123,8 +123,16 @@ Branche `claude/dir3-resume-quotidien`. Migration `supabase/migrations/202612214
 - Contre-épreuves (mutations sur une copie de la base, chacune rendue rouge par le scénario) : ancienne porte H17 ;
   passage sans condition d'heure ; clé non journalière ; comptes inactifs admis ; exclusions retirées ; résumé envoyé
   sans fait ; fenêtre fixe de 24 h.
-- Rejeu complet, Postgres 16 local : stub, 778 migrations, les 287 scénarios de `ci.yml` dans leur ordre, puis celui-ci :
-  voir le rapport du lot (résultat recopié ci-dessous par l'agent à la fin du rejeu).
+- Rejeu complet, Postgres 16 local, base neuve à chaque fois : stub, les 778 migrations du dépôt (celles de `main` au
+  19/12 après H27-BIS, puis celle-ci), les 287 scénarios de `ci.yml` dans leur ordre, puis celui-ci (288 en tout).
+  - Premier passage : 2 rouges, `scenarios_messagerie_push.sql` et `scenarios_suivi_attente.sql`, qui affirmaient
+    l'ancienne règle ; adaptés (point 12).
+  - Deuxième passage : 1 rouge, le cas de mesure de temps de `scenarios_cy_s1.sql` (« la vitrine dépasse 1 s » :
+    8 s). Ce cas est rouge aussi sur une base construite depuis `main` **sans** ce lot (9 s, deux fois de suite) et
+    vert sur la base de ce lot au passage suivant (0,6 s) : il dépend de la charge de la machine (partagée avec
+    d'autres agents) et de l'état de la base, pas de DIR-3, qui ne touche pas la vitrine. Non adapté.
+  - **Troisième passage : 288 scénarios, 0 échec.**
+  - La fusion de `main` faite ensuite (#1041, retour H19-G) ne touche ni la base, ni les fonctions, ni `ci.yml`.
 - Deno : `deno test --allow-read supabase/functions/_shared/courriel/` : 110 réussis, 0 échec ;
   `deno check supabase/functions/courriels-envoi/index.ts` : vert.
 
