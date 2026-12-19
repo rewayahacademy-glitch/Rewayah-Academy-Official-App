@@ -24,8 +24,9 @@
 -- Fonction remplacee (CREATE OR REPLACE, corps de H27 recopie puis retouche), md5(prosrc) avant -> apres :
 --   f8c400b0ff0a20d20b97db5cbad3ad91 -> ffabb6432301df9cc24787e23182af8e  private.courriel_repli_sans_push(text,uuid)
 --
--- Mots d'effacement : DROP 0, DELETE 0, TRUNCATE 0. Un INSERT d'un reglage (public.app_config, cle nouvelle
--- courriels.repli_respecte_choix, ON CONFLICT DO NOTHING) ; aucune donnee de personne. ASCII seulement.
+-- Mots d'effacement : aucun (ni suppression d'objet, ni effacement de lignes, ni vidage de table). Un INSERT d'un
+-- reglage (public.app_config, cle nouvelle courriels.repli_respecte_choix, ON CONFLICT DO NOTHING) ; aucune donnee de
+-- personne. ASCII seulement.
 -- Sans BEGIN ni COMMIT de premier niveau. Rejouable.
 
 
