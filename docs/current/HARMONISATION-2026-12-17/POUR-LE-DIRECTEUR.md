@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 4 h 50 (heure de votre téléphone). Les
+servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 6 h (heure de votre téléphone). Les
 heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moins que votre téléphone.
 
 ---
@@ -9,6 +9,21 @@ heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moin
 ## 1. Ce qui a changé cette nuit
 
 Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
+
+### Ce matin, vers 5 h 55 (heure de votre téléphone) : le remplaçant qui ne vient pas
+
+- **Un remplaçant qui ne vient pas, ou qui sort de la salle et ne revient pas, est remplacé à son tour**, exactement
+  comme l'enseignant de la classe : il est prévenu qu'il va perdre la séance, les autres enseignants libres à cette
+  heure-là reçoivent l'alerte (jamais lui, jamais l'enseignant de la classe), et celui qui dit « Je suis prêt » prend
+  la classe. Vous êtes prévenu. L'élève qui attend dans la salle lit « un remplaçant est recherché ». Chacun est payé
+  pour les minutes où il était vraiment là.
+- **Aucun remplaçant n'est désigné pour une classe où aucun élève ne peut entrer**, ni par vous ni par l'application.
+- **Une notification « séance annulée » dit pourquoi** (par exemple « la classe a été fermée »). Si c'est vous qui
+  avez écrit la raison, elle se lit dans l'application, jamais sur l'écran verrouillé du téléphone.
+- **Rien à essayer facilement** : il faudrait deux téléphones et un remplaçant qui accepte puis ne vient pas. Je le
+  surveille dans les séances réelles.
+- **En préparation** : la raison de l'annulation dans le courriel aussi ; et un enseignant qui a coupé les alertes de
+  remplacement dans ses réglages ne les recevra plus par courriel non plus (aujourd'hui, personne ne les a coupées).
 
 ### Cette nuit, à 4 h 45 (heure de votre téléphone) : l'argent des enseignants
 
@@ -353,7 +368,8 @@ point 2). Rien n'est encore prouvé tant que vous ne les avez pas essayés.
     phrase, aucun de ses écrans ne lit encore le motif ;
   - le « résumé du jour » pour la direction n'existe pas encore : sans notifications sur votre téléphone, vous recevez
     un courriel par incident ;
-  - un remplaçant qui sort et ne revient pas ne relance pas encore l'alerte (la direction est prévenue de sa sortie).
+  - **Fait (19/12, 5 h 55)** : un remplaçant qui ne vient pas ou qui sort et ne revient pas relance l'alerte, comme
+    l'enseignant de la classe (point 1).
 
   **Le cours reporté a maintenant toujours une nouvelle date (installé ce soir à 21 h 42, heure de votre
   téléphone)** : quand personne n'entre, la famille est prévenue une seule fois (« un remplaçant est recherché ») ; à

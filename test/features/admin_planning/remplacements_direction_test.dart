@@ -336,6 +336,11 @@ void main() {
         resultatDesignationDepuisErreur('RemplacementDejaPris'),
         ResultatDesignation.dejaPris,
       );
+      // H27 (19/12/2026) : sans eleve, aucune designation.
+      expect(
+        resultatDesignationDepuisErreur('RemplacementSansEleve'),
+        ResultatDesignation.sansEleve,
+      );
       expect(resultatDesignationDepuisErreur('autre chose'), isNull);
     });
   });
@@ -440,6 +445,22 @@ void main() {
     await _confirmer(tester, r.confirmer);
     expect(find.text(r.refusOccupe), findsOneWidget);
     expect(port.lecturesPossibles, greaterThan(avant));
+  });
+
+  testWidgets('H27 : sans eleve, le refus se dit et la liste n est pas relue', (
+    WidgetTester tester,
+  ) async {
+    final _Remplacements port = _Remplacements(
+      refus: ResultatDesignation.sansEleve,
+    );
+    await _monter(tester, port: port);
+    await _ouvrirFeuille(tester);
+    final int avant = port.lecturesPossibles;
+    await _choisir(tester, 'Libre B');
+    await _confirmer(tester, r.confirmer);
+    expect(find.text(r.refusSansEleve), findsOneWidget);
+    expect(port.lecturesPossibles, avant);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('320 px, texte a 200 % : la feuille s\'ouvre sans debordement', (

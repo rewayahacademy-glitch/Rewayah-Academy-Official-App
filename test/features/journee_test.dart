@@ -39,6 +39,7 @@ import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/carte_groupee.dart'
     show FiletCarte;
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
+import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/pastille_etat_seance.dart';
 import 'package:rewayah_academy/core/widgets/point_rappel.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
@@ -476,6 +477,15 @@ void main() {
     final Finder contexteSansEleve = find.byKey(
       const ValueKey<String>('journee-absence-contexte-sans-eleve'),
     );
+    final Finder lecture = find.byKey(
+      const ValueKey<String>('journee-absence-contexte-lecture'),
+    );
+    final Finder echec = find.byKey(
+      const ValueKey<String>('journee-absence-contexte-echec'),
+    );
+    final Finder reessayer = find.byKey(
+      const ValueKey<String>('journee-absence-contexte-reessayer'),
+    );
 
     testWidgets('apres un rechargement, la carte garde « sans remplacement »', (
       WidgetTester tester,
@@ -555,17 +565,77 @@ void main() {
       expect(declarer, findsOneWidget);
       expect(contexte, findsNothing);
       expect(contexteSansEleve, findsNothing);
+      // H27 : l'attente se voit pendant la lecture.
+      expect(lecture, findsOneWidget);
       reponse.complete(true);
       await tester.pumpAndSettle();
       expect(contexteSansEleve, findsOneWidget);
+      expect(lecture, findsNothing);
     });
 
-    testWidgets('le serveur ne repond pas : la phrase d avant', (
+    // H27 (19/12/2026) : avant H27, une lecture sans reponse disait « Un
+    // remplacant sera recherche », faux pour une seance sans eleve.
+    testWidgets('le serveur ne repond pas : une phrase vraie et Reessayer', (
       WidgetTester tester,
     ) async {
-      await monter(tester, lecture: const _LectureSansEleve(null));
-      expect(contexte, findsOneWidget);
+      final _LectureSuccessive port = _LectureSuccessive(<Object?>[
+        null,
+        StateError('reseau'),
+        true,
+      ]);
+      await monter(tester, lecture: port);
+      expect(contexte, findsNothing);
       expect(contexteSansEleve, findsNothing);
+      expect(echec, findsOneWidget);
+      expect(
+        find.text(t.enseignant.journee.absence.ouvrirContexteEchec),
+        findsOneWidget,
+      );
+      expect(reessayer, findsOneWidget);
+      expect(declarer, findsOneWidget);
+      // Une lecture en erreur dit la meme chose.
+      await tester.tap(reessayer);
+      await tester.pumpAndSettle();
+      expect(port.lectures, 2);
+      expect(echec, findsOneWidget);
+      expect(contexte, findsNothing);
+      // La lecture suivante aboutit : la vraie suite, sans « Reessayer ».
+      await tester.tap(reessayer);
+      await tester.pumpAndSettle();
+      expect(port.lectures, 3);
+      expect(contexteSansEleve, findsOneWidget);
+      expect(echec, findsNothing);
+      expect(reessayer, findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Reessayer montre son attente pendant la relance', (
+      WidgetTester tester,
+    ) async {
+      final Completer<bool?> relance = Completer<bool?>();
+      final _LectureSuccessive port = _LectureSuccessive(<Object?>[
+        null,
+        relance.future,
+      ]);
+      await monter(tester, lecture: port);
+      await tester.tap(reessayer);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(LienFleche.cleAttente), findsOneWidget);
+      expect(contexte, findsNothing);
+      relance.complete(false);
+      await tester.pumpAndSettle();
+      expect(contexte, findsOneWidget);
+      expect(find.byKey(LienFleche.cleAttente), findsNothing);
+    });
+
+    testWidgets('demonstration, sans lecture : la phrase d avant', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester);
+      expect(contexte, findsOneWidget);
+      expect(echec, findsNothing);
+      expect(lecture, findsNothing);
     });
 
     test('la vue porte l etat de l absence, mot pour mot', () {
@@ -645,6 +715,60 @@ void main() {
             debugPrint('PNG ${await capturer(tester, nom)}');
           });
         }
+      }
+    }
+  });
+
+  // H27, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/H27
+  // flutter test --no-pub test/features/journee_test.dart --plain-name 'H27 captures'
+  group('H27 captures', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+    for (final Size taille in <Size>[
+      const Size(1280, 1000),
+      const Size(1440, 1000),
+    ]) {
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        final String nom =
+            'journee_avant-geste-echec_${taille.width.toInt()}_${langue.languageCode}';
+        testWidgets(nom, (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          fixerVueCapture(tester, taille, 1);
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            hoteCapture(
+              const JourneePage(),
+              surcharges: <Override>[
+                ..._surcharges(
+                  enseignant: FauxServiceEnseignant()
+                    ..groupesRendus = DonneesEnseignantDemo.groupes()
+                    ..seancesRendues = <SeanceEnseignant>[_anNourAbsence(null)],
+                ),
+                declarationAbsenceProvider.overrideWithValue(
+                  const _DeclarationSansReponse(),
+                ),
+                lectureSansEleveProvider.overrideWithValue(
+                  const _LectureSansEleve(null),
+                ),
+              ],
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(
+              const ValueKey<String>('journee-absence-contexte-echec'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(
+              const ValueKey<String>('journee-absence-contexte-reessayer'),
+            ),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+          debugPrint('PNG ${await capturer(tester, nom)}');
+        });
       }
     }
   });
@@ -3021,4 +3145,22 @@ class _LectureSansEleve implements LectureSansEleve {
 
   @override
   Future<bool?> sansEleve(String seanceId) async => _attendue ?? _rendu;
+}
+
+/// H27 : des lectures successives (une valeur, une erreur ou une attente par
+/// lecture), pour « Reessayer ».
+class _LectureSuccessive implements LectureSansEleve {
+  _LectureSuccessive(this._reponses);
+
+  final List<Object?> _reponses;
+  int lectures = 0;
+
+  @override
+  Future<bool?> sansEleve(String seanceId) async {
+    final Object? r = _reponses[lectures.clamp(0, _reponses.length - 1)];
+    lectures++;
+    if (r is Error) throw r;
+    if (r is Future<bool?>) return r;
+    return r as bool?;
+  }
 }

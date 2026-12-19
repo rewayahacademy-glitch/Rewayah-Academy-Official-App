@@ -13,7 +13,8 @@
 --   C (en cours, titulaire T3 absent) : maillon 5, personne n'accepte : direction, famille, report, salle fermee.
 --   Paie (maillon 6, lecture) : l'enseignant de la seance A devient le remplacant ; le partage des minutes est prouve
 --   par scenarios_h13_paie_juste.sql, rejoue a cote.
--- Les ecarts connus (ELV-2, remplacant qui sort) sont ecrits en « H17 ECART », sans faire echouer le scenario.
+-- Les ecarts connus (ELV-2) sont ecrits en « H17 ECART », sans faire echouer le scenario ; le remplacant qui sort est
+-- prouve depuis H27 (19/12/2026).
 -- Rejeu : stub_auth.sql, toutes les migrations, puis ce fichier (ROLLBACK), psql -v ON_ERROR_STOP=1.
 BEGIN;
 SET CONSTRAINTS ALL IMMEDIATE;
@@ -372,16 +373,17 @@ SELECT pg_temp.passe('10 minutes');
 SELECT pg_temp.vrai(private.remplacement_cycle(pg_temp.u('a')) = 1,
   'maillon 2 : remplacant en classe, aucun cycle nouveau');
 
--- Le remplacant qui sort et ne revient pas (H2, point 6) : constat, sans echec.
+-- Le remplacant qui sort et ne revient pas (H2, point 6) : ecart constate par H17, ferme par H27 (19/12/2026) ;
+-- le circuit du remplacement repart, au nom du remplacant parti.
 SELECT pg_temp.ev('a', '11', 'left', '12 minutes');
 SELECT pg_temp.passe('14 minutes');
 SELECT private.as_sorties_enseignant(pg_temp.t('14 minutes'));
-SELECT pg_temp.ecart(format('H2 point 6 : R1 sorti depuis 2 minutes ; cycles %s, nouvelles pre-alertes %s, sorties '
-  'signalees a la direction %s : le circuit du remplacement ne repart pas pour un remplacant',
-  private.remplacement_cycle(pg_temp.u('a')),
-  (SELECT count(*) FROM public.remplacements_preparation p WHERE p.session_id = pg_temp.u('a')
-     AND p.evenement = 'pre_alerte' AND p.cycle > 1),
-  (SELECT count(*) FROM public.sorties_enseignant_salle x WHERE x.session_id = pg_temp.u('a'))));
+SELECT pg_temp.vrai(
+  private.remplacement_cycle(pg_temp.u('a')) = 2
+  AND EXISTS (SELECT 1 FROM public.remplacements_preparation p WHERE p.session_id = pg_temp.u('a')
+                AND p.evenement = 'pre_alerte' AND p.cycle = 2 AND p.enseignant_absent_id = pg_temp.u('11'))
+  AND (SELECT count(*) FROM public.sorties_enseignant_salle x WHERE x.session_id = pg_temp.u('a')) >= 1,
+  'maillon 2 (H27) : R1 sorti depuis 2 minutes : le cycle 2 repart a son nom ; la direction lit la sortie');
 SELECT pg_temp.ev('a', '11', 'joined', '15 minutes');
 
 -- =====================================================================================================================
