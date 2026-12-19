@@ -22,7 +22,8 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { borne, C, P, rgba, sortieDouce, ZONE } from "../marque/jetons";
 import { usePolicesPretes } from "../marque/polices";
 
-export type Replique = { debut: number; fin: number; texte: string };
+/** `qui` : le nom de celui qui parle, en petit au-dessus de la phrase (dialogue). */
+export type Replique = { debut: number; fin: number; texte: string; qui?: { nom: string; couleur: string } };
 
 export type SousTitresProps = {
   repliques: Replique[];
@@ -101,6 +102,12 @@ export const SousTitres: React.FC<SousTitresProps> = ({ repliques, hauteur = 0.5
             opacity: sortie,
           }}
         >
+          {r.qui && (
+            <div style={{ fontSize: Math.round(taille * 0.5), letterSpacing: "0.12em", textTransform: "uppercase", color: r.qui.couleur, marginBottom: 6, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
+              <span style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: r.qui.couleur }} />
+              {r.qui.nom}
+            </div>
+          )}
           {couper(mots, taille, largeurMax).map((ligne, j) => (
             <div key={j}>
               {ligne.map((mot, i) => {

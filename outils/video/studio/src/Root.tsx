@@ -12,6 +12,7 @@ import { DUREE_FIN, Fin } from "./composants/Fin";
 import { DUREE_GABARIT, Gabarit, SceneTelephone } from "./Gabarit";
 import { FORMAT } from "./marque/jetons";
 import { DUREE_LA_SELLE, LaSelle } from "./pubs/LaSelle";
+import { DUREE_LA_TABLE, LaTable } from "./pubs/LaTable";
 import { DUREE_OU_QUE_VOUS_SOYEZ, OuQueVousSoyez } from "./pubs/OuQueVousSoyez";
 
 const format = { width: FORMAT.largeur, height: FORMAT.hauteur, fps: FORMAT.ips };
@@ -21,6 +22,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Gabarit" component={Gabarit} durationInFrames={DUREE_GABARIT} {...format} />
     <Composition id="LaSelle" component={LaSelle} durationInFrames={DUREE_LA_SELLE} {...format} />
     <Composition id="OuQueVousSoyez" component={OuQueVousSoyez} durationInFrames={DUREE_OU_QUE_VOUS_SOYEZ} {...format} />
+    <Composition id="LaTable" component={LaTable} durationInFrames={DUREE_LA_TABLE} {...format} />
     <Folder name="Apercus">
       <Composition id="ApercuPlan" component={ApercuPlan} durationInFrames={150} {...format} />
       <Composition id="ApercuEtalonnage" component={ApercuEtalonnage} durationInFrames={90} {...format} defaultProps={{ src: "plans/pere-porte.mp4" }} />

@@ -24,6 +24,10 @@ export const ICONES = {
   fleche: 0xe06c,
   plus: 0xe3d4,
   courbe: 0xe154,
+  microCoupe: 0xe328,
+  cameraCoupee: 0xe4dc,
+  globe: 0xe288,
+  oeil: 0xe220,
 } as const;
 
 export const Icone: React.FC<{ nom: keyof typeof ICONES; taille?: number; couleur?: string; pleine?: boolean }> = ({ nom, taille = 20, couleur, pleine }) => (
