@@ -1226,6 +1226,9 @@ jobs:
       - name: Scenario SQL h27bis_choix_motif
         shell: bash
         run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h27bis_choix_motif.sql
+      - name: Scenario SQL dir3_resume_quotidien
+        shell: bash
+        run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_dir3_resume_quotidien.sql
 
       - name: Scenario SQL h17_bout_en_bout
         shell: bash
