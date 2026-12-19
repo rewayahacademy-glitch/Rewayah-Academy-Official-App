@@ -3,8 +3,10 @@
 --   1. un modele « jamais de courriel » ne cree aucune ligne, par le pont des notifications comme par appel direct ;
 --      l'incident de seance de la direction arrive dans l'application (notification) a la place ;
 --   2. un modele permis cree une ligne (trace, argent) ;
---   3. DIR-3 : la direction recoit au plus un courriel automatique par 24 h (les rappels d'entretien et les categories
---      compte et facturation ne sont pas vises) ;
+--   3. DIR-3 : le controle et la comptabilite recoivent au plus un courriel automatique par 24 h ; depuis le 19/12/2026
+--      (migration 20261221400000, scenarios_dir3_resume_quotidien.sql), la direction n'en recoit plus aucun par fait :
+--      son resume quotidien les reprend (les rappels d'entretien et les categories compte et facturation ne sont pas
+--      vises) ;
 --   4. NOT-2 : un modele d'information n'ecrit qu'un courriel par adresse et par 24 h ;
 --   5. NOT-1 : une diffusion de 800 personnes n'ecrit aucun courriel sans l'option « courriel » ; avec l'option, au-dela
 --      du seuil les lignes portent `diffusion` (envoi groupe) ; en dessous, non ;
@@ -25,10 +27,11 @@ END $$;
 CREATE FUNCTION pg_temp.u(p text) RETURNS uuid LANGUAGE sql AS $$
   SELECT ('a3300000-0000-4000-8000-' || lpad(p, 12, '0'))::uuid $$;
 
--- Fixtures : A direction, T1 et T2 enseignants, G tuteur, 800 enseignants de diffusion (D0001..D0800).
+-- Fixtures : A direction, T1 et T2 enseignants, G tuteur, C controle, 800 enseignants de diffusion (D0001..D0800).
 INSERT INTO auth.users (id, email) VALUES
  (pg_temp.u('1'), 'h3-a@test.invalid'), (pg_temp.u('2'), 'h3-t1@test.invalid'),
- (pg_temp.u('3'), 'h3-t2@test.invalid'), (pg_temp.u('4'), 'h3-g@test.invalid');
+ (pg_temp.u('3'), 'h3-t2@test.invalid'), (pg_temp.u('4'), 'h3-g@test.invalid'),
+ (pg_temp.u('5'), 'h3-c@test.invalid');
 INSERT INTO auth.users (id, email)
 SELECT pg_temp.u((1000 + i)::text), 'h3-d' || i || '@test.invalid' FROM generate_series(1, 800) i;
 INSERT INTO public.households (id, timezone) VALUES (pg_temp.u('f1'), 'Europe/Paris');
@@ -36,7 +39,8 @@ INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, l
  (pg_temp.u('1'), 'RA-26-3301', 'admin', NULL, 'Fixture', 'A', 'active', 'male'),
  (pg_temp.u('2'), 'RA-26-3302', 'teacher', NULL, 'Fixture', 'T1', 'provisional_active', 'female'),
  (pg_temp.u('3'), 'RA-26-3303', 'teacher', NULL, 'Fixture', 'T2', 'provisional_active', 'male'),
- (pg_temp.u('4'), 'RA-26-3304', 'guardian', pg_temp.u('f1'), 'Fixture', 'G', 'active', 'male');
+ (pg_temp.u('4'), 'RA-26-3304', 'guardian', pg_temp.u('f1'), 'Fixture', 'G', 'active', 'male'),
+ (pg_temp.u('5'), 'RA-26-3305', 'controller', NULL, 'Fixture', 'C', 'active', 'female');
 INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
 SELECT pg_temp.u((1000 + i)::text), 'RA-26-4' || lpad(i::text, 3, '0'), 'teacher', NULL, 'Fixture', 'D' || i, 'provisional_active', 'male'
   FROM generate_series(1, 800) i;
@@ -93,26 +97,34 @@ SELECT pg_temp.vrai((SELECT count(*) FROM public.courriels_sortants WHERE donnee
 SELECT pg_temp.vrai(public.courriel_enfiler('facturation', 'paiement_recu', 'h3-g@test.invalid', pg_temp.u('4'),
   '{}'::jsonb, 'h3:paiement:1') IS NOT NULL, 'paiement recu : une ligne');
 
--- 3. DIR-3.
+-- 3. DIR-3. Le controle : un courriel automatique par 24 h (H3, inchange).
+SELECT pg_temp.vrai(public.courriel_enfiler('recrutement', 'message_candidat_recu', 'h3-c@test.invalid', pg_temp.u('5'),
+  '{}'::jsonb, 'h3:mc:1') IS NOT NULL, 'controle : premier courriel du jour');
+SELECT pg_temp.vrai(public.courriel_enfiler('recrutement', 'message_candidat_recu', 'h3-c@test.invalid', pg_temp.u('5'),
+  '{}'::jsonb, 'h3:mc:2') IS NULL, 'controle : second courriel du jour refuse');
+SELECT pg_temp.vrai(public.courriel_enfiler('classes', 'creneau_change', 'h3-c@test.invalid', pg_temp.u('5'),
+  '{}'::jsonb, 'h3:cc:1') IS NULL, 'controle : tout courriel automatique de classe compte dans le meme jour');
+SELECT pg_temp.vrai(public.courriel_enfiler('compte', 'compte_corrige', 'h3-c@test.invalid', pg_temp.u('5'),
+  '{}'::jsonb, 'h3:compte:c') IS NOT NULL, 'controle : un courriel de compte n''est pas vise');
+-- Hors 24 h : de nouveau permis.
+UPDATE public.courriels_sortants SET cree_le = now() - interval '25 hours' WHERE cle_idempotence = 'h3:mc:1';
+SELECT pg_temp.vrai(public.courriel_enfiler('recrutement', 'message_candidat_recu', 'h3-c@test.invalid', pg_temp.u('5'),
+  '{}'::jsonb, 'h3:mc:3') IS NOT NULL, 'controle : le lendemain, de nouveau un courriel');
+-- La direction (DIR-3, 19/12/2026) : plus aucun courriel automatique d'information par fait, des le premier ; le
+-- courriel de compte et le rappel d'entretien restent.
 SELECT pg_temp.vrai(public.courriel_enfiler('recrutement', 'message_candidat_recu', 'h3-a@test.invalid', pg_temp.u('1'),
-  '{}'::jsonb, 'h3:mc:1') IS NOT NULL, 'direction : premier courriel du jour');
-SELECT pg_temp.vrai(public.courriel_enfiler('recrutement', 'message_candidat_recu', 'h3-a@test.invalid', pg_temp.u('1'),
-  '{}'::jsonb, 'h3:mc:2') IS NULL, 'direction : second courriel du jour refuse');
+  '{}'::jsonb, 'h3:mc:a1') IS NULL, 'direction : aucun courriel par fait, des le premier du jour');
 SELECT pg_temp.vrai(public.courriel_enfiler('classes', 'creneau_change', 'h3-a@test.invalid', pg_temp.u('1'),
-  '{}'::jsonb, 'h3:cc:1') IS NULL, 'direction : tout courriel automatique de classe compte dans le meme jour');
+  '{}'::jsonb, 'h3:cc:a1') IS NULL, 'direction : aucun courriel automatique de classe');
 SELECT pg_temp.vrai(public.courriel_enfiler('compte', 'compte_corrige', 'h3-a@test.invalid', pg_temp.u('1'),
   '{}'::jsonb, 'h3:compte:1') IS NOT NULL, 'direction : un courriel de compte n''est pas vise');
 SELECT pg_temp.vrai(public.courriel_enfiler('recrutement', 'entretien_rappel_direction', 'h3-a@test.invalid', pg_temp.u('1'),
   '{}'::jsonb, 'h3:rappel:1') IS NOT NULL, 'direction : un rappel d''entretien n''est pas vise');
--- Hors 24 h : de nouveau permis.
-UPDATE public.courriels_sortants SET cree_le = now() - interval '25 hours' WHERE cle_idempotence = 'h3:mc:1';
-SELECT pg_temp.vrai(public.courriel_enfiler('recrutement', 'message_candidat_recu', 'h3-a@test.invalid', pg_temp.u('1'),
-  '{}'::jsonb, 'h3:mc:3') IS NOT NULL, 'direction : le lendemain, de nouveau un courriel');
 -- Une enseignante n'est pas visee par DIR-3.
 SELECT pg_temp.vrai(public.courriel_enfiler('recrutement', 'message_candidat_recu', 'h3-t1@test.invalid', pg_temp.u('2'),
   '{}'::jsonb, 'h3:mc:t1') IS NOT NULL
   AND public.courriel_enfiler('recrutement', 'message_candidat_recu', 'h3-t1@test.invalid', pg_temp.u('2'),
-  '{}'::jsonb, 'h3:mc:t2') IS NOT NULL, 'DIR-3 ne vise que la direction');
+  '{}'::jsonb, 'h3:mc:t2') IS NOT NULL, 'DIR-3 ne vise que la direction, le controle et la comptabilite');
 
 -- 4. NOT-2.
 SELECT pg_temp.vrai(public.courriel_enfiler('inscription', 'horaire_ouvert', 'h3-g@test.invalid', pg_temp.u('4'),

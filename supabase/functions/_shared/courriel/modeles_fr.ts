@@ -15,6 +15,7 @@ import { GUIDE, GUIDE_FR, INSTALLER_FR } from './outils.ts'
 import { avec, avisDans, bonjour, dateLongue, type Donnees, type Fabrique, type LangueEcrite, libre, PAROLE_FR, montantLisible,
   precisions, type Precisions, quandLocal, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+import { resumeDirection } from './modeles_resume_direction.ts'
 import { avecMotifAnnulation, type MotsMotifAnnulation } from './outils.ts'
 import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
 
@@ -130,6 +131,8 @@ const DECISION_CANDIDAT_FR: Record<string, string> = {
 export const MODELES: Record<string, Fabrique> = {
   // COURRIELS-COMPLETS (11/12/2026) : les avis du quotidien (modeles_quotidien.ts), ecrits a la main.
   ...quotidien('fr', avis),
+  // DIR-3 (19/12/2026) : le resume quotidien de la direction (`modeles_resume_direction.ts`).
+  ...resumeDirection('fr', PAROLE_FR),
   demande_recue: (d) => avis(d, 'Votre demande est bien reçue', 'Votre demande est bien reçue',
     'Nous avons reçu votre demande de créneau. La direction l’étudie et vous répond dans l’application.',
     'Suivre ma demande', '/tuteur/demandes'),

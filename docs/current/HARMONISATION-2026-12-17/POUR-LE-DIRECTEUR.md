@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 7 h 50 (heure de votre téléphone). Les
+servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 8 h 15 (heure de votre téléphone). Les
 heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moins que votre téléphone.
 
 ---
@@ -9,6 +9,21 @@ heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moin
 ## 1. Ce qui a changé cette nuit
 
 Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
+
+### Ce matin, vers 8 h 15 (heure de votre téléphone) : un seul courriel par jour pour la direction
+
+- Vous ne recevez plus un courriel à chaque fait : un message de candidat, une nouvelle demande de créneau, une
+  admission… Chaque fait reste dans la cloche de l'application (et en notification sur le téléphone, si vous l'avez
+  activée).
+- À la place, un seul courriel le matin, et seulement s'il s'est passé quelque chose : une ligne par sorte de fait (par
+  exemple « 11 messages de candidats »), avec un lien vers la page où agir. Cinq lignes, puis « Lire la suite ».
+- Il part à 7 h à l'heure de votre foyer, réglée sur Paris : à **9 h à l'heure de votre téléphone**. Le premier est
+  attendu ce matin.
+- Ce qui ne change pas : l'urgent (un enseignant absent, une séance sans personne) arrive toujours tout de suite. Les
+  courriels qui touchent l'argent, la sécurité ou un message écrit par une personne partent toujours.
+
+**À essayer** : ce matin vers 9 h, ouvrez votre boîte. Vous devez trouver un seul courriel de résumé, et plus aucun
+courriel par message de candidat. Si l'heure ne vous convient pas, dites-le moi : c'est un réglage.
 
 ### Ce matin, vers 7 h 45 (heure de votre téléphone) : des textes vrais, et des contrôles qui ne dormaient plus
 

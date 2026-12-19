@@ -830,7 +830,11 @@ BEGIN
     '5a000000-0000-0000-0000-000000000001', '{}'::jsonb, 'sa-tuteur-ok', 'auto');
   PERFORM public.courriel_enfiler('classes', 'enseignant_affecte', 'sa-enseignante@example.test',
     '5a000000-0000-0000-0000-000000000007', '{}'::jsonb, 'sa-enseignante-ok', 'auto');
+  -- DIR-3 (19/12/2026) : un courriel d'information automatique ne part plus a la direction, le resume du
+  -- matin le reprend ; la garde des mineurs ne la bloque pas pour autant : un courriel de compte lui arrive.
   PERFORM public.courriel_enfiler('classes', 'demande_close', 'sa-direction@example.test',
+    '5a000000-0000-0000-0000-000000000008', '{}'::jsonb, 'sa-direction-info', 'auto');
+  PERFORM public.courriel_enfiler('compte', 'compte_corrige', 'sa-direction@example.test',
     '5a000000-0000-0000-0000-000000000008', '{}'::jsonb, 'sa-direction-ok', 'auto');
   IF NOT EXISTS (SELECT 1 FROM public.courriels_sortants
                   WHERE destinataire_profil = '5a000000-0000-0000-0000-000000000006')
@@ -844,6 +848,11 @@ BEGIN
                      WHERE destinataire_profil = '5a000000-0000-0000-0000-000000000008'
                        AND cle_idempotence = 'sa-direction-ok') THEN
     RAISE EXCEPTION 'SUIVI-ATTENTE : l adulte, le tuteur, l enseignant et la direction recoivent leur courriel';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.courriels_sortants
+              WHERE destinataire_profil = '5a000000-0000-0000-0000-000000000008'
+                AND cle_idempotence = 'sa-direction-info') THEN
+    RAISE EXCEPTION 'SUIVI-ATTENTE : DIR-3, la direction ne recoit plus le courriel d information, le resume le reprend';
   END IF;
   -- Le tuteur recoit son propre courriel par la portee « foyer ». SCENARIOS-ROUGES (11/12/2026) : depuis CY-S1
   -- (20261210207300, directeur, 10/12/2026), la famille ne recoit que deux courriels d'inscription (tout_est_pret,
