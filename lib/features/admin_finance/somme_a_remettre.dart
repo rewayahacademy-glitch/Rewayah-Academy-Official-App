@@ -7,13 +7,19 @@
 // une ligne de la meme liste que les seances a decider (Finance, Paie des
 // enseignants, « Seances a decider ») : une phrase vraie, ecrite par le
 // serveur (qui, quoi, depuis quand), et un seul geste, « J'ai remis la
-// somme ». Le geste ouvre sa decision : ce qu'il fait et ce qu'il ne fait pas
-// (aucun argent ne bouge, le solde des comptes ne change pas), puis un seul
-// bouton plein qui attend le serveur avec son animation (DECISION-FLUIDITE
-// §2 : c'est de l'argent), passe par la double verification, et ne montre sa
-// reussite qu'apres la reponse du serveur. La ligne dit alors « Somme de ...
-// remise par ... le ... ». La cle du geste est tiree a l'ouverture et reprise
-// a chaque nouvel essai : le serveur ne l'ecrit jamais deux fois.
+// somme ». Le geste ouvre sa decision : ce qu'il fait (decision du pilote du
+// 19/12 : il ECRIT l'apport du montant exact de la ligne dans la tresorerie
+// libre, une seule fois, et la paie qui attendait cet argent repart), puis un
+// seul bouton plein qui attend le serveur avec son animation
+// (DECISION-FLUIDITE §2 : c'est de l'argent), passe par la double
+// verification, et ne montre sa reussite qu'apres la reponse du serveur. La
+// ligne dit alors « Somme de ... remise par ... le ... : apport ecrit dans la
+// tresorerie libre ». La cle du geste est tiree a l'ouverture et reprise a
+// chaque nouvel essai : le serveur ne l'ecrit jamais deux fois. Quand la
+// somme etait deja remise (le meme geste rejoue, ou une autre personne de la
+// direction arrivee la premiere), le serveur le dit (« deja ») : aucune
+// reussite n'est montree, la phrase « deja remise » et la verite (qui, quand)
+// restent lues, sans bouton.
 //
 // La comptabilite lit les lignes sans geste (`peutDecider`, rendu par le
 // serveur). Regarder la liste n'ecrit rien.
@@ -184,6 +190,9 @@ class DecisionSommeARemettre extends ConsumerStatefulWidget {
   /// La cle de la phrase d'echec.
   static const Key cleErreur = ValueKey<String>('somme-a-remettre-erreur');
 
+  /// La cle de la phrase « deja remise ».
+  static const Key cleDeja = ValueKey<String>('somme-a-remettre-deja');
+
   /// La somme, telle que la liste (ou le geste) l'a rendue.
   final SommeARemettre somme;
 
@@ -207,6 +216,9 @@ class _DecisionSommeARemettreEtat
   Object? _reussite;
   String? _erreur;
 
+  /// Vrai quand le serveur a repondu que la somme etait deja remise.
+  bool _deja = false;
+
   Future<void> _confirmer() async {
     if (_envoi) return;
     final r = t.admin.finance.seancesPaie.manque;
@@ -223,6 +235,17 @@ class _DecisionSommeARemettreEtat
             () => port.remettreSomme(ligne: widget.somme.id, cle: _cle),
           );
       if (!mounted) return;
+      if (ecrite.deja) {
+        // Rien n'a ete ecrit de plus : aucune reussite, la phrase « deja
+        // remise » et la verite du serveur (qui, quand) restent lues.
+        setState(() {
+          _envoi = false;
+          _deja = true;
+        });
+        widget.onEcrite(ecrite);
+        ref.invalidate(seancesPaieADeciderProvider);
+        return;
+      }
       // La reussite se voit apres la confirmation du serveur (FLUIDITE §2) ;
       // la ligne garde ce que le serveur a ecrit (qui, quand).
       setState(() {
@@ -285,6 +308,14 @@ class _DecisionSommeARemettreEtat
         Ecart.vXs,
         Text(phraseSommeARemettre(m), style: corps),
         Ecart.vLg,
+        if (_deja) ...<Widget>[
+          Text(
+            r.manque.deja,
+            key: DecisionSommeARemettre.cleDeja,
+            style: corps,
+          ),
+          Ecart.vSm,
+        ],
         if (verite != null)
           Text(verite, key: LigneSommeARemettre.cleVerite(m.id), style: corps)
         else

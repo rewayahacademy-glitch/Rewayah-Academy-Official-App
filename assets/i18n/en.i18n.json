@@ -8627,17 +8627,19 @@
             "other": "{n} amounts were missing for refunds: they are to be put back."
           },
           "voir": "See the amounts to put back",
-          "intro": "An amount to put back: this amount was missing from the academy's free cash to refund a family. The refund went out; the amount is to be put back. When you have put it back, say so: it is written on the line, with your name and the time.",
-          "introLecture": "An amount to put back: this amount was missing from the academy's free cash to refund a family. The refund went out. Only the management says it is put back, and it is written here.",
+          "intro": "An amount to put back: this amount was missing from the academy's free cash to refund a family. The refund went out. When you have put it back, say so: it is recorded in the free cash, with your name and the time.",
+          "introLecture": "An amount to put back: this amount was missing from the academy's free cash to refund a family. The refund went out. Only the management says it is put back; the amount is then recorded in the free cash, and it is written here.",
           "phrase": "Refund of {remboursement} to the {famille} family, on {date}: {manque} was missing from the academy's free cash.",
           "phraseSansFamille": "Refund of {remboursement} to a family, on {date}: {manque} was missing from the academy's free cash.",
           "geste": "I have put the amount back",
-          "detail": "Say so here when you have put {manque} back into the academy's free cash. This step moves no money and does not change the free cash balance in the books: it writes on this line that the amount is put back, with your name and the time, then the line leaves this list.",
+          "detail": "Say so here when you have put {manque} back into the academy's free cash. This step records {manque} coming into the free cash, once only: its balance goes up by that much, and the teachers' pay that was waiting for this money is recorded straight away. The line says the amount is put back, with your name and the time, then it leaves this list.",
           "confirmer": "I have put back {manque}",
-          "remise": "Amount of {manque} put back by {par} on {date}.",
+          "remise": "Amount of {manque} put back by {par} on {date}: contribution recorded in the free cash.",
           "erreurIntrouvable": "This amount is no longer to be put back: the line has already been closed or no longer exists. Go back to the list to read it again.",
           "erreurDroit": "Only the management says an amount is put back, with two-step verification. Sign in again with the management account.",
-          "erreurEnvoi": "This is not confirmed: the request may not have reached Rewayah. Try again: the same step is never written twice."
+          "erreurEnvoi": "This is not confirmed: the request may not have reached Rewayah. Try again: the same step is never written twice.",
+          "deja": "This amount was already put back: your tap wrote nothing more.",
+          "notification": "An amount was missing to refund a family: it is to be put back. See it in Finance, Teachers' pay."
         }
       },
       "reglagesPaie": {

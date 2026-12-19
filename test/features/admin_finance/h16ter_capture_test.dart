@@ -6,9 +6,12 @@
 // 1. La liste : la somme a remettre en tete (la phrase : le remboursement, la
 //    famille, le jour, ce qui manquait), puis une seance dont la paie attend
 //    l'argent.
-// 2. La decision : ce que fait le geste (aucun argent ne bouge, le solde des
-//    comptes ne change pas), un seul bouton plein.
-// 3. Apres la reponse du serveur : la verite ecrite sur la ligne (qui, quand).
+// 2. La decision : ce que fait le geste (l'apport du montant exact est ecrit
+//    une seule fois dans la tresorerie libre, son solde remonte d'autant, les
+//    paies qui attendaient cet argent repartent), un seul bouton plein.
+// 3. Apres la reponse du serveur : la verite ecrite sur la ligne (qui, quand,
+//    l'apport) ; la seance dont la paie attendait l'argent est payee et sort
+//    de la liste.
 //
 // 1280 et 1440, en francais et en arabe. Sautees sans CAPTURE_DIR (la CI ne
 // les execute jamais) :
@@ -75,10 +78,14 @@ SeancePaie _fonds() => SeancePaie(
 class _Paie implements PortReglagesPaie {
   final List<SommeARemettre> _manques = <SommeARemettre>[_manque()];
 
+  /// Comme le serveur : l'apport de 7 $ couvre la paie de 1,90 $ qui
+  /// attendait, ecrite aussitot ; la seance sort de la liste.
+  bool _seancePayee = false;
+
   @override
   Future<SeancesPaieADecider> seancesADecider() async => SeancesPaieADecider(
     peutDecider: true,
-    seances: <SeancePaie>[_fonds()],
+    seances: <SeancePaie>[if (!_seancePayee) _fonds()],
     manques: List<SommeARemettre>.of(_manques),
   );
 
@@ -91,6 +98,7 @@ class _Paie implements PortReglagesPaie {
       (SommeARemettre x) => x.id == ligne,
     );
     _manques.remove(m);
+    _seancePayee = true;
     return SommeARemettre(
       id: m.id,
       remboursement: m.remboursement,
@@ -100,6 +108,7 @@ class _Paie implements PortReglagesPaie {
       remise: true,
       remisePar: 'Direction Demo',
       remiseLe: DateTime.utc(2026, 12, 19, 11, 30),
+      seancesPayees: 1,
     );
   }
 

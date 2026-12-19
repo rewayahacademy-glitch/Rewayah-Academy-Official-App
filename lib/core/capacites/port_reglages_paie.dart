@@ -394,6 +394,8 @@ class SommeARemettre {
     this.remise = false,
     this.remisePar,
     this.remiseLe,
+    this.deja = false,
+    this.seancesPayees = 0,
   });
 
   /// Le numero de la ligne dans la file (la cle du geste).
@@ -419,6 +421,16 @@ class SommeARemettre {
 
   /// Quand elle l'a dit.
   final DateTime? remiseLe;
+
+  /// Reponse du geste « J'ai remis la somme » : vrai quand la somme etait
+  /// deja remise avant cet appui (le meme geste rejoue, ou une autre personne
+  /// de la direction arrivee la premiere) ; rien n'a ete ecrit de plus.
+  /// Toujours faux dans la liste.
+  final bool deja;
+
+  /// Reponse du geste : le nombre de paies qui attendaient faute d'argent et
+  /// que l'apport a permis d'ecrire. Toujours 0 dans la liste.
+  final int seancesPayees;
 }
 
 /// Les seances en attente de decision, et la capacite d'en decider.

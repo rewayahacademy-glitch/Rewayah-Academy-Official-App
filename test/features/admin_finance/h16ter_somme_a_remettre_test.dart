@@ -1,6 +1,7 @@
 // H16-TER (19/12/2026) : la somme qui manquait a la tresorerie libre pour
 // rembourser une famille, dans « Seances a decider », et son seul geste,
-// « J'ai remis la somme ».
+// « J'ai remis la somme », qui ecrit l'apport dans la tresorerie libre (le
+// serveur) ; l'avis de la direction (cloche et push).
 
 import 'dart:async';
 
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
+import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_reglages_paie.dart';
 import 'package:rewayah_academy/core/capacites/reglages_paie_supabase.dart';
 import 'package:rewayah_academy/core/finance/format_montant.dart';
@@ -15,6 +17,7 @@ import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/admin_finance/seances_paie_a_decider.dart';
 import 'package:rewayah_academy/features/admin_finance/somme_a_remettre.dart';
+import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../support/garde_interface.dart';
@@ -40,8 +43,9 @@ SommeARemettre _manqueSansFamille() => SommeARemettre(
   le: DateTime.utc(2026, 12, 19, 10),
 );
 
-/// La meme somme, telle que le serveur la rend apres le geste.
-SommeARemettre _remise(SommeARemettre m) => SommeARemettre(
+/// La meme somme, telle que le serveur la rend apres le geste ; `deja` quand
+/// elle etait deja remise avant cet appui.
+SommeARemettre _remise(SommeARemettre m, {bool deja = false}) => SommeARemettre(
   id: m.id,
   remboursement: m.remboursement,
   manque: m.manque,
@@ -50,6 +54,7 @@ SommeARemettre _remise(SommeARemettre m) => SommeARemettre(
   remise: true,
   remisePar: 'Direction Demo',
   remiseLe: DateTime.utc(2026, 12, 19, 11, 30),
+  deja: deja,
 );
 
 /// Une seance dont la paie attend : la liste garde ses seances.
@@ -83,6 +88,10 @@ class _Port implements PortReglagesPaie {
   final List<Exception> erreurs = <Exception>[];
   Completer<void>? attente;
 
+  /// Vrai quand une autre personne de la direction a deja remis la somme :
+  /// le serveur repond « deja », sans rien ecrire.
+  bool deja = false;
+
   @override
   Future<SeancesPaieADecider> seancesADecider() async => SeancesPaieADecider(
     peutDecider: peutDecider,
@@ -102,7 +111,7 @@ class _Port implements PortReglagesPaie {
       (SommeARemettre x) => x.id == ligne,
     );
     manques.remove(m);
-    return _remise(m);
+    return _remise(m, deja: deja);
   }
 
   @override
@@ -347,6 +356,32 @@ void main() {
       expect(find.byKey(LigneSommeARemettre.cleVerite(41)), findsOneWidget);
     });
 
+    testWidgets('deja remise par une autre personne : aucune reussite, la '
+        'phrase le dit, la verite du serveur (qui, quand), plus de bouton', (
+      WidgetTester tester,
+    ) async {
+      final _Port port = _Port()..deja = true;
+      await _monter(tester, port);
+      await _ouvrir(tester);
+      await _ouvrirGeste(tester, 41);
+      await tester.tap(find.byKey(DecisionSommeARemettre.cleConfirmer));
+      await tester.pumpAndSettle();
+      expect(port.gestes, hasLength(1));
+      // La feuille reste ouverte : la personne lit ce qui s'est passe.
+      expect(find.byKey(DecisionSommeARemettre.cleRetour), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(DecisionSommeARemettre.cleDeja)).data,
+        m.deja,
+      );
+      final Text verite = tester.widget<Text>(
+        find.byKey(LigneSommeARemettre.cleVerite(41)),
+      );
+      expect(verite.data, contains('Direction Demo'));
+      expect(find.byKey(DecisionSommeARemettre.cleConfirmer), findsNothing);
+      expect(find.byKey(DecisionSommeARemettre.cleErreur), findsNothing);
+      expect(find.text(r.attente), findsNothing);
+    });
+
     testWidgets('sans la capacite : la phrase dit qui decide', (
       WidgetTester tester,
     ) async {
@@ -377,6 +412,34 @@ void main() {
       await tester.tap(find.byKey(DecisionSommeARemettre.cleConfirmer));
       await tester.pumpAndSettle();
       expect(find.text(m.erreurIntrouvable), findsOneWidget);
+    });
+  });
+
+  group('l avis de la direction', () {
+    test('connu, dans l acces a la finance, sa page atteignable ; ni nom ni '
+        'montant ; dans chaque langue', () async {
+      expect(evenementsNotificationConnus, contains('somme_a_remettre'));
+      expect(destinationNotificationAutorisee('/admin/finance/paie'), isTrue);
+      for (final AppLocale langue in <AppLocale>[
+        AppLocale.fr,
+        AppLocale.en,
+        AppLocale.ar,
+      ]) {
+        await LocaleSettings.setLocale(langue);
+        final String titre = contenuNotificationPour(
+          'somme_a_remettre',
+          <String, dynamic>{
+            'portee': 'direction',
+            'ligne': 41,
+            'source_id': 'somme_a_remettre:41',
+          },
+        ).titre;
+        expect(titre, t.admin.finance.seancesPaie.manque.notification);
+        expect(titre, isNotEmpty);
+        expect(titre, isNot(contains('41')));
+        expect(titre, isNot(contains(r'$')));
+      }
+      await LocaleSettings.setLocale(AppLocale.fr);
     });
   });
 
@@ -469,6 +532,40 @@ void main() {
         'p_cle_idempotence': 'b16c0000-0000-4000-8000-000000000001',
       });
       expect(ecrite.remise, isTrue);
+      expect(ecrite.deja, isFalse);
+      expect(ecrite.seancesPayees, 0);
+
+      // Le geste rejoue, ou arrive apres une autre personne : « deja », et le
+      // nombre de paies que l'apport a permis d'ecrire au premier geste.
+      final SommeARemettre deja = ReglagesPaieSupabase.decoderManque(
+        <String, dynamic>{
+          'id': 41,
+          'remboursement': <String, dynamic>{'mineur': 1200, 'devise': 'USD'},
+          'manque': <String, dynamic>{'mineur': 700, 'devise': 'USD'},
+          'le': '2026-12-19T09:15:00+00:00',
+          'etat': 'remise',
+          'remisePar': 'Direction Demo',
+          'remiseLe': '2026-12-19T11:30:00+00:00',
+          'deja': true,
+        },
+      );
+      expect(deja.deja, isTrue);
+      expect(deja.remisePar, 'Direction Demo');
+      final SommeARemettre payees = ReglagesPaieSupabase.decoderManque(
+        <String, dynamic>{
+          'id': 41,
+          'remboursement': <String, dynamic>{'mineur': 1200, 'devise': 'USD'},
+          'manque': <String, dynamic>{'mineur': 700, 'devise': 'USD'},
+          'le': '2026-12-19T09:15:00+00:00',
+          'etat': 'remise',
+          'remisePar': 'Direction Demo',
+          'remiseLe': '2026-12-19T11:30:00+00:00',
+          'deja': false,
+          'seancesPayees': 2,
+        },
+      );
+      expect(payees.deja, isFalse);
+      expect(payees.seancesPayees, 2);
 
       final ReglagesPaieSupabase introuvable = ReglagesPaieSupabase.avecAppel(
         (

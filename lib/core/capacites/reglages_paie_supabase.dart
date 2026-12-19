@@ -227,6 +227,12 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
       remisePar: remise ? texteNullableJson(j, 'remisePar') : null,
       // Une somme remise porte toujours son moment (contrainte de la file).
       remiseLe: remise ? instantJson(j['remiseLe'], 'remiseLe') : null,
+      // Reponse du geste seulement (H16-TER) : absents de la liste.
+      deja: j['deja'] == true,
+      seancesPayees: switch (j['seancesPayees']) {
+        final int n when n > 0 => n,
+        _ => 0,
+      },
     );
   }
 

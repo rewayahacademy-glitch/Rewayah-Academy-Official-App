@@ -473,6 +473,13 @@ export const TEXTES: Record<string, Ligne> = {
     ar: 'راتب إحدى حصصك ينتظر قرار الإدارة: اقرأ السبب في التطبيق.',
     en: 'The pay of one of your sessions awaits the decision of the management: read why in the app.',
   },
+  // H16-TER (19/12/2026, migration 20261221200000) : a la direction, une somme a manque a un
+  // remboursement. Ni nom ni montant : le detail est dans Finance.
+  somme_a_remettre: {
+    fr: 'Une somme manquait pour rembourser une famille : voyez-la dans la Finance de l\'application.',
+    ar: 'نقص مبلغ لردّ ما دفعته أسرة: اطّلعوا عليه في قسم المالية في التطبيق.',
+    en: 'An amount was missing to refund a family: see it in Finance in the app.',
+  },
   paie_examen_decide: {
     fr: 'La direction a décidé de la paie d\'une de vos séances : lisez sa décision dans l\'application.',
     ar: 'قرّرت الإدارة بشأن راتب إحدى حصصك: اقرأ قرارها في التطبيق.',

@@ -33146,17 +33146,19 @@ class _Traductions$admin$finance$seancesPaie$manque$en extends Traductions$admin
 		other: '${n} amounts were missing for refunds: they are to be put back.',
 	);
 	@override String get voir => 'See the amounts to put back';
-	@override String get intro => 'An amount to put back: this amount was missing from the academy\'s free cash to refund a family. The refund went out; the amount is to be put back. When you have put it back, say so: it is written on the line, with your name and the time.';
-	@override String get introLecture => 'An amount to put back: this amount was missing from the academy\'s free cash to refund a family. The refund went out. Only the management says it is put back, and it is written here.';
+	@override String get intro => 'An amount to put back: this amount was missing from the academy\'s free cash to refund a family. The refund went out. When you have put it back, say so: it is recorded in the free cash, with your name and the time.';
+	@override String get introLecture => 'An amount to put back: this amount was missing from the academy\'s free cash to refund a family. The refund went out. Only the management says it is put back; the amount is then recorded in the free cash, and it is written here.';
 	@override String phrase({required Object remboursement, required Object famille, required Object date, required Object manque}) => 'Refund of ${remboursement} to the ${famille} family, on ${date}: ${manque} was missing from the academy\'s free cash.';
 	@override String phraseSansFamille({required Object remboursement, required Object date, required Object manque}) => 'Refund of ${remboursement} to a family, on ${date}: ${manque} was missing from the academy\'s free cash.';
 	@override String get geste => 'I have put the amount back';
-	@override String detail({required Object manque}) => 'Say so here when you have put ${manque} back into the academy\'s free cash. This step moves no money and does not change the free cash balance in the books: it writes on this line that the amount is put back, with your name and the time, then the line leaves this list.';
+	@override String detail({required Object manque}) => 'Say so here when you have put ${manque} back into the academy\'s free cash. This step records ${manque} coming into the free cash, once only: its balance goes up by that much, and the teachers\' pay that was waiting for this money is recorded straight away. The line says the amount is put back, with your name and the time, then it leaves this list.';
 	@override String confirmer({required Object manque}) => 'I have put back ${manque}';
-	@override String remise({required Object manque, required Object par, required Object date}) => 'Amount of ${manque} put back by ${par} on ${date}.';
+	@override String remise({required Object manque, required Object par, required Object date}) => 'Amount of ${manque} put back by ${par} on ${date}: contribution recorded in the free cash.';
 	@override String get erreurIntrouvable => 'This amount is no longer to be put back: the line has already been closed or no longer exists. Go back to the list to read it again.';
 	@override String get erreurDroit => 'Only the management says an amount is put back, with two-step verification. Sign in again with the management account.';
 	@override String get erreurEnvoi => 'This is not confirmed: the request may not have reached Rewayah. Try again: the same step is never written twice.';
+	@override String get deja => 'This amount was already put back: your tap wrote nothing more.';
+	@override String get notification => 'An amount was missing to refund a family: it is to be put back. See it in Finance, Teachers\' pay.';
 }
 
 // Path: admin.finance.reglagesPaie.point
@@ -44930,17 +44932,19 @@ extension on TraductionsEn {
 			'admin.finance.seancesPaie.manque.aRemettre' => 'Amount to put back.',
 			'admin.finance.seancesPaie.manque.resume' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} amount was missing for a refund: it is to be put back.', other: '${n} amounts were missing for refunds: they are to be put back.', ), 
 			'admin.finance.seancesPaie.manque.voir' => 'See the amounts to put back',
-			'admin.finance.seancesPaie.manque.intro' => 'An amount to put back: this amount was missing from the academy\'s free cash to refund a family. The refund went out; the amount is to be put back. When you have put it back, say so: it is written on the line, with your name and the time.',
-			'admin.finance.seancesPaie.manque.introLecture' => 'An amount to put back: this amount was missing from the academy\'s free cash to refund a family. The refund went out. Only the management says it is put back, and it is written here.',
+			'admin.finance.seancesPaie.manque.intro' => 'An amount to put back: this amount was missing from the academy\'s free cash to refund a family. The refund went out. When you have put it back, say so: it is recorded in the free cash, with your name and the time.',
+			'admin.finance.seancesPaie.manque.introLecture' => 'An amount to put back: this amount was missing from the academy\'s free cash to refund a family. The refund went out. Only the management says it is put back; the amount is then recorded in the free cash, and it is written here.',
 			'admin.finance.seancesPaie.manque.phrase' => ({required Object remboursement, required Object famille, required Object date, required Object manque}) => 'Refund of ${remboursement} to the ${famille} family, on ${date}: ${manque} was missing from the academy\'s free cash.',
 			'admin.finance.seancesPaie.manque.phraseSansFamille' => ({required Object remboursement, required Object date, required Object manque}) => 'Refund of ${remboursement} to a family, on ${date}: ${manque} was missing from the academy\'s free cash.',
 			'admin.finance.seancesPaie.manque.geste' => 'I have put the amount back',
-			'admin.finance.seancesPaie.manque.detail' => ({required Object manque}) => 'Say so here when you have put ${manque} back into the academy\'s free cash. This step moves no money and does not change the free cash balance in the books: it writes on this line that the amount is put back, with your name and the time, then the line leaves this list.',
+			'admin.finance.seancesPaie.manque.detail' => ({required Object manque}) => 'Say so here when you have put ${manque} back into the academy\'s free cash. This step records ${manque} coming into the free cash, once only: its balance goes up by that much, and the teachers\' pay that was waiting for this money is recorded straight away. The line says the amount is put back, with your name and the time, then it leaves this list.',
 			'admin.finance.seancesPaie.manque.confirmer' => ({required Object manque}) => 'I have put back ${manque}',
-			'admin.finance.seancesPaie.manque.remise' => ({required Object manque, required Object par, required Object date}) => 'Amount of ${manque} put back by ${par} on ${date}.',
+			'admin.finance.seancesPaie.manque.remise' => ({required Object manque, required Object par, required Object date}) => 'Amount of ${manque} put back by ${par} on ${date}: contribution recorded in the free cash.',
 			'admin.finance.seancesPaie.manque.erreurIntrouvable' => 'This amount is no longer to be put back: the line has already been closed or no longer exists. Go back to the list to read it again.',
 			'admin.finance.seancesPaie.manque.erreurDroit' => 'Only the management says an amount is put back, with two-step verification. Sign in again with the management account.',
 			'admin.finance.seancesPaie.manque.erreurEnvoi' => 'This is not confirmed: the request may not have reached Rewayah. Try again: the same step is never written twice.',
+			'admin.finance.seancesPaie.manque.deja' => 'This amount was already put back: your tap wrote nothing more.',
+			'admin.finance.seancesPaie.manque.notification' => 'An amount was missing to refund a family: it is to be put back. See it in Finance, Teachers\' pay.',
 			'admin.finance.reglagesPaie.point.titre' => 'End-of-session check-in',
 			'admin.finance.reglagesPaie.point.resume' => ({required Object heures, required Object n}) => 'Can be corrected ${heures} h after sending · "Followed" counts at most ${n} times a week',
 			'admin.finance.reglagesPaie.point.cahierOui' => 'Replaces the session notebook',
@@ -45160,10 +45164,10 @@ extension on TraductionsEn {
 			'admin.finance.fac.financees' => 'Months settled by credits received',
 			'admin.finance.fac.refusTitre' => 'Issuing refused',
 			'admin.finance.fac.refusDroits' => 'Only the management and accounting issue invoices. Nothing was issued.',
-			'admin.finance.fac.refusMois' => 'Only the current month and the next can be invoiced. Nothing was issued: close this sheet and choose one of the two.',
-			'admin.finance.fac.refusSansPrix' => 'No published price applies to this month. Nothing was issued: first publish the prices in the prices tab, then try again.',
 			_ => null,
 		} ?? switch (path) {
+			'admin.finance.fac.refusMois' => 'Only the current month and the next can be invoiced. Nothing was issued: close this sheet and choose one of the two.',
+			'admin.finance.fac.refusSansPrix' => 'No published price applies to this month. Nothing was issued: first publish the prices in the prices tab, then try again.',
 			'admin.finance.fac.inconnuTitre' => 'Issuing not confirmed',
 			'admin.finance.fac.inconnuPhrase' => 'The answer did not arrive. Tap "Try again": an invoice already issued is never issued twice.',
 			'admin.finance.autres.titre' => 'Other earnings',
@@ -45674,10 +45678,10 @@ extension on TraductionsEn {
 			'admin.bibliotheque.fiche.remplacer' => 'Replace the file',
 			'admin.bibliotheque.fiche.champs.titre' => 'Title',
 			'admin.bibliotheque.fiche.champs.titreCourt' => 'Short title',
-			'admin.bibliotheque.fiche.champs.edition' => 'Edition',
-			'admin.bibliotheque.fiche.champs.organisme' => 'Organization, author or publisher',
 			_ => null,
 		} ?? switch (path) {
+			'admin.bibliotheque.fiche.champs.edition' => 'Edition',
+			'admin.bibliotheque.fiche.champs.organisme' => 'Organization, author or publisher',
 			'admin.bibliotheque.fiche.champs.description' => 'Short description (shown on the card)',
 			'admin.bibliotheque.fiche.champs.rayon' => 'Shelf',
 			'admin.bibliotheque.fiche.champs.ordre' => 'Display order',
@@ -46188,10 +46192,10 @@ extension on TraductionsEn {
 			'parcours.niveauDebutLettres' => 'We start with the letters',
 			'parcours.niveauLettresAvecAide' => 'Letters are recognised, reading needs help',
 			'parcours.niveauLectureLente' => 'Reading is possible, slowly',
-			'parcours.niveauLectureCourante' => 'The Quran is already read fluently',
-			'parcours.niveauMemorisationPartielle' => 'Part of it is already memorised',
 			_ => null,
 		} ?? switch (path) {
+			'parcours.niveauLectureCourante' => 'The Quran is already read fluently',
+			'parcours.niveauMemorisationPartielle' => 'Part of it is already memorised',
 			'parcours.objectifQuestion' => 'What do you want first?',
 			'parcours.objectifRaison' => 'You can change your goal later: it guides the teacher\'s work, it does not commit you.',
 			'parcours.objectifApprendreALire' => 'Learn to read',
@@ -46702,10 +46706,10 @@ extension on TraductionsEn {
 			'historique.seance.arrivee' => 'Arrival',
 			'historique.seance.sortie' => 'Exit',
 			'historique.seance.tempsPresence' => 'Time present',
-			'historique.seance.minutesSur' => ({required Object minutes, required Object prevues}) => '${minutes} min out of ${prevues}',
-			'historique.seance.presencePartielle' => 'Partial attendance',
 			_ => null,
 		} ?? switch (path) {
+			'historique.seance.minutesSur' => ({required Object minutes, required Object prevues}) => '${minutes} min out of ${prevues}',
+			'historique.seance.presencePartielle' => 'Partial attendance',
 			'historique.seance.interruption' => 'Interruption',
 			'historique.seance.verificationPhrase' => 'Attendance is not yet confirmed for this session.',
 			'historique.seance.mesureAutomatique' => 'Attendance measured automatically from connections to the room.',
@@ -47216,10 +47220,10 @@ extension on TraductionsEn {
 			'classe.observation.motif.accesSuspendu' => 'Observation is closed: none of the students you accompany has paid access to this session. Pay from the Household, or contact the management.',
 			'classe.observation.motif.visitesEpuisees' => 'You have used your visits for this session.',
 			'classe.observation.motif.tempsEpuise' => 'Your observation time is used up for this session.',
-			'classe.observation.motif.seanceNonCommencee' => 'Observation opens when the session starts.',
-			'classe.observation.motif.seanceTerminee' => 'The session has ended.',
 			_ => null,
 		} ?? switch (path) {
+			'classe.observation.motif.seanceNonCommencee' => 'Observation opens when the session starts.',
+			'classe.observation.motif.seanceTerminee' => 'The session has ended.',
 			'classe.observation.motif.seanceNonTenue' => 'This session is not taking place: there is nothing to observe.',
 			'classe.observation.motif.horsFenetre' => 'The room is not open at this time.',
 			'classe.observation.motif.observationDesactivee' => 'Observation is closed for this class.',
@@ -47730,10 +47734,10 @@ extension on TraductionsEn {
 			'enseignant.profil.fuseauDetail' => 'It decides the time of your slots, not this device\'s time.',
 			'enseignant.profil.plafond' => 'Weekly limit',
 			'enseignant.profil.plafondDetail' => 'Set by the academy.',
-			'enseignant.profil.nonRenseigne' => 'Not provided',
-			'enseignant.profil.statutSection' => 'Account status',
 			_ => null,
 		} ?? switch (path) {
+			'enseignant.profil.nonRenseigne' => 'Not provided',
+			'enseignant.profil.statutSection' => 'Account status',
 			'enseignant.profil.statutValideDetail' => 'You can teach and declare your hours.',
 			'enseignant.profil.statutEnAttente' => 'File being verified',
 			'enseignant.profil.statutEnAttenteDetail' => 'The academy is checking your documents. You have nothing more to do.',
@@ -48244,10 +48248,10 @@ extension on TraductionsEn {
 			'controleur.controle.vide' => 'No review to carry out for now.',
 			'controleur.controle.videAide' => 'Rewayah will offer you a class to observe when a compatible session is available.',
 			'controleur.controle.indisponible' => 'This visit is no longer offered: the session was cancelled or given to another reviewer.',
-			'controleur.controle.attente' => 'The review will open as soon as the session is live.',
-			'controleur.controle.dejaEnCours' => 'A review is already in progress in this class.',
 			_ => null,
 		} ?? switch (path) {
+			'controleur.controle.attente' => 'The review will open as soon as the session is live.',
+			'controleur.controle.dejaEnCours' => 'A review is already in progress in this class.',
 			'controleur.controle.dejaEnCoursAide' => 'Only one review at a time per class. Choose another session, or come back later: you can start when this review is finished.',
 			'controleur.controle.incognito' => 'Your presence is not announced in real time.',
 			'controleur.controle.horaire' => ({required Object debut, required Object fin}) => '${debut} to ${fin}',
@@ -48758,10 +48762,10 @@ extension on TraductionsEn {
 			'tc.observation.fin.seanceTerminee' => 'The session is over.',
 			'tc.observation.fin.revocationServeur' => 'Your observation was interrupted.',
 			'tc.observation.fin.deconnexion' => 'The connection was lost.',
-			'tc.observation.resultat.premiereTerminee' => 'Your first visit is over',
-			'tc.observation.resultat.derniereTerminee' => 'Your last visit is over',
 			_ => null,
 		} ?? switch (path) {
+			'tc.observation.resultat.premiereTerminee' => 'Your first visit is over',
+			'tc.observation.resultat.derniereTerminee' => 'Your last visit is over',
 			'tc.observation.resultat.terminee' => 'Your visit is over',
 			'tc.observation.resultat.dureeAtteinte' => 'Visit length reached',
 			'tc.observation.resultat.interrompue' => 'Observation interrupted',
@@ -49272,10 +49276,10 @@ extension on TraductionsEn {
 			'adulte.reprise.phrases.validee' => 'The administration approved the request. You are now the household account holder.',
 			'adulte.reprise.phrases.refusee' => 'The administration refused the request. No household permission is transferred.',
 			'adulte.reprise.phrases.redepotLe' => ({required Object date}) => 'A new request can be submitted from ${date}.',
-			'adulte.reprise.titulaire.notification' => 'A request to take over your household was submitted stating your death.',
-			'adulte.reprise.titulaire.consigne' => 'If this request is wrong, refuse it.',
 			_ => null,
 		} ?? switch (path) {
+			'adulte.reprise.titulaire.notification' => 'A request to take over your household was submitted stating your death.',
+			'adulte.reprise.titulaire.consigne' => 'If this request is wrong, refuse it.',
 			'adulte.reprise.titulaire.refuser' => 'Refuse the request',
 			'adulte.reprise.titulaire.ligne' => 'A request to take over your household was submitted.',
 			'adulte.reprise.titulaire.refusEchecTitre' => 'The refusal was not confirmed.',
@@ -49786,10 +49790,10 @@ extension on TraductionsEn {
 			'com.socle.composants.pieceJointe.indisponible' => 'Attachment unavailable',
 			'com.socle.composants.pieceJointe.indisponibleDetail' => 'This file is no longer available. Ask the person who shared it to send it again.',
 			'com.socle.composants.composer.message' => 'Message',
-			'com.socle.composants.composer.aide' => 'Write a message',
-			'com.socle.composants.composer.envoyer' => 'Send',
 			_ => null,
 		} ?? switch (path) {
+			'com.socle.composants.composer.aide' => 'Write a message',
+			'com.socle.composants.composer.envoyer' => 'Send',
 			'com.socle.composants.composer.champVide' => 'Write a message to send it.',
 			'com.socle.composants.composer.vocal' => 'Voice message',
 			'com.socle.composants.composer.vocalAVenir' => 'Voice message coming soon',
@@ -50300,10 +50304,10 @@ extension on TraductionsEn {
 			'com.communaute.demo.f.reponseHamza' => 'I sometimes let a student recite one-to-one at the end of the session, then in front of a single classmate.',
 			'com.communaute.demo.f.affilieTitre' => 'My favourite audio player for revision',
 			'com.communaute.demo.f.affilieTexte' => ({required Object lien}) => 'I use this player to have the surahs listened to again. It is discounted this week with my link: ${lien}',
-			'com.communaute.demo.f.venteTitre' => 'I am selling my memorization sheets',
-			'com.communaute.demo.f.venteTexte' => 'Set of 30 laminated sheets, 25 euros, sent by post. Write to me to order.',
 			_ => null,
 		} ?? switch (path) {
+			'com.communaute.demo.f.venteTitre' => 'I am selling my memorization sheets',
+			'com.communaute.demo.f.venteTexte' => 'Set of 30 laminated sheets, 25 euros, sent by post. Write to me to order.',
 			'com.communaute.demo.f.publiciteTitre' => 'An app for revision',
 			'com.communaute.demo.f.publiciteTexte' => ({required Object lienOffre, required Object lienInterne, required Object lienRessource}) => 'I recommend this revision app, with the code PROF20 for the subscription: ${lienOffre}. For the text, the Library resource (${lienInterne}) and ${lienRessource} are enough.',
 			'com.communaute.demo.f.reponseAffilie' => ({required Object lien}) => 'For revision, I recommend this player, discounted with my link: ${lien}',
@@ -50814,10 +50818,10 @@ extension on TraductionsEn {
 			'comptable.commun.afficherMontants' => 'Show the amounts',
 			'comptable.commun.masquerMontants' => 'Hide the amounts',
 			'comptable.commun.montantsMasques' => 'Amounts hidden',
-			'comptable.commun.montantsAffiches' => 'Amounts shown',
-			'comptable.commun.enPreparationTitre' => 'This screen is being prepared.',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.commun.montantsAffiches' => 'Amounts shown',
+			'comptable.commun.enPreparationTitre' => 'This screen is being prepared.',
 			'comptable.commun.enPreparationPhrase' => 'No figure is shown here for now. No payment is possible from this screen.',
 			'comptable.commun.reserveStrategique' => 'Strategic reserve',
 			'comptable.commun.tresorerieLibre' => 'Free cash',
@@ -51328,10 +51332,10 @@ extension on TraductionsEn {
 			'comptable.beneficiaires.filtreVerification' => 'Being verified',
 			'comptable.beneficiaires.filtreSuspendus' => 'Suspended',
 			'comptable.beneficiaires.filtreInvitations' => 'Invitations sent',
-			'comptable.beneficiaires.colonneBeneficiaire' => 'Beneficiary',
-			'comptable.beneficiaires.colonneType' => 'Type',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.beneficiaires.colonneBeneficiaire' => 'Beneficiary',
+			'comptable.beneficiaires.colonneType' => 'Type',
 			'comptable.beneficiaires.colonneDestination' => 'Destination',
 			'comptable.beneficiaires.colonneEtat' => 'Profile status',
 			'comptable.beneficiaires.colonneEnAttente' => 'Payments waiting',
@@ -51842,10 +51846,10 @@ extension on TraductionsEn {
 			'reprisesAdmin.onglet' => 'Takeovers',
 			'reprisesAdmin.titre' => 'Household takeovers',
 			'reprisesAdmin.sousTitre' => 'Requests from a second adult to become the household\'s account holder. The administration decides.',
-			'reprisesAdmin.demandeur' => 'Requester',
-			'reprisesAdmin.foyer' => 'Household',
 			_ => null,
 		} ?? switch (path) {
+			'reprisesAdmin.demandeur' => 'Requester',
+			'reprisesAdmin.foyer' => 'Household',
 			'reprisesAdmin.deposeeLe' => 'Submitted on',
 			'reprisesAdmin.etat.aExaminer' => 'To review',
 			'reprisesAdmin.etat.refuseeParTitulaire' => 'Declined by the account holder',
@@ -52356,10 +52360,10 @@ extension on TraductionsEn {
 			'courriels.admin.file.champs.envoyeLe' => 'Sent on',
 			'courriels.admin.file.champs.tentatives' => 'Attempts',
 			'courriels.admin.file.champs.motifEchec' => 'Last error',
-			'courriels.admin.file.champs.langue' => 'Language',
-			'courriels.admin.file.actualiser' => 'Reload',
 			_ => null,
 		} ?? switch (path) {
+			'courriels.admin.file.champs.langue' => 'Language',
+			'courriels.admin.file.actualiser' => 'Reload',
 			'courriels.admin.file.reessayer' => 'Queue again',
 			'courriels.admin.file.vide' => 'No emails in this list.',
 			'courriels.admin.file.erreur' => 'The sendings could not be loaded. Try again.',
@@ -52870,10 +52874,10 @@ extension on TraductionsEn {
 			'candidatsFlux.importFormulaires.avertissement.experiencePretTest' => '"ready for a test" has no equivalent for experience: for the person to fill in',
 			'candidatsFlux.importFormulaires.avertissement.moinsDe3Heures' => 'less than 3 hours a week: that does not make a class, for the person to fill in',
 			'candidatsFlux.importFormulaires.avertissement.creneauxContradictoires' => 'contradictory time slots, kept as they are',
-			'candidatsFlux.importFormulaires.comptes.question' => 'Are these the numbers you expected?',
-			'candidatsFlux.importFormulaires.comptes.explication' => 'Here is what Rewayah counted in the file. Compare with your own count before confirming.',
 			_ => null,
 		} ?? switch (path) {
+			'candidatsFlux.importFormulaires.comptes.question' => 'Are these the numbers you expected?',
+			'candidatsFlux.importFormulaires.comptes.explication' => 'Here is what Rewayah counted in the file. Compare with your own count before confirming.',
 			'candidatsFlux.importFormulaires.comptes.nouvelles' => 'New',
 			'candidatsFlux.importFormulaires.comptes.nouvellesAide' => 'Not known yet: they will be saved.',
 			'candidatsFlux.importFormulaires.comptes.dejaConnues' => 'Already known',
@@ -53384,10 +53388,10 @@ extension on TraductionsEn {
 			'suiviAttente.presentation.bioAide' => '500 characters at most. Families read it exactly as you write it.',
 			'suiviAttente.presentation.bioAcademie' => 'Written by the academy from your answers: change it if you wish. 500 characters at most.',
 			'suiviAttente.presentation.bioRefusee' => 'Your bio cannot contain a phone number, an email address or a link: families write to you in the app.',
-			'suiviAttente.presentation.bioTropLongue' => 'Your bio is longer than 500 characters: shorten it, then save.',
-			'suiviAttente.presentation.voirFiche' => 'See my profile',
 			_ => null,
 		} ?? switch (path) {
+			'suiviAttente.presentation.bioTropLongue' => 'Your bio is longer than 500 characters: shorten it, then save.',
+			'suiviAttente.presentation.voirFiche' => 'See my profile',
 			'suiviAttente.mePresenter.lien' => 'Introduce myself to the families',
 			'suiviAttente.mePresenter.titre' => 'Introduce myself',
 			'suiviAttente.mePresenter.contexte' => 'A message is already written. You can edit it before sending. It goes in Messages, to the families of the class and to adult students.',
@@ -53898,10 +53902,10 @@ extension on TraductionsEn {
 			'onboarding.recap.pasMonFuseau' => 'This is not my time zone',
 			'onboarding.recap.fuseauInconnu' => 'Your time zone could not be read on this device. Choose it: class times will be shown at your time.',
 			'onboarding.recap.fuseauChoix' => 'Where do you live?',
-			'onboarding.recap.vous' => ({required Object prenom}) => '${prenom} (you)',
-			'onboarding.recap.adulte' => 'Adult',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.recap.vous' => ({required Object prenom}) => '${prenom} (you)',
+			'onboarding.recap.adulte' => 'Adult',
 			'onboarding.recap.ans' => ({required Object n}) => '${n} years',
 			'onboarding.recap.homme' => 'Man',
 			'onboarding.recap.femme' => 'Woman',
@@ -54412,10 +54416,10 @@ extension on TraductionsEn {
 			'ge.equipe.capacites.rubriques.reglages.generaux.aide' => 'The academy\'s general settings.',
 			'ge.equipe.capacites.rubriques.autre.titre' => 'Others',
 			'ge.equipe.capacites.inconnue.titre' => 'Another capability',
-			'ge.equipe.capacites.inconnue.aide' => 'This version of the app cannot describe it yet.',
-			'ge.equipe.monInvitation.titre' => 'You are invited to join the management team',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.capacites.inconnue.aide' => 'This version of the app cannot describe it yet.',
+			'ge.equipe.monInvitation.titre' => 'You are invited to join the management team',
 			'ge.equipe.monInvitation.phrase' => ({required Object par}) => '${par} invites you to help the management. You keep your role and your space.',
 			'ge.equipe.monInvitation.phraseSansNom' => 'The management invites you to help. You keep your role and your space.',
 			'ge.equipe.monInvitation.capacites' => ({required Object liste}) => 'If you accept, you will be able to: ${liste}.',
@@ -54926,10 +54930,10 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'Mixed classes for children are switched off',
 			'ge.moteurs.raisons.mixite_enfants_tranche' => 'A mixed class of children only takes ages 6 to 13',
 			'ge.moteurs.raisons.tranche_age_trop_eloignee' => 'The age group is too far apart',
-			'ge.moteurs.raisons.horaire_de_nuit' => 'A night-time slot for this person',
-			'ge.moteurs.raisons.etape_voisine' => 'Neighbouring programme step',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.horaire_de_nuit' => 'A night-time slot for this person',
+			'ge.moteurs.raisons.etape_voisine' => 'Neighbouring programme step',
 			'ge.moteurs.raisons.etape_eloignee' => 'Distant programme step',
 			'ge.moteurs.raisons.niveau_eloigne' => 'Distant level',
 			'ge.moteurs.raisons.age_meme_tranche' => 'Same age group',
@@ -55440,10 +55444,10 @@ extension on TraductionsEn {
 			'ge.comptes.etapes.historique.facturesFinancees' => ({required Object n}) => 'Paid invoices: ${n}',
 			'ge.comptes.etapes.historique.paiements' => ({required Object n}) => 'Payments: ${n}',
 			'ge.comptes.etapes.historique.portefeuille' => ({required Object n}) => 'Wallet lines: ${n}',
-			'ge.comptes.etapes.historique.bourses' => ({required Object n}) => 'Grants or special prices: ${n}',
-			'ge.comptes.etapes.historique.evaluations' => ({required Object n}) => 'Assessments: ${n}',
 			_ => null,
 		} ?? switch (path) {
+			'ge.comptes.etapes.historique.bourses' => ({required Object n}) => 'Grants or special prices: ${n}',
+			'ge.comptes.etapes.historique.evaluations' => ({required Object n}) => 'Assessments: ${n}',
 			'ge.comptes.etapes.historique.souratesValidees' => ({required Object n}) => 'Validated surahs: ${n}',
 			'ge.comptes.etapes.historique.resumes' => ({required Object n}) => 'Session summaries: ${n}',
 			'ge.comptes.etapes.historique.observations' => ({required Object n}) => 'Teacher observations: ${n}',
@@ -55954,10 +55958,10 @@ extension on TraductionsEn {
 			'cy.dossier.dossiersFemme.recue' => 'Applicant, application received',
 			'cy.dossier.dossiersFemme.candidat' => 'Applicant',
 			'cy.proposer.titre' => 'Propose another slot',
-			'cy.proposer.contexte' => ({required Object fuseau}) => 'Choose the days one by one, then the time. The time is the family\'s (${fuseau}).',
-			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'Day ${rang} of ${total}',
 			_ => null,
 		} ?? switch (path) {
+			'cy.proposer.contexte' => ({required Object fuseau}) => 'Choose the days one by one, then the time. The time is the family\'s (${fuseau}).',
+			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'Day ${rang} of ${total}',
 			'cy.proposer.joursChoisis' => 'Chosen days',
 			'cy.proposer.joursRetour' => 'Back removes the last day.',
 			'cy.proposer.retirerJour' => 'Remove the last day',
@@ -56468,10 +56472,10 @@ extension on TraductionsEn {
 			'fichePartage.feuille.mot' => 'A word from the teacher',
 			'fichePartage.feuille.billet.titre' => 'Rewayah Academy',
 			'fichePartage.feuille.billet.phrase' => 'Scan to find the academy.',
-			'fichePartage.feuille.mention' => 'REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644',
-			'paieExamen.enseignant.contester' => 'I dispute the pay for this session',
 			_ => null,
 		} ?? switch (path) {
+			'fichePartage.feuille.mention' => 'REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644',
+			'paieExamen.enseignant.contester' => 'I dispute the pay for this session',
 			'paieExamen.enseignant.jusquAu' => ({required Object date}) => 'You can dispute the pay for this session until ${date}.',
 			'paieExamen.enseignant.contestee' => ({required Object date}) => 'You disputed the pay for this session on ${date}. The management reviews your entry and exit times measured by the room, then decides.',
 			'paieExamen.enseignant.votrePhrase' => ({required Object phrase}) => 'Your sentence: “${phrase}”',
