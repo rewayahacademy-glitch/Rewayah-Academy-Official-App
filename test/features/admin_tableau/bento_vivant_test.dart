@@ -660,11 +660,20 @@ void main() {
         final BuildContext contexte = tester.element(
           find.text('ALLE ${cas.$3}'),
         );
-        expect(
-          GoRouter.of(contexte).routerDelegate.currentConfiguration.uri
-              .toString(),
-          cas.$3,
-        );
+        final GoRouter routeur = GoRouter.of(contexte);
+        if (cas.$1 == CasePieces.cleCarte) {
+          // H19-G (direction S2-11) : le dossier d'une personne descend d'un
+          // niveau, il s'empile sur le tableau de bord (le retour le rend) ;
+          // son adresse est celle de la page du dessus. Limite connue : la
+          // barre d'adresse garde celle du tableau de bord (H19G-RETOUR §0).
+          expect(routeur.canPop(), isTrue);
+          expect(routeur.state.uri.toString(), cas.$3);
+        } else {
+          expect(
+            routeur.routerDelegate.currentConfiguration.uri.toString(),
+            cas.$3,
+          );
+        }
       });
     }
 

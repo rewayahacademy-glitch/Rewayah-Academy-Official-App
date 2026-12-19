@@ -21,6 +21,7 @@ import '../../core/presence/service_presence.dart' show EtatPresence;
 import '../../core/presence/vue_presence.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_coran/moteur_mushaf.dart' show souratesCoranProvider;
 import '../../core/tc_coran/port_corpus_coran.dart' show SourateVM;
@@ -322,7 +323,7 @@ class _CahierState extends ConsumerState<_Cahier> {
           sort: sort,
           corrigeLe: _corrigeLe,
           onCorriger: sort == SortCahier.envoye ? _corriger : null,
-          onRetour: _retourJournee,
+          onRetour: _allerALaJournee,
         ),
       );
     }
@@ -337,7 +338,7 @@ class _CahierState extends ConsumerState<_Cahier> {
           invitation: t.enseignant.cahier.introuvableDetail,
           icone: AppIcons.cahier,
           libelleAction: t.enseignant.cahier.retourJournee,
-          onAction: _retourJournee,
+          onAction: _allerALaJournee,
         ),
       );
     }
@@ -402,7 +403,7 @@ class _CahierState extends ConsumerState<_Cahier> {
               consigne: !lectureSeule && !_enCorrection ? _consigne(vue) : null,
               onAjuster: _ajuster,
               onCorriger: _corriger,
-              onRetour: _retourJournee,
+              onRetour: _allerALaJournee,
               validation: (bool large) => _validation(vue, large: large),
             ),
           },
@@ -611,9 +612,20 @@ class _CahierState extends ConsumerState<_Cahier> {
 
   /// SALF-03 : le cahier ouvert depuis la salle revient la ou la salle avait
   /// ete ouverte (`?retour=`), sinon a la Journee.
-  void _retourJournee() {
-    final GoRouter routeur = GoRouter.of(context);
-    routeur.go(retourDuCahier(routeur) ?? Routes.enseignantJournee);
+  String _origine() =>
+      retourDuCahier(GoRouter.of(context)) ?? Routes.enseignantJournee;
+
+  /// H19-G (enseignant S2-1, S2-2) : la fleche recule d'un pas (la liste
+  /// « A terminer » quand le cahier en vient), sinon l'origine ci-dessus ;
+  /// jamais une entree nouvelle qui rouvrirait le cahier.
+  void _retourJournee() => retourBureau(context, repli: _origine());
+
+  /// Le bouton « Retour a la Journee » mene ou il le dit, a la place du
+  /// cahier dans l'historique : le retour du navigateur ne rouvre pas le
+  /// cahier envoye (H19-G, S2-1).
+  void _allerALaJournee() {
+    final String cible = _origine();
+    sansEntreeNouvelle(context, () => GoRouter.of(context).go(cible));
   }
 
   void _relire() => ref.invalidate(brouillonCahierProvider(widget.seanceId));

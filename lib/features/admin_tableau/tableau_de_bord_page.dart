@@ -246,8 +246,12 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
 
     final Widget sectionAlertes = SectionAlertes(
       lumiere: lumiere(MotifDirection.signalement),
-      onOuvrir: (String chemin) => GoRouter.of(context).go(chemin),
-      onVoirTout: () => GoRouter.of(context).go(Routes.adminAlertes),
+      // H19-G (direction S2-11) : l'objet d'une alerte, et la page des
+      // alertes, s'empilent ; le retour rend le tableau de bord.
+      onOuvrir: (String chemin) =>
+          unawaited(GoRouter.of(context).push<void>(chemin)),
+      onVoirTout: () =>
+          unawaited(GoRouter.of(context).push<void>(Routes.adminAlertes)),
     );
 
     // La phrase calme n'est vraie que si les quatre files d'action sont

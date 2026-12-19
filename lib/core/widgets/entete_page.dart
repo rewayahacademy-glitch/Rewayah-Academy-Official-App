@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../accessibilite/texte_sans_coupure.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
+import '../router/retour_bureau.dart';
 import '../theme/app_color_pair.dart';
 import '../theme/app_gabarit.dart';
 import '../theme/app_palette.dart';
@@ -577,7 +578,12 @@ Widget titreFocalisable(FocusNode? noeud, Widget titre) => noeud == null
 
 /// Le disque retour de 48 : surface des superpositions, filet de carte,
 /// fleche d'accent miroitee en arabe. Lu « Retour ».
-class DisqueRetour extends StatelessWidget {
+///
+/// H19-G (contrat de navigation §4 et §9) : le disque affiche s'inscrit dans
+/// [FlecheDePage] ; le glissement depuis le bord, la touche Echap (sur
+/// ordinateur) et la touche retour du systeme font alors exactement ce que
+/// fait ce disque, quelle que soit la page.
+class DisqueRetour extends StatefulWidget {
   /// Cree le disque.
   const DisqueRetour({
     required this.onPress,
@@ -593,12 +599,34 @@ class DisqueRetour extends StatelessWidget {
   final String? libelleSemantique;
 
   @override
+  State<DisqueRetour> createState() => _DisqueRetourState();
+}
+
+class _DisqueRetourState extends State<DisqueRetour> {
+  late final FlecheInscrite _inscrite;
+
+  @override
+  void initState() {
+    super.initState();
+    _inscrite = FlecheDePage.inscrire(
+      contexte: () => context,
+      fleche: () => widget.onPress,
+    );
+  }
+
+  @override
+  void dispose() {
+    _inscrite.retirer();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
 
     return Pressable(
-      onPress: onPress,
-      libelleSemantique: libelleSemantique ?? t.commun.entete.retour,
+      onPress: widget.onPress,
+      libelleSemantique: widget.libelleSemantique ?? t.commun.entete.retour,
       arrondiFocus: AppRadius.arrondiFull,
       child: ExcludeSemantics(
         child: SizedBox.square(

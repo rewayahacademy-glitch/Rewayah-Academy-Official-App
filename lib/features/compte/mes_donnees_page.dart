@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
@@ -13,6 +12,7 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_telechargement/port_enregistrement_fichier.dart';
 import '../../core/theme/app_palette.dart';
@@ -297,12 +297,8 @@ class _MesDonneesPageState extends ConsumerState<MesDonneesPage> {
       surMesure();
       return;
     }
-    final GoRouter routeur = GoRouter.of(context);
-    if (routeur.canPop()) {
-      routeur.pop();
-    } else {
-      routeur.go(Routes.compte);
-    }
+    // H19-G (famille S2-03) : le retour commun.
+    retourBureau(context, repli: Routes.compte);
   }
 
   @override

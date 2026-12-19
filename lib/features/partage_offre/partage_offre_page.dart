@@ -49,6 +49,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/partage_offre/lien_offre.dart';
 import '../../core/partage_offre/personnalisation_carte.dart';
 import '../../core/partage_offre/port_partage_offre.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_telechargement/port_enregistrement_fichier.dart';
 import '../../core/theme/app_elevation.dart';
@@ -95,7 +96,7 @@ class _PartageOffrePageState extends ConsumerState<PartageOffrePage> {
     _versLePortail = true;
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (mounted) {
-        context.go(Routes.attente);
+        sansEntreeNouvelle(context, () => context.go(Routes.attente));
       }
     });
   }
@@ -602,7 +603,7 @@ class _PartageState extends ConsumerState<_Partage> {
 
     return PageShell(
       titre: invitationPartage(_variante),
-      onRetour: () => GoRouter.of(context).go(Routes.attente),
+      onRetour: () => retourBureau(context, repli: Routes.attente),
       child: Align(
         alignment: AlignmentDirectional.topCenter,
         child: ConstrainedBox(

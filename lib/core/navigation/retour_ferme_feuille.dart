@@ -10,6 +10,7 @@ import '../router/historique_navigateur.dart' as historique;
 import '../router/reprise_salle_natif.dart'
     if (dart.library.js_interop) '../router/reprise_salle_web.dart'
     as onglet;
+import '../router/retour_bureau.dart' show FlecheDePage;
 import '../router/routes.dart';
 
 /// H19-E : un changement d'espace a annoncer en haut de l'ecran. [ici] est
@@ -71,10 +72,13 @@ class RetourFermeFeuille with WidgetsBindingObserver {
 
   /// Inscrit l'observateur (sans effet au second appel). A appeler avant
   /// `runApp`, pour passer avant l'observateur du routeur.
+  ///
+  /// H19-G : installe aussi la touche Echap ([EchapRecule]).
   static void installer() {
     if (instance._inscrit) return;
     instance._inscrit = true;
     WidgetsBinding.instance.addObserver(instance);
+    FocusManager.instance.addLateKeyEventHandler(EchapRecule.touche);
   }
 
   /// Retire l'observateur (tests).
@@ -82,6 +86,7 @@ class RetourFermeFeuille with WidgetsBindingObserver {
     if (!instance._inscrit) return;
     instance._inscrit = false;
     WidgetsBinding.instance.removeObserver(instance);
+    FocusManager.instance.removeLateKeyEventHandler(EchapRecule.touche);
   }
 
   /// L'adresse que l'application montre, posee par le routeur a sa creation
@@ -126,6 +131,11 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   @visibleForTesting
   static bool Function(Uri cible) adresseVenueDAilleurs =
       historique.adresseVenueDAilleurs;
+
+  /// H19-G : avance d'une entree dans l'historique du navigateur (le retour
+  /// refuse y ramene) ; `false` hors du web. Remplacable dans un test.
+  @visibleForTesting
+  static bool Function() avancerHistorique = historique.avancerDansLeNavigateur;
 
   /// Le contexte retenu : celui de la derniere page d'un contexte montree,
   /// sinon celui garde dans l'onglet pour la meme personne (rechargement),
@@ -255,7 +265,16 @@ class RetourFermeFeuille with WidgetsBindingObserver {
         !retourChangeDEnfant(cible: cible, choisi: enfantChoisi?.call())) {
       return false;
     }
-    unawaited(SystemNavigator.routeInformationUpdated(uri: ici, replace: true));
+    // H19-G (enseignant S3-4) : le navigateur a deja recule d'une entree ; on
+    // l'y ramene (il avance d'une entree) au lieu de reecrire l'entree
+    // d'avant : l'historique ne raccourcit plus a chaque appui refuse.
+    // Repli (navigateur qui ne peut pas avancer) : l'entree d'avant porte
+    // l'adresse courante, comme avant.
+    if (!avancerHistorique()) {
+      unawaited(
+        SystemNavigator.routeInformationUpdated(uri: ici, replace: true),
+      );
+    }
     // H19-E (S3-4) : le retour refuse ne se tait plus : l'avis du haut dit
     // ou l'on est et porte le geste volontaire qui mene a l'autre espace.
     final String? depuis = contexteDe(ici.path) ?? retenu;
@@ -264,6 +283,40 @@ class RetourFermeFeuille with WidgetsBindingObserver {
       annoncer?.call((ici: depuis, autre: vers, vers: cible));
     }
     return true;
+  }
+}
+
+/// H19-G (contrat de navigation §9 : « Echap ferme la surface du dessus » ;
+/// famille S2-15) : sur ordinateur, Echap fait ce que fait la fleche de la
+/// page affichee ([FlecheDePage]) : la page empilee se ferme et celle d'avant
+/// revient a sa place. Echap n'agit que si rien d'autre ne l'a pris (une
+/// boite, une feuille, un volet qui a le focus le gardent pour eux ; l'avis
+/// du haut le prend en premier, [prendre]), jamais dans un champ de saisie
+/// (ce qui est tape ne se perd pas), et jamais sans fleche affichee.
+abstract final class EchapRecule {
+  static KeyEvent? _pris;
+
+  /// Une couche plus haute que la page (l'avis du haut, la sortie du Focus
+  /// du Studio) a pris cet appui : la page ne recule pas en plus.
+  static void prendre(KeyEvent evenement) => _pris = evenement;
+
+  /// Lu apres l'arbre du focus (`FocusManager.addLateKeyEventHandler`).
+  static KeyEventResult touche(KeyEvent evenement) {
+    if (evenement is! KeyDownEvent ||
+        evenement.logicalKey != LogicalKeyboardKey.escape ||
+        identical(evenement, _pris)) {
+      return KeyEventResult.ignored;
+    }
+    final BuildContext? focus = FocusManager.instance.primaryFocus?.context;
+    if (focus != null &&
+        (focus.widget is EditableText ||
+            focus.findAncestorWidgetOfExactType<EditableText>() != null)) {
+      return KeyEventResult.ignored;
+    }
+    final VoidCallback? fleche = FlecheDePage.affichee();
+    if (fleche == null) return KeyEventResult.ignored;
+    fleche();
+    return KeyEventResult.handled;
   }
 }
 

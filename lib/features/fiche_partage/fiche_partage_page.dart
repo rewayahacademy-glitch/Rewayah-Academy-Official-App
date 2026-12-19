@@ -49,6 +49,7 @@ import '../../core/partage_offre/port_partage_offre.dart';
 import '../../core/photos/photo_personne.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_telechargement/port_enregistrement_fichier.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -115,13 +116,9 @@ class FichePartagePage extends ConsumerWidget {
   /// La cle d'un refus.
   static const Key cleRefus = ValueKey<String>('fiche-partage-refus');
 
-  void _retour(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go(RoutesGestionEleves.elevePour(eleveId));
-    }
-  }
+  // H19-G : le retour commun (la page fermee ne se rouvre pas).
+  void _retour(BuildContext context) =>
+      retourBureau(context, repli: RoutesGestionEleves.elevePour(eleveId));
 
   void _relire(WidgetRef ref) {
     ref

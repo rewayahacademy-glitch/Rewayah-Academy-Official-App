@@ -3,17 +3,56 @@ import 'dart:js_interop';
 @JS('window.history')
 external _Historique get _historique;
 
-/// `window.history`, reduit au seul appel utile.
+/// `window.history`, reduit aux seuls appels utiles.
 extension type _Historique._(JSObject _) implements JSObject {
   external void back();
+  external void forward();
+  external JSAny? get state;
+}
+
+/// L'etat que Flutter pose sur chacune de ses entrees : `serialCount`, son
+/// rang depuis la premiere entree de l'application dans cet onglet (0).
+extension type _EtatEntree._(JSObject _) implements JSObject {
+  external JSNumber? get serialCount;
+}
+
+/// H19-G (contrat de navigation §4 : « apres un lien direct, le retour mene
+/// au parent logique, jamais dans le vide ») : vrai quand une entree de
+/// l'application precede celle-ci dans l'onglet. La premiere entree (un lien
+/// direct, une adresse tapee, une alerte qui ouvre l'application) a le rang
+/// 0 : reculer quitterait l'application. Sans marque lisible : vrai, la
+/// regle d'avant.
+bool _entreePrecedenteDansLApplication() {
+  try {
+    final JSAny? etat = _historique.state;
+    if (etat == null || !etat.isA<JSObject>()) return true;
+    final int? rang = (etat as _EtatEntree).serialCount?.toDartInt;
+    return rang == null || rang > 0;
+  } on Object {
+    return true;
+  }
 }
 
 /// Recule d'une entree dans l'historique du navigateur, comme son bouton de
 /// retour : le routeur retire alors la page empilee. `false` si le navigateur
-/// le refuse : l'appelant retire la page lui-meme.
+/// le refuse, ou si rien de l'application ne precede cette entree (H19-G) :
+/// l'appelant retire la page lui-meme.
 bool reculerDansLeNavigateur() {
+  if (!_entreePrecedenteDansLApplication()) return false;
   try {
     _historique.back();
+    return true;
+  } on Object {
+    return false;
+  }
+}
+
+/// H19-G (S3-4) : avance d'une entree, la ou l'on etait avant un retour
+/// refuse : l'historique garde sa profondeur et son etat. `false` si le
+/// navigateur le refuse.
+bool avancerDansLeNavigateur() {
+  try {
+    _historique.forward();
     return true;
   } on Object {
     return false;

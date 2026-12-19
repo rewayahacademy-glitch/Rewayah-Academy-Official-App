@@ -27,7 +27,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/candidature/modeles_import_candidatures.dart';
 import '../../core/candidature/port_import_candidatures.dart';
@@ -36,6 +35,7 @@ import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_spacing.dart';
@@ -69,10 +69,10 @@ class ImportFormulairesPage extends ConsumerWidget {
   /// La cle de la page.
   static const Key clePage = ValueKey<String>('import-formulaires-page');
 
-  void _revenir(BuildContext context) {
-    final GoRouter routeur = GoRouter.of(context);
-    routeur.go(Routes.adminPersonnesCandidatures);
-  }
+  /// H19-G (direction S2-13) : recule d'un pas ; sans page d'avant, la
+  /// liste des candidatures, a la place de cette page.
+  void _revenir(BuildContext context) =>
+      retourBureau(context, repli: Routes.adminPersonnesCandidatures);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

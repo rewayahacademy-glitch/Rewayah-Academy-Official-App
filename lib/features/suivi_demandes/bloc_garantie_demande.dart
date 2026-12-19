@@ -17,6 +17,8 @@
 /// hors ligne (phrase et « Reessayer »).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +27,7 @@ import '../../core/finance/format_montant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/port_garantie_demande.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -156,9 +159,19 @@ class BlocGarantieDemande extends ConsumerWidget {
                 prenom: prenom,
                 corps: corps,
                 discret: discret,
-                onPayer: () =>
-                    GoRouter.maybeOf(context)
-                        ?.push(Routes.rechargePour(<String>[eleveId])),
+                // H19-G (famille S2-08) : la recharge sait d'ou elle part.
+                onPayer: () {
+                  final GoRouter? routeur = GoRouter.maybeOf(context);
+                  if (routeur == null) return;
+                  unawaited(
+                    routeur.push<void>(
+                      Routes.avecRetour(
+                        Routes.rechargePour(<String>[eleveId]),
+                        cheminCourant(routeur),
+                      ),
+                    ),
+                  );
+                },
               ),
             ],
           ],
