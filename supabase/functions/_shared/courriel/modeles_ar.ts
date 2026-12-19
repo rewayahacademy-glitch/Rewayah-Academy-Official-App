@@ -12,6 +12,7 @@ import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, 
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+import { resumeDirection } from './modeles_resume_direction.ts'
 import { avecMotifAnnulation, type MotsMotifAnnulation } from './outils.ts'
 import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
 
@@ -132,6 +133,8 @@ const DECISION_CANDIDAT_AR: Record<string, string> = {
 const MODELES: Record<string, Fabrique> = {
   // COURRIELS-COMPLETS (11/12/2026) : les avis du quotidien (modeles_quotidien.ts), ecrits a la main.
   ...quotidien('ar', avis),
+  // DIR-3 (19/12/2026) : le resume quotidien de la direction (`modeles_resume_direction.ts`).
+  ...resumeDirection('ar', PAROLE),
   // AUDIT-FAMILLE-6 (22/11/2026) : voir modeles_fr.ts.
   admission_acceptee: (d) => {
     // H19-D (S1-3) : des eleves places dans le meme geste : le courriel dit leurs classes.
