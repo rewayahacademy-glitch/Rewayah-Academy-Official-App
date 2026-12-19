@@ -5,7 +5,8 @@
 --      pour la direction de son cote et le super-admin, a faire, vers le fil ;
 --      ni l'autre cote, ni le candidat ; aucun nom dans params ;
 --   2. un second message du meme fil n'en cree pas d'autre (un push par fil) ;
---   3. push (abonne) et courriel (categorie recrutement) sont mis en file ;
+--   3. push (abonne) mis en file ; aucun courriel par message depuis DIR-3 (19/12/2026, migration 20261221400000) :
+--      le message entre dans le resume quotidien de la direction (scenarios_dir3_resume_quotidien.sql) ;
 --   4. la lecture du fil par une direction clot SA notification, pas celle de
 --      l'autre ; le message suivant en rouvre une ;
 --   5. un message de la direction ne notifie personne ;
@@ -125,14 +126,11 @@ SELECT pg_temp.vrai(
   AND NOT EXISTS (SELECT 1 FROM public.push_sortants s
            WHERE s.destinataire = '7c600000-0000-4000-8000-0000000000b2'),
   '3. le push part vers la direction abonnee, pas vers qui n''a pas d''appareil');
+-- DIR-3 (19/12/2026) : la direction ne recoit plus de courriel par message de candidat ; il entre dans son resume
+-- quotidien (avant : un courriel par direction notifiee, categorie recrutement).
 SELECT pg_temp.vrai(
-  (SELECT count(*) FROM public.courriels_sortants c
-    WHERE c.modele = 'message_candidat_recu' AND c.categorie = 'recrutement'
-      AND c.destinataire_profil IN ('7c600000-0000-4000-8000-0000000000a1', '7c600000-0000-4000-8000-0000000000b2')) = 2
-  AND NOT EXISTS (SELECT 1 FROM public.courriels_sortants c
-    WHERE c.modele = 'message_candidat_recu'
-      AND c.destinataire_profil NOT IN ('7c600000-0000-4000-8000-0000000000a1', '7c600000-0000-4000-8000-0000000000b2')),
-  '3. un courriel par direction notifiee, categorie recrutement, a personne d''autre');
+  NOT EXISTS (SELECT 1 FROM public.courriels_sortants c WHERE c.modele = 'message_candidat_recu'),
+  '3. aucun courriel par message de candidat (DIR-3 : le resume du matin le reprend), a personne');
 
 -- 4 et 5. A1 repond (sa lecture est ecrite) : sa notification est close, pas
 -- celle du super-admin ; la reponse ne notifie personne.
