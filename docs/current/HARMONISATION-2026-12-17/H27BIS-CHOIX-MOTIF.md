@@ -7,8 +7,8 @@ Lot confié par le pilote le 19/12/2026 : deux restes de H27 (`H27-REMPLACEMENT-
 2. **Le courriel « séance annulée » dit pourquoi**, avec la phrase de l'application, dans les cinq langues écrites.
 
 - Branche `claude/h27bis-choix-motif`, partie de `origin/claude/h27-remplacement-bout` à `f1e683d9b8` (PR #1040, H27).
-  `origin/main` (`8896f2b99b`, fusion de #1039, H16-BIS) était déjà contenu dans la branche au `git fetch` du 19/12 :
-  H27 n'y était pas encore fusionnée ; la fusion de `origin/main` n'a rien apporté.
+  `origin/main` a été fusionné dans la branche après la fusion de #1040 (`411ea4a173`) : aucun changement de contenu
+  (H27 y est la même tête `f1e683d9b8`), le rejeu du §3.3 vaut donc pour la tête finale.
 - Production lue en lecture seule (projet `gggmtelinlpseweouyav`, 19/12). Rien n'y a été écrit, installé ni envoyé.
 
 ## 0. Ce qui est faux, bloqué ou non prouvé
