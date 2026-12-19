@@ -17,6 +17,9 @@
 --      public.remplacants_possibles_seance suit la meme fenetre et ecarte les remplacants deja retenus.
 --  12. Le remplacant qui est parti et revient lit une phrase vraie : public.motif_refus_salle rend le motif
 --      "confiee_autre" (la seance a ete confiee a un autre enseignant pendant son absence).
+--   Ajout du pilote (19/12) : private.absence_fuseau et public.whatsapp_modeles_eleve valident le fuseau par
+--      app_private.fuseau_connu au lieu de lire la vue des fuseaux (environ 300 ms par lecture en production) ;
+--      section 7 bis.
 --
 -- Fonctions remplacees (CREATE OR REPLACE, corps de main recopie puis retouche), md5(prosrc) avant -> apres : voir le
 -- preflight et le postflight. Fonction nouvelle : private.remplacement_seance_en_cours(uuid, timestamptz).
@@ -34,6 +37,8 @@
 --      a3acd131121a831a3fbf51cb4729d8a9  public.designer_remplacant_admin(uuid,uuid,uuid,boolean)
 --      eb2ac900ba5e47028372032f99753418  public.remplacants_possibles_seance(uuid)
 --      bcc20911c59fbbceeabe877a678d7f01  public.motif_refus_salle(uuid,uuid,uuid)
+--      a5511e2107dae5ba896b67ff910d82b5  private.absence_fuseau(uuid) (20261211295000)
+--      4bddd200f14e59bd512b3cc3206fdffc  public.whatsapp_modeles_eleve(uuid,text) (20261215100000)
 -- ---------------------------------------------------------------------------------------------------------------------
 DO $preflight$
 DECLARE
@@ -47,6 +52,7 @@ BEGIN
      OR pg_catalog.to_regprocedure('private.remplacement_reglage(text)') IS NULL
      OR pg_catalog.to_regprocedure('private.session_en_fermeture(timestamptz,uuid)') IS NULL
      OR pg_catalog.to_regclass('public.seances_reportees') IS NULL
+     OR pg_catalog.to_regprocedure('app_private.fuseau_connu(text)') IS NULL
      OR NOT EXISTS (SELECT 1 FROM pg_catalog.pg_attribute
                      WHERE attrelid = 'public.remplacements_preparation'::regclass
                        AND attname = 'enseignant_absent_id' AND NOT attisdropped) THEN
@@ -58,7 +64,9 @@ BEGIN
       ('private.remplacement_remplacant_passer(timestamptz,integer,integer,integer)', '3d2d61f12f85e252e97dea1b4a42a027', '10f8df6be6eabdc9cd51d72ccccfed56'),
       ('public.designer_remplacant_admin(uuid,uuid,uuid,boolean)', 'a3acd131121a831a3fbf51cb4729d8a9', '93f62078506626698efda9138af9664f'),
       ('public.remplacants_possibles_seance(uuid)', 'eb2ac900ba5e47028372032f99753418', 'eb8cdaf775d4a24d419b2443c46efd87'),
-      ('public.motif_refus_salle(uuid,uuid,uuid)', 'bcc20911c59fbbceeabe877a678d7f01', '411f5121d82744863716dbd3c770db73')
+      ('public.motif_refus_salle(uuid,uuid,uuid)', 'bcc20911c59fbbceeabe877a678d7f01', '411f5121d82744863716dbd3c770db73'),
+      ('private.absence_fuseau(uuid)', 'a5511e2107dae5ba896b67ff910d82b5', '589cf67ddaa6e679e2e5d2a6c186ee45'),
+      ('public.whatsapp_modeles_eleve(uuid,text)', '4bddd200f14e59bd512b3cc3206fdffc', '70103765e805109369f3034a9b7cfdfd')
     ) AS x(sig, avant, apres)
   LOOP
     SELECT pg_catalog.md5(p.prosrc) INTO v_md5 FROM pg_catalog.pg_proc p
@@ -775,6 +783,72 @@ end;
 $function$;
 
 -- ---------------------------------------------------------------------------------------------------------------------
+-- 7 bis. Le fuseau sans lire la vue des fuseaux (pilote, 19/12/2026, ajout au lot). En production, une lecture de
+--    pg_catalog.pg_timezone_names coute environ 300 ms (pg_stat_statements : 284 appels, 296 ms en moyenne) ; or
+--    private.absence_fuseau est sur le chemin des alertes de remplacement (private.seance_debut_local,
+--    private.enseignant_heure_mecque, public.declarer_absence_periode, public.mes_absences_periode). Ces deux
+--    fonctions sont les dernieres a la lire en dehors de app_private.fuseau_connu (20261120200500 : table figee
+--    d'abord, repli sur la vue pour un nom absent, NULL = faux) ; elles passent par elle, comme les quinze autres.
+--    Comportement inchange : un fuseau inconnu ou absent donne toujours La Mecque.
+--    a. private.absence_fuseau : CREATE OR REPLACE, meme signature, memes droits (postgres seul).
+--    b. public.whatsapp_modeles_eleve : remplacee PAR ANCRE (le motif de 20261120200500) : la seule lecture de la vue
+--       devient une selection du meme nom gardee par app_private.fuseau_connu, meme repli ; l'ancre est trouvee une
+--       seule fois et l'ancre remise a sa place redonne exactement l'ancienne definition. CREATE OR REPLACE garde le
+--       proprietaire et les droits (authenticated seul).
+--    Les preflights de H23 (20261220300000) et H25 (20261220700000) lisent l'empreinte de private.absence_fuseau
+--    d'avant ce lot : ils sont installes avant lui et ne se rejouent pas apres.
+-- ---------------------------------------------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION private.absence_fuseau(p_enseignant uuid)
+RETURNS text
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT coalesce(
+    (SELECT tp.timezone_iana FROM public.teacher_profiles tp
+      WHERE tp.profile_id = p_enseignant
+        AND app_private.fuseau_connu(tp.timezone_iana)),
+    'Asia/Riyadh');
+$function$;
+ALTER FUNCTION private.absence_fuseau(uuid) OWNER TO postgres;
+REVOKE ALL ON FUNCTION private.absence_fuseau(uuid) FROM PUBLIC, anon, authenticated, service_role, agent_ro;
+
+DO $whatsapp$
+DECLARE
+  v_f constant pg_catalog.regprocedure := 'public.whatsapp_modeles_eleve(uuid,text)'::pg_catalog.regprocedure;
+  v_avant constant text := $a1$  SELECT z.name INTO v_fuseau FROM pg_catalog.pg_timezone_names z
+   WHERE z.name = coalesce(
+     nullif(v_cand.fuseau_iana, ''),
+     (SELECT nullif(h.timezone, '') FROM public.households h WHERE h.id = coalesce(v_contact.household_id, v_eleve.household_id)),
+     (SELECT c.value #>> '{}' FROM public.app_config c WHERE c.key = 'fuseau_academie'));$a1$;
+  v_apres constant text := $a2$  SELECT x.nom INTO v_fuseau FROM (SELECT coalesce(
+     nullif(v_cand.fuseau_iana, ''),
+     (SELECT nullif(h.timezone, '') FROM public.households h WHERE h.id = coalesce(v_contact.household_id, v_eleve.household_id)),
+     (SELECT c.value #>> '{}' FROM public.app_config c WHERE c.key = 'fuseau_academie')) AS nom) x
+   WHERE app_private.fuseau_connu(x.nom);$a2$;
+  v_ancien text := pg_catalog.pg_get_functiondef(v_f);
+  v_nouveau text;
+  v_n integer;
+BEGIN
+  IF pg_catalog.strpos(v_ancien, v_avant) = 0 AND pg_catalog.strpos(v_ancien, v_apres) > 0 THEN
+    RAISE NOTICE 'H28 : public.whatsapp_modeles_eleve est deja remplacee';
+    RETURN;
+  END IF;
+  v_n := (pg_catalog.length(v_ancien) - pg_catalog.length(pg_catalog.replace(v_ancien, v_avant, '')))
+         / pg_catalog.length(v_avant);
+  IF v_n <> 1 THEN
+    RAISE EXCEPTION 'H28 : ancre de public.whatsapp_modeles_eleve trouvee % fois au lieu de 1', v_n;
+  END IF;
+  v_nouveau := pg_catalog.replace(v_ancien, v_avant, v_apres);
+  IF pg_catalog.replace(v_nouveau, v_apres, v_avant) <> v_ancien THEN
+    RAISE EXCEPTION 'H28 : le remplacement de public.whatsapp_modeles_eleve ne se reverse pas a l''identique';
+  END IF;
+  EXECUTE v_nouveau;
+END
+$whatsapp$;
+
+-- ---------------------------------------------------------------------------------------------------------------------
 -- 8. Droits : jamais a PUBLIC ni a anon ; agent_ro jamais ; le seul role utile.
 -- ---------------------------------------------------------------------------------------------------------------------
 REVOKE ALL ON FUNCTION private.remplacement_preparation_vivante(uuid,uuid) FROM PUBLIC, anon, authenticated, agent_ro;
@@ -797,6 +871,9 @@ GRANT EXECUTE ON FUNCTION public.motif_refus_salle(uuid,uuid,uuid) TO service_ro
 --      eb8cdaf775d4a24d419b2443c46efd87  public.remplacants_possibles_seance(uuid)
 --      411f5121d82744863716dbd3c770db73  public.motif_refus_salle(uuid,uuid,uuid)
 --      f7a236cd4a12978124a40d6153c233db  private.remplacement_seance_en_cours(uuid,timestamptz) (nouvelle)
+--      589cf67ddaa6e679e2e5d2a6c186ee45  private.absence_fuseau(uuid)
+--      70103765e805109369f3034a9b7cfdfd  public.whatsapp_modeles_eleve(uuid,text)
+--    et seule app_private.fuseau_connu lit encore la vue des fuseaux (public, private, app_private).
 -- ---------------------------------------------------------------------------------------------------------------------
 DO $postflight$
 DECLARE
@@ -809,7 +886,9 @@ BEGIN
       ('public.designer_remplacant_admin(uuid,uuid,uuid,boolean)', '93f62078506626698efda9138af9664f'),
       ('public.remplacants_possibles_seance(uuid)', 'eb8cdaf775d4a24d419b2443c46efd87'),
       ('public.motif_refus_salle(uuid,uuid,uuid)', '411f5121d82744863716dbd3c770db73'),
-      ('private.remplacement_seance_en_cours(uuid,timestamptz)', 'f7a236cd4a12978124a40d6153c233db')
+      ('private.remplacement_seance_en_cours(uuid,timestamptz)', 'f7a236cd4a12978124a40d6153c233db'),
+      ('private.absence_fuseau(uuid)', '589cf67ddaa6e679e2e5d2a6c186ee45'),
+      ('public.whatsapp_modeles_eleve(uuid,text)', '70103765e805109369f3034a9b7cfdfd')
     ) AS x(sig, apres)
   LOOP
     IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p
@@ -826,7 +905,9 @@ BEGIN
        pg_catalog.to_regprocedure('private.remplacement_remplacant_passer(timestamptz,integer,integer,integer)'),
        pg_catalog.to_regprocedure('public.designer_remplacant_admin(uuid,uuid,uuid,boolean)'),
        pg_catalog.to_regprocedure('public.remplacants_possibles_seance(uuid)'),
-       pg_catalog.to_regprocedure('public.motif_refus_salle(uuid,uuid,uuid)')
+       pg_catalog.to_regprocedure('public.motif_refus_salle(uuid,uuid,uuid)'),
+       pg_catalog.to_regprocedure('private.absence_fuseau(uuid)'),
+       pg_catalog.to_regprocedure('public.whatsapp_modeles_eleve(uuid,text)')
      )
   LOOP
     IF NOT v_f.prosecdef OR NOT coalesce('search_path=""' = ANY (v_f.proconfig), false) THEN
@@ -845,6 +926,21 @@ BEGIN
      OR NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint
                      WHERE conname = 'remplacements_preparation_remplacement_check') THEN
     RAISE EXCEPTION 'H28 postflight : colonne remplacement_id ou sa contrainte absente';
+  END IF;
+  -- 7 bis : les droits de avant (absence_fuseau : postgres seul ; whatsapp_modeles_eleve : authenticated seul), et
+  -- plus aucune lecture de la vue des fuseaux hors de app_private.fuseau_connu.
+  IF pg_catalog.has_function_privilege('service_role', 'private.absence_fuseau(uuid)', 'EXECUTE')
+     OR pg_catalog.has_function_privilege('service_role', 'public.whatsapp_modeles_eleve(uuid,text)', 'EXECUTE')
+     OR NOT pg_catalog.has_function_privilege('authenticated', 'public.whatsapp_modeles_eleve(uuid,text)', 'EXECUTE')
+     OR pg_catalog.pg_get_userbyid((SELECT p.proowner FROM pg_catalog.pg_proc p
+                                     WHERE p.oid = 'public.whatsapp_modeles_eleve(uuid,text)'::pg_catalog.regprocedure))
+        IS DISTINCT FROM 'postgres' THEN
+    RAISE EXCEPTION 'H28 postflight : droits de private.absence_fuseau ou de public.whatsapp_modeles_eleve changes';
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+              WHERE p.prosrc ILIKE '%pg_timezone_names%' AND n.nspname IN ('public', 'private', 'app_private')
+                AND p.oid <> 'app_private.fuseau_connu(text)'::pg_catalog.regprocedure) THEN
+    RAISE EXCEPTION 'H28 postflight : une fonction lit encore la vue des fuseaux hors de app_private.fuseau_connu';
   END IF;
 END
 $postflight$;
