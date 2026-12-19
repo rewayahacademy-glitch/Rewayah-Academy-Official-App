@@ -117,6 +117,12 @@ class _Paie implements PortReglagesPaie {
       throw UnimplementedError();
 
   @override
+  Future<SommeARemettre> remettreSomme({
+    required int ligne,
+    required String cle,
+  }) => throw UnimplementedError();
+
+  @override
   Future<ReglagesPaie> lire() async => ReglagesPaie(
     moisCourant: DateTime(2026, 12),
     devise: 'USD',

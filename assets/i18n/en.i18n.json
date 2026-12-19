@@ -8617,7 +8617,28 @@
           "fondsManqueEncore": "Nothing is paid: {manque} is still missing. The session is still waiting in this list.",
           "relancee": "Calculation restarted: the cause remains, the session still awaits a decision."
         },
-        "laDirection": "the management"
+        "laDirection": "the management",
+        "manque": {
+          "titre": "Amount to put back: {manque}",
+          "titreRemise": "Amount put back: {manque}",
+          "aRemettre": "Amount to put back.",
+          "resume(param=n)": {
+            "one": "{n} amount was missing for a refund: it is to be put back.",
+            "other": "{n} amounts were missing for refunds: they are to be put back."
+          },
+          "voir": "See the amounts to put back",
+          "intro": "An amount to put back: this amount was missing from the academy's free cash to refund a family. The refund went out; the amount is to be put back. When you have put it back, say so: it is written on the line, with your name and the time.",
+          "introLecture": "An amount to put back: this amount was missing from the academy's free cash to refund a family. The refund went out. Only the management says it is put back, and it is written here.",
+          "phrase": "Refund of {remboursement} to the {famille} family, on {date}: {manque} was missing from the academy's free cash.",
+          "phraseSansFamille": "Refund of {remboursement} to a family, on {date}: {manque} was missing from the academy's free cash.",
+          "geste": "I have put the amount back",
+          "detail": "Say so here when you have put {manque} back into the academy's free cash. This step moves no money and does not change the free cash balance in the books: it writes on this line that the amount is put back, with your name and the time, then the line leaves this list.",
+          "confirmer": "I have put back {manque}",
+          "remise": "Amount of {manque} put back by {par} on {date}.",
+          "erreurIntrouvable": "This amount is no longer to be put back: the line has already been closed or no longer exists. Go back to the list to read it again.",
+          "erreurDroit": "Only the management says an amount is put back, with two-step verification. Sign in again with the management account.",
+          "erreurEnvoi": "This is not confirmed: the request may not have reached Rewayah. Try again: the same step is never written twice."
+        }
       },
       "reglagesPaie": {
         "point": {

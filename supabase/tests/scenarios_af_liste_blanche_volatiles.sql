@@ -1007,6 +1007,12 @@ declare
     'paie_contester(uuid,text)',
     'paie_retenir_cours(uuid,uuid,text,text)',
     'paie_examen_decider(uuid,bigint,text)',
+    -- H16-TER (20261221200000, 19/12) : « J'ai remis la somme » sur une somme qui manquait a un remboursement.
+    -- Garde positive private.h1s_garde_decision (direction, app_account_valid(), aal2) ; ligne et cle exigees ; ne vise
+    -- qu'une ligne de raison remboursement_manque ; n'ecrit que cette ligne (qui, quand, la phrase, la cle) et une
+    -- ligne de journal (log_sensitive_access), aucune si la ligne est deja fermee. Aucun mouvement d'argent, aucun
+    -- effacement. Relue par l'agent du lot le 19/12/2026.
+    'paie_remboursement_somme_remise(bigint,uuid)',
     -- H10-BIS (20261218300000, 18/12) : la file de « Dossiers a valider » (pieces en attente hors du parcours des
     -- candidats). Garde positive app_role() = 'admin' ET app_account_valid() ; volatile parce qu'elle lit les pieces par
     -- read_kyc_documents(), qui journalise la lecture (log_sensitive_access) ; n'ecrit que cette ligne de journal, et

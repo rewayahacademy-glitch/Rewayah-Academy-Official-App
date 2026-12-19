@@ -22970,6 +22970,7 @@ class _Traductions$admin$finance$seancesPaie$ar extends Traductions$admin$financ
 	@override String get erreurEnvoi => 'لم يتأكد القرار: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة.';
 	@override late final _Traductions$admin$finance$seancesPaie$verite$ar verite = _Traductions$admin$finance$seancesPaie$verite$ar._(_root);
 	@override String get laDirection => 'الإدارة';
+	@override late final _Traductions$admin$finance$seancesPaie$manque$ar manque = _Traductions$admin$finance$seancesPaie$manque$ar._(_root);
 }
 
 // Path: admin.finance.reglagesPaie
@@ -34117,6 +34118,38 @@ class _Traductions$admin$finance$seancesPaie$verite$ar extends Traductions$admin
 	@override String get relancee => 'أُعيد الحساب: السبب باقٍ، والحصة ما زالت تنتظر قرارًا.';
 }
 
+// Path: admin.finance.seancesPaie.manque
+class _Traductions$admin$finance$seancesPaie$manque$ar extends Traductions$admin$finance$seancesPaie$manque$fr {
+	_Traductions$admin$finance$seancesPaie$manque$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object manque}) => 'مبلغ يجب إرجاعه: ⁨${manque}⁩';
+	@override String titreRemise({required Object manque}) => 'مبلغ أُرجع: ⁨${manque}⁩';
+	@override String get aRemettre => 'مبلغ يجب إرجاعه.';
+	@override String resume({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا مبلغ ناقص في استرداد ينتظر الإرجاع.',
+		one: 'مبلغ واحد نقص في استرداد: يجب إرجاعه.',
+		two: 'مبلغان نقصا في استردادين: يجب إرجاعهما.',
+		few: '⁨${n}⁩ مبالغ نقصت في عمليات استرداد: يجب إرجاعها.',
+		many: '⁨${n}⁩ مبلغًا نقص في عمليات استرداد: يجب إرجاعها.',
+		other: '⁨${n}⁩ مبلغ نقص في عمليات استرداد: يجب إرجاعها.',
+	);
+	@override String get voir => 'عرض المبالغ التي يجب إرجاعها';
+	@override String get intro => 'مبلغ يجب إرجاعه: نقص هذا المبلغ في الخزينة الحرة للأكاديمية لردّ ما دفعته أسرة. خرج الاسترداد، ويجب إرجاع المبلغ. حين ترجعونه، صرّحوا بذلك: يُكتب على السطر مع اسمكم والوقت.';
+	@override String get introLecture => 'مبلغ يجب إرجاعه: نقص هذا المبلغ في الخزينة الحرة للأكاديمية لردّ ما دفعته أسرة. خرج الاسترداد. الإدارة وحدها تصرّح بإرجاعه، ويُكتب ذلك هنا.';
+	@override String phrase({required Object remboursement, required Object famille, required Object date, required Object manque}) => 'استرداد ⁨${remboursement}⁩ لأسرة ⁨${famille}⁩ بتاريخ ⁨${date}⁩: نقص ⁨${manque}⁩ في الخزينة الحرة للأكاديمية.';
+	@override String phraseSansFamille({required Object remboursement, required Object date, required Object manque}) => 'استرداد ⁨${remboursement}⁩ لأسرة بتاريخ ⁨${date}⁩: نقص ⁨${manque}⁩ في الخزينة الحرة للأكاديمية.';
+	@override String get geste => 'أرجعتُ المبلغ';
+	@override String detail({required Object manque}) => 'صرّحوا بذلك هنا حين ترجعون ⁨${manque}⁩ إلى الخزينة الحرة للأكاديمية. لا ينقل هذا الإجراء أي مال ولا يغيّر رصيد الخزينة الحرة في الحسابات: يكتب على هذا السطر أن المبلغ أُرجع، مع اسمكم والوقت، ثم يخرج السطر من هذه القائمة.';
+	@override String confirmer({required Object manque}) => 'أرجعتُ ⁨${manque}⁩';
+	@override String remise({required Object manque, required Object par, required Object date}) => 'مبلغ ⁨${manque}⁩ أرجعه ⁨${par}⁩ بتاريخ ⁨${date}⁩.';
+	@override String get erreurIntrouvable => 'لم يعد هذا المبلغ ينتظر الإرجاع: أُغلق السطر من قبل أو لم يعد موجودًا. عودوا إلى القائمة لقراءتها من جديد.';
+	@override String get erreurDroit => 'الإدارة وحدها تصرّح بإرجاع مبلغ، مع التحقق بخطوتين. سجّلوا الدخول من جديد بحساب الإدارة.';
+	@override String get erreurEnvoi => 'لم يتأكد ذلك: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة: الإجراء نفسه لا يُكتب مرتين أبدًا.';
+}
+
 // Path: admin.finance.reglagesPaie.point
 class _Traductions$admin$finance$reglagesPaie$point$ar extends Traductions$admin$finance$reglagesPaie$point$fr {
 	_Traductions$admin$finance$reglagesPaie$point$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -44834,12 +44867,28 @@ extension on TraductionsAr {
 			'admin.finance.seancesPaie.verite.fondsManqueEncore' => ({required Object manque}) => 'لم يُصرف شيء: ما زال ينقص ⁨${manque}⁩. والحصة ما زالت تنتظر في هذه القائمة.',
 			'admin.finance.seancesPaie.verite.relancee' => 'أُعيد الحساب: السبب باقٍ، والحصة ما زالت تنتظر قرارًا.',
 			'admin.finance.seancesPaie.laDirection' => 'الإدارة',
+			'admin.finance.seancesPaie.manque.titre' => ({required Object manque}) => 'مبلغ يجب إرجاعه: ⁨${manque}⁩',
+			'admin.finance.seancesPaie.manque.titreRemise' => ({required Object manque}) => 'مبلغ أُرجع: ⁨${manque}⁩',
+			'admin.finance.seancesPaie.manque.aRemettre' => 'مبلغ يجب إرجاعه.',
+			'admin.finance.seancesPaie.manque.resume' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا مبلغ ناقص في استرداد ينتظر الإرجاع.', one: 'مبلغ واحد نقص في استرداد: يجب إرجاعه.', two: 'مبلغان نقصا في استردادين: يجب إرجاعهما.', few: '⁨${n}⁩ مبالغ نقصت في عمليات استرداد: يجب إرجاعها.', many: '⁨${n}⁩ مبلغًا نقص في عمليات استرداد: يجب إرجاعها.', other: '⁨${n}⁩ مبلغ نقص في عمليات استرداد: يجب إرجاعها.', ), 
+			_ => null,
+		} ?? switch (path) {
+			'admin.finance.seancesPaie.manque.voir' => 'عرض المبالغ التي يجب إرجاعها',
+			'admin.finance.seancesPaie.manque.intro' => 'مبلغ يجب إرجاعه: نقص هذا المبلغ في الخزينة الحرة للأكاديمية لردّ ما دفعته أسرة. خرج الاسترداد، ويجب إرجاع المبلغ. حين ترجعونه، صرّحوا بذلك: يُكتب على السطر مع اسمكم والوقت.',
+			'admin.finance.seancesPaie.manque.introLecture' => 'مبلغ يجب إرجاعه: نقص هذا المبلغ في الخزينة الحرة للأكاديمية لردّ ما دفعته أسرة. خرج الاسترداد. الإدارة وحدها تصرّح بإرجاعه، ويُكتب ذلك هنا.',
+			'admin.finance.seancesPaie.manque.phrase' => ({required Object remboursement, required Object famille, required Object date, required Object manque}) => 'استرداد ⁨${remboursement}⁩ لأسرة ⁨${famille}⁩ بتاريخ ⁨${date}⁩: نقص ⁨${manque}⁩ في الخزينة الحرة للأكاديمية.',
+			'admin.finance.seancesPaie.manque.phraseSansFamille' => ({required Object remboursement, required Object date, required Object manque}) => 'استرداد ⁨${remboursement}⁩ لأسرة بتاريخ ⁨${date}⁩: نقص ⁨${manque}⁩ في الخزينة الحرة للأكاديمية.',
+			'admin.finance.seancesPaie.manque.geste' => 'أرجعتُ المبلغ',
+			'admin.finance.seancesPaie.manque.detail' => ({required Object manque}) => 'صرّحوا بذلك هنا حين ترجعون ⁨${manque}⁩ إلى الخزينة الحرة للأكاديمية. لا ينقل هذا الإجراء أي مال ولا يغيّر رصيد الخزينة الحرة في الحسابات: يكتب على هذا السطر أن المبلغ أُرجع، مع اسمكم والوقت، ثم يخرج السطر من هذه القائمة.',
+			'admin.finance.seancesPaie.manque.confirmer' => ({required Object manque}) => 'أرجعتُ ⁨${manque}⁩',
+			'admin.finance.seancesPaie.manque.remise' => ({required Object manque, required Object par, required Object date}) => 'مبلغ ⁨${manque}⁩ أرجعه ⁨${par}⁩ بتاريخ ⁨${date}⁩.',
+			'admin.finance.seancesPaie.manque.erreurIntrouvable' => 'لم يعد هذا المبلغ ينتظر الإرجاع: أُغلق السطر من قبل أو لم يعد موجودًا. عودوا إلى القائمة لقراءتها من جديد.',
+			'admin.finance.seancesPaie.manque.erreurDroit' => 'الإدارة وحدها تصرّح بإرجاع مبلغ، مع التحقق بخطوتين. سجّلوا الدخول من جديد بحساب الإدارة.',
+			'admin.finance.seancesPaie.manque.erreurEnvoi' => 'لم يتأكد ذلك: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة: الإجراء نفسه لا يُكتب مرتين أبدًا.',
 			'admin.finance.reglagesPaie.point.titre' => 'نقطة نهاية الحصة',
 			'admin.finance.reglagesPaie.point.resume' => ({required Object heures, required Object n}) => 'يمكن تصحيحها خلال ⁨${heures}⁩ س بعد الإرسال · «تابَعَ» تُحتسب ⁨${n}⁩ مرة في الأسبوع على الأكثر',
 			'admin.finance.reglagesPaie.point.cahierOui' => 'تقوم مقام الدفتر',
 			'admin.finance.reglagesPaie.point.cahierNon' => 'لا تقوم مقام الدفتر',
-			_ => null,
-		} ?? switch (path) {
 			'admin.finance.reglagesPaie.point.changer' => 'تغيير إعدادات النقطة',
 			'admin.finance.reglagesPaie.point.intro' => 'تسري هذه الإعدادات على كل الفصول، للنقاط المرسلة من الآن.',
 			'admin.finance.reglagesPaie.point.heures' => 'مهلة تصحيح نقطة مرسلة',
@@ -45336,6 +45385,8 @@ extension on TraductionsAr {
 			'admin.finance.vue.impayes' => 'المتأخرات',
 			'admin.finance.vue.impayesDetail' => 'ما يبقى تمويله من فترات الشهر.',
 			'admin.finance.vue.essais' => 'التجارب الجارية',
+			_ => null,
+		} ?? switch (path) {
 			'admin.finance.vue.essaisDetail' => 'طلاب في فترة تجربة، لا يُحسبون أبدًا دافعين.',
 			'admin.finance.vue.soldes' => 'الأرصدة الدائنة',
 			'admin.finance.vue.soldesDetail' => 'مال متاح في ملفات الأسر: ليس إيرادًا ولا هامشًا.',
@@ -45352,8 +45403,6 @@ extension on TraductionsAr {
 			'admin.finance.vue.repartitionAdultes' => 'الطلاب البالغون',
 			'admin.finance.vue.sansHistorique' => 'لا شهر معروضًا حتى الآن.',
 			'admin.finance.vue.alertes' => 'التنبيهات',
-			_ => null,
-		} ?? switch (path) {
 			'admin.finance.vue.aucuneAlerte' => 'لا تنبيه هذا الشهر.',
 			'admin.finance.vue.etatPaiements' => 'حالة المدفوعات',
 			'admin.finance.vue.etatPaiementsDetail' => 'ملفات الشهر بحسب حالة فترتها. لا تُحسب فترة التجربة أبدًا مدفوعة.',
@@ -45850,6 +45899,8 @@ extension on TraductionsAr {
 			'admin.groupes.partage.nonPubliable' => 'لا يوجد محتوى تربوي قابل للمشاركة في هذا التقرير: النشر غير ممكن.',
 			'admin.groupes.partage.publier' => 'النشر للأسرة',
 			'admin.groupes.partage.revoquer' => 'سحب الوصول',
+			_ => null,
+		} ?? switch (path) {
 			'admin.groupes.partage.portee' => 'يخص هذا الإجراء هذا التقرير وحده.',
 			'admin.groupes.partage.confirmerPublier' => ({required Object dePrenom}) => 'نشر هذا التقرير لأسرة ⁨${dePrenom}⁩؟',
 			'admin.groupes.partage.consequencePublier' => 'المشاركة محصورة في هذا التقرير، ولا تفعّل المشاركة التلقائية للفصل.',
@@ -45866,8 +45917,6 @@ extension on TraductionsAr {
 			'admin.groupes.partage.entete' => ({required Object eleve, required Object classe, required Object date}) => '⁨${eleve}⁩، ⁨${classe}⁩، حصة ⁨${date}⁩',
 			'admin.groupes.partage.enseignant' => 'المعلم',
 			'admin.groupes.partage.miseAJour' => ({required Object date}) => 'آخر تحديث: ⁨${date}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'admin.groupes.partage.fermer' => 'إغلاق',
 			'admin.groupes.liste.rechercheLibelle' => 'البحث عن فصل',
 			'admin.groupes.liste.rechercheAide' => 'الاسم أو الرمز أو المعلم',
@@ -46364,6 +46413,8 @@ extension on TraductionsAr {
 			'admin.programmes.niveauAucun' => 'لا مستوى في هذا الإصدار',
 			'admin.programmes.niveauAucunDetail' => 'أضف مستوى أول لتبدأ بتكوين هذا الإصدار.',
 			'admin.programmes.codeTechnique' => ({required Object code}) => 'الرمز: ⁨${code}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'admin.programmes.ajouterNiveau' => 'إضافة مستوى',
 			'admin.programmes.ajouterNiveauTitre' => ({required Object version}) => 'إضافة مستوى إلى ⁨${version}⁩',
 			'admin.programmes.ajouterNiveauEnvoyer' => 'إضافة',
@@ -46380,8 +46431,6 @@ extension on TraductionsAr {
 			'admin.programmes.publierVersionTitre' => ({required Object version}) => 'نشر ⁨${version}⁩',
 			'admin.programmes.publierVersionDetail' => 'بعد نشره، لا يمكن تعديل هذا الإصدار. كل تطور أكاديمي سينشئ إصدارًا جديدًا.',
 			'admin.programmes.publierVersionEnvoyer' => 'نشر',
-			_ => null,
-		} ?? switch (path) {
 			'admin.programmes.publierVersionErreur' => ({required Object message}) => 'لم يكتمل النشر: ⁨${message}⁩',
 			'admin.programmes.champCodeTechnique' => 'الرمز التقني (استخدام داخلي، لا يُعرض للطالب أبدًا)',
 			'admin.programmes.champNomHumain' => 'الاسم المعروض',
@@ -46878,6 +46927,8 @@ extension on TraductionsAr {
 			'admin.agents.parcoursControleur' => 'مراقبة الجودة',
 			'admin.agents.parcoursAdmin' => 'الإدارة',
 			'admin.agents.parcoursComptable' => 'محاسب',
+			_ => null,
+		} ?? switch (path) {
 			'admin.agents.parcoursAssocie' => 'شريك',
 			'admin.agents.parcoursInconnu' => 'مسار غير معروف',
 			'admin.agents.etatActif' => 'نشط',
@@ -46894,8 +46945,6 @@ extension on TraductionsAr {
 			'admin.agents.erreurRevocation' => 'لم يكتمل الإلغاء. أعد المحاولة.',
 			'admin.agents.vide' => 'لا رمز متابعة',
 			'admin.agents.videDetail' => 'لا وكيل آلي لديه وصول إلى التطبيق الآن.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.agents.erreur' => 'تعذّرت قراءة قائمة الرموز.',
 			'admin.agents.libelleAuto' => ({required Object dePrenom, required Object date, required Object duree}) => 'مراقبة ⁨${dePrenom}⁩، في ⁨${date}⁩، ⁨${duree}⁩ س',
 			'admin.agents.manqueLibelle' => 'اسم الرمز ناقص: اكتب الغرض منه.',
@@ -47392,6 +47441,8 @@ extension on TraductionsAr {
 			'admin.planning.indisponiblePhrase' => 'سيظهر الجدول هنا فور ربط الخادم. إلى ذلك الحين لا يُعرض شيء: لا تُختلق أي حصة.',
 			'admin.planning.statutPrevue' => 'مقرَّرة',
 			'admin.planning.statutPreparation' => 'قيد التحضير',
+			_ => null,
+		} ?? switch (path) {
 			'admin.planning.statutTerminee' => 'منتهية',
 			'admin.planning.statutIncident' => 'عطل تقني',
 			'admin.planning.statutEnseignantAbsent' => 'المعلم غائب',
@@ -47408,8 +47459,6 @@ extension on TraductionsAr {
 			'admin.planning.remplacement.mentionLibre' => 'متفرغ في هذه الساعة',
 			'admin.planning.remplacement.mentionHorsGenre' => 'متفرغ في هذه الساعة، لكنه ليس من جنس الفصل: لا يُختار إلا إذا لم يناسب أحد غيره',
 			'admin.planning.remplacement.avertissementHorsGenre' => 'أنتم تختارون معلمًا ليس من جنس الفصل. يُسجَّل هذا الاختيار باسم الإدارة.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.planning.remplacement.confirmer' => 'تعيين هذا البديل',
 			'admin.planning.remplacement.confirmerHorsGenre' => 'تعيين هذا البديل رغم الجنس',
 			'admin.planning.remplacement.horsLigne' => 'لا يوجد اتصال: سيتم التعيين حين يعود الاتصال بالجهاز.',
@@ -47906,6 +47955,8 @@ extension on TraductionsAr {
 			'admin.bibliotheque.fiche.droitsChamps.source' => 'المصدر',
 			'admin.bibliotheque.fiche.droitsChamps.titulaire' => 'صاحب الحق',
 			'admin.bibliotheque.fiche.droitsChamps.preuve' => 'إثبات الإذن',
+			_ => null,
+		} ?? switch (path) {
 			'admin.bibliotheque.fiche.droitsChamps.preuveOui' => 'مودَع',
 			'admin.bibliotheque.fiche.droitsChamps.preuveNon' => 'ناقص',
 			'admin.bibliotheque.fiche.droitsChamps.usages' => 'الاستخدامات المسموحة',
@@ -47922,8 +47973,6 @@ extension on TraductionsAr {
 			'admin.bibliotheque.fiche.audit.retrait' => 'سُحبت من الفهرس',
 			'admin.bibliotheque.fiche.audit.restauration' => 'استُعيدت',
 			'admin.bibliotheque.fiche.auditMotif' => ({required Object motif}) => 'السبب: ⁨${motif}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'admin.bibliotheque.fiche.auditVersion' => ({required Object numero}) => 'الإصدار ⁨${numero}⁩',
 			'admin.bibliotheque.import.classement.tranchesTitre' => 'لأيّ الأعمار؟',
 			'admin.bibliotheque.import.classement.tranchesAide' => 'لا يرى الطالب إلا وثائق فئته العمرية. حدِّد كل الفئات المعنيّة.',
@@ -48420,6 +48469,8 @@ extension on TraductionsAr {
 			'comptable.paiements.confirmation.confirmerLot' => ({required num n, required Object montants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: 'تأكيد الدفعة الجاهزة بمبلغ ${montants}', two: 'تأكيد الدفعتين الجاهزتين: ${montants}', few: 'تأكيد ${n} دفعات جاهزة: ${montants}', other: 'تأكيد ${n} دفعة جاهزة: ${montants}', ), 
 			'comptable.paiements.confirmation.demanderValidation' => 'طلب المصادقة',
 			'comptable.paiements.confirmation.annuler' => 'إلغاء',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.paiements.confirmation.fermer' => 'إغلاق',
 			'comptable.paiements.confirmation.soumisTitre' => 'أُرسلت إلى مزوّد الدفع',
 			'comptable.paiements.confirmation.soumisPhrase' => 'الدفعة المُرسَلة لم تُستلَم بعد: حالتها تأتي من متابعة مزوّد الدفع. حدّث المتابعة لترى تقدمها.',
@@ -48436,8 +48487,6 @@ extension on TraductionsAr {
 			'comptable.paiements.confirmation.refusFournisseur' => 'أصبح مزوّد الدفع غير متاح. لم يُرسَل أي شيء. أعد تشغيل الفحص بعد قليل.',
 			'comptable.paiements.confirmation.inconnuTitre' => 'نتيجة غير معروفة',
 			'comptable.paiements.confirmation.inconnuPhrase' => 'لم يصلنا الرد: ربما أُرسلت الدفعة. أعد المحاولة: يُعاد إرسال الطلب نفسه ولن يُنفَّذ إلا مرة واحدة.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.paiements.confirmation.reessayer' => 'إعادة المحاولة',
 			'comptable.paiements.confirmation.validationDemandeeTitre' => 'طُلبت المصادقة',
 			'comptable.paiements.confirmation.validationDemandeePhrase' => 'سيصادق شخص مخوَّل آخر على هذه الدفعة. لن تُرسَل قبل قراره.',
@@ -48934,6 +48983,8 @@ extension on TraductionsAr {
 			'comptable.contractuels.champProfilPaiement' => 'دفع المستفيد',
 			'comptable.contractuels.champMotifRefus' => 'سبب الرفض',
 			'comptable.contractuels.aucunJustificatif' => 'لا يوجد مستند مؤيِّد مرفق',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.contractuels.nonRenseigne' => 'غير محدد',
 			'comptable.contractuels.ligneSource' => ({required Object source}) => 'المصدر: ${source}',
 			'comptable.contractuels.ligneAuteur' => ({required Object auteur}) => 'أضافه ${auteur}',
@@ -48950,8 +49001,6 @@ extension on TraductionsAr {
 			'comptable.contractuels.beneficiaireExterneAide' => 'يتلقى دعوة آمنة ليُدخل وسيلة الدفع بنفسه.',
 			'comptable.contractuels.champNomExterne' => 'اسم المستفيد الخارجي',
 			'comptable.contractuels.changerEcheance' => 'تغيير الاستحقاق',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.contractuels.deviseDe' => ({required Object devise}) => 'العملة: ${devise}',
 			'comptable.contractuels.champObjet' => 'موضوع الالتزام',
 			'comptable.contractuels.aideObjet' => 'مثلًا: الفاتورة رقم 024',
@@ -49448,6 +49497,8 @@ extension on TraductionsAr {
 			'ficheEleve.mouvements.recu.titre' => 'الإيصال',
 			'ficheEleve.mouvements.recu.fermer' => 'إغلاق الإيصال',
 			'ficheEleve.mouvements.recu.date' => 'التاريخ',
+			_ => null,
+		} ?? switch (path) {
 			'ficheEleve.mouvements.recu.reference' => 'المرجع',
 			'ficheEleve.mouvements.recu.moyen' => 'وسيلة الدفع',
 			'ficheEleve.mouvements.recu.montant' => 'المبلغ المدفوع',
@@ -49464,8 +49515,6 @@ extension on TraductionsAr {
 			'ficheEleve.couleur.ciel' => 'سماوي',
 			'ficheEleve.couleur.lavande' => 'لافندر',
 			'ficheEleve.couleur.rose' => 'وردي',
-			_ => null,
-		} ?? switch (path) {
 			'ficheEleve.couleur.peche' => 'خوخي',
 			'ficheEleve.couleur.sable' => 'رملي',
 			'ficheEleve.couleur.dejaPrise' => ({required Object prenom}) => 'مختار بالفعل لـ⁨${prenom}⁩: لن يميّز اللون بعد ذلك بين هذين الملفين.',
@@ -49962,6 +50011,8 @@ extension on TraductionsAr {
 			'connexion.courriel' => 'بريدك الإلكتروني',
 			'connexion.courrielIndice' => 'name@example.com',
 			'connexion.motDePasseDemo' => 'كلمة مرور العرض التجريبي',
+			_ => null,
+		} ?? switch (path) {
 			'connexion.envoyerLien' => 'استلام الرابط',
 			'connexion.envoiEnCours' => 'جارٍ إرسال الرابط…',
 			'connexion.entrerDemo' => 'الدخول إلى العرض التجريبي',
@@ -49978,8 +50029,6 @@ extension on TraductionsAr {
 			'connexion.integre.apresPhrase' => 'افتح الرسالة، وانسخ الرمز المكوّن من 6 أرقام، ثم عد إلى هذه الصفحة. رابط الرسالة سيُفتح في متصفح آخر، لا توجد فيه إجاباتك.',
 			'connexion.integre.apresPhraseConnexion' => 'افتح الرسالة، وانسخ الرمز المكوّن من 6 أرقام، ثم عد إلى هذه الصفحة. رابط الرسالة سيُفتح في متصفح آخر، ولن يُدخلك من هنا.',
 			'connexion.integre.accesDit' => 'الخطوة الأخيرة: إلى أين أرسل رمزك؟',
-			_ => null,
-		} ?? switch (path) {
 			'connexion.integre.envoyeDit' => 'أُرسل الرمز. عد إلى هذه الصفحة لإدخاله.',
 			'connexion.integre.recevoirCode' => 'استلام الرمز',
 			'connexion.integre.renvoyerCode' => 'إعادة إرسال الرمز',
@@ -50476,6 +50525,8 @@ extension on TraductionsAr {
 			'adulte.nav.coran' => 'القرآن',
 			'adulte.accueil.salutation' => ({required Object prenom}) => 'مرحبًا ⁨${prenom}⁩',
 			'adulte.accueil.prochaineSeance' => 'الحصة القادمة',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.accueil.parcours' => 'مساري',
 			'adulte.accueil.dernieresSeances' => 'آخر الحصص',
 			'adulte.accueil.ressources' => 'موارد الفصل',
@@ -50492,8 +50543,6 @@ extension on TraductionsAr {
 			'adulte.historique.vide' => 'لا حصة ماضية حتى الآن.',
 			'adulte.historique.videDetail' => 'ستظهر حصصك هنا بعد درسك الأول.',
 			'adulte.historique.sansDonnees' => 'تعذّر تحميل حصصك السابقة',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.maClasse.aPropos' => 'عن هذا الفصل',
 			'adulte.maClasse.participants' => 'المشاركون',
 			'adulte.maClasse.vous' => ({required Object prenom}) => '⁨${prenom}⁩ (أنت)',
@@ -50990,6 +51039,8 @@ extension on TraductionsAr {
 			'dossiers.revue.pasPret' => 'هذا الملف ليس جاهزًا للاعتماد بعد.',
 			'dossiers.revue.erreurChargement' => 'تعذّر تحميل هذا الملف.',
 			'dossiers.revue.pieceIndisponible' => 'الاطلاع على الوثيقة غير متاح الآن.',
+			_ => null,
+		} ?? switch (path) {
 			'dossiers.revue.etats.chargement' => 'جارٍ تحميل الملف…',
 			'dossiers.revue.etats.horsLigne' => 'أنت غير متصل. لا يمكن إرسال أي قرار.',
 			'dossiers.revue.etats.accesPerdu' => 'لم يعد لديك وصول إلى هذا الملف.',
@@ -51006,8 +51057,6 @@ extension on TraductionsAr {
 			'dossiers.sansPiece' => 'لا وثيقة مودَعة',
 			'dossiers.sansPieceDetail' => 'أنشأ هذا الشخص حسابه وقبل العقود، لكنه لم يرسل وثيقة هويته بعد. لا شيء للتحقق إذن: الخطوة عنده.',
 			'dossiers.pieceNonVisible' => 'وثيقة خارج صلاحيتك',
-			_ => null,
-		} ?? switch (path) {
 			'dossiers.pieceNonVisibleDetail' => 'أُودعت وثيقة بالفعل، لكن قاعدة الجنس تمنعك من الاطلاع عليها. يجب أن يتحقق منها موظف من جنس هذا الشخص.',
 			'dossiers.rienATrancher' => 'لا شيء للحسم الآن',
 			'dossiers.apercu' => 'الوثيقة المودَعة',
@@ -51504,6 +51553,8 @@ extension on TraductionsAr {
 			'suiviFamille.fuseau' => ({required Object deVille}) => 'الأوقات المعروضة بتوقيت ⁨${deVille}⁩.',
 			'suiviFamille.prevue' => ({required Object date, required Object heure}) => 'مقررة ⁨${date}⁩ في ⁨${heure}⁩',
 			'suiviFamille.prevueJour' => ({required Object date}) => 'مقررة ⁨${date}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'suiviFamille.etapes.envoyee' => 'تم إرسال الطلب',
 			'suiviFamille.etapes.enAttente' => 'في قائمة الانتظار',
 			'suiviFamille.etapes.classeCreee' => 'تم إنشاء الفصل',
@@ -51520,8 +51571,6 @@ extension on TraductionsAr {
 			'suiviFamille.intervalle.heures' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'بعد أقل من ساعة', one: 'بعد ساعة', two: 'بعد ساعتين', few: 'بعد ⁨${n}⁩ ساعات', many: 'بعد ⁨${n}⁩ ساعة', other: 'بعد ⁨${n}⁩ ساعة', ), 
 			'suiviFamille.intervalle.jours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'في اليوم نفسه', one: 'بعد يوم', two: 'بعد يومين', few: 'بعد ⁨${n}⁩ أيام', many: 'بعد ⁨${n}⁩ يومًا', other: 'بعد ⁨${n}⁩ يوم', ), 
 			'suiviFamille.notification.enAttente' => ({required Object dePrenom}) => 'طلب ⁨${dePrenom}⁩: في قائمة الانتظار',
-			_ => null,
-		} ?? switch (path) {
 			'suiviFamille.notification.eleveIntegre' => ({required Object dePrenom}) => 'طلب ⁨${dePrenom}⁩: الطالب مندمج في الفصل',
 			'suiviFamille.notification.premiereSeance' => ({required Object dePrenom}) => 'طلب ⁨${dePrenom}⁩: تمت الحصة الأولى',
 			'suiviFamille.notification.close' => ({required Object dePrenom, required Object motif}) => 'طلب ⁨${dePrenom}⁩: ⁨${motif}⁩',
@@ -52018,6 +52067,8 @@ extension on TraductionsAr {
 			'recrutement.candidat.seConnecter' => 'تسجيل الدخول',
 			'recrutement.candidat.inconnue' => 'الرمز غير معروف.',
 			'recrutement.candidat.inconnueDetail' => 'تحقّق من الرمز، ثم أدخله من جديد.',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.candidat.ressaisir' => 'إدخال رمز آخر',
 			'recrutement.candidat.horsLigne' => 'لم يُتحقَّق من الرمز. أعد المحاولة بعد لحظات.',
 			'recrutement.candidat.erreur' => 'تعذّر التحقق من الرمز. أعد المحاولة بعد لحظات.',
@@ -52034,8 +52085,6 @@ extension on TraductionsAr {
 			'recrutement.verite.resume' => 'قبول الملف لا يعني دعوة تلقائية إلى المقابلة: لا تتصل الأكاديمية بأحد إلا حين تحتاج إليه. فواصل أعمالك.',
 			'recrutement.verite.suite' => 'لقد سجّلت ووافقت على أن نتواصل معك. والطلبات كثيرة جدًّا، لذلك لا تتصل الأكاديمية بأحد إلا حين تتأكد أنها تحتاج إليه.\n\nوتختار الأكاديمية معلّميها بحسب تسجيلات الطلاب: كلما زاد الطلاب زادت الفصول، فزاد عدد المعلّمين. واللغة مهمة أيضًا: لا يكاد أحد من طلابنا اليوم يتكلم العربية، وأكثر المرشّحين ناطقون بالعربية، فهم ينتظرون أن تُفتح فصول بالعربية.\n\nوكما جاء في الدليل: لا تترك شيئًا من أجلنا. وستتصل بك الأكاديمية إن احتاجت إليك.',
 			'recrutement.paiement.inconnu' => 'لم تُصرَّح بأي وسيلة لصرف الراتب',
-			_ => null,
-		} ?? switch (path) {
 			'recrutement.paiement.aVerifier' => 'وسيلة صرف الراتب تنتظر تحقق الأكاديمية',
 			'recrutement.paiement.compatible' => 'وسيلة صرف الراتب مؤكَّدة',
 			'recrutement.paiement.incompatible' => 'لا توجد وسيلة ممكنة لصرف الراتب حاليًا',
@@ -52532,6 +52581,8 @@ extension on TraductionsAr {
 			'recrutement.parcours.q.riwayat.options.ad_duri_abi_amr.description' => 'رواية عن أبي عمرو',
 			'recrutement.parcours.q.riwayat.options.as_susi.libelle' => 'السوسي',
 			'recrutement.parcours.q.riwayat.options.as_susi.description' => 'رواية عن أبي عمرو',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.parcours.q.riwayat.options.hisham.libelle' => 'هشام',
 			'recrutement.parcours.q.riwayat.options.hisham.description' => 'رواية عن ابن عامر',
 			'recrutement.parcours.q.riwayat.options.ibn_dhakwan.libelle' => 'ابن ذكوان',
@@ -52548,8 +52599,6 @@ extension on TraductionsAr {
 			'recrutement.parcours.q.riwayat.options.ibn_wardan.description' => 'رواية عن أبي جعفر',
 			'recrutement.parcours.q.riwayat.options.ibn_jammaz.libelle' => 'ابن جماز',
 			'recrutement.parcours.q.riwayat.options.ibn_jammaz.description' => 'رواية عن أبي جعفر',
-			_ => null,
-		} ?? switch (path) {
 			'recrutement.parcours.q.riwayat.options.ruways.libelle' => 'رويس',
 			'recrutement.parcours.q.riwayat.options.ruways.description' => 'رواية عن يعقوب',
 			'recrutement.parcours.q.riwayat.options.rawh.libelle' => 'روح',
@@ -53046,6 +53095,8 @@ extension on TraductionsAr {
 			'juridique.annulation.litige.blocs.0' => 'إذا اعترضتم على دفعة لدى بنككم، يسترجع مزوّد الدفع المبلغ من الأكاديمية منذ بداية الفحص. ويُعلَّق عندئذ دخول الطلاب المعنيين طوال مدة الفحص.',
 			'juridique.annulation.litige.blocs.1' => 'إذا حكم البنك لصالح الأكاديمية، يعود الدخول.',
 			'juridique.annulation.litige.blocs.2' => 'إذا حكم البنك لصالحكم، تُعامَل الدفعة كاسترداد كامل. وتُضاف إلى رصيد أسرتكم الرسوم التي يفرضها مزوّد الدفع على الأكاديمية بسبب الاعتراض.',
+			_ => null,
+		} ?? switch (path) {
 			'juridique.annulation.litige.blocs.3' => 'قبل الاعتراض، اكتبوا لنا: طلب الاسترداد لدى الأكاديمية لا يكلّف أي رسوم.',
 			'juridique.annulation.s6.titre' => '٧. تقديم طلب',
 			'juridique.annulation.s6.blocs.0' => 'للإيقاف أو لطلب الاسترداد، اكتبوا لنا مع ذكر اسم الحساب والسبب.',
@@ -53062,8 +53113,6 @@ extension on TraductionsAr {
 			'juridique.confidentialite.s2.blocs.3' => '- أثناء الدروس: الحضور، ودفتر التواصل، وتقدّم الطالب.',
 			'juridique.confidentialite.s2.blocs.4' => '- للدفع: الاشتراك والفواتير. أما الدفع نفسه فيتم عبر مزوّد للدفع.',
 			'juridique.confidentialite.s2.blocs.5' => '- للمعلم: وثيقة هوية، تُحفظ على حدة في مساحة خاصة.',
-			_ => null,
-		} ?? switch (path) {
 			'juridique.confidentialite.s2.blocs.6' => '- موافقاتكم: إصدار كل نص تم قبوله وتاريخه.',
 			'juridique.confidentialite.s2.blocs.7' => '- تقارير أخطاء تقنية، بلا لقطة شاشة وبلا اسم وبلا هوية.',
 			'juridique.confidentialite.s3.titre' => '٣. لماذا نستخدمها',
@@ -53560,6 +53609,8 @@ extension on TraductionsAr {
 			'alertes.traitement.indisponibleTitre' => 'المعالجة غير متاحة',
 			'alertes.traitement.indisponiblePhrase' => 'معالجة البلاغات غير متاحة بعد.',
 			'alertes.traitement.horsLigne' => 'تعود الإجراءات مع عودة الاتصال.',
+			_ => null,
+		} ?? switch (path) {
 			'alertes.titre' => 'التنبيهات',
 			'alertes.gravite.urgent' => 'عاجل',
 			'alertes.gravite.important' => 'مهم',
@@ -53576,8 +53627,6 @@ extension on TraductionsAr {
 			'alertes.videPhrase' => 'سيظهر هنا تنبيه عاجل، في المقدمة، فور وصوله.',
 			'alertes.indisponibleTitre' => 'التنبيهات غير متاحة بعد',
 			'alertes.indisponiblePhrase' => 'ستظهر التنبيهات العاجلة هنا، في المقدمة، بمجرد فتح مصدرها.',
-			_ => null,
-		} ?? switch (path) {
 			'alertes.erreurTitre' => 'تعذّرت قراءة التنبيهات',
 			'alertes.sansDonnees' => 'تعذّرت قراءة التنبيهات',
 			'alertes.cloche' => 'التنبيهات',
@@ -54074,6 +54123,8 @@ extension on TraductionsAr {
 			'candidatsFlux.file.desinscrits' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لم يطلب أحد التوقف عن تلقي رسائل التوظيف.', one: 'طلب شخص واحد التوقف عن تلقي رسائل التوظيف: لن يتلقى الرابط.', two: 'طلب شخصان التوقف عن تلقي رسائل التوظيف: لن يتلقيا الرابط.', few: 'طلب ⁨${n}⁩ أشخاص التوقف عن تلقي رسائل التوظيف: لن يتلقوا الرابط.', many: 'طلب ⁨${n}⁩ شخصًا التوقف عن تلقي رسائل التوظيف: لن يتلقوا الرابط.', other: 'طلب ⁨${n}⁩ شخص التوقف عن تلقي رسائل التوظيف: لن يتلقوا الرابط.', ), 
 			'candidatsFlux.file.reglage.libelle' => 'عدد الرسائل من هذا النوع في اليوم',
 			'candidatsFlux.file.reglage.aide' => 'من 1 إلى 2000. الرسائل المتعلقة بحساب أو صف أو تسجيل أو دفع تُرسَل دائمًا دون انتظار.',
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.file.reglage.enregistrer' => 'حفظ الإعداد',
 			'candidatsFlux.file.reglage.enregistre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'سُجِّل الإعداد.', one: 'سُجِّل الإعداد: رسالة واحدة في اليوم.', two: 'سُجِّل الإعداد: رسالتان في اليوم.', few: 'سُجِّل الإعداد: ⁨${n}⁩ رسائل في اليوم.', many: 'سُجِّل الإعداد: ⁨${n}⁩ رسالة في اليوم.', other: 'سُجِّل الإعداد: ⁨${n}⁩ رسالة في اليوم.', ), 
 			'candidatsFlux.file.reglage.invalide' => 'اكتبوا عددًا صحيحًا من 1 إلى 2000، دون مسافة.',
@@ -54090,8 +54141,6 @@ extension on TraductionsAr {
 			'candidatsFlux.publication.retirer' => 'سحب موافقتي',
 			'candidatsFlux.publication.retirerQuestion' => 'هل تسحب موافقتك على النشر؟',
 			'candidatsFlux.publication.retirerConsequence' => 'لن يظهر اسمك وصورتك وبلدك بعد الآن على الموقع العام. يمكنك إعطاء موافقتك من جديد لاحقًا.',
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.publication.echec' => 'لم يتأكّد تسجيل اختيارك. أعد المحاولة.',
 			'candidatsFlux.publication.lectureEchec' => 'تعذّرت قراءة موافقتك على النشر.',
 			'candidatsFlux.publication.nonPublie' => 'نص الموافقة على النشر لم يُنشر بعد.',
@@ -54588,6 +54637,8 @@ extension on TraductionsAr {
 			'calendrier.dates.concernees.titre' => 'الحصص المعنية',
 			'calendrier.dates.concernees.heureMecque' => 'الأيام والساعات بتوقيت مكة المكرمة.',
 			'calendrier.dates.concernees.ligne' => ({required Object classe, required Object quand, required Object enseignant}) => '⁨${classe}⁩، ⁨${quand}⁩، ⁨${enseignant}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'calendrier.dates.concernees.deCote' => 'مُبعدة',
 			'calendrier.dates.concernees.autres' => ({required Object n}) => 'و⁨${n}⁩ حصة أخرى.',
 			'calendrier.dates.concernees.erreur' => 'تعذّرت قراءة الحصص المعنية. تحقّق من الاتصال ثم حاول مرة أخرى.',
@@ -54604,8 +54655,6 @@ extension on TraductionsAr {
 			'calendrier.dates.refus.raccourcissementConflits' => 'لم يُعدَّل الإغلاق: تعذّر استرجاع حصص أُبعدت. اسحب الإغلاق كاملًا أو حرّر المعلّم.',
 			'calendrier.dates.refus.datesInvalides' => 'يجب أن يأتي اليوم الأخير بعد الأول، وفي أقل من سنة.',
 			'calendrier.dates.refus.porteeInvalide' => 'اختر الفئة العمرية أو الفصل المعني.',
-			_ => null,
-		} ?? switch (path) {
 			'calendrier.dates.refus.evenementInvalide' => 'العنوان ناقص أو نوع التاريخ غير مقروء. راجعهما ثم حاول مرة أخرى.',
 			'calendrier.dates.refus.introuvable' => 'هذا التاريخ لم يعد موجودًا. أعد تحميل القائمة.',
 			'calendrier.dates.refus.nonAutorise' => 'الإدارة وحدها تعدّل التقويم.',
@@ -55102,6 +55151,8 @@ extension on TraductionsAr {
 			'onboarding.recap.vous' => ({required Object prenom}) => '⁨${prenom}⁩ (أنت)',
 			'onboarding.recap.adulte' => 'بالغ',
 			'onboarding.recap.ans' => ({required Object n}) => '⁨${n}⁩ سنة',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.recap.homme' => 'رجل',
 			'onboarding.recap.femme' => 'امرأة',
 			'onboarding.recap.garcon' => 'ولد',
@@ -55118,8 +55169,6 @@ extension on TraductionsAr {
 			'onboarding.recap.quantites.quelques' => 'بضع سور',
 			'onboarding.recap.quantites.unACinq' => 'من 1 إلى 5 أجزاء',
 			'onboarding.recap.quantites.plusDeCinq' => 'أكثر من 5 أجزاء',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.recap.quantites.tout' => 'القرآن كاملًا',
 			'onboarding.recap.objectifs.lire' => 'القراءة',
 			'onboarding.recap.objectifs.memoriser' => 'الحفظ',
@@ -55616,6 +55665,8 @@ extension on TraductionsAr {
 			'ge.equipe.capacites.inconnue.aide' => 'لا تعرف هذه النسخة من التطبيق وصفها بعد.',
 			'ge.equipe.monInvitation.titre' => 'أنت مدعو للانضمام إلى فريق الإدارة',
 			'ge.equipe.monInvitation.phrase' => ({required Object par}) => 'يدعوك ⁨${par}⁩ لمساعدة الإدارة. تحتفظ بدورك ومساحتك.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.monInvitation.phraseSansNom' => 'تدعوك الإدارة لمساعدتها. تحتفظ بدورك ومساحتك.',
 			'ge.equipe.monInvitation.capacites' => ({required Object liste}) => 'إذا قبلت، ستستطيع: ⁨${liste}⁩.',
 			'ge.equipe.monInvitation.etAutres' => ({required Object n}) => 'و⁨${n}⁩ أخرى',
@@ -55632,8 +55683,6 @@ extension on TraductionsAr {
 			'ge.equipe.uneEntree.mission.aideObligatoire' => 'المهمة هي الحق الوحيد على طلبات ترشح المعلمين. اخترها، ثم حدودها.',
 			'ge.equipe.uneEntree.mission.aucune' => 'بلا مهمة',
 			'ge.equipe.uneEntree.mission.aucuneAide' => 'لن يرى الشخص طلبات ترشح المعلمين.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.uneEntree.mission.aucuneMissionCreee' => 'لا توجد أي مهمة بعد. أنشئ واحدة في «مهام التوظيف»، أسفل صفحة الفريق.',
 			'ge.equipe.uneEntree.mission.lectureEchec' => 'تعذّرت قراءة المهام. أعد تحميل الصفحة.',
 			'ge.equipe.uneEntree.mission.manquante' => 'اختر مهمة.',
@@ -56130,6 +56179,8 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.horaire_de_nuit' => 'موعد ليلي لهذا الشخص',
 			'ge.moteurs.raisons.etape_voisine' => 'مرحلة مجاورة من البرنامج',
 			'ge.moteurs.raisons.etape_eloignee' => 'مرحلة بعيدة من البرنامج',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.niveau_eloigne' => 'مستوى بعيد',
 			'ge.moteurs.raisons.age_meme_tranche' => 'الفئة العمرية نفسها',
 			'ge.moteurs.raisons.age_tranche_voisine' => 'فئة عمرية مجاورة',
@@ -56146,8 +56197,6 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'معلّم الأخ أو الأخت غير معروف',
 			'ge.eleves.choisis' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ طالبًا مختارًا', one: 'طالب واحد مختار', two: 'طالبان مختاران', few: '⁨${n}⁩ طلاب مختارين', many: '⁨${n}⁩ طالبًا مختارًا', other: '⁨${n}⁩ طالبًا مختارًا', ), 
 			'ge.eleves.choisisPage' => ({required num n, required Object p}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ طالبًا مختارًا، منهم ⁨${p}⁩ في هذه الصفحة', one: 'طالب واحد مختار، منهم ⁨${p}⁩ في هذه الصفحة', two: 'طالبان مختاران، منهم ⁨${p}⁩ في هذه الصفحة', few: '⁨${n}⁩ طلاب مختارين، منهم ⁨${p}⁩ في هذه الصفحة', many: '⁨${n}⁩ طالبًا مختارًا، منهم ⁨${p}⁩ في هذه الصفحة', other: '⁨${n}⁩ طالبًا مختارًا، منهم ⁨${p}⁩ في هذه الصفحة', ), 
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.vuesListe.reessayer' => 'إعادة قراءة عروضي',
 			'ge.eleves.vuesListe.echecLecture' => 'تعذرت قراءة عروضك.',
 			'ge.eleves.vuesListe.echec' => ({required Object cause}) => 'لم يتغير العرض: ⁨${cause}⁩',
@@ -56644,6 +56693,8 @@ extension on TraductionsAr {
 			'ge.comptes.etapes.historique.bourses' => ({required Object n}) => 'منح أو أسعار خاصة: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.evaluations' => ({required Object n}) => 'تقييمات: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.souratesValidees' => ({required Object n}) => 'سور مصادق عليها: ⁨${n}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.etapes.historique.resumes' => ({required Object n}) => 'ملخصات حصص: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.observations' => ({required Object n}) => 'ملاحظات المعلم: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.devoirs' => ({required Object n}) => 'أعمال للتحضير: ⁨${n}⁩',
@@ -56660,8 +56711,6 @@ extension on TraductionsAr {
 			'ge.familles.vue.parties' => 'غادرت',
 			'ge.familles.vue.refusees' => 'مرفوضة',
 			'ge.familles.vue.interrompues' => 'تسجيلات متوقفة',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.vue.toutes' => 'الكل',
 			'ge.familles.recherche' => 'البحث عن عائلة',
 			'ge.familles.rechercheAide' => 'اسم العائلة أو صاحب الحساب',
@@ -57158,6 +57207,8 @@ extension on TraductionsAr {
 			'cy.proposer.contexte' => ({required Object fuseau}) => 'اختر الأيام واحدًا تلو الآخر، ثم الساعة. الساعة بتوقيت الأسرة (⁨${fuseau}⁩).',
 			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'اليوم ⁨${rang}⁩ من ⁨${total}⁩',
 			'cy.proposer.joursChoisis' => 'الأيام المختارة',
+			_ => null,
+		} ?? switch (path) {
 			'cy.proposer.joursRetour' => 'زر الرجوع يحذف آخر يوم.',
 			'cy.proposer.retirerJour' => 'حذف آخر يوم',
 			'cy.proposer.heure' => 'الساعة بتوقيت الأسرة',
@@ -57174,8 +57225,6 @@ extension on TraductionsAr {
 			'cy.fermer.motif' => 'سبب الإغلاق',
 			'cy.fermer.motifs.0' => 'لا معلم متاح في هذا الموعد',
 			'cy.fermer.motifs.1' => 'اختارت الأسرة موعدًا آخر',
-			_ => null,
-		} ?? switch (path) {
 			'cy.fermer.motifs.2' => 'لم تعد الأسرة ترد',
 			'cy.fermer.envoyer' => 'إغلاق الطلب',
 			'cy.fermer.fait' => 'أُغلق الطلب. أُبلغت الأسرة.',
@@ -57672,6 +57721,8 @@ extension on TraductionsAr {
 			'fichePartage.feuille.mention' => 'أكاديمية الرواية، مؤسسة مسجّلة في المملكة المتحدة، رقم 16624644',
 			'paieExamen.enseignant.contester' => 'أعترض على راتب هذه الحصة',
 			'paieExamen.enseignant.jusquAu' => ({required Object date}) => 'يمكنك الاعتراض على راتب هذه الحصة حتى ⁨${date}⁩.',
+			_ => null,
+		} ?? switch (path) {
 			'paieExamen.enseignant.contestee' => ({required Object date}) => 'اعترضت على راتب هذه الحصة بتاريخ ⁨${date}⁩. تراجع الإدارة أوقات دخولك وخروجك كما قاستها القاعة، ثم تقرّر.',
 			'paieExamen.enseignant.votrePhrase' => ({required Object phrase}) => 'ما كتبته: «⁨${phrase}⁩»',
 			'paieExamen.enseignant.maintenu' => ({required Object date, required Object phrase}) => 'بتاريخ ⁨${date}⁩، أبقت الإدارة مبلغ هذه الحصة كما هو: «⁨${phrase}⁩»',
@@ -57688,8 +57739,6 @@ extension on TraductionsAr {
 			'paieExamen.enseignant.envoyer' => 'إرسال اعتراضي',
 			'paieExamen.enseignant.attente' => 'جارٍ إرسال اعتراضك…',
 			'paieExamen.enseignant.erreurPhrase' => 'اكتب ما الخطأ في 10 أحرف على الأقل.',
-			_ => null,
-		} ?? switch (path) {
 			'paieExamen.enseignant.erreurDejaContestee' => 'اعترضت على هذه الحصة من قبل: الإدارة تدرس جملتك. انتظر قرارها، سيُكتب تحت الحصة.',
 			'paieExamen.enseignant.erreurEnFile' => 'الإدارة تقرّر بالفعل احتساب هذه الحصة في الراتب. انتظر قرارها، سيُكتب تحت الحصة.',
 			'paieExamen.enseignant.erreurClose' => 'انقضت مهلة الاعتراض على هذه الحصة: يبقى الراتب كما كُتب. إن كان الخطأ واضحًا، اكتب إلى الإدارة في الرسائل.',

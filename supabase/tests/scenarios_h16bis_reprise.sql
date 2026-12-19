@@ -526,9 +526,23 @@ SELECT pg_temp.vrai(
                WHERE m.source_type = 'encaissement' AND m.source_id = (SELECT n FROM gestes WHERE etape = 'credit-eur')::text
                  AND m.montant_ref_minor = 1100)
   AND NOT EXISTS (SELECT 1 FROM public.tresorerie_a_reprendre q
-                   WHERE q.source_type IN ('encaissement', 'remboursement') AND q.traite_le IS NULL)
+                   WHERE q.source_type IN ('encaissement', 'remboursement') AND q.traite_le IS NULL
+                     AND q.raison <> 'remboursement_manque')
   AND pg_temp.solde('fonds_clients_engages') = 1100,
   'la reprise groupee de la direction ferme les deux lignes sans rien ecrire deux fois ; le paiement en euros entre (11 $)');
+-- H16-TER (20261221200000) : les deux sommes qui manquaient a la tresorerie libre (7 $ pour
+-- remb-3, 4,40 $ pour la reprise en euros) sont des lignes de la file, a remettre par la
+-- direction par son seul geste ; la reprise groupee ne les ferme pas.
+SELECT pg_temp.vrai(
+  (SELECT array_agg(q.manque_ref_minor ORDER BY q.manque_ref_minor) FROM public.tresorerie_a_reprendre q
+    WHERE q.raison = 'remboursement_manque' AND q.traite_le IS NULL) = ARRAY[440, 700]::bigint[]
+  AND EXISTS (SELECT 1 FROM public.tresorerie_a_reprendre q
+               WHERE q.raison = 'remboursement_manque' AND q.source_id = (SELECT n FROM gestes WHERE etape = 'remb-3')::text
+                 AND q.manque_rembourse_minor = 1200 AND q.manque_devise = 'USD' AND q.manque_foyer = pg_temp.u('f1'))
+  AND EXISTS (SELECT 1 FROM public.tresorerie_a_reprendre q
+               WHERE q.raison = 'remboursement_manque' AND q.source_id = (SELECT n FROM gestes WHERE etape = 'remb-eur')::text
+                 AND q.manque_rembourse_minor = 400 AND q.manque_devise = 'EUR' AND q.manque_foyer = pg_temp.u('f2')),
+  'H16-TER : les deux manques (7 $ et 4,40 $) restent a remettre par la direction ; la reprise groupee ne les ferme pas');
 
 -- ------------------------------------------------------------------
 -- 7. Jamais sous zero, et les droits
