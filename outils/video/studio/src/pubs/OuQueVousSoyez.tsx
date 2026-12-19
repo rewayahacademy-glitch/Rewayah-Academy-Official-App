@@ -65,9 +65,9 @@ export const OuQueVousSoyez: React.FC = () => (
     <Sequence from={s(T.fin)} durationInFrames={s(DUREE_FIN)}>
       <Fin />
     </Sequence>
-    <SousTitres repliques={REPLIQUES.slice(0, 1)} />
-    <SousTitres repliques={REPLIQUES.slice(1, 5)} hauteur={0.2} taille={48} />
-    <SousTitres repliques={REPLIQUES.slice(5)} />
+    <SousTitres repliques={REPLIQUES.slice(0, 1)} revelation="phrase" />
+    <SousTitres repliques={REPLIQUES.slice(1, 5)} hauteur={0.2} taille={48} revelation="phrase" />
+    <SousTitres repliques={REPLIQUES.slice(5)} revelation="phrase" />
     <Son fichier="hopital.wav" a={0} duree={T.fin} volume={0.4} fondu={0.6} />
     <Son fichier="tap.wav" a={T.salle + 0.1} volume={0.6} />
     <Son fichier="tap.wav" a={T.accueil + 0.1} volume={0.6} />

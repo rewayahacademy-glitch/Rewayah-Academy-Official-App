@@ -35,7 +35,7 @@ export const LaSelle: React.FC = () => (
     <Sequence from={s(T.fin)} durationInFrames={s(DUREE_FIN)}>
       <Fin />
     </Sequence>
-    <SousTitres repliques={REPLIQUES} />
+    <SousTitres repliques={REPLIQUES} revelation="phrase" />
     <Son fichier="parc.wav" a={0} duree={5.4} volume={0.5} fondu={0.5} />
     <Son fichier="page.wav" a={6.2} volume={0.6} />
     <Son fichier="maison.wav" a={5} duree={10.4} volume={0.35} fondu={0.6} />
