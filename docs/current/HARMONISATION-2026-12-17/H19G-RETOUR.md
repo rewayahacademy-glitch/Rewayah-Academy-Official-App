@@ -6,7 +6,7 @@ Lot H19-G du pilote. Il reprend les défauts de retour des trois relevés de par
 - `H19-PARCOURS-ENSEIGNANT.md` : S2-1, S2-2, S2-6, S2-7, S2-9, S3-2, S3-4 ;
 - `H19-PARCOURS-DIRECTION.md` : S2-1, S2-8, S2-9, S2-11, S2-12, S2-13, S3-1.
 
-Branche `claude/h19g-retour`, PR brouillon vers `main`. **Aucune migration**, rien dans `supabase/`.
+Branche `claude/h19g-retour`, PR brouillon #1041 vers `main`. **Aucune migration**, rien dans `supabase/`.
 
 Hors lot (consigne du pilote) :
 
