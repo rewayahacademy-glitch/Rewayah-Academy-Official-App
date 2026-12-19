@@ -1,0 +1,39 @@
+# Boîte à outils des vidéos promotionnelles (19/12/2026)
+
+Demande du directeur (19/12/2026) : analyser les 9 outils d'une vidéo de la page CENIT, installer ceux qui servent, proposer mieux quand il existe, et ce qui manque, pour des vidéos de niveau agence sans payer.
+
+## Pour le directeur
+
+**Ce qui est prêt.** Trois outils gratuits sont installés et ont marché ici, sur une vraie vidéo d'essai (`exemples/essai-remotion-chatterbox.mp4`, 5 secondes, format story) :
+
+- **L'animation** : c'est l'outil qui fait le gros du travail. La vidéo de CENIT n'est pas faite par une IA qui invente des images : ce sont des cartes, des textes et des icônes qui bougent proprement. C'est exactement ce que demande notre style (aplats violets, arches, Bab qui saute). On le fait avec Remotion, gratuit pour une équipe de trois personnes au plus.
+- **La voix off** : Chatterbox, l'outil cité dans la vidéo. Il parle français, il marche sans carte graphique, et il peut reprendre une voix à partir de quelques secondes d'enregistrement.
+- **Les sous-titres** : ils sont écrits automatiquement à partir de la voix, mot par mot, comme dans la vidéo de CENIT.
+
+**Ce que je déconseille.**
+
+- *Open Higgsfield* (images et vidéos par IA) n'est pas gratuit : c'est seulement une façade, il faut payer une clé chez un autre service, et plusieurs copies circulent sous ce nom, dont une signalée comme dangereuse. Pour les rares images dont on aurait besoin, notre compte Hugging Face donne un petit quota gratuit chaque jour.
+- *OpenSEO, AppFlowy, Plane, Cal.com, Chatwoot* ne servent pas à faire des vidéos. Les rendez-vous et les messages existent déjà dans l'application : les installer créerait des doublons.
+- *Handy* (dictée sans Internet) ne fait pas de vidéo. Il peut vous servir à dicter sur votre ordinateur, si vous le voulez.
+
+**À installer sur votre ordinateur, pas ici.** *Cap* (remplaçant gratuit de Loom) pour filmer l'écran de l'application. Pour les écrans de l'application, je peux aussi les filmer moi-même avec les vraies polices.
+
+**Ce qui reste vrai.** Il n'y a pas de musique dans nos vidéos (décision du style Silhouette) : aucun outil de musique n'est donc proposé. Une vidéo réaliste générée par IA (personnes, décors filmés) de bonne qualité demande une carte graphique puissante ou un abonnement : gratuitement, c'est limité à quelques essais par jour. Notre style n'en a pas besoin.
+
+## Pour les agents
+
+Installer : `bash outils/video/installer.sh` (environ 5 minutes ; aucun GPU requis ; Python 3.13, Node 22).
+
+| Rôle | Outil | Version testée | Commande |
+| :--- | :--- | :--- | :--- |
+| Animation, montage, rendu 1080 × 1920 | Remotion | 4.0.550 | `cd studio && npx remotion studio` ; rendu `npx remotion render Essai out/essai.mp4` (5 s rendues en 11 s) |
+| Voix off FR | Chatterbox Multilingual (`chatterbox-tts`) | 0.1.7, torch 2.6 CPU | `.venv/bin/python -I voix.py "Texte" voix.wav [ref.wav]` (environ 2 s de calcul par seconde de voix, plus 40 s de chargement) |
+| Sous-titres `.srt` horodatés | faster-whisper (modèle `small`) | 1.2.1 | `.venv/bin/python -I sous_titres.py voix16k.wav sortie.srt` |
+| Assemblage, encodage | ffmpeg | système | `ffmpeg -i video.mp4 -i voix.wav -map 0:v -map 1:a -c:v copy -c:a aac -shortest final.mp4` |
+
+Notes :
+
+- `faster-whisper` 1.2.1 casse avec la version de PyAV installée (`metadata_errors`) : `sous_titres.py` lit le wav lui-même ; convertir d'abord en mono 16 kHz.
+- Chatterbox : code sous licence MIT ; Resemble a arrêté son offre commerciale en août 2026, le modèle reste ouvert. Chaque fichier porte un filigrane inaudible. Cloner une voix seulement avec l'accord écrit de la personne. Relire la transcription de la voix générée : un mot peut glisser (« le même » entendu « eux-mêmes » à l'essai).
+- Toute vidéo suit `style-silhouette-rewayah` (aplats, Bab, polices DM Sans, Plus Jakarta Sans, Uthman Taha Naskh, fin avec le logo, pas de musique) et `marque-rewayah`. L'essai de `exemples/` est un test technique avec une police système : il n'est pas un modèle à montrer.
+- Le studio de `studio/` est le point de départ des vidéos : une composition par vidéo, dans `src/`.
