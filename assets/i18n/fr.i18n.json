@@ -10844,7 +10844,7 @@
       "pauseRepondueRefuseeAdulte": "Votre pause d'un mois pour {mois} n'est pas acceptée. Le motif est dans l'application.",
       "demandeRecue": "Une nouvelle demande de créneau a été reçue.",
       "demandePresentation": "Une demande de présentation standard a été reçue.",
-      "classeValidee": "La classe est prête et attend son enseignant.",
+      "classeValidee": "La classe est prête.",
       "enseignantAffecte": "Un enseignant a été affecté à la classe.",
       "demandeClose": "Une demande de créneau a été clôturée.",
       "remplacementPropose": "Un remplacement de cours vous est proposé.",

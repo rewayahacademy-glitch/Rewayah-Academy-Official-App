@@ -9478,7 +9478,7 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String pauseRepondueRefuseeAdulte({required Object mois}) => 'Your one-month pause for ${mois} is not accepted. The reason is in the app.';
 	@override String get demandeRecue => 'A new time slot request has been received.';
 	@override String get demandePresentation => 'A standard display request has been received.';
-	@override String get classeValidee => 'The class is ready and waiting for its teacher.';
+	@override String get classeValidee => 'The class is ready.';
 	@override String get enseignantAffecte => 'A teacher has been assigned to the class.';
 	@override String get demandeClose => 'A time slot request has been closed.';
 	@override String get remplacementPropose => 'A class replacement is being offered to you.';
@@ -46797,7 +46797,7 @@ extension on TraductionsEn {
 			'notifications.evenements.pauseRepondueRefuseeAdulte' => ({required Object mois}) => 'Your one-month pause for ${mois} is not accepted. The reason is in the app.',
 			'notifications.evenements.demandeRecue' => 'A new time slot request has been received.',
 			'notifications.evenements.demandePresentation' => 'A standard display request has been received.',
-			'notifications.evenements.classeValidee' => 'The class is ready and waiting for its teacher.',
+			'notifications.evenements.classeValidee' => 'The class is ready.',
 			'notifications.evenements.enseignantAffecte' => 'A teacher has been assigned to the class.',
 			'notifications.evenements.demandeClose' => 'A time slot request has been closed.',
 			'notifications.evenements.remplacementPropose' => 'A class replacement is being offered to you.',

@@ -51,6 +51,13 @@ jobs:
             psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f "$f"
           done
 
+      # H29 (pilote, 19/12/2026) : une copie de la base juste apres les migrations, avant tout scenario. Les scenarios
+      # rattrapes marques « isole » (supabase/tests/scenarios_rattrapes.txt) tournent chacun sur une copie neuve de ce
+      # modele, a la fin du job.
+      - name: Modele des scenarios rattrapes (H29)
+        shell: bash
+        run: psql -h postgres -U postgres -d template1 -v ON_ERROR_STOP=1 -c "CREATE DATABASE modele_rattrapes TEMPLATE postgres"
+
       # Inscription bornee a deux roles, depot KYC de l'enseignant, cloisonnement
       # de genre, appareil partage, plafond d'appareils, codes d'appairage,
       # immuabilite des signatures, etancheite du journal d'audit, RLS partout,
@@ -1298,6 +1305,16 @@ jobs:
       - name: Scenario SQL h25_remplacement_suite
         shell: bash
         run: psql -h postgres -U postgres -v ON_ERROR_STOP=1 -f supabase/tests/scenarios_h25_remplacement_suite.sql
+
+      # H29 (pilote, 19/12/2026) : 208 scenarios ecrits par des lots passes et jamais rejoues ici. Ils restent la
+      # DERNIERE etape du job : les scenarios ajoutes plus tard se placent au-dessus. Liste, et scenarios encore
+      # perimes avec leur raison : supabase/tests/scenarios_rattrapes.txt.
+      - name: Scenarios SQL rattrapes (H29)
+        shell: bash
+        env:
+          PGHOST: postgres
+          PGUSER: postgres
+        run: bash supabase/tests/rejouer_rattrapes.sh postgres modele_rattrapes
 
   edge-r2:
     name: Fonctions Edge -- stockage R2 (Deno)

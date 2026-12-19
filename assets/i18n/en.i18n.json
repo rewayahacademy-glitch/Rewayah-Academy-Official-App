@@ -10847,7 +10847,7 @@
       "pauseRepondueRefuseeAdulte": "Your one-month pause for {mois} is not accepted. The reason is in the app.",
       "demandeRecue": "A new time slot request has been received.",
       "demandePresentation": "A standard display request has been received.",
-      "classeValidee": "The class is ready and waiting for its teacher.",
+      "classeValidee": "The class is ready.",
       "enseignantAffecte": "A teacher has been assigned to the class.",
       "demandeClose": "A time slot request has been closed.",
       "remplacementPropose": "A class replacement is being offered to you.",
