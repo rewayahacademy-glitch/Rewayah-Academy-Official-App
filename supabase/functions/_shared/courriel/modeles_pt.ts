@@ -10,6 +10,7 @@ import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, 
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
 import { quotidien } from './modeles_quotidien.ts'
+import { resumeDirection } from './modeles_resume_direction.ts'
 import { avecMotifAnnulation, type MotsMotifAnnulation } from './outils.ts'
 import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
 
@@ -128,6 +129,8 @@ const DECISION_CANDIDAT_PT: Record<string, string> = {
 const MODELES: Record<string, Fabrique> = {
   // COURRIELS-COMPLETS (11/12/2026) : les avis du quotidien (modeles_quotidien.ts), ecrits a la main.
   ...quotidien('pt', avis),
+  // DIR-3 (19/12/2026) : le resume quotidien de la direction (`modeles_resume_direction.ts`).
+  ...resumeDirection('pt', PAROLE),
   demande_recue: (d) => avis(d, 'Recebemos o seu pedido', 'Recebemos o seu pedido',
     'Recebemos o seu pedido de horário. A direção avalia o pedido e responde na aplicação.',
     'Acompanhar o meu pedido', '/tuteur/demandes'),
