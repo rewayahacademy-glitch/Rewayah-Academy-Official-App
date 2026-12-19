@@ -21,10 +21,14 @@
 // seance qui n'est pas la sienne (`non_inscrit`). Ils sont lus dans la raison
 // de `autoriser_jeton_video` ([motifPersonnel], [motifHorsSeance]), jamais
 // recus du client.
+// `confiee_autre` (H28, 19/12/2026) : un remplacant retenu pour cette seance,
+// parti puis remplace a son tour (par la prise d'un collegue ou par la
+// direction), lit que la seance a ete confiee a un autre enseignant pendant
+// son absence, au lieu du refus generique « pas inscrit ».
 export const MOTIFS_SALLE = [
   'pas_encore_ouverte', 'terminee', 'annulee', 'acces_perdu', 'titulaire_entre', 'remplacant_entre',
   'seance_reportee', 'non_inscrit', 'acces_suspendu', 'sorti', 'observation_terminee',
-  'compte_invalide',
+  'compte_invalide', 'confiee_autre',
 ] as const
 export type MotifSalle = (typeof MOTIFS_SALLE)[number]
 

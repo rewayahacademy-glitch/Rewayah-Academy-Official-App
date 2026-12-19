@@ -103,6 +103,11 @@ enum MotifServeurSalle {
 
   /// SITUATIONS-GRAVES : le compte n'est plus valide.
   compteInvalide,
+
+  /// H28 (19/12/2026) : un remplacant retenu pour cette seance l'a laissee,
+  /// et elle a ete confiee a un autre enseignant (prise d'un collegue ou
+  /// designation de la direction) pendant son absence.
+  confieeAutre,
 }
 
 /// FN-025 : le motif d'un refus et les heures du serveur qui l'accompagnent.
@@ -133,6 +138,7 @@ class DetailRefusSalle {
       'sorti' => MotifServeurSalle.sorti,
       'observation_terminee' => MotifServeurSalle.observationTerminee,
       'compte_invalide' => MotifServeurSalle.compteInvalide,
+      'confiee_autre' => MotifServeurSalle.confieeAutre,
       _ => null,
     };
     if (motif == null) return null;

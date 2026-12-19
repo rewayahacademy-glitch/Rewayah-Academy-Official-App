@@ -55,6 +55,18 @@ class SeancePlanning {
 
   /// La fin prevue.
   DateTime get fin => debut.add(Duration(minutes: dureeMinutes));
+
+  /// La seance se tient a [maintenant] : salle ouverte ou seance commencee
+  /// (statut), ou seance prevue dont l'heure est entre son debut et sa fin.
+  /// Sert a « Regarder la salle » (O1) et, depuis H28 (19/12/2026), a la
+  /// designation d'un remplacant pendant la seance. Le serveur rejuge
+  /// toujours la fenetre.
+  bool enCoursA(DateTime maintenant) =>
+      statut == StatutSeance.enCours ||
+      statut == StatutSeance.preflight ||
+      (statut == StatutSeance.planifiee &&
+          !maintenant.isBefore(debut) &&
+          maintenant.isBefore(fin));
 }
 
 /// Le lundi de la semaine qui contient [jour], **au fuseau du profil**

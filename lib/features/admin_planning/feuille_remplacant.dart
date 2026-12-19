@@ -8,9 +8,16 @@
 /// choisissable (le genre est souple), mais son choix est explicite : une
 /// phrase le dit avant le bouton, le bouton le nomme, et le serveur le trace.
 ///
+/// H28 (19/12/2026) : la feuille s'ouvre aussi pendant la seance. Elle le
+/// dit avant la liste (l'enseignant designe est prevenu d'entrer tout de
+/// suite), et ses refus propres se disent en phrase : un enseignant est dans
+/// la salle, l'enseignant choisi a deja ete retenu pour cette seance, la
+/// seance a commence depuis trop longtemps.
+///
 /// Etats : chargement, liste (`SelecteurPersonne` : squelette, vide, echec
 /// avec « Reessayer »), refus du serveur en phrase (K-59), hors ligne par
-/// `BasDeFeuille`, confirmation.
+/// `BasDeFeuille`, attente du serveur sur le bouton (`enCours`),
+/// confirmation.
 library;
 
 import 'dart:async';
@@ -65,6 +72,10 @@ class _FeuilleRemplacantEtat extends ConsumerState<FeuilleRemplacant> {
   String? _message;
   String? _designe;
 
+  /// H28 : la seance se tient a l'ouverture de la feuille (lu une fois : la
+  /// feuille ne change pas de phrase sous les doigts de la direction).
+  late final bool _enCours = widget.seance.enCoursA(DateTime.now());
+
   Future<void> _designer(List<RemplacantPossible> possibles) async {
     final r = t.admin.planning.remplacement;
     final RemplacantPossible? choisi = possibles
@@ -109,6 +120,11 @@ class _FeuilleRemplacantEtat extends ConsumerState<FeuilleRemplacant> {
           _message = r.refusSeance;
         case ResultatDesignation.sansEleve:
           _message = r.refusSansEleve;
+        case ResultatDesignation.seanceTenue:
+          _message = r.refusTenue;
+        case ResultatDesignation.dejaRetenu:
+          _message = r.refusDejaRetenu;
+          _choisie = null;
         case null:
           _message = r.erreur;
       }
@@ -116,7 +132,8 @@ class _FeuilleRemplacantEtat extends ConsumerState<FeuilleRemplacant> {
     if (resultat != ResultatDesignation.designe &&
         resultat != ResultatDesignation.dejaPris &&
         resultat != ResultatDesignation.seanceIndisponible &&
-        resultat != ResultatDesignation.sansEleve) {
+        resultat != ResultatDesignation.sansEleve &&
+        resultat != ResultatDesignation.seanceTenue) {
       if (resultat != null) {
         ref.invalidate(remplacantsPossiblesProvider(widget.seance.id));
       }
@@ -140,7 +157,7 @@ class _FeuilleRemplacantEtat extends ConsumerState<FeuilleRemplacant> {
       return Semantics(
         liveRegion: true,
         child: TexteSansCoupure(
-          r.designe(nom: nom),
+          _enCours ? r.designeEnCours(nom: nom) : r.designe(nom: nom),
           key: const ValueKey<String>('remplacant-designe'),
           style: textes.titleMedium,
         ),
@@ -173,11 +190,15 @@ class _FeuilleRemplacantEtat extends ConsumerState<FeuilleRemplacant> {
       children: <Widget>[
         TexteSansCoupure(quand, style: textes.titleSmall),
         Ecart.vXs,
-        TexteSansCoupure(r.contexte, style: textes.bodyMedium),
+        TexteSansCoupure(
+          _enCours ? r.contexteEnCours : r.contexte,
+          key: const ValueKey<String>('remplacant-contexte'),
+          style: textes.bodyMedium,
+        ),
         Ecart.vLg,
         if (lecture.hasValue && possibles.isEmpty)
           TexteSansCoupure(
-            r.aucun,
+            _enCours ? r.aucunEnCours : r.aucun,
             key: const ValueKey<String>('remplacant-aucun'),
             style: textes.bodyMedium,
           )

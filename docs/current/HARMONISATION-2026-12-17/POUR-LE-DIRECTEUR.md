@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 8 h 15 (heure de votre téléphone). Les
+servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 8 h 50 (heure de votre téléphone). Les
 heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moins que votre téléphone.
 
 ---
@@ -9,6 +9,28 @@ heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moin
 ## 1. Ce qui a changé cette nuit
 
 Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
+
+### Ce matin, vers 8 h 50 (heure de votre téléphone) : le remplacement, les derniers trous bouchés
+
+- **L'enseignant de la classe qui a repris sa séance après un remplaçant, puis qui sort et ne revient pas, est
+  remplacé à son tour**, avec la même règle que pour tout le monde : il est prévenu, les enseignants libres reçoivent
+  l'alerte, celui qui dit « Je suis prêt » prend la classe.
+- **Pendant la séance, vous pouvez désigner un remplaçant vous-même** quand personne n'est là pour la tenir. Avant, ce
+  n'était possible qu'avant le début. Dans le planning, sur la séance en cours, le menu de la ligne propose
+  « Remplaçant pour la séance de … ». C'est possible jusqu'au moment où une séance sans enseignant est reportée. Un
+  enseignant déjà retenu pour cette séance n'est jamais proposé une deuxième fois. Si un enseignant est en fait dans
+  la salle, la page vous le dit et ne change rien.
+- **Le remplaçant parti qui revient lit une phrase vraie** : « Cette séance a été confiée à un autre enseignant
+  pendant votre absence. »
+- **Les notifications de remplacement et d'annulation arrivent en espagnol et en portugais** pour ceux qui ont choisi
+  ces langues.
+- **Les alertes de remplacement partent plus vite** : un calcul de l'heure qui prenait près d'un tiers de seconde à
+  chaque fois a été remplacé.
+- Aucun nouveau message aux familles.
+
+**À essayer** : pendant une vraie séance dont l'enseignant n'est pas dans la salle, ouvrez le planning : la ligne de
+la séance doit proposer « Remplaçant pour la séance de … », avec la liste des enseignants libres à cette heure-là.
+Sinon, rien à essayer facilement : je le surveille dans les séances réelles.
 
 ### Ce matin, vers 8 h 15 (heure de votre téléphone) : un seul courriel par jour pour la direction
 
