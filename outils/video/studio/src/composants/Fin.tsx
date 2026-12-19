@@ -99,7 +99,7 @@ export const Fin: React.FC<FinProps> = ({ appel = "Découvrez les classes", sign
 
       {/* Le logo blanc, sur le fond sombre uni : il paraît, il ne bouge pas. */}
       <Img src={staticFile("logo/logo-vertical.svg")} style={{ position: "absolute", left: 540 - 92, top: 896, width: 184, height: 132, opacity: lisse(entre(t, 1.95, 2.45)) }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1046, textAlign: "center", direction: "rtl", fontFamily: P.arabe, fontWeight: 500, fontSize: 42, lineHeight: "56px", color: C.texteSombre, opacity: paru(2.15), transform: `translateY(${(1 - paru(2.15)) * 12}px)` }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1046, textAlign: "center", direction: "rtl", fontFamily: P.arabe, fontWeight: 400, fontSize: 54, lineHeight: "72px", color: C.texteSombre, opacity: paru(2.15), transform: `translateY(${(1 - paru(2.15)) * 12}px)` }}>
         {signature}
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 1122, display: "flex", justifyContent: "center", opacity: paru(2.35), transform: `translateY(${(1 - paru(2.35)) * 12}px)` }}>

@@ -10,6 +10,8 @@ const POLICES: [string, string, string][] = [
   ["DM Sans", "polices/DMSans-Variable.ttf", "100 1000"],
   ["Plus Jakarta Sans", "polices/PlusJakartaSans-Variable.ttf", "200 800"],
   ["Noto Sans Arabic", "polices/NotoSansArabic-Variable.ttf", "100 900"],
+  ["Uthman Taha Naskh", "polices/UthmanTahaNaskh-Regular.otf", "400"],
+  ["UthmanicHafs", "polices/UthmanicHafs-v-3.0.ttf", "400"],
   ["Phosphor", "polices/Phosphor-Regular.ttf", "400"],
   ["Phosphor Fill", "polices/Phosphor-Fill.ttf", "400"],
 ];

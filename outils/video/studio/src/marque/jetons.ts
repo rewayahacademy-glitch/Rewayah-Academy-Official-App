@@ -37,7 +37,12 @@ export const C = {
 export const P = {
   titre: "'DM Sans'",
   texte: "'Plus Jakarta Sans'",
-  arabe: "'Noto Sans Arabic'",
+  /** Tout texte arabe d'une vidéo (directeur, 19/12/2026 : « utilise la police du Coran […] Ousmani »). */
+  arabe: "'Uthman Taha Naskh'",
+  /** Le texte du Coran seulement (charte : UthmanicHafs). */
+  coran: "'UthmanicHafs'",
+  /** Arabe d'interface dans un écran d'application recopié, comme dans l'application. */
+  arabeInterface: "'Noto Sans Arabic'",
   icones: "'Phosphor'",
   iconesPleines: "'Phosphor Fill'",
 } as const;

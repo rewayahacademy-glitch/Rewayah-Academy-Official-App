@@ -65,6 +65,14 @@ Cinq avis sont publiés sur le site (lus le 19/12/2026 : 4,6 sur 5 en moyenne, q
 
 ## 5. Les règles de toutes nos vidéos
 
+**Règles ajoutées par le directeur le 19/12/2026, après la première version** (« trop basique » ; « je n'ai pas compris ce que tu veux dire ») :
+
+- **Dire l'essentiel tout de suite.** Dès les premières secondes, la voix dit ce qu'est Rewayah et ce qu'on y enseigne : « Rewayah Academy, une école de Coran en ligne ». Celui qui ne nous connaît pas doit comprendre en une phrase.
+- **Un français simple, pour tous.** Des phrases courtes, des mots courants, aucune expression imagée (« lâcher la selle » est interdit), aucune tournure qu'un parent qui parle mal le français ne comprendrait pas. Chaque phrase doit rester claire à l'oreille avec la voix clonée : on évite les mots qui se collent (« la selle » s'entendait « lachellashellah »).
+- **Laisser le temps de comprendre.** Une idée par plan, un silence entre deux phrases, des plans assez longs pour qu'on voie ce qui se passe. Mieux vaut 35 secondes claires que 20 secondes trop serrées.
+- **L'arabe s'écrit en écriture Uthmani** : Uthman Taha Naskh pour tout texte arabe, UthmanicHafs pour le texte du Coran. Jamais une police d'interface pour l'arabe d'une vidéo.
+- **Des écrans vivants.** Les écrans de l'application ne sont jamais des images figées : on voit le parent toucher son téléphone, changer de profil, entrer dans la classe, et ce qui se passe dans la salle (l'enseignant, l'élève, le Coran ouvert, les commandes). Les écrans viennent de la version actuelle de l'application, d'après les vidéos d'écran du directeur ; jamais d'une ancienne capture du dépôt (le mushaf de 15 lignes est abandonné).
+
 - **Format** : vertical, de 15 à 35 secondes. Le message passe dans la première seconde. Le nom Rewayah est vu et dit avant la 5e seconde. Sous-titres incrustés. On laisse libres le haut et le bas de l'image, que l'application recouvre.
 - **Son** : jamais de musique. Votre voix, des effets sonores, des ambiances. Les plateformes le valorisent.
 - **Vérité** : aucun faux témoignage, aucun chiffre inventé, aucune promesse de durée, aucun verset dans une publicité. Les prix exacts, avec « hors taxes ».

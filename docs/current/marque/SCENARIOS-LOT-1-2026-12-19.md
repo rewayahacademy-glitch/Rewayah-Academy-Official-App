@@ -56,6 +56,32 @@ Si Google Flow glisse quand même du vert ou de l'or, gardez un autre essai ; à
 
 ---
 
+## Textes revus après la première version (19/12/2026)
+
+La première version montée était trop basique : elle ne disait jamais qu'on enseigne le Coran, elle allait trop vite, et « lâcher la selle » ne se comprenait pas. Les textes ci-dessous remplacent la voix des tableaux V1 et V2 plus bas. Les écrans de V2 attendent les vidéos d'écran de la version actuelle de l'application.
+
+**V1 « Il lira seul »** (autonomie, environ 30 secondes). L'image du vélo garde l'idée ; la voix ne fait plus d'image.
+
+| Plan | Votre voix |
+| :--- | :--- |
+| L'enfant à vélo, seul | « Rewayah Academy, c'est une école de Coran en ligne. » (silence) « Pour les enfants et pour les adultes. » |
+| L'enfant qui lit | « Trois fois par semaine, votre enfant retrouve la même petite classe et le même enseignant. » (silence) « Petit à petit, il apprend à lire le Coran seul. » |
+| Le père à la porte | « Et vous, vous le voyez progresser. » |
+| La fin | « Rewayah Academy. Découvrez nos classes. » |
+
+**V2 « Où que vous soyez »** (proximité, environ 35 secondes).
+
+| Plan | Ce qu'on voit | Votre voix |
+| :--- | :--- | :--- |
+| L'infirmière | Elle est en pause, fatiguée. | « Il est dix-huit heures. Vous êtes au travail. » |
+| L'infirmière | Elle prend son téléphone. | « C'est l'heure du cours de Coran de votre fils. » |
+| Le téléphone, vivant | Son doigt ouvre l'application, choisit le profil de son fils, touche le bouton pour entrer dans la classe. | « Avec Rewayah Academy, vous ouvrez son espace, et vous entrez dans sa classe. » |
+| La salle, vivante | L'enseignant, la petite classe, le Coran ouvert, le verset lu qui avance, les commandes. | « Son enseignant. Sa petite classe. Le Coran ouvert. » (silence) « Vous regardez, sans micro et sans caméra. Sans le déranger. » |
+| L'infirmière | Elle sourit. | « Pas besoin d'être à côté de lui. » |
+| La fin | La porte, Praxis, le logo. | « Rewayah Academy, l'école de Coran en ligne. Découvrez nos classes. » |
+
+---
+
 ## V1 « La selle » (autonomie, 25 secondes)
 
 **L'idée.** Tout parent connaît le jour où il lâche la selle du vélo et où l'enfant continue seul. C'est ce jour-là que nous préparons, pour la lecture du Coran.
