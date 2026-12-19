@@ -156,6 +156,10 @@ enum ResultatDesignation {
 
   /// La seance n'est plus a venir.
   seanceIndisponible,
+
+  /// H27 (19/12/2026) : aucun eleve ne peut entrer dans la seance ; elle
+  /// n'est plus a remplacer (`RemplacementSansEleve`).
+  sansEleve,
 }
 
 /// La reponse du serveur a une reaffectation de Classe

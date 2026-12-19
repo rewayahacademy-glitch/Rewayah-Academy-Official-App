@@ -64,6 +64,7 @@ ResultatDesignation? resultatDesignationDepuisErreur(String message) =>
       'RemplacantIncompatible' => ResultatDesignation.incompatible,
       'RemplacementDejaPris' => ResultatDesignation.dejaPris,
       'SeanceIndisponible' => ResultatDesignation.seanceIndisponible,
+      'RemplacementSansEleve' => ResultatDesignation.sansEleve,
       _ => null,
     };
 

@@ -69,6 +69,18 @@ VALUES ('a2010000-0000-0000-0000-000000000102',
  'a2010000-0000-0000-0000-000000000011','enfant',5,'L201 class 2',3,9,'Europe/Paris','hommes');
 INSERT INTO public.groupe_membres (groupe_id, student_id)
 VALUES ('a2010000-0000-0000-0000-000000000102','a2010000-0000-0000-0000-000000000012');
+-- H27 (19/12/2026) : la direction ne designe plus de remplacant pour une seance dont aucun eleve ne peut entrer
+-- (RemplacementSansEleve) ; la classe 101 a son eleve, pour que la designation de la partie 1 verifie ce qu'elle verifiait.
+INSERT INTO auth.users (id, email) VALUES
+ ('a2010000-0000-0000-0000-000000000013','l201-student2@test.invalid');
+INSERT INTO public.profiles
+ (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+VALUES
+ ('a2010000-0000-0000-0000-000000000013','L201-STUD2','student','a20100ff-0000-0000-0000-00000000000a','Eleve','Deux','active','male');
+INSERT INTO public.student_profiles (profile_id, student_type, interface_mode, camera_policy)
+VALUES ('a2010000-0000-0000-0000-000000000013','minor','standard','allowed');
+INSERT INTO public.groupe_membres (groupe_id, student_id)
+VALUES ('a2010000-0000-0000-0000-000000000101','a2010000-0000-0000-0000-000000000013');
 
 -- Partie 1 : seance du groupe 101, attitre = holder (001), salle ouverte.
 -- C1-FENETRE (relecture du pilote, 03/12/2026) : les seances `planned` que la creation de la classe

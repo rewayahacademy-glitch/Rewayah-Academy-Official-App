@@ -22,7 +22,7 @@ import {
   type Vapid,
   versBase64Url,
 } from './web_push.ts'
-import { GENERIQUE, nombreAr, quandDuPush, TEXTES, texteDuPush } from './textes.ts'
+import { GENERIQUE, MOTIFS_ANNULATION, nombreAr, quandDuPush, TEXTES, texteDuPush } from './textes.ts'
 import { chargeUtile, creerTravailleur, type LignePush, traiterLigne } from './travailleur.ts'
 import { repondreCle } from './cle.ts'
 
@@ -926,4 +926,44 @@ Deno.test('H17 remplacant retenu : sa propre phrase, FR et AR ; l equipe garde l
   }
   assertNotEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'ar', 1).texte,
     texteDuPush('remplacement_pris', null, 'ar', 1).texte)
+})
+
+Deno.test('H27 seance annulee : le push dit pourquoi, FR, AR et EN ; jamais le texte libre de la direction', () => {
+  const sans = (l: string) => texteDuPush('seance_annulee', 'foyer', l, 1).texte
+  assertEquals(texteDuPush('seance_annulee', 'foyer', 'fr', 1, null, null, false, 'classe_fermee').texte,
+    'Une séance est annulée : la classe est fermée.')
+  assertEquals(texteDuPush('seance_annulee', 'classe', 'en', 1, null, null, false, 'classe_fermee').texte,
+    'A session is cancelled: the class is closed.')
+  assertEquals(texteDuPush('seance_annulee', 'soi', 'ar', 1, null, null, false, 'classe_fermee').texte,
+    'أُلغيت حصة: الفصل مغلق.')
+  assertEquals(texteDuPush('seance_annulee', 'foyer', 'fr', 1, null, null, false, 'libre').texte,
+    'Une séance est annulée : le motif est écrit dans l\'application.')
+  for (const code of Object.keys(MOTIFS_ANNULATION)) {
+    for (const l of ['fr', 'ar', 'en']) {
+      const t = texteDuPush('seance_annulee', 'foyer', l, 1, null, null, false, code).texte
+      assertNotEquals(t, sans(l), `${code}/${l}`)
+      assert(t.length <= 120, `${code}/${l} : ${t.length}`)
+      assert(!EMOJI.test(t) && !/groupe|admin|enseignante|_|[—–]/i.test(t), t)
+    }
+    // Une langue sans texte propre tombe en francais ; jamais une ligne vide.
+    assertEquals(texteDuPush('seance_annulee', 'foyer', 'es', 1, null, null, false, code),
+      texteDuPush('seance_annulee', 'foyer', 'fr', 1, null, null, false, code))
+  }
+  // Sans motif, code inconnu ou nom d'une propriete d'objet : la phrase d'avant.
+  for (const code of [null, '', 'inconnu', 'constructor', '__proto__', 'toString']) {
+    for (const l of ['fr', 'ar', 'en']) {
+      assertEquals(texteDuPush('seance_annulee', 'foyer', l, 1, null, null, false, code).texte, sans(l), `${code}/${l}`)
+    }
+  }
+  // Le motif ne vaut que pour une seance annulee, et jamais pour un push regroupe (le nombre d'abord).
+  assertEquals(texteDuPush('seance_deplacee', 'foyer', 'fr', 1, null, null, false, 'classe_fermee'),
+    texteDuPush('seance_deplacee', 'foyer', 'fr', 1))
+  assert(texteDuPush('seance_annulee', 'foyer', 'fr', 5, 'seances', null, false, 'classe_fermee').texte.startsWith('5 '))
+})
+
+Deno.test('H27 : la charge utile dit le motif quand la ligne le porte', () => {
+  const c = JSON.parse(td.decode(chargeUtile(ligne([], { evenement: 'seance_annulee', motif_code: 'classe_fermee' }))))
+  assertEquals(c.texte, 'Une séance est annulée : la classe est fermée.')
+  const sans = JSON.parse(td.decode(chargeUtile(ligne([], { evenement: 'seance_annulee' }))))
+  assertEquals(sans.texte, 'Une séance est annulée : consultez le planning dans l\'application.')
 })
