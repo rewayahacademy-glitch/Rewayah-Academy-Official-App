@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -37,7 +39,10 @@ class AlertesPage extends StatelessWidget {
       ),
       construire: (List<Alerte> alertes) => ListeAlertes(
         alertes: alertes,
-        onOuvrir: (String chemin) => GoRouter.of(context).go(chemin),
+        // H19-G (direction S2-11) : l'objet s'empile ; le retour rend la
+        // page des alertes.
+        onOuvrir: (String chemin) =>
+            unawaited(GoRouter.of(context).push<void>(chemin)),
         // D1-bis : un signalement se traite ici, en feuille.
         onTraiter: (Alerte a) => ouvrirTraitementSignalement(context, a),
       ),

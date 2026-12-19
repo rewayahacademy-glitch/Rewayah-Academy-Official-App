@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/capacites/port_revue_dossiers.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -139,10 +140,13 @@ class _DossiersPageState extends ConsumerState<DossiersPage> {
       if (page != null && !page.isCurrent) {
         Navigator.of(context).popUntil((Route<Object?> r) => r == page);
       }
+      // H19-G (direction S2-1) : le message de la decision revient a la
+      // page d'avant ; l'adresse de la liste prend la place de celle du
+      // dossier (le retour du navigateur ne rouvre pas le dossier decide).
       if (routeur.canPop()) {
-        routeur.pop(_messageDecision);
+        sansEntreeNouvelle(context, () => routeur.pop(_messageDecision));
       } else {
-        routeur.go(origine);
+        sansEntreeNouvelle(context, () => routeur.go(origine));
       }
     }
 

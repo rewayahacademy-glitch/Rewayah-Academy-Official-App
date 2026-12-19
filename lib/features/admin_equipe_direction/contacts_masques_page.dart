@@ -24,6 +24,7 @@ import '../../core/gestion_eleves/port_contacts_masques.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/theme/app_spacing.dart';
@@ -143,7 +144,8 @@ class _EtatContactsMasques extends ConsumerState<ContactsMasquesPage> {
         chemin: RoutesGestionEleves.contactsMasques,
       ),
       listeBureau: true,
-      onRetour: () => context.go(RoutesGestionEleves.equipe),
+      // H19-G (direction S2-13) : la page d'ou l'on vient.
+      onRetour: () => retourBureau(context, repli: RoutesGestionEleves.equipe),
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: BlocAsynchrone<CapacitesDirection>(

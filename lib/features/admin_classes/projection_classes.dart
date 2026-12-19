@@ -11,7 +11,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/communications/visibilite_onglet.dart';
 import '../../core/gestion_eleves/modeles_classes.dart';
@@ -19,6 +18,7 @@ import '../../core/gestion_eleves/port_classes.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
 import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
@@ -57,14 +57,9 @@ class ProjectionClassesPage extends ConsumerWidget {
   /// La cle du bouton « Quitter ».
   static const Key cleQuitter = ValueKey<String>('classes-projection-quitter');
 
-  void _quitter(BuildContext context) {
-    final GoRouter routeur = GoRouter.of(context);
-    if (routeur.canPop()) {
-      routeur.pop();
-    } else {
-      routeur.go(Routes.adminOperationsGroupes);
-    }
-  }
+  // H19-G (direction S2-1) : le retour commun.
+  void _quitter(BuildContext context) =>
+      retourBureau(context, repli: Routes.adminOperationsGroupes);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

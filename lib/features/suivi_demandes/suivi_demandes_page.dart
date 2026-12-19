@@ -45,6 +45,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/offres/port_suivi_demandes.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
@@ -86,15 +87,8 @@ class SuiviDemandesPage extends ConsumerWidget {
     return PageShell(
       titre: t.suiviDemandes.titre,
       sousTitre: t.suiviDemandes.contexte,
-      onRetour: () {
-        final GoRouter? routeur = GoRouter.maybeOf(context);
-        if (routeur == null) return;
-        if (routeur.canPop()) {
-          routeur.pop();
-        } else {
-          routeur.go(Routes.tuteurAccueil);
-        }
-      },
+      // H19-G (famille S2-03) : le retour commun.
+      onRetour: () => retourBureau(context, repli: Routes.tuteurAccueil),
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(

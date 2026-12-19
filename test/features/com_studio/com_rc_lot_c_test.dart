@@ -201,14 +201,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      // La cloche mene aux notifications de l'admin.
+      // La cloche mene aux notifications de l'admin. H19-G (direction S2-8) :
+      // elles s'empilent sur le Studio, la page affichee est celle du dessus.
       await tester.tap(find.byType(ClocheNotifications));
       await stabiliser(tester);
       await toucherVoirTout(tester);
-      expect(
-        routeur.routerDelegate.currentConfiguration.uri.path,
-        Routes.adminNotifications,
-      );
+      expect(routeur.state.uri.path, Routes.adminNotifications);
+      expect(routeur.canPop(), isTrue);
       expect(tester.takeException(), isNull);
     });
 

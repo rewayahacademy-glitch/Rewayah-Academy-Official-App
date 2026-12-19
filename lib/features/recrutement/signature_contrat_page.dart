@@ -34,6 +34,7 @@ import '../../core/recrutement/ouvreur_lien.dart';
 import '../../core/recrutement/port_signature_contrat.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -216,7 +217,7 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
 
     return PageShell(
       titre: r.titre,
-      onRetour: () => GoRouter.of(context).go(Routes.attente),
+      onRetour: () => retourBureau(context, repli: Routes.attente),
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
@@ -382,7 +383,10 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
           ActionPrincipale(
             libelle: t.commun.continuer,
             niveau: NiveauAction.secondaire,
-            onPress: () => GoRouter.of(context).go(Routes.attente),
+            onPress: () => sansEntreeNouvelle(
+              context,
+              () => GoRouter.of(context).go(Routes.attente),
+            ),
           ),
         ],
       );

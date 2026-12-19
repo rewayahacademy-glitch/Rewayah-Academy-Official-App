@@ -18,6 +18,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/chemin_retour.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -60,12 +61,12 @@ class PointSeancePage extends ConsumerWidget {
     final String? origine = cheminRetourValide(
       routeur.routeInformationProvider.value.uri.queryParameters['retour'],
     );
+    // H19-G : a la place de l'entree du point (la page fermee ne se rouvre
+    // pas) ; sinon le retour commun.
     if (origine != null) {
-      routeur.go(origine);
-    } else if (routeur.canPop()) {
-      routeur.pop();
+      sansEntreeNouvelle(context, () => routeur.go(origine));
     } else {
-      routeur.go(Routes.enseignantJournee);
+      retourBureau(context, repli: Routes.enseignantJournee);
     }
   }
 

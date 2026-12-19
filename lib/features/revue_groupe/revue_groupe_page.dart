@@ -5,6 +5,8 @@ import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart';
+import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state.dart';
@@ -13,7 +15,6 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../fiche_groupe/fiche_eleve_enseignant.dart'
     show EleveFiche, ouvrirFicheEleve;
-import '../fiche_groupe/fiche_groupe_page.dart' show SortieEspaceClasse;
 import '../fiche_groupe/preparation_seance.dart' show projectionElevesProvider;
 import 'anomalies_revue.dart';
 
@@ -74,10 +75,11 @@ class RevueGroupePage extends ConsumerWidget {
         ? t.enseignant.revue.titre
         : t.enseignant.revue.titreClasse(classe: nom);
 
-    // Le meme retour que l'Espace Classe, en haut et au bord de debut ; le
-    // titre suit, comme le nom de la Classe dans l'Espace Classe.
+    // Le meme retour que l'Espace Classe : la fleche d'en-tete (H19-G) ; le
+    // titre suit, comme le nom de la Classe dans l'Espace Classe. Sans page
+    // d'avant (rechargement), la fiche de la Classe, dont la revue depend.
     return PageShell(
-      entete: const SortieEspaceClasse(),
+      onRetour: () => retourBureau(context, repli: Routes.groupePour(groupeId)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

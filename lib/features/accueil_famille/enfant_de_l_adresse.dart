@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/router/etat_routeur_sur.dart' show adresseRouteurSur;
+import '../../core/router/retour_bureau.dart' show sansEntreeNouvelle;
 
 /// H19-F (S1-07, S1-08 ; directeur, 18/12/2026 : « ratisser large ») :
 /// l'enfant que la famille regarde a UN seul detenteur, la memoire de la
@@ -160,7 +161,12 @@ class _EnfantDeLAdresseEtat extends ConsumerState<EnfantDeLAdresse> {
         )
         .toString();
     _ecrite = alignee;
-    unawaited(routeur.replace<void>(alignee));
+    // H19-G (famille S2-05) : ni dans le navigateur ; changer d'enfant
+    // n'ajoute aucun pas au retour (a l'Accueil, au telephone, on quitte).
+    sansEntreeNouvelle(
+      context,
+      () => unawaited(routeur.replace<void>(alignee)),
+    );
   }
 
   @override

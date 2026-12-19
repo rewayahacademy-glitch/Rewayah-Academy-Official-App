@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/navigation/retour_ferme_feuille.dart' show espaceAilleurs;
+import '../../../core/router/retour_bureau.dart' show cheminAffiche;
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_gabarit.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -41,11 +42,15 @@ Future<void> ouvrirCloche(BuildContext contexte, {String? cheminPage}) {
     // NAV-FAMILLE-ENSEIGNANT (11/12/2026) : chez le tuteur et l'enseignant,
     // tout s'empile, la page complete comprise : le retour rend la page
     // d'ou l'on a ouvert la cloche.
-    final bool familleOuEnseignant =
+    // H19-G (direction S2-8) : la direction aussi ; « Tout voir » s'empile
+    // et le retour rend la page d'ou l'on a ouvert la cloche. La page deja
+    // ouverte ne s'empile pas sur elle-meme.
+    final bool empile =
         chemin.startsWith('${Routes.tuteurAccueil}/') ||
-        chemin.startsWith('/enseignant/');
-    if (familleOuEnseignant ||
-        (chemin != cheminPage && chemin.startsWith('${Routes.admin}/'))) {
+        chemin.startsWith('/enseignant/') ||
+        chemin.startsWith('${Routes.admin}/');
+    final String ici = cheminAffiche(routeur);
+    if (empile && chemin != ici) {
       unawaited(routeur.push<void>(chemin));
     } else {
       routeur.go(chemin);

@@ -39,6 +39,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -225,14 +226,9 @@ class _TravailPraxisPageEtat extends ConsumerState<TravailPraxisPage> {
       titre: tr.titre,
       // Le retour ramene d'ou l'on vient (la file, filtres gardes) ; sans
       // pile (lien ouvert directement, rechargement), la file.
-      onRetour: () {
-        final GoRouter routeur = GoRouter.of(context);
-        if (routeur.canPop()) {
-          routeur.pop();
-        } else {
-          routeur.go(Routes.adminPersonnesCandidatures);
-        }
-      },
+      // H19-G (direction S2-1, S2-13) : par le retour commun.
+      onRetour: () =>
+          retourBureau(context, repli: Routes.adminPersonnesCandidatures),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

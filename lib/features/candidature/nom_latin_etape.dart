@@ -19,13 +19,13 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/candidature/nom_latin.dart';
 import '../../core/candidature/port_nom_latin.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -175,7 +175,7 @@ class _NomLatinEtapeState extends ConsumerState<NomLatinEtape> {
     final String origine = widget.etat.nomComplet.trim();
     return PageShell(
       titre: r.titre,
-      onRetour: () => GoRouter.of(context).go(Routes.attente),
+      onRetour: () => retourBureau(context, repli: Routes.attente),
       actions: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

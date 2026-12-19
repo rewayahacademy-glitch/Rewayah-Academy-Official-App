@@ -26,6 +26,7 @@ import 'package:flutter/services.dart';
 
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
+import '../navigation/retour_ferme_feuille.dart' show EchapRecule;
 import '../theme/app_color_pair.dart';
 import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
@@ -382,6 +383,8 @@ class _EtatAvisFlottant extends State<AvisFlottant> {
       return false;
     }
     _fermeParEchap = true;
+    // H19-G : l'avis a pris cet appui ; la page dessous ne recule pas.
+    EchapRecule.prendre(evenement);
     widget.onFermer();
     return true;
   }

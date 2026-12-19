@@ -27,6 +27,7 @@ import '../../core/dossier/service_dossier.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -67,7 +68,7 @@ class _CandidaturePageState extends ConsumerState<CandidaturePage> {
     _versLePortail = true;
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (mounted) {
-        context.go(Routes.attente);
+        sansEntreeNouvelle(context, () => context.go(Routes.attente));
       }
     });
   }
@@ -204,7 +205,9 @@ class _ParcoursState extends ConsumerState<_Parcours> {
     super.dispose();
   }
 
-  void _sortir() => GoRouter.of(context).go(Routes.attente);
+  /// H19-G (enseignant S2-1) : recule d'un pas ; sans page d'avant, le
+  /// portail, a la place du formulaire.
+  void _sortir() => retourBureau(context, repli: Routes.attente);
 
   void _continuer() {
     final ManqueReponse? manque = _c.manque(_c.courante);
@@ -399,12 +402,12 @@ class _LectureSeule extends ConsumerWidget {
         final AppPalette palette = AppPalette.of(context);
         return PageShell(
           titre: r.titre,
-          onRetour: () => GoRouter.of(context).go(Routes.attente),
+          onRetour: () => retourBureau(context, repli: Routes.attente),
           actions: ActionPrincipale(
             key: const ValueKey<String>('lecture-retour'),
             libelle: r.retourDossier,
             niveau: NiveauAction.tertiaire,
-            onPress: () => GoRouter.of(context).go(Routes.attente),
+            onPress: () => retourBureau(context, repli: Routes.attente),
           ),
           child: Align(
             alignment: AlignmentDirectional.topCenter,

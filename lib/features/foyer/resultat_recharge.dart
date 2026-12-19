@@ -72,6 +72,7 @@ class ResultatRechargePage extends ConsumerWidget {
     required this.onRevenir,
     required this.onReprendre,
     super.key,
+    this.libelleRevenir,
   });
 
   /// La commande suivie (`?commande=`) ; vide : aucune commande a suivre.
@@ -79,6 +80,11 @@ class ResultatRechargePage extends ConsumerWidget {
 
   /// Revenir aux paiements du foyer (soldes).
   final VoidCallback onRevenir;
+
+  /// H19-G (famille S2-08) : le mot du retour quand il ne mene pas aux
+  /// soldes (« Retour a l'accueil », « Retour aux demandes ») : il nomme la
+  /// page d'ou la recharge est partie. Nul : « Retour aux soldes ».
+  final String? libelleRevenir;
 
   /// Revenir a la recharge avec la meme selection : les profils et le
   /// montant de chacun, tels que la commande les rend. La recharge est une
@@ -138,7 +144,8 @@ class ResultatRechargePage extends ConsumerWidget {
         nature: NatureEtat.aucunResultat,
         titre: t.adulte.recharge.resultat.videTitre,
         phrase: t.adulte.recharge.resultat.videPhrase,
-        libelleAction: t.adulte.recharge.resultat.retourSoldes,
+        libelleAction:
+            libelleRevenir ?? t.adulte.recharge.resultat.retourSoldes,
         onAction: onRevenir,
       );
     } else if (ref.watch(formulairePaiementProvider(commandeId))
@@ -162,7 +169,8 @@ class ResultatRechargePage extends ConsumerWidget {
           titre: t.adulte.recharge.resultat.indisponibleTitre,
           phrase: t.adulte.recharge.resultat.indisponiblePhrase,
           dependance: erreur.dependance,
-          libelleAction: t.adulte.recharge.resultat.retourSoldes,
+          libelleAction:
+              libelleRevenir ?? t.adulte.recharge.resultat.retourSoldes,
           onAction: onRevenir,
         );
       } else if (erreur != null && horsLigne) {
@@ -196,7 +204,10 @@ class ResultatRechargePage extends ConsumerWidget {
       onPopInvokedWithResult: (bool fait, Object? _) {
         if (!fait) onRevenir();
       },
-      child: PageShell(actionsCoquille: false, child: _Colonne(child: corps)),
+      child: _LibelleRevenir(
+        libelle: libelleRevenir,
+        child: PageShell(actionsCoquille: false, child: _Colonne(child: corps)),
+      ),
     );
   }
 }
@@ -308,7 +319,7 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
             onRevenir: widget.onRevenir,
             titre: r.formulaireTitre,
             phrase: r.formulairePhrase,
-            libelleRetour: r.formulaireSansPayer,
+            libelleRetour: _LibelleRevenir.de(context, r.formulaireSansPayer),
             rassurance: t.payUx.rassurance,
             libellePayer: t.payUx.payer,
             libelleOuCarte: t.payUx.ouCarte,
@@ -324,7 +335,7 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
           alignment: AlignmentDirectional.centerEnd,
           child: LienFleche(
             key: ResultatRechargePage.sansPayerKey,
-            libelle: r.formulaireSansPayer,
+            libelle: _LibelleRevenir.de(context, r.formulaireSansPayer),
             onPress: widget.onRevenir,
           ),
         ),
@@ -490,7 +501,7 @@ class _ContenuResultat extends ConsumerWidget {
         switch (etat) {
           EtatPaiement.termine => (
             cle: ResultatRechargePage.revenirKey,
-            libelle: r.retourSoldes,
+            libelle: _LibelleRevenir.de(context, r.retourSoldes),
             geste: onRevenir,
           ),
           // La selection n'est jamais perdue (guide §5.4).
@@ -515,7 +526,10 @@ class _ContenuResultat extends ConsumerWidget {
           // deux fois).
           _ => (
             cle: ResultatRechargePage.revenirKey,
-            libelle: t.adulte.recharge.resultat.retourSoldes,
+            libelle: _LibelleRevenir.de(
+              context,
+              t.adulte.recharge.resultat.retourSoldes,
+            ),
             geste: onRevenir,
           ),
         };
@@ -531,7 +545,10 @@ class _ContenuResultat extends ConsumerWidget {
           EtatPaiement.annule ||
           EtatPaiement.perime => (
             cle: ResultatRechargePage.revenirKey,
-            libelle: t.adulte.recharge.resultat.retourSoldes,
+            libelle: _LibelleRevenir.de(
+              context,
+              t.adulte.recharge.resultat.retourSoldes,
+            ),
             geste: onRevenir,
           ),
           _ => null,
@@ -678,7 +695,10 @@ class _ContenuResultat extends ConsumerWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: LienFleche(
               key: ResultatRechargePage.revenirKey,
-              libelle: t.adulte.recharge.resultat.retourSoldes,
+              libelle: _LibelleRevenir.de(
+                context,
+                t.adulte.recharge.resultat.retourSoldes,
+              ),
               onPress: onRevenir,
             ),
           ),
@@ -775,4 +795,21 @@ class _ReprendrePaiementState extends ConsumerState<_ReprendrePaiement> {
       ],
     );
   }
+}
+
+/// H19-G (famille S2-08) : le mot du retour du resultat, pose une fois par la
+/// page ([ResultatRechargePage.libelleRevenir]) et lu par chacun de ses
+/// boutons de retour.
+class _LibelleRevenir extends InheritedWidget {
+  const _LibelleRevenir({required this.libelle, required super.child});
+
+  final String? libelle;
+
+  /// Le mot du retour, ou [parDefaut] (les soldes).
+  static String de(BuildContext context, String parDefaut) =>
+      context.dependOnInheritedWidgetOfExactType<_LibelleRevenir>()?.libelle ??
+      parDefaut;
+
+  @override
+  bool updateShouldNotify(_LibelleRevenir ancien) => ancien.libelle != libelle;
 }

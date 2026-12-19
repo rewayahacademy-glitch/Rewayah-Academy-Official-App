@@ -7,9 +7,9 @@
 // **Fichier gele apres CPT-F** (`20_comptable/02_DECOUPAGE.md`, liste A).
 
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 
 import '../i18n/strings.g.dart';
+import '../router/retour_bureau.dart';
 import '../router/routes.dart';
 
 /// Les trois onglets de la destination Paiements, dans l'ordre d'affichage :
@@ -82,11 +82,7 @@ int indexOngletTresorerie(String chemin) {
 /// Le retour d'une page de niveau 2 du Comptable : la page du dessous quand
 /// la pile en a une, sinon [parent] (adresse tapee directement, ou arrivee
 /// par un lien d'Aujourd'hui).
-void retourComptable(BuildContext context, String parent) {
-  final GoRouter routeur = GoRouter.of(context);
-  if (routeur.canPop()) {
-    routeur.pop();
-  } else {
-    routeur.go(parent);
-  }
-}
+///
+/// H19-G : par le retour commun (la page fermee ne se rouvre pas).
+void retourComptable(BuildContext context, String parent) =>
+    retourBureau(context, repli: parent);

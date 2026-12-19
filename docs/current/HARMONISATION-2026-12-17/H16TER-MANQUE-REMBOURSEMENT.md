@@ -4,7 +4,7 @@ Lot confié par le pilote le 19/12/2026 (règle 8 de `CLAUDE.md` : décision du 
 de H16-BIS (`H16BIS-REPRISE.md`, §0 troisième point et §5) et de la règle Q11 du directeur du 18/12
 (`DIRECTEUR-2026-12-18-MATIN.md`). Interrompu par erreur puis repris le même jour sur ordre du directeur.
 
-Branche `claude/h16ter-manque-remboursement` (partie de `main` après #1040, puis `main` après #1042 fusionné dedans).
+Branche `claude/h16ter-manque-remboursement` (partie de `main` après #1040 ; `main` après #1042, H27-BIS, puis après #1041, H19-G, fusionnés dedans).
 Migration `supabase/migrations/20261221200000_h16ter_manque_remboursement.sql`. Scénario
 `supabase/tests/scenarios_h16ter_manque_remboursement.sql`. Captures `docs/current/captures/E2E/H16TER/`.
 
@@ -137,7 +137,8 @@ Contrainte `tresorerie_a_reprendre_raison_check`, `md5(pg_get_constraintdef)` : 
   tests Flutter sur la même machine, avait un échec : le cas « K-mesure » de `scenarios_cy_s1.sql`, qui exige que la
   vitrine réponde en moins d'une seconde et la direction en moins de deux (mesure de temps, machine chargée) ; ce
   scénario ne touche à rien de ce lot, il passe seul (14 cas verts sur 14) et dans le rejeu complet relancé seul.
-  Avant la fusion de H27-BIS : 287 scénarios, 0 échec.
+  Avant la fusion de H27-BIS : 287 scénarios, 0 échec. La fusion suivante de `main` (#1041, H19-G) ne touche aucun
+  fichier de `supabase/` : ce rejeu reste celui de la base de la branche poussée.
 - **Scénarios de la CI modifiés** :
   - `scenarios_h16bis_reprise.sql`, section 6.4 : « la reprise groupée ferme les deux lignes » comptait toutes les
     lignes `remboursement` ouvertes ; elle compte maintenant celles qui ne sont pas des sommes à remettre
@@ -149,7 +150,8 @@ Contrainte `tresorerie_a_reprendre_raison_check`, `md5(pg_get_constraintdef)` : 
 - **Flutter** : `dart analyze --fatal-infos` propre ; `test/features/admin_finance/h16ter_somme_a_remettre_test.dart`
   (11 tests) vert ; `test/features/admin_finance`, `test/features/finance_recette`, `test/features/comptable`,
   `test/capture/h13_contestation_capture_test.dart` et `test/core/reseau/etat_sans_donnees_test.dart` ensemble :
-  847 réussis, 780 sautés (captures sans `CAPTURE_DIR`), 0 échec ; `verifier_jetons`, `verifier_conversations`,
+  847 réussis, 780 sautés (captures sans `CAPTURE_DIR`), 0 échec ; après la fusion de H19-G, les mêmes plus les cinq
+  tests de H19-G (retour, historique, origines, parcours) : 887 réussis, 780 sautés, 0 échec ; `verifier_jetons`, `verifier_conversations`,
   `trier_libelles_sources --verifier` : sans remarque ; `verifier_revue` avec les règles de la CI : aucune violation ;
   `dart run slang` stable. `verifier_branchement` refusait le fichier nouveau `somme_a_remettre.dart` une fois suivi
   par git (règle corriger-pas-recreer) : sa ligne est inscrite dans `tool/nouveaux_fichiers_autorises.txt`, avec sa

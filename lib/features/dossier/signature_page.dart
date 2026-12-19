@@ -14,6 +14,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/profil/service_acceptations.dart';
 import '../../core/recrutement/port_signature_contrat.dart';
 import '../../core/router/etat_routeur_sur.dart';
+import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
@@ -267,8 +268,13 @@ class _PageASignerState extends ConsumerState<_PageASigner> {
           // Rien : voir ci-dessus.
         }
       }
+      // H19-G (enseignant S2-1) : a la place de la page signee ; le retour du
+      // navigateur ne la rouvre pas.
       if (mounted) {
-        GoRouter.of(context).go(Routes.attente);
+        sansEntreeNouvelle(
+          context,
+          () => GoRouter.of(context).go(Routes.attente),
+        );
       }
     } on Object catch (e) {
       if (mounted) {
@@ -294,7 +300,7 @@ class _PageASignerState extends ConsumerState<_PageASigner> {
 
     return PageShell(
       titre: widget.titre,
-      onRetour: () => GoRouter.of(context).go(Routes.attente),
+      onRetour: () => retourBureau(context, repli: Routes.attente),
       actions: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

@@ -327,6 +327,22 @@ abstract final class Routes {
   /// La valeur de `?depuis=` d'une recharge ouverte depuis le Compte.
   static const String origineCompte = 'compte';
 
+  /// H19-G (famille S2-08) : [adresse] avec la page d'ou l'on part
+  /// (`retour=`), quand elle est connue. La recharge et son resultat y
+  /// ramenent, meme apres le passage chez le prestataire de paiement.
+  static String avecRetour(String adresse, String? retour) {
+    if (retour == null || retour.isEmpty) return adresse;
+    final Uri u = Uri.parse(adresse);
+    return u
+        .replace(
+          queryParameters: <String, String>{
+            ...u.queryParameters,
+            'retour': retour,
+          },
+        )
+        .toString();
+  }
+
   /// La recharge reprise apres un echec (FI-8, guide §5.4 : « ne pas perdre
   /// la selection ») : les profils coches et le montant de chacun
   /// (`?profils=a,b&montants=a:1000:USD,b:4000:USD`). Le montant n'est
@@ -1044,13 +1060,26 @@ abstract final class Routes {
   /// dossier (son filtre et son tri) : le dossier sait alors dans quelle file
   /// il se trouve et peut passer au suivant. Sans elle (un dossier ouvert
   /// depuis un message), l'adresse reste celle d'avant.
+  ///
+  /// H19-G (S3-1, contrat de navigation §6) : [depuisEnseignants], le dossier
+  /// est ouvert depuis la liste des enseignants (`depuis=enseignants`) : apres
+  /// un rechargement, son parent est cette liste, pas Candidatures. Sans file
+  /// de candidatures : le dossier ne propose ni precedent ni suivant.
   static String adminPersonnesCandidaturePour(
     String reference, {
     Map<String, String>? fileDeLaListe,
+    bool depuisEnseignants = false,
   }) {
     final String chemin =
         '$adminPersonnesCandidatures/${Uri.encodeComponent(reference)}';
-    if (fileDeLaListe == null) return chemin;
+    if (fileDeLaListe == null) {
+      return depuisEnseignants
+          ? Uri(
+              path: chemin,
+              queryParameters: <String, String>{'depuis': origineEnseignants},
+            ).toString()
+          : chemin;
+    }
     return Uri(
       path: chemin,
       queryParameters: <String, String>{...fileDeLaListe, 'depuis': 'liste'},
@@ -1081,6 +1110,10 @@ abstract final class Routes {
   /// gestes), sous Personnes.
   static const String adminPersonnesEnseignants =
       '/admin/personnes/enseignants';
+
+  /// H19-G (S3-1) : la valeur de `depuis` d'un dossier ouvert depuis la liste
+  /// des enseignants.
+  static const String origineEnseignants = 'enseignants';
 
   static const String adminPersonnesDossiers = '/admin/personnes/dossiers';
 
