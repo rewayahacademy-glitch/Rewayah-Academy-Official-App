@@ -1,7 +1,7 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 6 h (heure de votre téléphone). Les
+servent aux agents, pas à vous. Mise à jour : 19 décembre 2026, vers 6 h 25 (heure de votre téléphone). Les
 heures écrites plus bas avant ce soir sont celles de Paris, deux heures de moins que votre téléphone.
 
 ---
@@ -22,8 +22,10 @@ Rien de ceci n'est « fini » tant que vous ne l'avez pas vu marcher vous-même.
   avez écrit la raison, elle se lit dans l'application, jamais sur l'écran verrouillé du téléphone.
 - **Rien à essayer facilement** : il faudrait deux téléphones et un remplaçant qui accepte puis ne vient pas. Je le
   surveille dans les séances réelles.
-- **En préparation** : la raison de l'annulation dans le courriel aussi ; et un enseignant qui a coupé les alertes de
-  remplacement dans ses réglages ne les recevra plus par courriel non plus (aujourd'hui, personne ne les a coupées).
+- **Fait à 6 h 20** : le courriel « séance annulée » dit aussi pourquoi ; une raison longue que vous avez écrite est
+  coupée après quelques lignes, avec « Lire la suite ». Et un enseignant qui a coupé les alertes de remplacement dans
+  ses réglages ne les reçoit plus par courriel non plus (aujourd'hui, personne ne les a coupées). Les alertes qui le
+  concernent lui-même (« la séance vous est confiée ») lui arrivent toujours.
 
 ### Cette nuit, à 4 h 45 (heure de votre téléphone) : l'argent des enseignants
 

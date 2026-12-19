@@ -307,6 +307,82 @@ export function avec(phrase: string, suite: string): string {
   return suite ? `${phrase} ${suite}` : phrase
 }
 
+/// H27-BIS (19/12/2026) : pourquoi une seance est annulee, dans le courriel. Le serveur pose le motif sur la
+/// notification (`motif_annulation_code`, `motif_annulation`, `private.notifier_classe`, migration 20261221000000) et
+/// le courriel le recoit avec elle. Les phrases des codes sont celles de l'application (`etat.motifs`,
+/// lib/core/seance_annulee/motif_annulation.dart) ; le texte libre de la direction est cite tel quel.
+export interface MotsMotifAnnulation {
+  /// `acces_suspendu`, a l'enseignant (portee `classe`).
+  accesSuspenduEnseignant: string
+  /// `acces_suspendu`, a la famille et a l'eleve adulte (un mineur ne recoit jamais de courriel).
+  accesSuspenduFamille: string
+  aucunEleve: string
+  classeFermee: string
+  /// La classe est fermee, et la direction a ecrit pourquoi (`motif` : son texte, deja isole et coupe).
+  classeFermeeAvec: (motif: string) => string
+  /// Un texte libre, sans code (`motif` : le texte, deja isole et coupe).
+  libre: (motif: string) => string
+  /// Regle 7 de CLAUDE.md : le texte est coupe ; la phrase, puis le lien qui ouvre l'application.
+  suite: string
+  lireLaSuite: string
+}
+
+/// Regle 7 (directeur, 18/12/2026 : « écrire une portion et proposer un lien pour lire le reste ») : au-dela de ce
+/// nombre de lettres, le texte de la direction est coupe et « Lire la suite » ouvre l'application.
+export const MOTIF_ANNULATION_MAX = 160
+
+/// La page des notifications de la personne, selon la portee posee par le serveur : la notification y porte le
+/// motif entier (`raisonSeanceAnnuleeDepuis`, lib/features/notifications/contenu_notification.dart).
+const NOTIFICATIONS_DE: Record<string, string> = {
+  soi: '/eleve/notifications',
+  foyer: '/tuteur/notifications',
+  classe: '/enseignant/notifications',
+}
+
+/// Le texte coupe a `max` lettres, au dernier espace s'il n'est pas trop loin, suivi de « … ».
+export function couperTexte(t: string, max: number): { texte: string; coupe: boolean } {
+  const lettres = Array.from(t)
+  if (lettres.length <= max) return { texte: t, coupe: false }
+  let debut = lettres.slice(0, max).join('')
+  const espace = debut.lastIndexOf(' ')
+  if (espace >= debut.length / 2) debut = debut.slice(0, espace)
+  return { texte: `${debut.replace(/[\s,;:.!?-]+$/u, '')}…`, coupe: true }
+}
+
+/// Le courriel `seance_annulee` complete de sa raison, juste sous sa phrase ; tel quel quand la notification ne porte
+/// aucun motif (notification d'avant H27, aucun motif ecrit). Un texte libre est isole (U+2068 ... U+2069 : il peut
+/// etre dans une autre ecriture que la phrase, comme dans l'application) ; long, il est coupe et suivi de « Lire la
+/// suite ».
+export function avecMotifAnnulation(
+  c: Omit<Contenu, 'raison'>, d: Donnees, m: MotsMotifAnnulation, repli: string,
+): Omit<Contenu, 'raison'> {
+  const code = d.motif_annulation_code
+  const brut = typeof d.motif_annulation === 'string' ? d.motif_annulation.replace(/\s+/gu, ' ').trim() : ''
+  const libre = brut === '' ? null : couperTexte(brut, MOTIF_ANNULATION_MAX)
+  const cite = libre ? `\u2068${libre.texte}\u2069` : null
+  let phrase: string | null = null
+  let lu = false
+  if (code === 'acces_suspendu') {
+    phrase = d.portee === 'classe' ? m.accesSuspenduEnseignant : m.accesSuspenduFamille
+  } else if (code === 'aucun_eleve') {
+    phrase = m.aucunEleve
+  } else if (code === 'classe_fermee') {
+    phrase = cite ? m.classeFermeeAvec(cite) : m.classeFermee
+    lu = cite !== null
+  } else if (cite) {
+    phrase = m.libre(cite)
+    lu = true
+  }
+  if (phrase === null) return c
+  const blocs: Bloc[] = [{ type: 'texte', texte: phrase }]
+  if (lu && libre?.coupe) {
+    const page = typeof d.portee === 'string' ? NOTIFICATIONS_DE[d.portee] : undefined
+    blocs.push({ type: 'lien', texte: m.suite, libelle: m.lireLaSuite, href: page ? `${APP}/#${page}` : lienApp(d, repli) })
+  }
+  c.blocs.splice(2, 0, ...blocs)
+  return c
+}
+
 /// H19-D (S1-3, 18/12/2026) : « Accepter et placer ». La direction accepte la demande et place des eleves dans le
 /// meme geste ; le serveur complete le courriel d'acceptation (`private.h19d_admission_placee`) : `places` (pour
 /// chaque eleve place : `prenom`, absent pour le titulaire, `soi`, `classe`, `enseignant`, `prochaine_local`,
