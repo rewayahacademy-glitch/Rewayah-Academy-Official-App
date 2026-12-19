@@ -48556,8 +48556,8 @@ class Traductions$enseignant$journee$absence$fr {
 	/// fr: 'Aucun élève ne peut entrer dans cette séance : votre absence sera enregistrée, sans recherche de remplaçant. Si rien ne change, la séance sera annulée à son heure, sans report.'
 	String get ouvrirContexteSansEleve => 'Aucun élève ne peut entrer dans cette séance : votre absence sera enregistrée, sans recherche de remplaçant. Si rien ne change, la séance sera annulée à son heure, sans report.';
 
-	/// fr: 'La suite de votre absence n'a pas pu être lue, peut-être à cause de la connexion : réessayez pour la lire avant de signaler votre absence.'
-	String get ouvrirContexteEchec => 'La suite de votre absence n\'a pas pu être lue, peut-être à cause de la connexion : réessayez pour la lire avant de signaler votre absence.';
+	/// fr: 'La suite de votre absence n'a pas pu être lue : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez pour la lire avant de signaler votre absence.'
+	String get ouvrirContexteEchec => 'La suite de votre absence n\'a pas pu être lue : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez pour la lire avant de signaler votre absence.';
 
 	/// fr: 'Vous ne pourrez pas assurer cette séance ?'
 	String get titre => 'Vous ne pourrez pas assurer cette séance ?';
@@ -84678,7 +84678,7 @@ extension on Traductions {
 			'enseignant.journee.absence.ouvrir' => 'Signaler mon absence à cette séance',
 			'enseignant.journee.absence.ouvrirContexte' => 'Un remplaçant sera recherché pour vos élèves.',
 			'enseignant.journee.absence.ouvrirContexteSansEleve' => 'Aucun élève ne peut entrer dans cette séance : votre absence sera enregistrée, sans recherche de remplaçant. Si rien ne change, la séance sera annulée à son heure, sans report.',
-			'enseignant.journee.absence.ouvrirContexteEchec' => 'La suite de votre absence n\'a pas pu être lue, peut-être à cause de la connexion : réessayez pour la lire avant de signaler votre absence.',
+			'enseignant.journee.absence.ouvrirContexteEchec' => 'La suite de votre absence n\'a pas pu être lue : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez pour la lire avant de signaler votre absence.',
 			'enseignant.journee.absence.titre' => 'Vous ne pourrez pas assurer cette séance ?',
 			'enseignant.journee.absence.cleDate' => 'Date',
 			'enseignant.journee.absence.notice' => 'Votre affectation à la classe reste inchangée.',

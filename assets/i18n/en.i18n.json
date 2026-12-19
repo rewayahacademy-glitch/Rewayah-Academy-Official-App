@@ -11688,7 +11688,7 @@
         "ouvrir": "Report my absence from this session",
         "ouvrirContexte": "A replacement will be sought for your students.",
         "ouvrirContexteSansEleve": "No student can enter this session: your absence will be recorded, without looking for a replacement. If nothing changes, the session will be cancelled at its time, without postponement.",
-        "ouvrirContexteEchec": "What follows your absence could not be read, perhaps because of the connection: try again to read it before reporting your absence.",
+        "ouvrirContexteEchec": "What follows your absence could not be read: your request may not have reached Rewayah. Try again to read it before reporting your absence.",
         "titre": "You will not be able to take this session?",
         "cleDate": "Date",
         "notice": "Your assignment to the class stays unchanged.",

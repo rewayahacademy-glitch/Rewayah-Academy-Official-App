@@ -23439,7 +23439,7 @@ class _Traductions$enseignant$journee$absence$en extends Traductions$enseignant$
 	@override String get ouvrir => 'Report my absence from this session';
 	@override String get ouvrirContexte => 'A replacement will be sought for your students.';
 	@override String get ouvrirContexteSansEleve => 'No student can enter this session: your absence will be recorded, without looking for a replacement. If nothing changes, the session will be cancelled at its time, without postponement.';
-	@override String get ouvrirContexteEchec => 'What follows your absence could not be read, perhaps because of the connection: try again to read it before reporting your absence.';
+	@override String get ouvrirContexteEchec => 'What follows your absence could not be read: your request may not have reached Rewayah. Try again to read it before reporting your absence.';
 	@override String get titre => 'You will not be able to take this session?';
 	@override String get cleDate => 'Date';
 	@override String get notice => 'Your assignment to the class stays unchanged.';
@@ -47489,7 +47489,7 @@ extension on TraductionsEn {
 			'enseignant.journee.absence.ouvrir' => 'Report my absence from this session',
 			'enseignant.journee.absence.ouvrirContexte' => 'A replacement will be sought for your students.',
 			'enseignant.journee.absence.ouvrirContexteSansEleve' => 'No student can enter this session: your absence will be recorded, without looking for a replacement. If nothing changes, the session will be cancelled at its time, without postponement.',
-			'enseignant.journee.absence.ouvrirContexteEchec' => 'What follows your absence could not be read, perhaps because of the connection: try again to read it before reporting your absence.',
+			'enseignant.journee.absence.ouvrirContexteEchec' => 'What follows your absence could not be read: your request may not have reached Rewayah. Try again to read it before reporting your absence.',
 			'enseignant.journee.absence.titre' => 'You will not be able to take this session?',
 			'enseignant.journee.absence.cleDate' => 'Date',
 			'enseignant.journee.absence.notice' => 'Your assignment to the class stays unchanged.',

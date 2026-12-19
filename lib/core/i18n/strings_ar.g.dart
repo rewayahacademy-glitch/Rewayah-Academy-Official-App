@@ -18598,7 +18598,7 @@ class _Traductions$enseignant$journee$absence$ar extends Traductions$enseignant$
 	@override String get ouvrir => 'الإبلاغ عن غيابي في هذه الحصة';
 	@override String get ouvrirContexte => 'سيُبحث عن بديل لطلابك.';
 	@override String get ouvrirContexteSansEleve => 'لا يستطيع أي طالب دخول هذه الحصة: سيُسجَّل غيابك دون البحث عن بديل. إن لم يتغير شيء فستُلغى الحصة في موعدها دون تأجيل.';
-	@override String get ouvrirContexteEchec => 'تعذّرت قراءة ما يترتّب على غيابك، ربما بسبب الاتصال: أعد المحاولة لقراءته قبل الإبلاغ عن غيابك.';
+	@override String get ouvrirContexteEchec => 'تعذّرت قراءة ما يترتّب على غيابك: ربما لم يصل الطلب إلى Rewayah. أعد المحاولة لقراءته قبل الإبلاغ عن غيابك.';
 	@override String get titre => 'لن تستطيع تولي هذه الحصة؟';
 	@override String get cleDate => 'التاريخ';
 	@override String get notice => 'يبقى إسنادك إلى الفصل كما هو.';
@@ -41114,7 +41114,7 @@ extension on TraductionsAr {
 			'enseignant.journee.absence.ouvrir' => 'الإبلاغ عن غيابي في هذه الحصة',
 			'enseignant.journee.absence.ouvrirContexte' => 'سيُبحث عن بديل لطلابك.',
 			'enseignant.journee.absence.ouvrirContexteSansEleve' => 'لا يستطيع أي طالب دخول هذه الحصة: سيُسجَّل غيابك دون البحث عن بديل. إن لم يتغير شيء فستُلغى الحصة في موعدها دون تأجيل.',
-			'enseignant.journee.absence.ouvrirContexteEchec' => 'تعذّرت قراءة ما يترتّب على غيابك، ربما بسبب الاتصال: أعد المحاولة لقراءته قبل الإبلاغ عن غيابك.',
+			'enseignant.journee.absence.ouvrirContexteEchec' => 'تعذّرت قراءة ما يترتّب على غيابك: ربما لم يصل الطلب إلى Rewayah. أعد المحاولة لقراءته قبل الإبلاغ عن غيابك.',
 			'enseignant.journee.absence.titre' => 'لن تستطيع تولي هذه الحصة؟',
 			'enseignant.journee.absence.cleDate' => 'التاريخ',
 			'enseignant.journee.absence.notice' => 'يبقى إسنادك إلى الفصل كما هو.',
