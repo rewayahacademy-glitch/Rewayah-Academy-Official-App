@@ -133,7 +133,7 @@ const MODELES: Record<string, Fabrique> = {
     'An introduction request has been received. It is waiting for you in the app.',
     'Open the request', '/tuteur/demandes'),
   classe_validee: (d) => avis(d, 'Your class is ready', 'Your class is ready',
-    'The class matching your request is ready. A teacher still has to be assigned to it; you will be notified.',
+    'The class matching your request is ready. You will be notified at each next step.',
     'View the class', '/tuteur/demandes'),
   // SUIVI-ATTENTE (12/11/2026) : courriel de l'enseignant a l'affectation.
   enseignant_affecte: (d) => {
@@ -351,7 +351,7 @@ const MODELES: Record<string, Fabrique> = {
     if (d.premier === true) {
       const jours = typeof d.remboursement_jours === 'number' && d.remboursement_jours > 0 ? `${d.remboursement_jours} days` : 'days'
       return avis(d, 'Last step: pay to reserve the place', 'Last step: pay',
-        `Your classes are ready. Only the teacher assignment remains. We receive many fake accounts, spam and scams, and we cannot hire a teacher for an account that came out of curiosity. Paying before the first lesson shows us that you are serious. You can cancel within ${jours} of your first payment: we refund what was not attended.`,
+        `Your classes are ready. We receive many fake accounts, spam and scams, and we cannot hire a teacher for an account that came out of curiosity. Paying before the first lesson shows us that you are serious. You can cancel within ${jours} of your first payment: we refund what was not attended.`,
         'Pay', '/tuteur/foyer/recharge')
     }
     const j = typeof d.jours_avant === 'number' ? d.jours_avant : null

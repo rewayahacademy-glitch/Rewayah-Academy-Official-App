@@ -3495,7 +3495,7 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String pauseRepondueRefuseeAdulte({required Object mois}) => 'لم يُقبل توقفك لمدة شهر في ⁨${mois}⁩. السبب في التطبيق.';
 	@override String get demandeRecue => 'تم استلام طلب موعد جديد.';
 	@override String get demandePresentation => 'تم استلام طلب عرض قياسي.';
-	@override String get classeValidee => 'الفصل جاهز وينتظر معلمه.';
+	@override String get classeValidee => 'الفصل جاهز.';
 	@override String get enseignantAffecte => 'تم تعيين معلم للفصل.';
 	@override String get demandeClose => 'أُغلق طلب الموعد.';
 	@override String get remplacementPropose => 'عُرضت عليك حصة بديلة.';
@@ -39243,7 +39243,7 @@ extension on TraductionsAr {
 			'notifications.evenements.pauseRepondueRefuseeAdulte' => ({required Object mois}) => 'لم يُقبل توقفك لمدة شهر في ⁨${mois}⁩. السبب في التطبيق.',
 			'notifications.evenements.demandeRecue' => 'تم استلام طلب موعد جديد.',
 			'notifications.evenements.demandePresentation' => 'تم استلام طلب عرض قياسي.',
-			'notifications.evenements.classeValidee' => 'الفصل جاهز وينتظر معلمه.',
+			'notifications.evenements.classeValidee' => 'الفصل جاهز.',
 			'notifications.evenements.enseignantAffecte' => 'تم تعيين معلم للفصل.',
 			'notifications.evenements.demandeClose' => 'أُغلق طلب الموعد.',
 			'notifications.evenements.remplacementPropose' => 'عُرضت عليك حصة بديلة.',
