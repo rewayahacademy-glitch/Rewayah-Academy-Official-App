@@ -23,7 +23,7 @@ const POSES: { nom: string; e: NomExpression; main?: Main; geste?: number; bague
   { nom: "Neutre", e: "neutre" },
 ];
 
-export const ApercuUstadh: React.FC = () => {
+const Planche: React.FC<{ femme?: boolean }> = ({ femme }) => {
   const t = useCurrentFrame() / 30 + 0.3;
   const L = 360, H = 480;
   return (
@@ -33,7 +33,7 @@ export const ApercuUstadh: React.FC = () => {
         return (
           <div key={p.nom} style={{ position: "absolute", left: cx, top: cy, width: L, height: H, overflow: "hidden", borderRight: "1px solid #2A2540", borderBottom: "1px solid #2A2540" }}>
             <div style={{ position: "absolute", left: 0, top: 0, width: L, height: H, transform: `translate(${-cx}px, ${-cy}px)` }}>
-              <Ustadh x={cx + 170} y={cy + H + 40} taille={430} temps={t} tenue="blanc" expression={p.e} main={p.main} geste={p.geste ?? 0}
+              <Ustadh x={cx + 170} y={cy + H + 40} taille={430} temps={t} tenue={femme ? "lilas" : "blanc"} femme={femme} face={femme && i % 2 === 0 ? 1 : 0} expression={p.e} main={p.main} geste={p.geste ?? 0}
                 cible={p.baguette ? { x: cx + 340, y: cy + 60 } : undefined} doigt={p.baguette ? 1 : 0} />
             </div>
             <div style={{ position: "absolute", left: 18, top: 16, fontFamily: P.texte, fontWeight: 700, fontSize: 24, color: C.lilasPale }}>{p.nom}</div>
@@ -43,3 +43,7 @@ export const ApercuUstadh: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+export const ApercuUstadh: React.FC = () => <Planche />;
+/** Sayyida, l'enseignante : une case sur deux de face. */
+export const ApercuSayyida: React.FC = () => <Planche femme />;

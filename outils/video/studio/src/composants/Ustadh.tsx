@@ -39,7 +39,21 @@ const BARBE_LISERE = "#5A3E31";
 const TENUES = {
   violet: { base: "#3A1F63", ombre: "#2A1548", lumiere: "#55338A", broderie: rgba(C.lilas, 0.5), contour: "transparent" },
   blanc: { base: "#EEEAF4", ombre: "#C9C0D8", lumiere: "#FFFFFF", broderie: C.violet, contour: rgba(C.lilas, 0.55) },
+  /** L'abaya lilas de Sayyida, sur fond sombre. */
+  lilas: { base: "#D9C8FB", ombre: "#A88BE6", lumiere: "#F1E9FF", broderie: C.violet, contour: rgba(C.lilas, 0.55) },
 };
+/** Le khimar de Sayyida : violet profond, il couvre les cheveux, les oreilles et le cou (« femmes voilées, tenue pudique »). */
+const KHIMAR = "#4A2490";
+const KHIMAR_BORD = "#6A3FC0";
+const KhimarArriere: React.FC<{ d: string }> = ({ d }) => <path d={d} fill={KHIMAR} stroke={rgba(C.lilas, 0.45)} strokeWidth={5} />;
+const KhimarAvant: React.FC<{ d: string }> = ({ d }) => (
+  <g>
+    <path d={d} fill={KHIMAR} />
+    <path d={d} fill="none" stroke={KHIMAR_BORD} strokeWidth={5} strokeLinejoin="round" />
+  </g>
+);
+const KH_ARRIERE = "M300 96 C 200 96, 150 180, 160 300 C 166 400, 150 470, 104 566 C 180 610, 420 616, 526 566 C 474 484, 462 420, 466 320 C 470 170, 400 96, 300 96 Z";
+const KH_AVANT = "M194 266 C 194 152, 268 110, 330 112 C 402 114, 448 168, 448 254 C 432 214, 400 184, 330 182 C 266 182, 222 214, 194 266 Z";
 export type Tenue = keyof typeof TENUES;
 
 /** Le réglage d'un visage : chaque valeur se mélange avec une autre, pour passer d'une expression à l'autre. */
@@ -90,6 +104,8 @@ type Props = {
   /** 0 de trois quarts … 1 de face, les yeux dans la caméra (directeur, 20/12/2026 : « il regarde ailleurs au lieu de
    * faire face à la caméra »). Entre les deux, les deux têtes se fondent : on le voit se tourner vers nous. */
   face?: number;
+  /** Sayyida : l'enseignante (khimar, sans barbe ni calotte ni lunettes) ; à utiliser avec `tenue="lilas"`. */
+  femme?: boolean;
 };
 /** Le bras, en unités du dessin (600 × 760), aux proportions normales ; puis le poing et la baguette. */
 const HAUT_BRAS = 240, AVANT_BRAS = 210, MAIN = 70, BAGUETTE = 720;
@@ -133,8 +149,10 @@ const m = (d: number) => CX + d;
 const VISAGE_FACE = `M${m(-112)} 272 C ${m(-112)} 192, ${m(-62)} 150, ${CX} 150 C ${m(62)} 150, ${m(112)} 192, ${m(112)} 272 C ${m(114)} 332, ${m(108)} 384, ${m(94)} 424 C ${m(76)} 460, ${m(40)} 480, ${CX} 482 C ${m(-40)} 480, ${m(-76)} 460, ${m(-94)} 424 C ${m(-108)} 384, ${m(-114)} 332, ${m(-112)} 272 Z`;
 const BARBE_FACE = `M${m(-114)} 352 C ${m(-106)} 438, ${m(-60)} 494, ${CX} 498 C ${m(60)} 494, ${m(106)} 438, ${m(114)} 352 C ${m(96)} 382, ${m(72)} 396, ${m(52)} 398 C ${m(30)} 418, ${m(-30)} 418, ${m(-52)} 398 C ${m(-72)} 396, ${m(-96)} 382, ${m(-114)} 352 Z`;
 
-const TeteFace: React.FC<{ v: Visage; tete: number; dy: number; regard: number; paupiere: number; machoire: number; tenue: Tenue; id: string; opacite: number }> = ({
-  v, tete, dy, regard, paupiere, machoire, tenue, id, opacite,
+const KHF_ARRIERE = `M${CX} 92 C ${m(-110)} 92, ${m(-150)} 190, ${m(-146)} 300 C ${m(-144)} 420, ${m(-170)} 500, ${m(-214)} 584 C ${m(-100)} 624, ${m(100)} 624, ${m(214)} 584 C ${m(170)} 500, ${m(144)} 420, ${m(146)} 300 C ${m(150)} 190, ${m(110)} 92, ${CX} 92 Z`;
+const KHF_AVANT = `M${m(-126)} 270 C ${m(-126)} 160, ${m(-60)} 110, ${CX} 110 C ${m(60)} 110, ${m(126)} 160, ${m(126)} 270 C ${m(102)} 214, ${m(58)} 184, ${CX} 184 C ${m(-58)} 184, ${m(-102)} 214, ${m(-126)} 270 Z`;
+const TeteFace: React.FC<{ v: Visage; tete: number; dy: number; regard: number; paupiere: number; machoire: number; tenue: Tenue; id: string; opacite: number; femme?: boolean }> = ({
+  v, tete, dy, regard, paupiere, machoire, tenue, id, opacite, femme,
 }) => {
   const leve = v.sourcils * 26;
   const ouvYeux = v.yeux * paupiere * (1 - v.rieurs * 0.32);
@@ -157,8 +175,12 @@ const TeteFace: React.FC<{ v: Visage; tete: number; dy: number; regard: number; 
   );
   return (
     <g opacity={opacite} transform={`rotate(${tete * 0.7} ${CX} 430) translate(0 ${dy})`}>
-      <ellipse cx={m(-114)} cy={322} rx={16} ry={32} fill={PEAU_OMBRE} />
-      <ellipse cx={m(114)} cy={322} rx={16} ry={32} fill={PEAU} />
+      {femme ? <KhimarArriere d={KHF_ARRIERE} /> : (
+        <>
+          <ellipse cx={m(-114)} cy={322} rx={16} ry={32} fill={PEAU_OMBRE} />
+          <ellipse cx={m(114)} cy={322} rx={16} ry={32} fill={PEAU} />
+        </>
+      )}
       <path d={VISAGE_FACE} fill="url(#u-peau)" stroke={tenue === "blanc" ? rgba(C.lilas, 0.35) : "none"} strokeWidth={4} />
       {v.rieurs > 0.05 && (
         <g opacity={v.rieurs}>
@@ -166,7 +188,7 @@ const TeteFace: React.FC<{ v: Visage; tete: number; dy: number; regard: number; 
         </g>
       )}
       <clipPath id={`u-vf-${id}`}><path d={VISAGE_FACE} /></clipPath>
-      <g clipPath={`url(#u-vf-${id})`}>
+      <g clipPath={`url(#u-vf-${id})`} opacity={femme ? 0 : 1}>
         <g transform={`translate(0 ${ouvre * 4})`}>
           <path d={BARBE_FACE} fill="none" stroke={BARBE_LISERE} strokeWidth={16} strokeLinejoin="round" opacity={0.55} />
           <path d={BARBE_FACE} fill={BARBE_CHAUDE} />
@@ -184,14 +206,14 @@ const TeteFace: React.FC<{ v: Visage; tete: number; dy: number; regard: number; 
       )}
       <path d={levre} fill="none" stroke="#8E4A4C" strokeWidth={4} strokeLinejoin="round" />
       {/* La moustache, en deux moitiés. */}
-      <path d={`M${CX} ${384 - v.courbe * 2} C ${m(-16)} 374, ${m(-44)} 374, ${m(-58)} ${392 - v.courbe * 4} C ${m(-40)} 398, ${m(-16)} 396, ${CX} 392 C ${m(16)} 396, ${m(40)} 398, ${m(58)} ${392 - v.courbe * 4} C ${m(44)} 374, ${m(16)} 374, ${CX} ${384 - v.courbe * 2} Z`} fill={BARBE} />
+      <path opacity={femme ? 0 : 1} d={`M${CX} ${384 - v.courbe * 2} C ${m(-16)} 374, ${m(-44)} 374, ${m(-58)} ${392 - v.courbe * 4} C ${m(-40)} 398, ${m(-16)} 396, ${CX} 392 C ${m(16)} 396, ${m(40)} 398, ${m(58)} ${392 - v.courbe * 4} C ${m(44)} 374, ${m(16)} 374, ${CX} ${384 - v.courbe * 2} Z`} fill={BARBE} />
       {/* Le nez. */}
       <path d={`M${m(-6)} 300 C ${m(-8)} 326, ${m(-14)} 344, ${m(-20)} 354 C ${m(-12)} 364, ${m(12)} 364, ${m(20)} 354`} stroke={PEAU_OMBRE} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <ellipse cx={m(10)} cy={340} rx={8} ry={14} fill={PEAU_LUMIERE} opacity={0.5} />
       {/* Les sourcils. */}
-      <path d={`M${m(-74)} 250 C ${m(-60)} 238, ${m(-38)} 236, ${m(-20)} 244`} stroke={BARBE} strokeWidth={11} strokeLinecap="round" fill="none"
+      <path d={`M${m(-74)} 250 C ${m(-60)} 238, ${m(-38)} 236, ${m(-20)} 244`} stroke={BARBE} strokeWidth={femme ? 7 : 11} strokeLinecap="round" fill="none"
         transform={`translate(0 ${-leve - v.arriere * 10}) rotate(${-v.inquiet * 12} ${m(-46)} 244)`} />
-      <path d={`M${m(20)} 244 C ${m(38)} 236, ${m(60)} 238, ${m(74)} 250`} stroke={BARBE} strokeWidth={11} strokeLinecap="round" fill="none"
+      <path d={`M${m(20)} 244 C ${m(38)} 236, ${m(60)} 238, ${m(74)} 250`} stroke={BARBE} strokeWidth={femme ? 7 : 11} strokeLinecap="round" fill="none"
         transform={`translate(0 ${-leve + v.arriere * 10}) rotate(${v.inquiet * 12} ${m(46)} 244)`} />
       {/* Les yeux, dans la caméra ; l'œil droit peut faire un clin d'œil. */}
       {oeil(m(-46), ouvYeux)}
@@ -201,16 +223,18 @@ const TeteFace: React.FC<{ v: Visage; tete: number; dy: number; regard: number; 
         <path key={sg} d={`M${m(sg * 46 - 20)} ${274 - pli} C ${m(sg * 46 - 8)} ${266 - pli * 1.2}, ${m(sg * 46 + 8)} ${266 - pli * 1.2}, ${m(sg * 46 + 20)} ${274 - pli}`}
           stroke={PEAU_OMBRE} strokeWidth={3.5} strokeLinecap="round" fill="none" />
       )))}
+      {femme && [-1, 1].map((sg) => <path key={sg} d={`M${m(sg * 62)} ${278} l ${sg * 10} -8`} stroke={BARBE} strokeWidth={4} strokeLinecap="round" />)}
       {/* Les lunettes fines. */}
-      <g fill="none" stroke="#4A4458" strokeWidth={4}>
+      <g fill="none" stroke="#4A4458" strokeWidth={4} opacity={femme ? 0 : 1}>
         <rect x={m(-80)} y={260} width={66} height={46} rx={20} />
         <rect x={m(14)} y={260} width={66} height={46} rx={20} />
         <path d={`M${m(-14)} 278 C ${m(-6)} 272, ${m(6)} 272, ${m(14)} 278`} />
         <path d={`M${m(-80)} 276 L ${m(-110)} 284 M${m(80)} 276 L ${m(110)} 284`} />
       </g>
-      <rect x={m(30)} y={264} width={22} height={8} rx={4} fill={rgba(C.blanc, 0.45)} />
+      {!femme && <rect x={m(30)} y={264} width={22} height={8} rx={4} fill={rgba(C.blanc, 0.45)} />}
+      {femme && <KhimarAvant d={KHF_AVANT} />}
       {/* La calotte. */}
-      <g transform="translate(0 -26)">
+      <g transform="translate(0 -26)" opacity={femme ? 0 : 1}>
         <path d={`M${m(-116)} 252 C ${m(-116)} 168, ${m(-62)} 120, ${CX} 120 C ${m(62)} 120, ${m(116)} 168, ${m(116)} 252 C ${m(60)} 228, ${m(-60)} 228, ${m(-116)} 252 Z`} fill={CALOTTE} />
         <path d={`M${m(-116)} 252 C ${m(-60)} 228, ${m(60)} 228, ${m(116)} 252 L ${m(116)} 236 C ${m(60)} 212, ${m(-60)} 212, ${m(-116)} 236 Z`} fill={CALOTTE_OMBRE} />
         <path d={`M${m(-110)} 244 C ${m(-56)} 222, ${m(56)} 222, ${m(110)} 244`} stroke={rgba(C.violet, 0.55)} strokeWidth={4} strokeDasharray="2 10" strokeLinecap="round" fill="none" />
@@ -223,7 +247,7 @@ const TeteFace: React.FC<{ v: Visage; tete: number; dy: number; regard: number; 
 
 export const Ustadh: React.FC<Props> = ({
   x, y, taille, temps, parle = 0, geste = 0, regard = 0, sens = 1, penche = 0, cible, doigt = 0,
-  expression = "neutre", main = "presente", tenue = "violet", face = 0,
+  expression = "neutre", main = "presente", tenue = "violet", face = 0, femme = false,
 }) => {
   const fa = lisse(borne(face));
   const T = TENUES[tenue];
@@ -371,12 +395,16 @@ export const Ustadh: React.FC<Props> = ({
       {/* La tête. */}
       {fa > 0.01 && (
         <TeteFace v={v} tete={tete} dy={souffle * 0.4 + epaules * 0.5 + secousse} regard={regard} paupiere={paupiere} machoire={machoire}
-          tenue={tenue} id={`${Math.round(x)}-${Math.round(y)}`} opacite={fa} />
+          tenue={tenue} id={`${Math.round(x)}-${Math.round(y)}`} opacite={fa} femme={femme} />
       )}
       {fa < 0.99 && (
       <g opacity={1 - fa} transform={`rotate(${tete} 305 420) translate(0 ${souffle * 0.4 + epaules * 0.5 + secousse})`}>
-        <ellipse cx={206} cy={318} rx={22} ry={36} fill={PEAU_OMBRE} />
-        <ellipse cx={210} cy={318} rx={11} ry={22} fill={PEAU} opacity={0.6} />
+        {femme ? <KhimarArriere d={KH_ARRIERE} /> : (
+          <>
+            <ellipse cx={206} cy={318} rx={22} ry={36} fill={PEAU_OMBRE} />
+            <ellipse cx={210} cy={318} rx={11} ry={22} fill={PEAU} opacity={0.6} />
+          </>
+        )}
         <path d={VISAGE}
           fill="url(#u-peau)" stroke={tenue === "blanc" ? rgba(C.lilas, 0.35) : "none"} strokeWidth={4} />
         <path d="M396 300 C 404 318, 418 336, 432 348 C 422 352, 410 350, 402 344 Z" fill={PEAU_OMBRE} opacity={0.4} />
@@ -390,7 +418,7 @@ export const Ustadh: React.FC<Props> = ({
             (directeur, 20/12/2026 : « que la barbe soit cohérente et bien assortie à la peau du visage car actuellement ça
             déborde ») ; un liseré mi-peau mi-barbe adoucit sa limite sur la joue. */}
         <clipPath id={`u-v-${Math.round(x)}-${Math.round(y)}`}><path d={VISAGE} /></clipPath>
-        <g clipPath={`url(#u-v-${Math.round(x)}-${Math.round(y)})`}>
+        <g clipPath={`url(#u-v-${Math.round(x)}-${Math.round(y)})`} opacity={femme ? 0 : 1}>
           <g transform={`translate(0 ${ouvre * 4})`}>
             <path d={BARBE_FORME} fill="none" stroke={BARBE_LISERE} strokeWidth={16} strokeLinejoin="round" opacity={0.55} />
             <path d={BARBE_FORME} fill={BARBE_CHAUDE} />
@@ -412,12 +440,12 @@ export const Ustadh: React.FC<Props> = ({
           <path d={`M${gR + 2} ${coin - 4} q 8 4 6 14`} stroke={PEAU_OMBRE} strokeWidth={3.5} strokeLinecap="round" fill="none" opacity={v.courbe * 0.8} />
         )}
         {/* La moustache. */}
-        <path d={`M346 ${380 - v.courbe * 3} C 362 370, 392 368, 418 ${378 - v.courbe * 3} C 404 388, 376 390, 356 388 C 350 386, 348 384, 346 ${380 - v.courbe * 3} Z`} fill={BARBE} />
+        <path opacity={femme ? 0 : 1} d={`M346 ${380 - v.courbe * 3} C 362 370, 392 368, 418 ${378 - v.courbe * 3} C 404 388, 376 390, 356 388 C 350 386, 348 384, 346 ${380 - v.courbe * 3} Z`} fill={BARBE} />
         {/* Le nez. */}
         <path d="M404 296 C 412 316, 422 332, 432 344 C 434 352, 428 356, 418 354" stroke={PEAU_OMBRE} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         {/* Les sourcils. */}
-        <path d="M300 250 C 318 238, 346 236, 368 244" stroke={BARBE} strokeWidth={11} strokeLinecap="round" fill="none" transform={sourcilAvant} />
-        <path d="M394 246 C 404 242, 414 242, 424 248" stroke={BARBE} strokeWidth={9} strokeLinecap="round" fill="none" transform={sourcilArriere} />
+        <path d="M300 250 C 318 238, 346 236, 368 244" stroke={BARBE} strokeWidth={femme ? 7 : 11} strokeLinecap="round" fill="none" transform={sourcilAvant} />
+        <path d="M394 246 C 404 242, 414 242, 424 248" stroke={BARBE} strokeWidth={femme ? 6 : 9} strokeLinecap="round" fill="none" transform={sourcilArriere} />
         {/* Les yeux, avec un reflet ; l'œil de devant peut faire un clin d'œil. */}
         <g transform={`translate(${regard * 4} 0)`}>
           <g transform={`translate(0 ${280 * (1 - avantOuv)}) scale(1 ${Math.max(0.02, avantOuv)})`}>
@@ -433,16 +461,18 @@ export const Ustadh: React.FC<Props> = ({
           </g>
           {v.clin <= 0.5 && <path d={`M320 ${272 - pli} C 332 ${264 - pli * 1.2}, 348 ${264 - pli * 1.2}, 358 ${272 - pli}`} stroke={PEAU_OMBRE} strokeWidth={3.5} strokeLinecap="round" fill="none" />}
         </g>
+        {femme && <path d="M318 276 l -10 -8 M426 276 l 8 -7" stroke={BARBE} strokeWidth={4} strokeLinecap="round" />}
         {/* Les lunettes fines. */}
-        <g fill="none" stroke="#4A4458" strokeWidth={4}>
+        <g fill="none" stroke="#4A4458" strokeWidth={4} opacity={femme ? 0 : 1}>
           <rect x={308} y={258} width={64} height={46} rx={20} />
           <rect x={392} y={258} width={42} height={46} rx={18} />
           <path d="M372 276 C 380 270, 386 270, 392 276" />
           <path d="M308 274 L 226 286" />
         </g>
-        <rect x={312} y={262} width={22} height={8} rx={4} fill={rgba(C.blanc, 0.45)} />
+        {!femme && <rect x={312} y={262} width={22} height={8} rx={4} fill={rgba(C.blanc, 0.45)} />}
+        {femme && <KhimarAvant d={KH_AVANT} />}
         {/* La calotte blanche, sa bordure brodée ; portée haut, pour que le front et les sourcils restent visibles. */}
-        <g transform="translate(0 -26)">
+        <g transform="translate(0 -26)" opacity={femme ? 0 : 1}>
         <path d="M206 250 C 206 168, 260 120, 318 120 C 380 120, 428 164, 430 242 C 372 222, 262 224, 206 250 Z" fill={CALOTTE} />
         <path d="M206 250 C 262 224, 372 222, 430 242 L 430 226 C 372 206, 262 208, 206 234 Z" fill={CALOTTE_OMBRE} />
         <path d="M210 242 C 264 218, 370 216, 428 234" stroke={rgba(C.violet, 0.55)} strokeWidth={4} strokeDasharray="2 10" strokeLinecap="round" fill="none" />

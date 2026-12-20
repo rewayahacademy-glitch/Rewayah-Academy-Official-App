@@ -11,7 +11,7 @@ import { ApercuEtalonnage, ApercuIcones, ApercuPlan, ApercuPraxis, ApercuSousTit
 import { DUREE_FIN, Fin } from "./composants/Fin";
 import { DUREE_GABARIT, Gabarit, SceneTelephone } from "./Gabarit";
 import { FORMAT } from "./marque/jetons";
-import { ApercuUstadh } from "./composants/ApercuUstadh";
+import { ApercuSayyida, ApercuUstadh } from "./composants/ApercuUstadh";
 import { DUREE_LA_SELLE, LaSelle } from "./pubs/LaSelle";
 import { DUREE_LA_TABLE, LaTable } from "./pubs/LaTable";
 import { CommentSInscrire, DUREE_COMMENT_S_INSCRIRE } from "./pubs/CommentSInscrire";
@@ -38,6 +38,7 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="ApercuTelephoneAccueil" component={ApercuTelephoneAccueil} durationInFrames={90} {...format} />
       <Composition id="ApercuSceneTelephone" component={SceneTelephone} durationInFrames={138} {...format} />
       <Composition id="ApercuUstadh" component={ApercuUstadh} durationInFrames={120} {...format} />
+      <Composition id="ApercuSayyida" component={ApercuSayyida} durationInFrames={120} {...format} />
       <Composition id="ApercuPraxis" component={ApercuPraxis} durationInFrames={180} {...format} />
       <Composition id="ApercuIcones" component={ApercuIcones} durationInFrames={1} {...format} />
       <Composition id="ApercuFin" component={Fin} durationInFrames={DUREE_FIN * FORMAT.ips} {...format} />

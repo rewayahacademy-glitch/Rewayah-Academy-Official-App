@@ -308,7 +308,9 @@ export const Video: React.FC<{
   mention: (id: string) => string; sons?: (m: Moteur) => React.ReactNode; avant?: (t: number) => React.ReactNode;
   /** Un plan qui dure plusieurs lignes : son identifiant, et la dernière ligne qu'il couvre. */
   etend?: Record<string, string>;
-}> = ({ m, serie, plans, poses, cams, mention, sons, avant, etend = {} }) => {
+  /** La présentatrice Sayyida au lieu de Sayyid (V04, V07, V10). */
+  sayyida?: boolean;
+}> = ({ m, serie, plans, poses, cams, mention, sons, avant, etend = {}, sayyida = false }) => {
   const t = useCurrentFrame() / FORMAT.ips;
   const montre = (id: string) => t > m.debutPlan(id) - 0.3 && t < m.finPlan(etend[id] ?? id) + 0.35;
   const u = poseA(m, poses, t);
@@ -327,7 +329,7 @@ export const Video: React.FC<{
         })}
       </div>
       <Ustadh x={u.x} y={u.y} taille={u.taille} temps={t} parle={m.parle(t)} sens={u.sens} penche={u.penche} regard={u.regard} cible={u.cible} doigt={u.doigt}
-        expression={u.visage} main={u.main} geste={u.geste} tenue="blanc" face={u.face} />
+        expression={u.visage} main={u.main} geste={u.geste} tenue={sayyida ? "lilas" : "blanc"} femme={sayyida} face={u.face} />
       <SousTitre t={t} m={m} />
       <FinSerie t={t} a={finA} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 232, textAlign: "center" }}>
