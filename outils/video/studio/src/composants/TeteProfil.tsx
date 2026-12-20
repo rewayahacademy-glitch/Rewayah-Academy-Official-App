@@ -12,6 +12,8 @@ import { C, rgba } from "../marque/jetons";
 export const LIEUX = {
   /** Le milieu de la gorge (ح, ع). */
   gorge: { x: 287, y: 450 },
+  /** Le fond de la gorge, le plus bas, près du larynx (ء, ه). */
+  fond: { x: 288, y: 530 },
   /** Le fond de la langue contre le palais mou, près de la luette (ق). */
   luette: { x: 316, y: 352 },
   /** La pointe de la langue derrière les dents du haut. */
