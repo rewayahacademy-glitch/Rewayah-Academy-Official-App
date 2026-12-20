@@ -71,7 +71,7 @@ const finScene = (sc: Scene) => {
 const DUREE_ENTREE = 0.6;
 const PAS = 0.07;
 /** Sortie rapide puis douce (cubique), la seule courbe de la vidéo. */
-const courbe = (v: number) => 1 - Math.pow(1 - borne(v), 3);
+export const courbe = (v: number) => 1 - Math.pow(1 - borne(v), 3);
 /** Entrée d'un élément à l'instant `a` (rang `i` dans sa cascade), sortie à `fin`. */
 const apparition = (t: number, a: number, i = 0, fin = Infinity) => {
   const e = courbe((t - a - i * PAS) / DUREE_ENTREE);
@@ -85,7 +85,7 @@ const MARGE = 80;
 const ZONE_PHRASE = { haut: 300, bas: 580 };
 const ZONE_ECRAN = { haut: 620, bas: 1240 };
 
-const carte: React.CSSProperties = {
+export const carte: React.CSSProperties = {
   position: "absolute",
   left: MARGE,
   width: W - 2 * MARGE,
@@ -93,8 +93,8 @@ const carte: React.CSSProperties = {
   borderRadius: 36,
   boxShadow: `0 1px 0 ${rgba(C.filet, 1)}, 0 30px 80px ${rgba(C.lavisTexte, 0.12)}, 0 8px 24px ${rgba(C.lavisTexte, 0.06)}`,
 };
-const libelle: React.CSSProperties = { fontFamily: P.texte, fontSize: 26, fontWeight: 600, color: C.doux, letterSpacing: 0.4 };
-const valeur: React.CSSProperties = { fontFamily: P.titre, fontSize: 40, fontWeight: 600, color: C.encre, letterSpacing: -0.6 };
+export const libelle: React.CSSProperties = { fontFamily: P.texte, fontSize: 26, fontWeight: 600, color: C.doux, letterSpacing: 0.4 };
+export const valeur: React.CSSProperties = { fontFamily: P.titre, fontSize: 40, fontWeight: 600, color: C.encre, letterSpacing: -0.6 };
 
 // ---------- La phrase à l'écran : la même que la voix, mot par mot ----------
 const Phrase: React.FC<{ t: number }> = ({ t }) => {
@@ -130,7 +130,7 @@ const ENFANTS = [
   { initiale: "M", nom: "Mariam", classe: "An-Nour", enseignant: "Sayyida Khadija", teinte: "#E6D8FD" },
   { initiale: "Y", nom: "Youssouf", classe: "Ar-Rayyan", enseignant: "Sayyid Amadou", teinte: "#B79BF0" },
 ];
-const Avatar: React.FC<{ lettre: string; teinte: string; taille: number; anneau?: number }> = ({ lettre, teinte, taille, anneau = 0 }) => (
+export const Avatar: React.FC<{ lettre: string; teinte: string; taille: number; anneau?: number }> = ({ lettre, teinte, taille, anneau = 0 }) => (
   <div style={{ position: "relative", width: taille, height: taille }}>
     <div style={{ position: "absolute", inset: -10, borderRadius: 999, border: `5px solid ${C.violet}`, opacity: anneau, transform: `scale(${0.9 + 0.1 * anneau})` }} />
     <div style={{ width: taille, height: taille, borderRadius: 999, backgroundColor: teinte, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: P.titre, fontWeight: 600, fontSize: taille * 0.42, color: C.lavisTexte }}>{lettre}</div>
@@ -289,7 +289,7 @@ const BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّ
 const QURAYSH = ["لِإِيلَٰفِ قُرَيْشٍ", "إِۦلَٰفِهِمْ رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ", "فَلْيَعْبُدُوا۟ رَبَّ هَٰذَا ٱلْبَيْتِ", "ٱلَّذِىٓ أَطْعَمَهُم مِّن جُوعٍ وَءَامَنَهُم مِّنْ خَوْفٍۭ"];
 const CHIFFRES = ["١", "٢", "٣", "٤"];
 
-const PageMushaf: React.FC<{ echelle: number; v: number }> = ({ echelle, v }) => (
+export const PageMushaf: React.FC<{ echelle: number; v: number }> = ({ echelle, v }) => (
   <div style={{ position: "absolute", inset: 0, backgroundColor: "#FFFFFF", opacity: v, display: "flex", flexDirection: "column", alignItems: "center", padding: `${28 * echelle}px ${22 * echelle}px`, boxSizing: "border-box", gap: 14 * echelle }}>
     <div style={{ width: "100%", padding: `${8 * echelle}px 0`, borderRadius: 10 * echelle, backgroundColor: C.lilasPale, boxShadow: `inset 0 0 0 ${2 * echelle}px ${C.lavande}`, textAlign: "center", fontFamily: P.arabe, fontSize: 30 * echelle, color: C.lavisTexte, direction: "rtl" }}>سُورَةُ قُرَيْشٍ</div>
     <div style={{ fontFamily: P.arabe, fontSize: 30 * echelle, color: C.encre, direction: "rtl" }}>{BASMALA}</div>

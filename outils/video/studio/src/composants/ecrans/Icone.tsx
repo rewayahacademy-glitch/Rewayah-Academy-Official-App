@@ -31,6 +31,7 @@ export const ICONES = {
   coche: 0xe184,
   chemin: 0xe39c,
   signet: 0xe0fa,
+  loupe: 0xe30c,
   oeil: 0xe220,
 } as const;
 
