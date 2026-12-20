@@ -101,7 +101,7 @@ de l'image, là où les applications posent leurs boutons.
   - est-ce qu'on comprend sans le son ?
   - est-ce que la voix vous plaît ?
 - **Décider :**
-  - est-ce qu'on garde la phrase « près de chez vous » ? Elle dit pourquoi l'école en ligne aide, mais une famille
+  - est-ce qu'on garde la phrase « près de chez vous » ? Elle dit pourquoi l'académie en ligne aide, mais une famille
     pourrait l'entendre comme « nous sommes près de chez vous ».
   - la lettre aux candidats : corriger « plus de 2 000 » et « plus de 50 nationalités », ou me dire d'où ils viennent.
 - **Ce qui n'est pas fait :**

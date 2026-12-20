@@ -159,14 +159,16 @@ const pastille: React.CSSProperties = { fontFamily: P.texte, fontWeight: 600, fo
 // ---------- L'ustadh : une pose par plan, ses expressions au fil des mots, ce qu'il montre ----------
 type Pt = { x: number; y: number };
 type Pose = {
-  x: number; y: number; taille: number; sens: 1 | -1; penche?: number; regard?: number;
+  x: number; y: number; taille: number; sens: 1 | -1; penche?: number; regard?: number; face?: number;
   visages: [string | 0, NomExpression][]; main?: Main; geste?: [string | 0, number][]; montre?: [string, Pt, number?][];
 };
 const ADRESSE: Pt = { x: 600, y: 470 };
 const BOUTON_INSCRIRE: Pt = { x: 840, y: 760 };
 const FRANCAIS: Pt = { x: 300, y: 560 };
 const POSES: Record<string, Pose> = {
-  a1: { x: 560, y: 2470, taille: 1950, sens: 1, regard: 0.2, visages: [[0, "interroge"], ["Et vous", "complice"]] },
+  // L'accroche : de face, les yeux dans la caméra dès la première image (directeur, 20/12/2026 : « l'accroche actuelle est
+  // trop timide. Il regarde ailleurs au lieu de faire face à la caméra »).
+  a1: { x: 540, y: 2430, taille: 1950, sens: 1, face: 1, visages: [[0, "interroge"], ["Et vous", "complice"]] },
   a2: { x: 540, y: 2080, taille: 1080, sens: 1, visages: [[0, "etonne"], ["bonne heure", "surpris"], ["pas simple", "gene"]], main: "haussement", geste: [[0, 0], ["pas simple", 1]] },
   a3: { x: 250, y: 2060, taille: 900, sens: 1, regard: 0.4, visages: [[0, "enthousiaste"], ["en petite", "sourire"]], main: "salut", geste: [[0, 1]] },
   a4: { x: 870, y: 2060, taille: 920, sens: -1, visages: [[0, "sourire"]], montre: [["séances", { x: 520, y: 660 }, 0.95], ["même enseignant", { x: 230, y: 470 }, 1]] },
@@ -176,7 +178,7 @@ const POSES: Record<string, Pose> = {
   a8: { x: 870, y: 2060, taille: 920, sens: -1, visages: [[0, "neutre"], ["explications", "complice"]], montre: [["choisissez", FRANCAIS, 1]] },
   a9: { x: 220, y: 2060, taille: 900, sens: 1, visages: [[0, "sourire"]], montre: [["Rewayah", ADRESSE, 0.9], ["S'inscrire", BOUTON_INSCRIRE, 1]] },
   a10: { x: 870, y: 2060, taille: 920, sens: -1, visages: [[0, "neutre"], ["direction", "sourire"]], main: "presente", geste: [[0, 0], ["direction", 1]] },
-  a11: { x: 540, y: 2070, taille: 1020, sens: 1, visages: [[0, "sourire"], ["pour vous", "complice"]], main: "salut", geste: [[0, 1]] },
+  a11: { x: 540, y: 2140, taille: 1020, sens: 1, face: 1, visages: [[0, "sourire"], ["pour vous", "complice"]], main: "salut", geste: [[0, 1]] },
 };
 const instant = (id: string, m: string | 0) => (m === 0 ? debutPlan(id) : quand(id, m) - 0.15);
 
@@ -209,8 +211,11 @@ const poseA = (t: number) => {
     cible = { x: mix(b[1].x, a[1].x, kk), y: mix(b[1].y, a[1].y, kk) };
     doigt = courbe((t - debutPlan(id) - 0.15) / 0.4) * mix(b[2] ?? 1, a[2] ?? 1, kk) * (1 - courbe((t - finPlan(id) + 0.25) / 0.2));
   }
+  // L'accroche : il arrive d'un coup tout près, puis se penche vers nous sur « Et vous ».
+  const accroche = id === "a1" ? 1 + 0.16 * (1 - courbe(t / 0.32)) + 0.07 * courbe((t - quand("a1", "Et vous") + 0.2) / 0.3) : 1;
   return {
-    x: mix(q.x, p.x, k), y: mix(q.y, p.y, k), taille: mix(q.taille, p.taille, k), sens: k < 0.5 ? q.sens : p.sens,
+    face: mix(q.face ?? 0, p.face ?? 0, courbe((t - (debutPlan(id) - 0.15)) / 0.25)),
+    x: mix(q.x, p.x, k), y: mix(q.y, p.y, k) + (accroche - 1) * 260, taille: mix(q.taille, p.taille, k) * accroche, sens: k < 0.5 ? q.sens : p.sens,
     penche: mix(q.penche ?? 0, p.penche ?? 0, k), regard: mix(q.regard ?? 0, p.regard ?? 0, k), cible, doigt, visage, main: p.main, geste,
   };
 };
@@ -236,7 +241,7 @@ const camera = (t: number) => {
   const c = CAMS[id];
   const a = Math.max(0, debutPlan(id));
   const k = borne((t - a) / Math.max(0.5, finPlan(id) - a));
-  const coup = id === "a1" ? 1 : 1 + 0.05 * Math.max(0, 1 - (t - a) / 0.28);
+  const coup = id === "a1" ? 1 + 0.12 * (1 - courbe(t / 0.32)) : 1 + 0.05 * Math.max(0, 1 - (t - a) / 0.28);
   const v = (p?: [number, number]) => (p ? mix(p[0], p[1], k) : 0);
   return `translate(${v(c.x)}px, ${v(c.y)}px) rotate(${v(c.r)}deg) scale(${mix(c.s[0], c.s[1], k) * coup})`;
 };
@@ -356,7 +361,7 @@ const PlanA4: React.FC<{ t: number }> = ({ t }) => {
       <div style={{ display: "flex", alignItems: "center", gap: 22, marginTop: 24, padding: 16, borderRadius: 28, backgroundColor: rgba(C.lilasPale, lp), boxShadow: `inset 0 0 0 ${3 * lp}px ${rgba(C.lavande, lp)}` }}>
         <Avatar lettre="I" teinte="#CDB6FA" taille={84} />
         <div>
-          <div style={valeur}>Ustadh Ibrahima</div>
+          <div style={valeur}>Sayyid Ibrahima</div>
           <div style={{ ...libelle, marginTop: 4 }}>Toujours le même enseignant</div>
         </div>
       </div>
@@ -595,7 +600,7 @@ export const CommentSInscrire: React.FC = () => {
         })}
       </div>
       <Ustadh x={u.x} y={u.y} taille={u.taille} temps={t} parle={parle} sens={u.sens} penche={u.penche} regard={u.regard} cible={u.cible} doigt={u.doigt}
-        expression={u.visage} main={u.main} geste={u.geste} tenue="blanc" />
+        expression={u.visage} main={u.main} geste={u.geste} tenue="blanc" face={u.face} />
       <SousTitre t={t} />
       {m && (
         <div style={{ position: "absolute", left: 0, right: 0, top: 1236, textAlign: "center" }}>
@@ -604,6 +609,7 @@ export const CommentSInscrire: React.FC = () => {
       )}
       <Grain force={0.05} />
       {LIGNES.map((l) => <Son key={l.id} fichier={`inscrire3/${l.id}.wav`} a={DEBUT[l.id]} />)}
+      <Son fichier="inscrire/passage.wav" a={0} volume={0.6} />
       {IDS.slice(1).map((id) => <Son key={id} fichier="inscrire/passage.wav" a={debutPlan(id) - 0.1} volume={0.45} />)}
       <Son fichier="inscrire/frappe.wav" a={quand("a9", "Rewayah") - 0.1} duree={18 / 16} volume={0.5} />
       {appuis.map((a, i) => <Son key={`a${i}`} fichier="inscrire/appui.wav" a={a} volume={0.8} />)}

@@ -30,6 +30,11 @@ const BARBE_GRIS = "#6B6472";
 const CALOTTE = "#F7F5FA";
 const CALOTTE_OMBRE = "#DCD6E4";
 const BOUCHE = "#3A171C";
+/** Le contour du visage : la barbe ne le dépasse jamais. */
+const VISAGE = "M212 260 C 214 186, 268 150, 322 152 C 384 154, 420 198, 424 258 C 427 296, 430 322, 438 342 C 442 352, 438 360, 430 362 L 428 392 C 420 430, 380 468, 322 470 C 262 470, 218 430, 214 370 Z";
+const BARBE_FORME = "M214 344 C 220 420, 262 478, 328 484 C 388 486, 424 444, 432 384 C 418 398, 402 404, 390 402 C 374 418, 342 422, 322 414 C 298 404, 274 384, 256 350 C 244 342, 230 338, 214 344 Z";
+const BARBE_CHAUDE = "#2B2220";
+const BARBE_LISERE = "#5A3E31";
 
 const TENUES = {
   violet: { base: "#3A1F63", ombre: "#2A1548", lumiere: "#55338A", broderie: rgba(C.lilas, 0.5), contour: "transparent" },
@@ -82,6 +87,9 @@ type Props = {
   x: number; y: number; taille: number; temps: number; parle?: number; geste?: number; regard?: number;
   sens?: number; penche?: number; cible?: { x: number; y: number }; doigt?: number;
   expression?: Visage | NomExpression; main?: Main; tenue?: Tenue;
+  /** 0 de trois quarts … 1 de face, les yeux dans la caméra (directeur, 20/12/2026 : « il regarde ailleurs au lieu de
+   * faire face à la caméra »). Entre les deux, les deux têtes se fondent : on le voit se tourner vers nous. */
+  face?: number;
 };
 /** Le bras, en unités du dessin (600 × 760), aux proportions normales ; puis le poing et la baguette. */
 const HAUT_BRAS = 240, AVANT_BRAS = 210, MAIN = 70, BAGUETTE = 720;
@@ -119,10 +127,105 @@ const Poing: React.FC<{ p: P; angle: number }> = ({ p, angle }) => (
   </g>
 );
 
+/** La tête de face : le même homme (calotte, lunettes, barbe courte grisonnante), symétrique, les yeux dans la caméra. */
+const CX = 306;
+const m = (d: number) => CX + d;
+const VISAGE_FACE = `M${m(-112)} 272 C ${m(-112)} 192, ${m(-62)} 150, ${CX} 150 C ${m(62)} 150, ${m(112)} 192, ${m(112)} 272 C ${m(114)} 332, ${m(108)} 384, ${m(94)} 424 C ${m(76)} 460, ${m(40)} 480, ${CX} 482 C ${m(-40)} 480, ${m(-76)} 460, ${m(-94)} 424 C ${m(-108)} 384, ${m(-114)} 332, ${m(-112)} 272 Z`;
+const BARBE_FACE = `M${m(-114)} 352 C ${m(-106)} 438, ${m(-60)} 494, ${CX} 498 C ${m(60)} 494, ${m(106)} 438, ${m(114)} 352 C ${m(96)} 382, ${m(72)} 396, ${m(52)} 398 C ${m(30)} 418, ${m(-30)} 418, ${m(-52)} 398 C ${m(-72)} 396, ${m(-96)} 382, ${m(-114)} 352 Z`;
+
+const TeteFace: React.FC<{ v: Visage; tete: number; dy: number; regard: number; paupiere: number; machoire: number; tenue: Tenue; id: string; opacite: number }> = ({
+  v, tete, dy, regard, paupiere, machoire, tenue, id, opacite,
+}) => {
+  const leve = v.sourcils * 26;
+  const ouvYeux = v.yeux * paupiere * (1 - v.rieurs * 0.32);
+  const droitOuv = ouvYeux * (1 - v.clin);
+  const ouvre = borne(v.ouvre + machoire * 0.45);
+  const w = 40 * v.large;
+  const by = 412;
+  const coin = by - v.courbe * 10;
+  const gL = CX - w, gR = CX + w;
+  const lvr = by + 2 + ouvre * 46 + Math.max(0, v.courbe) * 8;
+  const levre = `M${gL} ${coin} Q ${CX} ${by - 2 + v.courbe * 3} ${gR} ${coin} Q ${CX} ${lvr + 6} ${gL} ${coin} Z`;
+  const pli = (v.yeux - 1) * 10;
+  const px = regard * 3;
+  const oeil = (cx: number, o: number) => (
+    <g transform={`translate(0 ${282 * (1 - o)}) scale(1 ${Math.max(0.02, o)})`}>
+      <ellipse cx={cx} cy={282} rx={19} ry={13} fill="#FBF8FF" />
+      <circle cx={cx + px} cy={282} r={9.5} fill={BARBE} />
+      <circle cx={cx + px + 4} cy={277} r={3.4} fill="#FFFFFF" />
+    </g>
+  );
+  return (
+    <g opacity={opacite} transform={`rotate(${tete * 0.7} ${CX} 430) translate(0 ${dy})`}>
+      <ellipse cx={m(-114)} cy={322} rx={16} ry={32} fill={PEAU_OMBRE} />
+      <ellipse cx={m(114)} cy={322} rx={16} ry={32} fill={PEAU} />
+      <path d={VISAGE_FACE} fill="url(#u-peau)" stroke={tenue === "blanc" ? rgba(C.lilas, 0.35) : "none"} strokeWidth={4} />
+      {v.rieurs > 0.05 && (
+        <g opacity={v.rieurs}>
+          {[-1, 1].map((sg) => <ellipse key={sg} cx={m(sg * 58)} cy={338} rx={22} ry={9} fill={PEAU_LUMIERE} opacity={0.5} />)}
+        </g>
+      )}
+      <clipPath id={`u-vf-${id}`}><path d={VISAGE_FACE} /></clipPath>
+      <g clipPath={`url(#u-vf-${id})`}>
+        <g transform={`translate(0 ${ouvre * 4})`}>
+          <path d={BARBE_FACE} fill="none" stroke={BARBE_LISERE} strokeWidth={16} strokeLinejoin="round" opacity={0.55} />
+          <path d={BARBE_FACE} fill={BARBE_CHAUDE} />
+          <path d={`M${m(-34)} 474 C ${m(-12)} 486, ${m(12)} 486, ${m(34)} 474`} stroke={BARBE_GRIS} strokeWidth={4} strokeLinecap="round" fill="none" opacity={0.6} />
+          <path d={`M${m(-92)} 420 C ${m(-80)} 444, ${m(-64)} 458, ${m(-46)} 466`} stroke={BARBE_GRIS} strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.45} />
+          <path d={`M${m(92)} 420 C ${m(80)} 444, ${m(64)} 458, ${m(46)} 466`} stroke={BARBE_GRIS} strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.45} />
+        </g>
+      </g>
+      <path d={levre} fill={ouvre > 0.04 ? BOUCHE : "#6A3034"} />
+      {v.dents > 0.02 && (
+        <g opacity={v.dents}>
+          <clipPath id={`u-bf-${id}`}><path d={levre} /></clipPath>
+          <rect clipPath={`url(#u-bf-${id})`} x={gL} y={coin - 14} width={gR - gL} height={18 + ouvre * 4} fill="#FBF8FF" />
+        </g>
+      )}
+      <path d={levre} fill="none" stroke="#8E4A4C" strokeWidth={4} strokeLinejoin="round" />
+      {/* La moustache, en deux moitiés. */}
+      <path d={`M${CX} ${384 - v.courbe * 2} C ${m(-16)} 374, ${m(-44)} 374, ${m(-58)} ${392 - v.courbe * 4} C ${m(-40)} 398, ${m(-16)} 396, ${CX} 392 C ${m(16)} 396, ${m(40)} 398, ${m(58)} ${392 - v.courbe * 4} C ${m(44)} 374, ${m(16)} 374, ${CX} ${384 - v.courbe * 2} Z`} fill={BARBE} />
+      {/* Le nez. */}
+      <path d={`M${m(-6)} 300 C ${m(-8)} 326, ${m(-14)} 344, ${m(-20)} 354 C ${m(-12)} 364, ${m(12)} 364, ${m(20)} 354`} stroke={PEAU_OMBRE} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <ellipse cx={m(10)} cy={340} rx={8} ry={14} fill={PEAU_LUMIERE} opacity={0.5} />
+      {/* Les sourcils. */}
+      <path d={`M${m(-74)} 250 C ${m(-60)} 238, ${m(-38)} 236, ${m(-20)} 244`} stroke={BARBE} strokeWidth={11} strokeLinecap="round" fill="none"
+        transform={`translate(0 ${-leve - v.arriere * 10}) rotate(${-v.inquiet * 12} ${m(-46)} 244)`} />
+      <path d={`M${m(20)} 244 C ${m(38)} 236, ${m(60)} 238, ${m(74)} 250`} stroke={BARBE} strokeWidth={11} strokeLinecap="round" fill="none"
+        transform={`translate(0 ${-leve + v.arriere * 10}) rotate(${v.inquiet * 12} ${m(46)} 244)`} />
+      {/* Les yeux, dans la caméra ; l'œil droit peut faire un clin d'œil. */}
+      {oeil(m(-46), ouvYeux)}
+      {oeil(m(46), droitOuv)}
+      {v.clin > 0.5 && <path d={`M${m(26)} 280 C ${m(38)} 292, ${m(56)} 292, ${m(66)} 280`} stroke={BARBE} strokeWidth={6} strokeLinecap="round" fill="none" />}
+      {[-1, 1].map((sg) => (sg > 0 && v.clin > 0.5 ? null : (
+        <path key={sg} d={`M${m(sg * 46 - 20)} ${274 - pli} C ${m(sg * 46 - 8)} ${266 - pli * 1.2}, ${m(sg * 46 + 8)} ${266 - pli * 1.2}, ${m(sg * 46 + 20)} ${274 - pli}`}
+          stroke={PEAU_OMBRE} strokeWidth={3.5} strokeLinecap="round" fill="none" />
+      )))}
+      {/* Les lunettes fines. */}
+      <g fill="none" stroke="#4A4458" strokeWidth={4}>
+        <rect x={m(-80)} y={260} width={66} height={46} rx={20} />
+        <rect x={m(14)} y={260} width={66} height={46} rx={20} />
+        <path d={`M${m(-14)} 278 C ${m(-6)} 272, ${m(6)} 272, ${m(14)} 278`} />
+        <path d={`M${m(-80)} 276 L ${m(-110)} 284 M${m(80)} 276 L ${m(110)} 284`} />
+      </g>
+      <rect x={m(30)} y={264} width={22} height={8} rx={4} fill={rgba(C.blanc, 0.45)} />
+      {/* La calotte. */}
+      <g transform="translate(0 -26)">
+        <path d={`M${m(-116)} 252 C ${m(-116)} 168, ${m(-62)} 120, ${CX} 120 C ${m(62)} 120, ${m(116)} 168, ${m(116)} 252 C ${m(60)} 228, ${m(-60)} 228, ${m(-116)} 252 Z`} fill={CALOTTE} />
+        <path d={`M${m(-116)} 252 C ${m(-60)} 228, ${m(60)} 228, ${m(116)} 252 L ${m(116)} 236 C ${m(60)} 212, ${m(-60)} 212, ${m(-116)} 236 Z`} fill={CALOTTE_OMBRE} />
+        <path d={`M${m(-110)} 244 C ${m(-56)} 222, ${m(56)} 222, ${m(110)} 244`} stroke={rgba(C.violet, 0.55)} strokeWidth={4} strokeDasharray="2 10" strokeLinecap="round" fill="none" />
+        <path d={`M${m(-80)} 172 C ${m(-50)} 136, ${m(0)} 126, ${m(40)} 132`} stroke={CALOTTE_OMBRE} strokeWidth={6} strokeLinecap="round" fill="none" opacity={0.8} />
+      </g>
+      <path d={`M${m(112)} 272 C ${m(114)} 332, ${m(108)} 384, ${m(94)} 424`} stroke={rgba(C.lilas, 0.55)} strokeWidth={4} strokeLinecap="round" fill="none" />
+    </g>
+  );
+};
+
 export const Ustadh: React.FC<Props> = ({
   x, y, taille, temps, parle = 0, geste = 0, regard = 0, sens = 1, penche = 0, cible, doigt = 0,
-  expression = "neutre", main = "presente", tenue = "violet",
+  expression = "neutre", main = "presente", tenue = "violet", face = 0,
 }) => {
+  const fa = lisse(borne(face));
   const T = TENUES[tenue];
   const v = typeof expression === "string" ? EXPRESSIONS[expression] ?? EXPRESSIONS.neutre : expression;
   const k = taille / 760;
@@ -266,10 +369,15 @@ export const Ustadh: React.FC<Props> = ({
       <path d="M262 440 L 262 522 C 284 540, 330 540, 350 520 L 346 440 Z" fill={PEAU_OMBRE} />
 
       {/* La tête. */}
-      <g transform={`rotate(${tete} 305 420) translate(0 ${souffle * 0.4 + epaules * 0.5 + secousse})`}>
+      {fa > 0.01 && (
+        <TeteFace v={v} tete={tete} dy={souffle * 0.4 + epaules * 0.5 + secousse} regard={regard} paupiere={paupiere} machoire={machoire}
+          tenue={tenue} id={`${Math.round(x)}-${Math.round(y)}`} opacite={fa} />
+      )}
+      {fa < 0.99 && (
+      <g opacity={1 - fa} transform={`rotate(${tete} 305 420) translate(0 ${souffle * 0.4 + epaules * 0.5 + secousse})`}>
         <ellipse cx={206} cy={318} rx={22} ry={36} fill={PEAU_OMBRE} />
         <ellipse cx={210} cy={318} rx={11} ry={22} fill={PEAU} opacity={0.6} />
-        <path d="M212 260 C 214 186, 268 150, 322 152 C 384 154, 420 198, 424 258 C 427 296, 430 322, 438 342 C 442 352, 438 360, 430 362 L 428 392 C 420 430, 380 468, 322 470 C 262 470, 218 430, 214 370 Z"
+        <path d={VISAGE}
           fill="url(#u-peau)" stroke={tenue === "blanc" ? rgba(C.lilas, 0.35) : "none"} strokeWidth={4} />
         <path d="M396 300 C 404 318, 418 336, 432 348 C 422 352, 410 350, 402 344 Z" fill={PEAU_OMBRE} opacity={0.4} />
         {v.rieurs > 0.05 && (
@@ -278,12 +386,18 @@ export const Ustadh: React.FC<Props> = ({
             <ellipse cx={350} cy={334} rx={22} ry={9} fill={PEAU_LUMIERE} opacity={0.5} />
           </g>
         )}
-        {/* La barbe courte, grisonnante ; elle descend quand la bouche s'ouvre. */}
-        <g transform={`translate(0 ${ouvre * 10})`}>
-          <path d="M216 340 C 220 420, 262 478, 328 484 C 388 486, 424 444, 432 384 C 418 398, 402 404, 390 402 C 374 418, 342 422, 322 414 C 298 404, 274 384, 256 350 C 244 342, 230 338, 216 340 Z" fill={BARBE} />
-          <path d="M300 470 C 322 484, 352 484, 372 470" stroke={BARBE_GRIS} strokeWidth={4} strokeLinecap="round" fill="none" opacity={0.7} />
-          <path d="M262 440 C 280 462, 296 470, 312 474" stroke={BARBE_GRIS} strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.5} />
-          <path d="M392 432 C 402 424, 412 412, 418 398" stroke={BARBE_GRIS} strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.5} />
+        {/* La barbe courte, grisonnante, d'un noir chaud accordé à la peau. Elle reste dans le contour du visage
+            (directeur, 20/12/2026 : « que la barbe soit cohérente et bien assortie à la peau du visage car actuellement ça
+            déborde ») ; un liseré mi-peau mi-barbe adoucit sa limite sur la joue. */}
+        <clipPath id={`u-v-${Math.round(x)}-${Math.round(y)}`}><path d={VISAGE} /></clipPath>
+        <g clipPath={`url(#u-v-${Math.round(x)}-${Math.round(y)})`}>
+          <g transform={`translate(0 ${ouvre * 4})`}>
+            <path d={BARBE_FORME} fill="none" stroke={BARBE_LISERE} strokeWidth={16} strokeLinejoin="round" opacity={0.55} />
+            <path d={BARBE_FORME} fill={BARBE_CHAUDE} />
+            <path d="M300 462 C 322 474, 350 474, 370 462" stroke={BARBE_GRIS} strokeWidth={4} strokeLinecap="round" fill="none" opacity={0.6} />
+            <path d="M262 432 C 280 452, 296 460, 312 464" stroke={BARBE_GRIS} strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.45} />
+            <path d="M392 428 C 402 420, 412 410, 418 398" stroke={BARBE_GRIS} strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.45} />
+          </g>
         </g>
         {/* La bouche, par-dessus la barbe : lèvres, intérieur, dents. */}
         <path d={levre} fill={ouvre > 0.04 ? BOUCHE : "#6A3034"} />
@@ -336,6 +450,7 @@ export const Ustadh: React.FC<Props> = ({
         </g>
         <path d="M424 258 C 427 296, 430 322, 438 342" stroke={rgba(C.lilas, 0.55)} strokeWidth={4} strokeLinecap="round" fill="none" />
       </g>
+      )}
 
       {mains}
       {bras}
