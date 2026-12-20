@@ -144,3 +144,7 @@ Première vidéo faite ainsi : « Que voit un parent ? » (`src/pubs/QueVoitUnPa
 | « il faut accrocher et changer d'angle […] il faut pas qu'on devine ce qui vient après » | Un plan par phrase, jamais deux plans de suite construits pareil ; le cadre bouge toujours. |
 | « Le personnage, il est figé en bas […] il faut qu'il interagisse avec le contenu » | L'ustadh change de place, de taille et de côté à chaque plan, et montre ce qui est dit. |
 | « La main ne doit pas être aussi longue, il faut que le personnage soit normal, ou lui donner un objet pour pointer avec » | Un bras aux proportions normales ; il montre et touche avec une baguette d'enseignant. |
+
+## 11. Version 4 du 20/12/2026 (soir)
+
+Mission « refonte créative », personnage toujours africain, chiffres des enseignants acceptés : tout est dans `VIDEO-INSCRIRE-V4-2026-12-20.md`.
