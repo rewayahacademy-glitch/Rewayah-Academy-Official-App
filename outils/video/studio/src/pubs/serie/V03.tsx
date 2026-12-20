@@ -83,6 +83,7 @@ const PlanD3: Plan = ({ t, m }) => {
   return (
     <>
       <Mobile style={vient(t, a, 0, fin, "droite")}>
+      <div style={{ height: 84 }} />
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Icone nom="calendrier" taille={30} couleur={C.violet} />
           <span style={libelle}>Une année</span>
@@ -160,6 +161,7 @@ const PlanD10: Plan = ({ t, m }) => {
   const tS = m.quand("d10", "trois"), tE = m.quand("d10", "Entre deux");
   return (
     <Mobile onglet={1} style={vient(t, a, 0, fin, "droite")}>
+      <div style={{ height: 84 }} />
       <div style={libelle}>Votre classe · cette semaine</div>
       <div style={{ marginTop: 22, display: "flex", flexDirection: "column", gap: 12 }}>
         {JOURS.map((j, i) => {

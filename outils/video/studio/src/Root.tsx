@@ -18,6 +18,7 @@ import { CommentSInscrire, DUREE_COMMENT_S_INSCRIRE } from "./pubs/CommentSInscr
 import { M01, V01 } from "./pubs/serie/V01";
 import { M02, V02 } from "./pubs/serie/V02";
 import { M03, V03 } from "./pubs/serie/V03";
+import { M05, V05 } from "./pubs/serie/V05";
 import { DUREE_QUE_VOIT_UN_PARENT, QueVoitUnParent } from "./pubs/QueVoitUnParent";
 import { DUREE_OU_QUE_VOUS_SOYEZ, OuQueVousSoyez } from "./pubs/OuQueVousSoyez";
 
@@ -32,6 +33,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V01" component={V01} durationInFrames={M01.images} {...format} />
     <Composition id="V02" component={V02} durationInFrames={M02.images} {...format} />
     <Composition id="V03" component={V03} durationInFrames={M03.images} {...format} />
+    <Composition id="V05" component={V05} durationInFrames={M05.images} {...format} />
     <Composition id="QueVoitUnParent" component={QueVoitUnParent} durationInFrames={DUREE_QUE_VOIT_UN_PARENT} {...format} />
     <Composition id="LaTable" component={LaTable} durationInFrames={DUREE_LA_TABLE} {...format} />
     <Folder name="Apercus">
