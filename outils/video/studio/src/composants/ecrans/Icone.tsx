@@ -30,7 +30,7 @@ export const ICONES = {
   calendrier: 0xe10a,
   coche: 0xe184,
   chemin: 0xe39c,
-  signet: 0xe0fa,
+  signet: 0xe0ea,
   loupe: 0xe30c,
   oeil: 0xe220,
 } as const;
