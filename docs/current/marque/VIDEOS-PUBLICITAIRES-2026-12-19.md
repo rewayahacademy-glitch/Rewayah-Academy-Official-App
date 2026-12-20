@@ -107,3 +107,29 @@ Cinq avis sont publiés sur le site (lus le 19/12/2026 : 4,6 sur 5 en moyenne, q
 3. **Les cinq auteurs d'avis** : les prévenir que leur avis paraîtra dans une publicité. Si l'un refuse, sa carte n'est pas faite.
 
 Les scénarios plan par plan du premier lot : `SCENARIOS-LOT-1-2026-12-19.md`.
+
+## 9. Tournant du 20/12/2026 : tout en code, une seule matière
+
+Directeur, 20/12/2026 : « ça va pas le faire. Le style n'est pas bon, c'est pas coordonné […] Tu crées tout par du code. Sans les captures, sans les vidéos […] cherche c'est quoi la différence entre ce que tu fais et ce que les autres font […] version téléphone verticale d'abord […] une voix magistrale, pas une voix de dessin animé […] tu laisses Praxis de côté […] un personnage que tu vas dessiner toi-même, adapté à un public qui n'est pas jeune. »
+
+**Pourquoi les vidéos précédentes ne marchaient pas** (recherche du 20/12 sur les vidéos de produit des studios, et relecture de nos rendus) :
+
+| Ce que font les bons | Ce que nous faisions |
+| :--- | :--- |
+| Un seul fond, le plus souvent clair, du début à la fin | Pièce sombre, écran clair, plans générés, dessin animé : quatre matières mélangées |
+| L'écran refait en grand, réduit à ce dont on parle | Un écran d'ordinateur entier rapetissé, illisible sur téléphone |
+| Une seule courbe de mouvement, un seul délai entre éléments | Des mouvements de caméra et des entrées chacun à sa façon |
+| Une phrase courte à l'écran, au moment où la voix la dit | Des sous-titres en boîte posés sur l'écran qu'on montre |
+| Un présentateur et une voix qui vont avec le public | Un personnage d'enfant, une voix aiguë, pour un public adulte |
+
+**Les règles qui en sortent, pour toute nouvelle vidéo verticale** :
+1. Tout est dessiné en code (`outils/video/studio`) : aucune capture, aucun enregistrement d'écran, aucun plan généré, tant que le directeur ne dit pas autre chose.
+2. Un seul fond, la toile claire de l'application, une seule couleur d'accent, le violet.
+3. Les écrans de l'application sont refaits en cartes grandes et lisibles, avec les vrais mots de l'application ; une mention « Écrans de démonstration · prénoms fictifs ».
+4. Une seule courbe (sortie cubique, 0,6 s), un seul délai (0,07 s) entre éléments d'une même carte.
+5. La phrase à l'écran est la phrase de la voix, mot par mot, entre 300 et 580 px de haut ; l'écran entre 600 et 1 240 ; le présentateur dessous.
+6. Le présentateur est l'ustadh (`src/composants/Ustadh.tsx`), un enseignant d'âge mûr ; Praxis est mis de côté pour les publicités jusqu'à nouvel ordre.
+7. La voix est grave et posée, jamais la voix clonée, jamais une voix aiguë.
+8. Le texte du Coran est recopié du texte de Tanzil que lit l'application, jamais retapé.
+
+Première vidéo faite ainsi : « Que voit un parent ? » (`src/pubs/QueVoitUnParent.tsx`).

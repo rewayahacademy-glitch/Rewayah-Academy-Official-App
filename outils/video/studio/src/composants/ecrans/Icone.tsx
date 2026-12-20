@@ -27,6 +27,10 @@ export const ICONES = {
   microCoupe: 0xe328,
   cameraCoupee: 0xe4dc,
   globe: 0xe288,
+  calendrier: 0xe10a,
+  coche: 0xe184,
+  chemin: 0xe39c,
+  signet: 0xe0fa,
   oeil: 0xe220,
 } as const;
 
