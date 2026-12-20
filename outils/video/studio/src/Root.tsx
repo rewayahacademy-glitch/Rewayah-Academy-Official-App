@@ -16,6 +16,7 @@ import { DUREE_LA_SELLE, LaSelle } from "./pubs/LaSelle";
 import { DUREE_LA_TABLE, LaTable } from "./pubs/LaTable";
 import { CommentSInscrire, DUREE_COMMENT_S_INSCRIRE } from "./pubs/CommentSInscrire";
 import { M01, V01 } from "./pubs/serie/V01";
+import { M02, V02 } from "./pubs/serie/V02";
 import { DUREE_QUE_VOIT_UN_PARENT, QueVoitUnParent } from "./pubs/QueVoitUnParent";
 import { DUREE_OU_QUE_VOUS_SOYEZ, OuQueVousSoyez } from "./pubs/OuQueVousSoyez";
 
@@ -28,6 +29,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="OuQueVousSoyez" component={OuQueVousSoyez} durationInFrames={DUREE_OU_QUE_VOUS_SOYEZ} {...format} />
     <Composition id="CommentSInscrire" component={CommentSInscrire} durationInFrames={DUREE_COMMENT_S_INSCRIRE} {...format} />
     <Composition id="V01" component={V01} durationInFrames={M01.images} {...format} />
+    <Composition id="V02" component={V02} durationInFrames={M02.images} {...format} />
     <Composition id="QueVoitUnParent" component={QueVoitUnParent} durationInFrames={DUREE_QUE_VOIT_UN_PARENT} {...format} />
     <Composition id="LaTable" component={LaTable} durationInFrames={DUREE_LA_TABLE} {...format} />
     <Folder name="Apercus">
