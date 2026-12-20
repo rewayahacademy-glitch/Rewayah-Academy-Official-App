@@ -49,6 +49,11 @@ trois fois par semaine, toujours avec le même enseignant, dans la langue qu'on 
 4. un seul savoir par vidéo, montré, pas seulement dit ;
 5. une coupe ou un changement d'image toutes les 2 à 4 secondes ;
 6. une fin qui donne une raison de commenter, d'enregistrer ou de partager, puis la fin commune (§8).
+7. **montrer plutôt qu'écrire** (directeur, 20/12 : « utilise des illustrations pour tes explications […] Ajoute des
+   icônes, illustre correctement ce que tu dis, les gens ne vont pas lire trop de texte ») : chaque idée a son dessin ou
+   son icône ; six mots au plus à l'écran en même temps, hors sous-titres ;
+8. **tout écran est dans un appareil** (même jour : « tout ce qui est écran doit être dans un Phone ou ordinateur ») :
+   l'application dans un téléphone, le site dans un ordinateur portable, jamais une carte d'écran qui flotte seule.
 
 ---
 
@@ -82,6 +87,11 @@ dans l'image générée.
 ---
 
 ## 3. Chaîne de fabrication
+
+**Production lancée le 20/12/2026 (directeur : « C'est bon, tu peux commencer la production »)**, d'abord **tout en
+dessin**, dans le studio : le présentateur Sayyid dessiné, les personnages dessinés, les appareils et les icônes. Les plans
+réalistes de Google Flow (section E de chaque dossier) restent prêts : le directeur les génère quand il le souhaite, et ils
+remplacent alors les plans dessinés correspondants.
 
 1. **Le directeur génère les plans** dans Google Flow, un par un, avec les prompts anglais des sections E (3 à 6 s chacun,
    9:16). Il garde la meilleure prise de chaque plan et la dépose dans `outils/video/studio/public/flow/<vidéo>/<plan>.mp4`

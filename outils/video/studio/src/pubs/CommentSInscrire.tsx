@@ -101,7 +101,6 @@ const motsDe = (id: string) => {
 };
 
 // ---------- Mouvement ----------
-const W = FORMAT.largeur;
 const MARGE = 70;
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 type De = "bas" | "droite" | "gauche" | "loin" | "haut";
@@ -150,10 +149,44 @@ const Tape: React.FC<{ t: number; a: number; texte: string; vitesse?: number; st
   );
 };
 
-/** Carte claire de l'application, posée sur le fond sombre. */
-const carte: React.CSSProperties = { position: "absolute", left: MARGE, width: W - 2 * MARGE, backgroundColor: C.carte, borderRadius: 40, boxSizing: "border-box", boxShadow: `0 40px 90px ${rgba("#000000", 0.45)}` };
 const libelle: React.CSSProperties = { fontFamily: P.texte, fontSize: 26, fontWeight: 600, color: C.doux };
 const valeur: React.CSSProperties = { fontFamily: P.titre, fontSize: 40, fontWeight: 700, color: C.encre, letterSpacing: -0.6 };
+/**
+ * Tout écran est montré dans un appareil (directeur, 20/12/2026 : « tout ce qui est écran doit être dans un Phone ou
+ * ordinateur ») : l'application dans un téléphone, le site dans un ordinateur portable.
+ */
+const TEL = { x: 320, y: 118, l: 440, h: 930 };
+const ZOOM = 0.86;
+const NOIR = "#1B1530";
+const Mobile: React.FC<{ style?: React.CSSProperties; children: React.ReactNode; dessus?: React.ReactNode }> = ({ style, children, dessus }) => (
+  <div style={{ position: "absolute", left: TEL.x, top: TEL.y, width: TEL.l, height: TEL.h, borderRadius: 66, backgroundColor: NOIR, padding: 12, boxSizing: "border-box", boxShadow: `0 0 0 3px ${rgba(C.lilas, 0.35)}, 0 50px 110px ${rgba("#000000", 0.55)}`, ...style }}>
+    <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 54, backgroundColor: C.carte, overflow: "hidden" }}>
+      <div style={{ height: 50, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: 120, height: 32, borderRadius: 99, backgroundColor: NOIR }} />
+      </div>
+      <div style={{ zoom: ZOOM, padding: "60px 30px 18px" }}>{children}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 96, display: "flex", alignItems: "center", justifyContent: "space-around", padding: "0 20px 12px", boxShadow: `inset 0 2px 0 ${C.creux}` }}>
+        {(["maison", "calendrier", "livres", "personne"] as const).map((n, i) => <Icone key={n} nom={n} taille={36} couleur={i === 0 ? C.violet : C.doux} />)}
+      </div>
+      {dessus}
+    </div>
+  </div>
+);
+const PC = { x: 70, y: 250, l: 940, h: 590, bord: 16, barre: 92 };
+const Ordinateur: React.FC<{ style?: React.CSSProperties; adresse: React.ReactNode; children: React.ReactNode }> = ({ style, adresse, children }) => (
+  <div style={{ position: "absolute", left: PC.x, top: PC.y, width: PC.l, ...style }}>
+    <div style={{ height: PC.h, borderRadius: "34px 34px 12px 12px", backgroundColor: NOIR, padding: PC.bord, boxSizing: "border-box", boxShadow: `0 0 0 3px ${rgba(C.lilas, 0.35)}, 0 50px 110px ${rgba("#000000", 0.55)}` }}>
+      <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 20, backgroundColor: C.carte, overflow: "hidden" }}>
+        <div style={{ height: PC.barre, backgroundColor: C.creux, display: "flex", alignItems: "center", gap: 12, padding: "0 22px" }}>
+          {[0, 1, 2].map((i) => <div key={i} style={{ width: 16, height: 16, borderRadius: 99, backgroundColor: rgba(C.doux, 0.45) }} />)}
+          <div style={{ marginLeft: 14, flex: 1 }}>{adresse}</div>
+        </div>
+        {children}
+      </div>
+    </div>
+    <div style={{ margin: "0 -60px", height: 34, borderRadius: "0 0 30px 30px", background: `linear-gradient(#2A2342, #120E1C)` }} />
+  </div>
+);
 const pastille: React.CSSProperties = { fontFamily: P.texte, fontWeight: 600, fontSize: 21, color: C.douxSombre, padding: "6px 16px", borderRadius: 99, backgroundColor: rgba(C.encre, 0.8) };
 
 // ---------- L'ustadh : une pose par plan, ses expressions au fil des mots, ce qu'il montre ----------
@@ -162,16 +195,16 @@ type Pose = {
   x: number; y: number; taille: number; sens: 1 | -1; penche?: number; regard?: number; face?: number;
   visages: [string | 0, NomExpression][]; main?: Main; geste?: [string | 0, number][]; montre?: [string, Pt, number?][];
 };
-const ADRESSE: Pt = { x: 600, y: 470 };
-const BOUTON_INSCRIRE: Pt = { x: 840, y: 760 };
-const FRANCAIS: Pt = { x: 300, y: 560 };
+const ADRESSE: Pt = { x: 560, y: 312 };
+const BOUTON_INSCRIRE: Pt = { x: 540, y: 690 };
+const FRANCAIS: Pt = { x: 437, y: 362 };
 const POSES: Record<string, Pose> = {
   // L'accroche : de face, les yeux dans la caméra dès la première image (directeur, 20/12/2026 : « l'accroche actuelle est
   // trop timide. Il regarde ailleurs au lieu de faire face à la caméra »).
   a1: { x: 540, y: 2430, taille: 1950, sens: 1, face: 1, visages: [[0, "interroge"], ["Et vous", "complice"]] },
   a2: { x: 540, y: 2080, taille: 1080, sens: 1, visages: [[0, "etonne"], ["bonne heure", "surpris"], ["pas simple", "gene"]], main: "haussement", geste: [[0, 0], ["pas simple", 1]] },
   a3: { x: 250, y: 2060, taille: 900, sens: 1, regard: 0.4, visages: [[0, "enthousiaste"], ["en petite", "sourire"]], main: "salut", geste: [[0, 1]] },
-  a4: { x: 870, y: 2060, taille: 920, sens: -1, visages: [[0, "sourire"]], montre: [["séances", { x: 520, y: 660 }, 0.95], ["même enseignant", { x: 230, y: 470 }, 1]] },
+  a4: { x: 870, y: 2060, taille: 920, sens: -1, visages: [[0, "sourire"]], montre: [["séances", { x: 540, y: 463 }, 0.95], ["même enseignant", { x: 408, y: 332 }, 1]] },
   a5: { x: 210, y: 2060, taille: 880, sens: 1, visages: [[0, "neutre"], ["chacun", "sourire"]], main: "presente", geste: [[0, 1]] },
   a6: { x: 860, y: 2070, taille: 960, sens: -1, regard: 0.3, visages: [[0, "neutre"], ["quatre cents", "surpris"], ["vingt-huit", "etonne"]] },
   a7: { x: 230, y: 2060, taille: 900, sens: 1, visages: [[0, "enthousiaste"], ["langues", "rire"]], main: "salut", geste: [[0, 0], ["parlent", 1]] },
@@ -356,8 +389,8 @@ const PlanA4: React.FC<{ t: number }> = ({ t }) => {
   const prof = quand("a4", "même enseignant");
   const lp = courbe((t - prof + 0.1) / 0.3);
   return (
-    <div style={{ ...carte, top: 300, padding: "40px 44px", ...vient(t, a, 0, fin, "droite") }}>
-      <div style={libelle}>Votre classe · exemple</div>
+    <Mobile style={vient(t, a, 0, fin, "droite")}>
+      <div style={libelle}>Votre classe</div>
       <div style={{ display: "flex", alignItems: "center", gap: 22, marginTop: 24, padding: 16, borderRadius: 28, backgroundColor: rgba(C.lilasPale, lp), boxShadow: `inset 0 0 0 ${3 * lp}px ${rgba(C.lavande, lp)}` }}>
         <Avatar lettre="I" teinte="#CDB6FA" taille={84} />
         <div>
@@ -376,8 +409,11 @@ const PlanA4: React.FC<{ t: number }> = ({ t }) => {
           );
         })}
       </div>
-      <div style={{ ...valeur, fontSize: 34, marginTop: 28 }}>3 séances par semaine</div>
-    </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 30 }}>
+        <Icone nom="calendrier" taille={38} couleur={C.violet} />
+        <div style={{ ...valeur, fontSize: 34 }}>3 séances par semaine</div>
+      </div>
+    </Mobile>
   );
 };
 
@@ -388,7 +424,7 @@ const PlanA5: React.FC<{ t: number }> = ({ t }) => {
   const rangs = [{ n: "Aïcha", l: "A", p: 0.72, e: "Étape 3" }, { n: "Moussa", l: "M", p: 0.45, e: "Étape 2" }, { n: "Vous", l: "V", p: 0.3, e: "Étape 1" }];
   const go = quand("a5", "vous voyez");
   return (
-    <div style={{ ...carte, top: 300, padding: "40px 44px", ...vient(t, a, 0, fin, "gauche") }}>
+    <Mobile style={vient(t, a, 0, fin, "gauche")}>
       <div style={libelle}>Cette semaine</div>
       <div style={{ ...valeur, marginTop: 8, marginBottom: 18 }}>Où en est chacun</div>
       {rangs.map((r, i) => {
@@ -407,7 +443,7 @@ const PlanA5: React.FC<{ t: number }> = ({ t }) => {
           </div>
         );
       })}
-    </div>
+    </Mobile>
   );
 };
 
@@ -473,9 +509,9 @@ const PlanA8: React.FC<{ t: number }> = ({ t }) => {
   const appui = quand("a8", "choisissez") + 0.25;
   return (
     <>
-      <div style={{ ...carte, top: 300, padding: "40px 44px", ...vient(t, a, 0, fin, "loin") }}>
+      <Mobile style={vient(t, a, 0, fin, "loin")}>
         <div style={libelle}>Votre demande</div>
-        <div style={{ ...valeur, marginTop: 8, marginBottom: 24 }}>Langue des explications</div>
+        <div style={{ ...valeur, marginTop: 8, marginBottom: 24, display: "flex", alignItems: "center", gap: 12 }}><Icone nom="globe" taille={40} couleur={C.violet} />Langue des explications</div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
           {CHOIX.map((c, i) => {
             const pris = i === 0 && t > appui;
@@ -486,7 +522,7 @@ const PlanA8: React.FC<{ t: number }> = ({ t }) => {
             );
           })}
         </div>
-      </div>
+      </Mobile>
       <Appui t={t} a={appui} x={FRANCAIS.x} y={FRANCAIS.y} />
     </>
   );
@@ -503,12 +539,16 @@ const PlanA9: React.FC<{ t: number }> = ({ t }) => {
   const vb = vient(t, page, 0, fin, "droite");
   return (
     <>
-      <div style={{ ...carte, top: 300, padding: "40px 40px", ...vient(t, a, 0, fin, "bas") }}>
-        <div style={{ height: 120, borderRadius: 60, backgroundColor: C.creux, display: "flex", alignItems: "center", gap: 20, padding: "0 32px", boxShadow: `inset 0 0 0 4px ${C.violet}` }}>
-          <Icone nom="loupe" taille={44} couleur={C.doux} />
-          <Tape t={t} a={tape} texte="rewayahacademy.com" style={{ fontFamily: P.texte, fontWeight: 800, fontSize: 50, color: C.encre }} />
+      <Ordinateur style={vient(t, a, 0, fin, "bas")} adresse={
+        <div style={{ height: 62, borderRadius: 31, backgroundColor: C.carte, display: "flex", alignItems: "center", gap: 14, padding: "0 24px", boxShadow: `inset 0 0 0 3px ${C.violet}` }}>
+          <Icone nom="loupe" taille={32} couleur={C.doux} />
+          <Tape t={t} a={tape} texte="rewayahacademy.com" style={{ fontFamily: P.texte, fontWeight: 800, fontSize: 36, color: C.encre }} />
         </div>
-      </div>
+      }>
+        <div style={{ height: 190, backgroundColor: C.violet, display: "flex", alignItems: "center", justifyContent: "center", opacity: vb.opacity }}>
+          <Img src={staticFile("logo/logo-horizontal.svg")} style={{ width: 440, height: 123 }} />
+        </div>
+      </Ordinateur>
       <div style={{ position: "absolute", left: BOUTON_INSCRIRE.x - 170, top: BOUTON_INSCRIRE.y - 50, width: 340, height: 100, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: t > appui ? C.accent : C.violet, color: C.blanc, fontFamily: P.texte, fontWeight: 800, fontSize: 38, boxShadow: `0 20px 50px ${rgba(C.violet, 0.45)}`, opacity: vb.opacity, transform: `${vb.transform} scale(${presse ? 0.93 : 1})` }}>S'inscrire</div>
       <Appui t={t} a={appui} x={BOUTON_INSCRIRE.x} y={BOUTON_INSCRIRE.y} />
     </>
@@ -525,7 +565,15 @@ const PlanA10: React.FC<{ t: number }> = ({ t }) => {
   const rep = quand("a10", "direction");
   return (
     <>
-      <div style={{ ...carte, top: 300, padding: "40px 44px", ...vient(t, a, 0, fin, "droite") }}>
+      <Mobile style={vient(t, a, 0, fin, "droite")} dessus={
+        <div style={{ position: "absolute", left: 14, right: 14, top: 14, display: "flex", alignItems: "center", gap: 14, padding: "16px 18px", borderRadius: 30, backgroundColor: NOIR, boxShadow: `0 20px 40px ${rgba("#000000", 0.35)}`, opacity: courbe((t - rep + 0.1) / 0.3), transform: `translateY(${(1 - courbe((t - rep + 0.1) / 0.35)) * -140}px)` }}>
+          <div style={{ width: 56, height: 56, borderRadius: 99, flexShrink: 0, backgroundColor: C.lavande, display: "flex", alignItems: "center", justifyContent: "center" }}><Icone nom="cloche" taille={32} couleur={C.encre} /></div>
+          <div>
+            <div style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 20, color: C.douxSombre }}>Rewayah Academy</div>
+            <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 28, color: C.texteSombre }}>La direction vous répond.</div>
+          </div>
+        </div>
+      }>
         <div style={libelle}>Votre demande</div>
         <div style={{ ...valeur, marginTop: 8, marginBottom: 22 }}>Qui va apprendre ?</div>
         {choix.map((c, i) => {
@@ -539,11 +587,7 @@ const PlanA10: React.FC<{ t: number }> = ({ t }) => {
         <div style={{ marginTop: 14, padding: "22px 0", borderRadius: 999, textAlign: "center", fontFamily: P.texte, fontWeight: 800, fontSize: 34, color: C.blanc, backgroundColor: t > envoi ? C.accent : C.violet }}>
           {t > envoi ? "Demande envoyée" : "Envoyer ma demande"}
         </div>
-      </div>
-      <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 930, display: "flex", alignItems: "center", gap: 18, ...vient(t, rep - 0.1, 0, fin, "bas") }}>
-        <div style={{ width: 64, height: 64, borderRadius: 99, backgroundColor: C.lavande, display: "flex", alignItems: "center", justifyContent: "center" }}><Icone nom="cloche" taille={36} couleur={C.encre} /></div>
-        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 48, color: C.texteSombre, letterSpacing: -1 }}>La direction vous répond.</div>
-      </div>
+      </Mobile>
     </>
   );
 };
