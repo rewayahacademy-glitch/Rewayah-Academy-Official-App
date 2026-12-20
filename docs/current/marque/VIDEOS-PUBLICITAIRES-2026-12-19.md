@@ -133,3 +133,14 @@ Directeur, 20/12/2026 : « ça va pas le faire. Le style n'est pas bon, c'est pa
 8. Le texte du Coran est recopié du texte de Tanzil que lit l'application, jamais retapé.
 
 Première vidéo faite ainsi : « Que voit un parent ? » (`src/pubs/QueVoitUnParent.tsx`).
+
+## 10. Consignes du 20/12/2026 (soir), sur « Comment s'inscrire » v1
+
+| Citation du directeur | Règle pour toutes les vidéos |
+| :--- | :--- |
+| « la voix elle est un peu robotique » | Ne jamais abaisser la voix après coup (le changement de hauteur la rendait robotique). Voix de départ : une voix déjà fabriquée par le même outil (deuxième génération), traitement du son léger (pas de débruitage fort). Toujours une voix de synthèse, jamais la voix clonée du directeur. |
+| « l'académie n'est pas que pour les enfants, pour les familles aussi. On peut s'inscrire pour soi » | Dire à chaque fois : enfants dès 6 ans, adultes, plusieurs enfants d'une même famille. |
+| « Le prix reste sur le site, pas sur la vidéo » | Aucun prix, aucune remise chiffrée dans une vidéo : une phrase renvoie au site. |
+| « il faut accrocher et changer d'angle […] il faut pas qu'on devine ce qui vient après » | Un plan par phrase, jamais deux plans de suite construits pareil ; le cadre bouge toujours. |
+| « Le personnage, il est figé en bas […] il faut qu'il interagisse avec le contenu » | L'ustadh change de place, de taille et de côté à chaque plan, et montre ce qui est dit. |
+| « La main ne doit pas être aussi longue, il faut que le personnage soit normal, ou lui donner un objet pour pointer avec » | Un bras aux proportions normales ; il montre et touche avec une baguette d'enseignant. |

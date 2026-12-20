@@ -8,6 +8,12 @@
  *
  * Props : `x`, `y` (bas du buste dans la vidéo), `taille` (hauteur du dessin), `temps` (secondes), `parle`
  * (0 à 1 : la barbe bouge doucement), `geste` (0 à 1 : la main s'ouvre vers la droite), `regard` (-1 à 1).
+ * Directeur, 20/12/2026 : « le personnage, il est figé en bas […] il faut qu'il interagisse avec le contenu ».
+ * D'où : `sens` (1 tourné vers la droite, -1 vers la gauche), `penche` (degrés, tout le corps bascule depuis le
+ * bas), et `cible` + `doigt` : il tend le bras et montre (ou touche) le point `cible`, donné en pixels de la vidéo,
+ * avec une baguette d'enseignant. Directeur, 20/12/2026 : « la main ne doit pas être aussi longue, il faut que le
+ * personnage soit normal, ou lui donner un objet pour pointer avec » : le bras garde des proportions normales,
+ * c'est la baguette qui porte loin.
  */
 import React from "react";
 import { borne, C, lisse, rgba } from "../marque/jetons";
@@ -23,9 +29,14 @@ const QAMIS = "#3A1F63";
 const QAMIS_OMBRE = "#2A1548";
 const QAMIS_LUMIERE = "#55338A";
 
-type Props = { x: number; y: number; taille: number; temps: number; parle?: number; geste?: number; regard?: number };
+type Props = {
+  x: number; y: number; taille: number; temps: number; parle?: number; geste?: number; regard?: number;
+  sens?: number; penche?: number; cible?: { x: number; y: number }; doigt?: number;
+};
+/** Le bras, en unités du dessin (600 × 760), aux proportions normales ; puis le poing et la baguette. */
+const HAUT_BRAS = 240, AVANT_BRAS = 210, MAIN = 70, BAGUETTE = 720;
 
-export const Ustadh: React.FC<Props> = ({ x, y, taille, temps, parle = 0, geste = 0, regard = 0 }) => {
+export const Ustadh: React.FC<Props> = ({ x, y, taille, temps, parle = 0, geste = 0, regard = 0, sens = 1, penche = 0, cible, doigt = 0 }) => {
   const k = taille / 760;
   // Respiration, et un léger mouvement de tête quand il parle.
   const souffle = Math.sin(temps * 1.6) * 2.5;
@@ -34,9 +45,59 @@ export const Ustadh: React.FC<Props> = ({ x, y, taille, temps, parle = 0, geste 
   const c = (temps % 4.1) / 4.1;
   const paupiere = c > 0.955 ? 0.15 : 1;
   const machoire = parle * (0.5 + 0.5 * Math.sin(temps * 17)) * (0.6 + 0.4 * Math.sin(temps * 5.3));
-  const g = lisse(borne(geste));
+  const d = lisse(borne(doigt));
+  const g = d > 0.01 && cible ? 0 : lisse(borne(geste));
+  // Le bras qui montre : de l'épaule vers la cible, ramenée dans le repère du dessin (miroir compris).
+  const gauche = x - 300 * k;
+  const haut = y - 760 * k;
+  let bras: React.ReactNode = null;
+  if (cible && d > 0.01) {
+    const cx0 = (cible.x - gauche) / k;
+    const cx = sens < 0 ? 600 - cx0 : cx0;
+    const cy = (cible.y - haut) / k;
+    const ex = 468, ey = 586; // l'épaule de devant
+    const dx = cx - ex, dy = cy - ey;
+    const dist = Math.max(1, Math.hypot(dx, dy));
+    const ux = dx / dist, uy = dy / dist;
+    // Le poing reste sur le côté, à hauteur d'épaule, loin du visage ; c'est la baguette qui va vers la cible.
+    const vx0 = ux + 1.1, vy0 = Math.max(uy, -0.55);
+    const vn = Math.hypot(vx0, vy0);
+    const bras0 = (HAUT_BRAS + AVANT_BRAS) * (0.55 + 0.35 * d);
+    const px = ex + (vx0 / vn) * bras0, py = ey + (vy0 / vn) * bras0; // le poignet
+    const hx = px + (vx0 / vn) * MAIN * 0.5, hy = py + (vy0 / vn) * MAIN * 0.5; // le poing
+    const wx = cx - hx, wy = cy - hy;
+    const wd = Math.max(1, Math.hypot(wx, wy));
+    const lb = Math.min(wd, BAGUETTE) * (0.5 + 0.5 * d);
+    const fx = hx + (wx / wd) * lb, fy = hy + (wy / wd) * lb; // le bout de la baguette
+    // Le coude : loi des cosinus, plié du côté opposé au visage (jamais un bras raide comme un bâton).
+    const dw = Math.max(1, Math.min(Math.hypot(px - ex, py - ey), HAUT_BRAS + AVANT_BRAS - 1));
+    const a0 = Math.atan2(py - ey, px - ex);
+    const da = Math.acos(borne((HAUT_BRAS ** 2 + dw ** 2 - AVANT_BRAS ** 2) / (2 * HAUT_BRAS * dw), -1, 1));
+    const cands = [a0 + da, a0 - da].map((a) => ({ x: ex + Math.cos(a) * HAUT_BRAS, y: ey + Math.sin(a) * HAUT_BRAS }));
+    const loin = (c: { x: number; y: number }) => Math.hypot(c.x - 320, c.y - 330);
+    const coude = loin(cands[0]) > loin(cands[1]) ? cands[0] : cands[1];
+    const angle = (Math.atan2(fy - hy, fx - hx) * 180) / Math.PI;
+    const manche = `M${ex - 6} ${ey + 6} L ${coude.x} ${coude.y} L ${px} ${py}`;
+    bras = (
+      <g>
+        <path d={manche} stroke={QAMIS_OMBRE} strokeWidth={74} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <path d={manche} stroke={QAMIS} strokeWidth={60} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <path d={`M${coude.x} ${coude.y} L ${px} ${py}`} stroke={rgba(C.lilas, 0.22)} strokeWidth={12} strokeLinecap="round" transform="translate(0 -18)" />
+        <g transform={`translate(${px} ${py}) rotate(${angle})`}>
+          {/* La baguette, tenue dans le poing, son bout clair ; puis le poignet du qamis et le poing fermé. */}
+          <path d={`M${MAIN - 20} 0 L ${MAIN * 0.5 + lb} 0`} stroke={QAMIS_OMBRE} strokeWidth={13} strokeLinecap="round" />
+          <path d={`M${MAIN - 20} -3 L ${MAIN * 0.5 + lb - 6} -3`} stroke={rgba(C.lilas, 0.35)} strokeWidth={3} strokeLinecap="round" />
+          <circle cx={MAIN * 0.5 + lb} cy={0} r={11} fill={C.lilasPale} stroke={QAMIS_OMBRE} strokeWidth={3} />
+          <rect x={-26} y={-36} width={22} height={72} rx={10} fill={QAMIS_OMBRE} />
+          <path d="M-8 -30 C 20 -36, 58 -32, 70 -14 C 76 0, 74 18, 62 30 C 44 40, 8 38, -8 30 Z" fill={PEAU} />
+          <path d="M18 -30 C 30 -42, 52 -40, 58 -26" stroke={PEAU_LUMIERE} strokeWidth={10} strokeLinecap="round" fill="none" />
+          <path d="M30 6 L 58 6 M26 20 L 52 20" stroke={PEAU_OMBRE} strokeWidth={4} strokeLinecap="round" opacity={0.6} />
+        </g>
+      </g>
+    );
+  }
   return (
-    <svg width={600 * k} height={760 * k} viewBox="0 0 600 760" style={{ position: "absolute", left: x - 300 * k, top: y - 760 * k, overflow: "visible" }}>
+    <svg width={600 * k} height={760 * k} viewBox="0 0 600 760" style={{ position: "absolute", left: gauche, top: haut, overflow: "visible" }}>
       <defs>
         <linearGradient id="u-qamis" x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor={QAMIS_OMBRE} />
@@ -49,6 +110,7 @@ export const Ustadh: React.FC<Props> = ({ x, y, taille, temps, parle = 0, geste 
           <stop offset="1" stopColor={PEAU_LUMIERE} />
         </linearGradient>
       </defs>
+      <g transform={`rotate(${penche} 300 760)${sens < 0 ? " translate(600 0) scale(-1 1)" : ""}`}>
 
       {/* Le buste. */}
       <g transform={`translate(0 ${souffle * 0.6})`}>
@@ -124,6 +186,8 @@ export const Ustadh: React.FC<Props> = ({ x, y, taille, temps, parle = 0, geste 
           <path d="M30 44 L 80 40 M28 58 L 70 56" stroke={PEAU_OMBRE} strokeWidth={3} strokeLinecap="round" opacity={0.6} />
         </g>
       )}
+      {bras}
+      </g>
     </svg>
   );
 };
