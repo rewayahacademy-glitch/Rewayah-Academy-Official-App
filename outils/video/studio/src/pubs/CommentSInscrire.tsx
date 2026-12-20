@@ -40,7 +40,7 @@ const LIGNES: Ligne[] = [
   { id: "f1", scene: "fin", texte: "Rewayahacademy.com. Abonnez-vous : la prochaine vidéo vous montre la classe." },
 ];
 /** Durée de chaque fichier de voix (public/audio/inscrire/<id>.wav), en secondes. */
-export const DUREES: Record<string, number> = { h1: 4.2, h2: 3.6, s1: 2.8, s2: 2.4, s3: 4.6, s4: 4.0, r1: 4.6, r2: 5.0, f1: 4.6 };
+export const DUREES: Record<string, number> = { h1: 4.12, h2: 3.54, s1: 2.86, s2: 2.47, s3: 4.76, s4: 3.83, r1: 3.9, r2: 4.64, f1: 5.38 };
 const ECART = 0.3;
 const DEBUT: Record<string, number> = {};
 let curseur = 0.15;
