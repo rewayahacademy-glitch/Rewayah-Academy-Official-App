@@ -315,7 +315,8 @@ export const Video: React.FC<{
   const montre = (id: string) => t > m.debutPlan(id) - 0.3 && t < m.finPlan(etend[id] ?? id) + 0.35;
   const u = poseA(m, poses, t);
   const derniere = m.IDS[m.IDS.length - 1];
-  const finA = m.DEBUT[derniere] + m.voix[derniere].duree + 0.3;
+  // La fin commune arrive avec la dernière phrase (l'appel), qui se dit sur elle.
+  const finA = m.DEBUT[derniere] - 0.15;
   const texteMention = mention(m.planDe(t));
   return (
     <AbsoluteFill style={{ backgroundColor: C.encre, overflow: "hidden" }}>

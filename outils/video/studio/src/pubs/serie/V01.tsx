@@ -28,7 +28,7 @@ const LIGNES: Ligne[] = [
   { id: "b10", texte: "Commencer tard, c'est quand même commencer.", sansSousTitre: true, apres: 0.2 },
   { id: "b11", texte: "Découvrez les classes sur rewayahacademy.com.", dit: "Découvrez les classes sur Rewayah academy point com.", sansSousTitre: true },
 ];
-export const M01 = creerMoteur(LIGNES, VOIX, 1.8);
+export const M01 = creerMoteur(LIGNES, VOIX, 1.4);
 
 // Al-Fatiha 1:2 à 1:4, texte Tanzil tel que l'application le charge (supabase/migrations/0013_corpus_coranique.sql).
 const VERSETS = [["ٱلْحَمْدُ", "لِلَّهِ", "رَبِّ", "ٱلْعَٰلَمِينَ"], ["ٱلرَّحْمَٰنِ", "ٱلرَّحِيمِ"], ["مَٰلِكِ", "يَوْمِ", "ٱلدِّينِ"]];
@@ -76,7 +76,7 @@ const Livre: React.FC<{ t: number; m: Moteur01; ferme: number }> = ({ t, m, ferm
     </div>
   );
   return (
-    <div style={{ position: "absolute", left: 90, right: 90, top: 300, display: "flex", gap: 6, transform: `perspective(1600px) rotateX(18deg) scaleX(${1 - ferme * 0.55})`, opacity: 1 - ferme * 0.6 }}>
+    <div style={{ position: "absolute", left: 90, right: 90, top: 300, display: "flex", gap: 6, transform: `perspective(1600px) rotateX(18deg) scaleX(${1 - ferme * 0.55})`, opacity: 1 - ferme }}>
       {page(-1, <div style={{ fontFamily: P.coran, fontSize: 46, color: rgba(C.encre, 0.25), lineHeight: 1.6 }}>{VERSETS[2].join(" ")}</div>)}
       {page(1, VERSETS.slice(0, 2).map((l, n) => (
         <div key={n} style={{ display: "flex", flexWrap: "wrap", gap: "0 14px", fontFamily: P.coran, fontSize: 64, lineHeight: 1.7, color: C.encre }}>
@@ -126,7 +126,7 @@ const PlanB4: Plan = ({ t, m }) => {
 const PlanB5: Plan = ({ t, m }) => {
   const a = m.debutPlan("b5"), fin = m.finPlan("b6");
   return (
-    <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 280, opacity: 1 - courbe((t - fin) / 0.2) }}>
+    <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 420, opacity: 1 - courbe((t - fin) / 0.2) }}>
       <div style={{ display: "flex", alignItems: "center", gap: 20, ...vient(t, a) }}>
         <Pastille nom="livreOuvert" taille={96} />
         <TitreVoix t={t} m={m} id="b5" taille={64} />
