@@ -36,6 +36,11 @@ import { Avatar, carte, courbe, libelle, PageMushaf, valeur } from "./QueVoitUnP
 /** `pastille` : fond des sous-titres plus opaque (sur l'écran coupé en deux). */
 type Ligne = { id: string; texte: string; dit?: string; etape?: number; apres?: number; st?: number; sansSousTitre?: boolean; pastille?: boolean };
 export const LIGNES: Ligne[] = [
+  // L'accroche (directeur, 20/12/2026 : « il manque quelque chose de percutant connu sur les réseaux sociaux […]
+  // cherche des références connues ») : le format « Ceci est votre signe » (« this is your sign to start
+  // learning Quran »), très répandu chez les créateurs musulmans, et l'enseignant qui frappe à l'écran.
+  { id: "o1", texte: "Si cette vidéo arrive jusqu'à vous… c'est un signe.", dit: "Si cette vidéo arrive jusqu'à vous... c'est un signe.", sansSousTitre: true, apres: 0.1 },
+  { id: "o2", texte: "Cette année, vous apprenez le Coran.", sansSousTitre: true, apres: 0.1 },
   { id: "h1", texte: "Rewayah Academy : l'école du Coran, en ligne.", sansSousTitre: true },
   { id: "h2", texte: "Pour vos enfants, dès 6 ans. Et pour vous aussi : les adultes sont les bienvenus.", dit: "Pour vos enfants, dès six ans. Et pour vous aussi : les adultes sont les bienvenus.", apres: 0.2 },
   { id: "h3", texte: "En petite classe, 3 séances par semaine, toujours avec le même enseignant.", dit: "En petite classe, trois séances par semaine, toujours avec le même enseignant.", apres: 0.2 },
@@ -51,7 +56,7 @@ export const LIGNES: Ligne[] = [
   { id: "f1", texte: "Rewayahacademy.com. Abonnez-vous : la prochaine vidéo vous montre la classe.", dit: "Rewayah academy point com. Abonnez-vous : la prochaine vidéo vous montre la classe.", st: 900 },
 ];
 /** Durée de chaque fichier de voix (public/audio/inscrire2/<id>.wav), en secondes. */
-export const DUREES: Record<string, number> = { h1: 3.67, h2: 4.92, h3: 4.8, h4: 4.67, h5: 3.86, i1: 2.55, s1: 3.0, s2: 2.4, s3: 4.12, s4: 4.45, r1: 4.43, r2: 4.74, f1: 6.22 };
+export const DUREES: Record<string, number> = { o1: 3.18, o2: 2.55, h1: 3.67, h2: 4.92, h3: 4.8, h4: 4.67, h5: 3.86, i1: 2.55, s1: 3.0, s2: 2.4, s3: 4.12, s4: 4.45, r1: 4.43, r2: 4.74, f1: 6.22 };
 const ECART = 0.3;
 const DEBUT: Record<string, number> = {};
 let curseur = 0.15;
@@ -64,7 +69,7 @@ export const DUREE_COMMENT_S_INSCRIRE = s(T_TOTAL);
 
 const IDS = LIGNES.map((l) => l.id);
 /** Début et fin du plan d'une ligne (le plan suivant commence un peu avant sa voix). */
-const debutPlan = (id: string) => (id === "h1" ? -1 : DEBUT[id] - 0.15);
+const debutPlan = (id: string) => (id === "o1" ? -1 : DEBUT[id] - 0.15);
 const finPlan = (id: string) => {
   const i = IDS.indexOf(id);
   return i + 1 < IDS.length ? debutPlan(IDS[i + 1]) : T_TOTAL + 1;
@@ -117,7 +122,13 @@ type Pose = { x: number; y: number; taille: number; sens: 1 | -1; penche?: numbe
 const BOUTON_INSCRIRE: Pt = { x: 878, y: 616 };
 const BOUTON_ENVOYER: Pt = { x: 540, y: 868 };
 const BOUTON_ABONNER: Pt = { x: 300, y: 742 };
+/** o1 : il frappe deux fois à la vitre de l'écran avec sa baguette, aux instants TOCS. */
+const TOC: Pt = { x: 400, y: 1010 };
+const TOCS = [0.25, 0.49];
+const frappe = (t: number) => Math.max(0, ...TOCS.map((a) => 1 - Math.abs(t - a) / 0.09));
 const POSES: Record<string, Pose> = {
+  o1: { x: 860, y: 2000, taille: 1250, sens: -1, regard: 0.4, montre: [["Si", TOC, 1]] },
+  o2: { x: 1700, y: 2000, taille: 1250, sens: -1 },
   h1: { x: 760, y: 1990, taille: 1180, sens: -1, regard: 0.3 },
   h2: { x: 230, y: 1960, taille: 860, sens: 1, montre: [["enfants", { x: 450, y: 470 }, 0.95], ["vous aussi", { x: 450, y: 840 }, 0.95]] },
   h3: { x: 1060, y: 1990, taille: 960, sens: -1, penche: -9, regard: 0.5 },
@@ -154,7 +165,7 @@ const poseA = (t: number) => {
     const kk = courbe((t - (quand(id, a[0]) - 0.35)) / 0.35);
     cible = { x: mix(b[1].x, a[1].x, kk), y: mix(b[1].y, a[1].y, kk) };
     const dA = a[2] ?? 1, dB = b[2] ?? 1;
-    doigt = courbe((t - debutPlan(id) - 0.2) / 0.4) * mix(dB, dA, kk) * (1 - courbe((t - finPlan(id) + 0.25) / 0.2));
+    doigt = id === "o1" ? 0.82 + 0.18 * frappe(t) : courbe((t - debutPlan(id) - 0.2) / 0.4) * mix(dB, dA, kk) * (1 - courbe((t - finPlan(id) + 0.25) / 0.2));
   }
   return {
     x: mix(q.x, p.x, k), y, taille: mix(q.taille, p.taille, k), sens: k < 0.5 ? q.sens : p.sens,
@@ -165,6 +176,8 @@ const poseA = (t: number) => {
 // ---------- La caméra : chaque plan bouge (pousse, recule, glisse, tourne) ----------
 type Cam = { s: [number, number]; x?: [number, number]; y?: [number, number]; r?: [number, number] };
 const CAMS: Record<string, Cam> = {
+  o1: { s: [1, 1.05] },
+  o2: { s: [1.1, 1] },
   h1: { s: [1.06, 1] },
   h2: { s: [1, 1.04], x: [20, -10] },
   h3: { s: [1.04, 1], r: [-1.2, 0.6] },
@@ -184,9 +197,11 @@ const camera = (t: number) => {
   const c = CAMS[id];
   const a = Math.max(0, debutPlan(id));
   const k = borne((t - a) / Math.max(0.5, finPlan(id) - a));
-  const coup = id === "h1" ? 1 : 1 + 0.045 * Math.max(0, 1 - (t - a) / 0.3);
+  const coup = id === "o1" ? 1 : 1 + 0.045 * Math.max(0, 1 - (t - a) / 0.3);
+  // À chaque coup de baguette, l'image tremble un instant (la vitre a été frappée).
+  const sec = id === "o1" ? frappe(t) * 9 : 0;
   const v = (p?: [number, number]) => (p ? mix(p[0], p[1], k) : 0);
-  return `translate(${v(c.x)}px, ${v(c.y)}px) rotate(${v(c.r)}deg) scale(${mix(c.s[0], c.s[1], k) * coup})`;
+  return `translate(${v(c.x) + sec * Math.sin(t * 90)}px, ${v(c.y) + sec * Math.cos(t * 70)}px) rotate(${v(c.r)}deg) scale(${mix(c.s[0], c.s[1], k) * coup})`;
 };
 
 // ---------- Le compteur des étapes (la promesse tenue) ----------
@@ -250,13 +265,58 @@ const SousTitre: React.FC<{ t: number }> = ({ t }) => {
 const grosTitre: React.CSSProperties = { fontFamily: P.titre, fontWeight: 800, letterSpacing: -3, color: C.encre, lineHeight: 0.98 };
 const tuile: React.CSSProperties = { position: "absolute", borderRadius: 40, boxShadow: `0 30px 80px ${rgba(C.lavisTexte, 0.14)}`, boxSizing: "border-box" };
 
-/** h1 : le titre géant, lisible dès la première image. */
+/** o1 : « Ceci est votre signe », lisible dès la première image ; la vitre frappée garde ses deux ondes. */
+const PlanO1: React.FC<{ t: number }> = ({ t }) => {
+  const fin = finPlan("o1");
+  const signe = quand("o1", "signe") - 0.15;
+  const so = courbe((t - fin) / 0.2);
+  return (
+    <>
+      <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 300, opacity: 1 - so }}>
+        <div style={{ fontFamily: P.titre, fontWeight: 700, fontSize: 62, lineHeight: 1.08, letterSpacing: -1.5, color: C.encre }}>Si cette vidéo arrive<br />jusqu'à vous…</div>
+        <div style={{ ...grosTitre, fontSize: 168, color: C.violet, marginTop: 30, transform: `scale(${1 + 0.1 * Math.max(0, 1 - Math.abs(t - signe) / 0.25)})`, transformOrigin: "0% 50%" }}>c'est un<br />signe.</div>
+      </div>
+      {TOCS.map((a) => {
+        const u = t - a;
+        if (u < 0 || u > 1.2) return null;
+        return [0, 0.12].map((d) => {
+          const v = borne((u - d) / 0.9);
+          return <div key={`${a}-${d}`} style={{ position: "absolute", left: TOC.x - 40, top: TOC.y - 40, width: 80, height: 80, borderRadius: 99, border: `${7 - 4 * v}px solid ${rgba(C.violet, 0.7 * (1 - v))}`, transform: `scale(${1 + v * 6})` }} />;
+        });
+      })}
+    </>
+  );
+};
+
+/** o2 : la couleur bascule ; trois mots tombent, l'un après l'autre. */
+const PlanO2: React.FC<{ t: number }> = ({ t }) => {
+  const a = debutPlan("o2");
+  const fin = finPlan("o2");
+  const mots = [["Cette année,", "Cette"], ["vous apprenez", "vous"], ["le Coran.", "le Coran"]];
+  const fond = courbe((t - a) / 0.18) * (1 - courbe((t - fin + 0.05) / 0.15));
+  return (
+    <div style={{ position: "absolute", inset: -60, backgroundColor: rgba(C.violet, fond) }}>
+      <div style={{ position: "absolute", left: MARGE + 60, right: MARGE, top: 700 }}>
+        {mots.map(([m, cle], i) => {
+          const d = quand("o2", cle) - 0.12;
+          const e = courbe((t - d) / 0.22);
+          return (
+            <div key={m} style={{ ...grosTitre, fontSize: i === 2 ? 190 : 120, color: C.blanc, opacity: e * fond, transform: `scale(${1.7 - 0.7 * e})`, transformOrigin: "0% 50%", marginBottom: 14 }}>{m}</div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/** h1 : le titre géant. */
 const PlanH1: React.FC<{ t: number }> = ({ t }) => {
   const fin = finPlan("h1");
+  const a = debutPlan("h1");
   const coran = quand("h1", "Coran");
   const ligne = quand("h1", "en ligne");
   return (
-    <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 300, ...vient(t, -1, 0, fin) }}>
+    <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 300, ...vient(t, a + 0.2, 0, fin, "loin") }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 34 }}>
         <Img src={staticFile("logo/symbole-violet.svg")} style={{ width: 70 }} />
         <span style={{ fontFamily: P.titre, fontWeight: 700, fontSize: 44, color: C.encre }}>Rewayah Academy</span>
@@ -632,7 +692,7 @@ const PlanF1: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-const PLANS: Record<string, React.FC<{ t: number }>> = { h1: PlanH1, h2: PlanH2, h3: PlanH3, h4: PlanH4, h5: PlanH5, i1: PlanI1, s1: PlanS1, s2: PlanS2, s3: PlanS3, s4: PlanS4, r1: PlanR1, r2: PlanR2, f1: PlanF1 };
+const PLANS: Record<string, React.FC<{ t: number }>> = { o1: PlanO1, o2: PlanO2, h1: PlanH1, h2: PlanH2, h3: PlanH3, h4: PlanH4, h5: PlanH5, i1: PlanI1, s1: PlanS1, s2: PlanS2, s3: PlanS3, s4: PlanS4, r1: PlanR1, r2: PlanR2, f1: PlanF1 };
 
 // ---------- Les bruits de geste, aux mêmes instants que les gestes dessinés ----------
 const GESTES = () => {
@@ -669,6 +729,7 @@ export const CommentSInscrire: React.FC = () => {
       <Grain force={0.04} />
       {LIGNES.map((l) => <Son key={l.id} fichier={`inscrire2/${l.id}.wav`} a={DEBUT[l.id]} />)}
       {IDS.slice(1).map((id) => <Son key={id} fichier="inscrire/passage.wav" a={debutPlan(id) - 0.1} volume={0.5} />)}
+      <Son fichier="inscrire/toc.wav" a={TOCS[0] - 0.02} volume={0.9} />
       {GESTES().frappes.map(([a, d], i) => <Son key={`f${i}`} fichier="inscrire/frappe.wav" a={a} duree={d} volume={0.55} />)}
       {GESTES().appuis.map((a, i) => <Son key={`a${i}`} fichier="inscrire/appui.wav" a={a} volume={0.8} />)}
     </AbsoluteFill>
