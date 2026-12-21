@@ -1,5 +1,5 @@
-c1|Vous lisez le Corane. Mais prononcez-vous bien ces lettres ?
-c2|Je suis Sayyide, de Riwaya Academy. Faisons le test.
+c1|Vous lisez le Coran. Mais prononcez-vous bien ces lettres ?
+c2|Je suis Sayyide Bilal, de Riwaya Academy. Faisons le test.
 c3|Vous récitez la Fatiha au moins dix-sept fois par jour.
 c4|Dans les prières obligatoires. Chaque lettre compte.
 c5|Cette lettre sort du milieu de la gorge.

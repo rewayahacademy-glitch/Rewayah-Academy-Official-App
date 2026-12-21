@@ -1,11 +1,11 @@
-f1|Qui enseigne vraiment le Corane en ligne ?
-f2|Je suis Sayyide, de Riwaya Academy. Voici la réponse.
+f1|Qui enseigne vraiment le Coran en ligne ?
+f2|Je suis Sayyide Bilal, de Riwaya Academy. Voici la réponse.
 f3|Près de quatre cents enseignants déjà acceptés chez nous.
 f4|Ils vivent dans vingt-huit pays.
 f5|Et ensemble, ils parlent dix-sept langues.
 f6|Vous choisissez la langue des explications à l'inscription.
 f7|Français, anglais, poular, et d'autres encore.
-f8|On vous apprend à lire le Corane. Les explications, dans votre langue.
+f8|On vous apprend à lire le Coran. Les explications, dans votre langue.
 f9|Et votre classe garde toujours le même enseignant.
 f10|Dans quelle langue aimeriez-vous apprendre ? Dites-le en commentaire.
 f11|Découvrez les classes sur Riwaya academy point com.

@@ -15,7 +15,7 @@ import { VOIX } from "./voix-v03";
 
 const LIGNES: Ligne[] = [
   { id: "d1", texte: "Pas le temps d'apprendre ? Vous avez cinq minutes.", sansSousTitre: true },
-  { id: "d2", texte: "Je suis Sayyid, de Rewayah Academy. Calculons.", apres: 0.1 },
+  { id: "d2", texte: "Je suis Sayyid Bilal, de Rewayah Academy. Calculons.", apres: 0.1 },
   { id: "d3", texte: "Cinq minutes par jour, trois cent soixante-cinq jours." },
   { id: "d4", texte: "Plus de trente heures de Coran par an.", apres: 0.3 },
   { id: "d5", texte: "Le Prophète, paix et salut sur lui, a dit :", sansSousTitre: true },
@@ -62,8 +62,8 @@ const PlanD2: Plan = ({ t, m }) => {
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 600, display: "flex", justifyContent: "center", ...vient(t, m.quand("d2", "Sayyid") - 0.1, 0, fin) }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "18px 34px 18px 18px", borderRadius: 999, backgroundColor: C.carte }}>
-          <Avatar lettre="S" teinte="#CDB6FA" taille={72} />
-          <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 46, color: C.encre }}>Sayyid</span>
+          <Avatar lettre="B" teinte="#CDB6FA" taille={72} />
+          <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 46, color: C.encre }}>Sayyid Bilal</span>
           <span style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 32, color: C.doux }}>enseignant</span>
         </div>
       </div>

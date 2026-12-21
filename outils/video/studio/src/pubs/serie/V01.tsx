@@ -17,7 +17,7 @@ import { VOIX } from "./voix-v01";
 
 const LIGNES: Ligne[] = [
   { id: "b1", texte: "Trop vieux pour apprendre le Coran ?", sansSousTitre: true },
-  { id: "b2", texte: "Je suis Sayyid, de Rewayah Academy. Écoutez bien.", apres: 0.1 },
+  { id: "b2", texte: "Je suis Sayyid Bilal, de Rewayah Academy. Écoutez bien.", apres: 0.1 },
   { id: "b3", texte: "Vous butez sur un mot. Vous recommencez.", sansSousTitre: true },
   { id: "b4", texte: "Et vous vous dites : c'est trop tard pour moi.", apres: 0.2 },
   { id: "b5", texte: "Le Prophète ﷺ a dit :", dit: "Le Prophète, paix et salut sur lui, a dit :", sansSousTitre: true },
@@ -52,8 +52,8 @@ const PlanB2: Plan = ({ t, m }) => {
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 600, display: "flex", justifyContent: "center", ...vient(t, m.quand("b2", "Sayyid") - 0.1, 0, fin) }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "18px 34px 18px 18px", borderRadius: 999, backgroundColor: C.carte }}>
-          <Avatar lettre="S" teinte="#CDB6FA" taille={72} />
-          <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 46, color: C.encre }}>Sayyid</span>
+          <Avatar lettre="B" teinte="#CDB6FA" taille={72} />
+          <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 46, color: C.encre }}>Sayyid Bilal</span>
           <span style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 32, color: C.doux }}>enseignant</span>
         </div>
       </div>
@@ -164,7 +164,7 @@ const PlanB8: Plan = ({ t, m }) => {
   return (
     <Ordinateur navigateur={false} style={vient(t, a, 0, fin, "bas")}>
       <div style={{ position: "absolute", inset: 18, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 14 }}>
-        <Vignette lettre="S" nom="Sayyid" teinte={C.lavande} parle={m.parle(t) > 0 && k < 0} />
+        <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lavande} parle={m.parle(t) > 0 && k < 0} />
         {ELEVES.map((e, i) => (
           <div key={e.n} style={vient(t, a + 0.3 + i * 0.12)}>
             <Vignette lettre={e.l} nom={e.n} teinte={e.c} parle={i === 3 && k > 0} style={{ height: "100%" }} />
@@ -187,9 +187,9 @@ const PlanB9: Plan = ({ t, m }) => {
     <Mobile onglet={1} style={vient(t, a, 0, fin, "droite")}>
       <div style={libelle}>Votre classe</div>
       <div style={{ display: "flex", alignItems: "center", gap: 22, marginTop: 24, padding: 16, borderRadius: 28, backgroundColor: rgba(C.lilasPale, lp), boxShadow: `inset 0 0 0 ${3 * lp}px ${rgba(C.lavande, lp)}` }}>
-        <Avatar lettre="S" teinte="#CDB6FA" taille={84} />
+        <Avatar lettre="B" teinte="#CDB6FA" taille={84} />
         <div>
-          <div style={valeur}>Sayyid</div>
+          <div style={valeur}>Sayyid Bilal</div>
           <div style={{ ...libelle, marginTop: 4 }}>Toujours le même</div>
         </div>
       </div>

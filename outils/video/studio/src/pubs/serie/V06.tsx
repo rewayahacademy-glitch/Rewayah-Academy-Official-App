@@ -14,7 +14,7 @@ import { VOIX } from "./voix-v06";
 
 const LIGNES: Ligne[] = [
   { id: "g1", texte: "Répéter une sourate ne suffit pas toujours.", sansSousTitre: true },
-  { id: "g2", texte: "Je suis Sayyid, de Rewayah Academy. Voici pourquoi.", apres: 0.1 },
+  { id: "g2", texte: "Je suis Sayyid Bilal, de Rewayah Academy. Voici pourquoi.", apres: 0.1 },
   { id: "g3", texte: "Si vous répétez une erreur, vous apprenez l'erreur.", apres: 0.2 },
   { id: "g4", texte: "Le sens de ce verset : récite le Coran lentement, distinctement.", sansSousTitre: true, apres: 0.3 },
   { id: "g5", texte: "Chaque année, l'ange Jibril revoyait le Coran avec le Prophète, paix et salut sur lui.", sansSousTitre: true, apres: 0.3 },
@@ -73,8 +73,8 @@ const PlanG2: Plan = ({ t, m }) => {
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 600, display: "flex", justifyContent: "center", ...vient(t, m.quand("g2", "Sayyid") - 0.1, 0, fin) }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "18px 34px 18px 18px", borderRadius: 999, backgroundColor: C.carte }}>
-          <Avatar lettre="S" teinte="#CDB6FA" taille={72} />
-          <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 46, color: C.encre }}>Sayyid</span>
+          <Avatar lettre="B" teinte="#CDB6FA" taille={72} />
+          <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 46, color: C.encre }}>Sayyid Bilal</span>
           <span style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 32, color: C.doux }}>enseignant</span>
         </div>
       </div>
@@ -166,7 +166,7 @@ const PlanG8: Plan = ({ t, m }) => {
   return (
     <Ordinateur navigateur={false} style={vient(t, a, 0, fin, "bas")}>
       <div style={{ position: "absolute", inset: 18, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 14 }}>
-        <Vignette lettre="S" nom="Sayyid" teinte={C.lavande} parle={tour < 0} />
+        <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lavande} parle={tour < 0} />
         {ELEVES.map((e, i) => <Vignette key={e.n} lettre={e.l} nom={e.n} teinte={e.c} parle={tour >= 0 && tour % ELEVES.length === i} />)}
       </div>
     </Ordinateur>

@@ -192,7 +192,12 @@ No child face in close-up.
 
 - Phrases de 4 à 12 mots, français simple, sans expression idiomatique.
 - Les nombres écrits en lettres dans le texte dit (« trois séances »).
-- « Rewayah » se dit « Riwaya » ; « Coran », « Corane » pour la voix de synthèse.
+- « Rewayah » se dit « Riwaya ». « Coran » s'écrit « Coran » dans le texte de la voix, sans autre orthographe
+  (directeur, 21/12/2026 : « Sur toutes les vidéos tu dis "corané" au lieu de coran » ; la cause était une double
+  correction de l'outil de voix, « Corane » devenu « Coranee »).
+- **« Sayyid » est un titre, pas un nom** (directeur, 21/12/2026 : « Sayyid c'est le titre pas un nom, exemple sayydi
+  bilal ») : le présentateur est **Sayyid Bilal** (« Je suis Sayyid Bilal, de Rewayah Academy »), et la présentatrice
+  Sayyida suivie d'un prénom. Dans le texte de la voix : « Sayyide Bilal », pour que le titre ne soit pas épelé.
 - Les mots arabes sont **écrits à l'écran**, jamais prononcés par la voix de synthèse (elle les écorche). La voix dit
   « cette lettre », « ce verset », et l'écran montre l'arabe.
 - Débit 2,6 à 3 mots par seconde ; une respiration avant la phrase-clé.

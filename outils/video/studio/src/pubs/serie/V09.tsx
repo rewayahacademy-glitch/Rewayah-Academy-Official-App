@@ -15,7 +15,7 @@ import { VOIX } from "./voix-v09";
 
 const LIGNES: Ligne[] = [
   { id: "j1", texte: "Le Coran en ligne, ça marche vraiment ?", sansSousTitre: true },
-  { id: "j2", texte: "Je suis Sayyid, de Rewayah Academy. Honnêtement : ça dépend.", apres: 0.1 },
+  { id: "j2", texte: "Je suis Sayyid Bilal, de Rewayah Academy. Honnêtement : ça dépend.", apres: 0.1 },
   { id: "j3", texte: "Ça dépend de trois choses." },
   { id: "j4", texte: "Un : un enseignant en direct, pas une vidéo enregistrée." },
   { id: "j5", texte: "Il vous entend et vous corrige tout de suite.", apres: 0.2 },
@@ -66,8 +66,8 @@ const PlanJ2: Plan = ({ t, m }) => {
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 520, display: "flex", justifyContent: "center", ...vient(t, m.quand("j2", "Sayyid") - 0.1, 0, fin) }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "18px 34px 18px 18px", borderRadius: 999, backgroundColor: C.carte }}>
-          <Avatar lettre="S" teinte="#CDB6FA" taille={72} />
-          <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 46, color: C.encre }}>Sayyid</span>
+          <Avatar lettre="B" teinte="#CDB6FA" taille={72} />
+          <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 46, color: C.encre }}>Sayyid Bilal</span>
           <span style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 32, color: C.doux }}>enseignant</span>
         </div>
       </div>
@@ -106,7 +106,7 @@ const PlanJ4: Plan = ({ t, m }) => {
             <div style={{ position: "absolute", left: 30, right: 30, top: "50%", height: 10, borderRadius: 5, backgroundColor: C.lavande, transform: `rotate(-24deg) scaleX(${barre})` }} />
           </div>
           <div style={{ position: "relative" }}>
-            <Vignette lettre="S" nom="Sayyid" teinte={C.lavande} parle style={{ height: "100%" }} />
+            <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lavande} parle style={{ height: "100%" }} />
             <span style={{ position: "absolute", right: 14, top: 14, display: "flex", alignItems: "center", gap: 8, padding: "6px 14px", borderRadius: 999, backgroundColor: C.carte, fontFamily: P.titre, fontWeight: 800, fontSize: 22, color: C.encre, ...vient(t, m.quand("j4", "direct") - 0.1, 0, Infinity, "loin") }}>
               <span style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: C.violet, opacity: 0.5 + 0.5 * Math.sin(t * 8) }} />En direct
             </span>
@@ -141,9 +141,9 @@ const PlanJ6: Plan = ({ t, m }) => {
         })}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 28, padding: 16, borderRadius: 28, backgroundColor: rgba(C.lilasPale, lp), boxShadow: `inset 0 0 0 ${3 * lp}px ${rgba(C.lavande, lp)}` }}>
-        <Avatar lettre="S" teinte="#CDB6FA" taille={84} />
+        <Avatar lettre="B" teinte="#CDB6FA" taille={84} />
         <div>
-          <div style={valeur}>Sayyid</div>
+          <div style={valeur}>Sayyid Bilal</div>
           <div style={{ ...libelle, marginTop: 4 }}>Toujours le même</div>
         </div>
       </div>
@@ -170,7 +170,7 @@ const PlanJ7: Plan = ({ t, m }) => {
       </div>
       <Ordinateur navigateur={false} style={{ top: 365, ...vient(t, classe, 0, Infinity, "bas") }}>
         <div style={{ position: "absolute", inset: 18, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 14 }}>
-          <Vignette lettre="S" nom="Sayyid" teinte={C.lavande} parle={tour < 0} />
+          <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lavande} parle={tour < 0} />
           {ELEVES.map((e, i) => <Vignette key={e.n} lettre={e.l} nom={e.n} teinte={e.c} parle={tour >= 0 && t < parent + 0.6 && tour % ELEVES.length === i} />)}
           <div style={{ borderRadius: 22, backgroundColor: rgba(C.lilas, 0.12), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, boxShadow: t > parent ? `inset 0 0 0 4px ${C.lavande}` : "none", ...vient(t, parent, 0, Infinity, "loin") }}>
             <div style={{ display: "flex", gap: 10 }}>

@@ -1,9 +1,9 @@
-b1|Trop vieux pour apprendre le Corane ?
-b2|Je suis Sayyid, de Riwaya Academy. Écoutez bien.
+b1|Trop vieux pour apprendre le Coran ?
+b2|Je suis Sayyide Bilal, de Riwaya Academy. Écoutez bien.
 b3|Vous butez sur un mot. Vous recommencez.
 b4|Et vous vous dites : c'est trop tard pour moi.
 b5|Le Prophète, paix et salut sur lui, a dit :
-b6|Celui qui lit le Corane en butant, avec peine, a deux récompenses.
+b6|Celui qui lit le Coran en butant, avec peine, a deux récompenses.
 b7|Deux. Votre peine compte.
 b8|À Riwaya Academy, les adultes apprennent entre adultes, en petite classe.
 b9|Trois séances par semaine, toujours avec le même enseignant.

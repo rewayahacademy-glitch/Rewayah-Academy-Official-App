@@ -1,7 +1,7 @@
 d1|Pas le temps d'apprendre ? Vous avez cinq minutes.
-d2|Je suis Sayyide, de Riwaya Academy. Calculons.
+d2|Je suis Sayyide Bilal, de Riwaya Academy. Calculons.
 d3|Cinq minutes par jour, trois cent soixante-cinq jours.
-d4|Plus de trente heures de Corane par an.
+d4|Plus de trente heures de Coran par an.
 d5|Le Prophète, paix et salut sur lui, a dit :
 d6|Les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu de chose.
 d7|La méthode : toujours au même moment.

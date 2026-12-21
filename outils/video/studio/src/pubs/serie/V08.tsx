@@ -16,7 +16,7 @@ import { VOIX } from "./voix-v08";
 
 const LIGNES: Ligne[] = [
   { id: "i1", texte: "Vous faites peut-être ces trois erreurs.", sansSousTitre: true },
-  { id: "i2", texte: "Je suis Sayyid, de Rewayah Academy. On les corrige ensemble.", apres: 0.1 },
+  { id: "i2", texte: "Je suis Sayyid Bilal, de Rewayah Academy. On les corrige ensemble.", apres: 0.1 },
   { id: "i3", texte: "Un : confondre deux lettres proches." },
   { id: "i4", texte: "Celle-ci sort du milieu de la gorge. Celle-là, du fond.", apres: 0.3 },
   { id: "i5", texte: "Deux : raccourcir une voyelle longue." },
@@ -57,8 +57,8 @@ const PlanI2: Plan = ({ t, m }) => {
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 600, display: "flex", justifyContent: "center", ...vient(t, m.quand("i2", "Sayyid") - 0.1, 0, fin) }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "18px 34px 18px 18px", borderRadius: 999, backgroundColor: C.carte }}>
-          <Avatar lettre="S" teinte="#CDB6FA" taille={72} />
-          <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 46, color: C.encre }}>Sayyid</span>
+          <Avatar lettre="B" teinte="#CDB6FA" taille={72} />
+          <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 46, color: C.encre }}>Sayyid Bilal</span>
           <span style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 32, color: C.doux }}>enseignant</span>
         </div>
       </div>
@@ -157,7 +157,7 @@ const PlanI9: Plan = ({ t, m }) => {
   return (
     <Ordinateur navigateur={false} style={vient(t, a, 0, fin, "bas")}>
       <div style={{ position: "absolute", inset: 18, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 14 }}>
-        <Vignette lettre="S" nom="Sayyid" teinte={C.lavande} parle={!on} />
+        <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lavande} parle={!on} />
         {[{ l: "F", n: "Fatou", c: "#CDB6FA" }, { l: "K", n: "Karim", c: "#E6D8FD" }, { l: "A", n: "Aminata", c: "#B79BF0" }, { l: "Y", n: "Youssouf", c: "#DCCAFD" }].map((e) => (
           <Vignette key={e.n} lettre={e.l} nom={e.n} teinte={e.c} />
         ))}

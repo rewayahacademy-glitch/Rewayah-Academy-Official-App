@@ -28,8 +28,12 @@ Mise à jour : 21/12/2026, nuit.
 ## Ce que j'ai décidé seul (vous pouvez le changer)
 
 - **On vouvoie** la personne qui regarde (« Vous lisez le Coran… »). C'est la règle de la marque pour les adultes.
-- Le présentateur s'appelle **Sayyid**. La voix de synthèse épelait ce nom lettre par lettre : je lui fais dire
-  « Sayyide » pour qu'il soit prononcé comme un mot. Le nom écrit à l'écran reste « Sayyid ».
+- Le présentateur s'appelle **Sayyid Bilal** (Sayyid est le titre, Bilal le prénom, comme vous l'avez demandé le 21/12).
+  La voix de synthèse épelait « Sayyid » lettre par lettre : je lui fais dire « Sayyide » pour qu'il soit prononcé comme
+  un mot. À l'écran, on lit « Sayyid Bilal ».
+- **« Coran »** : la voix disait « corané » à cause d'une erreur dans mon outil (il modifiait le mot deux fois). C'est
+  corrigé ; toutes les phrases qui contiennent « Coran » ont été refaites, dans les sept vidéos et dans « Comment
+  s'inscrire ».
 - **Aucun prix** dans les vidéos. Les prix restent sur le site.
 - Chaque vidéo porte une petite mention en haut : « Personnage dessiné · voix de synthèse », et « Écrans de
   démonstration · prénoms fictifs » quand on voit un téléphone ou un ordinateur.
