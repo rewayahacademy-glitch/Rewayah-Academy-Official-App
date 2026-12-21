@@ -22,6 +22,7 @@ import { Main, melanger, NomExpression, Ustadh, Visage } from "../composants/Ust
 import { borne, C, FORMAT, P, rgba } from "../marque/jetons";
 import { s, Son } from "./commun";
 import { Avatar, courbe } from "./QueVoitUnParent";
+import { ArcheBilal, FinSerie, THEME } from "./serie/moteur";
 
 // ---------- Le texte : ce qui est montré (`texte`) et ce qui est dit (`dit`, chiffres en toutes lettres) ----------
 type Ligne = { id: string; texte: string; dit?: string; apres?: number; sansSousTitre?: boolean };
@@ -121,7 +122,7 @@ const TitreVoix: React.FC<{ t: number; id: string; de?: number; a?: number; tail
         const e = courbe((t - w.a + 0.08) / 0.22);
         const fort = accent.some((x) => w.m.startsWith(x));
         return (
-          <span key={i} style={{ display: "inline-block", marginRight: "0.24em", opacity: e, transform: `translateY(${(1 - e) * 26}px) scale(${0.9 + 0.1 * e})`, color: fort ? C.lavande : undefined }}>
+          <span key={i} style={{ display: "inline-block", marginRight: "0.24em", opacity: e, transform: `translateY(${(1 - e) * 26}px) scale(${0.9 + 0.1 * e})`, color: fort ? C.lilas : undefined }}>
             {w.m}
           </span>
         );
@@ -135,7 +136,7 @@ const Appui: React.FC<{ t: number; a: number; x: number; y: number }> = ({ t, a,
   const u = t - a;
   if (u < -0.2 || u > 0.6) return null;
   const v = u < 0 ? 1 + u / 0.2 : 1 - borne(u / 0.4);
-  return <div style={{ position: "absolute", left: x - 46, top: y - 46, width: 92, height: 92, borderRadius: 99, backgroundColor: rgba(C.lavande, 0.25 * v), border: `4px solid ${rgba(C.lavande, 0.8 * v)}`, transform: `scale(${1 + borne(u / 0.6) * 0.8})` }} />;
+  return <div style={{ position: "absolute", left: x - 46, top: y - 46, width: 92, height: 92, borderRadius: 99, backgroundColor: rgba(C.lilas, 0.25 * v), border: `4px solid ${rgba(C.lilas, 0.8 * v)}`, transform: `scale(${1 + borne(u / 0.6) * 0.8})` }} />;
 };
 
 const Tape: React.FC<{ t: number; a: number; texte: string; vitesse?: number; style: React.CSSProperties }> = ({ t, a, texte, vitesse = 16, style }) => {
@@ -296,12 +297,12 @@ const SousTitre: React.FC<{ t: number }> = ({ t }) => {
   const e = courbe((t - mots[g[0]].a) / 0.16);
   return (
     <div style={{ position: "absolute", left: 50, right: 50, top: 1060, height: 170, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
-      <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 66, lineHeight: 1.05, letterSpacing: -1.5, transform: `scale(${0.92 + 0.08 * e})`, opacity: e, padding: "12px 28px", borderRadius: 34, backgroundColor: rgba(C.encre, 0.82) }}>
+      <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 66, lineHeight: 1.12, letterSpacing: -1.5, transform: `scale(${0.92 + 0.08 * e})`, opacity: e, padding: "6px 10px", textShadow: `0 4px 18px ${rgba(C.nuitViolette, 0.55)}` }}>
         {g.map((i) => {
           const dit = t >= mots[i].a - 0.05;
           const actuel = dit && (i + 1 >= mots.length || t < mots[i + 1].a);
           return (
-            <span key={i} style={{ marginRight: "0.22em", color: actuel ? C.lavande : C.texteSombre, opacity: dit ? 1 : 0.35, display: "inline-block", transform: `translateY(${actuel ? -4 : 0}px)` }}>
+            <span key={i} style={{ marginRight: "0.18em", padding: "0 0.14em", borderRadius: 12, color: actuel ? C.encre : C.blanc, backgroundColor: actuel ? THEME.puce : "transparent", textShadow: actuel ? "none" : undefined, opacity: dit ? 1 : 0.5, display: "inline-block" }}>
               {mots[i].m}
             </span>
           );
@@ -359,7 +360,7 @@ const PlanA2: React.FC<{ t: number }> = ({ t }) => {
         );
       })}
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 300, ...vient(t, chute, 0, fin, "loin") }}>
-        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 150, letterSpacing: -4, color: C.texteSombre, lineHeight: 1 }}>Pas<br /><span style={{ color: C.lavande }}>simple.</span></div>
+        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 150, letterSpacing: -4, color: C.texteSombre, lineHeight: 1 }}>Pas<br /><span style={{ color: C.lilas }}>simple.</span></div>
       </div>
     </>
   );
@@ -391,7 +392,7 @@ const PlanA4: React.FC<{ t: number }> = ({ t }) => {
   return (
     <Mobile style={vient(t, a, 0, fin, "droite")}>
       <div style={libelle}>Votre classe</div>
-      <div style={{ display: "flex", alignItems: "center", gap: 22, marginTop: 24, padding: 16, borderRadius: 28, backgroundColor: rgba(C.lilasPale, lp), boxShadow: `inset 0 0 0 ${3 * lp}px ${rgba(C.lavande, lp)}` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 22, marginTop: 24, padding: 16, borderRadius: 28, backgroundColor: rgba(C.lilasPale, lp), boxShadow: `inset 0 0 0 ${3 * lp}px ${rgba(C.lilas, lp)}` }}>
         <Avatar lettre="I" teinte="#CDB6FA" taille={84} />
         <div>
           <div style={valeur}>Sayyid Ibrahima</div>
@@ -460,16 +461,16 @@ const PlanA6: React.FC<{ t: number }> = ({ t }) => {
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 300, opacity: so }}>
         <div style={{ fontFamily: P.texte, fontWeight: 700, fontSize: 44, color: C.douxSombre, ...vient(t, a) }}>Près de</div>
         <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 250, letterSpacing: -10, lineHeight: 0.95, color: C.texteSombre, ...vient(t, n0, 0, Infinity, "loin") }}>{compte}</div>
-        <div style={{ fontFamily: P.titre, fontWeight: 700, fontSize: 56, letterSpacing: -1.2, color: C.texteSombre, ...vient(t, quand("a6", "enseignants") - 0.1) }}>enseignants <span style={{ color: C.lavande }}>déjà acceptés</span></div>
+        <div style={{ fontFamily: P.titre, fontWeight: 700, fontSize: 56, letterSpacing: -1.2, color: C.texteSombre, ...vient(t, quand("a6", "enseignants") - 0.1) }}>enseignants <span style={{ color: C.lilas }}>déjà acceptés</span></div>
       </div>
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 760, display: "flex", alignItems: "center", gap: 36, opacity: so }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 26px)", gap: 14 }}>
           {Array.from({ length: 28 }).map((_, i) => {
             const e = courbe((t - pays - i * 0.03) / 0.25);
-            return <div key={i} style={{ width: 26, height: 26, borderRadius: 99, backgroundColor: e > 0.5 ? C.lavande : rgba(C.lilas, 0.15), transform: `scale(${0.6 + 0.4 * e})` }} />;
+            return <div key={i} style={{ width: 26, height: 26, borderRadius: 99, backgroundColor: e > 0.5 ? C.lilas : rgba(C.lilas, 0.15), transform: `scale(${0.6 + 0.4 * e})` }} />;
           })}
         </div>
-        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 96, letterSpacing: -3, color: C.texteSombre, ...vient(t, pays) }}>28 <span style={{ fontSize: 60, color: C.lavande }}>pays</span></div>
+        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 96, letterSpacing: -3, color: C.texteSombre, ...vient(t, pays) }}>28 <span style={{ fontSize: 60, color: C.lilas }}>pays</span></div>
       </div>
     </>
   );
@@ -486,14 +487,14 @@ const PlanA7: React.FC<{ t: number }> = ({ t }) => {
     <>
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 300, opacity: so }}>
         <div style={{ fontFamily: P.texte, fontWeight: 700, fontSize: 44, color: C.douxSombre, ...vient(t, a) }}>Entre eux, ils parlent</div>
-        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 200, letterSpacing: -8, lineHeight: 1, color: C.texteSombre, ...vient(t, n, 0, Infinity, "loin") }}>17 <span style={{ fontSize: 110, color: C.lavande }}>langues</span></div>
+        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 200, letterSpacing: -8, lineHeight: 1, color: C.texteSombre, ...vient(t, n, 0, Infinity, "loin") }}>17 <span style={{ fontSize: 110, color: C.lilas }}>langues</span></div>
       </div>
       <div style={{ position: "absolute", left: 50, right: 50, top: 640, display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", opacity: so }}>
         {LANGUES.map((l, i) => {
           const e = courbe((t - n - 0.15 - i * 0.05) / 0.3);
           const ang = (i * 137 * Math.PI) / 180;
           return (
-            <div key={l} style={{ padding: "12px 24px", borderRadius: 999, backgroundColor: rgba(C.lilas, 0.12), boxShadow: `inset 0 0 0 2px ${rgba(C.lavande, 0.45)}`, fontFamily: P.texte, fontWeight: 700, fontSize: 30, color: C.texteSombre, opacity: e, transform: `translate(${Math.cos(ang) * (1 - e) * 300}px, ${Math.sin(ang) * (1 - e) * 300}px) scale(${0.7 + 0.3 * e})` }}>{l}</div>
+            <div key={l} style={{ padding: "12px 24px", borderRadius: 999, backgroundColor: rgba(C.lilas, 0.12), boxShadow: `inset 0 0 0 2px ${rgba(C.lilas, 0.45)}`, fontFamily: P.texte, fontWeight: 700, fontSize: 30, color: C.texteSombre, opacity: e, transform: `translate(${Math.cos(ang) * (1 - e) * 300}px, ${Math.sin(ang) * (1 - e) * 300}px) scale(${0.7 + 0.3 * e})` }}>{l}</div>
           );
         })}
       </div>
@@ -567,7 +568,7 @@ const PlanA10: React.FC<{ t: number }> = ({ t }) => {
     <>
       <Mobile style={vient(t, a, 0, fin, "droite")} dessus={
         <div style={{ position: "absolute", left: 14, right: 14, top: 14, display: "flex", alignItems: "center", gap: 14, padding: "16px 18px", borderRadius: 30, backgroundColor: NOIR, boxShadow: `0 20px 40px ${rgba("#000000", 0.35)}`, opacity: courbe((t - rep + 0.1) / 0.3), transform: `translateY(${(1 - courbe((t - rep + 0.1) / 0.35)) * -140}px)` }}>
-          <div style={{ width: 56, height: 56, borderRadius: 99, flexShrink: 0, backgroundColor: C.lavande, display: "flex", alignItems: "center", justifyContent: "center" }}><Icone nom="cloche" taille={32} couleur={C.encre} /></div>
+          <div style={{ width: 56, height: 56, borderRadius: 99, flexShrink: 0, backgroundColor: C.lilas, display: "flex", alignItems: "center", justifyContent: "center" }}><Icone nom="cloche" taille={32} couleur={C.encre} /></div>
           <div>
             <div style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 20, color: C.douxSombre }}>Rewayah Academy</div>
             <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 28, color: C.texteSombre }}>La direction vous répond.</div>
@@ -633,16 +634,15 @@ export const CommentSInscrire: React.FC = () => {
   const m = mention(t);
   const appuis = [quand("a8", "choisissez") + 0.25, quand("a9", "S'inscrire") + 0.25, quand("a10", "Quelques") + 0.5, quand("a10", "et la") - 0.05];
   return (
-    <AbsoluteFill style={{ backgroundColor: C.encre, overflow: "hidden" }}>
-      {/* Deux lueurs violettes, très douces, qui dérivent lentement. */}
-      <div style={{ position: "absolute", left: -420 + Math.sin(t * 0.3) * 60, top: -300, width: 1300, height: 1300, borderRadius: "50%", background: `radial-gradient(circle, ${rgba(C.violet, 0.28)}, transparent 62%)` }} />
-      <div style={{ position: "absolute", right: -520, top: 900 + Math.cos(t * 0.25) * 60, width: 1400, height: 1400, borderRadius: "50%", background: `radial-gradient(circle, ${rgba(C.nuitViolette, 0.9)}, transparent 65%)` }} />
+    <AbsoluteFill style={{ backgroundColor: THEME.fond, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: THEME.solA, bottom: 0, backgroundColor: THEME.sol }} />
       <div style={{ position: "absolute", inset: 0, transform: camera(t) }}>
         {IDS.filter(montre).map((id) => {
           const Plan = PLANS[id];
           return <Plan key={id} t={t} />;
         })}
       </div>
+      <ArcheBilal x={u.x} y={u.y} taille={u.taille} sens={u.sens} />
       <Ustadh x={u.x} y={u.y} taille={u.taille} temps={t} parle={parle} sens={u.sens} penche={u.penche} regard={u.regard} cible={u.cible} doigt={u.doigt}
         expression={u.visage} main={u.main} geste={u.geste} tenue="blanc" face={u.face} />
       <SousTitre t={t} />
@@ -651,6 +651,10 @@ export const CommentSInscrire: React.FC = () => {
           <span style={pastille}>{m}</span>
         </div>
       )}
+      <FinSerie t={t} a={DEBUT.a11 + 0.4} />
+      <div style={{ position: "absolute", left: 40, top: 40, width: 64, height: 64 }}>
+        <Img src={staticFile("logo/symbole-plein.svg")} style={{ width: 64, height: 63 }} />
+      </div>
       <Grain force={0.05} />
       {LIGNES.map((l) => <Son key={l.id} fichier={`inscrire3/${l.id}.wav`} a={DEBUT[l.id]} />)}
       <Son fichier="inscrire/passage.wav" a={0} volume={0.6} />
