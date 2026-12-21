@@ -188,7 +188,6 @@ const Ordinateur: React.FC<{ style?: React.CSSProperties; adresse: React.ReactNo
     <div style={{ margin: "0 -60px", height: 34, borderRadius: "0 0 30px 30px", background: `linear-gradient(#2A2342, #120E1C)` }} />
   </div>
 );
-const pastille: React.CSSProperties = { fontFamily: P.texte, fontWeight: 600, fontSize: 21, color: C.douxSombre, padding: "6px 16px", borderRadius: 99, backgroundColor: rgba(C.encre, 0.8) };
 
 // ---------- L'ustadh : une pose par plan, ses expressions au fil des mots, ce qu'il montre ----------
 type Pt = { x: number; y: number };
@@ -647,8 +646,8 @@ export const CommentSInscrire: React.FC = () => {
         expression={u.visage} main={u.main} geste={u.geste} tenue="blanc" face={u.face} />
       <SousTitre t={t} />
       {m && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1236, textAlign: "center" }}>
-          <span style={pastille}>{m}</span>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 232, textAlign: "center" }}>
+          <span style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 21, color: rgba(C.blanc, 0.82), textShadow: `0 2px 8px ${rgba(C.nuitViolette, 0.5)}` }}>{m}</span>
         </div>
       )}
       <FinSerie t={t} a={DEBUT.a11 + 0.4} />
