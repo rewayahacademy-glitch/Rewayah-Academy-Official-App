@@ -22,7 +22,7 @@ const LIGNES: Ligne[] = [
   { id: "f5", texte: "Et ensemble, ils parlent dix-sept langues.", apres: 0.2 },
   { id: "f6", texte: "Vous choisissez la langue des explications à l'inscription." },
   { id: "f7", texte: "Français, anglais, poular, et d'autres encore.", apres: 0.2 },
-  { id: "f8", texte: "On vous apprend à lire le Coran. Les explications, dans votre langue." },
+  { id: "f8", texte: "Nous vous apprenons à lire le Coran. Les explications, dans votre langue." },
   { id: "f9", texte: "Et votre classe garde toujours le même enseignant.", apres: 0.2 },
   { id: "f10", texte: "Dans quelle langue aimeriez-vous apprendre ? Dites-le en commentaire.", sansSousTitre: true },
   { id: "f11", texte: "Découvrez les classes sur rewayahacademy.com.", dit: "Découvrez les classes sur Rewayah academy point com.", sansSousTitre: true },

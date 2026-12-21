@@ -5,7 +5,7 @@ f4|Ils vivent dans vingt-huit pays.
 f5|Et ensemble, ils parlent dix-sept langues.
 f6|Vous choisissez la langue des explications à l'inscription.
 f7|Français, anglais, poular, et d'autres encore.
-f8|On vous apprend à lire le Coran. Les explications, dans votre langue.
+f8|Nous vous apprenons à lire le Coran. Les explications, dans votre langue.
 f9|Et votre classe garde toujours le même enseignant.
 f10|Dans quelle langue aimeriez-vous apprendre ? Dites-le en commentaire.
 f11|Découvrez les classes sur Riwaya academy point comme.

@@ -43,15 +43,15 @@ export const LIGNES: Ligne[] = [
  * (mesurés sur les fichiers, en secondes). Les mots sont placés en proportion, entre ces deux instants.
  */
 export const VOIX: Record<string, { duree: number; de: number; a: number; reperes?: [string, number][] }> = {
-  a1: { duree: 3.85, de: 0.05, a: 3.7, reperes: [["Coran", 1.74], ["Et vous", 2.93], ["aussi", 3.26]] },
+  a1: { duree: 3.94, de: 0.02, a: 3.84, reperes: [["Coran", 2.08], ["Et vous", 2.66], ["aussi", 3.2]] },
   a2: { duree: 4.8, de: 0.05, a: 4.7, reperes: [["enseignant", 0.8], ["à la", 1.34], ["bonne heure", 1.85], ["près", 2.48], ["pas simple", 3.76]] },
-  a3: { duree: 3.7, de: 0.33, a: 3.6, reperes: [["Academy", 0.85], ["le Coran", 1.76], ["en ligne", 2.16], ["en petite", 2.78], ["classe", 3.06]] },
+  a3: { duree: 4.39, de: 0.02, a: 3.6, reperes: [["Academy", 0.58], ["le Coran", 1.52], ["en ligne", 2.42], ["en petite", 2.9], ["classe", 3.2]] },
   a4: { duree: 3.2, de: 0.05, a: 3.1, reperes: [["toujours", 1.5], ["même enseignant", 2.34]] },
   a5: { duree: 2.35, de: 0.05, a: 2.28, reperes: [["vous voyez", 1.0], ["chacun", 1.78]] },
   a6: { duree: 4.4, de: 0.05, a: 4.3, reperes: [["quatre cents", 0.34], ["enseignants", 0.76], ["déjà", 1.9], ["dans", 3.3], ["vingt-huit", 3.42], ["pays", 3.78]] },
   a7: { duree: 2.15, de: 0.05, a: 2.08, reperes: [["ils parlent", 0.88], ["dix-sept", 1.2], ["langues", 1.56]] },
   a8: { duree: 2.8, de: 0.05, a: 2.72, reperes: [["vous choisissez", 0.66], ["la langue", 1.34], ["explications", 1.84]] },
-  a9: { duree: 4.25, de: 0.05, a: 4.2, reperes: [["Rewayah", 1.0], ["point com", 2.02], ["puis", 3.12], ["S'inscrire", 3.3]] },
+  a9: { duree: 5.41, de: 0.02, a: 4.5, reperes: [["Rewayah", 1.4], ["point com", 2.42], ["puis", 3.46], ["S'inscrire", 3.8]] },
   a10: { duree: 2.58, de: 0.05, a: 2.5, reperes: [["et la", 0.7], ["direction", 1.4]] },
   a11: { duree: 3.08, de: 0.05, a: 3.0, reperes: [["Pour vos", 1.04], ["pour vous", 2.48]] },
 };
