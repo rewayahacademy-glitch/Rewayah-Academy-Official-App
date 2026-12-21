@@ -52,7 +52,7 @@ const PlanC1: Plan = ({ t, m }) => {
         {LETTRES.map((x, i) => {
           const a = 0.1 + i * 0.12;
           const e = courbe((t - a) / 0.35);
-          return <div key={x.l} style={{ fontFamily: P.arabe, fontSize: 170, color: C.lavande, opacity: e, transform: `translateY(${(1 - e) * -260}px) rotate(${(1 - e) * (i % 2 ? 30 : -30)}deg)` }}>{x.l}</div>;
+          return <div key={x.l} style={{ fontFamily: P.arabe, fontSize: 170, color: C.lilas, opacity: e, transform: `translateY(${(1 - e) * -260}px) rotate(${(1 - e) * (i % 2 ? 30 : -30)}deg)` }}>{x.l}</div>;
         })}
       </div>
     </div>
@@ -93,7 +93,7 @@ const PlanC3: Plan = ({ t, m }) => {
       </div>
       <div style={{ position: "absolute", right: MARGE, top: 330, textAlign: "right", ...vient(t, n0 - 0.2, 0, fin, "droite") }}>
         <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 300, letterSpacing: -12, lineHeight: 0.9, color: C.texteSombre }}>{n}</div>
-        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 64, color: C.lavande }}>fois par jour</div>
+        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 64, color: C.lilas }}>fois par jour</div>
         <div style={{ fontFamily: P.texte, fontWeight: 700, fontSize: 40, color: C.douxSombre, marginTop: 8 }}>au moins</div>
       </div>
     </>
@@ -110,10 +110,10 @@ const PlanC4: Plan = ({ t, m }) => {
         {[0, 1, 2, 3, 4].map((i) => <div key={i} style={vient(t, a + 0.1, i, fin, "haut")}><Pastille nom="horloge" taille={160} /></div>)}
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 560, display: "flex", justifyContent: "center", ...vient(t, cible, 0, fin, "loin") }}>
-        <Pastille nom="cible" taille={220} fond={C.lavande} couleur={C.encre} />
+        <Pastille nom="cible" taille={220} fond={C.lilas} couleur={C.encre} />
       </div>
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 830, textAlign: "center", ...vient(t, cible + 0.1, 0, fin) }}>
-        <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 84, color: C.texteSombre, letterSpacing: -2 }}>Chaque lettre <span style={{ color: C.lavande }}>compte</span></span>
+        <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 84, color: C.texteSombre, letterSpacing: -2 }}>Chaque lettre <span style={{ color: C.lilas }}>compte</span></span>
       </div>
     </>
   );
@@ -130,9 +130,9 @@ const PlanTete: Plan = ({ t, m }) => {
     <div style={{ position: "absolute", inset: 0, ...vient(t, a, 0, fin, "bas") }}>
       <TeteProfil {...TETE} temps={t} points={points} machoire={i === 3 ? e : 0} opacite={1} />
       <div style={{ position: "absolute", left: 640, right: 40, top: 320, textAlign: "center", opacity: e, transform: `scale(${0.8 + 0.2 * e})` }}>
-        <div style={{ fontFamily: P.arabe, fontSize: 230, lineHeight: 1.1, color: C.lavande }}>{x.l}</div>
+        <div style={{ fontFamily: P.arabe, fontSize: 230, lineHeight: 1.1, color: C.lilas }}>{x.l}</div>
         <div style={{ fontFamily: P.coran, fontSize: 84, color: C.texteSombre, direction: "rtl", marginTop: 10 }}>
-          {x.mot[0]}<span style={{ color: C.lavande }}>{x.mot[1]}</span>{x.mot[2]}
+          {x.mot[0]}<span style={{ color: C.lilas }}>{x.mot[1]}</span>{x.mot[2]}
         </div>
         <div style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 26, color: C.douxSombre, marginTop: 6 }}>Al-Fatiha · {x.ref}</div>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 12, marginTop: 30, padding: "14px 24px", borderRadius: 999, backgroundColor: C.carte }}>
@@ -152,14 +152,14 @@ const PlanC9: Plan = ({ t, m }) => {
   return (
     <Ordinateur navigateur={false} style={vient(t, a, 0, fin, "bas")}>
       <div style={{ position: "absolute", inset: 18, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 14 }}>
-        <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lavande} parle={!on} />
+        <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lilas} parle={!on} />
         {[{ l: "F", n: "Fatou", c: "#CDB6FA" }, { l: "K", n: "Karim", c: "#E6D8FD" }, { l: "A", n: "Aminata", c: "#B79BF0" }, { l: "Y", n: "Youssouf", c: "#DCCAFD" }].map((e) => (
           <Vignette key={e.n} lettre={e.l} nom={e.n} teinte={e.c} />
         ))}
         <div style={{ position: "relative" }}>
           <Vignette lettre="V" nom="Vous" teinte={C.lilas} parle={on} style={{ height: "100%" }} />
           <div style={{ position: "absolute", left: 0, right: 0, top: 12, display: "flex", justifyContent: "center", ...vient(t, tour, 0, Infinity, "loin") }}>
-            <span style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", borderRadius: 999, backgroundColor: C.lavande, fontFamily: P.titre, fontWeight: 800, fontSize: 24, color: C.encre }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", borderRadius: 999, backgroundColor: C.lilas, fontFamily: P.titre, fontWeight: 800, fontSize: 24, color: C.encre }}>
               <Icone nom="son" taille={24} couleur={C.encre} />À votre tour
             </span>
           </div>
@@ -181,7 +181,7 @@ const PlanC10: Plan = ({ t, m }) => {
         ))}
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 800, display: "flex", justifyContent: "center", alignItems: "center", gap: 16, ...vient(t, m.quand("c10", "Écrivez") - 0.1, 0, fin) }}>
-        <Pastille nom="plus" taille={90} fond={C.lavande} couleur={C.encre} />
+        <Pastille nom="plus" taille={90} fond={C.lilas} couleur={C.encre} />
         <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 56, color: C.texteSombre }}>En commentaire</span>
       </div>
     </>

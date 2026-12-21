@@ -84,7 +84,7 @@ const Livre: React.FC<{ t: number; m: Moteur01; ferme: number }> = ({ t, m, ferm
             const lu = n === 0 && i < avance;
             const coince = n === 0 && i === 3 && t > bute - 0.1 && t < recommence;
             return (
-              <span key={i} style={{ borderRadius: 12, padding: "0 6px", backgroundColor: coince ? rgba(C.lavande, 0.45) : lu ? rgba(C.lilas, 0.5) : "transparent", display: "inline-block", transform: coince ? `translateX(${secoue}px)` : undefined }}>{w}</span>
+              <span key={i} style={{ borderRadius: 12, padding: "0 6px", backgroundColor: coince ? rgba(C.lilas, 0.45) : lu ? rgba(C.lilas, 0.5) : "transparent", display: "inline-block", transform: coince ? `translateX(${secoue}px)` : undefined }}>{w}</span>
             );
           })}
         </div>
@@ -145,9 +145,9 @@ const PlanB7: Plan = ({ t, m }) => {
   const a = m.quand("b7", "Deux") - 0.05, fin = m.finPlan("b7");
   return (
     <>
-      <Gros t={t} a={a} fin={fin} taille={420} top={250} couleur={C.lavande}>×2</Gros>
+      <Gros t={t} a={a} fin={fin} taille={420} top={250} couleur={C.lilas}>×2</Gros>
       <div style={{ position: "absolute", left: 0, right: 0, top: 720, display: "flex", justifyContent: "center", gap: 40 }}>
-        {[0, 1].map((i) => <div key={i} style={vient(t, a + 0.25 + i * 0.15, 0, fin, "loin")}><Pastille nom="coche" taille={130} fond={C.lavande} couleur={C.encre} /></div>)}
+        {[0, 1].map((i) => <div key={i} style={vient(t, a + 0.25 + i * 0.15, 0, fin, "loin")}><Pastille nom="coche" taille={130} fond={C.lilas} couleur={C.encre} /></div>)}
       </div>
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 900, textAlign: "center" }}>
         <TitreVoix t={t} m={m} id="b7" de={1} taille={72} accent={["peine"]} />
@@ -164,7 +164,7 @@ const PlanB8: Plan = ({ t, m }) => {
   return (
     <Ordinateur navigateur={false} style={vient(t, a, 0, fin, "bas")}>
       <div style={{ position: "absolute", inset: 18, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 14 }}>
-        <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lavande} parle={m.parle(t) > 0 && k < 0} />
+        <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lilas} parle={m.parle(t) > 0 && k < 0} />
         {ELEVES.map((e, i) => (
           <div key={e.n} style={vient(t, a + 0.3 + i * 0.12)}>
             <Vignette lettre={e.l} nom={e.n} teinte={e.c} parle={i === 3 && k > 0} style={{ height: "100%" }} />
@@ -186,7 +186,7 @@ const PlanB9: Plan = ({ t, m }) => {
   return (
     <Mobile onglet={1} style={vient(t, a, 0, fin, "droite")}>
       <div style={libelle}>Votre classe</div>
-      <div style={{ display: "flex", alignItems: "center", gap: 22, marginTop: 24, padding: 16, borderRadius: 28, backgroundColor: rgba(C.lilasPale, lp), boxShadow: `inset 0 0 0 ${3 * lp}px ${rgba(C.lavande, lp)}` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 22, marginTop: 24, padding: 16, borderRadius: 28, backgroundColor: rgba(C.lilasPale, lp), boxShadow: `inset 0 0 0 ${3 * lp}px ${rgba(C.lilas, lp)}` }}>
         <Avatar lettre="B" teinte="#CDB6FA" taille={84} />
         <div>
           <div style={valeur}>Sayyid Bilal</div>

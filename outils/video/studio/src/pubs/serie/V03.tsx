@@ -40,10 +40,10 @@ const PlanD1: Plan = ({ t, m }) => {
   return (
     <div style={{ opacity: 1 - courbe((t - fin) / 0.2) }}>
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 280 }}>
-        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 140, lineHeight: 0.95, letterSpacing: -5, color: C.texteSombre, whiteSpace: "nowrap" }}>Pas le <span style={{ color: C.lavande }}>temps</span> ?</div>
+        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 140, lineHeight: 0.95, letterSpacing: -5, color: C.texteSombre, whiteSpace: "nowrap" }}>Pas le <span style={{ color: C.lilas }}>temps</span> ?</div>
       </div>
       <div style={{ position: "absolute", left: MARGE, top: 450, display: "flex", alignItems: "center", gap: 30, ...vient(t, cinq - 0.4, 0, fin, "gauche") }}>
-        <div style={{ transform: `rotate(${r}deg)` }}><Pastille nom="sablier" taille={170} fond={C.lavande} couleur={C.encre} /></div>
+        <div style={{ transform: `rotate(${r}deg)` }}><Pastille nom="sablier" taille={170} fond={C.lilas} couleur={C.encre} /></div>
         <div style={{ opacity: courbe((t - cinq) / 0.25) }}>
           <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 150, letterSpacing: -5, lineHeight: 0.9, color: C.texteSombre }}>5 min</div>
           <div style={{ fontFamily: P.titre, fontWeight: 700, fontSize: 48, color: C.douxSombre }}>par jour</div>
@@ -94,12 +94,12 @@ const PlanD3: Plan = ({ t, m }) => {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginTop: 22 }}>
           {TOUCHES.map((k) => (
-            <div key={k} style={{ height: 76, borderRadius: 22, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: P.titre, fontWeight: 700, fontSize: 36, color: "×−+=÷".includes(k) ? C.blanc : C.encre, backgroundColor: appuie(k) ? C.lavande : "×−+=÷".includes(k) ? C.violet : C.carte, boxShadow: `inset 0 0 0 2px ${C.creux}`, transform: `scale(${appuie(k) ? 0.92 : 1})` }}>{k}</div>
+            <div key={k} style={{ height: 76, borderRadius: 22, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: P.titre, fontWeight: 700, fontSize: 36, color: "×−+=÷".includes(k) ? C.blanc : C.encre, backgroundColor: appuie(k) ? C.lilas : "×−+=÷".includes(k) ? C.violet : C.carte, boxShadow: `inset 0 0 0 2px ${C.creux}`, transform: `scale(${appuie(k) ? 0.92 : 1})` }}>{k}</div>
           ))}
         </div>
       </Mobile>
       <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center", opacity: gros * (1 - courbe((t - fin) / 0.2)), transform: `scale(${0.6 + 0.4 * gros})` }}>
-        <div style={{ padding: "34px 56px", borderRadius: 48, backgroundColor: C.lavande, textAlign: "center", boxShadow: `0 30px 80px ${rgba("#000000", 0.45)}` }}>
+        <div style={{ padding: "34px 56px", borderRadius: 48, backgroundColor: C.lilas, textAlign: "center", boxShadow: `0 30px 80px ${rgba("#000000", 0.45)}` }}>
           <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 150, letterSpacing: -5, lineHeight: 0.95, color: C.encre }}>+ de 30 h</div>
           <div style={{ fontFamily: P.titre, fontWeight: 700, fontSize: 50, color: C.nuitViolette }}>de Coran par an</div>
         </div>
@@ -142,7 +142,7 @@ const PlanD7: Plan = ({ t, m }) => {
         const actif = t >= a && (i === 2 || t < m.debutPlan(ETAPES[i + 1].id));
         return (
           <div key={e.id} style={{ display: "flex", alignItems: "center", gap: 26, padding: "24px 28px", marginBottom: 20, borderRadius: 36, backgroundColor: actif ? C.carte : rgba(C.carte, 0.14), ...vient(t, a, 0, Infinity, "gauche") }}>
-            <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 56, color: actif ? C.violet : C.lavande, width: 40 }}>{i + 1}</span>
+            <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 56, color: actif ? C.violet : C.lilas, width: 40 }}>{i + 1}</span>
             <div style={{ display: "flex", gap: 12 }}>
               {e.icones.map((n) => <Pastille key={n} nom={n} taille={96} fond={actif ? C.lilasPale : rgba(C.lilas, 0.25)} couleur={C.violet} />)}
             </div>
@@ -192,7 +192,7 @@ const PlanD11: Plan = ({ t, m }) => {
   return (
     <>
       <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center", ...vient(t, a, 0, fin, "loin") }}>
-        <div style={{ transform: `scale(${bat})` }}><Pastille nom="signet" taille={190} fond={C.lavande} couleur={C.encre} /></div>
+        <div style={{ transform: `scale(${bat})` }}><Pastille nom="signet" taille={190} fond={C.lilas} couleur={C.encre} /></div>
       </div>
       <Gros t={t} a={a + 0.25} fin={fin} taille={190} top={540}>Ce soir.</Gros>
     </>

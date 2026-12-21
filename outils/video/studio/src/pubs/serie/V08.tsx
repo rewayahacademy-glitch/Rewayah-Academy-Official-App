@@ -32,7 +32,7 @@ export const M08 = creerMoteur(LIGNES, VOIX, 1.4);
 /** Le numéro de l'erreur et son nom, en haut. */
 const Numero: React.FC<{ t: number; a: number; fin: number; n: number; nom: string }> = ({ t, a, fin, n, nom }) => (
   <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 270, display: "flex", alignItems: "center", gap: 26, ...vient(t, a, 0, fin, "gauche") }}>
-    <div style={{ width: 130, height: 130, borderRadius: 65, backgroundColor: C.lavande, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: P.titre, fontWeight: 800, fontSize: 90, color: C.encre }}>{n}</div>
+    <div style={{ width: 130, height: 130, borderRadius: 65, backgroundColor: C.lilas, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: P.titre, fontWeight: 800, fontSize: 90, color: C.encre }}>{n}</div>
     <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 60, lineHeight: 1.02, color: C.texteSombre }}>{nom}</span>
   </div>
 );
@@ -42,8 +42,8 @@ const PlanI1: Plan = ({ t, m }) => {
   const e = courbe((t - 0.05) / 0.3);
   return (
     <div style={{ opacity: 1 - courbe((t - fin) / 0.2) }}>
-      <div style={{ position: "absolute", right: 60, top: 200, fontFamily: P.titre, fontWeight: 800, fontSize: 420, lineHeight: 1, color: C.lavande, transform: `scale(${0.5 + 0.5 * e}) rotate(${(1 - e) * -20}deg)`, opacity: e }}>3</div>
-      <div style={{ position: "absolute", left: MARGE, top: 300, fontFamily: P.titre, fontWeight: 800, fontSize: 104, lineHeight: 1, letterSpacing: -3, color: C.texteSombre }}>Vous<br />faites<br /><span style={{ color: C.lavande }}>ces</span> erreurs ?</div>
+      <div style={{ position: "absolute", right: 60, top: 200, fontFamily: P.titre, fontWeight: 800, fontSize: 420, lineHeight: 1, color: C.lilas, transform: `scale(${0.5 + 0.5 * e}) rotate(${(1 - e) * -20}deg)`, opacity: e }}>3</div>
+      <div style={{ position: "absolute", left: MARGE, top: 300, fontFamily: P.titre, fontWeight: 800, fontSize: 104, lineHeight: 1, letterSpacing: -3, color: C.texteSombre }}>Vous<br />faites<br /><span style={{ color: C.lilas }}>ces</span> erreurs ?</div>
     </div>
   );
 };
@@ -85,7 +85,7 @@ const PlanI3: Plan = ({ t, m }) => {
       <Numero t={t} a={a} fin={Infinity} n={1} nom={"Deux lettres\nproches"} />
       <TeteProfil {...TETE} temps={t} opacite={k} points={[{ lieu: "gorge", force: h1 }, { lieu: "fond", force: h2 }]} />
       <div style={{ position: "absolute", top: 470, left: 120 + 450 * k, right: 120 - 60 * k, display: "flex", flexDirection: k > 0.5 ? "column" : "row", justifyContent: "space-between", alignItems: "center", gap: 20, direction: "rtl", ...vient(t, m.quand("i3", "deux lettres") - 0.2, 0, Infinity, "loin") }}>
-        {lettre("ح", C.lavande, h1, "milieu")}
+        {lettre("ح", C.lilas, h1, "milieu")}
         {lettre("ه", C.lilas, h2, "fond")}
       </div>
     </div>
@@ -100,7 +100,7 @@ const PlanI5: Plan = ({ t, m }) => {
     <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 20 }}>
       {Array.from({ length: n }, (_, i) => (
         <div key={i} style={{ width: 90, height: 34, borderRadius: 12, backgroundColor: rgba(C.lilas, 0.2), overflow: "hidden" }}>
-          <div style={{ width: `${100 * courbe((t - a0 - i * 0.35) / 0.35)}%`, height: "100%", backgroundColor: C.lavande }} />
+          <div style={{ width: `${100 * courbe((t - a0 - i * 0.35) / 0.35)}%`, height: "100%", backgroundColor: C.lilas }} />
         </div>
       ))}
     </div>
@@ -117,7 +117,7 @@ const PlanI5: Plan = ({ t, m }) => {
         <div style={{ textAlign: "center", ...vient(t, m.quand("i5", "longue") - 0.2, 0, Infinity, "loin") }}>
           <div style={{ fontFamily: P.arabe, fontSize: 180, lineHeight: 1.2, color: C.texteSombre }}>بَا</div>
           {temps(2, d)}
-          <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 38, color: C.lavande, marginTop: 14, direction: "ltr", ...vient(t, d) }}>2 temps</div>
+          <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 38, color: C.lilas, marginTop: 14, direction: "ltr", ...vient(t, d) }}>2 temps</div>
         </div>
       </div>
     </div>
@@ -136,12 +136,12 @@ const PlanI7: Plan = ({ t, m }) => {
       <Numero t={t} a={a} fin={Infinity} n={3} nom="La chadda" />
       <div style={{ position: "absolute", left: 0, right: 0, top: 440, textAlign: "center", opacity: 1 - verset }}><div style={vient(t, m.quand("i7", "chadda") - 0.2, 0, Infinity, "loin")}>
         <span style={{ fontFamily: P.coran, fontSize: 230, lineHeight: 1.4, color: C.texteSombre }}>رَبِّ</span>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 360, fontFamily: P.arabe, fontSize: 110, color: C.lavande, opacity: dedouble, direction: "rtl" }}>ب + ب</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 360, fontFamily: P.arabe, fontSize: 110, color: C.lilas, opacity: dedouble, direction: "rtl" }}>ب + ب</div>
       </div></div>
-      <div style={{ position: "absolute", left: 430, top: 380, opacity: loupe, transform: `translateX(${(1 - loupe) * 160}px)` }}><Pastille nom="loupe" taille={150} fond={rgba(C.lavande, 0.85)} couleur={C.encre} /></div>
+      <div style={{ position: "absolute", left: 430, top: 380, opacity: loupe, transform: `translateX(${(1 - loupe) * 160}px)` }}><Pastille nom="loupe" taille={150} fond={rgba(C.lilas, 0.85)} couleur={C.encre} /></div>
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 520, textAlign: "center", opacity: verset, transform: `scale(${0.9 + 0.1 * verset})` }}>
         <div style={{ fontFamily: P.coran, fontSize: 80, lineHeight: 1.6, color: C.texteSombre, direction: "rtl" }}>
-          ٱلْحَمْدُ لِلَّهِ <span style={{ color: C.lavande }}>رَبِّ</span> ٱلْعَٰلَمِينَ
+          ٱلْحَمْدُ لِلَّهِ <span style={{ color: C.lilas }}>رَبِّ</span> ٱلْعَٰلَمِينَ
         </div>
         <div style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 28, color: C.douxSombre, marginTop: 10 }}>Al-Fatiha · 1:2</div>
       </div>
@@ -157,13 +157,13 @@ const PlanI9: Plan = ({ t, m }) => {
   return (
     <Ordinateur navigateur={false} style={vient(t, a, 0, fin, "bas")}>
       <div style={{ position: "absolute", inset: 18, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 14 }}>
-        <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lavande} parle={!on} />
+        <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lilas} parle={!on} />
         {[{ l: "F", n: "Fatou", c: "#CDB6FA" }, { l: "K", n: "Karim", c: "#E6D8FD" }, { l: "A", n: "Aminata", c: "#B79BF0" }, { l: "Y", n: "Youssouf", c: "#DCCAFD" }].map((e) => (
           <Vignette key={e.n} lettre={e.l} nom={e.n} teinte={e.c} />
         ))}
         <div style={{ position: "relative" }}>
           <Vignette lettre="V" nom="Vous" teinte={C.lilas} parle={on} style={{ height: "100%" }} />
-          <div style={{ position: "absolute", right: 10, top: 10, ...vient(t, tour + 0.3, 0, Infinity, "loin") }}><Pastille nom="coche" taille={56} fond={C.lavande} couleur={C.encre} /></div>
+          <div style={{ position: "absolute", right: 10, top: 10, ...vient(t, tour + 0.3, 0, Infinity, "loin") }}><Pastille nom="coche" taille={56} fond={C.lilas} couleur={C.encre} /></div>
         </div>
       </div>
     </Ordinateur>
@@ -181,7 +181,7 @@ const PlanI10: Plan = ({ t, m }) => {
         ))}
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 720, display: "flex", justifyContent: "center", alignItems: "center", gap: 16, ...vient(t, m.quand("i10", "commentaire") - 0.3, 0, fin) }}>
-        <Pastille nom="plus" taille={90} fond={C.lavande} couleur={C.encre} />
+        <Pastille nom="plus" taille={90} fond={C.lilas} couleur={C.encre} />
         <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 56, color: C.texteSombre }}>En commentaire</span>
       </div>
     </>

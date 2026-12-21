@@ -40,7 +40,7 @@ const Globe: React.FC<{ t: number; taille: number; allumes: number; tourne?: num
   return (
     <svg width={taille} height={taille} viewBox="-110 -110 220 220">
       <defs><clipPath id="sphere"><circle r={100} /></clipPath></defs>
-      <circle r={100} fill={C.nuitViolette} stroke={C.lavande} strokeWidth={3} />
+      <circle r={100} fill={C.nuitViolette} stroke={C.lilas} strokeWidth={3} />
       <g clipPath="url(#sphere)" stroke={rgba(C.lilas, 0.35)} strokeWidth={1.6} fill="none">
         {[-60, -30, 0, 30, 60].map((y) => <ellipse key={y} cx={0} cy={y} rx={Math.sqrt(1e4 - y * y)} ry={8} />)}
         {[-120, -60, 0, 60, 120].map((k) => {
@@ -50,8 +50,8 @@ const Globe: React.FC<{ t: number; taille: number; allumes: number; tourne?: num
       </g>
       {POINTS.map((p, i) => i < allumes && (
         <g key={i}>
-          <circle cx={p.x * 92} cy={p.y * 92} r={9} fill={rgba(C.lavande, 0.3)} />
-          <circle cx={p.x * 92} cy={p.y * 92} r={4.5} fill={C.lavande} />
+          <circle cx={p.x * 92} cy={p.y * 92} r={9} fill={rgba(C.lilas, 0.3)} />
+          <circle cx={p.x * 92} cy={p.y * 92} r={4.5} fill={C.lilas} />
         </g>
       ))}
     </svg>
@@ -63,7 +63,7 @@ const PlanF1: Plan = ({ t, m }) => {
   return (
     <div style={{ opacity: 1 - courbe((t - fin) / 0.2) }}>
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 270 }}>
-        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 150, lineHeight: 0.95, letterSpacing: -5, color: C.texteSombre }}>Qui <span style={{ color: C.lavande }}>enseigne</span></div>
+        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 150, lineHeight: 0.95, letterSpacing: -5, color: C.texteSombre }}>Qui <span style={{ color: C.lilas }}>enseigne</span></div>
         <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 84, letterSpacing: -2, color: C.texteSombre, marginTop: 6 }}>vraiment ?</div>
       </div>
       <div style={{ position: "absolute", right: 40, top: 560, ...vient(t, 0.3, 0, fin, "droite") }}><Globe t={t} taille={260} allumes={0} /></div>
@@ -91,7 +91,7 @@ const PlanF2: Plan = ({ t, m }) => {
 
 /** f3 : la grille d'avatars se remplit ; le compteur monte. */
 const LETTRES = "AMFKSYOBIDHRTNLZ";
-const TEINTES = ["#CDB6FA", "#E6D8FD", "#B79BF0", "#DCCAFD", C.lavande];
+const TEINTES = ["#CDB6FA", "#E6D8FD", "#B79BF0", "#DCCAFD", C.lilas];
 const PlanF3: Plan = ({ t, m }) => {
   const a = m.debutPlan("f3"), fin = m.finPlan("f3");
   const k = courbe((t - m.quand("f3", "Près")) / 1.6);
@@ -108,7 +108,7 @@ const PlanF3: Plan = ({ t, m }) => {
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 760, textAlign: "center", ...vient(t, a + 0.2) }}>
         <span style={{ fontFamily: P.titre, fontWeight: 700, fontSize: 52, color: C.douxSombre }}>près de </span>
         <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 130, letterSpacing: -4, color: C.texteSombre }}>{n}</span>
-        <div style={{ fontFamily: P.titre, fontWeight: 700, fontSize: 46, color: C.lavande }}>enseignants acceptés</div>
+        <div style={{ fontFamily: P.titre, fontWeight: 700, fontSize: 46, color: C.lilas }}>enseignants acceptés</div>
       </div>
     </div>
   );
@@ -134,11 +134,11 @@ const PlanF4: Plan = ({ t, m }) => {
       })}
       <div style={{ position: "absolute", left: MARGE, top: 880, ...vient(t, m.quand("f4", "vingt") - 0.1, 0, Infinity, "gauche") }}>
         <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 120, letterSpacing: -4, color: C.texteSombre }}>28</span>
-        <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 54, color: C.lavande }}> pays</span>
+        <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 54, color: C.lilas }}> pays</span>
       </div>
       <div style={{ position: "absolute", right: MARGE, top: 880, ...vient(t, tB, 0, Infinity, "droite") }}>
         <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 120, letterSpacing: -4, color: C.texteSombre }}>17</span>
-        <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 54, color: C.lavande }}> langues</span>
+        <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 54, color: C.lilas }}> langues</span>
       </div>
     </div>
   );
@@ -202,12 +202,12 @@ const PlanF9: Plan = ({ t, m }) => {
   return (
     <Ordinateur navigateur={false} style={vient(t, a, 0, fin, "bas")}>
       <div style={{ position: "absolute", left: 18, right: 18, top: 14, display: "flex", alignItems: "center", gap: 12 }}>
-        <Icone nom="calendrier" taille={30} couleur={C.lavande} />
+        <Icone nom="calendrier" taille={30} couleur={C.lilas} />
         <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 30, color: C.blanc }}>{JOURS[j]} · 19 h</span>
       </div>
       <div style={{ position: "absolute", inset: "64px 18px 18px", display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 14 }}>
         <div style={{ gridRow: "1 / span 2", position: "relative" }}>
-          <Vignette lettre="B" nom="Sayyid Bilal · le même" teinte={C.lavande} parle style={{ height: "100%" }} />
+          <Vignette lettre="B" nom="Sayyid Bilal · le même" teinte={C.lilas} parle style={{ height: "100%" }} />
         </div>
         {[{ l: "F", n: "Fatou", c: "#CDB6FA" }, { l: "K", n: "Karim", c: "#E6D8FD" }, { l: "A", n: "Aminata", c: "#B79BF0" }, { l: "V", n: "Vous", c: C.lilas }].map((e) => (
           <Vignette key={e.n} lettre={e.l} nom={e.n} teinte={e.c} />
@@ -229,7 +229,7 @@ const PlanF10: Plan = ({ t, m }) => {
         ))}
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 760, display: "flex", justifyContent: "center", alignItems: "center", gap: 16, ...vient(t, m.quand("f10", "Dites") - 0.1, 0, fin) }}>
-        <Pastille nom="plus" taille={90} fond={C.lavande} couleur={C.encre} />
+        <Pastille nom="plus" taille={90} fond={C.lilas} couleur={C.encre} />
         <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 56, color: C.texteSombre }}>En commentaire</span>
       </div>
     </>

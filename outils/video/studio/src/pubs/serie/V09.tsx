@@ -37,7 +37,7 @@ const Liste: React.FC<{ t: number; a: number; coches: number; style?: React.CSSP
       const on = i < coches;
       return (
         <div key={c} style={{ display: "flex", alignItems: "center", gap: 22, padding: petit ? "16px 22px" : "24px 28px", borderRadius: 30, backgroundColor: on ? C.carte : rgba(C.carte, 0.12), ...vient(t, a, i, Infinity, "gauche") }}>
-          <div style={{ width: petit ? 60 : 80, height: petit ? 60 : 80, borderRadius: 40, backgroundColor: on ? C.lavande : "transparent", boxShadow: on ? "none" : `inset 0 0 0 4px ${rgba(C.lilas, 0.5)}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: P.titre, fontWeight: 800, fontSize: petit ? 34 : 44, color: on ? C.encre : C.lilas }}>
+          <div style={{ width: petit ? 60 : 80, height: petit ? 60 : 80, borderRadius: 40, backgroundColor: on ? C.lilas : "transparent", boxShadow: on ? "none" : `inset 0 0 0 4px ${rgba(C.lilas, 0.5)}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: P.titre, fontWeight: 800, fontSize: petit ? 34 : 44, color: on ? C.encre : C.lilas }}>
             {on ? <Icone nom="coche" taille={petit ? 36 : 46} couleur={C.encre} /> : i + 1}
           </div>
           <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: petit ? 38 : 46, color: on ? C.encre : C.texteSombre }}>{c}</span>
@@ -52,7 +52,7 @@ const PlanJ1: Plan = ({ t, m }) => {
   return (
     <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 280, opacity: 1 - courbe((t - fin) / 0.2) }}>
       <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 84, color: C.texteSombre, letterSpacing: -2 }}>Le Coran en ligne :</div>
-      <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 160, lineHeight: 1, letterSpacing: -6, color: C.lavande, ...vient(t, 0.25, 0, Infinity, "loin") }}>ça marche ?</div>
+      <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 160, lineHeight: 1, letterSpacing: -6, color: C.lilas, ...vient(t, 0.25, 0, Infinity, "loin") }}>ça marche ?</div>
     </div>
   );
 };
@@ -71,7 +71,7 @@ const PlanJ2: Plan = ({ t, m }) => {
           <span style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 32, color: C.doux }}>enseignant</span>
         </div>
       </div>
-      <Gros t={t} a={m.quand("j2", "ça dépend") - 0.1} fin={fin} taille={120} top={700} couleur={C.lavande}>Ça dépend.</Gros>
+      <Gros t={t} a={m.quand("j2", "ça dépend") - 0.1} fin={fin} taille={120} top={700} couleur={C.lilas}>Ça dépend.</Gros>
     </>
   );
 };
@@ -80,7 +80,7 @@ const PlanJ3: Plan = ({ t, m }) => {
   const a = m.debutPlan("j3"), fin = m.finPlan("j3");
   return (
     <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 300, opacity: 1 - courbe((t - fin) / 0.2) }}>
-      <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 90, color: C.texteSombre, marginBottom: 30, ...vient(t, a) }}><span style={{ color: C.lavande }}>3</span> choses</div>
+      <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 90, color: C.texteSombre, marginBottom: 30, ...vient(t, a) }}><span style={{ color: C.lilas }}>3</span> choses</div>
       <Liste t={t} a={a + 0.2} coches={0} />
     </div>
   );
@@ -95,7 +95,7 @@ const PlanJ4: Plan = ({ t, m }) => {
   return (
     <div style={{ opacity: 1 - courbe((t - fin) / 0.2) }}>
       <div style={{ position: "absolute", left: MARGE, top: 268, display: "flex", alignItems: "center", gap: 18, ...vient(t, a, 0, Infinity, "gauche") }}>
-        <span style={{ width: 70, height: 70, borderRadius: 35, backgroundColor: C.lavande, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: P.titre, fontWeight: 800, fontSize: 44, color: C.encre }}>1</span>
+        <span style={{ width: 70, height: 70, borderRadius: 35, backgroundColor: C.lilas, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: P.titre, fontWeight: 800, fontSize: 44, color: C.encre }}>1</span>
         <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 56, color: C.texteSombre }}>En direct</span>
       </div>
       <Ordinateur navigateur={false} style={{ top: 365, ...vient(t, a + 0.1, 0, Infinity, "bas") }}>
@@ -103,10 +103,10 @@ const PlanJ4: Plan = ({ t, m }) => {
           <div style={{ position: "relative", borderRadius: 22, backgroundColor: rgba(C.lilas, 0.12), display: "flex", alignItems: "center", justifyContent: "center", opacity: 1 - 0.5 * barre }}>
             <div style={{ width: 0, height: 0, borderTop: "40px solid transparent", borderBottom: "40px solid transparent", borderLeft: `66px solid ${C.lilas}`, marginLeft: 16 }} />
             <span style={{ position: "absolute", left: 16, bottom: 12, fontFamily: P.texte, fontWeight: 700, fontSize: 24, color: C.lilas }}>Vidéo enregistrée</span>
-            <div style={{ position: "absolute", left: 30, right: 30, top: "50%", height: 10, borderRadius: 5, backgroundColor: C.lavande, transform: `rotate(-24deg) scaleX(${barre})` }} />
+            <div style={{ position: "absolute", left: 30, right: 30, top: "50%", height: 10, borderRadius: 5, backgroundColor: C.lilas, transform: `rotate(-24deg) scaleX(${barre})` }} />
           </div>
           <div style={{ position: "relative" }}>
-            <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lavande} parle style={{ height: "100%" }} />
+            <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lilas} parle style={{ height: "100%" }} />
             <span style={{ position: "absolute", right: 14, top: 14, display: "flex", alignItems: "center", gap: 8, padding: "6px 14px", borderRadius: 999, backgroundColor: C.carte, fontFamily: P.titre, fontWeight: 800, fontSize: 22, color: C.encre, ...vient(t, m.quand("j4", "direct") - 0.1, 0, Infinity, "loin") }}>
               <span style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: C.violet, opacity: 0.5 + 0.5 * Math.sin(t * 8) }} />En direct
             </span>
@@ -115,7 +115,7 @@ const PlanJ4: Plan = ({ t, m }) => {
       </Ordinateur>
       <div style={{ position: "absolute", left: 0, right: 0, top: 975, display: "flex", justifyContent: "center", gap: 60 }}>
         <div style={{ opacity: aller, transform: `translateY(${(1 - aller) * 30}px)`, display: "flex", alignItems: "center", gap: 12 }}><Pastille nom="son" taille={64} /><span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 38, color: C.texteSombre }}>Il entend</span></div>
-        <div style={{ opacity: retour, transform: `translateY(${(1 - retour) * 30}px)`, display: "flex", alignItems: "center", gap: 12 }}><Pastille nom="coche" taille={64} fond={C.lavande} couleur={C.encre} /><span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 38, color: C.texteSombre }}>Il corrige</span></div>
+        <div style={{ opacity: retour, transform: `translateY(${(1 - retour) * 30}px)`, display: "flex", alignItems: "center", gap: 12 }}><Pastille nom="coche" taille={64} fond={C.lilas} couleur={C.encre} /><span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 38, color: C.texteSombre }}>Il corrige</span></div>
       </div>
     </div>
   );
@@ -140,7 +140,7 @@ const PlanJ6: Plan = ({ t, m }) => {
           );
         })}
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 28, padding: 16, borderRadius: 28, backgroundColor: rgba(C.lilasPale, lp), boxShadow: `inset 0 0 0 ${3 * lp}px ${rgba(C.lavande, lp)}` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 28, padding: 16, borderRadius: 28, backgroundColor: rgba(C.lilasPale, lp), boxShadow: `inset 0 0 0 ${3 * lp}px ${rgba(C.lilas, lp)}` }}>
         <Avatar lettre="B" teinte="#CDB6FA" taille={84} />
         <div>
           <div style={valeur}>Sayyid Bilal</div>
@@ -161,20 +161,20 @@ const PlanJ7: Plan = ({ t, m }) => {
   return (
     <div style={{ opacity: 1 - courbe((t - fin) / 0.2) }}>
       <div style={{ position: "absolute", left: MARGE, top: 268, display: "flex", alignItems: "center", gap: 18, ...vient(t, a, 0, Infinity, "gauche") }}>
-        <span style={{ width: 70, height: 70, borderRadius: 35, backgroundColor: C.lavande, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: P.titre, fontWeight: 800, fontSize: 44, color: C.encre }}>3</span>
+        <span style={{ width: 70, height: 70, borderRadius: 35, backgroundColor: C.lilas, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: P.titre, fontWeight: 800, fontSize: 44, color: C.encre }}>3</span>
         <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 56, color: C.texteSombre }}>Écouté et suivi</span>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 470, display: "flex", justifyContent: "center", gap: 40, opacity: 1 - courbe((t - classe) / 0.25) }}>
         <div style={vient(t, m.quand("j7", "écouté") - 0.1, 0, Infinity, "loin")}><Pastille nom="son" taille={180} /></div>
-        <div style={vient(t, m.quand("j7", "suivi") - 0.1, 0, Infinity, "loin")}><Pastille nom="chemin" taille={180} fond={C.lavande} couleur={C.encre} /></div>
+        <div style={vient(t, m.quand("j7", "suivi") - 0.1, 0, Infinity, "loin")}><Pastille nom="chemin" taille={180} fond={C.lilas} couleur={C.encre} /></div>
       </div>
       <Ordinateur navigateur={false} style={{ top: 365, ...vient(t, classe, 0, Infinity, "bas") }}>
         <div style={{ position: "absolute", inset: 18, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 14 }}>
-          <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lavande} parle={tour < 0} />
+          <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lilas} parle={tour < 0} />
           {ELEVES.map((e, i) => <Vignette key={e.n} lettre={e.l} nom={e.n} teinte={e.c} parle={tour >= 0 && t < parent + 0.6 && tour % ELEVES.length === i} />)}
-          <div style={{ borderRadius: 22, backgroundColor: rgba(C.lilas, 0.12), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, boxShadow: t > parent ? `inset 0 0 0 4px ${C.lavande}` : "none", ...vient(t, parent, 0, Infinity, "loin") }}>
+          <div style={{ borderRadius: 22, backgroundColor: rgba(C.lilas, 0.12), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, boxShadow: t > parent ? `inset 0 0 0 4px ${C.lilas}` : "none", ...vient(t, parent, 0, Infinity, "loin") }}>
             <div style={{ display: "flex", gap: 10 }}>
-              <Icone nom="oeil" taille={48} couleur={C.lavande} />
+              <Icone nom="oeil" taille={48} couleur={C.lilas} />
               <Icone nom="microCoupe" taille={48} couleur={C.lilas} />
             </div>
             <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 26, color: C.blanc }}>Parent · regarde</span>
@@ -209,7 +209,7 @@ const PlanJ10: Plan = ({ t, m }) => {
         ))}
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 720, display: "flex", justifyContent: "center", alignItems: "center", gap: 16, ...vient(t, m.quand("j10", "commentaire") - 0.3, 0, fin) }}>
-        <Pastille nom="plus" taille={90} fond={C.lavande} couleur={C.encre} />
+        <Pastille nom="plus" taille={90} fond={C.lilas} couleur={C.encre} />
         <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 56, color: C.texteSombre }}>En commentaire</span>
       </div>
     </>

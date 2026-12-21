@@ -33,8 +33,8 @@ export const TeteProfil: React.FC<{
   <svg width={taille} height={taille} viewBox="0 0 600 600" style={{ position: "absolute", left: x, top: y, overflow: "visible", opacity: opacite }}>
     <defs>
       <radialGradient id="tp-lueur">
-        <stop offset="0" stopColor={C.lavande} stopOpacity={0.9} />
-        <stop offset="1" stopColor={C.lavande} stopOpacity={0} />
+        <stop offset="0" stopColor={C.lilas} stopOpacity={0.9} />
+        <stop offset="1" stopColor={C.lilas} stopOpacity={0} />
       </radialGradient>
     </defs>
     {/* Le contour : crâne, front, nez, lèvres, menton, cou. */}
@@ -65,7 +65,7 @@ export const TeteProfil: React.FC<{
           <circle cx={l.x} cy={l.y} r={60 * pouls} fill="url(#tp-lueur)" />
           {(p.ondes ?? 0) > 0 && [0, 1, 2].map((k) => {
             const r = 30 + (((temps * 1.4 + k / 3) % 1) * 70);
-            return <circle key={k} cx={l.x} cy={l.y} r={r} fill="none" stroke={C.lavande} strokeWidth={4} opacity={(p.ondes ?? 0) * (1 - (r - 30) / 70)} />;
+            return <circle key={k} cx={l.x} cy={l.y} r={r} fill="none" stroke={C.lilas} strokeWidth={4} opacity={(p.ondes ?? 0) * (1 - (r - 30) / 70)} />;
           })}
           <circle cx={l.x} cy={l.y} r={16} fill={C.blanc} stroke={C.violet} strokeWidth={6} />
         </g>

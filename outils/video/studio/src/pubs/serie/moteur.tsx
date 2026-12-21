@@ -92,14 +92,14 @@ export const vient = (t: number, a: number, i = 0, fin = Infinity, de: De = "bas
   return { opacity: e * (1 - so), transform: `${tr} scale(${(0.96 + 0.04 * e) * (1 - so * 0.06)})` } as React.CSSProperties;
 };
 
-/** Le titre qui s'écrit au rythme de la voix ; les mots forts en lavande. */
+/** Le titre qui s'écrit au rythme de la voix ; les mots forts sur une puce lilas (thème « Hier »). */
 export const TitreVoix: React.FC<{ t: number; m: Moteur; id: string; de?: number; a?: number; taille: number; style?: React.CSSProperties; accent?: string[] }> = ({ t, m, id, de = 0, a, taille, style, accent = [] }) => (
-  <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: taille, lineHeight: 1.02, letterSpacing: -taille * 0.025, color: C.texteSombre, ...style }}>
+  <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: taille, lineHeight: 1.16, letterSpacing: -taille * 0.025, color: C.texteSombre, ...style }}>
     {m.motsDe(id).slice(de, a).map((w, i) => {
       const e = courbe((t - w.a + 0.08) / 0.22);
       const fort = accent.some((x) => w.m.startsWith(x));
       return (
-        <span key={i} style={{ display: "inline-block", marginRight: "0.24em", opacity: e, transform: `translateY(${(1 - e) * 26}px) scale(${0.9 + 0.1 * e})`, color: fort ? C.lavande : undefined }}>
+        <span key={i} style={{ display: "inline-block", marginRight: "0.24em", opacity: e, transform: `translateY(${(1 - e) * 26}px) scale(${0.9 + 0.1 * e})`, color: fort ? C.encre : undefined, ...(fort ? { backgroundColor: THEME.puce, padding: "0 0.18em", borderRadius: 12 } : {}) }}>
           {w.m}
         </span>
       );
@@ -129,7 +129,7 @@ export const Appui: React.FC<{ t: number; a: number; x: number; y: number }> = (
   const u = t - a;
   if (u < -0.2 || u > 0.6) return null;
   const v = u < 0 ? 1 + u / 0.2 : 1 - borne(u / 0.4);
-  return <div style={{ position: "absolute", left: x - 46, top: y - 46, width: 92, height: 92, borderRadius: 99, backgroundColor: rgba(C.lavande, 0.25 * v), border: `4px solid ${rgba(C.lavande, 0.8 * v)}`, transform: `scale(${1 + borne(u / 0.6) * 0.8})` }} />;
+  return <div style={{ position: "absolute", left: x - 46, top: y - 46, width: 92, height: 92, borderRadius: 99, backgroundColor: rgba(C.lilas, 0.25 * v), border: `4px solid ${rgba(C.lilas, 0.8 * v)}`, transform: `scale(${1 + borne(u / 0.6) * 0.8})` }} />;
 };
 
 export const Tape: React.FC<{ t: number; a: number; texte: string; vitesse?: number; style: React.CSSProperties }> = ({ t, a, texte, vitesse = 16, style }) => {
@@ -149,6 +149,28 @@ export const valeur: React.CSSProperties = { fontFamily: P.titre, fontSize: 40, 
 export const NOIR = "#1B1530";
 /** Le téléphone : 440 × 930, son contenu commence en (358, 232) et est réduit de `ZOOM`. */
 export const TEL = { x: 320, y: 118, l: 440, h: 930 };
+
+/** Le thème « Hier » (épisode 1, 15/12/2026), dans le style Silhouette : aplat violet, sol violet profond, puces lavande, arche du logo. */
+export const THEME = { fond: C.violet, sol: "#4E2983", solA: 1400, puce: C.lilas, arche: "#6538E4" };
+
+/** L'arche du logo derrière Sayyid Bilal, comme la personne de « Hier » : arche pleine et trait lilas en haut à droite. */
+export const ArcheBilal: React.FC<{ x: number; y: number; taille: number; sens: 1 | -1 }> = ({ x, y, taille, sens }) => {
+  const k = taille / 760;
+  const l = 470 * k;
+  const haut = y - 760 * k + 10 * k;
+  const r = l / 2;
+  const arc = r + 34 * k;
+  return (
+    <>
+      <div style={{ position: "absolute", left: x - r, top: haut, width: l, height: Math.max(0, 1920 - haut + 40), borderRadius: `${r}px ${r}px 0 0`, backgroundColor: THEME.arche }} />
+      <svg style={{ position: "absolute", left: x - arc, top: haut - 34 * k, overflow: "visible" }} width={arc * 2} height={arc * 2}>
+        <path d={sens > 0 ? `M ${arc + arc * Math.cos(-1.35)} ${arc + arc * Math.sin(-1.35)} A ${arc} ${arc} 0 0 1 ${arc + arc * Math.cos(-0.35)} ${arc + arc * Math.sin(-0.35)}`
+          : `M ${arc + arc * Math.cos(-2.79)} ${arc + arc * Math.sin(-2.79)} A ${arc} ${arc} 0 0 1 ${arc + arc * Math.cos(-1.79)} ${arc + arc * Math.sin(-1.79)}`}
+          fill="none" stroke={C.lilas} strokeWidth={Math.max(6, 12 * k)} strokeLinecap="round" />
+      </svg>
+    </>
+  );
+};
 export const ZOOM = 0.86;
 export const Mobile: React.FC<{ style?: React.CSSProperties; children: React.ReactNode; dessus?: React.ReactNode; onglet?: number; x?: number; y?: number }> = ({ style, children, dessus, onglet = 0, x = TEL.x, y = TEL.y }) => (
   <div style={{ position: "absolute", left: x, top: y, width: TEL.l, height: TEL.h, borderRadius: 66, backgroundColor: NOIR, padding: 12, boxSizing: "border-box", boxShadow: `0 0 0 3px ${rgba(C.lilas, 0.35)}, 0 50px 110px ${rgba("#000000", 0.55)}`, ...style }}>
@@ -185,7 +207,7 @@ export const Ordinateur: React.FC<{ style?: React.CSSProperties; adresse?: React
 
 /** Une vignette de visio : un élève de la classe (initiale, couleur), le micro, son nom. */
 export const Vignette: React.FC<{ lettre: string; nom: string; teinte: string; parle?: boolean; style?: React.CSSProperties }> = ({ lettre, nom, teinte, parle, style }) => (
-  <div style={{ position: "relative", borderRadius: 22, backgroundColor: "#2A1F45", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: parle ? `inset 0 0 0 5px ${C.lavande}` : "none", ...style }}>
+  <div style={{ position: "relative", borderRadius: 22, backgroundColor: "#2A1F45", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: parle ? `inset 0 0 0 5px ${C.lilas}` : "none", ...style }}>
     <div style={{ width: 110, height: 110, borderRadius: 99, backgroundColor: teinte, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: P.titre, fontWeight: 800, fontSize: 52, color: C.encre }}>{lettre}</div>
     <div style={{ position: "absolute", left: 14, bottom: 12, fontFamily: P.texte, fontWeight: 700, fontSize: 22, color: C.texteSombre }}>{nom}</div>
   </div>
@@ -258,12 +280,12 @@ export const SousTitre: React.FC<{ t: number; m: Moteur }> = ({ t, m }) => {
   const e = courbe((t - mots[g[0]].a) / 0.16);
   return (
     <div style={{ position: "absolute", left: 50, right: 50, top: 1060, height: 170, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
-      <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 66, lineHeight: 1.05, letterSpacing: -1.5, transform: `scale(${0.92 + 0.08 * e})`, opacity: e, padding: "12px 28px", borderRadius: 34, backgroundColor: rgba(C.encre, 0.82) }}>
+      <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 66, lineHeight: 1.12, letterSpacing: -1.5, transform: `scale(${0.92 + 0.08 * e})`, opacity: e, padding: "6px 10px", textShadow: `0 4px 18px ${rgba(C.nuitViolette, 0.55)}` }}>
         {g.map((i) => {
           const dit = t >= mots[i].a - 0.05;
           const actuel = dit && (i + 1 >= mots.length || t < mots[i + 1].a);
           return (
-            <span key={i} style={{ marginRight: "0.22em", color: actuel ? C.lavande : C.texteSombre, opacity: dit ? 1 : 0.35, display: "inline-block", transform: `translateY(${actuel ? -4 : 0}px)` }}>
+            <span key={i} style={{ marginRight: "0.18em", padding: "0 0.14em", borderRadius: 12, color: actuel ? C.encre : C.blanc, backgroundColor: actuel ? THEME.puce : "transparent", textShadow: actuel ? "none" : undefined, opacity: dit ? 1 : 0.5, display: "inline-block" }}>
               {mots[i].m}
             </span>
           );
@@ -273,30 +295,75 @@ export const SousTitre: React.FC<{ t: number; m: Moteur }> = ({ t, m }) => {
   );
 };
 
-/** La fin commune (masterplan §8) : l'arche s'ouvre, le logo, la signature arabe, « Découvrez les classes », l'adresse. */
+/** L'arche pleine (primitive « arch_path » du style Silhouette), base en (0, 0). */
+const arcPath = (w: number, h: number) => {
+  const r = w / 2, t = -(h - r);
+  return `M${-r} 0 C${-r * 1.04} ${t * 0.45} ${-r} ${t * 0.8} ${-r} ${t} A${r} ${r} 0 0 1 ${r} ${t} C${r} ${t * 0.8} ${r * 1.04} ${t * 0.45} ${r} 0 Z`;
+};
+
+/** Bab (باب), la petite arche à l'encre percée d'une fente blanche ; proportion 4 × 7. */
+export const Bab: React.FC<{ x: number; y: number; w: number; rot?: number; ecrase?: number }> = ({ x, y, w, rot = 0, ecrase = 1 }) => {
+  const h = (w * 7) / 4;
+  const x0 = w * 0.04, lf = w * 0.17, bas = -h * 0.07, haut = -(h - w / 2) * 0.92, inc = w * 0.07;
+  return (
+    <svg style={{ position: "absolute", left: x - w, top: y - h * 1.2, overflow: "visible" }} width={w * 2} height={h * 1.2}>
+      <g transform={`translate(${w} ${h * 1.2}) rotate(${rot}) scale(${1 / Math.sqrt(ecrase)} ${ecrase})`}>
+        <path d={arcPath(w, h)} fill={C.encre} />
+        <polygon points={`${x0},${bas} ${x0 + lf},${bas} ${x0 + lf + inc},${haut} ${x0 + inc},${haut}`} fill={C.blanc} />
+      </g>
+    </svg>
+  );
+};
+
+/** La fin commune (style Silhouette §E) : Bab arrive en sautant, la porte s'ouvre, la lumière blanche remplit l'image,
+ *  puis le logo, fixe, avec « بوّابتك نحو القرآن », « Découvrez les classes » et l'adresse. */
 export const FinSerie: React.FC<{ t: number; a: number }> = ({ t, a }) => {
   const u = t - a;
   if (u < -0.3) return null;
-  const porte = courbe(u / 0.7);
+  const PH = 560, PL = (PH * 457) / 744, PX = 540 - PL / 2, PY = THEME.solA - PH;
+  // Bab saute de la gauche vers le seuil de la porte, en deux bonds.
+  const s = borne(u / 0.8);
+  const bond = s < 0.5 ? s / 0.5 : (s - 0.5) / 0.5;
+  const bx = 120 + (PX - 75 - 120) * s;
+  const by = THEME.solA - Math.sin(Math.PI * bond) * (s < 0.5 ? 170 : 110);
+  const lumiere = courbe((u - 0.75) / 0.3);
+  const blanc = courbe((u - 1.05) / 0.35);
+  const ecrase = by > THEME.solA - 6 && u > 0.05 && u < 0.8 ? 0.82 : 1;
   return (
     <AbsoluteFill style={{ opacity: courbe((u + 0.3) / 0.3) }}>
-      <AbsoluteFill style={{ backgroundColor: C.encre }} />
-      {/* L'arche : une porte qui s'ouvre sur la lumière lilas. */}
-      <div style={{ position: "absolute", left: 540 - 170, top: 230, width: 340, height: 470, borderRadius: "170px 170px 0 0", overflow: "hidden", boxShadow: `0 0 0 6px ${rgba(C.lilas, 0.5)}` }}>
-        <div style={{ position: "absolute", inset: 0, background: `radial-gradient(circle at 50% 70%, ${C.blanc}, ${C.lilas} 35%, ${C.violet} 75%)`, opacity: porte }} />
-        <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "50%", backgroundColor: C.nuitViolette, transform: `translateX(${-porte * 100}%)` }} />
-        <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "50%", backgroundColor: C.nuitViolette, transform: `translateX(${porte * 100}%)` }} />
+      <AbsoluteFill style={{ backgroundColor: THEME.fond }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: THEME.solA, bottom: 0, backgroundColor: THEME.sol }} />
+      {/* La grande porte : l'ornement officiel, son ouverture qui s'éclaire, le trapèze de lumière au sol. */}
+      <div style={{ position: "absolute", left: PX, top: PY, width: PL, height: PH }}>
+        <svg viewBox="0 0 457 744" width={PL} height={PH} style={{ position: "absolute", inset: 0 }}>
+          <polygon points="301.62,237.916 38.3203,192.029 220.509,296.623 220.509,744 301.62,744" fill={C.blanc} opacity={lumiere} />
+        </svg>
+        <Img src={staticFile("logo/ornement-encre.svg")} style={{ position: "absolute", inset: 0, width: PL, height: PH }} />
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 750, display: "flex", justifyContent: "center", ...vient(t, a + 0.45, 0, Infinity, "loin") }}>
-        <Img src={staticFile("logo/logo-horizontal.svg")} style={{ width: 620, height: 173 }} />
+      <svg style={{ position: "absolute", left: 0, top: THEME.solA, overflow: "visible" }} width={1080} height={300}>
+        <polygon points={`${PX + PL * 0.48},0 ${PX + PL * 0.66},0 ${PX + PL * 0.66 + 120},260 ${PX + PL * 0.48 - 120},260`} fill={C.blanc} opacity={lumiere * 0.9} />
+      </svg>
+      {u < 1.1 && (
+        <svg style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }} width={1080} height={1920}>
+          <path d={`M120 ${THEME.solA} Q ${(120 + bx) / 2} ${THEME.solA - 220} ${bx} ${by}`} fill="none" stroke={C.encre} strokeWidth={5} strokeDasharray="4 16" strokeLinecap="round" opacity={0.6 * (1 - lumiere)} />
+        </svg>
+      )}
+      {u < 1.1 && <Bab x={bx} y={by} w={70} rot={(1 - s) * -8} ecrase={ecrase} />}
+      {/* La lumière remplit l'image, puis le logo, fixe. */}
+      <AbsoluteFill style={{ backgroundColor: C.blanc, opacity: blanc }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 430, display: "flex", justifyContent: "center", opacity: courbe((u - 1.3) / 0.25) }}>
+        <Img src={staticFile("logo/logo-vertical-violet-officiel.svg")} style={{ width: 640, height: 460 }} />
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 950, textAlign: "center", fontFamily: P.arabe, fontSize: 60, color: C.lilas, direction: "rtl", ...vient(t, a + 0.75) }}>بوّابتك نحو القرآن</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1050, display: "flex", flexDirection: "column", alignItems: "center", gap: 22, ...vient(t, a + 1.0) }}>
-        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 54, color: C.texteSombre, letterSpacing: -1 }}>Découvrez les classes</div>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "18px 34px", borderRadius: 999, backgroundColor: C.carte }}>
-          <Icone nom="loupe" taille={36} couleur={C.violet} />
-          <span style={{ fontFamily: P.texte, fontWeight: 800, fontSize: 40, color: C.encre }}>rewayahacademy.com</span>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 930, textAlign: "center", fontFamily: P.arabe, fontSize: 62, color: C.violet, direction: "rtl", opacity: courbe((u - 1.45) / 0.25) }}>بوّابتك نحو القرآن</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1070, display: "flex", flexDirection: "column", alignItems: "center", gap: 26, opacity: courbe((u - 1.6) / 0.25) }}>
+        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 56, color: C.encre, letterSpacing: -1 }}>Découvrez les classes</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "18px 34px", borderRadius: 999, backgroundColor: C.violet }}>
+          <Icone nom="loupe" taille={36} couleur={C.blanc} />
+          <span style={{ fontFamily: P.texte, fontWeight: 800, fontSize: 40, color: C.blanc }}>rewayahacademy.com</span>
         </div>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 230, textAlign: "center", fontFamily: P.texte, fontWeight: 600, fontSize: 24, color: C.encre, opacity: courbe((u - 1.75) / 0.25) }}>
+        Facebook et Instagram @rewayahacademy · TikTok @rewayah.academy
       </div>
     </AbsoluteFill>
   );
@@ -319,9 +386,8 @@ export const Video: React.FC<{
   const finA = m.DEBUT[derniere] - 0.15;
   const texteMention = mention(m.planDe(t));
   return (
-    <AbsoluteFill style={{ backgroundColor: C.encre, overflow: "hidden" }}>
-      <div style={{ position: "absolute", left: -420 + Math.sin(t * 0.3) * 60, top: -300, width: 1300, height: 1300, borderRadius: "50%", background: `radial-gradient(circle, ${rgba(C.violet, 0.28)}, transparent 62%)` }} />
-      <div style={{ position: "absolute", right: -520, top: 900 + Math.cos(t * 0.25) * 60, width: 1400, height: 1400, borderRadius: "50%", background: `radial-gradient(circle, ${rgba(C.nuitViolette, 0.9)}, transparent 65%)` }} />
+    <AbsoluteFill style={{ backgroundColor: THEME.fond, overflow: "hidden" }}>
+            <div style={{ position: "absolute", left: 0, right: 0, top: THEME.solA, bottom: 0, backgroundColor: THEME.sol }} />
       {avant?.(t)}
       <div style={{ position: "absolute", inset: 0, transform: camera(m, cams, t) }}>
         {m.IDS.filter(montre).map((id) => {
@@ -329,12 +395,16 @@ export const Video: React.FC<{
           return P0 ? <P0 key={id} t={t} m={m} /> : null;
         })}
       </div>
+      <ArcheBilal x={u.x} y={u.y} taille={u.taille} sens={u.sens} />
       <Ustadh x={u.x} y={u.y} taille={u.taille} temps={t} parle={m.parle(t)} sens={u.sens} penche={u.penche} regard={u.regard} cible={u.cible} doigt={u.doigt}
         expression={u.visage} main={u.main} geste={u.geste} tenue={sayyida ? "lilas" : "blanc"} femme={sayyida} face={u.face} />
       <SousTitre t={t} m={m} />
       <FinSerie t={t} a={finA} />
+      <div style={{ position: "absolute", left: 40, top: 40, width: 64, height: 64, opacity: 0.95 }}>
+        <Img src={staticFile("logo/symbole-plein.svg")} style={{ width: 64, height: 63 }} />
+      </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 232, textAlign: "center" }}>
-        <span style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 21, color: C.douxSombre, padding: "6px 16px", borderRadius: 99, backgroundColor: rgba(C.encre, 0.8) }}>{texteMention}</span>
+        <span style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 21, color: rgba(C.blanc, 0.82), opacity: 1 - courbe((t - finA) / 0.3), textShadow: `0 2px 8px ${rgba(C.nuitViolette, 0.5)}` }}>{texteMention}</span>
       </div>
       <Grain force={0.05} />
       {m.lignes.map((l) => <Son key={l.id} fichier={`${serie}/${l.id}.wav`} a={m.DEBUT[l.id]} />)}

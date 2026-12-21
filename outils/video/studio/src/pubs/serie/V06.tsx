@@ -38,10 +38,10 @@ const Page: React.FC<{ marque: number; corrige?: number; style?: React.CSSProper
       <div key={i} style={{ display: "flex", gap: 18 }}>
         {l.map((w, k) => {
           const err = i === 1 && k === 2;
-          const c = err ? (corrige > 0.5 ? C.lilasPale : C.lavande) : C.creux;
+          const c = err ? (corrige > 0.5 ? C.lilasPale : C.lilas) : C.creux;
           return (
             <div key={k} style={{ position: "relative", width: w, height: 30, borderRadius: 15, backgroundColor: err ? rgba(c, 0.55) : c }}>
-              {err && <div style={{ position: "absolute", left: -6, right: -6, bottom: -10 - marque * 4, height: 6 + marque * 7, borderRadius: 8, backgroundColor: corrige > 0.5 ? C.violet : C.lavande, opacity: marque > 0 ? 1 : 0 }} />}
+              {err && <div style={{ position: "absolute", left: -6, right: -6, bottom: -10 - marque * 4, height: 6 + marque * 7, borderRadius: 8, backgroundColor: corrige > 0.5 ? C.violet : C.lilas, opacity: marque > 0 ? 1 : 0 }} />}
             </div>
           );
         })}
@@ -55,10 +55,10 @@ const PlanG1: Plan = ({ t, m }) => {
   return (
     <div style={{ opacity: 1 - courbe((t - fin) / 0.2) }}>
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 270 }}>
-        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 120, lineHeight: 0.98, letterSpacing: -4, color: C.texteSombre }}>Répéter<br />ne suffit <span style={{ color: C.lavande }}>pas toujours</span></div>
+        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 120, lineHeight: 0.98, letterSpacing: -4, color: C.texteSombre }}>Répéter<br />ne suffit <span style={{ color: C.lilas }}>pas toujours</span></div>
       </div>
       <div style={{ position: "absolute", right: MARGE, top: 300, transform: `rotate(${-t * 160}deg)`, ...vient(t, 0.2, 0, fin, "loin") }}>
-        <Pastille nom="historique" taille={150} fond={C.lavande} couleur={C.encre} />
+        <Pastille nom="historique" taille={150} fond={C.lilas} couleur={C.encre} />
       </div>
     </div>
   );
@@ -95,11 +95,11 @@ const PlanG3: Plan = ({ t, m }) => {
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 610, display: "flex", alignItems: "center", gap: 24 }}>
         <div style={{ transform: `rotate(${-t * 200}deg)`, ...vient(t, d - 0.2) }}><Pastille nom="historique" taille={110} /></div>
         {[1, 2, 3].map((k) => (
-          <span key={k} style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 70, color: tours >= k ? C.lavande : rgba(C.lilas, 0.25) }}>×{k}</span>
+          <span key={k} style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 70, color: tours >= k ? C.lilas : rgba(C.lilas, 0.25) }}>×{k}</span>
         ))}
       </div>
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 770, ...vient(t, e - 0.1) }}>
-        <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 66, color: C.texteSombre }}>= erreur <span style={{ color: C.lavande }}>apprise</span></span>
+        <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 66, color: C.texteSombre }}>= erreur <span style={{ color: C.lilas }}>apprise</span></span>
       </div>
     </div>
   );
@@ -131,7 +131,7 @@ const PlanG6: Plan = ({ t, m }) => {
     <>
       <div style={{ position: "absolute", left: 140, right: 140, top: 360, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={vient(t, a, 0, fin, "gauche")}><Pastille nom="personne" taille={190} /></div>
-        <div style={vient(t, a, 0, fin, "droite")}><Pastille nom="personne" taille={190} fond={C.lavande} couleur={C.encre} /></div>
+        <div style={vient(t, a, 0, fin, "droite")}><Pastille nom="personne" taille={190} fond={C.lilas} couleur={C.encre} /></div>
       </div>
       <div style={{ position: "absolute", left: 300 + va * 380, top: 410, opacity: courbe((t - a - 0.3) / 0.2) * (1 - courbe((t - fin) / 0.2)) }}>
         <Pastille nom="son" taille={90} fond={C.lilasPale} />
@@ -148,11 +148,11 @@ const PlanG7: Plan = ({ t, m }) => {
     <>
       <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center", gap: 30 }}>
         <div style={vient(t, a, 0, fin, "loin")}><Pastille nom="son" taille={170} /></div>
-        <div style={vient(t, m.quand("g7", "qui sait") - 0.2, 0, fin, "loin")}><Pastille nom="coche" taille={170} fond={C.lavande} couleur={C.encre} /></div>
+        <div style={vient(t, m.quand("g7", "qui sait") - 0.2, 0, fin, "loin")}><Pastille nom="coche" taille={170} fond={C.lilas} couleur={C.encre} /></div>
       </div>
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 540, textAlign: "center", ...vient(t, a + 0.1, 0, fin) }}>
         <div style={{ fontFamily: P.titre, fontWeight: 700, fontSize: 52, color: C.douxSombre }}>Le remède :</div>
-        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 110, letterSpacing: -3, color: C.texteSombre }}>être <span style={{ color: C.lavande }}>écouté</span></div>
+        <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 110, letterSpacing: -3, color: C.texteSombre }}>être <span style={{ color: C.lilas }}>écouté</span></div>
       </div>
     </>
   );
@@ -166,7 +166,7 @@ const PlanG8: Plan = ({ t, m }) => {
   return (
     <Ordinateur navigateur={false} style={vient(t, a, 0, fin, "bas")}>
       <div style={{ position: "absolute", inset: 18, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 14 }}>
-        <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lavande} parle={tour < 0} />
+        <Vignette lettre="B" nom="Sayyid Bilal" teinte={C.lilas} parle={tour < 0} />
         {ELEVES.map((e, i) => <Vignette key={e.n} lettre={e.l} nom={e.n} teinte={e.c} parle={tour >= 0 && tour % ELEVES.length === i} />)}
       </div>
     </Ordinateur>
@@ -182,8 +182,8 @@ const PlanG9: Plan = ({ t, m }) => {
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 280, ...vient(t, a) }}><Page marque={1} corrige={c} /></div>
       <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 620, display: "flex", alignItems: "center", gap: 24 }}>
         <div style={vient(t, a + 0.2, 0, Infinity, "gauche")}><Pastille nom="fleche" taille={110} /></div>
-        <div style={vient(t, m.quand("g9", "tôt") - 0.1, 0, Infinity, "loin")}><Pastille nom="coche" taille={110} fond={C.lavande} couleur={C.encre} /></div>
-        <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 70, color: C.texteSombre, ...vient(t, m.quand("g9", "tôt") - 0.1) }}>Corrigée <span style={{ color: C.lavande }}>tôt</span></span>
+        <div style={vient(t, m.quand("g9", "tôt") - 0.1, 0, Infinity, "loin")}><Pastille nom="coche" taille={110} fond={C.lilas} couleur={C.encre} /></div>
+        <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 70, color: C.texteSombre, ...vient(t, m.quand("g9", "tôt") - 0.1) }}>Corrigée <span style={{ color: C.lilas }}>tôt</span></span>
       </div>
     </div>
   );
@@ -195,7 +195,7 @@ const PlanG10: Plan = ({ t, m }) => {
     <>
       <Gros t={t} a={a + 0.05} fin={fin} taille={110} top={300}>Qui vous écoute ?</Gros>
       <div style={{ position: "absolute", left: 0, right: 0, top: 600, display: "flex", justifyContent: "center", alignItems: "center", gap: 16, ...vient(t, m.quand("g10", "Dites") - 0.1, 0, fin) }}>
-        <Pastille nom="plus" taille={90} fond={C.lavande} couleur={C.encre} />
+        <Pastille nom="plus" taille={90} fond={C.lilas} couleur={C.encre} />
         <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 56, color: C.texteSombre }}>En commentaire</span>
       </div>
     </>
