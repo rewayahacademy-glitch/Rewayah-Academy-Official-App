@@ -1,6 +1,6 @@
 # Les dix vidéos courtes : où on en est (page pour le directeur)
 
-Mise à jour : 20/12/2026, nuit.
+Mise à jour : 21/12/2026, nuit.
 
 ## Ce qui est vrai en premier
 
@@ -19,10 +19,10 @@ Mise à jour : 20/12/2026, nuit.
 | 3 | « Pas le temps d'apprendre ? » | Faite, envoyée |
 | 4 | Présentée par Sayyida | Bloquée : voix de femme |
 | 5 | « Qui enseigne vraiment le Coran en ligne ? » | Faite, envoyée |
-| 6 | « Répéter une sourate ne suffit pas toujours » | En cours |
+| 6 | « Répéter une sourate ne suffit pas toujours » | Faite, envoyée |
 | 7 | Présentée par Sayyida | Bloquée : voix de femme |
-| 8 | « Vous faites peut-être ces trois erreurs » | En cours |
-| 9 | « Le Coran en ligne, ça marche vraiment ? » | En cours |
+| 8 | « Vous faites peut-être ces trois erreurs » | Faite, envoyée |
+| 9 | « Le Coran en ligne, ça marche vraiment ? » | Faite, envoyée |
 | 10 | Présentée par Sayyida | Bloquée : voix de femme |
 
 ## Ce que j'ai décidé seul (vous pouvez le changer)
