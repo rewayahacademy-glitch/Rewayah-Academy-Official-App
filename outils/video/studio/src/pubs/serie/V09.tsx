@@ -52,7 +52,7 @@ const PlanJ1: Plan = ({ t, m }) => {
   return (
     <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 280, opacity: 1 - courbe((t - fin) / 0.2) }}>
       <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 84, color: C.texteSombre, letterSpacing: -2 }}>Le Coran en ligne :</div>
-      <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 160, lineHeight: 1, letterSpacing: -6, color: C.lavande, ...vient(t, m.quand("j1", "ça marche") - 0.1, 0, Infinity, "loin") }}>ça marche ?</div>
+      <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 160, lineHeight: 1, letterSpacing: -6, color: C.lavande, ...vient(t, 0.25, 0, Infinity, "loin") }}>ça marche ?</div>
     </div>
   );
 };
