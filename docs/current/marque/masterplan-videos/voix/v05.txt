@@ -8,4 +8,4 @@ f7|Français, anglais, poular, et d'autres encore.
 f8|On vous apprend à lire le Coran. Les explications, dans votre langue.
 f9|Et votre classe garde toujours le même enseignant.
 f10|Dans quelle langue aimeriez-vous apprendre ? Dites-le en commentaire.
-f11|Découvrez les classes sur Riwaya academy point com.
+f11|Découvrez les classes sur Riwaya academy point comme.
