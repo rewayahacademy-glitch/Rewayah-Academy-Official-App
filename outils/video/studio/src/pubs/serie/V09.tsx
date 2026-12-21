@@ -22,7 +22,7 @@ const LIGNES: Ligne[] = [
   { id: "j6", texte: "Deux : un rythme fixe, toujours avec le même enseignant.", apres: 0.2 },
   { id: "j7", texte: "Trois : être écouté et suivi." },
   { id: "j8", texte: "Chacun est écouté à son tour, et les parents peuvent regarder.", apres: 0.2 },
-  { id: "j9", texte: "À Rewayah, nos classes sont construites sur ces trois choses." },
+  { id: "j9", texte: "Quel que soit le cours que vous choisissez, vérifiez ces trois choses." },
   { id: "j10", texte: "Laquelle compte le plus pour vous ? En commentaire.", sansSousTitre: true },
   { id: "j11", texte: "Découvrez les classes sur rewayahacademy.com.", dit: "Découvrez les classes sur Rewayah academy point com.", sansSousTitre: true },
 ];
@@ -188,7 +188,7 @@ const PlanJ7: Plan = ({ t, m }) => {
 /** j9 : les trois choses cochées, sous le logo. */
 const PlanJ9: Plan = ({ t, m }) => {
   const a = m.debutPlan("j9"), fin = m.finPlan("j9");
-  const c0 = m.quand("j9", "construites") - 0.2;
+  const c0 = m.quand("j9", "vérifiez") - 0.2;
   const coches = Math.min(3, Math.max(0, Math.floor((t - c0) / 0.3) + 1));
   return (
     <div style={{ position: "absolute", left: MARGE, right: MARGE, top: 270, opacity: 1 - courbe((t - fin) / 0.2) }}>
@@ -227,7 +227,7 @@ const POSES: Record<string, Pose> = {
   j6: { x: 210, y: 2090, taille: 880, sens: 1, visages: [[0, "neutre"], ["même", "sourire"]], montre: [["rythme", { x: 540, y: 430 }, 0.95], ["même enseignant", { x: 420, y: 560 }, 1]] },
   j7: { x: 880, y: 2120, taille: 820, sens: -1, visages: [[0, "neutre"]], main: "presente", geste: [[0, 1]] },
   j8: { x: 880, y: 2120, taille: 820, sens: -1, visages: [[0, "sourire"]], montre: [["parents", { x: 820, y: 760 }, 1]] },
-  j9: { x: 880, y: 2100, taille: 860, sens: -1, visages: [[0, "sourire"]], montre: [["construites", { x: 300, y: 560 }, 0.9]] },
+  j9: { x: 880, y: 2100, taille: 860, sens: -1, visages: [[0, "sourire"]], montre: [["vérifiez", { x: 300, y: 560 }, 0.9]] },
   j10: { x: 540, y: 2140, taille: 1050, sens: 1, face: 1, visages: [[0, "interroge"], ["commentaire", "complice"]] },
   j11: { x: 540, y: 2140, taille: 1050, sens: 1, face: 1, visages: [[0, "sourire"]], main: "salut", geste: [[0, 1]] },
 };
@@ -245,7 +245,7 @@ export const V09: React.FC = () => (
         <Son fichier="inscrire/toc.wav" a={m.quand("j4", "pas une vidéo")} volume={0.5} />
         <Son fichier="inscrire/appui.wav" a={m.quand("j5", "corrige")} volume={0.5} />
         <Son fichier="inscrire/appui.wav" a={m.quand("j8", "parents")} volume={0.5} />
-        {[0, 1, 2].map((k) => <Son key={k} fichier="inscrire/toc.wav" a={m.quand("j9", "construites") - 0.2 + k * 0.3} volume={0.45} />)}
+        {[0, 1, 2].map((k) => <Son key={k} fichier="inscrire/toc.wav" a={m.quand("j9", "vérifiez") - 0.2 + k * 0.3} volume={0.45} />)}
       </>
     )} />
 );

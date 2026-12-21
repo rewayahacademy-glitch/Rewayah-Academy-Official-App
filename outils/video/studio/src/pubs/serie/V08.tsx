@@ -23,7 +23,7 @@ const LIGNES: Ligne[] = [
   { id: "i6", texte: "Ici, un temps. Là, deux temps. Le sens peut changer.", apres: 0.3 },
   { id: "i7", texte: "Trois : oublier la chadda." },
   { id: "i8", texte: "Ce petit signe double la lettre. Dans ce mot de la Fatiha, on appuie.", apres: 0.3 },
-  { id: "i9", texte: "À Rewayah, votre enseignant vous écoute à votre tour, à chaque séance." },
+  { id: "i9", texte: "Le plus sûr : réciter à votre tour, devant quelqu'un qui sait, régulièrement." },
   { id: "i10", texte: "Laquelle faites-vous ? Un, deux ou trois, en commentaire.", sansSousTitre: true },
   { id: "i11", texte: "Découvrez les classes sur rewayahacademy.com.", dit: "Découvrez les classes sur Rewayah academy point com.", sansSousTitre: true },
 ];

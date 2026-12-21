@@ -23,8 +23,8 @@ const LIGNES: Ligne[] = [
   { id: "b5", texte: "Le Prophète ﷺ a dit :", dit: "Le Prophète, paix et salut sur lui, a dit :", sansSousTitre: true },
   { id: "b6", texte: "Celui qui lit le Coran en butant, avec peine, a deux récompenses.", sansSousTitre: true, apres: 0.3 },
   { id: "b7", texte: "Deux. Votre peine compte.", sansSousTitre: true, apres: 0.2 },
-  { id: "b8", texte: "À Rewayah Academy, les adultes apprennent entre adultes, en petite classe." },
-  { id: "b9", texte: "Trois séances par semaine, toujours avec le même enseignant." },
+  { id: "b8", texte: "Cherchez des adultes qui apprennent comme vous, en petite classe : on ose lire." },
+  { id: "b9", texte: "Trois fois par semaine, avec le même enseignant : c'est ce qui fait avancer." },
   { id: "b10", texte: "Commencer tard, c'est quand même commencer.", sansSousTitre: true, apres: 0.2 },
   { id: "b11", texte: "Découvrez les classes sur rewayahacademy.com.", dit: "Découvrez les classes sur Rewayah academy point com.", sansSousTitre: true },
 ];

@@ -20,7 +20,7 @@ const LIGNES: Ligne[] = [
   { id: "g5", texte: "Chaque année, l'ange Jibril revoyait le Coran avec le Prophète, paix et salut sur lui.", sansSousTitre: true, apres: 0.3 },
   { id: "g6", texte: "La récitation se revoit à deux." },
   { id: "g7", texte: "Le remède : être écouté par quelqu'un qui sait.", apres: 0.1 },
-  { id: "g8", texte: "À Rewayah, à chaque séance, chacun est écouté à son tour." },
+  { id: "g8", texte: "Dans une petite classe, chacun peut être écouté à son tour." },
   { id: "g9", texte: "Votre erreur est entendue tôt, avant de s'installer.", apres: 0.2 },
   { id: "g10", texte: "Et vous, qui vous écoute réciter ? Dites-le en commentaire.", sansSousTitre: true },
   { id: "g11", texte: "Découvrez les classes sur rewayahacademy.com.", dit: "Découvrez les classes sur Rewayah academy point com.", sansSousTitre: true },

@@ -24,7 +24,7 @@ const LIGNES: Ligne[] = [
   { id: "c6", texte: "Celle-ci, au même endroit, mais avec la voix.", apres: 0.3 },
   { id: "c7", texte: "Celle-ci part du fond de la langue, près de la luette.", apres: 0.3 },
   { id: "c8", texte: "Et celle-ci, du bord de la langue, contre les molaires.", apres: 0.3 },
-  { id: "c9", texte: "À Rewayah, chacun est écouté à son tour, à chaque séance." },
+  { id: "c9", texte: "Faites-vous écouter, chacun à son tour, par quelqu'un qui sait." },
   { id: "c10", texte: "Laquelle vous donne du mal ? Écrivez-la en commentaire.", sansSousTitre: true, apres: 0.2 },
   { id: "c11", texte: "Découvrez les classes sur rewayahacademy.com.", dit: "Découvrez les classes sur Rewayah academy point com.", sansSousTitre: true },
 ];

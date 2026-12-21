@@ -23,7 +23,7 @@ const LIGNES: Ligne[] = [
   { id: "d7", texte: "La méthode : toujours au même moment." },
   { id: "d8", texte: "Un passage court, lu à voix haute." },
   { id: "d9", texte: "Et vous marquez où vous vous arrêtez.", apres: 0.2 },
-  { id: "d10", texte: "À Rewayah, trois séances par semaine. Entre deux, vos cinq minutes." },
+  { id: "d10", texte: "Un cours trois fois par semaine. Entre deux, vos cinq minutes." },
   { id: "d11", texte: "Enregistrez cette vidéo, et commencez ce soir.", sansSousTitre: true },
   { id: "d12", texte: "Découvrez les classes sur rewayahacademy.com.", dit: "Découvrez les classes sur Rewayah academy point com.", sansSousTitre: true },
 ];
