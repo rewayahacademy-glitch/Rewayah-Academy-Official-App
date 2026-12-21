@@ -1,11 +1,14 @@
 # Les dix vidéos courtes : où on en est (page pour le directeur)
 
-Mise à jour : 21/12/2026, nuit.
+Mise à jour : 21/12/2026, journée.
 
 ## Ce qui est vrai en premier
 
-- Les vidéos 4, 7 et 10 sont **bloquées** : elles sont présentées par Sayyida, une femme. Je n'ai pas encore de voix de
-  femme de synthèse. Je n'utiliserai jamais la voix d'une vraie personne.
+- Toutes les vidéos passent au thème de « Hier » (votre décision du 21/12) : fond violet plein, sol violet profond en bas,
+  sous-titres avec le mot dit sur une puce lavande, Sayyid Bilal dans l'arche du logo, et la fin officielle (Bab arrive en
+  sautant, la porte s'éclaire, la lumière blanche, puis le logo avec l'icône au-dessus du nom). Le contenu, la voix et le
+  personnage ne changent pas. La vidéo 2 vous a été envoyée dans ce thème ; les autres sont en cours de fabrication.
+- La voix de femme est abandonnée (votre décision du 21/12). Les vidéos 4, 7 et 10 seront présentées par Sayyid Bilal.
 - Aucune vidéo n'est publiée. Vous seul décidez de la publication.
 - Les notes sur 20 de chaque dossier sont les miennes. La seule note qui compte est la vôtre (la vidéo « Comment
   s'inscrire » a eu 14 ; le but est 18 au moins).
@@ -17,13 +20,13 @@ Mise à jour : 21/12/2026, nuit.
 | 1 | « Trop vieux pour apprendre le Coran ? » | Faite, envoyée |
 | 2 | « Prononcez-vous bien ces lettres ? » | Faite, envoyée |
 | 3 | « Pas le temps d'apprendre ? » | Faite, envoyée |
-| 4 | Présentée par Sayyida | Bloquée : voix de femme |
+| 4 | Présentée par Sayyid Bilal (la voix de femme est abandonnée) | À fabriquer |
 | 5 | « Qui enseigne vraiment le Coran en ligne ? » | Faite, envoyée |
 | 6 | « Répéter une sourate ne suffit pas toujours » | Faite, envoyée |
-| 7 | Présentée par Sayyida | Bloquée : voix de femme |
+| 7 | Présentée par Sayyid Bilal (la voix de femme est abandonnée) | À fabriquer |
 | 8 | « Vous faites peut-être ces trois erreurs » | Faite, envoyée |
 | 9 | « Le Coran en ligne, ça marche vraiment ? » | Faite, envoyée |
-| 10 | Présentée par Sayyida | Bloquée : voix de femme |
+| 10 | Présentée par Sayyid Bilal (la voix de femme est abandonnée) | À fabriquer |
 
 ## Ce que j'ai décidé seul (vous pouvez le changer)
 
@@ -52,5 +55,4 @@ Mise à jour : 21/12/2026, nuit.
 
 ## Ce que vous devez décider
 
-- **La voix de Sayyida** : je peux fabriquer une voix de femme entièrement synthétique (aucune vraie personne). Si vous
-  préférez une autre solution (par exemple que ces trois vidéos soient présentées par Sayyid), dites-le.
+Rien pour l'instant : seulement vos notes sur 20 et ce qui grince.
