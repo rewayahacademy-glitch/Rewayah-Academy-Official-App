@@ -64,13 +64,13 @@ const PlanE1: Plan = ({ t, m }) => {
   return (
     <div style={{ opacity: 1 - courbe((t - fin) / 0.2) }}>
       <div style={{ position: "absolute", left: MARGE, top: 280, fontFamily: P.titre, fontWeight: 800, fontSize: 84, color: C.texteSombre, letterSpacing: -2, ...vient(t, 0.05, 0, Infinity, "gauche") }}>La tablette, oui.</div>
-      <div style={{ position: "absolute", left: MARGE, top: 390, fontFamily: P.titre, fontWeight: 800, fontSize: 150, lineHeight: 1, letterSpacing: -5, color: C.encre, ...vient(t, m.quand("e1", "Et lire") - 0.1, 0, Infinity, "loin") }}>
+      <div style={{ position: "absolute", left: MARGE, top: 390, fontFamily: P.titre, fontWeight: 800, fontSize: 124, lineHeight: 1, letterSpacing: -4, color: C.encre, ...vient(t, m.quand("e1", "Et lire") - 0.1, 0, Infinity, "loin") }}>
         <span style={{ backgroundColor: C.lilas, padding: "0 0.18em", borderRadius: 18 }}>Le Coran ?</span>
       </div>
-      <Tablette x={620} y={470} l={360} h={250} style={{ transform: "rotate(6deg)", ...vient(t, 0.2, 0, Infinity, "droite") }}>
+      <Tablette x={740} y={300} l={280} h={200} style={{ transform: "rotate(6deg)", ...vient(t, 0.2, 0, Infinity, "droite") }}>
         <div style={{ opacity: 1 - livre }}><Jeu t={t} /></div>
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", opacity: livre }}>
-          <Icone nom="livreOuvert" taille={120} couleur={C.lilas} />
+          <Icone nom="livreOuvert" taille={100} couleur={C.lilas} />
         </div>
       </Tablette>
     </div>
