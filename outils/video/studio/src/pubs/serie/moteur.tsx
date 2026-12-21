@@ -154,7 +154,7 @@ export const TEL = { x: 320, y: 118, l: 440, h: 930 };
 export const THEME = { fond: C.violet, sol: "#4E2983", solA: 1400, puce: C.lilas, arche: "#6538E4" };
 
 /** L'arche du logo derrière Sayyid Bilal, comme la personne de « Hier » : arche pleine et trait lilas en haut à droite. */
-export const ArcheBilal: React.FC<{ x: number; y: number; taille: number; sens: 1 | -1 }> = ({ x, y, taille, sens }) => {
+export const ArcheBilal: React.FC<{ x: number; y: number; taille: number; sens: 1 | -1; couleur?: string }> = ({ x, y, taille, sens, couleur = THEME.arche }) => {
   const k = taille / 760;
   const l = 470 * k;
   const haut = y - 760 * k + 10 * k;
@@ -162,7 +162,7 @@ export const ArcheBilal: React.FC<{ x: number; y: number; taille: number; sens: 
   const arc = r + 34 * k;
   return (
     <>
-      <div style={{ position: "absolute", left: x - r, top: haut, width: l, height: Math.max(0, 1920 - haut + 40), borderRadius: `${r}px ${r}px 0 0`, backgroundColor: THEME.arche }} />
+      <div style={{ position: "absolute", left: x - r, top: haut, width: l, height: Math.max(0, 1920 - haut + 40), borderRadius: `${r}px ${r}px 0 0`, backgroundColor: couleur }} />
       <svg style={{ position: "absolute", left: x - arc, top: haut - 34 * k, overflow: "visible" }} width={arc * 2} height={arc * 2}>
         <path d={sens > 0 ? `M ${arc + arc * Math.cos(-1.35)} ${arc + arc * Math.sin(-1.35)} A ${arc} ${arc} 0 0 1 ${arc + arc * Math.cos(-0.35)} ${arc + arc * Math.sin(-0.35)}`
           : `M ${arc + arc * Math.cos(-2.79)} ${arc + arc * Math.sin(-2.79)} A ${arc} ${arc} 0 0 1 ${arc + arc * Math.cos(-1.79)} ${arc + arc * Math.sin(-1.79)}`}
@@ -395,7 +395,7 @@ export const Video: React.FC<{
           return P0 ? <P0 key={id} t={t} m={m} /> : null;
         })}
       </div>
-      <ArcheBilal x={u.x} y={u.y} taille={u.taille} sens={u.sens} />
+      <ArcheBilal x={u.x} y={u.y} taille={u.taille} sens={u.sens} couleur={sayyida ? "#C9AEFF" : THEME.arche} />
       <Ustadh x={u.x} y={u.y} taille={u.taille} temps={t} parle={m.parle(t)} sens={u.sens} penche={u.penche} regard={u.regard} cible={u.cible} doigt={u.doigt}
         expression={u.visage} main={u.main} geste={u.geste} tenue={sayyida ? "lilas" : "blanc"} femme={sayyida} face={u.face} />
       <SousTitre t={t} m={m} />

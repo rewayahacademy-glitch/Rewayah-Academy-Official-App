@@ -22,6 +22,9 @@ import { M05, V05 } from "./pubs/serie/V05";
 import { M06, V06 } from "./pubs/serie/V06";
 import { M08, V08 } from "./pubs/serie/V08";
 import { M09, V09 } from "./pubs/serie/V09";
+import { M04, V04 } from "./pubs/serie/V04";
+import { M07, V07 } from "./pubs/serie/V07";
+import { M10, V10 } from "./pubs/serie/V10";
 import { DUREE_QUE_VOIT_UN_PARENT, QueVoitUnParent } from "./pubs/QueVoitUnParent";
 import { DUREE_OU_QUE_VOUS_SOYEZ, OuQueVousSoyez } from "./pubs/OuQueVousSoyez";
 
@@ -40,6 +43,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V06" component={V06} durationInFrames={M06.images} {...format} />
     <Composition id="V08" component={V08} durationInFrames={M08.images} {...format} />
     <Composition id="V09" component={V09} durationInFrames={M09.images} {...format} />
+    <Composition id="V04" component={V04} durationInFrames={M04.images} {...format} />
+    <Composition id="V07" component={V07} durationInFrames={M07.images} {...format} />
+    <Composition id="V10" component={V10} durationInFrames={M10.images} {...format} />
     <Composition id="QueVoitUnParent" component={QueVoitUnParent} durationInFrames={DUREE_QUE_VOIT_UN_PARENT} {...format} />
     <Composition id="LaTable" component={LaTable} durationInFrames={DUREE_LA_TABLE} {...format} />
     <Folder name="Apercus">
