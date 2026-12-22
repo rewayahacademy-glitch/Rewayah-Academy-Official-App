@@ -69984,6 +69984,9 @@ class Traductions$admin$bibliotheque$libelles$visibilite$fr {
 	/// fr: 'Enseignant seul'
 	String get enseignantSeul => 'Enseignant seul';
 
+	/// fr: 'Familles qui l'ont payé'
+	String get achat => 'Familles qui l\'ont payé';
+
 	/// fr: 'Administration seule'
 	String get admin => 'Administration seule';
 }

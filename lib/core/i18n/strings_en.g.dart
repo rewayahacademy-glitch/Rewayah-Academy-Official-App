@@ -34837,6 +34837,7 @@ class _Traductions$admin$bibliotheque$libelles$visibilite$en extends Traductions
 	@override String get inscrits => 'Registered';
 	@override String get groupeAssigne => 'Assigned classes';
 	@override String get enseignantSeul => 'Teacher only';
+	@override String get achat => 'Families who paid for it';
 	@override String get admin => 'Administration only';
 }
 

@@ -83,6 +83,7 @@ String libelleVisibilite(PolitiqueAcces p) => switch (p) {
     t.admin.bibliotheque.libelles.visibilite.groupeAssigne,
   PolitiqueAcces.enseignantSeul =>
     t.admin.bibliotheque.libelles.visibilite.enseignantSeul,
+  PolitiqueAcces.achat => t.admin.bibliotheque.libelles.visibilite.achat,
   PolitiqueAcces.admin => t.admin.bibliotheque.libelles.visibilite.admin,
 };
 

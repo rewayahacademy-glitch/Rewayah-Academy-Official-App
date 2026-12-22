@@ -12,6 +12,7 @@
 // evenement rejoue repond 200 sans effet. Le montant, la devise, la session
 // et l'environnement sont reverifies par `recharge_evenement_stripe`.
 
+import { canalSupports } from '../_shared/canal_supports.ts'
 import { clientService } from '../_shared/clients.ts'
 import { clientStripe, type Stripe, verifierEvenement } from '../_shared/stripe.ts'
 
@@ -179,9 +180,65 @@ async function profilVise(
   return null
 }
 
+/// CANAL-SUPPORTS (23/12/2026) : les parametres de `support_evenement_stripe`,
+/// pour un evenement du second compte (paiement, remboursement, contestation).
+/// Nul : un evenement sans effet sur un support.
+export function parametresSupport(evenement: Stripe.Event | Record<string, unknown>): Record<string, unknown> | null {
+  const p = parametres(evenement)
+  if (p) {
+    const { p_statut_paiement: statut, ...reste } = p
+    return { ...reste, p_statut: statut }
+  }
+  const r = parametresRemboursement(evenement)
+  if (!r) return null
+  return {
+    p_evenement: r.p_evenement,
+    p_type: r.p_type,
+    p_environnement: r.p_environnement,
+    p_commande: null,
+    p_session: null,
+    p_paiement: r.p_paiement,
+    p_statut: r.p_statut ?? null,
+    p_montant: r.p_montant,
+    p_devise: r.p_devise,
+  }
+}
+
+/// Le webhook du second compte (`?canal=supports`) : sa propre signature, sa
+/// propre base de commandes. Un evenement signe par l'autre compte est refuse.
+async function gererSupports(requete: Request): Promise<Response> {
+  const canal = canalSupports()
+  const secret = Deno.env.get('STRIPE_SUPPORTS_WEBHOOK_SECRET')
+  if (typeof canal === 'string' || !secret) return new Response('webhook non configure', { status: 503 })
+  let evenement: Stripe.Event
+  try {
+    evenement = await verifierEvenement(
+      clientStripe(canal.secret), await requete.text(), requete.headers.get('Stripe-Signature'), secret,
+    )
+  } catch (e) {
+    console.error('webhook des supports refuse', { erreur: (e as Error).message })
+    return new Response('signature invalide', { status: 400 })
+  }
+  const p = parametresSupport(evenement)
+  if (!p) {
+    if (parametresEchecRemboursement(evenement)) {
+      console.error('remboursement de support refuse par la banque', { evenement: evenement.id })
+    }
+    return new Response('ignore', { status: 200 })
+  }
+  const { data, error } = await clientService().rpc('support_evenement_stripe', p)
+  if (error) {
+    console.error('evenement de support non traite', { evenement: p.p_evenement, erreur: error.message })
+    return new Response('reessayer', { status: 500 })
+  }
+  console.log('evenement de support', { evenement: p.p_evenement, type: p.p_type, issue: data })
+  return new Response('ok', { status: 200 })
+}
+
 if (import.meta.main) {
   Deno.serve(async (requete: Request) => {
     if (requete.method !== 'POST') return new Response('methode non autorisee', { status: 405 })
+    if (new URL(requete.url).searchParams.get('canal') === 'supports') return await gererSupports(requete)
     const secret = Deno.env.get('STRIPE_WEBHOOK_SECRET')
     const cle = Deno.env.get('STRIPE_SECRET_KEY')
     if (!secret || !cle) return new Response('webhook non configure', { status: 503 })

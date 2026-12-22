@@ -36025,6 +36025,7 @@ class _Traductions$admin$bibliotheque$libelles$visibilite$ar extends Traductions
 	@override String get inscrits => 'المسجّلون';
 	@override String get groupeAssigne => 'الفصول المسندة';
 	@override String get enseignantSeul => 'للمعلم فقط';
+	@override String get achat => 'العائلات التي دفعت ثمنه';
 	@override String get admin => 'للإدارة فقط';
 }
 

@@ -195,6 +195,9 @@ enum PolitiqueAcces {
   /// Visible du seul enseignant.
   enseignantSeul('enseignant_seul'),
 
+  /// Visible de la famille qui l'a paye.
+  achat('achat'),
+
   /// Visible de l'administration.
   admin('admin');
 
