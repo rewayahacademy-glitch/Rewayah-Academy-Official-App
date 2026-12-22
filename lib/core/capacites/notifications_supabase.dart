@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/app_delais.dart';
@@ -665,81 +666,108 @@ NotificationTuteur notificationDepuis(
   );
 }
 
+/// Les mots qu'une notification peut dire. Tout le reste est ecarte : un
+/// parametre que la phrase lit et qui manque ici rend la phrase generale
+/// (`parametres_notification_test.dart` compare les deux).
+@visibleForTesting
+const Set<String> motsNotification = <String>{
+  'etat',
+  'debut_local',
+  'motif',
+  // A qui le fait arrive (soi, foyer, classe, direction).
+  'portee',
+  // Le delai laisse au titulaire pour entrer (reglage).
+  'minutes',
+  'classe',
+  // Le Travail a preparer, seulement si la regle de partage l'ouvre.
+  'travail',
+  'travail_etat',
+  'cause',
+  'issue',
+  'prenom',
+  // Le moment de l'avis d'un entretien.
+  'sorte',
+  // « Tout est pret » nomme l'enfant au tuteur.
+  'eleve_prenom',
+  // L'annonce de la direction.
+  'titre',
+  'extrait',
+  // Pourquoi une seance annulee : le code et le texte de la direction.
+  'motif_annulation',
+  'motif_annulation_code',
+  // Ce que l'application a releve sur elle-meme, ou ce que le Studio dit.
+  'sujet',
+  // L'enseignant concerne, dit a la direction.
+  'enseignant',
+  // Les jours d'une fermeture, d'une absence, d'un changement d'heure.
+  'du',
+  'au',
+  'premiere_jour',
+  'premiere_heure',
+  'depart',
+  'retour',
+  'geste',
+  'date_changement',
+  // La reponse a une demande de pause, et le mois.
+  'decision',
+  'mois',
+};
+
+/// Les nombres qu'une notification peut dire.
+@visibleForTesting
+const Set<String> nombresNotification = <String>{
+  'presents',
+  'inscrits',
+  'nb',
+  'heures',
+  'a_traiter',
+  'nouvelles_24h',
+  'acceptees',
+  'refusees',
+  'nombre',
+  'rang',
+  'max',
+  'retablies',
+  'abandonnees',
+};
+
+/// Les oui ou non qui choisissent la phrase.
+@visibleForTesting
+const Set<String> drapeauxNotification = <String>{
+  'cahier_depose',
+  // La demande de paiement est la premiere (« derniere etape »).
+  'premier',
+  // La notification regroupe plusieurs demandes.
+  'groupe',
+  'academie',
+  'heure_mecque',
+  'invitation',
+  'invitation_acceptee',
+  'invitation_refusee',
+};
+
+/// Les parametres composes, lus un par un sous leur forme exacte.
+@visibleForTesting
+const Set<String> formesNotification = <String>{
+  'reponse',
+  'manques',
+  'creneau',
+  'changements',
+  'eleves',
+};
+
 Map<String, dynamic> _parametresAffichables(Map<dynamic, dynamic> bruts) {
-  // `portee` (soi, foyer, classe) dit a qui le fait arrive, pour choisir la
-  // phrase ; `debut_local` est l'heure de la seance dans le fuseau de la
-  // personne. Jamais un identifiant.
-  const Set<String> clesAutorisees = <String>{
-    'etat',
-    'debut_local',
-    'motif',
-    'portee',
-    // Le delai laisse au titulaire pour entrer, en minutes (reglage).
-    'minutes',
-    // Le nom de la Classe et le Travail a preparer (texte de l'enseignant,
-    // seulement si la regle de partage l'ouvre) ; jamais un identifiant.
-    'classe',
-    'travail',
-    'travail_etat',
-    // FN-115b : la cause d'une suspension (remboursement, litige) et l'issue
-    // d'une contestation (gagne, perdu). Des mots, jamais un montant ni un
-    // identifiant.
-    'cause',
-    'issue',
-    // Le prenom de l'eleve concerne par un message de l'academie (jamais le
-    // message, jamais un identifiant).
-    'prenom',
-    // Le moment de l'avis (`reserve`, `veille`, `quinze`, `tenu`,
-    // `a_replanifier`).
-    'sorte',
-    // « Tout est pret » nomme l'enfant au tuteur (un tuteur de deux enfants
-    // dans la meme classe recoit deux avis). Un prenom, jamais un identifiant ;
-    // jamais pose pour l'eleve adulte lui-meme.
-    'eleve_prenom',
-    // Le titre de l'annonce et son debut, ecrits par la direction pour ce
-    // public (jamais un identifiant).
-    'titre',
-    'extrait',
-    // Pourquoi une seance annulee, la regle des vues (H26) : le code
-    // (`classe_fermee`, `acces_suspendu`, `aucun_eleve`) et le texte ecrit par
-    // la direction (jamais un identifiant).
-    'motif_annulation',
-    'motif_annulation_code',
-  };
-  // Des comptes et un drapeau, jamais un identifiant. CY-E2 : les nombres des
-  // notifications des demandes de creneaux (CY-S1, CY-S2) : combien de
-  // demandes, depuis combien d'heures, combien acceptees ou refusees. Avant
-  // CY-E2, ils etaient ecartes ici et les textes retombaient toujours sur la
-  // phrase sans nombre.
-  const Set<String> clesNombres = <String>{
-    'presents',
-    'inscrits',
-    'nb',
-    'heures',
-    'a_traiter',
-    'nouvelles_24h',
-    'acceptees',
-    'refusees',
-  };
-  // PAIEMENT-UNIFIE P6 : `premier` dit que la demande de paiement est la
-  // premiere (« derniere etape »), un drapeau, jamais un montant.
-  // CY-S2 : `groupe` dit qu'une notification regroupe plusieurs demandes.
-  const Set<String> clesDrapeaux = <String>{
-    'cahier_depose',
-    'premier',
-    'groupe',
-  };
   final Map<String, dynamic> valeurs = <String, dynamic>{};
   for (final MapEntry<dynamic, dynamic> entree in bruts.entries) {
     final Object? cle = entree.key;
     final Object? brut = entree.value;
     if (cle is! String) continue;
-    if (clesAutorisees.contains(cle) && brut is String) {
+    if (motsNotification.contains(cle) && brut is String) {
       final String valeur = brut.trim();
       if (valeur.isNotEmpty) valeurs[cle] = valeur;
-    } else if (clesNombres.contains(cle) && brut is int && brut >= 0) {
+    } else if (nombresNotification.contains(cle) && brut is int && brut >= 0) {
       valeurs[cle] = brut;
-    } else if (clesDrapeaux.contains(cle) && brut is bool) {
+    } else if (drapeauxNotification.contains(cle) && brut is bool) {
       valeurs[cle] = brut;
     } else if (cle == 'reponse' && (brut == 'acceptee' || brut == 'refusee')) {
       // CY-S1 : la reponse de la famille a un autre creneau, un mot ferme.
@@ -758,6 +786,27 @@ Map<String, dynamic> _parametresAffichables(Map<dynamic, dynamic> bruts) {
       // CY-S1 : l'autre creneau propose a la famille, des nombres seulement.
       final Map<String, List<int>>? creneau = _creneauAffichable(brut);
       if (creneau != null) valeurs[cle] = creneau;
+    } else if (cle == 'changements' && brut is List) {
+      // Un changement d'heure : le jour et l'heure, avant et apres.
+      valeurs[cle] = <Map<String, dynamic>>[
+        for (final Object? c in brut)
+          if (c is Map)
+            <String, dynamic>{
+              for (final String k in const <String>[
+                'jour_avant',
+                'jour_apres',
+                'avant',
+                'apres',
+              ])
+                if (c[k] is int || c[k] is String) k: c[k],
+            },
+      ];
+    } else if (cle == 'eleves' && brut is Map) {
+      // Combien d'eleves attendent ; jamais la liste des eleves.
+      valeurs[cle] = <String, dynamic>{
+        for (final MapEntry<dynamic, dynamic> e in brut.entries)
+          if (e.key is String && e.value is num) e.key as String: e.value,
+      };
     }
   }
   return Map<String, dynamic>.unmodifiable(valeurs);
