@@ -11965,7 +11965,7 @@
       "sansDroitPresentation": "Votre accès à cette séance ne permet pas de présenter un contenu."
     },
     "cahier": {
-      "repriseNonEnregistree": "Le cahier est bien envoyé, mais la page où reprendre n'est pas enregistrée. Notez-la à la prochaine séance.",
+      "repriseNonEnregistree": "Le cahier de transmission est bien envoyé, mais la page où reprendre n'est pas enregistrée. Notez-la à la prochaine séance.",
       "titre": "Cahier de transmission",
       "obligatoire": "Obligatoire",
       "sousTitre": "Après chaque séance",

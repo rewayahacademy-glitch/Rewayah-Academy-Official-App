@@ -102,7 +102,6 @@ class FinancesElevePage extends ConsumerWidget {
   /// « Télécharger le reçu » (FI-Q7 (a), FI-BR-05).
   static const Key recuKey = Key('ficheEleve.finances.recu');
 
-
   /// La colonne d'identite sur bureau (identite et parametres).
   static const Key colonneIdentiteKey = Key(
     'ficheEleve.finances.colonneIdentite',
@@ -540,10 +539,15 @@ class VueFinancesProfil extends ConsumerWidget {
     this.faitsBureau = const <({AppIcon icone, String texte})>[],
     this.parametres,
     this.historique,
+    this.recuDuFoyer = true,
   });
 
   /// La finance rendue du profil.
   final FinancesProfil finance;
+
+  /// Vrai : le recu du dernier paiement de la famille. Il se lit dans les
+  /// paiements du foyer entier : jamais pour l'eleve qui ne voit que les siens.
+  final bool recuDuFoyer;
 
   /// La photo du profil (initiales en repli).
   final Widget avatar;
@@ -820,7 +824,7 @@ class VueFinancesProfil extends ConsumerWidget {
         ],
         // Le recu du dernier paiement (maquette 06, revue 3 g) : une action
         // secondaire, seulement quand une periode a ete financee.
-        if (finance.periode != null) BoutonRecu(bureau: bureau),
+        if (recuDuFoyer && finance.periode != null) BoutonRecu(bureau: bureau),
       ],
     );
 

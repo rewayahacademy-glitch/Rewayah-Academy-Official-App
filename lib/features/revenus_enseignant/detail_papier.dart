@@ -9,6 +9,7 @@ import '../../core/documents/liste_imprimee.dart';
 import '../../core/documents/sortie_papier.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../carte_membre/textes_carte.dart' show dateCarte, moisCarte;
 import '../listes_imprimees/dessin_liste.dart';
@@ -44,7 +45,9 @@ PapierASortir papierDuMois(
           valeurs: <String, String>{
             'classe': s.classe,
             if (s.minutesPayees case final int m)
-              'duree': t.enseignant.revenus.minutes(minutes: m),
+              'duree': LibellesGroupe.insecable(
+                t.enseignant.revenus.minutes(minutes: m),
+              ),
             'presents':
                 '${s.eleves.where((RevenusEleveSeance e) => e.present).length}'
                 '/${s.eleves.length}',

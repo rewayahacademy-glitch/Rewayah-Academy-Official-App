@@ -388,18 +388,26 @@ class SceauPorte extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double jeu = AppSpacing.sm + (style.fontSize ?? AppSpacing.sm) * 1.3;
+    final double lettres = (style.fontSize ?? AppSpacing.sm) * 1.3;
     return ExcludeSemantics(
       child: Padding(
         key: cle,
-        padding: EdgeInsetsDirectional.fromSTEB(jeu, jeu, jeu, 0),
-        child: CustomPaint(
-          size: Size(hauteur * ornementPlein.proportion, hauteur),
-          painter: _PeintreSceau(BrandLogo.couleur(FondLogo.page)),
-          foregroundPainter: PeintreTexteDePorte(
-            texte: texte,
-            style: AppPaletteFiche.encreProfonde.applyTo(style),
-            ecart: AppSpacing.sm,
+        padding: EdgeInsetsDirectional.fromSTEB(lettres, lettres, lettres, 0),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.sm,
+            AppSpacing.sm,
+            AppSpacing.sm,
+            0,
+          ),
+          child: CustomPaint(
+            size: Size(hauteur * ornementPlein.proportion, hauteur),
+            painter: _PeintreSceau(BrandLogo.couleur(FondLogo.page)),
+            foregroundPainter: PeintreTexteDePorte(
+              texte: texte,
+              style: AppPaletteFiche.encreProfonde.applyTo(style),
+              ecart: AppSpacing.sm,
+            ),
           ),
         ),
       ),

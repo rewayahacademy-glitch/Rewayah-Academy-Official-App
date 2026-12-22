@@ -80,6 +80,7 @@ class MesFinancesPage extends ConsumerWidget {
             ),
             construire: (FinancesProfil finance) => VueFinancesProfil(
               finance: finance,
+              recuDuFoyer: false,
               // PHOTOS-B : la photo de la personne, pas la cle copiee (perimee
               // apres un nouvel envoi).
               avatar: PhotoEleve(
