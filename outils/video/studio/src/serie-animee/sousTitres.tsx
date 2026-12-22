@@ -53,7 +53,7 @@ export const Entete: React.FC<{ numero: number; a?: number }> = ({ numero, a = 1
     <Img src={staticFile("logo/symbole-plein.svg")} style={{ width: 66, height: 66 }} />
     <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
       <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 31, color: C.blanc, letterSpacing: -0.3, textShadow: `0 2px 10px ${rgba("#160B33", 0.75)}` }}>Un mot par soir · {numero}</span>
-      <span style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 21, color: "#E6DAFB", textShadow: `0 1px 8px ${rgba("#160B33", 0.85)}` }}>Personnages dessinés · voix de synthèse</span>
+      <span style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 25, color: "#F1E9FE", textShadow: `0 1px 8px ${rgba("#160B33", 0.85)}` }}>Personnages dessinés · voix de synthèse</span>
     </div>
   </div>
   </AbsoluteFill>

@@ -20,8 +20,9 @@ Hugging Face privé `rewayah/voix-rewayah`, sous `serie-2026-12/mini-serie/` (`e
 | `jeu.ts` | `acteur(nom, cles, duree, parole, debut)` : des poses datées, le reste vient tout seul (élan, rebond, tissu en retard, marche, rire, sanglot) |
 | `plan.tsx` | un plan de cinéma : caméra, décor, lumière, premier plan flou |
 | `mise.ts` | de quoi monter une scène vite : places, table, valise, gros plans d'objets, « z » du ronflement |
-| `episode.ts` | la fiche d'un épisode (plans, répliques, bruits) : l'image et le son lisent la même |
+| `episode.ts` | la fiche d'un épisode (plans, répliques, bruits) : l'image et le son lisent la même. `comme` : dans la scène, qui bouge les lèvres sur la voix du narrateur |
 | `sousTitres.tsx` | français et anglais, titre de la série, signature |
+| `duo.tsx` | **le format retenu par le directeur** : deux narrateurs en grand, la scène dans une fenêtre au-dessus (`Fenetre`), une bulle par personne où le mot entendu s'allume (`Bulles`), une caméra qui va de l'un à l'autre (`cameraDuo`) |
 | `portraits.tsx` | chacun en quatre secondes, avec le geste qui dit qui il est |
 
 ## Faire un épisode

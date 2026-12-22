@@ -1,6 +1,6 @@
 """Mini-série animée : la banque de vrais bruits. Tous viennent de FSD50K (Freesound), seulement des clips du DOMAINE PUBLIC (CC0), vérifié à chaque fois.
 Usage : python bruits_vrais.py [nom …]    → studio/public/serie-animee/bruits/<nom>.wav (48 kHz mono, pic −3 dB ; jamais versionné)
-Aucune voix de personne ici : des objets, des pas, un ronflement. Ni musique, ni cloche."""
+Des objets, des pas, un ronflement, et de vrais rires que leurs auteurs ont donnés au domaine public (une femme, un homme : toujours les mêmes). Jamais une parole. Ni musique, ni cloche."""
 import json, os, sys, zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -81,9 +81,13 @@ for nom, k, n, d in (("pas-claque", 260118, 6, 0.3), ("pas-doux", 272539, 6, 0.2
     for i in range(n): B[f"{nom}-{i + 1}"] = (lambda k=k, n=n, d=d, i=i: coups(k, n, d)[i])
 for i, k in enumerate((406271, 406273, 406276, 406278)): B[f"toc-{i + 1}"] = (lambda k=k: bords(son(k)[: S(0.34)], 0.002, 0.15))
 
+# Les rires : une seule femme, un seul homme, pour que chaque narrateur garde le sien.
+RIRES = {"rire-k-1": 241500, "rire-k-2": 241574, "rire-k-long": 241537, "rire-k-doux": 344001, "rire-k-petit": 343991, "rire-b-1": 154507, "rire-b-2": 154504, "rire-b-3": 154580, "rire-b-petit": 154529}
+for nom, k in RIRES.items(): B[nom] = (lambda k=k: piece(bords(bande(son(k), 90, None, 2), 0.01, 0.08), R("rire"), 0.08))
+
 if __name__ == "__main__":
     SORTIE.mkdir(parents=True, exist_ok=True); noms = sys.argv[1:] or list(B); info()
-    with ThreadPoolExecutor(8) as ex: list(ex.map(son, [419783, 33913, 414848, 184742, 398515, 432913, 405761, 329031, 329033, 341805, 211246, 395265, 389690, 415107, 180935, 413566, 418896, 188204, 260118, 272539, 412865, 404969, 395375, 406271, 406273, 406276, 406278]))
+    with ThreadPoolExecutor(8) as ex: list(ex.map(son, [419783, 33913, 414848, 184742, 398515, 432913, 405761, 329031, 329033, 341805, 211246, 395265, 389690, 415107, 180935, 413566, 418896, 188204, 260118, 272539, 412865, 404969, 395375, 406271, 406273, 406276, 406278, *RIRES.values()]))
     for n in noms:
         x = np.asarray(B[n](), float); x = x / (np.abs(x).max() + 1e-9) * 10 ** (-3 / 20); sf.write(SORTIE / f"{n}.wav", x, SR, subtype="PCM_16")
     print(len(noms), "bruits prêts")

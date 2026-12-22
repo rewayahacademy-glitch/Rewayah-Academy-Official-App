@@ -8,7 +8,7 @@ import type { Parole } from "./jeu";
 import type { Bouche } from "./tete";
 
 export type Qui = Nom | "maitre" | "demba" | "tata";
-export type Ligne = { id: string; plan: string; a: number; qui: Qui; texte: string; en: string; dit?: string; effet?: "chuchote" | "porte" | "telephone"; g?: number; pan?: number; /** Hauteur du sous-titre, s'il gêne. */ y?: number; /** Son milieu : un mot court se place à côté de celui qui le dit. */ x?: number; /** Sa largeur, avec `x` (460 par défaut). */ l?: number; /** Sans sous-titre (un souffle, un rire). */ muet?: boolean };
+export type Ligne = { id: string; plan: string; a: number; qui: Qui; texte: string; en: string; dit?: string; effet?: "chuchote" | "porte" | "telephone"; g?: number; pan?: number; /** Hauteur du sous-titre, s'il gêne. */ y?: number; /** Son milieu : un mot court se place à côté de celui qui le dit. */ x?: number; /** Sa largeur, avec `x` (460 par défaut). */ l?: number; /** Sans sous-titre (un souffle, un rire). */ muet?: boolean; /** Dans la scène dessinée, qui bouge les lèvres sur cette voix : le narrateur l'imite. */ comme?: Nom };
 export type Son = { plan: string; a: number; nom: string; g?: number; pan?: number | [number, number]; d?: number; v?: number; /** Se répète (des pas) : tant par seconde, jusqu'à `fin`, avec `n` variantes. */ cadence?: number; fin?: number; n?: number };
 export type Fiche = { id: string; numero: number; titre: string; plans: { id: string; d: number }[]; lignes: Ligne[]; sons: Son[]; fonds?: { nom: string; de: string; a: string; g: number }[] };
 export type Mesure = { duree: number; mots: [number, number][]; levres: string; force: string };
@@ -30,8 +30,7 @@ export const temps = (F: Fiche, M: Record<string, Mesure>) => {
   /** Dans le plan `plan`, l'instant où commence la réplique (ou son n-ième mot). */
   const dans = (plan: string, id: string, mot = -1) => { const l = ligne(id); return (mot < 0 ? l.a : l.mots[Math.min(mot, l.mots.length - 1)].a) - D(plan); };
   const finDans = (plan: string, id: string) => ligne(id).b - D(plan);
-  const parole: Parole = (nom, t) => {
-    const l = L.find((x) => x.qui === nom && t >= x.a - 0.12 && t < x.b + 0.12);
+  const bouche = (l: (typeof L)[number] | undefined, t: number) => {
     if (!l) return { b: FORMES.X, force: 0 };
     const f0 = (t - l.a) * IPS;
     if (!l.m) { const w = Math.abs(Math.sin(t * 13)); return { b: { ouvre: 0.55 * w, large: 1, ferme: 0 }, force: 0.4 }; }
@@ -40,6 +39,10 @@ export const temps = (F: Fiche, M: Record<string, Mesure>) => {
     for (let d = -3; d <= 3; d++) fo += Number(l.m.force[Math.round(f0) + d] ?? 0) / 9;
     return { b: { ouvre: r.ouvre / s, large: r.large / s, ferme: r.ferme / s }, force: borne(fo / 7) };
   };
-  return { F, L, duree, debut: D, dureePlan: (id: string) => Math.round((F.plans.find((p) => p.id === id)?.d ?? 0) * IPS) / IPS, dans, finDans, parole, ligne };
+  const dit = (l: (typeof L)[number], t: number) => t >= l.a - 0.12 && t < l.b + 0.12;
+  const parole: Parole = (nom, t) => bouche(L.find((x) => x.qui === nom && dit(x, t)), t);
+  /** Les personnages de la scène racontée : ils n'ont pas de voix à eux, ils bougent les lèvres sur celle du narrateur qui les imite (`comme`). */
+  const role: Parole = (nom, t) => bouche(L.find((x) => x.comme === nom && dit(x, t)), t);
+  return { F, L, duree, debut: D, dureePlan: (id: string) => Math.round((F.plans.find((p) => p.id === id)?.d ?? 0) * IPS) / IPS, dans, finDans, parole, role, ligne };
 };
 export type Temps = ReturnType<typeof temps>;
