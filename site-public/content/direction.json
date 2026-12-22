@@ -10,7 +10,7 @@
       "champ": "lavande",
       "fin": {
         "titre": "Inscrivez votre enfant.",
-        "phrase": "L’inscription se fait dans l’application Rewayah. Rien n’est facturé avant l’ouverture de la classe.",
+        "phrase": "L’inscription se fait dans l’application Rewayah. Le premier mois se paie avec la demande ; il vous est rendu en entier si la classe n’ouvre pas.",
         "label": "Commencer mon inscription",
         "href": "/connexion",
         "seuil": true,
@@ -88,7 +88,7 @@
       "gabarit": "etapes",
       "bande": {
         "phrase": "Des classes de 3 à 5 enfants, ou de 3 à 6 adultes.",
-        "sous": "Une classe ouvre dès trois inscrits. Avant cela, vous êtes en liste d’attente et rien n’est facturé.",
+        "sous": "Le premier mois se paie avec la demande. Il est gardé pour l’élève, ne commence qu’au premier cours, et vous est rendu en entier si la classe n’ouvre pas.",
         "fond": "lavande",
         "schema": {
           "description": "Schéma : des élèves inscrits au même horaire se regroupent autour d’un enseignant ; la direction crée la classe dès le nombre d’inscrits requis, jusqu’à la taille de la classe.",
@@ -105,7 +105,7 @@
             },
             {
               "titre": "La direction crée la classe",
-              "texte": "Dès {ouverture} inscrits. Avant cela, rien n’est facturé."
+              "texte": "Dès {ouverture} inscrits. Sinon, votre premier mois vous est rendu en entier."
             },
             {
               "titre": "La classe est complète",
@@ -116,7 +116,7 @@
       },
       "fin": {
         "titre": "Votre inscription commence ici.",
-        "phrase": "Vous suivez chaque étape dans l’application Rewayah. Rien n’est facturé avant l’ouverture de la classe.",
+        "phrase": "Vous suivez chaque étape dans l’application Rewayah. Le premier mois se paie avec la demande ; il vous est rendu en entier si la classe n’ouvre pas.",
         "label": "Continuer dans Rewayah",
         "href": "/connexion",
         "seuil": true,
@@ -137,7 +137,7 @@
       "champ": "lavande",
       "fin": {
         "titre": "Commencez votre inscription.",
-        "phrase": "Une classe ouvre dès trois inscrits. Avant cela, vous êtes en liste d’attente et rien n’est facturé.",
+        "phrase": "Le premier mois se paie avec la demande. Il est gardé pour l’élève, ne commence qu’au premier cours, et vous est rendu en entier si la classe n’ouvre pas.",
         "label": "Commencer mon inscription",
         "href": "/connexion",
         "seuil": true,
