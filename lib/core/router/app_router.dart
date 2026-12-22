@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
-
 import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -86,6 +85,7 @@ import '../../features/admin_journal/incidents_page.dart'
     deferred as d_incidents_page;
 import '../../features/admin_journal/journal_page.dart'
     deferred as d_journal_page;
+import '../../features/admin_liens/liens_page.dart' deferred as d_liens_page;
 import '../../features/admin_observations/observations_admin_page.dart'
     deferred as d_observations_admin_page;
 import '../../features/admin_offres/admin_offres_page.dart'
@@ -144,6 +144,8 @@ import '../../features/candidature/cadre_religieux_page.dart';
 import '../../features/candidature/candidature_page.dart';
 import '../../features/candidature/entretien_candidat_page.dart';
 import '../../features/candidature/lettre/lettre_candidats_page.dart';
+import '../../features/carte_membre/carte_membre_page.dart'
+    deferred as d_carte_membre_page;
 import '../../features/classe_tuteur/classe_tuteur_page.dart';
 import '../../features/classe_tuteur/planning_classe_page.dart';
 import '../../features/classe_tuteur/progression_classe_page.dart';
@@ -394,6 +396,8 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_attribution_page', d_attribution_page.loadLibrary),
   ('d_aujourdhui_page', d_aujourdhui_page.loadLibrary),
   ('d_avis_page', d_avis_page.loadLibrary),
+  ('d_liens_page', d_liens_page.loadLibrary),
+  ('d_carte_membre_page', d_carte_membre_page.loadLibrary),
   ('d_beneficiaires_page', d_beneficiaires_page.loadLibrary),
   ('d_candidature_page', d_candidature_page.loadLibrary),
   ('d_creneaux_entretien_page', d_creneaux_entretien_page.loadLibrary),
@@ -616,6 +620,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         // H19-E (famille S1-01) : le Compte ouvert depuis l'espace eleve de
         // l'adulte y reste ; il ne rejoint pas le Compte de la famille.
         espaceEleveOuvert: RetourFermeFeuille.contexteRetenu == Routes.eleve,
+        appareilEleve: appareilDEleveIci(),
+        espaceEleveDemande: espaceEleveDemandeIci(),
       );
       // H19-E : un renvoi du routeur d'un espace a un autre (l'eleve adulte
       // renvoye de l'accueil de la famille a son espace, une page refusee)
@@ -662,18 +668,22 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         // code d'invitation.
         // ENTREE-ORDRE (05/11/2026) : sans compte connu sur l'appareil, ni
         // lien recu, ni contexte dans l'adresse, le questionnaire d'abord.
-        redirect: (BuildContext _, GoRouterState etat) =>
-            redirectionCreationCompte(
-              etat.uri,
-              questionnaireComplet: ref
-                  .read(questionnaireInscriptionProvider)
-                  .complet,
-            ) ??
-            redirectionVisiteurNouveau(
-              etat.uri,
-              compteConnu: ref.read(compteConnuProvider),
-              lienRecu: ref.read(lienRecuProvider),
-            ),
+        redirect: (BuildContext _, GoRouterState etat) {
+          // L'adulte qui ouvre un autre de ses appareils « pour ses cours ».
+          retenirEspaceEleveDepuisAdresse(etat.uri);
+          return redirectionCreationCompte(
+                etat.uri,
+                questionnaireComplet: ref
+                    .read(questionnaireInscriptionProvider)
+                    .complet,
+              ) ??
+              redirectionVisiteurNouveau(
+                etat.uri,
+                compteConnu: ref.read(compteConnuProvider),
+                lienRecu: ref.read(lienRecuProvider),
+                appareilEleve: appareilDEleveIci(),
+              );
+        },
         builder: (BuildContext _, GoRouterState etat) =>
             ConnexionPage(mode: modeDepuisAdresse(etat.uri)),
       ),
@@ -970,6 +980,15 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.compteSecurite,
         builder: (BuildContext _, GoRouterState _) =>
             const _CoquilleSecondaire(child: DoubleVerificationPage()),
+      ),
+      GoRouteSure(
+        path: Routes.compteCarte,
+        builder: (BuildContext contexte, GoRouterState _) =>
+            _CoquilleSecondaire(
+              child: _carteMembre(
+                () => retourBureau(contexte, repli: Routes.compte),
+              ),
+            ),
       ),
       GoRouteSure(
         path: Routes.compteMesDonnees,
@@ -1514,6 +1533,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                     retour: Routes.tuteurCompte,
                   ),
                   GoRouteSure(
+                    path: 'carte',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => Builder(
+                        builder: (BuildContext context) => _carteMembre(
+                          () =>
+                              retourBureau(context, repli: Routes.tuteurCompte),
+                        ),
+                      ),
+                    ),
+                  ),
+                  GoRouteSure(
                     path: 'mes-donnees',
                     pageBuilder: glissee(
                       (GoRouterState _) => Builder(
@@ -1644,6 +1674,21 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                             eleveId: _parametre(etat, 'eleveId'),
                           ),
                         ),
+                      ),
+                      GoRouteSure(
+                        path: 'carte',
+                        pageBuilder: glissee((GoRouterState etat) {
+                          final String eleveId = _parametre(etat, 'eleveId');
+                          return Builder(
+                            builder: (BuildContext context) => _carteMembre(
+                              () => retourBureau(
+                                context,
+                                repli: Routes.ficheElevePour(eleveId),
+                              ),
+                              personneId: eleveId,
+                            ),
+                          );
+                        }),
                       ),
                       GoRouteSure(
                         path: 'camera',
@@ -2460,6 +2505,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
+      GoRouteSure(
+        path: Routes.adminOperationsLiens,
+        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+          domaine: AdminDomaine.operations,
+          child: PageDifferee(
+            cle: 'd_liens_page',
+            charger: d_liens_page.loadLibrary,
+            construire: () => d_liens_page.LiensPromotionPage(),
+          ),
+        ),
+      ),
       // COURRIELS-1 : ecrire un e-mail, suivre la file d'envoi et voir les
       // adresses d'envoi, atteints depuis l'Accueil comme les avis.
       GoRouteSure(
@@ -2824,6 +2880,16 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             construire: () => d_collaborateur_page.CollaborateurPage(
               profilId: etat.pathParameters['profilId'] ?? '',
             ),
+          ),
+        ),
+      ),
+      GoRouteSure(
+        path: RoutesGestionEleves.carteMembre,
+        builder: (BuildContext contexte, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.elevesFamilles,
+          child: _carteMembre(
+            () => retourBureau(contexte, repli: Routes.admin),
+            personneId: etat.pathParameters['profilId'] ?? '',
           ),
         ),
       ),
@@ -3766,6 +3832,18 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
 
 /// Un parametre de chemin, ou la chaine vide (jamais une exception : un
 /// identifiant absent donne un ecran « introuvable », pas un plantage).
+/// La carte de membre de [personneId], ou de la personne connectee : la meme page
+/// depuis le Compte, la fiche d'un enfant et les dossiers de la direction. Son
+/// dessin ne se charge qu'a l'ouverture.
+Widget _carteMembre(VoidCallback retour, {String? personneId}) => PageDifferee(
+  cle: 'd_carte_membre_page',
+  charger: d_carte_membre_page.loadLibrary,
+  construire: () => d_carte_membre_page.CarteMembrePage(
+    onRetour: retour,
+    personneId: personneId,
+  ),
+);
+
 String _parametre(GoRouterState etat, String nom) =>
     etat.pathParameters[nom] ?? '';
 
@@ -4200,6 +4278,29 @@ class _CoquilleNavigation extends ConsumerWidget {
     return rang == -1 ? null : rang;
   }
 
+  /// [destinations], l'onglet Messages portant le nombre de conversations non
+  /// lues de la personne.
+  static List<Destination> _avecMessagesNonLus(
+    WidgetRef ref,
+    List<Destination> destinations,
+  ) {
+    bool messages(Destination d) =>
+        d.chemin == Routes.tuteurMessages ||
+        d.chemin == Routes.enseignantMessages;
+    if (!destinations.any(messages)) return destinations;
+    final int nonLus = ref.watch(nonLusMessagesProvider).value ?? 0;
+    if (nonLus == 0) return destinations;
+    return <Destination>[
+      for (final Destination d in destinations)
+        messages(d)
+            ? d.avecCompteur(
+                nonLus,
+                lu: t.com.socle.conversationsNonLues(n: nonLus),
+              )
+            : d,
+    ];
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // WEB-BUREAU : les libelles des destinations viennent de `t.*`, lus a la
@@ -4226,10 +4327,12 @@ class _CoquilleNavigation extends ConsumerWidget {
         sessionProvider.select((SessionState s) => s.eleveAutonome),
       ),
     );
-    final List<Destination> visibles = destinationsPour(
-      role: role,
-      mode: mode,
-      eleveAdulte: eleveAdulte,
+    // Un message attend : son nombre se lit sur l'onglet Messages, partout,
+    // comme chez le candidat et la direction. Sans onglet Messages, rien
+    // n'est lu.
+    final List<Destination> visibles = _avecMessagesNonLus(
+      ref,
+      destinationsPour(role: role, mode: mode, eleveAdulte: eleveAdulte),
     );
     // COM-F-Q5 : sur la page des notifications, la cloche est la seule
     // entree active. La page vit sous une branche (la Journee, l'Accueil),

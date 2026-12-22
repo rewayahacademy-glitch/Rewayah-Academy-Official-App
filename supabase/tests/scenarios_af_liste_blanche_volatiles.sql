@@ -38,6 +38,11 @@ set local search_path = public, pg_catalog;
 do $$
 declare
   v_liste text[] := array[
+    -- LOT APPAREILS (22/12/2026) : l'appareil d'un eleve dit quelle session il vient d'ouvrir. Qui peut appeler : un
+    -- eleve (app_role() = 'student', app_account_valid()), avec le jeton de SON appareil (profile_id = auth.uid(),
+    -- appareil non retire). Ce qu'elle ecrit : devices.auth_session_id, lue dans son propre jeton d'acces. Aucune
+    -- notification. Relue par l'agent.
+    'rattacher_session_appareil(text)',
     -- ABSENCE-PERIODE (11/12/2026, A3 du guide de l'enseignant) : l'absence annoncee avec une date de depart et
     -- une date de retour. Qui peut appeler : un enseignant (app_role() = 'teacher', app_account_valid()), sur ses
     -- seules periodes (enseignant_id = auth.uid()). Ce qu'elles ecrivent : une ligne de public.absences_enseignant
@@ -325,6 +330,9 @@ declare
     -- Classe a plusieurs creneaux et mixite (29/10), duree par creneau (30/10) :
     -- direction active seulement.
     'creer_classe_creneaux_admin(uuid,text,text,smallint,text,jsonb,text,smallint)',
+    -- Cours individuel (22/12/2026) : direction active seulement (private.ind_direction).
+    'creer_cours_individuel(uuid,text,text,text,jsonb,text,bigint,smallint)',
+    'cours_individuel_fixer_prix(uuid,bigint)',
     'modifier_creneau_classe_admin(uuid,integer,integer,integer,integer,integer,text)',
     'ajouter_creneau_classe_admin(uuid,integer,integer,integer)',
     -- Surcharge a 3 arguments (20261025020000), toujours presente a cote de celle a 4 : direction active seulement (app_account_valid ET admin).
@@ -884,6 +892,14 @@ declare
     -- l'organisation qui a envoye la famille (private.sources_inscription) ;
     -- premiere pose gagnante, n'ecrit rien d'autre.
     'noter_source_inscription(text)',
+    -- LIENS-PROMOTION (20261222600000, 22/12) : ajoute un au compteur d'un lien et d'un jour (deux gestes connus, fin
+    -- d'adresse de 48 signes au plus), sans donnee de personne ; 20 000 par heure au total, 300 fins inconnues au plus.
+    -- Ouverte aussi a anon (voir v_anon_ok).
+    'lien_promotion_passage(text,text)',
+    -- LIENS-PROMOTION : la direction seule (42501 sinon) cree des liens (100 au plus), en range un ou le remet ; journal
+    -- d'acces.
+    'liens_promotion_creer(jsonb,text,text,text,text)',
+    'lien_promotion_ranger(text,boolean)',
     -- GE V1-S-ANTIFUITE (29/11/2026) : lecture tracee du message d'origine d'un
     -- signalement de contact. Garde : private.exiger_capacite
     -- ('messages.signalements_contact') puis motif de 3 a 500 signes. Ecrit une
@@ -1024,7 +1040,18 @@ declare
     -- private.pays_iso_3166, ville dans villes_ref. N'ecrit que le lieu de l'appelant (par enregistrer_ma_ville si la
     -- ville change, puis les trois colonnes pays_confirme_*) et une ligne de journal (log_sensitive_access). Aucun
     -- effacement. Relue par l'agent du lot le 18/12/2026.
-    'confirmer_ma_ville(bigint,text)'
+    'confirmer_ma_ville(bigint,text)',
+    -- DOCUMENTS-VERIFIABLES (20261222300000) : la carte de membre. Garde positive par private.documents_droit, qui
+    -- exige app_account_valid() : soi-meme (jamais un mineur), le tuteur pour un enfant mineur de son foyer (foyer lu
+    -- dans le jeton), ou la direction par private.a_capacite. emettre_carte_membre lit tous les faits au serveur ;
+    -- n'ecrit que public.documents_emis (une ligne neuve, la precedente marquee remplacee), son compteur horaire et
+    -- une ligne de journal. annuler_document : la meme garde ; un code inconnu et le document d'un autre repondent
+    -- pareil. Aucun effacement.
+    'emettre_carte_membre(uuid,text,text,boolean,boolean)',
+    'annuler_document(text,text)',
+    -- Ouverte aussi a anon (voir v_anon_ok). Volatile parce qu'elle compte les essais (private.plafond_horaire) ;
+    -- n'ecrit rien d'autre.
+    'verifier_document(text)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
@@ -1033,7 +1060,12 @@ declare
     -- INSCRIPTION-MESURE : la personne qui ouvre l'inscription n'a pas encore de compte ; sans cette porte, tout ce
     -- qui precede le compte reste invisible (audit A1, P2-F). Aucun texte libre ne peut passer (etape de liste
     -- blanche, uuid, booleen, langue a trois valeurs), plafonnee par visite et au total, aucune lecture ouverte.
-    'inscription_etape_noter(text,uuid,boolean,text)'];
+    'inscription_etape_noter(text,uuid,boolean,text)',
+    -- DOCUMENTS-VERIFIABLES : on verifie un papier sans avoir de compte. Un code de 60 bits, un plafond par visiteur et
+    -- au total, un contenu minimal (prenom et initiale), aucun texte libre rendu.
+    'verifier_document(text)',
+    -- LIENS-PROMOTION : le visiteur du site qui arrive par un lien n'a pas de compte ; un compteur, aucune lecture.
+    'lien_promotion_passage(text,text)'];
   v_hors_liste text;
   v_anon text;
 begin

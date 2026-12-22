@@ -128,19 +128,20 @@ class _EnvoisRetenus extends FauxMessagesMetier {
   }
 }
 
-/// Le port de demonstration, dont toute relecture de la liste apres la
-/// premiere attend [relacher] : une page qui repartirait de zero resterait
-/// sur son squelette.
+/// Le port de demonstration, dont toute relecture de la liste attend
+/// [relacher] des que [retenir] est vrai : une page qui repartirait de zero
+/// resterait sur son squelette. (La pastille de l'onglet lit aussi la liste :
+/// compter les lectures ne dirait plus laquelle est celle de la page.)
 class _ListeRetenue with SansImagesMessages implements PortMessagesMetier {
   _ListeRetenue(this._source);
 
   final PortMessagesMetier _source;
   final Completer<void> relacher = Completer<void>();
-  int _lectures = 0;
+  bool retenir = false;
 
   @override
   Future<List<ResumeFil>> fils() async {
-    if (_lectures++ > 0) await relacher.future;
+    if (retenir) await relacher.future;
     return _source.fils();
   }
 
@@ -193,6 +194,7 @@ void main() {
         port,
       );
       expect(find.byKey(ListeFils.cleLigne('fil-adam')), findsOneWidget);
+      port.retenir = true;
       await tester.enterText(find.byKey(ClesRechercheFils.champ), 'dossier');
       await stabiliser(tester);
       expect(find.byKey(ListeFils.cleLigne('fil-adam')), findsNothing);

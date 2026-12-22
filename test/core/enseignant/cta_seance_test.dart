@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/cta_seance.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 
 import '../../support/harnais.dart';
 
@@ -19,6 +20,7 @@ CtaSeance _cta(
   DateTime maintenant, {
   StatutSeance? statut = StatutSeance.planifiee,
   bool cahierDepose = false,
+  EtatPoint point = EtatPoint.horsRegle,
 }) => ctaSeance(
   maintenant: maintenant,
   debut: _debut,
@@ -27,9 +29,88 @@ CtaSeance _cta(
   statut: statut,
   fenetreAcces: _fenetre,
   graceApresFin: _grace,
+  point: point,
 );
 
 void main() {
+  group('apres le cours : le point de fin de seance avant le cahier', () {
+    final DateTime apres = DateTime(2026, 9, 28, 18, 40);
+    EtatCtaSeance etat(
+      EtatPoint point, {
+      bool cahier = false,
+      StatutSeance statut = StatutSeance.terminee,
+    }) => _cta(apres, statut: statut, cahierDepose: cahier, point: point).etat;
+
+    test('la date de depart de la regle vient du serveur', () {
+      final EtatsPoints lus = EtatsPoints.depuisLecture(<String, Object?>{
+        'debut': '2026-12-11T15:52:11Z',
+        'seances': <String, Object?>{'s1': 'envoye', 's2': 'a_ecrire'},
+      });
+      expect(
+        lus.pour('avant', DateTime.utc(2026, 12, 10, 18)),
+        EtatPoint.horsRegle,
+      );
+      expect(
+        lus.pour('apres', DateTime.utc(2026, 12, 12, 18)),
+        EtatPoint.inconnu,
+      );
+      expect(lus.pour('s1', DateTime.utc(2026, 12, 12)), EtatPoint.envoye);
+      expect(lus.pour('s2', DateTime.utc(2026, 12, 12)), EtatPoint.aEcrire);
+    });
+
+    test('sans reglage, aucune seance n attend de point', () {
+      final EtatsPoints lus = EtatsPoints.depuisLecture(<String, Object?>{
+        'debut': null,
+        'seances': <String, Object?>{},
+      });
+      expect(lus.pour('x', DateTime.utc(2026, 12, 12)), EtatPoint.horsRegle);
+      expect(
+        EtatsPoints.illisible.pour('x', DateTime.utc(2026, 12, 12)),
+        EtatPoint.inconnu,
+      );
+    });
+
+    test('avant la regle : le cahier', () {
+      expect(etat(EtatPoint.horsRegle), EtatCtaSeance.remplirCahier);
+      expect(etat(EtatPoint.horsRegle, cahier: true), EtatCtaSeance.voirCahier);
+    });
+
+    test('point attendu : le point, meme si un cahier est depose', () {
+      expect(etat(EtatPoint.aEcrire), EtatCtaSeance.remplirPoint);
+      expect(etat(EtatPoint.aEcrire, cahier: true), EtatCtaSeance.remplirPoint);
+    });
+
+    test('etat pas encore rendu : le point, jamais le cahier', () {
+      expect(etat(EtatPoint.inconnu), EtatCtaSeance.remplirPoint);
+    });
+
+    test('point envoye : le revoir ; le cahier seulement s il reste du', () {
+      expect(etat(EtatPoint.envoye, cahier: true), EtatCtaSeance.voirPoint);
+      expect(etat(EtatPoint.envoye), EtatCtaSeance.remplirCahier);
+    });
+
+    test('personne present, eleve absent, incident : le cahier reste du', () {
+      expect(etat(EtatPoint.sansPresent), EtatCtaSeance.remplirCahier);
+      for (final StatutSeance s in <StatutSeance>[
+        StatutSeance.eleveAbsent,
+        StatutSeance.incidentTechnique,
+      ]) {
+        expect(
+          etat(EtatPoint.inconnu, statut: s),
+          EtatCtaSeance.remplirCahier,
+          reason: s.name,
+        );
+      }
+    });
+
+    test('pendant le cours, rien ne change', () {
+      expect(
+        _cta(DateTime(2026, 9, 28, 17, 50), point: EtatPoint.aEcrire).etat,
+        EtatCtaSeance.rejoindre,
+      );
+    });
+  });
+
   group('ctaSeance : les transitions dans l ordre du temps', () {
     test('avant l ouverture de la salle : Preparer la seance', () {
       final CtaSeance c = _cta(DateTime(2026, 9, 28, 9));

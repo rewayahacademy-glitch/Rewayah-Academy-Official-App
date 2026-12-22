@@ -27,6 +27,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/admin/admin_domaine.dart';
 import '../../../core/admin/modeles_bibliotheque_admin.dart';
 import '../../../core/admin/port_bibliotheque_admin.dart';
+import '../../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
 import '../../../core/i18n/dates_appareil.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
@@ -97,7 +98,7 @@ class _Catalogue extends ConsumerStatefulWidget {
   ConsumerState<_Catalogue> createState() => _CatalogueEtat();
 }
 
-class _CatalogueEtat extends ConsumerState<_Catalogue> {
+class _CatalogueEtat extends ConsumerState<_Catalogue> with RelitAuTirage {
   final TextEditingController _recherche = TextEditingController();
   Timer? _attente;
   FiltreCatalogue _filtre = const FiltreCatalogue();
@@ -134,6 +135,9 @@ class _CatalogueEtat extends ConsumerState<_Catalogue> {
       // catalogue lui-meme dit son erreur.
     }
   }
+
+  @override
+  void relireAuTirage() => unawaited(_charger());
 
   Future<void> _charger() async {
     final int g = ++_generation;

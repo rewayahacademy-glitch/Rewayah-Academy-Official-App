@@ -1573,6 +1573,7 @@
     },
     "feuilleAppareil": {
       "pourQui": "Réservé aux tuteurs déjà inscrits. Cet écran donne à un élève de votre foyer son propre accès, sur sa tablette ou son téléphone, sans lui confier votre compte.",
+      "adulte": "Vous suivez vous-même les cours\u00a0? Fermez cette fenêtre et connectez-vous avec votre adresse e-mail\u00a0: aucun code du tuteur n'est nécessaire.",
       "etapesTitre": "Où trouver le code",
       "etape1": "Sur votre propre appareil, ouvrez Foyer, puis Appareils du foyer.",
       "etape2": "Touchez le profil de l'élève, puis Connecter un appareil.",
@@ -2136,6 +2137,9 @@
     "foyer": {
       "titre": "Appareils du foyer",
       "phrase": "Chaque profil élève a ses propres appareils. Touchez un profil pour voir ses appareils, en retirer un ou en connecter un nouveau.",
+      "moi": "{prenom} (vous)",
+      "moiLegende": "Avec votre propre compte, sans code",
+      "phraseSeul": "Pour suivre vos cours sur un autre appareil, touchez votre nom.",
       "groupeProfils": "Profils élèves",
       "aucunAppareil": "Aucun appareil connecté",
       "unAppareil": "1 appareil connecté\u00a0: {nom}",
@@ -2168,7 +2172,7 @@
       "partageTitre": "Choix du profil et code personnel",
       "partage": "Sur un appareil partagé, chaque élève choisit son profil puis saisit son propre code personnel, gardé sur cet appareil.",
       "retraitTitre": "Retirer un appareil",
-      "retrait": "Un appareil retiré ne peut plus se reconnecter. S'il est connecté en ce moment, il le reste jusqu'à sa prochaine déconnexion."
+      "retrait": "Un appareil retiré ne peut plus se reconnecter. S'il est ouvert en ce moment, il se déconnecte dans l'heure."
     },
     "plateforme": {
       "android": "Téléphone ou tablette Android",
@@ -2179,10 +2183,10 @@
     },
     "retrait": {
       "question": "Retirer cet appareil\u00a0?",
-      "consequence": "{appareil} ne pourra plus se connecter au profil {dePrenom}. S'il est connecté en ce moment, il le reste jusqu'à sa prochaine déconnexion.",
+      "consequence": "{appareil} ne pourra plus se connecter au profil {dePrenom}. S'il est ouvert en ce moment, il se déconnecte dans l'heure.",
       "confirmer": "Retirer l'appareil",
       "enCours": "Retrait en cours",
-      "reussi": "Appareil retiré. S'il est connecté en ce moment, il le reste jusqu'à sa prochaine déconnexion.",
+      "reussi": "Appareil retiré. S'il est ouvert en ce moment, il se déconnecte dans l'heure.",
       "echec": "Le retrait n'a pas abouti. L'appareil est toujours autorisé. Réessayez dans un instant.",
       "horsLigne": "L'appareil n'a pas été retiré. Réessayez quand la connexion sera revenue."
     },
@@ -2190,8 +2194,19 @@
       "titre": "Connecter un appareil",
       "pourEleve": "Pour {prenom}",
       "consigneTitre": "Sur l'autre appareil",
-      "consigne": "Ouvrez Rewayah, touchez «\u00a0Connecter l'appareil d'un élève\u00a0», puis scannez ce QR ou saisissez le code.",
+      "consigne": "Ouvrez {adresse}, touchez «\u00a0Connecter l'appareil d'un élève\u00a0», puis scannez ce QR ou saisissez le code.",
       "libelleQr": "QR de connexion. Le même code est aussi écrit sur cet écran, à saisir si l'appareil ne lit pas le QR.",
+      "ici": {
+        "lien": "{prenom} va utiliser cet appareil-ci",
+        "lienSansPrenom": "L'élève va utiliser cet appareil-ci",
+        "question": "Connecter {prenom} sur cet appareil\u00a0?",
+        "questionSansPrenom": "Connecter l'élève sur cet appareil\u00a0?",
+        "consequence": "Votre compte se ferme sur cet appareil. L'élève choisit ensuite son code personnel. Pour revenir à votre compte, touchez «\u00a0Je suis le tuteur\u00a0».",
+        "confirmer": "Connecter ici",
+        "enCours": "Connexion de cet appareil",
+        "echec": "Cet appareil n'a pas été connecté et votre compte reste ouvert. {cause}",
+        "sortieEchec": "Cet appareil est prêt pour l'élève, mais votre compte y est encore ouvert. Touchez «\u00a0Se déconnecter\u00a0» en bas de votre Compte."
+      },
       "codeManuel": "Code à saisir",
       "codeLu": "Code à saisir\u00a0: {code}",
       "valableJusqua": "Valable jusqu'à {heure}",
@@ -4688,6 +4703,129 @@
     }
   },
   "admin": {
+    "liensPromotion": {
+      "titre": "Liens de promotion",
+      "sousTitre": "Un lien par personne ou par page. Vous voyez qui envoie les visites, les inscriptions et les paiements.",
+      "creer": "Créer des liens",
+      "nommer": "Nommer ce lien",
+      "vide": "Aucun lien pour l'instant.",
+      "rien": "Aucune visite par un lien sur cette période.",
+      "sansLien": "Inscriptions sans lien suivi",
+      "commentCompte": "Une visite compte une fois par jour et par navigateur. Une inscription est un compte neuf\u00a0: elle revient au premier lien ouvert, pendant 30 jours. Les candidats enseignants sont comptés à part, dans la page de chaque lien.",
+      "cacherRanges": "Cacher les liens rangés",
+      "indisponible": "Les liens de promotion seront lisibles dès que le serveur les servira.",
+      "refuse": "Les liens de promotion sont réservés à la direction.",
+      "sansDonnees": "Les liens n'ont pas pu être chargés",
+      "erreur": "Les liens n'ont pas pu être lus. Réessayez dans un instant.",
+      "periode": {
+        "sept": "7\u00a0jours",
+        "trente": "30\u00a0jours",
+        "tout": "Depuis le début"
+      },
+      "colonnes": {
+        "lien": "Lien",
+        "source": "Où",
+        "visites": "Visites",
+        "clics": "Appuis sur S'inscrire",
+        "inscriptions": "Inscriptions",
+        "payes": "Ont payé",
+        "adresse": "Adresse"
+      },
+      "sources": {
+        "whatsapp": "WhatsApp",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "x": "X",
+        "youtube": "YouTube",
+        "courriel": "E-mail",
+        "affiche": "Affiches et QR",
+        "personne": "Personnes",
+        "organisation": "Mosquées et associations",
+        "autre": "Autre",
+        "inconnue": "Liens écrits à la main"
+      },
+      "pages": {
+        "accueil": "Accueil",
+        "familles": "Familles",
+        "tarifs": "Tarifs",
+        "inscription": "Comment s'inscrire",
+        "recrutement": "Recrutement des enseignants"
+      },
+      "lien": {
+        "copier": "Copier le lien",
+        "copie": "Lien copié.",
+        "copieEchec": "Le lien n'a pas été copié\u00a0: appuyez longuement dessus pour le copier.",
+        "partager": "Partager",
+        "partageTitre": "Apprendre le Coran avec Rewayah Academy",
+        "partageEchec": "Le partage ne s'est pas ouvert\u00a0: copiez le lien.",
+        "qr": "QR de ce lien",
+        "telecharger": "Télécharger le QR",
+        "qrEchec": "Le QR n'a pas été enregistré. Réessayez.",
+        "eleves": "Élèves inscrits",
+        "candidats": "Candidats enseignants",
+        "ranger": "Ranger ce lien",
+        "remettre": "Remettre dans la liste",
+        "rangerDetail": "Il continue de marcher et de compter.",
+        "rangerEchec": "Le lien n'a pas été rangé. Réessayez."
+      },
+      "formulaire": {
+        "nom": "Nom de la personne ou de la page",
+        "nomAide": "Par exemple\u00a0: Amina, ou Page Coran et famille.",
+        "source": "Où le lien sera-t-il partagé\u00a0?",
+        "page": "Page d'arrivée",
+        "langue": "Langue de la page",
+        "fin": "Fin de l'adresse",
+        "finAide": "Minuscules sans accent, chiffres et tirets.",
+        "envoyer": "Créer le lien",
+        "manqueNom": "Donnez un nom à ce lien.",
+        "manqueSource": "Choisissez où ce lien sera partagé.",
+        "finInvalide": "Écrivez la fin de l'adresse\u00a0: minuscules sans accent, chiffres et tirets.",
+        "finPrise": "Cette fin d'adresse est déjà prise\u00a0: changez-la.",
+        "echec": "Le lien n'a pas été créé\u00a0: la réponse du serveur n'est pas arrivée. Réessayez.",
+        "horsLigne": "Le lien pourra être créé quand la connexion sera revenue.",
+        "noms": "Les noms, un par ligne",
+        "nomsAide": "Une personne ou une page par ligne. Chacune reçoit son lien.",
+        "plusieurs": "Créer plusieurs liens d'un coup",
+        "unSeul": "Créer un seul lien",
+        "promotion": "Promotion",
+        "promotionAide": "Pour réunir les liens d'une même campagne, par exemple\u00a0: Inscriptions 2027. Facultatif.",
+        "tropDeNoms": "Cent noms au plus à la fois.",
+        "nomTropLong": "Un nom est trop long\u00a0: 80 signes au plus.",
+        "envoyerPlusieurs(plural, param=n)": {
+          "one": "Créer {n} lien",
+          "other": "Créer {n} liens"
+        }
+      },
+      "montrerRanges(plural, param=n)": {
+        "one": "Montrer {n} lien rangé",
+        "other": "Montrer {n} liens rangés"
+      },
+      "enTeteInscriptions(plural, param=n)": {
+        "one": "En tête\u00a0: {nom}, {n} inscription.",
+        "other": "En tête\u00a0: {nom}, {n} inscriptions."
+      },
+      "enTeteVisites(plural, param=n)": {
+        "one": "En tête\u00a0: {nom}, {n} visite, aucune inscription pour l'instant.",
+        "other": "En tête\u00a0: {nom}, {n} visites, aucune inscription pour l'instant."
+      },
+      "classement": "Classement",
+      "parEndroit": "Par endroit",
+      "toutesPromotions": "Toutes les promotions",
+      "rechercher": "Rechercher un lien",
+      "rechercherAide": "Un nom",
+      "aucunResultat": "Aucun lien ne correspond.",
+      "total": "Total\u00a0: visites {visites}, appuis sur S'inscrire {clics}, inscriptions {inscriptions}, familles qui ont payé {payes}.",
+      "copierLiens": "Copier les noms et les liens",
+      "copierResultats": "Copier les résultats pour un tableau",
+      "liensCopies": "Noms et liens copiés.",
+      "resultatsCopies": "Résultats copiés\u00a0: collez-les dans un tableau.",
+      "copieEchec": "La copie n'a pas abouti. Réessayez.",
+      "crees(plural, param=n)": {
+        "one": "{n} lien créé.",
+        "other": "{n} liens créés."
+      }
+    },
     "personnesPage": {
       "compteFamille": "Cette personne a un compte de famille : il se supprime depuis l'onglet Familles.",
       "triInverse": "{colonne}, ordre inverse",
@@ -6493,6 +6631,30 @@
         "miseAJour": "Mise à jour le {date}",
         "fermer": "Fermer"
       },
+      "individuel": {
+        "creneauxContexte": "Un cours individuel se donne au départ {n} fois par semaine. Ajoutez ou retirez une ligne selon ce qui est convenu avec l'élève.",
+        "formatTitre": "Format",
+        "groupe": "Classe",
+        "groupeDetail": "Plusieurs élèves suivent les mêmes créneaux avec le même enseignant.",
+        "nom": "Cours individuel",
+        "detail": "Un seul élève avec son enseignant, à un prix que vous réglez ici.",
+        "prixTitre": "Prix par mois",
+        "prixDetail": "Hors taxes, pour l'élève de ce cours. Vous pourrez le changer sur la page de la classe.",
+        "creer": "Créer le cours individuel",
+        "horsTaxes": "{prix} hors taxes",
+        "prixSuivant": "Prix dès {mois}",
+        "partEnseignant": "L'enseignant reçoit",
+        "parHeure": "{montant} par heure donnée",
+        "changer": "Changer le prix",
+        "changerIntro": "Le nouveau prix s'applique dès {mois}. Un mois déjà facturé garde son prix, et la part de l'enseignant suit le prix du mois.",
+        "enregistrer": "Enregistrer le prix",
+        "rienAChanger": "Rien n'a changé\u00a0: choisissez un autre prix.",
+        "prixRefuse": "Ce prix n'a pas été accepté. Rien n'a changé.",
+        "nonConfirme": "Le prix n'est pas confirmé\u00a0: la réponse du serveur n'est pas arrivée. Pressez de nouveau.",
+        "horsLigne": "Le prix pourra être changé quand la connexion sera revenue.",
+        "lectureErreur": "Le prix de ce cours n'a pas pu être lu.",
+        "reessayer": "Réessayer"
+      },
       "formulaire": {
         "contexte": "Une classe réunit un enseignant et ses élèves sur un même créneau chaque semaine. Choisissez le public et le genre\u00a0: la liste des enseignants, le seuil et le nom de la classe en découlent.",
         "titrePublic": "Public",
@@ -7085,6 +7247,10 @@
         "refusValeur": "Le nombre d'élèves doit être un nombre entier de 1 à {max}. Choisissez une autre valeur."
       },
       "paiementFamilles": {
+        "individuel": "Prix d'un cours individuel",
+        "individuelDetail": "Par mois, hors taxes. Proposé pour chaque nouveau cours individuel\u00a0; le prix d'un cours déjà créé se change sur la page de sa classe.",
+        "bornesIndividuel": "De {min} à {max} par mois.",
+        "refusIndividuel": "Ce prix n'a pas été accepté\u00a0: il va de {min} à {max} par mois. Rien n'a changé.",
         "section": "Paiement des familles",
         "intro": "Ce qu'une famille peut payer en une fois, pour chaque profil.",
         "moisMax": "Mois payables en une fois",
@@ -10646,6 +10812,7 @@
     "bureauRestreint": "Voici la première page que vous pouvez ouvrir. La direction peut vous donner d'autres droits."
   },
   "historique": {
+    "suite": "Afficher la suite",
     "titre": "Historique",
     "detailSeance": "Détail de la séance",
     "segments": {
@@ -10721,7 +10888,6 @@
       "videPhraseFoyer": "Les séances passées des profils élèves s'afficheront ici.",
       "filtreVideTitre": "Aucune séance ne correspond",
       "filtreVidePhrase": "Changez les filtres pour retrouver les autres séances.",
-      "tronquee": "Les {nombre} séances les plus récentes sont affichées.",
       "ouvrir": "Séance du {date}, {classe}, {etat}",
       "etatAvecMotif": "{etat}\u00a0: {motif}"
     },
@@ -11142,11 +11308,12 @@
       "aFaireTitre": "À faire",
       "ouvrirEspaceEleve": "Ouvrir mon espace élève",
       "autreAppareilFeuille": {
-        "phrase": "Votre compte vous suit sur tous vos appareils. Sur l'autre appareil, ouvrez l'application à cette adresse, puis connectez-vous avec la même adresse de connexion.",
-        "aucunCode": "Aucun code à saisir\u00a0: c'est votre propre compte.",
+        "phrase": "Pour suivre vos cours sur un autre appareil, visez ce code avec son appareil photo, puis connectez-vous avec la même adresse\u00a0: votre espace d'élève s'ouvre.",
+        "libelleQr": "QR code de la page de connexion. Le même lien se copie en dessous.",
+        "aucunCode": "Pas d'appareil photo\u00a0? Ouvrez l'application à cette adresse. Si elle propose l'inscription, touchez «\u00a0J'ai déjà un compte\u00a0».",
         "adresseApplication": "Adresse de l'application",
         "adresseConnexion": "Adresse de connexion",
-        "copier": "Copier le lien de l'application",
+        "copier": "Copier le lien de connexion",
         "copie": "Lien copié"
       },
       "autreAppareil": "Utiliser un autre appareil",
@@ -11467,6 +11634,8 @@
       "semantique": "Pays\u00a0: {pays}"
     },
     "classes": {
+      "pointAFaire": "Point de fin de séance à faire",
+      "rappelPoint": "Un point de fin de séance reste à écrire",
       "titre": "Classes",
       "vide": "Aucune classe attribuée",
       "videDetail": "Les classes confirmées apparaîtront ici.",
@@ -11491,7 +11660,7 @@
       },
       "remplacement": "Remplacement",
       "rappelCahier": "Un cahier de transmission reste à valider",
-      "cahierAValider": "Point de fin de séance à faire",
+      "cahierAValider": "Cahier de transmission à valider",
       "titreClasse": "Classe {nom}",
       "publicEnfants": "Enfants",
       "publicAdultes": "Adultes",
@@ -11624,6 +11793,8 @@
       "horsLigne": "La photo pourra être envoyée quand la connexion reviendra."
     },
     "journee": {
+      "erreurPartiellePlusieurs": "Une partie de cette page n'a pas pu être chargée\u00a0: horaires de prière, pauses, ou ce qui reste à terminer. Vos séances affichées sont à jour. Réessayez dans un instant.",
+      "erreurPartiellePoints": "Vos points de fin de séance à écrire n'ont pas pu être chargés\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour. Réessayez dans un instant.",
       "lancer": "Lancer le cours",
       "preflight": "Vérifier avant le cours",
       "titre": "Aujourd'hui",
@@ -12074,6 +12245,9 @@
       "horsLigneFeuille": "Cette plage ne peut pas être enregistrée maintenant. Vos choix restent affichés\u00a0: revenez l'enregistrer quand l'envoi sera de nouveau possible."
     },
     "ficheGroupe": {
+      "pointEnvoye": "Envoyé",
+      "pointAttendu": "À écrire",
+      "pointTitre": "Dernier point de fin de séance",
       "reglagesClasse": "Réglages de la classe",
       "reglagesClasseDetail": "Pause pendant la séance, cartes de la classe, sourates à retirer",
       "reglagesDeplier": "Ouvrir",
@@ -14138,6 +14312,15 @@
     }
   },
   "suiviDemandes": {
+    "retrait": {
+      "lien": "Retirer la demande",
+      "question": "Retirer la demande {dePrenom}\u00a0?",
+      "consequence": "La direction n'y travaillera plus. Si vous avez déjà payé le premier mois pour cette demande, il vous est rendu en entier. Vous pourrez choisir un autre créneau quand vous voulez.",
+      "confirmer": "Retirer la demande",
+      "garder": "Garder la demande",
+      "fait": "Demande {dePrenom} retirée.",
+      "echec": "La demande n'a pas été retirée. Elle a peut-être déjà avancé\u00a0: regardez son étape, puis réessayez."
+    },
     "garantie": {
       "titre": "Premier mois",
       "etatAPayer": "À payer",
@@ -14534,6 +14717,7 @@
           "retourListe": "Retour à la liste"
         }
       },
+      "conversationsNonLues(plural, param=n)": {"one": "{n} conversation non lue", "other": "{n} conversations non lues"},
       "lexique": {
         "messages": "Messages",
         "messagesMetier": "Messages",
@@ -18713,6 +18897,7 @@
       "demandeHoraireRecue": "Une nouvelle demande d'horaire est à examiner.",
       "creneauPersonnalise": "Un horaire personnalisé est demandé.",
       "pieceIdentite": "Une pièce d'identité est à vérifier.",
+      "messageRecu": "Vous avez un nouveau message.",
       "messageCandidat": "Un candidat vous a écrit\u00a0: répondez-lui dans Messages.",
       "signalementEleve": "Un signalement attend votre décision.",
       "suppressionCompte": "Une suppression de compte est demandée.",
@@ -22858,6 +23043,10 @@
     }
   },
   "pointSeance": {
+    "voirLecteur": "Voir le point de fin de séance de la classe {classe}",
+    "voir": "Voir le point de fin de séance",
+    "ecrireLecteur": "Écrire le point de fin de séance de la classe {classe}",
+    "ecrire": "Écrire le point de fin de séance",
     "titre": "Point de fin de séance",
     "sousTitre": "{classe}, séance du {jour} {numero} {mois}",
     "intro": "Tous les présents sont marqués «\u00a0A suivi\u00a0». Touchez seulement ceux qui sont «\u00a0À renforcer\u00a0».",
@@ -23059,6 +23248,126 @@
         "phrase": "Scannez pour retrouver l'académie."
       },
       "mention": "REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644"
+    }
+  },
+  "carteMembre": {
+    "ligne": "Ma carte de membre",
+    "ligneDetail": "La voir, l'imprimer, la partager",
+    "lignePersonne": "Carte de membre",
+    "lignePersonneDetail": "La voir, l'imprimer, la télécharger",
+    "titre": "Ma carte de membre",
+    "titrePersonne": "Carte {dePrenom}",
+    "titreRepli": "Carte de membre",
+    "sansDonnees": "La carte n'a pas pu être chargée",
+    "aucune": {
+      "titre": "Pas encore de carte",
+      "phrase": "La carte de membre se crée quand l'inscription est acceptée et le compte actif.",
+      "retour": "Revenir en arrière"
+    },
+    "espaces": {
+      "eleve": "Élève",
+      "tuteur": "Tuteur",
+      "enseignant": "Enseignant",
+      "equipe": "Équipe",
+      "direction": "Direction"
+    },
+    "etat": {
+      "creee": "Créée le {creee}. Valable jusqu'au {fin}.",
+      "aRefaire": "Le nom ou le rôle a changé depuis cette carte. Refaites-la pour qu'elle dise vrai.",
+      "pasCreee": "Votre carte n'est pas encore créée. En voici l'aperçu.",
+      "pasCreeePersonne": "La carte {dePrenom} n'est pas encore créée. En voici l'aperçu.",
+      "pasCreeeEnfant": "Ta carte n'est pas encore créée. Ton tuteur peut la créer depuis son compte."
+    },
+    "choix": {
+      "langue": "Langue de la carte",
+      "photo": "Mettre la photo",
+      "photoDetail": "Sans photo, la porte de l'académie prend sa place.",
+      "sansPhoto": "Aucune photo sur ce profil\u00a0: la porte de l'académie prend sa place."
+    },
+    "langues": {
+      "fr": "Français",
+      "en": "English",
+      "ar": "العربية"
+    },
+    "actions": {
+      "creer": "Créer la carte",
+      "telecharger": "Télécharger",
+      "imprimer": "Imprimer",
+      "partager": "Partager",
+      "enregistrer": "Enregistrer l'image",
+      "refaire": "Refaire la carte",
+      "annuler": "Annuler la carte"
+    },
+    "papier": "Le PDF a la taille exacte d'une carte bancaire, recto et verso. L'impression donne une feuille A4 à découper et à plier.",
+    "refaire": {
+      "titre": "Refaire la carte",
+      "consequence": "L'ancienne carte ne sera plus valable\u00a0: en la scannant, on lira qu'elle a été remplacée."
+    },
+    "annuler": {
+      "titre": "Annuler cette carte\u00a0?",
+      "consequence": "En la scannant, on lira qu'elle est annulée. Une carte annulée ne revient pas\u00a0; une nouvelle peut être créée."
+    },
+    "partage": {
+      "titre": "L'image à partager",
+      "adulte": "Le nom, le rôle et le matricule, sans le code de vérification.",
+      "mineur": "Le prénom seulement\u00a0: ni photo, ni nom de famille, ni matricule, ni code.",
+      "carre": "Carrée",
+      "vertical": "Verticale",
+      "texte": "Membre de Rewayah Academy"
+    },
+    "apercu": {
+      "recto": "Recto de la carte {dePrenom}",
+      "verso": "Verso de la carte\u00a0: le code à scanner",
+      "image": "Image à partager {dePrenom}"
+    },
+    "fait": {
+      "creee": "Carte créée.",
+      "annulee": "Carte annulée.",
+      "telechargee": "Carte téléchargée.",
+      "impression": "La fenêtre d'impression est ouverte. Gardez la taille réelle (100 %).",
+      "partagee": "Image partagée.",
+      "enregistree": "Image enregistrée."
+    },
+    "echec": {
+      "acces": "Cette carte n'est pas la vôtre\u00a0: elle n'a pas été créée.",
+      "pasMembre": "La carte n'a pas été créée\u00a0: l'inscription n'est pas acceptée, ou elle a pris fin.",
+      "tropDeCartes": "Trop de cartes créées dans l'heure. Réessayez dans une heure.",
+      "panne": "Le serveur n'a pas confirmé la carte. Réessayez.",
+      "rendu": "La carte n'a pas pu être dessinée. Rechargez la page, puis réessayez.",
+      "impression": "Le navigateur n'a pas ouvert l'impression. Téléchargez la carte, puis imprimez-la.",
+      "telechargement": "La carte n'a pas été téléchargée. Réessayez.",
+      "partage": "Le partage n'a pas abouti. Enregistrez l'image, puis envoyez-la."
+    },
+    "carte": {
+      "roles": {
+        "eleve": "Élève",
+        "eleveFille": "Élève",
+        "tuteur": "Tuteur",
+        "tutrice": "Tutrice",
+        "enseignant": "Enseignant",
+        "enseignante": "Enseignante",
+        "equipe": "Équipe",
+        "comptable": "Comptable",
+        "comptableFemme": "Comptable",
+        "controleur": "Contrôleur",
+        "controleuse": "Contrôleuse",
+        "direction": "Direction"
+      },
+      "matricule": "Matricule",
+      "verifier": "Vérifiez cette carte",
+      "scanner": "Scannez le code, ou saisissez-le sur",
+      "depuis": "Membre depuis",
+      "jusquAu": "Valable jusqu'au",
+      "mois": "{mois} {annee}",
+      "date": "{jour} {mois} {annee}",
+      "membre": "Membre de Rewayah Academy"
+    },
+    "feuille": {
+      "titre": "Carte de membre à découper",
+      "decouper": "Découpez le long des repères.",
+      "plier": "Pliez au milieu, le dessin à l'extérieur.",
+      "coller": "Collez les deux faces.",
+      "regle": "Ce trait mesure 5 cm. Sinon, imprimez à 100 %."
     }
   },
   "paieExamen": {

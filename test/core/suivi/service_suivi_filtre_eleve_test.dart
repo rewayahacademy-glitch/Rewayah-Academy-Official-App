@@ -48,6 +48,6 @@ void main() {
   test('le foyer (sans eleveId) : aucun filtre student_id', () async {
     await service.seances();
     expect(requestPath, '/rest/v1/mes_seances_v');
-    expect(requestQuery, isNot(contains('student_id')));
+    expect(requestQuery, isNot(contains('student_id=eq')));
   });
 }

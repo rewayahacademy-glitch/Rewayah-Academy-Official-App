@@ -303,13 +303,9 @@ class _Liste extends ConsumerWidget {
           // fuseau du profil ; la mention ne dit l'appareil que s'il sert.
           if (estHeureDeLAppareil(DateTime.now()))
             NoteHistorique(t.historique.fuseauListe),
-          if (seances.length >= plafondSuiviFoyer) ...<Widget>[
-            Ecart.vXs,
-            NoteHistorique(
-              t.historique.seances.tronquee(nombre: plafondSuiviFoyer),
-            ),
-          ],
         ],
+        Ecart.vXs,
+        SuiteHistorique(lues: ref.watch(seancesDuSuiviProvider)),
       ],
     );
   }

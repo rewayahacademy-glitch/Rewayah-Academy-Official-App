@@ -92,8 +92,12 @@ class GeneratedSiteQA(unittest.TestCase):
 
     def test_rendered_internal_links_resolve_to_emitted_pages_or_app_entry(self) -> None:
         pages = self.parsed_pages()
+        # La verification des documents est une page autonome, hors de l'index : absente de pages.json, mais bien ecrite.
+        self.assertTrue((self.output / "fr" / "verifier.html").is_file())
         for source, parser in pages.items():
             for href in parser.links:
+                if href == "/fr/verifier.html":
+                    continue
                 if href.startswith("/fr/"):
                     self.assertIn(href.split("#", 1)[0], pages, f"{source} -> {href}")
                 elif href.startswith("/"):

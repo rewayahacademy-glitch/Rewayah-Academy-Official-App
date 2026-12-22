@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../fraicheur/lectures_vivantes.dart' show lectureFixe;
 import '../livres/chargeur_livres.dart' show EchecLivre, MotifEchecLivre;
 import '../livres/moteur_livres.dart' show chargeurLivresProvider;
 import '../observabilite/journal_dev.dart';
@@ -447,6 +448,7 @@ final FutureProvider<List<Sourate>?> souratesProvider =
 final FutureProviderFamily<PageCoran?, int> pageCoranProvider =
     FutureProvider.family<PageCoran?, int>(
       (Ref ref, int numero) => ref.watch(serviceCoranProvider).page(numero),
+      name: lectureFixe,
     );
 
 /// La page du mushaf ou se trouve une reference « sourate:verset ».
@@ -464,4 +466,5 @@ pageDuVersetProvider = FutureProvider.family<int?, ({int sourate, int verset})>(
   (Ref ref, ({int sourate, int verset}) reference) => ref
       .watch(serviceCoranProvider)
       .pageDe(reference.sourate, reference.verset),
+  name: lectureFixe,
 );

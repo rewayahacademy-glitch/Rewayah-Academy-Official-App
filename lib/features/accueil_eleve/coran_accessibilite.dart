@@ -22,6 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/accessibilite/commandes_masquables.dart';
 import '../../core/coran/service_coran.dart'
     show PositionLecture, Sourate, pagesMushafMedine;
+import '../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/preferences/preferences_locales.dart';
@@ -86,7 +87,8 @@ enum EtatRepriseCoran {
   echec,
 }
 
-class _CoranAccessibiliteEtat extends ConsumerState<CoranAccessibilite> {
+class _CoranAccessibiliteEtat extends ConsumerState<CoranAccessibilite>
+    with RelitAuTirage {
   /// Au-dela, la reprise est tenue pour non retrouvee : l'action principale
   /// ne reste jamais bloquee (ce n'est pas une animation).
   static const Duration _delaiReprise = Duration(seconds: 5);
@@ -100,6 +102,9 @@ class _CoranAccessibiliteEtat extends ConsumerState<CoranAccessibilite> {
     super.initState();
     unawaited(_lireReprise());
   }
+
+  @override
+  void relireAuTirage() => unawaited(_lireReprise());
 
   /// La reprise vient du port existant : aucune position inventee. Un echec
   /// n'est plus avale en silence (revue MA-7) : il est dit, avec ce qu'il

@@ -13,6 +13,7 @@ import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/porte_lumiere.dart';
 import 'package:rewayah_academy/features/classe_tuteur/classe_tuteur_page.dart';
+import 'package:rewayah_academy/features/connexion/ordre_entree.dart';
 import 'package:rewayah_academy/features/foyer/fiche_eleve_page.dart';
 
 import '../capture/outil_capture.dart'
@@ -27,6 +28,10 @@ import 'support_routeur.dart';
 /// profond inconnu, identifiant inconnu, acces refuse, session expiree et
 /// retour, hors ligne au demarrage, ecran de demarrage.
 void main() {
+  // Une session d'eleve ouverte par un test marque l'appareil ; le suivant
+  // part d'un appareil neuf.
+  tearDown(oublierAppareilDEleve);
+
   Finder etat(NatureEtat nature) => find.byWidgetPredicate(
     (Widget w) => w is EtatSysteme && w.nature == nature,
   );

@@ -1573,6 +1573,7 @@
     },
     "feuilleAppareil": {
       "pourQui": "For guardians who are already registered. This screen gives a student in your household their own access, on their tablet or phone, without handing over your account.",
+      "adulte": "Do you follow the classes yourself? Close this window and sign in with your email address: no code from the guardian is needed.",
       "etapesTitre": "Where to find the code",
       "etape1": "On your own device, open Household, then Household devices.",
       "etape2": "Tap the student's profile, then Connect a device.",
@@ -2136,6 +2137,9 @@
     "foyer": {
       "titre": "Household devices",
       "phrase": "Each student profile has its own devices. Tap a profile to see its devices, remove one or connect a new one.",
+      "moi": "{prenom} (you)",
+      "moiLegende": "With your own account, no code",
+      "phraseSeul": "To follow your classes on another device, tap your name.",
       "groupeProfils": "Student profiles",
       "aucunAppareil": "No device connected",
       "unAppareil": "1 device connected: {nom}",
@@ -2168,7 +2172,7 @@
       "partageTitre": "Profile choice and personal code",
       "partage": "On a shared device, each student chooses their profile then enters their own personal code, kept on this device.",
       "retraitTitre": "Remove a device",
-      "retrait": "A removed device can no longer sign in again. If it is connected right now, it stays connected until its next sign-out."
+      "retrait": "A removed device can no longer sign in again. If it is open right now, it is signed out within the hour."
     },
     "plateforme": {
       "android": "Android phone or tablet",
@@ -2179,10 +2183,10 @@
     },
     "retrait": {
       "question": "Remove this device?",
-      "consequence": "{appareil} will no longer be able to sign in to {dePrenom}'s profile. If it is connected right now, it stays connected until its next sign-out.",
+      "consequence": "{appareil} will no longer be able to sign in to {dePrenom}'s profile. If it is open right now, it is signed out within the hour.",
       "confirmer": "Remove the device",
       "enCours": "Removing",
-      "reussi": "Device removed. If it is connected right now, it stays connected until its next sign-out.",
+      "reussi": "Device removed. If it is open right now, it is signed out within the hour.",
       "echec": "The removal did not go through. The device is still allowed. Try again in a moment.",
       "horsLigne": "The device was not removed. Try again when the connection is back."
     },
@@ -2190,8 +2194,19 @@
       "titre": "Connect a device",
       "pourEleve": "For {prenom}",
       "consigneTitre": "On the other device",
-      "consigne": "Open Rewayah, tap \"Connect a student's device\", then scan this QR code or enter the code.",
+      "consigne": "Open {adresse}, tap \"Connect a student's device\", then scan this QR code or enter the code.",
       "libelleQr": "Sign-in QR code. The same code is also written on this screen, to enter if the device does not read the QR code.",
+      "ici": {
+        "lien": "{prenom} will use this device",
+        "lienSansPrenom": "The student will use this device",
+        "question": "Connect {prenom} on this device?",
+        "questionSansPrenom": "Connect the student on this device?",
+        "consequence": "Your account closes on this device. The student then chooses their personal code. To come back to your account, tap \"I am the guardian\".",
+        "confirmer": "Connect here",
+        "enCours": "Connecting this device",
+        "echec": "This device was not connected and your account stays open. {cause}",
+        "sortieEchec": "This device is ready for the student, but your account is still open on it. Tap \"Sign out\" at the bottom of your Account."
+      },
       "codeManuel": "Code to enter",
       "codeLu": "Code to enter: {code}",
       "valableJusqua": "Valid until {heure}",
@@ -4688,6 +4703,129 @@
     }
   },
   "admin": {
+    "liensPromotion": {
+      "titre": "Promotion links",
+      "sousTitre": "One link per person or page. You see who sends visits, registrations and payments.",
+      "creer": "Create links",
+      "nommer": "Name this link",
+      "vide": "No link yet.",
+      "rien": "No visit through a link over this period.",
+      "sansLien": "Registrations without a tracked link",
+      "commentCompte": "A visit counts once a day per browser. A registration is a new account: it goes to the first link opened, for 30 days. Teacher applicants are counted separately, on each link's page.",
+      "cacherRanges": "Hide filed links",
+      "indisponible": "Promotion links will be readable as soon as the server provides them.",
+      "refuse": "Promotion links are reserved for the management.",
+      "sansDonnees": "The links could not be loaded",
+      "erreur": "The links could not be read. Try again in a moment.",
+      "periode": {
+        "sept": "7 days",
+        "trente": "30 days",
+        "tout": "Since the beginning"
+      },
+      "colonnes": {
+        "lien": "Link",
+        "source": "Where",
+        "visites": "Visits",
+        "clics": "Sign-up presses",
+        "inscriptions": "Registrations",
+        "payes": "Have paid",
+        "adresse": "Address"
+      },
+      "sources": {
+        "whatsapp": "WhatsApp",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "x": "X",
+        "youtube": "YouTube",
+        "courriel": "Email",
+        "affiche": "Posters and QR codes",
+        "personne": "People",
+        "organisation": "Mosques and associations",
+        "autre": "Other",
+        "inconnue": "Hand-written links"
+      },
+      "pages": {
+        "accueil": "Home",
+        "familles": "Families",
+        "tarifs": "Prices",
+        "inscription": "How to register",
+        "recrutement": "Teacher recruitment"
+      },
+      "lien": {
+        "copier": "Copy the link",
+        "copie": "Link copied.",
+        "copieEchec": "The link was not copied: press and hold it to copy it.",
+        "partager": "Share",
+        "partageTitre": "Learn the Quran with Rewayah Academy",
+        "partageEchec": "Sharing did not open: copy the link.",
+        "qr": "QR code of this link",
+        "telecharger": "Download the QR code",
+        "qrEchec": "The QR code was not saved. Try again.",
+        "eleves": "Students registered",
+        "candidats": "Teacher applicants",
+        "ranger": "File this link",
+        "remettre": "Put back in the list",
+        "rangerDetail": "It keeps working and counting.",
+        "rangerEchec": "The link was not filed. Try again."
+      },
+      "formulaire": {
+        "nom": "Name of the person or page",
+        "nomAide": "For example: Amina, or Quran and Family page.",
+        "source": "Where will the link be shared?",
+        "page": "Landing page",
+        "langue": "Page language",
+        "fin": "End of the address",
+        "finAide": "Lowercase letters without accents, digits and hyphens.",
+        "envoyer": "Create the link",
+        "manqueNom": "Give this link a name.",
+        "manqueSource": "Choose where this link will be shared.",
+        "finInvalide": "Write the end of the address: lowercase letters without accents, digits and hyphens.",
+        "finPrise": "This address ending is already taken: change it.",
+        "echec": "The link was not created: the server's answer did not arrive. Try again.",
+        "horsLigne": "The link can be created once the connection is back.",
+        "noms": "The names, one per line",
+        "nomsAide": "One person or page per line. Each one gets its own link.",
+        "plusieurs": "Create several links at once",
+        "unSeul": "Create a single link",
+        "promotion": "Promotion",
+        "promotionAide": "To gather the links of one campaign, for example: 2027 registrations. Optional.",
+        "tropDeNoms": "One hundred names at most at a time.",
+        "nomTropLong": "A name is too long: 80 characters at most.",
+        "envoyerPlusieurs(plural, param=n)": {
+          "one": "Create {n} link",
+          "other": "Create {n} links"
+        }
+      },
+      "montrerRanges(plural, param=n)": {
+        "one": "Show {n} filed link",
+        "other": "Show {n} filed links"
+      },
+      "enTeteInscriptions(plural, param=n)": {
+        "one": "In the lead: {nom}, {n} registration.",
+        "other": "In the lead: {nom}, {n} registrations."
+      },
+      "enTeteVisites(plural, param=n)": {
+        "one": "In the lead: {nom}, {n} visit, no registration yet.",
+        "other": "In the lead: {nom}, {n} visits, no registration yet."
+      },
+      "classement": "Ranking",
+      "parEndroit": "By place",
+      "toutesPromotions": "All promotions",
+      "rechercher": "Search for a link",
+      "rechercherAide": "A name",
+      "aucunResultat": "No link matches.",
+      "total": "Total: visits {visites}, sign-up presses {clics}, registrations {inscriptions}, families who have paid {payes}.",
+      "copierLiens": "Copy names and links",
+      "copierResultats": "Copy the results for a table",
+      "liensCopies": "Names and links copied.",
+      "resultatsCopies": "Results copied: paste them into a table.",
+      "copieEchec": "Copying did not work. Try again.",
+      "crees(plural, param=n)": {
+        "one": "{n} link created.",
+        "other": "{n} links created."
+      }
+    },
     "personnesPage": {
       "compteFamille": "This person has a family account: it is deleted from the Families tab.",
       "triInverse": "{colonne}, reverse order",
@@ -6493,6 +6631,30 @@
         "miseAJour": "Updated on {date}",
         "fermer": "Close"
       },
+      "individuel": {
+        "creneauxContexte": "An individual course starts at {n} sessions per week. Add or remove a line as agreed with the student.",
+        "formatTitre": "Format",
+        "groupe": "Class",
+        "groupeDetail": "Several students share the same time slots with the same teacher.",
+        "nom": "Individual course",
+        "detail": "A single student with their teacher, at a price you set here.",
+        "prixTitre": "Price per month",
+        "prixDetail": "Before tax, for the student of this course. You can change it on the class page.",
+        "creer": "Create the individual course",
+        "horsTaxes": "{prix} before tax",
+        "prixSuivant": "Price from {mois}",
+        "partEnseignant": "The teacher receives",
+        "parHeure": "{montant} per hour taught",
+        "changer": "Change the price",
+        "changerIntro": "The new price applies from {mois}. A month already billed keeps its price, and the teacher's share follows the price of the month.",
+        "enregistrer": "Save the price",
+        "rienAChanger": "Nothing has changed: choose another price.",
+        "prixRefuse": "This price was not accepted. Nothing has changed.",
+        "nonConfirme": "The price is not confirmed: the server's answer did not arrive. Press again.",
+        "horsLigne": "The price can be changed once the connection is back.",
+        "lectureErreur": "The price of this course could not be read.",
+        "reessayer": "Try again"
+      },
       "formulaire": {
         "contexte": "A class brings together a teacher and their students on the same slot each week. Choose the audience and the gender: the teachers list, the ceiling and the class name follow from them.",
         "titrePublic": "Audience",
@@ -6992,6 +7154,10 @@
         "refusValeur": "The number of students must be a whole number from 1 to {max}. Choose another value."
       },
       "paiementFamilles": {
+        "individuel": "Price of an individual course",
+        "individuelDetail": "Per month, before tax. Suggested for each new individual course; the price of an existing course is changed on its class page.",
+        "bornesIndividuel": "From {min} to {max} per month.",
+        "refusIndividuel": "This price was not accepted: it ranges from {min} to {max} per month. Nothing has changed.",
         "section": "Family payments",
         "intro": "What a family can pay at once, for each profile.",
         "moisMax": "Months payable at once",
@@ -10649,6 +10815,7 @@
     "bureauRestreint": "Here is the first page you can open. The management can give you other rights."
   },
   "historique": {
+    "suite": "Show more",
     "titre": "History",
     "detailSeance": "Session details",
     "segments": {
@@ -10724,7 +10891,6 @@
       "videPhraseFoyer": "The past sessions of the student profiles will appear here.",
       "filtreVideTitre": "No session matches",
       "filtreVidePhrase": "Change the filters to find the other sessions.",
-      "tronquee": "The {nombre} most recent sessions are shown.",
       "ouvrir": "Session of {date}, {classe}, {etat}",
       "etatAvecMotif": "{etat}: {motif}"
     },
@@ -11148,11 +11314,12 @@
       "aFaireTitre": "To do",
       "ouvrirEspaceEleve": "Open my student space",
       "autreAppareilFeuille": {
-        "phrase": "Your account follows you on all your devices. On the other device, open the app at this address, then sign in with the same sign-in address.",
-        "aucunCode": "No code to enter: it is your own account.",
+        "phrase": "To follow your classes on another device, point its camera at this code, then sign in with the same address: your student space opens.",
+        "libelleQr": "QR code of the sign-in page. The same link can be copied below.",
+        "aucunCode": "No camera? Open the app at this address. If it offers to register, tap \"I already have an account\".",
         "adresseApplication": "App address",
         "adresseConnexion": "Sign-in address",
-        "copier": "Copy the app link",
+        "copier": "Copy the sign-in link",
         "copie": "Link copied"
       },
       "autreAppareil": "Use another device",
@@ -11476,6 +11643,8 @@
       "semantique": "Country: {pays}"
     },
     "classes": {
+      "pointAFaire": "End-of-session check to do",
+      "rappelPoint": "An end-of-session check remains to be written",
       "titre": "Classes",
       "vide": "No class assigned",
       "videDetail": "Confirmed classes will appear here.",
@@ -11500,7 +11669,7 @@
       },
       "remplacement": "Replacement",
       "rappelCahier": "A handover notebook remains to be approved",
-      "cahierAValider": "End-of-session check to do",
+      "cahierAValider": "Handover notebook to approve",
       "titreClasse": "Class {nom}",
       "publicEnfants": "Children",
       "publicAdultes": "Adults",
@@ -11633,6 +11802,8 @@
       "horsLigne": "The photo can be sent when the connection is back."
     },
     "journee": {
+      "erreurPartiellePlusieurs": "Part of this page could not be loaded: prayer times, breaks, or what remains to finish. Your sessions shown are up to date. Try again in a moment.",
+      "erreurPartiellePoints": "Your end-of-session checks to write could not be loaded: the request may not have reached Rewayah. Your sessions shown are up to date. Try again in a moment.",
       "lancer": "Start the class",
       "preflight": "Check before the class",
       "titre": "Today",
@@ -12086,6 +12257,9 @@
       "horsLigneFeuille": "This slot cannot be saved now. Your choices stay displayed: come back to save it when sending is possible again."
     },
     "ficheGroupe": {
+      "pointEnvoye": "Sent",
+      "pointAttendu": "To write",
+      "pointTitre": "Last end-of-session check",
       "reglagesClasse": "Class settings",
       "reglagesClasseDetail": "Break during the session, class cards, surahs to withdraw",
       "reglagesDeplier": "Open",
@@ -14150,6 +14324,15 @@
     }
   },
   "suiviDemandes": {
+    "retrait": {
+      "lien": "Withdraw the request",
+      "question": "Withdraw {dePrenom}'s request?",
+      "consequence": "The management will stop working on it. If you have already paid the first month for this request, it is returned to you in full. You can choose another time slot whenever you like.",
+      "confirmer": "Withdraw the request",
+      "garder": "Keep the request",
+      "fait": "{dePrenom}'s request is withdrawn.",
+      "echec": "The request was not withdrawn. It may already have moved forward: check its step, then try again."
+    },
     "garantie": {
       "titre": "First month",
       "etatAPayer": "To pay",
@@ -14546,6 +14729,7 @@
           "retourListe": "Back to the list"
         }
       },
+      "conversationsNonLues(plural, param=n)": {"one": "{n} unread conversation", "other": "{n} unread conversations"},
       "lexique": {
         "messages": "Messages",
         "messagesMetier": "Messages",
@@ -18725,6 +18909,7 @@
       "demandeHoraireRecue": "A new schedule request needs review.",
       "creneauPersonnalise": "A custom schedule is requested.",
       "pieceIdentite": "An ID document needs checking.",
+      "messageRecu": "You have a new message.",
       "messageCandidat": "A candidate has written to you: reply in Messages.",
       "signalementEleve": "A report is waiting for your decision.",
       "suppressionCompte": "An account deletion is requested.",
@@ -22870,6 +23055,10 @@
     }
   },
   "pointSeance": {
+    "voirLecteur": "See the end-of-session check of class {classe}",
+    "voir": "See the end-of-session check",
+    "ecrireLecteur": "Write the end-of-session check of class {classe}",
+    "ecrire": "Write the end-of-session check",
     "titre": "End-of-session check",
     "sousTitre": "{classe}, session of {jour} {numero} {mois}",
     "intro": "Every student present is marked “Followed”. Tap only those who “Need reinforcing”.",
@@ -23071,6 +23260,126 @@
         "phrase": "Scan to find the academy."
       },
       "mention": "REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644"
+    }
+  },
+  "carteMembre": {
+    "ligne": "My membership card",
+    "ligneDetail": "View it, print it, share it",
+    "lignePersonne": "Membership card",
+    "lignePersonneDetail": "View it, print it, download it",
+    "titre": "My membership card",
+    "titrePersonne": "{dePrenom}'s card",
+    "titreRepli": "Membership card",
+    "sansDonnees": "The card could not be loaded",
+    "aucune": {
+      "titre": "No card yet",
+      "phrase": "A membership card can be created once the enrolment is accepted and the account is active.",
+      "retour": "Go back"
+    },
+    "espaces": {
+      "eleve": "Student",
+      "tuteur": "Guardian",
+      "enseignant": "Teacher",
+      "equipe": "Team",
+      "direction": "Management"
+    },
+    "etat": {
+      "creee": "Created on {creee}. Valid until {fin}.",
+      "aRefaire": "The name or role has changed since this card was made. Remake it so that it tells the truth.",
+      "pasCreee": "Your card has not been created yet. Here is a preview.",
+      "pasCreeePersonne": "{dePrenom}'s card has not been created yet. Here is a preview.",
+      "pasCreeeEnfant": "Your card has not been created yet. Your guardian can create it from their account."
+    },
+    "choix": {
+      "langue": "Card language",
+      "photo": "Include the photo",
+      "photoDetail": "Without a photo, the academy's door takes its place.",
+      "sansPhoto": "No photo on this profile: the academy's door takes its place."
+    },
+    "langues": {
+      "fr": "Français",
+      "en": "English",
+      "ar": "العربية"
+    },
+    "actions": {
+      "creer": "Create the card",
+      "telecharger": "Download",
+      "imprimer": "Print",
+      "partager": "Share",
+      "enregistrer": "Save the image",
+      "refaire": "Remake the card",
+      "annuler": "Cancel the card"
+    },
+    "papier": "The PDF is exactly the size of a bank card, front and back. Printing gives an A4 sheet to cut out and fold.",
+    "refaire": {
+      "titre": "Remake the card",
+      "consequence": "The old card will no longer be valid: anyone who scans it will read that it has been replaced."
+    },
+    "annuler": {
+      "titre": "Cancel this card?",
+      "consequence": "Anyone who scans it will read that it is cancelled. A cancelled card does not come back; a new one can be created."
+    },
+    "partage": {
+      "titre": "The image to share",
+      "adulte": "The name, the role and the member ID, without the verification code.",
+      "mineur": "The first name only: no photo, no surname, no member ID, no code.",
+      "carre": "Square",
+      "vertical": "Vertical",
+      "texte": "Member of Rewayah Academy"
+    },
+    "apercu": {
+      "recto": "Front of {dePrenom}'s card",
+      "verso": "Back of the card: the code to scan",
+      "image": "{dePrenom}'s image to share"
+    },
+    "fait": {
+      "creee": "Card created.",
+      "annulee": "Card cancelled.",
+      "telechargee": "Card downloaded.",
+      "impression": "The print window is open. Keep the actual size (100%).",
+      "partagee": "Image shared.",
+      "enregistree": "Image saved."
+    },
+    "echec": {
+      "acces": "This card is not yours: it was not created.",
+      "pasMembre": "The card was not created: the enrolment is not accepted, or it has ended.",
+      "tropDeCartes": "Too many cards created within the hour. Try again in an hour.",
+      "panne": "The server did not confirm the card. Try again.",
+      "rendu": "The card could not be drawn. Reload the page, then try again.",
+      "impression": "The browser did not open printing. Download the card, then print it.",
+      "telechargement": "The card was not downloaded. Try again.",
+      "partage": "Sharing did not go through. Save the image, then send it."
+    },
+    "carte": {
+      "roles": {
+        "eleve": "Student",
+        "eleveFille": "Student",
+        "tuteur": "Guardian",
+        "tutrice": "Guardian",
+        "enseignant": "Teacher",
+        "enseignante": "Teacher",
+        "equipe": "Team",
+        "comptable": "Accountant",
+        "comptableFemme": "Accountant",
+        "controleur": "Reviewer",
+        "controleuse": "Reviewer",
+        "direction": "Management"
+      },
+      "matricule": "Member ID",
+      "verifier": "Verify this card",
+      "scanner": "Scan the code, or type it at",
+      "depuis": "Member since",
+      "jusquAu": "Valid until",
+      "mois": "{mois} {annee}",
+      "date": "{jour} {mois} {annee}",
+      "membre": "Member of Rewayah Academy"
+    },
+    "feuille": {
+      "titre": "Membership card to cut out",
+      "decouper": "Cut along the marks.",
+      "plier": "Fold in the middle, design facing out.",
+      "coller": "Glue the two sides together.",
+      "regle": "This line measures 5 cm. If not, print at 100%."
     }
   },
   "paieExamen": {

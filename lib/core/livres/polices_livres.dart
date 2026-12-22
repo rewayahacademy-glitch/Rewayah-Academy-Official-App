@@ -231,6 +231,14 @@ void demanderPolicesLivres() {
   );
 }
 
+/// Attend ces memes polices, pour peindre une image en arabe : une page figee ne
+/// se redessine pas quand sa police arrive. Faux si elles ne viennent pas.
+Future<bool> attendrePolicesLivres() async =>
+    policesCoranPretes() ||
+    await (_parDefaut ??= PolicesLivres(
+      chargeur: ChargeurLivres.dePlateforme(),
+    )).preparer(policesCoran);
+
 /// Oublie les polices pretes et le manifeste lu (tests).
 @visibleForTesting
 void oublierPolicesLivres() {

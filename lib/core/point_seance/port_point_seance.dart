@@ -9,6 +9,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
+import '../enseignant/service_enseignant.dart'
+    show cahiersEnRetardProvider, seancesEnseignantProvider;
+
 /// La reponse de l'enseignant pour un eleve present.
 enum ReponsePoint {
   /// Le defaut d'un present : aucun toucher.
@@ -214,16 +217,97 @@ class PointAFaire {
     required this.seanceId,
     required this.classe,
     required this.debut,
+    this.groupeId,
   });
 
   /// La seance.
   final String seanceId;
+
+  /// La Classe, ou nul.
+  final String? groupeId;
 
   /// Le nom de la Classe.
   final String classe;
 
   /// Le debut de la seance.
   final DateTime debut;
+}
+
+/// Ou en est le point de fin de seance d'une seance.
+enum EtatPoint {
+  /// La seance n'attend aucun point (commencee avant la date de depart de la
+  /// regle) : son cahier garde la regle d'avant.
+  horsRegle,
+
+  /// Des eleves etaient presents et le point manque : il retient la paie.
+  aEcrire,
+
+  /// Le point est envoye.
+  envoye,
+
+  /// Personne n'etait present : pas de point a faire, le cahier reste du.
+  sansPresent,
+
+  /// La regle s'applique, mais le serveur n'a pas encore rendu l'etat de cette
+  /// seance (cours qui vient de finir, lecture en echec).
+  inconnu;
+
+  /// L'etat de code [code] du serveur ; un code inconnu reste [inconnu].
+  static EtatPoint depuis(Object? code) => switch (code) {
+    'a_ecrire' => aEcrire,
+    'envoye' => envoye,
+    'sans_present' => sansPresent,
+    _ => inconnu,
+  };
+}
+
+/// L'etat du point de chaque seance recente de l'enseignant, et la date de
+/// depart de la regle, telle que le reglage la porte.
+@immutable
+class EtatsPoints {
+  /// Cree la lecture.
+  const EtatsPoints({
+    this.debut,
+    this.seances = const <String, EtatPoint>{},
+    this.lue = true,
+  });
+
+  /// La lecture a echoue ou n'est pas arrivee : la regle est inconnue.
+  static const EtatsPoints illisible = EtatsPoints(lue: false);
+
+  /// Une seance commencee avant n'attend aucun point ; nul : aucune regle.
+  final DateTime? debut;
+
+  /// L'etat des seances tenues, par identifiant.
+  final Map<String, EtatPoint> seances;
+
+  /// Faux quand la regle n'a pas pu etre lue.
+  final bool lue;
+
+  /// L'etat de la seance [seanceId], commencee a [debutSeance].
+  EtatPoint pour(String seanceId, DateTime debutSeance) {
+    final EtatPoint? connu = seances[seanceId];
+    if (connu != null) return connu;
+    if (!lue) return EtatPoint.inconnu;
+    final DateTime? d = debut;
+    return d == null || debutSeance.isBefore(d)
+        ? EtatPoint.horsRegle
+        : EtatPoint.inconnu;
+  }
+
+  /// Lit la reponse de `mes_etats_points_seance()`.
+  static EtatsPoints depuisLecture(Object? lecture) {
+    if (lecture is! Map) return illisible;
+    final Object? seances = lecture['seances'];
+    return EtatsPoints(
+      debut: DateTime.tryParse('${lecture['debut']}'),
+      seances: <String, EtatPoint>{
+        if (seances is Map)
+          for (final MapEntry<Object?, Object?> e in seances.entries)
+            '${e.key}': EtatPoint.depuis(e.value),
+      },
+    );
+  }
 }
 
 /// Pourquoi le serveur a refuse un envoi. Chaque cas a sa phrase, qui dit quoi
@@ -412,6 +496,9 @@ abstract interface class PortPointSeance {
   /// Les seances tenues de l'enseignant qui attendent leur point.
   Future<List<PointAFaire>> aFaire();
 
+  /// La date de depart de la regle et l'etat du point des seances recentes.
+  Future<EtatsPoints> etats();
+
   /// L'historique des seances de [eleveId].
   Future<HistoriqueSeances?> historique(String eleveId);
 }
@@ -437,6 +524,29 @@ final FutureProvider<List<PointAFaire>> pointsAFaireProvider =
       }
       return port.aFaire();
     }, retry: (int _, Object _) => null);
+
+/// L'etat du point des seances recentes de l'enseignant ; sans port, aucune
+/// regle (la demonstration garde le cahier).
+final FutureProvider<EtatsPoints> etatsPointsProvider =
+    FutureProvider<EtatsPoints>((Ref ref) {
+      final PortPointSeance? port = ref.watch(portPointSeanceProvider);
+      if (port == null) return Future<EtatsPoints>.value(const EtatsPoints());
+      return port.etats();
+    }, retry: (int _, Object _) => null);
+
+/// Relit tout ce qui depend du point d'une seance : la liste « A terminer »,
+/// l'etat du bouton de l'accueil, les cahiers dont le point tient lieu et les
+/// seances. [invalider] est `ref.invalidate`.
+void relireApresPoint(void Function(ProviderOrFamily) invalider) {
+  for (final ProviderOrFamily p in <ProviderOrFamily>[
+    pointsAFaireProvider,
+    etatsPointsProvider,
+    cahiersEnRetardProvider,
+    seancesEnseignantProvider,
+  ]) {
+    invalider(p);
+  }
+}
 
 /// L'historique des seances d'un eleve ; `null` sans port.
 final FutureProviderFamily<HistoriqueSeances?, String>

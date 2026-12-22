@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import 'app.dart';
+import 'core/fraicheur/lectures_vivantes.dart';
 import 'core/i18n/strings.g.dart';
 import 'core/session/deconnexion.dart';
 import 'core/widgets/bloc_asynchrone.dart' show relanceBornee;
@@ -52,6 +53,8 @@ class _RacineReelleState extends State<RacineReelle> {
     key: ValueKey<String>('portee-reelle-$_generation'),
     // H5-H6 : trois relances espacees au plus, aucune sur un refus.
     retry: relanceBornee,
+    // « Tirer pour actualiser » relit ce que la page montre.
+    observers: <ProviderObserver>[lecturesVivantes],
     overrides: <Override>[
       ...widget.surcharges,
       remiseAZeroProvider.overrideWithValue(_remettreAZero),

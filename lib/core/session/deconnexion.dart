@@ -14,6 +14,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/connexion/ordre_entree.dart' show oublierEspaceEleveIci;
 import '../appairage/profils_locaux.dart' show baseLocaleProvider;
 import '../auth/service_auth.dart';
 import '../cache/db/app_database.dart';
@@ -40,15 +41,25 @@ final Provider<void Function()> remiseAZeroProvider = Provider<void Function()>(
 );
 
 /// Vide les tables de la personne dans la base locale, en une transaction :
-/// profils du foyer, seances a venir, ressources hors ligne, rapports en
-/// attente. `PreferenceLocale` (theme, repli de navigation, raccourcis) est
-/// un reglage de l'appareil, pas une donnee de la personne : elle reste
-/// (arbitrage du pilote, 27/10/2026).
+/// seances a venir, ressources hors ligne, rapports en attente.
+/// `PreferenceLocale` (theme, repli de navigation, raccourcis) est un reglage
+/// de l'appareil, pas une donnee de la personne : elle reste (arbitrage du
+/// pilote, 27/10/2026).
+///
+/// `ProfilsFoyer` reste aussi : seul l'appairage y ecrit, un prenom par eleve
+/// connecte a cet appareil. La vider obligeait l'enfant qui se deconnecte, ou
+/// son frere qui prend la meme tablette, a redemander un code au tuteur, alors
+/// que le jeton de l'appareil etait toujours valable. Chaque profil reste
+/// derriere son code personnel, et un appareil retire par le tuteur oublie le
+/// sien a la premiere tentative.
 Future<void> viderTablesDeLaPersonne(AppDatabase base) =>
     base.transaction(() async {
-      final String reglages = base.preferenceLocale.actualTableName;
+      final Set<String> deLAppareil = <String>{
+        base.preferenceLocale.actualTableName,
+        base.profilsFoyer.actualTableName,
+      };
       for (final TableInfo<Table, dynamic> table in base.allTables) {
-        if (table.actualTableName == reglages) continue;
+        if (deLAppareil.contains(table.actualTableName)) continue;
         await base.delete(table).go();
       }
     });
@@ -207,7 +218,9 @@ final Provider<Deconnexion> deconnexionProvider = Provider<Deconnexion>(
       ref.read(navigateurPushProvider),
       ref.read(portPushProvider),
     ),
-    oublierPreferences: () =>
-        oublierPreferencesDuCompte(ref.read(stockagePreferencesProvider)),
+    oublierPreferences: () {
+      oublierEspaceEleveIci();
+      return oublierPreferencesDuCompte(ref.read(stockagePreferencesProvider));
+    },
   ),
 );

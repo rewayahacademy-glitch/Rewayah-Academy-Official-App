@@ -166,6 +166,7 @@ const List<String> composantsDuCatalogue = <String>[
   'CaseACocher',
   'PiedDeListe',
   'PuceFiltreActif',
+  'QrLien',
   // FI-DIR-1 (FI-Q18 (a), 05/10) : le choix du mois des vues chiffrees.
   'SelecteurMois',
   'SelecteurNiveauProgramme',

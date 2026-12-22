@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/coran/service_coran.dart';
+import '../../core/fraicheur/lectures_vivantes.dart' show lectureFixe;
 import '../../core/livres/catalogue_livres.dart';
 import '../../core/livres/moteur_livres.dart';
 import '../../core/livres/polices_livres.dart';
@@ -34,7 +35,7 @@ final FutureProvider<bool> policeMushafDisponibleProvider =
       PolicesLivres.recuperations.addListener(relire);
       ref.onDispose(() => PolicesLivres.recuperations.removeListener(relire));
       return ref.watch(policesLivresProvider).preparer(policesCoran);
-    });
+    }, name: lectureFixe);
 
 /// Vrai tant que les polices se preparent : premiere lecture, ou relance
 /// (« Reessayer »). Sous Riverpod 3, une invalidation GARDE l'ancienne valeur

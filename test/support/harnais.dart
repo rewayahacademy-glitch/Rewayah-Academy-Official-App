@@ -1809,9 +1809,13 @@ class FauxServiceSuivi implements ServiceSuivi {
   /// Combien de fois les cours ont ete lus.
   int lectures = 0;
 
+  /// Le nombre de pages demande a chaque lecture.
+  final List<int> pagesDemandees = <int>[];
+
   @override
-  Future<List<Seance>> seances({String? eleveId}) async {
+  Future<List<Seance>> seances({String? eleveId, int pages = 1}) async {
     lectures++;
+    pagesDemandees.add(pages);
     final Duration? attente = delai;
     if (attente != null) {
       await Future<void>.delayed(attente);
@@ -1825,7 +1829,8 @@ class FauxServiceSuivi implements ServiceSuivi {
   }
 
   @override
-  Future<List<PresenceParticipant>?> presences() async => presencesRendues;
+  Future<List<PresenceParticipant>?> presences({int pages = 1}) async =>
+      presencesRendues;
 }
 
 /// Le service du role Enseignant, en memoire.

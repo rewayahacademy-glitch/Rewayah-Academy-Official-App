@@ -120,7 +120,7 @@ class RacineChoisitLaLangue(unittest.TestCase):
         h = lire("langue.html")
         script = re.search(r"<script>(.*?)</script>", h, re.S).group(1)
         self.assertIn("navigator.languages", script)
-        self.assertIn("location.replace('/'+c+'/')", script)
+        self.assertIn("location.replace('/'+c+'/'+location.search)", script)
         self.assertIn("c='fr'", script)   # toute autre langue : le francais
         self.assertIn('["fr", "ar", "en", "es", "pt"]', script)
         self.assertLess(h.index("<script>"), h.index("<body"))   # la redirection part avant le premier affichage

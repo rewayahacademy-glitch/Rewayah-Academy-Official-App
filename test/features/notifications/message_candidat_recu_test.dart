@@ -52,6 +52,20 @@ void main() {
     expect(liste.single.titre, t.push1.evenements.messageCandidat);
   });
 
+  test('LG-1 : un message ouvre la conversation dans l espace de chacun', () {
+    expect(evenementsNotificationConnus, contains('message_recu'));
+    for (final String espace in <String>['tuteur', 'enseignant', 'attente']) {
+      final NotificationTuteur n = notificationsDepuis(<dynamic>[
+        <String, dynamic>{
+          ..._ligne('/$espace/messages/$_fil'),
+          'evenement': 'message_recu',
+        },
+      ], titrePour: contenuNotificationPour).single;
+      expect(n.destination, '/$espace/messages/$_fil');
+      expect(n.titre, t.push1.evenements.messageRecu);
+    }
+  });
+
   test('une destination hors forme est ecartee', () {
     for (final String d in <String>[
       '/admin/operations/communications/messages/pas-un-fil',

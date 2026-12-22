@@ -12,8 +12,10 @@ import '../../core/admin/port_classes_admin.dart';
 import '../../core/admin/service_comptes.dart';
 import '../../core/admin/service_groupes.dart';
 import '../../core/admin/service_plan_classe.dart';
+import '../../core/capacites/port_cours_individuel.dart';
 import '../../core/capacites/port_creation_classe.dart';
 import '../../core/capacites/port_enseignants_classe.dart';
+import '../../core/finance/montant.dart';
 import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/dossier_classe.dart';
@@ -61,6 +63,7 @@ import '../suivi_demandes/libelles_suivi_demandes.dart' show deFuseau;
 import 'affecter_enseignant_classe.dart';
 import 'bas_de_feuille.dart';
 import 'cahiers_classe.dart';
+import 'cours_individuel_classe.dart';
 import 'dossier_classe_sections.dart';
 import 'duree_creneau.dart';
 import 'feuille_observation_groupe.dart';
@@ -309,6 +312,12 @@ class _CorpsFiche extends ConsumerWidget {
           ),
         ),
         Ecart.vMd,
+        // COURS-INDIVIDUEL : le prix, a cote de l'horaire dont il depend.
+        if (groupe.seuilMax == 1)
+          PrixCoursIndividuel(
+            classeId: groupe.id,
+            modifiable: groupe.actif && onRegler != null,
+          ),
         LigneCleValeur(
           cle: t.admin.groupes.colonneMembres,
           valeur: t.admin.groupes.membresSur(
@@ -699,6 +708,11 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       <({int? jour, int? minutes, int? duree})>[];
   late int? _seuil = _seuilParDefaut(_type);
   bool _seuilChoisi = false;
+
+  /// COURS-INDIVIDUEL (22/12/2026) : les valeurs de depart quand la direction
+  /// a choisi un cours individuel, et le prix retenu ; nul pour une classe.
+  DepartCoursIndividuel? _individuel;
+  Montant? _prix;
   bool _envoi = false;
 
   /// Le fuseau dans lequel les heures de la feuille sont saisies, et les fuseaux
@@ -723,6 +737,31 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       _erreur = null;
     });
   }
+
+  /// Passe d'une classe de groupe a un cours individuel ([depart]), ou
+  /// l'inverse (nul). Les creneaux deja choisis restent ; les lignes vides
+  /// posees par le cours individuel partent avec lui.
+  void _choisirFormat(DepartCoursIndividuel? depart) => _maj(() {
+    _individuel = depart;
+    _prix = depart?.prix;
+    _duree = depart?.dureeMinutes;
+    if (depart == null) {
+      _autres.removeWhere(
+        (({int? jour, int? minutes, int? duree}) c) =>
+            c.jour == null && c.minutes == null,
+      );
+    }
+    for (int i = 0; i < _autres.length; i++) {
+      _autres[i] = (
+        jour: _autres[i].jour,
+        minutes: _autres[i].minutes,
+        duree: depart?.dureeMinutes,
+      );
+    }
+    while (_autres.length + 1 < (depart?.seancesParSemaine ?? 0)) {
+      _autres.add((jour: null, minutes: null, duree: depart?.dureeMinutes));
+    }
+  });
 
   /// Le fuseau du creneau, deduit (D6) : celui de l'enseignant quand
   /// l'adaptateur le transmet, sinon celui que le serveur retient.
@@ -889,37 +928,46 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       _plafondClasses = false;
     });
     try {
-      await ref
-          .read(portCreationClasseProvider)
-          .creer(
-            teacherId: enseignantId,
-            type: _type,
-            genre: genre,
-            // NOMS-CLASSES : vide, le serveur nomme la classe (banque des
-            // noms, migration 20261121100000).
-            libelle: '',
-            creneau: Creneau(
-              jour: jour,
-              heure: minutes ~/ 60,
-              minute: minutes % 60,
-              fuseau: fuseau,
-            ),
-            seuilMax: seuil,
-            autresCreneaux: <Creneau>[
-              for (final ({int? jour, int? minutes, int? duree}) c in _autres)
-                Creneau(
-                  jour: c.jour!,
-                  heure: c.minutes! ~/ 60,
-                  minute: c.minutes! % 60,
-                  fuseau: fuseau,
-                ),
-            ],
-            durees: <int?>[
-              _duree,
-              for (final ({int? jour, int? minutes, int? duree}) c in _autres)
-                c.duree,
-            ],
-          );
+      final List<Creneau> creneaux = <Creneau>[
+        for (final (int j, int m) in <(int, int)>[
+          (jour, minutes),
+          for (final ({int? jour, int? minutes, int? duree}) c in _autres)
+            (c.jour!, c.minutes!),
+        ])
+          Creneau(jour: j, heure: m ~/ 60, minute: m % 60, fuseau: fuseau),
+      ];
+      final List<int?> durees = <int?>[
+        _duree,
+        for (final ({int? jour, int? minutes, int? duree}) c in _autres)
+          c.duree,
+      ];
+      if (_prix case final Montant prix) {
+        await ref
+            .read(portCoursIndividuelProvider)
+            .creer(
+              teacherId: enseignantId,
+              type: _type,
+              genre: genre,
+              creneaux: creneaux,
+              durees: durees,
+              prix: prix,
+            );
+      } else {
+        await ref
+            .read(portCreationClasseProvider)
+            .creer(
+              teacherId: enseignantId,
+              type: _type,
+              genre: genre,
+              // NOMS-CLASSES : vide, le serveur nomme la classe (banque des
+              // noms, migration 20261121100000).
+              libelle: '',
+              creneau: creneaux.first,
+              seuilMax: seuil,
+              autresCreneaux: creneaux.sublist(1),
+              durees: durees,
+            );
+      }
       widget.onCree();
       if (mounted) {
         setState(() => _fermeture = true);
@@ -956,7 +1004,11 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
     final f = t.admin.groupes.formulaire;
+    final individuel = t.admin.groupes.individuel;
     final PortCreationClasse creation = ref.watch(portCreationClasseProvider);
+    final DepartCoursIndividuel? depart = ref
+        .watch(departCoursIndividuelProvider)
+        .value;
     // C1 (UX-020) : la liste des classes, pour nommer celle qui occupe deja
     // le creneau de l'enseignant choisi.
     ref.watch(groupesProvider);
@@ -1049,6 +1101,41 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         ),
         Ecart.vXxl,
 
+        // COURS-INDIVIDUEL : le format d'abord, il decide des places, de la
+        // duree et du prix. Absent quand le serveur ne sert que des classes.
+        if (depart != null) ...<Widget>[
+          TitreChamp(
+            individuel.formatTitre,
+            style: textes.titleMedium,
+            obligatoire: true,
+          ),
+          Ecart.vMd,
+          ChoiceCardGroup(
+            autoriserSaisieLibre: false,
+            valeurInitiale: ReponseChoix(
+              valeurs: <String>{_individuel == null ? 'groupe' : 'individuel'},
+            ),
+            options: <OptionChoix>[
+              OptionChoix(
+                cle: const ValueKey<String>('classe-format-groupe'),
+                valeur: 'groupe',
+                libelle: individuel.groupe,
+                description: individuel.groupeDetail,
+              ),
+              OptionChoix(
+                cle: const ValueKey<String>('classe-format-individuel'),
+                valeur: 'individuel',
+                libelle: individuel.nom,
+                description: individuel.detail,
+              ),
+            ],
+            onChange: (ReponseChoix r) => _choisirFormat(
+              r.valeurs.contains('individuel') ? depart : null,
+            ),
+          ),
+          Ecart.vXs,
+        ],
+
         // 1. Public : choisi, deux cartes qui disent leur consequence.
         TitreChamp(f.titrePublic, style: textes.titleMedium, obligatoire: true),
         Ecart.vMd,
@@ -1060,13 +1147,14 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
               cle: const ValueKey<String>('classe-public-enfant'),
               valeur: TypePublicGroupe.enfant.name,
               libelle: t.admin.groupes.typeEnfant,
-              description: f.publicEnfantDetail,
+              // Un cours individuel n'a pas de seuil a annoncer.
+              description: _individuel == null ? f.publicEnfantDetail : null,
             ),
             OptionChoix(
               cle: const ValueKey<String>('classe-public-adulte'),
               valeur: TypePublicGroupe.adulte.name,
               libelle: t.admin.groupes.typeAdulte,
-              description: f.publicAdulteDetail,
+              description: _individuel == null ? f.publicAdulteDetail : null,
             ),
           ],
           onChange: (ReponseChoix r) {
@@ -1258,10 +1346,12 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         TitreChamp(f.autresCreneauxTitre, style: textes.titleMedium),
         Ecart.vXs,
         // C1 (UX-003) : la phrase suit la feuille a un seul creneau.
-        TexteSansCoupure(
-          t.admin.groupes.c1.autresCreneauxContexte,
-          style: textes.bodySmall,
-        ),
+        TexteSansCoupure(switch (_individuel) {
+          final DepartCoursIndividuel d => individuel.creneauxContexte(
+            n: d.seancesParSemaine,
+          ),
+          null => t.admin.groupes.c1.autresCreneauxContexte,
+        }, style: textes.bodySmall),
         Ecart.vMd,
         for (int i = 0; i < _autres.length; i++) ...<Widget>[
           _LigneAutreCreneau(
@@ -1304,30 +1394,55 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
               niveau: NiveauAction.tertiaire,
               pleineLargeur: false,
               onPress: () => _maj(
-                () => _autres.add((jour: null, minutes: null, duree: null)),
+                () => _autres.add((
+                  jour: null,
+                  minutes: null,
+                  duree: _individuel?.dureeMinutes,
+                )),
               ),
             ),
           ),
         Ecart.vXl,
 
-        // 5. Seuil : deduit puis choisi, 1 a 6 (D7).
-        TitreChamp(f.titreSeuil, style: textes.titleMedium, obligatoire: true),
-        Ecart.vXs,
-        TexteSansCoupure(f.seuilDetail, style: textes.bodySmall),
-        Ecart.vMd,
-        SelecteurEntier(
-          // Repart de la valeur du parent quand le public la change.
-          key: ValueKey<String>('classe-seuil-$_seuil'),
-          proposees: _seuilsProposes,
-          min: 1,
-          max: 6,
-          affichage: (int n) => f.seuilValeur(n: n),
-          valeurInitiale: _seuil,
-          onChange: (int? v) => _maj(() {
-            _seuil = v;
-            _seuilChoisi = true;
-          }),
-        ),
+        // 5. Seuil : deduit puis choisi, 1 a 6 (D7). Un cours individuel n'a
+        // qu'une place ; son prix se regle ici.
+        if (_prix case final Montant prix) ...<Widget>[
+          TitreChamp(
+            individuel.prixTitre,
+            style: textes.titleMedium,
+            obligatoire: true,
+          ),
+          Ecart.vXs,
+          TexteSansCoupure(individuel.prixDetail, style: textes.bodySmall),
+          Ecart.vMd,
+          ChoixPrixCours(
+            depart: _individuel!.prix,
+            prix: prix,
+            onChange: (Montant p) => _maj(() => _prix = p),
+          ),
+        ] else ...<Widget>[
+          TitreChamp(
+            f.titreSeuil,
+            style: textes.titleMedium,
+            obligatoire: true,
+          ),
+          Ecart.vXs,
+          TexteSansCoupure(f.seuilDetail, style: textes.bodySmall),
+          Ecart.vMd,
+          SelecteurEntier(
+            // Repart de la valeur du parent quand le public la change.
+            key: ValueKey<String>('classe-seuil-$_seuil'),
+            proposees: _seuilsProposes,
+            min: 1,
+            max: 6,
+            affichage: (int n) => f.seuilValeur(n: n),
+            valeurInitiale: _seuil,
+            onChange: (int? v) => _maj(() {
+              _seuil = v;
+              _seuilChoisi = true;
+            }),
+          ),
+        ],
         Ecart.vXl,
 
         // 6. Nom : choisi par le serveur (NOMS-CLASSES, decision du
@@ -1356,7 +1471,9 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         ],
         Ecart.vXxl,
         BasDeFeuille(
-          libelle: t.admin.groupes.creerEnvoyer,
+          libelle: _individuel == null
+              ? t.admin.groupes.creerEnvoyer
+              : individuel.creer,
           enCours: _envoi,
           horsLigne: f.horsLigne,
           onPress: () => _creer(choisi, fuseau.fuseau),
@@ -1391,6 +1508,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       _minutes != null ||
       _duree != null ||
       _autres.isNotEmpty ||
+      _individuel != null ||
       _seuilChoisi;
 
   /// Vrai quand la feuille se ferme d'elle-meme (classe creee, ou abandon

@@ -164,6 +164,7 @@ scenarios_piece_type.sql
 isole scenarios_plan_de_classe_a.sql
 scenarios_point_de_seance.sql
 scenarios_point_de_seance_paie.sql
+scenarios_etats_points_seance.sql
 scenarios_praxis_candidats.sql
 scenarios_praxis_dossier_complet.sql
 scenarios_praxis_purge_journal.sql
@@ -228,3 +229,13 @@ isole scenarios_x2_15_incidents.sql
 # H28 (19/12) : absence_fuseau et whatsapp_modeles_eleve ne lisent plus pg_timezone_names (300 ms par lecture).
 isole scenarios_fuseaux_connus.sql
 scenarios_visiteur_audit_vitrine.sql
+# LOT APPAREILS (22/12) : retirer un appareil d'enfant ferme sa session (migration 20261222043000). Non rejoué localement.
+scenarios_appareils_retirer_deconnecte.sql
+# LG-1 et LG-8 (22/12) : la personne prevenue d'un message ; les alertes d'une seance fermees avec elle.
+isole scenarios_message_recu.sql
+# Documents vérifiables : registre, sceau, carte de membre, vérification publique (migration 20261222300000).
+scenarios_documents_verifiables.sql
+# Cours individuel (22/12) : prix par cours, une place, paie, prix change au mois suivant.
+isole scenarios_cours_individuel.sql
+# Liens de promotion (22/12) : passages, inscriptions neuves, paiements par lien ; compte toute la base.
+isole scenarios_liens_promotion.sql

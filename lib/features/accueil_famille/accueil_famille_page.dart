@@ -680,6 +680,19 @@ class _CorpsAccueilA extends ConsumerWidget {
         ),
       ],
     );
+    final bool titulaire = titulaireId != null && eleveId == titulaireId;
+    final Widget lienAutreAppareil = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: LienFleche(
+        key: AccueilFamillePage.autreAppareilKey,
+        libelle: t.tuteur.accueil.autreAppareil,
+        // AUTRE-PROFIL-ELEVE (12/11/2026) : le titulaire se connecte a
+        // son propre compte sur l'autre appareil, sans jumelage (le
+        // serveur refuse d'appairer un compte tuteur).
+        onPress: () => unawaited(ouvrirFeuilleAutreAppareil(context)),
+        alignerEnDebut: true,
+      ),
+    );
     if (sansClasse) {
       publierActionEpinglee(ref, null);
       return contenuProfil(selecteur, <Widget>[
@@ -735,7 +748,7 @@ class _CorpsAccueilA extends ConsumerWidget {
                 unawaited(routeur.push<void>(Routes.parcoursPour(eleveId))),
           ),
         ],
-      ]);
+      ], autreAppareil: titulaire ? lienAutreAppareil : null);
     }
 
     final bool inscrit = classe.value != null || prochaine.value != null;
@@ -745,14 +758,12 @@ class _CorpsAccueilA extends ConsumerWidget {
     // jumele (`autoriser_jeton_video`). Aucune alerte, aucune lumiere rouge, il
     // n'est jamais compte parmi les bloques ; un lien discret et facultatif
     // mene a l'appairage.
-    final bool titulaire = titulaireId != null && eleveId == titulaireId;
     final bool sansAppareil =
         inscrit &&
         appareils.hasValue &&
         !appareils.hasError &&
         aucunAppareilPret(appareils.requireValue, eleveId);
     final bool blocage = sansAppareil && !titulaire;
-    final bool lienAutreAppareil = sansAppareil && titulaire;
 
     // D6 et R8 (24/10/2026) : salle ouverte ou seance en direct, la tache
     // immediate est d'y entrer ; le bouton prend la place du blocage en tete
@@ -898,19 +909,8 @@ class _CorpsAccueilA extends ConsumerWidget {
       debutDerniereUtc: derniere.value?.debutUtc,
     );
 
-    final Widget? autreAppareil = lienAutreAppareil && bandeau == null
-        ? Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: LienFleche(
-              key: AccueilFamillePage.autreAppareilKey,
-              libelle: t.tuteur.accueil.autreAppareil,
-              // AUTRE-PROFIL-ELEVE (12/11/2026) : le titulaire se connecte a
-              // son propre compte sur l'autre appareil, sans jumelage (le
-              // serveur refuse d'appairer un compte tuteur).
-              onPress: () => unawaited(ouvrirFeuilleAutreAppareil(context)),
-              alignerEnDebut: true,
-            ),
-          )
+    final Widget? autreAppareil = titulaire && bandeau == null
+        ? lienAutreAppareil
         : null;
 
     final Widget preparation = ListePreparation(

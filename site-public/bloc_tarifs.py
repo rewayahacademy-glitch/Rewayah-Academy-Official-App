@@ -54,6 +54,9 @@ _POLITIQUE_CLES = {
     "tarifAdulteMineur", "essaiActif", "essaisMax", "remisesFoyer", "prepaiement",
     "parrainageCreditMineur", "bourse", "cumulMaxPourMille", "classes",
 }
+# Servie depuis le 18/12/2026, sans usage ici : la refuser faisait garder au site le fichier de la decision, et un prix
+# change dans l'application n'y serait jamais arrive.
+_POLITIQUE_FACULTATIVES = {"remboursementDelaiJours"}
 
 
 class TarifsInvalides(ValueError):
@@ -87,7 +90,7 @@ def _booleen(valeur: object, chemin: str) -> bool:
 
 
 def _politique_valide(brute: object, chemin: str) -> dict:
-    p = _cles_exactes(brute, _POLITIQUE_CLES, chemin)
+    p = _cles_exactes(brute, _POLITIQUE_CLES | _POLITIQUE_FACULTATIVES, chemin, _POLITIQUE_FACULTATIVES)
     if not isinstance(p["version"], str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,32}", p["version"]):
         raise TarifsInvalides(f"{chemin}.version invalide")
     if not isinstance(p["dateEffet"], str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", p["dateEffet"]):

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +20,7 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
+import '../accueil_famille/feuille_autre_appareil.dart';
 import 'liste_appareils_eleve.dart';
 
 /// `/tuteur/foyer/appareils` : les appareils du foyer.
@@ -51,19 +54,27 @@ class AppareilsPage extends ConsumerWidget {
   /// Le retour ; par defaut, le Foyer par le routeur (niveau 2).
   final VoidCallback? onRetour;
 
+  /// La ligne de l'adulte qui suit lui-meme les cours.
+  static const Key moiKey = ValueKey<String>('appareils-foyer-moi');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // PROFIL-TITULAIRE (07/11/2026) : le profil eleve du titulaire connecte
     // n'est pas propose (`elevesConnectables`).
     final String? moi = _personneConnectee(ref);
-    final AsyncValue<DonneesAppareilsFoyer> donnees = ref
-        .watch(donneesAppareilsFoyerProvider)
-        .whenData(
-          (DonneesAppareilsFoyer d) => (
-            eleves: elevesConnectables(d.eleves, moi),
-            appareils: d.appareils,
-          ),
-        );
+    final AsyncValue<DonneesAppareilsFoyer> toutes = ref.watch(
+      donneesAppareilsFoyerProvider,
+    );
+    // L'adulte qui apprend lui-meme a sa ligne, en tete : elle dit comment
+    // ouvrir un autre appareil. Sans elle, l'adulte seul lisait « Aucun profil
+    // eleve » et ne trouvait aucun chemin.
+    final EleveDuFoyer? monProfil = toutes.hasValue
+        ? monProfilEleve(toutes.requireValue.eleves, moi)
+        : null;
+    final AsyncValue<DonneesAppareilsFoyer> donnees = toutes.whenData(
+      (DonneesAppareilsFoyer d) =>
+          (eleves: elevesConnectables(d.eleves, moi), appareils: d.appareils),
+    );
     final AsyncValue<bool> reseau = ref.watch(horsLigneProvider);
     final bool horsLigne = reseau.hasValue && reseau.requireValue;
     final void Function(String chemin)? aller =
@@ -85,7 +96,8 @@ class AppareilsPage extends ConsumerWidget {
             valeur: donnees,
             squelette: const _Squelette(),
             onReessayer: () => relireAppareilsFoyer(ref),
-            estVide: (DonneesAppareilsFoyer d) => d.eleves.isEmpty,
+            estVide: (DonneesAppareilsFoyer d) =>
+                d.eleves.isEmpty && monProfil == null,
             vide: EtatSysteme(
               nature: NatureEtat.aucunResultat,
               titre: t.appareils.foyer.videTitre,
@@ -95,6 +107,8 @@ class AppareilsPage extends ConsumerWidget {
             ),
             construire: (DonneesAppareilsFoyer d) => _Contenu(
               donnees: d,
+              monProfil: monProfil,
+              onMoi: () => unawaited(ouvrirFeuilleAutreAppareil(context)),
               onProfil: (String eleveId) =>
                   aller?.call(Routes.ficheEleveSousPage(eleveId, 'appareils')),
             ),
@@ -121,10 +135,19 @@ String? _personneConnectee(WidgetRef ref) {
 }
 
 class _Contenu extends StatelessWidget {
-  const _Contenu({required this.donnees, required this.onProfil});
+  const _Contenu({
+    required this.donnees,
+    required this.onProfil,
+    required this.monProfil,
+    required this.onMoi,
+  });
 
   final DonneesAppareilsFoyer donnees;
   final void Function(String eleveId) onProfil;
+
+  /// Le profil d'eleve de la personne connectee, s'il existe.
+  final EleveDuFoyer? monProfil;
+  final VoidCallback onMoi;
 
   @override
   Widget build(BuildContext context) {
@@ -132,16 +155,26 @@ class _Contenu extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final f = t.appareils.foyer;
     final bool bureau = AppGabarit.de(context) == Gabarit.desktop;
+    final EleveDuFoyer? moi = monProfil;
+    final bool seul = donnees.eleves.isEmpty;
 
     final List<Widget> principal = <Widget>[
       Text(
-        f.phrase,
+        seul ? f.phraseSeul : f.phrase,
         style: palette.inkMuted.applyTo(textes.bodyLarge ?? const TextStyle()),
       ),
       Ecart.vXxl,
       GroupeReglages(
         titre: f.groupeProfils,
         lignes: <LigneRubrique>[
+          if (moi != null)
+            LigneRubrique(
+              cle: AppareilsPage.moiKey,
+              icone: AppIcons.profil,
+              libelle: f.moi(prenom: moi.prenom),
+              legende: f.moiLegende,
+              onPress: onMoi,
+            ),
           for (final EleveDuFoyer eleve in elevesParPrenom(donnees.eleves))
             LigneRubrique(
               icone: AppIcons.profil,
@@ -173,13 +206,17 @@ class _Contenu extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.section),
-          Expanded(flex: 2, child: partage),
+          // Sans enfant, l'appareil partage ne concerne personne.
+          Expanded(flex: 2, child: seul ? const SizedBox.shrink() : partage),
         ],
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[...principal, Ecart.vSection, partage],
+      children: <Widget>[
+        ...principal,
+        if (!seul) ...<Widget>[Ecart.vSection, partage],
+      ],
     );
   }
 }

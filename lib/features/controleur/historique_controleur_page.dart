@@ -16,10 +16,13 @@
 // Aucun serveur (K-28) : le port par defaut echoue, la demonstration le
 // remplace.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -102,7 +105,8 @@ class HistoriqueControleurPage extends ConsumerStatefulWidget {
 }
 
 class _HistoriqueControleurPageState
-    extends ConsumerState<HistoriqueControleurPage> {
+    extends ConsumerState<HistoriqueControleurPage>
+    with RelitAuTirage {
   AsyncValue<List<RapportControle>> _liste =
       const AsyncValue<List<RapportControle>>.loading();
   RapportControle? _ouvert;
@@ -116,8 +120,16 @@ class _HistoriqueControleurPageState
     _charger();
   }
 
-  Future<void> _charger() async {
-    setState(() => _liste = const AsyncValue<List<RapportControle>>.loading());
+  @override
+  void relireAuTirage() => unawaited(_charger(silencieux: true));
+
+  /// [silencieux] : la liste deja lue reste affichee, un echec la garde.
+  Future<void> _charger({bool silencieux = false}) async {
+    if (!silencieux) {
+      setState(
+        () => _liste = const AsyncValue<List<RapportControle>>.loading(),
+      );
+    }
     final AsyncValue<List<RapportControle>> v = await AsyncValue.guard(
       () async =>
           <RapportControle>[
@@ -127,7 +139,8 @@ class _HistoriqueControleurPageState
                 b.debut.compareTo(a.debut),
           ),
     );
-    if (mounted) setState(() => _liste = v);
+    if (!mounted || (silencieux && v.hasError && _liste.hasValue)) return;
+    setState(() => _liste = v);
   }
 
   void _ouvrir(RapportControle r) {

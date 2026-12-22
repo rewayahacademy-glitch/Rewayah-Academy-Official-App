@@ -8,6 +8,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
+import '../../features/accueil_adulte/accueil_adulte_page.dart'
+    show accueilAdulteProvider;
 import '../../features/accueil_famille/accueil_famille_page.dart'
     show classeDeLEleveProvider;
 import '../../features/admin_demandes_creneaux/demande_entiere.dart'
@@ -47,8 +49,10 @@ import '../admin/port_classes_admin.dart' show pageClassesAdminProvider;
 import '../admin/service_groupes.dart'
     show groupesProvider, membresGroupeProvider;
 import '../admin/service_plan_classe.dart' show placementsAFaireProvider;
+import '../alertes/port_alertes.dart' show alertesProvider;
 import '../appairage/service_appairage.dart'
     show appareilsDuFoyerProvider, elevesDuFoyerProvider;
+import '../attente_classe/modele_attente.dart' show suivisAttenteProvider;
 import '../calendrier/port_calendrier.dart'
     show filePausesProvider, lecturePausesProvider;
 import '../candidature/entretien_candidat.dart' show monEntretienProvider;
@@ -74,9 +78,13 @@ import '../gestion_eleves/port_vitrine_direction.dart'
 import '../gestion_eleves/reponse_geste.dart' show gestesAboutis;
 import '../observabilite/journal_dev.dart';
 import '../observabilite/supervision.dart';
+import '../offres/port_frise_demande.dart' show frisesDemandesProvider;
+import '../offres/port_suivi_demandes.dart' show suiviDemandesProvider;
 import '../offres/service_offres.dart'
     show parcoursFoyerProvider, reglesAcademieProvider;
 import '../planning/service_planning.dart' show seancesProvider;
+import '../point_seance/port_point_seance.dart'
+    show etatsPointsProvider, pointsAFaireProvider;
 import '../priere/service_priere.dart' show pausePrevueProvider;
 import '../reseau/service_reseau.dart';
 import '../seance_famille/port_seances_famille.dart';
@@ -85,6 +93,7 @@ import '../session/session_state.dart';
 import '../suivi/groupes_seances.dart';
 import '../suivi/service_suivi.dart';
 import '../tc_groupe/port_groupes.dart';
+import '../tc_horloge/port_horloge_seance.dart' show horlogeGroupeProvider;
 import '../theme/app_delais.dart';
 import 'generation_veille.dart';
 import 'port_veille.dart';
@@ -102,6 +111,9 @@ final Map<FamilleLecture, List<void Function(Ref)>> lecturesVeillees =
         (Ref ref) => ref.invalidate(classeDeLEleveProvider),
         (Ref ref) => ref.invalidate(contexteClasseProvider),
         (Ref ref) => ref.invalidate(maClasseAdulteProvider),
+        // L'accueil de l'adulte porte sa classe et « Rejoindre » ; la lumiere
+        // d'appel l'ecoute sans arret, il ne se relirait jamais seul.
+        (Ref ref) => ref.invalidate(accueilAdulteProvider),
         (Ref ref) => ref.invalidate(groupesEnseignantProvider),
         (Ref ref) => ref.invalidate(membresGroupeEnseignantProvider),
         (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
@@ -126,7 +138,12 @@ final Map<FamilleLecture, List<void Function(Ref)>> lecturesVeillees =
         (Ref ref) => ref.invalidate(seancesEnseignantProvider),
         (Ref ref) => ref.invalidate(rosterSeanceProvider),
         (Ref ref) => ref.invalidate(cahiersEnRetardProvider),
+        // Une seance qui se termine attend son point : le bouton de l'accueil
+        // et « A terminer » le disent sans geste.
+        (Ref ref) => ref.invalidate(pointsAFaireProvider),
+        (Ref ref) => ref.invalidate(etatsPointsProvider),
         (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
+        (Ref ref) => ref.invalidate(accueilAdulteProvider),
         (Ref ref) => ref.read(generationVeilleProvider.notifier).avancer(),
       ],
       // Lignes 12 et 14 : la liste du centre de notifications porte aussi le
@@ -175,6 +192,18 @@ final List<void Function(Ref)> lecturesDuGeste = <void Function(Ref)>[
   (Ref ref) => ref.invalidate(reglesAcademieProvider),
   // La Journee de l'enseignant : la pause de priere prevue d'une seance.
   (Ref ref) => ref.invalidate(pausePrevueProvider),
+];
+
+/// Les flux que le geste « tirer pour actualiser » relit, et lui seul : au
+/// retour sur un onglet, ils tournent deja. Tout nouveau flux affiche par une
+/// page s'ajoute ICI, ou dit pourquoi il n'en a pas besoin dans
+/// `test/core/fraicheur/anneau_relit_chaque_page_test.dart`.
+final List<void Function(Ref)> fluxRelusAuTirage = <void Function(Ref)>[
+  (Ref ref) => ref.invalidate(suivisAttenteProvider),
+  (Ref ref) => ref.invalidate(frisesDemandesProvider),
+  (Ref ref) => ref.invalidate(suiviDemandesProvider),
+  (Ref ref) => ref.invalidate(alertesProvider),
+  (Ref ref) => ref.invalidate(horlogeGroupeProvider),
 ];
 
 /// Invalide les lectures du geste ([lecturesDuGeste]).

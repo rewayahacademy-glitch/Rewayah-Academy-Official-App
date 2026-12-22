@@ -30,6 +30,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/lieu/lieu_direction.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
+import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -107,7 +108,7 @@ Future<RetourAvis> verifierVilleDuCompte(WidgetRef ref, CompteAdmin c) async {
 }
 
 /// Les gestes propres a un compte qui a un dossier ou une ville a verifier :
-/// « Ouvrir le dossier », « Verifier la ville ».
+/// « Ouvrir le dossier », « Verifier la ville », et « Carte de membre ».
 List<EntreeAction> gestesDossierEtVille(
   BuildContext context,
   CompteAdmin c, {
@@ -131,6 +132,16 @@ List<EntreeAction> gestesDossierEtVille(
       libelle: t.lieu.verifier(deNom: deDevant(c.libelle)),
       icone: AppIcons.controleQualite,
       onChoix: onVerifierVille,
+    ),
+  // Un candidat ou un compte ferme n'est pas membre : aucune carte a ouvrir.
+  if (c.etat == AccountStatus.active ||
+      c.etat == AccountStatus.provisionalActive)
+    EntreeAction(
+      libelle: t.carteMembre.lignePersonne,
+      icone: AppIcons.dossiers,
+      onChoix: () => unawaited(
+        context.push(RoutesGestionEleves.carteMembrePour(c.profilId)),
+      ),
     ),
 ];
 

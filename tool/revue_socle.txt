@@ -1046,6 +1046,7 @@ plein-multiple|lib/features/admin_pedagogie_evaluations/evaluations_page.dart|3 
 plein-multiple|lib/features/admin_pedagogie_programmes/programmes_page.dart|4 boutons pleins
 plein-multiple|lib/features/admin_pedagogie_progression/progression_page.dart|2 boutons pleins
 plein-multiple|lib/features/cahier/cahier_page.dart|3 boutons pleins
+plein-multiple|lib/features/carte_membre/carte_membre_page.dart|2 boutons pleins
 plein-multiple|lib/features/consentements/consentement_observation_page.dart|2 boutons pleins
 plein-multiple|lib/features/demo/classes_disponibles_demo.dart|2 boutons pleins
 plein-multiple|lib/features/foyer/invitation_conjoint.dart|2 boutons pleins

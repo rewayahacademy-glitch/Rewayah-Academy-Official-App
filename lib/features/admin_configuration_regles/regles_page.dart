@@ -275,16 +275,7 @@ class _Corps extends StatelessWidget {
     // H1-SUITE (18/12/2026) : le plafond d'un montant fixe pour une seance,
     // en unite mineure, dit dans la devise de reference. Sans l'une ou
     // l'autre (serveur d'avant le lot), la ligne n'est pas montree.
-    final ({int mineur, String devise})? plafond = switch ((
-      _valeur(valeurs, clePaieSeanceMontantMax)?.valeur,
-      _valeur(valeurs, cleDeviseReference)?.valeur,
-    )) {
-      (final num mineur, final String devise) => (
-        mineur: mineur.toInt(),
-        devise: devise,
-      ),
-      _ => null,
-    };
+    final Montant? plafond = _montantDe(valeurs, clePaieSeanceMontantMax);
     // H13 (directeur, 18/12/2026) : quand un enseignant est paye pour une
     // seance. Un serveur d'avant H13 ne rend pas les trois cles nouvelles, et
     // n'y lit pas la duree des enfants : aucune ligne, plutot qu'une phrase
@@ -348,6 +339,7 @@ class _Corps extends StatelessWidget {
         : _sectionPaiementFamilles(
             textes,
             v[clePaiementMoisMax] ?? 1,
+            _montantDe(valeurs, cleIndividuelPrix),
             erreurEcriture,
             onEcrit,
           );
@@ -644,6 +636,7 @@ List<Widget> _sectionClasses(
 List<Widget> _sectionPaiementFamilles(
   TextTheme textes,
   int valeur,
+  Montant? prixIndividuel,
   String Function(String message) erreurEcriture,
   VoidCallback onEcrit,
 ) {
@@ -684,6 +677,25 @@ List<Widget> _sectionPaiementFamilles(
               : erreurEcriture(message),
           onEcrit: onEcrit,
         ),
+        // COURS-INDIVIDUEL (directeur, 22/12/2026) : le prix de depart ; celui
+        // de chaque cours se change sur la page de sa classe.
+        if (prixIndividuel case final Montant prix)
+          _ligneMontant(
+            key: const ValueKey<String>('regles-prix-individuel'),
+            titre: p.individuel,
+            description: p.individuelDetail,
+            cle: cleIndividuelPrix,
+            montant: prix,
+            minMineur: 1000,
+            maxMineur: 100000,
+            bornes: (String min, String max) =>
+                p.bornesIndividuel(min: min, max: max),
+            refus: (String min, String max, String message) =>
+                message.contains(cleIndividuelPrix)
+                ? p.refusIndividuel(min: min, max: max)
+                : erreurEcriture(message),
+            onEcrit: onEcrit,
+          ),
       ],
     ),
   ];
@@ -847,7 +859,7 @@ String jourDePaie(int n) => LibellesGroupe.valeurSeule(
 List<Widget> _sectionPaie(
   TextTheme textes,
   ({int debut, int fin}) fenetre,
-  ({int mineur, String devise})? plafond,
+  Montant? plafond,
   List<({String cle, int min, int max, int valeur})> durees,
   int? contestation,
   String Function(String message) erreurEcriture,
@@ -1016,40 +1028,76 @@ Widget _ligneDureePaie(
 /// entieres ; le declencheur serveur garde ses bornes (de 100 a 100000 en
 /// unite mineure) et son refus se dit en mots simples.
 Widget _lignePlafond(
-  ({int mineur, String devise}) plafond,
+  Montant plafond,
   String Function(String message) erreurEcriture,
   VoidCallback onEcrit,
 ) {
   final p = t.admin.regles.paie;
-  int facteur = 1;
-  for (int i = 0; i < decimalesDe(plafond.devise); i++) {
-    facteur *= 10;
-  }
-  // Les bornes du declencheur serveur, en unites entieres de la devise.
-  final int min = (100 + facteur - 1) ~/ facteur;
-  final int max = 100000 ~/ facteur;
-  String dire(int n) => formaterMontant(Montant(n * facteur, plafond.devise));
-  return ConfigLigneEntiere(
+  return _ligneMontant(
     key: const ValueKey<String>('regles-paie-plafond'),
     titre: p.plafond,
     description: p.plafondDetail,
     cle: clePaieSeanceMontantMax,
-    valeur: plafond.mineur ~/ facteur,
+    montant: plafond,
+    minMineur: 100,
+    maxMineur: 100000,
+    bornes: (String min, String max) => p.bornesPlafond(min: min, max: max),
+    refus: (String min, String max, String message) =>
+        message.contains("plafond d'une seance")
+        ? p.refusPlafond(min: min, max: max)
+        : erreurEcriture(message),
+    onEcrit: onEcrit,
+  );
+}
+
+/// Un montant regle en unites entieres, ecrit en unite mineure sous [cle],
+/// entre les bornes du declencheur serveur ; [refus] dit son refus.
+Widget _ligneMontant({
+  required Key key,
+  required String titre,
+  required String description,
+  required String cle,
+  required Montant montant,
+  required int minMineur,
+  required int maxMineur,
+  required String Function(String min, String max) bornes,
+  required String Function(String min, String max, String message) refus,
+  required VoidCallback onEcrit,
+}) {
+  final String devise = montant.devise;
+  final int facteur = montantDepuisUnites(1, devise).mineur;
+  final int min = (minMineur + facteur - 1) ~/ facteur;
+  final int max = maxMineur ~/ facteur;
+  String dire(int n) => formaterMontant(montantDepuisUnites(n, devise));
+  return ConfigLigneEntiere(
+    key: key,
+    titre: titre,
+    description: description,
+    cle: cle,
+    valeur: montant.mineur ~/ facteur,
     min: min,
     max: max,
-    aideBornes: p.bornesPlafond(min: dire(min), max: dire(max)),
+    aideBornes: bornes(dire(min), dire(max)),
     affichage: dire,
     champValeur: t.admin.regles.champValeur,
     envoyer: t.admin.regles.envoyer,
     valeurInvalide: t.admin.regles.valeurInvalide,
-    erreurEcriture: (String message) => message.contains("plafond d'une seance")
-        ? p.refusPlafond(min: dire(min), max: dire(max))
-        : erreurEcriture(message),
+    erreurEcriture: (String message) => refus(dire(min), dire(max), message),
     onEcrit: onEcrit,
     ecrireValeur: (ServiceConfiguration s, int v) =>
-        s.ecrire(clePaieSeanceMontantMax, v * facteur),
+        s.ecrire(cle, montantDepuisUnites(v, devise).mineur),
   );
 }
+
+/// Un reglage en unite mineure, dans la devise de reference ; nul quand le
+/// serveur ne rend pas l'un ou l'autre.
+Montant? _montantDe(List<ValeurConfig> valeurs, String cle) => switch ((
+  _valeur(valeurs, cle)?.valeur,
+  _valeur(valeurs, cleDeviseReference)?.valeur,
+)) {
+  (final num mineur, final String devise) => Montant(mineur.toInt(), devise),
+  _ => null,
+};
 
 ValeurConfig? _valeur(List<ValeurConfig> valeurs, String cle) {
   for (final ValeurConfig c in valeurs) {

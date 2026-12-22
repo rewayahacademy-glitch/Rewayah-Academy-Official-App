@@ -43,6 +43,8 @@ tarifs_mod = _load_module("bloc_tarifs")
 porte_mod = _load_module("scene_porte")
 # Avis publies lus dans la base au build (public.avis_publics), repli sur content/avis.json.
 avis_mod = _load_module("bloc_avis")
+# La page « Verifier un document » de chaque langue, legere et autonome.
+verifier_mod = _load_module("page_verifier")
 # Langues du site (K-41) : une adresse par langue, pages statiques, aucun script de traduction (fiche SITE-LANGUES).
 langues_mod = _load_module("langues")
 # Contexte de la page en cours de rendu : sa langue, et les langues presentes dans cette construction.
@@ -122,6 +124,32 @@ SCRIPT_REF = (
     "if((u.hostname===location.hostname&&u.pathname.indexOf('/connexion')===0)||u.hostname==='" + DOMAINE_APP + "'){"
     "if(!u.searchParams.has('ref')){u.searchParams.set('ref',v);a.href=u.href}}}catch(e){}})})})();"
 )
+
+# LIENS-PROMOTION (directeur, 22/12/2026) : un lien partagé compte une visite, puis un clic vers l'inscription, une fois
+# par jour et par navigateur. Le site envoie la fin du lien et rien d'autre : ni adresse, ni appareil, ni personne. Les
+# robots d'aperçu (WhatsApp, Facebook) ne jouent pas les scripts : ils ne comptent pas.
+SCRIPT_PASSAGE = (
+    "(function(){var A=%s,R=/^[a-z0-9-]{1,48}$/;"
+    "function n(g,r){var k='rw_vu_'+g,m=r+'|'+new Date().toISOString().slice(0,10);"
+    "try{if(localStorage.getItem(k)===m)return;localStorage.setItem(k,m)}catch(e){}"
+    "try{fetch(A.url,{method:'POST',keepalive:true,headers:{apikey:A.cle,'Content-Type':'application/json'},"
+    "body:JSON.stringify({p_ref:r,p_geste:g})}).catch(function(){})}catch(e){}}"
+    "var r=null;try{r=new URLSearchParams(location.search).get('ref')}catch(e){}"
+    "if(r&&R.test(r))n('visite',r);"
+    "document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;"
+    "if(!a)return;try{var u=new URL(a.href),v=u.searchParams.get('ref');"
+    "if(v&&R.test(v)&&u.pathname.indexOf('/connexion')===0)n('inscription',v)}catch(x){}},true)})();"
+)
+
+
+def script_passage() -> str:
+    """Le compteur, ou rien quand la construction n'a pas l'adresse publique du serveur (poste local)."""
+    source = _AVIS_SOURCE["v"]
+    if not source:
+        return ""
+    adresse = {"url": source["url"].rsplit("/", 1)[0] + "/lien_promotion_passage", "cle": source["cle"]}
+    return "<script>" + SCRIPT_PASSAGE % json.dumps(adresse, separators=(",", ":")).replace("<", "\\u003c") + "</script>"
+
 
 # Les quatre fichiers officiels du logo (assets/brand/logo/), copies telles quelles.
 LOGO = {
@@ -1623,7 +1651,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
     selecteur_pied = langues_mod.selecteur(_LANGUE["code"], route, _LANGUE["disponibles"], en_pied=True)
     nom_langue = langues_mod.NOMS[_LANGUE["code"]]
     contact = anchor("Nous contacter", "/fr/contact", current=route == "/fr/contact")
-    footer_links = f'<li class="pied-contact pied-contact--bureau">{contact}</li>' + "".join(f"<li>{anchor(label, href, current=href == route)}</li>" for label, href in FOOTER if href.startswith('/fr/legal/') or href in ('/fr/protection-des-enfants', '/fr/accessibilite'))
+    footer_links = f'<li class="pied-contact pied-contact--bureau">{contact}</li>' + "".join(f"<li>{anchor(label, href, current=href == route)}</li>" for label, href in FOOTER if href.startswith('/fr/legal/') or href in ('/fr/protection-des-enfants', '/fr/accessibilite')) + f'<li>{anchor(verifier_mod.LIBELLE, verifier_mod.ROUTE)}</li>'
     discovery_links = "".join(f"<li>{anchor(label, href, current=href == route)}</li>" for label, href in (*NAV[:4], ('Comment ça marche', '/fr/comment-ca-marche'), ('L’académie', '/fr/academie'), ('Avis', '/fr/avis'), ('Aide', '/fr/aide'), ('Recrutement', '/fr/recrutement')))
     # Directeur, 23/10/2026 : les quatre adresses quittent le pied de page ; elles restent sur la page Contact (et les
     # mentions legales), que ce lien rend accessible depuis chaque page : dans « Decouvrir » sous 1100 px, en tete des
@@ -1737,7 +1765,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
   <link rel="canonical" href="{esc(canonical)}">
   {meta_partage}
   <script>document.documentElement.classList.add('js');setTimeout(function(){{if(!window.__mv)document.documentElement.classList.remove('js')}},2500)</script>
-  <script>{SCRIPT_REF}</script>
+  <script>{SCRIPT_REF}</script>{script_passage()}
   <link rel="preload" href="{ASSETS}/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{ASSETS}/site.css">
   <script src="{ASSETS}/motion.js" defer></script>
@@ -1962,6 +1990,10 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
     )
     (output / "fr" / "courriels").mkdir(parents=True, exist_ok=True)
     (output / "fr" / "courriels" / "desinscription.html").write_text(page_desinscription(direction), encoding="utf-8")
+    for langue in disponibles:
+        (output / langue).mkdir(parents=True, exist_ok=True)
+        (output / langue / "verifier.html").write_text(
+            verifier_mod.page(langue, disponibles, verifier_mod.source_verification(_AVIS_SOURCE["v"]), ASSETS), encoding="utf-8")
     multi = len(disponibles) > 1
     if multi:
         (output / "langue.html").write_text(page_choix_langue(disponibles, pages_par_langue, origin, allow_indexing, direction), encoding="utf-8")
@@ -1978,6 +2010,7 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
         for langue in disponibles for route in sorted(pages_par_langue[langue])
     ] + [{"source": f"/{langue}/", "destination": f"/{langue}/index.html"} for langue in disponibles] + [
          {"source": ROUTE_DESINSCRIPTION, "destination": "/fr/courriels/desinscription.html"},
+         *({"source": f"/{langue}/verifier", "destination": verifier_mod.adresse(langue)} for langue in disponibles),
          *([{"source": ROUTE_CHOIX_LANGUE, "destination": "/langue.html"},
             ] if multi else []), fallback]
     config["redirects"] = aiguillage_domaine(tuple(disponibles))
@@ -2006,7 +2039,7 @@ SCRIPT_CHOIX_LANGUE = (
     "(function(){var d=document.documentElement;d.classList.add('auto');"
     "try{var L=%s,l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'fr'],c='fr';"
     "for(var i=0;i<l.length;i++){var k=String(l[i]).toLowerCase().split('-')[0];if(L.indexOf(k)>-1){c=k;break}}"
-    "location.replace('/'+c+'/')}catch(e){}"
+    "location.replace('/'+c+'/'+location.search)}catch(e){}"
     "setTimeout(function(){d.classList.remove('auto')},2500)})();")
 
 
@@ -2132,6 +2165,13 @@ def aiguillage_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
                           {"source": f"/{l}/:path(.*)", "has": site, "destination": "/fr/:path", "permanent": False}]
     return [
         {"source": "/:path(.*)", "has": _hote(DOMAINE_WWW), "destination": ORIGINE_SITE + "/:path", "permanent": True},
+        # LIENS-PROMOTION : l'adresse courte d'un lien (/l/whatsapp-groupes, /l/mosquee-lyon/ar/tarifs) mene a une page du
+        # site, jamais ailleurs, avec sa source.
+        {"source": "/l/:ref([a-z0-9-]+)", "has": site, "destination": "/fr/?ref=:ref", "permanent": False},
+        *({"source": f"/l/:ref([a-z0-9-]+)/{l}", "has": site, "destination": f"/{l}/?ref=:ref", "permanent": False}
+          for l in en_ligne),
+        *({"source": f"/l/:ref([a-z0-9-]+)/{l}/:page([a-z0-9-]+)", "has": site, "destination": f"/{l}/:page?ref=:ref",
+           "permanent": False} for l in en_ligne),
         # La racine du domaine : la page de choix de langue des que deux langues sont en ligne, sinon l'accueil francais.
         # Une redirection et non une reecriture : sur Vercel, le fichier index.html de l'application (a la racine de
         # build/web) passe avant toute reecriture ; seule une redirection est lue avant les fichiers.

@@ -1,10 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/appairage/profils_locaux.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
+
+/// Attente maximale de la memoire de l'appareil avant de montrer la feuille.
+const Duration _attenteProfils = Duration(seconds: 2);
+
+/// L'entree de l'eleve depuis une page sans session (connexion, accueil du
+/// questionnaire).
+///
+/// Un appareil qui connait deja des profils les montre tout de suite : la
+/// feuille, qui explique ou trouver un code, ne concerne que l'appareil neuf.
+/// Une memoire muette ne retient pas le bouton : la feuille s'ouvre.
+Future<void> entrerParAppareilEleve(BuildContext context, WidgetRef ref) async {
+  bool connus;
+  try {
+    connus =
+        (await ref
+                .read(profilsLocauxProvider)
+                .lister()
+                .timeout(_attenteProfils))
+            .isNotEmpty;
+  } on Object {
+    connus = false;
+  }
+  if (!context.mounted) return;
+  if (!connus) {
+    final bool saisir = await ouvrirFeuilleAppareilEleve(context);
+    if (!saisir || !context.mounted) return;
+  }
+  GoRouter.of(context).go(Routes.connexionEleve);
+}
 
 /// La feuille qui explique l'appairage d'un appareil d'eleve, depuis `TUT-00`.
 ///
@@ -66,6 +99,15 @@ class _CorpsFeuilleAppareilEleve extends StatelessWidget {
       children: <Widget>[
         Text(
           t.connexion.feuilleAppareil.pourQui,
+          style: palette.surfaceRaised.applyTo(
+            textes.bodyMedium ?? const TextStyle(),
+          ),
+        ),
+        Ecart.vMd,
+        // L'adulte qui apprend lui-meme se reconnait dans « l'appareil d'un
+        // eleve » et cherche un code que personne ne peut lui donner.
+        Text(
+          t.connexion.feuilleAppareil.adulte,
           style: palette.surfaceRaised.applyTo(
             textes.bodyMedium ?? const TextStyle(),
           ),

@@ -28,6 +28,7 @@ import '../../core/widgets/entete_page.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/zone_saisie.dart' show ZoneSaisie;
+import '../connexion/ordre_entree.dart' show adresseConnexionDemandee;
 
 /// Le titre et la phrase d'un refus, dits simplement, jamais le texte brut du
 /// serveur (DB-APP-06). Partages par la saisie et le scanner.
@@ -245,8 +246,9 @@ class _SaisieCodePageState extends ConsumerState<SaisieCodePage> {
     } on Object {
       depuis = null;
     }
-    GoRouter.of(context)
-        .go(depuis == 'profils' ? Routes.connexionEleve : Routes.connexion);
+    GoRouter.of(context).go(
+      depuis == 'profils' ? Routes.connexionEleve : adresseConnexionDemandee,
+    );
   }
 
   @override

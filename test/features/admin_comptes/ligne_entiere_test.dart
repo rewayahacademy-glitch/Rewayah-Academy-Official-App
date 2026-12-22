@@ -181,8 +181,10 @@ void main() {
     expect(ouverts, <String>['/admin/personnes/candidatures/CAND-00042']);
   });
 
-  testWidgets('la ligne d\'un membre de la direction, sans geste : l\'apercu '
-      'dit ses informations, sans bouton', (WidgetTester tester) async {
+  testWidgets('la ligne d\'un membre de la direction : l\'apercu dit ses '
+      'informations ; sa carte de membre est son seul geste', (
+    WidgetTester tester,
+  ) async {
     await _monter(
       tester,
       vue: 'direction',
@@ -192,6 +194,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(cleApercuCompte), findsOneWidget);
-    expect(find.byKey(cleGesteApercuCompte(0)), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(cleGesteApercuCompte(0)),
+        matching: find.text(t.carteMembre.lignePersonne),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(cleGesteApercuCompte(1)), findsNothing);
   });
 }

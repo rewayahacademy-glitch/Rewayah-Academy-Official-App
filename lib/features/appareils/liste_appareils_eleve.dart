@@ -44,6 +44,13 @@ List<EleveDuFoyer> elevesConnectables(List<EleveDuFoyer> eleves, String? moi) =>
         if (moi == null || e.id != moi) e,
     ];
 
+/// Le profil d'eleve de la personne connectee [moi], quand elle suit elle-meme
+/// des cours ; `null` sinon.
+EleveDuFoyer? monProfilEleve(List<EleveDuFoyer> eleves, String? moi) =>
+    moi == null
+    ? null
+    : eleves.where((EleveDuFoyer e) => e.id == moi).firstOrNull;
+
 /// Relit les deux sources de [donneesAppareilsFoyerProvider].
 void relireAppareilsFoyer(WidgetRef ref) {
   ref

@@ -39,6 +39,7 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
+import '../carte_membre/ligne_carte_membre.dart';
 import '../compte/compte_page.dart';
 import '../compte/mes_donnees_page.dart' show RubriqueMesDonnees;
 import '../foyer/photo_eleve.dart' show PhotoEleve;
@@ -74,6 +75,7 @@ class MonEspaceAccessibilite extends StatefulWidget {
     this.personneId,
     this.estHorsLigne,
     this.onMesDonnees,
+    this.onCarteMembre,
     this.onDeconnecter,
     super.key,
   });
@@ -92,6 +94,10 @@ class MonEspaceAccessibilite extends StatefulWidget {
   /// Ouvre « Mes donnees », comme le Compte ; nul : la rubrique n'est pas
   /// montree. La rubrique suit sa propre capacite (`mesDonneesDisponibles`).
   final VoidCallback? onMesDonnees;
+
+  /// Ouvre la carte de membre ; nul : la rubrique n'est pas montree. Elle suit
+  /// aussi ce que rend le serveur : un enfant voit la sienne.
+  final VoidCallback? onCarteMembre;
 
   /// Dit si le reseau est absent au moment d'envoyer ; nul : jamais.
   final bool Function()? estHorsLigne;
@@ -251,6 +257,8 @@ class _MonEspaceAccessibiliteEtat extends State<MonEspaceAccessibilite> {
               ),
             ],
           ),
+          if (widget.onCarteMembre case final VoidCallback ouvrir)
+            RubriqueCarteMembre(onOuvrir: ouvrir),
           // Le Compte montre « Mes donnees » au mineur (selon sa capacite) :
           // « Mon espace » le garde (garde-cap, 08/11/2026).
           if (widget.onMesDonnees case final VoidCallback ouvrir)
@@ -333,6 +341,7 @@ class MonEspaceAccessibiliteBranche extends ConsumerWidget {
       portDemande: port,
       estHorsLigne: () => ref.read(horsLigneProvider).value ?? false,
       onMesDonnees: () => GoRouter.of(context).push(Routes.compteMesDonnees),
+      onCarteMembre: () => GoRouter.of(context).push(Routes.compteCarte),
       onDeconnecter: () => unawaited(seDeconnecter(context, ref)),
     );
   }
