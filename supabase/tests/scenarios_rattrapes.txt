@@ -247,3 +247,5 @@ scenarios_documents_attestes.sql
 isole scenarios_application_se_surveille.sql
 # Le Studio des personnes invitées (22/12) : confier, à faire, laisser, retour, ressources, portes.
 scenarios_studio.sql
+# Contrats : mise en vigueur, lecture, signature, exemplaire, papiers pour les démarches ; compte toute la base.
+isole scenarios_contrats.sql
