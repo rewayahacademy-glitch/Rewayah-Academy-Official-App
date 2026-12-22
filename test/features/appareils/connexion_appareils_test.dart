@@ -253,6 +253,28 @@ void main() {
       expect(adresse.queryParameters['retour'], Routes.tuteurFoyer);
     });
 
+    testWidgets('sans plus aucun eleve connu, l appareil redevient ordinaire : '
+        'une seule fois la saisie du code, puis la connexion', (
+      WidgetTester tester,
+    ) async {
+      ecrireMemoireAppareil('rewayah.entree.appareil_eleve', '1');
+      ecrireMemoireAppareil(clefCompteConnu, '1');
+      final SourcePilotee source = SourcePilotee(
+        const SessionState.deconnecte(),
+      );
+      addTearDown(source.fermer);
+      final GoRouter routeur = await _monter(
+        tester,
+        null,
+        source: source,
+        surcharges: _appareil(),
+      );
+      expect(_chemin(routeur), Routes.connexionEleveCode);
+      routeur.go(Routes.racine);
+      await stabiliser(tester);
+      expect(_chemin(routeur), Routes.connexion);
+    });
+
     testWidgets('un adulte qui ouvre ensuite sa session reprend la connexion '
         'ordinaire', (WidgetTester tester) async {
       ecrireMemoireAppareil('rewayah.entree.appareil_eleve', '1');

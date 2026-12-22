@@ -123,11 +123,12 @@ Future<void> _taper(WidgetTester tester, Finder cible) async {
   await stabiliser(tester);
 }
 
-/// Connexion -> feuille -> « Saisir le code » : l'appareil connait des
-/// profils, le choix s'affiche.
+/// Connexion -> « l'appareil d'un eleve » : l'appareil connait des profils, le
+/// choix s'affiche tout de suite, sans la feuille qui explique ou trouver un
+/// code (LOT APPAREILS, 22/12/2026).
 Future<void> _versChoix(WidgetTester tester) async {
   await _taper(tester, find.text(t.connexion.appareilEleve));
-  await _taper(tester, find.text(t.connexion.feuilleAppareil.saisir));
+  expect(find.text(t.connexion.feuilleAppareil.saisir), findsNothing);
 }
 
 Future<void> _composer(WidgetTester tester, String code) async {
@@ -227,48 +228,47 @@ void main() {
   });
 
   group('Eleve : appareil partage (vrai routeur, gestes)', () {
-    testWidgets(
-      'connexion -> feuille -> choix du profil -> code faux dit -> bon code '
-      '-> connexion ouverte par le jeton du profil',
-      (WidgetTester tester) async {
-        final _Eleve m = await _monterAppareil(tester);
-        await _versChoix(tester);
+    testWidgets('connexion -> choix du profil -> code faux dit -> bon code '
+        '-> connexion ouverte par le jeton du profil', (
+      WidgetTester tester,
+    ) async {
+      final _Eleve m = await _monterAppareil(tester);
+      await _versChoix(tester);
 
-        expect(m.lieu, Routes.connexionEleve);
-        expect(find.text(t.eleveConnexion.choisirProfil), findsOneWidget);
-        // Profils par prenom : Amina avant Yusuf.
-        expect(
-          tester.getTopLeft(find.byKey(EleveConnexionPage.carteKey('e1'))).dy,
-          lessThanOrEqualTo(
-            tester.getTopLeft(find.byKey(EleveConnexionPage.carteKey('e2'))).dy,
-          ),
-        );
-        expect(
-          tester.getTopLeft(find.byKey(EleveConnexionPage.carteKey('e1'))).dx,
-          lessThan(
-            tester.getTopLeft(find.byKey(EleveConnexionPage.carteKey('e2'))).dx,
-          ),
-          reason: 'deux colonnes',
-        );
+      expect(m.lieu, Routes.connexionEleve);
+      expect(find.text(t.eleveConnexion.choisirProfil), findsOneWidget);
+      // Profils par prenom : Amina avant Yusuf.
+      expect(
+        tester.getTopLeft(find.byKey(EleveConnexionPage.carteKey('e1'))).dy,
+        lessThanOrEqualTo(
+          tester.getTopLeft(find.byKey(EleveConnexionPage.carteKey('e2'))).dy,
+        ),
+      );
+      expect(
+        tester.getTopLeft(find.byKey(EleveConnexionPage.carteKey('e1'))).dx,
+        lessThan(
+          tester.getTopLeft(find.byKey(EleveConnexionPage.carteKey('e2'))).dx,
+        ),
+        reason: 'deux colonnes',
+      );
 
-        await _taper(tester, find.byKey(EleveConnexionPage.carteKey('e1')));
-        expect(
-          find.text(t.eleveConnexion.pin.bonjour(prenom: 'Amina')),
-          findsOneWidget,
-        );
-        expect(find.byType(PinPad), findsOneWidget);
+      await _taper(tester, find.byKey(EleveConnexionPage.carteKey('e1')));
+      expect(
+        find.text(t.eleveConnexion.pin.bonjour(prenom: 'Amina')),
+        findsOneWidget,
+      );
+      expect(find.byType(PinPad), findsOneWidget);
 
-        await _composer(tester, '0000');
-        expect(find.text(t.pin.erreur), findsOneWidget);
-        expect(m.service.jetonsOuverts, isEmpty);
+      await _composer(tester, '0000');
+      expect(find.text(t.pin.erreur), findsOneWidget);
+      expect(m.service.jetonsOuverts, isEmpty);
 
-        await _composer(tester, _codeAmina);
-        expect(m.service.jetonsOuverts, <String>['jeton-e1']);
-        expect(find.text(t.eleveConnexion.pin.ouverture), findsOneWidget);
-        expect(find.byType(PinPad), findsNothing, reason: 'pave fige');
-        expect(tester.takeException(), isNull);
-      },
-    );
+      await _composer(tester, _codeAmina);
+      expect(m.service.jetonsOuverts, <String>['jeton-e1']);
+      expect(find.text(t.eleveConnexion.pin.ouverture), findsOneWidget);
+      expect(find.byType(PinPad), findsNothing, reason: 'pave fige');
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets(
       'deuxieme eleve : Ajouter un profil -> saisie (retour au choix) -> code '
@@ -567,7 +567,7 @@ void main() {
       await _taper(tester, find.byKey(EleveConnexionPage.changerProfilKey));
       expect(find.text(t.eleveConnexion.choisirProfil), findsOneWidget);
       await _taper(tester, find.byKey(EleveConnexionPage.tuteurKey));
-      expect(m.lieu, Routes.connexion);
+      expect(Uri.parse(m.lieu).path, Routes.connexion);
     });
 
     testWidgets('texte a 200 % : les cartes passent en pile', (

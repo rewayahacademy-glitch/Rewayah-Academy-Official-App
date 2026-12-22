@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/appairage/profils_locaux.dart';
 import 'package:rewayah_academy/core/auth/service_auth.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -28,7 +29,10 @@ Future<FauxServiceAuth> _monter(
   await tester.pumpWidget(
     hote(
       ConnexionPage(mode: mode),
-      surcharges: <Override>[serviceAuthProvider.overrideWithValue(auth)],
+      surcharges: <Override>[
+        serviceAuthProvider.overrideWithValue(auth),
+        profilsLocauxProvider.overrideWithValue(FauxProfilsLocaux()),
+      ],
     ),
   );
   return auth;

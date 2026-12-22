@@ -67,6 +67,11 @@ bool appareilDEleveIci() => lireMemoireAppareil(clefAppareilEleve) != null;
 /// Pose [clefAppareilEleve] : un profil d'eleve vient d'etre connecte ici.
 void retenirAppareilDEleve() => ecrireMemoireAppareil(clefAppareilEleve, '1');
 
+/// Oublie [clefAppareilEleve] : plus aucun eleve n'est connu ici (tous retires
+/// par le tuteur, memoire du navigateur effacee). L'appareil s'ouvre de nouveau
+/// sur la connexion, jamais sur la saisie d'un code que personne n'attend.
+void oublierAppareilDEleve() => effacerMemoireAppareil(clefAppareilEleve);
+
 /// Vrai quand l'adulte a demande son espace d'eleve sur cet appareil.
 bool espaceEleveDemandeIci() => lireMemoireAppareil(clefEspaceEleveIci) != null;
 
@@ -186,7 +191,7 @@ void retenirCompteSiSession(Ref ref, SessionState session) {
     if (session.role == AppRole.student) {
       retenirAppareilDEleve();
     } else {
-      effacerMemoireAppareil(clefAppareilEleve);
+      oublierAppareilDEleve();
     }
   }
 }

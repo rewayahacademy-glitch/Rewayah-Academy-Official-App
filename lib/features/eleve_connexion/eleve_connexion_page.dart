@@ -29,7 +29,10 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pin_pad.dart';
 import '../../core/widgets/pressable.dart';
 import '../connexion/ordre_entree.dart'
-    show adresseConnexionDemandee, parametreModeConnexion;
+    show
+        adresseConnexionDemandee,
+        oublierAppareilDEleve,
+        parametreModeConnexion;
 import 'saisie_code_page.dart';
 
 /// Les moments successifs de `ELV-01`.
@@ -208,6 +211,7 @@ class _EleveConnexionPageState extends ConsumerState<EleveConnexionPage> {
           : MomentConnexionEleve.choixProfil;
     });
     if (profils.isEmpty) {
+      oublierAppareilDEleve();
       _versSaisie();
     }
   }
@@ -451,6 +455,7 @@ class _EleveConnexionPageState extends ConsumerState<EleveConnexionPage> {
       return;
     }
     _profils = _profils.where((ProfilLocal p) => p.id != profil.id).toList();
+    if (_profils.isEmpty) oublierAppareilDEleve();
     _versChoix(message: message);
   }
 
