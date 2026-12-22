@@ -1024,7 +1024,18 @@ declare
     -- private.pays_iso_3166, ville dans villes_ref. N'ecrit que le lieu de l'appelant (par enregistrer_ma_ville si la
     -- ville change, puis les trois colonnes pays_confirme_*) et une ligne de journal (log_sensitive_access). Aucun
     -- effacement. Relue par l'agent du lot le 18/12/2026.
-    'confirmer_ma_ville(bigint,text)'
+    'confirmer_ma_ville(bigint,text)',
+    -- DOCUMENTS-VERIFIABLES (20261222300000) : la carte de membre. Garde positive par private.documents_droit, qui
+    -- exige app_account_valid() : soi-meme (jamais un mineur), le tuteur pour un enfant mineur de son foyer (foyer lu
+    -- dans le jeton), ou la direction par private.a_capacite. emettre_carte_membre lit tous les faits au serveur ;
+    -- n'ecrit que public.documents_emis (une ligne neuve, la precedente marquee remplacee), son compteur horaire et
+    -- une ligne de journal. annuler_document : la meme garde ; un code inconnu et le document d'un autre repondent
+    -- pareil. Aucun effacement.
+    'emettre_carte_membre(uuid,text,text,boolean,boolean)',
+    'annuler_document(text,text)',
+    -- Ouverte aussi a anon (voir v_anon_ok). Volatile parce qu'elle compte les essais (private.plafond_horaire) ;
+    -- n'ecrit rien d'autre.
+    'verifier_document(text)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
@@ -1033,7 +1044,10 @@ declare
     -- INSCRIPTION-MESURE : la personne qui ouvre l'inscription n'a pas encore de compte ; sans cette porte, tout ce
     -- qui precede le compte reste invisible (audit A1, P2-F). Aucun texte libre ne peut passer (etape de liste
     -- blanche, uuid, booleen, langue a trois valeurs), plafonnee par visite et au total, aucune lecture ouverte.
-    'inscription_etape_noter(text,uuid,boolean,text)'];
+    'inscription_etape_noter(text,uuid,boolean,text)',
+    -- DOCUMENTS-VERIFIABLES : on verifie un papier sans avoir de compte. Un code de 60 bits, un plafond par visiteur et
+    -- au total, un contenu minimal (prenom et initiale), aucun texte libre rendu.
+    'verifier_document(text)'];
   v_hors_liste text;
   v_anon text;
 begin
