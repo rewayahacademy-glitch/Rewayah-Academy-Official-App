@@ -125,6 +125,9 @@ final FutureProviderFamily<String?, String> photoPersonneProvider =
       final String? cle = source?.cle;
       if (source == null || cle == null) return null;
       final String url = await port.urlSignee(source.seau, cle);
+      // Lue une seule fois, sans ecran qui l'ecoute (un papier a imprimer), la
+      // photo est deja liberee ici : son adresse sert quand meme.
+      if (!ref.mounted) return url;
       // PHOTOS-2b : la relecture n'est armee que pour une URL qui expire ;
       // sans photo, rien ne se perime (et aucune minuterie ne reste en
       // attente). Une photo posee ensuite invalide ce fournisseur.
