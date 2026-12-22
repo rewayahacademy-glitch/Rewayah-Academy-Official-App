@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../domain/enums.dart';
 import '../seance_annulee/motif_annulation.dart';
 import '../session/session_controleur.dart';
+import 'fenetre_seances.dart';
 
 /// Une case de la grille hebdomadaire.
 ///
@@ -297,7 +298,9 @@ abstract interface class ServicePlanning {
   /// Retire une case. Une case se pose ou se retire, elle ne se deplace pas.
   Future<void> retirer({required String profilId, required Creneau creneau});
 
-  /// Les seances de l'appelant, quel que soit son role.
+  /// Les seances de l'appelant, quel que soit son role : le passe recent et
+  /// tout le futur ([debutFenetreSeances]). L'historique se lit par pages,
+  /// dans `ServiceSuivi`.
   ///
   /// [eleveId] : quand il est donne, la requete porte `student_id = eleveId`
   /// (L2-04). `null` garde la lecture de tout le foyer (tuteur, accueil famille),
@@ -359,11 +362,24 @@ class ServicePlanningSupabase implements ServicePlanning {
   Future<List<Seance>> seances({String? eleveId}) async {
     // Lecture de tout le foyer quand [eleveId] est nul (tuteur, accueil famille,
     // borne serveur L1-04). Un eleve passe son propre profil (L2-04).
-    var requete = _client.from('mes_seances_v').select();
-    if (eleveId != null) {
-      requete = requete.eq('student_id', eleveId);
-    }
-    final List<Map<String, dynamic>> lignes = await requete.order('started_at');
+    final String depuis = debutFenetreSeances(DateTime.now()).toIso8601String();
+    final List<Map<String, dynamic>> lignes = await lireParPages((
+      int de,
+      int a,
+    ) {
+      var requete = _client
+          .from('mes_seances_v')
+          .select()
+          .gte('started_at', depuis);
+      if (eleveId != null) {
+        requete = requete.eq('student_id', eleveId);
+      }
+      return requete
+          .order('started_at', ascending: true)
+          .order('session_id', ascending: true)
+          .order('student_id', ascending: true)
+          .range(de, a);
+    });
     return lignes.map(Seance.lire).nonNulls.toList();
   }
 }

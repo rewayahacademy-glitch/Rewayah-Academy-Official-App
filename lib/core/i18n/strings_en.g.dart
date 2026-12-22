@@ -1498,6 +1498,7 @@ class _Traductions$historique$en extends Traductions$historique$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get suite => 'Show more';
 	@override String get titre => 'History';
 	@override String get detailSeance => 'Session details';
 	@override late final _Traductions$historique$segments$en segments = _Traductions$historique$segments$en._(_root);
@@ -9307,7 +9308,6 @@ class _Traductions$historique$seances$en extends Traductions$historique$seances$
 	@override String get videPhraseFoyer => 'The past sessions of the student profiles will appear here.';
 	@override String get filtreVideTitre => 'No session matches';
 	@override String get filtreVidePhrase => 'Change the filters to find the other sessions.';
-	@override String tronquee({required Object nombre}) => 'The ${nombre} most recent sessions are shown.';
 	@override String ouvrir({required Object date, required Object classe, required Object etat}) => 'Session of ${date}, ${classe}, ${etat}';
 	@override String etatAvecMotif({required Object etat, required Object motif}) => '${etat}: ${motif}';
 }
@@ -46642,6 +46642,7 @@ extension on TraductionsEn {
 			'compte.bureauHorsMissions' => 'Here is the first page of your missions. The management can entrust you with others.',
 			'compte.bureauRestreintTitre' => 'This page is not within your rights',
 			'compte.bureauRestreint' => 'Here is the first page you can open. The management can give you other rights.',
+			'historique.suite' => 'Show more',
 			'historique.titre' => 'History',
 			'historique.detailSeance' => 'Session details',
 			'historique.segments.seances' => 'Sessions',
@@ -46699,7 +46700,6 @@ extension on TraductionsEn {
 			'historique.seances.videPhraseFoyer' => 'The past sessions of the student profiles will appear here.',
 			'historique.seances.filtreVideTitre' => 'No session matches',
 			'historique.seances.filtreVidePhrase' => 'Change the filters to find the other sessions.',
-			'historique.seances.tronquee' => ({required Object nombre}) => 'The ${nombre} most recent sessions are shown.',
 			'historique.seances.ouvrir' => ({required Object date, required Object classe, required Object etat}) => 'Session of ${date}, ${classe}, ${etat}',
 			'historique.seances.etatAvecMotif' => ({required Object etat, required Object motif}) => '${etat}: ${motif}',
 			'historique.observations.indisponibleTitre' => 'Observation history unavailable',

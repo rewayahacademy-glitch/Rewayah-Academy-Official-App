@@ -10638,6 +10638,7 @@
     "bureauRestreint": "Voici la première page que vous pouvez ouvrir. La direction peut vous donner d'autres droits."
   },
   "historique": {
+    "suite": "Afficher la suite",
     "titre": "Historique",
     "detailSeance": "Détail de la séance",
     "segments": {
@@ -10713,7 +10714,6 @@
       "videPhraseFoyer": "Les séances passées des profils élèves s'afficheront ici.",
       "filtreVideTitre": "Aucune séance ne correspond",
       "filtreVidePhrase": "Changez les filtres pour retrouver les autres séances.",
-      "tronquee": "Les {nombre} séances les plus récentes sont affichées.",
       "ouvrir": "Séance du {date}, {classe}, {etat}",
       "etatAvecMotif": "{etat}\u00a0: {motif}"
     },

@@ -2955,6 +2955,9 @@ class Traductions$historique$fr {
 
 	// Translations
 
+	/// fr: 'Afficher la suite'
+	String get suite => 'Afficher la suite';
+
 	/// fr: 'Historique'
 	String get titre => 'Historique';
 
@@ -19387,9 +19390,6 @@ class Traductions$historique$seances$fr {
 
 	/// fr: 'Changez les filtres pour retrouver les autres séances.'
 	String get filtreVidePhrase => 'Changez les filtres pour retrouver les autres séances.';
-
-	/// fr: 'Les {nombre} séances les plus récentes sont affichées.'
-	String tronquee({required Object nombre}) => 'Les ${nombre} séances les plus récentes sont affichées.';
 
 	/// fr: 'Séance du {date}, {classe}, {etat}'
 	String ouvrir({required Object date, required Object classe, required Object etat}) => 'Séance du ${date}, ${classe}, ${etat}';
@@ -83906,6 +83906,7 @@ extension on Traductions {
 			'compte.bureauHorsMissions' => 'Voici la première page de vos missions. La direction peut vous en confier d\'autres.',
 			'compte.bureauRestreintTitre' => 'Cette page n\'est pas dans vos droits',
 			'compte.bureauRestreint' => 'Voici la première page que vous pouvez ouvrir. La direction peut vous donner d\'autres droits.',
+			'historique.suite' => 'Afficher la suite',
 			'historique.titre' => 'Historique',
 			'historique.detailSeance' => 'Détail de la séance',
 			'historique.segments.seances' => 'Séances',
@@ -83963,7 +83964,6 @@ extension on Traductions {
 			'historique.seances.videPhraseFoyer' => 'Les séances passées des profils élèves s\'afficheront ici.',
 			'historique.seances.filtreVideTitre' => 'Aucune séance ne correspond',
 			'historique.seances.filtreVidePhrase' => 'Changez les filtres pour retrouver les autres séances.',
-			'historique.seances.tronquee' => ({required Object nombre}) => 'Les ${nombre} séances les plus récentes sont affichées.',
 			'historique.seances.ouvrir' => ({required Object date, required Object classe, required Object etat}) => 'Séance du ${date}, ${classe}, ${etat}',
 			'historique.seances.etatAvecMotif' => ({required Object etat, required Object motif}) => '${etat} : ${motif}',
 			'historique.observations.indisponibleTitre' => 'Historique des observations indisponible',

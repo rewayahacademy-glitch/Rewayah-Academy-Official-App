@@ -10641,6 +10641,7 @@
     "bureauRestreint": "Here is the first page you can open. The management can give you other rights."
   },
   "historique": {
+    "suite": "Show more",
     "titre": "History",
     "detailSeance": "Session details",
     "segments": {
@@ -10716,7 +10717,6 @@
       "videPhraseFoyer": "The past sessions of the student profiles will appear here.",
       "filtreVideTitre": "No session matches",
       "filtreVidePhrase": "Change the filters to find the other sessions.",
-      "tronquee": "The {nombre} most recent sessions are shown.",
       "ouvrir": "Session of {date}, {classe}, {etat}",
       "etatAvecMotif": "{etat}: {motif}"
     },

@@ -233,6 +233,7 @@
     }
   },
   "historique": {
+    "suite": "عرض المزيد",
     "moisCourts": [
       "يناير",
       "فبراير",
@@ -332,7 +333,6 @@
       "videPhraseFoyer": "ستظهر هنا الحصص الماضية لملفات الطلاب.",
       "filtreVideTitre": "لا حصة مطابقة",
       "filtreVidePhrase": "غيّر عوامل التصفية لتجد الحصص الأخرى.",
-      "tronquee": "تُعرض أحدث ⁨{nombre}⁩ حصة.",
       "ouvrir": "حصة ⁨{date}⁩، ⁨{classe}⁩، ⁨{etat}⁩",
       "etatAvecMotif": "⁨{etat}⁩: ⁨{motif}⁩"
     },

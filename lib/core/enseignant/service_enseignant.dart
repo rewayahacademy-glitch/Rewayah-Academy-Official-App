@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../observabilite/journal_dev.dart';
 import '../planning/cours_du_moment.dart';
+import '../planning/fenetre_seances.dart';
 import 'modeles_enseignant.dart';
 
 /// Ce que le role Enseignant lit et ecrit.
@@ -21,7 +22,9 @@ import 'modeles_enseignant.dart';
 /// **groupees par seance**, lire ses propres groupes, et rendre un cahier de
 /// transmission.
 abstract interface class ServiceEnseignant {
-  /// Les seances de l'enseignant, une entree par seance.
+  /// Les seances de l'enseignant, une entree par seance : le passe recent et
+  /// tout le futur ([debutFenetreSeances]). Un cahier ou un point plus ancien
+  /// se lit dans [cahiersEnRetard] et « A terminer », jamais ici.
   ///
   /// Distinct de `ServicePlanning.seances()`, qui passe par `mes_seances_v` et
   /// rend une ligne par eleve : pour un cours de groupe, la meme seance y
@@ -70,10 +73,16 @@ class ServiceEnseignantSupabase implements ServiceEnseignant {
 
   @override
   Future<List<SeanceEnseignant>> seances() async {
-    final List<Map<String, dynamic>> lignes = await _client
-        .from('mes_seances_enseignant_v')
-        .select()
-        .order('started_at');
+    final String depuis = debutFenetreSeances(DateTime.now()).toIso8601String();
+    final List<Map<String, dynamic>> lignes = await lireParPages(
+      (int de, int a) => _client
+          .from('mes_seances_enseignant_v')
+          .select()
+          .gte('started_at', depuis)
+          .order('started_at', ascending: true)
+          .order('session_id', ascending: true)
+          .range(de, a),
+    );
     return avecCoursSansSeance(
       lignes.map(SeanceEnseignant.depuisJson).toList(growable: false),
       await lireCoursDuMoment(_client),

@@ -211,6 +211,7 @@ class _Traductions$historique$ar extends Traductions$historique$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get suite => 'عرض المزيد';
 	@override List<String> get moisCourts => [
 		'يناير',
 		'فبراير',
@@ -3801,7 +3802,6 @@ class _Traductions$historique$seances$ar extends Traductions$historique$seances$
 	@override String get videPhraseFoyer => 'ستظهر هنا الحصص الماضية لملفات الطلاب.';
 	@override String get filtreVideTitre => 'لا حصة مطابقة';
 	@override String get filtreVidePhrase => 'غيّر عوامل التصفية لتجد الحصص الأخرى.';
-	@override String tronquee({required Object nombre}) => 'تُعرض أحدث ⁨${nombre}⁩ حصة.';
 	@override String ouvrir({required Object date, required Object classe, required Object etat}) => 'حصة ⁨${date}⁩، ⁨${classe}⁩، ⁨${etat}⁩';
 	@override String etatAvecMotif({required Object etat, required Object motif}) => '⁨${etat}⁩: ⁨${motif}⁩';
 }
@@ -39447,6 +39447,7 @@ extension on TraductionsAr {
 			'notifications.types.annonceInterne' => 'إعلان داخلي',
 			'notifications.types.evenementContextuel' => 'حدث',
 			'notifications.types.autre' => 'إشعار',
+			'historique.suite' => 'عرض المزيد',
 			'historique.moisCourts.0' => 'يناير',
 			'historique.moisCourts.1' => 'فبراير',
 			'historique.moisCourts.2' => 'مارس',
@@ -39522,7 +39523,6 @@ extension on TraductionsAr {
 			'historique.seances.videPhraseFoyer' => 'ستظهر هنا الحصص الماضية لملفات الطلاب.',
 			'historique.seances.filtreVideTitre' => 'لا حصة مطابقة',
 			'historique.seances.filtreVidePhrase' => 'غيّر عوامل التصفية لتجد الحصص الأخرى.',
-			'historique.seances.tronquee' => ({required Object nombre}) => 'تُعرض أحدث ⁨${nombre}⁩ حصة.',
 			'historique.seances.ouvrir' => ({required Object date, required Object classe, required Object etat}) => 'حصة ⁨${date}⁩، ⁨${classe}⁩، ⁨${etat}⁩',
 			'historique.seances.etatAvecMotif' => ({required Object etat, required Object motif}) => '⁨${etat}⁩: ⁨${motif}⁩',
 			'historique.observations.indisponibleTitre' => 'سجل المتابعات غير متاح',
