@@ -25,8 +25,6 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/appairage/profils_locaux.dart';
 import 'package:rewayah_academy/core/cache/db/app_database.dart';
 import 'package:rewayah_academy/core/communications/capacites_communication.dart';
-import 'package:rewayah_academy/core/communications/port_brouillons.dart';
-import 'package:rewayah_academy/core/communications/port_elements_enregistres.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -38,14 +36,10 @@ import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
-import 'package:rewayah_academy/features/com_studio/port_activite_studio.dart';
-import 'package:rewayah_academy/features/com_studio/port_studio.dart';
-import 'package:rewayah_academy/features/com_studio/studio_page.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../router/support_routeur.dart' hide stabiliser;
 import '../../support/demo/communications/com_messages_demo.dart';
-import '../../support/demo/communications/com_studio_demo.dart';
 import '../../support/demo/communications/com_vocal_demo.dart';
 import '../../support/demo/communications/demo_communications_page.dart';
 import '../../support/demo/mode_demonstration.dart';
@@ -80,28 +74,6 @@ List<Override> _messages(RoleDemoCommunications role) => <Override>[
   portCapacitesCommunicationsProvider.overrideWithValue(
     const CapacitesCommunicationsFixes(<CapaciteCommunication>{
       CapaciteCommunication.ecrireDansFil,
-      CapaciteCommunication.envoyerVocal,
-    }),
-  ),
-  ...surchargesVocalDemo(),
-];
-
-List<Override> _studio() => <Override>[
-  portStudioProvider.overrideWithValue(StudioDemo(maintenant: _maintenant)),
-  portActiviteStudioProvider.overrideWithValue(
-    ActiviteStudioDemo(maintenant: _maintenant),
-  ),
-  portBrouillonsProvider.overrideWithValue(
-    brouillonsStudioDemo(
-      SituationDemoStudio.normale,
-      maintenant: () => _maintenant,
-    ),
-  ),
-  portElementsEnregistresProvider.overrideWithValue(
-    ElementsEnregistresMemoire(),
-  ),
-  portCapacitesCommunicationsProvider.overrideWithValue(
-    const CapacitesCommunicationsFixes(<CapaciteCommunication>{
       CapaciteCommunication.envoyerVocal,
     }),
   ),
@@ -346,15 +318,6 @@ void main() {
         tester,
         Routes.adminFilPour('fil-mission'),
         <Override>[..._admin(), ..._messages(RoleDemoCommunications.admin)],
-      );
-      _envoyerEntier(tester);
-    });
-
-    testWidgets('canal du Studio', (WidgetTester tester) async {
-      await _monterDansLaCoquille(
-        tester,
-        cheminCanalStudio(canalFocusDemo),
-        <Override>[..._admin(), ..._studio()],
       );
       _envoyerEntier(tester);
     });

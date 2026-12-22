@@ -28,7 +28,6 @@ import 'package:rewayah_academy/core/appairage/profils_locaux.dart';
 import 'package:rewayah_academy/core/cache/db/app_database.dart';
 import 'package:rewayah_academy/core/communications/capacites_communication.dart';
 import 'package:rewayah_academy/core/communications/port_brouillons.dart';
-import 'package:rewayah_academy/core/communications/port_elements_enregistres.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -42,21 +41,14 @@ import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/features/com_messages/barre_conversation.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
-import 'package:rewayah_academy/features/com_studio/canal_page.dart';
-import 'package:rewayah_academy/features/com_studio/focus/bascule_focus.dart';
-import 'package:rewayah_academy/features/com_studio/port_activite_studio.dart';
-import 'package:rewayah_academy/features/com_studio/port_studio.dart';
-import 'package:rewayah_academy/features/com_studio/studio_page.dart';
 import 'package:rewayah_academy/features/com_vocal/composer_vocal.dart';
 
 import '../../capture/outil_capture.dart'
     show chargerPolicesDuDepot, fixerVueCapture;
 import '../../router/support_routeur.dart' hide stabiliser;
 import '../../support/demo/communications/com_messages_demo.dart';
-import '../../support/demo/communications/com_studio_demo.dart';
 import '../../support/demo/communications/com_vocal_demo.dart';
 import '../../support/demo/communications/demo_communications_page.dart';
-import '../../support/demo/mode_demonstration.dart';
 import '../../support/echec_bulle.dart';
 import '../../support/envoi_fil.dart';
 import '../../support/harnais.dart';
@@ -86,11 +78,6 @@ List<Override> _role(AppRole role) => <Override>[
   _baseMemoire(),
 ];
 
-List<Override> _admin() => <Override>[
-  ...surchargesDemoAdmin(environnement: 'staging'),
-  _baseMemoire(),
-];
-
 List<Override> _messages(
   RoleDemoCommunications role, {
   HorlogeManuelle? horloge,
@@ -108,28 +95,6 @@ List<Override> _messages(
     ...surchargesVocalDemo()
   else
     ...surchargesVocalDemo(horloge: horloge.horloge),
-];
-
-List<Override> _studio() => <Override>[
-  portStudioProvider.overrideWithValue(StudioDemo(maintenant: _maintenant)),
-  portActiviteStudioProvider.overrideWithValue(
-    ActiviteStudioDemo(maintenant: _maintenant),
-  ),
-  portBrouillonsProvider.overrideWithValue(
-    brouillonsStudioDemo(
-      SituationDemoStudio.normale,
-      maintenant: () => _maintenant,
-    ),
-  ),
-  portElementsEnregistresProvider.overrideWithValue(
-    ElementsEnregistresMemoire(),
-  ),
-  portCapacitesCommunicationsProvider.overrideWithValue(
-    const CapacitesCommunicationsFixes(<CapaciteCommunication>{
-      CapaciteCommunication.envoyerVocal,
-    }),
-  ),
-  ...surchargesVocalDemo(),
 ];
 
 Future<void> _attendre(WidgetTester tester) async {
@@ -323,30 +288,6 @@ const MessageFil _recu = MessageFil(
   horodatage: 'Lundi',
   deSoi: false,
 );
-
-/// Entre dans le Focus du Studio par « Mode focus » (l'en-tete du canal
-/// defile avec le fil a texte agrandi ou en vue basse).
-Future<void> _entrerFocus(WidgetTester tester) async {
-  final Finder entrer = find.byKey(BasculeFocus.cleEntrer);
-  if (entrer.evaluate().isEmpty) {
-    tester
-        .state<ScrollableState>(
-          find
-              .descendant(
-                of: find.byKey(FilDiscussion.cleMessages),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-        )
-        .position
-        .jumpTo(0);
-    await tester.pump();
-  }
-  await tester.ensureVisible(entrer);
-  await _attendre(tester);
-  await tester.tap(entrer);
-  await _attendre(tester);
-}
 
 void main() {
   setUpAll(chargerPolicesDuDepot);
@@ -735,32 +676,6 @@ void main() {
     expect(source.contains('void _surFocus()'), isTrue);
   });
 
-  testWidgets('constat 6 : chaque entree dans le Focus ramene la saisie, '
-      'une fois', (WidgetTester tester) async {
-    await _monterDansLaCoquille(
-      tester,
-      cheminCanalStudio(canalFocusDemo),
-      <Override>[..._admin(), ..._studio()],
-      taille: _bureau,
-      echelle: 1,
-    );
-    int jeton() => tester
-        .widget<FilDiscussion>(find.byType(FilDiscussion))
-        .demandeSaisieVisible;
-    final int avant = jeton();
-    await _entrerFocus(tester);
-    expect(jeton(), avant + 1);
-    // Un rendu de plus, sans changement du Focus, ne compte rien.
-    await tester.pump();
-    expect(jeton(), avant + 1);
-    await tester.tap(find.byKey(BasculeFocus.cleQuitter));
-    await _attendre(tester);
-    expect(jeton(), avant + 1);
-    await _entrerFocus(tester);
-    expect(jeton(), avant + 2);
-    expect(tester.takeException(), isNull);
-  });
-
   group('constat 7 : N-1 pour l enseignant et pour le Focus en vue basse', () {
     for (final (Size taille, double echelle) cas in <(Size, double)>[
       (_petit, 2),
@@ -813,40 +728,6 @@ void main() {
         );
       });
     }
-
-    testWidgets('Focus du Studio, vue basse (844 x 390) : le nom du canal '
-        'reste fixe, « Quitter le focus » aussi', (WidgetTester tester) async {
-      await _monterDansLaCoquille(
-        tester,
-        cheminCanalStudio(canalFocusDemo),
-        <Override>[..._admin(), ..._studio()],
-        taille: _basse,
-        echelle: 1,
-      );
-      await _entrerFocus(tester);
-      expect(tester.takeException(), isNull);
-      _ligneCompacteFixe(tester, _basse, textes: <String>['Organisation']);
-      expect(
-        find.descendant(
-          of: find.byKey(FilDiscussion.cleEnteteCompacte),
-          matching: find.byKey(EnteteCanal.cle),
-        ),
-        findsOneWidget,
-      );
-      // Le fil defile : la ligne reste.
-      await tester.drag(
-        find.byKey(FilDiscussion.cleMessages),
-        const Offset(0, 300),
-      );
-      await _attendre(tester);
-      _ligneCompacteFixe(tester, _basse, textes: <String>['Organisation']);
-      _entierALEcran(
-        tester,
-        find.byKey(BasculeFocus.cleQuitter),
-        _basse,
-        '« Quitter le focus »',
-      );
-    });
   });
 
   group('constat 8 : a 320 x2, le nom se lit et un retour reste', () {
@@ -922,109 +803,7 @@ void main() {
     });
   });
 
-  group('decision « Focus a 320 » : la saisie reduite a une ligne', () {
-    testWidgets('320, texte x2 : une bulle au moins se voit ; le champ '
-        'reprend sa forme au focus', (WidgetTester tester) async {
-      // Contre-preuve : a 27689f94 (capture com_studio_focus_320x2), la
-      // saisie entiere (aide, « Envoyer » empile) prenait l'ecran : aucune
-      // bulle n'etait visible.
-      await _monterDansLaCoquille(
-        tester,
-        cheminCanalStudio(canalFocusDemo),
-        <Override>[..._admin(), ..._studio()],
-        taille: _petit,
-        echelle: 2,
-      );
-      await _entrerFocus(tester);
-      expect(tester.takeException(), isNull);
-      final Rect liste = tester.getRect(find.byKey(FilDiscussion.cleMessages));
-      // Les bulles du fil, dans la liste.
-      final Iterable<Element> bulles = find
-          .descendant(
-            of: find.byKey(FilDiscussion.cleMessages),
-            matching: find.byWidgetPredicate(
-              (Widget w) =>
-                  w.key is ValueKey<String> &&
-                  (w.key! as ValueKey<String>).value.startsWith('message-'),
-            ),
-          )
-          .evaluate();
-      // Une bulle ENTIERE (auteur, texte, date) : a 27689f94, seul le bas
-      // de la derniere (80 points) depassait au-dessus de la saisie.
-      final List<Rect> entieres = <Rect>[
-        for (final Element e in bulles)
-          if (e.renderObject case final RenderBox b)
-            if (b.localToGlobal(Offset.zero) & b.size case final Rect r)
-              if (r.top >= liste.top - 0.5 && r.bottom <= liste.bottom + 0.5) r,
-      ];
-      expect(
-        entieres,
-        isNotEmpty,
-        reason: 'une bulle entiere se voit au-dessus de la saisie',
-      );
-      final Rect champVu = tester.getRect(find.byKey(FilDiscussion.champKey));
-      expect(
-        entieres.any((Rect r) => r.bottom <= champVu.top),
-        isTrue,
-        reason: 'la bulle est au-dessus du champ',
-      );
-      // Le champ, sur une ligne, se voit et se touche ; « Envoyer », inerte
-      // tant que le champ est vide, n'est pas rendu.
-      final Finder champ = find.byKey(FilDiscussion.champKey);
-      _entierALEcran(tester, champ, _petit, 'le champ');
-      expect(tester.widget<TextField>(champ).maxLines, 1);
-      expect(envoiDuFil(), findsNothing);
-      // Le micro reste a cote du champ (R-28).
-      _entierALEcran(
-        tester,
-        find.byKey(FilDiscussion.cleMicro),
-        _petit,
-        'le micro',
-      );
-      // Le focus rend la saisie entiere.
-      await tester.showKeyboard(champ);
-      await _attendre(tester);
-      // Entiere : plusieurs lignes, bornees par ZoneSaisie aux deux cinquiemes
-      // de la vue.
-      expect(tester.widget<TextField>(champ).maxLines, greaterThan(1));
-      expect(envoiDuFil(), findsOneWidget);
-      expect(
-        tester.widget<TextField>(champ).focusNode!.hasFocus,
-        isTrue,
-        reason: 'le champ garde le focus en reprenant sa forme',
-      );
-      await tester.enterText(champ, 'Bonjour');
-      await tester.pump();
-      FocusManager.instance.primaryFocus?.unfocus();
-      await _attendre(tester);
-      // Du texte : la saisie reste entiere, « Envoyer » actif.
-      expect(envoiDuFil(), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('390, texte x2, et hors Focus a 320 : la saisie entiere', (
-      WidgetTester tester,
-    ) async {
-      await _monterDansLaCoquille(
-        tester,
-        cheminCanalStudio(canalFocusDemo),
-        <Override>[..._admin(), ..._studio()],
-        taille: _petit,
-        echelle: 2,
-      );
-      // Hors Focus.
-      expect(envoiDuFil(), findsOneWidget);
-      await _monterDansLaCoquille(
-        tester,
-        cheminCanalStudio(canalFocusDemo),
-        <Override>[..._admin(), ..._studio()],
-        taille: _telephone,
-        echelle: 2,
-      );
-      await _entrerFocus(tester);
-      expect(envoiDuFil(), findsOneWidget);
-    });
-  });
+  group('decision « Focus a 320 » : la saisie reduite a une ligne', () {});
 
   group('decision R-28 : le micro a cote d « Envoyer »', () {
     Widget filVocal() => FilDiscussion(

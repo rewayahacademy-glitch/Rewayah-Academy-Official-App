@@ -28,8 +28,6 @@ import 'package:rewayah_academy/core/cache/db/app_database.dart';
 import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/communications/capacites_communication.dart';
 import 'package:rewayah_academy/core/communications/moderation.dart';
-import 'package:rewayah_academy/core/communications/port_brouillons.dart';
-import 'package:rewayah_academy/core/communications/port_elements_enregistres.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -49,10 +47,6 @@ import 'package:rewayah_academy/features/com_communaute/flux_publications.dart';
 import 'package:rewayah_academy/features/com_communaute/publication_detail.dart';
 import 'package:rewayah_academy/features/com_communaute/reponses.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
-import 'package:rewayah_academy/features/com_studio/focus/bascule_focus.dart';
-import 'package:rewayah_academy/features/com_studio/port_activite_studio.dart';
-import 'package:rewayah_academy/features/com_studio/port_studio.dart';
-import 'package:rewayah_academy/features/com_studio/studio_page.dart';
 import 'package:rewayah_academy/features/com_vocal/composer_vocal.dart';
 import 'package:rewayah_academy/features/com_vocal/envoi_vocal.dart';
 import 'package:rewayah_academy/features/com_vocal/port_enregistreur_vocal.dart';
@@ -65,7 +59,6 @@ import '../router/support_routeur.dart' hide stabiliser;
 import '../support/demo/communications/com_annonces_demo.dart';
 import '../support/demo/communications/com_communaute_demo.dart';
 import '../support/demo/communications/com_messages_demo.dart';
-import '../support/demo/communications/com_studio_demo.dart';
 import '../support/demo/communications/com_vocal_demo.dart';
 import '../support/demo/communications/demo_communications_page.dart';
 import '../support/demo/mode_demonstration.dart';
@@ -286,31 +279,6 @@ List<Override> _messages(
   ];
 }
 
-List<Override> _studio({
-  SituationDemoStudio situation = SituationDemoStudio.normale,
-}) => <Override>[
-  portStudioProvider.overrideWithValue(
-    StudioDemo(situation: situation, maintenant: _maintenant),
-  ),
-  portActiviteStudioProvider.overrideWithValue(
-    ActiviteStudioDemo(situation: situation, maintenant: _maintenant),
-  ),
-  portBrouillonsProvider.overrideWithValue(
-    brouillonsStudioDemo(situation, maintenant: () => _maintenant),
-  ),
-  portElementsEnregistresProvider.overrideWithValue(
-    ElementsEnregistresMemoire(),
-  ),
-  // Comme la demonstration du Studio : le composer vocal du canal.
-  portCapacitesCommunicationsProvider.overrideWithValue(
-    const CapacitesCommunicationsFixes(<CapaciteCommunication>{
-      CapaciteCommunication.envoyerVocal,
-    }),
-  ),
-  ...surchargesVocalDemo(),
-  if (situation == SituationDemoStudio.horsLigne) _horsLigne(),
-];
-
 /// Les annonces et notifications de la demonstration pour [role], les
 /// annonces de la Classe An-Nour rangees aussi sous [classeReelle].
 List<Override> _annonces(
@@ -419,33 +387,6 @@ Future<void> _repondreMarque(WidgetTester tester) async {
 Future<void> _allerAuComposerReponse(WidgetTester tester) async {
   await tester.ensureVisible(find.byKey(ComposerReponse.cleEnvoyer));
   await _stabiliser(tester);
-}
-
-/// Touche le champ du fil (focus de saisie), sans rien y ecrire.
-Future<void> _toucherChamp(WidgetTester tester) async {
-  await _toucher(tester, find.byKey(FilDiscussion.champKey));
-}
-
-/// Entre en Focus. A texte agrandi, l'en-tete du canal defile avec le fil : «
-/// Mode focus » se retrouve en remontant le fil, comme dans
-/// `test/features/com_studio/support_focus.dart`.
-Future<void> _focus(WidgetTester tester) async {
-  final Finder entrer = find.byKey(BasculeFocus.cleEntrer);
-  if (entrer.evaluate().isEmpty) {
-    tester
-        .state<ScrollableState>(
-          find
-              .descendant(
-                of: find.byType(FilDiscussion),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-        )
-        .position
-        .jumpTo(0);
-    await _stabiliser(tester);
-  }
-  await _toucher(tester, entrer);
 }
 
 Future<void> Function(WidgetTester) _vocal(
@@ -629,52 +570,6 @@ List<_Ecran> _ecrans() {
       'communaute_hors_ligne',
       Routes.enseignantCommunaute,
       () => communaute(SituationDemoCommunaute.horsLigne),
-    ),
-    // Le Studio.
-    _Ecran(
-      'studio_aujourdhui',
-      Routes.adminStudio,
-      () => <Override>[..._admin(), ..._studio()],
-      principal: true,
-    ),
-    _Ecran(
-      'studio_canal',
-      cheminCanalStudio(canalFocusDemo),
-      () => <Override>[..._admin(), ..._studio()],
-      principal: true,
-    ),
-    // Le champ du canal au toucher, avant toute frappe ; il garde sa hauteur
-    // d'une ligne, l'aide coupee sur une ligne.
-    _Ecran(
-      'studio_canal_saisie',
-      cheminCanalStudio(canalFocusDemo),
-      () => <Override>[..._admin(), ..._studio()],
-      geste: _toucherChamp,
-      variantes: _etats,
-    ),
-    _Ecran(
-      'studio_focus',
-      cheminCanalStudio(canalFocusDemo),
-      () => <Override>[..._admin(), ..._studio()],
-      geste: _focus,
-      // Le Focus aussi en texte double a 320.
-      variantes: <_Variante>[_accessibilite.first, ..._etats],
-    ),
-    _Ecran(
-      'studio_hors_ligne',
-      cheminCanalStudio(canalFocusDemo),
-      () => <Override>[
-        ..._admin(),
-        ..._studio(situation: SituationDemoStudio.horsLigne),
-      ],
-    ),
-    _Ecran(
-      'studio_aujourdhui_vide',
-      Routes.adminStudio,
-      () => <Override>[
-        ..._admin(),
-        ..._studio(situation: SituationDemoStudio.aujourdhuiVide),
-      ],
     ),
     // Notifications et annonce de Classe.
     _Ecran(

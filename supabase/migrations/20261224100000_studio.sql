@@ -16,15 +16,19 @@
 -- Les dossiers déjà acceptés n'entrent dans « À faire » que si la direction en a rendu la personne responsable
 -- (décision du 18/12 : on n'appelle quelqu'un que si on en a besoin).
 --
--- Corrigé au passage : le porteur d'une mission ne lit ni ne décide plus sa propre candidature.
+-- Corrigé au passage : le porteur d'une mission ne lit ni ne décide plus sa propre candidature ; et il peut enfin choisir
+-- ce qu'il demande quand il demande une précision (la liste arrivait vide).
 --
--- À LIRE AVANT D'INSTALLER : le mot interdit figure une fois, dans la réécriture du CHECK notifications_evenement_check
--- (seule exception admise). Une fonction en place change d'une condition : private.mission_droit_dossier.
+-- À LIRE AVANT D'INSTALLER : le mot interdit figure deux fois, dans la réécriture des CHECK
+-- notifications_evenement_check et notifications_destination_check (seule exception admise). Deux fonctions en place changent : private.mission_droit_dossier (une condition) et
+-- private.mission_capacites (les listes des gestes permis).
 
 DO $preflight$
 BEGIN
   IF pg_catalog.to_regprocedure('private.mission_droit_dossier(uuid,text)') IS NULL
      OR pg_catalog.to_regprocedure('private.mission_porteuse()') IS NULL
+     OR pg_catalog.to_regprocedure('private.mission_capacites()') IS NULL
+     OR pg_catalog.to_regprocedure('private.candidature_complement_codes(text,text)') IS NULL
      OR pg_catalog.to_regprocedure('private.push1_ajouter(uuid,text,jsonb,text,text)') IS NULL
      OR pg_catalog.to_regprocedure('private.dir3_resume_fuseau(uuid)') IS NULL
      OR pg_catalog.to_regprocedure('public.creer_mission(text,text[],uuid)') IS NULL
@@ -128,6 +132,26 @@ END
 $contrainte$;
 ALTER TABLE public.notifications VALIDATE CONSTRAINT notifications_evenement_check;
 
+-- Les deux pages que cette notification ouvre.
+DO $destinations$
+DECLARE
+  v_dest text := (SELECT pg_catalog.pg_get_constraintdef(c.oid) FROM pg_catalog.pg_constraint c
+                   WHERE c.conrelid = 'public.notifications'::pg_catalog.regclass
+                     AND c.conname = 'notifications_destination_check');
+BEGIN
+  IF v_dest IS NULL OR v_dest !~ '^CHECK \(.*\)$' THEN
+    RAISE EXCEPTION 'STUDIO : forme inattendue de la contrainte des destinations';
+  END IF;
+  IF pg_catalog.strpos(v_dest, '''/admin/studio''') = 0 THEN
+    EXECUTE pg_catalog.format(
+      'ALTER TABLE public.notifications DROP CONSTRAINT notifications_destination_check, '
+      'ADD CONSTRAINT notifications_destination_check CHECK (%s OR (destination = ANY (ARRAY[%L, %L]))) NOT VALID',
+      pg_catalog.substr(v_dest, 7), '/admin/studio', '/admin/equipe/studio');
+  END IF;
+END
+$destinations$;
+ALTER TABLE public.notifications VALIDATE CONSTRAINT notifications_destination_check;
+
 INSERT INTO private.notification_courriel (evenement, portee, courriel, push) VALUES
   ('studio', '*', false, true)
 ON CONFLICT (evenement, portee) DO NOTHING;
@@ -164,6 +188,82 @@ AS $function$
             OR c.etape = ANY (ARRAY(SELECT pg_catalog.jsonb_array_elements_text(a.perimetre -> 'etapes'))))
        AND (a.perimetre -> 'dossiers' IS NULL
             OR a.perimetre -> 'dossiers' @> pg_catalog.to_jsonb(c.id::text))), false);
+$function$;
+
+-- Un geste permis vient avec ses listes : sans elles, « Demander une précision » s'ouvrait vide pour une personne
+-- invitée. Rien d'autre ne change dans cette fonction.
+CREATE OR REPLACE FUNCTION private.mission_capacites()
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  WITH g AS (
+    SELECT coalesce(pg_catalog.array_agg(DISTINCT x), '{}'::text[]) AS a
+      FROM private.mission_attributions at
+      JOIN private.missions m ON m.id = at.mission_id,
+           LATERAL pg_catalog.unnest(m.gestes) AS x
+     WHERE at.profile_id = auth.uid() AND at.retiree_le IS NULL
+       AND at.debut <= pg_catalog.clock_timestamp()
+       AND (at.fin IS NULL OR at.fin > pg_catalog.clock_timestamp())
+       AND m.archivee_le IS NULL
+  ), k AS (
+    SELECT g.a, ('lire' = ANY (g.a)) AS lire, ('voir_contact' = ANY (g.a)) AS contact,
+           ('demander_complement' = ANY (g.a)) AS complement,
+           ('admettre_verifications' = ANY (g.a)) AS admettre,
+           ('confirmer_moyen_paiement' = ANY (g.a)) AS confirmer,
+           ('infirmer_moyen_paiement' = ANY (g.a)) AS infirmer,
+           ('debloquer_versement' = ANY (g.a)) AS debloquer,
+           ('retirer' = ANY (g.a)) AS retrait,
+           ('rouvrir' = ANY (g.a)) AS rouvrir,
+           ('definir_responsable' = ANY (g.a)) AS responsable,
+           ('consigner_prevenu' = ANY (g.a)) AS prevenu,
+           ('rattacher' = ANY (g.a)) AS rattacher,
+           ('planifier_entretien' = ANY (g.a)) AS planifier,
+           ('consigner_entretien_tenu' = ANY (g.a) OR 'consigner_entretien_non_tenu' = ANY (g.a)) AS consigner,
+           ('valider_piece' = ANY (g.a)) AS piece
+      FROM g
+  )
+  SELECT pg_catalog.jsonb_build_object(
+    'peutLire', k.lire,
+    'peutVoirContact', k.lire AND k.contact,
+    'peutLireHorsGenre', false,
+    'genreLecteurConnu', true,
+    'peutDecider', (k.complement OR k.admettre OR k.confirmer OR k.infirmer OR k.debloquer OR k.retrait OR k.rouvrir
+                    OR k.responsable OR k.prevenu OR k.rattacher OR k.planifier OR k.consigner OR k.piece),
+    'peutImporter', false,
+    'doubleVerificationRequise', false,
+    'peutMenerEntretien', (k.planifier OR k.consigner),
+    'peutPoserFondateur', false,
+    'peutChoisirParticipants', k.planifier,
+    'fondateursExiges', 'null'::jsonb,
+    'peutEcrireReferentiel', false,
+    'gestes', pg_catalog.jsonb_build_object(
+      'demanderComplement', k.complement, 'cloreComplement', k.complement,
+      'admettreVerifications', k.admettre, 'confirmerMoyenPaiement', k.confirmer,
+      'infirmerMoyenPaiement', k.infirmer, 'debloquerVersement', k.debloquer,
+      'mettreEnPause', false, 'leverPause', false, 'refuser', false,
+      'consignerRetrait', k.retrait, 'rouvrir', k.rouvrir, 'definirResponsable', k.responsable,
+      'agirEnLot', false, 'inviter', false, 'consignerPrevenu', k.prevenu, 'garderPourSuivi', false,
+      'rattacher', k.rattacher, 'planifierEntretien', k.planifier, 'consignerEntretien', k.consigner,
+      'dispenserEntretien', false, 'pieceACorriger', false, 'validerPiece', k.piece,
+      'restreindre', false, 'leverRestriction', false, 'noterIndisponibilite', false,
+      'leverIndisponibilite', false),
+    'gestesGroupables', '[]'::jsonb,
+    'listes', pg_catalog.jsonb_build_object(
+      'modelesRefus', '[]'::jsonb, 'modelesPause', '[]'::jsonb,
+      'complementSalleExamen', CASE WHEN k.complement
+        THEN pg_catalog.to_jsonb(private.candidature_complement_codes('prequalification', 'enseignant'))
+        ELSE '[]'::jsonb END,
+      'complementSalleVerification', CASE WHEN k.complement
+        THEN pg_catalog.to_jsonb(private.candidature_complement_codes('verifications', 'enseignant'))
+        ELSE '[]'::jsonb END,
+      'canauxRetrait', CASE WHEN k.retrait THEN '["conversation", "courriel"]'::jsonb ELSE '[]'::jsonb END,
+      'codesClotureComplement', CASE WHEN k.complement THEN '["complement_clos"]'::jsonb ELSE '[]'::jsonb END,
+      'canauxPrevenu', CASE WHEN k.prevenu THEN '["whatsapp"]'::jsonb ELSE '[]'::jsonb END,
+      'modelesPrevenu', CASE WHEN k.prevenu THEN '["lien_inscription"]'::jsonb ELSE '[]'::jsonb END))
+  FROM k;
 $function$;
 
 -- ---------------------------------------------------------------------------------------------------------------------

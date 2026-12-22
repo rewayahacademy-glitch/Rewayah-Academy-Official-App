@@ -131,6 +131,10 @@ SELECT pg_temp.refus('h1', format('SELECT public.studio_laisser(%L, NULL, %L)', 
 SELECT pg_temp.refus('h1', format('SELECT public.studio_laisser(%L, NULL, %L)', pg_temp.d('F1'), pg_temp.k(9)), '42501',
   'jamais un dossier de l''autre cote');
 
+SELECT pg_temp.vrai(jsonb_array_length(pg_temp.en('h1', 'SELECT public.capacites_candidatures()') #> '{listes,complementSalleExamen}') > 5
+  AND pg_temp.en('h1', 'SELECT public.capacites_candidatures()') #> '{listes,canauxPrevenu}' = '[]'::jsonb,
+  'demander une precision vient avec sa liste ; un geste non confie, sans rien');
+
 -- 3.
 SELECT pg_temp.vrai(pg_temp.en('h1', format('SELECT public.studio_laisser(%L, ''  Il hésite.  '', %L)', pg_temp.d('M2'), pg_temp.k(4)))
   ->> 'rejoue' = 'false', 'laisser la direction decider');

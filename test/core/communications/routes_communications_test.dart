@@ -30,12 +30,9 @@ import 'package:rewayah_academy/features/com_annonces/publier_annonce_classe_pag
 import 'package:rewayah_academy/features/com_communaute/communaute_page.dart';
 import 'package:rewayah_academy/features/com_messages/messages_admin.dart';
 import 'package:rewayah_academy/features/com_messages/messages_page.dart';
-import 'package:rewayah_academy/features/com_studio/port_studio.dart';
-import 'package:rewayah_academy/features/com_studio/studio_page.dart';
 import 'package:rewayah_academy/features/compte/espaces_compte.dart';
 import 'package:rewayah_academy/features/notifications/notifications_page.dart';
 
-import '../../features/com_studio/support_studio.dart';
 import '../../router/support_routeur.dart';
 import '../../support/cloche.dart';
 import '../../support/demo/communications/com_annonces_demo.dart';
@@ -73,9 +70,10 @@ Future<GoRouter> _monterAdmin(
         // Le Studio et la Moderation ne sont montres qu'avec leur serveur ; ces
         // tests en verifient la coquille, ils posent donc leurs ports de
         // demonstration.
-        portStudioProvider.overrideWithValue(portDemo()),
         portModerationProvider.overrideWithValue(
-          ModerationAdministrationDemo(maintenant: maintenantTest),
+          ModerationAdministrationDemo(
+            maintenant: DateTime.utc(2026, 10, 4, 12),
+          ),
         ),
       ],
       child: TranslationProvider(
@@ -345,25 +343,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('1440 : « Le Studio » ouvre /admin/studio, hors coquille', (
-      WidgetTester tester,
-    ) async {
-      final GoRouter routeur = await _monterAdmin(tester, Routes.admin);
-      await tester.tap(
-        find.bySemanticsLabel(t.com.socle.navigation.ouvrirStudio),
-      );
-      await stabiliser(tester);
-      expect(_chemin(routeur), Routes.adminStudio);
-      expect(find.byType(StudioPage), findsOneWidget);
-      expect(find.byType(AdminShell), findsNothing);
-
-      // La sortie du Studio ramene a l'Accueil admin.
-      await tester.tap(find.byType(DisqueRetour));
-      await stabiliser(tester);
-      expect(_chemin(routeur), Routes.admin);
-      expect(tester.takeException(), isNull);
-    });
-
     // Sous 600, la page est decoupee du padding sous le Scaffold ; le clavier,
     // deja evite par le Scaffold, ne doit pas l'etre une seconde fois par la
     // page.
@@ -387,29 +366,6 @@ void main() {
       final MediaQueryData donnees = tester.widget<MediaQuery>(decoupe).data;
       expect(donnees.viewInsets.bottom, 0);
       expect(donnees.padding.top, 0);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('390 : cloche dans l en-tete, Le Studio au pied du tiroir', (
-      WidgetTester tester,
-    ) async {
-      final GoRouter routeur = await _monterAdmin(
-        tester,
-        Routes.admin,
-        taille: const Size(390, 844),
-      );
-      expect(
-        find.bySemanticsLabel(t.commun.entete.notifications),
-        findsWidgets,
-      );
-      await tester.tap(find.bySemanticsLabel(t.nav.admin.menu));
-      await stabiliser(tester);
-      await tester.tap(
-        _dans(AdminShell.tiroirKey, find.text(t.com.socle.navigation.studio)),
-      );
-      await stabiliser(tester);
-      expect(_chemin(routeur), Routes.adminStudio);
-      expect(find.byType(StudioPage), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -823,7 +779,6 @@ void main() {
       Routes.controleurNotifications: AppRole.controller,
       Routes.adminNotifications: AppRole.admin,
       Routes.adminStudio: AppRole.admin,
-      Routes.canalStudioPour('c1'): AppRole.admin,
       Routes.adminCommunicationsAnnonces: AppRole.admin,
       Routes.adminCommunicationsModeration: AppRole.admin,
       Routes.adminCommunicationsMessages: AppRole.admin,
@@ -862,40 +817,6 @@ void main() {
           reason: role.valeurSql,
         );
       }
-    });
-
-    test('chaque route Communications est declaree au routeur', () {
-      final ProviderContainer conteneur = ProviderContainer(
-        overrides: surchargesRouteur(
-          FausseSourceSession(sessionActive(AppRole.guardian)),
-        ),
-      );
-      addTearDown(conteneur.dispose);
-      final List<String> declares = cheminsDeclares(
-        conteneur.read(routeurProvider),
-      );
-      expect(
-        declares,
-        containsAll(<String>[
-          Routes.tuteurMessages,
-          '${Routes.tuteurMessages}/:filId',
-          Routes.enseignantMessages,
-          '${Routes.enseignantMessages}/:filId',
-          Routes.enseignantCommunaute,
-          '${Routes.enseignantCommunaute}/:publicationId',
-          Routes.enseignantNotifications,
-          '${Routes.enseignantGroupe}/:groupeId/annonce',
-          Routes.controleurNotifications,
-          Routes.adminNotifications,
-          Routes.adminStudio,
-          '${Routes.adminStudioCanaux}/:canalId',
-          Routes.adminOperationsCommunications,
-          Routes.adminCommunicationsAnnonces,
-          Routes.adminCommunicationsModeration,
-          Routes.adminCommunicationsMessages,
-          '${Routes.adminCommunicationsMessages}/:filId',
-        ]),
-      );
     });
   });
 }

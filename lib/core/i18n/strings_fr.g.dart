@@ -155,6 +155,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$raccourcisSalle$fr raccourcisSalle = Traductions$raccourcisSalle$fr.internal(_root);
 	late final Traductions$listesImprimees$fr listesImprimees = Traductions$listesImprimees$fr.internal(_root);
 	late final Traductions$documentsAttestes$fr documentsAttestes = Traductions$documentsAttestes$fr.internal(_root);
+	late final Traductions$studio$fr studio = Traductions$studio$fr.internal(_root);
 }
 
 // Path: commun
@@ -2923,11 +2924,11 @@ class Traductions$compte$fr {
 	late final Traductions$compte$roleDetail$fr roleDetail = Traductions$compte$roleDetail$fr.internal(_root);
 	late final Traductions$compte$tuteur$fr tuteur = Traductions$compte$tuteur$fr.internal(_root);
 
-	/// fr: 'Bureau de la direction'
-	String get espaceBureau => 'Bureau de la direction';
+	/// fr: 'Le Studio'
+	String get espaceBureau => 'Le Studio';
 
-	/// fr: 'Les pages de la direction que vos droits ouvrent.'
-	String get espaceBureauDetail => 'Les pages de la direction que vos droits ouvrent.';
+	/// fr: 'Ce que la direction vous confie.'
+	String get espaceBureauDetail => 'Ce que la direction vous confie.';
 
 	/// fr: 'Mon espace enseignant'
 	String get monEspaceEnseignant => 'Mon espace enseignant';
@@ -3667,7 +3668,6 @@ class Traductions$com$fr {
 	late final Traductions$com$messages$fr messages = Traductions$com$messages$fr.internal(_root);
 	late final Traductions$com$vocal$fr vocal = Traductions$com$vocal$fr.internal(_root);
 	late final Traductions$com$communaute$fr communaute = Traductions$com$communaute$fr.internal(_root);
-	late final Traductions$com$studio$fr studio = Traductions$com$studio$fr.internal(_root);
 	late final Traductions$com$annonces$fr annonces = Traductions$com$annonces$fr.internal(_root);
 }
 
@@ -6702,6 +6702,78 @@ class Traductions$documentsAttestes$fr {
 	late final Traductions$documentsAttestes$fait$fr fait = Traductions$documentsAttestes$fait$fr.internal(_root);
 	late final Traductions$documentsAttestes$echec$fr echec = Traductions$documentsAttestes$echec$fr.internal(_root);
 	late final Traductions$documentsAttestes$papier$fr papier = Traductions$documentsAttestes$papier$fr.internal(_root);
+}
+
+// Path: studio
+class Traductions$studio$fr {
+	Traductions$studio$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le Studio'
+	String get titre => 'Le Studio';
+
+	late final Traductions$studio$onglets$fr onglets = Traductions$studio$onglets$fr.internal(_root);
+	late final Traductions$studio$mission$fr mission = Traductions$studio$mission$fr.internal(_root);
+
+	/// fr: '{jour} par jour, {semaine} par semaine.'
+	String rythme({required Object jour, required Object semaine}) => '${jour} par jour, ${semaine} par semaine.';
+
+	/// fr: 'Maintenant'
+	String get maintenant => 'Maintenant';
+
+	/// fr: 'Ensuite'
+	String get ensuite => 'Ensuite';
+
+	/// fr: '(one) {Voir l'autre} (other) {Voir les {n} autres}'
+	String autres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Voir l\'autre',
+		other: 'Voir les ${n} autres',
+	);
+
+	/// fr: 'Voir moins'
+	String get moins => 'Voir moins';
+
+	/// fr: '(one) {Et {n} autre dossier après ceux-ci.} (other) {Et {n} autres dossiers après ceux-ci.}'
+	String resteFile({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Et ${n} autre dossier après ceux-ci.',
+		other: 'Et ${n} autres dossiers après ceux-ci.',
+	);
+
+	late final Traductions$studio$taches$fr taches = Traductions$studio$taches$fr.internal(_root);
+	late final Traductions$studio$attente$fr attente = Traductions$studio$attente$fr.internal(_root);
+	late final Traductions$studio$ouvrir$fr ouvrir = Traductions$studio$ouvrir$fr.internal(_root);
+
+	/// fr: 'Comment faire'
+	String get commentFaire => 'Comment faire';
+
+	late final Traductions$studio$avancement$fr avancement = Traductions$studio$avancement$fr.internal(_root);
+	late final Traductions$studio$retour$fr retour = Traductions$studio$retour$fr.internal(_root);
+
+	/// fr: 'Vos autres rubriques'
+	String get rubriques => 'Vos autres rubriques';
+
+	/// fr: 'Écrire à la direction'
+	String get ecrire => 'Écrire à la direction';
+
+	late final Traductions$studio$reponses$fr reponses = Traductions$studio$reponses$fr.internal(_root);
+	late final Traductions$studio$avis$fr avis = Traductions$studio$avis$fr.internal(_root);
+	late final Traductions$studio$dossier$fr dossier = Traductions$studio$dossier$fr.internal(_root);
+	late final Traductions$studio$fait$fr fait = Traductions$studio$fait$fr.internal(_root);
+	late final Traductions$studio$toutFait$fr toutFait = Traductions$studio$toutFait$fr.internal(_root);
+	late final Traductions$studio$bienvenue$fr bienvenue = Traductions$studio$bienvenue$fr.internal(_root);
+	late final Traductions$studio$aides$fr aides = Traductions$studio$aides$fr.internal(_root);
+	late final Traductions$studio$guide$fr guide = Traductions$studio$guide$fr.internal(_root);
+	late final Traductions$studio$grille$fr grille = Traductions$studio$grille$fr.internal(_root);
+	late final Traductions$studio$phrases$fr phrases = Traductions$studio$phrases$fr.internal(_root);
+	late final Traductions$studio$entretien$fr entretien = Traductions$studio$entretien$fr.internal(_root);
+	late final Traductions$studio$lettre$fr lettre = Traductions$studio$lettre$fr.internal(_root);
+	late final Traductions$studio$direction$fr direction = Traductions$studio$direction$fr.internal(_root);
+	late final Traductions$studio$confier$fr confier = Traductions$studio$confier$fr.internal(_root);
+	late final Traductions$studio$ajout$fr ajout = Traductions$studio$ajout$fr.internal(_root);
+	late final Traductions$studio$notifications$fr notifications = Traductions$studio$notifications$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -26983,50 +27055,6 @@ class Traductions$com$communaute$fr {
 	String get vide => 'Aucune publication dans cette catégorie.';
 }
 
-// Path: com.studio
-class Traductions$com$studio$fr {
-	Traductions$com$studio$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-	late final Traductions$com$studio$focus$fr focus = Traductions$com$studio$focus$fr.internal(_root);
-	late final Traductions$com$studio$aujourdhui$fr aujourdhui = Traductions$com$studio$aujourdhui$fr.internal(_root);
-	late final Traductions$com$studio$brouillons$fr brouillons = Traductions$com$studio$brouillons$fr.internal(_root);
-
-	/// fr: 'Espace de travail de l'équipe'
-	String get sousTitre => 'Espace de travail de l\'équipe';
-
-	late final Traductions$com$studio$navigation$fr navigation = Traductions$com$studio$navigation$fr.internal(_root);
-
-	/// fr: 'Choisissez un canal'
-	String get choisirTitre => 'Choisissez un canal';
-
-	/// fr: 'Choisissez un canal dans la liste pour lire la discussion et y écrire.'
-	String get choisir => 'Choisissez un canal dans la liste pour lire la discussion et y écrire.';
-
-	/// fr: 'Aucun canal pour le moment'
-	String get aucunCanalTitre => 'Aucun canal pour le moment';
-
-	/// fr: 'Les canaux qui vous sont ouverts apparaîtront ici.'
-	String get aucunCanal => 'Les canaux qui vous sont ouverts apparaîtront ici.';
-
-	late final Traductions$com$studio$sections$fr sections = Traductions$com$studio$sections$fr.internal(_root);
-	late final Traductions$com$studio$visibilite$fr visibilite = Traductions$com$studio$visibilite$fr.internal(_root);
-	late final Traductions$com$studio$canal$fr canal = Traductions$com$studio$canal$fr.internal(_root);
-	late final Traductions$com$studio$panneau$fr panneau = Traductions$com$studio$panneau$fr.internal(_root);
-	late final Traductions$com$studio$enregistrer$fr enregistrer = Traductions$com$studio$enregistrer$fr.internal(_root);
-	late final Traductions$com$studio$enregistres$fr enregistres = Traductions$com$studio$enregistres$fr.internal(_root);
-	late final Traductions$com$studio$recherche$fr recherche = Traductions$com$studio$recherche$fr.internal(_root);
-	late final Traductions$com$studio$demo$fr demo = Traductions$com$studio$demo$fr.internal(_root);
-
-	/// fr: 'Le Studio'
-	String get titre => _root.com.socle.lexique.studio;
-
-	/// fr: 'Aucune activité à traiter ici.'
-	String get vide => 'Aucune activité à traiter ici.';
-}
-
 // Path: com.annonces
 class Traductions$com$annonces$fr {
 	Traductions$com$annonces$fr.internal(this._root);
@@ -28715,9 +28743,6 @@ class Traductions$recherche$contexte$fr {
 
 	/// fr: 'Trouvé par son identifiant · {classe}'
 	String personneParIdentifiantClasse({required Object classe}) => 'Trouvé par son identifiant · ${classe}';
-
-	/// fr: 'Canal du Studio'
-	String get canalStudio => 'Canal du Studio';
 
 	/// fr: 'Encaissement · {famille}'
 	String encaissement({required Object famille}) => 'Encaissement · ${famille}';
@@ -36732,6 +36757,865 @@ class Traductions$documentsAttestes$papier$fr {
 
 	/// fr: 'N° {code}'
 	String numero({required Object code}) => 'N° ${code}';
+}
+
+// Path: studio.onglets
+class Traductions$studio$onglets$fr {
+	Traductions$studio$onglets$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'À faire'
+	String get aFaire => 'À faire';
+
+	/// fr: 'Ressources'
+	String get ressources => 'Ressources';
+}
+
+// Path: studio.mission
+class Traductions$studio$mission$fr {
+	Traductions$studio$mission$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Vous aidez la direction à recruter les enseignants.'
+	String get etudierHommes => 'Vous aidez la direction à recruter les enseignants.';
+
+	/// fr: 'Vous aidez la direction à recruter les enseignantes.'
+	String get etudierFemmes => 'Vous aidez la direction à recruter les enseignantes.';
+
+	/// fr: 'Vous fixez les entretiens des candidats.'
+	String get planifierHommes => 'Vous fixez les entretiens des candidats.';
+
+	/// fr: 'Vous fixez les entretiens des candidates.'
+	String get planifierFemmes => 'Vous fixez les entretiens des candidates.';
+
+	/// fr: 'Vous aidez la direction à recruter les enseignants, et vous fixez leurs entretiens.'
+	String get lesDeuxHommes => 'Vous aidez la direction à recruter les enseignants, et vous fixez leurs entretiens.';
+
+	/// fr: 'Vous aidez la direction à recruter les enseignantes, et vous fixez leurs entretiens.'
+	String get lesDeuxFemmes => 'Vous aidez la direction à recruter les enseignantes, et vous fixez leurs entretiens.';
+
+	/// fr: 'La direction ne vous a pas encore confié de mission.'
+	String get aucune => 'La direction ne vous a pas encore confié de mission.';
+
+	/// fr: 'Dès qu'elle le fera, ce qu'il y a à faire s'affichera ici.'
+	String get aucuneDetail => 'Dès qu\'elle le fera, ce qu\'il y a à faire s\'affichera ici.';
+}
+
+// Path: studio.taches
+class Traductions$studio$taches$fr {
+	Traductions$studio$taches$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Étudier la candidature {deNom}'
+	String etudier({required Object deNom}) => 'Étudier la candidature ${deNom}';
+
+	/// fr: 'Planifier l'entretien {deNom}'
+	String planifier({required Object deNom}) => 'Planifier l\'entretien ${deNom}';
+
+	/// fr: 'Reprendre la candidature {deNom}'
+	String reprendre({required Object deNom}) => 'Reprendre la candidature ${deNom}';
+}
+
+// Path: studio.attente
+class Traductions$studio$attente$fr {
+	Traductions$studio$attente$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Reçue aujourd'hui.'
+	String get aujourdhui => 'Reçue aujourd\'hui.';
+
+	/// fr: 'En attente depuis hier.'
+	String get hier => 'En attente depuis hier.';
+
+	/// fr: 'En attente depuis {n} jours.'
+	String jours({required Object n}) => 'En attente depuis ${n} jours.';
+}
+
+// Path: studio.ouvrir
+class Traductions$studio$ouvrir$fr {
+	Traductions$studio$ouvrir$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ouvrir le dossier'
+	String get etudier => 'Ouvrir le dossier';
+
+	/// fr: 'Choisir un moment'
+	String get planifier => 'Choisir un moment';
+
+	/// fr: 'Voir ce qui manque'
+	String get reprendre => 'Voir ce qui manque';
+}
+
+// Path: studio.avancement
+class Traductions$studio$avancement$fr {
+	Traductions$studio$avancement$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Où j'en suis'
+	String get titre => 'Où j\'en suis';
+
+	/// fr: 'Aujourd'hui'
+	String get aujourdhui => 'Aujourd\'hui';
+
+	/// fr: 'Cette semaine'
+	String get semaine => 'Cette semaine';
+
+	/// fr: '{fait} sur {objectif}'
+	String sur({required Object fait, required Object objectif}) => '${fait} sur ${objectif}';
+
+	/// fr: '(zero) {Aucun dossier} (one) {{n} dossier} (other) {{n} dossiers}'
+	String sansObjectif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'Aucun dossier',
+		one: '${n} dossier',
+		other: '${n} dossiers',
+	);
+
+	/// fr: 'Objectif du jour atteint.'
+	String get objectifJour => 'Objectif du jour atteint.';
+
+	/// fr: 'Objectif de la semaine atteint.'
+	String get objectifSemaine => 'Objectif de la semaine atteint.';
+}
+
+// Path: studio.retour
+class Traductions$studio$retour$fr {
+	Traductions$studio$retour$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le retour de la direction'
+	String get titre => 'Le retour de la direction';
+
+	/// fr: 'Bien fait'
+	String get bien => 'Bien fait';
+
+	/// fr: 'À reprendre'
+	String get reprendre => 'À reprendre';
+
+	/// fr: 'La candidature {deNom}'
+	String candidature({required Object deNom}) => 'La candidature ${deNom}';
+
+	/// fr: 'Votre réponse'
+	String get votreReponse => 'Votre réponse';
+
+	/// fr: 'La direction'
+	String get direction => 'La direction';
+
+	/// fr: 'Revenir à ma liste'
+	String get revenir => 'Revenir à ma liste';
+
+	/// fr: 'Reprendre'
+	String get ouvrir => 'Reprendre';
+}
+
+// Path: studio.reponses
+class Traductions$studio$reponses$fr {
+	Traductions$studio$reponses$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Accepter son dossier'
+	String get accepter => 'Accepter son dossier';
+
+	/// fr: 'La personne l'apprend dans son espace. La direction la contacte quand elle a besoin d'elle.'
+	String get accepterDetail => 'La personne l\'apprend dans son espace. La direction la contacte quand elle a besoin d\'elle.';
+
+	/// fr: 'Demander une précision'
+	String get precision => 'Demander une précision';
+
+	/// fr: 'Vous cochez ce qui manque. Le dossier vous revient quand la personne a répondu.'
+	String get precisionDetail => 'Vous cochez ce qui manque. Le dossier vous revient quand la personne a répondu.';
+
+	/// fr: 'Choisir un moment'
+	String get planifier => 'Choisir un moment';
+
+	/// fr: 'La personne reçoit l'heure toute seule.'
+	String get planifierDetail => 'La personne reçoit l\'heure toute seule.';
+
+	/// fr: 'Laisser la direction décider'
+	String get laisser => 'Laisser la direction décider';
+
+	/// fr: 'Vous hésitez, ou vous diriez non.'
+	String get laisserDetail => 'Vous hésitez, ou vous diriez non.';
+}
+
+// Path: studio.avis
+class Traductions$studio$avis$fr {
+	Traductions$studio$avis$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Votre avis ?'
+	String get titre => 'Votre avis ?';
+
+	/// fr: 'Que faire ?'
+	String get moment => 'Que faire ?';
+
+	/// fr: 'Envoyer mon avis'
+	String get envoyer => 'Envoyer mon avis';
+
+	/// fr: 'Continuer'
+	String get continuer => 'Continuer';
+
+	/// fr: 'Touchez d'abord une réponse.'
+	String get manque => 'Touchez d\'abord une réponse.';
+
+	/// fr: 'Un mot pour la direction (facultatif)'
+	String get mot => 'Un mot pour la direction (facultatif)';
+}
+
+// Path: studio.dossier
+class Traductions$studio$dossier$fr {
+	Traductions$studio$dossier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Sa candidature'
+	String get candidature => 'Sa candidature';
+
+	/// fr: 'Son entretien'
+	String get entretien => 'Son entretien';
+
+	/// fr: 'Voir tout le dossier'
+	String get voirTout => 'Voir tout le dossier';
+
+	/// fr: 'Cette personne n'a encore rien écrit.'
+	String get sansReponse => 'Cette personne n\'a encore rien écrit.';
+
+	/// fr: 'Ce dossier n'est plus dans vos tâches.'
+	String get plusLa => 'Ce dossier n\'est plus dans vos tâches.';
+
+	/// fr: 'Il a déjà reçu une réponse, ou la direction s'en occupe.'
+	String get plusLaDetail => 'Il a déjà reçu une réponse, ou la direction s\'en occupe.';
+
+	/// fr: 'Ce dossier a changé pendant que vous le lisiez. Relisez-le, puis répondez.'
+	String get change => 'Ce dossier a changé pendant que vous le lisiez. Relisez-le, puis répondez.';
+
+	/// fr: 'Votre réponse n'est pas partie. Réessayez.'
+	String get echec => 'Votre réponse n\'est pas partie. Réessayez.';
+}
+
+// Path: studio.fait
+class Traductions$studio$fait$fr {
+	Traductions$studio$fait$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'C'est fait'
+	String get titre => 'C\'est fait';
+
+	/// fr: 'Le dossier {deNom} est accepté.'
+	String accepter({required Object deNom}) => 'Le dossier ${deNom} est accepté.';
+
+	/// fr: 'Votre demande est partie à {nom}.'
+	String precision({required Object nom}) => 'Votre demande est partie à ${nom}.';
+
+	/// fr: 'La direction décidera pour {nom}.'
+	String laisser({required Object nom}) => 'La direction décidera pour ${nom}.';
+
+	/// fr: 'L'entretien {deNom} est fixé.'
+	String planifier({required Object deNom}) => 'L\'entretien ${deNom} est fixé.';
+
+	/// fr: '{fait} sur {objectif} aujourd'hui'
+	String sur({required Object fait, required Object objectif}) => '${fait} sur ${objectif} aujourd\'hui';
+
+	/// fr: '{fait} aujourd'hui'
+	String compte({required Object fait}) => '${fait} aujourd\'hui';
+
+	/// fr: 'Ensuite'
+	String get ensuite => 'Ensuite';
+
+	/// fr: 'Continuer'
+	String get continuer => 'Continuer';
+
+	/// fr: 'M'arrêter là'
+	String get arreter => 'M\'arrêter là';
+
+	/// fr: 'Vous pouvez vous arrêter là. Le reste attendra demain.'
+	String get pause => 'Vous pouvez vous arrêter là. Le reste attendra demain.';
+
+	/// fr: 'Continuer quand même'
+	String get quandMeme => 'Continuer quand même';
+
+	/// fr: 'Voir ma journée'
+	String get maJournee => 'Voir ma journée';
+}
+
+// Path: studio.toutFait
+class Traductions$studio$toutFait$fr {
+	Traductions$studio$toutFait$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Tout est fait'
+	String get titre => 'Tout est fait';
+
+	/// fr: 'Tout est fait, {prenom}'
+	String titreNom({required Object prenom}) => 'Tout est fait, ${prenom}';
+
+	/// fr: 'Rien ne vous attend. Un nouveau dossier s'affichera ici tout seul.'
+	String get phrase => 'Rien ne vous attend. Un nouveau dossier s\'affichera ici tout seul.';
+
+	/// fr: 'Aujourd'hui, vous avez'
+	String get bilan => 'Aujourd\'hui, vous avez';
+
+	/// fr: '(one) {accepté {n} dossier} (other) {accepté {n} dossiers}'
+	String accepter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'accepté ${n} dossier',
+		other: 'accepté ${n} dossiers',
+	);
+
+	/// fr: '(one) {demandé {n} précision} (other) {demandé {n} précisions}'
+	String precision({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'demandé ${n} précision',
+		other: 'demandé ${n} précisions',
+	);
+
+	/// fr: '(one) {fixé {n} entretien} (other) {fixé {n} entretiens}'
+	String planifier({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'fixé ${n} entretien',
+		other: 'fixé ${n} entretiens',
+	);
+
+	/// fr: '(one) {laissé {n} dossier à la direction} (other) {laissé {n} dossiers à la direction}'
+	String laisser({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'laissé ${n} dossier à la direction',
+		other: 'laissé ${n} dossiers à la direction',
+	);
+}
+
+// Path: studio.bienvenue
+class Traductions$studio$bienvenue$fr {
+	Traductions$studio$bienvenue$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Bienvenue, {prenom}'
+	String titre({required Object prenom}) => 'Bienvenue, ${prenom}';
+
+	/// fr: 'Bienvenue'
+	String get sansNom => 'Bienvenue';
+
+	/// fr: 'La direction de Rewayah Academy compte sur vous.'
+	String get invite => 'La direction de Rewayah Academy compte sur vous.';
+
+	/// fr: 'Votre mission'
+	String get mission => 'Votre mission';
+
+	/// fr: 'Vos trois premiers pas'
+	String get pas => 'Vos trois premiers pas';
+
+	/// fr: 'Lire le guide'
+	String get guide => 'Lire le guide';
+
+	/// fr: 'Regarder les points à vérifier'
+	String get grille => 'Regarder les points à vérifier';
+
+	/// fr: 'Faire votre première tâche'
+	String get premiere => 'Faire votre première tâche';
+
+	/// fr: 'À votre rythme'
+	String get rythme => 'À votre rythme';
+
+	/// fr: 'Commencer'
+	String get commencer => 'Commencer';
+
+	/// fr: 'Fait'
+	String get fait => 'Fait';
+}
+
+// Path: studio.aides
+class Traductions$studio$aides$fr {
+	Traductions$studio$aides$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Tout ce qui vous aide, rangé par tâche.'
+	String get sousTitre => 'Tout ce qui vous aide, rangé par tâche.';
+
+	/// fr: 'Que cherchez-vous ?'
+	String get chercher => 'Que cherchez-vous ?';
+
+	/// fr: 'Rien pour « {mot} »'
+	String rien({required Object mot}) => 'Rien pour « ${mot} »';
+
+	/// fr: 'Essayez un mot plus simple.'
+	String get rienDetail => 'Essayez un mot plus simple.';
+
+	/// fr: 'Pour étudier une candidature'
+	String get pourEtudier => 'Pour étudier une candidature';
+
+	/// fr: 'Pour planifier un entretien'
+	String get pourPlanifier => 'Pour planifier un entretien';
+
+	/// fr: 'Pour tous'
+	String get pourTous => 'Pour tous';
+
+	/// fr: '{n} min'
+	String minutes({required Object n}) => '${n} min';
+
+	/// fr: 'Nouveau'
+	String get nouveau => 'Nouveau';
+
+	/// fr: 'Vidéo'
+	String get video => 'Vidéo';
+
+	/// fr: 'À lire'
+	String get document => 'À lire';
+
+	/// fr: 'Lien à envoyer'
+	String get lien => 'Lien à envoyer';
+
+	/// fr: 'À copier'
+	String get phrases => 'À copier';
+
+	/// fr: 'Copier'
+	String get copier => 'Copier';
+
+	/// fr: 'C'est copié.'
+	String get copie => 'C\'est copié.';
+
+	/// fr: 'Ouvrir'
+	String get ouvrir => 'Ouvrir';
+
+	/// fr: 'La copie n'a pas marché. Touchez longtemps le texte pour le copier.'
+	String get copieEchec => 'La copie n\'a pas marché. Touchez longtemps le texte pour le copier.';
+}
+
+// Path: studio.guide
+class Traductions$studio$guide$fr {
+	Traductions$studio$guide$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le guide'
+	String get titre => 'Le guide';
+
+	/// fr: 'Les étapes, à garder sous les yeux.'
+	String get utilite => 'Les étapes, à garder sous les yeux.';
+
+	/// fr: 'Ce qu'on attend de vous'
+	String get attenduTitre => 'Ce qu\'on attend de vous';
+
+	/// fr: 'Dire si cette personne peut enseigner chez nous. Rien de plus.'
+	String get attendu => 'Dire si cette personne peut enseigner chez nous. Rien de plus.';
+
+	/// fr: 'Les quatre points à regarder'
+	String get pointsTitre => 'Les quatre points à regarder';
+
+	/// fr: 'La langue, le niveau en Coran, les heures, et l'expérience.'
+	String get points => 'La langue, le niveau en Coran, les heures, et l\'expérience.';
+
+	/// fr: 'Si vous hésitez'
+	String get doute => 'Si vous hésitez';
+
+	/// fr: 'Choisissez « Laisser la direction décider ». Hésiter n'est pas une faute.'
+	String get douteDetail => 'Choisissez « Laisser la direction décider ». Hésiter n\'est pas une faute.';
+
+	/// fr: 'Ce qu'on ne promet pas'
+	String get promesseTitre => 'Ce qu\'on ne promet pas';
+
+	/// fr: 'Ni entretien, ni date, ni classe. La direction contacte une personne quand elle a besoin d'elle.'
+	String get promesse => 'Ni entretien, ni date, ni classe. La direction contacte une personne quand elle a besoin d\'elle.';
+}
+
+// Path: studio.grille
+class Traductions$studio$grille$fr {
+	Traductions$studio$grille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les points à vérifier'
+	String get titre => 'Les points à vérifier';
+
+	/// fr: 'Quatre questions, dans cet ordre.'
+	String get utilite => 'Quatre questions, dans cet ordre.';
+
+	/// fr: 'La langue'
+	String get langueTitre => 'La langue';
+
+	/// fr: 'Parle-t-elle bien la langue des élèves ?'
+	String get langue => 'Parle-t-elle bien la langue des élèves ?';
+
+	/// fr: 'Le Coran'
+	String get coranTitre => 'Le Coran';
+
+	/// fr: 'Combien a-t-elle mémorisé ? A-t-elle une ijaza ?'
+	String get coran => 'Combien a-t-elle mémorisé ? A-t-elle une ijaza ?';
+
+	/// fr: 'Les heures'
+	String get heuresTitre => 'Les heures';
+
+	/// fr: 'Est-elle libre le soir ou le week-end, quand les familles le sont ?'
+	String get heures => 'Est-elle libre le soir ou le week-end, quand les familles le sont ?';
+
+	/// fr: 'L'expérience'
+	String get experienceTitre => 'L\'expérience';
+
+	/// fr: 'A-t-elle déjà enseigné, et à qui ?'
+	String get experience => 'A-t-elle déjà enseigné, et à qui ?';
+}
+
+// Path: studio.phrases
+class Traductions$studio$phrases$fr {
+	Traductions$studio$phrases$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les phrases prêtes'
+	String get titre => 'Les phrases prêtes';
+
+	/// fr: 'Pour demander une précision sans chercher ses mots.'
+	String get utilite => 'Pour demander une précision sans chercher ses mots.';
+
+	/// fr: 'Avez-vous déjà enseigné à des enfants ? Si oui, à quel âge ?'
+	String get p1 => 'Avez-vous déjà enseigné à des enfants ? Si oui, à quel âge ?';
+
+	/// fr: 'Quels soirs êtes-vous libre chaque semaine ?'
+	String get p2 => 'Quels soirs êtes-vous libre chaque semaine ?';
+
+	/// fr: 'Avec qui avez-vous appris le tajwid ?'
+	String get p3 => 'Avec qui avez-vous appris le tajwid ?';
+}
+
+// Path: studio.entretien
+class Traductions$studio$entretien$fr {
+	Traductions$studio$entretien$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le déroulé de l'entretien'
+	String get titre => 'Le déroulé de l\'entretien';
+
+	/// fr: 'Quoi demander, et dans quel ordre.'
+	String get utilite => 'Quoi demander, et dans quel ordre.';
+
+	/// fr: 'Pour commencer'
+	String get debutTitre => 'Pour commencer';
+
+	/// fr: 'Saluez, puis présentez l'académie en une phrase.'
+	String get debut => 'Saluez, puis présentez l\'académie en une phrase.';
+
+	/// fr: 'Au milieu'
+	String get milieuTitre => 'Au milieu';
+
+	/// fr: 'Demandez une courte récitation, puis comment se passe un cours chez cette personne.'
+	String get milieu => 'Demandez une courte récitation, puis comment se passe un cours chez cette personne.';
+
+	/// fr: 'Pour finir'
+	String get finTitre => 'Pour finir';
+
+	/// fr: 'Dites que la direction écrira la suite. Ne promettez rien.'
+	String get fin => 'Dites que la direction écrira la suite. Ne promettez rien.';
+}
+
+// Path: studio.lettre
+class Traductions$studio$lettre$fr {
+	Traductions$studio$lettre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le guide de l'enseignant'
+	String get titre => 'Le guide de l\'enseignant';
+
+	/// fr: 'À envoyer à un candidat qui pose des questions.'
+	String get utilite => 'À envoyer à un candidat qui pose des questions.';
+}
+
+// Path: studio.direction
+class Traductions$studio$direction$fr {
+	Traductions$studio$direction$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce que vous confiez, où en est chacun, et ce que vous en pensez.'
+	String get sousTitre => 'Ce que vous confiez, où en est chacun, et ce que vous en pensez.';
+
+	/// fr: 'Où en est chacun'
+	String get chacun => 'Où en est chacun';
+
+	/// fr: 'Personne n'a encore de mission.'
+	String get aucun => 'Personne n\'a encore de mission.';
+
+	/// fr: 'Confiez-en une : en ouvrant son Studio, la personne saura quoi faire.'
+	String get aucunDetail => 'Confiez-en une : en ouvrant son Studio, la personne saura quoi faire.';
+
+	/// fr: '{fait} sur {objectif} aujourd'hui'
+	String aujourdhui({required Object fait, required Object objectif}) => '${fait} sur ${objectif} aujourd\'hui';
+
+	/// fr: '{fait} sur {objectif} cette semaine'
+	String semaine({required Object fait, required Object objectif}) => '${fait} sur ${objectif} cette semaine';
+
+	/// fr: '{fait} aujourd'hui'
+	String aujourdhuiSeul({required Object fait}) => '${fait} aujourd\'hui';
+
+	/// fr: '{fait} cette semaine'
+	String semaineSeule({required Object fait}) => '${fait} cette semaine';
+
+	/// fr: 'Étudie les candidatures'
+	String get etudier => 'Étudie les candidatures';
+
+	/// fr: 'Planifie les entretiens'
+	String get planifier => 'Planifie les entretiens';
+
+	/// fr: 'Changer combien'
+	String get regler => 'Changer combien';
+
+	/// fr: 'Un travail à relire'
+	String get aRelire => 'Un travail à relire';
+
+	/// fr: 'Rien à relire pour l'instant.'
+	String get aRelireVide => 'Rien à relire pour l\'instant.';
+
+	/// fr: '{nom} a accepté le dossier {deCandidat}'
+	String aAccepte({required Object nom, required Object deCandidat}) => '${nom} a accepté le dossier ${deCandidat}';
+
+	/// fr: '{nom} a demandé une précision à {candidat}'
+	String aPrecision({required Object nom, required Object candidat}) => '${nom} a demandé une précision à ${candidat}';
+
+	/// fr: '{nom} a fixé l'entretien {deCandidat}'
+	String aPlanifie({required Object nom, required Object deCandidat}) => '${nom} a fixé l\'entretien ${deCandidat}';
+
+	/// fr: 'Bien fait'
+	String get bien => 'Bien fait';
+
+	/// fr: 'À reprendre'
+	String get reprendre => 'À reprendre';
+
+	/// fr: 'Voir le dossier'
+	String get voir => 'Voir le dossier';
+
+	/// fr: 'Que faut-il reprendre ?'
+	String get raison => 'Que faut-il reprendre ?';
+
+	/// fr: 'La personne lit cette phrase, puis rouvre le dossier.'
+	String get raisonAide => 'La personne lit cette phrase, puis rouvre le dossier.';
+
+	/// fr: 'Envoyer'
+	String get envoyer => 'Envoyer';
+
+	/// fr: 'Un mot (facultatif)'
+	String get mot => 'Un mot (facultatif)';
+
+	/// fr: 'C'est dit à {nom}.'
+	String dit({required Object nom}) => 'C\'est dit à ${nom}.';
+
+	/// fr: 'Rien n'est parti. Réessayez.'
+	String get echec => 'Rien n\'est parti. Réessayez.';
+
+	/// fr: '(one) {Encore {n} travail à relire} (other) {Encore {n} travaux à relire}'
+	String suivants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Encore ${n} travail à relire',
+		other: 'Encore ${n} travaux à relire',
+	);
+
+	/// fr: 'À vous de décider'
+	String get laisses => 'À vous de décider';
+
+	/// fr: '{nom} vous laisse décider pour {candidat}'
+	String laisse({required Object nom, required Object candidat}) => '${nom} vous laisse décider pour ${candidat}';
+
+	/// fr: 'Ouvrir le dossier'
+	String get decider => 'Ouvrir le dossier';
+}
+
+// Path: studio.confier
+class Traductions$studio$confier$fr {
+	Traductions$studio$confier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Confier une mission'
+	String get titre => 'Confier une mission';
+
+	/// fr: 'À qui ?'
+	String get qui => 'À qui ?';
+
+	/// fr: 'Pour quoi faire ?'
+	String get quoi => 'Pour quoi faire ?';
+
+	/// fr: 'Combien ?'
+	String get combien => 'Combien ?';
+
+	/// fr: 'Étudier les candidatures'
+	String get etudier => 'Étudier les candidatures';
+
+	/// fr: 'La personne accepte, demande une précision, ou vous laisse décider.'
+	String get etudierDetail => 'La personne accepte, demande une précision, ou vous laisse décider.';
+
+	/// fr: 'Planifier les entretiens'
+	String get planifier => 'Planifier les entretiens';
+
+	/// fr: 'Seulement pour les dossiers dont vous la rendez responsable.'
+	String get planifierDetail => 'Seulement pour les dossiers dont vous la rendez responsable.';
+
+	/// fr: 'Par jour'
+	String get jour => 'Par jour';
+
+	/// fr: 'Par semaine'
+	String get semaine => 'Par semaine';
+
+	/// fr: 'Moins'
+	String get moins => 'Moins';
+
+	/// fr: 'Plus'
+	String get plus => 'Plus';
+
+	/// fr: '{nom} étudie {jour} candidatures par jour, {semaine} par semaine.'
+	String resumeEtudier({required Object nom, required Object jour, required Object semaine}) => '${nom} étudie ${jour} candidatures par jour, ${semaine} par semaine.';
+
+	/// fr: '{nom} fixe {jour} entretiens par jour, {semaine} par semaine.'
+	String resumePlanifier({required Object nom, required Object jour, required Object semaine}) => '${nom} fixe ${jour} entretiens par jour, ${semaine} par semaine.';
+
+	/// fr: 'Confier la mission'
+	String get bouton => 'Confier la mission';
+
+	/// fr: 'Enregistrer'
+	String get boutonRegler => 'Enregistrer';
+
+	/// fr: 'La mission est confiée à {nom}.'
+	String fait({required Object nom}) => 'La mission est confiée à ${nom}.';
+
+	/// fr: 'C'est changé pour {nom}.'
+	String regle({required Object nom}) => 'C\'est changé pour ${nom}.';
+
+	/// fr: 'La mission n'a pas été confiée. Réessayez.'
+	String get echec => 'La mission n\'a pas été confiée. Réessayez.';
+
+	/// fr: 'Aucun compte actif à qui confier une mission. Invitez d'abord une personne dans l'équipe.'
+	String get personne => 'Aucun compte actif à qui confier une mission. Invitez d\'abord une personne dans l\'équipe.';
+
+	/// fr: 'La personne voit seulement les candidatures de son côté : hommes ou femmes.'
+	String get cote => 'La personne voit seulement les candidatures de son côté : hommes ou femmes.';
+}
+
+// Path: studio.ajout
+class Traductions$studio$ajout$fr {
+	Traductions$studio$ajout$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les aides'
+	String get titre => 'Les aides';
+
+	/// fr: 'Le guide, les points à vérifier et les phrases prêtes y sont déjà.'
+	String get sousTitre => 'Le guide, les points à vérifier et les phrases prêtes y sont déjà.';
+
+	/// fr: 'Ajouter une aide'
+	String get ajouter => 'Ajouter une aide';
+
+	/// fr: 'C'est quoi ?'
+	String get nature => 'C\'est quoi ?';
+
+	/// fr: 'Son nom'
+	String get nom => 'Son nom';
+
+	/// fr: 'Son adresse'
+	String get adresse => 'Son adresse';
+
+	/// fr: 'Elle commence par https://'
+	String get adresseAide => 'Elle commence par https://';
+
+	/// fr: 'À quoi elle sert (facultatif)'
+	String get utilite => 'À quoi elle sert (facultatif)';
+
+	/// fr: 'Combien de minutes (facultatif)'
+	String get minutes => 'Combien de minutes (facultatif)';
+
+	/// fr: 'Pour qui ?'
+	String get pour => 'Pour qui ?';
+
+	/// fr: 'Ajouter'
+	String get enregistrer => 'Ajouter';
+
+	/// fr: 'L'aide est ajoutée.'
+	String get ajoutee => 'L\'aide est ajoutée.';
+
+	/// fr: 'Retirer'
+	String get retirer => 'Retirer';
+
+	/// fr: 'L'aide est retirée.'
+	String get retiree => 'L\'aide est retirée.';
+
+	/// fr: 'Vérifiez le nom et l'adresse : elle doit commencer par https://'
+	String get refus => 'Vérifiez le nom et l\'adresse : elle doit commencer par https://';
+
+	/// fr: 'L'aide n'a pas été ajoutée. Réessayez.'
+	String get echec => 'L\'aide n\'a pas été ajoutée. Réessayez.';
+
+	/// fr: 'L'aide n'a pas été retirée. Réessayez.'
+	String get retraitEchec => 'L\'aide n\'a pas été retirée. Réessayez.';
+}
+
+// Path: studio.notifications
+class Traductions$studio$notifications$fr {
+	Traductions$studio$notifications$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'La direction vous confie une mission.'
+	String get mission => 'La direction vous confie une mission.';
+
+	/// fr: 'La direction a relu votre travail : bien fait.'
+	String get bien => 'La direction a relu votre travail : bien fait.';
+
+	/// fr: 'La direction vous demande de reprendre un dossier.'
+	String get reprendre => 'La direction vous demande de reprendre un dossier.';
+
+	/// fr: 'Un dossier vous est laissé : c'est à vous de décider.'
+	String get laisse => 'Un dossier vous est laissé : c\'est à vous de décider.';
 }
 
 // Path: commun.etats.recharge1
@@ -48848,8 +49732,8 @@ class Traductions$nav$espaces$dans$fr {
 
 	// Translations
 
-	/// fr: 'Vous êtes dans le bureau de la direction.'
-	String get bureau => 'Vous êtes dans le bureau de la direction.';
+	/// fr: 'Vous êtes dans le Studio.'
+	String get bureau => 'Vous êtes dans le Studio.';
 
 	/// fr: 'Vous êtes dans votre espace enseignant.'
 	String get enseignant => 'Vous êtes dans votre espace enseignant.';
@@ -48875,8 +49759,8 @@ class Traductions$nav$espaces$revenir$fr {
 
 	// Translations
 
-	/// fr: 'Revenir au bureau de la direction'
-	String get bureau => 'Revenir au bureau de la direction';
+	/// fr: 'Revenir au Studio'
+	String get bureau => 'Revenir au Studio';
 
 	/// fr: 'Revenir à votre espace enseignant'
 	String get enseignant => 'Revenir à votre espace enseignant';
@@ -48902,8 +49786,8 @@ class Traductions$nav$espaces$ouvrir$fr {
 
 	// Translations
 
-	/// fr: 'Ouvrir dans le bureau de la direction'
-	String get bureau => 'Ouvrir dans le bureau de la direction';
+	/// fr: 'Ouvrir dans le Studio'
+	String get bureau => 'Ouvrir dans le Studio';
 
 	/// fr: 'Ouvrir dans votre espace enseignant'
 	String get enseignant => 'Ouvrir dans votre espace enseignant';
@@ -53468,9 +54352,6 @@ class Traductions$com$socle$lexique$fr {
 	/// fr: 'Communauté enseignants'
 	String get communaute => 'Communauté enseignants';
 
-	/// fr: 'Le Studio'
-	String get studio => 'Le Studio';
-
 	/// fr: 'Aujourd'hui'
 	String get aujourdhui => 'Aujourd\'hui';
 
@@ -53494,12 +54375,6 @@ class Traductions$com$socle$lexique$fr {
 
 	/// fr: 'Signaler'
 	String get signaler => 'Signaler';
-
-	/// fr: 'Mode focus'
-	String get modeFocus => 'Mode focus';
-
-	/// fr: 'Quitter le focus'
-	String get quitterFocus => 'Quitter le focus';
 
 	/// fr: 'À traiter'
 	String get aTraiter => 'À traiter';
@@ -53614,15 +54489,6 @@ class Traductions$com$socle$navigation$fr {
 
 	/// fr: 'Ouvrir les notifications'
 	String get ouvrirNotifications => 'Ouvrir les notifications';
-
-	/// fr: 'Le Studio'
-	String get studio => _root.com.socle.lexique.studio;
-
-	/// fr: 'Ouvrir Le Studio'
-	String get ouvrirStudio => 'Ouvrir Le Studio';
-
-	/// fr: 'Quitter Le Studio'
-	String get quitterStudio => 'Quitter Le Studio';
 
 	/// fr: 'Messages'
 	String get messages => _root.com.socle.lexique.messages;
@@ -54851,419 +55717,6 @@ class Traductions$com$communaute$demo$fr {
 	String get lecteurSeul => 'Lecture seule, sans publication';
 
 	late final Traductions$com$communaute$demo$f$fr f = Traductions$com$communaute$demo$f$fr.internal(_root);
-}
-
-// Path: com.studio.focus
-class Traductions$com$studio$focus$fr {
-	Traductions$com$studio$focus$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Mode focus'
-	String get entrer => _root.com.socle.lexique.modeFocus;
-
-	/// fr: 'Quitter le focus'
-	String get quitter => _root.com.socle.lexique.quitterFocus;
-
-	/// fr: 'Focus activé'
-	String get actif => 'Focus activé';
-
-	/// fr: 'Focus activé. Échap pour quitter.'
-	String get actifAvecEchap => 'Focus activé. Échap pour quitter.';
-
-	/// fr: 'Masquez les panneaux secondaires pour vous concentrer sur cette discussion.'
-	String get aide => 'Masquez les panneaux secondaires pour vous concentrer sur cette discussion.';
-}
-
-// Path: com.studio.aujourdhui
-class Traductions$com$studio$aujourdhui$fr {
-	Traductions$com$studio$aujourdhui$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Aujourd'hui'
-	String get titre => _root.com.socle.lexique.aujourdhui;
-
-	/// fr: 'Ce qui mérite votre attention dans Le Studio'
-	String get sousTitre => 'Ce qui mérite votre attention dans Le Studio';
-
-	late final Traductions$com$studio$aujourdhui$indicateurs$fr indicateurs = Traductions$com$studio$aujourdhui$indicateurs$fr.internal(_root);
-	late final Traductions$com$studio$aujourdhui$blocs$fr blocs = Traductions$com$studio$aujourdhui$blocs$fr.internal(_root);
-	late final Traductions$com$studio$aujourdhui$videsBlocs$fr videsBlocs = Traductions$com$studio$aujourdhui$videsBlocs$fr.internal(_root);
-
-	/// fr: 'Rien à traiter pour le moment'
-	String get videTitre => 'Rien à traiter pour le moment';
-
-	/// fr: 'Dans {nom}'
-	String dansCanal({required Object nom}) => 'Dans ${nom}';
-
-	/// fr: 'Échéance le {date}'
-	String echeance({required Object date}) => 'Échéance le ${date}';
-
-	/// fr: 'Se traite dans {module}'
-	String seTraiteDans({required Object module}) => 'Se traite dans ${module}';
-
-	/// fr: 'Ouvrir dans {module} : {libelle}'
-	String ouvrirDans({required Object module, required Object libelle}) => 'Ouvrir dans ${module} : ${libelle}';
-
-	late final Traductions$com$studio$aujourdhui$modules$fr modules = Traductions$com$studio$aujourdhui$modules$fr.internal(_root);
-	late final Traductions$com$studio$aujourdhui$acces$fr acces = Traductions$com$studio$aujourdhui$acces$fr.internal(_root);
-}
-
-// Path: com.studio.brouillons
-class Traductions$com$studio$brouillons$fr {
-	Traductions$com$studio$brouillons$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Brouillons'
-	String get titre => 'Brouillons';
-
-	/// fr: 'Les messages commencés dans un canal et pas encore envoyés. Ils restent sur cet appareil le temps de la session, sans synchronisation.'
-	String get detail => 'Les messages commencés dans un canal et pas encore envoyés. Ils restent sur cet appareil le temps de la session, sans synchronisation.';
-
-	/// fr: 'Brouillon dans {nom}'
-	String dansCanal({required Object nom}) => 'Brouillon dans ${nom}';
-
-	/// fr: 'Brouillon dans un canal'
-	String get canalInconnu => 'Brouillon dans un canal';
-
-	/// fr: 'Brouillon dans un canal qui n'est plus disponible'
-	String get canalIndisponible => 'Brouillon dans un canal qui n\'est plus disponible';
-
-	/// fr: 'Modifié le {moment}'
-	String modifie({required Object moment}) => 'Modifié le ${moment}';
-
-	/// fr: 'Reprendre le brouillon dans {nom}'
-	String reprendre({required Object nom}) => 'Reprendre le brouillon dans ${nom}';
-
-	/// fr: 'Aucun brouillon'
-	String get videTitre => 'Aucun brouillon';
-
-	/// fr: 'Un message commencé dans un canal et pas encore envoyé apparaîtra ici.'
-	String get vide => 'Un message commencé dans un canal et pas encore envoyé apparaîtra ici.';
-
-	/// fr: 'Voir tous les brouillons ({nombre})'
-	String tous({required Object nombre}) => 'Voir tous les brouillons (${nombre})';
-
-	/// fr: 'Brouillon restauré. Vous pouvez reprendre votre message.'
-	String get restaure => 'Brouillon restauré. Vous pouvez reprendre votre message.';
-}
-
-// Path: com.studio.navigation
-class Traductions$com$studio$navigation$fr {
-	Traductions$com$studio$navigation$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Aujourd'hui'
-	String get aujourdhui => _root.com.socle.lexique.aujourdhui;
-
-	/// fr: 'Brouillons'
-	String get brouillons => 'Brouillons';
-
-	/// fr: 'Canaux'
-	String get canaux => 'Canaux';
-
-	/// fr: 'Éléments enregistrés'
-	String get enregistres => 'Éléments enregistrés';
-}
-
-// Path: com.studio.sections
-class Traductions$com$studio$sections$fr {
-	Traductions$com$studio$sections$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Organisation'
-	String get organisation => 'Organisation';
-
-	/// fr: 'Admissions & familles'
-	String get admissionsFamilles => 'Admissions & familles';
-
-	/// fr: 'Pédagogie & qualité'
-	String get pedagogieQualite => 'Pédagogie & qualité';
-
-	/// fr: 'Planning & remplacements'
-	String get planningRemplacements => 'Planning & remplacements';
-
-	/// fr: 'Finance'
-	String get finance => 'Finance';
-
-	/// fr: 'Support'
-	String get support => 'Support';
-
-	/// fr: 'Produit & technique'
-	String get produitTechnique => 'Produit & technique';
-
-	/// fr: 'Direction'
-	String get direction => 'Direction';
-}
-
-// Path: com.studio.visibilite
-class Traductions$com$studio$visibilite$fr {
-	Traductions$com$studio$visibilite$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Restreint'
-	String get restreint => 'Restreint';
-
-	/// fr: 'Privé'
-	String get prive => 'Privé';
-
-	/// fr: 'Ouvert à toute l'équipe.'
-	String get visibleDetail => 'Ouvert à toute l\'équipe.';
-
-	/// fr: 'Ouvert à une partie de l'équipe, dont vous faites partie.'
-	String get restreintDetail => 'Ouvert à une partie de l\'équipe, dont vous faites partie.';
-
-	/// fr: 'Canal privé, ouvert à ses seuls membres. Vous en faites partie.'
-	String get priveDetail => 'Canal privé, ouvert à ses seuls membres. Vous en faites partie.';
-}
-
-// Path: com.studio.canal
-class Traductions$com$studio$canal$fr {
-	Traductions$com$studio$canal$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: '1 membre'
-	String get membresUn => '1 membre';
-
-	/// fr: '{nombre} membres'
-	String membres({required Object nombre}) => '${nombre} membres';
-
-	/// fr: 'Écrire dans {nom}'
-	String aide({required Object nom}) => 'Écrire dans ${nom}';
-
-	/// fr: 'Vous pouvez lire ce canal. L'écriture n'y est pas ouverte pour vous.'
-	String get lectureSeule => 'Vous pouvez lire ce canal. L\'écriture n\'y est pas ouverte pour vous.';
-
-	/// fr: 'Aucun message pour le moment'
-	String get aucunMessageTitre => 'Aucun message pour le moment';
-
-	/// fr: 'Les messages de ce canal s'afficheront ici dès leur publication.'
-	String get aucunMessage => 'Les messages de ce canal s\'afficheront ici dès leur publication.';
-
-	/// fr: 'Canal indisponible'
-	String get indisponibleTitre => 'Canal indisponible';
-
-	/// fr: 'Ce canal n'est pas disponible pour vous. Choisissez un autre canal dans la liste.'
-	String get indisponible => 'Ce canal n\'est pas disponible pour vous. Choisissez un autre canal dans la liste.';
-}
-
-// Path: com.studio.panneau
-class Traductions$com$studio$panneau$fr {
-	Traductions$com$studio$panneau$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'À propos du canal'
-	String get titre => 'À propos du canal';
-
-	/// fr: 'À propos'
-	String get aPropos => 'À propos';
-
-	/// fr: 'Section'
-	String get section => 'Section';
-
-	/// fr: 'Visibilité'
-	String get visibilite => 'Visibilité';
-
-	/// fr: 'Éléments épinglés'
-	String get epingles => _root.com.socle.lexique.elementsEpingles;
-
-	/// fr: 'Fichiers récents'
-	String get fichiers => 'Fichiers récents';
-
-	/// fr: 'Liens utiles'
-	String get liens => 'Liens utiles';
-
-	/// fr: 'Vous'
-	String get vous => 'Vous';
-
-	/// fr: 'Paramètres du canal'
-	String get parametres => 'Paramètres du canal';
-
-	/// fr: 'La modification des paramètres arrivera avec le service du Studio.'
-	String get parametresDetail => 'La modification des paramètres arrivera avec le service du Studio.';
-
-	/// fr: 'Ouvrir {titre}'
-	String ouvrir({required Object titre}) => 'Ouvrir ${titre}';
-
-	/// fr: 'Site externe : {hote}'
-	String lienExterne({required Object hote}) => 'Site externe : ${hote}';
-
-	/// fr: 'Rien de partagé pour le moment'
-	String get aucunPartageTitre => 'Rien de partagé pour le moment';
-
-	/// fr: 'Les éléments épinglés, les fichiers et les liens de ce canal apparaîtront ici.'
-	String get aucunPartage => 'Les éléments épinglés, les fichiers et les liens de ce canal apparaîtront ici.';
-}
-
-// Path: com.studio.enregistrer
-class Traductions$com$studio$enregistrer$fr {
-	Traductions$com$studio$enregistrer$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Enregistrer'
-	String get enregistrer => _root.com.socle.lexique.enregistrer;
-
-	/// fr: 'Retirer'
-	String get retirer => 'Retirer';
-
-	/// fr: 'Enregistrer {titre}'
-	String semantiqueEnregistrer({required Object titre}) => 'Enregistrer ${titre}';
-
-	/// fr: 'Retirer {titre} des éléments enregistrés'
-	String semantiqueRetirer({required Object titre}) => 'Retirer ${titre} des éléments enregistrés';
-
-	/// fr: 'Ajouté aux éléments enregistrés : {titre}.'
-	String ajoute({required Object titre}) => 'Ajouté aux éléments enregistrés : ${titre}.';
-
-	/// fr: 'Retiré des éléments enregistrés : {titre}.'
-	String retire({required Object titre}) => 'Retiré des éléments enregistrés : ${titre}.';
-
-	/// fr: 'L'enregistrement n'a pas encore été confirmé. Réessayez dans un instant.'
-	String get nonConfirme => 'L\'enregistrement n\'a pas encore été confirmé. Réessayez dans un instant.';
-}
-
-// Path: com.studio.enregistres
-class Traductions$com$studio$enregistres$fr {
-	Traductions$com$studio$enregistres$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Les canaux et les éléments que vous gardez sous la main. Chacun s'ouvre à sa place d'origine.'
-	String get detail => 'Les canaux et les éléments que vous gardez sous la main. Chacun s\'ouvre à sa place d\'origine.';
-
-	/// fr: 'Aucun élément enregistré'
-	String get videTitre => 'Aucun élément enregistré';
-
-	/// fr: 'Touchez Enregistrer dans le panneau d'un canal pour retrouver un canal ou un élément ici.'
-	String get vide => 'Touchez Enregistrer dans le panneau d\'un canal pour retrouver un canal ou un élément ici.';
-
-	/// fr: 'Ouvrir {titre}'
-	String ouvrir({required Object titre}) => 'Ouvrir ${titre}';
-
-	/// fr: '{type}, ne s'ouvre plus d'ici'
-	String sansDestination({required Object type}) => '${type}, ne s\'ouvre plus d\'ici';
-
-	late final Traductions$com$studio$enregistres$types$fr types = Traductions$com$studio$enregistres$types$fr.internal(_root);
-}
-
-// Path: com.studio.recherche
-class Traductions$com$studio$recherche$fr {
-	Traductions$com$studio$recherche$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Rechercher dans Le Studio'
-	String get champ => 'Rechercher dans Le Studio';
-
-	/// fr: 'Canal, message ou fichier'
-	String get aide => 'Canal, message ou fichier';
-
-	/// fr: 'Aucun résultat'
-	String get aucunTitre => 'Aucun résultat';
-
-	/// fr: 'Rien ne correspond à « {texte} » dans vos canaux. Essayez un autre mot.'
-	String aucun({required Object texte}) => 'Rien ne correspond à « ${texte} » dans vos canaux. Essayez un autre mot.';
-
-	/// fr: 'Rien de ce type ne correspond. Choisissez Tout pour voir les autres résultats.'
-	String get aucunDansFiltre => 'Rien de ce type ne correspond. Choisissez Tout pour voir les autres résultats.';
-
-	/// fr: '1 résultat'
-	String get resultatUn => '1 résultat';
-
-	/// fr: '{nombre} résultats'
-	String resultats({required Object nombre}) => '${nombre} résultats';
-
-	/// fr: 'Type de résultat'
-	String get filtre => 'Type de résultat';
-
-	/// fr: 'Tout'
-	String get tout => 'Tout';
-
-	/// fr: 'Canaux'
-	String get canaux => 'Canaux';
-
-	/// fr: 'Messages'
-	String get messages => 'Messages';
-
-	/// fr: 'Fichiers'
-	String get fichiers => 'Fichiers';
-
-	/// fr: 'Dans {canal}'
-	String dansCanal({required Object canal}) => 'Dans ${canal}';
-
-	/// fr: '{auteur}, dans {canal}'
-	String messageDe({required Object auteur, required Object canal}) => '${auteur}, dans ${canal}';
-}
-
-// Path: com.studio.demo
-class Traductions$com$studio$demo$fr {
-	Traductions$com$studio$demo$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Un canal en mode focus'
-	String get focus => 'Un canal en mode focus';
-
-	/// fr: 'Aujourd'hui sans activité'
-	String get aujourdhuiVide => 'Aujourd\'hui sans activité';
-
-	/// fr: 'Dans l'application, cette ligne ouvre {module}. La démonstration reste sur cette page.'
-	String horsDemo({required Object module}) => 'Dans l\'application, cette ligne ouvre ${module}. La démonstration reste sur cette page.';
-
-	/// fr: 'Choisissez une situation à essayer.'
-	String get choisir => 'Choisissez une situation à essayer.';
-
-	/// fr: 'Le Studio et ses canaux'
-	String get normale => 'Le Studio et ses canaux';
-
-	/// fr: 'Envoi non confirmé'
-	String get echec => 'Envoi non confirmé';
-
-	/// fr: 'Hors ligne'
-	String get horsLigne => 'Hors ligne';
-
-	/// fr: 'Adresse d'un canal privé qui ne vous est pas ouvert'
-	String get canalPrive => 'Adresse d\'un canal privé qui ne vous est pas ouvert';
-
-	/// fr: 'Aucun canal ouvert'
-	String get sansCanaux => 'Aucun canal ouvert';
-
-	/// fr: 'Situation : {situation}'
-	String vue({required Object situation}) => 'Situation : ${situation}';
-
-	late final Traductions$com$studio$demo$f$fr f = Traductions$com$studio$demo$f$fr.internal(_root);
 }
 
 // Path: com.annonces.simple
@@ -70433,12 +70886,6 @@ class Traductions$com$socle$navigation$provisoire$fr {
 	/// fr: 'L'espace d'échange entre enseignants arrivera bientôt ici.'
 	String get communauteDetail => 'L\'espace d\'échange entre enseignants arrivera bientôt ici.';
 
-	/// fr: 'Le Studio'
-	String get studioTitre => _root.com.socle.lexique.studio;
-
-	/// fr: 'L'espace de travail de l'équipe arrivera bientôt ici.'
-	String get studioDetail => 'L\'espace de travail de l\'équipe arrivera bientôt ici.';
-
 	/// fr: 'Administration des communications'
 	String get administrationTitre => 'Administration des communications';
 
@@ -70854,384 +71301,6 @@ class Traductions$com$communaute$demo$f$fr {
 	String get fichierChoisi => 'Fiche_seance.pdf';
 }
 
-// Path: com.studio.aujourdhui.indicateurs
-class Traductions$com$studio$aujourdhui$indicateurs$fr {
-	Traductions$com$studio$aujourdhui$indicateurs$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Indicateurs d'attention'
-	String get titre => 'Indicateurs d\'attention';
-
-	/// fr: 'À traiter'
-	String get aTraiter => _root.com.socle.lexique.aTraiter;
-
-	/// fr: 'Mentions et réponses'
-	String get mentions => 'Mentions et réponses';
-
-	/// fr: 'Décisions en attente'
-	String get decisions => 'Décisions en attente';
-
-	/// fr: 'Non lus'
-	String get nonLus => 'Non lus';
-}
-
-// Path: com.studio.aujourdhui.blocs
-class Traductions$com$studio$aujourdhui$blocs$fr {
-	Traductions$com$studio$aujourdhui$blocs$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'À traiter aujourd'hui'
-	String get aTraiter => 'À traiter aujourd\'hui';
-
-	/// fr: 'Mentions et réponses'
-	String get mentions => 'Mentions et réponses';
-
-	/// fr: 'Décisions en attente'
-	String get decisions => 'Décisions en attente';
-
-	/// fr: 'Échéances proches'
-	String get echeances => 'Échéances proches';
-
-	/// fr: 'Activité récente'
-	String get activite => 'Activité récente';
-
-	/// fr: 'Brouillons'
-	String get brouillons => 'Brouillons';
-
-	/// fr: 'Accès rapides'
-	String get acces => 'Accès rapides';
-}
-
-// Path: com.studio.aujourdhui.videsBlocs
-class Traductions$com$studio$aujourdhui$videsBlocs$fr {
-	Traductions$com$studio$aujourdhui$videsBlocs$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Rien à traiter aujourd'hui.'
-	String get aTraiter => 'Rien à traiter aujourd\'hui.';
-
-	/// fr: 'Aucune mention ni réponse en attente.'
-	String get mentions => 'Aucune mention ni réponse en attente.';
-
-	/// fr: 'Aucune décision en attente.'
-	String get decisions => 'Aucune décision en attente.';
-
-	/// fr: 'Aucune échéance proche.'
-	String get echeances => 'Aucune échéance proche.';
-
-	/// fr: 'Aucune activité récente.'
-	String get activite => 'Aucune activité récente.';
-}
-
-// Path: com.studio.aujourdhui.modules
-class Traductions$com$studio$aujourdhui$modules$fr {
-	Traductions$com$studio$aujourdhui$modules$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Le Studio'
-	String get studio => _root.com.socle.lexique.studio;
-
-	/// fr: 'Finance'
-	String get finance => 'Finance';
-
-	/// fr: 'Planning'
-	String get planning => 'Planning';
-
-	/// fr: 'Dossiers'
-	String get dossiers => 'Dossiers';
-
-	/// fr: 'Classes'
-	String get classes => 'Classes';
-
-	/// fr: 'Admissions'
-	String get admissions => 'Admissions';
-
-	/// fr: 'Demandes'
-	String get demandes => 'Demandes';
-
-	/// fr: 'Administration des communications'
-	String get communications => 'Administration des communications';
-}
-
-// Path: com.studio.aujourdhui.acces
-class Traductions$com$studio$aujourdhui$acces$fr {
-	Traductions$com$studio$aujourdhui$acces$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Messages'
-	String get messages => _root.com.socle.lexique.messagesMetier;
-
-	/// fr: 'Les conversations avec les familles, les enseignants et les contrôleurs'
-	String get messagesDetail => 'Les conversations avec les familles, les enseignants et les contrôleurs';
-
-	/// fr: 'Annonces'
-	String get annonces => 'Annonces';
-
-	/// fr: 'Publier et suivre les annonces'
-	String get annoncesDetail => 'Publier et suivre les annonces';
-
-	/// fr: 'Dossiers à valider'
-	String get dossiers => 'Dossiers à valider';
-
-	/// fr: 'Les dossiers prêts pour une décision'
-	String get dossiersDetail => 'Les dossiers prêts pour une décision';
-
-	/// fr: 'Classes'
-	String get classes => 'Classes';
-
-	/// fr: 'Les classes, leurs horaires et leurs enseignants'
-	String get classesDetail => 'Les classes, leurs horaires et leurs enseignants';
-
-	/// fr: 'Demandes à trancher'
-	String get demandes => 'Demandes à trancher';
-
-	/// fr: 'Les demandes de changement en attente'
-	String get demandesDetail => 'Les demandes de changement en attente';
-}
-
-// Path: com.studio.enregistres.types
-class Traductions$com$studio$enregistres$types$fr {
-	Traductions$com$studio$enregistres$types$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Canal'
-	String get canal => 'Canal';
-
-	/// fr: 'Publication'
-	String get publication => 'Publication';
-
-	/// fr: 'Message'
-	String get message => 'Message';
-
-	/// fr: 'Élément du Studio'
-	String get element => 'Élément du Studio';
-}
-
-// Path: com.studio.demo.f
-class Traductions$com$studio$demo$f$fr {
-	Traductions$com$studio$demo$f$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Nadia'
-	String get nadia => 'Nadia';
-
-	/// fr: 'Direction'
-	String get fonctionDirection => 'Direction';
-
-	/// fr: 'Mariam'
-	String get mariam => 'Mariam';
-
-	/// fr: 'Coordination générale'
-	String get fonctionCoordination => 'Coordination générale';
-
-	/// fr: 'Youssef'
-	String get youssef => 'Youssef';
-
-	/// fr: 'Produit et technique'
-	String get fonctionProduit => 'Produit et technique';
-
-	/// fr: 'Amina'
-	String get amina => 'Amina';
-
-	/// fr: 'Pédagogie'
-	String get fonctionPedagogie => 'Pédagogie';
-
-	/// fr: 'Samira'
-	String get samira => 'Samira';
-
-	/// fr: 'Admissions'
-	String get fonctionAdmissions => 'Admissions';
-
-	/// fr: 'Ibrahim'
-	String get ibrahim => 'Ibrahim';
-
-	/// fr: 'Planning'
-	String get fonctionPlanning => 'Planning';
-
-	/// fr: 'Audio'
-	String get pieceAudio => 'Audio';
-
-	/// fr: 'Planning_T3.pdf'
-	String get fichierPlanning => 'Planning_T3.pdf';
-
-	/// fr: 'Guide_de_moderation.pdf'
-	String get fichierModeration => 'Guide_de_moderation.pdf';
-
-	/// fr: 'vocal-youssef.m4a'
-	String get fichierVocal => 'vocal-youssef.m4a';
-
-	/// fr: 'Compte_rendu_visites.pdf'
-	String get fichierCompteRendu => 'Compte_rendu_visites.pdf';
-
-	/// fr: 'Budget_confidentiel.pdf'
-	String get fichierBudget => 'Budget_confidentiel.pdf';
-
-	/// fr: 'Organisation générale'
-	String get canalOrganisation => 'Organisation générale';
-
-	/// fr: 'Coordination de toute l'équipe'
-	String get canalOrganisationDetail => 'Coordination de toute l\'équipe';
-
-	/// fr: 'Admissions'
-	String get canalAdmissions => 'Admissions';
-
-	/// fr: 'Suivi des demandes d'inscription'
-	String get canalAdmissionsDetail => 'Suivi des demandes d\'inscription';
-
-	/// fr: 'Suivi qualité'
-	String get canalQualite => 'Suivi qualité';
-
-	/// fr: 'Retours des visites de contrôle'
-	String get canalQualiteDetail => 'Retours des visites de contrôle';
-
-	/// fr: 'Remplacements'
-	String get canalRemplacements => 'Remplacements';
-
-	/// fr: 'Absences et remplacements de la semaine'
-	String get canalRemplacementsDetail => 'Absences et remplacements de la semaine';
-
-	/// fr: 'Clôture du mois'
-	String get canalCloture => 'Clôture du mois';
-
-	/// fr: 'Préparation de la clôture mensuelle'
-	String get canalClotureDetail => 'Préparation de la clôture mensuelle';
-
-	/// fr: 'Direction stratégique'
-	String get canalDirection => 'Direction stratégique';
-
-	/// fr: 'Orientations de la direction'
-	String get canalDirectionDetail => 'Orientations de la direction';
-
-	/// fr: 'Bonjour à toute l'équipe. Voici le planning du prochain trimestre, dites-moi si quelque chose ne va pas.'
-	String get messagePlanning => 'Bonjour à toute l\'équipe. Voici le planning du prochain trimestre, dites-moi si quelque chose ne va pas.';
-
-	/// fr: 'Je mets à jour les supports du niveau 2 et on fait le point demain.'
-	String get messageSupports => 'Je mets à jour les supports du niveau 2 et on fait le point demain.';
-
-	/// fr: 'Merci à tous pour la semaine.'
-	String get messageMerci => 'Merci à tous pour la semaine.';
-
-	/// fr: 'Trois dossiers attendent une décision avant vendredi. Nadia, peux-tu regarder le dossier de la famille Karim ?'
-	String get messageDossiers => 'Trois dossiers attendent une décision avant vendredi. Nadia, peux-tu regarder le dossier de la famille Karim ?';
-
-	/// fr: 'Le compte rendu des visites du mois est prêt.'
-	String get messageCompteRendu => 'Le compte rendu des visites du mois est prêt.';
-
-	/// fr: 'Mardi, la classe An-Nour est assurée par un remplaçant. Le planning est à jour.'
-	String get messageRemplacement => 'Mardi, la classe An-Nour est assurée par un remplaçant. Le planning est à jour.';
-
-	/// fr: 'Les justificatifs de septembre sont rassemblés.'
-	String get messageJustificatifs => 'Les justificatifs de septembre sont rassemblés.';
-
-	/// fr: 'Budget confidentiel du trimestre.'
-	String get messageBudget => 'Budget confidentiel du trimestre.';
-
-	/// fr: 'Budget confidentiel du trimestre'
-	String get activiteBudget => 'Budget confidentiel du trimestre';
-
-	/// fr: 'Planning du trimestre'
-	String get partagePlanning => 'Planning du trimestre';
-
-	/// fr: 'Guide de modération'
-	String get partageModeration => 'Guide de modération';
-
-	/// fr: 'Épinglé par {nom}'
-	String epinglePar({required Object nom}) => 'Épinglé par ${nom}';
-
-	/// fr: 'Partagé par {nom}'
-	String partagePar({required Object nom}) => 'Partagé par ${nom}';
-
-	/// fr: 'Remplacements de la semaine'
-	String get lienRemplacements => 'Remplacements de la semaine';
-
-	/// fr: 'Charte de l'équipe'
-	String get lienCharte => 'Charte de l\'équipe';
-
-	/// fr: 'Samira, je regarde le dossier de la famille Karim ce soir et je te dis demain matin'
-	String get brouillon => 'Samira, je regarde le dossier de la famille Karim ce soir et je te dis demain matin';
-
-	/// fr: 'Paiement de septembre non confirmé pour la famille Haddad'
-	String get activitePaiement => 'Paiement de septembre non confirmé pour la famille Haddad';
-
-	/// fr: 'Échéancier de la famille Haddad'
-	String get objetEcheancier => 'Échéancier de la famille Haddad';
-
-	/// fr: 'Dossier de la famille Karim prêt pour une décision'
-	String get activiteDossierKarim => 'Dossier de la famille Karim prêt pour une décision';
-
-	/// fr: 'Dossier de la famille Karim'
-	String get objetDossierKarim => 'Dossier de la famille Karim';
-
-	/// fr: 'Samira vous a mentionnée'
-	String get activiteMention => 'Samira vous a mentionnée';
-
-	/// fr: 'Amina a répondu à votre message'
-	String get activiteReponse => 'Amina a répondu à votre message';
-
-	/// fr: 'Choisir le remplaçant de mardi pour la classe An-Nour'
-	String get activiteRemplacant => 'Choisir le remplaçant de mardi pour la classe An-Nour';
-
-	/// fr: 'Remplacement de mardi'
-	String get objetRemplacement => 'Remplacement de mardi';
-
-	/// fr: 'Valider l'ouverture d'une classe le samedi matin'
-	String get activiteOuverture => 'Valider l\'ouverture d\'une classe le samedi matin';
-
-	/// fr: 'Classe du samedi matin'
-	String get objetClasseSamedi => 'Classe du samedi matin';
-
-	/// fr: 'Clôture du mois de septembre'
-	String get activiteCloture => 'Clôture du mois de septembre';
-
-	/// fr: 'Clôture de septembre'
-	String get objetCloture => 'Clôture de septembre';
-
-	/// fr: 'Bilans de mi-parcours à relire'
-	String get activiteBilans => 'Bilans de mi-parcours à relire';
-
-	/// fr: 'Bilans de mi-parcours'
-	String get objetBilans => 'Bilans de mi-parcours';
-
-	/// fr: '2 nouveaux messages'
-	String get activiteMessages => '2 nouveaux messages';
-
-	/// fr: 'Annonce publiée : l'académie ferme le 1er novembre'
-	String get activiteAnnonce => 'Annonce publiée : l\'académie ferme le 1er novembre';
-
-	/// fr: 'Fermeture du 1er novembre'
-	String get objetFermeture => 'Fermeture du 1er novembre';
-
-	/// fr: '{nom} a partagé {fichier}'
-	String activiteFichier({required Object nom, required Object fichier}) => '${nom} a partagé ${fichier}';
-
-	/// fr: 'Nouvelle demande d'inscription reçue'
-	String get activiteInscription => 'Nouvelle demande d\'inscription reçue';
-
-	/// fr: 'Dossier de la famille Benali'
-	String get objetDossierBenali => 'Dossier de la famille Benali';
-}
-
 // Path: com.annonces.simple.publics
 class Traductions$com$annonces$simple$publics$fr {
 	Traductions$com$annonces$simple$publics$fr.internal(this._root);
@@ -71626,24 +71695,6 @@ class Traductions$com$annonces$demo$f$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
-
-	/// fr: 'Studio : une discussion du canal Programmes vous mentionne'
-	String get adminStudioMention => 'Studio : une discussion du canal Programmes vous mentionne';
-
-	/// fr: 'Studio : nouvelle réponse à votre message sur le programme de printemps'
-	String get adminStudioReponse => 'Studio : nouvelle réponse à votre message sur le programme de printemps';
-
-	/// fr: 'Studio : une décision est demandée sur le support de la leçon 4'
-	String get adminStudioDecision => 'Studio : une décision est demandée sur le support de la leçon 4';
-
-	/// fr: 'Studio : la relecture du support de Tajwid vous est assignée'
-	String get adminStudioAssigne => 'Studio : la relecture du support de Tajwid vous est assignée';
-
-	/// fr: 'Annonce interne de l'équipe Studio : réunion d'équipe jeudi à 18 h'
-	String get adminStudioInterne => 'Annonce interne de l\'équipe Studio : réunion d\'équipe jeudi à 18 h';
-
-	/// fr: 'Studio : un support est prêt pour la classe An-Nour'
-	String get adminStudioContexte => 'Studio : un support est prêt pour la classe An-Nour';
 
 	/// fr: 'Récitation de fin de trimestre devant les familles'
 	String get annonceNourTitre => 'Récitation de fin de trimestre devant les familles';
@@ -73036,8 +73087,8 @@ class Traductions$ge$equipe$uneEntree$monInvitation$fr {
 	/// fr: 'Si vous acceptez, vous travaillerez aussi sur les candidatures des enseignants : {mission}.'
 	String mission({required Object mission}) => 'Si vous acceptez, vous travaillerez aussi sur les candidatures des enseignants : ${mission}.';
 
-	/// fr: 'Vous avez accepté. Les candidatures s'ouvrent depuis « Bureau de la direction », dans le menu de votre compte.'
-	String get accepteMission => 'Vous avez accepté. Les candidatures s\'ouvrent depuis « Bureau de la direction », dans le menu de votre compte.';
+	/// fr: 'Vous avez accepté. Votre mission s'ouvre depuis « Le Studio », dans le menu de votre compte.'
+	String get accepteMission => 'Vous avez accepté. Votre mission s\'ouvre depuis « Le Studio », dans le menu de votre compte.';
 
 	/// fr: 'Si vous acceptez, vous travaillerez sur les candidatures des enseignants : {mission}.'
 	String missionSeule({required Object mission}) => 'Si vous acceptez, vous travaillerez sur les candidatures des enseignants : ${mission}.';

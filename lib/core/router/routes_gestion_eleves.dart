@@ -60,6 +60,10 @@ abstract final class RoutesGestionEleves {
   /// `equipe.voir`.
   static const String collaborateur = '/admin/equipe/collaborateurs/:profilId';
 
+  /// Le Studio vu par la direction : confier une mission, suivre, repondre. A la
+  /// direction seule, aucune capacite ne l'ouvre.
+  static const String studio = '/admin/equipe/studio';
+
   /// Les messages ou un contact a ete masque. Capacite :
   /// `messages.signalements_contact`.
   static const String contactsMasques = '/admin/equipe/signalements-contact';

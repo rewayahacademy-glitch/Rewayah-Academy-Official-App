@@ -168,9 +168,6 @@ import '../../features/com_messages/messages_admin.dart'
 import '../../features/com_messages/messages_page.dart'
     deferred as d_messages_page;
 import '../../features/com_messages/non_lus_messages.dart';
-import '../../features/com_studio/port_studio.dart' show studioOuvertProvider;
-import '../../features/com_studio/studio_page.dart' deferred as d_studio_page;
-import '../../features/com_studio/vue_studio.dart';
 import '../../features/comptable/aujourdhui/aujourdhui_page.dart'
     deferred as d_aujourdhui_page;
 import '../../features/comptable/beneficiaires/beneficiaires_page.dart'
@@ -312,6 +309,12 @@ import '../../features/revue_groupe/revue_groupe_page.dart'
     deferred as d_revue_groupe_page;
 import '../../features/salle/salle_page.dart' deferred as d_salle_page;
 import '../../features/salle_seance/portee_outils_salle.dart';
+import '../../features/studio/a_faire_page.dart' deferred as d_studio_a_faire;
+import '../../features/studio/ressources_page.dart'
+    deferred as d_studio_ressources;
+import '../../features/studio/suivi_studio_page.dart'
+    deferred as d_studio_suivi;
+import '../../features/studio/tache_page.dart' deferred as d_studio_tache;
 import '../../features/suivi_demandes/changement_classe_page.dart';
 import '../../features/suivi_eleve/suivi_eleve_page.dart';
 import '../../features/suivi_foyer/detail_observations_page.dart';
@@ -368,12 +371,13 @@ import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import '../tc_groupe/group_home_vm.dart' show RoleEspaceGroupe;
 import '../theme/app_gabarit.dart';
+import '../theme/app_palette.dart' show TeinteEspace;
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import '../theme/theme_espace.dart';
 import '../widgets/admin_shell.dart';
 import '../widgets/bandeau_attention.dart';
 import '../widgets/bascule_theme.dart';
-import '../widgets/bouton_icone.dart';
 import '../widgets/entete_page.dart';
 import '../widgets/halo_compte.dart';
 import '../widgets/nav_shell.dart';
@@ -587,7 +591,10 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_tresorerie_page', d_tresorerie_page.loadLibrary),
   ('d_cahier_page', d_cahier_page.loadLibrary),
   ('d_fiche_groupe_page', d_fiche_groupe_page.loadLibrary),
-  ('d_studio_page', d_studio_page.loadLibrary),
+  ('d_studio_a_faire', d_studio_a_faire.loadLibrary),
+  ('d_studio_tache', d_studio_tache.loadLibrary),
+  ('d_studio_ressources', d_studio_ressources.loadLibrary),
+  ('d_studio_suivi', d_studio_suivi.loadLibrary),
   ('d_revue_groupe_page', d_revue_groupe_page.loadLibrary),
   ('d_partage_offre_page', d_partage_offre_page.loadLibrary),
   ('d_lettre_candidats_page', d_lettre_candidats_page.loadLibrary),
@@ -2562,42 +2569,44 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // `/admin/studio/canaux` n'a pas de page : elle renvoie a la vue des
-      // canaux du Studio. Comme toute coquille admin, Le Studio porte la
-      // cloche, la bascule clair / sombre et l'acces au compte
-      // (`_ActionsStudio`), et son identite « Administrateur » dans sa colonne
-      // (`CoquilleStudio.onCompte`). Sans serveur, Le Studio n'existe pas ; une
-      // adresse tapee revient a l'Accueil admin.
+      // Le Studio d'une personne invitee : a faire, une tache, les aides. La
+      // direction qui tape cette adresse ouvre sa page de suivi.
       GoRouteSure(
         path: Routes.adminStudio,
-        redirect: (BuildContext contexte, GoRouterState _) =>
-            ProviderScope.containerOf(
-              contexte,
-              listen: false,
-            ).read(studioOuvertProvider)
-            ? null
-            : Routes.admin,
-        builder: (BuildContext _, GoRouterState _) => _ActionsStudio(
+        redirect: _studioDeLaDirection,
+        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+          domaine: null,
           child: PageDifferee(
-            cle: 'd_studio_page',
-            charger: d_studio_page.loadLibrary,
-            construire: () => d_studio_page.StudioPage(),
+            cle: 'd_studio_a_faire',
+            charger: d_studio_a_faire.loadLibrary,
+            construire: () => d_studio_a_faire.AFairePage(),
           ),
         ),
       ),
       GoRouteSure(
-        path: Routes.adminStudioCanaux,
-        redirect: (BuildContext _, GoRouterState _) =>
-            adresseVueStudio(VueStudio.canaux),
+        path: Routes.adminStudioRessources,
+        redirect: _studioDeLaDirection,
+        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+          domaine: null,
+          child: PageDifferee(
+            cle: 'd_studio_ressources',
+            charger: d_studio_ressources.loadLibrary,
+            construire: () => d_studio_ressources.RessourcesStudioPage(),
+          ),
+        ),
       ),
       GoRouteSure(
-        path: '${Routes.adminStudioCanaux}/:canalId',
-        builder: (BuildContext _, GoRouterState etat) => _ActionsStudio(
+        path: Routes.adminStudioTache,
+        redirect: _studioDeLaDirection,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: null,
           child: PageDifferee(
-            cle: 'd_studio_page',
-            charger: d_studio_page.loadLibrary,
-            construire: () =>
-                d_studio_page.StudioPage(canalId: _parametre(etat, 'canalId')),
+            cle: 'd_studio_tache',
+            charger: d_studio_tache.loadLibrary,
+            construire: () => d_studio_tache.TacheStudioPage(
+              key: ValueKey<String>(etat.uri.path),
+              reference: _parametre(etat, 'reference'),
+            ),
           ),
         ),
       ),
@@ -3042,6 +3051,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                   '1',
               rechercheInitiale: etat.uri.queryParameters['q'],
             ),
+          ),
+        ),
+      ),
+      GoRouteSure(
+        path: RoutesGestionEleves.studio,
+        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+          domaine: AdminDomaine.equipe,
+          child: PageDifferee(
+            cle: 'd_studio_suivi',
+            charger: d_studio_suivi.loadLibrary,
+            construire: () => d_studio_suivi.SuiviStudioPage(),
           ),
         ),
       ),
@@ -4205,25 +4225,29 @@ class _CoquilleSecondaire extends ConsumerWidget {
     if (capsBureau != null &&
         ref.watch(espacesCompteProvider.select((EspacesCompte e) => e.actif)) ==
             EspaceTravail.bureau) {
+      if (_studioSeul(capsBureau)) return _CoquilleStudio(child: child);
       final String? premiere = premierePageBureau(capsBureau);
-      return MarqueContexte(
-        espace: EspaceTravail.bureau,
-        child: _RetourDeCoquille(
-          aLaRacine: false,
-          repli: premiere,
-          child: AdminShell(
-            domaines: domainesDuBureau(capsBureau),
-            domaineActif: null,
-            onAller: aller,
-            // H19-G (enseignant S2-6) : « Mon compte » s'empile.
-            onCompte: () => _empiler(context, Routes.compte),
-            onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-            onRetour: () => retourBureau(context, repli: premiere),
-            sousLiens: sousLiensDuBureau(capsBureau, sousLiensAdmin()),
-            cheminCourant: adresseRouteurSur(context)?.toString(),
-            entreeEspace: entreeMonEspace(effectif),
-            contexte: libelleEspace(EspaceTravail.bureau),
-            child: child,
+      return ThemeEspace(
+        teinte: TeinteEspace.studio,
+        child: MarqueContexte(
+          espace: EspaceTravail.bureau,
+          child: _RetourDeCoquille(
+            aLaRacine: false,
+            repli: premiere,
+            child: AdminShell(
+              domaines: domainesDuBureau(capsBureau),
+              domaineActif: null,
+              onAller: aller,
+              // H19-G (enseignant S2-6) : « Mon compte » s'empile.
+              onCompte: () => _empiler(context, Routes.compte),
+              onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
+              onRetour: () => retourBureau(context, repli: premiere),
+              sousLiens: sousLiensDuBureau(capsBureau, sousLiensAdmin()),
+              cheminCourant: adresseRouteurSur(context)?.toString(),
+              entreeEspace: entreeMonEspace(effectif),
+              contexte: libelleEspace(EspaceTravail.bureau),
+              child: child,
+            ),
           ),
         ),
       );
@@ -4252,13 +4276,8 @@ class _CoquilleSecondaire extends ConsumerWidget {
           // Une page du compte empilee se retire ; sinon l'Accueil. Par le
           // retour commun (la page fermee ne se rouvre pas).
           onRetour: () => retourBureau(context, repli: Routes.admin),
-          // La cloche et Le Studio, comme sur toute page admin. Le Studio n'est
-          // montre que s'il a un serveur. H19-G (direction S2-8) : la page des
-          // notifications s'empile.
+          // H19-G (direction S2-8) : la page des notifications s'empile.
           onNotifications: () => _empiler(context, Routes.adminNotifications),
-          onStudio: ref.watch(studioOuvertProvider)
-              ? () => aller(Routes.adminStudio)
-              : null,
           child: child,
         ),
       );
@@ -4340,23 +4359,26 @@ class _CoquilleSecondaire extends ConsumerWidget {
     // H19-G (enseignant S2-7) : les pages hors des onglets (le Compte, une
     // page d'une seance, la recherche) ont le meme retour que la coquille du
     // role : la touche retour du systeme et le glissement depuis le bord.
-    return _RetourDeCoquille(
-      aLaRacine: false,
-      child: RaccourciRecherche(
-        actif: rechercheServie && avecRaccourciRecherche,
-        child: NavShell(
-          destinations: destinations,
-          indexActif: actif == -1 ? null : actif,
-          onAller: aller,
-          secondaires: secondairesPour(role: effectif),
-          onAllerSecondaire: aller,
-          // Rail a libelles hors tuteur, comme avant le chantier Tuteur V1.
-          libellesDansLeRail: espaceEleve || effectif != AppRole.guardian,
-          onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-          entreeEspace: entreeBureauDeLaDirection(capsBureau),
-          // Le contexte ecrit sous le nom, quand la personne en a plusieurs.
-          contexte: contexteEcrit(ref),
-          child: child,
+    return ThemeEspace(
+      teinte: espaceEleve ? TeinteEspace.eleve : TeinteEspace.academie,
+      child: _RetourDeCoquille(
+        aLaRacine: false,
+        child: RaccourciRecherche(
+          actif: rechercheServie && avecRaccourciRecherche,
+          child: NavShell(
+            destinations: destinations,
+            indexActif: actif == -1 ? null : actif,
+            onAller: aller,
+            secondaires: secondairesPour(role: effectif),
+            onAllerSecondaire: aller,
+            // Rail a libelles hors tuteur, comme avant le chantier Tuteur V1.
+            libellesDansLeRail: espaceEleve || effectif != AppRole.guardian,
+            onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
+            entreeEspace: entreeBureauDeLaDirection(capsBureau),
+            // Le contexte ecrit sous le nom, quand la personne en a plusieurs.
+            contexte: contexteEcrit(ref),
+            child: child,
+          ),
         ),
       ),
     );
@@ -4639,7 +4661,7 @@ class _CoquilleNavigation extends ConsumerWidget {
       // comptable changent d'espace au cercle Compte (« Profil » au
       // telephone, le menu du Compte au pied du panneau), et leur coquille
       // ecrit le nom de l'espace ou ils sont.
-      return RaccourciRecherche(
+      final Widget espace = RaccourciRecherche(
         actif: rechercheServie,
         child: role == AppRole.controller
             ? GardeControle(child: EnteteEspaces(child: avecRetour(avecCloche)))
@@ -4653,6 +4675,12 @@ class _CoquilleNavigation extends ConsumerWidget {
                 },
                 child: avecRetour(avecCloche),
               ),
+      );
+      // Un adulte qui passe de sa famille a son espace eleve le voit a la
+      // couleur (directeur, 22/12/2026).
+      return ThemeEspace(
+        teinte: eleveAdulte ? TeinteEspace.eleve : TeinteEspace.academie,
+        child: espace,
       );
     }
     // Le tuteur porte, sur chaque page de sa coquille, la cloche des
@@ -4805,39 +4833,94 @@ class _RetourDeCoquilleState extends State<_RetourDeCoquille> {
   );
 }
 
-/// Les actions d'en-tete du Studio, posees par la route comme celles de
-/// l'`AdminShell` : a partir de 600, la bascule clair / sombre ; partout, « Mon
-/// compte » (la deconnexion y est) puis la cloche des notifications de l'admin,
-/// en dernier. Sous le prefixe `/admin`, que la garde reserve a l'admin : rien
-/// ici ne lit un role.
-class _ActionsStudio extends StatelessWidget {
-  const _ActionsStudio({required this.child});
+/// La direction n'a pas de Studio a elle : elle suit celui des autres depuis
+/// Equipe.
+String? _studioDeLaDirection(BuildContext contexte, GoRouterState _) =>
+    ProviderScope.containerOf(
+          contexte,
+          listen: false,
+        ).read(sessionProvider).role ==
+        AppRole.admin
+    ? RoutesGestionEleves.studio
+    : null;
+
+/// La coquille du Studio : deux destinations et le compte, dans la teinte du
+/// Studio. Une personne qui n'a qu'une mission y reste partout (le dossier
+/// complet, son Compte) ; elle en sort par le menu du compte, qui nomme son
+/// autre espace.
+class _CoquilleStudio extends ConsumerWidget {
+  const _CoquilleStudio({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    void aller(String chemin) => GoRouter.of(context).go(chemin);
-    final bool large = AppGabarit.de(context).estLarge;
-    return ActionsEnteteCoquille(
-      actions: <Widget>[
-        if (large) const BasculeTheme(),
-        BoutonIcone(
-          key: cleCompteStudio,
-          icone: AppIcons.profil,
-          libelle: t.nav.compte,
-          infobulle: t.nav.compte,
-          onPress: () => aller(Routes.compte),
+  Widget build(BuildContext context, WidgetRef ref) {
+    TranslationProvider.of(context);
+    final String chemin = adresseRouteurSur(context)?.path ?? '';
+    final bool aLaRacine = chemin == Routes.adminStudio;
+    final bool ressources = chemin == Routes.adminStudioRessources;
+    final bool compte =
+        chemin == Routes.compte || chemin.startsWith('${Routes.compte}/');
+    final List<Destination> destinations = <Destination>[
+      Destination(
+        libelle: t.studio.onglets.aFaire,
+        icone: AppIcons.objectifs,
+        chemin: Routes.adminStudio,
+      ),
+      Destination(
+        libelle: t.studio.onglets.ressources,
+        icone: AppIcons.livreOuvert,
+        chemin: Routes.adminStudioRessources,
+      ),
+      Destination(
+        libelle: t.nav.enseignant.compte,
+        icone: AppIcons.profil,
+        chemin: Routes.compte,
+        compte: true,
+      ),
+    ];
+    return ThemeEspace(
+      teinte: TeinteEspace.studio,
+      child: MarqueContexte(
+        espace: EspaceTravail.bureau,
+        child: _RetourDeCoquille(
+          aLaRacine: aLaRacine,
+          repli: Routes.adminStudio,
+          child: NavShell(
+            destinations: destinations,
+            indexActif: compte ? 2 : (ressources ? 1 : 0),
+            onAller: (String cible) => cible == Routes.compte
+                ? _empiler(context, cible)
+                : GoRouter.of(context).go(cible),
+            libellesDansLeRail: true,
+            masquerBarreBasse:
+                chemin.startsWith('${Routes.adminStudio}/taches/') ||
+                Routes.estConversationOuverte(chemin),
+            onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
+            entreeEspace: entreeMonEspace(
+              ref.watch(sessionProvider.select((SessionState s) => s.role)),
+            ),
+            contexte: libelleEspace(EspaceTravail.bureau),
+            child: ActionsEnteteCoquille(
+              actions: const <Widget>[],
+              onRetour: aLaRacine || ressources
+                  ? null
+                  : () => retourBureau(context, repli: Routes.adminStudio),
+              child: PagesOuvertesCoquille(
+                chemins: const <String>{Routes.adminPersonnesCandidatures},
+                child: child,
+              ),
+            ),
+          ),
         ),
-        const ClocheCoquille(cheminPage: Routes.adminNotifications),
-      ],
-      child: child,
+      ),
     );
   }
 }
 
-/// La cle de « Mon compte » dans l'en-tete du Studio, pour les tests.
-const Key cleCompteStudio = ValueKey<String>('studio-compte');
+/// Vrai quand la personne n'a qu'une mission : son bureau, c'est le Studio.
+bool _studioSeul(CapacitesDirection? caps) =>
+    caps != null && caps.missionCandidatures && caps.vide;
 
 /// Le chrome du panneau admin, huit domaines.
 ///
@@ -4910,6 +4993,12 @@ class _CoquilleAdmin extends ConsumerWidget {
             s.role == AppRole.teacher || s.role == AppRole.accountant,
       ),
     );
+    if (bureauExterne &&
+        (_studioSeul(capacites) ||
+            ((capacites?.missionCandidatures ?? false) &&
+                Routes.estAuStudio(adresseRouteurSur(context)?.path ?? '')))) {
+      return _CoquilleStudio(child: child);
+    }
     final bool restreint = associe || bureauExterne;
     final AppRole? roleDuBureau = ref.watch(
       sessionProvider.select((SessionState s) => s.role),
@@ -4967,182 +5056,183 @@ class _CoquilleAdmin extends ConsumerWidget {
     // change (au telephone, on quitte). Le meme retour que toute coquille
     // ([_RetourDeCoquille]) : la touche retour du systeme et le glissement
     // depuis le bord.
-    return _RetourDeCoquille(
-      aLaRacine: aLaRacine,
-      child: RaccourciRecherche(
-        actif: rechercheServie && !restreint,
-        child: AdminShell(
-          onRechercheMetier: rechercheServie && !restreint
-              ? () => _empiler(context, Routes.recherche)
-              : null,
-          domaines: bureauExterne
-              ? domainesDuBureau(capacites)
-              : ancienneCoquille
-              ? const <AdminDomaine>[AdminDomaine.equipe]
-              : domainesAssocie ??
-                    domainesAdmin(
-                      voitDirection: voitDirection,
-                      capacites: capacites,
-                    ),
-          domaineActif: domaine,
-          compteursSousLiens: <String, int>{
-            for (final MapEntry<String, String> e
-                in compteurDuSousLien().entries)
-              if ((compteSousLien(e.value) ?? 0) > 0)
-                e.key: compteSousLien(e.value)!,
-          },
-          compteursDomaines: <AdminDomaine, int>{
-            for (final AdminDomaine d in AdminDomaine.values)
-              if (cleCompteurDuDomaine(d) case final String cle)
-                if ((compteurs?.pourSousLien(cle) ?? 0) > 0)
-                  d: compteurs!.pourSousLien(cle)!,
-          },
-          onAller: aller,
-          onCompte: () => _empiler(context, Routes.compte),
-          // La deconnexion dans le menu du compte, en haut a droite.
-          onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
-          // Le retour ramene d'ou l'on vient. Une page empilee est retiree (la
-          // precedente revient avec son adresse, donc ses filtres) ; sinon
-          // (lien direct, rechargement, onglet de la barre laterale) le parent
-          // logique, et l'Accueil a la racine d'une rubrique. Aucun retour sur
-          // l'Accueil.
-          onRetour: aLaRacine ? null : () => retourBureau(context),
-          cloche: urgentes == null || restreint
-              ? null
-              : ClocheNotifications(
-                  // Une seule cloche dans l'en-tete, celle des notifications :
-                  // les alertes ont leur propre icone.
-                  icone: AppIcons.avertissement,
-                  onPress: () => aller(Routes.adminAlertes),
-                  actif: surAlertes,
-                  nonLues: urgentes,
-                  libelleSemantique: switch (urgentes) {
-                    0 => t.alertes.cloche,
-                    1 => t.alertes.clocheUneUrgente,
-                    _ => t.alertes.clocheUrgentes(nombre: urgentes),
-                  },
-                ),
-          // L'icone des messages reste a sa place, compteur a zero compris ;
-          // seul l'associe ne l'a pas.
-          messages: restreint
-              ? null
-              : ClocheNotifications(
-                  key: const ValueKey<String>('admin-messages-non-lus'),
-                  icone: AppIcons.discussion,
-                  onPress: () => aller(Routes.adminCommunicationsMessages),
-                  actif: surMessages,
-                  nonLues: messagesNonLus,
-                  libelleSemantique: messagesNonLus == 0
-                      ? t.com.messages.direct.icone
-                      : messagesNonLus == 1
-                      ? t.com.messages.direct.iconeUnNonLu
-                      : t.com.messages.direct.iconeNonLus(
-                          nombre: messagesNonLus,
-                        ),
-                ),
-          // Le bandeau d'alerte urgente, en tete de toute page ouverte, sauf
-          // sous l'Accueil : le Centre de commande et la page des alertes
-          // montrent deja l'alerte en tete (D7, une information une fois). Pose
-          // seulement quand une alerte urgente est ouverte ; fige en haut par
-          // la coquille, hors de la zone qui defile.
-          bandeau:
-              restreint ||
-                  domaine == AdminDomaine.accueil ||
-                  (urgentes ?? 0) == 0
-              ? null
-              : BandeauAlerteUrgente(
-                  onOuvrir: () => aller(Routes.adminAlertes),
-                ),
-          // La cloche mene a la `NotificationsPage` existante, l'action « Le
-          // Studio » au Studio (Q1). Posees par la route, sous le prefixe
-          // `/admin` que la garde reserve a l'admin : la coquille ne lit aucun
-          // role.
-          onNotifications: restreint
-              ? null
-              : () => aller(Routes.adminNotifications),
-          notificationsActives: notificationsOuvertes,
-          // La cloche ouvre le panneau ou la feuille.
-          clocheNotifications: restreint
-              ? null
-              : ClocheCoquille(
-                  actif: notificationsOuvertes,
-                  cheminPage: Routes.adminNotifications,
-                ),
-          // Le Studio n'est montre que s'il a un serveur.
-          onStudio: !restreint && ref.watch(studioOuvertProvider)
-              ? () => aller(Routes.adminStudio)
-              : null,
-          // Les pages de chaque domaine dans le panneau (tablette et
-          // ordinateur), avec les memes interrupteurs que les pages. La
-          // politique KYC n'y est pas : savoir qui peut la regler demande de
-          // lire la politique, et la coquille ne lit rien de plus sur chaque
-          // page ; quand elle s'ouvre a quelqu'un, les pages de Configuration
-          // gardent leur selecteur (le panneau ne porte pas toutes leurs
-          // sections).
-          sousLiens: bureauExterne
-              ? (capacites == null
-                    ? const <AdminDomaine, List<SousLien>>{}
-                    : sousLiensDuBureau(capacites, sousLiensAdmin()))
-              : domainesAssocie != null
-              ? sousLiensDeLAssocie(capacites!, sousLiensAdmin())
-              : ancienneCoquille
-              ? <AdminDomaine, List<SousLien>>{
-                  AdminDomaine.equipe: <SousLien>[
-                    (
-                      libelle: t.admin.candidatures.titre,
-                      chemin: Routes.adminPersonnesCandidatures,
-                    ),
-                  ],
-                }
-              : sousLiensAdmin(
-                  vueGlobaleFinance: ref.watch(
-                    vueGlobaleFinanceOuverteProvider,
+    return ThemeEspace(
+      teinte: bureauExterne ? TeinteEspace.studio : TeinteEspace.academie,
+      child: _RetourDeCoquille(
+        aLaRacine: aLaRacine,
+        child: RaccourciRecherche(
+          actif: rechercheServie && !restreint,
+          child: AdminShell(
+            onRechercheMetier: rechercheServie && !restreint
+                ? () => _empiler(context, Routes.recherche)
+                : null,
+            domaines: bureauExterne
+                ? domainesDuBureau(capacites)
+                : ancienneCoquille
+                ? const <AdminDomaine>[AdminDomaine.equipe]
+                : domainesAssocie ??
+                      domainesAdmin(
+                        voitDirection: voitDirection,
+                        capacites: capacites,
+                      ),
+            domaineActif: domaine,
+            compteursSousLiens: <String, int>{
+              for (final MapEntry<String, String> e
+                  in compteurDuSousLien().entries)
+                if ((compteSousLien(e.value) ?? 0) > 0)
+                  e.key: compteSousLien(e.value)!,
+            },
+            compteursDomaines: <AdminDomaine, int>{
+              for (final AdminDomaine d in AdminDomaine.values)
+                if (cleCompteurDuDomaine(d) case final String cle)
+                  if ((compteurs?.pourSousLien(cle) ?? 0) > 0)
+                    d: compteurs!.pourSousLien(cle)!,
+            },
+            onAller: aller,
+            onCompte: () => _empiler(context, Routes.compte),
+            // La deconnexion dans le menu du compte, en haut a droite.
+            onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
+            // Le retour ramene d'ou l'on vient. Une page empilee est retiree (la
+            // precedente revient avec son adresse, donc ses filtres) ; sinon
+            // (lien direct, rechargement, onglet de la barre laterale) le parent
+            // logique, et l'Accueil a la racine d'une rubrique. Aucun retour sur
+            // l'Accueil.
+            onRetour: aLaRacine ? null : () => retourBureau(context),
+            cloche: urgentes == null || restreint
+                ? null
+                : ClocheNotifications(
+                    // Une seule cloche dans l'en-tete, celle des notifications :
+                    // les alertes ont leur propre icone.
+                    icone: AppIcons.avertissement,
+                    onPress: () => aller(Routes.adminAlertes),
+                    actif: surAlertes,
+                    nonLues: urgentes,
+                    libelleSemantique: switch (urgentes) {
+                      0 => t.alertes.cloche,
+                      1 => t.alertes.clocheUneUrgente,
+                      _ => t.alertes.clocheUrgentes(nombre: urgentes),
+                    },
                   ),
-                  reserveDelegation: ref.watch(
-                    reserveDelegationOuverteProvider,
+            // L'icone des messages reste a sa place, compteur a zero compris ;
+            // seul l'associe ne l'a pas.
+            messages: restreint
+                ? null
+                : ClocheNotifications(
+                    key: const ValueKey<String>('admin-messages-non-lus'),
+                    icone: AppIcons.discussion,
+                    onPress: () => aller(Routes.adminCommunicationsMessages),
+                    actif: surMessages,
+                    nonLues: messagesNonLus,
+                    libelleSemantique: messagesNonLus == 0
+                        ? t.com.messages.direct.icone
+                        : messagesNonLus == 1
+                        ? t.com.messages.direct.iconeUnNonLu
+                        : t.com.messages.direct.iconeNonLus(
+                            nombre: messagesNonLus,
+                          ),
                   ),
-                ),
-          // Avec sa requete : « Sans classe » et « Eleves » partagent une
-          // adresse, la vue les distingue (`sousLienCourant`).
-          cheminCourant: adresseRouteurSur(context)?.toString(),
-          // Au telephone, une conversation ouverte porte sa propre barre ; la
-          // coquille s'efface.
-          conversationOuverte: Routes.estConversationOuverte(
-            adresseRouteurSur(context)?.path ?? '',
+            // Le bandeau d'alerte urgente, en tete de toute page ouverte, sauf
+            // sous l'Accueil : le Centre de commande et la page des alertes
+            // montrent deja l'alerte en tete (D7, une information une fois). Pose
+            // seulement quand une alerte urgente est ouverte ; fige en haut par
+            // la coquille, hors de la zone qui defile.
+            bandeau:
+                restreint ||
+                    domaine == AdminDomaine.accueil ||
+                    (urgentes ?? 0) == 0
+                ? null
+                : BandeauAlerteUrgente(
+                    onOuvrir: () => aller(Routes.adminAlertes),
+                  ),
+            // La cloche mene a la `NotificationsPage` existante. Posee par la
+            // route, sous le prefixe `/admin` que la garde reserve a l'admin : la
+            // coquille ne lit aucun role.
+            onNotifications: restreint
+                ? null
+                : () => aller(Routes.adminNotifications),
+            notificationsActives: notificationsOuvertes,
+            // La cloche ouvre le panneau ou la feuille.
+            clocheNotifications: restreint
+                ? null
+                : ClocheCoquille(
+                    actif: notificationsOuvertes,
+                    cheminPage: Routes.adminNotifications,
+                  ),
+            // Les pages de chaque domaine dans le panneau (tablette et
+            // ordinateur), avec les memes interrupteurs que les pages. La
+            // politique KYC n'y est pas : savoir qui peut la regler demande de
+            // lire la politique, et la coquille ne lit rien de plus sur chaque
+            // page ; quand elle s'ouvre a quelqu'un, les pages de Configuration
+            // gardent leur selecteur (le panneau ne porte pas toutes leurs
+            // sections).
+            sousLiens: bureauExterne
+                ? (capacites == null
+                      ? const <AdminDomaine, List<SousLien>>{}
+                      : sousLiensDuBureau(capacites, sousLiensAdmin()))
+                : domainesAssocie != null
+                ? sousLiensDeLAssocie(capacites!, sousLiensAdmin())
+                : ancienneCoquille
+                ? <AdminDomaine, List<SousLien>>{
+                    AdminDomaine.equipe: <SousLien>[
+                      (
+                        libelle: t.admin.candidatures.titre,
+                        chemin: Routes.adminPersonnesCandidatures,
+                      ),
+                    ],
+                  }
+                : sousLiensAdmin(
+                    vueGlobaleFinance: ref.watch(
+                      vueGlobaleFinanceOuverteProvider,
+                    ),
+                    reserveDelegation: ref.watch(
+                      reserveDelegationOuverteProvider,
+                    ),
+                  ),
+            // Avec sa requete : « Sans classe » et « Eleves » partagent une
+            // adresse, la vue les distingue (`sousLienCourant`).
+            cheminCourant: adresseRouteurSur(context)?.toString(),
+            // Au telephone, une conversation ouverte porte sa propre barre ; la
+            // coquille s'efface.
+            conversationOuverte: Routes.estConversationOuverte(
+              adresseRouteurSur(context)?.path ?? '',
+            ),
+            // BE-2b : la coquille annonce aux pages celles qu'elle laisse ouvrir
+            // (navigation par role, la barriere reste la RLS) ; une page ne lit
+            // jamais le role.
+            entreeEspace: bureauExterne ? entreeMonEspace(roleDuBureau) : null,
+            // « Bureau de la direction », ecrit au cercle Compte et dans la barre
+            // du telephone, pour un collaborateur.
+            contexte: bureauExterne
+                ? libelleEspace(EspaceTravail.bureau)
+                : null,
+            // Les sous-navigations d'un enseignant ou d'un comptable ne montrent
+            // que les pages que ses droits ouvrent (une mission : les
+            // Candidatures, et rien de plus).
+            child: bureauExterne
+                ? PagesOuvertesCoquille(
+                    chemins: capacites == null
+                        ? const <String>{}
+                        : <String>{
+                            for (final List<SousLien> liens
+                                in sousLiensDuBureau(
+                                  capacites,
+                                  sousLiensAdmin(),
+                                ).values)
+                              for (final SousLien l in liens) l.chemin,
+                          },
+                    // Le bureau pose son contexte.
+                    child: MarqueContexte(
+                      espace: EspaceTravail.bureau,
+                      child: _BureauRestreint(child: child),
+                    ),
+                  )
+                : associe
+                ? PagesOuvertesCoquille(
+                    chemins: const <String>{Routes.adminPersonnesCandidatures},
+                    child: child,
+                  )
+                : child,
           ),
-          // BE-2b : la coquille annonce aux pages celles qu'elle laisse ouvrir
-          // (navigation par role, la barriere reste la RLS) ; une page ne lit
-          // jamais le role.
-          entreeEspace: bureauExterne ? entreeMonEspace(roleDuBureau) : null,
-          // « Bureau de la direction », ecrit au cercle Compte et dans la barre
-          // du telephone, pour un collaborateur.
-          contexte: bureauExterne ? libelleEspace(EspaceTravail.bureau) : null,
-          // Les sous-navigations d'un enseignant ou d'un comptable ne montrent
-          // que les pages que ses droits ouvrent (une mission : les
-          // Candidatures, et rien de plus).
-          child: bureauExterne
-              ? PagesOuvertesCoquille(
-                  chemins: capacites == null
-                      ? const <String>{}
-                      : <String>{
-                          for (final List<SousLien> liens in sousLiensDuBureau(
-                            capacites,
-                            sousLiensAdmin(),
-                          ).values)
-                            for (final SousLien l in liens) l.chemin,
-                        },
-                  // Le bureau pose son contexte.
-                  child: MarqueContexte(
-                    espace: EspaceTravail.bureau,
-                    child: _BureauRestreint(child: child),
-                  ),
-                )
-              : associe
-              ? PagesOuvertesCoquille(
-                  chemins: const <String>{Routes.adminPersonnesCandidatures},
-                  child: child,
-                )
-              : child,
         ),
       ),
     );

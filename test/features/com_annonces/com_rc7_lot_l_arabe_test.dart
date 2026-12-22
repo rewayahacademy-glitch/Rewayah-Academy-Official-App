@@ -265,13 +265,6 @@ void main() {
           heure: '09:00',
         ),
       ),
-      (
-        'message de Samira dans un canal',
-        () => t.com.studio.recherche.messageDe(
-          auteur: 'Samira',
-          canal: 'Organisation',
-        ),
-      ),
     ]) {
       testWidgets('${cas.$1} : la virgule est a gauche du nom latin', (
         WidgetTester tester,

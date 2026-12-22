@@ -17,14 +17,12 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/sous_navigation_domaine.dart';
 import 'package:rewayah_academy/features/admin_finance/finance_page.dart';
-import 'package:rewayah_academy/features/com_studio/port_studio.dart';
 import 'package:rewayah_academy/features/comptable/graphiques/action_export.dart';
 import 'package:rewayah_academy/features/comptable/paiements/paiements_page.dart';
 
 import '../../router/support_routeur.dart';
 import '../../support/demo/comptable/paiements_demo.dart';
 import '../../support/harnais.dart';
-import '../com_studio/support_studio.dart';
 import '../comptable/paiements/support_paiements.dart';
 
 String _chemin(GoRouter r) => r.routerDelegate.currentConfiguration.uri.path;
@@ -74,20 +72,6 @@ void main() {
   });
 
   group('sans serveur (ports de production)', () {
-    testWidgets('Accueil admin : aucun « Le Studio » ; /admin/studio revient '
-        'a l Accueil', (WidgetTester tester) async {
-      final GoRouter routeur = await _direction(tester, Routes.admin);
-      expect(find.byTooltip(t.com.socle.navigation.studio), findsNothing);
-      expect(
-        find.bySemanticsLabel(t.com.socle.navigation.ouvrirStudio),
-        findsNothing,
-      );
-      routeur.go(Routes.adminStudio);
-      await tester.pumpAndSettle();
-      expect(_chemin(routeur), Routes.admin);
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('Finance : la racine tombe sur Politiques commerciales, sans '
         'Vue globale ni Reserve et delegation', (WidgetTester tester) async {
       final GoRouter routeur = await _direction(tester, Routes.adminFinance);
@@ -161,19 +145,6 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(Checkbox), findsWidgets);
-    });
-
-    testWidgets('un Studio branche rend « Le Studio » dans l en-tete', (
-      WidgetTester tester,
-    ) async {
-      await _direction(
-        tester,
-        Routes.admin,
-        surcharges: <Override>[
-          portStudioProvider.overrideWithValue(portDemo()),
-        ],
-      );
-      expect(find.byTooltip(t.com.socle.navigation.studio), findsWidgets);
     });
   });
 }

@@ -27,7 +27,6 @@ import 'package:rewayah_academy/core/appairage/profils_locaux.dart';
 import 'package:rewayah_academy/core/cache/db/app_database.dart';
 import 'package:rewayah_academy/core/communications/capacites_communication.dart';
 import 'package:rewayah_academy/core/communications/port_brouillons.dart';
-import 'package:rewayah_academy/core/communications/port_elements_enregistres.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -42,16 +41,11 @@ import 'package:rewayah_academy/features/com_messages/barre_conversation.dart';
 import 'package:rewayah_academy/features/com_messages/entete_fil_contexte.dart';
 import 'package:rewayah_academy/features/com_messages/panneau_contexte_fil.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
-import 'package:rewayah_academy/features/com_studio/canal_page.dart';
-import 'package:rewayah_academy/features/com_studio/port_activite_studio.dart';
-import 'package:rewayah_academy/features/com_studio/port_studio.dart';
-import 'package:rewayah_academy/features/com_studio/studio_page.dart';
 
 import '../../capture/outil_capture.dart'
     show chargerPolicesDuDepot, fixerVueCapture;
 import '../../router/support_routeur.dart' hide stabiliser;
 import '../../support/demo/communications/com_messages_demo.dart';
-import '../../support/demo/communications/com_studio_demo.dart';
 import '../../support/demo/communications/com_vocal_demo.dart';
 import '../../support/demo/communications/demo_communications_page.dart';
 import '../../support/demo/mode_demonstration.dart';
@@ -91,28 +85,6 @@ List<Override> _messages(RoleDemoCommunications role) => <Override>[
   portCapacitesCommunicationsProvider.overrideWithValue(
     const CapacitesCommunicationsFixes(<CapaciteCommunication>{
       CapaciteCommunication.ecrireDansFil,
-      CapaciteCommunication.envoyerVocal,
-    }),
-  ),
-  ...surchargesVocalDemo(),
-];
-
-List<Override> _studio() => <Override>[
-  portStudioProvider.overrideWithValue(StudioDemo(maintenant: _maintenant)),
-  portActiviteStudioProvider.overrideWithValue(
-    ActiviteStudioDemo(maintenant: _maintenant),
-  ),
-  portBrouillonsProvider.overrideWithValue(
-    brouillonsStudioDemo(
-      SituationDemoStudio.normale,
-      maintenant: () => _maintenant,
-    ),
-  ),
-  portElementsEnregistresProvider.overrideWithValue(
-    ElementsEnregistresMemoire(),
-  ),
-  portCapacitesCommunicationsProvider.overrideWithValue(
-    const CapacitesCommunicationsFixes(<CapaciteCommunication>{
       CapaciteCommunication.envoyerVocal,
     }),
   ),
@@ -289,103 +261,6 @@ Future<void> _barreVisible(
   );
 }
 
-void _contexteVisible(
-  WidgetTester tester,
-  Size taille, {
-  required List<String> textes,
-  bool entetePleine = false,
-}) {
-  expect(tester.takeException(), isNull);
-  final Finder compacte = find.byKey(FilDiscussion.cleEnteteCompacte);
-  if (entetePleine && compacte.evaluate().isEmpty) {
-    final double hautListe = tester
-        .getRect(find.byKey(FilDiscussion.cleMessages))
-        .top;
-    for (final String texte in textes) {
-      final Finder f = find
-          .descendant(
-            of: find.byType(FilDiscussion),
-            matching: find.textContaining(texte),
-          )
-          .first;
-      _entierALEcran(tester, f, taille, '« $texte »', toucher: false);
-      expect(
-        tester.getRect(f).bottom,
-        lessThanOrEqualTo(hautListe),
-        reason: '« $texte » est au-dessus de la liste',
-      );
-    }
-    _entierALEcran(
-      tester,
-      find.byKey(EspaceTravailAdaptatif.cleOuvrirContexte).first,
-      taille,
-      '(i)',
-    );
-    _entierALEcran(
-      tester,
-      envoiDuFil(),
-      taille,
-      '« Envoyer »',
-      toucher: find.byKey(FilDiscussion.envoyerKey).evaluate().isNotEmpty,
-    );
-    return;
-  }
-  _entierALEcran(
-    tester,
-    compacte,
-    taille,
-    'la ligne de contexte',
-    toucher: false,
-  );
-  final Rect ligne = tester.getRect(compacte);
-  // Fixe : hors de la liste qui defile, au-dessus d'elle.
-  expect(
-    find.descendant(
-      of: find.byKey(FilDiscussion.cleMessages),
-      matching: compacte,
-    ),
-    findsNothing,
-  );
-  expect(
-    ligne.bottom,
-    lessThanOrEqualTo(
-      tester.getRect(find.byKey(FilDiscussion.cleMessages)).top,
-    ),
-  );
-  for (final String texte in textes) {
-    final Finder f = find.descendant(
-      of: compacte,
-      matching: find.textContaining(texte),
-    );
-    expect(f, findsOneWidget, reason: '« $texte » est dans la ligne');
-    final Rect r = tester.getRect(f);
-    expect(r.top >= ligne.top && r.bottom <= ligne.bottom, isTrue);
-    // Rien ne couvre le texte.
-    expect(_atteint(tester, f, r.center), isTrue, reason: '« $texte » se voit');
-  }
-  final Finder info = find.descendant(
-    of: compacte,
-    matching: find.byKey(EspaceTravailAdaptatif.cleOuvrirContexte),
-  );
-  _entierALEcran(tester, info, taille, '(i)');
-  // R-02 tenu : l'envoi entier a l'ecran, dans le champ ; champ vide, sa place
-  // reservee, que le toucher du champ atteint.
-  _entierALEcran(
-    tester,
-    envoiDuFil(),
-    taille,
-    '« Envoyer »',
-    toucher: find.byKey(FilDiscussion.envoyerKey).evaluate().isNotEmpty,
-  );
-  final Rect envoyer = tester.getRect(envoiDuFil());
-  for (final Offset p in <Offset>[
-    envoyer.topLeft + const Offset(2, 2),
-    envoyer.bottomRight - const Offset(2, 2),
-  ]) {
-    expect(_atteint(tester, cibleEnvoiDuFil(), p), isTrue);
-  }
-}
-
 /// Les textes d'un fil de test.
 final TextesFilDiscussion _textes = TextesFilDiscussion(
   aideChamp: 'Message',
@@ -513,24 +388,6 @@ void main() {
       expect(
         tester.getRect(find.byKey(BarreConversation.cle)).height,
         lessThanOrEqualTo(_petit.height / 6),
-      );
-    });
-
-    testWidgets('canal du Studio, 320, texte x2', (WidgetTester tester) async {
-      await _monterDansLaCoquille(
-        tester,
-        cheminCanalStudio(canalFocusDemo),
-        <Override>[..._admin(), ..._studio()],
-        taille: _petit,
-        echelle: 2,
-      );
-      _contexteVisible(tester, _petit, textes: <String>['Organisation']);
-      expect(
-        find.descendant(
-          of: find.byKey(FilDiscussion.cleEnteteCompacte),
-          matching: find.byKey(EnteteCanal.cle),
-        ),
-        findsOneWidget,
       );
     });
 

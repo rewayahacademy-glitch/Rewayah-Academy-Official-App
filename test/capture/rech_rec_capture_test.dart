@@ -20,12 +20,10 @@ import 'package:rewayah_academy/features/demo/recherche/moteurs_demo_recherche.d
 import 'package:rewayah_academy/features/demo/recherche/resolution_ra_demo.dart';
 import 'package:rewayah_academy/features/recherche/domaines/familles_eleves/moteur_personnes.dart';
 import 'package:rewayah_academy/features/recherche/domaines/familles_eleves/port_resolution_ra.dart';
-import 'package:rewayah_academy/features/recherche/domaines/finance_communications/moteur_fils.dart';
 import 'package:rewayah_academy/features/recherche/ecran/ecran_recherche.dart'
     show cleChampRecherche;
 
 import '../router/support_routeur.dart' show sessionActive, surchargesRouteur;
-import '../support/demo/communications/com_studio_demo.dart';
 import '../support/demo/comptable/encaissements_demo.dart';
 import '../support/demo/mode_demonstration.dart';
 import '../support/demo/recherche/moteur_finances.dart';
@@ -204,25 +202,6 @@ void main() {
         requete: 'fatiha',
       ),
     );
-    testWidgets('04b admin fils et canaux 1440', (WidgetTester t) async {
-      final StudioDemo studio = StudioDemo(
-        maintenant: DateTime(2026, 10, 11, 18),
-      );
-      final String nom = (await studio.canaux()).first.nom.split(' ').first;
-      await cas(
-        t,
-        'rec_04b_admin_fils_1440',
-        taille: const Size(1440, 900),
-        role: AppRole.admin,
-        requete: nom,
-        moteurs: <MoteurRechercheDomaine>[
-          MoteurFils(
-            messages: const MessagesMetierIndisponibles2(),
-            studio: studio,
-          ),
-        ],
-      );
-    });
     testWidgets(
       '05 comptable clair 1440',
       (WidgetTester t) => cas(

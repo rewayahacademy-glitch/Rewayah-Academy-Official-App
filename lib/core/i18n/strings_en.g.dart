@@ -153,6 +153,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$raccourcisSalle$en raccourcisSalle = _Traductions$raccourcisSalle$en._(_root);
 	@override late final _Traductions$listesImprimees$en listesImprimees = _Traductions$listesImprimees$en._(_root);
 	@override late final _Traductions$documentsAttestes$en documentsAttestes = _Traductions$documentsAttestes$en._(_root);
+	@override late final _Traductions$studio$en studio = _Traductions$studio$en._(_root);
 }
 
 // Path: commun
@@ -1482,8 +1483,8 @@ class _Traductions$compte$en extends Traductions$compte$fr {
 	@override late final _Traductions$compte$roles$en roles = _Traductions$compte$roles$en._(_root);
 	@override late final _Traductions$compte$roleDetail$en roleDetail = _Traductions$compte$roleDetail$en._(_root);
 	@override late final _Traductions$compte$tuteur$en tuteur = _Traductions$compte$tuteur$en._(_root);
-	@override String get espaceBureau => 'Management office';
-	@override String get espaceBureauDetail => 'The management pages your rights open.';
+	@override String get espaceBureau => 'The Studio';
+	@override String get espaceBureauDetail => 'What the management entrusts to you.';
 	@override String get monEspaceEnseignant => 'My teacher space';
 	@override String get monEspaceComptable => 'My accountant space';
 	@override String get bureauHorsMissionsTitre => 'This page is not in your missions';
@@ -1936,7 +1937,6 @@ class _Traductions$com$en extends Traductions$com$fr {
 	@override late final _Traductions$com$messages$en messages = _Traductions$com$messages$en._(_root);
 	@override late final _Traductions$com$vocal$en vocal = _Traductions$com$vocal$en._(_root);
 	@override late final _Traductions$com$communaute$en communaute = _Traductions$com$communaute$en._(_root);
-	@override late final _Traductions$com$studio$en studio = _Traductions$com$studio$en._(_root);
 	@override late final _Traductions$com$annonces$en annonces = _Traductions$com$annonces$en._(_root);
 }
 
@@ -3470,6 +3470,54 @@ class _Traductions$documentsAttestes$en extends Traductions$documentsAttestes$fr
 	@override late final _Traductions$documentsAttestes$fait$en fait = _Traductions$documentsAttestes$fait$en._(_root);
 	@override late final _Traductions$documentsAttestes$echec$en echec = _Traductions$documentsAttestes$echec$en._(_root);
 	@override late final _Traductions$documentsAttestes$papier$en papier = _Traductions$documentsAttestes$papier$en._(_root);
+}
+
+// Path: studio
+class _Traductions$studio$en extends Traductions$studio$fr {
+	_Traductions$studio$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The Studio';
+	@override late final _Traductions$studio$onglets$en onglets = _Traductions$studio$onglets$en._(_root);
+	@override late final _Traductions$studio$mission$en mission = _Traductions$studio$mission$en._(_root);
+	@override String rythme({required Object jour, required Object semaine}) => '${jour} a day, ${semaine} a week.';
+	@override String get maintenant => 'Now';
+	@override String get ensuite => 'Next';
+	@override String autres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'See the other one',
+		other: 'See the ${n} others',
+	);
+	@override String get moins => 'See less';
+	@override String resteFile({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'And ${n} more file after these.',
+		other: 'And ${n} more files after these.',
+	);
+	@override late final _Traductions$studio$taches$en taches = _Traductions$studio$taches$en._(_root);
+	@override late final _Traductions$studio$attente$en attente = _Traductions$studio$attente$en._(_root);
+	@override late final _Traductions$studio$ouvrir$en ouvrir = _Traductions$studio$ouvrir$en._(_root);
+	@override String get commentFaire => 'How to do it';
+	@override late final _Traductions$studio$avancement$en avancement = _Traductions$studio$avancement$en._(_root);
+	@override late final _Traductions$studio$retour$en retour = _Traductions$studio$retour$en._(_root);
+	@override String get rubriques => 'Your other sections';
+	@override String get ecrire => 'Write to the management';
+	@override late final _Traductions$studio$reponses$en reponses = _Traductions$studio$reponses$en._(_root);
+	@override late final _Traductions$studio$avis$en avis = _Traductions$studio$avis$en._(_root);
+	@override late final _Traductions$studio$dossier$en dossier = _Traductions$studio$dossier$en._(_root);
+	@override late final _Traductions$studio$fait$en fait = _Traductions$studio$fait$en._(_root);
+	@override late final _Traductions$studio$toutFait$en toutFait = _Traductions$studio$toutFait$en._(_root);
+	@override late final _Traductions$studio$bienvenue$en bienvenue = _Traductions$studio$bienvenue$en._(_root);
+	@override late final _Traductions$studio$aides$en aides = _Traductions$studio$aides$en._(_root);
+	@override late final _Traductions$studio$guide$en guide = _Traductions$studio$guide$en._(_root);
+	@override late final _Traductions$studio$grille$en grille = _Traductions$studio$grille$en._(_root);
+	@override late final _Traductions$studio$phrases$en phrases = _Traductions$studio$phrases$en._(_root);
+	@override late final _Traductions$studio$entretien$en entretien = _Traductions$studio$entretien$en._(_root);
+	@override late final _Traductions$studio$lettre$en lettre = _Traductions$studio$lettre$en._(_root);
+	@override late final _Traductions$studio$direction$en direction = _Traductions$studio$direction$en._(_root);
+	@override late final _Traductions$studio$confier$en confier = _Traductions$studio$confier$en._(_root);
+	@override late final _Traductions$studio$ajout$en ajout = _Traductions$studio$ajout$en._(_root);
+	@override late final _Traductions$studio$notifications$en notifications = _Traductions$studio$notifications$en._(_root);
 }
 
 // Path: commun.langue
@@ -12787,34 +12835,6 @@ class _Traductions$com$communaute$en extends Traductions$com$communaute$fr {
 	@override String get vide => 'No post in this category.';
 }
 
-// Path: com.studio
-class _Traductions$com$studio$en extends Traductions$com$studio$fr {
-	_Traductions$com$studio$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override late final _Traductions$com$studio$focus$en focus = _Traductions$com$studio$focus$en._(_root);
-	@override late final _Traductions$com$studio$aujourdhui$en aujourdhui = _Traductions$com$studio$aujourdhui$en._(_root);
-	@override late final _Traductions$com$studio$brouillons$en brouillons = _Traductions$com$studio$brouillons$en._(_root);
-	@override String get sousTitre => 'The team\'s workspace';
-	@override late final _Traductions$com$studio$navigation$en navigation = _Traductions$com$studio$navigation$en._(_root);
-	@override String get choisirTitre => 'Choose a channel';
-	@override String get choisir => 'Choose a channel from the list to read the discussion and write in it.';
-	@override String get aucunCanalTitre => 'No channel yet';
-	@override String get aucunCanal => 'The channels open to you will appear here.';
-	@override late final _Traductions$com$studio$sections$en sections = _Traductions$com$studio$sections$en._(_root);
-	@override late final _Traductions$com$studio$visibilite$en visibilite = _Traductions$com$studio$visibilite$en._(_root);
-	@override late final _Traductions$com$studio$canal$en canal = _Traductions$com$studio$canal$en._(_root);
-	@override late final _Traductions$com$studio$panneau$en panneau = _Traductions$com$studio$panneau$en._(_root);
-	@override late final _Traductions$com$studio$enregistrer$en enregistrer = _Traductions$com$studio$enregistrer$en._(_root);
-	@override late final _Traductions$com$studio$enregistres$en enregistres = _Traductions$com$studio$enregistres$en._(_root);
-	@override late final _Traductions$com$studio$recherche$en recherche = _Traductions$com$studio$recherche$en._(_root);
-	@override late final _Traductions$com$studio$demo$en demo = _Traductions$com$studio$demo$en._(_root);
-	@override String get titre => _root.com.socle.lexique.studio;
-	@override String get vide => 'No activity to handle here.';
-}
-
 // Path: com.annonces
 class _Traductions$com$annonces$en extends Traductions$com$annonces$fr {
 	_Traductions$com$annonces$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -13575,7 +13595,6 @@ class _Traductions$recherche$contexte$en extends Traductions$recherche$contexte$
 	@override String personneFoyerClasse({required Object classe}) => 'Profile in your household · ${classe}';
 	@override String get personneParIdentifiant => 'Found by its identifier';
 	@override String personneParIdentifiantClasse({required Object classe}) => 'Found by its identifier · ${classe}';
-	@override String get canalStudio => 'Studio channel';
 	@override String encaissement({required Object famille}) => 'Payment received · ${famille}';
 }
 
@@ -17687,6 +17706,443 @@ class _Traductions$documentsAttestes$papier$en extends Traductions$documentsAtte
 	@override String get verifier => 'Verify this document';
 	@override String get scanner => 'Scan the code, or type it on';
 	@override String numero({required Object code}) => 'No. ${code}';
+}
+
+// Path: studio.onglets
+class _Traductions$studio$onglets$en extends Traductions$studio$onglets$fr {
+	_Traductions$studio$onglets$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get aFaire => 'To do';
+	@override String get ressources => 'Resources';
+}
+
+// Path: studio.mission
+class _Traductions$studio$mission$en extends Traductions$studio$mission$fr {
+	_Traductions$studio$mission$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get etudierHommes => 'You help the management recruit male teachers.';
+	@override String get etudierFemmes => 'You help the management recruit female teachers.';
+	@override String get planifierHommes => 'You arrange the candidates\' interviews.';
+	@override String get planifierFemmes => 'You arrange the female candidates\' interviews.';
+	@override String get lesDeuxHommes => 'You help the management recruit male teachers, and you arrange their interviews.';
+	@override String get lesDeuxFemmes => 'You help the management recruit female teachers, and you arrange their interviews.';
+	@override String get aucune => 'The management has not given you a mission yet.';
+	@override String get aucuneDetail => 'As soon as it does, what there is to do will show here.';
+}
+
+// Path: studio.taches
+class _Traductions$studio$taches$en extends Traductions$studio$taches$fr {
+	_Traductions$studio$taches$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String etudier({required Object deNom}) => 'Review ${deNom}\'s application';
+	@override String planifier({required Object deNom}) => 'Arrange ${deNom}\'s interview';
+	@override String reprendre({required Object deNom}) => 'Look again at ${deNom}\'s application';
+}
+
+// Path: studio.attente
+class _Traductions$studio$attente$en extends Traductions$studio$attente$fr {
+	_Traductions$studio$attente$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get aujourdhui => 'Received today.';
+	@override String get hier => 'Waiting since yesterday.';
+	@override String jours({required Object n}) => 'Waiting for ${n} days.';
+}
+
+// Path: studio.ouvrir
+class _Traductions$studio$ouvrir$en extends Traductions$studio$ouvrir$fr {
+	_Traductions$studio$ouvrir$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get etudier => 'Open the file';
+	@override String get planifier => 'Choose a time';
+	@override String get reprendre => 'See what is missing';
+}
+
+// Path: studio.avancement
+class _Traductions$studio$avancement$en extends Traductions$studio$avancement$fr {
+	_Traductions$studio$avancement$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Where I am';
+	@override String get aujourdhui => 'Today';
+	@override String get semaine => 'This week';
+	@override String sur({required Object fait, required Object objectif}) => '${fait} of ${objectif}';
+	@override String sansObjectif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'No file',
+		one: '${n} file',
+		other: '${n} files',
+	);
+	@override String get objectifJour => 'Today\'s goal reached.';
+	@override String get objectifSemaine => 'This week\'s goal reached.';
+}
+
+// Path: studio.retour
+class _Traductions$studio$retour$en extends Traductions$studio$retour$fr {
+	_Traductions$studio$retour$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The management\'s feedback';
+	@override String get bien => 'Well done';
+	@override String get reprendre => 'To redo';
+	@override String candidature({required Object deNom}) => '${deNom}\'s application';
+	@override String get votreReponse => 'Your answer';
+	@override String get direction => 'The management';
+	@override String get revenir => 'Back to my list';
+	@override String get ouvrir => 'Look again';
+}
+
+// Path: studio.reponses
+class _Traductions$studio$reponses$en extends Traductions$studio$reponses$fr {
+	_Traductions$studio$reponses$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get accepter => 'Accept the file';
+	@override String get accepterDetail => 'The person learns it in their space. The management contacts them when it needs them.';
+	@override String get precision => 'Ask for a detail';
+	@override String get precisionDetail => 'You tick what is missing. The file comes back to you once the person has answered.';
+	@override String get planifier => 'Choose a time';
+	@override String get planifierDetail => 'The person receives the time automatically.';
+	@override String get laisser => 'Let the management decide';
+	@override String get laisserDetail => 'You are not sure, or you would say no.';
+}
+
+// Path: studio.avis
+class _Traductions$studio$avis$en extends Traductions$studio$avis$fr {
+	_Traductions$studio$avis$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Your view?';
+	@override String get moment => 'What to do?';
+	@override String get envoyer => 'Send my view';
+	@override String get continuer => 'Continue';
+	@override String get manque => 'Tap an answer first.';
+	@override String get mot => 'A word for the management (optional)';
+}
+
+// Path: studio.dossier
+class _Traductions$studio$dossier$en extends Traductions$studio$dossier$fr {
+	_Traductions$studio$dossier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get candidature => 'Application';
+	@override String get entretien => 'Interview';
+	@override String get voirTout => 'See the whole file';
+	@override String get sansReponse => 'This person has not written anything yet.';
+	@override String get plusLa => 'This file is no longer in your tasks.';
+	@override String get plusLaDetail => 'It has already been answered, or the management is handling it.';
+	@override String get change => 'This file changed while you were reading it. Read it again, then answer.';
+	@override String get echec => 'Your answer was not sent. Try again.';
+}
+
+// Path: studio.fait
+class _Traductions$studio$fait$en extends Traductions$studio$fait$fr {
+	_Traductions$studio$fait$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Done';
+	@override String accepter({required Object deNom}) => '${deNom}\'s file is accepted.';
+	@override String precision({required Object nom}) => 'Your request was sent to ${nom}.';
+	@override String laisser({required Object nom}) => 'The management will decide for ${nom}.';
+	@override String planifier({required Object deNom}) => '${deNom}\'s interview is arranged.';
+	@override String sur({required Object fait, required Object objectif}) => '${fait} of ${objectif} today';
+	@override String compte({required Object fait}) => '${fait} today';
+	@override String get ensuite => 'Next';
+	@override String get continuer => 'Continue';
+	@override String get arreter => 'Stop here';
+	@override String get pause => 'You can stop here. The rest can wait until tomorrow.';
+	@override String get quandMeme => 'Continue anyway';
+	@override String get maJournee => 'See my day';
+}
+
+// Path: studio.toutFait
+class _Traductions$studio$toutFait$en extends Traductions$studio$toutFait$fr {
+	_Traductions$studio$toutFait$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'All done';
+	@override String titreNom({required Object prenom}) => 'All done, ${prenom}';
+	@override String get phrase => 'Nothing is waiting for you. A new file will show here by itself.';
+	@override String get bilan => 'Today, you have';
+	@override String accepter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'accepted ${n} file',
+		other: 'accepted ${n} files',
+	);
+	@override String precision({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'asked for ${n} detail',
+		other: 'asked for ${n} details',
+	);
+	@override String planifier({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'arranged ${n} interview',
+		other: 'arranged ${n} interviews',
+	);
+	@override String laisser({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'left ${n} file to the management',
+		other: 'left ${n} files to the management',
+	);
+}
+
+// Path: studio.bienvenue
+class _Traductions$studio$bienvenue$en extends Traductions$studio$bienvenue$fr {
+	_Traductions$studio$bienvenue$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object prenom}) => 'Welcome, ${prenom}';
+	@override String get sansNom => 'Welcome';
+	@override String get invite => 'The management of Rewayah Academy is counting on you.';
+	@override String get mission => 'Your mission';
+	@override String get pas => 'Your first three steps';
+	@override String get guide => 'Read the guide';
+	@override String get grille => 'Look at the points to check';
+	@override String get premiere => 'Do your first task';
+	@override String get rythme => 'At your own pace';
+	@override String get commencer => 'Start';
+	@override String get fait => 'Done';
+}
+
+// Path: studio.aides
+class _Traductions$studio$aides$en extends Traductions$studio$aides$fr {
+	_Traductions$studio$aides$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get sousTitre => 'Everything that helps you, sorted by task.';
+	@override String get chercher => 'What are you looking for?';
+	@override String rien({required Object mot}) => 'Nothing for “${mot}”';
+	@override String get rienDetail => 'Try a simpler word.';
+	@override String get pourEtudier => 'To review an application';
+	@override String get pourPlanifier => 'To arrange an interview';
+	@override String get pourTous => 'For everyone';
+	@override String minutes({required Object n}) => '${n} min';
+	@override String get nouveau => 'New';
+	@override String get video => 'Video';
+	@override String get document => 'To read';
+	@override String get lien => 'Link to send';
+	@override String get phrases => 'To copy';
+	@override String get copier => 'Copy';
+	@override String get copie => 'Copied.';
+	@override String get ouvrir => 'Open';
+	@override String get copieEchec => 'Copying did not work. Press and hold the text to copy it.';
+}
+
+// Path: studio.guide
+class _Traductions$studio$guide$en extends Traductions$studio$guide$fr {
+	_Traductions$studio$guide$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The guide';
+	@override String get utilite => 'The steps, to keep in front of you.';
+	@override String get attenduTitre => 'What we expect from you';
+	@override String get attendu => 'Say whether this person can teach with us. Nothing more.';
+	@override String get pointsTitre => 'The four points to look at';
+	@override String get points => 'The language, the level in the Quran, the hours, and the experience.';
+	@override String get doute => 'If you are not sure';
+	@override String get douteDetail => 'Choose “Let the management decide”. Not being sure is not a mistake.';
+	@override String get promesseTitre => 'What we do not promise';
+	@override String get promesse => 'No interview, no date, no class. The management contacts a person when it needs them.';
+}
+
+// Path: studio.grille
+class _Traductions$studio$grille$en extends Traductions$studio$grille$fr {
+	_Traductions$studio$grille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The points to check';
+	@override String get utilite => 'Four questions, in this order.';
+	@override String get langueTitre => 'The language';
+	@override String get langue => 'Do they speak the students\' language well?';
+	@override String get coranTitre => 'The Quran';
+	@override String get coran => 'How much have they memorised? Do they have an ijaza?';
+	@override String get heuresTitre => 'The hours';
+	@override String get heures => 'Are they free in the evening or at the weekend, when families are?';
+	@override String get experienceTitre => 'The experience';
+	@override String get experience => 'Have they taught before, and whom?';
+}
+
+// Path: studio.phrases
+class _Traductions$studio$phrases$en extends Traductions$studio$phrases$fr {
+	_Traductions$studio$phrases$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Ready-made sentences';
+	@override String get utilite => 'To ask for a detail without searching for words.';
+	@override String get p1 => 'Have you taught children before? If so, at what age?';
+	@override String get p2 => 'Which evenings are you free each week?';
+	@override String get p3 => 'With whom did you learn tajwid?';
+}
+
+// Path: studio.entretien
+class _Traductions$studio$entretien$en extends Traductions$studio$entretien$fr {
+	_Traductions$studio$entretien$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'How the interview goes';
+	@override String get utilite => 'What to ask, and in what order.';
+	@override String get debutTitre => 'To start';
+	@override String get debut => 'Greet the person, then introduce the academy in one sentence.';
+	@override String get milieuTitre => 'In the middle';
+	@override String get milieu => 'Ask for a short recitation, then how one of their lessons goes.';
+	@override String get finTitre => 'To finish';
+	@override String get fin => 'Say that the management will write about what comes next. Promise nothing.';
+}
+
+// Path: studio.lettre
+class _Traductions$studio$lettre$en extends Traductions$studio$lettre$fr {
+	_Traductions$studio$lettre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The teacher\'s guide';
+	@override String get utilite => 'To send to a candidate who has questions.';
+}
+
+// Path: studio.direction
+class _Traductions$studio$direction$en extends Traductions$studio$direction$fr {
+	_Traductions$studio$direction$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get sousTitre => 'What you entrust, where everyone is, and what you think of it.';
+	@override String get chacun => 'Where everyone is';
+	@override String get aucun => 'Nobody has a mission yet.';
+	@override String get aucunDetail => 'Give one: when the person opens their Studio, they will know what to do.';
+	@override String aujourdhui({required Object fait, required Object objectif}) => '${fait} of ${objectif} today';
+	@override String semaine({required Object fait, required Object objectif}) => '${fait} of ${objectif} this week';
+	@override String aujourdhuiSeul({required Object fait}) => '${fait} today';
+	@override String semaineSeule({required Object fait}) => '${fait} this week';
+	@override String get etudier => 'Reviews applications';
+	@override String get planifier => 'Arranges interviews';
+	@override String get regler => 'Change how many';
+	@override String get aRelire => 'A piece of work to review';
+	@override String get aRelireVide => 'Nothing to review for now.';
+	@override String aAccepte({required Object nom, required Object deCandidat}) => '${nom} accepted ${deCandidat}\'s file';
+	@override String aPrecision({required Object nom, required Object candidat}) => '${nom} asked ${candidat} for a detail';
+	@override String aPlanifie({required Object nom, required Object deCandidat}) => '${nom} arranged ${deCandidat}\'s interview';
+	@override String get bien => 'Well done';
+	@override String get reprendre => 'To redo';
+	@override String get voir => 'See the file';
+	@override String get raison => 'What needs another look?';
+	@override String get raisonAide => 'The person reads this sentence, then reopens the file.';
+	@override String get envoyer => 'Send';
+	@override String get mot => 'A word (optional)';
+	@override String dit({required Object nom}) => '${nom} has been told.';
+	@override String get echec => 'Nothing was sent. Try again.';
+	@override String suivants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} more to review',
+		other: '${n} more to review',
+	);
+	@override String get laisses => 'Yours to decide';
+	@override String laisse({required Object nom, required Object candidat}) => '${nom} leaves it to you for ${candidat}';
+	@override String get decider => 'Open the file';
+}
+
+// Path: studio.confier
+class _Traductions$studio$confier$en extends Traductions$studio$confier$fr {
+	_Traductions$studio$confier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Give a mission';
+	@override String get qui => 'To whom?';
+	@override String get quoi => 'To do what?';
+	@override String get combien => 'How many?';
+	@override String get etudier => 'Review applications';
+	@override String get etudierDetail => 'The person accepts, asks for a detail, or lets you decide.';
+	@override String get planifier => 'Arrange interviews';
+	@override String get planifierDetail => 'Only for the files you make them responsible for.';
+	@override String get jour => 'A day';
+	@override String get semaine => 'A week';
+	@override String get moins => 'Less';
+	@override String get plus => 'More';
+	@override String resumeEtudier({required Object nom, required Object jour, required Object semaine}) => '${nom} reviews ${jour} applications a day, ${semaine} a week.';
+	@override String resumePlanifier({required Object nom, required Object jour, required Object semaine}) => '${nom} arranges ${jour} interviews a day, ${semaine} a week.';
+	@override String get bouton => 'Give the mission';
+	@override String get boutonRegler => 'Save';
+	@override String fait({required Object nom}) => 'The mission is given to ${nom}.';
+	@override String regle({required Object nom}) => 'Changed for ${nom}.';
+	@override String get echec => 'The mission was not given. Try again.';
+	@override String get personne => 'No active account to give a mission to. First invite someone to the team.';
+	@override String get cote => 'The person only sees applications from their own side: men or women.';
+}
+
+// Path: studio.ajout
+class _Traductions$studio$ajout$en extends Traductions$studio$ajout$fr {
+	_Traductions$studio$ajout$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The aids';
+	@override String get sousTitre => 'The guide, the points to check and the ready-made sentences are already there.';
+	@override String get ajouter => 'Add an aid';
+	@override String get nature => 'What is it?';
+	@override String get nom => 'Its name';
+	@override String get adresse => 'Its address';
+	@override String get adresseAide => 'It starts with https://';
+	@override String get utilite => 'What it is for (optional)';
+	@override String get minutes => 'How many minutes (optional)';
+	@override String get pour => 'For whom?';
+	@override String get enregistrer => 'Add';
+	@override String get ajoutee => 'The aid is added.';
+	@override String get retirer => 'Remove';
+	@override String get retiree => 'The aid is removed.';
+	@override String get refus => 'Check the name and the address: it must start with https://';
+	@override String get echec => 'The aid was not added. Try again.';
+	@override String get retraitEchec => 'The aid was not removed. Try again.';
+}
+
+// Path: studio.notifications
+class _Traductions$studio$notifications$en extends Traductions$studio$notifications$fr {
+	_Traductions$studio$notifications$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get mission => 'The management gives you a mission.';
+	@override String get bien => 'The management reviewed your work: well done.';
+	@override String get reprendre => 'The management asks you to look at a file again.';
+	@override String get laisse => 'A file is left to you: it is yours to decide.';
 }
 
 // Path: commun.etats.recharge1
@@ -23578,7 +24034,7 @@ class _Traductions$nav$espaces$dans$en extends Traductions$nav$espaces$dans$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get bureau => 'You are in the management office.';
+	@override String get bureau => 'You are in the Studio.';
 	@override String get enseignant => 'You are in your teacher space.';
 	@override String get comptable => 'You are in your accountant space.';
 	@override String get controle => 'You are in your review space.';
@@ -23593,7 +24049,7 @@ class _Traductions$nav$espaces$revenir$en extends Traductions$nav$espaces$reveni
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get bureau => 'Back to the management office';
+	@override String get bureau => 'Back to the Studio';
 	@override String get enseignant => 'Back to your teacher space';
 	@override String get comptable => 'Back to your accountant space';
 	@override String get controle => 'Back to your review space';
@@ -23608,7 +24064,7 @@ class _Traductions$nav$espaces$ouvrir$en extends Traductions$nav$espaces$ouvrir$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get bureau => 'Open in the management office';
+	@override String get bureau => 'Open in the Studio';
 	@override String get enseignant => 'Open in your teacher space';
 	@override String get comptable => 'Open in your accountant space';
 	@override String get controle => 'Open in your review space';
@@ -26023,7 +26479,6 @@ class _Traductions$com$socle$lexique$en extends Traductions$com$socle$lexique$fr
 	@override String get messages => 'Messages';
 	@override String get messagesMetier => 'Messages';
 	@override String get communaute => 'Teachers community';
-	@override String get studio => 'The Studio';
 	@override String get aujourdhui => 'Today';
 	@override String get hier => 'Yesterday';
 	@override String get notifications => 'Notifications';
@@ -26032,8 +26487,6 @@ class _Traductions$com$socle$lexique$en extends Traductions$com$socle$lexique$fr
 	@override String get reponse => 'Reply';
 	@override String get enregistrer => 'Save';
 	@override String get signaler => 'Report';
-	@override String get modeFocus => 'Focus mode';
-	@override String get quitterFocus => 'Exit focus';
 	@override String get aTraiter => 'To handle';
 	@override String get actionRequise => 'Action required';
 	@override String get brouillon => 'Draft';
@@ -26096,9 +26549,6 @@ class _Traductions$com$socle$navigation$en extends Traductions$com$socle$navigat
 	// Translations
 	@override String get notifications => _root.com.socle.lexique.notifications;
 	@override String get ouvrirNotifications => 'Open notifications';
-	@override String get studio => _root.com.socle.lexique.studio;
-	@override String get ouvrirStudio => 'Open The Studio';
-	@override String get quitterStudio => 'Leave The Studio';
 	@override String get messages => _root.com.socle.lexique.messages;
 	@override String get communaute => _root.com.socle.lexique.communaute;
 	@override String get communications => 'Communications';
@@ -26698,219 +27148,6 @@ class _Traductions$com$communaute$demo$en extends Traductions$com$communaute$dem
 	@override String get moderationIndisponible => 'Moderation unavailable';
 	@override String get lecteurSeul => 'Read-only, no posting';
 	@override late final _Traductions$com$communaute$demo$f$en f = _Traductions$com$communaute$demo$f$en._(_root);
-}
-
-// Path: com.studio.focus
-class _Traductions$com$studio$focus$en extends Traductions$com$studio$focus$fr {
-	_Traductions$com$studio$focus$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get entrer => _root.com.socle.lexique.modeFocus;
-	@override String get quitter => _root.com.socle.lexique.quitterFocus;
-	@override String get actif => 'Focus on';
-	@override String get actifAvecEchap => 'Focus on. Esc to exit.';
-	@override String get aide => 'Hide the secondary panels to concentrate on this discussion.';
-}
-
-// Path: com.studio.aujourdhui
-class _Traductions$com$studio$aujourdhui$en extends Traductions$com$studio$aujourdhui$fr {
-	_Traductions$com$studio$aujourdhui$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => _root.com.socle.lexique.aujourdhui;
-	@override String get sousTitre => 'What deserves your attention in The Studio';
-	@override late final _Traductions$com$studio$aujourdhui$indicateurs$en indicateurs = _Traductions$com$studio$aujourdhui$indicateurs$en._(_root);
-	@override late final _Traductions$com$studio$aujourdhui$blocs$en blocs = _Traductions$com$studio$aujourdhui$blocs$en._(_root);
-	@override late final _Traductions$com$studio$aujourdhui$videsBlocs$en videsBlocs = _Traductions$com$studio$aujourdhui$videsBlocs$en._(_root);
-	@override String get videTitre => 'Nothing to handle for now';
-	@override String dansCanal({required Object nom}) => 'In ${nom}';
-	@override String echeance({required Object date}) => 'Due on ${date}';
-	@override String seTraiteDans({required Object module}) => 'Handled in ${module}';
-	@override String ouvrirDans({required Object module, required Object libelle}) => 'Open in ${module}: ${libelle}';
-	@override late final _Traductions$com$studio$aujourdhui$modules$en modules = _Traductions$com$studio$aujourdhui$modules$en._(_root);
-	@override late final _Traductions$com$studio$aujourdhui$acces$en acces = _Traductions$com$studio$aujourdhui$acces$en._(_root);
-}
-
-// Path: com.studio.brouillons
-class _Traductions$com$studio$brouillons$en extends Traductions$com$studio$brouillons$fr {
-	_Traductions$com$studio$brouillons$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'Drafts';
-	@override String get detail => 'Messages started in a channel and not yet sent. They stay on this device for the session, without syncing.';
-	@override String dansCanal({required Object nom}) => 'Draft in ${nom}';
-	@override String get canalInconnu => 'Draft in a channel';
-	@override String get canalIndisponible => 'Draft in a channel that is no longer available';
-	@override String modifie({required Object moment}) => 'Edited ${moment}';
-	@override String reprendre({required Object nom}) => 'Resume the draft in ${nom}';
-	@override String get videTitre => 'No draft';
-	@override String get vide => 'A message started in a channel and not yet sent will appear here.';
-	@override String tous({required Object nombre}) => 'See all drafts (${nombre})';
-	@override String get restaure => 'Draft restored. You can pick up your message.';
-}
-
-// Path: com.studio.navigation
-class _Traductions$com$studio$navigation$en extends Traductions$com$studio$navigation$fr {
-	_Traductions$com$studio$navigation$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get aujourdhui => _root.com.socle.lexique.aujourdhui;
-	@override String get brouillons => 'Drafts';
-	@override String get canaux => 'Channels';
-	@override String get enregistres => 'Saved items';
-}
-
-// Path: com.studio.sections
-class _Traductions$com$studio$sections$en extends Traductions$com$studio$sections$fr {
-	_Traductions$com$studio$sections$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get organisation => 'Organization';
-	@override String get admissionsFamilles => 'Admissions & families';
-	@override String get pedagogieQualite => 'Teaching & quality';
-	@override String get planningRemplacements => 'Planning & replacements';
-	@override String get finance => 'Finance';
-	@override String get support => 'Support';
-	@override String get produitTechnique => 'Product & technical';
-	@override String get direction => 'Management';
-}
-
-// Path: com.studio.visibilite
-class _Traductions$com$studio$visibilite$en extends Traductions$com$studio$visibilite$fr {
-	_Traductions$com$studio$visibilite$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get restreint => 'Restricted';
-	@override String get prive => 'Private';
-	@override String get visibleDetail => 'Open to the whole team.';
-	@override String get restreintDetail => 'Open to part of the team, which you belong to.';
-	@override String get priveDetail => 'Private channel, open to its members only. You belong to it.';
-}
-
-// Path: com.studio.canal
-class _Traductions$com$studio$canal$en extends Traductions$com$studio$canal$fr {
-	_Traductions$com$studio$canal$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get membresUn => '1 member';
-	@override String membres({required Object nombre}) => '${nombre} members';
-	@override String aide({required Object nom}) => 'Write in ${nom}';
-	@override String get lectureSeule => 'You can read this channel. Writing is not open to you here.';
-	@override String get aucunMessageTitre => 'No message yet';
-	@override String get aucunMessage => 'Messages in this channel will appear here as soon as they are posted.';
-	@override String get indisponibleTitre => 'Channel unavailable';
-	@override String get indisponible => 'This channel is not available to you. Choose another channel from the list.';
-}
-
-// Path: com.studio.panneau
-class _Traductions$com$studio$panneau$en extends Traductions$com$studio$panneau$fr {
-	_Traductions$com$studio$panneau$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'About the channel';
-	@override String get aPropos => 'About';
-	@override String get section => 'Section';
-	@override String get visibilite => 'Visibility';
-	@override String get epingles => _root.com.socle.lexique.elementsEpingles;
-	@override String get fichiers => 'Recent files';
-	@override String get liens => 'Useful links';
-	@override String get vous => 'You';
-	@override String get parametres => 'Channel settings';
-	@override String get parametresDetail => 'Changing the settings will arrive with the Studio service.';
-	@override String ouvrir({required Object titre}) => 'Open ${titre}';
-	@override String lienExterne({required Object hote}) => 'External site: ${hote}';
-	@override String get aucunPartageTitre => 'Nothing shared yet';
-	@override String get aucunPartage => 'The pinned items, files and links of this channel will appear here.';
-}
-
-// Path: com.studio.enregistrer
-class _Traductions$com$studio$enregistrer$en extends Traductions$com$studio$enregistrer$fr {
-	_Traductions$com$studio$enregistrer$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get enregistrer => _root.com.socle.lexique.enregistrer;
-	@override String get retirer => 'Remove';
-	@override String semantiqueEnregistrer({required Object titre}) => 'Save ${titre}';
-	@override String semantiqueRetirer({required Object titre}) => 'Remove ${titre} from saved items';
-	@override String ajoute({required Object titre}) => 'Added to saved items: ${titre}.';
-	@override String retire({required Object titre}) => 'Removed from saved items: ${titre}.';
-	@override String get nonConfirme => 'Saving has not been confirmed yet. Try again in a moment.';
-}
-
-// Path: com.studio.enregistres
-class _Traductions$com$studio$enregistres$en extends Traductions$com$studio$enregistres$fr {
-	_Traductions$com$studio$enregistres$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get detail => 'The channels and items you keep at hand. Each opens in its original place.';
-	@override String get videTitre => 'No saved item';
-	@override String get vide => 'Tap Save in a channel\'s panel to find a channel or an item here.';
-	@override String ouvrir({required Object titre}) => 'Open ${titre}';
-	@override String sansDestination({required Object type}) => '${type}, no longer opens from here';
-	@override late final _Traductions$com$studio$enregistres$types$en types = _Traductions$com$studio$enregistres$types$en._(_root);
-}
-
-// Path: com.studio.recherche
-class _Traductions$com$studio$recherche$en extends Traductions$com$studio$recherche$fr {
-	_Traductions$com$studio$recherche$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get champ => 'Search The Studio';
-	@override String get aide => 'Channel, message or file';
-	@override String get aucunTitre => 'No result';
-	@override String aucun({required Object texte}) => 'Nothing matches "${texte}" in your channels. Try another word.';
-	@override String get aucunDansFiltre => 'Nothing of this type matches. Choose All to see the other results.';
-	@override String get resultatUn => '1 result';
-	@override String resultats({required Object nombre}) => '${nombre} results';
-	@override String get filtre => 'Result type';
-	@override String get tout => 'All';
-	@override String get canaux => 'Channels';
-	@override String get messages => 'Messages';
-	@override String get fichiers => 'Files';
-	@override String dansCanal({required Object canal}) => 'In ${canal}';
-	@override String messageDe({required Object auteur, required Object canal}) => '${auteur}, in ${canal}';
-}
-
-// Path: com.studio.demo
-class _Traductions$com$studio$demo$en extends Traductions$com$studio$demo$fr {
-	_Traductions$com$studio$demo$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get focus => 'A channel in focus mode';
-	@override String get aujourdhuiVide => 'Today with no activity';
-	@override String horsDemo({required Object module}) => 'In the app, this line opens ${module}. The demo stays on this page.';
-	@override String get choisir => 'Choose a situation to try.';
-	@override String get normale => 'The Studio and its channels';
-	@override String get echec => 'Sending not confirmed';
-	@override String get horsLigne => 'Offline';
-	@override String get canalPrive => 'Address of a private channel not open to you';
-	@override String get sansCanaux => 'No open channel';
-	@override String vue({required Object situation}) => 'Situation: ${situation}';
-	@override late final _Traductions$com$studio$demo$f$en f = _Traductions$com$studio$demo$f$en._(_root);
 }
 
 // Path: com.annonces.simple
@@ -35071,8 +35308,6 @@ class _Traductions$com$socle$navigation$provisoire$en extends Traductions$com$so
 	@override String get messagesDetail => 'Messages tied to your classes will arrive soon in this space.';
 	@override String get communauteTitre => _root.com.socle.lexique.communaute;
 	@override String get communauteDetail => 'The space for exchange between teachers will arrive here soon.';
-	@override String get studioTitre => _root.com.socle.lexique.studio;
-	@override String get studioDetail => 'The team\'s workspace will arrive here soon.';
 	@override String get administrationTitre => 'Communications administration';
 	@override String get administrationDetail => 'Announcements, moderation and messages will be managed here soon.';
 	@override String get publierAnnonceTitre => 'Publish an announcement';
@@ -35259,174 +35494,6 @@ class _Traductions$com$communaute$demo$f$en extends Traductions$com$communaute$d
 	@override String publiciteTexte({required Object lienOffre, required Object lienInterne, required Object lienRessource}) => 'I recommend this revision app, with the code PROF20 for the subscription: ${lienOffre}. For the text, the Library resource (${lienInterne}) and ${lienRessource} are enough.';
 	@override String reponseAffilie({required Object lien}) => 'For revision, I recommend this player, discounted with my link: ${lien}';
 	@override String get fichierChoisi => 'Session_sheet.pdf';
-}
-
-// Path: com.studio.aujourdhui.indicateurs
-class _Traductions$com$studio$aujourdhui$indicateurs$en extends Traductions$com$studio$aujourdhui$indicateurs$fr {
-	_Traductions$com$studio$aujourdhui$indicateurs$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'Attention indicators';
-	@override String get aTraiter => _root.com.socle.lexique.aTraiter;
-	@override String get mentions => 'Mentions and replies';
-	@override String get decisions => 'Decisions pending';
-	@override String get nonLus => 'Unread';
-}
-
-// Path: com.studio.aujourdhui.blocs
-class _Traductions$com$studio$aujourdhui$blocs$en extends Traductions$com$studio$aujourdhui$blocs$fr {
-	_Traductions$com$studio$aujourdhui$blocs$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get aTraiter => 'To handle today';
-	@override String get mentions => 'Mentions and replies';
-	@override String get decisions => 'Decisions pending';
-	@override String get echeances => 'Upcoming deadlines';
-	@override String get activite => 'Recent activity';
-	@override String get brouillons => 'Drafts';
-	@override String get acces => 'Quick access';
-}
-
-// Path: com.studio.aujourdhui.videsBlocs
-class _Traductions$com$studio$aujourdhui$videsBlocs$en extends Traductions$com$studio$aujourdhui$videsBlocs$fr {
-	_Traductions$com$studio$aujourdhui$videsBlocs$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get aTraiter => 'Nothing to handle today.';
-	@override String get mentions => 'No mention or reply pending.';
-	@override String get decisions => 'No decision pending.';
-	@override String get echeances => 'No upcoming deadline.';
-	@override String get activite => 'No recent activity.';
-}
-
-// Path: com.studio.aujourdhui.modules
-class _Traductions$com$studio$aujourdhui$modules$en extends Traductions$com$studio$aujourdhui$modules$fr {
-	_Traductions$com$studio$aujourdhui$modules$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get studio => _root.com.socle.lexique.studio;
-	@override String get finance => 'Finance';
-	@override String get planning => 'Planning';
-	@override String get dossiers => 'Files';
-	@override String get classes => 'Classes';
-	@override String get admissions => 'Admissions';
-	@override String get demandes => 'Requests';
-	@override String get communications => 'Communications administration';
-}
-
-// Path: com.studio.aujourdhui.acces
-class _Traductions$com$studio$aujourdhui$acces$en extends Traductions$com$studio$aujourdhui$acces$fr {
-	_Traductions$com$studio$aujourdhui$acces$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get messages => _root.com.socle.lexique.messagesMetier;
-	@override String get messagesDetail => 'Conversations with families, teachers and reviewers';
-	@override String get annonces => 'Announcements';
-	@override String get annoncesDetail => 'Publish and follow announcements';
-	@override String get dossiers => 'Files to validate';
-	@override String get dossiersDetail => 'Files ready for a decision';
-	@override String get classes => 'Classes';
-	@override String get classesDetail => 'Classes, their schedules and their teachers';
-	@override String get demandes => 'Requests to decide';
-	@override String get demandesDetail => 'Change requests pending';
-}
-
-// Path: com.studio.enregistres.types
-class _Traductions$com$studio$enregistres$types$en extends Traductions$com$studio$enregistres$types$fr {
-	_Traductions$com$studio$enregistres$types$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get canal => 'Channel';
-	@override String get publication => 'Post';
-	@override String get message => 'Message';
-	@override String get element => 'Studio item';
-}
-
-// Path: com.studio.demo.f
-class _Traductions$com$studio$demo$f$en extends Traductions$com$studio$demo$f$fr {
-	_Traductions$com$studio$demo$f$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get nadia => 'Nadia';
-	@override String get fonctionDirection => 'Management';
-	@override String get mariam => 'Mariam';
-	@override String get fonctionCoordination => 'General coordination';
-	@override String get youssef => 'Youssef';
-	@override String get fonctionProduit => 'Product and technical';
-	@override String get amina => 'Amina';
-	@override String get fonctionPedagogie => 'Teaching';
-	@override String get samira => 'Samira';
-	@override String get fonctionAdmissions => 'Admissions';
-	@override String get ibrahim => 'Ibrahim';
-	@override String get fonctionPlanning => 'Planning';
-	@override String get pieceAudio => 'Audio';
-	@override String get fichierPlanning => 'Planning_Q3.pdf';
-	@override String get fichierModeration => 'Moderation_guide.pdf';
-	@override String get fichierVocal => 'voice-youssef.m4a';
-	@override String get fichierCompteRendu => 'Visit_report.pdf';
-	@override String get fichierBudget => 'Confidential_budget.pdf';
-	@override String get canalOrganisation => 'General organization';
-	@override String get canalOrganisationDetail => 'Coordination of the whole team';
-	@override String get canalAdmissions => 'Admissions';
-	@override String get canalAdmissionsDetail => 'Follow-up of registration requests';
-	@override String get canalQualite => 'Quality follow-up';
-	@override String get canalQualiteDetail => 'Feedback from review visits';
-	@override String get canalRemplacements => 'Replacements';
-	@override String get canalRemplacementsDetail => 'Absences and replacements of the week';
-	@override String get canalCloture => 'Month-end closing';
-	@override String get canalClotureDetail => 'Preparation of the monthly closing';
-	@override String get canalDirection => 'Strategic management';
-	@override String get canalDirectionDetail => 'Management directions';
-	@override String get messagePlanning => 'Hello to the whole team. Here is next quarter\'s planning, tell me if anything is wrong.';
-	@override String get messageSupports => 'I\'m updating the level 2 materials and we\'ll review them tomorrow.';
-	@override String get messageMerci => 'Thank you all for the week.';
-	@override String get messageDossiers => 'Three files are waiting for a decision before Friday. Nadia, can you look at the Karim family\'s file?';
-	@override String get messageCompteRendu => 'The month\'s visit report is ready.';
-	@override String get messageRemplacement => 'On Tuesday, the An-Nour class is covered by a replacement. The planning is up to date.';
-	@override String get messageJustificatifs => 'The September supporting documents are gathered.';
-	@override String get messageBudget => 'Confidential budget for the quarter.';
-	@override String get activiteBudget => 'Confidential budget for the quarter';
-	@override String get partagePlanning => 'Planning for the quarter';
-	@override String get partageModeration => 'Moderation guide';
-	@override String epinglePar({required Object nom}) => 'Pinned by ${nom}';
-	@override String partagePar({required Object nom}) => 'Shared by ${nom}';
-	@override String get lienRemplacements => 'Replacements of the week';
-	@override String get lienCharte => 'Team charter';
-	@override String get brouillon => 'Samira, I\'ll look at the Karim family\'s file tonight and tell you tomorrow morning';
-	@override String get activitePaiement => 'September payment not confirmed for the Haddad family';
-	@override String get objetEcheancier => 'Haddad family payment schedule';
-	@override String get activiteDossierKarim => 'Karim family file ready for a decision';
-	@override String get objetDossierKarim => 'Karim family file';
-	@override String get activiteMention => 'Samira mentioned you';
-	@override String get activiteReponse => 'Amina replied to your message';
-	@override String get activiteRemplacant => 'Choose Tuesday\'s replacement for the An-Nour class';
-	@override String get objetRemplacement => 'Tuesday\'s replacement';
-	@override String get activiteOuverture => 'Approve the opening of a Saturday morning class';
-	@override String get objetClasseSamedi => 'Saturday morning class';
-	@override String get activiteCloture => 'September month-end closing';
-	@override String get objetCloture => 'September closing';
-	@override String get activiteBilans => 'Mid-term assessments to review';
-	@override String get objetBilans => 'Mid-term assessments';
-	@override String get activiteMessages => '2 new messages';
-	@override String get activiteAnnonce => 'Announcement published: the academy closes on 1 November';
-	@override String get objetFermeture => 'Closure on 1 November';
-	@override String activiteFichier({required Object nom, required Object fichier}) => '${nom} shared ${fichier}';
-	@override String get activiteInscription => 'New registration request received';
-	@override String get objetDossierBenali => 'Benali family file';
 }
 
 // Path: com.annonces.simple.publics
@@ -35638,12 +35705,6 @@ class _Traductions$com$annonces$demo$f$en extends Traductions$com$annonces$demo$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get adminStudioMention => 'Studio: a discussion in the Programmes channel mentions you';
-	@override String get adminStudioReponse => 'Studio: new reply to your message about the spring programme';
-	@override String get adminStudioDecision => 'Studio: a decision is requested on the lesson 4 material';
-	@override String get adminStudioAssigne => 'Studio: the review of the Tajwid material is assigned to you';
-	@override String get adminStudioInterne => 'Internal announcement from the Studio team: team meeting Thursday at 6 pm';
-	@override String get adminStudioContexte => 'Studio: a material is ready for the An-Nour class';
 	@override String get annonceNourTitre => 'End-of-term recitation in front of the families';
 	@override String get annonceNourTexte => 'Dear families, the An-Nour class will present its end-of-term recitation on Saturday 14 December at 10 am, by video. Each student will recite the surah worked on this term. Please plan for a stable connection and a quiet place. Students who wish to may rehearse during the previous Wednesday\'s session. Families may attend in silence, microphone off. A report will be shared after the session.';
 	@override String get annonceFajrTitre => 'Revision before Thursday\'s assessment';
@@ -36421,7 +36482,7 @@ class _Traductions$ge$equipe$uneEntree$monInvitation$en extends Traductions$ge$e
 
 	// Translations
 	@override String mission({required Object mission}) => 'If you accept, you will also work on teacher applications: ${mission}.';
-	@override String get accepteMission => 'You accepted. The applications open from "Management office", in your account menu.';
+	@override String get accepteMission => 'You accepted. Your mission opens from “The Studio”, in your account menu.';
 	@override String missionSeule({required Object mission}) => 'If you accept, you will work on teacher applications: ${mission}.';
 }
 

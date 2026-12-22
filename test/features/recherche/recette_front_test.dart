@@ -24,7 +24,6 @@ import 'package:rewayah_academy/core/tc_classe/teacher_student_projection.dart';
 import 'package:rewayah_academy/core/tc_groupe/demonstration_groupes.dart';
 import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
-import 'package:rewayah_academy/features/com_studio/port_studio.dart';
 import 'package:rewayah_academy/features/controleur/mission_controle.dart';
 import 'package:rewayah_academy/features/demo/recherche/moteurs_demo_recherche.dart';
 import 'package:rewayah_academy/features/demo/recherche/resolution_ra_demo.dart';
@@ -34,7 +33,6 @@ import 'package:rewayah_academy/features/recherche/domaines/familles_eleves/mote
 import 'package:rewayah_academy/features/recherche/domaines/familles_eleves/port_resolution_ra.dart';
 
 import '../../support/demo/communications/com_messages_demo.dart';
-import '../../support/demo/communications/com_studio_demo.dart';
 import '../../support/demo/communications/demo_communications_page.dart';
 import '../../support/demo/comptable/encaissements_demo.dart';
 import '../../support/demo/mode_demonstration.dart';
@@ -88,7 +86,6 @@ ProviderContainer _conteneur() {
           maintenant: _maintenant,
         ),
       ),
-      portStudioProvider.overrideWithValue(StudioDemo(maintenant: _maintenant)),
     ],
   );
   addTearDown(c.dispose);

@@ -13,9 +13,9 @@
 // Operations. Le super administrateur et les associes ne passent pas par ici.
 //
 // Une mission active (le seul droit sur les candidatures des enseignants,
-// `missionCandidatures` de `mes_capacites`) ouvre les Candidatures, la liste et
-// le dossier, et rien de plus : ni les creneaux d'entretien, ni le travail de
-// Praxis. Chaque lecture des candidatures garde sa barriere serveur (la
+// `missionCandidatures` de `mes_capacites`) ouvre le Studio, sa premiere page,
+// et les Candidatures, la liste et le dossier, et rien de plus : ni les
+// creneaux d'entretien, ni le travail de Praxis. Chaque lecture des candidatures garde sa barriere serveur (la
 // mission, son cote, son perimetre).
 library;
 
@@ -112,9 +112,10 @@ bool _pageCandidatures(String c) =>
 /// Vrai si [capacites] ouvre la page [chemin] de `/admin/*`.
 bool pageBureauPermise(CapacitesDirection capacites, String chemin) {
   final String c = _sansRequete(chemin);
-  if (_pageCandidatures(c)) {
+  if (_pageCandidatures(c) || _sous(c, Routes.adminStudio)) {
     return capacites.missionCandidatures;
   }
+  if (_sous(c, RoutesGestionEleves.studio)) return false;
   if (_sous(c, RoutesGestionEleves.contactsMasques)) {
     return capacites.a(CapaciteDirection.equipeVoir) &&
         capacites.a(CapaciteDirection.messagesSignalementsContact);
@@ -140,6 +141,7 @@ bool pageBureauPermise(CapacitesDirection capacites, String chemin) {
 /// La premiere page que [capacites] ouvre, ou `null` quand aucune ne s'ouvre :
 /// alors la porte vers le bureau n'est pas proposee.
 String? premierePageBureau(CapacitesDirection capacites) {
+  if (capacites.missionCandidatures) return Routes.adminStudio;
   if (capacites.a(CapaciteDirection.inscriptionsVoir)) {
     return RoutesGestionEleves.inscriptions;
   }
@@ -151,9 +153,6 @@ String? premierePageBureau(CapacitesDirection capacites) {
   }
   if (capacites.a(CapaciteDirection.equipeVoir)) {
     return RoutesGestionEleves.equipe;
-  }
-  if (capacites.missionCandidatures) {
-    return Routes.adminPersonnesCandidatures;
   }
   return null;
 }
@@ -175,12 +174,12 @@ String? redirectionBureau(
       capacites.a(CapaciteDirection.equipeVoir)) {
     return RoutesGestionEleves.equipe;
   }
-  // Sans `equipe.voir`, la rubrique Equipe d'un porteur de mission mene a ce
-  // qu'elle lui ouvre, les Candidatures, sans phrase de refus.
+  // Sans `equipe.voir`, la rubrique Equipe d'un porteur de mission mene a son
+  // Studio, sans phrase de refus.
   if ((_sansRequete(chemin) == Routes.adminPersonnes ||
           _sansRequete(chemin) == RoutesGestionEleves.equipe) &&
       capacites.missionCandidatures) {
-    return Routes.adminPersonnesCandidatures;
+    return Routes.adminStudio;
   }
   final String? premiere = premierePageBureau(capacites);
   if (premiere == null) return racine;

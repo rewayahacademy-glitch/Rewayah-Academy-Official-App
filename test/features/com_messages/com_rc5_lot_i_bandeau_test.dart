@@ -12,7 +12,6 @@ import 'package:rewayah_academy/core/widgets/page_shell.dart';
 import '../../support/demo/communications/demo_communications_page.dart';
 import '../com_annonces/admin_banc.dart' as annonces;
 import '../com_communaute/banc_communaute.dart' as communaute;
-import '../com_studio/support_studio.dart' as studio;
 import '../historique/support_historique.dart' as historique;
 import 'support_messages.dart' as messages;
 
@@ -42,15 +41,6 @@ void main() {
       _unSeulBandeau();
     });
 
-    testWidgets('Studio', (WidgetTester tester) async {
-      await studio.monterStudio(
-        tester,
-        port: studio.portDemo(),
-        horsLigne: true,
-      );
-      _unSeulBandeau();
-    });
-
     testWidgets('Communaute', (WidgetTester tester) async {
       await communaute.monterCommunaute(tester, horsLigne: true);
       _unSeulBandeau();
@@ -72,10 +62,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await historique.monterHistorique(tester, horsLigne: true);
-      expect(
-        find.text(t.reseau.horsLigne),
-        findsNothing,
-      );
+      expect(find.text(t.reseau.horsLigne), findsNothing);
       final PageShell page = tester.widget<PageShell>(
         find.byType(PageShell).first,
       );
