@@ -7144,7 +7144,7 @@ class _Traductions$admin$liensPromotion$ar extends Traductions$admin$liensPromot
 
 	// Translations
 	@override String get titre => 'روابط الترويج';
-	@override String get sousTitre => 'رابط لكل شخص أو صفحة أو مجموعة. ترون من يرسل الزيارات والتسجيلات والمدفوعات.';
+	@override String get sousTitre => 'رابط لكل شخص أو صفحة. ترون من يرسل الزيارات والتسجيلات والمدفوعات.';
 	@override String get creer => 'إنشاء روابط';
 	@override String get nommer => 'تسمية هذا الرابط';
 	@override String get vide => 'لا يوجد أي رابط بعد.';
@@ -22073,7 +22073,7 @@ class _Traductions$admin$liensPromotion$formulaire$ar extends Traductions$admin$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get nom => 'اسم الشخص أو الصفحة أو المجموعة';
+	@override String get nom => 'اسم الشخص أو الصفحة';
 	@override String get nomAide => 'مثلًا: أمينة، أو صفحة القرآن والأسرة.';
 	@override String get source => 'أين سيُنشر الرابط؟';
 	@override String get page => 'صفحة الوصول';
@@ -22088,7 +22088,7 @@ class _Traductions$admin$liensPromotion$formulaire$ar extends Traductions$admin$
 	@override String get echec => 'لم يُنشأ الرابط: لم يصل ردّ الخادم. أعيدوا المحاولة.';
 	@override String get horsLigne => 'يمكن إنشاء الرابط عند عودة الاتصال.';
 	@override String get noms => 'الأسماء، اسم في كل سطر';
-	@override String get nomsAide => 'شخص أو صفحة أو مجموعة في كل سطر. لكل واحد رابطه.';
+	@override String get nomsAide => 'شخص أو صفحة في كل سطر. لكل واحد رابطه.';
 	@override String get plusieurs => 'إنشاء عدة روابط دفعة واحدة';
 	@override String get unSeul => 'إنشاء رابط واحد';
 	@override String get promotion => 'العرض الترويجي';
@@ -44352,7 +44352,7 @@ extension on TraductionsAr {
 			'choix.diminuer' => 'إنقاص بواحد',
 			'choix.augmenter' => 'زيادة بواحد',
 			'admin.liensPromotion.titre' => 'روابط الترويج',
-			'admin.liensPromotion.sousTitre' => 'رابط لكل شخص أو صفحة أو مجموعة. ترون من يرسل الزيارات والتسجيلات والمدفوعات.',
+			'admin.liensPromotion.sousTitre' => 'رابط لكل شخص أو صفحة. ترون من يرسل الزيارات والتسجيلات والمدفوعات.',
 			'admin.liensPromotion.creer' => 'إنشاء روابط',
 			'admin.liensPromotion.nommer' => 'تسمية هذا الرابط',
 			'admin.liensPromotion.vide' => 'لا يوجد أي رابط بعد.',
@@ -44408,7 +44408,7 @@ extension on TraductionsAr {
 		} ?? switch (path) {
 			'admin.liensPromotion.lien.rangerDetail' => 'يبقى صالحًا ويستمر في العدّ.',
 			'admin.liensPromotion.lien.rangerEchec' => 'لم يُحفظ الرابط جانبًا. أعيدوا المحاولة.',
-			'admin.liensPromotion.formulaire.nom' => 'اسم الشخص أو الصفحة أو المجموعة',
+			'admin.liensPromotion.formulaire.nom' => 'اسم الشخص أو الصفحة',
 			'admin.liensPromotion.formulaire.nomAide' => 'مثلًا: أمينة، أو صفحة القرآن والأسرة.',
 			'admin.liensPromotion.formulaire.source' => 'أين سيُنشر الرابط؟',
 			'admin.liensPromotion.formulaire.page' => 'صفحة الوصول',
@@ -44423,7 +44423,7 @@ extension on TraductionsAr {
 			'admin.liensPromotion.formulaire.echec' => 'لم يُنشأ الرابط: لم يصل ردّ الخادم. أعيدوا المحاولة.',
 			'admin.liensPromotion.formulaire.horsLigne' => 'يمكن إنشاء الرابط عند عودة الاتصال.',
 			'admin.liensPromotion.formulaire.noms' => 'الأسماء، اسم في كل سطر',
-			'admin.liensPromotion.formulaire.nomsAide' => 'شخص أو صفحة أو مجموعة في كل سطر. لكل واحد رابطه.',
+			'admin.liensPromotion.formulaire.nomsAide' => 'شخص أو صفحة في كل سطر. لكل واحد رابطه.',
 			'admin.liensPromotion.formulaire.plusieurs' => 'إنشاء عدة روابط دفعة واحدة',
 			'admin.liensPromotion.formulaire.unSeul' => 'إنشاء رابط واحد',
 			'admin.liensPromotion.formulaire.promotion' => 'العرض الترويجي',

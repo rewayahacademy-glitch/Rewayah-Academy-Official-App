@@ -4705,7 +4705,7 @@
   "admin": {
     "liensPromotion": {
       "titre": "Liens de promotion",
-      "sousTitre": "Un lien par personne, page ou groupe. Vous voyez qui envoie les visites, les inscriptions et les paiements.",
+      "sousTitre": "Un lien par personne ou par page. Vous voyez qui envoie les visites, les inscriptions et les paiements.",
       "creer": "Créer des liens",
       "nommer": "Nommer ce lien",
       "vide": "Aucun lien pour l'instant.",
@@ -4770,7 +4770,7 @@
         "rangerEchec": "Le lien n'a pas été rangé. Réessayez."
       },
       "formulaire": {
-        "nom": "Nom de la personne, de la page ou du groupe",
+        "nom": "Nom de la personne ou de la page",
         "nomAide": "Par exemple\u00a0: Amina, ou Page Coran et famille.",
         "source": "Où le lien sera-t-il partagé\u00a0?",
         "page": "Page d'arrivée",
@@ -4785,7 +4785,7 @@
         "echec": "Le lien n'a pas été créé\u00a0: la réponse du serveur n'est pas arrivée. Réessayez.",
         "horsLigne": "Le lien pourra être créé quand la connexion sera revenue.",
         "noms": "Les noms, un par ligne",
-        "nomsAide": "Une personne, une page ou un groupe par ligne. Chacun reçoit son lien.",
+        "nomsAide": "Une personne ou une page par ligne. Chacune reçoit son lien.",
         "plusieurs": "Créer plusieurs liens d'un coup",
         "unSeul": "Créer un seul lien",
         "promotion": "Promotion",

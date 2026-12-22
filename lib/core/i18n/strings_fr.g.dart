@@ -13851,8 +13851,8 @@ class Traductions$admin$liensPromotion$fr {
 	/// fr: 'Liens de promotion'
 	String get titre => 'Liens de promotion';
 
-	/// fr: 'Un lien par personne, page ou groupe. Vous voyez qui envoie les visites, les inscriptions et les paiements.'
-	String get sousTitre => 'Un lien par personne, page ou groupe. Vous voyez qui envoie les visites, les inscriptions et les paiements.';
+	/// fr: 'Un lien par personne ou par page. Vous voyez qui envoie les visites, les inscriptions et les paiements.'
+	String get sousTitre => 'Un lien par personne ou par page. Vous voyez qui envoie les visites, les inscriptions et les paiements.';
 
 	/// fr: 'Créer des liens'
 	String get creer => 'Créer des liens';
@@ -40160,8 +40160,8 @@ class Traductions$admin$liensPromotion$formulaire$fr {
 
 	// Translations
 
-	/// fr: 'Nom de la personne, de la page ou du groupe'
-	String get nom => 'Nom de la personne, de la page ou du groupe';
+	/// fr: 'Nom de la personne ou de la page'
+	String get nom => 'Nom de la personne ou de la page';
 
 	/// fr: 'Par exemple : Amina, ou Page Coran et famille.'
 	String get nomAide => 'Par exemple : Amina, ou Page Coran et famille.';
@@ -40205,8 +40205,8 @@ class Traductions$admin$liensPromotion$formulaire$fr {
 	/// fr: 'Les noms, un par ligne'
 	String get noms => 'Les noms, un par ligne';
 
-	/// fr: 'Une personne, une page ou un groupe par ligne. Chacun reçoit son lien.'
-	String get nomsAide => 'Une personne, une page ou un groupe par ligne. Chacun reçoit son lien.';
+	/// fr: 'Une personne ou une page par ligne. Chacune reçoit son lien.'
+	String get nomsAide => 'Une personne ou une page par ligne. Chacune reçoit son lien.';
 
 	/// fr: 'Créer plusieurs liens d'un coup'
 	String get plusieurs => 'Créer plusieurs liens d\'un coup';
@@ -79927,7 +79927,7 @@ extension on Traductions {
 			'dossiers.accesKyc.refus.adminSansGenre' => 'Votre genre n\'est pas renseigné : aucune pièce ne peut s\'ouvrir. Demandez à la direction de le renseigner.',
 			'dossiers.accesKyc.refus.profilNonAutorise' => 'Votre profil ne peut pas consulter les pièces d\'identité.',
 			'admin.liensPromotion.titre' => 'Liens de promotion',
-			'admin.liensPromotion.sousTitre' => 'Un lien par personne, page ou groupe. Vous voyez qui envoie les visites, les inscriptions et les paiements.',
+			'admin.liensPromotion.sousTitre' => 'Un lien par personne ou par page. Vous voyez qui envoie les visites, les inscriptions et les paiements.',
 			'admin.liensPromotion.creer' => 'Créer des liens',
 			'admin.liensPromotion.nommer' => 'Nommer ce lien',
 			'admin.liensPromotion.vide' => 'Aucun lien pour l\'instant.',
@@ -79981,7 +79981,7 @@ extension on Traductions {
 			'admin.liensPromotion.lien.remettre' => 'Remettre dans la liste',
 			'admin.liensPromotion.lien.rangerDetail' => 'Il continue de marcher et de compter.',
 			'admin.liensPromotion.lien.rangerEchec' => 'Le lien n\'a pas été rangé. Réessayez.',
-			'admin.liensPromotion.formulaire.nom' => 'Nom de la personne, de la page ou du groupe',
+			'admin.liensPromotion.formulaire.nom' => 'Nom de la personne ou de la page',
 			'admin.liensPromotion.formulaire.nomAide' => 'Par exemple : Amina, ou Page Coran et famille.',
 			'admin.liensPromotion.formulaire.source' => 'Où le lien sera-t-il partagé ?',
 			'admin.liensPromotion.formulaire.page' => 'Page d\'arrivée',
@@ -79996,7 +79996,7 @@ extension on Traductions {
 			'admin.liensPromotion.formulaire.echec' => 'Le lien n\'a pas été créé : la réponse du serveur n\'est pas arrivée. Réessayez.',
 			'admin.liensPromotion.formulaire.horsLigne' => 'Le lien pourra être créé quand la connexion sera revenue.',
 			'admin.liensPromotion.formulaire.noms' => 'Les noms, un par ligne',
-			'admin.liensPromotion.formulaire.nomsAide' => 'Une personne, une page ou un groupe par ligne. Chacun reçoit son lien.',
+			'admin.liensPromotion.formulaire.nomsAide' => 'Une personne ou une page par ligne. Chacune reçoit son lien.',
 			'admin.liensPromotion.formulaire.plusieurs' => 'Créer plusieurs liens d\'un coup',
 			'admin.liensPromotion.formulaire.unSeul' => 'Créer un seul lien',
 			'admin.liensPromotion.formulaire.promotion' => 'Promotion',

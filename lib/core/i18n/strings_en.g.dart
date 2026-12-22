@@ -6909,7 +6909,7 @@ class _Traductions$admin$liensPromotion$en extends Traductions$admin$liensPromot
 
 	// Translations
 	@override String get titre => 'Promotion links';
-	@override String get sousTitre => 'One link per person, page or group. You see who sends visits, registrations and payments.';
+	@override String get sousTitre => 'One link per person or page. You see who sends visits, registrations and payments.';
 	@override String get creer => 'Create links';
 	@override String get nommer => 'Name this link';
 	@override String get vide => 'No link yet.';
@@ -19629,7 +19629,7 @@ class _Traductions$admin$liensPromotion$formulaire$en extends Traductions$admin$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get nom => 'Name of the person, page or group';
+	@override String get nom => 'Name of the person or page';
 	@override String get nomAide => 'For example: Amina, or Quran and Family page.';
 	@override String get source => 'Where will the link be shared?';
 	@override String get page => 'Landing page';
@@ -19644,7 +19644,7 @@ class _Traductions$admin$liensPromotion$formulaire$en extends Traductions$admin$
 	@override String get echec => 'The link was not created: the server\'s answer did not arrive. Try again.';
 	@override String get horsLigne => 'The link can be created once the connection is back.';
 	@override String get noms => 'The names, one per line';
-	@override String get nomsAide => 'One person, page or group per line. Each one gets its own link.';
+	@override String get nomsAide => 'One person or page per line. Each one gets its own link.';
 	@override String get plusieurs => 'Create several links at once';
 	@override String get unSeul => 'Create a single link';
 	@override String get promotion => 'Promotion';
@@ -42180,7 +42180,7 @@ extension on TraductionsEn {
 			'dossiers.accesKyc.refus.adminSansGenre' => 'Your gender is not recorded: no document can be opened. Ask the management to record it.',
 			'dossiers.accesKyc.refus.profilNonAutorise' => 'Your profile cannot view ID documents.',
 			'admin.liensPromotion.titre' => 'Promotion links',
-			'admin.liensPromotion.sousTitre' => 'One link per person, page or group. You see who sends visits, registrations and payments.',
+			'admin.liensPromotion.sousTitre' => 'One link per person or page. You see who sends visits, registrations and payments.',
 			'admin.liensPromotion.creer' => 'Create links',
 			'admin.liensPromotion.nommer' => 'Name this link',
 			'admin.liensPromotion.vide' => 'No link yet.',
@@ -42234,7 +42234,7 @@ extension on TraductionsEn {
 			'admin.liensPromotion.lien.remettre' => 'Put back in the list',
 			'admin.liensPromotion.lien.rangerDetail' => 'It keeps working and counting.',
 			'admin.liensPromotion.lien.rangerEchec' => 'The link was not filed. Try again.',
-			'admin.liensPromotion.formulaire.nom' => 'Name of the person, page or group',
+			'admin.liensPromotion.formulaire.nom' => 'Name of the person or page',
 			'admin.liensPromotion.formulaire.nomAide' => 'For example: Amina, or Quran and Family page.',
 			'admin.liensPromotion.formulaire.source' => 'Where will the link be shared?',
 			'admin.liensPromotion.formulaire.page' => 'Landing page',
@@ -42249,7 +42249,7 @@ extension on TraductionsEn {
 			'admin.liensPromotion.formulaire.echec' => 'The link was not created: the server\'s answer did not arrive. Try again.',
 			'admin.liensPromotion.formulaire.horsLigne' => 'The link can be created once the connection is back.',
 			'admin.liensPromotion.formulaire.noms' => 'The names, one per line',
-			'admin.liensPromotion.formulaire.nomsAide' => 'One person, page or group per line. Each one gets its own link.',
+			'admin.liensPromotion.formulaire.nomsAide' => 'One person or page per line. Each one gets its own link.',
 			'admin.liensPromotion.formulaire.plusieurs' => 'Create several links at once',
 			'admin.liensPromotion.formulaire.unSeul' => 'Create a single link',
 			'admin.liensPromotion.formulaire.promotion' => 'Promotion',
