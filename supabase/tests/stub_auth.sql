@@ -25,7 +25,9 @@ create table auth.users (
   -- Lue par COURRIELS-1 (un compte enfant porte child_of) ; Supabase l'a toujours.
   raw_app_meta_data jsonb not null default '{}'::jsonb,
   -- Lue par DOSSIER-DIRECTION (derniere connexion du candidat) ; Supabase l'a toujours.
-  last_sign_in_at timestamptz
+  last_sign_in_at timestamptz,
+  -- Lue par LIENS-PROMOTION (un compte neuf ou deja la) ; Supabase l'a toujours.
+  created_at timestamptz default now()
 );
 
 create function auth.uid() returns uuid language sql stable as $auth_uid$

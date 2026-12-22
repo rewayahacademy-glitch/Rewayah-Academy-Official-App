@@ -228,3 +228,5 @@ isole scenarios_x2_15_incidents.sql
 # H28 (19/12) : absence_fuseau et whatsapp_modeles_eleve ne lisent plus pg_timezone_names (300 ms par lecture).
 isole scenarios_fuseaux_connus.sql
 scenarios_visiteur_audit_vitrine.sql
+# Liens de promotion (22/12) : passages, inscriptions neuves, paiements par lien ; compte toute la base.
+isole scenarios_liens_promotion.sql
