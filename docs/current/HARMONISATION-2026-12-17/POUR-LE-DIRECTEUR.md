@@ -26,7 +26,7 @@ heures écrites avant le 19 décembre au soir sont celles de Paris, deux heures 
 - **Un même papier partout**, avec le logo à droite du nom en arabe, et des pages qui se suivent quand le texte est long.
 - **WhatsApp officiel** dans l'aide des familles et des enseignants admis. Aucun candidat ne le voit.
 
-**Avec la livraison suivante :**
+**En ligne depuis le soir du 22 décembre (livraisons 4, 5 et 6) :**
 
 - **L'application s'ouvre plus légère.** Chaque texte était téléchargé deux fois, et la salle de cours partait chez tout
   le monde dès la première seconde. Une famille télécharge maintenant environ un tiers de moins en tout.
@@ -90,6 +90,12 @@ heures écrites avant le 19 décembre au soir sont celles de Paris, deux heures 
 - **Corrigé au passage** : une personne invitée ne pouvait rien cocher en demandant une précision ; et elle ne peut plus
   étudier sa propre candidature.
 - **Pas fait** : le Studio du comptable (il n'y a aujourd'hui aucun comptable actif). Les vidéos sont à ajouter par vous.
+
+**Le paiement, vérifié le 22 décembre :** le chemin marche jusqu'à la banque. Sur 45 essais, 3 ont présenté une carte. Deux
+ont été refusés par la banque, faute d'argent sur la carte prépayée ; un autre a échoué à la confirmation. Aucun n'a abouti :
+il faut un essai avec une carte alimentée. Dans Stripe, Google Pay est éteint et l'adresse de l'application n'est pas
+déclarée : ni Apple Pay ni Google Pay ne peuvent apparaître. Le relevé bancaire des familles affiche « PISI-REWAYAH
+ACADEMY ».
 
 **À essayer :** ouvrir vous-même un lien de promotion, puis revenir sur la page des liens : la visite doit s'afficher.
 **Pas encore prouvé :** un reçu, tant qu'aucun vrai paiement n'est passé.
