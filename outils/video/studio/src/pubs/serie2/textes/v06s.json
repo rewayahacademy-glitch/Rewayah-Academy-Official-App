@@ -1,0 +1,89 @@
+{
+ "video": "V06S",
+ "titre": "Qui vous écoute ?",
+ "forme": "seul",
+ "lignes": [
+  {
+   "id": "s1",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Quand vous récitez le Coran, qui vous écoute ?",
+   "en": "When you recite the Quran, who's listening?"
+  },
+  {
+   "id": "s2",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Moi, je suis enseignant. Et quelqu'un m'écoute encore.",
+   "en": "I'm a teacher. And someone still listens to me."
+  },
+  {
+   "id": "s3",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Parce qu'une erreur répétée cent fois ne s'entend plus.",
+   "en": "Because when you repeat a mistake a hundred times, you stop hearing it."
+  },
+  {
+   "id": "s4",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "On peut se tromper pendant des années, sans jamais le savoir.",
+   "en": "You can get it wrong for years and never know."
+  },
+  {
+   "id": "s5",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Chaque nuit de Ramadan, l'ange Jibril étudiait le Coran avec le Prophète ﷺ.",
+   "dit": "Chaque nuit de Ramadan, l'ange Jibril étudiait le Coran avec le Prophète, paix et salut sur lui.",
+   "en": "Every night of Ramadan, the angel Jibril studied the Quran with the Prophet ﷺ."
+  },
+  {
+   "id": "s6",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Même lui avait quelqu'un. Et nous ?",
+   "en": "Even he had someone. So what about us?"
+  },
+  {
+   "id": "s7",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Ce soir, prenez la sourate que vous connaissez le mieux, et récitez-la à quelqu'un qui sait.",
+   "en": "Tonight, take the surah you know best, and recite it to someone who knows."
+  },
+  {
+   "id": "s8",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Pourquoi la plus facile ? C'est là que les erreurs se cachent.",
+   "en": "Why the easy one? Because that's where mistakes hide."
+  },
+  {
+   "id": "s9",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Envoyez cette vidéo à la personne qui va vous écouter.",
+   "en": "Send this to the person who's going to listen to you."
+  },
+  {
+   "id": "s10",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Et si vous n'avez personne : rewayahacademy.com.",
+   "dit": "Et si vous n'avez personne : Rewayah academy point com.",
+   "en": "And if you have no one: rewayahacademy.com"
+  }
+ ]
+}

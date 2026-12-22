@@ -1,0 +1,104 @@
+{
+ "video": "V04",
+ "titre": "Laissez-le jouer",
+ "forme": "dialogue",
+ "lignes": [
+  {
+   "id": "d1",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Votre enfant est fatigué d'apprendre le Coran ? Laissez-le jouer.",
+   "en": "Your child is tired of learning the Quran? Let him play."
+  },
+  {
+   "id": "d2",
+   "qui": "b",
+   "exag": 0.9,
+   "cfg": 0.3,
+   "texte": "Jouer ?",
+   "en": "Play?"
+  },
+  {
+   "id": "d3",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Al-Ghazâlî l'a écrit il y a plus de neuf cents ans.",
+   "en": "Al-Ghazali wrote about it more than nine hundred years ago."
+  },
+  {
+   "id": "d4",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Empêcher l'enfant de jouer, et le pousser sans arrêt à étudier, fait mourir son cœur.",
+   "en": "Stop a child from playing, push him to study all the time, and his heart dies."
+  },
+  {
+   "id": "d5",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Et ensuite ?",
+   "en": "And then?"
+  },
+  {
+   "id": "d6",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Ensuite, il cherche comment fuir l'étude. Pour de bon.",
+   "en": "Then he looks for a way out of learning. For good."
+  },
+  {
+   "id": "d7",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Donc le jeu n'est pas une récompense ?",
+   "en": "So play isn't a reward?"
+  },
+  {
+   "id": "d8",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Non. C'est le repos qui le fait revenir demain.",
+   "en": "No. It's the rest that brings him back tomorrow."
+  },
+  {
+   "id": "d9",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Et ce soir, on fait comment ?",
+   "en": "So what do we do tonight?"
+  },
+  {
+   "id": "d10",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Quelques minutes de Coran, toujours à la même heure. Puis un vrai moment de jeu.",
+   "en": "A few minutes of Quran, always at the same time. Then real playtime."
+  },
+  {
+   "id": "d11",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Envoyez cette vidéo au parent qui s'inquiète.",
+   "en": "Send this to a parent who worries."
+  },
+  {
+   "id": "d12",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Des classes d'enfants, dès six ans : rewayahacademy.com.",
+   "dit": "Des classes d'enfants, dès six ans : Rewayah academy point com.",
+   "en": "Classes for children from age six: rewayahacademy.com"
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "video": "V11",
+ "titre": "Après le bouton",
+ "forme": "dialogue",
+ "lignes": [
+  {
+   "id": "k1",
+   "qui": "k",
+   "texte": "S'inscrire, d'accord. Mais que se passe-t-il après le bouton ?",
+   "en": "Signing up, okay. But what happens after the button?",
+   "exag": 0.7,
+   "cfg": 0.35
+  },
+  {
+   "id": "k2",
+   "qui": "b",
+   "texte": "Vous dites qui va apprendre : votre enfant, ou vous.",
+   "en": "You say who's going to learn: your child, or you.",
+   "exag": 0.7,
+   "cfg": 0.35
+  },
+  {
+   "id": "k3",
+   "qui": "k",
+   "texte": "Et ensuite ?",
+   "en": "And then?",
+   "exag": 0.7,
+   "cfg": 0.35
+  },
+  {
+   "id": "k4",
+   "qui": "b",
+   "texte": "Une vraie personne lit votre demande, et vous répond.",
+   "en": "A real person reads your request, and gets back to you.",
+   "exag": 0.7,
+   "cfg": 0.35
+  },
+  {
+   "id": "k5",
+   "qui": "k",
+   "texte": "Et l'horaire ?",
+   "en": "What about the schedule?",
+   "exag": 0.7,
+   "cfg": 0.35
+  },
+  {
+   "id": "k6",
+   "qui": "b",
+   "texte": "Vous choisissez vos trois jours, et votre heure.",
+   "en": "You choose your three days, and your time.",
+   "exag": 0.7,
+   "cfg": 0.35
+  },
+  {
+   "id": "k7",
+   "qui": "k",
+   "texte": "Et je paie quand ?",
+   "en": "And when do I pay?",
+   "exag": 0.7,
+   "cfg": 0.35
+  },
+  {
+   "id": "k8",
+   "qui": "b",
+   "texte": "Le premier mois garde votre demande. Si aucune classe n'ouvre, il vous est rendu en entier.",
+   "en": "The first month holds your request. If no class opens, you get it all back.",
+   "exag": 0.7,
+   "cfg": 0.35
+  },
+  {
+   "id": "k9",
+   "qui": "k",
+   "texte": "Et l'enseignant ?",
+   "en": "And the teacher?",
+   "exag": 0.7,
+   "cfg": 0.35
+  },
+  {
+   "id": "k10",
+   "qui": "b",
+   "texte": "L'académie le choisit, forme la classe, et vous prévient à chaque étape.",
+   "en": "The academy finds the teacher, puts the class together, and keeps you posted at every step.",
+   "exag": 0.7,
+   "cfg": 0.35
+  },
+  {
+   "id": "k11",
+   "qui": "k",
+   "texte": "Alors, on commence : rewayahacademy.com.",
+   "en": "Let's begin then: rewayahacademy.com",
+   "dit": "Alors, on commence : Rewayah academy point com.",
+   "exag": 0.7,
+   "cfg": 0.35
+  }
+ ]
+}

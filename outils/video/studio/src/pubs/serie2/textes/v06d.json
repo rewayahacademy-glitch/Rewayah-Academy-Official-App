@@ -1,0 +1,121 @@
+{
+ "video": "V06D",
+ "titre": "Qui vous écoute ?",
+ "forme": "dialogue",
+ "lignes": [
+  {
+   "id": "d1",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Quand vous récitez le Coran, qui vous écoute ?",
+   "en": "When you recite the Quran, who's listening?"
+  },
+  {
+   "id": "d2",
+   "qui": "b",
+   "exag": 0.6,
+   "cfg": 0.4,
+   "texte": "Mon enseignant. Encore aujourd'hui.",
+   "en": "My teacher. To this day."
+  },
+  {
+   "id": "d3",
+   "qui": "k",
+   "exag": 0.9,
+   "cfg": 0.3,
+   "texte": "Mais vous êtes enseignant vous-même !",
+   "en": "But you're a teacher yourself!"
+  },
+  {
+   "id": "d4",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Justement. Une erreur répétée cent fois ne s'entend plus.",
+   "en": "That's just it. Repeat a mistake a hundred times and you stop hearing it."
+  },
+  {
+   "id": "d5",
+   "qui": "k",
+   "exag": 0.75,
+   "cfg": 0.35,
+   "texte": "On peut donc se tromper pendant des années ?",
+   "en": "So you can get it wrong for years?"
+  },
+  {
+   "id": "d6",
+   "qui": "b",
+   "exag": 0.6,
+   "cfg": 0.4,
+   "texte": "Sans jamais le savoir.",
+   "en": "And never know."
+  },
+  {
+   "id": "d7",
+   "qui": "k",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Savez-vous qui étudiait le Coran avec le Prophète ﷺ ?",
+   "dit": "Savez-vous qui étudiait le Coran avec le Prophète, paix et salut sur lui ?",
+   "en": "Do you know who studied the Quran with the Prophet ﷺ?"
+  },
+  {
+   "id": "d8",
+   "qui": "b",
+   "exag": 0.6,
+   "cfg": 0.4,
+   "texte": "L'ange Jibril. Chaque nuit de Ramadan.",
+   "en": "The angel Jibril. Every night of Ramadan."
+  },
+  {
+   "id": "d9",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Même lui avait quelqu'un. Et nous ?",
+   "en": "Even he had someone. So what about us?"
+  },
+  {
+   "id": "d10",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Ce soir, prenez la sourate que vous connaissez le mieux, et récitez-la à quelqu'un qui sait.",
+   "en": "Tonight, take the surah you know best, and recite it to someone who knows."
+  },
+  {
+   "id": "d11",
+   "qui": "k",
+   "exag": 0.85,
+   "cfg": 0.3,
+   "texte": "La plus facile ? Pourquoi ?",
+   "en": "The easiest one? Why?"
+  },
+  {
+   "id": "d12",
+   "qui": "b",
+   "exag": 0.6,
+   "cfg": 0.4,
+   "texte": "C'est là que les erreurs se cachent.",
+   "en": "That's where mistakes hide."
+  },
+  {
+   "id": "d13",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Envoyez cette vidéo à la personne qui va vous écouter.",
+   "en": "Send this to the person who's going to listen to you."
+  },
+  {
+   "id": "d14",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Et si vous n'avez personne : rewayahacademy.com.",
+   "dit": "Et si vous n'avez personne : Rewayah academy point com.",
+   "en": "And if you have no one: rewayahacademy.com"
+  }
+ ]
+}

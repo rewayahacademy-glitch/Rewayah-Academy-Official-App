@@ -1,0 +1,88 @@
+{
+ "video": "V08",
+ "titre": "Un seul signe",
+ "forme": "seul",
+ "lignes": [
+  {
+   "id": "h1",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Dans la Fatiha, un seul petit signe peut changer toute la phrase.",
+   "en": "In Al-Fatiha, one tiny mark can change the whole sentence."
+  },
+  {
+   "id": "h2",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Regardez la fin de ce mot.",
+   "en": "Look at the end of this word."
+  },
+  {
+   "id": "h3",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Le trait est au-dessus. Il veut dire : Toi. Ceux que Tu as comblés.",
+   "en": "The stroke is on top. It means You. Those You have blessed."
+  },
+  {
+   "id": "h4",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Changez ce signe, et vous dites : ceux que j'ai comblés.",
+   "en": "Change that mark, and you're saying: those I have blessed."
+  },
+  {
+   "id": "h5",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Vous parliez à Allah. Et soudain, vous parlez de vous.",
+   "en": "You were talking to Allah. Suddenly you're talking about yourself."
+  },
+  {
+   "id": "h6",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Un grand savant de la récitation donnait déjà cet exemple, il y a six cents ans.",
+   "en": "A great scholar of recitation was already giving this example six hundred years ago."
+  },
+  {
+   "id": "h7",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Vous ne le saviez pas ? Maintenant, vous le savez.",
+   "en": "You didn't know? Now you do."
+  },
+  {
+   "id": "h8",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "À votre prochaine prière, ralentissez sur ce mot.",
+   "en": "Next time you pray, slow down on this word."
+  },
+  {
+   "id": "h9",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Enregistrez la vidéo, et montrez-la à vos enfants.",
+   "en": "Save this video, and show it to your kids."
+  },
+  {
+   "id": "h10",
+   "qui": "b",
+   "exag": 0.65,
+   "cfg": 0.35,
+   "texte": "Et pour qu'on vous écoute : rewayahacademy.com.",
+   "dit": "Et pour qu'on vous écoute : Rewayah academy point com.",
+   "en": "To have someone listen to you: rewayahacademy.com"
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "video": "V10",
+ "titre": "Ce soir, au dîner",
+ "forme": "seul",
+ "lignes": [
+  {
+   "id": "j1",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Imaginez. Ce soir, au dîner, votre enfant vous corrige.",
+   "en": "Picture this. Tonight, at dinner, your child corrects you."
+  },
+  {
+   "id": "j2",
+   "qui": "k",
+   "exag": 0.9,
+   "cfg": 0.3,
+   "texte": "Papa, cette lettre vient de plus loin dans la gorge.",
+   "en": "Dad, that letter comes from deeper in your throat."
+  },
+  {
+   "id": "j3",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Vous recommencez. Il sourit.",
+   "en": "You try again. He smiles."
+  },
+  {
+   "id": "j4",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Parce que vous apprenez, vous aussi.",
+   "en": "Because you're learning too."
+  },
+  {
+   "id": "j5",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Papa a sa classe. Maman a la sienne, avec une enseignante. Les enfants ont la leur, dès six ans.",
+   "en": "Dad has his class. Mum has hers, with a woman teacher. The children have theirs, from age six."
+  },
+  {
+   "id": "j6",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Trois fois par semaine, chacun retrouve le même enseignant.",
+   "en": "Three times a week, everyone meets the same teacher."
+  },
+  {
+   "id": "j7",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Et le Coran n'est plus l'affaire d'un seul. C'est celle de toute la maison.",
+   "en": "And the Quran is no longer one person's business. It belongs to the whole house."
+  },
+  {
+   "id": "j8",
+   "qui": "k",
+   "exag": 0.7,
+   "cfg": 0.35,
+   "texte": "Inscrivez votre famille : rewayahacademy.com.",
+   "dit": "Inscrivez votre famille : Rewayah academy point com.",
+   "en": "Sign up your family: rewayahacademy.com"
+  }
+ ]
+}
