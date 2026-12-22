@@ -6,16 +6,16 @@
   {
    "id": "k1",
    "qui": "k",
-   "texte": "S'inscrire, d'accord. Mais que se passe-t-il après le bouton ?",
-   "en": "Signing up, okay. But what happens after the button?",
+   "texte": "Des cours de Coran en ligne, d'accord. Mais que se passe-t-il quand on s'inscrit ?",
+   "en": "Quran classes online, okay. But what actually happens when you sign up?",
    "exag": 0.7,
    "cfg": 0.35
   },
   {
    "id": "k2",
    "qui": "b",
-   "texte": "Vous dites qui va apprendre : votre enfant, ou vous.",
-   "en": "You say who's going to learn: your child, or you.",
+   "texte": "Vous dites d'abord qui va apprendre : votre enfant, ou vous.",
+   "en": "First, you say who's learning: your child, or you.",
    "exag": 0.7,
    "cfg": 0.35
   },
@@ -78,8 +78,8 @@
   {
    "id": "k10",
    "qui": "b",
-   "texte": "L'académie le choisit, forme la classe, et vous prévient à chaque étape.",
-   "en": "The academy finds the teacher, puts the class together, and keeps you posted at every step.",
+   "texte": "L'académie le choisit pour votre classe, et vous prévient à chaque étape.",
+   "en": "The academy picks one for your class, and keeps you posted at every step.",
    "exag": 0.7,
    "cfg": 0.35
   },

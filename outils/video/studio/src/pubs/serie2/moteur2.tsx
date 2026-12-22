@@ -40,17 +40,17 @@ const LOIN = 2100;
 const place = (cadre: Cadre, q: Qui, parle: Qui, seul: boolean, cote: "g" | "d"): Place => {
   const dehors = (taille: number): Place => ({ x: q === "k" ? 250 : 830, y: LOIN + taille, taille, base: LOIN, montre: 0 });
   if (cadre === "sortis") return dehors(700);
-  if (cadre === "gros") return q === parle ? { x: 540, y: 2140, taille: 1500, base: LOIN, montre: 1 } : { ...dehors(760), x: q === "k" ? -260 : 1340 };
-  if (cadre === "moyen") return q === parle ? { x: 540, y: BASE + 24, taille: 960, base: BASE, montre: 1 } : dehors(760);
+  if (cadre === "gros") return q === parle ? { x: 540, y: 2205, taille: 1500, base: LOIN, montre: 1 } : { ...dehors(760), x: q === "k" ? -260 : 1340 };
+  if (cadre === "moyen") return q === parle ? { x: 540, y: BASE + 24, taille: 860, base: BASE, montre: 1 } : dehors(760);
   if (cadre === "duo") {
     const grand = q === parle;
     const taille = grand ? 850 : 740;
     return { x: q === "k" ? (grand ? 290 : 256) : grand ? 790 : 824, y: BASE + 22, taille, base: BASE, montre: 1 };
   }
   // bas
-  if (seul) return q === parle ? { x: cote === "g" ? 260 : 820, y: 2020, taille: 760, base: LOIN, montre: 1 } : dehors(700);
+  if (seul) return q === parle ? { x: cote === "g" ? 260 : 820, y: 2040, taille: 760, base: LOIN, montre: 1 } : dehors(700);
   const taille = q === parle ? 680 : 590;
-  return { x: q === "k" ? 232 : 848, y: 1940, taille, base: LOIN, montre: 1 };
+  return { x: q === "k" ? 232 : 848, y: 1966, taille, base: LOIN, montre: 1 };
 };
 
 // ---------- Le jeu des acteurs ----------
@@ -81,7 +81,11 @@ const cles = (m: Moteur, jeux: Record<string, Jeu>, q: Qui, lit: (r: Role | unde
   m.IDS.flatMap((id) => lit(jeux[id]?.[q], jeux[id], id).map(([w, v]) => [instantDe(m, id, w), v] as [number, number]));
 
 const etatDe = (m: Moteur, jeux: Record<string, Jeu>, q: Qui, seul: boolean, t: number): (Etat & Place) | null => {
-  const places = m.IDS.map((id) => ({ a: m.debutPlan(id) - 0.16, p: place(jeux[id].cadre, q, m.ligne(id).qui, seul, jeux[id].cote ?? "g") }));
+  // On descend un peu avant la phrase suivante ; on ne monte qu'une fois les sous-titres partis.
+  const places = m.IDS.map((id, i) => {
+    const monte = i > 0 && jeux[m.IDS[i - 1]].cadre === "bas" && jeux[id].cadre !== "bas";
+    return { a: m.debutPlan(id) - (monte ? 0.03 : 0.16), p: place(jeux[id].cadre, q, m.ligne(id).qui, seul, jeux[id].cote ?? "g") };
+  });
   const val = (c: keyof Place, r: Ressort) => piste(places.map(({ a, p }) => [a, p[c]]), t, r);
   const montre = val("montre", DOUX);
   if (montre < 0.004) return null;
@@ -269,7 +273,7 @@ const Titre: React.FC<{ m: Moteur; id: string; t: number; j: Jeu }> = ({ m, id, 
   const i = Math.max(0, gs.findIndex((_, n) => t < (gs[n + 1] ? gs[n + 1][0].a - 0.1 : Infinity)));
   const taille = j.taille ?? tailleSelon(gs[i].map((w) => w.m).join(" "), [[20, 128], [34, 108], [48, 92], [999, 78]]);
   return (
-    <div style={{ position: "absolute", left: 56, right: 56, top: 280, height: 350, display: "flex", flexDirection: "column", justifyContent: "center", opacity: 1 - so, transform: `translateY(${-so * 30}px)` }}>
+    <div style={{ position: "absolute", left: 56, right: 56, top: 262, height: 388, display: "flex", flexDirection: "column", justifyContent: "center", opacity: 1 - so, transform: `translateY(${-so * 30}px)` }}>
       <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: taille, lineHeight: 1.08, letterSpacing: -taille * 0.03, textWrap: "balance", textAlign: "center" } as React.CSSProperties}>
         <Mots mots={gs[i]} t={t} accent={j.accent} attente={id === m.IDS[0] ? 1 : 0.34} />
       </div>
@@ -278,16 +282,17 @@ const Titre: React.FC<{ m: Moteur; id: string; t: number; j: Jeu }> = ({ m, id, 
   );
 };
 
-const SousTitres: React.FC<{ m: Moteur; id: string; t: number }> = ({ m, id, t }) => {
-  const fin = m.finVoix(id) + 0.12, a = m.DEBUT[id] - 0.06;
-  if (t < a || t > Math.max(fin, m.finPlan(id))) return null;
+/** `reste` : la phrase suivante est aussi en sous-titres ; sinon ils partent avant que les présentateurs montent. */
+const SousTitres: React.FC<{ m: Moteur; id: string; t: number; reste: boolean }> = ({ m, id, t, reste }) => {
+  const premiere = id === m.IDS[0], fin = m.finVoix(id) + 0.12, a = premiere ? -1 : m.DEBUT[id] - 0.06, part = reste ? 0 : glisse(t, m.finPlan(id) - 0.13, m.finPlan(id));
+  if (t < a || t > Math.max(fin, m.finPlan(id)) || part >= 1) return null;
   const gs = groupes(m.motsDe(id), 44);
   const i = Math.max(0, gs.findIndex((_, n) => t < (gs[n + 1] ? gs[n + 1][0].a - 0.08 : Infinity)));
   const e = ressort(t, i ? gs[i][0].a - 0.08 : a, VIF);
   return (
-    <div style={{ position: "absolute", left: 50, right: 50, top: 1006, height: 236, display: "flex", flexDirection: "column", justifyContent: "flex-end", textAlign: "center" }}>
+    <div style={{ position: "absolute", left: 50, right: 50, top: 1006, height: 236, display: "flex", flexDirection: "column", justifyContent: "flex-end", textAlign: "center", opacity: 1 - part, transform: `translateY(${-part * 24}px)` }}>
       <div style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 60, lineHeight: 1.12, letterSpacing: -1.5, transform: `scale(${mix(0.95, 1, e)})`, textWrap: "balance" } as React.CSSProperties}>
-        <Mots mots={gs[i]} t={t} />
+        <Mots mots={gs[i]} t={t} attente={premiere ? 1 : undefined} />
       </div>
       <Anglais texte={anglaisDe(m, id, t)} couleur={rgba(C.blanc, 0.88)} style={{ marginTop: 12 }} />
     </div>
@@ -410,9 +415,9 @@ export const Video2: React.FC<{
   // Celui qui parle passe devant.
   etats.sort((a, b) => (a.qui === qui ? 1 : 0) - (b.qui === qui ? 1 : 0));
   const ou = (x: string): Texte => jeux[x].texte ?? (jeux[x].cadre === "duo" ? "bulle" : jeux[x].cadre === "gros" || jeux[x].cadre === "moyen" ? "titre" : "sous");
-  // La caméra respire : une dérive très lente, et un petit pas vers l'image à chaque changement de phrase.
+  // La caméra respire (jamais sous 1, sinon les bords se découvrent) : une dérive très lente, et un petit pas vers l'image à chaque changement de phrase.
   const a = Math.max(0, m.debutPlan(id));
-  const cam = 1 + 0.012 * Math.sin(t * 0.55) + 0.018 * (1 - ressort(t, a, { vitesse: 9, amorti: 1 }));
+  const cam = 1.013 + 0.012 * Math.sin(t * 0.55) + 0.018 * (1 - ressort(t, a, { vitesse: 9, amorti: 1 }));
   const autour = m.IDS.filter((x) => Math.abs(t - m.debutPlan(x)) < 0.4 || x === id);
   return (
     <MoteurCtx.Provider value={m}>
@@ -432,7 +437,7 @@ export const Video2: React.FC<{
             return <Bulle key={x} m={m} id={x} t={t} x={e?.x ?? 540} haut={haut} />;
           })}
           {autour.filter((x) => ou(x) === "titre").map((x) => <Titre key={x} m={m} id={x} t={t} j={jeux[x]} />)}
-          {ou(id) === "sous" && <SousTitres m={m} id={id} t={t} />}
+          {ou(id) === "sous" && <SousTitres m={m} id={id} t={t} reste={ou(m.IDS[m.IDS.indexOf(id) + 1] ?? id) === "sous"} />}
         </>
       )}
       <Fin t={t} a={finA} />

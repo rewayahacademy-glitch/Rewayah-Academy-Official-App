@@ -82,6 +82,8 @@ export const EXPRESSIONS: Record<string, Visage> = {
   complice: { sourcils: 0.1, arriere: 0.4, inquiet: 0, yeux: 0.95, rieurs: 0.7, clin: 1, ouvre: 0.05, large: 1.05, courbe: 0.85, dents: 0.6, tete: -5, rire: 0 },
   surpris: { sourcils: 1.15, arriere: 0.1, inquiet: 0, yeux: 1.38, rieurs: 0, clin: 0, ouvre: 0.4, large: 0.75, courbe: -0.2, dents: 0.4, tete: -4, rire: 0 },
   enthousiaste: { sourcils: 0.6, arriere: 0, inquiet: 0, yeux: 1.12, rieurs: 0.5, clin: 0, ouvre: 0.5, large: 1.2, courbe: 1, dents: 1, tete: -3, rire: 0 },
+  /** Une parole religieuse ou un sujet sérieux : visage calme, aucun sourire, même quand il parle. */
+  grave: { sourcils: 0.05, arriere: 0, inquiet: 0.22, yeux: 0.94, rieurs: 0, clin: 0, ouvre: 0, large: 0.94, courbe: -0.08, dents: 0, tete: 0, rire: 0 },
   gene: { sourcils: 0.4, arriere: 0, inquiet: 1, yeux: 0.95, rieurs: 0.2, clin: 0, ouvre: 0.1, large: 1, courbe: -0.35, dents: 0.7, tete: 7, rire: 0 },
 };
 export type NomExpression = keyof typeof EXPRESSIONS;

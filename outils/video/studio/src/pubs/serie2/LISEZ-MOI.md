@@ -68,6 +68,28 @@ recouvert par une arche, un personnage, un appareil ou une baguette.**
 - Sans illustration, la phrase est une bulle de la couleur de celui qui parle, la pointe tournée vers lui : son coupé, on
   comprend qui parle.
 
+## Fabriquer une vidéo, dans l'ordre
+
+Tout se lance depuis `outils/video/serie-voix/`, avec `/opt/outils-video/.venv/bin/python`. Le dossier des voix est hors du
+dépôt (il est public) ; la sauvegarde va dans le dépôt Hugging Face **privé**.
+
+1. Le texte : `textes/vNN.json` (français, `dit` si la voix lit autre chose, anglais écrit de zéro, `ecart` facultatif).
+2. Les voix : `FILS=2 python voix_lot.py ../studio/src/pubs/serie2/textes/vNN.json <dossier>/vNN 4` : quatre prises par
+   phrase, la meilleure est gardée ; refaire une phrase : effacer son `.wav` et relancer avec son nom. **Deux à la fois au
+   plus, et aucun rendu pendant ce temps** (chacune prend 5 Go).
+3. Les mesures : `python caler2.py vNN <dossier>/vNN` coupe les silences, copie le son dans `public/audio/vNN/` et écrit
+   `mesures/vNN.json` (chaque mot, chaque forme de bouche).
+4. Relire : `python ecoute.py ../studio/public/audio/vNN/*.wav` ; une phrase mal entendue se reformule.
+5. Les images : `VNN.tsx` (la mise en scène, phrase par phrase) et `scenes/vNN.tsx` ; tous les instants viennent d'un mot
+   (`m.quand(id, mot)`), jamais d'une seconde écrite à la main. Planche : `node planche.mjs VNN out.png 0.5 270 8`.
+6. Les bruitages : prop `sons` ; `<Bruit nom a />` prend tout seul le volume mesuré, plus bas sous une voix. Le souffle des
+   changements de cadre, le « pop » des bulles, le fond et la fin sont déjà posés.
+7. Le rendu : `npx remotion bundle src/index.ts --out-dir /tmp/b --log=error` puis
+   `npx remotion render /tmp/b VNN out/vNN.mp4 --concurrency=3`.
+8. Le son final : `python finir.py ../studio/out/vNN.mp4 <sortie>.mp4` (-14 LUFS, pic -1,5 dBTP, l'image n'est pas
+   réencodée). Les sous-titres à part : `python srt.py vNN`.
+9. Ranger : `bash sauver.sh <dossier> <chemin sous serie-2026-12/>`.
+
 ## Vérifier
 
 `cd outils/video/studio && npx tsc --noEmit -p .` ; image fixe :

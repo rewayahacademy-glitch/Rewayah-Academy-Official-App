@@ -27,7 +27,9 @@ import { M07, V07 } from "./pubs/serie/V07";
 import { M10, V10 } from "./pubs/serie/V10";
 import { M06D, V06D } from "./pubs/serie2/V06D";
 import { M06S, V06S } from "./pubs/serie2/V06S";
+import { M11, V11 } from "./pubs/serie2/V11";
 import { ApercuDuo } from "./pubs/serie2/ApercuDuo";
+import { ApercuInscription } from "./pubs/serie2/ApercuInscription";
 import { FilmPresentateurs, PlanchePresentateurs } from "./pubs/serie2/ApercuPresentateurs";
 import { DUREE_QUE_VOIT_UN_PARENT, QueVoitUnParent } from "./pubs/QueVoitUnParent";
 import { DUREE_OU_QUE_VOUS_SOYEZ, OuQueVousSoyez } from "./pubs/OuQueVousSoyez";
@@ -51,6 +53,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="V07" component={V07} durationInFrames={M07.images} {...format} />
     <Composition id="V10" component={V10} durationInFrames={M10.images} {...format} />
     <Composition id="V06S" component={V06S} durationInFrames={M06S.images} {...format} />
+    <Composition id="V11" component={V11} durationInFrames={M11.images} {...format} />
     <Composition id="V06D" component={V06D} durationInFrames={M06D.images} {...format} />
     <Composition id="QueVoitUnParent" component={QueVoitUnParent} durationInFrames={DUREE_QUE_VOIT_UN_PARENT} {...format} />
     <Composition id="LaTable" component={LaTable} durationInFrames={DUREE_LA_TABLE} {...format} />
@@ -64,6 +67,7 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="ApercuUstadh" component={ApercuUstadh} durationInFrames={120} {...format} />
       <Composition id="ApercuSayyida" component={ApercuSayyida} durationInFrames={120} {...format} />
       <Composition id="ApercuDuo" component={ApercuDuo} durationInFrames={120} {...format} />
+      <Composition id="ApercuInscription" component={ApercuInscription} durationInFrames={30} {...format} width={2480} height={884} />
       <Composition id="PlanchePresentateurs" component={PlanchePresentateurs} durationInFrames={30} {...format} width={2160} height={2700} />
       <Composition id="FilmPresentateurs" component={FilmPresentateurs} durationInFrames={360} {...format} />
       <Composition id="ApercuPraxis" component={ApercuPraxis} durationInFrames={180} {...format} />

@@ -1,7 +1,8 @@
 # Stratégie des 11 vidéos (22/12/2026)
 
 Réponse à la demande du directeur du 22/12 (`PASSATION-2026-12-22.md` §1). **Rien n'est publié. Rien n'est refait avant
-son accord, sauf la vidéo 6**, fabriquée en deux versions (un présentateur, deux présentateurs) pour qu'il compare.
+son accord, sauf deux exemples pour qu'il juge** : la vidéo 6 en deux versions (un présentateur, deux présentateurs) et la
+vidéo 11, la nouvelle « Comment s'inscrire ».
 
 - Page montrée au directeur (textes entiers, sources, ordre de publication) : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH
 - Textes de production, source unique (français, forme parlée, anglais) : `outils/video/studio/src/pubs/serie2/textes/vNN.json`.
@@ -66,12 +67,12 @@ son accord, sauf la vidéo 6**, fabriquée en deux versions (un présentateur, d
 | 5 | La question à poser | valeur | « de qui l'avez-vous appris ? » | Avant de choisir un enseignant de Coran, posez-lui une question. | dialogue, Khadija mène | enregistrer |
 | 9 | Pas toujours | promotion | le présentiel d'abord, quand il existe | Faut-il apprendre le Coran en ligne ? « Pas toujours. » | dialogue franc | s'inscrire |
 | 10 | Ce soir, au dîner | promotion | toute la maison apprend, chacun sa classe | Imaginez. Ce soir, au dîner, votre enfant vous corrige. | Khadija raconte | s'inscrire en famille |
-| 11 | Après le bouton | promotion | ce qui se passe vraiment après « S'inscrire » | S'inscrire, d'accord. Mais que se passe-t-il après le bouton ? | dialogue et téléphone | s'inscrire |
+| 11 | Après le bouton | promotion | ce qui se passe vraiment après « S'inscrire » | Des cours de Coran en ligne, d'accord. Mais que se passe-t-il quand on s'inscrit ? | dialogue et téléphone | s'inscrire |
 
 **Publication** : une vidéo tous les deux jours à partir de son accord : 7, 8, 9, 4, 1, 10, 3, 6, 5, 2. La 11 reste épinglée
 dès le premier jour.
 
-## 4. Les images prévues, plan par plan (à fabriquer après l'accord)
+## 4. Les images prévues, plan par plan (à fabriquer après l'accord ; 6 et 11 sont faites)
 
 Règle absolue : le Prophète ﷺ, les anges et les compagnons ne sont **jamais** représentés, même par une arche, un point ou
 une lumière. On montre le temps, le texte, l'objet, la personne d'aujourd'hui.

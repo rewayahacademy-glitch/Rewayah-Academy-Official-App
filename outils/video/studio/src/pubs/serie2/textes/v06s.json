@@ -2,6 +2,7 @@
  "video": "V06S",
  "titre": "Qui vous écoute ?",
  "forme": "seul",
+ "ecart": 0.18,
  "lignes": [
   {
    "id": "s1",

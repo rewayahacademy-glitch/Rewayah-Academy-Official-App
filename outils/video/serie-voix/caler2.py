@@ -126,6 +126,23 @@ for l in lignes:
     ratio = duree / em.shape[1]
     deb = [s.start * ratio for s in spans]; fin = [s.end * ratio for s in spans]
     note = float(np.mean([s.score for s in spans]))
+    # La voix de synthèse ajoute parfois un souffle ou un bruit après le dernier mot : on coupe au premier vrai silence.
+    niveau = lambda t0, t1: 20 * np.log10(np.sqrt(np.mean(mono[int(t0 * sr):max(int(t0 * sr) + 1, int(t1 * sr))] ** 2) + 1e-12))
+    voix_db = niveau(deb[0], fin[-1])
+    c = fin[-1] + 0.02
+    while c + 0.05 < duree and niveau(c, c + 0.05) > voix_db - 26 and c < fin[-1] + 0.6:
+        c += 0.02
+    if duree - c > 0.22:
+        print(f"    {l['id']} : {duree - c - 0.1:.2f} s de bruit ou de vide coupées après le dernier mot", flush=True)
+        y = y[: int((c + 0.1) * sr)]
+        y[-n2:] *= np.linspace(1, 0, n2)[:, None]
+        sf.write(f"{STUDIO}/public/audio/{video}/{l['id']}.wav", y, sr, subtype="PCM_16")
+        mono = y.mean(1); duree = len(mono) / sr
+    # Un bruit au milieu d'une pause se signale, il ne se coupe pas tout seul.
+    for k in range(len(bornes) - 1):
+        g0, g1 = fin[bornes[k][1] - 1] + 0.14, deb[bornes[k + 1][0]] - 0.04
+        if g1 - g0 > 0.12 and np.median([niveau(q, q + 0.04) for q in np.arange(g0, g1 - 0.02, 0.04)]) > voix_db - 20:
+            print(f"    {l['id']} : à écouter, un son entre « {mots_dits[k]} » et « {mots_dits[k + 1]} » ({g0:.2f} à {g1:.2f} s)", flush=True)
     # La fin d'un mot : jusqu'au mot suivant s'il arrive vite, sinon là où la voix retombe.
     t_mots = []
     for k, (i0, i1) in enumerate(bornes):
