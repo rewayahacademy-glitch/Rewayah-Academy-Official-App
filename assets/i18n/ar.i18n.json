@@ -3376,7 +3376,7 @@
         "aucunTitre": "لا دفعة مسجَّلة",
         "aucunePhrase": "ستظهر هنا المدفوعات التي تسجّلها الأكاديمية.",
         "paiementDu": "دفعة ⁨{date}⁩",
-        "justificatif": "الإيصال متاح",
+        "justificatif": "إيصال للتنزيل",
         "statutConfirme": "مؤكَّد",
         "statutEnConfirmation": "قيد التأكيد",
         "refusTitre": "المدفوعات يتولاها صاحب حساب الأسرة",
@@ -13146,10 +13146,6 @@
       "voirToutSemantique": "عرض الكل: حركات ⁨{dePrenom}⁩",
       "voirMouvementsSemantique": "عرض حركات ⁨{dePrenom}⁩",
       "telechargerRecu": "تنزيل الإيصال",
-      "recuIndisponibleTitre": "الإيصال غير متاح بعد",
-      "recuIndisponiblePhrase": "يصبح تنزيل الإيصالات متاحًا مع تشغيل المدفوعات. تبقى كل دفعة ظاهرة في الحركات.",
-      "recuEchecTitre": "تعذّر تجهيز الإيصال",
-      "recuEchecPhrase": "قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعد المحاولة بعد لحظة.",
       "sansDonnees": "تعذّر تحميل مالية هذا الملف"
     },
     "mouvements": {
@@ -24860,7 +24856,26 @@
     "certificat": {
       "titre": "شهادة تسجيل",
       "detail": "\u2068{classe}\u2069. صالحة ثلاثة أشهر.",
-      "sansClasse": "ضعوا الطالب في فصل أولًا."
+      "sansClasse": "متاحة حين يكون للطالب فصل."
+    },
+    "recu": {
+      "titre": "إيصال دفع",
+      "detail": "دفعة ⁨{date}⁩، ⁨{montant}⁩",
+      "phrase": "استلمت أكاديمية الرواية دفعة من ⁨{nom}⁩، رقم التسجيل ⁨{matricule}⁩، بتاريخ ⁨{date}⁩.",
+      "mois(plural, param=n)": {
+        "zero": "⁨{debut}⁩",
+        "one": "⁨{debut}⁩",
+        "two": "شهران ابتداءً من ⁨{debut}⁩",
+        "few": "⁨{n}⁩ أشهر ابتداءً من ⁨{debut}⁩",
+        "many": "⁨{n}⁩ شهرًا ابتداءً من ⁨{debut}⁩",
+        "other": "⁨{n}⁩ شهر ابتداءً من ⁨{debut}⁩"
+      },
+      "frais": "رسوم مستحقة",
+      "reference": "المرجع",
+      "moyen": "وسيلة الدفع",
+      "enLigne": "بطاقة، عبر الإنترنت",
+      "total": "المبلغ المدفوع",
+      "mention": "المبالغ كما دُفعت. هذا الإيصال ليس فاتورة."
     },
     "engagement": {
       "detail": "وُقّع في \u2068{date}\u2069، الإصدار \u2068{version}\u2069",

@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/marque/peinture_qr.dart';
 import 'package:rewayah_academy/core/partage_offre/personnalisation_carte.dart';
 import 'package:rewayah_academy/core/partage_offre/port_partage_offre.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -122,7 +123,7 @@ void main() {
           final QrImage attendu = QrImage(
             QrCode.fromData(
               data: lienDeTest.toString(),
-              errorCorrectLevel: QrErrorCorrectLevel.M,
+              errorCorrectLevel: QrErrorCorrectLevel.Q,
             ),
           );
           final int n = attendu.moduleCount;
@@ -130,8 +131,14 @@ void main() {
           final double module = ((grille.width / n) * 2).roundToDouble() / 2;
           final double decalage = (grille.width - module * n) / 2;
           int fausses = 0;
+          final int icone = PeintreQrMarque.fenetre(n) ~/ 2;
           for (int ligne = 0; ligne < n; ligne++) {
             for (int colonne = 0; colonne < n; colonne++) {
+              // La fenetre de l'icone, au centre, ne porte aucun module.
+              if ((ligne - n ~/ 2).abs() <= icone &&
+                  (colonne - n ~/ 2).abs() <= icone) {
+                continue;
+              }
               final double x =
                   (grille.left -
                       carte.left +

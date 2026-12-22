@@ -15,8 +15,6 @@ library;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
-
 import '../../core/documents/carte_membre.dart';
 import '../../core/documents/format_page.dart';
 import '../../core/i18n/strings.g.dart';
@@ -335,37 +333,12 @@ class VersoCarte extends StatelessWidget {
             texte: 'REWAYAH ACADEMY ${faits.codeLisible ?? ''}'.trim(),
             child: _PorteOuverte(
               contour: robe.surPapier,
-              child: Column(
-                children: <Widget>[
-                  const Expanded(
-                    child: Center(
-                      child: BrandLogo(
-                        variante: VarianteLogo.symbole,
-                        hauteur: MesuresCarte.logo,
-                      ),
-                    ),
-                  ),
-                  QrImageView(
-                    key: cleQr,
-                    data: lienVerification(
-                      faits.langue,
-                      faits.code ?? '',
-                    ).toString(),
-                    padding: EdgeInsets.zero,
-                    size: MesuresCarte.qr,
-                    errorCorrectionLevel: QrErrorCorrectLevel.M,
-                    backgroundColor: AppPaletteFiche.papier.background,
-                    eyeStyle: QrEyeStyle(
-                      eyeShape: QrEyeShape.square,
-                      color: AppPaletteFiche.papier.onBackground,
-                    ),
-                    dataModuleStyle: QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: AppPaletteFiche.papier.onBackground,
-                    ),
-                  ),
-                  const SizedBox(height: m),
-                ],
+              child: Center(
+                child: QrPapier(
+                  key: cleQr,
+                  lien: lienVerification(faits.langue, faits.code ?? ''),
+                  cote: MesuresCarte.qr,
+                ),
               ),
             ),
           ),

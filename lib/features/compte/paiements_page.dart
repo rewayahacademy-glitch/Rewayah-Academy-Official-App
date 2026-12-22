@@ -19,6 +19,7 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
+import '../documents_attestes/section_attestes.dart' show ouvertureDuRecu;
 import '../foyer/fiche/mouvements_page.dart' show phraseRemboursement;
 import '../foyer/finances_foyer.dart' show financesFoyerProvider;
 import 'carte_rubriques.dart';
@@ -112,8 +113,8 @@ class PaiementsComptePage extends ConsumerWidget {
                 for (final PaiementFoyer p in liste)
                   // PAIEMENTS-TUTEUR (garde-cap, 12/11/2026) : le montant
                   // rendu par le serveur, formate sans aucun calcul ; le
-                  // statut en mots ; le jour au fuseau du profil. Aucune
-                  // mention de recu tant que le serveur n'en produit pas.
+                  // statut en mots ; le jour au fuseau du profil. La ligne
+                  // s'ouvre sur le recu quand le serveur en a un.
                   LigneRubrique(
                     cle: ValueKey<String>('paiement-${p.id}'),
                     icone: AppIcons.paiements,
@@ -122,6 +123,7 @@ class PaiementsComptePage extends ConsumerWidget {
                     ),
                     valeur: formaterMontant(Montant(p.montantMineur, p.devise)),
                     legende: legendePaiement(p),
+                    onPress: ouvertureDuRecu(context, ref, p),
                   ),
               ],
             ),

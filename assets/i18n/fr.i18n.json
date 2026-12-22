@@ -2618,10 +2618,6 @@
       "voirToutSemantique": "Voir tout\u00a0: mouvements {dePrenom}",
       "voirMouvementsSemantique": "Voir les mouvements {dePrenom}",
       "telechargerRecu": "Télécharger le reçu",
-      "recuIndisponibleTitre": "Le reçu n'est pas encore disponible",
-      "recuIndisponiblePhrase": "Le téléchargement des reçus arrive avec la mise en service des paiements. Chaque paiement reste visible dans les mouvements.",
-      "recuEchecTitre": "Le reçu n'a pas pu être préparé",
-      "recuEchecPhrase": "Il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
       "sansDonnees": "Les finances de ce profil n'ont pas pu être chargées"
     },
     "mouvements": {
@@ -10777,7 +10773,7 @@
         "aucunTitre": "Aucun paiement enregistré",
         "aucunePhrase": "Les paiements enregistrés par l'académie s'afficheront ici.",
         "paiementDu": "Paiement du {date}",
-        "justificatif": "Justificatif disponible",
+        "justificatif": "Reçu à télécharger",
         "statutConfirme": "Confirmé",
         "statutEnConfirmation": "En cours de confirmation",
         "refusTitre": "Paiements tenus par le titulaire du foyer",
@@ -23616,7 +23612,22 @@
     "certificat": {
       "titre": "Certificat d'inscription",
       "detail": "{classe}. Valable trois mois.",
-      "sansClasse": "Placez d'abord l'élève dans une classe."
+      "sansClasse": "Disponible dès que l'élève a une classe."
+    },
+    "recu": {
+      "titre": "Reçu de paiement",
+      "detail": "Paiement du {date}, {montant}",
+      "phrase": "Rewayah Academy a reçu le paiement de {nom}, matricule {matricule}, le {date}.",
+      "mois(plural, param=n)": {
+        "one": "{debut}",
+        "other": "{n} mois dès {debut}"
+      },
+      "frais": "Frais dus",
+      "reference": "Référence",
+      "moyen": "Moyen de paiement",
+      "enLigne": "Carte, en ligne",
+      "total": "Total payé",
+      "mention": "Montants tels qu'ils ont été payés. Ce reçu n'est pas une facture."
     },
     "engagement": {
       "detail": "Signé le {date}, version {version}",

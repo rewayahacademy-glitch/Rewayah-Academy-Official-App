@@ -1,6 +1,7 @@
 // « Autres documents », sous la carte de membre : les engagements signes de la
-// personne et, pour la direction, le certificat d'inscription d'un eleve. Rien
-// ne s'affiche quand il n'y a rien a imprimer.
+// personne et le certificat d'inscription d'un eleve (lui-meme s'il est adulte,
+// son tuteur, la direction). Rien ne s'affiche quand il n'y a rien a imprimer.
+// La meme feuille sert au recu d'un paiement, depuis la page Paiements.
 library;
 
 import 'dart:async';
@@ -8,6 +9,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/capacites/port_paiements_foyer.dart' show PaiementFoyer;
 import '../../core/documents/carte_membre.dart';
 import '../../core/documents/documents_attestes.dart';
 import '../../core/documents/impression.dart';
@@ -25,7 +27,10 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
 import '../carte_membre/preparation_carte.dart' show motsCarteProvider;
 import '../carte_membre/textes_carte.dart' show dateCarte;
-import 'dessin_attestes.dart';
+// Le dessin (portes, QR, mise en pages) ne se charge qu'au moment de creer un
+// document : la page Paiements et les fiches n'en portent pas le poids.
+import 'dessin_attestes.dart' deferred as dessin;
+import 'textes_attestes.dart';
 
 /// Les cles de la section, pour les tests.
 abstract final class ClesAttestes {
@@ -41,6 +46,37 @@ abstract final class ClesAttestes {
 
   /// « Imprimer ».
   static const Key imprimer = ValueKey<String>('atteste-imprimer');
+}
+
+void _ouvrirFeuille(
+  BuildContext context,
+  String titre,
+  List<LangueCarte> langues,
+  Future<DocumentAtteste> Function(LangueCarte langue) emettre,
+) => unawaited(
+  AppBottomSheet.ouvrir<void>(
+    context,
+    titre: titre,
+    gardeSaisie: false,
+    constructeur: (BuildContext _) =>
+        _FeuilleDocument(titre: titre, langues: langues, emettre: emettre),
+  ),
+);
+
+/// Ce qui ouvre le recu de [paiement] ; `null` quand le serveur n'en a pas.
+VoidCallback? ouvertureDuRecu(
+  BuildContext context,
+  WidgetRef ref,
+  PaiementFoyer paiement,
+) {
+  final PortDocumentsAttestes? port = ref.watch(portDocumentsAttestesProvider);
+  if (port == null || !paiement.justificatifDisponible) return null;
+  return () => _ouvrirFeuille(
+    context,
+    t.documentsAttestes.recu.titre,
+    LangueCarte.values,
+    (LangueCarte l) => port.recu(paiementId: paiement.id, langue: l),
+  );
 }
 
 /// Les autres documents de [personneId] ; [demandee] est nulle pour soi.
@@ -72,15 +108,7 @@ class SectionDocumentsAttestes extends ConsumerWidget {
       String titre,
       List<LangueCarte> langues,
       Future<DocumentAtteste> Function(LangueCarte langue) emettre,
-    ) => unawaited(
-      AppBottomSheet.ouvrir<void>(
-        context,
-        titre: titre,
-        gardeSaisie: false,
-        constructeur: (BuildContext _) =>
-            _FeuilleDocument(titre: titre, langues: langues, emettre: emettre),
-      ),
-    );
+    ) => _ouvrirFeuille(context, titre, langues, emettre);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.section),
       child: Column(
@@ -200,13 +228,12 @@ class _EtatFeuilleDocument extends ConsumerState<_FeuilleDocument> {
         )).future,
       );
       if (!mounted) return;
-      final PapierASortir papier = PapierASortir(
-        pages: 1,
-        page: (int _) => PageAttestee(document: d, textes: mots),
-        format: PageAttestee.format,
+      await dessin.loadLibrary();
+      if (!mounted) return;
+      final PapierASortir papier = dessin.papierDe(
+        d,
+        mots,
         titre: '${widget.titre}, ${d.nomComplet}',
-        langue: d.langue.name,
-        creeLe: d.emisLe,
       );
       if (geste == ClesAttestes.pdf) {
         final bool fait = await enregistrerEnPdf(

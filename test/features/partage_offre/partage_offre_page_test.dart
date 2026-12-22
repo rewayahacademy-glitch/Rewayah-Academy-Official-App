@@ -13,7 +13,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidature.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
@@ -23,6 +22,8 @@ import 'package:rewayah_academy/core/partage_offre/port_partage_offre.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
+import 'package:rewayah_academy/features/fiche_partage/decor_fiche.dart'
+    show QrPapier;
 import 'package:rewayah_academy/features/partage_offre/carte_partage.dart';
 import 'package:rewayah_academy/features/partage_offre/rendu_carte.dart';
 import 'package:rewayah_academy/features/partage_offre/textes_carte.dart';
@@ -1099,7 +1100,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterPartage(tester);
-      expect(find.byType(QrImageView), findsOneWidget);
+      expect(find.byType(QrPapier), findsOneWidget);
     });
 
     testWidgets('l\'apercu porte la carte a sa taille d\'export, reduite', (

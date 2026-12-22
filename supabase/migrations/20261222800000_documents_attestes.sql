@@ -1,11 +1,14 @@
 -- DOCUMENTS-ATTESTES (directeur, 22/12/2026 : « les contrats doivent être imprimables » ; « des certificats, des
 -- documents utilisables pour des démarches légales, infalsifiables »).
 --
--- Deux documents de plus au registre des documents émis (20261222300000), avec le même sceau, le même code et la même
+-- Trois documents de plus au registre des documents émis (20261222300000), avec le même sceau, le même code et la même
 -- vérification publique :
 --   1. l'exemplaire d'un engagement signé : le texte exact de la version signée, le nom écrit à la signature et sa date ;
 --      la personne imprime le sien, la direction celui d'une personne ;
---   2. le certificat d'inscription d'un élève qui a une classe : créé par la direction, valable trois mois.
+--   2. le certificat d'inscription d'un élève qui a une classe, valable trois mois : l'élève adulte pour lui, le tuteur
+--      pour son enfant mineur, la direction (directeur, 22/12/2026 : « n'oublie pas que les users aussi doivent pouvoir
+--      télécharger des documents ») ;
+--   3. le reçu d'un paiement confirmé par le prestataire : le titulaire du foyer, pour le paiement entier.
 -- L'écran n'envoie que des choix ; chaque fait est lu ici. Un fait qui manque : pas de document (P0002).
 -- Le registre, sa garde et `verifier_document` ne changent pas.
 
@@ -15,7 +18,11 @@ BEGIN
      OR pg_catalog.to_regprocedure('private.documents_droit(uuid)') IS NULL
      OR pg_catalog.to_regprocedure('private.documents_inscrire(text,text,uuid,uuid,timestamptz,jsonb,uuid)') IS NULL
      OR pg_catalog.to_regclass('public.contract_acceptances') IS NULL
-     OR pg_catalog.to_regclass('public.contract_texts') IS NULL THEN
+     OR pg_catalog.to_regclass('public.contract_texts') IS NULL
+     OR pg_catalog.to_regclass('public.commandes_recharge_allocations') IS NULL
+     OR pg_catalog.to_regprocedure('private.bf1_est_titulaire()') IS NULL
+     OR pg_catalog.to_regprocedure('private.h1s_remboursement_json(bigint)') IS NULL
+     OR pg_catalog.to_regprocedure('public.paiements_foyer(bigint)') IS NULL THEN
     RAISE EXCEPTION 'documents attestes : le registre (20261222300000) manque, rien n''est installe';
   END IF;
 END
@@ -67,8 +74,8 @@ BEGIN
              ORDER BY a.accepted_at DESC, a.contract_kind)
         FROM public.contract_acceptances a WHERE a.profile_id = v_personne), '[]'::pg_catalog.jsonb)
       ELSE '[]'::pg_catalog.jsonb END,
-    -- Le certificat : la direction seule. Nul quand la personne n'est pas élève ; « classe » nulle sans classe.
-    'certificat', CASE WHEN v_droit = 'direction'
+    -- Le certificat. Nul quand la personne n'est pas élève ou que c'est un mineur qui lit ; « classe » nulle sans classe.
+    'certificat', CASE WHEN v_droit IN ('soi', 'tuteur', 'direction')
         AND EXISTS (SELECT 1 FROM private.documents_espaces(v_personne) e WHERE e.espace = 'eleve') THEN
       pg_catalog.jsonb_build_object('classe', (SELECT c.classe FROM private.documents_classe(v_personne) c)) END);
 END;
@@ -153,7 +160,7 @@ DECLARE
   v_imprime jsonb;
   d         public.documents_emis;
 BEGIN
-  IF private.documents_droit(p_eleve) IS DISTINCT FROM 'direction' THEN
+  IF coalesce(private.documents_droit(p_eleve), '') NOT IN ('soi', 'tuteur', 'direction') THEN
     RAISE EXCEPTION 'certificat : acces refuse' USING ERRCODE = '42501';
   END IF;
   IF p_langue IS NULL OR p_langue NOT IN ('fr', 'en', 'ar') THEN
@@ -195,6 +202,95 @@ BEGIN
 END;
 $function$;
 
+-- Le paiement (une commande entière) auquel appartient une ligne du portefeuille du foyer connecté, s'il a droit à un
+-- reçu : confirmé, terminé, réel, et jamais remboursé, même en partie. Nul sinon.
+CREATE FUNCTION private.documents_commande_du_recu(p_paiement bigint)
+RETURNS uuid
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT c.id
+    FROM public.commandes_recharge_allocations a
+    JOIN public.commandes_recharge c ON c.id = a.commande_id
+   WHERE a.entry_id = p_paiement
+     AND private.bf1_est_titulaire()
+     AND c.household_id = public.app_household_id()
+     AND c.etat = 'completed' AND c.confirme_le IS NOT NULL AND c.environnement = 'live'
+     AND coalesce(c.dette_famille_rembourse_mineur, 0) = 0
+     AND NOT EXISTS (SELECT 1 FROM public.commandes_recharge_allocations b
+                      WHERE b.commande_id = c.id AND private.h1s_remboursement_json(b.entry_id) IS NOT NULL);
+$function$;
+
+CREATE FUNCTION public.emettre_recu(p_paiement bigint, p_langue text DEFAULT 'fr')
+RETURNS jsonb
+LANGUAGE plpgsql
+VOLATILE SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_c       public.commandes_recharge;
+  v_p       public.profiles;
+  v_imprime jsonb;
+  d         public.documents_emis;
+BEGIN
+  IF NOT private.bf1_est_titulaire() THEN
+    RAISE EXCEPTION 'recu : acces refuse' USING ERRCODE = '42501';
+  END IF;
+  IF p_langue IS NULL OR p_langue NOT IN ('fr', 'en', 'ar') THEN
+    RAISE EXCEPTION 'langue' USING ERRCODE = '22023';
+  END IF;
+  SELECT c.* INTO v_c FROM public.commandes_recharge c WHERE c.id = private.documents_commande_du_recu(p_paiement);
+  SELECT p.* INTO v_p FROM public.profiles p WHERE p.id = v_c.titulaire;
+  IF v_c.id IS NULL OR coalesce(pg_catalog.btrim(v_p.first_name), '') = '' THEN
+    RAISE EXCEPTION 'recu : ce paiement n''a pas de recu' USING ERRCODE = 'P0002';
+  END IF;
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('recu:' || v_c.id::text, 0));
+  v_imprime := pg_catalog.jsonb_build_object(
+    'fait', 'tuteur', 'prenom', v_p.first_name, 'nom', v_p.last_name, 'genre', v_p.gender, 'matricule', v_p.immutable_id,
+    'langue', p_langue, 'reference', v_c.reference, 'devise', v_c.devise, 'total_mineur', v_c.total_mineur,
+    'paye_le', pg_catalog.to_char(v_c.confirme_le AT TIME ZONE private.documents_fuseau(), 'YYYY-MM-DD'),
+    'frais_mineur', nullif(coalesce(v_c.dette_famille_mineur, 0), 0),
+    'lignes', (SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+                        'prenom', e.first_name, 'nom', e.last_name, 'montant_mineur', a.montant_mineur,
+                        'mois_debut', a.mois_debut, 'nb_mois', a.nb_mois) ORDER BY a.rang), '[]'::pg_catalog.jsonb)
+                 FROM public.commandes_recharge_allocations a JOIN public.profiles e ON e.id = a.profile_id
+                WHERE a.commande_id = v_c.id));
+  -- Le même reçu garde son code.
+  SELECT x.* INTO d FROM public.documents_emis x
+   WHERE x.titulaire_id = v_c.titulaire AND x.type = 'recu_paiement' AND x.etat = 'valide' AND x.imprime = v_imprime
+   LIMIT 1;
+  IF d.id IS NULL THEN
+    IF NOT private.plafond_horaire('documents-emission:' || auth.uid()::text,
+                                   public.app_config_int('documents.emissions_par_heure', 30)) THEN
+      RAISE EXCEPTION 'recu : trop de documents crees dans l''heure' USING ERRCODE = 'PT429';
+    END IF;
+    d := private.documents_inscrire('recu_paiement', NULL, v_c.titulaire, auth.uid(), NULL, v_imprime, NULL);
+    PERFORM public.log_sensitive_access('recu_emis', 'documents_emis', d.id::text,
+      pg_catalog.jsonb_build_object('commande', v_c.id));
+  END IF;
+  RETURN private.documents_atteste_json(d);
+END;
+$function$;
+
+-- La page Paiements dit pour quelle ligne un reçu existe. Un seul mot change dans la fonction en place, quelle que soit
+-- la migration qui l'a écrite en dernier ; introuvable ou répété : rien n'est installé.
+DO $recu$
+DECLARE
+  v_def text := pg_catalog.pg_get_functiondef('public.paiements_foyer(bigint)'::regprocedure);
+  c_avant constant text := $a$'justificatifDisponible', false)$a$;
+  c_apres constant text := $b$'justificatifDisponible', private.documents_commande_du_recu(x.id) IS NOT NULL)$b$;
+BEGIN
+  IF (pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, c_avant, ''))) <> pg_catalog.length(c_avant) THEN
+    RAISE EXCEPTION 'documents attestes : paiements_foyer n''est pas celle attendue, rien n''est installe';
+  END IF;
+  EXECUTE pg_catalog.replace(v_def, c_avant, c_apres);
+END
+$recu$;
+
+REVOKE ALL ON FUNCTION private.documents_commande_du_recu(bigint) FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.emettre_recu(bigint, text) FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.emettre_recu(bigint, text) TO authenticated;
 REVOKE ALL ON FUNCTION private.documents_classe(uuid) FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION private.documents_atteste_json(public.documents_emis) FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.documents_personne(uuid) FROM PUBLIC, anon, service_role;
@@ -205,11 +301,15 @@ GRANT EXECUTE ON FUNCTION public.emettre_engagement(uuid, text, text, text) TO a
 GRANT EXECUTE ON FUNCTION public.emettre_certificat_inscription(uuid, text) TO authenticated;
 
 COMMENT ON FUNCTION public.documents_personne(uuid) IS
-  'Ce qui peut s''imprimer pour une personne : ses engagements signes (elle ou la direction), et si la direction peut '
-  'creer son certificat d''inscription. N''ecrit rien.';
+  'Ce qui peut s''imprimer pour une personne : ses engagements signes (elle ou la direction), et si un certificat '
+  'd''inscription peut se creer (l''eleve adulte, le tuteur d''un mineur, la direction). N''ecrit rien.';
+COMMENT ON FUNCTION public.emettre_recu(bigint, text) IS
+  'Le recu d''un paiement entier, confirme par le prestataire et jamais rembourse ; le titulaire du foyer seul. '
+  'Journal : recu_emis.';
 COMMENT ON FUNCTION public.emettre_engagement(uuid, text, text, text) IS
   'L''exemplaire d''un engagement signe, avec le texte exact de la version signee et un code de verification. Journal : '
   'engagement_imprime.';
 COMMENT ON FUNCTION public.emettre_certificat_inscription(uuid, text) IS
-  'Le certificat d''inscription d''un eleve qui a une classe. La direction seule ; valable trois mois ; le precedent '
+  'Le certificat d''inscription d''un eleve qui a une classe : lui-meme s''il est adulte, le tuteur de son enfant '
+  'mineur, ou la direction ; valable trois mois ; le precedent '
   'devient remplace. Journal : certificat_inscription_emis.';

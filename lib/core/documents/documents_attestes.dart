@@ -90,6 +90,42 @@ List<LangueCarte> _langues(Object? v) => <LangueCarte>[
       if (v.contains(l.name)) l,
 ];
 
+/// Ce qu'un document atteste.
+enum SorteAttestee {
+  /// L'inscription d'un eleve.
+  certificat,
+
+  /// Le texte qu'une personne a signe.
+  engagement,
+
+  /// Un paiement.
+  recu,
+}
+
+/// Une ligne d'un recu : pour qui, combien, quels mois.
+@immutable
+class LigneRecu {
+  /// Cree la ligne.
+  const LigneRecu({
+    required this.nom,
+    required this.montantMineur,
+    this.moisDebut,
+    this.mois = 0,
+  });
+
+  /// Le prenom et le nom de l'eleve.
+  final String nom;
+
+  /// La somme, en unites mineures.
+  final int montantMineur;
+
+  /// Le premier mois paye, ou `null`.
+  final DateTime? moisDebut;
+
+  /// Le nombre de mois.
+  final int mois;
+}
+
 /// Un document emis, pret a dessiner.
 @immutable
 class DocumentAtteste {
@@ -139,6 +175,29 @@ class DocumentAtteste {
   /// Le texte exact de l'engagement signe.
   final String? texte;
 
+  /// Ce qu'il atteste.
+  SorteAttestee get sorte => texte != null
+      ? SorteAttestee.engagement
+      : imprime.containsKey('total_mineur')
+      ? SorteAttestee.recu
+      : SorteAttestee.certificat;
+
+  /// Les lignes d'un recu.
+  List<LigneRecu> get lignesRecu => <LigneRecu>[
+    if (imprime['lignes'] case final List<Object?> l)
+      for (final Object? x in l)
+        if (x case <Object?, Object?>{'montant_mineur': final num m})
+          LigneRecu(
+            nom: '${x['prenom'] ?? ''} ${x['nom'] ?? ''}'.trim(),
+            montantMineur: m.toInt(),
+            moisDebut: DateTime.tryParse('${x['mois_debut']}'),
+            mois: switch (x['nb_mois']) {
+              final num n => n.toInt(),
+              _ => 0,
+            },
+          ),
+  ];
+
   /// Un fait en toutes lettres ; vide s'il manque.
   String fait(String cle) => switch (imprime[cle]) {
     final Object v => '$v',
@@ -185,6 +244,12 @@ abstract interface class PortDocumentsAttestes {
   /// Le certificat d'inscription d'un eleve.
   Future<DocumentAtteste> certificat({
     required String eleveId,
+    required LangueCarte langue,
+  });
+
+  /// Le recu du paiement auquel appartient [paiementId].
+  Future<DocumentAtteste> recu({
+    required String paiementId,
     required LangueCarte langue,
   });
 }

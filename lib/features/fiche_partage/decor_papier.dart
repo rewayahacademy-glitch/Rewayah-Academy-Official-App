@@ -82,29 +82,31 @@ class TexteMele extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text.rich(
-    TextSpan(style: style, children: _morceaux()),
+    morceaux(texte, style),
     maxLines: maxLines,
     overflow: overflow,
     textDirection: textDirection,
   );
 
-  List<InlineSpan> _morceaux() {
+  /// Le texte tel qu'il se peint, pour qui le mesure avant de le poser.
+  static TextSpan morceaux(String texte, TextStyle style) {
     if (style.fontFamily != AppFontFamily.arabeDocument) {
-      return <InlineSpan>[TextSpan(text: texte)];
+      return TextSpan(text: texte, style: style);
     }
     final TextStyle latin = style.copyWith(
       fontFamily: AppFontFamily.corps,
       fontSize: (style.fontSize ?? AppSpacing.lg) * _reduction,
     );
-    final List<InlineSpan> morceaux = <InlineSpan>[];
+    final List<InlineSpan> l = <InlineSpan>[];
     int fin = 0;
     for (final RegExpMatch m in _latin.allMatches(texte)) {
-      morceaux
+      l
         ..add(TextSpan(text: texte.substring(fin, m.start)))
         ..add(TextSpan(text: m.group(0), style: latin));
       fin = m.end;
     }
-    return morceaux..add(TextSpan(text: texte.substring(fin)));
+    l.add(TextSpan(text: texte.substring(fin)));
+    return TextSpan(style: style, children: l);
   }
 }
 
@@ -399,8 +401,12 @@ class EntetePapier extends StatelessWidget {
     required this.date,
     required this.styleDate,
     required this.marge,
+    this.precision,
     super.key,
   });
+
+  /// Le rang de la page (« Page 1 sur 2 »), quand il y en a plusieurs.
+  final String? precision;
 
   /// La date, en toutes lettres.
   final String date;
@@ -435,7 +441,24 @@ class EntetePapier extends StatelessWidget {
             children: <Widget>[
               const LogoCale(hauteur: logo, fond: FondLogo.page),
               const Spacer(),
-              TexteMele(date, style: AppPaletteFiche.papier.applyTo(styleDate)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    TexteMele(
+                      date,
+                      style: AppPaletteFiche.papier.applyTo(styleDate),
+                    ),
+                    if (precision case final String p)
+                      TexteMele(
+                        p,
+                        style: AppPaletteFiche.encreProfonde.applyTo(styleDate),
+                      ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

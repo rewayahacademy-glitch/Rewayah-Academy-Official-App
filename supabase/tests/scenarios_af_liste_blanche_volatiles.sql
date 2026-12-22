@@ -1056,6 +1056,7 @@ declare
     -- serveur, plafond par heure, journal.
     'emettre_engagement(uuid,text,text,text)',
     'emettre_certificat_inscription(uuid,text)',
+    'emettre_recu(bigint,text)',
     'annuler_document(text,text)',
     -- Ouverte aussi a anon (voir v_anon_ok). Volatile parce qu'elle compte les essais (private.plafond_horaire) ;
     -- n'ecrit rien d'autre.

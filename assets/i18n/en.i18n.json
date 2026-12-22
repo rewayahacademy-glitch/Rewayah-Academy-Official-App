@@ -2618,10 +2618,6 @@
       "voirToutSemantique": "See all: {dePrenom}'s movements",
       "voirMouvementsSemantique": "See {dePrenom}'s movements",
       "telechargerRecu": "Download the receipt",
-      "recuIndisponibleTitre": "The receipt is not available yet",
-      "recuIndisponiblePhrase": "Receipt download arrives with the launch of payments. Each payment stays visible in the movements.",
-      "recuEchecTitre": "The receipt could not be prepared",
-      "recuEchecPhrase": "Your request may not have reached Rewayah. Try again in a moment.",
       "sansDonnees": "The finances of this profile could not be loaded"
     },
     "mouvements": {
@@ -10780,7 +10776,7 @@
         "aucunTitre": "No payment recorded",
         "aucunePhrase": "Payments recorded by the academy will appear here.",
         "paiementDu": "Payment of {date}",
-        "justificatif": "Receipt available",
+        "justificatif": "Receipt to download",
         "statutConfirme": "Confirmed",
         "statutEnConfirmation": "Being confirmed",
         "refusTitre": "Payments handled by the household account holder",
@@ -23628,7 +23624,22 @@
     "certificat": {
       "titre": "Certificate of enrolment",
       "detail": "{classe}. Valid for three months.",
-      "sansClasse": "First place the student in a class."
+      "sansClasse": "Available as soon as the student has a class."
+    },
+    "recu": {
+      "titre": "Payment receipt",
+      "detail": "Payment of {date}, {montant}",
+      "phrase": "Rewayah Academy received the payment of {nom}, ID {matricule}, on {date}.",
+      "mois(plural, param=n)": {
+        "one": "{debut}",
+        "other": "{n} months from {debut}"
+      },
+      "frais": "Fees due",
+      "reference": "Reference",
+      "moyen": "Payment method",
+      "enLigne": "Card, online",
+      "total": "Total paid",
+      "mention": "Amounts as they were paid. This receipt is not an invoice."
     },
     "engagement": {
       "detail": "Signed on {date}, version {version}",

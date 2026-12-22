@@ -39,15 +39,25 @@ void main() {
             ('certificat-ar', certificatJson(langue: 'ar')),
             ('engagement-fr', engagementJson(texte: _texteLong)),
             ('engagement-accord', engagementJson(signataire: null)),
+            (
+              'engagement-long-fr',
+              engagementJson(texte: '$_texteLong\n\n$_texteLong\n\n$_texteLong'),
+            ),
+            ('recu-fr', recuJson()),
+            ('recu-ar', recuJson(langue: 'ar')),
+            ('recu-douze-enfants-fr', recuJson(eleves: 12)),
           ]) {
         final DocumentAtteste d = DocumentAtteste.depuis(json)!;
-        await exporter(
-          tester,
-          nom,
-          PageAttestee(document: d, textes: textesDe(d.langue)),
-          PageAttestee.format,
-          ppp: 100,
-        );
+        final PapierAtteste papier = PapierAtteste(d, textesDe(d.langue));
+        for (int i = 0; i < papier.pages; i++) {
+          await exporter(
+            tester,
+            papier.pages == 1 ? nom : '$nom-${i + 1}',
+            papier.page(i),
+            PapierAtteste.format,
+            ppp: 100,
+          );
+        }
       }
     });
 

@@ -2,9 +2,11 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:qr_flutter/qr_flutter.dart' show QrCode;
 
+import '../../core/marque/peinture_qr.dart';
 import '../../core/theme/app_color_pair.dart';
+import '../../core/widgets/brand_logo.dart';
 
 /// Le QR de [adresse] en PNG, aux [couleurs] du QR (noir sur blanc dans les deux
 /// thèmes), avec sa marge de silence, assez grand pour une affiche.
@@ -18,18 +20,13 @@ Future<Uint8List> imageQr(Uri adresse, AppColorPair couleurs) async {
       Paint()..color = couleurs.background,
     )
     ..translate(marge, marge);
-  QrPainter(
-    data: adresse.toString(),
-    version: QrVersions.auto,
-    errorCorrectionLevel: QrErrorCorrectLevel.Q,
-    eyeStyle: QrEyeStyle(
-      eyeShape: QrEyeShape.square,
-      color: couleurs.onBackground,
-    ),
-    dataModuleStyle: QrDataModuleStyle(
-      dataModuleShape: QrDataModuleShape.square,
-      color: couleurs.onBackground,
-    ),
+  final QrCode? code = PeintreQrMarque.codeDe(adresse.toString());
+  if (code == null) throw StateError('adresse trop longue pour un QR');
+  PeintreQrMarque(
+    code: code,
+    fond: couleurs.background,
+    encre: couleurs.onBackground,
+    icone: BrandLogo.couleur(FondLogo.page),
   ).paint(toile, const Size.square(cote - 2 * marge));
   final ui.Image image = await enregistreur.endRecording().toImage(
     cote.toInt(),

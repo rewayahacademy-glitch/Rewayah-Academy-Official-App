@@ -8,10 +8,11 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:qr_flutter/qr_flutter.dart' show QrCode;
 
 import '../../core/icons/app_icons.dart';
 import '../../core/marque/logo_traces.g.dart';
+import '../../core/marque/peinture_qr.dart';
 import '../../core/marque/trace_svg.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
@@ -273,8 +274,10 @@ class BilletQr extends StatelessWidget {
               child: child,
             ),
           ),
-          SizedBox(
+          Container(
             width: talon,
+            // La plaque blanche ne touche jamais le bord du billet.
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             child: Center(
               child: DecoratedBox(
                 key: cleQr,
@@ -284,27 +287,44 @@ class BilletQr extends StatelessWidget {
                 child: Padding(
                   // La zone de silence du QR : 12 points de blanc.
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  child: QrImageView(
-                    data: lien.toString(),
-                    padding: EdgeInsets.zero,
-                    size: coteQr,
-                    errorCorrectionLevel: QrErrorCorrectLevel.M,
-                    backgroundColor: AppPaletteFiche.papier.background,
-                    eyeStyle: QrEyeStyle(
-                      eyeShape: QrEyeShape.square,
-                      color: AppPaletteFiche.papier.onBackground,
-                    ),
-                    dataModuleStyle: QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: AppPaletteFiche.papier.onBackground,
-                    ),
-                  ),
+                  child: QrPapier(lien: lien, cote: coteQr),
                 ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Le QR d'un papier ou d'une affiche, l'icone du logo en son centre ; rien pour
+/// une adresse trop longue (elle est toujours ecrite a cote).
+class QrPapier extends StatelessWidget {
+  /// Cree le QR de [lien].
+  const QrPapier({required this.lien, required this.cote, super.key});
+
+  /// Le lien encode.
+  final Uri lien;
+
+  /// Le cote, sans marge.
+  final double cote;
+
+  @override
+  Widget build(BuildContext context) {
+    final QrCode? code = PeintreQrMarque.codeDe(lien.toString());
+    return SizedBox.square(
+      dimension: cote,
+      child: code == null
+          ? null
+          : CustomPaint(
+              painter: PeintreQrMarque(
+                code: code,
+                fond: AppPaletteFiche.papier.background,
+                encre: AppPaletteFiche.papier.onBackground,
+                icone: BrandLogo.couleur(FondLogo.page),
+              ),
+            ),
     );
   }
 }

@@ -31,7 +31,6 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/partage_offre/lien_offre.dart';
@@ -42,6 +41,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/brand_logo.dart';
+import '../fiche_partage/decor_fiche.dart' show QrPapier;
 import 'decor_carte.dart';
 import 'textes_carte.dart';
 
@@ -438,21 +438,7 @@ class _Qr extends StatelessWidget {
         // Sa marge blanche : 12 points, quatre modules et plus (la zone de
         // silence que demande un lecteur de QR).
         padding: const EdgeInsets.all(AppSpacing.md),
-        child: QrImageView(
-          data: lien.toString(),
-          padding: EdgeInsets.zero,
-          size: CartePartage.coteQr,
-          errorCorrectionLevel: QrErrorCorrectLevel.M,
-          backgroundColor: qr.background,
-          eyeStyle: QrEyeStyle(
-            eyeShape: QrEyeShape.square,
-            color: qr.onBackground,
-          ),
-          dataModuleStyle: QrDataModuleStyle(
-            dataModuleShape: QrDataModuleShape.square,
-            color: qr.onBackground,
-          ),
-        ),
+        child: QrPapier(lien: lien, cote: CartePartage.coteQr),
       ),
     );
   }

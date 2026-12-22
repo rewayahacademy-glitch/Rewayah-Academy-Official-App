@@ -43,6 +43,15 @@ class DocumentsAttestesSupabase implements PortDocumentsAttestes {
     'p_langue': langue.name,
   });
 
+  @override
+  Future<DocumentAtteste> recu({
+    required String paiementId,
+    required LangueCarte langue,
+  }) => _emettre('emettre_recu', <String, Object?>{
+    'p_paiement': int.tryParse(paiementId),
+    'p_langue': langue.name,
+  });
+
   Future<DocumentAtteste> _emettre(
     String fonction,
     Map<String, Object?> choix,

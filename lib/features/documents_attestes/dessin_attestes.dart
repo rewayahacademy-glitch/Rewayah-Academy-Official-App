@@ -1,6 +1,9 @@
-// Le certificat d'inscription et l'exemplaire d'un engagement signe : une page
-// A4 chacun, dans la langue du document, avec le billet qui mene a la
+// Le certificat d'inscription, le recu d'un paiement et l'exemplaire d'un
+// engagement signe, dans la langue du document, avec le billet qui mene a la
 // verification publique. Tout ce qui est ecrit vient du serveur.
+//
+// Chaque zone de la page a sa hauteur, ecrite ici une fois : un texte long
+// passe a la page suivante, aucune zone n'en recouvre une autre.
 library;
 
 import 'package:flutter/material.dart';
@@ -8,6 +11,9 @@ import 'package:flutter/material.dart';
 import '../../core/documents/carte_membre.dart' show LangueCarte;
 import '../../core/documents/documents_attestes.dart';
 import '../../core/documents/format_page.dart';
+import '../../core/documents/sortie_papier.dart';
+import '../../core/finance/format_montant.dart';
+import '../../core/finance/montant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -16,26 +22,46 @@ import '../carte_membre/textes_carte.dart';
 import '../fiche_partage/decor_fiche.dart';
 import '../fiche_partage/decor_papier.dart';
 import '../listes_imprimees/dessin_liste.dart' show DessinListe;
+import 'mise_en_pages.dart';
+import 'textes_attestes.dart';
 
-/// Le nom d'un engagement, dans la langue de [t] ; une sorte inconnue garde le
-/// nom de la base.
-String titreEngagement(Traductions t, String sorte) {
-  final s = t.documentsAttestes.sortes;
-  return switch (sorte) {
-    'teacher_nda' => s.contrat,
-    'teacher_religious_framework' => s.cadre,
-    'teacher_conduct_code' => s.conduite,
-    'teacher_pay_conditions' => s.remuneration,
-    'guardian_terms' => s.tuteur,
-    'recording_and_control_notice' => s.controle,
-    _ => sorte,
-  };
+/// [document], pret a enregistrer en PDF ou a imprimer sous le nom [titre].
+PapierASortir papierDe(
+  DocumentAtteste document,
+  Traductions textes, {
+  required String titre,
+}) {
+  final PapierAtteste p = PapierAtteste(document, textes);
+  return PapierASortir(
+    pages: p.pages,
+    page: p.page,
+    format: PapierAtteste.format,
+    titre: titre,
+    langue: document.langue.name,
+    creeLe: document.emisLe,
+  );
 }
 
-/// La page d'un document atteste.
-class PageAttestee extends StatelessWidget {
-  /// Cree la page.
-  const PageAttestee({required this.document, required this.textes, super.key});
+/// Un document atteste, mis en pages.
+class PapierAtteste {
+  /// Met [document] en pages ; [textes] : les mots de sa langue.
+  PapierAtteste(this.document, this.textes)
+    : styles = StylesCarte(arabe: document.langue == LangueCarte.ar) {
+    texte = switch (document.texte) {
+      null => null,
+      final String t => TexteEnPages.couper(
+        t,
+        styles: styles,
+        largeur: format.taille.width - 2 * DessinListe.marge,
+        hauteurs: HauteursTexte(
+          seule: _corps(tete: _tete, bas: _signature + _billet),
+          premiere: _corps(tete: _tete, bas: _sansBillet),
+          suite: _corps(tete: _teteSuite, bas: _sansBillet),
+          derniere: _corps(tete: _teteSuite, bas: _signature + _billet),
+        ),
+      ),
+    };
+  }
 
   /// Le document, tel que le serveur l'a emis.
   final DocumentAtteste document;
@@ -43,17 +69,14 @@ class PageAttestee extends StatelessWidget {
   /// Les mots, dans la langue du document.
   final Traductions textes;
 
+  /// Les styles de la langue du document.
+  final StylesCarte styles;
+
+  /// Le texte signe, coupe ; `null` pour un certificat ou un recu.
+  late final TexteEnPages? texte;
+
   /// Le papier.
   static const FormatPage format = FormatPage.a4;
-
-  /// La hauteur du pied de page a medaillon, a la largeur du papier.
-  static double get hauteurPied =>
-      format.taille.width *
-      (PiedMedaillon.depassement + PiedMedaillon.bande) /
-      PiedMedaillon.largeurAffiche;
-
-  /// La hauteur de la silhouette lointaine, au-dessus du pied.
-  static const double hauteurSilhouette = 640;
 
   /// La cle du titre.
   static const Key cleTitre = ValueKey<String>('atteste-titre');
@@ -61,27 +84,78 @@ class PageAttestee extends StatelessWidget {
   /// La cle du code.
   static const Key cleCode = ValueKey<String>('atteste-code');
 
+  /// Le nombre de pages.
+  int get pages => texte?.pages.length ?? 1;
+
+  /// La page [i], a partir de 0.
+  Widget page(int i) => _Page(papier: this, rang: i);
+
+  // Les zones, de haut en bas.
+  static const double _tete = 204;
+  static const double _teteSuite = 72;
+  static const double _signature = 260;
+  static const double _billet = 256;
+  static const double _sansBillet = 32;
+
+  static double get _pied =>
+      format.taille.width *
+      (PiedMedaillon.depassement + PiedMedaillon.bande) /
+      PiedMedaillon.largeurAffiche;
+
+  static double _corps({required double tete, required double bas}) =>
+      format.taille.height -
+      EntetePapier.hauteur -
+      AppSpacing.titreEcran -
+      tete -
+      bas -
+      AppSpacing.xxxl -
+      _pied;
+
+  /// Le titre du document.
+  String get titre {
+    final d = textes.documentsAttestes;
+    return switch (document.sorte) {
+      SorteAttestee.engagement => titreEngagement(
+        textes,
+        document.fait('sorte'),
+      ),
+      SorteAttestee.recu => d.recu.titre,
+      SorteAttestee.certificat => d.certificat.titre,
+    };
+  }
+
+  /// Le micro-texte : l'academie et le code de ce papier-la.
+  String get _micro => 'REWAYAH ACADEMY ${document.codeLisible}';
+}
+
+class _Page extends StatelessWidget {
+  const _Page({required this.papier, required this.rang});
+
+  final PapierAtteste papier;
+  final int rang;
+
   @override
   Widget build(BuildContext context) {
-    final bool arabe = document.langue == LangueCarte.ar;
-    final StylesCarte s = StylesCarte(arabe: arabe);
-    final p = textes.documentsAttestes.papier;
-    final bool engagement = document.texte != null;
-    final String microTexte = _micro(document);
+    final PapierAtteste a = papier;
+    final StylesCarte s = a.styles;
+    final p = a.textes.documentsAttestes.papier;
+    final TexteEnPages? texte = a.texte;
+    final bool premiere = rang == 0;
+    final bool derniere = rang == a.pages - 1;
     return Directionality(
-      textDirection: arabe ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: s.arabe ? TextDirection.rtl : TextDirection.ltr,
       child: SizedBox.fromSize(
-        size: format.taille,
+        size: PapierAtteste.format.taille,
         child: ColoredBox(
           color: AppPaletteFiche.papier.background,
           child: Stack(
             children: <Widget>[
-              if (!engagement)
+              if (texte == null)
                 PositionedDirectional(
                   start: 0,
                   end: 0,
-                  bottom: hauteurPied,
-                  height: hauteurSilhouette,
+                  bottom: PapierAtteste._pied,
+                  height: 640,
                   child: const SilhouetteMosquee(
                     teinte: AppPaletteFiche.silhouettePapier,
                   ),
@@ -90,103 +164,74 @@ class PageAttestee extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   EntetePapier(
-                    date: dateCarte(textes, document.emisLe.toLocal()),
+                    date: dateCarte(a.textes, a.document.emisLe.toLocal()),
                     styleDate: s.corps(22),
                     marge: DessinListe.marge,
+                    precision: a.pages == 1
+                        ? null
+                        : a.textes.listesImprimees.page(
+                            page: '${rang + 1}',
+                            pages: '${a.pages}',
+                          ),
                   ),
+                  const SizedBox(height: AppSpacing.titreEcran),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        DessinListe.marge,
-                        AppSpacing.titreEcran,
-                        DessinListe.marge,
-                        AppSpacing.section,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DessinListe.marge,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          TexteMele(
-                            engagement
-                                ? titreEngagement(
-                                    textes,
-                                    document.fait('sorte'),
-                                  )
-                                : textes.documentsAttestes.certificat.titre,
-                            key: cleTitre,
-                            style: AppPaletteFiche.encreProfonde.applyTo(
-                              s.titre(engagement ? 48 : 64),
-                            ),
+                          SizedBox(
+                            height: premiere
+                                ? PapierAtteste._tete
+                                : PapierAtteste._teteSuite,
+                            child: premiere
+                                ? _Titre(papier: a)
+                                : TexteMele(
+                                    '${a.titre} · ${a.document.codeLisible}',
+                                    style: AppPaletteFiche.encreProfonde
+                                        .applyTo(s.valeur(24)),
+                                  ),
                           ),
-                          Ecart.vMd,
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: BandeSituation(
-                              texte: engagement
-                                  ? p.exemplaire(
-                                      version: document.fait('version'),
-                                    )
-                                  : p.numero(code: document.codeLisible),
-                              style: s.valeur(24),
-                              surPapier: true,
-                            ),
-                          ),
-                          Ecart.vXxl,
                           Expanded(
-                            child: engagement
-                                ? _Engagement(
-                                    document: document,
-                                    textes: textes,
-                                    styles: s,
-                                  )
-                                : _Certificat(
-                                    document: document,
-                                    textes: textes,
-                                    styles: s,
-                                  ),
+                            child: switch (a.document.sorte) {
+                              SorteAttestee.engagement => Align(
+                                alignment: AlignmentDirectional.topStart,
+                                child: TexteDePage(
+                                  morceaux: texte!.pages[rang],
+                                  taille: texte.taille,
+                                  styles: s,
+                                ),
+                              ),
+                              SorteAttestee.recu => _Recu(papier: a),
+                              SorteAttestee.certificat => _Certificat(
+                                papier: a,
+                              ),
+                            },
                           ),
-                          Ecart.vLg,
-                          LigneMicro(
-                            microTexte,
-                            style: StylesCarte.latin(9),
-                            couleur: AppPaletteFiche.encreViolette,
-                          ),
-                          Ecart.vMd,
-                          BilletQr(
-                            lien: lienVerification(
-                              document.langue,
-                              document.code,
+                          if (derniere && texte != null)
+                            SizedBox(
+                              height: PapierAtteste._signature,
+                              child: _Signataire(papier: a),
                             ),
-                            coteQr: 150,
+                          SizedBox(
+                            height: derniere
+                                ? PapierAtteste._billet
+                                : PapierAtteste._sansBillet,
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.end,
                               children: <Widget>[
-                                TexteMele(
-                                  p.verifier,
-                                  style: AppPaletteFiche.lavande.applyTo(
-                                    s.titre(30),
-                                  ),
+                                LigneMicro(
+                                  a._micro,
+                                  style: StylesCarte.latin(9),
+                                  couleur: AppPaletteFiche.encreViolette,
                                 ),
-                                TexteMele(
-                                  p.scanner,
-                                  style: AppPaletteFiche.lavande.applyTo(
-                                    s.corps(21),
-                                  ),
-                                ),
-                                SuiteLatine(
-                                  adresseVerification(document.langue),
-                                  style: AppPaletteFiche.lavande.applyTo(
-                                    StylesCarte.latin(21),
-                                  ),
-                                ),
-                                Ecart.vSm,
-                                SuiteLatine(
-                                  document.codeLisible,
-                                  key: cleCode,
-                                  style: AppPaletteFiche.lavande.applyTo(
-                                    StylesCarte.latin(34),
-                                  ),
-                                ),
+                                if (derniere) ...<Widget>[
+                                  Ecart.vMd,
+                                  _Billet(papier: a, p: p),
+                                ],
                               ],
                             ),
                           ),
@@ -194,9 +239,10 @@ class PageAttestee extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(height: AppSpacing.xxxl),
                   PiedMedaillon(
                     fond: AppPaletteFiche.papier,
-                    mention: mentionCarte(textes),
+                    mention: mentionCarte(a.textes),
                     styleReseaux: StylesCarte.latin(22),
                     styleMention: s.corps(20),
                   ),
@@ -210,14 +256,89 @@ class PageAttestee extends StatelessWidget {
   }
 }
 
-/// Le micro-texte d'un papier : l'academie et le code de ce papier-la.
-String _micro(DocumentAtteste d) => 'REWAYAH ACADEMY ${d.codeLisible}';
+/// Le titre et sa bande : la version signee, ou le numero.
+class _Titre extends StatelessWidget {
+  const _Titre({required this.papier});
 
-/// La signature de l'academie et son sceau, face a face.
-class _Signature extends StatelessWidget {
-  const _Signature({required this.document, required this.child});
+  final PapierAtteste papier;
 
-  final DocumentAtteste document;
+  @override
+  Widget build(BuildContext context) {
+    final StylesCarte s = papier.styles;
+    final p = papier.textes.documentsAttestes.papier;
+    final bool engagement = papier.texte != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        TitreAjuste(
+          papier.titre,
+          key: PapierAtteste.cleTitre,
+          lignes: 1,
+          styles: <TextStyle>[
+            for (final double t in <double>[engagement ? 48 : 64, 48, 40, 32])
+              AppPaletteFiche.encreProfonde.applyTo(s.titre(t)),
+          ],
+        ),
+        // Les jambages du Naskh descendent : la bande s'ecarte d'autant.
+        SizedBox(height: s.arabe ? AppSpacing.xl : AppSpacing.md),
+        BandeSituation(
+          texte: engagement
+              ? p.exemplaire(version: papier.document.fait('version'))
+              : p.numero(code: papier.document.codeLisible),
+          style: s.valeur(24),
+          surPapier: true,
+        ),
+      ],
+    );
+  }
+}
+
+class _Billet extends StatelessWidget {
+  const _Billet({required this.papier, required this.p});
+
+  final PapierAtteste papier;
+  final Traductions$documentsAttestes$papier$fr p;
+
+  @override
+  Widget build(BuildContext context) {
+    final StylesCarte s = papier.styles;
+    final DocumentAtteste d = papier.document;
+    return BilletQr(
+      lien: lienVerification(d.langue, d.code),
+      coteQr: 150,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          TexteMele(
+            p.verifier,
+            style: AppPaletteFiche.lavande.applyTo(s.titre(30)),
+          ),
+          TexteMele(
+            p.scanner,
+            style: AppPaletteFiche.lavande.applyTo(s.corps(21)),
+          ),
+          SuiteLatine(
+            adresseVerification(d.langue),
+            style: AppPaletteFiche.lavande.applyTo(StylesCarte.latin(21)),
+          ),
+          Ecart.vSm,
+          SuiteLatine(
+            d.codeLisible,
+            key: PapierAtteste.cleCode,
+            style: AppPaletteFiche.lavande.applyTo(StylesCarte.latin(34)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Une signature et le sceau de l'academie, face a face.
+class _AvecSceau extends StatelessWidget {
+  const _AvecSceau({required this.papier, required this.child});
+
+  final PapierAtteste papier;
   final Widget child;
 
   @override
@@ -227,7 +348,7 @@ class _Signature extends StatelessWidget {
       Expanded(child: child),
       Ecart.hXxl,
       SceauPorte(
-        texte: _micro(document),
+        texte: papier._micro,
         style: StylesCarte.latin(12).copyWith(letterSpacing: 1),
         hauteur: 168,
       ),
@@ -235,71 +356,55 @@ class _Signature extends StatelessWidget {
   );
 }
 
-class _Certificat extends StatelessWidget {
-  const _Certificat({
-    required this.document,
-    required this.textes,
-    required this.styles,
-  });
+/// La direction signe un certificat ou un recu.
+class _SigneeDirection extends StatelessWidget {
+  const _SigneeDirection({required this.papier});
 
-  final DocumentAtteste document;
-  final Traductions textes;
-  final StylesCarte styles;
+  final PapierAtteste papier;
 
   @override
   Widget build(BuildContext context) {
-    final p = textes.documentsAttestes.papier;
-    final TextStyle corps = AppPaletteFiche.papier.applyTo(styles.corps(28));
-    final TextStyle cle = AppPaletteFiche.encreProfonde.applyTo(
-      styles.corps(24),
+    final StylesCarte s = papier.styles;
+    final p = papier.textes.documentsAttestes.papier;
+    return _AvecSceau(
+      papier: papier,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          TexteMele(
+            p.fait(
+              date: dateCarte(papier.textes, papier.document.emisLe.toLocal()),
+            ),
+            style: AppPaletteFiche.papier.applyTo(s.corps(26)),
+          ),
+          TexteMele(
+            p.signature,
+            style: AppPaletteFiche.papier.applyTo(s.valeur(26)),
+          ),
+        ],
+      ),
     );
-    final TextStyle valeur = AppPaletteFiche.papier.applyTo(styles.valeur(26));
-    String jour(String fait) => switch (document.date(fait)) {
-      final DateTime d => dateCarte(textes, d),
-      null => '-',
-    };
-    final String nom = document.nomComplet;
-    final bool feminin = document.fait('genre') == 'female';
+  }
+}
+
+/// Des lignes « intitule, valeur », le repere de la marque devant chacune. Une
+/// valeur longue passe a la ligne, puis se resserre ; jamais coupee.
+class _Faits extends StatelessWidget {
+  const _Faits({required this.papier, required this.faits, this.serre = false});
+
+  final PapierAtteste papier;
+  final List<(String, String)> faits;
+  final bool serre;
+
+  @override
+  Widget build(BuildContext context) {
+    final StylesCarte s = papier.styles;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        TexteMele(p.atteste, style: corps),
-        Ecart.vMd,
-        TitreAjuste(
-          nom,
-          lignes: 2,
-          hauteurMax: 160,
-          styles: <TextStyle>[
-            for (final double t in const <double>[64, 56, 48, 40])
-              AppPaletteFiche.papier.applyTo(styles.nom(nom, t)),
-          ],
-        ),
-        Ecart.vMd,
-        TexteMele(
-          feminin
-              ? p.inscrite(
-                  matricule: document.fait('matricule'),
-                  date: jour('membre_depuis'),
-                )
-              : p.inscrit(
-                  matricule: document.fait('matricule'),
-                  date: jour('membre_depuis'),
-                ),
-          style: corps,
-        ),
-        Ecart.vXxl,
-        for (final (String k, String v) in <(String, String)>[
-          (p.classe, document.fait('classe')),
-          (p.depuis, jour('classe_depuis')),
-          (
-            p.rythme,
-            p.seances(
-              n: document.nombre('seances_semaine'),
-              minutes: document.fait('minutes'),
-            ),
-          ),
-          (p.valable, jour('valable_jusqu_au')),
-        ])
+        for (final (String k, String v) in faits)
           DecoratedBox(
             decoration: BoxDecoration(
               border: Border(
@@ -310,7 +415,9 @@ class _Certificat extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+              padding: EdgeInsets.symmetric(
+                vertical: serre ? AppSpacing.sm : AppSpacing.lg,
+              ),
               child: Row(
                 children: <Widget>[
                   RepereArc(
@@ -318,202 +425,279 @@ class _Certificat extends StatelessWidget {
                     hauteur: 20,
                   ),
                   Ecart.hMd,
-                  Expanded(flex: 2, child: TexteMele(k, style: cle)),
-                  Expanded(flex: 3, child: TexteMele(v, style: valeur)),
+                  Expanded(
+                    flex: 2,
+                    child: TexteMele(
+                      k,
+                      style: AppPaletteFiche.encreProfonde.applyTo(s.corps(24)),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: TexteMele(
+                      v,
+                      style: AppPaletteFiche.papier.applyTo(
+                        s.valeur(
+                          v.length > 90
+                              ? 18
+                              : v.length > 45
+                              ? 22
+                              : 26,
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
-        const Spacer(),
-        _Signature(
-          document: document,
+      ],
+    );
+  }
+}
+
+/// Tout ce que porte la page, a l'echelle quand c'est exceptionnellement long :
+/// rien ne deborde sur le billet.
+class _TientDansLaPage extends StatelessWidget {
+  const _TientDansLaPage({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext _, BoxConstraints c) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.topStart,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: c.maxWidth,
+          maxWidth: c.maxWidth,
+          minHeight: c.maxHeight,
+        ),
+        child: IntrinsicHeight(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TexteMele(
-                p.fait(date: dateCarte(textes, document.emisLe.toLocal())),
-                style: corps,
-              ),
-              TexteMele(p.signature, style: valeur),
-            ],
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
         ),
+      ),
+    ),
+  );
+}
+
+class _Certificat extends StatelessWidget {
+  const _Certificat({required this.papier});
+
+  final PapierAtteste papier;
+
+  @override
+  Widget build(BuildContext context) {
+    final DocumentAtteste d = papier.document;
+    final StylesCarte s = papier.styles;
+    final p = papier.textes.documentsAttestes.papier;
+    final TextStyle corps = AppPaletteFiche.papier.applyTo(s.corps(28));
+    String jour(String fait) => switch (d.date(fait)) {
+      final DateTime j => dateCarte(papier.textes, j),
+      null => '-',
+    };
+    final String nom = d.nomComplet;
+    return _TientDansLaPage(
+      children: <Widget>[
+        TexteMele(p.atteste, style: corps),
+        Ecart.vMd,
+        // Le nom se coupe entre deux mots ; un nom tres long est plus petit.
+        Text(
+          nom,
+          style: AppPaletteFiche.papier.applyTo(
+            s.nom(
+              nom,
+              nom.length > 60
+                  ? 40
+                  : nom.length > 34
+                  ? 48
+                  : 64,
+            ),
+          ),
+        ),
+        Ecart.vMd,
+        TexteMele(
+          d.fait('genre') == 'female'
+              ? p.inscrite(
+                  matricule: d.fait('matricule'),
+                  date: jour('membre_depuis'),
+                )
+              : p.inscrit(
+                  matricule: d.fait('matricule'),
+                  date: jour('membre_depuis'),
+                ),
+          style: corps,
+        ),
+        Ecart.vXxl,
+        _Faits(
+          papier: papier,
+          faits: <(String, String)>[
+            (p.classe, d.fait('classe')),
+            (p.depuis, jour('classe_depuis')),
+            (
+              p.rythme,
+              p.seances(
+                n: d.nombre('seances_semaine'),
+                minutes: d.fait('minutes'),
+              ),
+            ),
+            (p.valable, jour('valable_jusqu_au')),
+          ],
+        ),
+        Ecart.vXl,
+        const Spacer(),
+        _SigneeDirection(papier: papier),
+        Ecart.vXl,
         const Spacer(),
         TexteMele(
           p.mention,
-          style: AppPaletteFiche.papier.applyTo(styles.corps(20)),
+          style: AppPaletteFiche.papier.applyTo(s.corps(20)),
         ),
       ],
     );
   }
 }
 
-/// Le texte signe, mot pour mot, a la plus grande taille qui tient dans la
-/// page : jamais coupe. Un paragraphe dont la premiere ligne est un titre court
-/// porte le repere de la marque.
-class _TexteSigne extends StatelessWidget {
-  const _TexteSigne({required this.texte, required this.styles});
+class _Recu extends StatelessWidget {
+  const _Recu({required this.papier});
 
-  final String texte;
-  final StylesCarte styles;
-
-  static const double _retrait = 32;
-  static const int _titreCourt = 60;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext context, BoxConstraints c) {
-      final TextDirection sens = Directionality.of(context);
-      double taille = 25;
-      while (taille > 12 && _hauteur(taille, c.maxWidth, sens) > c.maxHeight) {
-        taille -= 0.5;
-      }
-      return FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.topStart,
-        child: SizedBox(
-          width: c.maxWidth,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              for (final (int i, (String?, String) p)
-                  in _paragraphes.indexed) ...<Widget>[
-                if (i > 0) SizedBox(height: taille * 0.8),
-                if (p.$1 case final String titre)
-                  Row(
-                    children: <Widget>[
-                      SizedBox(
-                        width: _retrait,
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: RepereArc(
-                            couleur: AppPaletteFiche.encreViolette
-                                .asBorderSide()
-                                .color,
-                            hauteur: taille * 0.85,
-                          ),
-                        ),
-                      ),
-                      Expanded(child: TexteMele(titre, style: _titre(taille))),
-                    ],
-                  ),
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: _retrait),
-                  child: TexteMele(p.$2, style: _corps(taille)),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
-    },
-  );
-
-  TextStyle _titre(double t) =>
-      AppPaletteFiche.encreProfonde.applyTo(styles.valeur(t));
-
-  TextStyle _corps(double t) => AppPaletteFiche.papier.applyTo(styles.corps(t));
-
-  List<(String?, String)> get _paragraphes => <(String?, String)>[
-    for (final String p in texte.split(RegExp(r'\n\s*\n')))
-      if (p.trim().isNotEmpty) _decouper(p.trim()),
-  ];
-
-  static (String?, String) _decouper(String p) {
-    final int fin = p.indexOf('\n');
-    if (fin < 1 || fin > _titreCourt) return (null, p);
-    return (p.substring(0, fin), p.substring(fin + 1));
-  }
-
-  double _hauteur(double t, double largeur, TextDirection sens) {
-    double de(String x, TextStyle s) {
-      final TextPainter m = TextPainter(
-        text: TextSpan(text: x, style: s),
-        textDirection: sens,
-      )..layout(maxWidth: largeur - _retrait);
-      final double h = m.height;
-      m.dispose();
-      return h;
-    }
-
-    double total = -t * 0.8;
-    for (final (String? titre, String corps) in _paragraphes) {
-      total += t * 0.8 + de(corps, _corps(t));
-      if (titre != null) total += de(titre, _titre(t));
-    }
-    return total;
-  }
-}
-
-class _Engagement extends StatelessWidget {
-  const _Engagement({
-    required this.document,
-    required this.textes,
-    required this.styles,
-  });
-
-  final DocumentAtteste document;
-  final Traductions textes;
-  final StylesCarte styles;
+  final PapierAtteste papier;
 
   @override
   Widget build(BuildContext context) {
-    final p = textes.documentsAttestes.papier;
-    final TextStyle petit = AppPaletteFiche.papier.applyTo(styles.corps(20));
+    final DocumentAtteste d = papier.document;
+    final StylesCarte s = papier.styles;
+    final r = papier.textes.documentsAttestes.recu;
+    final String devise = d.fait('devise');
+    String somme(int mineur) => formaterMontant(Montant(mineur, devise));
+    final List<LigneRecu> lignes = d.lignesRecu;
+    final int frais = d.nombre('frais_mineur');
+    final DateTime? paye = d.date('paye_le');
+    return _TientDansLaPage(
+      children: <Widget>[
+        TexteMele(
+          r.phrase(
+            nom: d.nomComplet,
+            matricule: d.fait('matricule'),
+            date: paye == null ? '-' : dateCarte(papier.textes, paye),
+          ),
+          style: AppPaletteFiche.papier.applyTo(s.corps(28)),
+        ),
+        Ecart.vXxl,
+        _Faits(
+          papier: papier,
+          serre: lignes.length > 4,
+          faits: <(String, String)>[
+            for (final LigneRecu l in lignes)
+              (
+                l.nom,
+                l.moisDebut == null || l.mois < 1
+                    ? somme(l.montantMineur)
+                    : '${somme(l.montantMineur)} · ${r.mois(n: l.mois, debut: moisCarte(papier.textes, l.moisDebut!))}',
+              ),
+            if (frais > 0) (r.frais, somme(frais)),
+            (r.reference, d.fait('reference')),
+            (r.moyen, r.enLigne),
+          ],
+        ),
+        Ecart.vXl,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: <Widget>[
+            Expanded(
+              child: TexteMele(
+                r.total,
+                style: AppPaletteFiche.encreProfonde.applyTo(s.titre(36)),
+              ),
+            ),
+            SuiteLatine(
+              somme(d.nombre('total_mineur')),
+              style: AppPaletteFiche.papier.applyTo(StylesCarte.latin(56)),
+            ),
+          ],
+        ),
+        Ecart.vXl,
+        const Spacer(),
+        _SigneeDirection(papier: papier),
+        Ecart.vXl,
+        const Spacer(),
+        TexteMele(
+          r.mention,
+          style: AppPaletteFiche.papier.applyTo(s.corps(20)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Qui a signe, quand, et l'empreinte du texte.
+class _Signataire extends StatelessWidget {
+  const _Signataire({required this.papier});
+
+  final PapierAtteste papier;
+
+  @override
+  Widget build(BuildContext context) {
+    final DocumentAtteste d = papier.document;
+    final StylesCarte s = papier.styles;
+    final p = papier.textes.documentsAttestes.papier;
+    final TextStyle petit = AppPaletteFiche.papier.applyTo(s.corps(20));
     // L'heure universelle : la meme pour tous ceux qui relisent le papier.
-    final DateTime? signe = document.date('signe_le')?.toUtc();
-    final String date = signe == null ? '-' : dateCarte(textes, signe);
+    final DateTime? signe = d.date('signe_le')?.toUtc();
+    final String date = signe == null ? '-' : dateCarte(papier.textes, signe);
     String deux(int n) => n.toString().padLeft(2, '0');
     final String heure = signe == null
         ? '-'
         : '${deux(signe.hour)}:${deux(signe.minute)}';
-    final String ecrit = document.fait('signataire');
+    final String ecrit = d.fait('signataire');
+    final String nom = d.nomComplet;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Expanded(
-          child: _TexteSigne(texte: document.texte ?? '', styles: styles),
-        ),
-        Ecart.vLg,
+        Ecart.vSm,
         Divider(
-          height: AppSpacing.xl,
+          height: AppSpacing.md,
           thickness: 2,
           color: AppPaletteFiche.lavande.background,
         ),
-        _Signature(
-          document: document,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TexteMele(
-                document.nomComplet,
-                style: AppPaletteFiche.papier.applyTo(
-                  styles.nom(document.nomComplet, 32),
+        Expanded(
+          child: _AvecSceau(
+            papier: papier,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: <Widget>[
+                TitreAjuste(
+                  nom,
+                  hauteurMax: 80,
+                  styles: <TextStyle>[
+                    for (final double t in const <double>[32, 28, 24])
+                      AppPaletteFiche.papier.applyTo(s.nom(nom, t)),
+                  ],
                 ),
-              ),
-              TexteMele(
-                p.matricule(matricule: document.fait('matricule')),
-                style: petit,
-              ),
-              TexteMele(
-                ecrit.isEmpty
-                    ? p.signeAccord(
-                        date: date,
-                        heure: heure,
-                        nom: document.nomComplet,
-                      )
-                    : p.signeNom(date: date, heure: heure, nom: ecrit),
-                style: petit,
-              ),
-            ],
+                TexteMele(
+                  p.matricule(matricule: d.fait('matricule')),
+                  style: petit,
+                ),
+                TexteMele(
+                  ecrit.isEmpty
+                      ? p.signeAccord(date: date, heure: heure, nom: nom)
+                      : p.signeNom(date: date, heure: heure, nom: ecrit),
+                  style: petit,
+                ),
+              ],
+            ),
           ),
         ),
         Ecart.vSm,
         TexteMele(
-          p.empreinte(empreinte: document.fait('empreinte_texte')),
+          p.empreinte(empreinte: d.fait('empreinte_texte')),
+          maxLines: 1,
           style: petit.copyWith(fontSize: 16),
         ),
       ],

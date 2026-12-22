@@ -51,6 +51,37 @@ Map<String, Object?> engagementJson({
   },
 };
 
+/// Un recu d'exemple, pour [eleves] eleves.
+Map<String, Object?> recuJson({String langue = 'fr', int eleves = 2}) =>
+    <String, Object?>{
+      'code': '5T8R3VWK2NQP',
+      'emis_le': '2026-12-22T09:00:00Z',
+      'expire_le': null,
+      'imprime': <String, Object?>{
+        'fait': 'tuteur',
+        'prenom': langue == 'ar' ? 'أمينة' : 'Amina',
+        'nom': langue == 'ar' ? 'المثال' : 'Modèle',
+        'genre': 'female',
+        'matricule': 'RA-26-1187',
+        'langue': langue,
+        'reference': 'RCH-2026-12-0042',
+        'paye_le': '2026-12-20',
+        'devise': 'USD',
+        'total_mineur': 5500 * eleves,
+        'frais_mineur': null,
+        'lignes': <Object?>[
+          for (int i = 0; i < eleves; i++)
+            <String, Object?>{
+              'prenom': langue == 'ar' ? 'مريم' : 'Élève ${i + 1}',
+              'nom': langue == 'ar' ? 'المثال' : 'Modèle',
+              'montant_mineur': 5500,
+              'mois_debut': '2027-01-01',
+              'nb_mois': i == 0 ? 1 : 3,
+            },
+        ],
+      },
+    };
+
 /// Le serveur, faux.
 class FauxPortAttestes implements PortDocumentsAttestes {
   /// Cree le serveur qui rend [documents].
@@ -78,6 +109,16 @@ class FauxPortAttestes implements PortDocumentsAttestes {
     if (refus case final Exception e) throw e;
     demandes.add((sorte, langue));
     return DocumentAtteste.depuis(engagementJson(langue: langue.name))!;
+  }
+
+  @override
+  Future<DocumentAtteste> recu({
+    required String paiementId,
+    required LangueCarte langue,
+  }) async {
+    if (refus case final Exception e) throw e;
+    demandes.add(('recu $paiementId', langue));
+    return DocumentAtteste.depuis(recuJson(langue: langue.name))!;
   }
 
   @override
