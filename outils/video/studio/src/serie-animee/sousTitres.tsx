@@ -17,12 +17,15 @@ const morceaux = <M extends { mot: string }>(mots: M[]): M[][] => {
   return r;
 };
 export const SousTitres: React.FC<{ T: Temps }> = ({ T }) => {
-  const t = useCurrentFrame() / 30, vis = T.L.filter((l) => !l.muet && t >= l.a - 0.06 && t < l.b + 0.34);
+  const t = useCurrentFrame() / 30, dits = T.L.filter((l) => !l.muet);
+  // Une phrase s'efface à la fin de son plan, ou dès que la suivante commence : jamais deux textes pour une seule voix.
+  const sortie = (l: (typeof dits)[number]) => { const p = T.F.plans.find((q) => q.id === l.plan), bout = p ? T.debut(p.id) + p.d : Infinity, s = dits.find((q) => q.a > l.a); return Math.max(l.b, Math.min(l.b + 0.34, bout, s && s.a >= l.b - 0.05 ? s.a - 0.06 : Infinity)); };
+  const vis = dits.filter((l) => t >= l.a - 0.06 && t < sortie(l));
   // Deux personnes en même temps : la plus récente en bas, l'autre au-dessus.
   return (
     <AbsoluteFill>
       {vis.slice(-2).map((l, i, tout) => {
-        const mc = morceaux(l.mots), k = Math.max(0, mc.findIndex((m, j) => j === mc.length - 1 || t < mc[j + 1][0].a - 0.05)), m = mc[k], frais = lisse((t - Math.max(l.a - 0.06, m[0].a - 0.1)) / 0.12), sort = 1 - lisse((t - l.b - 0.2) / 0.14);
+        const mc = morceaux(l.mots), k = Math.max(0, mc.findIndex((m, j) => j === mc.length - 1 || t < mc[j + 1][0].a - 0.05)), m = mc[k], frais = lisse((t - Math.max(l.a - 0.06, m[0].a - 0.1)) / 0.12), sort = 1 - lisse((t - sortie(l) + 0.1) / 0.1);
         const en = mc.length > 1 ? decoupeAnglais(l.en, mc.length)[k] : l.en, total = m.reduce((q, x) => q + x.mot.length + 1, 0), taille = total <= 12 ? 78 : total <= 26 ? 66 : 58;
         return (
           <div key={l.id} style={{ position: "absolute", left: 60, right: 60, top: (l.y ?? 1392) - (tout.length - 1 - i) * 176, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, opacity: frais * sort, transform: `translateY(${(1 - frais) * 12}px)` }}>

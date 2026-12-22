@@ -1,7 +1,9 @@
 /** Mini-série animée : de quoi monter une scène vite. Places dans la cuisine, ombres au sol, lumière sur chacun, dessus du placard. */
 import { cuisine, lampe, LAMPE, PLACARD, PORTE, TABLE, table } from "./decors";
 import type { Acteur } from "./jeu";
+import { GENS, Nom } from "./gens";
 import { filtreLumiere, Heure } from "./lumiere";
+import { dessinMain, MAINS, NomMain } from "./mains";
 import { borne, n1 } from "./maths";
 import * as O from "./objets";
 
@@ -22,3 +24,11 @@ export const CHAT_HAUT = { x: PLACARD.x + 268, y: PLACARD.y - 152, k: 0.92 };
 /** La carte de la maîtresse, avec une lettre arabe dans la vraie police. */
 export const carte = (lettre: string, x: number, y: number, a = -3, k = 1) => `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${a}) scale(${k})">${O.carte()}<text x="0" y="-86" font-size="176" text-anchor="middle" fill="#50279B" font-family="'Uthman Taha Naskh'">${lettre}</text></g>`;
 export { cuisine, lampe, PLACARD, PORTE };
+/** Vue d'en haut : la nappe remplit l'image. Pour les gros plans d'objets (une lettre, des ciseaux, un cahier). */
+export const toile = (l = 1400, h = 2200) => `${table().slice(0, table().indexOf("</defs>") + 7)}<rect x="${-l / 2}" y="${-h / 2}" width="${l}" height="${h}" fill="#F6E6D6"/><g transform="scale(1.5)"><rect x="${-l / 3}" y="${-h / 3}" width="${l / 1.5}" height="${h / 1.5}" fill="url(#cire)" opacity=".72"/></g>`;
+/** Une main et sa manche qui entrent dans l'image (gros plan) : `a` la direction des doigts, `l` la longueur de manche visible. */
+export const mainSeule = (nom: Nom, x: number, y: number, a: number, m: NomMain, miroir: 1 | -1, k = 1.5, l = 900) => {
+  const g = GENS[nom], t = g.tenue, w = g.grosBras[1] * k, w2 = g.grosBras[2] * k * 0.98;
+  return `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(a)})"><path d="M${n1(-l)} ${n1(-w * 1.05)}L${n1(-6 * k)} ${n1(-w2 * 0.62)}Q${n1(4 * k)} 0 ${n1(-6 * k)} ${n1(w2 * 0.62)}L${n1(-l)} ${n1(w * 1.05)}Z" fill="${t.base}" stroke="${t.trait}" stroke-width="${n1(5 * k)}" stroke-linejoin="round" paint-order="stroke"/><path d="M${n1(-60 * k)} ${n1(-w2 * 0.3)}Q${n1(-110 * k)} ${n1(w2 * 0.2)} ${n1(-190 * k)} ${n1(-w2 * 0.1)}M${n1(-90 * k)} ${n1(w2 * 0.5)}Q${n1(-150 * k)} ${n1(w2 * 0.4)} ${n1(-210 * k)} ${n1(w2 * 0.66)}" fill="none" stroke="${t.trait}" stroke-width="${n1(4 * k)}" stroke-linecap="round" opacity=".6"/><path d="M${n1(-16 * k)} ${n1(-w2 * 0.6)}Q${n1(-6 * k)} 0 ${n1(-16 * k)} ${n1(w2 * 0.6)}" fill="none" stroke="${t.clair}" stroke-width="${n1(7 * k)}" stroke-linecap="round" opacity=".7"/></g>`
+    + dessinMain({ x, y }, a, MAINS[m], miroir, g.main * k, g.P, true);
+};

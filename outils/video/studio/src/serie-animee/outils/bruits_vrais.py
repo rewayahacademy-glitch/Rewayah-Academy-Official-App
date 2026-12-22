@@ -60,17 +60,17 @@ def _env(k, d=1.0):
     x = son(k); e = np.sqrt(np.convolve(x ** 2, np.ones(S(0.01)) / S(0.01), "same")); i = int(np.argmax(e > 0.35 * e.max())); a = max(0, i / SR - 0.02); return a, min(len(x) / SR, a + d)
 
 
-porte = lambda x, haut=950: bande(piece(x, R("porte"), 0.22), 60, haut)
-def ronfle(a, b): return porte(coupe(432996, a, b, 0.05, 0.12))
+porte = lambda x, haut=1500: bande(piece(x, R("porte"), 0.06), 60, haut)
+def ronfle(a, b): return porte(coupe(419783, a, b, 0.05, 0.12))
 
 
 def ronfle_coupe():
-    x = son(432996); x = x / np.abs(x).max(); d = x[S(0.0): S(1.25)].copy(); d[-S(0.03):] *= np.linspace(1, 0, S(0.03)); g = x[S(4.55): S(4.55) + S(0.3)] * np.interp(np.arange(S(0.3)), [0, S(0.05), S(0.3)], [0, 0.8, 0])
-    return porte(np.concatenate([d, np.zeros(S(0.1)), g, np.zeros(S(0.3))]), 1100)
+    """Il ronfle… et s'arrête net au milieu : c'est le silence qu'on entend."""
+    x = coupe(419783, 13.95, 14.52, 0.03, 0.02); return porte(np.concatenate([x, np.zeros(S(0.4))]))
 
 
 B = {
-    "ronfle": lambda: ronfle(0.0, 13.6), "ronfle-un": lambda: ronfle(4.4, 8.7), "ronfle-coupe": ronfle_coupe,
+    "ronfle": lambda: ronfle(1.9, 16.6), "ronfle-un": lambda: ronfle(5.4, 6.6), "ronfle-coupe": ronfle_coupe,
     "boite-tombe": boite_tombe, "boite-vacille": lambda: piece(coupe(405761, *_env(405761, 2.2)), R("v"), 0.1),
     "bouton-roule": lambda: piece(coupe(329031, 0.5, 2.6), R("b"), 0.1), "bouton-roule-2": lambda: piece(coupe(329033, 0.0, 2.1), R("b"), 0.1), "cle-tombe": lambda: piece(coupe(432913, 0, 1.05), R("c"), 0.12),
     "papier": lambda: coupe(341805, 0.0, 2.6, 0.02, 0.3), "papier-2": lambda: coupe(341805, 4.3, 6.4, 0.02, 0.3), "page": lambda: coupe(211246, 0.1, 1.7, 0.02, 0.2),
@@ -83,7 +83,7 @@ for i, k in enumerate((406271, 406273, 406276, 406278)): B[f"toc-{i + 1}"] = (la
 
 if __name__ == "__main__":
     SORTIE.mkdir(parents=True, exist_ok=True); noms = sys.argv[1:] or list(B); info()
-    with ThreadPoolExecutor(8) as ex: list(ex.map(son, [432996, 33913, 414848, 184742, 398515, 432913, 405761, 329031, 329033, 341805, 211246, 395265, 389690, 415107, 180935, 413566, 418896, 188204, 260118, 272539, 412865, 404969, 395375, 406271, 406273, 406276, 406278]))
+    with ThreadPoolExecutor(8) as ex: list(ex.map(son, [419783, 33913, 414848, 184742, 398515, 432913, 405761, 329031, 329033, 341805, 211246, 395265, 389690, 415107, 180935, 413566, 418896, 188204, 260118, 272539, 412865, 404969, 395375, 406271, 406273, 406276, 406278]))
     for n in noms:
         x = np.asarray(B[n](), float); x = x / (np.abs(x).max() + 1e-9) * 10 ** (-3 / 20); sf.write(SORTIE / f"{n}.wav", x, SR, subtype="PCM_16")
     print(len(noms), "bruits prêts")
