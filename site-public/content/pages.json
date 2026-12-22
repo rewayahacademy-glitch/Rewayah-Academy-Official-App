@@ -1948,6 +1948,19 @@
           ]
         },
         {
+          "id": "verification",
+          "title": "Vérifier un document",
+          "paragraphs": [
+            "Vous avez en main un certificat, un reçu, un contrat ou une carte de l'académie : vérifiez ici qu'il vient bien de nous."
+          ],
+          "links": [
+            {
+              "label": "Vérifier un document",
+              "href": "/fr/verifier.html"
+            }
+          ]
+        },
+        {
           "id": "limites",
           "title": "Comment nous joindre",
           "paragraphs": [

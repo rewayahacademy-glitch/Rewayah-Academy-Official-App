@@ -971,6 +971,9 @@ li, dd { text-wrap: wrap; }
 .site-footer__inner { position: relative; z-index: 1; max-width: var(--contenu); margin-inline: auto; display: grid; gap: var(--e-6); font-size: var(--t-petit); }
 .site-footer .brand img { width: 180px; }
 .footer-identity { display: grid; gap: var(--e-4); align-content: start; justify-items: start; }
+.site-footer .pied-verifier { display: inline-flex; align-items: center; gap: var(--e-3); min-height: 48px; padding-inline: var(--e-6); border: 2px solid var(--sur-pied-doux); border-radius: var(--r-full); color: var(--sur-pied); font-weight: 600; text-decoration: none; }
+.site-footer .pied-verifier::before { content: ''; width: 16px; height: 20px; border-radius: 8px 8px 0 0; background: conic-gradient(from 0deg, currentColor, currentColor); clip-path: polygon(0 0, 100% 0, 100% 100%, 62% 100%, 62% 42%, 38% 32%, 38% 100%, 0 100%); }
+.site-footer .pied-verifier:hover { background: var(--sur-pied); color: var(--pied); }
 .pied-accroche { margin: 0; max-width: 30ch; color: var(--sur-pied-doux); font-size: var(--t-corps); line-height: 1.5; text-wrap: balance; }
 .footer-title { font-weight: 700; font-size: var(--t-corps); }
 .pied-volet > summary { list-style: none; }
