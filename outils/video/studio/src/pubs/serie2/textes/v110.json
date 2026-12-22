@@ -13,6 +13,11 @@
    "titre": "Khadija",
    "etapes": [
     {
+     "v": 1,
+     "l": "trousseau de clés",
+     "q": "l2:étaient"
+    },
+    {
      "v": 2,
      "l": "enfants",
      "q": "l2:Deux"
