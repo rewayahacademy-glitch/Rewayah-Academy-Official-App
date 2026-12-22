@@ -1,0 +1,138 @@
+{
+ "video": "V107",
+ "titre": "Il y a une réponse",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "mots": "tajwid",
+ "legende": "Et si on vous répondait, à chaque verset de la Fatiha ? Ce soir, un verset, une respiration. À envoyer à quelqu'un qui prie vite.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #tajwid #fatiha #rappelislam #musulman",
+ "images": [
+  {
+   "type": "citation",
+   "de": "l4",
+   "source": "moitie",
+   "q": "l4:partagé"
+  },
+  {
+   "type": "liste",
+   "de": "l5",
+   "a": "l6",
+   "items": [
+    {
+     "t": "Louange à Allah",
+     "s": "vous le dites",
+     "q": "l5:louange"
+    },
+    {
+     "t": "Mon serviteur M'a loué",
+     "s": "Allah le dit",
+     "q": "l6:serviteur"
+    }
+   ]
+  },
+  {
+   "type": "nombre",
+   "de": "l9",
+   "etapes": [
+    {
+     "v": 8,
+     "l": "secondes, sans respirer",
+     "q": "l9:huit"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Et si on vous répondait, à chaque verset de la Fatiha ?",
+   "en": "What if you were being answered, after every verse of Al-Fatiha?",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Je le sais. Et je l'oublie à chaque prière.",
+   "en": "I know. And I forget it in every prayer.",
+   "s": "gene"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Redis-le-moi.",
+   "en": "Tell me again.",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Le Prophète ﷺ rapporte qu'Allah a dit : j'ai partagé la prière entre Moi et Mon serviteur, en deux moitiés.",
+   "dit": "Le Prophète, paix et salut sur lui, rapporte qu'Allah a dit : j'ai partagé la prière entre Moi et Mon serviteur, en deux moitiés.",
+   "en": "The Prophet ﷺ reported that Allah said: I have divided the prayer between Me and My servant, in two halves.",
+   "s": "grave"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et quand je dis : louange à Allah, Seigneur des mondes ?",
+   "en": "And when I say: praise be to Allah, Lord of the worlds?",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Allah dit : « Mon serviteur M'a loué. »",
+   "dit": "Allah dit : Mon serviteur M'a loué.",
+   "en": "Allah says: \"My servant has praised Me.\"",
+   "s": "grave"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "À chaque fois ?",
+   "en": "Every time?",
+   "s": "touche"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "À chaque fois.",
+   "en": "Every time.",
+   "s": "touche",
+   "apres": 0.5
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et moi, je la récite en huit secondes…",
+   "en": "And I recite it in eight seconds…",
+   "s": "touche"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "On ne laisse pas de place à la réponse.",
+   "en": "We don't leave any room for the answer.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Ce soir, un verset, une respiration. Et on y pense.",
+   "en": "Tonight, one verse, one breath. And we think about it.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour bien la réciter, on est là : rewayahacademy.com.",
+   "dit": "Et pour bien la réciter, on est là : Rewayah academy point com.",
+   "en": "And to recite it well, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "tendre"
+  }
+ ]
+}

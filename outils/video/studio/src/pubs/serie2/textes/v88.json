@@ -1,0 +1,122 @@
+{
+ "video": "V88",
+ "titre": "Le secours, ou l'aigle ?",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "serie": "Une lettre, deux mondes · 4",
+ "mots": "lettres",
+ "legende": "Le secours, ou l'aigle ? Trente ans qu'elle récite cette sourate, et personne ne lui a rien dit. Et vous, qui ose vous corriger ?\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelarabe #apprendrelecoran #rappelislam #musulman",
+ "images": [
+  {
+   "type": "duel",
+   "de": "l3",
+   "a": "l5",
+   "g": {
+    "i": "hand-heart",
+    "ar": "نَصْر",
+    "t": "le secours",
+    "q": "l3:secours"
+   },
+   "d": {
+    "i": "bird",
+    "ar": "نَسْر",
+    "t": "l'aigle",
+    "q": "l3:aigle"
+   }
+  },
+  {
+   "type": "nombre",
+   "de": "l6",
+   "etapes": [
+    {
+     "v": 30,
+     "l": "ans, et personne n'a rien dit",
+     "q": "l6:trente"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Une sourate commence par le secours d'Allah. Beaucoup de gens y mettent… un aigle.",
+   "en": "One surah begins with the help of Allah. Many people put… an eagle in it.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Un aigle ? Avec des plumes ?",
+   "en": "An eagle? With feathers?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Avec des plumes ! Regarde. Ici, le secours. Là, l'aigle.",
+   "en": "With feathers! Look. Here, the help. There, the eagle.",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Encore cette lettre ! La légère, et la grosse.",
+   "en": "That letter again! The light one, and the heavy one.",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Tu retiens vite !",
+   "en": "You learn fast!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Je récite cette sourate depuis trente ans. Et personne ne m'a jamais reprise.",
+   "en": "I've been reciting this surah for thirty years. And nobody ever corrected me.",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Personne n'a osé.",
+   "en": "Nobody dared.",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Toi, tu oses.",
+   "en": "You dare.",
+   "s": "amuse"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Je suis ton frère. C'est mon métier !",
+   "en": "I'm your brother. It's my job!",
+   "s": "rire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Et vous, qui ose vous corriger ? Envoyez-lui cette vidéo, avec un merci.",
+   "en": "And you, who dares to correct you? Send them this video, with a thank you.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Personne ? Alors, on est là : rewayahacademy.com.",
+   "dit": "Personne ? Alors, on est là : Rewayah academy point com.",
+   "en": "Nobody? Then we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

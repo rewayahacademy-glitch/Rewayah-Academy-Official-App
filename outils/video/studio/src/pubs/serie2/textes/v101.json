@@ -1,0 +1,143 @@
+{
+ "video": "V101",
+ "titre": "Le bruit de la règle",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "serie": "On ose en parler",
+ "mots": "adultes",
+ "legende": "Le bruit de la règle sur la table… Si vous avez appris dans la peur, ce livre n'y est pour rien. À envoyer à celui ou celle qui ne l'a jamais rouvert.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l3",
+   "a": "l4",
+   "pieces": [
+    {
+     "f": "pupitre-livre-ferme",
+     "x": 540,
+     "k": 1.2,
+     "q": "l4:refermé"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l8",
+   "a": "l9",
+   "lignes": [
+    {
+     "t": "Trompez-vous",
+     "q": "l8:Trompez",
+     "jeu": "bandeau"
+    },
+    {
+     "t": "je suis là pour ça",
+     "q": "l8:suis"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l10",
+   "pieces": [
+    {
+     "f": "pupitre-livre-ouvert",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Tu te souviens du bruit de la règle, sur la table ?",
+   "en": "Do you remember the sound of the ruler on the table?",
+   "s": "touche"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Arrête. J'ai encore les épaules qui montent.",
+   "en": "Stop. My shoulders still tense up.",
+   "s": "gene"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "On a appris comme ça. Et on n'était pas les seuls.",
+   "en": "That's how we learned. And we weren't the only ones.",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Beaucoup ont refermé le livre en partant. Pour toujours.",
+   "en": "Many closed the book when they left. For good.",
+   "s": "touche",
+   "apres": 0.4
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Le maître nous aimait, tu sais.",
+   "en": "The teacher loved us, you know.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Je sais. Il ne savait pas faire autrement.",
+   "en": "I know. He didn't know any other way.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Et toi, tu l'as rouvert quand ?",
+   "en": "And you, when did you open it again?",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "À trente ans. Avec une dame qui m'a dit : « Trompez-vous, je suis là pour ça. »",
+   "dit": "À trente ans. Avec une dame qui m'a dit : Trompez-vous, je suis là pour ça.",
+   "en": "At thirty. With a lady who told me: \"Make mistakes, that's what I'm here for.\"",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Et alors ?",
+   "en": "And then?",
+   "s": "touche"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "J'ai pleuré sur la première page.",
+   "en": "I cried on the first page.",
+   "s": "touche"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Si vous avez appris dans la peur, ce livre n'y est pour rien.",
+   "en": "If you learned in fear, this book is not to blame.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Vous pouvez le rouvrir. Doucement : rewayahacademy.com.",
+   "dit": "Vous pouvez le rouvrir. Doucement : Rewayah academy point com.",
+   "en": "You can open it again. Gently: rewayahacademy.com",
+   "v": true,
+   "s": "tendre"
+  }
+ ]
+}

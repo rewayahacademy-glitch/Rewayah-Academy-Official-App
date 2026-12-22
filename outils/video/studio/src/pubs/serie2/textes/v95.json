@@ -1,0 +1,147 @@
+{
+ "video": "V95",
+ "titre": "Et papa ?",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "serie": "On ose en parler",
+ "mots": "parents",
+ "legende": "« Tu as récité avec ta mère ? » À envoyer à un papa. Avec un cœur, pas avec un reproche !\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #parentsmusulmans #educationislamique #rappelislam #islam",
+ "images": [
+  {
+   "type": "duel",
+   "de": "l7",
+   "a": "l8",
+   "g": {
+    "i": "book-open-text",
+    "t": "Le Coran",
+    "s": "une affaire de maman ?",
+    "q": "l7:Coran"
+   },
+   "d": {
+    "i": "soccer-ball",
+    "t": "Le reste",
+    "s": "avec papa",
+    "q": "l7:homme"
+   }
+  },
+  {
+   "type": "scene",
+   "de": "l11",
+   "a": "l12",
+   "pieces": [
+    {
+     "f": "parent-ecoute",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Qui fait réciter les enfants, chez vous ? Laissez-moi deviner. Maman.",
+   "en": "Who listens to the children recite in your home? Let me guess. Mum.",
+   "v": true,
+   "s": "amuse"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Hé ! Nous aussi, on participe !",
+   "en": "Hey! We take part too!",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Ah oui ? Tu fais quoi ?",
+   "en": "Oh really? What do you do?",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Je demande : « Tu as récité avec ta mère ? »",
+   "dit": "Je demande : Tu as récité avec ta mère ?",
+   "en": "I ask: \"Did you recite with your mother?\"",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Voilà…",
+   "en": "There you go…",
+   "s": "amuse"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Aïe.",
+   "en": "Ouch.",
+   "s": "gene",
+   "apres": 0.4
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Tu sais ce qu'il comprend, ton fils ? Que le Coran, c'est une affaire de maman. Et un jour, il voudra devenir un homme.",
+   "en": "You know what your son understands? That the Quran is Mum's business. And one day, he'll want to become a man.",
+   "s": "touche"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Et il laissera le Coran… à maman.",
+   "en": "And he'll leave the Quran… to Mum.",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Voilà pourquoi il a besoin de toi.",
+   "en": "That's why he needs you.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et si je ne lis pas bien, moi non plus ?",
+   "en": "And what if I don't read well either?",
+   "s": "gene"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Encore mieux ! Qu'il te voie apprendre.",
+   "en": "Even better! Let him see you learn.",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Cinq minutes, ce soir. Lui et moi.",
+   "en": "Five minutes, tonight. Him and me.",
+   "s": "sourire"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "Envoyez-la à un papa. Avec un cœur, pas avec un reproche !",
+   "en": "Send it to a dad. With a heart, not with a reproach!",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l14",
+   "qui": "b",
+   "texte": "Et s'il veut apprendre aussi : rewayahacademy.com.",
+   "dit": "Et s'il veut apprendre aussi : Rewayah academy point com.",
+   "en": "And if he wants to learn too: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

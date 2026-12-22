@@ -1,0 +1,185 @@
+{
+ "video": "V83",
+ "titre": "Elle triche !",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commentaire",
+ "serie": "La page de maman · 5",
+ "mots": "parents",
+ "legende": "Elle a soixante-dix ans, et elle copie sur son petit-fils ! Et vous, avec qui vous pourriez apprendre, chez vous ? Épisode 5.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #parentsmusulmans #educationislamique #rappelislam #islam",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l3",
+   "a": "l4",
+   "pieces": [
+    {
+     "f": "lectrice",
+     "x": 330,
+     "k": 0.9
+    },
+    {
+     "i": "magnifying-glass",
+     "x": 560,
+     "k": 0.5,
+     "c": "lilas",
+     "q": "l3:copie",
+     "jeu": "saute"
+    },
+    {
+     "f": "eleve-lit",
+     "x": 800,
+     "k": 0.8
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l7",
+   "lignes": [
+    {
+     "t": "Il se trompe",
+     "q": "l7:trompe"
+    },
+    {
+     "t": "exprès",
+     "q": "l7:exprès",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l11",
+   "pieces": [
+    {
+     "i": "footprints",
+     "x": 380,
+     "k": 0.9,
+     "c": "lilas",
+     "q": "l11:pantoufle"
+    },
+    {
+     "i": "door-open",
+     "x": 760,
+     "k": 1.05,
+     "q": "l11:couru"
+    }
+   ]
+  },
+  {
+   "type": "nombre",
+   "de": "l12",
+   "etapes": [
+    {
+     "v": 56,
+     "l": "ans d'écart, une seule lettre",
+     "q": "l12:Cinquante-six"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Ma mère triche.",
+   "en": "My mother cheats.",
+   "s": "amuse"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Khadija ! On ne dit pas ça de maman !",
+   "en": "Khadija! You can't say that about Mum!",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Elle a soixante-dix ans, et elle copie sur son petit-fils !",
+   "en": "She's seventy, and she's copying from her grandson!",
+   "s": "rire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Elle copie ?!",
+   "en": "She's copying?!",
+   "s": "rire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Elle regarde ses lèvres. Et elle dit la lettre juste après lui, l'air de rien.",
+   "en": "She watches his lips. And she says the letter right after him, all innocent.",
+   "s": "amuse"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Et Yahya, il ne dit rien ?",
+   "en": "And Yahya says nothing?",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Il a trouvé mieux. Il se trompe exprès.",
+   "en": "He's found something better. He gets it wrong on purpose.",
+   "s": "rire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Non ! Et maman ?",
+   "en": "No! And Mum?",
+   "s": "rire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Elle répète l'erreur. Très sérieuse. Au bout de trois lettres, elle a compris.",
+   "en": "She repeats the mistake. Very serious. After three letters, she understood.",
+   "s": "amuse"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et alors ?",
+   "en": "And then?",
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Alors elle a cherché sa pantoufle. Et il a couru !",
+   "en": "Then she looked for her slipper. And he ran!",
+   "s": "rire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Cinquante-six ans d'écart. Et ils rient de la même lettre.",
+   "en": "Fifty-six years apart. And they're laughing at the same letter.",
+   "s": "touche"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "Et vous, chez vous, avec qui vous pourriez apprendre ?",
+   "en": "And you, at home, who could you learn with?",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l14",
+   "qui": "b",
+   "texte": "Nous, on est là : rewayahacademy.com.",
+   "dit": "Nous, on est là : Rewayah academy point com.",
+   "en": "We're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

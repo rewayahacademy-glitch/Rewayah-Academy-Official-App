@@ -1,0 +1,139 @@
+{
+ "video": "V105",
+ "titre": "Qui a tort ?",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "serie": "Pour aller plus loin · 2",
+ "mots": "tajwid",
+ "legende": "Maman et moi, on ne récite pas la Fatiha pareil. Qui a tort ? À envoyer à quelqu'un qui récite autrement que vous.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #tajwid #fatiha #rappelislam #musulman",
+ "images": [
+  {
+   "type": "duel",
+   "de": "l4",
+   "a": "l6",
+   "g": {
+    "ar": "مَالِكِ",
+    "t": "Maître du Jour",
+    "q": "l4:Maître"
+   },
+   "d": {
+    "ar": "مَلِكِ",
+    "t": "Roi du Jour",
+    "q": "l4:Roi"
+   }
+  },
+  {
+   "type": "liste",
+   "de": "l8",
+   "items": [
+    {
+     "t": "Khadija : Hafs",
+     "q": "l8:Hafs"
+    },
+    {
+     "t": "Maman : Warsh",
+     "q": "l8:Warsh"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Maman et moi, on ne récite pas la Fatiha pareil. Qui a tort ?",
+   "en": "Mum and I don't recite Al-Fatiha the same way. Who's wrong?",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Personne.",
+   "en": "Nobody.",
+   "s": "sourire"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Comment ça, personne ? Il y a un mot que j'allonge. Elle, non !",
+   "en": "What do you mean, nobody? There's a word I stretch. She doesn't!",
+   "s": "surpris"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Regarde. Toi, tu dis : « Maître du Jour ». Elle dit : « Roi du Jour ».",
+   "dit": "Regarde. Toi, tu dis : Maître du Jour. Elle dit : Roi du Jour.",
+   "en": "Look. You say: \"Master of the Day\". She says: \"King of the Day\".",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Mais… les deux sont vrais !",
+   "en": "But… both are true!",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Les deux sont vrais. Et les deux ont été transmis depuis le Prophète ﷺ.",
+   "dit": "Les deux sont vrais. Et les deux ont été transmis depuis le Prophète, paix et salut sur lui.",
+   "en": "Both are true. And both were passed down from the Prophet ﷺ.",
+   "s": "grave"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et ça porte un nom ?",
+   "en": "And does it have a name?",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Toi, tu récites selon Hafs. Elle, selon Warsh. Ce sont deux lectures du Coran.",
+   "en": "You recite according to Hafs. She recites according to Warsh. They're two readings of the Quran.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et moi qui la corrigeais, depuis des années…",
+   "en": "And I've been correcting her for years…",
+   "s": "gene"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Khadija ! Tu corrigeais maman ?!",
+   "en": "Khadija! You were correcting Mum?!",
+   "s": "rire"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Je l'appelle tout de suite !",
+   "en": "I'm calling her right now!",
+   "s": "gene"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Quelqu'un récite autrement que vous ? Demandez-lui de qui il l'a appris, avant de corriger.",
+   "en": "Does someone recite differently from you? Ask who they learned it from, before correcting them.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "« Rewayah », ça veut dire transmission : rewayahacademy.com.",
+   "dit": "Rewayah, ça veut dire transmission : Rewayah academy point com.",
+   "en": "\"Rewayah\" means transmission: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

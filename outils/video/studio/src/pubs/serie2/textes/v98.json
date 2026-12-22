@@ -1,0 +1,150 @@
+{
+ "video": "V98",
+ "titre": "Deux cent douze cœurs",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "serie": "On ose en parler",
+ "mots": "parents",
+ "legende": "« Tu ne filmes pas ? Alors, je ne récite pas. » Ce soir, posez le téléphone, et écoutez-le. Oui, même cette vidéo.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #parentsmusulmans #educationislamique #rappelislam #islam",
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l4",
+   "a": "l5",
+   "etapes": [
+    {
+     "v": 212,
+     "l": "cœurs",
+     "q": "l4:Deux"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l8",
+   "lignes": [
+    {
+     "t": "Pour Allah",
+     "q": "l8:Allah",
+     "jeu": "bandeau"
+    },
+    {
+     "t": "Pour les cœurs",
+     "q": "l8:public",
+     "jeu": "barre",
+     "qJeu": "l8:fin"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l9",
+   "source": "intention",
+   "q": "l9:actes"
+  },
+  {
+   "type": "scene",
+   "de": "l10",
+   "pieces": [
+    {
+     "f": "mere-ecoute",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "On filme son enfant qui récite. Et on publie.",
+   "en": "We film our child reciting. And we post it.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Ne me regarde pas comme ça ! C'était une seule fois !",
+   "en": "Don't look at me like that! It was only once!",
+   "s": "gene"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Combien de cœurs ?",
+   "en": "How many hearts?",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Deux cent douze.",
+   "en": "Two hundred and twelve.",
+   "s": "gene"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Tu les as comptés !",
+   "en": "You counted them!",
+   "s": "rire"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Le lendemain, il m'a dit : « Tu ne filmes pas ? Alors, je ne récite pas. »",
+   "dit": "Le lendemain, il m'a dit : Tu ne filmes pas ? Alors, je ne récite pas.",
+   "en": "The next day, he said: \"You're not filming? Then I'm not reciting.\"",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Aïe…",
+   "en": "Ouch…",
+   "s": "touche",
+   "apres": 0.4
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Avant, il récitait pour Allah. Et moi, j'avais changé son public.",
+   "en": "Before, he recited for Allah. And I had changed his audience.",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Le Prophète ﷺ a dit : les actes ne valent que par les intentions.",
+   "dit": "Le Prophète, paix et salut sur lui, a dit : les actes ne valent que par les intentions.",
+   "en": "The Prophet ﷺ said: actions are only by intentions.",
+   "s": "grave"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Alors maintenant, je l'écoute. Avec mes oreilles, pas avec mon téléphone.",
+   "en": "So now I listen to him. With my ears, not with my phone.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Ce soir, posez le téléphone. Oui, même cette vidéo.",
+   "en": "Tonight, put the phone down. Yes, even this video.",
+   "v": true,
+   "s": "amuse"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Vous nous retrouverez après : rewayahacademy.com.",
+   "dit": "Vous nous retrouverez après : Rewayah academy point com.",
+   "en": "You'll find us afterwards: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

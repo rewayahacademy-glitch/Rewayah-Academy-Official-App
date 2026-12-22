@@ -1,0 +1,140 @@
+{
+ "video": "V97",
+ "titre": "Tu ne prononceras jamais bien",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "serie": "On ose en parler",
+ "mots": "adultes",
+ "legende": "« Tu n'es pas arabe, tu ne prononceras jamais bien. » On le lui a dit à neuf ans. À envoyer à quelqu'un qui récite trop bas.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l5",
+   "etapes": [
+    {
+     "v": 20,
+     "l": "ans, à réciter tout bas",
+     "q": "l5:vingt"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l8",
+   "a": "l9",
+   "lignes": [
+    {
+     "t": "Sa voix",
+     "q": "l8:voix",
+     "jeu": "geant"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l10",
+   "source": "peine",
+   "q": "l10:celui"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "On m'a dit un jour : « Tu n'es pas arabe. Tu ne prononceras jamais bien. »",
+   "dit": "On m'a dit un jour : Tu n'es pas arabe. Tu ne prononceras jamais bien.",
+   "en": "Someone once told me: \"You're not Arab. You'll never pronounce it properly.\"",
+   "s": "touche"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Qui t'a dit ça ?",
+   "en": "Who said that to you?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Quelqu'un qui récitait bien. J'avais neuf ans.",
+   "en": "Someone who recited well. I was nine.",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et après ?",
+   "en": "And then?",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Après, j'ai récité tout bas. Pendant vingt ans.",
+   "en": "Then I recited under my breath. For twenty years.",
+   "s": "touche",
+   "apres": 0.5
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Ma sœur. Tu sais de qui je porte le prénom ?",
+   "en": "My sister. You know who I'm named after?",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Du Bilal qui appelait à la prière, qu'Allah l'agrée.",
+   "en": "The Bilal who called people to prayer, may Allah be pleased with him.",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Il n'était pas arabe. Et c'est sa voix que tout Médine attendait.",
+   "en": "He wasn't Arab. And his was the voice all of Medina waited for.",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Je n'y avais jamais pensé…",
+   "en": "I'd never thought of that…",
+   "s": "touche"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et le Prophète ﷺ a dit : celui qui lit le Coran en butant, avec peine, a deux récompenses.",
+   "dit": "Et le Prophète, paix et salut sur lui, a dit : celui qui lit le Coran en butant, avec peine, a deux récompenses.",
+   "en": "And the Prophet ﷺ said: whoever reads the Quran haltingly, with difficulty, has two rewards.",
+   "s": "grave"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Deux. Pas la moitié. Deux.",
+   "en": "Two. Not half. Two.",
+   "s": "touche"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "À envoyer à quelqu'un qui récite trop bas.",
+   "en": "Send this to someone who recites too quietly.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "Et pour retrouver votre voix : rewayahacademy.com.",
+   "dit": "Et pour retrouver votre voix : Rewayah academy point com.",
+   "en": "And to find your voice again: rewayahacademy.com",
+   "v": true,
+   "s": "tendre"
+  }
+ ]
+}

@@ -9,6 +9,7 @@ import { Img, staticFile } from "remotion";
 import { Telephone } from "../../composants/Telephone";
 import { Lieu, TeteProfil } from "../../composants/TeteProfil";
 import { borne, C, melange, P, rgba } from "../../marque/jetons";
+import { ICONES } from "./icones";
 import type { NomBruit } from "./moteur2";
 import { DOUX, glisse, mix, Ouverture, REBOND, ressort, THEME, VIF } from "./moteur2";
 import sources from "./sources.json";
@@ -49,6 +50,14 @@ const Coche: React.FC<{ x: number; y: number; r?: number; k: number; non?: boole
 const Figurine: React.FC<{ f: string; x: number; sol: number; k: number; style?: React.CSSProperties }> = ({ f, x, sol, k, style }) => (
   <Img src={staticFile(`silhouette/${f}.svg`)} style={{ position: "absolute", left: x - 300 * k, top: sol - 540 * k, width: 600 * k, height: 600 * k, ...style }} />
 );
+
+/** Une petite illustration en aplat (icones.ts). `vie` : elle respire ; un cœur bat, le reste se balance à peine. */
+const Icone: React.FC<{ nom: string; taille: number; couleur: string; t?: number; style?: React.CSSProperties }> = ({ nom, taille, couleur, t = 0, style }) => {
+  const d = ICONES[nom];
+  if (!d) throw new Error(`illustration inconnue « ${nom} »`);
+  const bat = nom === "heart" ? 1 + 0.07 * Math.max(0, Math.sin(t * 6.2)) : 1, tourne = nom === "heart" ? 0 : Math.sin(t * 2.1) * 2.4;
+  return <svg width={taille} height={taille} viewBox="0 0 256 256" style={{ display: "block", overflow: "visible", transform: `rotate(${tourne}deg) scale(${bat})`, transformOrigin: "50% 70%", ...style }}>{d.map((x, i) => <path key={i} d={x} fill={couleur} />)}</svg>;
+};
 
 // ---------- citation : une parole du Coran, un hadith, un savant ----------
 const base = (s: string) => s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\u0610-\u061A]/g, "").length;
@@ -93,7 +102,7 @@ const Citation: Vue = ({ t, m, s, a, b }) => {
 
 // ---------- liste : deux à quatre idées, l'une après l'autre ----------
 const Liste: Vue = ({ t, m, s, a, b }) => {
-  const it = s.items as { t: string; s?: string; q: string; f?: string; non?: boolean; oui?: boolean }[], n = it.length;
+  const it = s.items as { t: string; s?: string; q: string; i?: string; non?: boolean; oui?: boolean }[], n = it.length;
   const haut = s.titre ? 380 : 296, place = 985 - haut, gap = 24, h = Math.min(204, (place - gap * (n - 1)) / n), y0 = haut + (place - h * n - gap * (n - 1)) / 2;
   const qs = it.map((x) => inst(m, x.q)), eT = ressort(t, a + 0.1, VIF);
   return (
@@ -106,7 +115,7 @@ const Liste: Vue = ({ t, m, s, a, b }) => {
           <React.Fragment key={i}>
             <div style={{ position: "absolute", left: 70, top: y, width: 940, height: h, borderRadius: 46, boxShadow: `inset 0 0 0 4px ${rgba(C.blanc, 0.22)}`, opacity: borne(attend * 1.5) * (1 - borne(e * 3)) }} />
             <div style={{ position: "absolute", left: 70, top: y, width: 940, height: h, borderRadius: 46, backgroundColor: melange(C.blanc, C.lilas, passe), opacity: borne(e * 2.4), transform: `translateX(${(1 - e) * 120 * cote}px) scale(${mix(0.94, 1, e) * mix(1, 0.965, passe)})`, display: "flex", alignItems: "center", gap: 34, padding: "0 44px 0 36px", boxSizing: "border-box", overflow: "hidden" }}>
-              <div style={{ position: "relative", flex: "none", width: h * 0.56, height: h * 0.72, borderRadius: `${h}px ${h}px 14px 14px`, backgroundColor: x.non ? C.encre : melange(C.violet, PROFOND, passe * 0.6), display: "flex", alignItems: "center", justifyContent: "center", ...titre(h * 0.38) }}>{x.non ? "×" : x.oui ? "✓" : i + 1}</div>
+              <div style={{ position: "relative", flex: "none", width: h * 0.56, height: h * 0.72, borderRadius: `${h}px ${h}px 14px 14px`, backgroundColor: x.non ? C.encre : melange(C.violet, PROFOND, passe * 0.6), display: "flex", alignItems: "center", justifyContent: "center", ...titre(h * 0.38) }}>{x.i ? <Icone nom={x.i} taille={h * 0.4} couleur={C.blanc} t={t + i} style={{ marginTop: h * 0.06 }} /> : x.non ? "×" : x.oui ? "✓" : i + 1}</div>
               <div style={{ minWidth: 0 }}>
                 <div style={{ ...titre(Math.min(h * 0.31, tient(x.t, 700, 62, 0.5)), C.encre), position: "relative" }}>{x.t}</div>
                 {x.s && <div style={{ ...petit(Math.min(34, h * 0.185), rgba(C.encre, 0.72)), marginTop: h * 0.045 }}>{x.s}</div>}
@@ -123,7 +132,7 @@ const Liste: Vue = ({ t, m, s, a, b }) => {
 const attente = (t: number, debut: number, e: number, forme: React.CSSProperties) => <div style={{ position: "absolute", ...forme, boxShadow: `inset 0 0 0 4px ${rgba(C.blanc, 0.22)}`, opacity: borne(ressort(t, debut, DOUX) * 1.5) * (1 - borne(e * 3)) }} />;
 
 const Duel: Vue = ({ t, m, s, a, b }) => {
-  const cotes = [{ ...s.g, x: 296 }, { ...s.d, x: 784 }] as { t: string; s?: string; q: string; qt?: string; f?: string; ar?: string; coran?: boolean; x: number }[];
+  const cotes = [{ ...s.g, x: 296 }, { ...s.d, x: 784 }] as { t: string; s?: string; q: string; qt?: string; f?: string; i?: string; ar?: string; coran?: boolean; x: number }[];
   const qG = s.gagne ? inst(m, s.gagne.q) : Infinity, g = s.gagne?.c === "g" ? 0 : 1;
   return (
     <Sortie t={t} b={b}>
@@ -137,8 +146,9 @@ const Duel: Vue = ({ t, m, s, a, b }) => {
           <div style={{ position: "absolute", left: c.x - l / 2, top: 985 - h, width: l, height: h, transformOrigin: "50% 100%", transform: `translateY(${dy}px) scale(${kk}) rotate(${gagne ? 0 : v * (i ? 3 : -3)}deg)`, opacity: borne(e * 2) * (gagne ? 1 : 1 - 0.42 * v) }}>
             <div style={{ position: "absolute", inset: 0, borderRadius: `${l / 2}px ${l / 2}px 0 0`, backgroundColor: fond }} />
             {c.f && <Img src={staticFile(`silhouette/${c.f}.svg`)} style={{ position: "absolute", left: l / 2 - 145, top: 70, width: 290, height: 290 }} />}
-            {c.ar && <div style={{ position: "absolute", left: 0, right: 0, top: 96, height: 270, display: "flex", alignItems: "center", justifyContent: "center", direction: "rtl", fontFamily: c.coran ? P.coran : P.arabe, fontSize: base(c.ar) < 3 ? 210 : base(c.ar) < 5 ? 158 : 112, lineHeight: 1.3, color: clair ? C.encre : C.blanc }}>{c.ar}</div>}
-            <div style={{ position: "absolute", left: 28, right: 28, top: c.f || c.ar ? 372 : 226, textAlign: "center", opacity: c.qt ? borne(ressort(t, inst(m, c.qt), VIF) * 2) : 1 }}>
+            {c.i && <div style={{ position: "absolute", left: l / 2 - (c.ar ? 100 : 122), top: c.ar ? 66 : 92 }}><Icone nom={c.i} taille={c.ar ? 200 : 244} couleur={gagne && v > 0.5 ? C.violet : clair ? C.encre : C.lilas} t={t} /></div>}
+            {c.ar && <div style={{ position: "absolute", left: 0, right: 0, top: c.i ? 262 : 96, height: c.i ? 190 : 270, display: "flex", alignItems: "center", justifyContent: "center", direction: "rtl", fontFamily: c.coran ? P.coran : P.arabe, fontSize: (base(c.ar) < 3 ? 210 : base(c.ar) < 5 ? 158 : 112) * (c.i ? 0.8 : 1), lineHeight: 1.3, color: clair ? C.encre : C.blanc }}>{c.ar}</div>}
+            <div style={{ position: "absolute", left: 28, right: 28, top: c.i && c.ar ? 462 : c.f || c.ar || c.i ? 372 : 226, textAlign: "center", opacity: c.qt ? borne(ressort(t, inst(m, c.qt), VIF) * 2) : 1 }}>
               <div style={titre(tient(c.t.split(" ").reduce((x, y) => (y.length > x.length ? y : x), ""), 380, c.t.length > 22 ? 48 : 62, 0.56), clair ? C.encre : C.blanc)}>{c.t}</div>
               {c.s && <div style={{ ...petit(31, clair ? rgba(C.encre, 0.72) : rgba(C.blanc, 0.84)), marginTop: 16 }}>{c.s}</div>}
             </div>
@@ -239,7 +249,7 @@ const Mois: Vue = ({ t, m, s, a, b }) => {
 
 // ---------- scene : les figurines officielles, posées au sol ----------
 const SceneF: Vue = ({ t, m, s, a, b }) => {
-  const sol = 960, p = s.pieces as { f: string; x: number; k: number; q?: string; jeu?: "saute" | "glisse" | "part"; qPart?: string; miroir?: boolean }[];
+  const sol = 960, p = s.pieces as { f?: string; i?: string; c?: keyof typeof C; x: number; k: number; q?: string; jeu?: "saute" | "glisse" | "part"; qPart?: string; miroir?: boolean }[];
   return (
     <Sortie t={t} b={b}>
       {s.titre && <div style={{ position: "absolute", left: 56, right: 56, top: 292, textAlign: "center", ...titre(tient(s.titre, 940, 66, 0.5)), opacity: borne(ressort(t, inst(m, s.qTitre ?? s.de), DOUX) * 2) }}>{s.titre}</div>}
@@ -247,7 +257,8 @@ const SceneF: Vue = ({ t, m, s, a, b }) => {
       {p.map((x, i) => {
         const q = x.q ? inst(m, x.q) : a + 0.08 + i * 0.12, e = ressort(t, q, x.jeu === "saute" ? REBOND : VIF), part = x.qPart ? glisse(t, inst(m, x.qPart), inst(m, x.qPart) + 0.5) : 0;
         const dx = x.jeu === "glisse" ? (1 - e) * (x.x > 540 ? 420 : -420) : 0, dy = x.jeu === "glisse" ? 0 : (1 - e) * 130, vie = Math.sin(t * 1.5 + i * 1.9) * 1.1;
-        return <Figurine key={i} f={x.f} x={x.x + dx + part * (x.x > 540 ? 700 : -700)} sol={sol + dy + 2} k={x.k} style={{ opacity: borne(e * 2.2) * (1 - part), transformOrigin: "50% 90%", transform: `${x.miroir ? "scaleX(-1) " : ""}rotate(${vie}deg) scale(${mix(0.8, 1, e)})` }} />;
+        if (x.i) return <div key={i} style={{ position: "absolute", left: x.x + dx + part * (x.x > 540 ? 700 : -700) - 150 * x.k, top: sol + dy - 300 * x.k + 6, opacity: borne(e * 2.2) * (1 - part), transformOrigin: "50% 95%", transform: `scale(${mix(0.8, 1, e)})` }}><Icone nom={x.i} taille={300 * x.k} couleur={String(C[x.c ?? "blanc"])} t={t + i} /></div>;
+        return <Figurine key={i} f={x.f ?? ""} x={x.x + dx + part * (x.x > 540 ? 700 : -700)} sol={sol + dy + 2} k={x.k} style={{ opacity: borne(e * 2.2) * (1 - part), transformOrigin: "50% 90%", transform: `${x.miroir ? "scaleX(-1) " : ""}rotate(${vie}deg) scale(${mix(0.8, 1, e)})` }} />;
       })}
     </Sortie>
   );

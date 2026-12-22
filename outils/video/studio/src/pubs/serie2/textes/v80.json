@@ -1,0 +1,158 @@
+{
+ "video": "V80",
+ "titre": "On lui dit comment ?",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "serie": "La page de maman · 2",
+ "mots": "adultes",
+ "legende": "Comment dire à sa mère qu'on sait qu'elle ne sait pas lire ? On ne le dit pas. On fait autrement. Épisode 2.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l3",
+   "a": "l4",
+   "pieces": [
+    {
+     "i": "lock-key",
+     "x": 330,
+     "k": 0.9,
+     "c": "lilas",
+     "q": "l3:cachette"
+    },
+    {
+     "f": "lectrice",
+     "x": 700,
+     "k": 0.95,
+     "q": "l4:soixante-dix"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l8",
+   "pieces": [
+    {
+     "f": "mere-ecoute",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l12",
+   "g": {
+    "t": "Apprends",
+    "s": "elle se ferme",
+    "q": "l12:apprends"
+   },
+   "d": {
+    "t": "Viens avec moi",
+    "s": "elle s'assoit",
+    "q": "l12:viens"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l12:moi"
+   }
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Comment on dit à sa mère : je sais que tu ne sais pas lire ?",
+   "en": "How do you tell your own mother: I know you can't read?",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "On ne le dit pas ! Elle ne s'en remettrait jamais.",
+   "en": "You don't! She'd never get over it.",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Alors, on l'inscrit en cachette ?",
+   "en": "So we sign her up in secret?",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "En cachette ? Elle a soixante-dix ans, Bilal, pas sept !",
+   "en": "In secret? She's seventy, Bilal, not seven!",
+   "s": "rire"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Bon. Propose, toi.",
+   "en": "Fine. You suggest something.",
+   "s": "amuse",
+   "g": "haussement"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Je lui ai demandé de l'aide.",
+   "en": "I asked her for help.",
+   "s": "sourire"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "De l'aide ? Mais c'est elle qui…",
+   "en": "Help? But she's the one who…",
+   "s": "surpris"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Je lui ai dit : maman, la petite apprend ses lettres. Tu veux bien t'asseoir à côté d'elle ?",
+   "en": "I told her: Mum, the little one is learning her letters. Would you sit with her?",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Et elle a dit oui ?",
+   "en": "And she said yes?",
+   "s": "invite"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Elle avait mis ses lunettes avant la fin de ma phrase !",
+   "en": "She had her glasses on before I'd finished!",
+   "s": "rire"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Pour surveiller la petite. Bien sûr.",
+   "en": "To keep an eye on the little one. Of course.",
+   "s": "amuse"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Quelqu'un a honte de ne pas savoir ? Ne lui dites pas : apprends. Dites-lui : viens avec moi.",
+   "en": "Is someone ashamed of not knowing? Don't say: learn. Say: come with me.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l13",
+   "qui": "b",
+   "texte": "La suite au prochain épisode : rewayahacademy.com.",
+   "dit": "La suite au prochain épisode : Rewayah academy point com.",
+   "en": "More in the next episode: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

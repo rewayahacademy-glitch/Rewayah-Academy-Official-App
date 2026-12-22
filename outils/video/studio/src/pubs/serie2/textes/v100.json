@@ -1,0 +1,140 @@
+{
+ "video": "V100",
+ "titre": "Je n'ai plus envie",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "serie": "On ose en parler",
+ "mots": "adultes",
+ "legende": "« En ce moment, je n'ai plus envie d'ouvrir le Coran. J'ai honte de le dire. » Si c'est vous, trois lignes suffisent ce soir.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l5",
+   "pieces": [
+    {
+     "i": "battery-low",
+     "x": 540,
+     "k": 1.3,
+     "q": "l5:cœur"
+    }
+   ]
+  },
+  {
+   "type": "nombre",
+   "de": "l8",
+   "a": "l9",
+   "etapes": [
+    {
+     "v": 3,
+     "l": "lignes, ce soir",
+     "q": "l8:Trois"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l10",
+   "source": "constance",
+   "q": "l10:actes"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Je vais te dire une chose. En ce moment, je n'ai plus envie.",
+   "en": "I'm going to tell you something. Right now, I don't feel like it any more.",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Envie de quoi ?",
+   "en": "Feel like what?",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "D'ouvrir le Coran. J'ai honte de le dire.",
+   "en": "Opening the Quran. I'm ashamed to say it.",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Toi ?",
+   "en": "You?",
+   "s": "surpris",
+   "apres": 0.4
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Moi. Je récite, et mon cœur est ailleurs. Je me dis : demain. Et demain, je me dis : demain.",
+   "en": "Me. I recite, and my heart is elsewhere. I tell myself: tomorrow. And tomorrow, I tell myself: tomorrow.",
+   "s": "touche"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Avant, tu lisais combien ?",
+   "en": "How much did you use to read?",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Beaucoup.",
+   "en": "A lot.",
+   "s": "gene"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Alors, lis peu. Trois lignes. Ce soir, au téléphone, avec moi.",
+   "en": "Then read a little. Three lines. Tonight, on the phone, with me.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Trois lignes ? C'est rien !",
+   "en": "Three lines? That's nothing!",
+   "s": "amuse"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Le Prophète ﷺ a dit : les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.",
+   "dit": "Le Prophète, paix et salut sur lui, a dit : les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.",
+   "en": "The Prophet ﷺ said: the deeds most loved by Allah are the most consistent, even if they are few.",
+   "s": "grave"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "… À quelle heure, ce soir ?",
+   "en": "… What time, tonight?",
+   "s": "touche"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Si c'est vous, en ce moment : trois lignes. Et quelqu'un au bout du fil.",
+   "en": "If this is you right now: three lines. And someone on the other end of the line.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l13",
+   "qui": "b",
+   "texte": "On est là aussi pour ça : rewayahacademy.com.",
+   "dit": "On est là aussi pour ça : Rewayah academy point com.",
+   "en": "We're here for that too: rewayahacademy.com",
+   "v": true,
+   "s": "tendre"
+  }
+ ]
+}

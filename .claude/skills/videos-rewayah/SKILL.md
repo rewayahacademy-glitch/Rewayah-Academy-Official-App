@@ -19,9 +19,15 @@ sous-titres, fin, contrôle. Le code est dans le dépôt `rewayah-academy-offici
 | 22/12/2026 | « les effets sonores liés aux transitions sont trop forts » : baissés dans `moteur2.tsx` (`niveau`). Ne pas les remonter. |
 | 22/12/2026 | « Toujours pense à donner de la valeur, et pour les pubs à s'inscrire traite les douleurs, les inquiétudes, les problèmes ». |
 | 22/12/2026 | Les inscriptions 2027 sont celles de la **troisième promotion** ; WhatsApp officiel : **+44 20 4620 6465** (écran de fin). |
+| 22/12/2026 (après-midi) | Les 78 premières vidéos sont **confirmées** : « Ça ne veut pas dire que tu dois changer les vidéos. » « Les voix sont bien, sont bonnes. » |
+| 22/12/2026 | « Exploiter » les deux personnages **à fond** : petits scénarios, on les suit d'un épisode à l'autre, humour, « il faut oser parfois toucher des sujets ». Leur fiche et les séries : `docs/current/marque/masterplan-videos/SAISON-1-BILAL-ET-KHADIJA.md` (à lire avant d'écrire). |
+| 22/12/2026 | « À exploiter » sur une vidéo = il est d'accord **et** il en veut plusieurs autres, qui font le tour du sujet. |
+| 22/12/2026 | **Publier : deux par jour, matin et soir, sur ses pages TikTok et Facebook**, avec les quotas gratuits ; « l'heure doit être le soir en Guinée » (section 10). |
+| 22/12/2026 | « L'académie n'est pas que pour les débutants, c'est pour tout le monde, même ceux qui cherchent des ijaza dans plusieurs rewayat. » |
+| 22/12/2026 | Illustrer davantage, « comme le chien et le cœur » : petites illustrations (`i`, section 7). |
 | 19/12/2026 | Les références se lisent pour leur leçon, « on ne va pas tout prendre à la lettre » ; la porte est un décor, pas un personnage. |
 
-**Rien n'est publié sans l'accord du directeur.** Fabriquer n'est pas publier.
+**Une vidéo nouvelle n'est publiée qu'après son « Je garde » sur la page** (section 9). Les 78 premières l'ont.
 
 ## 2. Fabriquer, en quatre commandes
 
@@ -98,14 +104,18 @@ langues : poular, malinké, français, anglais, portugais et d'autres ; classes 
 
 ## 4. La religion : aucune erreur permise
 
-- Une parole du Coran, du Prophète ﷺ ou d'un savant ne vient **que** de la banque `studio/src/pubs/serie2/sources.json` (recopiée des
-  articles publiés par le directeur, jamais retapée). Ajouter une parole : dans `serie-voix/sources_liste.py`, depuis un article relu.
+- Une parole du Coran, du Prophète ﷺ ou d'un savant ne vient **que** de la banque `studio/src/pubs/serie2/sources.json`, jamais retapée. Pour en
+  ajouter une : `serie-voix/sources_liste.py` (depuis un article relu), ou `serie-voix/paroles_verifiees.json` (texte copié du recueil, numéro vérifié
+  sur sunnah.com, adresse et date notées), puis `python3 sources.py`. Prendre la version que les gens connaissent (le directeur, sur le musc : « Je ne
+  connais pas cette version »). Une parole neuve s'annonce dans `AVANT` pour qu'il la relise.
   La voix dit la traduction de l'article, mot pour mot ou raccourcie sans rien changer au sens.
 - La voix ne prononce jamais l'arabe coranique. `ﷺ` s'écrit après « le Prophète » ; la voix dit « paix et salut sur lui » tout seule.
 - **Aucune figure, aucune silhouette, aucune arche ne représente le Prophète ﷺ, un ange ou un compagnon.**
 - **Une particularité du Prophète ﷺ ne sert jamais d'argument pour excuser ou rassurer quelqu'un** (« lui non plus ne savait pas lire ») : chez
   lui c'était un signe, pas un manque ; des savants l'ont réprouvé. On prend le verset, pas la comparaison (vidéo 12, réécrite le 22/12/2026).
   On peut dire ce qu'il a fait et enseigné (« il a allégé la prière »), avec un mot respectueux : « a enseigné », jamais « la recette ».
+- Une parole d'Allah ne se met jamais dans une arche ni à côté d'une oreille, d'un œil ou d'une main dessinés : des cartes ou du texte.
+- Un compagnon nommé : « qu'Allah l'agrée ».
 - Pendant une parole : visages `grave` ou `touche`, jamais de rire ni de clin d'œil.
 - Femmes voilées ; un homme et une femme ne se touchent jamais ; aucun Coran par terre ; ni musique, ni chant, ni cloche.
 
@@ -160,6 +170,10 @@ elle redevient monotone. Voix approuvées, déjà réglées par défaut : Khadij
 | `telephone` | une notification, **avec les mots exacts de l'application** | `notes[{t, s, q}]` |
 | `chaine`, `silence`, `route`, `nage`, `pierres` | la transmission, trois secondes sans parole, la voiture, le nageur, la tour qui tombe | voir `v66`, `v65`, `v53`, `v29` |
 
+**Les petites illustrations** (`icones.ts`, 57 : cœur, chien, soleil, épée, aigle, figue, argile, lit, bus, casserole, horloge…) se mettent avec `"i": "sun"` dans un côté
+de `duel` (au-dessus du mot arabe), une carte de `liste`, ou une pièce de `scene` (`{"i": "bed", "x": 540, "k": 1.2, "c": "lilas"}`). **Le nom d'une série** : `"serie": "La
+page de maman · 2"` en haut du fichier.
+
 Jamais deux images du même type de suite. Quatre ou cinq phrases en image par vidéo suffisent : entre elles, on regarde les visages.
 Une nouvelle image s'ajoute dans `images.tsx` : aplats, arches, couleurs de `jetons.ts`, un mouvement par mot, un son court.
 
@@ -184,6 +198,20 @@ télécharge la vidéo.
   (`files` : `apercus/` et `polices/` ; 64 Mo au plus par envoi, donc en deux ou trois fois).
 - **Lire ses choix** : outil ArtifactData, collection `avis` (un document par vidéo : `choix` vaut `garder` ou `revoir`, `note`). C'est la
   première chose à faire en ouvrant une session sur les vidéos : ce qui est « à revoir » passe avant toute nouvelle vidéo.
-- « Je garde » n'est pas « publie » : on ne programme rien sans qu'il le demande.
+- « Je garde » sur une vidéo = elle peut entrer au calendrier (section 10).
 - Lui écrire en phrases simples, jamais un nom de fichier ni un mot technique ; ce qui est faux ou non prouvé en premier. Puis tenir à
   jour `docs/current/marque/masterplan-videos/` (`POUR-LE-DIRECTEUR.md`, `PASSATION-2026-12-22.md`).
+
+## 10. Publier (accord du directeur, 22/12/2026)
+
+- **Quand** : 9 h et 18 h 30, heure de la Guinée (10 h et 19 h 30 en France). Le matin une vidéo utile, le soir une vidéo d'inscription ; le feuilleton dans
+  l'ordre, un jour sur deux.
+- **Le texte** : l'accroche écrite à la main, puis la fin mise par `publication/legendes.py` (la phrase que les gens cherchent, cinq mots-dièse au plus).
+  Des mots français : un mot anglais ou un nom de ville amène un public qui ne nous comprend pas.
+- **Préparer** : `python3 publication/preparer.py v69 2026-12-23T09:00` rend l'objet à donner à Metricool (`createScheduledPost`, blogId 7521895). L'adresse
+  de la vidéo dure une heure ; Metricool garde aussitôt sa copie. Ensuite `python3 publication/calendrier.py ajoute …`, et `calendrier.py` dit la suite.
+- **Les quotas gratuits** (relevés le 22/12/2026) : Metricool, 20 publications par mois, une par réseau, remises à zéro le 1er ; Buffer, 10 en attente par
+  réseau, qu'on recharge autant qu'on veut, trois réseaux. Buffer porte le quotidien dès que le directeur l'a reconnecté (envoi de fichiers autorisé).
+- **Toujours** : voix de synthèse déclarée (`isAigc`), « contenu promotionnel » déclaré pour une vidéo d'inscription, jamais une vidéo de `ATTEND`.
+- **Les chiffres du 22/12/2026** : TikTok 31 abonnés, 170 à 450 vues par vidéo ; Facebook 1 798 abonnés, dont 61 % en Guinée, 5 % aux États-Unis, 4 % en France,
+  240 à 380 vues, 3 à 10 secondes regardées en moyenne. À comparer dans un mois.

@@ -1,134 +1,137 @@
 {
  "video": "V07",
  "titre": "Sept versets",
- "forme": "seul",
- "lignes": [
-  {
-   "id": "g1",
-   "qui": "k",
-   "texte": "Un jour, vos œuvres s'arrêteront. Sauf trois.",
-   "en": "One day, everything you do will stop. Except three things.",
-   "s": "tendre"
-  },
-  {
-   "id": "g2",
-   "qui": "k",
-   "texte": "Le Prophète ﷺ les a nommées : un don qui dure, un savoir utile, un enfant pieux qui prie pour vous.",
-   "dit": "Le Prophète, paix et salut sur lui, les a nommées : un don qui dure, un savoir utile, un enfant pieux qui prie pour vous.",
-   "en": "The Prophet ﷺ named them: a gift that keeps giving, knowledge that helps others, and a good child who prays for you.",
-   "s": "grave"
-  },
-  {
-   "id": "g3",
-   "qui": "k",
-   "texte": "Vous apprenez la Fatiha à votre enfant. Sept versets.",
-   "en": "You teach your child Al-Fatiha. Seven verses.",
-   "s": "tendre"
-  },
-  {
-   "id": "g4",
-   "qui": "k",
-   "texte": "Quand il priera, il les dira au moins dix-sept fois par jour.",
-   "en": "Once he prays, he'll say them at least seventeen times a day.",
-   "s": "tendre"
-  },
-  {
-   "id": "g5",
-   "qui": "k",
-   "texte": "Plus de six mille fois par an. Toute sa vie.",
-   "en": "More than six thousand times a year. All his life.",
-   "s": "touche"
-  },
-  {
-   "id": "g6",
-   "qui": "k",
-   "texte": "Et le Prophète ﷺ a dit : celui qui indique un bien a la même récompense que celui qui l'accomplit.",
-   "dit": "Et le Prophète, paix et salut sur lui, a dit : celui qui indique un bien a la même récompense que celui qui l'accomplit.",
-   "en": "And the Prophet ﷺ said: whoever guides someone to good gets the same reward as the one who does it.",
-   "s": "grave"
-  },
-  {
-   "id": "g7",
-   "qui": "k",
-   "texte": "Le plus bel héritage tient en sept versets.",
-   "en": "The best thing you can leave behind fits in seven verses.",
-   "s": "tendre"
-  },
-  {
-   "id": "g8",
-   "qui": "k",
-   "texte": "Ce soir, apprenez-lui le premier.",
-   "en": "Tonight, teach him the first one.",
-   "s": "invite"
-  },
-  {
-   "id": "g9",
-   "qui": "k",
-   "texte": "Envoyez cette vidéo à un parent que vous aimez.",
-   "en": "Send this to a parent you love.",
-   "s": "sourire",
-   "v": true
-  },
-  {
-   "id": "g10",
-   "qui": "k",
-   "texte": "Et si vous voulez de l'aide : rewayahacademy.com.",
-   "dit": "Et si vous voulez de l'aide : Rewayah academy point com.",
-   "en": "And if you'd like some help: rewayahacademy.com",
-   "s": "sourire",
-   "v": true,
-   "g": "coeur"
-  }
- ],
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "mots": "parents",
+ "legende": "Vos œuvres s'arrêteront un jour. Sauf trois. Et l'une d'elles tient en sept versets.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #parentsmusulmans #educationislamique #rappelislam #islam",
  "images": [
   {
    "type": "citation",
-   "de": "g2",
+   "de": "l3",
    "source": "oeuvres",
-   "q": "g2:don"
+   "q": "l3:don"
   },
   {
    "type": "nombre",
-   "de": "g3",
-   "a": "g5",
+   "de": "l5",
+   "a": "l7",
    "titre": "La Fatiha de votre enfant",
    "etapes": [
     {
      "v": 7,
      "l": "versets",
-     "q": "g3:Sept"
+     "q": "l5:Sept"
     },
     {
      "v": 17,
      "l": "fois par jour, au moins",
-     "q": "g4:dix-sept"
-    },
-    {
-     "v": 6000,
-     "l": "fois par an, et plus",
-     "q": "g5:six"
+     "q": "l7:dix-sept"
     }
    ]
   },
   {
    "type": "citation",
-   "de": "g6",
+   "de": "l9",
    "source": "indique",
-   "q": "g6:celui"
-  },
-  {
-   "type": "scene",
-   "de": "g8",
-   "titre": "Ce soir, le premier",
-   "pieces": [
-    {
-     "f": "un-a-un",
-     "x": 540,
-     "k": 1.15
-    }
-   ]
+   "q": "l9:celui"
   }
  ],
- "famille": "valeur",
- "legende": "Vos œuvres s'arrêteront un jour. Sauf trois. Et l'une d'elles tient en sept versets.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #parentsmusulmans #educationislamique #rappelislam #islam"
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Un jour, vos œuvres s'arrêteront. Sauf trois.",
+   "en": "One day, everything you do will stop. Except three things.",
+   "v": true,
+   "s": "tendre",
+   "apres": 0.5
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Lesquelles ?",
+   "en": "Which ones?",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Le Prophète ﷺ les a nommées. Un don qui dure. Un savoir utile. Un enfant pieux, qui prie pour vous.",
+   "dit": "Le Prophète, paix et salut sur lui, les a nommées. Un don qui dure. Un savoir utile. Un enfant pieux, qui prie pour vous.",
+   "en": "The Prophet ﷺ named them. A gift that keeps giving. Knowledge that helps others. A good child, who prays for you.",
+   "s": "grave",
+   "apres": 0.5
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et moi, qu'est-ce que je peux laisser ?",
+   "en": "And me, what can I leave behind?",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Tu connais la Fatiha ? Sept versets. Apprends-la à ton enfant.",
+   "en": "Do you know Al-Fatiha? Seven verses. Teach it to your child.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "C'est tout ?",
+   "en": "Is that all?",
+   "s": "surpris"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Il la dira au moins dix-sept fois par jour. Toute sa vie.",
+   "en": "He'll say it at least seventeen times a day. All his life.",
+   "s": "touche",
+   "apres": 0.4
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Et à chaque fois…",
+   "en": "And every time…",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Le Prophète ﷺ a dit : celui qui indique un bien a la même récompense que celui qui l'accomplit.",
+   "dit": "Le Prophète, paix et salut sur lui, a dit : celui qui indique un bien a la même récompense que celui qui l'accomplit.",
+   "en": "The Prophet ﷺ said: whoever guides someone to good gets the same reward as the one who does it.",
+   "s": "grave",
+   "apres": 0.6
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Alors je commence ce soir. Un seul verset.",
+   "en": "Then I'm starting tonight. Just one verse.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Envoyez cette vidéo à un parent que vous aimez.",
+   "en": "Send this to a parent you love.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et si vous voulez de l'aide, on est là : rewayahacademy.com.",
+   "dit": "Et si vous voulez de l'aide, on est là : Rewayah academy point com.",
+   "en": "And if you'd like some help, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
 }

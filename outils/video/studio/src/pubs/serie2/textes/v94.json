@@ -1,0 +1,147 @@
+{
+ "video": "V94",
+ "titre": "Pour les vivants",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "serie": "On ose en parler",
+ "mots": "adultes",
+ "legende": "On le sort de l'armoire quand quelqu'un meurt. Et si, ce soir, on l'ouvrait pour les vivants ? Une ligne.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l2",
+   "pieces": [
+    {
+     "f": "livres-pile",
+     "x": 540,
+     "k": 1.2,
+     "q": "l2:livres"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l4",
+   "pieces": [
+    {
+     "f": "pupitre-livre-ferme",
+     "x": 540,
+     "k": 1.15,
+     "q": "l4:lendemain"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l5",
+   "a": "l7",
+   "source": "vivant",
+   "q": "l5:celui"
+  },
+  {
+   "type": "scene",
+   "de": "l11",
+   "pieces": [
+    {
+     "f": "pupitre-livre-ouvert",
+     "x": 540,
+     "k": 1.2,
+     "q": "l11:sortez",
+     "jeu": "saute"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Chez beaucoup de familles, on ouvre le Coran quand quelqu'un meurt.",
+   "en": "In many families, we open the Quran when someone dies.",
+   "s": "grave"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "On sort les beaux livres de l'armoire. On se les partage.",
+   "en": "We take the beautiful books out of the cupboard. We share them out.",
+   "s": "touche"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Et le lendemain ?",
+   "en": "And the next day?",
+   "s": "invite"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Le lendemain… on les range. Jusqu'au prochain.",
+   "en": "The next day… we put them away. Until the next one.",
+   "s": "gene",
+   "apres": 0.4
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Allah dit que ce Coran avertit « celui qui est vivant ».",
+   "dit": "Allah dit que ce Coran avertit celui qui est vivant.",
+   "en": "Allah says this Quran warns \"whoever is alive\".",
+   "s": "grave"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Celui qui est vivant…",
+   "en": "Whoever is alive…",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Toi. Moi. Ce soir.",
+   "en": "You. Me. Tonight.",
+   "s": "touche"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "La dernière fois, personne n'osait lire à voix haute. On se passait le tour.",
+   "en": "Last time, nobody dared to read aloud. We kept passing our turn.",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Parce que personne n'avait appris.",
+   "en": "Because nobody had learned.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Alors, on n'attend pas le prochain enterrement.",
+   "en": "So let's not wait for the next funeral.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Ce soir, sortez-le de l'armoire. Une ligne. Pour les vivants.",
+   "en": "Tonight, take it out of the cupboard. One line. For the living.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Et si personne ne sait lire, chez vous, on est là : rewayahacademy.com.",
+   "dit": "Et si personne ne sait lire, chez vous, on est là : Rewayah academy point com.",
+   "en": "And if nobody can read it in your home, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "tendre"
+  }
+ ]
+}

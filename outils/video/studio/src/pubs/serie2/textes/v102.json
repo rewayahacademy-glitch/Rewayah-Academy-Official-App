@@ -1,0 +1,136 @@
+{
+ "video": "V102",
+ "titre": "Ne regardez pas cette vidéo",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "mots": "adultes",
+ "legende": "Ne regardez pas cette vidéo. Posez le téléphone, récitez cinq minutes, et revenez. On ne bouge pas.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "duel",
+   "de": "l3",
+   "a": "l4",
+   "g": {
+    "i": "device-mobile",
+    "t": "Cette vidéo",
+    "s": "une demi-minute",
+    "q": "l3:demi"
+   },
+   "d": {
+    "i": "book-open-text",
+    "t": "La Fatiha",
+    "s": "une demi-minute",
+    "q": "l3:Fatiha"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l3:Lentement"
+   }
+  },
+  {
+   "type": "nombre",
+   "de": "l7",
+   "a": "l8",
+   "etapes": [
+    {
+     "v": 5,
+     "l": "minutes, et vous revenez",
+     "q": "l7:Cinq"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Ne regardez pas cette vidéo.",
+   "en": "Don't watch this video.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Khadija ! On vient de la commencer !",
+   "en": "Khadija! We've only just started it!",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Elle dure une demi-minute. En une demi-minute, on récite la Fatiha. Lentement.",
+   "en": "It lasts half a minute. In half a minute, you can recite Al-Fatiha. Slowly.",
+   "s": "sourire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "C'est vrai…",
+   "en": "That's true…",
+   "s": "reflexion"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Et après celle-ci, vous allez en regarder une autre. Et encore une.",
+   "en": "And after this one, you'll watch another. And another.",
+   "v": true,
+   "s": "amuse"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Arrête, ils vont tous partir !",
+   "en": "Stop, they'll all leave!",
+   "s": "gene"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Mais qu'ils partent ! Cinq minutes. Et qu'ils reviennent.",
+   "en": "Let them leave! Five minutes. And then come back.",
+   "s": "rire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "On va perdre tout le monde…",
+   "en": "We'll lose everyone…",
+   "s": "gene"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "On les perd cinq minutes. C'est bien pour ça qu'on est là, non ?",
+   "en": "We lose them for five minutes. That's why we're here, isn't it?",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Elle a raison. Et c'est agaçant.",
+   "en": "She's right. And it's annoying.",
+   "v": true,
+   "s": "amuse"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Posez le téléphone. Récitez. On ne bouge pas.",
+   "en": "Put the phone down. Recite. We're not going anywhere.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Promis, on sera encore là : rewayahacademy.com.",
+   "dit": "Promis, on sera encore là : Rewayah academy point com.",
+   "en": "Promise, we'll still be here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

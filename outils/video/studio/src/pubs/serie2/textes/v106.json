@@ -1,0 +1,156 @@
+{
+ "video": "V106",
+ "titre": "Elle m'a soufflé le verset",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commentaire",
+ "serie": "Pour aller plus loin · 3",
+ "mots": "adultes",
+ "legende": "En pleine prière, plus rien. Et c'est ma fille qui m'a soufflé le verset. Vous aviez appris une sourate, et elle est partie ? Laquelle ?\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l5",
+   "a": "l6",
+   "lignes": [
+    {
+     "t": "Elle m'a soufflé",
+     "q": "l5:soufflé"
+    },
+    {
+     "t": "le verset",
+     "q": "l5:verset",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l7",
+   "source": "chameaux",
+   "q": "l7:Coran"
+  },
+  {
+   "type": "semaine",
+   "de": "l9",
+   "a": "l10",
+   "titre": "Un peu chaque jour",
+   "jours": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "q": [
+    "l9:tout",
+    "l9:monde",
+    "l9:celui",
+    "l9:attache",
+    "l9:peu",
+    "l9:chaque",
+    "l9:jour"
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Je connaissais une sourate par cœur. Et hier, en pleine prière… plus rien.",
+   "en": "I knew a surah by heart. And yesterday, in the middle of prayer… nothing.",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Devant du monde ?",
+   "en": "In front of people?",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Devant ma fille. C'est pire !",
+   "en": "In front of my daughter. That's worse!",
+   "s": "gene"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Et elle a fait quoi ?",
+   "en": "And what did she do?",
+   "s": "amuse"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Elle m'a soufflé le verset.",
+   "en": "She whispered the verse to me.",
+   "s": "rire",
+   "apres": 0.3
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Oh, la petite…",
+   "en": "Oh, the little one…",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Le Prophète ﷺ nous a prévenus : le Coran s'échappe plus vite que des chameaux de leurs liens.",
+   "dit": "Le Prophète, paix et salut sur lui, nous a prévenus : le Coran s'échappe plus vite que des chameaux de leurs liens.",
+   "en": "The Prophet ﷺ warned us: the Quran slips away faster than camels from their ropes.",
+   "s": "grave"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Donc, ce n'est pas que toi.",
+   "en": "So it's not just you.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "C'est tout le monde. Sauf celui qui l'attache, un peu chaque jour.",
+   "en": "It's everyone. Except the one who ties it down, a little every day.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Et toi, tu l'attaches comment ?",
+   "en": "And how do you tie it down?",
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Une page, le matin. Et c'est ma fille qui vérifie !",
+   "en": "One page, every morning. And my daughter checks!",
+   "s": "rire"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Vous l'aviez appris, et c'est parti ? Dites-nous quelle sourate. Ça revient.",
+   "en": "You learned it, and it's gone? Tell us which surah. It comes back.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l13",
+   "qui": "b",
+   "texte": "On révise avec vous : rewayahacademy.com.",
+   "dit": "On révise avec vous : Rewayah academy point com.",
+   "en": "We'll revise with you: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

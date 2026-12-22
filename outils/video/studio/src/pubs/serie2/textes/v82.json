@@ -1,0 +1,152 @@
+{
+ "video": "V82",
+ "titre": "Moi non plus",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "serie": "La page de maman · 4",
+ "mots": "parents",
+ "legende": "Trois mots, à la porte du salon. Et un secret de quatorze ans. À envoyer à un parent d'adolescent. Épisode 4.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #parentsmusulmans #educationislamique #rappelislam #islam",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l2",
+   "pieces": [
+    {
+     "f": "mere-ecoute",
+     "x": 370,
+     "k": 0.95,
+     "q": "l2:Maman"
+    },
+    {
+     "f": "porte-entrouverte",
+     "x": 800,
+     "k": 0.8,
+     "q": "l2:porte"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l6",
+   "a": "l7",
+   "lignes": [
+    {
+     "t": "Moi non plus",
+     "q": "l6:Moi",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l10",
+   "pieces": [
+    {
+     "f": "parent-enfant-chemin",
+     "x": 300,
+     "k": 0.7
+    },
+    {
+     "f": "pupitre-livre-ouvert",
+     "x": 690,
+     "k": 1.0,
+     "q": "l10:livre",
+     "jeu": "glisse"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Un adolescent peut cacher une chose pendant des années. Et l'avouer en trois mots.",
+   "en": "A teenager can hide something for years. And admit it in three words.",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "C'était samedi. Maman apprenait avec la petite. Et mon fils regardait, debout, à la porte.",
+   "en": "It was Saturday. Mum was learning with the little one. And my son was watching, standing at the door.",
+   "s": "touche"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Yahya ? Avec son casque ?",
+   "en": "Yahya? With his headphones on?",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Sans son casque ! J'aurais dû comprendre.",
+   "en": "Without his headphones! I should have understood.",
+   "s": "amuse"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Il s'est moqué d'elle ?",
+   "en": "Did he laugh at her?",
+   "s": "gene"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Il s'est assis. Et il a dit à sa grand-mère : « Moi non plus. »",
+   "dit": "Il s'est assis. Et il a dit à sa grand-mère : Moi non plus.",
+   "en": "He sat down. And he said to his grandmother: \"Me neither.\"",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Moi non plus… quoi ?",
+   "en": "Me neither… what?",
+   "s": "reflexion"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "« Moi non plus, je ne sais pas lire. »",
+   "dit": "Moi non plus, je ne sais pas lire.",
+   "en": "\"I can't read either.\"",
+   "s": "touche",
+   "apres": 0.6
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Quatorze ans. Et personne ne le savait.",
+   "en": "Fourteen years old. And nobody knew.",
+   "s": "touche"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Elle n'a rien dit. Elle a poussé le livre, entre eux deux.",
+   "en": "She said nothing. She just slid the book between the two of them.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Avant un professeur, il faut parfois quelqu'un qui dise : moi non plus.",
+   "en": "Before a teacher, sometimes you need someone who says: me neither.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "La suite au prochain épisode : rewayahacademy.com.",
+   "dit": "La suite au prochain épisode : Rewayah academy point com.",
+   "en": "More in the next episode: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

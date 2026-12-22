@@ -10,7 +10,7 @@ S = {
     "douceur": H("2594", "Muslim 2594", 0, 8), "ouf": H("6038", "Al-Boukhari 6038 · Muslim 2309"), "pleurs": H("707", "Al-Boukhari 707 · Muslim 470"),
     "petits": H("1920", "At-Tirmidhi 1920", 0, 6), "constance": H("783 b", "Al-Boukhari 6464 · Muslim 783"), "facilitez": H("n° 69", "Al-Boukhari 69"),
     "jibril": V("v06", "Al-Boukhari 6"), "bouche": H("5000", "Al-Boukhari 5000"), "quatre": H("4999", "Al-Boukhari 4999"),
-    "cercle": H("2699 a", "Muslim 2699", 13), "musc": H("2101", "Al-Boukhari 2101"), "ami": H("4833", "Abou Daoud 4833"),
+    "cercle": H("2699 a", "Muslim 2699", 13), "ami": H("4833", "Abou Daoud 4833"),
     "ghazali": V("v04", "Al-Ghazâlî, Ihyâ', tome 3, p. 73"), "ages": V("v01a", "Al-Boukhari, Livre du savoir, 15"),
     "oeuvres": V("v07a", "Muslim 1631"), "indique": V("v07b", "Muslim 1893"),
 }

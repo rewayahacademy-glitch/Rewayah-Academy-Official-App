@@ -1,0 +1,145 @@
+{
+ "video": "V91",
+ "titre": "Dix fois par jour",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "serie": "Trente secondes, un mot · 2",
+ "mots": "lettres",
+ "legende": "Vous le dites dix fois par jour. Savez-vous le lire ? Trente secondes, et c'est fait. Enregistrez pour vous entraîner.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelarabe #apprendrelecoran #rappelislam #musulman",
+ "images": [
+  {
+   "type": "lettre",
+   "de": "l3",
+   "a": "l10",
+   "etapes": [
+    {
+     "ar": "س",
+     "l": "s",
+     "n": "Trois petites dents, une courbe",
+     "q": "l3:trois"
+    },
+    {
+     "ar": "ل",
+     "l": "l",
+     "n": "Une canne à l'envers",
+     "q": "l5:canne"
+    },
+    {
+     "ar": "ا",
+     "l": "aa",
+     "n": "Le grand trait allonge",
+     "q": "l6:grand"
+    },
+    {
+     "ar": "م",
+     "l": "m",
+     "n": "Une petite boucle",
+     "q": "l7:boucle"
+    },
+    {
+     "ar": "سَلَام",
+     "l": "salam",
+     "n": "Elles se donnent la main",
+     "q": "l8:Salam"
+    },
+    {
+     "ar": "سَلَام",
+     "l": "la paix",
+     "q": "l10:paix"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Ce mot, vous le dites dix fois par jour. Dans trente secondes, vous allez le lire.",
+   "en": "You say this word ten times a day. In thirty seconds, you'll be able to read it.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Dix fois par jour ? C'est quoi ?",
+   "en": "Ten times a day? What is it?",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "D'abord, trois petites dents, et une courbe. C'est un s.",
+   "en": "First, three little teeth, and a curve. That's an s.",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "On dirait un sourire !",
+   "en": "It looks like a smile!",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Ensuite, une canne à l'envers : c'est un l.",
+   "en": "Next, an upside-down cane: that's an l.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Après, le grand trait qui allonge. Celui-là, je le connais !",
+   "en": "Then, the tall line that stretches the sound. I know that one!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Et pour finir, une petite boucle : un m.",
+   "en": "And to finish, a little loop: an m.",
+   "s": "sourire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "S… l… Salam !",
+   "en": "S… l… Salam!",
+   "s": "rire"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Et sur toi la paix, ma sœur !",
+   "en": "And peace be upon you, my sister!",
+   "s": "rire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "J'ai lu « la paix ». Toute seule !",
+   "dit": "J'ai lu la paix. Toute seule !",
+   "en": "I read \"peace\". All by myself!",
+   "s": "touche"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Enregistrez, et montrez-la à celui qui dit : l'arabe, c'est trop dur.",
+   "en": "Save it, and show it to anyone who says Arabic is too hard.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Et pour les autres mots, on est là : rewayahacademy.com.",
+   "dit": "Et pour les autres mots, on est là : Rewayah academy point com.",
+   "en": "And for all the other words, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

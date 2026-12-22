@@ -1,0 +1,135 @@
+{
+ "video": "V86",
+ "titre": "Dis, ou mange ?",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "serie": "Une lettre, deux mondes · 2",
+ "mots": "lettres",
+ "legende": "Dis, ou mange ? Une seule lettre les sépare, dans la sourate que tout le monde connaît. À envoyer à quelqu'un qui la récite tous les jours.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelarabe #apprendrelecoran #rappelislam #musulman",
+ "images": [
+  {
+   "type": "duel",
+   "de": "l5",
+   "a": "l6",
+   "g": {
+    "i": "chat-circle-dots",
+    "ar": "قُلْ",
+    "t": "dis",
+    "q": "l5:dis"
+   },
+   "d": {
+    "i": "fork-knife",
+    "ar": "كُلْ",
+    "t": "mange",
+    "q": "l5:mange"
+   }
+  },
+  {
+   "type": "tete",
+   "de": "l7",
+   "etapes": [
+    {
+     "ar": "ق",
+     "lieu": "luette",
+     "l": "dis : tout au fond",
+     "q": "l7:dis"
+    },
+    {
+     "ar": "ك",
+     "lieu": "palais",
+     "l": "mange : plus en avant",
+     "q": "l7:mange"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Au milieu de votre prière, vous dites peut-être : « mange ».",
+   "dit": "Au milieu de votre prière, vous dites peut-être : mange.",
+   "en": "In the middle of your prayer, you may be saying: \"eat\".",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "« Mange » ? Bilal, qu'est-ce que tu racontes ?",
+   "dit": "Mange ? Bilal, qu'est-ce que tu racontes ?",
+   "en": "\"Eat\"? Bilal, what are you talking about?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "La sourate que tout le monde connaît commence par « Dis ».",
+   "dit": "La sourate que tout le monde connaît commence par Dis.",
+   "en": "The surah everyone knows starts with \"Say\".",
+   "s": "sourire"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Oui ! « Dis : Il est Allah, Unique. »",
+   "dit": "Oui ! Dis : Il est Allah, Unique.",
+   "en": "Yes! \"Say: He is Allah, the One.\"",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Regarde ces deux mots. À gauche, « dis ». À droite, « mange ».",
+   "dit": "Regarde ces deux mots. À gauche, dis. À droite, mange.",
+   "en": "Look at these two words. On the left, \"say\". On the right, \"eat\".",
+   "s": "sourire"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "Une seule lettre… Aïe. Et moi, je dis laquelle ?",
+   "en": "Just one letter… Ouch. And which one do I say?",
+   "s": "gene"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Pour « dis », c'est tout le fond de la langue qui monte. Pour « mange », elle touche plus en avant.",
+   "dit": "Pour dis, c'est tout le fond de la langue qui monte. Pour mange, elle touche plus en avant.",
+   "en": "For \"say\", the very back of the tongue goes up. For \"eat\", it touches further forward.",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "D'accord. Je récite, et toi, tu m'écoutes ?",
+   "en": "Okay. I'll recite, and you listen to me?",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "C'est à ça que sert un grand frère !",
+   "en": "That's what big brothers are for!",
+   "s": "amuse"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Envoyez cette vidéo à quelqu'un qui récite cette sourate tous les jours.",
+   "en": "Send this to someone who recites that surah every day.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Et si vous n'avez pas de grand frère, on est là : rewayahacademy.com.",
+   "dit": "Et si vous n'avez pas de grand frère, on est là : Rewayah academy point com.",
+   "en": "And if you don't have a big brother, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

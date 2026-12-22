@@ -1,0 +1,142 @@
+{
+ "video": "V104",
+ "titre": "Il ouvre un œil",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commentaire",
+ "serie": "Pour aller plus loin · 1",
+ "mots": "tajwid",
+ "legende": "C'est quoi, une ijaza ? Un homme ferme les yeux, et vous écoute, du premier mot du Coran jusqu'au dernier. Vous en visez une ? Dites-nous dans quelle lecture.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #tajwid #fatiha #rappelislam #musulman",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l4",
+   "pieces": [
+    {
+     "f": "un-a-un",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l6",
+   "a": "l7",
+   "lignes": [
+    {
+     "t": "Il ouvre",
+     "q": "l6:ouvre"
+    },
+    {
+     "t": "un œil",
+     "q": "l6:œil",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "chaine",
+   "de": "l10",
+   "q": [
+    "l10:maillon",
+    "l10:Lui",
+    "l10:reçu",
+    "l10:quelqu'un",
+    "l10:quelqu'un:1"
+   ],
+   "qVous": "l10:jusqu'au"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Bilal, tu disparais tous les soirs. Avoue. Tu fais quoi ?",
+   "en": "Bilal, you disappear every evening. Confess. What are you up to?",
+   "s": "amuse"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Je récite. Devant un homme qui ferme les yeux.",
+   "en": "I recite. In front of a man who closes his eyes.",
+   "s": "sourire"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Il dort ?!",
+   "en": "He's asleep?!",
+   "s": "surpris"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Il écoute ! Du premier mot du Coran jusqu'au dernier.",
+   "en": "He's listening! From the first word of the Quran to the last.",
+   "s": "rire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Tout ? Et si tu fais une erreur ?",
+   "en": "All of it? And if you make a mistake?",
+   "s": "invite"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Il ouvre un œil.",
+   "en": "He opens one eye.",
+   "s": "gene",
+   "apres": 0.4
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "C'est terrifiant !",
+   "en": "That's terrifying!",
+   "s": "rire"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Et à la fin, s'il est satisfait, il t'autorise à transmettre à ton tour. C'est ça, une ijaza.",
+   "en": "And at the end, if he's satisfied, he authorises you to pass it on. That's an ijaza.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Donc ce n'est pas un diplôme.",
+   "en": "So it's not a diploma.",
+   "s": "reflexion"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "C'est un maillon. Lui l'a reçu de quelqu'un, qui l'a reçu de quelqu'un… jusqu'au Prophète ﷺ.",
+   "dit": "C'est un maillon. Lui l'a reçu de quelqu'un, qui l'a reçu de quelqu'un… jusqu'au Prophète, paix et salut sur lui.",
+   "en": "It's a link in a chain. He received it from someone, who received it from someone… back to the Prophet ﷺ.",
+   "s": "touche"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Et vous, vous visez une ijaza ? Dites-nous dans quelle lecture.",
+   "en": "And you, are you aiming for an ijaza? Tell us in which reading.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "L'académie, ce n'est pas que pour les débutants : rewayahacademy.com.",
+   "dit": "L'académie, ce n'est pas que pour les débutants : Rewayah academy point com.",
+   "en": "The academy isn't only for beginners: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "video": "V85",
+ "titre": "Elle a tourné la page",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "s'inscrire",
+ "serie": "La page de maman · 7",
+ "mots": "adultes",
+ "legende": "Onze ans à la même page. Et hier soir, un bruit de papier. Épisode 7. À envoyer à quelqu'un qui croit qu'il est trop tard.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l1",
+   "de0": 11,
+   "etapes": [
+    {
+     "v": 11,
+     "l": "ans, à la même page",
+     "q": "l1:Onze"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l5",
+   "pieces": [
+    {
+     "f": "lectrice",
+     "x": 540,
+     "k": 1.25,
+     "q": "l5:tourné"
+    }
+   ]
+  },
+  {
+   "type": "chemin",
+   "de": "l7",
+   "etapes": [
+    {
+     "t": "Un mot",
+     "q": "l7:ligne"
+    },
+    {
+     "t": "Un arrêt",
+     "q": "l7:doigt"
+    },
+    {
+     "t": "Une ligne",
+     "q": "l7:trois"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l9",
+   "pieces": [
+    {
+     "f": "porte-entrouverte",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Onze ans, à la même page. Et hier soir…",
+   "en": "Eleven years, on the same page. And last night…",
+   "s": "touche"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Quoi ? Dis-moi !",
+   "en": "What? Tell me!",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "J'étais dans la cuisine. J'ai entendu un bruit de papier.",
+   "en": "I was in the kitchen. I heard the sound of paper.",
+   "s": "tendre"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Non…",
+   "en": "No…",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Je suis venue tout doucement. Elle avait tourné la page.",
+   "en": "I came over very quietly. She had turned the page.",
+   "s": "touche",
+   "apres": 0.7
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Elle a lu ?",
+   "en": "She read?",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Une ligne. Avec son doigt. Elle s'est arrêtée trois fois.",
+   "en": "One line. With her finger. She stopped three times.",
+   "s": "touche"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Et toi, qu'est-ce que tu as fait ?",
+   "en": "And what did you do?",
+   "s": "invite"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Rien. Je suis restée derrière la porte. Elle ne m'a pas vue.",
+   "en": "Nothing. I stayed behind the door. She didn't see me.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Tu pleures ?",
+   "en": "Are you crying?",
+   "s": "amuse"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "C'est les oignons. Je t'ai dit que j'étais dans la cuisine !",
+   "en": "It's the onions. I told you I was in the kitchen!",
+   "s": "rire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Une page peut attendre onze ans. Mais on ne la tourne pas tout seul.",
+   "en": "A page can wait eleven years. But nobody turns it alone.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "Il y a une page qui attend, chez vous ? On est là : rewayahacademy.com.",
+   "dit": "Il y a une page qui attend, chez vous ? On est là : Rewayah academy point com.",
+   "en": "Is there a page waiting in your home? We're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

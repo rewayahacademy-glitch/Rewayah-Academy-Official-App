@@ -416,13 +416,15 @@ export const Video2: React.FC<{
   /** Illustrations : première phrase, dernière phrase couverte, dessin. */
   plans?: { de: string; a?: string; plan: Plan }[];
   mention?: (id: string) => string;
+  /** Le nom de la série et le numéro de l'épisode, en haut : « La page de maman · 2 ». */
+  serie?: string;
   /** La fin officielle commence avec la dernière phrase (plus `finApres` secondes). */
   finApres?: number;
   /** Les bruitages propres à la vidéo ; le souffle des mises en place et les bulles sont posés tout seuls. */
   sons?: (m: Moteur) => React.ReactNode;
   /** Vidéo d'inscription : la fin annonce les inscriptions en cours. */
   promo?: boolean;
-}> = ({ m, dossier, jeux, plans = [], mention, finApres = 0, sons, promo }) => {
+}> = ({ m, dossier, jeux, plans = [], mention, serie, finApres = 0, sons, promo }) => {
   const t = useCurrentFrame() / FORMAT.ips;
   const seul = new Set(m.lignes.map((l) => l.qui)).size === 1;
   const derniere = m.IDS[m.IDS.length - 1];
@@ -462,6 +464,11 @@ export const Video2: React.FC<{
       <div style={{ position: "absolute", left: 40, top: 40, width: 64, height: 64, opacity: 1 - glisse(t, finA + 1.1, finA + 1.4) }}>
         <Img src={staticFile("logo/symbole-plein.svg")} style={{ width: 64, height: 63 }} />
       </div>
+      {serie && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 146, display: "flex", justifyContent: "center", opacity: 1 - glisse(t, finA, finA + 0.3) }}>
+          <div style={{ padding: "11px 30px 13px", borderRadius: 999, backgroundColor: THEME.sol, fontFamily: P.titre, fontWeight: 700, fontSize: 30, letterSpacing: -0.3, color: C.blanc }}>{serie}</div>
+        </div>
+      )}
       <div style={{ position: "absolute", left: 0, right: 0, top: 222, textAlign: "center", fontFamily: P.texte, fontWeight: 600, fontSize: 21, color: rgba(C.blanc, 0.84), opacity: 1 - glisse(t, finA, finA + 0.3) }}>
         {(mention?.(id)) ?? (seul ? "Personnage dessiné · voix de synthèse" : "Personnages dessinés · voix de synthèse")}
       </div>

@@ -1,0 +1,146 @@
+{
+ "video": "V81",
+ "titre": "Un bateau avec un point",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "serie": "La page de maman · 3",
+ "mots": "lettres",
+ "legende": "À soixante-dix ans, elle découvre sa première lettre. Et elle dit : « C'est tout ? » Ce soir, cherchez-la avec quelqu'un que vous aimez. Épisode 3.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelarabe #apprendrelecoran #rappelislam #musulman",
+ "images": [
+  {
+   "type": "lettre",
+   "de": "l3",
+   "a": "l4",
+   "etapes": [
+    {
+     "ar": "ب",
+     "l": "b",
+     "n": "Un bateau, un point dessous",
+     "q": "l3:lettre"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l6",
+   "lignes": [
+    {
+     "t": "C'est tout ?",
+     "q": "l6:tout",
+     "jeu": "geant"
+    }
+   ]
+  },
+  {
+   "type": "nombre",
+   "de": "l11",
+   "etapes": [
+    {
+     "v": 23,
+     "l": "fois, sur une seule page",
+     "q": "l11:trois"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Ma mère a soixante-dix ans. Hier, elle a ri comme une petite fille.",
+   "en": "My mother is seventy. Yesterday she laughed like a little girl.",
+   "s": "touche"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Raconte !",
+   "en": "Tell me!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "La petite lui montre une lettre. Un bateau, avec un point dessous.",
+   "en": "The little one shows her a letter. A boat, with a dot underneath.",
+   "s": "sourire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Le b ! Et maman ?",
+   "en": "The b! And Mum?",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Elle regarde. Elle regarde encore. Et elle dit : « C'est tout ? »",
+   "dit": "Elle regarde. Elle regarde encore. Et elle dit : C'est tout ?",
+   "en": "She looks. She looks again. And she says: \"Is that all?\"",
+   "s": "amuse"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "C'est tout ?!",
+   "en": "Is that all?!",
+   "s": "rire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "« Toute ma vie, j'ai eu peur d'un bateau avec un point ? »",
+   "dit": "Toute ma vie, j'ai eu peur d'un bateau avec un point ?",
+   "en": "\"All my life, I've been scared of a boat with a dot?\"",
+   "s": "rire vie:touche"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Oh, maman…",
+   "en": "Oh, Mum…",
+   "s": "touche",
+   "apres": 0.4
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Après, elle a pris sa page. Celle d'il y a onze ans. Et elle a cherché le bateau.",
+   "en": "Then she took her page. The one from eleven years ago. And she looked for the boat.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Elle l'a trouvé ?",
+   "en": "Did she find it?",
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Vingt-trois fois. Elle comptait avec son doigt.",
+   "en": "Twenty-three times. She was counting with her finger.",
+   "s": "touche"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Ce soir : une lettre, une page, et comptez avec elle.",
+   "en": "Tonight: one letter, one page, and count with her.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "La suite arrive. Et pour votre première lettre : rewayahacademy.com.",
+   "dit": "La suite arrive. Et pour votre première lettre : Rewayah academy point com.",
+   "en": "More is coming. And for your first letter: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

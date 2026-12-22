@@ -1,0 +1,156 @@
+{
+ "video": "V108",
+ "titre": "Un dossier ? Un tampon ?",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "fin": 2.6,
+ "mots": "familles",
+ "legende": "Un dossier ? Des photos ? Un tampon ? Voilà tout ce qu'il faut pour s'inscrire. Et ce n'est pas grand-chose.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#coran #coursdecoran #apprendrelecoran #parentsmusulmans #islam",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l1",
+   "a": "l2",
+   "lignes": [
+    {
+     "t": "Un dossier",
+     "q": "l1:dossier",
+     "jeu": "barre",
+     "qJeu": "l1:tampon"
+    },
+    {
+     "t": "Un tampon",
+     "q": "l1:tampon",
+     "jeu": "barre",
+     "qJeu": "l2:tampon"
+    }
+   ]
+  },
+  {
+   "type": "liste",
+   "de": "l4",
+   "a": "l6",
+   "items": [
+    {
+     "t": "Pour qui, et son âge",
+     "q": "l4:qui",
+     "i": "baby"
+    },
+    {
+     "t": "La langue du cours",
+     "q": "l4:langue",
+     "i": "chat-circle-dots"
+    },
+    {
+     "t": "Vos jours, votre heure",
+     "q": "l6:jours",
+     "i": "clock"
+    }
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l9",
+   "a": "l10",
+   "g": {
+    "t": "La classe ouvre",
+    "s": "le mois commence au premier cours",
+    "q": "l9:classe"
+   },
+   "d": {
+    "t": "Elle n'ouvre pas",
+    "s": "on vous rend tout",
+    "q": "l10:rend"
+   }
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Pour s'inscrire, il faut quoi ? Un dossier ? Des photos ? Un tampon ?",
+   "en": "What do you need to enrol? A file? Photos? A stamp?",
+   "s": "invite"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Un tampon !",
+   "en": "A stamp!",
+   "s": "rire"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Je connais les papiers, moi. Il manque toujours une feuille.",
+   "en": "I know paperwork. There's always a page missing.",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Pas ici. Tu dis pour qui c'est, son âge, et la langue du cours.",
+   "en": "Not here. You say who it's for, their age, and the language of the lessons.",
+   "s": "sourire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Jusque-là, je tiens.",
+   "en": "So far, so good.",
+   "s": "amuse"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Tu choisis tes jours et ton heure.",
+   "en": "You choose your days and your time.",
+   "s": "sourire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et après, j'attends des mois ?",
+   "en": "And then I wait for months?",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Après, une vraie personne lit ta demande. Et tu es prévenue à chaque étape.",
+   "en": "Then a real person reads your request. And you're told at every step.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et si aucune classe n'ouvre ?",
+   "en": "And if no class opens?",
+   "s": "gene"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Le premier mois se paie avec la demande. Et on te le rend en entier.",
+   "en": "The first month is paid with your request. And you get all of it back.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Même pas un tampon ? Je suis presque déçue !",
+   "en": "Not even a stamp? I'm almost disappointed!",
+   "s": "rire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Troisième promotion, inscriptions ouvertes : rewayahacademy.com.",
+   "dit": "Troisième promotion, inscriptions ouvertes : Rewayah academy point com.",
+   "en": "Third intake, enrolment open: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

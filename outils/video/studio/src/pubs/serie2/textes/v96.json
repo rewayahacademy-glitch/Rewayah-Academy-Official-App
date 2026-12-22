@@ -1,0 +1,129 @@
+{
+ "video": "V96",
+ "titre": "Vous n'avez pas honte ?",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "commentaire",
+ "serie": "On ose en parler",
+ "mots": "familles",
+ "fin": 2.6,
+ "legende": "« Faire payer le Coran ? Vous n'avez pas honte ? » On ne l'évite pas, on répond. Posez-nous vos questions, même celles qui piquent.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#coran #coursdecoran #apprendrelecoran #parentsmusulmans #islam",
+ "images": [
+  {
+   "type": "liste",
+   "de": "l4",
+   "a": "l6",
+   "items": [
+    {
+     "t": "Le Coran",
+     "s": "il ne s'achète pas",
+     "q": "l4:Coran",
+     "i": "book-open-text"
+    },
+    {
+     "t": "Le temps d'une personne",
+     "s": "des années à apprendre",
+     "q": "l6:temps",
+     "i": "hourglass-medium"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l7",
+   "a": "l8",
+   "source": "salaire",
+   "q": "l7:mérite"
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Faire payer le Coran ? Vous n'avez pas honte ? »",
+   "dit": "Faire payer le Coran ? Vous n'avez pas honte ?",
+   "en": "\"Charging for the Quran? Aren't you ashamed?\"",
+   "s": "surpris"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Aïe. Elle fait mal, celle-là. Mais c'est une vraie question.",
+   "en": "Ouch. That one hurts. But it's a real question.",
+   "s": "gene"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Et tu réponds quoi ?",
+   "en": "And what do you answer?",
+   "s": "invite"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Que le Coran ne s'achète pas. Rien au monde ne le vaut.",
+   "en": "That the Quran can't be bought. Nothing in the world is worth as much.",
+   "s": "grave"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Alors, on paie quoi ?",
+   "en": "So what are we paying for?",
+   "s": "invite"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Le temps d'une personne. Qui a une famille, un loyer. Et qui a passé des années à apprendre.",
+   "en": "A person's time. Someone with a family, and rent to pay. Who spent years learning.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Le Prophète ﷺ a dit : ce qui mérite le plus que vous en receviez un salaire, c'est le Livre d'Allah.",
+   "dit": "Le Prophète, paix et salut sur lui, a dit : ce qui mérite le plus que vous en receviez un salaire, c'est le Livre d'Allah.",
+   "en": "The Prophet ﷺ said: the thing most deserving of your being paid for it is the Book of Allah.",
+   "s": "grave"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Beaucoup de savants s'appuient sur cette parole.",
+   "en": "Many scholars rely on these words.",
+   "s": "grave"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et celui qui n'a pas les moyens ?",
+   "en": "And someone who can't afford it?",
+   "s": "touche"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Qu'il nous écrive. Il existe une bourse, sur demande.",
+   "en": "They should write to us. There is a scholarship, on request.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Tu vois ? Je préfère cette réponse à un silence.",
+   "en": "See? I prefer that answer to silence.",
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Posez-nous vos questions. Même celles qui piquent : rewayahacademy.com.",
+   "dit": "Posez-nous vos questions. Même celles qui piquent : Rewayah academy point com.",
+   "en": "Ask us your questions. Even the ones that sting: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

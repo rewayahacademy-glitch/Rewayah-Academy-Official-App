@@ -1,0 +1,133 @@
+{
+ "video": "V93",
+ "titre": "Ton prénom",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commentaire",
+ "serie": "Trente secondes, un mot · 4",
+ "mots": "lettres",
+ "legende": "Elle lit le prénom de son frère, lettre par lettre. Et le vôtre ? Écrivez-le en commentaire, on en lira un ensemble.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelarabe #apprendrelecoran #rappelislam #musulman",
+ "images": [
+  {
+   "type": "lettre",
+   "de": "l5",
+   "a": "l9",
+   "etapes": [
+    {
+     "ar": "بِ",
+     "l": "bi",
+     "n": "Le bateau, et un petit trait en bas",
+     "q": "l5:bateau"
+    },
+    {
+     "ar": "بِلَا",
+     "l": "bilaa",
+     "n": "La canne, et le grand trait",
+     "q": "l7:canne"
+    },
+    {
+     "ar": "بِلَال",
+     "l": "Bilal",
+     "n": "Et encore une canne",
+     "q": "l9:Bilal"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Aujourd'hui, je vais lire un mot qui m'énerve tous les jours.",
+   "en": "Today, I'm going to read a word that annoys me every day.",
+   "s": "amuse"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Ah bon ? Lequel ?",
+   "en": "Oh really? Which one?",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Le tien !",
+   "en": "Yours!",
+   "s": "rire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Très drôle. Vas-y, lis.",
+   "en": "Very funny. Go on, read it.",
+   "s": "amuse"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Un bateau, un point dessous. Et un petit trait en bas : bi !",
+   "en": "A boat, a dot underneath. And a small line below: bi!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Pas mal…",
+   "en": "Not bad…",
+   "s": "sourire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "La canne à l'envers, le grand trait. Et encore une canne : lal !",
+   "en": "The upside-down cane, the tall line. And one more cane: lal!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Alors ?",
+   "en": "So?",
+   "s": "invite"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Bilal ! Quatre lettres. Je pensais que tu prenais plus de place !",
+   "en": "Bilal! Four letters. I thought you took up more space!",
+   "s": "rire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "C'est un prénom célèbre, figure-toi.",
+   "en": "It's a famous name, you know.",
+   "s": "amuse"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Je sais. Celui de l'homme qui appelait à la prière, qu'Allah l'agrée.",
+   "en": "I know. The name of the man who called people to prayer, may Allah be pleased with him.",
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et vous, votre prénom ? Écrivez-le en commentaire. On en lira un ensemble, la prochaine fois.",
+   "en": "And your name? Write it in the comments. We'll read one together next time.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "Et pour toutes les autres lettres : rewayahacademy.com.",
+   "dit": "Et pour toutes les autres lettres : Rewayah academy point com.",
+   "en": "And for all the other letters: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

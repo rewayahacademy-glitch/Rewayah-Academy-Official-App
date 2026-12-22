@@ -1,0 +1,39 @@
+{
+ "musc": {
+  "ar": "مَثَلُ الْجَلِيسِ الصَّالِحِ وَالسَّوْءِ كَحَامِلِ الْمِسْكِ وَنَافِخِ الْكِيرِ",
+  "ref": "Al-Boukhari 5534 · Muslim 2628",
+  "source": "https://sunnah.com/bukhari:5534",
+  "verifie_le": "2026-12-22"
+ },
+ "chameaux": {
+  "ar": "تَعَاهَدُوا الْقُرْآنَ فَوَالَّذِي نَفْسِي بِيَدِهِ لَهُوَ أَشَدُّ تَفَصِّيًا مِنَ الإِبِلِ فِي عُقُلِهَا",
+  "ref": "Al-Boukhari 5033",
+  "source": "https://sunnah.com/bukhari:5033",
+  "verifie_le": "2026-12-22"
+ },
+ "salaire": {
+  "ar": "إِنَّ أَحَقَّ مَا أَخَذْتُمْ عَلَيْهِ أَجْرًا كِتَابُ اللَّهِ",
+  "ref": "Al-Boukhari 5737",
+  "source": "https://sunnah.com/bukhari:5737",
+  "verifie_le": "2026-12-22"
+ },
+ "intention": {
+  "ar": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ",
+  "ref": "Al-Boukhari 1 · Muslim 1907",
+  "source": "https://sunnah.com/bukhari:1",
+  "verifie_le": "2026-12-22"
+ },
+ "moitie": {
+  "ar": "قَسَمْتُ الصَّلاَةَ بَيْنِي وَبَيْنَ عَبْدِي نِصْفَيْنِ وَلِعَبْدِي مَا سَأَلَ",
+  "ref": "Muslim 395",
+  "source": "https://sunnah.com/muslim:395a",
+  "verifie_le": "2026-12-22"
+ },
+ "vivant": {
+  "ar": "لِّيُنذِرَ مَن كَانَ حَيًّا",
+  "ref": "Coran 36:70",
+  "source": "texte du Coran de l’application, tanzil-p441-b41c5782.json",
+  "verifie_le": "2026-12-22",
+  "coran": true
+ }
+}

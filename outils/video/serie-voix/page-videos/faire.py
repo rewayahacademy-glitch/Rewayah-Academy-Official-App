@@ -11,15 +11,13 @@ Une vidéo refaite depuis n'a plus la même empreinte : son ancien fichier n'est
 Aucune vidéo ne va jamais dans le dépôt.
 """
 import hashlib, json, os, shutil, subprocess, sys
+from datetime import datetime
+from itertools import zip_longest
 from concurrent.futures import ThreadPoolExecutor
 ICI = os.path.dirname(os.path.abspath(__file__)); STUDIO = ICI + "/../../studio"; S2 = STUDIO + "/src/pubs/serie2"
-# L'ordre proposé, de la plus forte à la moins forte : une utile le matin, une d'inscription le soir.
-VAL = "v65 v36 v18 v26 v15 v28 v69 v14 v24 v67 v19 v02 v16 v21 v13 v32 v31 v27 v37 v22 v20 v34 v06d v12 v64 v73 v25 v29 v66 v39 v38 v17 v35 v63 v68 v23 v01 v08 v30 v33 v03 v04 v05 v07".split()
-INS = "v75 v74 v40 v56 v43 v71 v55 v46 v50 v42 v62 v45 v41 v72 v49 v51 v44 v78 v53 v61 v54 v48 v70 v59 v57 v60 v58 v77 v47 v76 v10 v09 v11 v52".split()
-SITE = "Notre site dit encore que rien n'est facturé avant l'ouverture de la classe. Cette vidéo dit la vérité : le premier mois se paie avec la demande, et il est rendu si la classe n'ouvre pas. Corrigeons le site d'abord."
-AVANT = {"v09": SITE, "v11": SITE, "v52": SITE,
-         "v01": "Les voyelles de la phrase d'al-Boukhari ont été ajoutées par nous. Relisez-les.",
-         "v07": "Nous appliquons ce hadith à la Fatiha apprise à un enfant. Dites-nous si c'est juste."}
+sys.path.insert(0, ICI)
+from listes import AVANT, DEPUIS, INS, NEUVES, REFAITES, VAL  # noqa: E402
+CAL = {x["video"]: x["quand"] for x in json.load(open(ICI + "/../publication/calendrier.json", encoding="utf-8"))}
 SOURCES = json.load(open(S2 + "/sources.json", encoding="utf-8"))
 out = sys.argv[1]; voulues = sys.argv[2:]
 for d in ("/apercus", "/polices"): os.makedirs(out + d, exist_ok=True)
@@ -57,17 +55,24 @@ def paroles(v, t):
     return R
 
 
-def fiche(v, jour, moment):
+JOURS, MOIS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split(), "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
+
+
+def quand(v):
+    if v not in CAL: return ""
+    d = datetime.fromisoformat(CAL[v]); return f"{JOURS[d.weekday()]} {d.day} {MOIS[d.month - 1]}, {d.hour} h" + (f" {d.minute:02d}" if d.minute else "")
+
+
+def fiche(v):
     t = json.load(open(f"{S2}/textes/{v}.json", encoding="utf-8")); p = pleines.get(v)
     pleine = p["id"] if p and p["md5"] == empreinte(v) else ""
-    return {"id": v, "n": int("".join(c for c in v if c.isdigit())), "titre": t["titre"], "fam": t["famille"], "jour": jour, "moment": moment, "s": duree[v],
+    return {"id": v, "n": int("".join(c for c in v if c.isdigit())), "titre": t["titre"], "fam": t["famille"], "quand": quand(v), "neuve": v in NEUVES or v in REFAITES, "refaite": REFAITES.get(v, ""), "depuis": DEPUIS if v in NEUVES or v in REFAITES else "", "s": duree[v],
             "leg": t.get("legende", ""), "rel": paroles(v, t), "avant": AVANT.get(v, ""), "pleine": pleine}
 
 
 with ThreadPoolExecutor(int(os.environ.get("FILS", "4"))) as p: duree = dict(p.map(apercu, val + ins))
-D = []
-for j in range(max(len(val), len(ins))):
-    D += [fiche(v, j + 1, "matin") for v in val[j:j + 1]] + [fiche(v, j + 1, "soir") for v in ins[j:j + 1]]
+ordre = {v: i for i, v in enumerate(dict.fromkeys(NEUVES + list(REFAITES) + sorted(CAL, key=CAL.get) + [x for p in zip_longest(VAL, INS) for x in p if x]))}
+D = [fiche(v) for v in sorted(val + ins, key=ordre.get)]
 modele = open(ICI + "/modele.html", encoding="utf-8").read()
 open(out + "/videos.html", "w", encoding="utf-8").write(modele.replace("/*DONNEES*/[]", json.dumps(D, ensure_ascii=False).replace("<", "\\u003c")).replace("/*TOTAL*/0", str(len(VAL + INS))))
 print(len(D), "vidéos,", len(val), "utiles et", len(ins), "d'inscription ;", sum(os.path.getsize(f"{out}/apercus/{x['id']}.mp4") for x in D) // 1000000, "Mo d'aperçus ; pleine définition à envoyer :", " ".join(x["id"] for x in D if not x["pleine"]) or "aucune")

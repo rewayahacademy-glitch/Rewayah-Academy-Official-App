@@ -8,7 +8,7 @@
  *   g, ge les mains de celui qui parle et de celui qui écoute : « coeur », « Tu:ouvertes encore:rien »
  *   v     vrai : la phrase s'adresse à la personne qui regarde
  *   accent, taille : les mots posés sur une puce, la taille du grand texte
- * En haut du fichier : `images` (voir images.tsx), `mention`, `fin`.
+ * En haut du fichier : `images` (voir images.tsx), `mention`, `serie` (« La page de maman · 2 »), `fin`.
  *
  * Le jeu automatique suit ce que le directeur a approuvé dans la vidéo 6 (22/12/2026) : celui qui écoute réagit sur le
  * dernier mot de l'autre, juste avant de répondre ; les bustes se rapprochent ; une parole religieuse rend les visages calmes.
@@ -21,7 +21,7 @@ import { EXPRESSIONS, NomExpression } from "../../composants/Ustadh";
 import type { Ligne, Mesure, NomGeste, Qui } from "./types";
 
 type LigneA = Ligne & { c?: Cadre; cote?: "g" | "d"; s?: string; e?: string; g?: string; ge?: string; v?: boolean; accent?: string[]; taille?: number };
-export type Texte2 = { video: string; titre: string; famille?: string; lignes: LigneA[]; images?: Spec[]; mention?: string; fin?: number };
+export type Texte2 = { video: string; titre: string; famille?: string; lignes: LigneA[]; images?: Spec[]; mention?: string; serie?: string; fin?: number };
 
 type Cle = [string | 0, string];
 const lire = (x: string): Cle[] => x.split(" ").filter(Boolean).map((y) => { const i = y.lastIndexOf(":"); return i < 0 ? [0, y] : [y.slice(0, i).replace(/_/g, " "), y.slice(i + 1)]; });
@@ -120,7 +120,7 @@ export const Auto: React.FC<{ nom: string; dossier?: string }> = ({ nom, dossier
   const ecran = (id: string) => { const i = v.lignes.findIndex((l) => l.id === id), p = couvre(v, i); return p?.type === "telephone" || p?.type === "inscription"; };
   const solo = new Set(v.lignes.map((l) => l.qui)).size === 1;
   return (
-    <Video2 m={m} dossier={dossier} jeux={jeux} plans={plans} finApres={finApres} promo={v.famille === "inscription"}
+    <Video2 m={m} dossier={dossier} jeux={jeux} plans={plans} finApres={finApres} promo={v.famille === "inscription"} serie={v.serie}
       mention={(id) => (ecran(id) ? "Écran de démonstration · prénom fictif · voix de synthèse" : v.mention ?? (solo ? "Personnage dessiné · voix de synthèse" : "Personnages dessinés · voix de synthèse"))}
       sons={(mm) => <>{(v.images ?? []).flatMap((s, i) => sonsDe(s, mm).map((x, j) => <Bruit key={`${i}-${j}`} nom={x.nom} a={x.a - 0.02} plus={x.plus} />))}</>} />
   );

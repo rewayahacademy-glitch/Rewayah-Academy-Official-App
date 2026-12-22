@@ -1,0 +1,142 @@
+{
+ "video": "V79",
+ "titre": "La même page",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commentaire",
+ "serie": "La page de maman · 1",
+ "mots": "adultes",
+ "legende": "Le Coran de maman est toujours ouvert à la même page. Depuis onze ans. Et chez vous, qui ouvre toujours la même page ? Épisode 1.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l2",
+   "pieces": [
+    {
+     "f": "lectrice",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  },
+  {
+   "type": "nombre",
+   "de": "l5",
+   "a": "l6",
+   "etapes": [
+    {
+     "v": 11,
+     "l": "ans, à la même page",
+     "q": "l5:Onze"
+    }
+   ]
+  },
+  {
+   "type": "liste",
+   "de": "l7",
+   "items": [
+    {
+     "t": "Ses lèvres bougeaient",
+     "q": "l7:lèvres",
+     "i": "chat-circle-dots"
+    },
+    {
+     "t": "Ses yeux, non",
+     "q": "l7:yeux",
+     "i": "eyeglasses"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Le Coran de maman est toujours ouvert à la même page.",
+   "en": "Mum's Quran is always open at the same page.",
+   "s": "touche"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Elle doit aimer cette sourate !",
+   "en": "She must love that surah!",
+   "s": "sourire"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "C'est ce que je croyais. Depuis combien de temps, à ton avis ?",
+   "en": "That's what I thought. How long, do you reckon?",
+   "s": "reflexion"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Je ne sais pas… Un mois ?",
+   "en": "I don't know… A month?",
+   "s": "reflexion"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Onze ans.",
+   "en": "Eleven years.",
+   "s": "touche",
+   "apres": 0.7
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Onze ans ?",
+   "en": "Eleven years?",
+   "s": "surpris"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Hier, je me suis assise à côté d'elle. Ses lèvres bougeaient. Ses yeux, non.",
+   "en": "Yesterday I sat down next to her. Her lips were moving. Her eyes weren't.",
+   "s": "touche"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Khadija… Maman ne sait pas lire.",
+   "en": "Khadija… Mum can't read.",
+   "s": "touche",
+   "apres": 0.4
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Elle ne nous l'a jamais dit. À soixante-dix ans, elle a honte.",
+   "en": "She never told us. She's seventy, and she's ashamed.",
+   "s": "touche"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et nous, ses enfants, on n'a jamais demandé.",
+   "en": "And we, her own children, never asked.",
+   "s": "gene"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Et chez vous, qui ouvre toujours la même page ?",
+   "en": "And in your home, who always opens the same page?",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "La suite, au prochain épisode. Et pour apprendre à tout âge : rewayahacademy.com.",
+   "dit": "La suite, au prochain épisode. Et pour apprendre à tout âge : Rewayah academy point com.",
+   "en": "More in the next episode. And to learn at any age: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

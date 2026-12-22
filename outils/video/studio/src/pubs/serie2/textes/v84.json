@@ -1,0 +1,154 @@
+{
+ "video": "V84",
+ "titre": "Elle a tout oublié",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "serie": "La page de maman · 6",
+ "mots": "adultes",
+ "legende": "Le lendemain, elle avait tout oublié. Même le point. Ce que son petit-fils lui a répondu… Épisode 6.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l3",
+   "pieces": [
+    {
+     "f": "pupitre-livre-ferme",
+     "x": 540,
+     "k": 1.2,
+     "q": "l3:fermé"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l7",
+   "a": "l8",
+   "pieces": [
+    {
+     "f": "pupitre-livre-ouvert",
+     "x": 540,
+     "k": 1.2,
+     "q": "l7:rouvert",
+     "jeu": "saute"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l10",
+   "source": "c94_5"
+  },
+  {
+   "type": "mot",
+   "de": "l11",
+   "lignes": [
+    {
+     "t": "Encore",
+     "q": "l11:Encore",
+     "jeu": "geant"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Ce matin, maman avait tout oublié.",
+   "en": "This morning, Mum had forgotten everything.",
+   "s": "touche"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Tout ?",
+   "en": "Everything?",
+   "s": "touche"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Même le bateau. Même le point. Elle a fermé le livre, et elle a dit : « Je suis trop vieille. »",
+   "dit": "Même le bateau. Même le point. Elle a fermé le livre, et elle a dit : Je suis trop vieille.",
+   "en": "Even the boat. Even the dot. She closed the book and said: \"I'm too old.\"",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et toi, tu as répondu quoi ?",
+   "en": "And what did you say?",
+   "s": "invite"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Moi ? J'avais préparé une très belle phrase. Rien n'est sorti.",
+   "en": "Me? I had a beautiful sentence ready. Nothing came out.",
+   "s": "gene"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Alors, qui a parlé ?",
+   "en": "So who spoke?",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Yahya. Il a rouvert le livre. « Mamie, hier, tu m'as attendu. »",
+   "dit": "Yahya. Il a rouvert le livre. Mamie, hier, tu m'as attendu.",
+   "en": "Yahya. He opened the book again. \"Grandma, yesterday, you waited for me.\"",
+   "s": "touche",
+   "apres": 0.5
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Quatorze ans…",
+   "en": "Fourteen…",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et il a repris au début. Le bateau. Le point.",
+   "en": "And he started again from the beginning. The boat. The dot.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "À côté de la difficulté est, certes, une facilité.",
+   "en": "Surely with hardship comes ease.",
+   "s": "grave"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Et tu sais ce qu'elle a dit, à la fin ? « Encore. »",
+   "dit": "Et tu sais ce qu'elle a dit, à la fin ? Encore.",
+   "en": "And you know what she said at the end? \"Again.\"",
+   "s": "touche"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Oublier, ce n'est pas revenir à zéro. La deuxième fois, ça va toujours plus vite.",
+   "en": "Forgetting isn't going back to zero. The second time always goes faster.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "La suite arrive : rewayahacademy.com.",
+   "dit": "La suite arrive : Rewayah academy point com.",
+   "en": "More is coming: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

@@ -1,0 +1,172 @@
+{
+ "video": "V103",
+ "titre": "Je reprendrai lundi",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "mots": "adultes",
+ "legende": "« C'est raté pour cette semaine, je reprendrai lundi. » On est mardi. À envoyer à quelqu'un qui attend lundi.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "semaine",
+   "de": "l1",
+   "titre": "Cette semaine",
+   "jours": [],
+   "q": [
+    "l1:Trois"
+   ]
+  },
+  {
+   "type": "nombre",
+   "de": "l6",
+   "etapes": [
+    {
+     "v": 3,
+     "l": "jours ratés",
+     "q": "l6:trois"
+    },
+    {
+     "v": 9,
+     "l": "jours sans rien, si tu attends lundi",
+     "q": "l6:six"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l10",
+   "lignes": [
+    {
+     "t": "Rattraper",
+     "q": "l10:rattraper",
+     "jeu": "barre",
+     "qJeu": "l10:ligne"
+    },
+    {
+     "t": "Une ligne",
+     "q": "l10:ligne",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "semaine",
+   "de": "l12",
+   "titre": "Et lundi…",
+   "jours": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "q": [
+    "l12:Lundi",
+    "l12:tu",
+    "l12:en",
+    "l12:seras",
+    "l12:à",
+    "l12:la",
+    "l12:septième"
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Trois jours. Je n'ai rien lu depuis trois jours.",
+   "en": "Three days. I haven't read anything for three days.",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Et alors ?",
+   "en": "So?",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Alors c'est raté pour cette semaine. Je reprendrai lundi.",
+   "en": "So this week's ruined. I'll start again on Monday.",
+   "s": "gene"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "On est quel jour ?",
+   "en": "What day is it?",
+   "s": "invite"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Mardi.",
+   "en": "Tuesday.",
+   "s": "amuse",
+   "apres": 0.3
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Tu as raté trois jours… et tu en ajoutes six ?!",
+   "en": "You missed three days… and you're adding six more?!",
+   "s": "rire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Dit comme ça…",
+   "en": "When you put it like that…",
+   "s": "gene"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Si tu casses un verre, tu casses aussi les cinq autres ?",
+   "en": "If you break a glass, do you break the other five too?",
+   "s": "amuse"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Bien sûr que non ! Mais j'ai tout à rattraper !",
+   "en": "Of course not! But I've got everything to catch up on!",
+   "s": "rire tout:gene"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Rien à rattraper. Une ligne. Celle de ce soir.",
+   "en": "Nothing to catch up on. One line. Tonight's.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Et lundi, alors ?",
+   "en": "And Monday, then?",
+   "s": "invite"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Lundi, tu en seras à la septième !",
+   "en": "By Monday, you'll be on your seventh!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "À envoyer à quelqu'un qui attend lundi. Nous, on n'attend pas : rewayahacademy.com.",
+   "dit": "À envoyer à quelqu'un qui attend lundi. Nous, on n'attend pas : Rewayah academy point com.",
+   "en": "Send this to someone who's waiting for Monday. We're not waiting: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

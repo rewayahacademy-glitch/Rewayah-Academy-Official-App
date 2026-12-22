@@ -1,0 +1,146 @@
+{
+ "video": "V92",
+ "titre": "Le mot que vous dites le plus",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "serie": "Trente secondes, un mot · 3",
+ "mots": "lettres",
+ "legende": "Le mot que vous dites le plus souvent de votre vie. Savez-vous le lire ? Ce soir, ouvrez une page du Coran, et cherchez-le.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelarabe #apprendrelecoran #rappelislam #musulman",
+ "images": [
+  {
+   "type": "lettre",
+   "de": "l4",
+   "a": "l9",
+   "etapes": [
+    {
+     "ar": "ا",
+     "n": "Un trait, tout droit",
+     "q": "l4:trait"
+    },
+    {
+     "ar": "لـ",
+     "n": "Un grand trait…",
+     "q": "l6:deux"
+    },
+    {
+     "ar": "للـ",
+     "n": "… et un deuxième",
+     "q": "l6:main"
+    },
+    {
+     "ar": "ه",
+     "n": "Une petite boucle, qui ferme",
+     "q": "l6:boucle"
+    },
+    {
+     "ar": "الله",
+     "q": "l8:Allah"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l11",
+   "pieces": [
+    {
+     "f": "pupitre-livre-ouvert",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Il y a un mot que vous dites plus souvent que votre propre prénom.",
+   "en": "There's a word you say more often than your own name.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Et beaucoup de gens n'ont jamais appris à le lire.",
+   "en": "And many people never learned to read it.",
+   "s": "touche"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Moi, je veux le lire.",
+   "en": "I want to read it.",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Un trait, tout droit.",
+   "en": "One line, straight up.",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Un trait.",
+   "en": "One line.",
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Puis deux grands traits, qui se donnent la main. Et une petite boucle, qui ferme.",
+   "en": "Then two tall lines, holding hands. And a little loop, to close.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Deux traits… une boucle…",
+   "en": "Two lines… a loop…",
+   "s": "touche",
+   "apres": 0.6
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Allah.",
+   "en": "Allah.",
+   "s": "touche",
+   "apres": 0.6
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Oui.",
+   "en": "Yes.",
+   "s": "touche"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Je l'ai vu toute ma vie. Dans des cadres, sur des murs. C'est la première fois que je le lis.",
+   "en": "I've seen it all my life. In frames, on walls. It's the first time I've read it.",
+   "s": "touche"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Ce soir, ouvrez une page du Coran, et cherchez-le. Il vous attend.",
+   "en": "Tonight, open a page of the Quran, and look for it. It's waiting for you.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Et pour lire tout ce qui l'entoure : rewayahacademy.com.",
+   "dit": "Et pour lire tout ce qui l'entoure : Rewayah academy point com.",
+   "en": "And to read everything around it: rewayahacademy.com",
+   "v": true,
+   "s": "tendre"
+  }
+ ]
+}

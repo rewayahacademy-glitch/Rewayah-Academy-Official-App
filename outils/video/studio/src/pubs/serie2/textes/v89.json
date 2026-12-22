@@ -1,0 +1,151 @@
+{
+ "video": "V89",
+ "titre": "Figue, ou argile ?",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commentaire",
+ "serie": "Une lettre, deux mondes · 5",
+ "mots": "lettres",
+ "legende": "Elle voulait des figues. Elle a demandé un kilo d'argile. Et vous, vous auriez eu les figues ? Répondez en commentaire.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelarabe #apprendrelecoran #rappelislam #musulman",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l1",
+   "a": "l2",
+   "lignes": [
+    {
+     "t": "Un kilo",
+     "q": "l1:kilo"
+    },
+    {
+     "t": "d'argile",
+     "q": "l1:argile",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l6",
+   "a": "l7",
+   "g": {
+    "i": "figue",
+    "ar": "تِين",
+    "t": "la figue",
+    "q": "l6:figue"
+   },
+   "d": {
+    "i": "argile",
+    "ar": "طِين",
+    "t": "l'argile",
+    "q": "l6:argile"
+   }
+  },
+  {
+   "type": "liste",
+   "de": "l8",
+   "a": "l9",
+   "items": [
+    {
+     "t": "Légère comme un fruit",
+     "q": "l9:Légère",
+     "i": "figue"
+    },
+    {
+     "t": "Lourde comme la terre",
+     "q": "l9:lourde",
+     "i": "argile"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Bilal, j'ai demandé un kilo d'argile au marchand.",
+   "en": "Bilal, I asked the greengrocer for a kilo of clay.",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Pardon ?!",
+   "en": "Excuse me?!",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "En arabe ! Je voulais des figues !",
+   "en": "In Arabic! I wanted figs!",
+   "s": "rire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et il t'a donné quoi ?",
+   "en": "And what did he give you?",
+   "s": "rire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Il m'a regardée longtemps. Et il m'a montré le sol.",
+   "en": "He looked at me for a long time. Then he pointed at the ground.",
+   "s": "amuse"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Regarde. Ici, la figue. Là, l'argile. Une seule lettre !",
+   "en": "Look. Here, the fig. There, the clay. Just one letter!",
+   "s": "sourire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "La figue est légère, et l'argile est lourde ?",
+   "en": "The fig is light, and the clay is heavy?",
+   "s": "reflexion"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Exactement ! La même place dans la bouche. Mais pour l'argile, le son se remplit.",
+   "en": "Exactly! Same place in the mouth. But for clay, the sound fills up.",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Légère comme un fruit, lourde comme la terre. Ça, je le retiens !",
+   "en": "Light as a fruit, heavy as earth. That, I'll remember!",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et les deux mots sont dans le Coran.",
+   "en": "And both words are in the Quran.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Vous, vous auriez eu les figues ? Dites-le en commentaire !",
+   "en": "Would you have got the figs? Tell us in the comments!",
+   "v": true,
+   "s": "amuse"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour revenir avec les bonnes : rewayahacademy.com.",
+   "dit": "Et pour revenir avec les bonnes : Rewayah academy point com.",
+   "en": "And to come home with the right ones: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

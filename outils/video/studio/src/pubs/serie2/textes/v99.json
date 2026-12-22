@@ -1,0 +1,164 @@
+{
+ "video": "V99",
+ "titre": "J'ai crié",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "serie": "On ose en parler",
+ "mots": "mamans",
+ "legende": "J'ai crié sur mon fils, pendant le Coran. Et la nuit, je n'ai pas dormi. Vous aussi ? Rien n'est perdu. À envoyer à un parent fatigué.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #mamanmusulmane #musulmane #rappelislam #islam",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l3",
+   "pieces": [
+    {
+     "i": "moon-stars",
+     "x": 300,
+     "k": 0.8,
+     "c": "lilas"
+    },
+    {
+     "i": "bed",
+     "x": 660,
+     "k": 1.3,
+     "q": "l3:nuit"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l7",
+   "a": "l8",
+   "lignes": [
+    {
+     "t": "Je te demande",
+     "q": "l7:demande"
+    },
+    {
+     "t": "pardon",
+     "q": "l7:pardon",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "citation",
+   "de": "l10",
+   "source": "douceur",
+   "q": "l10:douceur"
+  },
+  {
+   "type": "scene",
+   "de": "l11",
+   "pieces": [
+    {
+     "f": "pupitre-livre-ouvert",
+     "x": 540,
+     "k": 1.2,
+     "q": "l11:ouvert",
+     "jeu": "saute"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "J'ai crié sur mon fils. Pendant le Coran.",
+   "en": "I shouted at my son. During the Quran.",
+   "s": "touche"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Ça arrive.",
+   "en": "It happens.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Non. Ça m'arrive. Et la nuit, je n'ai pas dormi.",
+   "en": "No. It happens to me. And I didn't sleep that night.",
+   "s": "touche"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Qu'est-ce qu'il avait fait ?",
+   "en": "What had he done?",
+   "s": "invite"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Une erreur. La même que la veille. Et moi, j'étais fatiguée.",
+   "en": "A mistake. The same one as the day before. And I was tired.",
+   "s": "gene"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Et le matin ?",
+   "en": "And in the morning?",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Je me suis assise sur son lit. J'ai dit : « Hier, je t'ai mal parlé. Je te demande pardon. »",
+   "dit": "Je me suis assise sur son lit. J'ai dit : Hier, je t'ai mal parlé. Je te demande pardon.",
+   "en": "I sat on his bed. I said: \"Yesterday, I spoke to you badly. I'm asking you to forgive me.\"",
+   "s": "touche"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Une maman qui demande pardon ? Il a dit quoi ?",
+   "en": "A mum asking for forgiveness? What did he say?",
+   "s": "surpris"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Rien. Il m'a regardée comme si j'avais grandi.",
+   "en": "Nothing. He looked at me as if I'd grown taller.",
+   "s": "touche",
+   "apres": 0.4
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Le Prophète ﷺ a dit : la douceur n'a jamais accompagné une chose sans l'embellir.",
+   "dit": "Le Prophète, paix et salut sur lui, a dit : la douceur n'a jamais accompagné une chose sans l'embellir.",
+   "en": "The Prophet ﷺ said: gentleness is never in something without making it beautiful.",
+   "s": "grave"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Et le soir, il a ouvert le livre tout seul.",
+   "en": "And that evening, he opened the book on his own.",
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Vous avez crié ? Rien n'est perdu. Une phrase suffit, ce soir.",
+   "en": "Did you shout? Nothing is lost. One sentence is enough, tonight.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "Et si vous voulez qu'on vous aide, on est là : rewayahacademy.com.",
+   "dit": "Et si vous voulez qu'on vous aide, on est là : Rewayah academy point com.",
+   "en": "And if you'd like some help, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "tendre"
+  }
+ ]
+}

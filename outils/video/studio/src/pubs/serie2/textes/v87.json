@@ -1,0 +1,123 @@
+{
+ "video": "V87",
+ "titre": "L'été, ou l'épée ?",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "serie": "Une lettre, deux mondes · 3",
+ "mots": "lettres",
+ "legende": "« Le voyage de l'hiver, et de l'épée » ? Ce soir, écoutez vos enfants sur ce mot de la sourate Quraysh.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelarabe #apprendrelecoran #rappelislam #musulman",
+ "images": [
+  {
+   "type": "duel",
+   "de": "l4",
+   "a": "l5",
+   "g": {
+    "i": "sun",
+    "ar": "صَيْف",
+    "t": "l'été",
+    "q": "l4:été"
+   },
+   "d": {
+    "i": "sword",
+    "ar": "سَيْف",
+    "t": "l'épée",
+    "q": "l4:épée:1"
+   }
+  },
+  {
+   "type": "liste",
+   "de": "l6",
+   "items": [
+    {
+     "t": "L'épée",
+     "s": "la langue reste plate",
+     "q": "l6:épée",
+     "i": "sword"
+    },
+    {
+     "t": "L'été",
+     "s": "le fond de la langue se lève",
+     "q": "l6:été",
+     "i": "sun"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Le voyage de l'hiver, et de l'épée. »",
+   "dit": "Le voyage de l'hiver, et de l'épée.",
+   "en": "\"The journey of winter, and of the sword.\"",
+   "s": "tendre"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "De l'épée ?! Khadija, c'est l'été !",
+   "en": "The sword?! Khadija, it's summer!",
+   "s": "rire"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Mais c'est ce que j'ai dit !",
+   "en": "But that's what I said!",
+   "s": "surpris"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Non ! Tu as dit l'épée. Regarde. Ici, l'été. Là, l'épée.",
+   "en": "No! You said sword. Look. Here, summer. There, the sword.",
+   "s": "amuse"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "À l'oreille, c'est pareil !",
+   "en": "They sound the same!",
+   "s": "gene"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Presque. Pour l'épée, la langue reste plate. Pour l'été, le fond se lève, et le son grossit.",
+   "en": "Almost. For the sword, the tongue stays flat. For summer, the back lifts, and the sound gets heavier.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Donc les marchands voyageaient avec le soleil…",
+   "en": "So the merchants travelled with the sun…",
+   "s": "reflexion"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Et pas avec des épées ! Enfin, pas dans cette sourate.",
+   "en": "And not with swords! Well, not in this surah.",
+   "s": "rire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "La sourate Quraysh, vos enfants la connaissent. Écoutez-les ce soir, sur ce mot.",
+   "en": "Your children know Surah Quraysh. Listen to them tonight, on that word.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et pour les autres mots, on est là : rewayahacademy.com.",
+   "dit": "Et pour les autres mots, on est là : Rewayah academy point com.",
+   "en": "And for all the other words, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

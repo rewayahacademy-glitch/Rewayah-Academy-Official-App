@@ -1,0 +1,136 @@
+{
+ "video": "V90",
+ "titre": "Guider, ou se perdre ?",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "enregistrer",
+ "serie": "Une lettre, deux mondes · 6",
+ "mots": "tajwid",
+ "legende": "La lettre la plus célèbre de l'arabe. Elle est dans le dernier mot de la Fatiha, et beaucoup la cherchent au mauvais endroit. Enregistrez pour vous entraîner.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #tajwid #fatiha #rappelislam #musulman",
+ "images": [
+  {
+   "type": "duel",
+   "de": "l4",
+   "a": "l5",
+   "g": {
+    "i": "compass",
+    "ar": "دَلَّ",
+    "t": "il a montré le chemin",
+    "q": "l4:montrer"
+   },
+   "d": {
+    "i": "cloud-rain",
+    "ar": "ضَلَّ",
+    "t": "il s'est perdu",
+    "q": "l4:perdre"
+   }
+  },
+  {
+   "type": "mot",
+   "de": "l6",
+   "a": "l8",
+   "lignes": [
+    {
+     "t": "La pointe",
+     "q": "l6:pointe",
+     "jeu": "barre",
+     "qJeu": "l6:bord"
+    },
+    {
+     "t": "Le bord",
+     "q": "l6:bord",
+     "jeu": "bandeau"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Une lettre, et « il a montré le chemin » devient « il s'est perdu ».",
+   "dit": "Une lettre, et il a montré le chemin devient il s'est perdu.",
+   "en": "One letter, and \"he showed the way\" becomes \"he got lost\".",
+   "s": "touche"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "C'est la lettre la plus célèbre de l'arabe.",
+   "en": "It's the most famous letter in Arabic.",
+   "s": "tendre"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Montre-moi les deux !",
+   "en": "Show me both!",
+   "s": "invite"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Ici, montrer le chemin. Là, se perdre.",
+   "en": "Here, showing the way. There, getting lost.",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "C'est elle ! Celle que je n'arrive jamais à dire !",
+   "en": "That's the one! The one I can never say!",
+   "s": "surpris"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Parce que tu la cherches avec la pointe de la langue. Et elle vient du bord.",
+   "en": "Because you're looking for it with the tip of your tongue. And it comes from the side.",
+   "s": "sourire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Du bord ?",
+   "en": "From the side?",
+   "s": "reflexion"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Du bord, contre les grosses dents du haut. C'est tout le secret.",
+   "en": "From the side, against the upper back teeth. That's the whole secret.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Et elle est où, dans ma prière ?",
+   "en": "And where is it, in my prayer?",
+   "s": "invite"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Dans le dernier mot de la Fatiha.",
+   "en": "In the last word of Al-Fatiha.",
+   "s": "grave"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Au moins dix-sept fois par jour… Bon. Je m'entraîne ce soir !",
+   "en": "At least seventeen times a day… Right. I'm practising tonight!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Enregistrez la vidéo. Et pour être corrigé, on est là : rewayahacademy.com.",
+   "dit": "Enregistrez la vidéo. Et pour être corrigé, on est là : Rewayah academy point com.",
+   "en": "Save this video. And to be corrected, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

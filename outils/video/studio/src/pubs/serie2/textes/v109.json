@@ -1,0 +1,132 @@
+{
+ "video": "V109",
+ "titre": "Et si on inscrivait maman ?",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "envoyer",
+ "fin": 2.6,
+ "mots": "mamans",
+ "legende": "Et si on inscrivait maman ? Quatre dames, une enseignante, et interdit de déranger. À envoyer à vos frères et sœurs.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#coran #mamanmusulmane #musulmane #rappelislam #islam",
+ "images": [
+  {
+   "type": "classe",
+   "de": "l3",
+   "n": 4,
+   "titre": "Quatre dames, une enseignante",
+   "q": [
+    "l3:dames",
+    "l3:Quatre",
+    "l3:dames:1",
+    "l3:enseignante"
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l5",
+   "pieces": [
+    {
+     "f": "telephone-porte",
+     "x": 540,
+     "k": 1.2
+    }
+   ]
+  },
+  {
+   "type": "semaine",
+   "de": "l9",
+   "titre": "Ne pas déranger maman",
+   "jours": [
+    0,
+    2,
+    4
+   ],
+   "q": [
+    "l9:Trois",
+    "l9:semaine",
+    "l9:porte"
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Et si on inscrivait maman ?",
+   "en": "What if we enrolled Mum?",
+   "s": "sourire"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Maman ? À un cours ?",
+   "en": "Mum? In a class?",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Avec des dames. Quatre dames, et une enseignante.",
+   "en": "With other ladies. Four ladies, and a woman teacher.",
+   "s": "sourire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Et le téléphone ? Elle appuie sur tout !",
+   "en": "And the phone? She presses everything!",
+   "s": "rire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "On l'installe la première fois. La deuxième, tu verras, c'est elle qui nous chasse !",
+   "en": "We set her up the first time. The second time, you'll see, she'll shoo us away!",
+   "s": "rire"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Et devant les autres, elle osera réciter ?",
+   "en": "And will she dare to recite in front of the others?",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Au début, tout bas. Jusqu'à ce qu'une autre dame se trompe avant elle.",
+   "en": "At first, very quietly. Until another lady makes a mistake before she does.",
+   "s": "amuse"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Rien de plus rassurant !",
+   "en": "Nothing more reassuring!",
+   "s": "rire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Trois soirs par semaine, sa porte fermée. Et nous, sur la pointe des pieds.",
+   "en": "Three evenings a week, her door closed. And us, on tiptoe.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Offrez-lui ça. Ça vaut mieux qu'un foulard de plus !",
+   "en": "Give her that. It's better than one more scarf!",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Classes de femmes, troisième promotion : rewayahacademy.com.",
+   "dit": "Classes de femmes, troisième promotion : Rewayah academy point com.",
+   "en": "Women's classes, third intake: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}
