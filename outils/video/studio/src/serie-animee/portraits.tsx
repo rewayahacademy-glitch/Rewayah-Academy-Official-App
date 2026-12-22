@@ -21,15 +21,18 @@ const khadija = acteur("khadija", [
   { t: 1.0, gx: -72, gy: -84, ga: -40, mainG: "repos", coudeG: [-128, 74], tangage: 4, roulis: -7 }, { t: 1.75, gx: -84, gy: 176, ga: 30, mainG: "plate", coudeG: null, roulis: 0 },
   { t: 2.0, humeur: "soupcon", v: { larme: 0.5 }, tangage: -3, lacet: 5, regard: [0, 0] }, { t: 3.1, humeur: "malin", v: { larme: 0.4 }, roulis: 5 }, { t: 3.55, humeur: "pleure", v: { larme: 0.7, rouge: 0.2 }, lacet: -6, tangage: 12, roulis: 0 },
 ], 4);
+const VERRE = `<g transform="translate(60 -4) rotate(100) scale(1.5)">${O.verreThe()}</g>`, LAIT = `<g transform="translate(40 -20) rotate(74) scale(.62)">${O.brique()}</g>`;
+// Un bruit, hors champ. Il a tout vu. Il boit son thé.
 const bilal = acteur("bilal", [
-  { t: -1, x: 0, y: T, humeur: "blase", lacet: 6, regard: [0, 0] },
-  { t: 0.5, humeur: "malin", regard: [0.6, 0] }, { t: 1.0, humeur: "content", v: { oeil: 0.2, rieur: 1, o: 0.05, dents: 0.4 }, rit: 0.85, tangage: 6 },
-  { t: 2.4, rit: 0, humeur: "doux", dx: 92, dy: -106, da: -114, mainD: "index", dm: 1, coudeD: [156, 86], tangage: 0 }, { t: 3.2, humeur: "blase", dx: 160, dy: 320, da: 88, mainD: "repos", dm: -1, coudeD: null, lacet: 6, regard: [0, 0] },
+  { t: -1, x: 0, y: T, humeur: "doux", lacet: -4, tangage: 4, regard: [0, 0.3], gx: -100, gy: 190, ga: 20, mainG: "plate", dx: 82, dy: 96, da: -100, mainD: "pince", dm: 1, tientD: VERRE, coudeD: [164, 190] },
+  { t: 0.45, humeur: "surpris", v: { o: 0, oeil: 1.2 }, lacet: 14, tangage: -2, regard: [1, 0], vif: 2 }, { t: 1.2, regard: [-1, 0], vif: 1.6 }, { t: 1.55, regard: [0, 0], lacet: 0 },
+  { t: 1.95, humeur: "doux", v: { oeil: 0.08 }, dx: 56, dy: 18, tangage: -7, regard: [0, 0], vif: 0.9 }, { t: 3.1, humeur: "doux", v: {}, dx: 82, dy: 96, lacet: -4, tangage: 4, regard: [0, 0.3] },
 ], 4);
+// La bouche pleine de lait, et quelque chose de drôle dans son dos.
 const yahya = acteur("yahya", [
-  { t: -1, x: 0, y: T - 20, bas: 60, humeur: "innocent", lacet: 0, gx: -90, gy: 236, dx: 90, dy: 236, regard: [0.4, -0.8] },
-  { t: 0.45, humeur: "avale", tremble: 1, tangage: 8, gx: -52, gy: -24, ga: -60, mainG: "plate", coudeG: [-122, 116] }, { t: 1.8, humeur: "rireFou", tremble: 0, rit: 1, vif: 1.7, tangage: -16, penche: -10, gx: -30, gy: 190, ga: 10, coudeG: null, dx: 140, dy: 130, da: -10, mainD: "etoile" },
-  { t: 3.15, rit: 0, humeur: "innocent", penche: 0, tangage: 0, gx: -90, gy: 236, ga: 92, mainG: "repos", dx: 90, dy: 236, da: 88, mainD: "repos", regard: [0.4, -0.8] },
+  { t: -1, x: 0, y: T - 20, bas: 60, humeur: "innocent", v: { joue: 0.7 }, lacet: 0, gx: -90, gy: 236, dx: 128, dy: 30, da: -80, mainD: "poing", dm: 1, tientD: LAIT, coudeD: [190, 176], regard: [0.6, -0.4] },
+  { t: 0.45, humeur: "avale", v: { joue: 0.7 }, tremble: 1, tangage: 8, regard: [0, 0] }, { t: 1.8, humeur: "rireFou", v: { joue: 0 }, tremble: 0, rit: 1, vif: 1.7, tangage: -14, penche: -6, gx: -30, gy: 190, ga: 10, mainG: "plate" },
+  { t: 3.1, rit: 0, humeur: "innocent", v: { joue: 0.7 }, penche: 0, tangage: 0, gx: -90, gy: 236, ga: 92, mainG: "repos", regard: [0.6, -0.4], vif: 1.2 },
 ], 4);
 const nafi = acteur("nafi", [
   { t: -1, x: 0, y: T - 40, saut: 236, lacet: -10, humeur: "concentre", gx: -112, gy: 6, ga: -100, mainG: "poing", tientG: TOC, dx: 62, dy: 112, da: 150, mainD: "poing", regard: [0, 0.2] },
@@ -41,9 +44,9 @@ const coupe = piste([[-1, 2], [0.3, 3], [0.65, 4], [3.6, 2]], 4, { f: 9, z: 1, r
 const lampeEtTable = `<g transform="translate(0 ${T})">${table()}</g>`;
 const D: [string, PlanDef][] = [
   ["maman", { id: "maman", d: 4, fond: "cuisine-flou", cam: cam(16, -392, 2.5), scene: (f) => O.pose(O.chaise(), 0, T - 60) + lum("lm", -50, maman.dessine(f, "ma")) + lampeEtTable + lampe() }],
-  ["khadija", { id: "khadija", d: 4, fond: "cuisine-flou", cam: cam(0, -482, 2.2), scene: (f) => lum("lk", -50, khadija.dessine(f, "kh")) + lampeEtTable + O.pose(O.planche(), 0, T - 362) + O.pose(O.rondelles(Math.round(coupe[f])), 0, T - 362) + O.pose(O.oignon(0.8), -96, T - 408) + lampe() }],
-  ["bilal", { id: "bilal", d: 4, fond: "cuisine-flou", cam: cam(8, -640, 2.2), scene: (f) => lum("lb", -50, bilal.dessine(f, "bi")) + lampe() }],
-  ["yahya", { id: "yahya", d: 4, fond: "cuisine-flou", cam: cam(0, -580, 2.15), scene: (f) => lum("ly", -50, yahya.dessine(f, "ya")) + lampeEtTable + lampe() }],
+  ["khadija", { id: "khadija", d: 4, fond: "cuisine-flou", foyer: { x: 420, y: -640, r: 1500 }, cam: cam(0, -482, 2.2), scene: (f) => lum("lk", -50, khadija.dessine(f, "kh")) + lampeEtTable + O.pose(O.planche(), 0, T - 362) + O.pose(O.rondelles(Math.round(coupe[f])), 0, T - 362) + O.pose(O.oignon(0.8), -96, T - 408) }],
+  ["bilal", { id: "bilal", d: 4, fond: "cuisine-flou", foyer: { x: 420, y: -640, r: 1500 }, cam: cam(8, -640, 2.2), scene: (f) => lum("lb", -50, bilal.dessine(f, "bi")) }],
+  ["yahya", { id: "yahya", d: 4, fond: "cuisine-flou", foyer: { x: 420, y: -640, r: 1500 }, cam: cam(0, -580, 2.15), scene: (f) => lum("ly", -50, yahya.dessine(f, "ya")) }],
   ["nafi", { id: "nafi", d: 4, fond: "cuisine-flou", cam: cam(-24, -434, 2.7), scene: (f) => O.pose(O.chaise(false), 0, T - 40) + lum("ln", -50, nafi.dessine(f, "na")) + lampeEtTable + lampe() }],
   ["monsieur", { id: "monsieur", d: 4, fond: "cuisine", foyer: { x: 500, y: -1200, r: 1500 }, cam: cam(PLACARD.x + 226, PLACARD.y - 150, 2.3), scene: (f) => O.pose(O.valise(), PLACARD.x + 250, PLACARD.y) + O.pose(O.boite(), PLACARD.x + 92, PLACARD.y - 2, 0, 0.92) + monsieur(f) }],
 ];
