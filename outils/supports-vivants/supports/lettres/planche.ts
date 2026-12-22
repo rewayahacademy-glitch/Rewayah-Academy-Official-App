@@ -2,7 +2,7 @@
 import { C, svg } from "../../moteur/base";
 import { arche, Carte, cartes, MotCoran, tableau, TRAIT } from "../../moteur/gestes";
 import type { Montre } from "../../moteur/planche";
-import { arabe, Corps, Lettre, Nom } from "../../moteur/scene";
+import { arabe, arabeRond, Corps, Lettre, Nom } from "../../moteur/scene";
 import { Bouche } from "./bouche";
 import { IMAGES } from "./images";
 
@@ -24,7 +24,7 @@ export const planche = (mot: string): Montre => (m, e, i) => {
   if (i === 4) { const S: Nom[] = ["tha", "ba", "ta", "tha", "ta", "ba", "ba", "tha", "ta"]; let k = 0, l: Lettre | null = null; const pose = () => { l?.vers({ x: -260, o: 0 }, 11, 1); const v = l; setTimeout(() => v?.oter(), 500); l = new Lettre(m, C.encre, { x: 1200, y: 500, k: 2, o: 0 }, S[k++ % S.length]); l.vers({ x: 500, o: 1 }, 11, 0.85); }; pose(); return { cle: () => "suite", joue: pose }; }
   if (i === 5) {
     const B = NOMS.map((n, j) => { const l = new Lettre(m, C.encre, { x: PLACES[j], y: 860, k: 0.9, o: 0 }, n); setTimeout(() => l.vers({ y: 760, o: 1 }), j * 80); return l; }); let g: Corps | null = null, k = 0, pose = true; const n = [0, 0, 0];
-    const ordre = [0, 2, 4, 1, 3, 5], avance = () => { if (pose) { if (k >= 6) return; const c = IMAGES[ordre[k]]; g = new Corps(m, `<path d="${arche(300, 470)}" fill="#fff" stroke="${C.filet}" stroke-width="5"/><path d="${arche(272, 292)}" transform="translate(0 -66)" fill="#C9AEFF"/><g transform="translate(0 -44) scale(1.06)">${c.svg}</g>${arabe(c.ar, 118, 0, 178, C.encre)}`, { x: 500, y: -260, k: 1 }, m.devant); g.vers({ y: 290 }, 12, 0.8); } else { const c = IMAGES[ordre[k++]], j = NOMS.indexOf(c.n); g?.vers({ x: PLACES[j] + (n[j]++ ? 78 : -78), y: 560, k: 0.42 }, 11, 0.8); B[j].bondit(0.8); } pose = !pose; }; avance(); return { cle: () => "suite", joue: avance };
+    const ordre = [0, 2, 4, 1, 3, 5], avance = () => { if (pose) { if (k >= 6) return; const c = IMAGES[ordre[k]]; g = new Corps(m, `<path d="${arche(300, 470)}" fill="#fff" stroke="${C.filet}" stroke-width="5"/><path d="${arche(272, 292)}" transform="translate(0 -66)" fill="#C9AEFF"/><g transform="translate(0 -44) scale(1.06)">${c.svg}</g>${arabeRond(c.ar, 118, 0, 178, C.encre)}`, { x: 500, y: -260, k: 1 }, m.devant); g.vers({ y: 290 }, 12, 0.8); } else { const c = IMAGES[ordre[k++]], j = NOMS.indexOf(c.n); g?.vers({ x: PLACES[j] + (n[j]++ ? 78 : -78), y: 560, k: 0.42 }, 11, 0.8); B[j].bondit(0.8); } pose = !pose; }; avance(); return { cle: () => "suite", joue: avance };
   }
   if (i === 6) {
     const em = 900, x = 500, y = 640, id = "trace" + Math.round(Math.random() * 1e6), P = TRAIT.map(([a, b]) => ({ x: x + a * em, y: y + b * em })); let d = `M${P[0].x} ${P[0].y}`; for (let j = 0; j < P.length - 1; j++) { const a = P[Math.max(0, j - 1)], b = P[j], c = P[j + 1], f = P[Math.min(P.length - 1, j + 2)]; d += ` C ${b.x + (c.x - a.x) / 6} ${b.y + (c.y - a.y) / 6}, ${c.x - (f.x - b.x) / 6} ${c.y - (f.y - b.y) / 6}, ${c.x} ${c.y}`; }

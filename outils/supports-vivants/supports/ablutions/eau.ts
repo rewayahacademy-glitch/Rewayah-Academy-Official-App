@@ -5,7 +5,7 @@
 import { h, render } from "preact";
 import { borne, calme, chaque, Etape, hasard, promesse, Pt, Ressort, svg } from "../../moteur/base";
 import { Presentateur } from "../../moteur/Presentateur";
-import { losange, Monde, Ton } from "../../moteur/scene";
+import { Monde, Ton } from "../../moteur/scene";
 import { EXPRESSIONS, NomExpression, Visage } from "../../moteur/visages";
 import { bruit, eau as clapotis } from "../../moteur/voix";
 import { lavabo as lavaboDessin, poignee, robinet, type Rond } from "./dessins";
@@ -104,6 +104,5 @@ export class Miroir {
   }
   fermer() { this.arret(); this.g.remove(); }
 }
-export { losange };
 /** Le lavabo, sans bruit, pour la planche de l'enseignant. */
 export const lavaboPlanche = (m: Monde, e: Etape, x: number, y1: number) => { const M = METAL[m.ton], g = (s: string) => { const n = svg("g", {}, m.arriere); n.innerHTML = s; return n; }; g(lavaboDessin(M, EAU[m.ton])); const f = new Filet(m, x, 116, y1, m.arriere); g(`<g transform="translate(${x - 500} 0)">${robinet(M)}</g><g transform="translate(${x + 128} 70)">${poignee(M)}</g>`); e.apres(() => f.fermer()); return f; };

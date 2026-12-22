@@ -7,7 +7,7 @@
 import { calme, el, Etape, maintenant, promesse, Pt, Saut, svg } from "./base";
 import { Geste, Main } from "./main";
 import { NomParole, PAROLES } from "./paroles";
-import { Corps, losange, Monde, Ton } from "./scene";
+import { Corps, lettreRonde, Monde, Ton } from "./scene";
 import { lecteur } from "./sons";
 import type { Dire, Troupe } from "./troupe";
 import { bruit } from "./voix";
@@ -15,7 +15,7 @@ import { bruit } from "./voix";
 /** Ce qu'on demande : les étapes à faire, et pourquoi. Réviser : on interroge d'abord. Rattraper : on explique d'abord, comme en classe. */
 export type Demande = { etapes: number[]; mode: "reviser" | "rattraper" | "devoir" };
 /** Ce qui repart vers l'enseignant. */
-export type Retour = { renforcer: string[]; buts: number; surButs: number };
+export type Retour = { renforcer: string[]; /** Pour chaque chose à renforcer, ce qui résiste, en quelques mots (« ses points, la lire »). */ quoi?: Record<string, string>; buts: number; surButs: number };
 export type But = { nom: string; etape: number };
 export type Donnees = { fatiha: string[]; mot: string; verset: { fr: string; ref: string }; mots: Record<string, string>; coran: { s: number; nom: string; v: string[]; basmala: string }[] };
 const pioche = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)];
@@ -37,6 +37,12 @@ export abstract class Support {
   protected abstract scene(i: number): Promise<void>;
   /** Ce qu'il faut revoir, en un mot par chose. */
   protected abstract aRenforcer(): string[];
+  /** Pour chaque chose à revoir, ce qui résiste. */
+  protected precise(): Record<string, string> | undefined { return undefined; }
+  /** L'élève recommence depuis le début : on oublie ce qui a été fait. */
+  protected recommence(): void {}
+  /** Juste avant la fin d'un devoir ou d'un cours rattrapé : ce qui résiste revient une fois. */
+  protected async avantLaFin(): Promise<void> {}
   /** Le dessin de la fin. */
   protected fin(): void {}
   /** Remet la scène à neuf avant une étape. */
@@ -51,26 +57,33 @@ export abstract class Support {
 
   // ───────── Les étapes ─────────
   async aller(i: number) {
-    this.T.taire(); this.e.finir(); lecteur.taire(); this.T.cacher(); this.T.mettre("bas"); this.T.consigne(null); this.T.a.b.langue.c = 0; this.mains.textContent = ""; this.mains.className = "mains"; this.monde.vider(); this.v = null; this.modele = null; this.hate = null; this.preparer(i);
+    this.T.taire(); this.e.finir(); lecteur.taire(); this.T.cacher(); this.T.mettre("bas"); this.T.consigne(null); this.T.a.b.langue.c = 0; this.mains.textContent = ""; this.mains.className = "mains"; this.monde.vider(); this.v = null; this.modele = null; this.hate = null; this.preparer(i); this.nommer(i);
     this.main ??= new Main(this.monde); this.main.cacher(); const e = (this.e = new Etape()), premiere = this.i < 0; this.i = i; this.quandMoment(i); this.surveiller();
     const suite = () => { const L = this.demande?.etapes; if (!L) { if (i < this.moments.length - 1) void this.aller(i + 1); else void this.bilan(); return; } const n = L.find((x) => x > i); if (n != null) void this.aller(n); else void this.cloture(); };
-    try { if (premiere && this.demande) await this.accueil(); await this.scene(i); if (e.vivante) { await e.pause(0.12); suite(); } } catch (x) { if (!(x instanceof Saut)) { console.error(x); if (e.vivante) suite(); } }
+    try { if (premiere && this.demande) await this.accueil(); await this.scene(i); if (e.vivante && this.demande && !this.demande.etapes.some((x) => x > i)) await this.avantLaFin(); if (e.vivante) { await e.pause(0.12); suite(); } } catch (x) { if (!(x instanceof Saut)) { console.error(x); if (e.vivante) suite(); } }
   }
+  /** Le nom de l'étape, écrit deux secondes en haut de la scène : on sait toujours où l'on en est. */
+  private nommer(i: number) { const n = this.moments.length; if (n > 14) return; const t = el("p", "chapitre"); t.setAttribute("aria-hidden", "true"); t.append(el("b", "", String(i + 1)), el("span", "", this.moments[i] ?? "")); this.mains.append(t); setTimeout(() => t.classList.add("part"), 2300); setTimeout(() => t.remove(), 2650); }
   /** Le devoir et le cours manqué commencent par une phrase : l'élève sait pourquoi il est là. */
   private async accueil() {
     const { mode: m, etapes } = this.demande!; if (m === "reviser") return; const d = el("div", "attend"), l = el("ol"); etapes.slice(0, 7).forEach((k) => l.append(el("li", "", this.moments[k] ?? ""))); if (etapes.length > 7) l.append(el("li", "", `et ${etapes.length - 7} autres`)); d.append(el("b", "", m === "devoir" ? this.t("Ton devoir", "Votre devoir") : this.t("Ce que ta classe a vu", "Ce que votre classe a vu")), l); this.mains.append(d); this.e.apres(() => d.remove());
     await this.recit(async () => { if (m === "devoir") { await this.dit("x30", "x30", "x40"); await this.dit("x31", null, null); } else { await this.dit("x32", "x32", "x41"); await this.dit("x33", "x33", "x42"); } }, false); d.classList.add("part"); await this.e.pause(0.18); d.remove();
   }
   arreter() { this.T.taire(); this.e.finir(); lecteur.taire(); this.main?.fermer(); this.monde.fermer(); this.mains.remove(); }
-  protected retour(): Retour { const L = this.butsDemandes(); return { renforcer: this.aRenforcer(), buts: L.filter((k) => this.atteints.has(k)).length, surButs: L.length }; }
+  protected retour(): Retour { const L = this.butsDemandes(); return { renforcer: this.aRenforcer(), quoi: this.precise(), buts: L.filter((k) => this.atteints.has(k)).length, surButs: L.length }; }
   private butsDemandes() { return this.buts.map((_, k) => k).filter((k) => !this.demande || this.demande.etapes.includes(this.buts[k].etape)); }
 
+  /** « À renforcer : ث (l'écrire) » : la lettre dans son sens, et ce qui résiste en quelques mots. */
+  private revoir(R: Retour): HTMLElement {
+    const d = el("span", "revoir", "À renforcer : "), vus = new Set(R.renforcer.map((r) => R.quoi?.[r] ?? "")), arabe = (r: string) => { if (!/[ء-ي]/.test(r)) return el("bdi", "", r); const b = el("bdi"); b.append(r.length === 1 ? lettreRonde(r) : arabeEcrit(r)); return b; };
+    R.renforcer.forEach((r, i) => { if (i) d.append(", "); d.append(arabe(r)); if (vus.size > 1 && R.quoi?.[r]) d.append(` (${R.quoi[r]})`); }); if (vus.size === 1 && [...vus][0]) d.append(` (${[...vus][0]})`); d.append("."); return d;
+  }
   /** Tout ce que la classe a vu est fait : on le dit, on l'envoie, et on s'arrête là. La suite se découvre avec l'enseignant. */
   async cloture() {
     this.T.taire(); this.e.finir(); this.T.cacher(); this.T.mettre("bas"); this.T.consigne(null); this.main?.cacher(); this.modele = null; this.mains.textContent = ""; this.monde.vider(); this.preparer(-1); this.e = new Etape(); const D = this.demande!;
     try {
       this.fin(); const entiere = D.etapes[D.etapes.length - 1] === this.moments.length - 1, s = el("div", "cloture"), R = this.retour();
-      s.append(el("b", "", D.mode === "devoir" ? "Ton devoir est fait.".replace("Ton", this.t("Ton", "Votre")) : entiere ? "La leçon est finie." : this.t("Tu es au même endroit que ta classe.", "Vous êtes au même endroit que votre classe.")), el("span", "", R.renforcer.length ? `À renforcer : ${R.renforcer.join(", ")}.` : entiere ? this.t("Relis-la demain, trois minutes.", "Relisez-la demain, trois minutes.") : this.t("La suite, c'est avec ton enseignant.", "La suite, c'est avec votre enseignant."))); this.mains.append(s); this.monde.eclat({ x: 500, y: 330 }, 12);
+      s.append(el("b", "", D.mode === "devoir" ? "Ton devoir est fait.".replace("Ton", this.t("Ton", "Votre")) : entiere ? "La leçon est finie." : this.t("Tu es au même endroit que ta classe.", "Vous êtes au même endroit que votre classe.")), R.renforcer.length ? this.revoir(R) : el("span", "", entiere ? this.t("Relis-la demain, trois minutes.", "Relisez-la demain, trois minutes.") : this.t("La suite, c'est avec ton enseignant.", "La suite, c'est avec votre enseignant."))); this.mains.append(s); this.monde.eclat({ x: 500, y: 330 }, 12);
       const c = this.boutons([{ v: "ok", t: "Envoyer à l'enseignant" }], "bas"); await c.p; c.oter(); bruit("pose-1", 1.4); this.finie(R); await this.dit("x34", "x34", "x43"); await this.e.pause(0.25); this.quitter();
     } catch (x) { if (!(x instanceof Saut)) console.error(x); }
   }
@@ -79,8 +92,8 @@ export abstract class Support {
   protected async bilan() {
     this.T.taire(); this.e.finir(); this.T.cacher(); this.T.mettre("bas"); this.T.consigne(null); this.main?.cacher(); this.modele = null; this.mains.textContent = ""; this.mains.className = "mains"; this.monde.vider(); this.v = null; this.preparer(-1); this.e = new Etape();
     try {
-      this.fin(); const R = this.retour(), h = new Date(), s = el("div", "cloture"); s.append(el("b", "", `Leçon faite aujourd'hui à ${h.getHours()} h ${String(h.getMinutes()).padStart(2, "0")}`)); if (R.surButs) s.append(el("span", "", `${R.buts} ${R.buts > 1 ? "objectifs atteints" : "objectif atteint"} sur ${R.surButs}.`)); s.append(el("span", "", R.renforcer.length ? `À renforcer : ${R.renforcer.join(", ")}.` : this.t("À refaire demain, trois minutes.", "À refaire demain, trois minutes."))); this.mains.append(s); bruit("pose-1", 1.4); this.monde.eclat({ x: 500, y: 330 }, 14); this.finie(R);
-      const f = this.boutons([{ v: "quitter", t: "Terminer" }, { v: "refaire", t: "Recommencer", fort: false }], "bas"), r = await f.p; if (r === "refaire") { this.atteints.clear(); this.quandBut(this.atteints); void this.aller(0); } else this.quitter();
+      this.fin(); const R = this.retour(), h = new Date(), s = el("div", "cloture"); s.append(el("b", "", `Leçon faite aujourd'hui à ${h.getHours()} h ${String(h.getMinutes()).padStart(2, "0")}`)); if (R.surButs) s.append(el("span", "", `${R.buts} ${R.buts > 1 ? "objectifs atteints" : "objectif atteint"} sur ${R.surButs}.`)); s.append(R.renforcer.length ? this.revoir(R) : el("span", "", "À refaire demain, trois minutes.")); this.mains.append(s); bruit("pose-1", 1.4); this.monde.eclat({ x: 500, y: 330 }, 14); this.finie(R);
+      const f = this.boutons([{ v: "quitter", t: "Terminer" }, { v: "refaire", t: "Recommencer", fort: false }], "bas"), r = await f.p; if (r === "refaire") { this.atteints.clear(); this.recommence(); this.quandBut(this.atteints); void this.aller(0); } else this.quitter();
     } catch (x) { if (!(x instanceof Saut)) console.error(x); }
   }
 
@@ -121,14 +134,14 @@ export abstract class Support {
 
   // ───────── La main qui montre ─────────
   /** Le geste attendu maintenant : la main le fait une fois au début, puis chaque fois que l'élève reste sans rien faire. */
-  protected guide(f: (() => [Geste, Pt[]] | null) | null, apres = 0.9) { this.modele = f; this.main?.cacher(); this.vieux = maintenant(); this.montres = 0; this.premier = apres; }
-  private premier = 0.9;
+  protected guide(f: (() => [Geste, Pt[]] | null) | null, apres = 0.9, aidee: (() => void) | null = null) { this.modele = f; this.main?.cacher(); this.vieux = maintenant(); this.montres = 0; this.premier = apres; this.aidee = aidee; }
+  private premier = 0.9; /** Appelé quand la main montre vraiment le geste : ce n'est plus « sans aide ». */ private aidee: (() => void) | null = null;
   protected agit() { this.vieux = maintenant(); this.main?.cacher(); }
   private surveiller() {
     const e = this.e, svg = this.monde.svg; let muet = 0; e.ecoute(svg, "pointerdown", () => this.agit(), { capture: true } as AddEventListenerOptions); e.ecoute(this.mains, "pointerdown", () => this.agit(), { capture: true } as AddEventListenerOptions);
     const i = setInterval(() => {
       if (!this.modele || !this.main || this.main.montre) return; const d = maintenant() - this.vieux; if (this.T.repond) return;
-      if (d > (this.montres ? 6 : this.premier)) { const g = this.modele(); if (!g) return; this.montres++; this.vieux = maintenant() + 1.6; void this.main.montrer(g[0], g[1], this.montres === 1 ? 1 : 2); }
+      if (d > (this.montres ? 6 : this.premier)) { const g = this.modele(); if (!g) return; this.montres++; this.aidee?.(); this.vieux = maintenant() + 1.6; void this.main.montrer(g[0], g[1], this.montres === 1 ? 1 : 2); }
       // Un long silence : ils lui laissent le temps, avec douceur, une seule fois par leçon.
       if (this.montres >= 2 && !this.sobre && !this.T.parle && ++muet === 6 && this.silences++ === 0) void this.T.dire(e, this.vous ? "x22" : "x10").then(() => this.T.dire(e, this.vous ? "x23" : "x11")).catch(() => {});
     }, 250); e.apres(() => clearInterval(i));
@@ -137,7 +150,7 @@ export abstract class Support {
   // ───────── Les boutons ─────────
   protected boutons<V extends string>(L: { v: V; t: string; fort?: boolean; ar?: string; sous?: string }[], classe = ""): { p: Promise<V>; boites: Record<V, HTMLButtonElement>; oter: () => void } {
     const { p, ok } = promesse<V>(), d = el("div", `rang ${classe}`), boites = {} as Record<V, HTMLButtonElement>;
-    L.forEach((x) => { const b = el("button", x.fort === false ? "choix" : "choix fort"); b.type = "button"; if (x.ar) { const a = el("span", "ar", x.ar); a.lang = "ar"; b.append(a); } if (x.t) b.append(el("span", "t", x.t)); if (x.sous) b.append(el("span", "sous", x.sous)); b.addEventListener("click", () => { bruit("appui-1"); b.classList.add("pris"); ok(x.v); }); d.append(b); boites[x.v] = b; });
+    L.forEach((x) => { const b = el("button", x.fort === false ? "choix" : "choix fort"); b.type = "button"; if (x.ar) { const a = el("span", "ar"); a.append(lettreRonde(x.ar)); b.append(a); } if (x.t) b.append(el("span", "t", x.t)); if (x.sous) b.append(el("span", "sous", x.sous)); b.addEventListener("click", () => { bruit("appui-1"); b.classList.add("pris"); ok(x.v); }); d.append(b); boites[x.v] = b; });
     this.mains.append(d); const oter = () => { d.classList.add("part"); setTimeout(() => d.remove(), 200); }; this.e.apres(() => d.remove()); return { p: this.e.attend(p), boites, oter };
   }
   /** Le bouton pour continuer. */
@@ -150,7 +163,7 @@ export abstract class Support {
   private dessinerPortes(neuve = -1): Corps[] {
     const m = this.monde, L = this.butsDemandes(), n = L.length, l = Math.min(200, 860 / Math.max(1, n) - 26); this.voile(true);
     return L.map((k, j) => {
-      const oui = this.atteints.has(k) && k !== neuve, g = new Corps(m, "", { x: 500 + ((n - 1) / 2 - j) * (l + 26), y: 540, k: 0.6, o: 0 }, m.devant), dessin = (allumee: boolean) => `<path d="${arche(l, l * 1.72)}" fill="${allumee ? m.theme.accent : m.theme.carte}" ${allumee || m.ton !== "adulte" ? "" : `stroke="${m.theme.filet}" stroke-width="5"`} opacity="${allumee || m.ton === "adulte" ? 1 : 0.32}"/><path d="${arche(l * 0.66, l * 1.3)}" transform="translate(0 ${l * 0.21})" fill="${allumee ? "#fff" : m.theme.surCarte}" opacity="${allumee ? 0.92 : 0.1}"/>${allumee ? `<path d="${losange(l * 0.17)}" transform="translate(0 ${l * 0.16})" fill="${m.ton === "adulte" ? m.theme.accent : "#6538E4"}"/>` : ""}`;
+      const oui = this.atteints.has(k) && k !== neuve, g = new Corps(m, "", { x: 500 + ((n - 1) / 2 - j) * (l + 26), y: 540, k: 0.6, o: 0 }, m.devant), dessin = (allumee: boolean) => `<path d="${arche(l, l * 1.72)}" fill="${allumee ? m.theme.accent : m.theme.carte}" ${allumee || m.ton !== "adulte" ? "" : `stroke="${m.theme.filet}" stroke-width="5"`} opacity="${allumee || m.ton === "adulte" ? 1 : 0.32}"/><path d="${arche(l * 0.66, l * 1.3)}" transform="translate(0 ${l * 0.21})" fill="${allumee ? "#fff" : m.theme.surCarte}" opacity="${allumee ? 0.92 : 0.1}"/>${allumee ? `<circle cy="${l * 0.16}" r="${l * 0.13}" fill="${m.ton === "adulte" ? m.theme.accent : "#6538E4"}"/>` : ""}`;
       g.g.innerHTML = dessin(oui); (g as Corps & { allumer?: () => void }).allumer = () => { g.g.innerHTML = dessin(true); g.bondit(1.5); }; setTimeout(() => g.vers({ y: 470, k: 1, o: 1 }), j * 80); return g;
     });
   }
@@ -159,9 +172,11 @@ export abstract class Support {
     const G = this.dessinerPortes(), l = el("ol", "buts"); this.butsDemandes().forEach((k) => l.append(el("li", "", this.buts[k].nom))); this.mains.append(l); this.e.apres(() => l.remove());
     await this.recit(dire); await this.pause(0.25); l.classList.add("part"); this.voile(false); G.forEach((g, i) => setTimeout(() => g.vers({ y: -260, o: 0 }, 9, 1), i * 40)); await this.e.pause(0.28); l.remove(); G.forEach((g) => g.oter());
   }
-  /** Un objectif est atteint : sa porte s'allume devant lui. */
+  /** Un objectif est atteint : on le retient, et sa porte s'allume en haut de la page. Rend faux s'il l'était déjà, ou s'il n'est pas demandé. */
+  protected valider(k: number) { if (this.atteints.has(k) || !this.butsDemandes().includes(k)) return false; this.atteints.add(k); this.quandBut(this.atteints); return true; }
+  /** La même chose, avec la scène des portes : la porte s'allume devant lui. */
   protected async but(k: number, atteint = true) {
-    if (!atteint || this.atteints.has(k) || !this.butsDemandes().includes(k)) return; this.atteints.add(k); this.quandBut(this.atteints); this.guide(null); this.consigne(null);
+    if (!atteint || !this.valider(k)) return; this.guide(null); this.consigne(null);
     const L = this.butsDemandes(), G = this.dessinerPortes(k), g = G[L.indexOf(k)] as Corps & { allumer: () => void }, nom = el("p", "but-dit", this.buts[k].nom); this.mains.append(nom); this.e.apres(() => nom.remove()); await this.e.pause(calme ? 0.2 : 0.5);
     g.allumer(); bruit("bulle-2", 1.5); this.monde.rond({ x: g.x.c, y: 470 }, this.monde.theme.accent, 70, 260); this.monde.eclat({ x: g.x.c, y: 380 }, 14); const n = this.atteints.size - 1, tout = L.every((x) => this.atteints.has(x)), id = this.motDuBut(n, tout); await (id ? this.T.dire(this.e, id[0], { seg: id[1], genre: "reaction" }) : this.e.pause(0.9)); await this.e.pause(0.45);
     nom.remove(); this.voile(false); G.forEach((x, i) => setTimeout(() => x.vers({ y: -260, o: 0 }, 9, 1), i * 40)); await this.e.pause(0.26); G.forEach((x) => x.oter());
@@ -185,6 +200,6 @@ export abstract class Support {
   /** Le lecteur n'a pas encore enregistré ce son : on le dit une fois, simplement, et la leçon continue. */
   protected avouer(hp?: HTMLElement) { hp?.classList.add("tremble"); setTimeout(() => hp?.classList.remove("tremble"), 400); if (this.avoue) return; this.avoue = true; const s = el("p", "aveu", "Ici, la voix du lecteur. Elle n'est pas encore enregistrée."); this.mains.append(s); setTimeout(() => s.remove(), 3600); }
   /** Joue un son du lecteur au toucher ; dit la vérité s'il manque. Rend vrai s'il a été entendu. */
-  protected entendre(id: string) { const s = lecteur.jouer(id); if (s) this.T.taire(); else this.avouer(); return s > 0; }
+  protected entendre(id: string) { const s = lecteur.jouer(id); if (!s) this.avouer(); return s > 0; }
   protected pioche = pioche;
 }

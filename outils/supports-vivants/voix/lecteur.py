@@ -7,6 +7,8 @@ Le contenu n'est jamais changé : on coupe entre deux paroles, on met à la mêm
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
 ICI = os.path.dirname(os.path.abspath(__file__)); SRC, PAGE = sys.argv[1:3]; SR, REPERE, TETE, MAX = 44100, 0.10, 0.4, 72.0
+# Une lettre seule : sa consonne est bien plus faible que sa voyelle ; on la relève un peu, pour qu'on l'entende aussi sur un petit téléphone.
+CLAIR = "highpass=f=70,compand=attacks=0.004:decays=0.06:soft-knee=6:points=-90/-90|-66/-68|-52/-46|-40/-34|-28/-24|-14/-12|0/-3:gain=0:volume=-60:delay=0.004"
 J = json.load(open(f"{ICI}/../lecons/lecteur.json", encoding="utf-8")); os.makedirs(f"{PAGE}/lecteur", exist_ok=True); r = lambda v: round(float(v), 3)
 
 def lis(f, a=None, b=None, filtre=None):
@@ -26,7 +28,7 @@ M = f"{ICI}/../lecons/lecteur-mesures.json"; sortie = json.load(open(M)) if os.p
 if not sys.argv[3:]:
     suite, t, sons = [], TETE, {}
     for i, (s, f, a, b) in J["extraits"].items():
-        x = bords(lis(f"{SRC}/{f}", a, b, "highpass=f=90,afftdn=nr=14:nf=-42" if s == "nouraniyya" else "highpass=f=60")); x *= min(.15 / force(x), .97 / float(np.abs(x).max()) * 1.5); sons[i] = [r(t), r(len(x) / SR), s]; suite += [x, np.zeros(int(.2 * SR), np.float32)]; t += len(x) / SR + int(.2 * SR) / SR
+        x = bords(lis(f"{SRC}/{f}", a, b, CLAIR if s == "bitar" else "highpass=f=60"), z=.3 if i[0] == "v" else .05); x *= min(.15 / force(x), .97 / float(np.abs(x).max()) * 1.5); sons[i] = [r(t), r(len(x) / SR), s]; suite += [x, np.zeros(int(.2 * SR), np.float32)]; t += len(x) / SR + int(.2 * SR) / SR
     sortie["paroles"] = {"fichier": "lecteur/paroles.mp4", "poids": ecrire("paroles", np.concatenate(suite), "72k"), "sons": sons}; print("paroles et lettres :", len(sons), "sons,", sortie["paroles"]["poids"] // 1024, "Ko")
 for s in [int(k) for k in sys.argv[3:]]:
     C = json.load(open(f"{SRC}/coran/cale.json"))[str(s)]; x = lis(f"{SRC}/coran/menshawi_{s:03d}.mp3"); x *= .15 / force(x); L = []  # chaque lecture : [verset, phrases]

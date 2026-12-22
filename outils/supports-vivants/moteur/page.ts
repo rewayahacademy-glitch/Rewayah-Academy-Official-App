@@ -14,7 +14,7 @@ import { poserStudio, relierSons } from "./studio";
 import { poserTrouvees } from "./trouvees";
 import type { Demande, Donnees, Retour, Support } from "./support";
 import { Plan, Replique, Troupe } from "./troupe";
-import { Bruits, charger, chargerBruits, couper, Piste, reveiller, son } from "./voix";
+import { Bruits, charger, chargerBruits, couper, journal, Piste, reveiller, son } from "./voix";
 
 type Voix = { repliques: Record<string, Replique>; piste: Piste; poids: number };
 declare const DONNEES: Donnees & { lecteur: VoixLecteur; supports: Record<NomSupport, Partial<Record<Ton, Voix>>>; bruits: Bruits | null };
@@ -52,7 +52,7 @@ const ouvrir = async (id: NomSupport, ton: Ton, demande: Demande | null = null, 
   L.finie = (r) => { if (fini) { fini(r); return; } const h = new Date(); memoire.ecrire({ [`${id}-${ton}`]: { jour: h.toDateString(), h: `${h.getHours()} h ${String(h.getMinutes()).padStart(2, "0")}`, r: r.renforcer } }); etats(); }; L.quitter = () => fermer(true);
   cadrer(); troupe.cadre = "sortis"; troupe.placer(true); await new Promise((r) => setTimeout(r, 120)); if (tour === ouvre) void L.aller(demande?.etapes[0] ?? 0);
 };
-const fermer = (retour: boolean) => { lecon?.arreter(); lecon = null; $("#troupe").textContent = ""; troupe = null; if (!retour) return; ouvre++; son.planche = true; salle.hidden = true; document.body.classList.remove("dedans"); $("#accueil").inert = false; adresse(location.pathname + location.search); dernier?.focus({ preventScroll: true }); };
+const fermer = (retour: boolean) => { lecon?.arreter(); lecon = null; troupe?.fermer(); $("#troupe").textContent = ""; troupe = null; if (!retour) return; ouvre++; son.planche = true; salle.hidden = true; document.body.classList.remove("dedans"); $("#accueil").inert = false; adresse(location.pathname + location.search); dernier?.focus({ preventScroll: true }); };
 salle.addEventListener("pointerdown", (e) => { if ((e.target as HTMLElement).closest("button")) return; const r = salle.getBoundingClientRect(); troupe?.toucher({ x: e.clientX - r.left, y: e.clientY - r.top }); });
 $("#quitter").addEventListener("click", () => fermer(true));
 const boutonSon = $("#son"); boutonSon.addEventListener("click", () => { reveiller(); couper(!son.coupe); boutonSon.setAttribute("aria-pressed", String(son.coupe)); boutonSon.classList.toggle("coupe", son.coupe); });
@@ -75,4 +75,4 @@ const peindre = (t: string) => { document.querySelectorAll<HTMLButtonElement>(`[
 const garder = async (t: string, o: Avis) => { avis[t] = { ...avis[t], ...o, le: new Date().toISOString() }; peindre(t); const s = document.querySelector(`[data-dit="${t}"]`)!; if (!db) { memoire.ecrire({ avis }); s.textContent = "Gardé sur cet appareil seulement. Dites-le-moi aussi dans la conversation."; return; } s.textContent = "Un instant…"; try { await db.doc(`avis/${t}`).set(avis[t]); s.textContent = "Noté. Je le lirai."; } catch { memoire.ecrire({ avis }); s.textContent = "Pas enregistré : dites-le-moi dans la conversation."; } };
 document.querySelectorAll<HTMLElement>("[data-avis]").forEach((z) => { const t = z.dataset.avis!; z.querySelectorAll<HTMLButtonElement>("[data-choix]").forEach((b) => b.addEventListener("click", () => void garder(t, { choix: b.dataset.choix }))); let m = 0; const n = z.querySelector("textarea")!; n.addEventListener("input", () => { clearTimeout(m); m = window.setTimeout(() => void garder(t, { note: n.value.slice(0, 1500) }), 900); }); });
 void (async () => { try { const c = (window as any).claude; db = c?.use ? await c.use("db") : null; if (!db) { const depart = memoire.lire().avis ?? {}; Object.assign(avis, depart); Object.keys(avis).forEach(peindre); return; } direct.relier(db); void relierSons(db); db.collection("avis").onSnapshot((q: any) => { q.docs.forEach((d: any) => { avis[d.id] = { ...(d.data() ?? {}) }; peindre(d.id); }); }, () => {}); } catch { /* la page reste entière */ } })();
-(window as any).__lecon = { ouvrir, fermer, direct, lecteur, get lecon() { return lecon; }, get troupe() { return troupe; }, borne };
+(window as any).__lecon = { ouvrir, fermer, direct, lecteur, journal, get lecon() { return lecon; }, get troupe() { return troupe; }, borne };

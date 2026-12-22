@@ -7,7 +7,7 @@
 import type { Ton } from "./scene";
 import type { NomSupport } from "../supports";
 
-export type Tache = { h: string; renforcer: string[]; buts: number; sur: number };
+export type Tache = { h: string; renforcer: string[]; /** Ce qui résiste, pour chaque chose à renforcer. */ quoi?: Record<string, string> | null; buts: number; sur: number };
 export type Cours = {
   support: NomSupport; ton: Ton; acte: number; i: number; loin: number; arret: number;
   /** Le dernier geste de l'enseignant sur la planche : un numéro qui monte, et ce qu'il a touché. */

@@ -3,7 +3,7 @@
   "sources": {
     "hisn": { "qui": "Hamad ad-Durayhim", "quoi": "Hisn al-Muslim, lu chapitre par chapitre", "ou": "IslamHouse.com", "url": "https://islamhouse.com/ar/audios/263352/" },
     "livret": { "qui": "La bibliothèque des livres lus", "quoi": "« La description de la prière du Prophète ﷺ », livret du cheikh Ibn Baz, lu à voix haute", "ou": "IslamHouse.com", "url": "https://islamhouse.com/ar/audios/213201/" },
-    "nouraniyya": { "qui": "Un maître de la Qâ'ida Nûrâniyya", "quoi": "La Qâ'ida Nûrâniyya en leçons filmées, première leçon", "ou": "IslamHouse.com", "url": "https://islamhouse.com/ur/videos/309855/" },
+    "bitar": { "qui": "Rima Bitar, professeure d'arabe", "quoi": "« The Arabic Alphabet », les vingt-huit lettres, une par une", "ou": "archive.org", "url": "https://archive.org/details/TheArabicAlphabet2", "droits": "CC0 1.0 (domaine public) : on peut la copier et la publier sans rien demander" },
     "minshawi": { "qui": "Cheikh Muhammad Siddîq al-Minshâwî", "quoi": "Le mushaf enseignant : il lit, des enfants répètent", "ou": "IslamHouse.com", "url": "https://api3.islamhouse.com/v3/paV29H2gm56kvLPy/quran/get-recitation/422812/ar/json" }
   },
   "extraits": {
@@ -16,9 +16,10 @@
     "p-pardon": ["hisn", "hisn_021.mp3", 7.06, 8.42],
     "p-takbir": ["livret", "ibnbaz.mp3", 655.45, 656.52],
     "p-salut": ["livret", "ibnbaz.mp3", 720.72, 722.58],
-    "l-ba": ["nouraniyya", "nour/309855.wav", 522.04, 522.86],
-    "l-ta": ["nouraniyya", "nour/309855.wav", 523.3, 523.92],
-    "l-tha": ["nouraniyya", "nour/309855.wav", 524.18, 524.94]
+    "l-ba": ["bitar", "lettres/alphabet2.mp3", 31.115, 31.8],
+    "l-ta": ["bitar", "lettres/alphabet2.mp3", 35.285, 35.8],
+    "l-tha": ["bitar", "lettres/alphabet2.mp3", 39.205, 39.9],
+    "v-14-27": ["minshawi", "verset/014.mp3", 1211.37, 1222.44]
   },
-  "coran": { "source": "minshawi", "ailleurs": { "86": "mp3quran.net (https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/086.mp3), la même lecture : le fichier « sourate 86 » d'IslamHouse contient la sourate 85. Droits, page https://www.mp3quran.net/ar/privacy, lue le 22/12/2026 : « All rights are available to everyone, and we allow any visitor or developer to copy any material »" } }
+  "coran": { "source": "minshawi", "ailleurs": { "14:27": "mp3quran.net (https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/014.mp3), le premier souffle du cheikh, avant que les enfants répètent ; mêmes droits que la sourate 86", "86": "mp3quran.net (https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/086.mp3), la même lecture : le fichier « sourate 86 » d'IslamHouse contient la sourate 85. Droits, page https://www.mp3quran.net/ar/privacy, lue le 22/12/2026 : « All rights are available to everyone, and we allow any visitor or developer to copy any material »" } }
 }

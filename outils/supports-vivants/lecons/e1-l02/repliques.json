@@ -13,7 +13,13 @@
    "e12",
    "e13",
    "e14",
-   "e15"
+   "e15",
+   "e16",
+   "e17",
+   "e18",
+   "e19",
+   "e20",
+   "e21"
   ],
   "adolescent": [
    "a1",
@@ -23,7 +29,11 @@
    "a10",
    "a11",
    "a12",
-   "a13"
+   "a13",
+   "a14",
+   "a15",
+   "a16",
+   "a17"
   ],
   "adulte": [
    "d1",
@@ -33,7 +43,11 @@
    "d10",
    "d11",
    "d12",
-   "d13"
+   "d13",
+   "d14",
+   "d15",
+   "d16",
+   "d17"
   ]
  },
  "scenes": {
@@ -1896,6 +1910,663 @@
     "texte": "Recommencez sans crainte : c'est la main qui retient.",
     "s": "tendre",
     "e": "tendre"
+   }
+  ],
+  "e16": [
+   {
+    "id": "e200",
+    "qui": "k",
+    "texte": "Te revoilà, capitaine ! Vite : le phare est éteint.",
+    "s": "enthousiaste phare:surpris",
+    "e": "sourire phare:gene"
+   },
+   {
+    "id": "e201",
+    "qui": "b",
+    "texte": "Et mes bateaux sont encore en mer !",
+    "s": "gene",
+    "e": "touche"
+   },
+   {
+    "id": "e202",
+    "qui": "k",
+    "texte": "Regarde ses fenêtres. Quand tu réussis sans aide, une fenêtre s'allume.",
+    "s": "invite",
+    "e": "surpris",
+    "g": "index"
+   },
+   {
+    "id": "e203",
+    "qui": "b",
+    "texte": "Et quand tout brille ?",
+    "s": "interroge",
+    "e": "sourire",
+    "vif": 1
+   },
+   {
+    "id": "e204",
+    "qui": "k",
+    "texte": "Les bateaux retrouvent le port.",
+    "s": "tendre",
+    "e": "enthousiaste"
+   },
+   {
+    "id": "e205",
+    "qui": "b",
+    "texte": "Alors on se dépêche ! Euh… on s'applique, je veux dire.",
+    "s": "enthousiaste euh:gene",
+    "e": "amuse",
+    "vif": 1
+   }
+  ],
+  "e17": [
+   {
+    "id": "e210",
+    "qui": "k",
+    "texte": "Chaque bateau a retrouvé ses points. Le premier étage s'allume !",
+    "s": "enthousiaste",
+    "e": "rire"
+   },
+   {
+    "id": "e211",
+    "qui": "b",
+    "texte": "Deuxième étage ! Tu sais où va la langue.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e212",
+    "qui": "k",
+    "texte": "Troisième étage ! Tu les reconnais, même la nuit.",
+    "s": "enthousiaste",
+    "e": "surpris"
+   },
+   {
+    "id": "e213",
+    "qui": "b",
+    "texte": "Quatrième étage ! Tu lis le début d'un mot.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e214",
+    "qui": "k",
+    "texte": "Cinquième étage ! Ta main s'en souvient.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e222",
+    "qui": "b",
+    "texte": "Tiens, là, ça dort encore. On y reviendra.",
+    "s": "complice",
+    "e": "tendre"
+   }
+  ],
+  "e18": [
+   {
+    "id": "e206",
+    "qui": "k",
+    "texte": "Au port, chaque bateau doit dire son nom. Viens, on le fabrique avec la bouche !",
+    "s": "enthousiaste",
+    "e": "surpris",
+    "g": "ouvertes"
+   },
+   {
+    "id": "e207",
+    "qui": "b",
+    "texte": "Pendant ce temps, moi, j'ai réparé d'autres bateaux. Sans aide !",
+    "s": "enthousiaste",
+    "e": "interroge"
+   },
+   {
+    "id": "e260",
+    "qui": "k",
+    "texte": "Le soir tombe, et les premiers bateaux arrivent. Range chacun chez lui !",
+    "s": "invite",
+    "e": "surpris"
+   },
+   {
+    "id": "e250",
+    "qui": "b",
+    "texte": "Oh là là, il fait trop noir. On ne voit plus rien !",
+    "s": "gene",
+    "e": "tendre"
+   },
+   {
+    "id": "e251",
+    "qui": "k",
+    "texte": "Alors, écoute. Quel bateau appelle ?",
+    "s": "complice",
+    "e": "surpris",
+    "g": "index"
+   },
+   {
+    "id": "e263",
+    "qui": "b",
+    "texte": "Ceux-là sont à l'abri. Et personne n'a coulé !",
+    "s": "rire",
+    "e": "amuse"
+   },
+   {
+    "id": "e208",
+    "qui": "k",
+    "texte": "Il manque un bateau au port. Dessine-le ! Pose ton doigt à droite, et glisse.",
+    "s": "invite",
+    "e": "sourire"
+   }
+  ],
+  "e19": [
+   {
+    "id": "e240",
+    "qui": "k",
+    "texte": "Et ton bateau peut devenir les trois sœurs ! Fais d'abord celle aux trois points.",
+    "s": "enthousiaste",
+    "e": "surpris"
+   },
+   {
+    "id": "e241",
+    "qui": "k",
+    "texte": "Maintenant, celle aux deux points.",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "e242",
+    "qui": "b",
+    "texte": "Et pour finir, celle dont le point sait nager !",
+    "s": "complice",
+    "e": "sourire"
+   },
+   {
+    "id": "e223",
+    "qui": "b",
+    "texte": "Attends ! Avant la grande lampe, il reste des fenêtres à réveiller.",
+    "s": "surpris",
+    "e": "tendre"
+   },
+   {
+    "id": "e224",
+    "qui": "b",
+    "texte": "Et hop, allumée !",
+    "s": "rire",
+    "e": "sourire"
+   },
+   {
+    "id": "e225",
+    "qui": "k",
+    "texte": "Celle-là, tu la travailleras avec ton enseignant.",
+    "s": "tendre",
+    "e": "tendre"
+   }
+  ],
+  "e20": [
+   {
+    "id": "e215",
+    "qui": "k",
+    "texte": "Il ne reste que la grande lampe. Pour elle, un vrai mot du Coran : nos trois sœurs y sont.",
+    "s": "tendre",
+    "e": "serein"
+   },
+   {
+    "id": "e230",
+    "qui": "b",
+    "texte": "Le phare est allumé ! Ils rentrent. Ils rentrent tous !",
+    "s": "enthousiaste",
+    "e": "rire",
+    "g": "ouvertes"
+   },
+   {
+    "id": "e231",
+    "qui": "k",
+    "texte": "C'est grâce à toi, capitaine.",
+    "s": "tendre",
+    "e": "sourire",
+    "g": "coeur"
+   },
+   {
+    "id": "e232",
+    "qui": "b",
+    "texte": "Et maintenant… je peux goûter une datte ?",
+    "s": "gene",
+    "e": "amuse"
+   },
+   {
+    "id": "e233",
+    "qui": "k",
+    "texte": "Une seule, Bilal.",
+    "s": "complice",
+    "e": "rire",
+    "vif": 1
+   }
+  ],
+  "a14": [
+   {
+    "id": "a200",
+    "qui": "k",
+    "texte": "Regarde ce mot. Il vient du Coran.",
+    "s": "grave",
+    "e": "serein"
+   },
+   {
+    "id": "a201",
+    "qui": "b",
+    "texte": "La première fois, moi, je n'ai rien reconnu.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "a202",
+    "qui": "k",
+    "texte": "Trois de ses lettres sont presque jumelles. À la fin, tu les retrouveras sans nous.",
+    "s": "sourire",
+    "e": "interroge"
+   },
+   {
+    "id": "a204",
+    "qui": "k",
+    "texte": "Chaque fois que tu réussis sans aide, une lettre s'éclaire.",
+    "s": "invite",
+    "e": "surpris",
+    "g": "index"
+   },
+   {
+    "id": "a203",
+    "qui": "b",
+    "texte": "Et si je les connais déjà ?",
+    "s": "complice",
+    "e": "interroge"
+   },
+   {
+    "id": "a205",
+    "qui": "k",
+    "texte": "Alors montre, au lieu de parler.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   }
+  ],
+  "a15": [
+   {
+    "id": "a210",
+    "qui": "k",
+    "texte": "Leurs points : tu les as.",
+    "s": "sourire",
+    "e": "surpris"
+   },
+   {
+    "id": "a211",
+    "qui": "b",
+    "texte": "La langue : au bon endroit.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "a212",
+    "qui": "k",
+    "texte": "L'œil est rapide. Bilal confirme.",
+    "s": "complice",
+    "e": "gene"
+   },
+   {
+    "id": "a213",
+    "qui": "b",
+    "texte": "Tu lis le début d'un mot. Là, ça devient sérieux.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "a214",
+    "qui": "k",
+    "texte": "Et ta main s'en souvient.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "a222",
+    "qui": "b",
+    "texte": "Celle-là résiste. On la reprend avant la fin.",
+    "s": "reflexion",
+    "e": "tendre"
+   }
+  ],
+  "a16": [
+   {
+    "id": "a250",
+    "qui": "k",
+    "texte": "Sans les voir, maintenant. Écoute, et choisis.",
+    "s": "invite",
+    "e": "surpris"
+   },
+   {
+    "id": "a251",
+    "qui": "b",
+    "texte": "Là, je perds à tous les coups.",
+    "s": "gene",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "a240",
+    "qui": "k",
+    "texte": "La même forme peut devenir trois lettres. Fais celle aux trois points.",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "a241",
+    "qui": "k",
+    "texte": "Celle aux deux points.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "a242",
+    "qui": "b",
+    "texte": "Et la première. Un point, au bon endroit.",
+    "s": "complice",
+    "e": "sourire"
+   },
+   {
+    "id": "a223",
+    "qui": "k",
+    "texte": "Avant d'ouvrir le mot, reprenons ce qui résiste.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "a224",
+    "qui": "b",
+    "texte": "Réglé.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "a225",
+    "qui": "k",
+    "texte": "Celle-là, vois-la avec ton enseignant.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "a230",
+    "qui": "k",
+    "texte": "Tout à l'heure, tu ne voyais que des traits. Tu viens d'y retrouver trois lettres.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "a231",
+    "qui": "b",
+    "texte": "Sans nous. Je suis un peu vexé.",
+    "s": "gene",
+    "e": "amuse"
+   }
+  ],
+  "d14": [
+   {
+    "id": "d200",
+    "qui": "k",
+    "texte": "Voici ce que vous saurez en sortant d'ici.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "d201",
+    "qui": "b",
+    "texte": "Trois lettres. Pour chacune : ses points, sa prononciation, la reconnaître, la lire, l'écrire.",
+    "s": "tendre",
+    "e": "tendre",
+    "g": "index"
+   },
+   {
+    "id": "d202",
+    "qui": "k",
+    "texte": "Une case se remplit quand vous réussissez sans aide.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "d203",
+    "qui": "b",
+    "texte": "Et pour finir, vous les retrouverez vous-même dans le Coran.",
+    "s": "tendre",
+    "e": "serein"
+   },
+   {
+    "id": "d205",
+    "qui": "b",
+    "texte": "Quant à moi, j'essaierai de ne pas me tromper devant vous.",
+    "s": "gene",
+    "e": "amuse"
+   },
+   {
+    "id": "d206",
+    "qui": "k",
+    "texte": "C'est ambitieux, Bilal.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   }
+  ],
+  "d15": [
+   {
+    "id": "d210",
+    "qui": "k",
+    "texte": "Les points : c'est acquis.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "d211",
+    "qui": "b",
+    "texte": "La prononciation : vous savez où placer la langue.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "d212",
+    "qui": "k",
+    "texte": "Vous les reconnaissez.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "d213",
+    "qui": "b",
+    "texte": "Vous lisez le début d'un mot.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "d214",
+    "qui": "k",
+    "texte": "Et vous les écrivez.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "d222",
+    "qui": "b",
+    "texte": "Une case reste vide. Nous y reviendrons avant la fin.",
+    "s": "tendre",
+    "e": "tendre"
+   }
+  ],
+  "d16": [
+   {
+    "id": "d250",
+    "qui": "k",
+    "texte": "À l'oreille, maintenant. Écoutez, puis choisissez.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "d240",
+    "qui": "k",
+    "texte": "Cette même forme donne les trois lettres. D'abord, celle aux trois points.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "d241",
+    "qui": "k",
+    "texte": "Puis celle aux deux points.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "d242",
+    "qui": "b",
+    "texte": "Et la première, avec son point.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "d223",
+    "qui": "k",
+    "texte": "Avant de continuer, reprenons ce qui résiste.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "d224",
+    "qui": "b",
+    "texte": "Voilà. La case est remplie.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "d225",
+    "qui": "k",
+    "texte": "Celle-ci, votre enseignant la reprendra avec vous.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "d230",
+    "qui": "k",
+    "texte": "Au début, ce mot vous était fermé. Vous venez d'y retrouver trois lettres.",
+    "s": "tendre",
+    "e": "sourire"
+   },
+   {
+    "id": "d231",
+    "qui": "b",
+    "texte": "Et moi, je ne me suis presque pas trompé.",
+    "s": "complice",
+    "e": "amuse"
+   }
+  ],
+  "e21": [
+   {
+    "id": "e226",
+    "qui": "b",
+    "texte": "Ah… ah… atchoum !",
+    "s": "surpris",
+    "e": "surpris"
+   },
+   {
+    "id": "e227",
+    "qui": "k",
+    "texte": "Bilal ! Encore ? Bon. Cette fois, capitaine, sans aide !",
+    "s": "surpris capitaine:complice",
+    "e": "gene"
+   },
+   {
+    "id": "e261",
+    "qui": "b",
+    "texte": "Encore un petit tour, et l'étage s'allume.",
+    "s": "complice",
+    "e": "tendre"
+   },
+   {
+    "id": "e252",
+    "qui": "b",
+    "texte": "Même dans le noir, tu les reconnais !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e228",
+    "qui": "k",
+    "texte": "Celles-là, tu les travailleras avec ton enseignant.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "e216",
+    "qui": "k",
+    "texte": "Maintenant, écoute-le, récité dans le Coran.",
+    "s": "serein",
+    "e": "serein"
+   }
+  ],
+  "a17": [
+   {
+    "id": "a252",
+    "qui": "b",
+    "texte": "D'accord. L'œil, et l'oreille aussi.",
+    "s": "etonne",
+    "e": "amuse"
+   },
+   {
+    "id": "a228",
+    "qui": "b",
+    "texte": "Celles-là résistent. On les reprend avant la fin.",
+    "s": "complice",
+    "e": "tendre"
+   },
+   {
+    "id": "a226",
+    "qui": "k",
+    "texte": "Celles-là, vois-les avec ton enseignant.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "a216",
+    "qui": "k",
+    "texte": "Maintenant, écoute-le, récité dans le Coran.",
+    "s": "serein",
+    "e": "serein"
+   }
+  ],
+  "d17": [
+   {
+    "id": "d252",
+    "qui": "b",
+    "texte": "L'œil, puis l'oreille. Vous avancez bien.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "d228",
+    "qui": "b",
+    "texte": "Des cases restent vides. Nous y reviendrons avant la fin.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "d227",
+    "qui": "b",
+    "texte": "Voilà. Les cases sont remplies.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "d226",
+    "qui": "k",
+    "texte": "Celles-ci, votre enseignant les reprendra avec vous.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "d216",
+    "qui": "k",
+    "texte": "Écoutez-le maintenant, récité dans le Coran.",
+    "s": "serein",
+    "e": "serein"
    }
   ]
  }

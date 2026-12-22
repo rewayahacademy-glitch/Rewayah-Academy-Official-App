@@ -14,9 +14,9 @@ export type Mesure = {
 };
 export type Piste = { fichier: string; repliques: Record<string, Mesure> };
 /** Une voix en train de se dire. `arreter(dans, fondu)` : on la laisse finir son mot, puis elle s'efface ; `volume` : elle se fait plus basse. */
-export type Lecture = { id: string; debut: number; de: number; duree: number; temps: () => number; fin: Promise<void>; arreter: (dans?: number, fondu?: number) => void; volume: (v: number) => void };
+export type Lecture = { id: string; debut: number; de: number; duree: number; temps: () => number; fin: Promise<void>; arreter: (dans?: number, fondu?: number) => void; volume: (v: number) => void; /** En attente : la voix s'est tue pour laisser la lettre se dire. */ attend: boolean; suspendre: (au: number) => void; reprendre: () => void };
 
-let ctx: AudioContext | null = null, gain: GainNode | null = null;
+let ctx: AudioContext | null = null, gain: GainNode | null = null, /** Les bruits passent par ici : ils s'effacent quand le lecteur parle. */ bruits_: GainNode | null = null;
 const tampons = new Map<string, AudioBuffer>(), decalages = new Map<string, number>();
 /** Le repère de voix/rassembler.py : un clic posé à 0,10 s. Là où on le retrouve, on sait de combien l'appareil a décalé le fichier. */
 const REPERE = 0.1;
@@ -28,7 +28,7 @@ export const reveiller = () => {
   try {
     // iPhone : le son doit sortir même quand le bouton « silencieux » est mis, comme une vidéo.
     const nav = navigator as any; if (nav.audioSession) nav.audioSession.type = "playback";
-    if (!ctx) { const A = window.AudioContext || (window as any).webkitAudioContext; if (!A) return; ctx = new A(); gain = ctx.createGain(); gain.connect(ctx.destination); }
+    if (!ctx) { const A = window.AudioContext || (window as any).webkitAudioContext; if (!A) return; ctx = new A(); gain = ctx.createGain(); gain.connect(ctx.destination); bruits_ = ctx.createGain(); bruits_.connect(gain); }
     if (ctx.state !== "running") void ctx.resume();
     const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start();
   } catch { /* pas de son : la leçon marche en silence */ }
@@ -58,22 +58,46 @@ export const charger = async (url: string, poids: number, avance: (k: number) =>
   } catch (e) { console.warn("son absent :", url, e); avance(1); return false; }
 };
 
-/** Joue un morceau d'un fichier, tout de suite ou dans `retard` secondes ; rend de quoi suivre le temps, baisser la voix et l'arrêter. */
+/**
+ * Joue un morceau d'un fichier, tout de suite ou dans `retard` secondes ; rend de quoi suivre le temps, baisser la voix, l'arrêter, ou la mettre
+ * en attente (`suspendre`) puis la reprendre là où on veut : c'est ce que fait un personnage quand la lettre se dit.
+ */
 export const lire = (url: string, id: string, a: number, de: number, duree: number, volume = 1, retard = 0): Lecture => {
-  let fini = false, ok!: () => void; const fin = new Promise<void>((r) => (ok = r));
-  const t0 = maintenant() + retard, tampon = tampons.get(url); let src: AudioBufferSourceNode | null = null, g: GainNode | null = null;
-  let horloge = () => maintenant() - t0;
-  if (ctx && gain && tampon && ctx.state === "running") {
-    const c = ctx, d0 = c.currentTime + 0.008 + retard; src = c.createBufferSource(); src.buffer = tampon; g = c.createGain(); g.gain.value = volume; src.connect(g); g.connect(gain); src.start(d0, Math.max(0, a + de + (decalages.get(url) ?? 0)), duree);
-    const latence = Math.min(0.2, (c as any).outputLatency || c.baseLatency || 0); horloge = () => c.currentTime - d0 - latence;
-  }
-  let minuterie = setTimeout(() => { fini = true; ok(); }, (retard + duree) * 1000 + 30);
-  const arreter = (dans = 0, fondu = 0.09) => {
-    if (fini) return; clearTimeout(minuterie); if (src && g && ctx) { const t = ctx.currentTime + dans; g.gain.setTargetAtTime(0, t, fondu / 3); try { src.stop(t + fondu * 1.6); } catch { /* déjà fini */ } }
-    const clore = () => { fini = true; ok(); }; if (dans + fondu < 0.02) clore(); else minuterie = setTimeout(clore, (dans + fondu * 0.5) * 1000);
+  let fini = false, ok!: () => void; const fin = new Promise<void>((r) => (ok = r)), t0 = maintenant() + retard, tampon = tampons.get(url), bout = de + duree;
+  let src: AudioBufferSourceNode | null = null, g: GainNode | null = null, horloge = () => 0, minuterie: ReturnType<typeof setTimeout> | undefined, attente: number | null = null; const clore = () => { fini = true; ok(); };
+  const partir = (depuis: number, dans: number, doux: boolean) => {
+    if (ctx && gain && tampon && ctx.state === "running") {
+      const c = ctx, d0 = c.currentTime + 0.008 + dans; src = c.createBufferSource(); src.buffer = tampon; g = c.createGain(); if (doux) { g.gain.setValueAtTime(0, d0); g.gain.linearRampToValueAtTime(volume, d0 + 0.03); } else g.gain.value = volume; src.connect(g); g.connect(gain); src.start(d0, Math.max(0, a + depuis + (decalages.get(url) ?? 0)), Math.max(0.02, bout - depuis));
+      const latence = Math.min(0.2, (c as any).outputLatency || c.baseLatency || 0); horloge = () => c.currentTime - d0 - latence + depuis;
+    } else { const t = maintenant() + dans; horloge = () => maintenant() - t + depuis; }
+    clearTimeout(minuterie); minuterie = setTimeout(clore, (dans + bout - depuis) * 1000 + 30); if (!/^[vm]-\d/.test(id)) noter("voix", id, dans, dans + bout - depuis);
   };
-  return { id, debut: t0, de, duree, temps: () => de + horloge(), fin, arreter, volume: (v) => { if (g && ctx) g.gain.setTargetAtTime(v * volume, ctx.currentTime, 0.05); } };
+  partir(de, retard, false);
+  const eteindre = (dans: number, fondu: number) => { if (src && g && ctx) { const t = ctx.currentTime + dans; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, fondu / 3); try { src.stop(t + fondu * 1.6); } catch { /* déjà fini */ } } couperNote(id, dans + fondu); };
+  return {
+    id, debut: t0, de, duree, fin, temps: () => attente ?? horloge(), get attend() { return attente != null; },
+    arreter: (dans = 0, fondu = 0.09) => { if (fini) return; clearTimeout(minuterie); if (attente == null) eteindre(dans, fondu); if (dans + fondu < 0.02) clore(); else minuterie = setTimeout(clore, (dans + fondu * 0.5) * 1000); },
+    volume: (v) => { if (g && ctx) g.gain.setTargetAtTime(v * volume, ctx.currentTime, 0.05); },
+    suspendre: (au) => { if (fini) return; clearTimeout(minuterie); if (attente == null) eteindre(0, 0.06); attente = Math.max(de, Math.min(au, bout - 0.05)); },
+    reprendre: () => { if (fini || attente == null) return; const x = attente; attente = null; partir(x, 0, true); },
+  };
 };
+
+/**
+ * La règle du directeur (22/12/2026) : « quand la lettre parle, les personnages doivent attendre ». Le son du lecteur passe avant tout : les
+ * personnages se taisent, les petits bruits aussi, et rien ne reprend avant qu'il ait fini, plus un souffle.
+ */
+let finLecteur = 0; const quandLecteur = new Set<(reste: number) => void>(); const SOUFFLE = 0.22;
+/** Combien de temps encore avant de pouvoir parler (0 : personne ne lit). */
+export const lecteurReste = () => { const r = finLecteur - maintenant(); return r > 0 ? r + SOUFFLE : 0; };
+export const ecouterLecteur = (f: (reste: number) => void) => { quandLecteur.add(f); return () => void quandLecteur.delete(f); };
+/** À appeler à l'instant où un son du lecteur part, pour `d` secondes. */
+export const lecteurParle = (id: string, d: number) => { finLecteur = maintenant() + d; if (ctx && bruits_) { const t = ctx.currentTime; bruits_.gain.cancelScheduledValues(t); bruits_.gain.setTargetAtTime(0, t, 0.012); bruits_.gain.setTargetAtTime(1, t + d + 0.1, 0.03); } noter("lecteur", id, 0, d); quandLecteur.forEach((f) => f(d + SOUFFLE)); };
+export const lecteurSeTait = () => { if (finLecteur <= maintenant()) return; finLecteur = maintenant(); if (ctx && bruits_) { const t = ctx.currentTime; bruits_.gain.cancelScheduledValues(t); bruits_.gain.setTargetAtTime(1, t, 0.03); } couperNote("", 0, "lecteur"); quandLecteur.forEach((f) => f(SOUFFLE)); };
+/** Ce qui s'est entendu, et quand : pour vérifier que jamais deux sons ne se couvrent (essais/un-seul-son.js). */
+export const journal: { quoi: string; id: string; de: number; a: number }[] = [];
+const noter = (quoi: string, id: string, dans: number, jusque: number) => { const t = maintenant(); journal.push({ quoi, id, de: t + dans, a: t + jusque }); if (journal.length > 900) journal.splice(0, 300); };
+const couperNote = (id: string, dans: number, quoi = "voix") => { const t = maintenant() + dans; for (let i = journal.length - 1; i >= 0 && i > journal.length - 14; i--) { const n = journal[i]; if (n.quoi === quoi && (!id || n.id === id) && n.a > t) { n.a = Math.max(n.de, t); if (n.de > t) n.a = n.de; return; } } };
 
 // ───────── Les sons du lecteur : gardés prêts en mémoire, joués à l'instant du toucher ─────────
 export const decoder = (brut: ArrayBuffer): Promise<AudioBuffer> => { reveiller(); if (!ctx) return Promise.reject(new Error("pas de son")); const c = ctx; return new Promise((ok, non) => { const p = c.decodeAudioData(brut.slice(0), ok, non); if (p && (p as any).catch) (p as any).catch(non); }); };
@@ -81,15 +105,15 @@ let lecteurSrc: AudioBufferSourceNode | null = null;
 /** Joue un son du lecteur sur-le-champ (celui d'avant s'arrête) ; rend sa durée, ou 0 si rien ne peut sortir. */
 export const jouerTampon = (t: AudioBuffer, volume = 1): number => {
   if (!ctx || !gain || ctx.state !== "running") return 0; try { lecteurSrc?.stop(); } catch { /* déjà fini */ }
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; g.gain.value = volume; s.connect(g); g.connect(gain); s.start(); lecteurSrc = s; s.onended = () => { if (lecteurSrc === s) lecteurSrc = null; }; return t.duration;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; g.gain.value = volume; s.connect(g); g.connect(gain); s.start(); lecteurSrc = s; s.onended = () => { if (lecteurSrc === s) lecteurSrc = null; }; lecteurParle("lecteur", t.duration); return t.duration;
 };
 /** Le même geste, pour un son rangé dans un fichier déjà chargé : `a` son début, `d` sa durée. */
 export const pret = (url: string) => tampons.has(url);
 export const jouerExtrait = (url: string, a: number, d: number, volume = 1): number => {
   const t = tampons.get(url); if (!t || !ctx || !gain || ctx.state !== "running") return 0; try { lecteurSrc?.stop(); } catch { /* déjà fini */ }
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; g.gain.value = volume; s.connect(g); g.connect(gain); s.start(0, Math.max(0, a + (decalages.get(url) ?? 0)), d); lecteurSrc = s; s.onended = () => { if (lecteurSrc === s) lecteurSrc = null; }; return d;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; g.gain.value = volume; s.connect(g); g.connect(gain); s.start(0, Math.max(0, a + (decalages.get(url) ?? 0)), d); lecteurSrc = s; s.onended = () => { if (lecteurSrc === s) lecteurSrc = null; }; lecteurParle("lecteur", d); return d;
 };
-export const taireLecteur = () => { try { lecteurSrc?.stop(); } catch { /* déjà fini */ } lecteurSrc = null; };
+export const taireLecteur = () => { if (!lecteurSrc) return; try { lecteurSrc.stop(); } catch { /* déjà fini */ } lecteurSrc = null; lecteurSeTait(); };
 export const contexte = () => ctx;
 
 // ───────── Les bruits ─────────
@@ -99,18 +123,18 @@ export const chargerBruits = (b: Bruits) => { bruits = b; return charger(b.fichi
 export const bruit = (nom: string, plus = 1, retard = 0) => {
   const b = bruits?.b[nom]; if (son.planche || !b || !ctx || !gain || !bruits || ctx.state !== "running") return;
   const t = tampons.get(bruits.fichier); if (!t) return;
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; g.gain.value = b[2] * plus; s.connect(g); g.connect(gain); s.start(ctx.currentTime + retard, Math.max(0, b[0] + (decalages.get(bruits.fichier) ?? 0)), b[1]);
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t; g.gain.value = b[2] * plus; s.connect(g); g.connect(bruits_!); s.start(ctx.currentTime + retard, Math.max(0, b[0] + (decalages.get(bruits.fichier) ?? 0)), b[1]);
 };
 /** Trois petits bruits d'eau et de vent, fabriqués sur place : aucune note de musique. */
 export const eau = (force = 1) => {
   if (son.planche || !ctx || !gain || ctx.state !== "running") return;
   const c = ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(130, t + 0.13);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16 * force, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(gain); o.start(t); o.stop(t + 0.22);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16 * force, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(bruits_!); o.start(t); o.stop(t + 0.22);
   souffle(0.09 * force, 0.22, 900, 300);
 };
 export const souffle = (force = 0.2, duree = 0.8, de = 500, a = 1600) => {
   if (son.planche || !ctx || !gain || ctx.state !== "running") return;
   const c = ctx, n = Math.ceil(c.sampleRate * duree), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = b; f.type = "bandpass"; f.Q.value = 0.7; f.frequency.setValueAtTime(de, t); f.frequency.linearRampToValueAtTime(a, t + duree * 0.5); f.frequency.linearRampToValueAtTime(de, t + duree);
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(force, t + duree * 0.25); g.gain.linearRampToValueAtTime(0.0001, t + duree); s.connect(f); f.connect(g); g.connect(gain); s.start(t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(force, t + duree * 0.25); g.gain.linearRampToValueAtTime(0.0001, t + duree); s.connect(f); f.connect(g); g.connect(bruits_!); s.start(t);
 };

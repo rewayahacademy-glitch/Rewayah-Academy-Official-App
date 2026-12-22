@@ -2,9 +2,11 @@
  * La scène : un carré de 1000 unités posé sur une page plus grande (la mer continue sur les côtés). Tout ce qui y bouge est un
  * `Corps` : une forme portée par des ressorts, qu'on peut attraper en plein vol.
  *
- * Les lettres : toujours le dessin de la police du Coran, écrit comme un texte, jamais redessiné ni découpé (licence du Complexe
- * du Roi Fahd). Le corps sans points est le caractère « ٮ » de la même police ; nos points se posent exactement là où la police
- * place les siens (mesuré sur le rendu), puis la vraie lettre prend leur place.
+ * Les lettres : toujours le dessin de la police du Coran, écrit comme un texte, jamais redessiné (licence du Complexe du Roi Fahd). Leurs
+ * points, eux, sont RONDS dans nos leçons (directeur, 22/12/2026 : « adopter des vrais points arrondis ») : le corps sans points est le
+ * caractère « ٮ » de la même police, et nos points se posent là où la police place les siens. Pour un mot ou une autre lettre (`arabeRond`),
+ * on cache les losanges de la police et on pose nos ronds au même endroit (places mesurées sur le rendu : `POINTS`). Le texte du Coran, lui,
+ * ne se touche jamais : il garde les points de sa police.
  */
 import { borne, C, calme, chaque, Etape, hasard, mix, promesse, Pt, Ressort, svg } from "./base";
 import { bruit, eau } from "./voix";
@@ -45,11 +47,13 @@ export class Corps {
 }
 
 // ───────── La lettre et ses points ─────────
-/** Les places des points, en cadratins depuis le milieu du corps de la lettre, telles que la police les pose. */
+/** Les places de nos points ronds, en cadratins depuis le milieu du corps de la lettre : là où la police pose les siens, un peu plus écartés pour que deux ronds ne se touchent pas. */
 const CX = 0.007, CY = -0.17;
+/** Le rayon d'un point rond, en cadratins. */
+export const RP = 0.049;
 export const PLACES = {
-  dessous: [[[0.005, 0.146]], [[-0.047, 0.15], [0.057, 0.143]], [[-0.047, 0.15], [0.057, 0.143], [0.005, 0.25]]],
-  dessus: [[[-0.021, -0.38]], [[-0.073, -0.3765], [0.031, -0.3835]], [[-0.073, -0.3765], [0.031, -0.3835], [-0.04, -0.482]]],
+  dessous: [[[0.005, 0.148]], [[-0.063, 0.152], [0.073, 0.144]], [[-0.063, 0.152], [0.073, 0.144], [0.005, 0.262]]],
+  dessus: [[[-0.022, -0.382]], [[-0.09, -0.376], [0.046, -0.384]], [[-0.09, -0.376], [0.046, -0.384], [-0.022, -0.498]]],
 } as const;
 export type Zone = "dessus" | "dessous";
 const place = (z: Zone, n: number, i: number): [number, number] => {
@@ -63,30 +67,49 @@ export const LETTRES: Record<Nom, { ar: string; zone: Zone; n: number; son: stri
 export const nomDe = (dessus: number, dessous: number): Nom | null => (dessous === 1 && !dessus ? "ba" : dessus === 2 && !dessous ? "ta" : dessus === 3 && !dessous ? "tha" : null);
 export const EM = 330;
 export const losange = (h: number) => `M0 ${-h} Q ${h * 0.54} ${-h * 0.54} ${h} 0 Q ${h * 0.54} ${h * 0.54} 0 ${h} Q ${-h * 0.54} ${h * 0.54} ${-h} 0 Q ${-h * 0.54} ${-h * 0.54} 0 ${-h} Z`;
+/** Un petit rond, pour les gouttes et les éclats. */
+export const rond = (r: number) => `M${-r} 0 a ${r} ${r} 0 1 0 ${2 * r} 0 a ${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
 /** Un texte arabe de contenu : la police du Coran, rien d'autre. */
 export const arabe = (t: string, em: number, x: number, y: number, couleur: string, plus = "") => `<text x="${x}" y="${y}" font-family="UthmanicHafs" font-size="${em}" text-anchor="middle" direction="rtl" fill="${couleur}" ${plus}>${t}</text>`;
+
+/** Les points de la police, en cadratins depuis le milieu du mot et sa ligne : [x, y, combien côte à côte] (outils : mesuré sur le rendu, le 22/12/2026). */
+const POINTS: Record<string, [number, number, 1 | 2][]> = {
+  ب: [[0.005, 0.146, 1]], ت: [[-0.023, -0.381, 2]], ث: [[-0.022, -0.38, 2], [-0.04, -0.483, 1]], ج: [[0.061, -0.039, 1]], خ: [[-0.044, -0.491, 1]], ذ: [[-0.052, -0.518, 1]], ز: [[-0.015, -0.361, 1]],
+  ش: [[0.189, -0.368, 2], [0.172, -0.471, 1]], ض: [[0.155, -0.435, 1]], ظ: [[0.134, -0.425, 1]], غ: [[-0.147, -0.645, 1]], ف: [[0.202, -0.56, 1]], ق: [[0.083, -0.46, 2]], ن: [[0.004, -0.426, 1]],
+  "بَاب": [[0.452, 0.149, 1], [-0.233, 0.146, 1]], "بَيْت": [[0.513, 0.143, 1], [0.237, 0.142, 2], [-0.311, -0.31, 2]], "تَمْر": [[0.4, -0.423, 2]], "تُفَّاح": [[0.619, -0.423, 2], [0.303, -0.459, 1]],
+  "ثَلْج": [[0.412, -0.402, 2], [0.394, -0.5, 1], [-0.227, 0.09, 1]], "ثَوْب": [[0.509, -0.402, 2], [0.492, -0.5, 1], [-0.268, 0.146, 1]],
+};
+let decoupe = 0;
+/** Une lettre ou un mot d'une leçon, avec des points ronds. (Jamais un texte du Coran.) */
+export const arabeRond = (t: string, em: number, x: number, y: number, couleur: string, plus = ""): string => {
+  const P = POINTS[t]; if (!P) return arabe(t, em, x, y, couleur, plus); const id = `pr${++decoupe}`, n = (v: number) => (v * em).toFixed(2), trou = P.map(([a, b, k]) => { const l = k === 2 ? 0.118 : 0.066; return `M${n(a - l)} ${n(b - 0.072)} H${n(a + l)} V${n(b + 0.072)} H${n(a - l)} Z`; }).join("");
+  const dessus = P.find((p) => p[2] === 2), R = P.flatMap(([a, b, k]) => (k === 2 ? [[a + 0.064, b - 0.004], [a - 0.064, b + 0.004]] : dessus && b < dessus[1] && Math.abs(a - dessus[0]) < 0.05 ? [[dessus[0], dessus[1] - 0.114]] : [[a, b]]));
+  return `<g transform="translate(${x} ${y})" ${plus}><clipPath id="${id}"><path clip-rule="evenodd" d="M${n(-3)} ${n(-2)} H${n(3)} V${n(2)} H${n(-3)} Z ${trou}"/></clipPath><g clip-path="url(#${id})">${arabe(t, em, 0, 0, couleur)}</g>${R.map(([a, b]) => `<circle cx="${n(a)}" cy="${n(b)}" r="${n(RP)}" fill="${couleur}"/>`).join("")}</g>`;
+};
+/** La même, à poser dans une page (un bouton, une phrase) : elle suit la taille du texte autour. */
+export const lettreRonde = (t: string): SVGSVGElement => { const v = svg("svg", { viewBox: "-60 -72 120 118", class: "lettre-ronde", role: "img", "aria-label": t }); v.innerHTML = arabeRond(t, 100, 0, 0, "currentColor"); return v; };
 
 export class Point extends Corps {
   libre = true; chez: { l: Lettre; z: Zone } | null = null; maison: Pt = { x: 500, y: 930 };
   constructor(m: Monde, couleur: string, p: Pose = {}) {
-    super(m, `<path class="point" d="${losange(0.056 * EM)}" fill="${couleur}"/>`, p, m.devant); this.x.w = this.y.w = 17; this.x.z = this.y.z = 0.66;
+    super(m, `<circle class="point" r="${(RP * EM).toFixed(2)}" fill="${couleur}"/>`, p, m.devant); this.x.w = this.y.w = 17; this.x.z = this.y.z = 0.66;
   }
   rentrer() { this.libre = true; this.chez = null; this.ancre = null; this.vers({ ...this.maison, k: this.m.taillePoint, r: 0 }, 13, 0.66); }
 }
 
 export class Lettre extends Corps {
   points: Record<Zone, Point[]> = { dessus: [], dessous: [] };
-  private corpsT: SVGTextElement; private vraie: SVGTextElement;
+  /** Les points de la lettre finie : les nôtres, ronds, attachés à son corps. */
+  private siens: SVGGElement;
   constructor(m: Monde, public couleur: string, p: Pose = {}, public nom: Nom | null = null) {
-    super(m, arabe("ٮ", EM, -CX * EM, -CY * EM, couleur, 'class="corps-l"') + arabe("ب", EM, -CX * EM, -CY * EM, couleur, 'class="vraie"'), p);
-    this.corpsT = this.g.querySelector(".corps-l")!; this.vraie = this.g.querySelector(".vraie")!; this.vraie.style.opacity = "0"; if (nom) this.entiere(nom);
+    super(m, arabe("ٮ", EM, -CX * EM, -CY * EM, couleur, 'class="corps-l"') + '<g class="siens"></g>', p); this.siens = this.g.querySelector(".siens")!; if (nom) this.entiere(nom);
   }
-  /** Montre la vraie lettre de la police, entière. */
-  entiere(nom: Nom | null) { this.nom = nom; if (nom) { this.vraie.textContent = LETTRES[nom].ar; this.vraie.style.opacity = "1"; this.corpsT.style.opacity = "0"; } else { this.vraie.style.opacity = "0"; this.corpsT.style.opacity = "1"; } }
+  /** Montre la lettre finie : ses points font partie d'elle, ils ne peuvent plus ni bouger ni disparaître. */
+  entiere(nom: Nom | null) { this.nom = nom; const c = nom && LETTRES[nom]; this.siens.innerHTML = c ? Array.from({ length: c.n }, (_, i) => { const [x, y] = place(c.zone, c.n, i); return `<circle cx="${(x * EM).toFixed(1)}" cy="${(y * EM).toFixed(1)}" r="${(RP * EM).toFixed(2)}" fill="${this.couleur}"/>`; }).join("") : ""; }
   /** Un point de la lettre, en unités de la scène (suit le balancement). */
   monde(ex: number, ey: number): Pt { const a = ((this.r.x + this.dr) * Math.PI) / 180, k = this.k.x * EM, x = ex * k, y = ey * k; return { x: this.x.x + this.dx + x * Math.cos(a) - y * Math.sin(a), y: this.y.x + this.dy + x * Math.sin(a) + y * Math.cos(a) }; }
   /** Où tombe un doigt : au-dessus, au-dessous, ou ailleurs. */
-  zone(p: Pt): Zone | null { const k = this.k.x * EM, x = (p.x - this.p.x) / k, y = (p.y - this.p.y) / k; if (Math.abs(x) > 0.52 || y < -0.75 || y > 0.72) return null; return y < 0.06 ? "dessus" : "dessous"; }
+  zone(p: Pt): Zone | null { const k = this.k.x * EM, x = (p.x - this.p.x) / k, y = (p.y - this.p.y) / k; if (Math.abs(x) > 0.48 || y < -0.72 || y > 0.5) return null; return y < 0.04 ? "dessus" : "dessous"; }
   recevoir(pt: Point, z: Zone, i?: number) {
     this.quitter(pt); const L = this.points[z]; L.splice(i ?? L.length, 0, pt); pt.libre = false; pt.chez = { l: this, z };
     pt.ancre = () => { const n = L.length, j = L.indexOf(pt), [ex, ey] = place(z, n, Math.max(0, j)), q = this.monde(ex, ey); return { ...q, r: this.r.x + this.dr, k: this.k.x }; }; pt.x.w = pt.y.w = 24; pt.x.z = pt.y.z = 0.62;
@@ -94,8 +117,8 @@ export class Lettre extends Corps {
   quitter(pt: Point) { (["dessus", "dessous"] as Zone[]).forEach((z) => { const i = this.points[z].indexOf(pt); if (i >= 0) this.points[z].splice(i, 1); }); if (pt.chez?.l === this) { pt.chez = null; pt.ancre = null; } }
   get lue(): Nom | null { return nomDe(this.points.dessus.length, this.points.dessous.length); }
   get nb() { return this.points.dessus.length + this.points.dessous.length; }
-  /** Nos points s'effacent, la lettre de la police les remplace au même endroit. */
-  figer() { const n = this.lue; if (!n) return; const P = [...this.points.dessus, ...this.points.dessous]; setTimeout(() => { this.entiere(n); P.forEach((p) => p.oter()); this.points = { dessus: [], dessous: [] }; }, 420); this.nom = n; }
+  /** Les points posés deviennent ceux de la lettre, au même endroit. */
+  figer() { const n = this.lue; if (!n) return; const P = [...this.points.dessus, ...this.points.dessous]; this.nom = n; setTimeout(() => { this.entiere(n); P.forEach((p) => p.oter()); this.points = { dessus: [], dessous: [] }; }, 420); }
   /** Sépare de nouveau la lettre et ses points (pour qu'ils s'envolent). */
   detacher(couleur: string): Point[] {
     if (!this.nom) return []; const { zone, n } = LETTRES[this.nom]; this.entiere(null); const P: Point[] = [];
@@ -156,7 +179,7 @@ export class Monde {
   eclat(p: Pt, n = 9, couleur?: string, force = 1) {
     const c = couleur ?? (this.ton === "enfant" ? C.lilas : this.theme.accent); if (calme) return;
     for (let i = 0; i < n; i++) {
-      const a = -Math.PI * (0.1 + (0.8 * (i + 0.5)) / n), v = hasard(420, 760) * force, g = svg("path", { d: losange(hasard(6, 13)), fill: c }, this.devant); let x = p.x, y = p.y, vx = Math.cos(a) * v, vy = Math.sin(a) * v, vie = 0; const d = hasard(0.5, 0.8);
+      const a = -Math.PI * (0.1 + (0.8 * (i + 0.5)) / n), v = hasard(420, 760) * force, g = svg("circle", { r: hasard(5, 11), fill: c }, this.devant); let x = p.x, y = p.y, vx = Math.cos(a) * v, vy = Math.sin(a) * v, vie = 0; const d = hasard(0.5, 0.8);
       const f = chaque((_, dt) => { vie += dt; vy += 2100 * dt; x += vx * dt; y += vy * dt; g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(vie * 300).toFixed(0)}) scale(${(1 - vie / d).toFixed(2)})`); if (vie >= d) { f(); g.remove(); } });
     }
   }
@@ -175,7 +198,7 @@ export class Monde {
       const v = juge(l, z, pt); if (v === "rend") aRendre.add(pt); if (v === "rend") setTimeout(() => { aRendre.delete(pt); if (pt.chez?.l === l && !fini) { if (this.ton === "enfant") { this.eclat(pt.p, 7); eau(); } l.quitter(pt); pt.rentrer(); pt.pousse(0, -900, 300); } }, 620); if (v === "fini") { fini = true; suit(); fantomes.remove(); lache(); aRendre.forEach((x) => { x.chez?.l.quitter(x); x.rentrer(); }); ok(); }
     };
     const proche = (q: Pt, L: Point[], r: number) => L.map((x) => ({ x, d: Math.hypot(x.p.x - q.x, x.p.y - q.y) })).filter((x) => x.d < r).sort((a, b) => a.d - b.d)[0]?.x ?? null;
-    const doigtPx = 34 / this.echelle, leve = () => 32 / this.echelle;
+    /** Le point qu'on tient se montre un peu au-dessus du doigt ; jamais plus haut qu'un sixième de la lettre, sinon « dessous » deviendrait « dessus » sur un petit écran. */ const doigtPx = 34 / this.echelle, leve = () => Math.min(32 / this.echelle, 0.16 * EM * ls[0].k.x);
     const lache = this.prise(e, {
       bas: (q) => {
         if (fini) return; bouge0?.(); const poses = ls.filter((l) => !l.nom).flatMap((l) => [...l.points.dessus, ...l.points.dessous]), pt = proche(q, reserve.filter((x) => x.libre), Math.max(70, doigtPx * 1.5)) ?? proche(q, poses, Math.max(52, doigtPx));
@@ -189,7 +212,7 @@ export class Monde {
           // Toucher un point déjà posé en pose un autre à côté (« un, deux, trois », du même doigt) ; quand il n'y a plus de place, il s'en va.
           const l = pt.chez.l, libre = reserve.find((x) => x.libre); if (libre && l.points[venait].length < 3) { l.recevoir(pt, venait, l.points[venait].indexOf(pt)); depose(libre, l, venait); } else { l.quitter(pt); pt.rentrer(); bruit("appui-2"); }
         } else { pt.rentrer(); pt.pousse(0, -700, 200); } return; }
-        const v = vise({ x: q.x, y: q.y - leve() }) ?? vise(q); if (v) depose(pt, v.l, v.z); else { pt.rentrer(); bruit("appui-2"); }
+        const chezLui = Math.hypot(q.x - pt.maison.x, q.y - pt.maison.y) < 120 && depart.y > 860; const v = chezLui ? null : vise({ x: q.x, y: q.y - leve() }) ?? vise(q); if (v) depose(pt, v.l, v.z); else { pt.rentrer(); bruit("appui-2"); }
       },
     });
     e.apres(() => { suit(); fantomes.remove(); }); return e.attend(p);

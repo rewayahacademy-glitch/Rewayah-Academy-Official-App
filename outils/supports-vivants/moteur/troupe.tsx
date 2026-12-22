@@ -6,7 +6,7 @@ import { h, render } from "preact";
 import { borne, C, chaque, el, Etape, jetons, maintenant, mix, nu, promesse, Pt, Ressort } from "./base";
 import { Presentateur } from "./Presentateur";
 import { Bouche, EXPRESSIONS, NomExpression, NomGeste, Qui, Visage } from "./visages";
-import { Lecture, lire, Mesure, Piste } from "./voix";
+import { Lecture, ecouterLecteur, lecteurReste, lire, Mesure, Piste } from "./voix";
 
 /** `vif` : la réplique part sur les talons de la précédente (une repartie). */
 export type Replique = { id: string; qui: Qui; texte: string; dit?: string; s?: string; e?: string; g?: string; ge?: string; ar?: string; vif?: number };
@@ -91,14 +91,16 @@ type Cle = [number, () => void];
 /** Le fil : ce que dit la leçon. La réaction : la réponse à un geste de l'élève. L'aparté : un petit mot de celui qui écoute, plus bas. */
 export type Genre = "fil" | "reaction" | "aparte";
 export type Dire = { seg?: number; surMot?: Record<string, () => void>; vers?: Vers; ecouteVers?: Vers; garde?: boolean; genre?: Genre };
-type Parole = { id: string; qui: Qui; genre: Genre; l: Lecture; m: Mesure; cles: Cle[]; mots: [number, number][]; bouts: HTMLElement[]; finMots: number; rendue: boolean; ok: () => void; h: ReturnType<typeof setTimeout>[] };
+type Parole = { id: string; qui: Qui; genre: Genre; l: Lecture; m: Mesure; cles: Cle[]; mots: [number, number][]; bouts: HTMLElement[]; de: number; finMots: number; rendue: boolean; /** Ce qui se montre à l'instant où la voix part. */ entre: (() => void) | null; ok: () => void; h: ReturnType<typeof setTimeout>[] };
 
 /**
- * La régie. Trois règles, pour que la voix n'empêche jamais l'élève d'agir, et que rien ne se coupe net :
+ * La régie. Quatre règles, pour que la voix n'empêche jamais l'élève d'agir, et que rien ne se coupe net :
  *  1. Un geste de l'élève a sa réponse tout de suite : la voix en cours finit son mot (un tiers de seconde au plus) et s'efface, pendant
  *     que l'autre commence déjà. La même bouche, elle, ne parle jamais deux fois à la fois.
  *  2. La leçon attend que la réponse soit dite avant de reprendre.
- *  3. Quand personne ne parle, la bulle devient une consigne écrite : on sait toujours quoi faire.
+ *  3. La lettre passe avant tout (directeur, 22/12/2026) : quand le lecteur dit un son, celui qui parlait se tait aussitôt, attend la fin, puis
+ *     reprend au début du mot où il en était. Personne ne commence une phrase par-dessus une lettre.
+ *  4. Quand personne ne parle, la bulle devient une consigne écrite : on sait toujours quoi faire.
  */
 export class Troupe {
   a: Record<Qui, Acteur>; calque = el("div", "troupe"); bulle = el("button", "bulle"); private corpsBulle = el("span", "dit"); private arabe = el("span", "arabe"); private pointe = el("span", "pointe"); private afaire = el("p", "consigne"); private quoi = "";
@@ -109,7 +111,18 @@ export class Troupe {
     this.a = { k: new Acteur("k", this), b: new Acteur("b", this) }; this.calque.append(this.a.k.racine, this.a.b.racine);
     this.bulle.type = "button"; this.bulle.hidden = true; this.bulle.setAttribute("aria-live", "polite"); this.arabe.lang = "ar"; this.bulle.append(this.corpsBulle, this.arabe, this.pointe); this.bulle.title = "Toucher pour passer"; this.afaire.hidden = true; this.afaire.setAttribute("aria-live", "polite");
     this.bulle.addEventListener("click", () => this.taire()); hote.append(this.calque, this.afaire, this.bulle);
-    chaque((t, dt) => this.pas(t, dt));
+    const arret = chaque((t, dt) => this.pas(t, dt)), sourd = ecouterLecteur((reste) => this.laisser(reste)); this.fermer = () => { arret(); sourd(); clearTimeout(this.reprise); clearTimeout(this.finBulle); };
+  }
+  /** La leçon se ferme : plus rien ne tourne derrière. */
+  fermer: () => void;
+  private reprise: ReturnType<typeof setTimeout> | undefined;
+  /** Le lecteur dit une lettre, un mot, une parole : on se tait, et on reprend quand il a fini. */
+  private laisser(reste: number) {
+    clearTimeout(this.reprise); (['k', 'b'] as Qui[]).forEach((q) => {
+      const P = this.voix[q]; if (!P || P.l.attend) return; const t = P.l.temps(); if (P.genre === "aparte" || P.rendue || P.finMots - t < 0.3) { P.entre = null; this.joueCles(P); P.rendue = true; P.ok(); P.l.arreter(0, 0.05); return; }
+      const mot = P.mots.reduce((a, [d]) => (d <= t + 0.02 ? d : a), P.de); P.l.suspendre(t < P.de ? P.de : Math.max(P.de, mot - 0.04)); this.a[q].parole = null; this.a[q].vers = "scene";
+    });
+    this.reprise = setTimeout(() => (['k', 'b'] as Qui[]).forEach((q) => { const P = this.voix[q]; if (!P?.l.attend) return; P.l.reprendre(); if (!P.entre) { this.a[q].parole = { m: P.m, l: P.l }; this.a[q].vers = "toi"; } }), reste * 1000);
   }
   /** Où se tient chacun, selon le cadre et selon qui parle. */
   placer(vite = false) {
@@ -163,24 +176,24 @@ export class Troupe {
     const [i0, i1] = o.seg != null ? segs[Math.min(o.seg, segs.length - 1)] : [0, js.length];
     const debut = o.seg != null && i0 > 0 ? Math.max(0, me.m[i0][0] - 0.06) : 0, fin = o.seg != null && i1 < js.length ? Math.min(me.d, (me.m[i1 - 1][1] + (me.m[i1 + 1]?.[0] ?? me.d)) / 2) : me.d;
     const q = r.qui, autre: Qui = q === "k" ? "b" : "k", A = this.a[q], B = this.a[autre], finMots = Math.min(fin, me.m[i1 - 1]?.[1] ?? fin), tete = Math.max(0, (me.m[i0]?.[0] ?? 0) - debut); let retard = 0;
-    if (genre === "aparte") { if (this.voix[q]) return Promise.resolve(); this.voix[autre]?.l.volume(0.5); }
+    if (genre === "aparte") { if (this.voix[q] || lecteurReste()) return Promise.resolve(); this.voix[autre]?.l.volume(0.5); }
     else {
       const meme = this.voix[q], face = this.voix[autre];
       // Une réplique qui s'achève va jusqu'au bout ; celle qu'on interrompt finit son mot.
       if (meme) retard = Math.max(retard, meme.rendue ? meme.finMots - meme.l.temps() + (r.vif ? 0.06 : 0.2) - tete : this.finirMot(q, 0.2) + 0.05);
       if (face) { if (face.rendue) retard = Math.max(retard, face.finMots - face.l.temps() + (r.vif ? -0.08 : 0.13) - tete); else { this.finirMot(autre, 0.34); retard = Math.max(retard, genre === "reaction" ? 0.03 : 0.1); } }
-      retard = Math.max(0, retard);
+      retard = Math.max(0, retard, lecteurReste());
     }
     const l = lire(mesure ? this.piste.fichier : "", id, me.a, debut, fin - debut, genre === "aparte" ? 0.8 : 1, retard), { p, ok } = promesse();
-    const P: Parole = { id, qui: q, genre, l, m: me, cles: [], mots: [], bouts: [], finMots, rendue: false, ok, h: [] }; this.voix[q] = P;
+    const P: Parole = { id, qui: q, genre, l, m: me, cles: [], mots: [], bouts: [], de: debut, finMots, rendue: false, entre: null, ok, h: [] }; this.voix[q] = P;
     for (let i = i0; i < i1; i++) if (js[i] !== "|") P.mots.push(me.m[i] ?? [0, 0]);
-    const plusTard = (s: number, f: () => void) => { if (s < 0.05) f(); else P.h.push(setTimeout(f, s * 1000)); };
+    const quandEllePart = (f: () => void) => { if (retard < 0.05) f(); else P.entre = f; };
     // Le jeu : visages, mains, regards, calés sur les mots.
     const quand = (mot: string, n = 0) => { const c = nu(mot); let k = 0; for (let i = i0; i < i1; i++) if (nu(js[i]).startsWith(c) && k++ === n) return Math.max(debut, (me.m[i]?.[0] ?? 0) - 0.1); return debut; };
     const cles: Cle[] = [], lis = (x: string, f: (v: string) => void) => x.split(" ").forEach((y) => { const i = y.lastIndexOf(":"); if (i < 0) cles.push([debut - 0.02, () => f(y)]); else cles.push([quand(y.slice(0, i)), () => f(y.slice(i + 1))]); });
     lis(r.s ?? "tendre", (v) => A.visage(v)); if (r.g) lis(r.g, (v) => A.mains(v === "rien" ? null : (v as NomGeste)));
     if (genre === "aparte") {
-      plusTard(retard, () => { A.parole = { m: me, l }; A.murmure.textContent = r.texte; A.murmure.hidden = false; A.hocher(-3); });
+      quandEllePart(() => { A.parole = { m: me, l }; A.murmure.textContent = r.texte; A.murmure.hidden = false; A.hocher(-3); });
       void l.fin.then(() => { if (this.voix[q] === P) this.voix[q] = null; if (A.parole?.l === l) A.parole = null; A.mains(null); A.hocher(0); this.voix[autre]?.l.volume(1); P.h.push(setTimeout(() => { if (A.murmure.textContent === r.texte) A.murmure.hidden = true; }, 420)); ok(); });
       P.cles = cles.sort((x, y) => x[0] - y[0]); etape.apres(() => { l.arreter(); A.murmure.hidden = true; }); return etape.attend(p);
     }
@@ -190,13 +203,12 @@ export class Troupe {
     for (const m in o.surMot ?? {}) { const [w, n] = m.split("#"); cles.push([w === "fin" ? finMots - 0.16 : quand(w, Number(n ?? 0)), o.surMot![m]]); }
     P.cles = cles.sort((x, y) => x[0] - y[0]);
     // La bulle : tous les mots, celui qui est dit sur une puce. Elle arrive avec la voix, pas avant.
-    plusTard(retard, () => {
+    quandEllePart(() => {
       this.montree = P; this.courant = -1; this.placer(); A.parole = { m: me, l }; if (!r.g) A.mains(null); if (!r.ge) B.mains(null); A.ecouter(false); B.ecouter(true); A.vers = o.vers ?? "toi"; B.vers = o.ecouteVers ?? "autre"; A.pencher(0.2); B.pencher(0.5);
       this.corpsBulle.textContent = ""; for (let i = i0; i < i1; i++) { if (js[i] === "|") continue; const s = el("span", "mot", js[i]); this.corpsBulle.append(s, " "); P.bouts.push(s); }
       this.arabe.textContent = r.ar ?? ""; this.arabe.hidden = !r.ar; this.bulle.hidden = false; this.bulle.dataset.qui = q; this.bulle.classList.remove("entre"); void this.bulle.offsetWidth; this.bulle.classList.add("entre"); this.voir();
     });
-    // La suite peut commencer un souffle avant la fin du dernier mot ; la voix, elle, finit tranquillement.
-    P.h.push(setTimeout(() => { if (P.rendue) return; this.joueCles(P); P.rendue = true; ok(); }, Math.max(80, (retard + finMots - debut - 0.14) * 1000)));
+    // La suite peut commencer un souffle avant la fin du dernier mot (voir `pas`) ; la voix, elle, finit tranquillement.
     void l.fin.then(() => { this.finir(P); });
     if (genre === "reaction") { const moi = l.fin.then(() => {}); this.reaction = moi; void moi.then(() => { if (this.reaction === moi) this.reaction = null; }); }
     etape.apres(() => this.lacher(P)); return etape.attend(p);
@@ -209,7 +221,7 @@ export class Troupe {
   /** Coupe une voix en douceur : jusqu'au bout du mot s'il finit dans moins de `max` secondes, sinon un fondu. Rend le temps qui reste. */
   private finirMot(q: Qui, max: number): number {
     const P = this.voix[q]; if (!P) return 0; const t = P.l.temps(), mot = P.mots.find(([a, b]) => t >= a - 0.03 && t < b + 0.02), reste = mot && mot[1] - t <= max ? Math.max(0, mot[1] - t) + 0.02 : 0;
-    P.h.forEach(clearTimeout); this.joueCles(P); P.rendue = true; P.ok(); P.l.arreter(reste, reste ? 0.05 : 0.11); return reste;
+    P.h.forEach(clearTimeout); P.entre = null; this.joueCles(P); P.rendue = true; P.ok(); P.l.arreter(reste, reste ? 0.05 : 0.11); return reste;
   }
   /** L'étape se ferme : la voix s'arrête avec elle, sans attendre. */
   private lacher(P: Parole) { if (this.voix[P.qui] === P && !P.rendue) { P.h.forEach(clearTimeout); P.cles = []; P.l.arreter(0, 0.07); this.finir(P); } }
@@ -220,7 +232,7 @@ export class Troupe {
   cacher() { clearTimeout(this.finBulle); this.montree = null; this.bulle.hidden = true; this.voir(); }
 
   private pas(t: number, dt: number) {
-    (["k", "b"] as Qui[]).forEach((q) => { const P = this.voix[q]; if (!P) return; const tp = P.l.temps(); while (P.cles.length && P.cles[0][0] <= tp) P.cles.shift()![1](); });
+    (["k", "b"] as Qui[]).forEach((q) => { const P = this.voix[q]; if (!P || P.l.attend) return; const tp = P.l.temps(); if (P.entre && tp >= P.de - 0.02) { const f = P.entre; P.entre = null; f(); } while (P.cles.length && P.cles[0][0] <= tp) P.cles.shift()![1](); if (!P.rendue && P.genre !== "aparte" && tp >= P.finMots - 0.14) { this.joueCles(P); P.rendue = true; P.ok(); } });
     const M = this.montree; if (M && M.bouts.length) { const tp = M.l.temps(); let i = -1; for (let k = 0; k < M.mots.length; k++) if (M.mots[k][0] - 0.05 <= tp) i = k; if (i !== this.courant) { this.courant = i; M.bouts.forEach((m, k) => { m.classList.toggle("dit", k === i); m.classList.toggle("avant", k > i); }); } }
     // La pointe de la bulle vise celui qui parle.
     if (!this.bulle.hidden && !this.cadre.startsWith("gros") && !this.plan.large) { const r = this.bulle.getBoundingClientRect(), x = this.a[this.parleur].x.x; this.pointe.style.left = `${borne(x - r.left, 26, r.width - 26).toFixed(1)}px`; }

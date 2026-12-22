@@ -1,6 +1,6 @@
 /** Les autres gestes de l'élève : toucher une carte, trier, suivre une lettre du doigt, retrouver une lettre dans un mot du Coran. */
 import { C, chaque, el, Etape, promesse, Pt, Ressort, svg } from "./base";
-import { arabe, Corps, losange, Monde, Nom } from "./scene";
+import { arabe, arabeRond, Corps, losange, Monde, Nom } from "./scene";
 import { bruit, eau } from "./voix";
 
 const arche = (l: number, h: number) => `M${-l / 2} ${h / 2} V ${-h / 2 + l / 2} A ${l / 2} ${l / 2} 0 0 1 ${l / 2} ${-h / 2 + l / 2} V ${h / 2} Z`;
@@ -9,7 +9,7 @@ const arche = (l: number, h: number) => `M${-l / 2} ${h / 2} V ${-h / 2 + l / 2}
 export type Carte = { ar: string; bonne?: boolean; nom?: string; vrai?: string; dy?: number };
 export const cartes = (m: Monde, liste: Carte[], places: [number, number][], l: number, h: number, em: number): (Corps & { c: Carte })[] =>
   liste.map((c, i) => {
-    const [x, y] = places[i], g = new Corps(m, `<path d="${arche(l, h)}" fill="${m.theme.carte}" ${m.ton === "adulte" ? `stroke="${C.filet}" stroke-width="4"` : ""}/>${arabe(c.ar, em, 0, (c.dy ?? 0.12) * em + (c.nom ? -h * 0.05 : h * 0.06), m.theme.surCarte)}${c.nom ? `<g class="nomc" transform="translate(0 ${h * 0.34})"><text class="latin" font-size="${h * 0.17}" text-anchor="middle" y="${h * 0.055}" fill="${m.theme.surCarte}">${c.nom}</text></g>` : ""}`, { x, y: y + 260, k: 0.7, o: 0 }) as Corps & { c: Carte };
+    const [x, y] = places[i], g = new Corps(m, `<path d="${arche(l, h)}" fill="${m.theme.carte}" ${m.ton === "adulte" ? `stroke="${C.filet}" stroke-width="4"` : ""}/>${arabeRond(c.ar, em, 0, (c.dy ?? 0.12) * em + (c.nom ? -h * 0.05 : h * 0.06), m.theme.surCarte)}${c.nom ? `<g class="nomc" transform="translate(0 ${h * 0.34})"><text class="latin" font-size="${h * 0.17}" text-anchor="middle" y="${h * 0.055}" fill="${m.theme.surCarte}">${c.nom}</text></g>` : ""}`, { x, y: y + 260, k: 0.7, o: 0 }) as Corps & { c: Carte };
     g.c = c; setTimeout(() => { g.vers({ y, k: 1, o: 1 }, undefined, 0.68); bruit(["tic-1", "tic-2", "tic-3"][i % 3]); }, i * 90); return g;
   });
 /** Attend qu'on touche une des cartes ; `f` dit si c'est fini. */
@@ -74,7 +74,7 @@ export const pageFatiha = (versets: string[], trouve: (cle: string, n: Nom) => v
 export const ALPHABET = [..."ابتثجحخدذرزسشصضطظعغفقكلمنهوي"];
 export const tableau = (m: Monde, connues: string[], neuves: string[]) => ALPHABET.map((l, i) => {
   const c = i % 7, r = Math.floor(i / 7), x = 890 - c * 130, y = 170 + r * 172, oui = connues.includes(l) || neuves.includes(l), neuf = neuves.includes(l), t = m.theme;
-  const g = new Corps(m, `<path d="${arche(112, 148)}" fill="${oui ? t.carte : t.filet}" ${m.ton === "adulte" && oui ? `stroke="${C.violet}" stroke-width="4"` : ""}/>${arabe(l, 86, 0, "عغجحخ".includes(l) ? 14 : 30, oui ? t.surCarte : t.doux, oui ? "" : 'opacity=".55"')}`, { x, y: y + 60, k: 0.5, o: 0 });
+  const g = new Corps(m, `<path d="${arche(112, 148)}" fill="${oui ? t.carte : t.filet}" ${m.ton === "adulte" && oui ? `stroke="${C.violet}" stroke-width="4"` : ""}/>${arabeRond(l, 86, 0, "عغجحخ".includes(l) ? 14 : 30, oui ? t.surCarte : t.doux, oui ? "" : 'opacity=".55"')}`, { x, y: y + 60, k: 0.5, o: 0 });
   setTimeout(() => { g.vers({ y, k: 1, o: 1 }); if (neuf) setTimeout(() => { g.bondit(1.3); m.rond({ x, y }, t.accent, 40, 130); bruit("bulle-2"); }, 900 + i * 160); }, i * 26); return g;
 });
 export { arche };

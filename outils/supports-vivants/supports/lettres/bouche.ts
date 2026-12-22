@@ -4,7 +4,7 @@
  * dents du haut ; ث, le bout de la langue au bord des dents du haut. Aucun son arabe n'est joué : on montre, on ne prononce pas.
  */
 import { borne, C, chaque, Etape, promesse, Pt, Ressort, svg } from "../../moteur/base";
-import { arabe, LETTRES, Monde, Nom } from "../../moteur/scene";
+import { arabeRond, LETTRES, Monde, Nom } from "../../moteur/scene";
 import { bruit, souffle } from "../../moteur/voix";
 
 const PEAU = "#8A5A3F", CHAIR = "#C68D72", CHAIR_OMBRE = "#B0775E", OS = "#F0DACB", CREUX = "#4A1A22", FOND = "#66262F", LANGUE = "#DD7782", LANGUE_LUM = "#F0A0A8", LANGUE_OMBRE = "#BF5E6A", LEVRE = "#A65C53", LEVRE_BAS = "#BB6F64", LEVRE_LUM = "#D99A8E", GENCIVE = "#D88A90", DENT = "#FFFDFE", DENT_LOIN = "#E3D9E4", DENT_TRAIT = "#CFC4D6";
@@ -66,7 +66,7 @@ export class Bouche {
     this.lieu = svg("circle", { r: 30, fill: "none", stroke: C.blanc, "stroke-width": 6, "stroke-dasharray": "4 13", "stroke-linecap": "round", class: "cible", opacity: 0 }, this.g);
     this.anneau = svg("g", { class: "anneau", opacity: 0 }, this.g); svg("circle", { r: 52, fill: "rgba(255,255,255,.18)" }, this.anneau); svg("circle", { r: 27, fill: C.blanc, stroke: C.violet, "stroke-width": 9 }, this.anneau);
     this.doigtLevre = svg("g", { class: "anneau", opacity: 0 }, this.g); svg("circle", { r: 58, fill: "rgba(255,255,255,.18)" }, this.doigtLevre); svg("circle", { r: 27, fill: C.blanc, stroke: C.violet, "stroke-width": 9 }, this.doigtLevre);
-    (["ba", "ta", "tha"] as Nom[]).forEach((n, i) => { const p = svg("g", { class: "puce-l", transform: `translate(${[888, 750, 612][i]} 896)` }, this.g); p.innerHTML = `<path d="M-62 64 V -8 A 62 62 0 0 1 62 -8 V 64 Z" fill="${m.theme.carte}"/>${arabe(LETTRES[n].ar, 118, -1, n === "ba" ? 26 : 42, m.theme.surCarte)}`; this.puces[n] = p; });
+    (["ba", "ta", "tha"] as Nom[]).forEach((n, i) => { const p = svg("g", { class: "puce-l", transform: `translate(${[888, 750, 612][i]} 896)` }, this.g); p.innerHTML = `<path d="M-62 64 V -8 A 62 62 0 0 1 62 -8 V 64 Z" fill="${m.theme.carte}"/>${arabeRond(LETTRES[n].ar, 118, -1, n === "ba" ? 26 : 42, m.theme.surCarte)}`; this.puces[n] = p; });
     this.m.prise(e, { bas: (q) => { const i = [888, 750, 612].findIndex((x) => Math.abs(q.x - x) < 66 && q.y > 822); if (i < 0) return; this.surLettre((["ba", "ta", "tha"] as Nom[])[i]); return true; } });
     this.arret = chaque((_, dt) => this.pas(dt)); this.dessine();
   }
