@@ -33,6 +33,7 @@ const Map<String, int> _domaines = <String, int>{
   'raccourcisSalle': 2,
   'listesImprimees': 45,
   'documentsAttestes': 41,
+  'contrats': 130,
   'studio': 200,
   // Partie B (H5) : la ville de chacun.
   'lieu': 30,
@@ -357,6 +358,8 @@ List<String> defautsIsolation(String texte) {
 /// nom de produit ou un sigle que l'arabe garde tel quel.
 const Set<String> _motsLatinsAdmis = <String>{
   'Rewayah',
+  // La raison sociale, telle qu'elle est enregistree.
+  'Ltd',
   // Le nom propre du secretaire de l'academie.
   'Praxis',
   // #Ra_staff : le nom de l'equipe, identique dans toutes les langues.

@@ -95,9 +95,6 @@ void main() {
             portDocumentsAttestesProvider.overrideWithValue(
               FauxPortAttestes(const DocumentsPersonne()),
             ),
-            papiersDessinesProvider.overrideWithValue(
-              PapierDemarche.values.toSet(),
-            ),
             acceptationsProvider.overrideWith((_) async => <Acceptation>[]),
           ],
         ),

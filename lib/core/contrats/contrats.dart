@@ -854,18 +854,6 @@ final FutureProvider<ContratsDirection> contratsDirectionProvider =
       retry: (int _, Object _) => null,
     );
 
-/// Les papiers que le dessin sait poser sur la page. Tant qu'un papier n'y est
-/// pas, sa ligne ne se montre pas : elle ouvrirait un document mal rempli.
-final Provider<Set<PapierDemarche>> papiersDessinesProvider =
-    Provider<Set<PapierDemarche>>((Ref _) => const <PapierDemarche>{});
-
-/// Vrai quand le dessin pose le bloc des parties : la personne peut alors
-/// choisir ce qui s'y ajoute (pays, naissance, nationalite, adresse, fin du
-/// passeport).
-final Provider<bool> partiesDessineesProvider = Provider<bool>(
-  (Ref _) => false,
-);
-
 /// Ce que l'enseignant connecte a donne pour ses papiers.
 final FutureProvider<IdentitePapiers> identitePapiersProvider =
     FutureProvider.autoDispose<IdentitePapiers>(

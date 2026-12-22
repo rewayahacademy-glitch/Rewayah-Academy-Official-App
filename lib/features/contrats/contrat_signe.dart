@@ -63,9 +63,7 @@ void ouvrirExemplaire(
     context,
     titre: nomPiece(piece),
     langues: contrat.langues,
-    champsPossibles: contrat.sorte == SorteContratComplet.enseignant
-        ? champsDuPapier
-        : null,
+    champsPossibles: aSesChamps(contrat, piece) ? champsDuPapier : null,
     emettre: (ChoixDocument c) => port.imprimer(
       contratId: contrat.id,
       piece: piece,
@@ -75,12 +73,16 @@ void ouvrirExemplaire(
   );
 }
 
-/// Les informations que la personne connectee peut ajouter, quand le dessin les
-/// pose.
+/// Seul le contrat de l'enseignant porte le bloc ou ses informations s'ajoutent ;
+/// une annexe n'en a pas.
+bool aSesChamps(ContratSigne contrat, PieceContrat piece) =>
+    contrat.sorte == SorteContratComplet.enseignant &&
+    piece == PieceContrat.contrat;
+
+/// Les informations que la personne connectee peut ajouter a un papier : celles
+/// qu'elle a donnees.
 Set<ChampPapier> champsDuPapier(WidgetRef ref) =>
-    ref.watch(partiesDessineesProvider)
-    ? ref.watch(identitePapiersProvider).value?.remplis ?? const <ChampPapier>{}
-    : const <ChampPapier>{};
+    ref.watch(identitePapiersProvider).value?.remplis ?? const <ChampPapier>{};
 
 /// Le contrat signe de la personne connectee.
 class VueContratSigne extends ConsumerStatefulWidget {

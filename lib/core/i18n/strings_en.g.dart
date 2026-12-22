@@ -18071,7 +18071,10 @@ class _Traductions$documentsAttestes$contrat$en extends Traductions$documentsAtt
 	@override String get mois => 'Per month';
 	@override String get enfants => 'Children (6 to 17)';
 	@override String get adultes => 'Adults (18 and over)';
-	@override String minutes({required Object n}) => '${n} minutes';
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} minute',
+		other: '${n} minutes',
+	);
 	@override String paieNote({required Object part, required Object jour}) => 'An absent student counts for ${part} if their month is paid. Paid no later than day ${jour} of the following month. Figures of the day of signing.';
 	@override String prixNote({required Object deux, required Object trois}) => 'Within one family: ${deux} off for the second person enrolled, ${trois} for each one after. Prices of the day of signing.';
 	@override String get pourAcademie => 'For the academy';

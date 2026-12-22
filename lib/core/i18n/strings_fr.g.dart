@@ -37469,8 +37469,11 @@ class Traductions$documentsAttestes$contrat$fr {
 	/// fr: 'Adultes (18 ans et plus)'
 	String get adultes => 'Adultes (18 ans et plus)';
 
-	/// fr: '{n} minutes'
-	String minutes({required Object n}) => '${n} minutes';
+	/// fr: '(one) {{n} minute} (other) {{n} minutes}'
+	String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} minute',
+		other: '${n} minutes',
+	);
 
 	/// fr: 'Un élève absent compte pour {part} si son mois est payé. Versement au plus tard le {jour} du mois suivant. Nombres du jour de la signature.'
 	String paieNote({required Object part, required Object jour}) => 'Un élève absent compte pour ${part} si son mois est payé. Versement au plus tard le ${jour} du mois suivant. Nombres du jour de la signature.';

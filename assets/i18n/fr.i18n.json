@@ -23673,7 +23673,10 @@
       "mois": "Par mois",
       "enfants": "Enfants (6 à 17 ans)",
       "adultes": "Adultes (18 ans et plus)",
-      "minutes": "{n} minutes",
+      "minutes(plural, param=n)": {
+        "one": "{n} minute",
+        "other": "{n} minutes"
+      },
       "paieNote": "Un élève absent compte pour {part} si son mois est payé. Versement au plus tard le {jour} du mois suivant. Nombres du jour de la signature.",
       "prixNote": "Dans une même famille\u00a0: {deux} de remise pour le deuxième inscrit, {trois} pour chaque inscrit suivant. Prix du jour de la signature.",
       "pourAcademie": "Pour l'académie",
