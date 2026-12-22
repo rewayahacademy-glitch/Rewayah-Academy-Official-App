@@ -14,6 +14,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../fiche_partage/decor_fiche.dart';
+import '../fiche_partage/decor_papier.dart';
 import 'dessin_carte.dart';
 import 'textes_carte.dart';
 
@@ -70,12 +71,13 @@ class FeuilleCarte extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
+            const FrisePortes(hauteur: EntetePapier.frise, marge: marge),
             Padding(
               padding: const EdgeInsets.all(marge),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const LogoCarte(hauteur: 88, fond: FondLogo.page),
+                  const LogoCale(hauteur: 88, fond: FondLogo.page),
                   Ecart.vTitreEcran,
                   Text(
                     k.titre,

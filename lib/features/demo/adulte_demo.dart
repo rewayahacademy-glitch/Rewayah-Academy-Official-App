@@ -696,10 +696,6 @@ abstract final class DonneesAdulteDemo {
     };
   }
 
-  /// Le statut de l'attribution avant le paiement, tel que le serveur de
-  /// demonstration le rend (F11).
-  static const String statutAvantPaiement = 'En attente du paiement';
-
   /// Les beneficiaires de la recharge (EA-10, EA-BR-24) : ceux des soldes
   /// (EA-9), dans le meme ordre, chacun avec les offres que le serveur rend
   /// pour lui.
@@ -787,8 +783,6 @@ abstract final class DonneesAdulteDemo {
               prenom: b.prenom,
               cleAvatar: b.cleAvatar,
               montantPaye: o.libelle,
-              soldeAttribue: o.detail ?? '',
-              statut: statutAvantPaiement,
             ),
     ];
     final Iterable<String> offres = offreDe.values;

@@ -379,6 +379,10 @@ Deno.test('les autres modeles gardent le gabarit de marque et leurs en-tetes de 
   assertEquals(c.lettre, undefined)
   const { html } = composer(c)
   assert(html.includes('courriel-logo-violet.png') && html.includes('courriel-ornement-violet.png'))
+  // En arabe, le symbole se tient a droite du nom (directeur, 22/12/2026).
+  const arabe = composer(rendre({ modele: 'classe_validee', categorie: 'inscription', essentielle: false,
+    donnees: { prenom: 'Awa', jeton_desinscription: 'j2' } }, 'ar').contenu).html
+  assert(arabe.includes('courriel-logo-violet-ar.png') && !arabe.includes('courriel-logo-violet.png'))
   const lien = lienUnClic({ lettre: c.lettre, essentielle: false, jeton: 'j2', base: 'https://x/fn' })
   assertEquals(lien, 'https://x/fn?jeton=j2')
   const h = entetes({ de: 'a@b', deNom: 'A', repondreA: 'a@b', a: 'c@d', sujet: c.sujet, html, texte: '',

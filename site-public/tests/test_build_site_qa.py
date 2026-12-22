@@ -167,6 +167,7 @@ class GeneratedSiteQA(unittest.TestCase):
                 *BUILDER_MODULE.POLICES_CITATIONS,
                 # COURRIELS-1 : logo et ornement des e-mails (PNG, les messageries ne rendent pas le SVG).
                 "courriel-logo-violet.png",
+                "courriel-logo-violet-ar.png",
                 "courriel-ornement-violet.png",
                 # PROSPECTION-IMAGE (27/11/2026) : l'image des lettres aux organisations, une par langue.
                 "courriel-prospection-fr.png",

@@ -13594,8 +13594,6 @@
       "verificationEchecPhrase": "Your choices are kept. You can try again.",
       "recapitulatif": "Summary by profile",
       "montantPaye": "Amount paid",
-      "soldeAttribue": "Balance credited",
-      "statut": "Credit status",
       "total": "Total to pay",
       "payer": "Pay {montant}",
       "horsLignePayer": "You will be able to pay when the connection is back.",
@@ -13787,7 +13785,6 @@
         "lectureEchecPhrase": "The payment is not cancelled for that. Do not pay a second time: try loading again."
       },
       "source": {
-        "avantPaiement": "Waiting for payment",
         "motifs": {
           "paiementRefuse": "The payment was refused by the bank or the card. Nothing was charged.",
           "montantIncoherent": "The amount received does not match the amount requested. Nothing was recorded: the management checks with the provider.",

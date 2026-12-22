@@ -329,7 +329,8 @@ abstract final class AppTypography {
         AppFontFamily.arabeInterface,
       ],
       fontWeight: FontWeight.w400,
-      fontVariations: const <FontVariation>[],
+      // Le Naskh n'a pas d'axes : la graisse de [base] ne sert qu'au latin
+      // pose dans une phrase arabe, qui sinon tombait en extra-maigre.
       letterSpacing: 0,
       height: interligne < 1.5 ? 1.5 : interligne,
     );

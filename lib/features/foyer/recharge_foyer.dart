@@ -1507,9 +1507,10 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
 
   /// La ligne d'un profil au recapitulatif : qui recoit (sa photo ou ses
   /// initiales, K-44, son accent, K-62, sans Classe, F6) et le montant paye
-  /// pour lui, puis le solde attribue, la remise seulement si la source la
-  /// rend avec SON libelle (F12, ligne 16 a), et le statut. Chaque valeur
-  /// telle que rendue (F11, F12).
+  /// pour lui, puis la remise seulement si la source la rend avec SON libelle
+  /// (F12, ligne 16 a) et les mois couverts. Chaque valeur telle que rendue
+  /// (F11, F12). LG-33 (22/12/2026) : la meme somme n'est plus redite sous des
+  /// mots de comptable (« Solde attribue », « Statut de l'attribution »).
   Widget _ligneRecapitulatif(BuildContext context, LigneRecapitulatif l) =>
       Column(
         key: RechargeFoyerPage.ligneDe(l.beneficiaireId),
@@ -1533,11 +1534,6 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
             chiffres: true,
             valeurEnFin: true,
           ),
-          LigneCleValeur(
-            cle: t.adulte.recharge.soldeAttribue,
-            valeur: l.soldeAttribue,
-            valeurEnFin: true,
-          ),
           if (l.remise case final RemiseRendue r)
             LigneCleValeur(cle: r.libelle, valeur: r.valeur, valeurEnFin: true),
           if (l.moisCouverts case final MoisCouverts c)
@@ -1546,11 +1542,6 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
               valeur: moisCouvertsEnLettres(c),
               valeurEnFin: true,
             ),
-          LigneCleValeur(
-            cle: t.adulte.recharge.statut,
-            valeur: l.statut,
-            valeurEnFin: true,
-          ),
         ],
       );
 }

@@ -14512,8 +14512,6 @@
       "verificationEchecPhrase": "اختياراتك محفوظة. يمكنك إعادة المحاولة.",
       "recapitulatif": "الملخص حسب المستفيد",
       "montantPaye": "المبلغ المدفوع",
-      "soldeAttribue": "الرصيد المخصص",
-      "statut": "حالة التخصيص",
       "total": "المجموع المستحق",
       "payer": "دفع ⁨{montant}⁩",
       "conditionsRemboursement": "الاسترداد والاعتراض: اقرأ الشروط",
@@ -14721,7 +14719,6 @@
         "lectureEchecPhrase": "الدفعة لم تُلغَ بسبب ذلك. لا تدفع مرة ثانية: أعد القراءة."
       },
       "source": {
-        "avantPaiement": "بانتظار الدفع",
         "motifs": {
           "paiementRefuse": "رفض البنك أو البطاقة الدفع. لم يُقتطع أي مبلغ.",
           "montantIncoherent": "المبلغ المستلم لا يطابق المبلغ المطلوب. لم يُسجَّل شيء: الإدارة تتحقق مع مزوّد الدفع.",
@@ -24448,8 +24445,8 @@
     "feuille": {
       "entete": "بطاقة الطالب",
       "situationAu": "الوضع في ⁨{date}⁩",
-      "date": "⁨{jour}⁩ ⁨{mois}⁩ ⁨{annee}⁩",
-      "dateSeance": "⁨{jour}⁩ ⁨{numero}⁩ ⁨{mois}⁩",
+      "date": "\u2067⁨{jour}⁩ ⁨{mois}⁩ ⁨{annee}⁩\u2069",
+      "dateSeance": "\u2067⁨{jour}⁩ ⁨{numero}⁩ ⁨{mois}⁩\u2069",
       "age": "العمر: ⁨{n}⁩",
       "situations": {
         "enClasse": "في الفصل",
@@ -24618,8 +24615,8 @@
       "scanner": "امسحوا الرمز، أو اكتبوه في",
       "depuis": "عضو منذ",
       "jusquAu": "صالحة حتى",
-      "mois": "⁨{mois}⁩ ⁨{annee}⁩",
-      "date": "⁨{jour}⁩ ⁨{mois}⁩ ⁨{annee}⁩",
+      "mois": "\u2067⁨{mois}⁩ ⁨{annee}⁩\u2069",
+      "date": "\u2067⁨{jour}⁩ ⁨{mois}⁩ ⁨{annee}⁩\u2069",
       "membre": "عضو في أكاديمية الرواية"
     },
     "feuille": {

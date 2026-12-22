@@ -28,6 +28,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/brand_logo.dart';
 import 'decor_fiche.dart';
+import 'decor_papier.dart';
 import 'textes_fiche.dart';
 
 /// Les styles d'une fiche : ceux du theme standard, passes par
@@ -445,6 +446,14 @@ class FeuilleFiche extends StatelessWidget {
                   child: SilhouetteMosquee(
                     teinte: AppPaletteFiche.silhouettePapier,
                   ),
+                ),
+                // La frise des portes, dans la marge du haut : rien ne bouge
+                // dessous.
+                const PositionedDirectional(
+                  start: 0,
+                  end: 0,
+                  top: 0,
+                  child: FrisePortes(hauteur: AppSpacing.lg, marge: marge),
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

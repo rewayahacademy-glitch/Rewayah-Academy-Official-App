@@ -1,6 +1,6 @@
 // Les pages d'une liste imprimee : le tableau, et la fiche d'une personne. Les
-// deux portent la bande violette et le logo, la date et le rang de la page ; un
-// papier egare dit d'ou il vient et de quand il date.
+// deux portent l'en-tete du papier de l'academie, la date et le rang de la
+// page ; un papier egare dit d'ou il vient et de quand il date.
 library;
 
 import 'dart:ui' as ui;
@@ -12,10 +12,12 @@ import '../../core/documents/format_page.dart';
 import '../../core/documents/liste_imprimee.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/brand_logo.dart';
 import '../carte_membre/dessin_carte.dart';
 import '../carte_membre/textes_carte.dart' show mentionCarte;
+import '../fiche_partage/decor_fiche.dart';
+import '../fiche_partage/decor_papier.dart';
 
 /// Ce que portent toutes les pages d'une meme liste.
 @immutable
@@ -83,7 +85,11 @@ class DessinListe {
 
   /// Les lignes d'une page du tableau.
   int get parPage =>
-      ((format.taille.height - _bande - _titre - _entete - _pied) /
+      ((format.taille.height -
+                  EntetePapier.hauteur -
+                  _titre -
+                  _entete -
+                  _pied) /
               hauteurLigne)
           .floor();
 
@@ -91,46 +97,12 @@ class DessinListe {
   int get pages =>
       fiches ? lignes.length : (lignes.length / parPage).ceil().clamp(1, 1000);
 
-  static const double _bande = 132;
-  static const double _titre = 170;
+  static const double _titre = 200;
   static const double _entete = 60;
   static const double _pied = 90;
 
   /// La page [i], a partir de 0.
   Widget page(int i) => _Page(dessin: this, rang: i);
-}
-
-/// La bande violette en tete de tout papier de l'academie : le logo et la date.
-class BandePapier extends StatelessWidget {
-  /// Cree la bande.
-  const BandePapier({required this.date, required this.styles, super.key});
-
-  /// La date, en toutes lettres.
-  final String date;
-
-  /// Les styles de la langue du papier.
-  final StylesCarte styles;
-
-  @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: AppPaletteFiche.violetProfond.background,
-    child: SizedBox(
-      height: DessinListe._bande,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: DessinListe.marge),
-        child: Row(
-          children: <Widget>[
-            const LogoCarte(hauteur: 72, fond: FondLogo.violet),
-            const Spacer(),
-            Text(
-              date,
-              style: AppPaletteFiche.violetProfond.applyTo(styles.corps(22)),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 class _Page extends StatelessWidget {
@@ -151,36 +123,73 @@ class _Page extends StatelessWidget {
         size: d.format.taille,
         child: ColoredBox(
           color: AppPaletteFiche.papier.background,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Stack(
             children: <Widget>[
-              BandePapier(date: d.date, styles: s),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: m),
-                  child: d.fiches
-                      ? _Fiche(dessin: d, ligne: d.lignes[rang], styles: s)
-                      : _Tableau(dessin: d, rang: rang, styles: s),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: m),
-                child: SizedBox(
-                  height: DessinListe._pied,
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(child: Text(mentionCarte(t), style: petit)),
-                      Ecart.hLg,
-                      Text(
-                        t.listesImprimees.page(
-                          page: '${rang + 1}',
-                          pages: '${d.pages}',
-                        ),
-                        style: petit,
-                      ),
-                    ],
+              if (d.fiches)
+                const PositionedDirectional(
+                  start: 0,
+                  end: 0,
+                  bottom: DessinListe._pied,
+                  height: 640,
+                  child: SilhouetteMosquee(
+                    teinte: AppPaletteFiche.silhouettePapier,
                   ),
                 ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  EntetePapier(date: d.date, styleDate: s.corps(22), marge: m),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: m),
+                      child: d.fiches
+                          ? _Fiche(dessin: d, ligne: d.lignes[rang], styles: s)
+                          : _Tableau(dessin: d, rang: rang, styles: s),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: m),
+                    child: SizedBox(
+                      height: DessinListe._pied,
+                      child: Column(
+                        children: <Widget>[
+                          LigneMicro(
+                            'REWAYAH ACADEMY LTD',
+                            style: StylesCarte.latin(9),
+                            couleur: AppPaletteFiche.encreViolette,
+                          ),
+                          Expanded(
+                            child: Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: TexteMele(
+                                    mentionCarte(t),
+                                    style: petit,
+                                  ),
+                                ),
+                                Ecart.hLg,
+                                RepereArc(
+                                  couleur: AppPaletteFiche.encreViolette
+                                      .asBorderSide()
+                                      .color,
+                                  hauteur: 20,
+                                ),
+                                Ecart.hSm,
+                                TexteMele(
+                                  t.listesImprimees.page(
+                                    page: '${rang + 1}',
+                                    pages: '${d.pages}',
+                                  ),
+                                  style: petit,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -204,18 +213,23 @@ class _Titre extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
+        TexteMele(
           dessin.titre,
           maxLines: 1,
           style: AppPaletteFiche.encreProfonde.applyTo(styles.titre(48)),
         ),
-        if (dessin.precision case final String p)
-          Text(
-            p,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppPaletteFiche.papier.applyTo(styles.corps(24)),
+        if (dessin.precision case final String p) ...<Widget>[
+          Ecart.vSm,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: BandeSituation(
+              texte: p,
+              style: styles.valeur(24),
+              surPapier: true,
+            ),
           ),
+        ],
       ],
     ),
   );
@@ -251,7 +265,7 @@ class _Tableau extends StatelessWidget {
           ),
         );
     Widget entete(String mot) => cellule(
-      Text(mot, maxLines: 2, overflow: TextOverflow.ellipsis, style: tete),
+      TexteMele(mot, maxLines: 2, overflow: TextOverflow.ellipsis, style: tete),
       hauteur: DessinListe._entete,
     );
     return Column(
@@ -267,8 +281,8 @@ class _Tableau extends StatelessWidget {
           },
           children: <TableRow>[
             TableRow(
-              decoration: BoxDecoration(
-                color: AppPaletteFiche.lavande.background,
+              decoration: AppPaletteFiche.lavande.decoration(
+                borderRadius: AppRadius.arrondiSm,
               ),
               children: <Widget>[
                 entete('N°'),
@@ -288,7 +302,7 @@ class _Tableau extends StatelessWidget {
                 ),
                 children: <Widget>[
                   cellule(
-                    Text(
+                    TexteMele(
                       '${debut + i + 1}',
                       style: AppPaletteFiche.papier.applyTo(
                         StylesCarte.latin(18, fort: false),
@@ -303,7 +317,7 @@ class _Tableau extends StatelessWidget {
                           Ecart.hMd,
                         ],
                         Expanded(
-                          child: Text(
+                          child: TexteMele(
                             l.nom,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -328,7 +342,7 @@ class _Tableau extends StatelessWidget {
 
 Widget _valeur(LigneListe l, DonneeListe x, TextStyle encre) {
   final String v = l.valeurs[x.cle] ?? '';
-  return Text(
+  return TexteMele(
     v.isEmpty ? '-' : v,
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
@@ -385,9 +399,9 @@ class _Fiche extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(d.titre, style: cle),
+                  TexteMele(d.titre, style: cle),
                   Ecart.vSm,
-                  Text(
+                  TexteMele(
                     ligne.nom,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
@@ -431,7 +445,7 @@ class _Fiche extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
               child: Row(
                 children: <Widget>[
-                  Expanded(flex: 2, child: Text(x.titre, style: cle)),
+                  Expanded(flex: 2, child: TexteMele(x.titre, style: cle)),
                   Expanded(flex: 3, child: _valeur(ligne, x, encre)),
                 ],
               ),

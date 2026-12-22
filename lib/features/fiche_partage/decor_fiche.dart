@@ -19,6 +19,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/avatar_tile.dart';
 import '../../core/widgets/brand_logo.dart';
+import 'decor_papier.dart' show TexteMele;
 import 'textes_fiche.dart' show insecableAuTrait;
 
 /// Le pied de page des affiches (skill `affiches-rewayah`, section D.8),
@@ -365,8 +366,13 @@ class BandeSituation extends StatelessWidget {
     required this.texte,
     required this.style,
     this.couleur = AppPaletteFiche.lavande,
+    this.surPapier = false,
     super.key,
   });
+
+  /// Vrai sur un papier de l'academie : un code ou un nombre pose dans une
+  /// phrase arabe garde la police latine des papiers.
+  final bool surPapier;
 
   /// Le mot de la situation.
   final String texte;
@@ -400,7 +406,9 @@ class BandeSituation extends StatelessWidget {
             AppSpacing.xl,
             AppSpacing.xs,
           ),
-          child: Text(texte, key: cle, style: couleur.applyTo(style)),
+          child: surPapier
+              ? TexteMele(texte, key: cle, style: couleur.applyTo(style))
+              : Text(texte, key: cle, style: couleur.applyTo(style)),
         ),
       ),
     );

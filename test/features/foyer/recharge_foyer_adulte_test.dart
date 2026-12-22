@@ -264,32 +264,17 @@ void main() {
     expect(find.text(t.commun.etape.sur(n: 2, total: 2)), findsNothing);
     expect(find.text(t.adulte.recharge.recapitulatif), findsOneWidget);
     // Une ligne par beneficiaire choisi, separee (F11) : qui recoit, montant
-    // paye, solde attribue, statut ; aucune remise rendue, aucune ligne.
-    for (final (String id, String prenom, String montant, String solde)
-        in <(String, String, String, String)>[
-          (
-            _mamadou,
-            'Mamadou',
-            t.adulte.demo.donnees.prixOffreB,
-            'Solde de démonstration B',
-          ),
-          (
-            _aicha,
-            'Aïcha',
-            t.adulte.demo.donnees.prixOffreA,
-            'Solde de démonstration A',
-          ),
+    // paye, une seule fois (LG-33) ; aucune remise rendue, aucune ligne.
+    for (final (String id, String prenom, String montant)
+        in <(String, String, String)>[
+          (_mamadou, 'Mamadou', t.adulte.demo.donnees.prixOffreB),
+          (_aicha, 'Aïcha', t.adulte.demo.donnees.prixOffreA),
         ]) {
       final Key ligne = RechargeFoyerPage.ligneDe(id);
       expect(dans(ligne, find.text(prenom)), findsOneWidget);
       expect(dans(ligne, find.byType(PhotoEleve)), findsOneWidget);
       expect(dans(ligne, find.text(montant)), findsOneWidget);
-      expect(dans(ligne, find.text(solde)), findsOneWidget);
-      expect(
-        dans(ligne, find.text(DonneesAdulteDemo.statutAvantPaiement)),
-        findsOneWidget,
-      );
-      expect(dans(ligne, find.byType(LigneCleValeur)), findsNWidgets(3));
+      expect(dans(ligne, find.byType(LigneCleValeur)), findsOneWidget);
     }
     expect(find.byKey(RechargeFoyerPage.ligneDe(_mariama)), findsNothing);
     expect(find.byKey(RechargeFoyerPage.ligneDe(_oumar)), findsNothing);
@@ -772,7 +757,7 @@ void main() {
       final Key ligne = RechargeFoyerPage.ligneDe('b1');
       expect(dans(ligne, find.text('libelle du serveur')), findsOneWidget);
       expect(dans(ligne, find.text('remise rendue')), findsOneWidget);
-      expect(dans(ligne, find.byType(LigneCleValeur)), findsNWidgets(4));
+      expect(dans(ligne, find.byType(LigneCleValeur)), findsNWidgets(2));
       expect(
         dans(RechargeFoyerPage.totalKey, find.text('total rendu')),
         findsOneWidget,
@@ -944,8 +929,6 @@ class _Port implements PortRechargeFoyer {
             beneficiaireId: c.beneficiaireId,
             prenom: 'Yusuf',
             montantPaye: 'montant rendu',
-            soldeAttribue: 'solde attribue',
-            statut: 'statut rendu',
             remise: remise
                 ? const RemiseRendue(
                     libelle: 'libelle du serveur',

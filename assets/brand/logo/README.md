@@ -33,7 +33,8 @@ Un seul `fill` à changer si une autre couleur du design system devient nécessa
 
 ## Placement
 
-- **En-tête web / app bar** : `logo-horizontal`, aligné au début de ligne (gauche en français, droite en arabe RTL : le logo suit le sens de lecture, il ne se retourne jamais). Un seul logo par écran visible.
+- **En-tête web / app bar** : `logo-horizontal`, aligné au début de ligne (gauche en français, droite en arabe RTL). Un seul logo par écran visible.
+- **En arabe, le symbole se tient à droite du nom** (directeur, 06/11/2026 pour le site, 22/12/2026 partout : « l'icône logo d'un document en arabe doit être à droite du nom du logo et non à gauche »). Les deux blocs du logo horizontal changent de place, au même écart ; aucun tracé n'est redessiné, retourné ni mis en miroir. Application et documents : `BrandLogo` le fait seul d'après le sens de lecture. Site : `site-public/logo_rtl.py`. E-mails : `courriel-logo-violet-ar.png`.
 - **Mobile, barre étroite** : `symbole-plein` seul.
 - **Connexion** : logo horizontal centré en haut (décision du directeur du 25/10/2026) ; **splash, onboarding** : logo vertical centré.
 - **Pied de page, documents, e-mails** : `logo-horizontal`, petit, une fois.

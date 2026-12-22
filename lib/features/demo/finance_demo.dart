@@ -1007,10 +1007,6 @@ abstract final class DonneesFinanceDemo {
     for (final int u in const <int>[10, 20, 30, 40, 50]) usd(u),
   ];
 
-  /// Le statut d'une attribution avant le paiement, tel que la source de
-  /// demonstration le rend.
-  static const String statutAvantPaiement = 'En attente du paiement';
-
   /// Les beneficiaires de la recharge du jeu [jeu] (FI-7) : les profils du
   /// foyer, leur solde, les montants proposes et, quand il manque de quoi
   /// financer le mois, ce manque suggere en premier montant (guide §5.3).
@@ -1084,8 +1080,6 @@ abstract final class DonneesFinanceDemo {
             beneficiaireId: b.id,
             prenom: b.prenom,
             montantPaye: formaterMontant(m),
-            soldeAttribue: formaterMontant(m, signe: true),
-            statut: statutAvantPaiement,
           ),
     ];
     return RecapitulatifRecharge(

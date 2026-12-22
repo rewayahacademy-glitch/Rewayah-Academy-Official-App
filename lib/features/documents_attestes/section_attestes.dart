@@ -91,22 +91,27 @@ class SectionDocumentsAttestes extends ConsumerWidget {
           GroupeReglages(
             lignes: <LigneRubrique>[
               if (d.certificat)
-                LigneRubrique(
-                  cle: ClesAttestes.certificat,
-                  icone: AppIcons.dossiers,
-                  libelle: k.certificat.titre,
-                  legende: d.classe == null
-                      ? k.certificat.sansClasse
-                      : k.certificat.detail(classe: d.classe!),
-                  onPress: d.classe == null
-                      ? null
-                      : () => ouvrir(
-                          k.certificat.titre,
-                          LangueCarte.values,
-                          (LangueCarte l) =>
-                              port.certificat(eleveId: personneId, langue: l),
-                        ),
-                ),
+                if (d.classe case final String classe)
+                  LigneRubrique(
+                    cle: ClesAttestes.certificat,
+                    icone: AppIcons.dossiers,
+                    libelle: k.certificat.titre,
+                    legende: k.certificat.detail(classe: classe),
+                    onPress: () => ouvrir(
+                      k.certificat.titre,
+                      LangueCarte.values,
+                      (LangueCarte l) =>
+                          port.certificat(eleveId: personneId, langue: l),
+                    ),
+                  )
+                else
+                  // Une ligne qui informe : rien a presser, rien de grise.
+                  LigneRubrique(
+                    cle: ClesAttestes.certificat,
+                    icone: AppIcons.dossiers,
+                    libelle: k.certificat.titre,
+                    legende: k.certificat.sansClasse,
+                  ),
               for (final EngagementSigne e in d.engagements)
                 _ligneEngagement(e, port, ouvrir),
             ],
@@ -129,25 +134,29 @@ class SectionDocumentsAttestes extends ConsumerWidget {
     final k = t.documentsAttestes.engagement;
     final String titre = titreEngagement(t, e.sorte);
     final String date = dateCarte(t, e.signeLe.toLocal());
+    if (e.langues.isEmpty) {
+      return LigneRubrique(
+        cle: ClesAttestes.engagement(e.sorte, e.version),
+        icone: AppIcons.fichierPdf,
+        libelle: titre,
+        legende: k.sansTexte(date: date, version: e.version),
+      );
+    }
     return LigneRubrique(
       cle: ClesAttestes.engagement(e.sorte, e.version),
       icone: AppIcons.fichierPdf,
       libelle: titre,
-      legende: e.langues.isEmpty
-          ? k.sansTexte(date: date, version: e.version)
-          : k.detail(date: date, version: e.version),
-      onPress: e.langues.isEmpty
-          ? null
-          : () => ouvrir(
-              titre,
-              e.langues,
-              (LangueCarte l) => port.engagement(
-                personneId: personneId,
-                sorte: e.sorte,
-                version: e.version,
-                langue: l,
-              ),
-            ),
+      legende: k.detail(date: date, version: e.version),
+      onPress: () => ouvrir(
+        titre,
+        e.langues,
+        (LangueCarte l) => port.engagement(
+          personneId: personneId,
+          sorte: e.sorte,
+          version: e.version,
+          langue: l,
+        ),
+      ),
     );
   }
 }

@@ -219,7 +219,7 @@ export function composer(c: Contenu): { html: string; texte: string } {
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.fond}"><tr>` +
     `<td align="center" style="padding:24px 12px">` +
     `<table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">` +
-    `<tr><td align="${cote}" style="padding:0 8px 16px"><a href="${SITE}/fr/"><img src="${IMAGES}/courriel-logo-violet.png" width="150" height="43" ` +
+    `<tr><td align="${cote}" style="padding:0 8px 16px"><a href="${SITE}/fr/"><img src="${IMAGES}/courriel-logo-violet${dir === 'rtl' ? '-ar' : ''}.png" width="150" height="43" ` +
     `alt="Rewayah Academy" style="display:block;border:0;width:150px;height:auto;font:600 18px ${POLICE_TITRE};color:${C.violet}"></a></td></tr>` +
     `<tr><td dir="${dir}" align="${cote}" style="background:${C.carte};border:1px solid ${C.filet};border-radius:16px;padding:32px 28px;text-align:${cote}">` +
     `<h1 style="margin:0 0 16px;font:600 22px/1.3 ${POLICE_TITRE};color:${C.encre}">${echapper(c.titre)}</h1>` +
