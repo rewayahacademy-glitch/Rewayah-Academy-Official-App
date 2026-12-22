@@ -75,7 +75,7 @@ void main() {
       expect(lieu(routeur), Routes.tuteurSuivi);
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
       expect(_indexActif(tester), 2);
-      expect(find.text(t.historique.titre), findsWidgets);
+      expect(find.text(t.nav.tuteur.suivi), findsWidgets);
       // Selecteur K1, segment, filtres : l'ordre de la maquette.
       final double ySelecteur = tester
           .getTopLeft(find.byType(SelecteurProfils))

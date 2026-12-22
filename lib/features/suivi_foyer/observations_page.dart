@@ -56,7 +56,7 @@ class ObservationsPage extends ConsumerWidget {
     return EnfantDeLAdresse(
       chemin: Routes.tuteurSuiviObservations,
       builder: (BuildContext _, String? _) => PageShell(
-        titre: t.historique.titre,
+        titre: t.nav.tuteur.suivi,
         child: ColonneHistorique(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

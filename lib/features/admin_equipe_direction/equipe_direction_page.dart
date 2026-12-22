@@ -28,6 +28,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/equipe/port_equipe.dart' show portEquipeProvider;
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
@@ -394,6 +395,8 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
       });
     } on Object {
       // La lecture reste affichee ; « Afficher la suite » reste disponible.
+      if (!mounted) return;
+      ref.read(avisEphemereProvider.notifier).echec(t.commun.suiteEchec);
     }
   }
 

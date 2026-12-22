@@ -23,17 +23,23 @@ import '../../core/offres/offre_horaire.dart';
 @immutable
 class FuseauPropose {
   /// Cree une proposition.
-  const FuseauPropose({
-    required this.iana,
-    required this.libelle,
-    required this.decalageStandard,
-  });
+  const FuseauPropose({required this.iana, required this.decalageStandard});
 
   /// L'identifiant IANA, envoye au serveur.
   final String iana;
 
   /// Ce qui s'affiche : un lieu, jamais un identifiant technique.
-  final String libelle;
+  String get libelle => switch (iana) {
+    'Europe/Paris' => t.lieuxHoraires.paris,
+    'Europe/London' => t.lieuxHoraires.londres,
+    'Africa/Conakry' => t.lieuxHoraires.conakry,
+    'Africa/Casablanca' => t.lieuxHoraires.casablanca,
+    'Africa/Abidjan' => t.lieuxHoraires.abidjan,
+    'Africa/Lagos' => t.lieuxHoraires.lagos,
+    'America/Toronto' => t.lieuxHoraires.toronto,
+    'America/Los_Angeles' => t.lieuxHoraires.losAngeles,
+    _ => iana,
+  };
 
   /// Le decalage d'hiver par rapport a UTC, en heures.
   final int decalageStandard;
@@ -45,46 +51,14 @@ class FuseauPropose {
 /// ouverture casse la memoire du geste. C'est la suggestion qui bouge, pas
 /// l'ordre.
 const List<FuseauPropose> fuseauxProposes = <FuseauPropose>[
-  FuseauPropose(
-    iana: 'Europe/Paris',
-    libelle: 'France, Belgique, Espagne',
-    decalageStandard: 1,
-  ),
-  FuseauPropose(
-    iana: 'Europe/London',
-    libelle: 'Royaume-Uni, Irlande',
-    decalageStandard: 0,
-  ),
-  FuseauPropose(
-    iana: 'Africa/Conakry',
-    libelle: 'Guinée, Sénégal, Mali, Mauritanie',
-    decalageStandard: 0,
-  ),
-  FuseauPropose(
-    iana: 'Africa/Casablanca',
-    libelle: 'Maroc',
-    decalageStandard: 1,
-  ),
-  FuseauPropose(
-    iana: 'Africa/Abidjan',
-    libelle: "Côte d'Ivoire, Burkina Faso, Togo",
-    decalageStandard: 0,
-  ),
-  FuseauPropose(
-    iana: 'Africa/Lagos',
-    libelle: 'Nigéria, Niger, Tchad, Cameroun',
-    decalageStandard: 1,
-  ),
-  FuseauPropose(
-    iana: 'America/Toronto',
-    libelle: 'Canada et États-Unis, côte est',
-    decalageStandard: -5,
-  ),
-  FuseauPropose(
-    iana: 'America/Los_Angeles',
-    libelle: 'Canada et États-Unis, côte ouest',
-    decalageStandard: -8,
-  ),
+  FuseauPropose(iana: 'Europe/Paris', decalageStandard: 1),
+  FuseauPropose(iana: 'Europe/London', decalageStandard: 0),
+  FuseauPropose(iana: 'Africa/Conakry', decalageStandard: 0),
+  FuseauPropose(iana: 'Africa/Casablanca', decalageStandard: 1),
+  FuseauPropose(iana: 'Africa/Abidjan', decalageStandard: 0),
+  FuseauPropose(iana: 'Africa/Lagos', decalageStandard: 1),
+  FuseauPropose(iana: 'America/Toronto', decalageStandard: -5),
+  FuseauPropose(iana: 'America/Los_Angeles', decalageStandard: -8),
 ];
 
 /// Le fuseau a pre-cocher.

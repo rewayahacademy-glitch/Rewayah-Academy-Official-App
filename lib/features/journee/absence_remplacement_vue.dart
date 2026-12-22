@@ -21,11 +21,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/enseignant/absence_remplacement.dart';
 import '../../core/i18n/strings.g.dart';
-import '../../core/icons/app_icons.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
-import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -130,36 +128,6 @@ Future<EtatAbsence?> ouvrirFeuilleAbsence(
   ),
 );
 
-/// Ouvre la feuille « Assurer ce remplacement ? » et rend vrai seulement si
-/// le serveur a confirme le remplacant (E7).
-Future<bool> ouvrirFeuilleRemplacement(
-  BuildContext context, {
-  required ReponseRemplacement port,
-  required OffreRemplacement offre,
-  required String date,
-}) async {
-  final bool? confirme = await AppBottomSheet.ouvrir<bool>(
-    context,
-    titre: t.enseignant.journee.remplacement.titre,
-    constructeur: (BuildContext feuille) => _Resume(
-      phrase: t.enseignant.remplacements.urgentPhrase,
-      panneau: PanneauOffreRemplacement(
-        offre: offre,
-        date: date,
-        heureLocale: true,
-        surfaceRelevee: true,
-      ),
-    ),
-    actions: (BuildContext feuille) => _ActionsEnvoi<bool>(
-      cle: 'remplacement',
-      secondaire: t.enseignant.journee.remplacement.pasCetteFois,
-      principale: t.enseignant.journee.remplacement.assurer,
-      envoyer: () async => await port.assurer(offre) ? true : null,
-    ),
-  );
-  return confirme ?? false;
-}
-
 /// Les lignes d'une seance de remplacement : Classe, date, heure, duree,
 /// eleves (UX_REVIEW_04 ligne 15, a ; E12).
 List<LigneCleValeur> lignesRemplacement(
@@ -209,7 +177,6 @@ class PanneauOffreRemplacement extends StatelessWidget {
     required this.date,
     this.heureLocale = false,
     this.avecClasse = true,
-    this.surfaceRelevee = false,
     super.key,
   });
 
@@ -224,19 +191,6 @@ class PanneauOffreRemplacement extends StatelessWidget {
 
   /// Vrai : la Classe ouvre le panneau.
   final bool avecClasse;
-
-  /// Vrai dans une feuille : sous 840 points son fond est `surfaceCanvas`, le
-  /// panneau prend alors `surfaceRaised`, comme les cartes d'une feuille (#930).
-  final bool surfaceRelevee;
-
-  /// Des 840 points la feuille est une boite de dialogue sur `surfaceRaised` :
-  /// le panneau garde alors le fond enfonce de la page.
-  static bool _enDialogue(BuildContext context) {
-    final ClasseLargeur classe = AppGabarit.classe(
-      MediaQuery.sizeOf(context).width,
-    );
-    return classe == ClasseLargeur.etendue || classe == ClasseLargeur.large;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -268,9 +222,7 @@ class PanneauOffreRemplacement extends StatelessWidget {
       decoration: BoxDecoration(
         // Clair : la surface enfoncee. Sombre, le fond de la page, plus
         // profond que la carte ou la feuille (meme choix qu'Aujourd'hui).
-        color: surfaceRelevee && !_enDialogue(context)
-            ? palette.surfaceRaised.background
-            : Theme.of(context).brightness == Brightness.dark
+        color: Theme.of(context).brightness == Brightness.dark
             ? palette.surfaceCanvas.background
             : palette.surfaceSunken.background,
         borderRadius: AppRadius.arrondiSm,
@@ -406,21 +358,10 @@ class CarteRemplacement extends StatelessWidget {
 
 /// Le resume d'une feuille : les lignes, puis la notice eventuelle.
 class _Resume extends StatelessWidget {
-  const _Resume({
-    this.lignes = const <LigneCleValeur>[],
-    this.notice,
-    this.phrase,
-    this.panneau,
-  });
+  const _Resume({this.lignes = const <LigneCleValeur>[], this.notice});
 
   final List<LigneCleValeur> lignes;
   final String? notice;
-
-  /// Une phrase avant le panneau (maquette Remplacement).
-  final String? phrase;
-
-  /// Le panneau enfonce de l'offre, a la place des lignes cle / valeur.
-  final Widget? panneau;
 
   @override
   Widget build(BuildContext context) {
@@ -431,36 +372,6 @@ class _Resume extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (phrase != null) ...<Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              // Maquette : l'icone de remplacement ouvre l'en-tete ; l'urgence
-              // reste dite par le mot, pas par l'icone.
-              IconTheme(
-                data: IconThemeData(
-                  color: palette.inkAlert.applyTo(const TextStyle()).color,
-                  size: AppSpacing.xxl,
-                ),
-                child: ExcludeSemantics(
-                  child: Icon(AppIcons.remplacement.repos),
-                ),
-              ),
-              Ecart.hMd,
-              Expanded(
-                child: Text(
-                  phrase!,
-                  key: const ValueKey<String>('remplacement-phrase'),
-                  style: palette.inkMuted.applyTo(
-                    textes.bodyMedium ?? const TextStyle(),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          Ecart.vLg,
-        ],
-        ?panneau,
         for (int i = 0; i < lignes.length; i++) ...<Widget>[
           if (i > 0) Ecart.vSm,
           lignes[i],

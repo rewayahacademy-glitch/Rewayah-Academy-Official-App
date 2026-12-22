@@ -35,7 +35,6 @@ import '../foyer/photo_eleve.dart';
 import '../nos_enseignants/ligne_nos_enseignants.dart';
 import '../nos_enseignants/routes_nos_enseignants.dart';
 import '../paiements_recus/rubrique_recevoir_paiements.dart';
-import '../salle_seance/libelles_salle_b.dart';
 import 'donnees_compte.dart';
 import 'espaces_compte.dart';
 import 'lignes_compte.dart';
@@ -367,8 +366,8 @@ class ReglagesComptePage extends ConsumerWidget {
               // desactivables (WCAG 2.1.4). Preference locale, sans serveur.
               SettingRow(
                 key: const ValueKey<String>('reglage-raccourcis-salle'),
-                title: LibellesSalleB.raccourcisTitre,
-                description: LibellesSalleB.raccourcisDetail,
+                title: t.raccourcisSalle.titre,
+                description: t.raccourcisSalle.detail,
                 icon: AppIcons.reglages,
                 controle: Switch.adaptive(
                   value: preferences.raccourcisSalle,

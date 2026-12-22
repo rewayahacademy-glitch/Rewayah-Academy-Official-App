@@ -16,7 +16,6 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/selecteur_section.dart';
 import 'actions_seance.dart';
-import 'libelles_salle_b.dart';
 import 'vue_seance.dart';
 
 /// Les trois onglets, dans l'ordre de 04 §19.1.
@@ -58,7 +57,7 @@ class _SelecteurRessourcesState extends State<SelecteurRessources> {
 
   static String _libelle(OngletRessources onglet) => switch (onglet) {
     OngletRessources.recents => t.tc.bibliotheque.sections.recents,
-    OngletRessources.cetteClasse => LibellesSalleB.cetteClasse,
+    OngletRessources.cetteClasse => t.raccourcisSalle.cetteClasse,
     OngletRessources.tous => t.tc.bibliotheque.sections.tousLesSupports,
   };
 

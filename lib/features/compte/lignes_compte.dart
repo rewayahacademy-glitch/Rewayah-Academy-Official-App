@@ -7,6 +7,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -27,7 +28,6 @@ import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../notifications/reglages_push.dart';
-import '../salle_seance/libelles_salle_b.dart';
 import 'donnees_compte.dart' show valeurConnexion;
 
 /// Le serveur autorise-t-il les notifications sur cet appareil pour ce compte
@@ -381,8 +381,8 @@ class FeuilleAccessibiliteCompte extends ConsumerWidget {
         ),
         LigneRubrique(
           icone: AppIcons.reglages,
-          libelle: LibellesSalleB.raccourcisTitre,
-          legende: LibellesSalleB.raccourcisDetail,
+          libelle: t.raccourcisSalle.titre,
+          legende: t.raccourcisSalle.detail,
           controle: Switch.adaptive(
             key: raccourcisKey,
             value: preferences.raccourcisSalle,
@@ -398,13 +398,27 @@ class FeuilleAccessibiliteCompte extends ConsumerWidget {
 /// tant qu'aucun canal n'est publie ou lisible : jamais « aucun canal ».
 LigneRubrique? ligneAideCompte(WidgetRef ref) {
   final CanalSupport? valeur = ref.watch(canalAideCompteProvider).value;
-  if (valeur == null) return null;
+  return valeur == null ? null : ligneCanalAide(ref, valeur);
+}
+
+/// La ligne du canal [valeur]. LG-30 : toucher copie l'adresse et le dit ;
+/// l'application n'a pas de quoi ouvrir la messagerie de l'appareil.
+LigneRubrique ligneCanalAide(WidgetRef ref, CanalSupport valeur) {
+  final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
   return LigneRubrique(
     icone: AppIcons.lecon,
     libelle: valeur.nature == NatureCanalSupport.courriel
         ? t.compte.tuteur.pageAide.canalCourriel
         : t.compte.tuteur.pageAide.canalLien,
     legende: valeur.adresse,
+    onPress: () async {
+      try {
+        await Clipboard.setData(ClipboardData(text: valeur.adresse));
+        avis.reussite(t.compte.tuteur.pageAide.adresseCopiee);
+      } on Object {
+        avis.echec(t.compte.tuteur.pageAide.copieEchec);
+      }
+    },
   );
 }
 

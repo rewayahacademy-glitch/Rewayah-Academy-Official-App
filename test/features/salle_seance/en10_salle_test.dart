@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/salle_seance/commandes_pedagogiques.dart';
 import 'package:rewayah_academy/features/salle_seance/dock_seance.dart';
-import 'package:rewayah_academy/features/salle_seance/libelles_salle_b.dart';
 import 'package:rewayah_academy/features/salle_seance/salle_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/selecteur_ressources.dart';
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
@@ -133,7 +132,7 @@ void main() {
         expect(find.text('Fiche de mémorisation'), findsOneWidget);
         expect(find.text('Bibliothèque An-Nour'), findsNothing);
         // Cette Classe.
-        await choisirSection(tester, LibellesSalleB.cetteClasse);
+        await choisirSection(tester, t.raccourcisSalle.cetteClasse);
         await tester.pump();
         expect(find.text('Bibliothèque An-Nour'), findsOneWidget);
         expect(find.text('Fiche de mémorisation'), findsNothing);

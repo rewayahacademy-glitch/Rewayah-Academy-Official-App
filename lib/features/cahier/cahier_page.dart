@@ -11,6 +11,7 @@ import '../../core/enseignant/depot_cahiers.dart';
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/formulaires/motifs_proposes.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
@@ -601,6 +602,13 @@ class _CahierState extends ConsumerState<_Cahier> {
             .enregistrer(sessionId: widget.seanceId, page: page);
       } on Object {
         // Le cahier est parti ; la page se relit telle que le serveur l'a.
+        // LG-29 : l'enseignant le sait, sinon le cours suivant repart de
+        // l'ancienne page sans que personne ne l'ait vu.
+        if (mounted) {
+          ref
+              .read(avisEphemereProvider.notifier)
+              .echec(t.enseignant.cahier.repriseNonEnregistree);
+        }
       }
     }
     if (!mounted) return;

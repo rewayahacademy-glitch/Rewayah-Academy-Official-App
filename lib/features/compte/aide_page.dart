@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_support.dart';
 import '../../core/i18n/strings.g.dart';
-import '../../core/icons/app_icons.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
@@ -14,6 +13,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import 'carte_rubriques.dart';
 import 'donnees_compte.dart';
+import 'lignes_compte.dart' show ligneCanalAide;
 
 /// L'aide et le contact de l'academie (`/tuteur/compte/aide`).
 ///
@@ -56,15 +56,7 @@ class AideComptePage extends ConsumerWidget {
                   phrase: t.compte.tuteur.pageAide.aucunCanal,
                 ),
                 construire: (CanalSupport? valeur) => GroupeReglages(
-                  lignes: <LigneRubrique>[
-                    LigneRubrique(
-                      icone: AppIcons.lecon,
-                      libelle: valeur!.nature == NatureCanalSupport.courriel
-                          ? t.compte.tuteur.pageAide.canalCourriel
-                          : t.compte.tuteur.pageAide.canalLien,
-                      legende: valeur.adresse,
-                    ),
-                  ],
+                  lignes: <LigneRubrique>[ligneCanalAide(ref, valeur!)],
                 ),
               ),
       ),

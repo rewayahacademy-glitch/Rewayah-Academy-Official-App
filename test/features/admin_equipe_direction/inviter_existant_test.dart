@@ -137,15 +137,11 @@ void main() {
       await _monter(tester, port, RoutesGestionEleves.equipe);
       await _ouvrirFeuille(tester);
       expect(
-        find.byKey(
-          const ValueKey<String>('equipe-direction-chemin-inscrite'),
-        ),
+        find.byKey(const ValueKey<String>('equipe-direction-chemin-inscrite')),
         findsOneWidget,
       );
       expect(
-        find.byKey(
-          const ValueKey<String>('equipe-direction-chemin-nouvelle'),
-        ),
+        find.byKey(const ValueKey<String>('equipe-direction-chemin-nouvelle')),
         findsOneWidget,
       );
       // Le premier chemin est « une personne deja inscrite » : la recherche.
@@ -206,10 +202,7 @@ void main() {
       expect(g.valeurs['cle'], isA<String>());
       // Aucune capacite n'est donnee par ce geste (le serveur attend la reponse
       // de la personne) : seul le geste d'invitation est parti.
-      expect(
-        port.gestes.where((GesteRecu g) => g.nom == 'donner'),
-        isEmpty,
-      );
+      expect(port.gestes.where((GesteRecu g) => g.nom == 'donner'), isEmpty);
       expect(
         find.textContaining('Invitation envoyée à Yasmine Benali'),
         findsOneWidget,
@@ -278,10 +271,7 @@ void main() {
       );
       await _valider(tester);
       expect(port.gestes.single.nom, 'inviter');
-      expect(
-        find.textContaining('a déjà un compte'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('a déjà un compte'), findsOneWidget);
     });
 
     testWidgets('arrivee depuis la liste des enseignants : la feuille s\'ouvre '
@@ -381,8 +371,10 @@ void main() {
       final GesteRecu g = port.gestes.single;
       expect(g.nom, 'revoquerInvitationCompte');
       expect(g.valeurs['invitation'], 'ic-1');
-      expect(find.textContaining('Invitation retirée pour Yasmine Benali'),
-          findsOneWidget);
+      expect(
+        find.textContaining('Invitation retirée pour Yasmine Benali'),
+        findsOneWidget,
+      );
     });
   });
 
@@ -530,10 +522,7 @@ void main() {
                 padding: EdgeInsets.all(16),
                 child: Align(
                   alignment: AlignmentDirectional.topStart,
-                  child: SizedBox(
-                    width: 560,
-                    child: BandeauInvitationEquipe(),
-                  ),
+                  child: SizedBox(width: 560, child: BandeauInvitationEquipe()),
                 ),
               ),
             ),
