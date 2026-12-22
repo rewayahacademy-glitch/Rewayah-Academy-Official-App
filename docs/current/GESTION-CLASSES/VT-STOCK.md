@@ -87,6 +87,10 @@ capture par écran. Le directeur fait l'essai en production après fusion.
   règle « pas d'avance sans classe » (V0-DIAG-PAIEMENT) doit admettre un élève qui a une demande vivante de la
   vitrine, et le remboursement automatique doit exister : lot VT-PAIEMENT, après VT-STOCK.
 
+- **Confirmé par le directeur le 22/12/2026** : « Dès la demande, sinon on peut pas affecter un prof ». La carte est débitée à l'envoi de la demande ; le mois est
+  rendu en entier si la classe ne commence pas ou si la demande est retirée. Ne plus reposer la question ; le site et les conditions doivent dire la même chose
+  (`docs/current/marque/masterplan-videos/SITE-A-METTRE-EN-LIGNE-2026-12-22.md`).
+
 ## Retours du directeur sur la vitrine en production (01/12/2026, 06 h 47 heure du téléphone)
 
 - **Jour déjà choisi** : « la couleur d'une journée choisie change de couleur, ou adopte un signe qui montre vraiment que

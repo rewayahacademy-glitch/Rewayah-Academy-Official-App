@@ -18,8 +18,15 @@ Le reste de la branche (vidéos, marque, supports) ne touche pas l'application.
    pas faute d'inscrits, le premier mois payé vous est rendu en entier. »
 2. « Une classe ouvre dès trois inscrits » sur le site, alors que le réglage `groupe.minimum_lancement` vaut 4.
 
+**À vérifier après** : `https://rewayahacademy.com/fr/tarifs` dit « Le premier mois se paie avec la demande ».
+
 **Ce que cela débloque** : cinq vidéos d'inscription (9, 11, 52, 96, 108). `outils/video/serie-voix/publication/calendrier.py --suite` lit le site en ligne et les
 laisse partir dès que la phrase y est.
 
-**Autre lecture possible.** Le directeur a écrit : « on paye mais rien n'est prélevé avant le début des cours ». Si c'est ce qu'il veut vraiment, il faut changer
-l'application (garder la carte et ne débiter qu'à l'ouverture), pas le site. À lui faire trancher avant de changer quoi que ce soit au paiement.
+**Décidé par le directeur, le 22/12/2026.** À la question « La carte doit-elle être débitée dès la demande, ou seulement au premier cours ? », il a répondu :
+« **Dès la demande, sinon on peut pas affecter un prof** ». L'application ne change pas ; ce sont les textes qui changent. Ne plus reposer la question.
+
+**Qui le fait** : la session « Lancement final DY Academy », qui fait les mises en ligne depuis le 22/12 (cette session-ci n'a pas pu lui écrire ; le directeur lui
+donne la consigne). Vérifié de nouveau sur la version en ligne `23f8b7f97` : les deux
+changements s'appliquent sans conflit, 203 tests réussis avant et après, la phrase est sur l'accueil, les tarifs, « Comment ça marche » et la page des familles.
+Les textes juridiques sont aussi dans l'application (`textes_juridiques.dart`, version 2026-11-v2) : nouvelle version à faire relire par le directeur.

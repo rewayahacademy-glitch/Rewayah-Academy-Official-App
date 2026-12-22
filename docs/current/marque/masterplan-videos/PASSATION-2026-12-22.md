@@ -22,7 +22,7 @@ le style à la session des supports.** Son message entier : §00 bis. Où en est
   vidéo ; un choix fait avant le 22/12 14 h UTC ne compte pas pour les refaites). Quand il a gardé : la retirer de `NEUVES`/`ATTEND`
   (`page-videos/listes.py`), puis la programmer.
 - **Paiement, la vérité** : l'application débite la carte **avec la demande** et rend le mois entier si la classe n'ouvre pas ou si la demande est
-  retirée. Le directeur, lui, a écrit : « on paye mais rien n'est prélevé avant le début des cours ». Les vidéos 9, 11, 52, 96 et 108 disent la
+  retirée. **Tranché par le directeur le 22/12 : « Dès la demande, sinon on peut pas affecter un prof ».** Ne plus poser la question. Les vidéos 9, 11, 52, 96 et 108 disent la
   vérité de l'application ; **elles attendent que le site en ligne la dise aussi**. Le site est corrigé sur cette branche (cinq langues) ; restent les
   textes juridiques (conditions, annulation et remboursement), qui demandent une nouvelle version, et « dès trois inscrits » (réglage : 4).
 - **Session des supports** : `claude.ai/code/session_0163Kjrvhgw9vMEQ5SQagJeT`, branche `claude/supports-vivants`, ordre complet dans

@@ -6,7 +6,7 @@
 Écrit calendrier.json. L'ordre de la suite vient de `VAL` et `INS` (page-videos/listes.py) : une utile le matin, une d'inscription le soir ;
 le feuilleton « La page de maman » passe dans l'ordre. Une vidéo que le directeur n'a pas gardée sur la page ne se programme pas.
 """
-import json, os, sys, urllib.request
+import html, json, os, sys, urllib.request
 from datetime import datetime, timedelta
 ICI = os.path.dirname(os.path.abspath(__file__)); F = ICI + "/calendrier.json"
 C = json.load(open(F, encoding="utf-8")) if os.path.exists(F) else []
@@ -19,8 +19,9 @@ from listes import ATTEND, INS, SITE, VAL  # noqa: E402
 
 def site_dit_vrai():
     """Le site en ligne dit-il que le premier mois se paie avec la demande ? Sinon, les vidéos qui parlent du paiement attendent."""
-    try: return "se paie avec la demande" in urllib.request.urlopen(urllib.request.Request("https://rewayahacademy.com/fr/", headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read().decode("utf-8", "ignore")
+    try: page = urllib.request.urlopen(urllib.request.Request("https://rewayahacademy.com/fr/tarifs", headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read().decode("utf-8", "ignore")
     except OSError: return False
+    return "se paie avec la demande" in " ".join(html.unescape(page).split())     # le site met des espaces insécables
 
 
 pris = {x["video"] for x in C if x.get("quand")}; bloque = set(ATTEND) | (set() if site_dit_vrai() else set(SITE))
