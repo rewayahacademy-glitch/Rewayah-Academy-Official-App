@@ -1,53 +1,53 @@
 # Annex 1: code of conduct
 
-*Version 2026-12-22, ready but not yet in force. The figures are those of the settings on 22/12/2026.*
+*Version 2026-12-23, ready but not yet in force. Figures as set on 22/12/2026.*
 
-These rules protect students, and they protect you too. They complete your contract, of which they are annex 1.
+This code protects students, and it protects you as well. It is annex 1 to your agreement and forms part of it.
 
 ### 1. Where you teach
 
-All your sessions are held in the academy's room, never elsewhere: not on WhatsApp, Zoom or the phone. You come in with your own account. You lend neither your account nor your password, and no one teaches in your place.
+Teach every session in the academy's classroom and nowhere else: not on WhatsApp, not on Zoom and not by phone. Sign in with your own account, never share your account or password, and never let anyone teach in your place.
 
-### 2. On time and present
+### 2. Punctuality and attention
 
-You are on time and you open the room before the start. You stay with your students until the end. You do not give two lessons at once and you do nothing else during the session.
+Be on time, open the classroom before the session starts and stay with your students until it ends. Never teach two lessons at once, and give the session your full attention.
 
-### 3. Your dress and where you are
+### 3. Appearance and setting
 
-In front of the camera, your dress is appropriate and follows the rules of Islam. The place is quiet and the background behind you is neutral. No other person appears on screen or speaks to the students.
+On camera, dress modestly and in keeping with Islamic guidelines. Teach from a quiet place with a plain background. No one else should appear on screen or speak to the students.
 
-### 4. Your words
+### 4. How you speak
 
-You are also callers to the faith: be exemplary in your words and gestures, and patient with each student. No insults, no mockery, no threats. You never belittle a student in front of the others. A mistake is corrected gently.
+As a teacher of the Quran you are also a caller to Islam, so set an example in what you say and do, and be patient with every student. Never insult, mock or threaten a student, and never belittle one in front of others. Correct mistakes gently.
 
 ### 5. No private contact
 
-You never contact a student or their family privately, outside the app. You never ask them for a number, an address, a photo or a social media account, and you do not give yours. If a family or a student writes to you elsewhere, do not answer and tell the management.
+Never contact a student or their family outside the app. Do not ask them for a phone number, address, photo or social media account, and do not give them yours. If a family or student contacts you elsewhere, do not reply, and tell the management.
 
-### 6. No money, no gifts
+### 6. No money or gifts
 
-You neither ask for nor accept money, gifts or services from a student or a family. During a session, you sell nothing, collect nothing and advertise for no one.
+Do not ask for or accept money, gifts or favours from a student or their family. During sessions, do not sell anything, collect money or promote anyone.
 
-### 7. No images, no recording
+### 7. No photos or recordings
 
-You do not film, photograph or record a session, even for yourself. A screenshot in which a student can be seen or read is forbidden too.
+Do not film, photograph or record a session, even for your own use. This includes screenshots showing a student or anything a student has written.
 
-### 8. What you know about a student
+### 8. Students' privacy
 
-You see your students' first names. You do not see families' contact details. What you know about a student stays with the academy: you do not make it public and you do not show it to another family.
+You can see your students' first names, but not their families' contact details. Anything you learn about a student stays within the academy. Do not make it public or share it with another family.
 
 ### 9. What you teach
 
-The Qur'an and the academy's programme, within the religious framework of annex 2. The session is not a place for politics, controversy or calls to join an organisation.
+Teach the Quran and the academy's programme, within the religious framework in annex 2. Sessions are not the place for politics, controversy or recruiting for any organisation.
 
-### 10. If a child confides in you or seems to be in danger
+### 10. If a child confides in you or seems to be at risk
 
-Listen calmly. Do not promise to keep the secret and do not investigate by yourself. Report it the same day in the app: "Report a need", then "A child's safety". The management reads it first.
+Listen calmly. Do not promise to keep it secret, and do not investigate it yourself. Report it the same day in the app: "Report a need", then "A child's safety". The management reads these reports first.
 
 ### 11. Visits
 
-A person in charge of review may follow a session live, without telling you when. A parent may also watch their child's session for a few minutes. You accept these visits: they protect children and they protect you.
+A member of our monitoring team may sit in on a live session without telling you when. A parent may also observe their own child's session for a few minutes. You accept these visits, which protect both the children and you.
 
-### 12. If a rule is not respected
+### 12. If this code is not followed
 
-The management hears you before deciding, except in case of danger. Depending on how serious it is, it may remind you of the rule, entrust a class to another teacher, suspend your sessions or end the contract (articles 22 and 23). If you refuse these rules, the academy cannot entrust students to you.
+The management will hear your side before making a decision, unless someone is at risk. Depending on how serious the matter is, it may remind you of the rule, give a class to another teacher, suspend your sessions or end your agreement (clauses 22 and 23). If you do not accept this code, we cannot give you students.

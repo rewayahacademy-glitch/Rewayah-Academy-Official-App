@@ -1,6 +1,6 @@
 # Contrat de la famille
 
-*Version 2026-12-22, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
+*Version 2026-12-23, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
 
 ## Les points importants
 
@@ -101,7 +101,7 @@ Si quelque chose vous inquiète, écrivez-nous tout de suite. Si un enfant est e
 
 Une personne de l'académie peut suivre une séance en direct, pour protéger les élèves et suivre la qualité des cours. Elle ne parle pas et n'enregistre rien.
 
-Un parent peut observer la séance de son enfant : 2 visites au plus, de 2 minutes chacune, sans micro ni caméra. Il entend l'enseignant et les élèves qui parlent, donc aussi les vôtres.
+Un parent peut observer la séance de son enfant : 2 visites au plus par séance, de 2 minutes chacune, sans micro ni caméra. Il entend l'enseignant et les élèves qui parlent, donc aussi les vôtres.
 
 Aujourd'hui, l'académie n'enregistre pas les séances. Si elle veut le faire un jour, elle vous dira avant pourquoi, combien de temps et qui peut écouter, et elle vous demandera votre accord.
 

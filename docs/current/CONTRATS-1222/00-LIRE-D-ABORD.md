@@ -1,6 +1,8 @@
 # Les contrats de l'académie : à lire d'abord
 
-Tous les textes sont prêts, en français, en anglais et en arabe. **Rien n'est encore demandé à personne.** Vous lisez, vous
+Tous les textes sont prêts, en français, en anglais et en arabe. **Le 23/12, l'arabe et l'anglais ont été réécrits en
+entier, chacun dans sa langue, au lieu d'être traduits du français** (version 2026-12-23) : mêmes chiffres, mêmes délais,
+mêmes trente articles, mais la rédaction d'un contrat arabe et celle d'un contrat anglais. **Rien n'est encore demandé à personne.** Vous lisez, vous
 corrigez, puis vous signez pour l'académie dans l'application (Configuration, puis Contrats) : c'est ce geste qui les met
 en vigueur, un contrat à la fois. Chaque personne concernée reçoit alors une demande et signe à son tour.
 

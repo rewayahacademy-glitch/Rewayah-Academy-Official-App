@@ -22,12 +22,14 @@ RACINE = Path(__file__).resolve().parents[2]
 DOSSIER = RACINE / "docs/current/CONTRATS-1222"
 MODELES = DOSSIER / "modeles"
 MIGRATIONS = RACINE / "supabase/migrations"
-MORCEAU = "2026122511{n:02d}00_contrats_textes_{n}.sql"
-TAILLE_MAX = 30_000
+MORCEAU = "2026122612{n:02d}00_contrats_textes_b{n}.sql"
+# La version que celle-ci remplace avant d'avoir ete demandee a personne : elle sort de la liste de la direction.
+PRECEDENTE = "2026-12-22"
+TAILLE_MAX = 33_000
 # Un caractere invisible se perd quand on recopie un fichier : il s'ecrit par un signe absent des textes, et la
 # migration le retablit.
 SIGNES = {"\u2068": "<", "\u2069": ">", "\u00a0": "\u00a4", "\u202f": "\u00a6"}
-VERSION = "2026-12-22"
+VERSION = "2026-12-23"
 LANGUES = ("fr", "en", "ar")
 JETON = re.compile(r"\{([a-z_0-9]+)\}")
 
@@ -40,13 +42,13 @@ SORTES = {
     "information-visites": "recording_and_control_notice",
 }
 TITRES = {
-    "contrat-enseignant": ("Contrat de prestation de services d'enseignement", "Contract for teaching services",
-                           "عقد تقديم خدمات التعليم"),
-    "contrat-famille": ("Contrat de la famille", "Family contract", "عقد الأسرة"),
+    "contrat-enseignant": ("Contrat de prestation de services d'enseignement", "Teaching services agreement",
+                           "عقد تقديم خدمات تعليمية"),
+    "contrat-famille": ("Contrat de la famille", "Family enrolment agreement", "عقد التسجيل"),
     "code-conduite": ("Annexe 1 : code de conduite", "Annex 1: code of conduct", "الملحق 1: مدونة السلوك"),
-    "remuneration": ("Annexe 3 : conditions de rémunération", "Annex 3: pay conditions", "الملحق 3: شروط المكافأة"),
-    "information-visites": ("Annexe 4 : visites, mesures et enregistrement", "Annex 4: visits, measures and recording",
-                            "الملحق 4: الزيارات والقياسات والتسجيل"),
+    "remuneration": ("Annexe 3 : conditions de rémunération", "Annex 3: fees and payment", "الملحق 3: أحكام المكافأة"),
+    "information-visites": ("Annexe 4 : visites, mesures et enregistrement", "Annex 4: visits, monitoring and recording",
+                            "الملحق 4: الزيارات والقياس والتسجيل"),
 }
 SORTIES = {
     "contrat-enseignant": "CONTRAT-ENSEIGNANT", "contrat-famille": "CONTRAT-FAMILLE", "code-conduite": "ANNEXE-1-CODE-DE-CONDUITE",
@@ -161,8 +163,10 @@ def remplir(texte: str, v: dict[str, str]) -> str:
 
 def controler() -> None:
     for nom in SORTES:
-        jetons = {l: sorted(JETON.findall(lire(nom, l))) for l in LANGUES}
-        assert jetons["fr"] == jetons["en"] == jetons["ar"], f"{nom} : les jetons different selon la langue"
+        # Chaque langue s'ecrit pour elle-meme (directeur, 23/12/2026) : l'ordre et le nombre de fois peuvent changer,
+        # jamais la liste des valeurs dites.
+        jetons = {l: set(JETON.findall(lire(nom, l))) for l in LANGUES}
+        assert jetons["fr"] == jetons["en"] == jetons["ar"], f"{nom} : une valeur manque dans une langue"
         nombres = {l: len(lire(nom, l).split("\n\n")) for l in LANGUES}
         assert len(set(nombres.values())) == 1, f"{nom} : pas le meme nombre d'articles {nombres}"
         for l in LANGUES:
@@ -313,10 +317,16 @@ INSERT INTO private.contrats_versions (sorte, version, version_cadre) VALUES
    (SELECT r.version FROM public.contract_required_versions r WHERE r.contract_kind = 'teacher_religious_framework')),
   ('family_service_contract', '{VERSION}', NULL);
 
+-- La version precedente n'a ete signee par personne : elle est dite remplacee, son texte reste garde. Si la direction
+-- l'avait mise en vigueur entre-temps, elle ne bouge pas.
+UPDATE private.contrats_versions v SET remplacee_le = pg_catalog.now()
+ WHERE v.version = '{PRECEDENTE}' AND v.en_vigueur_le IS NULL AND v.remplacee_le IS NULL;
+
 DO $postflight$
 BEGIN
-  IF EXISTS (SELECT 1 FROM private.contrats_versions v WHERE v.en_vigueur_le IS NOT NULL) THEN
-    RAISE EXCEPTION 'contrats : aucune version ne doit etre en vigueur a l''installation';
+  IF (SELECT pg_catalog.count(*) FROM private.contrats_versions v
+       WHERE v.version = '{VERSION}' AND v.en_vigueur_le IS NULL AND v.remplacee_le IS NULL) <> 2 THEN
+    RAISE EXCEPTION 'contrats : les deux versions nouvelles doivent etre pretes, et pas en vigueur';
   END IF;
 END
 $postflight$;
@@ -327,12 +337,12 @@ def lisible(nom: str, langue: str) -> str:
     v = valeurs(langue)
     sens = ("<div dir=\"rtl\">\n\n", "\n\n</div>\n") if langue == "ar" else ("", "\n")
     note = {"fr": f"Version {VERSION}, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.",
-            "en": f"Version {VERSION}, ready but not yet in force. The figures are those of the settings on 22/12/2026.",
-            "ar": f"الإصدار {VERSION}، جاهز ولم يُعمل به بعد. والأرقام هي أرقام الإعدادات في 22/12/2026."}[langue]
+            "en": f"Version {VERSION}, ready but not yet in force. Figures as set on 22/12/2026.",
+            "ar": f"الإصدار {VERSION}، جاهز ولم يدخل حيّز النفاذ بعد. والأرقام مأخوذة من إعدادات يوم 22/12/2026."}[langue]
     sortie = [f"# {TITRES[nom][LANGUES.index(langue)]}", f"*{note}*"]
     pts = points(nom, langue)
     if pts:
-        sortie.append({"fr": "## Les points importants", "en": "## The main points", "ar": "## أهم النقاط"}[langue])
+        sortie.append({"fr": "## Les points importants", "en": "## Key points", "ar": "## أبرز البنود"}[langue])
         sortie.append("\n".join(f"- **{remplir(p['titre'], v)}** : {remplir(p['texte'], v)}" for p in pts))
         sortie.append({"fr": "## Le texte entier", "en": "## The full text", "ar": "## النص الكامل"}[langue])
     for bloc in remplir(lire(nom, langue), v).split("\n\n"):

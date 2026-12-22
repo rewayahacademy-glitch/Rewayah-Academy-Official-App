@@ -1,4 +1,4 @@
--- CONTRATS (migrations 20261225100000 et 20261225110100 à 110600) : 1. droits ; 2. posé, rien n'est demandé ; 3. la direction met en
+-- CONTRATS (migrations 20261225100000 et 20261225110100 à 110600, textes réécrits 20261226120100 à 120600) : 1. droits ; 2. posé, rien n'est demandé ; 3. la direction met en
 -- vigueur ; 4. lire dans trois langues, chaque nombre vient d'un réglage ; 5. signer ce qui a été lu ; 6. l'exemplaire ;
 -- 7. un réglage ou une version suivante ne change pas le signé ; 8. la famille ; 9. les papiers ; 10. le compte effacé.
 -- Données fictives. Tout est annulé à la fin.
@@ -66,7 +66,7 @@ SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM unnest(ARRAY['private.contrats_mod
 SELECT pg_temp.qui(pg_temp.u('prof'));
 SELECT pg_temp.vrai(public.contrat_lire('fr') = '{"sorte": "teacher_service_contract", "a_signer": false, "signature": null}'::jsonb,
   '2. l''enseignant actif n''a rien à signer');
-SELECT pg_temp.vrai(pg_temp.refus($$SELECT public.contrat_signer('2026-12-22', 'fr', 'Idris Exemple Test', 'x', '{"religion": true}')$$) = 'PT409',
+SELECT pg_temp.vrai(pg_temp.refus($$SELECT public.contrat_signer('2026-12-23', 'fr', 'Idris Exemple Test', 'x', '{"religion": true}')$$) = 'PT409',
   '2. une version pas encore en vigueur ne se signe pas');
 SELECT pg_temp.vrai((SELECT notifs FROM avant) = (SELECT count(*) FROM public.notifications)
   AND (SELECT exigees FROM avant) IS NOT DISTINCT FROM (SELECT string_agg(r::text, '|' ORDER BY r::text) FROM public.contract_required_versions r),
@@ -76,37 +76,38 @@ SELECT pg_temp.vrai(pg_temp.refus('SELECT public.contrat_lire()') = '42501', '2.
 
 -- 3. La direction lit, puis signe pour l'académie.
 SELECT pg_temp.vrai((SELECT bool_and(pg_temp.refus(q) = '42501') FROM unnest(ARRAY['SELECT public.contrats_direction()',
-    $$SELECT public.contrat_apercu('teacher_service_contract', '2026-12-22', 'fr')$$,
-    $$SELECT public.contrat_mettre_en_vigueur('teacher_service_contract', '2026-12-22', 'Nom Essai', 'directeur')$$]) q,
+    $$SELECT public.contrat_apercu('teacher_service_contract', '2026-12-23', 'fr')$$,
+    $$SELECT public.contrat_mettre_en_vigueur('teacher_service_contract', '2026-12-23', 'Nom Essai', 'directeur')$$]) q,
     LATERAL (SELECT pg_temp.qui(pg_temp.u(x)) FROM unnest(ARRAY['prof', 'mere', 'ass']) x) s), '3. la direction seule');
 SELECT pg_temp.qui(pg_temp.u('ass'));
 SELECT pg_temp.vrai(pg_temp.refus('SELECT public.contrats_direction()') = '42501', '3. pas un collaborateur');
 SELECT pg_temp.qui(pg_temp.u('adm'));
-SELECT pg_temp.vrai(x #>> '{versions,0,etat}' = 'prete' AND jsonb_array_length(x -> 'versions') = 2
+SELECT pg_temp.vrai(x #>> '{versions,0,etat}' = 'prete' AND (SELECT string_agg((v ->> 'version') || ' ' || (v ->> 'etat'), ',' ORDER BY v ->> 'version', v ->> 'sorte')
+       FROM jsonb_array_elements(x -> 'versions') v) = '2026-12-22 remplacee,2026-12-22 remplacee,2026-12-23 prete,2026-12-23 prete'
   AND (SELECT count(*) FROM jsonb_array_elements(x -> 'personnes') p WHERE p ->> 'profil_id' IN (pg_temp.u('prof')::text, pg_temp.u('arabe')::text)) = 2
   AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(x -> 'personnes') p WHERE p ->> 'profil_id' IN (pg_temp.u('cand')::text, pg_temp.u('solo')::text))
   AND (SELECT p ->> 'ancien_version' FROM jsonb_array_elements(x -> 'personnes') p WHERE p ->> 'profil_id' = pg_temp.u('prof')::text) = '2026-10-jur',
-  '3. deux versions prêtes ; les personnes concernées seulement') FROM (SELECT public.contrats_direction() AS x) r;
+  '3. deux versions prêtes, les précédentes remplacées sans avoir servi ; les personnes concernées seulement') FROM (SELECT public.contrats_direction() AS x) r;
 SELECT pg_temp.vrai(pg_temp.piece(x -> 'pieces', 'contrat') LIKE '%[nom de la personne qui signe pour l''académie]%'
   AND jsonb_array_length(x -> 'pieces') = 5, '3. l''aperçu dit ce qui viendra')
-  FROM (SELECT public.contrat_apercu('teacher_service_contract', '2026-12-22', 'fr') AS x) r;
+  FROM (SELECT public.contrat_apercu('teacher_service_contract', '2026-12-23', 'fr') AS x) r;
 SELECT pg_temp.vrai((SELECT bool_and(pg_temp.refus(format(
-    'SELECT public.contrat_mettre_en_vigueur(%L, %L, %L, %L)', 'teacher_service_contract', '2026-12-22', n, f)) = '22023')
+    'SELECT public.contrat_mettre_en_vigueur(%L, %L, %L, %L)', 'teacher_service_contract', '2026-12-23', n, f)) = '22023')
   FROM (VALUES ('', 'directeur'), ('{nom}', 'directeur'), ('إدريس', 'directeur'), ('Nom Essai', 'roi')) v(n, f)),
   '3. un nom et une fonction valables');
 SET LOCAL ROLE authenticated;
-SELECT set_config('t.v', public.contrat_mettre_en_vigueur('teacher_service_contract', '2026-12-22', '  Nom   Essai ', 'fondateur_directeur')::text, true);
+SELECT set_config('t.v', public.contrat_mettre_en_vigueur('teacher_service_contract', '2026-12-23', '  Nom   Essai ', 'fondateur_directeur')::text, true);
 RESET ROLE;
 SELECT pg_temp.vrai((x ->> 'prevenus')::int = (SELECT count(*) FROM private.contrat_concernes('teacher_service_contract'))
-  AND (SELECT v ->> 'signataire_nom' FROM jsonb_array_elements(x -> 'versions') v WHERE v ->> 'sorte' = 'teacher_service_contract') = 'Nom Essai',
+  AND (SELECT v ->> 'signataire_nom' FROM jsonb_array_elements(x -> 'versions') v WHERE v ->> 'sorte' = 'teacher_service_contract' AND v ->> 'version' = '2026-12-23') = 'Nom Essai',
   '3. en vigueur, les enseignants actifs prévenus') FROM (SELECT current_setting('t.v')::jsonb AS x) r;
 SELECT pg_temp.vrai((SELECT count(*) FROM public.notifications n WHERE n.evenement = 'contrat_a_signer'
     AND n.destinataire IN (pg_temp.u('prof'), pg_temp.u('arabe')) AND n.destination = '/compte/contrat'
     AND (n.params ->> 'avant')::date = private.ge_jour() + 14) = 2
   AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.evenement = 'contrat_a_signer'
     AND n.destinataire IN (pg_temp.u('cand'), pg_temp.u('mere'), pg_temp.u('solo'))), '3. eux seuls, une fois, avec la date');
-SELECT pg_temp.vrai(NOT public.contrat_mettre_en_vigueur('teacher_service_contract', '2026-12-22', 'Autre Nom', 'directeur') ? 'prevenus'
-  AND (SELECT signataire_nom FROM private.contrats_versions WHERE sorte = 'teacher_service_contract' AND version = '2026-12-22') = 'Nom Essai',
+SELECT pg_temp.vrai(NOT public.contrat_mettre_en_vigueur('teacher_service_contract', '2026-12-23', 'Autre Nom', 'directeur') ? 'prevenus'
+  AND (SELECT signataire_nom FROM private.contrats_versions WHERE sorte = 'teacher_service_contract' AND version = '2026-12-23') = 'Nom Essai',
   '3. un second toucher ne change rien');
 SELECT pg_temp.vrai(pg_temp.refus($$UPDATE private.contrats_versions SET signataire_nom = 'Faux Nom' WHERE sorte = 'teacher_service_contract'$$) = '42501'
   AND pg_temp.refus($$UPDATE private.contrats_modeles SET corps = 'x' WHERE langue = 'fr'$$) = '42501', '3. ni la signature ni le texte ne se retouchent');
@@ -134,23 +135,23 @@ SELECT pg_temp.vrai(private.contrat_duree(1, 'jour', 'ar') = 'يوم واحد' A
   AND private.contrat_argent(1405, 'ar') = '14.05 $' AND private.contrat_part(475, 'fr') = U&'47,5\00A0%', '4. les nombres se lisent dans chaque langue');
 
 -- 5. Signer ce qui a été lu.
-SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.contrat_signer(%L, %L, %L, %L, %L)', '2026-12-22', 'fr', 'Idris Exemple Test',
+SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.contrat_signer(%L, %L, %L, %L, %L)', '2026-12-23', 'fr', 'Idris Exemple Test',
     current_setting('t.l')::jsonb ->> 'empreinte', '{"religion": true}')) = 'PT409', '5. le texte a changé depuis la lecture : relire');
 SET LOCAL ROLE authenticated;
 SELECT set_config('t.l', public.contrat_lire('ar')::text, true);
-SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.contrat_signer(%L, %L, %L, %L, %L)', '2026-12-22', 'ar', 'Quelqu''un d''autre',
+SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.contrat_signer(%L, %L, %L, %L, %L)', '2026-12-23', 'ar', 'Quelqu''un d''autre',
     current_setting('t.l')::jsonb ->> 'empreinte', '{"religion": true}')) = '22023'
-  AND pg_temp.refus(format('SELECT public.contrat_signer(%L, %L, %L, %L, %L)', '2026-12-22', 'ar', 'Idris Exemple Test',
+  AND pg_temp.refus(format('SELECT public.contrat_signer(%L, %L, %L, %L, %L)', '2026-12-23', 'ar', 'Idris Exemple Test',
     current_setting('t.l')::jsonb ->> 'empreinte', '{"religion": false}')) = '22023'
-  AND pg_temp.refus(format('SELECT public.contrat_signer(%L, %L, %L, %L, %L)', '2026-12-22', 'fr', 'Idris Exemple Test',
+  AND pg_temp.refus(format('SELECT public.contrat_signer(%L, %L, %L, %L, %L)', '2026-12-23', 'fr', 'Idris Exemple Test',
     current_setting('t.l')::jsonb ->> 'empreinte', '{"religion": true}')) = 'PT409', '5. son nom, son accord, la langue lue');
-SELECT set_config('t.s', public.contrat_signer('2026-12-22', 'ar', ' idris  exemple test', current_setting('t.l')::jsonb ->> 'empreinte',
+SELECT set_config('t.s', public.contrat_signer('2026-12-23', 'ar', ' idris  exemple test', current_setting('t.l')::jsonb ->> 'empreinte',
   '{"religion": true, "autre": 1}')::text, true);
 RESET ROLE;
 SELECT pg_temp.vrai(x ->> 'nom' = 'Idris Exemple Test' AND x ->> 'etat' = 'en_cours' AND x -> 'langues' = '["ar", "fr"]'
   AND x -> 'pieces' = '["contrat", "conduite", "cadre", "remuneration", "information"]' AND x ->> 'academie_nom' = 'Nom Essai',
   '5. signé') FROM (SELECT current_setting('t.s')::jsonb AS x) r;
-SELECT pg_temp.vrai(public.contrat_signer('2026-12-22', 'fr', 'Idris Exemple Test', 'x', '{"religion": true}') ->> 'id'
+SELECT pg_temp.vrai(public.contrat_signer('2026-12-23', 'fr', 'Idris Exemple Test', 'x', '{"religion": true}') ->> 'id'
   = current_setting('t.s')::jsonb ->> 'id' AND (SELECT count(*) FROM private.contrats_signatures) = 1, '5. un second toucher rend la même signature');
 SELECT pg_temp.vrai((SELECT s.accords = '{"religion": true}'::jsonb AND s.chiffres ->> 'preavis_fin' = '21'
     AND s.empreintes ->> 'ar' = current_setting('t.l')::jsonb ->> 'empreinte' FROM private.contrats_signatures s), '5. accords et nombres gardés');
@@ -163,7 +164,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('t.p', public.contrat_imprimer((current_setting('t.s')::jsonb ->> 'id')::uuid)::text, true);
 RESET ROLE;
 SELECT pg_temp.vrai(x ->> 'texte' = pg_temp.piece(current_setting('t.l')::jsonb -> 'pieces', 'contrat')
-  AND x #>> '{imprime,langue}' = 'ar' AND x #>> '{imprime,sorte}' = 'teacher_service_contract' AND x #>> '{imprime,version}' = '2026-12-22'
+  AND x #>> '{imprime,langue}' = 'ar' AND x #>> '{imprime,sorte}' = 'teacher_service_contract' AND x #>> '{imprime,version}' = '2026-12-23'
   AND x #>> '{imprime,prenom}' = 'Idris' AND x #>> '{imprime,nom}' = 'Exemple Test' AND x #>> '{imprime,etat_contrat}' = 'en_cours'
   AND x #>> '{imprime,parties,pays}' = 'SA' AND x #> '{imprime,parties,adresse}' IS NULL AND x #> '{imprime,remplace_version}' = 'null'::jsonb
   AND x #>> '{imprime,empreinte_texte}' = encode(extensions.digest(convert_to(x ->> 'texte', 'UTF8'), 'sha256'), 'hex'),
@@ -203,17 +204,17 @@ SELECT pg_temp.vrai(pg_temp.piece(public.contrat_relire((current_setting('t.s'):
 SELECT pg_temp.vrai(pg_temp.refus($$UPDATE private.contrats_signatures SET nom = 'Autre Nom'$$) = '42501'
   AND pg_temp.refus($$UPDATE private.contrats_signatures SET chiffres = '{}'$$) = '42501', '7. une signature ne se retouche pas');
 INSERT INTO private.contrats_modeles (sorte, version, langue, corps, points)
-  SELECT m.sorte, '2027-02-01', m.langue, m.corps || E'\n\n31. Essai\nTexte ajouté.', m.points FROM private.contrats_modeles m WHERE m.version = '2026-12-22';
+  SELECT m.sorte, '2027-02-01', m.langue, m.corps || E'\n\n31. Essai\nTexte ajouté.', m.points FROM private.contrats_modeles m WHERE m.version = '2026-12-23';
 INSERT INTO private.contrats_versions (sorte, version, version_cadre) SELECT v.sorte, '2027-02-01', v.version_cadre FROM private.contrats_versions v
-  WHERE v.sorte = 'teacher_service_contract' AND v.version = '2026-12-22';
+  WHERE v.sorte = 'teacher_service_contract' AND v.version = '2026-12-23';
 SELECT public.contrat_mettre_en_vigueur('teacher_service_contract', '2027-02-01', 'Nom Essai', 'directeur');
 SELECT pg_temp.qui(pg_temp.u('prof'));
-SELECT pg_temp.vrai(x ->> 'a_signer' = 'true' AND x ->> 'version' = '2027-02-01' AND x #>> '{signature,version}' = '2026-12-22'
+SELECT pg_temp.vrai(x ->> 'a_signer' = 'true' AND x ->> 'version' = '2027-02-01' AND x #>> '{signature,version}' = '2026-12-23'
   AND x #>> '{signature,etat}' = 'en_cours', '7. l''ancien reste en cours tant que le nouveau n''est pas signé') FROM (SELECT public.contrat_lire('fr') AS x) r;
 SELECT set_config('t.s2', public.contrat_signer('2027-02-01', 'fr', 'Idris Exemple Test', public.contrat_lire('fr') ->> 'empreinte', '{"religion": true}')::text, true);
 SELECT pg_temp.vrai(public.verifier_document(current_setting('t.p')::jsonb ->> 'code') ->> 'etat' = 'remplace'
   AND private.contrat_etat((current_setting('t.s')::jsonb ->> 'id')::uuid) = 'remplace'
-  AND public.contrat_imprimer((current_setting('t.s2')::jsonb ->> 'id')::uuid) #>> '{imprime,remplace_version}' = '2026-12-22', '7. signé, l''ancien papier dit remplacé');
+  AND public.contrat_imprimer((current_setting('t.s2')::jsonb ->> 'id')::uuid) #>> '{imprime,remplace_version}' = '2026-12-23', '7. signé, l''ancien papier dit remplacé');
 SELECT pg_temp.vrai(public.verifier_document(public.contrat_imprimer((current_setting('t.s')::jsonb ->> 'id')::uuid, 'remuneration') ->> 'code') ->> 'etat' = 'remplace',
   '7. un contrat remplacé s''imprime encore, et le dit');
 SELECT pg_temp.vrai(jsonb_array_length(public.contrats_personne() -> 'contrats') = 2, '7. les deux restent dans ses documents');
@@ -226,7 +227,7 @@ SELECT pg_temp.vrai(x #> '{partie,nom}' = 'null'::jsonb AND pg_temp.piece(x -> '
 SELECT public.contrat_identite_enregistrer('{"nom": "Idriss Mithal"}');
 SELECT pg_temp.vrai(public.contrat_lire('fr') #>> '{partie,nom}' = 'Idriss Mithal', '8. il le donne, le contrat le porte');
 SELECT pg_temp.qui(pg_temp.u('adm'));
-SELECT public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-22', 'Nom Essai', 'directeur');
+SELECT public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-23', 'Nom Essai', 'directeur');
 SELECT pg_temp.vrai((SELECT count(*) FROM public.notifications n WHERE n.evenement = 'contrat_a_signer' AND n.destinataire = pg_temp.u('mere')) = 1
   AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.evenement = 'contrat_a_signer' AND n.destinataire IN (pg_temp.u('solo'), pg_temp.u('e1'))),
   '8. la famille inscrite, jamais l''enfant ni un compte sans élève');
@@ -235,11 +236,11 @@ SELECT pg_temp.vrai(public.contrat_lire('fr') = '{"sorte": null, "a_signer": fal
 SELECT pg_temp.qui(pg_temp.u('mere'));
 SELECT set_config('t.f', public.contrat_lire('en')::text, true);
 SELECT pg_temp.vrai(jsonb_array_length(x -> 'pieces') = 1 AND x #>> '{partie,eleves,0,prenom}' = 'Nour' AND x ->> 'delai_ouvert' = 'true'
-  AND pg_temp.piece(x -> 'pieces', 'contrat') LIKE '%Child: $55 per month. Adult: $65 per month.%'
+  AND pg_temp.piece(x -> 'pieces', 'contrat') LIKE '%The price is $55 a month for a child and $65 a month for an adult%'
   AND pg_temp.piece(x -> 'pieces', 'contrat') !~ '\{[a-z_0-9]+\}', '8. le contrat de la famille') FROM (SELECT current_setting('t.f')::jsonb AS x) r;
-SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.contrat_signer(%L, %L, %L, %L, %L)', '2026-12-22', 'en', 'Amina Exemple',
+SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.contrat_signer(%L, %L, %L, %L, %L)', '2026-12-23', 'en', 'Amina Exemple',
   current_setting('t.f')::jsonb ->> 'empreinte', '{"religion": true}')) = '22023', '8. le début des cours pendant les 14 jours se demande à part');
-SELECT pg_temp.vrai(public.contrat_signer('2026-12-22', 'en', 'Amina Exemple', current_setting('t.f')::jsonb ->> 'empreinte',
+SELECT pg_temp.vrai(public.contrat_signer('2026-12-23', 'en', 'Amina Exemple', current_setting('t.f')::jsonb ->> 'empreinte',
   '{"religion": true, "debut_immediat": false}') ->> 'etat' = 'en_cours', '8. la famille signe');
 SELECT pg_temp.vrai((SELECT s.accords FROM private.contrats_signatures s WHERE s.profile_id = pg_temp.u('mere'))
   = '{"religion": true, "debut_immediat": false}'::jsonb, '8. la réponse est gardée, dans les deux sens');

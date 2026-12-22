@@ -1,6 +1,6 @@
 # Annexe 3 : conditions de rémunération
 
-*Version 2026-12-22, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
+*Version 2026-12-23, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
 
 Ces conditions expliquent comment votre rémunération est calculée. Elles sont l'annexe 3 de votre contrat et complètent ses articles 8 à 12. Les nombres sont ceux du jour de la signature.
 

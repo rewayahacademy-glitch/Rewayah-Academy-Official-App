@@ -1,152 +1,152 @@
-# Family contract
+# Family enrolment agreement
 
-*Version 2026-12-22, ready but not yet in force. The figures are those of the settings on 22/12/2026.*
+*Version 2026-12-23, ready but not yet in force. Figures as set on 22/12/2026.*
 
-## The main points
+## Key points
 
-- **You pay month by month** : $55 per month for a child, $65 for an adult. Nothing is charged automatically.
-- **14 days to change your mind** : After your first payment, you may cancel without a reason. We give back what you paid, less the sessions already attended.
-- **You stop whenever you want** : Without a fee and without a reason. Lessons go on until the end of the month you paid for.
-- **A session the student misses is not refunded** : Their place is held in a fixed class. A session we cancel is moved to another date, or its price is given back to you.
-- **Children are protected** : Teachers' identity is checked, sessions are visited, no private contact is allowed. Today, sessions are not recorded.
-- **Your rights remain whole** : Nothing in this contract limits the rights the law of your country gives you.
+- **You pay month by month** : $55 a month for a child, $65 for an adult. Nothing is taken automatically.
+- **14 days to change your mind** : After your first payment, you can cancel without giving a reason. We refund what you have paid, less any sessions already attended.
+- **Stop whenever you like** : No cost and no reason needed. Lessons continue until the end of the month you have paid for.
+- **Sessions the student misses are not refunded** : Their place in the class has been kept for them. If we cancel a session, we move it or refund it.
+- **Children are protected** : We check teachers' identities, sit in on sessions and allow no private contact. Sessions are not currently recorded.
+- **Your legal rights are unaffected** : Nothing in this agreement limits the rights you have under the law of your country.
 
 ## The full text
 
-This contract binds the academy and the person who enrols and pays: a parent, a guardian, or an adult student for themselves. It is written to be understood without a lawyer. The figures in it are those of the day of signature.
+This agreement is between Rewayah Academy and the person who enrols and pays: a parent, a guardian, or an adult student enrolling for themselves. The prices and time limits shown are those that apply on the day you sign.
 
-### 1. The two parties
+### 1. Who this agreement is between
 
-The academy: Rewayah Academy Ltd, a company registered in England and Wales under number 16624644. Its registered office is 71-75 Shelton Street, Covent Garden, London WC2H 9JQ, United Kingdom. It is represented by [name of the person signing for the academy], [their role]. You can reach it in the app's messages or at support@rewayahacademy.com.
+Rewayah Academy Ltd is a company registered in England and Wales (company number 16624644). Its registered office is at 71-75 Shelton Street, Covent Garden, London WC2H 9JQ, United Kingdom. It is represented by [name of the person signing for the academy], [their role]. You can reach us through the app's messages or at support@rewayahacademy.com. In this agreement, "we" and "us" mean the academy.
 
-You: [name in Latin letters, as on the passport], registration number [registration number]. The students you enrol are written at the top of this contract.
+You are [name in Latin letters, as on the passport], registration number [registration number]. The students you are enrolling are listed at the top of this agreement.
 
-### 2. What the academy provides
+### 2. What we provide
 
-Live online Qur'an lessons in the academy's app: reading, reciting, memorising, with the simple rules of tajwid.
+We provide live online Quran lessons in our app, covering reading, recitation and memorisation, with the basic rules of tajwid.
 
-A children's class (ages 6 to 17) has 3 sessions per week, of 60 minutes, and at most 5 students. An adult class (18 and over) has 3 sessions per week, of 90 minutes, and at most 6 students. The break is included. An individual course is given to a single student; its length, pace and price are written before you pay.
+A children's class (ages 6 to 17) has 3 sessions a week of 60 minutes each, with no more than 5 students. An adult class (ages 18 and over) has 3 sessions a week of 90 minutes each, with no more than 6 students. These times include the break. Private lessons are for one student, and their length, frequency and price are confirmed in writing before you pay.
 
-A class keeps the same days, the same time and the same teacher. If the teacher is absent or late, a substitute checked by the academy gives the session.
+Each class keeps the same days, time and teacher. If the teacher is away or late, a teacher we have vetted takes the session.
 
-The academy follows a programme in stages. It does not promise a level by a date: this also depends on the student's work.
+Our programme is taught in stages. We cannot promise that a student will reach a particular level by a particular date, as that also depends on their own work.
 
-### 3. The student and the responsible adult
+### 3. Who can enrol
 
-A child is enrolled by an adult who is responsible for them. By signing, you declare that this is your case. This adult decides, pays and gives accurate information.
+A child must be enrolled by an adult who is responsible for them. By signing, you confirm that you are that adult, that you make the decisions and the payments, and that the information you give us is correct.
 
-No minor is placed in an adult class. A student who turns 18 moves to the adult plan; you are told beforehand.
+We never place anyone under 18 in an adult class. A student who turns 18 moves to the adult plan, and we will let you know beforehand.
 
 ### 4. Before the first lesson
 
-You choose the days and the time, then you pay the first month within 3 days. The academy forms the class and appoints the teacher.
+You choose the days and time, then pay for the first month within 3 days. We put the class together and assign the teacher.
 
-If no class starts, or if you withdraw your request before the first lesson, the first month is given back to you in full.
+If no class starts, or if you withdraw your request before the first lesson, we refund the first month in full.
 
-### 5. The price
+### 5. Price
 
-Child: $55 per month. Adult: $65 per month. The currency is: US dollars (USD). Today, no tax is added: the price shown is the price you pay. If a tax ever had to be added in your country, it would be shown before you pay. Your bank may apply its own exchange rate and fees.
+The price is $55 a month for a child and $65 a month for an adult, in US dollars (USD). No tax is currently added, so the price you see is the price you pay. If tax ever has to be added in your country, we will show it before you pay. Your bank may apply its own exchange rate and charges.
 
-Within one family, the second person enrolled has a discount of 8%, and each further person a discount of 15%. The management may grant a reduced price; it is then written in your space.
+Within one family, the second student enrolled receives a discount of 8%, and each further student a discount of 15%. The management may agree a reduced price, which is then shown in your account.
 
-If the student starts during a month, you pay only for the sessions that remain.
+If a student starts partway through a month, you pay only for the sessions that remain.
 
 ### 6. Paying month by month
 
-Each month is a separate purchase. Nothing is charged automatically: you pay yourself in the app, at most 1 month at a time, and the price of the month is shown before you pay.
+Each month is a separate purchase. Nothing is taken automatically: you make each payment yourself in the app, for up to 1 month at a time, and you see the price before you pay.
 
-The academy sends you reminders before the month starts. If the month is not paid, the student still attends during the first days. From day 4 of the month at the earliest, access to sessions stops. The place is kept until day 15; after that, it may be given to another student. You may come back later, with no enrolment fee, to a class that has a place.
+We send reminders before each month begins. If the month has not been paid for, the student can still attend for the first few days. Access to sessions then stops, on day 4 of the month at the earliest. We hold the student's place until day 15, after which it may be offered to someone else. You are welcome back later, with no enrolment fee, in any class with a place available.
 
-A month you have not paid and the student has not attended is not owed: tell the management, which cancels it.
+You do not owe us for a month that you have not paid for and the student has not attended. Just tell the management, and it will be cancelled.
 
-### 7. Changing your mind within 14 days
+### 7. Your right to cancel within 14 days
 
-You have 14 days to change your mind, without giving a reason. This period starts on the day after your first payment. Write to us in the app or at support@rewayahacademy.com; a sample message is at the end of this contract.
+You have 14 days to change your mind, without giving a reason. This period starts the day after your first payment. To cancel, write to us in the app or at support@rewayahacademy.com. You can use the message at the end of this agreement.
 
-The academy gives back what you paid, less the sessions already attended. One session is worth the price of the month divided by 13. The money returns to the means of payment you used, no later than 14 days after your message.
+We will refund what you have paid, less any sessions already attended. The value of a session is the monthly price divided by 13. We will refund you by the same payment method within 14 days of your message.
 
-When you sign, a separate question asks whether you want lessons to start without waiting for this period to end.
+When you sign, we will ask you separately whether you want lessons to begin before this period ends.
 
-### 8. Stopping
+### 8. Stopping lessons
 
-You may stop whenever you want, without a reason and without a fee. Write to us in the app or at support@rewayahacademy.com. Lessons go on until the end of the month already paid, then everything stops. The academy confirms the end in writing, and your space stays open so you can read the history again.
+You can stop at any time, for any reason and at no cost, by writing to us in the app or at support@rewayahacademy.com. Lessons continue until the end of the month you have paid for, and then they stop. We will confirm this in writing, and your account stays open so that you can look back at past records.
 
-The academy may also stop, 14 days beforehand, telling you why. It then gives back what you paid for and the student did not attend. If someone puts a student or a teacher in danger, the contract ends at once.
+We may also end this agreement by telling you 14 days in advance and explaining why. We will then refund anything you have paid for that the student has not attended. If anyone puts a student or teacher at risk, we may end it immediately.
 
 ### 9. Taking a break
 
-A break lasts one full calendar month. Ask the management for it at least 7 days before the month starts. You may have up to 2 months of break in 12 months. During the break, you do not pay and the place is kept.
+A break lasts one full calendar month. Ask the management at least 7 days before the month begins. You can take up to 2 months of breaks in any 12 months. You pay nothing during a break, and we keep the student's place.
 
-### 10. Absences, cancelled sessions and closures
+### 10. Missed sessions, cancellations and closures
 
-A session the student missed is not refunded: their place is held in a fixed class. They catch up on their own, with what the class covered.
+We do not refund sessions the student misses, because their place in the class has been kept for them. They catch up on their own from what the class covered.
 
-A session cancelled by the academy or by the teacher is moved to another date. If it cannot be, the academy gives you back the price of that session.
+If we or the teacher cancel a session, we move it to another date. If that is not possible, we refund the price of that session.
 
-The academy closes for at most 20 days at the end of Ramadan and for Eid al-Fitr, and for at most 10 days around Eid al-Adha. It announces the dates in advance.
+The academy closes for up to 20 days at the end of Ramadan and for Eid al-Fitr, and for up to 10 days around Eid al-Adha. We announce the dates in advance.
 
-### 11. What the student and the family respect
+### 11. What we ask of students and families
 
-The student is present and on time, in a quiet place, with a device that has a camera and a microphone. Everyone speaks respectfully to the teacher and to the other students.
+Students should attend on time, in a quiet place, using a device with a camera and microphone. Everyone is expected to treat the teacher and the other students with respect.
 
-No one films, photographs or records a session. No one lends their account. You write to the teacher only in the app: they are not allowed to give you a private contact or to receive money.
+No one may film, photograph or record a session, or share their account. Please contact the teacher only through the app. Teachers are not allowed to give you private contact details or accept money.
 
-### 12. Protecting children
+### 12. Keeping children safe
 
-The academy checks each teacher's identity before entrusting a class to them, and each teacher signs a code of conduct. Men teach boys and men, women teach girls and women. There is one exception: to save a session, a substitute of the other gender may give it that day.
+We check the identity of every teacher before giving them a class, and every teacher signs a code of conduct. Men teach boys and men, and women teach girls and women. There is one exception: to avoid losing a session, a teacher of the other gender may cover it on the day.
 
-If something worries you, write to us straight away. If a child is in immediate danger, call your country's emergency services first.
+If anything worries you, write to us straight away. If a child is in immediate danger, call your local emergency services first.
 
 ### 13. Visits and recording
 
-A person from the academy may follow a session live, to protect students and follow the quality of lessons. They do not speak and they record nothing.
+Someone from the academy may sit in on a live session to protect students and check the quality of teaching. They do not speak and they record nothing.
 
-A parent may watch their child's session: at most 2 visits, of 2 minutes each, with no microphone or camera. They hear the teacher and the students who speak, and so also yours.
+A parent may observe their own child's session, for up to 2 visits per session of 2 minutes each, with no microphone or camera. They hear the teacher and any students who speak, which may include yours.
 
-Today, the academy does not record sessions. If it ever wants to, it will tell you beforehand why, for how long and who may listen, and it will ask for your agreement.
+We do not currently record sessions. If we ever wish to, we will first tell you why, how long recordings would be kept and who could listen to them, and we will ask for your consent.
 
-### 14. Your information and the student's
+### 14. Personal data
 
-The academy uses this information to give lessons, follow progress, invoice, protect students and obey the law. It follows British data protection law (UK GDPR and Data Protection Act 2018) and, where it applies, the European GDPR.
+We use your data and the student's to provide lessons, follow progress, issue invoices, protect students and meet our legal obligations. We comply with UK data protection law (the UK GDPR and the Data Protection Act 2018) and, where it applies, the EU GDPR.
 
-Taking Qur'an lessons may reveal a family's religion, which the law gives special protection. Your agreement is asked for separately, when you sign. You may withdraw it at any time; the academy will then no longer be able to give the lessons.
+Taking Quran lessons may reveal a family's religion, which the law treats as especially sensitive information. We ask for your consent to this separately when you sign. You may withdraw it at any time, but we will then no longer be able to provide lessons.
 
-A child's information is never public, nor shown to other families. In a class, students see each other's first names.
+We never make a child's information public or show it to other families. Within a class, students see one another's first names.
 
-You may ask to see, correct, erase or limit this information: the academy answers within one month. You may also complain to the authority in your country or, in the United Kingdom, to the ICO. Invoices and payments are kept for 6 years, as British accounting law requires. The "Privacy" text explains the rest.
+You may ask to see, correct, erase or restrict the use of this data, and we will reply within one month. You may also complain to the data protection authority in your country or, in the UK, to the ICO. We keep invoices and payment records for 6 years, as UK accounting law requires. The "Privacy" page explains the rest.
 
-### 15. What each side answers for
+### 15. Our responsibilities to each other
 
-The academy gives its lessons with care and skill, as the law requires. If it does not, you may ask for the session to be given again or for its price to be reduced.
+We provide lessons with reasonable care and skill, as the law requires. If we fall short, you may ask us to repeat the session or reduce its price.
 
-No one answers for an internet or power cut on the other side, or for an event they could not prevent.
+Neither of us is responsible for a loss of internet or power on the other's side, or for events beyond our reasonable control.
 
-Nothing in this contract limits the rights the law gives you as a consumer.
+Nothing in this agreement limits your legal rights as a consumer.
 
-### 16. If a price or this contract changes
+### 16. Changes to the price or to this agreement
 
-A new price or a new version is written to you at least 30 days beforehand. It never touches a month already paid. If it does not suit you, you stop before its date, without a fee.
+We will write to you at least 30 days before any new price or new version of this agreement applies. It will never affect a month you have already paid for. If you do not accept it, you can stop before it takes effect, at no cost.
 
 ### 17. Disputing a payment with your bank
 
-Write to us first: a refund request to the academy costs nothing. If you dispute a payment with your bank, access is suspended for the students concerned while it is examined. If the bank rules for the academy, access returns. If it rules for you, the payment is given back to you, and the fees the payment provider charges the academy are added to your family's account.
+Please write to us first: asking us for a refund costs you nothing. If you dispute a payment with your bank, access is suspended for the students concerned while the bank looks into it. If the bank decides in our favour, access is restored. If it decides in yours, the payment is returned to you, and the fee our payment provider charges us is added to your family's account.
 
 ### 18. If we disagree
 
-Write to us first. The academy answers in writing within 30 days.
+Please write to us first. You will have a written reply within 30 days.
 
-This contract follows the law of England and Wales. If you live elsewhere, you keep the protection of your country's mandatory rules, and you may go to its courts.
+This agreement is governed by the law of England and Wales. If you live elsewhere, you keep the protection of the mandatory rules of your own country and may bring a claim in its courts.
 
 ### 19. Languages
 
-This contract exists in French, English and Arabic. The version you sign is the one that binds you. If a sentence can be understood in two ways, the meaning most favourable to you is the one that counts.
+This agreement is available in English, French and Arabic. The version you sign is the one that binds you. If a sentence can be read in two ways, the meaning that favours you applies.
 
-### 20. Signatures and checking
+### 20. Signature and verification
 
-The academy signed this text first, through [name of the person signing for the academy], [their role]. You sign in the app by writing your full name. The server notes the date, the time, the language you read and the fingerprint of the text.
+We have already signed this agreement, through [name of the person signing for the academy], [their role]. You sign it in the app by typing your full name. We record the date and time, the language you read it in and a digital fingerprint of the text.
 
-Each printed copy carries a code and a QR code. Anyone can try them at rewayahacademy.com/en/verifier: the page says whether the academy issued this paper, on what date, and whether it is still valid. It shows neither your contact details nor your amounts.
+Every printed copy carries a code and a QR code that anyone can check at rewayahacademy.com/en/verifier. The page confirms whether we issued the document, when we issued it and whether it is still valid. It does not show your contact details or any amounts.
 
-### Sample message for changing your mind
+### Cancellation message you can use
 
-"I have changed my mind and I cancel my enrolment. Student's first name: … Date of my first payment: … My name: … Date: …"
+"I have changed my mind and would like to cancel my enrolment. Student's first name: … Date of my first payment: … My name: … Date: …"

@@ -1,17 +1,17 @@
 You pay month by month
-{prix_enfant} per month for a child, {prix_adulte} for an adult. Nothing is charged automatically.
+{prix_enfant} a month for a child, {prix_adulte} for an adult. Nothing is taken automatically.
 
 {retractation} to change your mind
-After your first payment, you may cancel without a reason. We give back what you paid, less the sessions already attended.
+After your first payment, you can cancel without giving a reason. We refund what you have paid, less any sessions already attended.
 
-You stop whenever you want
-Without a fee and without a reason. Lessons go on until the end of the month you paid for.
+Stop whenever you like
+No cost and no reason needed. Lessons continue until the end of the month you have paid for.
 
-A session the student misses is not refunded
-Their place is held in a fixed class. A session we cancel is moved to another date, or its price is given back to you.
+Sessions the student misses are not refunded
+Their place in the class has been kept for them. If we cancel a session, we move it or refund it.
 
 Children are protected
-Teachers' identity is checked, sessions are visited, no private contact is allowed. Today, sessions are not recorded.
+We check teachers' identities, sit in on sessions and allow no private contact. Sessions are not currently recorded.
 
-Your rights remain whole
-Nothing in this contract limits the rights the law of your country gives you.
+Your legal rights are unaffected
+Nothing in this agreement limits the rights you have under the law of your country.

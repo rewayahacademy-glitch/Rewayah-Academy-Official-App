@@ -1365,10 +1365,10 @@ class _Traductions$contrats$ar extends Traductions$contrats$fr {
 	@override late final _Traductions$contrats$ligne$ar ligne = _Traductions$contrats$ligne$ar._(_root);
 	@override late final _Traductions$contrats$attente$ar attente = _Traductions$contrats$attente$ar._(_root);
 	@override String get langue => 'لغة القراءة';
-	@override String get points => 'أهم النقاط';
+	@override String get points => 'أبرز البنود';
 	@override String get texte => 'النص الكامل';
 	@override String version({required Object version}) => 'الإصدار ⁨${version}⁩';
-	@override String versionOuverte({required Object version}) => 'الإصدار ⁨${version}⁩ · فُتح النص';
+	@override String versionOuverte({required Object version}) => 'الإصدار ⁨${version}⁩ · تمّ الاطلاع';
 	@override late final _Traductions$contrats$pieces$ar pieces = _Traductions$contrats$pieces$ar._(_root);
 	@override late final _Traductions$contrats$parties$ar parties = _Traductions$contrats$parties$ar._(_root);
 	@override late final _Traductions$contrats$fonctions$ar fonctions = _Traductions$contrats$fonctions$ar._(_root);
@@ -3433,7 +3433,7 @@ class _Traductions$fichePartage$ar extends Traductions$fichePartage$fr {
 	// Translations
 	@override String get titre => 'بطاقة للمشاركة';
 	@override String get contenu => 'تحمل البطاقة الاسم الأول والعمر والوضع والموعد والمستوى والحضور، وعلى ورقة A4 وحدها دفعة الشهر بكلمة واحدة، دون اسم العائلة، ودون أي وسيلة تواصل أو مبلغ.';
-	@override String get contenuStory => 'لا تذكر القصة شيئًا عن الدفع.';
+	@override String get contenuStory => 'لا يظهر الدفع في القصة.';
 	@override String apercu({required Object dePrenom}) => 'معاينة بطاقة ⁨${dePrenom}⁩';
 	@override late final _Traductions$fichePartage$formats$ar formats = _Traductions$fichePartage$formats$ar._(_root);
 	@override late final _Traductions$fichePartage$actions$ar actions = _Traductions$fichePartage$actions$ar._(_root);
@@ -3455,7 +3455,7 @@ class _Traductions$carteMembre$ar extends Traductions$carteMembre$fr {
 
 	// Translations
 	@override String get ligne => 'وثائقي';
-	@override String get ligneDetail => 'بطاقة العضوية ووثائق أخرى للتنزيل';
+	@override String get ligneDetail => 'بطاقة العضوية ووثائق أخرى يمكن تنزيلها';
 	@override String get lignePersonne => 'الوثائق';
 	@override String get lignePersonneDetail => 'بطاقة العضوية وشهادة التسجيل';
 	@override String get titre => 'وثائقي';
@@ -3468,7 +3468,7 @@ class _Traductions$carteMembre$ar extends Traductions$carteMembre$fr {
 	@override late final _Traductions$carteMembre$choix$ar choix = _Traductions$carteMembre$choix$ar._(_root);
 	@override late final _Traductions$carteMembre$langues$ar langues = _Traductions$carteMembre$langues$ar._(_root);
 	@override late final _Traductions$carteMembre$actions$ar actions = _Traductions$carteMembre$actions$ar._(_root);
-	@override String get papier => 'ملف PDF بمقاس البطاقة المصرفية تمامًا، وجهًا وظهرًا. أما الطباعة فتُخرج ورقة A4 تُقصّ وتُطوى.';
+	@override String get papier => 'ملف PDF بمقاس البطاقة المصرفية تمامًا، بوجهيها. وعند الطباعة تخرج على ورقة A4 تُقصّ وتُطوى.';
 	@override late final _Traductions$carteMembre$refaire$ar refaire = _Traductions$carteMembre$refaire$ar._(_root);
 	@override late final _Traductions$carteMembre$annuler$ar annuler = _Traductions$carteMembre$annuler$ar._(_root);
 	@override late final _Traductions$carteMembre$partage$ar partage = _Traductions$carteMembre$partage$ar._(_root);
@@ -3554,7 +3554,7 @@ class _Traductions$listesImprimees$ar extends Traductions$listesImprimees$fr {
 		other: 'الأشخاص الـ⁨${n}⁩ المحددون',
 	);
 	@override String premieres({required Object n}) => 'أول ⁨${n}⁩';
-	@override String plafond({required Object n}) => '⁨${n}⁩ شخص على الأكثر في المرة الواحدة: تتوقف القائمة هنا.';
+	@override String plafond({required Object n}) => 'الحد الأعلى ⁨${n}⁩ شخص في المرة الواحدة، وتتوقف القائمة عنده.';
 	@override String get forme => 'الشكل';
 	@override String get tableau => 'جدول';
 	@override String get fiches => 'ورقة لكل شخص';
@@ -3566,7 +3566,7 @@ class _Traductions$listesImprimees$ar extends Traductions$listesImprimees$fr {
 	@override String get tableur => 'تنزيل لبرنامج الجداول';
 	@override String preparation({required Object page, required Object pages}) => 'الصفحة ⁨${page}⁩ من ⁨${pages}⁩';
 	@override String page({required Object page, required Object pages}) => 'الصفحة ⁨${page}⁩ من ⁨${pages}⁩';
-	@override String get journal => 'تُسجَّل الطباعة في السجل: من، وأي قائمة، وكم شخصًا.';
+	@override String get journal => 'تُقيَّد كل طباعة في السجل: من طبع، وأي قائمة، وعدد الأشخاص.';
 	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا أحد',
 		one: 'شخص واحد',
@@ -3581,7 +3581,7 @@ class _Traductions$listesImprimees$ar extends Traductions$listesImprimees$fr {
 	@override late final _Traductions$listesImprimees$genre$ar genre = _Traductions$listesImprimees$genre$ar._(_root);
 	@override late final _Traductions$listesImprimees$valeur$ar valeur = _Traductions$listesImprimees$valeur$ar._(_root);
 	@override late final _Traductions$listesImprimees$bandeau$ar bandeau = _Traductions$listesImprimees$bandeau$ar._(_root);
-	@override String get interne => 'وثيقة داخلية للأكاديمية فيها بيانات شخصية: لا تنقلها إلى غيرك.';
+	@override String get interne => 'للاستعمال الداخلي في الأكاديمية. تتضمّن هذه الوثيقة بيانات شخصية، فلا تُسلَّم إلى غير المعنيين بها.';
 }
 
 // Path: documentsAttestes
@@ -3599,7 +3599,7 @@ class _Traductions$documentsAttestes$ar extends Traductions$documentsAttestes$fr
 	@override String get langue => 'لغة الوثيقة';
 	@override String get pdf => 'تنزيل ملف PDF';
 	@override String get imprimer => 'طباعة';
-	@override String get code => 'تحمل الوثيقة رمزًا: يستطيع أي شخص التحقق منه على موقع الأكاديمية.';
+	@override String get code => 'تحمل الوثيقة رمزًا يتيح لأي شخص التحقّق منها على موقع الأكاديمية.';
 	@override late final _Traductions$documentsAttestes$fait$ar fait = _Traductions$documentsAttestes$fait$ar._(_root);
 	@override late final _Traductions$documentsAttestes$echec$ar echec = _Traductions$documentsAttestes$echec$ar._(_root);
 	@override late final _Traductions$documentsAttestes$papier$ar papier = _Traductions$documentsAttestes$papier$ar._(_root);
@@ -11166,10 +11166,10 @@ class _Traductions$contrats$ligne$ar extends Traductions$contrats$ligne$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get detail => 'اتفاقاتكم مع الأكاديمية، للقراءة والطباعة';
-	@override String aSigner({required Object date}) => 'للتوقيع قبل ⁨${date}⁩';
-	@override String get aSignerSansDate => 'للقراءة والتوقيع';
-	@override String signe({required Object date}) => 'وُقّع في ⁨${date}⁩';
+	@override String get detail => 'اتفاقاتكم مع الأكاديمية، للاطلاع والطباعة';
+	@override String aSigner({required Object date}) => 'يُرجى التوقيع قبل ⁨${date}⁩';
+	@override String get aSignerSansDate => 'بانتظار الاطلاع والتوقيع';
+	@override String signe({required Object date}) => 'وُقّع بتاريخ ⁨${date}⁩';
 }
 
 // Path: contrats.attente
@@ -11179,10 +11179,10 @@ class _Traductions$contrats$attente$ar extends Traductions$contrats$attente$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'عقد بانتظار توقيعكم';
-	@override String phrase({required Object date}) => 'اقرؤوه على مهل، ثم وقّعوه قبل ⁨${date}⁩. وإلى ذلك الحين لا يتغيّر عليكم شيء.';
-	@override String get phraseSansDate => 'اقرؤوه على مهل، ثم وقّعوه. وإلى ذلك الحين لا يتغيّر عليكم شيء.';
-	@override String get action => 'القراءة والتوقيع';
+	@override String get titre => 'لديكم عقد بانتظار التوقيع';
+	@override String phrase({required Object date}) => 'خذوا ما يكفيكم من الوقت لقراءته، ثم وقّعوه قبل ⁨${date}⁩. ولن يتغيّر عليكم شيء حتى ذلك الحين.';
+	@override String get phraseSansDate => 'خذوا ما يكفيكم من الوقت لقراءته، ثم وقّعوه. ولن يتغيّر عليكم شيء حتى ذلك الحين.';
+	@override String get action => 'قراءة العقد وتوقيعه';
 }
 
 // Path: contrats.pieces
@@ -11195,8 +11195,8 @@ class _Traductions$contrats$pieces$ar extends Traductions$contrats$pieces$fr {
 	@override String get contrat => 'العقد';
 	@override String get conduite => 'الملحق 1: مدونة السلوك';
 	@override String get cadre => 'الملحق 2: الإطار الديني والتربوي';
-	@override String get remuneration => 'الملحق 3: شروط المكافأة';
-	@override String get information => 'الملحق 4: الزيارات والقياسات والتسجيل';
+	@override String get remuneration => 'الملحق 3: أحكام المكافأة';
+	@override String get information => 'الملحق 4: الزيارات والقياس والتسجيل';
 }
 
 // Path: contrats.parties
@@ -11206,9 +11206,9 @@ class _Traductions$contrats$parties$ar extends Traductions$contrats$parties$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'الطرفان';
+	@override String get titre => 'طرفا العقد';
 	@override String get academie => 'الأكاديمية';
-	@override String academieSigne({required Object nom, required Object fonction, required Object date}) => 'وقّعه ⁨${nom}⁩، ⁨${fonction}⁩، في ⁨${date}⁩';
+	@override String academieSigne({required Object nom, required Object fonction, required Object date}) => 'وقّعه ⁨${nom}⁩، ⁨${fonction}⁩، بتاريخ ⁨${date}⁩';
 	@override String get societe => '⁨Rewayah Academy Ltd⁩، شركة رقم 16624644، إنجلترا وويلز';
 	@override String get vous => 'أنت';
 	@override String get vousFamille => 'أنتم';
@@ -11235,10 +11235,10 @@ class _Traductions$contrats$nom$ar extends Traductions$contrats$nom$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'الاسم بالحروف اللاتينية';
-	@override String get manque => 'يجب أن يحمل العقد اسمك كما هو مكتوب في جواز سفرك. اكتبه حتى تتمكّن من التوقيع.';
-	@override String get manqueFamille => 'يجب أن يحمل العقد اسمكم. أضيفوه في معلوماتكم الشخصية حتى تتمكّنوا من التوقيع.';
-	@override String get donner => 'كتابة اسمي';
+	@override String get titre => 'اسمك بالحروف اللاتينية';
+	@override String get manque => 'يُكتب اسمك في العقد كما هو في جواز سفرك. أضفه لتتمكّن من التوقيع.';
+	@override String get manqueFamille => 'لا بد أن يظهر اسمكم في العقد. أضيفوه إلى بياناتكم الشخصية لتتمكّنوا من التوقيع.';
+	@override String get donner => 'إضافة اسمي';
 	@override String get corriger => 'تصحيح اسمي';
 }
 
@@ -11250,23 +11250,23 @@ class _Traductions$contrats$signature$ar extends Traductions$contrats$signature$
 
 	// Translations
 	@override String get titre => 'التوقيع';
-	@override String get lu => 'قرأت العقد وملاحقه، وأوافق عليها.';
-	@override String get luFamille => 'قرأت العقد، وأوافق عليه.';
-	@override String get religion => 'أوافق على أن تعالج الأكاديمية كوني أعلّم القرآن، وهو ما قد يكشف عن ديني، من أجل إدارة عقدي وفصولي.';
-	@override String get religionFamille => 'أوافق على أن تعالج الأكاديمية كوننا نتابع دروس القرآن، وهو ما قد يكشف عن ديننا، من أجل تقديم هذه الدروس.';
+	@override String get lu => 'اطّلعت على العقد وملاحقه، وأوافق عليها.';
+	@override String get luFamille => 'اطّلعت على العقد، وأوافق عليه.';
+	@override String get religion => 'أوافق على أن تستعمل الأكاديمية كوني أدرّس القرآن الكريم، وهو أمر قد يدلّ على ديانتي، لإدارة عقدي وفصولي.';
+	@override String get religionFamille => 'أوافق على أن تستعمل الأكاديمية كوننا ندرس القرآن الكريم لديها، وهو أمر قد يدلّ على ديانتنا، لتقديم هذه الدروس.';
 	@override String debut({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(jours,
-		zero: 'هل تريدون أن تبدأ الدروس دون انتظار؟',
-		one: 'لكم يوم واحد بعد أول دفعة للعدول عن رأيكم. هل تريدون أن تبدأ الدروس دون انتظار؟',
-		two: 'لكم يومان بعد أول دفعة للعدول عن رأيكم. هل تريدون أن تبدأ الدروس دون انتظار؟',
-		few: 'لكم ⁨${jours}⁩ أيام بعد أول دفعة للعدول عن رأيكم. هل تريدون أن تبدأ الدروس دون انتظار؟',
-		many: 'لكم ⁨${jours}⁩ يومًا بعد أول دفعة للعدول عن رأيكم. هل تريدون أن تبدأ الدروس دون انتظار؟',
-		other: 'لكم ⁨${jours}⁩ يوم بعد أول دفعة للعدول عن رأيكم. هل تريدون أن تبدأ الدروس دون انتظار؟',
+		zero: 'هل ترغبون في أن تبدأ الدروس مباشرةً؟',
+		one: 'لكم يوم واحد من أول دفعة للعدول عن التسجيل. هل ترغبون في أن تبدأ الدروس قبل انقضائه؟',
+		two: 'لكم يومان من أول دفعة للعدول عن التسجيل. هل ترغبون في أن تبدأ الدروس قبل انقضائهما؟',
+		few: 'لكم ⁨${jours}⁩ أيام من أول دفعة للعدول عن التسجيل. هل ترغبون في أن تبدأ الدروس قبل انقضائها؟',
+		many: 'لكم ⁨${jours}⁩ يومًا من أول دفعة للعدول عن التسجيل. هل ترغبون في أن تبدأ الدروس قبل انقضائها؟',
+		other: 'لكم ⁨${jours}⁩ يوم من أول دفعة للعدول عن التسجيل. هل ترغبون في أن تبدأ الدروس قبل انقضائها؟',
 	);
-	@override String get debutDetail => 'إذا عدلتم بعد ذلك، تبقى الحصص التي حضرها الطالب مستحقة.';
-	@override String get debutOui => 'نعم، دون انتظار';
-	@override String get debutNon => 'لا، أنتظر نهاية هذه المهلة';
+	@override String get debutDetail => 'إذا عدلتم بعد بدء الدروس، بقيت رسوم الحصص التي حضرها الطالب مستحقة عليكم.';
+	@override String get debutOui => 'نعم، نريد البدء مباشرةً';
+	@override String get debutNon => 'لا، ننتظر انقضاء هذه المدة';
 	@override String get champ => 'الاسم الكامل';
-	@override String champExplication({required Object nom}) => 'يُكتب كما هو في العقد: ⁨${nom}⁩.';
+	@override String champExplication({required Object nom}) => 'يُكتب كما ورد في العقد: ⁨${nom}⁩.';
 	@override String get signer => 'توقيع العقد';
 }
 
@@ -11277,11 +11277,11 @@ class _Traductions$contrats$manque$ar extends Traductions$contrats$manque$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String ouvrir({required Object piece}) => 'يلزم فتح «⁨${piece}⁩» أولًا، ثم وضع علامة في هذه الخانة.';
+	@override String ouvrir({required Object piece}) => 'افتحوا «⁨${piece}⁩» أولًا، ثم ضعوا علامة في هذه الخانة.';
 	@override String get cocher => 'ضعوا علامة في هذه الخانة للتوقيع.';
-	@override String get debut => 'اختاروا جوابًا للتوقيع.';
-	@override String get nom => 'اكتبوا الاسم الكامل للتوقيع.';
-	@override String nomDifferent({required Object nom}) => 'ليس هذا هو الاسم المكتوب في العقد. اكتبوا: ⁨${nom}⁩.';
+	@override String get debut => 'اختاروا إجابة قبل التوقيع.';
+	@override String get nom => 'اكتبوا الاسم الكامل قبل التوقيع.';
+	@override String nomDifferent({required Object nom}) => 'الاسم لا يطابق ما ورد في العقد. اكتبوا: ⁨${nom}⁩.';
 }
 
 // Path: contrats.echec
@@ -11291,9 +11291,9 @@ class _Traductions$contrats$echec$ar extends Traductions$contrats$echec$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get texteChange => 'تغيّر النص أثناء القراءة. أعيدوا قراءته، ثم وقّعوا.';
+	@override String get texteChange => 'عُدّل النص أثناء القراءة. يُرجى قراءته من جديد قبل التوقيع.';
 	@override String get acces => 'لا يمكن توقيع هذا العقد من هذا الحساب.';
-	@override String get panne => 'لم يتأكّد التوقيع. أعيدوا المحاولة بعد لحظات: لا يُوقَّع العقد مرتين أبدًا.';
+	@override String get panne => 'لم نتمكّن من تأكيد التوقيع. أعيدوا المحاولة بعد لحظات، ولن يُوقَّع العقد مرتين.';
 }
 
 // Path: contrats.signe
@@ -11321,26 +11321,26 @@ class _Traductions$contrats$identite$ar extends Traductions$contrats$identite$fr
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get ligne => 'معلوماتي للوثائق';
-	@override String get ligneDetail => 'اسمك بالحروف اللاتينية، وما تختار إضافته';
-	@override String get intro => 'الاسم وحده ضروري. أما الباقي فاختياري، ولا يُطبع إلا على الوثائق التي تختاره لها. أنت وحدك تقرؤه، ولك أن تمحوه متى شئت.';
+	@override String get ligne => 'بياناتي في الوثائق';
+	@override String get ligneDetail => 'اسمك بالحروف اللاتينية، وما تختار إضافته من بيانات';
+	@override String get intro => 'الاسم وحده مطلوب. وما عداه اختياري، ولا يظهر إلا في الوثائق التي تختارها. ولا يطّلع عليه غيرك، ولك أن تحذفه متى شئت.';
 	@override String get nom => 'الاسم الكامل بالحروف اللاتينية';
 	@override String get commePasseport => 'كما هو في جواز سفرك';
 	@override String get naissance => 'تاريخ الميلاد (اختياري)';
 	@override String get nationalite => 'الجنسية (اختياري)';
 	@override String get choisirPays => 'اختيار بلد';
 	@override String get adresse => 'العنوان (اختياري)';
-	@override String get pieceFin => 'آخر رقم جواز السفر (اختياري)';
-	@override String get pieceFinAide => 'أربعة أحرف أو أرقام على الأكثر، ولا يُكتب الرقم كاملًا أبدًا';
-	@override String get effacerNaissance => 'محو تاريخ الميلاد';
-	@override String get effacerNationalite => 'محو الجنسية';
+	@override String get pieceFin => 'آخر خانات رقم جواز السفر (اختياري)';
+	@override String get pieceFinAide => 'أربع خانات على الأكثر، ولا تكتب الرقم كاملًا';
+	@override String get effacerNaissance => 'حذف تاريخ الميلاد';
+	@override String get effacerNationalite => 'حذف الجنسية';
 	@override String get enregistrer => 'حفظ';
-	@override String get fait => 'تم تسجيل معلوماتك.';
+	@override String get fait => 'حُفظت بياناتك.';
 	@override String get erreurNom => 'اكتب اسمك الكامل بالحروف اللاتينية.';
-	@override String get erreurAdresse => 'اكتب عنوانًا من 5 إلى 200 حرف.';
-	@override String get erreurPiece => 'اكتب من حرفين أو رقمين إلى أربعة.';
-	@override String get erreurLecture => 'تعذّرت قراءة معلوماتك. أعد المحاولة بعد لحظات.';
-	@override String get erreur => 'لم يتأكّد الحفظ. أعد المحاولة بعد لحظات.';
+	@override String get erreurAdresse => 'اكتب عنوانًا لا يقلّ عن 5 أحرف ولا يزيد على 200 حرف.';
+	@override String get erreurPiece => 'اكتب خانتين إلى أربع خانات.';
+	@override String get erreurLecture => 'تعذّر تحميل بياناتك. أعد المحاولة بعد لحظات.';
+	@override String get erreur => 'لم نتمكّن من تأكيد الحفظ. أعد المحاولة بعد لحظات.';
 }
 
 // Path: contrats.papiers
@@ -11350,20 +11350,20 @@ class _Traductions$contrats$papiers$ar extends Traductions$contrats$papiers$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get section => 'وثائق لمعاملاتك';
-	@override String get attestation => 'شهادة تعاون مستقل';
-	@override String get attestationDetail => 'لتأشيرة أو مصرف أو سكن. صالحة ثلاثة أشهر.';
-	@override String get activite => 'كشف النشاط';
-	@override String get activiteDetail => 'الحصص المقدَّمة والساعات الفعلية، شهرًا شهرًا';
+	@override String get section => 'وثائق لإنجاز معاملاتك';
+	@override String get attestation => 'شهادة تعاون بصفة مستقلة';
+	@override String get attestationDetail => 'لطلب تأشيرة، أو لمصرف، أو لاستئجار سكن. صالحة ثلاثة أشهر.';
+	@override String get activite => 'كشف الحصص';
+	@override String get activiteDetail => 'الحصص المقدَّمة وساعاتها، شهرًا بشهر';
 	@override String get versements => 'كشف التحويلات';
-	@override String get versementsDetail => 'تواريخ ومبالغ ما أرسلته الأكاديمية';
+	@override String get versementsDetail => 'تواريخ التحويلات ومبالغها';
 	@override String get periode => 'الفترة';
 	@override String get troisMois => 'آخر 3 أشهر';
 	@override String get sixMois => 'آخر 6 أشهر';
 	@override String get douzeMois => 'آخر 12 شهرًا';
 	@override String get tout => 'منذ البداية';
-	@override String get vide => 'لا يوجد ما يُكتب على هذه الوثيقة في هذه الفترة. اختر فترة أطول.';
-	@override String get ajouter => 'يُكتب أيضًا على هذه الوثيقة';
+	@override String get vide => 'لا توجد بيانات في هذه الفترة. اختر فترة أطول.';
+	@override String get ajouter => 'بيانات تُضاف إلى الوثيقة';
 	@override late final _Traductions$contrats$papiers$champs$ar champs = _Traductions$contrats$papiers$champs$ar._(_root);
 }
 
@@ -11386,11 +11386,11 @@ class _Traductions$contrats$direction$ar extends Traductions$contrats$direction$
 
 	// Translations
 	@override String get titre => 'العقود';
-	@override String get intro => 'يبقى العقد جاهزًا ما لم توقّعه الإدارة. وتوقيعه يجعله معمولًا به: يُبلَّغ كل شخص معنيّ ويوقّع بدوره.';
+	@override String get intro => 'يبقى العقد جاهزًا غير نافذ إلى أن توقّعه الإدارة. وبتوقيعها يصبح نافذًا، فيُشعَر به كل من يعنيه ليوقّعه بدوره.';
 	@override String get enseignant => 'عقد المعلّم';
-	@override String get famille => 'عقد الأسرة';
-	@override String get prete => 'جاهز. ولم يُطلب بعد من أحد.';
-	@override String enVigueur({required Object date, required Object nom}) => 'معمول به منذ ⁨${date}⁩، ووقّعه ⁨${nom}⁩.';
+	@override String get famille => 'عقد التسجيل للأسر';
+	@override String get prete => 'جاهز، ولم يُطلب توقيعه من أحد بعد.';
+	@override String enVigueur({required Object date, required Object nom}) => 'نافذ منذ ⁨${date}⁩، ووقّعه ⁨${nom}⁩.';
 	@override String signatures({required num n, required Object signes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا أحد معنيّ الآن',
 		one: 'التوقيعات: ⁨${signes}⁩ من أصل شخص واحد معنيّ',
@@ -11400,25 +11400,25 @@ class _Traductions$contrats$direction$ar extends Traductions$contrats$direction$
 		other: 'التوقيعات: ⁨${signes}⁩ من أصل ⁨${n}⁩ شخص معنيّ',
 	);
 	@override String get lire => 'قراءة النص';
-	@override String get lireIntro => 'الأرقام مأخوذة من إعدادات اليوم. والأسماء تُكتب عند التوقيع.';
+	@override String get lireIntro => 'الأرقام مأخوذة من إعدادات اليوم، وتُضاف الأسماء عند التوقيع.';
 	@override String get signer => 'التوقيع عن الأكاديمية';
 	@override late final _Traductions$contrats$direction$feuille$ar feuille = _Traductions$contrats$direction$feuille$ar._(_root);
 	@override String fait({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'صار العقد معمولًا به.',
-		one: 'صار العقد معمولًا به. أُبلغ شخص واحد.',
-		two: 'صار العقد معمولًا به. أُبلغ شخصان.',
-		few: 'صار العقد معمولًا به. أُبلغ ⁨${n}⁩ أشخاص.',
-		many: 'صار العقد معمولًا به. أُبلغ ⁨${n}⁩ شخصًا.',
-		other: 'صار العقد معمولًا به. أُبلغ ⁨${n}⁩ شخص.',
+		zero: 'أصبح العقد نافذًا.',
+		one: 'أصبح العقد نافذًا، وأُشعر به شخص واحد.',
+		two: 'أصبح العقد نافذًا، وأُشعر به شخصان.',
+		few: 'أصبح العقد نافذًا، وأُشعر به ⁨${n}⁩ أشخاص.',
+		many: 'أصبح العقد نافذًا، وأُشعر به ⁨${n}⁩ شخصًا.',
+		other: 'أصبح العقد نافذًا، وأُشعر به ⁨${n}⁩ شخص.',
 	);
-	@override String get echec => 'لم يتأكّد العمل بالعقد. أعيدوا تحميل الصفحة لمعرفة حالته، ثم أعيدوا المحاولة.';
-	@override String get erreur => 'تعذّرت قراءة العقود. أعيدوا المحاولة بعد لحظات.';
+	@override String get echec => 'لم نتمكّن من تأكيد نفاذ العقد. أعيدوا تحميل الصفحة لمعرفة حالته، ثم أعيدوا المحاولة.';
+	@override String get erreur => 'تعذّر تحميل العقود. أعيدوا المحاولة بعد لحظات.';
 	@override String get personnes => 'الأشخاص المعنيّون';
 	@override String get pasSigne => 'لم يوقّع بعد';
-	@override String ancien({required Object date}) => 'اتفاق سابق وُقّع في ⁨${date}⁩';
-	@override String get attendre => 'يريد انتظار نهاية مهلة العدول قبل بدء الدروس';
-	@override String get aucune => 'لا أحد معنيّ الآن.';
-	@override String get absent => 'لم يُعَدّ أي عقد بعد.';
+	@override String ancien({required Object date}) => 'اتفاق سابق وُقّع بتاريخ ⁨${date}⁩';
+	@override String get attendre => 'يفضّل انتظار انقضاء مدة العدول قبل بدء الدروس';
+	@override String get aucune => 'لا يعني العقد أحدًا في الوقت الحاضر.';
+	@override String get absent => 'لم يُضَف أي عقد بعد.';
 }
 
 // Path: inscription.questionnaire
@@ -18099,7 +18099,7 @@ class _Traductions$fichePartage$fait$ar extends Traductions$fichePartage$fait$fr
 
 	// Translations
 	@override String get impression => 'فُتحت نافذة الطباعة في المتصفح.';
-	@override String get enregistrement => 'تم تسجيل صورة البطاقة.';
+	@override String get enregistrement => 'حُفظت صورة البطاقة.';
 	@override String get partage => 'أُرسلت القصة.';
 	@override String get pdf => 'ملف PDF للبطاقة جاهز.';
 }
@@ -18111,7 +18111,7 @@ class _Traductions$fichePartage$echec$ar extends Traductions$fichePartage$echec$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get rendu => 'تعذّر رسم البطاقة. أعيدوا تحميل الصفحة للمحاولة مجددًا.';
+	@override String get rendu => 'تعذّر عرض البطاقة. أعيدوا تحميل الصفحة للمحاولة من جديد.';
 	@override String get impression => 'لم يفتح المتصفح نافذة الطباعة. احفظوا الصورة ثم اطبعوها.';
 	@override String get enregistrement => 'لم تُحفظ الصورة. حاولوا مجددًا.';
 	@override String get partage => 'لم تتم المشاركة. احفظوا الصورة ثم أرسلوها.';
@@ -18125,7 +18125,7 @@ class _Traductions$fichePartage$refus$ar extends Traductions$fichePartage$refus$
 
 	// Translations
 	@override String get partiTitre => 'لا بطاقة بعد المغادرة';
-	@override String parti({required Object prenom}) => 'غادر ⁨${prenom}⁩ الأكاديمية، فلم تعد بطاقته تُشارك.';
+	@override String parti({required Object prenom}) => 'غادر ⁨${prenom}⁩ الأكاديمية، ولذلك لم تعد بطاقته متاحة للمشاركة.';
 	@override String get masqueTitre => 'الاسم الأول غير ظاهر';
 	@override String get masque => 'لا تُظهر صلاحياتكم الاسم الأول، فلا يمكن إعداد البطاقة.';
 	@override String get inconnueTitre => 'الوضع غير معروف';
@@ -18141,7 +18141,7 @@ class _Traductions$fichePartage$feuille$ar extends Traductions$fichePartage$feui
 
 	// Translations
 	@override String get entete => 'بطاقة الطالب';
-	@override String situationAu({required Object date}) => 'الوضع في ⁨${date}⁩';
+	@override String situationAu({required Object date}) => 'الحالة بتاريخ ⁨${date}⁩';
 	@override String date({required Object jour, required Object mois, required Object annee}) => '⁧⁨${jour}⁩ ⁨${mois}⁩ ⁨${annee}⁩⁩';
 	@override String dateSeance({required Object jour, required Object numero, required Object mois}) => '⁧⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩⁩';
 	@override String age({required Object n}) => 'العمر: ⁨${n}⁩';
@@ -18156,7 +18156,7 @@ class _Traductions$fichePartage$feuille$ar extends Traductions$fichePartage$feui
 	@override String get mot => 'كلمة المعلم';
 	@override late final _Traductions$fichePartage$feuille$billet$ar billet = _Traductions$fichePartage$feuille$billet$ar._(_root);
 	@override String get mention => 'أكاديمية الرواية، مؤسسة مسجّلة في المملكة المتحدة، رقم 16624644';
-	@override String get par => 'أعدّتها';
+	@override String get par => 'إعداد';
 	@override String get direction => 'الإدارة';
 	@override String get ageTitre => 'العمر';
 	@override String ageValeur({required Object n}) => '⁨${n}⁩';
@@ -18170,7 +18170,7 @@ class _Traductions$carteMembre$aucune$ar extends Traductions$carteMembre$aucune$
 
 	// Translations
 	@override String get titre => 'لا توجد بطاقة بعد';
-	@override String get phrase => 'تُنشأ بطاقة العضوية بعد قبول التسجيل وتفعيل الحساب.';
+	@override String get phrase => 'تُصدر بطاقة العضوية بعد قبول التسجيل وتفعيل الحساب.';
 	@override String get retour => 'الرجوع';
 }
 
@@ -18195,11 +18195,11 @@ class _Traductions$carteMembre$etat$ar extends Traductions$carteMembre$etat$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String creee({required Object creee, required Object fin}) => 'أُنشئت في ⁨${creee}⁩، وهي صالحة حتى ⁨${fin}⁩.';
-	@override String get aRefaire => 'تغيّر الاسم أو الدور منذ إنشاء هذه البطاقة. أعيدوا إنشاءها لتكون صحيحة.';
-	@override String get pasCreee => 'لم تُنشأ بطاقتكم بعد، وهذه معاينتها.';
-	@override String pasCreeePersonne({required Object dePrenom}) => 'لم تُنشأ بطاقة ⁨${dePrenom}⁩ بعد، وهذه معاينتها.';
-	@override String get pasCreeeEnfant => 'لم تُنشأ بطاقتك بعد. يمكن لوليّ أمرك إنشاؤها من حسابه.';
+	@override String creee({required Object creee, required Object fin}) => 'صدرت بتاريخ ⁨${creee}⁩، وهي صالحة حتى ⁨${fin}⁩.';
+	@override String get aRefaire => 'تغيّر الاسم أو الدور بعد إصدار هذه البطاقة. أعيدوا إصدارها ليوافق ما فيها الواقع.';
+	@override String get pasCreee => 'لم تُصدر بطاقتكم بعد، وهذه معاينة لها.';
+	@override String pasCreeePersonne({required Object dePrenom}) => 'لم تُصدر بطاقة ⁨${dePrenom}⁩ بعد، وهذه معاينة لها.';
+	@override String get pasCreeeEnfant => 'لم تُصدر بطاقتك بعد. يستطيع ولي أمرك إصدارها من حسابه.';
 }
 
 // Path: carteMembre.choix
@@ -18234,12 +18234,12 @@ class _Traductions$carteMembre$actions$ar extends Traductions$carteMembre$action
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get creer => 'إنشاء البطاقة';
+	@override String get creer => 'إصدار البطاقة';
 	@override String get telecharger => 'تنزيل';
 	@override String get imprimer => 'طباعة';
 	@override String get partager => 'مشاركة';
 	@override String get enregistrer => 'حفظ الصورة';
-	@override String get refaire => 'إعادة إنشاء البطاقة';
+	@override String get refaire => 'إعادة إصدار البطاقة';
 	@override String get annuler => 'إلغاء البطاقة';
 }
 
@@ -18250,8 +18250,8 @@ class _Traductions$carteMembre$refaire$ar extends Traductions$carteMembre$refair
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'إعادة إنشاء البطاقة';
-	@override String get consequence => 'لن تبقى البطاقة القديمة صالحة: من يمسح رمزها يقرأ أنها استُبدلت.';
+	@override String get titre => 'إعادة إصدار البطاقة';
+	@override String get consequence => 'تصبح البطاقة القديمة غير صالحة، ومن يمسح رمزها يعلم أن بطاقة أخرى حلّت محلّها.';
 }
 
 // Path: carteMembre.annuler
@@ -18262,7 +18262,7 @@ class _Traductions$carteMembre$annuler$ar extends Traductions$carteMembre$annule
 
 	// Translations
 	@override String get titre => 'إلغاء هذه البطاقة؟';
-	@override String get consequence => 'من يمسح رمزها يقرأ أنها ملغاة. البطاقة الملغاة لا تعود، ويمكن إنشاء بطاقة جديدة.';
+	@override String get consequence => 'من يمسح رمزها يعلم أنها ملغاة. ولا يمكن إعادة تفعيل بطاقة ملغاة، لكن يمكن إصدار بطاقة جديدة.';
 }
 
 // Path: carteMembre.partage
@@ -18299,7 +18299,7 @@ class _Traductions$carteMembre$fait$ar extends Traductions$carteMembre$fait$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get creee => 'أُنشئت البطاقة.';
+	@override String get creee => 'صدرت البطاقة.';
 	@override String get annulee => 'أُلغيت البطاقة.';
 	@override String get telechargee => 'نُزّلت البطاقة.';
 	@override String get impression => 'فُتحت نافذة الطباعة. أبقوا على المقاس الحقيقي (100%).';
@@ -18314,11 +18314,11 @@ class _Traductions$carteMembre$echec$ar extends Traductions$carteMembre$echec$fr
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get acces => 'هذه البطاقة ليست لكم: لم تُنشأ.';
-	@override String get pasMembre => 'لم تُنشأ البطاقة: التسجيل لم يُقبل بعد أو انتهى.';
-	@override String get tropDeCartes => 'أُنشئت بطاقات كثيرة خلال ساعة. حاولوا مجددًا بعد ساعة.';
-	@override String get panne => 'البطاقة غير مؤكَّدة. حاولوا مجددًا.';
-	@override String get rendu => 'تعذّر رسم البطاقة. أعيدوا تحميل الصفحة ثم حاولوا مجددًا.';
+	@override String get acces => 'هذه البطاقة ليست لكم، ولذلك لم تُصدر.';
+	@override String get pasMembre => 'لم تُصدر البطاقة: التسجيل لم يُقبل بعد أو انتهى.';
+	@override String get tropDeCartes => 'صدرت بطاقات كثيرة خلال ساعة. أعيدوا المحاولة بعد ساعة.';
+	@override String get panne => 'لم نتمكّن من تأكيد إصدار البطاقة. أعيدوا المحاولة.';
+	@override String get rendu => 'تعذّر عرض البطاقة. أعيدوا تحميل الصفحة ثم أعيدوا المحاولة.';
 	@override String get impression => 'لم يفتح المتصفح نافذة الطباعة. نزّلوا البطاقة ثم اطبعوها.';
 	@override String get telechargement => 'لم تُنزّل البطاقة. حاولوا مجددًا.';
 	@override String get partage => 'لم تتم المشاركة. احفظوا الصورة ثم أرسلوها.';
@@ -18333,8 +18333,8 @@ class _Traductions$carteMembre$carte$ar extends Traductions$carteMembre$carte$fr
 	// Translations
 	@override late final _Traductions$carteMembre$carte$roles$ar roles = _Traductions$carteMembre$carte$roles$ar._(_root);
 	@override String get matricule => 'رقم التسجيل';
-	@override String get verifier => 'تحقّقوا من هذه البطاقة';
-	@override String get scanner => 'امسحوا الرمز، أو اكتبوه في';
+	@override String get verifier => 'للتحقّق من هذه البطاقة';
+	@override String get scanner => 'امسحوا الرمز، أو أدخلوه في';
 	@override String get depuis => 'عضو منذ';
 	@override String get jusquAu => 'صالحة حتى';
 	@override String mois({required Object mois, required Object annee}) => '⁧⁨${mois}⁩ ⁨${annee}⁩⁩';
@@ -18350,10 +18350,10 @@ class _Traductions$carteMembre$feuille$ar extends Traductions$carteMembre$feuill
 
 	// Translations
 	@override String get titre => 'بطاقة عضوية للقصّ';
-	@override String get decouper => 'قصّوا على امتداد العلامات.';
-	@override String get plier => 'اطووا من الوسط، والرسم إلى الخارج.';
-	@override String get coller => 'ألصقوا الوجهين.';
-	@override String get regle => 'طول هذا الخط 5 سم. وإلا فاطبعوا بنسبة 100%.';
+	@override String get decouper => 'قصّوا على طول العلامات.';
+	@override String get plier => 'اطووا من المنتصف، والتصميم إلى الخارج.';
+	@override String get coller => 'ألصقوا الوجهين معًا.';
+	@override String get regle => 'طول هذا الخط 5 سم. فإن اختلف، فاطبعوا بالمقاس الحقيقي 100%.';
 }
 
 // Path: paieExamen.enseignant
@@ -18556,7 +18556,7 @@ class _Traductions$listesImprimees$fait$ar extends Traductions$listesImprimees$f
 
 	// Translations
 	@override String get pdf => 'ملف PDF جاهز.';
-	@override String get impression => 'نافذة الطباعة مفتوحة.';
+	@override String get impression => 'فُتحت نافذة الطباعة.';
 	@override String get tableur => 'ملف الجدول جاهز.';
 }
 
@@ -18568,7 +18568,7 @@ class _Traductions$listesImprimees$echec$ar extends Traductions$listesImprimees$
 
 	// Translations
 	@override String get droit => 'ليس لديك إذن بالاطلاع على هذه البيانات. أزل البريد الإلكتروني والهاتف ثم أعد المحاولة.';
-	@override String get autre => 'تعذّر تحضير القائمة. أعد المحاولة.';
+	@override String get autre => 'تعذّر إعداد القائمة. أعد المحاولة.';
 }
 
 // Path: listesImprimees.col
@@ -18586,7 +18586,7 @@ class _Traductions$listesImprimees$col$ar extends Traductions$listesImprimees$co
 	@override String get age => 'العمر';
 	@override String get classe => 'الفصل';
 	@override String get enseignant => 'المعلم';
-	@override String get situation => 'الوضع';
+	@override String get situation => 'الحالة';
 	@override String get langue => 'اللغة';
 	@override String get pays => 'البلد';
 	@override String get famille => 'الأسرة';
@@ -18594,11 +18594,11 @@ class _Traductions$listesImprimees$col$ar extends Traductions$listesImprimees$co
 	@override String get courriel => 'البريد الإلكتروني';
 	@override String get telephone => 'الهاتف';
 	@override String get classes => 'الفصول';
-	@override String get heures => 'ساعات في الأسبوع';
+	@override String get heures => 'الساعات في الأسبوع';
 	@override String get recuLe => 'تاريخ الاستلام';
 	@override String get fonction => 'الوظيفة';
 	@override String get missions => 'المهام';
-	@override String get depuis => 'منذ';
+	@override String get depuis => 'منذ تاريخ';
 }
 
 // Path: listesImprimees.genre
@@ -18641,11 +18641,11 @@ class _Traductions$listesImprimees$bandeau$ar extends Traductions$listesImprimee
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get faitLe => 'أُعدّت في';
+	@override String get faitLe => 'تاريخ الإعداد';
 	@override String heure({required Object date, required Object heure}) => '⁨${date}⁩، ⁨${heure}⁩';
-	@override String get faitPar => 'أعدّها';
+	@override String get faitPar => 'إعداد';
 	@override String get liste => 'القائمة';
-	@override String get resume => 'الخلاصة';
+	@override String get resume => 'ملخّص';
 	@override String compte({required Object valeur, required Object n}) => '⁨${valeur}⁩: ⁨${n}⁩';
 }
 
@@ -18658,7 +18658,7 @@ class _Traductions$documentsAttestes$certificat$ar extends Traductions$documents
 	// Translations
 	@override String get titre => 'شهادة تسجيل';
 	@override String detail({required Object classe}) => '⁨${classe}⁩. صالحة ثلاثة أشهر.';
-	@override String get sansClasse => 'متاحة حين يكون للطالب فصل.';
+	@override String get sansClasse => 'تصبح متاحة عند التحاق الطالب بفصل.';
 }
 
 // Path: documentsAttestes.recu
@@ -18668,9 +18668,9 @@ class _Traductions$documentsAttestes$recu$ar extends Traductions$documentsAttest
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'إيصال دفع';
-	@override String detail({required Object date, required Object montant}) => 'دفعة ⁨${date}⁩، ⁨${montant}⁩';
-	@override String phrase({required Object nom, required Object matricule, required Object date}) => 'استلمت أكاديمية الرواية دفعة من ⁨${nom}⁩، رقم التسجيل ⁨${matricule}⁩، بتاريخ ⁨${date}⁩.';
+	@override String get titre => 'إيصال سداد';
+	@override String detail({required Object date, required Object montant}) => 'سداد بتاريخ ⁨${date}⁩، بمبلغ ⁨${montant}⁩';
+	@override String phrase({required Object nom, required Object matricule, required Object date}) => 'استلمت أكاديمية الرواية هذا المبلغ من ⁨${nom}⁩، رقم التسجيل ⁨${matricule}⁩، بتاريخ ⁨${date}⁩.';
 	@override String mois({required num n, required Object debut}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: '⁨${debut}⁩',
 		one: '⁨${debut}⁩',
@@ -18680,11 +18680,11 @@ class _Traductions$documentsAttestes$recu$ar extends Traductions$documentsAttest
 		other: '⁨${n}⁩ شهر ابتداءً من ⁨${debut}⁩',
 	);
 	@override String get frais => 'رسوم مستحقة';
-	@override String get reference => 'المرجع';
+	@override String get reference => 'رقم المرجع';
 	@override String get moyen => 'وسيلة الدفع';
-	@override String get enLigne => 'بطاقة، عبر الإنترنت';
-	@override String get total => 'المبلغ المدفوع';
-	@override String get mention => 'المبالغ كما دُفعت. هذا الإيصال ليس فاتورة.';
+	@override String get enLigne => 'بطاقة مصرفية، عبر الإنترنت';
+	@override String get total => 'إجمالي المبلغ المدفوع';
+	@override String get mention => 'المبالغ المبيّنة هي ما دُفع فعلًا. ولا يُعدّ هذا الإيصال فاتورة.';
 }
 
 // Path: documentsAttestes.engagement
@@ -18694,8 +18694,8 @@ class _Traductions$documentsAttestes$engagement$ar extends Traductions$documents
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String detail({required Object date, required Object version}) => 'وُقّع في ⁨${date}⁩، الإصدار ⁨${version}⁩';
-	@override String sansTexte({required Object date, required Object version}) => 'وُقّع في ⁨${date}⁩، الإصدار ⁨${version}⁩. نص هذا الإصدار غير محفوظ هنا: لا نسخة للطباعة.';
+	@override String detail({required Object date, required Object version}) => 'وُقّع بتاريخ ⁨${date}⁩، الإصدار ⁨${version}⁩';
+	@override String sansTexte({required Object date, required Object version}) => 'وُقّع بتاريخ ⁨${date}⁩، الإصدار ⁨${version}⁩. نص هذا الإصدار غير محفوظ هنا، فلا تمكن طباعته.';
 }
 
 // Path: documentsAttestes.sortes
@@ -18708,11 +18708,11 @@ class _Traductions$documentsAttestes$sortes$ar extends Traductions$documentsAtte
 	@override String get contrat => 'عقد المعلم';
 	@override String get cadre => 'الإطار الديني والتربوي';
 	@override String get conduite => 'مدونة سلوك المعلم';
-	@override String get remuneration => 'شروط المكافأة';
+	@override String get remuneration => 'أحكام المكافأة';
 	@override String get tuteur => 'شروط وليّ الأمر';
-	@override String get controle => 'التسجيل الصوتي وزيارة المراقبة';
-	@override String get contratComplet => 'عقد تقديم خدمات التعليم';
-	@override String get contratFamille => 'عقد الأسرة';
+	@override String get controle => 'التسجيل الصوتي وزيارات المتابعة';
+	@override String get contratComplet => 'عقد تقديم خدمات تعليمية';
+	@override String get contratFamille => 'عقد التسجيل';
 }
 
 // Path: documentsAttestes.fait
@@ -18723,7 +18723,7 @@ class _Traductions$documentsAttestes$fait$ar extends Traductions$documentsAttest
 
 	// Translations
 	@override String get pdf => 'الوثيقة جاهزة.';
-	@override String get impression => 'نافذة الطباعة مفتوحة.';
+	@override String get impression => 'فُتحت نافذة الطباعة.';
 }
 
 // Path: documentsAttestes.echec
@@ -18734,9 +18734,9 @@ class _Traductions$documentsAttestes$echec$ar extends Traductions$documentsAttes
 
 	// Translations
 	@override String get acces => 'ليس لديك إذن بالاطلاع على هذه الوثيقة.';
-	@override String get introuvable => 'تنقص معلومة: الفصل أو الاسم الكامل أو النص الموقَّع.';
-	@override String get trop => 'أُنشئت وثائق كثيرة خلال هذه الساعة. أعد المحاولة لاحقًا.';
-	@override String get panne => 'تعذّر إنشاء الوثيقة. أعد المحاولة.';
+	@override String get introuvable => 'بعض البيانات ناقصة: الفصل أو الاسم الكامل أو النص الموقَّع.';
+	@override String get trop => 'أُصدرت وثائق كثيرة خلال هذه الساعة. أعد المحاولة لاحقًا.';
+	@override String get panne => 'تعذّر إصدار الوثيقة. أعد المحاولة.';
 }
 
 // Path: documentsAttestes.papier
@@ -18747,33 +18747,33 @@ class _Traductions$documentsAttestes$papier$ar extends Traductions$documentsAtte
 
 	// Translations
 	@override String get atteste => 'تشهد أكاديمية الرواية بأن';
-	@override String inscrit({required Object matricule, required Object date}) => 'رقم التسجيل ⁨${matricule}⁩، مسجَّل في الأكاديمية منذ ⁨${date}⁩ ويتابع فصلًا عبر الإنترنت.';
-	@override String inscrite({required Object matricule, required Object date}) => 'رقم التسجيل ⁨${matricule}⁩، مسجَّلة في الأكاديمية منذ ⁨${date}⁩ وتتابع فصلًا عبر الإنترنت.';
+	@override String inscrit({required Object matricule, required Object date}) => 'صاحب رقم التسجيل ⁨${matricule}⁩، مقيّد لديها منذ ⁨${date}⁩، ومنتظم في الدراسة عن بُعد في أحد فصولها.';
+	@override String inscrite({required Object matricule, required Object date}) => 'صاحبة رقم التسجيل ⁨${matricule}⁩، مقيّدة لديها منذ ⁨${date}⁩، ومنتظمة في الدراسة عن بُعد في أحد فصولها.';
 	@override String get classe => 'الفصل';
-	@override String get depuis => 'في هذا الفصل منذ';
-	@override String get rythme => 'الوتيرة';
+	@override String get depuis => 'تاريخ الالتحاق بالفصل';
+	@override String get rythme => 'عدد الحصص';
 	@override String seances({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا حصص',
-		one: 'حصة واحدة من ⁨${minutes}⁩ دقيقة في الأسبوع',
-		two: 'حصتان من ⁨${minutes}⁩ دقيقة في الأسبوع',
-		few: '⁨${n}⁩ حصص من ⁨${minutes}⁩ دقيقة في الأسبوع',
-		many: '⁨${n}⁩ حصة من ⁨${minutes}⁩ دقيقة في الأسبوع',
-		other: '⁨${n}⁩ حصة من ⁨${minutes}⁩ دقيقة في الأسبوع',
+		one: 'حصة واحدة في الأسبوع، مدتها ⁨${minutes}⁩ دقيقة',
+		two: 'حصتان في الأسبوع، مدة كل منهما ⁨${minutes}⁩ دقيقة',
+		few: '⁨${n}⁩ حصص في الأسبوع، مدة كل منها ⁨${minutes}⁩ دقيقة',
+		many: '⁨${n}⁩ حصة في الأسبوع، مدة كل منها ⁨${minutes}⁩ دقيقة',
+		other: '⁨${n}⁩ حصة في الأسبوع، مدة كل منها ⁨${minutes}⁩ دقيقة',
 	);
 	@override String get valable => 'صالحة حتى';
-	@override String get mention => 'أكاديمية الرواية أكاديمية خاصة تعلّم عبر الإنترنت. هذه الشهادة ليست مؤهلًا دراسيًا ولا تعطي حقًا في أي تأشيرة.';
-	@override String fait({required Object date}) => 'حُرّرت في ⁨${date}⁩';
+	@override String get mention => 'أكاديمية الرواية أكاديمية خاصة للتعليم عن بُعد. ولا تُعدّ هذه الشهادة مؤهلًا دراسيًّا، ولا يترتّب عليها حقّ في أي تأشيرة.';
+	@override String fait({required Object date}) => 'حُرّرت بتاريخ ⁨${date}⁩';
 	@override String get signature => 'إدارة أكاديمية الرواية';
 	@override String exemplaire({required Object version}) => 'نسخة من الإصدار الموقَّع (⁨${version}⁩)';
-	@override String signeNom({required Object date, required Object heure, required Object nom}) => 'وُقّع عبر الإنترنت في ⁨${date}⁩ الساعة ⁨${heure}⁩ (التوقيت العالمي). الاسم الذي كتبه الشخص: ⁨${nom}⁩.';
-	@override String signeAccord({required Object date, required Object heure, required Object nom}) => 'قُبل عبر الإنترنت في ⁨${date}⁩ الساعة ⁨${heure}⁩ (التوقيت العالمي) من ⁨${nom}⁩.';
+	@override String signeNom({required Object date, required Object heure, required Object nom}) => 'وُقّع إلكترونيًّا بتاريخ ⁨${date}⁩ الساعة ⁨${heure}⁩ بالتوقيت العالمي. الاسم كما كتبه الموقِّع: ⁨${nom}⁩.';
+	@override String signeAccord({required Object nom, required Object date, required Object heure}) => 'قَبِله ⁨${nom}⁩ إلكترونيًّا بتاريخ ⁨${date}⁩ الساعة ⁨${heure}⁩ بالتوقيت العالمي.';
 	@override String matricule({required Object matricule}) => 'رقم التسجيل ⁨${matricule}⁩';
-	@override String empreinte({required Object empreinte}) => 'بصمة النص (SHA-256): ⁨${empreinte}⁩';
-	@override String get verifier => 'تحقّق من هذه الوثيقة';
-	@override String get scanner => 'امسح الرمز، أو اكتبه في';
+	@override String empreinte({required Object empreinte}) => 'البصمة الرقمية للنص (SHA-256): ⁨${empreinte}⁩';
+	@override String get verifier => 'للتحقّق من هذه الوثيقة';
+	@override String get scanner => 'امسح الرمز، أو أدخله في';
 	@override String numero({required Object code}) => 'رقم ⁨${code}⁩';
-	@override String get delivreLe => 'صدرت في';
-	@override String get signeLe => 'وُقّعت في';
+	@override String get delivreLe => 'تاريخ الإصدار';
+	@override String get signeLe => 'تاريخ التوقيع';
 	@override String get personne => 'الموقِّع';
 }
 
@@ -18787,27 +18787,27 @@ class _Traductions$documentsAttestes$contrat$ar extends Traductions$documentsAtt
 	@override String get academie => 'الأكاديمية';
 	@override String get enseignant => 'المعلّم';
 	@override String get enseignante => 'المعلّمة';
-	@override String get famille => 'الأسرة';
+	@override String get famille => 'ولي الأمر';
 	@override String representee({required Object nom, required Object fonction}) => 'يمثّلها ⁨${nom}⁩، ⁨${fonction}⁩';
-	@override String get siege => 'المقر';
+	@override String get siege => 'المقرّ المسجّل';
 	@override String get residence => 'بلد الإقامة';
 	@override String get naissance => 'تاريخ الميلاد';
 	@override String get nationalite => 'الجنسية';
 	@override String get adresse => 'العنوان';
-	@override String get pieceFin => 'جواز السفر، آخر أحرفه';
+	@override String get pieceFin => 'آخر خانات جواز السفر';
 	@override String get eleves => 'الطلاب المسجّلون';
 	@override String get etat => 'الحالة';
 	@override String get enCours => 'سارٍ';
-	@override String get remplace => 'حلّ محلّه غيره';
+	@override String get remplace => 'حلّ محلّه إصدار أحدث';
 	@override String get fini => 'منتهٍ';
 	@override String get paie => 'المكافأة';
-	@override String get prix => 'الأسعار';
-	@override String get capacite => 'أقصى عدد للطلاب';
-	@override String get duree => 'الحصة الواحدة';
+	@override String get prix => 'الرسوم';
+	@override String get capacite => 'الحد الأعلى للطلاب';
+	@override String get duree => 'مدة الحصة';
 	@override String get part => 'النسبة من السعر المعلن';
-	@override String get taux => 'لكل طالب في الساعة';
+	@override String get taux => 'عن الطالب في الساعة';
 	@override String get semaine => 'الحصص في الأسبوع';
-	@override String get mois => 'في الشهر';
+	@override String get mois => 'الرسوم الشهرية';
 	@override String get enfants => 'الأطفال (من 6 إلى 17 سنة)';
 	@override String get adultes => 'الكبار (18 سنة فأكثر)';
 	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
@@ -18818,10 +18818,10 @@ class _Traductions$documentsAttestes$contrat$ar extends Traductions$documentsAtt
 		many: '⁨${n}⁩ دقيقة',
 		other: '⁨${n}⁩ دقيقة',
 	);
-	@override String paieNote({required Object part, required Object jour}) => 'يُحسب الطالب الغائب بنسبة ⁨${part}⁩ إذا كان شهره مدفوعًا. ويُحوَّل المبلغ في موعد أقصاه اليوم ⁨${jour}⁩ من الشهر التالي. الأرقام هي أرقام يوم التوقيع.';
-	@override String prixNote({required Object deux, required Object trois}) => 'في الأسرة الواحدة: خصم ⁨${deux}⁩ للمسجّل الثاني، و⁨${trois}⁩ لكل مسجّل بعده. الأسعار هي أسعار يوم التوقيع.';
+	@override String paieNote({required Object part, required Object jour}) => 'يُحتسب عن الطالب الغائب ⁨${part}⁩ من نصيب المعلم إذا كان شهره مدفوعًا. وتُصرف المكافأة في موعد أقصاه اليوم ⁨${jour}⁩ من الشهر التالي. والمبالغ هي المعمول بها يوم التوقيع.';
+	@override String prixNote({required Object deux, required Object trois}) => 'تخفيض الأسرة الواحدة: ⁨${deux}⁩ للمسجَّل الثاني، و⁨${trois}⁩ لكل مسجَّل بعده. والرسوم هي المعمول بها يوم التوقيع.';
 	@override String get pourAcademie => 'عن الأكاديمية';
-	@override String signeLe({required Object date, required Object heure}) => 'وُقّع عبر الإنترنت في ⁨${date}⁩ الساعة ⁨${heure}⁩ (التوقيت العالمي)';
+	@override String signeLe({required Object date, required Object heure}) => 'وُقّع إلكترونيًّا بتاريخ ⁨${date}⁩ الساعة ⁨${heure}⁩ بالتوقيت العالمي';
 }
 
 // Path: documentsAttestes.demarches
@@ -18836,7 +18836,7 @@ class _Traductions$documentsAttestes$demarches$ar extends Traductions$documentsA
 	@override late final _Traductions$documentsAttestes$demarches$versements$ar versements = _Traductions$documentsAttestes$demarches$versements$ar._(_root);
 	@override String nombreEtPeriode({required Object n, required Object debut, required Object fin}) => '⁨${n}⁩، من ⁨${debut}⁩ إلى ⁨${fin}⁩';
 	@override String get mois => 'الشهر';
-	@override String get seances => 'الحصص المقدَّمة';
+	@override String get seances => 'عدد الحصص';
 	@override String get heures => 'الساعات (س:د)';
 	@override String get total => 'المجموع';
 }
@@ -28033,7 +28033,7 @@ class _Traductions$contrats$papiers$champs$ar extends Traductions$contrats$papie
 	@override String get naissance => 'تاريخ ميلادي';
 	@override String get nationalite => 'جنسيتي';
 	@override String get adresse => 'عنواني';
-	@override String get pieceFin => 'آخر رقم جواز سفري';
+	@override String get pieceFin => 'آخر خانات رقم جواز سفري';
 }
 
 // Path: contrats.direction.feuille
@@ -28059,10 +28059,10 @@ class _Traductions$contrats$direction$feuille$ar extends Traductions$contrats$di
 		many: 'مهلة التوقيع ⁨${jours}⁩ يومًا. ولا يفقد أحد بعدها دخوله ولا فصله: ترون القائمة وتقرّرون.',
 		other: 'مهلة التوقيع ⁨${jours}⁩ يوم. ولا يفقد أحد بعدها دخوله ولا فصله: ترون القائمة وتقرّرون.',
 	);
-	@override String get definitif => 'لا رجوع عن هذا الإجراء. ولتصحيح نص، يلزم إصدار جديد.';
+	@override String get definitif => 'لا يمكن التراجع عن هذا الإجراء، وأي تصحيح بعده يتطلّب إصدارًا جديدًا.';
 	@override String get nom => 'اسمكم الكامل بالحروف اللاتينية';
 	@override String get fonction => 'صفتكم';
-	@override String get confirmer => 'التوقيع والعمل به';
+	@override String get confirmer => 'التوقيع وإنفاذ العقد';
 	@override String get erreurNom => 'اكتبوا اسمكم الكامل بالحروف اللاتينية.';
 }
 
@@ -33807,10 +33807,10 @@ class _Traductions$fichePartage$feuille$situations$ar extends Traductions$ficheP
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get enClasse => 'في الفصل';
-	@override String get sansClasse => 'قُبل التسجيل';
-	@override String get enPause => 'متوقف مؤقتًا';
-	@override String get suspendu => 'الوصول موقوف';
+	@override String get enClasse => 'الدراسة جارية';
+	@override String get sansClasse => 'تمّ قبول التسجيل';
+	@override String get enPause => 'توقّف مؤقت';
+	@override String get suspendu => 'الدخول موقوف';
 }
 
 // Path: fichePartage.feuille.precisions
@@ -33820,9 +33820,9 @@ class _Traductions$fichePartage$feuille$precisions$ar extends Traductions$ficheP
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get sansClasse => 'في انتظار مكان في فصل.';
+	@override String get sansClasse => 'بانتظار مقعد في أحد الفصول.';
 	@override String get enPause => 'الحصص متوقفة مؤقتًا.';
-	@override String get suspendu => 'المكان محفوظ.';
+	@override String get suspendu => 'المقعد محفوظ.';
 }
 
 // Path: fichePartage.feuille.horaire
@@ -33832,10 +33832,10 @@ class _Traductions$fichePartage$feuille$horaire$ar extends Traductions$fichePart
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'الموعد';
+	@override String get titre => 'المواعيد';
 	@override String get jour => 'اليوم';
 	@override String get heure => 'الساعة';
-	@override String get aucun => 'يُحدَّد الموعد مع الفصل.';
+	@override String get aucun => 'يُحدَّد الموعد عند الالتحاق بفصل.';
 	@override String fuseau({required Object deVille}) => 'بتوقيت ⁨${deVille}⁩';
 }
 
@@ -33855,7 +33855,7 @@ class _Traductions$fichePartage$feuille$presence$ar extends Traductions$fichePar
 		many: '⁨${suivies}⁩ حصة من ⁨${total}⁩',
 		other: '⁨${suivies}⁩ حصة من ⁨${total}⁩',
 	);
-	@override String get aucune => 'لا حصص حتى الآن.';
+	@override String get aucune => 'لا توجد حصص حتى الآن.';
 	@override String get seance => 'الحصة';
 	@override String get etat => 'الحضور';
 	@override String get presentMasculin => 'حاضر';
@@ -33877,7 +33877,7 @@ class _Traductions$fichePartage$feuille$paiement$ar extends Traductions$fichePar
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'دفعة الشهر';
+	@override String get titre => 'رسوم الشهر';
 	@override String get regle => 'مدفوعة';
 	@override String get aRegler => 'مستحقة';
 	@override String get enRetard => 'متأخرة';
@@ -33922,13 +33922,13 @@ class _Traductions$documentsAttestes$demarches$collaboration$ar extends Traducti
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'شهادة تعاون مستقل';
-	@override String phrase({required Object date}) => 'يتعاون معها بصفته معلّمًا مستقلًا يقدّم خدماته منذ ⁨${date}⁩.';
-	@override String phraseFeminin({required Object date}) => 'تتعاون معها بصفتها معلّمة مستقلة تقدّم خدماتها منذ ⁨${date}⁩.';
-	@override String get mission => 'مجال العمل: تعليم القرآن مباشرة عبر الإنترنت لطلاب الأكاديمية.';
+	@override String get titre => 'شهادة تعاون بصفة مستقلة';
+	@override String phrase({required Object date}) => 'يقدّم لها خدمات التعليم بصفة مستقلة منذ ⁨${date}⁩.';
+	@override String phraseFeminin({required Object date}) => 'تقدّم لها خدمات التعليم بصفة مستقلة منذ ⁨${date}⁩.';
+	@override String get mission => 'طبيعة العمل: تعليم القرآن الكريم مباشرةً عن بُعد لطلاب الأكاديمية.';
 	@override String get contrat => 'تاريخ توقيع العقد';
-	@override String get classes => 'الفصول المسندة إلى اليوم';
-	@override String get mention => 'يعمل هذا الشخص بصفة مستقلة. وهذه الوثيقة ليست عقد عمل، ولا تَعِد بدخل ولا بعدد من الحصص، ولا تعطي حقًّا في تأشيرة أو إقامة: القرار للجهات الرسمية وحدها.';
+	@override String get classes => 'عدد الفصول المسندة حتى تاريخه';
+	@override String get mention => 'يعمل صاحب هذه الشهادة بصفة مستقلة. ولا تُعدّ الشهادة عقد عمل، ولا ضمانًا لدخل أو لعدد من الحصص، ولا يترتّب عليها حقّ في تأشيرة أو إقامة، فالقرار في ذلك للجهات الرسمية وحدها.';
 }
 
 // Path: documentsAttestes.demarches.activite
@@ -33938,10 +33938,10 @@ class _Traductions$documentsAttestes$demarches$activite$ar extends Traductions$d
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'كشف النشاط';
-	@override String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'الحصص التي قدّمها ⁨${nom}⁩، رقم التسجيل ⁨${matricule}⁩، بصفة مستقلة، من ⁨${debut}⁩ إلى ⁨${fin}⁩.';
-	@override String get source => 'القاعة هي التي تقيس الدقائق، ولا يصرّح بها أحد يدويًّا.';
-	@override String get mention => 'يبيّن هذا الكشف نشاطًا لا دخلًا، ولا يذكر شيئًا عن أنشطة الشخص الأخرى.';
+	@override String get titre => 'كشف الحصص';
+	@override String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'الحصص التي قدّمها ⁨${nom}⁩، رقم التسجيل ⁨${matricule}⁩، بصفة مستقلة، في المدة من ⁨${debut}⁩ إلى ⁨${fin}⁩.';
+	@override String get source => 'تُسجَّل الدقائق آليًّا في قاعة الدرس، ولا تُدخَل يدويًّا.';
+	@override String get mention => 'يبيّن هذا الكشف النشاط لا الدخل، ولا يشمل ما قد يزاوله صاحبه من أعمال أخرى.';
 }
 
 // Path: documentsAttestes.demarches.versements
@@ -33952,16 +33952,16 @@ class _Traductions$documentsAttestes$demarches$versements$ar extends Traductions
 
 	// Translations
 	@override String get titre => 'كشف التحويلات';
-	@override String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'المبالغ التي أرسلتها أكاديمية الرواية إلى ⁨${nom}⁩، رقم التسجيل ⁨${matricule}⁩، بصفة مستقلة، من ⁨${debut}⁩ إلى ⁨${fin}⁩.';
+	@override String phrase({required Object nom, required Object matricule, required Object debut, required Object fin}) => 'المبالغ التي حوّلتها أكاديمية الرواية إلى ⁨${nom}⁩، رقم التسجيل ⁨${matricule}⁩، بصفة مستقلة، في المدة من ⁨${debut}⁩ إلى ⁨${fin}⁩.';
 	@override String get verseLe => 'تاريخ التحويل';
 	@override String get pour => 'عن شهر';
-	@override String get moyen => 'الوسيلة';
-	@override String get reference => 'المرجع';
+	@override String get moyen => 'وسيلة التحويل';
+	@override String get reference => 'رقم المرجع';
 	@override String get montant => 'المبلغ';
 	@override String get virement => 'تحويل مصرفي';
-	@override String get mobile => 'دفع بالهاتف';
+	@override String get mobile => 'محفظة إلكترونية';
 	@override String get autre => 'وسيلة أخرى';
-	@override String get mention => 'هذا الكشف ليس قسيمة راتب. يعمل الشخص بصفة مستقلة، وهو المسؤول عن ضرائبه واشتراكاته. ويبيّن ما أرسلته الأكاديمية، لا ما تسلّمه المصرف.';
+	@override String get mention => 'لا يُعدّ هذا الكشف قسيمة راتب، فصاحبه يعمل بصفة مستقلة ويتولّى بنفسه ضرائبه واشتراكاته. ويبيّن الكشف ما أرسلته الأكاديمية، لا ما وصل إلى المصرف.';
 }
 
 // Path: classe.entree.demo.roles

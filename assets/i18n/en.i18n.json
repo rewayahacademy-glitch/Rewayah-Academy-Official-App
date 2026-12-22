@@ -1420,30 +1420,30 @@
     "titre": "My contract",
     "ligne": {
       "detail": "Your agreements with the academy, to read and print",
-      "aSigner": "To sign before {date}",
-      "aSignerSansDate": "To read and sign",
+      "aSigner": "Sign before {date}",
+      "aSignerSansDate": "Ready to read and sign",
       "signe": "Signed on {date}"
     },
     "attente": {
-      "titre": "Your contract is waiting for you",
-      "phrase": "Read it at your own pace, then sign it before {date}. Until then, nothing changes for you.",
-      "phraseSansDate": "Read it at your own pace, then sign it. Until then, nothing changes for you.",
+      "titre": "Your contract is ready to sign",
+      "phrase": "Take your time to read it, then sign it before {date}. Nothing changes for you in the meantime.",
+      "phraseSansDate": "Take your time to read it, then sign it. Nothing changes for you in the meantime.",
       "action": "Read and sign"
     },
-    "langue": "Reading language",
-    "points": "The main points",
-    "texte": "The full text",
+    "langue": "Read in",
+    "points": "Key points",
+    "texte": "Full text",
     "version": "Version {version}",
-    "versionOuverte": "Version {version} · Text opened",
+    "versionOuverte": "Version {version} · Opened",
     "pieces": {
       "contrat": "The contract",
-      "conduite": "Annex 1: the code of conduct",
-      "cadre": "Annex 2: the religious and teaching framework",
-      "remuneration": "Annex 3: the pay conditions",
-      "information": "Annex 4: visits, measures and recording"
+      "conduite": "Annex 1: Code of Conduct",
+      "cadre": "Annex 2: Religious and Teaching Framework",
+      "remuneration": "Annex 3: Fees and Payment",
+      "information": "Annex 4: Visits, Monitoring and Recording"
     },
     "parties": {
-      "titre": "The two parties",
+      "titre": "Who this contract is between",
       "academie": "The academy",
       "academieSigne": "Signed by {nom}, {fonction}, on {date}",
       "societe": "Rewayah Academy Ltd, company no. 16624644, England and Wales",
@@ -1459,39 +1459,39 @@
     },
     "nom": {
       "titre": "Your name in Latin letters",
-      "manque": "The contract must carry your name as it is written on your passport. Give it so that you can sign.",
-      "manqueFamille": "The contract must carry your name. Add it to your personal information so that you can sign.",
-      "donner": "Give my name",
+      "manque": "Your contract must show your name exactly as it appears in your passport. Add it so that you can sign.",
+      "manqueFamille": "Your contract must show your name. Add it to your personal details so that you can sign.",
+      "donner": "Add my name",
       "corriger": "Correct my name"
     },
     "signature": {
       "titre": "Sign",
-      "lu": "I have read the contract and its annexes, and I accept them.",
-      "luFamille": "I have read the contract, and I accept it.",
-      "religion": "I agree that the academy processes the fact that I teach the Qur'an, which may reveal my religion, to manage my contract and my classes.",
-      "religionFamille": "I agree that the academy processes the fact that we take Qur'an lessons, which may reveal our religion, to give these lessons.",
+      "lu": "I have read and accept the contract and its annexes.",
+      "luFamille": "I have read and accept the contract.",
+      "religion": "I consent to the academy using the fact that I teach the Quran, which may reveal my religion, to manage my contract and my classes.",
+      "religionFamille": "I consent to the academy using the fact that we take Quran lessons, which may reveal our religion, to provide those lessons.",
       "debut(plural, param=jours)": {
-        "one": "You have {jours} day after your first payment to change your mind. Do you want lessons to start without waiting?",
-        "other": "You have {jours} days after your first payment to change your mind. Do you want lessons to start without waiting?"
+        "one": "You have {jours} day from your first payment to change your mind. Would you like lessons to start before then?",
+        "other": "You have {jours} days from your first payment to change your mind. Would you like lessons to start before then?"
       },
-      "debutDetail": "If you change your mind later, the sessions already attended remain payable.",
-      "debutOui": "Yes, without waiting",
-      "debutNon": "No, I will wait until this period ends",
+      "debutDetail": "If you change your mind after lessons have started, you still pay for the sessions already attended.",
+      "debutOui": "Yes, start straight away",
+      "debutNon": "No, wait until this period ends",
       "champ": "Your full name",
-      "champExplication": "Write it as in the contract: {nom}.",
+      "champExplication": "Type it as it appears in the contract: {nom}.",
       "signer": "Sign the contract"
     },
     "manque": {
       "ouvrir": "Open “{piece}” first, then tick this box.",
       "cocher": "Tick this box to sign.",
-      "debut": "Choose an answer to sign.",
-      "nom": "Write your full name to sign.",
-      "nomDifferent": "This is not the name in the contract. Write: {nom}."
+      "debut": "Choose an answer before signing.",
+      "nom": "Type your full name to sign.",
+      "nomDifferent": "This does not match the name in the contract. Type: {nom}."
     },
     "echec": {
-      "texteChange": "The text changed while you were reading. Read it again, then sign.",
+      "texteChange": "The text changed while you were reading it. Please read it again before signing.",
       "acces": "This contract cannot be signed from this account.",
-      "panne": "Your signature is not confirmed. Try again in a moment: a contract is never signed twice."
+      "panne": "We could not confirm your signature. Try again in a moment. A contract is never signed twice."
     },
     "fait": "Contract signed.",
     "signe": {
@@ -1509,48 +1509,48 @@
     "rien": "When the academy asks you to sign a contract, it will be here.",
     "erreur": "Your contract could not be read. Try again in a moment.",
     "identite": {
-      "ligne": "My information for papers",
-      "ligneDetail": "Your name in Latin letters, and what you choose to add",
-      "intro": "Only the name is needed. The rest is optional and is printed only on the papers where you choose it. Only you read it, and you can erase it whenever you want.",
+      "ligne": "My details for documents",
+      "ligneDetail": "Your name in Latin letters, and any details you choose to add",
+      "intro": "Only your name is required. Everything else is optional and appears only on the documents you choose. No one else can see it, and you can delete it at any time.",
       "nom": "Full name in Latin letters",
-      "commePasseport": "As on your passport",
+      "commePasseport": "As shown in your passport",
       "naissance": "Date of birth (optional)",
       "nationalite": "Nationality (optional)",
       "choisirPays": "Choose a country",
       "adresse": "Address (optional)",
-      "pieceFin": "End of passport number (optional)",
-      "pieceFinAide": "Four characters at most, never the whole number",
-      "effacerNaissance": "Erase the date of birth",
-      "effacerNationalite": "Erase the nationality",
+      "pieceFin": "Last characters of passport number (optional)",
+      "pieceFinAide": "Up to four characters, never the full number",
+      "effacerNaissance": "Delete the date of birth",
+      "effacerNationalite": "Delete the nationality",
       "enregistrer": "Save",
-      "fait": "Your information is saved.",
-      "erreurNom": "Write your full name in Latin letters.",
-      "erreurAdresse": "Write an address of 5 to 200 characters.",
-      "erreurPiece": "Write 2 to 4 letters or digits.",
-      "erreurLecture": "Your information could not be read. Try again in a moment.",
-      "erreur": "The save is not confirmed. Try again in a moment."
+      "fait": "Your details have been saved.",
+      "erreurNom": "Enter your full name in Latin letters.",
+      "erreurAdresse": "Enter an address of 5 to 200 characters.",
+      "erreurPiece": "Enter 2 to 4 letters or digits.",
+      "erreurLecture": "We could not load your details. Try again in a moment.",
+      "erreur": "We could not confirm that your details were saved. Try again in a moment."
     },
     "papiers": {
-      "section": "Papers for your procedures",
-      "attestation": "Certificate of independent collaboration",
-      "attestationDetail": "For a visa, a bank or housing. Valid for three months.",
-      "activite": "Activity statement",
-      "activiteDetail": "Sessions given and hours held, month by month",
-      "versements": "Payment statement",
-      "versementsDetail": "Dates and amounts sent by the academy",
+      "section": "Documents for official use",
+      "attestation": "Independent contractor confirmation",
+      "attestationDetail": "For a visa, a bank or a landlord. Valid for three months.",
+      "activite": "Statement of sessions",
+      "activiteDetail": "Sessions taught and hours worked, month by month",
+      "versements": "Statement of payments",
+      "versementsDetail": "Dates and amounts of payments from the academy",
       "periode": "Period",
       "troisMois": "The last 3 months",
       "sixMois": "The last 6 months",
       "douzeMois": "The last 12 months",
-      "tout": "From the beginning",
-      "vide": "There is nothing to write on this paper for this period. Choose a longer one.",
-      "ajouter": "Also write on this paper",
+      "tout": "Since the start",
+      "vide": "There is nothing to show for this period. Choose a longer one.",
+      "ajouter": "Also include",
       "champs": {
         "pays": "My country of residence",
         "naissance": "My date of birth",
         "nationalite": "My nationality",
         "adresse": "My address",
-        "pieceFin": "The end of my passport number"
+        "pieceFin": "Last characters of my passport number"
       }
     },
     "notifications": {
@@ -1559,17 +1559,17 @@
     },
     "direction": {
       "titre": "Contracts",
-      "intro": "A contract is ready until the management signs it. Signing puts it in force: each person concerned is told and signs in turn.",
+      "intro": "A contract stays ready until the management signs it. Signing brings it into force: everyone concerned is notified and asked to sign.",
       "enseignant": "Teacher contract",
       "famille": "Family contract",
-      "prete": "Ready. No one is asked to sign it yet.",
+      "prete": "Ready. No one has been asked to sign it yet.",
       "enVigueur": "In force since {date}, signed by {nom}.",
       "signatures(plural, param=n)": {
         "one": "Signatures: {signes} out of {n} person concerned",
         "other": "Signatures: {signes} out of {n} people concerned"
       },
       "lire": "Read the text",
-      "lireIntro": "The figures come from today's settings. Names are written at the time of signing.",
+      "lireIntro": "Figures come from today's settings. Names are filled in when the contract is signed.",
       "signer": "Sign for the academy",
       "feuille": {
         "consequence(plural, param=n)": {
@@ -1580,24 +1580,24 @@
           "one": "The time to sign is {jours} day. After that, no one loses access or a class: you see the list and you decide.",
           "other": "The time to sign is {jours} days. After that, no one loses access or a class: you see the list and you decide."
         },
-        "definitif": "This cannot be undone. To correct a text, a new version will be needed.",
-        "nom": "Your full name, in Latin letters",
+        "definitif": "This cannot be undone. Any later correction will need a new version.",
+        "nom": "Your full name in Latin letters",
         "fonction": "Your role",
-        "confirmer": "Sign and put in force",
-        "erreurNom": "Write your full name, in Latin letters."
+        "confirmer": "Sign and bring into force",
+        "erreurNom": "Enter your full name in Latin letters."
       },
       "fait(plural, param=n)": {
-        "one": "Contract in force. {n} person has been told.",
-        "other": "Contract in force. {n} people have been told."
+        "one": "Contract in force. {n} person has been notified.",
+        "other": "Contract in force. {n} people have been notified."
       },
-      "echec": "The entry into force is not confirmed. Reload the page to see the state of the contract, then try again.",
-      "erreur": "The contracts could not be read. Try again in a moment.",
+      "echec": "We could not confirm that the contract is in force. Reload the page to check its status, then try again.",
+      "erreur": "We could not load the contracts. Try again in a moment.",
       "personnes": "People concerned",
       "pasSigne": "Not signed yet",
       "ancien": "Earlier agreement signed on {date}",
-      "attendre": "Wants to wait until the cancellation period ends before lessons start",
-      "aucune": "No one is concerned for now.",
-      "absent": "No contract has been set up yet."
+      "attendre": "Prefers to wait until the cancellation period ends before starting lessons",
+      "aucune": "This contract does not concern anyone at the moment.",
+      "absent": "No contract has been added yet."
     }
   },
   "accords": {
@@ -23106,8 +23106,8 @@
   },
   "fichePartage": {
     "titre": "Sheet to share",
-    "contenu": "The sheet shows the first name, age, situation, schedule, level, attendance and, on the A4 sheet only, this month's payment in one word. No surname, no contact details, no amount.",
-    "contenuStory": "The story says nothing about payment.",
+    "contenu": "The sheet shows the first name, age, status, timetable, level, attendance and, on the A4 sheet only, whether this month has been paid. It shows no surname, contact details or amounts.",
+    "contenuStory": "The story does not mention payment.",
     "apercu": "Preview of {dePrenom}'s sheet",
     "formats": {
       "a4": "A4 sheet",
@@ -23134,29 +23134,29 @@
     },
     "fait": {
       "impression": "The browser's print window is open.",
-      "enregistrement": "Sheet image saved.",
+      "enregistrement": "The sheet has been saved as an image.",
       "partage": "Story sent.",
-      "pdf": "The PDF of the sheet is ready."
+      "pdf": "The PDF is ready."
     },
     "echec": {
-      "rendu": "The sheet could not be drawn. Reload the page to try again.",
-      "impression": "The browser did not open printing. Save the image, then print it.",
+      "rendu": "We could not display the sheet. Reload the page to try again.",
+      "impression": "The browser did not open the print window. Save the image, then print it.",
       "enregistrement": "The image was not saved. Try again.",
-      "partage": "Sharing did not go through. Save the image, then send it."
+      "partage": "We could not share the image. Save it, then send it."
     },
     "refus": {
-      "partiTitre": "No sheet after leaving",
-      "parti": "{prenom} has left the academy: the sheet is no longer shared.",
-      "masqueTitre": "First name not readable",
-      "masque": "Your rights do not show the first name: no sheet can be made.",
-      "inconnueTitre": "Situation unknown",
-      "inconnue": "This student's situation could not be read. Reload the page.",
+      "partiTitre": "No sheet for former students",
+      "parti": "{prenom} has left the academy, so the sheet can no longer be shared.",
+      "masqueTitre": "First name hidden",
+      "masque": "Your access does not include the first name, so no sheet can be made.",
+      "inconnueTitre": "Status unknown",
+      "inconnue": "We could not load this student's status. Reload the page.",
       "retour": "Back to the file"
     },
     "sansDonnees": "the student's sheet",
     "feuille": {
       "entete": "Student sheet",
-      "situationAu": "Situation on {date}",
+      "situationAu": "Status on {date}",
       "date": "{jour} {mois} {annee}",
       "dateSeance": "{jour} {numero} {mois}",
       "age": "{n} years old",
@@ -23168,14 +23168,14 @@
       },
       "precisions": {
         "sansClasse": "Waiting for a place in a class.",
-        "enPause": "Sessions are on a break.",
-        "suspendu": "Place kept."
+        "enPause": "Sessions are paused.",
+        "suspendu": "Their place is being kept."
       },
       "horaire": {
-        "titre": "Schedule",
+        "titre": "Timetable",
         "jour": "Day",
         "heure": "Time",
-        "aucun": "The schedule comes with the class.",
+        "aucun": "The timetable is set once the student joins a class.",
         "fuseau": "{deVille} time"
       },
       "classe": "Class",
@@ -23187,7 +23187,7 @@
           "one": "{suivies} session attended out of {total}",
           "other": "{suivies} sessions attended out of {total}"
         },
-        "aucune": "No session yet.",
+        "aucune": "No sessions yet.",
         "seance": "Session",
         "etat": "Attendance",
         "presentMasculin": "Present",
@@ -23207,19 +23207,19 @@
         "aRegler": "Due",
         "enRetard": "Overdue"
       },
-      "mot": "A word from the teacher",
+      "mot": "Teacher's comment",
       "billet": {
         "titre": "Rewayah Academy",
-        "phrase": "Scan to find the academy."
+        "phrase": "Scan to visit the academy."
       },
       "mention": "REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644",
-      "par": "By",
+      "par": "Prepared by",
       "direction": "The management",
       "ageTitre": "Age",
       "ageValeur": "{n} years old"
     },
     "ligne": "Student sheet",
-    "ligneDetail": "Schedule, level, attendance, payment: to print, download or send."
+    "ligneDetail": "Timetable, level, attendance and payment, to print, download or send."
   },
   "carteMembre": {
     "ligne": "My documents",
@@ -23229,7 +23229,7 @@
     "titre": "My documents",
     "titrePersonne": "{dePrenom}'s documents",
     "titreRepli": "Membership card",
-    "sansDonnees": "The card could not be loaded",
+    "sansDonnees": "We could not load the card",
     "aucune": {
       "titre": "No card yet",
       "phrase": "A membership card can be created once the enrolment is accepted and the account is active.",
@@ -23243,17 +23243,17 @@
       "direction": "Management"
     },
     "etat": {
-      "creee": "Created on {creee}. Valid until {fin}.",
-      "aRefaire": "The name or role has changed since this card was made. Remake it so that it tells the truth.",
-      "pasCreee": "Your card has not been created yet. Here is a preview.",
-      "pasCreeePersonne": "{dePrenom}'s card has not been created yet. Here is a preview.",
-      "pasCreeeEnfant": "Your card has not been created yet. Your guardian can create it from their account."
+      "creee": "Issued on {creee}. Valid until {fin}.",
+      "aRefaire": "The name or role has changed since this card was issued. Reissue it to bring it up to date.",
+      "pasCreee": "Your card has not been issued yet. Here is a preview.",
+      "pasCreeePersonne": "{dePrenom}'s card has not been issued yet. Here is a preview.",
+      "pasCreeeEnfant": "Your card has not been issued yet. Your guardian can issue it from their account."
     },
     "choix": {
       "langue": "Card language",
       "photo": "Include the photo",
-      "photoDetail": "Without a photo, the academy's door takes its place.",
-      "sansPhoto": "No photo on this profile: the academy's door takes its place."
+      "photoDetail": "Without a photo, the academy's door appears instead.",
+      "sansPhoto": "There is no photo on this profile, so the academy's door appears instead."
     },
     "langues": {
       "fr": "Français",
@@ -23261,22 +23261,22 @@
       "ar": "العربية"
     },
     "actions": {
-      "creer": "Create the card",
+      "creer": "Issue the card",
       "telecharger": "Download",
       "imprimer": "Print",
       "partager": "Share",
       "enregistrer": "Save the image",
-      "refaire": "Remake the card",
+      "refaire": "Reissue the card",
       "annuler": "Cancel the card"
     },
-    "papier": "The PDF is exactly the size of a bank card, front and back. Printing gives an A4 sheet to cut out and fold.",
+    "papier": "The PDF is exactly the size of a bank card, front and back. When printed, it comes out on an A4 sheet to cut and fold.",
     "refaire": {
-      "titre": "Remake the card",
-      "consequence": "The old card will no longer be valid: anyone who scans it will read that it has been replaced."
+      "titre": "Reissue the card",
+      "consequence": "The old card will no longer be valid. Anyone who scans it will see that it has been replaced."
     },
     "annuler": {
       "titre": "Cancel this card?",
-      "consequence": "Anyone who scans it will read that it is cancelled. A cancelled card does not come back; a new one can be created."
+      "consequence": "Anyone who scans it will see that it has been cancelled. A cancelled card cannot be restored, but you can issue a new one."
     },
     "partage": {
       "titre": "The image to share",
@@ -23292,22 +23292,22 @@
       "image": "{dePrenom}'s image to share"
     },
     "fait": {
-      "creee": "Card created.",
+      "creee": "Card issued.",
       "annulee": "Card cancelled.",
       "telechargee": "Card downloaded.",
-      "impression": "The print window is open. Keep the actual size (100%).",
+      "impression": "The print window is open. Print at actual size (100%).",
       "partagee": "Image shared.",
       "enregistree": "Image saved."
     },
     "echec": {
-      "acces": "This card is not yours: it was not created.",
-      "pasMembre": "The card was not created: the enrolment is not accepted, or it has ended.",
-      "tropDeCartes": "Too many cards created within the hour. Try again in an hour.",
-      "panne": "The card is not confirmed. Try again.",
-      "rendu": "The card could not be drawn. Reload the page, then try again.",
-      "impression": "The browser did not open printing. Download the card, then print it.",
+      "acces": "This card is not yours, so it was not issued.",
+      "pasMembre": "The card was not issued: the enrolment has not been accepted, or it has ended.",
+      "tropDeCartes": "Too many cards have been issued in the past hour. Try again in an hour.",
+      "panne": "We could not confirm the card. Try again.",
+      "rendu": "We could not display the card. Reload the page, then try again.",
+      "impression": "The browser did not open the print window. Download the card, then print it.",
       "telechargement": "The card was not downloaded. Try again.",
-      "partage": "Sharing did not go through. Save the image, then send it."
+      "partage": "We could not share the image. Save it, then send it."
     },
     "carte": {
       "roles": {
@@ -23326,7 +23326,7 @@
       },
       "matricule": "Member ID",
       "verifier": "Verify this card",
-      "scanner": "Scan the code, or type it at",
+      "scanner": "Scan the code, or enter it at",
       "depuis": "Member since",
       "jusquAu": "Valid until",
       "mois": "{mois} {annee}",
@@ -23336,9 +23336,9 @@
     "feuille": {
       "titre": "Membership card to cut out",
       "decouper": "Cut along the marks.",
-      "plier": "Fold in the middle, design facing out.",
+      "plier": "Fold in the middle, with the design on the outside.",
       "coller": "Glue the two sides together.",
-      "regle": "This line measures 5 cm. If not, print at 100%."
+      "regle": "This line should measure 5 cm. If it does not, print at 100%."
     }
   },
   "paieExamen": {
@@ -23500,13 +23500,13 @@
     "lien": "Print the list",
     "titre": "Print the list",
     "combien": "People",
-    "toutes": "The whole list ({n})",
+    "toutes": "Entire list ({n})",
     "cochees(plural, param=n)": {
-      "one": "The ticked person",
-      "other": "The {n} ticked people"
+      "one": "The selected person",
+      "other": "The {n} selected people"
     },
     "premieres": "The first {n}",
-    "plafond": "{n} people at most at a time: the list stops there.",
+    "plafond": "The limit is {n} people at a time. The list stops there.",
     "forme": "Format",
     "tableau": "A table",
     "fiches": "One sheet per person",
@@ -23518,7 +23518,7 @@
     "tableur": "Download for a spreadsheet",
     "preparation": "Page {page} of {pages}",
     "page": "Page {page} of {pages}",
-    "journal": "Printing is noted in the log: who, which list, how many people.",
+    "journal": "Every printout is logged: who printed it, which list and how many people.",
     "personnes(plural, param=n)": {
       "one": "{n} person",
       "other": "{n} people"
@@ -23530,7 +23530,7 @@
     },
     "echec": {
       "droit": "You do not have access to this data. Remove the email and the phone, then try again.",
-      "autre": "The list could not be prepared. Try again."
+      "autre": "We could not prepare the list. Try again."
     },
     "col": {
       "rang": "No.",
@@ -23571,26 +23571,26 @@
       }
     },
     "bandeau": {
-      "faitLe": "Made on",
+      "faitLe": "Prepared on",
       "heure": "{date} at {heure}",
-      "faitPar": "By",
+      "faitPar": "Prepared by",
       "liste": "List",
       "resume": "Summary",
       "compte": "{valeur}: {n}"
     },
-    "interne": "Internal academy document with personal data: do not pass it on."
+    "interne": "For the academy's internal use only. This document contains personal data. Do not share it."
   },
   "documentsAttestes": {
     "section": "Other documents",
     "certificat": {
       "titre": "Certificate of enrolment",
       "detail": "{classe}. Valid for three months.",
-      "sansClasse": "Available as soon as the student has a class."
+      "sansClasse": "Available once the student has a class."
     },
     "recu": {
       "titre": "Payment receipt",
-      "detail": "Payment of {date}, {montant}",
-      "phrase": "Rewayah Academy received the payment of {nom}, ID {matricule}, on {date}.",
+      "detail": "Paid on {date}, {montant}",
+      "phrase": "Rewayah Academy received this payment from {nom}, ID {matricule}, on {date}.",
       "mois(plural, param=n)": {
         "one": "{debut}",
         "other": "{n} months from {debut}"
@@ -23598,60 +23598,60 @@
       "frais": "Fees due",
       "reference": "Reference",
       "moyen": "Payment method",
-      "enLigne": "Card, online",
+      "enLigne": "Card (online)",
       "total": "Total paid",
-      "mention": "Amounts as they were paid. This receipt is not an invoice."
+      "mention": "This receipt shows the amounts actually paid. It is not an invoice."
     },
     "engagement": {
       "detail": "Signed on {date}, version {version}",
-      "sansTexte": "Signed on {date}, version {version}. The text of this version is not kept here: no copy to print."
+      "sansTexte": "Signed on {date}, version {version}. The text of this version is not stored here, so it cannot be printed."
     },
     "sortes": {
       "contrat": "Teacher contract",
       "cadre": "Religious and teaching framework",
       "conduite": "Teacher code of conduct",
-      "remuneration": "Pay conditions",
-      "tuteur": "Guardian terms",
-      "controle": "Audio recording and quality visit",
-      "contratComplet": "Contract for teaching services",
-      "contratFamille": "Family contract"
+      "remuneration": "Fees and payment",
+      "tuteur": "Terms for guardians",
+      "controle": "Audio recording and quality visits",
+      "contratComplet": "Teaching services agreement",
+      "contratFamille": "Family enrolment agreement"
     },
     "langue": "Document language",
     "pdf": "Download the PDF",
     "imprimer": "Print",
-    "code": "The document carries a code: anyone can verify it on the academy's website.",
+    "code": "This document carries a code that anyone can check on the academy's website.",
     "fait": {
       "pdf": "The document is ready.",
       "impression": "The print window is open."
     },
     "echec": {
       "acces": "You do not have access to this document.",
-      "introuvable": "Something is missing: the class, the full name or the signed text.",
-      "trop": "Too many documents created this hour. Try again later.",
-      "panne": "The document could not be created. Try again."
+      "introuvable": "Some information is missing: the class, the full name or the signed text.",
+      "trop": "Too many documents have been created in the past hour. Try again later.",
+      "panne": "We could not create the document. Try again."
     },
     "papier": {
-      "atteste": "Rewayah Academy certifies that",
-      "inscrit": "registration number {matricule}, has been enrolled in the academy since {date} and attends an online class.",
-      "inscrite": "registration number {matricule}, has been enrolled in the academy since {date} and attends an online class.",
+      "atteste": "This is to certify that",
+      "inscrit": "registration number {matricule}, has been enrolled at Rewayah Academy since {date} and attends an online class.",
+      "inscrite": "registration number {matricule}, has been enrolled at Rewayah Academy since {date} and attends an online class.",
       "classe": "Class",
-      "depuis": "In this class since",
-      "rythme": "Schedule",
+      "depuis": "Joined this class on",
+      "rythme": "Sessions",
       "seances(plural, param=n)": {
-        "one": "{n} session of {minutes} minutes per week",
-        "other": "{n} sessions of {minutes} minutes per week"
+        "one": "{n} session a week, {minutes} minutes long",
+        "other": "{n} sessions a week, {minutes} minutes each"
       },
       "valable": "Valid until",
-      "mention": "Rewayah Academy is a private academy that teaches online. This certificate is not a diploma and gives no right to any visa.",
+      "mention": "Rewayah Academy is a private online academy. This certificate is not an academic qualification and does not entitle its holder to a visa.",
       "fait": "Issued on {date}",
-      "signature": "The management of Rewayah Academy",
+      "signature": "For and on behalf of Rewayah Academy",
       "exemplaire": "Copy of the signed version ({version})",
-      "signeNom": "Signed online on {date} at {heure} (universal time). Name written by the person: {nom}.",
-      "signeAccord": "Accepted online on {date} at {heure} (universal time) by {nom}.",
+      "signeNom": "Signed online on {date} at {heure} (UTC). Name as typed by the signatory: {nom}.",
+      "signeAccord": "Accepted online by {nom} on {date} at {heure} (UTC).",
       "matricule": "Registration number {matricule}",
-      "empreinte": "Fingerprint of the text (SHA-256): {empreinte}",
+      "empreinte": "Digital fingerprint of the text (SHA-256): {empreinte}",
       "verifier": "Verify this document",
-      "scanner": "Scan the code, or type it on",
+      "scanner": "Scan the code, or enter it at",
       "numero": "No. {code}",
       "delivreLe": "Issued on",
       "signeLe": "Signed on",
@@ -23668,63 +23668,63 @@
       "naissance": "Date of birth",
       "nationalite": "Nationality",
       "adresse": "Address",
-      "pieceFin": "Passport, last characters",
-      "eleves": "Enrolled students",
+      "pieceFin": "Passport (last characters)",
+      "eleves": "Students enrolled",
       "etat": "Status",
       "enCours": "In force",
       "remplace": "Replaced",
       "fini": "Ended",
-      "paie": "The pay",
-      "prix": "The prices",
-      "capacite": "Students at most",
-      "duree": "One session",
-      "part": "Share of the public price",
-      "taux": "Per student, per hour",
+      "paie": "Fees",
+      "prix": "Prices",
+      "capacite": "Maximum students",
+      "duree": "Session length",
+      "part": "Share of the published price",
+      "taux": "Per student per hour",
       "semaine": "Sessions per week",
-      "mois": "Per month",
-      "enfants": "Children (6 to 17)",
-      "adultes": "Adults (18 and over)",
+      "mois": "Monthly price",
+      "enfants": "Children (ages 6 to 17)",
+      "adultes": "Adults (ages 18 and over)",
       "minutes(plural, param=n)": {
         "one": "{n} minute",
         "other": "{n} minutes"
       },
-      "paieNote": "An absent student counts for {part} if their month is paid. Paid no later than day {jour} of the following month. Figures of the day of signing.",
-      "prixNote": "Within one family: {deux} off for the second person enrolled, {trois} for each one after. Prices of the day of signing.",
+      "paieNote": "An absent student counts for {part} if their month has been paid for. Fees are paid by day {jour} of the following month. Figures as at the date of signing.",
+      "prixNote": "Family discounts: {deux} for the second person enrolled and {trois} for each one after that. Prices as at the date of signing.",
       "pourAcademie": "For the academy",
-      "signeLe": "Signed online on {date} at {heure} (universal time)"
+      "signeLe": "Signed online on {date} at {heure} (UTC)"
     },
     "demarches": {
       "collaboration": {
-        "titre": "Certificate of independent collaboration",
-        "phrase": "has been working with it as an independent teacher providing services since {date}.",
-        "phraseFeminin": "has been working with it as an independent teacher providing services since {date}.",
-        "mission": "Their work: teaching the Qur'an online, live, to the academy's students.",
-        "contrat": "Contract signed on",
-        "classes": "Classes entrusted to date",
-        "mention": "This person works independently. This paper is not an employment contract. It promises neither an income nor a number of sessions, and gives no right to a visa or residence permit: only the authorities decide."
+        "titre": "Independent contractor confirmation",
+        "phrase": "has provided teaching services to Rewayah Academy as an independent contractor since {date}.",
+        "phraseFeminin": "has provided teaching services to Rewayah Academy as an independent contractor since {date}.",
+        "mission": "Services provided: teaching the Quran live online to the academy's students.",
+        "contrat": "Agreement signed on",
+        "classes": "Classes assigned to date",
+        "mention": "The person named above is self-employed. This document is not an employment contract and does not guarantee any income or number of sessions. It does not entitle its holder to a visa or residence permit, which only the authorities can grant."
       },
       "activite": {
-        "titre": "Activity statement",
-        "phrase": "Sessions given by {nom}, registration number {matricule}, working independently, from {debut} to {fin}.",
-        "source": "Minutes are measured by the academy's room, never declared by hand.",
-        "mention": "This statement shows activity, not income. It says nothing about the person's other activities."
+        "titre": "Statement of sessions",
+        "phrase": "Sessions taught by {nom}, registration number {matricule}, as an independent contractor, from {debut} to {fin}.",
+        "source": "Minutes are recorded automatically by the academy's online classroom and are never entered by hand.",
+        "mention": "This statement shows activity, not income. It does not cover any other work the person may do."
       },
       "versements": {
-        "titre": "Payment statement",
-        "phrase": "Sums sent by Rewayah Academy to {nom}, registration number {matricule}, working independently, from {debut} to {fin}.",
+        "titre": "Statement of payments",
+        "phrase": "Payments sent by Rewayah Academy to {nom}, registration number {matricule}, as an independent contractor, from {debut} to {fin}.",
         "verseLe": "Paid on",
-        "pour": "For the month of",
-        "moyen": "Means",
+        "pour": "Month covered",
+        "moyen": "Method",
         "reference": "Reference",
         "montant": "Amount",
         "virement": "Bank transfer",
-        "mobile": "Mobile payment",
-        "autre": "Other means",
-        "mention": "This statement is not a payslip. The person works independently and remains responsible for their taxes and contributions. It shows what the academy sent, not what the bank received."
+        "mobile": "Mobile money",
+        "autre": "Other",
+        "mention": "This statement is not a payslip. The person named is self-employed and responsible for their own tax and social security contributions. It shows what the academy sent, not what the bank received."
       },
       "nombreEtPeriode": "{n}, from {debut} to {fin}",
       "mois": "Month",
-      "seances": "Sessions given",
+      "seances": "Sessions taught",
       "heures": "Hours (h:min)",
       "total": "Total"
     }

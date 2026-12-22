@@ -108,6 +108,26 @@ Les mots « Réussi », « Échec », « En progrès », « Maîtrisé » et « 
 
 F1-F4, T1-T6, H0-H6, I1, J0-J6, E1-E3, D0, G0, K-45, CAP-19, les identifiants de lot et les noms de tables ne s'affichent jamais à une famille, à un élève ou à un enseignant.
 
+## Écrire en arabe et en anglais (directeur, 23/12/2026)
+
+« Tu ne dois pas les traduire, tu dois les écrire de base dans la même langue. » On lit les faits, on ferme le français, on
+rédige. Pareil partout : les faits, les chiffres, les délais, le numéro des articles. Propre à chaque langue : la tournure,
+l'ordre, la longueur, la formule d'ouverture.
+
+| Papier | Arabe : on écrit | On n'écrit pas (calque) | Anglais : on écrit | On n'écrit pas (calque) |
+| :--- | :--- | :--- | :--- | :--- |
+| Contrat, ouverture | الحمد لله، والصلاة والسلام على رسول الله، أما بعد: فقد اتفق الطرفان… | يربط هذا العقد بين… | This agreement sets out the terms on which… | This contract binds… |
+| Contrat, voix | troisième personne : « يلتزم المعلم »، « للمعلم أن »، « يستحق » | « أنت » d'un bout à l'autre | « you » et « we » | « the management » à chaque phrase |
+| Adulte | من الكبار، شخص راشد | « بالغ », qui se lit « pubère » | adult | |
+| Délais | في موعد أقصاه، خلال، بشرط أن يُشعر قبل | على أقرب تقدير | by day 5, within 14 days, 14 days in advance | at the latest on the 5 |
+| Attestation | تشهد أكاديمية الرواية بأن … مقيّد لديها منذ | مسجّل … ويتابع فصلًا | This is to certify that … has been enrolled at | certifies that … follows a class |
+| Document créé | صدرت، إصدار البطاقة | أُنشئت، إنشاء البطاقة | issued, reissue | created, remake |
+| Échec | لم نتمكّن من تأكيد…، تعذّر… | « … غير مؤكَّدة » | We could not confirm… | « … is not confirmed » |
+| Code à scanner | رمز QR | الرمز المربّع | QR code | square code |
+
+Un texte déjà **signé** par quelqu'un ne se réécrit pas : une meilleure rédaction est une nouvelle version. Les textes de
+référence, à imiter : `docs/current/CONTRATS-1222/modeles/*.ar.txt` et `*.en.txt` (version 2026-12-23).
+
 ## 6. Avant de pousser un texte
 
 1. Cherche dans `assets/i18n/fr.i18n.json` si une clé existe déjà avec le bon mot : réutilise-la.

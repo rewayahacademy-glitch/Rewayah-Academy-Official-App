@@ -1,31 +1,31 @@
-This notice says what the academy sees, measures and keeps during your sessions, and what your rights are. It is annex 4 of your contract.
+This annex explains what we see, measure and keep during your sessions, and what rights you have. It is annex 4 to your agreement.
 
-1. Why
-We entrust children to adults, online. Visits and measures are used to protect students, to follow the quality of lessons, to count sessions, to understand a breakdown and to protect you if a family complains wrongly. They are used for nothing else. Taking away a class or ending a contract is always decided by a person, never by a machine.
+1. Why we do this
+We entrust children to adults online. Visits and measurements allow us to protect students, check the quality of teaching, count sessions, find the cause of technical faults and protect you against unfounded complaints. We use them for nothing else. A decision to take away a class or end an agreement is always made by a person, never by a machine.
 
-2. Review visits
-A person from the academy, approved by the management, may enter a session without telling you when. They see the shared screen, your video and the students' video, and they hear the sound. They have no microphone, camera or chat, and they record nothing. When a woman is teaching, the visit is made by a woman.
-After the visit, they write to the management what they observed about the lesson. This report is never rewritten. You are not given the person's name, to protect them from pressure.
+2. Monitoring visits
+A member of the academy approved by the management may join a session without telling you when. They can see the shared screen and the video of you and your students, and they can hear the sound. They have no microphone, camera or chat, and they record nothing. Where the teacher is a woman, the visitor will be a woman.
+After the visit, they report to the management on what they observed in the lesson. The report is never altered afterwards. We do not give you the visitor's name, to protect them from pressure.
 
-3. Parents' visits
-A parent may watch their child's session: at most {visites_parent} per session, of {visite_parent_duree} each. They hear the teacher and the students who speak. They cannot speak, write or appear on screen. The room lets you know.
+3. Visits by parents
+A parent may observe their own child's session, for up to {visites_parent} per session of {visite_parent_duree} each. They hear the teacher and any students who speak. They cannot speak, write or appear on screen. The classroom lets you know when they join.
 
 4. What the app measures
-During a session, the app notes when you come in and leave, when the students do, and the quality of your connection: good, weak or lost. For this, it keeps neither sound nor images. These measures are used to count sessions, to work out your pay and to call a substitute if you are not there.
+During a session, the app records when you and your students join and leave, and whether your connection is good, weak or lost. It keeps no sound or images for this purpose. We use these measurements to count sessions, work out your fees and call in cover if you are not there.
 
 5. Recording
-Today, the academy does not record sessions. If it ever does, it will tell you beforehand why, for how long and who may listen. It will record sound only, never images, and the room will show it during the lesson. A recording will be erased after {conservation_son}, unless a report is being looked into. Only the people in charge of quality and protection will be able to listen to it, for a specific reason, and each time will be noted in a log.
+We do not currently record sessions. If we ever do, we will first tell you why, how long recordings will be kept and who may listen to them. We will record sound only, never video, and the classroom will show that recording is in progress. Recordings will be erased after {conservation_son}, unless a report is still being looked into. Only the people responsible for quality and safeguarding will be able to listen to them, for a specific reason, and each time will be logged.
 
-6. Who reads, and for how long
-Visit reports are read by the management and by the person who wrote them. They are kept for 12 months, longer only if a case is open.
-The quality of your connection is read by the management. It is erased after 180 days.
-The times you come in and leave are read by you and by the management. They are kept with your statements, because they prove what is owed to you.
-Nothing is published, or shown to families or to other teachers.
+6. Who sees this information, and for how long
+Visit reports are seen by the management and by the person who wrote them. We keep them for 12 months, or longer only while a case is open.
+Your connection quality is seen by the management and erased after 180 days.
+The times you join and leave are seen by you and by the management. We keep them with your statements, because they show what you are owed.
+We do not publish any of this or show it to families or other teachers.
 
 7. Your rights
-You may ask to read what concerns you, have a wrong fact corrected, answer a report and ask for a decision to be reviewed. Write to the management in the app or to {contact}: it answers within one month. The names of students and of the visitor are hidden.
-You may object to a visit or to a recording. The management looks into your request and answers in writing. As these measures protect children, it may keep them; it then cannot entrust a class to you.
-You may also complain to the data protection authority in your country or, in the United Kingdom, to the ICO.
+You may ask to see what we hold about you, have a factual error corrected, reply to a report and ask for a decision to be reviewed. Write to the management in the app or at {contact}, and you will have a reply within one month. We hide the names of students and of the visitor.
+You may object to a visit or to a recording. The management will consider your request and reply in writing. Because these measures protect children, it may decide to keep them, in which case we cannot give you a class.
+You may also complain to the data protection authority in your country or, in the UK, to the ICO.
 
-8. The legal basis
-The academy relies on its legitimate interest: protecting children and following the quality of lessons (article 6(1)(f) of the UK GDPR). It does not ask for your "consent" to visits, because you could not freely refuse it. It informs you of them before you sign.
+8. Legal basis
+We rely on our legitimate interests in protecting children and checking the quality of teaching (Article 6(1)(f) of the UK GDPR). We do not ask you to "consent" to visits, because you would not be free to refuse them. Instead, we tell you about them before you sign.
