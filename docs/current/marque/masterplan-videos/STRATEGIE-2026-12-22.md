@@ -17,19 +17,9 @@
 
 ## 0. Ce qui est faux, bloqué ou non prouvé
 
-- **Rien n'est publié** : l'accord porte sur la production, pas sur la publication.
-- **L'agent n'entend pas les voix.** Elles sont contrôlées par transcription automatique et par mesures. Seule l'oreille du
-  directeur prouve qu'une phrase est bien dite.
-- **Le site public et l'application se contredisent**, et cela bloque la publication des vidéos 9, 11 et 52 :
-  - le site écrit « Rien n'est facturé avant l'ouverture de la classe » ; l'application (lot VT-PAIEMENT, installé en
-    production, lu le 22/12) propose « Payer le premier mois » dès la demande envoyée, rendu en entier si aucune classe ne
-    commence. C'est la décision du directeur du 01/12 (`GESTION-CLASSES/VT-STOCK.md`). Les vidéos suivent l'application ;
-  - le site écrit « Une classe ouvre dès trois inscrits » ; le réglage `groupe.minimum_lancement` vaut 4 en production (lu
-    le 22/12). Aucune vidéo ne donne ce nombre.
-  - **À faire avant de publier 9, 11 et 52** : corriger ces phrases du site (autre lot, `site-public/`, cinq langues, conditions
-    comprises).
-- **Deux points religieux attendent l'avis du directeur** : les voyelles ajoutées à la phrase d'al-Boukhari (vidéo 1), et
-  l'application du hadith Muslim 1893 à la Fatiha apprise à son enfant (vidéo 7).
+**Section remplacée le 22/12 après-midi : l'état à jour est dans `PASSATION-2026-12-22.md` §00.** En deux lignes : le directeur a
+gardé les 78 premières vidéos et a demandé de publier tout de suite, deux par jour, sur TikTok et Facebook ; les phrases du site sur le
+paiement sont corrigées sur la branche, mais pas en ligne, et les vidéos 9, 11, 52, 96 et 108 attendent cette mise en ligne.
 
 ## 1. Le jugement sur les 11 vidéos du 21/12 (mesuré)
 

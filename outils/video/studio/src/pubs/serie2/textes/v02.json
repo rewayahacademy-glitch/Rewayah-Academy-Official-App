@@ -76,12 +76,14 @@
    "g": {
     "ar": "قَلْب",
     "t": "cœur",
-    "q": "b3:cœur"
+    "q": "b3:cœur",
+    "i": "heart"
    },
    "d": {
     "ar": "كَلْب",
     "t": "chien",
-    "q": "b3:chien"
+    "q": "b3:chien",
+    "i": "dog"
    }
   },
   {
@@ -111,5 +113,6 @@
   }
  ],
  "famille": "valeur",
- "legende": "Cœur ou chien ? En arabe, une seule lettre les sépare, et vous la dites dans chaque Fatiha. Enregistrez pour comparer.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelarabe #apprendrelecoran #rappelislam #musulman"
+ "legende": "Cœur ou chien ? En arabe, une seule lettre les sépare, et vous la dites dans chaque Fatiha. Enregistrez pour comparer.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelarabe #apprendrelecoran #rappelislam #musulman",
+ "serie": "Une lettre, deux mondes · 1"
 }

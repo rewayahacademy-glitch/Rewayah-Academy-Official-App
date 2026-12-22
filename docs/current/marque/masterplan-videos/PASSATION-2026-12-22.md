@@ -3,35 +3,57 @@
 La session qui a produit les 11 vidéos s'arrête ici. Tout ce qu'il faut pour continuer est dans ce fichier, dans le dépôt
 et dans le dépôt Hugging Face **privé** `rewayah/voix-rewayah`. Ne rien redemander au directeur qui soit écrit ici.
 
-## 00. État au 22/12/2026, après-midi (lire avant tout le reste)
+## 00. État au 22/12/2026, soir (lire avant tout le reste)
 
-**78 vidéos sont faites** (44 utiles, 34 d'inscription), dans les deux styles approuvés. **Aucune n'est publiée** : l'accord porte sur la
-production. La suite dépend du directeur : il regarde, il choisit, on publie.
+**Le directeur a gardé les 78 premières vidéos (« Les vidéos, elles sont confirmées ») et a demandé trois choses : publier dès maintenant,
+deux par jour, sur TikTok et Facebook ; exploiter à fond Bilal et Khadija (scénarios, humour, sujets osés, une histoire qu'on suit) ; transmettre
+le style à la session des supports.** Son message entier : §00 bis. Où en est chaque chose :
 
-**Première chose à faire en ouvrant une session sur les vidéos** : lire ses choix. Page « Vos vidéos, à valider »,
-https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH (elle remplace la page de stratégie, à la même adresse) ; outil ArtifactData, collection
-`avis`, un document par vidéo (`choix` : `garder` ou `revoir` ; `note`). Ce qui est « à revoir » passe avant toute nouvelle vidéo.
-
-- **Ce que le directeur a dit le 22/12** : voix et ton de la vidéo 6 A et de la vidéo 11 approuvés (« J'aime bien la 6 A et la 11 »),
-  bruits de transition à baisser (fait), puis : « c'est bon tu peux te lancer sur la production de toutes les vidéos. Quand tu auras fini
-  les vidéos actuelles tu élargis, à mon réveil je veux au moins une cinquantaine de vidéos toutes plus pertinentes et percutantes que
-  l'autre. Toujours pense à donner de la valeur et pour les pubs à s'inscrire traite les douleurs, les inquiétudes, les problèmes des
-  prospects potentiels. […] Et surtout quand tout sera mûr tu écris une skill utilisable pour toutes les sessions futures ».
-- **Troisième promotion** (registre de la marque, M-35) : « l'inscription actuelle, il s'agit de la troisième promotion. […] l'inscription
-  pour 2027, c'est pour la troisième. […] il faut attirer les gens. Il faut savoir les convaincre. » Il n'est pas nécessaire de refaire
-  les anciennes.
-- **WhatsApp officiel** (M-34) : +44 20 4620 6465, « ajoute-le où c'est nécessaire » : fin de toutes les vidéos, texte des vidéos
-  d'inscription, page de contact du site (cinq langues, visible seulement après fusion de cette branche).
-- **Les vidéos de référence** (« les deux vieux experts ») sont dans le dépôt Hugging Face privé, `serie-2026-12/videos-reference/` : peins
-  une scène, coupe le son, commence au sommet. Les leçons sont dans la compétence `videos-rewayah`, section 3.
-- **Comment on fabrique** : compétence `.claude/skills/videos-rewayah` ; un fichier de texte par vidéo, `usine.sh` fait le reste.
+- **Publiées ou programmées** : la liste exacte est `outils/video/serie-voix/publication/calendrier.json` (`python calendrier.py` dit la suite).
+  Heures : **9 h et 18 h 30, heure de la Guinée** (directeur : « L'heure doit être le soir en Guinée pour les publications mais tu peux te fier
+  aux données de ces plate-formes »). Une utile le matin, une d'inscription le soir.
+- **La limite** : Metricool gratuit = 20 publications par mois civil, chaque réseau compte pour une. Les 20 de décembre sont prises : dernière
+  vidéo le **27/12 à 9 h**, reprise possible le 1er janvier (20 de plus). **Buffer gratuit suffit pour tout le reste** (10 publications en attente
+  par réseau, à remplir de nouveau quand on veut), mais il refuse l'envoi de fichiers tant que le directeur ne l'a pas **reconnecté** dans les
+  réglages de ses connecteurs. Programmer : compétence `videos-rewayah`, section 10.
+- **31 nouvelles vidéos (79 à 109) et 4 refaites (2, 7, 34, 56)** : sur la page « Vos vidéos, à valider »,
+  https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH, onglet « Nouvelles ». Personnages, séries, suite de l'histoire :
+  `SAISON-1-BILAL-ET-KHADIJA.md`. **Une nouvelle vidéo ne part jamais avant son « Je garde »** (outil ArtifactData, collection `avis`, un document par
+  vidéo ; un choix fait avant le 22/12 14 h UTC ne compte pas pour les refaites). Quand il a gardé : la retirer de `NEUVES`/`ATTEND`
+  (`page-videos/listes.py`), puis la programmer.
+- **Paiement, la vérité** : l'application débite la carte **avec la demande** et rend le mois entier si la classe n'ouvre pas ou si la demande est
+  retirée. Le directeur, lui, a écrit : « on paye mais rien n'est prélevé avant le début des cours ». Les vidéos 9, 11, 52, 96 et 108 disent la
+  vérité de l'application ; **elles attendent que le site en ligne la dise aussi**. Le site est corrigé sur cette branche (cinq langues) ; restent les
+  textes juridiques (conditions, annulation et remboursement), qui demandent une nouvelle version, et « dès trois inscrits » (réglage : 4).
+- **Session des supports** : `claude.ai/code/session_0163Kjrvhgw9vMEQ5SQagJeT`, branche `claude/supports-vivants`, ordre complet dans
+  `docs/current/SUPPORTS-BIBLIOTHEQUE/ORDRE-SUPPORTS-VIVANTS-2026-12-22.md`.
+- **Mots et mots-dièse** : mots français d'abord (les étiquettes anglaises ou de villes amènent des gens qui ne comprennent pas le français), cinq
+  mots-dièse au plus, choisis par sujet dans `publication/legendes.py`.
 - **Où sont les fichiers** : vidéos en pleine qualité dans la page (bouton « Télécharger ») et dans le dépôt Hugging Face privé,
   `serie-2026-12/videos-2026-12-22/` ; voix choisies `serie-2026-12/studio-public/audio/vNN/` (`restaurer.sh` les remet en place).
-- **Bloqué** : les vidéos 9, 11 et 52 parlent du paiement et disent la vérité de l'application (premier mois payé avec la demande, rendu en
-  entier si la classe n'ouvre pas). Le site dit encore « rien n'est facturé avant l'ouverture », conditions comprises
-  (`STRATEGIE-2026-12-22.md` §0). Le corriger avant de les publier.
-- **Non prouvé** : aucune oreille humaine n'a écouté ces voix ; deux points religieux attendent l'avis du directeur (vidéos 1 et 7).
-- **Programmation** : Metricool est relié au compte de l'académie (Facebook, Instagram, TikTok). Rien n'y a été mis.
+- **Non prouvé** : aucune oreille humaine n'a écouté les nouvelles voix ; les paroles religieuses ajoutées (vidéos 94, 96, 98, 106, 107) sont copiées
+  de recueils vérifiés, le directeur les relit avant publication ; aucun chiffre ne dit encore si ces vidéos amènent des inscriptions.
+
+## 00 bis. Le message du directeur du 22/12/2026 (après avoir gardé les 78 vidéos), mot pour mot
+
+> Pour la facturation on garde ce qui est sur les vidéos normalement ça correspond à ce qui est sur le site, qui dit qu'on ne facture que quand on a
+> débuté. Donc on paye mais rien n'est prélevé avant le début des cours... Mais tu peux changer pour être plus claire. Je t'ai laissé plusieurs
+> commentaires sur les champs à modifier. Quand je dis c'est à exporter, ça veut dire que je suis d'accord pour la vidéo, mais il faut pousser le sujet
+> pour avoir plusieurs vidéos qui parlent du sujet, qui ratissent tous les coins et recoins de ce sujet, et ainsi de suite. Je veux aussi qu'on exporte
+> bien les interactions entre les deux personnages. C'est adorable. Donc il faut exploiter bien, il faut écrire des petits scénarios pour donner envie
+> aux gens de les regarder, évoluer ensemble, discuter ensemble, traiter des sujets ensemble. Il faut oser parfois toucher des sujets. C'est pas grave,
+> il faut oser. Donc il faut que le public s'identifie aux deux personnages, qu'on puisse les suivre petit à petit. Oui, et il faut qu'il y ait de
+> l'humour. Parfois tu ajoutes de l'humour, c'est bien. Il faut exploiter cela. Là on a trouvé notre bon filon. Nos deux personnages, les voix sont
+> bien, sont bonnes, ainsi de suite. Donc on l'exploite à fond. Ça ne veut pas dire que tu dois changer les vidéos. Les vidéos, elles sont confirmées.
+> Les rares à modifier sont très peu. Donc ça veut dire qu'on continue. Et surtout, il faut commencer à publier dès maintenant. Perso, je propose 2
+> vidéos par jour, si c'est possible, matin et soir. Tu as quelques outils qui sont connectés. Metricool, c'est pas qui d'autre, c'est Bluff ou Block,
+> j'ai oublié le deuxième outil, qui te permet de publier sur ma page TikTok et Facebook. Tu utilises les quotas gratuits. S'il y a d'autres outils qui
+> sont gratuits, tu les proposes, je les connecte. Tu cherches les mots et les hashtags qui vont attirer les musulmans. Parce que d'abord, il faut
+> attirer les musulmans. Et parmi ces musulmans, il y aura des gens qui veulent lire. Sauf si tu penses que je me trompe. Dans certaines vidéos, je
+> pense 2 ou 3, je t'ai dit de transférer le style à la session qui s'occupe de support. […] D'ailleurs, je viens de me rendre compte, il faut donner
+> tout ça à une nouvelle session, mais cette session nouvelle, une session qui va être […], mais tu la pousses, elle, à lire l'ancienne session
+> qui avait commencé ses supports. La session, elle est là, elle n'est pas archivée, pour ne pas repartir de zéro. J'espère que tu m'as compris. Je ne
+> voudrais pas me répéter.
 
 ## 0. Suite donnée le 22/12/2026 (lire d'abord)
 

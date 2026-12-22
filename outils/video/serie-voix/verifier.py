@@ -8,6 +8,7 @@ import glob, json, os, re, sys, unicodedata
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../studio/src/pubs/serie2/")
 SRC = json.load(open(D + "sources.json")); EXPR = set(re.findall(r"^  (\w+): \{ sourcils", open(D + "../../composants/Ustadh.tsx").read(), re.M))
 GESTES = {"presente", "menton", "haussement", "index", "ouvertes", "coeur", "livre", "salut", "rien"}
+ICONES = set(re.findall(r'"([a-z0-9-]+)":\["M', open(D + "icones.ts", encoding="utf-8").read()))   # les petites illustrations (réglage `i`)
 FIG = {os.path.basename(f)[:-4] for f in glob.glob(D + "../../../public/silhouette/*.svg")}
 TYPES = {"citation", "liste", "duel", "nombre", "lettre", "semaine", "mois", "scene", "classe", "chemin", "mot", "pierres", "telephone", "tete", "chaine", "silence", "part", "route", "nage", "ecranClasse"}
 nu = lambda m: re.sub("[^a-z0-9ﷺ]", "", "".join(c for c in unicodedata.normalize("NFD", m) if not "\u0300" <= c <= "\u036f").lower())
@@ -37,6 +38,7 @@ def verifier(n):
                 if k in ("q", "qFin", "qJeu", "qTombe", "qTimide", "qTitre", "qTexte", "qPart", "qVous", "qt", "lettre"): [rep(y, ou) for y in (x if isinstance(x, list) else [x])]
                 elif k == "qPierres": [rep(y, ou) for y in x]
                 elif k == "f" and x not in FIG: F.append(f"{ou} : figurine {x} inconnue")
+                elif k == "i" and x not in ICONES: F.append(f"{ou} : dessin « {x} » absent de icones.ts")
                 else: fouille(x, ou)
         elif isinstance(o, list): [fouille(x, ou) for x in o]
     pris = {}
