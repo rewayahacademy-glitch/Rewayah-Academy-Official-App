@@ -14,6 +14,7 @@ le style à la session des supports.** Son message entier : §00 bis. Où en est
   aux données de ces plate-formes »). Une utile le matin, une d'inscription le soir.
 - **Les outils** : Metricool a pris les dix premières vidéos (22 au 27/12, ses 20 publications gratuites de décembre). **Buffer** (reconnecté par le directeur
   le 22/12) porte la suite : 10 publications en attente par réseau, qu'on recharge. **YouTube** relié le même jour : une vidéo par vingt-quatre heures au plus.
+  **Vérifié le 22/12 à 18 h 50 : la première (vidéo 36) est en ligne sur les trois réseaux**, avec son texte et sa couverture.
   Au 22/12 : TikTok et Facebook programmés jusqu'au 01/01 à 9 h, YouTube jusqu'au 31/12. **Recharger Buffer tous les quatre ou cinq jours** : compétence
   `videos-rewayah`, section 10. Rien n'est automatique : un rappel ramène la session des vidéos le 30/12 à midi ; si elle n'existe plus, une autre session reprend.
 - **34 nouvelles vidéos (79 à 112) et 4 refaites (2, 7, 34, 56)** : sur la page « Vos vidéos, à valider »,
