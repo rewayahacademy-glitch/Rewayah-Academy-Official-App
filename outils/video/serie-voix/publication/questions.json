@@ -1,0 +1,41 @@
+[
+ {"groupe": "Un parent vous écrit", "questions": [
+  {"q": "Il ne veut pas y aller.", "v": ["v13", "v17"]},
+  {"q": "Encore un écran ?", "v": ["v40"]},
+  {"q": "Il est timide.", "v": ["v41", "v114"]},
+  {"q": "Je ne sais pas lire le Coran. Comment l'aider ?", "v": ["v42", "v69"]},
+  {"q": "Il a déjà arrêté une fois.", "v": ["v43"]},
+  {"q": "C'est toujours le même enseignant ?", "v": ["v44"]},
+  {"q": "Comment je saurai ce qu'il fait ?", "v": ["v45"]},
+  {"q": "Et si l'enseignant ne vient pas ?", "v": ["v46"]},
+  {"q": "Et s'il manque un cours ?", "v": ["v47", "v113"]},
+  {"q": "J'ai trois enfants, d'âges différents.", "v": ["v48"]},
+  {"q": "Il a quinze ans, et il ne sait pas lire.", "v": ["v55", "v82"]},
+  {"q": "Ils sont combien par classe ?", "v": ["v56", "v77", "v114"]},
+  {"q": "On part un mois en vacances.", "v": ["v57"]},
+  {"q": "C'est dans quelle langue ?", "v": ["v58"]},
+  {"q": "Un cours particulier, ce n'est pas mieux ?", "v": ["v60"]},
+  {"q": "Un inconnu avec mon enfant, sur un écran ?", "v": ["v61", "v63"]}
+ ]},
+ {"groupe": "Un adulte vous écrit pour lui-même", "questions": [
+  {"q": "Je suis trop vieux.", "v": ["v01", "v81"]},
+  {"q": "J'ai peur qu'on se moque de moi.", "v": ["v50", "v72"]},
+  {"q": "Je n'ai pas le temps.", "v": ["v49", "v25", "v03"]},
+  {"q": "Je voudrais une enseignante.", "v": ["v51"]},
+  {"q": "Ma mémoire est trop mauvaise.", "v": ["v67", "v22"]},
+  {"q": "Je ne prononcerai jamais bien.", "v": ["v97"]},
+  {"q": "Je voudrais inscrire ma mère.", "v": ["v109", "v85"]},
+  {"q": "J'ai arrêté. Je n'y arrive plus.", "v": ["v24", "v100", "v103"]},
+  {"q": "Je sais déjà lire. Je vise une ijaza.", "v": ["v104", "v105"]}
+ ]},
+ {"groupe": "On vous demande comment ça marche", "questions": [
+  {"q": "Comment on s'inscrit ?", "v": ["v11", "v108"]},
+  {"q": "Et si je paie pour rien ?", "v": ["v52"]},
+  {"q": "Pourquoi faire payer le Coran ?", "v": ["v96"]},
+  {"q": "En ligne, ça marche vraiment ?", "v": ["v09", "v78"]},
+  {"q": "Ailleurs, on me promet trois mois.", "v": ["v59"]},
+  {"q": "Le cours le plus proche est à une heure de route.", "v": ["v53"]},
+  {"q": "Pourquoi chez vous, et pas ailleurs ?", "v": ["v74", "v62"]},
+  {"q": "C'est pour qui, votre académie ?", "v": ["v75"]}
+ ]}
+]

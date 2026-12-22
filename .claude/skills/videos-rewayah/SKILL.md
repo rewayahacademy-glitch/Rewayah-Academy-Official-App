@@ -194,13 +194,19 @@ Une machine n'entend pas comme une personne : le dire au directeur, et lui deman
 
 ## 9. Livrer au directeur
 
-**Une seule page, toujours à la même adresse** : « Vos vidéos, à valider », https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Il y regarde
-chaque vidéo, touche « Je garde » ou « À revoir », écrit une remarque, relit les paroles religieuses, copie le texte à publier et
-télécharge la vidéo.
+**Une seule page, toujours à la même adresse** : « Vos vidéos », https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Trois vues : **le plan** (la date de chaque
+vidéo, jusqu'à la dernière), **les vidéos** (il regarde, touche « Je garde » ou « À revoir », écrit une remarque, relit les paroles religieuses ; texte, mots-dièse
+et titre à copier, fichier dans Drive ou à télécharger) et **répondre** (« quelqu'un vous écrit : Il est timide » → la vidéo à lui envoyer).
 
-- **Ajouter une vidéo** : mettre son nom dans `VAL` ou `INS` (`serie-voix/page-videos/faire.py`), à la place voulue dans l'ordre de
-  publication ; ce qui doit attendre s'écrit dans `AVANT`. Puis `usine.sh page <dossier>`, et publier avec l'outil Artifact à cette adresse
-  (`files` : `apercus/` et `polices/` ; 64 Mo au plus par envoi, donc en deux ou trois fois).
+- **Ajouter une vidéo** : son nom dans `VAL` ou `INS` **et** dans `NEUVES`, `MATINS` ou `SOIRS` (`page-videos/listes.py`), son sujet dans
+  `publication/bibliotheque.json`, son titre dans `titres_youtube.json`, la question à laquelle elle répond dans `questions.json` ; ce qui doit attendre s'écrit dans
+  `AVANT`. Puis `calendrier.py --plan`, `usine.sh page <dossier>`, et publier avec l'outil Artifact à cette adresse (`files` : `apercus/` ; 64 Mo au plus par envoi).
+- **Drive** (directeur, 22/12/2026 : « je peux pas tout télécharger sur mon téléphone […] les organiser […] avec tout le nécessaire ») : dossier « Rewayah · Vidéos
+  courtes » du compte de l'académie, onze sujets, un document « Textes à copier » par sujet, un tableau général. L'outil `create_file` prend une référence
+  `sha256:<empreinte>:<chemin>` ; **7,5 Mo au plus par fichier**. `publication/drive.py` refait les textes et le tableau ; noter chaque numéro de fichier dans
+  `bibliotheque.json`. Envois en nombre : un petit modèle, huit à la fois ; puis vérifier soi-même les tailles.
+- **Après chaque publication** : écrire les adresses dans la collection `publie` de la page (un document par vidéo : `tiktok`, `facebook`, `youtube`). La page les montre
+  aussitôt, avec « Copier le lien pour WhatsApp ».
 - **Lire ses choix** : outil ArtifactData, collection `avis` (un document par vidéo : `choix` vaut `garder` ou `revoir`, `note`). C'est la
   première chose à faire en ouvrant une session sur les vidéos : ce qui est « à revoir » passe avant toute nouvelle vidéo.
 - « Je garde » sur une vidéo = elle peut entrer au calendrier (section 10).
@@ -209,8 +215,10 @@ télécharge la vidéo.
 
 ## 10. Publier (accord du directeur, 22/12/2026)
 
-- **Quand** : 9 h et 18 h 30, heure de la Guinée (10 h et 19 h 30 en France). Le matin une vidéo utile, le soir une vidéo d'inscription ; le feuilleton dans
-  l'ordre, un jour sur deux.
+- **Quand** : 9 h et 18 h 30, heure de la Guinée (10 h et 19 h 30 en France). Le matin une vidéo utile ; le soir, quand les familles sont là, l'histoire de maman un soir
+  sur deux, et une vidéo d'inscription l'autre soir. L'ordre exact : `MATINS` et `SOIRS`.
+- **Les outils gratuits suffisent pour toutes les vidéos, par vagues** : dix d'avance par réseau, à recharger tous les quatre jours. Au 22/12/2026, 116 vidéos vont jusqu'au
+  18 février sur TikTok et Facebook, jusqu'au 16 avril sur YouTube.
 - **Le texte** : l'accroche écrite à la main, puis la fin mise par `publication/legendes.py` (la phrase que les gens cherchent, cinq mots-dièse au plus).
   Des mots français : un mot anglais ou un nom de ville amène un public qui ne nous comprend pas.
 - **Où** : **Buffer** porte TikTok, Facebook et YouTube (« My organization », trois réseaux, 10 publications en attente par réseau, qu'on recharge autant

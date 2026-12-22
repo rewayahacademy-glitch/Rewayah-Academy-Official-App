@@ -1,23 +1,25 @@
-"""La page où le directeur regarde toutes les vidéos, dit « Je garde » ou « À revoir », copie le texte et télécharge la vidéo.
+"""La page du directeur : le plan (la date de chaque vidéo), les vidéos (« Je garde », « À revoir », tout pour publier) et les réponses aux familles.
 
 Usage : python faire.py <dossier de sortie> [v12 v13 …]     (sans nom : toutes celles de VAL et INS qui sont rendues)
-Lit   : studio/out/vNN-fini.mp4, serie2/textes/vNN.json, serie2/sources.json, et <sortie>/pleines.json s'il existe
+Lit   : studio/out/vNN-fini.mp4, serie2/textes/vNN.json, serie2/sources.json, <sortie>/pleines.json s'il existe, et dans ../publication : plan.json
+        (à refaire avant : python3 calendrier.py --plan), bibliotheque.json (sujets, fichiers dans Drive), titres_youtube.json, questions.json
 Écrit : <sortie>/videos.html, <sortie>/polices/, <sortie>/apercus/vNN.mp4 (540 x 960, léger) et vNN.jpg
 Se publie avec l'outil Artifact, à la même adresse : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH
-(capacités db, assets, downloads). Les choix du directeur : collection `avis`, un document par vidéo (choix, note, le).
+(capacités db, assets, downloads). Les choix du directeur : collection `avis`, un document par vidéo (choix, note, le). Les liens des vidéos en ligne :
+collection `publie`, un document par vidéo (tiktok, facebook, youtube), à écrire après chaque publication ; la page les montre sans être refaite.
 Les vidéos en pleine définition s'envoient comme fichiers de l'artefact (asset: true, 25 par appel) ; on note leur numéro avec
         python faire.py <sortie> --pleines v12=<id> v13=<id> …      (écrit <sortie>/pleines.json, à ranger en privé)
 Une vidéo refaite depuis n'a plus la même empreinte : son ancien fichier n'est plus proposé, il faut l'envoyer de nouveau.
 Aucune vidéo ne va jamais dans le dépôt.
 """
 import hashlib, json, os, shutil, subprocess, sys
-from datetime import datetime
-from itertools import zip_longest
 from concurrent.futures import ThreadPoolExecutor
 ICI = os.path.dirname(os.path.abspath(__file__)); STUDIO = ICI + "/../../studio"; S2 = STUDIO + "/src/pubs/serie2"
 sys.path.insert(0, ICI)
 from listes import AVANT, DEPUIS, INS, NEUVES, REFAITES, VAL  # noqa: E402
-CAL = {x["video"]: x["quand"] for x in json.load(open(ICI + "/../publication/calendrier.json", encoding="utf-8"))}
+PUB = lambda f: json.load(open(f"{ICI}/../publication/{f}", encoding="utf-8"))
+PLAN, BIB, YT, QUESTIONS = PUB("plan.json"), PUB("bibliotheque.json"), PUB("titres_youtube.json"), PUB("questions.json")
+SUJET = {v: d["nom"].split(" · ", 1)[1] for d in BIB["dossiers"] for v in d["videos"]}
 SOURCES = json.load(open(S2 + "/sources.json", encoding="utf-8"))
 out = sys.argv[1]; voulues = sys.argv[2:]
 for d in ("/apercus", "/polices"): os.makedirs(out + d, exist_ok=True)
@@ -55,24 +57,18 @@ def paroles(v, t):
     return R
 
 
-JOURS, MOIS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split(), "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
-
-
-def quand(v):
-    if v not in CAL: return ""
-    d = datetime.fromisoformat(CAL[v]); return f"{JOURS[d.weekday()]} {d.day} {MOIS[d.month - 1]}, {d.hour} h" + (f" {d.minute:02d}" if d.minute else "")
-
-
 def fiche(v):
-    t = json.load(open(f"{S2}/textes/{v}.json", encoding="utf-8")); p = pleines.get(v)
-    pleine = p["id"] if p and p["md5"] == empreinte(v) else ""
-    return {"id": v, "n": int("".join(c for c in v if c.isdigit())), "titre": t["titre"], "fam": t["famille"], "quand": quand(v), "neuve": v in NEUVES or v in REFAITES, "refaite": REFAITES.get(v, ""), "depuis": DEPUIS if v in NEUVES or v in REFAITES else "", "s": duree[v],
-            "leg": t.get("legende", ""), "rel": paroles(v, t), "avant": AVANT.get(v, ""), "pleine": pleine}
+    t = json.load(open(f"{S2}/textes/{v}.json", encoding="utf-8")); p = pleines.get(v); pl = PLAN[v]; desc, tags = t["legende"].rsplit("\n\n", 1); assert tags.startswith("#"), v
+    return {"id": v, "n": int("".join(c for c in v if c.isdigit())), "titre": t["titre"], "sujet": SUJET[v], "quand": pl["quand"], "yt": pl["youtube"], "etat": pl["etat"], "attend": pl["attend"], "neuve": v in NEUVES or v in REFAITES,
+            "refaite": REFAITES.get(v, ""), "depuis": DEPUIS if v in NEUVES or v in REFAITES else "", "s": duree[v], "desc": desc, "tags": tags, "ty": YT[v], "drive": BIB["fichiers"].get(v, ""), "dit": " ".join(l["texte"] for l in t["lignes"]),
+            "rel": paroles(v, t), "avant": AVANT.get(v, ""), "pleine": p["id"] if p and p["md5"] == empreinte(v) else ""}
 
 
 with ThreadPoolExecutor(int(os.environ.get("FILS", "4"))) as p: duree = dict(p.map(apercu, val + ins))
-ordre = {v: i for i, v in enumerate(dict.fromkeys(NEUVES + list(REFAITES) + sorted(CAL, key=CAL.get) + [x for p in zip_longest(VAL, INS) for x in p if x]))}
+ordre = {v: i for i, v in enumerate(dict.fromkeys(NEUVES + list(REFAITES) + sorted(PLAN, key=lambda v: PLAN[v]['quand'])))}
 D = [fiche(v) for v in sorted(val + ins, key=ordre.get)]
 modele = open(ICI + "/modele.html", encoding="utf-8").read()
-open(out + "/videos.html", "w", encoding="utf-8").write(modele.replace("/*DONNEES*/[]", json.dumps(D, ensure_ascii=False).replace("<", "\\u003c")).replace("/*TOTAL*/0", str(len(VAL + INS))))
+json_page = lambda x: json.dumps(x, ensure_ascii=False).replace("<", "\\u003c")
+for repere, x in (("/*DONNEES*/[]", D), ("/*QUESTIONS*/[]", QUESTIONS), ("/*SUJETS*/[]", list(dict.fromkeys(SUJET.values())))): assert repere in modele; modele = modele.replace(repere, json_page(x))
+open(out + "/videos.html", "w", encoding="utf-8").write(modele)
 print(len(D), "vidéos,", len(val), "utiles et", len(ins), "d'inscription ;", sum(os.path.getsize(f"{out}/apercus/{x['id']}.mp4") for x in D) // 1000000, "Mo d'aperçus ; pleine définition à envoyer :", " ".join(x["id"] for x in D if not x["pleine"]) or "aucune")

@@ -1,0 +1,176 @@
+{
+ "video": "V115",
+ "titre": "Quarante-trois bravos",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "mots": "parents",
+ "legende": "Un bravo pour tout, c'est un bravo pour rien. Ce soir, dites plutôt ce que vous avez vu. Et comptez vos bravos pendant la leçon : combien ?\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #parentsmusulmans #educationislamique #rappelislam #islam",
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l3",
+   "etapes": [
+    {
+     "v": 43,
+     "l": "« bravo » en une leçon",
+     "q": "l3:Quarante"
+    }
+   ]
+  },
+  {
+   "type": "liste",
+   "de": "l5",
+   "a": "l6",
+   "titre": "Bravo, bravo, bravo",
+   "items": [
+    {
+     "t": "Elle ouvre le livre",
+     "i": "book-open-text",
+     "q": "l5:ouvre"
+    },
+    {
+     "t": "Elle s'assoit",
+     "i": "armchair",
+     "q": "l5:assoit"
+    },
+    {
+     "t": "Elle éternue",
+     "i": "wind",
+     "q": "l5:éternue"
+    }
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l9",
+   "a": "l10",
+   "g": {
+    "t": "« Bravo »",
+    "s": "43 fois",
+    "i": "megaphone",
+    "q": "l9:Si"
+   },
+   "d": {
+    "t": "« Tu l'as lue »",
+    "s": "une seule fois",
+    "i": "magnifying-glass",
+    "q": "l9:vu"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l10:coup"
+   }
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Quarante-trois, Khadija. J'ai compté.",
+   "en": "Forty-three, Khadija. I counted.",
+   "s": "amuse"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Quarante-trois quoi ?",
+   "en": "Forty-three what?",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Quarante-trois « bravo », pendant la leçon de la petite.",
+   "en": "Forty-three “well dones” during your little girl's lesson.",
+   "s": "sourire"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Et alors ? Je l'encourage !",
+   "en": "So? I'm encouraging her!",
+   "s": "surpris"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Elle ouvre le livre : bravo. Elle s'assoit : bravo. Elle éternue…",
+   "en": "She opens the book: well done. She sits down: well done. She sneezes…",
+   "s": "amuse"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "J'ai dit bravo quand elle a éternué ?!",
+   "en": "I said well done when she sneezed?!",
+   "s": "surpris éternué:rire"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Normalement, on dit autre chose !",
+   "en": "Normally, we say something else!",
+   "s": "rire"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Donc je ne dis plus rien…",
+   "en": "So I don't say anything any more…",
+   "s": "gene"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Si. Une seule fois. Mais dis-lui ce que tu as vu.",
+   "en": "You do. Just once. But tell her what you saw.",
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "« Hier, tu butais sur cette ligne. Ce soir, tu l'as lue d'un coup. »",
+   "en": "“Yesterday, you stumbled on this line. Tonight, you read it in one go.”",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Celui-là, elle va le garder toute la semaine.",
+   "en": "That one, she'll keep all week.",
+   "s": "touche"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Ce soir, gardez vos bravos. Dites ce que vous avez vu.",
+   "en": "Tonight, save your well dones. Say what you saw.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l13",
+   "qui": "b",
+   "texte": "Ah, bravo, Khadija !",
+   "en": "Oh, well done, Khadija!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l14",
+   "qui": "k",
+   "texte": "Bravo pour quoi ? Sois précis !",
+   "en": "Well done for what? Be specific!",
+   "s": "amuse"
+  },
+  {
+   "id": "l15",
+   "qui": "b",
+   "texte": "Pour l'adresse : rewayahacademy.com !",
+   "dit": "Pour l'adresse : Rewayah academy point com !",
+   "en": "For the address: rewayahacademy.com!",
+   "v": true,
+   "s": "rire"
+  }
+ ]
+}

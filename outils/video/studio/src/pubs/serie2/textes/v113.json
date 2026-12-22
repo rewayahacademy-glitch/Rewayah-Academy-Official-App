@@ -1,0 +1,174 @@
+{
+ "video": "V113",
+ "titre": "Au stylo, ou au crayon ?",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "commentaire",
+ "mots": "parents",
+ "legende": "Le match, le Wi-Fi, la fatigue… Le dentiste, lui, n'est jamais annulé. Chez vous, le Coran est écrit au stylo, ou au crayon ? Dites-le en commentaire.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #parentsmusulmans #educationislamique #rappelislam #islam",
+ "images": [
+  {
+   "type": "liste",
+   "de": "l5",
+   "titre": "Cette semaine",
+   "items": [
+    {
+     "t": "Mardi",
+     "s": "la fièvre",
+     "i": "thermometer-hot",
+     "q": "l5:Bon"
+    },
+    {
+     "t": "Jeudi",
+     "s": "le Wi-Fi",
+     "i": "wifi-slash",
+     "q": "l5:accord"
+    },
+    {
+     "t": "Samedi",
+     "s": "le match",
+     "i": "soccer-ball",
+     "q": "l5:match"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l6",
+   "a": "l7",
+   "pieces": [
+    {
+     "i": "tooth",
+     "x": 540,
+     "k": 1.5,
+     "c": "lilas",
+     "q": "l6:dentiste",
+     "jeu": "saute"
+    }
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l11",
+   "a": "l13",
+   "g": {
+    "t": "Le Coran",
+    "s": "au stylo",
+    "i": "pen",
+    "q": "l11:stylo"
+   },
+   "d": {
+    "t": "Le match",
+    "s": "au crayon",
+    "i": "pencil-simple",
+    "q": "l13:crayon"
+   },
+   "gagne": {
+    "c": "g",
+    "q": "l13:gomme"
+   }
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Mardi, il avait de la fièvre. Jeudi, c'était le Wi-Fi.",
+   "en": "On Tuesday, he had a fever. On Thursday, it was the Wi-Fi.",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "La fièvre, d'accord. Et samedi ?",
+   "en": "The fever, fair enough. And Saturday?",
+   "s": "invite"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Samedi… c'était le Wi-Fi qui avait de la fièvre.",
+   "en": "On Saturday… it was the Wi-Fi that had a fever.",
+   "s": "gene fièvre:rire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Khadija ! La vérité !",
+   "en": "Khadija! The truth!",
+   "s": "rire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Bon, d'accord. Il y avait un match.",
+   "en": "All right, all right. There was a match.",
+   "s": "gene"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Et le dentiste ? Il l'a raté aussi, le dentiste ?",
+   "en": "And the dentist? Did he miss the dentist too?",
+   "s": "amuse"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Ah non ! Le dentiste, on n'oserait jamais !",
+   "en": "Oh no! We'd never dare miss the dentist!",
+   "s": "surpris"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Voilà. Quand ça compte, on y va.",
+   "en": "There you go. When it matters, we show up.",
+   "s": "sourire"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "Aïe… Celle-là, elle est pour moi.",
+   "en": "Ouch… That one's for me.",
+   "s": "gene"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Un enfant voit très bien ce qu'on n'annule jamais.",
+   "en": "A child sees very well what we never cancel.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Alors ce soir, sur le calendrier : le Coran, au stylo !",
+   "en": "So tonight, on the calendar: Quran, in pen!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et le match, alors ?",
+   "en": "And the match, then?",
+   "s": "amuse"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "Au crayon. Avec une gomme à côté !",
+   "en": "In pencil. With an eraser next to it!",
+   "s": "rire"
+  },
+  {
+   "id": "l14",
+   "qui": "b",
+   "texte": "Et chez vous, c'est au stylo, ou au crayon ? On est là : rewayahacademy.com.",
+   "dit": "Et chez vous, c'est au stylo, ou au crayon ? On est là : Rewayah academy point com.",
+   "en": "And at your place, is it in pen or in pencil? We're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

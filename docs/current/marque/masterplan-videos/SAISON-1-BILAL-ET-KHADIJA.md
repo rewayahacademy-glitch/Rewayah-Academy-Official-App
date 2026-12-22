@@ -43,7 +43,7 @@ fils… » : interdit). Pendant une parole du Coran ou du Prophète ﷺ, personn
 Trop vieux (1) : 79 à 85, 109 · Cœur ou chien (2) : 86 à 90 · Un seul signe (8) : 105 · Comment s'inscrire (11) : 108, 109 · Le premier mot (12) : 91, 92 ·
 La moitié du verset (20) : 95 · Vingt-deux heures (21), J'arrête (24) et la fatigue : 84, 99, 100, 103 · Une ligne (25) : 94, 100, 103 · Trop sévère (27) :
 99, 101 · Lettres françaises (28) : 91 à 93 · Chronométrez votre Fatiha (31) : 107 · Je ne sais pas (32) : 82, 97 · Lettres (37, 38) : 90 à 93, et la
-session des supports · Ramadan (39) : janvier · Trois heures douze (49) : 98, 102 · Et si je paie (52) : 96, 108 · Tu es intelligent (64) : à écrire ·
+session des supports · Ramadan (39) : janvier · Trois heures douze (49) : 98, 102 · Et si je paie (52) : 96, 108 · Il a manqué un cours (47) : 113, 114 · Tu es intelligent (64) : 115, 116 ·
 Ijaza (50) : 104 à 106 · L'humour qu'il aime (66, 69) : partout, surtout 83, 89, 93, 102, 103.
 
 ## 4. Pour qu'on les suive

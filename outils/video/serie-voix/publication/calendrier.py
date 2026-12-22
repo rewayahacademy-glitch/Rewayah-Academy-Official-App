@@ -3,8 +3,9 @@
     python3 calendrier.py                          l'état, et les prochaines vidéos à programmer
     python3 calendrier.py --suite 8 4              les 8 prochains créneaux de TikTok et Facebook, les 4 prochains de YouTube : vidéo, jour, heure
     python3 calendrier.py ajoute v36 2026-12-22T18:30 metricool 480490298      (heure de la Guinée ; pour Buffer : envoyer_buffer.py --noter)
-Écrit calendrier.json. L'ordre de la suite vient de `VAL` et `INS` (page-videos/listes.py) : une utile le matin, une d'inscription le soir ;
-le feuilleton « La page de maman » passe dans l'ordre. Une vidéo que le directeur n'a pas gardée sur la page ne se programme pas.
+    python3 calendrier.py --plan                   écrit plan.json : la date de TOUTES les vidéos, jusqu'à la dernière (si le directeur garde les nouvelles)
+Écrit calendrier.json. L'ordre de la suite vient de `MATINS` et `SOIRS` (page-videos/listes.py) ; le feuilleton « La page de maman » passe dans
+l'ordre, le soir. Une vidéo que le directeur n'a pas gardée sur la page ne se programme pas : la suivante prend sa place.
 """
 import html, json, os, sys, urllib.request
 from datetime import datetime, timedelta
@@ -14,7 +15,7 @@ if sys.argv[1:2] == ["ajoute"]:
     v, quand, outil, num = sys.argv[2:6]; avant = next((x for x in C if x["video"] == v), {}); C = [x for x in C if x["video"] != v] + [{**avant, "video": v, "quand": quand, "outil": outil, "numero": num}]
     json.dump(sorted(C, key=lambda x: x["quand"]), open(F, "w", encoding="utf-8"), ensure_ascii=False, indent=1); sys.exit()
 sys.path.insert(0, ICI + "/../page-videos")
-from listes import ATTEND, INS, SITE, VAL  # noqa: E402
+from listes import ATTEND, INS, MATINS, SITE, SOIRS, VAL, suite, suite_youtube  # noqa: E402
 
 
 def site_dit_vrai():
@@ -26,16 +27,24 @@ def site_dit_vrai():
 
 pris = {x["video"] for x in C if x.get("quand")}; bloque = set(ATTEND) | (set() if site_dit_vrai() else set(SITE))
 libres = lambda L: [v for v in L if v not in pris and v not in bloque]
+dernier = datetime.fromisoformat(max(x["quand"] for x in C if x.get("quand"))); dernier_yt = datetime.fromisoformat(max(x["youtube"]["quand"] for x in C if x.get("youtube")))
+if sys.argv[1:2] == ["--plan"]:
+    # Le plan suppose qu'il garde tout et que le site est corrigé ; `attend` dit ce qui manque encore à chaque vidéo pour partir.
+    P = {x["video"]: {"quand": x["quand"], "etat": "programmée"} for x in C if x.get("quand")}
+    for t, v in suite(set(P), set(), dernier, len(MATINS) + len(SOIRS)):
+        if v: P[v] = {"quand": t.isoformat(timespec="minutes"), "etat": "prévue"}
+    yt = {x["video"]: x["youtube"]["quand"] for x in C if x.get("youtube")}
+    for t, v in suite_youtube(sorted((v for v in P if v not in yt), key=lambda v: P[v]["quand"]), dernier_yt, 999): yt[v] = t.isoformat(timespec="minutes")
+    for v, x in P.items(): x["youtube"] = yt[v]; x["attend"] = "" if x["etat"] == "programmée" else "site" if v in SITE and v in bloque else "garder" if v in ATTEND else ""
+    json.dump(dict(sorted(P.items(), key=lambda x: x[1]["quand"])), open(ICI + "/plan.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    d = sorted(x["quand"] for x in P.values()); print(len(P), "vidéos ; TikTok et Facebook jusqu'au", d[-1], "; YouTube jusqu'au", max(yt.values())); sys.exit()
 if sys.argv[1:2] == ["--suite"]:
-    n, y = int(sys.argv[2]), int(sys.argv[3]); matin, soir = libres(VAL), libres(INS); t = datetime.fromisoformat(max(x["quand"] for x in C if x.get("quand")))
-    print("TikTok et Facebook (heure de la Guinée, donc +00:00) :")
-    for _ in range(n):
-        t = t.replace(hour=18, minute=30) if t.hour == 9 else (t + timedelta(days=1)).replace(hour=9, minute=0)
-        L = matin if t.hour == 9 else soir; print(" ", t.isoformat(timespec="minutes"), L.pop(0) if L else "RIEN DE PRÊT")
-    a = [x["video"] for x in C if not x.get("youtube")] + libres(VAL); t = datetime.fromisoformat(max(x["youtube"]["quand"] for x in C if x.get("youtube"))); print("YouTube (une par jour au plus) :")
-    for v in a[:y]: t = (t + timedelta(days=1)).replace(hour=18, minute=30); print(" ", t.isoformat(timespec="minutes"), v)
+    n, y = int(sys.argv[2]), int(sys.argv[3]); print("TikTok et Facebook (heure de la Guinée, donc +00:00) :"); S = suite(pris, bloque, dernier, n)
+    for t, v in S: print(" ", t.isoformat(timespec="minutes"), v or "RIEN DE PRÊT")
+    a = [x["video"] for x in C if not x.get("youtube")] + [v for _, v in suite(pris, bloque, dernier, 200) if v]; print("YouTube (une par jour au plus) :")
+    for t, v in suite_youtube(a, dernier_yt, y): print(" ", t.isoformat(timespec="minutes"), v)
     sys.exit()
 for x in C: print(x["quand"].replace("T", " à "), x["video"], x["outil"], "· YouTube " + x["youtube"]["quand"].replace("T", " à ") if x.get("youtube") else "")
 print("Pas encore sur YouTube (une par jour au plus) :", " ".join(x["video"] for x in C if not x.get("youtube")))
-for nom, L in (("Utiles", VAL), ("Inscription", INS)): print(nom, "à programmer :", " ".join(libres(L)))
+for nom, L in (("Le matin", MATINS), ("Le soir", SOIRS)): print(nom, "à programmer :", " ".join(libres(L)))
 print("Attendent son « Je garde » :", " ".join(ATTEND), "| attendent le site :", " ".join(v for v in SITE if v in bloque) or "aucune")

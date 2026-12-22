@@ -1,0 +1,182 @@
+{
+ "video": "V114",
+ "titre": "Elle est où, Khadija ?",
+ "forme": "dialogue",
+ "famille": "inscription",
+ "demande": "s'inscrire",
+ "mots": "adultes",
+ "legende": "Dans une classe de trente, on peut disparaître. Dans une classe de cinq, on vous attend. Pour la troisième promotion, il manque quelqu'un : vous.\n\nInscriptions 2027 ouvertes, troisième promotion : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "duel",
+   "de": "l3",
+   "a": "l4",
+   "g": {
+    "t": "30",
+    "s": "et un fond de classe",
+    "i": "users-three",
+    "q": "l3:Essaie"
+   },
+   "d": {
+    "t": "5",
+    "s": "et pas de fond",
+    "i": "armchair",
+    "q": "l3:cinq"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l4:fond"
+   }
+  },
+  {
+   "type": "scene",
+   "de": "l6",
+   "a": "l7",
+   "pieces": [
+    {
+     "i": "student",
+     "x": 150,
+     "k": 0.62,
+     "c": "lilas"
+    },
+    {
+     "i": "student",
+     "x": 345,
+     "k": 0.62,
+     "c": "lilas"
+    },
+    {
+     "i": "armchair",
+     "x": 540,
+     "k": 0.7,
+     "c": "blanc",
+     "q": "l6:chaise",
+     "jeu": "saute"
+    },
+    {
+     "i": "student",
+     "x": 735,
+     "k": 0.62,
+     "c": "lilas"
+    },
+    {
+     "i": "student",
+     "x": 930,
+     "k": 0.62,
+     "c": "lilas"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l9",
+   "lignes": [
+    {
+     "t": "Un cinquième",
+     "q": "l9:cinquième",
+     "jeu": "bandeau"
+    },
+    {
+     "t": "de la classe",
+     "q": "l9:classe"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Dans une classe de trente, vous pouvez disparaître. Personne ne le voit.",
+   "en": "In a class of thirty, you can disappear. Nobody notices.",
+   "s": "reflexion"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Moi, j'adorais ça ! Au fond, près de la fenêtre !",
+   "en": "I loved that! At the back, by the window!",
+   "s": "amuse"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Essaie, dans une classe de cinq.",
+   "en": "Try that in a class of five.",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Impossible. Il n'y a même pas de fond !",
+   "en": "Impossible. There isn't even a back!",
+   "s": "rire"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "Et le jour où tu ne viens pas ?",
+   "en": "And the day you don't turn up?",
+   "s": "invite"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "On voit une chaise vide…",
+   "en": "There's an empty chair…",
+   "s": "reflexion"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Et quatre personnes demandent : elle est où, Khadija ?",
+   "en": "And four people ask: where's Khadija?",
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "On remarque vraiment que je ne suis pas là ?",
+   "en": "They really notice I'm not there?",
+   "s": "touche"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Tu es un cinquième de la classe !",
+   "en": "You're a fifth of the class!",
+   "s": "sourire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Un cinquième… On ne m'a jamais rien dit d'aussi gentil !",
+   "en": "A fifth… That's the nicest thing anyone's ever said to me!",
+   "s": "touche gentil:rire"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "Et quand tu reviens, tu sais où la classe s'est arrêtée.",
+   "en": "And when you come back, you know where the class stopped.",
+   "s": "sourire"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Une petite classe, c'est quelqu'un qui remarque votre absence.",
+   "en": "A small class means someone notices when you're away.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l13",
+   "qui": "b",
+   "texte": "Pour la troisième promotion, il manque quelqu'un. Vous : rewayahacademy.com.",
+   "dit": "Pour la troisième promotion, il manque quelqu'un. Vous : Rewayah academy point com.",
+   "en": "For the third intake, someone's missing. You: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

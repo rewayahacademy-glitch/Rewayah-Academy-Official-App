@@ -10,35 +10,70 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--fond);color:var(--encre);font:500 17px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:1180px;margin:0 auto;padding:40px 16px 96px}
-h1,h2{font-family:"DM Sans",system-ui,sans-serif;letter-spacing:-.02em;font-weight:800}
+h1,h2,h3{font-family:"DM Sans",system-ui,sans-serif;letter-spacing:-.02em;font-weight:800}
 h1{font-size:clamp(34px,6vw,54px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
-.intro{max-width:62ch;margin:0 0 10px;color:var(--doux);font-size:18px}
+h3{font-size:22px;line-height:1.2;margin:0}
+p{margin:0}
+.intro{max-width:62ch;margin:0 0 12px;color:var(--doux);font-size:18px}
 .intro b{color:var(--encre);font-weight:700}
-.barre{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 10px}
-button{font:700 16px/1.15 "Plus Jakarta Sans",sans-serif;color:var(--encre);cursor:pointer}
-button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+button,select,input{font:700 16px/1.15 "Plus Jakarta Sans",sans-serif;color:var(--encre)}
+button,select,summary{cursor:pointer}
+button:focus-visible,textarea:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.vues{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:620px;margin:26px 0 30px;padding:5px;border-radius:20px;background:var(--lilas)}
+.vues button{padding:13px 6px;border:0;border-radius:16px;background:none;font-size:15.5px}
+.vues button[aria-pressed="true"]{background:var(--violet);color:var(--sur)}
+.barre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .barre button{font-weight:600;font-size:15px;padding:12px 16px;border-radius:999px;border:1px solid var(--filet);background:var(--carte)}
 .barre button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:var(--sur)}
+.cherche{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 14px}
+.cherche input,.cherche select{width:100%;padding:13px 16px;border-radius:16px;border:1px solid var(--filet);background:var(--carte);font-weight:600;font-size:16px}
+.cherche input::placeholder{color:var(--doux);opacity:1}
 .compte{color:var(--doux);font-size:15px;margin:0 0 22px;min-height:23px}
-ol{list-style:none;margin:0;padding:0;display:grid;gap:26px 18px;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+ol,ul{list-style:none;margin:0;padding:0}
+#grille{display:grid;gap:26px 18px;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
 .v{display:flex;flex-direction:column;gap:9px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;width:100%}
 .img{position:relative;aspect-ratio:9/16;border-radius:92px 92px 16px 16px;overflow:hidden;background:var(--violet)}
-.img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.img img,.mini img{width:100%;height:100%;object-fit:cover;display:block}
+.img img{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .v:hover .img img{transform:scale(1.035)}
 .img span{position:absolute;bottom:10px;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px}
 .duree{right:10px;background:rgba(17,14,32,.78);color:#fff;font-variant-numeric:tabular-nums}
 .etat{left:10px;background:var(--carte)}
-.etat.garder{color:var(--garde)}.etat.revoir{color:var(--revoir)}
+.garder{color:var(--garde)}.revoir{color:var(--revoir)}
 .t{font-weight:700;line-height:1.25;font-size:16.5px}
 .q{color:var(--doux);font-size:14px;line-height:1.35}
+.q.garder{color:var(--garde)}.q.revoir{color:var(--revoir)}
 .vide{color:var(--doux);padding:30px 0}
+.bilan{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 14px;margin:26px 0 24px}
+.bilan b{display:block;font:800 38px/1 "DM Sans",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.bilan span{display:block;margin-top:6px;color:var(--doux);font-size:15px;line-height:1.3}
+details.sem{border-top:1px solid var(--filet)}
+details.sem:last-child{border-bottom:1px solid var(--filet)}
+.sem summary{display:flex;align-items:baseline;gap:12px;padding:18px 0;list-style:none}
+.sem summary::-webkit-details-marker{display:none}
+.sem summary span{margin-left:auto;color:var(--doux);font-size:15px;white-space:nowrap}
+.jour{padding:4px 0 16px}
+.jour h4{margin:0 0 6px;font:700 15px/1.3 "Plus Jakarta Sans",sans-serif;color:var(--doux)}
+.ligne{display:grid;grid-template-columns:66px 46px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:8px 0;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.ligne .h{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mini{width:46px;height:68px;border-radius:23px 23px 7px 7px;overflow:hidden;background:var(--violet)}
+.ligne .t{display:block}
+.ligne:hover .t{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.groupe{margin:34px 0 0}
+.groupe h3{margin-bottom:6px}
+.groupe li{padding:18px 0;border-top:1px solid var(--filet)}
+.groupe li>p{font:800 20px/1.25 "DM Sans",sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+.groupe .ligne{grid-template-columns:46px minmax(0,1fr)}
 dialog{border:0;padding:0;margin:auto;width:min(980px,100vw);max-width:100vw;max-height:100dvh;background:var(--carte);color:var(--encre);border-radius:26px;overflow:auto}
 dialog::backdrop{background:var(--voile)}
 .dedans{display:grid;grid-template-columns:minmax(0,1fr)}
 video{display:block;width:100%;max-height:72dvh;background:#110E20;object-fit:contain}
-.texte{padding:20px 18px 24px;display:flex;flex-direction:column;gap:18px}
+.texte{padding:20px 18px 24px;display:flex;flex-direction:column;gap:20px}
 .texte h2{margin:0;font-size:26px;line-height:1.12}
-.texte button{padding:15px 14px;border-radius:16px;border:1.5px solid var(--filet);background:none}
+.texte button,.texte a.b{padding:15px 14px;border-radius:16px;border:1.5px solid var(--filet);background:none}
+.texte a.b{font:700 16px/1.15 "Plus Jakarta Sans",sans-serif;color:var(--encre);text-decoration:none;text-align:center;flex:1 1 auto}
+.quand{display:grid;gap:4px;font-size:15.5px}
+.quand b{font-weight:700}
 .choix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .choix .g[aria-pressed="true"]{background:var(--garde);border-color:var(--garde);color:var(--carte)}
 .choix .r[aria-pressed="true"]{background:var(--revoir);border-color:var(--revoir);color:var(--carte)}
@@ -53,59 +88,119 @@ label,.sous{font-size:14.5px;font-weight:600;color:var(--doux)}
 .ar.coran{font-family:Hafs,serif}
 .rel p+p{margin:4px 0 0}
 .rel .fr{font-size:15px}
-.leg{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px;padding:14px;border-radius:16px;background:var(--lilas);font-size:15px}
-.deux{display:flex;flex-wrap:wrap;gap:10px}
+.piece{padding:14px 0;border-top:1px solid var(--filet)}
+.piece .tete{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.texte .piece button{margin-left:auto;padding:9px 14px;border-radius:999px;font-size:14.5px}
+.piece p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px}
+.deux{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 .deux button{flex:1 1 auto}
 .haut{position:sticky;top:0;height:0;z-index:2;text-align:right}
 .haut button{display:inline-grid;place-items:center;width:46px;height:46px;margin:12px 12px 0 0;padding:0;border-radius:50%;border:0;background:rgba(17,14,32,.78);color:#fff}
 .texte .plein{background:var(--violet);border-color:var(--violet);color:var(--sur)}
 .texte .plein[aria-busy="true"]{opacity:.7;cursor:progress}
-@media (min-width:820px){.dedans{grid-template-columns:400px minmax(0,1fr);align-items:start;background:linear-gradient(to right,#110E20 400px,transparent 400px)}video{max-height:none;height:min(711px,100dvh);position:sticky;top:0}.texte{padding:30px 30px 28px}main{padding-top:64px}ol{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:34px 22px}.img{border-radius:110px 110px 18px 18px}}
+@media (min-width:700px){.bilan{grid-template-columns:repeat(4,1fr)}.cherche{grid-template-columns:1fr 1fr;max-width:780px}.jours{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}}
+@media (min-width:820px){.dedans{grid-template-columns:400px minmax(0,1fr);align-items:start;background:linear-gradient(to right,#110E20 400px,transparent 400px)}video{max-height:none;height:min(711px,100dvh);position:sticky;top:0}.texte{padding:30px 30px 28px}main{padding-top:64px}#grille{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:34px 22px}.img{border-radius:110px 110px 18px 18px}.groupe ul{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}}
 @media (prefers-reduced-motion:reduce){.img img{transition:none}}
 </style>
 <main>
-<h1>Vos vidéos, à valider</h1>
-<p class="intro">Touchez une vidéo, regardez-la, puis dites <b>Je garde</b> ou <b>À revoir</b>. Vos choix s'enregistrent tout de suite et je les lis. <b>Une nouvelle vidéo ne part jamais avant votre « Je garde ».</b></p>
+<h1>Vos vidéos</h1>
+<div class="vues" role="group" aria-label="Que voulez-vous voir ?"><button type="button" data-v="plan">Le plan</button><button type="button" data-v="videos">Les vidéos</button><button type="button" data-v="familles">Répondre</button></div>
+
+<section id="plan" hidden>
+<p class="intro">Toutes vos vidéos ont une date. <b>Deux par jour sur TikTok et Facebook, jusqu'au <span id="fin1"></span>. Une par jour sur YouTube, jusqu'au <span id="fin2"></span>.</b></p>
+<p class="intro">Les outils gratuits ne prennent pas tout d'un coup : dix vidéos d'avance par réseau. Tous les quatre jours, je remets les suivantes. <b>Vous n'avez rien à télécharger.</b></p>
+<p class="intro">Votre part : toucher <b>Je garde</b> sur les nouvelles. Sans cela, une autre prend leur place.</p>
+<div class="bilan"></div>
+<p class="intro" id="site" style="margin-bottom:34px" hidden><b></b> Elles attendent que le site public dise la même chose que l'application : le premier mois se paie avec la demande.</p>
+<div id="semaines"></div>
+</section>
+
+<section id="videos" hidden>
+<p class="intro">Touchez une vidéo, regardez-la, puis dites <b>Je garde</b> ou <b>À revoir</b>. En dessous, il y a tout pour la publier : le texte, les mots-dièse, le titre, le fichier.</p>
 <p class="intro">Un programme a contrôlé les voix mot à mot, mais je ne les entends pas comme vous : si un ton sonne faux, dites-le.</p>
-<p class="intro" id="suite" hidden></p>
+<div class="cherche"><input type="search" id="mot" placeholder="Chercher : dentiste, timide, maman…" aria-label="Chercher un mot"><select id="sujet" aria-label="Choisir un sujet"></select></div>
 <div class="barre" role="group" aria-label="Quelles vidéos montrer"></div>
 <p class="compte" aria-live="polite"></p>
-<ol></ol>
-<p class="vide" hidden>Aucune vidéo ici pour l'instant.</p>
+<ol id="grille"></ol>
+<p class="vide" hidden>Aucune vidéo ici.</p>
+</section>
+
+<section id="familles" hidden>
+<p class="intro"><b>Quelqu'un vous écrit ?</b> Cherchez sa question, ouvrez la vidéo, envoyez-la-lui sur WhatsApp. Une vidéo de quarante secondes répond mieux qu'un long message.</p>
+<p class="intro">Dès qu'une vidéo est en ligne, son lien est ici : vous le copiez, sans rien télécharger.</p>
+<div id="groupes"></div>
+</section>
 </main>
 <dialog aria-labelledby="dt"><div class="haut"><button type="button" class="fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><div class="dedans">
 <video controls playsinline preload="none"></video>
 <div class="texte">
 <div><h2 id="dt"></h2><p class="q" id="dq" style="margin:8px 0 0"></p></div>
+<div class="quand"></div>
 <div class="avant" hidden><b>Avant de la publier</b><span></span></div>
 <div class="choix"><button class="g" type="button" aria-pressed="false">Je garde</button><button class="r" type="button" aria-pressed="false">À revoir</button><button type="button" class="av">Précédente</button><button type="button" class="ap">Suivante</button></div>
 <div><label for="note">Ce qu'il faut changer (facultatif)</label><textarea id="note"></textarea><div class="dit" id="dn" aria-live="polite"></div></div>
 <div id="paroles" hidden><div class="sous" style="margin-bottom:10px">Les paroles à relire</div><div></div></div>
-<div><div class="sous">Le texte à coller sous la vidéo</div><div class="leg"></div>
-<div class="deux"><button type="button" class="copier">Copier ce texte</button><button type="button" class="plein" hidden>Télécharger la vidéo</button></div><div class="dit" id="dv" aria-live="polite"></div></div>
+<div id="enligne" hidden><div class="sous" style="margin-bottom:8px">Elle est en ligne</div><div class="deux"></div></div>
+<div><h3 style="margin-bottom:10px">Pour la publier vous-même</h3>
+<div id="pieces"></div>
+<div class="deux"><button type="button" class="copier">Copier le texte et les mots-dièse</button><a class="b" id="drive" target="_blank" rel="noopener" hidden>Ouvrir dans Drive</a><button type="button" class="plein" hidden>Télécharger la vidéo</button></div><div class="dit" id="dv" aria-live="polite"></div></div>
 </div></div></dialog>
 <script>
-const V=/*DONNEES*/[],TOTAL=/*TOTAL*/0;
-const FILTRES=[["neuve","Nouvelles"],["prog","Programmées"],["toutes","Toutes"],["valeur","Utiles"],["inscription","Inscription"],["avoir","À regarder"],["garder","Gardées"],["revoir","À revoir"],["rel","Paroles à relire"]];
-const $=(s,r=document)=>r.querySelector(s),avis={},ol=$("ol"),dlg=$("dialog"),vid=$("video"),note=$("#note"),dn=$("#dn"),dv=$("#dv"),plein=$(".plein");
+const V=/*DONNEES*/[],GROUPES=/*QUESTIONS*/[],SUJETS=/*SUJETS*/[];
+const FILTRES=[["neuve","Nouvelles"],["toutes","Toutes"],["avoir","À regarder"],["garder","Gardées"],["revoir","À revoir"],["rel","Paroles à relire"]];
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const $=(s,r=document)=>r.querySelector(s),avis={},liens={},grille=$("#grille"),dlg=$("dialog"),vid=$("video"),note=$("#note"),dn=$("#dn"),dv=$("#dv"),plein=$(".plein");
 const el=(b,c,t)=>{const e=document.createElement(b);if(c)e.className=c;if(t!=null)e.textContent=t;return e};
-let filtre=V.some(v=>v.neuve)?"neuve":"toutes",ouvert=-1,db=null,telecharger=null,minuteur=0;
+const retenir=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+let filtre=V.some(v=>v.neuve)?"neuve":"toutes",sujet="",mot="",ouvert=-1,file=[],db=null,telecharger=null,minuteur=0,vue="";
+const parId=Object.fromEntries(V.map((v,i)=>[v.id,i])),simple=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const min=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+// Les heures sont celles de la Guinée, écrites telles quelles : on les lit en temps universel, qui est la même heure.
+const date=q=>new Date(q+":00Z"),heure=q=>{const d=date(q);return d.getUTCHours()+" h"+(d.getUTCMinutes()?" "+String(d.getUTCMinutes()).padStart(2,"0"):"")};
+const premier=n=>n===1?"1er":String(n),jour=q=>{const d=date(q);return JOURS[d.getUTCDay()]+" "+premier(d.getUTCDate())+" "+MOIS[d.getUTCMonth()]};
 const choix=v=>{const a=avis[v.id];return a?.choix&&!(v.depuis&&(a.le||"")<v.depuis)?a.choix:""};
-const visible=v=>filtre==="toutes"||(filtre==="neuve"?v.neuve:filtre==="prog"?!!v.quand:filtre==="avoir"?!choix(v):filtre==="garder"||filtre==="revoir"?choix(v)===filtre:filtre==="rel"?v.rel.length>0:v.fam===filtre);
-for(const[c,t]of FILTRES){const b=el("button","",t);b.type="button";b.dataset.c=c;b.setAttribute("aria-pressed",c===filtre);
-b.onclick=()=>{filtre=c;document.querySelectorAll(".barre button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===c));dessiner()};$(".barre").append(b)}
-const cartes=V.map((v,i)=>{const li=el("li"),b=el("button","v"),im=el("div","img"),g=el("img"),e=el("span","etat");b.type="button";g.loading="lazy";g.alt="";g.src="apercus/"+v.id+".jpg";e.hidden=true;
-im.append(g,el("span","duree",min(v.s)),e);b.append(im,el("span","t",v.n+". "+v.titre),el("span","q",v.quand||((v.refaite?"Refaite":v.neuve?"Nouvelle":v.fam==="inscription"?"Inscription":"Utile")+(v.fam==="inscription"&&v.neuve?" · inscription":""))));b.onclick=()=>ouvrir(i);li.append(b);ol.append(li);return{li,e}});
-function dessiner(){let n=0;V.forEach((v,i)=>{const a=choix(v),c=cartes[i];c.li.hidden=!visible(v);if(!c.li.hidden)n++;c.e.hidden=!a;c.e.className="etat "+a;c.e.textContent=a==="garder"?"Gardée":a==="revoir"?"À revoir":""});
-const g=V.filter(v=>choix(v)==="garder").length,r=V.filter(v=>choix(v)==="revoir").length;$(".compte").textContent=V.length+" vidéos : "+g+(g>1?" gardées, ":" gardée, ")+r+" à revoir, "+(V.length-g-r)+" à regarder.";$(".vide").hidden=n>0}
-function choixVu(){const a=choix(V[ouvert]);$(".g").setAttribute("aria-pressed",a==="garder");$(".r").setAttribute("aria-pressed",a==="revoir")}
-function ouvrir(i){noter();ouvert=i;const v=V[i];vid.src="apercus/"+v.id+".mp4";vid.poster="apercus/"+v.id+".jpg";$("#dt").textContent=v.n+". "+v.titre;
-$("#dq").textContent=(v.fam==="inscription"?"Vidéo d'inscription":"Vidéo utile")+" · "+min(v.s)+(v.quand?" · publiée le "+v.quand+", heure de la Guinée":"")+(v.refaite?" · refaite : "+v.refaite:"");
-$(".avant").hidden=!v.avant;$(".avant span").textContent=v.avant;note.value=avis[v.id]?.note||"";$(".leg").textContent=v.leg;dn.textContent=dv.textContent="";$(".copier").textContent="Copier ce texte";
+const partie=v=>v.etat==="programmée"&&date(v.quand)<Date.now();
+const etat=v=>partie(v)?["En ligne","garder"]:choix(v)==="revoir"?["À revoir","revoir"]:v.etat==="programmée"?["Programmée",""]:v.attend==="garder"&&choix(v)!=="garder"?["Attend votre « Je garde »","revoir"]:v.attend==="site"?["Attend la correction du site","revoir"]:["Prévue",""];
+const visible=v=>(!sujet||v.sujet===sujet)&&(!mot||simple(v.n+" "+v.titre+" "+v.dit+" "+v.desc).includes(mot))&&(filtre==="toutes"||(filtre==="neuve"?v.neuve:filtre==="avoir"?!choix(v):filtre==="garder"||filtre==="revoir"?choix(v)===filtre:v.rel.length>0));
+const mini=v=>{const m=el("span","mini"),g=el("img");g.loading="lazy";g.alt="";g.src="apercus/"+v.id+".jpg";m.append(g);return m};
+function changer(x){vue=x;retenir("rewayah-vue",x);for(const s of["plan","videos","familles"])$("#"+s).hidden=s!==x;document.querySelectorAll(".vues button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===x));dessiner()}
+document.querySelectorAll(".vues button").forEach(b=>b.onclick=()=>changer(b.dataset.v));
+
+// Le plan : une semaine s'ouvre d'un toucher, les deux premières le sont déjà.
+const lignes=[];
+{const P=[...V].sort((a,b)=>a.quand<b.quand?-1:1),der=(k)=>P.map(v=>v[k]).sort().at(-1);$("#fin1").textContent=jour(der("quand")).replace(/^\S+ /,"");$("#fin2").textContent=jour(der("yt")).replace(/^\S+ /,"");
+const lundi=q=>{const d=date(q);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)},S=new Map;for(const v of P){const k=lundi(v.quand);if(!S.has(k))S.set(k,[]);S.get(k).push(v)}
+const auj=lundi(new Date().toISOString().slice(0,16));let ouvertes=0;for(const[k,L]of S){const d=el("details","sem"),s=el("summary"),J=el("div","jours"),D=date(k+"T00:00");s.append(el("h3","","Semaine du "+premier(D.getUTCDate())+" "+MOIS[D.getUTCMonth()]),el("span","",L.length+(L.length>1?" vidéos":" vidéo")));d.append(s,J);if(k>=auj&&ouvertes++<2)d.open=true;
+const parJour=new Map;for(const v of L){const j=v.quand.slice(0,10);if(!parJour.has(j))parJour.set(j,[]);parJour.get(j).push(v)}
+for(const[j,vs]of parJour){const b=el("div","jour"),t=jour(j+"T00:00");b.append(el("h4","",t[0].toUpperCase()+t.slice(1)));for(const v of vs){const r=el("button","ligne"),x=el("span"),e=el("span","q");r.type="button";x.append(el("span","t",v.titre),e);r.append(el("span","h",heure(v.quand)),mini(v),x);r.onclick=()=>ouvrir(parId[v.id],P.map(z=>parId[z.id]));b.append(r);lignes.push([v,e])}J.append(b)}
+$("#semaines").append(d)}}
+
+// Les réponses aux familles.
+for(const g of GROUPES){const s=el("div","groupe"),u=el("ul");s.append(el("h3","",g.groupe),u);for(const q of g.questions){const li=el("li");li.append(el("p","","« "+q.q+" »"));for(const id of q.v){const v=V[parId[id]];if(!v)continue;const r=el("button","ligne"),x=el("span"),e=el("span","q");r.type="button";x.append(el("span","t",v.titre),e);r.append(mini(v),x);r.onclick=()=>ouvrir(parId[id],q.v.map(z=>parId[z]).filter(z=>z!=null));li.append(r);lignes.push([v,e])}u.append(li)}$("#groupes").append(s)}
+
+// Toutes les vidéos.
+for(const[c,t]of FILTRES){const b=el("button","",t);b.type="button";b.dataset.c=c;b.setAttribute("aria-pressed",c===filtre);b.onclick=()=>poser(c);$(".barre").append(b)}
+function poser(c){filtre=c;document.querySelectorAll(".barre button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===c));dessiner()}
+{const s=$("#sujet"),o=el("option","","Tous les sujets");o.value="";s.append(o);for(const x of SUJETS){const o=el("option","",x);o.value=x;s.append(o)}s.onchange=()=>{sujet=s.value;poser("toutes")};let m=0;$("#mot").oninput=e=>{clearTimeout(m);m=setTimeout(()=>{mot=simple(e.target.value.trim());poser("toutes")},200)}}
+const cartes=V.map((v,i)=>{const li=el("li"),b=el("button","v"),im=el("div","img"),g=el("img"),e=el("span","etat"),q=el("span","q");b.type="button";g.loading="lazy";g.alt="";g.src="apercus/"+v.id+".jpg";e.hidden=true;
+im.append(g,el("span","duree",min(v.s)),e);b.append(im,el("span","t",v.n+". "+v.titre),q);b.onclick=()=>ouvrir(i,V.map((_,k)=>k).filter(k=>visible(V[k])));li.append(b);grille.append(li);return{li,e,q}});
+function dessiner(){let n=0;V.forEach((v,i)=>{const a=choix(v),c=cartes[i];c.li.hidden=!visible(v);if(!c.li.hidden)n++;c.e.hidden=!a;c.e.className="etat "+a;c.e.textContent=a==="garder"?"Gardée":a==="revoir"?"À revoir":"";c.q.textContent=(partie(v)?"En ligne depuis le ":"")+jour(v.quand)+", "+heure(v.quand)});
+const g=V.filter(v=>choix(v)==="garder").length,r=V.filter(v=>choix(v)==="revoir").length;$(".compte").textContent=(n<V.length?n+(n>1?" vidéos ici, sur ":" vidéo ici, sur "):"")+V.length+(n<V.length?". ":" vidéos. ")+g+(g>1?" gardées, ":" gardée, ")+r+" à revoir, "+(V.length-g-r)+" à regarder.";$(".vide").hidden=n>0;
+for(const[v,e]of lignes){const[t,c]=etat(v);e.textContent=t;e.className="q "+c}
+const L=V.map(v=>etat(v)[0]),k=t=>L.filter(x=>x===t).length,B=[[k("En ligne"),"en ligne"],[k("Programmée"),"programmées, elles partent toutes seules"],[k("Prévue"),"prévues, avec leur date"],[k("Attend votre « Je garde »"),"attendent votre « Je garde »"]],S=k("Attend la correction du site");$("#site").hidden=!S;$("#site b").textContent=S+" autres vidéos parlent du paiement.";
+$(".bilan").replaceChildren(...B.map(([a,b])=>{const d=el("div");d.append(el("b","",a),el("span","",b));return d}))}
+function choixVu(){const v=V[ouvert],a=choix(v);$(".g").setAttribute("aria-pressed",a==="garder");$(".r").setAttribute("aria-pressed",a==="revoir");
+const q=$(".quand"),ligne=(t,b)=>{const p=el("p");p.append(t+" : ",el("b","",b));return p};q.replaceChildren(ligne("TikTok et Facebook",jour(v.quand)+", "+heure(v.quand)),ligne("YouTube",jour(v.yt)+", "+heure(v.yt)));const[t,c]=etat(v);q.append(el("p",c||"q",t))}
+function enLigne(){const v=V[ouvert],x=liens[v.id]||{},L=[["tiktok","Voir sur TikTok"],["facebook","Voir sur Facebook"],["youtube","Voir sur YouTube"]].filter(([k])=>/^https:\/\//.test(x[k]||""));$("#enligne").hidden=!L.length;
+const D=L.map(([k,t])=>{const a=el("a","b",t);a.href=x[k];a.target="_blank";a.rel="noopener";return a});if(L.length){const u=x.youtube||x.tiktok||x.facebook,b=el("button","","Copier le lien pour WhatsApp");b.type="button";b.onclick=()=>copier(u,b);D.push(b)}$("#enligne .deux").replaceChildren(...D)}
+async function copier(t,b){const a=b.dataset.t||(b.dataset.t=b.textContent);try{await navigator.clipboard.writeText(t);b.textContent="Copié"}catch{const z=el("textarea");z.value=t;b.after(z);z.select();b.textContent="Sélectionné : copiez"}setTimeout(()=>{b.textContent=a},2200)}
+function ouvrir(i,f){noter();ouvert=i;if(f)file=f;const v=V[i];vid.src="apercus/"+v.id+".mp4";vid.poster="apercus/"+v.id+".jpg";$("#dt").textContent=v.n+". "+v.titre;$("#dq").textContent=v.sujet+" · "+min(v.s)+(v.refaite?" · refaite : "+v.refaite:"");
+$(".avant").hidden=!v.avant;$(".avant span").textContent=v.avant;note.value=avis[v.id]?.note||"";dn.textContent=dv.textContent="";
+$("#pieces").replaceChildren(...[["Le texte",v.desc],["Les mots-dièse",v.tags],["Le titre pour YouTube",v.ty]].map(([t,x])=>{const d=el("div","piece"),h=el("div","tete"),b=el("button","","Copier");b.type="button";b.setAttribute("aria-label","Copier : "+t);b.onclick=()=>copier(x,b);h.append(el("span","sous",t),b);d.append(h,el("p","",x));return d}));
+$("#drive").hidden=!v.drive;if(v.drive)$("#drive").href="https://drive.google.com/file/d/"+v.drive+"/view";
 $("#paroles").hidden=!v.rel.length;$("#paroles").lastElementChild.replaceChildren(...v.rel.map(p=>{const d=el("div","rel"),a=el("p",p.coran?"ar coran":"ar",p.ar);a.lang="ar";d.append(a,el("p","sous",p.ref),el("p","fr","Dit en français : "+p.fr));return d}));
-choixVu();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;vid.play().catch(()=>{})}
-function pas(d){let i=ouvert;do{i+=d}while(i>=0&&i<V.length&&!visible(V[i]));if(i>=0&&i<V.length)ouvrir(i)}
+const k=file.indexOf(i);$(".av").disabled=k<=0;$(".ap").disabled=k<0||k>=file.length-1;choixVu();enLigne();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;vid.play().catch(()=>{})}
+const pas=d=>{const k=file.indexOf(ouvert)+d;if(k>=0&&k<file.length)ouvrir(file[k])};
 async function garder(id,x){const avant=avis[id];avis[id]={choix:"",note:"",...avant,...x,le:new Date().toISOString()};const ici=()=>V[ouvert]?.id===id;dessiner();if(ouvert>=0)choixVu();
 if(!db){dn.textContent="Vos choix ne peuvent pas être enregistrés ici : ouvrez la page dans votre compte Claude.";return}
 if(ici())dn.textContent="Enregistrement…";try{await db.doc("avis/"+id).set(avis[id]);if(ici())dn.textContent=choix(V[ouvert])?"Enregistré.":"Remarque enregistrée. Pour que la vidéo parte, touchez aussi « Je garde »."}catch(e){if(avant)avis[id]=avant;else delete avis[id];dessiner();if(ouvert>=0)choixVu();if(ici())dn.textContent="Pas enregistré. Réessayez dans un instant."}}
@@ -113,7 +208,7 @@ const basculer=c=>()=>garder(V[ouvert].id,{choix:choix(V[ouvert])===c?"":c});
 $(".g").onclick=basculer("garder");$(".r").onclick=basculer("revoir");
 function noter(){if(!minuteur)return;clearTimeout(minuteur);minuteur=0;garder(V[ouvert].id,{note:note.value})}
 note.oninput=()=>{clearTimeout(minuteur);minuteur=setTimeout(noter,900)};
-$(".copier").onclick=async()=>{try{await navigator.clipboard.writeText(V[ouvert].leg);$(".copier").textContent="Copié"}catch{const r=document.createRange();r.selectNodeContents($(".leg"));const s=getSelection();s.removeAllRanges();s.addRange(r);$(".copier").textContent="Sélectionné : copiez"}};
+$(".copier").onclick=()=>copier(V[ouvert].desc+"\n\n"+V[ouvert].tags,$(".copier"));
 plein.onclick=async()=>{if(plein.getAttribute("aria-busy")==="true")return;const v=V[ouvert];plein.setAttribute("aria-busy","true");plein.textContent="Préparation…";dv.textContent="";
 try{let r=v.pleine?await fetch("/_blob/"+v.pleine).catch(()=>null):null;if(!r?.ok)r=await fetch("apercus/"+v.id+".mp4");if(!r.ok)throw 0;await telecharger.save({filename:"Rewayah "+v.n+" "+v.titre.replace(/[^\p{L}\p{N} '-]/gu,"").trim()+".mp4",data:await r.blob()});dv.textContent="Vidéo enregistrée sur votre appareil."}
 catch(e){dv.textContent=e?.code==="declined"?"":"La vidéo n'a pas pu être enregistrée ici. Essayez dans un navigateur, ou demandez-la-moi."}
@@ -121,8 +216,8 @@ plein.setAttribute("aria-busy","false");plein.textContent="Télécharger la vid�
 $(".av").onclick=()=>pas(-1);$(".ap").onclick=()=>pas(1);$(".fermer").onclick=()=>dlg.close();
 dlg.addEventListener("close",()=>{noter();vid.pause();vid.removeAttribute("src");vid.load();ouvert=-1});
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
-if(TOTAL>V.length){$("#suite").hidden=false;$("#suite").textContent="Il y en aura "+TOTAL+" en tout : les "+(TOTAL-V.length)+" autres arrivent ici, à cette même adresse, dès qu'elles sont finies."}
-dessiner();
+{const v=retenir("rewayah-vue");changer(["plan","videos","familles"].includes(v)?v:"plan")}
 (async()=>{if(!window.claude?.use)return;window.claude.use("downloads").then(d=>{telecharger=d;plein.hidden=!d}).catch(()=>{});
-db=await window.claude.use("db");if(!db)return;db.collection("avis").onSnapshot(s=>{s.docs.forEach(d=>{const x=d.data();if(x)avis[d.id]={...x}});dessiner();if(ouvert>=0)choixVu()},()=>{})})();
+db=await window.claude.use("db");if(!db)return;db.collection("avis").onSnapshot(s=>{s.docs.forEach(d=>{const x=d.data();if(x)avis[d.id]={...x}});dessiner();if(ouvert>=0)choixVu()},()=>{});
+db.collection("publie").onSnapshot(s=>{s.docs.forEach(d=>{const x=d.data();if(x)liens[d.id]={...x}});if(ouvert>=0)enLigne()},()=>{})})();
 </script>

@@ -1,0 +1,155 @@
+{
+ "video": "V116",
+ "titre": "Il manque un mot",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "faire ce soir",
+ "mots": "parents",
+ "legende": "« Je n'y arrive pas. » Il manque un tout petit mot à cette phrase, et il change tout. À dire ce soir à votre enfant, et à vous aussi.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #parentsmusulmans #educationislamique #rappelislam #islam",
+ "images": [
+  {
+   "type": "mot",
+   "de": "l4",
+   "a": "l5",
+   "lignes": [
+    {
+     "t": "Je n'y arrive pas",
+     "q": "l4:arrive"
+    },
+    {
+     "t": "encore",
+     "q": "l4:encore",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l7",
+   "a": "l8",
+   "pieces": [
+    {
+     "i": "car-profile",
+     "x": 540,
+     "k": 1.5,
+     "c": "lilas",
+     "jeu": "glisse",
+     "q": "l7:garer"
+    }
+   ]
+  },
+  {
+   "type": "mot",
+   "de": "l13",
+   "lignes": [
+    {
+     "t": "Encore !",
+     "q": "l13:Encore",
+     "jeu": "geant"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Je n'y arrive pas. » Et ma fille a fermé le livre.",
+   "en": "“I can't do it.” And my daughter closed the book.",
+   "s": "gene"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Il manque un mot, dans sa phrase.",
+   "en": "There's a word missing from her sentence.",
+   "s": "sourire"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Un mot ? Elle a été très claire !",
+   "en": "A word? She was very clear!",
+   "s": "amuse"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "« Je n'y arrive pas… encore. »",
+   "en": "“I can't do it… yet.”",
+   "s": "tendre"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Encore… Oh ! Ça change tout !",
+   "en": "Yet… Oh! That changes everything!",
+   "s": "reflexion Oh:surpris"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "À toi, maintenant. Essaie.",
+   "en": "Your turn now. Try it.",
+   "s": "invite"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Je ne sais pas me garer… encore !",
+   "en": "I can't park… yet!",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Ça fait quinze ans, Khadija.",
+   "en": "It's been fifteen years, Khadija.",
+   "s": "amuse"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "J'ai dit : encore !",
+   "en": "I said: yet!",
+   "s": "rire"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et ta fille, alors ?",
+   "en": "And your daughter, then?",
+   "s": "invite"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Elle a rouvert le livre. Une ligne. Puis elle m'a regardée, et elle a dit…",
+   "en": "She opened the book again. One line. Then she looked at me, and she said…",
+   "s": "tendre"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Elle a dit quoi ?",
+   "en": "What did she say?",
+   "s": "invite"
+  },
+  {
+   "id": "l13",
+   "qui": "k",
+   "texte": "« Encore, maman ! »",
+   "en": "“Again, Mum!”",
+   "s": "touche"
+  },
+  {
+   "id": "l14",
+   "qui": "b",
+   "texte": "Ce soir, ajoutez ce petit mot. Et pour la suite, on est là : rewayahacademy.com.",
+   "dit": "Ce soir, ajoutez ce petit mot. Et pour la suite, on est là : Rewayah academy point com.",
+   "en": "Tonight, add that little word. And for what comes next, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "sourire"
+  }
+ ]
+}

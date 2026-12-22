@@ -23,9 +23,22 @@ Là on a trouvé notre bon filon. […] Donc on l'exploite à fond. »
 | Facebook | les 2 mêmes | 9 h et 18 h 30 | 1er janvier 2027, le matin |
 | YouTube | 1 vidéo | 18 h 30 | 31 décembre 2026, le soir |
 
-Le matin, une vidéo utile ; le soir, une vidéo d'inscription. Tout est gratuit : Metricool envoie les dix premières (du 22 au 27 décembre), Buffer fait la suite.
-YouTube n'accepte qu'une vidéo par jour avec l'offre gratuite de Buffer. Buffer garde dix vidéos d'avance par réseau : une session le remplit
-tous les quatre ou cinq jours. Avec les vidéos que vous avez déjà gardées, il y a de quoi publier jusqu'à la fin de janvier.
+**Et toutes les autres ?** Vous l'avez demandé le 22 au soir. Les outils gratuits ne prennent pas tout d'un coup : dix vidéos d'avance par réseau. On les recharge tous les
+quatre jours, et ils finissent par tout publier. À ce rythme, vos 116 vidéos vont **jusqu'au 18 février** sur TikTok et Facebook, et **jusqu'au 16 avril** sur YouTube. Chacune a
+sa date, sur votre page, bouton « Le plan ». Vous n'avez rien à télécharger.
+
+- **Le matin**, une vidéo utile. **Le soir**, quand les familles sont là : l'histoire de maman un soir sur deux, et une vidéo d'inscription l'autre soir.
+- « Au prochain Ramadan » et « Quatre pages » sortent juste avant le Ramadan (vers le 8 février). « Décembre 2027 » sort le soir du 1er janvier.
+- **Ce qui peut arrêter ce plan** : une vidéo nouvelle sans votre « Je garde » (une autre prend sa place) ; et personne pour recharger les outils. Un rappel ramène cette session le
+  30 décembre.
+
+## Où sont vos vidéos
+
+- **Votre page** : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Trois boutons : « Le plan » (la date de chacune), « Les vidéos » (regarder, garder, et tout pour publier : le
+  texte, les mots-dièse, le titre, le fichier), « Répondre » (une famille vous écrit « Il est timide » : voilà la vidéo à lui envoyer).
+- **Votre Drive** (compte de l'académie), dossier « Rewayah · Vidéos courtes » : onze sujets ; dans chacun, les vidéos et un document avec les textes à copier ; et un tableau de toutes les
+  vidéos. Depuis le téléphone : ouvrir la vidéo, « Envoyer une copie », choisir WhatsApp, TikTok ou Facebook.
+- **Pas dans Drive** : huit vidéos trop lourdes pour cet accès (1, 3, 4, 6, 11, 33, 105, 110). Elles se téléchargent sur votre page.
 
 ## Ce que j'ai fait de vos remarques
 
@@ -49,12 +62,11 @@ tous les quatre ou cinq jours. Avec les vidéos que vous avez déjà gardées, i
 
 ## Ce que vous devez faire
 
-1. **Regarder les nouvelles vidéos** : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH, bouton « Nouvelles ». Touchez « Je garde » ou « À revoir ».
-   Aucune ne part sans votre « Je garde ».
+1. **Regarder les nouvelles vidéos** : sur votre page, « Les vidéos », puis « Nouvelles ». Touchez « Je garde » ou « À revoir ». Une remarque seule ne suffit pas.
 2. **Relire les paroles religieuses** des vidéos 94, 96, 98, 106 et 107 : elles sont écrites sous la vidéo, avec leur source.
 3. **Sur YouTube, une seule fois** : ajoutez l'adresse du site dans les liens du profil de la chaîne. Sous une vidéo courte, on ne peut pas toucher les liens.
 
-**Instagram** est relié à Metricool, qui permet vingt vidéos par mois : à ouvrir en janvier si vous le voulez.
+**Instagram** est relié à Metricool, qui permet vingt vidéos gratuites par mois, remises à zéro le 1er janvier : dites oui, et les mêmes vidéos y sortent aussi.
 
 ## Ce que j'ai décidé seul (vous pouvez le changer)
 
