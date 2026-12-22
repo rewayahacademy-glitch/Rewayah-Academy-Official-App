@@ -25,6 +25,7 @@ import 'core/theme/app_theme.dart';
 import 'core/version/bandeau_nouvelle_version.dart';
 import 'core/version/ecran_mise_a_jour.dart';
 import 'core/widgets/bandeau_observation.dart';
+import 'core/widgets/selection_racine.dart';
 import 'features/compte/correction_nom.dart';
 import 'features/salle/passage_second_appareil.dart' show CoucheAutreAppareil;
 import 'features/salle_seance/barre_seance_en_direct.dart';
@@ -119,87 +120,90 @@ class RewayahApp extends ConsumerWidget {
         // navigateur montrait le fond creme de `web/index.html` : un flash
         // clair a chaque changement d'ecran en mode sombre.
         final Color fond = AppPalette.of(context).surfaceCanvas.background;
-        // PE-D11 (directeur, 19/11/2026, cause prouvee : PLAN §14.1) : plus
-        // de `SelectionArea` global. Il ajoutait un appui long a chaque
-        // toucher, boutons compris (« Tout selectionner » au moindre
-        // toucher), et sa selection ne s'effacait jamais. Ce qui se lit se
-        // selectionne localement, par `TexteSelectionnable`.
+        // Tout texte qui se lit se copie, avec la sensibilite du systeme ; un
+        // bouton, un vide ou un defilement n'ouvrent jamais le menu.
         // `Overlay.wrap` : les infobulles et menus poses ici, hors du
         // `Navigator`, gardent une couche ou s'afficher.
         return Overlay.wrap(
-          // SALLE-SECOND-APPAREIL (directeur, 23/11/2026) : la question « Laisser
-          // passer ? » arrive par-dessus l'ecran ouvert, salle reduite
-          // comprise : le battement suit la connexion video, pas la page.
-          child: CoucheAutreAppareil(
-            enSalle: () => routeur.routerDelegate.currentConfiguration.uri.path
-                .startsWith('/salle'),
-            child: ReglageMouvement(
-              child: ColoredBox(
-                color: fond,
-                // PE-D8 (directeur, 19/11/2026 : « rien ne pousse la page ») :
-                // les avis courts (« Vous avez recu un
-                // nouveau message. », « Cette classe n'existe plus. ») flottent
-                // en haut, par-dessus l'ecran, au lieu de le decaler.
-                // C6-CHARGEMENT (03/12/2026) : l'ecran de mise a jour avec
-                // Praxis, pose par-dessus tout quand la mise a jour est lancee.
-                child: CoucheMiseAJour(
-                  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : plus
-                  // aucun avis « nouvelle version » ; la mise a jour se fait
-                  // seule (prochaine ouverture, retour apres une vraie
-                  // absence), jamais pendant une seance ni hors ligne.
-                  child: MiseAJourSilencieuse(
-                    enSeance: () => seanceEnCours(
-                      routeur.routerDelegate.currentConfiguration.uri.path,
-                    ),
-                    // Les morceaux de l'application se chargent d'avance,
-                    // en silence, apres l'ouverture (`PageDifferee`).
-                    child: PrechargementMorceaux(
-                      morceaux: morceauxDifferesApplication,
+          child: SelectionRacine(
+            // SALLE-SECOND-APPAREIL (directeur, 23/11/2026) : la question « Laisser
+            // passer ? » arrive par-dessus l'ecran ouvert, salle reduite
+            // comprise : le battement suit la connexion video, pas la page.
+            child: CoucheAutreAppareil(
+              enSalle: () => routeur
+                  .routerDelegate
+                  .currentConfiguration
+                  .uri
+                  .path
+                  .startsWith('/salle'),
+              child: ReglageMouvement(
+                child: ColoredBox(
+                  color: fond,
+                  // PE-D8 (directeur, 19/11/2026 : « rien ne pousse la page ») :
+                  // les avis courts (« Vous avez recu un
+                  // nouveau message. », « Cette classe n'existe plus. ») flottent
+                  // en haut, par-dessus l'ecran, au lieu de le decaler.
+                  // C6-CHARGEMENT (03/12/2026) : l'ecran de mise a jour avec
+                  // Praxis, pose par-dessus tout quand la mise a jour est lancee.
+                  child: CoucheMiseAJour(
+                    // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : plus
+                    // aucun avis « nouvelle version » ; la mise a jour se fait
+                    // seule (prochaine ouverture, retour apres une vraie
+                    // absence), jamais pendant une seance ni hors ligne.
+                    child: MiseAJourSilencieuse(
                       enSeance: () => seanceEnCours(
                         routeur.routerDelegate.currentConfiguration.uri.path,
                       ),
-                      ecoute: ecouteSeance(routeur.routerDelegate),
-                      child: CoucheAvis(
-                        avis: <Widget>[
-                          const BandeauAvisEphemere(),
-                          // HORS-SALLE-1 (directeur, 12/11/2026 au soir) : le son
-                          // bloque, salle reduite.
-                          BandeauSonBloqueHorsSalle(routeur: routeur),
-                          // NOTIF-DEFAUT, H14 : la demande des notifications, une fois
-                          // par moment et par appareil ; muette sur la salle.
-                          BandeauInvitationPush(routeur: routeur),
-                          // L'observation reste visible tant qu'elle dure, posee
-                          // par-dessus, sans croix.
-                          if (observation != null)
-                            BandeauObservation(observation: observation),
-                        ],
-                        child: Column(
-                          children: <Widget>[
-                            // L'eleve sorti pendant son absence hors de l'application
-                            // retrouve l'ecran du retour (ne rend rien).
-                            RetourHorsApplication(routeur: routeur),
-                            // R3 (30/10/2026) : tirer pour rafraichir (`PageShell`) et
-                            // relire au retour sur un onglet ou dans l'application.
-                            // Directeur, 31/10/2026 : « Seance toujours en direct » sur
-                            // tous les ecrans hors de la salle, tant que l'appel continue.
-                            Expanded(
-                              child: BarreSeanceEnDirect(
-                                routeur: routeur,
-                                child: RelectureGenerale(
-                                  // FIL-ARIANE (06/11/2026) : l'arbre des routes du role,
-                                  // lu une fois ici, pour le fil de chaque `PageShell`.
-                                  child: ContexteFilAriane(
-                                    plan: planFilPour(session),
-                                    // NOM-PROPRE (14/11/2026) : un nom a corriger
-                                    // passe avant tout le reste.
-                                    child: GardeNomPropre(
-                                      child: rendu ?? const SizedBox.shrink(),
+                      // Les morceaux de l'application se chargent d'avance,
+                      // en silence, apres l'ouverture (`PageDifferee`).
+                      child: PrechargementMorceaux(
+                        morceaux: morceauxDifferesApplication,
+                        enSeance: () => seanceEnCours(
+                          routeur.routerDelegate.currentConfiguration.uri.path,
+                        ),
+                        ecoute: ecouteSeance(routeur.routerDelegate),
+                        child: CoucheAvis(
+                          avis: <Widget>[
+                            const BandeauAvisEphemere(),
+                            // HORS-SALLE-1 (directeur, 12/11/2026 au soir) : le son
+                            // bloque, salle reduite.
+                            BandeauSonBloqueHorsSalle(routeur: routeur),
+                            // NOTIF-DEFAUT, H14 : la demande des notifications, une fois
+                            // par moment et par appareil ; muette sur la salle.
+                            BandeauInvitationPush(routeur: routeur),
+                            // L'observation reste visible tant qu'elle dure, posee
+                            // par-dessus, sans croix.
+                            if (observation != null)
+                              BandeauObservation(observation: observation),
+                          ],
+                          child: Column(
+                            children: <Widget>[
+                              // L'eleve sorti pendant son absence hors de l'application
+                              // retrouve l'ecran du retour (ne rend rien).
+                              RetourHorsApplication(routeur: routeur),
+                              // R3 (30/10/2026) : tirer pour rafraichir (`PageShell`) et
+                              // relire au retour sur un onglet ou dans l'application.
+                              // Directeur, 31/10/2026 : « Seance toujours en direct » sur
+                              // tous les ecrans hors de la salle, tant que l'appel continue.
+                              Expanded(
+                                child: BarreSeanceEnDirect(
+                                  routeur: routeur,
+                                  child: RelectureGenerale(
+                                    // FIL-ARIANE (06/11/2026) : l'arbre des routes du role,
+                                    // lu une fois ici, pour le fil de chaque `PageShell`.
+                                    child: ContexteFilAriane(
+                                      plan: planFilPour(session),
+                                      // NOM-PROPRE (14/11/2026) : un nom a corriger
+                                      // passe avant tout le reste.
+                                      child: GardeNomPropre(
+                                        child: rendu ?? const SizedBox.shrink(),
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
