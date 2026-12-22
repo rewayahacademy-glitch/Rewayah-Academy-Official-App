@@ -35307,7 +35307,7 @@ class Traductions$carteMembre$choix$fr {
 	String get photoDetail => 'Sans photo, la porte de l\'académie prend sa place.';
 
 	/// fr: 'Aucune photo sur ce profil : la porte de l'académie prend sa place.'
-	String get sansPhoto => 'Aucune photo sur ce profil : la porte de l\'académie prend sa place.';
+	String get sansPhoto => 'Aucune photo sur ce profil : la porte de l\'académie prend sa place.';
 }
 
 // Path: carteMembre.langues
@@ -35370,7 +35370,7 @@ class Traductions$carteMembre$refaire$fr {
 	String get titre => 'Refaire la carte';
 
 	/// fr: 'L'ancienne carte ne sera plus valable : en la scannant, on lira qu'elle a été remplacée.'
-	String get consequence => 'L\'ancienne carte ne sera plus valable : en la scannant, on lira qu\'elle a été remplacée.';
+	String get consequence => 'L\'ancienne carte ne sera plus valable : en la scannant, on lira qu\'elle a été remplacée.';
 }
 
 // Path: carteMembre.annuler
@@ -35382,10 +35382,10 @@ class Traductions$carteMembre$annuler$fr {
 	// Translations
 
 	/// fr: 'Annuler cette carte ?'
-	String get titre => 'Annuler cette carte ?';
+	String get titre => 'Annuler cette carte ?';
 
 	/// fr: 'En la scannant, on lira qu'elle est annulée. Une carte annulée ne revient pas ; une nouvelle peut être créée.'
-	String get consequence => 'En la scannant, on lira qu\'elle est annulée. Une carte annulée ne revient pas ; une nouvelle peut être créée.';
+	String get consequence => 'En la scannant, on lira qu\'elle est annulée. Une carte annulée ne revient pas ; une nouvelle peut être créée.';
 }
 
 // Path: carteMembre.partage
@@ -35403,7 +35403,7 @@ class Traductions$carteMembre$partage$fr {
 	String get adulte => 'Le nom, le rôle et le matricule, sans le code de vérification.';
 
 	/// fr: 'Le prénom seulement : ni photo, ni nom de famille, ni matricule, ni code.'
-	String get mineur => 'Le prénom seulement : ni photo, ni nom de famille, ni matricule, ni code.';
+	String get mineur => 'Le prénom seulement : ni photo, ni nom de famille, ni matricule, ni code.';
 
 	/// fr: 'Carrée'
 	String get carre => 'Carrée';
@@ -35427,7 +35427,7 @@ class Traductions$carteMembre$apercu$fr {
 	String recto({required Object dePrenom}) => 'Recto de la carte ${dePrenom}';
 
 	/// fr: 'Verso de la carte : le code à scanner'
-	String get verso => 'Verso de la carte : le code à scanner';
+	String get verso => 'Verso de la carte : le code à scanner';
 
 	/// fr: 'Image à partager {dePrenom}'
 	String image({required Object dePrenom}) => 'Image à partager ${dePrenom}';
@@ -35469,10 +35469,10 @@ class Traductions$carteMembre$echec$fr {
 	// Translations
 
 	/// fr: 'Cette carte n'est pas la vôtre : elle n'a pas été créée.'
-	String get acces => 'Cette carte n\'est pas la vôtre : elle n\'a pas été créée.';
+	String get acces => 'Cette carte n\'est pas la vôtre : elle n\'a pas été créée.';
 
 	/// fr: 'La carte n'a pas été créée : l'inscription n'est pas acceptée, ou elle a pris fin.'
-	String get pasMembre => 'La carte n\'a pas été créée : l\'inscription n\'est pas acceptée, ou elle a pris fin.';
+	String get pasMembre => 'La carte n\'a pas été créée : l\'inscription n\'est pas acceptée, ou elle a pris fin.';
 
 	/// fr: 'Trop de cartes créées dans l'heure. Réessayez dans une heure.'
 	String get tropDeCartes => 'Trop de cartes créées dans l\'heure. Réessayez dans une heure.';
@@ -94181,7 +94181,7 @@ extension on Traductions {
 			'carteMembre.choix.langue' => 'Langue de la carte',
 			'carteMembre.choix.photo' => 'Mettre la photo',
 			'carteMembre.choix.photoDetail' => 'Sans photo, la porte de l\'académie prend sa place.',
-			'carteMembre.choix.sansPhoto' => 'Aucune photo sur ce profil : la porte de l\'académie prend sa place.',
+			'carteMembre.choix.sansPhoto' => 'Aucune photo sur ce profil : la porte de l\'académie prend sa place.',
 			'carteMembre.langues.fr' => 'Français',
 			'carteMembre.langues.en' => 'English',
 			'carteMembre.langues.ar' => 'العربية',
@@ -94194,17 +94194,17 @@ extension on Traductions {
 			'carteMembre.actions.annuler' => 'Annuler la carte',
 			'carteMembre.papier' => 'Le PDF a la taille exacte d\'une carte bancaire, recto et verso. L\'impression donne une feuille A4 à découper et à plier.',
 			'carteMembre.refaire.titre' => 'Refaire la carte',
-			'carteMembre.refaire.consequence' => 'L\'ancienne carte ne sera plus valable : en la scannant, on lira qu\'elle a été remplacée.',
-			'carteMembre.annuler.titre' => 'Annuler cette carte ?',
-			'carteMembre.annuler.consequence' => 'En la scannant, on lira qu\'elle est annulée. Une carte annulée ne revient pas ; une nouvelle peut être créée.',
+			'carteMembre.refaire.consequence' => 'L\'ancienne carte ne sera plus valable : en la scannant, on lira qu\'elle a été remplacée.',
+			'carteMembre.annuler.titre' => 'Annuler cette carte ?',
+			'carteMembre.annuler.consequence' => 'En la scannant, on lira qu\'elle est annulée. Une carte annulée ne revient pas ; une nouvelle peut être créée.',
 			'carteMembre.partage.titre' => 'L\'image à partager',
 			'carteMembre.partage.adulte' => 'Le nom, le rôle et le matricule, sans le code de vérification.',
-			'carteMembre.partage.mineur' => 'Le prénom seulement : ni photo, ni nom de famille, ni matricule, ni code.',
+			'carteMembre.partage.mineur' => 'Le prénom seulement : ni photo, ni nom de famille, ni matricule, ni code.',
 			'carteMembre.partage.carre' => 'Carrée',
 			'carteMembre.partage.vertical' => 'Verticale',
 			'carteMembre.partage.texte' => 'Membre de Rewayah Academy',
 			'carteMembre.apercu.recto' => ({required Object dePrenom}) => 'Recto de la carte ${dePrenom}',
-			'carteMembre.apercu.verso' => 'Verso de la carte : le code à scanner',
+			'carteMembre.apercu.verso' => 'Verso de la carte : le code à scanner',
 			'carteMembre.apercu.image' => ({required Object dePrenom}) => 'Image à partager ${dePrenom}',
 			'carteMembre.fait.creee' => 'Carte créée.',
 			'carteMembre.fait.annulee' => 'Carte annulée.',
@@ -94212,8 +94212,8 @@ extension on Traductions {
 			'carteMembre.fait.impression' => 'La fenêtre d\'impression est ouverte. Gardez la taille réelle (100 %).',
 			'carteMembre.fait.partagee' => 'Image partagée.',
 			'carteMembre.fait.enregistree' => 'Image enregistrée.',
-			'carteMembre.echec.acces' => 'Cette carte n\'est pas la vôtre : elle n\'a pas été créée.',
-			'carteMembre.echec.pasMembre' => 'La carte n\'a pas été créée : l\'inscription n\'est pas acceptée, ou elle a pris fin.',
+			'carteMembre.echec.acces' => 'Cette carte n\'est pas la vôtre : elle n\'a pas été créée.',
+			'carteMembre.echec.pasMembre' => 'La carte n\'a pas été créée : l\'inscription n\'est pas acceptée, ou elle a pris fin.',
 			'carteMembre.echec.tropDeCartes' => 'Trop de cartes créées dans l\'heure. Réessayez dans une heure.',
 			'carteMembre.echec.panne' => 'Le serveur n\'a pas confirmé la carte. Réessayez.',
 			'carteMembre.echec.rendu' => 'La carte n\'a pas pu être dessinée. Rechargez la page, puis réessayez.',

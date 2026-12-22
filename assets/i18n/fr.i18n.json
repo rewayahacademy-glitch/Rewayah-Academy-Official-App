@@ -23085,7 +23085,7 @@
       "langue": "Langue de la carte",
       "photo": "Mettre la photo",
       "photoDetail": "Sans photo, la porte de l'académie prend sa place.",
-      "sansPhoto": "Aucune photo sur ce profil : la porte de l'académie prend sa place."
+      "sansPhoto": "Aucune photo sur ce profil\u00a0: la porte de l'académie prend sa place."
     },
     "langues": {
       "fr": "Français",
@@ -23104,23 +23104,23 @@
     "papier": "Le PDF a la taille exacte d'une carte bancaire, recto et verso. L'impression donne une feuille A4 à découper et à plier.",
     "refaire": {
       "titre": "Refaire la carte",
-      "consequence": "L'ancienne carte ne sera plus valable : en la scannant, on lira qu'elle a été remplacée."
+      "consequence": "L'ancienne carte ne sera plus valable\u00a0: en la scannant, on lira qu'elle a été remplacée."
     },
     "annuler": {
-      "titre": "Annuler cette carte ?",
-      "consequence": "En la scannant, on lira qu'elle est annulée. Une carte annulée ne revient pas ; une nouvelle peut être créée."
+      "titre": "Annuler cette carte\u00a0?",
+      "consequence": "En la scannant, on lira qu'elle est annulée. Une carte annulée ne revient pas\u00a0; une nouvelle peut être créée."
     },
     "partage": {
       "titre": "L'image à partager",
       "adulte": "Le nom, le rôle et le matricule, sans le code de vérification.",
-      "mineur": "Le prénom seulement : ni photo, ni nom de famille, ni matricule, ni code.",
+      "mineur": "Le prénom seulement\u00a0: ni photo, ni nom de famille, ni matricule, ni code.",
       "carre": "Carrée",
       "vertical": "Verticale",
       "texte": "Membre de Rewayah Academy"
     },
     "apercu": {
       "recto": "Recto de la carte {dePrenom}",
-      "verso": "Verso de la carte : le code à scanner",
+      "verso": "Verso de la carte\u00a0: le code à scanner",
       "image": "Image à partager {dePrenom}"
     },
     "fait": {
@@ -23132,8 +23132,8 @@
       "enregistree": "Image enregistrée."
     },
     "echec": {
-      "acces": "Cette carte n'est pas la vôtre : elle n'a pas été créée.",
-      "pasMembre": "La carte n'a pas été créée : l'inscription n'est pas acceptée, ou elle a pris fin.",
+      "acces": "Cette carte n'est pas la vôtre\u00a0: elle n'a pas été créée.",
+      "pasMembre": "La carte n'a pas été créée\u00a0: l'inscription n'est pas acceptée, ou elle a pris fin.",
       "tropDeCartes": "Trop de cartes créées dans l'heure. Réessayez dans une heure.",
       "panne": "Le serveur n'a pas confirmé la carte. Réessayez.",
       "rendu": "La carte n'a pas pu être dessinée. Rechargez la page, puis réessayez.",

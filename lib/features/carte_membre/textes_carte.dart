@@ -24,17 +24,27 @@ String roleCarte(Traductions t, FaitsCarte f) {
 }
 
 /// « décembre 2026 ».
-String moisCarte(Traductions t, DateTime d) => t.carteMembre.carte.mois(
-  mois: t.commun.dates.mois[d.month - 1],
-  annee: d.year.toString(),
+String moisCarte(Traductions t, DateTime d) => _dansUnePhrase(
+  t.carteMembre.carte.mois(
+    mois: t.commun.dates.mois[d.month - 1],
+    annee: d.year.toString(),
+  ),
 );
 
 /// « 31 décembre 2027 ».
-String dateCarte(Traductions t, DateTime d) => t.carteMembre.carte.date(
-  jour: d.day.toString(),
-  mois: t.commun.dates.mois[d.month - 1],
-  annee: d.year.toString(),
+String dateCarte(Traductions t, DateTime d) => _dansUnePhrase(
+  t.carteMembre.carte.date(
+    jour: d.day.toString(),
+    mois: t.commun.dates.mois[d.month - 1],
+    annee: d.year.toString(),
+  ),
 );
+
+/// [date] sans ses isolats de sens : la phrase qui la recoit l'isole deja en
+/// entier. Un isolat qui ne contient que des isolats n'a pas de sens propre, et
+/// l'arabe lirait l'annee avant le jour.
+String _dansUnePhrase(String date) =>
+    date.replaceAll(RegExp('[\u2066-\u2069]'), '');
 
 /// La page publique de verification, dans la langue de la carte ; avec [code],
 /// elle s'ouvre sur le resultat (le lien du QR).

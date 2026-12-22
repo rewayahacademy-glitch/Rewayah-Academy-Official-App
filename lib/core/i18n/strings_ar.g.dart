@@ -17771,8 +17771,8 @@ class _Traductions$carteMembre$carte$ar extends Traductions$carteMembre$carte$fr
 	@override String get scanner => 'امسحوا الرمز، أو اكتبوه في';
 	@override String get depuis => 'عضو منذ';
 	@override String get jusquAu => 'صالحة حتى';
-	@override String mois({required Object mois, required Object annee}) => '${mois} ${annee}';
-	@override String date({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}';
+	@override String mois({required Object mois, required Object annee}) => '⁨${mois}⁩ ⁨${annee}⁩';
+	@override String date({required Object jour, required Object mois, required Object annee}) => '⁨${jour}⁩ ⁨${mois}⁩ ⁨${annee}⁩';
 	@override String get membre => 'عضو في أكاديمية الرواية';
 }
 
@@ -58069,8 +58069,8 @@ extension on TraductionsAr {
 			'carteMembre.carte.scanner' => 'امسحوا الرمز، أو اكتبوه في',
 			'carteMembre.carte.depuis' => 'عضو منذ',
 			'carteMembre.carte.jusquAu' => 'صالحة حتى',
-			'carteMembre.carte.mois' => ({required Object mois, required Object annee}) => '${mois} ${annee}',
-			'carteMembre.carte.date' => ({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}',
+			'carteMembre.carte.mois' => ({required Object mois, required Object annee}) => '⁨${mois}⁩ ⁨${annee}⁩',
+			'carteMembre.carte.date' => ({required Object jour, required Object mois, required Object annee}) => '⁨${jour}⁩ ⁨${mois}⁩ ⁨${annee}⁩',
 			'carteMembre.carte.membre' => 'عضو في أكاديمية الرواية',
 			'carteMembre.feuille.titre' => 'بطاقة عضوية للقصّ',
 			'carteMembre.feuille.decouper' => 'قصّوا على امتداد العلامات.',

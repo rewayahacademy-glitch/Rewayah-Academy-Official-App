@@ -24377,8 +24377,8 @@
       "scanner": "امسحوا الرمز، أو اكتبوه في",
       "depuis": "عضو منذ",
       "jusquAu": "صالحة حتى",
-      "mois": "{mois} {annee}",
-      "date": "{jour} {mois} {annee}",
+      "mois": "⁨{mois}⁩ ⁨{annee}⁩",
+      "date": "⁨{jour}⁩ ⁨{mois}⁩ ⁨{annee}⁩",
       "membre": "عضو في أكاديمية الرواية"
     },
     "feuille": {
