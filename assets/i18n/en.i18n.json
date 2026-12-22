@@ -11468,6 +11468,8 @@
       "semantique": "Country: {pays}"
     },
     "classes": {
+      "pointAFaire": "End-of-session check to do",
+      "rappelPoint": "An end-of-session check remains to be written",
       "titre": "Classes",
       "vide": "No class assigned",
       "videDetail": "Confirmed classes will appear here.",
@@ -11492,7 +11494,7 @@
       },
       "remplacement": "Replacement",
       "rappelCahier": "A handover notebook remains to be approved",
-      "cahierAValider": "End-of-session check to do",
+      "cahierAValider": "Handover notebook to approve",
       "titreClasse": "Class {nom}",
       "publicEnfants": "Children",
       "publicAdultes": "Adults",
@@ -12078,6 +12080,9 @@
       "horsLigneFeuille": "This slot cannot be saved now. Your choices stay displayed: come back to save it when sending is possible again."
     },
     "ficheGroupe": {
+      "pointEnvoye": "Sent",
+      "pointAttendu": "To write",
+      "pointTitre": "Last end-of-session check",
       "reglagesClasse": "Class settings",
       "reglagesClasseDetail": "Break during the session, class cards, surahs to withdraw",
       "reglagesDeplier": "Open",
@@ -22862,6 +22867,10 @@
     }
   },
   "pointSeance": {
+    "voirLecteur": "See the end-of-session check of class {classe}",
+    "voir": "See the end-of-session check",
+    "ecrireLecteur": "Write the end-of-session check of class {classe}",
+    "ecrire": "Write the end-of-session check",
     "titre": "End-of-session check",
     "sousTitre": "{classe}, session of {jour} {numero} {mois}",
     "intro": "Every student present is marked “Followed”. Tap only those who “Need reinforcing”.",

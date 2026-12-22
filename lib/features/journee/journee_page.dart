@@ -302,10 +302,14 @@ class _Corps extends ConsumerWidget {
       cahiersEnRetardProvider,
     );
 
-    final bool premiereCharge = <AsyncValue<Object?>>[seances, pause, retards]
-        .any(
+    // Le bouton d'apres cours choisit entre le point et le cahier : sans cette
+    // lecture, il changerait de mot sous le doigt.
+    final AsyncValue<EtatsPoints> etatsPoints = ref.watch(etatsPointsProvider);
+
+    final bool premiereCharge =
+        <AsyncValue<Object?>>[seances, pause, retards, etatsPoints].any(
           (AsyncValue<Object?> lecture) =>
-              !lecture.hasValue && lecture.isLoading,
+              !lecture.hasValue && !lecture.hasError && lecture.isLoading,
         );
     if (premiereCharge) return const _Squelette();
 
@@ -819,6 +823,16 @@ EmplacementEntree emplacementJournee(
       t.enseignant.journee.rejoindreSalleLecteur(classe: nomClasse),
       contexte,
     ),
+    EtatCtaSeance.remplirPoint => (
+      t.pointSeance.ecrire,
+      t.pointSeance.ecrireLecteur(classe: nomClasse),
+      t.pointSeance.paieAttend,
+    ),
+    EtatCtaSeance.voirPoint => (
+      t.pointSeance.voir,
+      t.pointSeance.voirLecteur(classe: nomClasse),
+      null,
+    ),
     EtatCtaSeance.remplirCahier => (
       t.enseignant.journee.remplirCahier,
       t.enseignant.journee.remplirCahierLecteur(classe: nomClasse),
@@ -851,8 +865,9 @@ EmplacementEntree emplacementJournee(
       contexte,
     ),
   };
-  if (voulu == EtatCtaSeance.voirCahier) {
-    // Une ligne seule : le lien « Voir le cahier » est rendu par la carte.
+  if (voulu.complete) {
+    // Une ligne seule : le lien « Voir le point » (ou le cahier) est rendu par
+    // la carte.
     return EmplacementEntree(
       role: base.role,
       etat: EtatEntree.terminee,
@@ -865,9 +880,7 @@ EmplacementEntree emplacementJournee(
   }
   return EmplacementEntree(
     role: base.role,
-    etat: voulu == EtatCtaSeance.remplirCahier
-        ? EtatEntree.terminee
-        : base.etat,
+    etat: voulu.aCompleter ? EtatEntree.terminee : base.etat,
     forme: FormeEntree.bouton,
     libelle: libelle,
     libelleLecteur: lecteur,
@@ -923,9 +936,7 @@ class _CarteProchaineSeance extends ConsumerWidget {
       ),
     );
     final bool enCours = cta.enDirect;
-    final bool terminee =
-        cta.etat == EtatCtaSeance.remplirCahier ||
-        cta.etat == EtatCtaSeance.voirCahier;
+    final bool terminee = cta.etat.aCompleter || cta.etat.complete;
     final String nom = _nomClasse(cours.groupeLibelle);
     final DeclarationAbsence? declaration = ref.watch(
       declarationAbsenceProvider,
@@ -1169,31 +1180,47 @@ class _CarteProchaineSeance extends ConsumerWidget {
                   Ecart.vLg,
                   EmplacementEntreeVue(
                     emplacement: emplacement,
-                    onEntrer: () => _agir(context, ref, cours, emplacement),
+                    onEntrer: () =>
+                        _agir(context, ref, cours, emplacement, cta.etat),
                     onReessayer: () =>
                         ref.invalidate(seancesEnseignantProvider),
                   ),
-                  // CTA-FIN-1 : cahier depose, « Voir le cahier » est un lien
+                  // CTA-FIN-1 : point ou cahier envoye, le revoir est un lien
                   // discret, jamais un bouton plein (K-56).
-                  if (cta.etat == EtatCtaSeance.voirCahier &&
+                  if (cta.etat.complete &&
                       !emplacement.reessayer &&
                       absence == null) ...<Widget>[
                     Ecart.vSm,
                     Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: LienFleche(
-                        key: const ValueKey<String>('journee-voir-cahier'),
-                        libelle: t.enseignant.journee.voirCahier(
-                          classe: deDevant(
-                            nom,
-                            cle: 'enseignant.journee.voirCahier',
-                          ),
-                        ),
-                        onPress: () => unawaited(
-                          GoRouter.of(context)
-                              .push<void>(Routes.cahierPour(cours.id)),
-                        ),
-                      ),
+                      child: cta.etat == EtatCtaSeance.voirPoint
+                          ? LienFleche(
+                              key: const ValueKey<String>('journee-voir-point'),
+                              libelle: t.pointSeance.voir,
+                              libelleSemantique: t.pointSeance.voirLecteur(
+                                classe: nom,
+                              ),
+                              onPress: () => unawaited(
+                                GoRouter.of(
+                                  context,
+                                ).push<void>(Routes.pointSeancePour(cours.id)),
+                              ),
+                            )
+                          : LienFleche(
+                              key: const ValueKey<String>(
+                                'journee-voir-cahier',
+                              ),
+                              libelle: t.enseignant.journee.voirCahier(
+                                classe: deDevant(
+                                  nom,
+                                  cle: 'enseignant.journee.voirCahier',
+                                ),
+                              ),
+                              onPress: () => unawaited(
+                                GoRouter.of(context)
+                                    .push<void>(Routes.cahierPour(cours.id)),
+                              ),
+                            ),
                     ),
                   ],
                   // ENS-13 : l'absence s'ouvre depuis sa seance (E3), une fois,
@@ -1288,14 +1315,22 @@ class _CarteProchaineSeance extends ConsumerWidget {
     );
   }
 
-  /// Ou mene le bouton unique : le cahier, sinon la Classe (sa preparation).
+  /// Ou mene le bouton unique : le point de fin de seance, le cahier, sinon la
+  /// Classe (sa preparation).
   Future<void> _agir(
     BuildContext context,
     WidgetRef ref,
     SeanceEnseignant cours,
     EmplacementEntree emplacement,
+    EtatCtaSeance etat,
   ) async {
     final GoRouter routeur = GoRouter.of(context);
+    if (etat == EtatCtaSeance.remplirPoint &&
+        emplacement.libelle == t.pointSeance.ecrire) {
+      await routeur.push<void>(Routes.pointSeancePour(cours.id));
+      if (context.mounted) relireApresPoint(ref.invalidate);
+      return;
+    }
     if (emplacement.libelle == t.enseignant.journee.remplirCahier) {
       await routeur.push<void>(Routes.cahierPour(cours.id));
       if (context.mounted) {

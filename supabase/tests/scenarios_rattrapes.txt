@@ -164,6 +164,7 @@ scenarios_piece_type.sql
 isole scenarios_plan_de_classe_a.sql
 scenarios_point_de_seance.sql
 scenarios_point_de_seance_paie.sql
+scenarios_etats_points_seance.sql
 scenarios_praxis_candidats.sql
 scenarios_praxis_dossier_complet.sql
 scenarios_praxis_purge_journal.sql

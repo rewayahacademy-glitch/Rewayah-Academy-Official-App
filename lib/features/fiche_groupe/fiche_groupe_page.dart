@@ -16,6 +16,7 @@ import '../../core/fraicheur/classe_disparue.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/point_seance/port_point_seance.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
@@ -725,8 +726,22 @@ class _Preparation extends ConsumerWidget {
       ref.watch(seancesEnseignantProvider).value,
       groupeId,
     );
-    final String? transmission = derniere == null
+    // Le point de fin de seance tient lieu de cahier quand la regle s'applique.
+    // Tant que son etat n'est pas connu, la ligne se tait.
+    final EtatPoint point = derniere == null
+        ? EtatPoint.horsRegle
+        : (ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible).pour(
+            derniere.id,
+            derniere.debut,
+          );
+    final bool parPoint =
+        point == EtatPoint.aEcrire || point == EtatPoint.envoye;
+    final String? transmission = derniere == null || point == EtatPoint.inconnu
         ? null
+        : point == EtatPoint.aEcrire
+        ? t.enseignant.ficheGroupe.pointAttendu
+        : point == EtatPoint.envoye
+        ? t.enseignant.ficheGroupe.pointEnvoye
         : derniere.attendSonCahier
         ? t.enseignant.ficheGroupe.cahierAttendu
         : t.enseignant.ficheGroupe.cahierEnvoye;
@@ -752,7 +767,13 @@ class _Preparation extends ConsumerWidget {
             t.enseignant.ficheGroupe.objectif,
             preparation?.objectif,
           ),
-          (AppIcons.cahier, t.enseignant.ficheGroupe.cahierTitre, transmission),
+          (
+            parPoint ? AppIcons.suivi : AppIcons.cahier,
+            parPoint
+                ? t.enseignant.ficheGroupe.pointTitre
+                : t.enseignant.ficheGroupe.cahierTitre,
+            transmission,
+          ),
         ];
     final List<(AppIcon, String, String)> lignes = <(AppIcon, String, String)>[
       for (final (AppIcon icone, String libelle, String? valeur) in candidates)

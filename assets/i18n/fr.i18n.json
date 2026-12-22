@@ -11459,6 +11459,8 @@
       "semantique": "Pays\u00a0: {pays}"
     },
     "classes": {
+      "pointAFaire": "Point de fin de séance à faire",
+      "rappelPoint": "Un point de fin de séance reste à écrire",
       "titre": "Classes",
       "vide": "Aucune classe attribuée",
       "videDetail": "Les classes confirmées apparaîtront ici.",
@@ -11483,7 +11485,7 @@
       },
       "remplacement": "Remplacement",
       "rappelCahier": "Un cahier de transmission reste à valider",
-      "cahierAValider": "Point de fin de séance à faire",
+      "cahierAValider": "Cahier de transmission à valider",
       "titreClasse": "Classe {nom}",
       "publicEnfants": "Enfants",
       "publicAdultes": "Adultes",
@@ -12066,6 +12068,9 @@
       "horsLigneFeuille": "Cette plage ne peut pas être enregistrée maintenant. Vos choix restent affichés\u00a0: revenez l'enregistrer quand l'envoi sera de nouveau possible."
     },
     "ficheGroupe": {
+      "pointEnvoye": "Envoyé",
+      "pointAttendu": "À écrire",
+      "pointTitre": "Dernier point de fin de séance",
       "reglagesClasse": "Réglages de la classe",
       "reglagesClasseDetail": "Pause pendant la séance, cartes de la classe, sourates à retirer",
       "reglagesDeplier": "Ouvrir",
@@ -22850,6 +22855,10 @@
     }
   },
   "pointSeance": {
+    "voirLecteur": "Voir le point de fin de séance de la classe {classe}",
+    "voir": "Voir le point de fin de séance",
+    "ecrireLecteur": "Écrire le point de fin de séance de la classe {classe}",
+    "ecrire": "Écrire le point de fin de séance",
     "titre": "Point de fin de séance",
     "sousTitre": "{classe}, séance du {jour} {numero} {mois}",
     "intro": "Tous les présents sont marqués «\u00a0A suivi\u00a0». Touchez seulement ceux qui sont «\u00a0À renforcer\u00a0».",

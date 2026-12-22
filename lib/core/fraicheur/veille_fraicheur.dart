@@ -79,6 +79,8 @@ import '../observabilite/supervision.dart';
 import '../offres/service_offres.dart'
     show parcoursFoyerProvider, reglesAcademieProvider;
 import '../planning/service_planning.dart' show seancesProvider;
+import '../point_seance/port_point_seance.dart'
+    show etatsPointsProvider, pointsAFaireProvider;
 import '../priere/service_priere.dart' show pausePrevueProvider;
 import '../reseau/service_reseau.dart';
 import '../seance_famille/port_seances_famille.dart';
@@ -131,6 +133,10 @@ final Map<FamilleLecture, List<void Function(Ref)>> lecturesVeillees =
         (Ref ref) => ref.invalidate(seancesEnseignantProvider),
         (Ref ref) => ref.invalidate(rosterSeanceProvider),
         (Ref ref) => ref.invalidate(cahiersEnRetardProvider),
+        // Une seance qui se termine attend son point : le bouton de l'accueil
+        // et « A terminer » le disent sans geste.
+        (Ref ref) => ref.invalidate(pointsAFaireProvider),
+        (Ref ref) => ref.invalidate(etatsPointsProvider),
         (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
         (Ref ref) => ref.invalidate(accueilAdulteProvider),
         (Ref ref) => ref.read(generationVeilleProvider.notifier).avancer(),

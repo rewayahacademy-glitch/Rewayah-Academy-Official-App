@@ -8,8 +8,8 @@ import 'package:flutter_riverpod/misc.dart'
     show ProviderFamily, ProviderOrFamily;
 
 import '../controle/service_controle.dart' show graceApresFin;
-import '../tc_horloge/port_horloge_seance.dart'
-    show depassementClasseProvider;
+import '../point_seance/port_point_seance.dart';
+import '../tc_horloge/port_horloge_seance.dart' show depassementClasseProvider;
 import '../video/pre_vol.dart' show seuilOuvertureSalle;
 import 'cta_seance.dart';
 import 'modeles_enseignant.dart';
@@ -38,12 +38,18 @@ carteSeanceEnseignantProvider = Provider.autoDispose
             g: ref.watch(depassementClasseProvider(g)),
         };
         Duration graceDe(String? g) => graces[g] ?? graceApresFin;
+        // Le point ou le cahier : la regle vient du serveur. Pas encore lue ou
+        // illisible, le bouton mene au point, jamais a un cahier inutile.
+        final AsyncValue<EtatsPoints> lecture = ref.watch(etatsPointsProvider);
+        final EtatsPoints etats = lecture.value ?? EtatsPoints.illisible;
+        EtatPoint pointDe(SeanceEnseignant s) => etats.pour(s.id, s.debut);
         final SeanceEnseignant? seance = seanceDeLaCarte(
           seances,
           maintenant,
           fenetreAcces: seuilOuvertureSalle,
           graceApresFin: graceApresFin,
           graceDe: graceDe,
+          pointDe: pointDe,
         );
         if (seance == null) return null;
         return (
@@ -54,6 +60,7 @@ carteSeanceEnseignantProvider = Provider.autoDispose
             fenetreAcces: seuilOuvertureSalle,
             graceApresFin: graceApresFin,
             graceDe: graceDe,
+            pointDe: pointDe,
           ),
         );
       },
