@@ -501,6 +501,7 @@ class _Traductions$contrats$en extends Traductions$contrats$fr {
 	@override String get points => 'The main points';
 	@override String get texte => 'The full text';
 	@override String version({required Object version}) => 'Version ${version}';
+	@override String versionOuverte({required Object version}) => 'Version ${version} · Text opened';
 	@override late final _Traductions$contrats$pieces$en pieces = _Traductions$contrats$pieces$en._(_root);
 	@override late final _Traductions$contrats$parties$en parties = _Traductions$contrats$parties$en._(_root);
 	@override late final _Traductions$contrats$fonctions$en fonctions = _Traductions$contrats$fonctions$en._(_root);
@@ -4861,7 +4862,7 @@ class _Traductions$contrats$manque$en extends Traductions$contrats$manque$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get ouvrir => 'Open the contract text first, then tick this box.';
+	@override String ouvrir({required Object piece}) => 'Open “${piece}” first, then tick this box.';
 	@override String get cocher => 'Tick this box to sign.';
 	@override String get debut => 'Choose an answer to sign.';
 	@override String get nom => 'Write your full name to sign.';

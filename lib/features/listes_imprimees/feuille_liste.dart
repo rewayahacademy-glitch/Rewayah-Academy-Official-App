@@ -146,6 +146,10 @@ class _EtatFeuilleListe extends ConsumerState<FeuilleListe> {
   /// servent a l'apercu, puis au papier.
   final Map<String, ui.Image?> _images = <String, ui.Image?>{};
 
+  /// Qui imprime, lu pendant la construction : le papier se dessine aussi hors
+  /// d'elle, ou un provider ne s'ecoute pas.
+  String _par = '';
+
   SourceListe get _s => widget.source;
 
   @override
@@ -181,7 +185,6 @@ class _EtatFeuilleListe extends ConsumerState<FeuilleListe> {
     final DateTime maintenant = DateTime.now();
     final String jour = dateCarte(t, maintenant);
     String deux(int n) => n.toString().padLeft(2, '0');
-    final String par = (ref.watch(nomDuCompteProvider).value ?? '').trim();
     // Un resume de l'apercu seul serait faux : il attend toute la liste.
     final String resume = lignes.length < _combien ? '' : _resume(lignes);
     return DessinListe(
@@ -215,7 +218,7 @@ class _EtatFeuilleListe extends ConsumerState<FeuilleListe> {
             heure: '${deux(maintenant.hour)}:${deux(maintenant.minute)}',
           ),
         ),
-        if (par.isNotEmpty) (b.faitPar, par),
+        if (_par.isNotEmpty) (b.faitPar, _par),
         if (_fiches)
           (b.liste, <String>[_s.titre, ?_s.precision].join(' · '))
         else if (resume.isNotEmpty)
@@ -419,6 +422,7 @@ class _EtatFeuilleListe extends ConsumerState<FeuilleListe> {
   @override
   Widget build(BuildContext context) {
     final k = t.listesImprimees;
+    _par = (ref.watch(nomDuCompteProvider).value ?? '').trim();
     final TextTheme textes = Theme.of(context).textTheme;
     final bool imprimable = ref.watch(imprimerPagesProvider) != null;
     final int plafond = _plafond;

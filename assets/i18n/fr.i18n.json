@@ -1434,6 +1434,7 @@
     "points": "Les points importants",
     "texte": "Le texte entier",
     "version": "Version {version}",
+    "versionOuverte": "Version {version} · Texte ouvert",
     "pieces": {
       "contrat": "Le contrat",
       "conduite": "Annexe 1\u00a0: le code de conduite",
@@ -1481,7 +1482,7 @@
       "signer": "Signer le contrat"
     },
     "manque": {
-      "ouvrir": "Ouvrez d'abord le texte du contrat, puis cochez cette case.",
+      "ouvrir": "Ouvrez d'abord « {piece} », puis cochez cette case.",
       "cocher": "Cochez cette case pour signer.",
       "debut": "Choisissez une réponse pour signer.",
       "nom": "Écrivez votre nom complet pour signer.",

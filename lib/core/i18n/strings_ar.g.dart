@@ -1368,6 +1368,7 @@ class _Traductions$contrats$ar extends Traductions$contrats$fr {
 	@override String get points => 'أهم النقاط';
 	@override String get texte => 'النص الكامل';
 	@override String version({required Object version}) => 'الإصدار ⁨${version}⁩';
+	@override String versionOuverte({required Object version}) => 'الإصدار ⁨${version}⁩ · فُتح النص';
 	@override late final _Traductions$contrats$pieces$ar pieces = _Traductions$contrats$pieces$ar._(_root);
 	@override late final _Traductions$contrats$parties$ar parties = _Traductions$contrats$parties$ar._(_root);
 	@override late final _Traductions$contrats$fonctions$ar fonctions = _Traductions$contrats$fonctions$ar._(_root);
@@ -11276,7 +11277,7 @@ class _Traductions$contrats$manque$ar extends Traductions$contrats$manque$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get ouvrir => 'يلزم فتح نص العقد أولًا، ثم وضع علامة في هذه الخانة.';
+	@override String ouvrir({required Object piece}) => 'يلزم فتح «⁨${piece}⁩» أولًا، ثم وضع علامة في هذه الخانة.';
 	@override String get cocher => 'ضعوا علامة في هذه الخانة للتوقيع.';
 	@override String get debut => 'اختاروا جوابًا للتوقيع.';
 	@override String get nom => 'اكتبوا الاسم الكامل للتوقيع.';

@@ -1434,6 +1434,7 @@
     "points": "The main points",
     "texte": "The full text",
     "version": "Version {version}",
+    "versionOuverte": "Version {version} · Text opened",
     "pieces": {
       "contrat": "The contract",
       "conduite": "Annex 1: the code of conduct",
@@ -1481,7 +1482,7 @@
       "signer": "Sign the contract"
     },
     "manque": {
-      "ouvrir": "Open the contract text first, then tick this box.",
+      "ouvrir": "Open “{piece}” first, then tick this box.",
       "cocher": "Tick this box to sign.",
       "debut": "Choose an answer to sign.",
       "nom": "Write your full name to sign.",
