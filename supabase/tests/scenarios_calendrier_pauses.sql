@@ -1603,7 +1603,7 @@ INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, week
   -- Jour calcule (celui de J+10) : « notif1 » (J+3 a J+23) couvre alors J+3, J+10, J+17 ; la seance de J+3
   -- tombe dans la fermeture d'ecole « en_cours » (J a J+7), donc jamais creee ; il reste exactement deux
   -- seances de cote. Avec un vendredi fixe, le compte dependait du jour de la semaine.
-  extract(isodow FROM (now() AT TIME ZONE 'UTC')::date + 10)::int, 7, 'UTC');
+  extract(isodow FROM pg_temp.auj() + 10)::int, 7, 'UTC');
 SELECT pg_temp.changer('e7', 'c14', 'cN1');
 INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at) VALUES (pg_temp.u('cN1'), pg_temp.u('e8'), pg_catalog.now());
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
@@ -1659,7 +1659,7 @@ INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, week
   -- (J+3 a J+9) et hors de la fermeture d'ecole « en_cours » (J a J+7), qui supprime toute seance neuve
   -- de ces jours-la (CALENDRIER-ET-PAUSES, 12/11 : « aucune seance n'est creee un jour de fermeture
   -- publiee »). Avec un jour fixe (6), le test ne passait qu'a certains jours de la semaine.
-  extract(isodow FROM (now() AT TIME ZONE 'UTC')::date + 8)::int, 12, 'UTC');
+  extract(isodow FROM pg_temp.auj() + 8)::int, 12, 'UTC');
 SELECT pg_temp.changer('e6', 'cM', 'cN2');
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
 SET LOCAL ROLE authenticated;
@@ -1697,7 +1697,7 @@ INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, week
   -- Jour calcule : « tr_nuit » (J+13 a J+19) et « sans_rapport » (J+20 a J+22) doivent chacune couvrir une
   -- seance de la classe. Le jour de J+21 en donne une a J+14 et une a J+21. Avec un jeudi fixe, la seconde
   -- fermeture (3 jours) ne contenait un jeudi qu'a certains jours de la semaine.
-  extract(isodow FROM (now() AT TIME ZONE 'UTC')::date + 21)::int, 16, 'UTC');
+  extract(isodow FROM pg_temp.auj() + 21)::int, 16, 'UTC');
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.fermer('tr_nuit', 'autre', 13, 19, 'tranche', 'adulte_18_plus');
@@ -1803,7 +1803,7 @@ INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, week
   -- partir de la prochaine occurrence ; le jour de J+9 revient a J+2, sa derniere seance tombe a J+23 et la
   -- requete ci-dessous (seance a plus de 25 jours) ne trouvait jamais rien, quel que soit le jour du rejeu. Le jour
   -- de J+6 donne J+6, J+13, J+20, J+27, et reste distinct de celui de J+8 (aucun chevauchement avec b8).
-  extract(isodow FROM (now() AT TIME ZONE 'UTC')::date + 6)::int, 14, 'UTC');
+  extract(isodow FROM pg_temp.auj() + 6)::int, 14, 'UTC');
 SELECT pg_temp.changer('e6', 'cN2', 'cU');
 SELECT started_at AS debut_u FROM public.sessions WHERE groupe_id = pg_temp.u('cU') AND started_at > pg_catalog.now() + interval '25 days'
  ORDER BY started_at LIMIT 1 \gset r34_
