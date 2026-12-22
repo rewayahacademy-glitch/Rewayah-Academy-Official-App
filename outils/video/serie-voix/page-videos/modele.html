@@ -108,7 +108,7 @@ choixVu();if(!dlg.open)dlg.showModal();dlg.scrollTop=0;vid.play().catch(()=>{})}
 function pas(d){let i=ouvert;do{i+=d}while(i>=0&&i<V.length&&!visible(V[i]));if(i>=0&&i<V.length)ouvrir(i)}
 async function garder(id,x){const avant=avis[id];avis[id]={choix:"",note:"",...avant,...x,le:new Date().toISOString()};const ici=()=>V[ouvert]?.id===id;dessiner();if(ouvert>=0)choixVu();
 if(!db){dn.textContent="Vos choix ne peuvent pas être enregistrés ici : ouvrez la page dans votre compte Claude.";return}
-if(ici())dn.textContent="Enregistrement…";try{await db.doc("avis/"+id).set(avis[id]);if(ici())dn.textContent="Enregistré."}catch(e){if(avant)avis[id]=avant;else delete avis[id];dessiner();if(ouvert>=0)choixVu();if(ici())dn.textContent="Pas enregistré. Réessayez dans un instant."}}
+if(ici())dn.textContent="Enregistrement…";try{await db.doc("avis/"+id).set(avis[id]);if(ici())dn.textContent=choix(V[ouvert])?"Enregistré.":"Remarque enregistrée. Pour que la vidéo parte, touchez aussi « Je garde »."}catch(e){if(avant)avis[id]=avant;else delete avis[id];dessiner();if(ouvert>=0)choixVu();if(ici())dn.textContent="Pas enregistré. Réessayez dans un instant."}}
 const basculer=c=>()=>garder(V[ouvert].id,{choix:choix(V[ouvert])===c?"":c});
 $(".g").onclick=basculer("garder");$(".r").onclick=basculer("revoir");
 function noter(){if(!minuteur)return;clearTimeout(minuteur);minuteur=0;garder(V[ouvert].id,{note:note.value})}

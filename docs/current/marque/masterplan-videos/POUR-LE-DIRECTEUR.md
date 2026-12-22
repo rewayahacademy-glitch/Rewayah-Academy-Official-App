@@ -40,6 +40,13 @@ tous les quatre ou cinq jours. Avec les vidéos que vous avez déjà gardées, i
   villes : ils amènent des gens qui ne comprennent pas le français.
 - **Les supports de cours** : une nouvelle session y travaille, avec vos consignes. Elle a commencé par lire l'ancienne.
 
+## Ce que vous avez demandé le 22 au soir
+
+- **Une mini-série animée**, avec des personnages entiers, une histoire qu'on suit et du suspense : une nouvelle session y travaille. Elle vous montrera d'abord **un seul
+  épisode fini**, les personnages redessinés et la saison en dix lignes. La fin sera cachée derrière un bouton : vous choisirez de la lire ou d'attendre comme tout le monde.
+- **Vos « J'adore »** : je les prends pour un oui. « Je reprendrai lundi », « Ne regardez pas cette vidéo » et « Ton prénom » partiront au début de janvier. « Elle triche ! » est
+  le cinquième épisode de l'histoire de maman : elle partira quand vous aurez gardé les quatre premiers.
+
 ## Ce que vous devez faire
 
 1. **Regarder les nouvelles vidéos** : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH, bouton « Nouvelles ». Touchez « Je garde » ou « À revoir ».

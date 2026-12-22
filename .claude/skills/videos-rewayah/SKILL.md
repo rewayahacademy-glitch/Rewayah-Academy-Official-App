@@ -25,6 +25,8 @@ sous-titres, fin, contrôle. Le code est dans le dépôt `rewayah-academy-offici
 | 22/12/2026 | **Publier : deux par jour, matin et soir, sur ses pages TikTok et Facebook**, avec les quotas gratuits ; « l'heure doit être le soir en Guinée » (section 10). |
 | 22/12/2026 | « L'académie n'est pas que pour les débutants, c'est pour tout le monde, même ceux qui cherchent des ijaza dans plusieurs rewayat. » |
 | 22/12/2026 | Illustrer davantage, « comme le chien et le cœur » : petites illustrations (`i`, section 7). |
+| 22/12/2026 (soir) | Sur « Elle triche ! » (83) : « Hahaha 😂 j'en veux plus. Imagine si les personnages étaient plus impliqués comme du Disney ? Qu'ils adoptaient des rigolades hyper drôles ? Je ne dis pas de changer ce qui existe ». Sur 93, 102 et 103 : « J'adore […] j'en veux plus ». Le modèle du ton, c'est eux. |
+| 22/12/2026 (soir) | « Les illustrations abstraites actuelles ne sont plus aussi attractives » : dans une vidéo **nouvelle**, montrer des gens, des mains, des objets vrais plutôt que des arches noires. Une **mini-série animée** (corps entiers, décors, suspense) a sa propre session : `docs/current/marque/mini-serie/` ; ses personnages serviront ensuite ici. |
 | 19/12/2026 | Les références se lisent pour leur leçon, « on ne va pas tout prendre à la lettre » ; la porte est un décor, pas un personnage. |
 
 **Une vidéo nouvelle n'est publiée qu'après son « Je garde » sur la page** (section 9). Les 78 premières l'ont.

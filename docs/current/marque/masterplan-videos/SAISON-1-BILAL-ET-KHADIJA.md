@@ -52,3 +52,10 @@ Ijaza (50) : 104 à 106 · L'humour qu'il aime (66, 69) : partout, surtout 83, 8
 - Le dernier mot donne envie de revenir (« La suite au prochain épisode »), une question appelle un commentaire. Un prénom des commentaires devient
   une vidéo : c'est la promesse de la 93, il faut la tenir.
 - Une vidéo ne demande jamais de connaître les autres : chacune se comprend seule.
+
+## 5. Le soir du 22/12/2026 : ce qu'il adore, et la mini-série
+
+- 83 « Elle triche ! » : « Hahaha 😂 j'en veux plus. Imagine si les personnages étaient plus impliqués comme du Disney ? Qu'ils adoptaient des rigolades hyper drôles ? »
+  93 « Ton prénom » : « J'adore j'adore j'adore. J'en veux plus ». 103 « Je reprendrai lundi » : « J'adore j'adore 💕 j'en veux plus ». 102 : « J'adore ».
+- Il a demandé une **mini-série animée**, avec des personnages entiers, une histoire qu'on suit et du suspense. Une session s'en charge :
+  `../mini-serie/ORDRE-MINI-SERIE-2026-12-22.md`. Le feuilleton 79 à 85 peut lui servir de prologue : le publier **avant** elle, dans l'ordre, et lui signaler tout changement.
