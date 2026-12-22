@@ -663,6 +663,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// CHANGER-CAMERA : la camera choisie dans l'avant-salle (jusqu'a la sortie).
   ChoixCamera? _cameraChoisie;
+
+  /// Le micro choisi dans l'avant-salle (jusqu'a la sortie), donne au moteur
+  /// avant chaque entree.
+  String? _microChoisi;
+
+  void _poserMicroChoisi() {
+    if (_moteur case final MicroChoisiDeLaSalle moteur) {
+      moteur.microChoisi = _microChoisi;
+    }
+  }
+
   CauseImpasse? _impasse;
 
   /// K4 n° 13 : la relecture periodique de la politique de camera de
@@ -1528,6 +1539,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     setState(() => _acces = acces);
 
     try {
+      _poserMicroChoisi();
       await _moteur.rejoindre(acces, camera: _cameraChoisie);
       if (!mounted) {
         // L'ecran est parti pendant l'entree : rien n'a ete confie, rien ne
@@ -1755,6 +1767,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       );
       setState(() => _acces = neuf);
       // `rejoindre` ferme l'ancienne salle avant d'ouvrir la nouvelle.
+      _poserMicroChoisi();
       await _moteur.rejoindre(neuf, camera: _cameraChoisie);
       if (mounted) _confier(neuf);
       if (microOuvert && mounted) {
@@ -1925,11 +1938,25 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     // H11-TER : un seul geste a la fois sur un meme eleve.
     await _unALaFois('geste:${eleve.identite}', () async {
       try {
-        await ref
+        final bool applique = await ref
             .read(portGestesSalleProvider)
             .appliquer(widget.seanceId, eleve.identite, geste);
         if (!mounted) return;
         setState(() => _echecGeste = null);
+        if (!applique && geste == GesteSalle.couperMicro) {
+          _annoncer(
+            AnnonceGeste(
+              cle: const ValueKey<String>('micro-deja-ferme'),
+              titre: t.salle.gestes.microDejaFermeTitre(
+                dePrenom: deDevant(
+                  eleve.nom,
+                  cle: 'salle.gestes.microDejaFermeTitre',
+                ),
+              ),
+              message: t.salle.gestes.microDejaFerme,
+            ),
+          );
+        }
         if (geste == GesteSalle.faireSortir) {
           ref.invalidate(elevesSortisProvider(widget.seanceId));
           if (_synchro?.parole.value?.profilId == eleve.identite) {
@@ -1978,7 +2005,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       return;
     }
     if (!mounted) return;
-    if (issue != IssueRecitation.ouverte) {
+    if (issue == IssueRecitation.recitantAbsent ||
+        issue == IssueRecitation.enseignantAbsent) {
       _annoncer(
         AnnonceGeste(
           cle: const ValueKey<String>('recitation-absent'),
@@ -1990,6 +2018,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       return;
     }
     _donnerLaParole(eleve);
+    if (issue == IssueRecitation.ouverteEnPartie) {
+      // « Les micros des autres eleves sont fermes » serait faux.
+      _annoncer(
+        AnnonceGeste(
+          cle: const ValueKey<String>('recitation-partielle'),
+          titre: t.salle.gestes.recitationPartielleTitre,
+          message: t.salle.gestes.recitationPartielle(prenom: eleve.prenom),
+          ton: TonEtat.alerte,
+        ),
+      );
+      return;
+    }
     final PiloteDynamique? dynamique = _seance?.dynamique;
     dynamique?.annoncer(
       AlerteChrono(
@@ -4082,6 +4122,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // (eleve, ou adulte autonome), celle qui ouvre deja la preparation
         // de l'eleve ; qui enseigne ou observe lit sa variante.
         suitLeCours: _suitLesCours(session),
+        onMicroChoisi: (String? micro) => _microChoisi = micro,
         onRejoindre: (ChoixCamera? camera) {
           _cameraChoisie = camera;
           setState(() {

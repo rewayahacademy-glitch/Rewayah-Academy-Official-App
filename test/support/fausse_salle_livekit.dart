@@ -292,6 +292,9 @@ class FaussePiste implements lk.LocalAudioTrack {
   lk.AudioCaptureOptions currentOptions;
 
   @override
+  rtc.RTCRtpSender? get sender => null;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

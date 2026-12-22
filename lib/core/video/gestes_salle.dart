@@ -46,6 +46,10 @@ enum IssueRecitation {
   /// La recitation est ouverte : le serveur a ferme le micro des camarades.
   ouverte,
 
+  /// La recitation est ouverte, mais au moins un micro n'a pas pu etre regle :
+  /// l'enseignant peut encore entendre un camarade.
+  ouverteEnPartie,
+
   /// L'eleve choisi n'est pas dans la salle : rien n'a change.
   recitantAbsent,
 
@@ -59,7 +63,12 @@ enum IssueRecitation {
 /// ouverte, et une reponse illisible est une erreur (l'appelant la dit).
 IssueRecitation issueRecitationDepuis(Object? reponse) {
   if (reponse is Map) {
-    if (reponse['applique'] == true) return IssueRecitation.ouverte;
+    if (reponse['applique'] == true) {
+      final Object? echecs = reponse['echecs'];
+      return echecs is num && echecs > 0
+          ? IssueRecitation.ouverteEnPartie
+          : IssueRecitation.ouverte;
+    }
     if (reponse['motif'] == 'recitant_absent') {
       return IssueRecitation.recitantAbsent;
     }
@@ -70,14 +79,20 @@ IssueRecitation issueRecitationDepuis(Object? reponse) {
   throw const FormatException('reponse de recitation illisible');
 }
 
+/// Lit la reponse de `salle-gestes` a un geste sur un eleve : faux seulement
+/// quand le serveur dit qu'il n'y avait rien a faire (micro deja ferme).
+bool gesteApplique(Object? reponse) =>
+    !(reponse is Map && reponse['applique'] == false);
+
 /// Les gestes de l'enseignant sur un eleve.
 ///
 /// **L'ecran ne decide rien** : il propose ces gestes quand le jeton porte
 /// `can_moderate` (`CapacitesSalle.peutModerer`), et la base reverifie a
 /// chaque appel que l'appelant est l'enseignant effectif de la seance.
 abstract interface class PortGestesSalle {
-  /// Applique [geste] a l'eleve [eleveId] dans la seance [seanceId].
-  Future<void> appliquer(String seanceId, String eleveId, GesteSalle geste);
+  /// Applique [geste] a l'eleve [eleveId] dans la seance [seanceId]. Rend
+  /// faux quand il n'y avait rien a faire ([gesteApplique]).
+  Future<bool> appliquer(String seanceId, String eleveId, GesteSalle geste);
 
   /// GESTES-POINTEUR : fait reciter l'eleve [eleveId]. **Le serveur** ferme
   /// le micro de ses camarades (droit de publier retire chez LiveKit) tant
@@ -108,12 +123,12 @@ class GestesSalleSupabase implements PortGestesSalle {
   final SupabaseClient _client;
 
   @override
-  Future<void> appliquer(
+  Future<bool> appliquer(
     String seanceId,
     String eleveId,
     GesteSalle geste,
   ) async {
-    await _client.functions.invoke(
+    final FunctionResponse reponse = await _client.functions.invoke(
       'salle-gestes',
       body: <String, dynamic>{
         'session_id': seanceId,
@@ -121,6 +136,7 @@ class GestesSalleSupabase implements PortGestesSalle {
         'geste': geste.code,
       },
     );
+    return gesteApplique(reponse.data);
   }
 
   @override

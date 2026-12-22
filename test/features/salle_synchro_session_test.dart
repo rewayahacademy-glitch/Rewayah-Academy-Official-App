@@ -37,11 +37,11 @@ import '../support/salle_chrono.dart';
 /// Les gestes de l'enseignant, sans reseau.
 class _Gestes implements PortGestesSalle {
   @override
-  Future<void> appliquer(
+  Future<bool> appliquer(
     String seanceId,
     String eleveId,
     GesteSalle geste,
-  ) async {}
+  ) async => true;
 
   @override
   Future<IssueRecitation> faireReciter(String seanceId, String eleveId) async =>

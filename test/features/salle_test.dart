@@ -161,7 +161,7 @@ class FauxGestesSalle implements PortGestesSalle {
   Exception? appliquerEchec;
 
   @override
-  Future<void> appliquer(
+  Future<bool> appliquer(
     String seanceId,
     String eleveId,
     GesteSalle geste,
@@ -170,7 +170,11 @@ class FauxGestesSalle implements PortGestesSalle {
     await appliquerEnAttente?.future;
     final Exception? echec = appliquerEchec;
     if (echec != null) throw echec;
+    return applique;
   }
+
+  /// Ce que le serveur repond a un geste ; faux : rien a faire.
+  bool applique = true;
 
   /// GESTES-POINTEUR : les recitations demandees au serveur, dans l'ordre
   /// (`null` : « Terminer la recitation »).
@@ -6311,6 +6315,65 @@ void main() {
         await tester.tap(find.text(couper));
         await tester.pump();
         expect(gestes.gestes, hasLength(2));
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('couper un micro deja ferme : le serveur le dit, '
+          'l enseignant le lit', (WidgetTester tester) async {
+        final (FauxMoteurSalle _, FauxGestesSalle gestes) = await monterEleve(
+          tester,
+        );
+        gestes.applique = false;
+        await tester.tap(find.byKey(const ValueKey<String>('gestes-e1')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.text(t.salle.gestes.couperMicro(dePrenom: 'de Yusuf')),
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(
+          find.text(t.salle.gestes.microDejaFermeTitre(dePrenom: 'de Yusuf')),
+          findsOneWidget,
+        );
+        await tester.pump(AppMouvement.annonceGesteMaintien);
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('faire reciter, un micro resiste : la recitation commence, '
+          'et rien ne pretend que tous les micros sont fermes', (
+        WidgetTester tester,
+      ) async {
+        final (FauxMoteurSalle moteur, FauxGestesSalle gestes) =
+            await monterEleve(tester);
+        gestes.issueRecitation = IssueRecitation.ouverteEnPartie;
+        await tester.tap(find.byKey(const ValueKey<String>('gestes-e1')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.text(t.salle.gestes.faireReciter(prenom: 'Yusuf')),
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(
+          find.text(t.salle.gestes.recitationPartielleTitre),
+          findsOneWidget,
+        );
+        expect(
+          find.text(t.salle.gestes.recitationPartielle(prenom: 'Yusuf')),
+          findsOneWidget,
+        );
+        expect(
+          find.text(t.salle.gestes.recitationOuverte(prenom: 'Yusuf')),
+          findsNothing,
+        );
+        expect(
+          moteur.donneesPubliees.where(
+            (PaquetDonnees p) =>
+                messageDepuisOctets(p.charge)?.type == typeParoleSalle,
+          ),
+          isNotEmpty,
+          reason: 'la classe sait qui recite',
+        );
+        await tester.pump(AppMouvement.annonceGesteMaintien);
         await tester.pumpAndSettle();
       });
 

@@ -355,6 +355,71 @@ void main() {
     });
   });
 
+  group('le micro choisi avant d entrer', () {
+    testWidgets('est celui de la salle : a l ouverture, a la reouverture et '
+        'apres une reprise', (WidgetTester tester) async {
+      banc.moteur.microChoisi = 'casque';
+      await entrer(tester);
+      await banc.moteur.reglerMicro(actif: true);
+      await banc.moteur.reglerMicro(actif: false);
+      await banc.moteur.reglerMicro(actif: true);
+      expect(banc.salle.moi.microsDemandes, <String?>['casque', 'casque']);
+      banc.salle.tomber(lk.DisconnectReason.signalClose);
+      await laisserFaire(tester);
+      expect(banc.moteur.etatCourant, EtatSalle.retabli);
+      expect(banc.salle.moi.microsDemandes, <String?>['casque']);
+      await finir(tester);
+    });
+
+    testWidgets('sans choix : celui du navigateur, comme avant', (
+      WidgetTester tester,
+    ) async {
+      await entrer(tester);
+      await banc.moteur.reglerMicro(actif: true);
+      expect(banc.salle.moi.microsDemandes, <String?>[null]);
+      await finir(tester);
+    });
+
+    testWidgets('disparu avant l ouverture : celui du navigateur s ouvre', (
+      WidgetTester tester,
+    ) async {
+      banc.moteur.microChoisi = 'casque';
+      await entrer(tester);
+      banc.salle.moi.microAbsent = 'casque';
+      await banc.moteur.reglerMicro(actif: true);
+      expect(banc.salle.moi.microsDemandes, <String?>['casque', null]);
+      expect(banc.salle.moi.ouvert, isTrue);
+      await finir(tester);
+    });
+
+    testWidgets('debranche micro ferme : la reouverture prend celui du '
+        'navigateur', (WidgetTester tester) async {
+      banc.moteur.microChoisi = 'casque';
+      await entrer(tester);
+      await banc.moteur.reglerMicro(actif: true);
+      await banc.moteur.reglerMicro(actif: false);
+      banc.salle.moi.microAbsent = 'casque';
+      await banc.moteur.reglerMicro(actif: true);
+      expect(banc.salle.moi.ouvert, isTrue);
+      expect(banc.salle.moi.microsDemandes.last, isNull);
+      await finir(tester);
+    });
+
+    testWidgets('un refus ne se contourne pas avec un autre micro', (
+      WidgetTester tester,
+    ) async {
+      banc.moteur.microChoisi = 'casque';
+      await entrer(tester);
+      banc.salle.moi.erreurMicro = 'NotAllowedError: Permission denied';
+      await expectLater(
+        banc.moteur.reglerMicro(actif: true),
+        throwsA(contains('NotAllowedError')),
+      );
+      expect(banc.salle.moi.microsDemandes, <String?>['casque']);
+      await finir(tester);
+    });
+  });
+
   group('sortir puis revenir', () {
     testWidgets('une fermeture lente (liaison morte au reveil du telephone) '
         'n efface pas la nouvelle entree', (WidgetTester tester) async {

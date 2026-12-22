@@ -421,6 +421,18 @@ SuiteMicroPerdu suiteMicroPerdu({
   return dejaRouvert ? SuiteMicroPerdu.dire : SuiteMicroPerdu.rouvrir;
 }
 
+/// Vrai quand le navigateur ne trouve plus le micro demande (casque rendu,
+/// debranche) : un autre micro peut servir. Un refus ou un micro occupe ne se
+/// contournent pas.
+bool microChoisiIntrouvable(Object erreur) {
+  final String phrase = '$erreur';
+  return <String>[
+    'Overconstrained',
+    'NotFoundError',
+    'DevicesNotFound',
+  ].any(phrase.contains);
+}
+
 /// La seule implementation du contrat, et le seul endroit ou le SDK est
 /// **traduit**.
 ///
@@ -453,7 +465,8 @@ class LiveKitSessionProvider
         RecitantDeLaSalle,
         ChangeurDeCamera,
         VideoSobreDeLaSalle,
-        MicroPerduDeLaSalle {
+        MicroPerduDeLaSalle,
+        MicroChoisiDeLaSalle {
   /// Cree le fournisseur. [retablirPublication] est l'appel au serveur du
   /// filet de MICRO-AVANT-ENSEIGNANT ([FiletPublication]) ; sans lui, seul le
   /// webhook du serveur rend ses droits a l'eleve. [verifierSalle] est
@@ -684,8 +697,13 @@ class LiveKitSessionProvider
   }
 
   // ---------------------------------------------------------------------
-  // Le micro perdu.
+  // Le micro choisi, et le micro perdu.
   // ---------------------------------------------------------------------
+
+  String? _microChoisi;
+
+  @override
+  set microChoisi(String? id) => _microChoisi = id;
 
   final StreamController<void> _microPerduFlux =
       StreamController<void>.broadcast();
@@ -1590,13 +1608,44 @@ class LiveKitSessionProvider
     await _ouvrirOuFermerMicro(actif: actif);
   }
 
+  /// Le micro par le SDK, avec le micro choisi ; s'il n'existe plus, avec
+  /// celui du navigateur.
+  Future<void> _reglerMicroDuSdk(
+    lk.LocalParticipant local, {
+    required bool actif,
+  }) async {
+    Future<void> regler() => local.setMicrophoneEnabled(
+      actif,
+      audioCaptureOptions: _microChoisi == null
+          ? null
+          : lk.AudioCaptureOptions(deviceId: _microChoisi),
+    );
+    try {
+      await regler();
+    } on Object catch (e) {
+      if (!actif || _microChoisi == null || !microChoisiIntrouvable(e)) {
+        rethrow;
+      }
+      _microChoisi = null;
+      // Une piste deja publiee se rouvre avec les options de sa creation : le
+      // micro disparu y est encore nomme.
+      final lk.Track? piste = local
+          .getTrackPublicationBySource(lk.TrackSource.microphone)
+          ?.track;
+      if (piste is lk.LocalAudioTrack) {
+        piste.currentOptions = optionsSalle().defaultAudioCaptureOptions;
+      }
+      await regler();
+    }
+  }
+
   Future<void> _ouvrirOuFermerMicro({required bool actif}) async {
     final lk.LocalParticipant? local = _salle?.localParticipant;
     if (local == null || !(_acces?.capacites.peutPublier ?? false)) {
       return;
     }
     try {
-      await local.setMicrophoneEnabled(actif);
+      await _reglerMicroDuSdk(local, actif: actif);
     } catch (e) {
       // SITUATIONS-GRAVES (11/11/2026) : le navigateur refuse le micro
       // (permission, micro pris, aucun micro). Rien n'est ouvert : la

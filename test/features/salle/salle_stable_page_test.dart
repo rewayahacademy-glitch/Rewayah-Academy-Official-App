@@ -7,6 +7,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/observabilite/supervision.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/features/salle/essai_materiel.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle_seance/resultat_seance.dart';
 
@@ -16,6 +17,22 @@ import '../../support/harnais.dart';
 import '../../support/scene_salle.dart';
 import '../salle_seance/hors_salle_test.dart'
     show BancHorsSalle, cacherPage, monterHorsSalle, montrerPage;
+
+class _MoteurMicro extends FauxMoteurSalle implements MicroChoisiDeLaSalle {
+  String? _micro;
+
+  /// Le micro connu du moteur a chaque entree.
+  final List<String?> microsALEntree = <String?>[];
+
+  @override
+  set microChoisi(String? id) => _micro = id;
+
+  @override
+  Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera}) {
+    microsALEntree.add(_micro);
+    return super.rejoindre(acces, camera: camera);
+  }
+}
 
 /// Ce que lit et touche une personne quand l'appareil, le casque ou le reseau
 /// tarde : la vraie page de la salle, sur le faux moteur.
@@ -180,6 +197,42 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
     expect(find.text(t.salle.situations.microPerduTitre), findsNothing);
+  });
+
+  testWidgets('le micro choisi pendant l essai est donne au moteur avant '
+      'l entree', (WidgetTester tester) async {
+    fixerVueCapture(tester, const Size(1280, 900), 1);
+    final _MoteurMicro moteur = _MoteurMicro();
+    await tester.pumpWidget(
+      hoteCapture(
+        const SallePage(seanceId: seanceScene, verifierAvantEntree: true),
+        surcharges: surchargesScene(
+          'student',
+          moteur,
+          essai: FauxEssaiMateriel(
+            premiersParDefaut: true,
+            liste: const <AppareilEssai>[
+              AppareilEssai(id: 'integre', libelle: 'Integre', camera: false),
+              AppareilEssai(id: 'casque', libelle: 'Casque', camera: false),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final Finder menu = find.byKey(
+      const ValueKey<String>('avant-salle-changer-micro'),
+    );
+    await tester.ensureVisible(menu);
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Casque').last);
+    await tester.pumpAndSettle();
+    const Key rejoindre = ValueKey<String>('avant-salle-rejoindre');
+    await tester.ensureVisible(find.byKey(rejoindre));
+    await tester.tap(find.byKey(rejoindre));
+    await tester.pumpAndSettle();
+    expect(moteur.microsALEntree, <String?>['casque']);
   });
 
   group('sortir puis revenir', () {

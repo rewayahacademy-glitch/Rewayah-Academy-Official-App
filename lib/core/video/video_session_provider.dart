@@ -903,6 +903,13 @@ abstract interface class MicroPerduDeLaSalle {
   void oublierMicroPerdu();
 }
 
+/// Le micro choisi avant d'entrer, garde pour toute la seance.
+abstract interface class MicroChoisiDeLaSalle {
+  /// L'identifiant du micro choisi, a poser avant `rejoindre` ; `null` : celui
+  /// du navigateur.
+  set microChoisi(String? id);
+}
+
 /// SYNCHRO-SESSION (13/11/2026, ligne 3.1 de `HARMONIE-2026-11-13.md`) :
 /// l'eleve qui recite, tel que le moteur le lit dans les metadonnees de la
 /// salle, ecrites par le serveur seul (`recitation.ts`). C'est ce que le
