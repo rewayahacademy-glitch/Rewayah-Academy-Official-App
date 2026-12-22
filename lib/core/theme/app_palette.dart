@@ -3,6 +3,19 @@ import 'package:flutter/material.dart';
 import 'accent_profil.dart';
 import 'app_color_pair.dart';
 
+/// La teinte d'un espace de travail : la meme application, un fond et un accent
+/// a lui.
+enum TeinteEspace {
+  /// L'espace de chacun : la famille, l'eleve, l'enseignant, la direction.
+  academie,
+
+  /// L'espace eleve d'un adulte qui a aussi l'espace de sa famille.
+  eleve,
+
+  /// Le Studio, l'espace d'une personne a qui la direction confie une mission.
+  studio,
+}
+
 /// Existing names remain stable. surfaceRaised is the historical card surface;
 /// surfaceOverlay is the raised dialog/menu surface. The Quran pair is
 /// deliberately unchanged.
@@ -586,6 +599,107 @@ class AppPalette extends ThemeExtension<AppPalette> {
   AppInkColor encreSecondaireSur(AppColorPair surface) => inkMuted;
   static AppPalette of(BuildContext context) =>
       Theme.of(context).extension<AppPalette>()!;
+
+  /// La palette de l'espace [teinte] : les memes surfaces de sens (succes,
+  /// alerte, Coran), un fond, un accent et une barre qui changent. Une personne
+  /// qui passe de son espace au Studio voit tout de suite ou elle est
+  /// (directeur, 22/12/2026) ; le nom de l'espace reste toujours ecrit.
+  AppPalette pourEspace(TeinteEspace teinte) => switch (teinte) {
+    TeinteEspace.academie => this,
+    // Le violet du logo.
+    TeinteEspace.eleve => copyWith(
+      surfaceCanvas: estSombre
+          ? const AppColorPair(
+              background: Color(0xFF17122A),
+              onBackground: Color(0xFFF5F2FA),
+            )
+          : const AppColorPair(
+              background: Color(0xFFF0ECFD),
+              onBackground: Color(0xFF110E20),
+            ),
+      surfaceActionDouce: const AppColorPair(
+        background: Color(0xFF7D45E3),
+        onBackground: Color(0xFFFFFFFF),
+      ),
+    ),
+    // Le violet profond de la marque, la ou les autres espaces portent la
+    // lavande.
+    TeinteEspace.studio when estSombre => copyWith(
+      surfaceCanvas: const AppColorPair(
+        background: Color(0xFF1A1229),
+        onBackground: Color(0xFFF5F2FA),
+      ),
+      surfaceRaised: const AppColorPair(
+        background: Color(0xFF2A2040),
+        onBackground: Color(0xFFF5F2FA),
+      ),
+      surfaceSunken: const AppColorPair(
+        background: Color(0xFF241A38),
+        onBackground: Color(0xFFF5F2FA),
+      ),
+      surfaceOverlay: const AppColorPair(
+        background: Color(0xFF32274B),
+        onBackground: Color(0xFFF5F2FA),
+      ),
+      surfaceMiseEnAvant: const AppColorPair(
+        background: Color(0xFF32274B),
+        onBackground: Color(0xFFF5F2FA),
+      ),
+      surfaceActionDouce: const AppColorPair(
+        background: Color(0xFFDCCAFD),
+        onBackground: Color(0xFF25113F),
+      ),
+      surfacePrimary: const AppColorPair(
+        background: Color(0xFFDCCAFD),
+        onBackground: Color(0xFF25113F),
+      ),
+      washAccent: const AppColorPair(
+        background: Color(0xFF382659),
+        onBackground: Color(0xFFEFE4FF),
+      ),
+      borderHairline: const AppInkColor(Color(0xFF41345C)),
+      inkFaint: const AppInkColor(Color(0xFFA3A6C2)),
+      inkAccent: const AppInkColor(Color(0xFFDCCAFD)),
+    ),
+    TeinteEspace.studio => copyWith(
+      surfaceCanvas: const AppColorPair(
+        background: Color(0xFFE9E1F7),
+        onBackground: Color(0xFF110E20),
+      ),
+      surfaceSunken: const AppColorPair(
+        background: Color(0xFFEFE9FA),
+        onBackground: Color(0xFF110E20),
+      ),
+      surfaceMiseEnAvant: const AppColorPair(
+        background: Color(0xFFF6F1FE),
+        onBackground: Color(0xFF110E20),
+      ),
+      surfaceActionDouce: const AppColorPair(
+        background: Color(0xFF4E2983),
+        onBackground: Color(0xFFFFFFFF),
+      ),
+      surfacePrimary: const AppColorPair(
+        background: Color(0xFF4E2983),
+        onBackground: Color(0xFFFFFFFF),
+      ),
+      washAccent: const AppColorPair(
+        background: Color(0xFFE2D5F8),
+        onBackground: Color(0xFF3A1F63),
+      ),
+      borderHairline: const AppInkColor(Color(0xFFD6CAEA)),
+      // Le fond est plus soutenu : les encres claires descendent d'un cran.
+      inkMuted: const AppInkColor(Color(0xFF5D5669)),
+      inkFaint: const AppInkColor(Color(0xFF5D5A72)),
+      inkAlert: const AppInkColor(Color(0xFFB3163A)),
+      inkAccent: const AppInkColor(Color(0xFF4E2983)),
+      pointsStatut: AppPointsStatut(
+        succes: const AppIndicatorColor(Color(0xFF178F4E)),
+        attention: const AppIndicatorColor(Color(0xFFA67600)),
+        alerte: pointsStatut.alerte,
+        neutre: const AppIndicatorColor(Color(0xFF7C7B9B)),
+      ),
+    ),
+  };
 
   @override
   AppPalette copyWith({

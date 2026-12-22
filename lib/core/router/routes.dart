@@ -888,18 +888,24 @@ abstract final class Routes {
   static String adminFilPour(String filId) =>
       '$adminCommunicationsMessages/$filId';
 
-  /// Le Studio : l'espace de travail interne, reserve a l'admin en V1
-  /// (QUESTIONS Q1). Ouvert par l'action « Le Studio » de l'en-tete de
-  /// l'`AdminShell`, hors de la coquille admin (sa propre navigation, sortie
-  /// vers [admin]).
+  /// Le Studio : l'accueil d'une personne a qui la direction confie une
+  /// mission (« A faire »). La direction, elle, le suit depuis Equipe
+  /// (`RoutesGestionEleves.studio`).
   static const String adminStudio = '/admin/studio';
 
-  /// Racine des canaux du Studio : pas de page a cette adresse.
-  static const String adminStudioCanaux = '$adminStudio/canaux';
+  /// Les aides du Studio.
+  static const String adminStudioRessources = '$adminStudio/ressources';
 
-  /// Un canal du Studio.
-  static String canalStudioPour(String canalId) =>
-      '$adminStudioCanaux/$canalId';
+  /// Le motif d'une tache du Studio, par la reference du dossier.
+  static const String adminStudioTache = '$adminStudio/taches/:reference';
+
+  /// Vrai pour une page du Studio.
+  static bool estAuStudio(String chemin) =>
+      chemin == adminStudio || chemin.startsWith('$adminStudio/');
+
+  /// L'adresse de la tache du dossier [reference].
+  static String studioTachePour(String reference) =>
+      '$adminStudio/taches/${Uri.encodeComponent(reference)}';
 
   /// Les notifications de l'admin, ouvertes par la cloche de l'en-tete de
   /// l'`AdminShell`.

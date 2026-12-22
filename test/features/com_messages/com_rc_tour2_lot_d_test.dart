@@ -30,16 +30,12 @@ import 'package:rewayah_academy/core/widgets/champ_recherche.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/features/com_messages/recherche_fils.dart'
     show ClesRechercheFils;
-import 'package:rewayah_academy/features/com_studio/port_studio.dart'
-    show portStudioProvider;
-import 'package:rewayah_academy/features/com_studio/studio_page.dart';
 
 import '../../router/support_routeur.dart';
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/demo/communications/demo_communications_page.dart';
 import '../../support/demo/mode_demonstration.dart';
 import '../../support/demo/repere_demonstration.dart';
-import '../com_studio/support_studio.dart' as studio;
 import 'support_messages.dart';
 
 const Size _petit = Size(320, 640);
@@ -61,10 +57,7 @@ Future<void> _monterAdmin(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: <Override>[
-        ...surchargesDemoAdmin(environnement: 'staging'),
-        portStudioProvider.overrideWithValue(studio.portDemo()),
-      ],
+      overrides: <Override>[...surchargesDemoAdmin(environnement: 'staging')],
       child: TranslationProvider(
         child: RewayahApp(
           builder: (BuildContext context, Widget? child) =>
@@ -120,28 +113,6 @@ Widget _action() => ClocheNotifications(onPress: () {});
 
 void main() {
   group('R-05 et R-09 : titre de page a 320 et texte x2', () {
-    testWidgets('« Aujourd hui » avec retour, compte et cloche : aucun mot '
-        'coupe, le titre passe sous la rangee des actions', (
-      WidgetTester tester,
-    ) async {
-      await _monterEntete(
-        tester,
-        EntetePage(
-          titre: t.com.studio.aujourdhui.titre,
-          sousTitre: t.com.studio.aujourdhui.sousTitre,
-          onRetour: () {},
-          actions: <Widget>[_action(), _action()],
-        ),
-      );
-      verifierAucunMotCoupe(tester, find.byType(EntetePage));
-      final Rect titre = tester.getRect(
-        find.text(t.com.studio.aujourdhui.titre),
-      );
-      final Rect retour = tester.getRect(find.byType(DisqueRetour));
-      expect(titre.top, greaterThanOrEqualTo(retour.bottom));
-      expect(tester.takeException(), isNull);
-    });
-
     // La police de test dessine chaque lettre sur un carre : elle est bien
     // plus large que la police du produit. A 320, « Administration » ne tient
     // pas meme seule ; a 360, elle tient sur la largeur entiere, pas a cote
@@ -177,20 +148,6 @@ void main() {
       final Rect titre = tester.getRect(find.text(t.com.messages.titre));
       final Rect retour = tester.getRect(find.byType(DisqueRetour));
       expect(titre.top, lessThan(retour.bottom));
-    });
-
-    testWidgets('Studio, Aujourd hui, vraie route : aucun mot coupe dans '
-        'l en-tete', (WidgetTester tester) async {
-      await _monterAdmin(
-        tester,
-        Routes.adminStudio,
-        taille: _petit,
-        echelleTexte: 2,
-      );
-      expect(find.byType(CoquilleStudio), findsOneWidget);
-      expect(find.byKey(cleCompteStudio), findsOneWidget);
-      verifierAucunMotCoupe(tester, find.byType(EntetePage));
-      expect(tester.takeException(), isNull);
     });
 
     testWidgets('Administration des communications, vraie route : aucun mot '
@@ -303,20 +260,6 @@ void main() {
         contains(t.com.messages.recherche.champ),
       );
       semantique.dispose();
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('Studio : l etiquette n est pas tronquee', (
-      WidgetTester tester,
-    ) async {
-      await studio.monterStudio(
-        tester,
-        port: studio.portDemo(),
-        depart: Routes.canalStudioPour('organisation'),
-        taille: _tablette,
-      );
-      expect(find.byType(ChampRecherche), findsOneWidget);
-      verifierAucunMotCoupe(tester, find.byType(ChampRecherche));
       expect(tester.takeException(), isNull);
     });
   });

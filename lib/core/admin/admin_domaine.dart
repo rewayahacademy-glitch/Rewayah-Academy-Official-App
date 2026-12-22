@@ -193,9 +193,11 @@ Map<AdminDomaine, List<SousLien>> sousLiensDeLAssocie(
       else if (tous[d] != null)
         d: <SousLien>[
           for (final SousLien l in tous[d]!)
-            // Contacts masques : seulement avec sa capacite.
-            if (l.chemin != RoutesGestionEleves.contactsMasques ||
-                capacites.a(CapaciteDirection.messagesSignalementsContact))
+            // Contacts masques : seulement avec sa capacite. Le Studio se suit
+            // par la direction seule.
+            if (l.chemin != RoutesGestionEleves.studio &&
+                (l.chemin != RoutesGestionEleves.contactsMasques ||
+                    capacites.a(CapaciteDirection.messagesSignalementsContact)))
               l,
         ],
   };
@@ -248,14 +250,10 @@ Map<AdminDomaine, List<SousLien>> sousLiensDuBureau(
 /// coquille a le droit de faire, rien de plus. Un domaine sans fonction
 /// (Direction) n'y figure pas : il n'a pas de route a trouver.
 ///
-/// Les Communications (sous Operations, QUESTIONS Q4) et Le Studio (action de
-/// l'en-tete, Q1) s'y ajoutent apres les domaines : ce ne sont pas des
-/// domaines, mais des ecrans qu'aucun libelle de domaine ne nomme.
-///
-/// [studio] faux retire Le Studio quand il n'a pas de serveur.
+/// Les Communications (sous Operations, QUESTIONS Q4) s'y ajoutent apres les
+/// domaines : un ecran qu'aucun libelle de domaine ne nomme.
 List<({String libelle, String chemin})> ciblesRechercheAdmin({
   required bool voitDirection,
-  bool studio = true,
   CapacitesDirection? capacites,
 }) => <({String libelle, String chemin})>[
   for (final AdminDomaine domaine in domainesAdmin(
@@ -268,8 +266,7 @@ List<({String libelle, String chemin})> ciblesRechercheAdmin({
     libelle: t.com.socle.navigation.communications,
     chemin: Routes.adminOperationsCommunications,
   ),
-  if (studio)
-    (libelle: t.com.socle.navigation.studio, chemin: Routes.adminStudio),
+  (libelle: t.studio.titre, chemin: RoutesGestionEleves.studio),
   (libelle: t.admin.liensPromotion.titre, chemin: Routes.adminOperationsLiens),
   // Trouvable a toutes les largeurs, telephone compris.
   (libelle: t.admin.chiffres.lien, chemin: Routes.adminOperationsChiffres),
@@ -587,6 +584,7 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
     ],
     AdminDomaine.equipe: <SousLien>[
       (libelle: t.ge.barre.equipeDirection, chemin: RoutesGestionEleves.equipe),
+      (libelle: t.studio.titre, chemin: RoutesGestionEleves.studio),
       (
         libelle: t.ge.antifuite.titre,
         chemin: RoutesGestionEleves.contactsMasques,

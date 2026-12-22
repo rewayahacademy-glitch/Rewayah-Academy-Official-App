@@ -519,6 +519,12 @@ NotificationContenu contenuNotificationPour(
     'enfant_ajoute' => evenements.enfantAjoute,
     'eleve_depart_enregistre' => evenements.eleveDepartEnregistre,
     'dossier_attribue' => evenements.dossierAttribue,
+    'studio' => switch (params['sujet']) {
+      'bien' => t.studio.notifications.bien,
+      'reprendre' => t.studio.notifications.reprendre,
+      'laisse' => t.studio.notifications.laisse,
+      _ => t.studio.notifications.mission,
+    },
     // V1-EQUIPE-INVITER-EXISTANT (29/11/2026) : le meme evenement porte aussi
     // l'invitation d'une personne deja inscrite et la reponse de la personne ;
     // un parametre le dit (aucun evenement neuf : le CHECK des notifications

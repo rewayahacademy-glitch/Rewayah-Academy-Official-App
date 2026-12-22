@@ -130,4 +130,23 @@ DessinListe dessinExemple({
   avecPhotos: photos,
   photos: images,
   fiches: fiches,
+  interne: true,
+  gravure: '22.12.2026',
+  infos: arabe
+      ? const <(String, String)>[
+          ('أُعدّت في', '22 ديسمبر 2026، 15:42'),
+          ('أعدّها', 'اسم المدير'),
+          ('الخلاصة', 'بنت: 12، ولد: 8 · في فصل: 5، بلا فصل: 15'),
+        ]
+      : <(String, String)>[
+          const ('Fait le', '22 décembre 2026 à 15:42'),
+          const ('Par', 'Prénom Nom'),
+          if (fiches)
+            const ('Liste', 'Élèves · En classe')
+          else
+            const (
+              'En résumé',
+              'Fille : 12, Garçon : 8 · En classe : 5, Sans classe : 15',
+            ),
+        ],
 );

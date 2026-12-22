@@ -41,9 +41,6 @@ import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/features/com_messages/barre_conversation.dart';
 import 'package:rewayah_academy/features/com_messages/messages_admin.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
-import 'package:rewayah_academy/features/com_studio/canal_page.dart';
-import 'package:rewayah_academy/features/com_studio/port_studio.dart'
-    show Canal;
 import 'package:rewayah_academy/features/com_vocal/composer_vocal.dart';
 import 'package:rewayah_academy/features/com_vocal/envoi_vocal.dart';
 import 'package:rewayah_academy/features/com_vocal/lecteur_vocal.dart';
@@ -53,7 +50,6 @@ import '../../support/demo/communications/com_vocal_demo.dart';
 import '../../support/demo/communications/demo_communications_page.dart';
 import '../../support/envoi_fil.dart';
 import '../../support/harnais.dart' show FauxServiceReseau;
-import '../com_studio/support_studio.dart' as studio;
 import '../com_vocal/support_vocal.dart';
 import 'support_messages.dart';
 
@@ -295,21 +291,6 @@ void main() {
       await _filLisible(tester, _petit);
     });
 
-    testWidgets('canal du Studio', (WidgetTester tester) async {
-      await studio.monterStudio(
-        tester,
-        port: studio.portDemo(),
-        depart: Routes.canalStudioPour('organisation'),
-        taille: _petit,
-        echelleTexte: 2,
-      );
-      await _filLisible(
-        tester,
-        _petit,
-        titrePage: find.text(t.com.studio.titre),
-      );
-    });
-
     testWidgets('390 : (i) est dans la rangee de l en-tete du fil, pas dans '
         'une rangee a part', (WidgetTester tester) async {
       await monterMessages(
@@ -389,23 +370,6 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(LecteurVocalRecu),
-          matching: find.byKey(LecteurVocal.cleAction),
-        ),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('Studio, demonstration : le vocal recu se lit', (
-      WidgetTester tester,
-    ) async {
-      await studio.monterStudio(
-        tester,
-        port: studio.portDemo(),
-        depart: Routes.canalStudioPour('organisation'),
-      );
-      expect(
-        find.descendant(
-          of: _dansFil(find.byType(LecteurVocalRecu)),
           matching: find.byKey(LecteurVocal.cleAction),
         ),
         findsOneWidget,
@@ -541,21 +505,6 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
       await tester.pumpAndSettle();
       expect(envoyes, <String>['Bonjour', 'Encore']);
-    });
-
-    testWidgets('canal du Studio', (WidgetTester tester) async {
-      final studio.FauxStudio port = studio.FauxStudio(
-        canaux: <Canal>[studio.canalSimple(id: 'c1', nom: 'Coordination')],
-      );
-      await studio.monterStudio(
-        tester,
-        port: port,
-        depart: Routes.canalStudioPour('c1'),
-      );
-      await tester.enterText(find.byKey(FilDiscussion.champKey), 'Vu, merci');
-      await _ctrlEntree(tester);
-      expect(port.envois.single.$2, 'Vu, merci');
-      expect(find.byType(CanalStudio), findsOneWidget);
     });
   });
 }

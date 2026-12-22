@@ -64,7 +64,6 @@ const Map<AppRole, List<String>> _routes = <AppRole, List<String>>{
     Routes.adminSecuriteAuditObservations,
     Routes.adminSecuriteAuditTirages,
     Routes.adminStudio,
-    Routes.adminStudioCanaux,
   ],
   AppRole.controller: <String>[
     Routes.controleur,

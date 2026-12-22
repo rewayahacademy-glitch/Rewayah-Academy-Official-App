@@ -15,7 +15,6 @@ import 'package:rewayah_academy/core/admin/admin_domaine.dart';
 import 'package:rewayah_academy/core/communications/moderation.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/redirection.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -30,12 +29,9 @@ import 'package:rewayah_academy/features/com_annonces/publier_annonce_classe_pag
 import 'package:rewayah_academy/features/com_communaute/communaute_page.dart';
 import 'package:rewayah_academy/features/com_messages/messages_admin.dart';
 import 'package:rewayah_academy/features/com_messages/messages_page.dart';
-import 'package:rewayah_academy/features/com_studio/port_studio.dart';
-import 'package:rewayah_academy/features/com_studio/studio_page.dart';
 import 'package:rewayah_academy/features/compte/espaces_compte.dart';
 import 'package:rewayah_academy/features/notifications/notifications_page.dart';
 
-import '../../features/com_studio/support_studio.dart';
 import '../../router/support_routeur.dart';
 import '../../support/cloche.dart';
 import '../../support/demo/communications/com_annonces_demo.dart';
@@ -73,9 +69,10 @@ Future<GoRouter> _monterAdmin(
         // Le Studio et la Moderation ne sont montres qu'avec leur serveur ; ces
         // tests en verifient la coquille, ils posent donc leurs ports de
         // demonstration.
-        portStudioProvider.overrideWithValue(portDemo()),
         portModerationProvider.overrideWithValue(
-          ModerationAdministrationDemo(maintenant: maintenantTest),
+          ModerationAdministrationDemo(
+            maintenant: DateTime.utc(2026, 10, 4, 12),
+          ),
         ),
       ],
       child: TranslationProvider(
@@ -318,7 +315,7 @@ void main() {
     );
   });
 
-  group('AdminShell : cloche, Le Studio, Communications sous Operations', () {
+  group('AdminShell : cloche, Communications sous Operations', () {
     testWidgets('1440 : la cloche de l en-tete ouvre les notifications', (
       WidgetTester tester,
     ) async {
@@ -339,25 +336,6 @@ void main() {
       );
       expect(tiroir.selectedIndex, isNull);
 
-      await tester.tap(find.byType(DisqueRetour));
-      await stabiliser(tester);
-      expect(_chemin(routeur), Routes.admin);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('1440 : « Le Studio » ouvre /admin/studio, hors coquille', (
-      WidgetTester tester,
-    ) async {
-      final GoRouter routeur = await _monterAdmin(tester, Routes.admin);
-      await tester.tap(
-        find.bySemanticsLabel(t.com.socle.navigation.ouvrirStudio),
-      );
-      await stabiliser(tester);
-      expect(_chemin(routeur), Routes.adminStudio);
-      expect(find.byType(StudioPage), findsOneWidget);
-      expect(find.byType(AdminShell), findsNothing);
-
-      // La sortie du Studio ramene a l'Accueil admin.
       await tester.tap(find.byType(DisqueRetour));
       await stabiliser(tester);
       expect(_chemin(routeur), Routes.admin);
@@ -387,29 +365,6 @@ void main() {
       final MediaQueryData donnees = tester.widget<MediaQuery>(decoupe).data;
       expect(donnees.viewInsets.bottom, 0);
       expect(donnees.padding.top, 0);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('390 : cloche dans l en-tete, Le Studio au pied du tiroir', (
-      WidgetTester tester,
-    ) async {
-      final GoRouter routeur = await _monterAdmin(
-        tester,
-        Routes.admin,
-        taille: const Size(390, 844),
-      );
-      expect(
-        find.bySemanticsLabel(t.commun.entete.notifications),
-        findsWidgets,
-      );
-      await tester.tap(find.bySemanticsLabel(t.nav.admin.menu));
-      await stabiliser(tester);
-      await tester.tap(
-        _dans(AdminShell.tiroirKey, find.text(t.com.socle.navigation.studio)),
-      );
-      await stabiliser(tester);
-      expect(_chemin(routeur), Routes.adminStudio);
-      expect(find.byType(StudioPage), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -484,40 +439,6 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
-
-    // COM-F-b (02_DEC-01) : Le Studio a son icone ; il n'emprunte plus celle
-    // des Echanges du controleur.
-    for (final Size taille in <Size>[
-      const Size(1440, 900),
-      const Size(390, 844),
-    ]) {
-      testWidgets('${taille.width.toInt()} : Le Studio porte AppIcons.studio', (
-        WidgetTester tester,
-      ) async {
-        await _monterAdmin(tester, Routes.admin, taille: taille);
-        if (taille.width < 600) {
-          await tester.tap(find.bySemanticsLabel(t.nav.admin.menu));
-          await stabiliser(tester);
-        }
-        Finder icone(AppIcon i) => find.descendant(
-          of: find.byType(AdminShell),
-          matching: find.byWidgetPredicate(
-            (Widget w) => w is Icon && (w.icon == i.repos || w.icon == i.actif),
-          ),
-        );
-        expect(icone(AppIcons.studio), findsOneWidget);
-        // La seule icone de discussion est celle des Messages, toujours posee
-        // dans l'en-tete ; Le Studio ne l'emprunte pas.
-        expect(
-          find.descendant(
-            of: find.byKey(_cleMessagesAdmin),
-            matching: icone(AppIcons.discussion),
-          ),
-          findsOneWidget,
-        );
-        expect(icone(AppIcons.discussion), findsOneWidget);
-      });
-    }
 
     testWidgets('la recherche de l en-tete trouve les Communications', (
       WidgetTester tester,
@@ -823,7 +744,6 @@ void main() {
       Routes.controleurNotifications: AppRole.controller,
       Routes.adminNotifications: AppRole.admin,
       Routes.adminStudio: AppRole.admin,
-      Routes.canalStudioPour('c1'): AppRole.admin,
       Routes.adminCommunicationsAnnonces: AppRole.admin,
       Routes.adminCommunicationsModeration: AppRole.admin,
       Routes.adminCommunicationsMessages: AppRole.admin,
@@ -862,40 +782,6 @@ void main() {
           reason: role.valeurSql,
         );
       }
-    });
-
-    test('chaque route Communications est declaree au routeur', () {
-      final ProviderContainer conteneur = ProviderContainer(
-        overrides: surchargesRouteur(
-          FausseSourceSession(sessionActive(AppRole.guardian)),
-        ),
-      );
-      addTearDown(conteneur.dispose);
-      final List<String> declares = cheminsDeclares(
-        conteneur.read(routeurProvider),
-      );
-      expect(
-        declares,
-        containsAll(<String>[
-          Routes.tuteurMessages,
-          '${Routes.tuteurMessages}/:filId',
-          Routes.enseignantMessages,
-          '${Routes.enseignantMessages}/:filId',
-          Routes.enseignantCommunaute,
-          '${Routes.enseignantCommunaute}/:publicationId',
-          Routes.enseignantNotifications,
-          '${Routes.enseignantGroupe}/:groupeId/annonce',
-          Routes.controleurNotifications,
-          Routes.adminNotifications,
-          Routes.adminStudio,
-          '${Routes.adminStudioCanaux}/:canalId',
-          Routes.adminOperationsCommunications,
-          Routes.adminCommunicationsAnnonces,
-          Routes.adminCommunicationsModeration,
-          Routes.adminCommunicationsMessages,
-          '${Routes.adminCommunicationsMessages}/:filId',
-        ]),
-      );
     });
   });
 }

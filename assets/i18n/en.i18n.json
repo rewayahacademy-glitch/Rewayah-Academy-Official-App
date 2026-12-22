@@ -10339,7 +10339,7 @@
   "nav": {
     "espaces": {
       "dans": {
-        "bureau": "You are in the management office.",
+        "bureau": "You are in the Studio.",
         "enseignant": "You are in your teacher space.",
         "comptable": "You are in your accountant space.",
         "controle": "You are in your review space.",
@@ -10347,7 +10347,7 @@
         "eleve": "You are in your student space."
       },
       "revenir": {
-        "bureau": "Back to the management office",
+        "bureau": "Back to the Studio",
         "enseignant": "Back to your teacher space",
         "comptable": "Back to your accountant space",
         "controle": "Back to your review space",
@@ -10355,7 +10355,7 @@
         "eleve": "Back to your student space"
       },
       "ouvrir": {
-        "bureau": "Open in the management office",
+        "bureau": "Open in the Studio",
         "enseignant": "Open in your teacher space",
         "comptable": "Open in your accountant space",
         "controle": "Open in your review space",
@@ -10804,8 +10804,8 @@
         "textes": "Terms and privacy"
       }
     },
-    "espaceBureau": "Management office",
-    "espaceBureauDetail": "The management pages your rights open.",
+    "espaceBureau": "The Studio",
+    "espaceBureauDetail": "What the management entrusts to you.",
     "monEspaceEnseignant": "My teacher space",
     "monEspaceComptable": "My accountant space",
     "bureauHorsMissionsTitre": "This page is not in your missions",
@@ -14749,7 +14749,6 @@
         "messages": "Messages",
         "messagesMetier": "Messages",
         "communaute": "Teachers community",
-        "studio": "The Studio",
         "aujourdhui": "Today",
         "hier": "Yesterday",
         "notifications": "Notifications",
@@ -14758,8 +14757,6 @@
         "reponse": "Reply",
         "enregistrer": "Save",
         "signaler": "Report",
-        "modeFocus": "Focus mode",
-        "quitterFocus": "Exit focus",
         "aTraiter": "To handle",
         "actionRequise": "Action required",
         "brouillon": "Draft",
@@ -14794,9 +14791,6 @@
       "navigation": {
         "notifications": "@:com.socle.lexique.notifications",
         "ouvrirNotifications": "Open notifications",
-        "studio": "@:com.socle.lexique.studio",
-        "ouvrirStudio": "Open The Studio",
-        "quitterStudio": "Leave The Studio",
         "messages": "@:com.socle.lexique.messages",
         "communaute": "@:com.socle.lexique.communaute",
         "communications": "Communications",
@@ -14810,8 +14804,6 @@
           "messagesDetail": "Messages tied to your classes will arrive soon in this space.",
           "communauteTitre": "@:com.socle.lexique.communaute",
           "communauteDetail": "The space for exchange between teachers will arrive here soon.",
-          "studioTitre": "@:com.socle.lexique.studio",
-          "studioDetail": "The team's workspace will arrive here soon.",
           "administrationTitre": "Communications administration",
           "administrationDetail": "Announcements, moderation and messages will be managed here soon.",
           "publierAnnonceTitre": "Publish an announcement",
@@ -15338,256 +15330,6 @@
       "titre": "@:com.socle.lexique.communaute",
       "vide": "No post in this category."
     },
-    "studio": {
-      "focus": {
-        "entrer": "@:com.socle.lexique.modeFocus",
-        "quitter": "@:com.socle.lexique.quitterFocus",
-        "actif": "Focus on",
-        "actifAvecEchap": "Focus on. Esc to exit.",
-        "aide": "Hide the secondary panels to concentrate on this discussion."
-      },
-      "aujourdhui": {
-        "titre": "@:com.socle.lexique.aujourdhui",
-        "sousTitre": "What deserves your attention in The Studio",
-        "indicateurs": {
-          "titre": "Attention indicators",
-          "aTraiter": "@:com.socle.lexique.aTraiter",
-          "mentions": "Mentions and replies",
-          "decisions": "Decisions pending",
-          "nonLus": "Unread"
-        },
-        "blocs": {
-          "aTraiter": "To handle today",
-          "mentions": "Mentions and replies",
-          "decisions": "Decisions pending",
-          "echeances": "Upcoming deadlines",
-          "activite": "Recent activity",
-          "brouillons": "Drafts",
-          "acces": "Quick access"
-        },
-        "videsBlocs": {
-          "aTraiter": "Nothing to handle today.",
-          "mentions": "No mention or reply pending.",
-          "decisions": "No decision pending.",
-          "echeances": "No upcoming deadline.",
-          "activite": "No recent activity."
-        },
-        "videTitre": "Nothing to handle for now",
-        "dansCanal": "In {nom}",
-        "echeance": "Due on {date}",
-        "seTraiteDans": "Handled in {module}",
-        "ouvrirDans": "Open in {module}: {libelle}",
-        "modules": {
-          "studio": "@:com.socle.lexique.studio",
-          "finance": "Finance",
-          "planning": "Planning",
-          "dossiers": "Files",
-          "classes": "Classes",
-          "admissions": "Admissions",
-          "demandes": "Requests",
-          "communications": "Communications administration"
-        },
-        "acces": {
-          "messages": "@:com.socle.lexique.messagesMetier",
-          "messagesDetail": "Conversations with families, teachers and reviewers",
-          "annonces": "Announcements",
-          "annoncesDetail": "Publish and follow announcements",
-          "dossiers": "Files to validate",
-          "dossiersDetail": "Files ready for a decision",
-          "classes": "Classes",
-          "classesDetail": "Classes, their schedules and their teachers",
-          "demandes": "Requests to decide",
-          "demandesDetail": "Change requests pending"
-        }
-      },
-      "brouillons": {
-        "titre": "Drafts",
-        "detail": "Messages started in a channel and not yet sent. They stay on this device for the session, without syncing.",
-        "dansCanal": "Draft in {nom}",
-        "canalInconnu": "Draft in a channel",
-        "canalIndisponible": "Draft in a channel that is no longer available",
-        "modifie": "Edited {moment}",
-        "reprendre": "Resume the draft in {nom}",
-        "videTitre": "No draft",
-        "vide": "A message started in a channel and not yet sent will appear here.",
-        "tous": "See all drafts ({nombre})",
-        "restaure": "Draft restored. You can pick up your message."
-      },
-      "sousTitre": "The team's workspace",
-      "navigation": {
-        "aujourdhui": "@:com.socle.lexique.aujourdhui",
-        "brouillons": "Drafts",
-        "canaux": "Channels",
-        "enregistres": "Saved items"
-      },
-      "choisirTitre": "Choose a channel",
-      "choisir": "Choose a channel from the list to read the discussion and write in it.",
-      "aucunCanalTitre": "No channel yet",
-      "aucunCanal": "The channels open to you will appear here.",
-      "sections": {
-        "organisation": "Organization",
-        "admissionsFamilles": "Admissions & families",
-        "pedagogieQualite": "Teaching & quality",
-        "planningRemplacements": "Planning & replacements",
-        "finance": "Finance",
-        "support": "Support",
-        "produitTechnique": "Product & technical",
-        "direction": "Management"
-      },
-      "visibilite": {
-        "restreint": "Restricted",
-        "prive": "Private",
-        "visibleDetail": "Open to the whole team.",
-        "restreintDetail": "Open to part of the team, which you belong to.",
-        "priveDetail": "Private channel, open to its members only. You belong to it."
-      },
-      "canal": {
-        "membresUn": "1 member",
-        "membres": "{nombre} members",
-        "aide": "Write in {nom}",
-        "lectureSeule": "You can read this channel. Writing is not open to you here.",
-        "aucunMessageTitre": "No message yet",
-        "aucunMessage": "Messages in this channel will appear here as soon as they are posted.",
-        "indisponibleTitre": "Channel unavailable",
-        "indisponible": "This channel is not available to you. Choose another channel from the list."
-      },
-      "panneau": {
-        "titre": "About the channel",
-        "aPropos": "About",
-        "section": "Section",
-        "visibilite": "Visibility",
-        "epingles": "@:com.socle.lexique.elementsEpingles",
-        "fichiers": "Recent files",
-        "liens": "Useful links",
-        "vous": "You",
-        "parametres": "Channel settings",
-        "parametresDetail": "Changing the settings will arrive with the Studio service.",
-        "ouvrir": "Open {titre}",
-        "lienExterne": "External site: {hote}",
-        "aucunPartageTitre": "Nothing shared yet",
-        "aucunPartage": "The pinned items, files and links of this channel will appear here."
-      },
-      "enregistrer": {
-        "enregistrer": "@:com.socle.lexique.enregistrer",
-        "retirer": "Remove",
-        "semantiqueEnregistrer": "Save {titre}",
-        "semantiqueRetirer": "Remove {titre} from saved items",
-        "ajoute": "Added to saved items: {titre}.",
-        "retire": "Removed from saved items: {titre}.",
-        "nonConfirme": "Saving has not been confirmed yet. Try again in a moment."
-      },
-      "enregistres": {
-        "detail": "The channels and items you keep at hand. Each opens in its original place.",
-        "videTitre": "No saved item",
-        "vide": "Tap Save in a channel's panel to find a channel or an item here.",
-        "ouvrir": "Open {titre}",
-        "sansDestination": "{type}, no longer opens from here",
-        "types": {
-          "canal": "Channel",
-          "publication": "Post",
-          "message": "Message",
-          "element": "Studio item"
-        }
-      },
-      "recherche": {
-        "champ": "Search The Studio",
-        "aide": "Channel, message or file",
-        "aucunTitre": "No result",
-        "aucun": "Nothing matches \"{texte}\" in your channels. Try another word.",
-        "aucunDansFiltre": "Nothing of this type matches. Choose All to see the other results.",
-        "resultatUn": "1 result",
-        "resultats": "{nombre} results",
-        "filtre": "Result type",
-        "tout": "All",
-        "canaux": "Channels",
-        "messages": "Messages",
-        "fichiers": "Files",
-        "dansCanal": "In {canal}",
-        "messageDe": "{auteur}, in {canal}"
-      },
-      "demo": {
-        "focus": "A channel in focus mode",
-        "aujourdhuiVide": "Today with no activity",
-        "horsDemo": "In the app, this line opens {module}. The demo stays on this page.",
-        "choisir": "Choose a situation to try.",
-        "normale": "The Studio and its channels",
-        "echec": "Sending not confirmed",
-        "horsLigne": "Offline",
-        "canalPrive": "Address of a private channel not open to you",
-        "sansCanaux": "No open channel",
-        "vue": "Situation: {situation}",
-        "f": {
-          "nadia": "Nadia",
-          "fonctionDirection": "Management",
-          "mariam": "Mariam",
-          "fonctionCoordination": "General coordination",
-          "youssef": "Youssef",
-          "fonctionProduit": "Product and technical",
-          "amina": "Amina",
-          "fonctionPedagogie": "Teaching",
-          "samira": "Samira",
-          "fonctionAdmissions": "Admissions",
-          "ibrahim": "Ibrahim",
-          "fonctionPlanning": "Planning",
-          "pieceAudio": "Audio",
-          "fichierPlanning": "Planning_Q3.pdf",
-          "fichierModeration": "Moderation_guide.pdf",
-          "fichierVocal": "voice-youssef.m4a",
-          "fichierCompteRendu": "Visit_report.pdf",
-          "fichierBudget": "Confidential_budget.pdf",
-          "canalOrganisation": "General organization",
-          "canalOrganisationDetail": "Coordination of the whole team",
-          "canalAdmissions": "Admissions",
-          "canalAdmissionsDetail": "Follow-up of registration requests",
-          "canalQualite": "Quality follow-up",
-          "canalQualiteDetail": "Feedback from review visits",
-          "canalRemplacements": "Replacements",
-          "canalRemplacementsDetail": "Absences and replacements of the week",
-          "canalCloture": "Month-end closing",
-          "canalClotureDetail": "Preparation of the monthly closing",
-          "canalDirection": "Strategic management",
-          "canalDirectionDetail": "Management directions",
-          "messagePlanning": "Hello to the whole team. Here is next quarter's planning, tell me if anything is wrong.",
-          "messageSupports": "I'm updating the level 2 materials and we'll review them tomorrow.",
-          "messageMerci": "Thank you all for the week.",
-          "messageDossiers": "Three files are waiting for a decision before Friday. Nadia, can you look at the Karim family's file?",
-          "messageCompteRendu": "The month's visit report is ready.",
-          "messageRemplacement": "On Tuesday, the An-Nour class is covered by a replacement. The planning is up to date.",
-          "messageJustificatifs": "The September supporting documents are gathered.",
-          "messageBudget": "Confidential budget for the quarter.",
-          "activiteBudget": "Confidential budget for the quarter",
-          "partagePlanning": "Planning for the quarter",
-          "partageModeration": "Moderation guide",
-          "epinglePar": "Pinned by {nom}",
-          "partagePar": "Shared by {nom}",
-          "lienRemplacements": "Replacements of the week",
-          "lienCharte": "Team charter",
-          "brouillon": "Samira, I'll look at the Karim family's file tonight and tell you tomorrow morning",
-          "activitePaiement": "September payment not confirmed for the Haddad family",
-          "objetEcheancier": "Haddad family payment schedule",
-          "activiteDossierKarim": "Karim family file ready for a decision",
-          "objetDossierKarim": "Karim family file",
-          "activiteMention": "Samira mentioned you",
-          "activiteReponse": "Amina replied to your message",
-          "activiteRemplacant": "Choose Tuesday's replacement for the An-Nour class",
-          "objetRemplacement": "Tuesday's replacement",
-          "activiteOuverture": "Approve the opening of a Saturday morning class",
-          "objetClasseSamedi": "Saturday morning class",
-          "activiteCloture": "September month-end closing",
-          "objetCloture": "September closing",
-          "activiteBilans": "Mid-term assessments to review",
-          "objetBilans": "Mid-term assessments",
-          "activiteMessages": "2 new messages",
-          "activiteAnnonce": "Announcement published: the academy closes on 1 November",
-          "objetFermeture": "Closure on 1 November",
-          "activiteFichier": "{nom} shared {fichier}",
-          "activiteInscription": "New registration request received",
-          "objetDossierBenali": "Benali family file"
-        }
-      },
-      "titre": "@:com.socle.lexique.studio",
-      "vide": "No activity to handle here."
-    },
     "annonces": {
       "simple": {
         "titre": "New announcement",
@@ -15856,12 +15598,6 @@
         "classeFajr": "Al-Fajr class",
         "enseignante": "Class teacher",
         "f": {
-          "adminStudioMention": "Studio: a discussion in the Programmes channel mentions you",
-          "adminStudioReponse": "Studio: new reply to your message about the spring programme",
-          "adminStudioDecision": "Studio: a decision is requested on the lesson 4 material",
-          "adminStudioAssigne": "Studio: the review of the Tajwid material is assigned to you",
-          "adminStudioInterne": "Internal announcement from the Studio team: team meeting Thursday at 6 pm",
-          "adminStudioContexte": "Studio: a material is ready for the An-Nour class",
           "annonceNourTitre": "End-of-term recitation in front of the families",
           "annonceNourTexte": "Dear families, the An-Nour class will present its end-of-term recitation on Saturday 14 December at 10 am, by video. Each student will recite the surah worked on this term. Please plan for a stable connection and a quiet place. Students who wish to may rehearse during the previous Wednesday's session. Families may attend in silence, microphone off. A report will be shared after the session.",
           "annonceFajrTitre": "Revision before Thursday's assessment",
@@ -17237,7 +16973,6 @@
       "personneFoyerClasse(param=classe)": "Profile in your household · {classe}",
       "personneParIdentifiant": "Found by its identifier",
       "personneParIdentifiantClasse(param=classe)": "Found by its identifier · {classe}",
-      "canalStudio": "Studio channel",
       "encaissement(param=famille)": "Payment received · {famille}"
     }
   },
@@ -20773,7 +20508,7 @@
         },
         "monInvitation": {
           "mission": "If you accept, you will also work on teacher applications: {mission}.",
-          "accepteMission": "You accepted. The applications open from \"Management office\", in your account menu.",
+          "accepteMission": "You accepted. Your mission opens from “The Studio”, in your account menu.",
           "missionSeule": "If you accept, you will work on teacher applications: {mission}."
         },
         "nonDonnee": {
@@ -23190,7 +22925,6 @@
   },
   "fichePartage": {
     "titre": "Sheet to share",
-    "lienDossier": "Print or share the sheet",
     "contenu": "The sheet shows the first name, age, situation, schedule, level, attendance and, on the A4 sheet only, this month's payment in one word. No surname, no contact details, no amount.",
     "contenuStory": "The story says nothing about payment.",
     "apercu": "Preview of {dePrenom}'s sheet",
@@ -23203,7 +22937,8 @@
       "enregistrer": "Save the image",
       "partager": "Share",
       "whatsapp": "Send by WhatsApp",
-      "whatsappTexte": "Open the chat (text only)"
+      "whatsappTexte": "Open the chat (text only)",
+      "pdf": "Download the PDF"
     },
     "whatsapp": {
       "message": "Assalamu alaykum {prenomTuteur}, here is {dePrenom}'s sheet.\n#RA_STAFF\nRewayah Academy",
@@ -23219,7 +22954,8 @@
     "fait": {
       "impression": "The browser's print window is open.",
       "enregistrement": "Sheet image saved.",
-      "partage": "Story sent."
+      "partage": "Story sent.",
+      "pdf": "The PDF of the sheet is ready."
     },
     "echec": {
       "rendu": "The sheet could not be drawn. Reload the page to try again.",
@@ -23295,8 +23031,14 @@
         "titre": "Rewayah Academy",
         "phrase": "Scan to find the academy."
       },
-      "mention": "REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644"
-    }
+      "mention": "REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644",
+      "par": "By",
+      "direction": "The management",
+      "ageTitre": "Age",
+      "ageValeur": "{n} years old"
+    },
+    "ligne": "Student sheet",
+    "ligneDetail": "Schedule, level, attendance, payment: to print, download or send."
   },
   "carteMembre": {
     "ligne": "My documents",
@@ -23576,7 +23318,7 @@
   "listesImprimees": {
     "lien": "Print the list",
     "titre": "Print the list",
-    "combien": "How many people",
+    "combien": "People",
     "toutes": "The whole list ({n})",
     "cochees(plural, param=n)": {
       "one": "The ticked person",
@@ -23584,10 +23326,10 @@
     },
     "premieres": "The first {n}",
     "plafond": "{n} people at most at a time: the list stops there.",
-    "forme": "In what form",
+    "forme": "Format",
     "tableau": "A table",
     "fiches": "One sheet per person",
-    "quoi": "What is shown",
+    "quoi": "Content",
     "photo": "Photo",
     "apercu": "Preview of the first page",
     "pdf": "Download the PDF",
@@ -23637,7 +23379,25 @@
       "garcon": "Boy",
       "femme": "Woman",
       "homme": "Man"
-    }
+    },
+    "valeur": {
+      "toutes": "All ({n})",
+      "tableau": "Table",
+      "fiches": "Sheets",
+      "donnees(plural, param=n)": {
+        "one": "{n} item",
+        "other": "{n} items"
+      }
+    },
+    "bandeau": {
+      "faitLe": "Made on",
+      "heure": "{date} at {heure}",
+      "faitPar": "By",
+      "liste": "List",
+      "resume": "Summary",
+      "compte": "{valeur}: {n}"
+    },
+    "interne": "Internal academy document with personal data: do not pass it on."
   },
   "documentsAttestes": {
     "section": "Other documents",
@@ -23709,7 +23469,305 @@
       "empreinte": "Fingerprint of the text (SHA-256): {empreinte}",
       "verifier": "Verify this document",
       "scanner": "Scan the code, or type it on",
-      "numero": "No. {code}"
+      "numero": "No. {code}",
+      "delivreLe": "Issued on",
+      "signeLe": "Signed on",
+      "personne": "Signed by"
+    }
+  },
+  "studio": {
+    "titre": "The Studio",
+    "onglets": {
+      "aFaire": "To do",
+      "ressources": "Resources"
+    },
+    "mission": {
+      "etudierHommes": "You help the management recruit male teachers.",
+      "etudierFemmes": "You help the management recruit female teachers.",
+      "planifierHommes": "You arrange the candidates' interviews.",
+      "planifierFemmes": "You arrange the female candidates' interviews.",
+      "lesDeuxHommes": "You help the management recruit male teachers, and you arrange their interviews.",
+      "lesDeuxFemmes": "You help the management recruit female teachers, and you arrange their interviews.",
+      "aucune": "The management has not given you a mission yet.",
+      "aucuneDetail": "As soon as it does, what there is to do will show here."
+    },
+    "rythme": "{jour} a day, {semaine} a week.",
+    "maintenant": "Now",
+    "ensuite": "Next",
+    "autres(plural, param=n)": {
+      "one": "See the other one",
+      "other": "See the {n} others"
+    },
+    "moins": "See less",
+    "resteFile(plural, param=n)": {
+      "one": "And {n} more file after these.",
+      "other": "And {n} more files after these."
+    },
+    "taches": {
+      "etudier": "Review {deNom}'s application",
+      "planifier": "Arrange {deNom}'s interview",
+      "reprendre": "Look again at {deNom}'s application"
+    },
+    "attente": {
+      "aujourdhui": "Received today.",
+      "hier": "Waiting since yesterday.",
+      "jours": "Waiting for {n} days."
+    },
+    "ouvrir": {
+      "etudier": "Open the file",
+      "planifier": "Choose a time",
+      "reprendre": "See what is missing"
+    },
+    "commentFaire": "How to do it",
+    "avancement": {
+      "titre": "Where I am",
+      "aujourdhui": "Today",
+      "semaine": "This week",
+      "sur": "{fait} of {objectif}",
+      "sansObjectif(plural, param=n)": {
+        "zero": "No file",
+        "one": "{n} file",
+        "other": "{n} files"
+      },
+      "objectifJour": "Today's goal reached.",
+      "objectifSemaine": "This week's goal reached."
+    },
+    "retour": {
+      "titre": "The management's feedback",
+      "bien": "Well done",
+      "reprendre": "To redo",
+      "candidature": "{deNom}'s application",
+      "direction": "The management",
+      "revenir": "Back to my list",
+      "ouvrir": "Look again"
+    },
+    "rubriques": "Your other sections",
+    "ecrire": "Write to the management",
+    "reponses": {
+      "accepter": "Accept the file",
+      "accepterDetail": "The person learns it in their space. The management contacts them when it needs them.",
+      "precision": "Ask for a detail",
+      "precisionDetail": "You tick what is missing. The file comes back to you once the person has answered.",
+      "planifier": "Choose a time",
+      "planifierDetail": "The person receives the time automatically.",
+      "laisser": "Let the management decide",
+      "laisserDetail": "You are not sure, or you would say no."
+    },
+    "avis": {
+      "titre": "Your view?",
+      "moment": "What to do?",
+      "envoyer": "Send my view",
+      "continuer": "Continue",
+      "manque": "Tap an answer first.",
+      "mot": "A word for the management (optional)"
+    },
+    "dossier": {
+      "candidature": "Application",
+      "entretien": "Interview",
+      "voirTout": "See the whole file",
+      "sansReponse": "This person has not written anything yet.",
+      "plusLa": "This file is no longer in your tasks.",
+      "plusLaDetail": "It has already been answered, or the management is handling it.",
+      "change": "This file changed while you were reading it. Read it again, then answer.",
+      "echec": "Your answer was not sent. Try again."
+    },
+    "fait": {
+      "titre": "Done",
+      "accepter": "{deNom}'s file is accepted.",
+      "precision": "Your request was sent to {nom}.",
+      "laisser": "The management will decide for {nom}.",
+      "planifier": "{deNom}'s interview is arranged.",
+      "sur": "{fait} of {objectif} today",
+      "compte": "{fait} today",
+      "ensuite": "Next",
+      "continuer": "Continue",
+      "arreter": "Stop here",
+      "pause": "You can stop here. The rest can wait until tomorrow.",
+      "quandMeme": "Continue anyway",
+      "maJournee": "See my day"
+    },
+    "toutFait": {
+      "titre": "All done",
+      "titreNom": "All done, {prenom}",
+      "phrase": "Nothing is waiting for you. A new file will show here by itself.",
+      "bilan": "Today, you have",
+      "accepter(plural, param=n)": {
+        "one": "accepted {n} file",
+        "other": "accepted {n} files"
+      },
+      "precision(plural, param=n)": {
+        "one": "asked for {n} detail",
+        "other": "asked for {n} details"
+      },
+      "planifier(plural, param=n)": {
+        "one": "arranged {n} interview",
+        "other": "arranged {n} interviews"
+      },
+      "laisser(plural, param=n)": {
+        "one": "left {n} file to the management",
+        "other": "left {n} files to the management"
+      }
+    },
+    "bienvenue": {
+      "titre": "Welcome, {prenom}",
+      "sansNom": "Welcome",
+      "invite": "The management of Rewayah Academy is counting on you.",
+      "mission": "Your mission",
+      "pas": "Your first three steps",
+      "guide": "Read the guide",
+      "grille": "Look at the points to check",
+      "premiere": "Do your first task",
+      "rythme": "At your own pace",
+      "commencer": "Start",
+      "fait": "Done"
+    },
+    "aides": {
+      "sousTitre": "Everything that helps you, sorted by task.",
+      "chercher": "What are you looking for?",
+      "rien": "Nothing for “{mot}”",
+      "rienDetail": "Try a simpler word.",
+      "pourEtudier": "To review an application",
+      "pourPlanifier": "To arrange an interview",
+      "pourTous": "For everyone",
+      "minutes": "{n} min",
+      "nouveau": "New",
+      "video": "Video",
+      "document": "To read",
+      "lien": "Link to send",
+      "phrases": "To copy",
+      "copier": "Copy",
+      "copie": "Copied.",
+      "ouvrir": "Open",
+      "copieEchec": "Copying did not work. Press and hold the text to copy it."
+    },
+    "guide": {
+      "titre": "The guide",
+      "utilite": "The steps, to keep in front of you.",
+      "attenduTitre": "What we expect from you",
+      "attendu": "Say whether this person can teach with us. Nothing more.",
+      "pointsTitre": "The four points to look at",
+      "points": "The language, the level in the Quran, the hours, and the experience.",
+      "doute": "If you are not sure",
+      "douteDetail": "Choose “Let the management decide”. Not being sure is not a mistake.",
+      "promesseTitre": "What we do not promise",
+      "promesse": "No interview, no date, no class. The management contacts a person when it needs them."
+    },
+    "grille": {
+      "titre": "The points to check",
+      "utilite": "Four questions, in this order.",
+      "langueTitre": "The language",
+      "langue": "Do they speak the students' language well?",
+      "coranTitre": "The Quran",
+      "coran": "How much have they memorised? Do they have an ijaza?",
+      "heuresTitre": "The hours",
+      "heures": "Are they free in the evening or at the weekend, when families are?",
+      "experienceTitre": "The experience",
+      "experience": "Have they taught before, and whom?"
+    },
+    "phrases": {
+      "titre": "Ready-made sentences",
+      "utilite": "To ask for a detail without searching for words.",
+      "p1": "Have you taught children before? If so, at what age?",
+      "p2": "Which evenings are you free each week?",
+      "p3": "With whom did you learn tajwid?"
+    },
+    "entretien": {
+      "titre": "How the interview goes",
+      "utilite": "What to ask, and in what order.",
+      "debutTitre": "To start",
+      "debut": "Greet the person, then introduce the academy in one sentence.",
+      "milieuTitre": "In the middle",
+      "milieu": "Ask for a short recitation, then how one of their lessons goes.",
+      "finTitre": "To finish",
+      "fin": "Say that the management will write about what comes next. Promise nothing."
+    },
+    "lettre": {
+      "titre": "The teacher's guide",
+      "utilite": "To send to a candidate who has questions."
+    },
+    "direction": {
+      "raisonManque": "Write the reason: the person reads it.",
+      "sousTitre": "What you entrust, where everyone is, and what you think of it.",
+      "chacun": "Where everyone is",
+      "aucun": "Nobody has a mission yet.",
+      "aucunDetail": "Give one: when the person opens their Studio, they will know what to do.",
+      "aujourdhui": "{fait} of {objectif} today",
+      "semaine": "{fait} of {objectif} this week",
+      "aujourdhuiSeul": "{fait} today",
+      "semaineSeule": "{fait} this week",
+      "etudier": "Reviews applications",
+      "planifier": "Arranges interviews",
+      "regler": "Change how many",
+      "aRelire": "A piece of work to review",
+      "aRelireVide": "Nothing to review for now.",
+      "aAccepte": "{nom} accepted {deCandidat}'s file",
+      "aPrecision": "{nom} asked {candidat} for a detail",
+      "aPlanifie": "{nom} arranged {deCandidat}'s interview",
+      "bien": "Well done",
+      "reprendre": "To redo",
+      "voir": "See the file",
+      "raison": "What needs another look?",
+      "raisonAide": "The person reads this sentence, then reopens the file.",
+      "envoyer": "Send",
+      "mot": "A word (optional)",
+      "dit": "{nom} has been told.",
+      "echec": "Nothing was sent. Try again.",
+      "suivants(plural, param=n)": {
+        "one": "{n} more to review",
+        "other": "{n} more to review"
+      },
+      "laisses": "Yours to decide",
+      "laisse": "{nom} leaves it to you for {candidat}",
+      "decider": "Open the file"
+    },
+    "confier": {
+      "manque": "First choose a person.",
+      "titre": "Give a mission",
+      "qui": "To whom?",
+      "quoi": "To do what?",
+      "combien": "How many?",
+      "etudier": "Review applications",
+      "etudierDetail": "The person accepts, asks for a detail, or lets you decide.",
+      "planifier": "Arrange interviews",
+      "planifierDetail": "Only for the files you make them responsible for.",
+      "jour": "A day",
+      "semaine": "A week",
+      "moins": "Less",
+      "plus": "More",
+      "resumeEtudier": "{nom} reviews {jour} applications a day, {semaine} a week.",
+      "resumePlanifier": "{nom} arranges {jour} interviews a day, {semaine} a week.",
+      "bouton": "Give the mission",
+      "boutonRegler": "Save",
+      "fait": "The mission is given to {nom}.",
+      "regle": "Changed for {nom}.",
+      "echec": "The mission was not given. Try again.",
+      "personne": "No active account to give a mission to. First invite someone to the team.",
+      "cote": "The person only sees applications from their own side: men or women."
+    },
+    "ajout": {
+      "titre": "The aids",
+      "sousTitre": "The guide, the points to check and the ready-made sentences are already there.",
+      "ajouter": "Add an aid",
+      "nature": "What is it?",
+      "nom": "Its name",
+      "adresse": "Its address",
+      "adresseAide": "It starts with https://",
+      "utilite": "What it is for (optional)",
+      "minutes": "How many minutes (optional)",
+      "pour": "For whom?",
+      "enregistrer": "Add",
+      "ajoutee": "The aid is added.",
+      "retirer": "Remove",
+      "retiree": "The aid is removed.",
+      "refus": "Check the name and the address: it must start with https://",
+      "echec": "The aid was not added. Try again.",
+      "retraitEchec": "The aid was not removed. Try again."
+    },
+    "notifications": {
+      "mission": "The management gives you a mission.",
+      "bien": "The management reviewed your work: well done.",
+      "reprendre": "The management asks you to look at a file again.",
+      "laisse": "A file is left to you: it is yours to decide."
     }
   }
 }

@@ -12,12 +12,10 @@ import 'package:rewayah_academy/core/recherche/modeles_recherche.dart';
 import 'package:rewayah_academy/core/recherche/port_recherche.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
-import 'package:rewayah_academy/features/com_studio/port_studio.dart';
 import 'package:rewayah_academy/features/recherche/domaines/finance_communications/moteur_fils.dart';
 import 'package:rewayah_academy/features/recherche/resolveur_cible.dart';
 
 import '../../../support/demo/communications/com_messages_demo.dart';
-import '../../../support/demo/communications/com_studio_demo.dart';
 import '../../../support/demo/communications/demo_communications_page.dart';
 import '../../../support/demo/comptable/encaissements_demo.dart';
 import '../../../support/demo/recherche/moteur_finances.dart';
@@ -29,10 +27,6 @@ const ContexteRecherche _comptable = ContexteRecherche(
 const ContexteRecherche _famille = ContexteRecherche(
   espace: EspaceRecherche.famille,
 );
-const ContexteRecherche _admin = ContexteRecherche(
-  espace: EspaceRecherche.administration,
-);
-
 final DateTime _maintenant = DateTime(2026, 10, 11, 18);
 
 ResumeFil _fil(
@@ -64,10 +58,6 @@ class _FilsFixes extends MessagesMetierIndisponibles {
 
 class _EncaissementsEnRefus extends EncaissementsIndisponibles {
   const _EncaissementsEnRefus();
-}
-
-class _StudioEnPanne extends StudioIndisponible {
-  const _StudioEnPanne();
 }
 
 void main() {
@@ -288,72 +278,7 @@ void main() {
     });
   });
 
-  group('canaux du Studio', () {
-    test(
-      'l\'administration trouve un canal par son nom, pas par un message',
-      () async {
-        final StudioDemo studio = StudioDemo(maintenant: _maintenant);
-        final List<ResumeCanal> canaux = await studio.canaux();
-        expect(canaux, isNotEmpty);
-        final MoteurFils m = MoteurFils(
-          messages: const _FilsFixes(<ResumeFil>[]),
-          studio: studio,
-        );
-        final ResumeCanal c = canaux.first;
-        final ReponseOk r =
-            await m.rechercher(requete: c.nom, contexte: _admin) as ReponseOk;
-        expect(
-          r.elements.map((ResultatRecherche e) => e.reference),
-          contains(c.id),
-        );
-        expect(
-          r.elements.every(
-            (ResultatRecherche e) => e.cible.kind == KindCible.canal,
-          ),
-          isTrue,
-        );
-        expect(
-          cheminPourCible(
-            CibleRecherche(kind: KindCible.canal, reference: c.id),
-            EspaceRecherche.administration,
-          ),
-          Routes.canalStudioPour(c.id),
-        );
-      },
-    );
-
-    test('un autre espace n\'interroge pas le Studio', () async {
-      final StudioDemo studio = StudioDemo(maintenant: _maintenant);
-      final MoteurFils m = MoteurFils(
-        messages: const _FilsFixes(<ResumeFil>[]),
-        studio: studio,
-      );
-      final String nom = (await studio.canaux()).first.nom;
-      final ReponseOk r =
-          await m.rechercher(requete: nom, contexte: _famille) as ReponseOk;
-      expect(r.elements, isEmpty);
-    });
-
-    test(
-      'un Studio en panne fait echouer le domaine, jamais un vide',
-      () async {
-        const PortRecherche port = PortRechercheParMoteurs(
-          <MoteurRechercheDomaine>[
-            MoteurFils(
-              messages: _FilsFixes(<ResumeFil>[]),
-              studio: _StudioEnPanne(),
-            ),
-          ],
-        );
-        final ReponseDomaine r = await port.rechercher(
-          domaine: DomaineRecherche.fils,
-          requete: 'equipe',
-          contexte: _admin,
-        );
-        expect(r, isA<ReponseEchec>());
-      },
-    );
-  });
+  group('canaux du Studio', () {});
 
   test('le fournisseur branche la finance et les fils, sans autre domaine', () {
     final ProviderContainer c = ProviderContainer();

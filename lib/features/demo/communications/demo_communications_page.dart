@@ -1,6 +1,6 @@
 // Les Communications en demonstration : /demo/communications.
 //
-// Sans parametre : un lien par voie (Messages, Vocal, Communaute, Le Studio,
+// Sans parametre : un lien par voie (Messages, Vocal, Communaute,
 // Annonces). Avec `voie=...` (et `role=...`, lu par la voie) : l'ecran de
 // demonstration de la voie, qui vit dans son propre fichier (`com_*_demo.dart`)
 // et que seule la voie remplit (`02_DECOUPAGE`, regle des fichiers 1). Le socle
@@ -25,7 +25,6 @@ import '../mode_demonstration.dart';
 import 'com_annonces_demo.dart';
 import 'com_communaute_demo.dart';
 import 'com_messages_demo.dart';
-import 'com_studio_demo.dart';
 import 'com_vocal_demo.dart';
 
 /// Les cinq voies des Communications, dans l'ordre du decoupage.
@@ -38,9 +37,6 @@ enum VoieDemoCommunications {
 
   /// Communaute enseignants.
   communaute,
-
-  /// Le Studio.
-  studio,
 
   /// Annonces et notifications.
   annonces,
@@ -109,7 +105,6 @@ String libelleVoieDemoCommunications(VoieDemoCommunications voie) =>
       VoieDemoCommunications.messages => t.com.messages.titre,
       VoieDemoCommunications.vocal => t.com.vocal.titre,
       VoieDemoCommunications.communaute => t.com.communaute.titre,
-      VoieDemoCommunications.studio => t.com.studio.titre,
       VoieDemoCommunications.annonces => t.com.annonces.titre,
     };
 
@@ -135,8 +130,6 @@ class DemoCommunicationsPage extends StatelessWidget {
         return ComVocalDemo(role: r);
       case VoieDemoCommunications.communaute:
         return ComCommunauteDemo(role: r);
-      case VoieDemoCommunications.studio:
-        return ComStudioDemo(role: r);
       case VoieDemoCommunications.annonces:
         return ComAnnoncesDemo(role: r);
       case null:

@@ -16,7 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
-import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_section.dart';
@@ -25,7 +24,6 @@ import 'package:rewayah_academy/core/widgets/vue_etat_communication.dart';
 import 'package:rewayah_academy/features/com_annonces/annonces_de_classe.dart';
 import 'package:rewayah_academy/features/com_annonces/annonces_planifiees.dart';
 import 'package:rewayah_academy/features/com_annonces/port_annonces.dart';
-import 'package:rewayah_academy/features/com_studio/aujourdhui_page.dart';
 import 'package:rewayah_academy/features/notifications/detail_notification.dart';
 import 'package:rewayah_academy/features/notifications/notifications_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/filtres_historique.dart'
@@ -34,9 +32,7 @@ import 'package:rewayah_academy/features/suivi_foyer/filtres_historique.dart'
 import '../../router/support_routeur.dart';
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/cloche.dart';
-import '../../support/demo/communications/com_studio_demo.dart';
 import '../../support/harnais.dart';
-import '../com_studio/support_studio.dart';
 import '../historique/support_historique.dart';
 import 'admin_banc.dart';
 import 'faux_annonces.dart';
@@ -292,34 +288,7 @@ void main() {
     });
   });
 
-  group('R-09 : Aujourd hui du Studio, texte agrandi', () {
-    testWidgets('320, texte x2 : un indicateur par rangee', (
-      WidgetTester tester,
-    ) async {
-      // Contre-preuve : avant R-09, deux indicateurs par rangee.
-      await monterStudio(
-        tester,
-        port: portDemo(),
-        depart: Routes.adminStudio,
-        activite: ActiviteStudioDemo(
-          situation: SituationDemoStudio.normale,
-          maintenant: maintenantTest,
-        ),
-        brouillons: brouillonsStudioDemo(SituationDemoStudio.normale),
-        taille: const Size(320, 844),
-        echelleTexte: 2,
-      );
-      final Finder tuiles = find.descendant(
-        of: find.byKey(TableauAujourdhui.cleIndicateurs),
-        matching: find.byType(StatTile),
-      );
-      final List<double> gauches = <double>[
-        for (int i = 0; i < 4; i++) tester.getTopLeft(tuiles.at(i)).dx,
-      ];
-      expect(gauches.toSet(), hasLength(1));
-      verifierAucunMotCoupe(tester, tuiles);
-    });
-  });
+  group('R-09 : Aujourd hui du Studio, texte agrandi', () {});
 
   group('R-24 : annonces de Classe et Administration', () {
     testWidgets('chargement : la section et un squelette', (

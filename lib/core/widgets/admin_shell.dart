@@ -97,7 +97,6 @@ class AdminShell extends StatelessWidget {
     this.onNotifications,
     this.notificationsActives = false,
     this.clocheNotifications,
-    this.onStudio,
     this.onRechercheMetier,
     this.onDeconnexion,
     this.entreeEspace,
@@ -182,9 +181,6 @@ class AdminShell extends StatelessWidget {
   /// navigation et y ajoute ce lien. Nul quand aucun domaine n'est servi a cet
   /// espace : la loupe est alors inchangee.
   final VoidCallback? onRechercheMetier;
-
-  /// Ouvre Le Studio (`/admin/studio`). Nul : aucune action Studio.
-  final VoidCallback? onStudio;
 
   /// L'ecran affiche.
   final Widget child;
@@ -307,20 +303,16 @@ class AdminShell extends StatelessWidget {
     // laisse plus au corps une cible tactile (d'abord son complement, la chaine
     // et les filtres du Journal ; le titre et les onglets en dernier), dans une
     // fenetre de moins de 360 de haut, ou a texte agrandi. Le bandeau, lui, ne
-    // bouge jamais. Le Studio apres la Recherche, et la cloche des
-    // notifications en dernier ; sous 600, cette cloche seule (la barre mobile
+    // bouge jamais. La cloche des notifications en dernier ; sous 600, cette cloche seule (la barre mobile
     // garde Menu, Recherche, alertes et compte).
     final VoidCallback? notifications = onNotifications;
-    final VoidCallback? studio = onStudio;
     Widget contenu({required bool avecActions}) {
       final List<Widget> actions = <Widget>[
         if (avecActions) ...<Widget>[
           _BoutonRecherche(
             onRecherche: onAller,
             onRechercheMetier: onRechercheMetier,
-            studio: studio != null,
           ),
-          if (studio != null) _BoutonStudio(onStudio: studio),
           const BasculeTheme(),
           ?messages,
           ?cloche,
@@ -425,7 +417,6 @@ class AdminShell extends StatelessWidget {
               indexActif: actif,
               onChoisir: choisir,
               onCompte: onCompte,
-              onStudio: studio,
               onRechercheMetier: onRechercheMetier,
               onAccueil: accueil,
               sousLiens: sousLiens,
@@ -464,7 +455,6 @@ class AdminShell extends StatelessWidget {
                               onPress: notifications,
                               actif: notificationsActives,
                             ),
-                  studio: studio != null,
                   onRechercheMetier: onRechercheMetier,
                 ),
                 // La barre a deja pose la zone sure du haut (encoche, barre
@@ -736,17 +726,13 @@ class _RangeeActions extends StatelessWidget {
 /// liste fixe de moins de dix libelles. Pas de classement ni de tolerance aux
 /// fautes de frappe -- une liste de cette taille n'en a pas besoin, et aucune
 /// donnee n'est interrogee, seulement des libelles et leurs routes.
-///
-/// [studio] faux retire Le Studio des cibles quand il n'a pas de serveur : la
-/// recherche ne mene jamais a un « indisponible ».
-String? _cheminRecherche(String saisie, {required bool studio}) {
+String? _cheminRecherche(String saisie) {
   final String requete = saisie.trim().toLowerCase();
   if (requete.isEmpty) {
     return null;
   }
   for (final ({String libelle, String chemin}) cible in ciblesRechercheAdmin(
     voitDirection: false,
-    studio: studio,
   )) {
     if (cible.libelle.toLowerCase().contains(requete)) {
       return cible.chemin;
@@ -955,7 +941,6 @@ class _Tiroir extends StatelessWidget {
     required this.onChoisir,
     required this.onCompte,
     required this.onAccueil,
-    this.onStudio,
     this.onRechercheMetier,
     this.sousLiens = const <AdminDomaine, List<SousLien>>{},
     this.cheminCourant,
@@ -983,12 +968,8 @@ class _Tiroir extends StatelessWidget {
   /// rail ; le compte reste au pied du rail.
   final bool surTablette;
 
-  /// Ouvre Le Studio ; nul, aucun lien.
-  final VoidCallback? onStudio;
-
   /// Ouvre la recherche metier ; nul, aucun lien. Le champ de la barre mobile
-  /// reste une recherche de navigation : la recherche metier s'ouvre d'ici,
-  /// comme Le Studio.
+  /// reste une recherche de navigation : la recherche metier s'ouvre d'ici.
   final VoidCallback? onRechercheMetier;
 
   @override
@@ -1059,26 +1040,6 @@ class _Tiroir extends StatelessWidget {
             ),
           ),
           Ecart.vLg,
-          // Le Studio n'est pas un domaine (Q1) : un lien sous la liste,
-          // jamais une neuvieme destination du tiroir.
-          if (onStudio case final VoidCallback ouvrir)
-            Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: AppSpacing.lg,
-              ),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: LienFleche(
-                  libelle: t.com.socle.navigation.studio,
-                  libelleSemantique: t.com.socle.navigation.ouvrirStudio,
-                  icone: AppIcons.studio,
-                  onPress: () {
-                    Navigator.of(context).pop();
-                    ouvrir();
-                  },
-                ),
-              ),
-            ),
           if (onRechercheMetier case final VoidCallback ouvrir)
             Padding(
               padding: const EdgeInsetsDirectional.symmetric(
@@ -1759,25 +1720,6 @@ class _BoutonIcone extends StatelessWidget {
   }
 }
 
-/// « Le Studio » (QUESTIONS Q1) : une action de l'en-tete, jamais un
-/// domaine. Icone et info-bulle « Le Studio », lue « Ouvrir Le Studio ».
-class _BoutonStudio extends StatelessWidget {
-  const _BoutonStudio({required this.onStudio});
-
-  final VoidCallback onStudio;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: t.com.socle.navigation.studio,
-    excludeFromSemantics: true,
-    child: _BoutonIcone(
-      icone: AppIcons.studio.repos,
-      libelle: t.com.socle.navigation.ouvrirStudio,
-      onPress: onStudio,
-    ),
-  );
-}
-
 /// « Mon compte », dans la barre du telephone : la deconnexion y est, donc
 /// atteignable partout. A partir de 600, le compte vit au pied de la colonne.
 class _BoutonCompte extends StatelessWidget {
@@ -1796,16 +1738,9 @@ class _BoutonCompte extends StatelessWidget {
 /// La recherche a partir de 600 : un bouton qui ouvre le champ existant dans
 /// une feuille (Q-S2). Aucune largeur inventee dans l'en-tete.
 class _BoutonRecherche extends StatelessWidget {
-  const _BoutonRecherche({
-    required this.onRecherche,
-    required this.studio,
-    this.onRechercheMetier,
-  });
+  const _BoutonRecherche({required this.onRecherche, this.onRechercheMetier});
 
   final void Function(String chemin) onRecherche;
-
-  /// Vrai quand Le Studio a un serveur, et peut donc etre une cible.
-  final bool studio;
 
   /// Le lien vers la recherche metier, quand un domaine est servi.
   final VoidCallback? onRechercheMetier;
@@ -1822,7 +1757,7 @@ class _BoutonRecherche extends StatelessWidget {
           TextField(
             autofocus: true,
             onSubmitted: (String saisie) {
-              final String? cible = _cheminRecherche(saisie, studio: studio);
+              final String? cible = _cheminRecherche(saisie);
               if (cible != null) {
                 Navigator.of(contexte).pop(cible);
               }
@@ -1871,7 +1806,6 @@ class _BarreMobile extends StatefulWidget {
   const _BarreMobile({
     required this.onRecherche,
     required this.onCompte,
-    required this.studio,
     this.cloche,
     this.messages,
     this.notifications,
@@ -1895,9 +1829,6 @@ class _BarreMobile extends StatefulWidget {
 
   /// L'acces aux Messages quand un message attend.
   final Widget? messages;
-
-  /// Vrai quand Le Studio a un serveur, et peut donc etre une cible.
-  final bool studio;
 
   @override
   State<_BarreMobile> createState() => _BarreMobileState();
@@ -2003,7 +1934,6 @@ class _BarreMobileState extends State<_BarreMobile> {
             const Spacer(),
           _BoutonRecherche(
             onRecherche: widget.onRecherche,
-            studio: widget.studio,
             onRechercheMetier: widget.onRechercheMetier,
           ),
           ecart,

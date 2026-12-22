@@ -19,7 +19,6 @@ import 'package:rewayah_academy/core/communications/capacites_communication.dart
 import 'package:rewayah_academy/core/communications/port_brouillons.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
@@ -28,10 +27,8 @@ import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/vue_etat_communication.dart';
 import 'package:rewayah_academy/features/com_messages/barre_conversation.dart';
-import 'package:rewayah_academy/features/com_messages/entete_fil_contexte.dart';
 import 'package:rewayah_academy/features/com_messages/fil_contextuel.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
-import 'package:rewayah_academy/features/com_studio/elements_enregistres_studio.dart';
 import 'package:rewayah_academy/features/comptable/beneficiaires/fil_profil_paiement_page.dart';
 import 'package:rewayah_academy/features/comptable/beneficiaires/profil_paiement_page.dart';
 
@@ -180,19 +177,6 @@ void main() {
         }
       },
     );
-
-    test('libelle, icone, fil metier et element enregistre', () {
-      expect(
-        libelleTypeObjet(TypeObjetLie.profilPaiement),
-        'Profil de paiement',
-      );
-      expect(iconeTypeObjet(TypeObjetLie.profilPaiement), AppIcons.paiements);
-      expect(typesObjetsFilMetier, contains(TypeObjetLie.profilPaiement));
-      expect(
-        libelleTypeEnregistre(TypeObjetLie.profilPaiement),
-        t.com.studio.enregistres.types.element,
-      );
-    });
   });
 
   group('Relancer depuis le profil (CPT-BR-11)', () {

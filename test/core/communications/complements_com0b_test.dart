@@ -143,7 +143,6 @@ void main() {
           'lib/features/com_annonces',
           'lib/features/com_communaute',
           'lib/features/com_messages',
-          'lib/features/com_studio',
           // Le vocal et le centre de notifications aussi.
           'lib/features/com_vocal',
           'lib/features/notifications',
@@ -215,10 +214,6 @@ void main() {
 
     test('Le Studio n emprunte plus l icone des Echanges', () {
       expect(AppIcons.studio.repos, isNot(AppIcons.discussion.repos));
-      final String coquille = File('lib/core/widgets/admin_shell.dart')
-          .readAsStringSync();
-      expect(coquille, isNot(contains('AppIcons.discussion')));
-      expect(RegExp('AppIcons\\.studio').allMatches(coquille).length, 2);
     });
   });
 

@@ -73,7 +73,10 @@ void main() {
     expect(find.text('Coordonnées masquées'), findsNothing);
   });
 
-  for (final Size taille in <Size>[const Size(390, 800), const Size(1440, 900)]) {
+  for (final Size taille in <Size>[
+    const Size(390, 800),
+    const Size(1440, 900),
+  ]) {
     testWidgets('le signe devient la pastille « Coordonnées masquées » '
         '(${taille.width.toInt()})', (tester) async {
       final SemanticsHandle sem = tester.ensureSemantics();

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rewayah_academy/core/capacites/port_encaissements.dart';
 import 'package:rewayah_academy/core/recherche/port_recherche.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
-import 'package:rewayah_academy/features/com_studio/port_studio.dart';
 import 'package:rewayah_academy/features/recherche/domaines/finance_communications/moteur_fils.dart';
 
 import 'moteur_finances.dart';
@@ -16,8 +15,5 @@ import 'moteur_finances.dart';
 List<MoteurRechercheDomaine> moteursFinanceCommunications(Ref ref) =>
     <MoteurRechercheDomaine>[
       MoteurEncaissements(ref.watch(portEncaissementsProvider)),
-      MoteurFils(
-        messages: ref.watch(portMessagesMetierProvider),
-        studio: ref.watch(portStudioProvider),
-      ),
+      MoteurFils(messages: ref.watch(portMessagesMetierProvider)),
     ];

@@ -74,10 +74,6 @@ String? cheminPourCible(CibleRecherche cible, EspaceRecherche espace) {
         ),
         _ => null,
       };
-    case KindCible.canal:
-      return espace == EspaceRecherche.administration
-          ? Routes.canalStudioPour(cible.reference)
-          : null;
     case KindCible.enseignant:
     case KindCible.mission:
       return null;

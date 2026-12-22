@@ -1,15 +1,18 @@
-// « Imprimer la liste » : combien de personnes, quelles donnees, avec ou sans
-// photo, un tableau ou une fiche par personne ; l'apercu dit ce qui sortira.
+// « Imprimer la liste » : trois menus sur une ligne (combien de personnes, sous
+// quelle forme, avec quelles donnees), puis l'apercu, qui dit ce qui sortira,
+// photos comprises.
 // Le serveur note l'impression au journal avant que le papier parte.
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/documents/carte_membre.dart' show EspaceCarte;
 import '../../core/documents/impression.dart';
 import '../../core/documents/liste_imprimee.dart';
@@ -20,17 +23,22 @@ import '../../core/icons/app_icons.dart';
 import '../../core/journal_sorties/journal_sorties_supabase.dart'
     show refusServeur;
 import '../../core/livres/polices_livres.dart';
+import '../../core/recrutement/port_signature_contrat.dart'
+    show nomDuCompteProvider;
 import '../../core/tc_bibliotheque/contenu_arabe.dart' show contientArabe;
 import '../../core/tc_telechargement/port_enregistrement_fichier.dart';
+import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
-import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/menu_commun.dart';
+import '../../core/widgets/pressable.dart';
 import '../carte_membre/preparation_carte.dart' show lirePhotoCarteProvider;
 import '../carte_membre/textes_carte.dart' show dateCarte;
+import '../fiche_partage/bandeau_papier.dart';
 import 'dessin_liste.dart';
 
 /// Les cles de la feuille, pour les tests.
@@ -47,19 +55,31 @@ abstract final class ClesListeImprimee {
   /// « Télécharger pour un tableur ».
   static const Key tableur = ValueKey<String>('liste-imprimer-tableur');
 
+  /// Le menu du nombre de personnes.
+  static const Key personnes = ValueKey<String>('liste-imprimer-personnes');
+
+  /// Le menu de la forme.
+  static const Key forme = ValueKey<String>('liste-imprimer-forme');
+
+  /// Le menu du contenu : photo et donnees, a cocher.
+  static const Key contenu = ValueKey<String>('liste-imprimer-contenu');
+
   /// L'apercu.
   static const Key apercu = ValueKey<String>('liste-imprimer-apercu');
 
-  /// La puce « Photo ».
+  /// L'entree « Photo ».
   static const Key photos = ValueKey<String>('liste-imprimer-photos');
 
-  /// La puce « Une fiche par personne ».
+  /// L'entree « Un tableau ».
+  static const Key tableau = ValueKey<String>('liste-imprimer-tableau');
+
+  /// L'entree « Une fiche par personne ».
   static const Key fiches = ValueKey<String>('liste-imprimer-fiches');
 
-  /// La puce d'un nombre de personnes ; `null` : toute la liste.
+  /// L'entree d'un nombre de personnes ; `null` : toute la liste.
   static Key nombre(int? n) => ValueKey<String>('liste-imprimer-n-$n');
 
-  /// La puce d'une donnee.
+  /// L'entree d'une donnee.
   static Key donnee(String cle) => ValueKey<String>('liste-imprimer-d-$cle');
 }
 
@@ -122,12 +142,24 @@ class _EtatFeuilleListe extends ConsumerState<FeuilleListe> {
       if (d.dOffice) d.cle,
   };
 
+  /// Les photos deja lues, a leur taille de papier ; `null` : sans photo. Elles
+  /// servent a l'apercu, puis au papier.
+  final Map<String, ui.Image?> _images = <String, ui.Image?>{};
+
   SourceListe get _s => widget.source;
 
   @override
   void initState() {
     super.initState();
     if (_s.choisis.isNotEmpty) _nombre = 0;
+  }
+
+  @override
+  void dispose() {
+    for (final ui.Image? i in _images.values) {
+      i?.dispose();
+    }
+    super.dispose();
   }
 
   List<DonneeListe> get _donnees => <DonneeListe>[
@@ -144,28 +176,83 @@ class _EtatFeuilleListe extends ConsumerState<FeuilleListe> {
     null => _s.total,
   }.clamp(0, _plafond);
 
-  DessinListe _dessin(
-    List<LigneListe> lignes, {
-    Map<String, ui.Image> photos = const <String, ui.Image>{},
-  }) => DessinListe(
-    titre: _s.titre,
-    precision: <String>[
-      t.listesImprimees.personnes(n: _combien),
-      ?_s.precision,
-    ].join(' · '),
-    donnees: _donnees,
-    lignes: lignes,
-    date: dateCarte(t, DateTime.now()),
-    arabe: LocaleSettings.currentLocale == AppLocale.ar,
-    espace: switch (_s.type) {
-      TypeListe.eleves => EspaceCarte.eleve,
-      TypeListe.enseignants => EspaceCarte.enseignant,
-      TypeListe.equipe => EspaceCarte.equipe,
-    },
-    avecPhotos: _photos,
-    photos: photos,
-    fiches: _fiches,
-  );
+  DessinListe _dessin(List<LigneListe> lignes) {
+    final b = t.listesImprimees.bandeau;
+    final DateTime maintenant = DateTime.now();
+    final String jour = dateCarte(t, maintenant);
+    String deux(int n) => n.toString().padLeft(2, '0');
+    final String par = (ref.watch(nomDuCompteProvider).value ?? '').trim();
+    // Un resume de l'apercu seul serait faux : il attend toute la liste.
+    final String resume = lignes.length < _combien ? '' : _resume(lignes);
+    return DessinListe(
+      titre: _s.titre,
+      precision: <String>[
+        t.listesImprimees.personnes(n: _combien),
+        ?_s.precision,
+      ].join(' · '),
+      donnees: _donnees,
+      lignes: lignes,
+      date: jour,
+      arabe: LocaleSettings.currentLocale == AppLocale.ar,
+      espace: switch (_s.type) {
+        TypeListe.eleves => EspaceCarte.eleve,
+        TypeListe.enseignants => EspaceCarte.enseignant,
+        TypeListe.equipe => EspaceCarte.equipe,
+      },
+      avecPhotos: _photos,
+      photos: <String, ui.Image>{
+        for (final MapEntry<String, ui.Image?> e in _images.entries)
+          e.key: ?e.value,
+      },
+      fiches: _fiches,
+      interne: true,
+      gravure: BandeauPapier.jourGrave(maintenant),
+      infos: <(String, String)>[
+        (
+          b.faitLe,
+          b.heure(
+            date: jour,
+            heure: '${deux(maintenant.hour)}:${deux(maintenant.minute)}',
+          ),
+        ),
+        if (par.isNotEmpty) (b.faitPar, par),
+        if (_fiches)
+          (b.liste, <String>[_s.titre, ?_s.precision].join(' · '))
+        else if (resume.isNotEmpty)
+          (b.resume, resume),
+      ],
+    );
+  }
+
+  /// Ce que la liste compte : par genre, puis par situation ou par fonction.
+  String _resume(List<LigneListe> lignes) {
+    String par(String cle) {
+      final Map<String, int> n = <String, int>{};
+      for (final LigneListe l in lignes) {
+        final String v = l.valeurs[cle] ?? '';
+        if (v.isNotEmpty) n[v] = (n[v] ?? 0) + 1;
+      }
+      final List<MapEntry<String, int>> tries = n.entries.toList()
+        ..sort(
+          (MapEntry<String, int> a, MapEntry<String, int> b) =>
+              b.value.compareTo(a.value),
+        );
+      return tries
+          .take(3)
+          .map(
+            (MapEntry<String, int> e) => t.listesImprimees.bandeau.compte(
+              valeur: e.key,
+              n: '${e.value}',
+            ),
+          )
+          .join(', ');
+    }
+
+    return <String>[
+      par('genre'),
+      par(_s.type == TypeListe.equipe ? 'fonction' : 'situation'),
+    ].where((String s) => s.isNotEmpty).join(' · ');
+  }
 
   void _dire(String phrase, {bool echec = false}) {
     final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
@@ -251,66 +338,81 @@ class _EtatFeuilleListe extends ConsumerState<FeuilleListe> {
   }
 
   Future<bool> _papier(List<LigneListe> lignes, FormeListe forme) async {
-    final Map<String, ui.Image> photos = _photos
-        ? await _lirePhotos(lignes)
-        : <String, ui.Image>{};
-    try {
-      final DessinListe d = _dessin(lignes, photos: photos);
-      if (d.arabe || lignes.any((LigneListe l) => contientArabe(l.nom))) {
-        await attendrePolicesLivres();
-      }
-      if (!mounted) return false;
-      setState(() => _pages = d.pages);
-      final PapierASortir papier = PapierASortir(
-        pages: d.pages,
-        page: d.page,
-        format: d.format,
-        titre: '${_s.titre}, Rewayah Academy',
-        langue: LocaleSettings.currentLocale.languageCode,
-        creeLe: DateTime.now(),
-      );
-      void onPage(int i) {
-        if (mounted) setState(() => _page = i);
-      }
-
-      if (forme == FormeListe.pdf) {
-        return await enregistrerEnPdf(
-          ref,
-          papier,
-          nom: _nomFichier('pdf'),
-          onPage: onPage,
-        );
-      }
-      await imprimerPapier(ref, papier, onPage: onPage);
-      return true;
-    } finally {
-      for (final ui.Image i in photos.values) {
-        i.dispose();
-      }
+    if (_photos) await _lirePhotos(lignes);
+    if (!mounted) return false;
+    final DessinListe d = _dessin(lignes);
+    if (d.arabe || lignes.any((LigneListe l) => contientArabe(l.nom))) {
+      await attendrePolicesLivres();
     }
+    if (!mounted) return false;
+    setState(() => _pages = d.pages);
+    final PapierASortir papier = PapierASortir(
+      pages: d.pages,
+      page: d.page,
+      format: d.format,
+      titre: '${_s.titre}, Rewayah Academy',
+      langue: LocaleSettings.currentLocale.languageCode,
+      creeLe: DateTime.now(),
+    );
+    void onPage(int i) {
+      if (mounted) setState(() => _page = i);
+    }
+
+    if (forme == FormeListe.pdf) {
+      return enregistrerEnPdf(
+        ref,
+        papier,
+        nom: _nomFichier('pdf'),
+        onPage: onPage,
+      );
+    }
+    await imprimerPapier(ref, papier, onPage: onPage);
+    return true;
   }
 
-  /// Les photos de [lignes], six a la fois. Une photo qui ne se lit pas laisse
-  /// sa place vide : la liste sort quand meme.
-  Future<Map<String, ui.Image>> _lirePhotos(List<LigneListe> lignes) async {
-    final Map<String, ui.Image> lues = <String, ui.Image>{};
+  /// Lit les photos de [lignes] qui manquent, douze a la fois. Une photo qui ne
+  /// se lit pas laisse les initiales : la liste sort quand meme.
+  Future<void> _lirePhotos(List<LigneListe> lignes) async {
     final Iterator<LigneListe> suite = lignes
-        .where((LigneListe l) => l.photoDe != null)
+        .where(
+          (LigneListe l) => l.photoDe != null && !_images.containsKey(l.id),
+        )
+        .toList()
         .iterator;
     final Future<ui.Image?> Function(String) lire = ref.read(_photoProvider);
     Future<void> lecteur() async {
-      while (suite.moveNext()) {
+      while (mounted && suite.moveNext()) {
         final LigneListe l = suite.current;
         final ui.Image? i = await lire(l.photoDe!);
-        if (i != null) lues[l.id] = i;
+        if (!mounted || _images.containsKey(l.id)) {
+          i?.dispose();
+          continue;
+        }
+        _images[l.id] = i;
       }
     }
 
-    await Future.wait(<Future<void>>[for (int i = 0; i < 6; i++) lecteur()]);
-    return lues;
+    await Future.wait(<Future<void>>[for (int i = 0; i < 12; i++) lecteur()]);
   }
 
-  void _basculer(String cle) => setState(() {
+  /// Les personnes de l'apercu.
+  List<LigneListe> get _apercu =>
+      (_nombre == 0 ? _s.choisis : _s.apercu).take(_combien).toList();
+
+  /// Change un choix, puis lit les photos que l'apercu montre.
+  void _choisir(VoidCallback choix) {
+    setState(choix);
+    if (!_photos) return;
+    final List<LigneListe> vues = _apercu;
+    unawaited(
+      _lirePhotos(vues.take(_fiches ? 1 : _dessin(vues).parPremiere).toList())
+          .then((void _) {
+            if (mounted) setState(() {});
+          }),
+    );
+  }
+
+  void _basculer(String cle) => _choisir(() {
     if (!_choix.remove(cle)) _choix.add(cle);
   });
 
@@ -320,27 +422,27 @@ class _EtatFeuilleListe extends ConsumerState<FeuilleListe> {
     final TextTheme textes = Theme.of(context).textTheme;
     final bool imprimable = ref.watch(imprimerPagesProvider) != null;
     final int plafond = _plafond;
-    Widget bloc(String titre, List<Widget> puces) => Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Semantics(header: true, child: Text(titre, style: textes.titleSmall)),
-          Ecart.vSm,
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: puces,
-          ),
-        ],
+    PopupMenuEntry<VoidCallback> entree(
+      Key cle,
+      String libelle,
+      VoidCallback choix, {
+      required bool choisie,
+    }) => PopupMenuItem<VoidCallback>(
+      key: cle,
+      value: choix,
+      height: AppMetriques.of(context).cibleTactile,
+      padding: EdgeInsets.zero,
+      child: LigneEntreeMenu(
+        child: LibelleCoche(libelle: libelle, cochee: choisie),
       ),
     );
-    Widget nombre(int? n, String libelle) => FilterPill(
-      key: ClesListeImprimee.nombre(n),
-      libelle: libelle,
-      retenue: _nombre == n,
-      onPress: () => setState(() => _nombre = n),
+    PopupMenuEntry<VoidCallback> nombre(int? n, String libelle) => entree(
+      ClesListeImprimee.nombre(n),
+      libelle,
+      () => _nombre = n,
+      choisie: _nombre == n,
     );
+    final int donnees = _choix.length + (_photos ? 1 : 0);
     Widget geste(FormeListe forme, Key cle, String libelle) => ActionPrincipale(
       key: cle,
       libelle: _enCours == forme && _pages > 0
@@ -355,50 +457,75 @@ class _EtatFeuilleListe extends ConsumerState<FeuilleListe> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        bloc(k.combien, <Widget>[
-          if (_s.choisis.isNotEmpty) nombre(0, k.cochees(n: _s.choisis.length)),
-          nombre(null, k.toutes(n: '${_s.total}')),
-          for (final int n in const <int>[10, 25, 50, 100, 250])
-            if (n < _s.total && n <= plafond) nombre(n, k.premieres(n: '$n')),
-        ]),
-        if (_nombre == null && _s.total > plafond) ...<Widget>[
-          Text(k.plafond(n: '$plafond'), style: textes.bodyMedium),
-          Ecart.vXl,
-        ],
-        bloc(k.forme, <Widget>[
-          FilterPill(
-            libelle: k.tableau,
-            retenue: !_fiches,
-            onPress: () => setState(() => _fiches = false),
-          ),
-          FilterPill(
-            key: ClesListeImprimee.fiches,
-            libelle: k.fiches,
-            retenue: _fiches,
-            onPress: () => setState(() => _fiches = true),
-          ),
-        ]),
-        bloc(k.quoi, <Widget>[
-          if (_s.avecPhoto)
-            FilterPill(
-              key: ClesListeImprimee.photos,
-              libelle: k.photo,
-              retenue: _photos,
-              onPress: () => setState(() => _photos = !_photos),
+        Row(
+          spacing: AppSpacing.sm,
+          children: <Widget>[
+            _Menu(
+              key: ClesListeImprimee.personnes,
+              titre: k.combien,
+              valeur: _nombre == null && _s.total <= plafond
+                  ? k.valeur.toutes(n: '${_s.total}')
+                  : '$_combien',
+              onChoix: _choisir,
+              entrees: () => <PopupMenuEntry<VoidCallback>>[
+                if (_s.choisis.isNotEmpty)
+                  nombre(0, k.cochees(n: _s.choisis.length)),
+                nombre(null, k.toutes(n: '${_s.total}')),
+                for (final int n in const <int>[10, 25, 50, 100, 250])
+                  if (n < _s.total && n <= plafond)
+                    nombre(n, k.premieres(n: '$n')),
+              ],
             ),
-          for (final DonneeListe d in _s.donnees)
-            FilterPill(
-              key: ClesListeImprimee.donnee(d.cle),
-              libelle: d.titre,
-              retenue: _choix.contains(d.cle),
-              onPress: () => _basculer(d.cle),
+            _Menu(
+              key: ClesListeImprimee.forme,
+              titre: k.forme,
+              valeur: _fiches ? k.valeur.fiches : k.valeur.tableau,
+              onChoix: _choisir,
+              entrees: () => <PopupMenuEntry<VoidCallback>>[
+                entree(
+                  ClesListeImprimee.tableau,
+                  k.tableau,
+                  () => _fiches = false,
+                  choisie: !_fiches,
+                ),
+                entree(
+                  ClesListeImprimee.fiches,
+                  k.fiches,
+                  () => _fiches = true,
+                  choisie: _fiches,
+                ),
+              ],
             ),
-        ]),
-        _Apercu(
-          dessin: _dessin(
-            (_nombre == 0 ? _s.choisis : _s.apercu).take(_combien).toList(),
-          ),
+            _Menu(
+              key: ClesListeImprimee.contenu,
+              titre: k.quoi,
+              valeur: k.valeur.donnees(n: donnees),
+              onChoix: _choisir,
+              entrees: () => <PopupMenuEntry<VoidCallback>>[
+                if (_s.avecPhoto)
+                  EntreeCochable<VoidCallback>(
+                    key: ClesListeImprimee.photos,
+                    libelle: k.photo,
+                    cochee: _photos,
+                    onChange: (bool v) => _choisir(() => _photos = v),
+                  ),
+                for (final DonneeListe d in _s.donnees)
+                  EntreeCochable<VoidCallback>(
+                    key: ClesListeImprimee.donnee(d.cle),
+                    libelle: d.titre,
+                    cochee: _choix.contains(d.cle),
+                    onChange: (bool _) => _basculer(d.cle),
+                  ),
+              ],
+            ),
+          ],
         ),
+        if (_nombre == null && _s.total > plafond) ...<Widget>[
+          Ecart.vMd,
+          Text(k.plafond(n: '$plafond'), style: textes.bodyMedium),
+        ],
+        Ecart.vLg,
+        _Apercu(dessin: _dessin(_apercu)),
         Ecart.vXl,
         geste(FormeListe.pdf, ClesListeImprimee.pdf, k.pdf),
         if (imprimable) ...<Widget>[
@@ -429,12 +556,115 @@ class _EtatFeuilleListe extends ConsumerState<FeuilleListe> {
   }
 }
 
-/// Lit la photo d'une personne, avec le lecteur des cartes de membre.
+/// Lit la photo d'une personne, avec le lecteur des cartes de membre, et la
+/// ramene a la taille du papier : cent photos d'appareil ne tiennent pas en
+/// memoire.
 final Provider<Future<ui.Image?> Function(String personne)> _photoProvider =
     Provider<Future<ui.Image?> Function(String personne)>(
-      (Ref ref) =>
-          (String personne) => ref.read(lirePhotoCarteProvider)(ref, personne),
+      (Ref ref) => (String personne) async {
+        final ui.Image? lue = await ref.read(lirePhotoCarteProvider)(
+          ref,
+          personne,
+        );
+        return lue == null ? null : _reduire(lue);
+      },
     );
+
+/// [image], son petit cote ramene a [cote] points.
+Future<ui.Image> _reduire(ui.Image image, {int cote = 400}) async {
+  final double e = cote / math.min(image.width, image.height);
+  if (e >= 1) return image;
+  final int l = (image.width * e).round();
+  final int h = (image.height * e).round();
+  final ui.PictureRecorder r = ui.PictureRecorder();
+  Canvas(r).drawImageRect(
+    image,
+    Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+    Offset.zero & Size(l.toDouble(), h.toDouble()),
+    Paint()..filterQuality = FilterQuality.medium,
+  );
+  final ui.Picture p = r.endRecording();
+  try {
+    return await p.toImage(l, h);
+  } finally {
+    p.dispose();
+    image.dispose();
+  }
+}
+
+/// Un des trois menus : son nom, ce qui est choisi, et la liste au toucher.
+class _Menu extends StatelessWidget {
+  const _Menu({
+    required this.titre,
+    required this.valeur,
+    required this.entrees,
+    required this.onChoix,
+    super.key,
+  });
+
+  final String titre;
+  final String valeur;
+  final List<PopupMenuEntry<VoidCallback>> Function() entrees;
+  final ValueChanged<VoidCallback> onChoix;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    return Expanded(
+      child: MenuAncre<VoidCallback>(
+        libelle: '$titre : $valeur',
+        arrondiFocus: AppRadius.arrondiSm,
+        contraintes: contraintesMenu,
+        itemBuilder: (BuildContext _) => entrees(),
+        onSelected: onChoix,
+        declencheur: (BuildContext _, EtatPression etat) => DecoratedBox(
+          decoration: BoxDecoration(
+            color: etat.survole
+                ? palette.washAccent.background
+                : palette.surfaceRaised.background,
+            borderRadius: AppRadius.arrondiSm,
+            border: Border.fromBorderSide(palette.borderStrong.asBorderSide()),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: TexteSansCoupure(
+                        titre,
+                        style: palette.inkMuted.applyTo(
+                          textes.bodySmall ?? const TextStyle(),
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      AppIcons.menuDeroulant.repos,
+                      size: AppSpacing.lg,
+                      color: palette.inkMuted.asIconTheme().color,
+                    ),
+                  ],
+                ),
+                TexteSansCoupure(
+                  valeur,
+                  style: palette.inkStrong.applyTo(
+                    textes.labelLarge ?? const TextStyle(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// La premiere page, reduite a la largeur de la feuille.
 class _Apercu extends StatelessWidget {

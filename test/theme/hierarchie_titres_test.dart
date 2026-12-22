@@ -152,10 +152,7 @@ void main() {
         expect(find.text(t.connexion.titre), findsOneWidget);
         expect(find.text(t.commun.marque), findsNothing);
         expect(logoRendu(VarianteLogo.horizontal), findsNothing);
-        expect(
-          find.bySemanticsLabel(t.connexion.praxis.scene),
-          findsOneWidget,
-        );
+        expect(find.bySemanticsLabel(t.connexion.praxis.scene), findsOneWidget);
       });
 
       testWidgets('compte : titre d\'ecran et titres de section '

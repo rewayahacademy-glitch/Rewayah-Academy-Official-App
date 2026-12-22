@@ -3416,8 +3416,8 @@
         "textes": "الشروط والخصوصية"
       }
     },
-    "espaceBureau": "مكتب الإدارة",
-    "espaceBureauDetail": "صفحات الإدارة التي تفتحها حقوقك.",
+    "espaceBureau": "الاستوديو",
+    "espaceBureauDetail": "ما أسندته إليك الإدارة.",
     "monEspaceEnseignant": "مساحتي كمعلّم",
     "monEspaceComptable": "مساحتي كمحاسب",
     "bureauHorsMissionsTitre": "هذه الصفحة ليست ضمن مهامك",
@@ -3568,7 +3568,7 @@
   "nav": {
     "espaces": {
       "dans": {
-        "bureau": "أنت الآن في مكتب الإدارة.",
+        "bureau": "أنت الآن في الاستوديو.",
         "enseignant": "أنت الآن في مساحتك كمعلّم.",
         "comptable": "أنت الآن في مساحتك كمحاسب.",
         "controle": "أنت الآن في مساحة المراقبة.",
@@ -3576,7 +3576,7 @@
         "eleve": "أنت الآن في مساحتك كطالب."
       },
       "revenir": {
-        "bureau": "العودة إلى مكتب الإدارة",
+        "bureau": "العودة إلى الاستوديو",
         "enseignant": "العودة إلى مساحتك كمعلّم",
         "comptable": "العودة إلى مساحتك كمحاسب",
         "controle": "العودة إلى مساحة المراقبة",
@@ -3584,7 +3584,7 @@
         "eleve": "العودة إلى مساحتك كطالب"
       },
       "ouvrir": {
-        "bureau": "فتح في مكتب الإدارة",
+        "bureau": "فتح في الاستوديو",
         "enseignant": "فتح في مساحتك كمعلّم",
         "comptable": "فتح في مساحتك كمحاسب",
         "controle": "فتح في مساحة المراقبة",
@@ -4655,7 +4655,6 @@
         "messages": "الرسائل",
         "messagesMetier": "الرسائل",
         "communaute": "مجتمع المعلّمين",
-        "studio": "الاستوديو",
         "aujourdhui": "اليوم",
         "hier": "أمس",
         "notifications": "الإشعارات",
@@ -4664,8 +4663,6 @@
         "reponse": "رد",
         "enregistrer": "حفظ",
         "signaler": "إبلاغ",
-        "modeFocus": "وضع التركيز",
-        "quitterFocus": "الخروج من التركيز",
         "aTraiter": "للمعالجة",
         "actionRequise": "إجراء مطلوب",
         "brouillon": "مسودة",
@@ -4700,9 +4697,6 @@
       "navigation": {
         "notifications": "@:com.socle.lexique.notifications",
         "ouvrirNotifications": "فتح الإشعارات",
-        "studio": "@:com.socle.lexique.studio",
-        "ouvrirStudio": "فتح الاستوديو",
-        "quitterStudio": "الخروج من الاستوديو",
         "messages": "@:com.socle.lexique.messages",
         "communaute": "@:com.socle.lexique.communaute",
         "communications": "الاتصالات",
@@ -4716,8 +4710,6 @@
           "messagesDetail": "ستصل الرسائل المرتبطة بفصولك إلى هذه المساحة قريبًا.",
           "communauteTitre": "@:com.socle.lexique.communaute",
           "communauteDetail": "ستصل مساحة التبادل بين المعلّمين إلى هنا قريبًا.",
-          "studioTitre": "@:com.socle.lexique.studio",
-          "studioDetail": "ستصل مساحة عمل الفريق إلى هنا قريبًا.",
           "administrationTitre": "إدارة الاتصالات",
           "administrationDetail": "ستُدار الإعلانات والإشراف والرسائل من هنا قريبًا.",
           "publierAnnonceTitre": "نشر إعلان",
@@ -5253,256 +5245,6 @@
       "titre": "@:com.socle.lexique.communaute",
       "vide": "لا توجد منشورات في هذه الفئة."
     },
-    "studio": {
-      "focus": {
-        "entrer": "@:com.socle.lexique.modeFocus",
-        "quitter": "@:com.socle.lexique.quitterFocus",
-        "actif": "التركيز مفعّل",
-        "actifAvecEchap": "التركيز مفعّل. اضغط Esc للخروج.",
-        "aide": "أخفِ اللوحات الثانوية للتركيز على هذه المحادثة."
-      },
-      "aujourdhui": {
-        "titre": "@:com.socle.lexique.aujourdhui",
-        "sousTitre": "ما يستحق انتباهك في الاستوديو",
-        "indicateurs": {
-          "titre": "مؤشرات الانتباه",
-          "aTraiter": "@:com.socle.lexique.aTraiter",
-          "mentions": "الإشارات والردود",
-          "decisions": "قرارات معلّقة",
-          "nonLus": "غير مقروءة"
-        },
-        "blocs": {
-          "aTraiter": "للمعالجة اليوم",
-          "mentions": "الإشارات والردود",
-          "decisions": "قرارات معلّقة",
-          "echeances": "مواعيد قريبة",
-          "activite": "النشاط الأخير",
-          "brouillons": "المسودات",
-          "acces": "وصول سريع"
-        },
-        "videsBlocs": {
-          "aTraiter": "لا شيء للمعالجة اليوم.",
-          "mentions": "لا توجد إشارات أو ردود في الانتظار.",
-          "decisions": "لا توجد قرارات معلّقة.",
-          "echeances": "لا توجد مواعيد قريبة.",
-          "activite": "لا يوجد نشاط حديث."
-        },
-        "videTitre": "لا شيء للمعالجة حاليًا",
-        "dansCanal": "في {nom}",
-        "echeance": "الموعد {date}",
-        "seTraiteDans": "يُعالَج في {module}",
-        "ouvrirDans": "فتح في {module}: {libelle}",
-        "modules": {
-          "studio": "@:com.socle.lexique.studio",
-          "finance": "المالية",
-          "planning": "الجدولة",
-          "dossiers": "الملفات",
-          "classes": "الفصول",
-          "admissions": "القبول",
-          "demandes": "الطلبات",
-          "communications": "إدارة الاتصالات"
-        },
-        "acces": {
-          "messages": "@:com.socle.lexique.messagesMetier",
-          "messagesDetail": "المحادثات مع الأسر والمعلّمين والمراقبين",
-          "annonces": "الإعلانات",
-          "annoncesDetail": "نشر الإعلانات ومتابعتها",
-          "dossiers": "ملفات للتصديق",
-          "dossiersDetail": "الملفات الجاهزة لاتخاذ قرار",
-          "classes": "الفصول",
-          "classesDetail": "الفصول ومواعيدها ومعلّموها",
-          "demandes": "طلبات بانتظار القرار",
-          "demandesDetail": "طلبات التغيير المنتظرة"
-        }
-      },
-      "brouillons": {
-        "titre": "المسودات",
-        "detail": "الرسائل التي بدأتها في قناة ولم تُرسل بعد. تبقى على هذا الجهاز طوال الجلسة، دون مزامنة.",
-        "dansCanal": "مسودة في {nom}",
-        "canalInconnu": "مسودة في قناة",
-        "canalIndisponible": "مسودة في قناة لم تعد متاحة",
-        "modifie": "عُدّلت في {moment}",
-        "reprendre": "متابعة المسودة في {nom}",
-        "videTitre": "لا توجد مسودات",
-        "vide": "ستظهر هنا أي رسالة بدأتها في قناة ولم تُرسل بعد.",
-        "tous": "عرض كل المسودات ({nombre})",
-        "restaure": "استُعيدت المسودة. يمكنك متابعة رسالتك."
-      },
-      "sousTitre": "مساحة عمل الفريق",
-      "navigation": {
-        "aujourdhui": "@:com.socle.lexique.aujourdhui",
-        "brouillons": "المسودات",
-        "canaux": "القنوات",
-        "enregistres": "العناصر المحفوظة"
-      },
-      "choisirTitre": "اختر قناة",
-      "choisir": "اختر قناة من القائمة لقراءة النقاش والكتابة فيه.",
-      "aucunCanalTitre": "لا توجد قنوات حاليًا",
-      "aucunCanal": "ستظهر هنا القنوات المفتوحة لك.",
-      "sections": {
-        "organisation": "التنظيم",
-        "admissionsFamilles": "القبول والأسر",
-        "pedagogieQualite": "التعليم والجودة",
-        "planningRemplacements": "الجدولة والاستبدال",
-        "finance": "المالية",
-        "support": "الدعم",
-        "produitTechnique": "المنتج والتقنية",
-        "direction": "الإدارة العليا"
-      },
-      "visibilite": {
-        "restreint": "محدودة",
-        "prive": "خاصة",
-        "visibleDetail": "مفتوحة لكل الفريق.",
-        "restreintDetail": "مفتوحة لجزء من الفريق، وأنت منهم.",
-        "priveDetail": "قناة خاصة، مفتوحة لأعضائها فقط. وأنت منهم."
-      },
-      "canal": {
-        "membresUn": "عضو واحد",
-        "membres": "{nombre} أعضاء",
-        "aide": "اكتب في {nom}",
-        "lectureSeule": "يمكنك قراءة هذه القناة. الكتابة فيها غير مفتوحة لك.",
-        "aucunMessageTitre": "لا توجد رسائل حاليًا",
-        "aucunMessage": "ستظهر رسائل هذه القناة هنا فور نشرها.",
-        "indisponibleTitre": "القناة غير متاحة",
-        "indisponible": "هذه القناة غير متاحة لك. اختر قناة أخرى من القائمة."
-      },
-      "panneau": {
-        "titre": "حول القناة",
-        "aPropos": "حول",
-        "section": "القسم",
-        "visibilite": "الظهور",
-        "epingles": "@:com.socle.lexique.elementsEpingles",
-        "fichiers": "الملفات الأخيرة",
-        "liens": "روابط مفيدة",
-        "vous": "أنت",
-        "parametres": "إعدادات القناة",
-        "parametresDetail": "سيتاح تعديل الإعدادات مع خدمة الاستوديو.",
-        "ouvrir": "فتح {titre}",
-        "lienExterne": "موقع خارجي: {hote}",
-        "aucunPartageTitre": "لا شيء مشترك حاليًا",
-        "aucunPartage": "ستظهر هنا العناصر المثبتة والملفات والروابط الخاصة بهذه القناة."
-      },
-      "enregistrer": {
-        "enregistrer": "@:com.socle.lexique.enregistrer",
-        "retirer": "إزالة",
-        "semantiqueEnregistrer": "حفظ {titre}",
-        "semantiqueRetirer": "إزالة {titre} من العناصر المحفوظة",
-        "ajoute": "أضيف إلى العناصر المحفوظة: {titre}.",
-        "retire": "أزيل من العناصر المحفوظة: {titre}.",
-        "nonConfirme": "لم يتأكد الحفظ بعد. أعد المحاولة بعد لحظة."
-      },
-      "enregistres": {
-        "detail": "القنوات والعناصر التي تحتفظ بها في متناولك. يُفتح كل منها في مكانه الأصلي.",
-        "videTitre": "لا توجد عناصر محفوظة",
-        "vide": "اضغط على حفظ في لوحة قناة لتجد هنا قناة أو عنصرًا.",
-        "ouvrir": "فتح {titre}",
-        "sansDestination": "{type}\u200f، لم يعد يُفتح من هنا",
-        "types": {
-          "canal": "قناة",
-          "publication": "منشور",
-          "message": "رسالة",
-          "element": "عنصر من الاستوديو"
-        }
-      },
-      "recherche": {
-        "champ": "البحث في الاستوديو",
-        "aide": "قناة أو رسالة أو ملف",
-        "aucunTitre": "لا توجد نتائج",
-        "aucun": "لا شيء يطابق «⁨{texte}⁩» في قنواتك. جرّب كلمة أخرى.",
-        "aucunDansFiltre": "لا شيء من هذا النوع يطابق البحث. اختر الكل لرؤية النتائج الأخرى.",
-        "resultatUn": "نتيجة واحدة",
-        "resultats": "{nombre} نتائج",
-        "filtre": "نوع النتيجة",
-        "tout": "الكل",
-        "canaux": "القنوات",
-        "messages": "الرسائل",
-        "fichiers": "الملفات",
-        "dansCanal": "في {canal}",
-        "messageDe": "{auteur}\u200f، في {canal}"
-      },
-      "demo": {
-        "focus": "قناة في وضع التركيز",
-        "aujourdhuiVide": "اليوم دون نشاط",
-        "horsDemo": "في التطبيق، يفتح هذا السطر {module}. يبقى العرض التجريبي على هذه الصفحة.",
-        "choisir": "اختر حالة لتجربتها.",
-        "normale": "الاستوديو وقنواته",
-        "echec": "إرسال غير مؤكد",
-        "horsLigne": "غير متصل",
-        "canalPrive": "عنوان قناة خاصة غير مفتوحة لك",
-        "sansCanaux": "لا توجد قناة مفتوحة",
-        "vue": "الحالة: {situation}",
-        "f": {
-          "nadia": "نادية",
-          "fonctionDirection": "الإدارة",
-          "mariam": "مريم",
-          "fonctionCoordination": "التنسيق العام",
-          "youssef": "يوسف",
-          "fonctionProduit": "المنتج والتقنية",
-          "amina": "أمينة",
-          "fonctionPedagogie": "الشؤون التربوية",
-          "samira": "سميرة",
-          "fonctionAdmissions": "القبول",
-          "ibrahim": "إبراهيم",
-          "fonctionPlanning": "الجدولة",
-          "pieceAudio": "صوت",
-          "fichierPlanning": "جدول_الفصل_الثالث.pdf",
-          "fichierModeration": "دليل_الإشراف.pdf",
-          "fichierVocal": "رسالة_صوتية_يوسف.m4a",
-          "fichierCompteRendu": "تقرير_الزيارات.pdf",
-          "fichierBudget": "الميزانية_السرية.pdf",
-          "canalOrganisation": "التنظيم العام",
-          "canalOrganisationDetail": "تنسيق عمل الفريق كله",
-          "canalAdmissions": "القبول",
-          "canalAdmissionsDetail": "متابعة طلبات التسجيل",
-          "canalQualite": "متابعة الجودة",
-          "canalQualiteDetail": "ملاحظات زيارات المراقبة",
-          "canalRemplacements": "البدلاء",
-          "canalRemplacementsDetail": "غيابات الأسبوع والمعلمون البدلاء",
-          "canalCloture": "إقفال الشهر",
-          "canalClotureDetail": "التحضير للإقفال الشهري",
-          "canalDirection": "الإدارة الاستراتيجية",
-          "canalDirectionDetail": "توجهات الإدارة",
-          "messagePlanning": "السلام عليكم جميعًا. إليكم جدول الفصل الدراسي القادم، أخبروني إن كان فيه ما لا يناسب.",
-          "messageSupports": "أحدّث مواد المستوى 2 ونراجع الأمر معًا غدًا.",
-          "messageMerci": "شكرًا للجميع على هذا الأسبوع.",
-          "messageDossiers": "ثلاثة ملفات تنتظر قرارًا قبل يوم الجمعة. نادية، هل يمكنك الاطلاع على ملف أسرة كريم؟",
-          "messageCompteRendu": "تقرير زيارات هذا الشهر جاهز.",
-          "messageRemplacement": "يوم الثلاثاء، يتولى معلم بديل فصل النور. الجدول محدَّث.",
-          "messageJustificatifs": "جُمعت مستندات شهر سبتمبر.",
-          "messageBudget": "الميزانية السرية لهذا الفصل الدراسي.",
-          "activiteBudget": "الميزانية السرية لهذا الفصل الدراسي",
-          "partagePlanning": "جدول الفصل الدراسي",
-          "partageModeration": "دليل الإشراف",
-          "epinglePar": "ثبّته {nom}",
-          "partagePar": "شاركه {nom}",
-          "lienRemplacements": "بدلاء الأسبوع",
-          "lienCharte": "ميثاق الفريق",
-          "brouillon": "سميرة، سأطّلع على ملف أسرة كريم هذا المساء وأخبرك صباح الغد",
-          "activitePaiement": "دفعة سبتمبر غير مؤكدة لأسرة حداد",
-          "objetEcheancier": "جدول أقساط أسرة حداد",
-          "activiteDossierKarim": "ملف أسرة كريم جاهز لاتخاذ قرار",
-          "objetDossierKarim": "ملف أسرة كريم",
-          "activiteMention": "أشارت إليك سميرة",
-          "activiteReponse": "ردت أمينة على رسالتك",
-          "activiteRemplacant": "اختيار المعلم البديل ليوم الثلاثاء لفصل النور",
-          "objetRemplacement": "البديل ليوم الثلاثاء",
-          "activiteOuverture": "المصادقة على فتح فصل صباح يوم السبت",
-          "objetClasseSamedi": "فصل صباح يوم السبت",
-          "activiteCloture": "إقفال شهر سبتمبر",
-          "objetCloture": "إقفال سبتمبر",
-          "activiteBilans": "تقييمات منتصف الفصل للمراجعة",
-          "objetBilans": "تقييمات منتصف الفصل",
-          "activiteMessages": "رسالتان جديدتان",
-          "activiteAnnonce": "نُشر إعلان: الأكاديمية مغلقة يوم 1 نوفمبر",
-          "objetFermeture": "الإغلاق يوم 1 نوفمبر",
-          "activiteFichier": "{nom} شاركت {fichier}",
-          "activiteInscription": "وصل طلب تسجيل جديد",
-          "objetDossierBenali": "ملف أسرة بن علي"
-        }
-      },
-      "titre": "@:com.socle.lexique.studio",
-      "vide": "لا يوجد نشاط للمعالجة هنا."
-    },
     "annonces": {
       "simple": {
         "titre": "إعلان جديد",
@@ -5791,12 +5533,6 @@
         "classeFajr": "فصل الفجر",
         "enseignante": "معلمة الفصل",
         "f": {
-          "adminStudioMention": "الاستوديو: نقاش في قناة البرامج يشير إليك",
-          "adminStudioReponse": "الاستوديو: رد جديد على رسالتك بشأن برنامج الربيع",
-          "adminStudioDecision": "الاستوديو: مطلوب قرار بشأن مادة الدرس 4",
-          "adminStudioAssigne": "الاستوديو: أُسندت إليك مراجعة مادة التجويد",
-          "adminStudioInterne": "إعلان داخلي لفريق الاستوديو: اجتماع الفريق يوم الخميس الساعة 18",
-          "adminStudioContexte": "الاستوديو: مادة جاهزة لفصل النور",
           "annonceNourTitre": "تلاوة نهاية الفصل الدراسي أمام الأسر",
           "annonceNourTexte": "أسرنا الكريمة، سيقدم فصل النور تلاوة نهاية الفصل الدراسي يوم السبت 14 ديسمبر الساعة 10، عبر الاتصال المرئي. سيتلو كل طالب السورة التي عمل عليها خلال هذا الفصل الدراسي. يرجى تجهيز اتصال مستقر ومكان هادئ. يمكن للطلاب الراغبين التدرب خلال حصة الأربعاء السابقة. يمكن للأسر الحضور بصمت مع كتم الميكروفون. سيُشارك تقرير بعد الحصة.",
           "annonceFajrTitre": "مراجعة قبل تقييم يوم الخميس",
@@ -16138,7 +15874,6 @@
       "personneFoyerClasse(param=classe)": "ملف من أسرتك · ⁨{classe}⁩",
       "personneParIdentifiant": "وُجد بمعرّفه",
       "personneParIdentifiantClasse(param=classe)": "وُجد بمعرّفه · ⁨{classe}⁩",
-      "canalStudio": "قناة الاستوديو",
       "encaissement(param=famille)": "تحصيل · ⁨{famille}⁩"
     }
   },
@@ -21856,7 +21591,7 @@
         },
         "monInvitation": {
           "mission": "إذا قبلت، ستعمل أيضًا على طلبات ترشح المعلمين: ⁨{mission}⁩.",
-          "accepteMission": "قبلتَ. تُفتح طلبات الترشح من «مكتب الإدارة»، في قائمة حسابك.",
+          "accepteMission": "قبلتَ. تُفتح مهمتك من «الاستوديو»، في قائمة حسابك.",
           "missionSeule": "إذا قبلت، ستعمل على طلبات ترشح المعلمين: ⁨{mission}⁩."
         },
         "nonDonnee": {
@@ -24410,10 +24145,9 @@
   },
   "fichePartage": {
     "titre": "بطاقة للمشاركة",
-    "lienDossier": "طباعة البطاقة أو مشاركتها",
     "contenu": "تحمل البطاقة الاسم الأول والعمر والوضع والموعد والمستوى والحضور، وعلى ورقة A4 وحدها دفعة الشهر بكلمة واحدة، دون اسم العائلة، ودون أي وسيلة تواصل أو مبلغ.",
     "contenuStory": "لا تذكر القصة شيئًا عن الدفع.",
-    "apercu": "معاينة بطاقة ⁨{dePrenom}⁩",
+    "apercu": "معاينة بطاقة \u2068{dePrenom}\u2069",
     "formats": {
       "a4": "ورقة A4",
       "story": "قصة"
@@ -24423,23 +24157,25 @@
       "enregistrer": "حفظ الصورة",
       "partager": "مشاركة",
       "whatsapp": "إرسال عبر واتساب",
-      "whatsappTexte": "فتح المحادثة (نص فقط)"
+      "whatsappTexte": "فتح المحادثة (نص فقط)",
+      "pdf": "تنزيل ملف PDF"
     },
     "whatsapp": {
-      "message": "السلام عليكم ورحمة الله وبركاته ⁨{prenomTuteur}⁩، هذه بطاقة ⁨{dePrenom}⁩.\n#RA_STAFF\nRewayah Academy",
+      "message": "السلام عليكم ورحمة الله وبركاته \u2068{prenomTuteur}\u2069، هذه بطاقة \u2068{dePrenom}\u2069.\n#RA_STAFF\nRewayah Academy",
       "copiee": "نُسخت الصورة: الصقوها في المحادثة (Ctrl+V) ثم أرسلوها.",
       "copieEchouee": "تعذّر نسخ الصورة: استعملوا «حفظ الصورة» ثم أرفقوها في المحادثة.",
       "ongletBloque": "لم يُفتح واتساب: منع المتصفح النافذة الجديدة. اسمحوا بالنوافذ لهذا الموقع، ثم اضغطوا مجددًا على «إرسال عبر واتساب».",
-      "choisir": "اختاروا واتساب، ثم ⁨{prenomTuteur}⁩.",
+      "choisir": "اختاروا واتساب، ثم \u2068{prenomTuteur}\u2069.",
       "sansFichier": "هذا المتصفح لا يشارك الصور: تُفتح المحادثة بالنص وحده، فاحفظوا الصورة لإرفاقها.",
-      "sansNumero": "لا يُعرف رقم واتساب لـ⁨{prenomTuteur}⁩: احفظوا الصورة وأرسلوها بطريقة أخرى.",
+      "sansNumero": "لا يُعرف رقم واتساب لـ\u2068{prenomTuteur}\u2069: احفظوا الصورة وأرسلوها بطريقة أخرى.",
       "lecture": "تعذّرت قراءة رقم واتساب. حاولوا مجددًا.",
       "partage": "لم تتم المشاركة: استعملوا «فتح المحادثة (نص فقط)» ثم أرفقوا الصورة المحفوظة."
     },
     "fait": {
       "impression": "فُتحت نافذة الطباعة في المتصفح.",
       "enregistrement": "تم تسجيل صورة البطاقة.",
-      "partage": "أُرسلت القصة."
+      "partage": "أُرسلت القصة.",
+      "pdf": "ملف PDF للبطاقة جاهز."
     },
     "echec": {
       "rendu": "تعذّر رسم البطاقة. أعيدوا تحميل الصفحة للمحاولة مجددًا.",
@@ -24449,7 +24185,7 @@
     },
     "refus": {
       "partiTitre": "لا بطاقة بعد المغادرة",
-      "parti": "غادر ⁨{prenom}⁩ الأكاديمية، فلم تعد بطاقته تُشارك.",
+      "parti": "غادر \u2068{prenom}\u2069 الأكاديمية، فلم تعد بطاقته تُشارك.",
       "masqueTitre": "الاسم الأول غير ظاهر",
       "masque": "لا تُظهر صلاحياتكم الاسم الأول، فلا يمكن إعداد البطاقة.",
       "inconnueTitre": "الوضع غير معروف",
@@ -24459,10 +24195,10 @@
     "sansDonnees": "بطاقة الطالب",
     "feuille": {
       "entete": "بطاقة الطالب",
-      "situationAu": "الوضع في ⁨{date}⁩",
-      "date": "\u2067⁨{jour}⁩ ⁨{mois}⁩ ⁨{annee}⁩\u2069",
-      "dateSeance": "\u2067⁨{jour}⁩ ⁨{numero}⁩ ⁨{mois}⁩\u2069",
-      "age": "العمر: ⁨{n}⁩",
+      "situationAu": "الوضع في \u2068{date}\u2069",
+      "date": "⁧\u2068{jour}\u2069 \u2068{mois}\u2069 \u2068{annee}\u2069\u2069",
+      "dateSeance": "⁧\u2068{jour}\u2069 \u2068{numero}\u2069 \u2068{mois}\u2069\u2069",
+      "age": "العمر: \u2068{n}\u2069",
       "situations": {
         "enClasse": "في الفصل",
         "sansClasse": "قُبل التسجيل",
@@ -24479,7 +24215,7 @@
         "jour": "اليوم",
         "heure": "الساعة",
         "aucun": "يُحدَّد الموعد مع الفصل.",
-        "fuseau": "بتوقيت ⁨{deVille}⁩"
+        "fuseau": "بتوقيت \u2068{deVille}\u2069"
       },
       "classe": "الفصل",
       "niveau": "المستوى",
@@ -24487,12 +24223,12 @@
       "presence": {
         "titre": "الحضور",
         "resume(plural, param=suivies)": {
-          "zero": "لم تُحضَر أي حصة من ⁨{total}⁩",
-          "one": "حصة واحدة من ⁨{total}⁩",
-          "two": "حصتان من ⁨{total}⁩",
-          "few": "⁨{suivies}⁩ حصص من ⁨{total}⁩",
-          "many": "⁨{suivies}⁩ حصة من ⁨{total}⁩",
-          "other": "⁨{suivies}⁩ حصة من ⁨{total}⁩"
+          "zero": "لم تُحضَر أي حصة من \u2068{total}\u2069",
+          "one": "حصة واحدة من \u2068{total}\u2069",
+          "two": "حصتان من \u2068{total}\u2069",
+          "few": "\u2068{suivies}\u2069 حصص من \u2068{total}\u2069",
+          "many": "\u2068{suivies}\u2069 حصة من \u2068{total}\u2069",
+          "other": "\u2068{suivies}\u2069 حصة من \u2068{total}\u2069"
         },
         "aucune": "لا حصص حتى الآن.",
         "seance": "الحصة",
@@ -24519,8 +24255,14 @@
         "titre": "أكاديمية الرواية",
         "phrase": "امسحوا الرمز لزيارة الأكاديمية."
       },
-      "mention": "أكاديمية الرواية، مؤسسة مسجّلة في المملكة المتحدة، رقم 16624644"
-    }
+      "mention": "أكاديمية الرواية، مؤسسة مسجّلة في المملكة المتحدة، رقم 16624644",
+      "par": "أعدّتها",
+      "direction": "الإدارة",
+      "ageTitre": "العمر",
+      "ageValeur": "\u2068{n}\u2069"
+    },
+    "ligne": "بطاقة الطالب",
+    "ligneDetail": "الموعد والمستوى والحضور والدفع: للطباعة أو التنزيل أو الإرسال."
   },
   "carteMembre": {
     "ligne": "وثائقي",
@@ -24800,7 +24542,7 @@
   "listesImprimees": {
     "lien": "طباعة القائمة",
     "titre": "طباعة القائمة",
-    "combien": "عدد الأشخاص",
+    "combien": "الأشخاص",
     "toutes": "القائمة كلها (\u2068{n}\u2069)",
     "cochees(plural, param=n)": {
       "zero": "لا أحد محدد",
@@ -24812,10 +24554,10 @@
     },
     "premieres": "أول \u2068{n}\u2069",
     "plafond": "\u2068{n}\u2069 شخص على الأكثر في المرة الواحدة: تتوقف القائمة هنا.",
-    "forme": "بأي شكل",
+    "forme": "الشكل",
     "tableau": "جدول",
     "fiches": "ورقة لكل شخص",
-    "quoi": "ما يظهر",
+    "quoi": "المحتوى",
     "photo": "الصورة",
     "apercu": "معاينة الصفحة الأولى",
     "pdf": "تنزيل ملف PDF",
@@ -24869,7 +24611,29 @@
       "garcon": "ولد",
       "femme": "امرأة",
       "homme": "رجل"
-    }
+    },
+    "valeur": {
+      "toutes": "الكل (\u2068{n}\u2069)",
+      "tableau": "جدول",
+      "fiches": "أوراق",
+      "donnees(plural, param=n)": {
+        "zero": "لا بيانات",
+        "one": "بيان واحد",
+        "two": "بيانان",
+        "few": "\u2068{n}\u2069 بيانات",
+        "many": "\u2068{n}\u2069 بيانًا",
+        "other": "\u2068{n}\u2069 بيان"
+      }
+    },
+    "bandeau": {
+      "faitLe": "أُعدّت في",
+      "heure": "\u2068{date}\u2069، \u2068{heure}\u2069",
+      "faitPar": "أعدّها",
+      "liste": "القائمة",
+      "resume": "الخلاصة",
+      "compte": "\u2068{valeur}\u2069: \u2068{n}\u2069"
+    },
+    "interne": "وثيقة داخلية للأكاديمية فيها بيانات شخصية: لا تنقلها إلى غيرك."
   },
   "documentsAttestes": {
     "section": "وثائق أخرى",
@@ -24880,15 +24644,15 @@
     },
     "recu": {
       "titre": "إيصال دفع",
-      "detail": "دفعة ⁨{date}⁩، ⁨{montant}⁩",
-      "phrase": "استلمت أكاديمية الرواية دفعة من ⁨{nom}⁩، رقم التسجيل ⁨{matricule}⁩، بتاريخ ⁨{date}⁩.",
+      "detail": "دفعة \u2068{date}\u2069، \u2068{montant}\u2069",
+      "phrase": "استلمت أكاديمية الرواية دفعة من \u2068{nom}\u2069، رقم التسجيل \u2068{matricule}\u2069، بتاريخ \u2068{date}\u2069.",
       "mois(plural, param=n)": {
-        "zero": "⁨{debut}⁩",
-        "one": "⁨{debut}⁩",
-        "two": "شهران ابتداءً من ⁨{debut}⁩",
-        "few": "⁨{n}⁩ أشهر ابتداءً من ⁨{debut}⁩",
-        "many": "⁨{n}⁩ شهرًا ابتداءً من ⁨{debut}⁩",
-        "other": "⁨{n}⁩ شهر ابتداءً من ⁨{debut}⁩"
+        "zero": "\u2068{debut}\u2069",
+        "one": "\u2068{debut}\u2069",
+        "two": "شهران ابتداءً من \u2068{debut}\u2069",
+        "few": "\u2068{n}\u2069 أشهر ابتداءً من \u2068{debut}\u2069",
+        "many": "\u2068{n}\u2069 شهرًا ابتداءً من \u2068{debut}\u2069",
+        "other": "\u2068{n}\u2069 شهر ابتداءً من \u2068{debut}\u2069"
       },
       "frais": "رسوم مستحقة",
       "reference": "المرجع",
@@ -24949,7 +24713,336 @@
       "empreinte": "بصمة النص (SHA-256): \u2068{empreinte}\u2069",
       "verifier": "تحقّق من هذه الوثيقة",
       "scanner": "امسح الرمز، أو اكتبه في",
-      "numero": "رقم \u2068{code}\u2069"
+      "numero": "رقم \u2068{code}\u2069",
+      "delivreLe": "صدرت في",
+      "signeLe": "وُقّعت في",
+      "personne": "الموقِّع"
+    }
+  },
+  "studio": {
+    "titre": "الاستوديو",
+    "onglets": {
+      "aFaire": "المهام",
+      "ressources": "المساعدة"
+    },
+    "mission": {
+      "etudierHommes": "تساعد الإدارة في اختيار المعلمين.",
+      "etudierFemmes": "تساعدين الإدارة في اختيار المعلمات.",
+      "planifierHommes": "تحدد مواعيد مقابلات المترشحين.",
+      "planifierFemmes": "تحددين مواعيد مقابلات المترشحات.",
+      "lesDeuxHommes": "تساعد الإدارة في اختيار المعلمين، وتحدد مواعيد مقابلاتهم.",
+      "lesDeuxFemmes": "تساعدين الإدارة في اختيار المعلمات، وتحددين مواعيد مقابلاتهن.",
+      "aucune": "لم تُسند إليك الإدارة مهمة بعد.",
+      "aucuneDetail": "حين تفعل، سيظهر هنا ما يُنتظر منك."
+    },
+    "rythme": "\u2068{jour}\u2069 في اليوم، \u2068{semaine}\u2069 في الأسبوع.",
+    "maintenant": "الآن",
+    "ensuite": "بعد ذلك",
+    "autres(plural, param=n)": {
+      "zero": "لا ملفات أخرى",
+      "one": "عرض الملف الآخر",
+      "two": "عرض الملفين الآخرين",
+      "few": "عرض \u2068{n}\u2069 ملفات أخرى",
+      "many": "عرض \u2068{n}\u2069 ملفًا آخر",
+      "other": "عرض \u2068{n}\u2069 ملف آخر"
+    },
+    "moins": "عرض أقل",
+    "resteFile(plural, param=n)": {
+      "zero": "لا شيء بعد هذه.",
+      "one": "وملف واحد بعد هذه.",
+      "two": "وملفان بعد هذه.",
+      "few": "و\u2068{n}\u2069 ملفات بعد هذه.",
+      "many": "و\u2068{n}\u2069 ملفًا بعد هذه.",
+      "other": "و\u2068{n}\u2069 ملف بعد هذه."
+    },
+    "taches": {
+      "etudier": "دراسة ملف \u2068{deNom}\u2069",
+      "planifier": "تحديد موعد مقابلة \u2068{deNom}\u2069",
+      "reprendre": "مراجعة ملف \u2068{deNom}\u2069"
+    },
+    "attente": {
+      "aujourdhui": "وصل اليوم.",
+      "hier": "ينتظر منذ أمس.",
+      "jours": "مدة الانتظار بالأيام: \u2068{n}\u2069"
+    },
+    "ouvrir": {
+      "etudier": "فتح الملف",
+      "planifier": "اختيار موعد",
+      "reprendre": "معرفة ما ينقص"
+    },
+    "commentFaire": "كيف أفعل",
+    "avancement": {
+      "titre": "أين وصلت",
+      "aujourdhui": "اليوم",
+      "semaine": "هذا الأسبوع",
+      "sur": "\u2068{fait}\u2069 من \u2068{objectif}\u2069",
+      "sansObjectif(plural, param=n)": {
+        "zero": "لا ملفات",
+        "one": "ملف واحد",
+        "two": "ملفان",
+        "few": "\u2068{n}\u2069 ملفات",
+        "many": "\u2068{n}\u2069 ملفًا",
+        "other": "\u2068{n}\u2069 ملف"
+      },
+      "objectifJour": "تحقق هدف اليوم.",
+      "objectifSemaine": "تحقق هدف الأسبوع."
+    },
+    "retour": {
+      "titre": "رأي الإدارة",
+      "bien": "أحسنت",
+      "reprendre": "للمراجعة",
+      "candidature": "ملف \u2068{deNom}\u2069",
+      "direction": "الإدارة",
+      "revenir": "العودة إلى قائمتي",
+      "ouvrir": "مراجعة الملف"
+    },
+    "rubriques": "أقسامك الأخرى",
+    "ecrire": "مراسلة الإدارة",
+    "reponses": {
+      "accepter": "قبول الملف",
+      "accepterDetail": "يعلم صاحب الملف بذلك في مساحته، وتتواصل معه الإدارة حين تحتاج إليه.",
+      "precision": "طلب توضيح",
+      "precisionDetail": "حدد ما ينقص. يعود الملف إليك بعد أن يجيب صاحبه.",
+      "planifier": "اختيار موعد",
+      "planifierDetail": "يصل الموعد إلى صاحب الملف تلقائيًا.",
+      "laisser": "ترك القرار للإدارة",
+      "laisserDetail": "عند التردد، أو إن كان رأيك الرفض."
+    },
+    "avis": {
+      "titre": "ما رأيك؟",
+      "moment": "ما العمل؟",
+      "envoyer": "إرسال رأيي",
+      "continuer": "متابعة",
+      "manque": "اختر إجابة أولًا.",
+      "mot": "كلمة للإدارة (اختياري)"
+    },
+    "dossier": {
+      "candidature": "ملف الترشح",
+      "entretien": "المقابلة",
+      "voirTout": "عرض الملف كاملًا",
+      "sansReponse": "لم يكتب صاحب الملف شيئًا بعد.",
+      "plusLa": "لم يعد هذا الملف ضمن مهامك.",
+      "plusLaDetail": "أُجيب عنه من قبل، أو تتولاه الإدارة.",
+      "change": "تغير هذا الملف أثناء قراءتك. أعد قراءته ثم أجب.",
+      "echec": "لم تُرسل إجابتك. أعد المحاولة."
+    },
+    "fait": {
+      "titre": "تم",
+      "accepter": "قُبل ملف \u2068{deNom}\u2069.",
+      "precision": "أُرسل طلبك إلى \u2068{nom}\u2069.",
+      "laisser": "ستقرر الإدارة بشأن \u2068{nom}\u2069.",
+      "planifier": "حُدد موعد مقابلة \u2068{deNom}\u2069.",
+      "sur": "\u2068{fait}\u2069 من \u2068{objectif}\u2069 اليوم",
+      "compte": "\u2068{fait}\u2069 اليوم",
+      "ensuite": "بعد ذلك",
+      "continuer": "متابعة",
+      "arreter": "التوقف هنا",
+      "pause": "يمكنك التوقف هنا، والباقي ينتظر إلى الغد.",
+      "quandMeme": "المتابعة رغم ذلك",
+      "maJournee": "عرض يومي"
+    },
+    "toutFait": {
+      "titre": "انتهى كل شيء",
+      "titreNom": "انتهى كل شيء يا \u2068{prenom}\u2069",
+      "phrase": "لا شيء ينتظرك. سيظهر هنا كل ملف جديد تلقائيًا.",
+      "bilan": "ما أنجزته اليوم",
+      "accepter(plural, param=n)": {
+        "zero": "لا ملفات مقبولة",
+        "one": "ملف مقبول",
+        "two": "ملفان مقبولان",
+        "few": "\u2068{n}\u2069 ملفات مقبولة",
+        "many": "\u2068{n}\u2069 ملفًا مقبولًا",
+        "other": "\u2068{n}\u2069 ملف مقبول"
+      },
+      "precision(plural, param=n)": {
+        "zero": "لا طلبات توضيح",
+        "one": "طلب توضيح",
+        "two": "طلبا توضيح",
+        "few": "\u2068{n}\u2069 طلبات توضيح",
+        "many": "\u2068{n}\u2069 طلب توضيح",
+        "other": "\u2068{n}\u2069 طلب توضيح"
+      },
+      "planifier(plural, param=n)": {
+        "zero": "لا مواعيد مقابلات",
+        "one": "موعد مقابلة",
+        "two": "موعدا مقابلة",
+        "few": "\u2068{n}\u2069 مواعيد مقابلات",
+        "many": "\u2068{n}\u2069 موعد مقابلة",
+        "other": "\u2068{n}\u2069 موعد مقابلة"
+      },
+      "laisser(plural, param=n)": {
+        "zero": "لا ملفات تُركت للإدارة",
+        "one": "ملف تُرك للإدارة",
+        "two": "ملفان تُركا للإدارة",
+        "few": "\u2068{n}\u2069 ملفات تُركت للإدارة",
+        "many": "\u2068{n}\u2069 ملفًا تُرك للإدارة",
+        "other": "\u2068{n}\u2069 ملف تُرك للإدارة"
+      }
+    },
+    "bienvenue": {
+      "titre": "مرحبًا \u2068{prenom}\u2069",
+      "sansNom": "مرحبًا بك",
+      "invite": "إدارة أكاديمية رواية تعتمد عليك.",
+      "mission": "مهمتك",
+      "pas": "خطواتك الثلاث الأولى",
+      "guide": "قراءة الدليل",
+      "grille": "الاطلاع على نقاط التحقق",
+      "premiere": "إنجاز مهمتك الأولى",
+      "rythme": "على مهلك",
+      "commencer": "ابدأ",
+      "fait": "تم"
+    },
+    "aides": {
+      "sousTitre": "كل ما يساعدك، مرتبًا حسب المهمة.",
+      "chercher": "عمّ تبحث؟",
+      "rien": "لا نتائج عن «\u2068{mot}\u2069»",
+      "rienDetail": "جرب كلمة أبسط.",
+      "pourEtudier": "لدراسة ملف ترشح",
+      "pourPlanifier": "لتحديد موعد مقابلة",
+      "pourTous": "للجميع",
+      "minutes": "\u2068{n}\u2069 د",
+      "nouveau": "جديد",
+      "video": "مقطع مصور",
+      "document": "للقراءة",
+      "lien": "رابط للإرسال",
+      "phrases": "للنسخ",
+      "copier": "نسخ",
+      "copie": "تم النسخ.",
+      "ouvrir": "فتح",
+      "copieEchec": "لم ينجح النسخ. اضغط مطولًا على النص لنسخه."
+    },
+    "guide": {
+      "titre": "الدليل",
+      "utilite": "الخطوات، لتبقى أمام عينيك.",
+      "attenduTitre": "ما يُنتظر منك",
+      "attendu": "أن تقول هل يصلح صاحب الملف للتعليم عندنا، ولا شيء غير ذلك.",
+      "pointsTitre": "أربع نقاط للنظر",
+      "points": "اللغة، والمستوى في القرآن، والأوقات، والخبرة.",
+      "doute": "عند التردد",
+      "douteDetail": "اختر «ترك القرار للإدارة». التردد ليس خطأ.",
+      "promesseTitre": "ما لا نعد به",
+      "promesse": "لا مقابلة، ولا موعد، ولا فصل. تتواصل الإدارة مع الشخص حين تحتاج إليه."
+    },
+    "grille": {
+      "titre": "نقاط التحقق",
+      "utilite": "أربعة أسئلة، بهذا الترتيب.",
+      "langueTitre": "اللغة",
+      "langue": "هل يتقن لغة الطلاب؟",
+      "coranTitre": "القرآن",
+      "coran": "كم يحفظ؟ وهل لديه إجازة؟",
+      "heuresTitre": "الأوقات",
+      "heures": "هل هو متفرغ مساءً أو في عطلة نهاية الأسبوع، حين تتفرغ العائلات؟",
+      "experienceTitre": "الخبرة",
+      "experience": "هل علّم من قبل، ومن علّم؟"
+    },
+    "phrases": {
+      "titre": "جمل جاهزة",
+      "utilite": "لطلب توضيح دون عناء البحث عن الكلمات.",
+      "p1": "هل سبق أن علّمت أطفالًا؟ وفي أي عمر؟",
+      "p2": "ما الأمسيات التي تتفرغ فيها كل أسبوع؟",
+      "p3": "على يد من تعلمت التجويد؟"
+    },
+    "entretien": {
+      "titre": "سير المقابلة",
+      "utilite": "ماذا تسأل، وبأي ترتيب.",
+      "debutTitre": "في البداية",
+      "debut": "ألقِ التحية، ثم عرّف بالأكاديمية في جملة واحدة.",
+      "milieuTitre": "في الوسط",
+      "milieu": "اطلب تلاوة قصيرة، ثم اسأل كيف يسير الدرس عنده.",
+      "finTitre": "في الختام",
+      "fin": "قل إن الإدارة ستكتب إليه بما يلي. لا تعد بشيء."
+    },
+    "lettre": {
+      "titre": "دليل المعلم",
+      "utilite": "لإرساله إلى مترشح لديه أسئلة."
+    },
+    "direction": {
+      "raisonManque": "اكتب السبب: سيقرؤه صاحب المهمة.",
+      "sousTitre": "ما تُسنده، وأين وصل كل واحد، ورأيك في عمله.",
+      "chacun": "أين وصل كل واحد",
+      "aucun": "لا مهمة مسندة إلى أحد بعد.",
+      "aucunDetail": "أسند مهمة: حين يفتح الشخص الاستوديو سيعرف ما عليه فعله.",
+      "aujourdhui": "\u2068{fait}\u2069 من \u2068{objectif}\u2069 اليوم",
+      "semaine": "\u2068{fait}\u2069 من \u2068{objectif}\u2069 هذا الأسبوع",
+      "aujourdhuiSeul": "\u2068{fait}\u2069 اليوم",
+      "semaineSeule": "\u2068{fait}\u2069 هذا الأسبوع",
+      "etudier": "دراسة ملفات الترشح",
+      "planifier": "تحديد مواعيد المقابلات",
+      "regler": "تغيير العدد",
+      "aRelire": "عمل للمراجعة",
+      "aRelireVide": "لا شيء للمراجعة الآن.",
+      "aAccepte": "قبول ملف \u2068{deCandidat}\u2069 من قبل \u2068{nom}\u2069",
+      "aPrecision": "طلب توضيح من \u2068{candidat}\u2069، أرسله \u2068{nom}\u2069",
+      "aPlanifie": "موعد مقابلة \u2068{deCandidat}\u2069، حدده \u2068{nom}\u2069",
+      "bien": "أحسنت",
+      "reprendre": "للمراجعة",
+      "voir": "عرض الملف",
+      "raison": "ما الذي يجب مراجعته؟",
+      "raisonAide": "يقرأ الشخص هذه الجملة ثم يعيد فتح الملف.",
+      "envoyer": "إرسال",
+      "mot": "كلمة (اختياري)",
+      "dit": "وصل رأيك إلى \u2068{nom}\u2069.",
+      "echec": "لم يُرسل شيء. أعد المحاولة.",
+      "suivants(plural, param=n)": {
+        "zero": "لا أعمال أخرى للمراجعة",
+        "one": "عمل آخر للمراجعة",
+        "two": "عملان آخران للمراجعة",
+        "few": "\u2068{n}\u2069 أعمال أخرى للمراجعة",
+        "many": "\u2068{n}\u2069 عملًا آخر للمراجعة",
+        "other": "\u2068{n}\u2069 عمل آخر للمراجعة"
+      },
+      "laisses": "القرار لك",
+      "laisse": "القرار متروك لك بشأن \u2068{candidat}\u2069، من \u2068{nom}\u2069",
+      "decider": "فتح الملف"
+    },
+    "confier": {
+      "manque": "اختر شخصًا أولًا.",
+      "titre": "إسناد مهمة",
+      "qui": "إلى من؟",
+      "quoi": "لأي عمل؟",
+      "combien": "كم؟",
+      "etudier": "دراسة ملفات الترشح",
+      "etudierDetail": "يقبل الشخص، أو يطلب توضيحًا، أو يترك القرار لك.",
+      "planifier": "تحديد مواعيد المقابلات",
+      "planifierDetail": "للملفات التي تجعله مسؤولًا عنها فقط.",
+      "jour": "في اليوم",
+      "semaine": "في الأسبوع",
+      "moins": "أقل",
+      "plus": "أكثر",
+      "resumeEtudier": "\u2068{nom}\u2069، دراسة الملفات: \u2068{jour}\u2069 في اليوم، \u2068{semaine}\u2069 في الأسبوع.",
+      "resumePlanifier": "\u2068{nom}\u2069، مواعيد المقابلات: \u2068{jour}\u2069 في اليوم، \u2068{semaine}\u2069 في الأسبوع.",
+      "bouton": "إسناد المهمة",
+      "boutonRegler": "تأكيد",
+      "fait": "أُسندت المهمة إلى \u2068{nom}\u2069.",
+      "regle": "تم التغيير لـ\u2068{nom}\u2069.",
+      "echec": "لم تُسند المهمة. أعد المحاولة.",
+      "personne": "لا يوجد حساب نشط تُسند إليه مهمة. ادعُ أولًا شخصًا إلى الفريق.",
+      "cote": "لا يرى الشخص إلا ملفات جانبه: الرجال أو النساء."
+    },
+    "ajout": {
+      "titre": "وسائل المساعدة",
+      "sousTitre": "الدليل ونقاط التحقق والجمل الجاهزة موجودة من قبل.",
+      "ajouter": "إضافة وسيلة",
+      "nature": "ما نوعها؟",
+      "nom": "اسمها",
+      "adresse": "عنوانها",
+      "adresseAide": "يبدأ بـ https://",
+      "utilite": "فائدتها (اختياري)",
+      "minutes": "كم دقيقة (اختياري)",
+      "pour": "لمن؟",
+      "enregistrer": "إضافة",
+      "ajoutee": "أُضيفت الوسيلة.",
+      "retirer": "إزالة",
+      "retiree": "أُزيلت الوسيلة.",
+      "refus": "تحقق من الاسم والعنوان: يجب أن يبدأ بـ https://",
+      "echec": "لم تُضف الوسيلة. أعد المحاولة.",
+      "retraitEchec": "لم تُزل الوسيلة. أعد المحاولة."
+    },
+    "notifications": {
+      "mission": "أسندت إليك الإدارة مهمة.",
+      "bien": "راجعت الإدارة عملك: أحسنت.",
+      "reprendre": "تطلب منك الإدارة مراجعة ملف.",
+      "laisse": "تُرك لك ملف: القرار لك."
     }
   }
 }

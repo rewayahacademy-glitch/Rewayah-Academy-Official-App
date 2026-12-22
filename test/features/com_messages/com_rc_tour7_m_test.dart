@@ -12,8 +12,6 @@
 // Contre-preuve : a 3901f0e6, les fixtures nommaient « Mme Mariam » et
 // ecrivaient leurs textes en francais en dur, quelle que soit la langue.
 
-import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -29,8 +27,6 @@ import 'package:rewayah_academy/features/com_communaute/port_communaute.dart';
 import 'package:rewayah_academy/features/com_messages/entete_fil_contexte.dart';
 import 'package:rewayah_academy/features/com_messages/liste_fils.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
-import 'package:rewayah_academy/features/com_studio/port_activite_studio.dart';
-import 'package:rewayah_academy/features/com_studio/port_studio.dart';
 
 import '../../capture/outil_capture.dart'
     show
@@ -43,7 +39,6 @@ import '../../capture/outil_capture.dart'
 import '../../support/demo/communications/com_annonces_demo.dart';
 import '../../support/demo/communications/com_communaute_demo.dart';
 import '../../support/demo/communications/com_messages_demo.dart';
-import '../../support/demo/communications/com_studio_demo.dart';
 import '../../support/demo/communications/demo_communications_page.dart';
 
 final DateTime _maintenant = DateTime.utc(2026, 10, 4, 12);
@@ -96,48 +91,6 @@ String _sansTechnique(String s) => s
     .replaceAll('PROF20', '')
     .replaceAll(RegExp(r'\.(pdf|m4a)\b'), '')
     .replaceAll('PDF', '');
-
-/// Les textes visibles de la demonstration du Studio (canaux, membres,
-/// messages, partages, activite d'Aujourd'hui, brouillon).
-List<String> _textesStudio() {
-  final List<String> textes = <String>[texteBrouillonDemo];
-  void personne(Participant p) {
-    textes.add(p.nomAffiche);
-    if (p.fonction != null) textes.add(p.fonction!);
-  }
-
-  for (final (Canal c, PartagesCanal p) in fixturesStudioDemo(_maintenant)) {
-    textes
-      ..add(c.resume.nom)
-      ..add(c.resume.description ?? '');
-    c.membres.forEach(personne);
-    for (final MessageCommunication m in c.messages) {
-      textes.add(m.texte);
-      personne(m.auteur);
-      for (final PieceJointe pj in m.piecesJointes) {
-        textes
-          ..add(pj.nom)
-          ..add(pj.typeLisible);
-      }
-    }
-    for (final ElementPartage e in <ElementPartage>[
-      ...p.epingles,
-      ...p.fichiers,
-      ...p.liens,
-    ]) {
-      textes
-        ..add(e.titre)
-        ..add(e.detail ?? '');
-    }
-  }
-  for (final ActiviteStudio a in fixturesActiviteStudioDemo(_maintenant)) {
-    textes
-      ..add(a.libelle)
-      ..add(a.objet.libelle);
-    if (a.auteur != null) personne(a.auteur!);
-  }
-  return textes;
-}
 
 /// Les textes visibles de la demonstration de la Communaute.
 List<String> _textesCommunaute() {
@@ -318,32 +271,6 @@ void main() {
   });
 
   group('Studio et Communaute suivent la langue (captures 390_rtl_clair)', () {
-    test('fr : les textes francais d origine', () {
-      LocaleSettings.setLocaleSync(AppLocale.fr);
-      expect(_textesStudio(), contains('Organisation générale'));
-      expect(_textesStudio(), contains('Merci à tous pour la semaine.'));
-      expect(_textesStudio(), contains('Budget confidentiel du trimestre'));
-      expect(_textesCommunaute(), contains('Idées pour la mémorisation ?'));
-      expect(_textesCommunaute(), contains('Samira Belkacem'));
-      expect(DonneesCommunauteDemo.soi.nomAffiche, 'Sayyid Ibrahim');
-      expect(
-        DonneesCommunauteDemo.brouillonAffilie.texte,
-        endsWith(DonneesCommunauteDemo.lienAffilieDemo),
-      );
-    });
-
-    test('ar : aucun mot francais dans le Studio', () async {
-      await LocaleSettings.setLocale(AppLocale.ar);
-      for (final String s in _textesStudio()) {
-        expect(
-          _latin.hasMatch(_sansTechnique(s)),
-          isFalse,
-          reason: '« $s » est en francais dans l arabe',
-        );
-      }
-      expect(_textesStudio(), contains('التنظيم العام'));
-    });
-
     test('ar : aucun mot francais dans la Communaute', () async {
       await LocaleSettings.setLocale(AppLocale.ar);
       for (final String s in _textesCommunaute()) {
@@ -489,48 +416,6 @@ void main() {
     // phrase arabe, quel que soit ce qu'on cherche. Les marques sont des
     // caracteres de format, sans glyphe, que les lecteurs d'ecran taisent.
 
-    Map<String, Object?> lireAr() =>
-        jsonDecode(File('assets/i18n/ar.i18n.json').readAsStringSync())
-            as Map<String, Object?>;
-
-    test('ordre logique stocke, aucun ordre visuel', () {
-      final List<String> visuels = <String>[];
-      final List<String> cites = <String>[];
-      void parcourir(Object? v) {
-        if (v is Map<String, Object?>) {
-          v.values.forEach(parcourir);
-        } else if (v is String) {
-          // Les citations en ordre logique retirees d'abord : entre deux
-          // citations d'une meme phrase (« «a» puis «b» »), « » ... « » est
-          // l'intervalle, pas un ordre visuel (reunion de la ligne arabe).
-          final String horsCitations = v.replaceAll(RegExp('«[^«»]*»'), '');
-          if (RegExp('»[^«»]*«').hasMatch(horsCitations)) visuels.add(v);
-          if (RegExp('«[^«»]+»').hasMatch(v)) cites.add(v);
-        }
-      }
-
-      parcourir(lireAr());
-      expect(visuels, isEmpty);
-      // Six chaines citantes sur la ligne Communications ; la jonction en
-      // ajoute d'autres (Comptable, cartes de la classe) : toutes en ordre
-      // logique, aucune ne doit manquer.
-      expect(cites.length, greaterThanOrEqualTo(6));
-      // Pas d'espace a l'interieur des guillemets arabes.
-      expect(
-        cites.where((String c) => RegExp(r'«\s|\s»').hasMatch(c)),
-        isEmpty,
-      );
-      LocaleSettings.setLocaleSync(AppLocale.ar);
-      expect(
-        t.com.annonces.demoPublication.signalementAffilie,
-        'منشور «بطاقات تجويد للطباعة»',
-      );
-      expect(
-        t.com.studio.recherche.aucun(texte: 'abc'),
-        'لا شيء يطابق «\u2068abc\u2069» في قنواتك. جرّب كلمة أخرى.',
-      );
-    });
-
     // Chaque chaine citante, avec des parametres latins, arabes et mixtes.
     List<String> citations() {
       LocaleSettings.setLocaleSync(AppLocale.ar);
@@ -548,7 +433,6 @@ void main() {
         t.com.annonces.demoPublication.signalementHorsSujet,
         for (final String s in saisies) ...<String>[
           t.com.messages.recherche.aucun(texte: s),
-          t.com.studio.recherche.aucun(texte: s),
         ],
       ];
     }

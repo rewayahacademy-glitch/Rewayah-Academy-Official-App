@@ -96,5 +96,21 @@ lib/features/revenus_enseignant/detail_papier.dart | DOCUMENTS (directeur, 22/12
 lib/core/marque/contact_academie.dart | WHATSAPP (directeur, 22/12/2026) : le numero officiel, ecrit une fois pour l'aide et les papiers ; jamais sur un ecran sans compte
 lib/features/admin_eleves/requete_eleves.dart | Deplacement (premier chargement) : la lecture des eleves, sans la page, que la veille de fraicheur invalide
 lib/features/admin_familles/requete_familles.dart | Deplacement (premier chargement) : la lecture des familles, sans la page
-lib/features/com_studio/vue_studio.dart | Deplacement (premier chargement) : les adresses du Studio, sans la page
 lib/core/fluidite/repos.dart | Premier chargement (22/12/2026) : attendre le repos sans tourner a vide ; remplace deux scheduleTask(idle)
+lib/core/studio/modeles_studio.dart | LE STUDIO (directeur, 22/12/2026, maquettes confirmees) : ce que le serveur dit de la mission
+lib/core/studio/port_studio.dart | LE STUDIO : le port, aucun fichier ne lisait un objectif ni un retour
+lib/core/studio/studio_supabase.dart | LE STUDIO : son adaptateur
+lib/core/theme/theme_espace.dart | LE STUDIO (directeur : « changer un peu de theme quand on change de space ») : la teinte d un espace, posee une fois
+lib/features/studio/a_faire_page.dart | LE STUDIO : l accueil d une personne invitee, a la place de la liste entiere des candidatures
+lib/features/studio/aides_studio.dart | LE STUDIO : le guide, les points a verifier, les phrases pretes
+lib/features/studio/bienvenue_studio.dart | LE STUDIO : la premiere arrivee, trois pas
+lib/features/studio/feuille_confier_studio.dart | LE STUDIO : confier en trois choix (part)
+lib/features/studio/feuille_raison_studio.dart | LE STUDIO : pourquoi reprendre (part)
+lib/features/studio/feuille_ressource_studio.dart | LE STUDIO : ajouter une aide (part)
+lib/features/studio/tache_faite.dart | LE STUDIO : ce qui vient d etre fait, et la suite
+lib/features/studio/libelles_studio.dart | LE STUDIO : ses phrases, ecrites une fois
+lib/features/studio/portes_objectif.dart | LE STUDIO : l objectif en petites portes
+lib/features/studio/ressources_page.dart | LE STUDIO : ce qui aide, range par tache
+lib/features/studio/suivi_studio_page.dart | LE STUDIO : la page de la direction
+lib/features/studio/tache_page.dart | LE STUDIO : une tache, trois reponses, la suivante
+lib/features/fiche_partage/bandeau_papier.dart | PAPIERS (directeur, 22/12/2026 : l'ornement « sur les autres documents pour unifier le style ») : le haut commun de tous les papiers

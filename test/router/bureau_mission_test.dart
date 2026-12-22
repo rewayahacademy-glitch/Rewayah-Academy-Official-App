@@ -3,11 +3,11 @@
 // Candidatures, la liste et le dossier, et rien de plus. Le serveur le dit a
 // part (`missionCandidatures` de `mes_capacites`), jamais par une fausse
 // capacite ; chaque lecture des candidatures garde sa barriere serveur.
-//   - une mission seule : la liste et un dossier s'ouvrent ; les creneaux
-//     d'entretien, le travail de Praxis, l'equipe et le reste renvoient aux
-//     Candidatures ; la rubrique Equipe y mene sans phrase de refus ;
+//   - une mission seule : le Studio, la liste et un dossier s'ouvrent ; les
+//     creneaux d'entretien, le travail de Praxis, l'equipe et le reste
+//     renvoient au Studio ; la rubrique Equipe y mene sans phrase de refus ;
 //   - sans mission ni capacite : refuse, comme avant ;
-//   - « Bureau de la direction » apparait dans le menu du compte.
+//   - « Le Studio » apparait dans le menu du compte.
 //
 // CAPTURE_DIR=docs/current/captures/E2E/EQUIPE-UNE-ENTREE flutter test \
 //   test/router/bureau_mission_test.dart
@@ -31,7 +31,6 @@ import 'package:rewayah_academy/core/router/redirection.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
-import 'package:rewayah_academy/core/widgets/admin_shell.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart'
     show DisqueRetour;
 import 'package:rewayah_academy/core/widgets/nav_shell.dart'
@@ -97,8 +96,8 @@ void main() {
       expect(_va(AppRole.accountant, dossier, caps: _mission), isNull);
     });
 
-    test('et rien de plus : creneaux, Praxis, eleves, finance renvoient aux '
-        'Candidatures avec la phrase', () {
+    test('et rien de plus : creneaux, Praxis, eleves, finance renvoient au '
+        'Studio avec la phrase', () {
       for (final String c in <String>[
         Routes.adminPersonnesCreneauxEntretien,
         Routes.adminPersonnesTravailPraxis,
@@ -109,27 +108,29 @@ void main() {
       ]) {
         expect(
           _va(AppRole.teacher, c, caps: _mission),
-          '${Routes.adminPersonnesCandidatures}$restreint',
+          '${Routes.adminStudio}$restreint',
           reason: c,
         );
       }
     });
 
-    test('la rubrique Equipe et la porte /admin menent aux Candidatures sans '
-        'phrase', () {
-      expect(
-        _va(AppRole.teacher, RoutesGestionEleves.equipe, caps: _mission),
-        Routes.adminPersonnesCandidatures,
-      );
-      expect(
-        _va(AppRole.teacher, Routes.adminPersonnes, caps: _mission),
-        Routes.adminPersonnesCandidatures,
-      );
-      expect(
-        _va(AppRole.teacher, Routes.admin, caps: _mission),
-        Routes.adminPersonnesCandidatures,
-      );
-    });
+    test(
+      'la rubrique Equipe et la porte /admin menent au Studio sans phrase',
+      () {
+        expect(
+          _va(AppRole.teacher, RoutesGestionEleves.equipe, caps: _mission),
+          Routes.adminStudio,
+        );
+        expect(
+          _va(AppRole.teacher, Routes.adminPersonnes, caps: _mission),
+          Routes.adminStudio,
+        );
+        expect(
+          _va(AppRole.teacher, Routes.admin, caps: _mission),
+          Routes.adminStudio,
+        );
+      },
+    );
 
     test('sans mission ni capacite, refuse comme avant ; une capacite seule '
         'n\'ouvre pas les candidatures', () {
@@ -161,7 +162,7 @@ void main() {
         isNull,
       );
       expect(_va(AppRole.teacher, dossier, caps: deux), isNull);
-      expect(premierePageBureau(deux), RoutesGestionEleves.eleves);
+      expect(premierePageBureau(deux), Routes.adminStudio);
     });
 
     test('un parent n\'entre jamais, meme avec une mission sous les yeux', () {
@@ -178,7 +179,7 @@ void main() {
     test('l\'entree « Bureau de la direction » et la barre suivent la '
         'mission', () {
       expect(entreeBureauDeLaDirection(_mission), isNotNull);
-      expect(premierePageBureau(_mission), Routes.adminPersonnesCandidatures);
+      expect(premierePageBureau(_mission), Routes.adminStudio);
       expect(domainesDuBureau(_mission), <AdminDomaine>[AdminDomaine.equipe]);
       expect(
         sousLiensDuBureau(
@@ -213,13 +214,14 @@ void main() {
       return routeur;
     }
 
-    testWidgets('un enseignant porteur de mission entre sur les Candidatures ; '
-        'la barre ne montre que l\'Equipe', (WidgetTester tester) async {
+    testWidgets('un enseignant porteur de mission entre au Studio ; aucune '
+        'rubrique de la direction ne se montre', (WidgetTester tester) async {
       final GoRouter r = await monter(tester, Routes.admin);
-      expect(chemin(r), startsWith(Routes.adminPersonnesCandidatures));
-      expect(find.text('Candidat Essai'), findsWidgets);
-      expect(find.text(t.nav.admin.equipe), findsWidgets);
+      expect(chemin(r), Routes.adminStudio);
+      expect(find.text(t.studio.onglets.aFaire), findsWidgets);
+      expect(find.text(t.studio.onglets.ressources), findsWidgets);
       for (final String libelle in <String>[
+        t.nav.admin.equipe,
         t.nav.admin.inscriptions,
         t.nav.admin.elevesFamilles,
         t.nav.admin.classes,
@@ -229,14 +231,14 @@ void main() {
       }
       r.go(RoutesGestionEleves.equipe);
       await tester.pumpAndSettle();
-      expect(chemin(r), startsWith(Routes.adminPersonnesCandidatures));
+      expect(chemin(r), Routes.adminStudio);
       expect(
         find.byKey(const ValueKey<String>('bureau-restreint')),
         findsNothing,
       );
     });
 
-    testWidgets('« Bureau de la direction » apparait dans le menu du compte', (
+    testWidgets('« Le Studio » apparait dans le menu du compte', (
       WidgetTester tester,
     ) async {
       await monter(tester, Routes.enseignantJournee);
@@ -280,14 +282,13 @@ void main() {
       WidgetTester tester,
     ) async {
       final GoRouter r = await monter(tester, Routes.admin);
-      expect(chemin(r), Routes.adminPersonnesCandidatures);
-      expect(find.byType(AdminShell), findsOneWidget);
+      expect(chemin(r), Routes.adminStudio);
+      expect(coquilleBureau, findsOneWidget);
       expect(find.byType(DisqueRetour), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(chemin(r), Routes.adminPersonnesCandidatures);
-      expect(find.byType(AdminShell), findsOneWidget);
-      expect(find.byType(NavShell), findsNothing);
+      expect(chemin(r), Routes.adminStudio);
+      expect(coquilleBureau, findsOneWidget);
     }, variant: TargetPlatformVariant.all());
 
     for (final Size taille in <Size>[
@@ -300,7 +301,7 @@ void main() {
         WidgetTester tester,
       ) async {
         final GoRouter r = await monter(tester, Routes.admin, taille: taille);
-        expect(chemin(r), Routes.adminPersonnesCandidatures);
+        expect(chemin(r), Routes.adminStudio);
         expect(find.text(t.compte.espaceBureau), findsWidgets);
         expect(actif(tester), EspaceTravail.bureau);
 
@@ -324,10 +325,9 @@ void main() {
         tester,
         Routes.adminPersonnesCreneauxEntretien,
       );
-      expect(chemin(r), startsWith(Routes.adminPersonnesCandidatures));
+      expect(chemin(r), startsWith(Routes.adminStudio));
       expect(find.text(t.compte.bureauHorsMissionsTitre), findsOneWidget);
       expect(find.text(t.compte.bureauRestreintTitre), findsNothing);
-      expect(find.text('Candidat Essai'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
 
@@ -339,8 +339,7 @@ void main() {
       r.go(Routes.compte);
       await tester.pumpAndSettle();
       expect(chemin(r), Routes.compte);
-      expect(find.byType(AdminShell), findsOneWidget);
-      expect(find.byType(NavShell), findsNothing);
+      expect(coquilleBureau, findsOneWidget);
       expect(actif(tester), EspaceTravail.bureau);
 
       r.go(Routes.enseignantJournee);
@@ -348,7 +347,7 @@ void main() {
       r.go(Routes.compte);
       await tester.pumpAndSettle();
       expect(find.byType(NavShell), findsOneWidget);
-      expect(find.byType(AdminShell), findsNothing);
+      expect(coquilleBureau, findsNothing);
       expect(actif(tester), EspaceTravail.enseignement);
     });
 
@@ -372,7 +371,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(chemin(r), Routes.adminPersonnesCandidatures);
-      expect(find.byType(AdminShell), findsOneWidget);
+      expect(coquilleBureau, findsOneWidget);
 
       // Le Compte ouvert depuis le bureau, puis retour vers l'espace de
       // l'enseignant : refuse aussi (le Compte est dans le bureau).
@@ -381,7 +380,7 @@ void main() {
       await tester.binding.handlePushRoute(Routes.enseignantJournee);
       await tester.pumpAndSettle();
       expect(chemin(r), Routes.compte);
-      expect(find.byType(AdminShell), findsOneWidget);
+      expect(coquilleBureau, findsOneWidget);
 
       // Dans le bureau, le retour garde ses six lois.
       await tester.binding.handlePushRoute(Routes.adminPersonnesCandidatures);
@@ -493,8 +492,7 @@ void main() {
           ],
         );
         await tester.pumpAndSettle();
-        expect(chemin(r), startsWith(Routes.adminPersonnesCandidatures));
-        expect(find.text('Candidat Essai'), findsWidgets);
+        expect(chemin(r), Routes.adminStudio);
         await capturerVue(tester, 'bureau-enseignant-mission-${v.$1}');
       });
       testWidgets('menu-mission-${v.$1}', (WidgetTester tester) async {

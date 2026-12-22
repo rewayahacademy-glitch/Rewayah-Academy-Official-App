@@ -81,9 +81,9 @@ void main() {
         final List<({String libelle, String chemin})> cibles =
             ciblesRechercheAdmin(voitDirection: true);
 
-        // Les domaines actifs, puis les Communications (sous Operations) et Le
-        // Studio, deux ecrans qu'aucun libelle de domaine ne nomme, les liens
-        // de promotion, puis « Les chiffres de l'academie ».
+        // Les domaines actifs, puis les Communications (sous Operations), Le
+        // Studio (sous Equipe), les liens de promotion et « Les chiffres de
+        // l'academie », qu'aucun libelle de domaine ne nomme.
         expect(cibles.length, 14);
         for (final ({String libelle, String chemin}) cible in cibles) {
           expect(cible.libelle, isNotEmpty);

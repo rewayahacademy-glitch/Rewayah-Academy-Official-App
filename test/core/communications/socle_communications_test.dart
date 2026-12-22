@@ -478,7 +478,7 @@ void main() {
     });
   });
 
-  group('i18n : le bloc com et ses six sous-blocs', () {
+  group('i18n : le bloc com et ses sous-blocs', () {
     Map<String, dynamic> lire(String langue) =>
         jsonDecode(File('assets/i18n/$langue.i18n.json').readAsStringSync())
             as Map<String, dynamic>;
@@ -508,7 +508,7 @@ void main() {
               '$p${e.key}': e.value as String,
         };
 
-    test('six sous-blocs, chacun avec au moins une cle, en fr et en ar', () {
+    test('cinq sous-blocs, chacun avec au moins une cle, en fr et en ar', () {
       for (final String langue in <String>['fr', 'ar']) {
         final Map<String, dynamic> com =
             lire(langue)['com'] as Map<String, dynamic>;
@@ -517,7 +517,6 @@ void main() {
           'messages',
           'vocal',
           'communaute',
-          'studio',
           'annonces',
         ]);
         for (final String voie in com.keys) {
@@ -548,7 +547,6 @@ void main() {
           l.messages,
           l.messagesMetier,
           l.communaute,
-          l.studio,
           l.aujourdhui,
           l.notifications,
           l.annonce,
@@ -556,8 +554,6 @@ void main() {
           l.reponse,
           l.enregistrer,
           l.signaler,
-          l.modeFocus,
-          l.quitterFocus,
           l.aTraiter,
           l.actionRequise,
           l.brouillon,
@@ -568,7 +564,6 @@ void main() {
           'Messages',
           'Messages',
           'Communauté enseignants',
-          'Le Studio',
           "Aujourd'hui",
           'Notifications',
           'Annonce',
@@ -576,8 +571,6 @@ void main() {
           'Réponse',
           'Enregistrer',
           'Signaler',
-          'Mode focus',
-          'Quitter le focus',
           'À traiter',
           'Action requise',
           'Brouillon',

@@ -18,8 +18,6 @@ import 'package:rewayah_academy/core/communications/moderation.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/vue_etat_communication.dart';
-import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart'
-    show dateDeLAppareil;
 import 'package:rewayah_academy/features/com_communaute/feuille_signalement_communaute.dart';
 import 'package:rewayah_academy/features/com_communaute/flux_publications.dart';
 import 'package:rewayah_academy/features/com_communaute/garde_promotion.dart';
@@ -27,8 +25,6 @@ import 'package:rewayah_academy/features/com_communaute/port_communaute.dart';
 import 'package:rewayah_academy/features/com_communaute/port_garde_promotion.dart';
 import 'package:rewayah_academy/features/com_communaute/publication_detail.dart';
 import 'package:rewayah_academy/features/com_communaute/reponses.dart';
-import 'package:rewayah_academy/features/com_studio/activite.dart'
-    show dansPhrase;
 
 import '../../support/demo/communications/com_communaute_demo.dart';
 import '../../support/garde_interface.dart';
@@ -295,16 +291,6 @@ void main() {
         'Enseignante, Classe An-Nour · Il y a 2 h',
       );
       expect(ligne, isNot(contains(', Il y a')));
-    });
-
-    test('une date dans une phrase commence par une minuscule', () {
-      final String date = dateDeLAppareil(DateTime(2026, 10, 6));
-      // Contre-preuve : « Échéance le Mardi 6 octobre ».
-      expect(
-        t.com.studio.aujourdhui.echeance(date: dansPhrase(date)),
-        'Échéance le mardi 6 octobre',
-      );
-      expect(dansPhrase(''), '');
     });
   });
 

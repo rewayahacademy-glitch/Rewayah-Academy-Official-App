@@ -106,6 +106,28 @@ void main() {
     expect(titre, contains('An-Nour'));
   });
 
+  test('le Studio : quatre phrases, et ses deux pages s ouvrent', () async {
+    expect(evenementsNotificationConnus, contains('studio'));
+    expect(destinationNotificationAutorisee('/admin/studio'), isTrue);
+    expect(destinationNotificationAutorisee('/admin/equipe/studio'), isTrue);
+    for (final AppLocale l in AppLocale.values) {
+      await LocaleSettings.setLocale(l);
+      expect(
+        <String>{
+          for (final String sujet in <String>[
+            'mission',
+            'bien',
+            'reprendre',
+            'laisse',
+          ])
+            _titre('studio', <String, dynamic>{'sujet': sujet}),
+        },
+        hasLength(4),
+        reason: l.languageCode,
+      );
+    }
+  });
+
   test('un identifiant ou une liste d eleves ne traverse jamais', () {
     final Map<String, dynamic> vus = <String, dynamic>{};
     notificationDepuis(
