@@ -1,20 +1,21 @@
-"""Assemble les voix mesurées d'une leçon : un seul fichier de voix par ton, un petit fichier de bruits, et les nombres dont la page a besoin.
+"""Assemble les voix mesurées d'un support : un seul fichier de voix par ton, un petit fichier de bruits, et les nombres dont la page a besoin.
 
-Usage : ATELIER=… python voix/rassembler.py <leçon> <dossier de la page> [dossier des bruits]
-Lit   : $ATELIER/<leçon>/studio/public/audio/<scène>/<id>.wav et …/mesures/<scène>.json (atelier.sh mesurer), lecons/<leçon>/repliques.json
-Écrit : <page>/voix/<ton>.mp4, <page>/voix/bruits.mp4      (jamais dans le dépôt, qui est public)
-        lecons/<leçon>/mesures.json                       (des nombres seulement : débuts, mots, lèvres, force)
+Usage : ATELIER=… python voix/rassembler.py <support> <dossier de la page> [dossier des bruits]      (support : lettres, ablutions, priere, coran)
+Lit   : $ATELIER/<leçon>/studio/public/audio/<scène>/<id>.wav et …/mesures/<scène>.json (atelier.sh mesurer), page/donnees.mjs (qui dit quoi)
+Écrit : <page>/voix/<support>-<ton>.mp4, <page>/voix/bruits.mp4      (jamais dans le dépôt, qui est public)
+        lecons/<leçon>/mesures.json                                 (des nombres seulement : débuts, mots, lèvres, force)
 
 Chaque fichier commence par un repère (un clic, à 0,10 s, qu'on n'entend jamais) : selon l'appareil, le décodage ajoute ou retire quelques
-centièmes au début ; la page retrouve le repère et recale tout, les lèvres restent justes.
+centièmes au début ; la page retrouve le repère et recale tout, les lèvres restent justes. Une réplique sans voix reste écrite, en silence.
 """
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
 from scipy.signal import resample_poly
 from math import gcd
 
-ICI = os.path.dirname(os.path.abspath(__file__)); LECON, PAGE = sys.argv[1], sys.argv[2]
-A = f"{os.environ.get('ATELIER', '/tmp/atelier-supports')}/{LECON}"; L = f"{ICI}/../lecons/{LECON}"
+ICI = os.path.dirname(os.path.abspath(__file__)); SUPPORT, PAGE = sys.argv[1], sys.argv[2]; ATELIER = os.environ.get("ATELIER", "/tmp/atelier-supports")
+J = json.loads(subprocess.run(["node", "--input-type=module", "-e", f"import {{ LECONS, lignes, repliques }} from '{ICI}/../page/donnees.mjs'; const s = '{SUPPORT}'; console.log(JSON.stringify({{ lecon: LECONS[s], tons: Object.fromEntries(Object.keys(repliques(LECONS[s]).tons).map((t) => [t, lignes(s, t).map((l) => [l.id, l.de, l.scene])])) }}))"], capture_output=True, text=True, check=True).stdout)
+LECON = J["lecon"]; L = f"{ICI}/../lecons/{LECON}"; A = f"{ATELIER}/{LECON}"
 BRUITS = sys.argv[3] if len(sys.argv) > 3 else f"{ICI}/../../video/studio/public/audio/bruits"
 SR, REPERE, VIDE = 44100, 0.10, 0.16
 NOMS = ["tic-1", "tic-2", "tic-3", "tic-4", "pose-1", "pose-2", "pose-3", "bulle-1", "bulle-2", "appui-1", "appui-2"]
@@ -39,20 +40,22 @@ def fichier(nom, morceaux, debit, cible=None):
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", wav, "-af", "alimiter=limit=0.84:level=false:attack=4:release=70:latency=1", "-ac", "1", "-c:a", "aac", "-b:a", debit, "-movflags", "+faststart", "-f", "mp4", mp4], check=True); os.remove(wav)
     return debuts, os.path.getsize(mp4), n / SR
 
-R = json.load(open(f"{L}/repliques.json", encoding="utf-8")); M, ou = {}, {}
-for s, lignes in R["scenes"].items():
-    f = f"{A}/studio/src/pubs/serie2/mesures/{s}.json"; m = json.load(open(f)) if os.path.exists(f) else {}
-    for l in lignes: ou[l["id"]] = f"{A}/studio/public/audio/{s}/{l['id']}.wav"; M[l["id"]] = m.get(l["id"])
-manque = [i for i in ou if not M[i] or not os.path.exists(ou[i])]
-if manque: print("SANS VOIX :", " ".join(manque)); sys.exit(1)
+M = {}
+def mesure(i, de, scene):
+    f = f"{ATELIER}/{de}/studio/src/pubs/serie2/mesures/{scene}.json"; w = f"{ATELIER}/{de}/studio/public/audio/{scene}/{i}.wav"
+    if (de, scene) not in M: M[(de, scene)] = json.load(open(f)) if os.path.exists(f) else {}
+    m = M[(de, scene)].get(i); return (m, w) if m and os.path.exists(w) else None
 
 sortie = {"tons": {}, "bruits": None}; r = lambda v: round(float(v), 3)
-for ton, scenes in R["tons"].items():
-    ids = [l["id"] for s in scenes for l in R["scenes"][s]] + ([] if ton == "enfant" else ["e72"])
-    debuts, poids, duree = fichier(ton, [lis(ou[i]) for i in ids], "64k", -16.0); rep = {}
-    for i, a in zip(ids, debuts): m = M[i]; rep[i] = {"a": r(a), "d": r(m["duree"]), "m": [[r(p), r(q)] for p, q in m["mots"]], "l": m["levres"], "f": m["force"]}
-    sortie["tons"][ton] = {"piste": {"fichier": f"voix/{ton}.mp4", "repliques": rep}, "poids": poids}; print(f"{ton} : {len(ids)} répliques, {duree:.0f} s, {poids / 1024:.0f} Ko")
-V = json.load(open(f"{ICI}/../../video/studio/src/pubs/serie2/bruits.json")); X = [lis(f"{BRUITS}/{n}.wav") for n in NOMS]
-debuts, poids, duree = fichier("bruits", X, "96k")
-sortie["bruits"] = {"fichier": "voix/bruits.mp4", "poids": poids, "b": {n: [r(a), r(len(x) / SR), V[n]["volume"]] for n, a, x in zip(NOMS, debuts, X)}}; print(f"bruits : {poids / 1024:.0f} Ko")
+for ton, L0 in J["tons"].items():
+    P = [(i, mesure(i, de, s)) for i, de, s in L0]; muettes = [i for i, x in P if not x]; P = [(i, x) for i, x in P if x]
+    if muettes: print(f"  {ton}, sans voix : {' '.join(muettes)}")
+    if not P: continue
+    nom = f"{SUPPORT}-{ton}"; debuts, poids, duree = fichier(nom, [lis(w) for _, (_, w) in P], "64k", -16.0); rep = {}
+    for (i, (m, _)), a in zip(P, debuts): rep[i] = {"a": r(a), "d": r(m["duree"]), "m": [[r(p), r(q)] for p, q in m["mots"]], "l": m["levres"], "f": m["force"]}
+    sortie["tons"][ton] = {"piste": {"fichier": f"voix/{nom}.mp4", "repliques": rep}, "poids": poids}; print(f"{nom} : {len(P)} répliques, {duree:.0f} s, {poids / 1024:.0f} Ko")
+if SUPPORT == "lettres":
+    V = json.load(open(f"{ICI}/../../video/studio/src/pubs/serie2/bruits.json")); X = [lis(f"{BRUITS}/{n}.wav") for n in NOMS]
+    debuts, poids, duree = fichier("bruits", X, "96k")
+    sortie["bruits"] = {"fichier": "voix/bruits.mp4", "poids": poids, "b": {n: [r(a), r(len(x) / SR), V[n]["volume"]] for n, a, x in zip(NOMS, debuts, X)}}; print(f"bruits : {poids / 1024:.0f} Ko")
 json.dump(sortie, open(f"{L}/mesures.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("RASSEMBLE", f"{os.path.getsize(f'{L}/mesures.json') / 1024:.0f} Ko de nombres")

@@ -1,7 +1,7 @@
 # Du cours à la maison : comment un support suit la classe, puis l'élève
 
-**Pour les agents. PROPOSÉ au directeur le 22/12/2026, pas encore validé : aucun code dans l'application avant son accord.** Sa page, avec la
-démonstration qu'il joue lui-même : https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi
+**Pour les agents. La stratégie est GARDÉE par le directeur (22/12/2026 : « J'adore, il faut juste pousser à fond »). Le raccord dans l'application, lui, attend
+encore son ordre.** Sa page, avec la démonstration qu'il joue lui-même : https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi
 
 ## Ce qu'il a demandé (22/12/2026)
 
@@ -23,7 +23,7 @@ donc un numéro d'étape, et ce numéro suffit pour ouvrir le bon endroit partou
 | :--- | :--- | :--- |
 | Qui la conduit | L'enseignant, d'un toucher ; l'écran de chaque élève suit | L'élève |
 | Son, personnages, réponses | Aucun | Bilal, Khadija, les vrais sons, des réponses à ses erreurs |
-| Code | `outils/supports-vivants/moteur/planche.ts` | `moteur/lecon.ts` |
+| Code | `outils/supports-vivants/moteur/planche.ts` et `supports/<support>/planche.ts` | `moteur/support.ts` et `supports/<support>/lecon.ts` |
 
 ## Ce qui existe, vérifié le 22/12/2026 (production en lecture seule)
 
@@ -36,7 +36,7 @@ donc un numéro d'étape, et ce numéro suffit pour ouvrir le bon endroit partou
 | L'historique des séances lu par la famille (`historique_seances_eleve`) | Installé ; donne la page d'arrêt |
 | « Réviser », « Rattraper ce cours », « J'ai rattrapé ce cours » | **Rien dans le code** : seulement des règles (SCENARIOS-ELEVES partie 4, MOTEUR-DE-SUIVI règles 1 à 3) |
 | Le programme séance par séance, en données | **Rien** (cœur du lot 5) ; il n'existe qu'en document |
-| Les enregistrements humains | **Aucun** |
+| Les enregistrements humains | Trouvés et calés le 22/12 : le Coran (Al-Fatiha, 'Amma), les paroles, trois lettres. À faire écouter par un enseignant. Rien d'enregistré par l'académie |
 
 ## La chaîne, maillon par maillon
 
@@ -57,6 +57,9 @@ donc un numéro d'étape, et ce numéro suffit pour ouvrir le bon endroit partou
    La leçon s'arrête à l'étape de la classe : la suite se découvre avec l'enseignant.
 6. **Le ton.** Calculé par le serveur depuis l'âge : 6 à 13 ans, 14 à 17 ans, 18 ans et plus. L'Interface guidée reste ouverte à un adulte. Avant 10 ans, un parent
    est à côté et c'est lui qui appuie sur le bouton de fin (`REGLAGES.md`).
+   **Le devoir** (ajouté le 22/12, « quand le prof donne un devoir […] ça doit bien communiquer ») : à la fin du cours, l'enseignant choisit les étapes d'un
+   toucher ; chaque élève le trouve en haut de sa liste, avec une seule phrase : « Ton devoir ». Un rappel part avant le cours suivant, une fois, à celui qui
+   n'a rien ouvert.
 7. **« J'ai révisé », « J'ai rattrapé ce cours »** : le seul geste qui écrit. Ouvrir la leçon n'écrit rien (contrat de comportement).
 8. **Avant le cours suivant.** Seulement ce qu'il a raté (les lettres « à renforcer » que la leçon a repérées), trois minutes.
 9. **Au cours suivant.** L'enseignant reprend à l'étape d'après l'arrêt ; à côté du nom, une marque discrète : « a révisé », « a rattrapé », « n'a pas rattrapé ».

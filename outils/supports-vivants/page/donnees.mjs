@@ -1,0 +1,43 @@
+/**
+ * Ce que la page emporte : les répliques et les mesures des voix de chaque support, le Coran, et les contrôles qui empêchent une faute.
+ * Le Coran ne se retape jamais : il se lit dans le Mushaf de Médine de l'application (texte KFGQPC, qui va avec sa police, et seulement elle).
+ */
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+const racine = join(dirname(fileURLToPath(import.meta.url)), ".."), depot = join(racine, "../.."), lis = (f) => JSON.parse(readFileSync(f, "utf8"));
+/** Le support et le dossier de ses répliques. */
+export const LECONS = { lettres: "e1-l02", ablutions: "ablutions", priere: "priere", coran: "coran-petits" };
+/** Les reparties quand l'élève agit avant la fin : dites une fois pour toutes dans les lettres. */
+export const EMPRUNTS = { enfant: ["e110", "e111", "e112", "e113", "e114"], adolescent: ["a110", "a111", "a112", "a113"], adulte: ["d110", "d111", "d112"] };
+export const repliques = (nom) => lis(join(racine, "lecons", nom, "repliques.json"));
+
+/** Toutes les répliques d'un support dans un ton : les siennes, les communes, les empruntées. */
+export const lignes = (support, ton) => {
+  const R = repliques(LECONS[support]), X = repliques("commun"), E = repliques("e1-l02"), L = [];
+  for (const s of R.tons[ton] ?? []) for (const l of R.scenes[s]) L.push({ ...l, de: LECONS[support], scene: s });
+  if (support === "lettres" && ton !== "enfant") { const l = R.scenes.e6.find((x) => x.id === "e72"); L.push({ ...l, de: "e1-l02", scene: "e6" }); }
+  for (const s of X.tons[ton] ?? []) for (const l of X.scenes[s]) L.push({ ...l, de: "commun", scene: s });
+  if (support !== "lettres") for (const [s, M] of Object.entries(E.scenes)) for (const l of M) if (EMPRUNTS[ton].includes(l.id)) L.push({ ...l, de: "e1-l02", scene: s });
+  return L;
+};
+
+export const donnees = () => {
+  const V = {}; for (const f of readdirSync(join(depot, "web/livres")).filter((x) => x.startsWith("madina15-p")).sort()) for (const page of lis(join(depot, "web/livres", f)).donnees) for (const l of page.split("\n")) if (l.startsWith("T;")) for (const seg of l.split(";").slice(2).join(";").split("¦")) { const [s, v, , ...t] = seg.split(":"); (V[`${s}:${v}`] ??= []).push(t.join(":")); }
+  const verset = (s, v) => { const t = V[`${s}:${v}`]; if (!t) throw new Error(`verset ${s}:${v} introuvable`); return t.join(" "); };
+  const som = readdirSync(join(depot, "web/livres")).find((x) => x.startsWith("tanzil-sommaire")), noms = lis(join(depot, "web/livres", som)).sourates, basmala = verset(1, 1);
+  const coran = noms.filter(([n]) => n === 1 || n >= 78).map(([n, nom, , , nb]) => ({ s: n, nom, basmala: n === 1 ? "" : basmala, v: Array.from({ length: nb }, (_, i) => verset(n, i + 1)) }));
+  if (coran.length !== 38 || coran.reduce((a, s) => a + s.v.length, 0) !== 571) throw new Error("le Coran aux grands mots n'est pas entier");
+  const fatiha = coran[0].v, mot = verset(14, 27).split(" ")[0]; if ([...fatiha.join("")].includes("ث")) throw new Error("la Fatiha contient ث ?");
+  // Chaque parole de la prière et des ablutions doit se trouver, au signe près, dans le document validé.
+  const doc = readFileSync(join(depot, "docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md"), "utf8"); let n = 0; for (const [, ar] of readFileSync(join(racine, "moteur/paroles.ts"), "utf8").matchAll(/ar: "([^"]+)"/g)) { n++; if (!doc.includes(ar)) throw new Error("parole absente du document : " + ar); } if (n < 9) throw new Error("paroles manquantes");
+  const supports = {}; let muettes = 0;
+  for (const [id, nom] of Object.entries(LECONS)) {
+    const f = join(racine, "lecons", nom, "mesures.json"), M = existsSync(f) && readFileSync(f, "utf8").trim() ? lis(f) : { tons: {} }; supports[id] = {};
+    for (const ton of Object.keys(repliques(nom).tons)) { const L = lignes(id, ton), P = M.tons[ton]?.piste ?? { fichier: "", repliques: {} }; muettes += L.filter((l) => !P.repliques[l.id]).length; supports[id][ton] = { repliques: Object.fromEntries(L.map(({ de, scene, dit, son, ...l }) => [l.id, l])), piste: P, poids: M.tons[ton]?.poids ?? 0 }; }
+  }
+  const mb = join(racine, "lecons/e1-l02/mesures.json"), bruits = existsSync(mb) ? lis(mb).bruits : null; if (muettes) console.log(`  ${muettes} répliques attendent encore leur voix (elles s'écrivent, en silence)`);
+  // Traduction publiée (King Fahd / Montada, quranenc.com, lue le 22/12/2026) : seulement le début du verset.
+  const voix = lis(join(racine, "lecons/lecteur-mesures.json")) ?? { paroles: null, coran: {} }, lecteur = { ...voix, sources: lis(join(racine, "lecons/lecteur.json")).sources };
+  return { supports, bruits, lecteur, fatiha, mot, verset: { fr: "Allah affermit les croyants par la parole ferme…", ref: "Coran, sourate Ibrâhîm (14), verset 27" }, mots: {}, coran };
+};

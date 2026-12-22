@@ -10,7 +10,9 @@ Règle qui ne se discute pas : la voix de synthèse ne prononce jamais l'arabe. 
 apprendrait le mauvais son. Après chaque prise : `voix/sons.py` vérifie que le son est bien là, sinon on refait. « Louange à Allah » et « Qu'Allah te fasse miséricorde » se disent en français, l'arabe s'écrit (Al-Boukhari 6224).
 `python3 repliques.py` écrit `repliques.json`, seul fichier lu par les voix et par la page.
 """
-import json, os
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../voix"))
+from ecrire import ecrire
 
 SCENES = {
     # ───────────── Enfant : les points se sont envolés ─────────────
@@ -21,7 +23,7 @@ SCENES = {
         ("e04", "b", "Aujourd'hui, je t'amène ses deux sœurs. Regarde comme elles sont belles !", dict(s="enthousiaste", g="ouvertes")),
         ("e05", "b", "Elles sont… ah… ah… atchoum !", dict(s="surpris atchoum:gene", e="tendre atchoum:surpris")),
         ("e06", "b", "Louange à Allah.", dict(s="tendre", e="tendre", g="coeur", ar="الْحَمْدُ لِلَّهِ")),
-        ("e07", "k", "Qu'Allah te fasse miséricorde ! Mais, Bilal… les points ! Ils se sont envolés !", dict(s="tendre points:surpris", e="tendre points:gene", ar="يَرْحَمُكَ اللَّهُ")),
+        ("e07", "k", "Qu'Allah te fasse miséricorde ! Mais, Bilal… les points ! Ils se sont envolés !", dict(s="tendre points:surpris", e="tendre points:gene", ar="يَرْحَمُكَ اللَّهُ", vif=1)),
         ("e08", "b", "Oups. Et maintenant, laquelle est laquelle ?", dict(s="gene", e="reflexion", g="haussement")),
         ("e09", "k", "Sans leurs points, elles sont toutes pareilles !", dict(s="surpris", e="surpris")),
         ("e10", "b", "Il faut les remettre. Tu nous aides ?", dict(s="invite", e="sourire")),
@@ -50,8 +52,8 @@ SCENES = {
         ("e31", "b", "Pour b, ferme tes deux lèvres, comme un poisson.", dict(s="amuse", e="sourire")),
         ("e32", "k", "Pour t, colle ta langue derrière tes dents du haut.", dict(s="sourire")),
         ("e33", "b", "Et pour la dernière… sors un petit bout de langue !", dict(s="amuse", e="tendre langue:surpris")),
-        ("e34", "k", "Bilal ! On ne tire pas la langue !", dict(s="surpris", e="amuse")),
-        ("e35", "b", "Pour cette lettre, on a le droit !", dict(s="rire", e="amuse", g="haussement")),
+        ("e34", "k", "Bilal ! On ne tire pas la langue !", dict(s="surpris", e="amuse", vif=1)),
+        ("e35", "b", "Pour cette lettre, on a le droit !", dict(s="rire", e="amuse", g="haussement", vif=1)),
         ("e36", "k", "C'est vrai. La langue entre les dents, et tu souffles doucement. À toi !", dict(s="amuse toi:invite")),
         ("e37", "b", "Moi, je ne te la dis pas : je suis un dessin !", dict(s="amuse", e="sourire", g="coeur")),
         ("e38", "k", "Le vrai son, c'est une vraie voix qui te l'apprendra.", dict(s="tendre", e="tendre")),
@@ -64,8 +66,8 @@ SCENES = {
         ("e44", "b", "Alors ? Elle s'est trompée ?", dict(s="invite", e="reflexion")),
         ("e45", "k", "C'est juste ! Merci de me faire confiance.", dict(s="sourire", e="amuse", g="coeur")),
         ("e47", "b", "Encore moi ! Un b : un point dessus, et voilà.", dict(s="enthousiaste", e="tendre voila:gene")),
-        ("e48", "k", "Bilal… tu le fais exprès ?", dict(s="amuse", e="gene")),
-        ("e49", "b", "Un petit peu. Merci, chef !", dict(s="rire", e="amuse")),
+        ("e48", "k", "Bilal… tu le fais exprès ?", dict(s="amuse", e="gene", vif=1)),
+        ("e49", "b", "Un petit peu. Merci, chef !", dict(s="rire", e="amuse", vif=1)),
         ("e50", "k", "Bien vu ! Alors montre-lui : déplace ses points.", dict(s="enthousiaste", e="gene")),
         ("e51", "b", "Tu vois ? … Euh, attends. Ils sont où, mes points ?", dict(s="sourire attends:reflexion", e="amuse")),
         ("e46", "k", "Recompte : un, deux, trois. Eh oui, c'est juste !", dict(s="tendre oui:sourire", g="index")),
@@ -89,15 +91,75 @@ SCENES = {
         ("e85", "b", "Celle-là a deux points… dessous ! On la rencontrera plus tard.", dict(s="invite", e="tendre")),
         ("e86", "k", "Avant, tu voyais des dessins. Maintenant, tu lis trois lettres.", dict(s="touche lis:sourire", e="sourire", g="ouvertes")),
         ("e87", "b", "La prochaine fois, une lettre… qui a avalé son point !", dict(s="invite avale:surpris", e="tendre avale:surpris")),
-        ("e88", "k", "Comment ça, avalé ?", dict(s="surpris", e="amuse")),
-        ("e89", "b", "Avalé ! Tu verras bien.", dict(s="rire", e="amuse")),
+        ("e88", "k", "Comment ça, avalé ?", dict(s="surpris", e="amuse", vif=1)),
+        ("e89", "b", "Avalé ! Tu verras bien.", dict(s="rire", e="amuse", vif=1)),
+    ],
+    # ───────────── Enfant, version 2 (22/12/2026) : missions, images, impatience, encore plus de complicité ─────────────
+    "e10": [
+        ("e100", "k", "Aujourd'hui, quatre missions. Et à chaque mission accomplie, une porte s'allume !", dict(s="enthousiaste", g="ouvertes")),
+        ("e101", "b", "Quatre ? Et le goûter, il est derrière quelle porte ?", dict(s="interroge", e="amuse")),
+        ("e102", "k", "Derrière la quatrième, Bilal.", dict(s="complice", e="gene", vif=1)),
+        ("e103", "b", "Alors on se dépêche ! Euh… on s'applique, je veux dire.", dict(s="gene", e="amuse", vif=1)),
+        ("e160", "k", "Une porte s'allume ! | Et de deux ! | Et de trois ! | La dernière porte !", dict(s="enthousiaste", e="sourire")),
+        ("e164", "k", "Toutes les portes sont allumées. Cette leçon est à toi !", dict(s="enthousiaste", e="sourire", g="ouvertes")),
+        ("e165", "b", "Et moi, j'ai droit à mon goûter ?", dict(s="invite", e="amuse")),
+        ("e166", "k", "J'avais promis. Vas-y !", dict(s="rire", e="enthousiaste", vif=1)),
+    ],
+    # Il agit pendant qu'on parle : on ne le gronde pas, on le suit.
+    "e11": [
+        ("e110", "k", "Oh ! Tu as déjà commencé ?", dict(s="surpris", e="amuse")),
+        ("e111", "b", "Hé ! J'allais justement le dire !", dict(s="surpris", e="amuse")),
+        ("e112", "k", "Trop tard, Bilal. On a compris sans toi.", dict(s="complice", e="gene", vif=1)),
+        ("e113", "b", "D'accord, d'accord… je me tais.", dict(s="gene", e="rire", g="haussement", vif=1)),
+        ("e114", "k", "Vas-y, continue ! On te regarde.", dict(s="sourire", e="tendre")),
+        ("e161", "b", "Encore un petit tour, et la porte s'allume.", dict(s="invite", e="sourire")),
+        ("e162", "k", "Il y a une lettre qui se cache encore. On la cherche ensemble ?", dict(s="invite", e="sourire")),
+        ("e163", "b", "Neuf sur dix ! Moi, à ton âge, je confondais encore mes chaussures.", dict(s="rire", e="amuse")),
+    ],
+    # Chaque lettre transporte une image : le mot arabe se lit et s'écoute (le lecteur), eux n'en disent que le sens en français.
+    "e12": [
+        ("e130", "k", "Tiens, les bateaux reviennent chargés ! Sur le premier… une porte !", dict(s="surpris", e="surpris")),
+        ("e131", "b", "Et là, des dattes ! Je peux en goûter une ?", dict(s="enthousiaste", e="amuse")),
+        ("e132", "k", "Non, Bilal.", dict(s="complice", e="gene", vif=1)),
+        ("e133", "b", "Juste une toute petite…", dict(s="invite", e="amuse", vif=1)),
+        ("e134", "k", "Et sur le dernier… il neige !", dict(s="surpris", e="surpris")),
+        ("e135", "b", "Brrr ! Mais qui a mis de la neige sur un bateau ?", dict(s="gene", e="rire")),
+        ("e136", "k", "En arabe, chaque mot commence par une de nos lettres. Regarde bien le début.", dict(s="sourire", e="interroge", g="index")),
+        ("e137", "b", "Mais… elle a changé de forme !", dict(s="surpris", e="sourire")),
+        ("e138", "k", "Oui, elle donne la main à la suivante. Mais elle garde ses points !", dict(s="sourire", e="sourire")),
+    ],
+    "e13": [
+        ("e139", "b", "À toi ! Mets chaque image sur son bateau. Regarde les points !", dict(s="enthousiaste", e="sourire", g="index")),
+        ("e140", "k", "La porte ! | Les dattes ! | La neige ! | La maison ! | Les pommes ! | Le grand habit !", dict(s="enthousiaste", e="sourire")),
+        ("e141", "b", "Mes dattes ! Enfin… ses dattes.", dict(s="gene", e="amuse")),
+        ("e142", "b", "Regarde ses points : combien, et où ?", dict(s="interroge", e="sourire")),
+        ("e143", "k", "Tu vois ? Même au début d'un mot, ses points la trahissent.", dict(s="complice", e="sourire")),
+        ("e144", "b", "Et mon grand habit commence par la lettre aux trois points. Je le savais !", dict(s="enthousiaste", e="amuse")),
+        ("e145", "k", "Tu viens de l'apprendre, Bilal.", dict(s="complice", e="gene", vif=1)),
+    ],
+    "e14": [
+        ("e150", "k", "Voici une bouche, vue de côté. Et là, la même, vue de face.", dict(s="sourire", g="presente")),
+        ("e151", "b", "On dirait la mienne. En moins barbue.", dict(s="amuse", e="rire", vif=1)),
+        ("e152", "k", "À toi, sans aide. Où va la langue, pour cette lettre ?", dict(s="invite", e="sourire")),
+        ("e153", "b", "Et pour celle-là ?", dict(s="invite", e="sourire")),
+        ("e154", "k", "C'est exactement là !", dict(s="enthousiaste", e="sourire")),
+        ("e155", "b", "Presque ! Regarde où sont les dents.", dict(s="reflexion", e="tendre")),
+        ("e156", "k", "Ta voix, c'est ton enseignant qui l'écoutera. Entraîne-toi pour lui !", dict(s="tendre", e="sourire")),
+    ],
+    # Sans modèle : écrire de mémoire, puis comparer.
+    "e15": [
+        ("e170", "k", "Maintenant, on cache le modèle. Dessine-la de mémoire !", dict(s="invite", e="surpris")),
+        ("e171", "b", "La première fois, la mienne ressemblait à une banane.", dict(s="gene", e="rire")),
+        ("e172", "k", "Regarde, je pose la vraie dessous. Compare !", dict(s="sourire", e="interroge", g="index")),
+        ("e173", "b", "Oh, elle flotte bien, celle-là !", dict(s="enthousiaste", e="sourire")),
+        ("e174", "k", "On recommence ? Ta main apprend à chaque essai.", dict(s="tendre", e="sourire")),
     ],
     # ───────────── Adolescent : le défi ─────────────
     "a1": [
         ("a01", "k", "Échauffement. Une seule de ces lettres fait b. Laquelle ?", dict(s="invite", e="sourire")),
         ("a02", "b", "Facile. On passe aux choses sérieuses.", dict(s="amuse", e="sourire")),
         ("a03", "k", "Voici ses deux sœurs. Tu as cinq secondes pour les retenir.", dict(s="invite")),
-        ("a04", "b", "Cinq secondes ? Moi, il m'a fallu une semaine.", dict(s="surpris semaine:gene", e="amuse")),
+        ("a04", "b", "Cinq secondes ? Moi, il m'a fallu une semaine.", dict(s="surpris semaine:gene", e="amuse", vif=1)),
         ("a05", "k", "Stop. J'enlève les points.", dict(s="amuse", e="surpris")),
         ("a06", "b", "Hé ! Mais… c'est trois fois le même dessin !", dict(s="surpris", e="sourire")),
         ("a07", "k", "Exactement. Remets-les, de mémoire.", dict(s="invite", e="tendre")),
@@ -116,22 +178,22 @@ SCENES = {
         ("a18", "b", "Pousse encore. Entre les dents… et la voilà !", dict(s="sourire voila:enthousiaste", e="sourire")),
         ("a19", "k", "Et en vrai, ça donne quoi ? Montre-nous, Bilal.", dict(s="invite", e="surpris")),
         ("a20", "b", "Comme ça. La langue entre les dents, et je souffle.", dict(s="sourire", e="amuse")),
-        ("a21", "k", "C'est ton meilleur profil.", dict(s="amuse", e="gene")),
+        ("a21", "k", "C'est ton meilleur profil.", dict(s="amuse", e="gene", vif=1)),
         ("a22", "b", "À toi. Mets ta main devant ta bouche : tu dois sentir l'air.", dict(s="amuse toi:invite", e="sourire")),
         ("a23", "k", "Et pour le vrai son, il faut une vraie voix. Nous, on est des dessins.", dict(s="tendre", e="sourire")),
     ],
     "a3": [
         ("a30", "b", "J'ai recopié six lettres. Zéro faute. Vérifie, si tu veux.", dict(s="amuse", e="tendre faute:reflexion")),
         ("a31", "k", "Moi, j'en vois deux. Et toi ?", dict(s="invite", e="surpris")),
-        ("a32", "b", "Celle-là ? Mais non… Ah, si.", dict(s="surpris si:gene", e="amuse")),
-        ("a33", "k", "Et de deux. Belle confiance, Bilal.", dict(s="amuse", e="gene")),
+        ("a32", "b", "Celle-là ? Mais non… Ah, si.", dict(s="surpris si:gene", e="amuse", vif=1)),
+        ("a33", "k", "Et de deux. Belle confiance, Bilal.", dict(s="amuse", e="gene", vif=1)),
         ("a34", "b", "Bon. Revanche ! Dix lettres, toi contre moi.", dict(s="reflexion revanche:enthousiaste", e="amuse")),
         ("a35", "k", "Le premier qui finit. Attention… partez !", dict(s="sourire partez:enthousiaste", e="sourire")),
         ("a36", "b", "Aïe, mon doigt a glissé !", dict(s="gene", e="amuse")),
         ("a37", "k", "Non, celle-là est juste. Recompte ses points.", dict(s="tendre")),
         ("a38", "b", "Quoi ? Déjà fini ?", dict(s="surpris", e="rire")),
-        ("a39", "k", "Et il s'entraînait depuis hier.", dict(s="amuse", e="gene")),
-        ("a40", "b", "Gagné ! De justesse, mais gagné. On recommence ?", dict(s="rire recommence:invite", e="sourire")),
+        ("a39", "k", "Et il s'entraînait depuis hier.", dict(s="amuse", e="gene", vif=1)),
+        ("a40", "b", "Gagné ! De justesse, mais gagné. On recommence ?", dict(s="rire recommence:invite", e="sourire", vif=1)),
     ],
     "a4": [
         ("a50", "k", "Maintenant, écris-la. Un seul trait, de droite à gauche.", dict(s="sourire")),
@@ -147,6 +209,44 @@ SCENES = {
         ("a60", "b", "Prochaine leçon : une lettre qui a avalé son point.", dict(s="invite", e="amuse")),
         ("a61", "k", "Et sa jumelle, qui n'en a aucun. Repose tes yeux.", dict(s="amuse", e="sourire")),
     ],
+    # ───────────── Adolescent, version 2 ─────────────
+    "a10": [
+        ("a100", "k", "Quatre objectifs aujourd'hui. Pas un de moins.", dict(s="sourire", e="interroge")),
+        ("a101", "b", "Et si je les ai déjà ?", dict(s="complice", e="interroge")),
+        ("a102", "k", "Alors montre, au lieu de parler.", dict(s="complice", e="gene", vif=1)),
+        ("a160", "k", "Premier objectif : atteint. | Deuxième. | Troisième. | Quatrième. Complet !", dict(s="sourire", e="sourire")),
+        ("a161", "b", "Il en faut neuf sur dix. On refait un tour ?", dict(s="invite", e="sourire")),
+        ("a162", "k", "Une lettre résiste encore. On la reprend, seule.", dict(s="reflexion", e="tendre")),
+        ("a163", "b", "D'accord. Là, je suis impressionné.", dict(s="surpris", e="sourire", vif=1)),
+        ("a164", "k", "Attends la suite.", dict(s="complice", e="amuse", vif=1)),
+    ],
+    "a11": [
+        ("a110", "b", "Je n'avais pas fini ma phrase…", dict(s="gene", e="amuse", g="haussement")),
+        ("a111", "k", "On avait compris, Bilal.", dict(s="complice", e="gene", vif=1)),
+        ("a112", "b", "J'allais le dire !", dict(s="surpris", e="amuse")),
+        ("a113", "k", "Bien sûr. Bien sûr.", dict(s="complice", e="gene", vif=1)),
+        ("a130", "k", "Six images, six mots arabes. Chacun commence par une de nos lettres.", dict(s="sourire", e="interroge")),
+        ("a131", "b", "Mais je ne connais aucun de ces mots !", dict(s="surpris", e="sourire", g="ouvertes")),
+        ("a132", "k", "Pas besoin. La lettre change de forme en s'attachant. Ses points, jamais.", dict(s="sourire", e="reflexion", g="index")),
+        ("a133", "b", "C'est presque de la triche.", dict(s="amuse", e="sourire", vif=1)),
+        ("a134", "k", "Non. C'est la règle.", dict(s="complice", e="sourire", vif=1)),
+    ],
+    "a12": [
+        ("a150", "k", "Sans aide, maintenant. Où va la langue, pour celle-là ?", dict(s="invite", e="sourire")),
+        ("a151", "b", "Et celle-ci ?", dict(s="invite", e="sourire")),
+        ("a152", "k", "Exact.", dict(s="sourire", e="sourire")),
+        ("a153", "b", "Presque. Regarde les dents.", dict(s="reflexion", e="tendre")),
+        ("a154", "k", "Pour le son lui-même, c'est ton enseignant le juge. Entraîne-toi.", dict(s="sourire", e="sourire")),
+        ("a142", "b", "Combien de points, et où ?", dict(s="interroge", e="sourire")),
+        ("a143", "k", "Six sur six. Tu lis le début d'un mot arabe, là.", dict(s="enthousiaste", e="surpris")),
+    ],
+    "a13": [
+        ("a170", "k", "Sans modèle, maintenant. De mémoire.", dict(s="invite", e="surpris")),
+        ("a171", "b", "Ma première ressemblait à une banane.", dict(s="gene", e="rire")),
+        ("a172", "k", "La vraie est dessous. Compare.", dict(s="sourire", e="reflexion")),
+        ("a173", "b", "Mieux que la mienne. Et de loin.", dict(s="amuse", e="complice")),
+        ("a174", "k", "Refais-la. C'est la main qui retient.", dict(s="tendre", e="sourire")),
+    ],
     # ───────────── Adulte : droit au but ─────────────
     "d1": [
         ("d01", "b", "Bon retour parmi nous. Une question, pour commencer : laquelle se lit b ?", dict(s="sourire question:invite", e="sourire")),
@@ -158,7 +258,7 @@ SCENES = {
         ("d07", "b", "Deux dessus : t, comme deux têtes.", dict(s="sourire", e="amuse")),
         ("d08", "k", "Trois dessus. Et là, une astuce : comptez-les en anglais.", dict(s="invite", e="tendre")),
         ("d09", "b", "One, two… three ! Ce dernier mot commence justement par le son de cette lettre.", dict(son="θ", s="sourire", e="surpris")),
-        ("d10", "k", "Vingt ans que je cherchais un moyen de m'en souvenir !", dict(s="rire", e="amuse")),
+        ("d10", "k", "Vingt ans que je cherchais un moyen de m'en souvenir !", dict(s="rire", e="amuse", vif=1)),
     ],
     "d2": [
         ("d11", "b", "Les points, eux, changent. Regardez plutôt la forme.", dict(s="tendre")),
@@ -171,14 +271,14 @@ SCENES = {
         ("d18", "k", "Avancez-la encore un peu… entre les dents. Voilà.", dict(s="sourire", e="sourire")),
         ("d19", "b", "Le bout dépasse à peine, et l'air passe doucement.", dict(s="tendre", e="tendre")),
         ("d20", "k", "On se sent un peu ridicule, au début…", dict(s="gene", e="amuse")),
-        ("d21", "b", "C'est bon signe : la langue est au bon endroit !", dict(s="rire", e="rire")),
+        ("d21", "b", "C'est bon signe : la langue est au bon endroit !", dict(s="rire", e="rire", vif=1)),
         ("d22", "k", "Essayez, la main devant la bouche. Vous devez sentir l'air.", dict(s="invite", e="sourire")),
         ("d23", "b", "Nous, nous sommes des dessins. Le vrai son, c'est une vraie voix qui vous l'apprendra.", dict(s="tendre", e="tendre", g="coeur")),
     ],
     "d3": [
         ("d30", "b", "J'ai préparé six lettres pour vous. Un peu vite, je l'avoue.", dict(s="sourire vite:gene", e="tendre vite:amuse")),
         ("d31", "k", "Deux d'entre elles portent le mauvais nom. Lesquelles ?", dict(s="invite", e="gene")),
-        ("d32", "b", "En effet. Je vous l'avais dit : un peu vite.", dict(s="gene", e="amuse")),
+        ("d32", "b", "En effet. Je vous l'avais dit : un peu vite.", dict(s="gene", e="amuse", vif=1)),
         ("d33", "k", "Et la deuxième ! Rien ne vous échappe.", dict(s="enthousiaste", e="amuse")),
         ("d34", "b", "Celle-ci est juste. Comptez encore.", dict(s="tendre")),
         ("d35", "k", "À vous, maintenant. Neuf lettres, à votre rythme.", dict(s="invite", e="sourire")),
@@ -198,29 +298,43 @@ SCENES = {
         ("d56", "k", "Ce mot veut dire : affermir, rendre solide.", dict(s="touche", e="touche")),
         ("d57", "b", "Une forme, trois lettres. Vous les reconnaîtrez à chaque page, maintenant.", dict(s="sourire", e="sourire")),
         ("d58", "k", "La prochaine fois : une lettre qui a avalé son point.", dict(s="invite", e="amuse")),
-        ("d59", "b", "Cela arrive à des lettres très bien.", dict(s="amuse", e="rire")),
+        ("d59", "b", "Cela arrive à des lettres très bien.", dict(s="amuse", e="rire", vif=1)),
+    ],
+    # ───────────── Adulte, version 2 ─────────────
+    "d10": [
+        ("d100", "k", "Quatre objectifs pour aujourd'hui. Vous saurez exactement lesquels sont atteints.", dict(s="sourire", e="tendre")),
+        ("d101", "b", "Moi, j'en ai un cinquième : ne pas me tromper devant vous.", dict(s="complice", e="amuse")),
+        ("d102", "k", "Celui-là est ambitieux.", dict(s="complice", e="gene", vif=1)),
+        ("d160", "k", "Premier objectif atteint. | Le deuxième aussi. | Et le troisième. | Les quatre sont atteints.", dict(s="sourire", e="sourire")),
+        ("d161", "b", "Il en faut neuf sur dix. On refait un tour ?", dict(s="invite", e="tendre")),
+        ("d162", "k", "Une lettre résiste encore. Reprenons-la, seule.", dict(s="tendre", e="tendre")),
+        ("d163", "b", "Et vous n'avez même pas eu besoin de moi.", dict(s="amuse", e="sourire")),
+    ],
+    "d11": [
+        ("d110", "b", "J'allais justement vous le dire !", dict(s="surpris", e="amuse")),
+        ("d111", "k", "Vous avez un temps d'avance sur lui.", dict(s="complice", e="gene", vif=1)),
+        ("d112", "b", "Je vous laisse faire, c'est plus sûr.", dict(s="gene", e="amuse", g="haussement")),
+        ("d130", "k", "Voici des mots arabes. Chacun commence par une de nos trois lettres.", dict(s="sourire", e="tendre")),
+        ("d131", "b", "La lettre change de forme quand elle s'attache. Ses points, eux, ne bougent pas.", dict(s="sourire", e="sourire", g="index")),
+        ("d132", "k", "Associez chaque mot à sa lettre.", dict(s="invite", e="tendre")),
+        ("d142", "b", "Regardez les points : combien, et où ?", dict(s="invite", e="tendre")),
+        ("d143", "k", "Vous venez de lire le début de six mots arabes.", dict(s="enthousiaste", e="surpris")),
+    ],
+    "d12": [
+        ("d150", "k", "À vous, sans aide. Où va la langue, pour cette lettre ?", dict(s="invite", e="tendre")),
+        ("d151", "b", "Et pour celle-ci ?", dict(s="invite", e="tendre")),
+        ("d152", "k", "C'est exactement là.", dict(s="sourire", e="sourire")),
+        ("d153", "b", "Presque. Fiez-vous aux dents.", dict(s="reflexion", e="tendre")),
+        ("d154", "k", "Pour le son lui-même, votre enseignant vous écoutera. Entraînez-vous pour lui.", dict(s="tendre", e="tendre")),
+    ],
+    "d13": [
+        ("d170", "k", "À présent, sans modèle. De mémoire.", dict(s="invite", e="surpris")),
+        ("d171", "b", "Ma première ressemblait à une banane.", dict(s="gene", e="amuse")),
+        ("d172", "k", "Voici la vraie, en dessous. Comparez.", dict(s="sourire", e="tendre")),
+        ("d173", "b", "C'est bien elle. Très belle ligne.", dict(s="enthousiaste", e="sourire")),
+        ("d174", "k", "Recommencez sans crainte : c'est la main qui retient.", dict(s="tendre", e="tendre")),
     ],
 }
-TONS = {"enfant": ["e1", "e2", "e3", "e4", "e5", "e6", "e8"], "adolescent": ["a1", "a2", "a3", "a4"], "adulte": ["d1", "d2", "d3", "d4"]}
+TONS = {"enfant": ["e1", "e2", "e3", "e4", "e5", "e6", "e8", "e10", "e11", "e12", "e13", "e14", "e15"], "adolescent": ["a1", "a2", "a3", "a4", "a10", "a11", "a12", "a13"], "adulte": ["d1", "d2", "d3", "d4", "d10", "d11", "d12", "d13"]}
 
-
-def dit(t):
-    """Ce que la voix lit : sans les barres de coupe."""
-    return " ".join(t.replace("|", " ").split())
-
-
-if __name__ == "__main__":
-    out = {"tons": TONS, "scenes": {}}
-    vus = set()
-    for s, L in SCENES.items():
-        out["scenes"][s] = []
-        for nom, qui, texte, r in L:
-            assert nom not in vus, nom; vus.add(nom)
-            o = {"id": nom, "qui": qui, "texte": " ".join(texte.split())}
-            if "|" in texte: o["dit"] = dit(texte)
-            o.update(r); out["scenes"][s].append(o)
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "repliques.json")
-    json.dump(out, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    n = {t: sum(len(out["scenes"][s]) for s in S) for t, S in TONS.items()}
-    m = {t: sum(len(dit(l["texte"]).split()) for s in S for l in out["scenes"][s]) for t, S in TONS.items()}
-    print("REPLIQUES", n, "mots", m)
+if __name__ == "__main__": ecrire(SCENES, TONS, __file__)

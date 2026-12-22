@@ -1,0 +1,24 @@
+{
+  "note": "Les vraies voix trouvées, reprises avec le droit de le faire. Aucun son n'est dans ce dépôt, qui est public : seulement d'où il vient, et où il commence. IslamHouse, foire aux questions (https://d1.islamhouse.com/html/faq.htm, lue le 22/12/2026) : le visiteur peut utiliser les contenus et les publier par tous les moyens, sans changer le contenu scientifique, à condition de citer la source. Voix d'essai : à faire écouter à un enseignant avant tout usage par un élève.",
+  "sources": {
+    "hisn": { "qui": "Hamad ad-Durayhim", "quoi": "Hisn al-Muslim, lu chapitre par chapitre", "ou": "IslamHouse.com", "url": "https://islamhouse.com/ar/audios/263352/" },
+    "livret": { "qui": "La bibliothèque des livres lus", "quoi": "« La description de la prière du Prophète ﷺ », livret du cheikh Ibn Baz, lu à voix haute", "ou": "IslamHouse.com", "url": "https://islamhouse.com/ar/audios/213201/" },
+    "nouraniyya": { "qui": "Un maître de la Qâ'ida Nûrâniyya", "quoi": "La Qâ'ida Nûrâniyya en leçons filmées, première leçon", "ou": "IslamHouse.com", "url": "https://islamhouse.com/ur/videos/309855/" },
+    "minshawi": { "qui": "Cheikh Muhammad Siddîq al-Minshâwî", "quoi": "Le mushaf enseignant : il lit, des enfants répètent", "ou": "IslamHouse.com", "url": "https://api3.islamhouse.com/v3/paV29H2gm56kvLPy/quran/get-recitation/422812/ar/json" }
+  },
+  "extraits": {
+    "p-bismillah": ["hisn", "hisn_009.mp3", 5.56, 6.8],
+    "p-attestation": ["hisn", "hisn_010.mp3", 7.3, 17.35],
+    "p-ruku": ["hisn", "hisn_018.mp3", 5.34, 7.66],
+    "p-leve": ["hisn", "hisn_019.mp3", 5.44, 7.95],
+    "p-louange": ["hisn", "hisn_019.mp3", 11.28, 13.72],
+    "p-sujud": ["hisn", "hisn_020.mp3", 4.92, 7.56],
+    "p-pardon": ["hisn", "hisn_021.mp3", 7.06, 8.42],
+    "p-takbir": ["livret", "ibnbaz.mp3", 655.45, 656.52],
+    "p-salut": ["livret", "ibnbaz.mp3", 720.72, 722.58],
+    "l-ba": ["nouraniyya", "nour/309855.wav", 522.04, 522.86],
+    "l-ta": ["nouraniyya", "nour/309855.wav", 523.3, 523.92],
+    "l-tha": ["nouraniyya", "nour/309855.wav", 524.18, 524.94]
+  },
+  "coran": { "source": "minshawi", "absentes": { "86": "le fichier « sourate 86 » du site contient la sourate 85" } }
+}

@@ -418,7 +418,7 @@ const AvantBras: React.FC<{ c: Pt; w: Pt; T: Teintes; femme: boolean }> = ({ c, 
 // ───────────────────────── Le personnage ─────────────────────────
 
 export const Presentateur: React.FC<Etat> = ({
-  qui, x, y, taille, t, lacet, tangage, roulis, regard, visage: v, bouche, force, ecoute, geste, penche = 0, opacite = 1, langue = 0,
+  qui, x, y, taille, t, lacet, tangage, roulis, regard, visage: v, bouche, force, ecoute, geste, penche = 0, opacite = 1, langue = 0, lunettes = true, calotte = true, joues,
 }) => {
   const femme = qui === "k";
   const graine = femme ? 3.7 : 1.3;
@@ -679,20 +679,28 @@ export const Presentateur: React.FC<Etat> = ({
             <Sourcil T={T} cote={-1} v={v} femme={femme} force={force} />
             <Sourcil T={T} cote={1} v={v} femme={femme} force={force} />
           </g>
+          {/* Sans calotte : les cheveux ras. */}
+          {!femme && !calotte && (() => {
+            const L = ([[-112, -30], [-101, -62], [-83, -90], [-46, -103], [0, -107], [46, -103], [83, -90], [101, -62], [112, -30]] as [number, number][]).map(([X, Y]) => T.pv(X, Y));
+            return <g clipPath={`url(#p-t-${id})`}><path d={`M-260 ${n1(L[0].y)} L ${n1(L[0].x)} ${n1(L[0].y)}${courbe(L, false, true)} L 260 ${n1(L[8].y)} L 260 -420 L -260 -420 Z`} fill={BARBE} /><path d={courbe([T.p(-52, -132), T.p(-18, -146), T.p(22, -146)])} stroke="#40332E" strokeWidth={8} strokeLinecap="round" fill="none" /></g>;
+          })()}
+          {joues && joues.k > 0.02 && [-1, 1].map((c) => { const o = T.p(c * 70, 62), f = joues.k * (c === Math.sign(joues.cote) ? 0.45 + 0.55 * Math.abs(joues.cote) : 0.45 - 0.35 * Math.abs(joues.cote)); return <ellipse key={c} cx={n1(o.x + c * 13 * f)} cy={n1(o.y)} rx={n1(33 * f)} ry={n1(30 * f)} fill="#A3714F" />; })}
           {!femme && (
             <>
-              <g fill="none" stroke="#4A4458" strokeWidth={3.8} strokeLinecap="round" strokeLinejoin="round">
+              {lunettes && <g fill="none" stroke="#4A4458" strokeWidth={3.8} strokeLinecap="round" strokeLinejoin="round">
                 <path d={verre(-1)} fill={rgba(C.blanc, 0.06)} />
                 <path d={verre(1)} fill={rgba(C.blanc, 0.06)} />
                 <path d={courbe([cyl(-14.5, -31), cyl(0, -35.5), cyl(14.5, -31)])} />
                 <path d={branche(-1)} />
                 <path d={branche(1)} />
-              </g>
-              {(() => { const a = cyl(22, -43), b = cyl(40, -44); return <path d={`M${n1(a.x)} ${n1(a.y)} L ${n1(b.x)} ${n1(b.y)}`} stroke={rgba(C.blanc, 0.5)} strokeWidth={6} strokeLinecap="round" />; })()}
+              </g>}
+              {lunettes && (() => { const a = cyl(22, -43), b = cyl(40, -44); return <path d={`M${n1(a.x)} ${n1(a.y)} L ${n1(b.x)} ${n1(b.y)}`} stroke={rgba(C.blanc, 0.5)} strokeWidth={6} strokeLinecap="round" />; })()}
+              {calotte && <>
               <path d={dome(bandeBas)} fill={CALOTTE} />
               <path d={lentille(bandeBas, bandeHaut)} fill={CALOTTE_OMBRE} />
               {points.map((q, i) => <circle key={i} cx={n1(q.x)} cy={n1(q.y)} r={2.5} fill={rgba(C.violet, 0.6)} />)}
               <path d={`M${n1(bandeHaut[2].x + 10)} ${n1(bandeHaut[2].y - 44)} C ${n1(bandeHaut[2].x + 30)} ${n1(sommet.y + 44)}, ${n1(sommet.x - 44)} ${n1(sommet.y + 14)}, ${n1(sommet.x + 14)} ${n1(sommet.y + 12)}`} stroke={CALOTTE_OMBRE} strokeWidth={6} strokeLinecap="round" fill="none" opacity={0.85} />
+              </>}
             </>
           )}
         </g>

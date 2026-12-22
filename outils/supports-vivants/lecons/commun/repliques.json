@@ -1,0 +1,199 @@
+{
+ "tons": {
+  "enfant": [
+   "x1",
+   "x2",
+   "x4"
+  ],
+  "adolescent": [
+   "x1",
+   "x2",
+   "x4"
+  ],
+  "adulte": [
+   "x3",
+   "x5"
+  ]
+ },
+ "scenes": {
+  "x1": [
+   {
+    "id": "x01",
+    "qui": "b",
+    "texte": "Ah bon ?",
+    "s": "surpris",
+    "e": "sourire"
+   },
+   {
+    "id": "x02",
+    "qui": "k",
+    "texte": "Eh oui !",
+    "s": "complice",
+    "e": "amuse"
+   },
+   {
+    "id": "x03",
+    "qui": "b",
+    "texte": "Oh là là…",
+    "s": "surpris",
+    "e": "amuse"
+   },
+   {
+    "id": "x04",
+    "qui": "k",
+    "texte": "Chut, Bilal !",
+    "s": "complice",
+    "e": "gene"
+   },
+   {
+    "id": "x05",
+    "qui": "b",
+    "texte": "Pardon, pardon.",
+    "s": "gene",
+    "e": "amuse",
+    "g": "haussement"
+   }
+  ],
+  "x2": [
+   {
+    "id": "x10",
+    "qui": "b",
+    "texte": "On n'entend plus un bruit…",
+    "s": "interroge",
+    "e": "tendre"
+   },
+   {
+    "id": "x11",
+    "qui": "k",
+    "texte": "Chut ! On réfléchit.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "x12",
+    "qui": "b",
+    "texte": "Prends ton temps. Moi, il me faut toujours trois essais.",
+    "s": "tendre",
+    "e": "amuse"
+   },
+   {
+    "id": "x13",
+    "qui": "k",
+    "texte": "Regarde la main : elle te montre.",
+    "s": "invite",
+    "e": "tendre",
+    "g": "index"
+   }
+  ],
+  "x3": [
+   {
+    "id": "x20",
+    "qui": "b",
+    "texte": "Ah bon ?",
+    "s": "surpris",
+    "e": "sourire"
+   },
+   {
+    "id": "x21",
+    "qui": "k",
+    "texte": "Eh oui.",
+    "s": "complice",
+    "e": "amuse"
+   },
+   {
+    "id": "x22",
+    "qui": "b",
+    "texte": "Dois-je dire quelque chose ?",
+    "s": "interroge",
+    "e": "tendre"
+   },
+   {
+    "id": "x23",
+    "qui": "k",
+    "texte": "Surtout pas. On réfléchit.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "x24",
+    "qui": "k",
+    "texte": "Prenez votre temps. La main vous montre le geste.",
+    "s": "tendre",
+    "e": "tendre",
+    "g": "index"
+   }
+  ],
+  "x4": [
+   {
+    "id": "x30",
+    "qui": "k",
+    "texte": "Ton enseignant t'a laissé un devoir. On le fait ensemble ?",
+    "s": "invite",
+    "e": "surpris"
+   },
+   {
+    "id": "x31",
+    "qui": "b",
+    "texte": "Un devoir ? Vite, cache-moi ! Non, je plaisante. On y va.",
+    "s": "surpris plaisante:amuse",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "x32",
+    "qui": "k",
+    "texte": "Tu as manqué ce cours. Ce n'est pas grave : on te raconte tout.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "x33",
+    "qui": "b",
+    "texte": "Tu n'as rien raté. Enfin, si… mais ça va aller vite !",
+    "s": "sourire si:gene",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "x34",
+    "qui": "k",
+    "texte": "C'est envoyé ! Ton enseignant le verra.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   }
+  ],
+  "x5": [
+   {
+    "id": "x40",
+    "qui": "k",
+    "texte": "Votre enseignant vous a laissé un devoir. On commence ?",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "x41",
+    "qui": "k",
+    "texte": "Vous avez manqué ce cours. Nous allons le reprendre ensemble.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "x42",
+    "qui": "b",
+    "texte": "Et sans nous presser.",
+    "s": "tendre",
+    "e": "sourire",
+    "vif": 1
+   },
+   {
+    "id": "x43",
+    "qui": "k",
+    "texte": "C'est envoyé. Votre enseignant le verra.",
+    "s": "sourire",
+    "e": "sourire"
+   }
+  ]
+ }
+}

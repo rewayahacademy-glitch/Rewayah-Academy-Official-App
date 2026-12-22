@@ -7,19 +7,33 @@
    "e4",
    "e5",
    "e6",
-   "e8"
+   "e8",
+   "e10",
+   "e11",
+   "e12",
+   "e13",
+   "e14",
+   "e15"
   ],
   "adolescent": [
    "a1",
    "a2",
    "a3",
-   "a4"
+   "a4",
+   "a10",
+   "a11",
+   "a12",
+   "a13"
   ],
   "adulte": [
    "d1",
    "d2",
    "d3",
-   "d4"
+   "d4",
+   "d10",
+   "d11",
+   "d12",
+   "d13"
   ]
  },
  "scenes": {
@@ -73,7 +87,8 @@
     "texte": "Qu'Allah te fasse miséricorde ! Mais, Bilal… les points ! Ils se sont envolés !",
     "s": "tendre points:surpris",
     "e": "tendre points:gene",
-    "ar": "يَرْحَمُكَ اللَّهُ"
+    "ar": "يَرْحَمُكَ اللَّهُ",
+    "vif": 1
    },
    {
     "id": "e08",
@@ -236,7 +251,8 @@
     "qui": "k",
     "texte": "Bilal ! On ne tire pas la langue !",
     "s": "surpris",
-    "e": "amuse"
+    "e": "amuse",
+    "vif": 1
    },
    {
     "id": "e35",
@@ -244,7 +260,8 @@
     "texte": "Pour cette lettre, on a le droit !",
     "s": "rire",
     "e": "amuse",
-    "g": "haussement"
+    "g": "haussement",
+    "vif": 1
    },
    {
     "id": "e36",
@@ -323,14 +340,16 @@
     "qui": "k",
     "texte": "Bilal… tu le fais exprès ?",
     "s": "amuse",
-    "e": "gene"
+    "e": "gene",
+    "vif": 1
    },
    {
     "id": "e49",
     "qui": "b",
     "texte": "Un petit peu. Merci, chef !",
     "s": "rire",
-    "e": "amuse"
+    "e": "amuse",
+    "vif": 1
    },
    {
     "id": "e50",
@@ -476,14 +495,352 @@
     "qui": "k",
     "texte": "Comment ça, avalé ?",
     "s": "surpris",
-    "e": "amuse"
+    "e": "amuse",
+    "vif": 1
    },
    {
     "id": "e89",
     "qui": "b",
     "texte": "Avalé ! Tu verras bien.",
     "s": "rire",
+    "e": "amuse",
+    "vif": 1
+   }
+  ],
+  "e10": [
+   {
+    "id": "e100",
+    "qui": "k",
+    "texte": "Aujourd'hui, quatre missions. Et à chaque mission accomplie, une porte s'allume !",
+    "s": "enthousiaste",
+    "g": "ouvertes"
+   },
+   {
+    "id": "e101",
+    "qui": "b",
+    "texte": "Quatre ? Et le goûter, il est derrière quelle porte ?",
+    "s": "interroge",
     "e": "amuse"
+   },
+   {
+    "id": "e102",
+    "qui": "k",
+    "texte": "Derrière la quatrième, Bilal.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "e103",
+    "qui": "b",
+    "texte": "Alors on se dépêche ! Euh… on s'applique, je veux dire.",
+    "s": "gene",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "e160",
+    "qui": "k",
+    "texte": "Une porte s'allume ! | Et de deux ! | Et de trois ! | La dernière porte !",
+    "dit": "Une porte s'allume ! Et de deux ! Et de trois ! La dernière porte !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e164",
+    "qui": "k",
+    "texte": "Toutes les portes sont allumées. Cette leçon est à toi !",
+    "s": "enthousiaste",
+    "e": "sourire",
+    "g": "ouvertes"
+   },
+   {
+    "id": "e165",
+    "qui": "b",
+    "texte": "Et moi, j'ai droit à mon goûter ?",
+    "s": "invite",
+    "e": "amuse"
+   },
+   {
+    "id": "e166",
+    "qui": "k",
+    "texte": "J'avais promis. Vas-y !",
+    "s": "rire",
+    "e": "enthousiaste",
+    "vif": 1
+   }
+  ],
+  "e11": [
+   {
+    "id": "e110",
+    "qui": "k",
+    "texte": "Oh ! Tu as déjà commencé ?",
+    "s": "surpris",
+    "e": "amuse"
+   },
+   {
+    "id": "e111",
+    "qui": "b",
+    "texte": "Hé ! J'allais justement le dire !",
+    "s": "surpris",
+    "e": "amuse"
+   },
+   {
+    "id": "e112",
+    "qui": "k",
+    "texte": "Trop tard, Bilal. On a compris sans toi.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "e113",
+    "qui": "b",
+    "texte": "D'accord, d'accord… je me tais.",
+    "s": "gene",
+    "e": "rire",
+    "g": "haussement",
+    "vif": 1
+   },
+   {
+    "id": "e114",
+    "qui": "k",
+    "texte": "Vas-y, continue ! On te regarde.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "e161",
+    "qui": "b",
+    "texte": "Encore un petit tour, et la porte s'allume.",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "e162",
+    "qui": "k",
+    "texte": "Il y a une lettre qui se cache encore. On la cherche ensemble ?",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "e163",
+    "qui": "b",
+    "texte": "Neuf sur dix ! Moi, à ton âge, je confondais encore mes chaussures.",
+    "s": "rire",
+    "e": "amuse"
+   }
+  ],
+  "e12": [
+   {
+    "id": "e130",
+    "qui": "k",
+    "texte": "Tiens, les bateaux reviennent chargés ! Sur le premier… une porte !",
+    "s": "surpris",
+    "e": "surpris"
+   },
+   {
+    "id": "e131",
+    "qui": "b",
+    "texte": "Et là, des dattes ! Je peux en goûter une ?",
+    "s": "enthousiaste",
+    "e": "amuse"
+   },
+   {
+    "id": "e132",
+    "qui": "k",
+    "texte": "Non, Bilal.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "e133",
+    "qui": "b",
+    "texte": "Juste une toute petite…",
+    "s": "invite",
+    "e": "amuse",
+    "vif": 1
+   },
+   {
+    "id": "e134",
+    "qui": "k",
+    "texte": "Et sur le dernier… il neige !",
+    "s": "surpris",
+    "e": "surpris"
+   },
+   {
+    "id": "e135",
+    "qui": "b",
+    "texte": "Brrr ! Mais qui a mis de la neige sur un bateau ?",
+    "s": "gene",
+    "e": "rire"
+   },
+   {
+    "id": "e136",
+    "qui": "k",
+    "texte": "En arabe, chaque mot commence par une de nos lettres. Regarde bien le début.",
+    "s": "sourire",
+    "e": "interroge",
+    "g": "index"
+   },
+   {
+    "id": "e137",
+    "qui": "b",
+    "texte": "Mais… elle a changé de forme !",
+    "s": "surpris",
+    "e": "sourire"
+   },
+   {
+    "id": "e138",
+    "qui": "k",
+    "texte": "Oui, elle donne la main à la suivante. Mais elle garde ses points !",
+    "s": "sourire",
+    "e": "sourire"
+   }
+  ],
+  "e13": [
+   {
+    "id": "e139",
+    "qui": "b",
+    "texte": "À toi ! Mets chaque image sur son bateau. Regarde les points !",
+    "s": "enthousiaste",
+    "e": "sourire",
+    "g": "index"
+   },
+   {
+    "id": "e140",
+    "qui": "k",
+    "texte": "La porte ! | Les dattes ! | La neige ! | La maison ! | Les pommes ! | Le grand habit !",
+    "dit": "La porte ! Les dattes ! La neige ! La maison ! Les pommes ! Le grand habit !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e141",
+    "qui": "b",
+    "texte": "Mes dattes ! Enfin… ses dattes.",
+    "s": "gene",
+    "e": "amuse"
+   },
+   {
+    "id": "e142",
+    "qui": "b",
+    "texte": "Regarde ses points : combien, et où ?",
+    "s": "interroge",
+    "e": "sourire"
+   },
+   {
+    "id": "e143",
+    "qui": "k",
+    "texte": "Tu vois ? Même au début d'un mot, ses points la trahissent.",
+    "s": "complice",
+    "e": "sourire"
+   },
+   {
+    "id": "e144",
+    "qui": "b",
+    "texte": "Et mon grand habit commence par la lettre aux trois points. Je le savais !",
+    "s": "enthousiaste",
+    "e": "amuse"
+   },
+   {
+    "id": "e145",
+    "qui": "k",
+    "texte": "Tu viens de l'apprendre, Bilal.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   }
+  ],
+  "e14": [
+   {
+    "id": "e150",
+    "qui": "k",
+    "texte": "Voici une bouche, vue de côté. Et là, la même, vue de face.",
+    "s": "sourire",
+    "g": "presente"
+   },
+   {
+    "id": "e151",
+    "qui": "b",
+    "texte": "On dirait la mienne. En moins barbue.",
+    "s": "amuse",
+    "e": "rire",
+    "vif": 1
+   },
+   {
+    "id": "e152",
+    "qui": "k",
+    "texte": "À toi, sans aide. Où va la langue, pour cette lettre ?",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "e153",
+    "qui": "b",
+    "texte": "Et pour celle-là ?",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "e154",
+    "qui": "k",
+    "texte": "C'est exactement là !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e155",
+    "qui": "b",
+    "texte": "Presque ! Regarde où sont les dents.",
+    "s": "reflexion",
+    "e": "tendre"
+   },
+   {
+    "id": "e156",
+    "qui": "k",
+    "texte": "Ta voix, c'est ton enseignant qui l'écoutera. Entraîne-toi pour lui !",
+    "s": "tendre",
+    "e": "sourire"
+   }
+  ],
+  "e15": [
+   {
+    "id": "e170",
+    "qui": "k",
+    "texte": "Maintenant, on cache le modèle. Dessine-la de mémoire !",
+    "s": "invite",
+    "e": "surpris"
+   },
+   {
+    "id": "e171",
+    "qui": "b",
+    "texte": "La première fois, la mienne ressemblait à une banane.",
+    "s": "gene",
+    "e": "rire"
+   },
+   {
+    "id": "e172",
+    "qui": "k",
+    "texte": "Regarde, je pose la vraie dessous. Compare !",
+    "s": "sourire",
+    "e": "interroge",
+    "g": "index"
+   },
+   {
+    "id": "e173",
+    "qui": "b",
+    "texte": "Oh, elle flotte bien, celle-là !",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "e174",
+    "qui": "k",
+    "texte": "On recommence ? Ta main apprend à chaque essai.",
+    "s": "tendre",
+    "e": "sourire"
    }
   ],
   "a1": [
@@ -512,7 +869,8 @@
     "qui": "b",
     "texte": "Cinq secondes ? Moi, il m'a fallu une semaine.",
     "s": "surpris semaine:gene",
-    "e": "amuse"
+    "e": "amuse",
+    "vif": 1
    },
    {
     "id": "a05",
@@ -631,7 +989,8 @@
     "qui": "k",
     "texte": "C'est ton meilleur profil.",
     "s": "amuse",
-    "e": "gene"
+    "e": "gene",
+    "vif": 1
    },
    {
     "id": "a22",
@@ -668,14 +1027,16 @@
     "qui": "b",
     "texte": "Celle-là ? Mais non… Ah, si.",
     "s": "surpris si:gene",
-    "e": "amuse"
+    "e": "amuse",
+    "vif": 1
    },
    {
     "id": "a33",
     "qui": "k",
     "texte": "Et de deux. Belle confiance, Bilal.",
     "s": "amuse",
-    "e": "gene"
+    "e": "gene",
+    "vif": 1
    },
    {
     "id": "a34",
@@ -716,14 +1077,16 @@
     "qui": "k",
     "texte": "Et il s'entraînait depuis hier.",
     "s": "amuse",
-    "e": "gene"
+    "e": "gene",
+    "vif": 1
    },
    {
     "id": "a40",
     "qui": "b",
     "texte": "Gagné ! De justesse, mais gagné. On recommence ?",
     "s": "rire recommence:invite",
-    "e": "sourire"
+    "e": "sourire",
+    "vif": 1
    }
   ],
   "a4": [
@@ -811,6 +1174,228 @@
     "e": "sourire"
    }
   ],
+  "a10": [
+   {
+    "id": "a100",
+    "qui": "k",
+    "texte": "Quatre objectifs aujourd'hui. Pas un de moins.",
+    "s": "sourire",
+    "e": "interroge"
+   },
+   {
+    "id": "a101",
+    "qui": "b",
+    "texte": "Et si je les ai déjà ?",
+    "s": "complice",
+    "e": "interroge"
+   },
+   {
+    "id": "a102",
+    "qui": "k",
+    "texte": "Alors montre, au lieu de parler.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "a160",
+    "qui": "k",
+    "texte": "Premier objectif : atteint. | Deuxième. | Troisième. | Quatrième. Complet !",
+    "dit": "Premier objectif : atteint. Deuxième. Troisième. Quatrième. Complet !",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "a161",
+    "qui": "b",
+    "texte": "Il en faut neuf sur dix. On refait un tour ?",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "a162",
+    "qui": "k",
+    "texte": "Une lettre résiste encore. On la reprend, seule.",
+    "s": "reflexion",
+    "e": "tendre"
+   },
+   {
+    "id": "a163",
+    "qui": "b",
+    "texte": "D'accord. Là, je suis impressionné.",
+    "s": "surpris",
+    "e": "sourire",
+    "vif": 1
+   },
+   {
+    "id": "a164",
+    "qui": "k",
+    "texte": "Attends la suite.",
+    "s": "complice",
+    "e": "amuse",
+    "vif": 1
+   }
+  ],
+  "a11": [
+   {
+    "id": "a110",
+    "qui": "b",
+    "texte": "Je n'avais pas fini ma phrase…",
+    "s": "gene",
+    "e": "amuse",
+    "g": "haussement"
+   },
+   {
+    "id": "a111",
+    "qui": "k",
+    "texte": "On avait compris, Bilal.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "a112",
+    "qui": "b",
+    "texte": "J'allais le dire !",
+    "s": "surpris",
+    "e": "amuse"
+   },
+   {
+    "id": "a113",
+    "qui": "k",
+    "texte": "Bien sûr. Bien sûr.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "a130",
+    "qui": "k",
+    "texte": "Six images, six mots arabes. Chacun commence par une de nos lettres.",
+    "s": "sourire",
+    "e": "interroge"
+   },
+   {
+    "id": "a131",
+    "qui": "b",
+    "texte": "Mais je ne connais aucun de ces mots !",
+    "s": "surpris",
+    "e": "sourire",
+    "g": "ouvertes"
+   },
+   {
+    "id": "a132",
+    "qui": "k",
+    "texte": "Pas besoin. La lettre change de forme en s'attachant. Ses points, jamais.",
+    "s": "sourire",
+    "e": "reflexion",
+    "g": "index"
+   },
+   {
+    "id": "a133",
+    "qui": "b",
+    "texte": "C'est presque de la triche.",
+    "s": "amuse",
+    "e": "sourire",
+    "vif": 1
+   },
+   {
+    "id": "a134",
+    "qui": "k",
+    "texte": "Non. C'est la règle.",
+    "s": "complice",
+    "e": "sourire",
+    "vif": 1
+   }
+  ],
+  "a12": [
+   {
+    "id": "a150",
+    "qui": "k",
+    "texte": "Sans aide, maintenant. Où va la langue, pour celle-là ?",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "a151",
+    "qui": "b",
+    "texte": "Et celle-ci ?",
+    "s": "invite",
+    "e": "sourire"
+   },
+   {
+    "id": "a152",
+    "qui": "k",
+    "texte": "Exact.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "a153",
+    "qui": "b",
+    "texte": "Presque. Regarde les dents.",
+    "s": "reflexion",
+    "e": "tendre"
+   },
+   {
+    "id": "a154",
+    "qui": "k",
+    "texte": "Pour le son lui-même, c'est ton enseignant le juge. Entraîne-toi.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "a142",
+    "qui": "b",
+    "texte": "Combien de points, et où ?",
+    "s": "interroge",
+    "e": "sourire"
+   },
+   {
+    "id": "a143",
+    "qui": "k",
+    "texte": "Six sur six. Tu lis le début d'un mot arabe, là.",
+    "s": "enthousiaste",
+    "e": "surpris"
+   }
+  ],
+  "a13": [
+   {
+    "id": "a170",
+    "qui": "k",
+    "texte": "Sans modèle, maintenant. De mémoire.",
+    "s": "invite",
+    "e": "surpris"
+   },
+   {
+    "id": "a171",
+    "qui": "b",
+    "texte": "Ma première ressemblait à une banane.",
+    "s": "gene",
+    "e": "rire"
+   },
+   {
+    "id": "a172",
+    "qui": "k",
+    "texte": "La vraie est dessous. Compare.",
+    "s": "sourire",
+    "e": "reflexion"
+   },
+   {
+    "id": "a173",
+    "qui": "b",
+    "texte": "Mieux que la mienne. Et de loin.",
+    "s": "amuse",
+    "e": "complice"
+   },
+   {
+    "id": "a174",
+    "qui": "k",
+    "texte": "Refais-la. C'est la main qui retient.",
+    "s": "tendre",
+    "e": "sourire"
+   }
+  ],
   "d1": [
    {
     "id": "d01",
@@ -880,7 +1465,8 @@
     "qui": "k",
     "texte": "Vingt ans que je cherchais un moyen de m'en souvenir !",
     "s": "rire",
-    "e": "amuse"
+    "e": "amuse",
+    "vif": 1
    }
   ],
   "d2": [
@@ -954,7 +1540,8 @@
     "qui": "b",
     "texte": "C'est bon signe : la langue est au bon endroit !",
     "s": "rire",
-    "e": "rire"
+    "e": "rire",
+    "vif": 1
    },
    {
     "id": "d22",
@@ -992,7 +1579,8 @@
     "qui": "b",
     "texte": "En effet. Je vous l'avais dit : un peu vite.",
     "s": "gene",
-    "e": "amuse"
+    "e": "amuse",
+    "vif": 1
    },
    {
     "id": "d33",
@@ -1118,7 +1706,196 @@
     "qui": "b",
     "texte": "Cela arrive à des lettres très bien.",
     "s": "amuse",
-    "e": "rire"
+    "e": "rire",
+    "vif": 1
+   }
+  ],
+  "d10": [
+   {
+    "id": "d100",
+    "qui": "k",
+    "texte": "Quatre objectifs pour aujourd'hui. Vous saurez exactement lesquels sont atteints.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "d101",
+    "qui": "b",
+    "texte": "Moi, j'en ai un cinquième : ne pas me tromper devant vous.",
+    "s": "complice",
+    "e": "amuse"
+   },
+   {
+    "id": "d102",
+    "qui": "k",
+    "texte": "Celui-là est ambitieux.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "d160",
+    "qui": "k",
+    "texte": "Premier objectif atteint. | Le deuxième aussi. | Et le troisième. | Les quatre sont atteints.",
+    "dit": "Premier objectif atteint. Le deuxième aussi. Et le troisième. Les quatre sont atteints.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "d161",
+    "qui": "b",
+    "texte": "Il en faut neuf sur dix. On refait un tour ?",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "d162",
+    "qui": "k",
+    "texte": "Une lettre résiste encore. Reprenons-la, seule.",
+    "s": "tendre",
+    "e": "tendre"
+   },
+   {
+    "id": "d163",
+    "qui": "b",
+    "texte": "Et vous n'avez même pas eu besoin de moi.",
+    "s": "amuse",
+    "e": "sourire"
+   }
+  ],
+  "d11": [
+   {
+    "id": "d110",
+    "qui": "b",
+    "texte": "J'allais justement vous le dire !",
+    "s": "surpris",
+    "e": "amuse"
+   },
+   {
+    "id": "d111",
+    "qui": "k",
+    "texte": "Vous avez un temps d'avance sur lui.",
+    "s": "complice",
+    "e": "gene",
+    "vif": 1
+   },
+   {
+    "id": "d112",
+    "qui": "b",
+    "texte": "Je vous laisse faire, c'est plus sûr.",
+    "s": "gene",
+    "e": "amuse",
+    "g": "haussement"
+   },
+   {
+    "id": "d130",
+    "qui": "k",
+    "texte": "Voici des mots arabes. Chacun commence par une de nos trois lettres.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "d131",
+    "qui": "b",
+    "texte": "La lettre change de forme quand elle s'attache. Ses points, eux, ne bougent pas.",
+    "s": "sourire",
+    "e": "sourire",
+    "g": "index"
+   },
+   {
+    "id": "d132",
+    "qui": "k",
+    "texte": "Associez chaque mot à sa lettre.",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "d142",
+    "qui": "b",
+    "texte": "Regardez les points : combien, et où ?",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "d143",
+    "qui": "k",
+    "texte": "Vous venez de lire le début de six mots arabes.",
+    "s": "enthousiaste",
+    "e": "surpris"
+   }
+  ],
+  "d12": [
+   {
+    "id": "d150",
+    "qui": "k",
+    "texte": "À vous, sans aide. Où va la langue, pour cette lettre ?",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "d151",
+    "qui": "b",
+    "texte": "Et pour celle-ci ?",
+    "s": "invite",
+    "e": "tendre"
+   },
+   {
+    "id": "d152",
+    "qui": "k",
+    "texte": "C'est exactement là.",
+    "s": "sourire",
+    "e": "sourire"
+   },
+   {
+    "id": "d153",
+    "qui": "b",
+    "texte": "Presque. Fiez-vous aux dents.",
+    "s": "reflexion",
+    "e": "tendre"
+   },
+   {
+    "id": "d154",
+    "qui": "k",
+    "texte": "Pour le son lui-même, votre enseignant vous écoutera. Entraînez-vous pour lui.",
+    "s": "tendre",
+    "e": "tendre"
+   }
+  ],
+  "d13": [
+   {
+    "id": "d170",
+    "qui": "k",
+    "texte": "À présent, sans modèle. De mémoire.",
+    "s": "invite",
+    "e": "surpris"
+   },
+   {
+    "id": "d171",
+    "qui": "b",
+    "texte": "Ma première ressemblait à une banane.",
+    "s": "gene",
+    "e": "amuse"
+   },
+   {
+    "id": "d172",
+    "qui": "k",
+    "texte": "Voici la vraie, en dessous. Comparez.",
+    "s": "sourire",
+    "e": "tendre"
+   },
+   {
+    "id": "d173",
+    "qui": "b",
+    "texte": "C'est bien elle. Très belle ligne.",
+    "s": "enthousiaste",
+    "e": "sourire"
+   },
+   {
+    "id": "d174",
+    "qui": "k",
+    "texte": "Recommencez sans crainte : c'est la main qui retient.",
+    "s": "tendre",
+    "e": "tendre"
    }
   ]
  }

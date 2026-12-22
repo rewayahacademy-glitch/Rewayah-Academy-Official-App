@@ -113,14 +113,14 @@ export const THEMES: Record<Ton, Theme> = {
 
 type Prise = { bas?: (p: Pt, e: PointerEvent) => boolean | void; bouge?: (p: Pt) => void; haut?: (p: Pt) => void };
 export class Monde {
-  svg: SVGSVGElement; monde: SVGGElement; decor: SVGGElement; arriere: SVGGElement; corps: SVGGElement; devant: SVGGElement; defs: SVGDefsElement;
+  svg: SVGSVGElement; monde: SVGGElement; decor: SVGGElement; arriere: SVGGElement; corps: SVGGElement; devant: SVGGElement; /** La main qui montre : au-dessus de tout, jamais effacée avec la scène. */ guide: SVGGElement; defs: SVGDefsElement;
   tous = new Set<Corps>(); theme: Theme; taillePoint = 1.7; echelle = 0.38; ox = 0; oy = 50; auDoigt: (p: Pt | null, ecran?: Pt) => void = () => {};
   private prises: Prise[] = []; private arret: () => void; private ciel: SVGRectElement; astre: SVGCircleElement | null = null;
-  constructor(hote: HTMLElement, public ton: Ton) {
+  constructor(hote: HTMLElement, public ton: Ton, decor?: (m: Monde) => void) {
     this.theme = THEMES[ton]; this.svg = svg("svg", { class: "monde", "aria-hidden": "true" }, hote); this.defs = svg("defs", {}, this.svg); this.monde = svg("g", {}, this.svg);
-    this.decor = svg("g", {}, this.monde); this.arriere = svg("g", {}, this.monde); this.corps = svg("g", {}, this.monde); this.devant = svg("g", {}, this.monde);
+    this.decor = svg("g", {}, this.monde); this.arriere = svg("g", {}, this.monde); this.corps = svg("g", {}, this.monde); this.devant = svg("g", {}, this.monde); this.guide = svg("g", {}, this.monde);
     this.ciel = svg("rect", { x: -6000, y: -6000, width: 13000, height: 13000, fill: this.theme.ciel }, this.decor); this.ciel.style.transition = "fill 2.4s";
-    this.decorer(); this.arret = chaque((t, dt) => this.tous.forEach((c) => c.pas(t, dt)));
+    if (decor) decor(this); else this.decorer(); this.arret = chaque((t, dt) => this.tous.forEach((c) => c.pas(t, dt)));
     const pt = (e: PointerEvent): Pt => { const r = this.svg.getBoundingClientRect(); return { x: (e.clientX - r.left - this.ox) / this.echelle, y: (e.clientY - r.top - this.oy) / this.echelle }; };
     let actif: Prise | null = null, id = -1;
     this.svg.addEventListener("pointerdown", (e) => { if (id >= 0) return; const p = pt(e); this.auDoigt(p, { x: e.clientX, y: e.clientY }); for (const q of [...this.prises].reverse()) if (q.bas?.(p, e)) { actif = q; id = e.pointerId; try { this.svg.setPointerCapture(id); } catch { /* rien */ } e.preventDefault(); return; } });
@@ -164,7 +164,7 @@ export class Monde {
 
   /** L'élève pose des points sur une lettre (ou plusieurs) : glisser, ou toucher au-dessus ou au-dessous. Rend la main quand `juge` dit « fini ». */
   poser(e: Etape, ls: Lettre[], reserve: Point[], juge: (l: Lettre, z: Zone, pt: Point) => "garde" | "rend" | "fini", bouge0?: () => void): Promise<void> {
-    const { p, ok } = promesse(); let tenu: Point | null = null, depart: Pt = { x: 0, y: 0 }, bouge = false, venait: Zone | null = null, fini = false;
+    const { p, ok } = promesse(); let tenu: Point | null = null, depart: Pt = { x: 0, y: 0 }, bouge = false, venait: Zone | null = null, fini = false; /** Les points mal posés, qui vont rentrer : si la lettre se termine avant, ils rentrent tout de suite. */ const aRendre = new Set<Point>();
     const fantomes = svg("g", { class: "zones" }, this.arriere), zone = (z: Zone) => svg("ellipse", { class: `zone ${z}`, fill: this.theme.encre }, fantomes), Z = { dessus: zone("dessus"), dessous: zone("dessous") };
     let ici: Lettre = ls[0];
     const suit = chaque(() => (["dessus", "dessous"] as Zone[]).forEach((z) => { const q = ici.monde(0, z === "dessus" ? -0.25 : 0.33), k = ici.k.x * EM; Z[z].setAttribute("cx", q.x.toFixed(1)); Z[z].setAttribute("cy", q.y.toFixed(1)); Z[z].setAttribute("rx", (0.25 * k).toFixed(1)); Z[z].setAttribute("ry", ((z === "dessus" ? 0.2 : 0.12) * k).toFixed(1)); }));
@@ -172,7 +172,7 @@ export class Monde {
     const lumiere = (v: { l: Lettre; z: Zone } | null, montre: boolean) => { if (v) ici = v.l; fantomes.classList.toggle("montre", montre && (!!v || ls.length === 1)); (["dessus", "dessous"] as Zone[]).forEach((y) => Z[y].classList.toggle("vise", y === v?.z)); };
     const depose = (pt: Point, l: Lettre, z: Zone) => {
       l.recevoir(pt, z); bruit(["pose-1", "pose-2", "pose-3"][l.nb % 3], 1.3); if (this.ton === "enfant" && z === "dessous") eau(0.7); l.y.v += z === "dessus" ? 180 : -120;
-      const v = juge(l, z, pt); if (v === "rend") setTimeout(() => { if (pt.chez?.l === l && !fini) { if (this.ton === "enfant") { this.eclat(pt.p, 7); eau(); } l.quitter(pt); pt.rentrer(); pt.pousse(0, -900, 300); } }, 620); if (v === "fini") { fini = true; suit(); fantomes.remove(); lache(); ok(); }
+      const v = juge(l, z, pt); if (v === "rend") aRendre.add(pt); if (v === "rend") setTimeout(() => { aRendre.delete(pt); if (pt.chez?.l === l && !fini) { if (this.ton === "enfant") { this.eclat(pt.p, 7); eau(); } l.quitter(pt); pt.rentrer(); pt.pousse(0, -900, 300); } }, 620); if (v === "fini") { fini = true; suit(); fantomes.remove(); lache(); aRendre.forEach((x) => { x.chez?.l.quitter(x); x.rentrer(); }); ok(); }
     };
     const proche = (q: Pt, L: Point[], r: number) => L.map((x) => ({ x, d: Math.hypot(x.p.x - q.x, x.p.y - q.y) })).filter((x) => x.d < r).sort((a, b) => a.d - b.d)[0]?.x ?? null;
     const doigtPx = 34 / this.echelle, leve = () => 32 / this.echelle;

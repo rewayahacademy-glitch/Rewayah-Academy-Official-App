@@ -1,0 +1,53 @@
+"""Prépare les vraies voix trouvées (lecons/lecteur.json) pour la page : les paroles et les lettres dans un fichier, le Coran en petits morceaux.
+
+Usage : python voix/lecteur.py <dossier des sources> <dossier de la page> [sourates]
+Écrit : <page>/lecteur/paroles.mp4, <page>/lecteur/coran-SSS-K.mp4 et coran-SSS.json (les mots calés)     (jamais dans le dépôt)
+        lecons/lecteur-mesures.json                                                                    (des nombres seulement)
+Le contenu n'est jamais changé : on coupe entre deux paroles, on met à la même force, rien de plus."""
+import json, os, subprocess, sys
+import numpy as np, soundfile as sf
+ICI = os.path.dirname(os.path.abspath(__file__)); SRC, PAGE = sys.argv[1:3]; SR, REPERE, TETE, MAX = 44100, 0.10, 0.4, 42.0
+J = json.load(open(f"{ICI}/../lecons/lecteur.json", encoding="utf-8")); os.makedirs(f"{PAGE}/lecteur", exist_ok=True); r = lambda v: round(float(v), 3)
+
+def lis(f, a=None, b=None, filtre=None):
+    c = ["ffmpeg", "-v", "error"] + ([] if a is None else ["-ss", str(max(0, a - .5)), "-t", str(b - max(0, a - .5) + .5)]) + ["-i", f] + (["-af", filtre] if filtre else []) + ["-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]
+    x = np.frombuffer(subprocess.run(c, capture_output=True, check=True).stdout, np.float32).copy()
+    return x if a is None else x[int(min(a, .5) * SR):int((min(a, .5) + b - a) * SR)]
+def bords(x, a=.012, z=.05):
+    n, m = int(a * SR), int(z * SR); x[:n] *= np.linspace(0, 1, n) ** 2; x[-m:] *= np.linspace(1, 0, m) ** 2; return x
+def force(x):
+    """La force de la voix, sans compter les silences."""
+    h = int(.03 * SR); e = np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1)); return float(np.sqrt((e[e > e.max() * .16] ** 2).mean()))
+def ecrire(nom, x, debit):
+    tete = np.zeros(int(TETE * SR), np.float32); k = int(REPERE * SR); tete[k:k + 24] = .9; w = f"{SRC}/_{nom}.wav"; o = f"{PAGE}/lecteur/{nom}.mp4"; sf.write(w, np.concatenate([tete, x, np.zeros(int(.12 * SR), np.float32)]), SR, subtype="FLOAT")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", w, "-af", "alimiter=limit=0.84:level=false:attack=4:release=70:latency=1", "-ac", "1", "-c:a", "aac", "-b:a", debit, "-movflags", "+faststart", "-f", "mp4", o], check=True); os.remove(w); return os.path.getsize(o)
+
+M = f"{ICI}/../lecons/lecteur-mesures.json"; sortie = json.load(open(M)) if os.path.exists(M) else {"paroles": None, "coran": {}}
+if not sys.argv[3:]:
+    suite, t, sons = [], TETE, {}
+    for i, (s, f, a, b) in J["extraits"].items():
+        x = bords(lis(f"{SRC}/{f}", a, b, "highpass=f=90,afftdn=nr=14:nf=-42" if s == "nouraniyya" else "highpass=f=60")); x *= min(.15 / force(x), .97 / float(np.abs(x).max()) * 1.5); sons[i] = [r(t), r(len(x) / SR), s]; suite += [x, np.zeros(int(.2 * SR), np.float32)]; t += len(x) / SR + int(.2 * SR) / SR
+    sortie["paroles"] = {"fichier": "lecteur/paroles.mp4", "poids": ecrire("paroles", np.concatenate(suite), "72k"), "sons": sons}; print("paroles et lettres :", len(sons), "sons,", sortie["paroles"]["poids"] // 1024, "Ko")
+for s in [int(k) for k in sys.argv[3:]]:
+    C = json.load(open(f"{SRC}/coran/cale.json"))[str(s)]; x = lis(f"{SRC}/coran/menshawi_{s:03d}.mp3"); x *= .15 / force(x); L = []  # chaque lecture : [verset, phrases]
+    if s != 1: L.append((0, C["avant"]))
+    for v, P in sorted(C["v"].items(), key=lambda q: int(q[0])): L.append((int(v), P))
+    bout = lambda P: (P[0]["m"][0][0], max(P[-1]["e"][1], P[-1]["m"][-1][1])); G = []
+    for v, P in L:
+        a, b = bout(P)
+        if G and b - bout(G[-1][0][1])[0] <= MAX: G[-1].append((v, P))
+        else: G.append([(v, P)])
+    V, F = {}, []; limites = [bout(P) for _, P in L]; h = int(.02 * SR)
+    def creux(p, q):  # le point le plus silencieux entre deux lectures
+        i, j = int(p * SR), int(q * SR)
+        if j - i < 3 * h: return (p + q) / 2
+        e = [float((x[k:k + h] ** 2).mean()) for k in range(i, j - h, h)]; return (i + (int(np.argmin(e)) + .5) * h) / SR
+    n = 0
+    for g in G:
+        a0, b0 = limites[n][0], limites[n + len(g) - 1][1]; av = limites[n - 1][1] if n else max(0, a0 - .5); ap = limites[n + len(g)][0] if n + len(g) < len(limites) else min(len(x) / SR, b0 + .6)
+        a, b = max(creux(av, a0) if n else a0 - .2, a0 - .3, 0), min(creux(b0, ap) if n + len(g) < len(limites) else b0 + .5, b0 + .5, len(x) / SR); nom = f"coran-{s:03d}-{len(F) + 1}"; F.append([f"lecteur/{nom}.mp4", ecrire(nom, bords(x[int(a * SR):int(b * SR)].copy(), .02, .12), "56k")])
+        c = lambda t: r(t - a + TETE)
+        for v, P in g: V[v] = {"f": len(F) - 1, "p": [{"m": [[c(p), c(q)] for p, q in y["m"]], "e": [c(y["e"][0]), c(y["e"][1])], **({"k": [[c(p), c(q)] for p, q in y["k"]]} if "k" in y else {})} for y in P]}
+        n += len(g)
+    json.dump({"f": F, "v": V}, open(f"{PAGE}/lecteur/coran-{s:03d}.json", "w"), separators=(",", ":")); sortie["coran"][str(s)] = {"n": len(F), "poids": sum(k for _, k in F)}; print("sourate", s, ":", len(F), "morceaux,", sum(k for _, k in F) // 1024, "Ko", flush=True)
+json.dump(sortie, open(M, "w"), separators=(",", ":"))

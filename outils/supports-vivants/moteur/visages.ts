@@ -1,4 +1,4 @@
-/** Les visages et l'état d'un personnage. COPIE des vidéos (`outils/video/studio/src/composants/Ustadh.tsx`, `pubs/serie2/types.ts`). */
+/** Les visages et l'état d'un personnage. COPIE des vidéos (`outils/video/studio/src/composants/Ustadh.tsx`, `pubs/serie2/types.ts`), avec en plus ce que demandent les ablutions. */
 export type Qui = "b" | "k";
 export type Bouche = { ouvre: number; large: number; ferme: number };
 export type NomGeste = "presente" | "salut" | "menton" | "haussement" | "index" | "ouvertes" | "coeur" | "livre";
@@ -7,6 +7,8 @@ export type Etat = {
   visage: Visage; bouche: Bouche; force: number; ecoute: number; geste?: { nom: NomGeste; k: number; cible?: { x: number; y: number } }; penche?: number; opacite?: number;
   /** 0 … 1 : le bout de la langue sort entre les dents (la lettre ث). */
   langue?: number;
+  /** Pour les ablutions : il retire ses lunettes, puis sa calotte ; l'eau dans la bouche gonfle les joues (-1 à gauche … 1 à droite, et la force). */
+  lunettes?: boolean; calotte?: boolean; joues?: { cote: number; k: number };
 };
 
 /** Le réglage d'un visage : chaque valeur se mélange avec une autre, pour passer d'une expression à l'autre. */
@@ -37,6 +39,8 @@ export const EXPRESSIONS: Record<string, Visage> = {
   enthousiaste: { sourcils: 0.6, arriere: 0, inquiet: 0, yeux: 1.12, rieurs: 0.5, clin: 0, ouvre: 0.5, large: 1.2, courbe: 1, dents: 1, tete: -3, rire: 0 },
   /** Une parole religieuse ou un sujet sérieux : visage calme, aucun sourire, même quand il parle. */
   grave: { sourcils: 0.05, arriere: 0, inquiet: 0.22, yeux: 0.94, rieurs: 0, clin: 0, ouvre: 0, large: 0.94, courbe: -0.08, dents: 0, tete: 0, rire: 0 },
+  /** Pendant une récitation : paisible, attentif, les yeux sur la page. */
+  serein: { sourcils: 0.08, arriere: 0, inquiet: 0.12, yeux: 0.92, rieurs: 0.18, clin: 0, ouvre: 0, large: 1, courbe: 0.36, dents: 0, tete: 0, rire: 0 },
   /** Pour le dialogue (directeur, 22/12/2026 : « plus chaleureux entre les deux ») : un sourire doux, bouche fermée, tête un peu penchée. */
   tendre: { sourcils: 0.14, arriere: 0, inquiet: 0.22, yeux: 0.9, rieurs: 0.55, clin: 0, ouvre: 0, large: 1.06, courbe: 0.78, dents: 0, tete: -3, rire: 0 },
   /** Il pose la question en souriant : on a envie de répondre. */

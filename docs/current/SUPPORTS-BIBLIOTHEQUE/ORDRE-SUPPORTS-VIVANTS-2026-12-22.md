@@ -74,3 +74,36 @@ qu'il doit essayer, ce qu'il doit choisir. Le raccord dans l'application vient a
 La session « Vidéos Rewayah » (`session_0163KjrubVMZ1afAXDxf41G2`, branche `claude/peaceful-babbage-kw51qm`) continue les vidéos publiques et les
 publications. Elle garde `outils/video/studio/src/pubs/serie2/textes/` et `serie-voix/publication/`. Les supports ont leur propre dossier
 (`outils/video/studio/src/supports/` ou à côté) ; une brique commune se copie ou s'ajoute, elle ne se modifie pas sans prévenir.
+
+## 7. La suite, donnée en direct par le directeur le 22/12/2026 (ses mots ; dictés : « la salade » est la salat)
+
+**Après la première page.** « J'aime bien l'idée. Il faut juste pousser à fond. Et si nécessaire, créer un moteur commun pour les autres supports. Car la
+salade, les invocations quotidiennes de la salade, et le wudu, comment on fait l'ablution, tout ça doit être illustré. […] ça aussi va être dessiné. Et on va
+apporter les paroles d'un vrai lecteur. Demande-toi bien ce qui reste, ce qui manque de ce que tu as fait là. Et surtout, fluidifier les dialogues. Oui, pense
+au chevauchement d'action. Par exemple, le personnage est en train de parler et l'utilisateur fait une action en même temps. […] Et j'aime aussi l'interaction
+entre les deux frères. Et tu peux ajouter encore plus pour que ça soit agréable à les écouter tous les deux. […] pense aussi à ajouter des chansons pour
+enfants et ados. Ça peut servir. »
+
+**Les références et l'intégration.** « Pour les références, l'alphabet, la référence c'est نور البيان et قاعدة النورانية. Tu utilises des recherches, des
+études sur l'apprentissage pour les débutants. […] penser à l'intégration entre l'élève et le professeur. […] Quand le prof donne un devoir ou bien […] l'élève
+manque une leçon, ça doit bien communiquer. En un clic ou deux, il voit ce qu'il a raté et il travaille et ça communique entre les deux rôles. […]
+L'application est construite sur ce noyau, c'est très important. Pour la référence de la salade, il faut chercher la référence de Cheikh Ibn Baz et le cheikh de
+sa carrière. Oui, de Ahl Sunnah. […] pour les débutants, on ne leur donne pas […] toutes les invocations. Par exemple, pendant le ruku, il y a plusieurs choses
+à lire, mais la plupart du temps, c'est le premier qui est répété 3 fois ou 5 fois […]. Donc, tu cherches à simplifier pour les débutants. Partout, c'est
+nécessaire. […] On doit aussi avoir le mushaf du petit […] avec seulement quelques lignes par page, mais avec des mots hyper grands. Et surtout, on ajoute ce
+qu'on peut ajouter pour des enfants, des ados, pour attirer leur attention. Ce mushaf, il ne regroupe pas tout le Coran. Il regroupe seulement […] la Fatiha
+plus Juz'u Amma. »
+
+**Les vêtements, la prière, les voix.** « Pour les personnages masculins, les habits ne doivent pas toucher […] la cheville […]. En tout cas, ne doit pas
+descendre trop bas, selon la sunna. Donc tu rectifies cela. La prière aussi se fait selon la manière de Ahl Sunnah, pas d'autre manière. Donc tu fais cela. Et
+les mouvements doivent être fluides, les postures correctes, ainsi de suite. Et donne-moi des extraits de voix que tu as trouvés, des audios que tu as
+trouvés. »
+
+**Écrit par lui sur la page.** Sur la stratégie : « J'adore, il faut juste pousser à fond cette gamification que tu as commencé, surtout utiliser un guide comme
+une main qui montre au début, et gérer aussi les retours pour ne pas que la personne attend longtemps sans savoir ce qui s'est passé. Et faire en sorte que
+l'intégration des sons du lecteur soit hyper réactif, au bon moment, la bonne prononciation. Il faut aussi viser des objectifs claire que la personne doit
+atteindre, sinon ça devient un simple jeu de passe temps. » Sur la leçon adulte : « Toujours ajouter les sons du lecteur sans attendre la fin du parcours.
+Améliorer les dessins des illustrations (lèvres, langue, dents etc.). Illustrer le plus la partie enfant et ado avec des dessins qui peuvent être associés aux
+lettres, mots, noms, etc. »
+
+Ce qui en a été fait, et ce qui ne l'est pas : `LECONS-VIVANTES-ETAT.md`. Les sources : `REFERENCES-LECONS-VIVANTES.md`.

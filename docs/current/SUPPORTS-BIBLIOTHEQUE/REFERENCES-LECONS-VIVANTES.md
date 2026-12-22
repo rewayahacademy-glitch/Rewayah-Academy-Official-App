@@ -1,0 +1,52 @@
+# Les références des leçons vivantes : ce sur quoi chaque choix s'appuie
+
+Vérifiées le 22/12/2026, une par une, à la source indiquée. Une source nouvelle se vérifie avant d'être ajoutée ici ; rien de mémoire.
+
+## La prière et les ablutions : cheikh Ibn Baz (choix du directeur)
+
+| Ce que la leçon montre | Source |
+| :--- | :--- |
+| Toute la prière : le takbir, les mains, les positions, les paroles | Ibn Baz, livret « La description de la prière du Prophète ﷺ » : https://islamhouse.com/ar/books/62675/ (texte) et https://islamhouse.com/ar/audios/213201/ (lu à voix haute) |
+| Les mains se lèvent au niveau des épaules ou des oreilles ; debout, avant et après l'inclinaison, elles sont sur la poitrine, la droite sur la gauche | Le livret, points 4, 5, 7 et 8 ; Ibn Baz, Majmû' al-fatâwâ, t. 11, p. 152 à 156 |
+| L'inclinaison : la tête au niveau du dos, mains sur les genoux, doigts écartés | Le livret, point 7 |
+| La prosternation : le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds | al-Boukhârî 812, Mouslim 490 |
+| On descend les genoux d'abord, puis les mains, si c'est facile ; le ventre loin des cuisses, les avant-bras décollés du sol | Le livret, point 9 |
+| L'assise : assis sur le pied gauche couché, le pied droit dressé, les mains sur les cuisses et les genoux | Le livret, points 10 et 13 |
+| Le moment où l'on est le plus proche de son Seigneur | Mouslim 482 |
+| Les ablutions, geste par geste : l'ordre, les nombres, du front au menton et d'une oreille à l'autre, les coudes et les chevilles compris, la tête une seule fois | Ibn Baz, Majmû' al-fatâwâ, t. 11, p. 22 |
+| Les paroles | `docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md` ; la page refuse de se construire si un mot arabe n'y est pas |
+
+- Une adresse notée d'abord (« fatwa 10166 » de binbaz.org.sa) ouvre une autre question : elle a été retirée, le livret la remplace. Moralité : rouvrir chaque
+  adresse avant de la citer.
+- **On débute avec une seule parole par position**, répétée trois fois (directeur, 22/12). Les autres viendront plus tard.
+- **Le vêtement d'un homme s'arrête au milieu du tibia**, dans toutes les postures (directeur, 22/12, selon la sunna). Le réglage est dans le dessin lui-même
+  (`supports/priere/corps.ts`) : aucune scène ne peut le faire descendre.
+- Aucun prophète, ange ou compagnon représenté. Aucune plaisanterie pendant une position de la prière.
+
+## Les lettres : la Qâ'ida Nûrâniyya et Nour al-Bayân (choix du directeur)
+
+Ce qu'on en suit : les lettres seules d'abord, dites depuis leur point de sortie ; puis la lettre au début, au milieu, à la fin ; puis les voyelles, le
+tanwin, les allongements, le soukoun, la chadda ; **une seule difficulté nouvelle par leçon** ; syllabe par syllabe. Aucune page n'est recopiée : Nour al-Bayân
+est protégé. L'ordre des leçons reste celui du programme de l'académie.
+
+## Apprendre quand on débute : ce que disent les études, et ce qu'on en a fait
+
+| Étude | Ce qu'elle montre | Dans la leçon |
+| :--- | :--- | :--- |
+| Shmidman et Ehri, 2010 | Une lettre liée à une image se retient mieux | Une image par mot, et la lettre qui s'y accroche |
+| de Graaff et ses collègues, 2007 | L'image aide surtout si on la retire peu à peu | L'image s'efface, la lettre reste |
+| Longcamp et ses collègues, 2005 | Écrire à la main fait mieux reconnaître une lettre que la taper | L'élève écrit la lettre du doigt |
+| James et Engelhardt, 2012 | C'est l'écriture libre qui éveille le circuit de la lecture, plus que repasser sur un trait | Après le modèle, il écrit de mémoire, puis il compare |
+
+## Les vraies voix : d'où elles viennent, et le droit de s'en servir
+
+**IslamHouse.com**, foire aux questions (https://d1.islamhouse.com/html/faq.htm), lue le 22/12/2026 : le site ne publie le travail des autres que si leurs
+droits sont **entièrement ouverts** ; le visiteur peut utiliser les contenus et les publier par tous les moyens, **sans changer le contenu, à condition de citer
+la source**. Le détail de chaque extrait (page, fichier, début, fin) : `outils/supports-vivants/lecons/lecteur.json`.
+
+- On coupe entre deux paroles, on met à la même force, rien d'autre. Une sourate n'est jamais modifiée.
+- La source est citée sur la page, et le cheikh est nommé quand il récite.
+- **Un enseignant doit écouter chaque voix** avant qu'un élève l'entende.
+- Vérifié et écarté : Al-Housary « enseignant » sur QUL porte la mention « copyright, usage personnel » ; les sons d'EveryAyah n'affichent aucune condition
+  (seules les durées de ses versets ont servi de contrôle) ; les lettres de Wikimedia Commons sont libres mais saturées, et le « tha » n'y est pas net ; un
+  dossier « qaida-audio » de Hugging Face n'a ni auteur ni licence.

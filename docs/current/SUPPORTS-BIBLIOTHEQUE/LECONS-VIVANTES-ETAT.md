@@ -1,59 +1,69 @@
 # Les leçons vivantes : où on en est
 
-Tenu à jour par la session des supports. Dernière mise à jour : 22/12/2026.
+Tenu à jour par la session des supports. Dernière mise à jour : 22/12/2026, au soir. Tout s'essaie ici : https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi
 
 ## Ce qui n'est pas encore vrai
 
-- **Votre voix manque.** Aucune lettre arabe n'est dite dans la leçon. Sa place est prête et la leçon le dit à l'élève.
-- **Rien n'est dans l'application.** La leçon est sur une page privée, à essayer. Le raccord viendra après votre choix.
-- Essayée par la machine sur des écrans de téléphone et d'ordinateur (un élève-robot joue chaque leçon jusqu'au bout), **pas encore sur un vrai
-  téléphone**, ni avec un élève.
-
-## Ce qu'on a appris en la faisant
-
-- **« three » se dit « tri » dans une phrase française.** L'élève aurait appris le mauvais son. Le mot ne se dit plus que dans un compte en anglais, et
-  `voix/sons.py` refuse toute prise où le vrai son manque.
-- Un élève touche deux fois au même endroit pour poser deux points : le deuxième toucher en pose un autre, il n'enlève pas le premier.
-- On peut passer une phrase en touchant la bulle : chaque étape doit marcher même si l'on passe tout.
-
-## Ce que le directeur a demandé d'abord (22/12/2026, en direct)
-
-La stratégie avant tout : comment le support passe de la classe à la maison, comment il sait où la classe s'est arrêtée, quel ton, quel moment, quel
-document, et comment les vrais sons s'ajoutent. Réponse, à jouer avec le doigt : https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi ; pour les agents : `DU-COURS-A-LA-MAISON.md`. Il a aussi un
-**document référentiel** à donner, et d'autres fichiers : ne pas conclure sur l'ordre et les mots des leçons avant de les avoir lus.
+- **Rien n'est dans l'application.** Tout est sur une page privée, à essayer. Le raccord attend l'accord du directeur.
+- **Aucun vrai élève n'a appris avec**, et aucun vrai téléphone ne l'a encore jouée devant nous. Un élève-robot la joue jusqu'au bout.
+- **Les vraies voix trouvées n'ont pas été écoutées par un enseignant.** Elles ont été contrôlées par ordinateur, son par son.
+- **Les lettres viennent d'une vieille vidéo**, au son moyen : le lecteur de l'académie doit les redire. Six mots (porte, maison, dattes, pommes, neige,
+  habit) et la sourate 86 n'ont encore aucune voix.
+- **Une seule leçon de lettres** (la leçon 2 : ب ت ث). Les treize autres se feront avec le même moteur.
+- **La fin de la prière** (tachahhoud, paroles longues) viendra après : on débute avec une parole par position.
+- **L'application n'écoute pas l'élève.** Elle ne juge jamais une prononciation : c'est l'enseignant.
 
 ## Ce qui existe
 
-**Leçon 2 de l'étape 1 : ب ت ث**, en trois versions, plus la planche de l'enseignant et la démonstration « du cours à la maison » (même page).
+| Support | Ce que l'élève fait | Tons |
+| :--- | :--- | :--- |
+| Les lettres ب ت ث | Il pose les points, pousse la langue, corrige, trie, relie des mots à leur image, écrit (puis de mémoire), cherche la lettre dans le Coran | Enfant, adolescent, adulte |
+| Les ablutions | Il passe l'eau du doigt, partout ; ce qui reste sec se voit (coude, talon, côté du visage) ; il dit les paroles, puis remet les gestes en ordre | Les trois |
+| La prière | Il accompagne le corps d'une position à l'autre, trouve les sept appuis, dit une parole par position, récite Al-Fatiha avec un vrai cheikh | Les trois |
+| Le Coran aux grands mots | Al-Fatiha et la partie 'Amma, trois ou quatre lignes par page, en très grand. Il écoute, il répète, il lit du doigt, il récite de mémoire | Enfant, adolescent |
 
-| | Enfant | Adolescent | Adulte |
-| :--- | :--- | :--- | :--- |
-| L'histoire | Trois bateaux. Bilal éternue, les points s'envolent | Cinq secondes pour retenir, puis de mémoire | Droit au but : ce qui ne change pas, ce qui change |
-| Celui qui se trompe | Bilal pose les points au mauvais endroit | Bilal a « zéro faute » sur six lettres (il en a deux) | Bilal a préparé six lettres « un peu vite » |
-| L'entraînement | Ranger les bateaux au port, le soir | Dix lettres contre Bilal | Neuf lettres, à son rythme |
-| Dans le Coran | Trois lettres à trouver dans un mot | La Fatiha : quelle lettre n'y est jamais ? | La même enquête, reliée à sa prière |
+Chaque support a **deux visages et les mêmes étapes** : la planche que l'enseignant montre en classe (sans un son), et la leçon que l'élève refait chez
+lui. La page joue les deux rôles : le cours, la fin du cours, le devoir, le cours manqué, le travail qui revient, le cours suivant. Stratégie :
+`DU-COURS-A-LA-MAISON.md` (**gardée par le directeur le 22/12**).
 
-Commun aux trois : pousser la langue du doigt pour voir d'où sort la lettre ; écrire la lettre du doigt ; le même mot du Coran (14:27) ; la dernière
-phrase qui donne envie de la leçon suivante (« une lettre qui a avalé son point »).
+**La voix et le geste se croisent.** L'élève peut agir pendant qu'ils parlent : la voix en cours finit son mot, l'autre répond aussitôt, puis la leçon
+reprend. Une main montre le geste quand il attend. Des portes à allumer disent ce qu'il doit savoir faire à la fin.
 
-## Ce que le directeur choisit
+**Pendant une récitation ou une parole religieuse, personne ne plaisante** : les visages deviennent calmes, les yeux vont sur la page.
 
-Sur la page : la stratégie, puis chaque ton, « Je garde » ou « À revoir ». Réponses : aucune au 22/12/2026.
+## Les vraies voix
 
-## Les vrais sons à enregistrer
+| Quoi | Qui | Où |
+| :--- | :--- | :--- |
+| Al-Fatiha et la partie 'Amma | Le cheikh Muhammad Siddîq al-Minshâwî ; des enfants répètent après lui | IslamHouse.com |
+| Les paroles des ablutions et de la prière | Hamad ad-Durayhim, lecture de Hisn al-Muslim | IslamHouse.com |
+| « Allahou akbar » et le salut | Le livret du cheikh Ibn Baz sur la prière, lu à voix haute | IslamHouse.com |
+| ب ت ث | Un maître de la Qâ'ida Nûrâniyya, leçon filmée | IslamHouse.com |
 
-Un lecteur humain (le directeur, un enseignant qu'il choisit, ou un récitateur dont on a l'autorisation), un téléphone, une pièce calme. Chaque son deux
-fois, lentement, dans cet ordre :
+- **Le droit de s'en servir** est écrit par le site lui-même : `REFERENCES-LECONS-VIVANTES.md`. La source doit toujours être citée.
+- **Chaque mot du Coran s'allume quand le cheikh le dit** (calé par `voix/caler_coran.py`, contrôlé par une seconde méthode qui ne connaît pas la
+  première). Un mot touché se réentend seul.
+- **Le lecteur de l'académie garde la priorité** : dès qu'il enregistre un son au studio de la page, sa voix prend la place de l'autre, partout.
+- Écartées : les lettres de Wikimedia Commons (libres, mais saturées, et le « tha » n'y est pas net) ; le fichier « sourate 86 » d'IslamHouse (c'est la
+  sourate 85).
 
-1. **Les 28 lettres, seules** : environ trois minutes. Elles servent aux 14 premières leçons, celle-ci comprise.
-2. Plus tard, avec l'étape 2 : chaque lettre avec fatha, kasra, damma.
-3. Pour cette leçon seulement : le premier mot du verset 27 de sourate Ibrâhîm.
+## Ce que le directeur a choisi
 
-## La suite, après son choix
+| Date | Sur quoi | Réponse |
+| :--- | :--- | :--- |
+| 22/12 | La stratégie « du cours à la maison » | **Garder** : « il faut juste pousser à fond cette gamification », une main qui montre, des retours immédiats, des objectifs clairs |
+| 22/12 | Les lettres : enfant, adolescent, adulte | **Garder** : ajouter les sons du lecteur partout, de meilleurs dessins de la bouche, des images liées aux lettres et aux mots |
+| 22/12 | Les vêtements des hommes, la prière, les mouvements | **Corrigé** : rien ne descend jusqu'à la cheville ; la prière selon Ahl as-Sunna ; postures justes et mouvements continus |
+| | La version 2 (les quatre supports, les vraies voix) | À lire sur la page |
 
-1. **Leçon 3 : ج et ح**, l'histoire annoncée à la fin de celle-ci.
-2. **Dans l'application** : la leçon servie comme les livres de la Bibliothèque, ouverte par l'élève chez lui, et montrée en classe par l'état
-   partagé qui existe déjà (l'enseignant choisit le moment, chacun a la leçon sur son écran), jamais par le flux vidéo.
-3. Brancher « acquis » et « à renforcer » sur le suivi de l'élève, sans jamais montrer de note.
+Ses paroles entières : `ORDRE-SUPPORTS-VIVANTS-2026-12-22.md`.
 
-Comment on fabrique une leçon : `outils/supports-vivants/LISEZ-MOI.md`.
+## La suite, après son avis
+
+1. Un enseignant écoute les vraies voix et dit lesquelles passent.
+2. Le raccord dans l'application, dans l'ordre de `DU-COURS-A-LA-MAISON.md` : la planche en classe et l'arrêt par étape d'abord.
+3. Les autres leçons de lettres, dans l'ordre du programme ; la leçon 3 est annoncée à la fin de celle-ci (« une lettre qui a avalé son point »).
+4. Les chansons pour enfants et adolescents, demandées pour plus tard. **À trancher avant** : la règle écrite dit « ni musique, ni chant, ni cloche » ; voix
+   seule, sans instrument, serait le premier pas. Les ablutions ont déjà une comptine parlée.
+
+Comment on fabrique un support : `outils/supports-vivants/LISEZ-MOI.md`.

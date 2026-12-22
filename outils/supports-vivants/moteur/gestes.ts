@@ -1,6 +1,6 @@
 /** Les autres gestes de l'élève : toucher une carte, trier, suivre une lettre du doigt, retrouver une lettre dans un mot du Coran. */
-import { borne, C, chaque, el, Etape, hasard, melange, promesse, Pt, Ressort, svg } from "./base";
-import { arabe, Corps, EM, Lettre, LETTRES, losange, Monde, Nom } from "./scene";
+import { C, chaque, el, Etape, promesse, Pt, Ressort, svg } from "./base";
+import { arabe, Corps, losange, Monde, Nom } from "./scene";
 import { bruit, eau } from "./voix";
 
 const arche = (l: number, h: number) => `M${-l / 2} ${h / 2} V ${-h / 2 + l / 2} A ${l / 2} ${l / 2} 0 0 1 ${l / 2} ${-h / 2 + l / 2} V ${h / 2} Z`;
@@ -77,4 +77,4 @@ export const tableau = (m: Monde, connues: string[], neuves: string[]) => ALPHAB
   const g = new Corps(m, `<path d="${arche(112, 148)}" fill="${oui ? t.carte : t.filet}" ${m.ton === "adulte" && oui ? `stroke="${C.violet}" stroke-width="4"` : ""}/>${arabe(l, 86, 0, "عغجحخ".includes(l) ? 14 : 30, oui ? t.surCarte : t.doux, oui ? "" : 'opacity=".55"')}`, { x, y: y + 60, k: 0.5, o: 0 });
   setTimeout(() => { g.vers({ y, k: 1, o: 1 }); if (neuf) setTimeout(() => { g.bondit(1.3); m.rond({ x, y }, t.accent, 40, 130); bruit("bulle-2"); }, 900 + i * 160); }, i * 26); return g;
 });
-export { arche, borne, eau, EM, hasard, Lettre, LETTRES, melange };
+export { arche };
