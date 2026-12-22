@@ -22153,7 +22153,7 @@ class _Traductions$admin$candidatures$detail$ar extends Traductions$admin$candid
 	@override String get titreAbsente => 'طلب الترشح هذا غير موجود، أو لم يعد موجودًا.';
 	@override String get titreLecture => 'تعذّرت قراءة طلب الترشح.';
 	@override String get revenirALaFile => 'عودوا إلى قائمة طلبات الترشح.';
-	@override String controleLigne({required Object nom, required Object cause}) => '⁨${nom}⁩ (⁨${cause}⁩)';
+	@override String controleLigne({required Object nom, required Object cause}) => '⁨${nom}⁩ (⁨⁨${cause}⁩⁩)';
 	@override String get separateurControles => '، ';
 	@override String groupeJours({required Object jours, required Object heures}) => '⁨${jours}⁩: ⁨${heures}⁩';
 	@override late final _Traductions$admin$candidatures$detail$etatsPiece$ar etatsPiece = _Traductions$admin$candidatures$detail$etatsPiece$ar._(_root);
@@ -26424,7 +26424,7 @@ class _Traductions$appareils$emetteur$ici$ar extends Traductions$appareils$emett
 	@override String get consequence => 'يُغلق حسابك على هذا الجهاز، ثم يختار الطالب رمزه الشخصي. للعودة إلى حسابك، المس «أنا وليّ الأمر».';
 	@override String get confirmer => 'الربط هنا';
 	@override String get enCours => 'جارٍ ربط هذا الجهاز';
-	@override String echec({required Object cause}) => 'لم يُربط هذا الجهاز وبقي حسابك مفتوحًا. ${cause}';
+	@override String echec({required Object cause}) => 'لم يُربط هذا الجهاز وبقي حسابك مفتوحًا. ⁨${cause}⁩';
 	@override String get sortieEchec => 'هذا الجهاز جاهز للطالب، لكن حسابك ما زال مفتوحًا عليه. المس «تسجيل الخروج» أسفل حسابك.';
 }
 
@@ -29383,8 +29383,8 @@ class _Traductions$candidatsFlux$importFormulaires$fichier$ar extends Traduction
 
 	// Translations
 	@override String get titre => 'ملف غير مقروء';
-	@override String illisibleLigne({required Object ligne, required Object cause}) => 'تعذّرت قراءة هذا الملف، السطر ⁨${ligne}⁩: ⁨${cause}⁩.';
-	@override String illisible({required Object cause}) => 'تعذّرت قراءة هذا الملف: ⁨${cause}⁩.';
+	@override String illisibleLigne({required Object ligne, required Object cause}) => 'تعذّرت قراءة هذا الملف، السطر ⁨${ligne}⁩: ⁨⁨${cause}⁩⁩.';
+	@override String illisible({required Object cause}) => 'تعذّرت قراءة هذا الملف: ⁨⁨${cause}⁩⁩.';
 	@override late final _Traductions$candidatsFlux$importFormulaires$fichier$cause$ar cause = _Traductions$candidatsFlux$importFormulaires$fichier$cause$ar._(_root);
 	@override String get quoiFaire => 'صدّروا الجدول من جديد بصيغة CSV من جداول بيانات Google ثم اختاروا الملف.';
 }
@@ -44210,7 +44210,7 @@ extension on TraductionsAr {
 			'admin.candidatures.detail.titreAbsente' => 'طلب الترشح هذا غير موجود، أو لم يعد موجودًا.',
 			'admin.candidatures.detail.titreLecture' => 'تعذّرت قراءة طلب الترشح.',
 			'admin.candidatures.detail.revenirALaFile' => 'عودوا إلى قائمة طلبات الترشح.',
-			'admin.candidatures.detail.controleLigne' => ({required Object nom, required Object cause}) => '⁨${nom}⁩ (⁨${cause}⁩)',
+			'admin.candidatures.detail.controleLigne' => ({required Object nom, required Object cause}) => '⁨${nom}⁩ (⁨⁨${cause}⁩⁩)',
 			'admin.candidatures.detail.separateurControles' => '، ',
 			'admin.candidatures.detail.groupeJours' => ({required Object jours, required Object heures}) => '⁨${jours}⁩: ⁨${heures}⁩',
 			'admin.candidatures.detail.etatsPiece.aDeposer' => 'بانتظار الإيداع',
@@ -50001,7 +50001,7 @@ extension on TraductionsAr {
 			'appareils.emetteur.ici.consequence' => 'يُغلق حسابك على هذا الجهاز، ثم يختار الطالب رمزه الشخصي. للعودة إلى حسابك، المس «أنا وليّ الأمر».',
 			'appareils.emetteur.ici.confirmer' => 'الربط هنا',
 			'appareils.emetteur.ici.enCours' => 'جارٍ ربط هذا الجهاز',
-			'appareils.emetteur.ici.echec' => ({required Object cause}) => 'لم يُربط هذا الجهاز وبقي حسابك مفتوحًا. ${cause}',
+			'appareils.emetteur.ici.echec' => ({required Object cause}) => 'لم يُربط هذا الجهاز وبقي حسابك مفتوحًا. ⁨${cause}⁩',
 			'appareils.emetteur.ici.sortieEchec' => 'هذا الجهاز جاهز للطالب، لكن حسابك ما زال مفتوحًا عليه. المس «تسجيل الخروج» أسفل حسابك.',
 			'appareils.emetteur.codeManuel' => 'الرمز للإدخال',
 			'appareils.emetteur.codeLu' => ({required Object code}) => 'الرمز للإدخال: ⁨${code}⁩',
@@ -53894,8 +53894,8 @@ extension on TraductionsAr {
 			'candidatsFlux.importFormulaires.depot.vide' => 'لا يحتوي هذا الملف على أي سطر للاستيراد.',
 			'candidatsFlux.importFormulaires.depot.videAide' => 'تحققوا من أنكم صدّرتم الورقة الصحيحة.',
 			'candidatsFlux.importFormulaires.fichier.titre' => 'ملف غير مقروء',
-			'candidatsFlux.importFormulaires.fichier.illisibleLigne' => ({required Object ligne, required Object cause}) => 'تعذّرت قراءة هذا الملف، السطر ⁨${ligne}⁩: ⁨${cause}⁩.',
-			'candidatsFlux.importFormulaires.fichier.illisible' => ({required Object cause}) => 'تعذّرت قراءة هذا الملف: ⁨${cause}⁩.',
+			'candidatsFlux.importFormulaires.fichier.illisibleLigne' => ({required Object ligne, required Object cause}) => 'تعذّرت قراءة هذا الملف، السطر ⁨${ligne}⁩: ⁨⁨${cause}⁩⁩.',
+			'candidatsFlux.importFormulaires.fichier.illisible' => ({required Object cause}) => 'تعذّرت قراءة هذا الملف: ⁨⁨${cause}⁩⁩.',
 			'candidatsFlux.importFormulaires.fichier.cause.guillemetNonFerme' => 'علامة تنصيص مفتوحة لم تُغلق',
 			'candidatsFlux.importFormulaires.fichier.cause.tropVolumineux' => 'الملف أكبر من 5 ميغابايت',
 			'candidatsFlux.importFormulaires.fichier.cause.malForme' => 'تنسيقه ليس تنسيق ملف CSV مُصدَّر',
