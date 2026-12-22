@@ -280,7 +280,7 @@ class _Rappels extends StatelessWidget {
                             x.$1,
                             maxLines: 1,
                             style: AppPaletteFiche.encreProfonde.applyTo(
-                              s.corps(19),
+                              s.corps(20),
                             ),
                           ),
                         ),
