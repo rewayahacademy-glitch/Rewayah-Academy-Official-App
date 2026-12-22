@@ -1,0 +1,239 @@
+# H29 (pilote, 19/12/2026) : scénarios SQL écrits par des lots passés mais jamais rejoués par la CI.
+# Rejoués un par un sur une base neuve (stub, toutes les migrations), puis à la suite des scénarios de ci.yml,
+# dans cet ordre : tous passent. La CI les rejoue en une seule étape (« Scénarios SQL rattrapés »).
+# Une ligne par fichier de supabase/tests/ ; une ligne qui commence par # est ignorée. « isole » devant le nom :
+# le scénario compte des lignes de toute la base ; il tourne seul, sur une copie neuve de la base prise juste après
+# les migrations (modèle « modele_rattrapes »), sinon il lirait ce que les autres scénarios ont laissé.
+# Rejeu, en CI comme sur un poste : supabase/tests/rejouer_rattrapes.sh.
+#
+# Restent hors de la CI, périmés par une décision plus récente (à réécrire, pas à supprimer) :
+#   scenarios_absence_periode.sql : sa séance de test chevauche une autre séance du même enseignant
+#     (contrainte sessions_no_teacher_overlap) ; fixture à dater autrement.
+#   scenarios_priere_serveur.sql : même chevauchement de séances (ligne 2353).
+#   scenarios_cl_s3.sql (E10) : la séance de test n'a aucun élève qui peut entrer ; depuis H18-BIS la désignation
+#     refuse d'abord « séance sans élève ». Ancienne fonction public.designer_remplacant, plus appelée par l'application
+#     (elle appelle designer_remplacant_admin).
+#   scenarios_contrats_remplacements.sql : empreinte figée de offres_remplacement(), changée par H23 à H27.
+#   scenarios_photo_candidature_figee.sql (d3), scenarios_photo_lecture_courante.sql (c1) : depuis la décision du
+#     directeur du 12/12 (page « Nos enseignants »), une famille connectée lit la photo publiée d'un enseignant de la
+#     page, et elle seule ; ces deux contrôles du 08/11 attendaient zéro fichier.
+scenarios_accueil_separe.sql
+scenarios_admission_fiches_auto.sql
+scenarios_admission_frise.sql
+scenarios_admissions_lien_suivi.sql
+scenarios_adresses_fautives.sql
+scenarios_adulte_standard.sql
+scenarios_age_genre_classe.sql
+scenarios_alertes_serveur.sql
+scenarios_apres_confirmee.sql
+scenarios_audit_famille.sql
+scenarios_audit_portail_candidat.sql
+scenarios_bannissement_date_finie.sql
+scenarios_be2a2_associe.sql
+scenarios_be2a_mission.sql
+scenarios_be2b_equipe_lectures.sql
+scenarios_be_s1.sql
+scenarios_bibliotheque_une.sql
+scenarios_c1_fenetre_salle.sql
+isole scenarios_c29_mission_engine.sql
+scenarios_c29_une_source.sql
+scenarios_c3_photos_octets_debit.sql
+scenarios_c4_guide_lectures.sql
+scenarios_cadre_langues.sql
+scenarios_cadre_publication.sql
+scenarios_cahier_c3_liste_par_seance.sql
+scenarios_calendrier_pauses.sql
+scenarios_calendrier_pauses_sans_programme.sql
+scenarios_camarades_prenoms.sql
+scenarios_cand_alertes_bloquees_retard.sql
+scenarios_cand_autres_competences.sql
+scenarios_cand_l1_socle.sql
+scenarios_cand_l2a1_moteur_salle_examen.sql
+scenarios_cand_l2a2_gestes_direction.sql
+scenarios_cand_l3_inscription_import.sql
+scenarios_cand_nom_latin.sql
+scenarios_candidats_flux.sql
+scenarios_candidature_langue_anglais.sql
+scenarios_capacite_decider_piece.sql
+scenarios_chiffres_academie.sql
+scenarios_cl_s1.sql
+scenarios_cl_s2.sql
+scenarios_cl_sans_prof.sql
+scenarios_com_compte_officiel.sql
+scenarios_com_lire_fil_page.sql
+scenarios_com_lister_fils_econome.sql
+scenarios_complement_en_cours.sql
+scenarios_complement_et_formats.sql
+scenarios_complement_salle_examen.sql
+scenarios_contact_compte_admin.sql
+scenarios_contact_direction_enseignant.sql
+scenarios_corriger_sourate.sql
+scenarios_deplacer_entretien.sql
+scenarios_depot_direct.sql
+scenarios_dispense_entretien.sql
+scenarios_dossier_direction.sql
+scenarios_edit_infos_perso.sql
+isole scenarios_enseignants_public_ensemble.sql
+scenarios_entretien_suit_le_dossier.sql
+scenarios_equipe_invitation.sql
+scenarios_equipe_inviter_existant.sql
+scenarios_equipe_une_entree.sql
+scenarios_etat_dossier_photo.sql
+scenarios_famille_manques_soi.sql
+scenarios_fermeture_15.sql
+scenarios_fiche_eleve_direction.sql
+scenarios_formule_vitesse_unique.sql
+scenarios_frise_heure_murale.sql
+scenarios_garde_compte_desactive.sql
+scenarios_ge_antifuite.sql
+scenarios_ge_comptes.sql
+scenarios_ge_contacter_famille.sql
+scenarios_ge_equipe.sql
+scenarios_ge_famille_gestes.sql
+scenarios_ge_noms_doubles.sql
+scenarios_ge_notes_internes.sql
+isole scenarios_ge_personnes.sql
+scenarios_ge_placement.sql
+isole scenarios_ge_socle.sql
+scenarios_gestes_du_serveur.sql
+scenarios_guide_avis.sql
+scenarios_guide_commentaires.sql
+scenarios_horaires_minutes.sql
+scenarios_horaires_minutes_classes.sql
+scenarios_horaires_minutes_fin.sql
+isole scenarios_horloge_correctifs.sql
+isole scenarios_horloge_lieu.sql
+scenarios_horloge_lieu_b.sql
+scenarios_horloge_lieu_c.sql
+scenarios_hygiene_agent_acces_expire.sql
+scenarios_hygiene_ecoute_archive_famille.sql
+scenarios_hygiene_purge_kyc.sql
+scenarios_hygiene_vitrine_offres.sql
+scenarios_image_candidat.sql
+scenarios_images_messagerie.sql
+isole scenarios_imm_back_1_registrations.sql
+scenarios_index_session_events.sql
+scenarios_inscription_brouillon_serveur.sql
+scenarios_inscription_mesure.sql
+scenarios_inscrire_candidat_code_normalise.sql
+scenarios_invitation_accueil.sql
+scenarios_invitation_foyer_code.sql
+scenarios_invitations_candidats_importes.sql
+scenarios_journal_sorties.sql
+scenarios_juz_nombre_exact.sql
+scenarios_lettre_candidats.sql
+scenarios_lot1a_seuil.sql
+isole scenarios_lot1b_moteur.sql
+scenarios_lot3_eleves.sql
+scenarios_lot3b_eleves.sql
+scenarios_lot5a_famille.sql
+isole scenarios_lp1_liste_enseignants.sql
+scenarios_ma_progression.sql
+scenarios_majeur.sql
+scenarios_manques_gestes.sql
+scenarios_mes_classes_details.sql
+scenarios_messagerie_temps_reel.sql
+scenarios_messages_candidat.sql
+scenarios_mesure_lecture.sql
+scenarios_mfa_admin.sql
+scenarios_micro_pause.sql
+isole scenarios_mix_s1.sql
+scenarios_moteurs_droits.sql
+scenarios_moteurs_parite.sql
+isole scenarios_moteurs_reference.sql
+scenarios_nom_propre.sql
+isole scenarios_noms_classes.sql
+isole scenarios_nos_enseignants.sql
+scenarios_nouveau_fils.sql
+scenarios_nouveau_liste.sql
+scenarios_nouveautes.sql
+isole scenarios_of_s1_entretiens.sql
+scenarios_of_s4a.sql
+scenarios_onboarding_praxis.sql
+scenarios_parcours_inscrits.sql
+scenarios_partage_generique_position_support.sql
+scenarios_pause_proposee.sql
+scenarios_pe_a4_comptes_egares.sql
+scenarios_pe_liste_candidatures.sql
+scenarios_perf_audit_verrou.sql
+scenarios_perf_s.sql
+scenarios_personnes_lectures.sql
+scenarios_personnes_perf.sql
+scenarios_photo_foyer.sql
+scenarios_piece_type.sql
+isole scenarios_plan_de_classe_a.sql
+scenarios_point_de_seance.sql
+scenarios_point_de_seance_paie.sql
+scenarios_etats_points_seance.sql
+scenarios_praxis_candidats.sql
+scenarios_praxis_dossier_complet.sql
+scenarios_praxis_purge_journal.sql
+scenarios_praxis_px5.sql
+scenarios_praxis_px6.sql
+scenarios_praxis_routine_pouls.sql
+scenarios_praxis_travail.sql
+scenarios_preference_theme.sql
+scenarios_priere_emboitement_salle.sql
+isole scenarios_priere_zero_saisie.sql
+scenarios_profil_titulaire_foyer.sql
+scenarios_programme_publie.sql
+scenarios_purge_cron.sql
+scenarios_px2_annuaire_agent.sql
+scenarios_px2_preparer.sql
+scenarios_px3_lectures_direction.sql
+scenarios_px4_mode_essai.sql
+scenarios_px_suivi.sql
+scenarios_ref_suivi.sql
+scenarios_refaire_entretien.sql
+isole scenarios_reglages_classes.sql
+scenarios_reglages_paie.sql
+scenarios_reglages_point_seance.sql
+scenarios_releve_qualite.sql
+scenarios_reprise_candidature.sql
+scenarios_rls_tables_private.sql
+scenarios_roster_remplacant.sql
+scenarios_rythme_lecture.sql
+scenarios_salle1_tout_ici.sql
+scenarios_salle2_entretien_avis.sql
+scenarios_salle2_langues_entretien.sql
+scenarios_salle_20_enseignant.sql
+scenarios_salle_second_appareil.sql
+scenarios_seance_numero.sql
+scenarios_sec1_praxis.sql
+scenarios_sec1_praxis_ar7.sql
+scenarios_sec_garde_4.sql
+scenarios_sec_garde_5_compte_desactive.sql
+scenarios_sec_garde_5_interrupteur_kyc.sql
+scenarios_sec_garde_5_invoker_droits.sql
+scenarios_secu_anon.sql
+scenarios_session_peers_matricule.sql
+isole scenarios_socle_programme.sql
+scenarios_sourates_validees.sql
+scenarios_suivi_eleve_pedagogique.sql
+scenarios_supprimer_comptes.sql
+scenarios_train_1311_lieu_priere.sql
+scenarios_vision_recrutement.sql
+scenarios_vitrine_apercu.sql
+scenarios_vitrine_choix.sql
+scenarios_vitrine_cloisonnement.sql
+scenarios_vitrine_non_regression.sql
+scenarios_vitrine_parite.sql
+scenarios_vitrine_regles.sql
+scenarios_vt_admin.sql
+scenarios_vt_demande_rang.sql
+scenarios_vt_stock.sql
+scenarios_vu_une_fois.sql
+scenarios_whatsapp_famille.sql
+scenarios_whatsapp_modeles.sql
+isole scenarios_x2_15_incidents.sql
+# H28 (19/12) : absence_fuseau et whatsapp_modeles_eleve ne lisent plus pg_timezone_names (300 ms par lecture).
+isole scenarios_fuseaux_connus.sql
+scenarios_visiteur_audit_vitrine.sql
+# LOT APPAREILS (22/12) : retirer un appareil d'enfant ferme sa session (migration 20261222043000). Non rejoué localement.
+scenarios_appareils_retirer_deconnecte.sql
+# LG-1 et LG-8 (22/12) : la personne prevenue d'un message ; les alertes d'une seance fermees avec elle.
+isole scenarios_message_recu.sql
+# Documents vérifiables : registre, sceau, carte de membre, vérification publique (migration 20261222300000).
+scenarios_documents_verifiables.sql
+# Cours individuel (22/12) : prix par cours, une place, paie, prix change au mois suivant.
+isole scenarios_cours_individuel.sql
