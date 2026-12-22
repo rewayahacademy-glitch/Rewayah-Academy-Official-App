@@ -9,6 +9,8 @@
 
 import 'dart:async';
 
+// Livre avec flutter_test, comme dans les autres essais.
+// ignore: depend_on_referenced_packages
 import 'package:fake_async/fake_async.dart';
 
 import 'package:flutter/material.dart' show DateTimeRange;

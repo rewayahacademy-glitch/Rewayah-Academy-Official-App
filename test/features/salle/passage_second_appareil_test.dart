@@ -16,15 +16,15 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/video/appareil_salle.dart';
 import 'package:rewayah_academy/core/video/garde_passage.dart';
 import 'package:rewayah_academy/core/video/libelle_appareil.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart'
     show moteurSalleProvider;
-import 'package:rewayah_academy/core/video/appareil_salle.dart';
 import 'package:rewayah_academy/core/video/second_appareil.dart';
-import 'package:rewayah_academy/features/inscription/questionnaire/memoire_appareil.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/memoire_appareil.dart';
 import 'package:rewayah_academy/features/salle/passage_second_appareil.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
