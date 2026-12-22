@@ -1,6 +1,6 @@
-// BE-DOSSIER-2 (16/11/2026) : captures du dossier corrige, 360 et 1366,
-// francais et arabe, en haut puis EN DEFILANT JUSQU'AU BOUT (la derniere
-// capture montre la fin de la page). Donnees fictives. Saute sans CAPTURE_DIR.
+// Captures du dossier corrige, 360 et 1366, francais et arabe, en haut puis EN
+// DEFILANT JUSQU'AU BOUT (la derniere capture montre la fin de la page).
+// Donnees fictives. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

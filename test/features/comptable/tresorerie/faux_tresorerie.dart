@@ -1,5 +1,5 @@
-// Les doubles des tests de la Tresorerie (CPT-TRES-1, 2) : un port de
-// tresorerie et un port de politique reglables, et l'hote de la page.
+// Les doubles des tests de la Tresorerie : un port de tresorerie et un port de
+// politique reglables, et l'hote de la page.
 
 import 'dart:async';
 

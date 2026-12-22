@@ -1,18 +1,16 @@
-// Captures R3 de PE-LISTE-CANDIDATURES (PE-C4, 20/11/2026) : la liste des
-// candidatures traitee par groupes. Donnees fictives uniquement, aucune
-// personne reelle.
+// Donnees fictives uniquement, aucune personne reelle.
 //
 // Scenes, a 390 et 1440 de large :
 // 1. le mode selection, la page retenue : « Selectionner les 260 resultats » ;
 // 2. les 260 resultats retenus (nombre exact du double du serveur) ; la barre
-//    dit que le geste porte sur les 200 premieres ;
+// dit que le geste porte sur les 200 premieres ;
 // 3. l'apercu du geste groupe « Admettre » : qui sera concerne, qui ne le sera
-//    pas, et pourquoi (controle d'admission faux, pause) ;
+// pas, et pourquoi (controle d'admission faux, pause) ;
 // 4. l'apercu du geste groupe « Ecrire » (sans compte, en pause) ;
 // 5. le tableau de bord : les visages des trois plus anciens d'une file de 120
-//    personnes (plus d'une page de 50).
+// personnes (plus d'une page de 50).
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -244,8 +242,8 @@ void main() {
           findsOneWidget,
         );
         debugPrint('PNG ${await capturer(tester, '2_tous_retenus_${g.$1}')}');
-        // La barre de la selection est dans le fil de la page, apres la liste
-        // (PageShell, SANS-BARRE-FIXE) : on y descend.
+        // La barre de la selection est dans le fil de la page, apres la liste :
+        // on y descend.
         await tester.ensureVisible(find.byKey(CandidaturesPage.cleBarreLot));
         await stabiliser(tester);
         expect(

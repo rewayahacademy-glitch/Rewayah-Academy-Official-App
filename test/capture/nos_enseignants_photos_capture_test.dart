@@ -1,7 +1,7 @@
-// NOS-ENSEIGNANTS-PHOTOS (12/12/2026) : captures avant / apres de la liste,
-// 390x844 et 1280x800, avec des donnees de demonstration seulement : des noms
-// de fiction et des portraits GENERES (pastilles de couleur, tete et epaules),
-// servis par un petit serveur local. Aucune vraie personne, aucune vraie photo.
+// Captures avant / apres de la liste, 390x844 et 1280x800, avec des donnees de
+// demonstration seulement : des noms de fiction et des portraits GENERES
+// (pastilles de couleur, tete et epaules), servis par un petit serveur local.
+// Aucune vraie personne, aucune vraie photo.
 //
 // « Avant » : `CAPTURE_AVANT=1` (le code de `origin/main`, la signature de la
 // photo refusee comme en production, donc les initiales). « Apres » : sans

@@ -1,26 +1,27 @@
-/// La question d'age du recrutement : « J'ai 18 ans ou plus. » (directeur,
-/// 16/11/2026, MAJEUR) : « S'il a plus de 18 ans, il peut continuer ; sinon, il
-/// ne peut pas continuer. Pour ceux qui sont deja avances et acceptes, il faut le
-/// leur ramener dans leur page, la ou ils sont ; ils vont devoir le cocher. »
+/// La question d'age du recrutement : « J'ai 18 ans ou plus. » : « S'il a plus
+/// de 18 ans, il peut continuer ; sinon, il ne peut pas continuer. Pour ceux
+/// qui sont deja avances et acceptes, il faut le leur ramener dans leur page,
+/// la ou ils sont ; ils vont devoir le cocher. »
 ///
-/// Deux usages, une seule logique (`attesterMajorite` du port, rien ne se calcule
-/// ici) :
+/// Deux usages, une seule logique (`attesterMajorite` du port, rien ne se
+/// calcule ici) :
 ///
 /// * [PorteMajorite] : en salle 1, avant les questions. Sans la case cochee, le
-///   bouton « Continuer » n'est pas rendu et une phrase dit pourquoi (K-56). Le
-///   lien « J'ai moins de 18 ans » demande confirmation (l'effet se dit avant :
-///   candidature en pause, rien n'est supprime), puis une phrase bienveillante dit
-///   que le recrutement est reserve aux personnes de 18 ans et plus.
-/// * [CarteMajorite] : en tete de la page de ceux qui sont deja avances (salle 2,
-///   salle 3, confirmes), la meme case, la ou ils sont. La cocher l'enregistre.
+/// bouton « Continuer » n'est pas rendu et une phrase dit pourquoi (K-56). Le
+/// lien « J'ai moins de 18 ans » demande confirmation (l'effet se dit avant :
+/// candidature en pause, rien n'est supprime), puis une phrase bienveillante
+/// dit que le recrutement est reserve aux personnes de 18 ans et plus.
+/// * [CarteMajorite] : en tete de la page de ceux qui sont deja avances (salle
+/// 2, salle 3, confirmes), la meme case, la ou ils sont. La cocher
+/// l'enregistre.
 ///
 /// Un serveur d'avant ce lot ne rend pas la question (`majorite.servie` faux) :
-/// rien ne se demande, jamais un candidat bloque par une question que le serveur
-/// ne pose pas.
+/// rien ne se demande, jamais un candidat bloque par une question que le
+/// serveur ne pose pas.
 ///
-/// Etats : chargement (le temps de l'envoi), contenu, echec (la reponse n'est pas
-/// confirmee, K-59 : quoi faire), declaration deja faite, hors ligne (l'envoi
-/// echoue en « non confirmee »).
+/// Etats : chargement (le temps de l'envoi), contenu, echec (la reponse n'est
+/// pas confirmee, K-59 : quoi faire), declaration deja faite, hors ligne
+/// (l'envoi echoue en « non confirmee »).
 library;
 
 import 'dart:async';
@@ -100,7 +101,7 @@ Future<String?> _declarer(
     surDejaFaite();
     return t.recrutement.majeur.dejaFaite;
   } on Object {
-    // D5 : ce qui a ete envoye est non confirme, jamais « echec » sec.
+    // Ce qui a ete envoye est non confirme, jamais « echec » sec.
     return t.recrutement.majeur.echec;
   }
 }

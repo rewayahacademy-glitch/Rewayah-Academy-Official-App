@@ -1,7 +1,7 @@
-// Les blocs de la candidature ouverte (`ADM-21`), dans l'ordre de la fiche :
-// la situation (etape, etat, pause, restriction), ce qui bloque, la prochaine
-// action, les reponses, les controles, ce que le serveur ne sert pas encore
-// (piece, entretien, affectation, courriels), le responsable, le contact et
+// Les blocs de la candidature ouverte, dans l'ordre de la fiche : la situation
+// (etape, etat, pause, restriction), ce qui bloque, la prochaine action, les
+// reponses, les controles, ce que le serveur ne sert pas encore (piece,
+// entretien, affectation, courriels), le responsable, le contact et
 // l'historique.
 //
 // Tout vient du serveur, rien n'est recalcule ici. Un bloc que le serveur ne
@@ -36,7 +36,6 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/carte_groupee.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
@@ -108,56 +107,6 @@ EtatAffiche? etatDuDossier(DetailCandidature detail) => detail.ligne.restreinte
       )
     : etatAffiche(detail.ligne);
 
-/// La situation de la candidature : l'etat en un mot et une icone, la salle,
-/// le versement, le pays, les dates, la provenance, la pause, la restriction.
-class CarteSituation extends StatelessWidget {
-  /// Cree la carte.
-  const CarteSituation({required this.detail, super.key});
-
-  /// Le dossier lu.
-  final DetailCandidature detail;
-
-  /// La cle de la carte.
-  static const Key cle = ValueKey<String>('candidature-situation');
-
-  @override
-  Widget build(BuildContext context) {
-    final LigneCandidature l = detail.ligne;
-    final r = t.admin.candidatures;
-    final EtatAffiche? etat = etatDuDossier(detail);
-    final String? salle = libelleSalle(l.etape);
-    return AppCard(
-      key: cle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (etat != null) ...<Widget>[
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: StatusPill(libelle: etat.libelle, ton: etat.ton),
-            ),
-            Ecart.vMd,
-          ],
-          if (salle != null)
-            LigneCleValeur(cle: r.colonnes.salle, valeur: salle),
-          LigneCleValeur(
-            cle: r.colonnes.versement,
-            valeur: libelleVersement(l.paiement),
-          ),
-          // SALLE2-GENRE (directeur, 14/11/2026) : en tete de la fiche.
-          if (libelleGenre(l.genre) case final String genre)
-            LigneCleValeur(cle: r.colonnes.genre, valeur: genre),
-          if (libellePays(l.paysResidence) case final String pays)
-            LigneCleValeur(cle: r.colonnes.pays, valeur: pays),
-          Ecart.vSm,
-          LignesDatesDossier(detail: detail),
-        ],
-      ),
-    );
-  }
-}
-
 /// Les lignes discretes de la situation : reception, activite, provenance,
 /// dates, message de pause ou de refus, marques. Au dossier en trois etages
 /// (BE-DOSSIER), elles vivent sous « Historique » ; l'ancienne carte les
@@ -199,7 +148,7 @@ class LignesDatesDossier extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// La photo du dossier (PHOTO-CANDIDATURE-FIGEE, 07/11/2026)
+// La photo du dossier
 // ---------------------------------------------------------------------------
 
 /// La photo envoyee avec la candidature, figee dans le dossier a l'envoi des
@@ -217,8 +166,8 @@ class BlocPhotoDossier extends ConsumerWidget {
   /// Le dossier lu.
   final DetailCandidature detail;
 
-  /// COMPLEMENT-ET-FORMATS : ouvre le complement « La photo » deja coche, ou
-  /// `null` quand le complement n'est pas permis maintenant.
+  /// Ouvre le complement « La photo » deja coche, ou `null` quand le complement
+  /// n'est pas permis maintenant.
   final VoidCallback? onDemanderNouvellePhoto;
 
   /// La cle de la phrase « Format non lisible ».
@@ -227,8 +176,8 @@ class BlocPhotoDossier extends ConsumerWidget {
   /// La cle du lien « Demander une nouvelle photo ».
   static const Key cleRedemander = ValueKey<String>('photo-redemander');
 
-  /// Vrai quand l'adresse de la photo designe un HEIC, que Chrome n'affiche
-  /// pas sur ordinateur (une photo deposee avant COMPLEMENT-ET-FORMATS).
+  /// Vrai quand l'adresse de la photo designe un HEIC, que Chrome n'affiche pas
+  /// sur ordinateur.
   static bool formatIllisible(String url) =>
       (Uri.tryParse(url)?.path.toLowerCase() ?? '').endsWith('.heic');
 
@@ -435,9 +384,9 @@ class BlocProchaineAction extends StatelessWidget {
     super.key,
   });
 
-  /// INVITATIONS-PERSONNELLES (07/11/2026) : des entrees de plus dans le menu
-  /// « Autres gestes », qui ne sont pas des gestes du moteur (« Copier le lien
-  /// d'inscription » d'une ligne de suivi sans adresse).
+  /// Des entrees de plus dans le menu « Autres gestes », qui ne sont pas des
+  /// gestes du moteur (« Copier le lien d'inscription » d'une ligne de suivi
+  /// sans adresse).
   final List<EntreeAction> autresActions;
 
   /// Le dossier lu.
@@ -476,8 +425,6 @@ class BlocProchaineAction extends StatelessWidget {
           GesteCandidature.refuser,
       ];
 
-  /// Les mots du directeur (14/11/2026) pour les issues d'une decision ;
-  /// les autres gestes gardent leur libelle.
   String _libelleDecision(GesteCandidature principal, GesteCandidature g) {
     final d = t.admin.candidatures.decision;
     return switch (g) {
@@ -552,10 +499,10 @@ class BlocProchaineAction extends StatelessWidget {
               else if (principal != null) ...<Widget>[
                 _Muet(libelleConsequence(principal)),
                 Ecart.vLg,
-                // SALLE2-FICHE (directeur, 14/11/2026) : la decision se prend
-                // d'un clic, ses issues visibles cote a cote (Accepter,
-                // Demander une precision, Refuser ; puis Accueillir ou Ne pas
-                // accueillir), jamais cachees dans un menu.
+                // SALLE2-FICHE : la decision se prend d'un clic, ses issues
+                // visibles cote a cote (Accepter, Demander une precision,
+                // Refuser ; puis Accueillir ou Ne pas accueillir), jamais
+                // cachees dans un menu.
                 Wrap(
                   alignment: WrapAlignment.end,
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -597,92 +544,6 @@ class BlocProchaineAction extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Reponses
 // ---------------------------------------------------------------------------
-
-/// Les reponses de la candidature, par theme, avec la version du questionnaire
-/// et la marque des reponses venues de l'ancien formulaire.
-class BlocReponses extends StatelessWidget {
-  /// Cree le bloc.
-  const BlocReponses({
-    required this.detail,
-    this.nomsOperateurs = const <String, String>{},
-    super.key,
-  });
-
-  /// Le dossier lu.
-  final DetailCandidature detail;
-
-  /// Le nom des operateurs de monnaie mobile du pays de versement.
-  final Map<String, String> nomsOperateurs;
-
-  /// La cle du bloc.
-  static const Key cle = ValueKey<String>('candidature-reponses');
-
-  @override
-  Widget build(BuildContext context) {
-    final r = t.admin.candidatures.detail;
-    final DocumentReponses? doc = detail.dernieresReponses;
-    final List<CarteReponses> cartes = doc == null
-        ? const <CarteReponses>[]
-        : cartesDeReponses(doc, nomsOperateurs: nomsOperateurs);
-    final TextTheme textes = Theme.of(context).textTheme;
-    return Column(
-      key: cle,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        _Titre(r.reponses),
-        Ecart.vMd,
-        if (doc == null || cartes.isEmpty)
-          AppCard(child: _Muet(r.aucuneReponse))
-        else
-          CarteGroupee(
-            sections: <Widget>[
-              _EnteteReponses(document: doc),
-              for (final CarteReponses c in cartes)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Semantics(
-                      header: true,
-                      child: TexteSansCoupure(
-                        c.titre,
-                        style: textes.titleMedium,
-                      ),
-                    ),
-                    Ecart.vSm,
-                    for (final LigneReponse ligne in c.lignes)
-                      _LigneReponse(ligne: ligne),
-                  ],
-                ),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
-class _EnteteReponses extends StatelessWidget {
-  const _EnteteReponses({required this.document});
-
-  final DocumentReponses document;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = t.admin.candidatures.detail;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        _Muet(r.reponsesVersion(version: document.questionnaireVersion)),
-        if (document.importe) ...<Widget>[
-          Ecart.vSm,
-          StatusPill(libelle: r.preRempli, ton: TonEtat.neutre),
-        ],
-      ],
-    );
-  }
-}
 
 class _LigneReponse extends StatelessWidget {
   const _LigneReponse({required this.ligne});
@@ -785,181 +646,9 @@ class BlocControles extends StatelessWidget {
 // Ce que le serveur ne sert pas encore
 // ---------------------------------------------------------------------------
 
-/// La piece et l'entretien, dans une seule carte (contenus lies) : chacun,
-/// quand le serveur ne le sert pas, le dit seul. L'affectation et les courriels
-/// ont chacun leur bloc, a leur place dans l'ordre de la fiche (`CONS` §10 :
-/// piece, entretien, responsable, affectation, contact, courriels, historique).
-class BlocPieceEntretien extends StatelessWidget {
-  /// Cree le bloc.
-  const BlocPieceEntretien({
-    required this.detail,
-    this.onOuvrirDossier,
-    this.entretien,
-    this.piece,
-    super.key,
-  });
-
-  /// Le dossier lu.
-  final DetailCandidature detail;
-
-  /// Mene a « Dossiers a valider » (`ADM-02`), ou `null`.
-  final VoidCallback? onOuvrirDossier;
-
-  /// SALLE2-FICHE : la piece ouverte et decidee sur place (`PieceSurPlace`),
-  /// ou `null` (l'etat lu dans le dossier, s'il existe).
-  final Widget? piece;
-
-  /// V2-a : la section Entretien branchee sur le serveur, ou `null` (le bloc
-  /// dit alors qu'elle attend son branchement).
-  final Widget? entretien;
-
-  /// La cle du bloc.
-  static const Key cle = ValueKey<String>('candidature-piece-entretien');
-
-  /// La cle du lien vers « Dossiers a valider ».
-  static const Key cleDossier = ValueKey<String>('candidature-dossier');
-
-  String? _etatPiece(EtatPiece? p) {
-    final e = t.admin.candidatures.detail.etatsPiece;
-    return switch (p) {
-      EtatPiece.aDeposer => e.aDeposer,
-      EtatPiece.deposee => e.deposee,
-      EtatPiece.aCorriger => e.aCorriger,
-      EtatPiece.validee => e.validee,
-      null => null,
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final r = t.admin.candidatures.detail;
-    final TextTheme textes = Theme.of(context).textTheme;
-    Widget section(String titre, Widget corps) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Semantics(
-          header: true,
-          child: TexteSansCoupure(titre, style: textes.titleMedium),
-        ),
-        Ecart.vXs,
-        corps,
-      ],
-    );
-    final String? etat = _etatPiece(detail.piece);
-    final Widget? surPlace = piece;
-    final Widget? entretienLu = entretien;
-    // SALLE2-FICHE (directeur, 14/11/2026) : rien de vide n'est affiche ;
-    // une section sans donnees n'est pas rendue.
-    final List<Widget> sections = <Widget>[
-      if (surPlace != null)
-        section(t.dossiers.revue.piece, surPlace)
-      else if (etat != null)
-        section(
-          t.dossiers.revue.piece,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              _Muet(etat),
-              if (onOuvrirDossier != null)
-                LienFleche(
-                  key: cleDossier,
-                  libelle: r.ouvrirDossier,
-                  alignerEnDebut: true,
-                  onPress: onOuvrirDossier,
-                ),
-            ],
-          ),
-        ),
-      if (entretienLu != null) section(r.entretien, entretienLu),
-    ];
-    if (sections.isEmpty) return const SizedBox.shrink(key: cle);
-    return CarteGroupee(key: cle, sections: sections);
-  }
-}
-
-/// L'affectation, lue dans les classes (« Affectee a {n} classes », « Pas encore
-/// affectee ») : le serveur ne la sert pas encore, le bloc le dit seul.
-class BlocAffectation extends StatelessWidget {
-  /// Cree le bloc.
-  const BlocAffectation({super.key});
-
-  /// La cle du bloc.
-  static const Key cle = ValueKey<String>('candidature-affectation');
-
-  @override
-  Widget build(BuildContext context) => Column(
-    key: cle,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      _Titre(t.admin.candidatures.detail.affectation),
-      Ecart.vMd,
-      const AppCard(child: _Branchement()),
-    ],
-  );
-}
-
-/// L'etat des courriels de la candidature : le serveur ne le sert pas encore,
-/// le bloc le dit seul.
-class BlocCourriels extends StatelessWidget {
-  /// Cree le bloc.
-  const BlocCourriels({super.key});
-
-  /// La cle du bloc.
-  static const Key cle = ValueKey<String>('candidature-courriels');
-
-  @override
-  Widget build(BuildContext context) => Column(
-    key: cle,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      _Titre(t.admin.candidatures.detail.courriels),
-      Ecart.vMd,
-      const AppCard(child: _Branchement()),
-    ],
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Responsable
 // ---------------------------------------------------------------------------
-
-/// Le responsable : un responsable est designe, ou aucun. Le serveur ne rend
-/// pas son nom dans le dossier.
-class BlocResponsable extends StatelessWidget {
-  /// Cree le bloc.
-  const BlocResponsable({required this.detail, super.key});
-
-  /// Le dossier lu.
-  final DetailCandidature detail;
-
-  /// La cle du bloc.
-  static const Key cle = ValueKey<String>('candidature-responsable');
-
-  @override
-  Widget build(BuildContext context) {
-    final r = t.admin.candidatures.detail;
-    return Column(
-      key: cle,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        _Titre(r.responsable),
-        Ecart.vMd,
-        AppCard(
-          child: _Muet(
-            detail.ligne.responsableId == null
-                ? r.aucunResponsable
-                : r.responsableDesigne,
-          ),
-        ),
-      ],
-    );
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Contact
@@ -1149,13 +838,10 @@ class _EtatFeuilleContact extends ConsumerState<FeuilleContact> {
   }
 }
 
-/// WHATSAPP-ENSEIGNANT puis WHATSAPP-LISTES (15/12/2026) : lit le numero du
-/// dossier [candidatureId] **au toucher** (`lire_contact_candidature`,
-/// journalise), puis ouvre la conversation par l'ouvreur unique. Le bouton de
-/// la tete du dossier et l'entree « Ecrire sur WhatsApp » des listes
-/// (Enseignants, Candidatures) passent par ici. Sans numero, sans indicatif,
-/// refus, hors portee, hors ligne, echec : une phrase vraie dans l'avis du
-/// haut, et rien ne s'ouvre.
+/// Le bouton de la tete du dossier et l'entree « Ecrire sur WhatsApp » des
+/// listes (Enseignants, Candidatures) passent par ici. Sans numero, sans
+/// indicatif, refus, hors portee, hors ligne, echec : une phrase vraie dans
+/// l'avis du haut, et rien ne s'ouvre.
 Future<void> ecrireSurWhatsappCandidat(
   WidgetRef ref,
   String candidatureId,
@@ -1194,14 +880,12 @@ Future<void> ecrireSurWhatsappCandidat(
   }
 }
 
-/// WHATSAPP-ENSEIGNANT (directeur, 14/12/2026 : « permettre a l'admin de
-/// contacter les enseignants via WhatsApp [...] ajoute seulement le bouton en
-/// haut et c'est tout ») : le bouton « WhatsApp » de la tete du dossier, a
-/// cote du titre. Rien n'est lu a l'ouverture : le numero est lu au toucher,
-/// par `lire_contact_candidature` (lecture inscrite au journal du serveur,
-/// comme « Voir le contact »), puis la conversation s'ouvre par l'ouvreur
-/// unique (`ouvreurWhatsappProvider`). Le numero n'est garde nulle part.
-/// Une phrase vraie en haut de l'ecran quand rien ne peut s'ouvrir.
+/// Le bouton « WhatsApp » de la tete du dossier, a cote du titre. Rien n'est lu
+/// a l'ouverture : le numero est lu au toucher, par `lire_contact_candidature`
+/// (lecture inscrite au journal du serveur, comme « Voir le contact »), puis la
+/// conversation s'ouvre par l'ouvreur unique (`ouvreurWhatsappProvider`). Le
+/// numero n'est garde nulle part. Une phrase vraie en haut de l'ecran quand
+/// rien ne peut s'ouvrir.
 class BoutonWhatsappDossier extends ConsumerStatefulWidget {
   /// Cree le bouton du dossier [candidatureId].
   const BoutonWhatsappDossier({required this.candidatureId, super.key});

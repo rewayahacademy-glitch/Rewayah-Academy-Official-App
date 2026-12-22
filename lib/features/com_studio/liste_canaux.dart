@@ -1,21 +1,17 @@
-// La liste des canaux du Studio (`StudioChannelList`, spec section 9.1,
-// section 19 « canaux, sections, non lus » ; COM-M03, COM-W03, colonne
-// « Canaux »).
+// La liste des canaux du Studio.
 //
 // Les canaux sont ranges par section, dans l'ordre de la taxonomie (spec
-// section 9.1). Une section sans canal autorise n'est pas rendue, et un
-// canal absent n'est jamais rendu : ni ligne, ni cadenas (R-COM-08). Chaque
-// section est UNE surface a filets (`GroupeReglages`), jamais une carte par
-// canal (K-55) ; deux sections sont detachees par l'ecart de section du
-// contrat A : 24 sur telephone, 32 a partir de 600 (UX_REVIEW_COM-STU-1
-// point 6, COM-R-4 8.3-3).
+// section 9.1). Une section sans canal autorise n'est pas rendue, et un canal
+// absent n'est jamais rendu : ni ligne, ni cadenas. Chaque section est UNE
+// surface a filets (`GroupeReglages`), jamais une carte par canal (K-55) ; deux
+// sections sont detachees par l'ecart de section du contrat A : 24 sur
+// telephone, 32 a partir de 600.
 //
 // Une ligne dit le nom du canal, son statut s'il est restreint ou prive (en
-// toutes lettres, `MarqueVisibiliteCanal`) et ce qui attend (badge
-// d'attention, en mots et en icone, jamais la couleur seule). Ce que la
-// maquette ajoute et que la spec n'a pas (crayon « nouveau canal »,
-// « Nouvel espace », favoris, presence) n'est pas repris (UX_REVIEW L0,
-// ecart 14).
+// toutes lettres, `MarqueVisibiliteCanal`) et ce qui attend (badge d'attention,
+// en mots et en icone, jamais la couleur seule). Ce que la maquette ajoute et
+// que la spec n'a pas (crayon « nouveau canal », « Nouvel espace », favoris,
+// presence) n'est pas repris (UX_REVIEW L0, ecart 14).
 
 import 'package:flutter/material.dart';
 
@@ -44,7 +40,7 @@ String libelleSection(SectionStudio section) {
 
 /// Les canaux rendus, ranges par section dans l'ordre de la taxonomie ; a
 /// l'interieur d'une section, l'ordre donne par le serveur est garde. Une
-/// section vide n'apparait pas ; un canal absent non plus (R-COM-08).
+/// section vide n'apparait pas ; un canal absent non plus.
 List<(SectionStudio, List<ResumeCanal>)> canauxParSection(
   List<ResumeCanal> canaux,
 ) {

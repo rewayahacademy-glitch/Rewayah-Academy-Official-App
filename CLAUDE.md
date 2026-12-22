@@ -140,6 +140,9 @@ passée nommément, et une règle archivée qui contredit `docs/current/` est ca
 - **Pousser sur `main` déploie réellement en production** (`.github/workflows/flutter-deploy.yml`,
   secrets Actions présents depuis le 24/09/2026, bilan C0 §1). Toute fusion dans `main` est une
   mise en production. Travailler sur une branche, ne fusionner qu'un lot prouvé.
+- **Les minutes GitHub sont comptées (22/12/2026) : un contrôle entier coûte environ 250 minutes sur les 3 000 du mois.**
+  Une PR s'ouvre en **brouillon** : rien ne se rejoue. Les tests touchés se passent d'abord sur le poste ; la PR devient
+  « prête » une seule fois, à la fin. Pour la base seule : `gh workflow run ci.yml -f portee=base` (20 minutes).
 - **Pour voir une branche « en live », ouvrir une pull request vers `main`** : le même workflow
   déploie un aperçu Vercel (URL unique, `staging`) et l'écrit en commentaire de la PR. Jamais de
   `vercel deploy --prod` à la main depuis un poste.
@@ -157,6 +160,7 @@ passée nommément, et une règle archivée qui contredit `docs/current/` est ca
 
 ```
 dart run slang
+dart run tool/generer_textes_par_code.dart
 dart run build_runner build --delete-conflicting-outputs
 dart analyze --fatal-infos
 flutter test
@@ -167,6 +171,10 @@ dart run tool/trier_libelles_sources.dart --verifier
 ```
 
 `tool/libelles_sources.json` est trié par clé (#833) : après un ajout, `dart run tool/trier_libelles_sources.dart` ; en cas de conflit de fusion sur ce fichier, prendre la version de `main` puis `dart run tool/trier_libelles_sources.dart --union <version de la PR>`.
+
+Premier chargement (22/12/2026, `docs/current/PREMIER-CHARGEMENT-2026-12-22.md`) : une page secondaire s'importe avec
+`deferred as` et `PageDifferee` ; `flat_map` reste faux dans `slang.yaml` ; un texte lu par un code du serveur passe par
+`texteParCode`. `test/tool/premier_chargement_test.dart` nomme le lien fautif.
 
 `verifier_branchement` (décision du 01/11/2026, `docs/current/DECISION-BRANCHEMENT-2026-11-01.md`) :
 aucun fichier de `lib/` sans chemin depuis `lib/main.dart`, hors `tool/branchement_tolere.txt`, qui

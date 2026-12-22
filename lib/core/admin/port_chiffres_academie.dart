@@ -1,5 +1,5 @@
-/// CHIFFRES-ACADEMIE (directeur, 20/11/2026) : les chiffres de l'academie,
-/// rendus en UN appel par `chiffres_academie()` (migration 20261130969500).
+/// Les chiffres de l'academie, rendus en UN appel par `chiffres_academie()`
+/// (migration 20261130969500).
 ///
 /// Des nombres seulement : jamais un nom, une adresse ni un identifiant. Le
 /// serveur compte tout ; l'ecran ne calcule que des parts (un nombre sur un

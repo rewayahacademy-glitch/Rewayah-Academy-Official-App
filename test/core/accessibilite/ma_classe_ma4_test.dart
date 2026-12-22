@@ -1,9 +1,9 @@
-// MA-4 : Ma classe avant la seance, en Mode Accessibilite. On ouvre la VRAIE
-// route de demonstration /demo/accessibilite, qui arrive sur Ma classe dans
-// la vraie coquille : titre « Ma classe » (plus « Mes classes »), identite en
-// pile (photo au-dessus, nom en dessous), une seule ligne d'etat avant
-// l'ouverture (aucun « Rejoindre »), tutoiement selon l'age ; puis on tape
-// l'action de la page (« Mon suivi ») : le Suivi reste atteignable.
+// Ma classe avant la seance, en Mode Accessibilite. On ouvre la VRAIE route de
+// demonstration /demo/accessibilite, qui arrive sur Ma classe dans la vraie
+// coquille : titre « Ma classe » (plus « Mes classes »), identite en pile
+// (photo au-dessus, nom en dessous), une seule ligne d'etat avant l'ouverture
+// (aucun « Rejoindre »), tutoiement selon l'age ; puis on tape l'action de la
+// page (« Mon suivi ») : le Suivi reste atteignable.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -85,8 +85,8 @@ void _attendrePile(WidgetTester tester) {
   );
 }
 
-/// MA-DEC-1 (decision A5 = a du 27/09) : l'eleve voit sa progression, pas
-/// le nombre de places (« 3 eleves sur 6 places »).
+/// L'eleve voit sa progression, pas le nombre de places (« 3 eleves sur 6
+/// places »).
 void _attendreProgressionSansPlaces() {
   expect(find.textContaining('places'), findsNothing);
   expect(find.textContaining('Progression'), findsWidgets);
@@ -171,15 +171,15 @@ void main() {
         ),
       ),
     );
-    // AVATAR-1 : la photo est a cote du nom de l'enseignant (couple partage
-    // `AvatarNom`), qui est centre verticalement sur le cercle ; le titre de la
-    // Classe, le cours et le niveau sont au-dessus.
+    // La photo est a cote du nom de l'enseignant (couple partage `AvatarNom`),
+    // qui est centre verticalement sur le cercle ; le titre de la Classe, le
+    // cours et le niveau sont au-dessus.
     final Finder photo = find.byType(PhotoEnseignant);
     final Finder couple = find.byType(AvatarNom);
     expect(couple, findsOneWidget);
-    // PHOTOS-A : le cercle lit la source unique ; tant qu'elle n'a pas
-    // repondu, il porte les initiales (un Text) : le nom se cherche par son
-    // texte, pas comme premier Text du couple.
+    // Le cercle lit la source unique ; tant qu'elle n'a pas repondu, il porte
+    // les initiales (un Text) : le nom se cherche par son texte, pas comme
+    // premier Text du couple.
     final Finder nomEnseignant = find.descendant(
       of: couple,
       matching: find.text(
@@ -194,9 +194,8 @@ void main() {
       tester.getTopRight(photo).dx,
       lessThan(tester.getTopLeft(nomEnseignant).dx),
     );
-    // ENS-PAYS-1 : le pays declare se lit sous le nom ; c'est le bloc de
-    // texte (nom et pays) qui est centre sur le cercle, comme le nom et sa
-    // ligne de role.
+    // Le pays declare se lit sous le nom ; c'est le bloc de texte (nom et pays)
+    // qui est centre sur le cercle, comme le nom et sa ligne de role.
     final Finder pays = find.byKey(PaysEnseignant.ligneKey);
     final Rect bloc = pays.evaluate().isEmpty
         ? tester.getRect(nomEnseignant)

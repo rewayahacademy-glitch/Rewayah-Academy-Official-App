@@ -1,7 +1,7 @@
-// CPT-SUPPR-EXPORT : l'ecran « Mes donnees » du Compte. Les cinq etats
-// (chargement, contenu, vide, erreur, hors ligne), le telechargement de la
-// copie, la demande de suppression avec sa confirmation, l'annulation, et la
-// rubrique qui n'existe que si le port repond.
+// L'ecran « Mes donnees » du Compte. Les cinq etats (chargement, contenu, vide,
+// erreur, hors ligne), le telechargement de la copie, la demande de suppression
+// avec sa confirmation, l'annulation, et la rubrique qui n'existe que si le
+// port repond.
 
 import 'dart:async';
 
@@ -487,8 +487,8 @@ void main() {
       expect(find.byKey(RubriqueMesDonnees.ligneKey), findsNothing);
     });
 
-    // R10 (essai du 24/10/2026) : onze appels refuses en quarante secondes
-    // a chaque ouverture du Compte de la direction.
+    // Onze appels refuses en quarante secondes a chaque ouverture du Compte de
+    // la direction.
     testWidgets('un refus du serveur n est demande qu une fois', (
       WidgetTester tester,
     ) async {

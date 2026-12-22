@@ -1,7 +1,7 @@
-// VT-PAIEMENT (11/12/2026) : le premier mois d'une demande de creneau, dans la
-// carte de la demande. Tous les etats : chargement, contenu (a payer, en
-// reserve, a rembourser), vide, erreur, hors ligne ; « Payer le premier mois »
-// ouvre la recharge existante avec l'eleve coche. Noms fictifs.
+// VT-PAIEMENT : le premier mois d'une demande de creneau, dans la carte de la
+// demande. Tous les etats : chargement, contenu (a payer, en reserve, a
+// rembourser), vide, erreur, hors ligne ; « Payer le premier mois » ouvre la
+// recharge existante avec l'eleve coche. Noms fictifs.
 
 import 'dart:async';
 

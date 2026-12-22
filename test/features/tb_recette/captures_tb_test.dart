@@ -166,14 +166,14 @@ import '../../support/demo/demo_salle_page.dart';
 import '../../support/demo/salle_observateur_demo.dart';
 import '../../support/demo/seance_demo.dart';
 
-/// L'outil d'ecriture arme (TB-7b le donnera par « Ecrire »).
+/// L'outil d'ecriture arme.
 class _ControleurArme extends ControleurOutils {
   @override
   EtatOutils build() => const EtatOutils(outilActif: OutilDock.stylet);
 }
 
-/// L'entree « Commandes » : le declencheur, ou, pendant l'ecriture, le
-/// dernier bouton de la palette courte qui a pris sa place (TB-7b).
+/// L'entree « Commandes » : le declencheur, ou, pendant l'ecriture, le dernier
+/// bouton de la palette courte qui a pris sa place.
 final Finder _entreeCommandes = find.byWidgetPredicate(
   (Widget w) =>
       w.key == DeclencheurCommandes.cle || w.key == BarreStylet.cleCommandes,
@@ -205,7 +205,7 @@ const List<_Cadrage> _cadragesTb = <_Cadrage>[
   ('320_x2_clair', Size(320, 700), 2, EdgeInsets.zero, 2, ThemeMode.light),
 ];
 
-/// TB-12 : les cadrages sombres a texte x2 hors de la liste de « fait ».
+/// Les cadrages sombres a texte x2 hors de la liste de « fait ».
 const List<_Cadrage> _cadragesPlus = <_Cadrage>[
   ('390_x2_sombre', Size(390, 844), 3, _zoneTelephone, 2, ThemeMode.dark),
   ('320_x2_sombre', Size(320, 700), 2, EdgeInsets.zero, 2, ThemeMode.dark),
@@ -220,8 +220,8 @@ List<_Cadrage> _parNoms(List<String> noms) => <_Cadrage>[
     ].firstWhere((_Cadrage c) => c.$1 == n),
 ];
 
-/// TB-12 : un groupe dont les tests tournent en arabe (RTL), la locale
-/// rendue au francais apres chacun.
+/// Un groupe dont les tests tournent en arabe (RTL), la locale rendue au
+/// francais apres chacun.
 void _groupeArabe(String nom, void Function() corps) => group(nom, () {
   setUp(() => LocaleSettings.setLocale(AppLocale.ar));
   tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
@@ -256,7 +256,7 @@ double _opaciteBarre(WidgetTester tester) => tester
 
 void main() {
   test('le delai de masquage est celui de CommandesMasquables (4 s)', () {
-    // Une seule valeur (plan V2 §18.1, TB7) : aucune seconde constante.
+    // Une seule valeur : aucune seconde constante.
     expect(CommandesMasquables.delaiParDefaut, const Duration(seconds: 4));
   });
 
@@ -441,7 +441,6 @@ void main() {
               TextDirection.rtl,
             ),
         ];
-    // Enseignant : ferme, onglet Support, onglet Outils ; eleve : CMD-01.
     for (final (RoleSeance role, SituationTb situation, String etat)
         in <(RoleSeance, SituationTb, String)>[
           (RoleSeance.enseignant, SituationTb.ped03, 'ferme'),
@@ -480,9 +479,8 @@ void main() {
             find.byKey(CommandesPedagogiques.cle),
             ouvert ? findsOneWidget : findsNothing,
           );
-          // Revue du 09/10 : Commandes ouvertes, le declencheur s'efface
-          // (le panneau porte le titre et « Reduire »). TB-10 : l'eleve a
-          // aussi son declencheur (lecture, focus, ecriture accordee).
+          // L'eleve a aussi son declencheur (lecture, focus, ecriture
+          // accordee).
           expect(
             find.byKey(DeclencheurCommandes.cle),
             ouvert ? findsNothing : findsOneWidget,
@@ -586,9 +584,9 @@ void main() {
     }
   });
 
-  // TB-5 : au telephone, pendant le partage, pas de rangee « Eleves »
-  // (l'avatar de la capsule ouvre les Participants) ; le support reprend la
-  // place qui lui manquait a 320 x2 (reste de TB-4).
+  // Au telephone, pendant le partage, pas de rangee « Eleves » (l'avatar de la
+  // capsule ouvre les Participants) ; le support reprend la place qui lui
+  // manquait a 320 x2.
   group('TB-5 : telephone pendant le partage', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String, Size, double, EdgeInsets, double, ThemeMode) cas
@@ -660,9 +658,9 @@ void main() {
     }
   });
 
-  // TB-12 (cadrages manquants de TB-5) : le focus au telephone, par le vrai
-  // bouton des Commandes ; le bureau developpe Commandes fermees (« Reduire »
-  // du panneau) : Participants a gauche, aucune colonne vide a droite.
+  // Le focus au telephone, par le vrai bouton des Commandes ; le bureau
+  // developpe Commandes fermees (« Reduire » du panneau) : Participants a
+  // gauche, aucune colonne vide a droite.
   group(
     'TB-5 : focus au telephone et Commandes fermees',
     skip: sautSansCapture,
@@ -746,8 +744,8 @@ void main() {
     },
   );
 
-  // TB-6 (PED-01 a PED-04) : les trois affichages et le tableau libre, chez
-  // l'enseignant et l'eleve ; clair et sombre (la page reste claire).
+  // Les trois affichages et le tableau libre, chez l'enseignant et l'eleve ;
+  // clair et sombre (la page reste claire).
   group('TB-6 : surface a page fixe', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     Future<void> scene(
@@ -788,8 +786,8 @@ void main() {
       SituationTb.ped03,
       SituationTb.ped04,
     ];
-    // TB-12 : 768, 320 x1 et 1440 x2 ajoutes ; la guidee (Mode
-    // Accessibilite) a ses propres cadrages ; l'arabe ci-dessous.
+    // 768, 320 x1 et 1440 x2 ajoutes ; la guidee (Mode Accessibilite) a ses
+    // propres cadrages ; l'arabe ci-dessous.
     for (final (RoleSeance role, List<String> noms)
         in <(RoleSeance, List<String>)>[
           for (final RoleSeance r in <RoleSeance>[
@@ -855,13 +853,12 @@ void main() {
     });
   });
 
-  // TB-7a : le calque au repere de la page. Le cercle de demonstration sur
-  // la page (PED-03) et sur la feuille du Tableau (PED-04), puis la meme
-  // page lue a 200 % par le vrai bouton des Commandes : le cercle reste au
-  // meme endroit de la page.
+  // Le cercle de demonstration sur la page et sur la feuille du Tableau, puis
+  // la meme page lue a 200 % par le vrai bouton des Commandes : le cercle reste
+  // au meme endroit de la page.
   group('TB-7a : calque au repere de la page', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
-    // TB-12 : 768 x1 et x2 ajoutes, et l'arabe.
+    // 768 x1 et x2 ajoutes, et l'arabe.
     const List<String> tailles = <String>[
       '390_x1_clair',
       '390_x1_sombre',
@@ -989,9 +986,7 @@ void main() {
     }
   });
 
-  // TB-7a, revue du tour 2 : l'encre tracee par la personne reste peinte
-  // apres le lever du doigt, puis suit la page au zoom 200 %. L'outil est
-  // arme et le depot est en memoire (TB-7b et TB-BR les brancheront).
+  // L'outil est arme et le depot est en memoire.
   group('TB-7a : trait pose', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final _Cadrage cas in <_Cadrage>[
@@ -1048,7 +1043,6 @@ void main() {
           if (zoom) {
             await tester.tap(_entreeCommandes);
             await stabiliser(tester);
-            // TB-7b : outil arme, les Commandes s'ouvrent sur « Outils ».
             await tester.tap(
               find.descendant(
                 of: find.byKey(CommandesPedagogiques.cleOnglets),
@@ -1078,8 +1072,8 @@ void main() {
     }
   });
 
-  // TB-8 (LIB-01 a LIB-04) : catalogue, apercu personnel, ouverture et
-  // echec, dans le panneau droit (bureau) ou la feuille (telephone).
+  // Catalogue, apercu personnel, ouverture et echec, dans le panneau droit
+  // (bureau) ou la feuille (telephone).
   group('TB-8 : Bibliotheque en seance', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     Future<void> versCarte(WidgetTester tester, String titre) async {
@@ -1120,9 +1114,9 @@ void main() {
       await tester.pumpAndSettle();
       final bool catalogue = etat == 'catalogue' || etat == 'recherche_vide';
       if (etat == 'recherche_vide') {
-        // LIB-04 : une recherche sans resultat, tapee dans le vrai champ.
-        // A 320 x2, l'en-tete du catalogue pousse le champ hors de l'ecran :
-        // le catalogue defile jusqu'a lui, puis jusqu'au message.
+        // Une recherche sans resultat, tapee dans le vrai champ. A 320 x2,
+        // l'en-tete du catalogue pousse le champ hors de l'ecran : le catalogue
+        // defile jusqu'a lui, puis jusqu'au message.
         final Finder catalogue = find.byType(SurfaceBibliotheque);
         final Finder defile = find
             .descendant(of: catalogue, matching: find.byType(Scrollable))
@@ -1154,8 +1148,8 @@ void main() {
       expect(tester.takeException(), isNull);
     }
 
-    // TB-12 : recherche vide (LIB-04), 768 et 320 x2 sombre ; l'arabe
-    // (catalogue et recherche vide : les titres des cartes sont des donnees).
+    // Recherche vide, 768 et 320 x2 sombre ; l'arabe (catalogue et recherche
+    // vide : les titres des cartes sont des donnees).
     for (final _Cadrage cas in _parNoms(const <String>[
       '390_x1_clair',
       '768_x1_clair',
@@ -1250,9 +1244,8 @@ void main() {
     }
   });
 
-  // TB-9 (plan V2 §3, §12, §19.2) : avant et apres le rangement, la carte
-  // rangee et son point de reprise, la confirmation d'effacement (page et
-  // tableau libre).
+  // Avant et apres le rangement, la carte rangee et son point de reprise, la
+  // confirmation d'effacement (page et tableau libre).
   group('TB-9 : ranger, reprendre, effacer', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     Future<void> taper(WidgetTester tester, Finder cible) async {
@@ -1328,7 +1321,7 @@ void main() {
       expect(tester.takeException(), isNull);
     }
 
-    // TB-12 : 390 x2 et 768 ajoutes ; l'arabe (avant, apres).
+    // 390 x2 et 768 ajoutes ; l'arabe (avant, apres).
     for (final String etat in <String>[
       'avant',
       'apres',
@@ -1414,7 +1407,6 @@ void main() {
       '1440_x1_sombre',
       '1440_x2_clair',
       '320_x2_clair',
-      // TB-12 : la tablette en portrait.
       '768_x1_clair',
       '768_x1_sombre',
       '768_x2_clair',
@@ -1432,8 +1424,8 @@ void main() {
                 ? tous.contains(c.$1)
                 : c.$1 == '390_x1_clair' || c.$1 == '1440_x1_clair')
               (c, false),
-          // Tour 2 (CT-3 tablette) : la colonne de presence du controleur
-          // reste laterale et lisible a 900 et 1100 avec une presentation.
+          // Tour 2 : la colonne de presence du controleur reste laterale et
+          // lisible a 900 et 1100 avec une presentation.
           if (situation == SituationTb.ped03) ...<(_Cadrage, bool)>[
             (
               (
@@ -1471,8 +1463,8 @@ void main() {
             // 320 x2 apres defilement : la scene sous la presentation.
             for (final _Cadrage c in _cadragesTb)
               if (c.$1 == '320_x2_clair') (c, true),
-            // Tour 3 (CT-3, texte x2) : tablette en paysage et iPad en
-            // paysage ; puis la colonne de presence defilee jusqu'au bout.
+            // Tour 3 : tablette en paysage et iPad en paysage ; puis la colonne
+            // de presence defilee jusqu'au bout.
             for (final (String n, Size taille) in <(String, Size)>[
               ('1100_x2_clair', const Size(1100, 700)),
               ('1024_x2_clair', const Size(1024, 768)),
@@ -1526,7 +1518,7 @@ void main() {
         }
       }
     }
-    // TB-12 : les observateurs en arabe, presentation avec notes.
+    // Les observateurs en arabe, presentation avec notes.
     _groupeArabe('arabe', () {
       for (final ObservateurDemo o in ObservateurDemo.values) {
         for (final _Cadrage cas in _parNoms(const <String>[
@@ -1558,7 +1550,6 @@ void main() {
     });
   });
 
-  // TB-7b : Ecrire (plan V2 §4.2, §7, §19.1).
   group('TB-7b : ecrire', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     const _Cadrage sombre320 = (
@@ -1694,8 +1685,8 @@ void main() {
       });
     }
 
-    // TB-12 : la palette courte AVANT le premier trait (Ecrire choisi, le
-    // panneau reduit, aucun geste), a 320 et 390 x1.
+    // La palette courte AVANT le premier trait (Ecrire choisi, le panneau
+    // reduit, aucun geste), a 320 et 390 x1.
     for (final _Cadrage cas in _parNoms(const <String>[
       '320_x1_clair',
       '390_x1_clair',
@@ -1712,9 +1703,8 @@ void main() {
       });
     }
 
-    // TB-12 : le panneau Ecrire a texte x2, NON defile : la colonne des
-    // Commandes ramenee en tete, la barre du panneau (titre, « Reduire »)
-    // dans l'ecran.
+    // Le panneau Ecrire a texte x2, NON defile : la colonne des Commandes
+    // ramenee en tete, la barre du panneau (titre, « Reduire ») dans l'ecran.
     for (final _Cadrage cas in _parNoms(const <String>[
       '390_x2_clair',
       '768_x2_clair',
@@ -1804,10 +1794,9 @@ void main() {
     });
   });
 
-  // TB-10 (plan V2 §5, §12, §19.3 ; UX-20 ; MA-CMD-1) : l'eleve autorise
-  // (information courte, Commandes avec Ecrire, palette apres un trait),
-  // le droit retire, le Mode Accessibilite (guidee) et l'enseignant qui
-  // vient d'autoriser Mariam (fiche depliee, « Peut ecrire »).
+  // L'eleve autorise (information courte, Commandes avec Ecrire, palette apres
+  // un trait), le droit retire, le Mode Accessibilite (guidee) et l'enseignant
+  // qui vient d'autoriser Mariam (fiche depliee, « Peut ecrire »).
   group(
     'TB-10 : eleve, Mode Accessibilite et autorisation',
     skip: sautSansCapture,
@@ -1961,9 +1950,9 @@ void main() {
         });
       }
 
-      // TB-12 : l'enseignant voit, dans le meme cadre, le prenom de Mariam
-      // et sa mention « Peut ecrire » (la ligne ramenee en tete de la
-      // liste, sans la cacher sous l'en-tete).
+      // L'enseignant voit, dans le meme cadre, le prenom de Mariam et sa
+      // mention « Peut ecrire » (la ligne ramenee en tete de la liste, sans la
+      // cacher sous l'en-tete).
       for (final _Cadrage cas in cadrages(<String>[
         '1440_x1_clair',
         '1440_x1_sombre',
@@ -2010,11 +1999,6 @@ void main() {
     },
   );
 
-  // TB-11b (plan V2 §10 a §12, §19.5) : les quatre etats, synchronisation
-  // interrompue (ERR-01, enseignant et eleve), reprise (ERR-02, enseignant
-  // et eleve), sauvegarde en echec (ERR-03) et conservation dans la seance
-  // (Commandes ouvertes) ; 390 et 1440 clair et sombre, 320 x2 clair et
-  // sombre.
   group('TB-11b : synchronisation et conservation', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     Future<void> scene(
@@ -2067,12 +2051,11 @@ void main() {
           CommandesPedagogiques.cleConservation,
         );
         expect(conservation, findsOneWidget);
-        // A 320 (x1 et x2), la feuille des Commandes defile : la phrase
-        // est amenee au milieu de la partie visible ; ailleurs, la colonne
-        // reste en tete. TB-12 (capture ouverte) : a 320 x2, la partie
-        // visible de la feuille ne tient que deux lignes et demie, la
-        // phrase n'y est PAS entiere (« uniquement » coupe par le bord
-        // bas) ; a 320 x1 elle l'est.
+        // A 320 (x1 et x2), la feuille des Commandes defile : la phrase est
+        // amenee au milieu de la partie visible ; ailleurs, la colonne reste en
+        // tete. A 320 x2, la partie visible de la feuille ne tient que deux
+        // lignes et demie, la phrase n'y est PAS entiere (« uniquement » coupe
+        // par le bord bas) ; a 320 x1 elle l'est.
         if (cas.$2.width < 390) {
           await tester.runAsync(
             () => Scrollable.ensureVisible(
@@ -2101,7 +2084,7 @@ void main() {
           (RoleSeance.guidee, SituationTb.err02, 'err02'),
           (RoleSeance.eleve, SituationTb.err01, 'ecriture_suspendue'),
         ];
-    // TB-12 : 768, x2 a 390 et 1440, 320 x1 ajoutes ; l'arabe.
+    // 768, x2 a 390 et 1440, 320 x1 ajoutes ; l'arabe.
     for (final (RoleSeance role, SituationTb situation, String etat) in etats) {
       for (final _Cadrage cas in _parNoms(const <String>[
         '390_x1_clair',
@@ -2144,16 +2127,15 @@ void main() {
     });
   });
 
-  // TB-12 : la matrice de recette du chantier. Cinq profils (enseignant,
-  // eleve, Mode Accessibilite, tuteur, controleur), trois etats chacun :
-  // sans support (tableau libre, PED-01), support avec notes (PED-03), et
-  // Commandes ouvertes par le vrai declencheur (enseignant, eleve, Mode
-  // Accessibilite) ou, pour les observateurs qui n'ont pas de Commandes,
-  // l'etat equivalent lu : l'affichage « Tableau » choisi par l'enseignant
-  // (PED-04), sans aucune commande. Quatorze cadrages : 390, 768 et 1440
-  // en clair et sombre a x1, en clair a x2 (et 390 x2 sombre) ; 320 x1 et
-  // x2 ; l'arabe (RTL) a 390 et 1440. Plus le rangement en cours, mouvement
-  // reduit et mouvement ordinaire (enseignant, 390).
+  // La matrice de recette du chantier. Cinq profils (enseignant, eleve, Mode
+  // Accessibilite, tuteur, controleur), trois etats chacun : sans support,
+  // support avec notes, et Commandes ouvertes par le vrai declencheur
+  // (enseignant, eleve, Mode Accessibilite) ou, pour les observateurs qui n'ont
+  // pas de Commandes, l'etat equivalent lu : l'affichage « Tableau » choisi par
+  // l'enseignant, sans aucune commande. Quatorze cadrages : 390, 768 et 1440 en
+  // clair et sombre a x1, en clair a x2 (et 390 x2 sombre) ; 320 x1 et x2 ;
+  // l'arabe (RTL) a 390 et 1440. Plus le rangement en cours, mouvement reduit
+  // et mouvement ordinaire (enseignant, 390).
   group('TB-12 : matrice de recette', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     const List<String> cadrages = <String>[
@@ -2236,7 +2218,7 @@ void main() {
         page ? findsNothing : findsOneWidget,
       );
       if (page) {
-        // PED-03 : les notes sont peintes sur la page.
+        // Les notes sont peintes sur la page.
         expect(
           tester
               .widget<Visibility>(find.byKey(SurfacePageFixe.cleCalque))
@@ -2298,10 +2280,10 @@ void main() {
       }
     });
 
-    // Le rangement en cours (UX-22) : un cadre apres « Ranger dans la
-    // bibliotheque ». Mouvement reduit : aucune copie en vol, l'etat final
-    // aussitot ; mouvement ordinaire : la copie de la page en vol vers la
-    // Bibliotheque, l'etat deja change dessous.
+    // Le rangement en cours : un cadre apres « Ranger dans la bibliotheque ».
+    // Mouvement reduit : aucune copie en vol, l'etat final aussitot ; mouvement
+    // ordinaire : la copie de la page en vol vers la Bibliotheque, l'etat deja
+    // change dessous.
     for (final bool reduit in <bool>[true, false]) {
       final String nom =
           'tb12_enseignant_rangement_en_cours_'
@@ -2380,7 +2362,7 @@ void main() {
     });
   });
 
-  // AR-SALLE-1 : la salle en arabe, de droite a gauche.
+  // La salle en arabe, de droite a gauche.
   group('AR-SALLE-1 : la salle en arabe', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(() => LocaleSettings.setLocale(AppLocale.ar));

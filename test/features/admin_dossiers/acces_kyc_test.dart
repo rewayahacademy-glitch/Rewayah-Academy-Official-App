@@ -1,10 +1,10 @@
-// BACK-FRONT-KYC-DIR-1 : ce que la revue dit des droits d'ouverture des pieces.
+// Ce que la revue dit des droits d'ouverture des pieces.
 //
 // Ce que le test prouve : meme genre (le bouton, rien d'autre) ; exception
 // super admin (bandeau, legende « tracee », bouton) ; chaque refus (genre
-// different, admin sans genre, profil non autorise) a sa phrase et AUCUN
-// bouton « Voir la piece » ; verification en cours et en echec (« Reessayer ») ;
-// sans port, la ligne reste celle d'avant ; aucune donnee KYC dans les textes.
+// different, admin sans genre, profil non autorise) a sa phrase et AUCUN bouton
+// « Voir la piece » ; verification en cours et en echec (« Reessayer ») ; sans
+// port, la ligne reste celle d'avant ; aucune donnee KYC dans les textes.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -138,8 +138,8 @@ void main() {
     expect(find.text(voir), findsOneWidget);
   });
 
-  // PIECE-DANS-DOSSIER (16/11/2026) : le bandeau se ferme (« J'ai compris »),
-  // et la fermeture reste sur l'appareil.
+  // Le bandeau se ferme (« J'ai compris »), et la fermeture reste sur
+  // l'appareil.
   testWidgets('le bandeau de l\'exception se ferme et le reste', (
     tester,
   ) async {

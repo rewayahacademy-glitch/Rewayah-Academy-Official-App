@@ -38,9 +38,7 @@ void main() {
       expect(politiqueHeritee.observationActivee, isTrue);
       // **Ce test encodait les ANCIENS defauts comme etant la specification**
       // -- 1 visite, 120 s -- et restait vert parce qu il lit une fixture et
-      // jamais la base. La migration `0036`, appliquee en production le
-      // 21/09/2026, pose 2 visites, 120 s par visite, 240 s au total.
-      // Mesure faite sur `app_config` avant et apres.
+      // jamais la base. Mesure faite sur `app_config` avant et apres.
       expect(politiqueHeritee.maxVisitsPerSession, 2);
       expect(politiqueHeritee.maxParVisite, const Duration(seconds: 120));
       expect(

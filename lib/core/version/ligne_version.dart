@@ -1,12 +1,9 @@
-// Numero de version en bas du Profil (lot FOYER-UX, 06/11/2026).
+// Numero de version en bas du Profil.
 //
-// Decision du directeur du 03/11/2026, vers 03:42 UTC, mot pour mot :
-// « Pour la version on utilise ce qui est compréhensible, pas le technique.
 // En plus le mettre en anglais et rien d'autre suffit. »
-// (`docs/current/08_DECISIONS_ET_FEUILLE_DE_ROUTE_2026-09-23.md`, 2026-11-03.)
 //
-// Une seule ligne, en petit, « Version 0.2.0 (423) » : EXCEPTION EXPLICITE a
-// la regle i18n, le texte est en anglais dans toutes les langues (la cle
+// Une seule ligne, en petit, « Version 0.2.0 (423) » : EXCEPTION EXPLICITE a la
+// regle i18n, le texte est en anglais dans toutes les langues (la cle
 // `compte.version` porte la meme valeur en francais et en arabe). Les valeurs
 // sont lues dans `version.json`, jamais ecrites en dur, jamais « 0.2.0+423 ».
 // Illisible (hors web, hors ligne, fichier absent) : aucune ligne, jamais une

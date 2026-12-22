@@ -1,12 +1,12 @@
-// SUIVI-ATTENTE : les quatre roles sur le VRAI routeur de l'application
-// (`app_router.dart`), jamais une page montee seule.
+// Les quatre roles sur le VRAI routeur de l'application (`app_router.dart`),
+// jamais une page montee seule.
 //
-// - le tuteur : la carte de son accueil ouvre l'ecran complet (un seul ecran
-//   de suivi) et le retour le ramene a l'accueil ;
+// - le tuteur : la carte de son accueil ouvre l'ecran complet (un seul ecran de
+// suivi) et le retour le ramene a l'accueil ;
 // - l'eleve adulte : la meme carte sur son accueil, sa propre route ;
 // - l'eleve de moins de 10 ans : la carte au tutoiement, sa propre route ;
 // - l'enseignant : « Me presenter » depuis Mes classes, et « Ce que les
-//   familles voient de vous » depuis son Compte.
+// familles voient de vous » depuis son Compte.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

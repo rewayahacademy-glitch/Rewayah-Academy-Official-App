@@ -207,8 +207,8 @@ List<Override> _horloges(
   poserMonHorlogePourTest(lecture);
   poserHorlogeCreneauxPourTest(() => _maintenant);
   return <Override>[
-    // Hors Supabase, la vraie lecture rendrait null et viderait la lecture posee
-    // (TEST-HORLOGE-SURCHARGE, registre des lots).
+    // Hors Supabase, la vraie lecture rendrait null et viderait la lecture
+    // posee.
     monHorlogeProvider.overrideWith((Ref ref) async => lecture),
     portFuseauVuProvider.overrideWithValue(_PortFuseaux(fuseaux)),
     portApercuCreneauProvider.overrideWithValue(_PortApercu()),

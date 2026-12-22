@@ -1,7 +1,6 @@
-// ACCUEIL-CANDIDAT (directeur, 20/11/2026) : Praxis, sur l'accueil du
-// candidat, est eveille quand il a quelque chose a dire, ne s'endort jamais
-// devant le candidat, et reste immobile, yeux ouverts, sous « Reduire les
-// effets ».
+// Praxis, sur l'accueil du candidat, est eveille quand il a quelque chose a
+// dire, ne s'endort jamais devant le candidat, et reste immobile, yeux ouverts,
+// sous « Reduire les effets ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

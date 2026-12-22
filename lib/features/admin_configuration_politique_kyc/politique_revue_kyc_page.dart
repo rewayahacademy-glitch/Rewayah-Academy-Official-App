@@ -17,16 +17,16 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
 import '../admin_dossiers/etat_file_dossiers.dart';
 
-/// Configuration > Politique de genre pour la revue KYC (AD-9, spec 15).
+/// Configuration > Politique de genre pour la revue KYC.
 ///
-/// **Garde dans la page** : la route n'a pas de redirect (la capacite arrive
-/// de facon asynchrone). Le reglage, son titre et son interrupteur ne sont
-/// rendus que si le port dit `peutModifier` ; sinon accesRefuse, et en
-/// production (`CapaciteIndisponible`) « Pas encore disponible ». La
-/// capacite n'est jamais deduite d'`app_role` (Q40).
+/// **Garde dans la page** : la route n'a pas de redirect (la capacite arrive de
+/// facon asynchrone). Le reglage, son titre et son interrupteur ne sont rendus
+/// que si le port dit `peutModifier` ; sinon accesRefuse, et en production
+/// (`CapaciteIndisponible`) « Pas encore disponible ». La capacite n'est jamais
+/// deduite d'`app_role` (Q40).
 ///
-/// La bascule agit tout de suite, sans fenetre ni confirmation (Q32), et
-/// **sans optimisme** : l'interrupteur montre toujours la valeur relue.
+/// La bascule agit tout de suite, sans fenetre ni confirmation (Q32), et **sans
+/// optimisme** : l'interrupteur montre toujours la valeur relue.
 class PolitiqueRevueKycPage extends ConsumerStatefulWidget {
   /// Cree l'ecran.
   const PolitiqueRevueKycPage({super.key});
@@ -60,7 +60,7 @@ class _PolitiqueRevueKycPageState extends ConsumerState<PolitiqueRevueKycPage> {
       if (!mounted) {
         return;
       }
-      // La file ouverte se relit (P-ADM-07.9, 15.4).
+      // La file ouverte se relit.
       ref
         ..invalidate(dossiersAValiderProvider)
         ..invalidate(dossiersEnAttenteProvider)
@@ -119,8 +119,8 @@ class _PolitiqueRevueKycPageState extends ConsumerState<PolitiqueRevueKycPage> {
           onglets: ongletsConfiguration(politiqueRevueKyc: true),
           indexActif: 3,
         ),
-        // Une seule colonne bornee, calee au debut : jamais un mobile etire
-        // sur bureau (STYLE-REFERENCE regle 6).
+        // Une seule colonne bornee, calee au debut : jamais un mobile etire sur
+        // bureau.
         child: Align(
           alignment: AlignmentDirectional.topStart,
           child: ConstrainedBox(
@@ -135,8 +135,8 @@ class _PolitiqueRevueKycPageState extends ConsumerState<PolitiqueRevueKycPage> {
                     LigneRubrique(
                       libelle: t.admin.politiqueRevueKyc.libelle,
                       legende: t.admin.politiqueRevueKyc.aide,
-                      // H11-SUITE : une politique de revue (des droits) attend
-                      // le serveur, attente visible (Q32 : sans optimisme).
+                      // Une politique de revue (des droits) attend le serveur,
+                      // attente visible (Q32 : sans optimisme).
                       enCours: _envoi,
                       controle: Switch.adaptive(
                         value: p.genreRelecteurApplique,
@@ -158,10 +158,10 @@ class _PolitiqueRevueKycPageState extends ConsumerState<PolitiqueRevueKycPage> {
         ),
       );
     }
-    // AD-9-ONGLET-PROD : tant que la capacite n'est pas connue ET vraie
-    // (chargement, indisponible, echec), ni le titre ni l'onglet reserve ne
-    // sont montres : un administrateur sans la capacite qui tape l'adresse ne
-    // les voit jamais, meme avant le refus d'acces (fiche AD-9).
+    // Tant que la capacite n'est pas connue ET vraie (chargement, indisponible,
+    // echec), ni le titre ni l'onglet reserve ne sont montres : un
+    // administrateur sans la capacite qui tape l'adresse ne les voit jamais,
+    // meme avant le refus d'acces.
     if (lue.hasError) {
       final Object erreur = lue.error!;
       return PageShell(
@@ -174,8 +174,8 @@ class _PolitiqueRevueKycPageState extends ConsumerState<PolitiqueRevueKycPage> {
             code: CodeErreurRevue.interdit || CodeErreurRevue.nonAutorise,
           ) =>
             const EtatSysteme(nature: NatureEtat.accesRefuse),
-          // AD9-M1 : sans reseau, l'etat hors ligne, pas l'echec serveur
-          // (meme lecture que la file des dossiers, `etatErreurDossiers`).
+          // Sans reseau, l'etat hors ligne, pas l'echec serveur (meme lecture
+          // que la file des dossiers, `etatErreurDossiers`).
           _ when ref.read(horsLigneProvider).value ?? false => EtatSysteme(
             nature: NatureEtat.horsLigne,
             onAction: () => ref.invalidate(politiqueRevueKycProvider),

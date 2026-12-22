@@ -1,23 +1,23 @@
-// D1-bis (03/11/2026) : traiter un signalement d'enseignant, depuis la page
-// des alertes de la direction. Une feuille : ce que l'enseignant a ecrit, le
-// message pour la famille, et les gestes que le serveur permet sur ce
-// signalement (« Examiner », « Transmettre », « Clore »).
+// Traiter un signalement d'enseignant, depuis la page des alertes de la
+// direction. Une feuille : ce que l'enseignant a ecrit, le message pour la
+// famille, et les gestes que le serveur permet sur ce signalement (« Examiner
+// », « Transmettre », « Clore »).
 //
 // * Les gestes affiches sont ceux que la file rend pour cette ligne
-//   (`SignalementATraiter.peut...`) : jamais deduits d'un role. Un geste non
-//   permis n'est pas montre ; aucun bouton grise.
+// (`SignalementATraiter.peut...`) : jamais deduits d'un role. Un geste non
+// permis n'est pas montre ; aucun bouton grise.
 // * La feuille relit le signalement dans la file a chaque emission : apres un
-//   geste, elle montre le statut du serveur ; un signalement clos n'y est plus
-//   et la feuille le dit.
-// * « Transmettre » et « Clore » demandent une seconde confirmation, « Annuler »
-//   par defaut : une transmission ne se reprend pas, un signalement clos ne
-//   se rouvre pas (migration 20261106200000).
-// * Aucun ecran de la famille ne lit encore le message transmis : la feuille
-//   le dit, au lieu de promettre une lecture qui n'existe pas.
+// geste, elle montre le statut du serveur ; un signalement clos n'y est plus et
+// la feuille le dit.
+// * « Transmettre » et « Clore » demandent une seconde confirmation, « Annuler
+// » par defaut : une transmission ne se reprend pas, un signalement clos ne se
+// rouvre pas (migration 20261106200000).
+// * Aucun ecran de la famille ne lit encore le message transmis : la feuille le
+// dit, au lieu de promettre une lecture qui n'existe pas.
 //
 // Etats : contenu, chargement d'un geste (bouton en cours), erreur (bandeau),
-// refus (la file est relue), hors ligne (phrase, sans geste). Le chargement
-// et le vide de la file restent ceux de la page.
+// refus (la file est relue), hors ligne (phrase, sans geste). Le chargement et
+// le vide de la file restent ceux de la page.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -27,21 +27,6 @@ import '../theme/app_gabarit.dart';
 import '../theme/app_mouvement.dart';
 import 'retour_navigateur.dart';
 
-/// Les types de transition du catalogue, par relation entre deux surfaces.
-enum TypeTransition {
-  /// Deux destinations de meme niveau (onglets) : fondu enchaine.
-  onglet,
-
-  /// Descente vers un detail, et retour : axe partage horizontal.
-  descente,
-
-  /// Une fenetre au-dessus (dialogue, confirmation) : zoom leger et fondu.
-  fenetre,
-
-  /// Une surface temporaire du bas : montee, fermeture en tirant.
-  feuille,
-}
-
 /// Le catalogue : durees, distances et constructeurs de chaque type.
 abstract final class AppTransitions {
   /// Part de la transition pendant laquelle la surface quittee s'efface,
@@ -182,10 +167,10 @@ abstract final class AppTransitions {
     );
   }
 
-  /// Un panneau de cote (COMPLEMENT-ET-FORMATS, 14/11/2026), porte par une
-  /// route de dialogue qui fournit le fondu (`showDialog`) : il glisse depuis
-  /// le bord de fin (le debut en arabe), sur l'animation de la route.
-  /// Mouvement reduit ou hors d'une route animee : rien ne glisse.
+  /// Un panneau de cote, porte par une route de dialogue qui fournit le fondu
+  /// (`showDialog`) : il glisse depuis le bord de fin (le debut en arabe), sur
+  /// l'animation de la route. Mouvement reduit ou hors d'une route animee :
+  /// rien ne glisse.
   static Widget glissementDeCote(BuildContext context, Widget enfant) {
     final Animation<double>? animation = ModalRoute.of(context)?.animation;
     if (animation == null || AppMouvement.mouvementReduit(context)) {

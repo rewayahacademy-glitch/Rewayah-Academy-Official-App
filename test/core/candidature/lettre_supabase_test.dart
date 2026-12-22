@@ -1,12 +1,12 @@
-// LETTRE-SERVEUR : l'adaptateur Supabase de la lettre aux candidats
-// enseignants, sur `public.lire_lettre_candidats(p_langue text)`
+// L'adaptateur Supabase de la lettre aux candidats enseignants, sur
+// `public.lire_lettre_candidats(p_langue text)`
 // (`20261130970000_lettre_candidats.sql`). Ce que le test prouve :
 // - la forme envoyee : la seule langue, sous `p_langue`, a la bonne RPC ;
 // - la lettre ouverte et les refus passent tels quels a
-//   `LectureLettre.depuisJson` (manques dans l'ordre du serveur) ;
+// `LectureLettre.depuisJson` (manques dans l'ordre du serveur) ;
 // - 42501 devient `PermissionInsuffisante`, une fonction absente du serveur
-//   (migration non installee) `CapaciteIndisponible`, une panne de reseau
-//   `HorsLigneCandidature` (la page l'affiche hors connexion) ;
+// (migration non installee) `CapaciteIndisponible`, une panne de reseau
+// `HorsLigneCandidature` (la page l'affiche hors connexion) ;
 // - une reponse mal formee n'est jamais une lettre (`FormatException`).
 
 import 'dart:convert';

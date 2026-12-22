@@ -1,13 +1,11 @@
-// SALLE-FIN-ET-ENTREE (directeur, 15/12/2026, essai reel au telephone) :
-//
 // 1. Entre la fin prevue et la coupure (fin + depassement regle par la
-//    direction), le micro, la camera et Quitter restent, seul ou non ; a la
-//    coupure, la salle se quitte d'elle-meme et l'ecran de fin s'affiche.
+// direction), le micro, la camera et Quitter restent, seul ou non ; a la
+// coupure, la salle se quitte d'elle-meme et l'ecran de fin s'affiche.
 // 2. Un toucher sur la salle cache tout de suite l'ile et les commandes (sans
-//    attendre le delai) ; un autre toucher les ramene. Sur la scene aussi.
+// attendre le delai) ; un autre toucher les ramene. Sur la scene aussi.
 // 3. L'avant-salle de la salle deja ouverte : niveau du micro, interrupteurs
-//    micro et camera, cote avant / arriere sur telephone ; jamais d'entree
-//    sans le toucher de « Rejoindre la salle ».
+// micro et camera, cote avant / arriere sur telephone ; jamais d'entree sans le
+// toucher de « Rejoindre la salle ».
 //
 // Tout se joue dans la VRAIE `SallePage`, horloge simulee pour la fin.
 import 'package:flutter/foundation.dart';

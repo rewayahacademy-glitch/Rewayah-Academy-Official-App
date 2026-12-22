@@ -1,6 +1,5 @@
-// EN-5 : captures de Disponibilites (ENS-06) et du detail d'une Classe
-// disponible (ENS-06B, detail et confirmation). Jamais sans `CAPTURE_DIR`
-// (voir test/capture/LISEZ-MOI.md).
+// Captures de Disponibilites et du detail d'une Classe disponible. Jamais sans
+// `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

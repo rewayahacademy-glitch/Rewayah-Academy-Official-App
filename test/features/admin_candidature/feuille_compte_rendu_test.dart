@@ -1,5 +1,5 @@
-// SALLE-2-ENTRETIEN (07/11/2026) : « Ecrire mon compte rendu ». Texte et
-// avis exiges, constat facultatif ; le serveur decide (trop tot, consigne).
+// « Ecrire mon compte rendu ». Texte et avis exiges, constat facultatif ; le
+// serveur decide (trop tot, consigne).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

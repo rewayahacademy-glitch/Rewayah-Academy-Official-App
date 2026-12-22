@@ -41,9 +41,9 @@ abstract interface class PortSeancesFamille {
 
   /// Le planning date d'une classe.
   ///
-  /// Leve `CapaciteIndisponible('DB-CRS-03')` tant que le serveur ne rend pas
-  /// d'occurrences datees avec heures rendues : le client n'a aucune
-  /// bibliotheque de fuseaux et n'invente aucune occurrence.
+  /// Leve `CapaciteIndisponible` tant que le serveur ne rend pas d'occurrences
+  /// datees avec heures rendues : le client n'a aucune bibliotheque de fuseaux
+  /// et n'invente aucune occurrence.
   Future<List<SeanceFamille>> planning({
     required String groupeId,
     required String eleveId,
@@ -98,8 +98,8 @@ const Set<StatutSeance> _statutsClos = <StatutSeance>{
 
 /// La seance famille d'une ligne de `mes_seances_v`, sans horloge serveur.
 ///
-/// `mes_seances_v` ne porte ni `groupe_id` (DB-CRS-13), ni titre ni photo
-/// d'enseignant : ces champs restent nuls, jamais devines.
+/// `mes_seances_v` ne porte ni `groupe_id`, ni titre ni photo d'enseignant :
+/// ces champs restent nuls, jamais devines.
 SeanceFamille seanceFamilleDepuis(Seance seance) => SeanceFamille(
   seanceId: seance.id,
   eleveId: seance.eleveId,
@@ -227,15 +227,14 @@ SeanceFamille? derniereParmi(
 /// L'adaptateur reel, sur les sources existantes.
 ///
 /// - Les seances : `mes_seances_v` par `ServicePlanning.seances()`, relue a
-///   chaque appel (une ligne illisible est ecartee par `Seance.lire`).
+/// chaque appel (une ligne illisible est ecartee par `Seance.lire`).
 /// - L'horloge serveur (`horloge_seance()`, `maintenant_serveur()`) :
-///   **optionnelle**. Sans elle, [maintenantServeurUtc] leve
-///   `CapaciteIndisponible('DB-TRV-07')` et chaque seance est rendue sans
-///   fenetre ni heure rendue, donc en `horaireIncertain`. Jamais le double de
-///   demonstration a la place.
+/// **optionnelle**. Sans elle, [maintenantServeurUtc] leve
+/// `CapaciteIndisponible` et chaque seance est rendue sans fenetre ni heure
+/// rendue, donc en `horaireIncertain`. Jamais le double de demonstration a la
+/// place.
 /// - [horlogeAppareilUtc] ne sert qu'a **choisir** la prochaine et la derniere
-///   seance quand l'horloge serveur manque ; il ne decide d'aucun etat
-///   affiche.
+/// seance quand l'horloge serveur manque ; il ne decide d'aucun etat affiche.
 ///
 /// La presence ne passe pas par ici : un bloc qui l'affiche lit
 /// `presenceSeanceProvider(seanceId)` et la table d'affichage unique de
@@ -420,8 +419,8 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
 
     sortie
       ..onListen = () {
-        // R14 : decalage au hasard et recul apres echec, cadence moyenne
-        // inchangee (`SondageRegulier`).
+        // Decalage au hasard et recul apres echec, cadence moyenne inchangee
+        // (`SondageRegulier`).
         sondage = SondageRegulier(cadence: cadence, lire: lire)..demarrer();
       }
       ..onCancel = () {

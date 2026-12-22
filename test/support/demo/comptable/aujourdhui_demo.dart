@@ -23,9 +23,8 @@ import 'socle_comptable_demo.dart';
 
 /// Les donnees d'Aujourd'hui en demonstration.
 abstract final class DonneesAujourdhuiDemo {
-  /// La synthese de tresorerie : la Tresorerie libre est ce qui reste apres
-  /// les fonds proteges et le transit (§11). Memes chiffres que la
-  /// Tresorerie (`tresorerie_demo.dart`, CPT-FUS).
+  /// La synthese de tresorerie : la Tresorerie libre est ce qui reste apres les
+  /// fonds proteges et le transit. Memes chiffres que la Tresorerie.
   static final SyntheseTresorerie tresorerie = SyntheseTresorerie(
     detenue: SocleComptableDemo.usd(48650),
     protegee: SocleComptableDemo.usd(37900),
@@ -33,13 +32,12 @@ abstract final class DonneesAujourdhuiDemo {
     libre: SocleComptableDemo.usd(9500),
   );
 
-  /// La Reserve strategique, sous son objectif fixe : la meme que la
-  /// politique de la direction (`direction_demo.dart`) et le coffre de la
-  /// Tresorerie (CPT-FUS).
+  /// La Reserve strategique, sous son objectif fixe : la meme que la politique
+  /// de la direction (`direction_demo.dart`) et le coffre de la Tresorerie.
   static final IndicateursReserve reserve = PolitiqueReserveDemo.sousObjectif;
 
-  /// La file : « A traiter » et « Alertes » melangees, chaque element avec
-  /// la route de son ecran canonique deja filtre (§5.1).
+  /// La file : « A traiter » et « Alertes » melangees, chaque element avec la
+  /// route de son ecran canonique deja filtre.
   static final List<ElementAttention> file = <ElementAttention>[
     ElementAttention(
       id: 'att-enseignants',
@@ -126,8 +124,8 @@ abstract final class DonneesAujourdhuiDemo {
     ),
   ];
 
-  /// Les echeances proches : obligations et remboursements seulement
-  /// (DR-25), aucun nom de fournisseur reel.
+  /// Les echeances proches : obligations et remboursements seulement, aucun nom
+  /// de fournisseur reel.
   static final List<EcheanceComptable> echeances = <EcheanceComptable>[
     EcheanceComptable(
       id: 'ech-paie-octobre',
@@ -166,7 +164,7 @@ abstract final class DonneesAujourdhuiDemo {
     ),
   ];
 
-  /// Les trois encaissements recents (§44).
+  /// Les trois encaissements recents.
   static final List<EncaissementRecent> encaissements = <EncaissementRecent>[
     EncaissementRecent(
       id: 'enc-01',
@@ -191,7 +189,7 @@ abstract final class DonneesAujourdhuiDemo {
     ),
   ];
 
-  /// L'activite recente (§48) : ce que la source a journalise.
+  /// L'activite recente : ce que la source a journalise.
   static final List<EntreeJournal> activite = <EntreeJournal>[
     EntreeJournal(
       id: 'act-01',
@@ -247,8 +245,8 @@ class AujourdhuiComptableDemo implements PortAujourdhuiComptable {
     echeances: DonneesAujourdhuiDemo.echeances,
     encaissementsRecents: DonneesAujourdhuiDemo.encaissements,
     activite: DonneesAujourdhuiDemo.activite,
-    // Noms neutres, marques « (demonstration) » (DR-21) ; le second est
-    // indisponible (§44). Le solde n'est rendu que pour le premier.
+    // Noms neutres, marques « (demonstration) » ; le second est indisponible.
+    // Le solde n'est rendu que pour le premier.
     prestataires: <PrestataireFinance>[
       for (final PrestataireFinance p in SocleComptableDemo.prestataires)
         PrestataireFinance(

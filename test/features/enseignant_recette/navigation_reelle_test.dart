@@ -95,17 +95,17 @@ void main() {
       serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
       serviceEnseignantProvider.overrideWithValue(serviceEnseignant),
       servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
-      // Le profil (ENS-05) nomme les langues par le referentiel : sans cette
-      // surcharge, il interrogerait un vrai service Supabase absent du test.
+      // Le profil nomme les langues par le referentiel : sans cette surcharge,
+      // il interrogerait un vrai service Supabase absent du test.
       referentielLanguesProvider.overrideWith(
         (Ref _) async => DonneesEnseignantDemo.languesCours,
       ),
       serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
       serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
       servicePriereProvider.overrideWithValue(FauxServicePriere()),
-      // Profil (ENS-05A) : sans cette surcharge, `profilEnseignantProvider`
-      // interroge un vrai service Supabase absent du test et la photo
-      // publique ne s'affiche jamais.
+      // Profil : sans cette surcharge, `profilEnseignantProvider` interroge un
+      // vrai service Supabase absent du test et la photo publique ne s'affiche
+      // jamais.
       profilEnseignantProvider.overrideWith(
         (Ref _) async => DonneesEnseignantDemo.profil,
       ),

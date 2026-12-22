@@ -35,13 +35,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // AD-5 : la page montre la file ; taper la premiere ligne ouvre la revue.
+    // La page montre la file ; taper la premiere ligne ouvre la revue.
     await ouvrirPremierDossier(tester);
 
-    // Le plus ancien dossier synthetique d'abord, piece jamais montree.
-    // AD-6 : titre de la revue, piece jamais montree, raison dite.
+    // Le plus ancien dossier synthetique d'abord, piece jamais montree. Titre
+    // de la revue, piece jamais montree, raison dite.
     expect(find.text("Dossier d'Omar Haddad"), findsOneWidget);
-    // AD-7 : la piece s'ouvre par « Voir la piece », jamais en ligne.
+    // La piece s'ouvre par « Voir la piece », jamais en ligne.
     expect(find.text(t.dossiers.revue.pieceIndisponible), findsNothing);
     expect(find.text(t.dossiers.revue.voirPiece), findsOneWidget);
     expect(find.byType(Image), findsNothing);
@@ -54,7 +54,7 @@ void main() {
       await _taper(tester, point);
     }
     await _taper(tester, t.dossiers.approuver);
-    // AD-8 : 02E s'ouvre ; rien n'est decide avant la confirmation.
+    // 02E s'ouvre ; rien n'est decide avant la confirmation.
     expect(find.text(t.dossiers.validation.titre), findsOneWidget);
     expect(etat.nombreDecisions, 0);
     await tester.tap(find.text(t.dossiers.approuver).last);
@@ -70,6 +70,4 @@ void main() {
     expect(find.text('Amina Benali'), findsOneWidget);
   });
 
-  // Les tests AD-8 (Entree, double tap, reponse perdue 07) partent de la
-  // vraie coque : test/features/admin_dossiers/decisions_coque_test.dart.
 }

@@ -1,7 +1,6 @@
-// GESTION-CLASSES, CL-E2 : les lectures de la page Classes. Deux requetes
-// egales partagent la meme lecture ; la page suivante est une autre requete
-// (son curseur). Un echec n'est pas relance en boucle : il se dit, avec
-// « Reessayer ».
+// CL-E2 : les lectures de la page Classes. Deux requetes egales partagent la
+// meme lecture ; la page suivante est une autre requete (son curseur). Un echec
+// n'est pas relance en boucle : il se dit, avec « Reessayer ».
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

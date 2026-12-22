@@ -194,10 +194,10 @@ void main() {
     }
   });
 
-  // K-54 (BTN-CENTRE-1) : chaque composant partage qui peint un bouton centre
-  // son contenu en largeur ET en hauteur, sans deborder, a 320 et 1440 px, en
-  // texte normal et en texte x2, en clair et en sombre, que le parent l'etire
-  // (Column stretch) ou le laisse a sa largeur naturelle.
+  // K-54 : chaque composant partage qui peint un bouton centre son contenu en
+  // largeur ET en hauteur, sans deborder, a 320 et 1440 px, en texte normal et
+  // en texte x2, en clair et en sombre, que le parent l'etire (Column stretch)
+  // ou le laisse a sa largeur naturelle.
   group('K-54 : composants partages, contenu centre', () {
     const String libelle = 'Tester';
     const String longLibelle =
@@ -209,7 +209,7 @@ void main() {
           'FilterPill': (
             cree: (String l) =>
                 FilterPill(libelle: l, onPress: () {}, retenue: true),
-            // FILTERPILL-ETAT-1 : la coche fait partie du contenu centre.
+            // La coche fait partie du contenu centre.
             contenu: <Finder>[find.byType(Text), find.byType(Icon)],
           ),
           'LienFleche': (
@@ -460,8 +460,6 @@ void main() {
             },
           );
         }
-        // Plan de la salle du 26/10/2026 (Q1, §3) : la commande nommee de
-        // l'ordinateur (bouton rond, nom dessous) et la pastille de couleur.
         for (final TonTuileSalle ton in TonTuileSalle.values) {
           testWidgets(
             'TuileCommandeSalle ${ton.name} : icone et nom centres l un sur '

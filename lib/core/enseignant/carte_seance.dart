@@ -30,7 +30,7 @@ carteSeanceEnseignantProvider = Provider.autoDispose
             .watch(seancesEnseignantProvider)
             .value;
         if (seances == null) return null;
-        // S08 : le depassement de chaque Classe, lu une fois.
+        // Le depassement de chaque Classe, lu une fois.
         final Map<String?, Duration> graces = <String?, Duration>{
           for (final String? g in <String?>{
             for (final SeanceEnseignant s in seances) s.groupeId,

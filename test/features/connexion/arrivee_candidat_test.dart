@@ -1,11 +1,11 @@
-// PE-A2 (20/11/2026) : le lien d'invitation d'un candidat enseignant ouvre
-// une page qui le reconnait. Ce que le test prouve :
+// PE-A2 : le lien d'invitation d'un candidat enseignant ouvre une page qui le
+// reconnait. Ce que le test prouve :
 //
 // - `invitation=1&code=...` et `candidature=1` sont des arrivees de candidat ;
-//   le lien d'un foyer, l'adresse sans repere, non ; l'adresse de retour du
-//   lien de connexion aussi, sans jamais lire le code du flux de connexion ;
+// le lien d'un foyer, l'adresse sans repere, non ; l'adresse de retour du lien
+// de connexion aussi, sans jamais lire le code du flux de connexion ;
 // - la page dit en haut « Votre candidature d'enseignant » et quoi faire, et
-//   n'offre qu'une action (ni « J'ai deja un compte », ni questionnaire) ;
+// n'offre qu'une action (ni « J'ai deja un compte », ni questionnaire) ;
 // - le type envoye au serveur ne change pas (`equipe` reste `equipe`) ;
 // - l'adresse n'est pas preremplie : le serveur ne la rend pas.
 
@@ -102,7 +102,7 @@ void main() {
     });
   });
 
-  // PE-A2, suite (20/11/2026) : l'adresse de retour du lien de connexion
+  // PE-A2, suite : l'adresse de retour du lien de connexion
   // (`adresse_retour.dart`), ouverte sans session.
   group('adresse de retour du lien de connexion', () {
     const String retour = 'https://app.rewayahacademy.com/';
@@ -229,7 +229,6 @@ void main() {
     });
   });
 
-  // Preuve visuelle (R3) : `CAPTURE_DIR=docs/current/captures/E2E`.
   group('captures de l arrivee', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

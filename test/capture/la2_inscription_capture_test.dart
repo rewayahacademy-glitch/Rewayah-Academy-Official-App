@@ -1,12 +1,7 @@
-// Captures de recette du sous-paquet LA-2 : inscription par etapes
-// (usage, identite, genre, recapitulatif ; phase A, section A du
-// 05_LOTS_PHASE1.md, sous-paquet 2).
-//
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md). Route un routeur
-// scope aux cinq routes du parcours (meme schema que
-// test/features/inscription_test.dart) car /inscription n'est atteignable
-// que depuis PorteAcces.inscription sur le vrai routeur, hors perimetre de
-// cette capture qui porte sur le contenu des quatre ecrans.
+// Saute sans CAPTURE_DIR. Route un routeur scope aux cinq routes du parcours
+// (meme schema que test/features/inscription_test.dart) car /inscription n'est
+// atteignable que depuis PorteAcces.inscription sur le vrai routeur, hors
+// perimetre de cette capture qui porte sur le contenu des quatre ecrans.
 
 import 'dart:io';
 import 'dart:ui' as ui;

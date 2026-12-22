@@ -1,9 +1,9 @@
-// ADM-21 : les textes. Chaque cle neuve de `admin.candidatures` existe en
-// francais ET en arabe (slang retombe en silence sur le francais quand une cle
-// arabe manque : seul ce test le dit), l'arabe n'est jamais le francais recopie,
-// chaque parametre du francais se retrouve en arabe, et le francais respecte la
-// typographie (espace insecable avant « : ? ! ; » et dans les guillemets).
-// Aucun mot interdit (« admin », « groupe », « Reussi »...), aucun tiret long.
+// Chaque cle neuve de `admin.candidatures` existe en francais ET en arabe
+// (slang retombe en silence sur le francais quand une cle arabe manque : seul
+// ce test le dit), l'arabe n'est jamais le francais recopie, chaque parametre
+// du francais se retrouve en arabe, et le francais respecte la typographie
+// (espace insecable avant « : ? ! ; » et dans les guillemets). Aucun mot
+// interdit (« admin », « groupe », « Reussi »...), aucun tiret long.
 
 import 'dart:convert';
 import 'dart:io';

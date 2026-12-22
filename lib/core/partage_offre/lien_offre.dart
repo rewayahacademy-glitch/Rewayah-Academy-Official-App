@@ -23,7 +23,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/env.dart';
 
-/// Le site public de production (`DECISION-DOMAINE-2026-10-23`).
+/// Le site public de production.
 const String sitePublicParDefaut = 'https://rewayahacademy.com';
 
 /// Les langues publiees du site public, un dossier chacune

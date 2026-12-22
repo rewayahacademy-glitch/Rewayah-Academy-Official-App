@@ -1,13 +1,13 @@
-/// R3 (`DECISION-CLASSES-SIMULTANEES-2026-10-10.md`) : le decoupage de N
-/// demandes en classes, montre a la direction avant qu'elle confirme.
+/// Le decoupage de N demandes en classes, montre a la direction avant qu'elle
+/// confirme.
 ///
 /// Avec N demandes, un minimum m et un maximum M (valeurs d'`app_config`,
 /// jamais ecrites dans le client), le serveur cree ⌊N/M⌋ classes pleines. Le
 /// reste devient une classe s'il atteint m ; sinon il attend dans le
 /// regroupement. Une classe n'est jamais creee sous le minimum.
 ///
-/// Fonction pure : elle ne decide rien, elle dit ce que le serveur fera.
-/// Sans minimum rendu, le reste attend (aucun minimum n'est invente).
+/// Fonction pure : elle ne decide rien, elle dit ce que le serveur fera. Sans
+/// minimum rendu, le reste attend (aucun minimum n'est invente).
 library;
 
 import 'package:flutter/foundation.dart';

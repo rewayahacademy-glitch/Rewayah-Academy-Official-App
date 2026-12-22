@@ -51,7 +51,7 @@ import 'rejoindre_avec_eleve.dart';
   String? presence,
 }) => switch (affichage.etat) {
   EtatSeanceFamille.salleOuverte => (
-    // C1-FENETRE : « Essai possible » de T-20 a T-5, la classe ouvre a T-5.
+    // « Essai possible » de T-20 a T-5, la classe ouvre a T-5.
     gauche: affichage.salleCourt,
     droite: affichage.ligneEtat,
     ton: affichage.essaiSeulement ? TonEtat.neutre : TonEtat.succes,
@@ -66,8 +66,8 @@ import 'rejoindre_avec_eleve.dart';
     droite: null,
     ton: TonEtat.accent,
   ),
-  // ELV-2-BIS : sous « Annulée », le motif ecrit sur la seance quand le
-  // serveur le rend ; sinon la phrase d'avant.
+  // Sous « Annulée », le motif ecrit sur la seance quand le serveur le rend ;
+  // sinon la phrase d'avant.
   EtatSeanceFamille.annulee || EtatSeanceFamille.annuleeTardive => (
     gauche: affichage.raisonAnnulation ?? affichage.ligneEtat,
     droite: null,
@@ -131,12 +131,10 @@ class CarteSeanceClasse extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H1 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final AppPalette palette = AppPalette.of(context);
     final SeanceFamille? lue = seance.value;
-    // Une seance annulee attenue la carte par sa surface (ANNUL-VIS-1).
+    // Une seance annulee attenue la carte par sa surface.
     final bool annulee =
         lue != null &&
         AffichageSeance.depuis(
@@ -201,7 +199,7 @@ class CarteSeanceClasse extends ConsumerWidget {
             groupeId: contexte.classeId,
             sessionId: horlogeClasse!.sessionId,
             eleve: contexte.eleve,
-            // C1-FENETRE : de T-20 a T-5, « Essayer la camera et le micro ».
+            // De T-20 a T-5, « Essayer la camera et le micro ».
             essai: essaiSeulementSelonHorloge(horlogeClasse),
           ),
         ];
@@ -216,10 +214,7 @@ class CarteSeanceClasse extends ConsumerWidget {
         Ecart.vXs,
         Text(
           t.classe.seance.aucuneDetail(
-            dePrenom: deDevant(
-              contexte.eleve.prenom,
-              cle: 'classe.seance.aucuneDetail',
-            ),
+            dePrenom: deDevant(contexte.eleve.prenom),
           ),
           style: discret,
         ),
@@ -230,7 +225,7 @@ class CarteSeanceClasse extends ConsumerWidget {
       laSeance,
       maintenantServeurUtc: maintenantServeurUtc,
       groupeId: contexte.classeId,
-      // UX-009 : le bandeau suit l'horloge qui ouvre le bouton du dessous.
+      // Le bandeau suit l'horloge qui ouvre le bouton du dessous.
       horlogeClasse: horlogeClasse,
     );
     final EtatPresence? presence = presenceUtile(affichage.etat)
@@ -258,8 +253,7 @@ class CarteSeanceClasse extends ConsumerWidget {
         compact: compact,
         etat: affichage.etatPastille,
       ),
-      // L'ouverture ne se verifie pas a l'heure du cours : quoi faire (K-59,
-      // directeur 06/11/2026, tranche par le garde-cap le 07/11).
+      // L'ouverture ne se verifie pas a l'heure du cours : quoi faire.
       if (affichage.aRecharger) ...<Widget>[
         Ecart.vSm,
         Align(
@@ -275,8 +269,6 @@ class CarteSeanceClasse extends ConsumerWidget {
           ),
         ),
       ],
-      // P6-SEANCE-NUMERO : « Seance 14 », rendu par le serveur ; sans rang,
-      // rien.
       if (affichage.numero != null && affichage.numero! > 0) ...<Widget>[
         Ecart.vSm,
         Text(
@@ -291,8 +283,8 @@ class CarteSeanceClasse extends ConsumerWidget {
         compact: compact,
         annulee: affichage.etatPastille == EtatPastilleSeance.annulee,
       ),
-      // FUSEAUX (04/11/2026) : l'heure de l'enseignant chez lui ; tant qu'elle
-      // n'est pas lue, celle de la classe.
+      // FUSEAUX : l'heure de l'enseignant chez lui ; tant qu'elle n'est pas
+      // lue, celle de la classe.
       if (affichage.groupeId != null && affichage.debutUtc != null) ...<Widget>[
         Ecart.vSm,
         HeureDouble(
@@ -309,9 +301,8 @@ class CarteSeanceClasse extends ConsumerWidget {
       ],
     ];
     return <Widget>[
-      // ECARTS-MAQUETTES (maquette Classe) : l'etat, les heures et l'heure de
-      // l'enseignant dans une zone enfoncee, au fond de page, plus bas que
-      // la carte, en clair comme en sombre.
+      // L'etat, les heures et l'heure de l'enseignant dans une zone enfoncee,
+      // au fond de page, plus bas que la carte, en clair comme en sombre.
       DecoratedBox(
         decoration: palette.surfaceCanvas.decoration(
           borderRadius: AppRadius.arrondiSm,
@@ -352,11 +343,11 @@ class CarteSeanceClasse extends ConsumerWidget {
     ];
   }
 
-  /// D6 : l'enfant rejoint la salle depuis l'appareil de son tuteur, sans
-  /// appairage. Salle ouverte ou seance en direct : « Rejoindre la salle avec
-  /// {prenom} », qui demande le jeton de l'eleve ; avant la porte, l'heure
-  /// d'ouverture, jamais un bouton qui ne peut pas aboutir (R7). Le serveur
-  /// seul decide : foyer, inscription a la seance, role eleve.
+  /// L'enfant rejoint la salle depuis l'appareil de son tuteur, sans appairage.
+  /// Salle ouverte ou seance en direct : « Rejoindre la salle avec {prenom} »,
+  /// qui demande le jeton de l'eleve ; avant la porte, l'heure d'ouverture,
+  /// jamais un bouton qui ne peut pas aboutir (R7). Le serveur seul decide :
+  /// foyer, inscription a la seance, role eleve.
   List<Widget> _rejoindreAvecEleve(
     BuildContext context,
     SeanceFamille laSeance,
@@ -390,7 +381,7 @@ class CarteSeanceClasse extends ConsumerWidget {
     if (etat == EtatSeanceFamille.aVenir && ouvre != null) {
       return <Widget>[
         Ecart.vSm,
-        // C1-FENETRE : l'avant-salle d'abord, la classe 5 minutes avant.
+        // L'avant-salle d'abord, la classe 5 minutes avant.
         Text(
           t.avantSalle.carteOuvre(
             heure: ouvre,
@@ -421,9 +412,8 @@ class _Enseignant extends StatelessWidget {
       cours: classe.nomCours,
       niveau: classe.niveauHumain,
     );
-    // AVATAR-1 : le nom de la classe est le titre ; l'enseignant est un couple
-    // avatar + nom du composant partage, avec au plus une ligne de role (le
-    // parcours).
+    // Le nom de la classe est le titre ; l'enseignant est un couple avatar +
+    // nom du composant partage, avec au plus une ligne de role (le parcours).
     return MergeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -438,8 +428,6 @@ class _Enseignant extends StatelessWidget {
                   const TextStyle(),
             ),
           ),
-          // P6-AGE-GENRE-CLASSE : pour qui est la classe, sous son nom ; sans
-          // genre ni public connus, rien.
           if (libellePublicClasseSql(classe.typePublic.valeurSql, classe.genre)
               case final String publicClasse) ...<Widget>[
             Ecart.vXs,
@@ -502,8 +490,8 @@ class _Bandeau extends StatelessWidget {
     final AppColorPair paire = palette.paireDe(ton);
     final EtatPastilleSeance? seance = etat;
     if (seance != null) {
-      // « En direct » et « Annulee » : le composant partage, jamais un point
-      // de couleur et un mot posés a la main (ON-AIR-1, ANNUL-VIS-1).
+      // « En direct » et « Annulee » : le composant partage, jamais un point de
+      // couleur et un mot posés a la main.
       final bool annulee = seance == EtatPastilleSeance.annulee;
       return MergeSemantics(
         child: Column(
@@ -566,7 +554,7 @@ class _Bandeau extends StatelessWidget {
           ),
           // Le point reste sur la premiere ligne de l'etat : quand
           // l'accompagnement passe dessous (320 px, texte x2), il n'est pas
-          // centre entre les deux lignes (COM-RC tour 7, lot L).
+          // centre entre les deux lignes.
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -640,8 +628,8 @@ class _Heures extends StatelessWidget {
     final String? complement = affichage.ville == null
         ? affichage.fuseau
         : null;
-    // « 4 octobre » reste sur une ligne quand il y tient : jamais « 4 » seul
-    // en fin de ligne, loin de son mois (COM-RC tour 7, lot L).
+    // « 4 octobre » reste sur une ligne quand il y tient : jamais « 4 » seul en
+    // fin de ligne, loin de son mois.
     Widget colonneHeure(String date) => _Colonne(
       icone: AppIcons.journee,
       libelle: date,
@@ -665,11 +653,11 @@ class _Heures extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints c) {
         // Deux colonnes seulement si chaque mot y tient entier, mesure sur la
-        // largeur REELLE du texte de chaque colonne (le medaillon et son
-        // ecart ; a droite, en plus, le filet et ses deux marges) ; sinon la
-        // duree passe sous l'heure, sans filet : a 320 px en texte x2, la
-        // demi-colonne coupait « Diman/che », « Duré/e » et « 14:1/0 »
-        // (COM-RC tour 7, lot L), comme le bloc seance de l'Accueil.
+        // largeur REELLE du texte de chaque colonne (le medaillon et son ecart
+        // ; a droite, en plus, le filet et ses deux marges) ; sinon la duree
+        // passe sous l'heure, sans filet : a 320 px en texte x2, la
+        // demi-colonne coupait « Diman/che », « Duré/e » et « 14:1/0 », comme
+        // le bloc seance de l'Accueil.
         bool tient(String? texte, TextStyle style, double largeur) =>
             texte == null ||
             largeurMotLePlusLong(context, texte, style, echelle) <= largeur;

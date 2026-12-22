@@ -1,7 +1,7 @@
-// COM-F : etats generiques des communications (spec sections 22 et 25), sur
+// Etats generiques des communications (spec sections 22 et 25), sur
 // EtatSysteme, Skeleton, BlocAsynchrone et OfflineBanner. Chaque etat se rend
-// avec le texte de la spec ; une capacite absente n'offre jamais
-// « Reessayer » ; le hors ligne suit horsLigneProvider.
+// avec le texte de la spec ; une capacite absente n'offre jamais « Reessayer »
+// ; le hors ligne suit horsLigneProvider.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

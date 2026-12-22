@@ -2,12 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-/// C6-CHARGEMENT, revue finale (04/12/2026) : une saisie qu'un rechargement
-/// perdrait est ouverte (le cahier de transmission, base de la paie de
-/// l'enseignant). La page qui la porte arme la garde tant qu'elle est montee
-/// ([armer], puis la fonction rendue a sa sortie) ; l'avis de nouvelle
-/// version ne se montre pas et la mise a jour au retour ne se fait pas
-/// (`seanceEnCours`).
+/// C6-CHARGEMENT, revue finale : une saisie qu'un rechargement perdrait est
+/// ouverte (le cahier de transmission, base de la paie de l'enseignant). La
+/// page qui la porte arme la garde tant qu'elle est montee ([armer], puis la
+/// fonction rendue a sa sortie) ; l'avis de nouvelle version ne se montre pas
+/// et la mise a jour au retour ne se fait pas (`seanceEnCours`).
 ///
 /// Une garde posee par la page, et non lue dans l'adresse : ouvert par
 /// `GoRouter.push` depuis la Journee, le cahier laisse l'adresse de base

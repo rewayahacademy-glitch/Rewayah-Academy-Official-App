@@ -1,7 +1,7 @@
-// La Bibliotheque sur l'Accueil du tuteur (PROFILS P2, garde-cap,
-// 11/11/2026) : dans le bloc de la classe de l'enfant choisi, donc un
-// toucher depuis l'Accueil. Elle sort du Compte. Lue sur la capacite
-// `peutOuvrirBibliotheque`, jamais sur un role ; rien quand elle manque.
+// La Bibliotheque sur l'Accueil du tuteur : dans le bloc de la classe de
+// l'enfant choisi, donc un toucher depuis l'Accueil. Elle sort du Compte. Lue
+// sur la capacite `peutOuvrirBibliotheque`, jamais sur un role ; rien quand
+// elle manque.
 
 import 'dart:async';
 

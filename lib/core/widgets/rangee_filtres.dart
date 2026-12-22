@@ -71,12 +71,11 @@ class RangeeFiltres extends StatefulWidget {
     super.key,
   });
 
-  /// PE-D3 (directeur, 19/11/2026 : « Effacer » visible dans la feuille des
-  /// filtres) : relache tous les filtres de l'ecran, quand l'ecran sait le
-  /// faire d'un coup. Nul (par defaut) : la feuille « Plus » relache elle-meme
-  /// les puces qu'elle range ([effacables]) ; si l'une d'elles ne sait pas se
-  /// relacher, « Tout effacer » n'est pas propose (jamais un bouton qui ne
-  /// peut pas aboutir).
+  /// PE-D3 : relache tous les filtres de l'ecran, quand l'ecran sait le faire
+  /// d'un coup. Nul (par defaut) : la feuille « Plus » relache elle-meme les
+  /// puces qu'elle range ([effacables]) ; si l'une d'elles ne sait pas se
+  /// relacher, « Tout effacer » n'est pas propose (jamais un bouton qui ne peut
+  /// pas aboutir).
   final VoidCallback? onEffacer;
 
   /// La cle de « Tout effacer » dans la feuille « Plus » (tests).
@@ -125,11 +124,11 @@ class RangeeFiltres extends StatefulWidget {
   /// reste. Opt-in, adopte liste par liste.
   final bool enPanneau;
 
-  /// LISTES-3 : l'icone qui replie ou deplie le panneau des filtres
-  /// ([enPanneau]), dans la tete de la page, a cote de l'action principale.
-  /// [retenus] : le nombre de filtres retenus, dit dans le libelle (« Filtres,
-  /// 2 »). L'icone est marquee quand le panneau est ouvert ou qu'un filtre
-  /// est retenu : rien n'est cache sans le dire.
+  /// L'icone qui replie ou deplie le panneau des filtres ([enPanneau]), dans la
+  /// tete de la page, a cote de l'action principale. [retenus] : le nombre de
+  /// filtres retenus, dit dans le libelle (« Filtres, 2 »). L'icone est marquee
+  /// quand le panneau est ouvert ou qu'un filtre est retenu : rien n'est cache
+  /// sans le dire.
   static Widget bascule({
     required bool ouverts,
     required int retenus,
@@ -146,10 +145,10 @@ class RangeeFiltres extends StatefulWidget {
     onPress: onBasculer,
   );
 
-  /// Le nombre de puces montrees au plus avant « Plus » (3 par defaut,
-  /// LISTES-1). Une liste dont la barre de commandes ne garde que les deux
-  /// filtres les plus employes en passe 2 : tous les autres restent dans la
-  /// feuille « Plus ». Jamais en dessous de 1.
+  /// Le nombre de puces montrees au plus avant « Plus ». Une liste dont la
+  /// barre de commandes ne garde que les deux filtres les plus employes en
+  /// passe 2 : tous les autres restent dans la feuille « Plus ». Jamais en
+  /// dessous de 1.
   final int visiblesMax;
 
   /// Les puces, dans l'ordre de lecture.
@@ -164,8 +163,7 @@ class RangeeFiltres extends StatefulWidget {
   /// La couleur du curseur de defilement : a mi-chemin entre le filet
   /// (`borderHairline`, la piste) et le bord fort (`borderStrong`, le bord
   /// d'une puce). Il se distingue de la piste mais reste plus pale que tout
-  /// bord de puce : il ne se lit jamais comme un soulignement d'onglet
-  /// (FILTRES-1b, reprise ; decide par delegation le 09/10).
+  /// bord de puce : il ne se lit jamais comme un soulignement d'onglet.
   static Color curseurDefilement(AppPalette palette) => Color.lerp(
     palette.borderHairline.asBorderSide().color,
     palette.borderStrong.asBorderSide().color,
@@ -245,10 +243,9 @@ class _RangeeFiltresState extends State<RangeeFiltres> {
   void initState() {
     super.initState();
     // A l'ouverture, le filtre retenu se voit, meme s'il est loin dans la
-    // rangee (une page ouverte filtree, un filtre par defaut), et le debut
-    // de la vue reste lisible (FILTRES-1b) : la rangee defile du moins
-    // possible et s'arrete au debut d'une puce, jamais au milieu d'un
-    // libelle.
+    // rangee (une page ouverte filtree, un filtre par defaut), et le debut de
+    // la vue reste lisible : la rangee defile du moins possible et s'arrete au
+    // debut d'une puce, jamais au milieu d'un libelle.
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (mounted) _placerRetenu(widget.filtres.indexWhere(_retenu));
     });
@@ -344,10 +341,10 @@ class _RangeeFiltresState extends State<RangeeFiltres> {
   static const double _largeurFondu = AppSpacing.xxl;
 
   /// Vrai pour une puce qui porte un filtre en cours : une `FilterPill`
-  /// retenue, un `MenuFiltre` qui porte une valeur, ou une puce composee
-  /// (une `FilterPill` enveloppee, par exemple dans un `Semantics`) qui le
-  /// declare par [PuceFiltre]. Une puce composee qui ne le declare pas
-  /// n'est jamais amenee dans la vue (FILTRES-1b, reprise).
+  /// retenue, un `MenuFiltre` qui porte une valeur, ou une puce composee (une
+  /// `FilterPill` enveloppee, par exemple dans un `Semantics`) qui le declare
+  /// par [PuceFiltre]. Une puce composee qui ne le declare pas n'est jamais
+  /// amenee dans la vue.
   static bool _retenu(Widget w) => switch (w) {
     final PuceFiltre p => p.retenue,
     final FilterPill p => p.retenue,
@@ -366,9 +363,8 @@ class _RangeeFiltresState extends State<RangeeFiltres> {
     final bool deborde = m.maxScrollExtent > 0;
     final bool avant = m.pixels > m.minScrollExtent + 0.5;
     final bool apres = m.pixels < m.maxScrollExtent - 0.5;
-    // Seuls les changements d'etat reconstruisent la rangee : le fondu,
-    // lui, suit chaque pas de defilement en se redessinant seul
-    // ([RenduFonduBordsRangee] ecoute le controleur, COUPE-MOTS-FOND-1).
+    // Seuls les changements d'etat reconstruisent la rangee : le fondu, lui,
+    // suit chaque pas de defilement en se redessinant seul.
     if (deborde != _deborde || avant != _avant || apres != _apres) {
       setState(() {
         _deborde = deborde;
@@ -401,10 +397,10 @@ class _RangeeFiltresState extends State<RangeeFiltres> {
 
   /// Ouvre la feuille des filtres ranges sous « Plus ».
   ///
-  /// PE-D3 (directeur, 19/11/2026) : chaque filtre y prend **toute la
-  /// largeur** de la feuille, un par ligne (un doigt n'a plus a viser une
-  /// puce au milieu d'un nuage), et « Tout effacer » reste au pied de la
-  /// feuille, visible sans defiler, tant qu'un filtre est retenu.
+  /// PE-D3 : chaque filtre y prend **toute la largeur** de la feuille, un par
+  /// ligne (un doigt n'a plus a viser une puce au milieu d'un nuage), et « Tout
+  /// effacer » reste au pied de la feuille, visible sans defiler, tant qu'un
+  /// filtre est retenu.
   Future<void> _ouvrirFeuille(BuildContext context) {
     final int depuis = _visibles;
     List<Widget> ranges() => <Widget>[
@@ -466,7 +462,7 @@ class _RangeeFiltresState extends State<RangeeFiltres> {
   @override
   Widget build(BuildContext context) {
     if (widget.enPanneau) {
-      // LISTES-3 : toutes les puces, sur autant de lignes qu'il faut.
+      // Toutes les puces, sur autant de lignes qu'il faut.
       return Wrap(
         spacing: AppSpacing.sm,
         runSpacing: AppSpacing.sm,
@@ -492,17 +488,13 @@ class _RangeeFiltresState extends State<RangeeFiltres> {
           onNotification: _mesurer,
           child: NotificationListener<ScrollUpdateNotification>(
             onNotification: _suivre,
-            // FILTRES-1b : une barre de defilement **neutre et discrete**,
-            // avec sa piste : sous les puces, un trait d'accent, puis un
-            // trait gris fonce, se lisaient comme le soulignement d'un
-            // onglet actif. La piste sur toute la largeur et un curseur
-            // pale (a mi-chemin entre le filet et le bord fort, toujours
-            // moins marque que le bord d'une puce) disent « barre de
-            // defilement », sans rien designer ; la puce retenue reste la
-            // seule marque de selection.
-            // Gardee visible des que la rangee deborde : sur ordinateur, la
-            // molette ne fait pas defiler une rangee horizontale, et c'est
-            // elle qu'on tire a la souris.
+            // La piste sur toute la largeur et un curseur pale (a mi-chemin
+            // entre le filet et le bord fort, toujours moins marque que le bord
+            // d'une puce) disent « barre de defilement », sans rien designer ;
+            // la puce retenue reste la seule marque de selection. Gardee
+            // visible des que la rangee deborde : sur ordinateur, la molette ne
+            // fait pas defiler une rangee horizontale, et c'est elle qu'on tire
+            // a la souris.
             child: RawScrollbar(
               controller: _defilement,
               thumbVisibility: _deborde,
@@ -575,7 +567,7 @@ class FonduBordsRangee extends SingleChildRenderObjectWidget {
   final Color couleur;
 
   /// Le defilement de la rangee : chaque pas redessine le masque, sans
-  /// reconstruire la rangee (COUPE-MOTS-FOND-1).
+  /// reconstruire la rangee.
   final Listenable defilement;
 
   @override
@@ -595,13 +587,12 @@ class FonduBordsRangee extends SingleChildRenderObjectWidget {
 }
 
 /// Le rendu de [FonduBordsRangee] : l'etat du fondu se lit sur les puces
-/// POSEES, au moment de peindre (la mise en page est alors celle de l'image
-/// en cours, jamais la precedente), et le masque se pose sur un calque
-/// `ShaderMaskLayer` (COUPE-MOTS-FOND-1). Un bord porte un fondu des qu'il
-/// cache une puce, entiere ou en partie, et ce fondu couvre toute la partie
-/// visible de la puce coupee (au moins [largeurMinimale], au plus la moitie
-/// de la vue) : une puce a moitie visible s'efface, elle ne s'arrete jamais
-/// net.
+/// POSEES, au moment de peindre (la mise en page est alors celle de l'image en
+/// cours, jamais la precedente), et le masque se pose sur un calque
+/// `ShaderMaskLayer`. Un bord porte un fondu des qu'il cache une puce, entiere
+/// ou en partie, et ce fondu couvre toute la partie visible de la puce coupee
+/// (au moins [largeurMinimale], au plus la moitie de la vue) : une puce a
+/// moitie visible s'efface, elle ne s'arrete jamais net.
 class RenduFonduBordsRangee extends RenderProxyBox {
   /// Cree le rendu.
   RenduFonduBordsRangee(this._couleur, this._sens, this._defilement);

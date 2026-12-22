@@ -1,9 +1,8 @@
-// LIVRES-2 : le texte du Coran du moteur des livres est identique, octet pour
-// octet, a celui que le depot charge en base (la migration
-// `0013_corpus_coranique.sql`, seule source des tables `verset`, `sourate`,
-// `juz` et `page_mushaf`). Verset par verset, puis par une empreinte du tout
-// que la base peut recalculer elle-meme (requete dans
-// `tool/corpus_tanzil_sql.dart`).
+// Le texte du Coran du moteur des livres est identique, octet pour octet, a
+// celui que le depot charge en base (la migration `0013_corpus_coranique.sql`,
+// seule source des tables `verset`, `sourate`, `juz` et `page_mushaf`). Verset
+// par verset, puis par une empreinte du tout que la base peut recalculer
+// elle-meme (requete dans `tool/corpus_tanzil_sql.dart`).
 
 import 'dart:convert';
 import 'dart:io';
@@ -19,11 +18,8 @@ import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import '../../../tool/corpus_tanzil_sql.dart';
 import '../../support/livres_du_site.dart';
 
-/// L'empreinte du texte de la migration, relevee le 30/11/2026 (6 236
-/// versets, `sourate:verset:page`, tabulation, texte, saut de ligne), par ce
-/// code et par une lecture independante de la migration (expression
-/// reguliere Python) : meme valeur. Si la base de production porte le meme
-/// texte, la requete de `empreinteVersets` y rend cette valeur.
+/// Si la base de production porte le meme texte, la requete de
+/// `empreinteVersets` y rend cette valeur.
 const String _empreinteDuTexte =
     '4bdc7a81968f7960ae8645f76a9a0cbd0b14f363a07b757201f8b7ae40ee86cd';
 

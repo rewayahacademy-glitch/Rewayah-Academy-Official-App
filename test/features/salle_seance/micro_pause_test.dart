@@ -1,8 +1,7 @@
-// P6-MICRO-PAUSE (directeur, 11/12/2026) : pendant la pause, le serveur retire
-// le droit de publier des eleves. A l'ecran : le bouton du micro n'est pas
-// rendu (il ne peut pas aboutir), une phrase dit la raison ; a la reprise, le
-// droit revient, le bouton aussi, et le micro reste ferme.
-// Captures (390 et 1024, clair et sombre) : sautees sans CAPTURE_DIR.
+// A l'ecran : le bouton du micro n'est pas rendu (il ne peut pas aboutir), une
+// phrase dit la raison ; a la reprise, le droit revient, le bouton aussi, et le
+// micro reste ferme. Captures (390 et 1024, clair et sombre) : sautees sans
+// CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

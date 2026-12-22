@@ -1,14 +1,10 @@
-// CPT-COM (R-FIN-20, CPT-BR-11, contrat C-12) : « Relancer » du Comptable
-// ouvre le fil metier « Profil de paiement » de Communications V1
-// (`PortMessagesMetier.filPourObjet(TypeObjetLie.profilPaiement, id)`), le
-// message modele §27.3 prerempli comme brouillon du fil, rien d'envoye sans
-// « Envoyer ». Aucune messagerie Finance (R-FIN-21) : aucun autre port.
+// Aucune messagerie Finance : aucun autre port.
 //
-// Couvre : le contrat additif (valeur `profilPaiement`, repli sur `autre`),
-// le parcours depuis le profil (routeur de production), les etats de la
-// relance (chargement, indisponible, echec, refus, objet etranger), le
-// brouillon deja en cours garde, les etats de la page du fil, et le
-// parcours dans la VRAIE coquille du Comptable (route de demonstration).
+// Couvre : le contrat additif (valeur `profilPaiement`, repli sur `autre`), le
+// parcours depuis le profil (routeur de production), les etats de la relance
+// (chargement, indisponible, echec, refus, objet etranger), le brouillon deja
+// en cours garde, les etats de la page du fil, et le parcours dans la VRAIE
+// coquille du Comptable (route de demonstration).
 
 import 'dart:async';
 
@@ -214,9 +210,8 @@ void main() {
       ]);
       expect(find.byType(FilProfilPaiementPage), findsOneWidget);
       expect(find.byType(FilContextuel), findsOneWidget);
-      // CONVERSATIONS-PARTOUT (directeur, 16/11/2026) : au telephone, la
-      // conversation est une page a elle, la barre compacte de Messages
-      // (nom de la personne) tient lieu de titre de page.
+      // Au telephone, la conversation est une page a elle, la barre compacte de
+      // Messages (nom de la personne) tient lieu de titre de page.
       expect(find.byKey(BarreConversation.cle), findsOneWidget);
       // L'objet du fil, rendu par le port : « Profil de paiement », sans
       // repeter le nom de l'interlocuteur, deja en tete du fil.
@@ -235,7 +230,7 @@ void main() {
         findsNothing,
       );
       expect(_champ(tester), t.comptable.beneficiaires.profil.messageModele);
-      // D5 : rien n'est parti sans « Envoyer ».
+      // Rien n'est parti sans « Envoyer ».
       expect(messages.clesRecues, isEmpty);
       expect(messages.filEnMemoire('fil-$_ens01')!.messages, isEmpty);
       verifierUnSeulBoutonPlein(tester);
@@ -276,7 +271,7 @@ void main() {
       expect(
         find.descendant(
           of: bouton,
-          // BOUTON-ATTENTE : l'attente vivante remplace l'anneau.
+          // L'attente vivante remplace l'anneau.
           matching: find.byType(AttenteVivante),
         ),
         findsOneWidget,
@@ -416,7 +411,7 @@ void main() {
 
   group('Vraie coquille du Comptable (route de demonstration)', () {
     // Chaque parcours part d'une session de demonstration vierge : aucun
-    // brouillon ni message herite d'un autre test (revue CPT-COM).
+    // brouillon ni message herite d'un autre test.
     setUp(reinitialiserDemoBeneficiaires);
 
     Future<void> monterCoquille(WidgetTester tester, Size taille) async {

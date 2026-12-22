@@ -27,13 +27,10 @@ import '../../core/widgets/skeleton.dart';
 import 'feuille_plage.dart';
 import 'plages.dart';
 
-/// `ENS-06` « Mes disponibilites » : une ligne par plage (DISPO-1).
-///
-/// Le directeur, 01/10 23:16 : la grille de cases jour x heure etait trop
-/// compliquee. L'ecran lit donc les heures posees comme des plages
-/// « Lundi | de 17 h | a 23 h », et « Ajouter une plage » ouvre une feuille
-/// (jours en puces, « de » et « a » dans deux listes, raccourcis). Toucher une
-/// plage ouvre la meme feuille, preremplie, pour la modifier ou la supprimer.
+/// L'ecran lit donc les heures posees comme des plages « Lundi | de 17 h | a 23
+/// h », et « Ajouter une plage » ouvre une feuille (jours en puces, « de » et «
+/// a » dans deux listes, raccourcis). Toucher une plage ouvre la meme feuille,
+/// preremplie, pour la modifier ou la supprimer.
 class PlagesDisponibilite extends ConsumerStatefulWidget {
   /// Cree la section.
   const PlagesDisponibilite({super.key});
@@ -90,9 +87,8 @@ class _PlagesDisponibiliteEtat extends ConsumerState<PlagesDisponibilite> {
       return const Skeleton.liste(lignes: 6);
     }
 
-    // FUSEAU-IDENTITE-PRO (garde-cap, 12/11/2026) : le fuseau du profil, lu
-    // par `mon_horloge`, sans repli. Sans lui, aucune disponibilite ne se
-    // pose : on n'ecrit jamais Paris sans le dire.
+    // Le fuseau du profil, lu par `mon_horloge`, sans repli. Sans lui, aucune
+    // disponibilite ne se pose : on n'ecrit jamais Paris sans le dire.
     final AsyncValue<MonHorloge?> horloge = ref.watch(monHorlogeProvider);
     final AsyncValue<List<Creneau>> creneaux = ref.watch(
       disponibilitesProvider(monId),
@@ -340,10 +336,7 @@ class _ListePlages extends StatelessWidget {
     // textes, « Lundi, de 17 h, a 23 h », une seule fois.
 
     if (colonnes) {
-      // DISPO-1b : les trois colonnes tiennent dans le CORPS de la ligne,
-      // sans tete de ligne (`meneur`) : le filet du groupe court ainsi sous
-      // le jour, « de » et « a », comme sur les autres listes a filets. Le
-      // jour est le libelle ; « de » et « a » forment la suite de la ligne,
+      // Le jour est le libelle ; « de » et « a » forment la suite de la ligne,
       // calee a la largeur de jour mesuree pour que « de » commence au meme
       // bord sur chaque ligne.
       return LigneRubrique(

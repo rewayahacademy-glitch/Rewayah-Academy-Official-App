@@ -40,19 +40,17 @@ class IdentiteBeneficiaire {
   /// Enseignant ou contractuel.
   final TypeBeneficiaire type;
 
-  /// Vrai quand le beneficiaire est lie a l'operateur : paiement sensible
-  /// (§21.4).
+  /// Vrai quand le beneficiaire est lie a l'operateur : paiement sensible.
   final bool lieALOperateur;
 
-  /// Vrai quand le beneficiaire est la personne connectee : « Payer » absent,
-  /// « Traitement par un autre responsable requis » (§20). Rendu par la
-  /// source, jamais compare a un identifiant local.
+  /// Vrai quand le beneficiaire est la personne connectee : « Payer » absent, «
+  /// Traitement par un autre responsable requis ». Rendu par la source, jamais
+  /// compare a un identifiant local.
   final bool estMoi;
 }
 
-/// Une destination de paiement **masquee par la source** (spec §16.3) :
-/// « Orange Money •••• 4423 ». L'app ne recoit ni ne conserve jamais une
-/// coordonnee complete (`CPT-BR.md` §1).
+/// Une destination de paiement **masquee par la source** : « Orange Money ••••
+/// 4423 ». L'app ne recoit ni ne conserve jamais une coordonnee complete.
 @immutable
 class DestinationMasquee {
   /// Cree la destination.
@@ -82,11 +80,11 @@ class DestinationMasquee {
   /// La devise ISO 4217 de la destination.
   final String devise;
 
-  /// L'etat de verification de la methode (§19).
+  /// L'etat de verification de la methode.
   final EtatProfilPaiement verification;
 
   /// La date de derniere modification, quand la source la rend : une
-  /// modification recente rend le paiement sensible (§21.4).
+  /// modification recente rend le paiement sensible.
   final DateTime? derniereModification;
 }
 
@@ -105,7 +103,7 @@ class PermissionsFinance {
   /// Les actions permises.
   final Set<ActionFinance> actions;
 
-  /// Pour chaque action attendue mais absente, la raison rendue (DR-19).
+  /// Pour chaque action attendue mais absente, la raison rendue.
   final Map<ActionFinance, RaisonBlocage> blocages;
 
   /// Vrai si [action] est permise.
@@ -116,7 +114,7 @@ class PermissionsFinance {
   RaisonBlocage? raisonDe(ActionFinance action) => blocages[action];
 }
 
-/// Le solde d'un coffre (spec §8.1), avec sa part rendue en pour mille.
+/// Le solde d'un coffre, avec sa part rendue en pour mille.
 @immutable
 class SoldeCoffre {
   /// Cree le solde.
@@ -141,8 +139,8 @@ class SoldeCoffre {
   final String? regleUsage;
 }
 
-/// La synthese de tresorerie (`AvailableTreasurySummary`, spec §11, §12.1) :
-/// la Tresorerie libre est le chiffre central, jamais le solde brut.
+/// La synthese de tresorerie : la Tresorerie libre est le chiffre central,
+/// jamais le solde brut.
 @immutable
 class SyntheseTresorerie {
   /// Cree la synthese.
@@ -156,7 +154,7 @@ class SyntheseTresorerie {
   /// La tresorerie detenue (solde brut : jamais presentee comme depensable).
   final Montant detenue;
 
-  /// La tresorerie reellement libre (§11).
+  /// La tresorerie reellement libre.
   final Montant libre;
 
   /// Les fonds proteges (somme des coffres proteges, rendue par la source).
@@ -166,7 +164,7 @@ class SyntheseTresorerie {
   final Montant enTransit;
 }
 
-/// Le mode d'objectif de la Reserve strategique (spec §9.2).
+/// Le mode d'objectif de la Reserve strategique.
 enum ModeObjectifReserve {
   /// Mode A : montant cible fixe (10 USD comme 1 000 000 USD).
   montantFixe,
@@ -175,8 +173,8 @@ enum ModeObjectifReserve {
   couvertureMois,
 }
 
-/// Les indicateurs de la Reserve strategique (spec §9.7), rendus par la
-/// source. Le titre reste toujours « Reserve strategique » (§9.1).
+/// Les indicateurs de la Reserve strategique, rendus par la source. Le titre
+/// reste toujours « Reserve strategique ».
 @immutable
 class IndicateursReserve {
   /// Cree les indicateurs.
@@ -220,8 +218,7 @@ class IndicateursReserve {
   final DateTime? prochaineAllocation;
 }
 
-/// Un prestataire de paiement reellement active (spec §42 ; CPT-BR-10). Nom
-/// neutre, jamais un logo (DR-21).
+/// Un prestataire de paiement reellement active. Nom neutre, jamais un logo.
 @immutable
 class PrestataireFinance {
   /// Cree le prestataire.
@@ -245,8 +242,8 @@ class PrestataireFinance {
   final Montant? solde;
 }
 
-/// Une entree du journal d'une operation (spec §48 ; CPT-BR-17). Le
-/// frontend n'invente aucun audit : chaque champ vient de la source.
+/// Une entree du journal d'une operation. Le frontend n'invente aucun audit :
+/// chaque champ vient de la source.
 @immutable
 class EntreeJournal {
   /// Cree l'entree.
@@ -298,8 +295,8 @@ class EntreeJournal {
   final String? reference;
 }
 
-/// Une ligne de calcul d'une obligation (spec §13.3, §23) : « Classe
-/// Al-Fajr 100 USD », chacune avec sa source.
+/// Une ligne de calcul d'une obligation : « Classe Al-Fajr 100 USD », chacune
+/// avec sa source.
 @immutable
 class LigneCalcul {
   /// Cree la ligne.
@@ -328,7 +325,7 @@ class LigneCalcul {
   /// La source lisible.
   final String source;
 
-  /// L'auteur d'un ajustement ou d'un bonus (§23).
+  /// L'auteur d'un ajustement ou d'un bonus.
   final String? auteur;
 
   /// La validation d'un ajustement, lisible.
@@ -340,19 +337,18 @@ class LigneCalcul {
   /// La route de la source quand elle en a une dans l'application.
   final String? route;
 
-  /// La correction de paie de la seance (PAIE-SUITE, 11/12/2026), quand le
-  /// serveur en a ecrit une : le [montant] est deja le nouveau.
+  /// La correction de paie de la seance, quand le serveur en a ecrit une : le
+  /// [montant] est deja le nouveau.
   final CorrectionPaie? correction;
 
-  /// H13 (18/12/2026) : pour un cours du releve d'un enseignant, si la
-  /// direction peut retenir sa paie et ou en sont ses examens ; `null`
-  /// ailleurs, ou pour un serveur d'avant le lot.
+  /// Pour un cours du releve d'un enseignant, si la direction peut retenir sa
+  /// paie et ou en sont ses examens ; `null` ailleurs, ou pour un serveur
+  /// d'avant le lot.
   final ExamenLigneReleve? examen;
 }
 
-/// Une correction de paie d'une seance (PAIE-SUITE, migration
-/// 20261211260000) : l'ancien et le nouveau montant, l'ecart et le motif,
-/// tels que le serveur les a ecrits.
+/// 20261211260000) : l'ancien et le nouveau montant, l'ecart et le motif, tels
+/// que le serveur les a ecrits.
 @immutable
 class CorrectionPaie {
   /// Cree la correction.

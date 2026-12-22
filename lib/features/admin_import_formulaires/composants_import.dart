@@ -1,6 +1,6 @@
-// Les briques de l'import des formulaires (`ADM-23`) : la question d'un pas, ses
-// actions, les trois formes de la liste des pas (barre sur telephone, disques
-// sur tablette, rail sur bureau), les compteurs et les listes de lignes.
+// Les briques de l'import des formulaires : la question d'un pas, ses actions,
+// les trois formes de la liste des pas (barre sur telephone, disques sur
+// tablette, rail sur bureau), les compteurs et les listes de lignes.
 //
 // Un seul bouton plein par pas (K-56) : `ActionsDuPas` le pose, nulle part
 // ailleurs. Les actions secondaires sont des liens (`LienFleche`) ou le

@@ -8,10 +8,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// **Le defaut de plateforme, jamais une exception de profil.** Certaines de
 /// ces cles (`session_duration_minutes`, `max_students_per_teacher`...) ont
 /// deja une surcharge par profil sous Operations > Regles individuelles
-/// (`rule_overrides`, `core/regles/service_regles.dart`). Ce service n'y
-/// touche pas : il edite uniquement la valeur qui s'applique quand aucune
-/// surcharge n'existe -- deux natures differentes, deux routes canoniques,
-/// jamais le meme reglage a deux endroits (`ADMIN_FINANCE_CONFIGURATION.md`).
+/// (`rule_overrides`, `core/regles/service_regles.dart`). Ce service n'y touche
+/// pas : il edite uniquement la valeur qui s'applique quand aucune surcharge
+/// n'existe -- deux natures differentes, deux routes canoniques, jamais le meme
+/// reglage a deux endroits.
 @immutable
 class ValeurConfig {
   /// Cree une valeur lue.
@@ -98,8 +98,7 @@ final Provider<ServiceConfiguration> serviceConfigurationProvider =
 /// La cle du reglage « Depassement autorise apres la fin prevue ».
 const String cleDepassementSeance = 'grace_after_end_minutes';
 
-/// PAUSE-SERVEUR (directeur, 12/11/2026) : la duree de la pause par defaut
-/// d'une classe d'adultes (10 min, decision du 18/10).
+/// La duree de la pause par defaut d'une classe d'adultes.
 const String clePauseAdultes = 'seance.pause_minutes_adulte';
 
 /// La duree de la pause par defaut d'une classe d'enfants (5 min, 12/10).
@@ -122,13 +121,11 @@ const List<String> clesPause = <String>[
   clePauseResteMinimum,
 ];
 
-/// HORS-SALLE-2 : le journal des sorties de l'application est-il allume ?
-/// Faux par defaut : la direction ne l'allume qu'apres la validation des
-/// textes de l'accord par le directeur.
+/// Le journal des sorties de l'application est-il allume ?
 const String cleSortiesJournalActif = 'salle.sorties.journal_actif';
 
-/// HORS-SALLE-2 : le delai hors de l'application avant la sortie de la salle,
-/// en secondes (30 par defaut, de 5 a 600, verifie par le serveur).
+/// Le delai hors de l'application avant la sortie de la salle, en secondes (30
+/// par defaut, de 5 a 600, verifie par le serveur).
 const String cleSortiesDelai = 'salle.sorties.delai_secondes';
 
 /// Les deux reglages des sorties de l'application
@@ -138,8 +135,8 @@ const List<String> clesSorties = <String>[
   cleSortiesDelai,
 ];
 
-/// REGLAGES-CLASSES (directeur, 13/12/2026) : le nombre d'eleves pour ouvrir
-/// une classe (`0043`, 4 depuis `20261017110800`).
+/// Le nombre d'eleves pour ouvrir une classe (`0043`, 4 depuis
+/// `20261017110800`).
 const String cleClassesMinimum = 'groupe.minimum_lancement';
 
 /// Le nombre d'eleves au plus dans une classe d'enfants (`0043`, 5).
@@ -171,15 +168,13 @@ const List<String> clesClasses = <String>[
 /// Les cles du domaine Configuration > Regles -- les defauts de plateforme,
 /// jamais les surcharges par profil (Operations > Regles individuelles).
 const List<String> clesRegles = <String>[
-  // H16-CAISSE (directeur, 18/12/2026) : `absence_threshold_minutes` n'est
-  // plus lu ni montre (aucune fonction du serveur ne le lit) ; la ligne
-  // d'app_config reste en base.
+  // `absence_threshold_minutes` n'est plus lu ni montre (aucune fonction du
+  // serveur ne le lit) ; la ligne d'app_config reste en base.
   'session_duration_minutes',
   'break_minutes_between_sessions',
-  // CHRONO-ETAT (directeur, 11/11/2026) : le depassement autorise apres la
-  // fin prevue d'une seance (la salle reste ouverte, le chrono compte en
-  // plus). La cle existe depuis `0033_tc_vues_rpc.sql` ; elle devient
-  // reglable par la direction.
+  // Le depassement autorise apres la fin prevue d'une seance (la salle reste
+  // ouverte, le chrono compte en plus). La cle existe depuis
+  // `0033_tc_vues_rpc.sql` ; elle devient reglable par la direction.
   cleDepassementSeance,
   'max_students_per_teacher',
   'matching_horizon_weeks',
@@ -187,68 +182,59 @@ const List<String> clesRegles = <String>[
   'child_ui_mode_max_age',
   'max_devices_per_student',
   'max_concurrent_sessions_per_profile',
-  // Le nombre maximal de Classes par enseignant (decision du directeur du
-  // 22/10/2026, migration 20261022000200_classes_plafond_par_enseignant.sql) :
-  // 3 par defaut, de 1 a 80. Un serveur d'avant ce lot ne la rend pas.
+  // Le nombre maximal de Classes par enseignant : 3 par defaut, de 1 a 80. Un
+  // serveur d'avant ce lot ne la rend pas.
   cleClassesParEnseignant,
   // L'enseignant qui n'a pas rejoint la salle (regle A3, migration
   // 20261102500000_remplacement_auto.sql) : trois minutes comptees depuis le
-  // debut de la seance, dans cet ordre strict. Reglables ici sur demande du
-  // directeur du 01/11/2026. Un serveur d'avant A3 ne les rend pas.
+  // debut de la seance, dans cet ordre strict. Un serveur d'avant A3 ne les
+  // rend pas.
   ...clesRemplacement,
-  // A3-bis (02/11/2026, migration 20261105700000) : l'alerte a la direction
-  // quand personne n'est dans la salle, et la seance creee tard. Un serveur
-  // d'avant A3-bis ne les rend pas.
+  // L'alerte a la direction quand personne n'est dans la salle, et la seance
+  // creee tard. Un serveur d'avant A3-bis ne les rend pas.
   ...clesRemplacementA3bis,
-  // SNT (03/11/2026, migration 20261106500000) : la seance non tenue,
-  // reportee. Un serveur d'avant SNT ne la rend pas.
+  // SNT : la seance non tenue, reportee. Un serveur d'avant SNT ne la rend pas.
   cleRemplacementSeanceNonTenue,
-  // V1-a (03/11/2026, migration 20261108000001) : la regle des fondateurs
-  // d'un entretien, reglee ici (V2-a). Un serveur d'avant V1-a ne les rend pas.
+  // La regle des fondateurs d'un entretien, reglee ici (V2-a). Un serveur
+  // d'avant V1-a ne les rend pas.
   cleEntretiensRegleFondateurs,
   cleEntretiensFondateursMinimum,
-  // REVENUS-VERITE (06/11/2026, migration 20261110200000) : le jour de paie,
-  // un objet {"jourDebut", "jourFin"}. Un serveur d'avant ce lot ne le rend
-  // pas.
+  // Le jour de paie, un objet {"jourDebut", "jourFin"}. Un serveur d'avant ce
+  // lot ne le rend pas.
   clePaieFenetreVersement,
-  // H1-SUITE (18/12/2026, migration 20261218100000) : le plafond d'un
-  // montant fixe pour une seance, et la devise de reference pour le dire. Un
-  // serveur d'avant ce lot ne rend pas le plafond.
+  // Le plafond d'un montant fixe pour une seance, et la devise de reference
+  // pour le dire. Un serveur d'avant ce lot ne rend pas le plafond.
   clePaieSeanceMontantMax,
   cleDeviseReference,
-  // H13 (directeur, 18/12/2026) : quand un enseignant est paye pour une
-  // seance, regle par la direction et lu par la paie au moment ou elle compte
-  // la seance (migration 20261218600000). La duree des enfants est la cle
-  // existante `session_paid_minimum_minutes`. Un serveur d'avant H13 ne rend
-  // pas les trois autres.
+  // Quand un enseignant est paye pour une seance, regle par la direction et lu
+  // par la paie au moment ou elle compte la seance (migration 20261218600000).
+  // La duree des enfants est la cle existante `session_paid_minimum_minutes`.
+  // Un serveur d'avant H13 ne rend pas les trois autres.
   ...clesPaieDurees,
-  // H13 (PR 2, migration 20261218600100) : le delai pour contester la paie
-  // d'une seance. Un serveur d'avant ne le rend pas.
+  // Le delai pour contester la paie d'une seance. Un serveur d'avant ne le rend
+  // pas.
   clePaieContestationJours,
-  // PAUSE-SERVEUR (directeur, 12/11/2026) : la pause est un reglage, le
-  // rappel apres un Non est reglable par la direction.
+  // La pause est un reglage, le rappel apres un Non est reglable par la
+  // direction.
   ...clesPause,
-  // HORS-SALLE-2 (directeur, 12/11/2026 au soir) : le delai hors de
-  // l'application avant la sortie de la salle, et le journal des sorties
-  // (eteint par defaut). Un serveur d'avant le lot ne les rend pas.
+  // Le delai hors de l'application avant la sortie de la salle, et le journal
+  // des sorties (eteint par defaut). Un serveur d'avant le lot ne les rend pas.
   ...clesSorties,
-  // PRIERE-1 (12/11/2026, migration 20261123930000) : les reglages de la
-  // priere de toute l'academie. Un serveur d'avant ce lot ne les rend pas.
+  // Les reglages de la priere de toute l'academie. Un serveur d'avant ce lot ne
+  // les rend pas.
   ...clesPriere,
-  // REGLAGES-CLASSES (directeur, 13/12/2026) : le minimum pour ouvrir une
-  // classe et ses trois maximums, regles par la direction (migration
-  // 20261213400000_reglages_classes_bornes.sql pour la garde serveur).
+  // Le minimum pour ouvrir une classe et ses trois maximums, regles par la
+  // direction (migration 20261213400000_reglages_classes_bornes.sql pour la
+  // garde serveur).
   ...clesClasses,
-  // H22 (directeur, 18/12/2026) : les mois qu'une famille peut payer en une
-  // fois, pour chaque profil (migration 20261220200000). Un serveur d'avant
-  // H22 ne le rend pas.
+  // Les mois qu'une famille peut payer en une fois, pour chaque profil
+  // (migration 20261220200000). Un serveur d'avant H22 ne le rend pas.
   clePaiementMoisMax,
-  // COURS-INDIVIDUEL (directeur, 22/12/2026, migration 20261222500000) : le
-  // prix propose pour un nouveau cours. Un serveur d'avant ne le rend pas.
+  // Le prix propose pour un nouveau cours. Un serveur d'avant ne le rend pas.
   cleIndividuelPrix,
 ];
 
-/// PRIERE-1 : les reglages de la priere, `app_config` (cles `priere.*`).
+/// Les reglages de la priere, `app_config` (cles `priere.*`).
 const String clePriereMethode = 'priere.methode_defaut';
 
 /// L'ecole pour l'Asr de l'academie.
@@ -273,13 +259,13 @@ const String clePriereMargeFin = 'priere.fin_marge_minutes';
 const String clePriereHorizon = 'priere.horizon_jours';
 
 /// Une priere entree moins de ce temps avant le cours, dont le temps se ferme
-/// pendant le cours, porte la pause (arbitrage du 13/11/2026).
+/// pendant le cours, porte la pause.
 const String clePriereMargeAvant = 'priere.marge_avant_cours_minutes';
 
 /// Le debut de cette pause, apres le debut du cours.
 const String clePriereDelaiFermeture = 'priere.delai_fermeture_minutes';
 
-/// La methode usuelle du pays du lieu s'applique (PRIERE-2, vrai par defaut).
+/// La methode usuelle du pays du lieu s'applique.
 const String clePriereMethodeSelonPays = 'priere.methode_selon_pays';
 
 /// Toutes les cles de la priere de l'academie.
@@ -297,36 +283,35 @@ const List<String> clesPriere = <String>[
   clePriereMethodeSelonPays,
 ];
 
-/// REVENUS-VERITE : la fenetre du jour de paie, du jour `jourDebut` au jour
-/// `jourFin` du mois suivant (defaut du 1er au 10 ; 1 <= debut <= fin <= 28,
-/// verifie par le declencheur `app_config_paie_fenetre_versement`).
+/// La fenetre du jour de paie, du jour `jourDebut` au jour `jourFin` du mois
+/// suivant (defaut du 1er au 10 ; 1 <= debut <= fin <= 28, verifie par le
+/// declencheur `app_config_paie_fenetre_versement`).
 const String clePaieFenetreVersement = 'paie.fenetre_versement';
 
-/// H1-SUITE : le plafond d'un montant fixe a la main pour une seance dont la
-/// paie attend la direction, en unite mineure (entier de 100 a 100000,
-/// verifie par le declencheur `app_config_paie_seance_montant_max`). Lu par
+/// Le plafond d'un montant fixe a la main pour une seance dont la paie attend
+/// la direction, en unite mineure (entier de 100 a 100000, verifie par le
+/// declencheur `app_config_paie_seance_montant_max`). Lu par
 /// `paie_seance_fixer_montant` et `decider_tresorerie_montant`.
 const String clePaieSeanceMontantMax = 'paie.seance_montant_max_mineur';
 
-/// H13 : la presence de l'enseignant qui donne droit a la seance entiere,
-/// classes d'enfants, en minutes (cle existante, 45 au depart ; de 1 a 240,
-/// verifie par le declencheur `app_config_paie_reglages_h13`).
+/// La presence de l'enseignant qui donne droit a la seance entiere, classes
+/// d'enfants, en minutes (cle existante, 45 au depart ; de 1 a 240, verifie par
+/// le declencheur `app_config_paie_reglages_h13`).
 const String clePaieDureeEnfants = 'session_paid_minimum_minutes';
 
-/// H13 : la meme duree pour les classes d'adultes (70 au depart).
+/// La meme duree pour les classes d'adultes (70 au depart).
 const String clePaieDureeAdultes = 'paie.duree_due_adulte_minutes';
 
-/// H13 : la presence minimale d'un eleve pour compter present (10 au
-/// depart ; de 1 a 120).
+/// La presence minimale d'un eleve pour compter present (10 au depart ; de 1 a
+/// 120).
 const String clePaiePresenceEleve = 'paie.presence_eleve_minutes';
 
-/// H13 : la presence de l'enseignant attendu qui fait compter une seance ou
-/// aucun eleve n'est venu (15 au depart ; de 1 a 120).
+/// La presence de l'enseignant attendu qui fait compter une seance ou aucun
+/// eleve n'est venu (15 au depart ; de 1 a 120).
 const String clePaieClasseVide = 'paie.classe_vide_minutes';
 
-/// H13 : les quatre reglages de la paie d'une seance, dans l'ordre de
-/// l'ecran, avec les bornes du declencheur serveur
-/// (`private.h13_bornes_reglage`).
+/// Les quatre reglages de la paie d'une seance, dans l'ordre de l'ecran, avec
+/// les bornes du declencheur serveur (`private.h13_bornes_reglage`).
 const List<({String cle, int min, int max})> reglagesPaieDurees =
     <({String cle, int min, int max})>[
       (cle: clePaieDureeEnfants, min: 1, max: 240),
@@ -335,7 +320,7 @@ const List<({String cle, int min, int max})> reglagesPaieDurees =
       (cle: clePaieClasseVide, min: 1, max: 120),
     ];
 
-/// H13 : les cles des quatre reglages de la paie d'une seance.
+/// Les cles des quatre reglages de la paie d'une seance.
 const List<String> clesPaieDurees = <String>[
   clePaieDureeEnfants,
   clePaieDureeAdultes,
@@ -343,10 +328,8 @@ const List<String> clesPaieDurees = <String>[
   clePaieClasseVide,
 ];
 
-/// H13 (PR 2) : le nombre de jours, apres la fin du mois de paie d'une
-/// seance, pendant lesquels l'enseignant peut contester sa paie (30 au
-/// depart, decision du 03/12/2026 point 7 ; de 1 a 365, verifie par le
-/// declencheur `app_config_paie_reglages_h13`).
+/// Le nombre de jours, apres la fin du mois de paie d'une seance, pendant
+/// lesquels l'enseignant peut contester sa paie.
 const String clePaieContestationJours = 'paie.contestation_jours';
 
 /// Les bornes du delai de contestation (declencheur serveur).
@@ -360,9 +343,9 @@ const ({int min, int max}) bornesPaieContestationJours = (min: 1, max: 365);
 /// Le serveur le lit au moment de proposer et d'accepter un paiement.
 const String clePaiementMoisMax = 'paiement.mois_max';
 
-/// COURS-INDIVIDUEL : le prix par mois, hors taxes, propose pour un nouveau
-/// cours individuel, en unite mineure (de 1000 a 100000, verifie par le
-/// declencheur `app_config_individuel`).
+/// Le prix par mois, hors taxes, propose pour un nouveau cours individuel, en
+/// unite mineure (de 1000 a 100000, verifie par le declencheur
+/// `app_config_individuel`).
 const String cleIndividuelPrix = 'individuel.prix_mensuel_mineur';
 
 /// Les bornes du reglage des mois payables en une fois (declencheur serveur).
@@ -382,26 +365,25 @@ const String cleDeviseReference = 'devise_reference';
   _ => null,
 };
 
-/// V1-a : la regle des fondateurs d'un entretien est-elle active (vrai par
-/// defaut) ?
+/// La regle des fondateurs d'un entretien est-elle active (vrai par defaut) ?
 const String cleEntretiensRegleFondateurs =
     'entretiens.regle_fondateurs_active';
 
-/// V1-a : le nombre minimum de fondateurs parmi les participants d'un
-/// entretien (2 par defaut, de 1 a 99).
+/// Le nombre minimum de fondateurs parmi les participants d'un entretien (2 par
+/// defaut, de 1 a 99).
 const String cleEntretiensFondateursMinimum = 'entretiens.fondateurs_minimum';
 
 /// La cle du reglage « Classes au plus par enseignant ».
 const String cleClassesParEnseignant = 'enseignant.classes_max';
 
-/// A3 : l'enseignant est prevenu qu'il va perdre la seance (3 par defaut).
+/// L'enseignant est prevenu qu'il va perdre la seance (3 par defaut).
 const String cleRemplacementAvertissement =
     'remplacement.avertissement_minutes';
 
-/// A3 : l'enseignant est note absent et perd la seance du jour (8 par defaut).
+/// L'enseignant est note absent et perd la seance du jour (8 par defaut).
 const String cleRemplacementPerteAcces = 'remplacement.perte_acces_minutes';
 
-/// A3 : l'objectif, le remplacant est dans la salle (11 par defaut).
+/// L'objectif, le remplacant est dans la salle (11 par defaut).
 const String cleRemplacementObjectif = 'remplacement.debut_remplacant_minutes';
 
 /// Les trois reglages A3, dans l'ordre que le serveur exige :
@@ -412,14 +394,13 @@ const List<String> clesRemplacement = <String>[
   cleRemplacementObjectif,
 ];
 
-/// A3-bis : la direction recoit un e-mail si ni l'enseignant ni un remplacant
-/// n'a rejoint la salle a ce delai (3 par defaut, fiche du directeur).
+/// La direction recoit un e-mail si ni l'enseignant ni un remplacant n'a
+/// rejoint la salle a ce delai.
 const String cleRemplacementAlerteDirection =
     'remplacement.alerte_direction_minutes';
 
-/// A3-bis : une seance creee moins de ce delai avant son debut ne declenche ni
-/// absence ni prise automatique (15 par defaut, reglage technique propose par
-/// l'agent, non tranche par le directeur).
+/// Une seance creee moins de ce delai avant son debut ne declenche ni absence
+/// ni prise automatique.
 const String cleRemplacementSeanceTardive =
     'remplacement.seance_tardive_minutes';
 
@@ -429,10 +410,10 @@ const List<String> clesRemplacementA3bis = <String>[
   cleRemplacementSeanceTardive,
 ];
 
-/// SNT (03/11/2026) : a ce delai depuis le debut, si aucun enseignant n'a
-/// rejoint la salle, la seance n'est pas tenue : elle est reportee et la
-/// direction fixe la nouvelle date (30 par defaut, decision du directeur du
-/// 03/11). Le serveur exige qu'il vienne apres [cleRemplacementObjectif].
+/// SNT : a ce delai depuis le debut, si aucun enseignant n'a rejoint la salle,
+/// la seance n'est pas tenue : elle est reportee et la direction fixe la
+/// nouvelle date. Le serveur exige qu'il vienne apres
+/// [cleRemplacementObjectif].
 const String cleRemplacementSeanceNonTenue =
     'remplacement.seance_non_tenue_minutes';
 
@@ -440,7 +421,8 @@ const String cleRemplacementSeanceNonTenue =
 const List<String> clesFonctionnalites = <String>[
   'allow_multi_participant_sessions',
   'max_participants_per_session',
-  // GE V1-S-PLACEMENT (29/11/2026) : photo obligatoire pour placer un enfant (vrai par defaut, seme par la migration).
+  // GE V1-S-PLACEMENT : photo obligatoire pour placer un enfant (vrai par
+  // defaut, seme par la migration).
   'placement.photo_enfant_obligatoire',
 ];
 

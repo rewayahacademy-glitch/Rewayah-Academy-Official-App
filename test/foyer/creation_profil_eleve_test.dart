@@ -148,7 +148,7 @@ void main() {
 
         expect(resultat, isA<ProfilCree>());
         expect((resultat as ProfilCree).eleveId, isNull);
-        // MINEUR-FANTOME B : le genre part en valeur SQL (public.gender).
+        // Le genre part en valeur SQL (public.gender).
         expect(service.enfantsCrees.single, (
           prenom: 'Eleve C1',
           nom: 'Famille C',

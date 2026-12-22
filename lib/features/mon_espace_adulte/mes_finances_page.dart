@@ -54,14 +54,13 @@ class MesFinancesPage extends ConsumerWidget {
   /// Ouvre mes mouvements.
   final VoidCallback onMouvements;
 
-  /// Ouvre « Nos prix, en toute transparence » (TRANSPARENCE, 30/10/2026) ;
-  /// sans lui, aucun lien.
+  /// Ouvre « Nos prix, en toute transparence » ; sans lui, aucun lien.
   final VoidCallback? onNosPrix;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return PageShell(
-      // La page d'arrivee porte le nom de la ligne tapee (EA-4c).
+      // La page d'arrivee porte le nom de la ligne tapee.
       titre: t.adulte.monEspace.paiements,
       onRetour: onRetour,
       child: Column(
@@ -81,8 +80,8 @@ class MesFinancesPage extends ConsumerWidget {
             construire: (FinancesProfil finance) => VueFinancesProfil(
               finance: finance,
               recuDuFoyer: false,
-              // PHOTOS-B : la photo de la personne, pas la cle copiee (perimee
-              // apres un nouvel envoi).
+              // La photo de la personne, pas la cle copiee (perimee apres un
+              // nouvel envoi).
               avatar: PhotoEleve(
                 prenom: finance.prenom,
                 cleAvatar: null,

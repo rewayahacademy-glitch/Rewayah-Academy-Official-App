@@ -1,12 +1,12 @@
-// RECRUT-ECRANS (3/5) : la signature probante du contrat d'enseignant.
+// La signature probante du contrat d'enseignant.
 //
 // Ce que le test prouve : le texte, la version et l'empreinte du serveur sont
 // affiches ; la signature n'est pas proposee si le texte ne hashe pas a son
 // empreinte ; nom vide = bouton inactif et erreur de champ ; la case est
 // requise ; signer passe en lecture seule (signature existante, case et nom
-// figes, copie) ; deja signe = lecture seule d'emblee ; version perimee =
-// texte recharge, nom conserve, case decochee ; refus (hors ligne, session,
-// panne) ; contrat introuvable, hors ligne a la lecture, port absent ; copie
+// figes, copie) ; deja signe = lecture seule d'emblee ; version perimee = texte
+// recharge, nom conserve, case decochee ; refus (hors ligne, session, panne) ;
+// contrat introuvable, hors ligne a la lecture, port absent ; copie
 // telechargeable ; 320 px texte x2 en LTR et RTL.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -100,7 +100,7 @@ Future<void> _cocher(WidgetTester tester) async {
   await laisser(tester);
 }
 
-/// FN-102 : le champ montre le nom du compte, en lecture seule.
+/// Le champ montre le nom du compte, en lecture seule.
 Future<void> _nom(WidgetTester tester, String nom) async {
   await laisser(tester, fois: 2);
   final TextField champ = tester.widget<TextField>(

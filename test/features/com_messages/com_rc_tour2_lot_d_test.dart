@@ -1,21 +1,16 @@
-// COM-RC tour 2, lot D (Studio, Messages admin et socle).
+// - R-05 (regression) et R-09 : a 320 et texte x2, le titre d'une page a retour
+// et actions (« Aujourd'hui » du Studio avec « Mon compte » et la cloche, «
+// Administration des communications » avec le retour et la cloche) ne se coupe
+// plus dans un mot : il passe sous la rangee du retour et des actions ;
+// - R-11 (regression) : le nom d'un fichier dans sa carte n'est jamais coupe au
+// milieu (« Devoir_semaine_3.pd / f ») : son milieu s'efface, son extension
+// reste visible, le lecteur d'ecran lit le nom complet ;
+// - recette (mineur) : l'etiquette des champs de recherche des Messages et du
+// Studio n'est plus tronquee a 768.
 //
-// Chaque test echouait avant le lot D ; il passe apres.
-//
-// - R-05 (regression) et R-09 : a 320 et texte x2, le titre d'une page a
-//   retour et actions (« Aujourd'hui » du Studio avec « Mon compte » et la
-//   cloche, « Administration des communications » avec le retour et la
-//   cloche) ne se coupe plus dans un mot : il passe sous la rangee du retour
-//   et des actions ;
-// - R-11 (regression) : le nom d'un fichier dans sa carte n'est jamais coupe
-//   au milieu (« Devoir_semaine_3.pd / f ») : son milieu s'efface, son
-//   extension reste visible, le lecteur d'ecran lit le nom complet ;
-// - recette (mineur) : l'etiquette des champs de recherche des Messages et
-//   du Studio n'est plus tronquee a 768.
-//
-// R-02 (premier ecran du canal du Studio et des Messages admin a 320 et
-// texte x2) est prouve par `com_rc_lot_a_test.dart`, groupe R-02, qui ne
-// fait plus rien defiler avant de verifier.
+// R-02 (premier ecran du canal du Studio et des Messages admin a 320 et texte
+// x2) est prouve par `com_rc_lot_a_test.dart`, groupe R-02, qui ne fait plus
+// rien defiler avant de verifier.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

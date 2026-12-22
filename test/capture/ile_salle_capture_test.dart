@@ -1,13 +1,12 @@
-// Captures de recette ILE-SALLE (directeur, 11/11/2026) :
-// - l'ile de la salle (eleve) posee sur une page de texte du Coran,
-//   depliee a l'entree (mention), repliee au repos, repliee avec l'image
-//   coupee (signe court) ;
+// - l'ile de la salle (eleve) posee sur une page de texte du Coran, depliee a
+// l'entree (mention), repliee au repos, repliee avec l'image coupee (signe
+// court) ;
 // - l'ile hors de la salle (enseignant qui conduit la seance), compacte,
-//   depliee, et depliee d'elle-meme pendant une reconnexion ;
-// a 390 et 1440, clair et sombre, plus l'arabe. Horloge fixe.
-// La page est un texte du Coran compose dans la police du Mushaf, pas
-// l'image de la page de Medine (servie par le reseau en seance).
-// Saute sans CAPTURE_DIR. Nommage : ile_<lieu>_<etat>_<largeur>_<mode>.
+// depliee, et depliee d'elle-meme pendant une reconnexion ; a 390 et 1440,
+// clair et sombre, plus l'arabe. Horloge fixe. La page est un texte du Coran
+// compose dans la police du Mushaf, pas l'image de la page de Medine (servie
+// par le reseau en seance). Saute sans CAPTURE_DIR. Nommage :
+// ile_<lieu>_<etat>_<largeur>_<mode>.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

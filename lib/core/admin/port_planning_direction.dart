@@ -1,16 +1,16 @@
-/// DASH-ADM-PLANNING : le planning de la direction, une semaine de seances
-/// toutes classes confondues.
+/// Le planning de la direction, une semaine de seances toutes classes
+/// confondues.
 ///
 /// **Ce que le serveur porte, et que Flutter ne decide jamais** : quelles
-/// seances existent, leur statut et leur enseignant. L'ecran regroupe par
-/// jour ce qu'on lui rend, il ne calcule aucune recurrence. **Le contrat
-/// attendu** (ligne Contrats a demander) : une lecture des seances dont le
-/// debut tombe entre un lundi 00 h et le lundi suivant, dans le fuseau de la
-/// direction, avec le nom de la classe (code court compris, R16), le nom de
-/// l'enseignant s'il y en a un, le debut, la duree et le statut.
+/// seances existent, leur statut et leur enseignant. L'ecran regroupe par jour
+/// ce qu'on lui rend, il ne calcule aucune recurrence. **Le contrat attendu**
+/// (ligne Contrats a demander) : une lecture des seances dont le debut tombe
+/// entre un lundi 00 h et le lundi suivant, dans le fuseau de la direction,
+/// avec le nom de la classe (code court compris, R16), le nom de l'enseignant
+/// s'il y en a un, le debut, la duree et le statut.
 ///
-/// Sans port ([portPlanningDirectionProvider] vaut `null`), l'ecran dit
-/// « disponible au branchement serveur » : aucune seance n'est inventee. La
+/// Sans port ([portPlanningDirectionProvider] vaut `null`), l'ecran dit «
+/// disponible au branchement serveur » : aucune seance n'est inventee. La
 /// demonstration surcharge le port.
 library;
 
@@ -58,9 +58,8 @@ class SeancePlanning {
 
   /// La seance se tient a [maintenant] : salle ouverte ou seance commencee
   /// (statut), ou seance prevue dont l'heure est entre son debut et sa fin.
-  /// Sert a « Regarder la salle » (O1) et, depuis H28 (19/12/2026), a la
-  /// designation d'un remplacant pendant la seance. Le serveur rejuge
-  /// toujours la fenetre.
+  /// Sert a « Regarder la salle » (O1) et, depuis H28, a la designation d'un
+  /// remplacant pendant la seance. Le serveur rejuge toujours la fenetre.
   bool enCoursA(DateTime maintenant) =>
       statut == StatutSeance.enCours ||
       statut == StatutSeance.preflight ||
@@ -69,10 +68,10 @@ class SeancePlanning {
           maintenant.isBefore(fin));
 }
 
-/// Le lundi de la semaine qui contient [jour], **au fuseau du profil**
-/// (HEURES-PROFIL H5, 12/11/2026), sous la forme d'une date civile : un
-/// `DateTime` local a minuit, cle de la semaine et source du libelle. Sans
-/// fuseau de profil servi, le lundi de l'appareil, comme avant.
+/// Le lundi de la semaine qui contient [jour], **au fuseau du profil**, sous la
+/// forme d'une date civile : un `DateTime` local a minuit, cle de la semaine et
+/// source du libelle. Sans fuseau de profil servi, le lundi de l'appareil,
+/// comme avant.
 DateTime lundiDe(DateTime jour) {
   final DateTime j = jourChezMoi(jour);
   return DateTime(j.year, j.month, j.day - (j.weekday - DateTime.monday));
@@ -80,8 +79,8 @@ DateTime lundiDe(DateTime jour) {
 
 /// Les bornes d'une semaine qui commence le [lundi] (date civile, voir
 /// [lundiDe]) : l'instant du lundi 00 h et celui du lundi suivant 00 h, au
-/// fuseau du profil, en UTC (HEURES-PROFIL H5). Une semaine qui contient un
-/// changement d'heure dure 167 ou 169 heures, pas 168.
+/// fuseau du profil, en UTC. Une semaine qui contient un changement d'heure
+/// dure 167 ou 169 heures, pas 168.
 ({DateTime debut, DateTime fin}) bornesSemaineChezMoi(DateTime lundi) => (
   debut: instantChezMoi(lundi.year, lundi.month, lundi.day).toUtc(),
   fin: instantChezMoi(lundi.year, lundi.month, lundi.day + 7).toUtc(),

@@ -1,6 +1,6 @@
-// HORLOGE-ET-LIEU (12/11/2026, H1 et H2) : l'heure de l'academie est celle de La
-// Mecque ; chacun lit son heure d'abord, « Heure de La Mecque » en second.
-// Un cours a 21 h a La Mecque s'affiche 23 h 30 a Delhi.
+// L'heure de l'academie est celle de La Mecque ; chacun lit son heure d'abord,
+// « Heure de La Mecque » en second. Un cours a 21 h a La Mecque s'affiche 23 h
+// 30 a Delhi.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
@@ -37,7 +37,6 @@ const Map<String, Object?> _abidjan = <String, Object?>{
   'prochain_changement': null,
 };
 
-// Mercredi 18/11/2026, 18:00 UTC : 19 h a Paris, 21 h a La Mecque, 23 h 30 a Delhi.
 final DateTime _seance = DateTime.utc(2026, 11, 18, 18);
 
 MonHorloge _poser(
@@ -194,7 +193,7 @@ void main() {
             ),
             surcharges: <Override>[
               // Hors Supabase, la vraie lecture rendrait null et viderait la
-              // lecture posee (TEST-HORLOGE-SURCHARGE, registre des lots).
+              // lecture posee.
               monHorlogeProvider.overrideWith((Ref ref) async => lecture),
               portInterlocuteursProvider.overrideWithValue(
                 _Port(_lus(moi: _paris, enseignant: _abidjan)),

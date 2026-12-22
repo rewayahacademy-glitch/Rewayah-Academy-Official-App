@@ -30,8 +30,6 @@ import '../support/demo/mode_demonstration.dart';
 import '../support/harnais.dart';
 import 'outil_capture.dart';
 
-/// Un enseignant qui est aussi controleur : deux espaces, donc le raccourci
-/// Espaces de CT-9 dans l'en-tete, a cote de la cloche.
 class _DeuxEspaces extends EspacesCompteControleur {
   @override
   EspacesCompte build() => const EspacesCompte(

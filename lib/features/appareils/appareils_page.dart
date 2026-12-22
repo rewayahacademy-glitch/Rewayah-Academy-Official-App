@@ -25,24 +25,22 @@ import 'liste_appareils_eleve.dart';
 
 /// `/tuteur/foyer/appareils` : les appareils du foyer.
 ///
-/// Composition (manifeste section 2 : « Nom, profils autorises, gestion »,
-/// lignes de Mon compte #6 ; contenu de l'ancienne capture « Foyer Member »
-/// #30) : UN groupe a filets « Profils eleves », une ligne par profil (prenom,
-/// appareils connectes et leurs noms, chevron vers ses appareils), puis
-/// l'explication de l'appareil partage. Bureau : le groupe a gauche,
+/// Composition : UN groupe a filets « Profils eleves », une ligne par profil
+/// (prenom, appareils connectes et leurs noms, chevron vers ses appareils),
+/// puis l'explication de l'appareil partage. Bureau : le groupe a gauche,
 /// l'explication a droite.
 ///
-/// **Une fonction, un seul endroit** : le retrait et la connexion d'un
-/// appareil vivent sur la page de chaque profil
-/// (`/tuteur/foyer/:eleveId/appareils`) ; cette page y mene. L'ajout d'un
-/// profil eleve vit au Foyer : ici, seul l'etat vide y invite.
+/// **Une fonction, un seul endroit** : le retrait et la connexion d'un appareil
+/// vivent sur la page de chaque profil (`/tuteur/foyer/:eleveId/appareils`) ;
+/// cette page y mene. L'ajout d'un profil eleve vit au Foyer : ici, seul l'etat
+/// vide y invite.
 ///
-/// Aucun compteur decoratif, aucune limite codee (DB-APP-04), aucun
-/// « appareil familial » invente : la vue ne sait pas regrouper un appareil
-/// partage (DB-APP-05), l'explication le dit.
+/// Aucun compteur decoratif, aucune limite codee, aucun « appareil familial »
+/// invente : la vue ne sait pas regrouper un appareil partage, l'explication le
+/// dit.
 ///
-/// Etats : chargement (squelette), contenu, vide (aucun profil), erreur
-/// (« Reessayer »), hors ligne sans donnees.
+/// Etats : chargement (squelette), contenu, vide (aucun profil), erreur («
+/// Reessayer »), hors ligne sans donnees.
 class AppareilsPage extends ConsumerWidget {
   /// Cree la page.
   const AppareilsPage({super.key, this.onAller, this.onRetour});
@@ -59,8 +57,8 @@ class AppareilsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // PROFIL-TITULAIRE (07/11/2026) : le profil eleve du titulaire connecte
-    // n'est pas propose (`elevesConnectables`).
+    // Le profil eleve du titulaire connecte n'est pas propose
+    // (`elevesConnectables`).
     final String? moi = _personneConnectee(ref);
     final AsyncValue<DonneesAppareilsFoyer> toutes = ref.watch(
       donneesAppareilsFoyerProvider,
@@ -86,8 +84,7 @@ class AppareilsPage extends ConsumerWidget {
     final bool niveau2 = _cheminCourant(context) != Routes.tuteurFoyer;
 
     final Widget corps = horsLigne && !donnees.hasValue
-        // Le bandeau de `PageShell` dit le reseau, le bloc dit ce qui manque
-        // (EA-HL-DOUBLE-1).
+        // Le bandeau de `PageShell` dit le reseau, le bloc dit ce qui manque.
         ? EtatSansDonnees(
             quoi: t.appareils.foyer.sansDonnees,
             onAction: () => relireAppareilsFoyer(ref),

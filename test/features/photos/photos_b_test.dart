@@ -1,7 +1,6 @@
-// PHOTOS-B (05/11/2026, fiche PHOTOS-PARTOUT du garde-cap, part famille et
-// gestion) : chaque portrait lit la photo de la personne par
-// `photoPersonneProvider`, jamais une cle copiee. Ici, les ecrans que le
-// robot de la pile locale ne parcourt pas, et Comptes au telephone.
+// Chaque portrait lit la photo de la personne par `photoPersonneProvider`,
+// jamais une cle copiee. Ici, les ecrans que le robot de la pile locale ne
+// parcourt pas, et Comptes au telephone.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -55,10 +54,6 @@ class _FauxPort implements PortPhotos {
 
   @override
   Future<SourcePhoto?> poserMaPhoto(String? cle) async => null;
-
-  @override
-  Future<SourcePhoto?> poserPhotoEleve(String eleveId, String? cle) async =>
-      null;
 
   @override
   Future<SourcePhoto?> poserPhotoCandidat(String? cle) async => null;

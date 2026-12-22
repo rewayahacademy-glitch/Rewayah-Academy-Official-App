@@ -1,18 +1,14 @@
-// CL-4.7 : la recette de l'entree en classe, sur les quatre ecrans du lot
-// (Espace Classe eleve, Espace Classe enseignant, preparation enseignant,
-// preparation eleve), tous montes sur les donnees de demonstration.
-//
 // - reflow a 320 et texte a 200 % : aucun debordement ;
 // - clavier : Tab suit l'ordre de lecture, le focus reste visible et jamais
-//   sous le bandeau ;
-// - pseudo-localisation (K-41, point 12) : texte allonge de 40 % (echelle
-//   1,4, faute de surcharge de traduction dans slang) et sens RTL force ;
-//   aucun debordement, les icones de direction s'inversent ;
+// sous le bandeau ;
+// - pseudo-localisation (K-41, point 12) : texte allonge de 40 % (echelle 1,4,
+// faute de surcharge de traduction dans slang) et sens RTL force ; aucun
+// debordement, les icones de direction s'inversent ;
 // - clair et sombre ;
 // - lecteur d'ecran : la ligne d'etat n'est pas un bouton, « Rejoindre la
-//   seance de {Classe} », une seule annonce par changement d'etat ;
-// - focus (revue UX n° 13) : le bouton focalise qui disparait rend le focus
-//   au titre de la carte ; le bouton qui apparait ne le prend pas.
+// seance de {Classe} », une seule annonce par changement d'etat ;
+// - focus (revue UX n° 13) : le bouton focalise qui disparait rend le focus au
+// titre de la carte ; le bouton qui apparait ne le prend pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

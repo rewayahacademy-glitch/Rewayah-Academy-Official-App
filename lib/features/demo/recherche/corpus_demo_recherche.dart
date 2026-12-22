@@ -34,8 +34,8 @@ const List<String> _jours = <String>[
 ];
 
 /// Plusieurs milliers de classes fictives (« Classe Al-Fātiḥa 12 »), pour
-/// mesurer le comportement sur un volume sans serveur (spec §10.2). Donnees
-/// de demonstration : aucune n'est une donnee reelle.
+/// mesurer le comportement sur un volume sans serveur. Donnees de demonstration
+/// : aucune n'est une donnee reelle.
 List<EntreeCorpusDemo> corpusClassesDemo({
   int nombre = 3000,
 }) => <EntreeCorpusDemo>[

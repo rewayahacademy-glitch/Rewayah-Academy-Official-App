@@ -12,11 +12,11 @@ import 'routes.dart';
 @visibleForTesting
 bool Function() reculerHistorique = reculerDansLeNavigateur;
 
-/// H19-G : recule d'un pas dans l'historique du navigateur, comme son bouton
-/// de retour ; `false` quand ce n'est pas possible (hors du web, premiere page
-/// de l'application dans l'onglet). Pour une page ouverte par un `go` qui
-/// sait que la page d'avant est celle d'ou l'on vient (une conversation
-/// ouverte depuis sa liste).
+/// Recule d'un pas dans l'historique du navigateur, comme son bouton de retour
+/// ; `false` quand ce n'est pas possible (hors du web, premiere page de
+/// l'application dans l'onglet). Pour une page ouverte par un `go` qui sait que
+/// la page d'avant est celle d'ou l'on vient (une conversation ouverte depuis
+/// sa liste).
 bool reculerDUnPas() => reculerHistorique();
 
 /// Le retour du bureau (fleche de la coquille, touche retour du systeme) :
@@ -56,14 +56,12 @@ void retourBureau(BuildContext context, {String? repli}) {
   if (cible != null) sansEntreeNouvelle(context, () => routeur.go(cible));
 }
 
-/// H19-G : fait [geste] (un `go`, un `replace`, un `pop`) sans ecrire
-/// d'entree nouvelle dans l'historique du navigateur : l'adresse nouvelle
-/// prend la place de la courante (`Router.neglect`). Pour un retour qui ne
-/// peut pas reculer (la page fermee ne se rouvre pas par le retour du
-/// navigateur), et pour ce qui change sur place sans descendre : un onglet
-/// d'une fiche, un filtre, l'enfant choisi (contrat de navigation §5 :
-/// « remplacer, seulement pour changer de rubrique »). Hors de tout routeur
-/// (un test d'ecran seul) : [geste] tel quel.
+/// Fait [geste] (un `go`, un `replace`, un `pop`) sans ecrire d'entree nouvelle
+/// dans l'historique du navigateur : l'adresse nouvelle prend la place de la
+/// courante (`Router.neglect`). Pour un retour qui ne peut pas reculer (la page
+/// fermee ne se rouvre pas par le retour du navigateur), et pour ce qui change
+/// sur place sans descendre : un onglet d'une fiche, un filtre, l'enfant
+/// choisi. Hors de tout routeur (un test d'ecran seul) : [geste] tel quel.
 void sansEntreeNouvelle(BuildContext context, VoidCallback geste) {
   if (Router.maybeOf<Object?>(context) == null) {
     geste();
@@ -72,10 +70,10 @@ void sansEntreeNouvelle(BuildContext context, VoidCallback geste) {
   Router.neglect(context, geste);
 }
 
-/// H19-G : le chemin de la page affichee, celle du dessus de la pile. Une
-/// page empilee (`push`) n'ecrit pas son adresse dans la configuration de
-/// base du routeur : `currentConfiguration.uri` reste celle d'en dessous.
-/// Sert a ne jamais empiler une page sur elle-meme.
+/// Le chemin de la page affichee, celle du dessus de la pile. Une page empilee
+/// (`push`) n'ecrit pas son adresse dans la configuration de base du routeur :
+/// `currentConfiguration.uri` reste celle d'en dessous. Sert a ne jamais
+/// empiler une page sur elle-meme.
 String cheminAffiche(GoRouter routeur) {
   final RouteMatchList config = routeur.routerDelegate.currentConfiguration;
   final RouteMatch? dessus = config.lastOrNull;
@@ -84,20 +82,18 @@ String cheminAffiche(GoRouter routeur) {
       : config.uri.path;
 }
 
-/// H19-G : la page affichee a ete empilee (`push`) : la retirer ramene a la
-/// page d'ou l'on vient. Une page ouverte par un `go` sous une adresse
-/// parente (la recharge sous le Foyer) se retirerait vers ce parent, qui
-/// n'est pas toujours la page d'ou l'on vient (Compte > Paiements).
+/// La page affichee a ete empilee (`push`) : la retirer ramene a la page d'ou
+/// l'on vient. Une page ouverte par un `go` sous une adresse parente (la
+/// recharge sous le Foyer) se retirerait vers ce parent, qui n'est pas toujours
+/// la page d'ou l'on vient (Compte > Paiements).
 bool pageEmpilee(GoRouter routeur) =>
     routeur.routerDelegate.currentConfiguration.lastOrNull
         is ImperativeRouteMatch;
 
-/// H19-G (contrat de navigation §4 : « le glissement depuis le bord et la
-/// fleche font exactement la meme chose » ; famille S2-16, enseignant S2-7) :
-/// la fleche de la page affichee, lue par le geste du bord, la touche Echap
-/// et la touche retour du systeme. Chaque `PageShell` y inscrit la fleche
-/// qu'il montre ; la coquille appelle celle de la page a l'ecran, et le
-/// retour commun ([retourBureau]) seulement quand la page n'en montre pas.
+/// La fleche de la page affichee, lue par le geste du bord, la touche Echap et
+/// la touche retour du systeme. Chaque `PageShell` y inscrit la fleche qu'il
+/// montre ; la coquille appelle celle de la page a l'ecran, et le retour commun
+/// ([retourBureau]) seulement quand la page n'en montre pas.
 abstract final class FlecheDePage {
   static final List<FlecheInscrite> _pile = <FlecheInscrite>[];
 
@@ -154,27 +150,24 @@ class FlecheInscrite {
   void retirer() => FlecheDePage._pile.remove(this);
 }
 
-/// BUREAU-NAV (contrat de navigation du 20/11/2026, §4 et §5) : ou mene le
-/// retour du bureau quand il n'y a **rien a depiler** (lien direct,
+/// Ou mene le retour du bureau quand il n'y a **rien a depiler** (lien direct,
 /// rechargement, page ouverte par la barre laterale).
 ///
 /// Quand un ecran a ete empile (`push`), le retour le retire simplement : la
-/// page d'en dessous revient avec son adresse, donc ses filtres. Cette
-/// fonction ne sert qu'apres un rechargement ou un lien direct : la pile est
-/// alors reconstruite par l'arbre (le parent logique), jamais dans le vide.
+/// page d'en dessous revient avec son adresse, donc ses filtres. Cette fonction
+/// ne sert qu'apres un rechargement ou un lien direct : la pile est alors
+/// reconstruite par l'arbre (le parent logique), jamais dans le vide.
 ///
 /// - Une page de detail (`/admin/personnes/candidatures/CAND-…`) : sa liste.
-///   Quand l'adresse porte la file d'ou l'on vient (`depuis=liste`, BE-SUIVANT),
-///   la liste rouvre avec ce filtre et ce tri ; `depuis=enseignants` (H19-G,
-///   S3-1) : la liste des enseignants.
+/// Quand l'adresse porte la file d'ou l'on vient (`depuis=liste`, BE-SUIVANT),
+/// la liste rouvre avec ce filtre et ce tri ; `depuis=enseignants` (H19-G,
+/// S3-1) : la liste des enseignants.
 /// - Une page plus profonde qu'un onglet : son parent nomme dans l'arbre.
 /// - La racine d'une rubrique, ou un onglet de la barre laterale : l'Accueil.
 /// - L'Accueil : `null`, il n'y a pas de retour.
 ///
-/// Hors de la direction (le tuteur, l'enseignant), l'Accueil est celui du
-/// plan du role, et une page sous une destination revient a cette
-/// destination (`/tuteur/foyer/x/finances` : le Foyer, branche rangee dans
-/// Compte depuis ONGLETS-FAMILLE).
+/// Hors de la direction (le tuteur, l'enseignant), l'Accueil est celui du plan
+/// du role, et une page sous une destination revient a cette destination.
 String? retourLogiqueBureau({required Uri adresse, PlanFil? plan}) {
   final String page = _sansBarreFinale(adresse.path);
   final String accueil = plan?.accueil.chemin ?? Routes.admin;
@@ -198,17 +191,17 @@ String? retourLogiqueBureau({required Uri adresse, PlanFil? plan}) {
   }
 
   if (plan == null) return accueil;
-  // ONGLETS-FAMILLE : le Foyer est range sous Compte ; le retour de sa racine
-  // mene au parent, Compte (contrat de navigation), pas a l'Accueil.
+  // Le Foyer est range sous Compte ; le retour de sa racine mene au parent,
+  // Compte (contrat de navigation), pas a l'Accueil.
   if (page == Routes.tuteurFoyer &&
       plan.racines.containsKey(Routes.tuteurCompte)) {
     return Routes.tuteurCompte;
   }
   final List<SegmentFil> ancetres = ancetresFil(plan: plan, chemin: page);
   // Un seul ancetre : la page est un onglet de sa rubrique (ou la rubrique
-  // elle-meme) ; la racine d'une rubrique mene a l'Accueil (§4, point 4).
-  // Hors de la direction, une destination n'a pas d'onglets : la page qui
-  // n'en est pas une revient a sa destination.
+  // elle-meme) ; la racine d'une rubrique mene a l'Accueil. Hors de la
+  // direction, une destination n'a pas d'onglets : la page qui n'en est pas une
+  // revient a sa destination.
   if (ancetres.length <= 1) {
     if (accueil == Routes.admin ||
         ancetres.isEmpty ||

@@ -32,21 +32,16 @@ abstract final class Env {
   /// Faux par defaut : une version de production ne compile pas le Playground.
   static const bool playgroundActif = bool.fromEnvironment('PLAYGROUND');
 
-  /// Active la mise en page du Mushaf de Medine en 15 lignes (MUSHAF-15L) :
+  /// Active la mise en page du Mushaf de Medine en 15 lignes :
   /// `portLayoutMushafProvider` rend alors `LayoutMadina15` au lieu de
   /// `LayoutLignesIndisponible`.
   ///
-  /// Vrai par defaut depuis le 16/10/2026 (constat du directeur : les
-  /// versions deployees montraient la composition approchee, les captures du
-  /// lot la page de Medine). `--dart-define=MUSHAF_15L=false` revient a
-  /// l'ancienne composition.
+  /// `--dart-define=MUSHAF_15L=false` revient a l'ancienne composition.
   static const bool mushaf15L = bool.fromEnvironment(
     'MUSHAF_15L',
     defaultValue: true,
   );
 
-  /// Le drapeau MUSHAF-15L effectivement applique (developpement et galerie
-  /// l'allument).
   static bool get mushaf15LActif =>
       mushaf15L || galerieActive || playgroundActif;
 
@@ -94,18 +89,17 @@ abstract final class Env {
 
   /// La regle d'ouverture, pure pour etre verifiee sans compilation dediee.
   ///
-  /// O1 (02/11/2026) : ouverte dans tous les environnements, quelle que soit
-  /// la valeur compilee ; c'est le serveur qui ferme (voir
-  /// [observationTuteurReelle]). Les parametres restent pour ne pas casser
-  /// les appelants ; ils ne changent plus le resultat.
+  /// Ouverte dans tous les environnements, quelle que soit la valeur compilee ;
+  /// c'est le serveur qui ferme (voir [observationTuteurReelle]). Les
+  /// parametres restent pour ne pas casser les appelants ; ils ne changent plus
+  /// le resultat.
   static bool observationTuteurReelleSelon({
     required bool demandee,
     required String environnement,
   }) => true;
 
   /// L'adresse du site public (`https://hote`), sans chemin : l'origine des
-  /// liens que l'application donne a partager (CAND-06, la carte « Faites
-  /// connaitre Rewayah »).
+  /// liens que l'application donne a partager.
   ///
   /// **Vide par defaut, et c'est voulu.** Sur le web, l'application et le site
   /// public sont servis par la meme origine (`flutter-deploy.yml` construit
@@ -149,13 +143,13 @@ abstract final class Env {
 
   /// Vrai quand la compilation declare `ENVIRONNEMENT`. Faux, [environnement]
   /// n'est que la valeur par defaut : les demonstrations restent fermees en
-  /// publication (DEMO-ENV-1).
+  /// publication.
   static const bool environnementDeclare = bool.hasEnvironment('ENVIRONNEMENT');
 
   /// Faux dans la compilation de production : les demonstrations (`/demo/*`,
   /// `?demo=`) n'y sont pas compilees du tout. Constante de compilation, pour
-  /// que dart2js retire leur code de `main.dart.js` (213 Ko le 28/10/2026) ;
-  /// la garde d'execution [environnementAutoriseDemo] reste la seconde porte.
+  /// que dart2js retire leur code de `main.dart.js` ; la garde d'execution
+  /// [environnementAutoriseDemo] reste la seconde porte.
   static const bool demoCompilee = environnement != 'production';
 
   /// Vrai quand la configuration minimale est presente et plausible.

@@ -1,8 +1,6 @@
-// Captures du lot ALIGN-RENVOI (pilote, 04/11/2026) : l'ecran « Lien envoye »
-// de la connexion a 360 et 1280 points, en clair et en sombre. Les memes
-// captures avant et apres le lot.
+// Les memes captures avant et apres le lot.
 //
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

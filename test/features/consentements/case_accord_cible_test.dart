@@ -1,11 +1,11 @@
-// E1 (demande du directeur du 17/10/2026) : la case d'accord est une carte
-// pressable entiere. Un appui n'importe ou sur la carte, marge interieure
-// comprise, coche puis decoche ; la carte se lit comme une case cochee ; le
-// clavier la coche ; sans geste (envoi en cours, accord fige), rien ne bouge.
+// La case d'accord est une carte pressable entiere. Un appui n'importe ou sur
+// la carte, marge interieure comprise, coche puis decoche ; la carte se lit
+// comme une case cochee ; le clavier la coche ; sans geste (envoi en cours,
+// accord fige), rien ne bouge.
 //
 // Contre-epreuve : sur l'ancien code (6b510106), un `CheckboxListTile` pose
-// dans une `AppCard` laissait la marge de la carte inerte (appui a 6 px du
-// bord : case restee decochee, audit d'entree 1.1).
+// dans une `AppCard` laissait la marge de la carte inerte (appui a 6 px du bord
+// : case restee decochee, audit d'entree 1.1).
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';

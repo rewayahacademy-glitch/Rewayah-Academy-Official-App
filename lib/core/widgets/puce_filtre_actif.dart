@@ -21,18 +21,13 @@ class FiltreActif {
 
 /// La puce d'un **filtre actif**, qu'on touche pour le retirer.
 ///
-/// Promue de `observations_admin_page.dart` (la pastille d'une personne
-/// retenue) vers le core par LISTES-1, sans copie : l'ecran des observations la
-/// emploie desormais d'ici. C'est une [FilterPill] retenue (la coche et le fond
-/// doux disent « en cours », jamais la couleur seule), dont le lecteur d'ecran
-/// entend **l'effet du toucher** (« Retirer le filtre : ... »), pas un etat.
+/// C'est une [FilterPill] retenue (la coche et le fond doux disent « en cours
+/// », jamais la couleur seule), dont le lecteur d'ecran entend **l'effet du
+/// toucher** (« Retirer le filtre : ... »), pas un etat.
 ///
 /// Elle se declare [PuceFiltre] retenue : une [RangeeFiltres] l'amene dans la
 /// vue des qu'elle apparait, sinon la seule facon de retirer ce filtre
-/// resterait cachee hors de la rangee (FILTRES-1b, reprise).
-///
-/// Regle LISTES-1 : `docs/current/DECISION-LISTES-2026-10-23.md`
-/// (List-first, human-first).
+/// resterait cachee hors de la rangee.
 class PuceFiltreActif extends StatelessWidget implements PuceFiltre {
   /// Cree la puce.
   const PuceFiltreActif({
@@ -63,24 +58,21 @@ class PuceFiltreActif extends StatelessWidget implements PuceFiltre {
   );
 }
 
-/// Les filtres en cours d'une liste, **visibles et retirables un a un**, avec
-/// « Tout effacer ».
+/// Les filtres en cours d'une liste, **visibles et retirables un a un**, avec «
+/// Tout effacer ».
 ///
-/// Une liste filtree dit pourquoi elle est courte : sans cette rangee, un filtre
-/// pose depuis la feuille « Plus de filtres » ne se voit plus, et la liste
-/// parait vide ou incomplete sans qu'on sache pourquoi. Elle n'est rendue que
-/// s'il y a un filtre en cours : une liste sans filtre n'a rien a dire.
+/// Une liste filtree dit pourquoi elle est courte : sans cette rangee, un
+/// filtre pose depuis la feuille « Plus de filtres » ne se voit plus, et la
+/// liste parait vide ou incomplete sans qu'on sache pourquoi. Elle n'est rendue
+/// que s'il y a un filtre en cours : une liste sans filtre n'a rien a dire.
 ///
 /// **Une seule rangee** ([RangeeFiltres] sans repli : chaque filtre reste
 /// visible, la rangee defile si elle ne tient pas, jamais un `Wrap` de puces) ;
 /// « Tout effacer » reste hors de la rangee, a son bout, toujours atteignable.
 ///
 /// Elle **n'est pas** la rangee des filtres possibles : celle-la reste
-/// `RangeeFiltres` (trois puces au plus, puis « Plus »). Celle-ci dit ce qui est
-/// retenu, y compris ce qui est range sous « Plus ».
-///
-/// Regle LISTES-1 : `docs/current/DECISION-LISTES-2026-10-23.md`
-/// (List-first, human-first).
+/// `RangeeFiltres` (trois puces au plus, puis « Plus »). Celle-ci dit ce qui
+/// est retenu, y compris ce qui est range sous « Plus ».
 class FiltresActifs extends StatelessWidget {
   /// Cree la rangee.
   const FiltresActifs({

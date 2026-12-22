@@ -1,6 +1,5 @@
-// Lot SUPPORTS-ETAGERE, reprise (directeur, 11/11/2026) : les couvertures de
-// l'academie aux couleurs de la marque, la couverture standard du Coran en
-// arabe, contrastes mesures.
+// Reprise : les couvertures de l'academie aux couleurs de la marque, la
+// couverture standard du Coran en arabe, contrastes mesures.
 
 import 'dart:math' as math;
 
@@ -73,7 +72,6 @@ void main() {
       'la marque, qu aucun autre support ne porte), titre a 4,5:1 au moins, '
       'filet a 3:1 au moins, aucun fond parchemin', () {
     const AppColorPair coran = AppCouleursCouverture.coran;
-    // Directeur, 11/11/2026 : la couleur de la marque, pas autre chose.
     expect(coran.background.toARGB32(), 0xFF4E2983);
     expect(coran.onBackground.toARGB32(), 0xFFFFFFFF);
     expect(

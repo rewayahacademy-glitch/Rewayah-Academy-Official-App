@@ -1,7 +1,7 @@
-// H27 (19/12/2026) : la notification « séance annulée » dit pourquoi, avec la
-// phrase des écrans (H26) : la raison de l'enseignant pour la portée
-// « classe », celle de la famille pour les autres ; sans motif, le titre
-// seul. Les deux paramètres du serveur passent le filtre des paramètres.
+// La notification « séance annulée » dit pourquoi, avec la phrase des écrans
+// (H26) : la raison de l'enseignant pour la portée « classe », celle de la
+// famille pour les autres ; sans motif, le titre seul. Les deux paramètres du
+// serveur passent le filtre des paramètres.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

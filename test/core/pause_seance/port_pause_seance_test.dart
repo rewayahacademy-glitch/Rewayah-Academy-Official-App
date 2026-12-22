@@ -1,4 +1,4 @@
-// LIVE-PAUSE-01 : le port de la pause programmee, en production et en demo.
+// Le port de la pause programmee, en production et en demo.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';

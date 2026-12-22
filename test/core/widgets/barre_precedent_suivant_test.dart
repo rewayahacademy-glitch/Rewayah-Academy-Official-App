@@ -6,10 +6,9 @@ import 'package:rewayah_academy/core/widgets/barre_precedent_suivant.dart';
 
 import '../../support/hote_theme.dart';
 
-/// NAV-FLECHES-1 (revue du directeur, 02/10/2026) : navigation precedent /
-/// suivant facon lecteur de musique. Fleche, position au centre, fleche ; deux
-/// disques de meme taille, cible 48, la fleche disparait aux bornes, libelles
-/// lus par le lecteur d'ecran, miroir en arabe.
+/// Navigation precedent / suivant facon lecteur de musique. Fleche, position au
+/// centre, fleche ; deux disques de meme taille, cible 48, la fleche disparait
+/// aux bornes, libelles lus par le lecteur d'ecran, miroir en arabe.
 
 const Key _prec = ValueKey<String>('nav-precedent');
 const Key _suiv = ValueKey<String>('nav-suivant');
@@ -201,9 +200,8 @@ void main() {
     expect(_retourne(tester, _suiv), isTrue, reason: 'pointe a gauche');
   });
 
-  // CORAN-320-1b : en arabe, « 1 / 604 » s'affichait « 604 / 1 ». La
-  // position sans lettre se lit de gauche a droite ; une position redigee
-  // en toutes lettres garde le sens de sa langue.
+  // La position sans lettre se lit de gauche a droite ; une position redigee en
+  // toutes lettres garde le sens de sa langue.
   group('position en arabe', () {
     /// Les bords gauches du premier et du dernier caractere de la position.
     (double, double) bords(WidgetTester tester) {

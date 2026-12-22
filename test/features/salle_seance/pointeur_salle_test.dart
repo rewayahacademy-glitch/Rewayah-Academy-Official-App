@@ -1,11 +1,10 @@
-// GESTES-POINTEUR (directeur, 11/11/2026, cahier de la salle §8) : « le
-// pointeur est trop discret, et il arrive en retard chez l'eleve. Attendu :
-// quasi instantane, tres visible, avec un sillage qui s'efface presque
+// « le pointeur est trop discret, et il arrive en retard chez l'eleve. Attendu
+// : quasi instantane, tres visible, avec un sillage qui s'efface presque
 // aussitot. »
 //
 // Ce fichier prouve la cadence d'envoi (30 par seconde au plus, la derniere
-// position toujours, le battement, le lever), le point et son sillage, et
-// « Reduire les animations » (le point seul).
+// position toujours, le battement, le lever), le point et son sillage, et «
+// Reduire les animations » (le point seul).
 
 import 'dart:typed_data';
 import 'dart:ui' as ui;

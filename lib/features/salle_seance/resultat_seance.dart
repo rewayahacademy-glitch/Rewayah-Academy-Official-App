@@ -1,9 +1,9 @@
-// La fin de seance, cote eleve (CLV-09).
+// La fin de seance, cote eleve.
 //
 // Un etat resultat centre (grammaire `EcranResultat`, largeur
 // `largeurEtatVide`) : titre, phrase, action pleine. Aucun recapitulatif,
-// aucune presence, aucune mention d'enregistrement : la seance est finie
-// pour cet appareil. L'Interface guidee se lit dans le theme
+// aucune presence, aucune mention d'enregistrement : la seance est finie pour
+// cet appareil. L'Interface guidee se lit dans le theme
 // (`AppMetriques.of(context)`), jamais en parametre.
 
 import 'package:flutter/material.dart';
@@ -40,9 +40,9 @@ enum IssueSeance {
   /// Le serveur a retire l'acces (P12) : aucune reconnexion tentee.
   accesRetire,
 
-  /// HORS-SALLE-1 (directeur, 12/11/2026 au soir) : l'eleve a quitte
-  /// l'application plus longtemps que le delai permis ; l'application l'a
-  /// fait sortir de la salle. Il peut y revenir, comme apres « Quitter ».
+  /// L'eleve a quitte l'application plus longtemps que le delai permis ;
+  /// l'application l'a fait sortir de la salle. Il peut y revenir, comme apres
+  /// « Quitter ».
   horsApplication,
 }
 
@@ -61,27 +61,26 @@ class ResultatSeance extends StatelessWidget {
 
   final IssueSeance issue;
 
-  /// HORS-SALLE-1 : le delai permis hors de l'application, en secondes, dit
-  /// par la phrase de [IssueSeance.horsApplication] (lu par l'appelant a
-  /// travers `delaiHorsApplicationProvider`). `null` : la phrase sans nombre.
+  /// Le delai permis hors de l'application, en secondes, dit par la phrase de
+  /// [IssueSeance.horsApplication] (lu par l'appelant a travers
+  /// `delaiHorsApplicationProvider`). `null` : la phrase sans nombre.
   final int? secondesHorsApplication;
 
-  /// NON-BRANCHE-LIVRAISON 5 : ce qui suit le resultat d'une seance terminee
-  /// (le Retour eclair, quand le serveur pose une question). `null` : rien.
+  /// Ce qui suit le resultat d'une seance terminee (le Retour eclair, quand le
+  /// serveur pose une question). `null` : rien.
   final Widget? complement;
 
-  /// FN-024 : l'instant de fin servi par le serveur, dit avec « Séance
-  /// terminée » a l'heure du profil ; `null` : la phrase sans heure.
-  /// HEURE-PROFIL (12/11/2026) : un instant, mis en forme au dessin.
+  /// L'instant de fin servi par le serveur, dit avec « Séance terminée » a
+  /// l'heure du profil ; `null` : la phrase sans heure. Un instant, mis en
+  /// forme au dessin.
   final DateTime? finA;
 
   /// Retour a la Classe (standard) ou a l'accueil (guidee).
   final VoidCallback onRetour;
 
-  /// Lot salle 2 (directeur, 25/10/2026, standard Meet « You left the
-  /// meeting / Rejoin ») : apres « Quitter », revenir dans la salle tant
-  /// qu'elle est ouverte (le serveur seul dit si elle l'est). Seule action
-  /// pleine ; [onAccueil] passe en lien.
+  /// Lot salle 2 : apres « Quitter », revenir dans la salle tant qu'elle est
+  /// ouverte (le serveur seul dit si elle l'est). Seule action pleine ;
+  /// [onAccueil] passe en lien.
   final VoidCallback? onRevenir;
 
   /// Le retour a l'accueil qui accompagne [onRevenir].
@@ -95,21 +94,21 @@ class ResultatSeance extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final bool guidee = AppMetriques.of(context).mode == InterfaceMode.enfant;
     final bool large = AppGabarit.de(context) == Gabarit.desktop;
-    // UX-039 (31/10/2026) : apres « Quitter », la seance continue pour les
-    // autres ; meme en Interface guidee, l'ecran ne dit jamais qu'elle est
-    // terminee et propose d'y revenir tant que le serveur l'ouvre.
-    // HORS-SALLE-1 : sorti apres une absence hors de l'application, il
-    // revient comme apres « Quitter » (la seance continue pour les autres).
+    // Apres « Quitter », la seance continue pour les autres ; meme en Interface
+    // guidee, l'ecran ne dit jamais qu'elle est terminee et propose d'y revenir
+    // tant que le serveur l'ouvre. Sorti apres une absence hors de
+    // l'application, il revient comme apres « Quitter » (la seance continue
+    // pour les autres).
     final bool horsApplication = issue == IssueSeance.horsApplication;
     final bool quittee = issue == IssueSeance.quittee || horsApplication;
     final bool fin = !quittee && (guidee || issue == IssueSeance.terminee);
     final bool revenir = quittee && onRevenir != null;
-    // Guidee : une phrase courte, sans suite (S CLV-09, moins de 10 mots).
+    // Guidee : une phrase courte, sans suite.
     final String titre = guidee && !quittee
         ? t.salle.fin.titreGuidee
         : switch (issue) {
             IssueSeance.terminee => t.salle.fin.titre,
-            // SALLE-1E (25) : l'enfant est tutoye jusqu'au bout.
+            // L'enfant est tutoye jusqu'au bout.
             IssueSeance.quittee =>
               guidee ? t.salle.fin.quitteTitreGuidee : t.salle.fin.quitteTitre,
             IssueSeance.accesRetire =>
@@ -121,8 +120,8 @@ class ResultatSeance extends StatelessWidget {
                   ? t.salle.fin.horsApplication.titreGuidee
                   : t.salle.fin.horsApplication.titre,
           };
-    // HORS-SALLE-1 (K-59) : ce qui s'est passe et quoi faire, sans reproche,
-    // en Interface guidee aussi (tutoiement).
+    // Ce qui s'est passe et quoi faire, sans reproche, en Interface guidee
+    // aussi (tutoiement).
     final int? secondes = secondesHorsApplication;
     final String? phrase = horsApplication
         ? switch ((guidee, secondes)) {
@@ -148,8 +147,8 @@ class ResultatSeance extends StatelessWidget {
             IssueSeance.accesRetire => null,
             IssueSeance.horsApplication => null,
           };
-    // HEURE-PROFIL : sans fuseau de profil lu, l'heure dite est celle de
-    // l'appareil ; une petite ligne le dit, sous la phrase.
+    // Sans fuseau de profil lu, l'heure dite est celle de l'appareil ; une
+    // petite ligne le dit, sous la phrase.
     final String? mention =
         !guidee && issue == IssueSeance.terminee && finA != null
         ? DepuisSalle.mentionAppareil(finA!)
@@ -194,9 +193,9 @@ class ResultatSeance extends StatelessWidget {
                             ? t.salle.fin.retourAccueil
                             : null,
                         onSecondaire: revenir ? (onAccueil ?? onRetour) : null,
-                        // P12 (UX_REVIEW CL-7) : l'acces retire remplace la
-                        // salle sans geste de l'eleve ; le focus clavier se
-                        // pose sur la seule action, visible a l'ouverture.
+                        // L'acces retire remplace la salle sans geste de
+                        // l'eleve ; le focus clavier se pose sur la seule
+                        // action, visible a l'ouverture.
                         focusAction: issue == IssueSeance.accesRetire,
                       ),
                     ),
@@ -231,27 +230,27 @@ class _AvecComplement extends StatelessWidget {
   }
 }
 
-/// UX-040 : « Seance terminee » seulement quand le serveur l'a close ;
-/// apres « Quitter », elle continue.
+/// « Seance terminee » seulement quand le serveur l'a close ; apres « Quitter
+/// », elle continue.
 String _titreFin(VueSeance vue) =>
     (vue.fin?.close ?? true) ? t.salle.fin.titre : t.salle.fin.quitteTitre;
 
-/// La largeur du corps de la fin enseignant (image CLV-10 : ≈ 480 en
-/// desktop) ; pleine largeur moins la gouttiere sur telephone.
+/// La largeur du corps de la fin enseignant ; pleine largeur moins la gouttiere
+/// sur telephone.
 const double _largeurFin = AppPage.largeurEtatVide + AppSpacing.section * 2;
 
 /// La largeur de la phrase du cahier sur telephone (coupure de l'image 390).
 const double _largeurPhraseTelephone =
     AppPage.largeurEtatVide - AppSpacing.section * 2 - AppSpacing.md;
 
-/// La fin de seance de l'enseignant (CLV-10, S l.1131-1185).
+/// La fin de seance de l'enseignant.
 ///
-/// En-tete « Seance terminee » + Classe + pastille « Terminee » (desktop),
-/// rail enseignant (desktop), icone validee, phrase du cahier, carte
-/// recapitulative, « Ouvrir le cahier → » (seule action pleine) et « Revenir
-/// a ma journee ». Aucune mention d'enregistrement. Le recapitulatif lit la
-/// MEME liste que le compteur « Eleves x/y » (I-6) : jamais « present » ni
-/// « absent ». Rien n'est rendu hors enseignant (`voitRecapitulatifFin`).
+/// En-tete « Seance terminee » + Classe + pastille « Terminee » (desktop), rail
+/// enseignant (desktop), icone validee, phrase du cahier, carte recapitulative,
+/// « Ouvrir le cahier → » (seule action pleine) et « Revenir a ma journee ».
+/// Aucune mention d'enregistrement. Le recapitulatif lit la MEME liste que le
+/// compteur « Eleves x/y » (I-6) : jamais « present » ni « absent ». Rien n'est
+/// rendu hors enseignant (`voitRecapitulatifFin`).
 class FinSeanceEnseignant extends StatelessWidget {
   const FinSeanceEnseignant({
     required this.vue,
@@ -265,8 +264,8 @@ class FinSeanceEnseignant extends StatelessWidget {
 
   final VueSeance vue;
 
-  /// D10 : retourner dans la salle (prière, coupure) tant que la seance n'est
-  /// pas close ; le serveur seul dit si elle l'est.
+  /// Retourner dans la salle (prière, coupure) tant que la seance n'est pas
+  /// close ; le serveur seul dit si elle l'est.
   final VoidCallback? onRetournerSalle;
 
   /// Le lien « Retourner dans la salle ».
@@ -303,10 +302,9 @@ class FinSeanceEnseignant extends StatelessWidget {
                     final double vertical = large
                         ? AppSpacing.xl
                         : AppSpacing.xxl;
-                    // Lot salle 3 (pilote, 25/10/2026) : sur ordinateur
-                    // (fenetre « expanded », 840 utiles), la fin tient
-                    // dans 1440 x 768 sans defilement ; le telephone ne
-                    // change pas.
+                    // Lot salle 3 : sur ordinateur (fenetre « expanded », 840
+                    // utiles), la fin tient dans 1440 x 768 sans defilement ;
+                    // le telephone ne change pas.
                     final bool bureau =
                         c.maxWidth /
                             MediaQuery.textScalerOf(context).scale(1) >=
@@ -353,9 +351,9 @@ class FinSeanceEnseignant extends StatelessWidget {
       key: const ValueKey<String>('fin-seance-enseignant'),
       color: palette.surfaceCanvas.background,
       child: SafeArea(
-        // UX-040 (31/10/2026, MA-NAV-1) : une seule navigation par role. Sur
-        // ordinateur, la fin de seance garde la barre de l'enseignant
-        // (NavShell, ses destinations), plus de rail a elle.
+        // Une seule navigation par role. Sur ordinateur, la fin de seance garde
+        // la barre de l'enseignant (NavShell, ses destinations), plus de rail a
+        // elle.
         child: vue.voitRail(gabarit) && naviguer != null
             ? NavShell(
                 destinations: destinationsPour(
@@ -397,12 +395,12 @@ class _CorpsFin extends StatelessWidget {
     if (bureau) return _bureau(context);
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    // RECHARGE-1 (03/11/2026) : un cahier introuvable dans les routes le
-    // reste ; « Reessayer » refaisait la meme recherche, sans effet. Le
-    // geste disparait, la phrase dit ou le cahier se remplit.
+    // Un cahier introuvable dans les routes le reste ; « Reessayer » refaisait
+    // la meme recherche, sans effet. Le geste disparait, la phrase dit ou le
+    // cahier se remplit.
     final VoidCallback? ouvrir = cahierIndisponible ? null : onOuvrirCahier;
     final VoidCallback? revenir = onRevenirJournee;
-    // Desktop : le titre des images, plus grand (CLV-10 desktop).
+    // Desktop : le titre des images, plus grand.
     final TextStyle? styleTitre = AppGabarit.de(context) == Gabarit.desktop
         ? textes.displaySmall
         : textes.headlineLarge;
@@ -410,8 +408,8 @@ class _CorpsFin extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // D10 : en haut, avant tout le reste ; une sortie involontaire ou une
-        // pause (priere, coupure) ne ferme pas la salle.
+        // En haut, avant tout le reste ; une sortie involontaire ou une pause
+        // (priere, coupure) ne ferme pas la salle.
         if (onRetournerSalle case final VoidCallback retourner) ...<Widget>[
           LienFleche(
             key: FinSeanceEnseignant.retourSalleKey,
@@ -501,18 +499,17 @@ class _CorpsFin extends StatelessWidget {
     pleineLargeur: pleineLargeur,
   );
 
-  /// Ordinateur (lot salle 3, pilote, 25/10/2026) : titre et phrase compacts,
-  /// sans l'icone de 160 ; la carte recapitulative au debut, les actions a
-  /// la fin, cote a cote. « Retourner dans la salle » est la seule action
-  /// pleine ; « Ouvrir le cahier » (ou « Reessayer ») et « Revenir a ma
-  /// journee » sont des liens avec fleche. Sans retour possible (seance
-  /// close), le cahier reprend l'action pleine.
+  /// Ordinateur : titre et phrase compacts, sans l'icone de 160 ; la carte
+  /// recapitulative au debut, les actions a la fin, cote a cote. « Retourner
+  /// dans la salle » est la seule action pleine ; « Ouvrir le cahier » (ou «
+  /// Reessayer ») et « Revenir a ma journee » sont des liens avec fleche. Sans
+  /// retour possible (seance close), le cahier reprend l'action pleine.
   Widget _bureau(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    // RECHARGE-1 (03/11/2026) : un cahier introuvable dans les routes le
-    // reste ; « Reessayer » refaisait la meme recherche, sans effet. Le
-    // geste disparait, la phrase dit ou le cahier se remplit.
+    // Un cahier introuvable dans les routes le reste ; « Reessayer » refaisait
+    // la meme recherche, sans effet. Le geste disparait, la phrase dit ou le
+    // cahier se remplit.
     final VoidCallback? ouvrir = cahierIndisponible ? null : onOuvrirCahier;
     final VoidCallback? revenir = onRevenirJournee;
     final VoidCallback? retourner = onRetournerSalle;
@@ -618,8 +615,7 @@ class _HerosValide extends StatelessWidget {
             painter: _Etincelles(
               encre,
               halo,
-              // Desktop : quatre etincelles ; telephone et web etroit : trois
-              // (images CLV-10).
+              // Desktop : quatre etincelles ; telephone et web etroit : trois.
               quatre: AppGabarit.de(context) == Gabarit.desktop,
             ),
             child: Center(
@@ -721,8 +717,8 @@ class _CarteRecapitulatif extends StatelessWidget {
     final int connectes = vue.connectesAuMoinsUneFois;
     final int inscrits = vue.inscrits;
     final List<Widget> lignes = <Widget>[
-      // `/salle` ne connait pas encore le nom de la Classe (BR-1) : la ligne
-      // porte alors le seul nom de l'enseignant.
+      // `/salle` ne connait pas encore le nom de la Classe : la ligne porte
+      // alors le seul nom de l'enseignant.
       if (vue.nomClasse.isEmpty)
         _LigneRecap(
           icone: AppIcons.livreOuvert,
@@ -748,7 +744,7 @@ class _CarteRecapitulatif extends StatelessWidget {
         icone: AppIcons.cahier,
         haut: Text(t.salle.fin.enseignant.cahierSeance, style: simple),
         bas: fin.cahierACompleter
-            // SALLE-1D (F02) : la pastille du produit, comme partout.
+            // La pastille du produit, comme partout.
             ? Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: StatusPill(
@@ -759,8 +755,8 @@ class _CarteRecapitulatif extends StatelessWidget {
               )
             : null,
       ),
-      // LIVE-PAUSE-01 : le systeme dit si la pause a ete prise ou non. Rien
-      // n'est rendu quand aucune pause n'etait prevue.
+      // Le systeme dit si la pause a ete prise ou non. Rien n'est rendu quand
+      // aucune pause n'etait prevue.
       if (_phrasePause(vue.pause ?? const PauseSeance.nonPrevue())
           case final String phrase)
         _LigneRecap(

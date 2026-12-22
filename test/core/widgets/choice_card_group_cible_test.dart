@@ -1,9 +1,8 @@
-// E1 (demande du directeur du 17/10/2026) : toute la carte de choix est la
-// cible et se lit comme telle. Un appui au centre ou dans la marge de la
-// carte retient l'option ; le repere de selection est en tete, cote `start` ;
-// au survol, le curseur est une main, le fond et le titre changent ; la
-// carte fait au moins une cible tactile ; le lecteur d'ecran lit un bouton
-// radio coche.
+// Toute la carte de choix est la cible et se lit comme telle. Un appui au
+// centre ou dans la marge de la carte retient l'option ; le repere de selection
+// est en tete, cote `start` ; au survol, le curseur est une main, le fond et le
+// titre changent ; la carte fait au moins une cible tactile ; le lecteur
+// d'ecran lit un bouton radio coche.
 //
 // Contre-epreuve : sur l'ancien code (6b510106), ce fichier ne compile pas
 // (`CaseChoix` absent) ; le repere y est en bout de ligne (cote `end`) et le

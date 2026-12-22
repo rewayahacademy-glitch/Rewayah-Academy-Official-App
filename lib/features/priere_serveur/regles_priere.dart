@@ -19,13 +19,12 @@ import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/setting_row.dart';
 
-/// La section « La priere » de Configuration > Regles (PRIERE-1, P3, P5, P6) :
-/// les reglages de la priere de toute l'academie.
+/// La section « La priere » de Configuration > Regles : les reglages de la
+/// priere de toute l'academie.
 ///
-/// La methode et l'ecole d'Asr relevent du fiqh : la ligne le dit
-/// (« valeur par defaut en vigueur, a valider par le directeur et ses
-/// associes »). Un serveur d'avant ce lot ne rend pas les cles : la section
-/// n'est alors pas montree, plutot qu'un « 0 min » que rien n'ecrirait.
+/// La methode et l'ecole d'Asr relevent du fiqh : la ligne le dit. Un serveur
+/// d'avant ce lot ne rend pas les cles : la section n'est alors pas montree,
+/// plutot qu'un « 0 min » que rien n'ecrirait.
 List<Widget> sectionReglesPriere({
   required List<ValeurConfig> valeurs,
   required TextTheme textes,
@@ -336,8 +335,8 @@ class _Feuille extends ConsumerStatefulWidget {
 class _FeuilleEtat extends ConsumerState<_Feuille> {
   String? _erreur;
 
-  /// H11-SUITE : le choix part au serveur ; la feuille montre l'attente sous
-  /// les choix, et un second choix n'envoie rien tant qu'elle dure.
+  /// Le choix part au serveur ; la feuille montre l'attente sous les choix, et
+  /// un second choix n'envoie rien tant qu'elle dure.
   bool _envoi = false;
 
   Future<void> _choisir(String valeur) async {

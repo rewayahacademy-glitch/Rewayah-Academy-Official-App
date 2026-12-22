@@ -1,17 +1,14 @@
-// SUIVI-FAMILLE (R20) : la frise des demandes, cote famille.
+// La frise des demandes, cote famille.
 //
 // Ce que le test prouve :
 // - le modele : l'etat de chaque etape se deduit de la seule etape courante,
-//   les etapes sont rangees dans l'ordre, un instant UTC est refuse, le motif
-//   d'attente n'existe qu'a l'attente ;
-// - la liste : l'etape courante de chaque demande, le lien vers le detail ;
-//   les cinq etats (chargement, contenu, vide avec bouton, erreur, hors
-//   ligne) ; sans port de frise, l'ecran d'OFFRES-FAM-1 reste en place ;
-// - le detail : ordre des etapes, etape courante mise en avant, horodatage
-//   en heure du foyer, intervalle entre deux etapes, motif d'attente, date
-//   de premiere seance seulement si connue, demande introuvable ;
+// les etapes sont rangees dans l'ordre, un instant UTC est refuse, le motif
+// d'attente n'existe qu'a l'attente ;
+// - le detail : ordre des etapes, etape courante mise en avant, horodatage en
+// heure du foyer, intervalle entre deux etapes, motif d'attente, date de
+// premiere seance seulement si connue, demande introuvable ;
 // - aucun rang de file ni autre famille : le serveur simule les connait, le
-//   port ne les porte pas ;
+// port ne les porte pas ;
 // - les notifications de chaque passage d'etape ;
 // - 320 px, texte x2, LTR et RTL, lecteur d'ecran.
 import 'dart:async';
@@ -96,7 +93,7 @@ Future<void> _detail(
 double _y(WidgetTester tester, String cle) =>
     tester.getTopLeft(find.byKey(ValueKey<String>(cle))).dy;
 
-/// FRISE-HEURE : une frise dont les etapes franchies n'ont que leur jour.
+/// Une frise dont les etapes franchies n'ont que leur jour.
 FriseDemande _friseJourSeul() => FriseDemande(
   demandeId: 'd-jour',
   eleveId: 'e-jour',
@@ -124,7 +121,7 @@ FriseDemande _friseJourSeul() => FriseDemande(
   ],
 );
 
-/// FRISE-HEURE : le jour seul, jamais une heure ; l'intervalle en jours.
+/// Le jour seul, jamais une heure ; l'intervalle en jours.
 void _verifierJourSeul(WidgetTester tester, Traductions$suiviFamille$fr f) {
   expect(find.text(jourSeul(DateTime(2026, 9, 30))), findsOneWidget);
   expect(find.text(jourSeul(DateTime(2026, 10, 3))), findsOneWidget);
@@ -264,8 +261,7 @@ void main() {
       expect(find.byType(EmptyState), findsOneWidget);
       await tester.tap(find.text(f.faireDemande));
       await laisser(tester);
-      // DECISION-OFFRES-GROUPES-2026-10-09 : l'accueil porte le parcours de
-      // chaque profil eleve.
+      // L'accueil porte le parcours de chaque profil eleve.
       expect(find.text('temoin:/tuteur'), findsOneWidget);
     });
 
@@ -451,8 +447,7 @@ void main() {
     }
   });
 
-  // FRISE-HEURE client (08/11/2026) : la vue rend survenu_le_murale, l'heure
-  // murale du foyer. La frise passe par l'adaptateur reel et l'heure revient.
+  // La frise passe par l'adaptateur reel et l'heure revient.
   group('FRISE-HEURE : heure murale du foyer', () {
     FriseDemande friseMurale() => frisesDepuisDonnees(
       <dynamic>[
@@ -540,9 +535,8 @@ void main() {
     });
   });
 
-  // FRISE-HEURE (08/11/2026) : une etape dont le serveur n'a donne qu'un
-  // instant affiche son jour seul, jamais une heure ; l'intervalle se dit en
-  // jours entiers.
+  // Une etape dont le serveur n'a donne qu'un instant affiche son jour seul,
+  // jamais une heure ; l'intervalle se dit en jours entiers.
   group('FRISE-HEURE : jour seul', () {
     testWidgets('pas d heure pour une etape au jour seul', (tester) async {
       final FriseDemande frise = _friseJourSeul();

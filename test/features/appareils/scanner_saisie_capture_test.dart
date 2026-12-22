@@ -1,15 +1,14 @@
-// Captures de recette du scanner et de la saisie du code (lot D, sous-paquet
-// 2), sur le VRAI routeur : 390x844 et 1440x900, clair et sombre, chaque etat
-// utile, et deux planches contre les maquettes approuvees les plus proches
-// (manifeste section 2 : scanner = plein cadre sombre de la salle M3, saisie
-// = champ E3 de l'admission). Aucun de ces deux ecrans n'a de maquette
-// propre.
+// Captures de recette du scanner et de la saisie du code, sur le VRAI routeur :
+// 390x844 et 1440x900, clair et sombre, chaque etat utile, et deux planches
+// contre les maquettes approuvees les plus proches (manifeste section 2 :
+// scanner = plein cadre sombre de la salle M3, saisie = champ E3 de
+// l'admission). Aucun de ces deux ecrans n'a de maquette propre.
 //
 // Saute sans CAPTURE_DIR. Les planches demandent en plus CAPTURE_MAQUETTE_M3
 // (panneau M3 decoupe dans `tuteur observation mobile light.png`) et
-// CAPTURE_MAQUETTE_E3 (panneau E3 decoupe dans `onboarding mobile 1.png`).
-// La camera n'existe pas sous `flutter test` : le viseur montre son fond et
-// son carre de visee, sans image. Mode d'emploi : `test/capture/LISEZ-MOI.md`.
+// CAPTURE_MAQUETTE_E3 (panneau E3 decoupe dans `onboarding mobile 1.png`). La
+// camera n'existe pas sous `flutter test` : le viseur montre son fond et son
+// carre de visee, sans image.
 
 import 'dart:async';
 import 'dart:io';

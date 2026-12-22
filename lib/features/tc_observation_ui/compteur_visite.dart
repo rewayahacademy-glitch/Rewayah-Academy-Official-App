@@ -32,23 +32,18 @@ String decompteLisible(VueBudgetObservation budget) {
 ///
 /// La visite en cours est deja comptee dans `visitesUtilisees` (le rang de la
 /// visite en cours, [VueBudgetObservation.rangVisite]) : une visite ecourtee
-/// est consommee et n'est pas reconduite (decision du directeur, `03` section
-/// 1 bis-4). Jamais negatif.
+/// est consommee et n'est pas reconduite. Jamais negatif.
 int visitesRestantesApres(VueBudgetObservation budget) {
   final int reste = budget.visitesMax - budget.visitesUtilisees;
   return reste < 0 ? 0 : reste;
 }
 
-/// Le bandeau pleine largeur en haut de la salle (decision du directeur, `03`
-/// section 1 bis-5) : le **temps restant, seconde par seconde**, et le
-/// **nombre de visites restantes** pour la seance.
+/// Le bandeau pleine largeur en haut de la salle : le **temps restant, seconde
+/// par seconde**, et le **nombre de visites restantes** pour la seance.
 ///
 /// **Un affichage, jamais la limite.** Le chiffre vient du moteur de visite,
 /// borne par la derniere valeur serveur ([VueBudgetObservation]) : une horloge
 /// locale ne l'allonge pas, une reconnexion ne le remet pas a zero.
-///
-/// Remplace la pastille « Visite 1/2 · 01:42 » des maquettes M3, M4 et D1 :
-/// le directeur a demande un bandeau, plus lisible qu'une pastille d'en-tete.
 class BandeauDecompteVisite extends StatelessWidget {
   /// Cree le bandeau.
   const BandeauDecompteVisite({
@@ -150,12 +145,11 @@ class BandeauDecompteVisite extends StatelessWidget {
                   children: <Widget>[
                     icone,
                     Ecart.hSm,
-                    // PAGESHELL-200-1c : le decompte et les visites
-                    // partagent la largeur. Quand ils ne tiennent pas cote a
-                    // cote (320 px a 100 %, 130 % sur telephone), les
-                    // visites passent sous le decompte au lieu d'etre
-                    // ecrasees a une lettre par ligne (bandeau de 696 px a
-                    // 320x568 et 130 %) et de faire deborder la ligne.
+                    // Quand ils ne tiennent pas cote a cote (320 px a 100 %,
+                    // 130 % sur telephone), les visites passent sous le
+                    // decompte au lieu d'etre ecrasees a une lettre par ligne
+                    // (bandeau de 696 px a 320x568 et 130 %) et de faire
+                    // deborder la ligne.
                     Expanded(
                       child: Wrap(
                         alignment: WrapAlignment.spaceBetween,

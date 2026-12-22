@@ -78,9 +78,9 @@ class HorairesPriere {
 
 /// Une interruption de cours prevue, avec ce qu'elle vaut en temps.
 ///
-/// Elle est annoncee **avant** le cours, jamais decouverte pendant (ADR-017
-/// section 2.3). Sa duree ne sort pas d'ici : elle vient de `pause_minutes`,
-/// que l'enseignant pose et que ses eleves lisent.
+/// Elle est annoncee **avant** le cours, jamais decouverte pendant. Sa duree ne
+/// sort pas d'ici : elle vient de `pause_minutes`, que l'enseignant pose et que
+/// ses eleves lisent.
 @immutable
 class InterruptionPriere {
   /// Cree une interruption.

@@ -1,4 +1,4 @@
-// CPT-DIR-1 : `FinanceDelegationPolicyPanel` (spec §21.2, §37 ; R-FIN-09).
+// `FinanceDelegationPolicyPanel`.
 //
 // - pouvoirs, plafonds, secondes validations, delai « recent » ;
 // - un plafond vide n'en fixe aucun, 10 USD et 1 000 000 USD pareil ;

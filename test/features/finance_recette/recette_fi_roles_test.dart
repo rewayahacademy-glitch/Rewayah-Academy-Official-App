@@ -112,8 +112,8 @@ void main() {
       final GoRouter routeur = await monterAdminFi(tester);
       final pol = t.admin.finance.pol;
       final PolitiqueCommerciale active = DonneesFinanceDemo.politiqueLancement;
-      // La remise du deuxieme rang, en pour mille du tarif (tarifs du
-      // 18/10/2026) : le champ se lit et s'ecrit en pourcentage entier.
+      // La remise du deuxieme rang, en pour mille du tarif : le champ se lit et
+      // s'ecrit en pourcentage entier.
       final RemiseRang regle = active.remisesParRang.first;
       final String id = 'remise-${regle.aPartirDuRang}';
       final int pourcent = regle.pourMille! ~/ 10;
@@ -329,8 +329,8 @@ void main() {
     }
   });
 
-  // -----------------------------------------------------------------------
-  // (d) Donnees par role (UX_REVIEW_08_FINANCE.md:96-106)
+  // ----------------------------------------------------------------------- (d)
+  // Donnees par role
   // -----------------------------------------------------------------------
   group('(d) second adulte rattache', () {
     testWidgets('Compte > Paiements du foyer : l historique seul, retour vers '
@@ -364,8 +364,7 @@ void main() {
       expect(find.byKey(PaiementsComptePage.rechargerKey), findsNothing);
       expect(paiements.lectures, contains('historique'));
       await toucherFi(tester, find.byType(DisqueRetour).first);
-      // Le retour mene a l'Accueil (Mon espace est supprime,
-      // MON-ESPACE-ADULTE-SUPPR, 11/11/2026).
+      // Le retour mene a l'Accueil.
       expect(
         adresseFi(routeur).queryParameters['ecran'],
         EcranDemoAdulte.accueil.name,
@@ -439,8 +438,7 @@ void main() {
         'seancesPayantesOuvertes': 'bool?',
         'essaisUtilises': 'int?',
         'essaisMax': 'int?',
-        // FI-BR-08 (revue FI-VAGUE-R R4-04) : un etat de place et son jour,
-        // jamais une cause ni un montant.
+        // Un etat de place et son jour, jamais une cause ni un montant.
         'place': 'EtatPlace?',
         'datePlace': 'DateTime?',
         // Contre-revue FI-VAGUE-CORR : qui gere l'acces choisit la copie des
@@ -504,7 +502,7 @@ void main() {
             ),
           ],
           surcharges: <Override>[
-            // L'acces de l'enfant, borne a sa session (FI-BR-08, R4-02).
+            // L'acces de l'enfant, borne a sa session.
             portMonAccesProvider.overrideWithValue(
               MonAccesFinanceDemo(jeu, _ibrahim),
             ),

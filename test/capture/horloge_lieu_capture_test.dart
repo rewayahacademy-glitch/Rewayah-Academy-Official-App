@@ -224,7 +224,6 @@ void main() {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: HeureDouble(
                   groupeId: 'g1',
-                  // Mercredi 18/11/2026, 18:00 UTC : 19 h a Paris, 21 h a La Mecque.
                   instantUtc: DateTime.utc(2026, 11, 18, 18),
                 ),
               ),

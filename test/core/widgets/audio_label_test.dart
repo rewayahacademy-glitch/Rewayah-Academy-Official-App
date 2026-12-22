@@ -1,5 +1,5 @@
-// AudioLabel (UX-027, lot A11Y-1, WCAG 2.2 AA 4.1.2) : le bouton parle se lit
-// une fois, par son nom ; le texte dessine n'est pas relu.
+// AudioLabel : le bouton parle se lit une fois, par son nom ; le texte dessine
+// n'est pas relu.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

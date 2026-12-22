@@ -205,9 +205,6 @@ class _ListeEnPanne implements SourceImagesFil, SecoursImagesFil {
   AdresseImage? miniatureGardee(String imageId) => null;
 }
 
-/// Relecture adverse du 04/12, point 5 : deux photos envoyees restees « en
-/// attente » sans brouillon local ; [ages] dit l'age de leur depot, tel que
-/// la base le rend ; « Supprimer » tombe sur une panne du reseau.
 class _SourceAttente
     implements SourceImagesFil, SecoursImagesFil, DepotsEnAttenteFil {
   _SourceAttente(this.ages);
@@ -283,8 +280,6 @@ void main() {
     setUp(masquerRubanDebug);
 
     for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
-      // Revue adverse finale 2 du 04/12, point 8 : le theme sombre (bulle
-      // violette, etats en attente et en echec), a 390 et 1440, en francais.
       for (final (double largeur, bool sombre) in <(double, bool)>[
         (390, false),
         (1440, false),

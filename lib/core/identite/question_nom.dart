@@ -1,8 +1,6 @@
-// V1-NOMS-DOUBLES (directeur, 29/11/2026) : la question posee avant l'envoi
-// quand un nom est ecrit deux fois ou quand le nom de famille est deja dans le
-// prenom. Une phrase, deux choix et la carte « Autre » (`ChoiceCardGroup`,
-// ADR-013) ; jamais de correction sans reponse. La detection et la suite sont
-// dans `nom_a_verifier.dart` (meme regle que le serveur).
+// Une phrase, deux choix et la carte « Autre » ; jamais de correction sans
+// reponse. La detection et la suite sont dans `nom_a_verifier.dart` (meme regle
+// que le serveur).
 
 import 'package:flutter/material.dart';
 

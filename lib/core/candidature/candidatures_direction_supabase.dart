@@ -297,9 +297,8 @@ class CandidaturesDirectionSupabase implements PortCandidaturesDirection {
   }
 }
 
-/// La RPC d'un geste et ses parametres, tels que CAND-L2A2 les lit. Public pour
-/// que le test prouve la forme envoyee : la version attendue et la cle
-/// d'idempotence partent avec chaque geste.
+/// Public pour que le test prouve la forme envoyee : la version attendue et la
+/// cle d'idempotence partent avec chaque geste.
 (String, Map<String, dynamic>) parametresDuGeste(DemandeGeste d) {
   String jour(DateTime j) =>
       '${j.year.toString().padLeft(4, '0')}-'
@@ -479,7 +478,7 @@ Map<String, Object> filtreEnJson(FiltreCandidatures filtre) => <String, Object>{
   if (filtre.paiement != null) 'paiement': filtre.paiement!.valeurSql,
   if (filtre.paysResidence != null) 'paysResidence': filtre.paysResidence!,
   if (filtre.genre != null) 'genre': filtre.genre!,
-  // Autres competences (CAND-07) : un code du catalogue ou une famille, le niveau
+  // Autres competences : un code du catalogue ou une famille, le niveau
   // minimum, la disponibilite exacte, l'accord d'etre contacte.
   if (filtre.competenceDomaine != null)
     'competenceDomaine': filtre.competenceDomaine!,
@@ -505,7 +504,7 @@ Map<String, Object> filtreEnJson(FiltreCandidatures filtre) => <String, Object>{
   if (filtre.joursMin != null) 'joursMin': filtre.joursMin!,
   // MAJEUR : l'attestation « 18 ans ou plus ».
   if (filtre.majorite != null) 'majorite': filtre.majorite!,
-  // PE-LISTE-CANDIDATURES : dossier complet, pile et etiquette de Praxis.
+  // Dossier complet, pile et etiquette de Praxis.
   if (filtre.dossierComplet != null) 'dossierComplet': filtre.dossierComplet!,
   if (filtre.pilePraxis != null) 'pilePraxis': filtre.pilePraxis!,
   if (filtre.etiquettePraxis != null)
@@ -626,7 +625,7 @@ void _refusDeLot(Map<String, dynamic> brut) {
       throw const ModeleInconnu();
     case 'date_reprise_invalide':
       throw const RepriseInvalide();
-    // PE-LISTE-CANDIDATURES : un complement en lot sans element.
+    // Un complement en lot sans element.
     case 'elements_requis':
       throw const ElementsRequis();
     default:

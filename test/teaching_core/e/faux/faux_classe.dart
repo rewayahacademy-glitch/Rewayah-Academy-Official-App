@@ -135,7 +135,7 @@ class FauxMoteurClasse implements VideoSessionProvider {
   /// Publie une qualite de lien.
   void publierQualite(QualiteLien lien) => _qualite.add(lien);
 
-  /// Ce que l'enseignant presente (SALLE-ELEVE : ce que voit le parent).
+  /// Ce que l'enseignant presente.
   void publierContenu(ContenuPresente contenu) => _contenus.add(contenu);
 
   @override
@@ -282,9 +282,6 @@ class FauxServiceVideoClasse implements ServiceVideo {
   }
 
   @override
-  Future<void> observerEnControle(String seanceId) async {}
-
-  @override
   Future<void> annoncerSortie(String seanceId) async {
     sorties.add(seanceId);
     journal.add('annonce');
@@ -420,10 +417,6 @@ class FauxRosterEnseignant implements PortRosterEnseignant {
   Future<List<TeacherStudentProjection>> rosterDeSeance(
     String sessionId,
   ) async => fiches;
-
-  @override
-  Stream<List<TeacherStudentProjection>> suivreRoster(String sessionId) =>
-      Stream<List<TeacherStudentProjection>>.value(fiches);
 }
 
 /// Le rappel discret, en memoire.

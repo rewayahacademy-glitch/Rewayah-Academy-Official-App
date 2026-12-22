@@ -1,18 +1,18 @@
-// C11BIS-AFFECTATION (21/10/2026, CAND-Q15, lot c11bis) : la confirmation
-// d'un enseignant pour une classe nee d'un regroupement.
+// C11BIS-AFFECTATION : la confirmation d'un enseignant pour une classe nee d'un
+// regroupement.
 //
 // Ce que le test prouve :
 // - chaque message que le serveur leve (`affecter_enseignant_classe_c11bis`,
-//   `tc_verifier_affectation_enseignant` de 0082) devient un motif ferme ; un
-//   message inconnu devient `inconnu`, jamais le texte lui-meme ;
+// `tc_verifier_affectation_enseignant` de 0082) devient un motif ferme ; un
+// message inconnu devient `inconnu`, jamais le texte lui-meme ;
 // - l'adaptateur leve `AffectationRefusee` sur un verdict de la fonction
-//   (P0001, 42501) et laisse passer tout le reste tel quel : reponse perdue,
-//   passerelle 502/503/504 (corps HTML, statut HTTP comme code), jeton
-//   expire, delai 57014, serialisation 40001, interblocage 40P01, verrou
-//   55P03 (relecture du lot) ;
-// - apres une creation, l'adaptateur relit la classe pour prendre sa
-//   capacite au serveur ; une relecture perdue ne fait pas echouer la
-//   creation, la capacite reste alors fermee.
+// (P0001, 42501) et laisse passer tout le reste tel quel : reponse perdue,
+// passerelle 502/503/504 (corps HTML, statut HTTP comme code), jeton expire,
+// delai 57014, serialisation 40001, interblocage 40P01, verrou 55P03 (relecture
+// du lot) ;
+// - apres une creation, l'adaptateur relit la classe pour prendre sa capacite
+// au serveur ; une relecture perdue ne fait pas echouer la creation, la
+// capacite reste alors fermee.
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';

@@ -103,16 +103,14 @@ void main() {
       await avecLargeur(tester, largeurTablette, () async {
         await _espace(tester);
         final Offset session = tester.getTopLeft(find.byType(CarteSession));
-        // SALLE-1E (28) : « Avant le prochain cours » n'est pas dessine tant
-        // que son port n'est pas branche (cas de ce test).
+        // « Avant le prochain cours » n'est pas dessine tant que son port n'est
+        // pas branche (cas de ce test).
         expect(find.text(LibellesGroupe.avantProchainCours), findsNothing);
         final Offset bibliotheque = tester.getTopLeft(
           find.text(LibellesGroupe.bibliotheque),
         );
-        // CL-4.3, composition par rangees (revue UX, ajustement n° 2) :
-        // [identite + seance | Avant le prochain cours], puis [bibliotheque |
-        // progression]. « Avant » passe a droite de la seance ; la
-        // Bibliotheque ouvre la rangee suivante, sous la seance.
+        // « Avant » passe a droite de la seance ; la Bibliotheque ouvre la
+        // rangee suivante, sous la seance.
         expect(bibliotheque.dx, closeTo(session.dx, 1));
         expect(bibliotheque.dy, greaterThan(session.dy));
       });

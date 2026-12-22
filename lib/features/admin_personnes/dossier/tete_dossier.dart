@@ -1,10 +1,8 @@
-// V1-E-ELEVES-FAMILLES-B : la tete du dossier de l'eleve (DECISIONS F5, C7).
-//
 // Sous la photo et le nom : la phase, les signaux (plusieurs a la fois), le
 // depart date ou prevu, « Fait partie de la famille X » avec les freres et
-// soeurs cliquables, et ce qui manque. Tout vient du serveur
-// (`dossier_eleve`, `lire_famille`) : rien n'est calcule ici. Si le dossier
-// n'est pas lisible, la fiche reste exacte et un bandeau le dit.
+// soeurs cliquables, et ce qui manque. Tout vient du serveur (`dossier_eleve`,
+// `lire_famille`) : rien n'est calcule ici. Si le dossier n'est pas lisible, la
+// fiche reste exacte et un bandeau le dit.
 library;
 
 import 'dart:async';
@@ -70,23 +68,22 @@ class TeteDossier extends ConsumerWidget {
   /// volet et la famille).
   static const Key clePhrase = ValueKey<String>('dossier-phrase-etat');
 
-  /// Le pays du fuseau de la famille, avec son drapeau (LOT 3B, ligne 12).
+  /// Le pays du fuseau de la famille, avec son drapeau.
   static const Key clePays = ValueKey<String>('dossier-pays');
 
-  /// « Horaires envoyes le ... » (LOT 3B, lignes 65/72).
+  /// « Horaires envoyes le ... ».
   static const Key cleRelance = ValueKey<String>('dossier-relance');
 
   /// Le bandeau « phase et placement non disponibles ».
   static const Key cleIndisponible = ValueKey<String>('dossier-indisponible');
 
-  /// La pastille de la situation, le meme mot que la liste (LOT 3B).
+  /// La pastille de la situation, le meme mot que la liste.
   static const Key cleSituation = ValueKey<String>('dossier-situation');
 
-  /// La langue de cours en toutes lettres (LOT 3B, ligne 9).
+  /// La langue de cours en toutes lettres.
   static const Key cleLangue = ValueKey<String>('dossier-langue');
 
-  /// Une ligne de « Ce qui manque » (MANQUES-GESTES) : `classe`, `photo`,
-  /// `dossier`, `whatsapp`.
+  /// Une ligne de « Ce qui manque » : `classe`, `photo`, `dossier`, `whatsapp`.
   static Key cleManque(String code) => ValueKey<String>('dossier-manque-$code');
 
   /// Le geste d'une ligne de « Ce qui manque ».
@@ -150,7 +147,7 @@ class TeteDossier extends ConsumerWidget {
                 ),
               ),
             ],
-            // LOT 3B (lignes 65/72) : la relance, ecrite sur l'objet.
+            // La relance, ecrite sur l'objet.
             if (d.relanceLe case final DateTime le
                 when d.phase == PhaseEleve.accepteSansClasse) ...<Widget>[
               Ecart.vXs,
@@ -162,10 +159,9 @@ class TeteDossier extends ConsumerWidget {
                 ),
               ),
             ],
-            // LOT 3B (ligne 12, DECISION-DRAPEAUX) : le pays du fuseau de la
-            // famille, en toutes lettres avec son drapeau, dans ce detail
-            // seulement, et seulement quand le fuseau est confirme : un
-            // fuseau par defaut ne dit pas ou vit la famille.
+            // Le pays du fuseau de la famille, en toutes lettres avec son
+            // drapeau, dans ce detail seulement, et seulement quand le fuseau
+            // est confirme : un fuseau par defaut ne dit pas ou vit la famille.
             if (d.fuseau case final String fuseau
                 when !d.fuseauAConfirmer) ...<Widget>[
               Ecart.vSm,
@@ -209,7 +205,7 @@ class TeteDossier extends ConsumerWidget {
             ],
             Ecart.vLg,
             _Manque(dossier: d, fiche: fiche),
-            // LG-13 : le dernier geste de la carte, jamais le premier.
+            // Le dernier geste de la carte, jamais le premier.
             LienDepart(
               eleveId: fiche.id,
               prenom: fiche.prenom ?? '',
@@ -240,8 +236,8 @@ class _Pastilles extends StatelessWidget {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.sm,
           children: <Widget>[
-            // Le meme mot que la liste (« A placer », « Demandes ») :
-            // la situation, jamais la phase (verificateur de #951).
+            // Le meme mot que la liste (« A placer », « Demandes ») : la
+            // situation, jamais la phase.
             StatusPill(
               key: TeteDossier.cleSituation,
               libelle: libelleSituation(
@@ -298,9 +294,7 @@ class _Famille extends ConsumerWidget {
       familleDossierProvider(marque.id),
     );
     final Famille? famille = arbre.value;
-    // Les autres eleves de la famille, nommes (V1-FAMILLE-GESTES : le profil
-    // d'eleve d'un adulte porte le nom de son noeud ; il n'apparait plus en
-    // lien sans nom, et le second adulte qui apprend n'est plus oublie).
+    // Les autres eleves de la famille, nommes.
     final List<PersonneFamille> autres = <PersonneFamille>[
       if (famille != null)
         for (final PersonneFamille p in elevesDeFamille(famille))
@@ -381,11 +375,10 @@ class _Famille extends ConsumerWidget {
   }
 }
 
-/// Ce qui manque, chaque manque avec son geste reel (MANQUES-GESTES,
-/// 14/12/2026 ; inventaire ligne 17) : la photo (la feuille de la photo), la
-/// classe (le placement), la fiche d'inscription (« Relancer la famille »),
-/// le numero WhatsApp (le composant WhatsApp unique). Une ligne sans geste
-/// possible le dit, sans bouton factice.
+/// Ce qui manque, chaque manque avec son geste reel : la photo (la feuille de
+/// la photo), la classe (le placement), la fiche d'inscription (« Relancer la
+/// famille »), le numero WhatsApp (le composant WhatsApp unique). Une ligne
+/// sans geste possible le dit, sans bouton factice.
 class _Manque extends ConsumerWidget {
   const _Manque({required this.dossier, required this.fiche});
 
@@ -404,10 +397,9 @@ class _Manque extends ConsumerWidget {
     final TextStyle muet = palette.inkMuted.applyTo(
       textes.bodySmall ?? const TextStyle(),
     );
-    // Hors connexion, la ligne le dit, jamais « pas ouvert a votre compte »
-    // (FINITIONS-MANQUES) ; mais seulement pour un compte qui a le droit du
-    // geste : sans ce droit, le retour du reseau n'y changerait rien
-    // (FINITIONS2).
+    // Hors connexion, la ligne le dit, jamais « pas ouvert a votre compte » ;
+    // mais seulement pour un compte qui a le droit du geste : sans ce droit, le
+    // retour du reseau n'y changerait rien (FINITIONS2).
     Widget sansGeste({required bool aLeDroit}) => Text(
       horsLigne && aLeDroit
           ? t.ge.eleves.relanceFamille.sansReseau

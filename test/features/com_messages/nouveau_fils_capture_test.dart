@@ -1,8 +1,7 @@
-// NOUVEAU-FILS : captures R3 de la liste des conversations (sautees sans
-// CAPTURE_DIR). Telephone 390 x 844 et ordinateur 1440 x 900, francais et
-// arabe, clair et sombre, avec une conversation nouvelle (avec message, avec
-// des non lus), une conversation nouvelle vide, et deux conversations qui ne
-// le sont pas.
+// Captures R3 de la liste des conversations (sautees sans CAPTURE_DIR).
+// Telephone 390 x 844 et ordinateur 1440 x 900, francais et arabe, clair et
+// sombre, avec une conversation nouvelle (avec message, avec des non lus), une
+// conversation nouvelle vide, et deux conversations qui ne le sont pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

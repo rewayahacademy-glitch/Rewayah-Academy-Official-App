@@ -49,7 +49,7 @@ Future<void> monterCandidatures(
   autres: <String>[
     ...autres,
     Routes.adminPersonnesInvitations,
-    // CANDIDATS-FLUX : la route de l'import des formulaires.
+    // La route de l'import des formulaires.
     RoutesCandidatsFlux.importFormulaires,
   ],
   surcharges: <Override>[
@@ -94,22 +94,21 @@ Future<void> toucherOutil(WidgetTester tester, String libelle) async {
   await laisser(tester);
 }
 
-/// BE-LISTE-2 : ouvre le champ de recherche par la loupe (il ne s'ouvre qu'au
-/// toucher).
+/// Ouvre le champ de recherche par la loupe (il ne s'ouvre qu'au toucher).
 Future<void> ouvrirRecherche(WidgetTester tester) async {
   await tester.tap(find.byKey(CandidaturesPage.cleLoupe));
   await laisser(tester);
 }
 
-/// BE-LISTE-2 : ouvre la feuille « Filtres » par son icone.
+/// Ouvre la feuille « Filtres » par son icone.
 Future<void> ouvrirFeuilleFiltresDeTest(WidgetTester tester) async {
   await tester.ensureVisible(find.byKey(CandidaturesPage.cleFiltres));
   await tester.tap(find.byKey(CandidaturesPage.cleFiltres));
   await laisser(tester);
 }
 
-/// BE-LISTE-2 : dans la feuille « Filtres » ouverte, choisit [libelle] dans le
-/// menu [cle] (par exemple `etat`), puis ferme la feuille.
+/// Dans la feuille « Filtres » ouverte, choisit [libelle] dans le menu [cle]
+/// (par exemple `etat`), puis ferme la feuille.
 Future<void> choisirDansFeuille(
   WidgetTester tester,
   String cle,
@@ -126,7 +125,7 @@ Future<void> choisirDansFeuille(
   await laisser(tester);
 }
 
-/// BE-LISTE-2 : le tri se choisit dans la feuille « Trier ».
+/// Le tri se choisit dans la feuille « Trier ».
 Future<void> choisirTri(WidgetTester tester, String libelle) async {
   await tester.ensureVisible(find.byKey(CandidaturesPage.cleTri));
   await tester.tap(find.byKey(CandidaturesPage.cleTri));

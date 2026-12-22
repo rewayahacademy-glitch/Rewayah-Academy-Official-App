@@ -1,9 +1,5 @@
 /// Les modeles du role Enseignant.
 ///
-/// Contrat partage du lot « role Enseignant » (protocole multi-agents du
-/// 19 septembre 2026). **Ecrit par l'Agent Z, consomme par les agents A a E,
-/// modifie par personne d'autre** : voir
-/// `docs/archive/2026-09-pre-remise-a-plat/architecture/TEACHER_FILE_OWNERSHIP.md`.
 ///
 /// Rien ici ne duplique un modele existant. [Creneau], [TypePublicGroupe],
 /// [PositionLecture] et [EtatPresence] sont importes plutot que recrees.
@@ -56,7 +52,7 @@ class SeanceEnseignant {
 
   /// Lit une ligne de `cours_du_moment_mes_classes()` dont la seance n'existe
   /// pas encore (`session_id` nul) : le cours du jour d'une Classe nee pendant
-  /// son creneau, ou dont la seance n'a pas ete creee (defaut du 30/10/2026).
+  /// son creneau, ou dont la seance n'a pas ete creee.
   ///
   /// Debut et fin viennent de l'horloge du serveur (`horloge_classe`), jamais
   /// d'un calcul d'horaire ici. L'identifiant est un repere local, unique par
@@ -111,29 +107,29 @@ class SeanceEnseignant {
             (json['prayer_pause_minutes'] as num?)?.toInt() ?? 0,
         numero: numeroDeSeance(json['seance_numero']),
         groupeGenre: GenreClasse.depuisSql(json['groupe_genre']),
-        // ELV-2-BIS : le motif d'une seance annulee, lu des que la vue le
-        // porte (20261220400000), nul avant.
+        // Le motif d'une seance annulee, lu des que la vue le porte
+        // (20261220400000), nul avant.
         motifAnnulation: MotifAnnulation.depuis(
           texte: json['motif_annulation'],
           code: json['motif_annulation_code'],
         ),
-        // H25 : l'etat de l'absence du titulaire, lu des que la vue le porte
+        // L'etat de l'absence du titulaire, lu des que la vue le porte
         // (20261220700000), nul avant.
         absence: etatAbsenceDepuisVue(json['absence_etat']),
       );
 
-  /// Le genre de la classe (`groupe_genre`, P6-AGE-GENRE-CLASSE) ; `null` :
-  /// seance hors classe ou vue pas encore a jour, rien ne s'affiche.
+  /// Le genre de la classe ; `null` : seance hors classe ou vue pas encore a
+  /// jour, rien ne s'affiche.
   final GenreClasse? groupeGenre;
 
-  /// ELV-2-BIS : pourquoi la seance est annulee, quand le serveur le dit ;
-  /// `null` pour une seance qui n'est pas annulee, ou sans motif.
+  /// Pourquoi la seance est annulee, quand le serveur le dit ; `null` pour une
+  /// seance qui n'est pas annulee, ou sans motif.
   final MotifAnnulation? motifAnnulation;
 
-  /// H25 : l'etat de l'absence declaree par le titulaire, tel que le serveur
-  /// l'a ecrit (« Absence enregistree », sans remplacement, remplacant
-  /// confirme) ; `null` sans absence, pour le remplacant, ou pour une seance
-  /// annulee. La carte le garde apres un rechargement.
+  /// L'etat de l'absence declaree par le titulaire, tel que le serveur l'a
+  /// ecrit (« Absence enregistree », sans remplacement, remplacant confirme) ;
+  /// `null` sans absence, pour le remplacant, ou pour une seance annulee. La
+  /// carte le garde apres un rechargement.
   final EtatAbsence? absence;
 
   /// Le rang de la seance dans sa classe (« Seance 14 »), calcule par le
@@ -161,9 +157,7 @@ class SeanceEnseignant {
   final bool cahierDepose;
 
   /// Vrai quand chaque eleve de la seance figure deja dans un cahier de la
-  /// Classe cette semaine (fuseau de la Classe). Decide par le serveur
-  /// (`private.cahier_semaine_couvert`, decision du 31/10/2026 : un cahier
-  /// par eleve et par semaine).
+  /// Classe cette semaine (fuseau de la Classe). Decide par le serveur.
   final bool cahierSemaineDepose;
 
   /// Vrai quand plus aucun cahier n'est du pour cette seance.
@@ -181,7 +175,7 @@ class SeanceEnseignant {
   /// Le plafond du groupe. Nul pour un cours individuel.
   final int? seuilMax;
 
-  /// Minutes d'interruption consignees, prieres comprises (ADR-017).
+  /// Minutes d'interruption consignees, prieres comprises.
   final int minutesInterruption;
 
   /// Vrai quand la seance n'existe pas encore en base
@@ -189,12 +183,6 @@ class SeanceEnseignant {
   /// local. Presence, absence et cahier n'ont rien a lire ; « Rejoindre »
   /// passe par le concierge, qui la cree.
   final bool aCreer;
-
-  /// Vrai quand cette seance est la reunion d'un groupe.
-  ///
-  /// Une seance sans groupe est un cours individuel anterieur au pivot du
-  /// 19 septembre 2026, pas une donnee incomplete.
-  bool get estGroupe => groupeId != null;
 
   /// La duree prevue.
   Duration get duree => fin.difference(debut);
@@ -225,9 +213,9 @@ class SeanceEnseignant {
 ///
 /// **Aucun champ de nom de famille n'existe ici, et c'est le point.**
 /// `MembreGroupe` (`core/admin/service_groupes.dart`) en porte un parce que
-/// l'administration en a le droit ; l'enseignant ne l'a pas (ADR-008). Un modele
-/// distinct tient l'invariant par construction plutot que par vigilance : il n'y
-/// a pas de champ a oublier de masquer.
+/// l'administration en a le droit ; l'enseignant ne l'a pas. Un modele distinct
+/// tient l'invariant par construction plutot que par vigilance : il n'y a pas
+/// de champ a oublier de masquer.
 @immutable
 class MembreSeance {
   /// Cree un membre.
@@ -320,7 +308,7 @@ class GroupeEnseignant {
       creneau: Creneau(
         jour: entier('weekday'),
         heure: entier('hour_local'),
-        // HORAIRES-MINUTES : `mes_groupes_v` la rend depuis 20261210216000.
+        // `mes_groupes_v` la rend depuis 20261210216000.
         minute: entier('minute_local'),
         fuseau: json['timezone_iana'] as String? ?? 'Europe/Paris',
       ),
@@ -332,8 +320,7 @@ class GroupeEnseignant {
     );
   }
 
-  /// Le genre de la classe (`mes_groupes_v.genre`, P6-AGE-GENRE-CLASSE) ;
-  /// `null` : vue pas encore a jour, rien ne s'affiche.
+  /// Le genre de la classe ; `null` : vue pas encore a jour, rien ne s'affiche.
   final GenreClasse? genre;
 
   /// L'identifiant du groupe.
@@ -420,14 +407,14 @@ class CahierEnRetard {
   /// Le nom du groupe, s'il y en avait un.
   final String? groupeLibelle;
 
-  /// L'echeance du rappel (CAHIER-C3-LISTE, `mes_cahiers_echeances`) : fin de
-  /// la seance plus `cahier.echeance_heures` (24 h). Un rappel, sans effet sur
-  /// la paie. Nulle tant que le serveur ne la rend pas.
+  /// L'echeance du rappel : fin de la seance plus `cahier.echeance_heures` (24
+  /// h). Un rappel, sans effet sur la paie. Nulle tant que le serveur ne la
+  /// rend pas.
   final DateTime? echeance;
 
-  /// Vrai quand la seance suit la regle PAR SEANCE (a partir de la coupure
-  /// C3, decision du directeur du 05/11) : son cahier libere sa paie. Rendu
-  /// par le serveur ; faux tant qu'il ne le rend pas (regle de la semaine).
+  /// Vrai quand la seance suit la regle PAR SEANCE : son cahier libere sa paie.
+  /// Rendu par le serveur ; faux tant qu'il ne le rend pas (regle de la
+  /// semaine).
   final bool parSeance;
 
   /// La meme ligne avec ce que `mes_cahiers_echeances` rend pour elle.
@@ -488,8 +475,6 @@ class UniteCurriculum {
   /// **Le libelle a afficher.**
   final String nomHumain;
 
-  /// L'identifiant technique, par exemple `F1-PHO-01`.
-  ///
   /// **Interdiction UX explicite** : il ne sert jamais de titre, seulement de
   /// sous-texte technique discret (`0020_programme_pedagogique.sql`).
   final String codeTechnique;
@@ -554,20 +539,19 @@ class ParticipantBrouillon {
         ),
       );
 
-  /// Le niveau retenu a la seance precedente (N1, directeur 27/09), pour
-  /// preremplir le cahier. Nul s'il n'y en avait pas.
+  /// Le niveau retenu a la seance precedente, pour preremplir le cahier. Nul
+  /// s'il n'y en avait pas.
   final NiveauPerformance? performancePrecedente;
 
   /// Les faiblesses cochees a la seance precedente, pour preremplir le cahier.
   final Set<FaiblesseRecitation> faiblessesPrecedentes;
 
-  /// Le devoir donne a la seance precedente, tel que le systeme l'a garde
-  /// (doc 04 §20.1, « travail precedent »). Nul s'il n'y en avait pas.
+  /// Le devoir donne a la seance precedente, tel que le systeme l'a garde. Nul
+  /// s'il n'y en avait pas.
   final String? devoirPrecedent;
 
-  /// Vrai quand la logique academique permet de proposer « Suspendre le
-  /// nouveau » pour cet eleve (doc 04 §20.4). Vrai par defaut tant que le
-  /// serveur ne le dit pas (BR-1).
+  /// Vrai quand la logique academique permet de proposer « Suspendre le nouveau
+  /// » pour cet eleve. Vrai par defaut tant que le serveur ne le dit pas.
   final bool suspensionPermise;
 
   /// L'eleve.
@@ -576,9 +560,9 @@ class ParticipantBrouillon {
   /// La presence **deduite par la base**, jamais saisie par l'enseignant.
   ///
   /// Jamais nulle : [EtatPresence.inconnu] porte deja l'absence de reponse, et
-  /// une presence indisponible s'affiche « inconnu », jamais « absent »
-  /// (invariant J3, lot N4). Un second « je ne sais pas » sous forme de `null`
-  /// ferait deux facons de dire la meme chose.
+  /// une presence indisponible s'affiche « inconnu », jamais « absent ». Un
+  /// second « je ne sais pas » sous forme de `null` ferait deux facons de dire
+  /// la meme chose.
   final EtatPresence presence;
 
   /// Premiere entree en salle.
@@ -759,15 +743,15 @@ class DecisionEleve {
     this.souratesValidees = const <int>{},
   });
 
-  /// La decision de depart d'un eleve : la performance et les faiblesses de
-  /// la seance precedente, reprises telles quelles (N1, cahier en moins de
-  /// 45 s). L'enseignant les confirme en validant, ou les change.
+  /// La decision de depart d'un eleve : la performance et les faiblesses de la
+  /// seance precedente, reprises telles quelles (N1, cahier en moins de 45 s).
+  /// L'enseignant les confirme en validant, ou les change.
   ///
-  /// EN-7c-SUGG-T : le devoir n'est **pas** prerempli. Aucune source de
-  /// devoir propose n'existe : `brouillon_cahier()` ne rend que le devoir de
-  /// la seance precedente ([ParticipantBrouillon.devoirPrecedent]), deja
-  /// rappele en lecture, et le recopier comme devoir a venir serait inventer
-  /// une decision pedagogique. [devoirSuggere] reste donc faux ici.
+  /// Aucune source de devoir propose n'existe : `brouillon_cahier()` ne rend
+  /// que le devoir de la seance precedente
+  /// ([ParticipantBrouillon.devoirPrecedent]), deja rappele en lecture, et le
+  /// recopier comme devoir a venir serait inventer une decision pedagogique.
+  /// [devoirSuggere] reste donc faux ici.
   factory DecisionEleve.preremplie(ParticipantBrouillon participant) =>
       DecisionEleve(
         studentId: participant.membre.studentId,
@@ -775,25 +759,25 @@ class DecisionEleve {
         faiblesses: participant.faiblessesPrecedentes,
       );
 
-  /// L'echelle de performance, choix unique (N1, directeur 27/09).
+  /// L'echelle de performance, choix unique.
   final NiveauPerformance? performance;
 
-  /// Les faiblesses constatees, choix multiple (N1, directeur 27/09).
+  /// Les faiblesses constatees, choix multiple.
   final Set<FaiblesseRecitation> faiblesses;
 
-  /// CAHIER-C3 : les objectifs de l'etape de l'eleve a renforcer, choisis
-  /// dans la liste de l'etape (jamais saisis). Le serveur en tire une ligne
-  /// par objectif (`cahier_observations`).
+  /// Les objectifs de l'etape de l'eleve a renforcer, choisis dans la liste de
+  /// l'etape (jamais saisis). Le serveur en tire une ligne par objectif
+  /// (`cahier_observations`).
   final List<String> objectifsARenforcer;
 
-  /// CAHIER-C3 : l'enseignant juge l'eleve pret pour le petit bilan ; le
-  /// serveur le propose ensuite (C7), l'administration planifie.
+  /// L'enseignant juge l'eleve pret pour le petit bilan ; le serveur le propose
+  /// ensuite (C7), l'administration planifie.
   final bool pretBilan;
 
-  /// SOURATES (directeur, 11/11/2026, option A) : les numeros des sourates
-  /// des bases que l'eleve a recitees de memoire, sans erreur de mot, a
-  /// cette seance. Choisies parmi celles que le serveur propose (jamais
-  /// saisies) ; le serveur les valide au depot (`sourates_validees`).
+  /// SOURATES : les numeros des sourates des bases que l'eleve a recitees de
+  /// memoire, sans erreur de mot, a cette seance. Choisies parmi celles que le
+  /// serveur propose (jamais saisies) ; le serveur les valide au depot
+  /// (`sourates_validees`).
   final Set<int> souratesValidees;
 
   /// L'eleve concerne.
@@ -823,8 +807,7 @@ class DecisionEleve {
   /// d'ecran : elle ne part pas dans le cahier.
   final bool devoirSuggere;
 
-  /// La suite pedagogique choisie pour cet eleve (doc 04 §20.4). « Continuer »
-  /// par defaut.
+  /// La suite pedagogique choisie pour cet eleve. « Continuer » par defaut.
   final SuiteEleve suite;
 
   /// Vrai quand l'enseignant suspend le nouveau contenu pour cet eleve.
@@ -854,7 +837,7 @@ class DecisionEleve {
   };
 }
 
-/// L'echelle de performance du cahier, choix unique (N1, directeur 27/09).
+/// L'echelle de performance du cahier, choix unique.
 enum NiveauPerformance {
   /// A revoir.
   aRevoir,
@@ -877,7 +860,7 @@ enum NiveauPerformance {
   }
 }
 
-/// Les faiblesses du cahier, choix multiple (N1, directeur 27/09).
+/// Les faiblesses du cahier, choix multiple.
 enum FaiblesseRecitation {
   /// Makharij.
   makharij,
@@ -905,8 +888,8 @@ enum FaiblesseRecitation {
       };
 }
 
-/// Les actions pedagogiques du cahier pour un eleve (doc 04 §20.4) :
-/// « Continuer », « Renforcer », « Suspendre le nouveau ».
+/// Les actions pedagogiques du cahier pour un eleve : « Continuer », «
+/// Renforcer », « Suspendre le nouveau ».
 enum SuiteEleve {
   /// L'etat par defaut, fourni par le curriculum.
   continuer,
@@ -946,12 +929,11 @@ class CahierARendre {
   final String? noteGroupe;
 
   /// Ou la Classe s'est arretee : la position de reprise d'un remplacant,
-  /// obligatoire a la validation (K-45, point 2). Le contrat serveur la
-  /// recevra a BR-1.
+  /// obligatoire a la validation (K-45, point 2).
   final String? positionReprise;
 
-  /// CAHIER-C3 : la page du Mushaf ou la Classe s'est arretee, confirmee
-  /// par l'enseignant ; `null` quand il a corrige par sourate et verset.
+  /// La page du Mushaf ou la Classe s'est arretee, confirmee par l'enseignant ;
+  /// `null` quand il a corrige par sourate et verset.
   final int? pageReprise;
 
   /// Le contenu serialise, tel qu'il sera ecrit dans `lesson_reports.content`.

@@ -58,25 +58,25 @@ class PaiementsComptePage extends ConsumerWidget {
     this.onRecharger,
   });
 
-  /// Le retour de l'en-tete ; par defaut, le Compte du tuteur. « Mon
-  /// espace » de l'eleve adulte (EA-4) y passe son propre retour.
+  /// Le retour de l'en-tete ; par defaut, le Compte du tuteur. « Mon espace »
+  /// de l'eleve adulte y passe son propre retour.
   final VoidCallback? onRetour;
 
-  /// Le titre de l'en-tete ; par defaut « Paiements et recus ». La ligne
-  /// « Paiements du foyer » (EA-4c, EA-5) y passe son propre libelle, pour
-  /// que la page d'arrivee porte le nom de la ligne tapee.
+  /// Le titre de l'en-tete ; par defaut « Paiements et recus ». La ligne «
+  /// Paiements du foyer » y passe son propre libelle, pour que la page
+  /// d'arrivee porte le nom de la ligne tapee.
   final String? titre;
 
-  /// Ouvre la recharge (EA-10, FI-7).
+  /// Ouvre la recharge.
   final VoidCallback? onRecharger;
 
-  /// « Recharger », raccourci vers la recharge du foyer (FI-7).
+  /// « Recharger », raccourci vers la recharge du foyer.
   static const Key rechargerKey = Key('paiements.raccourciRecharge');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Le jour de chaque paiement est au fuseau du profil : la page se
-    // redessine quand il arrive (HEURES-PROFIL).
+    // Le jour de chaque paiement est au fuseau du profil : la page se redessine
+    // quand il arrive.
     ref.watch(monHorlogeProvider);
     final AsyncValue<List<PaiementFoyer>> paiements = ref.watch(
       paiementsFoyerProvider,
@@ -90,9 +90,9 @@ class PaiementsComptePage extends ConsumerWidget {
             phrase: t.compte.tuteur.pagePaiements.indisponiblePhrase,
             dependance: erreur.dependance,
           )
-        // PAIEMENTS-TUTEUR : le serveur refuse (42501) a qui n'est pas le
-        // titulaire du foyer (second adulte) ; un etat clair, jamais une
-        // panne ni un « Reessayer ».
+        // Le serveur refuse (42501) a qui n'est pas le titulaire du foyer
+        // (second adulte) ; un etat clair, jamais une panne ni un « Reessayer
+        // ».
         : erreur is PostgrestException && erreur.code == '42501'
         ? EtatSysteme(
             nature: NatureEtat.accesRefuse,
@@ -111,9 +111,8 @@ class PaiementsComptePage extends ConsumerWidget {
             construire: (List<PaiementFoyer> liste) => GroupeReglages(
               lignes: <LigneRubrique>[
                 for (final PaiementFoyer p in liste)
-                  // PAIEMENTS-TUTEUR (garde-cap, 12/11/2026) : le montant
-                  // rendu par le serveur, formate sans aucun calcul ; le
-                  // statut en mots ; le jour au fuseau du profil. La ligne
+                  // Le montant rendu par le serveur, formate sans aucun calcul
+                  // ; le statut en mots ; le jour au fuseau du profil. La ligne
                   // s'ouvre sur le recu quand le serveur en a un.
                   LigneRubrique(
                     cle: ValueKey<String>('paiement-${p.id}'),
@@ -141,7 +140,7 @@ class PaiementsComptePage extends ConsumerWidget {
   Widget _avecRaccourci(WidgetRef ref, Widget historique) {
     final VoidCallback? recharger = onRecharger;
     // Sans recharge (second adulte rattache), les finances du foyer ne sont
-    // jamais lues, meme pour etre ignorees (lecon 15, FI-BR-18).
+    // jamais lues, meme pour etre ignorees.
     if (recharger == null) return historique;
     final AsyncValue<Object> finances = ref.watch(financesFoyerProvider);
     if (!finances.hasValue || finances.hasError) {

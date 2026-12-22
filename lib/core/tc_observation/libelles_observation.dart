@@ -7,11 +7,11 @@ import 'port_politique_observation.dart';
 
 /// Le message qui correspond a un refus serveur d'entree en observation.
 ///
-/// C1-FENETRE (relecture du pilote, 03/12/2026) : un refus `hors_fenetre`
-/// d'une seance encore a venir porte l'heure d'ouverture rendue par le
-/// serveur ([ouvertureUtc]) ; le message dit alors « La salle ouvre a
-/// HH:MM », jamais « pas ouverte a cette heure » seul. La fenetre ne
-/// s'elargit pas : c'est le serveur qui decide, l'ecran ne fait que le dire.
+/// Un refus `hors_fenetre` d'une seance encore a venir porte l'heure
+/// d'ouverture rendue par le serveur ([ouvertureUtc]) ; le message dit alors «
+/// La salle ouvre a HH:MM », jamais « pas ouverte a cette heure » seul. La
+/// fenetre ne s'elargit pas : c'est le serveur qui decide, l'ecran ne fait que
+/// le dire.
 String libelleRefusObservation(
   MotifRefusObservation motif, {
   DateTime? ouvertureUtc,
@@ -50,8 +50,8 @@ String dureeVisiteLisible(Duration duree) {
   final int minutes = total ~/ 60;
   final int secondes = total % 60;
   final d = t.tc.observation.duree;
-  // Pluriels slang : l'arabe accorde l'unite au nombre (AR-CORR-2) ; la
-  // duree reste insecable (DUREE-INSECABLE-3).
+  // Pluriels slang : l'arabe accorde l'unite au nombre ; la duree reste
+  // insecable.
   if (minutes == 0) return LibellesGroupe.insecable(d.secondes(n: secondes));
   if (secondes == 0) return LibellesGroupe.insecable(d.minutes(n: minutes));
   return LibellesGroupe.insecable(d.minutesSecondes(m: minutes, s: secondes));
@@ -68,7 +68,7 @@ String regleVisitesObservation(int visitesMax, Duration dureeParVisite) {
 
 /// Les visites restantes pour la seance : « 1/2 visite restante pour cette
 /// seance », accord au pluriel, « Aucune visite restante pour cette seance » a
-/// zero (decision du directeur du 24/09, `03` section 1 bis-5).
+/// zero.
 String visitesRestantesLisible({required int restantes, required int max}) {
   final e = t.tc.observation.explication;
   if (restantes <= 0) {

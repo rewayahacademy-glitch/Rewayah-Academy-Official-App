@@ -1,11 +1,8 @@
-// FI-9a : acces, essai et impaye, pour l'enfant, le tuteur et l'eleve adulte
-// autonome (guide Finance V4 §1.2, §1.7, §8 F5 ; revue FI-1a:77).
-//
 // Ce que ces tests tiennent :
 // - l'enfant ne lit jamais une cause financiere : ni « payé », ni « manque »,
-//   ni « USD », ni un montant, et son ecran ne lit jamais la finance ;
+// ni « USD », ni un montant, et son ecran ne lit jamais la finance ;
 // - le tuteur et l'adulte autonome lisent le manque exact, mis en mots par
-//   `formaterMontant`, et le mois du debit attendu, rendus par la source ;
+// `formaterMontant`, et le mois du debit attendu, rendus par la source ;
 // - « Essai\u00A0: n/2 » vient des compteurs rendus ;
 // - Rejoindre depend de la periode financee, jamais du solde ;
 // - production (ports neutres), echec, hors ligne : rien n'est invente ;
@@ -75,8 +72,8 @@ class _AccesFixes implements PortAccesFoyer {
   Future<List<AccesBeneficiaire>> acces() async => rendus;
 }
 
-/// L'acces de l'eleve connecte, borne a sa session (FI-BR-08, revue
-/// FI-VAGUE-R R4-02) : sa seule ligne, aucune, ou un echec.
+/// L'acces de l'eleve connecte, borne a sa session : sa seule ligne, aucune, ou
+/// un echec.
 class _MonAccesFixe implements PortMonAcces {
   const _MonAccesFixe(this.rendu, {this.echec = false});
 
@@ -117,8 +114,8 @@ class _MonAccesCompte implements PortMonAcces {
 }
 
 /// Un port de l'acces du FOYER qui compte ses lectures : un ecran d'eleve ne
-/// doit jamais en faire une (revue FI-VAGUE-R R4-02). Il rend les seances
-/// d'Ibrahim fermees : si l'ecran le lisait, il le montrerait.
+/// doit jamais en faire une. Il rend les seances d'Ibrahim fermees : si l'ecran
+/// le lisait, il le montrerait.
 class _AccesFoyerEspion implements PortAccesFoyer {
   int lectures = 0;
 
@@ -161,7 +158,7 @@ class _PaiementsEspion implements PortPaiementsFoyer {
       const <MouvementFoyer>[];
 }
 
-/// L'acces d'Aicha apres ses deux essais, sans periode financee (FIN4-13).
+/// L'acces d'Aicha apres ses deux essais, sans periode financee.
 const AccesBeneficiaire _essaisEpuises = AccesBeneficiaire(
   eleveId: DonneesFinanceDemo.aichaId,
   prenom: 'Aïcha',
@@ -182,7 +179,7 @@ FinancesProfil _finance(JeuFoyerFinance jeu, String id) =>
     });
 
 /// L'eleve adulte autonome a regulariser : il manque `manqueDemo` sur sa
-/// mensualite, janvier a financer (l'exemple du guide §1.7).
+/// mensualite, janvier a financer.
 final Montant _mensualiteAdulte = DonneesFinanceDemo.mensualiteRang(
   1,
   adulte: true,
@@ -227,8 +224,8 @@ Widget _hote(
   Brightness luminosite = Brightness.light,
 }) => ProviderScope(
   overrides: <Override>[
-    // R7-04 : les lectures d'argent suivent la session ; sans source de
-    // session fournie par le test, aucune personne connectee.
+    // Les lectures d'argent suivent la session ; sans source de session fournie
+    // par le test, aucune personne connectee.
     if (!surcharges.any((Override o) => o.origin == sourceSessionProvider))
       sansPersonneConnectee(),
     ...surcharges,
@@ -318,7 +315,7 @@ Finder get _rejoindre => find.byWidgetPredicate(
   (Widget w) => w is ActionPrincipale && w.libelle == t.eleve.accueil.rejoindre,
 );
 
-/// Aucune cause financiere, aucun montant, aucune devise (guide §1.7).
+/// Aucune cause financiere, aucun montant, aucune devise.
 void _verifierSansCauseFinanciere(WidgetTester tester) {
   final RegExp interdit = RegExp(
     r'pay|manque|usd|\$|€|solde|régularis|financ|\d',
@@ -331,7 +328,7 @@ void _verifierSansCauseFinanciere(WidgetTester tester) {
   }
 }
 
-/// La fiche eleve > Acces sur le vrai routeur, session tuteur (FI-9a).
+/// La fiche eleve > Acces sur le vrai routeur, session tuteur.
 Future<void> _monterFicheAcces(
   WidgetTester tester, {
   required JeuFoyerFinance jeu,
@@ -403,7 +400,7 @@ Future<void> _monterFicheAcces(
 void main() {
   group('regles pures', () {
     test('Rejoindre suit la periode financee, jamais le solde', () {
-      // Ibrahim a 0 $ et son mois est finance : ouvert (FIN4-08).
+      // Ibrahim a 0 $ et son mois est finance : ouvert.
       expect(
         _finance(
           JeuFoyerFinance.tousFinances,
@@ -479,7 +476,7 @@ void main() {
           date: dateLongue(ibrahim.finConservation!),
         ),
       );
-      // R8-05 : le premier du mois s'ecrit « 1er ».
+      // Le premier du mois s'ecrit « 1er ».
       expect(
         phraseConservation(
           FinancesProfil(
@@ -535,8 +532,8 @@ void main() {
       expect(find.text(t.eleve.accueil.coran), findsOneWidget);
       _verifierSansCauseFinanciere(tester);
       expect(espion.lecturesFinances, 0);
-      // R4-02 : l'acces du foyer entier n'est jamais charge sur l'appareil
-      // de l'enfant ; sa seule ligne vient du port borne a sa session.
+      // L'acces du foyer entier n'est jamais charge sur l'appareil de l'enfant
+      // ; sa seule ligne vient du port borne a sa session.
       expect(foyer.lectures, 0);
     });
 
@@ -626,9 +623,8 @@ void main() {
       await tester.pump();
       expect(find.byKey(BandeauAccesEnfant.cle), findsNothing);
       expect(_rejoindre, findsOneWidget);
-      // BOUTONS-GRISES-1 : jamais grise ; l'appui n'entre pas, il dit
-      // d'attendre un instant, sans message hors ligne : ce n'est pas une
-      // panne de reseau.
+      // Jamais grise ; l'appui n'entre pas, il dit d'attendre un instant, sans
+      // message hors ligne : ce n'est pas une panne de reseau.
       expect(tester.widget<ActionPrincipale>(_rejoindre).onPress, isNotNull);
       await tester.tap(_rejoindre);
       await tester.pump();
@@ -656,7 +652,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      // Jamais grise (BOUTONS-GRISES-1) : l'appui dit d'attendre.
+      // Jamais grise : l'appui dit d'attendre.
       await tester.tap(_rejoindre);
       await tester.pump();
       expect(find.text(t.eleve.accueil.entreeSePrepare), findsOneWidget);
@@ -681,7 +677,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(BandeauAccesEnfant.cle), findsNothing);
-      // Jamais grise (BOUTONS-GRISES-1) : present, l'appui dit l'attente.
+      // Jamais grise : present, l'appui dit l'attente.
       expect(tester.widget<ActionPrincipale>(_rejoindre).onPress, isNotNull);
       expect(find.text(t.eleve.accueil.horsLigneDetail), findsOneWidget);
     });
@@ -905,7 +901,7 @@ void main() {
   group('tuteur : Compte > Acces', () {
     List<Override> surcharges(JeuFoyerFinance jeu, {bool finance = true}) =>
         <Override>[
-          // R9 : l'acces du foyer n'est lu que pour une personne connectee.
+          // L'acces du foyer n'est lu que pour une personne connectee.
           sourceSessionProvider.overrideWithValue(
             FausseSourceSession(sessionActive(AppRole.guardian)),
           ),
@@ -1231,7 +1227,7 @@ void main() {
         phrasePlace(avec(EtatPlace.reactivee)),
         t.argent.acces.reactiveAdulteSansDate,
       );
-      // R8-05 : le premier du mois s'ecrit « 1er ».
+      // Le premier du mois s'ecrit « 1er ».
       expect(
         phrasePlace(avec(EtatPlace.liberee, jour: DateTime(2026, 11, 1, 12))),
         'Votre place a été libérée le 1er novembre 2026. Votre espace reste '

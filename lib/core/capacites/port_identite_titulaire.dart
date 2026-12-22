@@ -46,10 +46,9 @@ class IdentiteTitulaire {
   /// Statut du compte. `null` : illisible, jamais « actif » par defaut.
   final AccountStatus? statut;
 
-  /// H12 (18/12/2026) : la nouvelle adresse demandee et pas encore confirmee
-  /// (`new_email` du service d'authentification). `null` : aucune demande en
-  /// cours. Tant qu'elle n'est pas confirmee, [courriel] reste l'adresse du
-  /// compte.
+  /// La nouvelle adresse demandee et pas encore confirmee (`new_email` du
+  /// service d'authentification). `null` : aucune demande en cours. Tant
+  /// qu'elle n'est pas confirmee, [courriel] reste l'adresse du compte.
   final String? courrielEnAttente;
 
   /// L'heure de l'envoi du lien de confirmation (`email_change_sent_at`), ou
@@ -57,17 +56,15 @@ class IdentiteTitulaire {
   final DateTime? courrielDemandeLe;
 }
 
-/// L'identite du titulaire du compte, tous roles (contrat K6, consommateur :
-/// le Compte du tuteur et celui de l'enseignant, COMPTE-ENSEIGNANT-IDENTITE,
-/// 12/11/2026). Rien n'y depend du role : la ligne `profiles` de soi et la
-/// session.
+/// L'identite du titulaire du compte, tous roles. Rien n'y depend du role : la
+/// ligne `profiles` de soi et la session.
 abstract interface class PortIdentiteTitulaire {
   /// L'identite de la personne connectee.
   Future<IdentiteTitulaire> lire();
 
-  /// Modifie le prenom et le nom de la personne connectee (EDIT-INFOS-PERSO,
-  /// 12/11/2026). Le serveur reste seul juge : il refuse le changement a un
-  /// eleve mineur. Une erreur, quelle qu'elle soit, est un echec.
+  /// Modifie le prenom et le nom de la personne connectee. Le serveur reste
+  /// seul juge : il refuse le changement a un eleve mineur. Une erreur, quelle
+  /// qu'elle soit, est un echec.
   Future<void> modifier({String? prenom, String? nom});
 }
 
@@ -110,9 +107,6 @@ Map<String, String> champsIdentite({String? prenom, String? nom}) {
 ///
 /// **La lecture est branchable sans backend** : `profiles` par soi
 /// (`profiles_self_select`) et `auth.currentUser` (courriel, fournisseur).
-/// L'adaptateur reel `lib/core/capacites/identite_titulaire_supabase.dart` est
-/// ecrit par le **lot E** (`00_OWNERSHIP.md` section 3), qui remplace alors
-/// l'implementation du provider ci-dessous.
 class IdentiteTitulaireIndisponible implements PortIdentiteTitulaire {
   /// Cree l'implementation.
   const IdentiteTitulaireIndisponible();

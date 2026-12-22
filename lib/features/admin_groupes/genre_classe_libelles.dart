@@ -1,11 +1,10 @@
 /// Les libelles du genre d'une classe et de la proposition d'enseignant,
-/// communs a la creation d'une classe (CLASSE-FORM-1, `groupes_page.dart`) et
-/// a la creation depuis des demandes semblables (OFFRES-ADM-1,
-/// `admin_regroupements`).
+/// communs a la creation d'une classe et a la creation depuis des demandes
+/// semblables.
 ///
-/// Sortis tels quels de `groupes_page.dart` : une seule source pour les
-/// cartes de genre, les raisons d'indisponibilite et la mention « Premier
-/// choix », jamais deux copies qui finiraient par diverger.
+/// Sortis tels quels de `groupes_page.dart` : une seule source pour les cartes
+/// de genre, les raisons d'indisponibilite et la mention « Premier choix »,
+/// jamais deux copies qui finiraient par diverger.
 library;
 
 import '../../core/admin/enseignants_classe.dart';
@@ -26,10 +25,9 @@ String libelleGenreClasse(GenreClasse genre, TypePublicGroupe type) {
 }
 
 /// Pour qui est la classe, dit sous son nom chez l'enseignant et chez la
-/// famille (P6-AGE-GENRE-CLASSE) : « Filles », « Hommes », « Enfants · Mixte »,
-/// « Adultes ». Le serveur ne porte aucune tranche d'age sur une classe : elle
-/// n'est jamais dite. `null` quand le serveur ne dit rien de la classe : rien ne
-/// s'affiche.
+/// famille : « Filles », « Hommes », « Enfants · Mixte », « Adultes ». Le
+/// serveur ne porte aucune tranche d'age sur une classe : elle n'est jamais
+/// dite. `null` quand le serveur ne dit rien de la classe : rien ne s'affiche.
 ///
 /// Un genre propre (garcons, filles, hommes, femmes) dit deja le public ; une
 /// classe mixte ou sans genre determine dit son public quand il est connu.
@@ -83,8 +81,8 @@ String detailGenreClasse(
     (GenreClasse.femmes, false) =>
       enfants ? f.genreFillesDetailSansSource : f.genreFemmesDetailSansSource,
     (GenreClasse.indetermine, _) => f.genreIndetermineDetail,
-    // D1 (29/10/2026) : la mixite est un reglage explicite, pour quand les
-    // enseignants d'un genre manquent ; tous les enseignants sont proposes.
+    // La mixite est un reglage explicite, pour quand les enseignants d'un genre
+    // manquent ; tous les enseignants sont proposes.
     (GenreClasse.mixte, _) =>
       enfants ? f.genreMixteDetailEnfants : f.genreMixteDetailAdultes,
   };
@@ -117,8 +115,8 @@ String manqueEnseignantClasse(
   final f = t.admin.groupes.formulaire;
   final String nom = choisi.enseignant.libelle;
   final bool enfants = type == TypePublicGroupe.enfant;
-  // D3 revue (CAND-Q15, 21/10) : un genre non renseigne ferme toute classe,
-  // quel que soit son public.
+  // D3 revue : un genre non renseigne ferme toute classe, quel que soit son
+  // public.
   if (choisi.genreInconnu) return f.manqueEnseignantGenreInconnu(nom: nom);
   if (choisi.genreCompatible == false) {
     return switch (genre) {

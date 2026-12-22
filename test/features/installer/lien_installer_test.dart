@@ -123,9 +123,7 @@ void main() {
       expect(LienInstallerApplication.aSaPlace(null, mobile: true), isFalse);
     });
 
-    // H14 (pilote, 18/12/2026 : « sur l'accueil du candidat seulement, garde
-    // une ligne discrète […] qui ouvre /installer ») : sur ordinateur,
-    // `/installer` sert le telephone dans tous les etats lus.
+    // Sur ordinateur, `/installer` sert le telephone dans tous les etats lus.
     test('ordinateur, le candidat seulement : tout etat lu sur le web', () {
       for (final EtatInstallation e in EtatInstallation.values) {
         expect(

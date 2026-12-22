@@ -49,7 +49,6 @@ const ActionsSeance _complet = ActionsSeance(
   onBibliotheque: _rien,
 );
 
-/// `/salle` avant BR-1 : ni ouverture ni bibliotheque.
 const ActionsSeance _salle = ActionsSeance(
   onRetour: _rien,
   onQuitter: _rien,
@@ -133,8 +132,8 @@ void main() {
             'web etroit' => 'volet',
             _ => 'feuille',
           };
-          // TB-5 : sur bureau, la colonne des Participants est aussi la (a
-          // gauche) ; le panneau Supports est celui qui contient la liste.
+          // Sur bureau, la colonne des Participants est aussi la (a gauche) ;
+          // le panneau Supports est celui qui contient la liste.
           expect(
             find.ancestor(
               of: find.byType(PanneauSupports),
@@ -166,7 +165,7 @@ void main() {
             expect(dansPanneau(find.text(texte)), findsOneWidget);
             // « Voir tout » : Recents partout, Ressources hors desktop. Mesure
             // dans la ligne de son titre : la liste est paresseuse, et la
-            // feuille s'arrete au-dessus de la barre de l'appel (TB-2).
+            // feuille s'arrete au-dessus de la barre de l'appel.
             final bool recents =
                 texte == t.salle.seance.panneauSupports.recents;
             final bool classe =
@@ -236,9 +235,8 @@ void main() {
               _chevauche(panneau, tester.getRect(find.byType(ZoneSupport))),
               isFalse,
             );
-            // TB-4 : plus de carte d'outils permanente (dans les
-            // Commandes). TB-5 (n. 12, n. 13) : Supports a droite du
-            // support, les Participants en colonne a gauche.
+            // Plus de carte d'outils permanente (dans les Commandes). Supports
+            // a droite du support, les Participants en colonne a gauche.
             expect(find.text(t.salle.seance.outils.titre), findsNothing);
             final Rect zone = tester.getRect(find.byType(ZoneSupport));
             expect(panneau.left, greaterThan(zone.right));

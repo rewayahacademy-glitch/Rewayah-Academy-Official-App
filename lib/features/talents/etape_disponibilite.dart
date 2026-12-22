@@ -1,5 +1,5 @@
-// La derniere etape de « Vos autres talents » (`CAND-07`) : la disponibilite pour
-// une mission, et l'accord d'etre contacte.
+// La derniere etape de « Vos autres talents » : la disponibilite pour une
+// mission, et l'accord d'etre contacte.
 //
 // Quatre cartes decrites (une seule se choisit), puis la case de l'accord, que
 // la personne coche ou non : rien ne s'efface si elle ne la coche pas, et la

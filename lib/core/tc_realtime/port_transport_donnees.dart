@@ -35,8 +35,7 @@ enum MotifEchecTransport {
   /// Le transport n'expose aucune primitive d'envoi de donnees.
   ///
   /// C'est l'etat du socle a la baseline `0071557` : `VideoSessionProvider`
-  /// sait presenter un pointeur de contenu coranique et rien d'autre. La
-  /// signature Dart attendue est ecrite dans `TC_CONTRACT_REQUEST_F.md`.
+  /// sait presenter un pointeur de contenu coranique et rien d'autre.
   primitiveEnvoiAbsente,
 
   /// Le canal ephemere n'existe pas sur ce transport.

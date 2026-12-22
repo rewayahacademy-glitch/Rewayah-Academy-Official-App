@@ -1,6 +1,3 @@
-// CLV-03, PRE-ENS-01 : la preparation technique de l'enseignant (CL-4.5).
-//
-// Document du directeur §6 et §12, spec 02 CLV-03, regles R8 a R13 et R19.
 // Le calcul du blocage n'est PAS refait ici : il vient de `VuePreCours.depuis`
 // (le micro est la seule impasse, la camera ne bloque jamais).
 
@@ -39,8 +36,8 @@ enum IssuePreparation {
   nonAssignee,
 }
 
-/// Le contexte pedagogique de la seance (document §6.1). Chaque champ absent
-/// est simplement omis : pas de tiret, pas de valeur inventee.
+/// Le contexte pedagogique de la seance. Chaque champ absent est simplement
+/// omis : pas de tiret, pas de valeur inventee.
 @immutable
 class ContextePreparation {
   /// Cree le contexte.
@@ -269,12 +266,12 @@ class _PreparationEnseignantEtat extends State<PreparationEnseignant> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Lot salle 3 (pilote, 25/10/2026) : l'apercu « camera coupee » fixe
-        // et la liste d'equipement sont retires. Ils ne mesuraient rien (le
-        // pre-vol enumere les appareils sans jamais ouvrir micro ni camera) ;
-        // camera et micro sont fermes a l'entree. Reste ce qui sert : la
-        // fiche de la seance, et la raison ecrite si l'entree est bloquee
-        // (aucun micro, permission refusee, hors ligne).
+        // Lot salle 3 : l'apercu « camera coupee » fixe et la liste
+        // d'equipement sont retires. Ils ne mesuraient rien (le pre-vol enumere
+        // les appareils sans jamais ouvrir micro ni camera) ; camera et micro
+        // sont fermes a l'entree. Reste ce qui sert : la fiche de la seance, et
+        // la raison ecrite si l'entree est bloquee (aucun micro, permission
+        // refusee, hors ligne).
         _Contexte(contexte: widget.contexte),
         if (raison != null) ...<Widget>[
           Ecart.vLg,
@@ -417,7 +414,7 @@ class IconeEtatPreparation extends StatelessWidget {
 }
 
 /// « Contexte de la seance » : Classe, debut, support, reprise, eleves
-/// attendus (document §6.1). Une ligne = un seul noeud semantique.
+/// attendus. Une ligne = un seul noeud semantique.
 class _Contexte extends StatelessWidget {
   const _Contexte({required this.contexte});
 

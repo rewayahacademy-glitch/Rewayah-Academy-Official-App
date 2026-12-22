@@ -1,11 +1,8 @@
-// INSCRIPTION-FACEBOOK, revue du pilote (04/12/2026, point 2) : le navigateur
-// d'une application (Facebook, Instagram) recharge ou ferme parfois l'onglet
-// pendant que la personne lit son courriel. Sans trace, l'ecran revenait a la
-// saisie de l'adresse : le champ du code avait disparu, et redemander un envoi
-// rendait caduc le code deja recu. L'adresse et l'heure de l'envoi se gardent
-// donc sur l'appareil (`memoire_appareil`, comme le questionnaire) pendant
-// [dureeEnvoiGarde] ; l'ecran d'acces rouvre l'etat « envoye » avec le champ
-// du code.
+// Sans trace, l'ecran revenait a la saisie de l'adresse : le champ du code
+// avait disparu, et redemander un envoi rendait caduc le code deja recu.
+// L'adresse et l'heure de l'envoi se gardent donc sur l'appareil
+// (`memoire_appareil`, comme le questionnaire) pendant [dureeEnvoiGarde] ;
+// l'ecran d'acces rouvre l'etat « envoye » avec le champ du code.
 library;
 
 import 'dart:convert';
@@ -15,9 +12,9 @@ import 'memoire_appareil.dart';
 /// La clef de la memoire de l'appareil (ecran d'acces du questionnaire).
 const String clefEnvoiQuestionnaire = 'rewayah.inscription.envoi';
 
-/// La clef de `/connexion` et de la recuperation d'acces (INSCRIPTIONS-P2,
-/// R-03) : meme garde, autre ecran, autre clef (un envoi du questionnaire ne
-/// rouvre pas la connexion, et inversement).
+/// La clef de `/connexion` et de la recuperation d'acces : meme garde, autre
+/// ecran, autre clef (un envoi du questionnaire ne rouvre pas la connexion, et
+/// inversement).
 const String clefEnvoiConnexion = 'rewayah.connexion.envoi';
 
 /// Au-dela, l'envoi est oublie (le code du courriel n'est plus valable).

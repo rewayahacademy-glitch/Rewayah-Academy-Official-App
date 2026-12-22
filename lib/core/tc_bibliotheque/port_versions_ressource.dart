@@ -4,8 +4,7 @@ import 'resource_version.dart';
 ///
 /// Lecture seule : la publication d'une version est une action
 /// d'administration, elle n'appartient pas a la Bibliotheque. Le patron
-/// d'ecriture existe deja et a son propre ecran
-/// (`lib/core/admin/service_programme.dart`, `ADM-13`).
+/// d'ecriture existe deja et a son propre ecran.
 abstract class PortVersionsRessource {
   /// La version publiee courante, ou `null` quand aucune ne l'est.
   Future<ResourceVersion?> versionCourante(String resourceId);

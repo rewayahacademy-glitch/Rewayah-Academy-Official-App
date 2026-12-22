@@ -22,12 +22,12 @@ import 'port_remplacements.dart';
 
 const String _espaceCles = '6f1d2c84-93a7-5b0e-8c41-2e7a9d5b3f60';
 
-/// REMPLACEMENT-TEMPS-REEL (07/11/2026) : accepte, puis, tant que le serveur
-/// repond « enAttente », attend la fin de la fenetre de priorite et rappelle
-/// avec la meme cle (prendre_remplacement est idempotent). Rend la derniere
-/// reponse : « acceptee », « dejaPrise », ou toujours « enAttente » apres
-/// [essais] appels (l'ecran ne suppose alors aucun etat). L'heure de fin vient
-/// du serveur : l'attente est bornee, l'horloge de l'appareil peut differer.
+/// Accepte, puis, tant que le serveur repond « enAttente », attend la fin de la
+/// fenetre de priorite et rappelle avec la meme cle (prendre_remplacement est
+/// idempotent). Rend la derniere reponse : « acceptee », « dejaPrise », ou
+/// toujours « enAttente » apres [essais] appels (l'ecran ne suppose alors aucun
+/// etat). L'heure de fin vient du serveur : l'attente est bornee, l'horloge de
+/// l'appareil peut differer.
 Future<Object?> prendreJusquAuChoix({
   required Future<Object?> Function() appeler,
   Future<void> Function(Duration duree) attendre = _attendre,
@@ -109,8 +109,8 @@ class DeclarationAbsenceSupabase implements DeclarationAbsence {
   }
 }
 
-/// H25 (18/12/2026) : ce que le titulaire lit avant le geste, servi par
-/// Supabase (`ma_seance_sans_eleve`, migration 20261220700000).
+/// Ce que le titulaire lit avant le geste, servi par Supabase
+/// (`ma_seance_sans_eleve`, migration 20261220700000).
 class LectureSansEleveSupabase implements LectureSansEleve {
   /// Cree l'adaptateur sur le client de l'application.
   const LectureSansEleveSupabase(this._client);
@@ -133,8 +133,7 @@ class LectureSansEleveSupabase implements LectureSansEleve {
   }
 }
 
-/// Le refus nomme par `prendre_remplacement` (REMPLACEMENT-TEMPS-REEL, R5) ;
-/// nul pour toute autre erreur.
+/// Le refus nomme par `prendre_remplacement` ; nul pour toute autre erreur.
 ResultatPriseRemplacement? refusPriseServeur(String message) =>
     switch (message) {
       'RemplacantOccupe' => ResultatPriseRemplacement.occupe,
@@ -177,12 +176,11 @@ const Duration intervalleOffresRemplacement = Duration(seconds: 30);
 /// [charger] tout de suite, puis toutes les [intervalle], tant que le flux est
 /// ecoute. Une erreur est emise et termine le flux, comme avant.
 ///
-/// R9 (30/10/2026) : **une minuterie annulable, et non une boucle `async*`
-/// sur `Stream.periodic`.** Annulee, la boucle n'apprenait l'annulation qu'a
-/// son `yield` suivant, donc APRES une lecture de plus : un appel
-/// `offres_remplacement` partait jusqu'a 30 s apres la deconnexion, et
-/// revenait en 401 (23 s apres la sortie de l'enseignant pendant l'essai K4
-/// du 24/10). Meme convention que `presenceSeanceProvider`.
+/// **une minuterie annulable, et non une boucle `async*` sur
+/// `Stream.periodic`.** Annulee, la boucle n'apprenait l'annulation qu'a son
+/// `yield` suivant, donc APRES une lecture de plus : un appel
+/// `offres_remplacement` partait jusqu'a 30 s apres la deconnexion, et revenait
+/// en 401. Meme convention que `presenceSeanceProvider`.
 Stream<T> relectureCadencee<T>(
   Duration intervalle,
   Future<T> Function() charger,
@@ -272,10 +270,10 @@ class RemplacementsSupabase implements PortRemplacements, PortPretRemplacement {
     String seanceId, {
     void Function(AttenteRemplacement attente)? enAttente,
   }) async {
-    // HARMONISATION-A : le serveur peut repondre « enAttente » (fenetre de
-    // priorite) ; on attend la fin de la fenetre et on rappelle, comme pour
-    // l'absence. Un serveur qui ne connait pas encore « enAttente » rend
-    // directement retenu, dejaRetenu ou fermee : le meme code le lit.
+    // Le serveur peut repondre « enAttente » (fenetre de priorite) ; on attend
+    // la fin de la fenetre et on rappelle, comme pour l'absence. Un serveur qui
+    // ne connait pas encore « enAttente » rend directement retenu, dejaRetenu
+    // ou fermee : le meme code le lit.
     final Object? reponse = await prendreJusquAuChoix(
       appeler: () => _client.rpc<Object?>(
         'se_declarer_pret_remplacement',

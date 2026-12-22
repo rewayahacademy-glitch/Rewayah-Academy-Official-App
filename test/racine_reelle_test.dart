@@ -1,5 +1,4 @@
-// Lot DEMO-PROD (04/11/2026) : la racine que `main.dart` passe a `runApp` en
-// production. Elle porte la remise a zero (fiche du 27/10/2026, lignes 17 et
+// La racine que `main.dart` passe a `runApp` en production.
 // 18) et aucun lanceur de demonstration.
 
 import 'package:flutter/material.dart';

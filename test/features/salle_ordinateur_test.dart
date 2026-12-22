@@ -1,8 +1,5 @@
-// Plan de composition du 26/10/2026 (point h) : la salle de l'enseignant sur
-// ordinateur, a 1440 x 900 et 1280 x 720, texte x1 et x2, clair et sombre,
-// francais et arabe (panneaux miroites : les Eleves a droite, la
-// Bibliotheque a gauche en arabe). Un seul bouton plein, aucun chevauchement
-// entre les zones, aucune carte collee ; l'eleve n'a ni panneau ni liste.
+// Un seul bouton plein, aucun chevauchement entre les zones, aucune carte
+// collee ; l'eleve n'a ni panneau ni liste.
 //
 // Captures 1440 (repos, eleve deplie, bibliotheque depliee, focus, barre
 // d'outils) seulement avec CAPTURE_DIR.
@@ -206,7 +203,7 @@ bool _carte(Widget w) {
       cle.value.startsWith('bibliotheque-support-');
 }
 
-/// SALF-01 : la ligne du geste du partage, dans les commandes du bureau.
+/// La ligne du geste du partage, dans les commandes du bureau.
 const Key _geste = ValueKey<String>('tiroir-geste-partage');
 
 void main() {
@@ -272,10 +269,8 @@ void main() {
               // liste : la regle s'y verifie sur celles qui sont rendues.
               if (taille.height >= 900) expect(cartes, greaterThan(0));
               verifierAucunMotCoupe(tester, find.byKey(SalleOrdinateur.cleBas));
-              // CORAN-GRAND (directeur, 11/11/2026) : la colonne des
-              // commandes au bord de debut de lecture, avant les Eleves (ecart
-              // date a la regle du 26/10 « une tuile du cote du panneau
-              // qu'elle ouvre » : toutes les tuiles sont du meme cote).
+              // La colonne des commandes au bord de debut de lecture, avant les
+              // Eleves.
               final Rect colonne = tester.getRect(
                 find.byKey(SalleOrdinateur.cleCommandes),
               );
@@ -329,9 +324,8 @@ void main() {
       await capturerVue(tester, 'salle-1440-eleve-deplie');
     }
 
-    // SALLE-UN-SEUL-CORPS : le Coran est en tete de l'etagere ; le toucher
-    // l'ouvre a la page que la classe voit ; l'ile le dit, « Cacher » est
-    // une ligne des commandes (SALF-01).
+    // Le Coran est en tete de l'etagere ; le toucher l'ouvre a la page que la
+    // classe voit ; l'ile le dit, « Cacher » est une ligne des commandes.
     await tester.tap(
       find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
     );
@@ -415,16 +409,15 @@ void main() {
     });
   });
 
-  // K-56 (pilote, 26/10/2026) : la page presentee en erreur garde
-  // « Reessayer » comme seul bouton plein ; L16 : « Ouvrir » du dernier
-  // document et le geste de la capsule sont en contour.
+  // K-56 : la page presentee en erreur garde « Reessayer » comme seul bouton
+  // plein ; L16 : « Ouvrir » du dernier document et le geste de la capsule sont
+  // en contour.
   testWidgets('page en erreur, Bibliotheque depliee : un seul bouton plein', (
     WidgetTester tester,
   ) async {
     await _monter(tester, pageLisible: false);
     expect(find.text(t.commun.reessayer), findsWidgets);
-    // SALLE-UN-SEUL-CORPS : plus de bouton « Ouvrir » ; le document en tete
-    // se touche tout entier.
+    // Plus de bouton « Ouvrir » ; le document en tete se touche tout entier.
     expect(
       find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
       findsOneWidget,
@@ -433,9 +426,7 @@ void main() {
     verifierUnSeulBoutonPlein(tester);
   });
 
-  // BARRE-ORDINATEUR (directeur, 11/11/2026) : la barre du bas de
-  // l'enseignant sur ordinateur, simplifiee et regroupee. Remplace les tests
-  // de la barre du 26/10 (deux groupes et « Plus »).
+  // La barre du bas de l'enseignant sur ordinateur, simplifiee et regroupee.
   group('BARRE-ORDINATEUR', () {
     final Finder tuiles = find.byType(TuileCommandeSalle);
     TuileCommandeSalle tuile(WidgetTester tester, String nom) =>
@@ -516,8 +507,8 @@ void main() {
         tuile(tester, t.salle.seance.commandes.affichageTableau).ton,
         TonTuileSalle.repos,
       );
-      // CORAN-GRAND : une seule colonne, toutes les tuiles a la meme largeur,
-      // dans l'ordre des groupes de haut en bas ; Quitter tout en bas.
+      // Une seule colonne, toutes les tuiles a la meme largeur, dans l'ordre
+      // des groupes de haut en bas ; Quitter tout en bas.
       final Map<String, Rect> p = places(tester);
       expect(<double>{
         for (final Rect r in p.values) r.left.roundToDouble(),
@@ -529,10 +520,9 @@ void main() {
         t.salle.micro,
         t.salle.camera,
         t.salle.seance.eleves,
-        // GRILLE-COMMANDES (vraie application, 11/11/2026) : on ouvre un
-        // document, puis on agit sur la page. Pointeur et Ecrire, qui ne
-        // servent pas sans document, sont le dernier groupe du haut : leur
-        // place vide ne fait plus un trou au milieu de la colonne.
+        // On ouvre un document, puis on agit sur la page. Pointeur et Ecrire,
+        // qui ne servent pas sans document, sont le dernier groupe du haut :
+        // leur place vide ne fait plus un trou au milieu de la colonne.
         t.salle.seance.commandes.bibliotheque,
         t.salle.seance.commandes.affichageTableau,
         t.salle.seance.outils.pointeur,
@@ -597,7 +587,7 @@ void main() {
       expect(pageApres.top, closeTo(page.top, 0.5));
       expect(palette.right, lessThanOrEqualTo(pageApres.left + 0.5));
       expect(pageApres.width, closeTo(page.width, 0.5));
-      // CORAN-GRAND : la palette prend la place du panneau des Eleves.
+      // La palette prend la place du panneau des Eleves.
       final Rect gauche = tester.getRect(find.byKey(SalleOrdinateur.cleGauche));
       expect(palette.left, greaterThanOrEqualTo(gauche.left - 0.5));
       expect(palette.right, lessThanOrEqualTo(gauche.right + 0.5));
@@ -698,7 +688,7 @@ void main() {
                   tester,
                   find.byKey(SalleOrdinateur.cleBas),
                 );
-                // CORAN-GRAND : une seule colonne, a toutes les tailles.
+                // Une seule colonne, a toutes les tailles.
                 expect(<double>{
                   for (final Rect r in places(tester).values)
                     r.left.roundToDouble(),
@@ -802,8 +792,6 @@ void main() {
     });
   });
 
-  // Lot SALLE-ORDINATEUR, demandes du directeur du 11/11/2026, sur sa capture
-  // de l'enseignant a 1440 x 900.
   group('SALLE-ORDINATEUR', () {
     Finder tuile(String nom) => find.byWidgetPredicate(
       (Widget w) => w is TuileCommandeSalle && w.nom == nom,
@@ -822,7 +810,7 @@ void main() {
           'panneau (directeur, 11/11 soir), au plus le sixieme de l ecran ; '
           'aucune autre vignette',
           (WidgetTester tester) async {
-            // SALLE-1B (T08) : camera allumee, sinon le cadre se reduit.
+            // Camera allumee, sinon le cadre se reduit.
             await _monter(tester, cameraEnseignant: true);
             final Finder panneau = find.byKey(
               const ValueKey<String>('salle-ordinateur-eleves'),
@@ -832,8 +820,8 @@ void main() {
               find.descendant(of: panneau, matching: video),
               findsOneWidget,
             );
-            // RUBAN-ORDINATEUR : l'enseignant est un cadre de la salle
-            // (CadreVisage) ; plus aucune VignetteVideo, rien ne flotte.
+            // L'enseignant est un cadre de la salle (CadreVisage) ; plus aucune
+            // VignetteVideo, rien ne flotte.
             expect(find.byType(VignetteVideo), findsNothing);
             final Rect v = tester.getRect(video);
             final Rect carte = tester.getRect(cartesEleves().first);
@@ -902,10 +890,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // CORAN-GRAND (directeur, 11/11/2026) : la page prend toute la hauteur ;
-    // tout ce qui n'est pas elle est dans la colonne, les panneaux ou les
-    // marges de la page ; rien ne la recouvre. Quatre tailles, panneaux
-    // ouverts et fermes, clair et sombre, francais et arabe, texte x1 et x1,3.
+    // La page prend toute la hauteur ; tout ce qui n'est pas elle est dans la
+    // colonne, les panneaux ou les marges de la page ; rien ne la recouvre.
+    // Quatre tailles, panneaux ouverts et fermes, clair et sombre, francais et
+    // arabe, texte x1 et x1,3.
     for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
       group('B ${langue.languageCode}', () {
         setUp(() => LocaleSettings.setLocale(langue));
@@ -982,9 +970,8 @@ void main() {
                   final Rect outils = tester.getRect(
                     find.byKey(SalleOrdinateur.cleSupport),
                   );
-                  // GRILLE-COMMANDES (11/11/2026) : ranger, focus et zoom
-                  // sont UNE pile, dans la marge de fin, au-dessus de la
-                  // fleche, dans le centre.
+                  // Ranger, focus et zoom sont UNE pile, dans la marge de fin,
+                  // au-dessus de la fleche, dans le centre.
                   final bool rtl = langue == AppLocale.ar;
                   if (rtl) {
                     expect(outils.right, lessThanOrEqualTo(page.left + 0.5));
@@ -1045,7 +1032,7 @@ void main() {
       });
       final Finder noms = find.byKey(const ValueKey<String>('nom-commande'));
       await _monter(tester);
-      // GRILLE-COMMANDES : la tete ne porte plus le nom de la Classe.
+      // La tete ne porte plus le nom de la Classe.
       expect(find.byKey(SalleOrdinateur.cleClasse), findsNothing);
       expect(find.byKey(SalleOrdinateur.cleTitreSupport), findsOneWidget);
       expect(noms, findsNWidgets(9));
@@ -1253,8 +1240,6 @@ void main() {
     });
   }
 
-  // Captures CORAN-GRAND (CAPTURE_DIR et CORAN_GRAND_ETIQUETTE : « avant »
-  // sur la base, « apres » sur le lot) : vraies polices, fond de la salle.
   for (final (
         String nom,
         Size taille,

@@ -14,18 +14,18 @@ import 'port_recherche.dart';
 
 /// L'espace de recherche d'une session, ou `null` quand la session n'en a pas.
 ///
-/// L'espace est un **choix d'interface** (spec §7.1) que le serveur intersecte
-/// avec les droits reels. [demande] n'a d'effet que pour un compte tuteur
-/// dont la capacite « eleve autonome » est servie (C-24) : l'adulte autonome
-/// choisit entre son espace de famille et son espace d'eleve ; tout autre
-/// espace demande est ignore.
+/// L'espace est un **choix d'interface** que le serveur intersecte avec les
+/// droits reels. [demande] n'a d'effet que pour un compte tuteur dont la
+/// capacite « eleve autonome » est servie (C-24) : l'adulte autonome choisit
+/// entre son espace de famille et son espace d'eleve ; tout autre espace
+/// demande est ignore.
 EspaceRecherche? espaceRecherchePour(
   SessionState session, {
   EspaceRecherche? demande,
 }) {
   final AppRole? role = session.role;
-  // Une session d'observation d'agent n'a aucune recherche : elle ne
-  // herite jamais de celle de la personne observee (SEC-R16).
+  // Une session d'observation d'agent n'a aucune recherche : elle ne herite
+  // jamais de celle de la personne observee.
   if (role == null || session.observation != null) return null;
   final bool guide = session.interfaceMode == InterfaceMode.enfant;
   return switch (role) {
@@ -47,9 +47,9 @@ EspaceRecherche? espaceRecherchePour(
 
 /// Ce qui identifie la personne et son espace, pour purger au changement.
 ///
-/// Un changement de compte, de role, de mode ou de capacite vide la
-/// recherche : requete, resultats, curseurs et demandes en cours (SEC-R07,
-/// R08). Aucune valeur n'est conservee entre deux identites.
+/// Un changement de compte, de role, de mode ou de capacite vide la recherche :
+/// requete, resultats, curseurs et demandes en cours. Aucune valeur n'est
+/// conservee entre deux identites.
 final Provider<String> cleSessionRechercheProvider = Provider<String>(
   (Ref ref) => ref.watch(
     sessionProvider.select(
@@ -62,12 +62,8 @@ final Provider<String> cleSessionRechercheProvider = Provider<String>(
 
 /// Le controleur de la surface de recherche, pour un contexte.
 ///
-/// **La machine d'etats de la spec §5** : `inactif → saisie → attente →
-/// chargement → resultats | partiels | vide | erreur | delai`, avec un jeton
-/// de generation : toute saisie, tout changement de contexte ou de session
-/// invalide les demandes en cours, et une reponse tardive est ignoree
-/// (SEC-R05). Rien ne part pour un champ vide ou trop court, et rien ne
-/// persiste : ni historique, ni cache, ni requete dans l'adresse (spec §7.3).
+/// Rien ne part pour un champ vide ou trop court, et rien ne persiste : ni
+/// historique, ni cache, ni requete dans l'adresse.
 class RechercheControleur extends Notifier<EtatRecherche> {
   /// Cree le controleur d'un [contexte].
   RechercheControleur(this.contexte);
@@ -142,7 +138,7 @@ class RechercheControleur extends Notifier<EtatRecherche> {
     unawaited(_lancer(state.texte, _generation));
   }
 
-  /// Relance **un seul** domaine en panne (§5 « Domaine indisponible »).
+  /// Relance **un seul** domaine en panne.
   void reessayerDomaine(DomaineRecherche domaine) {
     final int generation = _generation;
     final String texte = state.texte;
@@ -236,8 +232,8 @@ class RechercheControleur extends Notifier<EtatRecherche> {
 
   Future<void> _lancer(String texte, int generation) async {
     if (_ferme || generation != _generation) return;
-    // Hors ligne : aucune demande ne part (SEC-R18) ; la phase le dit et
-    // « Reessayer » relance au retour du reseau. Reseau inconnu : en ligne.
+    // Hors ligne : aucune demande ne part ; la phase le dit et « Reessayer »
+    // relance au retour du reseau. Reseau inconnu : en ligne.
     final bool horsLigne = ref.read(horsLigneProvider).value ?? false;
     if (horsLigne) {
       state = _neuf(texte: texte, phase: PhaseRecherche.horsLigne);
@@ -277,7 +273,7 @@ class RechercheControleur extends Notifier<EtatRecherche> {
       return;
     }
     // Une puce, ou le domaine d'ouverture d'un module (Bibliotheque, Espace
-    // Classe), borne la recherche a ce seul domaine (§6.1 point 4).
+    // Classe), borne la recherche a ce seul domaine.
     final DomaineRecherche? voulu = _filtre ?? contexte.domaineCible;
     final DomaineRecherche? retenu = portees.contains(voulu) ? voulu : null;
     final List<DomaineRecherche> ordre = retenu != null
@@ -299,8 +295,8 @@ class RechercheControleur extends Notifier<EtatRecherche> {
       ],
     );
 
-    // Les demandes partent par groupes de trois au plus : un fan-out borne,
-    // et un domaine lent ne retient pas les autres (§6.1, §8.3).
+    // Les demandes partent par groupes de trois au plus : un fan-out borne, et
+    // un domaine lent ne retient pas les autres.
     final Queue<DomaineRecherche> file = Queue<DomaineRecherche>.of(ordre);
     Future<void> travailleur() async {
       while (file.isNotEmpty) {
@@ -358,8 +354,8 @@ class RechercheControleur extends Notifier<EtatRecherche> {
     } on Object {
       reponse = ReponseEchec(domaine, StatutRecherche.indisponible);
     }
-    // Une reponse d'une saisie passee n'est jamais montree comme la reponse
-    // a la saisie courante (SEC-R05).
+    // Une reponse d'une saisie passee n'est jamais montree comme la reponse a
+    // la saisie courante.
     if (_ferme || generation != _generation) return;
     switch (reponse) {
       case final ReponseOk ok:
@@ -429,10 +425,10 @@ final rechercheControleurProvider = NotifierProvider.autoDispose
       RechercheControleur.new,
     );
 
-/// Les domaines que la personne peut interroger dans un contexte : lus une
-/// fois a l'ouverture (aucune requete, aucun balayage), ce sont les puces de
-/// l'ecran. Un domaine interdit n'y figure pas (spec §8.1). Une lecture en
-/// echec ne donne aucune puce : la recherche garde sa fenetre commune.
+/// Les domaines que la personne peut interroger dans un contexte : lus une fois
+/// a l'ouverture (aucune requete, aucun balayage), ce sont les puces de
+/// l'ecran. Un domaine interdit n'y figure pas. Une lecture en echec ne donne
+/// aucune puce : la recherche garde sa fenetre commune.
 final porteesRechercheProvider = FutureProvider.autoDispose
     .family<List<DomaineRecherche>, ContexteRecherche>((
       Ref ref,

@@ -229,11 +229,11 @@ void main() {
   }
 }
 
-/// NAV-SOUS-LIENS : les pages des domaines dans le panneau.
+/// Les pages des domaines dans le panneau.
 void _sousLiensTests() {
-  // PERSONNES-UNE-PAGE (e) : Personnes ne garde qu'Importer et Suppressions ;
-  // les pages d'un domaine se prouvent sur Pedagogie. Le panneau defile de
-  // lui-meme, la hauteur du test garde les trois sections a l'ecran.
+  // Personnes ne garde qu'Importer et Suppressions ; les pages d'un domaine se
+  // prouvent sur Pedagogie. Le panneau defile de lui-meme, la hauteur du test
+  // garde les trois sections a l'ecran.
   testWidgets('1440 : trois sections, et les pages du domaine ouvert sous '
       'lui ; la page ouverte est annoncee selectionnee', (
     WidgetTester tester,

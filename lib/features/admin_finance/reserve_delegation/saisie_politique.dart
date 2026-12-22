@@ -1,11 +1,10 @@
-// La saisie des deux panneaux de politique (CPT-DIR-1) : lire un nombre, un
-// montant ou un pourcentage tapes, et les rendre dans le texte d'un champ.
+// La saisie des deux panneaux de politique : lire un nombre, un montant ou un
+// pourcentage tapes, et les rendre dans le texte d'un champ.
 //
 // **Jamais un `double`** : l'argent est un entier en unites mineures, un
 // pourcentage un entier en pour mille (regle transverse du depot). La lecture
 // travaille sur les chiffres du texte. **Aucune borne commerciale** : seul un
-// nombre strictement positif est exige, et douze chiffres entiers au plus
-// (limite technique de l'entier, pas une plage de politique ; R-FIN-08, 09).
+// nombre strictement positif est exige, et douze chiffres entiers au plus.
 
 import '../../../core/finance/format_montant.dart';
 import '../../../core/finance/montant.dart';

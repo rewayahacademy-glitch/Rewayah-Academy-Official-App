@@ -1,11 +1,11 @@
-// SALLE-1D (reprise du 10/12/2026, `fonctions.json` F01) : apres la fin, aucune
-// carte vide « pas encore arrive » ; l'enseignant va au cahier en un toucher.
-// Chaque critere est joue dans la VRAIE salle (`SallePage`) avec l'enseignant,
-// l'adulte et l'enfant, aux six tailles de la recette.
+// Apres la fin, aucune carte vide « pas encore arrive » ; l'enseignant va au
+// cahier en un toucher. Chaque critere est joue dans la VRAIE salle
+// (`SallePage`) avec l'enseignant, l'adulte et l'enfant, aux six tailles de la
+// recette.
 //
 // Les tests ECHOUENT sur la salle d'avant : seul dans la salle apres la fin
-// prevue, la scene disait encore « Votre eleve n'est pas encore arrive » (ou
-// « Votre professeur... »), et rien ne menait au cahier.
+// prevue, la scene disait encore « Votre eleve n'est pas encore arrive » (ou «
+// Votre professeur... »), et rien ne menait au cahier.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -139,8 +139,7 @@ void main() {
         for (int i = 0; i < 20; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
-        // POINT-DE-SEANCE (11/12/2026) : la sortie mene au point de fin de
-        // seance.
+        // La sortie mene au point de fin de seance.
         expect(salle.adresse, '/enseignant/seance/s1/point');
         expect(find.text('cahier-ouvert'), findsOneWidget);
         expect(tester.takeException(), isNull);

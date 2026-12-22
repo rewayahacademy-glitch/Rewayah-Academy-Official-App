@@ -2,8 +2,7 @@
 // du haut), comme `main.dart` la monte : les compteurs de la barre, le domaine
 // Classes et ses quatre entrees, les lignes entieres visibles a 1280, 1366 et
 // 1440 x 900, les anciennes adresses redirigees, et, avec CAPTURE_DIR, les
-// captures R3 de chaque vue et chaque etat (voir
-// docs/current/captures/E2E/CL-E2/journal.txt). Donnees de test seulement.
+// captures R3 de chaque vue et chaque etat. Donnees de test seulement.
 
 import 'dart:async';
 
@@ -342,8 +341,7 @@ void main() {
       // (reportees + remplacements non pourvus).
       expect(find.text('4'), findsWidgets);
       expect(find.text('8'), findsWidgets);
-      // Plus de « Pilotage » ni d'offres sous Operations (H10, 18/12/2026 :
-      // le libelle n'existe plus, l'accueil non plus ne l'affiche).
+      // Plus de « Pilotage » ni d'offres sous Operations.
       expect(find.textContaining('Pilotage'), findsNothing);
     },
   );

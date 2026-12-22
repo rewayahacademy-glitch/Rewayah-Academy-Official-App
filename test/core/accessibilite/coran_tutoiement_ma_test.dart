@@ -1,10 +1,9 @@
-// MA-TUTOIEMENT-1 (decision A4 = a) : le lecteur du Coran du Mode
-// Accessibilite vouvoie l'adulte. Depuis l'ecran de demonstration
-// (`EcranAccessibiliteDemo`, destination Coran), on ouvre le VRAI lecteur
-// (`LecteurCoranAccessibilite` et les vues de rendu `VuePageMushaf`,
-// `VueVersetAgrandi`) sur une page illisible puis sur une page vide : la
-// phrase d'invitation suit l'age (Mariam mineure : tutoyee ; Idriss adulte :
-// vouvoye), dans les deux rendus. Le rendu du Coran ne change pas.
+// Le lecteur du Coran du Mode Accessibilite vouvoie l'adulte. Depuis l'ecran de
+// demonstration (`EcranAccessibiliteDemo`, destination Coran), on ouvre le VRAI
+// lecteur (`LecteurCoranAccessibilite` et les vues de rendu `VuePageMushaf`,
+// `VueVersetAgrandi`) sur une page illisible puis sur une page vide : la phrase
+// d'invitation suit l'age (Mariam mineure : tutoyee ; Idriss adulte : vouvoye),
+// dans les deux rendus. Le rendu du Coran ne change pas.
 //
 // Avant le correctif, le lecteur ne recevait pas le tutoiement et les vues
 // disaient « ta page se rouvre ici » et « ce n'est pas toi » a l'adulte.

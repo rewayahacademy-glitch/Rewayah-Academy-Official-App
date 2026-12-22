@@ -87,23 +87,20 @@ class LigneSuivi {
   final PresenceParticipant? mesure;
 
   /// Vrai pendant les [delaiVerificationPresence] qui suivent la fin prevue :
-  /// le seul moment ou « En cours de verification » a un sens (garde-cap,
-  /// 07/11/2026, point 3).
+  /// le seul moment ou « En cours de verification » a un sens.
   final bool premieresHeures;
 
   /// Vrai quand l'etat de l'enfant a sa place sur cette ligne.
   bool get montrePresence => sort == SortDuCours.tenu;
 }
 
-/// Combien de temps apres la fin prevue une seance SANS MESURE se dit encore
-/// « En cours de verification ».
+/// Combien de temps apres la fin prevue une seance SANS MESURE se dit encore «
+/// En cours de verification ».
 ///
-/// La presence est automatique (directeur, 07/11/2026) : des que le serveur
-/// rend la mesure, l'Historique l'affiche. Sans mesure, la verification ne
-/// dure que ces premieres heures ; ensuite, « Presence pas encore connue ».
-/// Avant ce lot, la ligne restait en verification pour toujours (97 presences
-/// en production depuis le 24/10). Trois heures : valeur de l'agent, a
-/// confirmer par le directeur.
+/// La presence est automatique : des que le serveur rend la mesure,
+/// l'Historique l'affiche. Sans mesure, la verification ne dure que ces
+/// premieres heures ; ensuite, « Presence pas encore connue ». Avant ce lot, la
+/// ligne restait en verification pour toujours.
 const Duration delaiVerificationPresence = Duration(minutes: 180);
 
 /// Le suivi du foyer, pret a afficher.
@@ -136,7 +133,7 @@ class VueSuiviFoyer {
 
   /// Vrai quand aucune ligne ne passe le filtre alors que la lecture n'etait
   /// pas vide : une impasse dont on sort, et non un foyer sans cours, qui est
-  /// simplement un foyer qui attend le sien (`02-regles-ux.md` section 6).
+  /// simplement un foyer qui attend le sien.
   bool get impasseDeFiltre => lignes.isEmpty && total > 0;
 
   /// Construit la vue a partir de ce que la base a rendu.

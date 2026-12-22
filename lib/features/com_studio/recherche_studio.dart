@@ -1,19 +1,18 @@
-// La recherche du Studio (`StudioSearch`, spec section 18 « Recherche » ;
-// contrat COM-BR-08, `PortStudio.rechercher`).
+// La recherche du Studio.
 //
 // Ce n'est ni une route ni un ecran : un ETAT des surfaces du Studio.
 //
 // - Ordinateur et tablette : un champ PERSISTANT en tete de la colonne des
-//   canaux ; les resultats prennent la place du canal dans la colonne de
-//   contenu, avec leurs filtres dans la meme surface. Le canal ouvert reste
-//   monte dessous (brouillon, position de lecture) : effacer ou fermer la
-//   recherche le rend tel quel.
-// - Telephone : une surface plein ecran temporaire, ouverte depuis la liste
-//   des canaux ; son retour restaure la liste et sa position.
+// canaux ; les resultats prennent la place du canal dans la colonne de contenu,
+// avec leurs filtres dans la meme surface. Le canal ouvert reste monte dessous
+// (brouillon, position de lecture) : effacer ou fermer la recherche le rend tel
+// quel.
+// - Telephone : une surface plein ecran temporaire, ouverte depuis la liste des
+// canaux ; son retour restaure la liste et sa position.
 //
-// Les resultats ne viennent que des canaux que la personne a le droit de
-// lire : le port les limite, et l'ecran retire encore tout ce qui viendrait
-// d'un canal absent (R-COM-08, `ResultatsStudio.sansCanalAbsent`).
+// Les resultats ne viennent que des canaux que la personne a le droit de lire :
+// le port les limite, et l'ecran retire encore tout ce qui viendrait d'un canal
+// absent.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,9 +69,8 @@ enum FiltreRechercheStudio {
   fichiers,
 }
 
-/// Les cles de la recherche du Studio, pour les tests. Le champ et la
-/// surface sont ceux du core (`ChampRecherche`, `SurfaceRecherche`, revue
-/// COM-R, R-07), parametres par les textes du Studio et ces cles.
+/// Les cles de la recherche du Studio, pour les tests. Le champ et la surface
+/// sont ceux du core, parametres par les textes du Studio et ces cles.
 abstract final class ClesRechercheStudio {
   /// Le champ de saisie.
   static const ValueKey<String> champ = ValueKey<String>('studio-recherche');

@@ -1,16 +1,15 @@
-/// NOUVEAUTES (demande du directeur du 07/11/2026, conception du garde-cap) :
-/// « un systeme de badge qui va montrer les nouvelles fonctionnalites...
-/// discret ».
+/// NOUVEAUTES : « un systeme de badge qui va montrer les nouvelles
+/// fonctionnalites... discret ».
 ///
-/// Le serveur (migration 20261114000000) rend les cles a signaler a la
-/// personne connectee (`mes_nouveautes()`) : son role, sortie depuis moins de
-/// 14 jours, pas encore ouverte. Ouvrir la fonctionnalite la marque vue
+/// Le serveur (migration 20261114000000) rend les cles a signaler a la personne
+/// connectee (`mes_nouveautes()`) : son role, sortie depuis moins de 14 jours,
+/// pas encore ouverte. Ouvrir la fonctionnalite la marque vue
 /// (`marquer_nouveaute_vue`), PAR COMPTE : le badge ne revient sur aucun
 /// appareil. Sans lecture du serveur, aucun badge : jamais un faux « Nouveau ».
 ///
-/// Regle du lot : tout lot qui ajoute une fonctionnalite visible declare sa
-/// cle (migration du lot) et pose [BadgeNouveau] sur son point d'entree
-/// (onglet, ligne, bouton d'acces), jamais sur un contenu ni dans un parcours.
+/// Regle du lot : tout lot qui ajoute une fonctionnalite visible declare sa cle
+/// (migration du lot) et pose [BadgeNouveau] sur son point d'entree (onglet,
+/// ligne, bouton d'acces), jamais sur un contenu ni dans un parcours.
 library;
 
 import 'package:flutter/material.dart';

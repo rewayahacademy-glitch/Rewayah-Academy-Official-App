@@ -1,8 +1,5 @@
-// COM-ANN-1 : la demonstration de la voie (`/demo/communications?voie=
-// annonces`), hors production seulement. Le catalogue par role de la spec
-// section 13.2 dans la VRAIE `NotificationsPage`, et le parcours R-COM-12 de
-// bout en bout : notification d'annonce, annonce, Espace Classe ou la meme
-// annonce se lit, deja marquee lue.
+// La demonstration de la voie (`/demo/communications?voie= annonces`), hors
+// production seulement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -262,14 +259,14 @@ void main() {
         ),
         findsOneWidget,
       );
-      // NOTIFS-L6 : une notification a destination l'ouvre directement
-      // (plus de detail a cote de la liste).
+      // Une notification a destination l'ouvre directement (plus de detail a
+      // cote de la liste).
       await _toucher(tester, ligne);
       expect(find.byType(NotificationsPage), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
-    // NOTIFS-L6 : plus de detail a cote de la liste ; il s'ouvre en page.
+    // Plus de detail a cote de la liste ; il s'ouvre en page.
     testWidgets('famille, 1440 : le detail s ouvre en page', (
       WidgetTester tester,
     ) async {

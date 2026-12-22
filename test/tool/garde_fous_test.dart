@@ -2,12 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Non-regression des deux garde-fous (audit final, lot L3-07) : la suite
-/// rougit quand `verifier_jetons` ou `verifier_revue` rougit, meme sans CI.
+/// Non-regression des deux garde-fous : la suite rougit quand `verifier_jetons`
+/// ou `verifier_revue` rougit, meme sans CI.
 ///
-/// Les outils ne s'adaptent pas au code. Les ecarts connus sont nommes ici,
-/// un par un, avec leur decision en attente ; en ajouter un exige une decision
-/// datee du directeur.
+/// Les outils ne s'adaptent pas au code.
 
 /// Ecarts de `verifier_jetons` en attente de la question A-13 (jetons
 /// d'echelon et de courbe accentuee a creer ou non). Rien d'autre n'est permis.
@@ -45,8 +43,8 @@ const List<String> _reglesRevue = <String>[
   'avatar-taille',
   'onglets-defilants',
   'wrap-filtres',
-  // GARDE-FOUS-COHERENCE (11/12/2026) : la CI ne lance ces regles qu'ici
-  // (l'etape `verifier_revue` de ci.yml nomme les siennes une a une).
+  // La CI ne lance ces regles qu'ici (l'etape `verifier_revue` de ci.yml nomme
+  // les siennes une a une).
   'retour-en-dur',
   'detail-sans-pile',
   'etat-appel-unique',

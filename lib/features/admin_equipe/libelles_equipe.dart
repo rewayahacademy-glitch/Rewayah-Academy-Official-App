@@ -1,6 +1,6 @@
-// BE-2b : les mots de l'ecran « Equipe ». Un geste ne se montre jamais par son
-// code (`lire`, `valider_piece`) : il s'ecrit en mots de l'ecran ; un code que
-// cette version ne connait pas devient « un autre geste », jamais le code.
+// Un geste ne se montre jamais par son code (`lire`, `valider_piece`) : il
+// s'ecrit en mots de l'ecran ; un code que cette version ne connait pas devient
+// « un autre geste », jamais le code.
 library;
 
 import '../../core/candidature/modeles_candidature.dart' show EtapeCandidature;
@@ -37,14 +37,6 @@ String libelleGesteMission(String code) {
 /// Les gestes d'une mission, en mots, separes par des virgules.
 String phraseGestes(List<String> gestes) =>
     gestes.map(libelleGesteMission).join(', ');
-
-/// Le role d'une personne de l'equipe, en mot ; vide pour un role inconnu.
-String libelleRoleEquipe(String role) => switch (role) {
-  'associe' => t.admin.comptes.roleAssocie,
-  'teacher' => t.admin.comptes.roleEnseignant,
-  'accountant' => t.admin.comptes.roleComptable,
-  _ => '',
-};
 
 /// Le cote tel que le serveur l'a ecrit, en mot : « hommes » ou « femmes ».
 String? libelleCoteEquipe(String? cote) => switch (cote) {

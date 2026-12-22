@@ -1,17 +1,12 @@
-// L'image de profil de Praxis (#Ra_Praxis), EN CODE (PRAXIS-IMAGE, 17/11/2026 ;
-// nouveau visage le 20/11/2026).
+// L'image de profil de Praxis (#Ra_Praxis), EN CODE.
 //
-// Directeur, 20/11/2026 : « il faudra modifier son avatar de profil dans l'app
-// des maintenant avec son nouveau visage ». L'image est le portrait du Praxis
-// canonique (tete en volume, toque posee sur le crane, mains, pieds, bouche ;
-// les yeux d'origine, inchanges), rendu depuis son dessin de reference :
-// `.claude/skills/praxis-rewayah/`. Fichier plein format :
-// `assets/brand/praxis/praxis-profil.png` (2000 x 2000), reduit ici a
-// 224 x 224 points. L'image d'origine du directeur (17/11/2026) est gardee :
-// `assets/brand/praxis/praxis-profil-origine-2026-11-17.png`.
-// Rangee en octets parce que `pubspec.yaml` est interdit aux agents : aucun
-// asset a declarer. On ne redessine pas Praxis a la main : toute nouvelle image
-// vient du dessin de reference (competence `praxis-rewayah`).
+// L'image est le portrait du Praxis canonique (tete en volume, toque posee sur
+// le crane, mains, pieds, bouche ; les yeux d'origine, inchanges), rendu depuis
+// son dessin de reference : `.claude/skills/praxis-rewayah/`. Fichier plein
+// format : `assets/brand/praxis/praxis-profil.png` (2000 x 2000), reduit ici a
+// 224 x 224 points. Rangee en octets parce que `pubspec.yaml` est interdit aux
+// agents : aucun asset a declarer. On ne redessine pas Praxis a la main : toute
+// nouvelle image vient du dessin de reference (competence `praxis-rewayah`).
 //
 // **Seul point d'affichage** : [ImagePraxis]. `AvatarParticipant` l'emploie
 // pour le compte officiel dont le code serveur est `praxis`, jamais pour un

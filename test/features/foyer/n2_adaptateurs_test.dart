@@ -1,7 +1,7 @@
-// N2 (03/11/2026) : la lecture des reponses du serveur pour le second adulte
-// du foyer. `mon_invitation_en_cours` / `repondre_invitation_conjoint`
-// (0053), `etat_reprise_foyer` (0098) et `mon_role_foyer` (20261106700000).
-// Formes rendues par les fonctions, telles qu'ecrites dans les migrations.
+// La lecture des reponses du serveur pour le second adulte du foyer.
+// `mon_invitation_en_cours` / `repondre_invitation_conjoint` (0053),
+// `etat_reprise_foyer` (0098) et `mon_role_foyer` (20261106700000). Formes
+// rendues par les fonctions, telles qu'ecrites dans les migrations.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart';

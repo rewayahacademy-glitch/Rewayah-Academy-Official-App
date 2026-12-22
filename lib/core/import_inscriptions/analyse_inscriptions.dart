@@ -1,4 +1,4 @@
-/// IMM-ACCUEIL-FRONT : l'apercu ligne par ligne d'un import d'inscriptions.
+/// L'apercu ligne par ligne d'un import d'inscriptions.
 ///
 /// Cette analyse **precede** l'essai a blanc du serveur et ne le remplace pas :
 /// elle lit la meme disposition (formulaires Google : une ligne par envoi,

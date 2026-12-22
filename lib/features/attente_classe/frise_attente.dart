@@ -1,12 +1,12 @@
-/// SUIVI-ATTENTE (S1, S7) : la frise verticale a cinq etapes.
+/// La frise verticale a cinq etapes.
 ///
 /// Etape en cours mise en avant (une seule carte, en lavis d'accent) ; etapes
 /// franchies cochees avec leur date ; etapes a venir estompees. Au
 /// franchissement d'une etape, son marqueur change par un fondu court (jeton
 /// `AppMouvement.apparition`, courbe `entree`, supprime si l'appareil demande
 /// de reduire les animations). **Aucune barre qui avance seule, aucun
-/// pourcentage, aucune animation qui fait croire a un progres** : un
-/// marqueur ne change que lorsque le serveur a change l'etat de l'etape.
+/// pourcentage, aucune animation qui fait croire a un progres** : un marqueur
+/// ne change que lorsque le serveur a change l'etat de l'etape.
 ///
 /// Pas de confettis, de points, de badges ni de classement. Un etat n'est
 /// jamais signale par la couleur seule : icone et mot d'etat l'accompagnent.
@@ -218,8 +218,8 @@ class _LigneEtape extends StatelessWidget {
 
 /// Une ligne de frise : le marqueur d'etat (icone et mot, jamais la couleur
 /// seule), le filet qui relie a l'etape suivante, et le contenu. Partagee par
-/// la frise de la classe et par celle de l'inscription (PARCOURS-BOUT-EN-BOUT) :
-/// une seule forme de ligne dans l'application.
+/// la frise de la classe et par celle de l'inscription : une seule forme de
+/// ligne dans l'application.
 class LigneFrise extends StatelessWidget {
   /// Cree la ligne.
   const LigneFrise({

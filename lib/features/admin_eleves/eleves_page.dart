@@ -1,25 +1,23 @@
-// La page Eleves de la direction (GESTION-ELEVES, V1-E-ELEVES-FAMILLES,
-// maquette B : une liste pleine page).
+// La page Eleves de la direction.
 //
-// LOT 3 (13/12/2026, PLAN-MAITRE §2) : une liste par situation (a placer,
-// demandes, bloques, en classe, en pause, partis), chacune avec son nombre ;
-// la ligne montre la situation, la phrase d'etat du serveur et la ligne
-// d'identite (age, langue en toutes lettres, pays) ; toucher une ligne ouvre
-// le volet d'apercu (`volet_eleve.dart`), qui mene au dossier. La recherche
-// porte sur le nom, le matricule, l'e-mail et le telephone (serveur).
+// Une liste par situation (a placer, demandes, bloques, en classe, en pause,
+// partis), chacune avec son nombre ; la ligne montre la situation, la phrase
+// d'etat du serveur et la ligne d'identite (age, langue en toutes lettres,
+// pays) ; toucher une ligne ouvre le volet d'apercu (`volet_eleve.dart`), qui
+// mene au dossier. La recherche porte sur le nom, le matricule, l'e-mail et le
+// telephone (serveur).
 //
 // Ce que l'ecran fait : les vues par phase (le serveur calcule la phase et les
 // signaux, l'ecran ne devine rien), les filtres en menus sur la ligne du titre
 // (classe, paiement, famille), la marque de famille sur chaque ligne, le
 // regroupement « par famille » repliable, la recherche faite par le serveur et
-// la suite par curseur. Les cinq etats : chargement (squelette), contenu,
-// vide, erreur (avec « Reessayer »), hors ligne (bandeau de la page).
+// la suite par curseur. Les cinq etats : chargement (squelette), contenu, vide,
+// erreur (avec « Reessayer »), hors ligne (bandeau de la page).
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
@@ -87,124 +85,9 @@ import '../listes_imprimees/feuille_liste.dart';
 import '../listes_imprimees/sources_liste.dart';
 import 'libelles_eleves.dart';
 import 'noms_a_verifier_ui.dart';
+import 'requete_eleves.dart';
 import 'suppression_compte.dart';
 import 'volet_eleve.dart';
-
-/// Ce que la liste demande au serveur. Deux requetes egales partagent la meme
-/// lecture ; la suite par curseur repart de zero quand elle change.
-@immutable
-class RequeteEleves {
-  /// Cree une requete.
-  const RequeteEleves({
-    required this.vue,
-    this.recherche = '',
-    this.classe,
-    this.foyer,
-    this.signal,
-    this.tri = TriEleves.nom,
-    this.mesDossiers = false,
-    this.fuseauAConfirmer = false,
-    this.responsable,
-  });
-
-  /// « Qui s'en occupe » (LOT 3B, ligne 86) : un membre de l'equipe, ou
-  /// [FiltreEleves.aucunResponsable].
-  final String? responsable;
-
-  /// Seulement les familles que je suis (« Mes dossiers »).
-  final bool mesDossiers;
-
-  /// Seulement les familles dont le fuseau est a confirmer (ligne 73).
-  final bool fuseauAConfirmer;
-
-  /// La vue (la situation).
-  final VueEleves vue;
-
-  /// Le texte cherche ; vide : aucune recherche.
-  final String recherche;
-
-  /// La classe retenue.
-  final String? classe;
-
-  /// La famille retenue.
-  final String? foyer;
-
-  /// Le signal retenu (`paiement_retard`).
-  final String? signal;
-
-  /// Le tri.
-  final TriEleves tri;
-
-  /// Le filtre du port.
-  FiltreEleves get filtre => FiltreEleves(
-    classe: classe,
-    foyer: foyer,
-    signal: signal,
-    mesDossiers: mesDossiers,
-    fuseauAConfirmer: fuseauAConfirmer,
-    responsable: responsable,
-  );
-
-  /// Ce qu'une vue enregistree remet en place (ligne 86) : la situation, le
-  /// tri et les filtres, jamais la recherche.
-  Map<String, Object?> versVue() => <String, Object?>{
-    'vue': vue.valeurSql,
-    'tri': tri.valeurSql,
-    'filtre': filtre.versJson(),
-  };
-
-  /// Vrai si un filtre ou une recherche reduit la liste.
-  bool get reduit =>
-      recherche.isNotEmpty ||
-      classe != null ||
-      foyer != null ||
-      signal != null ||
-      mesDossiers ||
-      fuseauAConfirmer ||
-      responsable != null;
-
-  @override
-  bool operator ==(Object other) =>
-      other is RequeteEleves &&
-      other.vue == vue &&
-      other.recherche == recherche &&
-      other.classe == classe &&
-      other.foyer == foyer &&
-      other.signal == signal &&
-      other.tri == tri &&
-      other.mesDossiers == mesDossiers &&
-      other.fuseauAConfirmer == fuseauAConfirmer &&
-      other.responsable == responsable;
-
-  @override
-  int get hashCode => Object.hash(
-    vue,
-    recherche,
-    classe,
-    foyer,
-    signal,
-    tri,
-    mesDossiers,
-    fuseauAConfirmer,
-    responsable,
-  );
-}
-
-/// La premiere page de la requete. Pas de relance automatique : un echec se
-/// dit, avec « Reessayer ».
-final FutureProviderFamily<PageCurseur<LigneEleve>, RequeteEleves>
-elevesPremierePageProvider = FutureProvider.autoDispose
-    .family<PageCurseur<LigneEleve>, RequeteEleves>(
-      (Ref ref, RequeteEleves r) => ref
-          .watch(portElevesProvider)
-          .lister(
-            r.vue,
-            recherche: r.recherche.isEmpty ? null : r.recherche,
-            filtre: r.filtre,
-            tri: r.tri,
-          ),
-      retry: (int _, Object _) => null,
-    );
 
 /// La page Eleves.
 class ElevesPage extends ConsumerStatefulWidget {
@@ -260,8 +143,7 @@ class ElevesPage extends ConsumerStatefulWidget {
   /// La cle du filtre « Mes dossiers ».
   static const Key cleMesDossiers = ValueKey<String>('eleves-mes-dossiers');
 
-  /// La cle de « Envoyer les horaires » de la selection (LOT 3B, lignes
-  /// 65/72).
+  /// La cle de « Envoyer les horaires » de la selection.
   static const Key cleRelancer = ValueKey<String>('eleves-relancer');
 
   /// La cle du menu « Qui s'en occupe » (ligne 86).
@@ -329,8 +211,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   String? _voletOuvert;
   Route<Object?>? _routeVolet;
 
-  /// La vue « Noms a verifier » (V1-BRANCHER-NOMS) : exactement les lignes de
-  /// `noms_a_verifier` pour les eleves, a la place de la liste.
+  /// La vue « Noms a verifier » : exactement les lignes de `noms_a_verifier`
+  /// pour les eleves, a la place de la liste.
   bool _nomsVue = false;
   late final TextEditingController _saisie = TextEditingController(
     text: widget.rechercheInitiale,
@@ -502,11 +384,11 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     });
   }
 
-  /// Une ligne ouvre son volet d'apercu (CONTRAT-COMPORTEMENT §3) ; le
-  /// volet mene au dossier par « Ouvrir le dossier ».
+  /// Une ligne ouvre son volet d'apercu ; le volet mene au dossier par « Ouvrir
+  /// le dossier ».
   ///
-  /// LOT 3B : le volet ouvert s'ecrit dans l'adresse (`?volet=<id>`) ; le
-  /// retour arriere le ferme, le fermer retire `volet` de l'adresse.
+  /// Le volet ouvert s'ecrit dans l'adresse (`?volet=<id>`) ; le retour arriere
+  /// le ferme, le fermer retire `volet` de l'adresse.
   void _ouvrir(LigneEleve e) => unawaited(_ouvrirVolet(e));
 
   Future<void> _ouvrirVolet(LigneEleve e) async {
@@ -532,9 +414,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     }
   }
 
-  /// Envoie aux familles des eleves choisis les horaires ouverts (LOT 3B,
-  /// lignes 65/72). Un bouton qui porte son verbe ; la verite s'ecrit sur
-  /// chaque ligne (« Horaires envoyes le ... ») ; l'avis en haut le redit.
+  /// Envoie aux familles des eleves choisis les horaires ouverts. Un bouton qui
+  /// porte son verbe ; la verite s'ecrit sur chaque ligne (« Horaires envoyes
+  /// le ... ») ; l'avis en haut le redit.
   Future<void> _relancer(RequeteEleves requete) async {
     if (_relanceEnCours || _choisis.isEmpty) return;
     final List<String> ids = <String>[..._choisis.keys];
@@ -699,7 +581,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       titre: t.ge.eleves.titre,
       teteAvecLaListe: true,
       listeBureau: true,
-      // Les filtres sont sur la ligne du titre (directeur, 28/11/2026).
+      // Les filtres sont sur la ligne du titre.
       actionsEntete: <Widget>[
         if (bureau) ...<Widget>[menus],
       ],
@@ -831,7 +713,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     );
   }
 
-  /// « Qui s'en occupe » (LOT 3B, ligne 86).
+  /// « Qui s'en occupe ».
   Widget _filtreResponsable() => MenuFiltre<String>(
     key: ElevesPage.cleResponsable,
     libelle: t.ge.eleves.filtre.responsable,
@@ -853,7 +735,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     ],
   );
 
-  /// « Mes vues » (LOT 3B, ligne 86).
+  /// « Mes vues ».
   Widget _boutonVues(RequeteEleves requete) => ActionPrincipale(
     key: ElevesPage.cleMesVues,
     libelle: t.ge.eleves.vuesListe.bouton,
@@ -934,7 +816,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
                 : _libelleVue(v),
             libelleLu: v == VueEleves.enPause ? _libelleVue(v) : null,
             compteur: _nombre(v),
-            // Un effectif s'ecrit en entier (verificateur de #951).
+            // Un effectif s'ecrit en entier.
             compteurEntier: true,
           ),
       ],
@@ -967,8 +849,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // LOT 3 : les sept situations ont leur rangee, leurs nombres
-          // visibles (a cote de la recherche, elles se repliaient en menu).
+          // Les sept situations ont leur rangee, leurs nombres visibles (a cote
+          // de la recherche, elles se repliaient en menu).
           vues,
           Ecart.vMd,
           Row(
@@ -1081,15 +963,14 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
             cleSupprimer: ElevesPage.cleSupprimerSelection,
             nombre: _choisis.length,
             surLaPage: surLaPage,
-            // Verificateur de #954 : la page Eleves choisit des eleves.
             titre: surLaPage == _choisis.length
                 ? t.ge.eleves.choisis(n: _choisis.length)
                 : t.ge.eleves.choisisPage(n: _choisis.length, p: '$surLaPage'),
             enCours: _suppressionEnCours,
             onRelacher: () => setState(_choisis.clear),
             onSupprimer: () => unawaited(_supprimerSelection(requete)),
-            // LOT 3B (lignes 65/72) : la relance groupee, seulement quand
-            // tous les eleves choisis sont « A placer ».
+            // La relance groupee, seulement quand tous les eleves choisis sont
+            // « A placer ».
             operationsAvant: <Widget>[
               if (_choisis.length <= ElevesPage.plafondRelance &&
                   _choisis.values.every(
@@ -1164,8 +1045,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         children: <Widget>[commandes, _groupes(lignes, noms), Ecart.vMd, pied],
       );
     }
-    // WHATSAPP-LISTES : l'entree se propose selon la capacite et le reseau,
-    // lus ici, dans le build ; le numero n'est lu qu'au toucher.
+    // L'entree se propose selon la capacite et le reseau, lus ici, dans le
+    // build ; le numero n'est lu qu'au toucher.
     final bool whatsapp = whatsappDansLesListes(ref);
     return DataCollection<LigneEleve>(
       key: ValueKey<String>('eleves-table-${requete.hashCode}'),
@@ -1196,10 +1077,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         }),
         libelleLigne: (LigneEleve e) => nomComplet(e.prenom, e.nom),
       ),
-      // « Supprimer ce compte » : le geste de l'ancienne page Comptes, avec
-      // sa confirmation et sa double verification. WHATSAPP-LISTES : « Ecrire
-      // sur WhatsApp » avant lui (les destructives en dernier), la meme
-      // entree dans la liste filtree « Paiement en retard ».
+      // « Supprimer ce compte » : le geste de l'ancienne page Comptes, avec sa
+      // confirmation et sa double verification. « Ecrire sur WhatsApp » avant
+      // lui (les destructives en dernier), la meme entree dans la liste filtree
+      // « Paiement en retard ».
       actionsLigne: (BuildContext _, LigneEleve e) => MenuActions(
         points: true,
         objet: nomComplet(e.prenom, e.nom),
@@ -1410,8 +1291,8 @@ class _GrilleFamilles extends StatelessWidget {
 
 /// La situation d'une ligne (tableau et liste du telephone), la classe (carte
 /// d'une famille), les signaux (deux au plus, puis « +n »), puis la phrase
-/// d'etat du serveur (LOT 3, ligne 16), qui dit la phase : elle n'est plus
-/// une pastille. Un signal qui reprend le mot de la phase n'est pas redit.
+/// d'etat du serveur, qui dit la phase : elle n'est plus une pastille. Un
+/// signal qui reprend le mot de la phase n'est pas redit.
 class _EtatLigne extends StatelessWidget {
   const _EtatLigne({
     required this.eleve,
@@ -1465,8 +1346,8 @@ class _EtatLigne extends StatelessWidget {
       ],
     );
     // La phrase d'etat du serveur, la meme que dans le volet et le dossier
-    // (ligne 16) ; la classe, ecrite dans sa colonne, n'y est pas repetee.
-    // Tue quand elle ne redirait que la pastille (verificateur de #951).
+    // (ligne 16) ; la classe, ecrite dans sa colonne, n'y est pas repetee. Tue
+    // quand elle ne redirait que la pastille.
     final String? phrase = classeColonne && DataCollection.enTableau(context)
         ? phraseEtatLigne(eleve)
         : phraseSousPastille(
@@ -1484,7 +1365,7 @@ class _EtatLigne extends StatelessWidget {
           Ecart.vXs,
           Text(phrase, style: Theme.of(context).textTheme.bodySmall),
         ],
-        // LOT 3B (lignes 65/72) : la relance, ecrite sur la ligne.
+        // La relance, ecrite sur la ligne.
         if (eleve.relanceLe case final DateTime d
             when situation == SituationEleve.aPlacer) ...<Widget>[
           Ecart.vXs,
@@ -1603,10 +1484,10 @@ class _LigneEleveCarte extends StatelessWidget {
   }
 }
 
-/// « Mes vues » (LOT 3B, ligne 86) : les vues enregistrees de la personne,
-/// chacune ouvre la liste telle qu'elle a ete gardee (situation, tri,
-/// filtres ; jamais la recherche) ; « Enregistrer cette vue » garde la liste
-/// courante sous un nom. La feuille rend la vue choisie, ou rien.
+/// « Mes vues » : les vues enregistrees de la personne, chacune ouvre la liste
+/// telle qu'elle a ete gardee (situation, tri, filtres ; jamais la recherche) ;
+/// « Enregistrer cette vue » garde la liste courante sous un nom. La feuille
+/// rend la vue choisie, ou rien.
 class FeuilleVuesEleves extends ConsumerStatefulWidget {
   /// Cree la feuille ; [requete] est la liste courante (`versVue`).
   const FeuilleVuesEleves({required this.requete, super.key});
@@ -1636,9 +1517,8 @@ class _FeuilleVuesElevesState extends ConsumerState<FeuilleVuesEleves> {
   String? _erreurNom;
   bool _enCours = false;
 
-  /// H11-TER : la vue dont le retrait attend le serveur. Retirer est un
-  /// retrait (DECISION-FLUIDITE §1, sensible) : on attend, l'attente se voit
-  /// sur la ligne, un second appui ne part pas.
+  /// La vue dont le retrait attend le serveur. Retirer est un retrait : on
+  /// attend, l'attente se voit sur la ligne, un second appui ne part pas.
   String? _retrait;
 
   Future<List<VueEnregistree>> _lire() =>

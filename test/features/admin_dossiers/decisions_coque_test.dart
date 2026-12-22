@@ -174,7 +174,7 @@ Finder get _champMotif => find
     )
     .first;
 
-/// FORM-L1 : le motif libre s'ecrit apres « Autre », derniere puce.
+/// Le motif libre s'ecrit apres « Autre », derniere puce.
 Future<void> _ouvrirAutre(WidgetTester tester) async {
   if (find.byKey(SelecteurMotif.cleAutre).evaluate().isEmpty) return;
   if (find.text(t.dossiers.refus.champ).evaluate().isNotEmpty) return;
@@ -304,8 +304,8 @@ void main() {
     await tester.enterText(_champMotif, 'Photo floue.');
     await _stabiliser(tester);
 
-    // FORM-L1 : les puces de motifs allongent la feuille ; le glissement
-    // doit depasser la moitie de sa hauteur pour demander la fermeture.
+    // Les puces de motifs allongent la feuille ; le glissement doit depasser la
+    // moitie de sa hauteur pour demander la fermeture.
     await tester.drag(
       find.text(t.dossiers.refus.titre).last,
       const Offset(0, 700),
@@ -438,8 +438,8 @@ void main() {
     await _stabiliser(tester);
     expect(find.text(t.dossiers.refus.corps), findsNothing);
     expect(find.text(t.dossiers.refus.inconnu), findsOneWidget);
-    // HL-A-5 : resultat inconnu, l'emplacement dit l'etat ; aucun bouton
-    // grise au-dessus.
+    // Resultat inconnu, l'emplacement dit l'etat ; aucun bouton grise
+    // au-dessus.
     for (final String l in <String>[t.dossiers.refuser, t.dossiers.approuver]) {
       expect(find.text(l), findsNothing, reason: l);
     }

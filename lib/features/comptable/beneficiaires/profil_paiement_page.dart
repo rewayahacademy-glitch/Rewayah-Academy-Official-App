@@ -145,10 +145,7 @@ class _ProfilPaiementPageEtat extends ConsumerState<ProfilPaiementPage> {
     }
   }
 
-  /// « Relancer » (CPT-BR-11) : le fil metier « Profil de paiement » du
-  /// beneficiaire, lu ou cree par le serveur, s'ouvre avec le message modele
-  /// §27.3 prerempli (brouillon du fil : rien ne part sans « Envoyer »). Un
-  /// brouillon deja en cours n'est jamais ecrase. Fil refuse, source absente
+  /// Un brouillon deja en cours n'est jamais ecrase. Fil refuse, source absente
   /// ou en echec : la phrase le dit, sous le bouton, et rien ne s'ouvre.
   Future<void> _relancer(String nom) async {
     if (_enCours) return;
@@ -194,9 +191,9 @@ class _ProfilPaiementPageEtat extends ConsumerState<ProfilPaiementPage> {
     }
   }
 
-  /// « Voir le fil » (W07, §35) : ouvre le fil « Profil de paiement » tel
-  /// qu'il est, sans message prerempli ni brouillon touche. Fil absent ou
-  /// lecture en echec : la phrase le dit, rien ne s'ouvre.
+  /// « Voir le fil » : ouvre le fil « Profil de paiement » tel qu'il est, sans
+  /// message prerempli ni brouillon touche. Fil absent ou lecture en echec : la
+  /// phrase le dit, rien ne s'ouvre.
   Future<void> _voirFil(String nom) async {
     if (_enCours) return;
     final PortMessagesMetier port = ref.read(portMessagesMetierProvider);
@@ -395,7 +392,7 @@ class _Actions extends StatelessWidget {
     );
     final String nom = profil.identite.nom;
     final PermissionsFinance permissions = profil.permissions;
-    // Un externe sans compte n'a pas de fil Messages (DR-16, CPT-BR-11).
+    // Un externe sans compte n'a pas de fil Messages.
     final bool externe = profil.etat == EtatProfilPaiement.invitationEnvoyee;
     final bool relancer =
         !externe && permissions.permet(ActionFinance.relancer);
@@ -403,7 +400,7 @@ class _Actions extends StatelessWidget {
         !externe && permissions.permet(ActionFinance.demanderMiseAJour);
     final bool suspendu = profil.etat == EtatProfilPaiement.suspendu;
     // La capacite de suspendre porte aussi la reprise : le contrat n'a pas
-    // d'action « reprendre » distincte (CPT-BR-06, `ActionFinance`).
+    // d'action « reprendre » distincte.
     final bool suspendre =
         !externe && permissions.permet(ActionFinance.suspendre);
     final String? message = retour;
@@ -451,7 +448,7 @@ class _Actions extends StatelessWidget {
                     libelle: p.suspendre(nom: nom),
                     onPress: onSuspendre,
                   ),
-          // W07 : le fil se lit sans relancer (aucun message prerempli).
+          // Le fil se lit sans relancer (aucun message prerempli).
           if (relancer)
             LienFleche(
               key: ProfilPaiementPage.voirFilKey,
@@ -576,8 +573,7 @@ class _LignePaiement extends StatelessWidget {
   }
 }
 
-/// Le journal du profil (§48), lu a part : son absence ne cache pas le
-/// profil.
+/// Le journal du profil, lu a part : son absence ne cache pas le profil.
 class _Journal extends ConsumerWidget {
   const _Journal({required this.beneficiaireId});
 

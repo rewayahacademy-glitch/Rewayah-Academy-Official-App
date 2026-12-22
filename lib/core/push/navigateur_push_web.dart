@@ -12,7 +12,7 @@ extension type _PontPush._(JSObject _) implements JSObject {
   external JSPromise<JSString> adresse();
   external JSPromise<JSString> activer(JSString cle, JSBoolean renouveler);
   external JSPromise<JSString> desactiver();
-  external JSPromise<JSString> besoinGeste();
+
   external JSString appareil();
 }
 
@@ -26,8 +26,8 @@ extension type _PontInstallation._(JSObject _) implements JSObject {
   external JSString mobile();
 }
 
-/// H14-B : l'installation de l'application web, par `web/push_client.js`.
-/// Sans ce fichier, rien n'est propose.
+/// L'installation de l'application web, par `web/push_client.js`. Sans ce
+/// fichier, rien n'est propose.
 class InstallationSysteme implements InstallationApplication {
   /// Cree l'installation.
   const InstallationSysteme();
@@ -124,13 +124,6 @@ class NavigateurPushSysteme implements NavigateurPush {
     if (p == null) return null;
     final String a = (await p.desactiver().toDart).toDart;
     return a.isEmpty ? null : a;
-  }
-
-  @override
-  Future<bool> besoinGeste() async {
-    final _PontPush? p = _pont;
-    if (p == null) return true;
-    return (await p.besoinGeste().toDart).toDart == 'oui';
   }
 
   @override

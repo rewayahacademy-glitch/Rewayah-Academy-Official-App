@@ -243,9 +243,9 @@ void main() {
 
   group('L invisibilite du controleur, telle qu ADR-011 la definit', () {
     test('il ne figure pas dans sa propre liste de participants', () {
-      // **Le test visuel de la fonction** (fiche produit `CTR-02`) : il doit
-      // lire exactement ce que lit l'enseignant, deux personnes, sans s y
-      // trouver. Sans ce retrait, son ecran en afficherait trois.
+      // **Le test visuel de la fonction** : il doit lire exactement ce que lit
+      // l'enseignant, deux personnes, sans s y trouver. Sans ce retrait, son
+      // ecran en afficherait trois.
       final VueSalle vue = _vue(
         acces: _acces('masked_controller'),
         participants: <ParticipantSalle>[
@@ -280,13 +280,12 @@ void main() {
 
     test('l eleve et l observateur ne voient pas la liste', () {
       // **Le droit n'a pas change, le motif si.** L'ancien -- « une seance est
-      // plafonnee a deux participants (ADR-004) » -- est invalide depuis le
-      // pivot groupes du 19 septembre 2026. CAMARADES (directeur, 12/11/2026,
-      // journal D-040) : l'eleve voit ses camarades dans la grille, par leur
-      // photo et leur prenom ; il n'a pas pour autant la LISTE des
-      // participants (ni panneau ni feuille des eleves, Q2 du 26/10) : elle
-      // reste l'outil de qui conduit. Ce test verrouille cette liste, pas les
-      // prenoms de la grille (voir test/features/salle/camarades_salle_test).
+      // plafonnee a deux participants » -- est invalide depuis le pivot groupes
+      // du 19 septembre 2026. CAMARADES : l'eleve voit ses camarades dans la
+      // grille, par leur photo et leur prenom ; il n'a pas pour autant la LISTE
+      // des participants : elle reste l'outil de qui conduit. Ce test
+      // verrouille cette liste, pas les prenoms de la grille (voir
+      // test/features/salle/camarades_salle_test).
       expect(_vue(acces: _acces('student')).voitLesParticipants, isFalse);
       expect(
         _vue(acces: _acces('guardian_observer')).voitLesParticipants,

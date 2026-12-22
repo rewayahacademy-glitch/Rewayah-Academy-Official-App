@@ -1,8 +1,8 @@
-// L'identifiant de MA candidature, pour ouvrir son fil (MESSAGES-CANDIDAT,
-// CAND-Q06). Le client ne le lit nulle part ailleurs : `etat_dossier()` ne le
-// rend pas. Le serveur (`com_ma_candidature`) ne rend que la candidature de la
-// personne connectee ; un identifiant n'est jamais une autorisation, le fil se
-// confronte aux paires recalculees par le serveur.
+// L'identifiant de MA candidature, pour ouvrir son fil. Le client ne le lit
+// nulle part ailleurs : `etat_dossier()` ne le rend pas. Le serveur
+// (`com_ma_candidature`) ne rend que la candidature de la personne connectee ;
+// un identifiant n'est jamais une autorisation, le fil se confronte aux paires
+// recalculees par le serveur.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

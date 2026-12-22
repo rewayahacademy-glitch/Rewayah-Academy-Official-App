@@ -1,12 +1,11 @@
-// Captures avant / apres de la pastille d'etat de seance (ON-AIR-1,
-// ANNUL-VIS-1) a 320 px et a 1440 px, clair et sombre.
+// Captures avant / apres de la pastille d'etat de seance a 320 px et a 1440 px,
+// clair et sombre.
 //
 // « Avant » rend ce que les ecrans posaient a la main : une `StatusPill` avec
-// le mot et un disque de statut, et la carte annulee sur `washAlert`.
-// « Apres » rend le composant partage, au milieu d'un battement.
+// le mot et un disque de statut, et la carte annulee sur `washAlert`. « Apres »
+// rend le composant partage, au milieu d'un battement.
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Mode
-// d'emploi : `test/capture/LISEZ-MOI.md`.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

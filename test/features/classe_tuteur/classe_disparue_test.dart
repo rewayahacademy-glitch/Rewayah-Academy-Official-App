@@ -1,7 +1,7 @@
-// Fiche « Fraicheur et notifications » (27/10/2026), ligne 7 : la classe est
-// supprimee pendant que son ecran est ouvert. Le serveur le signale (veille
-// de fraicheur), la relecture ne la trouve plus, la personne lit « Cette
-// classe n'existe plus. » et revient a son accueil.
+// Fiche « Fraicheur et notifications », ligne 7 : la classe est supprimee
+// pendant que son ecran est ouvert. Le serveur le signale (veille de
+// fraicheur), la relecture ne la trouve plus, la personne lit « Cette classe
+// n'existe plus. » et revient a son accueil.
 //
 // Sur le VRAI routeur du tuteur, avec le faux canal de veille et le faux port
 // des classes de `support_classe.dart`.
@@ -76,8 +76,8 @@ void main() {
                     Brightness.light,
                   ),
                   routerConfig: routeur,
-                  // PE-D8 (19/11/2026) : comme `RewayahApp`, l'avis flotte
-                  // par-dessus l'ecran, dans la couche de la racine.
+                  // PE-D8 : comme `RewayahApp`, l'avis flotte par-dessus
+                  // l'ecran, dans la couche de la racine.
                   builder: (BuildContext _, Widget? enfant) => Overlay.wrap(
                     child: CoucheAvis(
                       avis: const <Widget>[BandeauAvisEphemere()],

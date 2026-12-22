@@ -1,8 +1,6 @@
-// Reserve de la verification AR-CORR-2 : chaque pluriel slang du francais
-// porte ses DEUX formes, `one` et `other`. Une seule forme compile, mais
-// slang rend alors la cle brute ou la mauvaise forme pour l'autre nombre
-// (« 1 élèves », ou rien pour 1). La garde lit tout `assets/i18n/fr.i18n.json`
-// et nomme chaque pluriel incomplet.
+// Une seule forme compile, mais slang rend alors la cle brute ou la mauvaise
+// forme pour l'autre nombre (« 1 élèves », ou rien pour 1). La garde lit tout
+// `assets/i18n/fr.i18n.json` et nomme chaque pluriel incomplet.
 
 import 'dart:convert';
 import 'dart:io';

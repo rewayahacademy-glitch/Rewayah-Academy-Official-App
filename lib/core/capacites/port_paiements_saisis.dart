@@ -1,14 +1,12 @@
-// Les paiements recus hors application, saisis par la direction (passation
-// du 17/10/2026, point 3 ; FAC-C-01, migration 20261017172000 ; FI-BR-14).
-// Saisis par la comptabilite, ils attendent la validation de la direction
-// (FAC-D-01, migration 20261018090000) : l'issue rendue le dit.
+// Les paiements recus hors application, saisis par la direction. Saisis par la
+// comptabilite, ils attendent la validation de la direction : l'issue rendue le
+// dit.
 //
 // La source rend la liste des eleves avec leur reste a payer, arrete par le
-// serveur ; l'ecran n'additionne rien (FI6). Enregistrer un paiement le
-// credite a l'eleve, emet sa facture du mois et la finance si le paiement la
-// couvre : l'ecran affiche l'etat financier RENDU, jamais un etat deduit.
-// Une cle d'idempotence, tiree une fois par saisie, rend un second envoi
-// sans effet.
+// serveur ; l'ecran n'additionne rien (FI6). Enregistrer un paiement le credite
+// a l'eleve, emet sa facture du mois et la finance si le paiement la couvre :
+// l'ecran affiche l'etat financier RENDU, jamais un etat deduit. Une cle
+// d'idempotence, tiree une fois par saisie, rend un second envoi sans effet.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,14 +36,14 @@ class ElevePourPaiement {
   /// Le nom de famille, s'il est connu.
   final String? nom;
 
-  /// Le matricule (`RA-26-4817`), s'il est connu.
+  /// Le matricule, s'il est connu.
   final String? matricule;
 
   /// Ce qui reste a payer, arrete par le serveur (zero : a jour).
   final Montant resteAPayer;
 }
 
-/// Ce que la source a fait d'une saisie (FAC-D-01).
+/// Ce que la source a fait d'une saisie.
 enum IssuePaiement {
   /// Credite a l'eleve : la direction a saisi, ou a valide la saisie.
   enregistre,
@@ -86,7 +84,7 @@ class PaiementEnregistre {
   final FinancesProfil? finance;
 }
 
-/// Les factures d'un mois, emises par la source (FAC-B-01).
+/// Les factures d'un mois, emises par la source.
 @immutable
 class FacturesEmises {
   /// Cree le resultat.

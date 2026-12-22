@@ -7,7 +7,7 @@ import '../marque/trace_svg.dart';
 import '../theme/app_palette.dart';
 import 'pressable.dart';
 
-/// La variante du logo Rewayah Academy (`assets/brand/logo/README.md`).
+/// La variante du logo Rewayah Academy.
 enum VarianteLogo {
   /// Logo principal : en-tete de la barre laterale large.
   horizontal,

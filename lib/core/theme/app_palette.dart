@@ -3,26 +3,22 @@ import 'package:flutter/material.dart';
 import 'accent_profil.dart';
 import 'app_color_pair.dart';
 
-/// Semantic pairs from REFONTE_CONTEXT section 6. Existing names remain stable.
-/// surfaceRaised is the historical card surface; surfaceOverlay is the raised
-/// dialog/menu surface. The Quran pair is deliberately unchanged.
+/// Existing names remain stable. surfaceRaised is the historical card surface;
+/// surfaceOverlay is the raised dialog/menu surface. The Quran pair is
+/// deliberately unchanged.
 ///
-/// Ajustements du 24/09/2026 (chantier Tuteur V1, decisions du coordinateur
-/// section 3.1, mesures du manifeste visuel section 3.1) :
 ///
 /// - clair : encre principale plus noire et plus bleue (`#110E20`), `inkFaint`
-///   remonte au-dessus de 4,5:1 partout (`#6A687E`, il etait a 3,55 sur
-///   `surfaceSunken`), accent plus sature (`#6538E4`), fond d'avertissement
-///   moins jaune (`#FEF5E4`), alerte en texte plus vive (`#C21D3D`) ;
+/// remonte au-dessus de 4,5:1 partout (`#6A687E`, il etait a 3,55 sur
+/// `surfaceSunken`), accent plus sature (`#6538E4`), fond d'avertissement moins
+/// jaune (`#FEF5E4`), alerte en texte plus vive (`#C21D3D`) ;
 /// - sombre : le quasi-noir chaud devient une **ardoise bleu-violet**, seule
-///   teinte sur laquelle toutes les maquettes sombres s'accordent (fond
-///   `#1A1A25`, carte `#22222E`, superposition `#2B2B39`, zone imbriquee
-///   `#262534`, filet `#32323F`), encres secondaires froides, accent plein
-///   `#BA98FB`, alerte en texte `#F4777D` ;
-///   (fond, carte et superposition sombres remplaces le 17/10/2026 par
-///   LT-THEME : les valeurs de [AppPalette.sombre] font foi) ;
+/// teinte sur laquelle toutes les maquettes sombres s'accordent (fond
+/// `#1A1A25`, carte `#22222E`, superposition `#2B2B39`, zone imbriquee
+/// `#262534`, filet `#32323F`), encres secondaires froides, accent plein
+/// `#BA98FB`, alerte en texte `#F4777D` ; ;
 /// - ajouts : [surfaceMiseEnAvant] (carte de seance mise en avant),
-///   [surfaceActionDouce] (CTA dominant) et [pointsStatut].
+/// [surfaceActionDouce] (CTA dominant) et [pointsStatut].
 ///
 /// Chaque paire et chaque encre est mesuree par test (`test/theme/`) : texte
 /// 4,5:1, composants et indicateurs 3:1, dans les deux themes.
@@ -70,9 +66,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// de la marque : [pointObligatoire] reprend alors [surfaceAlert].
   final AppIndicatorColor? pointObligatoireMarque;
 
-  /// La couleur de la marque des champs obligatoires (directeur, 08/11/2026,
-  /// `docs/current/DECISION-CHAMPS-OBLIGATOIRES-2026-11-08.md`) : la couleur
-  /// d'alerte de la palette, sauf sur la marque ([pointObligatoireMarque]).
+  /// La couleur de la marque des champs obligatoires : la couleur d'alerte de
+  /// la palette, sauf sur la marque ([pointObligatoireMarque]).
   AppIndicatorColor get pointObligatoire =>
       pointObligatoireMarque ?? AppIndicatorColor(surfaceAlert.background);
 
@@ -275,10 +270,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final AppColorPair surfaceSunken;
   final AppColorPair surfaceOverlay;
 
-  /// SALLE-BIBLIOTHEQUE (directeur, 12/12/2026) : le fond de la salle, un ton
-  /// sous les panneaux (`surfaceCanvas`) pour que la page du document, la plus
-  /// claire de l'ecran (`surfaceRaised`), ressorte. Clair seulement : en
-  /// sombre il reste le fond actuel (`surfaceCanvas`).
+  /// Le fond de la salle, un ton sous les panneaux (`surfaceCanvas`) pour que
+  /// la page du document, la plus claire de l'ecran (`surfaceRaised`),
+  /// ressorte. Clair seulement : en sombre il reste le fond actuel
+  /// (`surfaceCanvas`).
   final AppColorPair surfaceFondSalle;
 
   /// La carte mise en avant : la seance de l'Accueil desktop, posee un cran
@@ -335,12 +330,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// [teinteCouverture].
   final List<AppColorPair> teintesIdentite;
 
-  /// Les accents de profil (decision du directeur du 04/10/2026, K-62), un
-  /// par valeur d'[AccentProfil], dans son ordre. **Seule exception de
-  /// couleur approuvee** apres le gel du theme (K-37) : jamais reutilises pour
-  /// une classe, un statut ou une alerte, distincts des teintes d'identite des
-  /// classes. Fond : le bandeau derriere l'avatar ; texte : l'encre lisible
-  /// posee dessus (4,5:1). Figes par `test/theme/accents_profil_test.dart`.
+  /// Les accents de profil, un par valeur d'[AccentProfil], dans son ordre.
+  /// **Seule exception de couleur approuvee** apres le gel du theme (K-37) :
+  /// jamais reutilises pour une classe, un statut ou une alerte, distincts des
+  /// teintes d'identite des classes. Fond : le bandeau derriere l'avatar ;
+  /// texte : l'encre lisible posee dessus (4,5:1). Figes par
+  /// `test/theme/accents_profil_test.dart`.
   final List<AppColorPair> accentsProfil;
 
   /// L'accent [accent] dans ce theme.
@@ -358,30 +353,28 @@ class AppPalette extends ThemeExtension<AppPalette> {
   bool get estSombre => surfaceCanvas.background.computeLuminance() < 0.5;
 
   /// Le fin liseré clair autour d'une photo ronde : le cercle Compte de la
-  /// barre et les profils du selecteur de l'Accueil (decision du directeur du
-  /// 09/11/2026, « un fin liseré blanc »). Blanc en clair ; en sombre, le
-  /// blanc casse de l'encre forte, jamais la couleur de la carte (arbitrage
-  /// du garde-cap du 10/11/2026).
+  /// barre et les profils du selecteur de l'Accueil. Blanc en clair ; en
+  /// sombre, le blanc casse de l'encre forte, jamais la couleur de la carte.
   BorderSide lisereClair({required double epaisseur}) => estSombre
       ? inkStrong.asBorderSide(width: epaisseur)
       : BorderSide(color: surfaceRaised.background, width: epaisseur);
 
-  /// LIQUIDE-MATIERE (directeur, 11/11/2026) : la matiere de la barre
-  /// flottante (la pilule et le cercle Compte), sans contour.
+  /// La matiere de la barre flottante (la pilule et le cercle Compte), sans
+  /// contour.
   ///
-  /// COHERENCE-VISUELLE (directeur, 11/12/2026) : plus d'ombre (« primitive,
-  /// années 1990 ») ; la barre se detache de la page par sa teinte, une
-  /// couleur « legerement » differente du fond : le lavande doux de la
-  /// palette ([surfaceActionDouce]). Avant : la carte blanche, 1,14:1 contre
-  /// le fond clair, indiscernable. Mesures : 1,32:1 contre la page en clair,
-  /// 7,7:1 en sombre ; son encre 12,6:1 (clair) et 7,3:1 (sombre).
+  /// Plus d'ombre (« primitive, années 1990 ») ; la barre se detache de la page
+  /// par sa teinte, une couleur « legerement » differente du fond : le lavande
+  /// doux de la palette ([surfaceActionDouce]). Avant : la carte blanche,
+  /// 1,14:1 contre le fond clair, indiscernable. Mesures : 1,32:1 contre la
+  /// page en clair, 7,7:1 en sombre ; son encre 12,6:1 (clair) et 7,3:1
+  /// (sombre).
   AppColorPair get surfaceMatiere => surfaceActionDouce;
 
-  /// COHERENCE-VISUELLE : la pastille de l'onglet ouvert de la barre
-  /// flottante, posee sur [surfaceMatiere]. En clair, le lavis d'accent ne se
-  /// distinguait plus du lavande de la barre (1,25:1) : la pastille prend le
-  /// blanc de la carte (1,5:1 contre la barre), avec l'encre du lavis
-  /// (10,7:1). En sombre, le lavis d'accent (6,0:1 contre la barre).
+  /// La pastille de l'onglet ouvert de la barre flottante, posee sur
+  /// [surfaceMatiere]. En clair, le lavis d'accent ne se distinguait plus du
+  /// lavande de la barre (1,25:1) : la pastille prend le blanc de la carte
+  /// (1,5:1 contre la barre), avec l'encre du lavis (10,7:1). En sombre, le
+  /// lavis d'accent (6,0:1 contre la barre).
   AppColorPair get selectionBarre => estSombre
       ? washAccent
       : AppColorPair(
@@ -389,24 +382,23 @@ class AppPalette extends ThemeExtension<AppPalette> {
           onBackground: washAccent.onBackground,
         );
 
-  /// Le filet de contour d'une carte. A-12 (directeur, 17/10/2026) : la carte
-  /// se lisait a 1,07 (clair) et 1,10 (sombre) contre le fond ; le filet passe
-  /// de 0,08 a 0,14 (clair) et 0,12 (sombre) d'opacite, la carte reste blanche
-  /// et le fond reste proche du blanc (luminance relative 0,86).
+  /// Le filet de contour d'une carte. A-12 : la carte se lisait a 1,07 (clair)
+  /// et 1,10 (sombre) contre le fond ; le filet passe de 0,08 a 0,14 (clair) et
+  /// 0,12 (sombre) d'opacite, la carte reste blanche et le fond reste proche du
+  /// blanc (luminance relative 0,86).
   AppInkColor get contourCarte => AppInkColor(
     (estSombre ? const Color(0xFFFFFFFF) : const Color(0xFF211E28)).withValues(
       alpha: estSombre ? 0.12 : 0.14,
     ),
   );
 
-  /// BULLES-MESSAGERIE (directeur, 16/11/2026) : la bulle d'un message de
-  /// soi, un violet de marque assez profond pour que le texte clair n'y
-  /// « reflete » pas (effet de halo d'un blanc pur sur un violet vif), le
-  /// texte etant un blanc legerement casse, jamais `#FFFFFF`. Mesures
-  /// (`test/core/widgets/fil_discussion_bulles_test.dart`) : clair
-  /// `#5A35B0` / `#F1ECFA`, 7,05:1 ; sombre, desature, `#6A5AA6` /
-  /// `#F4F0FA`, 5,15:1. Le meme fond ne remplace pas [surfacePrimary], reserve
-  /// aux actions.
+  /// La bulle d'un message de soi, un violet de marque assez profond pour que
+  /// le texte clair n'y « reflete » pas (effet de halo d'un blanc pur sur un
+  /// violet vif), le texte etant un blanc legerement casse, jamais `#FFFFFF`.
+  /// Mesures (`test/core/widgets/fil_discussion_bulles_test.dart`) : clair
+  /// `#5A35B0` / `#F1ECFA`, 7,05:1 ; sombre, desature, `#6A5AA6` / `#F4F0FA`,
+  /// 5,15:1. Le meme fond ne remplace pas [surfacePrimary], reserve aux
+  /// actions.
   AppColorPair get surfaceBulleSoi => estSombre
       ? const AppColorPair(
           background: Color(0xFF6A5AA6),
@@ -417,13 +409,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
           onBackground: Color(0xFFF1ECFA),
         );
 
-  /// VT-F : la couleur de la lueur douce de la carte conseillee (l'accent de
-  /// marque), pour [AppElevation.lueurConseillee].
-  AppShadowColor get lueurAccent => AppShadowColor(surfacePrimary.background);
-
-  /// VT-F (maquette de la vitrine, 29/11/2026) : la teinte d'une carte dit le
-  /// moment de la journee chez la famille. Un fond, son encre et la pastille
-  /// des jours, dans les deux themes.
+  /// VT-F : la teinte d'une carte dit le moment de la journee chez la famille.
+  /// Un fond, son encre et la pastille des jours, dans les deux themes.
   AppMoment moment(MomentDuJour m) => estSombre
       ? switch (m) {
           MomentDuJour.matin => const AppMoment(
@@ -470,13 +457,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
           ),
         };
 
-  /// Le fond d'un fil de conversation : **le fond de la page** (`surfaceCanvas` :
-  /// clair `#F1EFF4`, sombre `#16161E`), comme avant BULLES-MESSAGERIE.
-  /// Decision du directeur du 16/11/2026 (« je prefere la couleur d'avant »),
-  /// qui remplace le fond plus sombre de BULLES-MESSAGERIE (`#E9E5F0` /
-  /// `#1B1B24`). Les bulles recues, blanches, se detachent par leur ombre
-  /// legere (`AppElevation.bulle`). Un seul jeton : un fil et la page qui le
-  /// porte ne peuvent plus diverger.
+  /// Les bulles recues, blanches, se detachent par leur ombre legere
+  /// (`AppElevation.bulle`). Un seul jeton : un fil et la page qui le porte ne
+  /// peuvent plus diverger.
   AppColorPair get fondFil => surfaceCanvas;
 
   /// Le contenu d'un QR : fond blanc, modules quasi noirs, **identique en
@@ -488,23 +471,22 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onBackground: Color(0xFF110E20),
   );
 
-  /// Standard des commandes d'appel (24/10/2026, Google Meet, Material 3) :
-  /// le fond translucide des pilules flottantes de la salle (surface a 85 %).
+  /// Standard des commandes d'appel : le fond translucide des pilules
+  /// flottantes de la salle (surface a 85 %).
   AppColorPair get piluleSalle => AppColorPair(
     background: surfaceRaised.background.withValues(alpha: 0.85),
     onBackground: surfaceRaised.onBackground,
   );
 
-  /// VISAGES (directeur, 12/11/2026, point 7 : « les cadres des visages sont
-  /// trop clairs ») : le fond d'un cadre de visage (`CadreVisage`), un ecran
-  /// sombre comme les tuiles de Meet ou de Zoom. L'ancien fond
-  /// (`surfaceSunken`) ne se distinguait pas du fond de la page (1,0:1 en
-  /// clair). Mesures (test `test/core/widgets/visages_test.dart`) :
-  /// clair `#3B3546`, 10,3:1 contre le fond de la page et 11,8:1 contre une
-  /// carte blanche ; sombre `#4F4B63`, 2,2:1 contre le fond de la page et
-  /// 1,8:1 contre une carte (un cadre sombre plus clair que la nuit de la
-  /// page, sans devenir gris). Encre `#F5F2FA` : 10,6:1 (clair), 7,5:1
-  /// (sombre). Les accents de profil s'y lisent a 4,8:1 au moins.
+  /// VISAGES : le fond d'un cadre de visage (`CadreVisage`), un ecran sombre
+  /// comme les tuiles de Meet ou de Zoom. L'ancien fond (`surfaceSunken`) ne se
+  /// distinguait pas du fond de la page (1,0:1 en clair). Mesures (test
+  /// `test/core/widgets/visages_test.dart`) : clair `#3B3546`, 10,3:1 contre le
+  /// fond de la page et 11,8:1 contre une carte blanche ; sombre `#4F4B63`,
+  /// 2,2:1 contre le fond de la page et 1,8:1 contre une carte (un cadre sombre
+  /// plus clair que la nuit de la page, sans devenir gris). Encre `#F5F2FA` :
+  /// 10,6:1 (clair), 7,5:1 (sombre). Les accents de profil s'y lisent a 4,8:1
+  /// au moins.
   AppColorPair get surfaceVisage => estSombre
       ? const AppColorPair(
           background: Color(0xFF4F4B63),
@@ -530,10 +512,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     return accentsProfil[h % accentsProfil.length];
   }
 
-  /// Fiche 1 de la salle au telephone (pilote, 26/10/2026, C1 et C2) : la
-  /// couche sombre des commandes posees sur la page (capsule, profil, pilule
-  /// de l'appel, « Commandes », zoom), la meme que la barre sombre de
-  /// l'ordinateur en theme clair, **sombre dans les deux themes** (Meet).
+  /// Fiche 1 de la salle au telephone : la couche sombre des commandes posees
+  /// sur la page (capsule, profil, pilule de l'appel, « Commandes », zoom), la
+  /// meme que la barre sombre de l'ordinateur en theme clair, **sombre dans les
+  /// deux themes** (Meet).
   AppColorPair get coucheSalle => AppPalette.claire().surfaceInverse;
 
   /// Standard des commandes d'appel : le bouton rond actif (micro ouvert,
@@ -541,12 +523,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// themes (comme Meet).
   AppColorPair get boutonAppelActif => AppPalette.claire().surfaceInverse;
 
-  /// La surface pleine de marque (connexion, directeur, 25/10/2026,
-  /// `docs/current/maquettes/connexion/FICHE-CONNEXION-2026-10-25.md`) : le
-  /// violet d'accent `#6538E4` en aplat, encre blanche (6,5:1), **identique en
-  /// clair et en sombre**, comme la page « Ne plus recevoir ces e-mails » du
-  /// site public qui force son rendu. Le logo s'y pose en blanc
-  /// (`FondLogo.violet`) : jamais de degrade sous lui.
+  /// La surface pleine de marque : le violet d'accent `#6538E4` en aplat, encre
+  /// blanche (6,5:1), **identique en clair et en sombre**, comme la page « Ne
+  /// plus recevoir ces e-mails » du site public qui force son rendu. Le logo
+  /// s'y pose en blanc (`FondLogo.violet`) : jamais de degrade sous lui.
   AppColorPair get surfaceMarque => AppPalette.surMarque().surfaceCanvas;
 
   /// La palette des contenus poses **sur** [surfaceMarque] : chaque composant
@@ -598,13 +578,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     );
   }
 
-  /// S0.2d, retouche du pilote (24/10/2026) : la ligne d'etat de la salle au
-  /// telephone, translucide (fond a 70 %) sur la page ; l'encre reste celle
-  /// de la surface.
-  AppColorPair get ligneSalle => AppColorPair(
-    background: surfaceRaised.background.withValues(alpha: 0.7),
-    onBackground: surfaceRaised.onBackground,
-  );
   Color get voile =>
       const Color(0xFF000000).withValues(alpha: estSombre ? 0.56 : 0.32);
   AppShadowColor get ombreDialogue => const AppShadowColor(Color(0xFF000000));
@@ -903,9 +876,8 @@ const List<AppColorPair> _accentsProfilClairs = <AppColorPair>[
   AppColorPair(background: Color(0xFFD8C291), onBackground: Color(0xFF45360F)),
 ];
 
-/// Les accents de profil, theme sombre (K-62, maquette 11 du 04/10/2026) :
-/// pastels clairs sur la carte sombre, encre sombre posee dessus. Meme ordre
-/// que [_accentsProfilClairs].
+/// Les accents de profil, theme sombre : pastels clairs sur la carte sombre,
+/// encre sombre posee dessus. Meme ordre que [_accentsProfilClairs].
 const List<AppColorPair> _accentsProfilSombres = <AppColorPair>[
   AppColorPair(background: Color(0xFFC8F2E2), onBackground: Color(0xFF0E3B2C)),
   AppColorPair(background: Color(0xFFBEDDF7), onBackground: Color(0xFF0E2D4A)),
@@ -915,7 +887,7 @@ const List<AppColorPair> _accentsProfilSombres = <AppColorPair>[
   AppColorPair(background: Color(0xFFE9D9B3), onBackground: Color(0xFF45360F)),
 ];
 
-/// Les couleurs de la carte de partage (CAND-06), une par variante.
+/// Les couleurs de la carte de partage, une par variante.
 ///
 /// **La carte est une image, pas un ecran** : elle ne suit ni le theme, ni la
 /// taille de texte, ni l'interface guidee, donc ces valeurs sont les memes en
@@ -924,34 +896,26 @@ const List<AppColorPair> _accentsProfilSombres = <AppColorPair>[
 /// couleurs litterales (`tool/verifier_jetons.dart`).
 ///
 /// - [hommes] : le fond violet profond de la palette (`#4E2983`, l'encre du
-///   lavis d'accent), le violet de marque (`#8652E6`) et le violet d'accent du
-///   theme sombre (`#BA98FB`) pour la lumiere, le lavis d'accent (`#EEE6FA`) pour
-///   la porte, le blanc (`#FFFFFF`) pour l'eclat de l'ouverture et un violet
-///   presque noir (`#160A2A`) pour les tenebres. Seuls ces deux derniers sont
-///   nouveaux.
-/// - [femmes] : directeur, 22/10/2026, « une teinte plus douce et feminine,
-///   voisine de la marque » : un mauve prune, une porte lavande rosee ; puis,
-///   le 23/10/2026, une fine branche fleurie dans la penombre et aucun
-///   personnage, et la **meme lumiere** que les hommes (meme luminance, seule la
-///   teinte change : le fond prune est aussi profond que le violet des hommes).
-///   **Valeurs proposees, hors charte de marque** (comme les teintes d'identite,
-///   M-23) : elles n'existent que sur cette carte, et le directeur les valide sur
-///   les captures.
+/// lavis d'accent), le violet de marque (`#8652E6`) et le violet d'accent du
+/// theme sombre (`#BA98FB`) pour la lumiere, le lavis d'accent (`#EEE6FA`) pour
+/// la porte, le blanc (`#FFFFFF`) pour l'eclat de l'ouverture et un violet
+/// presque noir (`#160A2A`) pour les tenebres. Seuls ces deux derniers sont
+/// nouveaux.
 ///
-/// **La lumiere et les tenebres (directeur, 23/10/2026)** : « une sorte de
-/// degrade qui montre la dissipation de la lumiere de l'immensite des tenebres ».
-/// La scene n'est donc plus faite d'aplats : les tenebres ([tenebres]) montent
-/// des bords et des coins vers le fond ([fond]), l'ouverture de la porte est la
-/// zone la plus claire de la scene ([eclat], le blanc, qui retombe vers [porte] a
-/// son bord) avec un halo qui deborde sur son cadre et sur le mur, et le faisceau
-/// qu'elle pose au sol s'eteint ([porte], puis [coeur], puis [chemin], puis
-/// rien). **Exception datee, limitee a la lumiere et a l'obscurite de cette
-/// scene** (y compris le fondu du symbole dans l'ombre, au seuil) : le logo, le
-/// symbole contour, le cadre de la porte, la plaque du QR et la branche fleurie
-/// restent des aplats, sans degrade. Les couleurs, elles, restent
-/// des jetons : la lumiere ne fait que les melanger. Chaque texte est mesure a
-/// 4,5:1 sur le pixel le plus clair qu'il traverse, et chaque forme porteuse de
-/// sens (la porte, la plaque du QR) a 3:1, par
+/// **La lumiere et les tenebres** : « une sorte de degrade qui montre la
+/// dissipation de la lumiere de l'immensite des tenebres ». La scene n'est donc
+/// plus faite d'aplats : les tenebres ([tenebres]) montent des bords et des
+/// coins vers le fond ([fond]), l'ouverture de la porte est la zone la plus
+/// claire de la scene ([eclat], le blanc, qui retombe vers [porte] a son bord)
+/// avec un halo qui deborde sur son cadre et sur le mur, et le faisceau qu'elle
+/// pose au sol s'eteint ([porte], puis [coeur], puis [chemin], puis rien).
+/// **Exception datee, limitee a la lumiere et a l'obscurite de cette scene** (y
+/// compris le fondu du symbole dans l'ombre, au seuil) : le logo, le symbole
+/// contour, le cadre de la porte, la plaque du QR et la branche fleurie restent
+/// des aplats, sans degrade. Les couleurs, elles, restent des jetons : la
+/// lumiere ne fait que les melanger. Chaque texte est mesure a 4,5:1 sur le
+/// pixel le plus clair qu'il traverse, et chaque forme porteuse de sens (la
+/// porte, la plaque du QR) a 3:1, par
 /// `test/features/partage_offre/carte_partage_test.dart`.
 enum AppPaletteCarte {
   /// Les hommes, et le genre inconnu.
@@ -1062,16 +1026,14 @@ enum AppPaletteCarte {
   /// opacite ([opaciteFiligrane]).
   final AppInkColor filigrane;
 
-  /// L'opacite du filigrane (le symbole contour agrandi) : 7 pour cent, dans
-  /// les 6 a 12 pour cent du directeur. Un decor tamise, qui ne rivalise jamais
-  /// avec le texte.
+  /// Un decor tamise, qui ne rivalise jamais avec le texte.
   static const double opaciteFiligrane = 0.07;
 }
 
-/// Les teintes de « la porte et la lumiere » posee sur [AppPalette.surfaceMarque]
-/// (connexion, 25/10/2026), celles de `site-public/scene_porte.py`, une a une :
-/// la scene est la meme que celle des pages d'etat du site. **Identiques en
-/// clair et en sombre** : la scene est une image, posee sur un fond qui ne
+/// Les teintes de « la porte et la lumiere » posee sur
+/// [AppPalette.surfaceMarque], celles de `site-public/scene_porte.py`, une a
+/// une : la scene est la meme que celle des pages d'etat du site. **Identiques
+/// en clair et en sombre** : la scene est une image, posee sur un fond qui ne
 /// change pas avec le theme. Decoratives (aucun texte ne s'y pose).
 abstract final class AppCouleursPorte {
   /// Le blanc : le symbole, l'eclat du faisceau, les pas, la flamme.
@@ -1091,14 +1053,13 @@ abstract final class AppCouleursPorte {
   static const AppInkColor ombre = AppInkColor(Color(0xFF25113F));
 }
 
-/// Les couleurs de Praxis, le personnage (competence `praxis-rewayah` §3 ;
-/// directeur, 20/11/2026 : « les lumieres c'est entre la lavande, blanc,
-/// violet »). **Identiques en clair et en sombre** : le personnage est le
-/// meme partout ; seul le corail (la langue, les joues) a une valeur par
-/// theme. Lues par le seul dessin de Praxis (`lib/core/vivant/
-/// praxis_dessin.dart`), jamais par un ecran. Ce sont des valeurs deja
-/// presentes dans la palette (action douce, encre forte, violet du logo,
-/// accent sombre, point d'alerte clair) ; seul [corailSombre] est nouveau.
+/// Les couleurs de Praxis, le personnage. **Identiques en clair et en sombre**
+/// : le personnage est le meme partout ; seul le corail (la langue, les joues)
+/// a une valeur par theme. Lues par le seul dessin de Praxis
+/// (`lib/core/vivant/ praxis_dessin.dart`), jamais par un ecran. Ce sont des
+/// valeurs deja presentes dans la palette (action douce, encre forte, violet du
+/// logo, accent sombre, point d'alerte clair) ; seul [corailSombre] est
+/// nouveau.
 abstract final class AppCouleursPraxis {
   /// Le lilas : le corps, les mains, le plateau de la toque.
   static const AppInkColor lilas = AppInkColor(Color(0xFFDCCAFD));
@@ -1119,12 +1080,10 @@ abstract final class AppCouleursPraxis {
   static const AppInkColor corailSombre = AppInkColor(Color(0xFFFF8FA3));
 }
 
-/// ENTREE-PRAXIS (directeur, 20/11/2026, maquette « Praxis vous accueille »
-/// confirmee : « j'espere qu'elle sera fidele en production ») : les teintes
-/// de la scene d'entree (la porte du logo, sa lumiere, la route). Ce sont les
-/// valeurs de la palette (page, carte, creux, encre forte, filet, lavis
-/// d'accent, accent sombre), reprises ici une fois pour que les peintres de
-/// `lib/core/vivant/entree/` les lisent sans contexte. Lues par la scene
+/// Les teintes de la scene d'entree (la porte du logo, sa lumiere, la route).
+/// Ce sont les valeurs de la palette (page, carte, creux, encre forte, filet,
+/// lavis d'accent, accent sombre), reprises ici une fois pour que les peintres
+/// de `lib/core/vivant/entree/` les lisent sans contexte. Lues par la scene
 /// seule ; un ecran passe par `AppPalette`. Decoratives, sauf [encreClair] et
 /// [encreSombre] : les mots de Praxis, poses sur le ciel de la scene.
 abstract final class AppCouleursEntree {
@@ -1183,8 +1142,8 @@ abstract final class AppCouleursEntree {
 abstract final class AppNuancierTrait {
   static const AppInkColor noir = AppInkColor(Color(0xFF1F1F24));
 
-  /// Le trait neutre de l'enseignant (SALLE-ELEVE, 12/12/2026) : un ardoise
-  /// sombre, lisible sur la page claire, distinct du noir du nuancier.
+  /// Le trait neutre de l'enseignant : un ardoise sombre, lisible sur la page
+  /// claire, distinct du noir du nuancier.
   static const AppInkColor ardoise = AppInkColor(Color(0xFF3A3A4A));
   static const AppInkColor bleu = AppInkColor(Color(0xFF1F5BD6));
   static const AppInkColor turquoise = AppInkColor(Color(0xFF00756A));
@@ -1192,11 +1151,11 @@ abstract final class AppNuancierTrait {
   static const AppInkColor rose = AppInkColor(Color(0xFFB0175F));
   static const AppInkColor marron = AppInkColor(Color(0xFF7A4A1E));
 
-  // SALLE-PAGE-THEME (12/12/2026) : la page suit le theme de celui qui
-  // regarde. Meme teinte, plus claire, choisie au rendu ; la couleur
-  // enregistree ne change pas. Ratios sur la page sombre (surfaceRaised
-  // 272734) : noir 13,0 ; ardoise 10,4 ; bleu 6,0 ; turquoise 8,4 ;
-  // orange 7,1 ; rose 5,9 ; marron 7,9.
+  // La page suit le theme de celui qui regarde. Meme teinte, plus claire,
+  // choisie au rendu ; la couleur enregistree ne change pas. Ratios sur la page
+  // sombre (surfaceRaised
+  // 272734) : noir 13,0 ; ardoise 10,4 ; bleu 6,0 ; turquoise 8,4 ; orange 7,1
+  // ; rose 5,9 ; marron 7,9.
   static const AppInkColor noirSombre = AppInkColor(Color(0xFFF2F0F7));
   static const AppInkColor ardoiseSombre = AppInkColor(Color(0xFFD9D7E6));
   static const AppInkColor bleuSombre = AppInkColor(Color(0xFF82A5ED));
@@ -1205,25 +1164,25 @@ abstract final class AppNuancierTrait {
   static const AppInkColor roseSombre = AppInkColor(Color(0xFFEE81B4));
   static const AppInkColor marronSombre = AppInkColor(Color(0xFFE3B68C));
 
-  // DEFAUTS-1212-B (12/12/2026) : l'orange du SURLIGNEUR en sombre. L'encre
-  // `orangeSombre` (saumon clair) a 32 % sur la page sombre sortait un brun
-  // terne ; cette teinte, plus saturee, posee a 50 %, reste un orange franc
-  // et garde le texte lisible (4,5:1, `nuancier_trait_test`).
+  // L'orange du SURLIGNEUR en sombre. L'encre `orangeSombre` (saumon clair) a
+  // 32 % sur la page sombre sortait un brun terne ; cette teinte, plus saturee,
+  // posee a 50 %, reste un orange franc et garde le texte lisible (4,5:1,
+  // `nuancier_trait_test`).
   static const AppInkColor orangeSurligneurSombre = AppInkColor(
     Color(0xFFFFA040),
   );
 }
 
-/// Les lumieres du halo du cercle Compte (NAV-REFONTE, decision du directeur
-/// du 09/11/2026). **Seule exception au branding** : des couleurs vives, ici et
-/// nulle part ailleurs ; identiques dans les deux themes (le clair renforce
-/// l'intensite, `HaloCompte`). Les teintes de chaque etat sont voisines ; les
-/// etats se distinguent aussi par la vitesse, la pastille et le nom lu, jamais
-/// par la couleur seule. Le rouge est sombre, le bleu ne bouge presque pas.
+/// Les lumieres du halo du cercle Compte. **Seule exception au branding** : des
+/// couleurs vives, ici et nulle part ailleurs ; identiques dans les deux themes
+/// (le clair renforce l'intensite, `HaloCompte`). Les teintes de chaque etat
+/// sont voisines ; les etats se distinguent aussi par la vitesse, la pastille
+/// et le nom lu, jamais par la couleur seule. Le rouge est sombre, le bleu ne
+/// bouge presque pas.
 abstract final class CouleursHalo {
-  /// LUMIERE-DOUCE (directeur, 11/11/2026) : la lumiere qui tourne autour
-  /// d'une carte n'a qu'une fraction de l'opacite du cercle Compte, en une
-  /// seule couche dans les deux themes. Le cercle Compte garde la sienne.
+  /// La lumiere qui tourne autour d'une carte n'a qu'une fraction de l'opacite
+  /// du cercle Compte, en une seule couche dans les deux themes. Le cercle
+  /// Compte garde la sienne.
   static const double intensiteCarte = 0.45;
 
   /// Urgent : rouge, orange et magenta.
@@ -1262,10 +1221,9 @@ abstract final class CouleursHalo {
     lueur: AppShadowColor(Color(0xFF2F7BFF)),
   );
 
-  /// A preparer (2a-bis, pilote, 11/11/2026) : orange, ambre et corail. La
-  /// pastille est sombre a icone blanche, comme l'urgence, dont elle se
-  /// distingue par la teinte, la vitesse (un seul tour qui ralentit) et le
-  /// texte de l'ecran qui la porte.
+  /// A preparer : orange, ambre et corail. La pastille est sombre a icone
+  /// blanche, comme l'urgence, dont elle se distingue par la teinte, la vitesse
+  /// (un seul tour qui ralentit) et le texte de l'ecran qui la porte.
   static const AppHaloColor aPreparer = AppHaloColor(
     <Color>[
       Color(0xFFFF8A00),
@@ -1282,11 +1240,10 @@ abstract final class CouleursHalo {
     lueur: AppShadowColor(Color(0xFFFF8A00)),
   );
 
-  /// Salle ouverte, a rejoindre (etape 2b, 10/11/2026) : vert, menthe et
-  /// citron, sans creux (la lumiere respire, elle ne tourne pas). La pastille
-  /// est **claire** a icone sombre, quand celle de l'urgence est sombre a
-  /// icone blanche : rouge et vert se distinguent aussi par la clarte, pour
-  /// un daltonien (planche du 09/11).
+  /// Salle ouverte, a rejoindre : vert, menthe et citron, sans creux (la
+  /// lumiere respire, elle ne tourne pas). La pastille est **claire** a icone
+  /// sombre, quand celle de l'urgence est sombre a icone blanche : rouge et
+  /// vert se distinguent aussi par la clarte, pour un daltonien.
   static const AppHaloColor salle = AppHaloColor(
     <Color>[
       Color(0xFF22C55E),
@@ -1302,14 +1259,12 @@ abstract final class CouleursHalo {
     lueur: AppShadowColor(Color(0xFF22C55E)),
   );
 
-  /// VISAGES (directeur, 12/11/2026, point 9) : la lumiere de celui qui
-  /// parle, dans son cadre. Les lilas de la marque deja dans la palette
-  /// (`#BA98FB` accent plein sombre, `#DCCAFD` action douce, `#C9AEFF`
-  /// encre d'accent sombre, `#8652E6` violet du logo) : **moins fonce** que
-  /// l'ancien anneau (`#6538E4`, demande du directeur), aucune valeur
-  /// nouvelle. Le creux transparent rend la rotation lisible, comme pour le
-  /// cercle Compte. Pas de pastille : la parole se dit aussi par le libelle
-  /// lu « parle » du cadre.
+  /// VISAGES : la lumiere de celui qui parle, dans son cadre. Les lilas de la
+  /// marque deja dans la palette (`#BA98FB` accent plein sombre, `#DCCAFD`
+  /// action douce, `#C9AEFF` encre d'accent sombre, `#8652E6` violet du logo) :
+  /// **moins fonce** que l'ancien anneau, aucune valeur nouvelle. Le creux
+  /// transparent rend la rotation lisible, comme pour le cercle Compte. Pas de
+  /// pastille : la parole se dit aussi par le libelle lu « parle » du cadre.
   static const AppHaloColor parole = AppHaloColor(
     <Color>[
       Color(0xFFBA98FB),
@@ -1376,18 +1331,7 @@ enum MomentDuJour {
   soir,
 
   /// De 20 h a 5 h.
-  nuit;
-
-  /// Le moment d'une heure (0 a 23), comme la maquette de la vitrine le dit.
-  static MomentDuJour deHeure(int heure) => heure < 5
-      ? MomentDuJour.nuit
-      : heure < 12
-      ? MomentDuJour.matin
-      : heure < 17
-      ? MomentDuJour.apresMidi
-      : heure < 20
-      ? MomentDuJour.soir
-      : MomentDuJour.nuit;
+  nuit,
 }
 
 /// VT-F : la teinte d'un moment de la journee (fond, encre, pastille).

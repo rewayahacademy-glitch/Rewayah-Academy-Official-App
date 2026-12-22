@@ -1,10 +1,10 @@
-// L9 (maquettes, 11/12/2026) : le choix du profil et le code, sans carte,
-// centres. Vrai routeur de l'appareil de l'eleve, profils locaux fictifs.
+// Le choix du profil et le code, sans carte, centres. Vrai routeur de
+// l'appareil de l'eleve, profils locaux fictifs.
 //
 // Ce que le test garde : chaque profil et « Ajouter » restent des cibles d'au
 // moins 48 points ; une rangee de quatre sur bureau, jamais une colonne de
-// telephone etiree ; un seul nom a l'ecran du code ; « Changer de profil » et
-// « Je suis le tuteur » menent la ou menait le disque retour.
+// telephone etiree ; un seul nom a l'ecran du code ; « Changer de profil » et «
+// Je suis le tuteur » menent la ou menait le disque retour.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

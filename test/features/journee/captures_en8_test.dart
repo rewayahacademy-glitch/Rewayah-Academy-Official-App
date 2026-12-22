@@ -1,6 +1,4 @@
-// EN-8 : captures d'ENS-13 (absence sur une seance) et d'ENS-13B (offre de
-// remplacement) dans Aujourd'hui. Jamais sans `CAPTURE_DIR` (voir
-// test/capture/LISEZ-MOI.md).
+// Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -2,19 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_spacing.dart';
 
-/// Une heure a choisir d'un toucher dans une liste deroulante, ou a ecrire
-/// (« 17 », « 17:00 », « 17 h », chiffres arabes compris).
+/// Une heure a choisir d'un toucher dans une liste deroulante, ou a ecrire («
+/// 17 », « 17:00 », « 17 h », chiffres arabes compris).
 ///
-/// VT-STOCK-E (directeur, 01/12/2026 : « J'interdis des formulaires […] avec
-/// des dates ou bien des heures interminables. Au lieu d'installer un picker,
-/// un simple picker, un drop-down. Tu cliques une fois, tu choisis ou bien tu
-/// ecris la date ou bien l'heure. ») : **un seul champ**, jamais une grille
-/// d'heures posee sur la page. La liste ne s'ouvre que dans le menu du champ.
+/// **un seul champ**, jamais une grille d'heures posee sur la page. La liste ne
+/// s'ouvre que dans le menu du champ.
 ///
-/// HORAIRES-MINUTES (directeur, 01/12/2026 : « Je veux changer un creneau et
-/// choisir 21h 30 mais je ne vois nulle part ou choisir les minutes ») :
-/// [ChampHeure.minutes] est le meme champ, au quart d'heure. On y choisit
-/// « 21:30 » dans le menu, ou on l'ecrit (« 21:30 », « 21h30 », « 2130 »,
+/// [ChampHeure.minutes] est le meme champ, au quart d'heure. On y choisit «
+/// 21:30 » dans le menu, ou on l'ecrit (« 21:30 », « 21h30 », « 2130 »,
 /// chiffres arabes compris) ; ecrire « 21 » ne garde dans le menu que 21:00,
 /// 21:15, 21:30 et 21:45.
 ///
@@ -196,10 +191,9 @@ class _ChampHeureState extends State<ChampHeure> {
     text: widget.valeur == null ? '' : widget.libelleHeure(widget.valeur!),
   );
 
-  /// La valeur du premier affichage, seule passee au menu. Le menu reecrit
-  /// son texte a chaque changement de sa selection : lui passer la valeur
-  /// lue a chaque frappe changeait « 2 » en « 02:00 » avant le second
-  /// chiffre (HORAIRES-MINUTES, 03/12/2026).
+  /// La valeur du premier affichage, seule passee au menu. Le menu reecrit son
+  /// texte a chaque changement de sa selection : lui passer la valeur lue a
+  /// chaque frappe changeait « 2 » en « 02:00 » avant le second chiffre.
   late final int? _initiale = widget.valeur;
 
   @override
@@ -296,7 +290,7 @@ class _ChampHeureState extends State<ChampHeure> {
       // page.
       menuHeight: AppTouchTarget.standard * 5,
       // L'exemple et la phrase d'erreur passent a la ligne plutot que d'etre
-      // tronques (texte agrandi, champ etroit : HORAIRES-MINUTES, 04/12/2026).
+      // tronques.
       inputDecorationTheme: Theme.of(context).inputDecorationTheme
           .copyWith(helperMaxLines: 3, errorMaxLines: 8),
       label: Text(widget.libelle),

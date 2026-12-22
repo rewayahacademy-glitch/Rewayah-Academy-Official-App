@@ -32,18 +32,13 @@ import '../admin_personnes/dossier/feuille_confirmation.dart'
     show messageDeRefus;
 import '../priere_serveur/regles_priere.dart';
 
-/// `ADM-15` : Configuration > Regles, premiere fonction du domaine (contrat
-/// metier reçu le 19 septembre 2026,
-/// `docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_FINANCE_CONFIGURATION.md`).
-///
 /// **Le defaut de plateforme, jamais l'exception d'un profil.** Quatre de ces
 /// dix cles (`session_duration_minutes`, `session_paid_minimum_minutes`,
 /// `break_minutes_between_sessions`, `max_students_per_teacher`) ont deja une
-/// surcharge par profil sous Operations > Regles individuelles (`ADM-06`,
-/// `rule_overrides`, `core/regles/service_regles.dart`). Cet ecran n'y touche
-/// pas : il edite la valeur qui s'applique quand aucune surcharge n'existe --
-/// deux natures, deux routes canoniques, jamais le meme reglage aux deux
-/// endroits.
+/// surcharge par profil sous Operations > Regles individuelles. Cet ecran n'y
+/// touche pas : il edite la valeur qui s'applique quand aucune surcharge
+/// n'existe -- deux natures, deux routes canoniques, jamais le meme reglage aux
+/// deux endroits.
 class ReglesPage extends ConsumerWidget {
   /// Cree l'ecran des regles.
   const ReglesPage({super.key});
@@ -81,8 +76,8 @@ class ReglesPage extends ConsumerWidget {
             ),
             _ => const Skeleton.liste(lignes: 5),
           },
-          // WHATSAPP-MODELES (directeur, 15/12/2026) : les modeles WhatsApp,
-          // en fin de page (rien d'existant ne se deplace).
+          // Les modeles WhatsApp, en fin de page (rien d'existant ne se
+          // deplace).
           const SectionModelesWhatsapp(),
         ],
       ),
@@ -98,13 +93,13 @@ typedef _ChampRegle = ({
 });
 
 /// Une valeur de regle en minutes, affichee seule : « 45 min », insecable et
-/// ancree en interface de droite a gauche (DUREE-INSECABLE-3).
+/// ancree en interface de droite a gauche.
 String uniteMinutesRegle(int n) =>
     LibellesGroupe.valeurSeule(t.admin.regles.uniteMinutes(n: '$n'));
 
-// H16-CAISSE (directeur, 18/12/2026) : le « Seuil d'absence »
-// (`absence_threshold_minutes`) n'est lu par aucune fonction du serveur : sa
-// ligne est retiree (la valeur reste en base, rien n'est efface).
+// Le « Seuil d'absence » (`absence_threshold_minutes`) n'est lu par aucune
+// fonction du serveur : sa ligne est retiree (la valeur reste en base, rien
+// n'est efface).
 List<_ChampRegle> _champs() => <_ChampRegle>[
   (
     titre: t.admin.regles.dureeSeance,
@@ -171,8 +166,7 @@ List<_ChampRegle> _champs() => <_ChampRegle>[
 
 /// Les reglages que seul un serveur a jour porte : sans eux dans la reponse
 /// (valeur nulle), la ligne n'est pas montree, plutot qu'un « 0 » que rien
-/// n'ecrirait. Aujourd'hui, le nombre maximal de Classes par enseignant (lot
-/// CLASSES-PLAFOND, `20261022000200_classes_plafond_par_enseignant.sql`).
+/// n'ecrirait. Aujourd'hui, le nombre maximal de Classes par enseignant.
 const Set<String> _reglagesDuServeurAJour = <String>{cleClassesParEnseignant};
 
 /// Le plafond des delais A3 : `private.remplacement_reglage` ne lit qu'un
@@ -218,8 +212,8 @@ class _Corps extends StatelessWidget {
       ],
     );
     final TextTheme textes = Theme.of(context).textTheme;
-    // V2-a : la regle des fondateurs d'un entretien (V1-a). Un serveur d'avant
-    // V1-a ne rend pas ces cles ; la section n'est alors pas montree.
+    // La regle des fondateurs d'un entretien (V1-a). Un serveur d'avant V1-a ne
+    // rend pas ces cles ; la section n'est alors pas montree.
     final ValeurConfig? regleFondateurs = _valeur(
       valeurs,
       cleEntretiensRegleFondateurs,
@@ -266,20 +260,18 @@ class _Corps extends StatelessWidget {
               ],
             ),
           ];
-    // REVENUS-VERITE (06/11/2026) : le jour de paie, reglage de la direction.
-    // Un serveur d'avant le lot ne rend pas la cle : la section n'est pas
-    // montree.
+    // Le jour de paie, reglage de la direction. Un serveur d'avant le lot ne
+    // rend pas la cle : la section n'est pas montree.
     final ({int debut, int fin})? fenetre = fenetreVersementDe(
       _valeur(valeurs, clePaieFenetreVersement)?.valeur,
     );
-    // H1-SUITE (18/12/2026) : le plafond d'un montant fixe pour une seance,
-    // en unite mineure, dit dans la devise de reference. Sans l'une ou
-    // l'autre (serveur d'avant le lot), la ligne n'est pas montree.
+    // Le plafond d'un montant fixe pour une seance, en unite mineure, dit dans
+    // la devise de reference. Sans l'une ou l'autre (serveur d'avant le lot),
+    // la ligne n'est pas montree.
     final Montant? plafond = _montantDe(valeurs, clePaieSeanceMontantMax);
-    // H13 (directeur, 18/12/2026) : quand un enseignant est paye pour une
-    // seance. Un serveur d'avant H13 ne rend pas les trois cles nouvelles, et
-    // n'y lit pas la duree des enfants : aucune ligne, plutot qu'une phrase
-    // que la paie ne tiendrait pas.
+    // Quand un enseignant est paye pour une seance. Un serveur d'avant H13 ne
+    // rend pas les trois cles nouvelles, et n'y lit pas la duree des enfants :
+    // aucune ligne, plutot qu'une phrase que la paie ne tiendrait pas.
     final List<({String cle, int min, int max, int valeur})> durees =
         reglagesPaieDurees.any(
           (({String cle, int min, int max}) r) => absentes.contains(r.cle),
@@ -289,8 +281,8 @@ class _Corps extends StatelessWidget {
             for (final ({String cle, int min, int max}) r in reglagesPaieDurees)
               (cle: r.cle, min: r.min, max: r.max, valeur: v[r.cle] ?? 0),
           ];
-    // H13 (PR 2) : le delai pour contester la paie d'une seance ; un serveur
-    // d'avant ne le rend pas, la ligne n'est pas montree.
+    // Le delai pour contester la paie d'une seance ; un serveur d'avant ne le
+    // rend pas, la ligne n'est pas montree.
     final int? contestation = absentes.contains(clePaieContestationJours)
         ? null
         : v[clePaieContestationJours];
@@ -305,15 +297,13 @@ class _Corps extends StatelessWidget {
             erreurEcriture,
             onEcrit,
           );
-    // PAUSE-SERVEUR (12/11/2026) : la pause pendant la seance. Un serveur
-    // d'avant le lot ne rend pas toutes les cles : la section n'est pas
-    // montree.
+    // La pause pendant la seance. Un serveur d'avant le lot ne rend pas toutes
+    // les cles : la section n'est pas montree.
     final List<Widget> pause = clesPause.any(absentes.contains)
         ? const <Widget>[]
         : _sectionPause(textes, v, erreurEcriture, onEcrit);
-    // HORS-SALLE-2 (12/11/2026 au soir) : le delai et le journal des sorties
-    // de l'application. Un serveur d'avant le lot ne rend pas ces cles : la
-    // section n'est pas montree.
+    // Le delai et le journal des sorties de l'application. Un serveur d'avant
+    // le lot ne rend pas ces cles : la section n'est pas montree.
     final List<Widget> sorties = clesSorties.any(absentes.contains)
         ? const <Widget>[]
         : _sectionSorties(
@@ -323,9 +313,8 @@ class _Corps extends StatelessWidget {
             erreurEcriture,
             onEcrit,
           );
-    // REGLAGES-CLASSES (directeur, 13/12/2026) : le minimum pour ouvrir une
-    // classe et ses trois maximums, en fin de page (rien d'existant ne se
-    // deplace). Un serveur qui ne rend pas l'une des
+    // Le minimum pour ouvrir une classe et ses trois maximums, en fin de page
+    // (rien d'existant ne se deplace). Un serveur qui ne rend pas l'une des
     // quatre cles ne montre pas la section.
     final List<Widget> classes = clesClasses.any(absentes.contains)
         ? const <Widget>[]
@@ -343,16 +332,16 @@ class _Corps extends StatelessWidget {
             erreurEcriture,
             onEcrit,
           );
-    // PRIERE-1 : les reglages de la priere de l'ecole ; absents d'un serveur
-    // d'avant le lot, la section n'est pas montree.
+    // Les reglages de la priere de l'ecole ; absents d'un serveur d'avant le
+    // lot, la section n'est pas montree.
     final List<Widget> priere = sectionReglesPriere(
       valeurs: valeurs,
       textes: textes,
       onEcrit: onEcrit,
       erreurEcriture: erreurEcriture,
     );
-    // A3 : un serveur d'avant la regle ne rend pas ces cles ; alors la section
-    // n'est pas montree, plutot qu'un « 0 min » que rien n'ecrirait.
+    // Un serveur d'avant la regle ne rend pas ces cles ; alors la section n'est
+    // pas montree, plutot qu'un « 0 min » que rien n'ecrirait.
     if (clesRemplacement.any(absentes.contains)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -417,8 +406,8 @@ class _Corps extends StatelessWidget {
           lignes: <Widget>[
             ligne(
               titre: t.admin.regles.remplacementAvertissement,
-              // A3-bis : l'enseignant ne perd la seance que si un remplacant
-              // est pret ; « risque de perdre ».
+              // L'enseignant ne perd la seance que si un remplacant est pret ;
+              // « risque de perdre ».
               description: t.a3bis.regles.avertissementDetail,
               cle: cleRemplacementAvertissement,
               valeur: avertissement,
@@ -431,8 +420,8 @@ class _Corps extends StatelessWidget {
             ),
             ligne(
               titre: t.admin.regles.remplacementPerte,
-              // A3-bis : l'enseignant n'est ecarte que si un remplacant est
-              // pret ; l'ancien texte disait l'inverse.
+              // L'enseignant n'est ecarte que si un remplacant est pret ;
+              // l'ancien texte disait l'inverse.
               description: t.a3bis.regles.perteDetail,
               cle: cleRemplacementPerteAcces,
               valeur: perte,
@@ -457,7 +446,7 @@ class _Corps extends StatelessWidget {
                       max: m(nonTenue - 1),
                     ),
             ),
-            // SNT (03/11/2026) : la seance non tenue, apres l'objectif.
+            // SNT : la seance non tenue, apres l'objectif.
             if (nonTenue != null)
               ligne(
                 titre: t.snt.regles.nonTenue,
@@ -471,8 +460,8 @@ class _Corps extends StatelessWidget {
                   max: m(_delaiRemplacementMax),
                 ),
               ),
-            // A3-bis : un serveur d'avant ce lot ne rend pas ces deux cles ;
-            // les lignes ne sont alors pas montrees.
+            // Un serveur d'avant ce lot ne rend pas ces deux cles ; les lignes
+            // ne sont alors pas montrees.
             if (!absentes.contains(cleRemplacementAlerteDirection))
               ligne(
                 titre: t.a3bis.regles.alerteDirection,
@@ -518,17 +507,15 @@ class _Corps extends StatelessWidget {
 /// (`20261213400000_reglages_classes_bornes.sql`).
 const int _classesPlafond = 1000;
 
-/// « 4 eleves » : un nombre d'eleves, affiche seul (REGLAGES-CLASSES).
+/// « 4 eleves » : un nombre d'eleves, affiche seul.
 String uniteEleves(int n) =>
     LibellesGroupe.valeurSeule(t.admin.regles.classes.unite(n: n));
 
-/// La section « Classes » (REGLAGES-CLASSES, directeur, 13/12/2026 : la
-/// direction regle elle-meme le minimum et les maximums d'une classe). Quatre
-/// reglages qui existaient deja dans `app_config`, aucun nouveau. Les bornes
-/// se tiennent l'une l'autre : le minimum ne depasse aucun maximum, comme le
-/// verifie le declencheur `app_config_classes_bornes`
-/// (`20261213400000_reglages_classes_bornes.sql`), dont le refus se dit en
-/// une phrase.
+/// La section « Classes ». Quatre reglages qui existaient deja dans
+/// `app_config`, aucun nouveau. Les bornes se tiennent l'une l'autre : le
+/// minimum ne depasse aucun maximum, comme le verifie le declencheur
+/// `app_config_classes_bornes` (`20261213400000_reglages_classes_bornes.sql`),
+/// dont le refus se dit en une phrase.
 List<Widget> _sectionClasses(
   TextTheme textes,
   Map<String, int> v,
@@ -677,8 +664,8 @@ List<Widget> _sectionPaiementFamilles(
               : erreurEcriture(message),
           onEcrit: onEcrit,
         ),
-        // COURS-INDIVIDUEL (directeur, 22/12/2026) : le prix de depart ; celui
-        // de chaque cours se change sur la page de sa classe.
+        // Le prix de depart ; celui de chaque cours se change sur la page de sa
+        // classe.
         if (prixIndividuel case final Montant prix)
           _ligneMontant(
             key: const ValueKey<String>('regles-prix-individuel'),
@@ -701,10 +688,9 @@ List<Widget> _sectionPaiementFamilles(
   ];
 }
 
-/// La section « Sorties de l'application pendant une seance » (HORS-SALLE-2,
-/// directeur, 12/11/2026 au soir : le delai reglable par la direction, et les
-/// sorties consignees au rapport). Le journal s'allume seulement apres la
-/// validation des textes de l'accord ; le serveur ne note rien sans accord.
+/// La section « Sorties de l'application pendant une seance ». Le journal
+/// s'allume seulement apres la validation des textes de l'accord ; le serveur
+/// ne note rien sans accord.
 List<Widget> _sectionSorties(
   TextTheme textes,
   int delai,
@@ -755,10 +741,8 @@ List<Widget> _sectionSorties(
   ];
 }
 
-/// La section « Pause pendant la seance » (PAUSE-SERVEUR, directeur,
-/// 12/11/2026 : « la pause est un reglage » ; rappel apres un Non reglable
-/// par la direction, 5 min par defaut). Quatre lignes ; le serveur ramene une
-/// duree de pause au multiple de 5 le plus proche, de 5 a 30 (0 : pas de
+/// La section « Pause pendant la seance ». Quatre lignes ; le serveur ramene
+/// une duree de pause au multiple de 5 le plus proche, de 5 a 30 (0 : pas de
 /// pause).
 List<Widget> _sectionPause(
   TextTheme textes,
@@ -844,18 +828,15 @@ String jourDePaie(int n) => LibellesGroupe.valeurSeule(
   n == 1 ? t.admin.regles.paie.premier : t.admin.regles.paie.jour(n: '$n'),
 );
 
-/// La section « Paie des enseignants » (REVENUS-VERITE, exige 4 : un reglage
-/// de la direction, A5). Deux lignes, chacune ecrit l'objet entier
-/// `{"jourDebut", "jourFin"}` ; les bornes se tiennent l'une l'autre, et le
-/// refus du declencheur serveur se dit en mots simples. H1-SUITE : une
-/// troisieme ligne, le plafond d'un montant fixe pour une seance (reglage
-/// `paie.seance_montant_max_mineur`), saisi en unites entieres de la devise
-/// de reference ; ses bornes sont celles du declencheur serveur.
+/// La section « Paie des enseignants ». Deux lignes, chacune ecrit l'objet
+/// entier `{"jourDebut", "jourFin"}` ; les bornes se tiennent l'une l'autre, et
+/// le refus du declencheur serveur se dit en mots simples. Une troisieme ligne,
+/// le plafond d'un montant fixe pour une seance (reglage
+/// `paie.seance_montant_max_mineur`), saisi en unites entieres de la devise de
+/// reference ; ses bornes sont celles du declencheur serveur.
 ///
-/// H13 (directeur, 18/12/2026 : « Quand est-ce que le prof merite un tarif
-/// de cours ? [...] Il faut que ce reglage soit fonctionnel ») : en tete, les
-/// quatre reglages que la paie lit au moment ou elle compte une seance
-/// ([durees]) ; leurs bornes sont celles du declencheur serveur.
+/// En tete, les quatre reglages que la paie lit au moment ou elle compte une
+/// seance ([durees]) ; leurs bornes sont celles du declencheur serveur.
 List<Widget> _sectionPaie(
   TextTheme textes,
   ({int debut, int fin}) fenetre,
@@ -941,10 +922,8 @@ List<Widget> _sectionPaie(
   ];
 }
 
-/// H13 (PR 2, directeur, 18/12/2026 : « eviter tout litige ») : le delai,
-/// en jours apres la fin du mois de paie d'une seance, pendant lequel
-/// l'enseignant peut la contester (`paie.contestation_jours`, 30 au depart,
-/// decision du 03/12/2026 point 7). Le refus du declencheur serveur
+/// Le delai, en jours apres la fin du mois de paie d'une seance, pendant lequel
+/// l'enseignant peut la contester. Le refus du declencheur serveur
 /// (`reglage_paie_hors_bornes`) se dit en mots simples, avec ses bornes.
 Widget _ligneContestation(
   int valeur,
@@ -1106,10 +1085,9 @@ ValeurConfig? _valeur(List<ValeurConfig> valeurs, String cle) {
   return null;
 }
 
-/// WHATSAPP-MODELES (directeur, 15/12/2026 : modeles modifiables dans les
-/// reglages, semes avec les textes confirmes) : chaque modele, ses champs, son
-/// texte dans les trois langues et « Modifier ». Montree seulement quand le
-/// serveur rend les modeles (capacite `reglages.generaux`).
+/// Chaque modele, ses champs, son texte dans les trois langues et « Modifier ».
+/// Montree seulement quand le serveur rend les modeles (capacite
+/// `reglages.generaux`).
 class SectionModelesWhatsapp extends ConsumerWidget {
   /// Cree la section.
   const SectionModelesWhatsapp({super.key});

@@ -1,15 +1,15 @@
-// PRAXIS-VISIBLE : le travail de Praxis vu par la direction.
+// Le travail de Praxis vu par la direction.
 //
-//  - la lecture du serveur (forme exacte des trois lectures, pages de 200) ;
-//  - la carte « L'avis de Praxis » du dossier : chaque etat (chargement,
-//    contenu, pas encore lu, erreur, hors ligne, refus du serveur), seuls les
-//    criteres notes, la synthese en phrases, le contexte, la pile et sa raison,
-//    la phrase fixe ;
-//  - la marque d'une ligne de la file et le lien vers la page ;
-//  - la page « Le travail de Praxis » : chaque etat, chaque filtre dans
-//    l'adresse (lu au chargement, ecrit au choix), toucher une ligne ouvre le
-//    dossier, le retour ramene a la liste filtree ;
-//  - les objectifs : ouverts du jour et de la semaine, cible, clos recents.
+// - la lecture du serveur (forme exacte des trois lectures, pages de 200) ;
+// - la carte « L'avis de Praxis » du dossier : chaque etat (chargement,
+// contenu, pas encore lu, erreur, hors ligne, refus du serveur), seuls les
+// criteres notes, la synthese en phrases, le contexte, la pile et sa raison, la
+// phrase fixe ;
+// - la marque d'une ligne de la file et le lien vers la page ;
+// - la page « Le travail de Praxis » : chaque etat, chaque filtre dans
+// l'adresse (lu au chargement, ecrit au choix), toucher une ligne ouvre le
+// dossier, le retour ramene a la liste filtree ;
+// - les objectifs : ouverts du jour et de la semaine, cible, clos recents.
 //
 // Donnees fictives : aucune personne reelle.
 

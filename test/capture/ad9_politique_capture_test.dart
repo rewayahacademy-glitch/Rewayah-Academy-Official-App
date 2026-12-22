@@ -1,10 +1,7 @@
-// Captures de recette AD-9 (politique de genre pour la revue KYC), sur la
-// VRAIE coque admin et le vrai routeur, en demonstration (`?demo=admin`).
 // Modele : `ad8_decisions_capture_test.dart`. Chaque etat est ouvert par des
 // tap reels : barre laterale (ou tiroir), onglet, interrupteur (K-07).
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Nommage :
-// ad9_<etat>_<taille>_<mode>.png.
+// Saute sans CAPTURE_DIR. Nommage : ad9_<etat>_<taille>_<mode>.png.
 
 import 'dart:async';
 

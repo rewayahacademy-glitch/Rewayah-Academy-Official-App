@@ -1,7 +1,6 @@
-// A3-bis (02/11/2026, point (d) du pilote du 03/11) : l'avertissement du
-// titulaire dit vrai dans les deux cas. Il ne perd la seance que si un
-// enseignant s'est propose pour le remplacer ; sans cela, il peut encore
-// entrer.
+// L'avertissement du titulaire dit vrai dans les deux cas. Il ne perd la seance
+// que si un enseignant s'est propose pour le remplacer ; sans cela, il peut
+// encore entrer.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

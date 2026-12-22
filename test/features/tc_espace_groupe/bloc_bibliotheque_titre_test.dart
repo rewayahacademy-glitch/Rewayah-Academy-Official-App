@@ -1,14 +1,13 @@
-// BLOC-BIB-1 (revue BENTO-3b-R, C5 et m2) : a texte double, le titre de
-// la section Bibliotheque (« Ressources de la classe » sur l'accueil adulte
-// et sur Ma classe de l'eleve adulte, « Ressources recentes » sur l'Espace
-// Classe enseignant) garde la taille des autres titres
-// de section et passe a la ligne entre les mots ; il n'est plus reduit en
-// bloc. « Voir tout » est place comme celui des « Dernieres seances » :
-// sous le titre, au bord de debut.
+// A texte double, le titre de la section Bibliotheque (« Ressources de la
+// classe » sur l'accueil adulte et sur Ma classe de l'eleve adulte, «
+// Ressources recentes » sur l'Espace Classe enseignant) garde la taille des
+// autres titres de section et passe a la ligne entre les mots ; il n'est plus
+// reduit en bloc. « Voir tout » est place comme celui des « Dernieres seances »
+// : sous le titre, au bord de debut.
 //
-// La taille mesuree est la taille RENDUE : taille de police x echelle du
-// texte du paragraphe x echelle de la transformation jusqu'a l'ecran (une
-// reduction en bloc par `FittedBox` n'apparait que dans cette derniere).
+// La taille mesuree est la taille RENDUE : taille de police x echelle du texte
+// du paragraphe x echelle de la transformation jusqu'a l'ecran (une reduction
+// en bloc par `FittedBox` n'apparait que dans cette derniere).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -174,10 +173,9 @@ void main() {
         );
       });
 
-      // Ma classe de l'eleve adulte (EA-3) titre aussi la section
-      // « Ressources de la classe » (BLOC-BIB-1b, reserve 1 de la revue
-      // BLOC-BIB-1-R) : meme taille que « Participants », retour a la ligne,
-      // « Voir tout » dessous au bord de debut du titre.
+      // Ma classe de l'eleve adulte titre aussi la section « Ressources de la
+      // classe » : meme taille que « Participants », retour a la ligne, « Voir
+      // tout » dessous au bord de debut du titre.
       testWidgets('Ma classe adulte, $cas : « Ressources de la classe » a la '
           'taille de « Participants », « Voir tout » dessous au meme bord', (
         WidgetTester tester,
@@ -230,8 +228,8 @@ void main() {
 
       // L'Espace Groupe de l'eleve titre la section « Bibliotheque », un seul
       // mot qui tenait deja : l'ancienne reduction n'y etait pas visible.
-      // L'Espace Classe de l'enseignant (EN-3) passe « Ressources recentes »
-      // au meme bloc : c'est lui qui la montrait.
+      // L'Espace Classe de l'enseignant passe « Ressources recentes » au meme
+      // bloc : c'est lui qui la montrait.
       testWidgets('Espace Classe enseignant, $cas : « Ressources recentes » a '
           'la taille de « Progression de la Classe »', (
         WidgetTester tester,

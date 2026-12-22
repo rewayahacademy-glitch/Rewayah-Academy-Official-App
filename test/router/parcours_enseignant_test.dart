@@ -94,8 +94,8 @@ void main() {
     ),
     monHorlogeDeTest(),
     servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
-    // Le profil (ENS-05) nomme les langues par le referentiel : sans cette
-    // surcharge, il interrogerait un vrai service Supabase absent du test.
+    // Le profil nomme les langues par le referentiel : sans cette surcharge, il
+    // interrogerait un vrai service Supabase absent du test.
     referentielLanguesProvider.overrideWith(
       (Ref _) async => const <LangueCours>[],
     ),
@@ -145,7 +145,7 @@ void main() {
   group('Le chemin de bout en bout de l enseignant est joignable', () {
     // L'ordre est celui du protocole : onboarding, profil, creneaux, journee,
     // puis les deux poses contextuelles. La salle et le cahier qui la suit sont
-    // mesures separement plus bas, la salle vivant hors de l'arbre (ADR-005).
+    // mesures separement plus bas, la salle vivant hors de l'arbre.
     final Map<String, Type> etapes = <String, Type>{
       Routes.enseignantBienvenue: BienvenueEnseignantPage,
       Routes.enseignantProfil: ProfilEnseignantPage,
@@ -199,17 +199,13 @@ void main() {
     ) async {
       await monter(tester, Routes.enseignantJournee);
 
-      // Quatre destinations : Aujourd'hui, Classes, Messages, Compte
-      // (NAV-REFONTE, decision du directeur du 09/11/2026, qui remplace
-      // l'ordre E10 du 26/09 : les disponibilites s'ouvrent depuis Compte).
-      // A cette largeur (tablette), le rail est replie mais garde ses
-      // libelles visibles, comme avant le chantier Tuteur V1 : le rail a
-      // icones seules est reserve au tuteur (revue phase 0, jetons D2).
+      // Quatre destinations : Aujourd'hui, Classes, Messages, Compte. A cette
+      // largeur (tablette), le rail est replie mais garde ses libelles
+      // visibles, comme avant le chantier Tuteur V1 : le rail a icones seules
+      // est reserve au tuteur (revue phase 0, jetons D2).
       final NavShell coquille = tester.widget<NavShell>(find.byType(NavShell));
       expect(coquille.destinations, hasLength(4));
       expect(coquille.libellesDansLeRail, isTrue);
-      // NAV-REFONTE etape 3 (11/11/2026) : le Compte quitte la liste et vit
-      // au pied du panneau (photo, menu) ; les trois autres gardent leur nom.
       expect(
         find.descendant(
           of: find.byKey(NavShell.railKey),
@@ -251,7 +247,6 @@ void main() {
       };
       for (final MapEntry<String, (String, Type)> d in destinations.entries) {
         if (d.key == t.nav.enseignant.compte) {
-          // NAV-REFONTE etape 3 : le Compte s'ouvre par le menu du pied.
           await tester.tap(find.byKey(NavShell.piedCompteKey));
           await tester.pumpAndSettle();
           await tester.tap(find.text(d.key).last);
@@ -325,8 +320,8 @@ void main() {
     });
   });
 
-  // DASH-ENS-ROUTE : « A terminer » a son adresse ; un rechargement Web ou un
-  // lien la garde, au lieu d'une page poussee sans adresse.
+  // « A terminer » a son adresse ; un rechargement Web ou un lien la garde, au
+  // lieu d'une page poussee sans adresse.
   group('DASH-ENS-ROUTE : la liste « A terminer » a son adresse', () {
     CahierEnRetard cahier(String id, String classe, int jour) => CahierEnRetard(
       seanceId: id,
@@ -395,9 +390,9 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     });
 
-    // DASH-ENS-ROUTE-R, mineur 2 : le retour d'une adresse ouverte
-    // directement (rechargement, lien) ramene a la Journee ; ouverte par
-    // « Voir tout », il revient a la page precedente.
+    // Mineur 2 : le retour d'une adresse ouverte directement (rechargement,
+    // lien) ramene a la Journee ; ouverte par « Voir tout », il revient a la
+    // page precedente.
     testWidgets('ouverte directement, le retour mene a la Journee', (
       WidgetTester tester,
     ) async {
@@ -473,9 +468,8 @@ void main() {
     });
   });
 
-  // DASH-ENS-LISTES : les remplacements au-dela de trois et toutes les
-  // « Alertes utiles » ont leur adresse, sous-routes de la Journee
-  // (DASH_STRATEGIE §5, lignes DASH-ENS-REMPL et DASH-ENS-ALERTES).
+  // Les remplacements au-dela de trois et toutes les « Alertes utiles » ont
+  // leur adresse, sous-routes de la Journee.
   group('DASH-ENS-LISTES : remplacements et alertes ont leur adresse', () {
     setUpAll(chargerPolicesDuDepot);
 
@@ -614,7 +608,7 @@ void main() {
         find.byKey(const ValueKey<String>('journee-remplacements-voir-tout')),
       );
       expect(routeur.state.matchedLocation, Routes.enseignantRemplacements);
-      // REMPL-1 : « Voir tout » mene a l'ecran commun des remplacements.
+      // « Voir tout » mene a l'ecran commun des remplacements.
       expect(find.byType(RemplacementsPage), findsOneWidget);
       expect(find.byType(CarteRemplacement), findsNWidgets(5));
       // Les plus proches d'abord.
@@ -744,8 +738,8 @@ void main() {
         await tester.pump(const Duration(seconds: 5));
       });
 
-      // Captures de preuve (docs/current/captures/REMPL-1b) : la Journee et
-      // son alerte, puis l'ecran commun ou elle mene, a 320 px texte x2 et a
+      // Captures de preuve : la Journee et son alerte, puis l'ecran commun ou
+      // elle mene, a 320 px texte x2 et a
       // 1440. Sautees sans CAPTURE_DIR.
       group('Capture REMPL-1b', skip: sautSansCapture, () {
         setUp(masquerRubanDebug);
@@ -856,8 +850,7 @@ void main() {
       }
     });
 
-    // DASH-ENS-LISTES-R (contre-revue) : une seule alerte cachee, le lien
-    // le dit au singulier.
+    // Une seule alerte cachee, le lien le dit au singulier.
     testWidgets('trois alertes : « Voir l autre alerte », au singulier', (
       WidgetTester tester,
     ) async {
@@ -886,8 +879,8 @@ void main() {
       expect(find.textContaining('Maryam'), findsOneWidget);
     });
 
-    // DASH-ENS-LISTES-R (contre-revue), WCAG 2.5.3 : le nom accessible du
-    // lien contient le texte visible « Voir tout », puis dit quoi.
+    // WCAG 2.5.3 : le nom accessible du lien contient le texte visible « Voir
+    // tout », puis dit quoi.
     testWidgets('« Voir tout » : le nom accessible commence par le visible', (
       WidgetTester tester,
     ) async {

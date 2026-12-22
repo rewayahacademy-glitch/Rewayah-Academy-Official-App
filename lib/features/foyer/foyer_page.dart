@@ -55,9 +55,9 @@ final Provider<DateTime Function()> horlogeFoyerProvider =
 
 /// Les classes d'un membre du foyer (port K6 `PortClassesFoyer`).
 ///
-/// En production, le port n'a pas encore de service (DB-TRV-07, adaptateur du
-/// lot C) : la lecture rend `CapaciteIndisponible`, et la page le dit une fois
-/// au lieu d'inventer une classe ou une absence de classe.
+/// En production, le port n'a pas encore de service : la lecture rend
+/// `CapaciteIndisponible`, et la page le dit une fois au lieu d'inventer une
+/// classe ou une absence de classe.
 final FutureProviderFamily<List<ClasseFoyer>, String> classesMembreProvider =
     FutureProvider.family<List<ClasseFoyer>, String>(
       (Ref ref, String eleveId) =>
@@ -66,27 +66,21 @@ final FutureProviderFamily<List<ClasseFoyer>, String> classesMembreProvider =
 
 /// Le Foyer (`/tuteur/foyer`, deuxieme destination du tuteur).
 ///
-/// Aucune maquette haute fidelite : la composition derive du manifeste
-/// visuel (section 2, ligne `/tuteur/foyer`) : contenu de l'ancienne capture
-/// « Foyer Member », rendu des lignes de rubrique de « Mon compte ». Titre,
-/// action « Ajouter un profil eleve » en tete, les membres en UN groupe a
-/// filets (prenom, classe quand elle est connue, statut d'acces en texte,
-/// chevron vers la fiche), les appareils partages en une ligne vers l'ecran
-/// du lot D, et l'option discrete « Creer mon profil eleve ». Aucun compteur
+/// Aucune maquette haute fidelite : la composition derive du manifeste visuel
+/// (section 2, ligne `/tuteur/foyer`) : contenu de l'ancienne capture « Foyer
+/// Member », rendu des lignes de rubrique de « Mon compte ». Aucun compteur
 /// decoratif. Des la tablette, les cartes en grille et, sous elles, la vue
-/// financiere, les transactions et les annexes (FI-5b, R1-04).
+/// financiere, les transactions et les annexes.
 ///
-/// **Ma famille du titulaire adulte** (EA-5, EA-5c) : quand
-/// [foyerTitulaireProvider] rend une valeur, la meme page devient « Ma
-/// famille » : la carte du titulaire EN TETE, y compris sur telephone
-/// (planches 3.1 et 6, decision E6), le groupe « Forfait famille » (la ligne
-/// de la place adulte, F21, et, apres un refus, « Faire une nouvelle
-/// demande », E5), les profils eleves, « Ajouter un profil eleve » sous eux
-/// sur telephone (planche 3.1), puis « Paiements du foyer », les appareils,
-/// et au pied « A propos du forfait famille » (planche 2.1) et « Creer mon
-/// profil eleve » (garde, planche 2.3 G, decision E6 ; il ouvre
-/// `CreerMonProfilPage`, N2, FA5). Sans valeur (le cas du tuteur
-/// aujourd'hui, EA-BR-14), rien ne change.
+/// **Ma famille du titulaire adulte** : quand [foyerTitulaireProvider] rend une
+/// valeur, la meme page devient « Ma famille » : la carte du titulaire EN TETE,
+/// y compris sur telephone (planches 3.1 et 6, decision E6), le groupe «
+/// Forfait famille » (la ligne de la place adulte, F21, et, apres un refus, «
+/// Faire une nouvelle demande », E5), les profils eleves, « Ajouter un profil
+/// eleve » sous eux sur telephone (planche 3.1), puis « Paiements du foyer »,
+/// les appareils, et au pied « A propos du forfait famille » (planche 2.1) et «
+/// Creer mon profil eleve » (garde, planche 2.3 G, decision E6 ; il ouvre
+/// `CreerMonProfilPage`, N2, FA5). Sans valeur, rien ne change.
 class FoyerPage extends ConsumerWidget {
   /// Cree la page.
   const FoyerPage({
@@ -102,10 +96,10 @@ class FoyerPage extends ConsumerWidget {
   /// routeur. La demonstration adulte y garde la personne dans sa coquille.
   final void Function(String chemin)? onAller;
 
-  /// Ouvre la place adulte quand sa ligne est une action (EA-6, EA-8).
+  /// Ouvre la place adulte quand sa ligne est une action.
   final VoidCallback? onPlaceAdulte;
 
-  /// Ouvre les paiements du foyer (EA-9).
+  /// Ouvre les paiements du foyer.
   final VoidCallback? onPaiementsFoyer;
 
   /// Ouvre « A propos du forfait famille » ; par defaut, la page est poussee
@@ -119,13 +113,11 @@ class FoyerPage extends ConsumerWidget {
   /// La carte du titulaire.
   static const Key titulaireKey = Key('foyer.titulaire');
 
-  /// « Recharger » (nom lu « Recharger {prenom} ») sous la carte d'un
-  /// enfant (FI-4).
+  /// « Recharger » (nom lu « Recharger {prenom} ») sous la carte d'un enfant.
   static Key rechargerPourKey(String eleveId) =>
       Key('foyer.finances.recharger.$eleveId');
 
-  /// « Voir le détail » sous la carte d'un enfant finance : sa fiche
-  /// Finances (FI-4, revue FI-VAGUE-R R1-08).
+  /// « Voir le détail » sous la carte d'un enfant finance : sa fiche Finances.
   static Key voirDetailKey(String eleveId) =>
       Key('foyer.finances.voirDetail.$eleveId');
 
@@ -141,7 +133,7 @@ class FoyerPage extends ConsumerWidget {
   /// Le lien « Creer mon profil eleve ».
   static const Key monProfilKey = Key('foyer.monProfil');
 
-  /// Le Foyer vide de l'adulte qui suit lui-meme les cours (UX-023).
+  /// Le Foyer vide de l'adulte qui suit lui-meme les cours.
   static const Key videMoiKey = Key('foyer.vide.moi');
 
   /// Le lien « Relire les classes » apres un echec de lecture.
@@ -156,8 +148,8 @@ class FoyerPage extends ConsumerWidget {
       propre();
       return;
     }
-    // TRANSITIONS (11/11/2026) : une page du routeur, donc la descente du
-    // catalogue, le geste de retour et les boutons du navigateur.
+    // TRANSITIONS : une page du routeur, donc la descente du catalogue, le
+    // geste de retour et les boutons du navigateur.
     unawaited(GoRouter.of(context).push(RoutesN2.foyerAProposForfait));
   }
 
@@ -171,8 +163,8 @@ class FoyerPage extends ConsumerWidget {
       if (propre != null) {
         propre(chemin);
       } else {
-        // NAV-FAMILLE-ENSEIGNANT : tout ce que la liste ouvre descend
-        // (empile) ; le retour la rend avec sa position.
+        // Tout ce que la liste ouvre descend (empile) ; le retour la rend avec
+        // sa position.
         if (routeur != null) unawaited(routeur.push<void>(chemin));
       }
     }
@@ -200,20 +192,18 @@ class FoyerPage extends ConsumerWidget {
         ? null
         : lectureAdulte.requireValue;
 
-    // L'action d'ajout tient a droite du titre sur bureau. En dessous de
-    // 1200, le titre, la bascule de theme, la cloche et le libelle complet
-    // ne tiennent pas toujours sur une ligne (358 sur telephone) : pour le
-    // tuteur, elle passe juste sous le titre, hors de la zone defilante ; pour
-    // le titulaire adulte, sous les profils eleves, apres la carte du
-    // titulaire qui reste en tete (planche 3.1, decision E6). Une seule
-    // action, un seul endroit. CTA dominant « libelle + fleche » (03, section
-    // 3 point 3).
+    // L'action d'ajout tient a droite du titre sur bureau. En dessous de 1200,
+    // le titre, la bascule de theme, la cloche et le libelle complet ne
+    // tiennent pas toujours sur une ligne (358 sur telephone) : pour le tuteur,
+    // elle passe juste sous le titre, hors de la zone defilante ; pour le
+    // titulaire adulte, sous les profils eleves, apres la carte du titulaire
+    // qui reste en tete (planche 3.1, decision E6). Une seule action, un seul
+    // endroit. CTA dominant « libelle + fleche » (03, section 3 point 3).
     //
     // Avec les finances rendues, « Recharger plusieurs profils » est le seul
-    // bouton plein et l'ajout passe en secondaire, a sa place (Q-FI-2,
-    // E-17, revue FI-VAGUE-R R1-01). Sans source de paiement (production),
-    // en chargement ou en erreur, « Ajouter un profil eleve » est le bouton
-    // plein (FI-Q1 (a), decide par delegation le 05/10).
+    // bouton plein et l'ajout passe en secondaire, a sa place. Sans source de
+    // paiement (production), en chargement ou en erreur, « Ajouter un profil
+    // eleve » est le bouton plein.
     final AsyncValue<FinancesFoyer> finances = ref.watch(financesFoyerProvider);
     final bool avecFinances = financesDisponibles(finances);
     final Widget ajouter = ActionPrincipale(
@@ -227,18 +217,14 @@ class FoyerPage extends ConsumerWidget {
       onPress: () => aller(Routes.tuteurAjouterEnfant),
     );
 
-    // FI-5b : des la tablette, la synthese et les cartes des enfants sur
-    // toute la largeur utile, les cartes en grille (guide V4 §5.1
-    // « Desktop », maquette 05 ; revue FI-VAGUE-R R1-04). Le titulaire
-    // adulte a la meme composition (E-11, R1-06) : sa carte et sa place en
-    // tete, puis la meme synthese et les memes cartes.
+    // Le titulaire adulte a la meme composition (E-11, R1-06) : sa carte et sa
+    // place en tete, puis la meme synthese et les memes cartes.
     final bool large = gabarit.estLarge;
-    // L3 : sur bureau, la synthese des soldes et la dette de la famille
-    // gardent TOUTE la largeur, en tete, au-dessus des deux colonnes
-    // (« quatre blocs cote a cote », FI-5, R1-03 ; la dette en tete, F-36).
-    // Elles ne sont posees la que quand les profils sont rendus, comme
-    // avant ; le titulaire adulte garde sa carte en tete (E6) : pour lui, la
-    // synthese reste dans la colonne des profils.
+    // Sur bureau, la synthese des soldes et la dette de la famille gardent
+    // TOUTE la largeur, en tete, au-dessus des deux colonnes. Elles ne sont
+    // posees la que quand les profils sont rendus, comme avant ; le titulaire
+    // adulte garde sa carte en tete (E6) : pour lui, la synthese reste dans la
+    // colonne des profils.
     final bool teteHaute =
         bureau && adulte == null && profilsRendus(lireProfilsFoyer(ref));
     final Widget profils = KeyedSubtree(
@@ -252,10 +238,9 @@ class FoyerPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              // PROFIL-TITULAIRE (garde-cap, 07/11/2026) : une seule carte
-              // par personne. Quand son profil eleve est dans « Profils
-              // eleves » (`profils_du_foyer_v`), le titulaire n'a plus que sa
-              // carte « Vous ». Cette carte-ci ne portait aucun geste
+              // Une seule carte par personne. Quand son profil eleve est dans «
+              // Profils eleves » (`profils_du_foyer_v`), le titulaire n'a plus
+              // que sa carte « Vous ». Cette carte-ci ne portait aucun geste
               // (identite seule) : rien ne devient inaccessible, la place
               // adulte et les paiements restent dessous.
               if (!titulaireDansProfils(ref)) ...<Widget>[
@@ -302,11 +287,11 @@ class FoyerPage extends ConsumerWidget {
               if (!bureau) ...<Widget>[Ecart.vLg, ajouter],
             ],
           );
-    // L3 (maquettes famille, 11/12/2026) : ce qui n'est pas un profil se
-    // range en deux blocs, « Appareils partages » et « Actions utiles » (les
-    // gestes de la famille : inviter, paiements du foyer), suivis des deux
-    // liens du pied. Ordinateur : colonne de droite ; tablette : deux colonnes
-    // sous les profils ; telephone : l'un sous l'autre. Aucune ligne retiree.
+    // Ce qui n'est pas un profil se range en deux blocs, « Appareils partages »
+    // et « Actions utiles » (les gestes de la famille : inviter, paiements du
+    // foyer), suivis des deux liens du pied. Ordinateur : colonne de droite ;
+    // tablette : deux colonnes sous les profils ; telephone : l'un sous
+    // l'autre. Aucune ligne retiree.
     final Widget appareilFamilial = KeyedSubtree(
       key: appareilsKey,
       child: GroupeReglages(
@@ -342,8 +327,8 @@ class FoyerPage extends ConsumerWidget {
           // Deux liens, deux cibles : jamais colles, meme a 200 %.
           Ecart.vSm,
         ],
-        // UX-023 : plus de « Créer mon profil élève » a qui l'a deja ; la
-        // page qu'il ouvre le disait apres coup (« rien a créer »).
+        // Plus de « Créer mon profil élève » a qui l'a deja ; la page qu'il
+        // ouvre le disait apres coup (« rien a créer »).
         if (!monProfilEleveConfirme(ref))
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -394,17 +379,17 @@ class FoyerPage extends ConsumerWidget {
         : droite;
 
     return PageShell(
-      // ONGLETS-FAMILLE : le Foyer est range sous Compte, son parent : la
-      // fleche (comme le retour systeme) y ramene.
+      // Le Foyer est range sous Compte, son parent : la fleche (comme le retour
+      // systeme) y ramene.
       onRetour: () => retourBureau(context, repli: Routes.tuteurCompte),
       // En-tete sobre (K-42 point 5) : « Ma famille » pour le titulaire
       // adulte, comme sa ligne de Mon espace.
       titre: adulte == null ? t.foyer.titre : t.adulte.famille.maFamille,
       // « Soldes et paiements » quand les finances sont lues, rendues ou en
       // echec (maquettes 03 et 05, R1-09 : le titre de la synthese, qui dit
-      // alors son contenu ou son erreur) ; pendant le chargement et sans
-      // source (production), le sous-titre d'avant : jamais un sous-titre
-      // pose une image puis retire (contre-revue FI-VAGUE-CORR).
+      // alors son contenu ou son erreur) ; pendant le chargement et sans source
+      // (production), le sous-titre d'avant : jamais un sous-titre pose une
+      // image puis retire.
       sousTitre: avecFinances && (finances.hasValue || finances.hasError)
           ? t.foyer.finances.titre
           : adulte == null
@@ -418,7 +403,7 @@ class FoyerPage extends ConsumerWidget {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                // N2 : ce qui attend une reponse, en tete (alerte d'abord).
+                // Ce qui attend une reponse, en tete (alerte d'abord).
                 AlertesSecondAdulte(aller: aller),
                 if (teteHaute)
                   SyntheseSoldesFoyer(
@@ -446,7 +431,7 @@ class FoyerPage extends ConsumerWidget {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                // N2 : ce qui attend une reponse, en tete (alerte d'abord).
+                // Ce qui attend une reponse, en tete (alerte d'abord).
                 AlertesSecondAdulte(aller: aller),
                 membres,
                 Ecart.vSection,
@@ -457,11 +442,10 @@ class FoyerPage extends ConsumerWidget {
   }
 }
 
-/// Sous les profils, des la tablette : « Vue financiere du foyer » et
-/// « Dernieres transactions » (FI-5b, R1-04). Sur bureau, cote a cote
-/// (maquette 05) sur toute la largeur, sous les deux colonnes ; a la tablette,
-/// l'un sous l'autre, jamais deux colonnes serrees. Sans source (production),
-/// rien : aucun bloc d'argent.
+/// Sous les profils, des la tablette : « Vue financiere du foyer » et «
+/// Dernieres transactions ». Sur bureau, cote a cote (maquette 05) sur toute la
+/// largeur, sous les deux colonnes ; a la tablette, l'un sous l'autre, jamais
+/// deux colonnes serrees. Sans source (production), rien : aucun bloc d'argent.
 class _FinancesFoyer extends ConsumerWidget {
   const _FinancesFoyer({
     required this.aller,
@@ -544,9 +528,9 @@ class _ActionsUtiles extends ConsumerWidget {
     final LigneRubrique? secondAdulte = LignesSecondAdulte.ligne(ref, aller);
     final List<LigneRubrique> lignes = <LigneRubrique>[
       ?secondAdulte,
-      // Une ligne vers la page des paiements du foyer (EA-9), sur tous les
-      // gabarits. Les soldes ne sont plus repetes ici : la synthese et les
-      // cartes des enfants les portent (E-11, revue FI-VAGUE-R R1-06).
+      // Une ligne vers la page des paiements du foyer, sur tous les gabarits.
+      // Les soldes ne sont plus repetes ici : la synthese et les cartes des
+      // enfants les portent.
       if (adulte)
         LigneRubrique(
           cle: paiementsFoyerKey,
@@ -575,8 +559,8 @@ const double _largeurMinCarte = 300;
 /// Au plus trois cartes cote a cote (maquette 05).
 const int _colonnesMax = 3;
 
-/// Les cartes des enfants en grille (FI-5b) : autant de colonnes que la
-/// largeur en tient, de une a trois. Une seule colonne : la pile d'avant.
+/// Les cartes des enfants en grille : autant de colonnes que la largeur en
+/// tient, de une a trois. Une seule colonne : la pile d'avant.
 class _GrilleCartes extends StatelessWidget {
   const _GrilleCartes(this.cartes);
 
@@ -638,10 +622,10 @@ bool titulaireDansProfils(WidgetRef ref) {
   return eleves?.any((EleveDuFoyer e) => e.id == moi) ?? false;
 }
 
-/// Les membres : chargement, contenu, vide, erreur, hors ligne.
-/// Vrai seulement quand le serveur confirme que la personne connectee a son
-/// propre profil eleve (`profil_eleve_titulaire_existe`, 0056). Chargement ou
-/// echec : faux, la page garde ses messages d'avant (UX-023).
+/// Les membres : chargement, contenu, vide, erreur, hors ligne. Vrai seulement
+/// quand le serveur confirme que la personne connectee a son propre profil
+/// eleve (`profil_eleve_titulaire_existe`, 0056). Chargement ou echec : faux,
+/// la page garde ses messages d'avant.
 bool monProfilEleveConfirme(WidgetRef ref) {
   final AsyncValue<bool> existe = ref.watch(profilEleveTitulaireExisteProvider);
   return existe.hasValue && !existe.hasError && existe.requireValue;
@@ -694,8 +678,7 @@ class _Membres extends ConsumerWidget {
     final bool monProfil = monProfilEleveConfirme(ref);
 
     // Sans reseau, un echec n'est pas « le serveur n'a pas repondu » : le
-    // bandeau de `PageShell` dit le reseau, le bloc dit ce qui manque
-    // (EA-HL-DOUBLE-1).
+    // bandeau de `PageShell` dit le reseau, le bloc dit ce qui manque.
     if (sansDonneesHorsLigne(profils, horsLigne: horsLigne)) {
       return EtatSansDonnees(
         quoi: t.foyer.profilsSansDonnees,
@@ -766,7 +749,7 @@ class _ListeMembres extends ConsumerWidget {
     final AsyncValue<Map<String, AccentProfil>> accents = ref.watch(
       accentsProfilsProvider,
     );
-    // FI-4 : la finance de chaque enfant, quand la source la rend.
+    // La finance de chaque enfant, quand la source la rend.
     final Map<String, FinancesProfil> finances = financesParProfil(
       ref.watch(financesFoyerProvider),
     );
@@ -793,9 +776,8 @@ class _ListeMembres extends ConsumerWidget {
       );
       final Widget carte = CarteMembre(
         profil: profil,
-        // PROFIL-TITULAIRE (garde-cap, 07/11/2026) : une seule carte par
-        // personne. Le profil eleve du titulaire porte son prenom et
-        // « Vous » ; il ouvre sa fiche eleve comme les autres.
+        // Une seule carte par personne. Le profil eleve du titulaire porte son
+        // prenom et « Vous » ; il ouvre sa fiche eleve comme les autres.
         legende: profil.eleveId == moi
             ? '${t.foyer.membre.vous} · $legende'
             : legende,
@@ -803,12 +785,11 @@ class _ListeMembres extends ConsumerWidget {
         finance: finance,
         onPress: () => aller(Routes.ficheElevePour(profil.eleveId)),
       );
-      // Une action sous la carte, jamais dedans (aucun bouton dans un
-      // bouton : toute la carte ouvre la fiche). « Recharger » quand le
-      // profil en a besoin, le meme flux que la recharge de plusieurs
-      // profils, l'enfant coche (guide V4 §4) ; sinon « Voir le détail »,
-      // sa fiche Finances (02_DECOUPAGE FI-4, R1-08). Le prenom est dans le
-      // nom lu, pas dans le libelle visible (R1-10).
+      // Une action sous la carte, jamais dedans (aucun bouton dans un bouton :
+      // toute la carte ouvre la fiche). « Recharger » quand le profil en a
+      // besoin, le meme flux que la recharge de plusieurs profils, l'enfant
+      // coche ; sinon « Voir le détail », sa fiche Finances. Le prenom est dans
+      // le nom lu, pas dans le libelle visible (R1-10).
       final LienFleche? action = finance == null
           ? null
           : aRecharger(finance)
@@ -825,10 +806,7 @@ class _ListeMembres extends ConsumerWidget {
               key: FoyerPage.voirDetailKey(profil.eleveId),
               libelle: t.foyer.finances.voirDetail,
               libelleSemantique: t.foyer.finances.voirDetailSemantique(
-                dePrenom: deDevant(
-                  profil.prenom,
-                  cle: 'foyer.finances.voirDetailSemantique',
-                ),
+                dePrenom: deDevant(profil.prenom),
               ),
               onPress: () =>
                   aller(Routes.ficheEleveSousPage(profil.eleveId, 'finances')),
@@ -858,14 +836,12 @@ class _ListeMembres extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // FI-4 (guide V4 §5.1, maquette 03) : la synthese des soldes en tete,
-        // puis les cartes des enfants.
+        // La synthese des soldes en tete, puis les cartes des enfants.
         if (avecTete) ...<Widget>[
           SyntheseSoldesFoyer(
             onRechargerPlusieurs: () => aller(Routes.tuteurFoyerRecharge),
           ),
-          // PAIEMENT-FAMILLE-ACCES (D7) : la dette de la famille, quand elle
-          // existe ; rien sinon.
+          // La dette de la famille, quand elle existe ; rien sinon.
           const CarteDetteFamille(),
         ],
         // Une carte par enfant (maquette 11, K-62), separees par l'ecart des
@@ -873,9 +849,8 @@ class _ListeMembres extends ConsumerWidget {
         Semantics(
           header: true,
           child: Text(
-            // « Profils élèves » pour tous les titulaires (FI-Q3 (b), decide
-            // par delegation le 05/10) : juste aussi quand le titulaire
-            // adulte suit lui-meme des cours.
+            // « Profils élèves » pour tous les titulaires : juste aussi quand
+            // le titulaire adulte suit lui-meme des cours.
             t.foyer.membres,
             style: palette.inkStrong.applyTo(
               Theme.of(context).textTheme.titleMedium ?? const TextStyle(),
@@ -931,8 +906,8 @@ class _CarteTitulaire extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    // Hors ligne, une identite deja lue reste affichee ; sans elle, le bloc
-    // dit ce qui manque, le bandeau dit le reseau (EA-HL-DOUBLE-1).
+    // Hors ligne, une identite deja lue reste affichee ; sans elle, le bloc dit
+    // ce qui manque, le bandeau dit le reseau.
     final AsyncValue<IdentiteTitulaire> identite = lectureHorsLigne(
       ref.watch(identiteTitulaireProvider),
       horsLigne: horsLigne,

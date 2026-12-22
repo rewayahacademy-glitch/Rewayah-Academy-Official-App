@@ -1,9 +1,5 @@
-// COM-STU-2 : Le Studio, Aujourd'hui (`StudioTodayBoard`, COM-W00, COM-M04 ;
-// spec section 7, section 8.1, section 17 COM-W00, section 23, section 25),
-// rendu par la vraie `StudioPage` a son adresse `/admin/studio`. Mesures a
-// 390, 768 et 1440, en francais et en arabe (RTL), clair et sombre, texte
-// x2 ; etats avec activite, vide, chargement, erreur, hors ligne,
-// indisponible ; R-COM-08 sur les lignes d'activite.
+// Le Studio, Aujourd'hui, rendu par la vraie `StudioPage` a son adresse
+// `/admin/studio`.
 
 import 'dart:async';
 
@@ -127,7 +123,7 @@ void main() {
       for (final String titre in _titresBlocs()) {
         expect(find.text(titre), findsWidgets, reason: titre);
       }
-      // Trois colonnes fonctionnelles (COM-W00), de gauche a droite.
+      // Trois colonnes fonctionnelles, de gauche a droite.
       for (int i = 0; i < 3; i++) {
         expect(find.byKey(TableauAujourdhui.cleColonne(i)), findsOneWidget);
       }
@@ -375,9 +371,6 @@ void main() {
         attente: Completer<void>(),
       );
       await _monterAujourdhui(tester, activite: port, stabiliser: false);
-      // COM-RC tour 6 (UX_REVIEW_COM-STU-2 point 14) : le squelette a la
-      // forme d'Aujourd'hui, plus `Skeleton.liste()` ; il parait apres son
-      // delai (200 ms).
       await tester.pump(const Duration(milliseconds: 250));
       expect(find.byKey(TableauAujourdhui.cleSquelette), findsOneWidget);
       expect(

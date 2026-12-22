@@ -1,7 +1,3 @@
-// Defaut du 30/10/2026, cote tuteur (et adulte titulaire, compte tuteur) : la
-// carte de la Classe dit le cours du moment tire de l'horloge de la Classe
-// quand sa seance n'existe pas encore, au lieu de la seance de la semaine
-// suivante.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';

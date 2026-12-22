@@ -1,9 +1,9 @@
-// CPT-DIR-2, Q-10 = a (decide par delegation le 05/10) : tout l'espace
-// Comptable est traduit en arabe. Ce test echoue des qu'une cle `comptable.*`,
-// `admin.finance.aValider` ou un texte des composants partages affiches dans
-// l'espace Comptable manque dans `assets/i18n/ar.i18n.json`, est vide, ou n'a
-// pas les memes parametres que le francais. slang retomberait sinon en
-// silence sur le francais (fallback_strategy: base_locale).
+// Q-10 = a : tout l'espace Comptable est traduit en arabe. Ce test echoue des
+// qu'une cle `comptable.*`, `admin.finance.aValider` ou un texte des composants
+// partages affiches dans l'espace Comptable manque dans
+// `assets/i18n/ar.i18n.json`, est vide, ou n'a pas les memes parametres que le
+// francais. slang retomberait sinon en silence sur le francais
+// (fallback_strategy: base_locale).
 
 import 'dart:convert';
 import 'dart:io';

@@ -1,6 +1,6 @@
-// Defaut 1.8 (robot pieges_1, 06/11/2026) : apres un rechargement, le prenom
-// saisi pendant l'inscription etait perdu. Le brouillon se garde sur
-// l'appareil le temps de l'inscription, puis s'efface.
+// Defaut 1.8 : apres un rechargement, le prenom saisi pendant l'inscription
+// etait perdu. Le brouillon se garde sur l'appareil le temps de l'inscription,
+// puis s'efface.
 //
 // Un rechargement est simule par un nouveau conteneur : la memoire de
 // l'application repart de zero, celle de l'appareil reste.

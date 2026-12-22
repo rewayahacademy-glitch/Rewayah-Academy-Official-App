@@ -1,11 +1,8 @@
-// Captures avant / apres du lot l1-boutons (BTN-CENTRE-1, BTN-TESTER-1,
-// PHOTO-LIEN-1) : revue du directeur des 01 et 02/10/2026.
-//
 // N'utilise que des API presentes avant et apres le lot, pour rendre les memes
 // ecrans sur les deux versions du code : `CAPTURE_PREFIXE` vaut `avant` ou
 // `apres` et prefixe le nom des PNG.
 //
-// Saute sans CAPTURE_DIR (voir LISEZ-MOI.md du meme dossier).
+// Saute sans CAPTURE_DIR.
 
 import 'dart:io';
 

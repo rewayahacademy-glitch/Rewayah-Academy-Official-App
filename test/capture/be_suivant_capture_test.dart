@@ -1,5 +1,5 @@
-// BE-SUIVANT (lot BE-1b, 16/11/2026) : captures du dossier dans sa file,
-// 360 et 1366, francais et arabe. Donnees fictives. Saute sans CAPTURE_DIR.
+// BE-SUIVANT : captures du dossier dans sa file, 360 et 1366, francais et
+// arabe. Donnees fictives. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -8,8 +8,8 @@ import 'filter_pill.dart';
 ///
 /// **Le nom humain seul se montre**, jamais le code technique -- interdiction
 /// UX explicite de la mission qui a ouvert le domaine Pedagogie. Partage par
-/// les trois ecrans qui proposent un niveau reel : Diagnostics (`ADM-10`),
-/// Progression (`ADM-11`) et Evaluations (`ADM-12`).
+/// les trois ecrans qui proposent un niveau reel : Diagnostics, Progression et
+/// Evaluations.
 class SelecteurNiveauProgramme extends StatelessWidget {
   /// Cree le selecteur.
   const SelecteurNiveauProgramme({

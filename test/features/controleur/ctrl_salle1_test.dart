@@ -1,9 +1,9 @@
-// CTRL-SALLE-1 (revue du directeur) : la salle vue par le controleur.
+// La salle vue par le controleur.
 // - Les avatars restent dans leur tuile, a 320 et 390 px.
-// - La mention « visite de controle possible » n'est pas rendue au
-//   controleur (les roles enseignant et eleve la gardent : salle_test.dart).
-// - Un seul controle a la fois par Classe : une salle deja controlee ne
-//   propose pas « Commencer le controle » et dit quoi faire (K-59).
+// - La mention « visite de controle possible » n'est pas rendue au controleur
+// (les roles enseignant et eleve la gardent : salle_test.dart).
+// - Un seul controle a la fois par Classe : une salle deja controlee ne propose
+// pas « Commencer le controle » et dit quoi faire (K-59).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

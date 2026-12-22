@@ -45,20 +45,20 @@ class FormulaireStripe extends StatelessWidget {
   final String phrase;
   final String libelleRetour;
 
-  /// PAY-UX : la ligne sous le formulaire, deja traduite.
+  /// La ligne sous le formulaire, deja traduite.
   final String rassurance;
 
-  /// LINK-CHOIX : les libelles de l'element de paiement, deja traduits.
+  /// Les libelles de l'element de paiement, deja traduits.
   final String libellePayer;
   final String libelleOuCarte;
   final String libelleEnCours;
   final String libelleRefus;
 
-  /// H1 : le libelle du total et la phrase d'un envoi impossible.
+  /// Le libelle du total et la phrase d'un envoi impossible.
   final String libelleTotal;
   final String libelleEnvoiImpossible;
 
-  /// H1 : le signalement d'une erreur du formulaire au serveur.
+  /// Le signalement d'une erreur du formulaire au serveur.
   final void Function(String etape, String message)? onSignaler;
 
   @override

@@ -222,9 +222,8 @@ class _DepotCacheStorage implements DepotLivres {
   }
 }
 
-/// CHARGEMENT-CODE-1 : dans le navigateur.
 const bool estNavigateur = true;
 
-/// CHARGEMENT-CODE-1 : le navigateur ne donne aucune erreur de socket ; une
-/// `ClientException` ne prouve pas une coupure (voir `motifEchecDe`).
+/// Le navigateur ne donne aucune erreur de socket ; une `ClientException` ne
+/// prouve pas une coupure (voir `motifEchecDe`).
 bool estCoupure(Object? erreur) => false;

@@ -1,10 +1,10 @@
-// Le fuseau horaire du candidat (CAND-01) : deduit de l'appareil, puis confirme
-// par une carte (« Chez vous, il est 14:05 ? », Oui ou Changer). Il ne part
-// jamais sans cette confirmation : le fuseau commande l'heure de l'entretien
-// (« un fuseau ne se devine pas », PORTS, Heures).
+// Le fuseau horaire du candidat : deduit de l'appareil, puis confirme par une
+// carte (« Chez vous, il est 14:05 ? », Oui ou Changer). Il ne part jamais sans
+// cette confirmation : le fuseau commande l'heure de l'entretien (« un fuseau
+// ne se devine pas », PORTS, Heures).
 //
-// Sans fuseau lisible sur l'appareil (hors web), la carte n'est pas posee :
-// la personne choisit sa ville dans une liste, sans taper un identifiant.
+// Sans fuseau lisible sur l'appareil (hors web), la carte n'est pas posee : la
+// personne choisit sa ville dans une liste, sans taper un identifiant.
 library;
 
 import 'package:flutter/material.dart';

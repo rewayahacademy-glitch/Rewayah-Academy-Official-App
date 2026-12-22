@@ -10,14 +10,14 @@ import 'lecteur_qr.dart';
 /// web).
 ///
 /// - Demarrage manuel (`autoStart: false`) et cycle de vie tenu par l'ecran
-///   (`useAppLifecycleState: false`) : c'est l'ecran qui arrete la camera en
-///   arriere-plan et la rend a la sortie.
+/// (`useAppLifecycleState: false`) : c'est l'ecran qui arrete la camera en
+/// arriere-plan et la rend a la sortie.
 /// - QR code seulement : un code-barres de produit n'est meme pas lu.
-/// - Sur le web, le paquet n'arrete jamais les pistes de la camera
-///   (CAMERA-JUMELAGE, 12/11/2026) : [CycleCameraLecteur] les ferme a chaque
-///   arret, a la liberation, et quand `start()` finit apres la liberation.
+/// - Sur le web, le paquet n'arrete jamais les pistes de la camera :
+/// [CycleCameraLecteur] les ferme a chaque arret, a la liberation, et quand
+/// `start()` finit apres la liberation.
 /// - Aucun message du paquet n'est montre (ils sont en anglais) : les erreurs
-///   deviennent un [EtatCamera], que l'ecran dit en francais.
+/// deviennent un [EtatCamera], que l'ecran dit en francais.
 class LecteurQrMobileScanner implements LecteurQr {
   /// Cree l'adaptateur (camera non demarree).
   LecteurQrMobileScanner()

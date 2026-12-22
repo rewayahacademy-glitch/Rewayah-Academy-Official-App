@@ -49,18 +49,16 @@ const Duration seuilOuvertureSalle = Duration(minutes: 20);
 /// horloges serveur veut dire « essai possible », jamais « entree ».
 const Duration seuilEntreeSalle = Duration(minutes: 5);
 
-/// C1-FENETRE : vrai quand il reste plus de [seuilEntreeSalle] avant le
-/// debut, c'est-a-dire quand seule l'avant-salle est ouverte (essai de la
-/// camera et du micro) et que la classe ne l'est pas encore. [restant] est le
-/// temps jusqu'au debut ; `null` (inconnu) ne dit rien de sur : faux.
+/// Vrai quand il reste plus de [seuilEntreeSalle] avant le debut, c'est-a-dire
+/// quand seule l'avant-salle est ouverte (essai de la camera et du micro) et
+/// que la classe ne l'est pas encore. [restant] est le temps jusqu'au debut ;
+/// `null` (inconnu) ne dit rien de sur : faux.
 ///
 /// La seule regle des etiquettes de phase de T-20 a T-5 (« Essai possible »,
 /// jamais « Salle ouverte ») : un ecran ne refait pas ce calcul.
 ///
-/// SALLE-20-ENSEIGNANT (11/12/2026, guide de l'enseignant, partie 6 : « la
-/// salle est ouverte 20 minutes avant ») : pour l'[enseignant] de la seance,
-/// la salle s'ouvre avec l'avant-salle ; il n'a pas d'etape « essai
-/// seulement » (faux). Le serveur seul decide
+/// Pour l'[enseignant] de la seance, la salle s'ouvre avec l'avant-salle ; il
+/// n'a pas d'etape « essai seulement » (faux). Le serveur seul decide
 /// (`private.salle_porte_ouverte`, reglage `salle_ouverture_enseignant_minutes`
 /// de `app_config`, migration 20261211296000) ; s'il refuse, la salle attend
 /// dans l'avant-salle l'heure qu'il donne.
@@ -108,9 +106,9 @@ class ResultatPreVol {
   /// Vrai quand la seance peut commencer.
   ///
   /// **Le micro suffit, et c'est deliberе** : pour une academie de Coran,
-  /// l'audio prime sur la video (specification section 17 et ADR-001). Un
-  /// eleve sans camera -- ou dont la politique camera l'interdit, ce qui est le
-  /// defaut pour un mineur -- doit pouvoir suivre son cours.
+  /// l'audio prime sur la video. Un eleve sans camera -- ou dont la politique
+  /// camera l'interdit, ce qui est le defaut pour un mineur -- doit pouvoir
+  /// suivre son cours.
   bool get peutEntrer => microDisponible && !permissionRefusee;
 }
 
@@ -142,11 +140,10 @@ class ServicePreVolLiveKit implements ServicePreVol {
     try {
       final List<lk.MediaDevice> appareils =
           await (enumerer ?? lk.Hardware.instance.enumerateDevices)();
-      // SITUATIONS-GRAVES (directeur, 11/11/2026, defaut n° 3) : un refus
-      // deja donne se lit AVANT l'entree, sans rien demander ni ouvrir
-      // (`navigator.permissions`). Avant, il n'apparaissait qu'au premier
-      // appui sur le micro, deja dans la salle, et l'echec etait muet. Un
-      // navigateur qui ne sait pas le dire rend `null` : rien n'est suppose.
+      // Un refus deja donne se lit AVANT l'entree, sans rien demander ni ouvrir
+      // (`navigator.permissions`). Avant, il n'apparaissait qu'au premier appui
+      // sur le micro, deja dans la salle, et l'echec etait muet. Un navigateur
+      // qui ne sait pas le dire rend `null` : rien n'est suppose.
       final String? permission =
           await (lirePermission ?? plateforme.lirePermissionMicro)();
 

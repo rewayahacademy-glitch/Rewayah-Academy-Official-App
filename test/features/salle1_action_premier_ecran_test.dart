@@ -1,8 +1,7 @@
-// SALLE-1-TOUT-ICI, suite (arbitrage du garde-cap du 07/11, PLAN-TROIS-SALLES
-// §2, option c) : sur la piece et sur la candidature, l'action principale
-// n'y conclut pas une lecture ; elle se voit donc SANS DEFILER sur un
-// telephone de 390 x 844 (texte x1). Mesures de B avant ce lot : piece
-// y ~ 954, candidature y ~ 834 a 942.
+// Suite : sur la piece et sur la candidature, l'action principale n'y conclut
+// pas une lecture ; elle se voit donc SANS DEFILER sur un telephone de 390 x
+// 844 (texte x1). Mesures de B avant ce lot : piece y ~ 954, candidature y ~
+// 834 a 942.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

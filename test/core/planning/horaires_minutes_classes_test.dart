@@ -1,5 +1,5 @@
-// HORAIRES-MINUTES, suite (04/12/2026) : une classe a une heure avec minutes
-// (18:30). Les lectures et l'ecriture cote application.
+// Suite : une classe a une heure avec minutes (18:30). Les lectures et
+// l'ecriture cote application.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/gestion_eleves/classes_attente_foyer.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart';

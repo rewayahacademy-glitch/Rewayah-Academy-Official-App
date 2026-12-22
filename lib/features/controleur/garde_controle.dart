@@ -1,10 +1,9 @@
-// Les etats transverses du controle (CT-9) : acces perdu ou absent
-// (P-CTR-01).
+// Les etats transverses du controle : acces perdu ou absent.
 //
-// Refus par defaut (C7, doc 08 §9.5) : autorisation perdue, incertaine ou
-// inconnue, rien du contenu precedent ne reste affiche ; les messages sont
-// generiques et ne revelent aucun detail de securite. La barriere reste le
-// serveur (BR-1) : cette garde n'est qu'une commodite d'affichage.
+// Refus par defaut : autorisation perdue, incertaine ou inconnue, rien du
+// contenu precedent ne reste affiche ; les messages sont generiques et ne
+// revelent aucun detail de securite. La barriere reste le serveur : cette garde
+// n'est qu'une commodite d'affichage.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

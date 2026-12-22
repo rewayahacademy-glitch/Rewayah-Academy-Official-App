@@ -10,23 +10,21 @@ import '../tc_bibliotheque/recherche_catalogue.dart';
 import '../widgets/selecteur_personne.dart';
 import 'service_comptes.dart';
 
-/// Les personnes qu'un formulaire d'administration peut proposer pour un
-/// role (FORM-L2).
+/// Les personnes qu'un formulaire d'administration peut proposer pour un role.
 ///
 /// **Aucune lecture serveur de plus** : derive de [comptesProvider]
 /// (`comptes_admin()`, qui rend role, prenom et nom). Ne retient que les
 /// comptes actifs ou provisoires, les seuls que les RPC `creer_groupe`,
 /// `ajouter_eleve_groupe` (`0019_groupes_durcissement.sql`) et
 /// `planifier_evaluation` (`0023_evaluations.sql`) acceptent : proposer un
-/// compte en attente ferait choisir une personne que le serveur refuse.
-/// Tri par nom, sans accent ni casse.
+/// compte en attente ferait choisir une personne que le serveur refuse. Tri par
+/// nom, sans accent ni casse.
 ///
-/// **Une projection, pas un `FutureProvider`, et l'echec d'abord** : Riverpod
-/// 3 relance seul un provider en echec, et pendant cette relance l'etat est
-/// a la fois « en chargement » et « en erreur ». Un `FutureProvider` qui
-/// attendrait `comptesProvider.future`, comme `whenData`, repasserait en
-/// simple chargement : l'echec de lecture ne se verrait jamais (mesure du
-/// test FORM-L2).
+/// **Une projection, pas un `FutureProvider`, et l'echec d'abord** : Riverpod 3
+/// relance seul un provider en echec, et pendant cette relance l'etat est a la
+/// fois « en chargement » et « en erreur ». Un `FutureProvider` qui attendrait
+/// `comptesProvider.future`, comme `whenData`, repasserait en simple chargement
+/// : l'echec de lecture ne se verrait jamais.
 final ProviderFamily<AsyncValue<List<PersonneProposee>>, AppRole>
 personnesProposablesProvider =
     Provider.family<AsyncValue<List<PersonneProposee>>, AppRole>((
@@ -71,7 +69,7 @@ List<PersonneProposee> personnesProposablesDepuis(
   );
 }
 
-/// D5 (30/10/2026) : qui « Ajouter un eleve » propose pour UNE classe.
+/// Qui « Ajouter un eleve » propose pour UNE classe.
 ///
 /// `eleves_proposables_classe(p_groupe_id)` rend les eleves actifs, comme
 /// [personnesProposablesDepuis] avec [AppRole.student], plus l'adulte qui

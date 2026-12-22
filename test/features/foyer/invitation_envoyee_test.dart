@@ -1,6 +1,6 @@
-// INVITATION-SECOND-ADULTE (07/11/2026) : le titulaire voit son invitation en
-// attente, son echeance, et la renvoie (meme invitation, meme adresse,
-// nouveau code ; trois fois au plus ; echeance inchangee).
+// Le titulaire voit son invitation en attente, son echeance, et la renvoie
+// (meme invitation, meme adresse, nouveau code ; trois fois au plus ; echeance
+// inchangee).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -1,8 +1,6 @@
-// Lot I (COM-RC5), R-08 / D-FUS-1 choix a (decision du directeur du 05/10) :
-// l'arabe est garde, et les dates des Communications suivent la langue
-// choisie. En arabe : mois et jours arabes, ordre « jour mois annee » lu de
-// droite a gauche, chiffres de l'interface ; plus aucun mot francais (« oct. »)
-// ni virgule arabe colle a un texte francais.
+// En arabe : mois et jours arabes, ordre « jour mois annee » lu de droite a
+// gauche, chiffres de l'interface ; plus aucun mot francais (« oct. ») ni
+// virgule arabe colle a un texte francais.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/communications/lecture_fil_communication.dart';
@@ -31,13 +29,12 @@ void main() {
       expect(dateMoyenne(_le), 'dimanche 4 oct. 2026');
       expect(dateDeLAppareil(_le), 'Dimanche 4 octobre');
       expect(momentCourt(_le, _maintenant), '4 octobre');
-      // Le jour lie a son mois par une espace insecable (lot L).
+      // Le jour lie a son mois par une espace insecable.
       expect(horodatageMessage(_le), 'Dimanche 4\u00A0octobre, 09:05');
     });
 
     // Reunion de la ligne arabe (10/10) : les gabarits de date arabes isolent
-    // chaque champ (U+2068 ... U+2069) ; DATE-ARABE-SOURCE (12/11) : la marque
-    // de lettre arabe (U+061C) en tete donne a la date le sens de l'interface.
+    // chaque champ (U+2068 ...
     test('arabe : mois et jours arabes, aucun mot francais', () async {
       await LocaleSettings.setLocale(AppLocale.ar);
       expect(

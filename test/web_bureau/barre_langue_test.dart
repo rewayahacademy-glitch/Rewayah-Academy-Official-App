@@ -1,7 +1,4 @@
-// WEB-BUREAU (harmonisation, 06/11/2026) : la colonne de navigation suit la
-// langue choisie sans recharger la page. Constat du garde-cap sur une capture
-// du lot 4 : a 1440, l'application passee en arabe gardait « Accueil »,
-// « Ma classe »… dans la barre laterale, la coquille n'etant pas reconstruite.
+// La colonne de navigation suit la langue choisie sans recharger la page.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

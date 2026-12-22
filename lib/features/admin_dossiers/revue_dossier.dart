@@ -81,8 +81,8 @@ class _RevueDossierState extends ConsumerState<RevueDossier> {
   /// Vrai tant que 02D ou 02E est ouverte : le statut n'est dit qu'une fois.
   bool _surfaceOuverte = false;
 
-  /// La visionneuse a affiche la piece (P-ADM-06 point 5) ; retombe a faux
-  /// sur un echec de lecture.
+  /// La visionneuse a affiche la piece ; retombe a faux sur un echec de
+  /// lecture.
   bool _pieceLue = false;
 
   /// Les verifications s'ouvrent : pas de lecture exigee, ou piece lue.
@@ -187,8 +187,8 @@ class _RevueDossierState extends ConsumerState<RevueDossier> {
 
   /// Ouvre 02D ou 02E, puis rend le focus au declencheur (repli : titre).
   Future<void> _ouvrir(DecisionDossier decision) async {
-    // AD-NETTOYAGE-2 (n8) : pas de reentrance (double geste avant que la
-    // surface ne s'affiche) : une seule surface de decision a la fois.
+    // Pas de reentrance (double geste avant que la surface ne s'affiche) : une
+    // seule surface de decision a la fois.
     if (_surfaceOuverte) {
       return;
     }
@@ -248,10 +248,10 @@ class _RevueDossierState extends ConsumerState<RevueDossier> {
       ),
     );
     final bool nonResolue = commande?.nonResolue ?? false;
-    // RECRUT-ECRANS : le contrat et l'accuse a la version courante, calcules
-    // par le serveur. Absents (port non branche, ou rien a signer), ils ne
-    // changent rien ; presents et incomplets, ils ferment « Approuver » et le
-    // disent. Le serveur reste la barriere (ErreurActivation).
+    // Le contrat et l'accuse a la version courante, calcules par le serveur.
+    // Absents (port non branche, ou rien a signer), ils ne changent rien ;
+    // presents et incomplets, ils ferment « Approuver » et le disent. Le
+    // serveur reste la barriere (ErreurActivation).
     final StatutsSignature? statuts = ref
         .watch(statutsSignatureDossierProvider(d.dossierId))
         .value;
@@ -287,8 +287,7 @@ class _RevueDossierState extends ConsumerState<RevueDossier> {
       children: <Widget>[
         if (widget.avecTitre) ...<Widget>[
           // Cible de retour du focus seulement, comme le titre d'EntetePage :
-          // pas un arret de Tab (AD-11, il y restait hors de la vue une fois
-          // le detail defile).
+          // pas un arret de Tab.
           Focus(
             focusNode: _focusTitre,
             skipTraversal: true,
@@ -328,8 +327,8 @@ class _RevueDossierState extends ConsumerState<RevueDossier> {
         GroupeReglages(
           titre: t.dossiers.verifications,
           lignes: <LigneRubrique>[
-            // Piece absente : la carte reste (§10.4) mais sans pictogramme
-            // de case, puisqu'il n'y a rien a verifier (P-ADM-08.2).
+            // Piece absente : la carte reste mais sans pictogramme de case,
+            // puisqu'il n'y a rien a verifier.
             if (d.etatPiece == EtatPieceRevue.absente)
               for (final String id in _verificationsAffichees)
                 LigneRubrique(libelle: libelleVerification(id)!)
@@ -363,13 +362,12 @@ class _RevueDossierState extends ConsumerState<RevueDossier> {
           ),
         ],
         Ecart.vLg,
-        // Un seul emplacement dit l'etat de la decision (STYLE-REFERENCE
-        // regle 3) : une ligne d'etat calme a la place d'un bouton qui ne
-        // se presse pas, jamais de bouton grise.
+        // Un seul emplacement dit l'etat de la decision : une ligne d'etat
+        // calme a la place d'un bouton qui ne se presse pas, jamais de bouton
+        // grise.
         if (!_surfaceOuverte &&
             (commande is DecisionInconnue || commande is DecisionVerification))
-          // Surface fermee : le statut reste a la place des actions
-          // (P-ADM-10.6).
+          // Surface fermee : le statut reste a la place des actions.
           _LigneEtat(
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -459,10 +457,10 @@ class _RevueDossierState extends ConsumerState<RevueDossier> {
         ],
       );
     }
-    // HL-A-5 : une seule rangee au bord de fin ; la ligne d'etat occupe la
-    // place exacte de « Valider le dossier » (meme emplacement que le bouton
-    // qu'elle remplace, meme ordre que sur mobile : Valider ou sa raison,
-    // puis Refuser).
+    // Une seule rangee au bord de fin ; la ligne d'etat occupe la place exacte
+    // de « Valider le dossier » (meme emplacement que le bouton qu'elle
+    // remplace, meme ordre que sur mobile : Valider ou sa raison, puis
+    // Refuser).
     return Wrap(
       alignment: WrapAlignment.end,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -532,7 +530,7 @@ String? libelleVerification(String id) => switch (id) {
 
 /// Les verifications montrees sans case active quand le dossier n'en ouvre
 /// aucune (piece absente ou hors de portee) : la carte reste, la raison est
-/// dite sous les actions (§10.4, §26 ter).
+/// dite sous les actions.
 const List<String> _verificationsAffichees = <String>[
   'lisible',
   'nom',
@@ -545,15 +543,13 @@ class _CarteIdentite extends StatelessWidget {
   final DossierPourRevue dossier;
 
   @override
-  // Nom et prenom lus sur la piece : hors de la selection (directeur,
-  // 07/11/2026).
+  // Nom et prenom lus sur la piece : hors de la selection.
   Widget build(BuildContext context) => TexteProtege(
     child: GroupeReglages(
       titre: t.dossiers.revue.identite,
-      // Une ligne par element : la valeur en titre, son libelle en ligne
-      // douce (STYLE-REFERENCE regle 4). L'etat, le type et la date de depot ne
-      // sont plus repetes : la pastille et la ligne de contexte de l'en-tete les
-      // disent (§10.7, champs necessaires seulement ; HL-A-5).
+      // Une ligne par element : la valeur en titre, son libelle en ligne douce.
+      // L'etat, le type et la date de depot ne sont plus repetes : la pastille
+      // et la ligne de contexte de l'en-tete les disent.
       lignes: <LigneRubrique>[
         if (dossier.nom.trim().isNotEmpty)
           LigneRubrique(libelle: dossier.nom, legende: t.dossiers.revue.nom),
@@ -581,8 +577,8 @@ class _CartePiece extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final TypePiece? type = dossier.typePiece;
-    // BACK-FRONT-KYC-DIR-1 : le verdict du serveur sur l'ouverture. Sans port
-    // il est nul et la ligne reste celle d'avant.
+    // Le verdict du serveur sur l'ouverture. Sans port il est nul et la ligne
+    // reste celle d'avant.
     final AsyncValue<AccesPieceKyc?> acces = ref.watch(
       accesPieceKycProvider(dossier.dossierId),
     );
@@ -610,7 +606,7 @@ class _CartePiece extends ConsumerWidget {
         legende: !dossier.peutVoirPiece
             ? t.dossiers.revue.pieceIndisponible
             : legendeAcces,
-        // AD-7 : la visionneuse (lecture et zoom seulement).
+        // La visionneuse (lecture et zoom seulement).
         controle: acces.hasError && dossier.peutVoirPiece
             ? ActionPrincipale(
                 libelle: t.dossiers.accesKyc.reessayer,
@@ -638,10 +634,10 @@ class _CartePiece extends ConsumerWidget {
         libelle: t.dossiers.revue.pieceNonTransmise,
       ),
     };
-    // Tout ce qui s'affiche de la piece : hors de la selection.
-    // BE-DOSSIER (coordinateur, 16/11/2026) : toucher la piece l'ouvre en
-    // grand, comme la photo. Le toucher double le bouton « Voir la piece »,
-    // qui reste le controle nomme : meme geste, meme visionneuse.
+    // Tout ce qui s'affiche de la piece : hors de la selection. BE-DOSSIER :
+    // toucher la piece l'ouvre en grand, comme la photo. Le toucher double le
+    // bouton « Voir la piece », qui reste le controle nomme : meme geste, meme
+    // visionneuse.
     final Widget carte = GroupeReglages(
       titre: t.dossiers.revue.piece,
       lignes: <LigneRubrique>[ligne],
@@ -709,7 +705,7 @@ class _RaisonsDecision extends StatelessWidget {
   /// Vrai quand « Valider le dossier » ne se presse pas : sa raison est dite.
   final bool raisonValidation;
 
-  /// La piece doit etre vue avant de verifier (production, AD-7).
+  /// La piece doit etre vue avant de verifier.
   final bool lectureAttendue;
   final bool verificationsManquantes;
 
@@ -785,7 +781,7 @@ class _RaisonsDecision extends StatelessWidget {
       raison = Text(t.dossiers.validation.indisponible, style: style);
     } else if (b.isNotEmpty || lectureAttendue) {
       // Piece absente comprise : « La piece requise n'a pas ete transmise. »
-      // n'est dite qu'une fois, dans la carte Piece (§10.11).
+      // n'est dite qu'une fois, dans la carte Piece.
       raison = Text(t.dossiers.revue.pasPret, style: style);
     } else if (verificationsManquantes) {
       raison = LienFleche(
@@ -793,9 +789,9 @@ class _RaisonsDecision extends StatelessWidget {
         onPress: onAllerPremiere,
         fleche: false,
         annonceLien: true,
-        // AD-NETTOYAGE-2 (m12) : meme encre douce que les autres raisons ; le
-        // lien reste pressable (saut vers la premiere verification), sans
-        // l'accent qui le ferait passer pour l'action principale.
+        // Meme encre douce que les autres raisons ; le lien reste pressable
+        // (saut vers la premiere verification), sans l'accent qui le ferait
+        // passer pour l'action principale.
         encre: palette.inkMuted.applyTo,
       );
     }
@@ -819,9 +815,9 @@ class _RaisonsDecision extends StatelessWidget {
   }
 }
 
-/// Le genre du lecteur manque, politique activee (spec 15.3, AD-9). SANS
-/// « Completer mon profil » : `/compte/profil` n'a pas de champ genre et le
-/// relecteur ne doit pas le modifier lui-meme (15.3, AD-BR-20).
+/// Le genre du lecteur manque, politique activee. SANS « Completer mon profil »
+/// : `/compte/profil` n'a pas de champ genre et le relecteur ne doit pas le
+/// modifier lui-meme.
 class GenreManquant extends StatelessWidget {
   /// Cree l'etat.
   const GenreManquant({super.key});

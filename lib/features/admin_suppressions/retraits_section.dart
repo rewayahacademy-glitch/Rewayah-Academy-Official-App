@@ -167,7 +167,7 @@ class _RetraitsSectionState extends ConsumerState<RetraitsSection> {
     String retour;
     bool echec = true;
     try {
-      // MFA-DIRECTION : en aal1, le code est demande puis le geste rejoue.
+      // En aal1, le code est demande puis le geste rejoue.
       final List<ResultatRestauration> resultats = await avecDoubleVerification(
         context,
         ref,
@@ -183,9 +183,7 @@ class _RetraitsSectionState extends ConsumerState<RetraitsSection> {
       } else if (x.restaure) {
         echec = false;
         retour = <String>[
-          a.restaure(
-            deNom: deDevant(nom, cle: 'admin.suppressions.retraits.restaure'),
-          ),
+          a.restaure(deNom: deDevant(nom)),
           if (x.classesQuittees > 0) a.classesQuittees(n: x.classesQuittees),
         ].join(' ');
       } else {
@@ -204,7 +202,7 @@ class _RetraitsSectionState extends ConsumerState<RetraitsSection> {
     // Dans tous les cas la liste est relue : une restauration dont la reponse
     // s'est perdue doit y apparaitre.
     _relireDepuisLeDebut();
-    // D2 : un compte restaure revient aussi dans Comptes et les autres listes.
+    // Un compte restaure revient aussi dans Comptes et les autres listes.
     ref.read(personnesModifieesProvider.notifier).signaler();
     if (!mounted) return;
     setState(() {
@@ -278,8 +276,8 @@ class _RetraitsSectionState extends ConsumerState<RetraitsSection> {
               );
             }
             if (e is PermissionInsuffisante) {
-              // MFA-DIRECTION : la liste est refusee en aal1 ; la direction
-              // saisit son code ici, puis la liste est relue.
+              // La liste est refusee en aal1 ; la direction saisit son code
+              // ici, puis la liste est relue.
               final bool monter = peutMonterIci(ref);
               return EtatSysteme(
                 key: const ValueKey<String>('retraits-refuse'),
@@ -481,12 +479,7 @@ class _CarteRetrait extends StatelessWidget {
             if (r.restaurable && (enCours || !occupe))
               ActionPrincipale(
                 key: RetraitsSection.restaurerKey(r.retraitId),
-                libelle: a.restaurer(
-                  deNom: deDevant(
-                    nom,
-                    cle: 'admin.suppressions.retraits.restaurer',
-                  ),
-                ),
+                libelle: a.restaurer(deNom: deDevant(nom)),
                 niveau: NiveauAction.secondaire,
                 enCours: enCours,
                 onPress: enCours ? null : onRestaurer,

@@ -1,29 +1,26 @@
-// Les capacites Communications de la personne connectee (COM-BR-16 ;
-// 02_DECOUPAGE, COM-F, complements COM-0b « Capacites Communications »,
-// COM-BR-A01).
+// Les capacites Communications de la personne connectee.
 //
-// **Un widget lit une capacite, jamais un role** (CLAUDE.md). Publier une
-// annonce, la programmer, ecrire dans un fil, envoyer un vocal : chacune de
-// ces actions n'est rendue que si la capacite est donnee ici.
+// **Un widget lit une capacite, jamais un role**. Publier une annonce, la
+// programmer, ecrire dans un fil, envoyer un vocal : chacune de ces actions
+// n'est rendue que si la capacite est donnee ici.
 //
-// Moderer et ouvrir les parametres d'un canal NE sont PAS ici (revue COM-R,
-// R-21) : leur source unique est portee par leur domaine,
-// `CapacitesModeration` (`core/communications/moderation.dart`, COM-BR-06)
-// et `CapaciteCanal.parametres` (port du Studio). Deux sources pour la meme
-// action finiraient par diverger. Une capacite absente n'est pas rendue (jamais grisee) ; le
-// serveur refuse quand meme (COM-BR-A01).
+// Moderer et ouvrir les parametres d'un canal NE sont PAS ici : leur source
+// unique est portee par leur domaine, `CapacitesModeration` et
+// `CapaciteCanal.parametres` (port du Studio). Deux sources pour la meme action
+// finiraient par diverger. Une capacite absente n'est pas rendue (jamais
+// grisee) ; le serveur refuse quand meme.
 //
 // **Source unique** : [capacitesCommunicationProvider], lu par toutes les
-// voies. Par defaut, le port est neutre ([CapacitesCommunicationsIndisponibles]) :
-// il leve `CapaciteIndisponible('COM-BR-16')`, comme tout port COM neutre
-// (COM-BR-A09), et le provider rend alors l'ensemble ferme. Depuis N1
-// (02/11/2026), l'application reelle surcharge le port dans `main.dart` par
+// voies. Par defaut, le port est neutre
+// ([CapacitesCommunicationsIndisponibles]) : il leve `CapaciteIndisponible`,
+// comme tout port COM neutre, et le provider rend alors l'ensemble ferme.
+// Depuis N1, l'application reelle surcharge le port dans `main.dart` par
 // `CapacitesCommunicationsSupabase` (`com_mes_capacites`, migration
 // 20261105400000) ; la demonstration et les tests le surchargent par
 // [CapacitesCommunicationsFixes].
 //
-// Une capacite liee a un objet (ecrire dans CE fil, parametres de CE canal)
-// est aussi portee par l'objet rendu, sur le modele de
+// Une capacite liee a un objet (ecrire dans CE fil, parametres de CE canal) est
+// aussi portee par l'objet rendu, sur le modele de
 // `lib/core/tc_bibliotheque/library_resource.dart` (`peut(capacite)`) : les
 // voies l'ajoutent a leurs modeles, sans rouvrir ce fichier.
 
@@ -32,7 +29,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../capacites/capacite_indisponible.dart';
 
-/// Une action de communication soumise a capacite (COM-BR-16).
+/// Une action de communication soumise a capacite.
 enum CapaciteCommunication {
   /// Publier une annonce (Classe pour l'enseignant, audience large pour
   /// l'Administration).
@@ -44,9 +41,9 @@ enum CapaciteCommunication {
   /// Ecrire dans un fil.
   ecrireDansFil,
 
-  /// Enregistrer et envoyer un message vocal dans un fil ou un canal
-  /// (COM-FUS ; transport COM-BR-03). Fermee en production tant que le port
-  /// est neutre : le composer vocal n'est alors pas rendu du tout.
+  /// Enregistrer et envoyer un message vocal dans un fil ou un canal. Fermee en
+  /// production tant que le port est neutre : le composer vocal n'est alors pas
+  /// rendu du tout.
   envoyerVocal,
 }
 
@@ -81,7 +78,7 @@ abstract interface class PortCapacitesCommunications {
   Future<CapacitesCommunication> capacites();
 }
 
-/// Le port de production tant qu'aucun contrat n'existe (COM-BR-16) : il leve
+/// Le port de production tant qu'aucun contrat n'existe : il leve
 /// [CapaciteIndisponible], jamais un ensemble invente.
 class CapacitesCommunicationsIndisponibles
     implements PortCapacitesCommunications {

@@ -1,10 +1,3 @@
-// Le support des tests COM-STU-1 et COM-STU-2 : la vraie `StudioPage` sous un
-// routeur minimal (`/admin`, `/admin/studio`, `/admin/studio/canaux/:canalId`
-// et les modules canoniques qu'Aujourd'hui ouvre, chacun une page temoin qui
-// dit son chemin et son argument), dans
-// le vrai theme, a une taille, une langue, une echelle de texte et un reseau
-// donnes ; et un port double qui sait echouer, attendre ou laisser passer un
-// canal absent (pour prouver la defense de surface, R-COM-08).
 
 import 'dart:async';
 
@@ -56,14 +49,13 @@ final String adresseCanaux = adresseVueStudio(VueStudio.canaux);
 
 /// Monte la vraie `StudioPage` sur [depart], et rend son routeur.
 ///
-/// [avis] : la couche des avis de l'application est montee (LOT 4).
+/// [avis] : la couche des avis de l'application est montee.
 ///
-/// [enregistres] : nul, le port neutre de production (indisponible) ; sinon
-/// le double en memoire. [activite] : nul, le port neutre de production
+/// [enregistres] : nul, le port neutre de production (indisponible) ; sinon le
+/// double en memoire. [activite] : nul, le port neutre de production
 /// (indisponible). [brouillons] : nul, une memoire de session neuve (le
 /// comportement de production). [mouvementReduit] : le systeme demande de
-/// reduire les animations (COM-STU-3). [surcharges] : en plus (COM-FUS,
-/// capacite et doubles du vocal).
+/// reduire les animations. [surcharges] : en plus.
 Future<GoRouter> monterStudio(
   WidgetTester tester, {
   required PortStudio port,
@@ -148,8 +140,8 @@ Future<GoRouter> monterStudio(
               ),
               child: app!,
             );
-            // LOT 4 : la couche des avis de l'application, quand le test lit
-            // l'avis en haut.
+            // La couche des avis de l'application, quand le test lit l'avis en
+            // haut.
             return avis ? coucheAvisDeTest(context, page) : page;
           },
           routerConfig: routeur,

@@ -1,5 +1,5 @@
-// L'hote commun des tests de la bibliotheque d'administration (CAP-29) : la
-// vraie application en demonstration d'administration, ouverte sur une route.
+// L'hote commun des tests de la bibliotheque d'administration : la vraie
+// application en demonstration d'administration, ouverte sur une route.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

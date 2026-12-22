@@ -1,5 +1,5 @@
-/// SALLE2-ENTRETIEN (directeur, 14/11/2026) : « L'interviewer ne sait pas
-/// comment entrer dans la salle d'entretien pour retrouver le candidat. »
+/// SALLE2-ENTRETIEN : « L'interviewer ne sait pas comment entrer dans la salle
+/// d'entretien pour retrouver le candidat. »
 ///
 /// Les entretiens de la journee de la personne connectee, en tete de la file
 /// des candidatures (direction) et de sa journee (enseignant qui mene un
@@ -170,7 +170,7 @@ class _Ligne extends StatelessWidget {
               niveau: NiveauAction.secondaire,
               onPress: () => GoRouter.of(context).go(
                 Routes.salle,
-                // Le billet passe par `extra`, jamais par l'URL (ADR-005).
+                // Le billet passe par `extra`, jamais par l'URL.
                 extra: BilletSalle(
                   sessionId: entretien.sessionId,
                   emisA: DateTime.now(),
@@ -197,15 +197,9 @@ class _Ligne extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: LienFleche(
-              libelle: j.voirFiche(
-                deNom: deDevant(
-                  nom,
-                  cle: 'recrutement.entretien.jour.voirFiche',
-                ),
-              ),
+              libelle: j.voirFiche(deNom: deDevant(nom)),
               alignerEnDebut: true,
-              // RECRUTEMENT-SANS-SORTIE : la fiche s'empile ; son retour
-              // ramene ici, a la meme position.
+              // La fiche s'empile ; son retour ramene ici, a la meme position.
               onPress: () => unawaited(
                 GoRouter.of(context).push<void>(
                   Routes.adminPersonnesCandidaturePour(entretien.reference),

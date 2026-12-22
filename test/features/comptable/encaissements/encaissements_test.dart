@@ -1,13 +1,8 @@
-// CPT-ENC-1 : W05 Encaissements (spec §24, §33, §45 ; M02 ecran 2).
-//
-// - filtres §33 et leurs compteurs, filtre d'adresse `?filtre=`, recherche ;
-// - montants masques par defaut, revelees par la bascule (R-FIN-01, 02) ;
-// - 1440 : tableau §24.2 et panneau detail §33 (brut, frais, net, reference,
-//   prestataire, foyer, affectation, rapprochement, journal) ;
+// - montants masques par defaut, revelees par la bascule ;
 // - sous 1200 : cartes, la carte ouvre la page detail ;
-// - « Confirme » seulement si la source le rend (§24.3) ;
+// - « Confirme » seulement si la source le rend ;
 // - cinq etats (chargement, contenu, vide, erreur, hors ligne) et « en
-//   preparation » sans source ;
+// preparation » sans source ;
 // - 320 texte x2, sombre, RTL : aucun debordement.
 
 import 'dart:async';
@@ -110,7 +105,7 @@ void main() {
       for (final Encaissement x in demo) {
         expect(find.text(x.famille), findsOneWidget, reason: x.famille);
         expect(find.text(x.reference), findsOneWidget);
-        // Masques : aucun chiffre de montant (R-FIN-01).
+        // Masques : aucun chiffre de montant.
         expect(find.text(formaterMontant(x.brut)), findsNothing);
       }
       expect(find.byType(MontantSensible), findsNWidgets(demo.length * 3));
@@ -151,7 +146,7 @@ void main() {
       expect(_compteur(tester, FiltreListeEncaissements.contestes), 1);
       expect(_compteur(tester, FiltreListeEncaissements.aRapprocher), 1);
 
-      // L4-07 : « Echoues » est rangee sous « Plus ».
+      // « Echoues » est rangee sous « Plus ».
       await toucherFiltre(
         tester,
         find.byKey(
@@ -290,12 +285,12 @@ void main() {
       expect(dans(bah.prestataire), findsOneWidget);
       expect(dans('Amina'), findsOneWidget);
       expect(dans('Ibrahim'), findsOneWidget);
-      // Le journal rendu par la source (§48), jamais invente.
+      // Le journal rendu par la source, jamais invente.
       expect(dans('Paiement reçu de la Famille Bah'), findsOneWidget);
       // Le tableau garde ses colonnes essentielles.
       expect(find.text(e.colBrut), findsNothing);
       expect(find.text(e.colNet), findsOneWidget);
-      // Aucun « Voir le recu » (UX_REVIEW §5.5).
+      // Aucun « Voir le recu ».
       expect(find.textContaining('Voir le reçu'), findsNothing);
       // Fermer.
       await tester.tap(find.bySemanticsLabel(e.fermerDetail));

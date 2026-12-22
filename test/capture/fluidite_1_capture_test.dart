@@ -1,13 +1,12 @@
-// Captures de FLUIDITE-1 (R3, demande du garde-cap du 07/11) :
 // - le Skeleton : au repos (le reflet entre a peine), le reflet a mi-course
-//   (une demi-periode plus tard), et sous mouvement reduit (aucun reflet) ;
-//   en francais (LTR) et en arabe (RTL, le reflet va dans l'autre sens) ;
-//   390x844 @3 ;
-// - le fil : un message « non confirme » avec « Reessayer », par l'outil
-//   commun d'affichage anticipe. 390x844 @3.
+// (une demi-periode plus tard), et sous mouvement reduit (aucun reflet) ; en
+// francais (LTR) et en arabe (RTL, le reflet va dans l'autre sens) ; 390x844 @3
+// ;
+// - le fil : un message « non confirme » avec « Reessayer », par l'outil commun
+// d'affichage anticipe. 390x844 @3.
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Donnees : fixtures synthetiques, aucune personne reelle.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees :
+// fixtures synthetiques, aucune personne reelle.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

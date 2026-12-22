@@ -1,15 +1,11 @@
-// COM-RC tour 4, lot F (contre-verification COM-R-2, section 6.3), cote fil
-// de discussion.
-//
 // Chaque test de rendu verifie le PREMIER ECRAN, sans rien faire defiler, et
 // dit sa contre-preuve : ce qui echouait a 022cc31e.
 //
 // - N-1 : sous 480 points comme a texte agrandi, le fil s'ouvre avec son
-//   contexte : une ligne compacte (interlocuteur, objet, et (i)) reste fixe
-//   au-dessus de la liste, dans la VRAIE coquille du role ; « Envoyer »
-//   reste entier (R-02) ;
-// - N-3 : vider le champ a l'envoi n'efface pas le brouillon avant
-//   l'accuse ;
+// contexte : une ligne compacte (interlocuteur, objet, et (i)) reste fixe
+// au-dessus de la liste, dans la VRAIE coquille du role ; « Envoyer » reste
+// entier (R-02) ;
+// - N-3 : vider le champ a l'envoi n'efface pas le brouillon avant l'accuse ;
 // - N-6 : les seuils 1,5 et 480 ne sont definis qu'une fois ;
 // - N-8 : `lecteursVocauxDuMessage`, code mort, a disparu ;
 // - N-9 : une marge basse sous le panneau vocal borne.
@@ -222,18 +218,17 @@ void _entierALEcran(
   }
 }
 
-/// Le contexte du fil au premier ecran : la ligne compacte, fixe au-dessus
-/// de la liste, entiere ; [textes] (interlocuteur, objet) s'y lisent, sur
-/// une ligne chacun, et (i) est dans sa rangee. « Envoyer » reste entier.
+/// Le contexte du fil au premier ecran : la ligne compacte, fixe au-dessus de
+/// la liste, entiere ; [textes] (interlocuteur, objet) s'y lisent, sur une
+/// ligne chacun, et (i) est dans sa rangee. « Envoyer » reste entier.
 ///
-/// [entetePleine] (EN-TETES AU TELEPHONE, 10/11/2026) : la barre compacte du
-/// telephone (retour et titre cote a cote) rend de la hauteur a la page ;
-/// quand elle suffit, l'en-tete complet du fil reste fixe au lieu de la ligne
-/// compacte. Le contexte doit alors se lire, entier, au-dessus de la liste.
-/// MESSAGERIE-PLEIN-ECRAN (15/11/2026) : au telephone, plus d'en-tete ni de
-/// ligne compacte dans le fil : une barre compacte, fixe, au-dessus de la
-/// liste. Le nom de l'interlocuteur s'y lit entier, (i) et « Envoyer » sont
-/// entiers a l'ecran ; l'objet du fil se lit dans le panneau que (i) ouvre.
+/// [entetePleine] : la barre compacte du telephone (retour et titre cote a
+/// cote) rend de la hauteur a la page ; quand elle suffit, l'en-tete complet du
+/// fil reste fixe au lieu de la ligne compacte. Le contexte doit alors se lire,
+/// entier, au-dessus de la liste. Au telephone, plus d'en-tete ni de ligne
+/// compacte dans le fil : une barre compacte, fixe, au-dessus de la liste. Le
+/// nom de l'interlocuteur s'y lit entier, (i) et « Envoyer » sont entiers a
+/// l'ecran ; l'objet du fil se lit dans le panneau que (i) ouvre.
 Future<void> _barreVisible(
   WidgetTester tester,
   Size taille, {
@@ -373,8 +368,8 @@ void _contexteVisible(
     matching: find.byKey(EspaceTravailAdaptatif.cleOuvrirContexte),
   );
   _entierALEcran(tester, info, taille, '(i)');
-  // R-02 tenu : l'envoi entier a l'ecran, dans le champ (SUPERPOS-1) ;
-  // champ vide, sa place reservee, que le toucher du champ atteint.
+  // R-02 tenu : l'envoi entier a l'ecran, dans le champ ; champ vide, sa place
+  // reservee, que le toucher du champ atteint.
   _entierALEcran(
     tester,
     envoiDuFil(),

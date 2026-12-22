@@ -147,8 +147,8 @@ final FutureProviderFamily<DonneesCatalogue, String?> donneesCatalogueProvider =
 
 /// Lit les donnees de la Bibliotheque depuis [catalogue] et [offline].
 ///
-/// Sortie du provider pour qu'un ecran de demonstration surcharge un membre
-/// de la famille sous un `ProviderScope` imbrique (TB-8) : la famille, sans
+/// Sortie du provider pour qu'un ecran de demonstration surcharge un membre de
+/// la famille sous un `ProviderScope` imbrique : la famille, sans
 /// `dependencies`, se resoudrait sinon dans le conteneur racine.
 Future<DonneesCatalogue> lireDonneesCatalogue({
   required PortCatalogue catalogue,
@@ -232,8 +232,8 @@ class DetailRessource {
 ///
 /// **`null` n'est pas une erreur** : c'est la reponse normale du serveur quand
 /// la ressource a ete retiree ou qu'elle est reservee a un autre groupe. Une
-/// absence ouvre un etat explique, un echec ouvre un etat de panne, et les
-/// deux ne se disent pas de la meme facon (`lib/CLAUDE.md`, etape 3).
+/// absence ouvre un etat explique, un echec ouvre un etat de panne, et les deux
+/// ne se disent pas de la meme facon.
 final FutureProviderFamily<DetailRessource?, String> detailRessourceProvider =
     FutureProvider.family<DetailRessource?, String>((
       Ref ref,

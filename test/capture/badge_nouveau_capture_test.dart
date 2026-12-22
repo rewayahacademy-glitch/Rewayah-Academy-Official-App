@@ -1,12 +1,12 @@
-// Captures R3 du badge « Nouveau » (16/11/2026, SPEC-LISTE-PERSONNES §2.1 bis).
-// Donnees de test uniquement, aucune personne reelle.
+// Captures R3 du badge « Nouveau ». Donnees de test uniquement, aucune personne
+// reelle.
 //
 // Scenes, a 360 et 1366 en francais, et a 360 en arabe :
 // 1. la liste : le badge « Nouveau » sur les lignes nouvelles ;
 // 2. le menu File ouvert : la file « Nouveaux · N » ;
 // 3. la file « Nouveaux » choisie : la meme liste, filtree.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

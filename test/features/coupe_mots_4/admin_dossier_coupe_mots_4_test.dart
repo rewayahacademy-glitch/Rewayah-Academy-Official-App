@@ -1,9 +1,9 @@
-// COUPE-MOTS-4, appelants Administration et Dossier de `ChoiceCardGroup` :
-// depot de la piece d'identite (type de piece) et feuille d'une regle d'un
-// eleve (« Pourquoi ce changement ? », valeur proposee). 320 px, texte x2,
-// francais (LTR) et arabe (RTL), Interface standard et guidee : aucun mot
-// coupe sur l'ecran entier (cartes, valeurs « Plateforme : 60 min », textes
-// de la piece), aucune ponctuation haute seule a la ligne.
+// Appelants Administration et Dossier de `ChoiceCardGroup` : depot de la piece
+// d'identite (type de piece) et feuille d'une regle d'un eleve (« Pourquoi ce
+// changement ? », valeur proposee). 320 px, texte x2, francais (LTR) et arabe
+// (RTL), Interface standard et guidee : aucun mot coupe sur l'ecran entier
+// (cartes, valeurs « Plateforme : 60 min », textes de la piece), aucune
+// ponctuation haute seule a la ligne.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -77,9 +77,9 @@ void main() {
           ],
         );
         await tester.pumpAndSettle();
-        // La feuille des regles elle-meme, avant toute feuille ouverte :
-        // « Plateforme : 60 min » ne laisse ni « Plateforme » coupe ni le
-        // « : » seul a la ligne (relecture adverse du lot 4).
+        // La feuille des regles elle-meme, avant toute feuille ouverte : «
+        // Plateforme : 60 min » ne laisse ni « Plateforme » coupe ni le « : »
+        // seul a la ligne.
         expect(find.textContaining('60'), findsWidgets);
         verifierEcranEntierCoupeMots4(tester);
         final Finder changer = find.text(t.admin.demandes.changer).first;

@@ -1,6 +1,6 @@
-// BIBLIOTHEQUE-UNE, D2 et D3 : les etapes du programme publie lues au serveur
-// (jamais un code tape) et les lectures du Coran, avec les memes intitules que
-// les candidatures. Aucun reseau.
+// D2 et D3 : les etapes du programme publie lues au serveur (jamais un code
+// tape) et les lectures du Coran, avec les memes intitules que les
+// candidatures. Aucun reseau.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

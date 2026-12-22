@@ -1,20 +1,19 @@
-// Constat de la salle, defaut S-1 (11/11/2026) : au telephone, l'enseignant
-// ne pouvait pas tourner la page (ni fleche, ni geste). Tourner la page au
-// doigt est le geste de tout lecteur (Quran.com, Tarteel, le lecteur de
-// l'application hors salle) ; il manquait dans la salle.
+// Constat de la salle, defaut S-1 : au telephone, l'enseignant ne pouvait pas
+// tourner la page (ni fleche, ni geste). Tourner la page au doigt est le geste
+// de tout lecteur (Quran.com, Tarteel, le lecteur de l'application hors salle)
+// ; il manquait dans la salle.
 //
-// Le geste ne vaut que pour qui a le droit de tourner la page (les deux
-// rappels viennent des actions de la salle : absents chez l'eleve) et tant
-// qu'aucun outil n'est retenu : avec le Pointeur ou l'ecriture, le doigt
-// montre ou ecrit, il ne tourne pas.
+// Le geste ne vaut que pour qui a le droit de tourner la page (les deux rappels
+// viennent des actions de la salle : absents chez l'eleve) et tant qu'aucun
+// outil n'est retenu : avec le Pointeur ou l'ecriture, le doigt montre ou
+// ecrit, il ne tourne pas.
 //
-// MUSHAF-FLUIDE (directeur, 10/12/2026, pendant le cours : « comme de
-// l'elastique ») : la page suivait le doigt a 35 %, revenait au centre au
-// lacher, puis la nouvelle page apparaissait d'un coup. Desormais : la page
-// suit le doigt a 1:1 ; lachee au-dela du seuil, elle continue de sortir dans
-// le sens du geste pendant que la feuille suivante arrive du cote oppose, et
-// ne revient jamais au centre avant le changement ; sous le seuil, elle
-// revient a sa place. Mouvement reduit : le changement est immediat.
+// La page suivait le doigt a 35 %, revenait au centre au lacher, puis la
+// nouvelle page apparaissait d'un coup. Desormais : la page suit le doigt a 1:1
+// ; lachee au-dela du seuil, elle continue de sortir dans le sens du geste
+// pendant que la feuille suivante arrive du cote oppose, et ne revient jamais
+// au centre avant le changement ; sous le seuil, elle revient a sa place.
+// Mouvement reduit : le changement est immediat.
 
 import 'dart:async';
 
@@ -47,23 +46,21 @@ class GlisserPage extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// MUSHAF-FLUIDE (directeur, 10/12/2026 : « comme de l'elastique »)
-  /// : l'identite de la page montree (son numero). Apres un tour, la page
-  /// partie reste hors de la vue jusqu'a ce que [cle] change (la page
-  /// suivante est la) ; sans changement dans [AppDelais.pageGlisseeSansReponse],
-  /// elle revient. `null` : la page revient a sa place des que l'action est
-  /// appelee.
+  /// L'identite de la page montree (son numero). Apres un tour, la page partie
+  /// reste hors de la vue jusqu'a ce que [cle] change (la page suivante est la)
+  /// ; sans changement dans [AppDelais.pageGlisseeSansReponse], elle revient.
+  /// `null` : la page revient a sa place des que l'action est appelee.
   final Object? cle;
 
-  /// MUSHAF-FLUIDE : la feuille qui arrive du cote oppose pendant le geste,
-  /// a la taille et a la couleur de la page (jamais un trou ni du noir).
-  /// `null` : rien n'est peint a sa place.
+  /// La feuille qui arrive du cote oppose pendant le geste, a la taille et a la
+  /// couleur de la page (jamais un trou ni du noir). `null` : rien n'est peint
+  /// a sa place.
   final Widget? papier;
 
-  /// Lot CORAN-ELEVE (directeur, 11/11/2026) : sans droit de tourner la page
-  /// (l'eleve suit la page de la classe), un glissement ne tourne rien ; ce
-  /// message le dit un court instant, au milieu de la page, au lieu de laisser
-  /// croire a une panne. `null` : le geste n'existe pas.
+  /// Sans droit de tourner la page (l'eleve suit la page de la classe), un
+  /// glissement ne tourne rien ; ce message le dit un court instant, au milieu
+  /// de la page, au lieu de laisser croire a une panne. `null` : le geste
+  /// n'existe pas.
   final String? messageSansDroit;
 
   /// La page.
@@ -84,9 +81,8 @@ class GlisserPage extends ConsumerStatefulWidget {
   /// L'elan (points par seconde) qui tourne la page meme sur un geste court.
   static const double seuilElan = 320;
 
-  /// MUSHAF-FLUIDE (10/12/2026) : la page suit le doigt a 1:1 (0,35 avant :
-  /// la page freinait sous le doigt, puis revenait au centre avant de
-  /// changer, « comme de l'elastique »).
+  /// La page suit le doigt a 1:1 (0,35 avant : la page freinait sous le doigt,
+  /// puis revenait au centre avant de changer, « comme de l'elastique »).
   static const double suivi = 1;
 
   /// La cle de la page deplacee (tests : son decalage).
@@ -180,8 +176,7 @@ class _GlisserPageEtat extends ConsumerState<GlisserPage>
   }
 
   void _commencer(DragStartDetails _) {
-    // Pendant la sortie, un nouveau doigt ne l'arrete pas (revue de #849 :
-    // la page restait figee a mi-course).
+    // Pendant la sortie, un nouveau doigt ne l'arrete pas.
     if (_enAttenteDeLaSuivante) return;
     // Un geste pendant un retour le reprend la ou il est.
     _decalage.stop();

@@ -15,12 +15,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 abstract interface class ServiceDeclarationEnseignant {
   /// Ecrit les champs fournis, laisse les autres inchanges.
   ///
-  /// Un parametre nul signifie « ne touche pas a ce champ », jamais « efface » :
-  /// la fonction SQL applique un `coalesce` sur la valeur existante.
+  /// Un parametre nul signifie « ne touche pas a ce champ », jamais « efface »
+  /// : la fonction SQL applique un `coalesce` sur la valeur existante.
   ///
-  /// [fuseau] (FUSEAU-IDENTITE-PRO, garde-cap, 12/11/2026) : un nom IANA, que
-  /// le serveur verifie (`p_timezone`). Un nom qu'il ne connait pas leve
-  /// [FuseauInconnu] : l'ecran le dit, il ne l'avale pas.
+  /// [fuseau] : un nom IANA, que le serveur verifie (`p_timezone`). Un nom
+  /// qu'il ne connait pas leve [FuseauInconnu] : l'ecran le dit, il ne l'avale
+  /// pas.
   Future<void> declarer({String? pays, List<String>? langues, String? fuseau});
 }
 

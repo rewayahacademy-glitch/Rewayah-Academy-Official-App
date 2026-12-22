@@ -7,14 +7,14 @@ import '../domain/enums.dart';
 /// Ce qu'est un profil eleve selectionnable du point de vue du foyer.
 ///
 /// [titulaire] est **reserve** : il ne sera produit que le jour ou le serveur
-/// saura creer le profil eleve du titulaire lui-meme (dependance DB-FOY-01),
-/// jamais par une fixture ni par un repli de production. Un ecran ne dit
-/// jamais « enfant » d'un profil [titulaire].
+/// saura creer le profil eleve du titulaire lui-meme, jamais par une fixture ni
+/// par un repli de production. Un ecran ne dit jamais « enfant » d'un profil
+/// [titulaire].
 enum NatureProfilEleve {
   /// Un eleve du foyer, cree par le titulaire (`student_type = 'minor'`).
   membreDuFoyer,
 
-  /// Le titulaire, quand il est aussi eleve. Reserve (DB-FOY-01).
+  /// Le titulaire, quand il est aussi eleve. Reserve.
   titulaire,
 }
 
@@ -50,7 +50,7 @@ class ProfilEleveFoyer {
   /// Identifiant du profil eleve.
   final String eleveId;
 
-  /// Prenom. Jamais le nom de famille a l'ecran (ADR-008).
+  /// Prenom. Jamais le nom de famille a l'ecran.
   final String prenom;
 
   /// Membre du foyer ou titulaire.
@@ -156,13 +156,13 @@ ProfilEleveFoyer? profilRetenu(
 
 /// Le profil effectivement selectionne.
 ///
-/// Tout bloc qui depend d'un eleve lit ce provider, puis un provider
-/// `.family` indexe par `eleveId` : un changement de profil reconstruit chaque
-/// bloc sur une autre cle, et aucune valeur de l'eleve precedent ne subsiste.
+/// Tout bloc qui depend d'un eleve lit ce provider, puis un provider `.family`
+/// indexe par `eleveId` : un changement de profil reconstruit chaque bloc sur
+/// une autre cle, et aucune valeur de l'eleve precedent ne subsiste.
 ///
 /// Rend un `AsyncValue` pour que l'ecran distingue le chargement du foyer, son
 /// echec et le foyer vide (`AsyncData(null)`). Ne jamais le filtrer par son
-/// type : lire `hasValue`, `hasError`, `isLoading` (`lib/CLAUDE.md`).
+/// type : lire `hasValue`, `hasError`, `isLoading`.
 final Provider<AsyncValue<ProfilEleveFoyer?>> eleveSelectionneProvider =
     Provider<AsyncValue<ProfilEleveFoyer?>>((Ref ref) {
       final String? demande = ref.watch(selectionEleveProvider);

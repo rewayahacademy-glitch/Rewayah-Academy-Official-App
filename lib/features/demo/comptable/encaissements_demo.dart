@@ -197,7 +197,7 @@ abstract final class DonneesEncaissementsDemo {
     ),
   ];
 
-  /// Les remboursements et avoirs (§26).
+  /// Les remboursements et avoirs.
   static List<Remboursement> remboursements() => <Remboursement>[
     Remboursement(
       id: rembApprouve,
@@ -235,7 +235,7 @@ abstract final class DonneesEncaissementsDemo {
     actions: <ActionFinance>{ActionFinance.rapprocher},
   );
 
-  /// Les elements de l'espace de rapprochement (§25).
+  /// Les elements de l'espace de rapprochement.
   static List<ElementRapprochement> elements() => <ElementRapprochement>[
     ElementRapprochement(
       id: 'trx-01',
@@ -350,7 +350,7 @@ abstract final class DonneesEncaissementsDemo {
     };
   }
 
-  /// Le journal d'un objet (§48), tel qu'une source le rendrait.
+  /// Le journal d'un objet, tel qu'une source le rendrait.
   static List<EntreeJournal> journal(String objetId) {
     final String prestataire = _prestataire(0);
     final statuts = t.comptable.statuts;
@@ -577,7 +577,7 @@ class RapprochementDemo implements PortRapprochement {
     required String cleIdempotence,
   }) =>
       // Le doublon reste visible et marque, sans action : jamais efface en
-      // silence (§47). La source le relie a la transaction d'origine.
+      // silence. La source le relie a la transaction d'origine.
       _ecrire(
         transactionId,
         cleIdempotence,

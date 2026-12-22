@@ -1,12 +1,12 @@
-// EA-11 : la reprise du foyer (succession), atteinte depuis la VRAIE coquille
-// adulte (K-07) : on tape la VRAIE destination « Mon espace », la VRAIE ligne
-// famille « Forfait famille », puis le VRAI lien « Demande de reprise du
-// foyer » (second adulte) ; la VRAIE cloche de l'Accueil et la VRAIE ligne de
-// la place de Ma famille (titulaire). Texte du doc section 19, listes des
-// sections 12.6 et 12.7, confirmation, etats rendus (deposee, refusee par le
-// titulaire, attente de l'administration, validee, refusee), date rendue
-// jamais calculee (F17), une seule demande active, D5, double envoi, hors
-// ligne, chargement, echec de lecture, indisponible (EA-BR-27, EA-BR-28).
+// La reprise du foyer (succession), atteinte depuis la VRAIE coquille adulte
+// (K-07) : on tape la VRAIE destination « Mon espace », la VRAIE ligne famille
+// « Forfait famille », puis le VRAI lien « Demande de reprise du foyer »
+// (second adulte) ; la VRAIE cloche de l'Accueil et la VRAIE ligne de la place
+// de Ma famille (titulaire). Texte du doc section 19, listes des sections 12.6
+// et 12.7, confirmation, etats rendus (deposee, refusee par le titulaire,
+// attente de l'administration, validee, refusee), date rendue jamais calculee
+// (F17), une seule demande active, D5, double envoi, hors ligne, chargement,
+// echec de lecture, indisponible.
 
 import 'dart:async';
 
@@ -132,8 +132,7 @@ void main() {
       ),
     );
 
-    // Forfait famille par son adresse (Mon espace est supprime,
-    // MON-ESPACE-ADULTE-SUPPR), puis le VRAI lien.
+    // Forfait famille par son adresse, puis le VRAI lien.
     expect(find.byType(ForfaitFamillePage), findsOneWidget);
     await taper(tester, find.byKey(ForfaitFamillePage.repriseKey));
     expect(find.byType(RepriseFoyerPage), findsOneWidget);

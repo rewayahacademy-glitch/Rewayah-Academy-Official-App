@@ -17,9 +17,9 @@ import 'skeleton.dart';
 /// (jamais affiche), son nom, et son identifiant immuable, qui departage deux
 /// homonymes.
 ///
-/// CLASSE-FORM-1 : une [mention] (« Le plus adapte : ... », K-58) et une
-/// [raisonIndisponible] (option visible mais non choisissable, D4) sont
-/// facultatives ; sans elles, la carte est rendue comme avant.
+/// Une [mention] (« Le plus adapte : ... », K-58) et une [raisonIndisponible]
+/// (option visible mais non choisissable, D4) sont facultatives ; sans elles,
+/// la carte est rendue comme avant.
 @immutable
 class PersonneProposee {
   /// Cree une personne proposee.
@@ -188,7 +188,7 @@ class _SelecteurPersonneEtat extends State<SelecteurPersonne> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         // Sans coupure : un titre ou une phrase dont un mot ne tient pas se
-        // reduit juste assez (320 en texte x2, CLASSE-FORM-1).
+        // reduit juste assez.
         TitreChamp(
           mots.titre,
           style: textes.titleMedium,
@@ -247,7 +247,7 @@ class _SelecteurPersonneEtat extends State<SelecteurPersonne> {
           onChanged: (String _) => setState(() {}),
           // Une indication sur plusieurs lignes, pas une etiquette : une
           // etiquette flottante tient sur une ligne et se coupait a 320 px en
-          // texte x2 (« Chercher un ... », capture FORM-L2).
+          // texte x2.
           decoration: InputDecoration(
             hintText: _textes.recherche,
             hintMaxLines: 6,
@@ -306,9 +306,7 @@ class _SelecteurPersonneEtat extends State<SelecteurPersonne> {
 /// La phrase sous le nom : la mention, puis l'identifiant (sauf s'il est
 /// deja le nom affiche).
 String? _description(PersonneProposee p) {
-  // Tirets insecables a l'affichage seulement : « ELV- / MS-010 » a 320 en
-  // texte x2 (FORM-MINEURS). La valeur et la recherche gardent l'identifiant
-  // tel quel.
+  // La valeur et la recherche gardent l'identifiant tel quel.
   final String? identifiant = p.identifiant == p.nom
       ? null
       : p.identifiant.replaceAll('-', '\u2011');

@@ -1,9 +1,9 @@
-// Lot O, sous-paquet 3 : fins de visite et etats (maquette V8 M5 et ses
-// variantes derivees : sortie volontaire, duree atteinte, fin de seance,
-// visites epuisees, observation interrompue). Chaque parcours part d'une
-// classe et se fait en TOUCHANT les boutons : « Observer la seance »,
-// « Observer maintenant », « Quitter », la confirmation, puis « Retour a la
-// classe » ou « Voir mes observations ».
+// Sous-paquet 3 : fins de visite et etats (maquette V8 M5 et ses variantes
+// derivees : sortie volontaire, duree atteinte, fin de seance, visites
+// epuisees, observation interrompue). Chaque parcours part d'une classe et se
+// fait en TOUCHANT les boutons : « Observer la seance », « Observer maintenant
+// », « Quitter », la confirmation, puis « Retour a la classe » ou « Voir mes
+// observations ».
 
 import 'dart:async';
 
@@ -32,7 +32,7 @@ import '../e/faux/faux_classe.dart'
 import 'faux/faux_observation.dart';
 import 'support/hote_tc_g.dart';
 
-/// La classe, reduite a son bouton « Observer la seance » (lot C).
+/// La classe, reduite a son bouton « Observer la seance ».
 class _ClasseDouble extends StatelessWidget {
   const _ClasseDouble({required this.classeId, this.eleveId});
 

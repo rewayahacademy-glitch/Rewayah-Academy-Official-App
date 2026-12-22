@@ -1,5 +1,5 @@
-// FORM-MINEURS : a 320 de large en texte x2, l'identifiant d'une carte de
-// personne tient sur une seule ligne (« ELV- / MS-010 » coupait au tiret).
+// A 320 de large en texte x2, l'identifiant d'une carte de personne tient sur
+// une seule ligne.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;

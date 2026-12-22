@@ -1,22 +1,21 @@
-// L'onglet Messages de l'Administration des communications (COM-MSG-2 ;
-// QUESTIONS Q4 ; spec section 3.2, section 21 « Administration »).
+// L'onglet Messages de l'Administration des communications.
 //
 // `/admin/operations/communications/messages` et
 // `/admin/operations/communications/messages/:filId`, dans la VRAIE coquille
 // admin (`_CoquilleAdmin`, domaine Operations : aucun neuvieme domaine), sous
-// la sous-navigation des trois onglets du socle (`ongletsCommunications`).
-// La page d'Annonces (COM-ANN) n'importe jamais ce fichier : le routeur monte
-// cette page directement sur `adminCommunicationsMessages` et `/:filId`
-// (COM-FUS), parcours prouve depuis la vraie coquille admin
+// la sous-navigation des trois onglets du socle (`ongletsCommunications`). La
+// page d'Annonces n'importe jamais ce fichier : le routeur monte cette page
+// directement sur `adminCommunicationsMessages` et `/:filId`, parcours prouve
+// depuis la vraie coquille admin
 // (`test/features/com_messages/entrees_admin_test.dart`).
 //
-// Le meme espace que le tuteur et l'enseignant (`EspaceMessagesMetier`) :
-// ses etats (chargement, vide, erreur, hors ligne, indisponible, fil
-// inaccessible, envoi non confirme) et ses panneaux (Conversations | Fil |
-// Contexte sur ordinateur, une surface a la fois sur telephone). Les fils de
-// l'Administration comprennent ceux du controleur, sur sa mission (paire
-// « Controleur / Administration » de la section 3.2) : le controleur, lui,
-// ecrit depuis son ecran Echanges, inchange (C13).
+// Le meme espace que le tuteur et l'enseignant (`EspaceMessagesMetier`) : ses
+// etats (chargement, vide, erreur, hors ligne, indisponible, fil inaccessible,
+// envoi non confirme) et ses panneaux (Conversations | Fil | Contexte sur
+// ordinateur, une surface a la fois sur telephone). Les fils de
+// l'Administration comprennent ceux du controleur, sur sa mission (paire «
+// Controleur / Administration » de la section 3.2) : le controleur, lui, ecrit
+// depuis son ecran Echanges, inchange (C13).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,8 +38,8 @@ class MessagesAdminPage extends ConsumerWidget {
   /// Cree la page, sur la liste ou sur le fil [filId].
   const MessagesAdminPage({super.key, this.filId});
 
-  /// Le fil demande par l'adresse, s'il y en a un. Jamais une autorisation :
-  /// le port decide (COM-BR-01).
+  /// Le fil demande par l'adresse, s'il y en a un. Jamais une autorisation : le
+  /// port decide.
   final String? filId;
 
   /// L'index de l'onglet Messages, lu dans la liste du socle (jamais en dur).
@@ -51,8 +50,7 @@ class MessagesAdminPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // PORTS-DIRECTION : sans serveur de moderation, son onglet n'est pas
-    // montre.
+    // Sans serveur de moderation, son onglet n'est pas montre.
     final bool moderation = ref.watch(moderationOuverteProvider);
     return LayoutBuilder(
       builder: (BuildContext contexte, BoxConstraints contraintes) =>
@@ -84,8 +82,8 @@ class MessagesAdminPage extends ConsumerWidget {
         ? null
         : () => GoRouter.of(context).go(Routes.adminCommunicationsMessages);
     if (filId != null && conversationPleinEcran(context)) {
-      // MESSAGERIE-PLEIN-ECRAN : la conversation est une page a elle ; le
-      // titre et les onglets restent a la liste (la coquille admin s'efface).
+      // La conversation est une page a elle ; le titre et les onglets restent a
+      // la liste (la coquille admin s'efface).
       return PageConversationPleinEcran(
         child: EspaceMessagesMetier(
           filId: filId,
@@ -107,8 +105,8 @@ class MessagesAdminPage extends ConsumerWidget {
       // D-FUS-3 : le corps pose le bandeau hors ligne des Communications ;
       // pas de bandeau generique en plus.
       bandeauHorsLigne: const SizedBox.shrink(),
-      // Le titre de la spec, replie sur « Messages » quand un mot ne
-      // tiendrait pas (revue COM-R, R-09 et R-15).
+      // Le titre de la spec, replie sur « Messages » quand un mot ne tiendrait
+      // pas.
       titre: titreAdministrationCommunications(
         context,
         largeurPage: largeur,
@@ -130,7 +128,7 @@ class MessagesAdminPage extends ConsumerWidget {
       teteAvecLaListe: true,
       child: EspaceMessagesMetier(
         filId: filId,
-        // COM-R-3, constat 8 : le meme retour, dans la ligne compacte du fil.
+        // Constat 8 : le meme retour, dans la ligne compacte du fil.
         onRetourFil: retour,
         onOuvrirFil: (String id) =>
             GoRouter.of(context)

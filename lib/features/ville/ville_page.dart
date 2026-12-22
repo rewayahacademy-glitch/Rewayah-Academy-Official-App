@@ -1,4 +1,4 @@
-// HORLOGE-ET-LIEU, partie B (H5) : la page de la ville (`/ville`).
+// Partie B (H5) : la page de la ville (`/ville`).
 //
 // Le tuteur et l'enseignant y sont menes tant qu'ils n'ont pas choisi leur
 // ville (`villeAFournirProvider`, porte du routeur). Tant qu'il reste un
@@ -6,27 +6,25 @@
 // bouton grise. Le serveur recopie le nom, le pays, le fuseau et les
 // coordonnees : le client n'envoie qu'un identifiant.
 //
-// Un enseignant qui change de fuseau voit ensuite « Relisez vos
-// disponibilites » : elles gardent leurs instants (Q4, architecte), seule leur
-// lecture change.
+// Un enseignant qui change de fuseau voit ensuite « Relisez vos disponibilites
+// » : elles gardent leurs instants (Q4, architecte), seule leur lecture change.
 //
-// H12-BIS (18/12/2026) : c'est la seule facon de changer de ville, donc de
-// fuseau (le serveur ecrit les deux ensemble, `enregistrer_ma_ville`). Ouverte
-// volontairement (« Changer de ville » des Informations, ligne Fuseau de
-// l'Identite professionnelle, disponibilites sans fuseau), elle revient d'ou
-// l'on vient, apres l'enregistrement comme par le retour : le retour ne change
-// jamais de contexte (FAM-6, arbitrage 5 du pilote du 17/12). Exigee (etape
-// forcee par la porte du routeur), elle garde son comportement : l'accueil du
-// role apres le choix ou le report, et aucun retour.
+// C'est la seule facon de changer de ville, donc de fuseau (le serveur ecrit
+// les deux ensemble, `enregistrer_ma_ville`). Ouverte volontairement (« Changer
+// de ville » des Informations, ligne Fuseau de l'Identite professionnelle,
+// disponibilites sans fuseau), elle revient d'ou l'on vient, apres
+// l'enregistrement comme par le retour : le retour ne change jamais de
+// contexte. Exigee (etape forcee par la porte du routeur), elle garde son
+// comportement : l'accueil du role apres le choix ou le report, et aucun
+// retour.
 //
-// H20 (directeur, 18/12/2026) : pour un enseignant (candidat compris), le pays
-// qu'il a declare met ses villes en tete ; une ville d'un autre pays se
-// confirme dans la liste (« Oui, c'est ma ville ») avant que le bouton
-// « Enregistrer ma ville » se montre, et la reponse s'ecrit avec la ville.
-// Le candidat l'ouvre depuis son accueil (« Corriger ma ville ») ; H20-BIS
-// (18/12/2026) : a sa propre adresse, ouverte par le routeur dans la porte de
-// l'attente. Le retour, l'enregistrement et la fleche ramenent a son accueil,
-// et le retour du navigateur fait la meme chose.
+// Pour un enseignant (candidat compris), le pays qu'il a declare met ses villes
+// en tete ; une ville d'un autre pays se confirme dans la liste (« Oui, c'est
+// ma ville ») avant que le bouton « Enregistrer ma ville » se montre, et la
+// reponse s'ecrit avec la ville. Le candidat l'ouvre depuis son accueil («
+// Corriger ma ville ») ; H20-BIS : a sa propre adresse, ouverte par le routeur
+// dans la porte de l'attente. Le retour, l'enregistrement et la fleche ramenent
+// a son accueil, et le retour du navigateur fait la meme chose.
 
 import 'dart:async';
 
@@ -91,8 +89,8 @@ class _EtatVillePage extends ConsumerState<VillePage> {
 
   /// Apres le choix, le report ou « Continuer » : l'etape exigee mene a
   /// l'accueil du role (comme avant) ; ouverte volontairement, la page revient
-  /// d'ou l'on vient (FAM-6), l'accueil seulement s'il n'y a rien derriere
-  /// (adresse ouverte directement).
+  /// d'ou l'on vient, l'accueil seulement s'il n'y a rien derriere (adresse
+  /// ouverte directement).
   void _sortir() {
     if (_exigee || _candidat) {
       _versLaRacine();
@@ -105,7 +103,7 @@ class _EtatVillePage extends ConsumerState<VillePage> {
     ref
       ..invalidate(monHorlogeProvider)
       ..invalidate(monLieuProvider)
-      // H20 : la ligne de l'ecart de l'accueil se relit.
+      // La ligne de l'ecart de l'accueil se relit.
       ..invalidate(monEcartVillePaysProvider)
       // Le serveur recopie aussi le pays de la ville dans le profil de
       // l'enseignant : l'Identite professionnelle relit le sien.
@@ -130,8 +128,8 @@ class _EtatVillePage extends ConsumerState<VillePage> {
           .read(monEcartVillePaysProvider)
           .value
           ?.paysDeclare;
-      // H20 : une ville hors du pays declare a ete confirmee dans la liste ;
-      // la reponse s'ecrit avec elle, sur le lieu.
+      // Une ville hors du pays declare a ete confirmee dans la liste ; la
+      // reponse s'ecrit avec elle, sur le lieu.
       final ResultatVille r = await (horsDuPaysDeclare(v, pays)
           ? ref.read(portVillePaysProvider).confirmer(v.id, paysDeclare: pays)
           : ref.read(portLieuProvider).enregistrer(v.id));
@@ -218,16 +216,15 @@ class _EtatVillePage extends ConsumerState<VillePage> {
         ?.paysDeclare;
     return PageShell(
       titre: h.titre,
-      // Sans obligation (changer de ville), on revient d'ou l'on vient
-      // (FAM-6) ; pendant l'etape exigee, la page est la seule porte.
+      // Sans obligation (changer de ville), on revient d'ou l'on vient ;
+      // pendant l'etape exigee, la page est la seule porte.
       onRetour: _candidat
           ? () => retourBureau(context, repli: Routes.attente)
           : obligatoire
           ? null
           : () => retourBureau(context, repli: _racine),
-      // H12-BIS : la page s'ouvre aussi depuis le Compte, sur ordinateur ;
-      // le bouton tient la colonne du texte et des villes, jamais toute la
-      // largeur (regle du 21/11/2026).
+      // La page s'ouvre aussi depuis le Compte, sur ordinateur ; le bouton
+      // tient la colonne du texte et des villes, jamais toute la largeur.
       actions: _lisible(
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -292,8 +289,8 @@ class _EtatVillePage extends ConsumerState<VillePage> {
                 _choisie = v;
                 _echec = false;
               }),
-              // H20 : une ville a confirmer n'est pas encore retenue ; le
-              // bouton d'enregistrement attend la reponse.
+              // Une ville a confirmer n'est pas encore retenue ; le bouton
+              // d'enregistrement attend la reponse.
               onRetiree: () => setState(() => _choisie = null),
             ),
           ],

@@ -1,9 +1,9 @@
-// H23 (18/12/2026, plainte du directeur) : « Voir la classe » ne dit plus au
-// remplacant « Cette classe n'est pas l'une des votres ». La fiche montre la
-// seance qu'il assure, avec les eleves que le serveur lui ouvre
-// (`mon_groupe_detail`, migration 20261220300000), ou celle qu'on lui propose,
-// avec seulement ce que montre sa carte. Les cinq etats : chargement, contenu,
-// vide (aucune offre pour cette Classe : l'etat d'avant), erreur, hors ligne.
+// « Voir la classe » ne dit plus au remplacant « Cette classe n'est pas l'une
+// des votres ». La fiche montre la seance qu'il assure, avec les eleves que le
+// serveur lui ouvre (`mon_groupe_detail`, migration 20261220300000), ou celle
+// qu'on lui propose, avec seulement ce que montre sa carte. Les cinq etats :
+// chargement, contenu, vide (aucune offre pour cette Classe : l'etat d'avant),
+// erreur, hors ligne.
 
 import 'dart:async';
 

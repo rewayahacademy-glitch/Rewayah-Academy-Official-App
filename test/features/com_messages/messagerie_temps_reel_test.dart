@@ -1,6 +1,5 @@
-// MESSAGERIE-TEMPS-REEL (14/11/2026, retour du directeur en production) : un
-// message qui arrive pendant que le fil est ouvert s'y affiche sans geste ; un
-// message envoye d'ici, revenu du serveur par la relecture, ne fait jamais
+// Un message qui arrive pendant que le fil est ouvert s'y affiche sans geste ;
+// un message envoye d'ici, revenu du serveur par la relecture, ne fait jamais
 // deux bulles ; quand le temps reel tombe, la page le dit (K-59).
 
 import 'dart:async';
@@ -113,8 +112,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // DOUBLON-ENVOI (directeur, 16/11/2026, capture) : le serveur renvoie le
-  // message avant que l'envoi ait repondu ; une seule bulle quand meme.
+  // Le serveur renvoie le message avant que l'envoi ait repondu ; une seule
+  // bulle quand meme.
   testWidgets('premier message d une conversation vide, revenu du serveur : '
       'une seule bulle', (WidgetTester tester) async {
     final _PortVivant port = _PortVivant(
@@ -139,8 +138,8 @@ void main() {
     );
     veilleDe(tester).relire();
     await tester.pumpAndSettle();
-    // BULLES-MESSAGERIE : la liste montre aussi l'apercu du dernier message ;
-    // on compte les bulles du fil.
+    // La liste montre aussi l'apercu du dernier message ; on compte les bulles
+    // du fil.
     expect(
       find.descendant(
         of: find.byType(FilDiscussion),
@@ -162,8 +161,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(FilDiscussion.envoyerKey));
     await tester.pumpAndSettle();
-    // BULLES-MESSAGERIE : la liste montre aussi l'apercu du dernier message ;
-    // on compte les bulles du fil.
+    // La liste montre aussi l'apercu du dernier message ; on compte les bulles
+    // du fil.
     final Finder bulles = find.descendant(
       of: find.byType(FilDiscussion),
       matching: find.text('Bien recu.'),

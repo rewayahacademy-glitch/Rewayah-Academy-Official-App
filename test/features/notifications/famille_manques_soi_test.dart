@@ -1,9 +1,9 @@
-// ADULTE-FICHE (14/12/2026) : la relance « ce qui manque » (`famille_manques`)
-// recue par l'eleve relance lui-meme (`portee` « soi », posee par le serveur,
-// migration 20261214800000) : sa propre phrase, a la deuxieme personne, sans
-// son prenom, qui nomme le bouton de son accueil (« Personnaliser le
-// parcours ») ; destination `/eleve`. Jamais de texte « photo » pour soi. Le
-// tuteur (`foyer`) garde la phrase d'avant. Donnees de test seulement.
+// La relance « ce qui manque » (`famille_manques`) recue par l'eleve relance
+// lui-meme (`portee` « soi », posee par le serveur, migration 20261214800000) :
+// sa propre phrase, a la deuxieme personne, sans son prenom, qui nomme le
+// bouton de son accueil (« Personnaliser le parcours ») ; destination `/eleve`.
+// Jamais de texte « photo » pour soi. Le tuteur (`foyer`) garde la phrase
+// d'avant. Donnees de test seulement.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';
@@ -64,12 +64,7 @@ void main() {
         'prenom': 'Mamadou',
         'manques': <String>['dossier'],
       }),
-      t.notifications.evenements.familleDossier(
-        dePrenom: deDevant(
-          'Mamadou',
-          cle: 'notifications.evenements.familleDossier',
-        ),
-      ),
+      t.notifications.evenements.familleDossier(dePrenom: deDevant('Mamadou')),
     );
   });
 
@@ -99,10 +94,7 @@ void main() {
       expect(
         liste.single.titre,
         t.notifications.evenements.famillePhotoDossier(
-          dePrenom: deDevant(
-            'Mamadou',
-            cle: 'notifications.evenements.famillePhotoDossier',
-          ),
+          dePrenom: deDevant('Mamadou'),
         ),
       );
       expect(liste.single.titre, isNot(contains('texte libre')));

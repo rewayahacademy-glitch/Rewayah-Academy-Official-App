@@ -3,8 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'invitation_conjoint.dart';
 
 /// L'invitation du second adulte servie par les RPC `inviter_conjoint` et
-/// `annuler_invitation_conjoint` (migration 0053 ; reprise de l'adaptateur
-/// Codex `aeadbc11`, envoi et annulation seulement).
+/// `annuler_invitation_conjoint`.
 ///
 /// Un refus du serveur ne dit jamais pourquoi (F4). Une coupure ne confirme
 /// rien (D5) : la meme cle rend la nouvelle tentative sure.

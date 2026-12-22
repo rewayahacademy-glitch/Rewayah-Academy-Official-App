@@ -1,7 +1,4 @@
-// Captures de recette de FORM-L1-7-13 : motifs en puces (cloture d'une classe)
-// et valeurs proposees d'un reglage entier
-// (L13). 390x844 et 1440x900, clair et sombre ; 320 a texte x2, clair et
-// sombre (K-61). Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

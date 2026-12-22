@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 /// Le theme n'expose jamais une couleur seule : il expose des paires, pour que
 /// l'erreur de contraste devienne structurellement impossible plutot que
 /// dependante de la vigilance de qui ecrit l'ecran.
-/// Voir `docs/archive/2026-09-pre-remise-a-plat/produit/design-tokens.md` section 1.
 ///
 /// Un widget qui prend `background` sans `onBackground`, ou l'inverse, est un
 /// signal de revue de code a corriger avant fusion.
@@ -159,11 +158,11 @@ class AppIndicatorColor {
 /// Une couleur d'ombre : valable uniquement sous une surface, jamais dedans.
 ///
 /// L'ombre du produit est **chaude** et non pas grise : sur le fond creme, une
-/// ombre neutre se lit comme une salissure (`design-tokens.md` section 9).
+/// ombre neutre se lit comme une salissure.
 ///
 /// Comme [AppInkColor], cette classe n'expose aucune couleur brute. Elle ne
-/// sait construire qu'une [BoxShadow], ce qui empeche de la poser en fond ou
-/// en texte, ou elle serait illisible.
+/// sait construire qu'une [BoxShadow], ce qui empeche de la poser en fond ou en
+/// texte, ou elle serait illisible.
 ///
 /// Les quatre niveaux d'elevation se lisent dans `app_elevation.dart` : c'est
 /// le seul fichier du depot autorise a construire une [BoxShadow].
@@ -250,8 +249,4 @@ class AppHaloColor {
           stops: _arrets,
           transform: GradientRotation(angle),
         ).createShader(zone);
-
-  /// Valeur brute de la pastille, reservee aux tests de contraste.
-  @visibleForTesting
-  List<Color> get debugTeintes => _teintes;
 }

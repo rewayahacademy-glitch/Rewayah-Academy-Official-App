@@ -1,6 +1,5 @@
-// ACCUEIL-INVITE (09/11/2026, lot correctif INVITATION-COMPTE) : l'accueil
-// unique des personnes invitees, devant l'inscription. Rouge sans le lot :
-// sur `main` 43c6709e, une personne invitee dans un foyer qui arrive sans
+// L'accueil unique des personnes invitees, devant l'inscription. Rouge sans le
+// lot : sur `main` 43c6709e, une personne invitee dans un foyer qui arrive sans
 // profil tombe dans le questionnaire des familles.
 
 import 'dart:async';
@@ -354,8 +353,6 @@ void main() {
       expect(find.byKey(AccueilInvitePage.continuerKey), findsNothing);
       final InvitationEnCours? marque = lireInvitationEnCours();
       expect(marque?.candidature, isTrue);
-      // L'inscription ouvre alors le depot : l'ecran de l'invitation avec
-      // `candidature=1`, comme le lien CAND-04.
       expect(marque?.route, contains('candidature=1'));
     });
 

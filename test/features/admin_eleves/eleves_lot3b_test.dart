@@ -1,7 +1,4 @@
-// GESTION-ELEVES LOT 3B (13/12/2026) : la page Eleves, lignes 65/72 (relance
-// groupee des eleves « A placer »), 86 (« Qui s'en occupe », vues
-// enregistrees) et le volet dans l'adresse (`?volet=<id>`, retour arriere qui
-// le ferme). Donnees de test seulement.
+// Donnees de test seulement.
 
 import 'dart:async';
 

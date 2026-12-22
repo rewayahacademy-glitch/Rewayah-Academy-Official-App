@@ -1,11 +1,8 @@
-// TB-11a (plan V2 §5, UX-21) : la salle des observateurs en demonstration,
-// `/demo/salle?obs=tuteur&tb=ped03` (hors production).
-//
-// La VRAIE salle (`SallePage`), en role tuteur observateur ou controleur,
-// ses ports video, pre-vol et presence remplaces par les doubles de
+// La VRAIE salle (`SallePage`), en role tuteur observateur ou controleur, ses
+// ports video, pre-vol et presence remplaces par les doubles de
 // `salle_controleur_demo.dart` (aucun serveur, aucun WebRTC, K-28), et la
-// presentation suivie fournie par les donnees de la demonstration (la
-// source reelle n'existe pas avant TB-BR).
+// presentation suivie fournie par les donnees de la demonstration (la source
+// reelle n'existe pas avant TB-BR).
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,7 +25,7 @@ import 'repere_demonstration.dart';
 import 'salle_controleur_demo.dart';
 import 'seance_demo.dart';
 
-/// Les deux observateurs de la salle (plan V2 §5).
+/// Les deux observateurs de la salle.
 enum ObservateurDemo {
   /// Le tuteur observateur (`guardian_observer`).
   tuteur,
@@ -37,8 +34,8 @@ enum ObservateurDemo {
   controleur,
 }
 
-/// Les situations proposees aux observateurs : la salle sans presentation
-/// (SAL-00), puis le tableau libre et les trois affichages (PED-01 a 04).
+/// Les situations proposees aux observateurs : la salle sans presentation, puis
+/// le tableau libre et les trois affichages.
 const List<SituationTb> situationsObservateur = <SituationTb>[
   SituationTb.sal00,
   SituationTb.ped01,

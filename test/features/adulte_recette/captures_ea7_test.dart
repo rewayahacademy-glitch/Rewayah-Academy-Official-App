@@ -1,11 +1,10 @@
-// EA-7 : les captures de l'invitation recue par le second adulte, depuis la
-// VRAIE route /demo/adulte (`adresseDemoAdulte`, `vue=conjoint`), comme
+// Les captures de l'invitation recue par le second adulte, depuis la VRAIE
+// route /demo/adulte (`adresseDemoAdulte`, `vue=conjoint`), comme
 // `captures_ea6_test.dart` : 390x844, 768x1024 et 1440x900, clair et sombre,
-// plus le texte a 200 % en 390, sur les notifications, l'etape 1 (« a
-// repondre ») et ses deux reponses (la page defilee jusqu'aux boutons) ;
-// puis chaque situation rendue, 390 clair et sombre, pour
-// verifier qu'aucune n'a de debordement ni de texte coupe. Jamais sans
-// `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md).
+// plus le texte a 200 % en 390, sur les notifications, l'etape 1 (« a repondre
+// ») et ses deux reponses (la page defilee jusqu'aux boutons) ; puis chaque
+// situation rendue, 390 clair et sombre, pour verifier qu'aucune n'a de
+// debordement ni de texte coupe. Jamais sans `CAPTURE_DIR`.
 //
 // Fichier propre a l'agent : ne pas confondre avec `captures_ea_test.dart`
 // (poste B, ne pas modifier) ni avec les fichiers des agents precedents
@@ -164,10 +163,10 @@ void main() {
       );
     });
 
-    // Les deux reponses, sans taper (revue EA-7) : la page defile jusqu'a
-    // « Accepter l'invitation ». L'une sous l'autre sur telephone, cote a
-    // cote a 1440, « Refuser » au bord de debut ; meme poids (derogation
-    // Q5) ; « Accepter » lisible en entier au-dessus de la barre a 390.
+    // Les deux reponses, sans taper : la page defile jusqu'a « Accepter
+    // l'invitation ». L'une sous l'autre sur telephone, cote a cote a 1440, «
+    // Refuser » au bord de debut ; meme poids (derogation Q5) ; « Accepter »
+    // lisible en entier au-dessus de la barre a 390.
     Future<void> versBoutons(WidgetTester tester) =>
         tester.ensureVisible(find.byKey(InvitationRecuePage.accepterKey));
     for (final (String l, Size taille) in <(String, Size)>[

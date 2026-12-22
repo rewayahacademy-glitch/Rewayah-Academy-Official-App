@@ -1,16 +1,15 @@
-// ECHELLE-ADM-FUSION-1 : fusion de classes paralleles, transfert d'un eleve,
-// historique (R5, R9, R10, DECISION-CLASSES-SIMULTANEES-2026-10-10).
+// Fusion de classes paralleles, transfert d'un eleve, historique.
 //
 // Ce que le test prouve :
 // - les classes cibles sont les classes paralleles (meme horaire, meme
-//   categorie, meme genre) qui ont de la place pour tous les eleves (fusion)
-//   ou pour un seul (transfert) ;
+// categorie, meme genre) qui ont de la place pour tous les eleves (fusion) ou
+// pour un seul (transfert) ;
 // - la fusion montre l'apercu des effets (eleves deplaces, effectif apres,
-//   enseignant libere, familles prevenues) avant la confirmation, est
-//   atomique et idempotente (double appui : une seule fusion ; reponse
-//   perdue : meme cle reprise) ;
-// - un transfert qui chevauche une autre classe de l'eleve est refuse en
-//   clair (R5), une classe pleine aussi ;
+// enseignant libere, familles prevenues) avant la confirmation, est atomique et
+// idempotente (double appui : une seule fusion ; reponse perdue : meme cle
+// reprise) ;
+// - un transfert qui chevauche une autre classe de l'eleve est refuse en clair
+// (R5), une classe pleine aussi ;
 // - l'historique des deux classes garde la fusion et le transfert ;
 // - une action n'existe que si le serveur dit que la personne peut la faire ;
 // - les 5 etats de chaque feuille, 320 px texte x2, RTL.
@@ -702,7 +701,7 @@ void main() {
 }
 
 /// Le menu d'actions dont l'objet contient [nom] : le declencheur n'a plus
-/// d'infobulle (LISTES-1), il se trouve par son objet.
+/// d'infobulle, il se trouve par son objet.
 Finder _menuDe(String nom) => find.byWidgetPredicate(
   (Widget w) => w is MenuActions && (w.objet ?? '').contains(nom),
 );

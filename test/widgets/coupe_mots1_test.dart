@@ -1,8 +1,8 @@
-// COUPE-MOTS-1 (part 1/2) : les composants partages passent a la ligne ENTRE
-// les mots, jamais dans un mot, et les libelles voisins gardent la meme
-// echelle. Mesure par mot (getBoxesForSelection), en VRAIES polices : la
-// police de test (carres de 1 em) rendrait « Aujourd'hui » a 36 px plus
-// large qu'un telephone, ce que l'application ne fait pas.
+// Les composants partages passent a la ligne ENTRE les mots, jamais dans un
+// mot, et les libelles voisins gardent la meme echelle. Mesure par mot
+// (getBoxesForSelection), en VRAIES polices : la police de test (carres de 1
+// em) rendrait « Aujourd'hui » a 36 px plus large qu'un telephone, ce que
+// l'application ne fait pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -103,9 +103,9 @@ void main() {
   group('navigation', () {
     for (final double echelle in <double>[1, 2]) {
       testWidgets(
-        // NAV-REFONTE (09/11/2026) : seul l'onglet ouvert montre son nom ; il
-        // reste entier et dans l'ecran. Plus d'echelle commune a comparer :
-        // il n'y a plus qu'un libelle visible.
+        // Seul l'onglet ouvert montre son nom ; il reste entier et dans
+        // l'ecran. Plus d'echelle commune a comparer : il n'y a plus qu'un
+        // libelle visible.
         'barre basse enseignant a 320, x$echelle : le nom ouvert entier',
         (WidgetTester tester) async {
           _vue(tester, const Size(320, 700), echelle);
@@ -152,11 +152,9 @@ void main() {
       expect(_echelles(tester, find.byKey(NavShell.railKey)), hasLength(1));
     });
 
-    // Revue COUPE-MOTS-1-R (M1) : texte agrandi, le rail enseignant ne
-    // ramene plus ses libelles sous la taille du theme (0,877 auparavant,
-    // a x1 comme a x2). NAV-REFONTE (09/11/2026) : « Disponibilites » a
-    // quitte la navigation de l'enseignant ; l'elargissement du rail pour un
-    // mot long reste prouve par « plancher de reduction » ci-dessous.
+    // « Disponibilites » a quitte la navigation de l'enseignant ;
+    // l'elargissement du rail pour un mot long reste prouve par « plancher de
+    // reduction » ci-dessous.
     for (final TextDirection sens in TextDirection.values) {
       testWidgets('rail enseignant a 768, x2, ${sens.name} : libelles jamais '
           'sous la taille du theme, rail elargi', (WidgetTester tester) async {
@@ -261,9 +259,8 @@ void main() {
     verifierAucunMotCoupe(tester, find.byType(StatusPill));
   });
 
-  // Relecture COUPE-MOTS-1 : la reduction est BORNEE. La barre basse ne
-  // descend jamais sous 0,85 ; au-dela, la rangee defile. Le rail ne descend
-  // jamais sous 0,85 non plus ; au-dela, il s'elargit.
+  // La barre basse ne descend jamais sous 0,85 ; au-dela, la rangee defile. Le
+  // rail ne descend jamais sous 0,85 non plus ; au-dela, il s'elargit.
   group('plancher de reduction', () {
     // Quatre destinations au plus par role (NavShell.maxDestinations), aux
     // mots longs : une langue plus longue que le francais.
@@ -296,9 +293,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         final Finder barre = find.byKey(NavShell.barreBasseKey);
-        // NAV-REFONTE (09/11/2026) : seul le nom ouvert se voit ; il ne se
-        // coupe jamais (il passe sous l'icone) et reste dans l'ecran. Plus de
-        // rangee qui defile : les onglets fermes n'ont que leur icone.
+        // Seul le nom ouvert se voit ; il ne se coupe jamais (il passe sous
+        // l'icone) et reste dans l'ecran. Plus de rangee qui defile : les
+        // onglets fermes n'ont que leur icone.
         verifierAucunMotCoupe(tester, barre);
         for (final Element e
             in find

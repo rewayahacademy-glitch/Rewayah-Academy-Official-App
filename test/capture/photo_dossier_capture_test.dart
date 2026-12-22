@@ -1,8 +1,8 @@
-// PHOTO-CANDIDATURE-FIGEE (07/11/2026). FR et AR, 390 et 1440 : le bloc
-// « Photo envoyee avec la candidature » de la fiche de la direction, photo
-// gardee (l'image reseau ne se charge pas en test : la pastille montre les
-// initiales) puis aucune photo. Prefixe des PNG : `photo_dossier_`. Saute sans
-// CAPTURE_DIR. Ce ne sont pas les captures du robot de la pile locale (R3).
+// FR et AR, 390 et 1440 : le bloc « Photo envoyee avec la candidature » de la
+// fiche de la direction, photo gardee (l'image reseau ne se charge pas en test
+// : la pastille montre les initiales) puis aucune photo. Prefixe des PNG :
+// `photo_dossier_`. Saute sans CAPTURE_DIR. Ce ne sont pas les captures du
+// robot de la pile locale (R3).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

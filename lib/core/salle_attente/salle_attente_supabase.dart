@@ -1,5 +1,5 @@
-// ELV-2-BIS (pilote, 18/12/2026) : l'adaptateur Supabase de l'etat d'attente
-// de la salle, sur `public.salle_etat_attente(p_session)` (migration
+// L'adaptateur Supabase de l'etat d'attente de la salle, sur
+// `public.salle_etat_attente(p_session)` (migration
 // `20261220400000_elv2_salle_attente.sql`). Lecture seule ; le serveur dit qui
 // lit (l'eleve de la seance, le tuteur d'un eleve de la seance) et refuse tout
 // autre par la meme erreur (42501). Toute erreur remonte telle quelle : la

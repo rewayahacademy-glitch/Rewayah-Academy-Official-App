@@ -1,8 +1,5 @@
-// WEB-BUREAU (A11Y, 06/11/2026) : la colonne de navigation est dans l'arbre
-// d'accessibilite, a 1440, pour chaque role a `NavShell`. Constat du lot
-// FIL-ARIANE (robot web) : la barriere modale des pages (`BlockSemantics`)
-// effacait la colonne, peinte avant elles ; ni lecteur d'ecran ni robot ne
-// trouvaient la navigation.
+// La colonne de navigation est dans l'arbre d'accessibilite, a 1440, pour
+// chaque role a `NavShell`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

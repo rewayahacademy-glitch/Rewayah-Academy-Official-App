@@ -1,7 +1,7 @@
-// VIVANT (20/11/2026) : le dernier message non lu, pour la case des messages
-// de l'accueil de la direction. Meme lecture que le compteur
-// (`nonLusMessagesProvider` : `fils()` de la messagerie existante, jamais un
-// second circuit), relue a chaque signal de la veille des messages.
+// VIVANT : le dernier message non lu, pour la case des messages de l'accueil de
+// la direction. Meme lecture que le compteur (`nonLusMessagesProvider` :
+// `fils()` de la messagerie existante, jamais un second circuit), relue a
+// chaque signal de la veille des messages.
 //
 // Sans lecture (capacite indisponible, echec) ou sans apercu : rien, la case
 // garde son seul nombre.
@@ -23,14 +23,14 @@ final FutureProvider<(String, String)?> dernierNonLuProvider =
       );
       try {
         final PortMessagesMetier port = ref.watch(portMessagesMetierProvider);
-        // PERF-C (30/11/2026) : la liste se lit par pages, de l'activite la
-        // plus recente a la plus ancienne. Les fils non lus sont tous connus
-        // par la lecture legere (`com_non_lus_par_objet`) ; le plus recent
-        // d'entre eux est le premier rencontre : les pages se lisent jusqu'a
-        // lui, puis s'arretent. Meme fil qu'avant, sans lire toute la liste.
+        // La liste se lit par pages, de l'activite la plus recente a la plus
+        // ancienne. Les fils non lus sont tous connus par la lecture legere
+        // (`com_non_lus_par_objet`) ; le plus recent d'entre eux est le premier
+        // rencontre : les pages se lisent jusqu'a lui, puis s'arretent. Meme
+        // fil qu'avant, sans lire toute la liste.
         if (port is PortPagesFils) {
-          // H7 : la lecture des non-lus du compteur de la barre, partagee
-          // (une seule lecture au chargement).
+          // La lecture des non-lus du compteur de la barre, partagee (une seule
+          // lecture au chargement).
           final List<NonLusFil> lus = await ref.watch(
             nonLusFilsProvider.future,
           );

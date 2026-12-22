@@ -1,8 +1,7 @@
-// DEFIL-FEUILLE (03/11/2026, PLAN-LOTS §10, DECISION-DEFILEMENT regles 1 a
-// 3) : une surface modale dont le contenu ne tient pas prend toute la
-// hauteur que lui laisse l'ecran et porte la seule barre de defilement ; le
-// titre defile avec le corps ; seule une barre fine reste en haut (poignee,
-// croix « Fermer »). Une surface courte reste a la hauteur de son contenu.
+// 3) : une surface modale dont le contenu ne tient pas prend toute la hauteur
+// que lui laisse l'ecran et porte la seule barre de defilement ; le titre
+// defile avec le corps ; seule une barre fine reste en haut (poignee, croix «
+// Fermer »). Une surface courte reste a la hauteur de son contenu.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

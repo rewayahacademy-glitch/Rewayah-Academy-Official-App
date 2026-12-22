@@ -1,16 +1,15 @@
-/// R16, R17 (`DECISION-CLASSES-SIMULTANEES-2026-10-10.md`) : la liste des
-/// classes de la direction, paginee et filtree, ou chaque classe se nomme
-/// sans ambiguite parmi ses classes paralleles.
+/// R16, R17 : la liste des classes de la direction, paginee et filtree, ou
+/// chaque classe se nomme sans ambiguite parmi ses classes paralleles.
 ///
 /// **Le contrat attendu du serveur** (ligne Contrats a demander) : une RPC
 /// paginee qui rend une page de classes filtree (texte, public, etat, jour,
 /// heure, fuseau, genre, enseignant ou « sans enseignant »), le total, les
-/// compteurs par etat et les valeurs de filtre possibles, et pour chaque
-/// classe son numero dans sa famille de classes paralleles (ou un code
-/// court), son genre et son enseignant eventuellement absent (R7).
+/// compteurs par etat et les valeurs de filtre possibles, et pour chaque classe
+/// son numero dans sa famille de classes paralleles (ou un code court), son
+/// genre et son enseignant eventuellement absent (R7).
 ///
-/// Tant que ce contrat n'existe pas, [portClassesAdminProvider] vaut `null`
-/// et [pageClassesAdminProvider] pagine **en memoire** la liste deja lue par
+/// Tant que ce contrat n'existe pas, [portClassesAdminProvider] vaut `null` et
+/// [pageClassesAdminProvider] pagine **en memoire** la liste deja lue par
 /// `groupes_admin()` ([groupesProvider]) : meme ecran, memes filtres, sans
 /// numero (le nom reste discrimine par le titre de l'enseignant). La
 /// demonstration surcharge le port avec un grand volume simule.
@@ -73,11 +72,11 @@ class ClasseListee {
   /// La classe, telle que les feuilles d'action la connaissent.
   final GroupeAdmin groupe;
 
-  /// R16 : le numero de la classe parmi les classes paralleles de meme cle,
-  /// attribue par le serveur.
+  /// Le numero de la classe parmi les classes paralleles de meme cle, attribue
+  /// par le serveur.
   final int? numeroDansFamille;
 
-  /// R16 : un code court attribue par le serveur, a defaut de numero.
+  /// Un code court attribue par le serveur, a defaut de numero.
   final String? codeCourt;
 
   /// Le genre de la classe. Nul : non rendu.
@@ -154,10 +153,9 @@ class FiltreClasses {
     this.ouvertes = false,
   });
 
-  /// L1 (directeur, 01/11/2026, `DECISION-LISTES-2026-10-23.md` §5 quater) :
-  /// vrai et [etat] nul, la liste ne montre que les classes **ouvertes**
-  /// (actives et en attente d'enseignant) ; « Cloturees » reste un filtre.
-  /// Sans effet quand [etat] est choisi. Rien n'est efface.
+  /// Vrai et [etat] nul, la liste ne montre que les classes **ouvertes**
+  /// (actives et en attente d'enseignant) ; « Cloturees » reste un filtre. Sans
+  /// effet quand [etat] est choisi. Rien n'est efface.
   final bool ouvertes;
 
   /// L'identifiant d'enseignant qui designe les classes sans enseignant.

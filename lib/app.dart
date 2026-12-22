@@ -11,6 +11,7 @@ import 'core/fraicheur/avis_flottant.dart';
 import 'core/fraicheur/relecture_page.dart';
 import 'core/fraicheur/veille_fraicheur.dart';
 import 'core/i18n/strings.g.dart';
+import 'core/livres/chargeur_livres.dart' show economieDeDonneesAppareil;
 import 'core/preferences/preferences_locales.dart';
 import 'core/push/bandeau_invitation_push.dart';
 import 'core/router/app_router.dart';
@@ -34,16 +35,15 @@ import 'features/salle_seance/hors_salle.dart';
 /// Racine de l'application.
 ///
 /// Le mode d'interface porte par le profil eleve change le theme, jamais
-/// l'arborescence de navigation (ADR-009) : c'est pour cela que le mode est lu
-/// ici, une seule fois, et non dans chaque ecran.
+/// l'arborescence de navigation : c'est pour cela que le mode est lu ici, une
+/// seule fois, et non dans chaque ecran.
 ///
 /// Le theme clair/sombre suit **la preference Apparence** de l'appareil
 /// (`preferencesLocalesProvider`, Systeme par defaut) : la page Compte >
 /// Reglages > Apparence et la bascule soleil / lune de l'en-tete ecrivent la
 /// meme preference, et elle est lue ici, une seule fois pour toute
-/// l'application (decisions du coordinateur du 24/09/2026, section 3,
-/// point 5). Avant ce branchement, la page Reglages ecrivait une preference
-/// que rien ne lisait. Le choix est persiste sur l'appareil par
+/// l'application. Avant ce branchement, la page Reglages ecrivait une
+/// preference que rien ne lisait. Le choix est persiste sur l'appareil par
 /// [persistanceApparenceProvider].
 class RewayahApp extends ConsumerWidget {
   /// Cree la racine.
@@ -67,31 +67,31 @@ class RewayahApp extends ConsumerWidget {
     final SessionState session = ref.watch(sessionProvider);
     // Lecture du theme persiste au montage, ecriture a chaque changement.
     ref.watch(persistanceApparenceProvider);
-    // Meme regle pour la langue choisie (lot 22 a, PREFERENCES-WEB).
+    // Meme regle pour la langue choisie.
     ref.watch(persistanceLangueProvider);
     // Meme regle pour le repli de la navigation laterale (bouton de repli).
     ref.watch(persistanceNavigationProvider);
     // Meme regle pour les raccourcis clavier de la salle (EN-KB).
     ref.watch(persistanceRaccourcisProvider);
-    // Fraicheur (27/10/2026) : une seule veille des classes et des seances,
-    // ouverte avec la session, fermee avec elle.
+    // Fraicheur : une seule veille des classes et des seances, ouverte avec la
+    // session, fermee avec elle.
     ref.watch(veilleFraicheurProvider);
-    // FLUIDITE-REACTIVITE (13/12/2026, ligne 53) : apres un geste de la
-    // gestion des eleves, listes et compteurs se relisent ensemble.
+    // Apres un geste de la gestion des eleves, listes et compteurs se relisent
+    // ensemble.
     ref.watch(relaisGestesProvider);
-    // MESSAGERIE-TEMPS-REEL (14/11/2026) : la veille des messages, meme
-    // regle (ouverte avec la session, fermee avec elle).
+    // La veille des messages, meme regle (ouverte avec la session, fermee avec
+    // elle).
     ref.watch(veilleMessagesProvider);
-    // REF-SUIVI (22/11/2026) : la source gardee sur l'appareil part au serveur,
-    // une fois, des que la personne est connectee.
+    // La source gardee sur l'appareil part au serveur, une fois, des que la
+    // personne est connectee.
     ref.watch(veilleSourceInscriptionProvider);
-    // FUSEAUX (04/11/2026) : l'heure de chacun vient du fuseau de son profil.
-    // Lue ici une fois, pour que chaque ecran se redessine quand elle arrive.
+    // FUSEAUX : l'heure de chacun vient du fuseau de son profil. Lue ici une
+    // fois, pour que chaque ecran se redessine quand elle arrive.
     ref.watch(monHorlogeProvider);
     final ThemeMode mode = themeMode ?? ref.watch(modeThemeProvider);
-    // MA-2 (question 2 de MA-1b) : la presentation vient du fournisseur
-    // unique du Mode Accessibilite, et le theme reste celui d'`AppTheme.pour`
-    // existant, sans aucune couleur nouvelle (K-37).
+    // La presentation vient du fournisseur unique du Mode Accessibilite, et le
+    // theme reste celui d'`AppTheme.pour` existant, sans aucune couleur
+    // nouvelle (K-37).
     final InterfaceMode presentation = ref.watch(modeAccessibiliteActifProvider)
         ? InterfaceMode.enfant
         : InterfaceMode.standard;
@@ -108,8 +108,6 @@ class RewayahApp extends ConsumerWidget {
       // ne doit exister qu'une fois a l'ecran, quel que soit l'empilement.
       // Le passe-vole du Playground reste compose, jamais remplace.
       builder: (BuildContext context, Widget? child) {
-        // MA-1b : le mouvement reduit (preference locale, reglage systeme,
-        // reduceMotion iOS) est pose ici, une fois, pour tous les ecrans.
         final Widget? rendu = builder == null
             ? child
             : builder!(context, child);
@@ -126,9 +124,9 @@ class RewayahApp extends ConsumerWidget {
         // `Navigator`, gardent une couche ou s'afficher.
         return Overlay.wrap(
           child: SelectionRacine(
-            // SALLE-SECOND-APPAREIL (directeur, 23/11/2026) : la question « Laisser
-            // passer ? » arrive par-dessus l'ecran ouvert, salle reduite
-            // comprise : le battement suit la connexion video, pas la page.
+            // La question « Laisser passer ? » arrive par-dessus l'ecran
+            // ouvert, salle reduite comprise : le battement suit la connexion
+            // video, pas la page.
             child: CoucheAutreAppareil(
               enSalle: () => routeur
                   .routerDelegate
@@ -139,16 +137,14 @@ class RewayahApp extends ConsumerWidget {
               child: ReglageMouvement(
                 child: ColoredBox(
                   color: fond,
-                  // PE-D8 (directeur, 19/11/2026 : « rien ne pousse la page ») :
-                  // les avis courts (« Vous avez recu un
-                  // nouveau message. », « Cette classe n'existe plus. ») flottent
-                  // en haut, par-dessus l'ecran, au lieu de le decaler.
-                  // C6-CHARGEMENT (03/12/2026) : l'ecran de mise a jour avec
-                  // Praxis, pose par-dessus tout quand la mise a jour est lancee.
+                  // PE-D8 : les avis courts (« Vous avez recu un nouveau
+                  // message. », « Cette classe n'existe plus. ») flottent en
+                  // haut, par-dessus l'ecran, au lieu de le decaler. L'ecran de
+                  // mise a jour avec Praxis, pose par-dessus tout quand la mise
+                  // a jour est lancee.
                   child: CoucheMiseAJour(
-                    // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : plus
-                    // aucun avis « nouvelle version » ; la mise a jour se fait
-                    // seule (prochaine ouverture, retour apres une vraie
+                    // Plus aucun avis « nouvelle version » ; la mise a jour se
+                    // fait seule (prochaine ouverture, retour apres une vraie
                     // absence), jamais pendant une seance ni hors ligne.
                     child: MiseAJourSilencieuse(
                       enSeance: () => seanceEnCours(
@@ -157,7 +153,11 @@ class RewayahApp extends ConsumerWidget {
                       // Les morceaux de l'application se chargent d'avance,
                       // en silence, apres l'ouverture (`PageDifferee`).
                       child: PrechargementMorceaux(
-                        morceaux: morceauxDifferesApplication,
+                        // Un telephone qui economise ses donnees ne recoit que
+                        // la page qu'il ouvre.
+                        morceaux: economieDeDonneesAppareil()
+                            ? const <MorceauDiffere>[]
+                            : morceauxAPrecharger(session.role),
                         enSeance: () => seanceEnCours(
                           routeur.routerDelegate.currentConfiguration.uri.path,
                         ),
@@ -165,11 +165,8 @@ class RewayahApp extends ConsumerWidget {
                         child: CoucheAvis(
                           avis: <Widget>[
                             const BandeauAvisEphemere(),
-                            // HORS-SALLE-1 (directeur, 12/11/2026 au soir) : le son
-                            // bloque, salle reduite.
+                            // Le son bloque, salle reduite.
                             BandeauSonBloqueHorsSalle(routeur: routeur),
-                            // NOTIF-DEFAUT, H14 : la demande des notifications, une fois
-                            // par moment et par appareil ; muette sur la salle.
                             BandeauInvitationPush(routeur: routeur),
                             // L'observation reste visible tant qu'elle dure, posee
                             // par-dessus, sans croix.
@@ -181,20 +178,18 @@ class RewayahApp extends ConsumerWidget {
                               // L'eleve sorti pendant son absence hors de l'application
                               // retrouve l'ecran du retour (ne rend rien).
                               RetourHorsApplication(routeur: routeur),
-                              // R3 (30/10/2026) : tirer pour rafraichir (`PageShell`) et
-                              // relire au retour sur un onglet ou dans l'application.
-                              // Directeur, 31/10/2026 : « Seance toujours en direct » sur
-                              // tous les ecrans hors de la salle, tant que l'appel continue.
+                              // Tirer pour rafraichir (`PageShell`) et relire
+                              // au retour sur un onglet ou dans l'application.
                               Expanded(
                                 child: BarreSeanceEnDirect(
                                   routeur: routeur,
                                   child: RelectureGenerale(
-                                    // FIL-ARIANE (06/11/2026) : l'arbre des routes du role,
-                                    // lu une fois ici, pour le fil de chaque `PageShell`.
+                                    // L'arbre des routes du role, lu une fois
+                                    // ici, pour le fil de chaque `PageShell`.
                                     child: ContexteFilAriane(
                                       plan: planFilPour(session),
-                                      // NOM-PROPRE (14/11/2026) : un nom a corriger
-                                      // passe avant tout le reste.
+                                      // Un nom a corriger passe avant tout le
+                                      // reste.
                                       child: GardeNomPropre(
                                         child: rendu ?? const SizedBox.shrink(),
                                       ),

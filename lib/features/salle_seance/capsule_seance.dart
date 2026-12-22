@@ -1,16 +1,15 @@
-// La capsule compacte et le contexte de la seance (TB-3 : UI-01, CTX-01,
-// CTX-02 ; plan V2 §4.3, §19.6, §20).
+// La capsule compacte et le contexte de la seance.
 //
 // Pendant le partage, l'en-tete porte une capsule a la place de la vignette
 // video : avatar statique de l'enseignant, temoin d'enregistrement s'il est
-// REELLEMENT actif, oeil du controle si la donnee existe. Ni nom, ni reseau,
-// ni video. Chaque element est une cible de 48 qui porte un nom du §20.
+// REELLEMENT actif, oeil du controle si la donnee existe. Ni nom, ni reseau, ni
+// video.
 //
-// Toucher l'avatar deplie le contexte (nom, reseau, enregistrement,
-// controle) dans le panneau de personnes existant ; l'oeil le deplie a la
-// section du controle ; « Reduire » revient a la capsule. Assemblage de
-// composants existants : `AvatarNom`, `PointEnregistrement`, l'icone de
-// l'observation (`IndicateurObservation`), `StatusPill`, `ActionPrincipale`.
+// Toucher l'avatar deplie le contexte (nom, reseau, enregistrement, controle)
+// dans le panneau de personnes existant ; l'oeil le deplie a la section du
+// controle ; « Reduire » revient a la capsule. Assemblage de composants
+// existants : `AvatarNom`, `PointEnregistrement`, l'icone de l'observation
+// (`IndicateurObservation`), `StatusPill`, `ActionPrincipale`.
 
 import 'package:flutter/material.dart';
 
@@ -27,7 +26,7 @@ import '../../core/widgets/status_pill.dart';
 import 'actions_seance.dart';
 import 'vue_seance.dart';
 
-/// La capsule de l'en-tete pendant le partage (UI-01). Rien hors partage.
+/// La capsule de l'en-tete pendant le partage. Rien hors partage.
 class CapsuleSeance extends StatelessWidget {
   /// Cree la capsule.
   const CapsuleSeance({
@@ -140,10 +139,10 @@ class CapsuleSeance extends StatelessWidget {
   }
 }
 
-/// Le contexte deplie (CTX-01, CTX-02) : l'enseignant nomme, le reseau,
-/// l'enregistrement s'il est actif, le controle si la donnee existe, puis
-/// « Reduire ». Pose en tete du panneau de personnes (enseignant) ou dans
-/// le panneau des informations (eleve).
+/// Le contexte deplie : l'enseignant nomme, le reseau, l'enregistrement s'il
+/// est actif, le controle si la donnee existe, puis « Reduire ». Pose en tete
+/// du panneau de personnes (enseignant) ou dans le panneau des informations
+/// (eleve).
 class SectionContexte extends StatefulWidget {
   /// Cree la section.
   const SectionContexte({required this.vue, required this.actions, super.key});
@@ -179,11 +178,11 @@ class _SectionContexteState extends State<SectionContexte> {
     if (ancien.vue.contexte != widget.vue.contexte) _amenerControle();
   }
 
-  /// L'oeil ouvre le panneau A LA SECTION du controle (CTX-02) : elle est
-  /// amenee en haut de la liste du panneau. Seule la liste la plus proche
-  /// defile : `Scrollable.ensureVisible` ferait aussi defiler les ancetres
-  /// (le panneau entier quand il defile a 320 px a 200 %), et la tete du
-  /// panneau (poignee, titre) sortirait de l'ecran.
+  /// L'oeil ouvre le panneau A LA SECTION du controle : elle est amenee en haut
+  /// de la liste du panneau. Seule la liste la plus proche defile :
+  /// `Scrollable.ensureVisible` ferait aussi defiler les ancetres (le panneau
+  /// entier quand il defile a 320 px a 200 %), et la tete du panneau (poignee,
+  /// titre) sortirait de l'ecran.
   void _amenerControle() {
     if (widget.vue.contexte != ContexteOuvert.controle) return;
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
@@ -227,7 +226,7 @@ class _SectionContexteState extends State<SectionContexte> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              // L'enseignant, a taille normale (Sayyid ou Sayyida, §19.6).
+              // L'enseignant, a taille normale.
               AvatarNom.enLigne(
                 prenom: vue.nomEnseignant,
                 personneId: vue.idEnseignant,
@@ -236,9 +235,6 @@ class _SectionContexteState extends State<SectionContexte> {
                 ),
               ),
               Ecart.vMd,
-              // Le reseau : l'etat de la connexion, et pour l'enseignant le
-              // detail existant (la feuille de Classe Live), sorti du dock a
-              // TB-2.
               TexteSansCoupure(t.salle.seance.contexte.reseau, style: intitule),
               Ecart.vXs,
               Align(

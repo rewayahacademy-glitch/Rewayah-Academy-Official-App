@@ -1,8 +1,8 @@
-// CAND-07 : le parcours « Vos autres talents », sans ecran. Ce que le test
-// prouve : les etapes (l'introduction saute quand on modifie), ce qui manque pour
-// continuer a chaque etape, ce qui part au serveur (jamais un niveau presume,
-// le texte « autre » seulement avec « autre »), et la cle d'idempotence (la meme
-// tant que rien ne change, neuve des qu'une reponse change).
+// Le parcours « Vos autres talents », sans ecran. Ce que le test prouve : les
+// etapes (l'introduction saute quand on modifie), ce qui manque pour continuer
+// a chaque etape, ce qui part au serveur (jamais un niveau presume, le texte «
+// autre » seulement avec « autre »), et la cle d'idempotence (la meme tant que
+// rien ne change, neuve des qu'une reponse change).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/modeles_autres_competences.dart';

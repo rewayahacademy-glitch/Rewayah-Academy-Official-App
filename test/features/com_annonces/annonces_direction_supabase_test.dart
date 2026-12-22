@@ -1,7 +1,5 @@
-// ANNONCES-SERVEUR (21/11/2026, DECISION-ANNONCES-NOTIFS-2026-11-21.md §2) :
-// l'adaptateur lit le contrat du fil pagine (sans traduction depuis le 11/12/2026), ferme et rouvre ; il
-// retombe sur l'ancien fil tant que la migration 20261130976000 n'est pas
-// installee.
+// L'adaptateur lit le contrat du fil pagine, ferme et rouvre ; il retombe sur
+// l'ancien fil tant que la migration 20261130976000 n'est pas installee.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/features/com_annonces/annonces_direction_supabase.dart';

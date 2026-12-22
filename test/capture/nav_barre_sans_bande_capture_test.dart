@@ -1,10 +1,10 @@
-// Captures de la barre flottante sans bande (decision du directeur du
-// 10/11/2026, tranchee par le pilote) : sur une page dont le fond differe de
-// celui de l'application, la pilule et le cercle flottent par-dessus la page,
-// sans aplat ; en fin de defilement, le dernier element reste au-dessus de la
-// barre. 320, texte x1 et x2, clair et sombre ; donnees de test seulement.
+// Captures de la barre flottante sans bande : sur une page dont le fond differe
+// de celui de l'application, la pilule et le cercle flottent par-dessus la
+// page, sans aplat ; en fin de defilement, le dernier element reste au-dessus
+// de la barre. 320, texte x1 et x2, clair et sombre ; donnees de test
+// seulement.
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

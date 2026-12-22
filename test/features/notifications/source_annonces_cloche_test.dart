@@ -1,5 +1,3 @@
-// CLOCHE-C : la source de la cloche lit le port du contrat du 21/11 (lot
-// ANNONCES-SERVEUR) : pagination, fermeture, traduction.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/features/com_annonces/port_annonces_direction.dart';

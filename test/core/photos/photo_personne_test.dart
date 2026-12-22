@@ -47,10 +47,6 @@ class _FauxPort implements PortPhotos {
   }
 
   @override
-  Future<SourcePhoto?> poserPhotoEleve(String eleveId, String? cle) async =>
-      null;
-
-  @override
   Future<SourcePhoto?> poserPhotoCandidat(String? cle) async => null;
 
   @override
@@ -148,8 +144,8 @@ void main() {
     );
   });
 
-  // PHOTO-CAPACITE : sans serveur, aucun geste ; une lecture en erreur n'est
-  // jamais un oui, et elle n'est pas retentee seule.
+  // Sans serveur, aucun geste ; une lecture en erreur n'est jamais un oui, et
+  // elle n'est pas retentee seule.
   test('sans serveur, on ne peut pas poser sa photo', () async {
     final ProviderContainer c = ProviderContainer(
       overrides: <Override>[

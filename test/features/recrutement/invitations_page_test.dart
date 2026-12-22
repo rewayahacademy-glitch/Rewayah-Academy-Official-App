@@ -1,4 +1,4 @@
-// RECRUT-ECRANS (1/5) : « Inviter un enseignant », cote administration.
+// « Inviter un enseignant », cote administration.
 //
 // Ce que le test prouve : les cinq etats (chargement, contenu, vide, erreur,
 // hors ligne), le port absent, la creation (code montre, liste relue), les
@@ -221,7 +221,7 @@ void main() {
         find.byKey(const ValueKey<String>('invitations-inviter')),
       );
       await laisser(tester);
-      // I1 : son e-mail ne repart pas une seconde fois.
+      // Son e-mail ne repart pas une seconde fois.
       expect(find.text(t.i1.invitations.dejaInvite), findsOneWidget);
     });
 
@@ -272,7 +272,7 @@ void main() {
     });
   });
 
-  // Lot F2 : inviter un enseignant ou un comptable.
+  // Inviter un enseignant ou un comptable.
   group('comptable', () {
     final c = r.comptable;
     final Finder carteComptable = find.byKey(

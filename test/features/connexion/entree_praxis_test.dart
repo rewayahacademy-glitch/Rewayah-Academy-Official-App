@@ -1,19 +1,18 @@
-// ENTREE-PRAXIS (directeur, 20/11/2026, maquette « Praxis vous accueille »
-// confirmee) : la page d'entree posee sur la scene de Praxis.
+// La page d'entree posee sur la scene de Praxis.
 //
 // Ce que le test prouve :
-// - **la verification anti-robot reste peinte et atteignable** : aucun
-//   ancetre de la case n'a une opacite nulle, a aucun moment de la scene ;
-//   le calque de Praxis ne la recouvre pas ; un toucher en son centre
-//   l'atteint (telephone et ordinateur, francais et arabe) ;
-// - la scene ne tourne pas en continu : Praxis s'endort, et sous « Reduire
-//   les effets » plus rien ne bouge apres son arrivee ;
+// - **la verification anti-robot reste peinte et atteignable** : aucun ancetre
+// de la case n'a une opacite nulle, a aucun moment de la scene ; le calque de
+// Praxis ne la recouvre pas ; un toucher en son centre l'atteint (telephone et
+// ordinateur, francais et arabe) ;
+// - la scene ne tourne pas en continu : Praxis s'endort, et sous « Reduire les
+// effets » plus rien ne bouge apres son arrivee ;
 // - la situation jouee suit l'etat reel de la page (arrivee, saisie, adresse
-//   fautive, envoi, lien envoye, echec, hors connexion, session coupee,
-//   candidat) ;
-// - le rendu : un seul bouton plein, rien ne se chevauche, la carte au bord
-//   de fin sur ordinateur (au bord de debut en arabe), aucun debordement a
-//   320 px et en texte x2 ;
+// fautive, envoi, lien envoye, echec, hors connexion, session coupee, candidat)
+// ;
+// - le rendu : un seul bouton plein, rien ne se chevauche, la carte au bord de
+// fin sur ordinateur (au bord de debut en arabe), aucun debordement a 320 px et
+// en texte x2 ;
 // - la page se ferme au milieu d'une scene sans rien laisser derriere elle.
 import 'dart:async';
 

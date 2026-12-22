@@ -1,7 +1,6 @@
-// MA-APRES-1 : le montage commun de la VRAIE salle d'une eleve en Mode
-// Accessibilite, puis « Quitter le cours » (test de comportement et
-// captures). Horloge fixe : la Classe de demonstration « a venir »
-// (instants figes de `DonneesClasseDemo`).
+// Le montage commun de la VRAIE salle d'une eleve en Mode Accessibilite, puis «
+// Quitter le cours » (test de comportement et captures). Horloge fixe : la
+// Classe de demonstration « a venir » (instants figes de `DonneesClasseDemo`).
 
 import 'dart:async';
 
@@ -110,8 +109,6 @@ class _Travail implements PortTravailAVenir {
 Future<GroupSummaryVM?> classeAVenir() async =>
     DonneesClasseDemo.groupe(EtatDemoClasse.aVenir);
 
-/// MA-APRES-1b : la Classe de demonstration (hebdomadaire, le lundi), seance
-/// EN DIRECT : l'horloge porte la seance que l'eleve quitte.
 Future<GroupSummaryVM?> classeEnDirect() async =>
     DonneesClasseDemo.groupe(EtatDemoClasse.enDirect);
 
@@ -153,7 +150,7 @@ Future<void> stabiliserMaApres(WidgetTester tester) async {
   }
 }
 
-/// Le port de l'age fixe (MA-TUTOIEMENT-1).
+/// Le port de l'age fixe.
 class AgeFixe implements PortAgeEleve {
   /// Cree le port sur cet age.
   const AgeFixe(this.age);
@@ -166,9 +163,9 @@ class AgeFixe implements PortAgeEleve {
 }
 
 /// Monte la vraie salle en Mode Accessibilite, puis « Quitter le cours » et
-/// confirme. [cadre] : la cle du cadre de capture (au-dessus de l'app).
-/// [age] : l'age rendu par le port (MA-TUTOIEMENT-1) ; `null` : le port
-/// neutre de l'application, sans surcharge (age inconnu).
+/// confirme. [cadre] : la cle du cadre de capture (au-dessus de l'app). [age] :
+/// l'age rendu par le port ; `null` : le port neutre de l'application, sans
+/// surcharge (age inconnu).
 Future<void> quitterLaSalleMa(
   WidgetTester tester, {
   required PortGroupes groupes,
@@ -276,7 +273,7 @@ Future<void> quitterLaSalleMa(
   );
   await stabiliserMaApres(tester);
 
-  // S0 : la sortie du dock de la salle de seance (« Sortir de la seance »),
+  // La sortie du dock de la salle de seance (« Sortir de la seance »),
   // confirmee une seule fois par « Quitter ».
   final Finder quitter = find.bySemanticsLabel(RegExp(t.salle.seance.sortir));
   expect(quitter, findsWidgets);

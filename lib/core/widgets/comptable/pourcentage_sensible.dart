@@ -6,18 +6,17 @@ import '../../i18n/strings.g.dart';
 import '../montant_sensible.dart';
 
 /// Un pourcentage **derive d'un montant** (« 82 % atteint », « 29,2 % de la
-/// tresorerie detenue »), masque avec les montants (Q-9 = a, decide par
-/// delegation le 05/10 ; CPT-DIR-2).
+/// tresorerie detenue »), masque avec les montants.
 ///
 /// Il suit la meme bascule que [MontantSensible] (`visibiliteMontantsProvider`)
 /// et le meme rendu de masquage :
 /// - le nombre est remplace par un masque de **longueur fixe**, fait du meme
-///   point que celui des montants ([MontantSensible.point]) : « •• % atteint »
-///   pour 8 % comme pour 100 %, jamais l'ordre de grandeur ;
+/// point que celui des montants ([MontantSensible.point]) : « •• % atteint »
+/// pour 8 % comme pour 100 %, jamais l'ordre de grandeur ;
 /// - le lecteur d'ecran lit « Montant masque », comme pour un montant, jamais
-///   le chiffre ;
-/// - le texte garde son style dans les deux etats : la ligne ne bouge pas
-///   quand on revele.
+/// le chiffre ;
+/// - le texte garde son style dans les deux etats : la ligne ne bouge pas quand
+/// on revele.
 ///
 /// Un pourcentage de **regle** (la part fixee par la politique, le seuil
 /// d'alerte) ne revele aucun montant : il reste affiche en clair et n'emploie
@@ -58,9 +57,8 @@ class PourcentageSensible extends ConsumerWidget {
 }
 
 /// La jauge d'un pourcentage derive d'un montant : remplie quand les montants
-/// sont affiches, **vide** quand ils sont masques (la longueur remplie dirait
-/// le pourcentage aussi surement que le chiffre ; decide par delegation le
-/// 05/10, CPT-DIR-2). Lue comme [PourcentageSensible].
+/// sont affiches, **vide** quand ils sont masques. Lue comme
+/// [PourcentageSensible].
 class JaugeSensible extends ConsumerWidget {
   /// Cree la jauge.
   const JaugeSensible({

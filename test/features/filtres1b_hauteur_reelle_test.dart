@@ -1,14 +1,12 @@
-// FILTRES-1b : les ecrans a filtres a une HAUTEUR de telephone reelle.
-//
-// `filtres1_rangee_unique_test.dart` monte chaque ecran dans une vue de
-// 2400 px de haut : la rangee s'y mesure bien, mais un ecran dont la liste
-// n'a plus de place sous l'intro et la rangee (320 px texte x2) n'y deborde
-// jamais. Ici, la meme liste d'ecrans a 320x568 et 320x640 texte x2, LTR et
-// RTL, et 390x844 texte x2 : aucune exception de rendu (debordement, liste
-// sans hauteur), et la rangee de filtres s'atteint. Reprise : une
-// collection qui defile seule (`DataCollection`) garde au moins sa hauteur
-// lisible (`DataCollection.minimumLisible`, le `minimumEtire` de la
-// `ColonneCorps` qui la porte) ; la page defile plutot que de l'ecraser.
+// `filtres1_rangee_unique_test.dart` monte chaque ecran dans une vue de 2400 px
+// de haut : la rangee s'y mesure bien, mais un ecran dont la liste n'a plus de
+// place sous l'intro et la rangee (320 px texte x2) n'y deborde jamais. Ici, la
+// meme liste d'ecrans a 320x568 et 320x640 texte x2, LTR et RTL, et 390x844
+// texte x2 : aucune exception de rendu (debordement, liste sans hauteur), et la
+// rangee de filtres s'atteint. Reprise : une collection qui defile seule
+// (`DataCollection`) garde au moins sa hauteur lisible
+// (`DataCollection.minimumLisible`, le `minimumEtire` de la `ColonneCorps` qui
+// la porte) ; la page defile plutot que de l'ecraser.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

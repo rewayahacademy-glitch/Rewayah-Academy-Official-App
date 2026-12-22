@@ -1,19 +1,17 @@
-// COM-RC tour 3 (derniers restes de la revue COM-R), cote fil de discussion.
-//
 // Chaque test verifie le PREMIER ECRAN, sans rien faire defiler, et dit sa
 // contre-preuve : ce qui echouait a e0b9f890.
 //
 // - R-02, fin : a 320 x 640 et texte x2, dans la VRAIE coquille du role
-//   (tuteur, enseignant, administration, Studio), « Envoyer » est entier au
-//   premier ecran, au-dessus de la barre de navigation, et rien de la
-//   coquille ne le couvre. Le defilement initial va jusqu'au bas de la
-//   saisie, pas seulement jusqu'au dernier message ;
-// - garde-fou de `TetePageConfiee` : deux fils sous un meme `PageShell` ne
-//   se partagent jamais la tete de page (cle globale) ; un seul la pose ;
-// - R-11 : a 320 et texte x2, le nom d'un fichier garde au moins six
-//   caracteres de son debut (« …_3.pdf » avant) ; le nom complet est lu ;
+// (tuteur, enseignant, administration, Studio), « Envoyer » est entier au
+// premier ecran, au-dessus de la barre de navigation, et rien de la coquille ne
+// le couvre. Le defilement initial va jusqu'au bas de la saisie, pas seulement
+// jusqu'au dernier message ;
+// - garde-fou de `TetePageConfiee` : deux fils sous un meme `PageShell` ne se
+// partagent jamais la tete de page (cle globale) ; un seul la pose ;
+// - R-11 : a 320 et texte x2, le nom d'un fichier garde au moins six caracteres
+// de son debut (« …_3.pdf » avant) ; le nom complet est lu ;
 // - RTL : un message ecrit en francais garde son sens de lecture dans
-//   l'interface arabe (le point final n'est plus en tete de ligne).
+// l'interface arabe (le point final n'est plus en tete de ligne).
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -170,8 +168,7 @@ bool _atteint(WidgetTester tester, Finder cible, Offset point) {
   });
 }
 
-/// L'envoi (dans le champ, SUPERPOS-1) entier au premier ecran, sous aucun
-/// element de la coquille,
+/// L'envoi entier au premier ecran, sous aucun element de la coquille,
 /// au-dessus de la barre basse ; le champ et un message aussi.
 void _envoyerEntier(WidgetTester tester) {
   expect(tester.takeException(), isNull);
@@ -192,10 +189,9 @@ void _envoyerEntier(WidgetTester tester) {
       reason: '« Envoyer » est au-dessus de la barre de navigation',
     );
   }
-  // Rien ne le couvre ni ne le coupe : chaque coin (a 2 points du bord) et
-  // le centre atteignent l'envoi, pose DANS le champ (SUPERPOS-1, repris par
-  // JONCTION-LIGNES-1) : le bouton, ou, champ vide, le champ qui porte sa
-  // place reservee.
+  // Rien ne le couvre ni ne le coupe : chaque coin (a 2 points du bord) et le
+  // centre atteignent l'envoi, pose DANS le champ : le bouton, ou, champ vide,
+  // le champ qui porte sa place reservee.
   final Finder cible = find.byKey(FilDiscussion.envoyerKey).evaluate().isEmpty
       ? find.byKey(FilDiscussion.champKey)
       : envoyer;
@@ -254,8 +250,7 @@ FilDiscussion _fil(String id) => FilDiscussion(
   ],
   textes: textesFilTest,
   onEnvoyer: (String _) async {},
-  // Un fil qui porte son en-tete prend la tete de la page (JONCTION-LIGNES-1 :
-  // le fil sans en-tete du Controleur la laisse a la page, SUPERPOS-1).
+  // Un fil qui porte son en-tete prend la tete de la page.
   entete: Text('Contexte $id'),
 );
 
@@ -535,9 +530,8 @@ void main() {
         );
     expect(paragraphe(francais).textDirection, TextDirection.ltr);
     expect(paragraphe(arabe).textDirection, TextDirection.rtl);
-    // L'interface, elle, reste de droite a gauche.
-    // BULLES-MESSAGERIE : le texte porte son sens, la bulle (donc l'interface)
-    // garde le sien.
+    // L'interface, elle, reste de droite a gauche. Le texte porte son sens, la
+    // bulle (donc l'interface) garde le sien.
     expect(
       Directionality.of(
         tester.element(find.byKey(const ValueKey<String>('message-fr'))),

@@ -1,9 +1,6 @@
-// SALLE-1E (revue UX du 11/12/2026) : un test par defaut corrige. Chaque
-// critere est joue sur le vrai ecran concerne (la vraie `SallePage`, le vrai
-// `CahierPage`, le vrai panneau des eleves), aux tailles de la recette.
-//
-// Les defauts sont numerotes comme dans
-// `docs/current/REPRISE-2026-12-10/DEFAUTS-PARCOURS-1.md`.
+// Un test par defaut corrige. Chaque critere est joue sur le vrai ecran
+// concerne (la vraie `SallePage`, le vrai `CahierPage`, le vrai panneau des
+// eleves), aux tailles de la recette.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,9 +92,8 @@ void main() {
     });
   });
 
-  // SALLE-FIN-ET-ENTREE (directeur, 15/12/2026) : « Entre l'heure de fin et
-  // la fin de la marge, les commandes restent : micro, camera, Quitter ».
-  // Remplace la regle SALLE-1E 13, 14 (#864) qui les retirait a la fin.
+  // « Entre l'heure de fin et la fin de la marge, les commandes restent :
+  // micro, camera, Quitter ».
   group('13, 14 : apres la fin, le micro et la sortie restent', () {
     for (final PersonneFin p in personnesFin) {
       for (final Size taille in <Size>[_toutes[0], _toutes[4]]) {
@@ -147,8 +143,8 @@ void main() {
           seul: false,
         );
         await avancer(tester, salle, const Duration(seconds: 1));
-        // SALLE-DECOMPTE-BARRE (directeur, 16/12/2026) : le decompte tient
-        // sur une ligne de la barre ; la suite est dite au lecteur d'ecran.
+        // Le decompte tient sur une ligne de la barre ; la suite est dite au
+        // lecteur d'ecran.
         Finder dit(String texte) => find.byWidgetPredicate(
           (Widget w) =>
               w is Semantics && (w.properties.label ?? '').contains(texte),
@@ -203,8 +199,8 @@ void main() {
     });
   });
 
-  // SALLE-FIN-ET-ENTREE (directeur, 15/12/2026) : seul apres la fin, la barre
-  // garde « Quitter » ; jamais une salle sans moyen de la fermer.
+  // Seul apres la fin, la barre garde « Quitter » ; jamais une salle sans moyen
+  // de la fermer.
   group('14, 25 : seul apres la fin, la scene et Quitter, l\'enfant tutoye',
       () {
     for (final PersonneFin p in personnesFin) {
@@ -253,8 +249,8 @@ void main() {
     testWidgets('enseignant 1280 : aucun defilement horizontal dans la '
         'Bibliotheque', (WidgetTester tester) async {
       await monterScene(tester, role: 'teacher', taille: _toutes[4]);
-      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : plus de filtres ; la
-      // loupe de la recherche se pose sur la ligne de tete.
+      // Plus de filtres ; la loupe de la recherche se pose sur la ligne de
+      // tete.
       final Finder biblio = find.byKey(
         const ValueKey<String>('bibliotheque-loupe'),
       );

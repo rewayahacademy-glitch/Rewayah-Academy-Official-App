@@ -1,7 +1,7 @@
-// PE-A6 (directeur, 19/11/2026) : la carte d'une candidature retiree, avec
-// « Reprendre ma candidature » pendant 7 jours. Posee par l'onglet Dossier
-// (`onglet_dossier.dart`), dans son propre fichier : l'ecran n'a qu'un bouton
-// plein a la fois (« a faire maintenant » OU « reprendre », jamais les deux).
+// PE-A6 : la carte d'une candidature retiree, avec « Reprendre ma candidature »
+// pendant 7 jours. Posee par l'onglet Dossier (`onglet_dossier.dart`), dans son
+// propre fichier : l'ecran n'a qu'un bouton plein a la fois (« a faire
+// maintenant » OU « reprendre », jamais les deux).
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -126,8 +126,8 @@ class _EtatCarteReprise extends ConsumerState<CarteReprise> {
     };
   }
 
-  /// La limite exacte rendue par le serveur, au jour ET a l'heure, a l'heure
-  /// de la personne (HEURES-PROFIL : [chezMoi]), dans sa langue.
+  /// La limite exacte rendue par le serveur, au jour ET a l'heure, a l'heure de
+  /// la personne, dans sa langue.
   static String _limite(DateTime instant) {
     final DateTime murale = chezMoi(instant);
     return t.recrutement.accueil.reprise.possible(

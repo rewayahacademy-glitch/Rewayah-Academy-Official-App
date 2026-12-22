@@ -1,9 +1,9 @@
-// COM-F : composer texte des communications = FilDiscussion (CT-6) avec ses
-// emplacements optionnels. Sans emplacement, le fil est exactement celui du
-// controleur (deux enfants : la liste et la saisie) ; l'emplacement vocal est
-// vide par defaut et, rempli, se pose sous le champ ; la piece jointe au-dessus
-// du champ ; l'en-tete au-dessus des messages. Les textes des communications
-// disent « non confirme », jamais « non envoye ».
+// Composer texte des communications = FilDiscussion avec ses emplacements
+// optionnels. Sans emplacement, le fil est exactement celui du controleur (deux
+// enfants : la liste et la saisie) ; l'emplacement vocal est vide par defaut
+// et, rempli, se pose sous le champ ; la piece jointe au-dessus du champ ;
+// l'en-tete au-dessus des messages. Les textes des communications disent « non
+// confirme », jamais « non envoye ».
 
 import 'dart:async';
 
@@ -62,7 +62,7 @@ Column _racine(WidgetTester tester) => tester.widget<Column>(
   find
       .descendant(
         of: find.byType(FilDiscussion),
-        // La racine est une ColonneCorps (SUPERPOS-1), une Column.
+        // La racine est une ColonneCorps, une Column.
         matching: find.byWidgetPredicate((Widget w) => w is Column),
       )
       .first,
@@ -78,14 +78,12 @@ void main() {
     expect(_racine(tester).children, hasLength(2));
     expect(find.byKey(_vocal), findsNothing);
     expect(find.text(c.vocal), findsNothing);
-    // SUPERPOS-1 (JONCTION-LIGNES-1) : un champ d'envoi ne montre pas son
-    // etiquette, son invite la dit ; le lecteur d'ecran la lit.
+    // Un champ d'envoi ne montre pas son etiquette, son invite la dit ; le
+    // lecteur d'ecran la lit.
     expect(
       find.bySemanticsLabel(RegExp(RegExp.escape(c.message))),
       findsWidgets,
     );
-    // SUPERPOS-1 modifiee (directeur, 16/11/2026) : plus de phrase d'aide
-    // sous le champ.
     expect(find.text(c.champVide), findsNothing);
   });
 

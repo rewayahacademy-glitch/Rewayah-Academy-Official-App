@@ -1,9 +1,9 @@
-// PAIEMENTS-TUTEUR (garde-cap, 12/11/2026) : la famille voit ce qu'elle a
-// paye. Une ligne « Paiements » au Compte (capacite, pas role : absente sans
-// source) ; la page dit, pour chaque paiement, le montant rendu par le
-// serveur (formate, aucun calcul), son statut en mots et son jour au fuseau
-// du profil ; jamais un recu qui n'existe pas ; le refus du serveur (42501,
-// second adulte) se dit en clair, sans « Reessayer ».
+// La famille voit ce qu'elle a paye. Une ligne « Paiements » au Compte
+// (capacite, pas role : absente sans source) ; la page dit, pour chaque
+// paiement, le montant rendu par le serveur (formate, aucun calcul), son statut
+// en mots et son jour au fuseau du profil ; jamais un recu qui n'existe pas ;
+// le refus du serveur (42501, second adulte) se dit en clair, sans « Reessayer
+// ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -31,7 +31,6 @@ import '../../fixtures/tuteur/faux_capacites.dart';
 import 'support_compte.dart';
 
 final List<PaiementFoyer> _deux = <PaiementFoyer>[
-  // 20:00 UTC le 12/11 : deja le 13/11 au fuseau du profil (+05:30).
   PaiementFoyer(
     id: '2',
     montantMineur: 5500,
@@ -233,9 +232,9 @@ void main() {
     expect(libelleStatutPaiement('confirme'), 'Confirmé');
   });
 
-  // Captures R3 (docs/current/captures/E2E/paiements-tuteur/) : le Compte avec
-  // sa ligne « Paiements », et la page, a 390 et 1440, en francais et en
-  // arabe. Donnees de test seulement. Jamais sans CAPTURE_DIR.
+  // Captures R3 : le Compte avec sa ligne « Paiements », et la page, a 390 et
+  // 1440, en francais et en arabe. Donnees de test seulement. Jamais sans
+  // CAPTURE_DIR.
   group('Capture : PAIEMENTS-TUTEUR', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

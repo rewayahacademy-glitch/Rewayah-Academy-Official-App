@@ -1,11 +1,7 @@
-// COUPE-MOTS-4 (3) : dans Comptes (administration), l'identifiant
-// « TEACHER-AS-000001 » se coupait a son trait d'union a 320 px en texte x2
-// (« TEACHER-AS- / 000001 »). Il est affiche avec des traits d'union
-// insecables (U+2011) : il passe entier a la ligne.
+// Il est affiche avec des traits d'union insecables (U+2011) : il passe entier
+// a la ligne.
 //
 // Cartes (sous 1200) a 320 et 390, tableau a 1440 ; francais et arabe.
-// Contre-epreuve : sur l'ancien code (5a52ff30), le test echoue a 320 x2 en
-// nommant « TEACHER-AS-000001 ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -82,7 +78,7 @@ void main() {
         // entier : le trait d'union ne laisse pas « 000001 » seul a la ligne.
         expect(motsCoupes(tester, porteurs), isEmpty);
         // Et le trait d'union de l'identifiant est insecable a l'ecran : une
-        // ligne pleine ne peut plus le couper la (« TEACHER-AS- / 000001 »).
+        // ligne pleine ne peut plus le couper la.
         expect(
           find.textContaining('TEACHER\u2011AS\u2011000001'),
           findsWidgets,

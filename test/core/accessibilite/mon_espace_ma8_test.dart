@@ -1,9 +1,9 @@
-// MA-8 : Mon espace en Mode Accessibilite, depuis la VRAIE route
-// /demo/accessibilite. La page commune des reglages est reprise ; s'y
-// ajoutent l'identite (sans age), la ligne « Mode Accessibilite », l'aide
-// honnete. Idriss (adulte) a la bascule ; Mariam (mineure) n'en a pas, mais
-// peut demander la presentation standard a son tuteur (S7 = b) : en cours,
-// envoyee, ou envoi non confirme avec « Reessayer » (D5).
+// Mon espace en Mode Accessibilite, depuis la VRAIE route /demo/accessibilite.
+// La page commune des reglages est reprise ; s'y ajoutent l'identite (sans
+// age), la ligne « Mode Accessibilite », l'aide honnete. Idriss (adulte) a la
+// bascule ; Mariam (mineure) n'en a pas, mais peut demander la presentation
+// standard a son tuteur (S7 = b) : en cours, envoyee, ou envoi non confirme
+// avec « Reessayer » (D5).
 
 import 'dart:async';
 
@@ -112,9 +112,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining(RegExp(r'\d+\s?ans\b')), findsNothing);
-    // Garde-cap (11/11/2026) : « Reduire les effets » coupe les lumieres
-    // (EffetsReduits) ; il agit, il est donc montre aussi en Mode
-    // Accessibilite.
+    // Garde-cap : « Reduire les effets » coupe les lumieres (EffetsReduits) ;
+    // il agit, il est donc montre aussi en Mode Accessibilite.
     await _vers(tester, find.text(t.compte.animations));
     expect(
       find.byKey(const ValueKey<String>('reglage-effets')),
@@ -166,8 +165,8 @@ void main() {
       findsNothing,
     );
     expect(tester.widget<Switch>(bascule).value, isTrue);
-    // MA-CMD-1 : la barre du bas du mode (onglets de 72) prend plus de
-    // hauteur ; la bascule peut passer sous la ligne de flottaison.
+    // La barre du bas du mode (onglets de 72) prend plus de hauteur ; la
+    // bascule peut passer sous la ligne de flottaison.
     await _vers(tester, bascule);
     await tester.tap(bascule);
     await stabiliser(tester);

@@ -1,10 +1,9 @@
-// Ce qu'une famille lit de la politique commerciale (TRANSPARENCE, directeur,
-// 30/10/2026 ; migration 20261031100000, `politique_commerciale_famille`).
+// Ce qu'une famille lit de la politique commerciale.
 //
 // **Aucune valeur ici** (FI6) : la forme seulement. Ni paie horaire, ni marge,
 // ni budget : la politique de la direction (`PolitiqueCommerciale`) ne quitte
 // pas la direction et la comptabilite. La repartition du paiement d'un eleve
-// est en pour mille, jamais en montants de charges (decision du 22/10).
+// est en pour mille, jamais en montants de charges.
 
 import 'package:flutter/foundation.dart';
 

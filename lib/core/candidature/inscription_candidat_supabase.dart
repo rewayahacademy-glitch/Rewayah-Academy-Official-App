@@ -1,19 +1,15 @@
-// L'adaptateur Supabase de l'inscription du candidat (`PortInscriptionCandidat`,
-// `CAND-04`), sur les RPC du lot CAND-L3
-// (`20261022000600_cand_l3_inscription_import_rapprochement.sql`) :
-// `inscription_candidat_ouverte` et `inscrire_candidat`.
-//
 // Les refus metier arrivent **dans la reponse** (`{"resultat": "..."}`), jamais
 // en exception : le serveur les rend pour qu'ils ne laissent aucune ecriture.
-// 42501 dit « session sans adresse, ou deja un profil » : [PermissionInsuffisante].
-// Une fonction que le serveur ne connait pas encore (lot non verse) est une
-// capacite indisponible, pas une panne a reessayer. Une panne de reseau devient
-// [HorsLigneCandidature] : ce qui a ete envoye est alors non confirme.
+// 42501 dit « session sans adresse, ou deja un profil » :
+// [PermissionInsuffisante]. Une fonction que le serveur ne connait pas encore
+// (lot non verse) est une capacite indisponible, pas une panne a reessayer. Une
+// panne de reseau devient [HorsLigneCandidature] : ce qui a ete envoye est
+// alors non confirme.
 //
 // L'adaptateur ne decide rien : il ne valide ni le telephone, ni la langue, ni
 // la version de confidentialite (le serveur le fait), et il ne distingue pas un
 // succes d'un depassement du plafond horaire, que le serveur ne distingue pas
-// non plus (CAND-F03).
+// non plus.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

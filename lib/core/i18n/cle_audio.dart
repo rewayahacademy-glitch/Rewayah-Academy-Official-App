@@ -5,9 +5,8 @@ import 'strings.g.dart';
 /// Une cle de libelle, valable pour le texte **et** pour le son.
 ///
 /// Les libelles audio suivent la meme logique que les chaines textuelles : une
-/// cle identique pointe vers un fichier son plutot que vers une chaine
-/// (`docs/archive/2026-09-pre-remise-a-plat/architecture/etape-2-core-flutter.md` section 5). Texte et audio
-/// restent ainsi dans un seul systeme, pas deux qui divergent.
+/// cle identique pointe vers un fichier son plutot que vers une chaine. Texte
+/// et audio restent ainsi dans un seul systeme, pas deux qui divergent.
 ///
 /// Le composant `AudioLabel` consomme ce type, jamais une chaine libre.
 /// `test/i18n/cle_audio_test.dart` verifie que chaque cle declaree ici existe
@@ -39,9 +38,22 @@ class CleAudio {
 /// Reserve aux composants qui recoivent une [CleAudio] et doivent afficher le
 /// texte correspondant. Partout ailleurs, on passe par l'accesseur type
 /// (`t.eleve.accueil.rejoindre`), qui est verifie a la compilation.
+///
+/// Les sept cles sont ecrites ici : la table que slang sait generer pour lire
+/// une cle quelconque recopiait tous les textes de l'application une seconde
+/// fois dans le premier telechargement.
 extension TraductionParCle on Traductions {
   /// Le texte associe a une cle de libelle.
-  String parCle(CleAudio cle) => $meta.getTranslation(cle.chemin) as String;
+  String parCle(CleAudio cle) => switch (cle) {
+    ClesAudio.eleveAccueilRejoindre => eleve.accueil.rejoindre,
+    ClesAudio.eleveAccueilCoran => eleve.accueil.coran,
+    ClesAudio.eleveAccueilProchainCours => eleve.accueil.prochainCours,
+    ClesAudio.eleveAccueilCoursEnDirect => eleve.accueil.coursEnDirect,
+    ClesAudio.eleveAccueilPausePriere => eleve.accueil.pausePriere,
+    ClesAudio.pinTitre => pin.titre,
+    ClesAudio.pinErreur => pin.erreur,
+    _ => throw ArgumentError.value(cle.chemin, 'cle', 'sans texte'),
+  };
 }
 
 /// Les libelles qui existent en texte et en son.
@@ -69,9 +81,8 @@ abstract final class ClesAudio {
 
   /// Annonce d'une interruption de priere pendant le cours a venir.
   ///
-  /// L'ADR-017 veut l'interruption annoncee **avant** le cours. En mode enfant,
-  /// l'annonce ne peut pas passer par une phrase a lire : elle passe par ce
-  /// libelle parle et par le pictogramme `AppIcons.priere`.
+  /// En mode enfant, l'annonce ne peut pas passer par une phrase a lire : elle
+  /// passe par ce libelle parle et par le pictogramme `AppIcons.priere`.
   static const CleAudio eleveAccueilPausePriere = CleAudio(
     'eleve.accueil.pausePriere',
   );

@@ -16,19 +16,18 @@ import 'flux_mfa.dart';
 /// Largeur de la carte, la meme que celle de la connexion.
 const double _largeurCarte = 460;
 
-/// La seconde etape de connexion du controleur (L1-10, decision A-02) et de
-/// la direction (MFA-ADMIN, directeur, 15/12/2026).
+/// La seconde etape de connexion du controleur (L1-10, decision A-02) et de la
+/// direction.
 ///
-/// Elle s'affiche avant toute navigation tant que la capacite `mfaRequise`
-/// est vraie : le routeur ne laisse rien d'autre atteignable. Reussir eleve le
-/// jeton a `aal2` ; la session se met a jour et le routeur libere le compte.
-/// Le flux lui-meme est [FluxMfa], partage avec la page Securite de la
-/// direction. Une seule page pour les deux comptes : seuls le titre et la
-/// phrase de l'enrolement changent, selon la capacite
-/// `peutActiverDoubleVerification` (jamais le role). « Se deconnecter » reste
-/// toujours offert : personne n'est enferme ici. La direction, et elle seule,
-/// a aussi « Se souvenir de cet appareil pendant 30 jours » (MFA-APPAREIL,
-/// directeur, 15/12/2026).
+/// Elle s'affiche avant toute navigation tant que la capacite `mfaRequise` est
+/// vraie : le routeur ne laisse rien d'autre atteignable. Reussir eleve le
+/// jeton a `aal2` ; la session se met a jour et le routeur libere le compte. Le
+/// flux lui-meme est [FluxMfa], partage avec la page Securite de la direction.
+/// Une seule page pour les deux comptes : seuls le titre et la phrase de
+/// l'enrolement changent, selon la capacite `peutActiverDoubleVerification`
+/// (jamais le role). « Se deconnecter » reste toujours offert : personne n'est
+/// enferme ici. La direction, et elle seule, a aussi « Se souvenir de cet
+/// appareil pendant 30 jours ».
 class MfaControleurPage extends ConsumerWidget {
   /// Cree la page.
   const MfaControleurPage({super.key});
@@ -84,8 +83,8 @@ class MfaControleurPage extends ConsumerWidget {
                         videPhrase: direction
                             ? t.compte.doubleVerification.videPhrase
                             : null,
-                        // MFA-APPAREIL : la direction seule peut faire
-                        // memoriser cet appareil, jamais le controleur.
+                        // La direction seule peut faire memoriser cet appareil,
+                        // jamais le controleur.
                         memoireAppareil: direction,
                         onSeDeconnecter: () =>
                             unawaited(seDeconnecter(context, ref)),

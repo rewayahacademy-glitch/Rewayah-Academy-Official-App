@@ -1,5 +1,5 @@
-// RESTES-CL (R-07c et R-08) : la lecture d'une classe de `groupes_admin()` qui
-// n'a pas d'enseignant, et la minute d'une classe et d'une ligne par horaire.
+// La lecture d'une classe de `groupes_admin()` qui n'a pas d'enseignant, et la
+// minute d'une classe et d'une ligne par horaire.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';

@@ -1,12 +1,11 @@
-// Captures de recette de l'emetteur QR (lot D, sous-paquet 1), sur le VRAI
-// routeur : 390x844 et 1440x900, clair et sombre, chaque etat utile, et une
-// planche contre l'ecran resultat M5 (maquette approuvee la plus proche,
-// manifeste section 2 : l'emetteur n'a pas de maquette propre).
+// Captures de recette de l'emetteur QR, sur le VRAI routeur : 390x844 et
+// 1440x900, clair et sombre, chaque etat utile, et une planche contre l'ecran
+// resultat M5 (maquette approuvee la plus proche, manifeste section 2 :
+// l'emetteur n'a pas de maquette propre).
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. La
 // planche demande en plus CAPTURE_MAQUETTE_M5 (le panneau M5 decoupe dans
-// `tuteur observation mobile light.png`). Mode d'emploi :
-// `test/capture/LISEZ-MOI.md`.
+// `tuteur observation mobile light.png`).
 
 import 'dart:async';
 import 'dart:io';

@@ -1,11 +1,10 @@
-// PAIE-SUITE (11/12/2026) : ce que l'enseignant voit de deux regles du
-// serveur, sans rien calculer.
-//  * la correction d'une seance de decembre payee sous l'ancienne regle
-//    (migration 20261211260000) : l'ancien et le nouveau montant, sous la
-//    seance ; le montant de la seance la compte deja ;
-//  * P5 du guide (migration 20261211261000) : les gains de remplacement
-//    gardes sous le montant minimum fixe par la direction, et ceux des mois
-//    precedents verses ce mois-ci.
+// Ce que l'enseignant voit de deux regles du serveur, sans rien calculer.
+// * la correction d'une seance de decembre payee sous l'ancienne regle
+// (migration 20261211260000) : l'ancien et le nouveau montant, sous la seance ;
+// le montant de la seance la compte deja ;
+// * P5 du guide (migration 20261211261000) : les gains de remplacement gardes
+// sous le montant minimum fixe par la direction, et ceux des mois precedents
+// verses ce mois-ci.
 //
 // Captures R3 (`CAPTURE_DIR`, sautees sinon) : francais, arabe et anglais, 390
 // et 1440, donnees de demonstration.

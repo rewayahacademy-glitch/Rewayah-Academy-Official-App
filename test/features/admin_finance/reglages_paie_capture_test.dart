@@ -67,7 +67,7 @@ class _Reglages implements PortReglagesPaie {
   Future<ReglagesPointSeance> fixerPointSeance(ReglagesPointSeance r) async =>
       r;
 
-  // H1-SUITE : la file des seances a decider n'est pas l'objet de ce test.
+  // La file des seances a decider n'est pas l'objet de ce test.
   @override
   Future<SeancesPaieADecider> seancesADecider() =>
       Future<SeancesPaieADecider>.error(const CapaciteIndisponible('H1-SUITE'));

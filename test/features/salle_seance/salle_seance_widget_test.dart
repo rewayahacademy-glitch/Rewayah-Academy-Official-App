@@ -113,10 +113,10 @@ void main() {
             ),
             findsNothing,
           );
-          // TB-2 (VIS-01) : Agrandir a quitte la barre de l'appel (Micro,
-          // Camera, Quitter). Sur bureau, seule la barre du support (zoom
-          // local) le porte encore ; sans support, rien a agrandir.
-          // Revue TB-R m1 : son mot est « Focus », comme dans les Commandes.
+          // Agrandir a quitte la barre de l'appel (Micro, Camera, Quitter). Sur
+          // bureau, seule la barre du support (zoom local) le porte encore ;
+          // sans support, rien a agrandir. Revue TB-R m1 : son mot est « Focus
+          // », comme dans les Commandes.
           expect(
             find.text('Focus'),
             etat != EtatDemoSalle.rienPartage && taille.value.width >= 1200
@@ -188,8 +188,8 @@ void main() {
     await tester.tap(find.byTooltip('Quitter'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    // SORTIE-SALLE (11/11/2026) : la question dit la consequence avant le
-    // choix, et propose de reduire la salle, de quitter ou de rester.
+    // La question dit la consequence avant le choix, et propose de reduire la
+    // salle, de quitter ou de rester.
     expect(
       find.byKey(const ValueKey<String>('sortie-consequence')),
       findsOneWidget,

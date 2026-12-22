@@ -1,5 +1,3 @@
-// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS (CONTRAT-V1 §3.2,
-// `compteurs_gestion_eleves`) : les nombres de la barre laterale, en un appel.
 // Un compteur `null` n'est pas servi : la barre n'affiche rien pour lui.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,8 +56,8 @@ class CompteursGestion {
     );
   }
 
-  /// Le nombre d'eleves de chaque situation (LOT 3) : les onglets de la page
-  /// Eleves, le tableau de bord et le resume du matin lisent ces nombres.
+  /// Le nombre d'eleves de chaque situation : les onglets de la page Eleves, le
+  /// tableau de bord et le resume du matin lisent ces nombres.
   final SituationsEleves situations;
 
   /// Demandes a decider.
@@ -107,7 +105,7 @@ class CompteursGestion {
     'inscriptions.aCompleter' => aCompleter,
     'inscriptions.interrompues' => interrompues,
     'eleves.sansClasse' => sansClasse,
-    // H10-BIS : la vue « À placer » de la page Eleves (barre, tableau).
+    // La vue « À placer » de la page Eleves (barre, tableau).
     'eleves.aPlacer' => situations.aPlacer,
     'eleves.enPause' => enPause,
     'eleves.suspendus' => suspendus,
@@ -200,9 +198,9 @@ final Provider<PortCompteurs> portCompteursProvider = Provider<PortCompteurs>(
 /// compte).
 final FutureProvider<CompteursGestion> compteursGestionProvider =
     FutureProvider<CompteursGestion>((Ref ref) async {
-      // H5-H6 (STU-1) : le serveur exige inscriptions.voir, eleves.voir ou
-      // classes.voir ; sans l'une d'elles (une mission seule), aucun compteur
-      // n'est demande : la barre n'en affiche pas, au lieu d'un refus relance.
+      // Le serveur exige inscriptions.voir, eleves.voir ou classes.voir ; sans
+      // l'une d'elles (une mission seule), aucun compteur n'est demande : la
+      // barre n'en affiche pas, au lieu d'un refus relance.
       if (!ref.watch(lecturesDirectionProvider)) {
         final CapacitesDirection? caps = ref
             .watch(capacitesDirectionProvider)
@@ -217,7 +215,7 @@ final FutureProvider<CompteursGestion> compteursGestionProvider =
         }
       }
       final PortCompteurs port = ref.watch(portCompteursProvider);
-      // H7 : le premier contenu de l'ecran passe d'abord.
+      // Le premier contenu de l'ecran passe d'abord.
       await attendrePremierContenu(ref);
       final CompteursGestion lus = await port.lire();
       // Le minuteur ne part qu'apres une lecture reussie : une lecture en echec

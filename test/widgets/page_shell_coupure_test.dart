@@ -8,14 +8,14 @@ import '../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../support/harnais.dart';
 import '../support/mots_coupes.dart';
 
-/// R8-02 (revue FI-VAGUE-R) : un `PageShell` sans en-tete riche (ni retour,
-/// ni sous-titre, ni action) rendait son titre dans un `Text` nu. A 390 et
-/// 200 %, « Politiques commerciales » devenait « Politiques / commerci /
-/// ales » sur `/demo/finance`. Le titre passe desormais par
-/// `TexteSansCoupure`, comme celui d'`EntetePage`.
+/// Un `PageShell` sans en-tete riche (ni retour, ni sous-titre, ni action)
+/// rendait son titre dans un `Text` nu. A 390 et 200 %, « Politiques
+/// commerciales » devenait « Politiques / commerci / ales » sur
+/// `/demo/finance`. Le titre passe desormais par `TexteSansCoupure`, comme
+/// celui d'`EntetePage`.
 ///
-/// Mesure avec les VRAIES polices du depot : la police de test (glyphes
-/// carres) ne dit rien de la largeur d'un mot reel.
+/// Mesure avec les VRAIES polices du depot : la police de test (glyphes carres)
+/// ne dit rien de la largeur d'un mot reel.
 void main() {
   setUpAll(chargerPolicesDuDepot);
 

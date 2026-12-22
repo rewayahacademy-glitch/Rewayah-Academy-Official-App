@@ -1,8 +1,8 @@
-// AUTRE-PROFIL-ELEVE (12/11/2026) : rechargee sur son adresse, la page
-// d'appairage s'ouvrait avant que la session connaisse le compte (mesure sur
-// la pile locale : `profileId` encore nul a la demande de code). Le titulaire
-// recevait alors une demande de code refusee par le serveur. La page attend
-// le compte, puis decide : titulaire, aucune demande ; sinon, le code.
+// Rechargee sur son adresse, la page d'appairage s'ouvrait avant que la session
+// connaisse le compte (mesure sur la pile locale : `profileId` encore nul a la
+// demande de code). Le titulaire recevait alors une demande de code refusee par
+// le serveur. La page attend le compte, puis decide : titulaire, aucune demande
+// ; sinon, le code.
 
 import 'dart:async';
 

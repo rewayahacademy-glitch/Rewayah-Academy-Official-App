@@ -1,6 +1,5 @@
-// Captures de la languette « Revenir page N » du lecteur du Coran (directeur,
-// 11/11/2026 : « une petite languette qui dit revenir a l'ancienne page,
-// numero tel, qu'on peut fermer facilement »). Saute sans CAPTURE_DIR.
+// Captures de la languette « Revenir page N » du lecteur du Coran. Saute sans
+// CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

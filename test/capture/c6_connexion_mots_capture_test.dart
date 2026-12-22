@@ -1,13 +1,11 @@
-// C6-CHARGEMENT, defaut de la page d'entree (PE-F8, vu en production le
-// 21/11/2026 : « pendant l'ecriture de sa phrase, un mot passe sur la toque de
-// Praxis ») : la coquille de la page de connexion, image par image pendant que Praxis
-// ecrit sa phrase. A chaque image, aucun mot (en vol vers sa place, puis en
-// envol vers la porte) ne touche la toque ni le haut du visage ; deux captures par cas : des mots en vol, puis la phrase
-// posee. A 390, 412, 1280 et 1440 points, en clair et en sombre, en francais
-// et en arabe.
+// C6-CHARGEMENT, defaut de la page d'entree : la coquille de la page de
+// connexion, image par image pendant que Praxis ecrit sa phrase. A chaque
+// image, aucun mot (en vol vers sa place, puis en envol vers la porte) ne
+// touche la toque ni le haut du visage ; deux captures par cas : des mots en
+// vol, puis la phrase posee. A 390, 412, 1280 et 1440 points, en clair et en
+// sombre, en francais et en arabe.
 //
-// Saute sans CAPTURE_DIR. Sortie de preuve :
-// docs/current/captures/E2E/C6-CHARGEMENT/.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -75,8 +73,6 @@ void main() {
 
     final List<(Size, ThemeMode, AppLocale)> cas =
         <(Size, ThemeMode, AppLocale)>[
-          // Reprise du pilote du 04/12/2026 : 390, 412, 1280 et 1440, en
-          // clair et en sombre, en francais et en arabe.
           for (final AppLocale langue in <AppLocale>[
             AppLocale.fr,
             AppLocale.ar,

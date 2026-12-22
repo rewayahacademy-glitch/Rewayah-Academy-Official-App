@@ -1,9 +1,8 @@
-// ILE-SALLE (directeur, 11/11/2026) : l'ile liquide. Sa forme suit son
-// contenu sur les ressorts de l'effet liquide, sans jamais depasser sa cible
-// (aucun rebond) ; la dimension qui change le plus arrive la premiere (la
-// capsule s'etire puis se reforme) ; miroir arabe ; « reduire les
-// animations » : changement immediat ; le contenu sortant d'un fondu ne
-// retient pas la forme.
+// Sa forme suit son contenu sur les ressorts de l'effet liquide, sans jamais
+// depasser sa cible (aucun rebond) ; la dimension qui change le plus arrive la
+// premiere (la capsule s'etire puis se reforme) ; miroir arabe ; « reduire les
+// animations » : changement immediat ; le contenu sortant d'un fondu ne retient
+// pas la forme.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

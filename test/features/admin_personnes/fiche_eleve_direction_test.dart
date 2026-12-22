@@ -1,8 +1,7 @@
-// FICHE-ELEVE-DIRECTION (directeur, 22/11/2026) : la fiche d'un eleve, lue par
-// la direction. Etats (contenu, chargement, introuvable, erreur, hors ligne),
-// tailles (390, 1280, 1440), arabe, identite masquee ; la ligne d'un eleve
-// ouvre la fiche (ordinateur) ou la propose depuis l'apercu (telephone), et la
-// famille mene a chacun de ses eleves.
+// La fiche d'un eleve, lue par la direction. Etats (contenu, chargement,
+// introuvable, erreur, hors ligne), tailles (390, 1280, 1440), arabe, identite
+// masquee ; la ligne d'un eleve ouvre la fiche (ordinateur) ou la propose
+// depuis l'apercu (telephone), et la famille mene a chacun de ses eleves.
 
 import 'dart:async';
 import 'dart:convert';
@@ -130,7 +129,7 @@ Future<void> _monter(
             eleveId: e.pathParameters['eleveId'] ?? '',
           ),
         ),
-        // La liste des eleves (la page Personnes n'a plus d'onglet Eleves depuis la refonte, 29/11/2026).
+        // La liste des eleves.
         GoRoute(
           path: RoutesGestionEleves.eleves,
           builder: (BuildContext _, GoRouterState _) =>
@@ -148,8 +147,8 @@ Future<void> _monter(
   await tester.pumpAndSettle();
 }
 
-/// LOT 3B (ligne 13) : « Details » est ferme par defaut ; l'identite et les
-/// reponses d'admission se lisent apres « Afficher les details ».
+/// « Details » est ferme par defaut ; l'identite et les reponses d'admission se
+/// lisent apres « Afficher les details ».
 Future<void> _ouvrirDetails(WidgetTester tester) async {
   final Finder bouton = find.text(t.ge.eleves.dossier.details.afficher);
   await tester.ensureVisible(bouton);

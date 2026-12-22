@@ -1,27 +1,25 @@
-// Le port de l'inscription du candidat : `PortInscriptionCandidat` (`CAND-04`,
-// `CAND-BR-17`, `docs/current/CANDIDATURES/CONTRAT_PORTS_CANDIDATURES.md`,
-// section 3 quater). Il sert les deux portes d'un meme compte : le lien public
-// du site (sans code) et l'invitation (avec code). Seule la provenance differe.
+// Le port de l'inscription du candidat : `PortInscriptionCandidat`. Il sert les
+// deux portes d'un meme compte : le lien public du site (sans code) et
+// l'invitation (avec code). Seule la provenance differe.
 //
 // Appele par une session **avec adresse et sans profil**. Deux lectures et un
 // geste :
 //
 // - [PortInscriptionCandidat.ouverte] : la cle de mise en ligne de
-//   l'inscription sans code et la version de confidentialite que le serveur
-//   attend. Jamais l'etat du plafond horaire (CAND-F03) ;
+// l'inscription sans code et la version de confidentialite que le serveur
+// attend. Jamais l'etat du plafond horaire ;
 // - [PortInscriptionCandidat.inscrire] : cree le compte et la candidature.
 //
-// **Reponse neutre (CAND-F03).** Au-dela du plafond horaire, le serveur rend
-// exactement `acceptee`, comme pour un succes, sans rien ecrire. Le port ne
-// donne donc aucun moyen de les distinguer, et l'ecran n'en cherche pas : il
-// ne dit jamais qu'une adresse ou un telephone est deja connu.
+// **Reponse neutre.** Au-dela du plafond horaire, le serveur rend exactement
+// `acceptee`, comme pour un succes, sans rien ecrire. Le port ne donne donc
+// aucun moyen de les distinguer, et l'ecran n'en cherche pas : il ne dit jamais
+// qu'une adresse ou un telephone est deja connu.
 //
 // Les refus metier sont **des reponses** ([ResultatInscriptionCandidat]), pas
 // des pannes : l'ecran dit chacun en mots, avec quoi faire (K-59). Une session
 // qui a deja un profil, ou sans session, leve [PermissionInsuffisante]. Un lot
-// serveur absent leve `CapaciteIndisponible('CAND-BR-17')`. Une panne de
-// reseau est [HorsLigneCandidature] : ce qui a ete envoye est alors non
-// confirme (D5).
+// serveur absent leve `CapaciteIndisponible`. Une panne de reseau est
+// [HorsLigneCandidature] : ce qui a ete envoye est alors non confirme (D5).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -136,7 +134,7 @@ final class InscriptionConfidentialiteIndisponible
 /// Le port de l'inscription du candidat.
 abstract interface class PortInscriptionCandidat {
   /// Lit l'ouverture de l'inscription sans code. `PermissionInsuffisante` sans
-  /// session ; `CapaciteIndisponible('CAND-BR-17')` sans lot serveur.
+  /// session ; `CapaciteIndisponible` sans lot serveur.
   Future<OuvertureInscriptionCandidat> ouverte();
 
   /// Cree le compte et la candidature de la session.

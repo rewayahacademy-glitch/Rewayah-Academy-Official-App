@@ -1,11 +1,5 @@
-// L16 (refonte des espaces, 04/12/2026 ; salle/SPEC.md §8, PR #798) : le
-// document ouvert par l'enseignant et son partage avec la classe.
+// Le document ouvert par l'enseignant et son partage avec la classe.
 //
-// Directeur, PDF du 01/12 p. 4 et 5 : « pourquoi d'ailleurs ne pas permettre
-// au prof d'afficher le mushaf pour lui sans qu'il le partage ? » ; « il
-// affiche la page, il fait toutes les actions qu'il veut, et en un clique sur
-// "partager" les eleves recoivent le signale » ; « n'oublie pas ses autres
-// etats "partager, cacher" etc. ».
 //
 // Le document s'ouvre pour l'enseignant seul, au centre de la salle. Une
 // capsule accrochee au document dit l'etat du partage et porte le seul geste
@@ -13,15 +7,16 @@
 // revient avec elle), sur ordinateur en tete de la colonne, sous le titre du
 // document.
 //
-// Ce fichier est pur : l'etat se calcule a un seul endroit ([etatPartage]),
-// le tiroir et la Bibliotheque ne font que le dire. La salle (`salle_page.dart`) tient la page
-// lue par l'enseignant et envoie les gestes par le canal de la visio.
+// Ce fichier est pur : l'etat se calcule a un seul endroit ([etatPartage]), le
+// tiroir et la Bibliotheque ne font que le dire. La salle (`salle_page.dart`)
+// tient la page lue par l'enseignant et envoie les gestes par le canal de la
+// visio.
 
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/strings.g.dart';
 
-/// Les etats du partage d'un document ouvert par l'enseignant (SPEC §8).
+/// Les etats du partage d'un document ouvert par l'enseignant.
 enum EtatPartage {
   /// Le document est ouvert pour l'enseignant seul : la classe ne voit rien
   /// de ce document.

@@ -1,7 +1,6 @@
-// ELV-2-BIS (pilote, 18/12/2026) : la famille lit pourquoi une seance est
-// annulee, partout ou elle la voit (Accueil, Classe) ; un motif long se
-// resume puis « Lire la suite » (regle 7 du directeur) ; un code connu se
-// traduit, un texte libre se montre tel quel.
+// La famille lit pourquoi une seance est annulee, partout ou elle la voit
+// (Accueil, Classe) ; un motif long se resume puis « Lire la suite » ; un code
+// connu se traduit, un texte libre se montre tel quel.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

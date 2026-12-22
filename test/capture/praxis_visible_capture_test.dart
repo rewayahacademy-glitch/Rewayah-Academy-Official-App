@@ -1,8 +1,4 @@
-// Captures du lot PRAXIS-VISIBLE (R3) : la carte « L'avis de Praxis » du
-// dossier et la page « Le travail de Praxis » (objectifs, filtres, dossiers),
-// a 390 et 1440 px, en clair et en sombre, en francais et en arabe (de droite
-// a gauche). Donnees fictives : aucune personne reelle. Saute sans CAPTURE_DIR
-// (voir `test/capture/LISEZ-MOI.md`).
+// Donnees fictives : aucune personne reelle. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

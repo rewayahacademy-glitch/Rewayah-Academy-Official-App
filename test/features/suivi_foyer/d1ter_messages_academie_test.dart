@@ -1,13 +1,13 @@
-// D1-ter (03/11/2026) : la carte « Messages de l'académie », sur ports fictifs.
+// La carte « Messages de l'académie », sur ports fictifs.
 //
 // Ce que le test prouve :
 // - l'adaptateur lit la vue et ecarte une ligne illisible, un message vide et
-//   toute securite d'un enfant, meme si le serveur la rendait ;
+// toute securite d'un enfant, meme si le serveur la rendait ;
 // - la carte n'est posee qu'avec au moins un message : rien sans port, rien
-//   sans message, et jamais en Interface guidee ;
+// sans message, et jamais en Interface guidee ;
 // - elle dit, pour le tuteur, « Messages de l'académie sur <prénom> », la
-//   nature, la date et le message ; pour l'eleve adulte, « Messages de
-//   l'académie » ; jamais la note interne (le modele ne la porte pas) ;
+// nature, la date et le message ; pour l'eleve adulte, « Messages de l'académie
+// » ; jamais la note interne (le modele ne la porte pas) ;
 // - une lecture en echec le dit, avec « Réessayer » ;
 // - la notification dit le prenom, jamais le message ;
 // - 320 px a 200 % et 1440 px en sombre, sans debordement.
@@ -284,8 +284,8 @@ void main() {
           'message_academie_eleve',
           const <String, dynamic>{'prenom': 'Yasmine', 'portee': 'foyer'},
         ).titre,
-        // #Ra_staff (directeur, 14/11/2026) : l'equipe se nomme ainsi dans
-        // toutes les langues, jamais « الإدارة » ; la phrase reste arabe.
+        // #Ra_staff : l'equipe se nomme ainsi dans toutes les langues, jamais «
+        // الإدارة » ; la phrase reste arabe.
         allOf(
           contains('#Ra_staff'),
           contains('كتب إليكم'),

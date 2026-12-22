@@ -1,7 +1,6 @@
-// CY-E1 : captures de « Demandes de creneaux » (Par creneau, Une par une),
-// a 390 et 1440, clair en francais et sombre en arabe, et du suivi de la
-// famille avec un autre creneau propose. Rangees dans
-// `docs/current/captures/E2E/CY-E1/<date>/`. Sautees sans CAPTURE_DIR.
+// CY-E1 : captures de « Demandes de creneaux » (Par creneau, Une par une), a
+// 390 et 1440, clair en francais et sombre en arabe, et du suivi de la famille
+// avec un autre creneau propose. Sautees sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -1,18 +1,17 @@
-// DYNAMIQUE-CHRONO-2 (directeur, 12/11/2026, retours sur la salle, points 5,
-// 6, 14 et 15 ; `docs/current/salle/PLAN-RETOURS-2026-11-12.md`) : la
-// Dynamique chrono dans la vraie page `/salle` (`SallePage`, faux moteur, page
-// 42 du Coran presentee, horloge du chrono injectee, faux port de la pause).
+// La Dynamique chrono dans la vraie page `/salle` (`SallePage`, faux moteur,
+// page 42 du Coran presentee, horloge du chrono injectee, faux port de la
+// pause).
 //
 // - enseignant 390 et 1440 : la pause proposee (Oui plein, Non lien, un seul
-//   bouton plein), Oui demarre, l'alerte de reprise avec l'heure ; serveur
-//   ancien : rien ; la pause de priere annoncee ; les arrivees (+2) ;
+// bouton plein), Oui demarre, l'alerte de reprise avec l'heure ; serveur ancien
+// : rien ; la pause de priere annoncee ; les arrivees (+2) ;
 // - eleve 390 : l'appel recu (alerte, sonnerie repetee, marque jusqu'au
-//   toucher), la recitation d'un camarade, la pause relayee puis finie a
-//   l'heure (sans message de fin) ; la barre depliee ne coupe pas la mention ;
+// toucher), la recitation d'un camarade, la pause relayee puis finie a l'heure
+// (sans message de fin) ; la barre depliee ne coupe pas la mention ;
 // - arabe a 390, mouvement reduit.
 //
-// Avec CAPTURE_DIR, chaque etat est aussi capture (R3, captures de test, pas
-// la preuve en production).
+// Avec CAPTURE_DIR, chaque etat est aussi capture (R3, captures de test, pas la
+// preuve en production).
 
 import 'dart:convert';
 
@@ -165,8 +164,7 @@ void _verifierRienSousLaBarre(WidgetTester tester, String cas) {
   // grille) : ni sous la barre, ni sur la ligne d'etat.
   final List<Finder> rects = <Finder>[
     depliee,
-    // SALLE-ELEVE : pendant la pause, la ligne n'a rien a dire et n'est pas
-    // posee.
+    // Pendant la pause, la ligne n'a rien a dire et n'est pas posee.
     if (find.byKey(LigneEtatSalle.cle).evaluate().isNotEmpty)
       find.byKey(LigneEtatSalle.cle),
     for (int k = 0; k < find.byType(CadreVisage).evaluate().length; k++)
@@ -191,8 +189,8 @@ Future<void> _capture(WidgetTester tester, String nom) async {
   await capturer(tester, nom);
 }
 
-/// SALLE-UN-SEUL-CORPS (11/12/2026) : devant une page, l'ile flotte avec les
-/// commandes et s'efface avec elles ; un toucher de la page la ramene.
+/// Devant une page, l'ile flotte avec les commandes et s'efface avec elles ; un
+/// toucher de la page la ramene.
 Future<void> _montrerIle(WidgetTester tester) async {
   if (find.byKey(DynamiqueChrono.cleDeplier).hitTestable().evaluate().isEmpty) {
     final Finder page = find.byKey(TelephonePleinEcran.clePage);
@@ -575,7 +573,7 @@ void main() {
       horloge: h.call,
       maintenant: h.maintenant,
     );
-    // L17 : l'eleve a son micro et sa camera ouverts avant la pause.
+    // L'eleve a son micro et sa camera ouverts avant la pause.
     moteur.publier(<ParticipantSalle>[
       _personne('t1', 'teacher'),
       const ParticipantSalle(
@@ -605,9 +603,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(_alerte, findsOneWidget);
-    // L17 (directeur, PDF du 01/12, p. 2 : « ça coupe toutes les caméras,
-    // les micros ») : la salle a ferme le micro et la camera de l'eleve, une
-    // fois.
+    // La salle a ferme le micro et la camera de l'eleve, une fois.
     expect(moteur.microDemande, <bool>[false]);
     expect(moteur.cameraDemandee, <bool>[false]);
     // Les commandes au toucher (la vignette de l'enseignant vient avec elles).
@@ -619,8 +615,6 @@ void main() {
     final DateTime reprise = h.maintenant.add(const Duration(minutes: 10));
     await tester.pump(AppMouvement.alerteChrono);
     await _battre(tester);
-    // Relecture du 13/11/2026 : « Pause 09:41 », le compte a rebours de la
-    // pause ; le lecteur d'ecran dit la pause et l'heure de reprise.
     h.maintenant = h.maintenant.add(const Duration(seconds: 19));
     await _battre(tester, 2);
     expect(_chiffres(tester), '09:41');
@@ -650,8 +644,8 @@ void main() {
     h.maintenant = reprise.add(const Duration(seconds: 1));
     await _battre(tester, 2);
     expect(_dansAlerte(t.salle.dynamique.pauseFinie), findsOneWidget);
-    // L17 : « quand c'est l'heure de revenir il le dit et informe que les
-    // micros disponibles ».
+    // « quand c'est l'heure de revenir il le dit et informe que les micros
+    // disponibles ».
     expect(_dansAlerte(t.salle.scenePause.finMessage), findsOneWidget);
     expect(find.text(t.salle.seance.chrono.pause), findsNothing);
   });
@@ -679,7 +673,7 @@ void main() {
       );
       for (final Finder f in <Finder>[
         find.byType(PermanentNotice),
-        // SALLE-1B : plus de mot « En ligne » ; la mention seule.
+        // Plus de mot « En ligne » ; la mention seule.
       ]) {
         expect(f, findsOneWidget);
         final Rect r = tester.getRect(f);

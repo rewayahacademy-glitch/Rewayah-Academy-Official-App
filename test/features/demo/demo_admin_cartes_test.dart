@@ -73,7 +73,7 @@ void main() {
       cartesClasseProvider(_classe).future,
     );
     expect(lu.cartes.map((CarteClasse c) => c.titre).toList(), _titresDemo());
-    // Capacite fausse : aucun retrait ni ajout simule (CARTES-BR-02).
+    // Capacite fausse : aucun retrait ni ajout simule.
     expect(lu.peutModifier, isFalse);
     Object? refus;
     try {
@@ -82,7 +82,7 @@ void main() {
       refus = e;
     }
     expect(refus, isA<StateError>());
-    // Laisse passer l'alerte de demonstration programmee (ALERTE-1).
+    // Laisse passer l'alerte de demonstration programmee.
     await tester.pump(dureeArriveeAlerteDemo + const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
   });

@@ -56,9 +56,9 @@ class ResultatEntreeObservation {
   /// Ce qui reste apres cette entree.
   final BudgetObservation? budget;
 
-  /// C1-FENETRE (relecture du pilote, 03/12/2026) : l'heure a laquelle la
-  /// salle ouvre, rendue par le serveur avec un refus `hors_fenetre` quand la
-  /// seance est encore a venir (debut - 5 pour un cours) ; `null` sinon.
+  /// L'heure a laquelle la salle ouvre, rendue par le serveur avec un refus
+  /// `hors_fenetre` quand la seance est encore a venir (debut - 5 pour un
+  /// cours) ; `null` sinon.
   final DateTime? ouvertureUtc;
 }
 
@@ -86,10 +86,7 @@ abstract interface class PortVisiteObservation {
 
 /// L'implementation reelle.
 ///
-/// Les trois fonctions appelees ici (`entrer_observation`,
-/// `sortir_observation`, `visites_observation`) sont posees par `0033`, `0037`
-/// et `0039`, dites presentes en production depuis le 21/09/2026. Elles
-/// etendent `rejoindre_observation()` et `assister_seance()` (migration
+/// Elles etendent `rejoindre_observation()` et `assister_seance()` (migration
 /// `0012`) plutot que d'ouvrir une troisieme porte : deux portes qui
 /// refuseraient des seances differentes finiraient par se contredire, et
 /// l'en-tete de `0012` le dit deja.
@@ -124,12 +121,12 @@ class VisiteObservationSupabase implements PortVisiteObservation {
 
   @override
   Future<void> sortir({required String sessionId}) async {
-    // **L'echec n'est pas avale**, contrairement a `ServiceVideo.annoncerSortie`
-    // qui le fait volontairement. La difference est nommee dans le contrat :
-    // avaler un echec est acceptable pour une trace, inacceptable quand c'est
-    // ce geste qui doit fermer un quota. L'appelant doit pouvoir dire que la
-    // sortie n'a pas ete confirmee. **Aucun code serveur ne referme un
-    // intervalle abandonne** (dependance DB-OBS-03) : sans cet appel, la
+    // **L'echec n'est pas avale**, contrairement a
+    // `ServiceVideo.annoncerSortie` qui le fait volontairement. La difference
+    // est nommee dans le contrat : avaler un echec est acceptable pour une
+    // trace, inacceptable quand c'est ce geste qui doit fermer un quota.
+    // L'appelant doit pouvoir dire que la sortie n'a pas ete confirmee. **Aucun
+    // code serveur ne referme un intervalle abandonne** : sans cet appel, la
     // visite reste ouverte et brule la suivante.
     await _appeler('sortir_observation', <String, dynamic>{
       'p_session_id': sessionId,

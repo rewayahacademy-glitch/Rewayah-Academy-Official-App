@@ -1,11 +1,11 @@
-// ONGLETS-1 (revue du directeur, 01/10/2026) : une rangee d'onglets qui
-// defile ressemble a des diapositives. `SelecteurSection` est le seul
-// composant de changement de section : jusqu'a quatre sections sur telephone
-// = controle segmente, tout visible ; cinq et plus = menu deroulant ; en
-// ligne sur grand ecran tant que ca tient ; jamais de defilement horizontal.
+// Une rangee d'onglets qui defile ressemble a des diapositives.
+// `SelecteurSection` est le seul composant de changement de section : jusqu'a
+// quatre sections sur telephone = controle segmente, tout visible ; cinq et
+// plus = menu deroulant ; en ligne sur grand ecran tant que ca tient ; jamais
+// de defilement horizontal.
 //
-// Les mesures se font avec les vraies polices du depot : avec la police de
-// test (carres de 1 em), aucun libelle ne tiendrait.
+// Les mesures se font avec les vraies polices du depot : avec la police de test
+// (carres de 1 em), aucun libelle ne tiendrait.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,7 +85,7 @@ Future<List<int>> _monter(
   return choix;
 }
 
-/// Aucun defilement horizontal dans le selecteur (le defaut du directeur).
+/// Aucun defilement horizontal dans le selecteur.
 void _sansDefilementHorizontal(WidgetTester tester) {
   final Finder defilables = find.descendant(
     of: find.byType(SelecteurSection<int>),
@@ -303,8 +303,6 @@ void main() {
     });
   });
 
-  // Relecture du pilote (PR 126) : opt-in, le menu prend la largeur de son
-  // plus long libelle, au debut de la rangee ; sans l'option, toute la rangee.
   group('menuAuContenu', () {
     for (final double echelle in <double>[1, 2]) {
       testWidgets('1440 px, huit sections, texte x$echelle', (

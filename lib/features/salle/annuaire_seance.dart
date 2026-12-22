@@ -39,10 +39,9 @@ typedef PersonneSeance = ({String nom, String? clePhotoEnseignant});
 /// Un camarade de Classe connu par son identifiant de profil et son prenom.
 typedef CamaradeSeance = ({String id, String prenom});
 
-/// L'enseignant de la seance, tel que l'appelant peut le lire ; [titre]
-/// `null` quand il n'est pas renseigne (jamais devine). [pays] : le pays de
-/// l'enseignant (DRAPEAUX, 04/11/2026), nul s'il n'est pas lisible ou si
-/// l'identite est masquee.
+/// L'enseignant de la seance, tel que l'appelant peut le lire ; [titre] `null`
+/// quand il n'est pas renseigne (jamais devine). [pays] : le pays de
+/// l'enseignant, nul s'il n'est pas lisible ou si l'identite est masquee.
 typedef FicheEnseignantSeance = ({
   String id,
   String prenom,
@@ -55,10 +54,10 @@ typedef FicheEnseignantSeance = ({
 class AnnuaireSeance {
   /// Compose l'annuaire depuis la presence lue et l'enseignant de la Classe.
   ///
-  /// [camarades] : les prenoms de la Classe que l'appelant a le droit de lire
-  /// (tout eleve, CAMARADES du 12/11/2026) ; la presence passe devant. [nommerLesInconnus] : vrai
-  /// chez qui lit la liste des participants (enseignant, controleur), qui
-  /// garde « Participant » ; faux ailleurs, ou l'inconnu reste sans nom.
+  /// [camarades] : les prenoms de la Classe que l'appelant a le droit de lire ;
+  /// la presence passe devant. [nommerLesInconnus] : vrai chez qui lit la liste
+  /// des participants (enseignant, controleur), qui garde « Participant » ;
+  /// faux ailleurs, ou l'inconnu reste sans nom.
   factory AnnuaireSeance({
     List<PresenceParticipant>? presence,
     FicheEnseignantSeance? enseignant,

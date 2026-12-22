@@ -34,7 +34,7 @@ enum EtatDemoSalle {
   /// Panneau Eleves ouvert (enseignant), avec la file de recitation.
   eleves,
 
-  /// Appel discret recu (eleve) : « {titre et nom} vous appelle » (EN-9).
+  /// Appel discret recu (eleve) : « {titre et nom} vous appelle ».
   appel,
 
   /// Panneau Supports ouvert (enseignant).
@@ -43,7 +43,7 @@ enum EtatDemoSalle {
   /// Seance terminee.
   fin,
 
-  // --- Ecrans de secours (lot CL-7) ---
+  // --- Ecrans de secours ---
 
   /// Reseau faible, room connectee (P06).
   reseauFaible,
@@ -82,7 +82,7 @@ enum EtatDemoSalle {
 /// et s'ouvre dans la salle existante, sans disposition nouvelle : chaque
 /// etape TB rendra la sienne.
 enum SituationTb {
-  /// SAL-00 : salle, connexion et personnes.
+  /// Salle, connexion et personnes.
   sal00('SAL-00'),
 
   /// PED-01 et §12 « Aucun support » : le tableau libre.
@@ -91,94 +91,75 @@ enum SituationTb {
   /// PED-02 : support seul.
   ped02('PED-02'),
 
-  /// PED-03 : support avec notes.
   ped03('PED-03'),
 
   /// PED-04 et §12 « Tableau seul avec support retenu ».
   ped04('PED-04'),
 
-  /// UI-01 : chrome compact pendant le partage.
+  /// Chrome compact pendant le partage.
   ui01('UI-01'),
 
-  /// UI-02 : salle de bureau developpee.
+  /// Salle de bureau developpee.
   ui02('UI-02'),
 
-  /// UI-03 : focus local (l'etat local `agrandi` existant).
+  /// Focus local (l'etat local `agrandi` existant).
   ui03('UI-03'),
 
-  /// VIS-01 : barre de visio revelee.
   vis01('VIS-01'),
 
-  /// CTX-01 : contexte enseignant et personnes.
+  /// Contexte enseignant et personnes.
   ctx01('CTX-01'),
 
-  /// CTX-02 : informations de controle.
   ctx02('CTX-02'),
 
-  /// CMD-01 : commandes pedagogiques.
   cmd01('CMD-01'),
 
-  /// CMD-02 : options couleur et epaisseur.
+  /// Options couleur et epaisseur.
   cmd02('CMD-02'),
 
-  /// CMD-03 : ecriture active, palette courte.
+  /// Ecriture active, palette courte.
   cmd03('CMD-03'),
 
-  /// LIB-01 : catalogue et recherche.
   lib01('LIB-01'),
 
-  /// LIB-02 : previsualisation personnelle.
+  /// Previsualisation personnelle.
   lib02('LIB-02'),
 
-  /// LIB-03 et §12 « Chargement avant presentation ».
   lib03('LIB-03'),
 
-  /// LIB-04 et §12 « Recherche catalogue vide ».
   lib04('LIB-04'),
 
-  /// PER-01 : participants et autorisations.
+  /// Participants et autorisations.
   per01('PER-01'),
 
-  /// DLG-01 et §12 « Effacement de page ».
   dlg01('DLG-01'),
 
-  /// ERR-01 et §12 « Synchronisation interrompue ».
   err01('ERR-01'),
 
-  /// ERR-02 et §12 « Recuperation d'etat ».
   err02('ERR-02'),
 
-  /// ERR-03 et §12 « Sauvegarde en echec ».
   err03('ERR-03'),
 
-  /// END-01 : quitter ou terminer la seance.
+  /// Quitter ou terminer la seance.
   end01('END-01'),
 
-  // --- Etats du §12 sans vue propre au §17 ---
 
-  /// §12 « Presentation en chargement cote eleve ».
   supportArrive('§12'),
 
-  /// §12 « Ressource indisponible ».
   ressourceIndisponible('§12'),
 
-  /// §12 « Autorisation de dessin ».
   autorisationEcrire('§12'),
 
-  /// §12 « Droit retire ».
   droitRetire('§12'),
 
-  /// §12 « Effacement du tableau libre ».
   effacementTableau('§12');
 
   const SituationTb(this.reference);
 
-  /// L'identifiant du plan V2 (§17), ou « §12 ».
   final String reference;
 
   /// L'enseignant seulement : bibliotheque, participants et autorisations,
-  /// effacements, ouverture du support, sauvegarde en echec (« pas d'alerte
-  /// inutile » cote eleve, §12).
+  /// effacements, ouverture du support, sauvegarde en echec.
   static const Set<SituationTb> _enseignantSeul = <SituationTb>{
     lib01,
     lib02,
@@ -190,16 +171,15 @@ enum SituationTb {
     effacementTableau,
   };
 
-  /// L'eleve seulement : le support qui arrive chez le destinataire, et
-  /// celui qui ne s'y affiche pas (TB-RC, M1 : cote enseignant, l'echec
-  /// d'ouverture est LIB-03, dans la Bibliotheque).
+  /// L'eleve seulement : le support qui arrive chez le destinataire, et celui
+  /// qui ne s'y affiche pas.
   static const Set<SituationTb> _eleveSeul = <SituationTb>{
     supportArrive,
     ressourceIndisponible,
   };
 
-  /// La situation a-t-elle un sens pour [role] ? Une commande d'un autre
-  /// role n'est jamais proposee (00_REPRISE §8).
+  /// La situation a-t-elle un sens pour [role] ? Une commande d'un autre role
+  /// n'est jamais proposee.
   bool concerne(RoleSeance role) => role == RoleSeance.enseignant
       ? !_eleveSeul.contains(this)
       : !_enseignantSeul.contains(this);
@@ -301,8 +281,8 @@ abstract final class DonneesSeanceDemo {
     contenu: support,
   );
 
-  /// Le panneau Supports (CLV-08) : Reprendre, deux Recents, le fonds de la
-  /// Classe. « Ouvrir » montre `contenu` dans la salle de demonstration.
+  /// Le panneau Supports : Reprendre, deux Recents, le fonds de la Classe. «
+  /// Ouvrir » montre `contenu` dans la salle de demonstration.
   static const List<SupportDisponible> supports = <SupportDisponible>[
     chapitre1,
     SupportDisponible(
@@ -353,7 +333,7 @@ abstract final class DonneesSeanceDemo {
     ),
   ];
 
-  // --- Supports et tableau (TB-1b) : la seule source de toutes les etapes ---
+  // --- Supports et tableau : la seule source de toutes les etapes ---
 
   /// La photo de demonstration d'un inscrit d'An-Nour, lue dans la Classe
   /// de l'Espace enseignant (meme cle, une seule source) ; a defaut, la cle
@@ -454,9 +434,8 @@ abstract final class DonneesSeanceDemo {
     ],
   );
 
-  /// TB-9 : un trait du tableau libre (§12 « Effacement du tableau
-  /// libre ») : un trait horizontal sous le milieu de la feuille, ancre au
-  /// tableau libre, jamais a un support (TB5).
+  /// Un trait du tableau libre : un trait horizontal sous le milieu de la
+  /// feuille, ancre au tableau libre, jamais a un support (TB5).
   static const TraitVectoriel traitTableauDemonstration = TraitVectoriel(
     id: 'demo-trait-tableau',
     ancrage: ContentPosition.page(
@@ -497,14 +476,14 @@ abstract final class DonneesSeanceDemo {
 
   static const int _pointsCercle = 64;
 
-  // --- Bibliotheque en seance (TB-8) ---
+  // --- Bibliotheque en seance ---
 
   /// Le support de la demonstration dont l'ouverture echoue : montre LIB-03
   /// (« Fichier non ouvert. »), jamais une page vide.
   static const String idSupportIndisponible = 'demo-cahier-ecriture';
 
-  /// TB-12 (R-18, « Support arabe ») : un support non coranique a titre
-  /// arabe vocalise, texte court sans image (TB27 : aucune page de Coran).
+  /// Un support non coranique a titre arabe vocalise, texte court sans image
+  /// (TB27 : aucune page de Coran).
   static const String idSupportArabe = 'demo-adab-talib';
 
   /// Le titre du support arabe : une donnee de demonstration, pas un
@@ -661,14 +640,12 @@ abstract final class DonneesSeanceDemo {
       titre: titre,
       prenomEleve: prenomEleve,
     );
-    // L'autorisation donnee a l'eleve courant (§12, CMD-02, CMD-03) :
-    // une seule ligne « Peut ecrire », la sienne.
+    // L'autorisation donnee a l'eleve courant : une seule ligne « Peut ecrire
+    // », la sienne.
     final bool autoriseCourant = switch (situation) {
       SituationTb.autorisationEcrire ||
       SituationTb.cmd02 ||
       SituationTb.cmd03 => true,
-      // TB-11b : l'eleve autorise voit son ecriture suspendue (ERR-01,
-      // ERR-02), sans perdre son droit.
       SituationTb.err01 || SituationTb.err02 => true,
       _ => false,
     };
@@ -689,11 +666,10 @@ abstract final class DonneesSeanceDemo {
     return base.copyWith(
       eleves: inscrits,
       enregistrement: enregistrement,
-      // TB-3 (CTX-02) : la donnee du controle n'existe pas encore (TB-BR-24).
-      // Demonstration seulement, dans la situation nommee : « Controle
-      // possible », jamais « Controle actif » fabrique.
+      // La donnee du controle n'existe pas encore. Demonstration seulement,
+      // dans la situation nommee : « Controle possible », jamais « Controle
+      // actif » fabrique.
       controle: situation == SituationTb.ctx02 ? EtatControle.possible : null,
-      // CTX-01, CTX-02 : le contexte s'ouvre deplie ; ailleurs, la capsule.
       contexte: switch (situation) {
         SituationTb.ctx01 => ContexteOuvert.enseignant,
         SituationTb.ctx02 => ContexteOuvert.controle,
@@ -708,12 +684,9 @@ abstract final class DonneesSeanceDemo {
           : tableauLibre,
       supportPresente: sansSupport ? null : supportPageFixe,
       sansSupportPresente: sansSupport,
-      // TB-10 (§12 « Droit retire ») : l'eleve vient de perdre son droit
-      // d'ecrire ; l'enseignant voit sa ligne sans « Peut ecrire ».
+      // L'eleve vient de perdre son droit d'ecrire ; l'enseignant voit sa ligne
+      // sans « Peut ecrire ».
       ecritureRetiree: situation == SituationTb.droitRetire,
-      // TB-11b (plan V2 §10 a §12, §19.5) : le tableau interrompu (ERR-01),
-      // en reprise (ERR-02) ; la sauvegarde en echec (ERR-03), sans
-      // « Reessayer » tant que le contrat durable manque (TB-BR-18).
       synchroTableau: switch (situation) {
         SituationTb.err01 => SynchroTableau.interrompue,
         SituationTb.err02 => SynchroTableau.reprise,
@@ -730,8 +703,8 @@ abstract final class DonneesSeanceDemo {
         SituationTb.ressourceIndisponible => EtatSupportRecu.indisponible,
         _ => EtatSupportRecu.pret,
       },
-      // ERR-01 : le trait que l'enseignant vient de poser n'a pas ete
-      // recu ; la classe ne le voit pas, l'enseignant le voit marque.
+      // Le trait que l'enseignant vient de poser n'a pas ete recu ; la classe
+      // ne le voit pas, l'enseignant le voit marque.
       traitsNonPartages: situation == SituationTb.err01 && enseignant
           ? <String>{traitNonPartageDemonstration.id}
           : const <String>{},
@@ -763,9 +736,6 @@ abstract final class DonneesSeanceDemo {
       panneau: !enseignant
           ? PanneauOuvert.aucun
           : switch (situation) {
-              // TB-8 : LIB-01 a LIB-04 partent du catalogue de la
-              // Bibliotheque unique ; apercu, ouverture et echec se
-              // rejoignent en touchant une carte puis « Presenter ».
               SituationTb.lib01 ||
               SituationTb.lib02 ||
               SituationTb.lib03 ||
@@ -782,8 +752,6 @@ abstract final class DonneesSeanceDemo {
     );
   }
 
-  /// L'etat existant d'ou part une situation : sans support pour le
-  /// tableau libre, la fin existante pour END-01, le repos ailleurs.
   static EtatDemoSalle etatBaseTb(SituationTb situation) => switch (situation) {
     SituationTb.ped01 ||
     SituationTb.effacementTableau => EtatDemoSalle.rienPartage,
@@ -791,23 +759,23 @@ abstract final class DonneesSeanceDemo {
     _ => EtatDemoSalle.repos,
   };
 
-  /// La file de recitation de la demonstration (EN-9).
+  /// La file de recitation de la demonstration.
   static const FileRecitation recitation = FileRecitation(
     actif: 'Mariam',
     suivants: <String>['Yusuf', 'Aïcha'],
   );
 
   // Un instant a l'heure de l'appareil : la demonstration dit « 18:45 »
-  // partout (HEURE-PROFIL : l'heure se forme au dessin).
+  // partout.
   static final FinSeance fin = FinSeance(
     finA: DateTime(2026, 10, 27, 18, 45),
     cahierACompleter: true,
   );
 
-  /// LIVE-CHRONO-01 : les bornes d'une seance de 45 minutes dont la demo
-  /// montre « 32 min restantes » (treize minutes ecoulees), ou depassee
-  /// (« La seance se poursuit. », temps prevu ecoule), calculees a partir de
-  /// [maintenant] pour que le chrono avance comme une vraie seance.
+  /// Les bornes d'une seance de 45 minutes dont la demo montre « 32 min
+  /// restantes » (treize minutes ecoulees), ou depassee (« La seance se
+  /// poursuit. », temps prevu ecoule), calculees a partir de [maintenant] pour
+  /// que le chrono avance comme une vraie seance.
   static BornesChrono chronoDemo(DateTime maintenant, {bool depasse = false}) {
     final DateTime debut = maintenant.toUtc().subtract(
       depasse
@@ -821,11 +789,6 @@ abstract final class DonneesSeanceDemo {
   }
 
   /// La vue d'un role dans un etat.
-  ///
-  /// Horloge : « 32 min restantes » par defaut ; l'etat visite de
-  /// l'enseignant montre « La seance se poursuit. » comme l'image CLV-06.
-  /// La vue eleve de la meme visite garde l'horloge en cours, comme CLV-04
-  /// (l'eleve n'affiche la suite que depassee, sans duree restante).
   static VueSeance vue(
     RoleSeance role,
     EtatDemoSalle etat, {
@@ -853,8 +816,8 @@ abstract final class DonneesSeanceDemo {
       visite: etat == EtatDemoSalle.visite
           ? VisiteSeance(prenomEnfant: prenomEleve, concerneMoi: true)
           : null,
-      // La file de recitation (EN-9) : Mariam recite, Yusuf et Aïcha a
-      // suivre. Des prenoms seulement (cles de demonstration).
+      // La file de recitation : Mariam recite, Yusuf et Aïcha a suivre. Des
+      // prenoms seulement (cles de demonstration).
       recitation: enseignant && etat == EtatDemoSalle.eleves
           ? recitation
           : FileRecitation.vide,
@@ -864,7 +827,6 @@ abstract final class DonneesSeanceDemo {
       groupeId: groupeDemo,
       eleves: eleves,
       supports: supports,
-      // Acces retire, cote enseignant : la fin CLV-10 avec le cahier (P12.4).
       fin:
           etat == EtatDemoSalle.fin ||
               (etat == EtatDemoSalle.accesRetire && enseignant)
@@ -877,14 +839,13 @@ abstract final class DonneesSeanceDemo {
               EtatDemoSalle.supports => PanneauOuvert.supports,
               _ => PanneauOuvert.aucun,
             },
-      // Le point non lu de la cloche des images CLV-04 et CLV-06 desktop.
       notificationsNonLues: 2,
-      // TB-10 : « Sayyid reprend le tableau. » ou « Sayyida ... ».
+      // « Sayyid reprend le tableau. » ou « Sayyida ... ».
       titreEnseignant: titre,
     );
   }
 
-  /// La connexion montree par un etat de secours (lot CL-7).
+  /// La connexion montree par un etat de secours.
   static ConnexionSeance connexion(EtatDemoSalle etat) => switch (etat) {
     EtatDemoSalle.reseauFaible => ConnexionSeance.reseauFaible,
     EtatDemoSalle.reconnexion => ConnexionSeance.reconnexion,
@@ -903,7 +864,7 @@ abstract final class DonneesSeanceDemo {
   };
 }
 
-/// TB-8 : l'etat hors ligne de la demonstration, sans aucun stockage.
+/// L'etat hors ligne de la demonstration, sans aucun stockage.
 class _EtatOfflineDemo implements PortEtatOffline {
   const _EtatOfflineDemo();
 

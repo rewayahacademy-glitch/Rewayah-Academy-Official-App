@@ -1,12 +1,12 @@
-// ADM-23 : l'adaptateur des RPC de l'import des formulaires
+// L'adaptateur des RPC de l'import des formulaires
 // (`apercu_import_formulaires`, `confirmer_import_formulaires`,
 // `capacites_candidatures`).
 //
 // Ce que le test prouve : les parametres envoyes sont ceux de la signature
 // versee (mappage nul sans correction, choix en `{groupe, retenue}`, cle
 // d'idempotence) ; chaque refus du serveur, rendu dans la reponse, devient une
-// erreur typee ; `42501`, `22023`, une fonction pas encore versee et une coupure
-// du reseau se traduisent ; une forme inattendue est une erreur.
+// erreur typee ; `42501`, `22023`, une fonction pas encore versee et une
+// coupure du reseau se traduisent ; une forme inattendue est une erreur.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/import_candidatures_supabase.dart';
 import 'package:rewayah_academy/core/candidature/modeles_import_candidatures.dart';

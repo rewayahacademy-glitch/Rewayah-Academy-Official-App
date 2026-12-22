@@ -1,11 +1,9 @@
-// MUSHAF-15L : invariants des donnees de mise en page du Mushaf de Medine
-// (604 pages, 15 lignes sauf les pages 1 et 2, 6 236 fins de verset, chaque
-// sourate:aya present une fois).
+// Invariants des donnees de mise en page du Mushaf de Medine (604 pages, 15
+// lignes sauf les pages 1 et 2, 6 236 fins de verset, chaque sourate:aya
+// present une fois).
 //
-// LIVRES-2 (30/11/2026) : les donnees ne sont plus compilees dans le code,
-// elles viennent du livre « madina15 » du moteur des livres (fichiers de
-// `web/livres/`). Le premier test prouve qu'elles sont identiques, octet pour
-// octet, a celles que `main` compilait jusqu'au 30/11/2026.
+// Les donnees ne sont plus compilees dans le code, elles viennent du livre «
+// madina15 » du moteur des livres (fichiers de `web/livres/`).
 
 import 'dart:convert';
 
@@ -18,11 +16,9 @@ import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 
-/// L'empreinte canonique des donnees compilees par `main` (`0c7b47e2ce`, les
-/// constantes `layoutMadina15NomsSourates` et `layoutMadina15Pages` des
-/// fichiers `lib/core/tc_coran/donnees/layout_madina_15*.g.dart`, retires par
-/// LIVRES-2) : sha256 de `jsonEncode({'noms': noms, 'pages': pages})` en
-/// UTF-8. Relevee sur `main` avant le retrait.
+/// L'empreinte canonique des donnees compilees par `main` : sha256 de
+/// `jsonEncode({'noms': noms, 'pages': pages})` en UTF-8. Relevee sur `main`
+/// avant le retrait.
 const String _empreinteAvantLivres2 =
     '6ca21f19e7442ffd61e6a48ab795ecc4f732339952b4c574791db151bb3708a4';
 

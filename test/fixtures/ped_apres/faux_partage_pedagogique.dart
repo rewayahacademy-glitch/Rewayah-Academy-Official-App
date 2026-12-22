@@ -1,4 +1,4 @@
-// Le double du port de partage pedagogique (PED-APRES-1).
+// Le double du port de partage pedagogique.
 //
 // **Un petit simulateur de serveur**, pas un simple tiroir : il applique la
 // priorite du contrat (publication ou revocation ciblee > exception eleve >
@@ -6,9 +6,9 @@
 // les tests de l'interface parcourent un aller-retour complet (la direction
 // decide, la famille lit) sans rien supposer de plus que le contrat.
 //
-// PROPRIETE : tests PED-APRES-1. Aucune ligne de production ne l'importe. Les
-// donnees « internes » que le serveur garde (notes, autres eleves, paie) sont
-// posees ici expres : elles ne doivent jamais sortir par la projection.
+// Aucune ligne de production ne l'importe. Les donnees « internes » que le
+// serveur garde (notes, autres eleves, paie) sont posees ici expres : elles ne
+// doivent jamais sortir par la projection.
 
 import 'dart:async';
 

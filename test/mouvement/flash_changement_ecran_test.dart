@@ -1,17 +1,17 @@
-// LG-FLASH (17/10/2026) : « quand on change d'ecran, un autre contenu
-// s'affiche d'un coup et disparait », « en mode sombre, a chaque clic, le
-// theme clair s'affiche quelques millisecondes ».
+// LG-FLASH : « quand on change d'ecran, un autre contenu s'affiche d'un coup et
+// disparait », « en mode sombre, a chaque clic, le theme clair s'affiche
+// quelques millisecondes ».
 //
 // Deux causes, mesurees sur la version web compilee (captures du lot) :
 //
-// 1. Le fondu d'onglet du tuteur (`FonduOnglet`) part d'une opacite nulle,
-//    et, sur tablette et ordinateur, rien d'opaque n'etait peint sous le
-//    contenu : la toile de Flutter restait transparente et laissait voir le
-//    fond creme de `web/index.html`. Ici, un pixel transparent sous la
-//    navigation est ce fond creme.
+// 1. Le fondu d'onglet du tuteur (`FonduOnglet`) part d'une opacite nulle, et,
+// sur tablette et ordinateur, rien d'opaque n'etait peint sous le contenu : la
+// toile de Flutter restait transparente et laissait voir le fond creme de
+// `web/index.html`. Ici, un pixel transparent sous la navigation est ce fond
+// creme.
 // 2. La page empilee (`pageGlissee`) faisait un fondu enchaine : la nouvelle
-//    page apparaissait par transparence par-dessus l'ancienne, les deux
-//    textes superposes le temps de la transition.
+// page apparaissait par transparence par-dessus l'ancienne, les deux textes
+// superposes le temps de la transition.
 //
 // Le test pompe frame par frame (16 ms) et verifie, a chaque frame : aucun
 // pixel transparent ni clair dominant dans la zone de contenu, et jamais deux
@@ -70,8 +70,8 @@ Future<void> _monterDemoSombre(WidgetTester tester) async {
   await tester.tap(entree);
   await stabiliser(tester);
   expect(find.byType(AccueilFamillePage), findsOneWidget);
-  // L'Accueil rend UNE fois, quand ses lectures sont toutes arrivees (porte de
-  // chargement, 11/11/2026) : on attend ce rendu avant de toucher une carte.
+  // L'Accueil rend UNE fois, quand ses lectures sont toutes arrivees : on
+  // attend ce rendu avant de toucher une carte.
   await stabiliser(tester);
 }
 
@@ -122,9 +122,9 @@ double _opacite(WidgetTester tester, Finder cible) {
 }
 
 void main() {
-  // ENTREE-ORDRE (05/11/2026) : l'entree de la demonstration reste sur la
-  // connexion d'un appareil qui a deja connu un compte ; elle ne suit pas
-  // l'appareil neuf sur le questionnaire (demande du directeur du 04/11).
+  // L'entree de la demonstration reste sur la connexion d'un appareil qui a
+  // deja connu un compte ; elle ne suit pas l'appareil neuf sur le
+  // questionnaire.
   setUp(() => ecrireMemoireAppareil(clefCompteConnu, '1'));
   tearDown(() => effacerMemoireAppareil(clefCompteConnu));
 

@@ -42,9 +42,9 @@ class EtatMaPhoto {
   final String? refus;
 }
 
-/// Le choix et l'envoi de sa propre photo (PHOTOS-2a), partage par le lien
-/// « Choisir une photo » et par la photo pressable de l'en-tete du Compte
-/// (PROFILS P4) : une seule logique, deux gestes.
+/// Le choix et l'envoi de sa propre photo, partage par le lien « Choisir une
+/// photo » et par la photo pressable de l'en-tete du Compte (PROFILS P4) : une
+/// seule logique, deux gestes.
 class EnvoiMaPhoto extends ValueNotifier<EtatMaPhoto> {
   /// Cree l'envoi, au repos.
   EnvoiMaPhoto() : super(const EtatMaPhoto());
@@ -56,8 +56,8 @@ class EnvoiMaPhoto extends ValueNotifier<EtatMaPhoto> {
     try {
       photo = await ref.read(selecteurPhotoProvider).choisirPhoto();
     } on FichierRefuse catch (refus) {
-      // COMPLEMENT-ET-FORMATS : format ou taille refuses au choix, avant tout
-      // envoi, avec la phrase qui dit quoi faire.
+      // Format ou taille refuses au choix, avant tout envoi, avec la phrase qui
+      // dit quoi faire.
       value = EtatMaPhoto(refus: phraseRefusFichier(refus));
       return;
     } on Object {
@@ -138,12 +138,11 @@ class RetourMaPhoto extends StatelessWidget {
   }
 }
 
-/// « Choisir une photo » pour sa propre photo (PHOTOS-2a, PLAN-LOTS §11,
-/// point 3) : le tuteur depuis son Compte, l'eleve adulte depuis Mon espace.
-/// Le fichier part dans son propre dossier, `poser_ma_photo` l'enregistre, et
-/// toutes les vues de sa photo sont relues (`photoPersonneProvider`). Une
-/// action secondaire : un lien, jamais un bouton plein (K-56). Les textes sont
-/// ceux de la photo d'un enfant.
+/// « Choisir une photo » pour sa propre photo : le tuteur depuis son Compte,
+/// l'eleve adulte depuis Mon espace. Le fichier part dans son propre dossier,
+/// `poser_ma_photo` l'enregistre, et toutes les vues de sa photo sont relues
+/// (`photoPersonneProvider`). Une action secondaire : un lien, jamais un bouton
+/// plein (K-56). Les textes sont ceux de la photo d'un enfant.
 class LienMaPhoto extends ConsumerStatefulWidget {
   /// Cree le lien.
   const LienMaPhoto({super.key});
@@ -186,8 +185,8 @@ class _LienMaPhotoState extends ConsumerState<LienMaPhoto> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (!horsLigne) ...<Widget>[
-            // H11-SUITE : pendant l'envoi, le lien reste a sa place et montre
-            // l'anneau a la place de sa fleche ; il ne se presse plus.
+            // Pendant l'envoi, le lien reste a sa place et montre l'anneau a la
+            // place de sa fleche ; il ne se presse plus.
             LienFleche(
               key: LienMaPhoto.choisirKey,
               libelle: t.ficheEleve.informations.choisir,

@@ -1,11 +1,11 @@
 // R-03 : les reponses du parcours d'inscription gardees cote serveur.
 //
-// Releve R50 du 11/12/2026 : 73 comptes sans profil. Le brouillon ne vivait que
-// dans la memoire du navigateur ou la personne avait commence (souvent celui de
-// Facebook ou d'Instagram) : en reprenant ailleurs, elle retrouvait un parcours
-// vide. Tant que le profil n'existe pas, le serveur garde ses reponses
-// (`inscription_brouillon_ecrire` / `inscription_brouillon_lire`, migration
-// `20261211170000`) ; elle les retrouve sur tout appareil, une fois connectee.
+// Le brouillon ne vivait que dans la memoire du navigateur ou la personne avait
+// commence (souvent celui de Facebook ou d'Instagram) : en reprenant ailleurs,
+// elle retrouvait un parcours vide. Tant que le profil n'existe pas, le serveur
+// garde ses reponses (`inscription_brouillon_ecrire` /
+// `inscription_brouillon_lire`, migration `20261211170000`) ; elle les retrouve
+// sur tout appareil, une fois connectee.
 //
 // Le serveur est un secours : l'ecriture ne bloque jamais l'ecran et une panne
 // est silencieuse (la memoire de l'appareil continue de servir).

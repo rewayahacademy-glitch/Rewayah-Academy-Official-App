@@ -1,6 +1,6 @@
-// Les composants que partagent les deux panneaux (CPT-DIR-1) : la lecture
-// asynchrone a cinq etats, un groupe titre, un champ de politique, le pied
-// d'enregistrement et l'historique des versions.
+// Les composants que partagent les deux panneaux : la lecture asynchrone a cinq
+// etats, un groupe titre, un champ de politique, le pied d'enregistrement et
+// l'historique des versions.
 //
 // Le champ s'inspire de `_ChampPolitique` (`politiques_commerciales.dart`,
 // fichier gele : patron seulement, pas d'import).
@@ -206,7 +206,7 @@ class ChampPolitique extends StatelessWidget {
               suffixText: suffixe,
               hintText: indice,
               // 320 px, texte x2 : l'indice passe a la ligne au lieu d'une
-              // ellipse (CPT-FUS).
+              // ellipse.
               hintMaxLines:
                   MediaQuery.textScalerOf(context).scale(AppSpacing.lg) /
                           AppSpacing.lg >=

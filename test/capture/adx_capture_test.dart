@@ -1,13 +1,5 @@
-// Captures de recette AD-X (docs/current/AD-X_DECOUPAGE.md), sur le vrai
-// routeur en demonstration admin, comme `main.dart` (`?demo=admin`) : chaque
-// ecran a 390x844, 768x1024, 1440x900 et 320 px au texte x2, clair et
-// sombre ; puis, si `CAPTURE_IMAGES` designe le dossier des images du
-// directeur (`11_admin/V/coque/`), la planche image | capture a 1448x1086 et
-// la planche image + rangee des petites largeurs (K-61 : comparer au meme
-// endroit que l'image).
-//
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Donnees :
-// fixtures synthetiques de la demonstration uniquement.
+// Saute sans CAPTURE_DIR. Donnees : fixtures synthetiques de la demonstration
+// uniquement.
 
 import 'dart:io';
 
@@ -26,12 +18,8 @@ import '../support/demo/mode_demonstration.dart';
 import '../support/demo/repere_demonstration.dart';
 import 'outil_capture.dart';
 
-/// Le dossier des images du directeur, ou nul (planches sautees).
 final String? _images = Platform.environment['CAPTURE_IMAGES'];
 
-/// Un ecran du lot : son nom de fichier, sa route, l'image du directeur, la
-/// ligne a choisir au bureau, et le texte a amener en haut de la vue a 320 px
-/// au texte x2 (K-61.1 : la capture montre l'endroit que la recette verifie).
 typedef _Ecran = ({
   String code,
   String route,

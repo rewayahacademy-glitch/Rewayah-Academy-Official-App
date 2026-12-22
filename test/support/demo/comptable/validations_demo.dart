@@ -1,17 +1,15 @@
-// Les validations en demonstration (CPT-BR-09 ; CPT-VAL-1, decision Q-8 =
-// (a) du 05/10). **Un seul registre pour toute la demonstration** : une
-// demande deposee par le Comptable (`/demo/comptable`, « Demander
-// validation ») apparait dans l'onglet « A valider » de la direction
-// (`/demo/finance?ecran=aValider`), et la decision de la direction revient
-// au Comptable (« Validee » ou « Refusee (motif) »). Hors production
-// seulement (K-09) ; aucun appel serveur, aucun paiement.
+// Les validations en demonstration. **Un seul registre pour toute la
+// demonstration** : une demande deposee par le Comptable (`/demo/comptable`, «
+// Demander validation ») apparait dans l'onglet « A valider » de la direction
+// (`/demo/finance?ecran=aValider`), et la decision de la direction revient au
+// Comptable (« Validee » ou « Refusee (motif) »). Hors production seulement
+// (K-09) ; aucun appel serveur, aucun paiement.
 //
-// Le registre fait ce que fera le serveur et que l'ecran ne fait jamais :
-// il calcule pour chaque lecteur ce qu'il peut faire d'une demande
-// (`approuver` permise, ou bloquee `autoPaiement` quand il est le
-// demandeur), refuse une decision du demandeur lui-meme, un refus sans
-// motif et une demande deja decidee, et rejoue une cle d'idempotence sans
-// seconde decision.
+// Le registre fait ce que fera le serveur et que l'ecran ne fait jamais : il
+// calcule pour chaque lecteur ce qu'il peut faire d'une demande (`approuver`
+// permise, ou bloquee `autoPaiement` quand il est le demandeur), refuse une
+// decision du demandeur lui-meme, un refus sans motif et une demande deja
+// decidee, et rejoue une cle d'idempotence sans seconde decision.
 
 import 'package:rewayah_academy/core/capacites/port_validations_finance.dart';
 import 'package:rewayah_academy/core/comptable/modeles_comptable.dart';

@@ -1,23 +1,20 @@
-// Le garde anti-promotion de la Communaute enseignants
-// (`CommunityPromotionGuard`, spec section 5.1, section 5.2, section 20 ;
-// textes exacts section 22 ; contrat serveur COM-BR-07).
+// Le garde anti-promotion de la Communaute enseignants.
 //
 // UN seul composant (UX_REVIEW L0 : `PromotionPolicyGuard` n'est que sa
-// politique, pas un second composant). Il rappelle la politique et affiche
-// le verdict que le port lui a rendu ; il ne detecte rien et ne pretend
-// jamais qu'une detection serveur a eu lieu quand elle n'existe pas. Aucun
-// etat « Verifie » n'existe ici.
+// politique, pas un second composant). Il rappelle la politique et affiche le
+// verdict que le port lui a rendu ; il ne detecte rien et ne pretend jamais
+// qu'une detection serveur a eu lieu quand elle n'existe pas. Aucun etat «
+// Verifie » n'existe ici.
 //
 // Etats (spec section 5.2) :
-// - Aide (pas de verdict, ou verdict normal) : « Partage pedagogique
-//   uniquement », puis « Aucune publicite. Aucun lien affilie. Aucune
-//   vente. » et « Voir les regles » ;
-// - Potentiellement commercial : avertissement (registre doux
-//   `washWarning`), la publication est retenue ;
-// - Lien affilie, Vente : blocage (registre doux `washAlert`), avec le
-//   texte canonique.
-// Chaque verdict dit son motif (un des huit motifs du socle, section 5.5) et
-// l'etat des liens que le serveur a lus (section 5.4). L'etat ne se lit
+// - Aide (pas de verdict, ou verdict normal) : « Partage pedagogique uniquement
+// », puis « Aucune publicite. Aucun lien affilie. Aucune vente. » et « Voir les
+// regles » ;
+// - Potentiellement commercial : avertissement (registre doux `washWarning`),
+// la publication est retenue ;
+// - Lien affilie, Vente : blocage (registre doux `washAlert`), avec le texte
+// canonique. Chaque verdict dit son motif (un des huit motifs du socle, section
+// 5.5) et l'etat des liens que le serveur a lus (section 5.4). L'etat ne se lit
 // jamais a la couleur seule : une icone, un titre, une phrase.
 
 import 'package:flutter/material.dart';
@@ -45,9 +42,9 @@ class GardePromotion extends StatelessWidget {
   /// Le verdict rendu par le port, s'il y en a un.
   final VerificationPromotion? verification;
 
-  /// Vrai sous le composer d'une reponse (revue COM-R, R-01) : l'en-tete
-  /// est le texte exact de la spec, sans titre invente (COM-RC tour 4), et
-  /// les consignes parlent de la reponse ; la politique reste la meme.
+  /// Vrai sous le composer d'une reponse : l'en-tete est le texte exact de la
+  /// spec, sans titre invente, et les consignes parlent de la reponse ; la
+  /// politique reste la meme.
   final bool pourReponse;
 
   /// La cle de l'aide, pour les tests.

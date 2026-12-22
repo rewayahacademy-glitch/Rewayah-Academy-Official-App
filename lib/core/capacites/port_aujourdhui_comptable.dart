@@ -1,12 +1,9 @@
-// Aujourd'hui du Comptable (FIN-CPT-W01, M01 ecran 1 ; CPT-BR-03). Pose par
-// CPT-F avec son interface complete ; **propriete de la voie CPT (CPT-JOUR)
-// ensuite** (`20_comptable/02_DECOUPAGE.md`, liste B).
+// Aujourd'hui du Comptable.
 //
-// Repond a « Que dois-je faire maintenant ? » : la file « A traiter » et les
-// « Alertes » (une ligne n'appartient qu'a une liste, DR-10), les echeances
-// datees, les encaissements recents, l'activite recente (§48), la synthese
-// de tresorerie (CPT-BR-04), la Reserve en lecture (CPT-BR-12) et l'etat des
-// prestataires (CPT-BR-10). Aucun montant n'est additionne ici.
+// Repond a « Que dois-je faire maintenant ? » : la file « A traiter » et les «
+// Alertes », les echeances datees, les encaissements recents, l'activite
+// recente, la synthese de tresorerie, la Reserve en lecture et l'etat des
+// prestataires. Aucun montant n'est additionne ici.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,7 +33,7 @@ class ElementAttention {
   /// L'identifiant.
   final String id;
 
-  /// Le type d'alerte (§28).
+  /// Le type d'alerte.
   final TypeAlerteComptable type;
 
   /// La liste rendue par la source, ou celle par defaut du type.
@@ -78,7 +75,7 @@ class EcheanceComptable {
   /// La date.
   final DateTime date;
 
-  /// Le libelle rendu (« Paie d'octobre », « Facture #024 »).
+  /// Le libelle rendu.
   final String libelle;
 
   /// La route de l'objet.
@@ -115,7 +112,7 @@ class EncaissementRecent {
   /// Le net encaisse.
   final Montant net;
 
-  /// L'etat (§24.1).
+  /// L'etat.
   final EtatEncaissement etat;
 }
 
@@ -148,10 +145,10 @@ class AujourdhuiComptable {
   /// Les encaissements recents.
   final List<EncaissementRecent> encaissementsRecents;
 
-  /// L'activite recente (§48).
+  /// L'activite recente.
   final List<EntreeJournal> activite;
 
-  /// L'etat des prestataires (§42).
+  /// L'etat des prestataires.
   final List<PrestataireFinance> prestataires;
 
   /// Les elements « A traiter ».
@@ -166,11 +163,10 @@ class AujourdhuiComptable {
       .where((ElementAttention e) => e.listeEffective == ListeAttention.alerte)
       .toList();
 
-  /// Les elements « A traiter » qui sont des paiements a effectuer (zone 6
-  /// de §29 sur bureau) : enseignants a payer, contractuels a echeance.
-  /// Sur bureau, ils vivent dans « Paiements a effectuer » et nulle part
-  /// ailleurs (DR-10 : un probleme, un endroit) ; sur telephone et dans la
-  /// file complete, ils restent en tete de « A traiter ».
+  /// Les elements « A traiter » qui sont des paiements a effectuer :
+  /// enseignants a payer, contractuels a echeance. Sur bureau, ils vivent dans
+  /// « Paiements a effectuer » et nulle part ailleurs ; sur telephone et dans
+  /// la file complete, ils restent en tete de « A traiter ».
   List<ElementAttention> get paiementsAEffectuer =>
       aTraiter.where((ElementAttention e) => e.type.estPaiement).toList();
 
@@ -178,18 +174,9 @@ class AujourdhuiComptable {
   /// bureau) : relancer, rapprocher, valider, reprendre un echec.
   List<ElementAttention> get aTraiterHorsPaiements =>
       aTraiter.where((ElementAttention e) => !e.type.estPaiement).toList();
-
-  /// Vrai quand rien n'attend le Comptable : aucune file, aucune echeance,
-  /// aucun encaissement ni activite recente. La tresorerie et la Reserve
-  /// restent affichees : un jour calme n'est pas un ecran vide de chiffres.
-  bool get estCalme =>
-      file.isEmpty &&
-      echeances.isEmpty &&
-      encaissementsRecents.isEmpty &&
-      activite.isEmpty;
 }
 
-/// Les familles de paiements a effectuer parmi les types d'alerte (§28).
+/// Les familles de paiements a effectuer parmi les types d'alerte.
 extension TypeAlertePaiement on TypeAlerteComptable {
   /// Vrai pour « Enseignants a payer » et « Contractuels a echeance ».
   bool get estPaiement =>
@@ -197,16 +184,16 @@ extension TypeAlertePaiement on TypeAlerteComptable {
       this == TypeAlerteComptable.contractuelsAEcheance;
 }
 
-/// Aujourd'hui du Comptable (CPT-BR-03).
+/// Aujourd'hui du Comptable.
 abstract interface class PortAujourdhuiComptable {
   /// La vue du jour.
   Future<AujourdhuiComptable> aujourdhui();
 
-  /// Le journal d'un objet (CPT-BR-17).
+  /// Le journal d'un objet.
   Future<List<EntreeJournal>> journal(String objetId);
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-03).
+/// **Aucune source serveur a ce jour**.
 class AujourdhuiComptableIndisponible implements PortAujourdhuiComptable {
   /// Cree l'implementation.
   const AujourdhuiComptableIndisponible();

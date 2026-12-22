@@ -1,14 +1,13 @@
-// MA-NAV-1 : en Mode Accessibilite (guide), la barre de navigation change de
-// PRESENTATION sans changer d'ARBORESCENCE.
+// En Mode Accessibilite (guide), la barre de navigation change de PRESENTATION
+// sans changer d'ARBORESCENCE.
 //
 // - memes routes : la liste montree est un sous-ensemble de la liste standard,
-//   et chaque onglet rend le chemin qu'il avait ;
-// - les destinations essentielles seulement ; pour l'eleve, les quatre
-//   (Coran compris, MA-CMD-1, decision deleguee du 02/10) ;
+// et chaque onglet rend le chemin qu'il avait ;
+// - les destinations essentielles seulement ; pour l'eleve, les quatre ;
 // - icones et libelles plus grands, libelle toujours visible sous l'icone,
-//   cibles de 72 au moins et espacees, contraste renforce ;
+// cibles de 72 au moins et espacees, contraste renforce ;
 // - destination active a trois signaux : fond plein, icone pleine, libelle en
-//   gras ;
+// gras ;
 // - 320 et 1440, texte x1 et x2, clair et sombre, RTL.
 
 import 'package:flutter/material.dart';
@@ -312,9 +311,9 @@ Future<void> _verifierOrdreTabulation(
 }
 
 void main() {
-  // COUPE-MOTS-4 : vraies polices. La police de test (carres de 1 em) rend
-  // chaque mot plus large qu'un onglet : la barre passerait a deux rangees
-  // pour un defaut que l'application n'a pas.
+  // La police de test (carres de 1 em) rend chaque mot plus large qu'un onglet
+  // : la barre passerait a deux rangees pour un defaut que l'application n'a
+  // pas.
   setUpAll(() async {
     await chargerPolicesDuDepot();
     // La locale arabe est differee : chargee une fois, hors des tests.
@@ -392,7 +391,7 @@ void main() {
         );
         expect(index(0), 0);
         expect(index(1), 1);
-        // Coran : dans la barre (MA-CMD-1).
+        // Coran : dans la barre.
         expect(index(2), 2);
         expect(index(3), 3);
         expect(index(null), isNull);
@@ -559,9 +558,8 @@ void main() {
         expect(p.didExceedMaxLines, isFalse, reason: x.libelle);
         // Le texte regle a x2 grandit dans la barre, jusqu'au plafond de 1,3 ;
         // il ne recule que si le mot le plus long ne tiendrait pas sur une
-        // ligne (MA-NAV-1, TexteSansCoupure), et jamais sous 0,85
-        // (`echelleMinimaleLisible`, relecture COUPE-MOTS-1) : la police de
-        // test, un em par lettre, l'y amene.
+        // ligne, et jamais sous 0,85 : la police de test, un em par lettre, l'y
+        // amene.
         expect(
           p.textScaler.scale(10),
           inInclusiveRange(10 * echelleMinimaleLisible - 0.001, 13.001),
@@ -801,8 +799,8 @@ void main() {
         tester.getSize(_onglet(d0.libelle)).height,
         lessThan(AppTouchTarget.enfant + AppSpacing.xl),
       );
-      // NAV-REFONTE (09/11/2026) : en standard, un onglet ferme n'a que son
-      // icone ; son nom reste lu par le lecteur d'ecran.
+      // En standard, un onglet ferme n'a que son icone ; son nom reste lu par
+      // le lecteur d'ecran.
       expect(
         find.text(_eleve(InterfaceMode.standard)[2].libelle),
         findsNothing,
@@ -886,9 +884,9 @@ void main() {
           echelle: 2,
         );
         expect(find.byKey(NavShell.railKey), findsOneWidget);
-        // 96 de base ; plus large seulement si un mot n'y tient pas meme a
-        // 0,85 (police de test, un em par lettre) : le rail s'elargit au lieu
-        // de couper le mot (relecture COUPE-MOTS-1).
+        // 96 de base ; plus large seulement si un mot n'y tient pas meme a 0,85
+        // (police de test, un em par lettre) : le rail s'elargit au lieu de
+        // couper le mot.
         expect(
           tester.getSize(find.byKey(NavShell.railKey)).width,
           greaterThanOrEqualTo(AppGabarit.largeurRail + AppSpacing.lg),
@@ -909,9 +907,6 @@ void main() {
                   .getRect(
                     find.descendant(
                       of: _onglet(x.libelle),
-                      // NAV-REFONTE etape 3 : le Compte est au pied du
-                      // panneau, la photo de la personne a la place de
-                      // l'icone, son nom dessous.
                       matching: find.byType(x.compte ? AvatarCompte : Icon),
                     ),
                   )

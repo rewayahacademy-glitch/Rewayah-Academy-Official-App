@@ -1,8 +1,8 @@
-// ACCUEIL-INVITE (09/11/2026) : l'adaptateur Supabase de l'accueil des
-// personnes invitees. Deux RPC de la migration 20261122600000 :
-// `mon_invitation_accueil` (lecture, session sans profil) et
-// `accepter_invitation_nouveau_compte` et `refuser_invitation_sans_compte`
-// (la personne invitee dans un foyer repond ; son compte nait a l'acceptation).
+// L'adaptateur Supabase de l'accueil des personnes invitees. Deux RPC de la
+// migration 20261122600000 : `mon_invitation_accueil` (lecture, session sans
+// profil) et `accepter_invitation_nouveau_compte` et
+// `refuser_invitation_sans_compte` (la personne invitee dans un foyer repond ;
+// son compte nait a l'acceptation).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

@@ -1,8 +1,8 @@
-// Les avis en memoire : la demonstration et les tests (AVIS-PUBLICS). Meme
-// contrat que le serveur : un lien ferme, expire ou plein refuse le depot
-// (`LienAvisFerme`), un champ hors regle est nomme (`ChampAvisInvalide`), la
-// moderation suit les memes transitions (en_attente vers publie ou refuse,
-// publie vers retire), le motif est obligatoire pour refuser et retirer.
+// Les avis en memoire : la demonstration et les tests. Meme contrat que le
+// serveur : un lien ferme, expire ou plein refuse le depot (`LienAvisFerme`),
+// un champ hors regle est nomme (`ChampAvisInvalide`), la moderation suit les
+// memes transitions (en_attente vers publie ou refuse, publie vers retire), le
+// motif est obligatoire pour refuser et retirer.
 //
 // Jamais branche en production : `lib/main.dart` y met `AvisSupabase`.
 

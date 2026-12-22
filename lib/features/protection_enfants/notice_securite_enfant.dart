@@ -6,11 +6,10 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import 'ligne_responsable.dart';
 
-/// Ce que dit l'ecran quand la categorie « Securite d'un enfant » est choisie
-/// (PE, 18/10/2026), dans « Signaler un besoin » : le signalement est
-/// prioritaire, qui le lit, qui ne le voit pas, qui le recoit, et la phrase
-/// d'urgence. Remplace le champ du message pour la famille, qui n'existe pas
-/// pour cette categorie.
+/// Ce que dit l'ecran quand la categorie « Securite d'un enfant » est choisie,
+/// dans « Signaler un besoin » : le signalement est prioritaire, qui le lit,
+/// qui ne le voit pas, qui le recoit, et la phrase d'urgence. Remplace le champ
+/// du message pour la famille, qui n'existe pas pour cette categorie.
 class NoticeSecuriteEnfant extends StatelessWidget {
   /// Cree la notice.
   const NoticeSecuriteEnfant({super.key});

@@ -1,6 +1,6 @@
-// NOS-ENSEIGNANTS : l'entree de la page, une ligne du Compte (« Mon espace »),
-// seulement pour qui peut la lire (tuteur, eleve, direction). La meme ligne dans
-// le Compte du tuteur et dans le portail commun.
+// L'entree de la page, une ligne du Compte (« Mon espace »), seulement pour qui
+// peut la lire (tuteur, eleve, direction). La meme ligne dans le Compte du
+// tuteur et dans le portail commun.
 
 import 'dart:async';
 
@@ -38,11 +38,9 @@ LigneRubrique? ligneNosEnseignants(
       )
     : null;
 
-// NOS-ENSEIGNANTS-VISIBLE (directeur, 14/12/2026 : « la liste, elle est
-// cachée dans les paramètres […] il faut mettre un lien ou bien un bouton sur
-// un écran visible. Par exemple, sur les étapes de la demande ») : le lien
-// « Nos enseignants » posé dans les étapes de la demande (choix de l'heure,
-// places, demande envoyée, récapitulatif) et dans le suivi de la demande.
+// Le lien « Nos enseignants » posé dans les étapes de la demande (choix de
+// l'heure, places, demande envoyée, récapitulatif) et dans le suivi de la
+// demande.
 //
 // La page ne bouge pas : la ligne du Compte reste. Le lien l'ouvre par-dessus
 // l'écran courant (push, jamais go) : le retour dépile et retrouve l'étape

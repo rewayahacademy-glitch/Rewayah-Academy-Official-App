@@ -1,16 +1,16 @@
-/// R5, R9, R10 (`DECISION-CLASSES-SIMULTANEES-2026-10-10.md`) : la fusion de
-/// classes paralleles et le transfert d'un eleve, par la direction.
+/// R5, R9, R10 : la fusion de classes paralleles et le transfert d'un eleve,
+/// par la direction.
 ///
 /// - **Fusion (R9)** : une classe passee sous le minimum se fusionne avec une
-///   classe parallele de meme cle (meme horaire, meme categorie) qui a de la
-///   place pour tous ses eleves. La fusion est atomique : membres transferes,
-///   enseignant libere, historique conserve, chaque famille prevenue. Jamais
-///   de fusion automatique et silencieuse : la direction voit l'apercu des
-///   effets, puis confirme.
-/// - **Transfert (R10)** : le passage d'un eleve vers une classe parallele
-///   est une action de la direction. Elle est tracee, controlee par R5 (un
-///   eleve n'est jamais dans deux classes dont les seances se chevauchent) et
-///   la famille en est prevenue.
+/// classe parallele de meme cle (meme horaire, meme categorie) qui a de la
+/// place pour tous ses eleves. La fusion est atomique : membres transferes,
+/// enseignant libere, historique conserve, chaque famille prevenue. Jamais de
+/// fusion automatique et silencieuse : la direction voit l'apercu des effets,
+/// puis confirme.
+/// - **Transfert (R10)** : le passage d'un eleve vers une classe parallele est
+/// une action de la direction. Elle est tracee, controlee par R5 (un eleve
+/// n'est jamais dans deux classes dont les seances se chevauchent) et la
+/// famille en est prevenue.
 ///
 /// **Ce que le serveur porte, et que Flutter ne decide jamais** : quelles
 /// classes sont des cibles possibles, l'apercu des effets, l'atomicite, le
@@ -23,8 +23,7 @@
 ///
 /// Sans port ([portFusionClassesProvider] vaut `null`), l'ecran n'en rend
 /// aucune action : les capacites (`peutFusionner`, `peutTransferer` d'une
-/// `ClasseListee`) restent fausses, aucun bouton ne promet ce que rien ne
-/// fait.
+/// `ClasseListee`) restent fausses, aucun bouton ne promet ce que rien ne fait.
 library;
 
 import 'package:flutter/foundation.dart';

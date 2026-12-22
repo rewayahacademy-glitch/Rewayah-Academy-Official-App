@@ -1,7 +1,6 @@
-// Fiche 1 (26/10/2026, docs/current/maquettes/salle/
-// FICHE-1-TELEPHONE-2026-10-26.md) : la salle de l'enseignant au telephone et
-// sur l'iPad en portrait, a 390 x 844 et 834 x 1194, texte x1 et x2,
-// francais et arabe. Un test par ligne de la fiche, nomme « ligne N ».
+// Fiche 1 : la salle de l'enseignant au telephone et sur l'iPad en portrait, a
+// 390 x 844 et 834 x 1194, texte x1 et x2, francais et arabe. Un test par ligne
+// de la fiche, nomme « ligne N ».
 //
 // Captures (fiche, « Captures a produire ») seulement avec CAPTURE_DIR.
 
@@ -82,9 +81,9 @@ ParticipantSalle _personne(
   qualite: QualiteLien.bonne,
 );
 
-// S04 : un eleve que la vue dit « present » mais que le direct ne voit pas est
-// « connexion perdue ». Quand la salle est montee sans eleve ([entre] faux),
-// la vue serveur dit donc qu'il n'est jamais entre.
+// Un eleve que la vue dit « present » mais que le direct ne voit pas est «
+// connexion perdue ». Quand la salle est montee sans eleve ([entre] faux), la
+// vue serveur dit donc qu'il n'est jamais entre.
 PresenceParticipant _ligne(
   String id,
   String prenom,
@@ -149,7 +148,6 @@ List<Override> _surcharges(
     FauxAnnonceObservation(lignes: const <AnnonceObservation>[]),
   ),
   ...surchargesMadina15(page: 42),
-  // Pilote C4 : Amina, enseignante, porte le titre feminin.
   profilEnseignantParIdProvider.overrideWith(
     (Ref _, String id) async => id == 't1'
         ? const ProfilEnseignant(
@@ -205,8 +203,8 @@ Future<FauxMoteurSalle> _monter(
       _personne('e2', 'student', false),
     ],
   ]);
-  // Defaut R-1 (11/11/2026) : les barres de reseau viennent de la qualite
-  // mesuree ; le faux moteur la publie comme le fait le serveur de visio.
+  // Defaut R-1 : les barres de reseau viennent de la qualite mesuree ; le faux
+  // moteur la publie comme le fait le serveur de visio.
   moteur.publierQualite(QualiteLien.bonne);
   await tester.pumpAndSettle();
   if (!presenter) return moteur;
@@ -252,12 +250,12 @@ double _basRangee(WidgetTester tester) {
 
 /// Les commandes se masquent au delai : un toucher les ramene.
 ///
-/// DYNAMIQUE-CHRONO-1 : le toucher se fait juste sous la rangee reservee de
-/// la Dynamique chrono (en haut de la page), plus dans le coin de l'ecran,
-/// qui est maintenant la rangee elle-meme.
+/// Le toucher se fait juste sous la rangee reservee de la Dynamique chrono (en
+/// haut de la page), plus dans le coin de l'ecran, qui est maintenant la rangee
+/// elle-meme.
 Future<void> _toucher(WidgetTester tester) async {
-  // SALLE-1B : un toucher sur la page EFFACE des commandes visibles ; on ne
-  // touche donc que pour les ramener quand elles sont cachees.
+  // Un toucher sur la page EFFACE des commandes visibles ; on ne touche donc
+  // que pour les ramener quand elles sont cachees.
   final Finder zone = find.byKey(CommandesMasquables.commandesKey);
   bool visibles = false;
   if (zone.evaluate().isNotEmpty) {
@@ -348,8 +346,8 @@ void _verifierLigne14(WidgetTester tester, String etat) {
 /// Le bord de debut de l'ecran est-il a gauche ?
 bool _ltr() => LocaleSettings.currentLocale != AppLocale.ar;
 
-/// Change d'onglet, que le selecteur du core soit en rangee segmentee ou,
-/// faute de place (360 en texte x2), en menu deroulant (ONGLETS-1).
+/// Change d'onglet, que le selecteur du core soit en rangee segmentee ou, faute
+/// de place (360 en texte x2), en menu deroulant.
 Future<void> _onglet(WidgetTester tester, String libelle) async {
   final Finder menu = find.byType(MenuFiltre<OngletTiroir>);
   if (menu.evaluate().isNotEmpty) {
@@ -374,9 +372,9 @@ Finder _piluleDuBas(WidgetTester tester, Finder dedans) {
   });
 }
 
-/// GRILLE-COMMANDES : le titre du tiroir ouvert par « Plus » : au telephone,
-/// la Bibliotheque (son seul contenu) ; sur tablette, la Bibliotheque et les
-/// outils. Le mot « Commandes » n'existe plus.
+/// Le titre du tiroir ouvert par « Plus » : au telephone, la Bibliotheque (son
+/// seul contenu) ; sur tablette, la Bibliotheque et les outils. Le mot «
+/// Commandes » n'existe plus.
 String _titreTiroir(Size taille) => taille.width < 600
     ? t.salle.seance.commandes.bibliotheque
     : t.salle.seance.commandes.titreTiroir;
@@ -453,14 +451,11 @@ void main() {
             expect(find.byType(SalleOrdinateur), findsNothing);
             await _attendreLeRepos(tester);
             final Finder capsule = find.byKey(CapsuleVideoTelephone.cle);
-            // Pilote C10 : la capsule suit le toucher, absente au repos.
-            // GRILLE-COMMANDES (11/11/2026) : plus de « Commandes » au repos,
-            // la barre entiere suit le toucher.
+            // Plus de « Commandes » au repos, la barre entiere suit le toucher.
             expect(capsule.hitTestable(), findsNothing);
             expect(_dock.hitTestable(), findsNothing);
             // Rien d'autre que la Dynamique chrono et sa ligne d'etat, dans
-            // leur rangee reservee (DYNAMIQUE-CHRONO-1) : ni Eleves, ni croix,
-            // ni texte.
+            // leur rangee reservee : ni Eleves, ni croix, ni texte.
             expect(_horsDe(tester, <Finder>[_rangee]), isEmpty);
             expect(find.byType(DynamiqueChrono), findsOneWidget);
             expect(
@@ -471,19 +466,16 @@ void main() {
               find.byKey(const ValueKey<String>('salle-ranger-support')),
               findsNothing,
             );
-            // DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026 : « le chrono cache
-            // le document ») : la seule bande reservee est la rangee de la
-            // Dynamique chrono ; la page commence dessous et va jusqu'en bas
-            // (avant ce lot : page de toute la hauteur, l'ile posee dessus).
+            // La seule bande reservee est la rangee de la Dynamique chrono ; la
+            // page commence dessous et va jusqu'en bas (avant ce lot : page de
+            // toute la hauteur, l'ile posee dessus).
             final Rect p = tester.getRect(
               find.byKey(TelephonePleinEcran.clePage),
             );
-            // SALLE-1B (T02, T03) : la page se pose ENTRE la capsule (sous la
-            // rangee du chrono) et la barre d'appel ; elle ne va plus
-            // jusqu'en bas, la barre ne couvre aucune ligne de versets.
-            // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : la page va
-            // jusqu'en bas ; seule la ligne de la mention garde sa place
-            // au-dessus d'elle.
+            // La page se pose ENTRE la capsule (sous la rangee du chrono) et la
+            // barre d'appel ; elle ne va plus jusqu'en bas, la barre ne couvre
+            // aucune ligne de versets. La page va jusqu'en bas ; seule la ligne
+            // de la mention garde sa place au-dessus d'elle.
             expect(p.top, greaterThanOrEqualTo(_basRangee(tester) - 1));
             expect(p.bottom, lessThanOrEqualTo(taille.height));
             verifierSansChevauchement(tester, <Finder>[
@@ -498,8 +490,6 @@ void main() {
             await _monter(tester, taille: taille, texte: texte);
             await _attendreLeRepos(tester);
             final Finder capsule = find.byKey(CapsuleVideoTelephone.cle);
-            // Pilote C10 : au repos rien, au toucher la capsule en haut au
-            // centre.
             expect(capsule.hitTestable(), findsNothing);
             await _toucher(tester);
             expect(capsule.hitTestable(), findsOneWidget);
@@ -515,7 +505,7 @@ void main() {
             );
             final Finder oeil = dans(find.byKey(CapsuleVideoTelephone.cleVoir));
             expect(vignette, findsOneWidget);
-            // RUBAN-TELEPHONE : LE cadre de la salle, ses signes dedans.
+            // LE cadre de la salle, ses signes dedans.
             expect(
               find.descendant(of: vignette, matching: find.byType(CadreVisage)),
               findsOneWidget,
@@ -548,7 +538,7 @@ void main() {
                         )
                         .decoration
                     as BoxDecoration;
-            // C1 : la couche sombre, la meme dans les deux themes.
+            // La couche sombre, la meme dans les deux themes.
             expect(fond.color, AppPalette.of(ctx).coucheSalle.background);
             expect(fond.color, AppPalette.claire().surfaceInverse.background);
             // Rien d'autre en haut de l'ecran.
@@ -557,9 +547,9 @@ void main() {
             expect(
               _horsDe(tester, <Finder>[
                 capsule,
-                // DYNAMIQUE-CHRONO-1 : la rangee de la barre, au-dessus.
+                // La rangee de la barre, au-dessus.
                 _rangee,
-                // SALLE-1B : le zoom de la tablette, dans la bande du haut.
+                // Le zoom de la tablette, dans la bande du haut.
                 find.byType(PiluleZoomSalle),
               ]).where((h) => h.cadre.top <= c.bottom),
               isEmpty,
@@ -580,7 +570,6 @@ void main() {
             expect(dock.hitTestable(), findsNothing);
             await _toucher(tester);
             expect(dock.hitTestable(), findsOneWidget);
-            // Pilote C10 : et la capsule apparait en haut.
             expect(
               find.byKey(CapsuleVideoTelephone.cle).hitTestable(),
               findsOneWidget,
@@ -589,8 +578,7 @@ void main() {
               TelephonePleinEcran.cleCommandesToucher,
             );
             expect(commandes.hitTestable(), findsOneWidget);
-            // GRILLE-COMMANDES : « Plus » est une case de la barre, jamais
-            // un bouton pose a cote.
+            // « Plus » est une case de la barre, jamais un bouton pose a cote.
             final Rect k = tester.getRect(commandes);
             final Rect d = tester.getRect(dock);
             expect(d.contains(k.topLeft) && d.contains(k.bottomRight), isTrue);
@@ -643,9 +631,8 @@ void main() {
               find.byKey(const ValueKey<String>('revenir-page')),
               findsNothing,
             );
-            // DYNAMIQUE-CHRONO-1 : la Dynamique chrono reste, dans sa rangee,
-            // sur la scene aussi (avant ce lot, la scene n'avait pas de
-            // chrono au telephone).
+            // La Dynamique chrono reste, dans sa rangee, sur la scene aussi
+            // (avant ce lot, la scene n'avait pas de chrono au telephone).
             expect(find.byType(DynamiqueChrono), findsOneWidget);
             expect(
               tester.getRect(capsule).top,
@@ -658,9 +645,8 @@ void main() {
             // Au repos : la barre, la capsule et « Commandes », rien d'autre
             // hors de la scene.
             await _attendreLeRepos(tester);
-            // SALLE-FIN-ET-ENTREE (directeur, 15/12/2026) : « l'ile [...]
-            // disparait au toucher ou bien apres les 3 secs », sur la scene
-            // aussi (remplace Pilote C10 « la capsule reste »).
+            // « l'ile [...] disparait au toucher ou bien apres les 3 secs »,
+            // sur la scene aussi.
             expect(capsule.hitTestable(), findsNothing);
             expect(_horsDe(tester, <Finder>[capsule, scene, _rangee]), isEmpty);
             // Au toucher : la pilule et « Commandes » au-dessus.
@@ -694,7 +680,7 @@ void main() {
             expect(capsule, findsOneWidget);
             expect(find.byKey(CapsuleVideoTelephone.cleVoir), findsNothing);
             expect(find.byKey(CapsuleVideoTelephone.cleRevenir), findsNothing);
-            // DYNAMIQUE-CHRONO-1 : la barre a sa rangee, sur la scene aussi.
+            // La barre a sa rangee, sur la scene aussi.
             expect(find.byType(DynamiqueChrono), findsOneWidget);
             // « Ouvrir le Coran », seul bouton plein, au centre de la scene.
             final Finder ouvrir = find.byKey(
@@ -711,9 +697,8 @@ void main() {
               findsNothing,
             );
             await _attendreLeRepos(tester);
-            // SALLE-FIN-ET-ENTREE (directeur, 15/12/2026) : « l'ile [...]
-            // disparait au toucher ou bien apres les 3 secs », sur la scene
-            // aussi (remplace Pilote C10 « la capsule reste »).
+            // « l'ile [...] disparait au toucher ou bien apres les 3 secs »,
+            // sur la scene aussi.
             expect(capsule.hitTestable(), findsNothing);
             expect(
               _horsDe(tester, <Finder>[capsule, scene, ouvrir, _rangee]),
@@ -743,8 +728,8 @@ void main() {
             await _attendreLeRepos(tester);
             await _ouvrirTiroir(tester);
             expect(find.byKey(TiroirCommandesTelephone.cle), findsOneWidget);
-            // TELEPHONE-REDUIT : sous 600, le tableau ne s'ouvre plus au
-            // telephone (rien a y ecrire au doigt).
+            // Sous 600, le tableau ne s'ouvre plus au telephone (rien a y
+            // ecrire au doigt).
             expect(
               find
                   .byKey(const ValueKey<String>('bouton-tableau'))
@@ -766,8 +751,8 @@ void main() {
             moteur.publierQualite(QualiteLien.mediocre);
             await tester.pumpAndSettle();
             await _attendreLeRepos(tester);
-            // SALLE-UN-SEUL-CORPS : le reseau se dit dans la ligne du haut,
-            // toujours visible, plus dans un bandeau pose sur la page.
+            // Le reseau se dit dans la ligne du haut, toujours visible, plus
+            // dans un bandeau pose sur la page.
             final Finder bandeau = find.descendant(
               of: find.byKey(cleLigneMentionSalle),
               matching: find.byKey(LigneEtatSalle.cleMot),
@@ -775,12 +760,12 @@ void main() {
             expect(bandeau, findsOneWidget);
             final Finder capsule = find.byKey(CapsuleVideoTelephone.cle);
             expect(capsule.hitTestable(), findsNothing);
-            // DYNAMIQUE-CHRONO-1 : la seule bande reservee est la rangee de
-            // la barre ; la page commence dessous et va jusqu'en bas.
+            // La seule bande reservee est la rangee de la barre ; la page
+            // commence dessous et va jusqu'en bas.
             final Rect p = tester.getRect(
               find.byKey(TelephonePleinEcran.clePage),
             );
-            // SALLE-1B : la page s'arrete sous la capsule et sous le bandeau.
+            // La page s'arrete sous la capsule et sous le bandeau.
             expect(p.top, greaterThanOrEqualTo(_basRangee(tester) - 1));
             expect(p.bottom, lessThanOrEqualTo(taille.height));
             // Au toucher, la capsule se place sous la ligne.
@@ -809,8 +794,8 @@ void main() {
           ) async {
             await _monter(tester, taille: taille, texte: texte);
             await _toucher(tester);
-            // DYNAMIQUE-CHRONO-1 : la barre reste dans sa rangee au toucher,
-            // la capsule se pose dessous.
+            // La barre reste dans sa rangee au toucher, la capsule se pose
+            // dessous.
             expect(find.byType(DynamiqueChrono), findsOneWidget);
             await tester.tap(find.byKey(CapsuleVideoTelephone.cleDeplier));
             await tester.pumpAndSettle();
@@ -823,12 +808,11 @@ void main() {
               findsOneWidget,
             );
             expect(dans(find.textContaining('Amina')), findsOneWidget);
-            // C4 : le role suit le genre.
             expect(
               dans(find.text(t.salle.seance.contexte.enseignante)),
               findsOneWidget,
             );
-            // SALLE-1E (7) : plus de point vert ; le point ne reste que rouge.
+            // Plus de point vert ; le point ne reste que rouge.
             expect(
               dans(find.byKey(PointEtatTelephone.cle)),
               // La vue de demonstration n'enregistre pas : aucun point.
@@ -844,9 +828,8 @@ void main() {
               dans(find.byKey(ProfilTelephone.cleReduire)),
               findsOneWidget,
             );
-            // SALLE-UN-SEUL-CORPS (SAL-06) : le profil deplie prend la place
-            // de l'ile, jamais les deux ensemble ; la ligne d'etat n'y est
-            // pas redite.
+            // Le profil deplie prend la place de l'ile, jamais les deux
+            // ensemble ; la ligne d'etat n'y est pas redite.
             expect(find.byType(DynamiqueChrono), findsNothing);
             expect(dans(find.byType(DynamiqueChrono)), findsNothing);
             expect(
@@ -876,9 +859,9 @@ void main() {
 
           testWidgets('$nom : ligne 4, la pilule : Micro, Camera, Eleves, '
               'Quitter', (WidgetTester tester) async {
-            // GRILLE-COMMANDES (directeur, 11/11/2026) : la pilule a disques
-            // devient UNE barre aux cases egales (Micro, Camera, Eleves,
-            // Pointeur, Plus, Quitter), la tuile commune de l'ordinateur.
+            // La pilule a disques devient UNE barre aux cases egales (Micro,
+            // Camera, Eleves, Pointeur, Plus, Quitter), la tuile commune de
+            // l'ordinateur.
             final FauxMoteurSalle moteur = await _monter(
               tester,
               taille: taille,
@@ -969,8 +952,8 @@ void main() {
             expect(tester.getRect(tiroir).bottom, lessThanOrEqualTo(p.top));
             expect(p.bottom, lessThanOrEqualTo(taille.height));
             expect(p.top, greaterThanOrEqualTo(0));
-            // GRILLE-COMMANDES : « Plus » reste a sa place dans la barre,
-            // tiroir ouvert (il le referme).
+            // « Plus » reste a sa place dans la barre, tiroir ouvert (il le
+            // referme).
             expect(
               find.byKey(TelephonePleinEcran.cleCommandesToucher).hitTestable(),
               findsOneWidget,
@@ -989,8 +972,8 @@ void main() {
           ]) {
             testWidgets('$nom, ${theme.name} : ligne 7, le tiroir : une surface, '
                 'Support | Outils', (WidgetTester tester) async {
-              // TELEPHONE-REDUIT : sous 600, le tiroir n'a plus d'onglets ni
-              // d'ecriture (telephone_reduit_test.dart) ; la tablette garde tout.
+              // Sous 600, le tiroir n'a plus d'onglets ni d'ecriture
+              // (telephone_reduit_test.dart) ; la tablette garde tout.
               if (taille.width < 600) return;
               await _monter(tester, taille: taille, texte: texte, theme: theme);
               await _ouvrirTiroir(tester);
@@ -1029,9 +1012,9 @@ void main() {
               final double xt = tester.getCenter(titre).dx;
               final double xr = tester.getCenter(reduire).dx;
               expect(_ltr() ? xt < xr : xt > xr, isTrue);
-              // Deux segments, pas d'onglet Seance. Texte x2 (cas limite,
-              // ONGLETS-1) : si les deux mots ne tiennent pas, le selecteur du
-              // core passe en menu, qui liste les deux.
+              // Deux segments, pas d'onglet Seance. Texte x2 : si les deux mots
+              // ne tiennent pas, le selecteur du core passe en menu, qui liste
+              // les deux.
               final Finder onglets = find.byKey(
                 TiroirCommandesTelephone.cleOnglets,
               );
@@ -1110,7 +1093,7 @@ void main() {
             await tester.pumpAndSettle();
             await _ouvrirTiroir(tester);
             _aucuneCommandeEnDouble(tester, 'tiroir Support');
-            // TELEPHONE-REDUIT : sous 600, plus d'onglet Outils.
+            // Sous 600, plus d'onglet Outils.
             if (taille.width >= 600) {
               await _onglet(tester, t.salle.seance.commandes.ongletOutils);
               _aucuneCommandeEnDouble(tester, 'tiroir Outils');
@@ -1135,7 +1118,7 @@ void main() {
             await tester.pumpAndSettle();
             await _ouvrirTiroir(tester);
             _verifierLigne14(tester, 'tiroir Support');
-            // TELEPHONE-REDUIT : sous 600, plus d'onglet Outils.
+            // Sous 600, plus d'onglet Outils.
             if (taille.width >= 600) {
               await _onglet(tester, t.salle.seance.commandes.ongletOutils);
               await tester.tap(
@@ -1169,14 +1152,11 @@ void main() {
             if (texte == 1) {
               expect(ltr ? micro < eleves : micro > eleves, isTrue);
             }
-            // GRILLE-COMMANDES : « Plus » est dans la barre, apres Eleves
-            // dans le sens de lecture.
+            // « Plus » est dans la barre, apres Eleves dans le sens de lecture.
             final double plus = tester
                 .getCenter(find.byKey(TelephonePleinEcran.cleCommandesToucher))
                 .dx;
             expect(ltr ? eleves < plus : eleves > plus, isTrue);
-            // Directeur, 11/11/2026 : plus de bouton de zoom au telephone
-            // (le pincement et le double toucher restent).
             if (taille.shortestSide < 600) {
               expect(
                 find.byKey(const ValueKey<String>('salle-zoom')),
@@ -1259,8 +1239,8 @@ void main() {
 
           testWidgets('$nom : ligne 8, Outils : Stylo, Surligner, Gomme, '
               'Annuler, les couleurs', (WidgetTester tester) async {
-            // TELEPHONE-REDUIT : sous 600, le tiroir n'a plus d'onglets ni
-            // d'ecriture (telephone_reduit_test.dart) ; la tablette garde tout.
+            // Sous 600, le tiroir n'a plus d'onglets ni d'ecriture
+            // (telephone_reduit_test.dart) ; la tablette garde tout.
             if (taille.width < 600) return;
             await _monter(tester, taille: taille, texte: texte);
             await _ouvrirTiroir(tester);
@@ -1306,8 +1286,7 @@ void main() {
             final Finder surligner = cle('barre-outils-surligneur');
             final Finder gomme = cle('barre-outils-gomme');
             final Finder annuler = cle('barre-outils-annuler');
-            // Annuler toujours visible, meme sans rien a annuler (pilote,
-            // 26/10).
+            // Annuler toujours visible, meme sans rien a annuler.
             for (final Finder f in <Finder>[stylo, surligner, gomme, annuler]) {
               expect(f.hitTestable(), findsOneWidget);
             }
@@ -1322,8 +1301,7 @@ void main() {
                 findsOneWidget,
               );
             }
-            // Ni Ecrire, ni Retablir, ni epaisseurs au telephone (le
-            // Pointeur est dans la barre, GRILLE-COMMANDES).
+            // Ni Ecrire, ni Retablir, ni epaisseurs au telephone.
             for (final String k in <String>[
               'salle-outil-ecrire',
               'barre-outils-retablir',
@@ -1408,8 +1386,8 @@ void main() {
 
           testWidgets('$nom : ligne 9, Support : Tableau, Bibliotheque, '
               '« Ranger le support »', (WidgetTester tester) async {
-            // TELEPHONE-REDUIT : sous 600, le tiroir n'a plus d'onglets ni
-            // d'ecriture (telephone_reduit_test.dart) ; la tablette garde tout.
+            // Sous 600, le tiroir n'a plus d'onglets ni d'ecriture
+            // (telephone_reduit_test.dart) ; la tablette garde tout.
             if (taille.width < 600) return;
             await _monter(tester, taille: taille, texte: texte);
             await _ouvrirTiroir(tester);
@@ -1494,8 +1472,7 @@ void main() {
             expect(find.byType(PanneauEleves), findsOneWidget);
             expect(_piluleDuBas(tester, feuille).hitTestable(), findsOneWidget);
             // La carte d'un eleve se deplie sur place (comme sur ordinateur) ;
-            // la presence de la seance est en tete de la feuille (pilote,
-            // 27/10).
+            // la presence de la seance est en tete de la feuille.
             expect(find.text('Yasmine'), findsWidgets);
             final Finder cartes = find.byWidgetPredicate(
               (Widget w) =>
@@ -1588,10 +1565,8 @@ void main() {
               await tester.tapAt(Offset(taille.width / 2, (haut + bas) / 2));
               await tester.pumpAndSettle();
               expect(ouvert, findsNothing);
-              // TELEPHONE-REDUIT : sous 600, plus d'ecriture au telephone.
+              // Sous 600, plus d'ecriture au telephone.
               if (!elevesOuverts && taille.width >= 600) {
-                // Pilote (26/10) : un outil retenu, le toucher de la page
-                // dessine et le tiroir reste ouvert ; « Reduire » le ferme.
                 await _toucher(tester);
                 await ouvrir();
                 await _onglet(tester, t.salle.seance.commandes.ongletOutils);
@@ -1652,9 +1627,8 @@ void main() {
               find.byKey(const ValueKey<String>('salle-zoom-plus')),
               findsOneWidget,
             );
-            // SALLE-1B (faute 8 de la tablette) : le zoom est en haut, au bord
-            // de fin, a hauteur de la capsule. SALLE-UN-SEUL-CORPS : il flotte
-            // sur la page avec elle et s'efface avec elle.
+            // Le zoom est en haut, au bord de fin, a hauteur de la capsule. Il
+            // flotte sur la page avec elle et s'efface avec elle.
             expect(
               _ltr() ? taille.width - z.right : z.left,
               moreOrLessEquals(16, epsilon: 1),
@@ -1680,7 +1654,7 @@ void main() {
   }
 
   // Ligne 14 : a 320 en texte x2, les noms se reduisent a l'icone ; les six
-  // cases de la barre restent (GRILLE-COMMANDES), chacune a 48 au moins.
+  // cases de la barre restent, chacune a 48 au moins.
   for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
     group('${langue.languageCode} 320', () {
       setUp(() => LocaleSettings.setLocale(langue));
@@ -1741,9 +1715,9 @@ void main() {
     });
   }
 
-  // N3 (03/11/2026, constat du rejeu a 390) : sans eleve dans la salle et
-  // sans page presentee, « Ouvrir le Coran » se pose SOUS la phrase
-  // d'attente, jamais dessus (aucun element ne recouvre un contenu a lire).
+  // Sans eleve dans la salle et sans page presentee, « Ouvrir le Coran » se
+  // pose SOUS la phrase d'attente, jamais dessus (aucun element ne recouvre un
+  // contenu a lire).
   for (final Size taille in <Size>[const Size(320, 568), _telephone]) {
     for (final double texte in <double>[1, 2]) {
       testWidgets('N3 : « Ouvrir le Coran » sous la phrase d\'attente, '

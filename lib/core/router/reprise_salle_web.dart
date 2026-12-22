@@ -1,7 +1,7 @@
 import 'dart:js_interop';
 
-/// `window.sessionStorage` : propre a l'onglet, efface a sa fermeture,
-/// jamais partage avec un autre onglet (ADR-005 tenu).
+/// `window.sessionStorage` : propre a l'onglet, efface a sa fermeture, jamais
+/// partage avec un autre onglet.
 @JS('sessionStorage')
 external _Stockage? get _stockage;
 

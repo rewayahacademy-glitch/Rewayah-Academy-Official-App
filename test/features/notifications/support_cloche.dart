@@ -1,5 +1,5 @@
-// CLOCHE-C : le montage de la cloche sur le vrai routeur (coquille du tuteur),
-// ses faux ports et des donnees de demonstration (aucun nom de personne).
+// Le montage de la cloche sur le vrai routeur (coquille du tuteur), ses faux
+// ports et des donnees de demonstration (aucun nom de personne).
 
 import 'dart:async';
 
@@ -87,8 +87,7 @@ class FauxNotifsCloche
   }
 }
 
-/// La fausse source des annonces, qui sait fermer (le contrat du lot
-/// ANNONCES-SERVEUR).
+/// La fausse source des annonces, qui sait fermer.
 class FausseSourceAnnonces implements SourceAnnoncesCloche {
   /// Cree la source.
   FausseSourceAnnonces(
@@ -290,7 +289,7 @@ Future<GoRouter> monterCloche(
                         .copyWith(textScaler: TextScaler.linear(echelle)),
                     child: app!,
                   );
-                  // LOT 4 : la couche des avis de l'application.
+                  // La couche des avis de l'application.
                   return avis ? coucheAvisDeTest(contexte, corps) : corps;
                 },
                 routerConfig: routeur,

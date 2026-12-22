@@ -1,6 +1,6 @@
-// ADM-15 : Configuration > Regles, avec la ligne « Classes au plus par
-// enseignant » (decision du directeur du 22/10/2026). Les etats de la page :
-// chargement, contenu, erreur ; la ligne propre a un serveur a jour ; l'ecriture.
+// Configuration > Regles, avec la ligne « Classes au plus par enseignant ». Les
+// etats de la page : chargement, contenu, erreur ; la ligne propre a un serveur
+// a jour ; l'ecriture.
 
 import 'dart:async';
 
@@ -323,7 +323,7 @@ void main() {
     });
   });
 
-  // A3-bis (02/11/2026) : l'alerte a la direction et la seance creee tard.
+  // L'alerte a la direction et la seance creee tard.
   group('A3-bis : alerte de la direction et seance creee tard', () {
     const Map<String, Object?> a3bis = <String, Object?>{
       ..._a3,
@@ -396,7 +396,7 @@ void main() {
     });
   });
 
-  // SNT (03/11/2026) : la seance non tenue, reportee.
+  // SNT : la seance non tenue, reportee.
   group('SNT : seance non tenue', () {
     const Map<String, Object?> snt = <String, Object?>{
       ..._a3,
@@ -626,9 +626,9 @@ void main() {
       expect(config.ecritures, isEmpty);
     });
 
-    // H1-SUITE (pilote, 18/12/2026) : le plafond d'un montant fixe pour une
-    // seance est un reglage de la direction (`paie.seance_montant_max_mineur`),
-    // jamais une constante ; il se lit et s'ecrit dans la devise de reference.
+    // Le plafond d'un montant fixe pour une seance est un reglage de la
+    // direction (`paie.seance_montant_max_mineur`), jamais une constante ; il
+    // se lit et s'ecrit dans la devise de reference.
     Map<String, Object?> avecPlafond() => <String, Object?>{
       ...avecPaie(),
       clePaieSeanceMontantMax: 10000,
@@ -705,9 +705,7 @@ void main() {
       expect(config.ecritures, isEmpty);
     });
 
-    // H13 (directeur, 18/12/2026 : « Quand est-ce que le prof merite un
-    // tarif de cours ? [...] Il faut que ce reglage soit fonctionnel ») : les
-    // quatre reglages que la paie lit quand elle compte une seance.
+    // Les quatre reglages que la paie lit quand elle compte une seance.
     Map<String, Object?> avecDurees() => <String, Object?>{
       ...avecPaie(),
       clePaieDureeAdultes: 70,
@@ -783,8 +781,6 @@ void main() {
       expect(config.ecritures, <(String, Object)>[(clePaieDureeEnfants, 60)]);
     });
 
-    // H13, PR 2 (directeur, 18/12/2026 : « eviter tout litige ») : le delai
-    // pour contester la paie d'une seance, en jours apres la fin de son mois.
     testWidgets('H13 : le delai pour contester, dans la section de la paie, '
         's ecrit sous sa cle ; un refus se dit avec ses bornes', (
       WidgetTester tester,
@@ -899,8 +895,8 @@ void main() {
     });
   });
 
-  // PAUSE-SERVEUR (directeur, 12/11/2026) : la pause est un reglage ; le
-  // rappel apres un Non est reglable par la direction, 5 min par defaut.
+  // La pause est un reglage ; le rappel apres un Non est reglable par la
+  // direction, 5 min par defaut.
   group('PAUSE-SERVEUR : pause pendant la seance', () {
     const Map<String, Object?> pause = <String, Object?>{
       'seance.pause_minutes_adulte': 10,
@@ -999,8 +995,8 @@ void main() {
     });
   });
 
-  // REGLAGES-CLASSES (directeur, 13/12/2026) : le minimum pour ouvrir une
-  // classe et ses trois maximums, quatre reglages qui existaient deja.
+  // Le minimum pour ouvrir une classe et ses trois maximums, quatre reglages
+  // qui existaient deja.
   group('REGLAGES-CLASSES : minimum et maximums d une classe', () {
     const Map<String, Object?> classes = <String, Object?>{
       'groupe.minimum_lancement': 4,
@@ -1323,8 +1319,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // Preuve R3 : la ligne du reglage et sa feuille, vraies polices
-    // (CAPTURE_DIR=docs/current/captures/E2E/h22-un-mois).
+    // Preuve R3 : la ligne du reglage et sa feuille, vraies polices.
     group('captures R3', skip: sautSansCapture, () {
       setUpAll(chargerPolicesDuDepot);
 

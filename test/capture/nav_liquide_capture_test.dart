@@ -1,9 +1,9 @@
-// Captures de l'effet liquide (decisions du directeur du 10/11/2026) : la
-// goutte en vol, d'un onglet a l'autre (etiree) et de la pilule au cercle
-// Compte (le pont), clair et sombre, francais et arabe, 390. Au repos, rien
-// ne change (captures de nav-barre-flottante).
+// Captures de l'effet liquide : la goutte en vol, d'un onglet a l'autre
+// (etiree) et de la pilule au cercle Compte (le pont), clair et sombre,
+// francais et arabe, 390. Au repos, rien ne change (captures de
+// nav-barre-flottante).
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

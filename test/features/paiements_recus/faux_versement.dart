@@ -1,7 +1,6 @@
-// Faux ports en memoire pour la paie Wise (lot FINANCE-ENSEIGNANT) : memes
-// regles visibles que le serveur (champs requis, masquage des numeros sauf
-// les 4 derniers caracteres, retrait sans effacement), sans aucun calcul de
-// montant.
+// Faux ports en memoire pour la paie Wise : memes regles visibles que le
+// serveur (champs requis, masquage des numeros sauf les 4 derniers caracteres,
+// retrait sans effacement), sans aucun calcul de montant.
 
 import 'package:rewayah_academy/core/capacites/port_coordonnees_versement.dart';
 import 'package:rewayah_academy/core/capacites/port_versements_paie.dart';

@@ -1,11 +1,9 @@
-// ACTIONS-COPIE-GARDE : `ActionsSeance.avecPanneaux` (et `avecAgrandir`, qui
-// la reprend ; plan de composition du 26/10/2026) recopie chaque rappel du
-// constructeur. Un champ ajoute au constructeur et oublie dans la copie
-// disparaitrait en silence de la salle (defaut vu avec `onPause`). Ce test lit
-// le source du fichier (analyse de texte, sans reflexion) et compare :
-// les parametres `this.xxx` du constructeur, les champs `final ... xxx;` et
-// les arguments nommes de la copie. Il tombe si l'un des trois ensembles
-// differe des autres.
+// `ActionsSeance.avecPanneaux` recopie chaque rappel du constructeur. Un champ
+// ajoute au constructeur et oublie dans la copie disparaitrait en silence de la
+// salle (defaut vu avec `onPause`). Ce test lit le source du fichier (analyse
+// de texte, sans reflexion) et compare : les parametres `this.xxx` du
+// constructeur, les champs `final ... xxx;` et les arguments nommes de la
+// copie. Il tombe si l'un des trois ensembles differe des autres.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';

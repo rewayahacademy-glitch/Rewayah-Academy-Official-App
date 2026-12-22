@@ -1,6 +1,6 @@
-// Demonstration de « Recevoir mes paiements » (lot FINANCE-ENSEIGNANT,
-// 06/11/2026) : des coordonnees fictives, deja validees, et un versement
-// recu, pour la coquille du Comptable en demonstration. Aucune vraie banque.
+// Demonstration de « Recevoir mes paiements » : des coordonnees fictives, deja
+// validees, et un versement recu, pour la coquille du Comptable en
+// demonstration. Aucune vraie banque.
 
 import '../../../core/capacites/capacite_indisponible.dart';
 import '../../../core/capacites/port_coordonnees_versement.dart';

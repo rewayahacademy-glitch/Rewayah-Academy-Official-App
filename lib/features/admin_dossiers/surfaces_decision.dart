@@ -113,9 +113,9 @@ String? _message(
   _ => null,
 };
 
-/// K-59 (SALLE2-ENTRETIEN, 14/11/2026) : la phrase d'un echec certain, tiree
-/// du message du serveur. Ce qui manque, pourquoi, quoi faire ; jamais un
-/// echec muet. Un message inconnu est cite tel quel.
+/// K-59 : la phrase d'un echec certain, tiree du message du serveur. Ce qui
+/// manque, pourquoi, quoi faire ; jamais un echec muet. Un message inconnu est
+/// cite tel quel.
 String raisonEchecDecision(String messageServeur, {required bool refus}) {
   final v = t.dossiers.validation;
   if (messageServeur.contains('compte_candidat_actif_avant_salle_3')) {
@@ -256,7 +256,7 @@ class _CorpsState extends ConsumerState<_Corps> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          // HL-A-5 : meme anatomie que 02D, une ligne de contexte douce.
+          // Meme anatomie que 02D, une ligne de contexte douce.
           Text(
             t.dossiers.refus.nomType(nom: nom, type: typeDossier()),
             style: palette.inkMuted.applyTo(
@@ -312,15 +312,15 @@ class _CorpsState extends ConsumerState<_Corps> {
               // 02D s'ouvre sur la zone du motif : la premiere puce, ou le
               // champ si « Autre » est deja ouvert (motif conserve).
               autofocus: true,
-              // HL-A-5 : le motif envoye (ou dont le resultat est inconnu)
-              // ne se modifie plus ; etat de rendu seulement.
+              // Le motif envoye (ou dont le resultat est inconnu) ne se modifie
+              // plus ; etat de rendu seulement.
               lectureSeule:
                   e is DecisionEnvoi ||
                   e is DecisionInconnue ||
                   e is DecisionVerification,
               lignesMin: 3,
               lignesMax: 8,
-              // AD-11 (1.4.4) : le libelle du champ libre passe a la ligne.
+              // Le libelle du champ libre passe a la ligne.
               libelleChamp: t.dossiers.refus.champ,
               aide: t.dossiers.refus.aide,
               erreur: surface.erreurVide ? t.dossiers.refus.erreurVide : null,
@@ -339,8 +339,8 @@ class _CorpsState extends ConsumerState<_Corps> {
 }
 
 /// Les actions : Wrap a la fin, secondaire puis principale, 8 d'ecart. Sur
-/// mobile (HL-A-5, reference CL-4.7), empilees en pleine largeur, l'action
-/// qui confirme (la derniere) en haut.
+/// mobile, empilees en pleine largeur, l'action qui confirme (la derniere) en
+/// haut.
 class _RangeeActions extends StatelessWidget {
   const _RangeeActions({required this.enfants});
 
@@ -480,7 +480,7 @@ class _ActionsState extends ConsumerState<_Actions> {
       return;
     }
     final CommandeDecision c = e is DecisionEchec
-        // Reessayer : la MEME commande, la meme charge (P-ADM-10.5).
+        // Reessayer : la MEME commande, la meme charge.
         ? e.commande
         : CommandeDecision(
             dossierId: _id,
@@ -575,9 +575,8 @@ class _ActionsState extends ConsumerState<_Actions> {
         () => _relire(purgerMotif: true),
       ),
       DecisionIndisponible() => unique(t.commun.annuler, _annulerCommande),
-      // AD-NETTOYAGE-2 (n8) : la surface se ferme d'elle-meme apres une
-      // decision reussie ; si elle reste affichee un instant, Confirmer ne
-      // doit pas rester actif.
+      // La surface se ferme d'elle-meme apres une decision reussie ; si elle
+      // reste affichee un instant, Confirmer ne doit pas rester actif.
       DecisionReussie() => unique(t.commun.fermer, _fermer),
       DecisionInconnue() || DecisionVerification() => _RangeeActions(
         enfants: <Widget>[
@@ -600,14 +599,14 @@ class _ActionsState extends ConsumerState<_Actions> {
         enfants: <Widget>[
           ActionPrincipale(
             libelle: t.commun.annuler,
-            // HL-A-5 : Annuler en tertiaire dans 02D comme dans 02E (meme
-            // anatomie). Le destructif reste un texte (jamais d'aplat rouge,
-            // contrat d'ActionPrincipale).
+            // Annuler en tertiaire dans 02D comme dans 02E (meme anatomie). Le
+            // destructif reste un texte (jamais d'aplat rouge, contrat
+            // d'ActionPrincipale).
             niveau: NiveauAction.tertiaire,
             pleineLargeur: false,
             focusNode: _annuler,
-            // Pendant l'envoi, Annuler laisserait croire a une annulation
-            // (Q-AD8-8) : Echap et retour ferment sans rien annuler.
+            // Pendant l'envoi, Annuler laisserait croire a une annulation :
+            // Echap et retour ferment sans rien annuler.
             onPress: e is DecisionEnvoi ? null : _annulerCommande,
           ),
           // Hors ligne, la decision ne peut pas partir : le bouton n'est

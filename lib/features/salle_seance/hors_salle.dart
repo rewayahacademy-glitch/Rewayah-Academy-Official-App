@@ -1,14 +1,14 @@
-// HORS-SALLE-1 (directeur, 12/11/2026 au soir) : ce qui se dit hors de
-// l'ecran de la salle quand l'appel continue (salle reduite) ou vient d'etre
-// rendu par une absence de l'eleve hors de l'application.
+// Ce qui se dit hors de l'ecran de la salle quand l'appel continue (salle
+// reduite) ou vient d'etre rendu par une absence de l'eleve hors de
+// l'application.
 //
 // Deux pieces poses par `app.dart`, au-dessus de toutes les routes, sans
 // toucher a l'ile « Seance toujours en direct » (`BarreSeanceEnDirect`, autre
 // lot) :
 // - [BandeauSonBloqueHorsSalle] : le son recu est bloque par le navigateur
-//   alors que la salle est reduite ; « Activer le son » d'un geste.
-// - [RetourHorsApplication] : l'eleve est sorti de la salle pendant son
-//   absence ; la salle s'ouvre sur l'ecran du retour, ou qu'il soit.
+// alors que la salle est reduite ; « Activer le son » d'un geste.
+// - [RetourHorsApplication] : l'eleve est sorti de la salle pendant son absence
+// ; la salle s'ouvre sur l'ecran du retour, ou qu'il soit.
 
 import 'dart:async';
 
@@ -40,10 +40,10 @@ bool estSurLaSalle(GoRouter routeur) {
 /// Le son recu bloque par le navigateur, salle reduite.
 ///
 /// La salle dit deja « Le son est coupe par le navigateur » en tete de son
-/// ecran (ENTREE-ROBUSTE) ; hors de l'ecran, l'ile ne le disait pas. Ce
-/// bandeau, au registre du bandeau hors ligne ([OfflineBanner.message],
-/// jamais recompose), le dit sur tous les autres ecrans tant qu'un appel est
-/// tenu, avec le meme geste. Rien sinon.
+/// ecran ; hors de l'ecran, l'ile ne le disait pas. Ce bandeau, au registre du
+/// bandeau hors ligne ([OfflineBanner.message], jamais recompose), le dit sur
+/// tous les autres ecrans tant qu'un appel est tenu, avec le meme geste. Rien
+/// sinon.
 class BandeauSonBloqueHorsSalle extends ConsumerStatefulWidget {
   /// Cree le bandeau.
   const BandeauSonBloqueHorsSalle({required this.routeur, super.key});
@@ -122,8 +122,8 @@ class _BandeauSonBloqueEtat extends ConsumerState<BandeauSonBloqueHorsSalle> {
     final SessionEnCours? cours = ref.watch(etatSessionProvider).value?.cours;
     final bool montrer =
         _bloque && !_ferme && cours != null && !estSurLaSalle(widget.routeur);
-    // PE-D8 (directeur, 19/11/2026) : un avis flottant, par-dessus l'ecran,
-    // qui ne pousse plus la page ; fermable par sa croix ou en le glissant.
+    // PE-D8 : un avis flottant, par-dessus l'ecran, qui ne pousse plus la page
+    // ; fermable par sa croix ou en le glissant.
     return PassageAvis(
       child: !montrer
           ? null

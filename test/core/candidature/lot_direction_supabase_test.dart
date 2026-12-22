@@ -1,14 +1,10 @@
-// LISTES-1 : le traitement groupe des candidatures sur l'adaptateur Supabase :
-// `apercu_lot_candidats` et `executer_lot_candidats` (CAND-L2A2, section 4).
-// Ce que le test prouve :
-// - chaque appel part sur SA RPC, avec les parametres que le serveur lit : le
-//   geste, les identifiants, le jeton, le nombre saisi, la cle d'idempotence, le
-//   motif, le modele et la reprise en `AAAA-MM-JJ` ;
+// Le traitement groupe des candidatures sur l'adaptateur Supabase :
+// `apercu_lot_candidats` et `executer_lot_candidats`. Ce que le test prouve :
 // - l'apercu et le rapport sont lus tels que le serveur les rend : jamais un
-//   total recalcule, jamais un succes sans compte ;
+// total recalcule, jamais un succes sans compte ;
 // - chaque refus rendu (jeton perime, aucun eligible, nombre discordant, geste
-//   non groupable, cle reutilisee, motif, modele, reprise) devient son exception
-//   nommee, rien d'ecrit ;
+// non groupable, cle reutilisee, motif, modele, reprise) devient son exception
+// nommee, rien d'ecrit ;
 // - un lot sans reponse est « non confirme », et la meme cle peut le rejouer.
 
 import 'dart:convert';
@@ -207,7 +203,7 @@ void main() {
         'refuser',
       );
       expect(GesteLot.depuisGeste(GesteCandidature.refuser), GesteLot.refuser);
-      // PE-LISTE-CANDIDATURES : l'admission se groupe desormais.
+      // L'admission se groupe desormais.
       expect(
         GesteLot.depuisGeste(GesteCandidature.admettreVerifications),
         GesteLot.admettre,

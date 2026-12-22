@@ -9,13 +9,12 @@ import '../theme/app_typography.dart';
 import 'ligne_cle_valeur.dart';
 import 'montant_argent.dart';
 
-/// La synthese financiere d'un foyer (`BalanceSummary`, guide Finance V4
-/// §5.1 ; FI-3b) : le total des soldes **en lecture**, ce qui reste a
-/// financer ce mois, les profils finances, les paiements du mois.
+/// La synthese financiere d'un foyer : le total des soldes **en lecture**, ce
+/// qui reste a financer ce mois, les profils finances, les paiements du mois.
 ///
-/// Le total n'est jamais un solde commun (guide §5.3) : la phrase sous le
-/// chiffre le dit. Tout vient de la source ([SyntheseFoyer]) : ce widget
-/// n'additionne rien (FI6).
+/// Le total n'est jamais un solde commun : la phrase sous le chiffre le dit.
+/// Tout vient de la source ([SyntheseFoyer]) : ce widget n'additionne rien
+/// (FI6).
 class ResumeSoldes extends StatelessWidget {
   /// Cree la synthese.
   const ResumeSoldes({
@@ -28,10 +27,9 @@ class ResumeSoldes extends StatelessWidget {
   /// La synthese rendue par la source.
   final SyntheseFoyer synthese;
 
-  /// L'action de la synthese (« Recharger plusieurs profils », FI-5) : le
-  /// 4e bloc de la rangee, a la place des paiements du mois, que l'appelant
-  /// pose alors ailleurs ; sous les lignes sur telephone. `null` : le 4e bloc
-  /// reste « Paiements du mois ».
+  /// L'action de la synthese : le 4e bloc de la rangee, a la place des
+  /// paiements du mois, que l'appelant pose alors ailleurs ; sous les lignes
+  /// sur telephone. `null` : le 4e bloc reste « Paiements du mois ».
   final Widget? action;
 
   /// La note sous [action] dans le 4e bloc (maquette 05) ; jamais sur
@@ -42,8 +40,8 @@ class ResumeSoldes extends StatelessWidget {
   /// fois cette largeur (fois l'echelle du texte), la synthese s'empile.
   static const double largeurIndicateur = 150;
 
-  /// Sous six fois [largeurIndicateur] (900 a texte 100 %), les quatre
-  /// blocs passent sur deux rangees de deux (revue FI-VAGUE-R, R1-04).
+  /// Sous six fois [largeurIndicateur] (900 a texte 100 %), les quatre blocs
+  /// passent sur deux rangees de deux.
   static const int indicateursRangeeUnique = 6;
 
   @override
@@ -77,8 +75,7 @@ class ResumeSoldes extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints c) {
         final double echelle = MediaQuery.textScalerOf(context).scale(1);
         final double unite = largeurIndicateur * (echelle < 1 ? 1 : echelle);
-        // FI-5 (guide §5.1 « Desktop : resume horizontal », maquette 05) :
-        // quand la place le permet, les quatre blocs cote a cote ; a la
+        // Quand la place le permet, les quatre blocs cote a cote ; a la
         // tablette, deux rangees de deux ; jamais le telephone etire.
         if (c.maxWidth >= unite * 4) {
           Widget indicateur(String cle, Widget valeur) => MergeSemantics(

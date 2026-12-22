@@ -3,28 +3,25 @@ import 'dart:async';
 import '../observabilite/journal_dev.dart';
 import 'video_session_provider.dart';
 
-/// MICRO-AVANT-ENSEIGNANT (decision du directeur du 11/11/2026, defaut SEC-1
-/// de `docs/current/salle/CONSTAT.md`).
-///
-/// Tant que l'enseignant n'est pas dans la salle, le serveur LiveKit refuse
-/// le micro et la camera d'un eleve. A l'entree de l'enseignant, le serveur
-/// les lui rend (webhook `participant_joined`). **L'application ne decide
-/// rien** : elle lit ce que le serveur accorde et, si un message s'est perdu,
-/// elle le lui redemande.
+/// Tant que l'enseignant n'est pas dans la salle, le serveur LiveKit refuse le
+/// micro et la camera d'un eleve. A l'entree de l'enseignant, le serveur les
+/// lui rend (webhook `participant_joined`). **L'application ne decide rien** :
+/// elle lit ce que le serveur accorde et, si un message s'est perdu, elle le
+/// lui redemande.
 
 /// Le role du jeton de celui qui conduit la seance (metadonnees signees).
 const String roleQuiConduit = 'teacher';
 
-/// L'acces [acces] apres un changement de permissions annonce par LiveKit
-/// pour le participant local, ou `null` si rien ne change pour l'ecran.
+/// L'acces [acces] apres un changement de permissions annonce par LiveKit pour
+/// le participant local, ou `null` si rien ne change pour l'ecran.
 ///
 /// [peutPublier] et [camera] sont ce que le serveur accorde maintenant.
 ///
-/// RECITATION-MICRO-SEUL (directeur, 11/11/2026) : [micro] dit si le droit
-/// de publier couvre le micro ([droitsAccordes]). Pendant la recitation d'un
-/// camarade, le serveur ferme le micro seul : [peutPublier] et [camera]
-/// vrais, [micro] faux. L'ecran n'a alors pas de bouton de micro, garde son
-/// bouton de camera, et dit pourquoi. Absent : le micro suit [peutPublier].
+/// [micro] dit si le droit de publier couvre le micro ([droitsAccordes]).
+/// Pendant la recitation d'un camarade, le serveur ferme le micro seul :
+/// [peutPublier] et [camera] vrais, [micro] faux. L'ecran n'a alors pas de
+/// bouton de micro, garde son bouton de camera, et dit pourquoi. Absent : le
+/// micro suit [peutPublier].
 AccesSalle? accesApresPermissions(
   AccesSalle acces, {
   required bool peutPublier,
@@ -43,14 +40,13 @@ AccesSalle? accesApresPermissions(
   return pareil ? null : neuf;
 }
 
-/// RECITATION-MICRO-SEUL (directeur, 11/11/2026) : ce que le serveur LiveKit
-/// accorde au participant local, source par source.
+/// Ce que le serveur LiveKit accorde au participant local, source par source.
 ///
-/// [peutPublier] est le `canPublish` de LiveKit, [sources] les noms des
-/// sources auxquelles il est borne (`canPublishSources` : `MICROPHONE`,
-/// `CAMERA`). Sans liste, LiveKit autorise toutes les sources. Pendant la
-/// recitation d'un camarade, la liste ne porte que `CAMERA` : le micro est
-/// ferme, la camera reste.
+/// [peutPublier] est le `canPublish` de LiveKit, [sources] les noms des sources
+/// auxquelles il est borne (`canPublishSources` : `MICROPHONE`, `CAMERA`). Sans
+/// liste, LiveKit autorise toutes les sources. Pendant la recitation d'un
+/// camarade, la liste ne porte que `CAMERA` : le micro est ferme, la camera
+/// reste.
 ({bool micro, bool camera}) droitsAccordes({
   required bool peutPublier,
   required Iterable<String> sources,
@@ -65,9 +61,9 @@ AccesSalle? accesApresPermissions(
   return (micro: noms.contains('MICROPHONE'), camera: noms.contains('CAMERA'));
 }
 
-/// RECITATION-MICRO-SEUL (directeur, 11/11/2026) : vrai quand le serveur vient
-/// de fermer le micro **alors que l'enseignant est dans la salle** : le micro
-/// etait permis ([avant]), il ne l'est plus ([apres]).
+/// Vrai quand le serveur vient de fermer le micro **alors que l'enseignant est
+/// dans la salle** : le micro etait permis ([avant]), il ne l'est plus
+/// ([apres]).
 ///
 /// C'est la recitation d'un camarade : la seule regle du serveur qui ferme un
 /// micro devant l'enseignant (l'attente de l'enseignant et la fermeture apres
@@ -75,8 +71,8 @@ AccesSalle? accesApresPermissions(
 ///
 /// Le moteur oublie alors que la personne voulait son micro ouvert : quand la
 /// recitation se termine, le droit revient et **le micro reste ferme** tant
-/// qu'elle ne le rouvre pas elle-meme (rien ne s'ouvre seul ; D-014 :
-/// « Terminer la recitation rend son droit a chacun, micros fermes »). Une
+/// qu'elle ne le rouvre pas elle-meme (rien ne s'ouvre seul ; D-014 : «
+/// Terminer la recitation rend son droit a chacun, micros fermes »). Une
 /// reprise apres une veille ou une coupure de reseau n'est pas concernee : le
 /// serveur n'y ferme aucun droit, et le micro voulu est rouvert.
 bool microFermeDevantEnseignant({
@@ -124,8 +120,6 @@ class FiletPublication {
   Timer? _reveil;
   Timer? _reveilBis;
 
-  /// P6-MICRO-PAUSE : l'ecart entre la demande faite a l'heure de reprise et
-  /// la seconde, tentee seulement si le serveur a repondu « differe ».
   static const Duration delaiSecondeTentative = Duration(seconds: 5);
 
   /// P6-MICRO-PAUSE : la pause finit d'elle-meme a l'heure de reprise (le

@@ -1,7 +1,6 @@
-// Notifications du tuteur (lot E, sous-paquet 3), sur le VRAI routeur : la
-// cloche de l'en-tete est TOUCHEE depuis l'Accueil (definition de « fait »,
-// registre section 5 bis), a 390 et a 1440. Donnees : doubles de test, aucun
-// Supabase.
+// Notifications du tuteur, sur le VRAI routeur : la cloche de l'en-tete est
+// TOUCHEE depuis l'Accueil (definition de « fait », registre section 5 bis), a
+// 390 et a 1440. Donnees : doubles de test, aucun Supabase.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -112,7 +111,7 @@ void main() {
 
           expect(lieu(routeur), Routes.tuteurNotifications);
           expect(find.byType(NotificationsPage), findsOneWidget);
-          // COM-F-Q5 : la cloche est la seule entree active, aucun onglet.
+          // La cloche est la seule entree active, aucun onglet.
           expect(_indexActif(tester), -1);
           expect(find.text(t.notifications.indisponibleTitre), findsOneWidget);
           // Une capacite absente ne se reessaie pas, et n'est pas un vide.
@@ -152,12 +151,9 @@ void main() {
       expect(n2, findsOneWidget);
       expect(tester.getTopLeft(n1).dy, lessThan(tester.getTopLeft(n2).dy));
       expect(find.text('Compte rendu de la séance disponible'), findsOneWidget);
-      // HEURES-PROFIL H1 : plus de note « heure de cet appareil », les heures
-      // sont celles du profil.
       expect(find.text(t.historique.fuseauListe), findsNothing);
       // La ligne sans destination (lien externe rejete) ouvre son detail :
-      // aucune ligne inerte (revue COM-R, R-06 ; contre-preuve : elle
-      // n'etait pas une cible).
+      // aucune ligne inerte.
       expect(n2, findsOneWidget);
 
       await tester.tap(n1);
@@ -240,8 +236,8 @@ void main() {
           delai: const Duration(seconds: 2),
         ),
       );
-      // CLOCHE-C : la feuille de la cloche montre le squelette pendant la
-      // lecture ; la page s'ouvre ensuite par « Voir tout ».
+      // La feuille de la cloche montre le squelette pendant la lecture ; la
+      // page s'ouvre ensuite par « Voir tout ».
       await tester.tap(
         find.bySemanticsLabel(t.commun.entete.notifications).first,
       );

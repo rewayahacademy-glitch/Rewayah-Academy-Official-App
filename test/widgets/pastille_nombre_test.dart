@@ -1,5 +1,4 @@
-// FINITIONS-MESSAGERIE (directeur, 16/11/2026) : la pastille d'un nombre est
-// un cercle parfait, a texte x1 comme a texte x2.
+// La pastille d'un nombre est un cercle parfait, a texte x1 comme a texte x2.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/widgets/badge_non_lu.dart';

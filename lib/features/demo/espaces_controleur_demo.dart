@@ -1,17 +1,17 @@
-// Les espaces du controle en demonstration (CT-9, vague Controleur).
+// Les espaces du controle en demonstration.
 //
 // Donnees fictives, aucun appel serveur (K-28). La demonstration remplit le
 // port neutre `espacesCompteProvider` (lib/features/compte/espaces_compte.dart)
 // avec les trois profils de `DonneesControleurDemo.profils` :
 // - le controleur externe n'a que Controle ;
-// - l'Enseignant-Controleur et l'Admin-Controleur ont leur espace principal
-//   et Controle, avec le meme compte (C6) ;
-// - une mission en cours retient en Controle (§4.2) ;
-// - un acces revoque, ou une capacite absente, ferme Controle (C7, P-CTR-01).
+// - l'Enseignant-Controleur et l'Admin-Controleur ont leur espace principal et
+// Controle, avec le meme compte (C6) ;
+// - une mission en cours retient en Controle ;
+// - un acces revoque, ou une capacite absente, ferme Controle.
 //
-// La propre Classe de l'Enseignant-Controleur n'est jamais proposee : c'est
-// le serveur qui l'exclut (BR-1) ; la demonstration le montre en filtrant la
-// seule seance en direct, celle d'An-Nour, qui est la sienne.
+// La propre Classe de l'Enseignant-Controleur n'est jamais proposee : c'est le
+// serveur qui l'exclut ; la demonstration le montre en filtrant la seule seance
+// en direct, celle d'An-Nour, qui est la sienne.
 //
 // Parametres d'adresse (tous facultatifs) : `profil` (externe, enseignant,
 // admin), `espace=principal`, `mission=enCours`, `acces` (revoque,
@@ -46,7 +46,7 @@ enum AccesDemoControleur {
   /// La capacite Controle est active.
   actif,
 
-  /// La capacite a ete retiree pendant la navigation (P-CTR-01).
+  /// La capacite a ete retiree pendant la navigation.
   revoque,
 
   /// Le compte n'a jamais eu la capacite (un enseignant qui ouvrirait le
@@ -265,7 +265,7 @@ class EspacePrincipalDemo extends StatelessWidget {
                   indexActif: null,
                   libellesDansLeRail: true,
                   // Les destinations Enseignant menent a la demonstration
-                  // enseignant (EN-1b).
+                  // enseignant.
                   onAller: (String chemin) {
                     final int i = destinations.indexWhere(
                       (Destination d) => d.chemin == chemin,

@@ -1,6 +1,6 @@
-// COMPTE-OFFICIEL : captures R3 (sautees sans CAPTURE_DIR). Liste et fil
-// d'une conversation avec Praxis, 390 et 1440, francais et arabe, clair et
-// sombre ; la fiche du profil (panneau de contexte) a 1440.
+// Captures R3 (sautees sans CAPTURE_DIR). Liste et fil d'une conversation avec
+// Praxis, 390 et 1440, francais et arabe, clair et sombre ; la fiche du profil
+// (panneau de contexte) a 1440.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

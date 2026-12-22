@@ -105,18 +105,17 @@ class PortMfaSupabase implements PortMfa {
   }
 }
 
-// MFA-APPAREIL (directeur, 15/12/2026) : le port reel de l'appareil
-// memorise de la direction.
+// Le port reel de l'appareil memorise de la direction.
 //
 // Le niveau `aal2` n'est jamais accorde ici. Supabase Auth ne monte pas un
 // jeton `aal1` en `aal2` sans code ; ce port reprend la session `aal2` qu'un
 // code a deja ouverte sur cet appareil, rangee a la sortie
 // (`ServiceAuthSupabase.deconnexion`). Un rafraichissement garde le niveau de
-// la session : c'est le serveur qui le dit dans le jeton, et le port le
-// verifie avant toute reprise.
+// la session : c'est le serveur qui le dit dans le jeton, et le port le verifie
+// avant toute reprise.
 //
-// Le jeton range est rafraichi par un appel direct a `/auth/v1/token`, hors
-// du client gotrue : un echec de `setSession` dans gotrue efface la session
+// Le jeton range est rafraichi par un appel direct a `/auth/v1/token`, hors du
+// client gotrue : un echec de `setSession` dans gotrue efface la session
 // COURANTE (la neuve, `aal1`) et publie une sortie ; un client gotrue jetable
 // diffuserait, sur le web, ses evenements aux autres onglets (canal
 // `sb-<projet>-auth-token`). L'appel direct ne touche a rien de cela.

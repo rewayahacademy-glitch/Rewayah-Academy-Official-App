@@ -1,42 +1,38 @@
-// H1-SUITE (18/12/2026), E2 : « celui qui doit etre paye puisse etre paye ».
-// Carte des consequences : docs/current/HARMONISATION-2026-12-17/H1-SUITE.md.
+// H1-SUITE, E2 : « celui qui doit etre paye puisse etre paye ».
 //
-// Les seances terminees dont la paie attend la direction n'avaient aucun
-// ecran : la file `tresorerie_a_reprendre` et ses trois gestes serveur ne se
-// lisaient qu'en SQL. Ce bloc se pose en tete de Finance > Paie des
-// enseignants, avant les reglages, et seulement quand la file n'est pas vide
-// (une alerte va en tete ; une file vide ne dit rien). Il ouvre une feuille :
-// chaque seance dit sa classe, son enseignant, sa date, sa cause en une
-// phrase vraie et ses mesures, ecrites par le serveur ; pour une ancienne
-// politique sans taux (octobre), ce que donnerait le tarif d'aujourd'hui, a
-// titre d'information seulement (calcule par le serveur, jamais prerempli ni
-// applique seul). Le geste porte son verbe (« Fixer le montant de cette
-// seance », « Retenir la duree de la classe », « Relancer le calcul de cette
-// seance ») et ouvre la decision : un seul bouton plein, qui attend le serveur
-// avec son animation (DECISION-FLUIDITE §2, c'est de l'argent), passe par la
-// double verification, puis la verite du geste s'ecrit sur la seance, telle
-// que le serveur la rend : qui, quoi, depuis quand.
+// Les seances terminees dont la paie attend la direction n'avaient aucun ecran
+// : la file `tresorerie_a_reprendre` et ses trois gestes serveur ne se lisaient
+// qu'en SQL. Ce bloc se pose en tete de Finance > Paie des enseignants, avant
+// les reglages, et seulement quand la file n'est pas vide (une alerte va en
+// tete ; une file vide ne dit rien). Il ouvre une feuille : chaque seance dit
+// sa classe, son enseignant, sa date, sa cause en une phrase vraie et ses
+// mesures, ecrites par le serveur ; pour une ancienne politique sans taux
+// (octobre), ce que donnerait le tarif d'aujourd'hui, a titre d'information
+// seulement (calcule par le serveur, jamais prerempli ni applique seul). Le
+// geste porte son verbe (« Fixer le montant de cette seance », « Retenir la
+// duree de la classe », « Relancer le calcul de cette seance ») et ouvre la
+// decision : un seul bouton plein, qui attend le serveur avec son animation,
+// passe par la double verification, puis la verite du geste s'ecrit sur la
+// seance, telle que le serveur la rend : qui, quoi, depuis quand.
 //
-// La comptabilite lit la file sans geste (`peutDecider` rendu par le
-// serveur). Etats : chargement et file vide (le bloc n'est pas rendu), erreur
-// (phrase et « Reessayer », trois essais espaces au plus avant), indisponible
-// (serveur d'avant le lot, personne hors finance : rien), hors ligne (la
-// lecture echoue et dit « Reessayer » ; un geste dit qu'il n'est pas confirme,
-// sans rien perdre de la saisie).
+// La comptabilite lit la file sans geste (`peutDecider` rendu par le serveur).
+// Etats : chargement et file vide (le bloc n'est pas rendu), erreur (phrase et
+// « Reessayer », trois essais espaces au plus avant), indisponible (serveur
+// d'avant le lot, personne hors finance : rien), hors ligne (la lecture echoue
+// et dit « Reessayer » ; un geste dit qu'il n'est pas confirme, sans rien
+// perdre de la saisie).
 //
-// Correctifs de la relecture (18/12/2026) : le montant tape a un plafond, le
-// reglage de la direction `paie.seance_montant_max_mineur` rendu par le
-// serveur avec chaque seance (l'aide le dit, la phrase de refus le dit, rien
-// n'est ecrit au-dessus) ; une seance deja payee dont une ligne est restee
-// ouverte dit « payee », et la relire ferme la ligne sans rien decider
-// (« Deja payee le ... », ecrit par le serveur). Le tarif d'aujourd'hui nomme
-// la politique employee.
+// Correctifs de la relecture : le montant tape a un plafond, le reglage de la
+// direction `paie.seance_montant_max_mineur` rendu par le serveur avec chaque
+// seance (l'aide le dit, la phrase de refus le dit, rien n'est ecrit au-dessus)
+// ; une seance deja payee dont une ligne est restee ouverte dit « payee », et
+// la relire ferme la ligne sans rien decider (« Deja payee le ... », ecrit par
+// le serveur). Le tarif d'aujourd'hui nomme la politique employee.
 //
-// H16-TER (19/12/2026, decision du pilote) : la meme liste rend les sommes
-// qui manquaient a la tresorerie libre pour rembourser une famille
-// (`somme_a_remettre.dart`) ; elles passent en tete, parce qu'une tresorerie
-// libre sous zero ne couvre plus aucune paie. Le bloc s'affiche des qu'une
-// seance ou une somme attend.
+// La meme liste rend les sommes qui manquaient a la tresorerie libre pour
+// rembourser une famille (`somme_a_remettre.dart`) ; elles passent en tete,
+// parce qu'une tresorerie libre sous zero ne couvre plus aucune paie. Le bloc
+// s'affiche des qu'une seance ou une somme attend.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,7 +103,7 @@ class BlocSeancesPaieADecider extends ConsumerWidget {
       if (file.vide) return const SizedBox.shrink();
       rangee = <Widget>[
         enTete,
-        // H16-TER : les sommes a remettre d'abord, puis les seances.
+        // Les sommes a remettre d'abord, puis les seances.
         if (file.manques.isNotEmpty)
           Text(r.manque.resume(n: file.manques.length), style: corps),
         if (file.seances.isNotEmpty)
@@ -212,7 +208,7 @@ String causeSeancePaie(SeancePaie s) {
     CauseSeancePaie.reglageDureeAbsent => c.reglageDureeAbsent(date: date),
     CauseSeancePaie.tauxChangeAbsent => c.tauxChangeAbsent(date: date),
     CauseSeancePaie.dejaPayee => c.dejaPayee(date: date),
-    // H16-CAISSE : qui, quoi, combien manque, depuis quand, en une phrase.
+    // Qui, quoi, combien manque, depuis quand, en une phrase.
     CauseSeancePaie.fondsInsuffisants => switch (s.fonds) {
       final FondsSeancePaie f => c.fondsInsuffisants(
         date: date,
@@ -228,9 +224,8 @@ String causeSeancePaie(SeancePaie s) {
   };
 }
 
-/// H16-CAISSE : apres un geste, la paie attend toujours l'argent (ce qui
-/// manque encore, relu par le serveur) ; `null` si la seance n'attend pas
-/// l'argent.
+/// Apres un geste, la paie attend toujours l'argent (ce qui manque encore, relu
+/// par le serveur) ; `null` si la seance n'attend pas l'argent.
 String? fondsManqueEncore(SeancePaie s) {
   if (s.etat != EtatSeancePaie.enFile ||
       s.cause != CauseSeancePaie.fondsInsuffisants) {
@@ -252,8 +247,8 @@ String? veriteSeancePaie(SeancePaie s) {
   final DateTime? le = s.decision?.le ?? s.traiteLe;
   switch (s.etat) {
     case EtatSeancePaie.enFile:
-      // H16-CAISSE : la decision de la direction est ecrite, mais l'argent
-      // manque : elle se lit sur la seance, « pas encore verse ».
+      // La decision de la direction est ecrite, mais l'argent manque : elle se
+      // lit sur la seance, « pas encore verse ».
       final DecisionSeancePaie? d = s.decision;
       if (s.cause != CauseSeancePaie.fondsInsuffisants ||
           d == null ||
@@ -321,13 +316,13 @@ class FeuilleSeancesPaie extends ConsumerStatefulWidget {
   /// La cle de la verite ecrite sur une seance.
   static Key cleVerite(String id) => ValueKey<String>('seance-paie-verite-$id');
 
-  /// H16-CAISSE : la cle de la phrase « il manque encore » apres un geste,
-  /// quand la seance porte deja une verite (decision ecrite, pas versee).
+  /// La cle de la phrase « il manque encore » apres un geste, quand la seance
+  /// porte deja une verite (decision ecrite, pas versee).
   static Key cleRelance(String id) =>
       ValueKey<String>('seance-paie-relance-$id');
 
-  /// H16-CAISSE : la cle de l'issue d'un geste dont la paie attend toujours
-  /// l'argent, dans la decision.
+  /// La cle de l'issue d'un geste dont la paie attend toujours l'argent, dans
+  /// la decision.
   static const Key cleIssue = ValueKey<String>('seance-paie-issue');
 
   /// La cle du champ du montant.
@@ -354,8 +349,8 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
   /// La seance dont la decision est ouverte, ou `null` pour la liste.
   String? _ouverte;
 
-  /// H13 (PR 2) : l'examen (contestation ou signalement) dont la decision
-  /// est ouverte, ou `null`.
+  /// L'examen (contestation ou signalement) dont la decision est ouverte, ou
+  /// `null`.
   String? _examenOuvert;
 
   final TextEditingController _montant = TextEditingController();
@@ -366,15 +361,15 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
   bool _envoi = false;
   Object? _reussite;
 
-  /// H16-CAISSE : l'issue d'un geste dont la paie attend toujours l'argent
-  /// (rien n'est verse) ; `null` sinon.
+  /// L'issue d'un geste dont la paie attend toujours l'argent (rien n'est
+  /// verse) ; `null` sinon.
   String? _issue;
 
-  /// H16-TER : les sommes telles que le serveur les a rendues apres
-  /// « J'ai remis la somme » ; leur verite reste lue ici, sorties de la file.
+  /// Les sommes telles que le serveur les a rendues apres « J'ai remis la somme
+  /// » ; leur verite reste lue ici, sorties de la file.
   final Map<int, SommeARemettre> _remises = <int, SommeARemettre>{};
 
-  /// H16-TER : la somme dont la decision est ouverte, ou `null`.
+  /// La somme dont la decision est ouverte, ou `null`.
   int? _manqueOuvert;
 
   @override
@@ -404,8 +399,8 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
     _erreurEnvoi = null;
   });
 
-  /// H16-TER : les sommes de la file, plus celles remises ici (leur verite),
-  /// de la plus ancienne a la plus recente.
+  /// Les sommes de la file, plus celles remises ici (leur verite), de la plus
+  /// ancienne a la plus recente.
   List<SommeARemettre> _manques(SeancesPaieADecider file) {
     final Map<int, SommeARemettre> parId = <int, SommeARemettre>{
       for (final SommeARemettre m in file.manques) m.id: m,
@@ -476,9 +471,9 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
         geste,
       );
       if (!mounted) return;
-      // H16-CAISSE : le serveur a repondu, mais l'argent manque toujours :
-      // rien n'est verse. Pas de coche de reussite ; le bouton revient pret
-      // (« Reessayer la paie ») et l'issue se lit dessus, sur la seance.
+      // Le serveur a repondu, mais l'argent manque toujours : rien n'est verse.
+      // Pas de coche de reussite ; le bouton revient pret (« Reessayer la paie
+      // ») et l'issue se lit dessus, sur la seance.
       if (fondsManqueEncore(ecrite) case final String issue) {
         setState(() {
           _envoi = false;
@@ -493,8 +488,8 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
           ..invalidate(obligationPayableProvider);
         return;
       }
-      // La reussite se voit apres la confirmation du serveur (FLUIDITE §2) ;
-      // la seance garde ce que le serveur a ecrit.
+      // La reussite se voit apres la confirmation du serveur ; la seance garde
+      // ce que le serveur a ecrit.
       setState(() {
         _envoi = false;
         _reussite = Object();
@@ -555,7 +550,6 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
       final SeancesPaieADecider file = valeur.requireValue;
       final List<SeancePaie> seances = _seances(file);
       final List<SommeARemettre> manques = _manques(file);
-      // H16-TER : « J'ai remis la somme ».
       if (_manqueOuvert case final int id when file.peutDecider) {
         for (final SommeARemettre m in manques) {
           if (m.id != id) continue;
@@ -574,7 +568,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
       if (ouverte != null && file.peutDecider) {
         return _decision(ouverte, palette, textes);
       }
-      // H13 (PR 2) : la decision d'une contestation ou d'un signalement.
+      // La decision d'une contestation ou d'un signalement.
       if (_examenOuvert case final String id when file.peutDecider) {
         for (final SeancePaie s in seances) {
           for (final ExamenPaie e in s.examens) {
@@ -733,8 +727,8 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
       textes.bodyMedium ?? const TextStyle(),
     );
     final String? verite = veriteSeancePaie(s);
-    // H13 (PR 2) : une seance entree dans la file par son seul examen n'a
-    // pas d'autre cause a dire ; l'examen dit la sienne et ses mesures.
+    // Une seance entree dans la file par son seul examen n'a pas d'autre cause
+    // a dire ; l'examen dit la sienne et ses mesures.
     final bool parExamen =
         verite == null && s.cause == null && s.examens.isNotEmpty;
     // Un calcul relance dont la cause demeure : la seance attend toujours ;
@@ -813,8 +807,8 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
             ),
           ],
         ],
-        // H13 (PR 2) : la contestation de l'enseignant ou le signalement de
-        // la seance, ses mesures, sa decision, et « Examiner ».
+        // La contestation de l'enseignant ou le signalement de la seance, ses
+        // mesures, sa decision, et « Examiner ».
         if (s.examens.isNotEmpty) ...<Widget>[
           if (!parExamen) Ecart.vMd,
           ExamensSeancePaie(
@@ -843,7 +837,7 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
     // seance deja payee en garde un (la relire ferme sa ligne).
     final bool attend = s.geste != null;
     final bool dejaPayee = s.cause == CauseSeancePaie.dejaPayee;
-    // H16-CAISSE : la paie attend l'argent ; « Reessayer la paie ».
+    // La paie attend l'argent ; « Reessayer la paie ».
     final FondsSeancePaie? fonds = s.cause == CauseSeancePaie.fondsInsuffisants
         ? s.fonds
         : null;
@@ -960,8 +954,8 @@ class _FeuilleSeancesPaieEtat extends ConsumerState<FeuilleSeancesPaie> {
             ),
           },
         ],
-        // H16-CAISSE : l'issue du geste qui vient d'etre fait, quand l'argent
-        // manque toujours (aucune coche de reussite : rien n'est verse).
+        // L'issue du geste qui vient d'etre fait, quand l'argent manque
+        // toujours (aucune coche de reussite : rien n'est verse).
         if (_issue case final String issue) ...<Widget>[
           Ecart.vMd,
           Text(

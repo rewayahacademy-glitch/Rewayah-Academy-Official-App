@@ -1,7 +1,7 @@
-// PRIERE-1 : la matrice de reference d'`adhan` est embarquee dans le scenario
-// SQL (rejouable depuis n'importe quel dossier) ; elle doit rester la copie
-// exacte du fichier CSV que ecrit tool/priere/generer_reference.dart.
-// Apres une regeneration du CSV : dart run tool/priere/integrer_reference.dart.
+// La matrice de reference d'`adhan` est embarquee dans le scenario SQL
+// (rejouable depuis n'importe quel dossier) ; elle doit rester la copie exacte
+// du fichier CSV que ecrit tool/priere/generer_reference.dart. Apres une
+// regeneration du CSV : dart run tool/priere/integrer_reference.dart.
 
 import 'dart:io';
 

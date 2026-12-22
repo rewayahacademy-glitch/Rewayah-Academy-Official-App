@@ -1,7 +1,6 @@
-// FLUIDITE-4 (directeur, 03/12/2026, video de son telephone, carte
-// « A regarder ») : l'avatar passait par trois etats, la lettre, un cercle
-// vide, puis la photo. Ces tests prouvent qu'il n'existe plus aucune image ou
-// l'on ne voit ni les initiales ni la photo.
+// L'avatar passait par trois etats, la lettre, un cercle vide, puis la photo.
+// Ces tests prouvent qu'il n'existe plus aucune image ou l'on ne voit ni les
+// initiales ni la photo.
 
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -191,10 +190,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // Revue adverse de #829 (pilote, 04/12/2026) : un element d'AvatarTile
-  // reutilise pour une autre personne (liste sans cle, apres un filtre ou une
-  // recherche) gardait le visage de la precedente sous le nouveau nom, jusqu'au
-  // decodage de la nouvelle photo.
   testWidgets(
     'meme element, autre personne : ses initiales, jamais le visage de la '
     'precedente',

@@ -1,20 +1,19 @@
-/// VT-PAIEMENT (11/12/2026) : le premier mois paye des l'envoi d'une demande
-/// de creneau, tenu en reserve pour elle (`VT-STOCK.md`, « Le paiement a
-/// l'envoi (garantie) » ; migrations `20261211270000` et `20261211270100`).
+/// VT-PAIEMENT : le premier mois paye des l'envoi d'une demande de creneau,
+/// tenu en reserve pour elle.
 ///
 /// Ce que le serveur porte, et que Flutter ne decide jamais :
 ///
 /// - **l'etat** de chaque garantie ([EtatGarantie]) et son motif ;
 /// - **le montant** : le mois que le serveur propose (`rch_options`, prix de la
-///   politique en vigueur) ou le montant paye ; l'ecran le met en forme, il
-///   n'additionne et ne calcule rien ;
+/// politique en vigueur) ou le montant paye ; l'ecran le met en forme, il
+/// n'additionne et ne calcule rien ;
 /// - **la date limite** (delai de remboursement de la politique, compte depuis
-///   le paiement), deja dans le fuseau du foyer ;
-/// - **la capacite de payer** ([GarantieDemande.peutPayer]) : seul le
-///   titulaire du foyer paie, l'ecran lit cette capacite, jamais un role.
+/// le paiement), deja dans le fuseau du foyer ;
+/// - **la capacite de payer** ([GarantieDemande.peutPayer]) : seul le titulaire
+/// du foyer paie, l'ecran lit cette capacite, jamais un role.
 ///
-/// Le paiement lui-meme passe par la recharge existante
-/// (`Routes.rechargePour`) : un seul chemin de paiement dans l'application.
+/// Le paiement lui-meme passe par la recharge existante (`Routes.rechargePour`)
+/// : un seul chemin de paiement dans l'application.
 library;
 
 import 'package:flutter/foundation.dart';

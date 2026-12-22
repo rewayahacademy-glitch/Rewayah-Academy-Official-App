@@ -51,8 +51,8 @@ Future<void> _ecrireTexte(WidgetTester tester, String texte) async {
   await tester.pumpAndSettle();
 }
 
-// L'identifiant de l'audience n'est pas celui de la Classe (COM-BR-10) :
-// l'ecran de l'enseignant la retrouve par `classeId`.
+// L'identifiant de l'audience n'est pas celui de la Classe : l'ecran de
+// l'enseignant la retrouve par `classeId`.
 const CibleAnnonce _nour = CibleAnnonce(
   id: 'audience-classe-an-nour',
   libelle: 'Classe An-Nour',

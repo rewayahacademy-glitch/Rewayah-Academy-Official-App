@@ -1,20 +1,19 @@
-// PROFILS P1 (pilote du 11/11/2026) : un seul gabarit pour le Compte de tous
-// les roles. Deux gardes, en mode tolerance : les listes de `tool/` ne font
-// que retrecir.
+// PROFILS P1 : un seul gabarit pour le Compte de tous les roles. Deux gardes,
+// en mode tolerance : les listes de `tool/` ne font que retrecir.
 //
-// 1. Aucune page Compte hors `PageCompte`. Une page Compte est le hub du
-//    Compte d'un role : `ComptePage`, ou `Compte<Role>Page` (Tuteur, Eleve,
-//    Adulte, Enseignant, Administration, Controleur, Comptable), ou
-//    `MonEspaceAdultePage` (le Compte de l'eleve adulte), ou
-//    `ProfilEnseignantPage` (le Compte de l'enseignant, PROFILS P3). Les
-//    pages ouvertes depuis une ligne du Compte (Aide, Securite...), la liste des comptes de
-//    l'administration ou un compte rendu n'en sont pas.
+// 1. Aucune page Compte hors `PageCompte`. Une page Compte est le hub du Compte
+// d'un role : `ComptePage`, ou `Compte<Role>Page` (Tuteur, Eleve, Adulte,
+// Enseignant, Administration, Controleur, Comptable), ou `MonEspaceAdultePage`
+// (le Compte de l'eleve adulte), ou `ProfilEnseignantPage` (le Compte de
+// l'enseignant, PROFILS P3). Les pages ouvertes depuis une ligne du Compte
+// (Aide, Securite...), la liste des comptes de l'administration ou un compte
+// rendu n'en sont pas.
 // 2. Aucun `Medaillon` dans le Compte : ni directement, ni par
-//    `CarteRubriques`, dans lib/features/compte, lib/features/mon_espace_adulte
-//    et tout fichier qui compose une `PageCompte`.
+// `CarteRubriques`, dans lib/features/compte, lib/features/mon_espace_adulte et
+// tout fichier qui compose une `PageCompte`.
 //
-// Une entree toleree qui ne fauterait plus fait echouer le test : on retire
-// sa ligne dans le meme lot.
+// Une entree toleree qui ne fauterait plus fait echouer le test : on retire sa
+// ligne dans le meme lot.
 
 import 'dart:io';
 

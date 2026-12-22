@@ -1,13 +1,11 @@
-// Captures de BOUTON-ATTENTE puis FLUIDITE-1 (garde-cap, 07/11/2026) :
-// l'indicateur d'attente d'`ActionPrincipale` (`enCours`), un anneau qui
-// tourne. Une image d'un indicateur anime ne montre qu'un instant : on capture
-// trois instants (0, 400 et 900 ms) pour voir que l'arc tourne, puis l'etat
-// en mouvement reduit (pictogramme fixe), puis la coche de reussite.
-// 390x844 @3 et 1440x900 @1, clair, francais.
+// Une image d'un indicateur anime ne montre qu'un instant : on capture trois
+// instants (0, 400 et 900 ms) pour voir que l'arc tourne, puis l'etat en
+// mouvement reduit (pictogramme fixe), puis la coche de reussite. 390x844 @3 et
+// 1440x900 @1, clair, francais.
 //
-// Le prefixe des fichiers vient de la variable d'environnement
-// CAPTURE_PREFIXE (« avant » sur l'ancien code, « apres » sur le nouveau).
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
+// Le prefixe des fichiers vient de la variable d'environnement CAPTURE_PREFIXE
+// (« avant » sur l'ancien code, « apres » sur le nouveau). Saute sans
+// CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 
 import 'dart:io';
 

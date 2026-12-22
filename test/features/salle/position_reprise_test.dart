@@ -1,7 +1,6 @@
-// CAHIER-C1 (06/11/2026) : la position de reprise tenue par le serveur.
-// La memoire de la salle envoie chaque nouvelle page, une fois ; la
-// preparation de seance relit la page ; la reponse serveur se lit sans
-// supposer une page.
+// La position de reprise tenue par le serveur. La memoire de la salle envoie
+// chaque nouvelle page, une fois ; la preparation de seance relit la page ; la
+// reponse serveur se lit sans supposer une page.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

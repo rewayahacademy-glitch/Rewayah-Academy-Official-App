@@ -1,4 +1,4 @@
-// V2-e (04/11/2026) : l'adaptateur Supabase de la coche fondateur, sur les RPC
+// L'adaptateur Supabase de la coche fondateur, sur les RPC
 // `fondateurs_personnel` (lecture) et `poser_fondateur` (20261108000001). Le
 // serveur decide de tout ; l'adaptateur traduit ses reponses et ses refus.
 

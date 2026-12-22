@@ -1,6 +1,4 @@
-// EN-7b : captures du cahier de seance (ENS-04) : a remplir, feuille d'un
-// eleve (devoir precedent, suite), cahier enregistre.
-// Jamais sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md).
+// Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

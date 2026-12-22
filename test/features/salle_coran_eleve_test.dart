@@ -1,15 +1,14 @@
-// Lot CORAN-ELEVE (directeur, 11/11/2026) : « rien ne recouvre le texte du
-// Coran chez l'eleve ». La vraie composition de l'eleve dans `/salle`
-// (`TelephonePleinEcran`), page presentee par l'enseignant, a 390 x 844,
-// 820 x 1180, 1280 x 800 et 1440 x 900, clair et sombre, francais et arabe,
-// texte x1 et x1,3. Ordinateur : l'ile, la pilule de l'appel, la vignette et
-// le zoom sont dans les bandes de cote, jamais sur la page. Telephone et
-// tablette en portrait (pilote, 11/11) : la page a l'ecran entier ; au repos,
-// seule l'ile repliee est posee dessus ; au toucher, les commandes passent
-// par-dessus puis s'effacent. Interface guidee : la page entre deux rangees.
+// « rien ne recouvre le texte du Coran chez l'eleve ». La vraie composition de
+// l'eleve dans `/salle` (`TelephonePleinEcran`), page presentee par
+// l'enseignant, a 390 x 844, 820 x 1180, 1280 x 800 et 1440 x 900, clair et
+// sombre, francais et arabe, texte x1 et x1,3. Ordinateur : l'ile, la pilule de
+// l'appel, la vignette et le zoom sont dans les bandes de cote, jamais sur la
+// page. Telephone et tablette en portrait : la page a l'ecran entier ; au
+// repos, seule l'ile repliee est posee dessus ; au toucher, les commandes
+// passent par-dessus puis s'effacent. Interface guidee : la page entre deux
+// rangees.
 //
-// Captures (docs/current/captures/E2E/coran-eleve/) seulement avec
-// CAPTURE_DIR.
+// Captures seulement avec CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
@@ -135,8 +134,8 @@ List<Override> _surcharges(FauxMoteurSalle moteur) => <Override>[
           )
         : null,
   ),
-  // DYNAMIQUE-CHRONO-1 : le chrono servi, comme en production (la barre
-  // porte le temps ; sans bornes, elle n'a rien a dire).
+  // Le chrono servi, comme en production (la barre porte le temps ; sans
+  // bornes, elle n'a rien a dire).
   bornesSalleProvider.overrideWith(
     (Ref _, CleBornesSalle _) => BornesChrono(
       debutUtc: DateTime.now().toUtc().subtract(const Duration(minutes: 20)),
@@ -202,11 +201,11 @@ Future<FauxMoteurSalle> _monterEleve(
 
 /// Un toucher de l'ecran (hors d'un bouton) : les commandes reviennent.
 ///
-/// DYNAMIQUE-CHRONO-1 : en portrait, le coin de l'ecran est la rangee
-/// reservee de la Dynamique chrono ; le toucher se fait juste dessous.
+/// En portrait, le coin de l'ecran est la rangee reservee de la Dynamique
+/// chrono ; le toucher se fait juste dessous.
 Future<void> _toucher(WidgetTester tester) async {
-  // SALLE-1B : un toucher efface des commandes visibles ; on ne touche que
-  // pour les ramener quand elles sont cachees.
+  // Un toucher efface des commandes visibles ; on ne touche que pour les
+  // ramener quand elles sont cachees.
   if (commandesVisibles(tester)) return;
   final Finder rangee = find.byWidgetPredicate(
     (Widget w) =>
@@ -246,8 +245,7 @@ void _verifierMasques(WidgetTester tester) {
 final Finder _page = find.byKey(TelephonePleinEcran.clePage);
 final Finder _ile = find.byKey(const ValueKey<String>('ligne-etat-telephone'));
 
-/// DYNAMIQUE-CHRONO-1 : la zone reservee (la barre, le mot d'etat, la
-/// mention permanente).
+/// La zone reservee (la barre, le mot d'etat, la mention permanente).
 final Finder _zone = find.byKey(ZoneChrono.cle);
 final Finder _dock = find.byType(DockSeance);
 final Finder _vignette = find.byType(VignetteVideo);
@@ -325,19 +323,17 @@ void main() {
                   _verifierRienSurLaPage(tester, taille);
                   return;
                 }
-                // Telephone et tablette en portrait (pilote, 11/11) : au
-                // toucher, les commandes passent par-dessus la page sans
-                // se recouvrir entre elles...
+                // Telephone et tablette en portrait : au toucher, les commandes
+                // passent par-dessus la page sans se recouvrir entre elles...
                 verifierSansChevauchement(tester, <Finder>[
                   _zone,
                   _dock,
                   if (_vignette.evaluate().isNotEmpty) _vignette,
                 ]);
-                // ... puis s'effacent seules, ENSEMBLE. SALLE-UN-SEUL-CORPS
-                // (directeur, 11/12/2026 : « le support est roi ») : au repos,
-                // la page prend toute la hauteur sous la ligne de la mention
-                // (zone sure exceptee) ; l'ile, la vignette et la barre
-                // d'appel sont parties ; rien n'est pose sur la page.
+                // ... puis s'effacent seules, ENSEMBLE. Au repos, la page prend
+                // toute la hauteur sous la ligne de la mention (zone sure
+                // exceptee) ; l'ile, la vignette et la barre d'appel sont
+                // parties ; rien n'est pose sur la page.
                 await _attendreLeRepos(tester);
                 _verifierMasques(tester);
                 final Rect mention = tester.getRect(
@@ -428,9 +424,8 @@ void main() {
     expect(find.byKey(TemoinBoutonMicro.clePastille), findsNothing);
   });
 
-  // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : l'Interface guidee suit
-  // la meme regle d'effacement ; au repos, la page a toute la hauteur et
-  // rien n'est pose dessus ; un toucher ramene les boutons.
+  // L'Interface guidee suit la meme regle d'effacement ; au repos, la page a
+  // toute la hauteur et rien n'est pose dessus ; un toucher ramene les boutons.
   for (final Size taille in <Size>[
     const Size(390, 844),
     const Size(820, 1180),
@@ -473,27 +468,22 @@ void main() {
     });
   }
 
-  // Mesures du lot (UX_REVIEW_CORAN-ELEVE.md) : la boite de la page et la
-  // taille reelle du texte (largeur d'une ligne justifiee) chez l'eleve.
-  // Avant le lot (meme test sur 4e6e63f48) : 390 x 844, page 390 x 844,
-  // ligne 377 ; 820 x 1180, page 820 x 1180, ligne 628 ; 1280 x 800, page
-  // 622 x 800, ligne 426 ; 1440 x 900, page 700 x 900, ligne 479.
-  // Apres (pilote, 11/11 : « sans compacter la page du Coran ») : la meme
-  // taille partout. Sur ordinateur, tout est sur les cotes ; au telephone et
-  // a la tablette en portrait, la page garde l'ecran entier et les commandes
-  // passent par-dessus au toucher, puis s'effacent. Seule l'Interface guidee
-  // en portrait a une page plus petite (entre ses deux rangees).
-  // PAGES-FLUIDES (directeur, 12/11/2026 : « un cadre et des marges, pour
-  // lire sans que ca coince sur les cotes ») : la page se pose dans une
-  // marge (16 de chaque cote au telephone, davantage quand la boite le
-  // permet ; reserve de 12 ou 16 en haut et en bas). Ce que le texte y perd,
-  // mesure ici : 390 : 377 -> 346 (-8 %) ; 820 : 628 -> 611 (-3 %) ;
-  // 1280 : 426 -> 409 (-4 %) ; 1440 : 479 -> 462 (-4 %). La garde suit la
-  // nouvelle taille ; elle reste une garde contre tout autre retrecissement.
-  // DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026 : « le chrono cache le
-  // document ») : la rangee reservee de la barre prend le haut de l'ecran
-  // (64 a 820 x 1180) ; la page, bornee par sa hauteur a 820, perd 611 ->
-  // 577 (-6 %). A 390, la page est bornee par sa largeur : rien ne change.
+  // Mesures du lot : la boite de la page et la taille reelle du texte (largeur
+  // d'une ligne justifiee) chez l'eleve. Avant le lot (meme test sur 4e6e63f48)
+  // : 390 x 844, page 390 x 844, ligne 377 ; 820 x 1180, page 820 x 1180, ligne
+  // 628 ; 1280 x 800, page 622 x 800, ligne 426 ; 1440 x 900, page 700 x 900,
+  // ligne 479. Apres : la meme taille partout. Sur ordinateur, tout est sur les
+  // cotes ; au telephone et a la tablette en portrait, la page garde l'ecran
+  // entier et les commandes passent par-dessus au toucher, puis s'effacent.
+  // Seule l'Interface guidee en portrait a une page plus petite (entre ses deux
+  // rangees). La page se pose dans une marge (16 de chaque cote au telephone,
+  // davantage quand la boite le permet ; reserve de 12 ou 16 en haut et en
+  // bas). Ce que le texte y perd, mesure ici : 390 : 377 -> 346 (-8 %) ; 820 :
+  // 628 -> 611 (-3 %) ; 1280 : 426 -> 409 (-4 %) ; 1440 : 479 -> 462 (-4 %). La
+  // garde suit la nouvelle taille ; elle reste une garde contre tout autre
+  // retrecissement. La rangee reservee de la barre prend le haut de l'ecran (64
+  // a 820 x 1180) ; la page, bornee par sa hauteur a 820, perd 611 -> 577 (-6
+  // %). A 390, la page est bornee par sa largeur : rien ne change.
   final Map<double, double> lignes = <double, double>{
     390: 346,
     820: 577,
@@ -513,8 +503,8 @@ void main() {
         ', ligne ${ligne.width.toStringAsFixed(0)} x '
         '${ligne.height.toStringAsFixed(1)}',
       );
-      // SALLE-1B : la page se pose entre ses rangees (rien ne la couvre), la
-      // ligne perd au plus 20 % de sa largeur d'avant.
+      // La page se pose entre ses rangees (rien ne la couvre), la ligne perd au
+      // plus 20 % de sa largeur d'avant.
       expect(ligne.width, greaterThanOrEqualTo(lignes[taille.width]! * 0.8));
     });
   }

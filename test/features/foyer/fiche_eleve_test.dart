@@ -1,12 +1,10 @@
-// La fiche eleve et ses sous-pages (lot B, sous-paquet 3), sur le VRAI
-// routeur.
+// La fiche eleve et ses sous-pages, sur le VRAI routeur.
 //
-// Chaque parcours part de la navigation et TOUCHE les boutons : onglet Foyer
-// de la barre basse, ligne du membre, lignes de la fiche, disques retour,
-// cartes, interrupteur, actions de photo. Un `routeur.go` seul ne prouve pas
-// qu'un ecran est atteignable (registre, section 5 bis) ; il ne sert ici
-// qu'aux etats (chargement, erreur, hors ligne, introuvable) d'un lien
-// profond.
+// Chaque parcours part de la navigation et TOUCHE les boutons : onglet Foyer de
+// la barre basse, ligne du membre, lignes de la fiche, disques retour, cartes,
+// interrupteur, actions de photo. Un `routeur.go` seul ne prouve pas qu'un
+// ecran est atteignable (registre, section 5 bis) ; il ne sert ici qu'aux etats
+// (chargement, erreur, hors ligne, introuvable) d'un lien profond.
 
 import 'dart:async';
 import 'dart:convert';
@@ -82,7 +80,6 @@ final Uint8List _png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
 );
 
-/// Un service d'appairage dont la lecture des eleves se pilote.
 class _AppairagePilote extends FauxServiceAppairage {
   bool echoue = false;
   Completer<void>? attente;
@@ -173,7 +170,7 @@ Future<GoRouter> _monter(
   ThemeMode mode = ThemeMode.light,
   InterfaceMode interface = InterfaceMode.standard,
   TextDirection? direction,
-  // Le nom de la ligne finance (FI-COUPE-2) pour le meme sens de lecture.
+  // Le nom de la ligne finance pour le meme sens de lecture.
   TextDirection? sens,
   double echelle = 1,
   SessionState? session,
@@ -224,7 +221,7 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 
 /// Onglet Foyer de la barre basse, puis la ligne du membre A1.
 Future<void> _ouvrirFicheA1(WidgetTester tester) async {
-  // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre.
+  // Le Foyer n'est plus dans la barre.
   GoRouter.of(tester.element(find.byType(NavShell).first))
       .go(Routes.tuteurFoyer);
   await stabiliser(tester);
@@ -409,7 +406,7 @@ void main() {
       expect(_etat(NatureEtat.horsLigne), findsOneWidget);
       expect(_etat(NatureEtat.echecServeur), findsNothing);
       expect(find.byType(DisqueRetour), findsOneWidget);
-      // EA-HL-DOUBLE-1 : le bandeau dit le reseau, le bloc dit ce qui manque.
+      // Le bandeau dit le reseau, le bloc dit ce qui manque.
       expectSansDonnees(t.ficheEleve.sansDonnees);
     });
 
@@ -483,8 +480,8 @@ void main() {
       return (routeur, avatar, appairage);
     }
 
-    // CAMARADES (directeur, 12/11/2026) : la legende dit aux parents qui
-    // voit la photo (son enseignant, les eleves de sa classe, la direction).
+    // CAMARADES : la legende dit aux parents qui voit la photo (son enseignant,
+    // les eleves de sa classe, la direction).
     testWidgets('la legende de la photo dit qui la voit', (
       WidgetTester tester,
     ) async {
@@ -564,9 +561,9 @@ void main() {
       expect(find.text(t.ficheEleve.informations.changer), findsOneWidget);
     });
 
-    // PHOTO-FOYER (07/11/2026) : une seule cle par personne. Quand la
-    // personne de la fiche est le tuteur connecte lui-meme, sa photo passe par
-    // sa porte d'adulte (`poser_ma_photo`), jamais par `poser_photo_eleve`.
+    // Une seule cle par personne. Quand la personne de la fiche est le tuteur
+    // connecte lui-meme, sa photo passe par sa porte d'adulte
+    // (`poser_ma_photo`), jamais par `poser_photo_eleve`.
     testWidgets('sa propre photo : poser_ma_photo, pas poser_photo_eleve', (
       WidgetTester tester,
     ) async {
@@ -596,9 +593,7 @@ void main() {
       );
     });
 
-    // Captures R3 de PHOTO-FOYER : la photo du tuteur lui-meme, enregistree
-    // par sa porte d'adulte. Donnees de test seulement ; jamais sans
-    // CAPTURE_DIR.
+    // Donnees de test seulement ; jamais sans CAPTURE_DIR.
     group('Captures PHOTO-FOYER', skip: sautSansCapture, () {
       setUpAll(chargerPolicesDuDepot);
       setUp(masquerRubanDebug);
@@ -634,9 +629,8 @@ void main() {
       }
     });
 
-    // Captures R3 de FLUIDITE-FOYER : l'envoi de la photo en cours, avec
-    // l'attente animee du bouton partage. Donnees de test ; jamais sans
-    // CAPTURE_DIR. L'attente boucle : une duree fixe, jamais « settle ».
+    // Donnees de test ; jamais sans CAPTURE_DIR. L'attente boucle : une duree
+    // fixe, jamais « settle ».
     group('Captures FLUIDITE-FOYER', skip: sautSansCapture, () {
       setUpAll(chargerPolicesDuDepot);
       setUp(masquerRubanDebug);
@@ -664,9 +658,9 @@ void main() {
       }
     });
 
-    // DECISION-FLUIDITE (07/11/2026) : pendant l'envoi, l'attente animee
-    // du bouton partage (ActionPrincipale.enCours), jamais une barre posee a
-    // la main ; ni « Annuler » ni « Choisir une autre photo » pendant l'envoi.
+    // Pendant l'envoi, l'attente animee du bouton partage
+    // (ActionPrincipale.enCours), jamais une barre posee a la main ; ni «
+    // Annuler » ni « Choisir une autre photo » pendant l'envoi.
     testWidgets('envoi en cours : le bouton garde sa place et attend', (
       WidgetTester tester,
     ) async {
@@ -770,7 +764,7 @@ void main() {
       );
       await _toucher(tester, find.byKey(EditeurPhotoEleve.choisirKey));
       expect(find.text(t.ficheEleve.informations.horsLigne), findsOneWidget);
-      // BOUTONS-GRISES-1 : l'envoi qui ne peut pas aboutir n'est pas rendu.
+      // L'envoi qui ne peut pas aboutir n'est pas rendu.
       expect(find.byKey(EditeurPhotoEleve.envoyerKey), findsNothing);
       expect(avatar.depots, isEmpty);
     });
@@ -859,7 +853,6 @@ void main() {
         findsOneWidget,
       );
       await _toucher(tester, find.text(t.ficheEleve.inscription.classe));
-      // Tri du 31/10/2026 : catalogue ferme (production), le parcours.
       expect(lieu(routeur), Routes.parcoursPour(a1));
     });
 
@@ -968,7 +961,7 @@ void main() {
       expect(find.text('Présentation standard'), findsOneWidget);
       expect(find.textContaining('préfère des écrans aérés'), findsOneWidget);
       expect(find.textContaining('plus denses'), findsOneWidget);
-      // MA2 : memes rubriques et memes droits dans les deux presentations.
+      // Memes rubriques et memes droits dans les deux presentations.
       expect(find.textContaining('Toutes les rubriques'), findsNothing);
       expect(
         find.textContaining('Mêmes rubriques et mêmes droits'),
@@ -1127,7 +1120,7 @@ void main() {
           ),
         ];
       await _monter(tester, appairage: appairage);
-      // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre.
+      // Le Foyer n'est plus dans la barre.
       GoRouter.of(tester.element(find.byType(NavShell).first))
           .go(Routes.tuteurFoyer);
       await stabiliser(tester);
@@ -1339,9 +1332,9 @@ void main() {
         find.byKey(FicheElevePage.appareilsKey),
       );
       expect(appareils.left, greaterThan(parametres.right));
-      // L4 (11/12/2026) : deux colonnes des le haut de la page. L'identite
-      // est a gauche, au-dessus des parametres ; les appareils, a droite, a
-      // la hauteur de l'identite.
+      // Deux colonnes des le haut de la page. L'identite est a gauche,
+      // au-dessus des parametres ; les appareils, a droite, a la hauteur de
+      // l'identite.
       final Rect entete = tester.getRect(find.byKey(FicheElevePage.enteteKey));
       expect(entete.bottom, lessThan(parametres.top));
       expect(entete.right, lessThan(appareils.left));
@@ -1365,11 +1358,7 @@ void main() {
     });
   });
 
-  // EA-HL-DOUBLE-1c : sombre, Interface guidee et texte x2 de la fiche
-  // eleve hors ligne (revue EA-HL-DOUBLE-1-R, m4). Sautees sans CAPTURE_DIR.
-  // EA-HL-DOUBLE-1e : l'echec d'ecriture de la presentation dit la cause
-  // probable sans l'affirmer (K-59). 390, 320 texte x2 en LTR et RTL.
-  // Sautees sans CAPTURE_DIR.
+  // Sautees sans CAPTURE_DIR. Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1e', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -1411,8 +1400,6 @@ void main() {
     }
   });
 
-  // EA-HL-DOUBLE-1d : 320 texte x2 en LTR et RTL de la fiche eleve hors
-  // ligne, sans et avec donnees (revue EA-HL-DOUBLE-1c-R, mineur 2).
   // Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1d', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -1520,8 +1507,8 @@ void main() {
     }
   });
 
-  // EA-HL-DOUBLE-1 (reprise) : captures de preuve de la fiche eleve hors
-  // ligne, sans donnees et avec donnees. Sautees sans CAPTURE_DIR.
+  // Captures de preuve de la fiche eleve hors ligne, sans donnees et avec
+  // donnees. Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -1692,9 +1679,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // Revue FI-2-R M1 : la fleche de chaque carte du Foyer va au bout de la
-    // carte a toute largeur, pas juste apres le texte ; dans les deux sens de
-    // lecture (revue FI-2-CORR-R, mineur 4).
     for (final double largeur in const <double>[390, 1024, 1440]) {
       for (final TextDirection sens in TextDirection.values) {
         testWidgets('Foyer ${largeur.toInt()} px, ${sens.name} : la fleche au '
@@ -1737,8 +1721,6 @@ void main() {
       }
     }
 
-    // Revue FI-2-CORR-R, mineur 5 : la ligne « Couleur du profil » ne dit
-    // « Sans couleur » qu'une fois la lecture faite.
     testWidgets('fiche, couleurs en cours de lecture : aucune legende, jamais '
         '« Sans couleur »', (WidgetTester tester) async {
       await _monter(
@@ -1766,8 +1748,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // Revue FI-2-CORR-R, mineur 2 : la page Couleur nomme TOUS les autres
-    // profils qui ont deja la couleur (prenomsJoints branche dans la page).
     testWidgets('page Couleur : une couleur prise par deux autres profils les '
         'nomme tous les deux', (WidgetTester tester) async {
       const EleveDuFoyer a3 = EleveDuFoyer(
@@ -1815,9 +1795,9 @@ void main() {
         ),
         findsNothing,
       );
-      // FI-COUPE-2 : la couleur du profil ouvert (Ciel) est la retenue ; sans
-      // l'exclusion du profil ouvert, c'est la phrase « Deja choisie pour
-      // Eleve A1 » qui l'avouerait, et le libelle du rond Ciel.
+      // La couleur du profil ouvert (Ciel) est la retenue ; sans l'exclusion du
+      // profil ouvert, c'est la phrase « Deja choisie pour Eleve A1 » qui
+      // l'avouerait, et le libelle du rond Ciel.
       final String priseParLui = t.ficheEleve.couleur.dejaPrise(
         prenom: 'Élève A1',
       );
@@ -1895,10 +1875,8 @@ void main() {
     });
   });
 
-  // FLUIDITE-REGLAGES-FOYER (DECISION-FLUIDITE, 07/11/2026 : « un reglage
-  // d'affichage » est une action instantanee). Le choix s'affiche avant la
-  // reponse du serveur ; si le serveur refuse, le choix d'avant revient et la
-  // phrase d'echec le dit.
+  // Le choix s'affiche avant la reponse du serveur ; si le serveur refuse, le
+  // choix d'avant revient et la phrase d'echec le dit.
   group('FLUIDITE-REGLAGES-FOYER', () {
     Set<String> interfaceAffichee(WidgetTester tester) => tester
         .widget<ChoiceCardGroup>(
@@ -2075,11 +2053,10 @@ void main() {
     });
   });
 
-  // FI-COUPE-2 (captures FI-2-CORR-MINEURS) : a 320 px et texte a 200 %,
-  // aucun mot coupe au milieu, dans les deux sens de lecture : la fiche
-  // (« Abdourahmane » dans le titre et la carte d'identite, « Informations »
-  // dans une rubrique) et la page Couleur (« Couleur du profil »). En vraies
-  // polices : la mesure par mot depend des glyphes.
+  // A 320 px et texte a 200 %, aucun mot coupe au milieu, dans les deux sens de
+  // lecture : la fiche (« Abdourahmane » dans le titre et la carte d'identite,
+  // « Informations » dans une rubrique) et la page Couleur (« Couleur du profil
+  // »). En vraies polices : la mesure par mot depend des glyphes.
   group('FI-COUPE-2 : aucun mot coupe a 320 px, texte a 200 %', () {
     setUpAll(chargerPolicesDuDepot);
 

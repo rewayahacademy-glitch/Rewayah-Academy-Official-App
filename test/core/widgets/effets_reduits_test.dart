@@ -1,8 +1,8 @@
-// « Reduire les effets » (Compte > Accessibilite) branche (garde-cap,
-// 11/11/2026) : il coupe les lumieres. Sous `EffetsReduits(actifs: true)`,
-// ni `HaloLumiere` (donc ni le cercle Compte) ni `LumiereAutour` ne peignent
-// de lumiere, et l'arbitre n'a rien a faire tourner. Le reglage arrive par la
-// preference de l'appareil, via `ReglageMouvement`.
+// « Reduire les effets » (Compte > Accessibilite) branche : il coupe les
+// lumieres. Sous `EffetsReduits(actifs: true)`, ni `HaloLumiere` (donc ni le
+// cercle Compte) ni `LumiereAutour` ne peignent de lumiere, et l'arbitre n'a
+// rien a faire tourner. Le reglage arrive par la preference de l'appareil, via
+// `ReglageMouvement`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

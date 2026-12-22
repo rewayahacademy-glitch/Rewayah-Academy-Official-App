@@ -1,21 +1,20 @@
-// CAND-04 : l'inscription sans code du candidat enseignant. Ce que le test
-// prouve, par les gestes d'une personne :
+// L'inscription sans code du candidat enseignant. Ce que le test prouve, par
+// les gestes d'une personne :
 //
 // - les liens sans code ne sont rendus que si le serveur dit l'inscription
-//   ouverte ; fermee, illisible ou sans lot serveur, le bloc reste celui
-//   d'aujourd'hui (l'academie invite par courriel, le code est l'entree) ;
-// - les etapes se calculent selon l'usage : le candidat a cinq etapes
-//   (usage, identite, genre, telephone, recapitulatif), le tuteur en garde
-//   quatre ;
+// ouverte ; fermee, illisible ou sans lot serveur, le bloc reste celui
+// d'aujourd'hui (l'academie invite par courriel, le code est l'entree) ;
+// - les etapes se calculent selon l'usage : le candidat a cinq etapes (usage,
+// identite, genre, telephone, recapitulatif), le tuteur en garde quatre ;
 // - le telephone : l'indicatif se choisit (cartes, puis recherche en francais,
-//   en arabe ou par l'indicatif), le numero se saisit sans l'indicatif, et part
-//   au format international ;
+// en arabe ou par l'indicatif), le numero se saisit sans l'indicatif, et part
+// au format international ;
 // - le recapitulatif ajoute la langue (deux cartes, la langue active deja
-//   retenue) et la case de confidentialite, jamais precochee, exigee a l'ecran,
-//   avec la version du texte que le lien ouvre ;
+// retenue) et la case de confidentialite, jamais precochee, exigee a l'ecran,
+// avec la version du texte que le lien ouvre ;
 // - chaque issue du serveur se dit en mots, avec quoi faire ; le succes et le
-//   depassement du plafond horaire ont la meme reponse, sans aucun signe
-//   qu'une adresse ou un telephone est deja connu ;
+// depassement du plafond horaire ont la meme reponse, sans aucun signe qu'une
+// adresse ou un telephone est deja connu ;
 // - hors ligne : pas de bouton, une phrase.
 
 import 'dart:async';
@@ -281,8 +280,8 @@ Future<void> _versLeRecap(
   await tester.pumpAndSettle();
 }
 
-/// CANDIDATURE-UX (14/11/2026) : captures R3 du choix de la langue (Francais,
-/// arabe, anglais), sautees sans `CAPTURE_DIR`.
+/// Captures R3 du choix de la langue (Francais, arabe, anglais), sautees sans
+/// `CAPTURE_DIR`.
 void _capturesLangue() {
   group(
     'CANDIDATURE-UX : captures du choix de la langue',
@@ -581,9 +580,9 @@ void main() {
       expect(_brouillon(tester).nom, isEmpty);
     });
 
-    // ONBOARDING-PRAXIS (directeur, 22/11/2026) : le titulaire a tout dit
-    // dans le questionnaire ; apres la connexion, un seul ecran, sans
-    // telephone, sans langue de l'application, sans case de confidentialite.
+    // Le titulaire a tout dit dans le questionnaire ; apres la connexion, un
+    // seul ecran, sans telephone, sans langue de l'application, sans case de
+    // confidentialite.
     testWidgets('le titulaire n a plus qu un ecran, sans telephone', (
       WidgetTester tester,
     ) async {
@@ -609,9 +608,8 @@ void main() {
       expect(find.byKey(_caseConfidentialite), findsNothing);
     });
 
-    // UX-024 (FOYER-UX, 06/11/2026, inclus dans CAND-04) : le parent tapait
-    // le nom de l'enfant ; la question et l'aide de l'identite suivent
-    // l'usage.
+    // Le parent tapait le nom de l'enfant ; la question et l'aide de l'identite
+    // suivent l'usage.
     for (final (UsageInscription usage, String question, String? aide) cas
         in <(UsageInscription, String, String?)>[
           (
@@ -828,7 +826,7 @@ void main() {
       expect(find.text(t.inscription.telephone.numeroInvalide), findsOneWidget);
       await tester.enterText(find.byKey(TelephoneEtape.numeroKey), '12');
       await _continuer(tester);
-      // NUMERO-LONGUEUR-PAYS (15/12/2026) : trop court, la phrase compte.
+      // Trop court, la phrase compte.
       expect(
         find.text(
           'Ce numéro a 2 chiffres\u00a0; un numéro de ce pays (France) en a 9.',
@@ -1031,7 +1029,7 @@ void main() {
         expect(find.text(t.inscription.langue.question), findsOneWidget);
         expect(find.byKey(_carteFrancais), findsOneWidget);
         expect(find.byKey(_carteArabe), findsOneWidget);
-        // CANDIDATURE-UX (14/11/2026) : l'anglais aussi, toute langue chargee.
+        // L'anglais aussi, toute langue chargee.
         expect(find.byKey(_carteAnglais), findsOneWidget);
         expect(find.text(t.inscription.langue.anglais), findsOneWidget);
         // La case : jamais precochee, avec son lien.
@@ -1905,8 +1903,8 @@ void main() {
       await ecrire(tester, prenomArabe, nomArabe);
       expect(find.byKey(champLatin), findsNothing);
       await _continuer(tester);
-      // ONBOARDING-PRAXIS : apres l'identite, le titulaire va a son seul
-      // ecran (la route du recapitulatif).
+      // Apres l'identite, le titulaire va a son seul ecran (la route du
+      // recapitulatif).
       expect(hote.chemin, Routes.inscriptionRecapitulatif);
       expect(_brouillon(tester).nomLatinAEnvoyer, isNull);
     });

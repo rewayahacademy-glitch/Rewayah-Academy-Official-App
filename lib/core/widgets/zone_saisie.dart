@@ -31,31 +31,30 @@ class EnvoiZoneSaisie {
   final Key? cle;
 }
 
-/// La zone de saisie de texte multiligne du produit (SUPERPOS-1, decision
-/// du 05/10/2026 prise par delegation) : **seul point d'entree** d'un champ
-/// de plusieurs lignes.
+/// La zone de saisie de texte multiligne du produit : **seul point d'entree**
+/// d'un champ de plusieurs lignes.
 ///
-/// - **Style du systeme de design** : rayon, fond, filet et marges viennent
-///   du theme (`inputDecorationTheme` : `AppRadius.sm`, `surfaceSunken`,
-///   filet `contour`, marge `AppSpacing.lg`), jamais d'un style local.
-/// - **La hauteur grandit avec le texte**, de [minLignes] a [maxLignes], et
-///   ne prend jamais plus des deux cinquiemes de la hauteur visible (clavier
-///   ouvert, texte agrandi) : au-dela, le champ defile en lui-meme et le
-///   contenu de la page reste lisible au-dessus.
+/// - **Style du systeme de design** : rayon, fond, filet et marges viennent du
+/// theme (`inputDecorationTheme` : `AppRadius.sm`, `surfaceSunken`, filet
+/// `contour`, marge `AppSpacing.lg`), jamais d'un style local.
+/// - **La hauteur grandit avec le texte**, de [minLignes] a [maxLignes], et ne
+/// prend jamais plus des deux cinquiemes de la hauteur visible (clavier ouvert,
+/// texte agrandi) : au-dela, le champ defile en lui-meme et le contenu de la
+/// page reste lisible au-dessus.
 /// - **Bouton d'envoi integre et centre** ([envoi]) : une icone nommee
-///   (`BoutonIcone`, cible de 48, infobulle et lecteur d'ecran), posee DANS
-///   le rectangle du champ, a son bord de fin, centree en hauteur quelle que
-///   soit la hauteur du champ ; la fleche se miroite en arabe.
-/// - **Jamais de bouton grise** : tant que le champ est vide, le bouton
-///   n'est pas rendu (sa place reste reservee, le texte ne saute pas) et
-///   [explication] dit pourquoi, sous le champ.
+/// (`BoutonIcone`, cible de 48, infobulle et lecteur d'ecran), posee DANS le
+/// rectangle du champ, a son bord de fin, centree en hauteur quelle que soit la
+/// hauteur du champ ; la fleche se miroite en arabe.
+/// - **Jamais de bouton grise** : tant que le champ est vide, le bouton n'est
+/// pas rendu (sa place reste reservee, le texte ne saute pas) et [explication]
+/// dit pourquoi, sous le champ.
 /// - **L'etiquette est posee au-dessus du champ**, jamais en etiquette
-///   flottante a cheval sur le filet : a 320 en texte double, celle-ci se
-///   coupait en ellipse, ou passait sur deux lignes par-dessus le contenu
-///   au-dessus du champ (une bulle du fil). Un champ d'envoi ne la montre
-///   pas : son invite la dit, le lecteur d'ecran la lit ([libelleVisible]).
+/// flottante a cheval sur le filet : a 320 en texte double, celle-ci se coupait
+/// en ellipse, ou passait sur deux lignes par-dessus le contenu au-dessus du
+/// champ (une bulle du fil). Un champ d'envoi ne la montre pas : son invite la
+/// dit, le lecteur d'ecran la lit ([libelleVisible]).
 /// - Les aides et erreurs passent a la ligne autant qu'il le faut : jamais
-///   coupees a 320 px en texte double.
+/// coupees a 320 px en texte double.
 class ZoneSaisie extends StatelessWidget {
   /// Cree la zone.
   const ZoneSaisie({
@@ -120,20 +119,19 @@ class ZoneSaisie extends StatelessWidget {
   /// L'envoi integre, ou `null` : un champ de formulaire.
   final EnvoiZoneSaisie? envoi;
 
-  /// BULLES-MESSAGERIE : vrai, le champ est une pilule arrondie (le champ
-  /// d'ecriture d'une conversation). MESSAGERIE-COULEURS (directeur,
-  /// 16/11/2026, capture : « le champ devient presque un cercle et le texte est
-  /// coupe ») : le rayon est FIXE, `AppRadius.lg` ; une ligne garde l'aspect
-  /// d'une pilule, puis le rayon ne grandit plus : un rectangle arrondi, comme
-  /// WhatsApp ou iMessage. Avec `AppRadius.full`, Flutter ramenait le rayon a
-  /// la moitie de la hauteur, donc un demi-cercle a quatre lignes.
+  /// Vrai, le champ est une pilule arrondie (le champ d'ecriture d'une
+  /// conversation). Le rayon est FIXE, `AppRadius.lg` ; une ligne garde
+  /// l'aspect d'une pilule, puis le rayon ne grandit plus : un rectangle
+  /// arrondi, comme WhatsApp ou iMessage. Avec `AppRadius.full`, Flutter
+  /// ramenait le rayon a la moitie de la hauteur, donc un demi-cercle a quatre
+  /// lignes.
   final bool pilule;
 
   /// Vrai : le texte se lit sans se modifier.
   final bool lectureSeule;
 
   /// Vrai pour un champ de code (invitation, vérification) : ni copier ni
-  /// coller (directeur, 07/11/2026). Les autres champs gardent les deux.
+  /// coller. Les autres champs gardent les deux.
   final bool champDeCode;
 
   /// Vrai : le champ prend le focus a l'ouverture.
@@ -154,15 +152,12 @@ class ZoneSaisie extends StatelessWidget {
   /// La validation au clavier (avec [actionClavier] autre que `newline`).
   final ValueChanged<String>? onSubmitted;
 
-  /// Le sens d'ecriture du champ, ou `null` : celui de l'ecran. Un texte
-  /// libre (les mots d'un enseignant) prend le sens de sa premiere lettre
-  /// (CARTES-PERSO-1b, `sensDeLaSaisie`).
+  /// Le sens d'ecriture du champ, ou `null` : celui de l'ecran. Un texte libre
+  /// (les mots d'un enseignant) prend le sens de sa premiere lettre.
   final TextDirection? sens;
 
-  /// Vrai : sans [sens] fixe, le champ prend le sens du texte TAPE, recalcule
-  /// a chaque frappe (PE-D11, directeur, 19/11/2026 : arabe de droite a
-  /// gauche, latin de gauche a droite, quelle que soit la langue de
-  /// l'interface) ; vide, celui de l'ecran. Le champ d'un message l'emploie.
+  /// Vrai : sans [sens] fixe, le champ prend le sens du texte TAPE, recalcule a
+  /// chaque frappe ; vide, celui de l'ecran. Le champ d'un message l'emploie.
   final bool sensDeLaFrappe;
 
   /// Vrai quand ce que l'on saisit est du CONTENU (le nom, la description d'un
@@ -254,9 +249,8 @@ class ZoneSaisie extends StatelessWidget {
         border: pilule ? _enPilule(context, theme.border) : null,
         enabledBorder: pilule ? _enPilule(context, theme.enabledBorder) : null,
         focusedBorder: pilule ? _enPilule(context, theme.focusedBorder) : null,
-        // L'aide du champ vide passe a la ligne entre ses mots, jamais dans
-        // un mot (« administratio / n… » a 320 en texte double, SUPERPOS-1) :
-        // le style d'aide du theme, rendu par `TexteSansCoupure`.
+        // L'aide du champ vide passe a la ligne entre ses mots, jamais dans un
+        // mot : le style d'aide du theme, rendu par `TexteSansCoupure`.
         hint: aide == null
             ? null
             : TexteSansCoupure(
@@ -294,10 +288,10 @@ class ZoneSaisie extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Le nom est deja lu sur le champ : l'ecrit ne le redit pas.
-        // COUPE-MOTS-4 : un mot lie a sa ponctuation par une espace
-        // insecable (« changement ? ») qui ne tient pas sur la ligne reduit
-        // son echelle au lieu de laisser le signe seul a la ligne.
+        // Le nom est deja lu sur le champ : l'ecrit ne le redit pas. Un mot lie
+        // a sa ponctuation par une espace insecable (« changement ? ») qui ne
+        // tient pas sur la ligne reduit son echelle au lieu de laisser le signe
+        // seul a la ligne.
         ExcludeSemantics(
           child: TexteSansCoupure(
             libelle,

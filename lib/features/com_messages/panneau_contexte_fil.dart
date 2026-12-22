@@ -1,21 +1,18 @@
-// Le panneau de contexte d'un fil metier (`ThreadContextPanel`, spec
-// section 19 « objet, participants, raccourcis » ; COM-W01, colonne de
-// droite ; spec section 25 « objet lie inaccessible », « piece jointe
-// indisponible »).
+// Le panneau de contexte d'un fil metier.
 //
-// Trois blocs, rendus seulement s'ils ont quelque chose a dire (aucune
-// section vide decorative) :
+// Trois blocs, rendus seulement s'ils ont quelque chose a dire (aucune section
+// vide decorative) :
 //
-// - les objets lies : chacun ouvre son module canonique (le raccourci du
-//   fil, spec section 14), et seulement s'il a une destination et qu'il est
-//   encore accessible ; sinon il est nomme sans chevron, avec la raison ;
+// - les objets lies : chacun ouvre son module canonique (le raccourci du fil,
+// spec section 14), et seulement s'il a une destination et qu'il est encore
+// accessible ; sinon il est nomme sans chevron, avec la raison ;
 // - les participants : nom et fonction deja rediges, jamais une coordonnee
-//   (spec section 3.1) ;
+// (spec section 3.1) ;
 // - les fichiers partages du fil : cartes du socle, sans URL ni chemin.
 //
 // Ce qu'on ne reprend pas de la maquette : « Parametres de la conversation »
-// (Suivi, Mode silencieux), « Voir tout », la presence en ligne et les menus
-// de participant n'ont aucun contrat (UX_REVIEW L0, ecart 13).
+// (Suivi, Mode silencieux), « Voir tout », la presence en ligne et les menus de
+// participant n'ont aucun contrat (UX_REVIEW L0, ecart 13).
 
 import 'dart:async';
 
@@ -131,9 +128,9 @@ class PanneauContexteFil extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Apercu du profil (directeur, 14/11/2026) : dans un fil de
-        // candidature, quand la personne qui lit est l'equipe (rendu par le
-        // serveur), le profil du candidat d'abord.
+        // Apercu du profil : dans un fil de candidature, quand la personne qui
+        // lit est l'equipe (rendu par le serveur), le profil du candidat
+        // d'abord.
         if (_candidatPourLEquipe(fil)
             case final Participant candidat) ...<Widget>[
           ApercuProfilCandidat(
@@ -158,17 +155,14 @@ class PanneauContexteFil extends StatelessWidget {
           lignes: <LigneRubrique>[
             for (final Participant q in fil.participants)
               LigneRubrique(
-                // PHOTOS-2b et #Ra_staff : la photo d'une personne, l'icone
-                // de l'application pour l'equipe, les initiales d'une famille.
                 meneur: AvatarParticipant(
                   participant: q,
                   repli: q.nomAffiche,
                   diametre: AppAvatar.petit,
                 ),
                 libelle: q.nomMarque,
-                // Compte officiel : la mention IA se lit ici, dans les
-                // details du profil, jamais dans chaque bulle (directeur,
-                // 17/11/2026).
+                // Compte officiel : la mention IA se lit ici, dans les details
+                // du profil, jamais dans chaque bulle.
                 legende: q.estSoi
                     ? p.vous
                     : q.officiel
@@ -197,8 +191,8 @@ class PanneauContexteFil extends StatelessWidget {
           PileCartes(
             key: cleFichiers,
             children: <Widget>[
-              // L'ouverture passera par un jeton ephemere (COM-BR-04) : tant
-              // qu'il n'existe pas, « Ouvrir » n'est pas rendu.
+              // L'ouverture passera par un jeton ephemere : tant qu'il n'existe
+              // pas, « Ouvrir » n'est pas rendu.
               for (final PieceJointe piece in pieces)
                 CartePieceJointe(piece: piece),
             ],
@@ -220,7 +214,7 @@ class PanneauContexteFil extends StatelessWidget {
         : p.inaccessible;
     final String? chemin = e.destination;
     // Sans destination (ou objet devenu inaccessible), la ligne nomme l'objet
-    // sans chevron ni geste : rien n'est grise (R-COM-11).
+    // sans chevron ni geste : rien n'est grise.
     if (chemin == null) {
       return LigneRubrique(
         icone: icone,
@@ -272,10 +266,10 @@ class _FichiersPartiels extends StatelessWidget {
   }
 }
 
-/// La fiche du profil d'un compte officiel : la phrase du profil
-/// (SECRETAIRE-IA §11) sous la ligne du participant, qui porte son nom marque
-/// et la mention IA en petit et en gris. « Parler a l'equipe » n'est pas
-/// rendu ici : le panneau ne tient aucun port pour ouvrir une conversation.
+/// La fiche du profil d'un compte officiel : la phrase du profil sous la ligne
+/// du participant, qui porte son nom marque et la mention IA en petit et en
+/// gris. « Parler a l'equipe » n'est pas rendu ici : le panneau ne tient aucun
+/// port pour ouvrir une conversation.
 class _FicheCompteOfficiel extends StatelessWidget {
   const _FicheCompteOfficiel({required this.participant});
 

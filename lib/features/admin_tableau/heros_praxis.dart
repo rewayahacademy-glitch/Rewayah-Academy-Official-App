@@ -314,9 +314,9 @@ class _EtatHerosPraxis extends State<HerosPraxis> {
           PositionedDirectional(
             end: AppSpacing.xxl,
             top: -PraxisVivant.assisePour(taille),
-            // H7 : Praxis se reconstruit a chaque image quand il est eveille ;
-            // son ilot evite de remettre en page et de repeindre tout le
-            // tableau de bord a chaque image ([IlotVivant]).
+            // Praxis se reconstruit a chaque image quand il est eveille ; son
+            // ilot evite de remettre en page et de repeindre tout le tableau de
+            // bord a chaque image ([IlotVivant]).
             child: IgnorePointer(
               child: IlotVivant(
                 taille: Size(taille, PraxisVivant.hauteurPour(taille)),

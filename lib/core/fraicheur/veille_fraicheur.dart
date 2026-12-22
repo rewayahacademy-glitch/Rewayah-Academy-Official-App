@@ -1,7 +1,7 @@
-// La veille de fraicheur (fiche du 27/10/2026, lignes 1 a 9) : un seul
-// service, ouvert des qu'une personne est connectee, ferme a la deconnexion,
-// qui invalide les lectures Riverpod de la famille concernee a chaque signal
-// du serveur. Au retour du reseau, il se reabonne et relit tout (ligne 2).
+// La veille de fraicheur : un seul service, ouvert des qu'une personne est
+// connectee, ferme a la deconnexion, qui invalide les lectures Riverpod de la
+// famille concernee a chaque signal du serveur. Au retour du reseau, il se
+// reabonne et relit tout (ligne 2).
 
 import 'dart:async';
 
@@ -14,11 +14,11 @@ import '../../features/accueil_famille/accueil_famille_page.dart'
     show classeDeLEleveProvider;
 import '../../features/admin_demandes_creneaux/demande_entiere.dart'
     show demandeEntiereProvider;
-import '../../features/admin_eleves/eleves_page.dart'
+import '../../features/admin_eleves/requete_eleves.dart'
     show elevesPremierePageProvider;
 import '../../features/admin_familles/familles_donnees.dart'
     show familleProvider, famillesChoixProvider;
-import '../../features/admin_familles/familles_page.dart'
+import '../../features/admin_familles/requete_familles.dart'
     show famillesPremierePageProvider;
 import '../../features/admin_inscriptions/etat_inscriptions.dart'
     show dossierInscriptionProvider, pageArriveesProvider;
@@ -117,14 +117,14 @@ final Map<FamilleLecture, List<void Function(Ref)>> lecturesVeillees =
         (Ref ref) => ref.invalidate(groupesEnseignantProvider),
         (Ref ref) => ref.invalidate(membresGroupeEnseignantProvider),
         (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
-        // D2 (08/11/2026) : les eleves du foyer. Un profil retire par la
-        // direction quitte ses classes ; une session deja ouverte le montrait
-        // jusqu'a la reconnexion. Relus aussi au retour sur un onglet ou dans
-        // l'application, et a « tirer pour rafraichir » (relecture generale).
+        // Un profil retire par la direction quitte ses classes ; une session
+        // deja ouverte le montrait jusqu'a la reconnexion. Relus aussi au
+        // retour sur un onglet ou dans l'application, et a « tirer pour
+        // rafraichir » (relecture generale).
         (Ref ref) => ref.invalidate(elevesDuFoyerProvider),
         // L'accueil de l'eleve en Interface guidee (classe et prochaine
-        // seance), sur l'appareil appaire comme ailleurs (29/10/2026) : une
-        // lecture a portee, qui suit le rang de la veille.
+        // seance), sur l'appareil appaire comme ailleurs : une lecture a
+        // portee, qui suit le rang de la veille.
         (Ref ref) => ref.read(generationVeilleProvider.notifier).avancer(),
       ],
       FamilleLecture.seances: <void Function(Ref)>[
@@ -151,23 +151,21 @@ final Map<FamilleLecture, List<void Function(Ref)>> lecturesVeillees =
       // une lecture sur l'autre appareil la fait relire.
       FamilleLecture.notifications: <void Function(Ref)>[
         (Ref ref) => ref.invalidate(notificationsTuteurProvider),
-        // REMPL-1 (31/10/2026) : une offre proposee ou prise arrive par une
-        // notification (`remplacement_propose`, `remplacement_pris`, posee
-        // par le declencheur de remplacements_seance) ; le tableau commun se
-        // relit aussitot au lieu d'attendre sa relecture de 30 s. Le signal ne
-        // dit pas quel evenement est arrive : toute notification le relit.
-        // Sans ecran qui l'ecoute, l'invalidation ne lit rien.
+        // Une offre proposee ou prise arrive par une notification
+        // (`remplacement_propose`, `remplacement_pris`, posee par le
+        // declencheur de remplacements_seance) ; le tableau commun se relit
+        // aussitot au lieu d'attendre sa relecture de 30 s. Le signal ne dit
+        // pas quel evenement est arrive : toute notification le relit. Sans
+        // ecran qui l'ecoute, l'invalidation ne lit rien.
         (Ref ref) => ref.invalidate(offresCommunesProvider),
       ],
     };
 
-/// PE-D12 (directeur, 19/11/2026 ; pilote, 20/11/2026 : « un geste qui
-/// montre une attente sans rien relire trompe la personne ») : ce que la
-/// relecture generale relit EN PLUS des familles veillees, quand on tire une
-/// page vers le bas (et au retour sur un onglet ou dans l'application, au
-/// plus toutes les 10 s). **Jamais sur un signal du serveur** : la veille
-/// garde exactement ses familles et ses delais. Une lecture d'accueil qui
-/// doit suivre le geste s'ajoute ICI. Sans ecran qui l'ecoute,
+/// PE-D12 : ce que la relecture generale relit EN PLUS des familles veillees,
+/// quand on tire une page vers le bas (et au retour sur un onglet ou dans
+/// l'application, au plus toutes les 10 s). **Jamais sur un signal du serveur**
+/// : la veille garde exactement ses familles et ses delais. Une lecture
+/// d'accueil qui doit suivre le geste s'ajoute ICI. Sans ecran qui l'ecoute,
 /// l'invalidation ne lit rien.
 final List<void Function(Ref)> lecturesDuGeste = <void Function(Ref)>[
   // L'accueil du candidat (`/attente`) : son dossier et sa candidature, la
@@ -250,13 +248,9 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
   final PortVisibilite visibilite = ref.watch(portVisibiliteProvider);
   StreamSubscription<SignalVeille>? abonnement;
   Timer? nonRejointe;
-  // PERF-C (29/11/2026) : en production, le 29/11, un candidat dont l'onglet
-  // restait cache relisait ses notifications 15 a 21 fois par heure : le
-  // navigateur ralentit le battement du canal d'un onglet cache, le canal se
-  // rejoint en boucle, et chaque jointure faisait tout relire. Cachee,
-  // l'application note la jointure et relit tout une fois, a son retour. Un
-  // changement signale par le serveur (une ligne precise) reste relu tout de
-  // suite.
+  // Cachee, l'application note la jointure et relit tout une fois, a son
+  // retour. Un changement signale par le serveur (une ligne precise) reste relu
+  // tout de suite.
   bool visible = visibilite.visible;
   bool aRelireAuRetour = false;
 
@@ -268,10 +262,10 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
 
   void ouvrir() {
     unawaited(abonnement?.cancel());
-    // Appareil de Hakim (27/10/2026) : le temps reel ne l'a pas prevenu, sans
-    // trace. Un canal qui ne se rejoint pas se dit desormais a la
-    // supervision, avec le role seulement (jamais une personne).
-    // Sans supervision demarree (tests, poste sans DSN), rien a prevenir.
+    // Appareil de Hakim : le temps reel ne l'a pas prevenu, sans trace. Un
+    // canal qui ne se rejoint pas se dit desormais a la supervision, avec le
+    // role seulement (jamais une personne). Sans supervision demarree (tests,
+    // poste sans DSN), rien a prevenir.
     nonRejointe?.cancel();
     nonRejointe = !Supervision.demarree
         ? null
@@ -348,21 +342,17 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
   });
 });
 
-// FLUIDITE-REACTIVITE (lot 2, ligne 53 de la carte des consequences,
-// 13/12/2026 ; CONTRAT-COMPORTEMENT §3 : « tous les compteurs et toutes les
-// listes qui le montrent changent avec lui ») : apres un geste de la gestion
-// des eleves (placer, creer une classe depuis des demandes, transferer,
-// corriger, prendre en charge, pause...), les listes Eleves, Familles,
-// Classes, Demandes, Arrivees, le dossier de l'eleve, le dossier de la classe
-// et les compteurs de la barre se relisent ensemble.
+// Apres un geste de la gestion des eleves (placer, creer une classe depuis des
+// demandes, transferer, corriger, prendre en charge, pause...), les listes
+// Eleves, Familles, Classes, Demandes, Arrivees, le dossier de l'eleve, le
+// dossier de la classe et les compteurs de la barre se relisent ensemble.
 //
 // UN seul endroit : la liste [lecturesApresGeste]. Les ecrans n'y recopient
-// rien. Les gestes qui passent par `appelerGeste` (et les quelques
-// adaptateurs qui ne passent pas par lui) emettent [signalerGeste] ; le
-// relais [relaisGestesProvider], monte par `RewayahApp`, appelle
-// [apresGeste]. Une lecture qu'aucun ecran ne regarde n'est pas relue
-// (Riverpod la marque seulement a relire) : le cout d'un geste reste celui
-// des listes affichees.
+// rien. Les gestes qui passent par `appelerGeste` (et les quelques adaptateurs
+// qui ne passent pas par lui) emettent [signalerGeste] ; le relais
+// [relaisGestesProvider], monte par `RewayahApp`, appelle [apresGeste]. Une
+// lecture qu'aucun ecran ne regarde n'est pas relue (Riverpod la marque
+// seulement a relire) : le cout d'un geste reste celui des listes affichees.
 
 /// Ce qu'un geste de la gestion des eleves peut changer : **toute nouvelle
 /// liste ou tout nouveau compteur de la direction qui montre un eleve, une
@@ -377,7 +367,7 @@ final List<ProviderOrFamily> lecturesApresGeste = <ProviderOrFamily>[
   dossierEleveProvider,
   ficheEleveDirectionProvider,
   conseilsEleveProvider,
-  // MANQUES-GESTES (14/12/2026) : ce qui manque et la derniere relance.
+  // Ce qui manque et la derniere relance.
   relanceFamilleProvider,
   famillesPremierePageProvider,
   famillesChoixProvider,

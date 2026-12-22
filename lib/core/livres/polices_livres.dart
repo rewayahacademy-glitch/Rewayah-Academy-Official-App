@@ -43,20 +43,20 @@ final Set<String> _famillesPretes = <String>{};
 
 /// Les enregistrements aupres du moteur, en cours ou reussis : une famille
 /// n'est JAMAIS donnee deux fois a `FontLoader`, meme quand une tentative
-/// expiree finit pendant qu'une autre a deja repris (revue du 04/12, point 1c).
+/// expiree finit pendant qu'une autre a deja repris.
 final Map<String, Future<void>> _enregistrements = <String, Future<void>>{};
 
 /// Les familles de `FontManifest.json`, lues une fois.
 Future<Set<String>>? _manifeste;
 
-/// Les polices des livres, pretes avant d'afficher une page (lot LIVRES-1).
+/// Les polices des livres, pretes avant d'afficher une page.
 ///
 /// Une famille declaree par `FontManifest.json` (section `fonts` de
-/// `pubspec.yaml`) est deja chargee par le moteur de Flutter avant la
-/// premiere image : rien n'est charge une seconde fois. Sinon le chargeur la
-/// donne (gardee sur l'appareil, ou telechargee puis gardee) et elle est
-/// enregistree sous son nom de famille. L'ecran attend [preparer] : jamais un
-/// texte qui s'affiche dans une police puis saute dans une autre.
+/// `pubspec.yaml`) est deja chargee par le moteur de Flutter avant la premiere
+/// image : rien n'est charge une seconde fois. Sinon le chargeur la donne
+/// (gardee sur l'appareil, ou telechargee puis gardee) et elle est enregistree
+/// sous son nom de famille. L'ecran attend [preparer] : jamais un texte qui
+/// s'affiche dans une police puis saute dans une autre.
 class PolicesLivres {
   /// Cree les polices sur [chargeur].
   PolicesLivres({
@@ -92,9 +92,9 @@ class PolicesLivres {
 
   /// « Reessayer » : oublie les tentatives deja finies en echec ou dont la
   /// borne est passee, pour que la prochaine demande reparte d'une nouvelle
-  /// tentative. Une preparation encore dans sa borne n'est jamais touchee
-  /// (revue du 04/12, point 1d), et une police deja enregistree ne l'est
-  /// jamais une seconde fois. Les polices pretes restent pretes.
+  /// tentative. Une preparation encore dans sa borne n'est jamais touchee, et
+  /// une police deja enregistree ne l'est jamais une seconde fois. Les polices
+  /// pretes restent pretes.
   static void relancer() {
     nombreDeRelances++;
     _pretes.removeWhere((String _, _Tentative t) => t.expiree || t.echouee);

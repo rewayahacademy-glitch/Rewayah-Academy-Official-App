@@ -1,6 +1,6 @@
-// EN-9 : captures de la salle A (panneau Eleves et file de recitation,
-// resume mobile, feuille Eleves, fiche en seance, appel cote eleve, notice
-// du parent). Jamais sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md).
+// Captures de la salle A (panneau Eleves et file de recitation, resume mobile,
+// feuille Eleves, fiche en seance, appel cote eleve, notice du parent). Jamais
+// sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

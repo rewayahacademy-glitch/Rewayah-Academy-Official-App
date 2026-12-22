@@ -1,5 +1,5 @@
-// HORLOGE-ET-LIEU, correction de la partie A (13/11/2026, B1) : l'heure d'un
-// creneau hebdomadaire de classe, pour une personne.
+// Correction de la partie A : l'heure d'un creneau hebdomadaire de classe, pour
+// une personne.
 //
 // Tout creneau est enregistre a l'heure de La Mecque (ou, tant que la classe
 // n'est pas convertie, dans le fuseau de la classe). Une personne ne lit JAMAIS
@@ -10,8 +10,8 @@
 // Le client n'a aucune base de fuseaux : le decalage et les changements d'heure
 // du fuseau du creneau viennent du serveur (`public.fuseau_vue`). Sans cette
 // lecture (serveur pas encore a jour, hors ligne), l'heure du creneau est dite
-// avec la ville de son fuseau (« mercredi 19:00 (heure de Paris) ») : vraie, jamais
-// une heure locale devinee.
+// avec la ville de son fuseau (« mercredi 19:00 (heure de Paris) ») : vraie,
+// jamais une heure locale devinee.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,9 +74,8 @@ class CreneauChezMoi {
 }
 
 /// L'instant (UTC) du prochain cours d'un creneau : jour ISO [jour], heure
-/// [heure] et [minute] (HORAIRES-MINUTES, 04/12/2026 : 18:30) dans
-/// [fuseauCreneau]. `null` quand un changement d'heure rend le decalage
-/// incertain.
+/// [heure] et [minute] dans [fuseauCreneau]. `null` quand un changement d'heure
+/// rend le decalage incertain.
 DateTime? prochainCoursUtc({
   required int jour,
   required int heure,
@@ -145,8 +144,8 @@ CreneauChezMoi? creneauChezMoi({
 /// Le jour, l'heure et la minute du prochain cours d'un creneau lus dans un
 /// AUTRE fuseau ([vers]) : pour comparer une heure saisie dans un fuseau a
 /// l'horaire d'une classe enregistre dans un autre. [minute] : celle du
-/// creneau (RESTES-CL R-08, 0 pour une heure pleine). `null` quand la minute
-/// lue n'est pas un quart d'heure ou que le calcul n'est pas sur.
+/// creneau. `null` quand la minute lue n'est pas un quart d'heure ou que le
+/// calcul n'est pas sur.
 ({int jour, int heure, int minute})? creneauDansFuseau({
   required int jour,
   required int heure,
@@ -188,12 +187,12 @@ String libelleCreneauChezMoi(CreneauChezMoi c, {bool capitale = false}) {
       : '$base · ${t.tc.groupe.horloges.mecqueEnSecond(heure: mecque)}';
 }
 
-/// Le jour et l'heure d'un creneau, a mettre dans une phrase (« {jour} a {heure} »).
-/// Avec la lecture : le jour et l'heure chez la personne, puis « Heure de La
-/// Mecque » en second. Sans elle : l'heure du creneau et la ville de son fuseau.
+/// Le jour et l'heure d'un creneau, a mettre dans une phrase (« {jour} a
+/// {heure} »). Avec la lecture : le jour et l'heure chez la personne, puis «
+/// Heure de La Mecque » en second. Sans elle : l'heure du creneau et la ville
+/// de son fuseau.
 ///
-/// [minute] : la minute du creneau (HORAIRES-MINUTES, 04/12/2026), 0 pour une
-/// heure pleine.
+/// [minute] : la minute du creneau, 0 pour une heure pleine.
 ({String jour, String heure}) partiesDuCreneau(
   CreneauChezMoi? lu,
   CleCreneau c, {
@@ -310,30 +309,6 @@ DateTime? instantDeMurale(FuseauVu fuseau, DateTime murale) {
 /// La cle d'un creneau : son jour, son heure et son fuseau d'origine.
 typedef CleCreneau = ({int jour, int heure, String fuseau});
 
-/// Le creneau lu par la personne, `null` tant que le fuseau n'est pas lu ou
-/// quand il ne peut pas l'etre.
-final FutureProviderFamily<CreneauChezMoi?, CleCreneau>
-creneauChezMoiProvider = FutureProvider.family<CreneauChezMoi?, CleCreneau>((
-  Ref ref,
-  CleCreneau c,
-) async {
-  // L'horloge de la personne et celle de La Mecque d'abord : sans elles, aucune
-  // heure locale n'est posee.
-  try {
-    await ref.watch(monHorlogeProvider.future);
-  } on Object {
-    // Lecture en echec : l'heure de l'appareil, dite comme telle ailleurs.
-  }
-  final FuseauVu? f = await ref.watch(fuseauVuProvider(c.fuseau).future);
-  if (f == null) return null;
-  return creneauChezMoi(
-    jour: c.jour,
-    heure: c.heure,
-    fuseauCreneau: f,
-    maintenant: _maintenant(),
-  );
-}, retry: (int _, Object _) => null);
-
 /// Le libelle du creneau pour l'ecran, sur une ligne : « Mercredi 19:00 · Heure
 /// de La Mecque : 21:00 », ou, sans lecture du fuseau, « Mercredi 19:00 (heure de
 /// Paris) ».
@@ -366,7 +341,7 @@ Map<String, FuseauVu?> fuseauxDesCreneaux(
 }
 
 /// Le creneau [c] lu a partir de fuseaux deja lus ([fuseauxDesCreneaux]).
-/// [minute] : la minute du creneau (HORAIRES-MINUTES), 0 pour une heure pleine.
+/// [minute] : la minute du creneau, 0 pour une heure pleine.
 CreneauChezMoi? creneauLu(
   Map<String, FuseauVu?> fuseaux,
   CleCreneau c, {
@@ -397,10 +372,10 @@ String libelleCreneauLu(
   minute: minute,
 );
 
-/// Le fuseau dans lequel une personne saisit une heure de classe (HORLOGE-ET-LIEU,
-/// correction B2) : le sien (celui de sa ville, quand elle l'a choisie), sinon le
-/// fuseau de la classe. Le serveur convertit vers le fuseau de la classe ; l'ecran
-/// montre l'equivalent a La Mecque avant d'envoyer.
+/// Le fuseau dans lequel une personne saisit une heure de classe : le sien
+/// (celui de sa ville, quand elle l'a choisie), sinon le fuseau de la classe.
+/// Le serveur convertit vers le fuseau de la classe ; l'ecran montre
+/// l'equivalent a La Mecque avant d'envoyer.
 String fuseauDeSaisie(WidgetRef ref, String fuseauClasse) =>
     fuseauDeSaisieLu(ref.watch(monHorlogeProvider).value, fuseauClasse);
 

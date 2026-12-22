@@ -1,18 +1,14 @@
-// COM-RC tour 3 (derniers restes de la revue COM-R), cote Communaute : rendu
-// dans la VRAIE coquille de l'enseignant, avec les polices du depot (comme
-// les captures).
-//
 // Chaque test verifie le PREMIER ECRAN, sans rien faire defiler, et dit sa
 // contre-preuve : ce qui echouait a e0b9f890.
 //
-// - flux a 320 x 640, texte x2 : au moins une publication se voit au
-//   premier ecran (la phrase de l'en-tete se replie) ;
-// - publication a 320 x 640, texte x2 : le bloc de l'auteur ne prend plus
-//   pres de 30 % de l'ecran (« Il y a 2 / h ») : sa ligne passe sous le nom,
-//   sur une ligne, lue en entier par le lecteur d'ecran ;
-// - RTL : une publication et ses reponses ecrites en francais gardent leur
-//   sens de lecture dans l'interface arabe (le point final n'est plus en
-//   tete de ligne) ; les textes de l'interface restent de droite a gauche.
+// - flux a 320 x 640, texte x2 : au moins une publication se voit au premier
+// ecran (la phrase de l'en-tete se replie) ;
+// - publication a 320 x 640, texte x2 : le bloc de l'auteur ne prend plus pres
+// de 30 % de l'ecran (« Il y a 2 / h ») : sa ligne passe sous le nom, sur une
+// ligne, lue en entier par le lecteur d'ecran ;
+// - RTL : une publication et ses reponses ecrites en francais gardent leur sens
+// de lecture dans l'interface arabe (le point final n'est plus en tete de
+// ligne) ; les textes de l'interface restent de droite a gauche.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -132,9 +128,6 @@ void main() {
       'sens de lecture', (WidgetTester tester) async {
     // Contre-preuve : a e0b9f890, le contenu prenait le sens de l'interface
     // arabe et son point final passait en tete de ligne (« .eleves »).
-    // Le contenu est lu AVANT le passage a l'arabe : depuis COM-RC tour 7,
-    // les donnees de demonstration suivent la langue ; le port monte ici
-    // garde le contenu francais, celui que ce test met en scene.
     final PublicationCommunaute p = _publication();
     final List<ReponseCommunaute> reponses =
         DonneesCommunauteDemo.reponses()[_ouverte]!;

@@ -1,10 +1,8 @@
-// GESTION-ELEVES, V1-E-EQUIPE : la page d'un collaborateur (contrat §3.5,
-// §4.4). Le directeur : « l'admin n'a pas une liste classee par rubrique bien
-// detaillee pour lui permettre de deleguer sur mesure ». Ici : le catalogue
-// complet des capacites, par rubrique, une case par capacite, la valeur par
-// defaut et qui a decide autrement visibles sur chaque ligne ; ce que le super
-// administrateur garde ; les dossiers attribues ; les alertes que la personne
-// recoit d'apres ses capacites ; les dernieres decisions.
+// V1-E-EQUIPE : la page d'un collaborateur. Ici : le catalogue complet des
+// capacites, par rubrique, une case par capacite, la valeur par defaut et qui a
+// decide autrement visibles sur chaque ligne ; ce que le super administrateur
+// garde ; les dossiers attribues ; les alertes que la personne recoit d'apres
+// ses capacites ; les dernieres decisions.
 //
 // Les changements s'accumulent a l'ecran, puis partent en UN geste
 // (`regler_capacites`), avec un motif : sensible, donc attendu, avec la double
@@ -13,10 +11,10 @@
 // `capacite_non_delegable`...). Sans la capacite `equipe.capacites`, la liste
 // se lit sans case.
 //
-// EQUIPE-UNE-ENTREE (30/11/2026) : pour une personne deja dans l'equipe, sa
-// mission sur les candidatures des enseignants se donne, se change ou se retire
-// ici (le super administrateur seul, comme le serveur l'exige) ; « Accorder une
-// mission » et sa liste de tous les comptes n'existent plus.
+// Pour une personne deja dans l'equipe, sa mission sur les candidatures des
+// enseignants se donne, se change ou se retire ici (le super administrateur
+// seul, comme le serveur l'exige) ; « Accorder une mission » et sa liste de
+// tous les comptes n'existent plus.
 library;
 
 import 'package:flutter/material.dart';
@@ -78,7 +76,7 @@ class CollaborateurPage extends ConsumerStatefulWidget {
   /// La cle de « Annuler les changements ».
   static const Key cleAnnuler = ValueKey<String>('collaborateur-annuler');
 
-  /// La cle de la section des missions (EQUIPE-UNE-ENTREE).
+  /// La cle de la section des missions.
   static const Key cleMissions = ValueKey<String>('collaborateur-missions');
 
   /// La cle de « Donner une mission ».
@@ -422,8 +420,8 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // EQUIPE-UNE-ENTREE : la mission sur les candidatures, au super
-        // administrateur seul (le serveur l'exige aussi).
+        // La mission sur les candidatures, au super administrateur seul (le
+        // serveur l'exige aussi).
         if (caps.superAdministrateur &&
             ref.watch(portEquipeProvider) != null) ...<Widget>[
           _missions(c, modifiable),

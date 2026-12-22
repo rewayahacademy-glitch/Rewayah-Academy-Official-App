@@ -7,11 +7,11 @@ import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 
 import '../../support/hote_theme.dart';
 
-/// FILTERPILL-ETAT-1 (09/10) : l'etat retenu d'une `FilterPill` ne se lit
-/// jamais a la seule couleur (`lib/CLAUDE.md`). Une coche (`AppIcons.succes`)
-/// double le fond doux et le filet fort, la semantique garde `selected`, et
-/// la pilule garde la meme largeur dans les deux etats (la place de la coche
-/// est reservee), pour qu'une rangee ne se recompose pas sous le doigt.
+/// L'etat retenu d'une `FilterPill` ne se lit jamais a la seule couleur. Une
+/// coche (`AppIcons.succes`) double le fond doux et le filet fort, la
+/// semantique garde `selected`, et la pilule garde la meme largeur dans les
+/// deux etats (la place de la coche est reservee), pour qu'une rangee ne se
+/// recompose pas sous le doigt.
 
 const List<String> _jours = <String>[
   'Lundi',

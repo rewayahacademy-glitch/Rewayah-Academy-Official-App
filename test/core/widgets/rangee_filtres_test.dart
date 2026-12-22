@@ -1,10 +1,10 @@
-// FILTRES-1 : le composant `RangeeFiltres` seul. Une rangee, des puces de
-// meme hauteur, une barre de defilement des qu'elle deborde (et seulement
-// alors), un libelle trop long qui passe a la ligne entre ses mots, un mot
-// plus large que la rangee jamais coupe, le debut au debut du sens de lecture.
-// L4-07 : trois puces au plus, puis « Plus » ; le defilement horizontal, la
-// barre et le fondu ne servent plus qu'en dernier recours (une puce qui,
-// avec « Plus », ne tient pas dans la largeur : texte x2, mot tres long).
+// Le composant `RangeeFiltres` seul. Une rangee, des puces de meme hauteur, une
+// barre de defilement des qu'elle deborde (et seulement alors), un libelle trop
+// long qui passe a la ligne entre ses mots, un mot plus large que la rangee
+// jamais coupe, le debut au debut du sens de lecture. Trois puces au plus, puis
+// « Plus » ; le defilement horizontal, la barre et le fondu ne servent plus
+// qu'en dernier recours (une puce qui, avec « Plus », ne tient pas dans la
+// largeur : texte x2, mot tres long).
 
 import 'dart:math' as math;
 
@@ -118,9 +118,8 @@ RawScrollbar _barre(WidgetTester tester) => tester.widget<RawScrollbar>(
 
 bool _barreVisible(WidgetTester tester) => _barre(tester).thumbVisibility!;
 
-/// Vrai quand un bord de la rangee s'efface : le masque reellement compose
-/// (`ShaderMaskLayer`, COUPE-MOTS-FOND-1 : le fondu se peint par son
-/// propre rendu, sans reconstruire la rangee) est actif.
+/// Vrai quand un bord de la rangee s'efface : le masque reellement compose est
+/// actif.
 bool _fondu(WidgetTester tester) {
   final Layer? calque = tester
       .renderObject(
@@ -287,9 +286,9 @@ void main() {
     }
   });
 
-  // L4-07 : un filtre retenu qui ne tient pas dans la rangee n'est pas perdu
-  // de vue : « Plus » le dit (« Plus, 1 »), a l'ouverture comme apres coup,
-  // pour une `FilterPill` nue comme pour une puce composee ([PuceFiltre]).
+  // Un filtre retenu qui ne tient pas dans la rangee n'est pas perdu de vue : «
+  // Plus » le dit (« Plus, 1 »), a l'ouverture comme apres coup, pour une
+  // `FilterPill` nue comme pour une puce composee ([PuceFiltre]).
   for (final TextDirection sens in TextDirection.values) {
     for (final bool envelopper in <bool>[false, true]) {
       testWidgets('filtre retenu range sous Plus, ${sens.name}'

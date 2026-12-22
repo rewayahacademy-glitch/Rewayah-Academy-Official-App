@@ -1,7 +1,7 @@
-// BULLES-MESSAGERIE (directeur, 16/11/2026) : la forme, la place, la couleur et
-// le pied des bulles de `FilDiscussion`, les groupes de messages rapproches,
-// les separateurs de jour et le sens du texte de chaque bulle. Le contraste
-// des deux paires de la bulle est mesure ici (clair et sombre).
+// La forme, la place, la couleur et le pied des bulles de `FilDiscussion`, les
+// groupes de messages rapproches, les separateurs de jour et le sens du texte
+// de chaque bulle. Le contraste des deux paires de la bulle est mesure ici
+// (clair et sombre).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

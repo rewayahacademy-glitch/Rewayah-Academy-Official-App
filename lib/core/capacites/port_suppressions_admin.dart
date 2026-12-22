@@ -1,9 +1,8 @@
-// Demandes de suppression de compte, cote direction (CPT-SUPPR-EXPORT,
-// migration 20261018150000) : `demandes_suppression_lister` et
-// `traiter_demande_suppression`.
+// Demandes de suppression de compte, cote direction :
+// `demandes_suppression_lister` et `traiter_demande_suppression`.
 //
-// Le serveur decide de tout : si le delai de reflexion est ecoule, ce qui
-// reste du (solde, seances a venir), qui peut traiter (direction en double
+// Le serveur decide de tout : si le delai de reflexion est ecoule, ce qui reste
+// du (solde, seances a venir), qui peut traiter (direction en double
 // verification). Flutter affiche et envoie ; il ne calcule ni delai ni droit.
 
 import 'package:flutter/foundation.dart';
@@ -141,7 +140,7 @@ enum ResultatTraitementSuppression {
   introuvable,
 }
 
-/// Les demandes de suppression (contrat CPT-SUPPR-EXPORT).
+/// Les demandes de suppression.
 abstract interface class PortSuppressionsAdmin {
   /// Les demandes, celles en attente d'abord. Lecture seule.
   Future<List<DemandeSuppressionAdmin>> lister();

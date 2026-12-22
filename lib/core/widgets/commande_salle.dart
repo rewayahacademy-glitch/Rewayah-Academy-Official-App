@@ -1,18 +1,18 @@
-// La commande ronde de la salle de cours : un disque, une icone, un mot dessous.
+// La commande ronde de la salle de cours : un disque, une icone, un mot
+// dessous.
 //
-// ETATS-BTN-1 (revue du directeur, 01/10/2026, K-54 et K-56). Micro, camera,
-// son recu, agrandir : ce sont des bascules, et leur etat se lit sans
-// ambiguite par TROIS signaux cumules, jamais par la couleur seule :
+// Micro, camera, son recu, agrandir : ce sont des bascules, et leur etat se lit
+// sans ambiguite par TROIS signaux cumules, jamais par la couleur seule :
 //
 // 1. la forme du disque : plein et contraste quand la bascule est active,
-//    contour seul (fond transparent) quand elle est inactive ;
+// contour seul (fond transparent) quand elle est inactive ;
 // 2. l'icone : une icone differente (micro / micro barre, camera / camera
-//    barree), choisie par l'appelant ;
+// barree), choisie par l'appelant ;
 // 3. le mot d'etat sous l'icone (« Micro ouvert » / « Micro coupe »), jamais
-//    masque, meme quand la rangee est trop etroite pour les autres libelles.
+// masque, meme quand la rangee est trop etroite pour les autres libelles.
 //
-// Un seul composant pour le dock de la seance et pour la salle : on
-// l'ameliore, on n'en recree pas un (lib/CLAUDE.md).
+// Un seul composant pour le dock de la seance et pour la salle : on l'ameliore,
+// on n'en recree pas un.
 
 import 'dart:math' as math;
 
@@ -43,14 +43,13 @@ enum FondCommande {
   /// Disque plein de la paire primaire : Camera, en guidee (Q1).
   primaire,
 
-  /// Surface surelevee, icone a l'encre de succes : Reseau (image CLV-06).
+  /// Surface surelevee, icone a l'encre de succes : Reseau.
   reseau,
 }
 
 /// Le diametre commun des commandes d'une rangee : la cible tactile du mode
 /// d'interface, plus un palier, pour tenir la taille des images (≈ 56 en
-/// standard). En Interface guidee, la cible tactile du mode enfant elle-meme
-/// (Q1, S CLV-05 : 72).
+/// standard). En Interface guidee, la cible tactile du mode enfant elle-meme.
 double diametreCommandeSalle(BuildContext context) {
   final AppMetriques metriques = AppMetriques.of(context);
   return metriques.mode == InterfaceMode.enfant
@@ -63,34 +62,32 @@ double diametreCommandeSalle(BuildContext context) {
 bool motEtatVisible(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(1) <= AppContour.seuilTexteAgrandi;
 
-/// ETATS-MA-1 (decision du 05/10/2026, WCAG 1.4.1) : en Mode Accessibilite,
-/// texte au-dela de 130 %, les commandes de la salle passent sur deux rangees
-/// ([CommandesSurDeuxRangees]) pour que le mot d'etat des bascules reste
-/// visible. Hors Mode Accessibilite, rien ne change.
+/// En Mode Accessibilite, texte au-dela de 130 %, les commandes de la salle
+/// passent sur deux rangees ([CommandesSurDeuxRangees]) pour que le mot d'etat
+/// des bascules reste visible. Hors Mode Accessibilite, rien ne change.
 bool commandesSurDeuxRangees(BuildContext context) =>
     AppMetriques.of(context).mode == InterfaceMode.enfant &&
     !motEtatVisible(context);
 
-/// La largeur d'une case de rangee pour une commande : une bascule porte un
-/// mot d'etat de deux mots, donc deux cibles ; les autres, une cible et un
-/// ecart. Jamais sous 48 de cible, jamais collees (revue 01/10, ETATS-BTN-1).
+/// La largeur d'une case de rangee pour une commande : une bascule porte un mot
+/// d'etat de deux mots, donc deux cibles ; les autres, une cible et un ecart.
+/// Jamais sous 48 de cible, jamais collees.
 double largeurCaseCommande(BuildContext context, {required bool bascule}) {
   final double cible = AppMetriques.of(context).cibleTactile;
   return bascule && motEtatVisible(context) ? cible * 2 : cible + AppSpacing.sm;
 }
 
-/// La largeur de case d'une bascule qui MONTRE son mot d'etat. ETATS-MA-1 :
-/// en Mode Accessibilite au-dela de 130 %, le mot reste aussi dans la
-/// rangee unique du bureau ; la case garde alors deux cibles (le mot passe
-/// sur deux lignes sans se couper). Ailleurs, [largeurCaseCommande].
+/// La largeur de case d'une bascule qui MONTRE son mot d'etat. En Mode
+/// Accessibilite au-dela de 130 %, le mot reste aussi dans la rangee unique du
+/// bureau ; la case garde alors deux cibles (le mot passe sur deux lignes sans
+/// se couper). Ailleurs, [largeurCaseCommande].
 ///
-/// DOCK-X2-1 (decision du 05/10/2026 : le mot d'etat reste, sans coupure) :
-/// HORS Mode Accessibilite, au-dela de 130 %, la rangee du bureau montre
-/// encore le mot ; la case retombait pourtant a une cible et un ecart, et le
-/// mot s'y coupait (« Camér / a allu… »). Elle garde alors deux cibles, et
-/// au moins la largeur du plus long mot de [libelle] au [style] et a
-/// l'echelle courants : le mot passe a la ligne ENTRE ses mots, jamais
-/// dedans. Jusqu'a 130 %, rien ne change.
+/// HORS Mode Accessibilite, au-dela de 130 %, la rangee du bureau montre encore
+/// le mot ; la case retombait pourtant a une cible et un ecart, et le mot s'y
+/// coupait (« Camér / a allu… »). Elle garde alors deux cibles, et au moins la
+/// largeur du plus long mot de [libelle] au [style] et a l'echelle courants :
+/// le mot passe a la ligne ENTRE ses mots, jamais dedans. Jusqu'a 130 %, rien
+/// ne change.
 double largeurCaseBasculeAvecMot(
   BuildContext context, {
   String? libelle,
@@ -130,11 +127,11 @@ double _largeurPlusLongMot(
   return plusLarge;
 }
 
-/// EN-12 (UX_REVIEW_04 n° 17 d, K-42) : la rangee est trop serree ou le texte
-/// agrandi. Les commandes ordinaires y passent en icone seule (le libelle reste
-/// lu par le lecteur d'ecran et montre en infobulle) et le disque tient sa case
-/// moins un ecart, sans descendre sous la cible tactile. Une bascule garde son
-/// mot d'etat : c'est un de ses trois signaux.
+/// La rangee est trop serree ou le texte agrandi. Les commandes ordinaires y
+/// passent en icone seule (le libelle reste lu par le lecteur d'ecran et montre
+/// en infobulle) et le disque tient sa case moins un ecart, sans descendre sous
+/// la cible tactile. Une bascule garde son mot d'etat : c'est un de ses trois
+/// signaux.
 class CommandeSalleCompacte extends InheritedWidget {
   const CommandeSalleCompacte({
     required this.diametre,
@@ -147,7 +144,7 @@ class CommandeSalleCompacte extends InheritedWidget {
   final double diametre;
 
   /// Vrai : une bascule garde son mot d'etat a toute taille de texte, et
-  /// remplit la case que lui donne sa rangee (ETATS-MA-1, deux rangees).
+  /// remplit la case que lui donne sa rangee.
   final bool garderMotEtat;
 
   @override
@@ -155,16 +152,13 @@ class CommandeSalleCompacte extends InheritedWidget {
       ancien.diametre != diametre || ancien.garderMotEtat != garderMotEtat;
 }
 
-/// ETATS-MA-1 (decision du 05/10/2026, par delegation du directeur ; regle du
-/// 02/10, DECISIONS_DELEGUEES_2026-10-02.md : « le mot d'etat reste ») : en
-/// Mode Accessibilite, texte au-dela de 130 %, une seule rangee de disques ne
-/// laisse plus la place au mot d'etat des bascules. Les commandes passent
+/// En Mode Accessibilite, texte au-dela de 130 %, une seule rangee de disques
+/// ne laisse plus la place au mot d'etat des bascules. Les commandes passent
 /// donc sur deux rangees, deux par deux et dans leur ordre (micro et camera,
 /// puis la suivante et Quitter) : chaque commande prend la moitie de la
-/// largeur, la bascule y garde son mot sous le disque (« Micro ouvert »,
-/// sur deux lignes au besoin, jamais coupe), la commande ordinaire reste en
-/// icone seule (MA-CMD-1, nom lu et en infobulle). Le support cede la hauteur
-/// d'une rangee.
+/// largeur, la bascule y garde son mot sous le disque (« Micro ouvert », sur
+/// deux lignes au besoin, jamais coupe), la commande ordinaire reste en icone
+/// seule. Le support cede la hauteur d'une rangee.
 class CommandesSurDeuxRangees extends StatelessWidget {
   const CommandesSurDeuxRangees({
     required this.commandes,
@@ -230,10 +224,9 @@ class CommandeSalle extends StatelessWidget {
   /// l'icone, a sa taille et dans son encre.
   final bool enCours;
 
-  /// TB-2 (fiche TB-2, defaut TB-F « Quitter sans libelle ») : vrai, la
-  /// commande garde son mot dans une rangee compacte, comme une bascule
-  /// (Quitter, la sortie de l'appel). Il ne cede, comme le mot d'etat, que
-  /// devant un texte tres agrandi ([motEtatVisible]) : il passe alors en
+  /// Vrai, la commande garde son mot dans une rangee compacte, comme une
+  /// bascule (Quitter, la sortie de l'appel). Il ne cede, comme le mot d'etat,
+  /// que devant un texte tres agrandi ([motEtatVisible]) : il passe alors en
   /// infobulle et dans la voix du lecteur d'ecran.
   final bool motGarde;
 
@@ -254,8 +247,8 @@ class CommandeSalle extends StatelessWidget {
   /// actif (`surface` : le disque de contraste du theme).
   final FondCommande fond;
 
-  /// Faux : la commande reste rendue mais ne repond pas (reconnexion, lot
-  /// CL-7). Aucune transparence : disque neutre et encre `inkMuted`.
+  /// Faux : la commande reste rendue mais ne repond pas. Aucune transparence :
+  /// disque neutre et encre `inkMuted`.
   final bool actif;
 
   /// `null` : commande ordinaire. Sinon l'etat de la bascule.
@@ -265,7 +258,7 @@ class CommandeSalle extends StatelessWidget {
   /// ouverte par elle (W2 2.4.3).
   final FocusNode? focusNode;
 
-  /// Annonce « selectionne » quand son panneau est ouvert (EN-10).
+  /// Annonce « selectionne » quand son panneau est ouvert.
   final bool? selectionne;
 
   /// L'encre du mot, quand la commande se pose sur le fond du registre `salle`
@@ -283,8 +276,8 @@ class CommandeSalle extends StatelessWidget {
     // cede que devant un texte tres agrandi (plus de 130 %), ou deux lignes de
     // mot par commande ne tiennent plus dans la hauteur d'un telephone : le mot
     // passe alors en infobulle et dans la voix du lecteur d'ecran, comme les
-    // libelles du Teaching Dock (`BoutonOutil`).
-    // ETATS-MA-1 : sur deux rangees, le mot d'une bascule reste a toute taille.
+    // libelles du Teaching Dock (`BoutonOutil`). Sur deux rangees, le mot d'une
+    // bascule reste a toute taille.
     final bool garderMot = compacte?.garderMotEtat ?? false;
     final bool iconeSeule =
         compacte != null &&
@@ -308,8 +301,8 @@ class CommandeSalle extends StatelessWidget {
     };
 
     // Un disque a contour seul laisse voir le fond sous l'icone : posee sur le
-    // fond du registre `salle`, elle prend l'encre de [encreLibelle]
-    // (SALLE-CORR-3), sinon celle du theme.
+    // fond du registre `salle`, elle prend l'encre de [encreLibelle], sinon
+    // celle du theme.
     final AppColorPair? fondPose = encreLibelle;
     final BoxDecoration disque;
     final IconThemeData encre;
@@ -449,11 +442,10 @@ class CommandeSalle extends StatelessWidget {
     );
     // Une bascule tient une case de largeur fixe : son mot d'etat change de
     // longueur (« Micro ouvert », « Micro coupe ») sans deplacer ses voisines.
-    // Sur deux rangees (ETATS-MA-1), elle remplit la moitie de rangee que sa
-    // case lui donne : son mot y passe a la ligne sans se couper. TB-2 :
-    // texte tres agrandi hors rangee compacte (bureau), le mot reste visible :
-    // la case suit sa largeur, jamais un mot coupe dans une case pensee pour
-    // l'icone seule.
+    // Sur deux rangees, elle remplit la moitie de rangee que sa case lui donne
+    // : son mot y passe a la ligne sans se couper. Texte tres agrandi hors
+    // rangee compacte (bureau), le mot reste visible : la case suit sa largeur,
+    // jamais un mot coupe dans une case pensee pour l'icone seule.
     final Widget case_ =
         estBascule && !garderMot && (iconeSeule || motEtatVisible(context))
         ? SizedBox(
@@ -509,19 +501,18 @@ enum TonTuileSalle {
   /// Quitter : le seul rouge de la barre.
   quitter,
 
-  /// BARRE-ORDINATEUR (directeur, 11/11/2026) : un panneau ouvert (Eleves,
-  /// Bibliotheque) ou le tableau montre a la classe. Pas d'aplat : un trait
-  /// sous l'icone, l'icone pleine choisie par l'appelant et l'etat
-  /// « selectionne » lu.
+  /// Un panneau ouvert (Eleves, Bibliotheque) ou le tableau montre a la classe.
+  /// Pas d'aplat : un trait sous l'icone, l'icone pleine choisie par l'appelant
+  /// et l'etat « selectionne » lu.
   ouvert,
 }
 
-/// Fiche 1 de la salle au telephone (26/10/2026) : la surface ou se posent
-/// les [TuileCommandeSalle] de dessous, quand ce n'est pas la barre sombre de
+/// Fiche 1 de la salle au telephone : la surface ou se posent les
+/// [TuileCommandeSalle] de dessous, quand ce n'est pas la barre sombre de
 /// l'ordinateur. [rond] : la pilule de l'appel du telephone (maquette M1),
 /// chaque commande est un disque cerne et son nom dessous ; Quitter, seul
 /// disque plein (rouge) ; une bascule coupee se lit par l'icone barree et son
-/// nom (« Micro coupé »), sans aplat violet (ligne 4, juste milieu du pilote).
+/// nom (« Micro coupé »), sans aplat violet.
 class SurfaceTuilesSalle extends InheritedWidget {
   const SurfaceTuilesSalle({
     required this.surface,
@@ -533,19 +524,16 @@ class SurfaceTuilesSalle extends InheritedWidget {
     super.key,
   });
 
-  /// SALLE-UN-SEUL-CORPS (point 9) : la marge de la barre autour des tuiles
-  /// (la meme des quatre cotes) ; l'aplat d'une tuile prend alors le rayon
-  /// concentrique `AppRadius.interieur(AppRadius.lg, marge)`. `null` : le
-  /// rayon de carte.
+  /// La marge de la barre autour des tuiles (la meme des quatre cotes) ;
+  /// l'aplat d'une tuile prend alors le rayon concentrique
+  /// `AppRadius.interieur(AppRadius.lg, marge)`. `null` : le rayon de carte.
   final double? marge;
 
-  /// GRILLE-COMMANDES (directeur, 11/11/2026 : « il faut bien aligner les
-  /// icones partout ») : les tuiles sont posees dans des cases EGALES,
-  /// donnees par l'appelant (une rangee de `Expanded`). La tuile prend alors
-  /// toute sa case, son nom tient sur UNE ligne, et c'est l'appelant qui
-  /// decide, pour toute la rangee a la fois, si les noms tiennent
-  /// ([TuileCommandeSalle.nomsTiennent]) : jamais un nom coupe, jamais une
-  /// case plus large que sa voisine.
+  /// Les tuiles sont posees dans des cases EGALES, donnees par l'appelant (une
+  /// rangee de `Expanded`). La tuile prend alors toute sa case, son nom tient
+  /// sur UNE ligne, et c'est l'appelant qui decide, pour toute la rangee a la
+  /// fois, si les noms tiennent ([TuileCommandeSalle.nomsTiennent]) : jamais un
+  /// nom coupe, jamais une case plus large que sa voisine.
   final bool egale;
 
   /// Fiche 1, ligne 14 : a 320 en texte x2, les noms des disques se
@@ -618,8 +606,8 @@ class TuileCommandeSalle extends StatelessWidget {
   final TonTuileSalle ton;
   final bool? selectionne;
 
-  /// Faux : la tuile reste dans la couleur de son etat mais ne repond pas
-  /// (reconnexion, lot CL-7) ; aucun gris.
+  /// Faux : la tuile reste dans la couleur de son etat mais ne repond pas ;
+  /// aucun gris.
   final bool actif;
 
   final FocusNode? focusNode;
@@ -630,12 +618,11 @@ class TuileCommandeSalle extends StatelessWidget {
   /// La largeur minimale d'une tuile.
   static const double largeurMin = AppSpacing.respiration + AppSpacing.lg;
 
-  /// CORAN-GRAND (directeur, 11/11/2026) : la barre de l'ordinateur passe
-  /// en colonne sur un cote. Les tuiles y prennent toutes la largeur de la
-  /// colonne (une cible plus large, Fitts) ; cette largeur est celle du nom
-  /// le plus long sur une ligne, marges comprises, jamais moins que
-  /// [largeurMin]. [avecNom] faux : les tuiles n'ont que l'icone
-  /// ([SurfaceTuilesSalle.sansNom]).
+  /// La barre de l'ordinateur passe en colonne sur un cote. Les tuiles y
+  /// prennent toutes la largeur de la colonne (une cible plus large, Fitts) ;
+  /// cette largeur est celle du nom le plus long sur une ligne, marges
+  /// comprises, jamais moins que [largeurMin]. [avecNom] faux : les tuiles
+  /// n'ont que l'icone ([SurfaceTuilesSalle.sansNom]).
   static double largeurColonne(
     BuildContext context,
     Iterable<String> noms, {
@@ -669,10 +656,10 @@ class TuileCommandeSalle extends StatelessWidget {
     );
   }
 
-  /// GRILLE-COMMANDES : vrai quand chacun des [noms] tient sur une ligne
-  /// dans une case large de [largeurCase] ([SurfaceTuilesSalle.egale]). Un
-  /// seul nom trop long, et toute la rangee passe en icones seules (le nom
-  /// reste dans l'infobulle et pour le lecteur d'ecran).
+  /// Vrai quand chacun des [noms] tient sur une ligne dans une case large de
+  /// [largeurCase] ([SurfaceTuilesSalle.egale]). Un seul nom trop long, et
+  /// toute la rangee passe en icones seules (le nom reste dans l'infobulle et
+  /// pour le lecteur d'ecran).
   static bool nomsTiennent(
     BuildContext context,
     Iterable<String> noms, {
@@ -711,10 +698,8 @@ class TuileCommandeSalle extends StatelessWidget {
     final Color encreSurface =
         (surface?.surface ?? palette.surfaceInverse).onBackground;
     final AppColorPair? aplat = switch (ton) {
-      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « le meme fond, celui
-      // de la barre ») : dans une barre, aucun aplat selon l'etat ; Quitter
-      // garde le sien. Hors des barres (outils du tiroir), l'outil tenu garde
-      // son aplat lilas.
+      // Dans une barre, aucun aplat selon l'etat ; Quitter garde le sien. Hors
+      // des barres (outils du tiroir), l'outil tenu garde son aplat lilas.
       TonTuileSalle.retenu =>
         surface != null && !egale && !rond ? palette.washAccent : null,
       TonTuileSalle.repos ||
@@ -832,8 +817,7 @@ class TuileCommandeSalle extends StatelessWidget {
           key: const ValueKey<String>('tuile-commande'),
           decoration: aplat == null || rond
               ? const BoxDecoration()
-              // SALLE-UN-SEUL-CORPS (point 9) : coins concentriques, le rayon
-              // de la barre moins sa marge.
+              // Coins concentriques, le rayon de la barre moins sa marge.
               : aplat.decoration(
                   borderRadius: surface?.marge == null
                       ? AppRadius.arrondiMd
@@ -930,9 +914,9 @@ class _AvecTraitOuvert extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!ouvert) return child;
     return Stack(
-      // GRILLE-COMMANDES : le contenu reste CENTRE dans sa case, comme celui
-      // des tuiles voisines (sans cela, l'icone et le nom d'une tuile
-      // « ouverte » se collaient au bord de debut d'une case large).
+      // Le contenu reste CENTRE dans sa case, comme celui des tuiles voisines
+      // (sans cela, l'icone et le nom d'une tuile « ouverte » se collaient au
+      // bord de debut d'une case large).
       alignment: Alignment.topCenter,
       children: <Widget>[
         child,

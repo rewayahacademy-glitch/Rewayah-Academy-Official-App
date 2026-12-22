@@ -67,23 +67,22 @@ enum EtapeProfilEleve {
 /// `/tuteur/foyer/ajouter` depuis le Foyer, l'Accueil, le Compte et la fin de
 /// l'admission : **un seul flux**, jamais une copie.
 ///
-/// Gabarit d'etape des planches d'admission V6 (#12 et #14 du manifeste),
-/// plein ecran sans actions de coquille : la `RangeeEtape` partagee (disque
-/// retour, progression continue, « n sur N »), la
-/// question, une consigne, le contenu, puis l'action en pilule ancree en bas.
-/// Sur bureau, une colonne centree de largeur de dialogue (V6 section 8.13) :
-/// jamais la page de telephone etiree.
+/// Gabarit d'etape des planches d'admission V6, plein ecran sans actions de
+/// coquille : la `RangeeEtape` partagee (disque retour, progression continue, «
+/// n sur N »), la question, une consigne, le contenu, puis l'action en pilule
+/// ancree en bas. Sur bureau, une colonne centree de largeur de dialogue (V6
+/// section 8.13) : jamais la page de telephone etiree.
 ///
 /// **Honnetete** : deux choix sont montres. Seul « Un enfant ou un mineur » se
-/// cree aujourd'hui ; « Moi-meme » (DB-FOY-01) est visible, desactive et
-/// explique. « Un proche adulte » (DB-FOY-02) n'est plus propose (F2, EA-5). Un compte
-/// qui n'est pas a la porte `actif` (DB-ADM-04) voit aussi le premier choix
-/// desactive, avec sa raison. Aucune presélection : le bouton attend un choix.
+/// cree aujourd'hui ; « Moi-meme » est visible, desactive et explique. « Un
+/// proche adulte » n'est plus propose. Un compte qui n'est pas a la porte
+/// `actif` voit aussi le premier choix desactive, avec sa raison. Aucune
+/// presélection : le bouton attend un choix.
 ///
-/// **Reponse perdue** (`CreationIncertaine`, DB-FOY-06) : le foyer est relu ;
-/// si un nouveau profil au meme prenom y apparait, il a ete cree et la fiche
-/// s'ouvre ; sinon l'ecran le dit et laisse choisir entre voir le foyer et
-/// reessayer, jamais un nouvel envoi aveugle.
+/// **Reponse perdue** : le foyer est relu ; si un nouveau profil au meme prenom
+/// y apparait, il a ete cree et la fiche s'ouvre ; sinon l'ecran le dit et
+/// laisse choisir entre voir le foyer et reessayer, jamais un nouvel envoi
+/// aveugle.
 class FormulaireProfilEleve extends ConsumerStatefulWidget {
   /// Cree le formulaire.
   const FormulaireProfilEleve({
@@ -94,9 +93,9 @@ class FormulaireProfilEleve extends ConsumerStatefulWidget {
     this.prenomInitial,
   });
 
-  /// IMM-ACCUEIL-FRONT : le prenom deja connu (profil eleve importe par la
-  /// direction), prerempli et modifiable ; le choix « pour qui » est alors
-  /// deduit (un eleve du foyer). `null` : formulaire vide, comme avant.
+  /// Le prenom deja connu (profil eleve importe par la direction), prerempli et
+  /// modifiable ; le choix « pour qui » est alors deduit (un eleve du foyer).
+  /// `null` : formulaire vide, comme avant.
   final String? prenomInitial;
 
   /// Retour depuis la premiere page : quitter le formulaire.
@@ -115,8 +114,7 @@ class FormulaireProfilEleve extends ConsumerStatefulWidget {
   /// L'action du bas (« Suivant » puis « Creer le profil »).
   static const Key actionKey = Key('profilEleve.action');
 
-  /// Le lien « Créer mon profil élève » sous un refus titulaire ou adulte
-  /// (MINEUR-FANTOME, 06/11/2026).
+  /// Le lien « Créer mon profil élève » sous un refus titulaire ou adulte.
   static const Key monProfilKey = Key('profilEleve.monProfil');
 
   /// Le champ prenom.
@@ -134,7 +132,7 @@ class FormulaireProfilEleve extends ConsumerStatefulWidget {
   /// La puce d'un age.
   static Key ageChoixKey(int age) => Key('profilEleve.age.$age');
 
-  /// Le champ du genre (MINEUR-FANTOME B, directeur 07/11/2026).
+  /// Le champ du genre.
   static const Key genreKey = Key('profilEleve.genre');
 
   /// La puce d'un genre.
@@ -163,7 +161,7 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
   final TextEditingController _nom = TextEditingController();
   final TextEditingController _age = TextEditingController();
 
-  /// Le genre choisi : aucune valeur par defaut (directeur, 07/11/2026).
+  /// Le genre choisi : aucune valeur par defaut.
   Genre? _genre;
 
   /// Le focus du champ du genre, pose quand il manque a l'envoi.
@@ -191,9 +189,6 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
     null => '',
   };
 
-  /// V1-NOMS-DOUBLES (directeur, 29/11/2026) : la question en attente (un nom
-  /// ecrit deux fois, le nom de famille deja dans le prenom), la reponse en
-  /// cours et les motifs auxquels la personne a repondu « c'est voulu ».
   /// Jamais de correction sans reponse ; le nom propose reste celui du tuteur.
   ConstatNom? _constatNom;
   ReponseNom? _reponseNom;
@@ -201,7 +196,7 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
   Set<MotifNom> _acceptesNoms = <MotifNom>{};
 
   /// Le nom complet du titulaire, comparable ([nomCompare]), quand il est lu.
-  /// MINEUR-FANTOME (06/11/2026) : un profil a son nom ne part pas.
+  /// Un profil a son nom ne part pas.
   String? _titulaire;
 
   static const BornesAge _bornes = BornesAge.clientActuelle;
@@ -291,9 +286,9 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
     setState(() => _etape = EtapeProfilEleve.identite);
   }
 
-  /// « Moi-meme » (PROFIL-ADULTE-PLACE, directeur 08/11/2026) : la creation
-  /// de son propre profil eleve adulte, le parcours de « Creer mon profil
-  /// eleve » (`?pour=moi`), jamais le formulaire d'un enfant.
+  /// « Moi-meme » : la creation de son propre profil eleve adulte, le parcours
+  /// de « Creer mon profil eleve » (`?pour=moi`), jamais le formulaire d'un
+  /// enfant.
   void _ouvrirMonProfil() =>
       GoRouter.maybeOf(context)?.go(Routes.tuteurAjouterPourMoi);
 
@@ -384,8 +379,8 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
     }
     // Le brouillon relu : la reponse a la question a pu corriger le prenom.
     final BrouillonProfilEleve brouillon = _brouillon;
-    // MINEUR-FANTOME (06/11/2026) : le titulaire ne s'ajoute pas en mineur ;
-    // le serveur refait le controle (`creer_profil_enfant`).
+    // Le titulaire ne s'ajoute pas en mineur ; le serveur refait le controle
+    // (`creer_profil_enfant`).
     if (_titulaire != null &&
         nomCompare(brouillon.prenom, brouillon.nom) == _titulaire) {
       setState(() => _refus = MotifRefusCreation.titulaire);
@@ -491,9 +486,7 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
                 pilule: true,
                 fleche: !identite,
               ),
-              // MINEUR-FANTOME : la voie juste, a portee de main.
-              // PROFIL-ADULTE-PLACE (directeur, 08/11/2026) : APRES le bouton,
-              // jamais avant.
+              // La voie juste, a portee de main. APRES le bouton, jamais avant.
               if (identite &&
                   !horsLigne &&
                   (_refus == MotifRefusCreation.titulaire ||
@@ -524,9 +517,9 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
   /// ou qu'elle ne peut pas l'etre, aucune carte n'est montree desactivee
   /// avec la raison d'un dossier en attente, qui serait fausse.
   Widget _pagePourQuiSelon(BuildContext context, PorteAcces? porte) {
-    // RECHARGE-1 (03/11/2026) : invalider `porteAjoutProfilProvider` ne
-    // relisait que la session deja en memoire (bouton sans effet). On
-    // redemande un jeton, comme `PageHorsLigne` : la source relit le profil.
+    // Invalider `porteAjoutProfilProvider` ne relisait que la session deja en
+    // memoire (bouton sans effet). On redemande un jeton, comme `PageHorsLigne`
+    // : la source relit le profil.
     void relire() => unawaited(() async {
       try {
         await ref.read(sourceSessionProvider).rafraichir();
@@ -545,8 +538,7 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
       PorteAcces.chargement => const Skeleton.liste(
         key: FormulaireProfilEleve.porteChargementKey,
       ),
-      // Le bandeau de `PageShell` dit le reseau, le bloc dit ce qui manque
-      // (EA-HL-DOUBLE-1).
+      // Le bandeau de `PageShell` dit le reseau, le bloc dit ce qui manque.
       PorteAcces.horsLigne => EtatSansDonnees(
         key: FormulaireProfilEleve.porteHorsLigneKey,
         quoi: t.foyer.ajout.porte.sansDonneesTitre,
@@ -605,12 +597,11 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
               disponible: enfantCreable,
               raisonIndisponible: t.foyer.ajout.pourQui.enfantAttente,
             ),
-            // Pas de choix « Un proche adulte » (F2, EA-5) : un adulte n'est
-            // jamais un profil gere ; il a son propre compte, et la place
-            // adulte du foyer se dit sur la ligne de Ma famille.
-            // PROFIL-ADULTE-PLACE (directeur, 08/11/2026) : « Moi-meme » est
-            // LA place de la demarche de l'adulte ; Suivant ouvre « Creer mon
-            // profil eleve », qui dit lui-meme ce qui est possible.
+            // Pas de choix « Un proche adulte » : un adulte n'est jamais un
+            // profil gere ; il a son propre compte, et la place adulte du foyer
+            // se dit sur la ligne de Ma famille. « Moi-meme » est LA place de
+            // la demarche de l'adulte ; Suivant ouvre « Creer mon profil eleve
+            // », qui dit lui-meme ce qui est possible.
             OptionChoix(
               valeur: PourQui.moiMeme.name,
               libelle: t.foyer.ajout.pourQui.moiTitre,
@@ -648,7 +639,6 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
       erreurAge = t.foyer.ajout.erreurs.ageRequis;
     } else if (erreurs[ChampProfilEleve.age] == ErreurChamp.horsBornes ||
         refusAge) {
-      // DUREE-INSECABLE-4 : « 18 ans » insecable.
       erreurAge = LibellesGroupe.insecable(
         t.foyer.ajout.erreurs.ageHorsBornes(min: _bornes.min, max: _bornes.max),
       );
@@ -798,16 +788,15 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
           key: FormulaireProfilEleve.ageKey,
           bornes: _bornes,
           choisi: int.tryParse(_age.text.trim()),
-          // DUREE-INSECABLE : « 6 ans » insecable, enveloppe a l'appel.
+          // « 6 ans » insecable, enveloppe a l'appel.
           aide: LibellesGroupe.insecable(
             t.foyer.ajout.identite.ageAide(min: _bornes.min),
           ),
           clePuce: FormulaireProfilEleve.ageChoixKey,
           erreur: erreurAge,
           figee: _envoi,
-          // PROFIL-ADULTE-PLACE (directeur, 08/11/2026) : ni phrase ni lien
-          // d'une autre demarche au milieu du formulaire ; l'adulte passe
-          // par « Moi-meme », a l'etape 1.
+          // Ni phrase ni lien d'une autre demarche au milieu du formulaire ;
+          // l'adulte passe par « Moi-meme », a l'etape 1.
           mentionAdulte: false,
           onChoisir: choisirAge,
         ),
@@ -859,7 +848,7 @@ class _ChoixGenre extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // Obligatoire (directeur, 08/11/2026) : la marque partagee.
+        // Obligatoire : la marque partagee.
         TitreChamp(
           t.foyer.ajout.identite.genre,
           style: (enErreur ? palette.inkAlert : palette.inkStrong).applyTo(

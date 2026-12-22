@@ -5,8 +5,8 @@ import 'package:rewayah_academy/core/widgets/badge_nouveau.dart';
 
 import '../../support/hote_theme.dart';
 
-/// Le badge « Nouveau » (SPEC-LISTE-PERSONNES §2.1 bis) : un mot, une icone,
-/// dans les trois langues, sans debordement a 320 et en texte double.
+/// Le badge « Nouveau » : un mot, une icone, dans les trois langues, sans
+/// debordement a 320 et en texte double.
 void main() {
   for (final (AppLocale langue, String mot) cas in <(AppLocale, String)>[
     (AppLocale.fr, 'Nouveau'),

@@ -531,6 +531,12 @@ export const TEXTES: Record<string, Ligne> = {
     ar: 'شهر أول مدفوع يجب استرداده: أكّدوا الاسترداد في التطبيق.',
     en: 'A first paid month is to be refunded: confirm it in the app.',
   },
+  // Surveillance (22/12/2026) : le sujet et le nombre se lisent dans l'application.
+  application_souci: {
+    fr: 'L\'application a relevé un souci : lisez lequel dans l\'application.',
+    ar: 'رصد التطبيق مشكلة: اقرؤوا تفاصيلها في التطبيق.',
+    en: 'The app has noticed a problem: read which one in the app.',
+  },
   // H13 (PR 2, migration 20261218600100) : la paie d'une seance examinee.
   // Ni nom, ni montant, ni phrase : le detail est dans l'application.
   paie_contestation_deposee: {

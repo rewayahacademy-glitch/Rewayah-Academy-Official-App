@@ -1,13 +1,10 @@
-// QUESTIONNAIRE-FIN (directeur, 04/11/2026) : le dernier ecran du
-// questionnaire, DANS le questionnaire (meme habillage, barre au bout).
+// Le dernier ecran du questionnaire, DANS le questionnaire (meme habillage,
+// barre au bout).
 //
-// Le directeur a cru plusieurs fois que son inscription avait echoue : a la
-// fin des questions, la page passait a la connexion (`/connexion?mode=creer`),
-// avec ses onglets, son bouton eleve et un autre habillage. Ici, une phrase
-// dit que les reponses sont gardees, puis l'ecran ne demande que l'acces :
-// l'adresse electronique et « Recevoir le lien », ou Google. Pas d'onglets,
-// pas de bouton eleve ; seulement les liens legaux en pied. L'ecran « lien
-// envoye » reste dans le meme habillage.
+// Ici, une phrase dit que les reponses sont gardees, puis l'ecran ne demande
+// que l'acces : l'adresse electronique et « Recevoir le lien », ou Google. Pas
+// d'onglets, pas de bouton eleve ; seulement les liens legaux en pied. L'ecran
+// « lien envoye » reste dans le meme habillage.
 //
 // L'envoi est celui de la connexion (meme service, meme controle anti-robot,
 // memes phrases d'echec) : les reponses du questionnaire restent dans le
@@ -78,8 +75,7 @@ class _EcranAccesQuestionnaireState
   late final ControleurAntiRobot _controle;
   bool _envoi = false;
 
-  /// Vrai pendant la connexion avec Google (DECISION-FLUIDITE : une
-  /// connexion est sensible, son attente est animee dans le bouton).
+  /// Vrai pendant la connexion avec Google.
   bool _googleEnCours = false;
   bool _envoye = false;
   String? _erreur;
@@ -90,9 +86,6 @@ class _EcranAccesQuestionnaireState
   @override
   void initState() {
     super.initState();
-    // Revue du pilote (04/12, point 2) : un envoi de moins d'une heure, garde
-    // sur l'appareil, rouvre l'etat « envoye » et son champ du code apres un
-    // rechargement de l'onglet.
     if (ref.read(persistanceBrouillonProvider)) {
       final String? retenu = envoiQuestionnaireRetenu();
       if (retenu != null) {
@@ -242,16 +235,15 @@ class _EcranAccesQuestionnaireState
           );
     final a = t.onboarding.acces;
     final e = t.onboarding.envoye;
-    // INSCRIPTION-FACEBOOK (directeur, 04/12/2026 ; R49 b) : dans le
-    // navigateur de Facebook ou d'Instagram, le lien du message s'ouvre dans
-    // un autre navigateur, sans les reponses ; le code se saisit ici.
+    // Dans le navigateur de Facebook ou d'Instagram, le lien du message s'ouvre
+    // dans un autre navigateur, sans les reponses ; le code se saisit ici.
     final bool integre = ref.watch(navigateurIntegreProvider);
     final bool bureau =
         MediaQuery.sizeOf(context).width /
             MediaQuery.textScalerOf(context).scale(1) >=
         seuilDeuxColonnesOnboarding;
-    // ONBOARDING-PRAXIS : l'habillage de l'onboarding, chapitre « Votre
-    // demande » (l'acces est son deuxieme ecran, le lien envoye le troisieme).
+    // L'habillage de l'onboarding, chapitre « Votre demande » (l'acces est son
+    // deuxieme ecran, le lien envoye le troisieme).
     return KeyedSubtree(
       key: EcranAccesQuestionnaire.cle,
       child: CoquilleOnboarding(
@@ -262,7 +254,7 @@ class _EcranAccesQuestionnaireState
         expression: _envoye
             ? ExpressionPraxis.sourire
             : ExpressionPraxis.attente,
-        // Le lien parti : il l'envoie (directeur, 22/11 : les gestes).
+        // Le lien parti : il l'envoie.
         geste: _envoye ? Geste.envoie : Geste.aucun,
         phrase: _envoye
             ? (integre ? t.connexion.integre.envoyeDit : e.dit)
@@ -313,7 +305,6 @@ class _EcranAccesQuestionnaireState
       ],
       ChampEntree(
         cle: 'questionnaire-acces-courriel',
-        // Directeur, 08/11/2026 : la marque des champs obligatoires.
         obligatoire: true,
         etiquette: t.connexion.courriel,
         indice: t.connexion.courrielIndice,
@@ -343,7 +334,7 @@ class _EcranAccesQuestionnaireState
       Ecart.vLg,
       ActionsEntree(
         bureau: bureau,
-        // CAPTCHA-PLACE : la case se pose juste sous le bouton principal.
+        // La case se pose juste sous le bouton principal.
         sousPrincipale: controle,
         principale: ActionPrincipale(
           key: const ValueKey<String>('questionnaire-acces-envoyer'),
@@ -366,8 +357,7 @@ class _EcranAccesQuestionnaireState
                 enCours: _googleEnCours,
                 niveau: NiveauAction.secondaire,
                 pleineLargeur: !bureau,
-                // ONBOARDING-PRAXIS : la page est claire (ou sombre) partout, le
-                // logo se pose seul.
+                // La page est claire (ou sombre) partout, le logo se pose seul.
                 prefixe: const LogoGoogle(),
               ),
       ),
@@ -435,16 +425,15 @@ class _EcranAccesQuestionnaireState
             ),
           ),
         ],
-        // ONBOARDING-BOUCLE (14/11/2026) : le code du message, saisi dans ce
-        // navigateur, ouvre la session meme si le lien s'ouvre ailleurs ; les
-        // reponses du questionnaire sont ici.
+        // Le code du message, saisi dans ce navigateur, ouvre la session meme
+        // si le lien s'ouvre ailleurs ; les reponses du questionnaire sont ici.
         if (!integre) ...<Widget>[
           Ecart.vXl,
           SaisieCodeCourriel(courriel: courriel),
         ],
         Ecart.vXxl,
-        // ALIGN-RENVOI (garde-cap, 04/11) : « Renvoyer le lien » prend la
-        // largeur du champ, a l'ordinateur comme au telephone.
+        // « Renvoyer le lien » prend la largeur du champ, a l'ordinateur comme
+        // au telephone.
         ActionPrincipale(
           key: const ValueKey<String>('questionnaire-acces-renvoyer'),
           libelle: integre
@@ -455,7 +444,7 @@ class _EcranAccesQuestionnaireState
           niveau: NiveauAction.secondaire,
           pleineLargeur: true,
         ),
-        // CAPTCHA-PLACE : la case se pose juste sous le bouton.
+        // La case se pose juste sous le bouton.
         ?controle,
         Ecart.vLg,
         LienEntree(

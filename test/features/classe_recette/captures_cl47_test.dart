@@ -1,5 +1,4 @@
-// CL-4.7 : les captures finales de l'entree en classe. Jamais sans
-// `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md).
+// Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

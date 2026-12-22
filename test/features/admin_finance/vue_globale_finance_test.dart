@@ -1,10 +1,7 @@
-// FI-11a : la Vue globale de la Finance (direction), guide Finance V4 §1.5,
-// §5.6, §8 LOT F7.
-//
 // - les chiffres exacts de la demonstration, lus via `formaterMontant` ;
 // - les cinq etats et l'etat « Pas encore disponible » de la production ;
 // - les jeux F7 que le port permet (chiffres vides, mois sans activite,
-//   impayes, soldes crediteurs, longue liste d'alertes) ;
+// impayes, soldes crediteurs, longue liste d'alertes) ;
 // - aucune phrase de sanction, la marge jamais rapprochee des 30 % nets ;
 // - 320 px texte x2, 1440 px, clair et sombre, LTR et RTL.
 
@@ -82,7 +79,7 @@ final VueGlobaleFinance _sansActivite = VueGlobaleFinance(
 );
 
 /// Revenu reconnu nul, mais des soldes, des impayes et des essais : la marge
-/// manque, le mois n'est pas vide (revue FI-11a).
+/// manque, le mois n'est pas vide.
 final VueGlobaleFinance _sansRevenu = VueGlobaleFinance(
   mois: DateTime(2026, 8),
   encaisse: _usd(0),
@@ -334,7 +331,7 @@ void main() {
           estCarte: (Widget w) => w is AppCard || w is BandeauAttention,
         ),
         // Sept indicateurs, quatre graphiques, une alerte, puis l'etat des
-        // paiements, le top classes et les dernieres operations (FI-DIR-1).
+        // paiements, le top classes et les dernieres operations.
         15,
       );
       expect(tester.takeException(), isNull);

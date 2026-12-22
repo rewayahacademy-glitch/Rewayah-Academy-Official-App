@@ -459,14 +459,10 @@ void main() {
 
   group('L13 : valeurs proposees des reglages entiers', () {
     test('les vingt cles ont une proposition coherente', () {
-      // La quatorzieme : le delai de reflexion de la suppression de compte
-      // (CPT-SUPPR-EXPORT, `compte.suppression_delai_jours`). La quinzieme :
-      // le nombre maximal de Classes par enseignant (decision du directeur du
-      // 22/10/2026, `enseignant.classes_max`). Les quatre suivantes : le
-      // minimum et les trois maximums d'une classe (REGLAGES-CLASSES,
-      // 13/12/2026, `groupe.minimum_lancement`, `groupe.capacite_*`). La
-      // vingtieme : les mois payables en une fois (H22, directeur,
-      // 18/12/2026, `paiement.mois_max`, de 1 a 12).
+      // La quatorzieme : le delai de reflexion de la suppression de compte. La
+      // quinzieme : le nombre maximal de Classes par enseignant. Les quatre
+      // suivantes : le minimum et les trois maximums d'une classe. La vingtieme
+      // : les mois payables en une fois.
       expect(reglagesEntiersProposes, hasLength(20));
       for (final MapEntry<String, ReglageEntierPropose> e
           in reglagesEntiersProposes.entries) {

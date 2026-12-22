@@ -1,6 +1,5 @@
-// POINT-DE-SEANCE : l'adaptateur Supabase (migration 20261211294000). Le
-// serveur porte les gardes et tous les calculs ; l'adaptateur appelle et
-// traduit les refus.
+// L'adaptateur Supabase (migration 20261211294000). Le serveur porte les gardes
+// et tous les calculs ; l'adaptateur appelle et traduit les refus.
 
 import 'dart:async';
 import 'dart:io';

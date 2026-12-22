@@ -1,8 +1,9 @@
-// COUPE-MOTS-4 (1), appelant `ParcoursOffresPage` de `ChoiceCardGroup` : les
-// cinq questions du parcours en cartes de choix (langue, lieu, niveau,
-// objectif, puis le premier jour de la vitrine). L'age n'y est plus repose quand le serveur connait la
-// tranche (lot L8) ; au repli il se choisit en puces, pas en cartes. 320 px, texte x2, francais (LTR) et arabe
-// (RTL), Interface standard et guidee : aucun mot coupe a aucune etape.
+// Appelant `ParcoursOffresPage` de `ChoiceCardGroup` : les cinq questions du
+// parcours en cartes de choix (langue, lieu, niveau, objectif, puis le premier
+// jour de la vitrine). L'age n'y est plus repose quand le serveur connait la
+// tranche ; au repli il se choisit en puces, pas en cartes. 320 px, texte x2,
+// francais (LTR) et arabe (RTL), Interface standard et guidee : aucun mot coupe
+// a aucune etape.
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -43,9 +44,9 @@ void main() {
           () => const ParcoursOffresPage(eleveId: 'e1'),
           langue: langue,
           interface: interface,
-          // VT-STOCK-E : la question des moments a disparu ; apres l'objectif,
-          // le parcours de la vitrine pose le premier jour (une carte de
-          // choix de plus a verifier).
+          // La question des moments a disparu ; apres l'objectif, le parcours
+          // de la vitrine pose le premier jour (une carte de choix de plus a
+          // verifier).
           surcharges: <Override>[
             serviceOffresProvider.overrideWithValue(faux),
             portVitrineProvider.overrideWithValue(VitrineDemo()),

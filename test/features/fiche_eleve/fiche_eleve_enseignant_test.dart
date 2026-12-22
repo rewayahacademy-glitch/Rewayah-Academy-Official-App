@@ -1,5 +1,3 @@
-// EN-4 : ENS-11 Fiche eleve hors seance, ENS-12 Signaler un besoin, et le mot
-// « Cahier a valider » a cote du point de rappel de Mes Classes.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -48,8 +46,8 @@ void main() {
       final Finder fiche = find.byType(FicheEleveEnseignant);
       expect(fiche, findsOneWidget);
       expect(find.byType(PanneauFicheEleve), findsNothing);
-      // Le prenom est le titre de la feuille, sans « Fiche de » ni
-      // repetition a cote de la photo (K-42 §5).
+      // Le prenom est le titre de la feuille, sans « Fiche de » ni repetition a
+      // cote de la photo.
       expect(
         find.text(t.enseignant.eleve.titre(dePrenom: deDevant('Mariam'))),
         findsNothing,
@@ -108,8 +106,8 @@ void main() {
 
       await tester.tap(find.text('Mariam').last);
       await tester.pumpAndSettle();
-      // La Classe porte aussi ses cartes (CARTES-PERSO-1) : la page defile,
-      // le retour du panneau est ramene dans la vue avant d'etre touche.
+      // La Classe porte aussi ses cartes : la page defile, le retour du panneau
+      // est ramene dans la vue avant d'etre touche.
       await tester.ensureVisible(find.byKey(PanneauFicheEleve.retourKey));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(PanneauFicheEleve.retourKey));
@@ -152,7 +150,7 @@ void main() {
       await tester.ensureVisible(
         find.text(t.enseignant.signalement.categories.autre),
       );
-      // EN-12 : une ligne a radio par categorie ; le radio porte le choix.
+      // Une ligne a radio par categorie ; le radio porte le choix.
       await tester.tap(
         find.byWidgetPredicate(
           (Widget w) =>

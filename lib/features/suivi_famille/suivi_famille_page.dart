@@ -1,18 +1,14 @@
-/// SUIVI-FAMILLE (R20, directeur, 10/10/2026) : le suivi des demandes, « comme
-/// une livraison », cote famille.
+/// Le suivi des demandes, « comme une livraison », cote famille.
 ///
 /// Deux ecrans sur le meme port ([PortFriseDemandes]) :
 /// - la **liste** : une carte par demande et par enfant, avec son etape
-///   courante, qui ouvre le detail ;
+/// courante, qui ouvre le detail ;
 /// - le **detail** : la frise des etapes (fait, en cours, a venir), chacune
-///   avec son horodatage, l'intervalle depuis l'etape precedente et, a
-///   l'attente, son motif. Pas de rang, pas d'autres familles (R11).
+/// avec son horodatage, l'intervalle depuis l'etape precedente et, a l'attente,
+/// son motif. Pas de rang, pas d'autres familles (R11).
 ///
 /// L'ecran lit des donnees du serveur, jamais un role. Etats : chargement,
 /// contenu, vide (bouton vers la demande), erreur, hors ligne.
-///
-/// [SuiviDemandesEntree] choisit la liste : sans port de frise (production
-/// avant branchement) l'ecran d'OFFRES-FAM-1 reste en place, inchange.
 library;
 
 import 'dart:async';
@@ -215,9 +211,7 @@ class _CarteFrise extends StatelessWidget {
       entete: Semantics(
         header: true,
         child: TexteSansCoupure(
-          t.suiviFamille.carteTitre(
-            dePrenom: deDevant(frise.prenom, cle: 'suiviFamille.carteTitre'),
-          ),
+          t.suiviFamille.carteTitre(dePrenom: deDevant(frise.prenom)),
           style: textes.titleMedium ?? const TextStyle(),
         ),
       ),
@@ -263,9 +257,7 @@ class FriseDemandePage extends ConsumerWidget {
     return PageShell(
       titre: frise == null
           ? t.suiviFamille.titre
-          : t.suiviFamille.detailTitre(
-              dePrenom: deDevant(frise.prenom, cle: 'suiviFamille.detailTitre'),
-            ),
+          : t.suiviFamille.detailTitre(dePrenom: deDevant(frise.prenom)),
       onRetour: () => _retour(context, chemins.liste),
       child: Align(
         alignment: AlignmentDirectional.topStart,
@@ -325,7 +317,7 @@ class _Frise extends StatelessWidget {
       final EtatEtapeFrise etat = frise.etatDe(e.type);
       final DateTime? quand = e.quand;
       // L'intervalle ne se dit qu'entre deux instants franchis ; en jours
-      // entiers des que l'un n'a que son jour (FRISE-HEURE).
+      // entiers des que l'un n'a que son jour.
       final String? depuis =
           etat != EtatEtapeFrise.aVenir && quand != null && precedente != null
           ? (e.jourSeul || precedenteJourSeul

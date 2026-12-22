@@ -81,7 +81,7 @@ class VueEtatCommunication extends StatelessWidget {
   /// Bloc ou page.
   final PorteeEtat portee;
 
-  /// Ce qui manque (`COM-BR-nn`), jamais affiche.
+  /// Ce qui manque, jamais affiche.
   final String? dependance;
 
   /// Vrai quand la page porte deja [BandeauHorsLigneCommunication] : hors

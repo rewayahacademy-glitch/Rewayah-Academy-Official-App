@@ -1,7 +1,7 @@
-// COM-RC (R-25) : dans le composer d'une publication de la Communaute,
-// Ctrl+Entree (Cmd+Entree) publie depuis un champ ; Entree seule garde le
-// saut de ligne et ne publie rien. Rejoue sur `de2bdb64`, le raccourci
-// n'existait pas : le garde n'etait jamais appele.
+// Dans le composer d'une publication de la Communaute, Ctrl+Entree (Cmd+Entree)
+// publie depuis un champ ; Entree seule garde le saut de ligne et ne publie
+// rien. Rejoue sur `de2bdb64`, le raccourci n'existait pas : le garde n'etait
+// jamais appele.
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

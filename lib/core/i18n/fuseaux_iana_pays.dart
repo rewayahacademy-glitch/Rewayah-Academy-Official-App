@@ -1,9 +1,8 @@
 // GENERE par tool/fuseaux_pays/generer.py, ne pas modifier a la main.
 //
 // Base IANA des fuseaux, version 2026e : zone.tab (418 fuseaux), puis les
-// anciens noms de tzdata.zi dont la cible ne sert qu'un pays dans
-// zone1970.tab (100). Regle et sources : tete du generateur.
-// DRAPEAUX-ENSEIGNANTS, decision du directeur du 03/12/2026.
+// anciens noms de tzdata.zi dont la cible ne sert qu'un pays dans zone1970.tab
+// (100). Regle et sources : tete du generateur.
 
 /// Le pays (ISO 3166-1 alpha-2) de chaque fuseau IANA qui en a un seul.
 const Map<String, String> paysDesFuseaux = <String, String>{

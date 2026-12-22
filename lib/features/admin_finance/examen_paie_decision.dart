@@ -334,7 +334,7 @@ class _VueDecisionExamenPaieEtat extends ConsumerState<VueDecisionExamenPaie> {
         ),
       );
       if (!mounted) return;
-      // La reussite se voit apres la confirmation du serveur (FLUIDITE §2).
+      // La reussite se voit apres la confirmation du serveur.
       setState(() {
         _envoi = false;
         _reussite = Object();
@@ -366,8 +366,8 @@ class _VueDecisionExamenPaieEtat extends ConsumerState<VueDecisionExamenPaie> {
             _erreurEnvoi = r.erreurDejaDecide;
           case RefusExamenPaie.calculImpossible:
             _erreurEnvoi = r.erreurCalcul;
-          // H16-CAISSE : l'argent manque ; rien n'est ecrit, l'examen reste
-          // ouvert, ce qui manque est dit quand le serveur le rend.
+          // L'argent manque ; rien n'est ecrit, l'examen reste ouvert, ce qui
+          // manque est dit quand le serveur le rend.
           case RefusExamenPaie.fondsInsuffisants:
             final Montant? manque = e.manque;
             _erreurEnvoi = manque == null

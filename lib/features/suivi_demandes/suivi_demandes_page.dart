@@ -1,35 +1,30 @@
-/// OFFRES-FAM-1 : le suivi des demandes de creneau, cote famille.
+/// Le suivi des demandes de creneau, cote famille.
 ///
-/// Decision du directeur du 09/10/2026 (`DECISION-OFFRES-GROUPES-2026-10-09`,
-/// §2 et §4) : une carte par eleve concerne, qui dit ou en est sa demande et
-/// ce qui vient ensuite :
 ///
 /// 1. Demande envoyee : « Votre demande est arrivee a l'administration »,
-///    prochaine etape : constitution de la classe ;
+/// prochaine etape : constitution de la classe ;
 /// 2. Classe validee : « Votre classe a ete validee », prochaine etape :
-///    affectation de l'enseignant ;
+/// affectation de l'enseignant ;
 /// 3. Enseignant affecte : « Classe validee · enseignant affecte », prochaine
-///    echeance : debut des cours, date et heure dans le fuseau du foyer ;
+/// echeance : debut des cours, date et heure dans le fuseau du foyer ;
 /// 4. Refus ou retrait : le motif en clair, et ce que la famille peut faire.
 ///
-/// Chaque carte rappelle les jours et l'heure choisis. Un creneau
-/// personnalise encore a l'etape 1 porte la notice : il ne s'ouvrira que si
-/// d'autres eleves le choisissent et remplissent la classe.
+/// Chaque carte rappelle les jours et l'heure choisis. Un creneau personnalise
+/// encore a l'etape 1 porte la notice : il ne s'ouvrira que si d'autres eleves
+/// le choisissent et remplissent la classe.
 ///
-/// **Jamais d'information sur les autres demandeurs**, ni nombre, ni
-/// identite : le contrat n'en porte pas. **Aucun nom d'enseignant avant
-/// l'etape 3** : le modele l'efface avant.
+/// **Jamais d'information sur les autres demandeurs**, ni nombre, ni identite :
+/// le contrat n'en porte pas. **Aucun nom d'enseignant avant l'etape 3** : le
+/// modele l'efface avant.
 ///
 /// L'ecran lit des capacites, jamais un role : le lien « Choisir un autre
 /// creneau » n'existe que si le serveur dit `peutChoisirAutreCreneau`.
 ///
-/// VT-PAIEMENT (11/12/2026) : chaque carte porte le premier mois de la demande
+/// VT-PAIEMENT : chaque carte porte le premier mois de la demande
 /// ([BlocGarantieDemande]) : payable des l'envoi, puis son etat.
 ///
 /// Etats : chargement (`Skeleton` dans `BlocAsynchrone`), contenu, vide
-/// (`EmptyState`), erreur (`EtatSysteme`, « Reessayer »), hors ligne (le
-/// bandeau de `PageShell` ; un bloc `EtatSansDonnees` seulement si rien n'a
-/// pu etre lu, EA-HL-DOUBLE-1).
+/// (`EmptyState`), erreur (`EtatSysteme`, « Reessayer »), hors ligne.
 library;
 
 import 'dart:async';
@@ -205,9 +200,7 @@ class CarteDemande extends StatelessWidget {
       if (d.changement != null) ...<Widget>[
         Ecart.vLg,
         Text(
-          t.suiviDemandes.changement.titre(
-            dePrenom: deDevant(d.prenom, cle: 'suiviDemandes.changement.titre'),
-          ),
+          t.suiviDemandes.changement.titre(dePrenom: deDevant(d.prenom)),
           key: ValueKey<String>('demande-changement-${d.demandeId}'),
           style: fort,
         ),
@@ -233,9 +226,7 @@ class CarteDemande extends StatelessWidget {
     final Widget titre = Semantics(
       header: true,
       child: TexteSansCoupure(
-        t.suiviDemandes.carteTitre(
-          dePrenom: deDevant(d.prenom, cle: 'suiviDemandes.carteTitre'),
-        ),
+        t.suiviDemandes.carteTitre(dePrenom: deDevant(d.prenom)),
         style: textes.titleMedium ?? const TextStyle(),
       ),
     );
@@ -264,10 +255,7 @@ class CarteDemande extends StatelessWidget {
               key: ValueKey<String>('demande-voir-changement-${d.demandeId}'),
               libelle: t.suiviDemandes.changement.lien,
               libelleSemantique: t.suiviDemandes.changement.lienPour(
-                dePrenom: deDevant(
-                  d.prenom,
-                  cle: 'suiviDemandes.changement.lienPour',
-                ),
+                dePrenom: deDevant(d.prenom),
               ),
               alignerEnFin: true,
               onPress: () => unawaited(
@@ -544,7 +532,7 @@ class _LigneEtape extends StatelessWidget {
   }
 }
 
-/// La notice d'un creneau personnalise en attente (decision du 09/10, §2).
+/// La notice d'un creneau personnalise en attente.
 class _NoticePersonnalise extends StatelessWidget {
   const _NoticePersonnalise({super.key});
 

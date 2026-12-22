@@ -1,7 +1,4 @@
-// PREFERENCES-PAR-COMPTE (directeur, 11/11/2026) : le theme et la langue sont
-// portes par le COMPTE, pas par l'appareil. Test exige par le pilote : compte A
-// en sombre et en arabe, deconnexion, compte B en Systeme et en francais, puis
-// retour a A, de nouveau en sombre et en arabe.
+// Le theme et la langue sont portes par le COMPTE, pas par l'appareil.
 
 import 'dart:ui' show Locale;
 
@@ -18,7 +15,6 @@ import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
 const String _a = 'profil-a';
 const String _b = 'profil-b';
 
-/// Le compte connecte, pilote par le test.
 class _Compte extends Notifier<ComptePreferences> {
   @override
   ComptePreferences build() =>
@@ -105,8 +101,8 @@ PreferencesLocales _prefs(ProviderContainer c) =>
     c.read(preferencesLocalesProvider);
 
 void main() {
-  // LANGUES-1 : l'appareil de test annonce « en-US », desormais traduit ; ces
-  // tests veulent une langue d'appareil inconnue, qui retombe sur le francais.
+  // L'appareil de test annonce « en-US », desormais traduit ; ces tests veulent
+  // une langue d'appareil inconnue, qui retombe sur le francais.
   setUp(() {
     TestWidgetsFlutterBinding.ensureInitialized()
         .platformDispatcher
@@ -181,7 +177,6 @@ void main() {
 
   test('CANDIDATURE-UX : la langue choisie sans compte devient celle du compte '
       'qui nait, jamais la langue de l appareil', () async {
-    // L'appareil du directeur parle arabe ; le candidat choisit le francais.
     TestWidgetsFlutterBinding.ensureInitialized()
         .platformDispatcher
         .localesTestValue = const <Locale>[

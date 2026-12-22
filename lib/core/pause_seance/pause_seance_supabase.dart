@@ -1,20 +1,19 @@
-// N3, S2 (03/11/2026) : l'adaptateur Supabase de la pause programmee
-// (LIVE-PAUSE-01), sur les cinq fonctions du serveur deja installees par
-// `20261012061517_x2_22_pause_seance.sql` :
+// N3, S2 : l'adaptateur Supabase de la pause programmee, sur les cinq fonctions
+// du serveur deja installees par `20261012061517_x2_22_pause_seance.sql` :
 //
-//   pause_reglage_lire, pause_reglage_ecrire,
-//   pause_seance_etat, pause_seance_demarrer, pause_seance_terminer.
+// pause_reglage_lire, pause_reglage_ecrire, pause_seance_etat,
+// pause_seance_demarrer, pause_seance_terminer.
 //
-// PAUSE-SERVEUR (12/11/2026) : plus `pause_seance_refuser` (le Non a la pause
-// proposee, `20261124100000_pause_proposee.sql`), et trois champs de l'etat :
-// `proposer_a`, `refus_nombre`, `motif` ; plus `rappel_minutes` (SERVEUR-PETITS,
-// D-042 : le delai de rappel de la direction). Un serveur d'avant cette migration ne
-// les rend pas : l'etat se lit sans proposition (ordinaire, zero refus), et un
-// Non envoye a ce serveur relit l'etat au lieu de casser l'ecran.
+// Plus `pause_seance_refuser` (le Non a la pause proposee,
+// `20261124100000_pause_proposee.sql`), et trois champs de l'etat :
+// `proposer_a`, `refus_nombre`, `motif` ; plus `rappel_minutes`. Un serveur
+// d'avant cette migration ne les rend pas : l'etat se lit sans proposition
+// (ordinaire, zero refus), et un Non envoye a ce serveur relit l'etat au lieu
+// de casser l'ecran.
 //
-// Contrat : `docs/current/CONTRAT_PORT_PAUSE_SEANCE.md`. Le serveur decide de
-// tout : qui lit, qui ecrit (`peut_modifier`, `peut_piloter`), l'horodatage du
-// debut et de la fin. Le client n'envoie jamais d'heure.
+// Le serveur decide de tout : qui lit, qui ecrit (`peut_modifier`,
+// `peut_piloter`), l'horodatage du debut et de la fin. Le client n'envoie
+// jamais d'heure.
 //
 // Une version perimee (`40001`, « reglage_obsolete ») devient
 // `ReglagePauseObsolete` : l'ecran relit et le dit, jamais d'ecrasement. Toute
@@ -83,12 +82,10 @@ class PauseSeanceSupabase implements PortPauseSeance {
     }),
   );
 
-  /// P6-MICRO-PAUSE : apres chaque debut ou fin de pause, le serveur video
-  /// ferme ou rend le droit de publier des eleves (`salle-pause`). La fonction
-  /// relit l'etat de la pause en base : l'appel ne porte aucun ordre. Un echec
-  /// ne defait pas la pause (la base reste la verite) : le jeton d'un eleve
-  /// qui entre et chaque evenement de la salle (`livekit-webhook`) tiennent la
-  /// meme regle.
+  /// La fonction relit l'etat de la pause en base : l'appel ne porte aucun
+  /// ordre. Un echec ne defait pas la pause (la base reste la verite) : le
+  /// jeton d'un eleve qui entre et chaque evenement de la salle
+  /// (`livekit-webhook`) tiennent la meme regle.
   Future<void> _appliquerAuxMicros(String seanceId) async {
     try {
       await _client.functions.invoke(
@@ -143,8 +140,7 @@ class PauseSeanceSupabase implements PortPauseSeance {
         }),
       );
     } on PostgrestException catch (e) {
-      // Serveur d'avant PAUSE-SERVEUR : la fonction n'existe pas. Repli sur
-      // l'etat ancien, qui ne porte aucune proposition.
+      // Repli sur l'etat ancien, qui ne porte aucune proposition.
       if (!fonctionAbsente(e)) rethrow;
       return etat(seanceId);
     }
@@ -214,9 +210,9 @@ PauseSeance pauseDepuis(Map<String, dynamic> ligne) {
 MotifPause motifDepuis(Object? brut) =>
     brut == 'priere' ? MotifPause.priere : MotifPause.ordinaire;
 
-/// Le delai de rappel lu du serveur (SERVEUR-PETITS, D-042) : `null` s'il
-/// manque (serveur ancien) ou s'il n'est pas un entier positif, pour que
-/// l'application garde sa constante plutot que de reproposer en boucle.
+/// Le delai de rappel lu du serveur : `null` s'il manque (serveur ancien) ou
+/// s'il n'est pas un entier positif, pour que l'application garde sa constante
+/// plutot que de reproposer en boucle.
 int? _rappelMinutes(Object? brut) {
   final int? n = switch (brut) {
     final int v => v,

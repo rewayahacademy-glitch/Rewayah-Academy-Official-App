@@ -1,5 +1,3 @@
-// Le support des tests COM-STU-3 (Mode focus) : un canal long (pour que la
-// position de lecture compte), les reperes du Focus et de ce qu'il masque.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,15 +76,13 @@ FocusNode noeudAction(WidgetTester tester, Finder action) =>
 
 /// Entre dans le Focus par « Mode focus ».
 Future<void> entrer(WidgetTester tester) async {
-  // COM-RC (R-02) : a texte agrandi ou sur une vue basse, l'en-tete du canal
-  // defile avec les messages ; « Mode focus » se retrouve en remontant le fil.
+  // A texte agrandi ou sur une vue basse, l'en-tete du canal defile avec les
+  // messages ; « Mode focus » se retrouve en remontant le fil.
   if (entrerFocus.evaluate().isEmpty) {
     positionFil(tester).jumpTo(0);
     await tester.pumpAndSettle();
   }
   await tester.ensureVisible(entrerFocus);
-  // COM-RC tour 2 (R-02) : a texte agrandi, la tete de la page defile aussi
-  // avec le fil ; la liste se repose avant le toucher.
   await tester.pumpAndSettle();
   await tester.tap(entrerFocus);
   await tester.pumpAndSettle();

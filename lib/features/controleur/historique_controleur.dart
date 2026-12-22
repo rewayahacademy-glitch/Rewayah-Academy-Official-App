@@ -1,12 +1,12 @@
-// Historique du controleur (CTR-05, CTR-06, CT-7) : le modele des rapports
-// de mission et le port de lecture.
+// Historique du controleur : le modele des rapports de mission et le port de
+// lecture.
 //
-// Un rapport envoye n'est jamais reecrit (C10) : le detail est en lecture,
-// seul « Ajouter un complement » l'enrichit (CT-8). Le statut vient du
-// serveur, tel quel (doc 08 CTR-05) : Envoye, Complement ajoute, A terminer.
+// Un rapport envoye n'est jamais reecrit (C10) : le detail est en lecture, seul
+// « Ajouter un complement » l'enrichit. Le statut vient du serveur, tel quel :
+// Envoye, Complement ajoute, A terminer.
 //
-// Aucun serveur n'est branche (K-28) : le port par defaut echoue, honnete,
-// et la demonstration le remplace. Besoin serveur : `14_controleur/CT-BR.md`.
+// Aucun serveur n'est branche (K-28) : le port par defaut echoue, honnete, et
+// la demonstration le remplace.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'compte_rendu_controle.dart';
 import 'observation_controle.dart';
 
-/// Le statut d'un rapport (doc 08 CTR-05).
+/// Le statut d'un rapport.
 enum StatutRapport {
   /// Envoye a l'administration.
   envoye,
@@ -26,8 +26,8 @@ enum StatutRapport {
   aTerminer,
 }
 
-/// Un complement ajoute a un rapport envoye (P-CTR-07) : le rapport parent
-/// n'est pas modifie.
+/// Un complement ajoute a un rapport envoye : le rapport parent n'est pas
+/// modifie.
 @immutable
 class ComplementRapport {
   /// Cree le complement.
@@ -47,9 +47,8 @@ class ComplementRapport {
   /// Le motif, facultatif.
   final String? motif;
 
-  /// Nom d'affichage de l'auteur, fixe par le serveur (BR-CT-14), jamais
-  /// saisi par l'application. Nul : le controleur connecte (« Vous »).
-  /// Revue CT-R m4.
+  /// Nom d'affichage de l'auteur, fixe par le serveur, jamais saisi par
+  /// l'application. Nul : le controleur connecte (« Vous »). Revue CT-R m4.
   final String? auteur;
 }
 
@@ -78,7 +77,7 @@ class RapportControle {
   /// Identifiant du rapport.
   final String id;
 
-  /// La mission d'origine : son fil d'echanges (P-CTR-06).
+  /// La mission d'origine : son fil d'echanges.
   final String missionId;
 
   /// La seance observee : la reprise d'un compte rendu « A terminer » rouvre
@@ -104,8 +103,8 @@ class RapportControle {
   /// Statut.
   final StatutRapport statut;
 
-  /// Les faits automatiques de la seance (doc 08 §1.1), nuls s'ils ne sont
-  /// pas encore consolides.
+  /// Les faits automatiques de la seance, nuls s'ils ne sont pas encore
+  /// consolides.
   final FaitsVisite? faits;
 
   /// La reponse du controleur, nulle tant que le compte rendu est a terminer.
@@ -117,16 +116,16 @@ class RapportControle {
   /// Le prenom de l'eleve concerne, du roster autorise (C8), s'il y a lieu.
   final String? eleve;
 
-  /// Les eleves presents seulement : prenom et initiale du nom (decision du
-  /// directeur C7 = a, 27/09), jamais les absents.
+  /// Les eleves presents seulement : prenom et initiale du nom, jamais les
+  /// absents.
   final List<String> presents;
 
   /// Les complements, du plus ancien au plus recent.
   final List<ComplementRapport> complements;
 
-  /// Une NOUVELLE vue du rapport avec [c] ajoute a la fin et le statut
-  /// « Complement ajoute » (CT-8). Le rapport d'origine n'est jamais
-  /// modifie (C10) : aucun champ n'est reecrit, la liste est recopiee.
+  /// Une NOUVELLE vue du rapport avec [c] ajoute a la fin et le statut «
+  /// Complement ajoute ». Le rapport d'origine n'est jamais modifie (C10) :
+  /// aucun champ n'est reecrit, la liste est recopiee.
   RapportControle avecComplement(ComplementRapport c) => RapportControle(
     id: id,
     missionId: missionId,
@@ -153,9 +152,9 @@ abstract interface class PortHistorique {
   /// Les rapports du controleur, du plus recent au plus ancien.
   Future<List<RapportControle>> rapports();
 
-  /// Ajoute un complement au rapport [rapportId] (CTR-03B, P-CTR-07) : seuls
-  /// le contenu et le motif facultatif partent, jamais le rapport. Rend le
-  /// complement date par le serveur ; leve une erreur sans confirmation.
+  /// Ajoute un complement au rapport [rapportId] : seuls le contenu et le motif
+  /// facultatif partent, jamais le rapport. Rend le complement date par le
+  /// serveur ; leve une erreur sans confirmation.
   Future<ComplementRapport> ajouterComplement(
     String rapportId, {
     required String texte,

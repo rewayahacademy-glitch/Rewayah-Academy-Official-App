@@ -1,14 +1,11 @@
-// Captures de recette de LIB-LOT3-2 : vraies polices, vrai theme.
-//
 // - la feuille « Ajuster » du cahier de transmission pour un prenom a voyelle
-//   (« Objectif d'Aya », « Ce qu'Aya doit atteindre », « Devoir d'Aya ») ;
+// (« Objectif d'Aya », « Ce qu'Aya doit atteindre », « Devoir d'Aya ») ;
 // - la journee quand seuls les cahiers en retard n'ont pas pu etre lus (le
-//   texte nomme les cahiers, pas les horaires de priere).
+// texte nomme les cahiers, pas les horaires de priere).
 //
 // 390, 1440, puis 320 a texte x2 ; clair et sombre. Aucun mot coupe.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Sortie versionnee
-// dans `docs/current/captures/LIB-LOT3-2/`. Donnees : fixtures synthetiques.
+// Saute sans CAPTURE_DIR. Donnees : fixtures synthetiques.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;

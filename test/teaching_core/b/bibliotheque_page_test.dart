@@ -129,8 +129,6 @@ void main() {
 
       expect(find.text(t.tc.bibliotheque.indisponible.message), findsOneWidget);
       expect(find.text(t.tc.bibliotheque.vide.message), findsNothing);
-      // EA-HL-DOUBLE-1f (K-59) : la cause probable est dite sans etre
-      // affirmee, et « momentanement indisponible » n'est plus dit.
       expect(
         find.text(t.tc.bibliotheque.indisponible.invitation),
         findsOneWidget,
@@ -553,8 +551,6 @@ void main() {
     });
   });
 
-  // EA-HL-DOUBLE-1f : l'indication du champ de recherche etait tronquee a
-  // 320 px en texte x2 ; elle passe a la ligne.
   group('320 texte x2 (polices du depot)', () {
     setUpAll(chargerPolicesDuDepot);
     for (final TextDirection sens in TextDirection.values) {
@@ -589,9 +585,7 @@ void main() {
     }
   });
 
-  // EA-HL-DOUBLE-1f : captures de preuve de la panne de la bibliotheque,
-  // page entiere sous le bandeau, hors ligne (390 clair et sombre, 320
-  // texte x2 en LTR et RTL) et en ligne. Sautees sans CAPTURE_DIR.
+  // Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1f', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String, Size, ThemeMode, double, TextDirection, bool) cas

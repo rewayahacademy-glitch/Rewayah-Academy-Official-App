@@ -1,8 +1,7 @@
-// PRAXIS-PANCARTE (directeur, 11/12/2026) : dans la vraie salle, seul,
-// Praxis tient la pancarte avec la phrase de la spec de la salle (§6) ; il la
-// baisse quand quelqu'un arrive (la grille est la tout de suite) ; « premier
-// arrive » ne se dit plus quand quelqu'un est deja venu ; pas de pancarte sans
-// phrase validee.
+// Dans la vraie salle, seul, Praxis tient la pancarte avec la phrase de la spec
+// de la salle ; il la baisse quand quelqu'un arrive (la grille est la tout de
+// suite) ; « premier arrive » ne se dit plus quand quelqu'un est deja venu ;
+// pas de pancarte sans phrase validee.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

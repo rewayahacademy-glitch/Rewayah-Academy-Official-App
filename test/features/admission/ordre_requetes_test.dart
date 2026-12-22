@@ -1,7 +1,5 @@
-// Sens du tri des requetes PostgREST du lot A (03_DECISIONS §1 ter bis.2 :
-// `.order(...)` sans `ascending` trie DECROISSANT cote PostgREST). Chaque
-// service est branche sur un vrai SupabaseClient pointe vers un serveur HTTP
-// local qui enregistre la requete emise : on verifie le parametre `order`
+// Chaque service est branche sur un vrai SupabaseClient pointe vers un serveur
+// HTTP local qui enregistre la requete emise : on verifie le parametre `order`
 // reellement envoye, pas une intention de code.
 
 import 'dart:convert';
@@ -44,9 +42,6 @@ void main() {
       .singleWhere((Uri u) => u.path.endsWith('/$table'))
       .queryParameters['order']!;
 
-  // Admission, lot B (29/10/2026) : les langues de cours se lisent par
-  // `langues_cours_publiques()`, lisible sans compte, qui trie elle-meme par
-  // `ordre` croissant (prouve par scenarios_langues_cours_publiques.sql).
   test(
     'langues_cours se lit par la fonction publique, triee par le serveur',
     () async {

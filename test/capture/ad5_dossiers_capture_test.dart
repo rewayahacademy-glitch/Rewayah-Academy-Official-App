@@ -1,10 +1,5 @@
-// Captures de recette AD-5 (file ADM-02A), sur le vrai routeur en
-// demonstration admin, comme `main.dart` (`?demo=admin`) : Personnes >
-// Dossiers a 390x844, 768x1024 et 1440x900, clair et sombre ; a 1440, le
-// squelette et « Selectionnez un dossier a examiner. ».
-//
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Donnees :
-// fixtures synthetiques de la demonstration uniquement.
+// Saute sans CAPTURE_DIR. Donnees : fixtures synthetiques de la demonstration
+// uniquement.
 
 import 'dart:async';
 

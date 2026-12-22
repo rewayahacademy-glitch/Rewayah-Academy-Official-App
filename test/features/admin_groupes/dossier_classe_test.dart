@@ -306,8 +306,8 @@ void main() {
     expect(find.byKey(FicheClasseAdminPage.cleFiche), findsNothing);
   });
 
-  // Captures R3 (CAPTURE_DIR=docs/current/captures/E2E/CL-E3) : les VRAIES
-  // pages, polices du depot, densite 1. Sautees sans CAPTURE_DIR.
+  // Captures R3 : les VRAIES pages, polices du depot, densite 1. Sautees sans
+  // CAPTURE_DIR.
   group('captures R3', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

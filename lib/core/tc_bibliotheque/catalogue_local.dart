@@ -1,6 +1,5 @@
 import '../tc_telechargement/download_asset.dart';
 import '../tc_telechargement/port_telechargement.dart';
-import 'content_position.dart';
 import 'library_resource.dart';
 import 'port_catalogue.dart';
 import 'port_versions_ressource.dart';
@@ -13,8 +12,6 @@ import 'resource_version.dart';
 /// existent.** Aucune table `library_resource`, `resource_version` ni
 /// `download_asset` n'est en base : les migrations `0001` a `0029` ont ete
 /// relues, et aucun bucket Storage n'existe en dehors de `kyc` et `avatars`.
-/// La demande SQL correspondante est dans
-/// `docs/archive/2026-09-pre-remise-a-plat/teaching-core/TC_CONTRACT_REQUEST_B.md`.
 ///
 /// Il n'est pas une maquette pour autant : c'est **le** point d'implementation
 /// des regles de tri, de recherche et de reprise, et il applique exactement
@@ -43,7 +40,7 @@ class CatalogueLocal implements PortCatalogue {
   final List<LibraryResource> _ressources;
   final Map<String, List<String>> _assignations;
   final List<String> _recents;
-  ReprisLecture? _reprise;
+  final ReprisLecture? _reprise;
 
   @override
   Future<List<RayonBibliotheque>> rayons() async => const <RayonBibliotheque>[
@@ -98,32 +95,6 @@ class CatalogueLocal implements PortCatalogue {
 
   @override
   Future<ReprisLecture?> derniereLecture() async => _reprise;
-
-  /// Note une consultation : la ressource remonte en tete des recents et
-  /// devient le point de reprise.
-  ///
-  /// C'est **le seul geste d'ecriture** du catalogue local. Il correspond a ce
-  /// que `student_reading_position` fait deja cote eleve, et il ne doit
-  /// **jamais** etre declenche par une page tournee pour toute la classe :
-  /// l'invariant J2 de `0007` separe la position personnelle de la position de
-  /// groupe, et les confondre ecrirait la lecture du professeur dans le
-  /// dossier de l'eleve.
-  void noterConsultation({
-    required String resourceId,
-    required ContentPosition position,
-    required DateTime maintenantUtc,
-  }) {
-    final LibraryResource? r = _parId(resourceId);
-    if (r == null) return;
-    _recents
-      ..remove(resourceId)
-      ..insert(0, resourceId);
-    _reprise = ReprisLecture(
-      ressource: r,
-      position: position,
-      vueLeUtc: maintenantUtc.toUtc(),
-    );
-  }
 
   LibraryResource? _parId(String id) {
     for (final LibraryResource r in _ressources) {

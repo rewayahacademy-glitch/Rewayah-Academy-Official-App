@@ -127,8 +127,7 @@ Future<void> _monterFil(
   }
 }
 
-/// Le cadre peint d'une bulle visible (BULLES-MESSAGERIE : la premiere
-/// `DecoratedBox` sous sa cle, qui prend la taille de son contenu).
+/// Le cadre peint d'une bulle visible.
 Rect _bulle(WidgetTester tester, String id) => tester.getRect(
   find
       .descendant(
@@ -177,9 +176,9 @@ void main() {
         final String id = (visibles.last.widget.key! as ValueKey<String>).value
             .substring('message-'.length);
         final Rect bulle = _bulle(tester, id);
-        // BULLES-MESSAGERIE : une bulle prend la taille de son contenu, trois
-        // quarts de la colonne au plus ; « Envoyer » reste dans le champ, a
-        // son bord de fin, et aucune bulle ne le depasse.
+        // Une bulle prend la taille de son contenu, trois quarts de la colonne
+        // au plus ; « Envoyer » reste dans le champ, a son bord de fin, et
+        // aucune bulle ne le depasse.
         expect(
           envoyer.right,
           lessThanOrEqualTo(champ.right + 0.5),
@@ -244,8 +243,8 @@ void main() {
         final Rect soi = _bulle(tester, 'k2');
         final Rect champ = tester.getRect(find.byKey(FilDiscussion.champKey));
         final Rect envoyer = tester.getRect(envoiDuFil());
-        // L'envoi est dans le champ (SUPERPOS-1) : la colonne est celle du
-        // champ, l'envoi n'en depasse pas.
+        // L'envoi est dans le champ : la colonne est celle du champ, l'envoi
+        // n'en depasse pas.
         expect(envoyer.right, lessThanOrEqualTo(champ.right + 0.5));
         final double colonne = champ.right - champ.left;
         expect(
@@ -405,9 +404,7 @@ void main() {
   });
 
   group('lot K, point 4 : le champ tient sur une ligne au repos', () {
-    // La hauteur du cadre du champ. SUPERPOS-1 modifiee (directeur,
-    // 16/11/2026 : plus de phrase d'aide sous le champ) : on mesure le champ
-    // lui-meme, et non plus la distance a l'aide ecrite dessous.
+    // La hauteur du cadre du champ.
     double cadre(WidgetTester tester) =>
         tester.getRect(find.byKey(FilDiscussion.champKey)).height;
 
@@ -483,8 +480,8 @@ void main() {
       await _monterFil(tester, fil('Message'), taille: const Size(1440, 900));
       final double court = cadre(tester);
       await _monterFil(tester, fil(longue), taille: const Size(1440, 900));
-      // L'aide de ZoneSaisie (SUPERPOS-1) : un TexteSansCoupure, peint
-      // seulement quand il tient sur une ligne.
+      // L'aide de ZoneSaisie : un TexteSansCoupure, peint seulement quand il
+      // tient sur une ligne.
       expect((deco(tester).hint! as TexteSansCoupure).texte, longue);
       final SemanticsHandle sem = tester.ensureSemantics();
       expect(
@@ -520,8 +517,8 @@ void main() {
             ),
           )
           .height;
-      // Plus d'aide ecrite sous le champ (directeur, 16/11/2026) : le
-      // decorateur ne porte que le champ, une ligne.
+      // Plus d'aide ecrite sous le champ : le decorateur ne porte que le champ,
+      // une ligne.
       expect(canal, moreOrLessEquals(_hauteurUneLigne, epsilon: 8));
       // Au toucher, avant toute frappe, toujours une ligne.
       await tester.tap(find.byKey(FilDiscussion.champKey));
@@ -631,7 +628,7 @@ void main() {
       LocaleSettings.setLocaleSync(AppLocale.ar);
       addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
       final DateTime maintenant = DateTime(2026, 10, 8, 12);
-      // Le nombre reste avec son unite (DUREE-INSECABLE-3, JONCTION-LIGNES-1).
+      // Le nombre reste avec son unite.
       String il(Duration d) =>
           momentCommunaute(maintenant.subtract(d), maintenant);
       expect(

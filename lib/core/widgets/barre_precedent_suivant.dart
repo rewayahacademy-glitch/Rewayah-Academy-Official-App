@@ -1,16 +1,15 @@
 // La navigation precedent / suivant, facon lecteur de musique.
 //
-// NAV-FLECHES-1 (revue du directeur, 02/10/2026, K-54, K-56). Fleche a gauche,
-// position courante au centre, fleche a droite : deux icones rondes de meme
-// taille, centrees dans leur disque, cible tactile du mode d'interface (48 en
-// standard). Aux bornes (premiere page, derniere page) la fleche DISPARAIT :
-// elle n'est pas grisee, une commande qui ne peut pas aboutir n'est pas rendue
-// (lib/CLAUDE.md). Sa place reste reservee, pour que la position reste au
-// centre et que l'autre fleche ne bouge pas.
+// Fleche a gauche, position courante au centre, fleche a droite : deux icones
+// rondes de meme taille, centrees dans leur disque, cible tactile du mode
+// d'interface (48 en standard). Aux bornes (premiere page, derniere page) la
+// fleche DISPARAIT : elle n'est pas grisee, une commande qui ne peut pas
+// aboutir n'est pas rendue. Sa place reste reservee, pour que la position reste
+// au centre et que l'autre fleche ne bouge pas.
 //
-// Sens de lecture : la fleche « precedent » est au bord de debut de la ligne
-// (a gauche en francais, a droite en arabe) et pointe vers lui ; « suivant »
-// au bord de fin. Le glyphe est celui du jeu d'icones des jetons
+// Sens de lecture : la fleche « precedent » est au bord de debut de la ligne (a
+// gauche en francais, a droite en arabe) et pointe vers lui ; « suivant » au
+// bord de fin. Le glyphe est celui du jeu d'icones des jetons
 // ([AppIcons.suivant], qui ne se miroite pas seul) : c'est ici, et ici
 // seulement, qu'il est retourne selon `Directionality`.
 //
@@ -79,10 +78,10 @@ class BarrePrecedentSuivant extends StatelessWidget {
   /// atteinte (rappel nul), ou la fleche disparait.
   final bool actives;
 
-  /// La paire de la surface sur laquelle la barre est posee, quand ce n'est
-  /// pas celle de la page : la salle en direct (`surfaceInverse`,
-  /// SALLE-ENCRE-1). Seule la position (« 42 / 604 ») en prend l'encre ; les
-  /// fleches gardent leur disque `surfaceRaised`. `null` : `inkStrong`.
+  /// La paire de la surface sur laquelle la barre est posee, quand ce n'est pas
+  /// celle de la page : la salle en direct. Seule la position (« 42 / 604 ») en
+  /// prend l'encre ; les fleches gardent leur disque `surfaceRaised`. `null` :
+  /// `inkStrong`.
   final AppColorPair? encrePosition;
 
   @override
@@ -94,9 +93,8 @@ class BarrePrecedentSuivant extends StatelessWidget {
       label: positionSemantique ?? position,
       excludeSemantics: true,
       liveRegion: true,
-      // CORAN-320-1b : la position a le sens de son propre texte. Sans
-      // caractere fort (« 1 / 604 »), elle se lit de gauche a droite : dans
-      // une interface en arabe, elle s'affichait « 604 / 1 ». Une position
+      // Sans caractere fort (« 1 / 604 »), elle se lit de gauche a droite :
+      // dans une interface en arabe, elle s'affichait « 604 / 1 ». Une position
       // redigee en toutes lettres garde le sens de sa langue.
       child: Directionality(
         textDirection: sensDuTexte(position) ?? TextDirection.ltr,
@@ -134,10 +132,10 @@ class BarrePrecedentSuivant extends StatelessWidget {
             ),
           )
         else
-          // Resserree : la position cede devant les fleches (CORAN-320-FOND-1).
-          // Sans `Flexible`, une position longue (« Page 604 sur 604 ») a
-          // texte x2 faisait deborder la rangee de 72 points a 320 ; elle passe
-          // maintenant a la ligne.
+          // Resserree : la position cede devant les fleches. Sans `Flexible`,
+          // une position longue (« Page 604 sur 604 ») a texte x2 faisait
+          // deborder la rangee de 72 points a 320 ; elle passe maintenant a la
+          // ligne.
           Flexible(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),

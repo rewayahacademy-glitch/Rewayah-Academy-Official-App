@@ -1,15 +1,13 @@
-// PE-F8 (defaut vu en production le 21/11/2026 : « pendant l'ecriture de sa
-// phrase, un mot passe sur la toque de Praxis ») : aucun mot, a aucune image,
-// ne recouvre la toque ni le haut du visage, ni ne sort des bornes de sa
-// ligne. Le test rejoue la vraie parole : `Theatre.dire` (les vrais `MotVol`,
-// leur place dans la phrase), le temps du theatre image par image, puis le
-// calcul de `ScenePeintre` pour chaque mot (`Theatre.motPeint`), dans ses deux
-// phases (le vol de la bouche a sa place, puis l'envol vers la porte). La
-// toque se souleve et retombe, le corps monte et descend, penche, et le
-// pompon balance pendant ce temps. En francais (une ligne, puis deux) et en
-// arabe ; page d'entree au telephone (320 et 390), ecran plein (412, paysage
-// 915 x 412, 1440), et a cote de la carte a 1280 (aussi en arabe, carte a
-// gauche).
+// PE-F8 : aucun mot, a aucune image, ne recouvre la toque ni le haut du visage,
+// ni ne sort des bornes de sa ligne. Le test rejoue la vraie parole :
+// `Theatre.dire` (les vrais `MotVol`, leur place dans la phrase), le temps du
+// theatre image par image, puis le calcul de `ScenePeintre` pour chaque mot
+// (`Theatre.motPeint`), dans ses deux phases (le vol de la bouche a sa place,
+// puis l'envol vers la porte). La toque se souleve et retombe, le corps monte
+// et descend, penche, et le pompon balance pendant ce temps. En francais (une
+// ligne, puis deux) et en arabe ; page d'entree au telephone (320 et 390),
+// ecran plein (412, paysage 915 x 412, 1440), et a cote de la carte a 1280
+// (aussi en arabe, carte a gauche).
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -206,8 +204,7 @@ void main() {
         expect(vols, greaterThan(0), reason: 'des mots en vol');
         expect(envols, greaterThan(0), reason: 'des mots en envol');
         expect(pa.fini.isCompleted, isTrue, reason: 'la phrase finit');
-        // Le mot nait a la bouche et avance sans saut (revue du 04/12 : il
-        // sautait de 100 a 280 points en une image).
+        // Le mot nait a la bouche et avance sans saut.
         expect(
           naissanceMax,
           lessThan(_naissanceMax),

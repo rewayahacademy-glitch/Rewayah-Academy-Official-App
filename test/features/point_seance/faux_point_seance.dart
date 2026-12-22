@@ -1,5 +1,4 @@
-// POINT-DE-SEANCE : un faux port pour les tests et les captures (donnees de
-// demonstration).
+// Un faux port pour les tests et les captures (donnees de demonstration).
 
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 

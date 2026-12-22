@@ -7,8 +7,7 @@ List<NiveauRepli> _suite(List<QualiteLien> mesures) {
   return <NiveauRepli>[for (final QualiteLien q in mesures) repli.mesurer(q)];
 }
 
-/// Lot salle 3 (audit reseau du 25/10/2026) : repli audio seul avec
-/// hysteresis, jamais de clignotement.
+/// Lot salle 3 : repli audio seul avec hysteresis, jamais de clignotement.
 void main() {
   test('mauvais, bon, mauvais : la video ne revient pas entre les deux', () {
     expect(
@@ -68,8 +67,8 @@ void main() {
     expect(repli.videoSuspendue, isFalse);
   });
 
-  // Defaut R-3 du constat de la salle (11/11/2026) : LiveKit ne publie la
-  // qualite qu'a ses changements ; sans battement, l'image ne revenait jamais.
+  // Defaut R-3 du constat de la salle : LiveKit ne publie la qualite qu'a ses
+  // changements ; sans battement, l'image ne revenait jamais.
   group('battement', () {
     test('mediocre puis bon et stable : un battement ramene la video', () {
       final RepliAudio repli = RepliAudio()

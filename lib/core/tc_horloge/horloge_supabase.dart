@@ -6,12 +6,10 @@ import '../i18n/villes_fuseau.dart';
 import 'port_horloge_seance.dart';
 import 'session_clock_vm.dart';
 
-/// Rend « Lundi 21 septembre » depuis un jour ISO et une date `AAAA-MM-JJ`.
-///
-/// La base rend `jour_iso` (1 = lundi) et une `date` ISO : la mise en mots
-/// se fait ici, sans aucun calcul de fuseau. Aucune regle IANA n'est jouee
-/// cote client ; seule la mise en forme d'un jour et d'un mois deja resolus.
-/// Les noms viennent des libelles (`commun.dates`), jamais d'une liste en dur.
+/// La base rend `jour_iso` (1 = lundi) et une `date` ISO : la mise en mots se
+/// fait ici, sans aucun calcul de fuseau. Aucune regle IANA n'est jouee cote
+/// client ; seule la mise en forme d'un jour et d'un mois deja resolus. Les
+/// noms viennent des libelles (`commun.dates`), jamais d'une liste en dur.
 String dateRendue({required int jourIso, required String dateIso}) {
   final List<String> parts = dateIso.split('-');
   final int mois = parts.length > 1 ? int.tryParse(parts[1]) ?? 1 : 1;
@@ -76,9 +74,9 @@ SessionClockVM horlogeDepuisLigne(Map<String, dynamic> ligne) {
 /// `horloge_seance(p_session_id)` et `maintenant_serveur()` (migrations `0030`
 /// et `0033`, presentes en production) rendent tout deja converti. Sans
 /// identifiant de seance, la prochaine seance de la Classe est demandee au
-/// serveur (`prochaine_seance_groupe`, RACCORDEMENT-1016) ; sans prochaine
-/// seance materialisee, ou pour un appelant que la Classe ne concerne pas,
-/// il n'y a **rien a rendre** : `null`, pas une horloge fabriquee.
+/// serveur ; sans prochaine seance materialisee, ou pour un appelant que la
+/// Classe ne concerne pas, il n'y a **rien a rendre** : `null`, pas une horloge
+/// fabriquee.
 class HorlogeSeanceSupabase implements PortHorlogeSeance {
   /// Cree l'adaptateur.
   const HorlogeSeanceSupabase(this._client, {this.cadence = _cadenceDefaut});
@@ -96,10 +94,7 @@ class HorlogeSeanceSupabase implements PortHorlogeSeance {
     String? sessionId,
   }) async {
     if (sessionId == null) {
-      // Concierge (a), 24/10/2026 : l'horloge tiree du creneau de la Classe,
-      // meme sans seance (`session_id` nul), pour que « Rejoindre » paraisse
-      // a l'heure. Tant que la migration n'est pas appliquee, l'ancien
-      // chemin repond.
+      // Tant que la migration n'est pas appliquee, l'ancien chemin repond.
       try {
         final List<dynamic> lignes = await _client.rpc<List<dynamic>>(
           'horloge_classe',

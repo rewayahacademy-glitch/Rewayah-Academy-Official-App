@@ -1,10 +1,8 @@
-// Captures d'ACCUEIL-INVITE (09/11/2026, lot correctif INVITATION-COMPTE) :
-// l'accueil unique des personnes invitees, devant l'inscription. Trois etats :
-// la personne invitee dans un foyer (nom et genre a donner), l'enseignant
-// invite, la lecture en panne. 390x844 et 1440x900, francais et arabe.
-// Donnees fictives.
+// Trois etats : la personne invitee dans un foyer (nom et genre a donner),
+// l'enseignant invite, la lecture en panne. 390x844 et 1440x900, francais et
+// arabe. Donnees fictives.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

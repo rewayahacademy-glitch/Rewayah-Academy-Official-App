@@ -494,8 +494,8 @@ void main() {
       }
     }
 
-    // CLV-09 : la fin au format web etroit (390 et 1440 sont en T3) et la
-    // sortie avant la fin aux trois tailles.
+    // La fin au format web etroit (390 et 1440 sont en T3) et la sortie avant
+    // la fin aux trois tailles.
     for (final _Taille taille in _tailles) {
       for (final IssueSeance issue in IssueSeance.values) {
         if (issue == IssueSeance.terminee && taille.nom != '640x1000@1') {

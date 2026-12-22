@@ -1,4 +1,4 @@
-// RECETTE-A-CORR : un widget lit une capacite de la session, jamais le role.
+// Un widget lit une capacite de la session, jamais le role.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';

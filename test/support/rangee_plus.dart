@@ -1,7 +1,6 @@
-// L4-07 : une rangee de filtres montre trois puces au plus, puis « Plus ».
-// Ces aides touchent une puce quel que soit l'endroit ou elle est : dans la
-// rangee, ou rangee sous « Plus » (dont elles ouvrent la feuille, puis la
-// referment).
+// Une rangee de filtres montre trois puces au plus, puis « Plus ». Ces aides
+// touchent une puce quel que soit l'endroit ou elle est : dans la rangee, ou
+// rangee sous « Plus » (dont elles ouvrent la feuille, puis la referment).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

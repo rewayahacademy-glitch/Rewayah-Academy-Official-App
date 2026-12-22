@@ -1,4 +1,3 @@
-// Les avis des familles et des eleves (DECISION-AVIS-2026-10-19, migration
 // 20261019120000) : le formulaire public, sans compte, et la moderation par la
 // direction.
 //

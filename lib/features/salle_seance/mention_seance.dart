@@ -19,27 +19,24 @@ import 'vue_seance.dart';
 
 /// Au repos : la mention permanente ([PermanentNotice], sans parametre).
 /// Pendant une visite annoncee a ce role : le point (clignotant, sauf en
-/// guidee), l'oeil en guidee, puis la notice a la place du texte, meme
-/// taille, sans fond. Le libelle d'accessibilite garde la mention ET la
-/// notice. Enregistrement non confirme ou seance finie : rien.
+/// guidee), l'oeil en guidee, puis la notice a la place du texte, meme taille,
+/// sans fond. Le libelle d'accessibilite garde la mention ET la notice.
+/// Enregistrement non confirme ou seance finie : rien.
 ///
-/// Aucun role ne voit jamais un controleur : la vue ne porte que la visite
-/// d'un tuteur.
+/// Aucun role ne voit jamais un controleur : la vue ne porte que la visite d'un
+/// tuteur.
 ///
-/// Apres la mention, pour l'eleve, un lien discret « En savoir plus » ouvre le
-/// texte d'information valide le 02/10/2026 (E-1 en guidee, E-2 pour l'eleve
-/// quand son contact est fourni ; [InformationControle]). Il est le meme au
-/// repos et pendant une visite annoncee : rien ne change a l'arrivee d'un
-/// controleur.
+/// Il est le meme au repos et pendant une visite annoncee : rien ne change a
+/// l'arrivee d'un controleur.
 ///
 /// Sous [InformationControle.largeurMinimaleLien] (388) de fenetre, le lien
-/// n'est pas affiche (Q-3 = b, 05/10/2026) : la mention elle-meme ouvre la
-/// lecture. Au-dela, le lien ne change pas la mise en page de la salle : il
-/// suit la mention sur sa ligne quand elle a la place, centre sur le point
-/// et le texte ; sinon (texte agrandi) il passe dessous, aligne sur le debut
-/// du texte, avec la seule hauteur de son texte. Sa cible tactile (48, 72 en guidee) deborde
-/// sans prendre de hauteur ([CibleDebordante]). Il est souligne, dans l'encre
-/// de la mention : reconnaissable comme lien sans couleur ajoutee.
+/// n'est pas affiche : la mention elle-meme ouvre la lecture. Au-dela, le lien
+/// ne change pas la mise en page de la salle : il suit la mention sur sa ligne
+/// quand elle a la place, centre sur le point et le texte ; sinon (texte
+/// agrandi) il passe dessous, aligne sur le debut du texte, avec la seule
+/// hauteur de son texte. Sa cible tactile (48, 72 en guidee) deborde sans
+/// prendre de hauteur ([CibleDebordante]). Il est souligne, dans l'encre de la
+/// mention : reconnaissable comme lien sans couleur ajoutee.
 class MentionSeance extends StatelessWidget {
   const MentionSeance({
     required this.vue,
@@ -80,8 +77,8 @@ class MentionSeance extends StatelessWidget {
         avecReleve: vue.releveTenu,
       ),
     );
-    // Q-3 = b (05/10/2026) : sous le seuil, pas de lien (il passerait sous la
-    // mention et pousserait le cours) ; la mention ouvre la meme lecture.
+    // Q-3 = b : sous le seuil, pas de lien (il passerait sous la mention et
+    // pousserait le cours) ; la mention ouvre la meme lecture.
     if (!lienSousLaLigne ||
         MediaQuery.sizeOf(context).width <
             InformationControle.largeurMinimaleLien) {
@@ -117,7 +114,7 @@ class MentionSeance extends StatelessWidget {
             Ecart.hXs,
           ],
           Flexible(
-            // DOCK-X2-1 (bidi) : la notice garde le sens de sa langue.
+            // La notice garde le sens de sa langue.
             child: Text(
               notice,
               textDirection: sensDuTexte(notice),

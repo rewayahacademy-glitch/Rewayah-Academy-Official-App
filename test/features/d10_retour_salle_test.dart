@@ -1,7 +1,6 @@
-// D10 (24/10/2026, decision du pilote deleguee par le directeur) : apres
-// « Quitter la reunion », tant que la seance n'est pas close, l'enseignant
-// retourne dans la salle depuis la fin de seance (CLV-10) et depuis le cahier,
-// avec une base locale saine comme en panne (le web avant D7).
+// Apres « Quitter la reunion », tant que la seance n'est pas close,
+// l'enseignant retourne dans la salle depuis la fin de seance et depuis le
+// cahier, avec une base locale saine comme en panne (le web avant D7).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

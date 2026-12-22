@@ -1,6 +1,6 @@
-// IMAGES-MESSAGERIE : une phrase vraie par cause d'echec d'un depot d'image
-// (K-59 : quoi, pourquoi, quoi faire). Jamais « connexion » pour un refus du
-// serveur : seul [RefusImage.reseau] (aucune reponse) la dit.
+// Une phrase vraie par cause d'echec d'un depot d'image (K-59 : quoi, pourquoi,
+// quoi faire). Jamais « connexion » pour un refus du serveur : seul
+// [RefusImage.reseau] (aucune reponse) la dit.
 
 import '../i18n/strings.g.dart';
 import 'image_message.dart';

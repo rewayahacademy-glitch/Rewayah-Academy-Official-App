@@ -1,8 +1,6 @@
-// Lot RESEAU-PREUVE (11/11/2026) : la phrase d'information du releve de
-// qualite de connexion, lue dans « En savoir plus » du bandeau de la salle, a
-// la suite des textes E-1 et E-2 et sous son propre titre. Mot pour mot le
-// texte de `docs/current/TEXTES-VALIDES/INFORMATION-RELEVE-QUALITE.md`, et
-// les memes faits dans la politique de confidentialite de l'application.
+// La phrase d'information du releve de qualite de connexion, lue dans « En
+// savoir plus » du bandeau de la salle, a la suite des textes E-1 et E-2 et
+// sous son propre titre.
 
 import 'dart:io';
 

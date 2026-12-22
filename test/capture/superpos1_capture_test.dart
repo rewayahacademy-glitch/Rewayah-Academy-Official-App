@@ -1,9 +1,8 @@
-// SUPERPOS-1 : captures de preuve, avant et apres (variable `PHASE`, par
-// defaut `apres`). Repere « Démonstration » de l'apercu (coque admin), fil
-// des echanges du controleur (zone de saisie, clavier ouvert), cahier de
-// l'enseignant et observation du controleur (champs multilignes, clavier
-// ouvert). 320 x2, 390, 1440 ; clair et sombre ; RTL. Jamais sans
-// `CAPTURE_DIR`.
+// Captures de preuve, avant et apres (variable `PHASE`, par defaut `apres`).
+// Repere « Démonstration » de l'apercu (coque admin), fil des echanges du
+// controleur (zone de saisie, clavier ouvert), cahier de l'enseignant et
+// observation du controleur (champs multilignes, clavier ouvert). 320 x2, 390,
+// 1440 ; clair et sombre ; RTL. Jamais sans `CAPTURE_DIR`.
 
 import 'dart:io';
 

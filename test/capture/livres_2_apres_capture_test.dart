@@ -1,16 +1,12 @@
-// LIVRES-2, captures « apres » : la page du Mushaf quand le texte du Coran
-// (Tanzil) et la mise en page de Medine viennent du moteur des livres
-// (fichiers de `web/livres/`, lus, verifies par leur empreinte, decodes), par
-// les providers de l'application : aucune surcharge du corpus ni de la mise
-// en page. Pages 1, 2, 50, 255, 544, 604, a 390 et 1440, clair ; puis
-// l'attente (tranche en route) et l'echec (« Reessayer »), en 390.
+// Captures « apres » : la page du Mushaf quand le texte du Coran (Tanzil) et la
+// mise en page de Medine viennent du moteur des livres (fichiers de
+// `web/livres/`, lus, verifies par leur empreinte, decodes), par les providers
+// de l'application : aucune surcharge du corpus ni de la mise en page. Pages 1,
+// 2, 50, 255, 544, 604, a 390 et 1440, clair ; puis l'attente (tranche en
+// route) et l'echec (« Reessayer »), en 390.
 //
-// Les captures « avant » viennent de `main` (`0c7b47e2ce`, mise en page
-// compilee, corpus lu comme en base depuis la migration 0013) : source dans
-// `docs/current/captures/E2E/LIVRES-2/avant_capture_test.dart.txt`, verdict
-// pixel par pixel dans `journal.txt`.
 //
-// Saute sans CAPTURE_DIR. Sortie : docs/current/captures/E2E/LIVRES-2/.
+// Saute sans CAPTURE_DIR.
 
 import 'dart:async';
 
@@ -78,8 +74,7 @@ Future<void> _monter(
       const MushafPage(),
       surcharges: <Override>[
         // La police est chargee par le harnais, comme quand le manifeste la
-        // declare (LIVRES-1) : seul le texte et la mise en page changent de
-        // chemin ici.
+        // declare : seul le texte et la mise en page changent de chemin ici.
         policeMushafDisponibleProvider.overrideWith(
           (Ref _) => Future<bool>.value(true),
         ),

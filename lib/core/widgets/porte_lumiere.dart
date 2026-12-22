@@ -9,30 +9,29 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import 'brand_logo.dart';
 
-/// La porte et la lumiere : l'illustration des etats « il faut attendre » ou
-/// « rien ici » (page introuvable).
+/// La porte et la lumiere : l'illustration des etats « il faut attendre » ou «
+/// rien ici » (page introuvable).
 ///
 /// Le symbole est celui du logo, pose par [BrandLogo] (aucun dessin refait,
-/// couleur et zone de protection du composant). Seule la lumiere est peinte
-/// ici : un faisceau qui sort du seuil et se pose sur le sol, des pas en
-/// pointilles qui s'arretent avant la porte. Teintes lues dans la palette
-/// (accent de marque en transparence), jamais une couleur litterale. Meme
-/// scene que la page introuvable du site public (`site-public/scene_porte.py`).
+/// couleur et zone de protection du composant). Seule la lumiere est peinte ici
+/// : un faisceau qui sort du seuil et se pose sur le sol, des pas en pointilles
+/// qui s'arretent avant la porte. Teintes lues dans la palette (accent de
+/// marque en transparence), jamais une couleur litterale. Meme scene que la
+/// page introuvable du site public (`site-public/scene_porte.py`).
 ///
 /// Deux poses :
 /// - [PorteLumiere.new], sur la page de l'application (page introuvable) :
-///   symbole violet de marque, lumiere seule peinte ;
-/// - [PorteLumiere.surMarque], sur la surface de marque (connexion,
-///   25/10/2026) : **la scene du site, telle quelle** (etat « attente », celui
-///   que la page de desinscription montre a l'ouverture), dans le meme
-///   `viewBox` de 640 x 520 et aux memes coordonnees : ombre au sol, faisceau,
-///   vide de la porte en degrade, symbole blanc ([FondLogo.violet]), pas en
-///   pointilles, lanterne et son halo. Teintes : [AppCouleursPorte].
+/// symbole violet de marque, lumiere seule peinte ;
+/// - [PorteLumiere.surMarque], sur la surface de marque : **la scene du site,
+/// telle quelle** (etat « attente », celui que la page de desinscription montre
+/// a l'ouverture), dans le meme `viewBox` de 640 x 520 et aux memes coordonnees
+/// : ombre au sol, faisceau, vide de la porte en degrade, symbole blanc
+/// ([FondLogo.violet]), pas en pointilles, lanterne et son halo. Teintes :
+/// [AppCouleursPorte].
 ///
 /// Decorative : exclue de l'arbre semantique. La page introuvable est sans
-/// mouvement ; la scene du site joue une fois a l'arrivee puis reste
-/// immobile, jamais en boucle (decision du directeur du 25/10/2026, le site
-/// faisait respirer la lumiere sans fin).
+/// mouvement ; la scene du site joue une fois a l'arrivee puis reste immobile,
+/// jamais en boucle.
 class PorteLumiere extends StatelessWidget {
   /// Cree l'illustration de la page de l'application.
   const PorteLumiere({super.key})

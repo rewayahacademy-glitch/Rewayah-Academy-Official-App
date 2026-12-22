@@ -199,9 +199,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // PORTS-DIRECTION (pilote, 11/11/2026) : sans serveur, Le Studio n'existe
-  // pas ; une adresse tapee revient a l'Accueil admin, jamais « pas encore
-  // disponible ».
+  // Sans serveur, Le Studio n'existe pas ; une adresse tapee revient a
+  // l'Accueil admin, jamais « pas encore disponible ».
   testWidgets('sans port branche (production) : /admin/studio revient a '
       "l'Accueil admin, sans canal invente ni « indisponible »", (
     WidgetTester tester,

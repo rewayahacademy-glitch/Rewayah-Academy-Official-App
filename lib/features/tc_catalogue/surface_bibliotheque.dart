@@ -32,8 +32,8 @@ typedef ChoixRessource = void Function(
   ContentPosition? position,
 );
 
-/// TB-9 (plan V2 §3 « Ranger reellement ») : un support range pendant la
-/// seance, sa position de reprise et la phrase qui la dit sur sa carte.
+/// Un support range pendant la seance, sa position de reprise et la phrase qui
+/// la dit sur sa carte.
 @immutable
 class RepriseEnSeance {
   /// Cree une reprise.
@@ -84,10 +84,9 @@ class SurfaceBibliotheque extends ConsumerStatefulWidget {
     this.titreReprises,
   });
 
-  /// TB-9 : les supports ranges pendant la seance. Leur section vient en
-  /// tete (titre [titreReprises]) ; chacune de leurs cartes, dans toutes les
-  /// sections, porte le point de reprise et s'ouvre a sa position. Vide hors
-  /// seance.
+  /// Les supports ranges pendant la seance. Leur section vient en tete (titre
+  /// [titreReprises]) ; chacune de leurs cartes, dans toutes les sections,
+  /// porte le point de reprise et s'ouvre a sa position. Vide hors seance.
   final List<RepriseEnSeance> reprises;
 
   /// Le titre de la section des supports ranges.
@@ -162,8 +161,8 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
         SliverToBoxAdapter(child: _barre(context, vue)),
         ..._corps(context, vue, valeur?.tous ?? const <LibraryResource>[]),
         const SliverToBoxAdapter(child: Ecart.vSection),
-        // BANDE-SUITE (11/11/2026) : l'encart bas laisse au corps par
-        // `PageShell` (la barre flottante) ; nul ailleurs.
+        // L'encart bas laisse au corps par `PageShell` (la barre flottante) ;
+        // nul ailleurs.
         SliverToBoxAdapter(
           child: SizedBox(height: MediaQuery.paddingOf(context).bottom),
         ),
@@ -191,9 +190,6 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               isDense: true,
-              // EA-HL-DOUBLE-1f : l'indication passe a la ligne au lieu d'etre
-              // tronquee (K-54) ; COUPE-MOTS-FOND-1 : sans limite de lignes,
-              // et un mot trop large se reduit, borne (Interface guidee).
               hint: texteAideSansCoupure(
                 context,
                 t.tc.bibliotheque.rechercheIndication,
@@ -203,9 +199,8 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
           ),
         ),
         Ecart.vMd,
-        // FILTRES-1 (05/10/2026) : une seule rangee de filtres, qui defile
-        // quand elle ne tient pas ; sa barre de defilement dit qu'il y en a
-        // d'autres (`RangeeFiltres`). Remplace le passage a la ligne d'ONGLETS-1.
+        // Une seule rangee de filtres, qui defile quand elle ne tient pas ; sa
+        // barre de defilement dit qu'il y en a d'autres (`RangeeFiltres`).
         RangeeFiltres(
           filtres: <Widget>[
             for (final TypeRessource type in TypeRessource.values)
@@ -320,9 +315,9 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
     ];
   }
 
-  /// TB-9 : les supports ranges pendant la seance, avec leur point de
-  /// reprise ; seulement ceux que le catalogue connait (une carte sans
-  /// ressource n'aurait rien a presenter). Absente pendant une recherche.
+  /// Les supports ranges pendant la seance, avec leur point de reprise ;
+  /// seulement ceux que le catalogue connait (une carte sans ressource n'aurait
+  /// rien a presenter). Absente pendant une recherche.
   List<Widget> _sectionRanges(
     BuildContext context,
     VueCatalogue vue,
@@ -353,7 +348,7 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
     ];
   }
 
-  /// TB-9 : la reprise d'une ressource rangee pendant la seance, ou `null`.
+  /// La reprise d'une ressource rangee pendant la seance, ou `null`.
   RepriseEnSeance? _repriseDe(LibraryResource r) {
     for (final RepriseEnSeance reprise in widget.reprises) {
       if (reprise.resourceId == r.id) return reprise;
@@ -398,8 +393,8 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
     ContentPosition? positionDemandee,
   ) {
     final bool ouvrable = vue.ouvrable(r);
-    // TB-9 : un support range s'ouvre a son point de reprise, sauf si la
-    // recherche demande un autre endroit.
+    // Un support range s'ouvre a son point de reprise, sauf si la recherche
+    // demande un autre endroit.
     final RepriseEnSeance? reprise = _repriseDe(r);
     final ContentPosition? position = positionDemandee ?? reprise?.position;
     return CarteRessource(

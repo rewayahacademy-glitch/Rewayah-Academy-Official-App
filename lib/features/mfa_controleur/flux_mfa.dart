@@ -1,8 +1,8 @@
-// Le flux du second facteur (TOTP) : lire la situation du compte, enroler
-// (QR, cle, premier code) ou verifier (code de cette connexion). Partage par
-// la seconde etape du controleur (L1-10, `MfaControleurPage`) et par la page
-// Securite de la direction (MFA-DIRECTION, 03/11/2026). Cinq etats, et jamais
-// un autre : chargement, contenu, vide, erreur, hors ligne.
+// Le flux du second facteur (TOTP) : lire la situation du compte, enroler (QR,
+// cle, premier code) ou verifier (code de cette connexion). Partage par la
+// seconde etape du controleur (L1-10, `MfaControleurPage`) et par la page
+// Securite de la direction. Cinq etats, et jamais un autre : chargement,
+// contenu, vide, erreur, hors ligne.
 
 import 'dart:async';
 
@@ -78,11 +78,11 @@ class FluxMfa extends ConsumerStatefulWidget {
   /// La phrase « pas d'application » ; nulle : celle du controleur.
   final String? videPhrase;
 
-  /// MFA-APPAREIL (directeur, 15/12/2026) : la seconde etape de connexion de
-  /// la direction (capacite `peutActiverDoubleVerification`, jamais le role).
-  /// Vrai : la session memorisee sur cet appareil est reprise d'abord, et la
-  /// case « Se souvenir de cet appareil pendant 30 jours » est offerte.
-  /// Faux pour le controleur et pour Compte > Securite.
+  /// La seconde etape de connexion de la direction (capacite
+  /// `peutActiverDoubleVerification`, jamais le role). Vrai : la session
+  /// memorisee sur cet appareil est reprise d'abord, et la case « Se souvenir
+  /// de cet appareil pendant 30 jours » est offerte. Faux pour le controleur et
+  /// pour Compte > Securite.
   final bool memoireAppareil;
 
   /// La cle de la case « Se souvenir de cet appareil ».
@@ -217,8 +217,8 @@ class _FluxMfaState extends ConsumerState<FluxMfa> {
     final bool memoriser = _memoriser;
     try {
       await ref.read(portMfaProvider).verifier(facteurId: facteur, code: code);
-      // MFA-APPAREIL : la case, lue au moment du code, decide seule. Un
-      // echec du coffre ne retient jamais l'entree : le code est accepte.
+      // La case, lue au moment du code, decide seule. Un echec du coffre ne
+      // retient jamais l'entree : le code est accepte.
       if (appareil != null) {
         try {
           await (memoriser ? appareil.memoriser() : appareil.nePasMemoriser());
@@ -423,7 +423,7 @@ class _Saisie extends StatelessWidget {
         TextField(
           key: FluxMfa.champCodeKey,
           controller: code,
-          // Champ de code : ni copier ni coller (directeur, 07/11/2026).
+          // Champ de code : ni copier ni coller.
           enableInteractiveSelection: false,
           onSubmitted: (String _) => onValider(),
           keyboardType: TextInputType.number,
@@ -488,8 +488,8 @@ class _Saisie extends StatelessWidget {
   }
 }
 
-/// « Se souvenir de cet appareil pendant 30 jours », et ce que cela veut
-/// dire, a cote de la case (MFA-APPAREIL).
+/// « Se souvenir de cet appareil pendant 30 jours », et ce que cela veut dire,
+/// a cote de la case.
 class _CaseAppareil extends StatelessWidget {
   const _CaseAppareil({required this.valeur, required this.onChange});
 

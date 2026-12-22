@@ -1,5 +1,5 @@
-// GUIDE-COMMENTAIRES : captures R3 de la page de la direction (1440 et 390,
-// fr et ar). Sautees sans CAPTURE_DIR.
+// Captures R3 de la page de la direction (1440 et 390, fr et ar). Sautees sans
+// CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

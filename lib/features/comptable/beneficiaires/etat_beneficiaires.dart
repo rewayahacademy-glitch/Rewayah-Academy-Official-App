@@ -1,6 +1,6 @@
-// Les lectures et les aides partagees de W07 (CPT-BEN-1) : la liste des
-// beneficiaires, un profil, son journal, les filtres de la liste et les
-// libelles qui ne dependent que des valeurs rendues par la source.
+// Les lectures et les aides partagees de W07 : la liste des beneficiaires, un
+// profil, son journal, les filtres de la liste et les libelles qui ne dependent
+// que des valeurs rendues par la source.
 //
 // Aucune decision d'acces ici : ce que le Comptable peut faire vient des
 // permissions du profil (`PermissionsFinance`), jamais d'un role.
@@ -37,7 +37,7 @@ profilBeneficiaireProvider =
       dependencies: <ProviderOrFamily>[portBeneficiairesPaiementProvider],
     );
 
-/// Le journal d'un profil (CPT-BR-17).
+/// Le journal d'un profil.
 final FutureProviderFamily<List<EntreeJournal>, String>
 journalBeneficiaireProvider =
     FutureProvider.family<List<EntreeJournal>, String>(
@@ -47,27 +47,26 @@ journalBeneficiaireProvider =
       dependencies: <ProviderOrFamily>[portBeneficiairesPaiementProvider],
     );
 
-/// Les filtres de la liste (`?filtre=`), chacun un ensemble d'etats du
-/// profil (§38, §18).
+/// Les filtres de la liste (`?filtre=`), chacun un ensemble d'etats du profil.
 enum FiltreListeBeneficiaires {
   /// Tous les beneficiaires.
   tous(<EtatProfilPaiement>{}),
 
-  /// Infos manquantes : aucun moyen, incomplet, action requise (§27.2).
-  /// Valeur d'adresse `infos`, celle des liens d'Aujourd'hui.
+  /// Infos manquantes : aucun moyen, incomplet, action requise. Valeur
+  /// d'adresse `infos`, celle des liens d'Aujourd'hui.
   infos(<EtatProfilPaiement>{
     EtatProfilPaiement.aucunMoyen,
     EtatProfilPaiement.incomplet,
     EtatProfilPaiement.actionRequise,
   }),
 
-  /// Methode en verification (§19).
+  /// Methode en verification.
   verification(<EtatProfilPaiement>{EtatProfilPaiement.enVerification}),
 
   /// Paiements suspendus.
   suspendus(<EtatProfilPaiement>{EtatProfilPaiement.suspendu}),
 
-  /// Beneficiaires externes invites (§18).
+  /// Beneficiaires externes invites.
   invitations(<EtatProfilPaiement>{EtatProfilPaiement.invitationEnvoyee});
 
   const FiltreListeBeneficiaires(this.etats);

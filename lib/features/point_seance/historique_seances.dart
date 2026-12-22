@@ -1,14 +1,13 @@
-// POINT-DE-SEANCE (lot 6 de la charte ; repris le 11/12/2026) : l'historique
-// des seances d'un eleve, ecrit par le systeme (presence mesuree, points de fin
-// de seance et page ou la classe s'est arretee), et ce
-// que le serveur en deduit : ce qui est a renforcer, ce qui est acquis, le
-// travail avant le prochain cours. Personne ne le remplit.
+// L'historique des seances d'un eleve, ecrit par le systeme (presence mesuree,
+// points de fin de seance et page ou la classe s'est arretee), et ce que le
+// serveur en deduit : ce qui est a renforcer, ce qui est acquis, le travail
+// avant le prochain cours. Personne ne le remplit.
 //
-// UN seul composant, pose en raccourci la ou chaque role lit deja l'eleve :
-// la fiche de l'eleve chez l'enseignant, l'onglet Historique du tuteur, le
-// suivi de l'eleve, la fiche de classe de la direction. Le serveur decide de
-// ce que chacun lit (la note et le tirage : enseignant et direction seuls ;
-// rien pour le compte d'un enfant de 6 a 9 ans).
+// UN seul composant, pose en raccourci la ou chaque role lit deja l'eleve : la
+// fiche de l'eleve chez l'enseignant, l'onglet Historique du tuteur, le suivi
+// de l'eleve, la fiche de classe de la direction. Le serveur decide de ce que
+// chacun lit (la note et le tirage : enseignant et direction seuls ; rien pour
+// le compte d'un enfant de 6 a 9 ans).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

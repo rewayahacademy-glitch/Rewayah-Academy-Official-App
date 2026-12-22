@@ -1,5 +1,4 @@
-/// CALENDRIER-ET-PAUSES (lot 2 de la charte, 12/11/2026) : le calendrier de
-/// l'ecole saisi par la direction, et la pause d'un mois.
+/// Le calendrier de l'ecole saisi par la direction, et la pause d'un mois.
 ///
 /// Le serveur decide de tout (preavis de 7 jours, mois civil entier, plafond de
 /// 2 mois sur 12, recul de la date limite) ; l'application ne calcule rien :
@@ -12,14 +11,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
-/// Un jour (sans heure) lu dans une date SQL `AAAA-MM-JJ` ; `null` si illisible.
 DateTime? jourDepuisSql(Object? brut) {
   if (brut is! String) return null;
   final DateTime? d = DateTime.tryParse(brut);
   return d == null ? null : DateTime(d.year, d.month, d.day);
 }
 
-/// Un jour ecrit pour le serveur : `AAAA-MM-JJ`.
 String jourVersSql(DateTime jour) =>
     '${jour.year.toString().padLeft(4, '0')}-'
     '${jour.month.toString().padLeft(2, '0')}-'

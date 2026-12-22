@@ -220,9 +220,8 @@ Future<void> _presser(WidgetTester tester, Finder cible) async {
 final String _classe = Routes.classePour('classe-a', eleveId: 'e1');
 
 /// « Historique » dans la barre basse de la coquille (telephone) : la
-/// navigation est la. Le titre de l'Historique et le lien de la classe
-/// portent le meme mot, d'ou la barre comme repere. Depuis NAV-REFONTE
-/// (09/11/2026), un onglet ferme n'ecrit plus son nom : on le lit.
+/// navigation est la. Le titre de l'Historique et le lien de la classe portent
+/// le meme mot, d'ou la barre comme repere.
 final Finder _navHistorique = find.descendant(
   of: find.byKey(NavShell.barreBasseKey),
   matching: find.bySemanticsLabel(t.nav.tuteur.suivi),
@@ -273,8 +272,8 @@ void main() {
 
   testWidgets('telephone : la classe, Observer maintenant, la salle, Agrandir, '
       'Quitter et sa confirmation', (WidgetTester tester) async {
-    // Lot O, sous-paquet 2 : la salle refondue, atteinte en touchant depuis
-    // la vraie coquille du tuteur, au format telephone.
+    // Sous-paquet 2 : la salle refondue, atteinte en touchant depuis la vraie
+    // coquille du tuteur, au format telephone.
     final FauxPortVisite visites = FauxPortVisite();
     final FauxPortPolitique politique = FauxPortPolitique();
     addTearDown(politique.fermer);
@@ -308,9 +307,8 @@ void main() {
     expect(find.byType(PanneauObservationTuteur), findsNothing);
     expect(lieu(routeur), startsWith(Routes.tcObservation('s1')));
 
-    // Lot O, sous-paquet 3 : la fin de visite (M5), puis le retour, touche.
-    // Le faux serveur rend une politique d'une seule visite : c'etait la
-    // derniere.
+    // Sous-paquet 3 : la fin de visite (M5), puis le retour, touche. Le faux
+    // serveur rend une politique d'une seule visite : c'etait la derniere.
     expect(
       find.text(t.tc.observation.resultat.derniereTerminee),
       findsOneWidget,

@@ -1,7 +1,6 @@
-// Le faux port de l'ecran « Equipe » (BE-2b) et ses lignes de test.
-// EQUIPE-UNE-ENTREE : il garde les accords, changements et retraits recus
-// (`accords`, `changements`, `retraits`) pour que les tests lisent ce que la page
-// a envoye.
+// Le faux port de l'ecran « Equipe » et ses lignes de test. Il garde les
+// accords, changements et retraits recus (`accords`, `changements`, `retraits`)
+// pour que les tests lisent ce que la page a envoye.
 
 import 'package:rewayah_academy/core/equipe/modeles_equipe.dart';
 import 'package:rewayah_academy/core/equipe/port_equipe.dart';

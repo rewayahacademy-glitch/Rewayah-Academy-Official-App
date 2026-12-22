@@ -1,21 +1,18 @@
-// COM-CAPT : captures de recette des Communications V1 (spec section 27),
-// chaque ecran COM-* sur le VRAI routeur, dans la VRAIE coquille du role
-// (tuteur, enseignant, admin, Studio), remplie des donnees de la
-// demonstration (`lib/features/demo/communications/`), posees a la racine
-// du test seulement.
+// Captures de recette des Communications V1 (spec section 27), chaque ecran
+// COM-* sur le VRAI routeur, dans la VRAIE coquille du role (tuteur,
+// enseignant, admin, Studio), remplie des donnees de la demonstration
+// (`lib/features/demo/communications/`), posees a la racine du test seulement.
 //
 // Ecrans principaux : 320, 390, 768 et 1440, clair et sombre, plus le texte
 // double a 320 (vrai `textScaler` 2, par la plateforme) et l'arabe (RTL) a
-// 390. Etats cles (hors ligne, vide, vocal, garde anti-promotion,
-// signalement, reponse retenue par la garde, Focus) : 390 et 1440, clair
-// et sombre.
+// 390. Etats cles (hors ligne, vide, vocal, garde anti-promotion, signalement,
+// reponse retenue par la garde, Focus) : 390 et 1440, clair et sombre.
 //
-// Les debordements (`RenderFlex overflowed`) ne font pas echouer la
-// capture : ils sont relevés dans `CAPTURE_DIR/com_debordements.txt`, pour
-// la lecture de la recette (COM-CAPT.md).
+// Les debordements (`RenderFlex overflowed`) ne font pas echouer la capture :
+// ils sont relevés dans `CAPTURE_DIR/com_debordements.txt`, pour la lecture de
+// la recette.
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Mode
-// d'emploi : `test/capture/LISEZ-MOI.md`.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 
 import 'dart:io';
 
@@ -401,8 +398,8 @@ Future<void> _signaler(WidgetTester tester) async {
   );
 }
 
-/// Ecrit une reponse marquee (lien affilie) et touche « Envoyer » : la
-/// garde retient la reponse (revue COM-R, R-01).
+/// Ecrit une reponse marquee (lien affilie) et touche « Envoyer » : la garde
+/// retient la reponse.
 Future<void> _repondreMarque(WidgetTester tester) async {
   await tester.ensureVisible(find.byKey(ComposerReponse.cleChamp));
   await _stabiliser(tester);
@@ -419,8 +416,6 @@ Future<void> _repondreMarque(WidgetTester tester) async {
   }
 }
 
-/// Fait defiler la publication jusqu'au composer de reponse, place apres
-/// les reponses depuis COM-RC tour 2 (lot E).
 Future<void> _allerAuComposerReponse(WidgetTester tester) async {
   await tester.ensureVisible(find.byKey(ComposerReponse.cleEnvoyer));
   await _stabiliser(tester);
@@ -431,9 +426,9 @@ Future<void> _toucherChamp(WidgetTester tester) async {
   await _toucher(tester, find.byKey(FilDiscussion.champKey));
 }
 
-/// Entre en Focus. A texte agrandi, l'en-tete du canal defile avec le fil
-/// (COM-RC, R-02) : « Mode focus » se retrouve en remontant le fil, comme
-/// dans `test/features/com_studio/support_focus.dart`.
+/// Entre en Focus. A texte agrandi, l'en-tete du canal defile avec le fil : «
+/// Mode focus » se retrouve en remontant le fil, comme dans
+/// `test/features/com_studio/support_focus.dart`.
 Future<void> _focus(WidgetTester tester) async {
   final Finder entrer = find.byKey(BasculeFocus.cleEntrer);
   if (entrer.evaluate().isEmpty) {
@@ -510,7 +505,7 @@ List<_Ecran> _ecrans() {
     ..._annonces(admin, capacites: capacitesDemoAdministration),
   ];
   return <_Ecran>[
-    // Messages metier (COM-M01, COM-W01).
+    // Messages metier.
     _Ecran(
       'messages_liste_tuteur',
       Routes.tuteurMessages,
@@ -545,7 +540,7 @@ List<_Ecran> _ecrans() {
         ..._messages(tuteur, port: FauxMessagesMetier()),
       ],
     ),
-    // Vocal (COM-VOC-1, branche a COM-FUS).
+    // Vocal.
     _Ecran(
       'vocal_enregistrement_tuteur',
       Routes.tuteurFilPour('fil-adam'),
@@ -573,7 +568,7 @@ List<_Ecran> _ecrans() {
       ],
       geste: _vocalRefuse,
     ),
-    // Communaute enseignants (COM-M02, COM-W02).
+    // Communaute enseignants.
     _Ecran(
       'communaute_flux',
       Routes.enseignantCommunaute,
@@ -635,7 +630,7 @@ List<_Ecran> _ecrans() {
       Routes.enseignantCommunaute,
       () => communaute(SituationDemoCommunaute.horsLigne),
     ),
-    // Le Studio (COM-M03, COM-M04, COM-M05, COM-W00, COM-W03, COM-W03F).
+    // Le Studio.
     _Ecran(
       'studio_aujourdhui',
       Routes.adminStudio,
@@ -648,8 +643,8 @@ List<_Ecran> _ecrans() {
       () => <Override>[..._admin(), ..._studio()],
       principal: true,
     ),
-    // Lot K (revue) : le champ du canal au toucher, avant toute frappe ;
-    // il garde sa hauteur d'une ligne, l'aide coupee sur une ligne.
+    // Le champ du canal au toucher, avant toute frappe ; il garde sa hauteur
+    // d'une ligne, l'aide coupee sur une ligne.
     _Ecran(
       'studio_canal_saisie',
       cheminCanalStudio(canalFocusDemo),
@@ -662,7 +657,7 @@ List<_Ecran> _ecrans() {
       cheminCanalStudio(canalFocusDemo),
       () => <Override>[..._admin(), ..._studio()],
       geste: _focus,
-      // Le Focus aussi en texte double a 320 (recette apres COM-RC tour 4).
+      // Le Focus aussi en texte double a 320.
       variantes: <_Variante>[_accessibilite.first, ..._etats],
     ),
     _Ecran(
@@ -681,7 +676,7 @@ List<_Ecran> _ecrans() {
         ..._studio(situation: SituationDemoStudio.aujourdhuiVide),
       ],
     ),
-    // Notifications et annonce de Classe (COM-M06, COM-ANN-1).
+    // Notifications et annonce de Classe.
     _Ecran(
       'notifications_tuteur',
       Routes.tuteurNotifications,
@@ -697,7 +692,7 @@ List<_Ecran> _ecrans() {
       'annonce_classe_tuteur',
       Routes.classePour(classeA, eleveId: eleveA1),
       () => <Override>[
-        // Lot L : la page, la carte et l'annonce disent la Classe An-Nour.
+        // La page, la carte et l'annonce disent la Classe An-Nour.
         ...surchargesClasseAnNour(_maintenant),
         _baseMemoire(),
         ..._annonces(tuteur, classeReelle: classeA),
@@ -705,8 +700,8 @@ List<_Ecran> _ecrans() {
       geste: _seancePuisAnnonces,
       principal: true,
     ),
-    // Lot L : le planning de la meme Classe An-Nour (page, annonce,
-    // planning disent la meme Classe ; sous-titre sans « An- / Nour »).
+    // Le planning de la meme Classe An-Nour (page, annonce, planning disent la
+    // meme Classe ; sous-titre sans « An- / Nour »).
     _Ecran(
       'planning_classe_tuteur',
       cheminClasse(classeA, eleveA1, 'planning'),
@@ -714,7 +709,7 @@ List<_Ecran> _ecrans() {
       geste: _premiereSeanceDuPlanning,
       variantes: <_Variante>[_etats.first, ..._accessibilite],
     ),
-    // Administration des communications (COM-W04, COM-ANN-2, COM-MSG-2).
+    // Administration des communications.
     _Ecran(
       'admin_annonces',
       Routes.adminCommunicationsAnnonces,

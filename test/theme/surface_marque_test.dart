@@ -9,9 +9,8 @@ import 'support/contraste.dart';
 
 Color _encre(AppInkColor encre) => encre.asBorderSide().color;
 
-/// La surface pleine de marque (connexion, fiche du 25/10/2026) et la palette
-/// des contenus poses dessus : contrastes mesures, meme valeur dans les deux
-/// themes.
+/// La surface pleine de marque et la palette des contenus poses dessus :
+/// contrastes mesures, meme valeur dans les deux themes.
 void main() {
   final AppColorPair marque = AppPalette.claire().surfaceMarque;
   final AppPalette sur = AppPalette.surMarque();

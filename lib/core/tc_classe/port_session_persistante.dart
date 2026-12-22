@@ -37,13 +37,10 @@ class SessionEnCours {
 
   /// L'horloge de la seance, pour le temps restant.
   ///
-  /// **Nullable depuis l'amendement §3 de `TC_CONTRACT_REQUEST_E.md`.**
-  /// `maintenantServeurUtc()` (Agent A, CONTRACTS section 3) n'existe pas
-  /// encore en base : un cours peut donc etre ouvert, la salle connectee, et
-  /// l'horloge indisponible. Fabriquer une horloge locale serait l'invariant 9
-  /// interdit ; taire tout le cours priverait la barre « Seance toujours en direct » de
-  /// tout retour possible. `null` se rend donc sans le temps restant, jamais
-  /// en cachant le cours lui-meme.
+  /// Fabriquer une horloge locale serait l'invariant 9 interdit ; taire tout le
+  /// cours priverait la barre « Seance toujours en direct » de tout retour
+  /// possible. `null` se rend donc sans le temps restant, jamais en cachant le
+  /// cours lui-meme.
   final SessionClockVM? horloge;
 
   /// Le meme cours, avec une autre horloge.
@@ -79,8 +76,8 @@ class SessionEnCours {
 
 /// La session live, au niveau **applicatif**.
 ///
-/// **Contrat produit par Agent E** (`TEACHING_CORE_CONTRACTS.md` section 12),
-/// et le second invariant du lot (spec section 9.4, decision D-24).
+/// **Contrat produit par Agent E**, et le second invariant du lot (spec section
+/// 9.4, decision D-24).
 ///
 /// Le controleur de room n'est pas attache au widget de la page Classe. Revenir
 /// au Groupe, a l'Accueil ou ouvrir la Bibliotheque **n'appelle pas

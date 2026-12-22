@@ -98,8 +98,8 @@ Widget _ecran({
         messages: messages,
         textes: textesFilCommunication(),
         afficherAuteur: groupe,
-        // Le telephone (390) est la page plein ecran, sans phrase d'aide sous le
-        // champ (FINITIONS-MESSAGERIE) ; le bureau garde le fil en colonne.
+        // Le telephone (390) est la page plein ecran, sans phrase d'aide sous
+        // le champ ; le bureau garde le fil en colonne.
         pleinEcran: pleinEcran,
         onEnvoyer: (String _) async {},
         images: images,

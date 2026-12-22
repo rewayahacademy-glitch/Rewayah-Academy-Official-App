@@ -1,4 +1,4 @@
-// FORM-L6 : l'invitation du conjoint prerempli le nom de famille du titulaire
+// L'invitation du conjoint prerempli le nom de famille du titulaire
 // (modifiable), depuis la VRAIE coquille adulte (Mon espace > Ma famille > la
 // place). L'identite vient du port du Compte, ici la demonstration (Diallo).
 

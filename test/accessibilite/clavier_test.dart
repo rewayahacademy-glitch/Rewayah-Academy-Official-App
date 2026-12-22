@@ -16,25 +16,25 @@ import 'package:rewayah_academy/features/inscription/etapes/identite_etape.dart'
 
 import '../support/harnais.dart';
 
-/// Lot A1 : le clavier (Bible V2 §13.4), sur des ecrans reels et le composant
-/// modal partage, pas seulement au niveau des jetons.
+/// Le clavier, sur des ecrans reels et le composant modal partage, pas
+/// seulement au niveau des jetons.
 ///
 /// Trois axes, chacun deja mentionne ailleurs sans jamais avoir ete prouve :
 ///
 /// 1. **Ordre de focus coherent** : `Tab` avance vers le champ suivant dans
-///    l'ordre visuel, pas dans un ordre qui daterait de la construction.
-/// 2. **Focus visible** : la bordure de focus vient bien de `borderStrong`,
-///    pas d'une couleur oubliee (`test/theme/contraste_test.dart` mesure deja
-///    le contraste de `borderStrong` lui-meme, mais ne verifie pas qu'il est
-///    reellement celui que `app_theme.dart` cable en `focusedBorder`).
+/// l'ordre visuel, pas dans un ordre qui daterait de la construction.
+/// 2. **Focus visible** : la bordure de focus vient bien de `borderStrong`, pas
+/// d'une couleur oubliee (`test/theme/contraste_test.dart` mesure deja le
+/// contraste de `borderStrong` lui-meme, mais ne verifie pas qu'il est
+/// reellement celui que `app_theme.dart` cable en `focusedBorder`).
 /// 3. **Echap ferme une surface modale** : documente comme « le comportement
-///    par defaut d'une route modale, il n'y a rien a cabler »
-///    (`lib/core/widgets/app_bottom_sheet.dart`), mais jamais rejoue. C'est le
-///    seul point d'entree des surfaces modales du produit
-///    (`AppBottomSheet.ouvrir`) : le prouver ici couvre transitivement
-///    `ConfirmDestructive`, `FeuilleDemandeTuteur` et `FeuilleRegle`, qui n'en
-///    sont que des contenus.
-/// Le brouillon d'un titulaire arrive a la page d'identite.
+/// par defaut d'une route modale, il n'y a rien a cabler »
+/// (`lib/core/widgets/app_bottom_sheet.dart`), mais jamais rejoue. C'est le
+/// seul point d'entree des surfaces modales du produit
+/// (`AppBottomSheet.ouvrir`) : le prouver ici couvre transitivement
+/// `ConfirmDestructive`, `FeuilleDemandeTuteur` et `FeuilleRegle`, qui n'en
+/// sont que des contenus. Le brouillon d'un titulaire arrive a la page
+/// d'identite.
 class _BrouillonALIdentite extends BrouillonInscriptionControleur {
   @override
   BrouillonInscription build() =>
@@ -52,8 +52,6 @@ void main() {
         // `test/features/inscription_test.dart`.
         await tester.pumpWidget(
           hoteRoutant(
-            // Admission, lot B : le titulaire a repondu au questionnaire et
-            // choisi la langue ; la page d'identite est la suivante.
             depart: Routes.inscriptionIdentite,
             routes: <RouteBase>[
               GoRoute(

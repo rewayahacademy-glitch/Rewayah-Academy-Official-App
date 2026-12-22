@@ -1,15 +1,14 @@
-// DRAPEAUX-ENSEIGNANTS (directeur, 03/12/2026, vers 21 h 40 UTC) : « se
-// limiter a un seul pays (celui du fuseau horaire du user) », le drapeau
-// « dans les details des profils », jamais sur les avatars.
+// « se limiter a un seul pays (celui du fuseau horaire du user) », le drapeau «
+// dans les details des profils », jamais sur les avatars.
 //
 // 1. La table embarquee fuseau -> pays (`zone.tab`, puis les anciens noms dont
-//    la cible ne sert qu'un pays) : Europe/Paris donne la France, UTC rien.
+// la cible ne sert qu'un pays) : Europe/Paris donne la France, UTC rien.
 // 2. Chaque pays de la table a son nom (fr, ar) et son drapeau embarque.
 // 3. La page « Informations personnelles » (profil de chacun pour lui-meme)
-//    ecrit le pays du fuseau, drapeau a cote du nom ; aucun pays sans fuseau,
-//    pour un fuseau generique, pendant la lecture ou apres un echec.
+// ecrit le pays du fuseau, drapeau a cote du nom ; aucun pays sans fuseau, pour
+// un fuseau generique, pendant la lecture ou apres un echec.
 // 4. Garde de source : `PaysEnseignant.duFuseau` n'est pose que dans un ecran
-//    de detail de profil, jamais dans l'avatar commun.
+// de detail de profil, jamais dans l'avatar commun.
 //
 // Donnees fictives.
 
@@ -225,13 +224,11 @@ void main() {
       // Le composant lui-meme.
       'lib/core/widgets/pays_enseignant.dart',
       'lib/features/compte/informations_page.dart',
-      // NOS-ENSEIGNANTS : la fiche d'une personne (detail de profil).
+      // La fiche d'une personne (detail de profil).
       'lib/features/nos_enseignants/fiche_enseignant_vitrine_page.dart',
-      // NOS-ENSEIGNANTS (directeur, 12/12/2026, amendement du 03/12) : la ligne
-      // de legende de la liste, avant les langues ; jamais sur l'avatar.
+      // La ligne de legende de la liste, avant les langues ; jamais sur
+      // l'avatar.
       'lib/features/nos_enseignants/nos_enseignants_page.dart',
-      // GESTION-ELEVES LOT 3B (ligne 12) : la tete du dossier d'un eleve
-      // (detail), seulement quand le fuseau de la famille est confirme.
       'lib/features/admin_personnes/dossier/tete_dossier.dart',
       // La galerie de developpement (derriere GALERIE, jamais en production).
       'lib/features/_dev/galerie/catalogue_galerie.dart',
@@ -289,8 +286,8 @@ void main() {
     });
   });
 
-  // R3 : la page du profil avec sa ligne Pays, 390 et 1440, francais clair et
-  // arabe sombre. Jamais sans CAPTURE_DIR.
+  // La page du profil avec sa ligne Pays, 390 et 1440, francais clair et arabe
+  // sombre. Jamais sans CAPTURE_DIR.
   group('Capture : DRAPEAUX-ENSEIGNANTS', skip: sautSansCapture, () {
     for (final (String nom, AppLocale langue, ThemeMode theme, double l)
         in <(String, AppLocale, ThemeMode, double)>[

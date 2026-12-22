@@ -1,14 +1,11 @@
-// Adaptateur REGLAGES-PAIE (11/12/2026) : les reglages de la paie lus par
-// `reglages_paie_direction` (migration 20261211297000), le minimum de
-// versement des remplacements fixe par `fixer_minimum_remplacement`
-// (migration 20261211261000). Le serveur garde les deux appels (direction,
-// compte valide) ; rien n'est recalcule ici. Les reglages du point de fin de
-// seance : `reglages_point_seance_direction` et `fixer_reglages_point_seance`
-// (migration 20261211297100). H1-SUITE (18/12/2026, migration
+// Le serveur garde les deux appels (direction, compte valide) ; rien n'est
+// recalcule ici. Les reglages du point de fin de seance :
+// `reglages_point_seance_direction` et `fixer_reglages_point_seance` (migration
+// 20261211297100).
 // 20261218100000) : la file des seances dont la paie attend la direction
 // (`paie_seances_a_regler`) et ses trois gestes (`paie_seance_fixer_montant`,
-// `paie_seance_retenir_duree`, `paie_seance_reprendre`), qui rendent la
-// seance telle qu'elle est ecrite. H16-TER (19/12/2026, migration
+// `paie_seance_retenir_duree`, `paie_seance_reprendre`), qui rendent la seance
+// telle qu'elle est ecrite.
 // 20261221200000) : la meme lecture rend les sommes qui manquaient a un
 // remboursement (`manques`), et « J'ai remis la somme »
 // (`paie_remboursement_somme_remise`) ferme l'une d'elles.
@@ -56,7 +53,7 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
         },
       );
     } on PostgrestException catch (e) {
-      // Un refus du serveur n'est jamais dit « connexion » (LOT-DEPOT-SIMPLE).
+      // Un refus du serveur n'est jamais dit « connexion ».
       if (e.code == '22023') {
         throw const ReglagePaieRefuse(RefusReglagePaie.valeur);
       }
@@ -198,7 +195,7 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
         for (final Object? s in listeJson(j['seances'], 'seances'))
           decoderSeance(s),
       ]),
-      // H16-TER : absent d'un serveur d'avant le lot.
+      // Absent d'un serveur d'avant le lot.
       manques: j['manques'] == null
           ? const <SommeARemettre>[]
           : List<SommeARemettre>.unmodifiable(<SommeARemettre>[
@@ -295,9 +292,9 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
       montantMax: montantNullableJson(j['montantMax'], 'montantMax'),
       payeeLe: payeeLe == null ? null : instantJson(payeeLe, 'payeeLe'),
       dejaPayee: j['dejaPayee'] == true,
-      // H13 : les examens de ce cours (absents d'un serveur d'avant le lot).
+      // Les examens de ce cours (absents d'un serveur d'avant le lot).
       examens: ExamensPaieSupabase.decoderExamens(j['examens']),
-      // H16-CAISSE : absent d'un serveur d'avant le lot.
+      // Absent d'un serveur d'avant le lot.
       fonds: j['fonds'] == null ? null : _fonds(objetJson(j['fonds'], 'fonds')),
     );
   }

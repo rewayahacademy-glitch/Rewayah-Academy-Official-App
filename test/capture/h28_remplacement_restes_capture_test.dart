@@ -1,13 +1,11 @@
-// H28 (pilote, 19/12/2026), captures : ce que lisent la direction et le
-// remplacant parti pendant une seance commencee.
+// H28, captures : ce que lisent la direction et le remplacant parti pendant une
+// seance commencee.
 // - La feuille « Remplacant pour la seance » ouverte sur une seance en cours
-//   (point 9) : la phrase d'avant la liste dit que l'enseignant designe est
-//   prevenu d'entrer tout de suite.
+// (point 9) : la phrase d'avant la liste dit que l'enseignant designe est
+// prevenu d'entrer tout de suite.
 // - La salle refusee au remplacant parti qui revient (point 12) : « Cette
-//   seance a ete confiee a un autre enseignant pendant votre absence. »
-// 1280 et 1440, francais et arabe, polices reelles. Donnees de test
-// seulement. Sautees sans CAPTURE_DIR (test/capture/LISEZ-MOI.md) ; dossier
-// du lot : docs/current/captures/E2E/h28-remplacement-restes.
+// seance a ete confiee a un autre enseignant pendant votre absence. » 1280 et
+// 1440, francais et arabe, polices reelles. Donnees de test seulement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

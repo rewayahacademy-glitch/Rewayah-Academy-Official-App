@@ -157,9 +157,7 @@ class PersistanceBrouillon {
   }
 
   /// Efface le brouillon de [cle] seulement s'il garde encore exactement
-  /// [texte] (accuse d'un envoi). COM-RC tour 6 (COM-R-4, 8.3-1) : un
-  /// accuse recu par un fil ferme n'efface pas un autre texte saisi depuis
-  /// dans le fil rouvert.
+  /// [texte] (accuse d'un envoi).
   Future<void> effacerSi(CleBrouillon cle, String texte) async {
     final PortBrouillons? p = port;
     if (p == null) return;

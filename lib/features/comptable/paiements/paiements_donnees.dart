@@ -1,7 +1,6 @@
-// Les lectures et les regles d'affichage des paiements a effectuer (W02,
-// W03 ; CPT-PAY-1). Rien ici ne calcule un montant ni ne lit un role :
-// chaque decision vient de l'etat et des permissions rendus par la source
-// (`PortObligationsPayables`, CPT-BR-01 ; DR-19).
+// Les lectures et les regles d'affichage des paiements a effectuer. Rien ici ne
+// calcule un montant ni ne lit un role : chaque decision vient de l'etat et des
+// permissions rendus par la source.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
@@ -12,8 +11,8 @@ import '../../../core/comptable/modeles_comptable.dart';
 import '../../../core/comptable/statuts_comptable.dart';
 import '../../../core/i18n/strings.g.dart';
 
-/// La liste W02 pour un filtre. Relue par `invalidate` apres un paiement ou
-/// un recalcul (R-FIN-18).
+/// La liste W02 pour un filtre. Relue par `invalidate` apres un paiement ou un
+/// recalcul.
 final FutureProviderFamily<List<ObligationPayable>, FiltreObligations>
 obligationsPayablesProvider = FutureProvider.autoDispose
     .family<List<ObligationPayable>, FiltreObligations>(
@@ -33,7 +32,7 @@ obligationPayableProvider = FutureProvider.autoDispose
       dependencies: <ProviderOrFamily>[portObligationsPayablesProvider],
     );
 
-/// Le journal d'une obligation (§48).
+/// Le journal d'une obligation.
 final FutureProviderFamily<List<EntreeJournal>, String>
 journalObligationProvider = FutureProvider.autoDispose
     .family<List<EntreeJournal>, String>(
@@ -107,11 +106,11 @@ enum ActionLigne {
   payer,
 
   /// Paiement sensible : la source permet seulement d'en demander la
-  /// validation (§21.4, §40).
+  /// validation.
   demanderValidation,
 
   /// Infos de paiement manquantes : la relance vit sur le profil du
-  /// beneficiaire (W07, « une fonction = un endroit », §5.1).
+  /// beneficiaire.
   relancer,
 
   /// Rien a faire ici : on ouvre le detail.
@@ -129,9 +128,9 @@ ActionLigne actionDe(ObligationPayable o) {
   return ActionLigne.voir;
 }
 
-/// DELEG-FIN-1 : les raisons qui viennent des delegations de la Direction
-/// (suspension, expiration, delai de securite, exceptions). Rendues par la
-/// source, jamais deduites ici : l'ecran les dit, il ne les calcule pas.
+/// Les raisons qui viennent des delegations de la Direction (suspension,
+/// expiration, delai de securite, exceptions). Rendues par la source, jamais
+/// deduites ici : l'ecran les dit, il ne les calcule pas.
 const Set<RaisonBlocage> raisonsDelegation = <RaisonBlocage>{
   RaisonBlocage.delegationsSuspendues,
   RaisonBlocage.delegationExpiree,
@@ -147,16 +146,16 @@ RaisonBlocage? raisonSansPaiement(ObligationPayable o) =>
     ? null
     : o.permissions.raisonDe(ActionFinance.payer);
 
-/// Vrai quand la case de la ligne est proposee : un paiement pas encore
-/// parti, que la source ne reserve pas a un autre responsable (R-FIN-15).
-/// Une ligne non prete peut etre choisie : le preflight l'exclura en disant
-/// pourquoi (§41) ; elle ne partira jamais avec le lot (R-FIN-23).
+/// Vrai quand la case de la ligne est proposee : un paiement pas encore parti,
+/// que la source ne reserve pas a un autre responsable. Une ligne non prete
+/// peut etre choisie : le preflight l'exclura en disant pourquoi ; elle ne
+/// partira jamais avec le lot.
 bool estSelectionnable(ObligationPayable o) =>
     !etatsPartis.contains(o.etat) &&
     raisonSansPaiement(o) != RaisonBlocage.autoPaiement;
 
-/// Vrai quand la ligne entre dans « Selectionner tous les paiements prets »
-/// (§14.3) : pret a payer **et** payable selon la source.
+/// Vrai quand la ligne entre dans « Selectionner tous les paiements prets » :
+/// pret a payer **et** payable selon la source.
 bool estPrete(ObligationPayable o) =>
     o.etat == EtatPaiementSortant.pretAPayer &&
     o.permissions.permet(ActionFinance.payer);

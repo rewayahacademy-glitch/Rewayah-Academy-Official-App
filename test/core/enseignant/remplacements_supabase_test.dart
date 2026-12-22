@@ -21,7 +21,7 @@ void main() {
       }),
       EtatAbsence.remplacantConfirme,
     );
-    // H23 : aucun eleve ne peut entrer ; sans la cle, l'etat d'avant.
+    // Aucun eleve ne peut entrer ; sans la cle, l'etat d'avant.
     expect(
       etatAbsenceServeur(<String, Object?>{
         'etat': 'absence_declaree',

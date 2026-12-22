@@ -1,8 +1,7 @@
-// BIBLIO-LECTURE (point 3) : la Bibliotheque se rejoint depuis la navigation,
-// pas seulement par une adresse : l'eleve (en tete de « Ma classe », un
-// toucher depuis la barre, garde-cap 11/11/2026), le tuteur (Compte) et
-// l'adulte eleve autonome (compte tuteur). Capacite de la session, jamais le
-// role ; ni l'enseignant, ni le controleur, ni l'administration.
+// La Bibliotheque se rejoint depuis la navigation, pas seulement par une
+// adresse : l'eleve, le tuteur (Compte) et l'adulte eleve autonome (compte
+// tuteur). Capacite de la session, jamais le role ; ni l'enseignant, ni le
+// controleur, ni l'administration.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -60,8 +59,8 @@ void main() {
     await tester.tap(ligne);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
-    // ESPACE-APPRENDRE (lot 5) : un raccourci vers l'espace Apprendre, qui n'a
-    // qu'une Bibliotheque ; plus vers l'ancienne liste.
+    // Un raccourci vers l'espace Apprendre, qui n'a qu'une Bibliotheque ; plus
+    // vers l'ancienne liste.
     expect(_sommet(r), Routes.eleveApprendre);
   });
 

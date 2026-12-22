@@ -1,9 +1,5 @@
-// Captures du lot C7-BUGS (directeur, PDF du 01/12/2026) : le halo « A lire »
-// du profil (bug 3 : pastille, menu du pied) et l'ombre de la barre du bas
-// (bug 5), a 390 x 844, 1280 x 800 et 1440 x 900, avec le VRAI NavShell et les
-// vraies destinations de l'enseignant. `C7_PHASE` (avant, apres) prefixe les
-// noms pour poser cote a cote le rendu d'avant et celui d'apres le correctif.
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// `C7_PHASE` (avant, apres) prefixe les noms pour poser cote a cote le rendu
+// d'avant et celui d'apres le correctif. Saute sans CAPTURE_DIR.
 
 import 'dart:io';
 

@@ -42,9 +42,8 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/page_immersive.dart';
 import '../../core/widgets/selecteur_section.dart';
-// L'attribution Tanzil compacte (deux lignes au plus, jamais sous la taille
-// de base) est celle du lecteur accessible : on la reprend, on ne la refait
-// pas (CORAN-320-1).
+// L'attribution Tanzil compacte (deux lignes au plus, jamais sous la taille de
+// base) est celle du lecteur accessible : on la reprend, on ne la refait pas.
 import '../accueil_eleve/coran_accessibilite.dart'
     show AttributionCoranCompacte;
 import 'a_propos_edition.dart';
@@ -77,15 +76,15 @@ class MushafPage extends ConsumerStatefulWidget {
     this.onRetour,
   });
 
-  /// FIN-04 (FINITIONS-COQUILLE, contrat de navigation) : le retour de
-  /// l'en-tete, pose quand le lecteur est une page empilee (celui de
-  /// l'enseignant, qui n'a pas de branche Apprendre) ; `null` : pas de fleche.
+  /// Le retour de l'en-tete, pose quand le lecteur est une page empilee (celui
+  /// de l'enseignant, qui n'a pas de branche Apprendre) ; `null` : pas de
+  /// fleche.
   final VoidCallback? onRetour;
 
   /// Vrai quand la route est celle de l'eleve (`/eleve/coran`) : fourni par
   /// l'appelant, jamais lu dans un role. Les phrases des etats suivent alors
-  /// son registre (revue finale du 04/12, point 2) : vouvoiement ou
-  /// tutoiement, et « dites-le a votre enseignant » plutot que la direction.
+  /// son registre : vouvoiement ou tutoiement, et « dites-le a votre enseignant
+  /// » plutot que la direction.
   final bool pourEleve;
 
   /// La seance en cours, quand l'ecran est ouvert depuis une classe.
@@ -97,7 +96,7 @@ class MushafPage extends ConsumerStatefulWidget {
   /// La cle de l'en-tete (tests de geometrie, captures).
   static const Key enteteKey = ValueKey<String>('mushaf-entete');
 
-  /// La cle de la fleche de retour de l'en-tete (FIN-04).
+  /// La cle de la fleche de retour de l'en-tete.
   static const Key retourKey = ValueKey<String>('mushaf-retour');
 
   /// La cle des commandes du bas (tests de geometrie, captures).
@@ -112,7 +111,7 @@ class MushafPage extends ConsumerStatefulWidget {
   /// La cle de l'attribution Tanzil (tests de geometrie, captures).
   static const Key attributionKey = ValueKey<String>('mushaf-attribution');
 
-  /// La cle du menu du lecteur, dans l'en-tete serre (MUSHAF-15L).
+  /// La cle du menu du lecteur, dans l'en-tete serre.
   static const Key menuKey = ValueKey<String>('mushaf-menu');
 
   /// La bande de reprise (lot CORAN-ELEVE : elle s'efface seule).
@@ -138,16 +137,16 @@ class MushafPage extends ConsumerStatefulWidget {
   static const Key choixModeKey = ValueKey<String>('mushaf-choix-mode');
 
   /// Le marque-page de l'en-tete : pose ou retire un marque-page sur la page
-  /// lue (MUSHAF-L19).
+  /// lue.
   static const Key marquePageKey = ValueKey<String>('mushaf-marque-page');
 
   /// La hauteur que l'en-tete large et les marges prennent au-dessus de la
   /// page : de quoi savoir, depuis l'en-tete, si deux pages tiendront.
   static const double _hauteurHabillage = 160;
 
-  /// Vrai sur un telephone couche (MUSHAF-L20, defaut 1 du parcours 1) :
-  /// l'ecran est bas et plus large que haut. Le lecteur y prend la forme du
-  /// telephone (en-tete d'une ligne, glisser) et la page y prend la largeur.
+  /// Vrai sur un telephone couche : l'ecran est bas et plus large que haut. Le
+  /// lecteur y prend la forme du telephone (en-tete d'une ligne, glisser) et la
+  /// page y prend la largeur.
   static bool telephoneCouche(BuildContext context) {
     final Size ecran = MediaQuery.sizeOf(context);
     return ecran.height < 500 && ecran.width > ecran.height;
@@ -168,14 +167,13 @@ class MushafPage extends ConsumerStatefulWidget {
     );
   }
 
-  /// Vrai quand le texte est agrandi jusqu'au seuil des rangees compactes
-  /// (CORAN-320-1) : en-tete, mentions et pagination se resserrent alors pour
-  /// laisser la hauteur aux versets.
+  /// Vrai quand le texte est agrandi jusqu'au seuil des rangees compactes :
+  /// en-tete, mentions et pagination se resserrent alors pour laisser la
+  /// hauteur aux versets.
   ///
-  /// CORAN-320-1b : le seuil est atteint **a 130 % exactement** (`>=`, et non
-  /// plus `>`). A 130 %, le chrome n'est pas plafonne (il l'est a 130 %
-  /// justement) : l'ancien saut laissait 9 % de la hauteur aux versets en page
-  /// du mushaf et 0 % en lecture agrandie, contre 54 % un centieme plus haut.
+  /// A 130 %, le chrome n'est pas plafonne (il l'est a 130 % justement) :
+  /// l'ancien saut laissait 9 % de la hauteur aux versets en page du mushaf et
+  /// 0 % en lecture agrandie, contre 54 % un centieme plus haut.
   static bool texteAgrandi(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(1) >= AppContour.seuilTexteAgrandi;
 
@@ -237,8 +235,8 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     setState(() => _messageTaille = '$message${_alterne ? '\u200B' : ''}');
   }
 
-  /// L'icone de l'en-tete (MUSHAF-L19) : pose un marque-page sur la page lue,
-  /// ou retire ceux qu'elle porte.
+  /// L'icone de l'en-tete : pose un marque-page sur la page lue, ou retire ceux
+  /// qu'elle porte.
   void _basculerMarquePage(int page) {
     final ControleurPreferencesMushaf marques = ref.read(
       preferencesMushafProvider.notifier,
@@ -265,8 +263,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     return null;
   }
 
-  /// Un verset touche (MUSHAF-L19) : il se surligne, un petit menu s'ouvre
-  /// pres de lui.
+  /// Un verset touche : il se surligne, un petit menu s'ouvre pres de lui.
   Future<void> _surVerset(String reference, Rect ancre) async {
     final PageMushafVM? vue = _pageDuVerset(reference);
     final int page = vue?.numero ?? ref.read(lectureCoranProvider).page;
@@ -326,8 +323,8 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   void initState() {
     super.initState();
     unawaited(_lirePositions());
-    // LIVRES-2 : la page ouverte arrive seule (sa tranche) ; le reste du
-    // Coran suit en tache de fond, au bon moment (sans effet dans les tests).
+    // La page ouverte arrive seule (sa tranche) ; le reste du Coran suit en
+    // tache de fond, au bon moment (sans effet dans les tests).
     prechargerLivresALaLecture(ref);
   }
 
@@ -449,8 +446,6 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
 
   Widget _ecran(BuildContext context) {
     final EtatLectureCoran etat = ref.watch(lectureCoranProvider);
-    // Directeur, 11/11/2026 : un rendu retire du choix (le focus, garde ou
-    // recu de la classe) se montre en page du mushaf, sans erreur.
     final ModeRenduCoran mode = modeRenduOffert(etat.mode);
     final AsyncValue<PageMushafVM> page = ref.watch(
       pageMushafProvider(etat.page),
@@ -464,27 +459,23 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     final VoidCallback? retrouverReprise = aReprise && !_repriseVisible
         ? _montrerReprise
         : null;
-    // MUSHAF-15L : la page de Medine prend toute la place que l'en-tete et les
-    // commandes lui laissent ; sur telephone, ils prennent leur forme serree
-    // (celle du texte agrandi) pour lui en laisser le plus, et le fond est la
-    // surface de l'application, pas le parchemin du registre.
+    // La page de Medine prend toute la place que l'en-tete et les commandes lui
+    // laissent ; sur telephone, ils prennent leur forme serree (celle du texte
+    // agrandi) pour lui en laisser le plus, et le fond est la surface de
+    // l'application, pas le parchemin du registre.
     final bool madina15 = ref.watch(portLayoutMushafProvider) is LayoutMadina15;
     final bool large = AppGabarit.de(context).estLarge;
-    // CORAN-320-FOND-1 : l'habillage serre est la forme du telephone a toute
-    // echelle de texte, pas seulement des 130 % : la part des versets ne
-    // saute plus d'un seuil a l'autre, et elle tient au moins la moitie de
-    // l'ecran a 320 x 568 des le texte de base.
-    // MUSHAF-L20 (defaut 1 du parcours 1) : le telephone couche garde la
-    // forme du telephone.
+    // L'habillage serre est la forme du telephone a toute echelle de texte, pas
+    // seulement des 130 % : la part des versets ne saute plus d'un seuil a
+    // l'autre, et elle tient au moins la moitie de l'ecran a 320 x 568 des le
+    // texte de base. Le telephone couche garde la forme du telephone.
     final bool couche = MushafPage.telephoneCouche(context);
     final bool compact = MushafPage.texteAgrandi(context) || !large || couche;
-    // MUSHAF-15L (retours du directeur du 11/10) et MUSHAF-MODES : avec la
-    // mise en page de Medine, dans les trois rendus, on tourne les pages sans
-    // barre ni « 544 / 604 ». Sur telephone, au glisser (un PageView, avec des
-    // actions d'accessibilite) ; sur tablette et bureau, avec une fleche de
-    // chaque cote de la page et les touches gauche et droite. Le numero de
-    // page est la rosace au pied de la page ; le menu (aller a, a propos) et le
-    // reglage de taille sont dans l'en-tete, la zone de lecture prend le reste.
+    // Sur telephone, au glisser (un PageView, avec des actions d'accessibilite)
+    // ; sur tablette et bureau, avec une fleche de chaque cote de la page et
+    // les touches gauche et droite. Le numero de page est la rosace au pied de
+    // la page ; le menu (aller a, a propos) et le reglage de taille sont dans
+    // l'en-tete, la zone de lecture prend le reste.
     final bool balayage = madina15 && (!large || couche);
     final bool fleches = madina15 && large && !couche;
     final PreferencesMushaf preferences = ref.watch(preferencesMushafProvider);
@@ -536,8 +527,8 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     return PageImmersive(
       registre: RegistreImmersif.lecture,
       surface: madina15 ? AppPalette.of(context).surfaceCanvas : null,
-      // CORAN-320-1 : a texte agrandi, l'en-tete passe dans le contenu, sous
-      // une marge serree, au lieu de la marge de l'emplacement d'en-tete.
+      // A texte agrandi, l'en-tete passe dans le contenu, sous une marge
+      // serree, au lieu de la marge de l'emplacement d'en-tete.
       entete: compact
           ? null
           : _avecRetour(
@@ -647,13 +638,10 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
             _Attribution(
               key: MushafPage.attributionKey,
               compact: compact,
-              // MUSHAF-15L : la mise en page de l'edition est un jeu CC-BY-4.0
-              // (quran.ws), dont le credit s'affiche a cote de celui de Tanzil.
               miseEnPage: vue.fidelite == DisponibiliteLayout.fidele,
             ),
-          // CORAN-320-1 : a texte agrandi, les commandes passent dans le
-          // contenu, sous une marge serree, au lieu de la marge de
-          // l'emplacement des commandes.
+          // A texte agrandi, les commandes passent dans le contenu, sous une
+          // marge serree, au lieu de la marge de l'emplacement des commandes.
           if (compact && !madina15)
             Padding(
               padding: EdgeInsetsDirectional.symmetric(
@@ -681,10 +669,10 @@ class _Corps extends StatelessWidget {
     this.onVerset,
   });
 
-  /// Le choix « Une page · Deux pages » (MUSHAF-L20).
+  /// Le choix « Une page · Deux pages ».
   final AffichagePagesMushaf? affichage;
 
-  /// Le menu du verset (MUSHAF-L19).
+  /// Le menu du verset.
   final void Function(String verset, Rect ancre)? onVerset;
 
   final ModeRenduCoran mode;
@@ -829,7 +817,7 @@ class _FeuilletageDesModesEtat extends State<FeuilletageDesModes> {
   @override
   Widget build(BuildContext context) {
     final TextDirection sens = Directionality.of(context);
-    // MUSHAF-FLUIDE (10/12/2026) : la physique native du feuilletage.
+    // La physique native du feuilletage.
     return AppDefilement.feuilletage(context, child: _pages(sens));
   }
 
@@ -896,21 +884,21 @@ class _Entete extends ConsumerWidget {
     super.key,
   });
 
-  /// Rappelle la reprise effacee (lot CORAN-ELEVE) ; `null` sans reprise
-  /// ou quand elle est deja montree.
+  /// Rappelle la reprise effacee ; `null` sans reprise ou quand elle est deja
+  /// montree.
   final VoidCallback? onReprise;
 
   /// Vrai quand la page lue porte un marque-page (icone pleine).
   final bool marquee;
 
-  /// Pose ou retire le marque-page de la page lue (MUSHAF-L19).
+  /// Pose ou retire le marque-page de la page lue.
   final VoidCallback? onMarquePage;
 
   final PageMushafVM? vue;
   final ModeRenduCoran mode;
 
   /// Le reglage de taille, dans l'en-tete quand la zone de lecture prend tout
-  /// le bas de l'ecran (MUSHAF-MODES) ; `null` sinon.
+  /// le bas de l'ecran ; `null` sinon.
   final Widget? reglage;
 
   /// Le menu du lecteur (aller a, a propos) ; `null` sans mise en page de
@@ -943,8 +931,8 @@ class _Entete extends ConsumerWidget {
             ),
             if (vue?.juzNumero != null)
               t.eleve.coran.juz(juz: '${vue!.juzNumero}'),
-            // Les rendus a versets : la reference passe ici, plus devant
-            // chaque verset (MUSHAF-MODES).
+            // Les rendus a versets : la reference passe ici, plus devant chaque
+            // verset.
             if (mode != ModeRenduCoran.mushaf) ?plageVersets(vue),
           ].join(' . '),
           style: palette.inkMuted.applyTo(
@@ -988,15 +976,14 @@ class _Entete extends ConsumerWidget {
   }
 }
 
-/// L'en-tete a texte agrandi (CORAN-320-1) : une ligne.
+/// L'en-tete a texte agrandi : une ligne.
 ///
-/// Le nom de la sourate, et un bouton qui deplie le choix du rendu (et, en
-/// page du mushaf, la mention qui renvoie a la lecture agrandie ; en lecture
+/// Le nom de la sourate, et un bouton qui deplie le choix du rendu (et, en page
+/// du mushaf, la mention qui renvoie a la lecture agrandie ; en lecture
 /// agrandie et en focus, le reglage de taille). La page n'est pas redite ici :
 /// elle est au centre de la pagination. Le juz est au pied de chaque page du
 /// mushaf ; en lecture agrandie et en focus, qui n'ont pas ce pied, il suit le
-/// nom de la sourate (CORAN-320-1b). Taille plafonnee
-/// ([MushafPage.plafonner]).
+/// nom de la sourate. Taille plafonnee ([MushafPage.plafonner]).
 class _EnteteCompact extends StatefulWidget {
   const _EnteteCompact({
     required this.vue,
@@ -1024,13 +1011,13 @@ class _EnteteCompact extends StatefulWidget {
   final VoidCallback? onMarquePage;
 
   /// Le menu du lecteur, discret, dans l'en-tete : quand la pagination n'a plus
-  /// de barre (MUSHAF-15L), c'est par lui que l'on va a une page, une sourate,
-  /// ou aux credits de l'edition.
+  /// de barre, c'est par lui que l'on va a une page, une sourate, ou aux
+  /// credits de l'edition.
   final VoidCallback? onMenu;
 
   /// Le reglage de taille du texte (lecture agrandie et focus), **directement
-  /// dans l'en-tete** : deux boutons ronds, jamais derriere « Mode de lecture »
-  /// (CORAN-320-FOND-1). `null` en page du mushaf, qui n'a pas de reglage.
+  /// dans l'en-tete** : deux boutons ronds, jamais derriere « Mode de lecture
+  /// ». `null` en page du mushaf, qui n'a pas de reglage.
   final VoidCallback? onReduire;
 
   /// Voir [onReduire].
@@ -1076,9 +1063,6 @@ class _EnteteCompactEtat extends State<_EnteteCompact> {
                     TextSpan(
                       text: sourate?.nomTranslittere ?? t.eleve.coran.titre,
                       children: <InlineSpan>[
-                        // CORAN-320-1b : le juz, que ces deux rendus n'ont
-                        // nulle part ailleurs, dans le style de la ligne de
-                        // contexte de l'en-tete large.
                         if (widget.mode != ModeRenduCoran.mushaf &&
                             vue?.juzNumero != null)
                           TextSpan(
@@ -1169,7 +1153,7 @@ class _EnteteCompactEtat extends State<_EnteteCompact> {
               else
                 // La valeur du reglage de taille, que les deux boutons de
                 // l'en-tete font varier. Isolee : sans lettre, « 100 % » se
-                // lisait « % 100 » en arabe (CORAN-320-1b).
+                // lisait « % 100 » en arabe.
                 Text(
                   isolerSens(
                     t.tc.coran.zoom.valeur(
@@ -1210,8 +1194,8 @@ class _BoutonMarquePage extends StatelessWidget {
   );
 }
 
-/// Les choix d'affichage du lecteur (MUSHAF-L20) : une page, deux pages, la
-/// lecture agrandie.
+/// Les choix d'affichage du lecteur : une page, deux pages, la lecture
+/// agrandie.
 enum ChoixAffichageMushaf {
   /// Une page par ecran.
   unePage,
@@ -1236,9 +1220,8 @@ class _ChoixMode extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Les rendus offerts (directeur, 11/11/2026 : le focus du lecteur est
-    // retire) : un controle segmente (ou un menu quand les libelles ne
-    // tiennent pas), jamais une rangee qui defile (ONGLETS-1).
+    // Les rendus offerts : un controle segmente (ou un menu quand les libelles
+    // ne tiennent pas), jamais une rangee qui defile.
     if (modesRenduOfferts.length < 2) return const SizedBox.shrink();
     final bool deux = MushafPage.deuxPagesOffertes(context);
     final AffichagePagesMushaf? affichage = ref.watch(
@@ -1344,9 +1327,8 @@ class _Reprises extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    // Directeur, 11/11/2026 : « une petite languette qui dit revenir a
-    // l'ancienne page, numero tel, qu'on peut fermer facilement. Pas une
-    // demi-page. » Elle se pose au bord de debut, a la largeur de son texte.
+    // Pas une demi-page. » Elle se pose au bord de debut, a la largeur de son
+    // texte.
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: AppSpacing.lg,
@@ -1419,13 +1401,13 @@ class _Attribution extends StatelessWidget {
     super.key,
   });
 
-  /// Vrai a texte agrandi (CORAN-320-1) : l'attribution reste entiere, mais
-  /// tient sur deux lignes au plus, sans jamais passer sous la taille de base
+  /// Vrai a texte agrandi : l'attribution reste entiere, mais tient sur deux
+  /// lignes au plus, sans jamais passer sous la taille de base
   /// ([AttributionCoranCompacte]), sans marge verticale propre.
   final bool compact;
 
-  /// Vrai quand la page est composee d'apres la mise en page de l'edition
-  /// (MUSHAF-15L) : le credit du jeu de donnees s'ajoute.
+  /// Vrai quand la page est composee d'apres la mise en page de l'edition : le
+  /// credit du jeu de donnees s'ajoute.
   final bool miseEnPage;
 
   @override
@@ -1480,7 +1462,7 @@ class _Commandes extends StatelessWidget {
     super.key,
   });
 
-  /// Vrai a texte agrandi (CORAN-320-1) : une seule rangee, taille plafonnee.
+  /// Vrai a texte agrandi : une seule rangee, taille plafonnee.
   final bool compact;
 
   final PageMushafVM? vue;
@@ -1500,9 +1482,9 @@ class _Commandes extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: _ReglageTaille(zoom: zoom, onZoom: onZoom),
     );
-    // NAV-FLECHES-1 : fleche, position, fleche ; aux bornes la fleche
-    // disparait. Le choix d'une page ou d'une sourate reste dessous, un lien
-    // discret (a cote, en icone, a texte agrandi).
+    // Fleche, position, fleche ; aux bornes la fleche disparait. Le choix d'une
+    // page ou d'une sourate reste dessous, un lien discret (a cote, en icone, a
+    // texte agrandi).
     final Widget barre = BarrePrecedentSuivant(
       position: t.salle.seance.page(
         page: vue?.numero ?? 1,
@@ -1519,11 +1501,8 @@ class _Commandes extends StatelessWidget {
     );
 
     if (compact) {
-      // CORAN-320-1 : une seule rangee, la pagination et l'acces a « Aller a
-      // une page » en icone (nom lu et en infobulle). La mention du mushaf
-      // est repliee dans l'en-tete ; CORAN-320-1b : le reglage de taille de
-      // la lecture agrandie et du focus aussi, dans tous les rendus la
-      // pagination tient sur une rangee. Taille plafonnee
+      // Une seule rangee, la pagination et l'acces a « Aller a une page » en
+      // icone (nom lu et en infobulle). Taille plafonnee
       // ([MushafPage.plafonner]).
       return MushafPage.plafonner(
         Row(
@@ -1570,8 +1549,8 @@ class _Commandes extends StatelessWidget {
 
 /// Le reglage de taille du texte : Reduire, la valeur, Agrandir.
 ///
-/// Un seul composant pour ses deux places (CORAN-320-1b) : sous les versets a
-/// texte de base, dans le panneau « Mode de lecture » a texte agrandi.
+/// Un seul composant pour ses deux places : sous les versets a texte de base,
+/// dans le panneau « Mode de lecture » a texte agrandi.
 class _ReglageTaille extends StatelessWidget {
   const _ReglageTaille({required this.zoom, required this.onZoom});
 
@@ -1600,8 +1579,7 @@ class _ReglageTaille extends StatelessWidget {
           pleineLargeur: false,
           onPress: () => onZoom(-0.2),
         ),
-        // Isolee : sans lettre, « 100 % » se lisait « % 100 » en arabe
-        // (CORAN-320-1b).
+        // Isolee : sans lettre, « 100 % » se lisait « % 100 » en arabe.
         Text(
           isolerSens(t.tc.coran.zoom.valeur(pourcent: (zoom * 100).round())),
           style: palette.inkMuted.applyTo(

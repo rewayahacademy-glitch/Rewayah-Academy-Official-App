@@ -1,8 +1,7 @@
-// Un bandeau d'attention que la personne ferme une fois (« J'ai compris ») :
-// le choix reste dans la memoire de l'appareil, pas sur le compte. Un seul
+// Un bandeau d'attention que la personne ferme une fois (« J'ai compris ») : le
+// choix reste dans la memoire de l'appareil, pas sur le compte. Un seul
 // composant pour tous les bandeaux d'information qu'on n'a pas besoin de relire
-// a chaque ouverture (PIECE-DANS-DOSSIER, directeur, 16/11/2026) ; il enveloppe
-// [BandeauAttention], jamais une copie.
+// a chaque ouverture ; il enveloppe [BandeauAttention], jamais une copie.
 //
 // Tant que la memoire n'est pas lue, rien ne s'affiche (jamais un bandeau qui
 // disparait d'un coup apres l'ouverture) ; si elle est illisible, le bandeau

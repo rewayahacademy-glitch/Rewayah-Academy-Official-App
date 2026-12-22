@@ -1,8 +1,7 @@
-// PROFILS P4 (pilote, 11/11/2026) : les lignes du Compte partage, posees
-// dans `PageCompte`. Chaque ligne se lit sur une capacite servie, jamais sur
-// un role, et **une ligne qui ne marche pas n'est pas fournie** (directeur,
-// 11/11/2026, « 100 % operationnel ») : aucune ligne grisee, aucune valeur
-// « Non disponible ».
+// PROFILS P4 : les lignes du Compte partage, posees dans `PageCompte`. Chaque
+// ligne se lit sur une capacite servie, jamais sur un role, et **une ligne qui
+// ne marche pas n'est pas fournie** : aucune ligne grisee, aucune valeur « Non
+// disponible ».
 
 import 'dart:async';
 
@@ -31,10 +30,10 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../notifications/reglages_push.dart';
 import 'donnees_compte.dart' show valeurConnexion;
 
-/// Le serveur autorise-t-il les notifications sur cet appareil pour ce compte
-/// (`serveur.autorise`, PUSH-1) ? Une capacite absente ou une lecture qui
-/// echoue vaut « non » : la ligne n'est pas fournie. Sans nouvelle tentative
-/// automatique, comme la lecture du prenom du Compte.
+/// Le serveur autorise-t-il les notifications sur cet appareil pour ce compte ?
+/// Une capacite absente ou une lecture qui echoue vaut « non » : la ligne n'est
+/// pas fournie. Sans nouvelle tentative automatique, comme la lecture du prenom
+/// du Compte.
 final FutureProvider<bool> notificationsAutoriseesProvider =
     FutureProvider.autoDispose<bool>((Ref ref) async {
       try {
@@ -71,8 +70,8 @@ String nomLangueCompte(PreferenceLangue langue) => switch (langue) {
   _ => t.commun.langue.francais,
 };
 
-/// « Langue » : la langue du compte, pour l'interface ET les e-mails
-/// (garde-cap, 11/11/2026). Ouvre le choix entre le francais et l'arabe.
+/// « Langue » : la langue du compte, pour l'interface ET les e-mails. Ouvre le
+/// choix entre le francais et l'arabe.
 LigneRubrique ligneLangueCompte(BuildContext context) => LigneRubrique(
   icone: AppIcons.langue,
   libelle: t.compte.langue,
@@ -89,10 +88,8 @@ Future<void> ouvrirLangueCompte(BuildContext context) =>
       constructeur: (BuildContext _) => const FeuilleLangueCompte(),
     );
 
-/// Le choix de la langue du compte : francais ou arabe, rien d'autre tant que
-/// le lot LANGUES n'est pas lance. L'interface change tout de suite ; la
-/// langue des e-mails part au serveur (`choisirLangueCompte`, lot
-/// PREFERENCES-PAR-COMPTE de A). Un refus du serveur est dit ici.
+/// L'interface change tout de suite ; la langue des e-mails part au serveur. Un
+/// refus du serveur est dit ici.
 class FeuilleLangueCompte extends ConsumerStatefulWidget {
   /// Cree la feuille.
   const FeuilleLangueCompte({super.key});
@@ -171,8 +168,8 @@ class _FeuilleLangueCompteState extends ConsumerState<FeuilleLangueCompte> {
   }
 }
 
-/// « Notifications » : les reglages des notifications de cet appareil
-/// (PUSH-1), les memes que depuis la page Notifications.
+/// « Notifications » : les reglages des notifications de cet appareil, les
+/// memes que depuis la page Notifications.
 LigneRubrique ligneNotificationsCompte(BuildContext context) => LigneRubrique(
   icone: AppIcons.notifications,
   libelle: t.compte.tuteur.pagePreferences.notifications,
@@ -180,28 +177,27 @@ LigneRubrique ligneNotificationsCompte(BuildContext context) => LigneRubrique(
   onPress: () => unawaited(ouvrirReglagesPush(context)),
 );
 
-/// H14 (18/12/2026) : les gestes de la ligne « Notifications sur ce
-/// telephone » du Compte. La meme logique que la feuille des reglages
-/// ([GestesPush]), dans un etat a elle : son retour se dit en haut de l'ecran
-/// (l'avis), jamais deux fois quand la feuille est ouverte.
+/// Les gestes de la ligne « Notifications sur ce telephone » du Compte. La meme
+/// logique que la feuille des reglages ([GestesPush]), dans un etat a elle :
+/// son retour se dit en haut de l'ecran (l'avis), jamais deux fois quand la
+/// feuille est ouverte.
 final NotifierProvider<GestesPush, GestePush> gestesPushCompteProvider =
     NotifierProvider.autoDispose<GestesPush, GestePush>(GestesPush.new);
 
 /// La cle de la ligne « Notifications sur ce telephone », pour les tests.
 const Key cleLigneAppareilPush = ValueKey<String>('compte-push-appareil');
 
-/// H14 (18/12/2026, pilote : « une ligne du Compte, Notifications sur ce
-/// telephone, avec Activer qui montre son attente ») : ce que recoit CET
-/// appareil, et le geste qui le change, sans ouvrir la feuille.
+/// Ce que recoit CET appareil, et le geste qui le change, sans ouvrir la
+/// feuille.
 /// - pas encore active : « Activer », la demande du systeme suit le toucher,
-///   l'anneau d'attente tient la place du chevron, l'avis en haut dit la
-///   suite ; la ligne relue dit ensuite « Activees » ;
+/// l'anneau d'attente tient la place du chevron, l'avis en haut dit la suite ;
+/// la ligne relue dit ensuite « Activees » ;
 /// - iPhone ou iPad hors de l'ecran d'accueil : « Installer », la page
-///   /installer ;
+/// /installer ;
 /// - bloque par le navigateur : « Les rouvrir », la feuille qui dit comment ;
-/// - active : « Activees », la feuille (essai, retrait, categories).
-/// Rien tant que la lecture n'est pas faite, pour un compte sans push, ou un
-/// navigateur sans push : une ligne qui ne marche pas n'est pas fournie.
+/// - active : « Activees », la feuille (essai, retrait, categories). Rien tant
+/// que la lecture n'est pas faite, pour un compte sans push, ou un navigateur
+/// sans push : une ligne qui ne marche pas n'est pas fournie.
 LigneRubrique? ligneAppareilPushCompte(BuildContext context, WidgetRef ref) {
   final EtatReglagesPush? e = ref.watch(reglagesPushProvider).value;
   final GestePush geste = ref.watch(gestesPushCompteProvider);
@@ -300,14 +296,14 @@ LigneRubrique ligneAccessibiliteCompte(BuildContext context) => LigneRubrique(
   ),
 );
 
-/// FLUIDITE-0 (03/12/2026) : la phrase d'etat du mouvement reduit, qui
-/// nomme sa source (systeme, `reduceMotion`, preference locale), lue dans
-/// `mode_accessibilite.dart`. Elle ne force rien : elle dit seulement ce que
-/// l'appareil ou la personne a demande, et que l'application REDUIT les
-/// animations (elle ne les supprime pas : celles du cadre Flutter, comme
-/// `Switch.adaptive`, continuent tant que la plateforme ne les coupe pas).
-/// Sans source, elle dit qu'aucune demande n'est DETECTEE : Android ne
-/// transmet que l'echelle des transitions, pas celle des animations.
+/// La phrase d'etat du mouvement reduit, qui nomme sa source (systeme,
+/// `reduceMotion`, preference locale), lue dans `mode_accessibilite.dart`. Elle
+/// ne force rien : elle dit seulement ce que l'appareil ou la personne a
+/// demande, et que l'application REDUIT les animations (elle ne les supprime
+/// pas : celles du cadre Flutter, comme `Switch.adaptive`, continuent tant que
+/// la plateforme ne les coupe pas). Sans source, elle dit qu'aucune demande
+/// n'est DETECTEE : Android ne transmet que l'echelle des transitions, pas
+/// celle des animations.
 String texteEtatMouvement(BuildContext context) {
   final List<SourceMouvement> sources = SourcesMouvement.de(context);
   if (sources.isEmpty) return t.compte.mouvementEtat.aucune;
@@ -325,8 +321,8 @@ String texteEtatMouvement(BuildContext context) {
   };
 }
 
-/// La cle de la ligne d'etat du mouvement reduit (FLUIDITE-0), sur la
-/// feuille Accessibilite et sur la page des reglages.
+/// La cle de la ligne d'etat du mouvement reduit, sur la feuille Accessibilite
+/// et sur la page des reglages.
 const Key cleEtatMouvement = ValueKey<String>('compte-etat-mouvement');
 
 /// Les interrupteurs de l'accessibilite, et l'etat du mouvement reduit.
@@ -363,13 +359,13 @@ class FeuilleAccessibiliteCompte extends ConsumerWidget {
             onChanged: controleur.animations,
           ),
         ),
-        // FLUIDITE-0 : d'ou vient le mouvement reduit, s'il y en a un.
+        // D'ou vient le mouvement reduit, s'il y en a un.
         LigneRubrique(
           cle: cleEtatMouvement,
           icone: AppIcons.appareil,
           libelle: texteEtatMouvement(context),
         ),
-        // Coupe les lumieres (EffetsReduits, garde-cap, 11/11/2026).
+        // Coupe les lumieres.
         LigneRubrique(
           icone: AppIcons.reglages,
           libelle: t.compte.effets,
@@ -402,7 +398,7 @@ LigneRubrique? ligneAideCompte(WidgetRef ref) {
   return valeur == null ? null : ligneCanalAide(ref, valeur);
 }
 
-/// La ligne du canal [valeur]. LG-30 : toucher copie l'adresse et le dit ;
+/// La ligne du canal [valeur]. Toucher copie l'adresse et le dit ;
 /// l'application n'a pas de quoi ouvrir la messagerie de l'appareil.
 LigneRubrique ligneCanalAide(WidgetRef ref, CanalSupport valeur) {
   final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
@@ -455,8 +451,7 @@ const ValueKey<String> cleLigneConnexionCompte = ValueKey<String>(
   'compte-connexion',
 );
 
-/// « Informations personnelles » : le titulaire du compte, tous roles (le
-/// tuteur et l'enseignant, COMPTE-ENSEIGNANT-IDENTITE, 12/11/2026). Ouvre la
+/// « Informations personnelles » : le titulaire du compte, tous roles. Ouvre la
 /// page commune (`InformationsComptePage`) a l'adresse de l'espace.
 LigneRubrique ligneInformationsCompte({required VoidCallback onPress}) =>
     LigneRubrique(

@@ -1,7 +1,7 @@
-// SOURATES (directeur, 11/11/2026, option A) : l'enseignant coche la sourate
-// au cahier. Les 17 sourates et leur ordre viennent du serveur ; seules celles
-// pas encore validees se proposent ; le cahier envoie les numeros cochees ; le
-// suivi lit le compte rendu par le serveur, jamais un 0 invente.
+// SOURATES : l'enseignant coche la sourate au cahier. Les 17 sourates et leur
+// ordre viennent du serveur ; seules celles pas encore validees se proposent ;
+// le cahier envoie les numeros cochees ; le suivi lit le compte rendu par le
+// serveur, jamais un 0 invente.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

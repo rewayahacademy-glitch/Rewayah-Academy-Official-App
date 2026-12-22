@@ -1,6 +1,6 @@
-// Les autres revenus d'un enseignant (REVENUS-VERITE point 5, 06/11/2026) :
-// l'aide Internet, les primes et les missions que la direction attribue pour
-// un mois, payables avec la paie (migration 20261110210000_autres_revenus.sql).
+// Les autres revenus d'un enseignant : l'aide Internet, les primes et les
+// missions que la direction attribue pour un mois, payables avec la paie
+// (migration 20261110210000_autres_revenus.sql).
 //
 // La direction attribue et annule ; la comptabilite lit ; l'enseignant les lit
 // dans « Mes revenus » (`mes_revenus_enseignant`). Le droit d'attribuer est une

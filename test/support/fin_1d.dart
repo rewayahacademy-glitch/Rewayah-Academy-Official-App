@@ -1,7 +1,7 @@
-// SALLE-1D : harnais commun des preuves de F01 (la fin de la seance dans la
-// salle). La VRAIE `SallePage`, un routeur qui connait le cahier de
-// transmission, une seance dont la fin prevue est servie par le serveur
-// (`finPrevueUtc`, `coupureUtc`) et une horloge que le test fait avancer.
+// Harnais commun des preuves de F01 (la fin de la seance dans la salle). La
+// VRAIE `SallePage`, un routeur qui connait le cahier de transmission, une
+// seance dont la fin prevue est servie par le serveur (`finPrevueUtc`,
+// `coupureUtc`) et une horloge que le test fait avancer.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -25,10 +25,10 @@ import '../capture/outil_capture.dart';
 import 'harnais.dart' show FauxMoteurSalle;
 import 'salle_chrono.dart';
 
-/// La fin prevue de la seance de demonstration (heure du serveur) : demain,
-/// a l'heure pleine. La veille de fermeture compte sur l'horloge reelle de
+/// La fin prevue de la seance de demonstration (heure du serveur) : demain, a
+/// l'heure pleine. La veille de fermeture compte sur l'horloge reelle de
 /// l'appareil (`heureServeurSurAppareil`) : une date fixe faisait echouer les
-/// tests des que l'heure reelle la depassait (11/12/2026, 18 h UTC).
+/// tests des que l'heure reelle la depassait.
 final DateTime finDemo = () {
   final DateTime n = DateTime.now().toUtc().add(const Duration(days: 1));
   return DateTime.utc(n.year, n.month, n.day, n.hour);
@@ -225,8 +225,7 @@ Future<SalleFin> monterFin(
   return salle;
 }
 
-/// Laisse le temps de la salle avancer d'une seconde (minuteur du pilote de
-/// la fin) puis dessine.
+/// Laisse le temps de la salle avancer d'une seconde puis dessine.
 Future<void> avancer(WidgetTester tester, SalleFin salle, Duration d) async {
   final DateTime avant = salle.horloge();
   salle.horloge = () => avant.add(d);

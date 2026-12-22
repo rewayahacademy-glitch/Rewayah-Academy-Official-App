@@ -1,5 +1,5 @@
-// INSCRIPTION-MESURE : les etapes de l'entree sont notees, sans donnee
-// personnelle, et une mesure en panne ne change rien a l'ecran.
+// Les etapes de l'entree sont notees, sans donnee personnelle, et une mesure en
+// panne ne change rien a l'ecran.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

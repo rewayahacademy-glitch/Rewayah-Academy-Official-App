@@ -1,9 +1,9 @@
-// SOURATES (pilote, 11/11/2026) : `ChoiceCardGroup.enLigne`, deux cartes
-// compactes cote a cote. A 390, un nom long (« At-Takathur ») passait sous sa
-// case et sa carte devenait plus haute que sa voisine. Le libelle reste
-// maintenant a cote du repere, aucun mot n'est coupe, et les cartes d'une
-// rangee ont toujours la meme hauteur (LTR et RTL). En texte x2, le nom ne
-// tient pas a cote sans etre trop reduit : la rangee s'empile.
+// SOURATES : `ChoiceCardGroup.enLigne`, deux cartes compactes cote a cote. A
+// 390, un nom long (« At-Takathur ») passait sous sa case et sa carte devenait
+// plus haute que sa voisine. Le libelle reste maintenant a cote du repere,
+// aucun mot n'est coupe, et les cartes d'une rangee ont toujours la meme
+// hauteur (LTR et RTL). En texte x2, le nom ne tient pas a cote sans etre trop
+// reduit : la rangee s'empile.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,8 +1,8 @@
-// ENTREE-PRAXIS : ce que Praxis fait devant la porte, situation par
-// situation. Portage des scenes de la maquette « Praxis vous accueille »
-// (confirmee par le directeur, 20/11/2026) : memes gestes, memes visages,
-// memes attentes, memes phrases. Une situation de la page reelle sans scene
-// dans la maquette garde le langage de la maquette (voir [SituationEntree]).
+// Ce que Praxis fait devant la porte, situation par situation. Portage des
+// scenes de la maquette « Praxis vous accueille » : memes gestes, memes
+// visages, memes attentes, memes phrases. Une situation de la page reelle sans
+// scene dans la maquette garde le langage de la maquette (voir
+// [SituationEntree]).
 import 'dart:math' as math;
 
 import '../../core/i18n/strings.g.dart';

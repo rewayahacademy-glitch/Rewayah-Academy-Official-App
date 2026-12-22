@@ -1,18 +1,17 @@
-// VT-STOCK-E (directeur, 01/12/2026) : « Choisir un creneau », la vitrine des
-// places en stock, en un parcours ordonne. Chaque etape est une page du
-// gabarit des parcours (`PageParcours` : une question, une action, retour,
-// progression, croix) :
+// « Choisir un creneau », la vitrine des places en stock, en un parcours
+// ordonne. Chaque etape est une page du gabarit des parcours (`PageParcours` :
+// une question, une action, retour, progression, croix) :
 //
-//   (genre, s'il manque) -> trois jours, un par un -> l'heure (un seul champ)
-//   -> la recherche (pendant que le serveur range) -> les places (toucher une
-//   carte la choisit et l'ouvre) -> « Voir d'autres places » (les places
-//   reelles suivantes) -> (photo, si elle manque) -> verifier et envoyer ->
-//   demande envoyee (la suite en cinq etapes).
+// (genre, s'il manque) -> trois jours, un par un -> l'heure (un seul champ) ->
+// la recherche (pendant que le serveur range) -> les places (toucher une carte
+// la choisit et l'ouvre) -> « Voir d'autres places » (les places reelles
+// suivantes) -> (photo, si elle manque) -> verifier et envoyer -> demande
+// envoyee (la suite en cinq etapes).
 //
 // Retour revient d'un pas, reponses gardees ; la croix ramene a l'Accueil, qui
 // dit « Reprendre » ; tout vit dans `brouillonsVitrineProvider`, hors de
-// l'ecran. Aucune navigation ne remplace la pile a l'interieur du parcours.
-// Ce fichier ne trie, ne filtre et ne calcule rien : l'ordre et les places
+// l'ecran. Aucune navigation ne remplace la pile a l'interieur du parcours. Ce
+// fichier ne trie, ne filtre et ne calcule rien : l'ordre et les places
 // viennent du serveur (`vitrine_pour_eleve`), le choix ecrit une demande
 // (`choisir_carte_vitrine`), la direction place ensuite.
 
@@ -84,9 +83,8 @@ class ChoisirClassePage extends ConsumerStatefulWidget {
   /// L'eleve.
   final String eleveId;
 
-  /// Vrai quand l'eleve est la personne qui regarde (un adulte qui
-  /// s'inscrit lui-meme) : le parcours lui parle a la deuxieme personne
-  /// (INSCRIPTIONS-P2, R-04).
+  /// Vrai quand l'eleve est la personne qui regarde (un adulte qui s'inscrit
+  /// lui-meme) : le parcours lui parle a la deuxieme personne.
   final bool soi;
 
   /// Le fuseau d'affichage confirme.
@@ -129,10 +127,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
   CleVitrine get _cleBase =>
       CleVitrine(eleveId: widget.eleveId, fuseau: widget.fuseau);
 
-  // CY-E1 (`CYCLE-DEMANDE-CRENEAU.md` §3) : la vitrine se relit quand la page
-  // revient (retour sur la page, application de nouveau vue) et toutes les
-  // 60 secondes tant qu'elle est ouverte et vue. Le serveur recalcule les
-  // places a chaque lecture.
+  // CY-E1 : la vitrine se relit quand la page revient (retour sur la page,
+  // application de nouveau vue) et toutes les 60 secondes tant qu'elle est
+  // ouverte et vue. Le serveur recalcule les places a chaque lecture.
   Timer? _relecture;
   StreamSubscription<bool>? _retourVue;
 
@@ -287,8 +284,8 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     }
   }
 
-  /// Un jour touche s'ajoute (dans l'ordre du choix) ou se retire ; jamais
-  /// de passage automatique (directeur, 12/12/2026) : « Continuer » avance.
+  /// Un jour touche s'ajoute (dans l'ordre du choix) ou se retire ; jamais de
+  /// passage automatique : « Continuer » avance.
   void _basculerJour(Set<String> valeurs) => _changer((BrouillonVitrine b) {
     final List<int> jours = <int>[
       for (final int j in b.jours)
@@ -339,11 +336,11 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       );
       if (!mounted) return;
       if (choix.reussi) {
-        // INSCRIPTION-MESURE : une place est choisie (aucune donnee de l'eleve).
+        // Une place est choisie (aucune donnee de l'eleve).
         ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.creneauChoisi);
         ref.invalidate(parcoursFoyerProvider);
-        // La demande envoyee s'ouvre tout de suite sur son suivi (directeur,
-        // 12/12/2026) ; la page « Demande envoyee » ne sert que de repli.
+        // La demande envoyee s'ouvre tout de suite sur son suivi ; la page «
+        // Demande envoyee » ne sert que de repli.
         final SuiviAttente? suivi = await _lireSuivi();
         if (!mounted) return;
         _changer(
@@ -691,8 +688,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     pourquoiInactif: t.vitrine.heureAttente,
     onRetour: _retour,
     onQuitter: _quitter,
-    // HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 ») : le
-    // meme champ, au quart d'heure ; le voeu part au serveur avec sa minute.
+    // Le meme champ, au quart d'heure ; le voeu part au serveur avec sa minute.
     enfant: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -710,8 +706,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
             ),
           ),
         ),
-        // NOS-ENSEIGNANTS-VISIBLE (directeur, 14/12/2026) : la liste des
-        // enseignants, visible au choix de l'horaire.
+        // La liste des enseignants, visible au choix de l'horaire.
         const LienNosEnseignants(),
       ],
     ),
@@ -794,17 +789,17 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     ].where((String x) => x.isNotEmpty).join(' · ');
   }
 
-  /// LIEN-NOS-ENSEIGNANTS : le genre de la classe d'une carte, quand la
-  /// carte le connait (le filtre de « Nos enseignants »).
+  /// Le genre de la classe d'une carte, quand la carte le connait (le filtre de
+  /// « Nos enseignants »).
   static String? _genreDe(CarteVitrine? carte) => switch (carte?.cote) {
     CoteVitrine.filles || CoteVitrine.femmes => 'female',
     CoteVitrine.garcons || CoteVitrine.hommes => 'male',
     _ => null,
   };
 
-  /// LIEN-NOS-ENSEIGNANTS : « Nos enseignants » par-dessus le parcours (push,
-  /// jamais go : le retour depile et retrouve la carte choisie et le
-  /// brouillon). Le genre de la classe est pose quand la carte le connait.
+  /// « Nos enseignants » par-dessus le parcours (push, jamais go : le retour
+  /// depile et retrouve la carte choisie et le brouillon). Le genre de la
+  /// classe est pose quand la carte le connait.
   void _ouvrirEnseignants(CarteVitrine carte) =>
       ouvrirNosEnseignants(context, genre: _genreDe(carte));
 
@@ -841,10 +836,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         key: const ValueKey<String>('vitrine-contenu'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // NOS-ENSEIGNANTS-VISIBLE (verification) : la liste, en haut des
-          // places, visible sans defiler ; une fois la carte choisie, son
-          // propre lien (« N enseignantes disponibles ») la remplace : jamais
-          // deux liens vers la meme liste.
+          // La liste, en haut des places, visible sans defiler ; une fois la
+          // carte choisie, son propre lien (« N enseignantes disponibles ») la
+          // remplace : jamais deux liens vers la meme liste.
           if (choisie == null) ...<Widget>[
             const LienNosEnseignants(),
             Ecart.vMd,
@@ -1116,8 +1110,6 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         s != null &&
         s.etapes.length >= n &&
         s.etape(n).etat == EtatEtapeAttente.fait;
-    // Les cinq etapes demandees par le directeur ; l'etat vient du suivi du
-    // serveur quand il est lu (1 recue, 3 confirmee, 4 enseignant, 5 pret).
     final List<(String, bool)> etapes = <(String, bool)>[
       (t.vitrine.suite.recue, true),
       (t.vitrine.suite.confirmee, fait(3)),
@@ -1185,7 +1177,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
               ),
             ),
           ],
-          // NOS-ENSEIGNANTS-VISIBLE : la liste, dans le suivi de la demande.
+          // La liste, dans le suivi de la demande.
           LienNosEnseignants(genre: _genreDe(carte)),
         ],
       ),

@@ -1,11 +1,6 @@
-// Ce que les trois ecrans de W06 partagent (CPT-CTR-1) : les lectures du port
-// (CPT-BR-08), les onglets internes et leur filtre, la lecture d'un montant
-// saisi. **Propriete de la voie CPT-CTR** (`lib/features/comptable/
-// contractuels/**`).
-//
-// Aucun role n'est lu ici : ce qui se montre vient de `permissions` rendues
-// par la source (DR-19). Aucun montant n'est calcule : un montant saisi
-// devient un entier en unites mineures, sans `double` (FI6).
+// Aucun role n'est lu ici : ce qui se montre vient de `permissions` rendues par
+// la source. Aucun montant n'est calcule : un montant saisi devient un entier
+// en unites mineures, sans `double` (FI6).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart'
@@ -16,7 +11,7 @@ import '../../../core/comptable/modeles_comptable.dart';
 import '../../../core/comptable/statuts_comptable.dart';
 import '../../../core/finance/format_montant.dart';
 
-/// Les quatre zones de W06 (spec §34), dans l'ordre d'affichage.
+/// Les quatre zones de W06, dans l'ordre d'affichage.
 enum OngletContractuels {
   /// Les obligations en cours.
   obligations('obligations'),
@@ -71,7 +66,7 @@ obligationsContractuelsProvider =
       dependencies: <ProviderOrFamily>[portObligationsContractuelsProvider],
     );
 
-/// Ce dont part le formulaire, et si le compte peut creer (§34).
+/// Ce dont part le formulaire, et si le compte peut creer.
 final FutureProvider<ContexteCreationObligation>
 contexteCreationObligationProvider =
     FutureProvider.autoDispose<ContexteCreationObligation>(
@@ -91,7 +86,7 @@ obligationContractuelProvider = FutureProvider.autoDispose
       dependencies: <ProviderOrFamily>[portObligationsContractuelsProvider],
     );
 
-/// Le journal d'une obligation (CPT-BR-17).
+/// Le journal d'une obligation.
 final FutureProviderFamily<List<EntreeJournal>, String>
 journalObligationContractuelProvider = FutureProvider.autoDispose
     .family<List<EntreeJournal>, String>(

@@ -1,9 +1,9 @@
-// GUIDE-COMMENTAIRES : la page de la direction qui lit les commentaires du
-// guide de l'enseignant et y repond. Ce que le test tient : les parties dans
-// l'ordre du serveur (les moins claires d'abord), leurs totaux, les fils
-// nommes, le badge « Attend une reponse », la reponse envoyee au dernier
-// message du fil puis la page relue ; un echec dit sa phrase ; la capacite
-// absente dit que la page n'est pas encore disponible.
+// La page de la direction qui lit les commentaires du guide de l'enseignant et
+// y repond. Ce que le test tient : les parties dans l'ordre du serveur (les
+// moins claires d'abord), leurs totaux, les fils nommes, le badge « Attend une
+// reponse », la reponse envoyee au dernier message du fil puis la page relue ;
+// un echec dit sa phrase ; la capacite absente dit que la page n'est pas encore
+// disponible.
 
 import 'dart:async';
 
@@ -27,7 +27,7 @@ class _Faux implements PortCommentairesGuide {
   final bool panne;
   int lectures = 0;
 
-  /// H11-TER : le serveur n'a pas encore repondu tant que l'accord attend.
+  /// Le serveur n'a pas encore repondu tant que l'accord attend.
   Completer<void>? accord;
   final List<(String, String)> reponses = <(String, String)>[];
 
@@ -151,8 +151,7 @@ class _Nombreux extends _Faux {
   ];
 }
 
-/// H4-BIS : une partie dont cinq lecteurs ont dit « Pas clair », l'un sans
-/// phrase.
+/// Une partie dont cinq lecteurs ont dit « Pas clair », l'un sans phrase.
 class _PasClairs extends _Faux {
   @override
   Future<List<PartieGuideDirection>> lire() async {
@@ -370,8 +369,6 @@ void main() {
     );
   });
 
-  // GUIDE-COMMENTAIRES-PILE (directeur, 21/11/2026 : « tu as omis de penser a
-  // ce qui se passe quand les commentaires s'accumulent »).
   testWidgets('en attente d abord : la partie sans fil qui attend est cachee', (
     WidgetTester tester,
   ) async {

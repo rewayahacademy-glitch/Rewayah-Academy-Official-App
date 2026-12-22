@@ -1,27 +1,25 @@
-/// SUIVI-ELEVE (07/11/2026) : « Où j'en suis » dans le Suivi de l'eleve, et
-/// « Où en est `prénom` » en tete de l'Historique du tuteur, pour l'enfant
-/// choisi.
+/// « Où j'en suis » dans le Suivi de l'eleve, et « Où en est `prénom` » en tete
+/// de l'Historique du tuteur, pour l'enfant choisi.
 ///
-/// L'etape en cours et ses objectifs, l'endroit ou la Classe s'est arretee
-/// (derniere page presentee, CAHIER-C1), la date limite et le rythme. Tout
-/// vient du serveur (`suivi_pedagogique_eleve`) ; la vitesse est calculee en
-/// base, jamais ici. Aucune saisie : ce sont les donnees deja posees par la
-/// salle et le programme.
+/// L'etape en cours et ses objectifs, l'endroit ou la Classe s'est arretee, la
+/// date limite et le rythme. Tout vient du serveur (`suivi_pedagogique_eleve`)
+/// ; la vitesse est calculee en base, jamais ici. Aucune saisie : ce sont les
+/// donnees deja posees par la salle et le programme.
 ///
-/// SOCLE-PROGRAMME (lot 1 de la charte, 12/11/2026) : lu par la lecture unique
-/// `etape_eleve_lecture` ; le bloc montre aussi les matieres de l'etape, la
-/// date d'entree dans l'etape, sa duree prevue et sa date limite en semaines,
-/// la date limite de l'etape (depuis l'entree dans l'etape), l'horizon du
-/// niveau et le chemin des etapes du niveau pour la tranche d'age de l'eleve,
-/// la sienne mise en avant. Dans l'espace de l'eleve, dates, durees et rythme
-/// seulement si le serveur dit `eleve_voit_dates` (des 10 ans, ou adulte) ;
-/// le serveur retient deja ces valeurs pour l'enfant de 6 a 9 ans qui lit avec
-/// son propre compte. Chez le tuteur, toujours.
+/// Lu par la lecture unique `etape_eleve_lecture` ; le bloc montre aussi les
+/// matieres de l'etape, la date d'entree dans l'etape, sa duree prevue et sa
+/// date limite en semaines, la date limite de l'etape (depuis l'entree dans
+/// l'etape), l'horizon du niveau et le chemin des etapes du niveau pour la
+/// tranche d'age de l'eleve, la sienne mise en avant. Dans l'espace de l'eleve,
+/// dates, durees et rythme seulement si le serveur dit `eleve_voit_dates` (des
+/// 10 ans, ou adulte) ; le serveur retient deja ces valeurs pour l'enfant de 6
+/// a 9 ans qui lit avec son propre compte. Chez le tuteur, toujours.
 ///
 /// Le bloc n'est pas pose sans port ; sans etape (pas encore de classe), il dit
 /// en une ligne que l'etape apparaitra a l'entree en classe ; chaque ligne se
-/// cache quand sa donnee manque. Une lecture en echec le dit, avec « Reessayer » (K-59),
-/// hors ligne compris ; pendant la lecture, un squelette tient la place.
+/// cache quand sa donnee manque. Une lecture en echec le dit, avec « Reessayer
+/// » (K-59), hors ligne compris ; pendant la lecture, un squelette tient la
+/// place.
 library;
 
 import 'package:flutter/material.dart';
@@ -68,8 +66,8 @@ class CarteSuiviPedagogique extends ConsumerWidget {
       maProgressionProvider(eleveId),
     );
     if (lecture.hasError && !lecture.hasValue) {
-      // EA-HL-DOUBLE-1 : hors ligne, le bandeau de la page le dit ; le bloc
-      // dit seulement ce qui manque.
+      // Hors ligne, le bandeau de la page le dit ; le bloc dit seulement ce qui
+      // manque.
       final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
       void relire() => ref.invalidate(maProgressionProvider(eleveId));
       return Padding(
@@ -123,8 +121,8 @@ class CarteSuiviPedagogique extends ConsumerWidget {
     final Widget titre = SectionHeader(
       titre: p == null ? s.titreSoi : s.titre(prenom: p),
     );
-    // SOCLE-PROGRAMME : un eleve qui a declare savoir lire n'a pas d'etape
-    // supposee ; il attend l'entretien de lecture avec la direction.
+    // Un eleve qui a declare savoir lire n'a pas d'etape supposee ; il attend
+    // l'entretien de lecture avec la direction.
     final String phraseAttente = p != null
         ? s.attenteEntretienPour(prenom: p)
         : (AppMetriques.of(context).estEnfant

@@ -1,12 +1,12 @@
-/// BACK-FRONT-KYC-DIR-1 : ce que l'ecran de revue dit des droits d'ouverture
-/// des pieces (`port_acces_pieces_kyc.dart`).
+/// Ce que l'ecran de revue dit des droits d'ouverture des pieces
+/// (`port_acces_pieces_kyc.dart`).
 ///
 /// - [BandeauExceptionKyc] : en tete de la revue, tant que l'exception super
-///   admin est active pour la personne connectee ;
+/// admin est active pour la personne connectee ;
 /// - [LigneAccesPiece] : a la place du bouton « Voir la piece » quand
-///   l'ouverture est refusee (une phrase par raison, jamais de bouton grise)
-///   ou en attente de verification ; avec une legende quand l'ouverture est
-///   permise par l'exception (elle sera tracee).
+/// l'ouverture est refusee (une phrase par raison, jamais de bouton grise) ou
+/// en attente de verification ; avec une legende quand l'ouverture est permise
+/// par l'exception (elle sera tracee).
 ///
 /// Aucune donnee KYC ici : ni nom de piece, ni lien, ni genre.
 library;
@@ -31,8 +31,7 @@ class BandeauExceptionKyc extends ConsumerWidget {
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      // PIECE-DANS-DOSSIER (16/11/2026) : fermable (« J'ai compris »), le
-      // choix reste sur l'appareil.
+      // Fermable (« J'ai compris »), le choix reste sur l'appareil.
       child: BandeauFermable(
         key: const ValueKey<String>('bandeau-exception-kyc'),
         clef: 'bandeau.exceptionKyc',

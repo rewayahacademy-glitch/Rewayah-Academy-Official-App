@@ -111,8 +111,8 @@ void main() {
           'SAL-01 eleve',
           <String>['390x844', '768x1024', '1080x810'],
         ),
-        // SAL-02 : l'enseignant sous 840 points (la tablette en paysage a la
-        // composition de l'ordinateur).
+        // L'enseignant sous 840 points (la tablette en paysage a la composition
+        // de l'ordinateur).
         ('teacher', 'SAL-02 enseignant', <String>['390x844', '768x1024']),
       ]) {
     for (final (String n, Size taille, EdgeInsets zone) in _tailles) {
@@ -390,8 +390,8 @@ void main() {
                 as BoxDecoration;
         if (tuile.ton == TonTuileSalle.quitter) {
           expect(d.color, isNotNull, reason: 'Quitter garde son rouge');
-          // SAL-12 : le rayon de la barre moins sa marge.
-          // La barre du telephone : marge de 4 entre ses cases.
+          // Le rayon de la barre moins sa marge. La barre du telephone : marge
+          // de 4 entre ses cases.
           const double marge = AppSpacing.xs;
           expect(
             d.borderRadius,
@@ -406,7 +406,7 @@ void main() {
       // Micro et camera ouverts : le signe vivant existant, sur chacun.
       expect(find.byKey(TemoinBoutonMicro.clePastille), findsOneWidget);
       expect(find.byKey(TemoinBoutonMicro.clePastilleCamera), findsOneWidget);
-      // SAL-12 : la marge de la barre, la meme des quatre cotes.
+      // La marge de la barre, la meme des quatre cotes.
       final Rect barre = tester.getRect(_barre);
       final Rect rangee = tester.getRect(
         find.descendant(of: _barre, matching: find.byType(Row)).first,
@@ -477,7 +477,7 @@ void main() {
       isTrue,
       reason: 'la loupe $loupe sur la ligne de tete $tete',
     );
-    // SAL-14 : ouvrir l'etagere ne change rien chez les eleves.
+    // Ouvrir l'etagere ne change rien chez les eleves.
     expect(moteur.contenusPresentesDemandes.length, avant);
   });
 

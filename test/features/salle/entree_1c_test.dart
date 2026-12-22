@@ -1,7 +1,7 @@
-// SALLE-1C (reprise du 10/12/2026, `fonctions.json` E01 a E05) : entrer dans la
-// salle en un toucher. Chaque critere est joue dans la VRAIE salle (`SallePage`)
-// avec l'enseignant, l'adulte et l'enfant, aux six tailles de la recette
-// (390 x 844, 844 x 390, 768 x 1024, 1024 x 768, 1280 x 800, 1440 x 900).
+// Entrer dans la salle en un toucher. Chaque critere est joue dans la VRAIE
+// salle (`SallePage`) avec l'enseignant, l'adulte et l'enfant, aux six tailles
+// de la recette (390 x 844, 844 x 390, 768 x 1024, 1024 x 768, 1280 x 800, 1440
+// x 900).
 //
 // Les tests ECHOUENT sur la salle d'avant : l'entree y passait par l'arche
 // claire, puis par un ecran « Verification de votre micro », sans image ni
@@ -433,8 +433,8 @@ void main() {
         await tester.pump();
         await tester.tap(find.text(t.avantSalle.changerMicro));
         await tester.pumpAndSettle();
-        // SALLE-1E (8) : un haut-parleur et un ecouteur sont des sorties, pas
-        // des micros : « Changer de micro » ne les propose plus.
+        // Un haut-parleur et un ecouteur sont des sorties, pas des micros : «
+        // Changer de micro » ne les propose plus.
         expect(find.text('Haut-parleur'), findsNothing);
         expect(find.text('Écouteur'), findsNothing);
         expect(find.text('Casque'), findsOneWidget);

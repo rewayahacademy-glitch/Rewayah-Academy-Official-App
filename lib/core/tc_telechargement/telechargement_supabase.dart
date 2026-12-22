@@ -1,5 +1,5 @@
-// L'adaptateur Supabase de l'ouverture d'un document (BIBLIOTHEQUE-UNE, fil
-// mort branche) : `PortTelechargement` et `LecteurArtefact`.
+// L'adaptateur Supabase de l'ouverture d'un document : `PortTelechargement` et
+// `LecteurArtefact`.
 //
 // La chaine, entierement au serveur : document publie -> droit verifie
 // (`autoriser_lecture_version`, avec le jeton de l'appelant) -> URL signee de

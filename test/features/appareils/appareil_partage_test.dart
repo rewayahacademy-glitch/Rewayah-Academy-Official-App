@@ -1,10 +1,10 @@
-// Appareil partage et listes d'appareils (lot D, sous-paquet 3), sur le VRAI
-// routeur et par des gestes :
+// Appareil partage et listes d'appareils, sur le VRAI routeur et par des gestes
+// :
 // - cote tuteur : onglet Foyer -> profil -> Retirer (confirme) -> retours ;
 // - cote eleve : connexion -> feuille -> choix du profil -> code personnel,
-//   deuxieme eleve sur le meme appareil, erreurs du pave visibles (code faux,
-//   codes differents, appareil retire, hors ligne, echec), code oublie,
-//   changer de profil, repli en pile a 200 %, panneau centre sur bureau.
+// deuxieme eleve sur le meme appareil, erreurs du pave visibles (code faux,
+// codes differents, appareil retire, hors ligne, echec), code oublie, changer
+// de profil, repli en pile a 200 %, panneau centre sur bureau.
 
 import 'dart:async';
 
@@ -125,7 +125,7 @@ Future<void> _taper(WidgetTester tester, Finder cible) async {
 
 /// Connexion -> « l'appareil d'un eleve » : l'appareil connait des profils, le
 /// choix s'affiche tout de suite, sans la feuille qui explique ou trouver un
-/// code (LOT APPAREILS, 22/12/2026).
+/// code.
 Future<void> _versChoix(WidgetTester tester) async {
   await _taper(tester, find.text(t.connexion.appareilEleve));
   expect(find.text(t.connexion.feuilleAppareil.saisir), findsNothing);
@@ -184,10 +184,9 @@ void main() {
         routeur.go(Routes.tuteurAccueil);
         await stabiliser(tester);
 
-        // 1. Onglet Foyer de la barre basse : le Foyer.
-        // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre ; on y va par
-        // l'adresse (la ligne des profils du Compte est prouvee dans
-        // `test/router/navigation_test.dart`).
+        // 1. Onglet Foyer de la barre basse : le Foyer. Le Foyer n'est plus
+        // dans la barre ; on y va par l'adresse (la ligne des profils du Compte
+        // est prouvee dans `test/router/navigation_test.dart`).
         GoRouter.of(tester.element(find.byType(NavShell).first))
             .go(Routes.tuteurFoyer);
         await stabiliser(tester);
@@ -306,9 +305,8 @@ void main() {
 
         await _composer(tester, '4321');
         expect(find.text(t.eleveConnexion.pin.confirmer), findsOneWidget);
-        // UX-027 : la phrase reste et la grille ne change pas de place
-        // entre « Choisis ton code personnel » et « Entre-le encore une
-        // fois ».
+        // La phrase reste et la grille ne change pas de place entre « Choisis
+        // ton code personnel » et « Entre-le encore une fois ».
         expect(find.text(t.eleveConnexion.pin.creerPhrase), findsOneWidget);
         expect(tester.getTopLeft(find.byType(PinPad)).dy, hautCreation);
         await _composer(tester, '4321');
@@ -455,7 +453,7 @@ void main() {
         await stabiliser(tester);
         expect(_message(t.eleveConnexion.pin.echec), findsOneWidget);
         expect(find.byType(PinPad), findsOneWidget);
-        // L9 : « Changer de profil », en haut du code, a la place du disque.
+        // « Changer de profil », en haut du code, a la place du disque.
         expect(find.byKey(EleveConnexionPage.changerProfilKey), findsOneWidget);
         await _taper(tester, find.byKey(EleveConnexionPage.changerProfilKey));
         expect(find.text(t.eleveConnexion.choisirProfil), findsOneWidget);
@@ -561,8 +559,8 @@ void main() {
       await _taper(tester, find.text(t.eleveConnexion.pin.changerProfil));
       expect(find.text(t.eleveConnexion.choisirProfil), findsOneWidget);
 
-      // L9 : « Changer de profil » du pave au choix, « Je suis le tuteur » du
-      // choix a la connexion (ils remplacent le disque retour).
+      // « Changer de profil » du pave au choix, « Je suis le tuteur » du choix
+      // a la connexion (ils remplacent le disque retour).
       await _taper(tester, find.byKey(EleveConnexionPage.carteKey('e1')));
       await _taper(tester, find.byKey(EleveConnexionPage.changerProfilKey));
       expect(find.text(t.eleveConnexion.choisirProfil), findsOneWidget);
@@ -591,8 +589,8 @@ void main() {
     ) async {
       await _monterAppareil(tester, taille: const Size(1440, 900));
       await _versChoix(tester);
-      // L9 : plus de carte-panneau autour des profils ; une colonne centree
-      // de 800 au plus, le titre centre dessus.
+      // Plus de carte-panneau autour des profils ; une colonne centree de 800
+      // au plus, le titre centre dessus.
       final Rect colonne = tester.getRect(
         find.byKey(EleveConnexionPage.colonneKey),
       );

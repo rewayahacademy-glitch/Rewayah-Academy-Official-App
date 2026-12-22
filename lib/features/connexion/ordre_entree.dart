@@ -1,9 +1,8 @@
-// ENTREE-ORDRE (PLAN-LOTS rang 22 0, constat du directeur du 05/11/2026) :
-// pour un nouveau profil, le questionnaire passe avant l'adresse e-mail et la
+// Pour un nouveau profil, le questionnaire passe avant l'adresse e-mail et la
 // connexion.
 //
-// Le site public envoie « S'inscrire », « Commencer mon inscription » et
-// « Se connecter » au meme `/connexion` nu (`site-public/build_site.py`,
+// Le site public envoie « S'inscrire », « Commencer mon inscription » et « Se
+// connecter » au meme `/connexion` nu (`site-public/build_site.py`,
 // `APP_LINKS`) : l'application decide seule. Un visiteur dont l'appareil n'a
 // jamais connu de compte arrive sur le questionnaire ; quelqu'un qui revient
 // garde la connexion :

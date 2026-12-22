@@ -42,8 +42,8 @@ enum StatutAssignation {
 
 /// Le travail a preparer, cree depuis une selection.
 ///
-/// **Contrat produit par Agent D** (`TEACHING_CORE_CONTRACTS.md` section 11),
-/// consomme par A (slot « Avant le prochain cours »), E et H.
+/// **Contrat produit par Agent D**, consomme par A (slot « Avant le prochain
+/// cours »), E et H.
 ///
 /// Il naît d'un geste, pas d'un formulaire : l'outil « Revision » du Teaching
 /// Dock le compose a partir de la selection courante, de l'intention courante

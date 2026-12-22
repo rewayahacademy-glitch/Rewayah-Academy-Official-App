@@ -155,9 +155,8 @@ void main() {
     });
   });
 
-  // Captures R3 (CAPTURE_DIR=docs/current/captures/E2E/MISE-A-JOUR-SILENCIEUSE)
-  // : la ligne dans le Compte, « A jour » puis « nouvelle version prete »,
-  // fr et ar, 390 et 1440.
+  // Captures R3 : la ligne dans le Compte, « A jour » puis « nouvelle version
+  // prete », fr et ar, 390 et 1440.
   group('captures MISE-A-JOUR-SILENCIEUSE compte', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

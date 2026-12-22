@@ -43,9 +43,9 @@ class LigneMoyenPaiement extends StatelessWidget {
     if (!estMontre(rail)) return const SizedBox.shrink();
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    // Hors ligne, le choix est impossible (revue FI-3-R m3) : le lecteur
-    // d'ecran l'annonce desactive, et l'icone et le nom passent en encre
-    // attenuee. Jamais la couleur seule : la semantique le dit aussi.
+    // Hors ligne, le choix est impossible : le lecteur d'ecran l'annonce
+    // desactive, et l'icone et le nom passent en encre attenuee. Jamais la
+    // couleur seule : la semantique le dit aussi.
     final bool actif = onPress != null;
     return Semantics(
       enabled: actif,
@@ -74,7 +74,7 @@ class LigneMoyenPaiement extends StatelessWidget {
                     style: (actif ? palette.inkStrong : palette.inkMuted)
                         .applyTo(textes.titleSmall ?? const TextStyle()),
                   ),
-                  // R8-03 : « confirmation. » entier a 320 px et 200 %.
+                  // « confirmation. » entier a 320 px et 200 %.
                   TexteSansCoupure(
                     t.argent.moyen.webStripeDetail,
                     style: palette.inkMuted.applyTo(

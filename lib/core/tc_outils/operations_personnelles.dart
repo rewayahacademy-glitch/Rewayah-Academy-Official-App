@@ -307,8 +307,8 @@ class ControleurHistorique extends Notifier<HistoriquePersonnel> {
     );
   }
 
-  /// TB-9 : les notes de la surface que [sur] reconnait ont ete effacees ;
-  /// ses operations s'en vont (« Annuler » ne rajoute jamais un trait que
+  /// Les notes de la surface que [sur] reconnait ont ete effacees ; ses
+  /// operations s'en vont (« Annuler » ne rajoute jamais un trait que
   /// l'effacement a retire).
   void oublierSurface(bool Function(ContentPosition surface) sur) =>
       state = state.copier(

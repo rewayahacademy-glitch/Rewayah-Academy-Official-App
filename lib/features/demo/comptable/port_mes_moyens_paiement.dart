@@ -41,7 +41,7 @@ class MoyenPaiementPersonnel {
   /// Vrai pour la methode preferee.
   final bool preferee;
 
-  /// Faux quand l'ancienne methode est conservee inactive (§19).
+  /// Faux quand l'ancienne methode est conservee inactive.
   final bool active;
 }
 
@@ -57,13 +57,13 @@ class EtatMesMoyensPaiement {
     this.corridorsProposes = const <String>[],
   });
 
-  /// L'etat global (§38).
+  /// L'etat global.
   final EtatProfilPaiement etat;
 
   /// Les methodes.
   final List<MoyenPaiementPersonnel> moyens;
 
-  /// Vrai pendant la verification d'une nouvelle methode (§19).
+  /// Vrai pendant la verification d'une nouvelle methode.
   final bool payoutSuspenduTemporairement;
 
   /// Vrai si la source accepte un ajout maintenant.
@@ -106,10 +106,9 @@ class BrouillonMoyenPaiement {
   final bool preferee;
 }
 
-/// Ce que rend le parcours de saisie securisee (CPT-BEN-2) : un **jeton
-/// opaque** et ce que la personne a choisi chez le prestataire (pays,
-/// devise, operateur). Jamais un numero, un IBAN ou un nom de titulaire :
-/// l'app ne les voit pas.
+/// Ce que rend le parcours de saisie securisee : un **jeton opaque** et ce que
+/// la personne a choisi chez le prestataire (pays, devise, operateur). Jamais
+/// un numero, un IBAN ou un nom de titulaire : l'app ne les voit pas.
 @immutable
 class SaisieSecurisee {
   /// Cree le retour.
@@ -133,7 +132,7 @@ class SaisieSecurisee {
   final String? operateur;
 }
 
-/// Mes moyens de paiement (CPT-BR-16).
+/// Mes moyens de paiement.
 abstract interface class PortMesMoyensPaiement {
   /// L'etat courant.
   Future<EtatMesMoyensPaiement> etat();
@@ -144,7 +143,7 @@ abstract interface class PortMesMoyensPaiement {
   /// jeton (ligne pour CPT-BR-16).
   Future<SaisieSecurisee> ouvrirSaisieSecurisee(String type);
 
-  /// Ajoute une methode (verification a suivre, §19).
+  /// Ajoute une methode.
   Future<EtatMesMoyensPaiement> ajouter(BrouillonMoyenPaiement brouillon);
 
   /// Remplace une methode par une nouvelle.
@@ -159,11 +158,11 @@ abstract interface class PortMesMoyensPaiement {
   /// Choisit la methode preferee.
   Future<EtatMesMoyensPaiement> choisirPreferee(String moyenId);
 
-  /// Le journal de mes changements (CPT-BR-17).
+  /// Le journal de mes changements.
   Future<List<EntreeJournal>> journal();
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-16).
+/// **Aucune source serveur a ce jour**.
 class MesMoyensPaiementIndisponibles implements PortMesMoyensPaiement {
   /// Cree l'implementation.
   const MesMoyensPaiementIndisponibles();

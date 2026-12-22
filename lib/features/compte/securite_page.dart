@@ -42,17 +42,17 @@ class SecuriteComptePage extends ConsumerStatefulWidget {
   /// Cree la page.
   const SecuriteComptePage({super.key, this.onRetour});
 
-  /// Le retour de l'en-tete ; par defaut, le Compte du tuteur. « Mon
-  /// espace » de l'eleve adulte (EA-4) y passe son propre retour.
+  /// Le retour de l'en-tete ; par defaut, le Compte du tuteur. « Mon espace »
+  /// de l'eleve adulte y passe son propre retour.
   final VoidCallback? onRetour;
 
-  /// H12 : « Deconnecter mes autres appareils ».
+  /// « Deconnecter mes autres appareils ».
   static const Key fermerAutresKey = Key('securite.fermerAutres');
 
   /// « Utiliser un autre appareil », pour l'adulte qui suit les cours.
   static const Key autreAppareilKey = Key('securite.autreAppareil');
 
-  /// H12 : la phrase du resultat (fait ou echec).
+  /// La phrase du resultat (fait ou echec).
   static const Key resultatKey = Key('securite.resultat');
 
   @override
@@ -165,8 +165,8 @@ class _SecuriteComptePageState extends ConsumerState<SecuriteComptePage> {
                 ),
               ),
             ],
-            // H12 : hors ligne, le geste n'est pas propose (le bandeau de la
-            // page le dit) ; sans adaptateur, non plus.
+            // Hors ligne, le geste n'est pas propose (le bandeau de la page le
+            // dit) ; sans adaptateur, non plus.
             if (securiteBranchee && !horsLigne) ...<Widget>[
               Ecart.vLg,
               ActionPrincipale(

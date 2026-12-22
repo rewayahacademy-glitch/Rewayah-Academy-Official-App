@@ -27,10 +27,10 @@ import '../../core/widgets/status_pill.dart';
 import '../compte/carte_rubriques.dart';
 import 'filtres_historique.dart';
 
-// Composants de l'Historique du tuteur (lot E, chantier Tuteur V1), composes
-// d'apres la maquette V8 D2 (`tuteur observation desktop light.png`,
-// panneau 2) : titre, selecteur de profils, segment Seances / Observations,
-// trois filtres, puis UNE carte dont les lignes sont separees par un filet.
+// Composants de l'Historique du tuteur, composes d'apres la maquette V8 D2
+// (`tuteur observation desktop light.png`, panneau 2) : titre, selecteur de
+// profils, segment Seances / Observations, trois filtres, puis UNE carte dont
+// les lignes sont separees par un filet.
 
 /// Les deux vues de l'Historique, chacune sur sa route.
 enum SegmentHistorique {
@@ -61,11 +61,11 @@ class ColonneHistorique extends StatelessWidget {
   );
 }
 
-/// La tete commune aux deux segments : selecteur de profils (contrat K1,
-/// meme selection que l'Accueil) puis segment Seances / Observations.
+/// La tete commune aux deux segments : selecteur de profils (contrat K1, meme
+/// selection que l'Accueil) puis segment Seances / Observations.
 ///
 /// L'item « Ajouter » du selecteur n'est **pas** rendu : ajouter un profil
-/// eleve a sa place unique dans le Foyer (carte des fonctions du lot E).
+/// eleve a sa place unique dans le Foyer.
 class EnteteHistorique extends ConsumerWidget {
   /// Cree la tete.
   const EnteteHistorique({
@@ -107,7 +107,7 @@ class EnteteHistorique extends ConsumerWidget {
                 ProfilSelectionnable(
                   id: p.eleveId,
                   prenom: p.prenom,
-                  // PHOTOS-B : la photo de l'enfant, la meme partout.
+                  // La photo de l'enfant, la meme partout.
                   urlPhoto: ref.watch(photoPersonneProvider(p.eleveId)).value,
                   etat: compte == null
                       ? ''
@@ -304,14 +304,14 @@ class LigneHistorique extends StatelessWidget {
     this.raison,
   });
 
-  /// Vrai (L7, 11/12/2026) : la ligne est une ligne de table, en colonnes
-  /// alignees sur [EnteteTableHistorique] ; faux : la ligne de telephone.
+  /// Vrai : la ligne est une ligne de table, en colonnes alignees sur
+  /// [EnteteTableHistorique] ; faux : la ligne de telephone.
   final bool enTable;
 
-  /// H26 (18/12/2026) : pourquoi la seance annulee n'a pas eu lieu, deja en
-  /// mots (la phrase du detail, la meme partout), ou `null`. Posee sous la
-  /// pastille, coupee a [lignesRaison] lignes : la ligne entiere ouvre le
-  /// detail, ou elle se lit en entier (jamais un lien dans la ligne).
+  /// Pourquoi la seance annulee n'a pas eu lieu, deja en mots (la phrase du
+  /// detail, la meme partout), ou `null`. Posee sous la pastille, coupee a
+  /// [lignesRaison] lignes : la ligne entiere ouvre le detail, ou elle se lit
+  /// en entier (jamais un lien dans la ligne).
   final String? raison;
 
   /// Les lignes de [raison] au plus, dans la ligne : celles d'une portion de
@@ -323,8 +323,7 @@ class LigneHistorique extends StatelessWidget {
   /// La cle de la raison, dans la ligne.
   static const Key raisonKey = ValueKey<String>('historique-ligne-motif');
 
-  /// Vrai quand la seance est annulee : pastille « Annulee » et horaire barre
-  /// (ANNUL-VIS-1).
+  /// Vrai quand la seance est annulee : pastille « Annulee » et horaire barre.
   final bool annulee;
 
   /// La date, en gras.
@@ -398,7 +397,7 @@ class LigneHistorique extends StatelessWidget {
     final Widget pastilleSeule = annulee
         ? PastilleEtatSeance(etat: EtatPastilleSeance.annulee, libelle: statut)
         : StatusPill(libelle: statut, ton: ton);
-    // H26 : la raison d'une seance annulee, sous sa pastille, la ou elle est.
+    // La raison d'une seance annulee, sous sa pastille, la ou elle est.
     final String? motif = raison;
     final Widget pastille = motif == null
         ? pastilleSeule
@@ -540,10 +539,10 @@ class LigneHistorique extends StatelessWidget {
                           ),
                           if (pastilleADroite) ...<Widget>[
                             Ecart.hSm,
-                            // Point 3 (07/11/2026) : « Presence partielle ·
-                            // 23 min · non confirmee » est long ; la pastille
-                            // passe a la ligne dans sa colonne au lieu de
-                            // pousser la ligne hors de l'ecran.
+                            // Point 3 : « Presence partielle · 23 min · non
+                            // confirmee » est long ; la pastille passe a la
+                            // ligne dans sa colonne au lieu de pousser la ligne
+                            // hors de l'ecran.
                             ConstrainedBox(
                               constraints: BoxConstraints(
                                 maxWidth:
@@ -650,11 +649,11 @@ class EntreeHistorique {
 /// Les trois libelles de colonne d'une table d'Historique.
 typedef EntetesHistorique = ({String date, String classe, String statut});
 
-/// La liste d'Historique (L7, 11/12/2026) : des lignes sur telephone, une
-/// table (en-tete de colonnes, lignes alignees) des que la largeur le permet,
-/// jamais une colonne de telephone etiree. Le texte tres agrandi garde les
-/// lignes (les colonnes couperaient les mots). La page defile : la table
-/// n'est jamais un cadre a defilement propre.
+/// La liste d'Historique : des lignes sur telephone, une table (en-tete de
+/// colonnes, lignes alignees) des que la largeur le permet, jamais une colonne
+/// de telephone etiree. Le texte tres agrandi garde les lignes (les colonnes
+/// couperaient les mots). La page defile : la table n'est jamais un cadre a
+/// defilement propre.
 class ListeHistorique extends StatelessWidget {
   /// Cree la liste.
   const ListeHistorique({

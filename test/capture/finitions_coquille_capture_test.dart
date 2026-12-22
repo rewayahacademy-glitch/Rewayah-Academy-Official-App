@@ -1,8 +1,4 @@
-// FINITIONS-COQUILLE (12/12/2026) : preuves du lot. Tests de comportement
-// (FIN-03 a FIN-05) et captures reelles (vraies polices, donnees de demo)
-// de FIN-01 (avis hors ligne, cercle Compte hors ligne) et de FIN-05 (la
-// feuille de la Bibliotheque tiree vers le bas). Captures sautees sans
-// CAPTURE_DIR.
+// Captures sautees sans CAPTURE_DIR.
 
 import 'dart:async';
 

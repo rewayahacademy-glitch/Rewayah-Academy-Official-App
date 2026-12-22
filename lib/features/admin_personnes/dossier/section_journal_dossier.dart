@@ -1,8 +1,7 @@
-// V1-E-ELEVES-FAMILLES-B : le journal unique des gestes du dossier de l'eleve
-// (CONTRAT-V1 §1.7, §3.2 `journal_gestes`). Les 20 dernieres lignes viennent
-// avec `dossier_eleve` ; « Voir plus » lit la suite par curseur. Le journal ne
-// contient jamais de note medicale : il garde le nom du geste, la personne, la
-// date et l'issue, jamais le motif ni le texte d'un message.
+// Les 20 dernieres lignes viennent avec `dossier_eleve` ; « Voir plus » lit la
+// suite par curseur. Le journal ne contient jamais de note medicale : il garde
+// le nom du geste, la personne, la date et l'issue, jamais le motif ni le texte
+// d'un message.
 library;
 
 import 'package:flutter/material.dart';

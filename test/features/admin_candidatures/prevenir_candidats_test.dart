@@ -1,24 +1,23 @@
-// CAND-PREVENIR : le lien « Prevenir par e-mail » de la file des candidatures et
-// la feuille qui envoie le lien d'inscription aux personnes des formulaires
-// importes.
+// Le lien « Prevenir par e-mail » de la file des candidatures et la feuille qui
+// envoie le lien d'inscription aux personnes des formulaires importes.
 //
 // Ce que le test prouve :
 // - le lien n'existe que si le serveur ouvre le geste (`consignerPrevenu`) ET
-//   que le port est servi, jamais grise ;
+// que le port est servi, jamais grise ;
 // - les cinq etats (chargement, contenu, vide, erreur, hors ligne), plus
-//   l'inscription fermee, l'acces refuse et la capacite indisponible ;
+// l'inscription fermee, l'acces refuse et la capacite indisponible ;
 // - jamais plus d'un bouton plein ; inscription fermee et plus personne a
-//   prevenir : aucun bouton d'envoi ;
+// prevenir : aucun bouton d'envoi ;
 // - apres l'envoi : « {n} messages mis en file », et s'il reste du monde le
-//   bouton devient « Envoyer aux {n} suivantes » ; un envoi trop gros part par
-//   groupes de 2000 (CANDIDATS-FLUX : la file etale ensuite l'envoi) ;
+// bouton devient « Envoyer aux {n} suivantes » ; un envoi trop gros part par
+// groupes de 2000 ;
 // - une coupure du reseau pendant l'envoi est « non confirme », « Reessayer »
-//   rejoue sans rien promettre de recu ;
+// rejoue sans rien promettre de recu ;
 // - 320 px a texte x2 et 1440 px, en francais et en arabe (droite a gauche) ;
-// - CANDIDATS-FLUX (06/11/2026) : le rythme vrai de la file (au plus {n} par
-//   jour, ce qui attend, en combien de jours), les desinscrits a part, le
-//   reglage de la direction (invalide, enregistre, echec), et la phrase
-//   d'avant quand le serveur ne rend pas l'etat de la file.
+// Le rythme vrai de la file (au plus {n} par jour, ce qui attend, en combien de
+// jours), les desinscrits a part, le reglage de la direction (invalide,
+// enregistre, echec), et la phrase d'avant quand le serveur ne rend pas l'etat
+// de la file.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -296,7 +295,7 @@ void main() {
       await _envoyer(tester);
       expect(faux.limites, <int>[2000]);
       expect(_cle(FeuillePrevenir.cleResultat), findsOneWidget);
-      // CANDIDATS-FLUX : « mis en file », jamais « partent dans les minutes ».
+      // « mis en file », jamais « partent dans les minutes ».
       expect(find.text('5 messages mis en file'), findsOneWidget);
       expect(find.textContaining('prochaines minutes'), findsNothing);
       expect(_cle(FeuillePrevenir.cleEnvoyer), findsNothing);

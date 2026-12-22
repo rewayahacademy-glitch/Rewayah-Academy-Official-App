@@ -1,11 +1,9 @@
-// Captures avant / apres de H7 (fluidite, 17/12/2026) : le tableau de bord de
-// la direction a l'arret, au telephone (390, rapport 2,625 comme celui du
-// directeur) et a l'ordinateur (1440). Le meme fichier lance sur la base
+// Captures avant / apres de H7 : le tableau de bord de la direction a l'arret,
+// au telephone et a l'ordinateur (1440). Le meme fichier lance sur la base
 // (avant) puis sur la branche (apres) : les images se comparent pixel a pixel,
 // rien ne doit avoir bouge ni change d'aspect a l'arret.
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Voir LISEZ-MOI.md.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

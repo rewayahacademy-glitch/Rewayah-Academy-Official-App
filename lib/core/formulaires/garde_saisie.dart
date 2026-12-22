@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import '../i18n/strings.g.dart';
 import '../widgets/confirm_destructive.dart';
 
-/// LG-7 (22/12/2026) : un texte écrit dans une feuille ne se perd plus quand on
-/// la glisse, qu'on touche à côté, qu'on presse Échap ou qu'on revient en
-/// arrière : la feuille demande d'abord.
+/// Un texte écrit dans une feuille ne se perd plus quand on la glisse, qu'on
+/// touche à côté, qu'on presse Échap ou qu'on revient en arrière : la feuille
+/// demande d'abord.
 ///
 /// Posée une fois par `AppBottomSheet`. Elle suit le champ qui a le focus : ce
 /// que la personne écrit compte, un champ rempli par l'écran ne compte pas. Un

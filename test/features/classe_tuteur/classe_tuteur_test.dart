@@ -1,6 +1,6 @@
-// Classe du tuteur et ses sous-pages (lot C, sous-paquet 2) : parcours touches
-// depuis la barre de navigation, sur le VRAI routeur, puis etats de chaque
-// ecran et fonctions pures.
+// Classe du tuteur et ses sous-pages : parcours touches depuis la barre de
+// navigation, sur le VRAI routeur, puis etats de chaque ecran et fonctions
+// pures.
 //
 // Donnees : fixtures isolees de `test/fixtures/tuteur/` et doubles de
 // `support_classe.dart` (politique d'observation, catalogue, progression).
@@ -176,8 +176,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Meme calcul que l'Accueil et compte a rebours. C1-FENETRE
-      // (03/12/2026) : a T-10, seul l'essai est ouvert, jamais « Salle ouverte ».
+      // Meme calcul que l'Accueil et compte a rebours. A T-10, seul l'essai est
+      // ouvert, jamais « Salle ouverte ».
       expect(find.text(t.avantSalle.phaseCourt), findsOneWidget);
       expect(find.text(LibellesGroupe.salleOuverteCourt), findsNothing);
       expect(find.text(LibellesGroupe.dansMinutes(10)), findsOneWidget);
@@ -519,9 +519,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await _monter(tester, depart: Routes.classePour(_classe, eleveId: _a1));
-      // C1-FENETRE (arbitrage du pilote, 03/12/2026) : la seance des fixtures
-      // est dans l'avant-salle (plus de 5 min avant) ; le bouton dit ce qu'il
-      // fait, et ouvre la meme salle avec le meme billet.
+      // La seance des fixtures est dans l'avant-salle (plus de 5 min avant) ;
+      // le bouton dit ce qu'il fait, et ouvre la meme salle avec le meme
+      // billet.
       final Finder bouton = find.text(
         t.avantSalle.essayerAvec(prenom: 'Élève A1'),
       );
@@ -543,8 +543,6 @@ void main() {
       expect(AppMetriques.of(tester.element(salle)).mode, InterfaceMode.enfant);
     });
 
-    // C1-FENETRE, revue du pilote (04/12/2026, point 2) : sur la Classe, le
-    // bouton et le cercle Compte passent a T-5 pile, au meme instant.
     testWidgets('C1-FENETRE : a T-5 moins 1 s l essai et cercle eteint ; a '
         'T-5 pile « Rejoindre la salle avec » et cercle allume, ensemble', (
       WidgetTester tester,
@@ -609,7 +607,7 @@ void main() {
         seances: <SeanceFamille>[aVenir],
       );
       expect(
-        // C1-FENETRE : l'essai de la camera et du micro a T-20, la classe a T-5.
+        // L'essai de la camera et du micro a T-20, la classe a T-5.
         find.text(t.avantSalle.carteOuvre(heure: '17:40', classe: '17:55')),
         findsOneWidget,
         reason: 'l heure du foyer (18:00) moins 20 min, puis moins 5 min',
@@ -664,8 +662,8 @@ void main() {
         depart: Routes.classePour(_classe, eleveId: _a1),
         seances: <SeanceFamille>[seanceSalleOuverte(avecHorloge: false)],
       );
-      // Ouverture non verifiee (07/11/2026) : avant l'heure, quand le bouton
-      // parait ; a l'heure, quoi faire. L'horloge de l'appareil choisit.
+      // Ouverture non verifiee : avant l'heure, quand le bouton parait ; a
+      // l'heure, quoi faire. L'horloge de l'appareil choisit.
       expect(
         find.byWidgetPredicate(
           (Widget w) =>
@@ -758,7 +756,7 @@ void main() {
       expect(
         find.text(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
       expect(find.byType(CarteSeanceClasse), findsOneWidget);
       expect(find.byType(DisqueRetour), findsOneWidget);
     });
@@ -1003,7 +1001,7 @@ void main() {
       final ({String gauche, String? droite, TonEtat ton}) b1 = bandeauSeance(
         salle,
       );
-      // C1-FENETRE (03/12/2026) : a T-10, l'essai seulement, ton neutre.
+      // A T-10, l'essai seulement, ton neutre.
       expect(b1.gauche, t.avantSalle.phaseCourt);
       expect(b1.droite, LibellesGroupe.dansMinutes(10));
       expect(b1.ton, TonEtat.neutre);

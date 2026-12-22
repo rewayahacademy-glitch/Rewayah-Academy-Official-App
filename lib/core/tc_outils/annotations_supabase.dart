@@ -276,19 +276,6 @@ class AnnotationsSupabase implements PortAnnotations {
   }
 
   @override
-  Future<void> retirerMarqueur(String coucheId, String marqueurId) async {
-    if (_idsTemporaires.contains(coucheId)) {
-      await _memoire.retirerMarqueur(coucheId, marqueurId);
-      return;
-    }
-    await _client
-        .from('annotation_marqueur')
-        .delete()
-        .eq('layer_id', coucheId)
-        .eq('id', marqueurId);
-  }
-
-  @override
   Future<void> annulerDernier(String coucheId) async {
     if (_idsTemporaires.contains(coucheId)) {
       await _memoire.annulerDernier(coucheId);

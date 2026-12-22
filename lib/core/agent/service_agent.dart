@@ -202,7 +202,7 @@ class JetonEmis {
   final DateTime expireLe;
 }
 
-/// L'acces d'administration aux jetons d'observation (ADR-025).
+/// L'acces d'administration aux jetons d'observation.
 abstract interface class ServiceAgent {
   /// Les jetons, actifs d'abord.
   Future<List<JetonAgent>> lister();

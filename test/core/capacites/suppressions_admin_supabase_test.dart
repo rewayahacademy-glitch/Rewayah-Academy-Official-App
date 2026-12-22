@@ -1,6 +1,6 @@
-// CPT-SUPPR-EXPORT : l'adaptateur des demandes de suppression (direction).
-// Decodage strict, noms de fonctions et parametres, refus metier mappes,
-// erreurs serveur (fonction absente, refus, hors ligne).
+// L'adaptateur des demandes de suppression (direction). Decodage strict, noms
+// de fonctions et parametres, refus metier mappes, erreurs serveur (fonction
+// absente, refus, hors ligne).
 
 import 'dart:io';
 

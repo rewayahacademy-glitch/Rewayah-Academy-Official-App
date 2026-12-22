@@ -1,6 +1,6 @@
-// S04 (reprise du 10/12/2026, SOURCES-DE-VERITE §3) : UNE seule reponse a
-// « ou en est cet eleve dans la salle ? », lue par la scene, le panneau des
-// eleves et l'apres-seance. Les ecrans ne la recalculent jamais.
+// UNE seule reponse a « ou en est cet eleve dans la salle ? », lue par la
+// scene, le panneau des eleves et l'apres-seance. Les ecrans ne la recalculent
+// jamais.
 //
 // Pendant la seance, la presence LiveKit prime (elle est immediate) ; la vue
 // `presence_seance_v`, relue toutes les 20 s, ne dit que si la personne est
@@ -43,13 +43,14 @@ EtatEleveEnSalle etatEleveEnSalle(
   };
 }
 
-/// S04 : l'etat d'une presence APRES la seance (cahier, apres-seance). Il n'y
-/// a plus de direct a consulter : qui est entre au moins une fois n'est plus
-/// « pas encore la » (`planifiee`, `enAttente`, `enConnexion` avec une entree
+/// L'etat d'une presence APRES la seance (cahier, apres-seance). Il n'y a plus
+/// de direct a consulter : qui est entre au moins une fois n'est plus « pas
+/// encore la » (`planifiee`, `enAttente`, `enConnexion` avec une entree
 /// enregistree valent `presente`) ; qui n'est jamais entre garde son etat.
 /// `inconnu` reste `inconnu` (invariant J3 : ne pas savoir n'est ni une
-/// presence ni une absence, et la paie en depend). Tout autre etat est inchange. Meme regle que [etatEleveEnSalle] :
-/// une entree enregistree dit que la personne est venue.
+/// presence ni une absence, et la paie en depend). Tout autre etat est
+/// inchange. Meme regle que [etatEleveEnSalle] : une entree enregistree dit que
+/// la personne est venue.
 EtatPresence etatPresenceApresSeance(EtatPresence etat, {DateTime? entreLe}) {
   if (entreLe == null) return etat;
   return switch (etat) {

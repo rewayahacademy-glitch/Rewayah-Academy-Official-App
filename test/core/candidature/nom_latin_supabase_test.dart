@@ -1,14 +1,14 @@
-// CAND-NOM-LATIN : l'adaptateur Supabase du nom latin sur les RPC de
-// `20261024000000_cand_nom_latin.sql` (`lire_nom_latin`, `confirmer_nom_latin`).
-// Ce que le test prouve :
+// L'adaptateur Supabase du nom latin sur les RPC de
+// `20261024000000_cand_nom_latin.sql` (`lire_nom_latin`,
+// `confirmer_nom_latin`). Ce que le test prouve :
 // - la forme envoyee : le seul texte confirme, sous `p_nom_latin`, aucune autre
-//   cle ; la lecture n'envoie rien ;
+// cle ; la lecture n'envoie rien ;
 // - la lecture rend l'etat tel que le serveur le dit (a confirmer, deja latin,
-//   confirme), sans rien deduire ni translitterer cote adaptateur ;
+// confirme), sans rien deduire ni translitterer cote adaptateur ;
 // - le refus rendu `nom_non_latin` devient `NomNonLatin` ;
 // - 42501 devient `PermissionInsuffisante`, une fonction absente du serveur
-//   (lot non verse) devient `CapaciteIndisponible`, une panne reseau devient
-//   `HorsLigneCandidature` (issue non confirmee) ;
+// (lot non verse) devient `CapaciteIndisponible`, une panne reseau devient
+// `HorsLigneCandidature` (issue non confirmee) ;
 // - une reponse mal formee n'est jamais un succes (`FormatException`).
 
 import 'dart:convert';

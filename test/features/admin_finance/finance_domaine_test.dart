@@ -199,9 +199,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // PORTS-DIRECTION (pilote, 11/11/2026) : sans serveur, la Vue globale
-  // n'est pas montree ; la racine de la Finance tombe sur Politiques
-  // commerciales, jamais sur « Pas encore disponible » sans chiffre.
+  // Sans serveur, la Vue globale n'est pas montree ; la racine de la Finance
+  // tombe sur Politiques commerciales, jamais sur « Pas encore disponible »
+  // sans chiffre.
   testWidgets('production (port neutre) : la racine de la Finance tombe sur '
       'Politiques commerciales, sans Vue globale ni chiffre', (
     WidgetTester tester,

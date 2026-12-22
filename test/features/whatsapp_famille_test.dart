@@ -1,10 +1,10 @@
-// WHATSAPP-FAMILLE (directeur, 23/11/2026) : le numero WhatsApp de la famille.
+// Le numero WhatsApp de la famille.
 //
-// Ce que le test prouve : la direction lit le numero (demande, fiche) avec
-// « Ouvrir WhatsApp » vers `https://wa.me/<numero sans +>`, et ses quatre
-// etats (lecture, numero, aucun numero, echec) ; la ligne de l'accueil de la
-// famille n'existe que pour un compte qui peut donner un numero et n'en a pas,
-// et l'enregistre au format international ; le pays se propose d'apres l'appareil
+// Ce que le test prouve : la direction lit le numero (demande, fiche) avec «
+// Ouvrir WhatsApp » vers `https://wa.me/<numero sans +>`, et ses quatre etats
+// (lecture, numero, aucun numero, echec) ; la ligne de l'accueil de la famille
+// n'existe que pour un compte qui peut donner un numero et n'en a pas, et
+// l'enregistre au format international ; le pays se propose d'apres l'appareil
 // ou le fuseau, jamais au hasard. 320 et 1440 px, texte x2.
 
 import 'package:flutter/material.dart';
@@ -106,7 +106,7 @@ void main() {
       }
     });
 
-    // OUVRIR-WHATSAPP (14/12/2026) : le choix de l'ouvreur selon le systeme.
+    // Le choix de l'ouvreur selon le systeme.
     for (final (SystemeAppareil systeme, String attendu, bool fenetre)
         in <(SystemeAppareil, String, bool)>[
           (

@@ -1,8 +1,8 @@
-// L'inscription d'un associe invite (suite de BE-2a-2) : la personne a recu un
-// code de la direction, se connecte avec l'adresse invitee, verifie le code puis
-// cree son compte (`verifier_invitation_associe`, `inscrire_associe_invite`).
-// Le serveur decide de tout : le code est lie a l'adresse de la session, a usage
-// unique, et le profil cree n'a aucun droit. Le port ne fait que transmettre.
+// L'inscription d'un associe invite : la personne a recu un code de la
+// direction, se connecte avec l'adresse invitee, verifie le code puis cree son
+// compte (`verifier_invitation_associe`, `inscrire_associe_invite`). Le serveur
+// decide de tout : le code est lie a l'adresse de la session, a usage unique,
+// et le profil cree n'a aucun droit. Le port ne fait que transmettre.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

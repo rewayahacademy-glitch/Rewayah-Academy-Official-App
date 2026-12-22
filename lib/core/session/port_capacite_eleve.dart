@@ -1,11 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Ce que le serveur sait de la capacite « eleve autonome » d'un compte
-/// (contrat C-24, feuille de liaison ; EA-ROLE-BR cote serveur).
+/// Ce que le serveur sait de la capacite « eleve autonome » d'un compte.
 ///
-/// L'eleve adulte n'est ni un role ni un age suppose : c'est un profil
-/// autonome appartenant a l'identite connectee, servi par le serveur.
-/// **Un widget lit cette capacite, jamais `AppRole.student`.**
+/// L'eleve adulte n'est ni un role ni un age suppose : c'est un profil autonome
+/// appartenant a l'identite connectee, servi par le serveur. **Un widget lit
+/// cette capacite, jamais `AppRole.student`.**
 sealed class CapaciteEleve {
   const CapaciteEleve();
 }

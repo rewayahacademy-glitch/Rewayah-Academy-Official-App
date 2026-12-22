@@ -155,8 +155,7 @@ abstract interface class PortOffresAdmin {
   /// Cree une offre en brouillon et rend son identifiant.
   ///
   /// [jours] : jours ISO (1 lundi ... 7 dimanche), comme le serveur.
-  /// [heureLocale] : heure de 0 a 23. [minuteLocale] : 0, 15, 30 ou 45
-  /// (HORAIRES-MINUTES, directeur, 01/12/2026 : « choisir 21h 30 »).
+  /// [heureLocale] : heure de 0 a 23. [minuteLocale] : 0, 15, 30 ou 45.
   /// [dureeMinutes] nul : le serveur applique la duree de l'academie pour ce
   /// public.
   Future<String> creer({
@@ -179,7 +178,7 @@ abstract interface class PortOffresAdmin {
 /// Le port. L'application reelle le remplace par l'adaptateur Supabase
 /// (`lib/main.dart`). Par defaut : le double de demonstration hors production
 /// seulement ; en production, « indisponible ». La constante retire la
-/// demonstration du paquet de production (NETTOYAGE-1, 11/11/2026).
+/// demonstration du paquet de production.
 final Provider<PortOffresAdmin> portOffresAdminProvider =
     Provider<PortOffresAdmin>(
       (Ref ref) => Env.demoCompilee
@@ -222,13 +221,6 @@ class OffresAdminIndisponible implements PortOffresAdmin {
   Future<void> retirer(String offreId, {required String motif}) =>
       Future<void>.error(_absente);
 }
-
-/// Les offres, relues par `ref.invalidate` apres chaque changement confirme.
-final FutureProvider<List<OffreAdmin>> offresAdminProvider =
-    FutureProvider<List<OffreAdmin>>(
-      (Ref ref) => ref.watch(portOffresAdminProvider).lister(),
-      retry: (int _, Object _) => null,
-    );
 
 /// Les langues et les regles du formulaire de creation.
 final FutureProvider<ReglesCreationOffre> reglesCreationOffreProvider =

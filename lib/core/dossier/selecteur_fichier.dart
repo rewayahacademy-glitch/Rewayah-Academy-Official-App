@@ -25,11 +25,11 @@ abstract interface class SelecteurFichier {
 
 /// Le selecteur reel, par la boite de dialogue du systeme.
 ///
-/// COMPLEMENT-ET-FORMATS (directeur, 14/11/2026) : la piece choisie passe par
-/// la regle unique des formats (`preparerFichier`, `SorteFichier.piece`) :
-/// une photo HEIC est convertie en JPEG sur l'appareil, tout autre format que
-/// JPEG ou PNG est refuse tout de suite ([FichierRefuse]), avant tout envoi.
-/// Le PDF n'est plus propose : la direction ne sait pas l'afficher.
+/// La piece choisie passe par la regle unique des formats (`preparerFichier`,
+/// `SorteFichier.piece`) : une photo HEIC est convertie en JPEG sur l'appareil,
+/// tout autre format que JPEG ou PNG est refuse tout de suite
+/// ([FichierRefuse]), avant tout envoi. Le PDF n'est plus propose : la
+/// direction ne sait pas l'afficher.
 class SelecteurFichierNatif implements SelecteurFichier {
   /// Cree le selecteur.
   const SelecteurFichierNatif({

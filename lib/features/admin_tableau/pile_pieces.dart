@@ -330,10 +330,7 @@ class _CartePiece extends StatelessWidget {
     return ToucherVivant(
       onPress: geste,
       libelleSemantique: t.admin.tableau.vivant.ouvrirDossierDe(
-        deNom: deDevant(
-          ligne.nomComplet,
-          cle: 'admin.tableau.vivant.ouvrirDossierDe',
-        ),
+        deNom: deDevant(ligne.nomComplet),
       ),
       arrondiFocus: const BorderRadius.all(Radius.circular(rayon)),
       enfoncement: 0.97,

@@ -1,17 +1,15 @@
-// Captures de preuve AD-11 (accessibilite) sur la VRAIE coque admin et le
-// vrai routeur, en demonstration (`?demo=admin`). Modele :
-// `ad10_parcours_capture_test.dart`. Deux configurations : 320x640 (reflow a
-// 400 %) et 390x844 avec le texte a 200 %, en clair et en sombre. Etats :
-// coque, file, revue, visionneuse, refus (02D), validation (02E), politique.
+// Modele : `ad10_parcours_capture_test.dart`. Deux configurations : 320x640
+// (reflow a 400 %) et 390x844 avec le texte a 200 %, en clair et en sombre.
+// Etats : coque, file, revue, visionneuse, refus (02D), validation (02E),
+// politique.
 //
 // Une capture de preuve montre aussi un defaut : les erreurs de rendu
-// (debordements) sont relevees dans le journal (`DEFAUT ...`) au lieu de
-// faire echouer le test ; un parcours bloque s'arrete et le dit (`ARRET ...`)
-// sans empecher les autres cas. La politique est ouverte par sa route : son onglet deborde de la
-// vue a 320 (reste AD-11 en attente de decision, voir admin_ad11_test.dart).
+// (debordements) sont relevees dans le journal (`DEFAUT ...`) au lieu de faire
+// echouer le test ; un parcours bloque s'arrete et le dit (`ARRET ...`) sans
+// empecher les autres cas. La politique est ouverte par sa route : son onglet
+// deborde de la vue a 320.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Nommage :
-// ad11_<etat>_<config>_<mode>.png.
+// Saute sans CAPTURE_DIR. Nommage : ad11_<etat>_<config>_<mode>.png.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

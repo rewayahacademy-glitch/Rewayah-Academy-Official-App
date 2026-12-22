@@ -1,12 +1,12 @@
-// Le socle partage des adaptateurs Supabase des Communications (COM-BACK-1) :
-// l'appel RPC, les libelles injectes, la cle d'idempotence et la lecture
-// prudente des reponses du serveur.
+// Le socle partage des adaptateurs Supabase des Communications : l'appel RPC,
+// les libelles injectes, la cle d'idempotence et la lecture prudente des
+// reponses du serveur.
 //
 // Le serveur rend des DONNEES (prenom, titre, libelle de Classe, code de
 // public), jamais un texte redige : la redaction est faite ici, par des
-// libelles injectes ([LibellesCommunication]), pour que le francais et
-// l'arabe restent dans slang. Aucun role n'est lu : les droits sont recalcules
-// par le serveur a chaque appel (migrations 20261016090000 et 20261016090100).
+// libelles injectes ([LibellesCommunication]), pour que le francais et l'arabe
+// restent dans slang. Aucun role n'est lu : les droits sont recalcules par le
+// serveur a chaque appel (migrations 20261016090000 et 20261016090100).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -105,16 +105,15 @@ DateTime? instantOptionnel(Map<String, dynamic> m, String cle) {
 
 /// Une personne ou une partie rendue par le serveur, nommee par [libelles].
 ///
-/// Natures : `equipe` (« #Ra_staff », jamais une personne nommee), `foyer`
-/// (une famille ; sa fonction dit les enfants concernes), `profil` (un
-/// enseignant nomme par son titre et son prenom, sinon par son prenom).
+/// Natures : `equipe` (« #Ra_staff », jamais une personne nommee), `foyer` (une
+/// famille ; sa fonction dit les enfants concernes), `profil` (un enseignant
+/// nomme par son titre et son prenom, sinon par son prenom).
 ///
-/// [candidat] (MESSAGES-CANDIDAT, garde-cap 07/11/2026) : dans un fil de
-/// candidature, la personne a le role `teacher` cote serveur mais n'est pas
-/// encore enseignante : elle se nomme par son prenom et son nom de famille
-/// (la direction a des centaines de candidats : plusieurs « Salma » ne se
-/// distingueraient pas), sans titre de salle (« Sayyid », « Sayyida ») ni
-/// fonction.
+/// [candidat] : dans un fil de candidature, la personne a le role `teacher`
+/// cote serveur mais n'est pas encore enseignante : elle se nomme par son
+/// prenom et son nom de famille (la direction a des centaines de candidats :
+/// plusieurs « Salma » ne se distingueraient pas), sans titre de salle («
+/// Sayyid », « Sayyida ») ni fonction.
 Participant participantJson(
   Map<String, dynamic> m,
   LibellesCommunication libelles, {
@@ -129,10 +128,10 @@ Participant participantJson(
         nomAffiche: libelles.administration(),
         estSoi: soi,
         equipe: true,
-        // PX-BULLE-3 (directeur, 17/11/2026) : un message ecrit par Praxis
-        // dans le fil de l'academie reste « equipe » (en-tete #Ra_staff), mais
-        // le serveur dit son auteur reel (`compte_officiel`, 20261129530000) :
-        // la bulle porte alors l'image et le nom « #Ra_Praxis ».
+        // Un message ecrit par Praxis dans le fil de l'academie reste « equipe
+        // » (en-tete #Ra_staff), mais le serveur dit son auteur reel
+        // (`compte_officiel`, 20261129530000) : la bulle porte alors l'image et
+        // le nom « #Ra_Praxis ».
         officiel: texteOptionnel(m, 'compte_officiel') != null,
         compteOfficiel: texteOptionnel(m, 'compte_officiel'),
       );

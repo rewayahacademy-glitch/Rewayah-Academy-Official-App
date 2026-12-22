@@ -42,7 +42,7 @@ abstract final class ProfilsBeneficiairesDemo {
   /// Le beneficiaire a la methode incomplete (infos manquantes).
   static const String incomplet = 'ens-07';
 
-  /// Le beneficiaire dont la methode vient d'etre modifiee (§21.4).
+  /// Le beneficiaire dont la methode vient d'etre modifiee.
   static const String modifieRecemment = 'ens-01';
 
   /// Le beneficiaire dont la nouvelle methode est en verification.
@@ -51,7 +51,7 @@ abstract final class ProfilsBeneficiairesDemo {
   /// Le beneficiaire aux paiements suspendus.
   static const String suspendu = 'ens-11';
 
-  /// Le contractuel externe sans compte (§18).
+  /// Le contractuel externe sans compte.
   static const String externe = 'ctr-05';
 
   /// Les actions ouvertes a un profil avec compte et methode.
@@ -186,8 +186,8 @@ abstract final class ProfilsBeneficiairesDemo {
           ),
           historique: _historique(p.id, 160),
         ),
-        // Externe sans compte : aucune relance par fil, l'invitation se
-        // renvoie depuis son obligation (CPT-BR-08, DR-16).
+        // Externe sans compte : aucune relance par fil, l'invitation se renvoie
+        // depuis son obligation.
         externe => ProfilPaiementBeneficiaire(
           identite: p,
           etat: EtatProfilPaiement.invitationEnvoyee,
@@ -298,18 +298,6 @@ class BeneficiairesPaiementDemo implements PortBeneficiairesPaiement {
   }
 
   @override
-  Future<ProfilPaiementBeneficiaire> marquerVerificationRequise(
-    String beneficiaireId,
-  ) async {
-    final ProfilPaiementBeneficiaire p = _trouver(beneficiaireId);
-    return _avec(
-      p,
-      etat: EtatProfilPaiement.enVerification,
-      permissions: p.permissions,
-    );
-  }
-
-  @override
   Future<List<EntreeJournal>> journal(String beneficiaireId) async {
     final ProfilPaiementBeneficiaire p = _trouver(beneficiaireId);
     final DateTime? modifiee = p.derniereModification;
@@ -393,7 +381,7 @@ class MesMoyensPaiementDemo implements PortMesMoyensPaiement {
     corridorsProposes: types,
   );
 
-  /// Un etat sans aucune methode (notice §27.1, R-FIN-19).
+  /// Un etat sans aucune methode.
   static const EtatMesMoyensPaiement aucun = EtatMesMoyensPaiement(
     etat: EtatProfilPaiement.aucunMoyen,
     corridorsProposes: types,
@@ -493,8 +481,7 @@ class MesMoyensPaiementDemo implements PortMesMoyensPaiement {
     final MoyenPaiementPersonnel? ancien = _etat.moyens
         .where((MoyenPaiementPersonnel m) => m.id == moyenId)
         .firstOrNull;
-    // L'ancienne methode est conservee inactive (§19, « selon regle » : la
-    // regle de la demonstration est de la conserver).
+    // L'ancienne methode est conservee inactive.
     return _poser(<MoyenPaiementPersonnel>[
       for (final MoyenPaiementPersonnel m in _etat.moyens)
         if (m.id == moyenId)
@@ -561,13 +548,13 @@ class MesMoyensPaiementDemo implements PortMesMoyensPaiement {
   ];
 }
 
-/// L'etat des fils de la demonstration Comptable : UNE session pour toute
-/// la demonstration, car chaque ecran monte sa propre portee
-/// (`CoquilleComptableDemo`). Le message modele prerempli par « Relancer »
-/// sur le profil doit se retrouver dans le champ du fil, et un message
-/// envoye dans le fil doit y etre encore quand on y revient (CPT-COM). En
-/// memoire du processus seulement, hors production (K-09) ;
-/// [reinitialiserDemoBeneficiaires] repart d'une session vierge.
+/// L'etat des fils de la demonstration Comptable : UNE session pour toute la
+/// demonstration, car chaque ecran monte sa propre portee
+/// (`CoquilleComptableDemo`). Le message modele prerempli par « Relancer » sur
+/// le profil doit se retrouver dans le champ du fil, et un message envoye dans
+/// le fil doit y etre encore quand on y revient. En memoire du processus
+/// seulement, hors production (K-09) ; [reinitialiserDemoBeneficiaires] repart
+/// d'une session vierge.
 final class SessionFilsDemoBeneficiaires {
   SessionFilsDemoBeneficiaires._();
 
@@ -596,8 +583,8 @@ List<Override> surchargesDemoBeneficiaires() => <Override>[
   portBeneficiairesPaiementProvider.overrideWithValue(
     const BeneficiairesPaiementDemo(),
   ),
-  // CPT-COM : la relance ouvre le fil metier « Profil de paiement » des
-  // Messages de demonstration, ecriture ouverte (COM-BR-16), hors production.
+  // La relance ouvre le fil metier « Profil de paiement » des Messages de
+  // demonstration, ecriture ouverte, hors production.
   portMessagesMetierProvider.overrideWithValue(
     sessionFilsDemoBeneficiaires.messages,
   ),
@@ -610,7 +597,6 @@ List<Override> surchargesDemoBeneficiaires() => <Override>[
     }).capacites(),
   ),
   portMesMoyensPaiementProvider.overrideWithValue(MesMoyensPaiementDemo()),
-  // « Recevoir mes paiements » lit la paie Wise depuis le 06/11/2026.
   portCoordonneesVersementProvider.overrideWithValue(
     const CoordonneesVersementDemo(),
   ),

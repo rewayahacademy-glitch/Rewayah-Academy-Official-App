@@ -1,34 +1,32 @@
-// La nouvelle publication de la Communaute (`PostComposerEntry`, spec
-// section 5.3, section 18 « Composer communautaire », section 19).
+// La nouvelle publication de la Communaute (`PostComposerEntry`, spec section
+// 5.3, section 18 « Composer communautaire », section 19).
 //
 // UNE seule entree, « Nouvelle publication » (`EntreeNouvellePublication`,
 // posee en bas du flux, `flux_publications.dart`), et UN seul composer : texte,
 // categorie, piece jointe autorisee, publication. Rien d'autre : ni prix, ni
-// produit, ni boutique, ni lien de promotion, ni « Promouvoir »,
-// « Sponsoriser » ou « Contacter en prive » (spec section 5.3). Le meme
-// composant sert le telephone (surface focalisee, une tache) et l'ordinateur
-// (colonne « Publication/Reponses »).
+// produit, ni boutique, ni lien de promotion, ni « Promouvoir », « Sponsoriser
+// » ou « Contacter en prive » (spec section 5.3). Le meme composant sert le
+// telephone (surface focalisee, une tache) et l'ordinateur (colonne «
+// Publication/Reponses »).
 //
-// Formulaire (K-57) : la categorie est DEDUITE de la categorie ouverte dans
-// le flux, sinon CHOISIE parmi celles du port ; le titre et le texte sont
-// SAISIS, car c'est le contenu meme de la publication. Le texte et le titre
-// sont gardes en brouillon de session (`PortBrouillons`) et restaures a la
-// reouverture.
+// Formulaire (K-57) : la categorie est DEDUITE de la categorie ouverte dans le
+// flux, sinon CHOISIE parmi celles du port ; le titre et le texte sont SAISIS,
+// car c'est le contenu meme de la publication. Le texte et le titre sont gardes
+// en brouillon de session (`PortBrouillons`) et restaures a la reouverture.
 //
 // « Publiee » n'est dit qu'apres l'accuse du serveur ; un echec dit « pas
-// encore confirmee », jamais un faux succes (R-COM-05, COM-BR-02).
+// encore confirmee », jamais un faux succes.
 //
-// Garde anti-promotion (COM-COMU-2, `CommunityPromotionGuard`) : la politique
-// est rappelee en tete (« Partage pedagogique uniquement »). Avant tout
-// envoi, le brouillon passe par `PortGardePromotion` : un verdict
-// « avertissement », « lien affilie » ou « vente » RETIENT la publication,
-// le garde le dit en bas du formulaire, pres de « Publier », avec son motif
-// et l'etat des liens ; rien ne part, aucun succes n'est affiche (R-COM-05,
-// R-COM-06). Le garde ne detecte rien lui-meme. Sans contrat (COM-BR-07,
-// port neutre), le composer ne pretend pas avoir relu la publication : il la
-// transmet, et le serveur reste seul juge. S'il est en panne (toute autre
-// erreur), la publication est RETENUE et « Réessayer » relance le garde
-// (revue COM-R, R-17) : une panne ne contourne jamais la politique.
+// Garde anti-promotion : la politique est rappelee en tete (« Partage
+// pedagogique uniquement »). Avant tout envoi, le brouillon passe par
+// `PortGardePromotion` : un verdict « avertissement », « lien affilie » ou «
+// vente » RETIENT la publication, le garde le dit en bas du formulaire, pres de
+// « Publier », avec son motif et l'etat des liens ; rien ne part, aucun succes
+// n'est affiche. Le garde ne detecte rien lui-meme. Sans contrat, le composer
+// ne pretend pas avoir relu la publication : il la transmet, et le serveur
+// reste seul juge. S'il est en panne (toute autre erreur), la publication est
+// RETENUE et « Réessayer » relance le garde : une panne ne contourne jamais la
+// politique.
 
 import 'dart:async';
 
@@ -584,8 +582,7 @@ class _ComposerPublicationState extends ConsumerState<ComposerPublication> {
           ),
         ),
         Ecart.vLg,
-        // BANDE-SUITE : « Publier », fixe en bas, se pose au-dessus de la
-        // barre flottante.
+        // « Publier », fixe en bas, se pose au-dessus de la barre flottante.
         SizedBox(height: MediaQuery.paddingOf(context).bottom),
       ],
     );

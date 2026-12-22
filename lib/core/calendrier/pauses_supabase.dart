@@ -1,6 +1,6 @@
-// CALENDRIER-ET-PAUSES (12/11/2026) : l'adaptateur Supabase des pauses, sur
-// les RPC `pauses_eleve_lecture`, `pause_demander`, `pause_annuler`,
-// `pauses_a_traiter`, `pause_decider`, `pause_exception_accorder`, `pause_exception_terminer` et
+// L'adaptateur Supabase des pauses, sur les RPC `pauses_eleve_lecture`,
+// `pause_demander`, `pause_annuler`, `pauses_a_traiter`, `pause_decider`,
+// `pause_exception_accorder`, `pause_exception_terminer` et
 // `pauses_eleves_recherche` (migration 20261123910000). Le serveur decide de
 // tout (preavis, mois civil entier, plafond, recul de la date limite) ;
 // l'adaptateur traduit ses reponses et ses refus.
@@ -31,8 +31,8 @@ class PausesSupabase implements PortPauses {
   ) async {
     try {
       final Object? r = await _client.rpc<Object?>(fonction, params: params);
-      // Ligne 53 (lot 2) : un geste sur une pause (pas une lecture) relit
-      // ensemble les listes et compteurs de la direction.
+      // Ligne 53 : un geste sur une pause (pas une lecture) relit ensemble les
+      // listes et compteurs de la direction.
       if (_gestes.contains(fonction)) signalerGeste();
       return r;
     } on PostgrestException catch (e) {

@@ -1,6 +1,4 @@
-// DYNAMIQUE-CHRONO-2, point 6 (directeur, 12/11/2026 : « la sonnerie de
-// l'appel d'un eleve est trop courte : l'allonger, repetee, meme espacee ») :
-// le meme motif, trois fois, a 1,5 s d'intervalle, arrete au toucher.
+// Point 6 : le meme motif, trois fois, a 1,5 s d'intervalle, arrete au toucher.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';

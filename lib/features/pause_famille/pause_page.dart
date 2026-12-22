@@ -1,4 +1,4 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : « Demander une pause d'un mois ».
+// « Demander une pause d'un mois ».
 //
 // Le tuteur la demande pour son enfant, l'eleve adulte pour lui-meme. La regle
 // se lit AVANT la demande : un mois civil entier, au moins N jours avant son
@@ -160,9 +160,7 @@ class _PausePageEtat extends ConsumerState<PausePage> {
       titre: t.pause.titre,
       sousTitre: prenom == null || prenom.isEmpty
           ? null
-          : t.pause.sousTitre(
-              dePrenom: deDevant(prenom, cle: 'pause.sousTitre'),
-            ),
+          : t.pause.sousTitre(dePrenom: deDevant(prenom)),
       child: sansPort || eleve == null
           ? EmptyState(
               message: t.pause.indisponible,

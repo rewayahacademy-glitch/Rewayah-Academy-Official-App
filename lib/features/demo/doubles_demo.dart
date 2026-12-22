@@ -1,6 +1,5 @@
-// NETTOYAGE-1 (11/11/2026) : les doubles qui ne servent qu'a la
-// demonstration, sortis du code de production. Rien ici n'est atteint par
-// l'application reelle.
+// Les doubles qui ne servent qu'a la demonstration, sortis du code de
+// production. Rien ici n'est atteint par l'application reelle.
 
 import '../../core/accessibilite/port_demande_presentation.dart';
 import '../admin_finance/vue_globale_finance.dart';

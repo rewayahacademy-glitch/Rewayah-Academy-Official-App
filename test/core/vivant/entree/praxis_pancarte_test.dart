@@ -1,6 +1,6 @@
-// PRAXIS-PANCARTE (directeur, 11/12/2026) : Praxis tient la pancarte B et
-// bouge avec elle (levee, balancement, retournement, baisse) ; immobile et
-// lisible sous « Reduire les animations » ; de l'autre cote en arabe.
+// Praxis tient la pancarte B et bouge avec elle (levee, balancement,
+// retournement, baisse) ; immobile et lisible sous « Reduire les animations » ;
+// de l'autre cote en arabe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

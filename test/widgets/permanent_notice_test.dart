@@ -20,8 +20,8 @@ void main() {
     testWidgets(
       'le bandeau affiche exactement la meme ligne pour l eleve et pour l enseignant',
       (WidgetTester tester) async {
-        // ELV-03 et ENS-03 rendent le MEME composant. C'est ce qui garantit
-        // qu'ils ne peuvent pas afficher deux textes differents.
+        // C'est ce qui garantit qu'ils ne peuvent pas afficher deux textes
+        // differents.
         await tester.pumpWidget(
           _hote(const PermanentNotice(), InterfaceMode.enfant),
         );
@@ -39,7 +39,7 @@ void main() {
             .join();
 
         expect(cotEleve, cotEnseignant);
-        // m22 (decision du directeur du 11/10, option b) : plus de « enregistre ».
+        // m22 : plus de « enregistre ».
         expect(cotEleve, isNot(contains('enregistr')));
         expect(cotEleve, contains('contr'));
         expect(cotEleve, 'Visite de contrôle possible.');
@@ -49,10 +49,8 @@ void main() {
     testWidgets('le bandeau est toujours rendu, sans condition', (
       WidgetTester tester,
     ) async {
-      // Le composant n'expose aucun parametre de visibilite : il n'existe
-      // aucun appel possible qui le ferait disparaitre. Un bandeau qui
-      // apparaitrait a l'entree d'un controleur detruirait l'invisibilite
-      // que l'ADR-011 garantit.
+      // Le composant n'expose aucun parametre de visibilite : il n'existe aucun
+      // appel possible qui le ferait disparaitre.
       await tester.pumpWidget(
         _hote(const PermanentNotice(), InterfaceMode.standard),
       );

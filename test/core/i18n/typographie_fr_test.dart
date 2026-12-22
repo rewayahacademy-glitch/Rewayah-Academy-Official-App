@@ -1,14 +1,10 @@
-// COUPE-MOTS-4 (4) : typographie francaise de `assets/i18n/fr.i18n.json`.
+// Typographie francaise de `assets/i18n/fr.i18n.json`.
 //
 // Avant « ? ! : ; », et a l'interieur des guillemets « », l'espace est
-// insecable (U+00A0, la regle du depot, comme les durees de
-// DUREE-INSECABLE-1) : une ponctuation haute ne part jamais seule a la
-// ligne (« Pourquoi ce changement / ? », ancienne feuille de reglages de
-// l'enfant, retiree avec ses libelles le 17/10).
-// Garde sur TOUT le fichier : un libelle ajoute avec une espace ordinaire
-// fait echouer ce test en le nommant.
-// Contre-epreuve : sur l'ancien fichier (5a52ff30), ce test echoue (275
-// libelles nommes).
+// insecable : une ponctuation haute ne part jamais seule a la ligne. Garde sur
+// TOUT le fichier : un libelle ajoute avec une espace ordinaire fait echouer ce
+// test en le nommant. Contre-epreuve : sur l'ancien fichier (5a52ff30), ce test
+// echoue (275 libelles nommes).
 
 import 'dart:convert';
 import 'dart:io';

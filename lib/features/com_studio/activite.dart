@@ -1,17 +1,15 @@
-// Le Studio : la boite d'activite (`ActivityInbox`, COM-STU-2 ; spec
-// section 8.1, section 7 regle anti-doublon, R-COM-11).
+// Le Studio : la boite d'activite.
 //
 // Un groupe a filets par rubrique d'Aujourd'hui (`GroupeReglages`, une seule
 // surface, jamais une carte par ligne). Chaque ligne dit ce qui se passe
-// (libelle court du serveur), d'ou cela vient (le module ou le canal), qui
-// (si le serveur l'autorise), quand, et son attention par un badge texte et
-// icone (`BadgeNonLu`, jamais la couleur seule).
+// (libelle court du serveur), d'ou cela vient (le module ou le canal), qui (si
+// le serveur l'autorise), quand, et son attention par un badge texte et icone
+// (`BadgeNonLu`, jamais la couleur seule).
 //
 // Une ligne avec destination porte un chevron et l'ouvre dans son module
-// canonique ; le Studio n'execute rien (R-COM-11). Une ligne sans
-// destination (Finance, Planning : aucune page aujourd'hui) est nommee sans
-// chevron ni geste, avec la phrase « Se traite dans Finance » : rien n'est
-// grise.
+// canonique ; le Studio n'execute rien. Une ligne sans destination (Finance,
+// Planning : aucune page aujourd'hui) est nommee sans chevron ni geste, avec la
+// phrase « Se traite dans Finance » : rien n'est grise.
 
 import 'package:flutter/material.dart';
 

@@ -1,18 +1,13 @@
-/// `CAND-01` : le questionnaire de la Salle d'examen, en parcours d'accueil
-/// (`/attente/candidature`).
+/// Un parcours, pas un formulaire : trois ecrans de presentation, une question
+/// par ecran (cartes a toucher), la barre de progression en haut, « Retour » et
+/// « Continuer » en bas, puis le recapitulatif, les conditions de remuneration
+/// en pourcentage et « Envoyer ma candidature ». Les questions sont celles que
+/// rend le serveur (`questionnaire_salle_examen()`) ; rien n'est invente ici.
 ///
-/// Un parcours, pas un formulaire : trois ecrans de presentation, une
-/// question par ecran (cartes a toucher), la barre de progression en haut,
-/// « Retour » et « Continuer » en bas, puis le recapitulatif, les conditions de
-/// remuneration en pourcentage et « Envoyer ma candidature ». Les questions
-/// sont celles que rend le serveur (`questionnaire_salle_examen()`) ; rien
-/// n'est invente ici.
-///
-/// Etats : chargement (`Skeleton`), contenu, erreur (« Reessayer »), hors
-/// ligne (le bandeau de la page le dit une fois ; les reponses restent a
-/// l'ecran), capacite indisponible (« Cette etape n'est pas encore ouverte »),
-/// aucune candidature pour ce compte (retour au portail), lecture seule apres
-/// l'envoi.
+/// Etats : chargement (`Skeleton`), contenu, erreur (« Reessayer »), hors ligne
+/// (le bandeau de la page le dit une fois ; les reponses restent a l'ecran),
+/// capacite indisponible (« Cette etape n'est pas encore ouverte »), aucune
+/// candidature pour ce compte (retour au portail), lecture seule apres l'envoi.
 library;
 
 import 'package:flutter/material.dart';
@@ -91,9 +86,8 @@ class _CandidaturePageState extends ConsumerState<CandidaturePage> {
         return const PageSimple(corps: Skeleton.liste(lignes: 3));
       }
       if (c.questionnaireOuvert) {
-        // Le nom en lettres latines d'abord, quand il est du (decision du
-        // directeur du 23/10/2026) ; sinon le parcours s'ouvre aussitot.
-        // MAJEUR (directeur, 16/11/2026) : « J'ai 18 ans ou plus » avant les
+        // Le nom en lettres latines d'abord, quand il est du ; sinon le
+        // parcours s'ouvre aussitot. MAJEUR : « J'ai 18 ans ou plus » avant les
         // questions, tant que le serveur la demande.
         return PorteMajorite(
           candidature: c,

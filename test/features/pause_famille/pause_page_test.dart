@@ -1,8 +1,8 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : « Demander une pause d'un mois »,
-// montee par le VRAI routeur. La regle se lit avant la demande ; les mois
-// proposes disent ceux qui vont a la direction ; le serveur refuse, l'ecran dit
-// pourquoi en mots simples. Cinq etats : chargement, contenu, vide, erreur,
-// hors ligne. Le tuteur et l'adulte voient l'entree ; l'enfant jamais.
+// « Demander une pause d'un mois », montee par le VRAI routeur. La regle se lit
+// avant la demande ; les mois proposes disent ceux qui vont a la direction ; le
+// serveur refuse, l'ecran dit pourquoi en mots simples. Cinq etats :
+// chargement, contenu, vide, erreur, hors ligne. Le tuteur et l'adulte voient
+// l'entree ; l'enfant jamais.
 
 import 'dart:async';
 
@@ -297,9 +297,8 @@ void main() {
       expect(port.annulees, <String>['a']);
     });
 
-    // H11-SUITE (directeur, 18/12/2026 : « tout bouton qui attend le serveur
-    // montre son attente ») : le lien montre l'anneau a la place de sa
-    // fleche, ne repart pas sur un second appui, puis revient.
+    // Le lien montre l'anneau a la place de sa fleche, ne repart pas sur un
+    // second appui, puis revient.
     Map<String, Object?> pauseAnnulable() => lecturePausesServeur(
       pauses: <Object?>[
         pauseServeur(

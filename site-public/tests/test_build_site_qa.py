@@ -140,6 +140,7 @@ class GeneratedSiteQA(unittest.TestCase):
                 "site.css",
                 "site.js",
                 "motion.js",
+                "lecteur-qr.js",
                 "avis.js",
                 "avis-plus.js",
                 "symbole.svg",

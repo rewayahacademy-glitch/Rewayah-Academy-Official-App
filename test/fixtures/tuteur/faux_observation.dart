@@ -1,9 +1,5 @@
 // Doubles de l'observation tuteur (contrat K4) : politique, budgets, entrees
 // accordees et refusees, visites ouvertes et fermees, historique.
-//
-// PROPRIETE : coordinateur (`test/fixtures/tuteur/`). Les valeurs imitent ce
-// que le serveur rend en production le 24/09/2026 (politique `a2` : 2 visites,
-// 120 s par visite, 240 s au total) ; elles ne sont une regle nulle part.
 
 import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:rewayah_academy/core/tc_observation/guardian_observation_policy.dart';

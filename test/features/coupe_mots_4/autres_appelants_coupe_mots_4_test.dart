@@ -1,17 +1,16 @@
-// COUPE-MOTS-4 (1), les autres appelants de `ChoiceCardGroup` : inscription
-// (usage, genre), cahier de l'enseignant (performance, faiblesses, point
-// phonetique), feuille d'une carte de classe, entree et reglages de
-// l'observation, feuille de choix du dock et micro-feedback. Le cas de
-// l'ancienne feuille de signalement (`tc_flux_academique/feuille_signalement.dart`,
-// jamais atteinte par l'application) est retire avec elle (M1-SUPPR,
-// 03/11/2026) : la feuille branchee, `SignalerBesoin`, n'emploie pas
-// `ChoiceCardGroup`.
-// 320 px, texte x2, francais (LTR) et arabe (RTL), Interface standard et
-// guidee : aucun mot coupe dans les cartes de choix rendues.
+// Les autres appelants de `ChoiceCardGroup` : inscription (usage, genre),
+// cahier de l'enseignant (performance, faiblesses, point phonetique), feuille
+// d'une carte de classe, entree et reglages de l'observation, feuille de choix
+// du dock et micro-feedback. Le cas de l'ancienne feuille de signalement
+// (`tc_flux_academique/feuille_signalement.dart`, jamais atteinte par
+// l'application) est retire avec elle : la feuille branchee, `SignalerBesoin`,
+// n'emploie pas `ChoiceCardGroup`. 320 px, texte x2, francais (LTR) et arabe
+// (RTL), Interface standard et guidee : aucun mot coupe dans les cartes de
+// choix rendues.
 //
 // La galerie de developpement (`catalogue_galerie.dart`, forcee a `false` en
-// production) n'est pas un ecran du produit : elle est couverte par le test
-// du composant (`test/core/widgets/choice_card_group_coupe_mots_test.dart`).
+// production) n'est pas un ecran du produit : elle est couverte par le test du
+// composant (`test/core/widgets/choice_card_group_coupe_mots_test.dart`).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -106,8 +105,6 @@ void main() {
           tester,
           () => Router.withConfig(
             config: GoRouter(
-              // Admission, lot B : le titulaire a repondu au questionnaire
-              // et choisi la langue ; l'identite est la suivante.
               initialLocation: Routes.inscriptionIdentite,
               routes: <RouteBase>[
                 GoRoute(
@@ -312,10 +309,9 @@ void main() {
   }
 }
 
-/// Admission, lot B : le brouillon d'un titulaire arrive a l'identite.
-/// ONBOARDING-PRAXIS (22/11/2026) : le titulaire n'a plus l'etape du genre
-/// (il l'a dite dans le questionnaire, ou la dit sur l'ecran « Vous, le
-/// tuteur du compte ») ; l'etape du genre reste celle du candidat enseignant.
+/// Le titulaire n'a plus l'etape du genre (il l'a dite dans le questionnaire,
+/// ou la dit sur l'ecran « Vous, le tuteur du compte ») ; l'etape du genre
+/// reste celle du candidat enseignant.
 class _BrouillonTitulaire extends BrouillonInscriptionControleur {
   @override
   BrouillonInscription build() =>

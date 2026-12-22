@@ -1,4 +1,3 @@
-// CL-4.6 : la preparation de l'eleve (PRE-ELV-01, PRE-ERR-01).
 // Les tests TOUCHENT les elements : « Entrer dans la classe », « Autoriser le
 // micro » et « Continuer sans micro » se tapent ; aucune entree sans appui ;
 // Interface guidee a une seule action principale ; le tuteur n'a aucune

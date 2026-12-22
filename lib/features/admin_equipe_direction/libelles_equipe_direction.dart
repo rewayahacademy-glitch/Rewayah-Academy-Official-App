@@ -1,8 +1,8 @@
-// GESTION-ELEVES, V1-E-EQUIPE : les mots de la page « Equipe de la direction ».
-// Un code serveur (`inscriptions.voir`, `fuite_signalee`, `deja_invite`) ne
-// s'affiche jamais : il devient une phrase par la table de traduction ; un code
-// que cette version ne connait pas devient « une autre capacite », « une autre
-// alerte », jamais le code.
+// V1-E-EQUIPE : les mots de la page « Equipe de la direction ». Un code serveur
+// (`inscriptions.voir`, `fuite_signalee`, `deja_invite`) ne s'affiche jamais :
+// il devient une phrase par la table de traduction ; un code que cette version
+// ne connait pas devient « une autre capacite », « une autre alerte », jamais
+// le code.
 library;
 
 import '../../core/capacites/capacite_indisponible.dart';
@@ -11,9 +11,10 @@ import '../../core/gestion_eleves/port_contacts_masques.dart'
     show DecisionContact;
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/i18n/textes_par_code.g.dart';
 
 String? _cle(String cle) {
-  final Object? v = t.$meta.getTranslation(cle);
+  final Object? v = texteParCode(t, cle);
   return v is String ? v : null;
 }
 
@@ -55,7 +56,6 @@ String libelleModeRoutage(ModeRoutage m) =>
 String aideModeRoutage(ModeRoutage m) =>
     _cle('ge.equipe.alertes.modesAide.${m.code}') ?? '';
 
-/// La date courte d'une decision : `29/11/2026`.
 String dateCourte(DateTime d) {
   final DateTime l = d.toLocal();
   return '${l.day.toString().padLeft(2, '0')}/'
@@ -84,9 +84,6 @@ String messageErreurEquipeDirection(Object e) {
         ),
       );
     }
-    // Relecture du 30/11 : rien n'est pose au nom d'une direction dont le
-    // compte est ferme ; l'invitation reste en attente, la personne lit
-    // pourquoi.
     if (e.code == 'invitation_bloquee') {
       return t.ge.equipe.uneEntree.nonDonnee.invitationBloquee(
         raison: raisonMissionNonDonnee(
@@ -104,10 +101,10 @@ String messageErreurEquipeDirection(Object e) {
   };
 }
 
-/// Pourquoi une mission proposee n'a pas ete donnee (relecture du 30/11, R4),
-/// en mots : pour la personne qui a accepte ([pourLaPersonne]), ou pour la page
-/// de l'equipe (avec quoi faire). Un code inconnu de cette version devient
-/// « elle n'a pas pu etre donnee », jamais le code.
+/// Pourquoi une mission proposee n'a pas ete donnee, en mots : pour la personne
+/// qui a accepte ([pourLaPersonne]), ou pour la page de l'equipe (avec quoi
+/// faire). Un code inconnu de cette version devient « elle n'a pas pu etre
+/// donnee », jamais le code.
 String raisonMissionNonDonnee(String? raison, {required bool pourLaPersonne}) {
   final String groupe = pourLaPersonne ? 'pourVous' : 'pourEquipe';
   final r = t.ge.equipe.uneEntree.nonDonnee;
@@ -116,7 +113,7 @@ String raisonMissionNonDonnee(String? raison, {required bool pourLaPersonne}) {
 }
 
 /// La phrase de la ligne d'un collaborateur dont la mission proposee n'a pas
-/// ete donnee, et pourquoi (relecture du 30/11, R4).
+/// ete donnee, et pourquoi.
 String phraseMissionNonDonnee(MissionNonDonnee m) =>
     t.ge.equipe.uneEntree.nonDonnee.ligne(
       nom: m.nom,

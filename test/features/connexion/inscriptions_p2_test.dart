@@ -376,7 +376,7 @@ void main() {
     });
   });
 
-  // R3 : captures, sautees sans CAPTURE_DIR.
+  // Captures, sautees sans CAPTURE_DIR.
   group('Captures INSCRIPTIONS-P2', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final Size taille in const <Size>[

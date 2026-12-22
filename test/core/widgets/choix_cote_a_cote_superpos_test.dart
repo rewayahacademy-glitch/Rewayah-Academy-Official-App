@@ -1,14 +1,12 @@
-// SUPERPOS-1 (decision du 05/10/2026, prise par delegation) : le radio des
-// cartes cote a cote (etape « Genre » de l'inscription) ne se pose plus
-// par-dessus l'icone ni le libelle.
+// Le radio des cartes cote a cote (etape « Genre » de l'inscription) ne se pose
+// plus par-dessus l'icone ni le libelle.
 //
-// Avant : le radio etait peint dans un `Stack`, en haut a la fin de la
-// carte ; a 320 de large, la carte n'a que 92 de contenu et le radio
-// recouvrait le disque de l'icone (et, en texte double, le libelle).
-// Et en texte double a 320, « homme » se coupait en « hom / me » : les
-// cartes passent en liste quand un mot ne tient pas dans une carte.
-// Contre-epreuve faite : ce test echoue sur l'ancien rendu (recouvrement a
-// 320, mot coupe a 320 x2).
+// Avant : le radio etait peint dans un `Stack`, en haut a la fin de la carte ;
+// a 320 de large, la carte n'a que 92 de contenu et le radio recouvrait le
+// disque de l'icone (et, en texte double, le libelle). Et en texte double a
+// 320, « homme » se coupait en « hom / me » : les cartes passent en liste quand
+// un mot ne tient pas dans une carte. Contre-epreuve faite : ce test echoue sur
+// l'ancien rendu (recouvrement a 320, mot coupe a 320 x2).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -102,8 +100,8 @@ void main() {
         final Finder icone = find.byIcon(
           i == 0 ? AppIcons.homme.actif : AppIcons.femme.repos,
         );
-        // Le disque de l'icone (pas seulement le glyphe) ; en bento (lot E2,
-        // au-dela de 900 px), toute la scene de l'illustration.
+        // Le disque de l'icone (pas seulement le glyphe) ; en bento, toute la
+        // scene de l'illustration.
         final Finder disque = find.ancestor(
           of: icone,
           matching: cas.$1 >= ChoiceCardGroup.seuilBento

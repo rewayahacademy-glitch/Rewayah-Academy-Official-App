@@ -1,7 +1,7 @@
-// AD-10 (P-ADM-08) : famille dispensee et piece absente, depuis la VRAIE
-// coque admin et le vrai routeur, en demonstration (`?demo=admin`). Chaque
-// geste part d'un bouton reel (K-07) : Personnes dans la coque, la ligne du
-// dossier, puis « Valider le dossier » / « Refuser le dossier ».
+// Famille dispensee et piece absente, depuis la VRAIE coque admin et le vrai
+// routeur, en demonstration (`?demo=admin`). Chaque geste part d'un bouton reel
+// (K-07) : Personnes dans la coque, la ligne du dossier, puis « Valider le
+// dossier » / « Refuser le dossier ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -239,8 +239,6 @@ void main() {
     await tester.tap(find.text(t.attente.corriger));
     await _stabiliser(tester);
     expect(find.text(t.kyc.titre), findsOneWidget);
-    // KYC-PHOTO-1 a ajoute la phrase de confidentialite sous l'intro : a
-    // 390 x 844 les choix passent sous le pli, on fait defiler puis on tape.
     await _toucher(tester, t.kyc.passeport);
     await _toucher(tester, t.kyc.choisirFichier);
     await _toucher(tester, t.kyc.envoyer);
@@ -411,7 +409,7 @@ void main() {
   });
 }
 
-/// FORM-L1 : le motif libre s'ecrit apres « Autre », derniere puce.
+/// Le motif libre s'ecrit apres « Autre », derniere puce.
 Future<void> _ouvrirAutre(WidgetTester tester) async {
   if (find.byKey(SelecteurMotif.cleAutre).evaluate().isEmpty) return;
   if (find.text(t.dossiers.refus.champ).evaluate().isNotEmpty) return;

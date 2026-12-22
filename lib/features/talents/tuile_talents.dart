@@ -1,5 +1,5 @@
-// La tuile du portail `/attente` : « Vos autres talents » (`CAND-07`), sous la
-// tuile de partage.
+// La tuile du portail `/attente` : « Vos autres talents », sous la tuile de
+// partage.
 //
 // Sobre : une carte entiere qui se touche et mene a la page. **Pas de bouton
 // plein** : le portail garde une seule action pleine, celle de l'etat de la

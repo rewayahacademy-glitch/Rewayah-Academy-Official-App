@@ -13,9 +13,9 @@ import '../router/reprise_salle_natif.dart'
 import '../router/retour_bureau.dart' show FlecheDePage;
 import '../router/routes.dart';
 
-/// H19-E : un changement d'espace a annoncer en haut de l'ecran. [ici] est
-/// la racine de l'espace ou l'on est, [autre] celle de l'espace quitte (ou
-/// refuse), [vers] l'adresse ou ramene « Revenir a ... ».
+/// Un changement d'espace a annoncer en haut de l'ecran. [ici] est la racine de
+/// l'espace ou l'on est, [autre] celle de l'espace quitte (ou refuse), [vers]
+/// l'adresse ou ramene « Revenir a ... ».
 typedef ChangementDEspace = ({String ici, String autre, Uri vers});
 
 /// RETOUR-FERME-FEUILLE (garde-cap, 12/11/2026) : le retour du NAVIGATEUR
@@ -101,17 +101,16 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   /// Vrai quand le stockage de l'onglet a ete lu pour la personne courante.
   static bool _gardeLue = false;
 
-  /// H19-E : le contexte montre depuis l'ouverture de l'application (jamais
-  /// relu du stockage) : un changement d'espace ne s'annonce qu'entre deux
-  /// pages vues dans cette visite, jamais a l'arrivee ni au rechargement.
+  /// Le contexte montre depuis l'ouverture de l'application (jamais relu du
+  /// stockage) : un changement d'espace ne s'annonce qu'entre deux pages vues
+  /// dans cette visite, jamais a l'arrivee ni au rechargement.
   static String? _contexteVu;
 
-  /// H19-E : la derniere adresse vue dans chaque contexte, ou ramene
-  /// « Revenir a ... ».
+  /// La derniere adresse vue dans chaque contexte, ou ramene « Revenir a ... ».
   static final Map<String, Uri> _dernieresAdresses = <String, Uri>{};
 
-  /// H19-E : l'adresse ou le routeur vient de renvoyer d'un espace a un
-  /// autre ([noterRenvoi]) : son arrivee ne s'annonce pas.
+  /// L'adresse ou le routeur vient de renvoyer d'un espace a un autre
+  /// ([noterRenvoi]) : son arrivee ne s'annonce pas.
   static String? _renvoiVers;
 
   /// La cle du stockage de l'onglet qui garde l'espace ouvert (S1-3).
@@ -121,8 +120,8 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   /// espace garde ne passe jamais d'un compte a l'autre.
   static String? Function()? personne;
 
-  /// H19-E : annonce un changement d'espace (avis du haut), pose par le
-  /// routeur ; nul : rien n'est annonce.
+  /// Annonce un changement d'espace (avis du haut), pose par le routeur ; nul :
+  /// rien n'est annonce.
   static void Function(ChangementDEspace changement)? annoncer;
 
   /// H19-E (S1-1) : vrai quand l'adresse arrivee du navigateur vient
@@ -132,8 +131,8 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   static bool Function(Uri cible) adresseVenueDAilleurs =
       historique.adresseVenueDAilleurs;
 
-  /// H19-G : avance d'une entree dans l'historique du navigateur (le retour
-  /// refuse y ramene) ; `false` hors du web. Remplacable dans un test.
+  /// Avance d'une entree dans l'historique du navigateur (le retour refuse y
+  /// ramene) ; `false` hors du web. Remplacable dans un test.
   @visibleForTesting
   static bool Function() avancerHistorique = historique.avancerDansLeNavigateur;
 
@@ -196,11 +195,11 @@ class RetourFermeFeuille with WidgetsBindingObserver {
     }
   }
 
-  /// H19-E : le routeur dit chaque decision de sa redirection ([demande],
-  /// et [vers] l'adresse ou il renvoie, ou `null`). Un renvoi d'un espace a
-  /// un autre n'est pas un geste de la personne : l'arrivee a [vers] ne
-  /// s'annonce pas. Une autre demande efface ce renvoi (la chaine de
-  /// redirection redemande d'abord [vers] lui-meme).
+  /// Le routeur dit chaque decision de sa redirection ([demande], et [vers]
+  /// l'adresse ou il renvoie, ou `null`). Un renvoi d'un espace a un autre
+  /// n'est pas un geste de la personne : l'arrivee a [vers] ne s'annonce pas.
+  /// Une autre demande efface ce renvoi (la chaine de redirection redemande
+  /// d'abord [vers] lui-meme).
   static void noterRenvoi({required Uri demande, required String? vers}) {
     final String? cible = vers == null ? null : Uri.tryParse(vers)?.path;
     if (cible != null && contexteDe(cible) != contexteDe(demande.path)) {
@@ -286,13 +285,12 @@ class RetourFermeFeuille with WidgetsBindingObserver {
   }
 }
 
-/// H19-G (contrat de navigation §9 : « Echap ferme la surface du dessus » ;
-/// famille S2-15) : sur ordinateur, Echap fait ce que fait la fleche de la
-/// page affichee ([FlecheDePage]) : la page empilee se ferme et celle d'avant
-/// revient a sa place. Echap n'agit que si rien d'autre ne l'a pris (une
-/// boite, une feuille, un volet qui a le focus le gardent pour eux ; l'avis
-/// du haut le prend en premier, [prendre]), jamais dans un champ de saisie
-/// (ce qui est tape ne se perd pas), et jamais sans fleche affichee.
+/// Sur ordinateur, Echap fait ce que fait la fleche de la page affichee
+/// ([FlecheDePage]) : la page empilee se ferme et celle d'avant revient a sa
+/// place. Echap n'agit que si rien d'autre ne l'a pris (une boite, une feuille,
+/// un volet qui a le focus le gardent pour eux ; l'avis du haut le prend en
+/// premier, [prendre]), jamais dans un champ de saisie (ce qui est tape ne se
+/// perd pas), et jamais sans fleche affichee.
 abstract final class EchapRecule {
   static KeyEvent? _pris;
 
@@ -359,11 +357,11 @@ bool retourChangeDeContexte({
   return avant != null && apres != null && avant != apres;
 }
 
-/// Vrai quand revenir a [cible] changerait l'enfant choisi sur l'accueil de
-/// la famille : son adresse porte l'enfant (`?eleve=`, NAV-FAMILLE-ENSEIGNANT)
-/// et ce n'est pas celui que la famille regarde ([choisi]). Le selecteur des
-/// profils remplace l'adresse, mais le navigateur en garde une entree par
-/// enfant : sans cette garde, le retour changeait de profil (FAM-6).
+/// Vrai quand revenir a [cible] changerait l'enfant choisi sur l'accueil de la
+/// famille : son adresse porte l'enfant et ce n'est pas celui que la famille
+/// regarde ([choisi]). Le selecteur des profils remplace l'adresse, mais le
+/// navigateur en garde une entree par enfant : sans cette garde, le retour
+/// changeait de profil.
 bool retourChangeDEnfant({required Uri cible, required String? choisi}) {
   final String? enfant = cible.queryParameters['eleve'];
   return choisi != null &&
@@ -437,16 +435,15 @@ class FeuilleInscrite {
   void retirer() => FeuillesOuvertes._pile.remove(this);
 }
 
-// H19-E (18/12/2026) : les mots d'un changement d'espace, une seule fois pour
-// tous les ecrans, a cote des contextes qu'ils nomment
-// ([racinesDesContextes]) : le bureau de la direction, l'espace enseignant,
-// comptable, de controle, l'espace de la famille et l'espace eleve.
+// Les mots d'un changement d'espace, une seule fois pour tous les ecrans, a
+// cote des contextes qu'ils nomment ([racinesDesContextes]) : le bureau de la
+// direction, l'espace enseignant, comptable, de controle, l'espace de la
+// famille et l'espace eleve.
 //
-// La regle (compte rendu `docs/current/HARMONISATION-2026-12-17/H19E-ESPACES.md`
-// §1) : le retour ne change jamais d'espace ; un geste volontaire qui ouvre
-// une page d'un autre espace l'ouvre en remplacant, et le routeur l'annonce
-// en haut (« Vous etes dans ... », « Revenir a ... ») ; une ligne qui mene
-// ailleurs le dit sur son libelle (« Ouvrir dans ... »).
+// La regle : le retour ne change jamais d'espace ; un geste volontaire qui
+// ouvre une page d'un autre espace l'ouvre en remplacant, et le routeur
+// l'annonce en haut (« Vous etes dans ... », « Revenir a ... ») ; une ligne qui
+// mene ailleurs le dit sur son libelle (« Ouvrir dans ... »).
 
 /// « Vous etes dans ... » pour l'espace de racine [racine], ou `null` pour
 /// une racine inconnue.

@@ -1,14 +1,14 @@
-/// D1-ter (03/11/2026) : la carte « Messages de l'académie sur `prénom` », en
-/// tete de l'Historique du tuteur pour l'enfant choisi, et « Messages de
-/// l'académie » dans le Suivi de l'eleve adulte (emplacement propose, SM-51).
+/// La carte « Messages de l'académie sur `prénom` », en tete de l'Historique du
+/// tuteur pour l'enfant choisi, et « Messages de l'académie » dans le Suivi de
+/// l'eleve adulte.
 ///
 /// Ce que la direction a transmis apres le signalement d'un enseignant : le
-/// message ecrit pour la famille, sa nature et sa date, jamais la note
-/// interne (le modele ne la porte pas), jamais la securite d'un enfant (le
-/// serveur l'exclut). La carte n'est posee que s'il y a au moins un message ;
-/// jamais en Interface guidee (le resume est ecrit pour la famille, pas pour
-/// l'enfant) ; jamais sans port. Une lecture en echec le dit, avec
-/// « Reessayer » (K-59) ; pendant la lecture, rien ne bouge la page.
+/// message ecrit pour la famille, sa nature et sa date, jamais la note interne
+/// (le modele ne la porte pas), jamais la securite d'un enfant (le serveur
+/// l'exclut). La carte n'est posee que s'il y a au moins un message ; jamais en
+/// Interface guidee (le resume est ecrit pour la famille, pas pour l'enfant) ;
+/// jamais sans port. Une lecture en echec le dit, avec « Reessayer » (K-59) ;
+/// pendant la lecture, rien ne bouge la page.
 library;
 
 import 'package:flutter/material.dart';

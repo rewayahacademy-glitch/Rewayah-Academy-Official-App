@@ -1,8 +1,7 @@
-// RECH-D4 : finance (encaissements FI/CPT), fils de Messages et canaux du
-// Studio, sur les doubles de demonstration des modules (spec RECH-03 §3,
-// §12 ; SEC-R01, R09, R13). Les fils se cherchent sans messages globaux ;
-// le texte reste interne au module ; aucun droit FI/CPT supplementaire ;
-// aucun montant n'est cherche ni rendu.
+// Finance (encaissements FI/CPT), fils de Messages et canaux du Studio, sur les
+// doubles de demonstration des modules. Les fils se cherchent sans messages
+// globaux ; le texte reste interne au module ; aucun droit FI/CPT
+// supplementaire ; aucun montant n'est cherche ni rendu.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show Provider, ProviderContainer;

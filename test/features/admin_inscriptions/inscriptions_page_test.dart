@@ -231,9 +231,6 @@ Future<void> _monterListe(
           },
           child: InscriptionsPage(vue: vue),
         )
-      // LOT 4 ter : au telephone, la coquille de la direction annonce la
-      // table du domaine et l'adresse courante, file comprise (`AdminShell`,
-      // PORTRAIT-LIENS), comme en production.
       : SousNavigationCoquille(
           domaines: sousLiensAdmin(),
           chemin: RoutesGestionEleves.inscriptionsVue(vue.code),
@@ -271,9 +268,8 @@ Future<void> _monterDossier(
   avis: avis,
 );
 
-/// MISE-A-JOUR-SILENCIEUSE : la liste ET le vrai dossier, comme en
-/// production : le dossier s'ouvre par `push` par-dessus la liste, qui reste
-/// montee dessous.
+/// La liste ET le vrai dossier, comme en production : le dossier s'ouvre par
+/// `push` par-dessus la liste, qui reste montee dessous.
 Future<void> _monterListeEtDossier(
   WidgetTester tester,
   _Banc banc, {
@@ -418,8 +414,8 @@ void main() {
     testWidgets('le nombre d une file n est jamais « (n) » dans le texte', (
       tester,
     ) async {
-      // CLOCHE-C : le nombre est une pastille du selecteur ; le rendu avec
-      // les vraies polices est dans les captures R3.
+      // Le nombre est une pastille du selecteur ; le rendu avec les vraies
+      // polices est dans les captures R3.
       await _monterListe(tester, _Banc(), largeur: 1440, hauteur: 900);
       expect(find.textContaining('('), findsNothing);
     });
@@ -430,7 +426,7 @@ void main() {
       final _Banc banc = _Banc();
       await _monterListe(tester, banc, largeur: 1440, hauteur: 900);
       // Avec la police de test (carres), sept files ne tiennent pas en ligne :
-      // le selecteur est alors un menu (SelecteurSection, regle ONGLETS-1).
+      // le selecteur est alors un menu.
       if (find.text(i.vues.refusees).evaluate().isEmpty) {
         await tester.tap(find.text(i.vues.aDecider).first);
         await laisser(tester);
@@ -692,9 +688,9 @@ void main() {
     });
   });
 
-  // LOT 4 (verification du 14/12) : la nature d'un retour vient de
-  // l'appelant, selon le code rendu ; un refus, meme partiel, ou une decision
-  // prise ailleurs n'est jamais montre avec la coche d'une reussite.
+  // La nature d'un retour vient de l'appelant, selon le code rendu ; un refus,
+  // meme partiel, ou une decision prise ailleurs n'est jamais montre avec la
+  // coche d'une reussite.
   group('LOT 4 : un echec n est jamais une reussite', () {
     LigneArrivee aPlacer() => ligneArriveeDeTest(
       vue: 'acceptees',
@@ -787,9 +783,8 @@ void main() {
       );
     });
 
-    // LOT 4 bis (B1) : 51 eleves, deux paquets. Le second s'arrete : les
-    // placements du premier restent dits, la raison de l'arret aussi, un
-    // echec ; « Fermer » relit la liste.
+    // Le second s'arrete : les placements du premier restent dits, la raison de
+    // l'arret aussi, un echec ; « Fermer » relit la liste.
     LigneArrivee cinquanteEtUn() => ligneArriveeDeTest(
       vue: 'acceptees',
       apprenants: <ApprenantArrivee>[
@@ -810,9 +805,8 @@ void main() {
       ],
     );
 
-    // LOT 4 quater : une exception (le paquet a pu etre ecrit) dit « Resultat
-    // inconnu ». FINITIONS-MANQUES : un refus du paquet entier dit « Refuse
-    // avec le paquet », jamais « Pas envoye » (ses eleves sont partis).
+    // Un refus du paquet entier dit « Refuse avec le paquet », jamais « Pas
+    // envoye » (ses eleves sont partis).
     for (final (
           String nom,
           _PlacementParPaquets Function() faux,
@@ -931,8 +925,7 @@ void main() {
       });
     }
 
-    // LOT 4 quater : 101 eleves, trois paquets ; le deuxieme s'arrete. Les
-    // 51 non envoyes (le paquet arrete et celui d'apres) sont comptes et
+    // Les 51 non envoyes (le paquet arrete et celui d'apres) sont comptes et
     // nommes, jamais dits « Refuses : 0 ».
     testWidgets('liste, placer 101 : inconnus et non envoyes, nommes', (
       tester,
@@ -990,10 +983,9 @@ void main() {
       expect(banc.arrivees.lectures.length, greaterThan(lecturesAvant));
     });
 
-    // FINITIONS-MANQUES (suite de la PR #960) : 101 eleves, le deuxieme
-    // paquet refuse en entier. Ses 50 eleves sont « Refuses avec le
-    // paquet » ; le 101e, jamais parti, reste « Pas envoye ». Les deux se
-    // lisent distinctement, et aucun n'est « Resultat inconnu ».
+    // 101 eleves, le deuxieme paquet refuse en entier. Ses 50 eleves sont «
+    // Refuses avec le paquet » ; le 101e, jamais parti, reste « Pas envoye ».
+    // Les deux se lisent distinctement, et aucun n'est « Resultat inconnu ».
     testWidgets('liste, placer 101 : refuses avec le paquet et non envoyes, '
         'distincts', (tester) async {
       final _PlacementParPaquets placement = _PlacementParPaquets(
@@ -1097,9 +1089,6 @@ void main() {
       );
     });
 
-    // LOT 4 ter : revenir par le retour de la page (sans « Fermer ») apres
-    // un placement deja ecrit relit la liste et retire la selection ; sans
-    // rien d'ecrit, la selection reste et rien n'est relu.
     testWidgets('liste, placer 51 : le retour apres un placement ecrit relit', (
       tester,
     ) async {
@@ -1307,7 +1296,6 @@ void main() {
     });
   });
 
-  // LOT 4 bis : « Placer » depuis le dossier d'une demande deja acceptee.
   group('dossier, placer', () {
     LigneArrivee acceptee() => ligneArriveeDeTest(
       vue: 'acceptees',
@@ -1394,10 +1382,10 @@ void main() {
       );
     });
 
-    // FINITIONS2 (reste de la PR #963) : la ligne d'un eleve du resultat
-    // vient du gabarit de la langue (`ge.placement.ligneEleve`), jamais
-    // d'une chaine en dur : en arabe, ni espace insecable ni deux-points a
-    // la francaise, le prenom et le resultat isoles.
+    // FINITIONS2 : la ligne d'un eleve du resultat vient du gabarit de la
+    // langue (`ge.placement.ligneEleve`), jamais d'une chaine en dur : en
+    // arabe, ni espace insecable ni deux-points a la francaise, le prenom et le
+    // resultat isoles.
     for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
       testWidgets('la ligne d un eleve suit la langue (${langue.name})', (
         tester,
@@ -1544,8 +1532,6 @@ void main() {
     }
   });
 
-  // Captures LOT 4 ter (CAPTURE_DIR=docs/current/captures/E2E/LOT4TER) :
-  // l'avis en haut en arabe, mis en miroir, et le meme en francais.
   group('captures LOT 4 ter', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -1582,10 +1568,6 @@ void main() {
     }
   });
 
-  // Captures LOT 4 quater (CAPTURE_DIR=docs/current/captures/E2E/LOT4QUATER),
-  // vraies polices, en francais et en arabe, a 390 et 1280 : le bilan de 51
-  // eleves dont le second paquet s'arrete (haut et bas du resultat), la
-  // sous-navigation sur la file Acceptees, l'avis sous la recherche.
   group('captures LOT 4 quater', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -1789,10 +1771,9 @@ void main() {
     });
   });
 
-  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026, remplace le LOT 4 quater
-  // et FINITIONS2) : l'avis est toujours en haut de l'ecran, au telephone
-  // comme au bureau ; la page ne le fait plus descendre sous ses controles.
-  // L'avis vient d'un filtre qui retire la selection (DECISION-LISTES §3.6).
+  // L'avis est toujours en haut de l'ecran, au telephone comme au bureau ; la
+  // page ne le fait plus descendre sous ses controles. L'avis vient d'un filtre
+  // qui retire la selection.
   group('avis et recherche au telephone', () {
     // Au bureau, l'avis reste dans la bande du haut : il ne couvre pas
     // l'en-tete du tableau (un avis d'echec reste jusqu'a sa fermeture).
@@ -1941,9 +1922,9 @@ void main() {
     }
   });
 
-  // FINITIONS-MANQUES (suite de la PR #960) : en arabe, la ligne d'un eleve
-  // ne garde ni l'espace insecable ni les deux-points a la francaise ; le
-  // prenom et le resultat sont isoles (U+2068, U+2069).
+  // En arabe, la ligne d'un eleve ne garde ni l'espace insecable ni les
+  // deux-points a la francaise ; le prenom et le resultat sont isoles (U+2068,
+  // U+2069).
   group('ligne d un eleve en arabe', () {
     tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
 
@@ -2045,9 +2026,8 @@ void main() {
     }
   });
 
-  // Captures FINITIONS2 (CAPTURE_DIR=docs/current/captures/E2E/FINITIONS2),
-  // vraies polices, fr et ar, 390 et 1280 : l'avis apres un placement par
-  // lots de 3 eleves (2 places, 1 refuse) puis « Fermer ».
+  // Captures FINITIONS2, vraies polices, fr et ar, 390 et 1280 : l'avis apres
+  // un placement par lots de 3 eleves (2 places, 1 refuse) puis « Fermer ».
   group('captures FINITIONS2', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -2086,9 +2066,7 @@ void main() {
     }
   });
 
-  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026, capture du telephone :
-  // l'avis tombe vers 28 % de l'ecran sur un dossier) : sur le dossier ouvert
-  // par-dessus la liste, l'avis est en haut de l'ecran.
+  // Sur le dossier ouvert par-dessus la liste, l'avis est en haut de l'ecran.
   group('MISE-A-JOUR-SILENCIEUSE : avis en haut sur le dossier', () {
     for (final (double, double) taille in const <(double, double)>[
       (390, 844),
@@ -2110,8 +2088,8 @@ void main() {
     }
   });
 
-  // Captures R3 (CAPTURE_DIR=docs/current/captures/E2E/MISE-A-JOUR-SILENCIEUSE)
-  // : l'avis en haut sur le dossier d'une demande, fr et ar, 390 et 1440.
+  // Captures R3 : l'avis en haut sur le dossier d'une demande, fr et ar, 390 et
+  // 1440.
   group('captures MISE-A-JOUR-SILENCIEUSE dossier', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

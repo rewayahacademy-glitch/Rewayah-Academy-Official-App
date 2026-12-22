@@ -23,12 +23,12 @@ import 'status_pill.dart';
 ///
 /// Regles portees par l'API :
 ///
-/// - l'action n'est rendue que si elle a un libelle ET un geste : un bouton
-///   qui ne peut pas aboutir n'est pas rendu (`lib/CLAUDE.md`) ;
+/// - l'action n'est rendue que si elle a un libelle ET un geste : un bouton qui
+/// ne peut pas aboutir n'est pas rendu ;
 /// - le ton choisit la paire douce du cercle ([TonEtat]), jamais une couleur
-///   pleine : la seule zone pleine de l'ecran reste l'action principale ;
-/// - l'icone du cercle est decorative, exclue de l'arbre semantique ; le
-///   titre est annonce comme un en-tete.
+/// pleine : la seule zone pleine de l'ecran reste l'action principale ;
+/// - l'icone du cercle est decorative, exclue de l'arbre semantique ; le titre
+/// est annonce comme un en-tete.
 class EcranResultat extends StatelessWidget {
   /// Cree un ecran resultat.
   const EcranResultat({
@@ -213,8 +213,8 @@ class EcranResultat extends StatelessWidget {
                 niveau: NiveauAction.tertiaire,
               ),
             ],
-            // BRAND-ORN-1 : la signature ferme une confirmation (le « recu »),
-            // jamais une erreur ni un etat d'attente.
+            // La signature ferme une confirmation (le « recu »), jamais une
+            // erreur ni un etat d'attente.
             if (ton == TonEtat.succes) ...<Widget>[
               Ecart.vXxl,
               const OrnementMarque.signature(),

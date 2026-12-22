@@ -1,5 +1,5 @@
-// LG-7 (22/12/2026) : un texte écrit dans une feuille ne se perd pas quand on
-// touche à côté, qu'on glisse ou qu'on revient en arrière.
+// Un texte écrit dans une feuille ne se perd pas quand on touche à côté, qu'on
+// glisse ou qu'on revient en arrière.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

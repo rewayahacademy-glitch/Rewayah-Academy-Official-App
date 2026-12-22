@@ -1,19 +1,17 @@
 // « Recevoir mes paiements » : la surface personnelle de l'enseignant pour sa
 // paie (route partagee `/compte/paiements-recus`, dans la coquille du role
-// connecte). Refondue par le lot FINANCE-ENSEIGNANT (06/11/2026) sur la
-// decision du directeur du 06/11 : la paie part par paiement groupe Wise ;
-// l'enseignant saisit lui-meme ses coordonnees bancaires.
+// connecte).
 //
 // Dans l'ordre : la notice quand les coordonnees manquent (une alerte va en
 // tete), mes coordonnees (numeros masques par le serveur sauf les 4 derniers
 // caracteres), mes versements recus (notes par la direction), l'historique de
-// mes changements. Un seul bouton plein, en bas : « Renseigner mes
-// coordonnees » ou « Modifier mes coordonnees ». « Retirer » est un lien,
-// confirme avant d'agir ; rien n'est efface cote serveur.
+// mes changements. Un seul bouton plein, en bas : « Renseigner mes coordonnees
+// » ou « Modifier mes coordonnees ». « Retirer » est un lien, confirme avant
+// d'agir ; rien n'est efface cote serveur.
 //
-// La page ne prend aucun identifiant : elle lit « moi » par le port. Cinq
-// etats : chargement, contenu, (aucune coordonnee = etat metier avec sa
-// notice), erreur, hors ligne ; sans source : « Pas encore disponible ».
+// La page ne prend aucun identifiant : elle lit « moi » par le port. Cinq etats
+// : chargement, contenu, (aucune coordonnee = etat metier avec sa notice),
+// erreur, hors ligne ; sans source : « Pas encore disponible ».
 
 import 'dart:async';
 

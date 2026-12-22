@@ -1,12 +1,11 @@
-// MESSAGERIE-COULEURS (directeur, 16/11/2026, capture en sombre sur ordinateur) :
-// le champ d'ecriture grandit avec le texte, mais son rayon suivait sa hauteur
+// Le champ d'ecriture grandit avec le texte, mais son rayon suivait sa hauteur
 // (`AppRadius.full`, ramene a la moitie de la hauteur) : a quatre lignes, un
 // demi-cercle dont les coins mangeaient le debut et la fin des lignes.
 //
 // Le rayon est FIXE (`AppRadius.lg`) : a 1, 3 et 6 lignes, a 390 et 1440, en
 // francais et en arabe, a l'echelle de texte x2, aucun glyphe visible ne sort
-// de la zone interieure arrondie, et le rayon reste le meme au-dela d'une ligne.
-// Contre-epreuve : echoue avec `AppRadius.arrondiFull`.
+// de la zone interieure arrondie, et le rayon reste le meme au-dela d'une
+// ligne. Contre-epreuve : echoue avec `AppRadius.arrondiFull`.
 
 import 'dart:math' as math;
 

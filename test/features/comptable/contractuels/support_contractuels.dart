@@ -1,5 +1,5 @@
-// Le montage commun des tests de W06 (CPT-CTR-1) : les trois pages de la voie
-// sur un routeur minimal (la liste, le detail, le formulaire et un W03 de
+// Le montage commun des tests de W06 : les trois pages de la voie sur un
+// routeur minimal (la liste, le detail, le formulaire et un W03 de
 // substitution), le port de demonstration, le reseau et la visibilite des
 // montants fixes. Aucun serveur.
 

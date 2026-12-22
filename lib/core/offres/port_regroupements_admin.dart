@@ -1,43 +1,35 @@
-/// OFFRES-ADM-1 : les demandes semblables, reunies cote administration, et la
-/// creation d'une classe depuis l'une d'elles.
+/// Les demandes semblables, reunies cote administration, et la creation d'une
+/// classe depuis l'une d'elles.
 ///
-/// Decision du directeur du 09/10/2026 (`DECISION-OFFRES-GROUPES-2026-10-09.md`
-/// §3) : le systeme regroupe les demandes qui se ressemblent (memes jours,
-/// meme heure locale pour chacun, meme fuseau, meme public, meme langue ;
-/// jours tries et dedoublonnes ; l'heure peut differer d'un jour a l'autre,
-/// contrat C-11 bis) ; a la creation, les eleves du regroupement sont integres a
-/// la classe ; un enseignant est aussitot propose, que l'administration
-/// confirme.
 ///
 /// Ce que le serveur porte, et que Flutter ne decide jamais :
 ///
-/// - **le regroupement lui-meme** : [PortRegroupementsAdmin.regroupements]
-///   rend des regroupements deja formes. L'ecran ne compare aucune demande ;
+/// - **le regroupement lui-meme** : [PortRegroupementsAdmin.regroupements] rend
+/// des regroupements deja formes. L'ecran ne compare aucune demande ;
 /// - **le quota** ([RegroupementDemandes.quota]) : lu dans `app_config` par le
-///   serveur (5 enfants, 6 adultes au 09/10), jamais ecrit dans le client ;
+/// serveur, jamais ecrit dans le client ;
 /// - **les heures dans les autres fuseaux**
-///   ([RegroupementDemandes.autresFuseaux]) : calculees par le serveur, qui a
-///   la base des fuseaux ; le client n'en convertit aucune ;
+/// ([RegroupementDemandes.autresFuseaux]) : calculees par le serveur, qui a la
+/// base des fuseaux ; le client n'en convertit aucune ;
 /// - **la creation atomique** : [PortRegroupementsAdmin.creerClasse] cree la
-///   classe et y integre les eleves en une seule transaction, et rend
-///   [CreationDejaFaite] a tout appel qui arrive apres la premiere creation
-///   (deux membres de la direction sur le meme regroupement). La meme
-///   `cleEnvoi` rejouee rend le meme resultat (idempotence) ;
+/// classe et y integre les eleves en une seule transaction, et rend
+/// [CreationDejaFaite] a tout appel qui arrive apres la premiere creation (deux
+/// membres de la direction sur le meme regroupement). La meme `cleEnvoi`
+/// rejouee rend le meme resultat (idempotence) ;
 /// - **les capacites** : [RegroupementDemandes.peutCreerClasse] et
-///   [ClasseSansEnseignant.peutAffecterEnseignant] disent ce que la personne
-///   connectee peut faire. L'ecran lit ces capacites, jamais un role ;
-/// - **les notifications aux familles**, a chaque transition (§4).
+/// [ClasseSansEnseignant.peutAffecterEnseignant] disent ce que la personne
+/// connectee peut faire. L'ecran lit ces capacites, jamais un role ;
+/// - **les notifications aux familles**, a chaque transition.
 ///
 /// Aucun branchement serveur ici : en production le port est absent
-/// ([portRegroupementsAdminProvider] vaut `null`) et l'ecran le dit
-/// (« disponible au branchement serveur »), sans rien inventer. La
-/// demonstration le surcharge.
+/// ([portRegroupementsAdminProvider] vaut `null`) et l'ecran le dit («
+/// disponible au branchement serveur »), sans rien inventer. La demonstration
+/// le surcharge.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../capacites/capacite_indisponible.dart';
 import '../capacites/port_enseignants_classe.dart' show GenreClasse;
 import 'decoupage_classes.dart';
 import 'occurrence_creneau.dart';
@@ -108,13 +100,13 @@ class ClasseSansEnseignant {
   /// l'enseignant de cette classe.
   final bool peutAffecterEnseignant;
 
-  /// R16 : le numero de cette classe parmi les classes paralleles de meme
-  /// cle (meme categorie, memes jours, meme heure), attribue par le serveur.
-  /// Nul tant que le serveur ne le rend pas (ligne Contrats a demander).
+  /// Le numero de cette classe parmi les classes paralleles de meme cle (meme
+  /// categorie, memes jours, meme heure), attribue par le serveur. Nul tant que
+  /// le serveur ne le rend pas (ligne Contrats a demander).
   final int? numeroDansFamille;
 
-  /// R16 : un code court lisible attribue par le serveur, a defaut de
-  /// numero. Nul tant que le serveur ne le rend pas.
+  /// Un code court lisible attribue par le serveur, a defaut de numero. Nul
+  /// tant que le serveur ne le rend pas.
   final String? codeCourt;
 }
 
@@ -220,19 +212,19 @@ class RegroupementDemandes {
   /// enseignant. Nul : aucune classe encore.
   final ClasseSansEnseignant? classe;
 
-  /// R3 : le nombre de classes que ces demandes permettent d'ouvrir (minimum
-  /// et maximum d'`app_config`), calcule par le serveur. Nul tant que le
-  /// serveur ne le rend pas : [classesPossiblesLues] retombe alors sur le
-  /// seul quota connu, sans inventer de minimum.
+  /// Le nombre de classes que ces demandes permettent d'ouvrir (minimum et
+  /// maximum d'`app_config`), calcule par le serveur. Nul tant que le serveur
+  /// ne le rend pas : [classesPossiblesLues] retombe alors sur le seul quota
+  /// connu, sans inventer de minimum.
   final int? classesPossibles;
 
-  /// R16 : le numero que portera la prochaine classe creee sur cette cle,
-  /// attribue par le serveur. Nul tant que le serveur ne le rend pas.
+  /// Le numero que portera la prochaine classe creee sur cette cle, attribue
+  /// par le serveur. Nul tant que le serveur ne le rend pas.
   final int? numeroProchaineClasse;
 
-  /// R3 : le minimum d'eleves d'une classe pour ce public, lu dans
-  /// `app_config` par le serveur. Nul tant qu'il ne le rend pas : le reste
-  /// d'un decoupage attend alors, aucun minimum n'est invente.
+  /// Le minimum d'eleves d'une classe pour ce public, lu dans `app_config` par
+  /// le serveur. Nul tant qu'il ne le rend pas : le reste d'un decoupage attend
+  /// alors, aucun minimum n'est invente.
   final int? minimum;
 
   /// R1, R16 : le nombre de classes deja ouvertes sur la meme cle (meme
@@ -240,17 +232,13 @@ class RegroupementDemandes {
   /// elle n'en ecrase aucune.
   final int? classesExistantes;
 
-  /// R3 : le decoupage de ces demandes en classes, tel que le serveur le
-  /// fera (maximum = [quota], minimum = [minimum]).
+  /// Le decoupage de ces demandes en classes, tel que le serveur le fera
+  /// (maximum = [quota], minimum = [minimum]).
   DecoupageClasses get decoupage => decouperDemandes(
     demandes: nombreEleves,
     maximum: quota,
     minimum: minimum,
   );
-
-  /// Le nombre de classes possibles : celui du serveur, sinon celui du
-  /// decoupage (jamais une classe sous le minimum connu).
-  int get classesPossiblesLues => classesPossibles ?? decoupage.classes;
 
   /// Vrai quand le quota est atteint : la classe peut ouvrir complete.
   bool get pret => nombreEleves >= quota;
@@ -303,7 +291,7 @@ enum ResultatAffectation {
   dejaAffecte,
 }
 
-/// Le port des regroupements de demandes (OFFRES-ADM-1).
+/// Le port des regroupements de demandes.
 abstract interface class PortRegroupementsAdmin {
   /// Les regroupements ouverts : ceux qui attendent leur classe, et ceux
   /// dont la classe attend son enseignant.
@@ -331,23 +319,3 @@ abstract interface class PortRegroupementsAdmin {
 /// Le port : absent avant le branchement serveur.
 final Provider<PortRegroupementsAdmin?> portRegroupementsAdminProvider =
     Provider<PortRegroupementsAdmin?>((Ref _) => null);
-
-/// L'identifiant de la dependance serveur, pour la trace et les tests
-/// (jamais affiche).
-const String dependanceRegroupements = 'DB-OFFRES-ADM-1';
-
-/// Les regroupements ouverts. Sans port : [CapaciteIndisponible], que
-/// l'ecran dit en clair. Aucune retentative automatique : une source
-/// indisponible le reste, et un echec se relit par « Reessayer ».
-final FutureProvider<List<RegroupementDemandes>> regroupementsAdminProvider =
-    FutureProvider<List<RegroupementDemandes>>((Ref ref) {
-      final PortRegroupementsAdmin? port = ref.watch(
-        portRegroupementsAdminProvider,
-      );
-      if (port == null) {
-        return Future<List<RegroupementDemandes>>.error(
-          const CapaciteIndisponible(dependanceRegroupements),
-        );
-      }
-      return port.regroupements();
-    }, retry: (int _, Object _) => null);

@@ -1,9 +1,9 @@
-// CAND-01 : le parcours du candidat dans la Salle d'examen, de la presentation
-// a l'envoi. Les etats de la fiche, chacun rendu : chargement, contenu, erreur,
-// hors ligne, capacite indisponible, aucune candidature, lecture seule ; puis
-// la presentation, une question par ecran, la grille, le fuseau, le
-// recapitulatif, les conditions de remuneration (en pourcentage, jamais un
-// montant), le cadre religieux, l'envoi et chacun de ses refus.
+// Le parcours du candidat dans la Salle d'examen, de la presentation a l'envoi.
+// Les etats de la fiche, chacun rendu : chargement, contenu, erreur, hors
+// ligne, capacite indisponible, aucune candidature, lecture seule ; puis la
+// presentation, une question par ecran, la grille, le fuseau, le recapitulatif,
+// les conditions de remuneration (en pourcentage, jamais un montant), le cadre
+// religieux, l'envoi et chacun de ses refus.
 
 import 'dart:async';
 
@@ -149,7 +149,7 @@ void main() {
         expect(
           _texte(t.reseau.horsLigne),
           findsNothing,
-        ); // FIN-01 : plus de bandeau
+        );
       },
     );
 
@@ -471,7 +471,7 @@ void main() {
         await toucherCle(tester, 'option-publics-6_9');
         await toucherCle(tester, 'option-publics-adultes');
         await continuer(tester);
-        // H20 (18/12/2026) : le pays ou l'on vit, puis la ville.
+        // Le pays ou l'on vit, puis la ville.
         expect(
           _texte(t.recrutement.parcours.q.paysResidence.titre),
           findsOneWidget,
@@ -602,7 +602,7 @@ void main() {
         expect(_texte(l.poular), findsOneWidget);
         expect(l.poular, allOf(contains('peul'), contains('fulfulde')));
         for (final String nom in <String>[
-          // CANDIDATS-FLUX (06/11/2026) : malinke et mandinka, une carte.
+          // Malinke et mandinka, une carte.
           t.candidatsFlux.langues.man,
           l.sus,
           l.sw,
@@ -693,9 +693,9 @@ void main() {
           _texte(t.recrutement.parcours.q.languesExplication.explication),
           findsOneWidget,
         );
-        // Poular, malinke, francais, anglais, portugais : des cours existent
-        // (06/11/2026) ; les autres du public : pas encore ; « autre langue » a
-        // sa propre phrase.
+        // Poular, malinke, francais, anglais, portugais : des cours existent ;
+        // les autres du public : pas encore ; « autre langue » a sa propre
+        // phrase.
         expect(_texte(l.dansReferentiel), findsNWidgets(5));
         expect(_texte(l.horsReferentiel), findsNWidgets(6));
         expect(_texte(l.autreDescription), findsOneWidget);
@@ -781,8 +781,8 @@ void main() {
           findsOneWidget,
         );
         await continuer(tester);
-        // H20 (18/12/2026) : la ville vient juste apres le pays, puis les
-        // disponibilites ; on les passe jusqu'au compte bancaire.
+        // La ville vient juste apres le pays, puis les disponibilites ; on les
+        // passe jusqu'au compte bancaire.
         bool apresLePays = false;
         for (final (String nom, List<String> touches) in parcoursComplet) {
           if (nom == 'compteBancaire') {
@@ -798,8 +798,8 @@ void main() {
             apresLePays = true;
           }
         }
-        // VERSEMENT-QUESTIONS : le compte bancaire d'abord ; « oui », le pays de
-        // ce compte repart de la residence, modifiable.
+        // Le compte bancaire d'abord ; « oui », le pays de ce compte repart de
+        // la residence, modifiable.
         await toucherCle(tester, 'option-compteBancaire-oui');
         await continuer(tester);
         expect(
@@ -1097,7 +1097,7 @@ void main() {
               'ijazaPresentable': 'oui',
               'experienceDebutants': 'oui',
               'publics': <String>['adultes'],
-              // H20 : le pays ou l'on vit precede la ville.
+              // Le pays ou l'on vit precede la ville.
               'paysResidence': 'GN',
               'fuseauIana': 'Africa/Conakry',
             },
@@ -1448,9 +1448,9 @@ void main() {
           if (nom == 'paysResidence') {
             await toucherCle(tester, 'option-paysResidence-SA');
           } else if (nom == 'operateurs') {
-            // VERSEMENT-QUESTIONS (16/11/2026) : sans compte (« non », le cas
-            // de parcoursComplet), le pays du mobile money puis ses services :
-            // en Arabie saoudite, seul le virement est confirme.
+            // Sans compte (« non », le cas de parcoursComplet), le pays du
+            // mobile money puis ses services : en Arabie saoudite, seul le
+            // virement est confirme.
             break;
           } else {
             for (final String cle in touches) {

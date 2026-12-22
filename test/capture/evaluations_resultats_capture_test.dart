@@ -1,10 +1,9 @@
-// MOTS-CAHIER (pilote et garde-cap, 11/11/2026) : la page Evaluations de la
-// direction affiche les resultats avec les mots de mots-rewayah section 4
-// (« Étape validée », « Quelques points sont à renforcer », « Une nouvelle
-// vérification est nécessaire »), jamais « Réussi », « Échec » ni « À
-// revoir ». Donnees fictives, 390, francais et arabe.
+// La page Evaluations de la direction affiche les resultats avec les mots de
+// mots-rewayah section 4 (« Étape validée », « Quelques points sont à renforcer
+// », « Une nouvelle vérification est nécessaire »), jamais « Réussi », « Échec
+// » ni « À revoir ». Donnees fictives, 390, francais et arabe.
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

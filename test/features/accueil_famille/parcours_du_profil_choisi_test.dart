@@ -10,10 +10,9 @@ import 'package:rewayah_academy/features/accueil_famille/parcours_du_profil_choi
 import '../../parcours/faux_service_offres.dart';
 import '../../support/harnais.dart';
 
-/// Non-regression (11/11/2026) : avec un profil ajoute puis choisi, l'accueil
-/// ne montrait pas son parcours mais celui de TOUS les apprentis du foyer
-/// (« Le parcours de Dyna », trois enfants deja en classe dans « Horaire a
-/// choisir »).
+/// Non-regression : avec un profil ajoute puis choisi, l'accueil ne montrait
+/// pas son parcours mais celui de TOUS les apprentis du foyer (« Le parcours de
+/// Dyna », trois enfants deja en classe dans « Horaire a choisir »).
 void main() {
   final DateTime fait = DateTime(2026, 9, 20, 10);
 

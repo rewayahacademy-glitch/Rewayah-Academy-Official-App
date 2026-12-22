@@ -40,8 +40,8 @@ class CarteLignes extends StatelessWidget {
           children: <Widget>[
             for (int i = 0; i < lignes.length; i++) ...<Widget>[
               if (i > 0) const FiletCarte(),
-              // H7 : chaque ligne sait si un filet la precede ([FondDeLigne]).
-              // La cle de la ligne suit la ligne (ordre change, etat garde).
+              // Chaque ligne sait si un filet la precede ([FondDeLigne]). La
+              // cle de la ligne suit la ligne (ordre change, etat garde).
               LigneDansCarte(
                 key: switch (lignes[i].key) {
                   final Key cle => ValueKey<Key>(cle),
@@ -88,21 +88,19 @@ class LigneDansCarte extends InheritedWidget {
       apresFilet != ancien.apresFilet;
 }
 
-/// Le fond plein d'une ligne posee dans une carte (H7, traits fugitifs du
-/// 17/12/2026).
+/// Le fond plein d'une ligne posee dans une carte.
 ///
 /// Un [FiletCarte] n'a pas de hauteur : il se peint dans le haut de la ligne
-/// qui le suit. Une ligne qui peint son propre fond (la couleur de la carte,
-/// ou celle du survol) le recouvre, mais son bord du haut et le bord du filet
-/// tombent sur le meme pixel : a un rapport de pixels non entier (2,625 ou
-/// 2,75 sur les telephones), ce pixel melange les deux couches et le filet
-/// reparait un instant, en trait fin, a chaque position du defilement ou la
-/// ligne ne tombe pas juste sur un pixel. Ce fond deborde donc d'un pixel
-/// physique au-dessus de la ligne quand un filet la precede : le pixel
-/// partage est couvert en entier et le filet reste cache a toutes les
-/// positions, comme il l'est quand la ligne tombe juste. Hors d'une
-/// [CarteLignes], ou en premiere ligne, il peint exactement sa place, comme
-/// un `ColoredBox`.
+/// qui le suit. Une ligne qui peint son propre fond (la couleur de la carte, ou
+/// celle du survol) le recouvre, mais son bord du haut et le bord du filet
+/// tombent sur le meme pixel : a un rapport de pixels non entier (2,625 ou 2,75
+/// sur les telephones), ce pixel melange les deux couches et le filet reparait
+/// un instant, en trait fin, a chaque position du defilement ou la ligne ne
+/// tombe pas juste sur un pixel. Ce fond deborde donc d'un pixel physique
+/// au-dessus de la ligne quand un filet la precede : le pixel partage est
+/// couvert en entier et le filet reste cache a toutes les positions, comme il
+/// l'est quand la ligne tombe juste. Hors d'une [CarteLignes], ou en premiere
+/// ligne, il peint exactement sa place, comme un `ColoredBox`.
 class FondDeLigne extends SingleChildRenderObjectWidget {
   /// Cree le fond de [couleur] sous [child].
   const FondDeLigne({required this.couleur, super.child, super.key});
@@ -174,11 +172,10 @@ class RenderFondDeLigne extends RenderProxyBox {
 }
 
 /// UNE ligne d'une carte a lignes fines construite **ligne a ligne** (liste
-/// longue, `ListView.builder`) : chacune peint son morceau de la carte blanche
-/// (MESSAGERIE-COULEURS, directeur, 16/11/2026 : « le directeur a des centaines
-/// de conversations, il a exige la performance »). Coins arrondis en haut pour
-/// la [premiere], en bas pour la [derniere], filet entre deux lignes : l'aspect
-/// de [CarteLignes], sans perdre la construction a la demande.
+/// longue, `ListView.builder`) : chacune peint son morceau de la carte blanche.
+/// Coins arrondis en haut pour la [premiere], en bas pour la [derniere], filet
+/// entre deux lignes : l'aspect de [CarteLignes], sans perdre la construction a
+/// la demande.
 class LigneDeCarte extends StatelessWidget {
   /// Cree le morceau de carte portant [child].
   const LigneDeCarte({

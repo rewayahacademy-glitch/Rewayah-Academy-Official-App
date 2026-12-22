@@ -1,11 +1,9 @@
-// PERSONNES-UNE-PAGE, etape (a) (directeur, 20/11/2026) : captures de la ligne
-// entiere de Comptes, sur la VRAIE application et le vrai routeur en
-// demonstration d'administration. Avant : la ligne ne repondait pas, seul
-// « ... » ouvrait un menu. Apres : la ligne s'ouvre (apercu), le menu reste.
-// Comptes fictifs (aucune personne reelle).
+// Etape (a) : captures de la ligne entiere de Comptes, sur la VRAIE application
+// et le vrai routeur en demonstration d'administration. Avant : la ligne ne
+// repondait pas, seul « ... » ouvrait un menu. Apres : la ligne s'ouvre
+// (apercu), le menu reste. Comptes fictifs (aucune personne reelle).
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Les PNG du lot
-// sont ranges dans `docs/current/captures/E2E/personnes-ligne/`.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -1,7 +1,7 @@
-// ADM-CAHIER-LECTURE : la direction lit les cahiers d'une classe, en lecture
-// seule, avec l'etiquette « Interne, jamais montre a la famille », puis ouvre
-// l'apercu familial. Tous les etats : chargement, contenu, vide, erreur, hors
-// ligne, indisponible, refuse. Aucune route nouvelle : des feuilles.
+// La direction lit les cahiers d'une classe, en lecture seule, avec l'etiquette
+// « Interne, jamais montre a la famille », puis ouvre l'apercu familial. Tous
+// les etats : chargement, contenu, vide, erreur, hors ligne, indisponible,
+// refuse. Aucune route nouvelle : des feuilles.
 
 import 'dart:async';
 

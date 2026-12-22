@@ -1,12 +1,12 @@
-// PRAXIS-VISIBLE : « L'avis de Praxis » dans le dossier d'un candidat, a cote
-// des informations du dossier (colonne de gauche au bureau, sous les
-// propositions ; dans le fil de la page au telephone).
+// « L'avis de Praxis » dans le dossier d'un candidat, a cote des informations
+// du dossier (colonne de gauche au bureau, sous les propositions ; dans le fil
+// de la page au telephone).
 //
 // La carte montre ce que le serveur rend, mot pour mot : l'etiquette, la
 // confiance, les criteres notes (eux seuls), la synthese en phrases, le
 // contexte (theme, constat, effet, source), le texte court, la date, et la pile
-// ou Praxis a range le dossier avec sa raison. Une phrase fixe le rappelle :
-// « Un avis de l'assistant, pas une decision. » Rien ne s'y decide.
+// ou Praxis a range le dossier avec sa raison. Une phrase fixe le rappelle : «
+// Un avis de l'assistant, pas une decision. » Rien ne s'y decide.
 //
 // Etats : chargement (squelette), contenu, « pas encore lu » (phrase calme),
 // erreur (phrase vraie et « Reessayer »), hors ligne (l'etat commun). Un refus
@@ -306,9 +306,9 @@ class _ElementContexte extends StatelessWidget {
           children: <Widget>[
             TexteSansCoupure(
               element.theme,
-              // Plus petit que le titre de la section (HIER-1) ; il se
-              // distingue du constat par son encre forte, pas par une graisse
-              // posee a la main (jetons).
+              // Plus petit que le titre de la section ; il se distingue du
+              // constat par son encre forte, pas par une graisse posee a la
+              // main (jetons).
               style: palette.inkStrong.applyTo(
                 textes.bodyMedium ?? const TextStyle(),
               ),

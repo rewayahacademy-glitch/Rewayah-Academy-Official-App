@@ -1,29 +1,29 @@
-// ILE-SALLE (directeur, 11/11/2026) : « il faut faire bon usage de la pilule.
-// Pense a la Dynamic Island de Apple » ; l'effet liquide de la barre de
-// navigation, « mais en le readaptant a la situation ».
+// « il faut faire bon usage de la pilule. Pense a la Dynamic Island de Apple »
+// ; l'effet liquide de la barre de navigation, « mais en le readaptant a la
+// situation ».
 //
 // Une capsule dont la forme suit son contenu comme une goutte :
 //
 // - Le contenu est mesure a sa taille naturelle ; la capsule va vers cette
-//   taille sur deux ressorts de l'effet liquide (`IndicateurLiquide`) : la
-//   dimension qui change le plus est le bord de devant, raide
-//   ([AppMouvement.ressortGoutteTete]) ; l'autre suit, plus souple
-//   ([AppMouvement.ressortGoutteQueue]). La capsule s'etire donc dans le sens
-//   du changement, puis se reforme. Amortissement critique, et chaque bord
-//   est borne entre son depart et sa cible : **aucun rebond**, jamais un
-//   depassement de la cible.
+// taille sur deux ressorts de l'effet liquide (`IndicateurLiquide`) : la
+// dimension qui change le plus est le bord de devant, raide
+// ([AppMouvement.ressortGoutteTete]) ; l'autre suit, plus souple
+// ([AppMouvement.ressortGoutteQueue]). La capsule s'etire donc dans le sens du
+// changement, puis se reforme. Amortissement critique, et chaque bord est borne
+// entre son depart et sa cible : **aucun rebond**, jamais un depassement de la
+// cible.
 // - La taille de la mise en page suit la capsule, sans saut ni rebond : les
-//   voisins glissent une fois, dans un seul sens, ils ne tremblent pas.
+// voisins glissent une fois, dans un seul sens, ils ne tremblent pas.
 // - Le contenu est peint a sa taille finale, decoupe par la capsule : il ne se
-//   recompose pas a chaque image (seule la forme bouge).
+// recompose pas a chaque image (seule la forme bouge).
 // - Miroir arabe naturel : l'alignement est directionnel (debut, fin).
 // - « Reduire les animations » : la capsule prend sa taille d'un coup.
 // - Aucun geste n'est retenu : le contenu recoit le toucher des la premiere
-//   image, la forme ne le retarde jamais (DECISION-FLUIDITE).
+// image, la forme ne le retarde jamais.
 //
 // Le mouvement signale un changement, il ne decore pas : au repos, rien ne
-// bouge (aucune boucle, aucune respiration). Pendant qu'un eleve recite,
-// l'ile ne change que si son contenu change.
+// bouge (aucune boucle, aucune respiration). Pendant qu'un eleve recite, l'ile
+// ne change que si son contenu change.
 //
 // [FonduLiquide] fond un contenu sortant dans un contenu entrant a l'interieur
 // de l'ile : **fondu et leger glissement**, pas de flou. Un flou

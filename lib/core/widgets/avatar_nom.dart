@@ -176,9 +176,8 @@ class AvatarNom extends StatelessWidget {
   /// URL signee de la photo, quand l'ecran en a une.
   final String? urlSignee;
 
-  /// PHOTOS-A (04/11/2026) : l'id de la personne. Fourni, l'image vient de la
-  /// source unique ([photoPersonneProvider]) et [urlSignee] est ignoree : la
-  /// photo posee apparait partout sans recharger.
+  /// Fourni, l'image vient de la source unique ([photoPersonneProvider]) et
+  /// [urlSignee] est ignoree : la photo posee apparait partout sans recharger.
   final String? personneId;
 
   /// Le diametre du cercle, pris dans [AppAvatar].
@@ -217,21 +216,19 @@ class AvatarNom extends StatelessWidget {
   final bool cercleEnHaut;
 
   /// En ligne seulement : vrai pour que le texte prenne toute la place
-  /// restante, et que [fin] aille donc au bout de la rangee quelle que soit
-  /// la longueur du prenom (carte d'un membre du Foyer, revue FI-2-R M1).
-  /// Faux par defaut : [fin] suit le texte.
+  /// restante, et que [fin] aille donc au bout de la rangee quelle que soit la
+  /// longueur du prenom. Faux par defaut : [fin] suit le texte.
   final bool texteEtire;
 
-  /// En ligne seulement : l'espace entre le cercle et le texte
-  /// (defaut [AppSpacing.md]).
+  /// En ligne seulement : l'espace entre le cercle et le texte.
   final double? ecart;
 
-  /// COHERENCE-VISUELLE (11/12/2026) : l'id du profil eleve dont la couleur
-  /// (`student_profiles.accent_key`, choisie par le tuteur) habille le
-  /// cercle : fond des initiales et anneau complet de la couleur, jamais un
-  /// bandeau sur un seul cote. La couleur est LUE ici
-  /// ([accentsProfilsProvider]) ; sans choix, lecture en cours ou refusee, le
-  /// cercle reste neutre, jamais une couleur au hasard. `null` : neutre.
+  /// L'id du profil eleve dont la couleur (`student_profiles.accent_key`,
+  /// choisie par le tuteur) habille le cercle : fond des initiales et anneau
+  /// complet de la couleur, jamais un bandeau sur un seul cote. La couleur est
+  /// LUE ici ([accentsProfilsProvider]) ; sans choix, lecture en cours ou
+  /// refusee, le cercle reste neutre, jamais une couleur au hasard. `null` :
+  /// neutre.
   final String? couleurDuProfil;
 
   @override
@@ -272,8 +269,8 @@ class AvatarNom extends StatelessWidget {
         children: <Widget>[
           cercleHabille,
           if (afficherNom || ligneRole != null) Ecart.vXs,
-          // COUPE-MOTS-1 : nom et role passent a la ligne entre leurs mots,
-          // jamais dans un mot (« Administrat / eur » a 200 %).
+          // Nom et role passent a la ligne entre leurs mots, jamais dans un mot
+          // (« Administrat / eur » a 200 %).
           if (afficherNom)
             TexteSansCoupure(
               affiche,
@@ -319,21 +316,20 @@ class AvatarNom extends StatelessWidget {
 
 /// **La tuile video sans image** : le seul rendu d'un cadre video dont la
 /// camera ne publie pas (salle de seance, salle du controleur, classe live,
-/// vignette de l'enseignant). VIDEO-TUILE-1, revue du directeur du 02/10/2026 :
-/// « le nom est colle a gauche de l'avatar au lieu du centre ».
+/// vignette de l'enseignant).
 ///
 /// - le petit cercle ([AppAvatar.moyen]) et le nom **centre juste dessous**,
-///   ensemble au centre de la tuile, sur le meme axe vertical ;
+/// ensemble au centre de la tuile, sur le meme axe vertical ;
 /// - le cadre ne pose plus d'etiquette de nom en bas a gauche dans ce cas ;
 /// - le micro coupe ([libelleMicroCoupe]) se pose a cote du nom ; un
-///   emplacement vide de meme largeur lui fait face, pour que le nom reste
-///   centre sur le cercle ;
+/// emplacement vide de meme largeur lui fait face, pour que le nom reste centre
+/// sur le cercle ;
 /// - « Sans image » ne s'ecrit pas : le cercle le dit deja. Le lecteur d'ecran
-///   le garde dans la semantique ([libelleSansImage]) ;
+/// le garde dans la semantique ([libelleSansImage]) ;
 /// - rien ne deborde : le nom passe a la ligne entre deux mots, jamais au
-///   milieu d'un mot ([TexteSansCoupure]) ni avec des points de suspension, et
-///   le bloc se reduit ([FittedBox]) quand la tuile est trop courte, a 200 %
-///   de texte comme a six visages ;
+/// milieu d'un mot ([TexteSansCoupure]) ni avec des points de suspension, et le
+/// bloc se reduit ([FittedBox]) quand la tuile est trop courte, a 200 % de
+/// texte comme a six visages ;
 /// - [coin] (barres de reseau) reste dans le coin bas de fin de la tuile.
 class TuileSansImage extends StatelessWidget {
   /// Cree la tuile.
@@ -353,27 +349,26 @@ class TuileSansImage extends StatelessWidget {
     this.avatar,
   });
 
-  /// RA-STAFF (14/11/2026) : un avatar deja compose a la place de celui de la
-  /// personne (l'icone de l'academie, `MarqueStaff.avatar`), ou `null`.
+  /// RA-STAFF : un avatar deja compose a la place de celui de la personne
+  /// (l'icone de l'academie, `MarqueStaff.avatar`), ou `null`.
   final Widget? avatar;
 
   /// Le diametre du cercle, pris dans [AppAvatar] : [AppAvatar.moyen] par
   /// defaut ; un grand cadre de visage pose [AppAvatar.grand] (VISAGES).
   final double diametre;
 
-  /// L'id de la personne (PHOTOS-A) : l'image vient alors de la source
-  /// unique, [urlSignee] est ignoree.
+  /// L'id de la personne : l'image vient alors de la source unique, [urlSignee]
+  /// est ignoree.
   final String? personneId;
 
-  /// VISAGES (directeur, 12/11/2026, point 7) : vrai pour que le cercle sans
-  /// photo prenne la couleur de la personne (son accent quand l'ecran le
-  /// connait deja, sinon une teinte stable tiree de son identifiant,
-  /// [AppPalette.teintePersonne]) au lieu de la teinte neutre. Le cadre de
-  /// visage de la salle le demande ; les autres ecrans gardent le neutre.
+  /// VISAGES : vrai pour que le cercle sans photo prenne la couleur de la
+  /// personne (son accent quand l'ecran le connait deja, sinon une teinte
+  /// stable tiree de son identifiant, [AppPalette.teintePersonne]) au lieu de
+  /// la teinte neutre. Le cadre de visage de la salle le demande ; les autres
+  /// ecrans gardent le neutre.
   final bool couleurPersonne;
 
-  /// La photo du profil (URL signee) ; `null` : les initiales dans le cercle
-  /// (salle, directeur, 26/10/2026).
+  /// La photo du profil (URL signee) ; `null` : les initiales dans le cercle.
   final String? urlSignee;
 
   /// Le prenom, source des initiales du cercle.
@@ -405,9 +400,9 @@ class TuileSansImage extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final TextStyle style = styleNom ?? textes.labelMedium ?? const TextStyle();
     final bool microCoupe = libelleMicroCoupe != null;
-    // VISAGES (point 7, capture du 12/11) : sans nom ni micro coupe (petite
-    // miniature), aucune rangee vide ne reste sous le cercle pour le pousser
-    // vers le haut : le cercle est seul, au centre exact de la tuile.
+    // VISAGES : sans nom ni micro coupe (petite miniature), aucune rangee vide
+    // ne reste sous le cercle pour le pousser vers le haut : le cercle est
+    // seul, au centre exact de la tuile.
     final bool avecNom = nom.trim().isNotEmpty;
     final bool avecRangee = avecNom || microCoupe;
 
@@ -514,13 +509,12 @@ class TuileSansImage extends StatelessWidget {
 }
 
 /// Ce qui occupe un cadre video sans image (vignette d'observation) : un petit
-/// cercle, centre dans la zone libre du cadre, avec au
-/// plus une ligne de legende dessous.
+/// cercle, centre dans la zone libre du cadre, avec au plus une ligne de
+/// legende dessous.
 ///
 /// Le cadre pose son propre nom en bas ([reserveBas] laisse la place a cette
 /// bande) : l'avatar ne le redit pas. [FittedBox] reduit le bloc plutot que de
-/// le laisser deborder, dans une vignette courte comme a 200 % de texte
-/// (CTRL-SALLE-1 : « l'avatar deborde de son cadre »).
+/// le laisser deborder, dans une vignette courte comme a 200 % de texte.
 class AvatarSansImage extends StatelessWidget {
   /// Cree le bloc.
   const AvatarSansImage({
@@ -532,8 +526,7 @@ class AvatarSansImage extends StatelessWidget {
     this.personneId,
   });
 
-  /// L'id de la personne (PHOTOS-A) : sa photo dans le cercle, sinon les
-  /// initiales.
+  /// L'id de la personne : sa photo dans le cercle, sinon les initiales.
   final String? personneId;
 
   /// Le prenom, source des initiales.

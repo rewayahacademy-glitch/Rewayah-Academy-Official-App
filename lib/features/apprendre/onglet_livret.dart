@@ -1,8 +1,4 @@
-/// ESPACE-APPRENDRE (lot 5) : l'onglet « Mon livret » de l'espace Apprendre.
-///
-/// L'onglet existe, avec son etat vide honnete : les resultats, bilans et
-/// attestations viendront avec le lot 8 (EVALUATIONS-ET-LIVRET). **Aucun faux
-/// resultat, aucun exemple.** Rien d'autre dans ce lot.
+/// L'onglet « Mon livret » de l'espace Apprendre.
 library;
 
 import 'package:flutter/material.dart';

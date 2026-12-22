@@ -1,6 +1,6 @@
-// AD-9 : politique de genre pour la revue KYC, depuis la VRAIE coque admin et
-// le vrai routeur (`?demo=admin`). Chaque parcours tape la barre laterale,
-// puis l'onglet, puis l'interrupteur (K-07).
+// Politique de genre pour la revue KYC, depuis la VRAIE coque admin et le vrai
+// routeur (`?demo=admin`). Chaque parcours tape la barre laterale, puis
+// l'onglet, puis l'interrupteur (K-07).
 
 import 'dart:async';
 
@@ -136,8 +136,8 @@ Future<void> _domaine(WidgetTester tester, AdminDomaine domaine) async {
     of: barre,
     matching: find.text(domaine.libelle),
   );
-  // NAV-SOUS-LIENS : le panneau deplie (pages du domaine ouvert) peut
-  // defiler ; on l'y fait defiler comme un utilisateur.
+  // Le panneau deplie (pages du domaine ouvert) peut defiler ; on l'y fait
+  // defiler comme un utilisateur.
   await tester.scrollUntilVisible(
     entree.hitTestable(),
     48,
@@ -212,7 +212,7 @@ void main() {
     final EtatRevueDemo etat = _etat();
     await _monter(tester, etat: etat);
 
-    // G3 : activee, la piece est hors de portee.
+    // Activee, la piece est hors de portee.
     await _domaine(tester, AdminDomaine.equipe);
     // BE-LISTE : « Personnes » ouvre Candidatures.
     await choisirSection(tester, t.dossiers.titre);
@@ -374,7 +374,7 @@ void main() {
     routeur.go(Routes.adminConfigurationPolitiqueRevueKyc);
     await _stabiliser(tester);
     expect(find.text(t.commun.etats.echecServeur.titre), findsOneWidget);
-    // AD-9-ONGLET-PROD : capacite inconnue, ni titre ni onglet reserve.
+    // Capacite inconnue, ni titre ni onglet reserve.
     expect(find.text(t.admin.politiqueRevueKyc.titre), findsNothing);
     final int avant = port.lectures;
     await tester.tap(find.text(t.commun.etats.actions.reessayer));
@@ -383,8 +383,8 @@ void main() {
     expect(find.byType(Switch), findsOneWidget);
   });
 
-  // AD9-M1 : une lecture en erreur sans reseau dit « hors ligne », pas
-  // l'echec serveur ; Reessayer relit une fois (le faux port ne sert son erreur qu'une fois).
+  // Une lecture en erreur sans reseau dit « hors ligne », pas l'echec serveur ;
+  // Reessayer relit une fois (le faux port ne sert son erreur qu'une fois).
   testWidgets('G11 ter : lecture en erreur hors ligne, etat hors ligne', (
     WidgetTester tester,
   ) async {
@@ -421,7 +421,7 @@ void main() {
     await _stabiliser(tester);
     expect(find.byType(Skeleton), findsWidgets);
     expect(find.byType(Switch), findsNothing);
-    // AD-9-ONGLET-PROD : pendant le chargement, rien du reglage reserve.
+    // Pendant le chargement, rien du reglage reserve.
     expect(find.text(t.admin.politiqueRevueKyc.titre), findsNothing);
     port.porteLecture!.complete();
     await _stabiliser(tester);
@@ -444,7 +444,7 @@ void main() {
     await _stabiliser(tester);
     expect(find.text(t.commun.etats.indisponible.titre), findsOneWidget);
     expect(find.byType(Switch), findsNothing);
-    // AD-9-ONGLET-PROD : sur la ROUTE aussi, aucun onglet reserve.
+    // Sur la ROUTE aussi, aucun onglet reserve.
     expect(find.text(t.admin.politiqueRevueKyc.titre), findsNothing);
   });
 
@@ -500,7 +500,7 @@ void main() {
     expect(find.text(t.commun.etats.indisponible.titre), findsOneWidget);
     expect(find.text(t.admin.politiqueRevueKyc.libelle), findsNothing);
     expect(find.byType(Switch), findsNothing);
-    // AD-9-ONGLET-PROD : la route tapee a la main ne montre pas l'onglet.
+    // La route tapee a la main ne montre pas l'onglet.
     expect(find.text(t.admin.politiqueRevueKyc.titre), findsNothing);
   });
 }

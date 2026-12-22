@@ -1,21 +1,19 @@
-// CORRIGER-SOURATE-DIRECTION (garde-cap, 12/11/2026) : les sourates validees
-// d'une Classe que la personne connectee peut retirer, avec le geste
-// « Retirer ». Pose sur la fiche de la Classe de la direction (et de
-// l'enseignant), sans migration :
+// Les sourates validees d'une Classe que la personne connectee peut retirer,
+// avec le geste « Retirer ». Pose sur la fiche de la Classe de la direction (et
+// de l'enseignant), sans migration :
 //
 // * la liste vient de `sourates_retirables_classe` (migration
-//   20261123820000) : la direction voit tout, sans limite ; l'enseignant ses
-//   validations des 24 dernieres heures, avec leur limite. Le role n'est
-//   jamais lu ici : la capacite est la ligne rendue par le serveur ;
+// 20261123820000) : la direction voit tout, sans limite ; l'enseignant ses
+// validations des 24 dernieres heures, avec leur limite. Le role n'est jamais
+// lu ici : la capacite est la ligne rendue par le serveur ;
 // * le nom des sourates vient de `sourates_bases_classe` (meme porte) ;
 // * le retrait passe par `retirer_sourate_validee`, avec la confirmation
-//   commune ([confirmerRetraitSourate]) : action sensible, bouton en attente
-//   anime (`DECISION-FLUIDITE-2026-11-07.md`), rien n'est montre comme fait
-//   avant la reponse du serveur ;
+// commune ([confirmerRetraitSourate]) : action sensible, bouton en attente
+// anime, rien n'est montre comme fait avant la reponse du serveur ;
 // * etats : chargement (squelette), contenu, vide (une phrase, ou rien quand
-//   [afficherSiVide] est faux), erreur (phrase et « Reessayer »), hors ligne
-//   (la liste en lecture, sans geste ; le bandeau commun dit la coupure,
-//   l'ecran ne la redit pas).
+// [afficherSiVide] est faux), erreur (phrase et « Reessayer »), hors ligne (la
+// liste en lecture, sans geste ; le bandeau commun dit la coupure, l'ecran ne
+// la redit pas).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,8 +105,7 @@ class _SouratesRetirablesClasseState
     final TextTheme textes = Theme.of(context).textTheme;
     final TextStyle discret = AppPalette.of(context).inkMuted
         .applyTo(textes.bodySmall ?? const TextStyle());
-    // L'heure limite se dit a l'heure du profil : la section ecoute le
-    // fuseau (HEURE-PROFIL-PARTOUT).
+    // L'heure limite se dit a l'heure du profil : la section ecoute le fuseau.
     ref.watch(monHorlogeProvider);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final AsyncValue<Map<String, Map<int, DateTime?>>> retirables = ref.watch(

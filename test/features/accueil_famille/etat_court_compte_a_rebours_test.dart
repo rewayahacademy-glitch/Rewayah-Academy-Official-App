@@ -1,6 +1,5 @@
-// Directeur, 30/10/2026 : tout compte a rebours passe par le formateur unique
-// (LibellesGroupe.compteAReboursAvec). Le libelle court du selecteur du tuteur
-// dit les jours au-dela du jour, jamais « 116 h ».
+// Le libelle court du selecteur du tuteur dit les jours au-dela du jour, jamais
+// « 116 h ».
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

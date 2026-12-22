@@ -27,8 +27,7 @@ class OffresAdminDemo implements PortOffresAdmin {
   int _suivant = 100;
 
   /// Les trois offres de demonstration : une publiee, un brouillon, une
-  /// retiree. Horaires de soiree en Europe et en fin de semaine, comme la
-  /// decision du 09/10 les decrit.
+  /// retiree.
   static const List<OffreAdmin> offresDemoParDefaut = <OffreAdmin>[
     OffreAdmin(
       id: 'offre-demo-1',

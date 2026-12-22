@@ -1,5 +1,3 @@
-// ENS-02 Aujourd'hui (EN-2) : carte « Prochaine seance » (E11), « Ma
-// journee », « A terminer » (K-45), « Alertes utiles », une ou deux colonnes.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -121,9 +119,8 @@ List<Override> _surcharges({
   DateTime Function()? horloge,
   Duration? ecartServeur = Duration.zero,
 }) => <Override>[
-  // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : l'heure du serveur
-  // decide de T-5 ; par defaut, la meme que celle de l'appareil. `null` : pas
-  // d'heure du serveur.
+  // L'heure du serveur decide de T-5 ; par defaut, la meme que celle de
+  // l'appareil. `null` : pas d'heure du serveur.
   ancreServeurMesureeProvider.overrideWith(
     (Ref _) async => ecartServeur == null
         ? null
@@ -323,10 +320,9 @@ void main() {
     });
   });
 
-  // H14-C (directeur, 18/12/2026 : « une grande promesse est construite
-  // autour… comme les remplacements ») : le lien « Installer l'application sur
-  // ce telephone », une ligne discrete sous les alertes de tete, cachee dans
-  // l'application installee et sur ordinateur.
+  // Le lien « Installer l'application sur ce telephone », une ligne discrete
+  // sous les alertes de tete, cachee dans l'application installee et sur
+  // ordinateur.
   group('H14-C : le lien d installation de l enseignant', () {
     Finder lien() => find.byKey(LienInstallerApplication.cle);
 
@@ -372,9 +368,6 @@ void main() {
     });
   });
 
-  // ELV-2-BIS, captures : CAPTURE_DIR=docs/current/captures/E2E/elv2-salle-attente
-  // ; le cours annule du jour dit le motif ecrit par la direction (resume,
-  // « Lire la suite »), 390, 1280 et 1440, francais et arabe.
   group('ELV-2-BIS captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
@@ -433,10 +426,10 @@ void main() {
     }
   });
 
-  // H25 (18/12/2026) : l'absence du titulaire, la verite avant et apres le
-  // geste. Apres un rechargement, la carte lit l'etat que le serveur a ecrit
-  // sur la seance (`absence_etat`) ; avant le geste, la phrase sous « Signaler
-  // mon absence » dit ce qui va vraiment se passer.
+  // L'absence du titulaire, la verite avant et apres le geste. Apres un
+  // rechargement, la carte lit l'etat que le serveur a ecrit sur la seance
+  // (`absence_etat`) ; avant le geste, la phrase sous « Signaler mon absence »
+  // dit ce qui va vraiment se passer.
   group('H25 : l absence, la verite avant et apres le geste', () {
     Future<void> monter(
       WidgetTester tester, {
@@ -565,7 +558,7 @@ void main() {
       expect(declarer, findsOneWidget);
       expect(contexte, findsNothing);
       expect(contexteSansEleve, findsNothing);
-      // H27 : l'attente se voit pendant la lecture.
+      // L'attente se voit pendant la lecture.
       expect(lecture, findsOneWidget);
       reponse.complete(true);
       await tester.pumpAndSettle();
@@ -573,8 +566,8 @@ void main() {
       expect(lecture, findsNothing);
     });
 
-    // H27 (19/12/2026) : avant H27, une lecture sans reponse disait « Un
-    // remplacant sera recherche », faux pour une seance sans eleve.
+    // Avant H27, une lecture sans reponse disait « Un remplacant sera recherche
+    // », faux pour une seance sans eleve.
     testWidgets('le serveur ne repond pas : une phrase vraie et Reessayer', (
       WidgetTester tester,
     ) async {
@@ -657,8 +650,6 @@ void main() {
     });
   });
 
-  // H25, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/h25-remplacement-suite
-  // flutter test --no-pub test/features/journee_test.dart --plain-name 'H25 captures'
   group('H25 captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
@@ -719,8 +710,6 @@ void main() {
     }
   });
 
-  // H27, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/H27
-  // flutter test --no-pub test/features/journee_test.dart --plain-name 'H27 captures'
   group('H27 captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
@@ -773,9 +762,6 @@ void main() {
     }
   });
 
-  // H14-C, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/h14-liens
-  // flutter test --no-pub test/features/journee_test.dart
-  //   --plain-name 'captures H14-C'
   group('captures H14-C', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String nom, Size taille, Override lu)
@@ -847,8 +833,8 @@ void main() {
       expect(tester.widget<AppCard>(carte).surface, isNotNull);
     });
 
-    // ELV-2-BIS (pilote, 18/12/2026) : le motif ecrit sur la seance (H18-BIS)
-    // se lit sous « Annulée » ; un motif long se resume, « Lire la suite ».
+    // Le motif ecrit sur la seance (H18-BIS) se lit sous « Annulée » ; un motif
+    // long se resume, « Lire la suite ».
     testWidgets('ELV-2-BIS : le motif de la direction, resume puis « Lire '
         'la suite »', (WidgetTester tester) async {
       final SeanceEnseignant base = _anNour(statut: StatutSeance.annulee);
@@ -920,7 +906,7 @@ void main() {
       expect(find.text(t.etat.motifNonCommunique), findsNothing);
     });
 
-    // SALLE-CORR-3 (releve VERIF-CORR-2) : la carte nomme sa Classe et y mene.
+    // La carte nomme sa Classe et y mene.
     testWidgets('nomme la Classe, « Voir la Classe » y mene', (
       WidgetTester tester,
     ) async {
@@ -1000,9 +986,9 @@ void main() {
     }
   });
 
-  // LUMIERE-ACCUEILS 3 (captures R3) : une offre de remplacement ouverte
-  // (rouge, la seule qui tourne) et un cahier a remplir (orange, lueur fixe
-  // sous l'arbitre de la coque ; ici sans coque, chacune tourne puis se fixe).
+  // Une offre de remplacement ouverte (rouge, la seule qui tourne) et un cahier
+  // a remplir (orange, lueur fixe sous l'arbitre de la coque ; ici sans coque,
+  // chacune tourne puis se fixe).
   group('LUMIERE-ACCUEILS 3 : captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String l, Size taille, double densite)
@@ -1068,10 +1054,10 @@ void main() {
     }
   });
 
-  // LUMIERE 3 (captures R3) : une seance en direct, un eleve pas encore
-  // entre au-dela du seuil (`retard_en_direct`) : rouge autour des Alertes
-  // utiles, la ligne la nomme. Une eleve : la phrase est neutre, sans accord,
-  // parce que le genre n'est pas servi ici (pilote et garde-cap, 11/11/2026).
+  // LUMIERE 3 (captures R3) : une seance en direct, un eleve pas encore entre
+  // au-dela du seuil (`retard_en_direct`) : rouge autour des Alertes utiles, la
+  // ligne la nomme. Une eleve : la phrase est neutre, sans accord, parce que le
+  // genre n'est pas servi ici.
   group('LUMIERE 3 : captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String l, Size taille, double densite)
@@ -1154,7 +1140,7 @@ void main() {
       await _ouvrir(tester);
       expect(find.text(t.enseignant.journee.titre), findsWidgets);
       // Sans fuseau de profil lu (aucun serveur ici), la date dit que les
-      // heures sont celles de l'appareil (FUSEAUX, garde-cap 04/11/2026).
+      // heures sont celles de l'appareil.
       expect(
         find.text('Lundi 28 septembre · ${t.tuteur.accueil.heureAppareil}'),
         findsOneWidget,
@@ -1214,7 +1200,7 @@ void main() {
     });
   });
 
-  // LIB-ERR-1 : le texte de l'echec partiel dit exactement ce qui a echoue.
+  // Le texte de l'echec partiel dit exactement ce qui a echoue.
   group('LIB-ERR-1 : echec partiel de la journee', () {
     final Finder message = find.byKey(
       const ValueKey<String>('journee-erreur-partielle'),
@@ -1610,7 +1596,7 @@ void main() {
       expect(find.text(t.enseignant.journee.preparerSeance), findsNothing);
       expect(find.text("Préparer l'entrée"), findsNothing);
       expect(pastille, findsOneWidget);
-      // FN-027 : le temps restant jusqu'a la fin prevue (17:30 + 45 min).
+      // Le temps restant jusqu'a la fin prevue (17:30 + 45 min).
       expect(
         find.textContaining(
           LibellesGroupe.tempsRestant(const Duration(minutes: 35)),
@@ -1635,9 +1621,8 @@ void main() {
       );
     });
 
-    // S08 (directeur, 10/12/2026) : un cours qui deborde garde « Rejoindre »
-    // dans le delai apres la fin prevue ; passe ce delai, plus de bouton
-    // d'acces (voir le test suivant).
+    // Un cours qui deborde garde « Rejoindre » dans le delai apres la fin
+    // prevue ; passe ce delai, plus de bouton d'acces (voir le test suivant).
     testWidgets(
       'un cours qui deborde garde Rejoindre la salle (dans le delai)',
       (WidgetTester tester) async {
@@ -1649,7 +1634,7 @@ void main() {
         expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
         expect(find.text(t.enseignant.journee.remplirCahier), findsNothing);
         expect(pastille, findsOneWidget);
-        // FN-027 : au-dela de la fin prevue, jamais un nombre negatif.
+        // Au-dela de la fin prevue, jamais un nombre negatif.
         expect(
           find.textContaining(t.classe.entree.tempsEcoule),
           findsOneWidget,
@@ -1688,7 +1673,7 @@ void main() {
       expect(pastille, findsNothing);
     });
 
-    // Lot salle 3 (pilote, 25/10/2026) : entree directe, sans preparation.
+    // Lot salle 3 : entree directe, sans preparation.
     testWidgets('Rejoindre la salle entre directement dans la salle', (
       WidgetTester tester,
     ) async {
@@ -1801,7 +1786,7 @@ void main() {
       expect(find.text('cahier:an-nour'), findsOneWidget);
     });
 
-    // CAHIER-C3-LISTE : le serveur dit que la seance suit la regle par seance
+    // Le serveur dit que la seance suit la regle par seance
     // (`mes_cahiers_echeances.par_seance`) ; la carte le dit, sans calcul.
     for (final bool parSeance in <bool>[false, true]) {
       testWidgets(
@@ -1904,7 +1889,7 @@ void main() {
     testWidgets('l etat se rafraichit a la minute : la salle ouvre', (
       WidgetTester tester,
     ) async {
-      // R8 : la salle ouvre vingt minutes avant (17:30), comme le serveur.
+      // La salle ouvre vingt minutes avant (17:30), comme le serveur.
       DateTime maintenant = DateTime(2026, 9, 28, 17, 9);
       _fenetre(tester, const Size(390, 2400));
       await tester.pumpWidget(
@@ -1923,15 +1908,14 @@ void main() {
       maintenant = DateTime(2026, 9, 28, 17, 11);
       await tester.pump(const Duration(minutes: 1));
       await tester.pumpAndSettle();
-      // SALLE-20-ENSEIGNANT (11/12/2026) : la salle de l'enseignant s'ouvre
-      // a T-20, jamais « Essayer ».
+      // La salle de l'enseignant s'ouvre a T-20, jamais « Essayer ».
       expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
       expect(find.text(t.avantSalle.essayerBouton), findsNothing);
       expect(find.text(t.enseignant.journee.preparerSeance), findsNothing);
     });
 
-    // SALLE-20-ENSEIGNANT (11/12/2026, guide partie 6) : de T-20 a T-5,
-    // « Rejoindre la salle », avec ou sans heure du serveur, sans recharger.
+    // De T-20 a T-5, « Rejoindre la salle », avec ou sans heure du serveur,
+    // sans recharger.
     for (final Duration? ecart in <Duration?>[
       const Duration(minutes: -3),
       null,
@@ -1975,9 +1959,9 @@ void main() {
 
     testWidgets('pas de bouton a T-21, le bouton a T-20 pile : le minuteur '
         'vise la bascule, pas la minute suivante', (WidgetTester tester) async {
-      // Mes classes (directeur, 30/10/2026). Cours a 17:30 (_anNour), salle
-      // ouverte a 17:10. Monte a 17:09:20 : l'ancien battement d'une minute,
-      // non aligne, ne voyait 17:10 qu'a 17:10:20.
+      // Mes classes. Cours a 17:30 (_anNour), salle ouverte a 17:10. Monte a
+      // 17:09:20 : l'ancien battement d'une minute, non aligne, ne voyait 17:10
+      // qu'a 17:10:20.
       final DateTime ouverture = _anNour().debut.subtract(
         const Duration(minutes: 20),
       );
@@ -2002,8 +1986,7 @@ void main() {
       await tester.pump(const Duration(minutes: 1));
       await tester.pump();
       expect(find.text(t.enseignant.journee.rejoindreSalle), findsNothing);
-      // 40 s plus tard, T-20 pile : le bouton (SALLE-20-ENSEIGNANT : la
-      // salle de l'enseignant, pas l'essai).
+      // 40 s plus tard, T-20 pile : le bouton.
       maintenant = ouverture;
       await tester.pump(const Duration(seconds: 40));
       await tester.pump();
@@ -2095,7 +2078,7 @@ void main() {
           ),
         ];
       // La pause de priere que le serveur a placee dans la seance du milieu de
-      // matinee : la colonne la lit, elle ne la calcule plus (PRIERE-1).
+      // matinee : la colonne la lit, elle ne la calcule plus.
       final FauxServicePriere priere = FauxServicePriere()
         ..pauses['s2'] = PausePrevue(
           seanceId: 's2',
@@ -2113,7 +2096,7 @@ void main() {
 
       expect(find.text(t.enseignant.journee.maJournee), findsOneWidget);
       expect(
-        // Le nom de la Classe seul, comme la carte (HEURES-ACCUEIL-ENSEIGNANT).
+        // Le nom de la Classe seul, comme la carte.
         find.text('Al-Badr'),
         findsWidgets,
       );
@@ -2321,8 +2304,6 @@ void main() {
       );
     });
 
-    // LUMIERE 3 et LUMIERE-DOUCE : la lumiere rouge des Alertes utiles n'est
-    // coupee ni par les bords ni par un parent, a 320 et 390, texte x1 et x2.
     testWidgets('un eleve pas encore entre : lumiere jamais coupee', (
       WidgetTester tester,
     ) async {
@@ -2424,8 +2405,8 @@ void main() {
         ..retardsRendus = <CahierEnRetard>[_cahier('a', 'Al-Badr', 26)],
     );
 
-    // BENTO-2 (DASH_STRATEGIE.md §3.5) : Ma journee a droite de la carte,
-    // A terminer (rang 4) sous la carte, dans la meme colonne.
+    // Ma journee a droite de la carte, A terminer (rang 4) sous la carte, dans
+    // la meme colonne.
     testWidgets('bureau : Ma journee a droite, A terminer sous la carte', (
       WidgetTester tester,
     ) async {
@@ -2445,8 +2426,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // L10 : sur mobile, la pile (seance, A terminer) passe avant le volet
-    // d'appui (Ma journee, Alertes utiles).
+    // Sur mobile, la pile (seance, A terminer) passe avant le volet d'appui (Ma
+    // journee, Alertes utiles).
     testWidgets('mobile : une colonne, A terminer avant Ma journee', (
       WidgetTester tester,
     ) async {
@@ -2558,8 +2539,8 @@ void main() {
   // enseignants » a son emplacement dans « Ma journee », toujours rendu ;
   // jamais un cinquieme bloc, jamais dans « Alertes utiles ».
   group('COM-F-b : l emplacement Communaute, quatre blocs au plus', () {
-    // ECARTS-MAQUETTES : l'entree est dans la carte de « Ma journee » ; le bloc
-    // est la colonne portant la cle `journee-ma-journee`.
+    // L'entree est dans la carte de « Ma journee » ; le bloc est la colonne
+    // portant la cle `journee-ma-journee`.
     Finder colonneDe(Finder entree) => find.ancestor(
       of: entree,
       matching: find.byKey(const ValueKey<String>('journee-ma-journee')),
@@ -2568,8 +2549,8 @@ void main() {
     void verifier(WidgetTester tester) {
       final Finder entree = find.byType(EntreeCommunaute);
       expect(entree, findsOneWidget);
-      // L10 : la page n'a plus de grille ; ses blocs sont la carte, « Ma
-      // journee », « A terminer » et « Alertes utiles » (K-42).
+      // La page n'a plus de grille ; ses blocs sont la carte, « Ma journee », «
+      // A terminer » et « Alertes utiles » (K-42).
       expect(find.byType(EntreeCommunaute), findsOneWidget);
       // Le plus proche parent est la colonne de « Ma journee ».
       expect(
@@ -2648,8 +2629,6 @@ void main() {
           ..seancesRendues = <SeanceEnseignant>[_anNour()],
         autres: surchargesCommunauteDemo(SituationDemoCommunaute.nominal),
       );
-      // La voie COM-COMU remplit l'emplacement : la ligne a une hauteur, et
-      // l'ecart fixe par la page (contrat du socle) la precede.
       final Finder entree = find.byType(EntreeCommunaute);
       expect(tester.getSize(entree).height, greaterThan(0));
       expect(
@@ -2734,9 +2713,7 @@ void main() {
     }
   });
 
-  // EA-HL-DOUBLE-1e : captures de preuve de l'echec partiel de la Journee,
-  // hors ligne (sous le bandeau) et en ligne, 390, 1440, sombre, 320 texte
-  // x2 en LTR et RTL. Sautees sans CAPTURE_DIR.
+  // Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1e', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -2871,8 +2848,6 @@ void main() {
     }
   });
 
-  // Captures du directeur (30/10/2026) : UNE classe a deux creneaux par
-  // semaine, lundi 18:00 et jeudi 18:00 ; le jeudi est la plus proche.
   group('Captures creneaux 30/10 : la Journee', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -2961,8 +2936,8 @@ void main() {
       );
     });
 
-    // LUMIERE-DOUCE (11/11/2026) : la carte « A terminer » allumee n'est
-    // coupee ni par les bords ni par un parent, a 320 et 390, texte x1 et x2.
+    // La carte « A terminer » allumee n'est coupee ni par les bords ni par un
+    // parent, a 320 et 390, texte x1 et x2.
     testWidgets('LUMIERE-DOUCE : la lumiere n est jamais coupee', (
       WidgetTester tester,
     ) async {
@@ -3038,9 +3013,8 @@ void main() {
     });
   });
 
-  // SALLE-20-ENSEIGNANT (11/12/2026) : captures R3 de T-20 a T-5, fr et ar :
-  // le bouton « Rejoindre la salle » de l'enseignant (il remplace « Essayer la
-  // camera et le micro » de C1-FENETRE, revue du pilote du 04/12, point 7).
+  // Captures R3 de T-20 a T-5, fr et ar : le bouton « Rejoindre la salle » de
+  // l'enseignant.
   group('SALLE-20-ENSEIGNANT : captures R3', skip: sautSansCapture, () {
     setUpAll(() async {
       await chargerPolicesDuDepot();
@@ -3107,7 +3081,7 @@ class _CahiersEnPanne extends FauxServiceEnseignant {
       throw StateError('lecture des cahiers en retard impossible');
 }
 
-/// H25 : la seance d'An-Nour, avec l'etat d'absence que la vue porte.
+/// La seance d'An-Nour, avec l'etat d'absence que la vue porte.
 SeanceEnseignant _anNourAbsence(EtatAbsence? absence) {
   final SeanceEnseignant base = _anNour();
   return SeanceEnseignant(
@@ -3123,8 +3097,8 @@ SeanceEnseignant _anNourAbsence(EtatAbsence? absence) {
   );
 }
 
-/// H25 : une declaration qui ne repond jamais d'un etat (le geste n'est pas
-/// touche ici ; sa presence fait seulement paraitre « Signaler mon absence »).
+/// Une declaration qui ne repond jamais d'un etat (le geste n'est pas touche
+/// ici ; sa presence fait seulement paraitre « Signaler mon absence »).
 class _DeclarationSansReponse implements DeclarationAbsence {
   const _DeclarationSansReponse();
 
@@ -3132,7 +3106,7 @@ class _DeclarationSansReponse implements DeclarationAbsence {
   Future<EtatAbsence?> declarer(String seanceId) async => null;
 }
 
-/// H25 : ce que le serveur dit avant le geste (un eleve peut-il entrer ?).
+/// Ce que le serveur dit avant le geste (un eleve peut-il entrer ?).
 class _LectureSansEleve implements LectureSansEleve {
   const _LectureSansEleve(this._rendu) : _attendue = null;
 
@@ -3147,7 +3121,7 @@ class _LectureSansEleve implements LectureSansEleve {
   Future<bool?> sansEleve(String seanceId) async => _attendue ?? _rendu;
 }
 
-/// H27 : des lectures successives (une valeur, une erreur ou une attente par
+/// Des lectures successives (une valeur, une erreur ou une attente par
 /// lecture), pour « Reessayer ».
 class _LectureSuccessive implements LectureSansEleve {
   _LectureSuccessive(this._reponses);

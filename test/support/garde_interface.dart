@@ -116,8 +116,7 @@ void verifierEcartCartes(
   }
 }
 
-/// Les centres verticaux de [a] et [b] coincident (avatar et nom sur une meme
-/// ligne : revue du 01/10, l'avatar etait decale du nom).
+/// Les centres verticaux de [a] et [b] coincident.
 void verifierAlignes(WidgetTester tester, Finder a, Finder b) {
   final double ya = tester.getRect(a).center.dy;
   final double yb = tester.getRect(b).center.dy;
@@ -128,9 +127,7 @@ void verifierAlignes(WidgetTester tester, Finder a, Finder b) {
   );
 }
 
-/// Les centres horizontaux de [a] et [b] coincident (avatar et nom sur le meme
-/// axe central, disposition verticale : revue du 01/10 et du 02/10, le nom
-/// restait decale par rapport au cercle).
+/// Les centres horizontaux de [a] et [b] coincident.
 void verifierMemeAxe(WidgetTester tester, Finder a, Finder b) {
   final double xa = tester.getRect(a).center.dx;
   final double xb = tester.getRect(b).center.dx;
@@ -346,8 +343,7 @@ int verifierAucuneCarteCollee(
   return surfaces.length;
 }
 
-/// La taille de police rendue du texte trouve par [texte] (celle que le
-/// directeur voit, theme et echelle compris).
+/// La taille de police rendue du texte trouve par [texte].
 double taillePolice(WidgetTester tester, Finder texte) {
   final RenderParagraph p = tester.renderObject<RenderParagraph>(
     find.descendant(of: texte.first, matching: find.byType(RichText)).first,
@@ -355,9 +351,9 @@ double taillePolice(WidgetTester tester, Finder texte) {
   return p.text.style?.fontSize ?? double.nan;
 }
 
-/// Hierarchie de titres stricte (HIER-1) : [titre] est strictement plus grand
-/// que chacun des [inferieurs] (marque, nom, titre de section voisins).
-/// « Un nom et un titre ne doivent jamais avoir la meme taille. »
+/// Hierarchie de titres stricte : [titre] est strictement plus grand que chacun
+/// des [inferieurs] (marque, nom, titre de section voisins). « Un nom et un
+/// titre ne doivent jamais avoir la meme taille. »
 void verifierHierarchie(
   WidgetTester tester, {
   required Finder titre,

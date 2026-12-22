@@ -1,11 +1,10 @@
-// SALLE-1D (reprise du 10/12/2026, `fonctions.json` F02) : les pastilles
-// d'etat (« En ligne », « Connecte », « A completer »...) ont le meme style
-// sur tous les ecrans du parcours : toutes sont LA pastille du produit
-// (`StatusPill`), jamais un point et un texte poses a la main.
+// Les pastilles d'etat (« En ligne », « Connecte », « A completer »...) ont le
+// meme style sur tous les ecrans du parcours : toutes sont LA pastille du
+// produit (`StatusPill`), jamais un point et un texte poses a la main.
 //
-// Les tests ECHOUENT sur l'ancien code : la ligne d'etat de la salle
-// (« Reconnexion »), le statut des eleves du panneau et le « Cahier a
-// completer » de la fin etaient trois dessins differents.
+// Les tests ECHOUENT sur l'ancien code : la ligne d'etat de la salle («
+// Reconnexion »), le statut des eleves du panneau et le « Cahier a completer »
+// de la fin etaient trois dessins differents.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -58,8 +57,7 @@ String signature(WidgetTester tester, Finder texte) {
   return '${deco.borderRadius} ${mot.style?.fontSize}';
 }
 
-/// SALLE-1E (4) : sous 1200 points le panneau des eleves est par-dessus la
-/// page et se demande.
+/// Sous 1200 points le panneau des eleves est par-dessus la page et se demande.
 Future<void> _ouvrirEleves(WidgetTester tester) async {
   final Finder tuile = find.byKey(const ValueKey<String>('salle-eleves'));
   if (find.byType(PanneauEleves).evaluate().isEmpty &&
@@ -96,8 +94,8 @@ void main() {
         salle.moteur.poser(EtatSalle.reconnexion);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
-        // SALLE-UN-SEUL-CORPS (11/12/2026) : l'ile dit le reseau chez
-        // l'enseignant aussi (plus de bandeau) : sa phrase de reconnexion.
+        // L'ile dit le reseau chez l'enseignant aussi (plus de bandeau) : sa
+        // phrase de reconnexion.
         final Finder mot = find.text(t.salle.secours.reconnexion);
         // La ligne d'etat n'existe que dans la salle du telephone et de la
         // tablette en hauteur ; ailleurs la reconnexion se dit autrement

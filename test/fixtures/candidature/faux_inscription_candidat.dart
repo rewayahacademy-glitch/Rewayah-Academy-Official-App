@@ -1,15 +1,13 @@
-// Le double du port de l'inscription du candidat, oracle des tests de widget
-// de CAND-04 (« Inscription sans code »). Importe par aucune ligne de
-// production (`CONTRAT_PORTS_CANDIDATURES.md`, section 6).
+// Importe par aucune ligne de production.
 //
 // Il rejoue, dans le meme ordre, ce que fait `inscrire_candidat`
-// (`20261022000600_cand_l3_inscription_import_rapprochement.sql`) : session sans
-// profil (sinon `PermissionInsuffisante`, le 42501 du serveur), courriel
+// (`20261022000600_cand_l3_inscription_import_rapprochement.sql`) : session
+// sans profil (sinon `PermissionInsuffisante`, le 42501 du serveur), courriel
 // confirme, la porte (cle de mise en ligne pour le lien public, code lie a
 // l'adresse pour l'invitation), les champs obligatoires, l'accord de
 // confidentialite a la version attendue, puis le plafond horaire du lien public
-// **dont la reponse est celle du succes sans rien creer**. Aucune regle de plus :
-// un test qui veut une panne la programme.
+// **dont la reponse est celle du succes sans rien creer**. Aucune regle de plus
+// : un test qui veut une panne la programme.
 
 import 'package:rewayah_academy/core/candidature/port_inscription_candidat.dart';
 import 'package:rewayah_academy/core/candidature/port_ma_candidature.dart'
@@ -190,7 +188,7 @@ class FauxInscriptionCandidat implements PortInscriptionCandidat {
       return InscriptionConfidentialitePerimee(versionCourante: attendue);
     }
     // Le plafond (lien public seulement) : au-dela, la reponse est exactement
-    // celle du succes, sans rien creer (CAND-F03).
+    // celle du succes, sans rien creer.
     if (c == null) {
       if (dejaInscrits >= plafond) {
         return const InscriptionAcceptee();

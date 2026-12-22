@@ -1,6 +1,5 @@
-// TB-9 (plan V2 §3 « Ranger reellement », §19.2 point 4) : les deux reperes
-// de la copie visuelle du rangement, la feuille de la surface (depart) et
-// l'entree « Bibliotheque » des Commandes (arrivee).
+// Les deux reperes de la copie visuelle du rangement, la feuille de la surface
+// (depart) et l'entree « Bibliotheque » des Commandes (arrivee).
 //
 // La salle de l'enseignant pose la portee ; la surface et les Commandes y
 // accrochent leurs cles. Ranger lit les deux rectangles AVANT de changer
@@ -20,9 +19,9 @@ import '../../core/theme/app_theme.dart';
 import '../tc_catalogue/surface_bibliotheque.dart' show RepriseEnSeance;
 import 'vue_seance.dart';
 
-/// TB-9 (plan V2 §3, §19.2 point 6) : les points de reprise des supports
-/// ranges pendant la seance, pour la Bibliotheque : la page du rangement, et
-/// la conservation des notes quand il y en a. Le plus recent en tete.
+/// Les points de reprise des supports ranges pendant la seance, pour la
+/// Bibliotheque : la page du rangement, et la conservation des notes quand il y
+/// en a. Le plus recent en tete.
 List<RepriseEnSeance> reprisesDe(VueSeance vue) => <RepriseEnSeance>[
   for (final SupportPageFixe range in vue.supportsRanges.reversed)
     RepriseEnSeance(

@@ -1,13 +1,13 @@
-// AR-FUSEAU-VILLE : le nom de la ville d'un fuseau, dans la langue active.
+// Le nom de la ville d'un fuseau, dans la langue active.
 //
 // Ce que le test prouve :
 // - chaque fuseau des donnees de l'application (tout identifiant IANA ecrit
-//   dans `lib/`) a son nom arabe : un nouveau fuseau sans libelle fait
-//   tomber le test ;
-// - en arabe, « Europe/Paris » donne « باريس » et aucune lettre latine ne
-//   reste ; en francais, le nom reste celui d'avant ;
-// - un fuseau inconnu ou mal forme ne plante pas : son nom IANA, isole
-//   (U+2068 ... U+2069) en arabe, tel quel en francais ;
+// dans `lib/`) a son nom arabe : un nouveau fuseau sans libelle fait tomber le
+// test ;
+// - en arabe, « Europe/Paris » donne « باريس » et aucune lettre latine ne reste
+// ; en francais, le nom reste celui d'avant ;
+// - un fuseau inconnu ou mal forme ne plante pas : son nom IANA, isole (U+2068
+// ... U+2069) en arabe, tel quel en francais ;
 // - les phrases du suivi (`deFuseau`) portent le nom arabe.
 import 'dart:io';
 
@@ -21,12 +21,11 @@ final RegExp _iana = RegExp(
   "/[A-Za-z_]+(?:/[A-Za-z_]+)?)'",
 );
 
-// La table de reference IANA vers pays (DRAPEAUX-ENSEIGNANTS, generee par
-// `tool/fuseaux_pays/generer.py` depuis tzdata) porte tous les fuseaux du
-// monde (518) pour en lire le pays ; elle ne montre aucun nom de ville et
-// n'est pas une liste de fuseaux proposes. 424 n'ont pas de nom arabe : les
-// ecrire tous serait hors de proportion. Un fuseau hors table s'affiche
-// quand meme, isole (dernier test).
+// La table de reference IANA vers pays porte tous les fuseaux du monde (518)
+// pour en lire le pays ; elle ne montre aucun nom de ville et n'est pas une
+// liste de fuseaux proposes. 424 n'ont pas de nom arabe : les ecrire tous
+// serait hors de proportion. Un fuseau hors table s'affiche quand meme, isole
+// (dernier test).
 const Set<String> _tablesDeReference = <String>{
   'lib/core/i18n/fuseaux_iana_pays.dart',
 };

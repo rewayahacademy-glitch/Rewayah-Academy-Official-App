@@ -20,9 +20,7 @@ import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/avatar_nom.dart';
-import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/entete_compte.dart';
 import '../../core/widgets/groupe_preferences.dart';
 import '../../core/widgets/groupe_reglages.dart';
@@ -40,27 +38,27 @@ import 'lignes_compte.dart';
 import 'ma_photo.dart';
 import 'mes_donnees_page.dart';
 
-/// « Mon compte » du tuteur (`/tuteur/compte`), sur le gabarit unique du
-/// Compte (PROFILS P2, garde-cap, 11/11/2026) : [PageCompte].
+/// « Mon compte » du tuteur (`/tuteur/compte`), sur le gabarit unique du Compte
+/// : [PageCompte].
 ///
 /// Dans l'ordre fixe : l'en-tete d'identite (photo qu'on touche pour la
 /// changer, nom, role, matricule avec « Copier », statut) ; Mon espace (Mon
 /// foyer, Creer mon profil eleve) ; Paiements (Acces des profils eleves,
-/// Paiements et recus) ; Preferences **dans la page** (theme en ligne,
-/// langue, notifications, accessibilite : plus d'engrenage) ; Compte et
-/// securite (Informations personnelles, Methode de connexion, Visites des
-/// parents, Mes donnees et suppression) ; Aide et informations ; puis
-/// « Se deconnecter » (confirmation avant tout) et la version. Aucun medaillon.
+/// Paiements et recus) ; Preferences **dans la page** (theme en ligne, langue,
+/// notifications, accessibilite : plus d'engrenage) ; Compte et securite
+/// (Informations personnelles, Methode de connexion, Visites des parents, Mes
+/// donnees et suppression) ; Aide et informations ; puis « Se deconnecter »
+/// (confirmation avant tout) et la version. Aucun medaillon.
 ///
 /// Chaque ligne se lit sur une capacite servie, jamais sur un role.
 class CompteTuteurPage extends ConsumerStatefulWidget {
   /// Cree la page.
   const CompteTuteurPage({super.key});
 
-  /// La ligne « Paiements » de la section Paiements (PAIEMENTS-TUTEUR).
+  /// La ligne « Paiements » de la section Paiements.
   static const Key paiementsKey = ValueKey<String>('compte-paiements');
 
-  /// HORS-SALLE-2 : la ligne de l'accord du journal des sorties.
+  /// La ligne de l'accord du journal des sorties.
   static const Key accordSortiesKey = ValueKey<String>('compte-accord-sorties');
 
   @override
@@ -82,8 +80,8 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
 
   @override
   Widget build(BuildContext context) {
-    // NAV-FAMILLE-ENSEIGNANT : une rubrique du Compte descend (empile) ; le
-    // Foyer, un autre onglet, se rejoint par `go`.
+    // Une rubrique du Compte descend (empile) ; le Foyer, un autre onglet, se
+    // rejoint par `go`.
     void aller(String chemin) =>
         unawaited(GoRouter.of(context).push<void>(chemin));
     final String? moi = ref.watch(
@@ -139,7 +137,7 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
         identite: identite,
         onReessayer: () => ref.invalidate(identiteTitulaireProvider),
         onDeconnecter: _deconnecter,
-        // L8 : ce qu'il faut regler, en tete, puis deux colonnes au bureau.
+        // Ce qu'il faut regler, en tete, puis deux colonnes au bureau.
         apresEntete: const CarteAReglerCompte(),
         deuxColonnes: true,
         sousDeconnexion: _echecDeconnexion
@@ -184,8 +182,8 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
         ),
         sections: <SectionCompte, List<LigneRubrique>>{
           SectionCompte.monEspace: <LigneRubrique>[
-            // Le Foyer est une branche cachee de la barre (ONGLETS-FAMILLE) : `go`,
-            // et le cercle Compte reste allume.
+            // Le Foyer est une branche cachee de la barre : `go`, et le cercle
+            // Compte reste allume.
             LigneRubrique(
               icone: AppIcons.foyer,
               libelle: t.compte.profils,
@@ -196,8 +194,7 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
               ref,
               onPress: () => aller(Routes.compteTuteurSousPage('carte')),
             ),
-            // NOS-ENSEIGNANTS (directeur, 03/12/2026) : la page des
-            // enseignants de l'academie et des candidats en cours.
+            // La page des enseignants de l'academie et des candidats en cours.
             ?ligneNosEnseignants(
               context,
               ref,
@@ -219,9 +216,8 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
               valeur: _valeurAcces(acces),
               onPress: () => aller(Routes.compteTuteurSousPage('acces')),
             ),
-            // PAIEMENTS-TUTEUR (garde-cap, 12/11/2026) : l'historique des
-            // paiements du foyer ; « Paiements », jamais « et recus ». Une
-            // capacite, pas un role : absente sans source.
+            // L'historique des paiements du foyer ; « Paiements », jamais « et
+            // recus ». Une capacite, pas un role : absente sans source.
             if (ref.watch(paiementsFoyerOuvertsProvider))
               LigneRubrique(
                 cle: CompteTuteurPage.paiementsKey,
@@ -231,8 +227,8 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
               ),
           ],
           SectionCompte.compteSecurite: <LigneRubrique>[
-            // Les deux lignes communes du titulaire du compte, tous roles
-            // (COMPTE-ENSEIGNANT-IDENTITE) : rien ne change pour le tuteur.
+            // Les deux lignes communes du titulaire du compte, tous roles :
+            // rien ne change pour le tuteur.
             ligneInformationsCompte(
               onPress: () => aller(Routes.compteTuteurSousPage('informations')),
             ),
@@ -245,10 +241,10 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
               libelle: t.compte.tuteur.securite.consentements,
               onPress: () => aller(Routes.tuteurCompteConsentements),
             ),
-            // HORS-SALLE-2 : l'accord du journal des sorties de
-            // l'application, par enfant ; seulement quand la direction l'a
-            // allume et qu'un enfant mineur du foyer est concerne (capacite
-            // servie par `accords_sorties`, jamais un role).
+            // L'accord du journal des sorties de l'application, par enfant ;
+            // seulement quand la direction l'a allume et qu'un enfant mineur du
+            // foyer est concerne (capacite servie par `accords_sorties`, jamais
+            // un role).
             if (ref.watch(accordSortiesProposeProvider))
               LigneRubrique(
                 cle: CompteTuteurPage.accordSortiesKey,
@@ -305,12 +301,12 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
 }
 
 /// La carte d'identite du titulaire : initiales, nom, role, statut reel,
-/// adresse de connexion et methode. Aucun telephone, aucune ville : le
-/// tuteur n'en a pas en base (C08 section 3).
+/// adresse de connexion et methode. Aucun telephone, aucune ville : le tuteur
+/// n'en a pas en base (C08 section 3).
 ///
-/// Publique pour que « Mon espace » de l'eleve adulte (EA-4) la reprenne
-/// telle quelle (K-51) : il y passe son role (« Eleve adulte ») et sa photo
-/// (`PhotoEleve`, K-44) ; sans eux, la carte du tuteur ne change pas.
+/// Publique pour que « Mon espace » de l'eleve adulte la reprenne telle quelle
+/// (K-51) : il y passe son role (« Eleve adulte ») et sa photo (`PhotoEleve`,
+/// K-44) ; sans eux, la carte du tuteur ne change pas.
 class CarteIdentiteCompte extends StatelessWidget {
   /// Cree la carte.
   const CarteIdentiteCompte({
@@ -360,8 +356,8 @@ class CarteIdentiteCompte extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            // AVATAR-1 : couple avatar + nom du composant partage, nom et une
-            // ligne de role ; la pastille d'etat se lit dessous.
+            // Couple avatar + nom du composant partage, nom et une ligne de
+            // role ; la pastille d'etat se lit dessous.
             Semantics(
               header: true,
               child: AvatarNom.enLigne(
@@ -379,7 +375,7 @@ class CarteIdentiteCompte extends StatelessWidget {
                 ),
               ),
             ),
-            // IMM-FRONT-1 : le matricule sous le nom (le Compte le passe).
+            // Le matricule sous le nom (le Compte le passe).
             if (profileId case final String id) LigneMatricule(profileId: id),
             if (statut != null) ...<Widget>[
               Ecart.vSm,
@@ -408,9 +404,8 @@ class CarteIdentiteCompte extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        // Une adresse est un seul « mot » : elle se reduit
-                        // au lieu d'etre coupee (Interface guidee, 390 ;
-                        // capture EA-HL-DOUBLE-1).
+                        // Une adresse est un seul « mot » : elle se reduit au
+                        // lieu d'etre coupee.
                         TexteSansCoupure(
                           identite.courriel ??
                               t.compte.tuteur.identite.courrielAbsent,
@@ -434,91 +429,6 @@ class CarteIdentiteCompte extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// « Se deconnecter » : une carte a part, en bas, rouge et centree
-/// (maquettes V3), toujours precedee d'une confirmation. Une session de
-/// demonstration se ferme localement (`fermerDemo`), sans appel reseau.
-///
-/// Publique pour que « Mon espace » de l'eleve adulte (EA-4) la reprenne
-/// telle quelle, sans copie (K-51).
-class CarteDeconnexion extends ConsumerStatefulWidget {
-  /// Cree la carte.
-  const CarteDeconnexion({super.key});
-
-  @override
-  ConsumerState<CarteDeconnexion> createState() => _CarteDeconnexionState();
-}
-
-class _CarteDeconnexionState extends ConsumerState<CarteDeconnexion> {
-  bool _enCours = false;
-  bool _echec = false;
-
-  Future<void> _seDeconnecter() async {
-    if (_enCours) {
-      return;
-    }
-    final bool confirme = await ConfirmDestructive.demander(
-      context,
-      question: t.compte.tuteur.deconnexion.question,
-      consequence: t.compte.tuteur.deconnexion.consequence,
-      libelleConfirmer: t.compte.tuteur.deconnexion.confirmer,
-    );
-    if (!confirme || !mounted) {
-      return;
-    }
-    if (ref.read(sessionProvider.notifier).fermerDemo()) {
-      return;
-    }
-    setState(() {
-      _enCours = true;
-      _echec = false;
-    });
-    try {
-      await seDeconnecter(context, ref);
-    } on Object {
-      if (mounted) {
-        setState(() => _echec = true);
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _enCours = false);
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        // Une sortie n'est pas l'action principale : niveau destructif du core,
-        // texte a l'encre d'alerte, centre (K-54, K-56).
-        ActionPrincipale(
-          libelle: t.compte.deconnexion,
-          niveau: NiveauAction.destructive,
-          enCours: _enCours,
-          onPress: _enCours ? null : _seDeconnecter,
-        ),
-        if (_echec) ...<Widget>[
-          Ecart.vSm,
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              t.compte.tuteur.deconnexion.echec,
-              textAlign: TextAlign.center,
-              style: palette.inkAlert.applyTo(
-                textes.bodyMedium ?? const TextStyle(),
-              ),
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

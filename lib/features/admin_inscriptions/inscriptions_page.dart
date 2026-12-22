@@ -146,8 +146,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     taille: taillePageInscriptions,
   );
 
-  /// Un filtre, une recherche ou une file qui change retire la selection, et
-  /// le dit (DECISION-LISTES §3.6) ; un changement de page la garde.
+  /// Un filtre, une recherche ou une file qui change retire la selection, et le
+  /// dit ; un changement de page la garde.
   void _repartir() {
     _curseurs = <String?>[null];
     _page = 0;
@@ -260,8 +260,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       ref.watch(pageArriveesProvider(_cle)),
     );
     return PageShell(
-      // LOT 4 ter : l'adresse de la file ouverte, `?vue=` compris. Avec
-      // l'adresse nue, la sous-navigation du telephone prenait la file par
+      // Avec l'adresse nue, la sous-navigation du telephone prenait la file par
       // defaut et disait « A decider » sur Acceptees, Retirees ou Toutes.
       entete: SousNavigationDuDomaine(
         domaine: AdminDomaine.inscriptions,
@@ -275,9 +274,6 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
         ),
       ),
       titre: t.ge.inscriptions.titre,
-      // LISTES-2 et LISTES-3 : la tete defile avec la liste, qui la prend ;
-      // pleine largeur au bureau, sans retour (la barre laterale navigue),
-      // filtres derriere une icone.
       teteAvecLaListe: true,
       listeBureau: true,
       actionsEntete: <Widget>[
@@ -341,8 +337,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
           Segment<VueArrivees>(
             valeur: v,
             libelle: libelleVue(v),
-            // CLOCHE-C : le nombre est une pastille, jamais « (3) » dans le
-            // texte ; le lecteur d'ecran entend la phrase entiere.
+            // Le nombre est une pastille, jamais « (3) » dans le texte ; le
+            // lecteur d'ecran entend la phrase entiere.
             compteur: nombre(v),
             libelleLu: (nombre(v) ?? 0) > 0
                 ? t.ge.inscriptions.vueNombre(
@@ -415,9 +411,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
           message: _retour,
           nature: _natureRetour,
         ),
-        // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : l'avis reste en
-        // haut de l'ecran ; la page ne le fait plus descendre sous ses
-        // controles (LOT 4 quater retire).
+        // L'avis reste en haut de l'ecran ; la page ne le fait plus descendre
+        // sous ses controles.
         if (bureau) ...<Widget>[
           vues,
           if (_filtresOuverts) ...<Widget>[
@@ -531,7 +526,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       colonnes: _colonnes(),
       onSelectionner: _ouvrir,
       // Une case seulement s'il existe une operation groupee reelle : placer
-      // plusieurs, ou ecrire (DECISION-LISTES §3.6).
+      // plusieurs, ou ecrire.
       selection: selectionnable
           ? SelectionCollection<LigneArrivee>(
               estCochee: (LigneArrivee l) => _choisies.containsKey(l.id),

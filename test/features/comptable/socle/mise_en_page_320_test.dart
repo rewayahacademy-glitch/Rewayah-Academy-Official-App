@@ -1,17 +1,17 @@
-// CPT-F-CORR : les trois pages de la coquille du Comptable (Aujourd'hui,
-// Paiements, Tresorerie) a 320 px, texte x2, en VRAIES polices, en francais
-// (LTR) et en arabe (RTL), sur le vrai routeur.
+// Les trois pages de la coquille du Comptable (Aujourd'hui, Paiements,
+// Tresorerie) a 320 px, texte x2, en VRAIES polices, en francais (LTR) et en
+// arabe (RTL), sur le vrai routeur.
 //
 // Defauts mesures sur 62cde25c (refus de la verification croisee) :
-//  - la bascule des montants avec mot d'etat (« Montants masques »), posee
-//    dans les actions d'EntetePage, prenait toute la largeur : titre
-//    « Aujourd'hui » une lettre par ligne, « RenderFlex overflowed by 26
-//    pixels » (entete_page.dart:62) ;
-//  - barre basse : « Aujourd'/hui », « Paieme/nts », « Tresorer/ie ».
+// - la bascule des montants avec mot d'etat (« Montants masques »), posee dans
+// les actions d'EntetePage, prenait toute la largeur : titre « Aujourd'hui »
+// une lettre par ligne, « RenderFlex overflowed by 26 pixels »
+// (entete_page.dart:62) ;
+// - barre basse : « Aujourd'/hui », « Paieme/nts », « Tresorer/ie ».
 //
-// Criteres : aucune exception de mise en page, aucun mot coupe ni tronque
-// sur l'ecran entier (verifierEcranSansMotCoupe), titre de la page sur une
-// seule ligne.
+// Criteres : aucune exception de mise en page, aucun mot coupe ni tronque sur
+// l'ecran entier (verifierEcranSansMotCoupe), titre de la page sur une seule
+// ligne.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

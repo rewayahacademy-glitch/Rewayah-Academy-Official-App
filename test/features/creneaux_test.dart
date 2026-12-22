@@ -67,11 +67,9 @@ FauxServiceRegles _reglesAvecPlafond(int plafond) =>
 /// Mesure sur un telephone reel, jamais sur la surface par defaut.
 ///
 /// `flutter_test` monte tout sur 800 x 600, c'est-a-dire au gabarit
-/// **tablette**. Or `ENS-06` n'a d'onglets qu'au gabarit mobile : depuis le lot
-/// R4, la tablette empile les deux panneaux et le desktop les met cote a cote
-/// (`08-catalogue-ecrans.md` section 2). Ces tests mesurent le parcours
-/// mobile -- prendre un eleve depuis l'onglet -- et cherchaient donc un onglet
-/// qui n'existe plus a 800 de large. Ils le disent maintenant.
+/// **tablette**. Ces tests mesurent le parcours mobile -- prendre un eleve
+/// depuis l'onglet -- et cherchaient donc un onglet qui n'existe plus a 800 de
+/// large. Ils le disent maintenant.
 ///
 /// 390 x 844, et non une hauteur inventee : c'est le gabarit de reference du
 /// produit. Une mesure faite sur une fenetre plus haute que les telephones
@@ -108,8 +106,8 @@ Future<void> _monter(
           regles: regles ?? _reglesAvecPlafond(5),
           horsLigne: horsLigne,
         ),
-        // FUSEAU-IDENTITE-PRO : le fuseau du profil vient de `mon_horloge` ;
-        // par defaut celui que le faux planning rendait (Paris).
+        // Le fuseau du profil vient de `mon_horloge` ; par defaut celui que le
+        // faux planning rendait (Paris).
         monHorlogeProvider.overrideWith(
           (_) => horloge?.call() ?? Future<MonHorloge?>.value(_horlogeParis),
         ),
@@ -117,7 +115,7 @@ Future<void> _monter(
       ],
     ),
   );
-  // FLUIDITE-1 : un squelette en chargement boucle (reflet) ; repos borne.
+  // Un squelette en chargement boucle (reflet) ; repos borne.
   await stabiliserBorne(tester);
 }
 
@@ -196,7 +194,7 @@ void main() {
         find.text(t.enseignant.creneaux.classesDisponibles),
         findsOneWidget,
       );
-      // E2 : seule l'exception porte une pastille.
+      // Seule l'exception porte une pastille.
       expect(find.text(t.enseignant.creneaux.etatDisponible), findsNothing);
       expect(find.text(t.enseignant.creneaux.etatEnAttente), findsOneWidget);
       expect(find.text(t.enseignant.creneaux.etatLimite), findsOneWidget);
@@ -242,7 +240,7 @@ void main() {
       await tester.tap(carte);
       await tester.pumpAndSettle();
 
-      // Tout le rendez-vous est lu avant de s'engager (doc 04 §16.2).
+      // Tout le rendez-vous est lu avant de s'engager.
       expect(find.text('Mercredi, Vendredi'), findsOneWidget);
 
       final Finder reserver = find.text(t.enseignant.creneaux.reserver);

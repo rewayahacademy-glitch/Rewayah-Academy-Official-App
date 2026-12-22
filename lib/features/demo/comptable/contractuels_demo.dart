@@ -21,8 +21,7 @@ const String _payablePrefixe = 'obl-pay-';
 
 /// Les obligations de contractuels en demonstration.
 class ObligationsContractuelsDemo implements PortObligationsContractuels {
-  /// Cree le double. [peutCreer] faux rend la delegation « Hors delegation »
-  /// (le Comptable n'est pas autorise a creer, §34).
+  /// Cree le double. [peutCreer] faux rend la delegation « Hors delegation ».
   ObligationsContractuelsDemo({this.peutCreer = true})
     : _obligations = List<ObligationContractuel>.of(_depart());
 
@@ -105,8 +104,8 @@ class ObligationsContractuelsDemo implements PortObligationsContractuels {
       ),
     ),
     // Recurrente, calculee : deux lignes, la seconde est un ajustement
-    // independant avec sa source, son auteur et sa validation (§23). Sa
-    // methode de paiement est en verification : « Payer » est absent.
+    // independant avec sa source, son auteur et sa validation. Sa methode de
+    // paiement est en verification : « Payer » est absent.
     ObligationContractuel(
       id: 'obl-ctr-026',
       type: TypeObligationContractuel.recurrente,
@@ -242,9 +241,9 @@ class ObligationsContractuelsDemo implements PortObligationsContractuels {
     ];
   }
 
-  /// Applique la decision du registre unique des validations (CPT-VAL-1),
-  /// comme le fera le serveur : validee, l'obligation est approuvee
-  /// (montant fige) ; refusee, elle porte le motif rendu.
+  /// Applique la decision du registre unique des validations, comme le fera le
+  /// serveur : validee, l'obligation est approuvee (montant fige) ; refusee,
+  /// elle porte le motif rendu.
   void _suivreValidations() {
     for (int i = 0; i < _obligations.length; i++) {
       final ObligationContractuel o = _obligations[i];
@@ -359,8 +358,8 @@ class ObligationsContractuelsDemo implements PortObligationsContractuels {
       ),
     );
     _obligations.insert(0, creee);
-    // Le registre unique (CPT-VAL-1) : l'approbation revient a une autre
-    // personne, dans l'onglet « A valider » de la direction.
+    // Le registre unique : l'approbation revient a une autre personne, dans
+    // l'onglet « A valider » de la direction.
     RegistreValidationsDemo.instance.deposer(
       nature: NatureDemandeValidation.obligationAApprouver,
       demandeurId: SocleComptableDemo.comptableId,

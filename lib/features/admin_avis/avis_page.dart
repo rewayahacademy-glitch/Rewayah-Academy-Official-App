@@ -238,9 +238,7 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
     final p = t.avis.admin.publier;
     final bool oui = await ConfirmDestructive.demander(
       context,
-      question: p.question(
-        deNom: deDevant(a.nomAffiche, cle: 'avis.admin.publier.question'),
-      ),
+      question: p.question(deNom: deDevant(a.nomAffiche)),
       consequence: p.consequence,
       libelleConfirmer: p.action,
       libelleAnnuler: p.rester,
@@ -256,12 +254,8 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
     final String? motif = await AppBottomSheet.ouvrir<String>(
       context,
       titre: refus
-          ? i.refuser.titre(
-              deNom: deDevant(a.nomAffiche, cle: 'avis.admin.refuser.titre'),
-            )
-          : i.retirer.titre(
-              deNom: deDevant(a.nomAffiche, cle: 'avis.admin.retirer.titre'),
-            ),
+          ? i.refuser.titre(deNom: deDevant(a.nomAffiche))
+          : i.retirer.titre(deNom: deDevant(a.nomAffiche)),
       constructeur: (BuildContext contexte) => _FeuilleMotif(
         intro: refus ? i.refuser.intro : i.retirer.intro,
         consequence: refus ? i.refuser.consequence : i.retirer.consequence,
@@ -284,8 +278,8 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
   }
 
   Future<void> _moderer(AvisAdmin a, StatutAvis statut, String? motif) async {
-    // ANTI-CRASH : le conteneur, pris avant l'attente, relit la liste meme
-    // si la page a ete quittee (`ref` leverait une StateError).
+    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
+    // quittee (`ref` leverait une StateError).
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,
@@ -338,8 +332,8 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
   }
 
   Future<void> _creer() async {
-    // ANTI-CRASH : le conteneur, pris avant l'attente, relit la liste meme
-    // si la page a ete quittee (`ref` leverait une StateError).
+    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
+    // quittee (`ref` leverait une StateError).
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,
@@ -393,8 +387,8 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
   }
 
   Future<void> _fermer(LienAvis l) async {
-    // ANTI-CRASH : le conteneur, pris avant l'attente, relit la liste meme
-    // si la page a ete quittee (`ref` leverait une StateError).
+    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
+    // quittee (`ref` leverait une StateError).
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,

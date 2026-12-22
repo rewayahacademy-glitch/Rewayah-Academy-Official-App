@@ -130,9 +130,9 @@ void main() {
     }
 
     // (2) Comptes a 320 texte x2 : la carte dont l'identifiant est le titre
-    // (« TEACHER-AS-000002 », sans nom) garde un titre a la taille des
-    // autres ; l'identifiant passe en sous-titre, entier, une seule fois
-    // (il ne se repete pas en tete du resume).
+    // garde un titre a la taille des autres ; l'identifiant passe en
+    // sous-titre, entier, une seule fois (il ne se repete pas en tete du
+    // resume).
     testWidgets('comptes_320x2_fr_standard_identifiant', (
       WidgetTester tester,
     ) async {

@@ -1,18 +1,15 @@
-// COM-RC tour 5, lot H (contre-verification COM-R-3, section 7.3, et deux
-// decisions du directeur), cote fil de discussion.
-//
 // Chaque test dit sa contre-preuve : ce qui echouait a 27689f94.
 //
-// - constat 1 : un accuse efface le brouillon de SON texte, meme apres un
-//   echec ou la fermeture du fil ; un texte envoye ne revient jamais, meme
-//   dans un fil rouvert avant l'accuse (contre-verification) ;
+// - constat 1 : un accuse efface le brouillon de SON texte, meme apres un echec
+// ou la fermeture du fil ; un texte envoye ne revient jamais, meme dans un fil
+// rouvert avant l'accuse (contre-verification) ;
 // - constat 2 : en lecture seule, l'en-tete complet reste a 1440 ;
 // - constat 3 (N-9) : le panneau de pre-ecoute se lit en entier ;
 // - constat 6 : l'entree dans le Focus ne se compte plus pendant `build` ;
 // - constat 7 : N-1 pour l'enseignant et pour le Focus en vue basse ;
 // - constat 8 : le nom se lit a 320 x2, un retour reste visible ;
-// - decision « Focus a 320 » : la saisie se reduit a une ligne, une bulle
-//   reste visible ;
+// - decision « Focus a 320 » : la saisie se reduit a une ligne, une bulle reste
+// visible ;
 // - decision R-28 : un micro a cote d'« Envoyer ».
 
 import 'dart:async';
@@ -703,9 +700,8 @@ void main() {
           .first;
       final Rect r = tester.getRect(carte);
       final Rect liste = tester.getRect(find.byKey(FilDiscussion.cleMessages));
-      // MESSAGERIE-PLEIN-ECRAN : la saisie est fixe sous la liste ; le panneau
-      // se lit en entier a l'ecran, sous les messages (plus de liste qui
-      // descend jusqu'a son bas).
+      // La saisie est fixe sous la liste ; le panneau se lit en entier a
+      // l'ecran, sous les messages (plus de liste qui descend jusqu'a son bas).
       expect(
         r.top >= liste.bottom - 0.5 && r.bottom <= _petit.height + 0.5,
         isTrue,
@@ -786,8 +782,8 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         if (cas.$1.width < 600) {
-          // MESSAGERIE-PLEIN-ECRAN : au telephone, la barre compacte remplace
-          // la ligne compacte : fixe, entiere, avec le nom et (i).
+          // Au telephone, la barre compacte remplace la ligne compacte : fixe,
+          // entiere, avec le nom et (i).
           final Finder barre = find.byKey(BarreConversation.cle);
           _entierALEcran(tester, barre, cas.$1, 'la barre');
           expect(
@@ -871,7 +867,7 @@ void main() {
         echelle: 2,
       );
       expect(tester.takeException(), isNull);
-      // MESSAGERIE-PLEIN-ECRAN : la barre compacte porte le nom et le retour.
+      // La barre compacte porte le nom et le retour.
       final Finder barre = find.byKey(BarreConversation.cle);
       final Finder nom = find.descendant(
         of: barre,
@@ -988,8 +984,8 @@ void main() {
       // Le focus rend la saisie entiere.
       await tester.showKeyboard(champ);
       await _attendre(tester);
-      // Entiere : plusieurs lignes, bornees par ZoneSaisie aux deux
-      // cinquiemes de la vue (SUPERPOS-1).
+      // Entiere : plusieurs lignes, bornees par ZoneSaisie aux deux cinquiemes
+      // de la vue.
       expect(tester.widget<TextField>(champ).maxLines, greaterThan(1));
       expect(envoiDuFil(), findsOneWidget);
       expect(
@@ -1056,9 +1052,8 @@ void main() {
         final Size taille = tester.getSize(micro);
         expect(taille.width, greaterThanOrEqualTo(48));
         expect(taille.height, greaterThanOrEqualTo(48));
-        // SUPERPOS-1 (repris par JONCTION-LIGNES-1) : l'envoi est dans le
-        // champ, a son bord de fin ; le micro suit le champ, sur sa ligne,
-        // apres un palier.
+        // L'envoi est dans le champ, a son bord de fin ; le micro suit le
+        // champ, sur sa ligne, apres un palier.
         final Rect m = tester.getRect(micro);
         final Rect champ = tester.getRect(find.byKey(FilDiscussion.champKey));
         final Rect envoyer = tester.getRect(envoiDuFil());

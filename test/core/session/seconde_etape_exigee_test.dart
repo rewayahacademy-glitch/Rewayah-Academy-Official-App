@@ -1,6 +1,4 @@
-// MFA-ADMIN (directeur, 15/12/2026 : « je veux activer le 2FA pour l'admin pour
-// toute connexion […] seulement pour les admins et non pour tous les users ») :
-// la seconde etape est exigee du controleur (L1-10) et de la direction tant que
+// La seconde etape est exigee du controleur (L1-10) et de la direction tant que
 // le jeton n'est pas en aal2 ; jamais d'un autre role.
 
 import 'package:flutter_test/flutter_test.dart';

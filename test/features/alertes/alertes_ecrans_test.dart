@@ -1,7 +1,7 @@
-// ALERTE-1 : les alertes de la direction a l'ecran. Page des alertes (cinq
-// etats), section du Centre de commande (en tete quand une alerte urgente est
-// ouverte), temps reel sans recharger, bandeau et cloche sur la vraie coque
-// admin. 320 px a texte x2, LTR et RTL, Interface guidee.
+// Les alertes de la direction a l'ecran. Page des alertes (cinq etats), section
+// du Centre de commande (en tete quand une alerte urgente est ouverte), temps
+// reel sans recharger, bandeau et cloche sur la vraie coque admin. 320 px a
+// texte x2, LTR et RTL, Interface guidee.
 
 import 'dart:async';
 
@@ -125,8 +125,8 @@ List<Override> _surcharges({
           ),
   ),
   serviceValidationProvider.overrideWithValue(FauxServiceValidation()),
-  // H10 (18/12/2026) : « Élèves à placer » se lit dans les compteurs de la
-  // page Élèves ; servis a zero, ils laissent la phrase calme possible.
+  // « Élèves à placer » se lit dans les compteurs de la page Élèves ; servis a
+  // zero, ils laissent la phrase calme possible.
   compteursGestionProvider.overrideWith(
     (Ref _) async => const CompteursGestion(
       situations: SituationsEleves(

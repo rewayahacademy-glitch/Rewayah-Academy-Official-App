@@ -1,10 +1,10 @@
-// COM-MSG-2 (K-07) : les entrees reelles des Messages metier du tuteur (et de
-// l'eleve adulte, qui a en production le role `guardian` et la meme
-// coquille, UX_REV-09), TAPEES depuis la vraie coquille et le vrai routeur :
-// l'Espace Classe (`ClasseTuteurPage`, atteint par « Voir la classe » de
-// l'Accueil) et la cloche (une notification qui ouvre le fil). Aucune
-// cinquieme destination : le shell tuteur garde ses quatre destinations et
-// l'Accueil reste allume (spec section 21).
+// Les entrees reelles des Messages metier du tuteur (et de l'eleve adulte, qui
+// a en production le role `guardian` et la meme coquille, UX_REV-09), TAPEES
+// depuis la vraie coquille et le vrai routeur : l'Espace Classe
+// (`ClasseTuteurPage`, atteint par « Voir la classe » de l'Accueil) et la
+// cloche (une notification qui ouvre le fil). Aucune cinquieme destination : le
+// shell tuteur garde ses quatre destinations et l'Accueil reste allume (spec
+// section 21).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -196,9 +196,8 @@ void main() {
         final NavShell coquille = tester.widget<NavShell>(
           find.byType(NavShell),
         );
-        // ONGLETS-FAMILLE (12/12/2026) : Messages est une destination ; le
-        // fil lui appartient, son onglet s'allume (l'onglet allume est le
-        // proprietaire de la page).
+        // Messages est une destination ; le fil lui appartient, son onglet
+        // s'allume (l'onglet allume est le proprietaire de la page).
         expect(coquille.indexActif, 1);
         expect(coquille.destinations, hasLength(4));
         expect(tester.takeException(), isNull);
@@ -266,7 +265,7 @@ void main() {
           find.text(t.com.messages.entree.ecrireA(nom: 'Sayyida Mariam')),
         ),
       );
-      // BULLES-MESSAGERIE : le contexte est ferme sous 1 600 points.
+      // Le contexte est ferme sous 1 600 points.
       await ouvrirContexte(tester);
       expect(find.byType(PanneauContexteFil), findsOneWidget);
       final Finder carte = find.descendant(
@@ -281,8 +280,8 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(PileCartes),
-          // Le nom complet est lu ; a l'ecran, il peut etre raccourci par
-          // le milieu (COM-RC tour 2, R-11).
+          // Le nom complet est lu ; a l'ecran, il peut etre raccourci par le
+          // milieu.
           matching: find.bySemanticsLabel('Fiche_ancienne.pdf'),
         ),
         findsOneWidget,

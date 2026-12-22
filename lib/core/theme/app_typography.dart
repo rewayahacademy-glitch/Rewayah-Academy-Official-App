@@ -20,11 +20,10 @@ abstract final class AppFontFamily {
   /// Arabe, documents : Coran, hadiths, livres, lettres, textes pedagogiques.
   static const String arabeDocument = 'UthmanTahaNaskh';
 
-  /// Arabe, mise en page du Mushaf de Medine (MUSHAF-15L) : KFGQPC
-  /// UthmanicHafs v3.0, qui porte tous les codepoints du texte et ses signes
-  /// de pause. **Hors de [texte]** tant que `pubspec.yaml` ne la declare pas
-  /// (`docs/current/coran/PUBSPEC_MUSHAF_15L.md`) : une famille declaree par
-  /// le seul code ne se charge pas.
+  /// Arabe, mise en page du Mushaf de Medine : KFGQPC UthmanicHafs v3.0, qui
+  /// porte tous les codepoints du texte et ses signes de pause. **Hors de
+  /// [texte]** tant que `pubspec.yaml` ne la declare pas : une famille declaree
+  /// par le seul code ne se charge pas.
   static const String arabeMushaf = 'UthmanicHafs';
 
   /// Arabe, interface : RTL, menus, boutons, labels, navigation.
@@ -53,16 +52,14 @@ abstract final class AppFontFamily {
 
 /// Les axes variables reellement presents dans les fichiers embarques.
 ///
-/// Releves sur les binaires le 24/09/2026, pas supposes : la table `fvar` de
-/// chaque fichier a ete lue, et `test/theme/typographie_test.dart` la relit a
-/// chaque execution. Les valeurs par defaut comptent autant que les bornes :
+/// Les valeurs par defaut comptent autant que les bornes :
 ///
 /// - DM Sans a `opsz` par defaut a **9**. Un titre qui ne pose pas l'axe sort
-///   avec le dessin prevu pour 9 points, plus large et plus lache, a 28 ou
-///   36 px. Chaque style DM Sans pose donc `opsz` ET `wght` ;
-/// - DM Sans n'a **aucune fonction `tnum`** : ses chiffres sont
-///   proportionnels, et [AppTypography.tabulaire] bascule un style DM Sans sur
-///   Plus Jakarta Sans plutot que de poser une fonction sans effet ;
+/// avec le dessin prevu pour 9 points, plus large et plus lache, a 28 ou 36 px.
+/// Chaque style DM Sans pose donc `opsz` ET `wght` ;
+/// - DM Sans n'a **aucune fonction `tnum`** : ses chiffres sont proportionnels,
+/// et [AppTypography.tabulaire] bascule un style DM Sans sur Plus Jakarta Sans
+/// plutot que de poser une fonction sans effet ;
 /// - Plus Jakarta Sans a `wght` 200 a 800, defaut 400, et possede `tnum`.
 abstract final class AppFontAxis {
   /// Borne basse de l'axe `opsz` de DM Sans (egale a son defaut).
@@ -139,12 +136,12 @@ abstract final class AppTypography {
 
   /// Echelle du mode enfant, environ 20 pour cent plus grande.
   ///
-  /// **Hierarchie stricte** (HIER-1, revue du directeur du 01/10) : chaque
-  /// niveau de titre est plus grand que le suivant, et aucun titre n'est plus
-  /// petit que le corps. Avant, `headlineSmall` et `titleLarge` valaient tous
-  /// deux 32 (le titre d'ecran et le nom d'une carte a la meme taille) et
-  /// `titleMedium` (18) passait sous le corps (20). Le test
-  /// `test/theme/hierarchie_titres_test.dart` verrouille l'ordre.
+  /// **Hierarchie stricte** : chaque niveau de titre est plus grand que le
+  /// suivant, et aucun titre n'est plus petit que le corps. Avant,
+  /// `headlineSmall` et `titleLarge` valaient tous deux 32 (le titre d'ecran et
+  /// le nom d'une carte a la meme taille) et `titleMedium` (18) passait sous le
+  /// corps (20). Le test `test/theme/hierarchie_titres_test.dart` verrouille
+  /// l'ordre.
   static final TextTheme enfant = standard.copyWith(
     headlineMedium: _titre(34, 42 / 34, FontWeight.w700),
     headlineSmall: _titre(32, 40 / 32, FontWeight.w700),
@@ -204,10 +201,10 @@ abstract final class AppTypography {
   /// minuteur ou une tuile de statistique.** Sans `tnum`, un compteur qui passe
   /// de 17 a 18 fait bouger toute la ligne.
   ///
-  /// DM Sans n'a pas la fonction `tnum` (table GSUB relue le 24/09/2026) : un
-  /// style de titre passe ici bascule donc sur Plus Jakarta Sans, a taille,
-  /// interligne et graisse egales, plutot que de porter une fonction qui ne
-  /// ferait rien. La couleur et le crenage sont conserves.
+  /// DM Sans n'a pas la fonction `tnum` : un style de titre passe ici bascule
+  /// donc sur Plus Jakarta Sans, a taille, interligne et graisse egales, plutot
+  /// que de porter une fonction qui ne ferait rien. La couleur et le crenage
+  /// sont conserves.
   static TextStyle tabulaire(TextStyle base) {
     final TextStyle source = base.fontFamily == AppFontFamily.titre
         ? _versCorps(base)
@@ -257,8 +254,8 @@ abstract final class AppTypography {
     double? interligne,
   }) => tabulaire(_corps(taille, interligne ?? (taille + 8) / taille, poids));
 
-  /// Le texte de la page du Mushaf de Medine (MUSHAF-15L), en UthmanicHafs,
-  /// avec la police des documents en repli pour les glyphes qu'elle porte.
+  /// Le texte de la page du Mushaf de Medine, en UthmanicHafs, avec la police
+  /// des documents en repli pour les glyphes qu'elle porte.
   static TextStyle mushaf15L({double taille = 100, double interligne = 1}) {
     demanderPolicesLivres();
     return TextStyle(
@@ -269,11 +266,11 @@ abstract final class AppTypography {
     );
   }
 
-  /// Le style de l'arabe de CONTENU (directeur, 13/11/2026) : le titre, la
-  /// description, une lettre ou un mot d'un document, rendus dans la police du
-  /// Coran ([AppFontFamily.arabeMushaf]) en gardant la taille, le poids et la
-  /// couleur du style [base]. Les glyphes que cette police n'a pas (lettres
-  /// latines, chiffres) retombent sur la police des documents, puis celle de
+  /// Le style de l'arabe de CONTENU : le titre, la description, une lettre ou
+  /// un mot d'un document, rendus dans la police du Coran
+  /// ([AppFontFamily.arabeMushaf]) en gardant la taille, le poids et la couleur
+  /// du style [base]. Les glyphes que cette police n'a pas (lettres latines,
+  /// chiffres) retombent sur la police des documents, puis celle de
   /// l'interface, puis le corps francais. **L'arabe d'interface (menus,
   /// boutons, libelles) ne passe jamais ici** : il garde sa police.
   ///
@@ -282,10 +279,10 @@ abstract final class AppTypography {
   /// (`lib/core/tc_bibliotheque/contenu_arabe.dart`).
   ///
   /// Les trois styles des polices du Coran ([mushaf15L], [arabeContenu],
-  /// [document]) demandent ces polices au moteur des livres (LIVRES-1) : sans
-  /// effet quand elles sont pretes ou declarees par le manifeste, sinon un
-  /// chargement en arriere-plan, une fois. Aucun texte de livre ne reste dans
-  /// une police de repli.
+  /// [document]) demandent ces polices au moteur des livres : sans effet quand
+  /// elles sont pretes ou declarees par le manifeste, sinon un chargement en
+  /// arriere-plan, une fois. Aucun texte de livre ne reste dans une police de
+  /// repli.
   static TextStyle arabeContenu([TextStyle? base]) {
     demanderPolicesLivres();
     return (base ?? const TextStyle()).copyWith(
@@ -299,9 +296,6 @@ abstract final class AppTypography {
   }
 
   /// Style de rendu d'un document arabe : Coran, hadith, livre, lettre.
-  ///
-  /// Volontairement hors du [TextTheme] : ce n'est pas un role d'interface,
-  /// c'est un rendu de document, et sa taille se pilote au cas par cas.
   static TextStyle document({double taille = 28, double interligne = 2}) {
     demanderPolicesLivres();
     return TextStyle(
@@ -311,13 +305,13 @@ abstract final class AppTypography {
     );
   }
 
-  /// LOT 7 (fiches a imprimer et story, 13/12/2026) : le texte d'une image de
-  /// communication. En francais et en anglais, [base] tel quel (DM Sans et
-  /// Plus Jakarta Sans, comme les affiches). En arabe ([arabe]), Uthman Taha
-  /// Naskh, jamais la police d'interface (competence `affiches-rewayah`,
-  /// regle 15), **une seule graisse** : la hierarchie se fait par la taille
-  /// et la couleur, jamais par un faux gras ; interligne de 1,5 au moins pour
-  /// les jambages ; Plus Jakarta Sans en repli pour les chiffres et le latin.
+  /// Le texte d'une image de communication. En francais et en anglais, [base]
+  /// tel quel (DM Sans et Plus Jakarta Sans, comme les affiches). En arabe
+  /// ([arabe]), Uthman Taha Naskh, jamais la police d'interface (competence
+  /// `affiches-rewayah`, regle 15), **une seule graisse** : la hierarchie se
+  /// fait par la taille et la couleur, jamais par un faux gras ; interligne de
+  /// 1,5 au moins pour les jambages ; Plus Jakarta Sans en repli pour les
+  /// chiffres et le latin.
   static TextStyle communication(TextStyle base, {required bool arabe}) {
     if (!arabe) return base;
     demanderPolicesLivres();

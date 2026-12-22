@@ -84,7 +84,7 @@ void main() {
           (MapEntry<String, String> e) => e.value.contains(RegExp('[?!:;«»]')),
         )
         .length;
-    // 6 942 valeurs, 700 portent un signe haut, 791 signes (10/10/2026).
+    // 6 942 valeurs, 700 portent un signe haut, 791 signes.
     expect(valeurs.length, greaterThan(6000));
     expect(porteurs, greaterThan(600));
     expect(signes, greaterThan(700));
@@ -100,8 +100,8 @@ void main() {
     for (final String cle in <String>[
       'adulte.accueil.echec',
       'adulte.historique.echec',
-      // tuteur.reglages.demandeMotif : retiree avec les anciens reglages
-      // de l'enfant (menage du 17/10).
+      // tuteur.reglages.demandeMotif : retiree avec les anciens reglages de
+      // l'enfant.
     ]) {
       expect(valeur(cle), isNot(contains(RegExp(r' [?!:;]'))), reason: cle);
     }

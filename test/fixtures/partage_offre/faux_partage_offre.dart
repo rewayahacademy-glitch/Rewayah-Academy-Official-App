@@ -1,7 +1,6 @@
-// Les doubles de test du partage de la carte (CAND-06) : le menu de partage de
+// Les doubles de test du partage de la carte : le menu de partage de
 // l'appareil, l'enregistrement de l'image, le rendu en PNG et le genre du
-// profil. Importes par les
-// tests seulement, jamais par une ligne de production.
+// profil. Importes par les tests seulement, jamais par une ligne de production.
 
 import 'dart:async';
 import 'dart:typed_data';

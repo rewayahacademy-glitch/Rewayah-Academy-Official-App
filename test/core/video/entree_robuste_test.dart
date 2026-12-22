@@ -45,8 +45,7 @@ class _Essais {
   );
 }
 
-/// ENTREE-ROBUSTE (directeur, 12/11/2026, point 11 : « l'eleve suivant a du
-/// mal a rejoindre ») : la logique des essais de la premiere entree.
+/// La logique des essais de la premiere entree.
 void main() {
   group('nature d un echec d entree', () {
     test('un jeton refuse par LiveKit (401, 403) est un refus', () {
@@ -207,8 +206,7 @@ void main() {
       expect(e.signales.last.definitif, isTrue);
     });
 
-    // Directeur, 12/11/2026 au soir : le meme compte deja dans la salle sur
-    // un autre appareil. Jamais un essai seul apres lui.
+    // Jamais un essai seul apres lui.
     test('le meme compte ouvert ailleurs : aucun essai de plus', () async {
       final _Essais e = _Essais(<Object>[const EntreeOuverteAilleurs()]);
       await expectLater(e.lancer(), throwsA(isA<EntreeOuverteAilleurs>()));

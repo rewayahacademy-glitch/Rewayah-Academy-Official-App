@@ -64,21 +64,19 @@ void main() {
     test(
       'une phrase a valeurs prend celles qu\'elle connait, ignore le reste',
       () {
+        const String cle = 'ge.codes.sous_minimum';
+        final String? phrase = phraseDeCle(t, cle, <String, Object?>{
+          'minimum': 4,
+          'nb': 2,
+          'en_trop': 'x',
+        });
+        expect(phrase, allOf(contains('4'), contains('2')));
+        expect(phrase, isNot(contains('{')));
+        expect(phraseDeCle(t, cle, <String, Object?>{'minimum': 4}), isNull);
         expect(
-          phraseDeCle(t, 'commun.formats.pageSur', <String, Object?>{
-            'page': 2,
-            'total': 5,
-            'en_trop': 'x',
-          }),
-          'Page 2 sur 5',
+          phraseDeCle(t, 'ge.codes.autre', const <String, Object?>{}),
+          t.ge.codes.autre,
         );
-        expect(
-          phraseDeCle(t, 'commun.formats.pageSur', <String, Object?>{
-            'page': 2,
-          }),
-          isNull,
-        );
-        expect(phraseDeCle(t, 'commun.nouveau', const {}), 'Nouveau');
         expect(phraseDeCle(t, 'cle.absente', const {}), isNull);
       },
     );
@@ -194,7 +192,11 @@ void main() {
 
     test('la derniere page n\'a pas de suivant', () {
       final PageCurseur<String> p = PageCurseur<String>.depuisJson(
-        const <String, Object?>{'lignes': <Object?>[], 'total': 0, 'suivant': null},
+        const <String, Object?>{
+          'lignes': <Object?>[],
+          'total': 0,
+          'suivant': null,
+        },
         (Map<String, Object?> l) => '',
       );
       expect(p.aSuite, isFalse);

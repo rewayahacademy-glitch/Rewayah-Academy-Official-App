@@ -1,7 +1,7 @@
-// CPT-F : les habits de `StatusPill` du Comptable (spec §15, §24.1, §25,
-// §38, §42, §49). Chaque etat porte un mot distinct, lisible sans couleur ;
-// chaque enumeration est couverte en entier ; `LigneDestinationMasquee` lit
-// la destination au lecteur d'ecran sans suite de points.
+// Les habits de `StatusPill` du Comptable. Chaque etat porte un mot distinct,
+// lisible sans couleur ; chaque enumeration est couverte en entier ;
+// `LigneDestinationMasquee` lit la destination au lecteur d'ecran sans suite de
+// points.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,8 +26,7 @@ void _motsDistincts<T>(List<T> valeurs, String Function(T) libelle) {
 void main() {
   setUpAll(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-  // POINT-DE-SEANCE (11/12/2026) : un seizieme etat, « En attente du point »
-  // (P7 du guide de l'enseignant).
+  // Un seizieme etat, « En attente du point » (P7 du guide de l'enseignant).
   test('16 etats de paiement sortant, un mot chacun (§15)', () {
     expect(EtatPaiementSortant.values, hasLength(16));
     _motsDistincts(EtatPaiementSortant.values, libellePaiementSortant);

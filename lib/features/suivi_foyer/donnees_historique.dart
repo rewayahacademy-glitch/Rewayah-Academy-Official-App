@@ -11,9 +11,9 @@ import '../../core/tc_groupe/port_groupes.dart';
 import '../../core/tc_observation/port_historique_observations.dart';
 import 'filtres_historique.dart';
 
-// Les lectures de l'Historique du tuteur (lot E). Aucune n'invente : une
-// classe qui ne se nomme pas reste « Classe non disponible », un enseignant
-// sans titre connu garde son prenom seul.
+// Les lectures de l'Historique du tuteur. Aucune n'invente : une classe qui ne
+// se nomme pas reste « Classe non disponible », un enseignant sans titre connu
+// garde son prenom seul.
 
 /// Les classes COURANTES du foyer, par identifiant (`mes_groupes_famille_v`).
 /// Vide si la lecture echoue : la classe est un complement de la ligne.
@@ -45,9 +45,8 @@ final Provider<Map<String, String>> classeDesSeancesProvider =
       };
     });
 
-/// Seance vers NOM de sa classe, lu avec la seance cote serveur (point 4,
-/// 07/11/2026) : une Classe quittee ou close garde son nom. Vide si
-/// indisponible.
+/// Seance vers NOM de sa classe, lu avec la seance cote serveur : une Classe
+/// quittee ou close garde son nom. Vide si indisponible.
 final Provider<Map<String, String>> nomsClassesDesSeancesProvider =
     Provider<Map<String, String>>((Ref ref) {
       final AsyncValue<Map<String, ClasseDUneSeance>?> v = ref.watch(

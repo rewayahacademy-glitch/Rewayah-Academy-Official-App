@@ -1,8 +1,8 @@
-// RECH-D5 : l'entree universelle dans les coques. Une seule loupe par coque
-// (famille, eleve, enseignant, controleur, comptable), la loupe d'en-tete et
-// la barre mobile de l'admin reliees, le raccourci Ctrl/Cmd + K ; tout est
-// masque (jamais grise) quand aucun domaine n'est servi a l'espace de la
-// personne : capacite, jamais role (spec RECH-03 §4.1, §15).
+// L'entree universelle dans les coques. Une seule loupe par coque (famille,
+// eleve, enseignant, controleur, comptable), la loupe d'en-tete et la barre
+// mobile de l'admin reliees, le raccourci Ctrl/Cmd + K ; tout est masque
+// (jamais grise) quand aucun domaine n'est servi a l'espace de la personne :
+// capacite, jamais role.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -400,9 +400,8 @@ void main() {
       expect(find.text('Rechercher dans votre espace'), findsNothing);
     });
 
-    // RECHERCHE-LOUPE (directeur, 16/11/2026) : sous 600, plus de champ en
-    // ligne ; la loupe ouvre le champ et la recherche metier ; le menu garde
-    // aussi son lien.
+    // Sous 600, plus de champ en ligne ; la loupe ouvre le champ et la
+    // recherche metier ; le menu garde aussi son lien.
     testWidgets('barre mobile (< 600) : la loupe ouvre le champ et la '
         'recherche metier, le menu garde son lien', (
       WidgetTester tester,

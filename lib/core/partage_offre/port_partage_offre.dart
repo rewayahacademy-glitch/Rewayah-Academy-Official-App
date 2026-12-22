@@ -1,19 +1,17 @@
-// Le port du partage de la carte a partager (CAND-06, « Aidez une personne a
-// apprendre la parole d'Allah. ») : ouvrir le menu de partage de l'appareil avec
-// l'image de la carte.
+// Le port du partage de la carte a partager : ouvrir le menu de partage de
+// l'appareil avec l'image de la carte.
 //
 // **Aucune dependance serveur.** Rien de ce qui se partage ne vient de la base
 // ni n'y retourne : la carte est rendue par Flutter, le lien vient de la
 // configuration (`lien_offre.dart`), et le partage est facultatif et sans effet
-// sur la candidature (decision du directeur du 22/10/2026) : aucun compteur,
-// aucun evenement, aucune ecriture. Le seul point qui varie est l'appareil,
-// d'ou un port : sur le web, l'API Web Share du navigateur
-// (`partage_appareil_web.dart`) ; ailleurs, aucun partage n'est propose
-// (`partage_appareil_memoire.dart`).
+// sur la candidature : aucun compteur, aucun evenement, aucune ecriture. Le
+// seul point qui varie est l'appareil, d'ou un port : sur le web, l'API Web
+// Share du navigateur (`partage_appareil_web.dart`) ; ailleurs, aucun partage
+// n'est propose (`partage_appareil_memoire.dart`).
 //
 // « Enregistrer l'image » passe par `PortEnregistrementFichier`
-// (`tc_telechargement`) et « Copier le lien » par le presse-papiers de Flutter :
-// ils existent deja et ne se recreent pas.
+// (`tc_telechargement`) et « Copier le lien » par le presse-papiers de Flutter
+// : ils existent deja et ne se recreent pas.
 library;
 
 import 'dart:typed_data';
@@ -60,7 +58,7 @@ final class PartageImpossible implements Exception {
 
 /// Le texte d'un partage avec image : la phrase, puis le lien du site public
 /// sur sa ligne. Avec un fichier, beaucoup d'applications ignorent le champ
-/// `url` du partage : le lien voyage dans le texte (directeur, 14/11/2026).
+/// `url` du partage : le lien voyage dans le texte.
 String texteAvecLien(String texte, Uri lien) => '$texte\n$lien';
 
 /// Le partage de l'image de la carte par le menu de l'appareil.

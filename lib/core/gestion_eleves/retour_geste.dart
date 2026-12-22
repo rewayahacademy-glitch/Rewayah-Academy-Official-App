@@ -1,7 +1,3 @@
-// V1-GESTES-SUITE (29/11/2026) : la phrase de confirmation d'un geste fait sur
-// une page qui disparait avec lui (le dossier d'un eleve dont le profil vient
-// d'etre retire), dite par la page ou l'ecran arrive (la page de la famille).
-//
 // En memoire seulement : la page d'arrivee la prend une fois, et elle est
 // effacee. Jamais dans l'adresse : recharger la page ne la redit pas.
 library;

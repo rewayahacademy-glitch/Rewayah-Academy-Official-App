@@ -1,15 +1,12 @@
-// TB-7a (plan V2 §9 ; revue du tour 2) : les traits que le depot
-// d'annotations a pris pour un support, relus par la surface a page fixe.
+// Sans cette relecture, l'encre posee par la personne disparaissait de l'ecran
+// au lever du doigt (seules les notes de la vue etaient peintes), et des que la
+// surface se remontait (ouverture des Commandes, zoom). Le depot fait foi : ce
+// qui est peint apres le geste est ce qu'il a pris.
 //
-// Sans cette relecture, l'encre posee par la personne disparaissait de
-// l'ecran au lever du doigt (seules les notes de la vue etaient peintes),
-// et des que la surface se remontait (ouverture des Commandes, zoom). Le
-// depot fait foi : ce qui est peint apres le geste est ce qu'il a pris.
-//
-// Le fournisseur n'est pas libere avec la surface : il suit le flux du
-// depot des sa premiere lecture, avant tout geste, et garde ce qu'il a
-// recu quand la surface se remonte. Sans depot branche (salle de
-// demonstration, avant TB-BR), il ne rend rien, sans erreur.
+// Le fournisseur n'est pas libere avec la surface : il suit le flux du depot
+// des sa premiere lecture, avant tout geste, et garde ce qu'il a recu quand la
+// surface se remonte. Sans depot branche (salle de demonstration, avant TB-BR),
+// il ne rend rien, sans erreur.
 
 import 'dart:async';
 
@@ -50,9 +47,9 @@ class NotesDeposees extends Notifier<List<TraitVectoriel>> {
         .suivre(resourceId: resourceId)
         .listen(_recevoir, onError: (Object _) {});
     ref.onDispose(abonnement.cancel);
-    // SYNCHRO-SESSION (13/11/2026) : le depot de la seance vit avec l'appel,
-    // plus avec la page ; une page rouverte retrouve les traits deja pris
-    // (le flux du depot ne rejoue rien), de la meme portee que le flux suivi.
+    // Le depot de la seance vit avec l'appel, plus avec la page ; une page
+    // rouverte retrouve les traits deja pris (le flux du depot ne rejoue rien),
+    // de la meme portee que le flux suivi.
     if (depot case final AnnotationsMemoire memoire) {
       for (final AnnotationLayer couche in memoire.couches) {
         if (couche.resourceId == resourceId && couche.sessionId == null) {

@@ -1,15 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// REMB-14 (decision du directeur du 02/11/2026, DECISION-TARIFS-2026-10-18) :
-/// le delai de retractation, en jours a compter du paiement, tel que la
+/// Le delai de retractation, en jours a compter du paiement, tel que la
 /// politique commerciale en vigueur le publie (`remboursement_delai_jours`).
 ///
-/// **Rien n'est en dur** : le texte « Annulation et remboursement » affiche
-/// ce nombre. Non lu (hors ligne, lecture en erreur, base d'avant la
-/// migration 20261106100000), il retombe sur une phrase sans duree, jamais
-/// sur un nombre invente. Meme modele que le representant dans l'Union
-/// europeenne.
+/// **Rien n'est en dur** : le texte « Annulation et remboursement » affiche ce
+/// nombre. Non lu (hors ligne, lecture en erreur, base d'avant la migration
+/// 20261106100000), il retombe sur une phrase sans duree, jamais sur un nombre
+/// invente. Meme modele que le representant dans l'Union europeenne.
 abstract interface class PortDelaiRetractation {
   /// Le delai en jours, ou `null` si la politique ne le publie pas. Leve si
   /// la lecture n'a pas abouti.

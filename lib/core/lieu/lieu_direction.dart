@@ -1,7 +1,7 @@
-// HORLOGE-ET-LIEU, partie B (H5 et H6) : ce que la direction lit des villes des
-// enseignants. Elle voit la ville d'un enseignant, la verifie, et recoit la
-// liste des incoherences entre pays, fuseau et ville. Rien n'est corrige seul.
-// Reserve a la direction : le serveur refuse tout autre role (42501).
+// Partie B (H5 et H6) : ce que la direction lit des villes des enseignants.
+// Elle voit la ville d'un enseignant, la verifie, et recoit la liste des
+// incoherences entre pays, fuseau et ville. Rien n'est corrige seul. Reserve a
+// la direction : le serveur refuse tout autre role (42501).
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -169,7 +169,6 @@ class ChangementHeureAVenir {
   final int enseignants;
 }
 
-/// « UTC+1 », « UTC+5:30 », « UTC-5 » : un decalage avec UTC.
 String libelleDecalageUtc(Duration d) {
   final int minutes = d.inMinutes.abs();
   final String signe = d.isNegative ? '-' : '+';

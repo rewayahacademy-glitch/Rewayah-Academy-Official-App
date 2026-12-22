@@ -1,4 +1,4 @@
-// BF1-03 : les adaptateurs de l'invitation d'un comptable.
+// Les adaptateurs de l'invitation d'un comptable.
 
 import 'dart:io';
 

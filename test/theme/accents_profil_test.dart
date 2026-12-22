@@ -1,7 +1,7 @@
-// K-62 (decision du directeur du 04/10/2026) : les accents de profil, seule
-// exception de couleur apres le gel du theme (K-37). Ce test les FIGE et
-// mesure ce qui compte : un accent par cle, distinct des teintes de classe et
-// des couleurs de statut, visible sur la carte, encre lisible dessus.
+// K-62 : les accents de profil, seule exception de couleur apres le gel du
+// theme (K-37). Ce test les FIGE et mesure ce qui compte : un accent par cle,
+// distinct des teintes de classe et des couleurs de statut, visible sur la
+// carte, encre lisible dessus.
 
 import 'dart:ui';
 

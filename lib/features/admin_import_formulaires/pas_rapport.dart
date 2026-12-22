@@ -1,11 +1,11 @@
-// Pas 8 de l'import des formulaires (`ADM-23`) : le rapport final.
+// Pas 8 de l'import des formulaires : le rapport final.
 //
 // Il n'existe qu'apres la reponse du serveur. Il montre les compteurs de ce que
 // l'import a fait (choix de doublons compris), puis le rapport **ligne par
 // ligne, sans nom** : le numero de la ligne, sa reference source (classeur,
 // onglet, horodatage ecrit dans le fichier) et ce qu'elle est devenue. Aucun
-// bouton plein : deux liens, « Revenir aux candidatures » et « Importer un autre
-// fichier ». Un rapport rejoue (la meme demande deja enregistree) le dit.
+// bouton plein : deux liens, « Revenir aux candidatures » et « Importer un
+// autre fichier ». Un rapport rejoue (la meme demande deja enregistree) le dit.
 library;
 
 import 'package:flutter/material.dart';

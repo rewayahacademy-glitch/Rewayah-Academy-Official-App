@@ -112,10 +112,9 @@ class FenetreSeance {
     if (maintenantUtc.isBefore(finPrevueUtc)) {
       return PhaseSeance.enCours;
     }
-    // S08 (directeur, 10/12/2026) : passe fin + delai de fermeture, la seance
-    // est terminee, quoi que dise le statut. Un statut serveur « ouverte » qui
-    // tarde a se fermer ne garde plus aucun bouton actif ; il ne prolonge que
-    // dans le delai.
+    // Passe fin + delai de fermeture, la seance est terminee, quoi que dise le
+    // statut. Un statut serveur « ouverte » qui tarde a se fermer ne garde plus
+    // aucun bouton actif ; il ne prolonge que dans le delai.
     if (!maintenantUtc.isBefore(finGraceUtc)) return PhaseSeance.terminee;
     final bool encoreOuverte = seanceOuverte ?? true;
     return encoreOuverte ? PhaseSeance.prolongee : PhaseSeance.terminee;

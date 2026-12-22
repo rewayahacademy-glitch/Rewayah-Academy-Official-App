@@ -1,8 +1,7 @@
-// WEB-BUREAU (harmonisation, arbitrage du garde-cap du 06/11/2026) : une
-// seule cloche dans l'en-tete de la direction. Avec la capacite « alertes »,
-// l'entree des alertes portait la meme cloche que les notifications (capture
-// du lot 8, Programmes a 1440) ; elle porte desormais l'icone d'avertissement
-// et garde son libelle « Alertes » pour le lecteur d'ecran.
+// Une seule cloche dans l'en-tete de la direction. Avec la capacite « alertes
+// », l'entree des alertes portait la meme cloche que les notifications ; elle
+// porte desormais l'icone d'avertissement et garde son libelle « Alertes » pour
+// le lecteur d'ecran.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

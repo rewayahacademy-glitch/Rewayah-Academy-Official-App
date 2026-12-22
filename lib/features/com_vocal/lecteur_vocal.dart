@@ -1,19 +1,19 @@
-// Le lecteur d'un message vocal (spec Communications V1, section 11.2, etats
-// 14 a 17 ; section 24, accessibilite).
+// Le lecteur d'un message vocal (spec Communications V1, section 11.2, etats 14
+// a 17 ; section 24, accessibilite).
 //
 // Il sert deux fois : pour un vocal recu dans une conversation, et pour la
 // pre-ecoute d'un vocal enregistre dans le composer. La lecture vient d'un
 // `LectureVocale` ouvert au toucher (jamais avant) : un vocal recu demande sa
-// source au serveur par `PortLectureVocale` (lien signe de courte duree,
-// COM-BR-03), une pre-ecoute la demande a `PortEnregistreurVocal`.
+// source au serveur par `PortLectureVocale`, une pre-ecoute la demande a
+// `PortEnregistreurVocal`.
 //
-// La barre de progression est decorative (`ExcludeSemantics`) : la position
-// est ecrite en toutes lettres (« 0:12 sur 0:28 ») et l'etat se dit en mots
-// (« Lecture en cours »). La waveform n'est jamais necessaire pour comprendre.
+// La barre de progression est decorative (`ExcludeSemantics`) : la position est
+// ecrite en toutes lettres (« 0:12 sur 0:28 ») et l'etat se dit en mots («
+// Lecture en cours »). La waveform n'est jamais necessaire pour comprendre.
 //
 // `LectureVocaleJustAudio` adapte `just_audio` (deja present dans
 // `pubspec.yaml`) au contrat `LectureVocale` : l'adaptateur reel de lecture,
-// branche quand le serveur fournira la source (BR-1).
+// branche quand le serveur fournira la source.
 
 import 'dart:async';
 
@@ -334,11 +334,10 @@ class LecteurVocalRecu extends ConsumerWidget {
   }
 }
 
-/// Les pieces d'un message, a poser dans sa bulle (`MessageFil.complement`,
-/// COM-RC, R-11) : la carte de chaque piece non vocale (`CartePieceJointe` :
-/// nom, type, taille, etat, jamais une adresse) et le lecteur de chaque
-/// vocal, dans l'ordre du message ; `null` sans piece. Les cartes sont
-/// detachees, a 16 l'une de l'autre (K-55).
+/// Les pieces d'un message, a poser dans sa bulle : la carte de chaque piece
+/// non vocale (`CartePieceJointe` : nom, type, taille, etat, jamais une
+/// adresse) et le lecteur de chaque vocal, dans l'ordre du message ; `null`
+/// sans piece. Les cartes sont detachees, a 16 l'une de l'autre (K-55).
 Widget? piecesDuMessage(List<PieceJointe> pieces) {
   if (pieces.isEmpty) return null;
   final List<Widget> elements = <Widget>[

@@ -77,11 +77,6 @@ class TravailAVenir implements PortTravailAVenir {
       );
     }
 
-    // Le filtre par eleve se pose a la source depuis l'amendement §2.1 de
-    // TC_CONTRACT_REQUEST_H.md (entérine le 21/09 par Agent Z) : sans lui, les
-    // trois candidats demandes ici pouvaient etre nominatifs pour quelqu'un
-    // d'autre, et un filtrage apres coup rendait alors moins de trois actions
-    // alors que le groupe en portait assez pour cet eleve.
     final List<LearningAssignment> travaux = await _assignations.aVenir(
       groupId: groupeId,
       studentId: studentId,
@@ -137,38 +132,34 @@ String libelleTravail(LearningAssignment travail) {
 /// **`null` et liste vide ne disent pas la meme chose, et c'est le TYPE qui
 /// tient la difference** :
 ///
-/// * `null` = port **NON BRANCHE**. Le consommateur affiche un etat explicite
-///   « non branche » ; il n'a **pas** le droit de dire « aucun travail ».
+/// * `null` = port **NON BRANCHE**. Le consommateur affiche un etat explicite «
+/// non branche » ; il n'a **pas** le droit de dire « aucun travail ».
 /// * non-`null` + liste **vide** = port branche, et il n'y a reellement aucun
-///   travail. La, et la seulement, l'interface peut dire qu'il n'y a rien a
-///   preparer.
+/// travail. La, et la seulement, l'interface peut dire qu'il n'y a rien a
+/// preparer.
 ///
-/// Le lot H levait autrefois ici, par crainte -- juste -- qu'un bloc vide fasse
-/// croire a un groupe sans travail. La crainte demeure, la forme change : lever
-/// faisait planter l'Espace Groupe des le premier build, parce qu'Agent A lit ce
-/// meme symbole en nullable pour afficher son etat « non branche » et que
-/// l'affectation compile sans un mot du compilateur. Rendre `null` dit
-/// exactement la meme chose, sans mentir a l'utilisateur et sans faire tomber la
-/// page.
+/// La crainte demeure, la forme change : lever faisait planter l'Espace Groupe
+/// des le premier build, parce qu'Agent A lit ce meme symbole en nullable pour
+/// afficher son etat « non branche » et que l'affectation compile sans un mot
+/// du compilateur. Rendre `null` dit exactement la meme chose, sans mentir a
+/// l'utilisateur et sans faire tomber la page.
 ///
 /// Il reste compose de deux morceaux qui n'ont, aujourd'hui, **aucune source
 /// serveur** : les assignations (table absente, demande d'Agent D) et la
-/// position de reprise de groupe (persistance absente, demande du lot H). Agent
-/// Z le branchera sur `TravailAVenir(PortAssignations d'Agent D, adaptateur de
-/// SourceContenuSeance)` ; jusque-la il vaut `null`, et l'ecran le dit.
+/// position de reprise de groupe. Agent Z le branchera sur
+/// `TravailAVenir(PortAssignations d'Agent D, adaptateur de SourceContenuSeance)`
+/// ; jusque-la il vaut `null`, et l'ecran le dit.
 final Provider<PortTravailAVenir?> portTravailAVenirProvider =
     Provider<PortTravailAVenir?>((Ref ref) => null);
 
-/// La lecture du travail d'une classe par la famille (page « Travail a
-/// preparer » du tuteur).
+/// La lecture du travail d'une classe par la famille (page « Travail a preparer
+/// » du tuteur).
 ///
 /// **`null` = non branche**, comme [portTravailAVenirProvider] : l'ecran dit
 /// que le travail n'est pas encore relie, jamais « rien a preparer ». Distinct
 /// de `portAssignationsProvider`, qui sert l'ecriture enseignante (dock) et
 /// leve tant qu'il n'a pas d'implementation : la famille ne fait que lire
 /// (`learning_assignment`, policy `learning_assignment_membres`, `0032`).
-/// L'adaptateur de lecture `lib/core/tc_outils/assignations_supabase.dart`
-/// reste a ecrire par le lot C ; marquer un travail fait attend DB-CRS-10.
 final Provider<PortAssignations?> assignationsFamilleProvider =
     Provider<PortAssignations?>((Ref ref) => null);
 

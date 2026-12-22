@@ -1,15 +1,12 @@
-// Captures de recette FERMETURE-SALLE (directeur, 11/11/2026, journal D-018) :
-// « Votre enseignant n'est plus dans la salle » en tete de la salle de
-// l'eleve, quand le serveur vient de fermer son micro.
 // Telephone 390 et ordinateur 1440, clair et sombre, une en arabe.
 //
 // **Captures de test, pas de la vraie application** : la salle est montee avec
 // les donnees de demonstration des tests (`DonneesSeanceDemo`), sans serveur ;
-// l'annonce et la phrase d'attente du micro sont celles du code livre.
-// **Limite du decor** : les donnees de demonstration n'ont pas d'etat « salle
-// sans enseignant » ; le reste de la salle est donc celui d'une seance au
-// repos. Seules l'annonce de tete et l'absence du bouton du micro sont a lire.
-// Saute sans CAPTURE_DIR. Nommage : fermeture_<scene>_<largeur>_<mode>.
+// l'annonce et la phrase d'attente du micro sont celles du code livre. **Limite
+// du decor** : les donnees de demonstration n'ont pas d'etat « salle sans
+// enseignant » ; le reste de la salle est donc celui d'une seance au repos.
+// Seules l'annonce de tete et l'absence du bouton du micro sont a lire. Saute
+// sans CAPTURE_DIR. Nommage : fermeture_<scene>_<largeur>_<mode>.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

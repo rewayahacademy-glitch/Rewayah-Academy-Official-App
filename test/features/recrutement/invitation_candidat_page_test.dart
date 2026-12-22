@@ -1,10 +1,10 @@
-// RECRUT-ECRANS (2/5) : le code d'invitation du candidat enseignant.
+// Le code d'invitation du candidat enseignant.
 //
 // Ce que le test prouve : les quatre issues du serveur (valide, expiree, deja
 // utilisee, inconnue) avec leurs mots et leurs sorties ; le code valide est
 // retenu pour l'inscription, un code refuse est oublie ; saisie vide, hors
-// ligne, panne, port absent ; un lien avec `code` verifie des l'ouverture ;
-// 320 px texte x2 en LTR et RTL.
+// ligne, panne, port absent ; un lien avec `code` verifie des l'ouverture ; 320
+// px texte x2 en LTR et RTL.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -94,8 +94,8 @@ void main() {
     expect(find.byKey(const ValueKey<String>('candidat-code')), findsNothing);
   });
 
-  // PE-A3 (20/11/2026) : l'ecran du code porte le nom de l'espace, comme
-  // les autres etapes du candidat.
+  // PE-A3 : l'ecran du code porte le nom de l'espace, comme les autres etapes
+  // du candidat.
   testWidgets('le nom de l espace est en haut', (tester) async {
     await _monter(tester, port: InvitationsDemo());
     expect(find.text(t.inscription.porte.espaceEnseignant), findsOneWidget);
@@ -136,8 +136,8 @@ void main() {
     expect(find.text('temoin:${Routes.inscriptionIdentite}'), findsOneWidget);
   });
 
-  // I1 (02/11/2026, UX-017) : un code valide d'enseignant est garde sur
-  // l'appareil ; revenir volontairement a « Pour qui » l'efface.
+  // Un code valide d'enseignant est garde sur l'appareil ; revenir
+  // volontairement a « Pour qui » l'efface.
   testWidgets('I1 : code valide garde ; le retour a « Pour qui » l\'efface', (
     tester,
   ) async {
@@ -266,7 +266,7 @@ void main() {
     });
   }
 
-  // CAND-04 : l'entree sans code, rendue seulement quand le serveur l'ouvre.
+  // L'entree sans code, rendue seulement quand le serveur l'ouvre.
   group('l\'entree sans code', () {
     final Finder lien = find.byKey(
       const ValueKey<String>('candidat-deposer-candidature'),
@@ -339,8 +339,8 @@ void main() {
       expect(lien, findsNothing);
     });
 
-    // CAND-04 (06/11/2026) : le lien direct du candidat
-    // (`/connexion?mode=creer&candidature=1`, courriel « lien_inscription »).
+    // Le lien direct du candidat (`/connexion?mode=creer&candidature=1`,
+    // courriel « lien_inscription »).
     testWidgets('lien direct, porte ouverte : l\'identite, sans code', (
       tester,
     ) async {
@@ -421,9 +421,7 @@ void main() {
       expect(lien, findsOneWidget);
       expect(tester.takeException(), isNull);
       verifierUnSeulBoutonPlein(tester);
-      // La phrase et le lien de l'entree sans code tiennent en entier. (La
-      // phrase d'introduction de la saisie, anterieure a CAND-04, se coupe a
-      // 320 px en texte x2 : elle n'est pas mesuree ici.)
+      // La phrase et le lien de l'entree sans code tiennent en entier.
       verifierAucunMotCoupe(
         tester,
         find.byKey(const ValueKey<String>('candidat-postuler')),
@@ -436,7 +434,7 @@ void main() {
     });
   });
 
-  // Lot F2 : le candidat comptable, sur ses propres ports et son code.
+  // Le candidat comptable, sur ses propres ports et son code.
   group('comptable', () {
     Future<void> monterComptable(
       WidgetTester tester, {

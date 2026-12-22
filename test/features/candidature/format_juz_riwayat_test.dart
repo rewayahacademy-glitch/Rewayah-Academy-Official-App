@@ -147,8 +147,6 @@ void main() {
 
     test('une reponse deja enregistree se relit dans son mode', () {
       expect(modeDesRiwayat(<String>{}), isNull);
-      // Directeur, 20/11/2026 : les cartes disent « Je recite les dix (sept)
-      // qiraat », sans ijaza ; elles reviennent pour la liste EXACTE seulement.
       expect(modeDesRiwayat(riwayatDix), ModeRiwayat.dix);
       expect(modeDesRiwayat(riwayatSept), ModeRiwayat.sept);
       expect(

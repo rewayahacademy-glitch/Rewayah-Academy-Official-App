@@ -191,21 +191,21 @@ void main() {
             _comptes(),
             _config(const Size(320, 4000), 2, langue: langue, interface: i),
           );
-          // LISTES-2 (30/10/2026) : au telephone, Comptes rend des lignes
-          // denses, plus des cartes ; chaque ligne, comme chaque carte, est un
-          // seul noeud `MergeSemantics`, avec la meme regle de titre.
+          // Au telephone, Comptes rend des lignes denses, plus des cartes ;
+          // chaque ligne, comme chaque carte, est un seul noeud
+          // `MergeSemantics`, avec la meme regle de titre.
           final Finder cartes = find.descendant(
             of: find.byType(DataCollection<CompteAdmin>),
             matching: find.byType(MergeSemantics),
           );
-          // Comptes par role (30/10/2026) : la vue Enseignants s'ouvre (deux
-          // enseignants attendent) et montre les trois enseignants du jeu.
+          // Comptes par role : la vue Enseignants s'ouvre (deux enseignants
+          // attendent) et montre les trois enseignants du jeu.
           expect(cartes, findsNWidgets(3));
           final List<double> titres = <double>[];
           final List<double> secondaires = <double>[];
           for (final Element carte in cartes.evaluate()) {
-            // Le portrait (constat du 05/11/2026) est decoratif : ses
-            // initiales ne sont ni un titre ni une ligne secondaire.
+            // Le portrait est decoratif : ses initiales ne sont ni un titre ni
+            // une ligne secondaire.
             final Set<Element> initiales = find
                 .descendant(
                   of: find.descendant(
@@ -228,9 +228,9 @@ void main() {
             titres.add(_tailleRendue(p.first));
             secondaires.add(_tailleRendue(p[1]));
           }
-          // La carte dont le titre est l'identifiant (« TEACHER-AS-000002 »,
-          // sans nom) garde un titre a la taille des titres nommes : l'en-tete
-          // de la colonne ; l'identifiant passe en sous-titre, entier.
+          // La carte dont le titre est l'identifiant garde un titre a la taille
+          // des titres nommes : l'en-tete de la colonne ; l'identifiant passe
+          // en sous-titre, entier.
           for (final double taille in titres) {
             expect(taille, moreOrLessEquals(titres.first, epsilon: 0.01));
           }
@@ -293,9 +293,9 @@ void main() {
       testWidgets('${sens.name} 320 texte x2 : la puce precedente a moitie '
           'visible est sous un fondu', (WidgetTester tester) async {
         fixerVueCapture(tester, const Size(320, 600), 1);
-        // L4-07 : la rangee ne montre qu'une puce et « Plus » quand un mot
-        // long les empeche de tenir ; la puce retenue est rangee sous « Plus »,
-        // qui la dit (« Plus, 1 ») et se voit au bout de la rangee qui defile.
+        // La rangee ne montre qu'une puce et « Plus » quand un mot long les
+        // empeche de tenir ; la puce retenue est rangee sous « Plus », qui la
+        // dit (« Plus, 1 ») et se voit au bout de la rangee qui defile.
         const List<String> libelles = <String>[
           'Anticonstitutionnellement',
           'En attente',

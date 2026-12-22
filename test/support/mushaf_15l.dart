@@ -1,7 +1,7 @@
-// Outillage de test de la mise en page du Mushaf de Medine (MUSHAF-15L) : un
-// corpus fabrique depuis les donnees de layout (le texte « Tanzil » n'est pas
-// visible : il ne sert qu'a la semantique), la police KFGQPC chargee depuis le
-// fichier (pubspec ne la declare pas encore), et le montage d'une page.
+// Outillage de test de la mise en page du Mushaf de Medine : un corpus fabrique
+// depuis les donnees de layout (le texte « Tanzil » n'est pas visible : il ne
+// sert qu'a la semantique), la police KFGQPC chargee depuis le fichier (pubspec
+// ne la declare pas encore), et le montage d'une page.
 
 import 'dart:async';
 import 'dart:io';
@@ -33,8 +33,7 @@ import '../capture/outil_capture.dart';
 import '../teaching_core/c/faux/faux_corpus_coran.dart'
     show FauxNavigationCoran;
 
-/// La mise en page de Medine du moteur des livres, lue dans `web/livres/`
-/// (LIVRES-2 : les fichiers du site, poses par `test/flutter_test_config.dart`).
+/// La mise en page de Medine du moteur des livres, lue dans `web/livres/`.
 LayoutMadina15 layoutMadina15DesTests() =>
     LayoutMadina15(chargeur: ChargeurLivres(depot: DepotLivresMemoire()));
 
@@ -188,8 +187,8 @@ List<Override> surchargesMadina15({
     portCorpusCoranProvider.overrideWithValue(
       corpus ?? CorpusDepuisLayout(source, tanzilSimple: tanzilSimple),
     ),
-    // LIVRES-1 : `policeParLeMoteur`, le moteur des livres repond (aucune
-    // surcharge) ; `policeEnAttente`, la police se charge encore.
+    // `policeParLeMoteur`, le moteur des livres repond (aucune surcharge) ;
+    // `policeEnAttente`, la police se charge encore.
     if (!policeParLeMoteur)
       policeMushafDisponibleProvider.overrideWith(
         (Ref ref) => policeEnAttente

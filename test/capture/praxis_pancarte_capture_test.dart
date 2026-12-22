@@ -1,15 +1,11 @@
-// PRAXIS-PANCARTE (directeur, 11/12/2026) : captures de preuve de Praxis et
-// de sa pancarte dans la vraie salle (`SallePage`, faux moteur du harnais,
-// donnees de demonstration : un aplat a la place de la camera, jamais une
-// vraie personne), seul dans la salle, pour l'eleve et l'enseignant, a 390 et
-// a 1280, en clair et en sombre, en francais et en arabe. Puis les images
-// successives du mouvement (levee, balancement, arrivee de l'enseignant qui
-// fait baisser la pancarte ; retournement quand la phrase change), assemblees
-// en GIF (Pillow : les PNG de `gif/` en ordre, 48 ms par image), puis le
-// dossier `gif/` est retire.
-//
-// CAPTURE_DIR=$PWD/docs/current/captures/E2E/PRAXIS-PANCARTE \
-//   flutter test test/capture/praxis_pancarte_capture_test.dart
+// Captures de preuve de Praxis et de sa pancarte dans la vraie salle
+// (`SallePage`, faux moteur du harnais, donnees de demonstration : un aplat a
+// la place de la camera, jamais une vraie personne), seul dans la salle, pour
+// l'eleve et l'enseignant, a 390 et a 1280, en clair et en sombre, en francais
+// et en arabe. Puis les images successives du mouvement (levee, balancement,
+// arrivee de l'enseignant qui fait baisser la pancarte ; retournement quand la
+// phrase change), assemblees en GIF (Pillow : les PNG de `gif/` en ordre, 48 ms
+// par image), puis le dossier `gif/` est retire.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

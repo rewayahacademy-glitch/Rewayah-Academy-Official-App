@@ -1,4 +1,4 @@
-// INSCRIPTION-MESURE : la section « Ou s'arretent les inscriptions ».
+// La section « Ou s'arretent les inscriptions ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,9 +152,8 @@ void main() {
     }
   });
 
-  // Captures R3 (CAPTURE_DIR=docs/current/captures/E2E/INSCRIPTION-MESURE) :
-  // la VRAIE page des chiffres avec sa section, sur des nombres d'exemple
-  // (rien n'est lu en production). Sautees sans CAPTURE_DIR.
+  // Captures R3 : la VRAIE page des chiffres avec sa section, sur des nombres
+  // d'exemple (rien n'est lu en production). Sautees sans CAPTURE_DIR.
   group('captures R3', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

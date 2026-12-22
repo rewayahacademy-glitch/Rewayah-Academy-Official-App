@@ -1,10 +1,9 @@
-// Les exports des rapports du Comptable (COMPTA-GRAPH-1 ; maquettes
-// « Exporter le rapport », « Exporter la sélection »).
+// Les exports des rapports du Comptable.
 //
 // Le fichier est produit par la source, jamais par Flutter (aucun calcul
-// financier de reference cote client). Le port rend une reference de
-// l'export demande ; en production il n'existe pas encore (`CPT-BR-19`) :
-// l'ecran le dit en clair a la place de l'action, sans bouton grise.
+// financier de reference cote client). Le port rend une reference de l'export
+// demande ; en production il n'existe pas encore : l'ecran le dit en clair a la
+// place de l'action, sans bouton grise.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,7 +48,7 @@ abstract interface class PortExportRapports {
 /// L'identifiant de la dependance serveur (jamais affiche).
 const String dependanceExportRapports = 'CPT-BR-19';
 
-/// **Aucune source serveur a ce jour** (CPT-BR-19).
+/// **Aucune source serveur a ce jour**.
 class ExportRapportsIndisponible implements PortExportRapports {
   /// Cree l'implementation.
   const ExportRapportsIndisponible();
@@ -81,11 +80,11 @@ final Provider<bool> exportDisponibleProvider = Provider<bool>(
   dependencies: <ProviderOrFamily>[portExportRapportsProvider],
 );
 
-/// PORTS-DIRECTION (pilote, 11/11/2026) : vrai quand l'export d'une sélection ou d'un rapport a un serveur,
-/// c'est-a-dire quand [portExportRapportsProvider] n'est plus [ExportRapportsIndisponible]. Faux en production
-/// tant qu'aucun adaptateur n'est branche dans `lib/main.dart` : l'entree
-/// n'est pas montree, jamais un « indisponible ». La demonstration le
-/// surcharge et la garde ouverte.
+/// Vrai quand l'export d'une sélection ou d'un rapport a un serveur,
+/// c'est-a-dire quand [portExportRapportsProvider] n'est plus
+/// [ExportRapportsIndisponible]. Faux en production tant qu'aucun adaptateur
+/// n'est branche dans `lib/main.dart` : l'entree n'est pas montree, jamais un «
+/// indisponible ». La demonstration le surcharge et la garde ouverte.
 final Provider<bool> exportRapportsOuvertProvider = Provider<bool>(
   (Ref ref) =>
       ref.watch(portExportRapportsProvider) is! ExportRapportsIndisponible,

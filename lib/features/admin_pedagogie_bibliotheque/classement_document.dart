@@ -1,4 +1,4 @@
-/// Les champs de classement d'un document (BIBLIOTHEQUE-UNE, D1, D2, D3).
+/// Les champs de classement d'un document.
 ///
 /// Posés une seule fois et partagés par « Ajouter un document » et la fiche :
 /// les tranches d'âge auxquelles il s'adresse, les étapes du programme publié

@@ -1,8 +1,8 @@
-// Captures des dettes UI (agent F, 07/11/2026) : pave numerique non miroir,
-// message du champ de confirmation vide, carte de fin de seance de
-// l'enseignant avec son nom de Classe. 390 et 1440, francais et arabe.
+// Captures des dettes UI : pave numerique non miroir, message du champ de
+// confirmation vide, carte de fin de seance de l'enseignant avec son nom de
+// Classe. 390 et 1440, francais et arabe.
 //
-// Saute sans CAPTURE_DIR (voir LISEZ-MOI.md du meme dossier).
+// Saute sans CAPTURE_DIR.
 
 import 'dart:async';
 

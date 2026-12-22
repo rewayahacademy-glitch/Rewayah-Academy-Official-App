@@ -1,14 +1,13 @@
-// Mouvement entre coffres (`TreasuryInternalTransfer`, spec §9.5, §10 ;
-// CPT-BR-05 ; DR-15 ; CPT-TRES-2).
+// Mouvement entre coffres.
 //
-// Trois temps, jamais moins : **choisir** un couple permis par la politique
-// et un montant (propose par la politique, modifiable, K-57) ; **verifier**
-// le montant exact (confirmation explicite) ; **envoyer une fois** (cle
+// Trois temps, jamais moins : **choisir** un couple permis par la politique et
+// un montant (propose par la politique, modifiable, K-57) ; **verifier** le
+// montant exact (confirmation explicite) ; **envoyer une fois** (cle
 // d'idempotence gardee pour la nouvelle tentative). Le resultat est celui du
-// port, jamais un succes local (§5.3) : « execute par la source »,
-// « Validation demandee » (sortie d'un coffre protege, retrait de la Reserve
-// strategique : jamais d'execution directe demandee par l'ecran), ou refus
-// avec sa raison. Les couples interdits (§10.4) ne sont jamais proposes.
+// port, jamais un succes local : « execute par la source », « Validation
+// demandee » (sortie d'un coffre protege, retrait de la Reserve strategique :
+// jamais d'execution directe demandee par l'ecran), ou refus avec sa raison.
+// Les couples interdits ne sont jamais proposes.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

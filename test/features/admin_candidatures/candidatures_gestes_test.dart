@@ -1,15 +1,15 @@
-// LISTES-1 : le menu « ... » d'une ligne de la file, et les gestes qu'il lance.
+// Le menu « ... » d'une ligne de la file, et les gestes qu'il lance.
 //
 // Ce que le test prouve :
 // - le menu propose « Ouvrir le dossier », puis les gestes que l'ETAT de la
-//   ligne permet (la table de `gestes_proposes.dart`, pas une copie), les
-//   destructifs a la suite ; jamais « Choisir le responsable » (liste non
-//   servie) ; hors ligne ou sans le droit de decider, seulement le dossier ;
+// ligne permet (la table de `gestes_proposes.dart`, pas une copie), les
+// destructifs a la suite ; jamais « Choisir le responsable » (liste non servie)
+// ; hors ligne ou sans le droit de decider, seulement le dossier ;
 // - un geste lu depuis la ligne LIT LE DOSSIER (la ligne n'a pas la version),
-//   recalcule ce qui est permis, puis ouvre la MEME feuille que la fiche, avec
-//   la version du dossier ;
+// recalcule ce qui est permis, puis ouvre la MEME feuille que la fiche, avec la
+// version du dossier ;
 // - un geste qui n'est plus permis, ou un dossier illisible : un message en
-//   mots, aucune feuille, rien d'ecrit ;
+// mots, aucune feuille, rien d'ecrit ;
 // - apres un succes, la liste se relit en gardant filtres, tri et page.
 
 import 'dart:async';
@@ -112,8 +112,7 @@ void main() {
           gestes.admettre,
           gestes.demanderComplement,
           gestes.mettreEnPause,
-          // WHATSAPP-LISTES : apres les gestes ordinaires, avant les
-          // destructifs.
+          // Apres les gestes ordinaires, avant les destructifs.
           t.whatsapp.ecrire,
           gestes.ecarterMoyen,
           gestes.refuser,
@@ -409,7 +408,7 @@ void main() {
           ],
         );
         await monterCandidatures(tester, port: port, ouvrir: (_) {});
-        // BE-LISTE-2 : les filtres sont dans la feuille « Filtres ».
+        // Les filtres sont dans la feuille « Filtres ».
         await ouvrirFeuilleFiltresDeTest(tester);
         await choisirDansFeuille(
           tester,

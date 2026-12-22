@@ -1,11 +1,11 @@
-// Les mouvements d'un profil eleve et le recu d'un paiement, tels qu'une
-// source les rend (FI-6b, guide Finance V4 §4, §5.2, §5.4 ; FI-BR-05).
+// Les mouvements d'un profil eleve et le recu d'un paiement, tels qu'une source
+// les rend.
 //
-// **Historique en ajout seul** (guide §5.7 « invariants ») : un mouvement ne
-// se modifie ni ne se supprime ; une correction est un nouveau mouvement.
-// Aucun calcul dans Flutter (FI6) : chaque montant arrive deja signe et
-// arrete. Rendu au titulaire et a l'eleve adulte pour son seul profil, jamais
-// a l'enfant ni au second adulte (lecon 15).
+// **Historique en ajout seul** : un mouvement ne se modifie ni ne se supprime ;
+// une correction est un nouveau mouvement. Aucun calcul dans Flutter (FI6) :
+// chaque montant arrive deja signe et arrete. Rendu au titulaire et a l'eleve
+// adulte pour son seul profil, jamais a l'enfant ni au second adulte (lecon
+// 15).
 
 import 'package:flutter/foundation.dart';
 
@@ -27,8 +27,7 @@ enum NatureMouvement {
   /// Une remise (rang familial, reduction calendrier) : credit.
   remise,
 
-  /// La taxe applicable a la periode (guide §5.2) : debit, distinct de la
-  /// mensualite.
+  /// La taxe applicable a la periode : debit, distinct de la mensualite.
   taxe,
 
   /// Le debit d'une seance (`debit` cote serveur) : distinct de la
@@ -54,10 +53,10 @@ enum StatutMouvement {
   enConfirmation,
 }
 
-/// Ou en est le remboursement d'un paiement (H1-SUITE R2, 18/12/2026), tel
-/// que le serveur le dit (`private.h1s_remboursement_json`). Personne ne sait
-/// quand l'argent arrive sur le compte de la famille (Stripe ne le dit pas) :
-/// aucun etat « recu par votre banque ».
+/// Ou en est le remboursement d'un paiement, tel que le serveur le dit
+/// (`private.h1s_remboursement_json`). Personne ne sait quand l'argent arrive
+/// sur le compte de la famille (Stripe ne le dit pas) : aucun etat « recu par
+/// votre banque ».
 enum EtatRemboursement {
   /// La direction a lance le remboursement ; Stripe ne l'a pas encore pris.
   demande,
@@ -110,8 +109,7 @@ class RemboursementPaiement {
   };
 }
 
-/// Le recu d'un paiement (guide §5.4 « Succes ») : rien d'autre que ce que
-/// la source rend.
+/// Le recu d'un paiement : rien d'autre que ce que la source rend.
 @immutable
 class RecuPaiement {
   /// Cree le recu.
@@ -184,9 +182,8 @@ class MouvementProfil {
 }
 
 /// Un mouvement du foyer : le mouvement d'un profil, avec le profil qu'il
-/// concerne (FI-5b, « Dernieres transactions » du Foyer sur ordinateur).
-/// Rien n'est agrege ni trie dans Flutter : la source rend la liste deja
-/// arretee, le plus recent d'abord.
+/// concerne. Rien n'est agrege ni trie dans Flutter : la source rend la liste
+/// deja arretee, le plus recent d'abord.
 @immutable
 class MouvementFoyer {
   /// Cree le mouvement.

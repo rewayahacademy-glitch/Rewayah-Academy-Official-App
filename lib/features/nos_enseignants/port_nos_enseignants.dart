@@ -1,12 +1,11 @@
-// NOS-ENSEIGNANTS (lot DRAPEAUX-ENSEIGNANTS, PR 2, directeur, 03/12/2026) : la
-// page qui presente les enseignants de l'academie aux familles, aux eleves et a
-// la direction (sans statut : directeur, 04/12/2026).
+// La page qui presente les enseignants de l'academie aux familles, aux eleves
+// et a la direction.
 //
 // Le serveur decide de tout (`nos_enseignants`, `nos_enseignants_filtres`,
 // `nos_enseignants_fiche`, migration 20261210207500) : qui est sur la page, ce
-// qui s'en montre, qui peut la lire. L'application ne fait que deux choses : elle
-// traduit un fuseau en pays (table embarquee, `paysDuFuseau`), et, pour le filtre
-// « Pays », elle envoie les fuseaux du pays choisi.
+// qui s'en montre, qui peut la lire. L'application ne fait que deux choses :
+// elle traduit un fuseau en pays (table embarquee, `paysDuFuseau`), et, pour le
+// filtre « Pays », elle envoie les fuseaux du pays choisi.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -73,8 +72,7 @@ class EnseignantVitrine {
   /// signee), ou `null` sans photo. Le serveur la rend dans `photo.cle`.
   final String? photoCle;
 
-  /// Le fuseau IANA, d'ou la liste tire le pays et son drapeau (directeur,
-  /// 12/12/2026), ou `null`.
+  /// Le fuseau IANA, d'ou la liste tire le pays et son drapeau, ou `null`.
   final String? fuseau;
 
   /// Vrai pour une femme.

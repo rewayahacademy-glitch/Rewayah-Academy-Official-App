@@ -47,7 +47,7 @@ enum EtatPiece {
   }
 }
 
-/// Un compte du produit, vu par l'administration (`ADM-08`).
+/// Un compte du produit, vu par l'administration.
 @immutable
 class CompteAdmin {
   /// Cree une ligne de compte.
@@ -102,7 +102,7 @@ class CompteAdmin {
       contrats: entier('contrats'),
       aEnseignant: json['a_enseignant'] as bool? ?? false,
       enfantsDuFoyer: entier('enfants_du_foyer'),
-      // ENS-PAYS-1 : lu des que `comptes_admin()` le rend (BR-1), nul avant.
+      // Lu des que `comptes_admin()` le rend, nul avant.
       paysEnseignant: json['teacher_country'] as String?,
       // LISTES (30/10) : rendus par `comptes_admin_par_role()` seulement. Sa
       // presence se lit sur une colonne qu'elle rend toujours.
@@ -151,7 +151,7 @@ class CompteAdmin {
   /// La date d'inscription.
   final DateTime inscritLe;
 
-  /// La fin d'acces d'un compte provisoire (ADR-014).
+  /// La fin d'acces d'un compte provisoire.
   final DateTime? accesJusquAu;
 
   /// Le foyer auquel ce compte appartient.
@@ -199,13 +199,12 @@ class CompteAdmin {
   final String? tuteurNom;
 
   /// Vrai pour un compte qui apprend : un eleve, ou un adulte titulaire qui
-  /// apprend pour lui-meme (compte `guardian` avec une fiche d'eleve autonome,
-  /// D5 du 30/10/2026). Sans la lecture `comptes_admin_par_role()`, seul le
+  /// apprend pour lui-meme. Sans la lecture `comptes_admin_par_role()`, seul le
   /// role eleve le dit.
   final bool apprenant;
 
   /// Vrai quand ce compte porte une demande d'admission recue, encore a
-  /// traiter (famille ou eleve adulte, DECISION-ADMISSION du 27/10).
+  /// traiter.
   final bool admissionATraiter;
 
   /// Le nom du tuteur : nul quand l'eleve n'en a pas ou que son identite est
@@ -243,9 +242,8 @@ class CompteAdmin {
       admissionATraiter;
 
   /// Vrai quand l'acces provisoire est echu : la meme definition que le
-  /// compteur « Acces echus » du Centre de commande (compte provisoire dont
-  /// la date de fin d'acces est passee), lue sur les memes colonnes
-  /// (DASH-ADM-ECHUS).
+  /// compteur « Acces echus » du Centre de commande (compte provisoire dont la
+  /// date de fin d'acces est passee), lue sur les memes colonnes.
   bool accesEchu(DateTime maintenant) {
     final DateTime? fin = accesJusquAu;
     return etat == AccountStatus.provisionalActive &&
@@ -315,7 +313,6 @@ final Provider<ServiceComptes> serviceComptesProvider =
       (Ref ref) => ServiceComptesSupabase(Supabase.instance.client),
     );
 
-/// Les comptes de `ADM-08`.
 final FutureProvider<List<CompteAdmin>> comptesProvider =
     FutureProvider<List<CompteAdmin>>((Ref ref) {
       ref.watch(personnesModifieesProvider);

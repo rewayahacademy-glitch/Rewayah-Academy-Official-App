@@ -1,7 +1,7 @@
-// Fiche « Fraicheur et notifications » (27/10/2026), ligne 13 : chaque
-// evenement a sa phrase, en francais et en arabe ; la portee (soi, foyer,
-// classe) et l'heure locale changent la phrase ; un evenement inconnu a un
-// titre de repli lisible et ne fait rien planter.
+// Fiche « Fraicheur et notifications », ligne 13 : chaque evenement a sa
+// phrase, en francais et en arabe ; la portee (soi, foyer, classe) et l'heure
+// locale changent la phrase ; un evenement inconnu a un titre de repli lisible
+// et ne fait rien planter.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';
@@ -9,7 +9,6 @@ import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
 
-/// Les evenements ajoutes par la fiche du 27/10 (ligne 11).
 const List<String> _nouveaux = <String>[
   'classe_creee',
   'enseignant_change',
@@ -163,7 +162,6 @@ void main() {
     );
   });
 
-  // FN-028 (01/11/2026) : l'avis de fin de seance.
   group('seance_terminee', () {
     const Map<String, dynamic> base = <String, dynamic>{
       'classe': 'Classe Al-Fajr',
@@ -497,7 +495,7 @@ void main() {
       destinationNotificationAutorisee('/admin/personnes/candidatures'),
       isTrue,
     );
-    // ENTRETIEN-SUIT-LE-DOSSIER : la cause seule, a ceux qui menaient l'entretien.
+    // La cause seule, a ceux qui menaient l'entretien.
     for (final (String cause, String texte) in <(String, String)>[
       ('refus', n.annuleRefus),
       ('retrait', n.annuleRetrait),
@@ -611,7 +609,7 @@ void main() {
       );
     });
 
-    // I2 (13/11/2026) : le jour d'arrivee est dit quand le jour change.
+    // Le jour d'arrivee est dit quand le jour change.
     Map<String, dynamic> avecJours(
       int avant,
       String h1,
@@ -697,7 +695,8 @@ void main() {
       );
     });
 
-    // I3 : « le cours reste a la meme heure a La Mecque » seulement si la classe y est.
+    // « le cours reste a la meme heure a La Mecque » seulement si la classe y
+    // est.
     test('classe a La Mecque : la phrase sur La Mecque', () {
       expect(
         contenuNotificationPour('creneau_change', <String, dynamic>{
@@ -724,7 +723,8 @@ void main() {
       );
     });
 
-    // I5 : une classe que la tache de nuit refuse de convertir previent la direction.
+    // Une classe que la tache de nuit refuse de convertir previent la
+    // direction.
     test('conversion refusee : la classe et la cause, en mots simples', () {
       final String titre = contenuNotificationPour(
         'creneau_change',
@@ -754,8 +754,9 @@ void main() {
     });
   });
 
-  // H23 (18/12/2026) : la proposition de remplacement dit le jour et l'heure de la seance chez l'enseignant
-  // (debut_local, migration 20261220300000) ; sans date, la phrase d'avant.
+  // La proposition de remplacement dit le jour et l'heure de la seance chez
+  // l'enseignant (debut_local, migration 20261220300000) ; sans date, la phrase
+  // d'avant.
   test('H23 : la proposition de remplacement dit le jour et l heure', () {
     final String avec = contenuNotificationPour(
       'remplacement_propose',
@@ -783,9 +784,9 @@ void main() {
     expect(arabe, isNot(contains('{quand}')));
   });
 
-  // H25 (18/12/2026, migration 20261220700000) : le remplacant retenu lit
-  // que la seance lui est confiee, avec le jour et l'heure ; « maintenant »
-  // sans date ; l'equipe garde sa phrase ; « a La Mecque » faute de fuseau.
+  // Le remplacant retenu lit que la seance lui est confiee, avec le jour et
+  // l'heure ; « maintenant » sans date ; l'equipe garde sa phrase ; « a La
+  // Mecque » faute de fuseau.
   group('H25 : le remplacant retenu', () {
     tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
     final evenements = t.notifications.evenements;

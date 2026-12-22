@@ -2,14 +2,13 @@ import 'package:flutter/widgets.dart';
 
 import 'mouvement.dart';
 
-/// Une copie visuelle qui rejoint sa cible puis s'efface (TB-9, plan V2 §3
-/// « Ranger reellement ») : elle se reduit du rectangle de depart vers le
-/// centre du rectangle d'arrivee, en gardant ses proportions, en
-/// [Mouvement.moyen] (220 ms).
+/// Une copie visuelle qui rejoint sa cible puis s'efface : elle se reduit du
+/// rectangle de depart vers le centre du rectangle d'arrivee, en gardant ses
+/// proportions, en [Mouvement.moyen] (220 ms).
 ///
-/// **Un agrement, jamais l'etat.** L'appelant change son etat sans attendre
-/// la copie ; elle est posee dans l'overlay, hors de l'arbre de l'ecran,
-/// sans geste ni semantique : rien ne bouge dans la mise en page (commandes,
+/// **Un agrement, jamais l'etat.** L'appelant change son etat sans attendre la
+/// copie ; elle est posee dans l'overlay, hors de l'arbre de l'ecran, sans
+/// geste ni semantique : rien ne bouge dans la mise en page (commandes,
 /// coordonnees), et un lecteur d'ecran ne la voit pas.
 ///
 /// **Mouvement reduit : transition immediate.** Rien n'est monte ; le

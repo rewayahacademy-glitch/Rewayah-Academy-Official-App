@@ -39,7 +39,6 @@ class _SourcePilotee implements SourceSession {
   Future<void> rafraichir() async {}
 }
 
-/// Un canal pilote : le test y pousse les signaux et compte les ecoutes.
 class _VeillePilotee implements PortVeille {
   final List<StreamController<SignalVeille>> ecoutes =
       <StreamController<SignalVeille>>[];
@@ -72,7 +71,7 @@ class _ReseauPilote implements ServiceReseau {
   Stream<bool> horsLigne() => flux.stream;
 }
 
-/// PERF-C : une visibilite pilotee (vue par defaut).
+/// Une visibilite pilotee (vue par defaut).
 class _VisibilitePilotee implements PortVisibilite {
   // Ferme dans `tearDown`.
   // ignore: close_sinks
@@ -272,8 +271,8 @@ void main() {
     },
   );
 
-  // Appareil appaire (29/10/2026) : l'accueil de l'eleve en Interface guidee
-  // suit lui aussi les classes et les seances.
+  // Appareil appaire : l'accueil de l'eleve en Interface guidee suit lui aussi
+  // les classes et les seances.
   test(
     'un changement des seances ou des classes relit l accueil guide',
     () async {
@@ -286,8 +285,6 @@ void main() {
     },
   );
 
-  // 29/10/2026 : une erreur du canal temps reel arrive a la veille (qui la
-  // dit a la supervision quand elle est demarree) sans l'arreter.
   test('une erreur du canal ne coupe pas la veille', () async {
     await connecter('p1');
     veille.ecoutes.last.addError(const ErreurCanalVeille('channelError'));

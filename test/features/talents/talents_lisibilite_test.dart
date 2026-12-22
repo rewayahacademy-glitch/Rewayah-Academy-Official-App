@@ -1,9 +1,9 @@
-// CAND-07 : la lisibilite du parcours « Vos autres talents » entier. A chaque
-// etape (introduction, competences par famille avec « Autre domaine » choisi,
-// niveaux, disponibilite et accord) puis aux reponses enregistrees et au portail,
-// pour chaque configuration (320 a 1440, texte x1 et x2, francais et arabe de
-// droite a gauche) : aucun debordement, aucun mot coupe ni tronque, un seul
-// bouton plein.
+// La lisibilite du parcours « Vos autres talents » entier. A chaque etape
+// (introduction, competences par famille avec « Autre domaine » choisi,
+// niveaux, disponibilite et accord) puis aux reponses enregistrees et au
+// portail, pour chaque configuration (320 a 1440, texte x1 et x2, francais et
+// arabe de droite a gauche) : aucun debordement, aucun mot coupe ni tronque, un
+// seul bouton plein.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -194,7 +194,7 @@ void main() {
           echelle: echelle,
           direction: langue == AppLocale.ar ? TextDirection.rtl : null,
           depart: etat == 'portail avec la tuile'
-              // PE-B4 (20/11/2026) : la tuile vit dans l'onglet Academie.
+              // PE-B4 : la tuile vit dans l'onglet Academie.
               ? '${Routes.attente}?onglet=academie'
               : Routes.attenteTalents,
         );

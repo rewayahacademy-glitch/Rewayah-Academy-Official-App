@@ -1,17 +1,14 @@
-// H11-SUITE (directeur, 18/12/2026 : « tout bouton qui attend le serveur
-// montre son attente ») : l'interrupteur d'un reglage SENSIBLE (politique de
-// revue, placement direct des familles) et la ligne qui demande un paiement
-// attendent le serveur, attente visible, jamais posee d'avance
-// (DECISION-FLUIDITE §1).
+// L'interrupteur d'un reglage SENSIBLE (politique de revue, placement direct
+// des familles) et la ligne qui demande un paiement attendent le serveur,
+// attente visible, jamais posee d'avance.
 //
 // - `LigneRubrique.enCours` sur une ligne a controle : l'anneau partage se pose
-//   devant l'interrupteur, qui garde sa valeur ;
+// devant l'interrupteur, qui garde sa valeur ;
 // - `SettingRow.enCours` : meme chose devant un controle ; sans controle,
-//   l'anneau prend la place du chevron et la ligne ne se presse plus.
+// l'anneau prend la place du chevron et la ligne ne se presse plus.
 //
-// Contre-epreuve (18/12) : `enCours` ignore par les deux composants, les
-// quatre tests echouent (aucun anneau, le chevron reste, le second appui
-// repart).
+// Contre-epreuve (18/12) : `enCours` ignore par les deux composants, les quatre
+// tests echouent (aucun anneau, le chevron reste, le second appui repart).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

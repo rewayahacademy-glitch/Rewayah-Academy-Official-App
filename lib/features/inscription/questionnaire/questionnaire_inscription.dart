@@ -12,17 +12,14 @@ import 'envoi_garde.dart';
 import 'memoire_appareil.dart';
 import 'onboarding_donnees.dart';
 
-/// ONBOARDING-PRAXIS (directeur, 22/11/2026 ; maquette validee
-/// `docs/current/maquettes/onboarding-praxis/prototype.html`, decisions
-/// datees dans `docs/current/ONBOARDING-PRAXIS-2026-11-22.md`) : le
-/// questionnaire pose **avant** le compte, une question par ecran, guide par
+/// Le questionnaire pose **avant** le compte, une question par ecran, guide par
 /// Praxis, en quatre chapitres (Qui apprend, Ou en est le niveau, Vos cours,
 /// Votre demande) et quatre interludes.
 ///
-/// Les reponses attendent la connexion sur l'appareil ([memoire_appareil.dart]),
-/// partent avec la demande (`inscrire_titulaire`, `p_apprenants` et
-/// `p_source`), puis s'effacent. Aucune donnee d'enfant n'entre dans un compte
-/// avant la decision de la direction.
+/// Les reponses attendent la connexion sur l'appareil
+/// ([memoire_appareil.dart]), partent avec la demande (`inscrire_titulaire`,
+/// `p_apprenants` et `p_source`), puis s'effacent. Aucune donnee d'enfant
+/// n'entre dans un compte avant la decision de la direction.
 
 /// « Pour qui » : les trois cartes de la maquette.
 enum PourQui {
@@ -40,8 +37,7 @@ enum PourQui {
 /// Ce qu'une personne dit d'un apprenant : un enfant, ou le titulaire
 /// lui-meme (« Pour moi », ou le parent qui suivra aussi des cours).
 class ApprenantQuestionnaire {
-  /// Cree un apprenant, sans reponse ; la lecture de Hafs est preselectionnee
-  /// (directeur, 22/11/2026).
+  /// Cree un apprenant, sans reponse ; la lecture de Hafs est preselectionnee.
   const ApprenantQuestionnaire({
     this.prenom = '',
     this.age,
@@ -276,8 +272,8 @@ class ApprenantQuestionnaire {
   }
 }
 
-/// L'age le plus jeune propose : 6 ans (decision du 13/10/2026). Lu dans la
-/// seule source partagee avec l'ajout d'un profil eleve.
+/// L'age le plus jeune propose : 6 ans. Lu dans la seule source partagee avec
+/// l'ajout d'un profil eleve.
 final int ageMinimum = BornesAge.clientActuelle.min;
 
 /// L'age le plus grand d'un enfant ; a 18 ans, on s'inscrit soi-meme.
@@ -286,9 +282,9 @@ const int ageMaximum = 17;
 /// Le nombre d'apprenants qu'une demande porte au plus (borne du serveur).
 const int apprenantsMaximum = 6;
 
-/// Un prenom accepte (directeur, 22/11/2026) : des lettres seulement, de
-/// toute ecriture (arabe comprise), de 2 a 30 signes ; espace, apostrophe et
-/// trait d'union entre les lettres ; ni chiffre ni emoji.
+/// Un prenom accepte : des lettres seulement, de toute ecriture (arabe
+/// comprise), de 2 a 30 signes ; espace, apostrophe et trait d'union entre les
+/// lettres ; ni chiffre ni emoji.
 bool prenomValide(String saisie) {
   final String v = saisie.trim();
   if (v.length < 2 || v.length > 30) return false;
@@ -408,15 +404,6 @@ class EtapeQuestionnaire {
     _ => false,
   };
 
-  /// Vrai pour un interlude (un toucher, pas une question).
-  bool get interlude => switch (sorte) {
-    SorteEtape.famille ||
-    SorteEtape.depart ||
-    SorteEtape.chemin ||
-    SorteEtape.recap => true,
-    _ => false,
-  };
-
   /// Le chapitre de l'ecran ; `null` pour l'accueil et la branche
   /// « Enseigner ».
   Chapitre? get chapitre => switch (sorte) {
@@ -494,10 +481,8 @@ class QuestionnaireInscription {
   /// « Comment avez-vous connu Rewayah ? », facultatif.
   final SourceConnaissance? source;
 
-  /// Le fuseau IANA de la personne (directeur, 22/11/2026 : « bien
-  /// travailler les fuseaux horaires ») : lu sur l'appareil, ou choisi. Jamais
-  /// une valeur par defaut : tant qu'il est inconnu, le recapitulatif le
-  /// demande.
+  /// Le fuseau IANA de la personne : lu sur l'appareil, ou choisi. Jamais une
+  /// valeur par defaut : tant qu'il est inconnu, le recapitulatif le demande.
   final String? fuseau;
 
   /// Vrai quand [fuseau] a ete lu sur l'appareil (« detecte ») ; faux quand
@@ -844,10 +829,7 @@ class QuestionnaireControleur extends Notifier<QuestionnaireInscription> {
     );
   }
 
-  /// V1-INSCRIPTION-APPREND-AUSSI (29/11/2026) : le parent qui s'etait ajoute
-  /// comme eleve (« Je m'inscris aussi comme eleve ») y renonce : sa fiche
-  /// d'apprenant sort du questionnaire. Sans effet pour « Pour moi », ou il
-  /// est le seul apprenant.
+  /// Sans effet pour « Pour moi », ou il est le seul apprenant.
   void retirerTitulaire() {
     if (state.pourQui == PourQui.moi) return;
     final List<ApprenantQuestionnaire> reste = <ApprenantQuestionnaire>[
@@ -910,8 +892,7 @@ questionnaireInscriptionProvider =
       QuestionnaireControleur.new,
     );
 
-/// INSCRIPTION-3 (constat du directeur, 01/11/2026) : vrai entre la demande
-/// envoyee (profil cree) et l'arrivee sur `/attente`.
+/// Vrai entre la demande envoyee (profil cree) et l'arrivee sur `/attente`.
 class DepartDemande extends Notifier<bool> {
   @override
   bool build() => false;
@@ -927,9 +908,9 @@ class DepartDemande extends Notifier<bool> {
 final NotifierProvider<DepartDemande, bool> departDemandeProvider =
     NotifierProvider<DepartDemande, bool>(DepartDemande.new);
 
-/// ONBOARDING-BOUCLE (directeur, 14/11/2026) : vrai quand une session vient de
-/// s'ouvrir ici (lien de connexion ouvert dans un autre navigateur que celui
-/// du questionnaire) alors que le questionnaire de cet appareil est vide.
+/// Vrai quand une session vient de s'ouvrir ici (lien de connexion ouvert dans
+/// un autre navigateur que celui du questionnaire) alors que le questionnaire
+/// de cet appareil est vide.
 class ReponsesResteesAilleurs extends Notifier<bool> {
   @override
   bool build() => false;

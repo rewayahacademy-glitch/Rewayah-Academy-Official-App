@@ -1,6 +1,5 @@
-// C1-FENETRE (revue du pilote, 04/12/2026, points 1, 2 et 5) : la salle
-// ouvre a T-5 a l'heure du SERVEUR. Les ecrans qui ne se refont qu'a un
-// battement (30 s pour la coquille du tuteur, la minute pour la Journee)
+// La salle ouvre a T-5 a l'heure du SERVEUR. Les ecrans qui ne se refont qu'a
+// un battement (30 s pour la coquille du tuteur, la minute pour la Journee)
 // passent ici de « Essayer la camera et le micro » a « Rejoindre la salle » a
 // l'instant exact : un seul minuteur, regle sur l'ancre serveur deja mesuree.
 // Aucune lecture ajoutee : l'ancre est celle que lisent deja la coquille et

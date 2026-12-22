@@ -1,6 +1,6 @@
-// D5 (30/10/2026) : « Ajouter un eleve » lit `eleves_proposables_classe` pour
-// la classe ouverte, qui propose aussi l'adulte titulaire d'une classe adulte
-// de son genre (filtre serveur, scenarios_d5_titulaire_adulte_en_classe.sql).
+// « Ajouter un eleve » lit `eleves_proposables_classe` pour la classe ouverte,
+// qui propose aussi l'adulte titulaire d'une classe adulte de son genre (filtre
+// serveur, scenarios_d5_titulaire_adulte_en_classe.sql).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

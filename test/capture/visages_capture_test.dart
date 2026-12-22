@@ -1,14 +1,11 @@
-// VISAGES (directeur, 12/11/2026, points 7, 8 et 9) : captures de TEST de la
-// grille de la Classe, rendue par la vraie page `/salle` (`SallePage`) et le
-// faux moteur du harnais : un enseignant qui parle (camera allumee : l'image
-// du faux moteur est un aplat vide, la lumiere se voit sur le fond du
-// cadre), une eleve avec photo (image de test servie en local), un eleve
-// sans photo (sa couleur et son initiale), soi-meme. Le fond doux est
-// derriere la grille. Les vagues sont figees (`HaloLumiere.boucleVoix`).
-// Ce n'est pas la vraie application : la preuve qui fait foi reste le banc.
-//
-// CAPTURE_DIR=docs/current/captures/E2E/visages \
-//   flutter test test/capture/visages_capture_test.dart
+// VISAGES : captures de TEST de la grille de la Classe, rendue par la vraie
+// page `/salle` (`SallePage`) et le faux moteur du harnais : un enseignant qui
+// parle (camera allumee : l'image du faux moteur est un aplat vide, la lumiere
+// se voit sur le fond du cadre), une eleve avec photo (image de test servie en
+// local), un eleve sans photo (sa couleur et son initiale), soi-meme. Le fond
+// doux est derriere la grille. Les vagues sont figees
+// (`HaloLumiere.boucleVoix`). Ce n'est pas la vraie application : la preuve qui
+// fait foi reste le banc.
 
 import 'dart:io';
 import 'dart:typed_data';

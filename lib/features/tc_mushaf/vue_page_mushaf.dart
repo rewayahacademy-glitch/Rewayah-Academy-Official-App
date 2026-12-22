@@ -56,24 +56,22 @@ class VuePageMushaf extends ConsumerWidget {
   /// Cree le rendu page.
   const VuePageMushaf({super.key, this.lecteur = false, this.onVerset});
 
-  /// Vrai dans le lecteur `/tc/mushaf` (MUSHAF-L18) : la page sur son papier
-  /// clair, cadre ferme, bornes dans la marge sur grand ecran ; le choix
-  /// « Une page · Deux pages » s'applique. Faux ailleurs : rien ne change.
+  /// Vrai dans le lecteur `/tc/mushaf` : la page sur son papier clair, cadre
+  /// ferme, bornes dans la marge sur grand ecran ; le choix « Une page · Deux
+  /// pages » s'applique. Faux ailleurs : rien ne change.
   final bool lecteur;
 
-  /// MUSHAF-L19 : un verset touche (le menu du verset) ; `null` : la page ne
-  /// reagit pas au toucher.
+  /// Un verset touche (le menu du verset) ; `null` : la page ne reagit pas au
+  /// toucher.
   final void Function(String verset, Rect ancre)? onVerset;
 
-  /// MUSHAF-L20 : sous cette hauteur, deux pages ne s'ouvrent jamais : elles
-  /// seraient illisibles (telephone couche : deux pages de 150 points de
-  /// large, defaut 1 du parcours 1, 11/12/2026).
+  /// Sous cette hauteur, deux pages ne s'ouvrent jamais : elles seraient
+  /// illisibles.
   static const double hauteurMinimaleDoublePage = 480;
 
-  /// MUSHAF-L20 (defaut 1 du parcours 1) : une place plus basse que ceci, et
-  /// nettement plus large que haute (telephone couche), recoit la page a la
-  /// largeur de l'ecran, qui defile ; a sa hauteur, elle ne ferait que 27 %
-  /// de la largeur.
+  /// Une place plus basse que ceci, et nettement plus large que haute
+  /// (telephone couche), recoit la page a la largeur de l'ecran, qui defile ; a
+  /// sa hauteur, elle ne ferait que 27 % de la largeur.
   static const double hauteurPageALaLargeur = 480;
 
   /// La largeur maximale d'une page a la largeur de l'ecran.
@@ -89,11 +87,11 @@ class VuePageMushaf extends ConsumerWidget {
         gabaritLarge: gabarit.estLarge,
       );
 
-  /// Vrai quand l'ouverture montre deux pages : elles tiennent, et la
-  /// personne n'a pas choisi « Une page » ([affichage]).
+  /// Vrai quand l'ouverture montre deux pages : elles tiennent, et la personne
+  /// n'a pas choisi « Une page » ([affichage]).
   ///
-  /// Partage avec les fleches de page (MUSHAF-15L), qui doivent savoir de
-  /// combien de pages elles tournent : une ouverture compte deux pages.
+  /// Partage avec les fleches de page, qui doivent savoir de combien de pages
+  /// elles tournent : une ouverture compte deux pages.
   static bool doublePageDans(
     BoxConstraints contraintes,
     Gabarit gabarit, {
@@ -125,7 +123,6 @@ class VuePageMushaf extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
-        // [RESPONSIVE]
         final bool doublePage = doublePageDans(
           contraintes,
           gabarit,
@@ -209,9 +206,9 @@ class _FeuilleteurEtat extends ConsumerState<_Feuilleteur> {
       },
     );
 
-    // MUSHAF-FLUIDE (10/12/2026) : la physique native du feuilletage
-    // (`AppDefilement.feuilletage`), et une ouverture montee pendant le
-    // glisser hors de la vue composee au repos (`PageConstruiteAuRepos`).
+    // La physique native du feuilletage (`AppDefilement.feuilletage`), et une
+    // ouverture montee pendant le glisser hors de la vue composee au repos
+    // (`PageConstruiteAuRepos`).
     return AppDefilement.feuilletage(context, child: _pages(context));
   }
 
@@ -224,14 +221,14 @@ class _FeuilleteurEtat extends ConsumerState<_Feuilleteur> {
       child: PageView.builder(
         controller: _controleur,
         // Les pages voisines sont preparees avant le geste : tourner une page
-        // ne montre jamais un cadre vide (MUSHAF-15L).
+        // ne montre jamais un cadre vide.
         allowImplicitScrolling: true,
         itemCount: _nombreFeuillets,
         onPageChanged: (int feuillet) => ref
             .read(lectureCoranProvider.notifier)
             .allerA(_pageDe(feuillet), origine: OrigineNavigation.personnelle),
-        // MUSHAF-FLUIDE : une ouverture montee pendant le glisser, hors de la
-        // vue, se compose au repos.
+        // Une ouverture montee pendant le glisser, hors de la vue, se compose
+        // au repos.
         itemBuilder: (BuildContext context, int feuillet) =>
             PageConstruiteAuRepos(
               controleur: _controleur,
@@ -314,7 +311,7 @@ class OuvertureMushaf extends ConsumerWidget {
     final PageMushafVM? vueGauche = gauche == null
         ? null
         : (gauche.hasValue ? gauche.value : null);
-    // MUSHAF-L19 : le verset dont le menu est ouvert se surligne.
+    // Le verset dont le menu est ouvert se surligne.
     final String? choisi = onVerset == null
         ? null
         : ref.watch(versetChoisiMushafProvider);
@@ -327,11 +324,11 @@ class OuvertureMushaf extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
-        // MUSHAF-15L : la page de Medine n'est ni dans une carte ni dans une
-        // zone defilante. Elle occupe toute la place entre l'en-tete et la
-        // barre de navigation, avec une gouttiere fine, comme dans les
-        // applications de mushaf : le corps du texte est calcule pour que les
-        // quinze lignes remplissent la hauteur et la largeur.
+        // La page de Medine n'est ni dans une carte ni dans une zone defilante.
+        // Elle occupe toute la place entre l'en-tete et la barre de navigation,
+        // avec une gouttiere fine, comme dans les applications de mushaf : le
+        // corps du texte est calcule pour que les quinze lignes remplissent la
+        // hauteur et la largeur.
         if (planche != null &&
             police &&
             planche.pages.every((PageMushafVM p) => p.estMadina15) &&
@@ -435,11 +432,8 @@ class _OuvertureMadina15 extends StatelessWidget {
     // Une gouttiere fine : la page est la matiere de l'ecran.
     const double gouttiere = AppSpacing.xs;
     if (!planche.estDouble && VuePageMushaf.pageALaLargeur(contraintes)) {
-      // MUSHAF-L20, defaut 1 du parcours 1 (telephone couche, 844 x 390) :
-      // la page prend la largeur de l'ecran, a sa hauteur naturelle, et
-      // defile de haut en bas, comme dans Quran.com ou Ayah couches. Le
-      // defilement est vertical : le feuilletage garde le glisser
-      // horizontal, au doigt, sans rien changer a son geste (MUSHAF-FLUIDE).
+      // Le defilement est vertical : le feuilletage garde le glisser
+      // horizontal, au doigt, sans rien changer a son geste.
       final PageMushafVM page = planche.droite;
       final double largeur = math.min(
         contraintes.maxWidth - 2 * gouttiere,
@@ -587,20 +581,19 @@ class _ContenuDePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // MA-TUTOIEMENT-1 : l'enrobage peut fournir ses phrases (vouvoiement).
+    // L'enrobage peut fournir ses phrases (vouvoiement).
     final TextesLecteurCoran? enrobage = TextesLecteurCoran.de(context);
     final Widget contenu = switch (vue.etat) {
-      // LIVRES-2 : la page (texte et mise en page) arrive du moteur des
-      // livres ; pendant l'attente, le squelette, comme pour la police.
-      // CHARGEMENT-CODE-1 : passe 20 s sans reponse, la page est dite « pas
-      // arrivee », sans cause (A8).
+      // La page (texte et mise en page) arrive du moteur des livres ; pendant
+      // l'attente, le squelette, comme pour la police. Passe 20 s sans reponse,
+      // la page est dite « pas arrivee », sans cause (A8).
       EtatLecteur.chargement => AttentePageCoran(
         page: vue.numero,
         attente: const Skeleton.texte(lignes: 6),
         onReessayer: () => relireSourcesDeLaPage(ref, vue.numero),
         registre: registrePageNonArrivee(enrobage),
       ),
-      // CHARGEMENT-CODE-1 (K-59) : une phrase vraie par cause.
+      // Une phrase vraie par cause.
       EtatLecteur.indisponible => EtatSansTexteLecteur(
         PageNonArrivee(
           page: vue.numero,
@@ -662,14 +655,13 @@ class TexteDePage extends ConsumerWidget {
       policeMushafDisponibleProvider,
     );
     final bool police = lecturePolice.value ?? false;
-    // MUSHAF-15L : une source de layout reelle (quinze lignes, cadres de
-    // sourate, basmala, rosaces) se compose en page du Mushaf de Medine, avec
-    // UthmanicHafs. Jamais le texte KFGQPC sans elle.
+    // Une source de layout reelle (quinze lignes, cadres de sourate, basmala,
+    // rosaces) se compose en page du Mushaf de Medine, avec UthmanicHafs.
+    // Jamais le texte KFGQPC sans elle.
     //
-    // D9 (24/10/2026, decision du pilote) : la police absente ne retombe plus
-    // sur le flux Tanzil simple, illisible a cette echelle ; un etat visible
-    // dit ce qui manque et quoi faire (K-59). Pendant sa lecture, un squelette
-    // plutot qu'un eclair de texte continu.
+    // La police absente ne retombe plus sur le flux Tanzil simple, illisible a
+    // cette echelle ; un etat visible dit ce qui manque et quoi faire (K-59).
+    // Pendant sa lecture, un squelette plutot qu'un eclair de texte continu.
     if (vue.estMadina15 && !police) {
       // Relance comprise : l'ancienne phrase d'echec ne reste pas a l'ecran.
       if (policeEnLecture(lecturePolice)) {
@@ -680,9 +672,6 @@ class TexteDePage extends ConsumerWidget {
           child: const Skeleton.texte(lignes: 6),
         );
       }
-      // Revue du 04/12, point 2 : la phrase suit le registre de l'enrobage
-      // (eleve au vouvoiement, eleve au tutoiement, enseignant), et
-      // « Reessayer » relance aussi la preparation, comme dans la salle.
       final TextesLecteurCoran? enrobage = TextesLecteurCoran.de(context);
       final bool eleve = enrobage?.pourEleve ?? false;
       final bool vous = enrobage?.vouvoiement ?? false;
@@ -934,11 +923,11 @@ class _PiedDePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<bool> lecture = ref.watch(policeMushafDisponibleProvider);
-    // LIVRES-1 : pendant le chargement de la police, la composition n'est pas
-    // dite indisponible ; seul un echec le dit.
-    // Revue finale (04/12, point B) : pendant une relance de la police, la
-    // composition n'est pas dite « approchee » (`policeEnLecture`, comme le
-    // texte de la page) ; seul un echec le dit.
+    // Pendant le chargement de la police, la composition n'est pas dite
+    // indisponible ; seul un echec le dit. Revue finale (04/12, point B) :
+    // pendant une relance de la police, la composition n'est pas dite «
+    // approchee » (`policeEnLecture`, comme le texte de la page) ; seul un
+    // echec le dit.
     final bool police = policeEnLecture(lecture) || lecture.value == true;
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
@@ -947,9 +936,9 @@ class _PiedDePage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         NoticeComposition(
-          // LIVRES-2 : pendant que la tranche de la page arrive, ou si elle
-          // n'a pas pu arriver, la page attendue est celle de l'edition :
-          // elle n'est pas dite « approchee ».
+          // Pendant que la tranche de la page arrive, ou si elle n'a pas pu
+          // arriver, la page attendue est celle de l'edition : elle n'est pas
+          // dite « approchee ».
           fidelite: vue.etat != EtatLecteur.lecture && vue.lignesPromises
               ? DisponibiliteLayout.fidele
               // Sans la police, la page est composee d'apres le texte Tanzil :
@@ -995,9 +984,8 @@ class NoticeComposition extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    // MUSHAF-DIR-1 : une phrase francaise, au sens de la langue de
-    // l'interface (le point final reste a la fin), meme posee dans une page
-    // feuilletee de droite a gauche.
+    // Une phrase francaise, au sens de la langue de l'interface (le point final
+    // reste a la fin), meme posee dans une page feuilletee de droite a gauche.
     textDirection: sensInterface(context),
     child: _notice(context),
   );

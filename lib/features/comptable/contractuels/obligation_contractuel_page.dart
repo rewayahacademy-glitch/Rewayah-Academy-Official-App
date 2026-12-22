@@ -136,10 +136,10 @@ class _ObligationContractuelPageState
         (ref.watch(horsLigneProvider).value ?? false);
     final ObligationContractuel? o = lecture.value;
     final _ActionDetail? action = o == null ? null : _actionDe(context, o);
-    // Texte agrandi (CPT-RC, revue CPT-R m7) : la barre collante ne garde que
-    // l'erreur eventuelle et le bouton ; la phrase d'aide passe en tete du
-    // corps, qui defile. Sinon, a 320 px texte x2, barre et barre basse
-    // prenaient plus de la moitie de l'ecran.
+    // Texte agrandi : la barre collante ne garde que l'erreur eventuelle et le
+    // bouton ; la phrase d'aide passe en tete du corps, qui defile. Sinon, a
+    // 320 px texte x2, barre et barre basse prenaient plus de la moitie de
+    // l'ecran.
     final bool barreCompacte =
         MediaQuery.textScalerOf(context).scale(1) >=
         AppGabarit.seuilTexteColonne;
@@ -348,8 +348,8 @@ class _Corps extends ConsumerWidget {
           _Phrase(texte: libelleRaisonBlocage(raison), fort: true),
           Ecart.vLg,
         ],
-        // CPT-VAL-1 : ou en est la demande d'approbation dans l'onglet
-        // « A valider » de la direction, rendue par la source.
+        // Ou en est la demande d'approbation dans l'onglet « A valider » de la
+        // direction, rendue par la source.
         SuiviValidation(
           objetId: o.id,
           marge: const EdgeInsetsDirectional.only(bottom: AppSpacing.lg),
@@ -396,7 +396,7 @@ class _Corps extends ConsumerWidget {
 
   /// La raison rendue pour l'action attendue de l'etat courant : « Payer »
   /// d'une obligation approuvee, « Approuver » d'une obligation en attente.
-  /// Rien si l'action existe ou si la source ne dit rien (DR-19).
+  /// Rien si l'action existe ou si la source ne dit rien.
   static RaisonBlocage? _raisonAffichee(ObligationContractuel o) {
     final PermissionsFinance p = o.permissions;
     return switch (o.etat) {
@@ -521,8 +521,8 @@ class _Resume extends StatelessWidget {
   }
 }
 
-/// Une ligne du montant : son libelle, sa source, son auteur et sa
-/// validation (§13.3, §23), et son montant masque par defaut.
+/// Une ligne du montant : son libelle, sa source, son auteur et sa validation,
+/// et son montant masque par defaut.
 class _LigneMontant extends StatelessWidget {
   const _LigneMontant({required this.ligne});
 
@@ -588,8 +588,6 @@ class _LigneMontant extends StatelessWidget {
   }
 }
 
-/// Les champs de §22.3 : beneficiaire, type, echeance, centre de cout,
-/// justificatif, auteur, approbateur, etat du paiement du beneficiaire.
 class _Informations extends StatelessWidget {
   const _Informations({required this.obligation});
 
@@ -642,7 +640,7 @@ class _Informations extends StatelessWidget {
 }
 
 /// Le beneficiaire externe sans compte : l'invitation est partie, il saisit
-/// lui-meme sa methode ; le Comptable peut la renvoyer (§18, DR-16).
+/// lui-meme sa methode ; le Comptable peut la renvoyer.
 class _Invitation extends StatelessWidget {
   const _Invitation({
     required this.enCours,
@@ -700,8 +698,7 @@ class _Invitation extends StatelessWidget {
   }
 }
 
-/// Le journal de l'obligation (CPT-BR-17) : ce que la source rend, rien
-/// d'invente.
+/// Le journal de l'obligation : ce que la source rend, rien d'invente.
 class _Journal extends ConsumerWidget {
   const _Journal({required this.obligationId});
 

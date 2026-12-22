@@ -20,9 +20,9 @@ import '../fixtures/tuteur/faux_classes_foyer.dart';
 import '../fixtures/tuteur/faux_identite_titulaire.dart';
 import '../fixtures/tuteur/foyers.dart';
 
-/// Les quatre familles d'identifiants admises : registre backend, lot qui
-/// ecrit l'adaptateur, besoin serveur de la vague Admin (K-28) ou de la
-/// vague Finance (`FI-BR.md`, revue FI-VAGUE-R R7-07).
+/// Les quatre familles d'identifiants admises : registre backend, lot qui ecrit
+/// l'adaptateur, besoin serveur de la vague Admin (K-28) ou de la vague
+/// Finance.
 final RegExp _dependanceValide = RegExp(
   r'^(DB-[A-Z]{3}-\d{2}|LOT-[A-E]|AD-BR-\d{2}|FI-BR-\d{2})$',
 );
@@ -47,8 +47,6 @@ void main() {
 
     final List<(String, Future<Object?> Function(ProviderContainer), String)>
     cas = <(String, Future<Object?> Function(ProviderContainer), String)>[
-      // Les classes du foyer ont leur adaptateur reel depuis le 25/09
-      // (revue C, M2) : le double indisponible est teste a part ci-dessous.
       (
         'classes du foyer (double indisponible)',
         (ProviderContainer _) =>
@@ -177,7 +175,7 @@ void main() {
             c.read(portProfilEleveTitulaireProvider).ouvrirEspaceEleve(),
         'DB-FOY-01',
       ),
-      // Revue des dossiers (AD-4) : aucun adaptateur serveur avant AD-BR.
+      // Revue des dossiers : aucun adaptateur serveur avant AD-BR.
       (
         'file des dossiers',
         (ProviderContainer c) =>
@@ -259,7 +257,7 @@ void main() {
         ),
         EtatAccesAffiche.actif,
       );
-      // Une date passee n'est jamais affichee comme valide (DB-FOY-05).
+      // Une date passee n'est jamais affichee comme valide.
       expect(
         etatAccesAffiche(
           finAcces: maintenant.subtract(const Duration(days: 1)),

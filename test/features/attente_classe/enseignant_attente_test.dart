@@ -1,16 +1,14 @@
-// SUIVI-ATTENTE (S4, S5) : le cote de l'enseignant.
-//
 // - « Ma bio et ma fiche » (ex « Ce que les familles voient de vous », H21) :
-//   le reglage de visibilite, le pays choisi dans la liste, la bio,
-//   l'enregistrement et son echec (le texte de l'academie, la bio refusee et
-//   « Voir ma fiche » : `bio_enseignant_h21_test.dart`) ;
+// le reglage de visibilite, le pays choisi dans la liste, la bio,
+// l'enregistrement et son echec (le texte de l'academie, la bio refusee et «
+// Voir ma fiche » : `bio_enseignant_h21_test.dart`) ;
 // - « Me presenter » : le message deja redige (masculin ou feminin selon le
-//   titre), modifiable ; un message par famille ou eleve adulte par les
-//   Messages existants ; jamais la direction ; jamais deux fois a la meme
-//   famille (celle qui a deja un echange ne le recoit pas, la cle de chaque
-//   envoi est la meme a chaque essai) ; vide, erreur, echec partiel ;
-// - l'entree dans Mes classes : seulement les classes recentes, seulement
-//   quand les Messages sont branches.
+// titre), modifiable ; un message par famille ou eleve adulte par les Messages
+// existants ; jamais la direction ; jamais deux fois a la meme famille (celle
+// qui a deja un echange ne le recoit pas, la cle de chaque envoi est la meme a
+// chaque essai) ; vide, erreur, echec partiel ;
+// - l'entree dans Mes classes : seulement les classes recentes, seulement quand
+// les Messages sont branches.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,8 +82,8 @@ Future<void> _page(
   ecran: (_) => const PresentationFamillesPage(),
   autres: <String>['/enseignant/profil'],
   surcharges: <Override>[
-    // H21 : la page lit la session (son identifiant donne sa fiche) ; ici,
-    // personne : ni fiche, ni texte de l'academie.
+    // La page lit la session (son identifiant donne sa fiche) ; ici, personne :
+    // ni fiche, ni texte de l'academie.
     sansPersonneConnectee(),
     portPresentationEnseignantProvider.overrideWithValue(port),
   ],
@@ -210,9 +208,8 @@ void main() {
       },
     );
 
-    // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : un seul pays,
-    // la residence ; le pays d'origine n'est plus demande, et celui deja
-    // saisi repart tel quel (aucune donnee effacee).
+    // DRAPEAUX : un seul pays, la residence ; le pays d'origine n'est plus
+    // demande, et celui deja saisi repart tel quel (aucune donnee effacee).
     testWidgets(
       'je montre : le pays de residence choisi dans la liste, un mot, '
       'enregistre ; le pays d origine n est plus demande',

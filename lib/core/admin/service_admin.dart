@@ -5,18 +5,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../matching/service_matching.dart';
 import 'personnes_modifiees.dart';
 
-/// Les compteurs de la grille de `ADM-01`, lus au serveur en un appel
-/// (`indicateurs_direction`, H10-BIS du 18/12/2026).
+/// Une donnee, une seule definition : chaque nombre est celui de la page que sa
+/// case ouvre. Les deux compteurs d'avant les classes de `indicateurs_admin()`
+/// (demandes de `matching_requests`, foyers sans affectation individuelle) ne
+/// sont plus lus ; « Demandes à trancher » et « Élèves à placer » lisent le
+/// nombre de leur page (`tableau_de_bord_page`).
 ///
-/// Une donnee, une seule definition : chaque nombre est celui de la page que
-/// sa case ouvre. Les deux compteurs d'avant les classes de
-/// `indicateurs_admin()` (demandes de `matching_requests`, foyers sans
-/// affectation individuelle) ne sont plus lus ; « Demandes à trancher » et
-/// « Élèves à placer » lisent le nombre de leur page (`tableau_de_bord_page`).
-///
-/// **Le zero est une valeur comme une autre** : une case a zero reste, avec
-/// son filet discret. Une exception : « Dossiers a valider », presque toujours
-/// a zero depuis que les pieces des candidats sont comptees dans leur parcours
+/// **Le zero est une valeur comme une autre** : une case a zero reste, avec son
+/// filet discret. Une exception : « Dossiers a valider », presque toujours a
+/// zero depuis que les pieces des candidats sont comptees dans leur parcours
 /// (H10-BIS), ne s'affiche que quand un dossier attend.
 @immutable
 class IndicateursAdmin {
@@ -52,7 +49,7 @@ class IndicateursAdmin {
   /// Seances en echec ou en absence sur les dernieres 24 heures.
   final int incidents24h;
 
-  /// Comptes provisoires dont l'acces est echu (ADR-014).
+  /// Comptes provisoires dont l'acces est echu.
   final int comptesEchus;
 }
 
@@ -61,7 +58,6 @@ abstract interface class ServiceAdmin {
   /// Les compteurs de la grille, en une seule lecture.
   Future<IndicateursAdmin> indicateurs();
 
-  /// La file de `ADM-06`, anciennete d'abord.
   Future<List<Demande>> demandesEnAttente();
 
   /// Tranche une demande. Un refus exige un motif, comme pour un dossier.
@@ -131,14 +127,12 @@ final Provider<ServiceAdmin> serviceAdminProvider = Provider<ServiceAdmin>(
   (Ref ref) => ServiceAdminSupabase(Supabase.instance.client),
 );
 
-/// Les compteurs de la grille de `ADM-01`.
 final FutureProvider<IndicateursAdmin> indicateursProvider =
     FutureProvider<IndicateursAdmin>((Ref ref) {
       ref.watch(personnesModifieesProvider);
       return ref.watch(serviceAdminProvider).indicateurs();
     });
 
-/// La file de `ADM-06`.
 final FutureProvider<List<Demande>> demandesProvider =
     FutureProvider<List<Demande>>(
       (Ref ref) => ref.watch(serviceAdminProvider).demandesEnAttente(),

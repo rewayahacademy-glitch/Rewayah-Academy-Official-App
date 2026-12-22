@@ -1,13 +1,13 @@
-// SANS-BARRE-FIXE : captures de preuve, avant et apres (prefixe lu dans
-// `CAPTURE_PREFIXE`, « apres » par defaut). Sept vrais ecrans qui posent
-// `PageShell.actions` : le dossier (/attente), les accords, la piece
-// d'identite, le contrat, la candidature (premiere etape du questionnaire,
-// gabarit `PageEtape`), le profil de l'enseignant et la file des candidatures
-// de la direction (mode selection). Pour chacun : (a) l'ecran a l'ouverture,
-// (b) l'ecran defile tout en bas, la ou les actions vivent desormais.
+// Captures de preuve, avant et apres (prefixe lu dans `CAPTURE_PREFIXE`, «
+// apres » par defaut). Sept vrais ecrans qui posent `PageShell.actions` : le
+// dossier (/attente), les accords, la piece d'identite, le contrat, la
+// candidature (premiere etape du questionnaire, gabarit `PageEtape`), le profil
+// de l'enseignant et la file des candidatures de la direction (mode selection).
+// Pour chacun : (a) l'ecran a l'ouverture, (b) l'ecran defile tout en bas, la
+// ou les actions vivent desormais.
 //
-// Telephone 390 x 844 a la densite 3, francais, theme clair. Donnees
-// fictives seulement. Jamais sans `CAPTURE_DIR` (voir LISEZ-MOI.md).
+// Telephone 390 x 844 a la densite 3, francais, theme clair. Donnees fictives
+// seulement. Jamais sans `CAPTURE_DIR`.
 //
 // AVANT : remplacer `lib/core/widgets/page_shell.dart` par la version
 // d'`origin/main`, lancer avec `CAPTURE_PREFIXE=avant`, puis le restaurer.
@@ -65,8 +65,8 @@ final String _prefixe = () {
   return brut == null || brut.trim().isEmpty ? 'apres' : brut.trim();
 }();
 
-/// SALLE-1-TOUT-ICI : `CAPTURE_LANGUE=ar` rend les ecrans en arabe (de
-/// droite a gauche) ; francais par defaut, comme avant.
+/// `CAPTURE_LANGUE=ar` rend les ecrans en arabe (de droite a gauche) ; francais
+/// par defaut, comme avant.
 final bool _arabe = Platform.environment['CAPTURE_LANGUE'] == 'ar';
 
 const Size _telephone = Size(390, 844);

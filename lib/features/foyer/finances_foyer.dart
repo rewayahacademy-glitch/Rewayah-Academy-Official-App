@@ -1,12 +1,12 @@
-// Les finances du Foyer du tuteur (FI-4, guide Finance V4 §5.1, maquette 03) :
-// la synthese du foyer en tete des profils, et, dans la carte de chaque
-// enfant, son etat, son solde et son prochain debit.
+// Les finances du Foyer du tuteur : la synthese du foyer en tete des profils,
+// et, dans la carte de chaque enfant, son etat, son solde et son prochain
+// debit.
 //
-// Tout vient du port (`PortPaiementsFoyer.finances`, FI-BR-03) : aucun total,
-// aucune remise, aucun debit calcule ici (FI6). En production le port rend
-// `CapaciteIndisponible` : le Foyer reste celui d'avant, sans bloc d'argent
-// ni bouton de recharge, jamais un solde invente. Le second adulte ne recoit
-// jamais ces finances (lecon 15) : il ne voit donc aucun bouton de recharge.
+// Tout vient du port : aucun total, aucune remise, aucun debit calcule ici
+// (FI6). En production le port rend `CapaciteIndisponible` : le Foyer reste
+// celui d'avant, sans bloc d'argent ni bouton de recharge, jamais un solde
+// invente. Le second adulte ne recoit jamais ces finances (lecon 15) : il ne
+// voit donc aucun bouton de recharge.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,10 +47,10 @@ final FutureProvider<FinancesFoyer> financesFoyerProvider =
 
 /// La politique commerciale en vigueur, vue d'une famille : le nombre de
 /// seances d'essai, les moyens de paiement, la repartition du paiement. Une
-/// valeur commerciale n'est jamais ecrite dans un ecran (guide §8 F1). Lue par
-/// `politique_commerciale_famille` (TRANSPARENCE, 30/10/2026), jamais par la
-/// fonction de la direction, qui la refuse au foyer. Liee a la personne
-/// connectee (R7-04), comme les finances du foyer.
+/// valeur commerciale n'est jamais ecrite dans un ecran. Lue par
+/// `politique_commerciale_famille`, jamais par la fonction de la direction, qui
+/// la refuse au foyer. Liee a la personne connectee (R7-04), comme les finances
+/// du foyer.
 final FutureProvider<PolitiqueFamille> politiqueActiveProvider =
     FutureProvider<PolitiqueFamille>((Ref ref) {
       surveillerPersonneConnectee(ref);
@@ -81,16 +81,15 @@ bool financesDisponibles(AsyncValue<FinancesFoyer> lecture) =>
     !(lecture.hasError && lecture.error is CapaciteIndisponible);
 
 /// Vrai quand « Recharger plusieurs profils » est pose : les finances sont
-/// rendues. C'est alors lui le seul bouton plein du Foyer (Q-FI-2, E-17) ;
-/// sinon (production, chargement, erreur), « Ajouter un profil eleve » est
-/// le bouton plein (FI-Q1 (a), decide par delegation le 05/10).
+/// rendues. C'est alors lui le seul bouton plein du Foyer ; sinon (production,
+/// chargement, erreur), « Ajouter un profil eleve » est le bouton plein.
 bool rechargePosee(AsyncValue<FinancesFoyer> lecture) =>
     lecture.hasValue && !lecture.hasError;
 
-/// La synthese « Soldes et paiements » en tete du Foyer : chargement,
-/// contenu, erreur et hors ligne ; rien du tout quand la source n'existe pas
-/// (production). Son titre est le sous-titre de la page (maquettes 03 et
-/// 05, revue FI-VAGUE-R R1-09) : aucun titre repete ici.
+/// La synthese « Soldes et paiements » en tete du Foyer : chargement, contenu,
+/// erreur et hors ligne ; rien du tout quand la source n'existe pas
+/// (production). Son titre est le sous-titre de la page : aucun titre repete
+/// ici.
 class SyntheseSoldesFoyer extends ConsumerWidget {
   /// Cree la synthese.
   const SyntheseSoldesFoyer({required this.onRechargerPlusieurs, super.key});
@@ -106,7 +105,7 @@ class SyntheseSoldesFoyer extends ConsumerWidget {
   /// « Recharger plusieurs profils ».
   static const Key rechargerKey = Key('foyer.finances.rechargerPlusieurs');
 
-  /// « Recharger » d'un foyer qui n'a pas encore de porte-monnaie (UX-025).
+  /// « Recharger » d'un foyer qui n'a pas encore de porte-monnaie.
   static const Key rechargerPremiereKey = Key(
     'foyer.finances.rechargerPremiere',
   );
@@ -154,10 +153,10 @@ class SyntheseSoldesFoyer extends ConsumerWidget {
       corps = const Skeleton.liste(lignes: 2);
     } else {
       final bool mobile = AppGabarit.de(context) == Gabarit.mobile;
-      // Le seul bouton plein du Foyer (K-56, Q-FI-2, E-17) : « Ajouter un
-      // profil eleve » passe en secondaire tant qu'il est pose. Pleine
-      // largeur sur telephone ; compact ailleurs, en tete du 4e bloc de la
-      // rangee (FI-5), jamais un bouton etire sur 650 px (K-42.6).
+      // Le seul bouton plein du Foyer : « Ajouter un profil eleve » passe en
+      // secondaire tant qu'il est pose. Pleine largeur sur telephone ; compact
+      // ailleurs, en tete du 4e bloc de la rangee, jamais un bouton etire sur
+      // 650 px (K-42.6).
       final Widget bouton = ActionPrincipale(
         key: rechargerKey,
         libelle: t.foyer.finances.rechargerPlusieurs,
@@ -186,24 +185,18 @@ class SyntheseSoldesFoyer extends ConsumerWidget {
   }
 }
 
-/// « Vue financiere du foyer » (FI-5, maquette 05, guide §5.1 « Desktop ») :
-/// le mois courant seul.
+/// « Vue financiere du foyer » : le mois courant seul.
 ///
-/// **FI-Q2 (a), decide par delegation le 05/10** : le panneau est garde, sur
-/// le mois courant (« Ce mois-ci »), sans selecteur de mois, memes libelles
-/// que la rangee de tete. Il porte aussi « Paiements du mois », que la
-/// rangee cede a son 4e bloc (Q-FI-7).
+/// Il porte aussi « Paiements du mois », que la rangee cede a son 4e bloc.
 ///
-/// Meme source que la synthese : le chargement montre un squelette ; une
-/// erreur se dit une seule fois, dans la synthese (avec « Reessayer » ou
-/// « hors ligne »), ce panneau se retire alors ; sans source (production),
-/// rien.
+/// Meme source que la synthese : le chargement montre un squelette ; une erreur
+/// se dit une seule fois, dans la synthese (avec « Reessayer » ou « hors ligne
+/// »), ce panneau se retire alors ; sans source (production), rien.
 class VueFinanciereFoyer extends ConsumerWidget {
   /// Cree le panneau.
   const VueFinanciereFoyer({super.key, this.onNosPrix});
 
-  /// Ouvre « Nos prix, en toute transparence » (TRANSPARENCE, 30/10/2026) ;
-  /// sans lui, aucun lien.
+  /// Ouvre « Nos prix, en toute transparence » ; sans lui, aucun lien.
   final VoidCallback? onNosPrix;
 
   /// Le panneau.
@@ -310,8 +303,8 @@ class BlocFinanceMembre extends ConsumerWidget {
       final m? when aRecharger(finance) => formaterMontant(m),
       _ => null,
     };
-    // Le mois que le debit attendu finance : la carte dit la meme chose que
-    // la fiche Finances du meme enfant (guide §1.7, revue FI-VAGUE-R R1-05).
+    // Le mois que le debit attendu finance : la carte dit la meme chose que la
+    // fiche Finances du meme enfant.
     final String? mois = moisAFinancer(finance);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

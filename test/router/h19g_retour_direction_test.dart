@@ -1,16 +1,15 @@
-// H19-G (19/12/2026) : « le retour recule toujours d'un pas, et revient ou
-// l'on etait », cote direction, sur le VRAI routeur et l'application de
-// demonstration de la direction (le harnais de BUREAU-NAV).
+// « le retour recule toujours d'un pas, et revient ou l'on etait », cote
+// direction, sur le VRAI routeur et l'application de demonstration de la
+// direction.
 //
-// - S2-1 : la fleche d'une page empilee recule dans l'historique du
-//   navigateur, sans entree nouvelle : le retour du navigateur ne rouvre pas
-//   la page fermee ;
-// - S2-8 : la page des notifications s'empile sur la page d'ou l'on a ouvert
-//   la cloche ; sa fleche y ramene, filtre compris ;
+// - S2-1 : la fleche d'une page empilee recule dans l'historique du navigateur,
+// sans entree nouvelle : le retour du navigateur ne rouvre pas la page fermee ;
+// - S2-8 : la page des notifications s'empile sur la page d'ou l'on a ouvert la
+// cloche ; sa fleche y ramene, filtre compris ;
 // - S2-9 : la loupe s'empile, elle n'efface pas la page d'avant ;
 // - S2-13 : les retours ecrits en dur gardent la page et ses filtres ;
 // - S3-1 : un dossier ouvert depuis « Enseignants » a « Enseignants » pour
-//   parent, rechargement compris.
+// parent, rechargement compris.
 
 import 'dart:async';
 

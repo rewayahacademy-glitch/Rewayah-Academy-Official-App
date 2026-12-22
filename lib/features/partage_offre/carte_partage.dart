@@ -1,28 +1,20 @@
-// La carte a partager (CAND-06) : une image au format story (9:16), lue par la
-// personne qui voudrait apprendre le Coran, pas par celle qui la partage.
+// La carte a partager : une image au format story (9:16), lue par la personne
+// qui voudrait apprendre le Coran, pas par celle qui la partage.
 //
-// **Redessinee le 22/10/2026** sur la direction du directeur (la carte d'avant
-// etait « trop nulle et moche ») : un fond violet profond ; le symbole contour
-// officiel tres agrandi, coupe par les bords, en filigrane tamise ; et,
-// subtilement, le portail, pour dire l'eleve qui entre dans la lumiere du Coran
-// et du savoir. Typographie suisse : peu d'elements, beaucoup de vide, tout
-// aligne au debut de la ligne. **Le 23/10/2026**, la lumiere et les tenebres : le
-// faisceau de la porte part du seuil en droites et s'eteint dans l'obscurite des
-// bords (`decor_carte.dart`).
 //
 // Dans l'ordre de lecture : le logo blanc ; un titre court sur ce que l'eleve y
 // gagne et sa ligne ; la scene du portail avec la signature arabe de la marque
-// (M-26) ; l'appel « Decouvrir l'offre » avec son QR et le lien ; enfin, tout en
-// bas et discret, le hadith, sa traduction et sa source. **Aucun prix**, aucune
-// promesse, jamais l'academie comme motif.
+// (M-26) ; l'appel « Decouvrir l'offre » avec son QR et le lien ; enfin, tout
+// en bas et discret, le hadith, sa traduction et sa source. **Aucun prix**,
+// aucune promesse, jamais l'academie comme motif.
 //
 // **Deux variantes** (`VarianteCarte`, lue sur le profil de la personne qui
-// partage, jamais devinee) : les hommes (et le genre inconnu), sans personnage ;
-// les femmes, une teinte plus douce et, tres discrete, une fine branche fleurie
-// dans la penombre au bord du faisceau, sans aucun personnage (directeur,
-// 23/10/2026). Les deux variantes ont la meme scene : seule la teinte change.
-// **Quatre langues** (`LangueCarte`) : francais, anglais, portugais, arabe ; en
-// arabe le texte se met en miroir, jamais le logo ni le symbole.
+// partage, jamais devinee) : les hommes (et le genre inconnu), sans personnage
+// ; les femmes, une teinte plus douce et, tres discrete, une fine branche
+// fleurie dans la penombre au bord du faisceau, sans aucun personnage. Les deux
+// variantes ont la meme scene : seule la teinte change. **Quatre langues**
+// (`LangueCarte`) : francais, anglais, portugais, arabe ; en arabe le texte se
+// met en miroir, jamais le logo ni le symbole.
 //
 // Rendue par Flutter, puis exportee en PNG (`rendu_carte.dart`) : elle ne suit
 // donc ni le theme de l'ecran, ni la taille de texte de l'appareil, ni

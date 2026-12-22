@@ -47,10 +47,9 @@ void _verifierPlace(WidgetTester tester, Size taille, String cas) {
   expect(tester.takeException(), isNull, reason: cas);
   expect(_barre, findsOneWidget, reason: cas);
   expect(_fondPage, findsOneWidget, reason: cas);
-  // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : devant une page, hors de
-  // la colonne de l'ordinateur, l'ile flotte sur la page avec les commandes
-  // et s'efface avec elles ; seule la ligne de la mention et du mot d'etat
-  // garde sa place, au-dessus de la page.
+  // Devant une page, hors de la colonne de l'ordinateur, l'ile flotte sur la
+  // page avec les commandes et s'efface avec elles ; seule la ligne de la
+  // mention et du mot d'etat garde sa place, au-dessus de la page.
   final bool flotte = find.byKey(cleLigneMentionSalle).evaluate().isNotEmpty;
   if (!flotte) {
     verifierSansChevauchement(tester, <Finder>[_barre, _fondPage]);
@@ -70,8 +69,8 @@ void _verifierPlace(WidgetTester tester, Size taille, String cas) {
   expect(find.text(t.salle.seance.chrono.reste), findsOneWidget, reason: cas);
 }
 
-/// SALLE-UN-SEUL-CORPS (11/12/2026) : devant une page, l'ile flotte avec les
-/// commandes ; effacee, un toucher de la page la ramene avant de la deplier.
+/// Devant une page, l'ile flotte avec les commandes ; effacee, un toucher de la
+/// page la ramene avant de la deplier.
 Future<void> _montrerIle(WidgetTester tester) async {
   if (find.byKey(DynamiqueChrono.cleDeplier).hitTestable().evaluate().isEmpty &&
       _fondPage.evaluate().isNotEmpty) {
@@ -116,7 +115,7 @@ void main() {
           etatEleve: EtatPresence.enRetard,
         );
         _verifierPlace(tester, taille, nom);
-        // La mention permanente reste visible (ADR-011), hors de la barre.
+        // La mention permanente reste visible, hors de la barre.
         expect(find.byType(PermanentNotice), findsOneWidget);
         expect(
           find.descendant(of: _barre, matching: find.byType(PermanentNotice)),
@@ -229,11 +228,6 @@ void main() {
     expect(find.text(t.salle.seance.chrono.reste), findsOneWidget);
   });
 
-  // Directeur, 12/11/2026 (sur les captures d'ordinateur : « le dynamique
-  // timing pose sur les panneaux et la barre ») : sur ordinateur et tablette
-  // (840 et plus), rien de la zone d'etat (titre du document, barre repliee
-  // ou depliee, mot d'etat, mention) ne coupe la colonne des commandes, un
-  // panneau, la page ou ses boutons de marge, dans les quatre compositions.
   for (final Size taille in <Size>[
     const Size(1024, 768),
     const Size(1180, 820),

@@ -1,14 +1,11 @@
-// DUREE-INSECABLE-4 (reprise 2) : captures de preuve.
-//
-// - Planning de la classe (tuteur, page reelle sur le vrai routeur) :
-//   « 18:10 · 45 min », la duree suit l'heure sans ancre de sens au milieu
-//   (dureeEnPhrase) ; 320 texte x2 clair LTR et RTL, 1440 texte x1 sombre
-//   RTL. La marque est invisible : la preuve est le test, la capture montre
-//   le rendu.
-// - CarteSession, eleve entre avant l'heure, avec changement d'heure annonce
-//   et conseil d'appareil : 320 texte x2 clair LTR et RTL. En RTL, chaque
-//   libelle francais (attente, avis de changement d'heure, conseil,
-//   intitules « Votre heure », « Duree ») garde sa ponctuation a sa place.
+// - Planning de la classe (tuteur, page reelle sur le vrai routeur) : « 18:10 ·
+// 45 min », la duree suit l'heure sans ancre de sens au milieu (dureeEnPhrase)
+// ; 320 texte x2 clair LTR et RTL, 1440 texte x1 sombre RTL. La marque est
+// invisible : la preuve est le test, la capture montre le rendu.
+// - CarteSession, eleve entre avant l'heure, avec changement d'heure annonce et
+// conseil d'appareil : 320 texte x2 clair LTR et RTL. En RTL, chaque libelle
+// francais (attente, avis de changement d'heure, conseil, intitules « Votre
+// heure », « Duree ») garde sa ponctuation a sa place.
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

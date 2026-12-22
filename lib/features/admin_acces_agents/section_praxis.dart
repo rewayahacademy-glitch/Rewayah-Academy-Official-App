@@ -860,9 +860,9 @@ class _SectionPraxisEtat extends ConsumerState<SectionPraxis> {
           rendu: (BuildContext _, ClePraxis c) =>
               StatusPill(libelle: _nomEtat(c.etat), ton: _tonEtat(c.etat)),
         ),
-        // L'action d'une ligne vit dans sa propre colonne (LISTES-1) : un
-        // noeud a part du lecteur d'ecran, rendue seulement quand elle peut
-        // aboutir (une cle active).
+        // L'action d'une ligne vit dans sa propre colonne : un noeud a part du
+        // lecteur d'ecran, rendue seulement quand elle peut aboutir (une cle
+        // active).
         ColonneDonnees<ClePraxis>(
           titre: t.commun.listes.actions,
           flex: 2,
@@ -998,7 +998,6 @@ class _SectionPraxisEtat extends ConsumerState<SectionPraxis> {
     EtatClePraxis.expiree => TonEtat.neutre,
   };
 
-  // HEURES-PROFIL H2 : a l'heure du profil.
   String _quand(DateTime instant) {
     final DateTime date = chezMoi(instant);
     return '${date.day.toString().padLeft(2, '0')}/'

@@ -1,4 +1,4 @@
-// SALLE-ROBUSTE : la memoire de la salle ne survit pas a la personne.
+// La memoire de la salle ne survit pas a la personne.
 //
 // L'etat partage d'une seance, la position du dock, l'etat des outils, la file
 // de recitation, la page de lecture et la cadence des rappels vivent en memoire

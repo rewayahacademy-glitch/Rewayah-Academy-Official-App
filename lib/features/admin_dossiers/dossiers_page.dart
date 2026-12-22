@@ -56,10 +56,10 @@ class DossiersPage extends ConsumerStatefulWidget {
   /// Le dossier a ouvrir (ligne de l'Accueil), passe par `extra`.
   final String? profilId;
 
-  /// PERSONNES-UNE-PAGE (f3) : l'adresse de la page d'ou [profilId] a ete
-  /// ouvert (« Personnes », vue « Pieces a verifier »). Non nulle : la page ne
-  /// montre que la revue de cette piece, et la fermer (retour, decision,
-  /// dossier retire) ramene a cette adresse, jamais a la file des dossiers.
+  /// L'adresse de la page d'ou [profilId] a ete ouvert (« Personnes », vue «
+  /// Pieces a verifier »). Non nulle : la page ne montre que la revue de cette
+  /// piece, et la fermer (retour, decision, dossier retire) ramene a cette
+  /// adresse, jamais a la file des dossiers.
   final String? retour;
 
   /// D'ou vient l'instant courant : « Aujourd'hui » et « Hier » se comptent
@@ -81,11 +81,11 @@ class _DossiersPageState extends ConsumerState<DossiersPage> {
   /// Vrai juste apres la fermeture du dossier : le focus revient a la ligne.
   bool _retourDetail = false;
 
-  /// Le message du retour local apres une decision (AD-8).
+  /// Le message du retour local apres une decision.
   String? _retour;
 
-  /// Le titre de la page : il recoit le focus apres une decision sans
-  /// dossier suivant (AD-FOCUS-MD).
+  /// Le titre de la page : il recoit le focus apres une decision sans dossier
+  /// suivant.
   final FocusNode _focusTitre = FocusNode(debugLabel: 'adm02a-titre');
 
   @override
@@ -203,9 +203,9 @@ class _DossiersPageState extends ConsumerState<DossiersPage> {
     }
   }
 
-  /// AD-FOCUS-MD : sans dossier suivant (file videe, ou dernier dossier
-  /// d'une file non vide), aucune ligne n'est retenue : le focus va au titre
-  /// de la page au lieu de se perdre.
+  /// Sans dossier suivant (file videe, ou dernier dossier d'une file non vide),
+  /// aucune ligne n'est retenue : le focus va au titre de la page au lieu de se
+  /// perdre.
   void _focusAuTitre() {
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (mounted) {
@@ -316,8 +316,6 @@ class _DossiersPageState extends ConsumerState<DossiersPage> {
     return PageShell(
       titre: t.dossiers.titre,
       focusTitre: _focusTitre,
-      // LISTES-2 et LISTES-3 : la tete defile avec la liste, qui prend toute
-      // la largeur au bureau, sans retour (la barre laterale navigue).
       teteAvecLaListe: true,
       listeBureau: true,
       // `DataCollection` porte le defilement de la page (une seule barre).
@@ -329,8 +327,8 @@ class _DossiersPageState extends ConsumerState<DossiersPage> {
   }
 
   Widget _corps(AsyncValue<EtatFile> file, bool actualisation, String? id) {
-    // Une actualisation qui echoue garde la liste deja autorisee (§26 ter) :
-    // l'etat d'erreur se pose au-dessus. Seul un refus d'acces ou un profil a
+    // Une actualisation qui echoue garde la liste deja autorisee : l'etat
+    // d'erreur se pose au-dessus. Seul un refus d'acces ou un profil a
     // completer la remplace.
     final Object? erreur = file.error;
     final bool garderListe =
@@ -425,9 +423,6 @@ class _DossiersPageState extends ConsumerState<DossiersPage> {
     final List<DossierEnFile> lignes = etat.elements;
     return DataCollection<DossierEnFile>(
       key: DossiersPage.cleFile,
-      // LISTES-2 et LISTES-3 (§5 quater) : la tete defile avec les lignes ;
-      // au bureau, des cartes sous des en-tetes discrets ; au telephone, des
-      // lignes denses.
       prendTeteDePage: true,
       tete: tete,
       densiteTelephone: true,

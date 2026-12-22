@@ -52,10 +52,6 @@ abstract final class GroupesDemonstration {
 }
 
 /// Ce que le serveur devra rendre pour une occurrence, reuni en un objet.
-///
-/// Chaque champ correspond a une capacite qui **manque** aujourd'hui, et la
-/// demande correspondante est chiffree dans
-/// `docs/archive/2026-09-pre-remise-a-plat/teaching-core/TC_CONTRACT_REQUEST_A.md`.
 @immutable
 class DonneeSeanceDemonstration {
   /// Cree une donnee de demonstration.
@@ -98,7 +94,7 @@ class DonneeSeanceDemonstration {
 /// ne sont **calculees nulle part** : ce sont des chaines de fixture, produites
 /// une fois pour que l'interface ait quelque chose de juste a montrer.
 Map<String, DonneeSeanceDemonstration> seancesDemonstration() {
-  // Le seuil unique de l'application, jamais une copie (30/10/2026).
+  // Le seuil unique de l'application, jamais une copie.
   const Duration fenetreAcces = seuilOuvertureSalle;
   const Duration grace = Duration(minutes: 15);
 

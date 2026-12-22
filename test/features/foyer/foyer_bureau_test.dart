@@ -1,10 +1,5 @@
-// FI-5b (guide Finance V4 §5.1 « Desktop », maquette 05) : sur ordinateur,
-// le Foyer du tuteur pose la synthese des soldes et les cartes des enfants
-// sur toute la largeur utile, les cartes en grille (deux ou trois colonnes,
-// moins a texte agrandi), puis « Dernieres transactions » (les trois
-// derniers mouvements rendus par la source, montants signes) a cote des
-// annexes. Le telephone reste une pile d'une colonne ; sans source
-// (production), aucun bloc d'argent ni de transactions.
+// Le telephone reste une pile d'une colonne ; sans source (production), aucun
+// bloc d'argent ni de transactions.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -130,16 +125,16 @@ void main() {
       final List<Rect> cartes = _cartes(tester);
       expect(cartes, hasLength(DonneesFinanceDemo.profils(_jeu).length));
       final int colonnes = _colonnes(cartes);
-      // L3 (11/12/2026) : les profils tiennent la colonne de gauche (3/5),
-      // « Appareils partages » et « Actions utiles » celle de droite. A 1200,
-      // une colonne de cartes ; a 1440, deux.
+      // Les profils tiennent la colonne de gauche (3/5), « Appareils partages »
+      // et « Actions utiles » celle de droite. A 1200, une colonne de cartes ;
+      // a 1440, deux.
       expect(colonnes, greaterThanOrEqualTo(largeur >= 1440 ? 2 : 1));
       if (colonnes >= 2) {
         // Cote a cote, separees de 16 au moins, jamais superposees.
         expect(cartes[1].left, greaterThanOrEqualTo(cartes[0].right + 16 - 1));
       }
-      // La synthese garde toute la largeur utile, en tete (FI-5, R1-03) ; la
-      // grille tient la colonne de gauche, sous elle, a cote des annexes.
+      // La synthese garde toute la largeur utile, en tete ; la grille tient la
+      // colonne de gauche, sous elle, a cote des annexes.
       final Rect synthese = tester.getRect(find.byKey(SyntheseSoldesFoyer.cle));
       final Rect membres = tester.getRect(find.byKey(FoyerPage.membresKey));
       expect(synthese.width, greaterThan(800));

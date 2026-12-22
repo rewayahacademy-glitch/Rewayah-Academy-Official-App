@@ -1,10 +1,10 @@
-// CARTES-PERSO-1 (revue) : le tuteur lit les cartes de la Classe sur la VRAIE
-// page `ClasseTuteurPage`, montee par le vrai routeur. La capacite de
-// modifier est fausse (celle que le serveur rendrait au tuteur) : les cartes
-// se lisent, ne se pressent pas, et le lien se copie.
+// Le tuteur lit les cartes de la Classe sur la VRAIE page `ClasseTuteurPage`,
+// montee par le vrai routeur. La capacite de modifier est fausse (celle que le
+// serveur rendrait au tuteur) : les cartes se lisent, ne se pressent pas, et le
+// lien se copie.
 //
-// Donnees : fixtures de `support_classe.dart` et le port de demonstration
-// des cartes (`surchargesCartesClasseDemo`). Aucun service reel.
+// Donnees : fixtures de `support_classe.dart` et le port de demonstration des
+// cartes (`surchargesCartesClasseDemo`). Aucun service reel.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

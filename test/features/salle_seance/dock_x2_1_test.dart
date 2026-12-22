@@ -1,15 +1,13 @@
-// DOCK-X2-1, remplace dans la salle par le standard des commandes d'appel
-// (directeur, 24/10/2026, SALLE-PLAN-2026-10-24.md). Ancienne regle : « le mot
-// d'etat des bascules reste entier, quitte a passer sur deux rangees ».
-// Nouvelle regle : la pilule d'appel ne porte AUCUN mot, a aucune echelle de
+// Remplace dans la salle par le standard des commandes d'appel. Ancienne regle
+// : « le mot d'etat des bascules reste entier, quitte a passer sur deux rangees
+// ». Nouvelle regle : la pilule d'appel ne porte AUCUN mot, a aucune echelle de
 // texte ; les boutons ronds gardent leur taille (56 telephone, 48 bureau) ;
-// l'etat vit dans l'infobulle et la semantique ; la pilule peut passer sur
-// deux rangees.
+// l'etat vit dans l'infobulle et la semantique ; la pilule peut passer sur deux
+// rangees.
 //
 // Ici : a 1440 et 1024 px, texte x1,5 et x2, pour les trois roles, clair et
-// sombre : aucun texte dans le dock, boutons de meme taille qu'a x1, dock
-// dans l'ecran, rien ne deborde. A 1440, l'infobulle de chaque bascule dit
-// son etat.
+// sombre : aucun texte dans le dock, boutons de meme taille qu'a x1, dock dans
+// l'ecran, rien ne deborde. A 1440, l'infobulle de chaque bascule dit son etat.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -101,7 +99,7 @@ void main() {
                 if (_agrandirBarre.evaluate().isNotEmpty) {
                   verifierAucunMotCoupe(tester, _agrandirBarre);
                 }
-                // ZOOM-LIB-1 (n2) : toute la rangee du zoom, libelle compris.
+                // Toute la rangee du zoom, libelle compris.
                 final Finder zoom = find.byKey(
                   const ValueKey<String>('zoom-local'),
                 );

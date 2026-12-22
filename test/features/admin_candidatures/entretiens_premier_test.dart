@@ -1,5 +1,5 @@
-// OF-E0 (29/11/2026) : la vue « Entretiens a faire en premier » de l'ecran des
-// candidatures de la direction, sur `entretiens_a_faire` (OF-S1).
+// OF-E0 : la vue « Entretiens a faire en premier » de l'ecran des candidatures
+// de la direction, sur `entretiens_a_faire` (OF-S1).
 //
 // Prouve : le decodage d'un exemple de reponse, les cinq etats (chargement,
 // contenu, vide par raison, erreur, hors ligne), le garde `peutPlanifier`, la

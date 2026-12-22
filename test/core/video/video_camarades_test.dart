@@ -1,12 +1,11 @@
-// CAMARADES (directeur, 12/11/2026, journal D-040) : « la vraie video, c'est
-// seulement celui qui recite ; sinon on ne voit que sa photo. »
+// CAMARADES : « la vraie video, c'est seulement celui qui recite ; sinon on ne
+// voit que sa photo. »
 //
 // La regle du moteur, sans SDK : un eleve ne s'abonne qu'a la camera de
 // l'enseignant et a celle du camarade qui recite ; le son n'est jamais
-// desabonne. VIDEO-SOBRE (03/12/2026) : l'enseignant et l'observateur
-// recoivent les eleves en couche basse, et seulement celui qui a la parole
-// quand quelqu'un l'a (`test/core/video/video_sobre_test.dart` pour tous les
-// cas de LA politique).
+// desabonne. L'enseignant et l'observateur recoivent les eleves en couche
+// basse, et seulement celui qui a la parole quand quelqu'un l'a
+// (`test/core/video/video_sobre_test.dart` pour tous les cas de LA politique).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/video/video_camarades.dart';

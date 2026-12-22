@@ -1,7 +1,7 @@
-// FLUIDITE-0 (03/12/2026) : la page Accessibilite du Compte dit si le
-// mouvement est reduit, et par quelle source (systeme, reduceMotion,
-// preference locale). Rien n'est force : la preference de la personne garde
-// sa valeur, et le reglage du systeme n'est pas contredit.
+// La page Accessibilite du Compte dit si le mouvement est reduit, et par quelle
+// source (systeme, reduceMotion, preference locale). Rien n'est force : la
+// preference de la personne garde sa valeur, et le reglage du systeme n'est pas
+// contredit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

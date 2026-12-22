@@ -1,8 +1,7 @@
 // VT-PAIEMENT : captures du suivi des demandes avec le premier mois (a payer,
 // paye en attente de Classe, a rembourser), a 390, 1280 et 1440, clair et
-// sombre en francais, et 390 sombre en arabe. Rangees dans
-// `docs/current/captures/E2E/VT-PAIEMENT/`. Sautees sans CAPTURE_DIR.
-// Donnees fictives.
+// sombre en francais, et 390 sombre en arabe. Sautees sans CAPTURE_DIR. Donnees
+// fictives.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -1,9 +1,8 @@
-// NAV-REFONTE, etape 1 (decisions du directeur du 09/11/2026) : la barre
-// flottante du telephone porte les onglets du role dans une pilule, et le
-// Compte dans un cercle a sa fin, avec la photo ou l'initiale de la personne.
-// Seul l'onglet ouvert montre son nom ; les autres n'ont que leur icone, nom
-// lu et en infobulle. En Mode Accessibilite, tous les noms restent visibles et
-// le cercle devient une tuile nommee (MA-NAV-1).
+// Etape 1 : la barre flottante du telephone porte les onglets du role dans une
+// pilule, et le Compte dans un cercle a sa fin, avec la photo ou l'initiale de
+// la personne. Seul l'onglet ouvert montre son nom ; les autres n'ont que leur
+// icone, nom lu et en infobulle. En Mode Accessibilite, tous les noms restent
+// visibles et le cercle devient une tuile nommee.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

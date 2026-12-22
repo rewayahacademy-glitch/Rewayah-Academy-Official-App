@@ -1,11 +1,11 @@
-// COMPLEMENT-ET-FORMATS (directeur, 14/11/2026) : une photo HEIC d'iPhone est
-// convertie en JPEG sur l'appareil avant l'envoi, et non refusee.
+// Une photo HEIC d'iPhone est convertie en JPEG sur l'appareil avant l'envoi,
+// et non refusee.
 //
-// Dans un navigateur qui sait decoder le HEIC (Safari sur iPhone, iPad et
-// Mac, et tout navigateur d'iPhone, qui utilise le meme moteur), la photo est
-// dessinee dans un canevas puis rendue en JPEG. Ailleurs (Chrome sur
-// ordinateur ou Android, tests), la conversion rend `null` et la phrase de
-// refus dit quoi faire.
+// Dans un navigateur qui sait decoder le HEIC (Safari sur iPhone, iPad et Mac,
+// et tout navigateur d'iPhone, qui utilise le meme moteur), la photo est
+// dessinee dans un canevas puis rendue en JPEG. Ailleurs (Chrome sur ordinateur
+// ou Android, tests), la conversion rend `null` et la phrase de refus dit quoi
+// faire.
 library;
 
 import 'dart:typed_data';

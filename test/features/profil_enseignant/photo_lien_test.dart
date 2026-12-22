@@ -1,7 +1,7 @@
-// PHOTO-LIEN-1 (revue du directeur 01/10, K-54, K-56) : « Choisir une photo »
-// n'est pas un gros bouton plein, c'est une ligne de lien (texte et fleche),
-// au centre de sa ligne, avec sa cible de 48 ; toucher la photo ouvre aussi le
-// choix ; le seul bouton plein de l'editeur est « Utiliser cette photo ».
+// « Choisir une photo » n'est pas un gros bouton plein, c'est une ligne de lien
+// (texte et fleche), au centre de sa ligne, avec sa cible de 48 ; toucher la
+// photo ouvre aussi le choix ; le seul bouton plein de l'editeur est « Utiliser
+// cette photo ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,20 +1,19 @@
-// COUPE-MOTS-3 (revues BLOC-BIB-1b-R, observations 2 et 3, et
-// CTRL-ROSTER-C7-1b-R, reserve 1) : trois mots coupes a 320 px, texte x2.
+// Trois mots coupes a 320 px, texte x2.
 //
-// 1. « Chapit / re 1 » dans la ligne « Progression de la Classe » de
-//    l'Espace Classe enseignant (Interface guidee) : le texte n'avait que la
-//    moitie de la ligne, la barre prenant l'autre. Quand son mot le plus long
-//    n'y tient pas, la barre passe dessous et le texte prend toute la ligne.
-// 2. « 8,1 / Mo » : le nombre et l'unite d'une taille de fichier sont lies
-//    par une espace insecable, au point de formatage partage
-//    (`lib/core/i18n/taille_fichier.dart`).
-// 3. « Vérifiez votre obse / rvation avant l'envoi. » : la question d'une
-//    page de parcours (`PageParcours`) passe a la ligne entre les mots
-//    (`TexteSansCoupure`).
+// 1. « Chapit / re 1 » dans la ligne « Progression de la Classe » de l'Espace
+// Classe enseignant (Interface guidee) : le texte n'avait que la moitie de la
+// ligne, la barre prenant l'autre. Quand son mot le plus long n'y tient pas, la
+// barre passe dessous et le texte prend toute la ligne.
+// 2. « 8,1 / Mo » : le nombre et l'unite d'une taille de fichier sont lies par
+// une espace insecable, au point de formatage partage
+// (`lib/core/i18n/taille_fichier.dart`).
+// 3. « Vérifiez votre obse / rvation avant l'envoi. » : la question d'une page
+// de parcours (`PageParcours`) passe a la ligne entre les mots
+// (`TexteSansCoupure`).
 //
 // Chaque cas : 320 px, texte x2, francais (LTR) et arabe (RTL), Interface
-// standard et Interface guidee. Contre-epreuve : sur l'ancien code
-// (4207c357), les tests 1, 2 et 3 echouent en nommant le mot ou la taille.
+// standard et Interface guidee. Contre-epreuve : sur l'ancien code (4207c357),
+// les tests 1, 2 et 3 echouent en nommant le mot ou la taille.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -158,8 +157,8 @@ Future<void> _jusquAuRecapitulatif(
 /// Les pourcentages (« 60 % ») des paragraphes contenant [dans] qui
 /// occupent plus d'une ligne. Echoue si aucun n'est rendu.
 List<String> _pourcentagesCoupes(WidgetTester tester, String dans) {
-  // En arabe, la ligne arabe isole le nombre (U+2069 apres) et ecrit le
-  // signe arabe « ٪ » (reunion du 10/10).
+  // En arabe, la ligne arabe isole le nombre (U+2069 apres) et ecrit le signe
+  // arabe « ٪ ».
   final RegExp motif = RegExp('\\d+\u2069?[ \u00A0\u202F]*[%٪]');
   final List<String> coupes = <String>[];
   int mesures = 0;
@@ -246,11 +245,10 @@ void main() {
           motsCoupes(
             tester,
             find.byType(Scaffold),
-            // Les cartes de la classe (CARTES-PERSO-1b) montrent a
-            // l'enseignant l'adresse d'une carte : un seul « mot » sans
-            // espace, plus large que la colonne a 320 px et texte x2, qui
-            // passe forcement a la ligne et se lit en entier (meme exception
-            // que cartes_classe_test.dart).
+            // Les cartes de la classe montrent a l'enseignant l'adresse d'une
+            // carte : un seul « mot » sans espace, plus large que la colonne a
+            // 320 px et texte x2, qui passe forcement a la ligne et se lit en
+            // entier (meme exception que cartes_classe_test.dart).
             exceptions: <String>{
               isolerSens('https://rewayah.academy/demo/recitation'),
             },
@@ -282,7 +280,7 @@ void main() {
         WidgetTester tester,
       ) async {
         await _jusquAuRecapitulatif(tester, langue, interface);
-        // En arabe, la phrase francaise est isolee (COUPE-MOTS-3b).
+        // En arabe, la phrase francaise est isolee.
         expect(
           find.textContaining(t.controleur.observation.questionRecap),
           findsOneWidget,

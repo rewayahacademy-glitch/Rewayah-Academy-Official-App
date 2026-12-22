@@ -9,8 +9,8 @@ import 'vue_budget_observation.dart';
 
 /// Pourquoi l'observation d'une seance n'est pas proposee maintenant.
 ///
-/// Chaque motif se dit en clair a la famille (texte du lot Observation, en
-/// i18n). Aucun n'est un code technique a l'ecran.
+/// Chaque motif se dit en clair a la famille. Aucun n'est un code technique a
+/// l'ecran.
 enum MotifIndisponibilite {
   /// Les visites de la seance sont toutes utilisees.
   visitesEpuisees,
@@ -40,28 +40,26 @@ enum MotifIndisponibilite {
   /// Aucun enfant du foyer n'est lie a cette seance.
   lienAbsent,
 
-  /// PAIEMENT-FAMILLE-ACCES (D6) : l'appelant a sa propre place d'eleve dans
-  /// cette seance ; il y entre avec son profil d'eleve.
+  /// L'appelant a sa propre place d'eleve dans cette seance ; il y entre avec
+  /// son profil d'eleve.
   placeEleve,
 
-  /// PAIEMENT-FAMILLE-ACCES (D6) : aucun enfant accompagne n'a un acces paye.
+  /// Aucun enfant accompagne n'a un acces paye.
   accesSuspendu,
 
-  /// **Reserve** : produit seulement quand le serveur saura le dire
-  /// (DB-OBS-05). Jamais deduit d'une presence lue cote client.
+  /// **Reserve** : produit seulement quand le serveur saura le dire. Jamais
+  /// deduit d'une presence lue cote client.
   enfantAbsent,
 
   /// La presence de l'enfant n'est pas confirmee. Indicatif : lu sur
   /// `presence_seance_v`, jamais une garantie.
   presenceEnVerification,
 
-  /// Une visite de cet observateur est deja ouverte (DB-OBS-06).
+  /// Une visite de cet observateur est deja ouverte.
   visiteDejaOuverte,
 
   /// L'observation reelle n'est pas encore ouverte : l'ouverture aux parents
-  /// est fermee en base (`app_config.observation.ouverture_parents`, version
-  /// de politique [versionPolitiqueFermee], lot O1), ou le client tourne en
-  /// demonstration.
+  /// est fermee en base, ou le client tourne en demonstration.
   garantieServeurAbsente,
 
   /// Le reseau n'a pas repondu. Seul motif qui se reessaye.

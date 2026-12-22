@@ -1,11 +1,8 @@
-// PRE-ELV-01 et PRE-ERR-01 : la preparation de l'eleve (CL-4.6).
-//
-// Document du directeur §7, spec 02 P01 et P02, regles R8 a R13 et R19.
 // Presque silencieuse : un etat calme pendant les verifications, un ecran
-// minimal quand tout va bien, et un arret seulement sur un vrai blocage.
-// Le blocage vient de `VuePreCours.depuis(role: eleve)`, seule source : il
-// n'est pas recalcule ici. Aucune entree automatique (revue UX n° 13 a) : un
-// seul appui sur « Entrer dans la classe ».
+// minimal quand tout va bien, et un arret seulement sur un vrai blocage. Le
+// blocage vient de `VuePreCours.depuis(role: eleve)`, seule source : il n'est
+// pas recalcule ici. Aucune entree automatique (revue UX n° 13 a) : un seul
+// appui sur « Entrer dans la classe ».
 
 import 'package:flutter/material.dart';
 
@@ -32,7 +29,7 @@ enum PhasePreparationEleve {
   /// Tout est pret : l'ecran minimal.
   pret,
 
-  /// Le micro n'est pas accessible (PRE-ERR-01).
+  /// Le micro n'est pas accessible.
   microBloque,
 
   /// Aucune connexion.
@@ -114,8 +111,7 @@ class _PreparationEleveEtat extends State<PreparationEleve> {
     super.dispose();
   }
 
-  /// « Autoriser le micro » : la feuille micro de CL-7. Elle prend le focus
-  /// a l'ouverture ; il revient au bouton a la fermeture.
+  /// Elle prend le focus a l'ouverture ; il revient au bouton a la fermeture.
   Future<void> _autoriser() async {
     final VoidCallback? reglages = widget.onOuvrirReglages;
     final _Choix? choix = await AppBottomSheet.ouvrir<_Choix>(
@@ -294,9 +290,9 @@ class _PreparationEleveEtat extends State<PreparationEleve> {
             onPress: widget.onReessayer,
             etire: etire,
           );
-    // Large : une rangee au bord de fin, le principal en dernier (contrat
-    // B). Mobile (CL-4.7) : un meme groupe, les deux en pleine largeur,
-    // empiles a 8 d'ecart, le principal puis le secondaire.
+    // Large : une rangee au bord de fin, le principal en dernier (contrat B).
+    // Mobile : un meme groupe, les deux en pleine largeur, empiles a 8 d'ecart,
+    // le principal puis le secondaire.
     if (!etire) {
       return Wrap(
         alignment: WrapAlignment.end,

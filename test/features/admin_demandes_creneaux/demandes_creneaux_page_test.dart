@@ -1,8 +1,7 @@
-// CY-E1 : la page « Demandes de creneaux » (deux vues des memes demandes),
-// un geste (fermer avec motif), la prise en charge par un bouton (LOT 4 :
-// ouvrir n'ecrit rien), le dossier d'un creneau, les retours dans l'avis
-// en haut, les etats vide et erreur, et les largeurs 390, 1280 et 1440.
-// Noms fictifs.
+// CY-E1 : la page « Demandes de creneaux » (deux vues des memes demandes), un
+// geste (fermer avec motif), la prise en charge par un bouton, le dossier d'un
+// creneau, les retours dans l'avis en haut, les etats vide et erreur, et les
+// largeurs 390, 1280 et 1440. Noms fictifs.
 
 import 'dart:async';
 
@@ -81,7 +80,7 @@ Future<void> _monter(
           conseils: conseils,
           entiere: entiere,
         ),
-        // WHATSAPP-LISTES : capacites, source du numero et ouvreur fictifs.
+        // Capacites, source du numero et ouvreur fictifs.
         ...plus,
       ],
       avis: true,
@@ -181,8 +180,8 @@ void main() {
     testWidgets('les demandes, l\'attente passee le seuil, qui l\'a prise', (
       WidgetTester tester,
     ) async {
-      // Toutes les demandes : la prise en charge par Khadija n'est plus
-      // « A traiter » (CONTRAT-COMPORTEMENT §3).
+      // Toutes les demandes : la prise en charge par Khadija n'est plus « A
+      // traiter ».
       await _monter(
         tester,
         FauxDemandesCreneaux(),
@@ -248,9 +247,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(port.appels.where((String a) => a == 'prendre:d1'), hasLength(1));
       expect(_dansAvis(t.cy.detail.prise), findsOneWidget);
-      // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : l'avis est en haut
-      // de l'ecran, a la meme place sur chaque page ; la page ne le fait plus
-      // descendre sous sa navigation ni sous ses controles.
+      // L'avis est en haut de l'ecran, a la meme place sur chaque page ; la
+      // page ne le fait plus descendre sous sa navigation ni sous ses
+      // controles.
       expect(
         tester.getTopLeft(find.byType(AvisFlottant)).dy,
         lessThanOrEqualTo(AppSpacing.sm + 1),
@@ -274,7 +273,6 @@ void main() {
       final Text texte = tester.widget<Text>(_dansAvis(t.cy.detail.prise));
       expect(texte.maxLines, isNull);
       expect(texte.overflow, isNot(TextOverflow.ellipsis));
-      // MISE-A-JOUR-SILENCIEUSE (15/12/2026) : en haut de l'ecran.
       expect(
         tester.getTopLeft(find.byType(AvisFlottant)).dy,
         lessThanOrEqualTo(AppSpacing.sm + 1),
@@ -446,7 +444,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(port.appels, contains('fermer:d1:${t.cy.fermer.motifs.first}'));
-      // LOT 4 : le retour est dans l'avis en haut, plus dans la page.
+      // Le retour est dans l'avis en haut, plus dans la page.
       expect(find.byKey(const ValueKey<String>('cy-retour')), findsNothing);
       expect(_dansAvis(t.cy.fermer.fait), findsOneWidget);
     });
@@ -817,9 +815,6 @@ void main() {
     }
   });
 
-  // Captures LOT 4 (CAPTURE_DIR=docs/current/captures/E2E/LOT4-PLACEMENT),
-  // vraies polices : le dossier d'un creneau, la demande a traiter et son
-  // bouton, l'avis en haut apres la prise en charge.
   group('captures LOT 4', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -950,8 +945,8 @@ void main() {
     }
   });
 
-  // WHATSAPP-LISTES (15/12/2026) : « Ecrire sur WhatsApp » dans le menu d'une
-  // demande, avant « Fermer » ; la famille lue au toucher seulement.
+  // « Ecrire sur WhatsApp » dans le menu d'une demande, avant « Fermer » ; la
+  // famille lue au toucher seulement.
   group('WHATSAPP-LISTES', () {
     testWidgets('l’entree avant « Fermer », rien lu avant le toucher, '
         'puis la conversation de la famille de l’eleve', (

@@ -1,31 +1,26 @@
-// C6-CHARGEMENT (directeur, 03/12/2026 : « et la page de mise a jour » ;
-// maquette « Praxis vous accueille », ecran « Mise a jour », confirmee le
-// 20/11/2026 ; lot PE-F8).
+// C6-CHARGEMENT.
 //
-// MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026, remplace PE-D9) : aucun
-// avis ne propose la mise a jour. Elle se lance seule au retour apres une
+// Aucun avis ne propose la mise a jour. Elle se lance seule au retour apres une
 // vraie absence (`MiseAJourSilencieuse`), quand un ecran pas encore charge
 // appartient a une version retiree (`PageDifferee`), ou quand la personne
 // choisit « Mettre a jour maintenant » dans son Compte (`LigneMiseAJour`) :
 // l'ecran de mise a jour se pose alors en fondu par-dessus tout : la scene de
 // Praxis, « Mise a jour de l'application » en bas, et Praxis qui dit « C'est
-// parti. Je m'en occupe. » Puis la page se recharge. L'ouverture HTML qui
-// suit (`web/index.html`) montre le meme ciel et le meme Praxis a la meme
-// place, avec « Mise a jour de l'application » : le rechargement ne se voit
-// pas comme une coupure.
+// parti. Je m'en occupe. » Puis la page se recharge. L'ouverture HTML qui suit
+// (`web/index.html`) montre le meme ciel et le meme Praxis a la meme place,
+// avec « Mise a jour de l'application » : le rechargement ne se voit pas comme
+// une coupure.
 //
 // Jamais pendant une seance : la mise a jour au retour l'exclut
-// ([miseAJourAuRetour]), comme le rechargement d'un ecran differe. Sans `pagehide` [attenteDepartPage] apres
-// le rechargement (12 s, plus que le pire cas du service worker), l'ecran
-// reste (revue finale du 04/12/2026 : un rechargement lent est peut-etre
-// encore en vol, rendre la main serait faux) : « Le chargement est lent… »
-// et « Recharger », qui relance le rechargement. Hors ligne (reprise du
-// pilote du 04/12/2026) : « Vous etes hors ligne », aucun bouton, ni marque
-// ni rechargement ; le rechargement part quand le reseau revient. Le
-// navigateur ne donne aucun signal fiable d'une navigation echouee : l'ecran
-// ne se retire donc jamais de lui-meme. Tant qu'il est pose, l'application dessous ne recoit ni
-// toucher ni clavier : rien ne s'ouvre (une classe rejointe serait coupee
-// par le rechargement encore en vol).
+// ([miseAJourAuRetour]), comme le rechargement d'un ecran differe. Sans
+// `pagehide` [attenteDepartPage] apres le rechargement (12 s, plus que le pire
+// cas du service worker), l'ecran reste : « Le chargement est lent… » et «
+// Recharger », qui relance le rechargement. Hors ligne : « Vous etes hors ligne
+// », aucun bouton, ni marque ni rechargement ; le rechargement part quand le
+// reseau revient. Le navigateur ne donne aucun signal fiable d'une navigation
+// echouee : l'ecran ne se retire donc jamais de lui-meme. Tant qu'il est pose,
+// l'application dessous ne recoit ni toucher ni clavier : rien ne s'ouvre (une
+// classe rejointe serait coupee par le rechargement encore en vol).
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -161,9 +156,8 @@ class _EtatEcranMiseAJour extends ConsumerState<EcranMiseAJourPraxis>
   /// rechargement : « Le chargement est lent… » et « Recharger ».
   bool _lent = false;
 
-  /// Vrai quand le rechargement attend le retour du reseau : hors ligne,
-  /// ni marque ni rechargement (reprise du pilote du 04/12/2026) ; il part
-  /// tout seul quand le reseau revient.
+  /// Vrai quand le rechargement attend le retour du reseau : hors ligne, ni
+  /// marque ni rechargement ; il part tout seul quand le reseau revient.
   bool _attendReseau = false;
   late final void Function() _oublierDepart;
 
@@ -226,7 +220,7 @@ class _EtatEcranMiseAJour extends ConsumerState<EcranMiseAJourPraxis>
       return;
     }
     // L'ouverture HTML qui suit dira « Mise a jour de l'application » des sa
-    // premiere ligne (revue finale du 04/12/2026).
+    // premiere ligne.
     widget.poserMarque();
     widget.recharger();
     // Toujours la sans `pagehide` : le chargement est lent (ou refuse, sans

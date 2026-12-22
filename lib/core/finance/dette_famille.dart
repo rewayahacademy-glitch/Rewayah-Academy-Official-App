@@ -1,6 +1,6 @@
-// La dette de la famille (PAIEMENT-FAMILLE-ACCES, D7, 23/11/2026) : les frais
-// d'une contestation bancaire perdue vont a la famille, jamais au solde d'un
-// enfant. Lue par `ma_dette_famille()` ; l'application ne calcule rien.
+// La dette de la famille : les frais d'une contestation bancaire perdue vont a
+// la famille, jamais au solde d'un enfant. Lue par `ma_dette_famille()` ;
+// l'application ne calcule rien.
 
 import 'package:flutter/foundation.dart';
 
@@ -11,7 +11,7 @@ enum MotifDetteFamille {
   /// Les frais d'une contestation bancaire perdue.
   fraisContestationPerdue('frais_contestation_perdue'),
 
-  /// La part d'un paiement remboursee ou contestee (PAIEMENT-SUITE).
+  /// La part d'un paiement remboursee ou contestee.
   paiementRembourse('paiement_rembourse'),
 
   /// Un motif que cette version ne connait pas : dit sans code technique.

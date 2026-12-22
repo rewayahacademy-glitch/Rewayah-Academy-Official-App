@@ -1,7 +1,6 @@
-// RECH-D2 : familles, eleves et identifiant RA exact, sur les ports du foyer
-// et sur le port de resolution d'un RA exact (spec RECH-03 §3, §7.2 ; SEC-R01,
-// R07 ; REC-02). Un RA se presente en entier ou pas du tout : aucune
-// enumeration, aucun cross-foyer, aucun registre local.
+// Familles, eleves et identifiant RA exact, sur les ports du foyer et sur le
+// port de resolution d'un RA exact. Un RA se presente en entier ou pas du tout
+// : aucune enumeration, aucun cross-foyer, aucun registre local.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show Provider, ProviderContainer;

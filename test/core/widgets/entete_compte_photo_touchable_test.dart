@@ -1,7 +1,6 @@
-// PHOTO-TOUCHABLE (directeur, 12/11/2026) : « pour changer la photo ça marche
-// mais difficile à deviner, ajoute au moins un petit signe qui fait savoir que
-// la photo est touchable ». Un petit badge d'appareil photo au coin de la
-// photo, seulement quand le geste existe.
+// « pour changer la photo ça marche mais difficile à deviner, ajoute au moins
+// un petit signe qui fait savoir que la photo est touchable ». Un petit badge
+// d'appareil photo au coin de la photo, seulement quand le geste existe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';

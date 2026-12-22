@@ -1,10 +1,9 @@
 import 'dart:async';
 
-// VT-F (30/11/2026), VT-STOCK-E (01/12/2026) : a l'Accueil du tuteur, la carte
-// de l'enfant sans classe mene au parcours « Choisir un creneau ». Quand le
-// parcours est commence, elle dit ou l'on en etait et « Reprendre » rouvre
-// cette etape, reponses gardees (`brouillonsVitrineProvider`). Elle disparait
-// des qu'une demande vit pour cet enfant (la barre de suivi prend le relais).
+// Quand le parcours est commence, elle dit ou l'on en etait et « Reprendre »
+// rouvre cette etape, reponses gardees (`brouillonsVitrineProvider`). Elle
+// disparait des qu'une demande vit pour cet enfant (la barre de suivi prend le
+// relais).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,8 +40,8 @@ class CarteChoisirClasse extends ConsumerWidget {
   });
 
   /// Vrai quand l'apprenant est la personne qui regarde (un adulte qui
-  /// s'inscrit lui-meme) : la carte lui parle a la deuxieme personne, sans
-  /// son prenom a la troisieme (INSCRIPTIONS-P2, R-04).
+  /// s'inscrit lui-meme) : la carte lui parle a la deuxieme personne, sans son
+  /// prenom a la troisieme.
   final bool soi;
 
   /// L'apprenant.
@@ -111,11 +110,10 @@ class CarteChoisirClasse extends ConsumerWidget {
             libelle: etape == null ? t.vitrine.titre : t.vitrine.reprendre,
             affirmee: true,
             // Entrer dans le parcours depuis l'Accueil ; a l'interieur, plus
-            // aucune navigation ne remplace la pile.
-            // NAV-FAMILLE-ENSEIGNANT : empile ; le retour rend l'Accueil.
-            // ADULTE-FICHE : l'adulte, pour lui-meme, reste dans son espace
-            // d'eleve (`/eleve/adulte/parcours`, la meme page) : l'adresse du
-            // tuteur est refusee au role `student`.
+            // aucune navigation ne remplace la pile. Empile ; le retour rend
+            // l'Accueil. L'adulte, pour lui-meme, reste dans son espace d'eleve
+            // (`/eleve/adulte/parcours`, la meme page) : l'adresse du tuteur
+            // est refusee au role `student`.
             onPress: () => unawaited(
               GoRouter.of(context).push<void>(
                 soi

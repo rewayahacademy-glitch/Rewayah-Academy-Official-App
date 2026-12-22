@@ -1,4 +1,4 @@
-// ADM-20 : la lisibilite de la file entiere. A chaque etat de la fiche (liste,
+// La lisibilite de la file entiere. A chaque etat de la fiche (liste,
 // selection, vide, aucun resultat, erreur, hors ligne, capacite indisponible,
 // acces refuse, genre inconnu, exception du super-admin, alertes a zero) et a
 // chaque configuration (320 x 568 texte x2, 390 x 844, 1440 x 900 texte x1 et

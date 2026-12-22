@@ -156,10 +156,8 @@ final Provider<DepotRapports> depotRapportsProvider = Provider<DepotRapports>(
   (Ref ref) => DepotRapportsDrift(ref.watch(baseLocaleProvider)),
 );
 
-/// Les seances dont le cahier valide attend encore le serveur (doc 04 §20.8 :
-/// « En attente d'envoi », visible dans ENS-02 tant que le serveur n'a pas
-/// confirme). Une lecture locale en echec vaut « aucune » : jamais bloquant
-/// (K-45).
+/// Les seances dont le cahier valide attend encore le serveur. Une lecture
+/// locale en echec vaut « aucune » : jamais bloquant (K-45).
 final FutureProvider<Set<String>> cahiersEnFileProvider =
     FutureProvider<Set<String>>((Ref ref) async {
       try {

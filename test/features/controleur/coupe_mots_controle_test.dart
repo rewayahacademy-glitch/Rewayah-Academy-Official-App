@@ -1,8 +1,7 @@
-// COUPE-MOTS-CTRL-1 (revue BENTO-3b-R, C7) : a 320 px et texte x2, le
-// Controle coupait « Classe a observer maintenant » en pleine lettre
-// (« Classe / a obser / ver mai / ntenan / t ») : le libelle partageait sa
-// ligne avec la pastille « En direct ». Mesure par mot sur l'ecran ENTIER
-// (carte, nom de la Classe, enseignant, notice, bouton, barre de
+// A 320 px et texte x2, le Controle coupait « Classe a observer maintenant » en
+// pleine lettre (« Classe / a obser / ver mai / ntenan / t ») : le libelle
+// partageait sa ligne avec la pastille « En direct ». Mesure par mot sur
+// l'ecran ENTIER (carte, nom de la Classe, enseignant, notice, bouton, barre de
 // navigation), dans chaque situation, en LTR et en RTL.
 
 import 'package:flutter/material.dart';
@@ -25,7 +24,6 @@ Future<void> _monter(
   EtatDemoControleur etat,
   TextDirection direction,
 ) async {
-  // Haute, comme la capture de BENTO-3 : rien n'est hors de la vue.
   tester.view.physicalSize = const Size(320, 2600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);

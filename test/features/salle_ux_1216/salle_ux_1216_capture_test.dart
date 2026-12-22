@@ -1,7 +1,5 @@
-// SALLE-UX-1216 : captures de l'avant-salle (points 3 et 4) et de la barre
-// avant le debut (point 5), vraies polices, donnees fictives. Lancees avec
-// `CAPTURE_DIR=$PWD/docs/current/captures/E2E/SALLE-UX-1216`, et
-// `PREFIXE_CAPTURE=avant-` pour l'etat d'avant le correctif.
+// Captures de l'avant-salle (points 3 et 4) et de la barre avant le debut
+// (point 5), vraies polices, donnees fictives.
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';

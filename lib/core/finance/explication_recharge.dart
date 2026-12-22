@@ -1,15 +1,14 @@
-// L'explication d'un paiement, mise en mots (PAIEMENT-FAMILLE-PRIX, directeur,
-// 23/11/2026 : « il faut dire quoi, quand et pourquoi »).
+// L'explication d'un paiement, mise en mots.
 //
 // **Aucun chiffre n'est calcule ici** (FI6) : chaque montant, chaque mois,
 // chaque taux, chaque nombre de seances arrive du serveur
-// (`recharge_beneficiaires`) et se met en mots. Ce fichier ne fait que
-// choisir la phrase qui dit un code (`premier_inscrit`, `plafond_atteint`...)
-// et assembler une liste de mois (« decembre et janvier »).
+// (`recharge_beneficiaires`) et se met en mots. Ce fichier ne fait que choisir
+// la phrase qui dit un code (`premier_inscrit`, `plafond_atteint`...) et
+// assembler une liste de mois (« decembre et janvier »).
 //
-// Un code que ce fichier ne connait pas est ignore : une ligne en trop
-// vaut mieux qu'un paiement qu'on ne peut plus ouvrir ; le test de ce fichier
-// liste tous les codes que le serveur rend aujourd'hui.
+// Un code que ce fichier ne connait pas est ignore : une ligne en trop vaut
+// mieux qu'un paiement qu'on ne peut plus ouvrir ; le test de ce fichier liste
+// tous les codes que le serveur rend aujourd'hui.
 
 import 'package:flutter/foundation.dart';
 
@@ -269,15 +268,15 @@ String? _detailLigne(LigneOption l, Montant? prixPlein) {
   };
 }
 
-/// Le rang d'un inscrit dans sa famille, en toutes lettres : « deuxième
-/// inscrit », « troisième inscrit »... (« second member », « المسجَّل
-/// الثاني »). `null` quand la source ne rend pas de rang : la ligne dit alors
-/// « Remise de famille », jamais un rang suppose.
+/// Le rang d'un inscrit dans sa famille, en toutes lettres : « deuxième inscrit
+/// », « troisième inscrit »... (« second member », « المسجَّل الثاني »). `null`
+/// quand la source ne rend pas de rang : la ligne dit alors « Remise de famille
+/// », jamais un rang suppose.
 ///
-/// H24 (relevé de H22, 18/12/2026) : « 2ᵉ inscrit » s'affichait « 2≡
-/// inscrit », la lettre en exposant n'etant pas dans les polices du depot.
-/// Les rangs se disent en mots, comme sur le site public (« Deuxième inscrit
-/// du foyer ») ; au-dela du dixieme, « inscrit numéro 11 ».
+/// « 2ᵉ inscrit » s'affichait « 2≡ inscrit », la lettre en exposant n'etant pas
+/// dans les polices du depot. Les rangs se disent en mots, comme sur le site
+/// public (« Deuxième inscrit du foyer ») ; au-dela du dixieme, « inscrit
+/// numéro 11 ».
 String? inscritDeRang(int? rang) {
   if (rang == null || rang < 1) return null;
   final r = t.adulte.recharge.explication.inscrit;
@@ -409,10 +408,8 @@ String libelleChoixUnique(BeneficiaireRecharge b, OptionPaiement o) {
   return libelleOption(o);
 }
 
-/// Le libelle du montant [m] de [b], redige **au moment de l'affichage**,
-/// dans la langue de l'ecran (le libelle calcule a la lecture des donnees
-/// pouvait rester dans la langue de l'appareil, retour du directeur du
-/// 27/11/2026 : « the month due » sur un ecran en francais).
+/// Le libelle du montant [m] de [b], redige **au moment de l'affichage**, dans
+/// la langue de l'ecran.
 String? libelleMontant(BeneficiaireRecharge b, Montant m) {
   for (final OptionPaiement o in b.options) {
     if (o.montant == m) return libelleOption(o);

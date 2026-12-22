@@ -160,10 +160,6 @@ class ControleurLectureCoran extends Notifier<EtatLectureCoran> {
   /// Pose le grossissement, par exemple celui que la position personnelle
   /// avait garde.
   void definirZoom(double valeur) => state = state.versZoom(valeur);
-
-  /// Applique une revision d'etat partage.
-  void appliquerPartage(SharedContentState? partage, {required int? page}) =>
-      state = state.fusionnerPartage(partage, pagePartagee: page);
 }
 
 /// L'etat de lecture du mushaf.

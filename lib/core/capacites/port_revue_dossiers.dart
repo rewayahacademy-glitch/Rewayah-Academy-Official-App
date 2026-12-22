@@ -1,7 +1,7 @@
-// Port de la revue des dossiers d'identite (AD-4, contrats 17.1 a 17.4 et
-// 17.6). Neutre : aucune dependance reseau. L'implementation par defaut dit
-// « indisponible » (K-09) ; le vrai adaptateur ne se branchera que dans
-// `lib/main.dart`, quand les besoins `AD-BR-nn` existeront (K-28).
+// Port de la revue des dossiers d'identite. Neutre : aucune dependance reseau.
+// L'implementation par defaut dit « indisponible » (K-09) ; le vrai adaptateur
+// ne se branchera que dans `lib/main.dart`, quand les besoins `AD-BR-nn`
+// existeront (K-28).
 //
 // Toutes les dates sont en UTC cote port ; l'affichage local revient aux
 // ecrans. Le genre n'apparait dans aucun modele : le client ne le lit jamais.
@@ -15,10 +15,10 @@ import 'capacite_indisponible.dart';
 /// Statut de revue d'un dossier.
 enum StatutRevue { aVerifier, valide, refuse }
 
-/// La piece est-elle exigee pour ce dossier. K-47 (HL-A-6) : la file ne
-/// porte que des enseignants, a qui la piece est toujours exigee ; la
-/// dispense de la famille (P-ADM-08) n'a plus d'objet, le tuteur ne deposant
-/// aucune piece et n'entrant jamais dans la file.
+/// La piece est-elle exigee pour ce dossier. K-47 : la file ne porte que des
+/// enseignants, a qui la piece est toujours exigee ; la dispense de la famille
+/// n'a plus d'objet, le tuteur ne deposant aucune piece et n'entrant jamais
+/// dans la file.
 enum ExigencePiece { requise }
 
 /// Etat de la piece vu par CE relecteur.
@@ -85,7 +85,7 @@ enum CodeErreurRevue {
   typeNonPrisEnCharge,
   motifRequis,
 
-  /// Q30 : le motif depasse la longueur admise par le serveur.
+  /// Le motif depasse la longueur admise par le serveur.
   motifTropLong,
 
   /// Meme `command_id`, autre charge.
@@ -134,8 +134,8 @@ class DossierEnFile {
   final int revision;
   final bool aPieceIdentite;
 
-  /// Etat de la piece vu par CE relecteur, quand la source le dit (HL-A-1).
-  /// Nul : inconnu, la ligne s'en tient a [aPieceIdentite].
+  /// Etat de la piece vu par CE relecteur, quand la source le dit. Nul :
+  /// inconnu, la ligne s'en tient a [aPieceIdentite].
   final EtatPieceRevue? etatPiece;
 }
 
@@ -212,15 +212,15 @@ class DossierPourRevue {
     this.formatIllisible = false,
   });
 
-  /// COMPLEMENT-ET-FORMATS (directeur, 14/11/2026) : vrai quand la piece est
-  /// deposee dans un format que la visionneuse n'affiche pas sur ordinateur
-  /// (photo HEIC, PDF), deduit de la cle par l'adaptateur. L'ecran le dit
-  /// avant l'ouverture et propose de demander une nouvelle piece.
+  /// Vrai quand la piece est deposee dans un format que la visionneuse
+  /// n'affiche pas sur ordinateur (photo HEIC, PDF), deduit de la cle par
+  /// l'adaptateur. L'ecran le dit avant l'ouverture et propose de demander une
+  /// nouvelle piece.
   final bool formatIllisible;
 
   /// Vrai : les verifications et la validation restent fermees tant que la
   /// visionneuse n'a pas affiche la piece avec succes, et se referment sur un
-  /// echec de lecture (P-ADM-06 point 5). Pose par l'adaptateur de production.
+  /// echec de lecture. Pose par l'adaptateur de production.
   final bool lectureRequise;
 
   final String dossierId;

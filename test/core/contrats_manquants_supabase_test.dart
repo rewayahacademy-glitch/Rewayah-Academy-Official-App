@@ -1,5 +1,5 @@
-// CONTRATS-MANQUANTS : decodage des reponses des RPC de la migration
-// 20261016100000 a 20261016100900, telles que les scenarios
+// Decodage des reponses des RPC de la migration 20261016100000 a
+// 20261016100900, telles que les scenarios
 // `supabase/tests/scenarios_contrats_*.sql` les fixent (aucun reseau).
 
 import 'package:flutter_test/flutter_test.dart';
@@ -253,7 +253,7 @@ void main() {
     expect(p.resume.enseignantsManquants, 2);
     expect(p.compteurs[SignalPilotage.sousMinimum], 0);
     expect(l.creneau.minute, 0, reason: 'sans minute dans la reponse : 0');
-    // HORAIRES-MINUTES-FIN : une classe a 18:30 a sa ligne, la minute est lue.
+    // Une classe a 18:30 a sa ligne, la minute est lue.
     final LignePilotage l30 = lignePilotageJson(<String, dynamic>{
       'id': 'enfant|1|18|Europe/Paris|30',
       'jour': 1,

@@ -10,9 +10,9 @@ import 'menu_filtre.dart';
 /// suivante, et, **seulement si l'ecran la fournit**, la taille de page.
 ///
 /// **Une seule rangee**, a la place des trois du `resume` de page, du compteur
-/// et du selecteur de taille que chaque liste composait (LISTES-1). Il dit ou
-/// l'on est dans la liste qu'on ne voit pas en entier : des centaines de lignes,
-/// et le volume grandit.
+/// et du selecteur de taille que chaque liste composait. Il dit ou l'on est
+/// dans la liste qu'on ne voit pas en entier : des centaines de lignes, et le
+/// volume grandit.
 ///
 /// **Il ne connait ni le serveur ni l'ordre** : l'ecran lui donne la tranche
 /// affichee ([debut], [fin], [total]) et ce que font les fleches. Les fleches
@@ -24,9 +24,6 @@ import 'menu_filtre.dart';
 /// sienne (Candidatures : 50, en dur), l'ecran ne passe pas [taillesProposees]
 /// et aucun selecteur ne se montre. Un selecteur qui ne change rien serait un
 /// faux controle.
-///
-/// Regle LISTES-1 : `docs/current/DECISION-LISTES-2026-10-23.md`
-/// (List-first, human-first).
 class PiedDeListe extends StatelessWidget {
   /// Cree le pied.
   const PiedDeListe({
@@ -42,11 +39,11 @@ class PiedDeListe extends StatelessWidget {
     this.mention,
   });
 
-  /// La taille de page que la **source** impose, dite en toutes lettres (« 50 par
-  /// page »), quand l'ecran n'en offre pas le choix. Posee a la place du
+  /// La taille de page que la **source** impose, dite en toutes lettres (« 50
+  /// par page »), quand l'ecran n'en offre pas le choix. Posee a la place du
   /// selecteur : au meme endroit, du meme cote, pour que deux listes ne
-  /// composent pas deux pieds differents (LISTES-1, relecture visuelle C-12).
-  /// Ignoree quand l'ecran fournit un vrai choix de taille.
+  /// composent pas deux pieds differents. Ignoree quand l'ecran fournit un vrai
+  /// choix de taille.
   final String? mention;
 
   /// Le rang (a partir de 1) de la premiere ligne de la page.
@@ -56,9 +53,8 @@ class PiedDeListe extends StatelessWidget {
   final int fin;
 
   /// Le nombre de lignes de la liste entiere (apres filtres), ou `null` quand
-  /// la source ne le rend pas (PERF-C, 29/11/2026 : la liste des conversations
-  /// lue par pages). Le pied dit alors la tranche seule (« 1-50 »), jamais un
-  /// total devine.
+  /// la source ne le rend pas. Le pied dit alors la tranche seule (« 1-50 »),
+  /// jamais un total devine.
   final int? total;
 
   /// Page precedente, ou `null` : on est a la premiere page (la fleche n'est

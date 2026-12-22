@@ -1,5 +1,5 @@
 // Les pages d'annonces lues par la cloche, et les fermetures faites sur cet
-// appareil (CLOCHE-C, decision du 21/11/2026, regles 4 et 5).
+// appareil.
 
 import 'dart:async';
 
@@ -88,7 +88,7 @@ class AnnoncesCloche extends Notifier<EtatAnnoncesCloche> {
 
   Future<void> _premiere(SourceAnnoncesCloche source) async {
     try {
-      // H7 : la cloche attend le premier contenu de l'ecran.
+      // La cloche attend le premier contenu de l'ecran.
       await attendrePremierContenu(ref);
       final PageAnnoncesCloche page = await source.page(fermees: fermees);
       if (!ref.mounted) return;
@@ -156,8 +156,8 @@ annoncesClocheProvider =
     );
 
 /// Les fermetures faites sur cet appareil, pas encore relues du serveur : id
-/// vers fermee. Une fermeture se voit tout de suite (DECISION-FLUIDITE) ; un
-/// echec la retire et le dit.
+/// vers fermee. Une fermeture se voit tout de suite ; un echec la retire et le
+/// dit.
 class FermeturesCloche extends Notifier<Map<String, bool>> {
   @override
   Map<String, bool> build() => const <String, bool>{};

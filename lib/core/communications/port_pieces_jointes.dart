@@ -1,4 +1,4 @@
-// Les pieces jointes des communications (spec section 12, COM-BR-04).
+// Les pieces jointes des communications.
 //
 // Le frontend ne code en dur aucune politique de taille ni de type : la
 // politique vient du serveur par `PortPolitiquePiecesJointes` (le
@@ -8,8 +8,8 @@
 //
 // Une piece jointe ne porte qu'une REFERENCE OPAQUE : jamais une URL de
 // stockage (R2), un chemin interne, un jeton signe ou un secret. L'ouverture
-// passera par un jeton ephemere demande au serveur au moment du toucher
-// (BR-1), jamais par une adresse gardee dans le modele.
+// passera par un jeton ephemere demande au serveur au moment du toucher, jamais
+// par une adresse gardee dans le modele.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,7 +95,7 @@ enum NaturePieceJointe {
   /// Un enregistrement audio importe.
   audio,
 
-  /// Un message vocal enregistre dans l'application (COM-VOC).
+  /// Un message vocal enregistre dans l'application.
   vocal,
 
   /// Une autre nature.
@@ -227,9 +227,9 @@ abstract interface class PortPolitiquePiecesJointes {
   Future<PolitiquePiecesJointes> politique();
 }
 
-/// La politique tant qu'aucun contrat serveur n'existe (COM-BR-04) : elle
-/// echoue avec [CapaciteIndisponible], jamais une politique inventee. L'ecran
-/// ne propose alors pas de joindre un fichier.
+/// La politique tant qu'aucun contrat serveur n'existe : elle echoue avec
+/// [CapaciteIndisponible], jamais une politique inventee. L'ecran ne propose
+/// alors pas de joindre un fichier.
 class PolitiquePiecesJointesIndisponible implements PortPolitiquePiecesJointes {
   /// Cree l'implementation.
   const PolitiquePiecesJointesIndisponible();

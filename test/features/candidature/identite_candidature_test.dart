@@ -1,7 +1,6 @@
-// PE-B3 (directeur, 05/11 et 19/11/2026, PLAN §2.7) : dans « Votre
-// candidature », le candidat relit son nom en lettres latines et sa ville. Les
-// cinq etats du bloc : chargement, contenu, vide, erreur (et hors connexion par
-// le meme chemin), et l'arabe de droite a gauche.
+// PE-B3 : dans « Votre candidature », le candidat relit son nom en lettres
+// latines et sa ville. Les cinq etats du bloc : chargement, contenu, vide,
+// erreur (et hors connexion par le meme chemin), et l'arabe de droite a gauche.
 
 import 'dart:async';
 

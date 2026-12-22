@@ -429,11 +429,10 @@ class _Champ extends _Destination {
   final int? recepteur;
 }
 
-/// DUREE-INSECABLE-5 : la valeur est un argument de l'appel [nom], nomme
-/// ([nomme]) ou au rang [position] parmi les arguments positionnels. On la
-/// suit dans le parametre qui la recoit : champ `this.x` d'un constructeur,
-/// ou variable dans le corps de la fonction, de la methode ou du
-/// `copyWith`.
+/// La valeur est un argument de l'appel [nom], nomme ([nomme]) ou au rang
+/// [position] parmi les arguments positionnels. On la suit dans le parametre
+/// qui la recoit : champ `this.x` d'un constructeur, ou variable dans le corps
+/// de la fonction, de la methode ou du `copyWith`.
 class _Appel extends _Destination {
   const _Appel(this.nom, this.nomme, this.position);
   final String nom;
@@ -441,8 +440,8 @@ class _Appel extends _Destination {
   final int position;
 }
 
-/// DUREE-INSECABLE-5 : la valeur est ajoutee (`add`, `insert`) a la
-/// collection [recepteur], qu'il faut suivre jusqu'a un `.join(`.
+/// La valeur est ajoutee (`add`, `insert`) a la collection [recepteur], qu'il
+/// faut suivre jusqu'a un `.join(`.
 class _AjouteeA extends _Destination {
   const _AjouteeA(this.recepteur);
   final String recepteur;
@@ -539,9 +538,9 @@ _Destination _classer(
   if (collection && s.chaineApres(s.finTerme(p)).contains('join')) {
     return const _Faute('element d\'une collection jointe');
   }
-  // Reprise 2 (DUREE-INSECABLE-5) : un litteral colle a un litteral qui le
-  // precede (`'Duree : ' '$valeur'`, la forme que `dart format` donne a une
-  // ligne longue) n'est pas la tete du libelle : Dart les concatene.
+  // Reprise 2 : un litteral colle a un litteral qui le precede
+  // (`'Duree : ' '$valeur'`, la forme que `dart format` donne a une ligne
+  // longue) n'est pas la tete du libelle : Dart les concatene.
   final int a = s.avant(p);
   if (_guillemet(s, p) && a >= 0 && _guillemet(s, a)) {
     return const _Faute('litteral colle derriere un autre litteral');
@@ -568,8 +567,8 @@ _Destination _classer(
     if (fin != null && s.chaineApres(fin + 1).contains('join')) {
       return const _Faute('element d\'une liste jointe');
     }
-    // DUREE-INSECABLE-5 : la liste est suivie (variable, champ, argument)
-    // jusqu'a un eventuel `.join(`.
+    // La liste est suivie (variable, champ, argument) jusqu'a un eventuel
+    // `.join(`.
     return _classer(s, o, joints, collection: true);
   }
   // `{`
@@ -592,8 +591,8 @@ _Destination _classer(
       );
     }
   }
-  // DUREE-INSECABLE-5 : table ou ensemble litteral (`{'duree': valeur}`) :
-  // la valeur y est rangee ; la table est suivie comme une collection.
+  // Table ou ensemble litteral (`{'duree': valeur}`) : la valeur y est rangee ;
+  // la table est suivie comme une collection.
   if (_litteral(s, o)) return _classer(s, o, joints, collection: true);
   return _instruction(s, o, p, collection: collection);
 }
@@ -801,8 +800,8 @@ _Destination _instruction(_Source s, int o, int p, {bool collection = false}) {
     // La table existe deja : on la suit dans tout le bloc.
     return _Variable(indexee[1]!, o < 0 ? 0 : o, fin, collection: true);
   }
-  // DUREE-INSECABLE-5 (reprise) : `objet.champ = valeur` range la valeur
-  // dans un champ d'objet, relu ensuite par `autre.champ` n'importe ou.
+  // `objet.champ = valeur` range la valeur dans un champ d'objet, relu ensuite
+  // par `autre.champ` n'importe ou.
   final RegExpMatch? membre = _affectationMembre.firstMatch(segment);
   if (membre != null) {
     final String recepteur = membre[1]!;
@@ -816,9 +815,8 @@ _Destination _instruction(_Source s, int o, int p, {bool collection = false}) {
   if (aff != null) {
     final String nom = aff[1]!;
     // Une variable declaree booleenne ou numerique ne porte aucun texte : ce
-    // qui la calcule (`ref.watch(x).value ?? false`, lu comme un champ
-    // `value` d'un autre composant) n'atteint aucun libelle par elle
-    // (faux positif de la reprise 2, PR 54 : SettingRow.value > horsLigne).
+    // qui la calcule (`ref.watch(x).value ?? false`, lu comme un champ `value`
+    // d'un autre composant) n'atteint aucun libelle par elle.
     if (RegExp(r'\b(bool|int|double|num)\??\s*$')
         .hasMatch(segment.substring(0, aff.start))) {
       return const _Affichee();
@@ -1238,18 +1236,18 @@ List<_Declaration> _declarations(
 /// porte quand elle est connue (constructeur `this.champ`, `this.champ =`),
 /// sinon toute classe qui declare un champ de ce nom.
 ///
-/// DUREE-INSECABLE-5 (reprise) : les lectures `objet.champ` sont relevees
-/// par le NOM DU CHAMP, quel que soit l'objet, dans tous les fichiers. Le
-/// type de l'objet n'est pas lisible dans le source quand il est infere
-/// (`final col = colonne;`, `final c = colonnes().first;`), parametre d'une
-/// lambda non typee (`.map((col) => col.texte(ligne))`) ou variable d'une
-/// boucle (`for (final col in colonnes)`) : la garde ne doit pas dependre du
-/// nom choisi. Une lecture d'un autre objet qui porte un champ du meme nom
-/// est suivie aussi ; c'est le prix d'une garde qui ne laisse rien passer.
-/// Les libelles (`t.a.champ`, alias de `t`) ne sont pas des lectures.
+/// Les lectures `objet.champ` sont relevees par le NOM DU CHAMP, quel que soit
+/// l'objet, dans tous les fichiers. Le type de l'objet n'est pas lisible dans
+/// le source quand il est infere (`final col = colonne;`,
+/// `final c = colonnes().first;`), parametre d'une lambda non typee
+/// (`.map((col) => col.texte(ligne))`) ou variable d'une boucle
+/// (`for (final col in colonnes)`) : la garde ne doit pas dependre du nom
+/// choisi. Une lecture d'un autre objet qui porte un champ du meme nom est
+/// suivie aussi ; c'est le prix d'une garde qui ne laisse rien passer. Les
+/// libelles (`t.a.champ`, alias de `t`) ne sont pas des lectures.
 ///
-/// Dans le corps d'une classe qui declare le champ, les lectures nues
-/// (`champ`, `'$champ'`) sont suivies aussi.
+/// Dans le corps d'une classe qui declare le champ, les lectures nues (`champ`,
+/// `'$champ'`) sont suivies aussi.
 void _suivreChamp(
   List<_Source> fichiers,
   String? classe,
@@ -1315,10 +1313,9 @@ void _suivreChamp(
       final List<String> maillons = lecture.nom.split('.');
       final String tete = maillons.first;
       if (tete == 'this' || tete == 'super') {
-        // Reprise 2 (DUREE-INSECABLE-5) : `this.champ` (ou `super.champ`)
-        // lu dans une classe qui porte le champ ; `this.objet.champ` est lu
-        // comme `objet.champ`, plus bas. Un parametre `this.champ` de
-        // constructeur n'est pas une lecture.
+        // Reprise 2 : `this.champ` (ou `super.champ`) lu dans une classe qui
+        // porte le champ ; `this.objet.champ` est lu comme `objet.champ`, plus
+        // bas. Un parametre `this.champ` de constructeur n'est pas une lecture.
         if (maillons.length == 2) {
           if (_parametreDeclare(s, lecture.debut)) continue;
           final String? ici = s.classeAutour(u.start);
@@ -1486,8 +1483,8 @@ List<_Decl> _declarationsDe(_Source s, String nom) {
     '\\((\\s*(?:\\w+\\s*,\\s*)*$n\\s*(?:,\\s*\\w+\\s*)*)\\)\\s*(?:=>|\\{|async)',
   ).allMatches(s.m)) {
     // `switch (nom) {`, `if (nom) {` : une condition, pas une lambda. Prise
-    // pour une declaration sans type, elle masquait la vraie (`Motif motif`)
-    // et gardait toute lecture `objet.nom.champ` (faux positif, PR 54).
+    // pour une declaration sans type, elle masquait la vraie (`Motif motif`) et
+    // gardait toute lecture `objet.nom.champ`.
     if (_motsDeControle.contains(_motFinissantEn(s, s.avant(x.start)))) {
       continue;
     }

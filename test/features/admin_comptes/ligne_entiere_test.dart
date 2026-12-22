@@ -1,8 +1,8 @@
-// PERSONNES-UNE-PAGE, etape (a) (directeur, 20/11/2026) : dans Comptes, la
-// ligne entiere s'ouvre, et le menu « ... » reste. Un eleve, une famille ou un
-// membre de la direction n'a pas de fiche : la ligne ouvre l'apercu (les
-// informations de la vue, les gestes du menu). Un enseignant qui a un dossier
-// ouvre son dossier. Toucher « ... » ouvre le menu, jamais la ligne.
+// Etape (a) : dans Comptes, la ligne entiere s'ouvre, et le menu « ... » reste.
+// Un eleve, une famille ou un membre de la direction n'a pas de fiche : la
+// ligne ouvre l'apercu (les informations de la vue, les gestes du menu). Un
+// enseignant qui a un dossier ouvre son dossier. Toucher « ... » ouvre le menu,
+// jamais la ligne.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

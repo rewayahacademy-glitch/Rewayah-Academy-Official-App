@@ -51,8 +51,7 @@ ParcoursApprenant _personnalise({
   fuseauChange: fuseauChange,
 );
 
-/// VT-STOCK-E : les trois jours un par un, l'heure (« 17 »), la recherche,
-/// jusqu'aux places.
+/// Les trois jours un par un, l'heure (« 17 »), la recherche, jusqu'aux places.
 Future<void> _versCartes(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1280, 900);
   tester.view.devicePixelRatio = 1;
@@ -257,8 +256,6 @@ void main() {
   });
 
   group('la carte vitrine ne promet rien', () {
-    // LIEU PRE-SELECTIONNE (directeur, 07/11/2026) : le fuseau connu du
-    // foyer est choisi d'avance, meme hors de la liste, et reste modifiable.
     testWidgets('le lieu reprend le fuseau du foyer, et se change', (
       WidgetTester tester,
     ) async {
@@ -284,8 +281,8 @@ void main() {
       // Choisi d'avance sous le nom de sa ville ; rien n'est « devine ».
       expect(find.text('Dakar'), findsOneWidget);
       expect(find.text(t.parcours.lieuSuggere), findsNothing);
-      // SANS-BARRE-FIXE : « Continuer » suit le contenu, dans le fil de la
-      // page (PLAN-TROIS-SALLES §2.2) ; on le fait venir dans la vue.
+      // « Continuer » suit le contenu, dans le fil de la page ; on le fait
+      // venir dans la vue.
       await tester.ensureVisible(find.text(t.commun.continuer));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.commun.continuer));
@@ -309,8 +306,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Maroc'));
       await tester.pumpAndSettle();
-      // SANS-BARRE-FIXE : « Continuer » suit le contenu, dans le fil de la
-      // page (PLAN-TROIS-SALLES §2.2) ; on le fait venir dans la vue.
+      // « Continuer » suit le contenu, dans le fil de la page ; on le fait
+      // venir dans la vue.
       await tester.ensureVisible(find.text(t.commun.continuer));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.commun.continuer));
@@ -318,8 +315,8 @@ void main() {
       expect(brouillons['e1']!.fuseau, 'Africa/Casablanca');
     });
 
-    // Robot de la pile (07/11/2026) : en revenant du niveau, le lieu du
-    // foyer etait affiche sans etre coche (etat du groupe voisin repris).
+    // Robot de la pile : en revenant du niveau, le lieu du foyer etait affiche
+    // sans etre coche (etat du groupe voisin repris).
     testWidgets('au retour du niveau, le lieu du foyer reste coche', (
       WidgetTester tester,
     ) async {
@@ -340,8 +337,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // SANS-BARRE-FIXE : « Continuer » suit le contenu, dans le fil de la
-      // page (PLAN-TROIS-SALLES §2.2) ; on le fait venir dans la vue.
+      // « Continuer » suit le contenu, dans le fil de la page ; on le fait
+      // venir dans la vue.
       await tester.ensureVisible(find.text(t.commun.continuer));
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.commun.continuer));
@@ -369,9 +366,9 @@ void main() {
       semantique.dispose();
     });
 
-    // FOYER-PARCOURS (07/11/2026), repris par VT-F : la demande envoyee efface
-    // le brouillon ; garde, il faisait reprendre le questionnaire a sa derniere
-    // page et redemander l'age.
+    // Repris par VT-F : la demande envoyee efface le brouillon ; garde, il
+    // faisait reprendre le questionnaire a sa derniere page et redemander
+    // l'age.
     testWidgets('la demande envoyee efface le brouillon du profil', (
       WidgetTester tester,
     ) async {
@@ -763,8 +760,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // SANS-BARRE-FIXE : « Continuer » suit le contenu, dans le fil de la
-      // page (PLAN-TROIS-SALLES §2.2) ; chaque cible vient d'abord dans la vue.
+      // « Continuer » suit le contenu, dans le fil de la page ; chaque cible
+      // vient d'abord dans la vue.
       Future<void> toucher(Finder cible) async {
         await tester.ensureVisible(cible);
         await tester.pumpAndSettle();
@@ -790,8 +787,8 @@ void main() {
       expect(find.text(t.parcours.objectifQuestion), findsOneWidget);
       // Rien n'est parti avant la derniere question.
       expect(faux.profilsEnregistres, isEmpty);
-      // VT-STOCK-E : la question des moments a disparu ; l'objectif est la
-      // derniere question, son « Continuer » enregistre le profil.
+      // La question des moments a disparu ; l'objectif est la derniere
+      // question, son « Continuer » enregistre le profil.
       await repondre(libelleObjectif(ObjectifApprentissage.apprendreALire));
 
       expect(faux.profilsEnregistres.length, 1);
@@ -821,9 +818,7 @@ void main() {
       await tester.tap(find.text(t.commun.continuer));
       await tester.pumpAndSettle();
 
-      // Le poular est une langue d'ENSEIGNEMENT (ADR-029), meme si ADR-015 l'a
-      // retire des locales de l'application. Son nom vient du serveur et n'est
-      // jamais traduit.
+      // Son nom vient du serveur et n'est jamais traduit.
       expect(find.text('Pulaar'), findsOneWidget);
       expect(find.textContaining(t.parcours.langueRaison), findsOneWidget);
       // Le prenom de l'eleve reste en contexte.
@@ -1179,8 +1174,8 @@ void main() {
       expect(find.text(t.foyer.ajout.identite.age), findsOneWidget);
       expect(find.text('8 à 10 ans'), findsNothing);
       expect(find.byKey(ParcoursOffresPage.ageChoixKey(6)), findsOneWidget);
-      // MINEUR-FANTOME (directeur, 07/11/2026) : de 6 a 17 ans ; a partir de
-      // 18 ans, l'eleve cree son propre compte adulte, et la phrase le dit.
+      // De 6 a 17 ans ; a partir de 18 ans, l'eleve cree son propre compte
+      // adulte, et la phrase le dit.
       expect(find.byKey(ParcoursOffresPage.ageChoixKey(17)), findsOneWidget);
       expect(find.byKey(ParcoursOffresPage.ageChoixKey(18)), findsNothing);
       expect(find.text(t.foyer.ajout.identite.ageAdulte), findsOneWidget);

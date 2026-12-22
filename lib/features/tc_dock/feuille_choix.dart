@@ -21,10 +21,9 @@ import '../../core/widgets/choice_card_group.dart';
 /// l'application est la pour l'absorber.
 ///
 /// Le choix passe par `ChoiceCardGroup`, seul point d'entree d'un choix propose
-/// a l'utilisateur (ADR-013), avec `autoriserSaisieLibre: false` : ces
-/// vocabulaires sont fermes, et une sixieme intention ecrite a la main
-/// casserait la derivation de couleur comme le vocabulaire partage avec les
-/// assignations.
+/// a l'utilisateur, avec `autoriserSaisieLibre: false` : ces vocabulaires sont
+/// fermes, et une sixieme intention ecrite a la main casserait la derivation de
+/// couleur comme le vocabulaire partage avec les assignations.
 class FeuilleChoix extends StatelessWidget {
   /// Cree le corps de la feuille.
   const FeuilleChoix({

@@ -80,8 +80,8 @@ import 'repere_page.dart';
 import 'telephone_plein_ecran.dart' show arrondiPageSalle, pleinEcranSalle;
 import 'vue_seance.dart';
 
-/// Le rectangle de la page dans sa boite : `BoxFit.contain`, centre (plan
-/// V2 §9.1). Le repere des notes (TB-7a) est ce rectangle, jamais la boite.
+/// Le rectangle de la page dans sa boite : `BoxFit.contain`, centre. Le repere
+/// des notes est ce rectangle, jamais la boite.
 Rect rectanglePage({required double ratio, required Size boite}) {
   final FittedSizes tailles = applyBoxFit(
     BoxFit.contain,
@@ -126,7 +126,7 @@ class SurfacePageFixe extends ConsumerStatefulWidget {
   /// La cle de la page du support (Support, Avec notes).
   static const Key clePage = ValueKey<String>('surface-page');
 
-  /// PAGES-FLUIDES : le cadre arrondi d'une page en plein cadre.
+  /// Le cadre arrondi d'une page en plein cadre.
   static const Key cleCadrePlein = ValueKey<String>('surface-page-cadre');
 
   /// La cle de la feuille claire (Tableau, tableau libre).
@@ -135,24 +135,22 @@ class SurfacePageFixe extends ConsumerStatefulWidget {
   /// La cle du calque des notes, monte dans les trois affichages.
   static const Key cleCalque = ValueKey<String>('surface-calque');
 
-  /// La cle de la couche d'annotation, posee dans le calque (TB-7a).
+  /// La cle de la couche d'annotation, posee dans le calque.
   static const Key cleCouche = ValueKey<String>('surface-couche');
 
-  /// La cle de la transformation commune a l'image et aux notes (TB-7a).
+  /// La cle de la transformation commune a l'image et aux notes.
   static const Key cleLecture = ValueKey<String>('surface-lecture');
 
   /// La cle de la phrase du tableau libre (enseignant).
   static const Key cleConsigne = ValueKey<String>('surface-consigne');
 
-  /// TB-7b : la cle du calque du Pointeur (monte quand il est retenu).
   static const Key clePointage = ValueKey<String>('surface-pointage');
 
-  /// S1 : la cle du pointeur de l'enseignant chez l'eleve.
+  /// La cle du pointeur de l'enseignant chez l'eleve.
   static const Key clePointeurDistant = ValueKey<String>(
     'surface-pointeur-distant',
   );
 
-  /// TB-7b : la cle de l'indication du Pointeur, tant que le doigt est pose.
   static const Key clePointeur = ValueKey<String>('surface-pointeur');
 
   /// TB-RC (M1) : la cle de l'etat du support recu (« Le support
@@ -165,10 +163,7 @@ class SurfacePageFixe extends ConsumerStatefulWidget {
   /// TB-RC (M1) : la cle du dernier contenu marque « en attente ».
   static const Key cleEnAttente = ValueKey<String>('surface-en-attente');
 
-  /// La hauteur de la phrase du §12 et de sa marge dans une surface de
-  /// largeur [largeur], a l'echelle du texte de l'appareil : en dessous, la
-  /// phrase serait rognee (revue du 09/10, 320 x2). Le style est celui de la
-  /// carte (meme theme que [ZoneSupport]).
+  /// Le style est celui de la carte (meme theme que [ZoneSupport]).
   static double hauteurConsigne(BuildContext context, double largeur) {
     final ThemeData clair = AppTheme.pour(
       InterfaceMode.standard,
@@ -219,9 +214,9 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
   /// Les pointeurs poses sur la surface, et leur appareil.
   final Map<int, PointerDeviceKind> _poses = <int, PointerDeviceKind>{};
 
-  /// Un stylet s'est montre : avec Ecrire, le doigt deplace (plan V2 §7).
-  /// TB-RC (M5) : le seul « stylet detecte » de la salle, passe a la
-  /// couche et garde pour toute la route.
+  /// Un stylet s'est montre : avec Ecrire, le doigt deplace. TB-RC (M5) : le
+  /// seul « stylet detecte » de la salle, passe a la couche et garde pour toute
+  /// la route.
   bool _styletVu = false;
 
   /// Le dernier repere rendu (bornes du deplacement).
@@ -299,8 +294,8 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
     }
   }
 
-  /// S0 : les doigts poses (pincement) et le dernier toucher leve (double
-  /// toucher), seulement quand la salle donne `PorteeMediaSalle.onZoom`.
+  /// Les doigts poses (pincement) et le dernier toucher leve (double toucher),
+  /// seulement quand la salle donne `PorteeMediaSalle.onZoom`.
   final Map<int, Offset> _doigts = <int, Offset>{};
   double _ecartPincement = 0;
   double _zoomPincement = 1;
@@ -331,7 +326,7 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
     if (!_styletVu &&
         (e.kind == PointerDeviceKind.stylus ||
             e.kind == PointerDeviceKind.invertedStylus)) {
-      // M5 : la couche l'apprend d'ici, ou qu'en soit l'outil.
+      // La couche l'apprend d'ici, ou qu'en soit l'outil.
       setState(() => _styletVu = true);
       PageStorage.maybeOf(context)
           ?.writeState(context, true, identifier: _cleStylet);
@@ -425,13 +420,13 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
         surface == VueSurface.supportSeul ||
         surface == VueSurface.supportAvecNotes;
     final bool notesVisibles = surface != VueSurface.supportSeul;
-    // Standard des commandes d'appel (24/10/2026) : dans `/salle`, une
-    // feuille vide est une feuille vide, aucune phrase au centre.
+    // Standard des commandes d'appel : dans `/salle`, une feuille vide est une
+    // feuille vide, aucune phrase au centre.
     final bool consigne =
         libre &&
         vue.voitConsigneTableauLibre &&
         !(PorteeMediaSalle.de(context)?.pleinCadre ?? false);
-    // TB-9 : le depart de la copie du rangement (salle de l'enseignant).
+    // Le depart de la copie du rangement (salle de l'enseignant).
     final GlobalKey? repereRangement = PorteeRangement.maybeOf(context)
         ?.feuille;
     return LayoutBuilder(
@@ -479,7 +474,7 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
                   annoncee: vue.annonceLaPresentation,
                 ),
               // Le calque des notes : cache en Support, jamais demonte. Il
-              // couvre la page exactement : son repere est la page (TB-7a).
+              // couvre la page exactement : son repere est la page.
               Visibility(
                 key: SurfacePageFixe.cleCalque,
                 visible: notesVisibles,
@@ -494,10 +489,8 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
                   styletDetecte: _styletVu,
                 ),
               ),
-              // TB-7b : le Pointeur, dans tous les affichages (il ne pose
-              // rien sur le calque des notes).
               if (pointe) const _Pointage(key: SurfacePageFixe.clePointage),
-              // S1 : le pointeur de l'enseignant, chez qui le recoit.
+              // Le pointeur de l'enseignant, chez qui le recoit.
               const _PointeurDistant(),
             ],
           ),
@@ -513,8 +506,8 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
           child: ClipRect(
             child: Stack(
               children: <Widget>[
-                // Image et encre dans la MEME transformation (§9.5) : un
-                // point touche revient a la page par son inverse (toScene).
+                // Image et encre dans la MEME transformation : un point touche
+                // revient a la page par son inverse (toScene).
                 Positioned.fill(
                   child: ValueListenableBuilder<Offset>(
                     valueListenable: _relatif,
@@ -530,9 +523,9 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
                           rect: rect,
                           child: KeyedSubtree(
                             key: repereRangement,
-                            // TB-RC (M1, §12) : le dernier contenu reste,
-                            // marque « en attente » tant que le nouveau
-                            // support n'est pas la (eleve, guidee).
+                            // TB-RC : le dernier contenu reste, marque « en
+                            // attente » tant que le nouveau support n'est pas
+                            // la (eleve, guidee).
                             child: vue.supportEnAttente
                                 ? Opacity(
                                     key: SurfacePageFixe.cleEnAttente,
@@ -546,9 +539,9 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
                     ),
                   ),
                 ),
-                // TB-RC (M1, plan V2 §12) : le support qui arrive ou qui ne
-                // s'affiche pas, chez le destinataire, par-dessus la page :
-                // la seance et le son continuent, rien n'est quitte.
+                // TB-RC : le support qui arrive ou qui ne s'affiche pas, chez
+                // le destinataire, par-dessus la page : la seance et le son
+                // continuent, rien n'est quitte.
                 if (vue.texteSupportRecu case final String texte)
                   Positioned.fill(
                     child: _SupportRecu(
@@ -594,9 +587,9 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
   }
 }
 
-/// TB-7b (plan V2 §4.2) : le Pointeur. Tant qu'un seul doigt (ou la
-/// souris, ou le stylet) est pose sur la page, une indication le suit ;
-/// levee, elle disparait. Rien n'est ecrit, rien n'est garde.
+/// Tant qu'un seul doigt (ou la souris, ou le stylet) est pose sur la page, une
+/// indication le suit ; levee, elle disparait. Rien n'est ecrit, rien n'est
+/// garde.
 class _Pointage extends ConsumerStatefulWidget {
   const _Pointage({super.key});
 
@@ -611,8 +604,8 @@ class _PointageState extends ConsumerState<_Pointage> {
   /// que l'enseignant voit est ce qui part a la classe.
   final ValueNotifier<Offset?> _montre = ValueNotifier<Offset?>(null);
 
-  /// GESTES-POINTEUR : la cadence d'envoi (une position par image au plus,
-  /// la derniere toujours, un battement tant que le point reste montre).
+  /// La cadence d'envoi (une position par image au plus, la derniere toujours,
+  /// un battement tant que le point reste montre).
   late final CadencePointeur _cadence = CadencePointeur(
     envoyer: (Offset? point) => _envoi?.call(point),
   );
@@ -705,8 +698,8 @@ class _PointageState extends ConsumerState<_Pointage> {
   );
 }
 
-/// S1 : le pointeur de l'enseignant, chez l'eleve : le meme point que celui
-/// de l'enseignant, place en proportion de la page. Rien sans transport.
+/// Le pointeur de l'enseignant, chez l'eleve : le meme point que celui de
+/// l'enseignant, place en proportion de la page. Rien sans transport.
 class _PointeurDistant extends ConsumerWidget {
   const _PointeurDistant();
 
@@ -721,12 +714,11 @@ class _PointeurDistant extends ConsumerWidget {
   }
 }
 
-/// TB-7a : le calque des notes, au repere de la page. `CoucheAnnotation`
-/// (tc_dock) y est montee sur un seul bloc qui couvre la page : son cadre
-/// est la page elle-meme, l'ancrage celui de la page montree
-/// ([VueSeance.ancrageSurface]). Elle peint les notes de cette page
-/// seulement, celles de la vue et celles que le depot a prises
-/// ([notesDeposeesProvider]) ; elle ne recoit un geste que si la personne peut ecrire
+/// `CoucheAnnotation` (tc_dock) y est montee sur un seul bloc qui couvre la
+/// page : son cadre est la page elle-meme, l'ancrage celui de la page montree
+/// ([VueSeance.ancrageSurface]). Elle peint les notes de cette page seulement,
+/// celles de la vue et celles que le depot a prises ([notesDeposeesProvider]) ;
+/// elle ne recoit un geste que si la personne peut ecrire
 /// ([VueSeance.peutEcrire]) ET que l'outil d'ecriture est arme : sinon le
 /// calque se lit, sans focus ni geste.
 class _CalqueNotes extends ConsumerWidget {
@@ -759,11 +751,7 @@ class _CalqueNotes extends ConsumerWidget {
     final bool arme = ref.watch(
       etatOutilsProvider.select((EtatOutils e) => e.styletArme),
     );
-    // TB-11b : la reprise du tableau suspend l'ecriture (plan V2 §19.5).
     final bool saisie = vue.ecritPossible && arme;
-    // TB-11b (plan V2 §10) : les traits que la classe n'a pas recus, tant
-    // que le tableau n'est pas revenu : ceux que dit la vue, et ceux que la
-    // personne vient de poser pendant l'interruption.
     final Set<String> locaux = ref.watch(traitsNonPartagesProvider);
     final Set<String> nonPartages =
         vue.synchroEffective == SynchroTableau.partage
@@ -797,7 +785,7 @@ class _CalqueNotes extends ConsumerWidget {
               repereDePage: true,
               gommeSurTous: vue.gereToutesLesNotes,
               zoneVisible: visible(),
-              // TB-10 : le droit retire pendant un trait le resout ici.
+              // Le droit retire pendant un trait le resout ici.
               saisie: saisie,
               traitsNonPartages: nonPartages,
               encreNonPartagee: vue.encreNonPartagee,
@@ -813,7 +801,6 @@ class _CalqueNotes extends ConsumerWidget {
   }
 }
 
-/// La marge autour de la phrase du §12.
 const double _margeConsigne = AppSpacing.lg;
 
 /// TB-RC (n.7) : l'air entre la phrase et le bord de sa carte.
@@ -826,11 +813,10 @@ TextStyle _styleConsigne(BuildContext context) =>
 /// Sans donnee de ratio : celui d'une page A4 en portrait.
 const double _ratioParDefaut = 1240 / 1754;
 
-/// La page du support. Aucune image n'est livree en demonstration
-/// (`cleImage` nulle, fournisseur des pages a BR-1) : une page neutre qui
-/// porte son titre et sa mention, jamais un faux contenu. Sa position est
-/// dite au lecteur d'ecran ; ecrite, elle doublerait la pagination des
-/// Commandes de l'enseignant (TB14).
+/// La page du support. Aucune image n'est livree en demonstration : une page
+/// neutre qui porte son titre et sa mention, jamais un faux contenu. Sa
+/// position est dite au lecteur d'ecran ; ecrite, elle doublerait la pagination
+/// des Commandes de l'enseignant (TB14).
 class _Page extends StatelessWidget {
   const _Page({required this.page, this.annoncee = false, super.key});
 
@@ -845,8 +831,8 @@ class _Page extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final String? mention = page.mention;
-    // S0 : la vraie page (le Coran de `/salle`) quand la salle la donne ; la
-    // page garde son cadre et son repere, les notes se posent dessus.
+    // La vraie page (le Coran de `/salle`) quand la salle la donne ; la page
+    // garde son cadre et son repere, les notes se posent dessus.
     final Widget Function(SupportPageFixe)? rendu = PorteeMediaSalle.de(context)
         ?.page;
     if (rendu != null) {
@@ -858,11 +844,7 @@ class _Page extends StatelessWidget {
           page: page.page,
           pages: page.total,
         ),
-        // S0.2c, K4 : dans `/salle`, la page est l'ecran : ni carte ni
-        // ombre. Amende par la demande du directeur du 12/11/2026
-        // (PAGES-FLUIDES, cadre et marges) : la page est une surface claire
-        // arrondie, bordee d'un filet fin, posee dans sa marge
-        // (`margesPageSalle`) sur le fond de la salle.
+        // S0.2c, K4 : dans `/salle`, la page est l'ecran : ni carte ni ombre.
         child: pleinEcranSalle(context)
             ? ClipRRect(
                 key: SurfacePageFixe.cleCadrePlein,
@@ -898,11 +880,8 @@ class _Page extends StatelessWidget {
       child: ExcludeSemantics(
         child: _Cadre(
           // Une page fixe est un document : son contenu suit le sens de sa
-          // langue, jamais celui de l'interface (revue TB-6 : en arabe, la
-          // page francaise de demonstration se calait a droite). Le titre
-          // dit la langue du document, avant la mention (TB-12, R-18 : la
-          // mention francaise de demonstration calait a gauche un support
-          // arabe).
+          // langue, jamais celui de l'interface. Le titre dit la langue du
+          // document, avant la mention.
           child: Directionality(
             textDirection: sensDuDocument(<String?>[page.titre, mention]),
             child: Padding(
@@ -942,10 +921,10 @@ class _Page extends StatelessWidget {
   }
 }
 
-/// Le sens d'ecriture d'un document, d'apres le premier caractere fort de
-/// ses [textes] (dans l'ordre) : arabe ou hebreu, droite a gauche ; sinon,
-/// et sans caractere fort, gauche a droite. La ressource ne porte pas
-/// encore sa langue (BR-1) : son texte la dit.
+/// Le sens d'ecriture d'un document, d'apres le premier caractere fort de ses
+/// [textes] (dans l'ordre) : arabe ou hebreu, droite a gauche ; sinon, et sans
+/// caractere fort, gauche a droite. La ressource ne porte pas encore sa langue
+/// : son texte la dit.
 @visibleForTesting
 TextDirection sensDuDocument(Iterable<String?> textes) {
   for (final String? texte in textes) {
@@ -1008,10 +987,10 @@ class _Cadre extends StatelessWidget {
   }
 }
 
-/// TB-RC (revue TB-R, M1 ; plan V2 §12) : qui peut redemander le support
-/// presente (« Reessayer » de l'echec cote eleve), pose par la salle autour
-/// de la surface. Absent : le bouton n'est pas rendu (un bouton qui ne peut
-/// pas aboutir n'est pas affiche), la phrase reste.
+/// TB-RC : qui peut redemander le support presente (« Reessayer » de l'echec
+/// cote eleve), pose par la salle autour de la surface. Absent : le bouton
+/// n'est pas rendu (un bouton qui ne peut pas aboutir n'est pas affiche), la
+/// phrase reste.
 class PorteeSupportRecu extends InheritedWidget {
   /// Pose [onReessayer] pour la surface de [child].
   const PorteeSupportRecu({
@@ -1033,9 +1012,9 @@ class PorteeSupportRecu extends InheritedWidget {
       onReessayer != ancien.onReessayer;
 }
 
-/// TB-RC (M1, §12) : l'etat du support recu, au centre de la surface, sur
-/// une carte claire (meme bord que la page) : la phrase, et pour l'echec la
-/// cause probable et « Reessayer » (K-59). Annonce discretement.
+/// TB-RC : l'etat du support recu, au centre de la surface, sur une carte
+/// claire (meme bord que la page) : la phrase, et pour l'echec la cause
+/// probable et « Reessayer » (K-59). Annonce discretement.
 class _SupportRecu extends StatelessWidget {
   const _SupportRecu({required this.texte, this.detail, this.onReessayer});
 

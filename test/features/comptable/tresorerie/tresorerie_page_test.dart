@@ -1,10 +1,4 @@
-// CPT-TRES-1 : Tresorerie et coffres (W04, M02 ecran 1). Sept coffres dans
-// l'ordre §8.1, montants masques a l'entree, Reserve strategique au titre
-// fixe (R-FIN-05), objectif en mois (R-FIN-06) ou en montant (R-FIN-07),
-// alimentation automatique de 10 USD comme de 1 000 000 USD (R-FIN-08, 09),
-// retrait de la Reserve sans capacite bloque (R-FIN-10), prevision datee,
-// historique en lecture, et les cinq etats (chargement, contenu, vide,
-// erreur, hors ligne) plus la source absente (« en preparation »).
+// Tresorerie et coffres (W04, M02 ecran 1).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,8 +57,8 @@ void main() {
       // Nature ecrite en toutes lettres, part rendue par la source.
       expect(find.text(tr.coffreProtege), findsNWidgets(5));
       expect(find.text(tr.coffreNonProtege), findsNWidgets(2));
-      // Q-9 = a (CPT-DIR-2) : la part detenue derive des montants, elle est
-      // masquee avec eux a l'entree.
+      // Q-9 = a : la part detenue derive des montants, elle est masquee avec
+      // eux a l'entree.
       expect(find.text(tr.partDetenue(part: '12,5')), findsNothing);
       expect(
         find.text(tr.partDetenue(part: PourcentageSensible.masque)),
@@ -134,7 +128,7 @@ void main() {
         findsOneWidget,
       );
       // Aucun champ de saisie sur la page : on ne modifie pas une allocation
-      // pour masquer un deficit (§10.4).
+      // pour masquer un deficit.
       expect(find.byType(TextField), findsNothing);
     });
 
@@ -262,7 +256,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      // L'action cle reste « Alimenter la Reserve strategique » (§32).
+      // L'action cle reste « Alimenter la Reserve strategique ».
       expect(find.byKey(TresoreriePage.cleAlimenter), findsOneWidget);
       expect(find.text(tr.alimenter), findsOneWidget);
     });
@@ -332,9 +326,9 @@ void main() {
       expect(find.byKey(TresoreriePage.cleAlimenter), findsNothing);
     });
 
-    // PORTS-COMPTABLE (pilote, 11/11/2026) : sans serveur de la Tresorerie,
-    // la page garde ses gestes reels (les graphiques des series, l'entree
-    // des paiements des familles) et ne dit plus « en preparation ».
+    // Sans serveur de la Tresorerie, la page garde ses gestes reels (les
+    // graphiques des series, l'entree des paiements des familles) et ne dit
+    // plus « en preparation ».
     testWidgets('source absente (production) : les graphiques des series, '
         'sans synthese ni coffres ni « en preparation »', (
       WidgetTester tester,

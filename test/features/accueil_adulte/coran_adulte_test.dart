@@ -152,9 +152,9 @@ void main() {
       expect(find.byType(AccueilAdultePage), findsOneWidget);
       expect(_actif(tester), 0);
 
-      // Lot B2 : la barre de l'adulte, Aujourd'hui, Apprendre, Suivi, Profil.
-      // ESPACE-APPRENDRE (lot 5) : « Apprendre » ouvre l'espace ; le Coran est
-      // un document de sa Bibliotheque, dont on touche la carte.
+      // La barre de l'adulte, Aujourd'hui, Apprendre, Suivi, Profil. «
+      // Apprendre » ouvre l'espace ; le Coran est un document de sa
+      // Bibliotheque, dont on touche la carte.
       await tester.tap(_onglet(t.nav.eleve.apprendre));
       await _poser(tester);
       expect(lieu(routeur), Routes.eleveApprendre);
@@ -275,8 +275,7 @@ void main() {
       expect(lieu(routeur), adresseDemoAdulte(EcranDemoAdulte.coran));
       _verifierDisponibleApresConnexion(tester);
       expect(_actif(tester), 2);
-      // Trois destinations : Mon espace est supprime
-      // (MON-ESPACE-ADULTE-SUPPR, 11/11/2026).
+      // Trois destinations : Mon espace est supprime.
       expect(
         tester.widget<NavShell>(find.byType(NavShell)).destinations,
         hasLength(3),

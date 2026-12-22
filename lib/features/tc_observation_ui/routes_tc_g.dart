@@ -2,7 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/go_route_sure.dart';
-import 'entree_observation_page.dart';
+import '../../core/router/page_differee.dart';
+import 'entree_observation_page.dart' deferred as d_entree_observation_page;
 
 /// Les chemins du domaine Observation, sous le prefixe reserve `/tc/`.
 ///
@@ -30,17 +31,27 @@ abstract final class RoutesTcG {
 /// racine du role, et l'ecran serait inatteignable.
 ///
 /// Attention : une route sans entree de navigation n'existe pas.
-/// `nav_shell.dart` est
-/// protege et plafonne a quatre destinations par assertion : l'entree du tuteur
-/// se greffe donc sur `accueil_famille_page.dart`, qui porte deja `_assister`,
-/// et celle du controle qualite sur `controle_page.dart` (CTR-01). Les deux
-/// demandes sont dans `TC_CONTRACT_REQUEST_G.md`.
+/// `nav_shell.dart` est protege et plafonne a quatre destinations par assertion
+/// : l'entree du tuteur se greffe donc sur `accueil_famille_page.dart`, qui
+/// porte deja `_assister`, et celle du controle qualite sur
+/// `controle_page.dart`.
 List<RouteBase> routesTcG() => <RouteBase>[
   GoRouteSure(
     path: RoutesTcG.observation,
-    builder: (BuildContext context, GoRouterState etat) =>
-        EntreeObservationPage(
-          seanceId: etat.pathParameters[RoutesTcG.parametreSeance] ?? '',
-        ),
+    builder: (BuildContext context, GoRouterState etat) => PageDifferee(
+      cle: 'routes_tc_g.d_entree_observation_page',
+      charger: d_entree_observation_page.loadLibrary,
+      construire: () => d_entree_observation_page.EntreeObservationPage(
+        seanceId: etat.pathParameters[RoutesTcG.parametreSeance] ?? '',
+      ),
+    ),
+  ),
+];
+
+/// La porte d'observation, chargee a la demande : elle amene toute la salle.
+final List<MorceauDiffere> morceauxDifferesTcG = <MorceauDiffere>[
+  (
+    'routes_tc_g.d_entree_observation_page',
+    d_entree_observation_page.loadLibrary,
   ),
 ];

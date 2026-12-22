@@ -1,23 +1,19 @@
-// Un texte long se resume puis se tronque (directeur, 18/12/2026 : « L'usage
-// voudrait, si le texte est long, d'ecrire une portion et proposer un lien pour
-// lire le reste »). Deux usages, un seul composant :
+// Un texte long se resume puis se tronque. Deux usages, un seul composant :
 //
-// - l'apercu (GESTION-ELEVES LOT 3B, 13/12/2026, ligne 14 de l'inventaire) :
-//   un texte deja ecrit (une note interne, la note d'un signalement) se montre
-//   sur quelques lignes ; « Tout lire » le deplie sur place, « Reduire » le
-//   replie. Le lien n'apparait que si le texte depasse vraiment (mesure au
-//   texte agrandi compris), jamais par principe ;
-// - le resume (H4-BIS, 18/12/2026) : un resume ecrit pour etre lu seul, puis
-//   « Lire la suite », qui deplie la suite sur place ;
-// - la portion (H24, 18/12/2026 ; CLAUDE.md, regle 7 : « quelques lignes,
-//   puis Lire la suite qui ouvre le texte entier ») : un texte d'un seul
-//   tenant (la bio d'un enseignant sur sa fiche) montre ses quatre premieres
-//   lignes, puis « Lire la suite » l'ouvre en entier sur place, « Reduire »
-//   le replie. Comme l'apercu, le lien n'apparait que si le texte depasse.
+// - l'apercu : un texte deja ecrit (une note interne, la note d'un signalement)
+// se montre sur quelques lignes ; « Tout lire » le deplie sur place, « Reduire
+// » le replie. Le lien n'apparait que si le texte depasse vraiment (mesure au
+// texte agrandi compris), jamais par principe ;
+// - le resume : un resume ecrit pour etre lu seul, puis « Lire la suite », qui
+// deplie la suite sur place ;
+// - la portion : un texte d'un seul tenant (la bio d'un enseignant sur sa
+// fiche) montre ses quatre premieres lignes, puis « Lire la suite » l'ouvre en
+// entier sur place, « Reduire » le replie. Comme l'apercu, le lien n'apparait
+// que si le texte depasse.
 //
 // Rien n'est lu au serveur : le texte est deja la. Ne devoile rien d'un clic
-// sur la page ailleurs (« regarder n'ecrit jamais »). Ne recompose ni bouton
-// ni lien : `LienFleche` sans fleche, l'encre de la surface qui le porte
+// sur la page ailleurs (« regarder n'ecrit jamais »). Ne recompose ni bouton ni
+// lien : `LienFleche` sans fleche, l'encre de la surface qui le porte
 // (`EncreLienSurFond`).
 //
 // Ce composant etait `lib/features/admin_eleves/texte_tout_lire.dart` : il est
@@ -79,13 +75,12 @@ class TexteToutLire extends StatefulWidget {
   }) : lignesRepliees = null,
        _portion = false;
 
-  /// Une portion (regle 7 du directeur, 18/12/2026) : [texte] replie sur
-  /// [lignesPortion] lignes, puis « Lire la suite » qui l'ouvre en entier
-  /// sur place, s'il depasse.
+  /// Une portion : [texte] replie sur [lignesPortion] lignes, puis « Lire la
+  /// suite » qui l'ouvre en entier sur place, s'il depasse.
   ///
-  /// H26 (18/12/2026) : [lignesRepliees] replie sur moins de lignes la ou la
-  /// portion est une ligne de liste (le motif d'une seance annulee dans
-  /// l'historique de l'eleve) ; `null` : [lignesPortion].
+  /// [lignesRepliees] replie sur moins de lignes la ou la portion est une ligne
+  /// de liste (le motif d'une seance annulee dans l'historique de l'eleve) ;
+  /// `null` : [lignesPortion].
   const TexteToutLire.portion(
     this.texte, {
     this.style,

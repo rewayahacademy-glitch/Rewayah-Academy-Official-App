@@ -1,11 +1,6 @@
-// Captures de recette du lot O, sous-paquet 1 (entree et explication) :
-// 390x844 et 1440x900, clair et sombre, tablette 1024x768, les etats, et la
-// planche maquette V8 M2 | rendu.
-//
 // Saute sans CAPTURE_DIR (la CI ne l'execute jamais). Planche :
-// CAPTURE_MAQUETTE_M2 (M2 decoupee de la planche mobile, 390 logiques).
-// Donnees : doubles isoles de `test/teaching_core/g/faux`, jamais un service
-// reel.
+// CAPTURE_MAQUETTE_M2 (M2 decoupee de la planche mobile, 390 logiques). Donnees
+// : doubles isoles de `test/teaching_core/g/faux`, jamais un service reel.
 
 import 'dart:async';
 import 'dart:io';

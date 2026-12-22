@@ -101,7 +101,6 @@ TonEtat tonEtatDiffusion(EtatDiffusion etat) => switch (etat) {
   _ => TonEtat.neutre,
 };
 
-// HEURES-PROFIL H2 : a l'heure du profil.
 String _quand(DateTime quand) =>
     '${dateCourte(chezMoi(quand))} ${heureChezMoi(quand)}';
 
@@ -187,16 +186,16 @@ class FeuilleComptesRendusEleve extends ConsumerWidget {
   }
 }
 
-/// ADM-PED-APR-03 : l'apercu **exact** du compte rendu que la famille recevra,
-/// et la decision de la direction pour **un seul eleve, une seule seance**.
+/// L'apercu **exact** du compte rendu que la famille recevra, et la decision de
+/// la direction pour **un seul eleve, une seule seance**.
 ///
 /// - Le rendu de l'apercu est [CarteCompteRendu], celui-la meme du detail du
-///   tuteur : memes intitules, meme ordre, memes exclusions. Aucune note
-///   interne n'existe dans le type : elle ne peut pas s'y glisser.
+/// tuteur : memes intitules, meme ordre, memes exclusions. Aucune note interne
+/// n'existe dans le type : elle ne peut pas s'y glisser.
 /// - **Une seule action a la fois**, la seule coherente avec l'etat : « Publier
-///   pour la famille » ou « Revoquer l'acces », jamais les deux.
+/// pour la famille » ou « Revoquer l'acces », jamais les deux.
 /// - Un seul envoi a la fois ; le succes n'est annonce qu'apres la reponse du
-///   serveur ; un echec garde l'etat precedent ; un conflit relit et le dit.
+/// serveur ; un echec garde l'etat precedent ; un conflit relit et le dit.
 /// - Aucun historique n'est invente : il n'apparait que si la source le donne.
 class FeuilleApercuFamilial extends ConsumerStatefulWidget {
   /// Cree la feuille.

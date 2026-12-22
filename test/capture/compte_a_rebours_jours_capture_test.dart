@@ -1,6 +1,6 @@
-// COMPTE-A-REBOURS-JOURS (12/11/2026) : la carte de seance a 110 h 14 de
-// l'heure du cours, pour l'eleve (tutoye), l'adulte et le tuteur, en FR et AR.
-// Avant : « Cours dans 110 h 14 ». Apres : des jours.
+// La carte de seance a 110 h 14 de l'heure du cours, pour l'eleve (tutoye),
+// l'adulte et le tuteur, en FR et AR. Avant : « Cours dans 110 h 14 ». Apres :
+// des jours.
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

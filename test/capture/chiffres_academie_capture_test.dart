@@ -1,5 +1,5 @@
-// CHIFFRES-ACADEMIE : captures de « Les chiffres de l'academie » (fr et ar,
-// clair et sombre, telephone et ordinateur). Saute sans CAPTURE_DIR.
+// Captures de « Les chiffres de l'academie » (fr et ar, clair et sombre,
+// telephone et ordinateur). Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

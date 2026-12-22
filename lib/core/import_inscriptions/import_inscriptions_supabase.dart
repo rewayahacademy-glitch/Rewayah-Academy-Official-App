@@ -1,8 +1,6 @@
-/// Adaptateur IMM-ACCUEIL-FRONT : l'import des inscriptions par les RPC de la
-/// direction (`capacites_import_inscriptions`, `previsualiser_import_inscriptions`,
-/// `confirmer_import_inscriptions`). Le jeton de la session decide ; aucune cle
-/// de service. Les reponses sont lues strictement : une forme inattendue est une
-/// erreur, jamais un zero silencieux.
+/// Le jeton de la session decide ; aucune cle de service. Les reponses sont
+/// lues strictement : une forme inattendue est une erreur, jamais un zero
+/// silencieux.
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';

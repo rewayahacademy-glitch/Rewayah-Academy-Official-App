@@ -1,10 +1,9 @@
-// MA-3 : l'Accueil de l'eleve en Mode Accessibilite. On ouvre la VRAIE route
-// de demonstration /demo/accessibilite, on tape « Accueil » dans la vraie
+// L'Accueil de l'eleve en Mode Accessibilite. On ouvre la VRAIE route de
+// demonstration /demo/accessibilite, on tape « Accueil » dans la vraie
 // coquille, puis l'action principale de l'Accueil (« Voir ma classe ») : on
 // arrive sur Ma classe (le vrai Espace Classe). Un seul emplacement d'entree,
 // jamais « Rejoindre » a cote d'une ligne d'etat, trois taches au plus, deux
-// colonnes seulement sur bureau et jamais a 200 % (MA-3, retablies par
-// MA-2COL-1 selon la fiche ELV-02-MA).
+// colonnes seulement sur bureau et jamais a 200 %.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -96,7 +95,6 @@ void main() {
         await tester.tap(_dans(forme, t.nav.eleve.accueil));
         await stabiliser(tester);
         expect(find.byType(AccueilAccessibilite), findsOneWidget);
-        // MA-DEC-1 : graphie choisie par le directeur (A3 = c du 27/09).
         expect(find.text('Assalamou alaykoum, Mariam.'), findsOneWidget);
         // Avant la seance : une ligne d'etat et un seul bouton, jamais
         // « Rejoindre ».
@@ -105,8 +103,8 @@ void main() {
         // Trois taches au plus, le Coran, l'aide.
         expect(find.text(t.accessibilite.accueil.lireCoran), findsOneWidget);
         expect(find.text(t.accessibilite.accueil.aide), findsOneWidget);
-        // Deux colonnes seulement sur bureau (fiche ELV-02-MA, MA-2COL-1) :
-        // le Coran a cote des taches ; sinon dessous.
+        // Deux colonnes seulement sur bureau : le Coran a cote des taches ;
+        // sinon dessous.
         if (taille.width >= 1200) {
           expect(
             find.byKey(AccueilAccessibilite.cleDeuxColonnes),
@@ -147,16 +145,14 @@ void main() {
     await tester.ensureVisible(coran);
     await tester.tap(coran);
     await stabiliser(tester);
-    // MA-CMD-1 (decision deleguee du 02/10) : le Coran reste une destination
-    // de la barre du Mode Accessibilite ; ouvert depuis l'Accueil, il y est
-    // surligne.
+    // Le Coran reste une destination de la barre du Mode Accessibilite ; ouvert
+    // depuis l'Accueil, il y est surligne.
     expect(
       tester.widget<NavShell>(find.byType(NavShell)).indexActif,
       EcranAccessibiliteDemo.indexCoran,
     );
     expect(find.byType(AccueilAccessibilite), findsNothing);
-    // MA-DEC-1 (A8 = a, MA9) : l'entree du Coran nomme l'action comme
-    // l'Accueil, « Lire le Coran ».
+    // L'entree du Coran nomme l'action comme l'Accueil, « Lire le Coran ».
     expect(
       find.descendant(
         of: find.byKey(const ValueKey<String>('coran-ma-principale')),
@@ -197,9 +193,7 @@ void main() {
           find.bySemanticsLabel(LibellesGroupe.photoManquante),
           findsNothing,
         );
-        // Mariam, mineure : « Ton heure » ; Idriss, adulte : « Chez vous »
-        // (FUSEAUX, 04/11/2026 : la sienne d'abord, puis celle de
-        // l'interlocuteur).
+        // Mariam, mineure : « Ton heure » ; Idriss, adulte : « Chez vous ».
         final bool mineur = DonneesAccessibiliteDemo.mineur(eleve);
         expect(
           find.descendant(

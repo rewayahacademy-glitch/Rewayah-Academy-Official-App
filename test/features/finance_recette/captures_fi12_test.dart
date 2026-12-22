@@ -280,7 +280,7 @@ List<Override> _tuteur(
     <Override>[
       horlogeFoyerProvider.overrideWithValue(() => _maintenant),
       _reseau(horsLigne),
-      // L'acces lu par la fiche et par Compte > Acces (FI-9a).
+      // L'acces lu par la fiche et par Compte > Acces.
       if (jeu != null)
         portAccesFoyerProvider.overrideWithValue(AccesFoyerFinanceDemo(jeu)),
     ],
@@ -330,7 +330,7 @@ List<Override> _enfant(
   serviceReseauProvider.overrideWithValue(
     FauxServiceReseau(horsLigneRendu: horsLigne),
   ),
-  // L'acces de l'enfant, borne a sa session (FI-BR-08, R4-02).
+  // L'acces de l'enfant, borne a sa session.
   portMonAccesProvider.overrideWithValue(
     MonAccesFinanceDemo(jeu, DonneesFinanceDemo.ibrahimId),
   ),
@@ -372,7 +372,7 @@ String _resultat(EtatPaiement e) =>
     Routes.resultatRechargePour(DonneesFinanceDemo.commandeDemo(e));
 
 final List<_Cas> _cas = <_Cas>[
-  // Foyer du tuteur (FI-4, FI-5b).
+  // Foyer du tuteur.
   _route('foyer_a_regulariser', Routes.tuteurFoyer, () => _tuteur(_reg)),
   _route('foyer_essai', Routes.tuteurFoyer, () => _tuteur(_essai)),
   _route(
@@ -412,7 +412,7 @@ final List<_Cas> _cas = <_Cas>[
   ),
   _route('foyer_production', Routes.tuteurFoyer, () => _tuteur(null)),
 
-  // Fiche > Finances (FI-6a).
+  // Fiche > Finances.
   _route(
     'finances_a_regulariser',
     _fiche(_ibrahim, 'finances'),
@@ -462,7 +462,7 @@ final List<_Cas> _cas = <_Cas>[
     () => _tuteur(null),
   ),
 
-  // Fiche > Mouvements (FI-6b).
+  // Fiche > Mouvements.
   _route(
     'mouvements_a_regulariser',
     _fiche(_ibrahim, 'mouvements'),
@@ -504,7 +504,7 @@ final List<_Cas> _cas = <_Cas>[
     () => _tuteur(null),
   ),
 
-  // Recharge (FI-7).
+  // Recharge.
   _route(
     'recharge_etape1',
     Routes.rechargePour(<String>[_ibrahim]),
@@ -549,7 +549,7 @@ final List<_Cas> _cas = <_Cas>[
     () => _tuteur(null),
   ),
 
-  // Resultat de la recharge (FI-8).
+  // Resultat de la recharge.
   _route(
     'resultat_termine',
     _resultat(EtatPaiement.termine),
@@ -602,7 +602,7 @@ final List<_Cas> _cas = <_Cas>[
     () => _tuteur(null),
   ),
 
-  // Acces, essai et impaye (FI-9a) : tuteur, enfant.
+  // Acces, essai et impaye : tuteur, enfant.
   _route(
     'acces_fiche_a_regulariser',
     _fiche(_ibrahim, 'acces'),
@@ -635,7 +635,7 @@ final List<_Cas> _cas = <_Cas>[
     () => _enfant(_reg, horsLigne: true),
   ),
 
-  // Mes finances de l'adulte autonome (FI-9b), dans /demo/adulte.
+  // Mes finances de l'adulte autonome, dans /demo/adulte.
   for (final (String nom, EcranDemoAdulte ecran, bool coupe)
       in <(String, EcranDemoAdulte, bool)>[
         ('adulte_paiements', EcranDemoAdulte.paiements, false),
@@ -654,7 +654,7 @@ final List<_Cas> _cas = <_Cas>[
       surcharges: () => const <Override>[],
       page: null,
     ),
-  // Adulte autonome a regulariser (variante ajoutee par FI-12 passe 2).
+  // Adulte autonome a regulariser.
   for (final (String nom, EcranDemoAdulte ecran) in <(String, EcranDemoAdulte)>[
     ('adulte_a_regulariser_paiements', EcranDemoAdulte.paiements),
     ('adulte_a_regulariser_recharge', EcranDemoAdulte.maRecharge),
@@ -691,7 +691,7 @@ final List<_Cas> _cas = <_Cas>[
     ),
   ),
 
-  // Revenus de l'enseignant (FI-10) : demonstration, puis vrai routeur.
+  // Revenus de l'enseignant : demonstration, puis vrai routeur.
   for (final (String nom, EtatDemoEnseignant etat)
       in <(String, EtatDemoEnseignant)>[
         ('revenus_contenu', EtatDemoEnseignant.nominal),
@@ -716,7 +716,7 @@ final List<_Cas> _cas = <_Cas>[
     () => _enseignant(null),
   ),
 
-  // Admin Finance : vue globale (FI-11a) et politiques (FI-11b, FI-11c).
+  // Admin Finance : vue globale et politiques.
   _route('admin_vue_globale', Routes.adminFinance, _admin),
   _route(
     'admin_vue_globale_vide',
@@ -810,8 +810,8 @@ final List<_Cas> _cas = <_Cas>[
 ];
 
 // ---------------------------------------------------------------------------
-// Passe 2 (critique FI-12) : chargement, etats manquants, ecrans absents,
-// tablette, 1440 x 900, droite-a-gauche, planches maquette | capture.
+// Passe 2 : chargement, etats manquants, ecrans absents, tablette, 1440 x 900,
+// droite-a-gauche, planches maquette | capture.
 
 /// Une lecture qui n'aboutit jamais : l'ecran reste sur son squelette.
 Future<T> _jamais<T>() => Completer<T>().future;
@@ -887,7 +887,7 @@ List<Override> _toutEnEchec() => <Override>[
 ];
 
 /// L'acces de l'eleve connecte ([sessionActive] : `p-student`), borne a sa
-/// session (FI-BR-08).
+/// session.
 class _AccesEleve implements PortMonAcces {
   const _AccesEleve({required this.ouvert});
 
@@ -954,7 +954,6 @@ final _Variante _tSombre = _v(
   const Size(768, 1024),
   mode: ThemeMode.dark,
 );
-// Le guide §10 : 1440 x 900, le premier ecran tel qu'il s'ouvre.
 final _Variante _b = _v('1440x900_light', const Size(1440, 900));
 final _Variante _bSombre = _v(
   '1440x900_dark',
@@ -1017,8 +1016,7 @@ Future<void> _saisir(WidgetTester tester, String id, String valeur) async {
   await tester.pump();
 }
 
-// Les refus de la revue (UX_REVIEW_08_FINANCE.md:315), verifies sur
-// l'ecran rendu au moment de la capture.
+// Les refus de la revue, verifies sur l'ecran rendu au moment de la capture.
 
 /// Foyer : « Recharger plusieurs profils » une seule fois, aucun
 /// « Gerer tous les enfants », aucun « Actions rapides », aucune croix.
@@ -1268,7 +1266,6 @@ final List<_Complement> _complements = <_Complement>[
     verifier: (WidgetTester tester) =>
         expect(find.byType(VueGlobaleFinanceBloc), findsNothing),
   ),
-  // §10 « incomplet » : recharge sans profil coche, le bouton dit pourquoi.
   _c(
     _route('incomplet_recharge_rien_coche', Routes.tuteurFoyerRecharge, () {
       return _tuteur(_reg);
@@ -1292,8 +1289,8 @@ final List<_Complement> _complements = <_Complement>[
     },
   ),
 
-  // Politiques : erreurs de coherence (§10 « incomplet »), comparaison
-  // avec la version active, historique, Publier.
+  // Politiques : erreurs de coherence, comparaison avec la version active,
+  // historique, Publier.
   _c(
     _route('admin_politiques_coherence', Routes.adminFinancePolitiques, _admin),
     _etat,
@@ -1525,9 +1522,7 @@ final List<_Complement> _complements = <_Complement>[
   ),
 ];
 
-/// Les planches maquette | capture (guide §11.2) : la maquette du
-/// directeur a gauche, la vraie page a droite, a la meme taille. Les
-/// maquettes sont lues dans `MAQUETTES_DIR` (`17_finance/V/` du pilotage) ;
+/// Les maquettes sont lues dans `MAQUETTES_DIR` (`17_finance/V/` du pilotage) ;
 /// sans ce dossier, les planches sont sautees.
 typedef _Planche = ({String maquette, _Cas cas, bool mobile, ThemeMode mode});
 
@@ -1819,8 +1814,7 @@ void main() {
     }
   });
 
-  // FI-DIR-1 (decisions du 05/10) : les ecrans touches, a 390, 1440 et 320
-  // a texte 200 %, clair et sombre.
+  // Les ecrans touches, a 390, 1440 et 320 a texte 200 %, clair et sombre.
   group('Capture : FI-DIR-1', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
 
@@ -1867,10 +1861,6 @@ void main() {
     }
   });
 
-  // Contre-revue de FI-DIR-1 (08/10, K-61) : pleine hauteur, pour lire
-  // jusqu'en bas l'Etat des paiements, Top classes, les Dernieres operations
-  // (Vue globale) et la marge en trois champs (Politiques), a 390 et a 320
-  // texte 200 %, clair et sombre.
   group('Capture : FI-DIR-1 contre-revue', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
 
@@ -1906,8 +1896,6 @@ void main() {
       }
     }
 
-    // Revue FI-VAGUE-CORR-R, R3-02 : la recharge en trois colonnes a 1200,
-    // 1280 et 1440 (maquette 07), deux profils choisis.
     final _Cas recharge = _cas.firstWhere(
       (_Cas c) => c.nom == 'recharge_etape2',
     );

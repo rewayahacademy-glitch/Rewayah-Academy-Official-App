@@ -1,5 +1,5 @@
-// FINANCE-ENSEIGNANT (06/11/2026) : l'adaptateur des coordonnees de versement
-// et du fichier Wise (migration 20261110700000).
+// L'adaptateur des coordonnees de versement et du fichier Wise (migration
+// 20261110700000).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
@@ -157,7 +157,7 @@ void main() {
     expect(fichierCsvWise(e), 'Name,Amount\r\nMamadou Diallo,31.74\r\n');
   });
 
-  // HYGIENE-2 (08/11/2026) : injection de formule dans le tableur.
+  // Injection de formule dans le tableur.
   test('CSV Wise : une cellule qui commence par = + - @ tab CR est '
       'neutralisee par une apostrophe, un montant reste tel quel', () {
     ExportWise export(List<String> ligne) => ExportWise(

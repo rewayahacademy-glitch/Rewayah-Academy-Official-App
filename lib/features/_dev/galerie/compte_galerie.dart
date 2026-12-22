@@ -44,7 +44,6 @@ extension on CompteGalerieFixture {
 
 /// Galerie de developpement dediee a Compte, Reglages et Profils.
 ///
-/// Les six fixtures demandees par le lot R3 sont explicites et deterministes.
 /// Le septieme cas montre le bandeau hors ligne attendu par les pages R3.
 class CompteGaleriePage extends StatefulWidget {
   /// Cree la galerie Compte.

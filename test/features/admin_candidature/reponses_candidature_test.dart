@@ -1,11 +1,11 @@
-// ADM-21 : les reponses de la candidature, mises en mots pour la direction.
+// Les reponses de la candidature, mises en mots pour la direction.
 //
 // Le serveur rend des codes ; chaque reponse se dit par les textes du
 // questionnaire, en francais et en arabe. Ce que le test prouve : chaque champ
-// et chaque option de `salle-examen-1` a son texte dans les deux langues, jamais
-// le code lui-meme ; un champ ou une option que cette version ne connait pas
-// n'est pas montre en code brut ; les operateurs se disent par leur nom quand le
-// referentiel les sert, par leur nombre sinon.
+// et chaque option de `salle-examen-1` a son texte dans les deux langues,
+// jamais le code lui-meme ; un champ ou une option que cette version ne connait
+// pas n'est pas montre en code brut ; les operateurs se disent par leur nom
+// quand le referentiel les sert, par leur nombre sinon.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidature_detail.dart';
@@ -35,7 +35,7 @@ String? _texte(String champ, Object? valeur) {
   return null;
 }
 
-/// Les valeurs fermees de `salle-examen-1` (migration CAND-L2A1, version 1).
+/// Les valeurs fermees de `salle-examen-1`.
 const Map<String, List<String>> _valeurs = <String, List<String>>{
   'niveauMemorisationDeclare': <String>[
     'aucune',

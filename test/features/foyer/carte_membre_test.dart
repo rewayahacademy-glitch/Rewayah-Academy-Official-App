@@ -1,12 +1,11 @@
-// FI-2-CORR (revue FI-2-R) : la carte d'un membre du Foyer pose sa fleche au
-// bout de la carte a toute largeur, dans les deux sens de lecture (M1) ; la
-// ligne « Couleur du profil » dit l'indisponible en production (m1) ; une
-// couleur prise par plusieurs profils les nomme tous (m2).
+// La carte d'un membre du Foyer pose sa fleche au bout de la carte a toute
+// largeur, dans les deux sens de lecture (M1) ; la ligne « Couleur du profil »
+// dit l'indisponible en production (m1) ; une couleur prise par plusieurs
+// profils les nomme tous (m2).
 //
-// FI-2-CORR-MINEURS (revue FI-2-CORR-R) : a 320 px et texte a 200 %, aucun
-// mot de la carte n'est coupe (« Abdourahmane » entier), dans les deux sens ;
-// la legende « Couleur du profil » ne dit « Sans couleur » ni pendant la
-// lecture ni sur un echec.
+// A 320 px et texte a 200 %, aucun mot de la carte n'est coupe (« Abdourahmane
+// » entier), dans les deux sens ; la legende « Couleur du profil » ne dit «
+// Sans couleur » ni pendant la lecture ni sur un echec.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

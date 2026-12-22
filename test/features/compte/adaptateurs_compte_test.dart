@@ -1,5 +1,5 @@
-// Adaptateurs et fonctions pures du Compte du tuteur (lot E) : identite du
-// titulaire, acces des profils, fuseau et dates lisibles.
+// Adaptateurs et fonctions pures du Compte du tuteur : identite du titulaire,
+// acces des profils, fuseau et dates lisibles.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';

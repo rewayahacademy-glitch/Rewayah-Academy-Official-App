@@ -1,6 +1,6 @@
-// ENTREE-PRAXIS : les outils communs de la scene d'entree, portes de la
-// maquette « Praxis vous accueille » (vivant.dart) : les teintes [T], lues
-// dans les jetons de la palette, et le ressort [R].
+// Les outils communs de la scene d'entree, portes de la maquette « Praxis vous
+// accueille » (vivant.dart) : les teintes [T], lues dans les jetons de la
+// palette, et le ressort [R].
 import 'package:flutter/widgets.dart';
 
 import '../../theme/app_color_pair.dart';

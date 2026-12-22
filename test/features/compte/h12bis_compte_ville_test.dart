@@ -447,9 +447,8 @@ void main() {
       accountStatus: AccountStatus.pendingKyc,
       lectureProfil: LectureProfil.presente,
     );
-    // H20-BIS (18/12/2026) : `/ville` s'ouvre au candidat, pour « Corriger ma
-    // ville » de son accueil (`ville_page_test.dart`) ; le Compte et le
-    // profil lui restent fermes.
+    // `/ville` s'ouvre au candidat, pour « Corriger ma ville » de son accueil
+    // (`ville_page_test.dart`) ; le Compte et le profil lui restent fermes.
     for (final String chemin in <String>[
       Routes.compte,
       Routes.enseignantProfil,

@@ -129,8 +129,8 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
     final String id = texteJson(e, 'enseignantId');
     final int enAttente = entierJson(e, 'seancesEnAttente');
     final Montant montant = montantJson(e['montant'], 'montant');
-    // POINT-DE-SEANCE (P7 du guide) : le mois attend le point de fin de
-    // seance ; le montant reste celui du releve.
+    // Le mois attend le point de fin de seance ; le montant reste celui du
+    // releve.
     final int manquants =
         RevenusEnseignantSupabase.attentePointJson(e['attentePoint'])?.nombre ??
         0;
@@ -159,8 +159,8 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
     );
   }
 
-  /// La part des remplacements (PAIE-SUITE, P5), `null` quand le serveur
-  /// n'en rend pas (aucun remplacement ni report, ou serveur d'avant).
+  /// La part des remplacements, `null` quand le serveur n'en rend pas (aucun
+  /// remplacement ni report, ou serveur d'avant).
   static PartRemplacement? remplacementJson(Object? brut) {
     if (brut == null) return null;
     final Map<String, dynamic> r = objetJson(brut, 'remplacement');
@@ -173,8 +173,7 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
     );
   }
 
-  /// La correction de paie d'une seance (PAIE-SUITE), `null` sans
-  /// correction.
+  /// La correction de paie d'une seance, `null` sans correction.
   static CorrectionPaie? correctionJson(Object? brut) {
     if (brut == null) return null;
     final Map<String, dynamic> c = objetJson(brut, 'correction');
@@ -225,13 +224,11 @@ class ObligationsPayablesSupabase implements PortObligationsPayables {
                 ),
           date: instantJson(s['debut'], 'debut'),
           correction: correctionJson(s['correction']),
-          // H13 (PR 2) : la retenue possible et les examens de ce cours.
+          // La retenue possible et les examens de ce cours.
           examen: ExamensPaieSupabase.decoderReleve(s['examen']),
         ),
       );
     }
-    // REVENUS-VERITE point 5 : les autres revenus du mois (aide Internet,
-    // primes, missions) sont des lignes du calcul ; le total les compte deja.
     for (final Object? brutAutre
         in (j['autres'] as List<Object?>?) ?? const <Object?>[]) {
       final AutreRevenu a = AutresRevenusSupabase.ligne(

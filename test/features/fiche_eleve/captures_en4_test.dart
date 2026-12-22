@@ -1,6 +1,5 @@
-// EN-4 : captures de la fiche eleve (ENS-11), de « Signaler un besoin »
-// (ENS-12) et de Mes Classes. Jamais sans `CAPTURE_DIR` (voir
-// test/capture/LISEZ-MOI.md).
+// Captures de la fiche eleve, de « Signaler un besoin » et de Mes Classes.
+// Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

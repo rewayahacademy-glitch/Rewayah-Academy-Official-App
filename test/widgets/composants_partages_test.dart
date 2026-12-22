@@ -210,8 +210,7 @@ void main() {
         tester.getSemantics(find.text('Horaire')),
         isSemantics(label: 'Horaire\n18:00, heure de Paris'),
       );
-      // Cote a cote : la cle et la valeur sur la meme rangee (la
-      // disposition est rendue par la ligne elle-meme, JONCTION-LIGNES-1).
+      // Cote a cote : la cle et la valeur sur la meme rangee.
       expect(
         tester.getTopLeft(find.text('Horaire')).dy,
         tester.getTopLeft(find.text('18:00, heure de Paris')).dy,
@@ -397,9 +396,6 @@ void main() {
       expect(debutFilet - finMeneur, AppSpacing.md);
     });
 
-    // AD-5 a retire l'assert (lignes d'identite sans icone) : la regle
-    // devient positive, la ligne nue se construit et garde son libelle au
-    // debut (Q-AD7-9).
     testWidgets('une rubrique sans icone ni meneur reste lisible', (
       WidgetTester tester,
     ) async {
@@ -421,9 +417,9 @@ void main() {
       );
     });
 
-    // HL-A-3 : le controle de fin de ligne passe sous le libelle selon une
-    // MESURE (largeur disponible contre mot le plus long du libelle + 8 +
-    // largeur naturelle du controle), plus selon un seuil d'echelle fixe.
+    // Le controle de fin de ligne passe sous le libelle selon une MESURE
+    // (largeur disponible contre mot le plus long du libelle + 8 + largeur
+    // naturelle du controle), plus selon un seuil d'echelle fixe.
     for (final (String cas, double largeur, double echelle, bool dessous)
         in <(String, double, double, bool)>[
           ('390 a 100 % : a cote', 358, 1, false),
@@ -472,8 +468,8 @@ void main() {
         }
         // Toujours au bord de fin (16 de retrait), jamais au-dela.
         expect(controle.right, closeTo(groupe.right - AppSpacing.lg, 0.5));
-        // AD-NETTOYAGE-2 (m14) : sous le libelle, le controle garde sa largeur
-        // naturelle ; il ne s'etire pas sur toute la ligne.
+        // Sous le libelle, le controle garde sa largeur naturelle ; il ne
+        // s'etire pas sur toute la ligne.
         if (dessous) {
           expect(controle.width, lessThan(groupe.width - 3 * AppSpacing.lg));
         }
@@ -497,7 +493,7 @@ void main() {
           tester,
           find.byType(GroupeReglages),
         );
-        // Le fond de ligne est un DecoratedBox (barre de selection, HL-A-1).
+        // Le fond de ligne est un DecoratedBox.
         final Iterable<Color?> fonds = tester
             .widgetList<DecoratedBox>(
               find.descendant(

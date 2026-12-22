@@ -41,10 +41,10 @@ String enseignantAvecTitre(EnseignantVM enseignant) =>
 
 /// Le contexte de la salle, quand la classe du foyer se lit.
 ///
-/// **`null` n'est pas une erreur** : sans source branchee (DB-TRV-07, adaptateur
-/// du lot C), ou pour une classe que l'eleve a quittee, la salle garde son
-/// titre generique « Observation en cours » et les noms que la salle video
-/// porte. Un en-tete ne ferme jamais une visite deja ouverte.
+/// **`null` n'est pas une erreur** : sans source branchee, ou pour une classe
+/// que l'eleve a quittee, la salle garde son titre generique « Observation en
+/// cours » et les noms que la salle video porte. Un en-tete ne ferme jamais une
+/// visite deja ouverte.
 final FutureProviderFamily<ContexteSalleObservation?, CleContexteSalle>
 contexteSalleObservationProvider =
     FutureProvider.family<ContexteSalleObservation?, CleContexteSalle>((

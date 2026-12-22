@@ -1,10 +1,10 @@
-/// La reponse uniforme d'un geste de la gestion des eleves (CONTRAT-V1
-/// section 1.2) et l'appel qui la lit.
+/// La reponse uniforme d'un geste de la gestion des eleves et l'appel qui la
+/// lit.
 ///
 /// Le serveur rend toujours la meme forme (`ok`, `code`, `message`, `params`,
 /// `donnees`, `rejoue`) et ne rend aucune phrase : `message` est une cle de
-/// traduction, `ge.codes.<code>`, que l'ecran traduit avec [phraseDuCode].
-/// Ce qui n'est pas une reponse (absence de capacite, 42501) devient
+/// traduction, `ge.codes.<code>`, que l'ecran traduit avec [phraseDuCode]. Ce
+/// qui n'est pas une reponse (absence de capacite, 42501) devient
 /// [CapaciteManquante] ; un refus metier (`ok` faux) devient [GesteRefuse].
 library;
 
@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../i18n/strings.g.dart';
+import '../i18n/textes_par_code.g.dart';
 
 /// La reponse d'un geste qui a abouti, ou la lecture d'une reponse.
 @immutable
@@ -112,7 +113,7 @@ String phraseDuCode(Traductions t, String code, Map<String, Object?> params) {
 /// Le texte d'une cle de traduction, avec ses valeurs, ou `null` s'il manque
 /// ou ne peut pas s'ecrire.
 String? phraseDeCle(Traductions t, String cle, Map<String, Object?> params) {
-  final Object? brut = t.$meta.getTranslation(cle);
+  final Object? brut = texteParCode(t, cle);
   if (brut is String) {
     return brut.isEmpty ? null : brut;
   }
@@ -181,12 +182,12 @@ Future<ReponseGeste> appelerGeste(
     rethrow;
   }
   final ReponseGeste reponse = lireReponse(brut);
-  // Ligne 53 (lot 2) : les listes et compteurs concernes se relisent ensemble
-  // (`veille_fraicheur.dart`, `apresGeste`), une fois, ici. Apres un REFUS aussi : le serveur a
-  // repondu, et ce qu'il refuse (`sous_minimum`, `classe_pleine`,
-  // `deja_decide`) dit que l'ecran montrait un etat perime (la page d'une
-  // demande disait encore « la classe peut ouvrir »). Pas apres une erreur
-  // reseau ni une capacite manquante : rien n'a ete lu.
+  // Ligne 53 : les listes et compteurs concernes se relisent ensemble
+  // (`veille_fraicheur.dart`, `apresGeste`), une fois, ici. Apres un REFUS
+  // aussi : le serveur a repondu, et ce qu'il refuse (`sous_minimum`,
+  // `classe_pleine`, `deja_decide`) dit que l'ecran montrait un etat perime (la
+  // page d'une demande disait encore « la classe peut ouvrir »). Pas apres une
+  // erreur reseau ni une capacite manquante : rien n'a ete lu.
   if (signaler) signalerGeste();
   if (!reponse.ok) {
     throw GesteRefuse(reponse.code, reponse.params);
@@ -194,15 +195,14 @@ Future<ReponseGeste> appelerGeste(
   return reponse;
 }
 
-// FLUIDITE-REACTIVITE (lot 2, ligne 53 de la carte des consequences,
-// 13/12/2026) : le signal « le serveur a repondu a un geste de la gestion
-// des eleves » (fait ou refuse).
+// Le signal « le serveur a repondu a un geste de la gestion des eleves » (fait
+// ou refuse).
 //
-// Ici, a cote d'`appelerGeste` : aucun import d'ecran. Les adaptateurs qui parlent au serveur
-// (`appelerGeste`, et les gestes qui ne passent pas par lui) l'emettent sans
-// avoir de `Ref` ; le relais monte par l'application (`relaisGestesProvider`,
-// `veille_fraicheur.dart`) le recoit et relit, en un seul endroit, toutes les
-// listes et tous les compteurs concernes.
+// Ici, a cote d'`appelerGeste` : aucun import d'ecran. Les adaptateurs qui
+// parlent au serveur (`appelerGeste`, et les gestes qui ne passent pas par lui)
+// l'emettent sans avoir de `Ref` ; le relais monte par l'application
+// (`relaisGestesProvider`, `veille_fraicheur.dart`) le recoit et relit, en un
+// seul endroit, toutes les listes et tous les compteurs concernes.
 /// Le nombre de reponses du serveur a un geste depuis le lancement.
 final ValueNotifier<int> gestesAboutis = ValueNotifier<int>(0);
 

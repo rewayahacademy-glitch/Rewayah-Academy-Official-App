@@ -37,22 +37,21 @@ class CodeVivant {
   final DateTime expireA;
 }
 
-/// La lecture du statut d'un code d'appairage (port du lot D).
+/// La lecture du statut d'un code d'appairage.
 ///
 /// Implementation de production : [StatutCodeAppairageSupabase], sur la vue
 /// `mes_codes_appairage_v` (`0004_inscription_kyc_appairage.sql`, section 8).
-/// Le droit `select` sur cette vue n'est accorde par aucune migration
-/// explicite (DB-APP-02) : quand la lecture est refusee, les deux methodes
-/// levent [CapaciteIndisponible] et l'ecran le dit, sans jamais supposer un
-/// succes.
+/// Le droit `select` sur cette vue n'est accorde par aucune migration explicite
+/// : quand la lecture est refusee, les deux methodes levent
+/// [CapaciteIndisponible] et l'ecran le dit, sans jamais supposer un succes.
 abstract interface class PortStatutCodeAppairage {
   /// Le code encore valable de [eleveId], s'il en existe un.
   Future<CodeVivant?> codeVivant(String eleveId);
 
   /// Le statut du code de [eleveId] qui expire a [expireA].
   ///
-  /// La RPC de creation ne rend pas l'identifiant du code (DB-APP-02) : le
-  /// couple (eleve, expiration) le designe.
+  /// La RPC de creation ne rend pas l'identifiant du code : le couple (eleve,
+  /// expiration) le designe.
   Future<StatutCode> statut({
     required String eleveId,
     required DateTime expireA,

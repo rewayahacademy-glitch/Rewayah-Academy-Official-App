@@ -1,5 +1,5 @@
-// Lot PARTAGE-GENERIQUE (directeur, 11/11/2026 ; CAHIER-SALLE §7) : la page
-// de reprise d'un support qui n'est pas le Coran, par Classe ET par support.
+// La page de reprise d'un support qui n'est pas le Coran, par Classe ET par
+// support.
 //
 // Le Coran garde sa position (`position_reprise.dart`, table
 // `classe_position_reprise`, une ligne par Classe) : rien n'y change, et la
@@ -8,10 +8,10 @@
 // par Classe et par support.
 //
 // Le serveur ne sait la retenir qu'apres l'installation de la migration
-// `20261123700000_partage_generique_position_support.sql` (brouillon non
-// applique le 11/11/2026). Sans elle, l'application marche : la page est
-// retenue le temps de la seance sur cet appareil, et une phrase dit a
-// l'enseignant qu'elle ne l'est pas encore d'une seance a l'autre.
+// `20261123700000_partage_generique_position_support.sql`. Sans elle,
+// l'application marche : la page est retenue le temps de la seance sur cet
+// appareil, et une phrase dit a l'enseignant qu'elle ne l'est pas encore d'une
+// seance a l'autre.
 
 import 'dart:async';
 

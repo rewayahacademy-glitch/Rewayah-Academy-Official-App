@@ -1,5 +1,5 @@
-// La scene d'attente de la salle (directeur, 11/11/2026) : le symbole de la
-// marque au centre d'ondes lentes, sur la surface de l'ecran.
+// La scene d'attente de la salle : le symbole de la marque au centre d'ondes
+// lentes, sur la surface de l'ecran.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

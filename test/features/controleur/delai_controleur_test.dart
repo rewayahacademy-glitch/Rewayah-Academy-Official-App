@@ -1,7 +1,7 @@
-// CTRL-DELAI-1 : un serveur muet ne bloque plus le controleur.
-// Le port ne repond jamais ; l'horloge factice du testeur avance au-dela de
-// `AppDelais.requeteMax` : l'envoi devient « non confirme », Reessayer est
-// propose et « Plus tard » (ou « Retour ») redevient disponible (K-59).
+// Un serveur muet ne bloque plus le controleur. Le port ne repond jamais ;
+// l'horloge factice du testeur avance au-dela de `AppDelais.requeteMax` :
+// l'envoi devient « non confirme », Reessayer est propose et « Plus tard » (ou
+// « Retour ») redevient disponible (K-59).
 
 import 'dart:async';
 

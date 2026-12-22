@@ -1,8 +1,4 @@
-// Captures de recette SORTIE-SALLE (directeur, 11/11/2026) : la commande
-// « Reduire la salle » (barre de l'ordinateur, pilule de l'eleve), la
-// question de sortie de celui qui conduit et celle de l'eleve, a 390 et
-// 1440, clair et sombre, plus l'arabe. Saute sans CAPTURE_DIR.
-// Nommage : sortiesalle_<sujet>_<largeur>_<mode>.
+// Saute sans CAPTURE_DIR. Nommage : sortiesalle_<sujet>_<largeur>_<mode>.
 
 import 'dart:async';
 

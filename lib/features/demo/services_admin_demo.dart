@@ -1,6 +1,6 @@
-// Demonstration admin (AD-4) : neutralisation des services admin encore
-// adosses a Supabase. Sous `?demo=admin`, aucun ecran de l'AdminShell ne doit
-// parler au serveur (spec 26 quater) : chaque service repond « indisponible »
+// Demonstration admin : neutralisation des services admin encore adosses a
+// Supabase. Sous `?demo=admin`, aucun ecran de l'AdminShell ne doit parler au
+// serveur (spec 26 quater) : chaque service repond « indisponible »
 // (`CapaciteIndisponible`), que l'ecran affiche en clair (contrat K5), sans
 // liste vide trompeuse ni faux succes. Jamais en production (garde de
 // `mode_demonstration.dart`).

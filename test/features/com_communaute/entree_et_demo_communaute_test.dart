@@ -1,7 +1,6 @@
-// COM-COMU-1 : l'entree reelle de la Communaute (Q2, raccourci sur
-// Aujourd'hui, jamais un cinquieme bloc, K-42) et la demonstration de la
-// voie, dans la vraie coquille Enseignant (jamais « Foyer »), hors
-// production.
+// L'entree reelle de la Communaute (Q2, raccourci sur Aujourd'hui, jamais un
+// cinquieme bloc, K-42) et la demonstration de la voie, dans la vraie coquille
+// Enseignant (jamais « Foyer »), hors production.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -157,8 +156,8 @@ void main() {
           case SituationDemoCommunaute.avertissementPromotion ||
               SituationDemoCommunaute.lienAffilie ||
               SituationDemoCommunaute.vente:
-            // COM-COMU-2 : la nouvelle publication s'ouvre sur le brouillon
-            // marque, restaure ; aucun verdict avant « Publier ».
+            // La nouvelle publication s'ouvre sur le brouillon marque, restaure
+            // ; aucun verdict avant « Publier ».
             expect(find.byType(ComposerPublication), findsOneWidget);
             expect(find.text(s.brouillon!.titre), findsOneWidget);
             expect(find.byKey(GardePromotion.cleAide), findsOneWidget);

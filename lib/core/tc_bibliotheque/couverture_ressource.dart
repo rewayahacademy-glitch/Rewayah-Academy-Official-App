@@ -72,9 +72,8 @@ class CouvertureRessource {
     );
   }
 
-  /// La couverture du Coran de la salle (plan de composition du 26/10/2026),
-  /// sans ressource de catalogue : la teinte reservee au Coran, le
-  /// monogramme de son [titre].
+  /// La couverture du Coran de la salle, sans ressource de catalogue : la
+  /// teinte reservee au Coran, le monogramme de son [titre].
   factory CouvertureRessource.coran(String titre) => CouvertureRessource(
     indexTeinte: 0,
     motif:
@@ -116,12 +115,9 @@ class CouvertureRessource {
   /// execution a l'autre ni d'une plateforme a l'autre, et une couverture qui
   /// changerait de couleur au redemarrage ne serait plus un repere.
   ///
-  /// **Pas FNV-1a non plus, et la raison est le web.** FNV multiplie par
-  /// 16 777 619 : avec une valeur courante de 32 bits, le produit atteint
-  /// 2^56, au-dela des 2^53 entiers exacts d'un nombre JavaScript. Le meme
-  /// support aurait donc une couverture sur le web et une autre sur mobile.
-  /// Le multiplicateur retenu, 33, borne le produit a environ 1,4 x 10^11 :
-  /// exact partout.
+  /// Le meme support aurait donc une couverture sur le web et une autre sur
+  /// mobile. Le multiplicateur retenu, 33, borne le produit a environ 1,4 x
+  /// 10^11 : exact partout.
   static int empreinte(String graine) {
     int h = graineEmpreinte;
     for (final int unite in graine.codeUnits) {

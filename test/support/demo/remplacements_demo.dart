@@ -1,16 +1,15 @@
-// REMPL-1 : l'adaptateur de demonstration du tableau commun des
-// remplacements. Rien ne quitte l'appareil (K-28).
+// L'adaptateur de demonstration du tableau commun des remplacements. Rien ne
+// quitte l'appareil (K-28).
 //
-// Il simule ce que le serveur fera (ligne Backend REMPL-1) :
-// - le filtre par genre : une Classe d'hommes n'est rendue qu'a un
-//   enseignant, une Classe de femmes qu'a une enseignante, une Classe
-//   indeterminee a tous (decision du 02/10). Le genre de l'enseignant est un
-//   PARAMETRE de la demonstration, jamais une lecture de `profiles.gender` ;
-// - l'acceptation atomique : le tableau est partage entre plusieurs
-//   enseignants simules ; la premiere acceptation gagne, toute autre rend
-//   `dejaPrise` ;
+// Il simule ce que le serveur fera :
+// - le filtre par genre : une Classe d'hommes n'est rendue qu'a un enseignant,
+// une Classe de femmes qu'a une enseignante, une Classe indeterminee a tous. Le
+// genre de l'enseignant est un PARAMETRE de la demonstration, jamais une
+// lecture de `profiles.gender` ;
+// - l'acceptation atomique : le tableau est partage entre plusieurs enseignants
+// simules ; la premiere acceptation gagne, toute autre rend `dejaPrise` ;
 // - l'etat « prise » vu par les autres : chaque changement est diffuse a tous
-//   les enseignants qui suivent le tableau.
+// les enseignants qui suivent le tableau.
 import 'dart:async';
 
 import 'package:rewayah_academy/core/enseignant/absence_remplacement.dart';

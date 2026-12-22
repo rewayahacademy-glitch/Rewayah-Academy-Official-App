@@ -14,32 +14,29 @@ import '../theme/app_radius.dart';
 import '../widgets/pressable.dart';
 import 'effacement_barre_basse.dart';
 
-/// MA-CMD-1 (02/10/2026, commentaires du directeur sur la planche MA) : en
-/// Mode Accessibilite, les commandes de la salle et du lecteur du Coran sont
+/// En Mode Accessibilite, les commandes de la salle et du lecteur du Coran sont
 /// des icones seules, compactes, posees en bas **par-dessus** le contenu
 /// (support partage, video, Mushaf), qui garde tout l'ecran.
 ///
-/// Elles se masquent au bout de [delai] et reviennent d'une touche n'importe
-/// ou sur l'ecran (le toucher n'est pas consomme : il atteint aussi le
-/// contenu) ou des que l'une d'elles recoit le focus. Elles restent
-/// **toujours visibles** quand le lecteur d'ecran
-/// (`MediaQuery.accessibleNavigation`) ou l'acces clavier
-/// (`FocusHighlightMode.traditional`) est actif : aucun geste cache pour
-/// Quitter.
+/// Elles se masquent au bout de [delai] et reviennent d'une touche n'importe ou
+/// sur l'ecran (le toucher n'est pas consomme : il atteint aussi le contenu) ou
+/// des que l'une d'elles recoit le focus. Elles restent **toujours visibles**
+/// quand le lecteur d'ecran (`MediaQuery.accessibleNavigation`) ou l'acces
+/// clavier (`FocusHighlightMode.traditional`) est actif : aucun geste cache
+/// pour Quitter.
 ///
-/// Avec [effacerBarreBasse] (lecteur du Coran, finition de MA-CMD-1), la
-/// barre du bas de `NavShell` s'efface et revient avec elles.
+/// Avec [effacerBarreBasse], la barre du bas de `NavShell` s'efface et revient
+/// avec elles.
 ///
-/// TB-2 (VIS-01, plan V2 §4.1 et §18), ajouts sans copie : la souris qui
-/// bouge les revele (sans clic) et le survol des commandes les retient ;
-/// [maintenir] les retient (panneau ouvert, erreur critique) ; tant qu'un
-/// contact est pose, rien ne se masque ; [libelleEntree] ouvre l'entree
-/// clavier nommee (« Commandes de l'appel ») ; [margeLecture] reserve sous
-/// le contenu la hauteur mesuree des commandes, sans relayout quand elles se
-/// masquent. Le clavier ne compte qu'apres une touche pressee dans la zone, et
-/// plus quand la derniere interaction y est la souris (mode de focus par
-/// defaut d'un bureau) : la barre se masque alors comme au toucher, mais
-/// jamais tant qu'une commande a le focus.
+/// Ajouts sans copie : la souris qui bouge les revele (sans clic) et le survol
+/// des commandes les retient ; [maintenir] les retient (panneau ouvert, erreur
+/// critique) ; tant qu'un contact est pose, rien ne se masque ; [libelleEntree]
+/// ouvre l'entree clavier nommee (« Commandes de l'appel ») ; [margeLecture]
+/// reserve sous le contenu la hauteur mesuree des commandes, sans relayout
+/// quand elles se masquent. Le clavier ne compte qu'apres une touche pressee
+/// dans la zone, et plus quand la derniere interaction y est la souris (mode de
+/// focus par defaut d'un bureau) : la barre se masque alors comme au toucher,
+/// mais jamais tant qu'une commande a le focus.
 class CommandesMasquables extends StatefulWidget {
   const CommandesMasquables({
     required this.contenu,
@@ -54,24 +51,21 @@ class CommandesMasquables extends StatefulWidget {
     super.key,
   });
 
-  /// Vrai : les commandes restent visibles (panneau ouvert, erreur critique
-  /// de connexion ; plan V2 §18.1).
+  /// Vrai : les commandes restent visibles.
   final bool maintenir;
 
-  /// Vrai : le contenu s'arrete au-dessus des commandes (marge de lecture
-  /// egale a leur hauteur mesuree, plan V2 §18.2) ; elles ne couvrent rien,
-  /// et leur masquage ne change ni la taille ni le repere du contenu. Si
-  /// cette marge depasse [partMaxMarge] de la hauteur, les commandes se
-  /// posent par-dessus (texte agrandi sur petit ecran).
+  /// Vrai : le contenu s'arrete au-dessus des commandes ; elles ne couvrent
+  /// rien, et leur masquage ne change ni la taille ni le repere du contenu. Si
+  /// cette marge depasse [partMaxMarge] de la hauteur, les commandes se posent
+  /// par-dessus (texte agrandi sur petit ecran).
   final bool margeLecture;
 
-  /// Le nom de l'entree clavier des commandes (Tab, plan V2 §18.3), ou
-  /// `null` : pas d'entree, le groupe n'est pas un arret du parcours.
+  /// Le nom de l'entree clavier des commandes, ou `null` : pas d'entree, le
+  /// groupe n'est pas un arret du parcours.
   final String? libelleEntree;
 
-  /// SALLE-UX-1216 : le nom de l'action qui ramene les commandes masquees,
-  /// seule action offerte au lecteur d'ecran tant qu'elles le sont ; `null` :
-  /// aucune.
+  /// Le nom de l'action qui ramene les commandes masquees, seule action offerte
+  /// au lecteur d'ecran tant qu'elles le sont ; `null` : aucune.
   final String? libelleAfficher;
 
   /// **SUPERPOS-1** (05/10/2026, decide par delegation : un element flottant
@@ -100,11 +94,11 @@ class CommandesMasquables extends StatefulWidget {
   static double margeDe(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_MargeCommandes>()?.marge ?? 0;
 
-  /// La hauteur du contenu que les commandes recouvrent quand elles se
-  /// posent par-dessus (marge de lecture au-dela de [partMaxMarge], texte
-  /// agrandi sur petit ecran) ; 0 quand la marge les loge, ou hors de
+  /// La hauteur du contenu que les commandes recouvrent quand elles se posent
+  /// par-dessus (marge de lecture au-dela de [partMaxMarge], texte agrandi sur
+  /// petit ecran) ; 0 quand la marge les loge, ou hors de
   /// [CommandesMasquables]. Un panneau maintenu ouvert sous des commandes
-  /// retenues (TB-3) s'arrete au-dessus d'elles au lieu d'etre recouvert.
+  /// retenues s'arrete au-dessus d'elles au lieu d'etre recouvert.
   static double recouvrementDe(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<_MargeCommandes>()
@@ -134,28 +128,26 @@ class CommandesMasquables extends StatefulWidget {
   /// La cle de l'entree clavier « Commandes de l'appel ».
   static const Key entreeKey = ValueKey<String>('commandes-masquables-entree');
 
-  /// SALLE-UX-SUITE-1216 : la cle du premier noeud « Afficher les commandes »
-  /// pose sur une zone masquee ([ZoneCommandes]).
+  /// La cle du premier noeud « Afficher les commandes » pose sur une zone
+  /// masquee ([ZoneCommandes]).
   static const Key zoneMasqueeKey = ValueKey<String>(
     'commandes-masquables-zone-masquee',
   );
 
-  /// SALLE-UX-1216 : force « sur le web » (vrai) ou « hors du web » (faux)
-  /// dans un test ; `null` : la plateforme reelle ([kIsWeb]).
+  /// Force « sur le web » (vrai) ou « hors du web » (faux) dans un test ;
+  /// `null` : la plateforme reelle ([kIsWeb]).
   @visibleForTesting
   static bool? debugWeb;
 
-  /// SALLE-UX-1216 (directeur, 16/12/2026 : « ca marche quelques minutes a
-  /// l'arrivee, puis plus rien ») : sur le web, le moteur met
-  /// `accessibleNavigation` a vrai des que ses semantiques s'activent
-  /// (`EngineSemantics.semanticsEnabled`, `web_ui` semantics.dart), et ne le
-  /// remet jamais a faux. Au telephone, elles s'activent par un toucher au
-  /// centre exact de l'ecran parmi les premiers gestes (placeholder « Enable
-  /// accessibility » qui couvre tout l'ecran) ou par un service
-  /// d'accessibilite du telephone : ce n'est pas la preuve d'un lecteur
-  /// d'ecran. Sur le web, ce drapeau ne retient donc plus les commandes.
-  /// Masquees, elles n'offrent aucune action (ni au doigt, ni au lecteur
-  /// d'ecran) ; seule la zone, nommee [libelleAfficher], les ramene.
+  /// Sur le web, le moteur met `accessibleNavigation` a vrai des que ses
+  /// semantiques s'activent (`EngineSemantics.semanticsEnabled`, `web_ui`
+  /// semantics.dart), et ne le remet jamais a faux. Au telephone, elles
+  /// s'activent par un toucher au centre exact de l'ecran parmi les premiers
+  /// gestes (placeholder « Enable accessibility » qui couvre tout l'ecran) ou
+  /// par un service d'accessibilite du telephone : ce n'est pas la preuve d'un
+  /// lecteur d'ecran. Sur le web, ce drapeau ne retient donc plus les
+  /// commandes. Masquees, elles n'offrent aucune action (ni au doigt, ni au
+  /// lecteur d'ecran) ; seule la zone, nommee [libelleAfficher], les ramene.
   static bool lecteurEcranRetient(BuildContext context) =>
       !(debugWeb ?? kIsWeb) &&
       MediaQuery.maybeAccessibleNavigationOf(context) == true;
@@ -167,8 +159,8 @@ class CommandesMasquables extends StatefulWidget {
 class _CommandesMasquablesState extends State<CommandesMasquables> {
   bool _visibles = true;
 
-  /// SALLE-UX-SUITE-1216 : les zones des commandes masquables ([ZoneCommandes]
-  /// : la barre, l'ile) et leurs rectangles, mesures apres le cadre.
+  /// Les zones des commandes masquables ([ZoneCommandes] : la barre, l'ile) et
+  /// leurs rectangles, mesures apres le cadre.
   final Set<_ZoneCommandesState> _zones = <_ZoneCommandesState>{};
   List<Rect> _rectsZones = const <Rect>[];
   bool _mesurePrevue = false;
@@ -232,44 +224,41 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
     }
   }
 
-  /// Le contenu garde son etat quand les commandes changent de place
-  /// (SUPERPOS-1).
+  /// Le contenu garde son etat quand les commandes changent de place.
   final GlobalKey _cleContenu = GlobalKey();
   Timer? _minuteur;
 
-  /// Le controleur de la barre du bas, s'il est pilote.
   ControleurBarreBasse? _barre;
 
   /// Le dernier etat signale a la barre (evite les signaux repetes).
   bool _barreEffacee = false;
 
-  /// CORRECTIF-BARRE (directeur, 11/11/2026) : le lecteur n'efface la barre
-  /// que tant qu'il est A L'ECRAN. Laisse dans un onglet quitte (la pile
-  /// indexee des onglets le garde monte mais coupe ses animations :
-  /// `TickerMode`), il la rend ; au retour sur l'onglet, il l'efface de
-  /// nouveau si ses commandes sont masquees.
+  /// Le lecteur n'efface la barre que tant qu'il est A L'ECRAN. Laisse dans un
+  /// onglet quitte (la pile indexee des onglets le garde monte mais coupe ses
+  /// animations : `TickerMode`), il la rend ; au retour sur l'onglet, il
+  /// l'efface de nouveau si ses commandes sont masquees.
   ValueListenable<TickerModeData>? _scene;
 
   bool get _enScene => _scene?.value.enabled ?? true;
 
   void _surScene() => _synchroniserBarre(differe: true);
 
-  /// TB-2 : le pointeur survole les commandes.
+  /// Le pointeur survole les commandes.
   bool _survol = false;
 
-  /// TB-2 : le focus est dans les commandes (ou sur leur entree).
+  /// Le focus est dans les commandes (ou sur leur entree).
   bool _focusDedans = false;
 
-  /// TB-2 : la derniere interaction dans la zone est un pointeur (souris ou
-  /// doigt), pas le clavier. Vrai a l'entree : le parcours clavier ne compte
-  /// qu'apres une touche pressee dans la zone ([_surTouche]). Sur un bureau
-  /// ouvert a la souris, le mode de focus vaut deja `traditional` : sans
-  /// cela, la barre ne se masquait jamais pour l'eleve qui regarde sans
-  /// toucher la souris (UX-06, revue TB-2). Au clavier, la premiere touche
-  /// la ramene et la garde (Quitter jamais masque au clavier).
+  /// La derniere interaction dans la zone est un pointeur (souris ou doigt),
+  /// pas le clavier. Vrai a l'entree : le parcours clavier ne compte qu'apres
+  /// une touche pressee dans la zone ([_surTouche]). Sur un bureau ouvert a la
+  /// souris, le mode de focus vaut deja `traditional` : sans cela, la barre ne
+  /// se masquait jamais pour l'eleve qui regarde sans toucher la souris. Au
+  /// clavier, la premiere touche la ramene et la garde (Quitter jamais masque
+  /// au clavier).
   bool _pointeur = true;
 
-  /// TB-2 : les contacts poses (un trait, un zoom) : rien ne se masque.
+  /// Les contacts poses (un trait, un zoom) : rien ne se masque.
   final Set<int> _contacts = <int>{};
 
   /// La derniere marge de lecture mesuree (transmise au contenu).
@@ -404,7 +393,7 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
     if (_pointeur) {
       // Reconstruit meme si les commandes sont deja visibles : avec
       // [CommandesMasquables.placeReservee], le parcours clavier les fait
-      // passer sous le contenu (SUPERPOS-1, JONCTION-LIGNES-1).
+      // passer sous le contenu.
       setState(() => _pointeur = false);
       _montrer();
     }
@@ -432,17 +421,17 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
     _armer();
   }
 
-  /// Un contact pose n'importe ou : les commandes reviennent ; le contact
-  /// n'est pas consomme. La cible du geste est fixee a son debut : un geste
-  /// commence sous des commandes masquees ne les atteint jamais (§18.2).
+  /// Un contact pose n'importe ou : les commandes reviennent ; le contact n'est
+  /// pas consomme. La cible du geste est fixee a son debut : un geste commence
+  /// sous des commandes masquees ne les atteint jamais.
   void _surContact(PointerDownEvent evenement) {
     _pointeur = true;
     _contacts.add(evenement.pointer);
     _montrer();
   }
 
-  /// SALLE-1B : les contacts poses SUR une commande (bouton, vignette) : un
-  /// toucher sur une commande ne l'efface pas (voir [MasqueAuToucher]).
+  /// Les contacts poses SUR une commande (bouton, vignette) : un toucher sur
+  /// une commande ne l'efface pas (voir [MasqueAuToucher]).
   final Set<int> _surCommandes = <int>{};
 
   void _noterCommande(PointerDownEvent e) => _surCommandes.add(e.pointer);
@@ -522,7 +511,7 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
     final bool toujours = _toujoursVisibles(context);
     final bool visibles = _visibles || toujours;
     if (widget.placeReservee && toujours) {
-      // Jamais fermees : dans le flux, sous le contenu (SUPERPOS-1).
+      // Jamais fermees : dans le flux, sous le contenu.
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -588,12 +577,11 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
         // au telephone pose ses surimpressions sur tout l'ecran).
         opaque: false,
         hitTestBehavior: HitTestBehavior.deferToChild,
-        // SALLE-UX-1216 (verificateur independant, 16/12/2026) : masquees,
-        // les commandes n'offrent AUCUNE action, ni au doigt ni au lecteur
-        // d'ecran (sur le web, un vrai toucher devient l'action semantique du
-        // noeud touche : un bouton cache agirait). Seules leurs zones
-        // ([ZoneCommandes]) portent une action, qui les ramene : voir la pile
-        // de [build].
+        // Masquees, les commandes n'offrent AUCUNE action, ni au doigt ni au
+        // lecteur d'ecran (sur le web, un vrai toucher devient l'action
+        // semantique du noeud touche : un bouton cache agirait). Seules leurs
+        // zones ([ZoneCommandes]) portent une action, qui les ramene : voir la
+        // pile de [build].
         child: IgnorePointer(
           ignoring: !visibles,
           child: AnimatedOpacity(
@@ -601,8 +589,8 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
             duration: Mouvement.reduit(context)
                 ? Duration.zero
                 : Mouvement.moyen,
-            // SALLE-1B : note les contacts qui tombent sur une commande (rien
-            // pour une zone vide : `deferToChild`).
+            // Note les contacts qui tombent sur une commande (rien pour une
+            // zone vide : `deferToChild`).
             child: Listener(
               onPointerDown: _noterCommande,
               child: _RegistreZones(
@@ -648,10 +636,9 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
       ),
     );
     final bool noeuds = !visibles && libelleAfficher != null;
-    // SALLE-UX-SUITE-1216 (verificateur independant, 16/12/2026) : masquees,
-    // une action par zone ([ZoneCommandes] : la barre, l'ile), bornee a son
-    // rectangle. Hors de ces zones, le contenu (la page, les outils) garde
-    // ses touchers et ses noeuds : sur le web, un noeud qui couvrait tout
+    // Masquees, une action par zone ([ZoneCommandes] : la barre, l'ile), bornee
+    // a son rectangle. Hors de ces zones, le contenu (la page, les outils)
+    // garde ses touchers et ses noeuds : sur le web, un noeud qui couvrait tout
     // l'ecran changeait chaque toucher bref en action semantique. Les noeuds
     // n'arretent aucun pointeur (une boite vide ne se touche pas).
     return Stack(
@@ -678,10 +665,10 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
   }
 }
 
-/// SALLE-UX-SUITE-1216 : le registre des [ZoneCommandes]. [actif] : une zone
-/// posee dessous se masque avec les commandes (la couche des commandes, une
-/// [MasqueAvecCommandes]) ; faux dans le contenu et dans une zone deja
-/// marquee (une zone dans une zone ne compte pas).
+/// Le registre des [ZoneCommandes]. [actif] : une zone posee dessous se masque
+/// avec les commandes (la couche des commandes, une [MasqueAvecCommandes]) ;
+/// faux dans le contenu et dans une zone deja marquee (une zone dans une zone
+/// ne compte pas).
 class _RegistreZones extends InheritedWidget {
   const _RegistreZones({
     required this.etat,
@@ -700,11 +687,11 @@ class _RegistreZones extends InheritedWidget {
       ancien.etat != etat || ancien.actif != actif;
 }
 
-/// SALLE-UX-SUITE-1216 (verificateur independant, 16/12/2026) : une zone des
-/// commandes masquables (la barre de l'appel, l'ile). Quand les commandes
-/// sont masquees, SA place, et elle seule, porte l'action qui les ramene
-/// ([CommandesMasquables.libelleAfficher]). Hors d'une couche qui se masque
-/// (la couche des commandes ou une [MasqueAvecCommandes]), elle ne fait rien.
+/// Une zone des commandes masquables (la barre de l'appel, l'ile). Quand les
+/// commandes sont masquees, SA place, et elle seule, porte l'action qui les
+/// ramene ([CommandesMasquables.libelleAfficher]). Hors d'une couche qui se
+/// masque (la couche des commandes ou une [MasqueAvecCommandes]), elle ne fait
+/// rien.
 class ZoneCommandes extends StatefulWidget {
   /// Cree la zone autour de [child].
   const ZoneCommandes({required this.child, super.key});
@@ -805,9 +792,9 @@ class _VisibiliteCommandes extends InheritedWidget {
       ancien.visibles != visibles;
 }
 
-/// Standard des commandes d'appel (24/10/2026, point 7) : une surimpression
-/// du contenu (la palette du tableau sur ordinateur) disparait et revient
-/// avec les commandes ; masquee, elle ne recoit aucun toucher.
+/// Standard des commandes d'appel : une surimpression du contenu (la palette du
+/// tableau sur ordinateur) disparait et revient avec les commandes ; masquee,
+/// elle ne recoit aucun toucher.
 class MasqueAvecCommandes extends StatelessWidget {
   const MasqueAvecCommandes({
     required this.child,
@@ -831,10 +818,10 @@ class MasqueAvecCommandes extends StatelessWidget {
       child: AnimatedOpacity(
         opacity: visibles ? 1 : 0,
         duration: Mouvement.reduit(context) ? Duration.zero : Mouvement.moyen,
-        // Une [ZoneCommandes] posee ici se masque avec les commandes.
-        // SALLE-DECOMPTE-BARRE : retenue visible (la fin de la seance), elle
-        // ne se masque pas : sa place ne porte pas « Afficher les commandes
-        // de l'appel » (sur le web, la toucher declencherait cette action).
+        // Une [ZoneCommandes] posee ici se masque avec les commandes. Retenue
+        // visible (la fin de la seance), elle ne se masque pas : sa place ne
+        // porte pas « Afficher les commandes de l'appel » (sur le web, la
+        // toucher declencherait cette action).
         child: registre == null
             ? child
             : _RegistreZones(
@@ -900,11 +887,11 @@ class _MargeCommandes extends InheritedWidget {
       ancien.marge != marge || ancien.recouvrement != recouvrement;
 }
 
-/// SALLE-1B : pose sur le contenu d'un [CommandesMasquables] : un TOUCHER bref
-/// (sans glissement : tourner la page, pincer ne changent rien) fait disparaitre
-/// les commandes visibles, tout de suite ; le toucher suivant les ramene.
-/// Sans effet hors de [CommandesMasquables], ou quand [actif] est faux (le
-/// pointeur de l'enseignant tient le toucher).
+/// Pose sur le contenu d'un [CommandesMasquables] : un TOUCHER bref (sans
+/// glissement : tourner la page, pincer ne changent rien) fait disparaitre les
+/// commandes visibles, tout de suite ; le toucher suivant les ramene. Sans
+/// effet hors de [CommandesMasquables], ou quand [actif] est faux (le pointeur
+/// de l'enseignant tient le toucher).
 class MasqueAuToucher extends StatefulWidget {
   /// Cree la zone.
   const MasqueAuToucher({required this.child, this.actif = true, super.key});

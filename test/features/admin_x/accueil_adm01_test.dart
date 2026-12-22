@@ -1,9 +1,6 @@
-// AD-X, ecran 1 : l'Accueil de la direction (ADM-01) dans la composition de
-// l'image ADMIN-SHELL-01 (docs/current/AD-X_DECOUPAGE.md §2, ecran 1).
-//
 // Ce que le test tient : la colonne « Activite recente » (source reelle
-// `journal_audit()`, trois lignes au plus, « Voir tout le journal ») a cote
-// des tuiles sur bureau et dessous sur telephone ; le sous-titre et la date de
+// `journal_audit()`, trois lignes au plus, « Voir tout le journal ») a cote des
+// tuiles sur bureau et dessous sur telephone ; le sous-titre et la date de
 // l'en-tete ; ses cinq etats, dont l'erreur qui n'emporte pas les tuiles.
 
 import 'dart:async';

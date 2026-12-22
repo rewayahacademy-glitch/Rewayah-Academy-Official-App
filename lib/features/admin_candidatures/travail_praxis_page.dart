@@ -138,7 +138,7 @@ class TravailPraxisPage extends ConsumerStatefulWidget {
   /// La cle de la page.
   static const Key clePage = ValueKey<String>('travail-praxis-page');
 
-  /// PE-LISTE-CANDIDATURES : « Traiter ces dossiers dans la liste ».
+  /// « Traiter ces dossiers dans la liste ».
   static const Key cleVoirListe = ValueKey<String>('travail-praxis-voir-liste');
 
   /// La pastille du filtre par pile [pile].
@@ -376,10 +376,10 @@ class _TravailPraxisPageEtat extends ConsumerState<TravailPraxisPage> {
             Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
           ),
         ),
-        // PE-LISTE-CANDIDATURES : la liste sait desormais filtrer par pile et
-        // par etiquette au serveur ; une pile ou une etiquette choisie se
-        // traite la, en groupe (selection de tous les resultats, gestes
-        // groupes), de la plus ancienne a la plus recente.
+        // La liste sait desormais filtrer par pile et par etiquette au serveur
+        // ; une pile ou une etiquette choisie se traite la, en groupe
+        // (selection de tous les resultats, gestes groupes), de la plus
+        // ancienne a la plus recente.
         if ((pile != null || etiquette != null) &&
             filtres.isNotEmpty) ...<Widget>[
           Ecart.vSm,

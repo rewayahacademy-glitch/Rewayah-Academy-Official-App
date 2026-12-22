@@ -1,10 +1,7 @@
-// TB-7b (CMD-02, CMD-03 ; plan V2 §4.2, §7, §13, §19.1, §20 ; UX_REVIEW_TB
-// n. 21 et 22 ; TB14, TB21 ; TB-STYLET-1) : Ecrire dans la salle.
-//
-// Les parcours partent de la VRAIE coquille (`/demo/salle`, K-07) : le
-// depot d'annotations est celui de la demonstration (en memoire), lu dans
-// le perimetre de la salle. Les mesures portent sur le rendu : traits pris
-// par le depot, rectangles de la page, widgets montes, pixels peints.
+// Les parcours partent de la VRAIE coquille (`/demo/salle`, K-07) : le depot
+// d'annotations est celui de la demonstration (en memoire), lu dans le
+// perimetre de la salle. Les mesures portent sur le rendu : traits pris par le
+// depot, rectangles de la page, widgets montes, pixels peints.
 
 import 'dart:typed_data' show ByteData;
 import 'dart:ui' as ui;
@@ -57,8 +54,8 @@ const Size _bureau = Size(1440, 900);
 final Finder _page = find.byKey(SurfacePageFixe.clePage);
 final Finder _declencheur = find.byKey(DeclencheurCommandes.cle);
 
-/// L'entree « Commandes » : le declencheur, ou, pendant l'ecriture, le
-/// dernier bouton de la palette courte qui a pris sa place (TB-7b).
+/// L'entree « Commandes » : le declencheur, ou, pendant l'ecriture, le dernier
+/// bouton de la palette courte qui a pris sa place.
 final Finder _entreeCommandes = find.byWidgetPredicate(
   (Widget w) =>
       w.key == DeclencheurCommandes.cle || w.key == BarreStylet.cleCommandes,
@@ -258,8 +255,7 @@ void main() {
         'palette courte, Annuler, Terminer', (WidgetTester tester) async {
       await _ouvrir(tester);
       await _outils(tester);
-      // Avant Ecrire : ni barre, ni options (sous-barre seulement apres
-      // Ecrire, plan V2 §4.2) ; la phrase de la lecture.
+      // Avant Ecrire : ni barre, ni options ; la phrase de la lecture.
       expect(_ecriture, findsNothing);
       expect(find.text(t.salle.seance.outils.aideLecture), findsOneWidget);
       await _taper(tester, _ecrire);
@@ -675,8 +671,7 @@ void main() {
         _surPage(tester, 0.6, 0.25),
       );
       final TraitVectoriel mien = _traits(tester).single;
-      // Un autre (un eleve autorise, TB-10) ecrit APRES : son trait arrive
-      // dans le depot de la seance.
+      // Un autre ecrit APRES : son trait arrive dans le depot de la seance.
       final AnnotationsMemoire depot = _depot(tester);
       final AnnotationLayer couche = depot.couches.single;
       final TraitVectoriel autre = TraitVectoriel(
@@ -1191,7 +1186,7 @@ void main() {
   // depot, RTL) : palette_courte_test.dart.
 }
 
-/// H11-TER : un depot qui ne confirme pas le retrait d'un trait.
+/// Un depot qui ne confirme pas le retrait d'un trait.
 class _DepotQuiRefuse extends AnnotationsMemoire {
   _DepotQuiRefuse(super.auteur);
 

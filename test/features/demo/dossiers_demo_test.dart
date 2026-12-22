@@ -100,7 +100,7 @@ void main() {
         ),
         isTrue,
       );
-      // K-47 (HL-A-6) : la file ne porte que des enseignants.
+      // K-47 : la file ne porte que des enseignants.
       expect(enseignants.total, 9);
       expect((await revue.listerDossiers(role: AppRole.guardian)).total, 0);
     });
@@ -530,8 +530,8 @@ void main() {
         ).enAttente())
           d.profilId,
       ];
-      // AD-5 : toute la file, dans l'ordre du port, pour que chaque ligne
-      // trouve son detail.
+      // Toute la file, dans l'ordre du port, pour que chaque ligne trouve son
+      // detail.
       expect(ids, <String>[for (final DossierDemo d in etat.fileTriee) d.id]);
       expect(ids, contains(DonneesDossiersDemo.pieceAbsente));
       expect(ids, contains(DonneesDossiersDemo.horsPortee));

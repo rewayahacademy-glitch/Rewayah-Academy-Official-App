@@ -1,7 +1,5 @@
-// FN-113 (01/11/2026) : le directeur bloque a la creation d'une classe,
-// l'enseignant tenant deja 3 classes. Le serveur leve
-// `plafond_classes_atteint` (20261022000200) avec en DETAIL « classes
-// actives : 3 ; maximum : 3 » ; l'ecran le dit, avec les deux sorties.
+// Le serveur leve `plafond_classes_atteint` (20261022000200) avec en DETAIL «
+// classes actives : 3 ; maximum : 3 » ; l'ecran le dit, avec les deux sorties.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/creation_classe_refusee.dart';

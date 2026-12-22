@@ -1,8 +1,8 @@
-// COM-F : carte piece jointe et entree « Joindre un fichier » (spec
-// section 12). Chaque etat se dit en mots ; aucune URL, aucun chemin, aucune
-// reference opaque n'apparait a l'ecran ; les actions ne sont rendues que si
-// elles aboutissent ; l'entree suit PortPolitiquePiecesJointes ; la carte
-// tient a 320 px en texte x2.
+// Carte piece jointe et entree « Joindre un fichier » (spec section 12). Chaque
+// etat se dit en mots ; aucune URL, aucun chemin, aucune reference opaque
+// n'apparait a l'ecran ; les actions ne sont rendues que si elles aboutissent ;
+// l'entree suit PortPolitiquePiecesJointes ; la carte tient a 320 px en texte
+// x2.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

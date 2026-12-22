@@ -1,14 +1,12 @@
-// CPT-ENC-2 : `ReconciliationWorkspace`, doublon potentiel, remboursements
-// et avoirs (spec §25, §26, §47, §48 ; CPT-BR-14, 15, 17).
+// `ReconciliationWorkspace`, doublon potentiel, remboursements et avoirs.
 //
-// - six etats §25 en filtres, compteurs de lignes ;
 // - correspondances proposees, « Rapprocher » selon la permission rendue,
-//   raison de blocage rendue sinon (DR-19) ; l'etat affiche apres ecriture
-//   est celui de la source (§5.3) ;
-// - doublon potentiel jamais silencieux (§47) ;
+// raison de blocage rendue sinon ; l'etat affiche apres ecriture est celui de
+// la source ;
+// - doublon potentiel jamais silencieux ;
 // - cle d'idempotence rejouee apres un echec ;
 // - remboursements : vus, executes selon la politique, jamais reecrite ;
-// - journal par operation (§48) ;
+// - journal par operation ;
 // - etats, montants masques, 320 texte x2, sombre, RTL.
 
 import 'dart:async';
@@ -162,7 +160,7 @@ void main() {
         findsNothing,
       );
       expect(find.byType(MontantSensible), findsNWidgets(6));
-      // Doublon jamais silencieux (§47) : sa pastille dans la liste.
+      // Doublon jamais silencieux : sa pastille dans la liste.
       expect(
         find.descendant(
           of: find.byKey(
@@ -176,7 +174,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      // L4-07 : « Conflit » est rangee sous « Plus ».
+      // « Conflit » est rangee sous « Plus ».
       await toucherFiltre(
         tester,
         find.byKey(
@@ -250,7 +248,7 @@ void main() {
       );
       expect(find.text(r.doublonPhrase), findsOneWidget);
       expect(find.byType(BandeauAttention), findsOneWidget);
-      // Le journal de la source (§48).
+      // Le journal de la source.
       expect(
         find.text('Transaction reçue deux minutes après DEMO-7A1F'),
         findsOneWidget,
@@ -382,7 +380,7 @@ void main() {
         findsNothing,
       );
       expect(executer, findsNothing);
-      // Le journal du remboursement (§48).
+      // Le journal du remboursement.
       expect(
         find.text('Remboursement accordé selon la politique'),
         findsOneWidget,

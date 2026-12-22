@@ -91,9 +91,8 @@ Future<SortieFeuille?> ouvrirFeuilleGeste(
 }) => AppBottomSheet.ouvrir<SortieFeuille>(
   context,
   titre: libelleGeste(geste),
-  // COMPLEMENT-ET-FORMATS (directeur, 14/11/2026 : « tu dois le rendre en
-  // format web normal ») : a partir de 840, un panneau lateral ancre a cote
-  // du dossier, qui reste visible ; jamais une colonne de telephone etiree.
+  // A partir de 840, un panneau lateral ancre a cote du dossier, qui reste
+  // visible ; jamais une colonne de telephone etiree.
   panneauLateral: true,
   constructeur: (BuildContext contexte) => FeuilleGeste(
     geste: geste,
@@ -118,9 +117,9 @@ class FeuilleGeste extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// COMPLEMENT-ET-FORMATS : les elements deja coches a l'ouverture (« Demander
-  /// une nouvelle piece d'identite » depuis une piece illisible : un geste).
-  /// Seuls ceux de la liste du serveur sont gardes.
+  /// Les elements deja coches a l'ouverture (« Demander une nouvelle piece
+  /// d'identite » depuis une piece illisible : un geste). Seuls ceux de la
+  /// liste du serveur sont gardes.
   final Set<String> elementsInitiaux;
 
   /// Le geste.
@@ -175,7 +174,7 @@ class _EtatFeuille extends ConsumerState<FeuilleGeste> {
   DateTime? _reprise;
   CanalRetrait? _canal;
 
-  /// La categorie d'une dispense d'entretien (BE-1g).
+  /// La categorie d'une dispense d'entretien.
   CategorieDispense? _categorie;
   DateTime? _jourDemande;
   String? _moyen;
@@ -219,8 +218,8 @@ class _EtatFeuille extends ConsumerState<FeuilleGeste> {
 
   List<String> get _elementsPermis {
     final ListesGestes l = widget.capacites.listes;
-    // COMPLEMENT-SALLE-EXAMEN (T7) : quand le paiement n'est pas disponible, le
-    // serveur n'admet que le code `versement` (variante 4).
+    // Quand le paiement n'est pas disponible, le serveur n'admet que le code
+    // `versement` (variante 4).
     if (widget.detail.ligne.etat == EtatCandidature.paiementNonDisponible) {
       return l.complementSalleExamen.contains('versement')
           ? const <String>['versement']
@@ -707,9 +706,9 @@ class _EtatFeuille extends ConsumerState<FeuilleGeste> {
   List<Widget> _champElements(BuildContext context) {
     final c = t.admin.candidatures.complement;
     final List<String> permis = _elementsPermis;
-    // COMPLEMENT-ET-FORMATS (directeur, 14/11/2026 ; consigne 19) : une seule
-    // colonne, sans onglets ; l'ordre suit le parcours du candidat, en deux
-    // groupes : les reponses du questionnaire, puis les documents et accords.
+    // Une seule colonne, sans onglets ; l'ordre suit le parcours du candidat,
+    // en deux groupes : les reponses du questionnaire, puis les documents et
+    // accords.
     final List<String> reponses = <String>[
       for (final String code in permis)
         if (!codesDocumentsEtAccords.contains(code)) code,
@@ -733,8 +732,8 @@ class _EtatFeuille extends ConsumerState<FeuilleGeste> {
           selectionMultiple: true,
           autoriserSaisieLibre: false,
           // Sur ordinateur, des lignes compactes (48 a 56), pas de grandes
-          // cartes : ce sont de simples cases (directeur, 14/11/2026). Le
-          // telephone garde sa presentation.
+          // cartes : ce sont de simples cases. Le telephone garde sa
+          // presentation.
           compacte: _bureau(context),
           options: <OptionChoix>[
             for (final String code in codes)
@@ -895,8 +894,7 @@ class _EtatFeuille extends ConsumerState<FeuilleGeste> {
     ];
   }
 
-  /// BE-1g : qui la direction dispense, fondateur ou autre. Chaque option dit
-  /// quand la choisir (K-58) ; aucune n'est preselectionnee.
+  /// Chaque option dit quand la choisir (K-58) ; aucune n'est preselectionnee.
   List<Widget> _champCategorie(BuildContext context) {
     final d = t.admin.candidatures.dispense;
     return <Widget>[

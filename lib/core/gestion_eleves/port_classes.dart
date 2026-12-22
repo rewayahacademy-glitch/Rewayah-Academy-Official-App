@@ -1,6 +1,6 @@
-// GESTION-CLASSES, CL-E2 : le port de lecture de la liste des classes
-// (`lister_classes`, contrat CL-S2). Les ecrans codent contre cette interface ;
-// le provider rend l'adaptateur Supabase ; les tests le remplacent par un faux.
+// CL-E2 : le port de lecture de la liste des classes (`lister_classes`, contrat
+// CL-S2). Les ecrans codent contre cette interface ; le provider rend
+// l'adaptateur Supabase ; les tests le remplacent par un faux.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

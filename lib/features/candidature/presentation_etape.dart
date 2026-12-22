@@ -1,7 +1,6 @@
-// Les ecrans de presentation du parcours (CAND-01) : avant les questions, le
-// candidat, qui ne connait pas encore l'academie, lit trois ecrans courts en
-// tuiles (grille Bento sur grand ecran, pile sur telephone), chacune avec son
-// icone.
+// Les ecrans de presentation du parcours : avant les questions, le candidat,
+// qui ne connait pas encore l'academie, lit trois ecrans courts en tuiles
+// (grille Bento sur grand ecran, pile sur telephone), chacune avec son icone.
 //
 // Seulement ce qui est decide : l'academie enseigne le Coran en ligne, en
 // classes stables ; trois seances par semaine aux memes horaires ; la
@@ -9,7 +8,8 @@
 // verification ; le retrait libre, des donnees protegees, femmes et hommes
 // separes, une remuneration expliquee en pourcentage. Aucun chiffre de
 // clientele, aucun temoignage, aucune promesse que le produit ne tient pas, et
-// jamais « gratuit » ni « ne coute rien » sans une decision qui le dise (MOTS 1).
+// jamais « gratuit » ni « ne coute rien » sans une decision qui le dise (MOTS
+// 1).
 library;
 
 import 'package:flutter/material.dart';
@@ -159,10 +159,9 @@ class TuilesInformation extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints c) {
         if (c.maxWidth < GrilleBento.seuilQuatreColonnes) {
           // Telephone : UNE carte, une ligne par information, separees par un
-          // filet (contenus lies, K-55). SALLE-1-TOUT-ICI (arbitrage du
-          // garde-cap du 07/11, option c) : l'action de l'ecran se voit sans
-          // defiler a 390 x 844 ; quatre cartes empilees la poussaient a
-          // y ~ 840.
+          // filet (contenus lies, K-55). L'action de l'ecran se voit sans
+          // defiler a 390 x 844 ; quatre cartes empilees la poussaient a y ~
+          // 840.
           return CarteGroupee(
             sections: <Widget>[
               for (final TuileInformation u in tuiles) _LigneTuile(tuile: u),
@@ -190,7 +189,7 @@ class TuilesInformation extends StatelessWidget {
 
   /// Quatre colonnes, deux bandes : la premiere porte la tuile principale,
   /// large, et ses voisines, plus etroites ; la seconde, une tuile en pleine
-  /// largeur. Des tailles toutes differentes, sans trou (BENTO-1).
+  /// largeur. Des tailles toutes differentes, sans trou.
   static EtendueBento _etendueLarge(int i, int n) {
     if (n == 3) {
       return switch (i) {

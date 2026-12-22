@@ -318,12 +318,12 @@ class _EtatNouvelleMission extends ConsumerState<FeuilleNouvelleMission>
 // Donner ou changer la mission d'une personne de l'equipe
 // ---------------------------------------------------------------------------
 
-/// EQUIPE-UNE-ENTREE : la feuille « Donner une mission » ou « Changer la
-/// mission » d'une personne deja dans l'equipe, depuis sa page. La personne est
-/// fixee (jamais une liste de tous les comptes) ; on choisit la mission, les
-/// langues et les etapes (le bloc commun `BlocMission`). Donner vaut tout de
-/// suite (`accorder_mission`) ; changer retire l'ancienne et accorde la nouvelle
-/// en un geste (`changer_mission`), avec un motif.
+/// La feuille « Donner une mission » ou « Changer la mission » d'une personne
+/// deja dans l'equipe, depuis sa page. La personne est fixee (jamais une liste
+/// de tous les comptes) ; on choisit la mission, les langues et les etapes (le
+/// bloc commun `BlocMission`). Donner vaut tout de suite (`accorder_mission`) ;
+/// changer retire l'ancienne et accorde la nouvelle en un geste
+/// (`changer_mission`), avec un motif.
 class FeuilleMissionPersonne extends ConsumerStatefulWidget {
   /// Cree la feuille. [attribution] : la mission a changer ; nulle, on en donne
   /// une nouvelle.
@@ -536,10 +536,7 @@ class _EtatAMotif extends ConsumerState<FeuilleAMotif>
         case GesteAMotif.retirer:
           await port.retirer(attribution: widget.cible, motif: motif, cle: c);
           return t.admin.equipe.feuille.retirer.retiree(
-            deNom: deDevant(
-              widget.nom,
-              cle: 'admin.equipe.feuille.retirer.retiree',
-            ),
+            deNom: deDevant(widget.nom),
           );
         case GesteAMotif.archiver:
           await port.archiverMission(id: widget.cible, motif: motif, cle: c);
@@ -556,12 +553,7 @@ class _EtatAMotif extends ConsumerState<FeuilleAMotif>
     final f = t.admin.equipe.feuille;
     final (String consequence, String bouton) = switch (widget.geste) {
       GesteAMotif.retirer => (
-        f.retirer.consequence(
-          deNom: deDevant(
-            widget.nom,
-            cle: 'admin.equipe.feuille.retirer.consequence',
-          ),
-        ),
+        f.retirer.consequence(deNom: deDevant(widget.nom)),
         f.retirer.retirer,
       ),
       GesteAMotif.archiver => (f.archiver.consequence, f.archiver.archiver),

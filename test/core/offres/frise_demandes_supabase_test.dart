@@ -47,9 +47,9 @@ void main() {
     expect(result.single.fuseauIana, 'Europe/Paris');
   });
 
-  // FRISE-HEURE (08/11/2026) : la vue rend un timestamptz, que PostgREST
-  // envoie avec un decalage. Avant le correctif, cet instant levait une
-  // FormatException et la frise de la famille tombait en erreur.
+  // La vue rend un timestamptz, que PostgREST envoie avec un decalage. Avant le
+  // correctif, cet instant levait une FormatException et la frise de la famille
+  // tombait en erreur.
   group('FRISE-HEURE : un instant avec decalage', () {
     List<FriseDemande> lire(Object? survenu, {Object? debut, Object? murale}) =>
         frisesDepuisDonnees(
@@ -107,9 +107,7 @@ void main() {
       expect(envoyee.quand, DateTime(2026, 10, 11, 8, 15));
     });
 
-    // FRISE-HEURE client (08/11/2026) : la vue rend aussi survenu_le_murale,
-    // l'heure murale du foyer calculee par le serveur (migration
-    // 20261121700000). Elle prime : l'heure revient dans la frise.
+    // Elle prime : l'heure revient dans la frise.
     test('survenu_le_murale prime : jour et heure du foyer', () {
       final EtapeFrise envoyee = lire(
         '2026-10-11T12:15:00+00:00',

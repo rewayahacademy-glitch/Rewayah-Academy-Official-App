@@ -64,8 +64,6 @@ enum TypeLigneMushaf {
 
 /// Une ligne d'une page du mushaf.
 ///
-/// C'est le contrat `SectionLigne` de `TEACHING_CORE_CONTRACTS.md` : l'unite
-/// que le renderer pose, une fois qu'une source de layout reelle la fournit.
 /// Aucun `SectionLigne` n'est construit par le moteur lui-meme : voir
 /// [DisponibiliteLayout].
 @immutable
@@ -157,10 +155,7 @@ class LayoutPage {
 /// **Point d'extension, pas une promesse.** Le moteur de rendu interroge
 /// toujours [disponibilite] avant [layoutDe], et sait se passer d'un layout :
 /// c'est ce qui permet de brancher une source reelle -- lignes importees,
-/// polices QCF, fichier de coordonnees -- sans toucher a une ligne du
-/// renderer.
-///
-/// Signature fixee par `TEACHING_CORE_CONTRACTS.md` section 17.
+/// polices QCF, fichier de coordonnees -- sans toucher a une ligne du renderer.
 abstract class PortLayoutMushaf {
   /// Ce que cette source peut promettre. Interroge avant tout rendu.
   Future<DisponibiliteLayout> disponibilite();

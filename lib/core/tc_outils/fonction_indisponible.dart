@@ -1,11 +1,11 @@
 /// Une fonction de la salle dont le serveur n'existe pas encore.
 ///
-/// SALLE-ROBUSTE : les ports `PortAnnotations`, `PortAssignations`,
-/// `PortFeedback`, `PortSignalement` et `PortPostCours` n'ont pas encore
-/// d'adaptateur serveur. Leur provider rendait une `UnimplementedError`, que
-/// rien n'attrapait. Il rend maintenant une implementation « indisponible »
-/// qui se reconnait ([PortIndisponible]) et dont les ecritures levent
-/// [FonctionIndisponible], une erreur typee que l'ecran sait dire.
+/// Les ports `PortAnnotations`, `PortAssignations`, `PortFeedback`,
+/// `PortSignalement` et `PortPostCours` n'ont pas encore d'adaptateur serveur.
+/// Leur provider rendait une `UnimplementedError`, que rien n'attrapait. Il
+/// rend maintenant une implementation « indisponible » qui se reconnait
+/// ([PortIndisponible]) et dont les ecritures levent [FonctionIndisponible],
+/// une erreur typee que l'ecran sait dire.
 library;
 
 /// Marque une implementation d'un port qui n'est pas branchee a un serveur.

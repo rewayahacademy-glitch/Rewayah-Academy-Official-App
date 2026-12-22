@@ -4,17 +4,16 @@ import '../domain/enums.dart' show Genre;
 
 /// Pour qui le profil eleve est cree.
 ///
-/// Les deux choix sont **montres** a l'ecran, un seul est creable
-/// aujourd'hui : le serveur ne sait creer qu'un profil `minor` rattache au
-/// foyer. Le titulaire lui-meme (DB-FOY-01) reste visible et explique, jamais
-/// simule par un profil d'enfant. « Un proche adulte » n'existe plus : un
-/// adulte n'est jamais un profil gere, il a son propre compte (F2, doc
-/// foyer famille section 22.9, EA-5c).
+/// Les deux choix sont **montres** a l'ecran, un seul est creable aujourd'hui :
+/// le serveur ne sait creer qu'un profil `minor` rattache au foyer. Le
+/// titulaire lui-meme reste visible et explique, jamais simule par un profil
+/// d'enfant. « Un proche adulte » n'existe plus : un adulte n'est jamais un
+/// profil gere, il a son propre compte.
 enum PourQui {
   /// Un enfant ou un mineur du foyer. Seul choix creable aujourd'hui.
   enfantOuMineur,
 
-  /// Le titulaire du compte lui-meme. Indisponible (DB-FOY-01).
+  /// Le titulaire du compte lui-meme. Indisponible.
   moiMeme,
 }
 
@@ -32,8 +31,8 @@ enum ChampProfilEleve {
   /// L'age, en annees.
   age,
 
-  /// Le genre, obligatoire, sans valeur par defaut (directeur, 07/11/2026,
-  /// MINEUR-FANTOME B) : l'academie en tient compte pour former les classes.
+  /// Le genre, obligatoire, sans valeur par defaut : l'academie en tient compte
+  /// pour former les classes.
   genre,
 }
 
@@ -48,24 +47,24 @@ enum ErreurChamp {
 
 /// Les bornes d'age acceptees par le formulaire.
 ///
-/// **La borne serveur fait foi** : `creer_profil_enfant()` refuse moins de 6 ans
-/// sauf exception tracee de l'administration (3 a 5 ans, parcours
-/// administrateur, hors de ce formulaire) et plus de 99 ans. Aucune source serveur ne rend
-/// encore les bornes a l'ecran (dependances DB-TRV-05 et DB-ADM-05).
+/// **La borne serveur fait foi** : `creer_profil_enfant()` refuse moins de 6
+/// ans sauf exception tracee de l'administration (3 a 5 ans, parcours
+/// administrateur, hors de ce formulaire) et plus de 99 ans. Aucune source
+/// serveur ne rend encore les bornes a l'ecran.
 @immutable
 class BornesAge {
   /// Cree des bornes, incluses.
   const BornesAge({required this.min, required this.max})
     : assert(min <= max, 'une borne basse ne depasse pas la borne haute');
 
-  /// L'age minimum de 6 ans (decision du 13/10/2026) et la borne haute
-  /// de `ajouter_enfant_page.dart` (18 ans), repris ici pour qu'Admission et Foyer n'en ecrivent pas chacun une
+  /// L'age minimum de 6 ans et la borne haute de `ajouter_enfant_page.dart` (18
+  /// ans), repris ici pour qu'Admission et Foyer n'en ecrivent pas chacun une
   /// seconde. Ce n'est pas une regle nouvelle : elle disparait le jour ou le
-  /// serveur rend les bornes (DB-ADM-05).
+  /// serveur rend les bornes.
   ///
-  /// MINEUR-FANTOME (06/11/2026) : la borne haute passe a 17 ans, comme le
-  /// serveur (`creer_profil_enfant`, 20261110340000) : un profil cree ici est
-  /// un mineur ; un adulte passe par « Créer mon profil élève ».
+  /// La borne haute passe a 17 ans, comme le serveur (`creer_profil_enfant`,
+  /// 20261110340000) : un profil cree ici est un mineur ; un adulte passe par «
+  /// Créer mon profil élève ».
   static const BornesAge clientActuelle = BornesAge(min: 6, max: 17);
 
   /// Age minimal, inclus.
@@ -86,8 +85,7 @@ class BornesAge {
 }
 
 /// Un nom complet comparable : sans casse, sans accents latins courants, sans
-/// espaces doubles ; la meme regle que `creer_profil_enfant` (MINEUR-FANTOME,
-/// 06/11/2026). **Pure.**
+/// espaces doubles ; la meme regle que `creer_profil_enfant`. **Pure.**
 String nomCompare(String prenom, String nom) {
   const String avec = 'ÀÁÂÃÄÅàáâãäåÇçÈÉÊËèéêëÌÍÎÏìíîïÑñÒÓÔÕÖòóôõöÙÚÛÜùúûüÝýÿ';
   const String sans = 'AAAAAAaaaaaaCcEEEEeeeeIIIIiiiiNnOOOOOoooooUUUUuuuuYyy';

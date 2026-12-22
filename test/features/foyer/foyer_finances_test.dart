@@ -1,10 +1,9 @@
-// FI-4 (guide Finance V4 §4, §5.1, §8 F2 ; maquette 03) : le Foyer du tuteur
-// porte la synthese des soldes et, dans la carte de chaque enfant, son etat,
-// son solde et son prochain debit ; « Recharger Ibrahim » ouvre la recharge
-// avec Ibrahim coche ; un seul bouton plein ; sans source (production),
-// aucun bloc d'argent ni bouton de recharge. L'invariant « jamais rendu au
-// second adulte » est porte par le port serveur (FI-BR-03), pas par l'ecran :
-// ce fichier ne le prouve pas.
+// Le Foyer du tuteur porte la synthese des soldes et, dans la carte de chaque
+// enfant, son etat, son solde et son prochain debit ; « Recharger Ibrahim »
+// ouvre la recharge avec Ibrahim coche ; un seul bouton plein ; sans source
+// (production), aucun bloc d'argent ni bouton de recharge. L'invariant « jamais
+// rendu au second adulte » est porte par le port serveur, pas par l'ecran : ce
+// fichier ne le prouve pas.
 
 import 'dart:async';
 
@@ -151,7 +150,7 @@ final Finder _liensRecharger = find.byWidgetPredicate(
       ),
 );
 
-/// Un foyer qui n'a encore jamais paye : aucun porte-monnaie (lot B, UX-025).
+/// Un foyer qui n'a encore jamais paye : aucun porte-monnaie.
 class _SansPorteMonnaie extends PaiementsFoyerFinanceDemo {
   const _SansPorteMonnaie(super.jeu);
 
@@ -379,7 +378,7 @@ void main() {
     final Finder lien = find.byKey(
       FoyerPage.rechargerPourKey(ibrahim.profilId),
     );
-    // R1-10 : « Recharger » a l'ecran, « Recharger Ibrahim » au lecteur.
+    // « Recharger » a l'ecran, « Recharger Ibrahim » au lecteur.
     expect(
       find.descendant(
         of: lien,
@@ -517,8 +516,8 @@ void main() {
   });
 
   // L'invariant « jamais rendu au second adulte » est porte par le port
-  // serveur (FI-BR-03), pas par l'ecran : ce test ne prouve que l'absence de
-  // source (production).
+  // serveur, pas par l'ecran : ce test ne prouve que l'absence de source
+  // (production).
   testWidgets('sans source (production) : aucun bloc d argent, aucun bouton '
       'de recharge', (WidgetTester tester) async {
     await _monter(

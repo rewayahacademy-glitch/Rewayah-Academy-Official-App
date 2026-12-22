@@ -68,8 +68,6 @@ import 'preparation_seance.dart';
 import 'seances_annulees_classe.dart';
 import 'sourates_retirables_classe.dart';
 
-/// `ENS-07` : la fiche d'un groupe, telle que son enseignant la lit.
-///
 /// **Une pose, jamais une destination.** Elle s'ouvre depuis la Journee, par la
 /// carte de seance, et vit donc hors de la coquille de navigation : elle porte
 /// pour cela un chemin de sortie visible, en tete de page. L'enseignant a trois
@@ -77,26 +75,22 @@ import 'sourates_retirables_classe.dart';
 /// annuaire.
 ///
 /// **Une fiche se lit, elle ne s'edite pas.** Aucune action principale : c'est
-/// l'administration qui compose les groupes (`ADM-09`), et un bouton
-/// « ajouter » ici serait une promesse que la base refuserait --
-/// `groupe_membre_ajouter` est bornee a `app_role() = 'admin'`.
+/// l'administration qui compose les groupes, et un bouton « ajouter » ici
+/// serait une promesse que la base refuserait -- `groupe_membre_ajouter` est
+/// bornee a `app_role() = 'admin'`.
 ///
 /// **Aucun nom de famille, aucun courriel, aucun telephone.** La garantie n'est
 /// pas dans cet ecran mais dans le modele qu'il lit : [MembreSeance] n'a aucun
 /// champ de nom de famille, il n'y a donc rien a oublier de masquer.
 /// `MembreGroupe` (`core/admin/service_groupes.dart`) en porte un, parce que
-/// l'administration en a le droit : il n'est pas employe ici (ADR-008).
+/// l'administration en a le droit : il n'est pas employe ici.
 ///
 /// Le `niveau` affiche vient de `student_profiles.level`, **un texte libre**.
 /// Ce n'est pas le niveau institutionnel du programme, qui vit dans
-/// `progression_historique` : le libelle dit « niveau indique », et jamais
-/// « niveau du programme » (en-tete de `0021`).
+/// `progression_historique` : le libelle dit « niveau indique », et jamais «
+/// niveau du programme » (en-tete de `0021`).
 ///
-/// **CL-4.4 : l'Espace Classe enseignant (CLS-ENS-01 et 02).** La fiche porte
-/// desormais, dans cet ordre : l'identite de la Classe, la carte de seance
-/// (`CarteSession` partagee avec l'eleve, « Preparer l'entree »), la
-/// preparation de la prochaine seance, les eleves, les supports recents. Sans
-/// onglets. Le seul bouton principal est celui de la carte de seance.
+/// Sans onglets. Le seul bouton principal est celui de la carte de seance.
 class FicheGroupePage extends ConsumerWidget {
   /// Cree la fiche d'un groupe.
   const FicheGroupePage({
@@ -109,16 +103,15 @@ class FicheGroupePage extends ConsumerWidget {
   /// Le groupe a montrer.
   final String groupeId;
 
-  /// **Le point d'entree unique vers la fiche eleve (`ENS-11`, etape EN-4).**
-  /// Avec lui, toute la ligne d'un eleve se presse et le transmet avec son
-  /// `studentId`. Sans lui, la ligne ne se presse pas et ne porte aucun
-  /// chevron : rien ne promet un ecran qui n'existe pas encore.
+  /// **Le point d'entree unique vers la fiche eleve.** Avec lui, toute la ligne
+  /// d'un eleve se presse et le transmet avec son `studentId`. Sans lui, la
+  /// ligne ne se presse pas et ne porte aucun chevron : rien ne promet un ecran
+  /// qui n'existe pas encore.
   final void Function(String studentId)? onOuvrirEleve;
 
-  /// Le point d'entree du routeur et de la demonstration (EN-4) : avec lui,
-  /// toute la ligne d'un eleve ouvre sa fiche (ENS-11), que l'Espace Classe
-  /// ouvre lui-meme parce qu'il detient la projection de l'eleve. Il n'a rien
-  /// d'autre a faire.
+  /// Le point d'entree du routeur et de la demonstration : avec lui, toute la
+  /// ligne d'un eleve ouvre sa fiche, que l'Espace Classe ouvre lui-meme parce
+  /// qu'il detient la projection de l'eleve. Il n'a rien d'autre a faire.
   static void ficheEleve(String studentId) {}
 
   /// Ce que fait « Preparer l'entree ». Par defaut, le chemin existant vers la
@@ -128,11 +121,11 @@ class FicheGroupePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Pas de titre d'ecran (CL-4.4b) : comme chez l'eleve, le nom de la
-    // Classe EST le titre, porte par `IdentiteGroupe`. H19-G (enseignant
-    // S2-9) : la fleche d'en-tete, comme toute page ; elle recule d'un pas
-    // (Aujourd'hui ou Classes, d'ou la fiche a ete ouverte), et sans page
-    // d'avant (rechargement, sortie de la salle), « Classes », a qui la fiche
+    // Pas de titre d'ecran : comme chez l'eleve, le nom de la Classe EST le
+    // titre, porte par `IdentiteGroupe`. H19-G (enseignant S2-9) : la fleche
+    // d'en-tete, comme toute page ; elle recule d'un pas (Aujourd'hui ou
+    // Classes, d'ou la fiche a ete ouverte), et sans page d'avant
+    // (rechargement, sortie de la salle), « Classes », a qui la fiche
     // appartient.
     return PageShell(
       onRetour: () => retourBureau(context, repli: Routes.enseignantClasses),
@@ -158,11 +151,11 @@ class _Corps extends ConsumerStatefulWidget {
 }
 
 class _CorpsState extends ConsumerState<_Corps> {
-  /// L'eleve dont la fiche occupe la colonne des eleves, sur bureau (EN-4).
+  /// L'eleve dont la fiche occupe la colonne des eleves, sur bureau.
   String? _ouvert;
 
-  /// L11 : « Reglages de la classe » (pause programmee, cartes, sourates a
-  /// retirer) : les reglages rares sont replies derriere une seule ligne.
+  /// « Reglages de la classe » (pause programmee, cartes, sourates a retirer) :
+  /// les reglages rares sont replies derriere une seule ligne.
   bool _reglagesOuverts = false;
 
   /// Vrai quand l'Espace Classe tient sur deux colonnes : la fiche s'ouvre
@@ -194,8 +187,8 @@ class _CorpsState extends ConsumerState<_Corps> {
     });
   }
 
-  /// ENS-11 : toute la ligne d'un eleve ouvre sa fiche, feuille sous 840,
-  /// panneau au-dessus. Le rappel `onOuvrirEleve` est ensuite prevenu.
+  /// Toute la ligne d'un eleve ouvre sa fiche, feuille sous 840, panneau
+  /// au-dessus. Le rappel `onOuvrirEleve` est ensuite prevenu.
   void _ouvrir(EleveFiche eleve) {
     if (_large) {
       setState(() => _ouvert = eleve.membre.studentId);
@@ -210,9 +203,9 @@ class _CorpsState extends ConsumerState<_Corps> {
     final String groupeId = widget.groupeId;
     final void Function(String sessionId)? onPreparer = widget.onPreparer;
     final void Function(String studentId)? onOuvrirEleve = widget.onOuvrirEleve;
-    // Ligne 7 (27/10/2026) : la classe etait dans mes classes, la relecture
-    // (veille de fraicheur) ne l'y trouve plus : « Cette classe n'existe
-    // plus. », retour a la Journee.
+    // Ligne 7 : la classe etait dans mes classes, la relecture (veille de
+    // fraicheur) ne l'y trouve plus : « Cette classe n'existe plus. », retour a
+    // la Journee.
     bool contient(List<GroupeEnseignant> lus) =>
         lus.any((GroupeEnseignant g) => g.id == groupeId);
     ref.listen<AsyncValue<List<GroupeEnseignant>>>(groupesEnseignantProvider, (
@@ -277,9 +270,9 @@ class _CorpsState extends ConsumerState<_Corps> {
 
     if (groupe == null) {
       // `mes_groupes_v` ne rend que les groupes actifs de l'appelant : une
-      // absence ici n'est pas une erreur de lecture. H23 (18/12/2026) : c'est
-      // peut-etre la Classe d'une seance qu'il remplace, ou qu'on lui propose ;
-      // sinon un groupe cloture ou celui d'un collegue.
+      // absence ici n'est pas une erreur de lecture. C'est peut-etre la Classe
+      // d'une seance qu'il remplace, ou qu'on lui propose ; sinon un groupe
+      // cloture ou celui d'un collegue.
       return _VueRemplacant(groupeId: groupeId, membres: membres.requireValue);
     }
 
@@ -308,9 +301,9 @@ class _CorpsState extends ConsumerState<_Corps> {
             },
       onRevue: () => GoRouter.of(context).push(Routes.revuePour(groupe.id)),
     );
-    // EN-3 : « Ressources recentes », trois au plus (planche 2). « Voir tout »
-    // n'est pas pose : aucune destination enseignant ne liste encore les
-    // ressources d'une Classe.
+    // « Ressources recentes », trois au plus (planche 2). « Voir tout » n'est
+    // pas pose : aucune destination enseignant ne liste encore les ressources
+    // d'une Classe.
     final Widget ressources = BlocBibliotheque(
       emplacement: SlotBibliotheque(groupeId: groupe.id),
       titre: t.enseignant.ficheGroupe.ressourcesTitre,
@@ -321,9 +314,9 @@ class _CorpsState extends ConsumerState<_Corps> {
       progressionGroupeProvider(groupe.id),
     );
 
-    // CARTES-PERSO-1 : les cartes de la Classe, que l'enseignant touche pour
-    // les modifier (la capacite vient de leur lecture, jamais du role). La
-    // prochaine seance, quand elle est lue, devient l'echeance proposee.
+    // Les cartes de la Classe, que l'enseignant touche pour les modifier (la
+    // capacite vient de leur lecture, jamais du role). La prochaine seance,
+    // quand elle est lue, devient l'echeance proposee.
     final Widget cartes = BlocCartesClasse(
       groupeId: groupe.id,
       prochaineSeance: ref
@@ -337,16 +330,15 @@ class _CorpsState extends ConsumerState<_Corps> {
     // La Classe, dans l'ordre de lecture : seance, preparation, cartes,
     // progression, ressources.
     final List<Widget> classe = <Widget>[
-      // H26 (18/12/2026) : les seances annulees qui tombent avant la
-      // prochaine seance, chacune avec sa raison (la carte de seance lit
-      // l'horloge de la Classe, qui ne rend jamais une seance annulee).
+      // Les seances annulees qui tombent avant la prochaine seance, chacune
+      // avec sa raison (la carte de seance lit l'horloge de la Classe, qui ne
+      // rend jamais une seance annulee).
       SeancesAnnuleesClasse(groupeId: groupe.id, ecartApres: Ecart.vLg),
       seance,
       Ecart.vSection,
       preparation,
-      // L11 (maquette `enseignant/classe.html`, `LOTS-MAQUETTES` L11) : les
-      // reglages rares sont derriere « Reglages de la classe » ; chacun garde
-      // son contenu, sa capacite et ses regles (E-14).
+      // Les reglages rares sont derriere « Reglages de la classe » ; chacun
+      // garde son contenu, sa capacite et ses regles (E-14).
       Ecart.vSection,
       GroupeReglages(
         lignes: <LigneRubrique>[
@@ -363,9 +355,9 @@ class _CorpsState extends ConsumerState<_Corps> {
         ],
       ),
       if (_reglagesOuverts) ...<Widget>[
-        // CORRIGER-SOURATE-DIRECTION : les sourates que l'enseignant a validees
-        // dans les 24 dernieres heures se retirent ici aussi ; rien quand il n'y
-        // en a pas (le serveur en decide, jamais le role).
+        // Les sourates que l'enseignant a validees dans les 24 dernieres heures
+        // se retirent ici aussi ; rien quand il n'y en a pas (le serveur en
+        // decide, jamais le role).
         SouratesRetirablesClasse(
           groupeId: groupe.id,
           afficherSiVide: false,
@@ -375,18 +367,18 @@ class _CorpsState extends ConsumerState<_Corps> {
               m.studentId: m.prenom ?? m.identifiantImmuable,
           },
         ),
-        // PORTS-CARTES-CLASSE : sans serveur, ni bloc de cartes ni son ecart.
+        // Sans serveur, ni bloc de cartes ni son ecart.
         if (ref.watch(cartesClasseOuvertesProvider)) ...<Widget>[
           Ecart.vSection,
           cartes,
         ],
-        // LIVE-PAUSE-01 : la pause programmee de la Classe (la capacite vient de
-        // la lecture du reglage, jamais du role).
+        // La pause programmee de la Classe (la capacite vient de la lecture du
+        // reglage, jamais du role).
         Ecart.vSection,
         BlocPauseClasse(groupeId: groupe.id),
       ],
-      // NON-BRANCHE-LIVRAISON 5 : le Retour eclair des eleves, agrege et
-      // anonyme, au-dessus du seuil du serveur. Une lecture, aucune corvee.
+      // Le Retour eclair des eleves, agrege et anonyme, au-dessus du seuil du
+      // serveur. Une lecture, aucune corvee.
       BlocTendanceFeedback(groupeId: groupe.id, ecartAvant: Ecart.vSection),
       if (avancement != null) ...<Widget>[
         Ecart.vSection,
@@ -394,10 +386,10 @@ class _CorpsState extends ConsumerState<_Corps> {
       ],
       Ecart.vSection,
       ressources,
-      // COM-F : les emplacements des Communications (annonces de la Classe,
-      // entree des Messages), vides tant que leurs voies ne les remplissent
-      // pas ; en fin de section, l'ecart entre sections se pose avant eux,
-      // rendu seulement quand ils rendent quelque chose.
+      // Les emplacements des Communications (annonces de la Classe, entree des
+      // Messages), vides tant que leurs voies ne les remplissent pas ; en fin
+      // de section, l'ecart entre sections se pose avant eux, rendu seulement
+      // quand ils rendent quelque chose.
       AnnoncesDeClasse(classeId: groupe.id, ecartAvant: Ecart.vSection),
       EntreeMessagesContexte(
         type: TypeObjetLie.classe,
@@ -406,10 +398,8 @@ class _CorpsState extends ConsumerState<_Corps> {
       ),
     ];
 
-    // [RESPONSIVE] EN-3 (planche 2, rectification 5) : sur bureau, deux
-    // colonnes, la Classe au debut et les eleves a la fin. Deux colonnes
-    // seulement quand la largeur utile divisee par le facteur de texte
-    // atteint 840 ; en dessous, une colonne : la Classe puis les eleves.
+    // Deux colonnes seulement quand la largeur utile divisee par le facteur de
+    // texte atteint 840 ; en dessous, une colonne : la Classe puis les eleves.
     // Chaque colonne est un `FocusTraversalGroup`, le focus suit l'ordre de
     // lecture. Pas d'onglets, pas de troisieme zone.
     final Widget colonnes = LayoutBuilder(
@@ -465,9 +455,8 @@ class _CorpsState extends ConsumerState<_Corps> {
         );
       },
     );
-    // NAV-FAMILLE-ENSEIGNANT (contrat de navigation §4) : sur ordinateur, la
-    // touche retour ferme d'abord le panneau de l'eleve, pas la Classe. Hors
-    // routeur (une fiche montee seule), rien a ecouter.
+    // Sur ordinateur, la touche retour ferme d'abord le panneau de l'eleve, pas
+    // la Classe. Hors routeur (une fiche montee seule), rien a ecouter.
     if (Router.maybeOf(context)?.backButtonDispatcher == null) return colonnes;
     return BackButtonListener(
       onBackButtonPressed: () async {
@@ -529,7 +518,7 @@ class _Rangee extends StatelessWidget {
   }
 }
 
-/// La carte de la prochaine seance, vue par l'enseignant (CLS-ENS-01, 02).
+/// La carte de la prochaine seance, vue par l'enseignant.
 ///
 /// La **meme** `CarteSession` que l'eleve, avec `RoleEntree.enseignant` : a
 /// l'ouverture, l'emplacement devient « Preparer l'entree », qui mene a la
@@ -545,13 +534,12 @@ class _Seance extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Lot salle 3 (pilote, 25/10/2026, test K4 du directeur) : la carte ne
-    // depend plus de `groupeProvider`. Celui-ci lit `mes_groupes_famille_v`,
-    // qui ne rend une ligne qu'a l'eleve ou a son foyer : pour l'enseignant,
-    // la carte disait « Aucune seance prevue » pendant une seance en cours,
-    // sans jamais lire l'horloge. L'identite vient de la fiche ; la seance,
-    // de l'horloge de la Classe (`horloge_classe`) ; « Aucune seance prevue »
-    // seulement quand l'horloge ne rend rien.
+    // Lot salle 3 : la carte ne depend plus de `groupeProvider`. Celui-ci lit
+    // `mes_groupes_famille_v`, qui ne rend une ligne qu'a l'eleve ou a son
+    // foyer : pour l'enseignant, la carte disait « Aucune seance prevue »
+    // pendant une seance en cours, sans jamais lire l'horloge. L'identite vient
+    // de la fiche ; la seance, de l'horloge de la Classe (`horloge_classe`) ; «
+    // Aucune seance prevue » seulement quand l'horloge ne rend rien.
     final GroupSummaryVM classe = GroupSummaryVM(
       groupeId: groupe.id,
       libelle: groupe.libelle,
@@ -587,13 +575,11 @@ class _Seance extends ConsumerWidget {
       return AppCard(
         dominante: true,
         child: EmptyState(
-          // FINITIONS-CORR2-1 : le message, en style titre, dit seulement ce
-          // qui a echoue ; la cause probable et quoi faire passent dans la
-          // ligne d'invitation.
+          // Le message, en style titre, dit seulement ce qui a echoue ; la
+          // cause probable et quoi faire passent dans la ligne d'invitation.
           message: t.classe.entree.indisponibleCourt,
           invitation: t.classe.entree.indisponibleInvitation,
           icone: AppIcons.cours,
-          // EA-HL-DOUBLE-1f : « Reessayez dans un instant » a son bouton.
           registre: RegistreVide.actionnable,
           libelleAction: t.classe.entree.reessayer,
           onAction: () => ref
@@ -617,8 +603,6 @@ class _Seance extends ConsumerWidget {
 
     final bool annulee = ref.watch(seanceAnnuleeProvider(groupeId));
     final bool lectureEchouee = flux.hasError && tic == null;
-    // P6-SEANCE-NUMERO : le rang de la seance, lu sur les seances de
-    // l'enseignant (calcule par le serveur) ; rien tant qu'il n'est pas rendu.
     int? numero;
     for (final SeanceEnseignant s
         in ref.watch(seancesEnseignantProvider).value ??
@@ -664,8 +648,8 @@ class _Seance extends ConsumerWidget {
     );
   }
 
-  /// Le chemin vers la salle : on entre directement (lot salle 3, pilote,
-  /// 25/10/2026), camera et micro fermes, sans page de preparation. Le billet passe par `extra`, jamais par l'URL (ADR-005).
+  /// Le chemin vers la salle : on entre directement, camera et micro fermes,
+  /// sans page de preparation. Le billet passe par `extra`, jamais par l'URL.
   static void Function(String) _versPreparation(
     BuildContext context,
     String groupeId,
@@ -683,8 +667,8 @@ class _Seance extends ConsumerWidget {
       );
 }
 
-/// SALLE-1D (F04) : la derniere seance terminee de la Classe [groupeId], dont
-/// le cahier est depose, couvert par la semaine ou attendu ; `null` sans seance de ce genre.
+/// La derniere seance terminee de la Classe [groupeId], dont le cahier est
+/// depose, couvert par la semaine ou attendu ; `null` sans seance de ce genre.
 SeanceEnseignant? _derniereATransmettre(
   List<SeanceEnseignant>? seances,
   String groupeId,
@@ -719,9 +703,9 @@ class _Preparation extends ConsumerWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
 
-    // SALLE-1D (F04) : la transmission de la derniere seance de la Classe,
-    // lue sur les seances de l'enseignant (le serveur dit si son cahier est
-    // depose) ; « En attente d'envoi » tant qu'il reste sur cet appareil.
+    // La transmission de la derniere seance de la Classe, lue sur les seances
+    // de l'enseignant (le serveur dit si son cahier est depose) ; « En attente
+    // d'envoi » tant qu'il reste sur cet appareil.
     final SeanceEnseignant? derniere = _derniereATransmettre(
       ref.watch(seancesEnseignantProvider).value,
       groupeId,
@@ -873,16 +857,16 @@ class _BandeauClasse extends StatelessWidget {
   }
 }
 
-/// L'identite de la Classe, la **meme** que chez l'eleve (CL-4.4b).
+/// L'identite de la Classe, la **meme** que chez l'eleve.
 ///
 /// `IdentiteGroupe` partage : le nom de la Classe en titre, le cours et le
-/// niveau, l'enseignant, puis la capacite en petite `StatusPill`
-/// (« 3 eleves sur 6 places »). Le rendez-vous hebdomadaire tient sur une
-/// ligne discrete. Aucune tuile « places libres » pleine largeur.
+/// niveau, l'enseignant, puis la capacite en petite `StatusPill` (« 3 eleves
+/// sur 6 places »). Le rendez-vous hebdomadaire tient sur une ligne discrete.
+/// Aucune tuile « places libres » pleine largeur.
 ///
-/// Tant que le resume de la Classe n'est pas lu, ou s'il ne peut pas l'etre,
-/// le nom, l'horaire et la capacite se lisent sur `mes_groupes_v`, dans le
-/// meme ordre et la meme forme.
+/// Tant que le resume de la Classe n'est pas lu, ou s'il ne peut pas l'etre, le
+/// nom, l'horaire et la capacite se lisent sur `mes_groupes_v`, dans le meme
+/// ordre et la meme forme.
 class _EnteteGroupe extends ConsumerWidget {
   const _EnteteGroupe({required this.groupe});
 
@@ -891,15 +875,14 @@ class _EnteteGroupe extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Une seule visio commune par semaine depuis le pivot : le creneau du
-    // groupe EST l'heure du cours.
-    // HORLOGE-ET-LIEU (B1) : l'heure de la personne d'abord, « Heure de La
-    // Mecque » en second ; jamais l'heure enregistree de la classe, brute.
+    // groupe EST l'heure du cours. L'heure de la personne d'abord, « Heure de
+    // La Mecque » en second ; jamais l'heure enregistree de la classe, brute.
     final CleCreneau cle = (
       jour: groupe.creneau.jour,
       heure: groupe.creneau.heure,
       fuseau: groupe.creneau.fuseau,
     );
-    // HORAIRES-MINUTES (04/12/2026) : une classe a 18:30 se lit a 18:30.
+    // Une classe a 18:30 se lit a 18:30.
     final int minute = groupe.creneau.minute;
     final ({String jour, String heure}) parties = partiesDuCreneau(
       creneauLu(
@@ -915,15 +898,13 @@ class _EnteteGroupe extends ConsumerWidget {
       heure: parties.heure,
     );
     // Enfants ou Adultes : une information pedagogique, sur la ligne de
-    // contexte discrete (revue CL-4.R, m7). Cles existantes, aucune jumelle.
-    // P6-AGE-GENRE-CLASSE : le genre de la classe y rejoint le public
-    // (« Filles », « Enfants · Mixte »).
+    // contexte discrete. Cles existantes, aucune jumelle.
     final String typePublic =
         libellePublicClasse(groupe.type, groupe.genre) ?? '';
     final GroupSummaryVM? resume = ref.watch(groupeProvider(groupe.id)).value;
     if (resume != null) {
       // Initiales en repli, jamais de pastille « Photo a fournir » ici :
-      // l'enseignant lit sa Classe, pas son dossier (CL-4.4).
+      // l'enseignant lit sa Classe, pas son dossier.
       return IdentiteGroupe(
         groupe: resume,
         repliInitiales: true,
@@ -977,11 +958,10 @@ class _EnteteGroupe extends ConsumerWidget {
   }
 }
 
-/// H23 (18/12/2026) : l'offre de remplacement de la Classe [groupeId] que
-/// l'enseignant connecte lit, ou nulle. Celle qu'il assure d'abord (la plus
-/// proche), puis celle ou il est retenu, puis celle qu'on lui propose, puis
-/// celle qui se prepare. Une seance prise par un collegue n'ouvre rien : la
-/// Classe n'est pas la sienne.
+/// L'offre de remplacement de la Classe [groupeId] que l'enseignant connecte
+/// lit, ou nulle. Celle qu'il assure d'abord (la plus proche), puis celle ou il
+/// est retenu, puis celle qu'on lui propose, puis celle qui se prepare. Une
+/// seance prise par un collegue n'ouvre rien : la Classe n'est pas la sienne.
 OffreCommune? offreRemplacementDeLaClasse(
   List<OffreCommune> offres,
   String groupeId,
@@ -1005,13 +985,13 @@ OffreCommune? offreRemplacementDeLaClasse(
   return null;
 }
 
-/// H23 (18/12/2026, plainte du directeur) : « Voir la classe » ne dit plus au
-/// remplacant « Cette classe n'est pas l'une des votres ». La fiche montre la
-/// seance qu'il assure, avec les eleves que le serveur lui ouvre
-/// (`mon_groupe_detail`, migration 20261220300000), ou celle qu'on lui
-/// propose, avec seulement ce que montre sa carte (Classe, date, heure,
-/// duree, effectif). La phrase dit la verite de l'objet ; le geste reste dans
-/// Remplacements, jamais ici. Sans offre lue pour cette Classe, l'etat d'avant.
+/// « Voir la classe » ne dit plus au remplacant « Cette classe n'est pas l'une
+/// des votres ». La fiche montre la seance qu'il assure, avec les eleves que le
+/// serveur lui ouvre (`mon_groupe_detail`, migration 20261220300000), ou celle
+/// qu'on lui propose, avec seulement ce que montre sa carte (Classe, date,
+/// heure, duree, effectif). La phrase dit la verite de l'objet ; le geste reste
+/// dans Remplacements, jamais ici. Sans offre lue pour cette Classe, l'etat
+/// d'avant.
 class _VueRemplacant extends ConsumerWidget {
   const _VueRemplacant({required this.groupeId, required this.membres});
 
@@ -1212,8 +1192,8 @@ class _Membres extends StatelessWidget {
             registre: RegistreVide.subi,
           )
         else
-          // Une seule surface groupee, une ligne par eleve (CL-4.4b), jamais
-          // une carte par eleve.
+          // Une seule surface groupee, une ligne par eleve, jamais une carte
+          // par eleve.
           GroupeReglages(
             lignes: <LigneRubrique>[
               for (final MembreSeance membre in membres)
@@ -1249,14 +1229,14 @@ class _Membres extends StatelessWidget {
 
 /// Un eleve, une ligne : sa photo (`PhotoEleve`, initiales en repli ; E5,
 /// K-44), son prenom en titre, puis une seule ligne secondaire « niveau ·
-/// reprise ». Aucun indicateur par eleve (N2 du directeur, 27/09, EN-IND). En
-/// texte neutre : rien de ce que R15 interdit, le modele n'en porte pas.
+/// reprise ». Aucun indicateur par eleve. En texte neutre : rien de ce que R15
+/// interdit, le modele n'en porte pas.
 ///
 /// L'identifiant immuable reste lisible, discret, en fin de ligne.
 ///
 /// Avec [onOuvrirEleve], **toute la ligne** est une seule cible, lue d'un bloc,
-/// sans icone d'action concurrente (UX_REVIEW_04 n° 9 d). Sans lui, la ligne
-/// ne se presse pas (`MergeSemantics`).
+/// sans icone d'action concurrente (UX_REVIEW_04 n° 9 d). Sans lui, la ligne ne
+/// se presse pas (`MergeSemantics`).
 LigneRubrique _ligneMembre(
   MembreSeance membre,
   ProjectionEleve? projection,
@@ -1266,14 +1246,12 @@ LigneRubrique _ligneMembre(
 ) {
   final String? niveau = membre.niveau?.trim();
   final String? page = projection?.pageReprise?.trim();
-  // Une seule ligne secondaire (K-42 style §4) : le dernier point reste dans
-  // la fiche eleve (ENS-11), qu'une pression sur la ligne ouvre.
-  // RTL-ISOL-1 : chaque segment ecrit dans l'autre sens que l'interface
-  // (« Niveau 1 » en arabe), et la page dans l'autre sens que sa phrase
-  // (« الاستئناف: Page 24 »), est isole : le separateur suit le sens de
-  // l'interface et rien ne se melange. Ordre des segments : celui de
-  // l'interface, niveau d'abord (option la plus prudente, decide par
-  // delegation le 09/10, regle DIR-REP-1).
+  // Une seule ligne secondaire : le dernier point reste dans la fiche eleve,
+  // qu'une pression sur la ligne ouvre. Chaque segment ecrit dans l'autre sens
+  // que l'interface (« Niveau 1 » en arabe), et la page dans l'autre sens que
+  // sa phrase (« الاستئناف: Page 24 »), est isole : le separateur suit le sens
+  // de l'interface et rien ne se melange. Ordre des segments : celui de
+  // l'interface, niveau d'abord.
   final String legende = <String>[
     if (niveau != null && niveau.isNotEmpty) isolerSiAutreSens(niveau, sens),
     if (page != null && page.isNotEmpty)
@@ -1290,8 +1268,8 @@ LigneRubrique _ligneMembre(
     // `libelle` rend le prenom, ou l'identifiant immuable quand la base l'a
     // masque en observation.
     libelle: membre.libelle,
-    // La photo de l'eleve, visible de son enseignant (E5, decision du
-    // directeur du 26/09/2026, K-44). La ligne est lue par le prenom.
+    // La photo de l'eleve, visible de son enseignant. La ligne est lue par le
+    // prenom.
     meneur: ExcludeSemantics(
       child: PhotoEleve(
         prenom: membre.libelle,
@@ -1300,7 +1278,7 @@ LigneRubrique _ligneMembre(
         diametre: AppAvatar.petit,
       ),
     ),
-    // L'identifiant immuable reste lisible, discret, en fin de ligne. [A11Y]
+    // L'identifiant immuable reste lisible, discret, en fin de ligne.
     valeur: membre.identifiantImmuable == membre.libelle
         ? null
         : membre.identifiantImmuable,
@@ -1313,13 +1291,13 @@ LigneRubrique _ligneMembre(
 }
 
 /// « Progression de la Classe » en une ligne : l'etape commune et sa valeur
-/// ecrites, puis la barre, en un seul noeud (UX_REVIEW_04 n° 9 b). Une
-/// barre, jamais un anneau.
+/// ecrites, puis la barre, en un seul noeud (UX_REVIEW_04 n° 9 b). Une barre,
+/// jamais un anneau.
 ///
-/// COUPE-MOTS-3 : le texte a la moitie de la ligne, la barre l'autre. Quand
-/// le mot le plus long du texte n'y tient pas (« Chapit / re 1 » a 320 px,
-/// texte x2, Interface guidee), la barre passe dessous et le texte prend
-/// toute la ligne : il passe a la ligne entre les mots, jamais dans un mot.
+/// Le texte a la moitie de la ligne, la barre l'autre. Quand le mot le plus
+/// long du texte n'y tient pas (« Chapit / re 1 » a 320 px, texte x2, Interface
+/// guidee), la barre passe dessous et le texte prend toute la ligne : il passe
+/// a la ligne entre les mots, jamais dans un mot.
 class _ProgressionClasse extends StatelessWidget {
   const _ProgressionClasse({required this.valeur});
 

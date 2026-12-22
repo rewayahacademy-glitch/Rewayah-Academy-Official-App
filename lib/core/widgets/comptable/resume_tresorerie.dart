@@ -9,14 +9,11 @@ import '../app_card.dart';
 import '../montant_argent.dart';
 import '../montant_sensible.dart';
 
-/// La synthese de tresorerie (`AvailableTreasurySummary`, spec §11 ; CPT-F) :
-/// **la Tresorerie libre est le chiffre central**, en grand ; la tresorerie
-/// detenue, les fonds proteges et le transit en dessous, plus petits. Le
-/// solde brut n'est jamais presente comme de l'argent depensable ; aucun
-/// « Disponible » ni « Reservee » (DR-07). Tous les montants sont masquables.
-///
-/// Posee par CPT-F pour W01 (zone 1) et W04 ; **propriete de CPT-TRES-1
-/// ensuite** (`20_comptable/02_DECOUPAGE.md`), CPT-JOUR l'importe seulement.
+/// La synthese de tresorerie : **la Tresorerie libre est le chiffre central**,
+/// en grand ; la tresorerie detenue, les fonds proteges et le transit en
+/// dessous, plus petits. Le solde brut n'est jamais presente comme de l'argent
+/// depensable ; aucun « Disponible » ni « Reservee ». Tous les montants sont
+/// masquables.
 class ResumeTresorerie extends StatelessWidget {
   /// Cree la synthese.
   const ResumeTresorerie(this.synthese, {super.key});

@@ -79,8 +79,8 @@ class PresentationEnseignantSupabase implements PortPresentationEnseignant {
         },
       );
     } on PostgrestException catch (e) {
-      // H21 : la bio contient un telephone, un courriel ou un lien ; le
-      // serveur n'a rien ecrit, l'ecran dit pourquoi.
+      // La bio contient un telephone, un courriel ou un lien ; le serveur n'a
+      // rien ecrit, l'ecran dit pourquoi.
       if (e.code == codeBioRefusee) throw const BioRefusee();
       rethrow;
     }

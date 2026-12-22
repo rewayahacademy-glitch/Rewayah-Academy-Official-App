@@ -128,7 +128,7 @@ class ResultatRechargePage extends ConsumerWidget {
   /// « Revenir aux soldes sans payer », sous le formulaire.
   static const Key sansPayerKey = Key('resultat.sansPayer');
 
-  /// PAY-UX : « Reprendre le paiement », un formulaire neuf.
+  /// « Reprendre le paiement », un formulaire neuf.
   static const Key reprendreKey = Key('resultat.reprendre');
 
   /// La ligne d'un profil dans la repartition.
@@ -180,7 +180,7 @@ class ResultatRechargePage extends ConsumerWidget {
           valeur: lecture,
           squelette: const Skeleton.liste(),
           onReessayer: relire,
-          // D5 : une lecture manquee ne dit jamais que rien n'est paye.
+          // Une lecture manquee ne dit jamais que rien n'est paye.
           erreurVersEtat: (Object _, VoidCallback? reessayer) => EtatSysteme(
             nature: NatureEtat.echecServeur,
             titre: t.adulte.recharge.resultat.lectureEchecTitre,
@@ -232,8 +232,8 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
   /// Le formulaire n'a pas pu se monter.
   bool _echec = false;
 
-  /// PAY-UX : la source, gardee pour oublier le formulaire a la sortie (la
-  /// lecture d'un provider n'est plus permise pendant `dispose`).
+  /// La source, gardee pour oublier le formulaire a la sortie (la lecture d'un
+  /// provider n'est plus permise pendant `dispose`).
   SourceFormulairePaiement? _source;
 
   @override
@@ -243,9 +243,8 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
     if (port case final SourceFormulairePaiement source) _source = source;
   }
 
-  /// PAY-UX (constat du directeur du 02/11/2026) : un formulaire quitte sans
-  /// payer ne se remonte jamais tel quel ; au retour, « Reprendre le
-  /// paiement » en demande un neuf au serveur.
+  /// Un formulaire quitte sans payer ne se remonte jamais tel quel ; au retour,
+  /// « Reprendre le paiement » en demande un neuf au serveur.
   @override
   void dispose() {
     if (!_oublie) _source?.oublierFormulaire(widget.commandeId);
@@ -451,8 +450,8 @@ class _ContenuResultat extends ConsumerWidget {
             onPress: onActualiser,
           )
         : null;
-    // PAY-UX : une commande qui attend encore le prestataire, quittee sans
-    // payer, se reprend par un formulaire NEUF (le serveur ferme l'ancien).
+    // Une commande qui attend encore le prestataire, quittee sans payer, se
+    // reprend par un formulaire NEUF (le serveur ferme l'ancien).
     final PortRechargeFoyer port = ref.watch(portRechargeFoyerProvider);
     final bool rouvrable =
         etat == EtatPaiement.attenteConfirmation &&
@@ -460,9 +459,9 @@ class _ContenuResultat extends ConsumerWidget {
         port is SourceFormulairePaiement &&
         (port as SourceFormulairePaiement).peutRouvrir(suivi.commandeId);
     final Widget? bandeau = switch (etat) {
-      // PAY-UX (T3) : quand la reprise est offerte, le bandeau ne dit pas
-      // « Ne payez pas une seconde fois » a cote de « Reprendre le paiement » :
-      // il dit pourquoi reprendre est sur.
+      // Quand la reprise est offerte, le bandeau ne dit pas « Ne payez pas une
+      // seconde fois » a cote de « Reprendre le paiement » : il dit pourquoi
+      // reprendre est sur.
       EtatPaiement.attenteConfirmation when rouvrable => BandeauAttention(
         key: ResultatRechargePage.bandeauKey,
         ton: TonEtat.accent,
@@ -504,7 +503,7 @@ class _ContenuResultat extends ConsumerWidget {
             libelle: _LibelleRevenir.de(context, r.retourSoldes),
             geste: onRevenir,
           ),
-          // La selection n'est jamais perdue (guide §5.4).
+          // La selection n'est jamais perdue.
           EtatPaiement.echec => (
             cle: ResultatRechargePage.reessayerKey,
             libelle: r.reessayer,
@@ -648,8 +647,8 @@ class _ContenuResultat extends ConsumerWidget {
         Ecart.vLg,
         titre(r.repartition),
         Ecart.vSm,
-        // On voit toujours a qui va chaque montant (guide §5.3) ; le nouveau
-        // solde, seulement quand la source le rend (`termine`).
+        // On voit toujours a qui va chaque montant ; le nouveau solde,
+        // seulement quand la source le rend (`termine`).
         KeyedSubtree(
           key: ResultatRechargePage.repartitionKey,
           child: CarteLignes(
@@ -710,10 +709,10 @@ class _ContenuResultat extends ConsumerWidget {
   }
 }
 
-/// PAY-UX : « Reprendre le paiement » d'une commande qui attend encore le
-/// prestataire. Le serveur ferme l'ancien formulaire (jamais un formulaire
-/// deja paye) puis en ouvre un neuf ; s'il n'a pas pu le fermer, rien ne
-/// s'ouvre et la phrase le dit (rien n'est paye deux fois).
+/// « Reprendre le paiement » d'une commande qui attend encore le prestataire.
+/// Le serveur ferme l'ancien formulaire (jamais un formulaire deja paye) puis
+/// en ouvre un neuf ; s'il n'a pas pu le fermer, rien ne s'ouvre et la phrase
+/// le dit (rien n'est paye deux fois).
 class _ReprendrePaiement extends ConsumerStatefulWidget {
   const _ReprendrePaiement({required this.commandeId});
 

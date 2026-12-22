@@ -22,8 +22,8 @@ import '../../core/theme/app_delais.dart';
 import 'mission_controle.dart';
 import 'observation_controle.dart';
 
-/// Les faits d'une visite (doc 08 §1.1, C4) : releves par le systeme, jamais
-/// saisis par le controleur.
+/// Les faits d'une visite : releves par le systeme, jamais saisis par le
+/// controleur.
 @immutable
 class FaitsVisite {
   /// Cree les faits.
@@ -65,9 +65,9 @@ class FaitsVisite {
   }
 }
 
-/// Les faits de la visite de la seance donnee, ou nuls. Lus PAR SEANCE
-/// (CTRL-SEANCE-1) : le compte rendu de la Classe A ne montre jamais le
-/// releve de la Classe B. **Neutre par defaut** : aucun appel reseau.
+/// Les faits de la visite de la seance donnee, ou nuls. Lus PAR SEANCE : le
+/// compte rendu de la Classe A ne montre jamais le releve de la Classe B.
+/// **Neutre par defaut** : aucun appel reseau.
 final FutureProviderFamily<FaitsVisite?, String> faitsVisiteProvider =
     FutureProvider.family<FaitsVisite?, String>(
       (Ref _, String _) async => null,
@@ -78,10 +78,8 @@ enum ChoixCompteRendu {
   /// Rien a signaler : envoi en une action.
   rienASignaler,
 
-  /// Ajouter une observation : parcours CTR-03A.
   ajouterObservation,
 
-  /// Signaler un point important : parcours CTR-03A.
   pointImportant,
 }
 
@@ -100,9 +98,9 @@ String adresseObservation(
   queryParameters: <String, String>{'choix': choix.name, 'seance': ?seanceId},
 ).toString();
 
-/// L'adresse du compte rendu (CTR-03) a [chemin] pour la visite [seanceId]
-/// (revue CT-R B1) : la sortie de salle, la reprise depuis le Controle ou
-/// l'Historique et un rechargement de la PWA rouvrent CETTE visite.
+/// L'adresse du compte rendu a [chemin] pour la visite [seanceId] (revue CT-R
+/// B1) : la sortie de salle, la reprise depuis le Controle ou l'Historique et
+/// un rechargement de la PWA rouvrent CETTE visite.
 String adresseCompteRendu(
   String chemin,
   String? seanceId, {
@@ -130,7 +128,7 @@ ChoixCompteRendu choixObservationDepuis(
       : ChoixCompteRendu.ajouterObservation;
 }
 
-/// Le port d'envoi du compte rendu. L'implementation reelle attend BR-1.
+/// Le port d'envoi du compte rendu.
 abstract interface class EnvoiCompteRendu {
   /// Transmet a l'administration la visite de [seanceId] et ses faits
   /// automatiques, des la sortie de la salle, sans geste du controleur (C2).
@@ -143,8 +141,8 @@ abstract interface class EnvoiCompteRendu {
   /// le serveur n'a pas confirme : aucun succes n'est affiche sans reponse.
   Future<void> envoyer(String seanceId, ChoixCompteRendu choix);
 
-  /// Joint [observation] (CTR-03A) au rapport deja transmis de la visite
-  /// [seanceId]. Leve une exception si le serveur n'a pas confirme.
+  /// Joint [observation] au rapport deja transmis de la visite [seanceId]. Leve
+  /// une exception si le serveur n'a pas confirme.
   Future<void> envoyerObservation(
     String seanceId,
     ObservationControle observation,
@@ -204,8 +202,8 @@ Future<void> transmettreVisiteATerminer(WidgetRef ref, String seanceId) async {
   final EnvoiCompteRendu port = ref.read(envoiCompteRenduProvider);
   suivi.marquer(seanceId, TransmissionVisite.enCours);
   try {
-    // Sans reponse dans le delai maximal : « non confirmee », Reessayer
-    // (CTRL-DELAI-1), jamais « en cours » pour toujours.
+    // Sans reponse dans le delai maximal : « non confirmee », Reessayer, jamais
+    // « en cours » pour toujours.
     await port.transmettreVisite(seanceId).timeout(AppDelais.requeteMax);
     suivi.marquer(seanceId, TransmissionVisite.transmise);
   } on Object {
@@ -217,10 +215,10 @@ Future<void> transmettreVisiteATerminer(WidgetRef ref, String seanceId) async {
 final Provider<EnvoiCompteRendu> envoiCompteRenduProvider =
     Provider<EnvoiCompteRendu>((Ref _) => const EnvoiCompteRenduIndisponible());
 
-/// Les comptes rendus commences et non envoyes (« A terminer », doc 08
-/// CTR-01), indexes par seance, dans l'ordre d'ouverture. Deux visites a
-/// terminer coexistent : aucune n'en remplace une autre (revue CT-R B1).
-/// **En memoire seulement** (C12), jamais persiste.
+/// Les comptes rendus commences et non envoyes, indexes par seance, dans
+/// l'ordre d'ouverture. Deux visites a terminer coexistent : aucune n'en
+/// remplace une autre (revue CT-R B1). **En memoire seulement** (C12), jamais
+/// persiste.
 class CompteRenduATerminer extends Notifier<Map<String, CompteRenduEnSuspens>> {
   @override
   Map<String, CompteRenduEnSuspens> build() =>
@@ -281,8 +279,7 @@ class CompteRenduEnSuspens {
   /// Le debut prevu de la seance.
   final DateTime debut;
 
-  /// La mission de la visite : son fil d'echanges (P-CTR-06), nulle si
-  /// inconnue.
+  /// La mission de la visite : son fil d'echanges, nulle si inconnue.
   final String? missionId;
 
   /// La transmission automatique de la visite, nulle avant le depart.

@@ -1,6 +1,5 @@
-// DEPLACER-ENTRETIEN (BE-1j, pilote 17/11/2026) : l'entretien planifie d'un
-// dossier et la feuille « Deplacer l'entretien ». 360 et 1440, francais et
-// arabe. Donnees fictives. Saute sans CAPTURE_DIR.
+// L'entretien planifie d'un dossier et la feuille « Deplacer l'entretien ». 360
+// et 1440, francais et arabe. Donnees fictives. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

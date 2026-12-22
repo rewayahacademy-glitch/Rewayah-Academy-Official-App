@@ -1,17 +1,17 @@
-// COM-FUS : le composer vocal (COM-VOC) branche dans le fil contextuel des
-// Messages et dans les canaux du Studio (Focus compris), et le lecteur des
-// vocaux recus dans les bulles. Rendu dans les vraies pages, avec le faux
-// enregistreur de la demonstration et une horloge fixe.
+// Le composer vocal branche dans le fil contextuel des Messages et dans les
+// canaux du Studio (Focus compris), et le lecteur des vocaux recus dans les
+// bulles. Rendu dans les vraies pages, avec le faux enregistreur de la
+// demonstration et une horloge fixe.
 //
 // Ce qui est verifie :
-// - production (capacite `envoyerVocal` fermee, port neutre) : aucun
-//   composer vocal, ni dans Messages, ni dans un canal du Studio ;
-// - capacite ouverte : le composer est sous le champ ; arreter n'envoie
-//   rien ; seul « Envoyer » envoie, une fois, vers le bon fil ou canal ;
+// - production (capacite `envoyerVocal` fermee, port neutre) : aucun composer
+// vocal, ni dans Messages, ni dans un canal du Studio ;
+// - capacite ouverte : le composer est sous le champ ; arreter n'envoie rien ;
+// seul « Envoyer » envoie, une fois, vers le bon fil ou canal ;
 // - un envoi non confirme puis « Reessayer » rejoue la meme cle ;
 // - Studio : le composer reste en Focus (MinimalComposer) ;
-// - un vocal recu se lit par `LecteurVocalRecu` dans la bulle, sans la
-//   ligne « Message vocal de 0:28 » ;
+// - un vocal recu se lit par `LecteurVocalRecu` dans la bulle, sans la ligne «
+// Message vocal de 0:28 » ;
 // - les cles d'idempotence du texte suivent la bulle, pas le texte.
 
 import 'dart:async';
@@ -158,8 +158,8 @@ void main() {
       // Decision R-28 : le micro est a cote d'« Envoyer », plus un lien
       // sous le champ.
       expect(find.byKey(ComposerVocal.cleEnregistrer), findsNothing);
-      // SUPERPOS-1 (JONCTION-LIGNES-1) : l'envoi est dans le champ, a son
-      // bord de fin ; le micro suit le champ, sur sa ligne.
+      // L'envoi est dans le champ, a son bord de fin ; le micro suit le champ,
+      // sur sa ligne.
       expect(
         tester.getTopLeft(find.byKey(FilDiscussion.cleMicro)).dy,
         tester.getTopLeft(find.byKey(FilDiscussion.champKey)).dy,

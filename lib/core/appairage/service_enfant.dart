@@ -32,16 +32,16 @@ class AppairageReussi {
 
 /// Pourquoi le serveur a refuse un code ou un jeton d'appareil.
 ///
-/// Le serveur ne rend pas de code d'erreur stable (DB-APP-06) : la
-/// correspondance se fait sur les textes connus de `consommer_code_appairage`
-/// et de `profil_du_jeton_appareil` (`0004_inscription_kyc_appairage.sql`,
-/// lignes 671-691 et 808), renvoyes tels quels par la fonction Edge
-/// `session-enfant` dans `{error}`. Un texte inconnu donne le motif general ;
-/// le texte brut n'est jamais affiche.
+/// Le serveur ne rend pas de code d'erreur stable : la correspondance se fait
+/// sur les textes connus de `consommer_code_appairage` et de
+/// `profil_du_jeton_appareil` (`0004_inscription_kyc_appairage.sql`, lignes
+/// 671-691 et 808), renvoyes tels quels par la fonction Edge `session-enfant`
+/// dans `{error}`. Un texte inconnu donne le motif general ; le texte brut
+/// n'est jamais affiche.
 ///
 /// Un code **remplace** par un plus recent est efface en base (`deleted_at`,
-/// ligne 668) et le serveur le dit `code inconnu` : les deux cas partagent
-/// donc un seul motif, et son message le dit.
+/// ligne 668) et le serveur le dit `code inconnu` : les deux cas partagent donc
+/// un seul motif, et son message le dit.
 enum MotifRefusAppairage {
   /// `code inconnu` : faute de frappe, ou code remplace par un plus recent.
   inconnu,
@@ -58,8 +58,8 @@ enum MotifRefusAppairage {
   /// `plafond d'appareils atteint`.
   plafond,
 
-  /// Reponse 429 : pret pour une limitation de debit (DB-APP-07), declenche
-  /// seulement par une reponse du serveur.
+  /// Reponse 429 : pret pour une limitation de debit, declenche seulement par
+  /// une reponse du serveur.
   tropDEssais,
 
   /// Aucune reponse : la requete n'est pas partie.

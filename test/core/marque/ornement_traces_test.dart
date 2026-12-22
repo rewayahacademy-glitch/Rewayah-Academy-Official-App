@@ -9,8 +9,6 @@ import 'package:rewayah_academy/core/widgets/brand_logo.dart';
 import '../../../tool/generer_ornement.dart'
     show cheminGenere, dossiersCouleur, genererSourceOrnement, lireOrnement;
 
-/// Les traces generees de l'ornement (BRAND-ORN-1) : octet pour octet ceux des
-/// SVG du directeur, a jour, et contenus dans leur `viewBox`.
 const Map<String, DessinOrnement> _generes = <String, DessinOrnement>{
   'ornement-plein.svg': ornementPlein,
   'ornement-contour.svg': ornementContour,

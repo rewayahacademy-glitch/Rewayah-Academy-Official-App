@@ -1,5 +1,5 @@
-// ANTI-ROBOT (03/11/2026) : hors web, aucun widget Turnstile ne se monte.
-// Le controleur reste en chargement : un envoi attend, puis part sans jeton.
+// Hors web, aucun widget Turnstile ne se monte. Le controleur reste en
+// chargement : un envoi attend, puis part sans jeton.
 import 'package:flutter/widgets.dart';
 
 import 'anti_robot.dart';

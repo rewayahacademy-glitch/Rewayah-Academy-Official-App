@@ -1,6 +1,6 @@
-// V1-MENAGE (directeur, 29/11/2026) : les pages remplacees n'existent plus, leurs
-// anciennes adresses (notifications deja envoyees, favoris) menent a la page qui
-// les remplace. Le routeur est monte pour de vrai, en demonstration.
+// Les pages remplacees n'existent plus, leurs anciennes adresses (notifications
+// deja envoyees, favoris) menent a la page qui les remplace. Le routeur est
+// monte pour de vrai, en demonstration.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -76,9 +76,8 @@ void main() {
     });
   });
 
-  // LOT 3B, ligne 90 (13/12/2026) : les acces echus des familles n'ont
-  // qu'une page, Familles sur le signal `acces_echu` ; ceux d'une vue de
-  // l'equipe restent dans Comptes.
+  // Ligne 90 : les acces echus des familles n'ont qu'une page, Familles sur le
+  // signal `acces_echu` ; ceux d'une vue de l'equipe restent dans Comptes.
   testWidgets('comptes?filtre=echus ouvre Familles, acces echus', (
     WidgetTester tester,
   ) async {

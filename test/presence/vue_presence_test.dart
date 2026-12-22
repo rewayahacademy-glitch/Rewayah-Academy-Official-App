@@ -259,7 +259,7 @@ void main() {
 
     test('vaut null quand elle n\'y est pas, et ce n\'est pas une anomalie', () {
       // Un controleur n'a aucune ligne lisible, pas meme la sienne : la vue le
-      // lui refuse en base (ADR-011). L'ecran affichera l'inconnu.
+      // lui refuse en base. L'ecran affichera l'inconnu.
       expect(
         maPresence(<PresenceParticipant>[
           _ligne(EtatPresence.presente, profilId: 'p1'),

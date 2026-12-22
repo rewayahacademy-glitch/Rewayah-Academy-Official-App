@@ -1,12 +1,9 @@
-// Captures de recette de la voie CPT-PAY, sur le VRAI routeur et la
-// demonstration (`/demo/comptable?ecran=...`) :
-// - CPT-PAY-1 : W02 Paiements a effectuer et W03 Detail, 390x844 @3 et
-//   1440x900 @1, clair et sombre, puis 320x700 a texte double ;
-// - CPT-PAY-2 : la confirmation d'un paiement seul (montant exact malgre le
-//   masque, R-FIN-04) et le preflight d'un lot (« 11 prets / 1 exclu », recalcul compris).
+// W02 Paiements a effectuer et W03 Detail, 390x844 @3 et 1440x900 @1, clair et
+// sombre, puis 320x700 a texte double ;
+// La confirmation d'un paiement seul et le preflight d'un lot (« 11 prets / 1
+// exclu », recalcul compris).
 //
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Mode
-// d'emploi : `test/capture/LISEZ-MOI.md`.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

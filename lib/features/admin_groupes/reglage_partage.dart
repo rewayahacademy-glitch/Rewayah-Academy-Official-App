@@ -39,9 +39,8 @@ final partageClasseProvider = FutureProvider.autoDispose
           .partageClasse(classeId: classeId);
     });
 
-/// ADM-PED-APR-02 : le groupe « Partage des comptes rendus pedagogiques » de
-/// la fiche d'une classe (inspecteur de bureau et feuille de detail mobile : le
-/// meme widget).
+/// Le groupe « Partage des comptes rendus pedagogiques » de la fiche d'une
+/// classe (inspecteur de bureau et feuille de detail mobile : le meme widget).
 ///
 /// **Aucune fausse bascule.** L'interrupteur montre la valeur que le serveur a
 /// rendue ; il ne change qu'apres confirmation et relecture. Pendant l'envoi il
@@ -235,7 +234,6 @@ class _GroupePartageClasseEtat extends ConsumerState<GroupePartageClasse> {
       return null;
     }
     final l = t.admin.groupes.partage;
-    // HEURES-PROFIL H2 : a l'heure du profil.
     final String date = '${dateCourte(chezMoi(quand))} ${heureChezMoi(quand)}';
     final String? qui = p.modifiePar;
     return qui == null
@@ -252,8 +250,8 @@ class _GroupePartageClasseEtat extends ConsumerState<GroupePartageClasse> {
     AppBottomSheet.ouvrir<void>(
       context,
       titre: l.exceptionsTitre,
-      // FLUIDITE-2 : la liste change a chaque recherche (serveur) ; la
-      // feuille garde sa hauteur au lieu de sauter.
+      // La liste change a chaque recherche (serveur) ; la feuille garde sa
+      // hauteur au lieu de sauter.
       hauteurPleine: true,
       rechercheFixe: recherche,
       enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
@@ -290,8 +288,8 @@ class FeuilleExceptionsPartage extends ConsumerStatefulWidget {
   /// La cle du champ de recherche (tests).
   static const Key rechercheKey = ValueKey<String>('partage-recherche-eleve');
 
-  /// Le champ de recherche d'un eleve, pose dans l'en-tete fixe de la
-  /// feuille (FLUIDITE-2) ; la feuille relit le serveur a chaque saisie.
+  /// Le champ de recherche d'un eleve, pose dans l'en-tete fixe de la feuille ;
+  /// la feuille relit le serveur a chaque saisie.
   static Widget champRecherche(TextEditingController recherche) {
     final l = t.admin.groupes.partage;
     return ChampRecherche(
@@ -543,8 +541,6 @@ class _FeuilleExceptionsPartageEtat
         ],
       ];
     } else if (_eleves.isEmpty && _rechercheLue.isNotEmpty) {
-      // FLUIDITE-2 (pilote, 04/12/2026, arbitrage 3) : une recherche sans
-      // resultat dit une phrase vraie ; cle commune de FORM-L2.
       corps = <Widget>[
         phrase(
           t.commun.selecteurPersonne.aucunResultat(recherche: _rechercheLue),
@@ -642,7 +638,7 @@ class _FeuilleExceptionsPartageEtat
 
 /// La regle d'**un** eleve, en feuille : un choix unique parmi trois, la portee
 /// et la consequence dites avant d'enregistrer (K-58), et l'acces aux comptes
-/// rendus de cet eleve (point d'entree provisoire d'ADM-PED-APR-03).
+/// rendus de cet eleve.
 class FeuilleRegleEleve extends ConsumerStatefulWidget {
   /// Cree la feuille.
   const FeuilleRegleEleve({

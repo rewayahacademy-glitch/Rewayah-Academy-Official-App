@@ -130,8 +130,8 @@ Finder get _suivant => find.byKey(const ValueKey<String>('accords-suivant'));
 bool _actif(WidgetTester tester) =>
     tester.widget<ActionPrincipale>(_suivant).onPress != null;
 
-/// UX-047 (pilote, 02/11/2026) : « Suivant » reste actif ; touche alors
-/// qu'une case manque, il n'envoie rien et signale la case sous elle.
+/// « Suivant » reste actif ; touche alors qu'une case manque, il n'envoie rien
+/// et signale la case sous elle.
 Future<void> _signaleUneCase(WidgetTester tester) async {
   expect(_actif(tester), isTrue);
   await _appuyerSuivant(tester);
@@ -434,7 +434,6 @@ void main() {
       expect(find.text('route-piece'), findsOneWidget);
     });
 
-    // RECRUTEMENT-SANS-SORTIE (directeur, 14/11/2026 ; migration
     // 20261126300000) : la piece demandee en salle 1 se depose aussi apres
     // l'envoi, tant que la candidature est en salle 1 ; avant, elle n'etait
     // plus proposee et 27 candidats ne trouvaient plus de page.
@@ -498,7 +497,7 @@ void main() {
 
         await _cocher(tester, t.accords.caseSavoir);
         await _cocher(tester, t.recrutement.signature.accuse);
-        // FN-102 : le nom est celui du compte, en lecture seule ; rien a taper.
+        // Le nom est celui du compte, en lecture seule ; rien a taper.
         final TextField champ = tester.widget<TextField>(
           find.byKey(const ValueKey<String>('accords-nom')),
         );
@@ -758,8 +757,6 @@ void main() {
       }
     }
 
-    // CAND-Q15 conduite : la section du code de conduite, a l'ecran puis
-    // cochee.
     for (final (String, Size) format in <(String, Size)>[
       ('390x844', const Size(390, 844)),
       ('1440x900', const Size(1440, 900)),

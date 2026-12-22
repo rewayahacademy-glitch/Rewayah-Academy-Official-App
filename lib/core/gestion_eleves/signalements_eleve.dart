@@ -1,14 +1,9 @@
-// V1-E-ELEVES-FAMILLES-B : les signalements ouverts d'un eleve, lus par la
-// direction (CONTRAT-V1 §3.2 : `signalements_ouverts_direction` est « inchangee
-// (vague 2) » ; DECISIONS C7).
-//
 // Une seule source existe aujourd'hui : `student_concern`, depose par un
-// enseignant. Il n'existe aucune lecture serveur des signalements de la
-// famille ni de l'eleve adulte : l'ecran le dit, il n'invente rien. La file
-// existante n'a pas de filtre par eleve : l'adaptateur garde les lignes dont
-// `academy_id` (le matricule) est celui du dossier ; ce filtre est un tri
-// d'affichage, pas une autorisation (la fonction serveur decide de ce qu'elle
-// rend).
+// enseignant. Il n'existe aucune lecture serveur des signalements de la famille
+// ni de l'eleve adulte : l'ecran le dit, il n'invente rien. La file existante
+// n'a pas de filtre par eleve : l'adaptateur garde les lignes dont `academy_id`
+// (le matricule) est celui du dossier ; ce filtre est un tri d'affichage, pas
+// une autorisation (la fonction serveur decide de ce qu'elle rend).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

@@ -1,7 +1,3 @@
-// ENTREE-PRAXIS, corrections du 20/11/2026 a l'ordinateur (directeur) : le
-// logo n'est plus deforme par un angle ; Praxis montre le formulaire la ou il
-// est vraiment (dessous au telephone, a cote a l'ordinateur, a gauche en
-// arabe) ; sa main s'arrete avant la carte.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/vivant/entree/gestes_praxis.dart';

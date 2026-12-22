@@ -1,9 +1,8 @@
-// DUREE-INSECABLE-2 : capture dediee de la carte de seance `CarteSession`
-// (Teaching Core), seule, a 320 px et texte x2, en LTR et en RTL.
+// Capture dediee de la carte de seance `CarteSession` (Teaching Core), seule, a
+// 320 px et texte x2, en LTR et en RTL.
 //
-// Avant (3df81930, base de DUREE-INSECABLE-1) : « Cours dans 3 h / 28 »
-// scinde, duree prevue « min 45 » en RTL. Apres : la duree tient sur une
-// ligne et garde son ordre.
+// Avant : « Cours dans 3 h / 28 » scinde, duree prevue « min 45 » en RTL. Apres
+// : la duree tient sur une ligne et garde son ordre.
 //
 // Prefixe des PNG : variable `CAPTURE_PREFIXE` (avant / apres).
 import 'dart:io';

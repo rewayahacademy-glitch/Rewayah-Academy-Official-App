@@ -1,9 +1,6 @@
-/// IMM-ACCUEIL-FRONT : le port de l'ecran « Importer les inscriptions ».
+/// Le port de l'ecran « Importer les inscriptions ».
 ///
-/// Decision du directeur du 12/10/2026 (`DECISION-IMMATRICULATION-2026-10-12.md`,
-/// section 5) : la direction depose les deux CSV du classeur des formulaires
-/// Google, voit un **essai a blanc** (rien n'est ecrit), puis confirme. Le
-/// serveur lit la disposition des formulaires, regroupe par adresse e-mail,
+/// Le serveur lit la disposition des formulaires, regroupe par adresse e-mail,
 /// ignore les lignes d'essai et ne cree jamais deux fois la meme personne.
 ///
 /// Trois appels, tous reserves a la direction : la capacite
@@ -19,7 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../capacites/capacite_indisponible.dart';
 import 'analyse_inscriptions.dart';
 
-/// La dependance serveur de l'ecran (ligne Backend IMM-ACCUEIL).
+/// La dependance serveur de l'ecran.
 const String dependanceImportInscriptions = 'IMM-ACCUEIL';
 
 /// Ce que la personne connectee peut faire ici, dit par le serveur.

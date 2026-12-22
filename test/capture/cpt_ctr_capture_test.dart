@@ -1,10 +1,4 @@
-// Captures de recette de CPT-CTR-1 (W06 Contractuels & obligations) : les
-// trois ecrans de la voie dans la VRAIE coquille du Comptable en
-// demonstration (`CoquilleComptableDemo`, donnees fictives), 390x844 @3 et
-// 1440x900 @1 en clair et en sombre, 320x640 @2 texte x2 en clair.
-//
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Mode
-// d'emploi : `test/capture/LISEZ-MOI.md`.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

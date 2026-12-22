@@ -233,9 +233,8 @@ class _PartageState extends ConsumerState<_Partage> {
   VarianteCarte get _variante => widget.reglages.variante;
 
   /// Le lien partage : l'accueil du site public dans la langue de la carte
-  /// (`/fr/`, `/ar/`, `/en/`, `/pt/`), jamais l'application (directeur,
-  /// 14/11/2026). La carte, son QR, le message et « Copier le lien » portent
-  /// le meme.
+  /// (`/fr/`, `/ar/`, `/en/`, `/pt/`), jamais l'application. La carte, son QR,
+  /// le message et « Copier le lien » portent le meme.
   Uri get _lien => lienOffreDepuis(widget.lien, _langue.code);
 
   @override
@@ -417,8 +416,8 @@ class _PartageState extends ConsumerState<_Partage> {
     libelleSemantique: libelleSemantique,
     niveau: plein ? NiveauAction.principale : NiveauAction.secondaire,
     // Le geste plein est l'unique invitation de la page : en aplat violet,
-    // comme « Continuer » (demande du directeur du 22/10/2026), la lavande
-    // douce le ferait passer pour un bouton inerte.
+    // comme « Continuer », la lavande douce le ferait passer pour un bouton
+    // inerte.
     affirmee: plein,
     enCours: enCours,
     onPress: onPress,

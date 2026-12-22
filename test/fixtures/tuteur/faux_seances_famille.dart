@@ -1,8 +1,8 @@
 // Double du port des seances du foyer (contrat K2), horloge serveur figee.
 //
-// PROPRIETE : coordinateur (`test/fixtures/tuteur/`). Aucune ligne de
-// production : les valeurs de fenetre (20 min) et de grace (15 min) ci-dessous
-// imitent ce que le serveur rend, elles ne sont une regle nulle part.
+// Aucune ligne de production : les valeurs de fenetre (20 min) et de grace (15
+// min) ci-dessous imitent ce que le serveur rend, elles ne sont une regle nulle
+// part.
 
 import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';

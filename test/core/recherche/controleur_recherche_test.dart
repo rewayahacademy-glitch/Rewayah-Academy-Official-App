@@ -1,5 +1,4 @@
-// RECH-1 : la machine d'etats de la recherche, sur le port de demonstration
-// (spec RECH-03 §5, §6, §8.3 ; SEC-R05, R07, R08, R09, R18, R21).
+// La machine d'etats de la recherche, sur le port de demonstration.
 
 import 'dart:async';
 
@@ -346,7 +345,7 @@ void main() {
       expect(domaines.length, 1);
       expect(domaines.single.domaine, DomaineRecherche.supports);
       expect(domaines.single.elements.length, BudgetsRecherche.limitePage);
-      // Aucune demande n'est partie vers les autres domaines (§6.1 point 4).
+      // Aucune demande n'est partie vers les autres domaines.
       expect(classes.appels, 0);
     });
   });

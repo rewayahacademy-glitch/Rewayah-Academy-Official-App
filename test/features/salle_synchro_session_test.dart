@@ -1,10 +1,9 @@
-// SYNCHRO-SESSION (13/11/2026, `docs/current/salle/HARMONIE-2026-11-13.md`
-// section 7, journal D-045) : la vraie page `/salle` (`SallePage`, faux
-// moteur, controleur de session de l'application) qu'on ferme (salle reduite)
-// et qu'on rouvre, sans quitter l'appel. La synchronisation et la Dynamique
-// chrono vivent avec l'appel : ce qui arrive pendant que la page est fermee
-// est la a son retour, une seule fois ; les traits survivent ; l'enseignant
-// qui a reduit la salle rejoue la page a qui entre ; quitter ne laisse rien.
+// La vraie page `/salle` (`SallePage`, faux moteur, controleur de session de
+// l'application) qu'on ferme (salle reduite) et qu'on rouvre, sans quitter
+// l'appel. La synchronisation et la Dynamique chrono vivent avec l'appel : ce
+// qui arrive pendant que la page est fermee est la a son retour, une seule fois
+// ; les traits survivent ; l'enseignant qui a reduit la salle rejoue la page a
+// qui entre ; quitter ne laisse rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'

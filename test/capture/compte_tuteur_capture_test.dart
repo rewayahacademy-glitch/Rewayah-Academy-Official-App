@@ -1,13 +1,12 @@
-// Captures de recette du Compte du tuteur (lot E, sous-paquet 1), sur le VRAI
-// routeur : chaque ecran a 390x844 et 1440x900, clair et sombre, Mon compte
-// en pleine hauteur, et les planches maquette | rendu.
+// Captures de recette du Compte du tuteur, sur le VRAI routeur : chaque ecran a
+// 390x844 et 1440x900, clair et sombre, Mon compte en pleine hauteur, et les
+// planches maquette | rendu.
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Les
 // planches demandent en plus les maquettes (recadrees pour la planche V4) :
-//   CAPTURE_MAQUETTE_COMPTE_MOBILE, CAPTURE_MAQUETTE_COMPTE_MOBILE_SOMBRE,
-//   CAPTURE_MAQUETTE_COMPTE_BUREAU, CAPTURE_MAQUETTE_REGLAGES,
-//   CAPTURE_MAQUETTE_APPARENCE.
-// Mode d'emploi : `test/capture/LISEZ-MOI.md`. Donnees : fixtures isolees.
+// CAPTURE_MAQUETTE_COMPTE_MOBILE, CAPTURE_MAQUETTE_COMPTE_MOBILE_SOMBRE,
+// CAPTURE_MAQUETTE_COMPTE_BUREAU, CAPTURE_MAQUETTE_REGLAGES,
+// CAPTURE_MAQUETTE_APPARENCE. Donnees : fixtures isolees.
 
 import 'dart:io';
 import 'dart:ui' as ui;

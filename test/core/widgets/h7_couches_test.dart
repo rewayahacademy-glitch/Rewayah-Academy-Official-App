@@ -1,7 +1,5 @@
-// H7 (17/12/2026, directeur : « les scrolls glitch ») : ce qui bouge a sa
-// propre couche, et la page qui defile se deplace sans etre repeinte.
-// Mesure en navigateur dans docs/current/HARMONISATION-2026-12-17/
-// H7-DIAGNOSTIC.md ; ici, les couches et les ilots ([IlotVivant]).
+// Ce qui bouge a sa propre couche, et la page qui defile se deplace sans etre
+// repeinte.
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';

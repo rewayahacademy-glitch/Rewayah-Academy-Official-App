@@ -1,20 +1,18 @@
-// NOS-ENSEIGNANTS (lot DRAPEAUX-ENSEIGNANTS, PR 2, directeur, 03/12/2026) : la
-// liste des enseignants de l'academie, pour les familles, les eleves et la
-// direction. Aucun statut ni « en recrutement » (directeur, 04/12/2026 : le
-// recrutement est un terme interne ; pour les familles, ils sont recrutes).
+// La liste des enseignants de l'academie, pour les familles, les eleves et la
+// direction. Aucun statut ni « en recrutement ».
 //
-// Une liste pleine page (LISTES-1, DEFILEMENT) : la recherche et les trois menus
-// de filtre (genre, langue, pays) defilent avec les lignes ; au bureau, une table
-// a en-tete colle, au telephone, une ligne dense par personne. Une ligne ouvre la
-// fiche. Le pays du fuseau, avec son drapeau, se lit sur la ligne de legende,
-// avant les langues (directeur, 12/12/2026, amendement de DECISION-DRAPEAUX-
-// 2026-12-03) ; jamais sur l'avatar. La suite se lit page par page : pied
-// « Precedents · tranche · Suivants », la pile des pages deja lues rendant le
+// Une liste pleine page : la recherche et les trois menus de filtre (genre,
+// langue, pays) defilent avec les lignes ; au bureau, une table a en-tete
+// colle, au telephone, une ligne dense par personne. Une ligne ouvre la fiche.
+// Le pays du fuseau, avec son drapeau, se lit sur la ligne de legende, avant
+// les langues ; jamais sur l'avatar. La suite se lit page par page : pied «
+// Precedents · tranche · Suivants », la pile des pages deja lues rendant le
 // retour sans nouvel appel.
 //
 // Les cinq etats : chargement (squelette), contenu, vide (avec « Tout effacer »
 // quand un filtre reduit la liste), erreur (« Reessayer »), hors ligne (bandeau
-// de la page). La suite se lit par le curseur du serveur, sous la derniere ligne.
+// de la page). La suite se lit par le curseur du serveur, sous la derniere
+// ligne.
 
 import 'dart:async';
 
@@ -58,8 +56,8 @@ class NosEnseignantsPage extends ConsumerStatefulWidget {
   });
 
   /// Le genre pose au depart (`female` ou `male`), quand la page est ouverte
-  /// depuis le choix d'un creneau (LIEN-NOS-ENSEIGNANTS) ; `null` : sans filtre.
-  /// La personne le change comme n'importe quel filtre.
+  /// depuis le choix d'un creneau ; `null` : sans filtre. La personne le change
+  /// comme n'importe quel filtre.
   final String? genreInitial;
 
   /// Ouvre la fiche de la personne [id].
@@ -515,8 +513,8 @@ class _NosEnseignantsPageState extends ConsumerState<NosEnseignantsPage> {
               ),
       ),
       // Le pays du fuseau, avec son drapeau, sur la ligne de legende avant les
-      // langues (directeur, 12/12/2026, amendement de DECISION-DRAPEAUX) ; jamais
-      // sur l'avatar. Sans pays connu, la colonne disparait de la ligne.
+      // langues ; jamais sur l'avatar. Sans pays connu, la colonne disparait de
+      // la ligne.
       ColonneDonnees<EnseignantVitrine>(
         titre: t.nosEnseignants.fiche.pays,
         role: RoleColonne.aPart,

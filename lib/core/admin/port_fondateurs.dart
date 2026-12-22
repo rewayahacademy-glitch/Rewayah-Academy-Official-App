@@ -1,12 +1,7 @@
-/// V2-e (04/11/2026) : la coche « fondateur » d'un membre du personnel.
+/// La coche « fondateur » d'un membre du personnel.
 ///
-/// Decision du directeur (03/11/2026, relayee par garde-cap) : « fondateur »
-/// est une coche sur le profil d'un membre du personnel, tenue par la
-/// direction ; elle ne sert qu'a compter les fondateurs d'un entretien
-/// (reglages `entretiens.fondateurs_minimum` et
-/// `entretiens.regle_fondateurs_active`). Le serveur decide de tout :
-/// `poser_fondateur` (20261108000001) refuse une direction inactive et un
-/// compte qui n'est pas du personnel actif.
+/// Le serveur decide de tout : `poser_fondateur` (20261108000001) refuse une
+/// direction inactive et un compte qui n'est pas du personnel actif.
 library;
 
 import 'package:flutter/foundation.dart';

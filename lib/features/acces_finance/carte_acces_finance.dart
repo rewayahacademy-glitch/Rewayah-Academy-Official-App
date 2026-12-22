@@ -1,15 +1,13 @@
-// L'acces a ses finances depuis un accueil (lot F1, demande du directeur du
-// 17/10/2026 : la finance de chacun visible ailleurs que chez
-// l'administration).
+// L'acces a ses finances depuis un accueil.
 //
 // Une seule carte, partagee par l'Accueil de l'eleve adulte et l'Accueil
-// famille : un titre, une phrase qui dit ce que la page d'arrivee montre, et
-// un chevron. **Toute la carte se touche** (K-58) et s'annonce comme lien :
-// elle mene a un endroit, elle n'engage rien.
+// famille : un titre, une phrase qui dit ce que la page d'arrivee montre, et un
+// chevron. **Toute la carte se touche** (K-58) et s'annonce comme lien : elle
+// mene a un endroit, elle n'engage rien.
 //
 // **Aucun chiffre ici** : la carte ne lit aucun port. Ce que la page d'arrivee
 // montre (ou l'etat « pas encore publie » tant que le serveur ne rend rien)
-// reste a la page d'arrivee, seule lecture des finances (FI-4, lecon 15).
+// reste a la page d'arrivee, seule lecture des finances.
 
 import 'package:flutter/material.dart';
 

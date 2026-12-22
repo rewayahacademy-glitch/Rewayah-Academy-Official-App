@@ -30,11 +30,10 @@ import 'adresse_version.dart';
 /// La cadence de relecture de `version.json`.
 const Duration cadenceVersion = Duration(minutes: 15);
 
-/// MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026, remplace PE-D9 du
-/// 19/11/2026) : la mise a jour ne se demande plus, elle se fait seule au
-/// retour au premier plan, mais seulement apres une VRAIE absence : une
-/// application quittee au moins ce temps-la. Un aller-retour rapide vers une
-/// autre application ne recharge rien sous les doigts de la personne.
+/// La mise a jour ne se demande plus, elle se fait seule au retour au premier
+/// plan, mais seulement apres une VRAIE absence : une application quittee au
+/// moins ce temps-la. Un aller-retour rapide vers une autre application ne
+/// recharge rien sous les doigts de la personne.
 const Duration absenceAvantMiseAJour = Duration(minutes: 30);
 
 /// Vrai quand la mise a jour doit se faire maintenant, en silence, au retour

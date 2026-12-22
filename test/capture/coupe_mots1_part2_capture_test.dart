@@ -1,22 +1,18 @@
-// Captures de recette de COUPE-MOTS-1 (part 2/2) : vraies polices, vrai
-// theme, ecrans reels ou coquilles de demonstration.
-//
-// - point 3 : la photo publique (ENS-05A), dans sa feuille, depuis le Profil
-//   de la demonstration enseignant ;
+// - point 3 : la photo publique, dans sa feuille, depuis le Profil de la
+// demonstration enseignant ;
 // - point 4 : Reglages (carte Accessibilite, ligne Fuseau horaire), Profil
-//   (ligne Fuseau horaire) et Apparence ;
+// (ligne Fuseau horaire) et Apparence ;
 // - point 5 : la carte « Remplacement » d'Aujourd'hui ;
 // - point 7 : le detail d'un rapport du controleur et sa section « Echanges
-//   avec l'administration », a 320 et a 390 ;
+// avec l'administration », a 320 et a 390 ;
 // - point 1 (constat seulement, fichier de la voie Bento) : Aujourd'hui de
-//   l'enseignant a 320 x2.
+// l'enseignant a 320 x2.
 //
 // 320 px, texte x1 et x2, clair et sombre. Chaque capture mesure, en vraies
 // polices, qu'aucun mot de l'ecran corrige n'est coupe ni tronque.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Sortie versionnee
-// dans `docs/current/captures/COUPE-MOTS-1/`. Donnees : fixtures synthetiques
-// de la demonstration uniquement.
+// Saute sans CAPTURE_DIR. Donnees : fixtures synthetiques de la demonstration
+// uniquement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

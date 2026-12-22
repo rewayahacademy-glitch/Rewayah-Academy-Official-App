@@ -148,10 +148,7 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
     }
     _libelle.text = LibellesGroupe.insecable(
       t.admin.agents.libelleAuto(
-        dePrenom: deDevant(
-          qui.prenom.isEmpty ? qui.identifiant : qui.prenom,
-          cle: 'admin.agents.libelleAuto',
-        ),
+        dePrenom: deDevant(qui.prenom.isEmpty ? qui.identifiant : qui.prenom),
         date: ChampDate.ecrire(ref.read(horlogeFormulairesProvider)()),
         duree: _duree,
       ),
@@ -264,8 +261,6 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     return PageShell(
       entete: const SousNavigationDuDomaine(
@@ -302,8 +297,8 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
                 Ecart.vLg,
                 _liste(context),
                 Ecart.vSection,
-                // PX-3 : Praxis, le secretaire de l'academie (reglages, cles,
-                // ce qu'il a envoye).
+                // Praxis, le secretaire de l'academie (reglages, cles, ce qu'il
+                // a envoye).
                 const SectionPraxis(),
                 Ecart.vRespiration,
               ],
@@ -330,8 +325,8 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
               _erreurFormulaire = null;
             }),
             textCapitalization: TextCapitalization.sentences,
-            // Le libelle prerempli (« Observation de ..., le ..., 24 h ») est long :
-            // il passe a la ligne au lieu de se couper (FORM-MINEURS).
+            // Le libelle prerempli (« Observation de ..., le ..., 24 h ») est
+            // long : il passe a la ligne au lieu de se couper.
             maxLines: 6,
             aide: t.admin.agents.libelleAide,
             indice: t.admin.agents.libelleExemple,
@@ -473,7 +468,6 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
       );
     }
 
-    // ACCES-AGENTS-LISTE : la liste est la page (DECISION-DEFILEMENT-2026-11-01).
     // Posee dans le defilement de la page, une collection qui defile seule rend
     // un defilement non borne dans un defilement : erreur de mise en page, et
     // tout ce qui suit (la liste, la section Praxis) restait blanc.
@@ -563,7 +557,6 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
     null => t.admin.agents.parcoursInconnu,
   };
 
-  // HEURES-PROFIL H2 : a l'heure du profil.
   String _quand(DateTime instant) {
     final DateTime date = chezMoi(instant);
     return '${date.day.toString().padLeft(2, '0')}/'
@@ -595,9 +588,7 @@ class _PourraNePourraPas extends StatelessWidget {
         Text(t.admin.agents.nePourraPasDetail, style: textes.bodySmall),
       ],
     );
-    // Deux colonnes cote a cote quand la place suffit ; empilees sinon (a
-    // 360 px et texte x2, chaque colonne etait trop etroite pour un mot :
-    // RECETTE-NUIT-B).
+    // Deux colonnes cote a cote quand la place suffit ; empilees sinon.
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints contraintes) {
         final bool etroit =

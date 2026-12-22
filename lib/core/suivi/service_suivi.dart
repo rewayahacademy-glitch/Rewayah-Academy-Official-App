@@ -16,14 +16,9 @@ const int plafondSuiviFoyer = 200;
 
 /// Ce que le suivi lit, et il ne fait que lire.
 ///
-/// **Aucune vue neuve, et aucune migration.** Les deux lectures existaient
-/// avant ce lot et etaient deja bornees a leur appelant : `mes_seances_v` rend
-/// au tuteur les seances des enfants de son foyer depuis `0005`, et
-/// `presence_seance_v` leurs lignes de presence depuis `0011` -- dont le corps
-/// nomme `TUT-06`, parce que c'est pour lui que la borne du foyer y a ete
-/// ecrite. Le client ne filtre donc **rien** par foyer : un filtre client
-/// serait une decoration par-dessus une donnee deja livree, et il finirait par
-/// diverger de la borne reelle.
+/// Le client ne filtre donc **rien** par foyer : un filtre client serait une
+/// decoration par-dessus une donnee deja livree, et il finirait par diverger de
+/// la borne reelle.
 ///
 /// **Le meme service servira le suivi eleve**, sans une ligne de plus : les
 /// deux memes vues rendent alors sa seule seance et sa seule ligne de presence.

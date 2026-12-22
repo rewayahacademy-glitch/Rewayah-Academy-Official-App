@@ -1,26 +1,23 @@
-// L'onglet « Paiements » de la Finance de la direction (passation du
-// 17/10/2026, point 3 ; FAC-C-01 ; fiche ADM-PAI du catalogue de la
-// direction). Un paiement recu hors de l'application (virement, especes)
-// s'enregistre ici, attribue a un eleve.
+// L'onglet « Paiements » de la Finance de la direction. Un paiement recu hors
+// de l'application (virement, especes) s'enregistre ici, attribue a un eleve.
 //
-// Rendu DANS le `PageShell` de `FinancePage`. Lit `PortPaiementsSaisis` :
-// sans source, l'onglet dit « Pas encore disponible ». Cinq etats par
+// Rendu DANS le `PageShell` de `FinancePage`. Lit `PortPaiementsSaisis` : sans
+// source, l'onglet dit « Pas encore disponible ». Cinq etats par
 // `BlocPolitique` : chargement, contenu (« A regulariser » puis « A jour »),
 // vide, erreur, hors ligne.
 //
 // La fiche de saisie (K-57) : eleve et devise deduits de la ligne touchee,
-// montant prerempli avec le reste a payer rendu par la source, reference
-// seule saisie (le numero du virement n'est connu que de la personne qui l'a
-// recu). L'issue est celle que rend la source, jamais deduite : « Mois
-// regle », « Il manque encore », « deja enregistre », refus, ou issue
-// inconnue (D5) ; la cle d'idempotence est tiree une fois par fiche, donc
-// « Reessayer » ne compte jamais deux fois le meme paiement.
+// montant prerempli avec le reste a payer rendu par la source, reference seule
+// saisie (le numero du virement n'est connu que de la personne qui l'a recu).
+// L'issue est celle que rend la source, jamais deduite : « Mois regle », « Il
+// manque encore », « deja enregistre », refus, ou issue inconnue (D5) ; la cle
+// d'idempotence est tiree une fois par fiche, donc « Reessayer » ne compte
+// jamais deux fois le meme paiement.
 //
-// FAC-D-01 (dossier maitre, « Crediter apres paiement manuel ») : la saisie
-// de la comptabilite n'est creditee qu'apres la validation de la direction.
-// L'issue rendue le dit (« Validation demandee », ou refus avec motif), et
-// les demandes en attente ou refusees recemment s'affichent au-dessus de la
-// liste ; la direction les decide dans l'onglet « A valider ».
+// La saisie de la comptabilite n'est creditee qu'apres la validation de la
+// direction. L'issue rendue le dit (« Validation demandee », ou refus avec
+// motif), et les demandes en attente ou refusees recemment s'affichent
+// au-dessus de la liste ; la direction les decide dans l'onglet « A valider ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -131,7 +128,7 @@ class PaiementsBloc extends ConsumerWidget {
   /// La cle de la ligne d'un eleve.
   static Key cleEleve(String id) => ValueKey<String>('paiements-$id');
 
-  /// La cle du menu « ... » d'un eleve remboursable (FN-115c).
+  /// La cle du menu « ... » d'un eleve remboursable.
   static Key cleMenuEleve(String id) => ValueKey<String>('paiements-menu-$id');
 
   /// La cle de la carte d'un paiement saisi a valider ou refuse.
@@ -152,19 +149,17 @@ class PaiementsBloc extends ConsumerWidget {
           ),
         ),
         Ecart.vXl,
-        // Les factures du mois avant la liste : on facture, puis on
-        // enregistre ce qui est recu (FAC-B-01).
+        // Les factures du mois avant la liste : on facture, puis on enregistre
+        // ce qui est recu.
         SectionHeader(titre: t.admin.finance.fac.factures),
         Ecart.vMd,
         BlocFacturesMois(
           onEmises: () => ref.invalidate(elevesPourPaiementProvider),
         ),
         Ecart.vSection,
-        // Lot (A), 02/11/2026 : les acces offerts et prix speciaux actifs.
         const BlocTarifsParticuliers(),
         Ecart.vSection,
-        // Lot FINANCE-ENSEIGNANT (06/11/2026) : la paie des enseignants par
-        // fichier Wise, et les versements notes.
+        // La paie des enseignants par fichier Wise, et les versements notes.
         const BlocPaieWise(),
         Ecart.vSection,
         const _PaiementsAValider(),
@@ -318,7 +313,7 @@ const int _refusMontres = 5;
 
 /// Les paiements en attente de validation, puis les refus recents. Rien tant
 /// qu'il n'y en a pas : la liste des eleves, juste dessous, dit deja le
-/// chargement, l'erreur et le hors ligne (EA-HL-DOUBLE-1).
+/// chargement, l'erreur et le hors ligne.
 class _PaiementsAValider extends ConsumerWidget {
   const _PaiementsAValider();
 

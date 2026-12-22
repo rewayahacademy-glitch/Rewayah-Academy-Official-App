@@ -25,12 +25,13 @@ import 'filtres_historique.dart';
 /// La cle d'un compte rendu : la seance et l'eleve (jamais l'un sans l'autre).
 typedef CleCompteRendu = ({String seanceId, String eleveId});
 
-/// Le compte rendu que la famille de l'eleve peut lire (PED-APRES-1, TUT-PED-APR-01).
+/// Le compte rendu que la famille de l'eleve peut lire.
 ///
-/// **`autoDispose` et lie a la session** : rien ne survit a la sortie de l'ecran
-/// ni a un changement de compte ou de foyer, donc aucun cache a servir apres une
-/// revocation et aucun flash des donnees d'un autre eleve (A13). La cle porte
-/// l'eleve : un autre eleve est une autre lecture, jamais la precedente.
+/// **`autoDispose` et lie a la session** : rien ne survit a la sortie de
+/// l'ecran ni a un changement de compte ou de foyer, donc aucun cache a servir
+/// apres une revocation et aucun flash des donnees d'un autre eleve (A13). La
+/// cle porte l'eleve : un autre eleve est une autre lecture, jamais la
+/// precedente.
 final compteRenduFamilleProvider = FutureProvider.autoDispose
     .family<CompteRenduFamille, CleCompteRendu>((Ref ref, CleCompteRendu cle) {
       ref.watch(
@@ -135,8 +136,8 @@ class BlocCompteRendu extends ConsumerWidget {
 }
 
 /// Le compte rendu tel que la famille le lit : **le seul rendu**, partage par
-/// le detail du tuteur et par l'apercu de la direction (ADM-PED-APR-03), pour
-/// que la direction voie exactement ce que la famille verra.
+/// le detail du tuteur et par l'apercu de la direction, pour que la direction
+/// voie exactement ce que la famille verra.
 ///
 /// N'affiche que les champs presents (aucune rubrique vide), dans l'ordre :
 /// travaille, appreciation, a renforcer, a preparer, commentaire partage.

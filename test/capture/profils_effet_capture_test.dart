@@ -1,7 +1,4 @@
-// Captures R3 de PROFILS-EFFET : la rangee de profils et son contenu, avant,
-// pendant et apres le changement de profil (fondu court du contenu, anneau
-// d'accent du profil selectionne) ; clair et sombre ; francais et arabe ;
-// et le mouvement reduit (instantane). Saute sans CAPTURE_DIR. Donnees d'essai.
+// Saute sans CAPTURE_DIR. Donnees d'essai.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

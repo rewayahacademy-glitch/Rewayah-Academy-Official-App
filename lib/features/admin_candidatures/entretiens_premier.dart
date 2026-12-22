@@ -1,6 +1,3 @@
-// GESTION-CLASSES OF-E0 (29/11/2026) : la vue « Entretiens à faire en premier »
-// de l'écran des candidatures de la direction.
-//
 // Ce qui dit à la direction qui interroger d'abord, et qui ouvre la
 // planification d'un geste. Tout vient de `entretiens_a_faire` (le serveur
 // range, compte et décide de la porte) ; l'écran décode et dit. Aucun rang ni
@@ -8,12 +5,12 @@
 //
 // « Planifier l'entretien » ouvre **la planification qui existe**
 // (`FeuillePlanifierEntretien`, celle du dossier), sur le dossier lu à
-// l'instant : jamais un second circuit. « Voir les N » mène à la liste
-// complète des candidats qui attendent l'entretien (le filtre existe déjà).
+// l'instant : jamais un second circuit. « Voir les N » mène à la liste complète
+// des candidats qui attendent l'entretien (le filtre existe déjà).
 //
-// États : chargement (squelette), contenu, vide (une phrase vraie par raison
-// du serveur), erreur (ce qui manque, la cause probable, quoi faire), hors
-// ligne. Au bureau, le tableau `DataCollection` ; en dessous, des cartes.
+// États : chargement (squelette), contenu, vide (une phrase vraie par raison du
+// serveur), erreur (ce qui manque, la cause probable, quoi faire), hors ligne.
+// Au bureau, le tableau `DataCollection` ; en dessous, des cartes.
 library;
 
 import 'dart:async';
@@ -56,8 +53,7 @@ import '../admin_candidature/libelles_candidature.dart' show libelleEtatCourant;
 import '../candidature/libelles_parcours.dart' show nomDeLangue;
 
 /// Le nom d'une langue de cours, en minuscules en français (« en français »).
-/// L'arabe est une langue de cours (GUIDE-PRIME, 11/12/2026 : le guide de
-/// l'enseignant prime).
+/// L'arabe est une langue de cours.
 String nomLangueEntretien(String code) {
   final String nom = nomDeLangue(code) ?? code;
   if (LocaleSettings.currentLocale != AppLocale.fr || nom.isEmpty) return nom;

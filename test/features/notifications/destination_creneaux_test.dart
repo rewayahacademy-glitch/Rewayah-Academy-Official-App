@@ -1,7 +1,7 @@
-// CY-E2 (03/12/2026) : une notification des demandes de creneaux ouvre la
-// demande elle-meme quand elle n'en concerne qu'une, sinon la page filtree ;
-// les nombres de la notification regroupee passent le filtre et donnent la
-// phrase avec le nombre ; rien d'autre ne passe.
+// CY-E2 : une notification des demandes de creneaux ouvre la demande elle-meme
+// quand elle n'en concerne qu'une, sinon la page filtree ; les nombres de la
+// notification regroupee passent le filtre et donnent la phrase avec le nombre
+// ; rien d'autre ne passe.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';

@@ -1,16 +1,16 @@
-// PX-3 : la section « Praxis » de « Acces des agents IA ».
+// La section « Praxis » de « Acces des agents IA ».
 //
 // Ce que les cas prouvent (sur le vrai widget, la base est un double) :
-//  - les reglages (allume, autonome, plafond) sont des gestes SENSIBLES : ils
-//    attendent le serveur, puis l'etat est relu (une reponse perdue ne laisse
-//    pas l'ecran dire autre chose que la base) ;
-//  - un refus du serveur faute de double verification se dit par la phrase
-//    vraie et le chemin, jamais par « connexion » ;
-//  - le secret d'une cle ne s'affiche qu'une fois ; il disparait au clic sur
-//    « J'ai copie la cle » et ne reapparait jamais dans la liste ;
-//  - la revocation exige un motif ;
-//  - les etats loading, content, empty, error et offline ;
-//  - le journal ne montre que ce que Praxis a envoye, par pages.
+// - les reglages (allume, autonome, plafond) sont des gestes SENSIBLES : ils
+// attendent le serveur, puis l'etat est relu (une reponse perdue ne laisse pas
+// l'ecran dire autre chose que la base) ;
+// - un refus du serveur faute de double verification se dit par la phrase vraie
+// et le chemin, jamais par « connexion » ;
+// - le secret d'une cle ne s'affiche qu'une fois ; il disparait au clic sur «
+// J'ai copie la cle » et ne reapparait jamais dans la liste ;
+// - la revocation exige un motif ;
+// - les etats loading, content, empty, error et offline ;
+// - le journal ne montre que ce que Praxis a envoye, par pages.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

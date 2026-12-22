@@ -12,27 +12,17 @@ import '../theme/app_spacing.dart';
 
 /// Bandeau de degradation reseau.
 ///
-/// Un seul composant, calibre une fois, jamais reecrit par ecran
-/// (`docs/archive/2026-09-pre-remise-a-plat/architecture/etape-2-core-flutter.md` section 2).
+/// Un seul composant, calibre une fois, jamais reecrit par ecran.
 ///
 /// Le hors ligne ne bloque qu'une chose : l'entree en seance et la validation
 /// d'un rapport. Ce qui est deja affiche reste consultable, et un rapport se
 /// met en file d'attente au lieu d'echouer. Le texte du bandeau dit donc ce qui
 /// continue de marcher, et rien de plus : aucun ecran ne relit encore le cache
-/// persistant, et une page qui n'envoie rien hors ligne le dit elle-meme
-/// (EA-HORS-LIGNE-1b).
+/// persistant, et une page qui n'envoie rien hors ligne le dit elle-meme.
 ///
-/// L'etat vient de [horsLigneProvider] et non d'un abonnement propre a ce
-/// widget : `ELV-02` grise son bloc « Rejoindre » sur le meme fait, et deux
-/// abonnements independants finiraient par se contredire a l'ecran.
 ///
-/// **Le lot C le passe au registre doux.** Il occupait un aplat ambre sature
-/// sur toute la largeur, en permanence, sur chaque ecran d'un appareil sans
-/// reseau, alors que la regle n'autorise qu'une zone pleine
-/// par ecran et la reserve a l'action principale
-/// (`docs/archive/2026-09-pre-remise-a-plat/design/01-systeme-visuel.md` section 3). Il prend desormais
-/// `washWarning` en fond, `inkWarning` en encre, et un filet fort en tete qui
-/// le detache de la barre.
+/// Il prend desormais `washWarning` en fond, `inkWarning` en encre, et un filet
+/// fort en tete qui le detache de la barre.
 class OfflineBanner extends ConsumerWidget {
   /// Cree le bandeau.
   const OfflineBanner({super.key})
@@ -43,17 +33,16 @@ class OfflineBanner extends ConsumerWidget {
       action = null;
 
   /// Cree le bandeau avec un [message] fourni par l'appelant, sans lire
-  /// [horsLigneProvider] : la salle de seance (lot CL-7) y pose l'etat que
-  /// lui donne le moteur (reseau faible, reconnexion). Meme rendu, meme
-  /// registre doux, meme region vivante : extension additive, pas une copie.
+  /// [horsLigneProvider] : la salle de seance y pose l'etat que lui donne le
+  /// moteur (reseau faible, reconnexion). Meme rendu, meme registre doux, meme
+  /// region vivante : extension additive, pas une copie.
   ///
-  /// [sousTexte] : une seconde ligne (Interface guidee, reseau faible).
-  /// [icone] : par defaut, l'icone hors ligne.
-  /// [encadre] : vrai quand le bandeau suit les marges de la page
-  /// (contrat A) au lieu d'aller d'un bord a l'autre : filet sur les quatre
-  /// cotes et rayon `AppRadius.arrondiSm`, comme le retour local.
-  /// [action] : un lien au bord de fin (« Recharger », nouvelle version),
-  /// au plus un.
+  /// [sousTexte] : une seconde ligne (Interface guidee, reseau faible). [icone]
+  /// : par defaut, l'icone hors ligne. [encadre] : vrai quand le bandeau suit
+  /// les marges de la page (contrat A) au lieu d'aller d'un bord a l'autre :
+  /// filet sur les quatre cotes et rayon `AppRadius.arrondiSm`, comme le retour
+  /// local. [action] : un lien au bord de fin (« Recharger », nouvelle
+  /// version), au plus un.
   const OfflineBanner.message({
     required String this.message,
     this.sousTexte,

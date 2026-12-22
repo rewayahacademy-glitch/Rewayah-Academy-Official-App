@@ -3,9 +3,9 @@
 ///
 /// Les cartes viennent de `apercu_vitrine_eleve`, qui appelle la même
 /// projection serveur que la porte de la famille : mêmes cartes, même ordre,
-/// mêmes mots. Rien ne se calcule ni ne se trie ici, rien ne s'écrit.
-/// Les états de la carte sont des mots (jamais un nombre de places) : « Une
-/// place vous attend », « Ouvre bientôt », « En formation » (VT-4).
+/// mêmes mots. Rien ne se calcule ni ne se trie ici, rien ne s'écrit. Les états
+/// de la carte sont des mots (jamais un nombre de places) : « Une place vous
+/// attend », « Ouvre bientôt », « En formation ».
 library;
 
 import 'dart:async';

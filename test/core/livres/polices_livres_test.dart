@@ -1,7 +1,7 @@
-// LIVRES-1 : les polices des livres. Declarees par le manifeste (section
-// `fonts` de pubspec.yaml) : rien n'est charge une seconde fois. Absentes du
-// manifeste (deplacees dans `assets`) : chargees par le moteur, une fois, et
-// le texte se dessine bien dans la police chargee.
+// Declarees par le manifeste (section `fonts` de pubspec.yaml) : rien n'est
+// charge une seconde fois. Absentes du manifeste (deplacees dans `assets`) :
+// chargees par le moteur, une fois, et le texte se dessine bien dans la police
+// chargee.
 
 import 'dart:async';
 import 'dart:convert';

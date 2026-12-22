@@ -52,7 +52,7 @@ class AppCard extends StatelessWidget {
   ///
   /// C'est une paire : impossible de poser un fond sans son texte. Une carte
   /// qui porte un etat prend la paire douce de sa famille, `washWarning` ou
-  /// `washAlert`, jamais un aplat sature (`01-systeme-visuel.md` section 3).
+  /// `washAlert`, jamais un aplat sature.
   final AppColorPair? surface;
 
   /// Action au tap. Passe par [Pressable], jamais par un `onTap` nu.
@@ -65,10 +65,6 @@ class AppCard extends StatelessWidget {
   /// `borderStrong`, **la seule bordure porteuse de sens**.
   final bool selectionnee;
 
-  /// Vrai quand la carte porte un etat qui demande un contour porteur de sens
-  /// au repos, sans etre une selection : c'est le cas de la carte enfant « sans
-  /// planning », dont `07-catalogue-composants.md` section 3 fixe le registre a
-  /// « fond `washWarning`, encre `inkWarning`, contour `borderStrong` ».
   final bool contourFort;
 
   /// Marge interne. Par defaut, celle du mode courant.

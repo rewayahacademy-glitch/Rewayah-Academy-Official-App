@@ -172,7 +172,7 @@ class SyntheseTeteDossier extends StatelessWidget {
           valeur: valeurAnciennete(recueLe, ref),
         ),
     ];
-    // A7 : « Accueillir » exige une piece verifiee (le serveur refuse sinon) ;
+    // « Accueillir » exige une piece verifiee (le serveur refuse sinon) ;
     // l'ecran le dit avant le geste. « Admettre a l'entretien » ne l'exige pas
     // (Q4 du plan, sans reponse) : aucune phrase pour lui.
     final bool pieceExigee =

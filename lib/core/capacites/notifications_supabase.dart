@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/app_delais.dart';
@@ -38,27 +39,23 @@ const Set<String> evenementsNotificationConnus = <String>{
   'controle_mission_non_controlee',
   // Fusion ou transfert de l'eleve vers une classe parallele (R9, R10).
   'classe_changee',
-  // SUIVI-ATTENTE (13/11/2026, migration 20261123961000) : tout est pret pour
-  // le premier cours, au tuteur d'un mineur ou a l'eleve adulte.
+  // Tout est pret pour le premier cours, au tuteur d'un mineur ou a l'eleve
+  // adulte.
   'tout_est_pret',
-  // MESSAGERIE-PUSH (14/11/2026, migration 20261125850000) : un candidat a
-  // ecrit a la direction.
+  // Un candidat a ecrit a la direction.
   'message_candidat_recu',
-  // LG-1 (migration 20261222200000) : un message attend la famille,
-  // l'enseignant ou le candidat.
+  // Un message attend la famille, l'enseignant ou le candidat.
   'message_recu',
-  // Relance avant echeance, acces suspendu pour paiement, acces retabli
-  // (FAC-F-01, migration 20261018170000).
+  // Relance avant echeance, acces suspendu pour paiement, acces retabli.
   'paiement_relance',
   'acces_suspendu_paiement',
   'acces_retabli_paiement',
-  // Paiement recu par Stripe (parcours 7, migration 20261103400000).
+  // Paiement recu par Stripe.
   'paiement_recu',
-  // Remboursement et contestation d'un paiement (FN-115b, 20261104300000).
+  // Remboursement et contestation d'un paiement.
   'remboursement_effectue',
   'litige_ouvert',
   'litige_clos',
-  // Fiche « Fraicheur et notifications » du 27/10/2026, ligne 11.
   'classe_creee',
   'enseignant_change',
   'eleve_inscrit',
@@ -68,62 +65,53 @@ const Set<String> evenementsNotificationConnus = <String>{
   'seance_deplacee',
   'enseignante_absente',
   'classe_supprimee',
-  // A3 (31/10/2026, migration 20261102500000) : le titulaire pas entre.
   'remplacement_avertissement',
   'remplacement_pre_alerte',
   'remplacement_inutile',
   'titulaire_en_retard',
   'remplacant_arrive',
-  // FN-028 (01/11/2026, migration 20261103600000) : la fin de seance,
-  // application seulement.
+  // La fin de seance, application seulement.
   'seance_terminee',
-  // SNT (03/11/2026, migrations 20261106500000 et 20261106500001) : la
-  // seance non tenue, reportee.
+  // SNT : la seance non tenue, reportee.
   'seance_reportee',
-  // H18 (18/12/2026, migration 20261219400000) : la nouvelle date fixee, et la
-  // direction relancee quand l'application n'a trouve aucun moment libre.
+  // La nouvelle date fixee, et la direction relancee quand l'application n'a
+  // trouve aucun moment libre.
   'seance_reportee_fixee',
   'seance_reportee_sans_date',
-  // D1-ter (03/11/2026, migrations 20261107200000 et 20261107200001) : la
-  // direction a transmis un message sur l'eleve.
+  // La direction a transmis un message sur l'eleve.
   'message_academie_eleve',
-  // SALLE-2-ENTRETIEN (07/11/2026, migration 20261119200000) : l'entretien
-  // d'une candidature, au candidat (« soi ») et a la direction.
+  // L'entretien d'une candidature, au candidat (« soi ») et a la direction.
   'entretien_reserve',
   'entretien_rappel',
   'entretien_tenu',
   'entretien_a_replanifier',
-  // ENTRETIEN-SUIT-LE-DOSSIER (16/11/2026, migration 20261129750000) : un refus,
-  // un retrait ou une pause annule l'entretien, ceux qui le menaient sont prevenus.
+  // Un refus, un retrait ou une pause annule l'entretien, ceux qui le menaient
+  // sont prevenus.
   'entretien_annule',
-  // SALLE-3-ACCUEIL (07/11/2026, migrations 20261119000000 et 20261119000100) :
-  // la direction accueille un enseignant dans l'equipe.
+  // La direction accueille un enseignant dans l'equipe.
   'bienvenue_equipe',
-  // NOTIF-RETENU (08/11/2026) : l'admission d'une candidature en salle 2 ;
-  // H4-BIS (18/12/2026, migration 20261218200100) : le refus et la pause d'une
-  // candidature, au candidat.
+  // L'admission d'une candidature en salle 2 ; H4-BIS : le refus et la pause
+  // d'une candidature, au candidat.
   'retenu_entretien',
   'candidature_refusee',
   'candidature_en_pause',
-  // CALENDRIER-ET-PAUSES (12/11/2026, migration 20261123911000) : la reponse de
-  // la direction a une demande de pause, au tuteur ou a l'adulte (jamais a un
-  // mineur).
+  // La reponse de la direction a une demande de pause, au tuteur ou a l'adulte
+  // (jamais a un mineur).
   'pause_repondue',
-  // CALENDRIER-ET-PAUSES (13/11/2026, migration 20261123911000) : une fermeture
-  // de l'academie met des seances de cote, ou est retiree : une notification par
-  // classe, au tuteur, a l'adulte autonome et a l'enseignant (jamais un mineur).
+  // Une fermeture de l'academie met des seances de cote, ou est retiree : une
+  // notification par classe, au tuteur, a l'adulte autonome et a l'enseignant
+  // (jamais un mineur).
   'fermeture_annoncee',
   'fermeture_levee',
   // La cloche de nuit ne peut pas retablir une seance qui n'est plus sous une
   // fermeture : la direction est avertie, un humain tranche.
   'fermeture_conflit',
-  // ANNONCES-SIMPLES (14/11/2026, migration 20261126900000) : une annonce de
-  // la direction, aux adultes seulement (jamais un mineur).
+  // Une annonce de la direction, aux adultes seulement (jamais un mineur).
   'annonce_direction',
-  // CY-S1 (01/12/2026, migration 20261210207000) : les demandes de creneaux.
-  // La direction : regroupee, seuil d'ouverture, attente, resume du matin,
-  // reponse et retrait de la famille. La famille : prise en charge, autre
-  // creneau propose, places disponibles dans la vitrine.
+  // CY-S1 : les demandes de creneaux. La direction : regroupee, seuil
+  // d'ouverture, attente, resume du matin, reponse et retrait de la famille. La
+  // famille : prise en charge, autre creneau propose, places disponibles dans
+  // la vitrine.
   'creneaux_nouvelles_demandes',
   'creneaux_classe_peut_ouvrir',
   'creneaux_demande_attend',
@@ -131,35 +119,35 @@ const Set<String> evenementsNotificationConnus = <String>{
   'creneaux_reponse_famille',
   'creneaux_demande_annulee',
   'demande_prise_en_charge',
-  // GUIDE-PRIME (11/12/2026, migration 20261211212000) : le guide de
-  // l'enseignant prime. Avertissement d'assiduite a l'enseignant, classe a
-  // confier a un autre et enseignant sorti de la salle, a la direction.
+  // Le guide de l'enseignant prime. Avertissement d'assiduite a l'enseignant,
+  // classe a confier a un autre et enseignant sorti de la salle, a la
+  // direction.
   'assiduite_avertissement',
   'assiduite_classe_a_retirer',
   'enseignant_sorti_salle',
-  // ABSENCE-PERIODE (11/12/2026, migration 20261211295000) : une absence
-  // annoncee, avancee ou annulee par un enseignant, a la direction.
+  // Une absence annoncee, avancee ou annulee par un enseignant, a la direction.
   'absence_periode',
-  // ALERTES-SERVEUR (11/12/2026, migration 20261211294700) : poses par le
-  // serveur seul, a la direction. Un versement de paie manquant le 3 du mois
-  // (P9 du guide) et une garantie de demande a rembourser (VT-PAIEMENT).
+  // Poses par le serveur seul, a la direction. Un versement de paie manquant le
+  // 3 du mois (P9 du guide) et une garantie de demande a rembourser
+  // (VT-PAIEMENT).
   'paie_versement_manquant',
   'remboursement_du',
-  // H13 (PR 2, migration 20261218600100) : la paie d'une seance examinee.
-  // A la direction, un enseignant conteste ; a l'enseignant, la paie d'une
-  // de ses seances est retenue, puis la direction a decide. Cloche et push,
-  // jamais de courriel.
+  // L'application se releve elle-meme : travaux automatiques, courriels,
+  // paiements non rattaches, minutes de visio.
+  'application_souci',
+  // La paie d'une seance examinee. A la direction, un enseignant conteste ; a
+  // l'enseignant, la paie d'une de ses seances est retenue, puis la direction a
+  // decide. Cloche et push, jamais de courriel.
   'paie_contestation_deposee',
   'paie_cours_retenu',
   'paie_examen_decide',
-  // H16-TER (19/12/2026, migration 20261221200000) : a la direction, une
-  // somme a manque a un remboursement ; elle est a remettre dans « Seances a
-  // decider ». Cloche et push, jamais de courriel.
+  // A la direction, une somme a manque a un remboursement ; elle est a remettre
+  // dans « Seances a decider ». Cloche et push, jamais de courriel.
   'somme_a_remettre',
   'creneau_contre_propose',
   'places_disponibles',
-  // H14-A (18/12/2026, migration 20261218800000) : la notification d'essai,
-  // demandee par la personne depuis ses reglages des notifications.
+  // La notification d'essai, demandee par la personne depuis ses reglages des
+  // notifications.
   'push_essai',
 };
 
@@ -168,29 +156,27 @@ const Set<String> _destinationsAutorisees = <String>{
   '/enseignant/journee/remplacements',
   '/controleur',
   '/admin/securite-audit/tirages',
-  // La recharge du foyer : le bouton Payer des relances (FAC-F-01).
+  // La recharge du foyer : le bouton Payer des relances.
   '/tuteur/foyer/recharge',
   // H19-D (migration 20261219900000) : un remboursement ou un litige ouvre
   // les paiements de la famille (le tuteur) ou « Mes mouvements » (l'eleve
   // adulte), plus la recharge ; la meme liste que la contrainte SQL.
   '/tuteur/compte/paiements',
   '/eleve/finances/mouvements',
-  // Fiche du 27/10 : les accueils et les classes de chaque role.
   '/eleve',
   '/tuteur',
   '/enseignant/classes',
   '/enseignant/journee',
-  // A3 : le planning de la direction (titulaire en retard).
+  // Le planning de la direction (titulaire en retard).
   '/admin/operations/planning',
   // FN-115b : la finance de la direction (remboursements, contestations).
   '/admin/finance',
-  // D1-ter : l'Historique du tuteur, le Suivi de l'eleve adulte (la carte
-  // « Messages de l'académie »).
+  // L'Historique du tuteur, le Suivi de l'eleve adulte (la carte « Messages de
+  // l'académie »).
   '/tuteur/suivi',
   '/eleve/suivi',
-  // PUSH-1 (07/11/2026) : la direction, le comptable et l'enseignant, la
-  // meme liste que la contrainte notifications_destination_check
-  // (migration 20261112000000).
+  // La direction, le comptable et l'enseignant, la meme liste que la contrainte
+  // notifications_destination_check (migration 20261112000000).
   '/admin/personnes/candidatures',
   '/admin/personnes/demandes',
   '/admin/operations/demandes',
@@ -204,30 +190,26 @@ const Set<String> _destinationsAutorisees = <String>{
   '/comptable/tresorerie/paiements-familles',
   '/comptable/paiements/beneficiaires',
   '/compte/paiements-recus',
-  // GUIDE-PRIME (A2, 11/12/2026) : « une Classe à confier » ouvre l'équipe
-  // de la direction (la contrainte SQL l'admet déjà).
+  // « une Classe à confier » ouvre l'équipe de la direction (la contrainte SQL
+  // l'admet déjà).
   '/admin/equipe',
-  // SALLE-2-ENTRETIEN : « Faisons connaissance » du candidat, les
-  // candidatures de la direction.
+  // « Faisons connaissance » du candidat, les candidatures de la direction.
   '/attente/entretien',
-  // GE-NOTIFS (migration 20261210115500, CONTRAT-V1 4.4), alignes le
-  // 13/12/2026 (lot 2, ligne 50 de la carte des consequences) : les pages de
-  // la gestion des eleves, que le serveur admettait et que ce filtre effacait.
   '/admin',
   '/admin/inscriptions',
   '/admin/eleves',
   '/admin/familles',
   '/admin/equipe/signalements-contact',
-  // H13 (PR 2, migration 20261218600100) : la paie des enseignants de la
-  // direction (« Seances a decider ») et « Mes revenus » de l'enseignant.
+  // La paie des enseignants de la direction (« Seances a decider ») et « Mes
+  // revenus » de l'enseignant.
   '/admin/finance/paie',
   '/enseignant/revenus',
 };
 
-/// GE-NOTIFS (migration 20261210115500, alignee le 13/12/2026, ligne 50) : le
-/// dossier d'une demande d'inscription par sa reference, d'un eleve, d'une
-/// famille ou d'un collaborateur ; les memes formes que la contrainte SQL
-/// `notifications_destination_check`, ni plus larges ni plus etroites.
+/// GE-NOTIFS : le dossier d'une demande d'inscription par sa reference, d'un
+/// eleve, d'une famille ou d'un collaborateur ; les memes formes que la
+/// contrainte SQL `notifications_destination_check`, ni plus larges ni plus
+/// etroites.
 final List<RegExp> _destinationsGestionEleves = <RegExp>[
   RegExp(r'^/admin/inscriptions/[A-Za-z0-9_-]{1,64}$'),
   RegExp(
@@ -258,14 +240,14 @@ final RegExp _destinationDemandeCreneau = RegExp(
   r'^/admin/operations/demandes-creneaux/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
 );
 
-/// MESSAGERIE-PUSH (14/11/2026) : les Messages de la direction, ou un de leurs
-/// fils (la meme forme que la contrainte SQL, migration 20261125850000).
+/// Les Messages de la direction, ou un de leurs fils (la meme forme que la
+/// contrainte SQL, migration 20261125850000).
 final RegExp _destinationMessagesDirection = RegExp(
   r'^/admin/operations/communications/messages(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$',
 );
 
-/// LG-1 (migration 20261222200000) : une conversation de la famille, de
-/// l'enseignant ou du candidat (la meme forme que la contrainte SQL).
+/// Une conversation de la famille, de l'enseignant ou du candidat (la meme
+/// forme que la contrainte SQL).
 final RegExp _destinationConversation = RegExp(
   r'^/(tuteur|enseignant|attente)/messages/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
 );
@@ -284,13 +266,13 @@ bool destinationNotificationAutorisee(String? destination) =>
           (RegExp forme) => forme.hasMatch(destination),
         ));
 
-/// DOSSIER-DIRECTION (PE-C1, migration 20261130965000) : une notification
-/// qui concerne un candidat enseignant (« candidature à examiner », « pièce
-/// déposée ») porte la référence de son dossier dans `params.reference`.
-/// La destination enregistrée reste la liste ou « Fichiers à valider » (la
-/// contrainte du serveur n'admet que des chemins fixes) : l'application ouvre
-/// alors le dossier lui-même, `/admin/personnes/candidatures/<référence>`.
-/// Sans référence valide, la destination reste celle du serveur. Pure.
+/// Une notification qui concerne un candidat enseignant (« candidature à
+/// examiner », « pièce déposée ») porte la référence de son dossier dans
+/// `params.reference`. La destination enregistrée reste la liste ou « Fichiers
+/// à valider » (la contrainte du serveur n'admet que des chemins fixes) :
+/// l'application ouvre alors le dossier lui-même,
+/// `/admin/personnes/candidatures/<référence>`. Sans référence valide, la
+/// destination reste celle du serveur. Pure.
 String? destinationDuDossier(String? destination, Object? reference) {
   if (destination != '/admin/personnes/candidatures' &&
       destination != '/admin/personnes/dossiers') {
@@ -299,8 +281,8 @@ String? destinationDuDossier(String? destination, Object? reference) {
   if (reference is! String || !_referenceDossier.hasMatch(reference)) {
     return destination;
   }
-  // PERSONNES-UNE-PAGE (e) : le dossier porte la file de la page
-  // « Personnes » (vue Candidats) : son retour et son fil d'Ariane y menent.
+  // Le dossier porte la file de la page « Personnes » (vue Candidats) : son
+  // retour et son fil d'Ariane y menent.
   return '/admin/personnes/candidatures/$reference?vue=candidats&depuis=liste';
 }
 
@@ -318,12 +300,12 @@ final RegExp _uuid = RegExp(
 /// La cle d'un creneau de demandes (md5, CY-S1).
 final RegExp _cleCreneau = RegExp(r'^[0-9a-f]{32}$');
 
-/// CY-E2 (03/12/2026) : une notification des demandes de créneaux ouvre la
-/// demande elle-même quand elle n'en concerne qu'une, sinon la page filtrée,
-/// jamais une demande prise au hasard. La destination enregistrée reste la
-/// page (la contrainte du serveur n'admet que des chemins fixes) ; le serveur
-/// (CY-S2) pose `demande_id` seulement quand `nb = 1` ; CY-S1 posait
-/// `derniere_id` et `nb`. Sans identifiant lisible, la page filtrée. Pure.
+/// CY-E2 : une notification des demandes de créneaux ouvre la demande elle-même
+/// quand elle n'en concerne qu'une, sinon la page filtrée, jamais une demande
+/// prise au hasard. La destination enregistrée reste la page (la contrainte du
+/// serveur n'admet que des chemins fixes) ; le serveur (CY-S2) pose
+/// `demande_id` seulement quand `nb = 1` ; CY-S1 posait `derniere_id` et `nb`.
+/// Sans identifiant lisible, la page filtrée. Pure.
 String? destinationDemandeCreneau(
   String? destination,
   Map<dynamic, dynamic> params,
@@ -338,8 +320,8 @@ String? destinationDemandeCreneau(
       (!groupe || nb == 1 ? uuid(params['demande_id']) : null) ??
       (nb == 1 ? uuid(params['derniere_id']) : null);
   if (une != null) return '$destination/$une';
-  // LOT 4 (ligne 50) : « la classe peut ouvrir » ouvre le dossier de SON
-  // creneau (`params.cle`, la cle md5 que rend aussi la lecture par creneau).
+  // « la classe peut ouvrir » ouvre le dossier de SON creneau (`params.cle`, la
+  // cle md5 que rend aussi la lecture par creneau).
   final Object? cle = params['cle'];
   if (evenement == 'creneaux_classe_peut_ouvrir' &&
       cle is String &&
@@ -379,7 +361,7 @@ class NotificationsSupabase
     return id;
   }
 
-  /// NOTIFS-L6 : les colonnes de « A faire » (`geste_requis`, `ecartee_le`,
+  /// Les colonnes de « A faire » (`geste_requis`, `ecartee_le`,
   /// `geste_fait_le`) n'existent qu'apres la migration du lot. Avant, une
   /// lecture qui les nomme est refusee (Postgres 42703) : l'adaptateur lit
   /// alors sans elles, et « A faire » reste vide, comme avant le lot.
@@ -416,10 +398,10 @@ class NotificationsSupabase
     }
   }
 
-  /// NOTIFS-L6 : la tete seulement, jamais toute la boite : les non lues
-  /// (au plus [plafondNonLues]), les « A faire » ouvertes (au plus
-  /// [plafondAFaire]) et la premiere page des lues. La suite des lues se lit
-  /// par [lues] (« Voir plus »).
+  /// La tete seulement, jamais toute la boite : les non lues (au plus
+  /// [plafondNonLues]), les « A faire » ouvertes (au plus [plafondAFaire]) et
+  /// la premiere page des lues. La suite des lues se lit par [lues] (« Voir
+  /// plus »).
   @override
   Future<List<NotificationTuteur>> liste() async {
     final String destinataire = _destinataire;
@@ -497,9 +479,9 @@ class NotificationsSupabase
     return notificationsDepuis(rows, titrePour: contenuPour);
   }
 
-  /// NOTIFS-L6 : « Ecarter » pose `ecartee_le` (droit accorde au
-  /// destinataire par la migration du lot), puis la lit si elle ne l'etait
-  /// pas : une notification ecartee ne revient pas dans « Nouvelles ».
+  /// « Ecarter » pose `ecartee_le` (droit accorde au destinataire par la
+  /// migration du lot), puis la lit si elle ne l'etait pas : une notification
+  /// ecartee ne revient pas dans « Nouvelles ».
   @override
   Future<void> ecarter(String id) async {
     final String identifiant = id.trim();
@@ -650,7 +632,7 @@ NotificationTuteur notificationDepuis(
   }
   final String? texte = contenu.texte?.trim();
   final bool lue = luLe != null;
-  // NOTIFS-L6 : « A faire » tant que le geste n'est ni fait ni ecarte.
+  // « A faire » tant que le geste n'est ni fait ni ecarte.
   final bool gesteEnAttente =
       row['geste_requis'] == true &&
       row['ecartee_le'] == null &&
@@ -684,91 +666,117 @@ NotificationTuteur notificationDepuis(
   );
 }
 
+/// Les mots qu'une notification peut dire. Tout le reste est ecarte : un
+/// parametre que la phrase lit et qui manque ici rend la phrase generale
+/// (`parametres_notification_test.dart` compare les deux).
+@visibleForTesting
+const Set<String> motsNotification = <String>{
+  'etat',
+  'debut_local',
+  'motif',
+  // A qui le fait arrive (soi, foyer, classe, direction).
+  'portee',
+  // Le delai laisse au titulaire pour entrer (reglage).
+  'minutes',
+  'classe',
+  // Le Travail a preparer, seulement si la regle de partage l'ouvre.
+  'travail',
+  'travail_etat',
+  'cause',
+  'issue',
+  'prenom',
+  // Le moment de l'avis d'un entretien.
+  'sorte',
+  // « Tout est pret » nomme l'enfant au tuteur.
+  'eleve_prenom',
+  // L'annonce de la direction.
+  'titre',
+  'extrait',
+  // Pourquoi une seance annulee : le code et le texte de la direction.
+  'motif_annulation',
+  'motif_annulation_code',
+  // Ce que l'application a releve sur elle-meme, ou ce que le Studio dit.
+  'sujet',
+  // L'enseignant concerne, dit a la direction.
+  'enseignant',
+  // Les jours d'une fermeture, d'une absence, d'un changement d'heure.
+  'du',
+  'au',
+  'premiere_jour',
+  'premiere_heure',
+  'depart',
+  'retour',
+  'geste',
+  'date_changement',
+  // La reponse a une demande de pause, et le mois.
+  'decision',
+  'mois',
+};
+
+/// Les nombres qu'une notification peut dire.
+@visibleForTesting
+const Set<String> nombresNotification = <String>{
+  'presents',
+  'inscrits',
+  'nb',
+  'heures',
+  'a_traiter',
+  'nouvelles_24h',
+  'acceptees',
+  'refusees',
+  'nombre',
+  'rang',
+  'max',
+  'retablies',
+  'abandonnees',
+};
+
+/// Les oui ou non qui choisissent la phrase.
+@visibleForTesting
+const Set<String> drapeauxNotification = <String>{
+  'cahier_depose',
+  // La demande de paiement est la premiere (« derniere etape »).
+  'premier',
+  // La notification regroupe plusieurs demandes.
+  'groupe',
+  'academie',
+  'heure_mecque',
+  'invitation',
+  'invitation_acceptee',
+  'invitation_refusee',
+};
+
+/// Les parametres composes, lus un par un sous leur forme exacte.
+@visibleForTesting
+const Set<String> formesNotification = <String>{
+  'reponse',
+  'manques',
+  'creneau',
+  'changements',
+  'eleves',
+};
+
 Map<String, dynamic> _parametresAffichables(Map<dynamic, dynamic> bruts) {
-  // `portee` (soi, foyer, classe) dit a qui le fait arrive, pour choisir la
-  // phrase ; `debut_local` est l'heure de la seance dans le fuseau de la
-  // personne. Jamais un identifiant.
-  const Set<String> clesAutorisees = <String>{
-    'etat',
-    'debut_local',
-    'motif',
-    'portee',
-    // A3 : le delai laisse au titulaire pour entrer, en minutes (reglage).
-    'minutes',
-    // FN-028 : la fin de seance. Le nom de la Classe et le Travail a
-    // preparer (texte de l'enseignant, seulement si la regle de partage
-    // l'ouvre) ; jamais un identifiant.
-    'classe',
-    'travail',
-    'travail_etat',
-    // FN-115b : la cause d'une suspension (remboursement, litige) et l'issue
-    // d'une contestation (gagne, perdu). Des mots, jamais un montant ni un
-    // identifiant.
-    'cause',
-    'issue',
-    // D1-ter : le prenom de l'eleve concerne par un message de l'academie
-    // (jamais le message, jamais un identifiant).
-    'prenom',
-    // SALLE-2-ENTRETIEN : le moment de l'avis (`reserve`, `veille`,
-    // `quinze`, `tenu`, `a_replanifier`).
-    'sorte',
-    // SUIVI-ATTENTE : « Tout est pret » nomme l'enfant au tuteur (un tuteur de
-    // deux enfants dans la meme classe recoit deux avis). Un prenom, jamais un
-    // identifiant ; jamais pose pour l'eleve adulte lui-meme.
-    'eleve_prenom',
-    // ANNONCES-SIMPLES : le titre de l'annonce et son debut, ecrits par la
-    // direction pour ce public (jamais un identifiant).
-    'titre',
-    'extrait',
-    // H27 (19/12/2026) : pourquoi une seance annulee, la regle des vues
-    // (H26) : le code (`classe_fermee`, `acces_suspendu`, `aucun_eleve`) et
-    // le texte ecrit par la direction (jamais un identifiant).
-    'motif_annulation',
-    'motif_annulation_code',
-  };
-  // FN-028 : des comptes et un drapeau, jamais un identifiant.
-  // CY-E2 : les nombres des notifications des demandes de creneaux (CY-S1,
-  // CY-S2) : combien de demandes, depuis combien d'heures, combien
-  // acceptees ou refusees. Avant CY-E2, ils etaient ecartes ici et les
-  // textes retombaient toujours sur la phrase sans nombre.
-  const Set<String> clesNombres = <String>{
-    'presents',
-    'inscrits',
-    'nb',
-    'heures',
-    'a_traiter',
-    'nouvelles_24h',
-    'acceptees',
-    'refusees',
-  };
-  // PAIEMENT-UNIFIE P6 : `premier` dit que la demande de paiement est la
-  // premiere (« derniere etape »), un drapeau, jamais un montant.
-  // CY-S2 : `groupe` dit qu'une notification regroupe plusieurs demandes.
-  const Set<String> clesDrapeaux = <String>{
-    'cahier_depose',
-    'premier',
-    'groupe',
-  };
   final Map<String, dynamic> valeurs = <String, dynamic>{};
   for (final MapEntry<dynamic, dynamic> entree in bruts.entries) {
     final Object? cle = entree.key;
     final Object? brut = entree.value;
     if (cle is! String) continue;
-    if (clesAutorisees.contains(cle) && brut is String) {
+    if (motsNotification.contains(cle) && brut is String) {
       final String valeur = brut.trim();
       if (valeur.isNotEmpty) valeurs[cle] = valeur;
-    } else if (clesNombres.contains(cle) && brut is int && brut >= 0) {
+    } else if (nombresNotification.contains(cle) && brut is int && brut >= 0) {
       valeurs[cle] = brut;
-    } else if (clesDrapeaux.contains(cle) && brut is bool) {
+    } else if (drapeauxNotification.contains(cle) && brut is bool) {
       valeurs[cle] = brut;
     } else if (cle == 'reponse' && (brut == 'acceptee' || brut == 'refusee')) {
       // CY-S1 : la reponse de la famille a un autre creneau, un mot ferme.
       valeurs[cle] = brut;
     } else if (cle == 'manques' && brut is List) {
-      // ADULTE-FICHE (14/12/2026) : ce qui manque au dossier, dans la relance
-      // `famille_manques` (MANQUES-GESTES). Des mots fermes (`photo`,
-      // `dossier`), jamais un texte du serveur. Avant, la liste etait ecartee
-      // ici et la phrase retombait toujours sur celle d'un evenement inconnu.
+      // Ce qui manque au dossier, dans la relance `famille_manques`. Des mots
+      // fermes (`photo`, `dossier`), jamais un texte du serveur. Avant, la
+      // liste etait ecartee ici et la phrase retombait toujours sur celle d'un
+      // evenement inconnu.
       final List<String> manques = <String>[
         for (final Object? m in brut)
           if (m == 'photo' || m == 'dossier') m! as String,
@@ -778,6 +786,27 @@ Map<String, dynamic> _parametresAffichables(Map<dynamic, dynamic> bruts) {
       // CY-S1 : l'autre creneau propose a la famille, des nombres seulement.
       final Map<String, List<int>>? creneau = _creneauAffichable(brut);
       if (creneau != null) valeurs[cle] = creneau;
+    } else if (cle == 'changements' && brut is List) {
+      // Un changement d'heure : le jour et l'heure, avant et apres.
+      valeurs[cle] = <Map<String, dynamic>>[
+        for (final Object? c in brut)
+          if (c is Map)
+            <String, dynamic>{
+              for (final String k in const <String>[
+                'jour_avant',
+                'jour_apres',
+                'avant',
+                'apres',
+              ])
+                if (c[k] is int || c[k] is String) k: c[k],
+            },
+      ];
+    } else if (cle == 'eleves' && brut is Map) {
+      // Combien d'eleves attendent ; jamais la liste des eleves.
+      valeurs[cle] = <String, dynamic>{
+        for (final MapEntry<dynamic, dynamic> e in brut.entries)
+          if (e.key is String && e.value is num) e.key as String: e.value,
+      };
     }
   }
   return Map<String, dynamic>.unmodifiable(valeurs);
@@ -845,7 +874,7 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'entretien_tenu' ||
   'entretien_a_replanifier' ||
   'entretien_annule' => TypeNotification.messageMetier,
-  // H4-BIS : la decision sur une candidature, lue par le candidat.
+  // La decision sur une candidature, lue par le candidat.
   'retenu_entretien' ||
   'candidature_refusee' ||
   'candidature_en_pause' => TypeNotification.decisionDossier,
@@ -858,17 +887,15 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'remboursement_effectue' ||
   'litige_ouvert' ||
   'litige_clos' ||
-  // PUSH-1 (07/11/2026).
   'paiement_echoue' ||
   'remboursement_demande' ||
   'remboursement_echec' ||
   'versement_coordonnees_a_valider' ||
   'versement_coordonnees_validees' ||
-  // H13 (PR 2) : la paie d'une seance examinee.
+  // La paie d'une seance examinee.
   'paie_contestation_deposee' ||
   'paie_cours_retenu' ||
   'paie_examen_decide' ||
-  // H16-TER : une somme a remettre.
   'somme_a_remettre' => TypeNotification.accesFinance,
   'admission_recue' ||
   'candidature_enseignant_a_examiner' ||
@@ -887,14 +914,13 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'demande_prise_en_charge' ||
   'creneau_contre_propose' ||
   'places_disponibles' => TypeNotification.messageMetier,
-  'message_candidat_recu' ||
-  'message_recu' => TypeNotification.messageMetier,
+  'message_candidat_recu' || 'message_recu' => TypeNotification.messageMetier,
   'push_essai' => TypeNotification.messageMetier,
   'annonce_direction' => TypeNotification.annonceDirection,
   'remplacement_personne_en_salle' => TypeNotification.remplacement,
-  'signalement_eleve_recu' => TypeNotification.evenementOperationnel,
+  'signalement_eleve_recu' ||
+  'application_souci' => TypeNotification.evenementOperationnel,
   'cahier_en_retard' => TypeNotification.changementSeance,
-  // GESTION-ELEVES (28/11/2026).
   'dossier_attribue' ||
   'capacites_changees' => TypeNotification.decisionDossier,
   'contact_masque' => TypeNotification.messageMetier,

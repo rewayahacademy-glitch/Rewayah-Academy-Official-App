@@ -2,9 +2,9 @@ import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 
-// Le presse-papiers d'image (WHATSAPP-FICHE) : `Blob`, `ClipboardItem` et
-// `navigator.clipboard.write`, reduits a ce qui sert. Un navigateur qui n'a
-// pas `ClipboardItem` (Firefox ancien) rend `false` sans lever.
+// Le presse-papiers d'image : `Blob`, `ClipboardItem` et
+// `navigator.clipboard.write`, reduits a ce qui sert. Un navigateur qui n'a pas
+// `ClipboardItem` (Firefox ancien) rend `false` sans lever.
 
 @JS('Blob')
 extension type _Blob._(JSObject _) implements JSObject {

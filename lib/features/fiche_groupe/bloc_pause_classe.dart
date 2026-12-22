@@ -1,5 +1,5 @@
-// LIVE-PAUSE-01 : le reglage de la pause programmee, dans la fiche de la
-// classe de l'enseignant (decision F3, 27/09/2026).
+// Le reglage de la pause programmee, dans la fiche de la classe de
+// l'enseignant.
 //
 // Activer ou non, le moment (minutes apres le debut de la seance) et la duree.
 // Le reglage vaut de seance en seance jusqu'a ce que l'enseignant le change.
@@ -7,12 +7,12 @@
 // Les cinq etats : chargement (squelette), contenu (le reglage), vide (aucune
 // pause programmee : l'interrupteur dit « Aucune pause »), erreur (relire) et
 // hors ligne (le bandeau du reseau le dit une seule fois ; un envoi sans
-// reponse n'affirme rien). En production, la capacite est indisponible : le bloc le dit en
-// clair et ne pose aucune fausse bascule.
+// reponse n'affirme rien). En production, la capacite est indisponible : le
+// bloc le dit en clair et ne pose aucune fausse bascule.
 //
-// **Un widget lit une capacite, jamais un role** : les commandes n'existent
-// que si le serveur a rendu `peutModifier`. Aucun bouton grise : « Enregistrer
-// la pause » n'est rendu que lorsque le brouillon differe du reglage lu.
+// **Un widget lit une capacite, jamais un role** : les commandes n'existent que
+// si le serveur a rendu `peutModifier`. Aucun bouton grise : « Enregistrer la
+// pause » n'est rendu que lorsque le brouillon differe du reglage lu.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

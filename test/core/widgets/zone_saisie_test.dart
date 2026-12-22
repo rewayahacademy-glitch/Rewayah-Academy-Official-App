@@ -1,20 +1,19 @@
-// SUPERPOS-1 (05/10/2026, decision prise par delegation) : la zone de
-// saisie partagee et le fil de discussion qui l'emploie.
+// La zone de saisie partagee et le fil de discussion qui l'emploie.
 //
 // Mesures par rectangles a 320 en texte double (LTR et RTL), 390 et 1440,
 // clavier ferme et ouvert :
 // - le bouton d'envoi est DANS le rectangle du champ, a son bord de fin, et
-//   centre en hauteur, quelle que soit la hauteur du champ ;
-// - le champ vide n'a aucun bouton grise : le bouton n'est pas rendu, sa
-//   place est gardee, la raison est ecrite sous le champ ;
+// centre en hauteur, quelle que soit la hauteur du champ ;
+// - le champ vide n'a aucun bouton grise : le bouton n'est pas rendu, sa place
+// est gardee, la raison est ecrite sous le champ ;
 // - le champ grandit avec le texte, sans depasser les deux cinquiemes de la
-//   hauteur visible ;
+// hauteur visible ;
 // - l'etiquette est au-dessus du champ, sans le recouvrir, sans mot coupe ;
 // - le fil ne deborde pas, clavier ouvert a 320 en texte double.
 //
-// Contre-epreuve faite sur l'ancien `FilDiscussion` (bouton « Envoyer » a
-// cote du champ, inerte quand le champ est vide, `Column` simple) : les
-// tests du groupe « fil de discussion » echouent tous (bouton hors du champ,
+// Contre-epreuve faite sur l'ancien `FilDiscussion` (bouton « Envoyer » a cote
+// du champ, inerte quand le champ est vide, `Column` simple) : les tests du
+// groupe « fil de discussion » echouent tous (bouton hors du champ,
 // `ActionPrincipale` inerte rendue, debordement de 134 px).
 
 import 'package:flutter/material.dart';
@@ -96,10 +95,10 @@ void main() {
   setUpAll(chargerPolicesDuDepot);
 
   group('ZoneSaisie', () {
-    // SUPERPOS-1, reprise : l'aide du champ vide (« Repondre a
-    // l'administration… », celle du fil du controleur) se coupait dans un mot
-    // a 320 en texte double (« administratio / n… »). Contre-epreuve faite :
-    // echoue sur l'ancien code (aide rendue par `hintText`).
+    // Reprise : l'aide du champ vide (« Repondre a l'administration… », celle
+    // du fil du controleur) se coupait dans un mot a 320 en texte double («
+    // administratio / n… »). Contre-epreuve faite : echoue sur l'ancien code
+    // (aide rendue par `hintText`).
     for (final _Vue v in _vues) {
       testWidgets('${_nom(v)} : l aide du champ vide garde ses mots '
           'entiers', (WidgetTester tester) async {
@@ -338,8 +337,7 @@ void main() {
         // touche pas le champ.
         final Rect bulle = tester
             .getRect(find.byKey(const ValueKey<String>('message-1')))
-            // La zone qui defile autour de la bulle (le fil des
-            // Communications n'est plus une ListView, JONCTION-LIGNES-1).
+            // La zone qui defile autour de la bulle.
             .intersect(
               tester.getRect(
                 find

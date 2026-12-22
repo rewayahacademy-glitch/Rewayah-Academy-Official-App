@@ -1,15 +1,12 @@
-// COM-RC tour 4, lot G (contre-verification COM-R-2, section 6), dans la
-// VRAIE coquille de l'enseignant :
-//
-// - R-01, reserves : sous une reponse, le verdict du garde porte le texte
-//   exact de la spec (section 5.2 et 22), sans titre invente ; un refus du
-//   serveur (`ContenuRefuse`) se dit comme un refus, avec son motif, jamais
-//   comme un echec a « Renvoyer » ;
+// - R-01, reserves : sous une reponse, le verdict du garde porte le texte exact
+// de la spec (section 5.2 et 22), sans titre invente ; un refus du serveur
+// (`ContenuRefuse`) se dit comme un refus, avec son motif, jamais comme un
+// echec a « Renvoyer » ;
 // - N-2 : Ctrl+Entree (Cmd+Entree) envoie depuis le composer de reponse ;
 // - N-5 : a 1440, sans publication, un seul etat vide, au centre ;
-// - R-23 : publication_detail, annonces_de_classe et la page de
-//   publication de l'enseignant passent par `VueEtatCommunication
-//   .depuisErreur`, plus aucune recopie.
+// - R-23 : publication_detail, annonces_de_classe et la page de publication de
+// l'enseignant passent par `VueEtatCommunication .depuisErreur`, plus aucune
+// recopie.
 //
 // Chaque test dit sa contre-preuve : ce qui echouait a `022cc31e`.
 
@@ -120,8 +117,8 @@ void main() {
   group('R-01 : textes exacts de la spec sous une reponse', () {
     test('l avertissement d une reponse est le texte valide du directeur '
         '(05/10) : « avant de l envoyer », sous « Envoyer »', () {
-      // Contre-preuve : a 27689f94, « ... avant de publier. » sous un
-      // bouton « Envoyer » (revue COM-R-3, reserve de R-01).
+      // Contre-preuve : a 27689f94, « ... avant de publier. » sous un bouton «
+      // Envoyer ».
       expect(
         g.reponse.avertissement,
         'Cette réponse semble contenir une promotion commerciale. '

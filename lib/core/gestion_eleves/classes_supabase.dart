@@ -1,5 +1,5 @@
-// GESTION-CLASSES, CL-E2 : l'adaptateur Supabase de la liste des classes. Le
-// serveur decide de tout ; l'adaptateur lit, il ne calcule rien.
+// CL-E2 : l'adaptateur Supabase de la liste des classes. Le serveur decide de
+// tout ; l'adaptateur lit, il ne calcule rien.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

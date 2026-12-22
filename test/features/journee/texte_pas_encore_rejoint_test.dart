@@ -1,8 +1,7 @@
-// LUMIERE 3 (pilote et garde-cap, 11/11/2026 ; mots-rewayah du 01/11) : la
-// phrase de l'eleve pas encore entre dans la seance en direct est neutre, sans
-// accord, en francais et en arabe : le genre de l'eleve n'est pas servi dans
-// l'Aujourd'hui de l'enseignant. Ce test echoue si un participe ou un verbe
-// accorde a l'eleve y revient.
+// LUMIERE 3 : la phrase de l'eleve pas encore entre dans la seance en direct
+// est neutre, sans accord, en francais et en arabe : le genre de l'eleve n'est
+// pas servi dans l'Aujourd'hui de l'enseignant. Ce test echoue si un participe
+// ou un verbe accorde a l'eleve y revient.
 
 import 'dart:convert';
 import 'dart:io';

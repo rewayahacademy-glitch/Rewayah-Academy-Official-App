@@ -75,7 +75,7 @@ void main() {
       expect(
         find.text(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
       final PageShell page = tester.widget<PageShell>(
         find.byType(PageShell).first,
       );

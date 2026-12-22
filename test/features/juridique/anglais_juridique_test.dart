@@ -1,8 +1,8 @@
-// LANGUES-3 (directeur, 14/11/2026) : les textes juridiques et le contrat en
-// anglais, traduction fidele. Le test garde ce que la fidelite interdit de
-// changer : les mêmes variables, les mêmes nombres (montants, delais, numeros
-// d'articles) cle par cle, aucun reste de francais ; et la mention « la
-// version francaise fait foi », seulement dans une traduction.
+// Les textes juridiques et le contrat en anglais, traduction fidele. Le test
+// garde ce que la fidelite interdit de changer : les mêmes variables, les mêmes
+// nombres (montants, delais, numeros d'articles) cle par cle, aucun reste de
+// francais ; et la mention « la version francaise fait foi », seulement dans
+// une traduction.
 
 import 'dart:convert';
 import 'dart:io';

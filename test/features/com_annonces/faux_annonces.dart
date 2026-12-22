@@ -1,5 +1,5 @@
-// Le double du port des annonces de Classe (COM-ANN-1), en memoire, pour les
-// tests du centre de notifications et de l'Espace Classe.
+// Le double du port des annonces de Classe, en memoire, pour les tests du
+// centre de notifications et de l'Espace Classe.
 
 import 'package:rewayah_academy/core/communications/modeles_communication.dart';
 import 'package:rewayah_academy/features/com_annonces/port_annonces.dart';
@@ -76,7 +76,7 @@ class FauxAnnonces implements PortAnnonces {
     lues.add(annonceId);
   }
 
-  /// Les audiences ouvertes (COM-ANN-2).
+  /// Les audiences ouvertes.
   List<CibleAnnonce> cibles = const <CibleAnnonce>[];
 
   /// Les annonces de l'Administration ; nul : deux listes vides.

@@ -71,8 +71,8 @@ class PageEtape extends StatelessWidget {
   /// A-5.1).
   final VoidCallback? onRetour;
 
-  /// VT-STOCK-E (directeur, 01/12/2026) : quitter le parcours (la croix en fin
-  /// de rangee), sans rien perdre ; `null` : pas de croix.
+  /// Quitter le parcours (la croix en fin de rangee), sans rien perdre ; `null`
+  /// : pas de croix.
   final VoidCallback? onQuitter;
 
   /// Le contenu de l'etape (question, consigne, choix, champs).
@@ -84,10 +84,7 @@ class PageEtape extends StatelessWidget {
   /// Faux quand le contenu gere son propre defilement.
   final bool defilante;
 
-  /// Directeur, 12/12/2026 (parcours de la demande de creneau) : l'action est
-  /// posee **en permanence en bas de l'ecran**, hors du defilement ; le
-  /// contenu defile au-dessus et garde sa fin visible. Par defaut, l'action
-  /// suit le contenu (SANS-BARRE-FIXE).
+  /// Par defaut, l'action suit le contenu.
   final bool actionFixe;
 
   /// La largeur maximale de la colonne d'etape (rangee, contenu, action).
@@ -111,8 +108,8 @@ class PageEtape extends StatelessWidget {
   /// La cle du bloc d'action borne (mesure par les tests).
   static const Key actionKey = ValueKey<String>('page-etape-action');
 
-  /// Le bandeau hors ligne de la page (voir [PageShell.bandeauHorsLigne]) :
-  /// une etape des Communications y pose le sien (D-FUS-3).
+  /// Le bandeau hors ligne de la page (voir [PageShell.bandeauHorsLigne]) : une
+  /// etape des Communications y pose le sien.
   final Widget bandeauHorsLigne;
 
   @override
@@ -210,9 +207,8 @@ class RangeeEtape extends StatelessWidget {
     this.libelleComplet = false,
   });
 
-  /// Vrai : le rang se lit en entier a l'ecran, « Etape n sur N », au-dessus
-  /// de la barre (le dossier du candidat, CANDIDATURE-UX, 14/11/2026, ou la
-  /// rangee n'est pas sous un titre de question). Sans disque retour.
+  /// Vrai : le rang se lit en entier a l'ecran, « Etape n sur N », au-dessus de
+  /// la barre. Sans disque retour.
   final bool libelleComplet;
 
   /// Le rang de l'etape, a partir de 1.

@@ -1,5 +1,5 @@
-// BARRE-FLUIDE-ONGLETS : capture 390 de la barre du tuteur, vraies polices.
-// Saute sans CAPTURE_DIR (la CI ne l'execute jamais).
+// Capture 390 de la barre du tuteur, vraies polices. Saute sans CAPTURE_DIR (la
+// CI ne l'execute jamais).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,5 +1,5 @@
-/// SALLE-2-ENTRETIEN (07/11/2026) : la feuille « Ecrire mon compte rendu »
-/// d'une personne qui mene l'entretien (`ecrire_compte_rendu_entretien`).
+/// La feuille « Ecrire mon compte rendu » d'une personne qui mene l'entretien
+/// (`ecrire_compte_rendu_entretien`).
 ///
 /// Le texte et l'avis sont exiges ; le constat (memorisation, tajwid, ijaza,
 /// codes de la salle d'examen) est facultatif. Le serveur decide : apres le

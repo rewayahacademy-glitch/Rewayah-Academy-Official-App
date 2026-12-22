@@ -8,9 +8,8 @@ class DemandesSuiviSupabase implements PortSuiviDemandes {
 
   final SupabaseClient _client;
 
-  /// CY-E2 (consigne 29 du directeur, 03/12/2026 : « Tout ce qu'on fait on
-  /// pense d'abord à performance et optimisation BD ») : une relecture par
-  /// minute au plus, jamais moins (elle etait de 30 secondes).
+  /// CY-E2 : une relecture par minute au plus, jamais moins (elle etait de 30
+  /// secondes).
   static const Duration periode = Duration(minutes: 1);
 
   /// Vrai une fois que le serveur a dit ne pas connaitre la v2 (installee

@@ -1,17 +1,12 @@
-// `ReconciliationWorkspace` (spec §25, §26, §47, §48 ; CPT-BR-14, 15, 17 ;
-// UX_REVIEW §4 : a creer par CPT-ENC-2).
+// `ReconciliationWorkspace`.
 //
 // Deux vues dans le meme onglet, choisies par deux pilules a compteur :
-// - « A rapprocher » : les filtres des six etats §25 (Tous, Automatique, A
-//   verifier, Rapproche, Conflit, Sans correspondance, Doublon potentiel),
-//   la liste des transactions, et leur detail : panneau a droite a 1440,
-//   feuille sous 1200 (meme contenu, `PanneauRapprochement`) ;
-// - « Remboursements et avoirs » (§26) : vus et executes selon la politique,
-//   jamais reecrite.
+// - « Remboursements et avoirs » : vus et executes selon la politique, jamais
+// reecrite.
 //
-// Un doublon potentiel n'est jamais silencieux (§47) : sa ligne porte sa
-// pastille, son detail un bandeau. Les compteurs comptent des lignes, jamais
-// un montant (FI6).
+// Un doublon potentiel n'est jamais silencieux : sa ligne porte sa pastille,
+// son detail un bandeau. Les compteurs comptent des lignes, jamais un montant
+// (FI6).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,10 +32,10 @@ import 'remboursements_avoirs.dart';
 
 /// Les deux vues de l'espace.
 enum VueRapprochement {
-  /// Les transactions a rapprocher (§25).
+  /// Les transactions a rapprocher.
   transactions,
 
-  /// Les remboursements et avoirs (§26).
+  /// Les remboursements et avoirs.
   remboursements,
 }
 
@@ -240,8 +235,6 @@ class _ReconciliationWorkspaceState
   }
 }
 
-/// Une transaction dans la liste : libelle, nature et date, reference, le
-/// montant masquable, l'etat §25.
 class _LigneElement extends StatelessWidget {
   const _LigneElement({
     required this.element,

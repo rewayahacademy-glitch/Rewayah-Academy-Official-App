@@ -1,6 +1,3 @@
-// Adaptateur CPT-SUPPR-EXPORT cote direction : `demandes_suppression_lister`
-// et `traiter_demande_suppression` (migration 20261018150000).
-//
 // Erreurs : une fonction absente (PGRST202) se dit [CapaciteIndisponible] ; un
 // refus (42501 : pas la direction, ou pas en double verification) se dit
 // [PermissionInsuffisante] ; un refus metier (55000, P0002) devient un

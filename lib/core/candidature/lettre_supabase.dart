@@ -1,6 +1,5 @@
-// LETTRE-SERVEUR (20/11/2026) : l'adaptateur Supabase de la lettre aux
-// candidats enseignants (`PortLettre`), sur la RPC
-// `public.lire_lettre_candidats(p_langue text)` de
+// L'adaptateur Supabase de la lettre aux candidats enseignants (`PortLettre`),
+// sur la RPC `public.lire_lettre_candidats(p_langue text)` de
 // `20261130970000_lettre_candidats.sql`.
 //
 // Le serveur decide seul qui lit : la reponse (lettre ou refus) passe telle

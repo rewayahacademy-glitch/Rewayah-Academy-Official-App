@@ -14,8 +14,7 @@ enum MotifEchecRoster {
   ///
   /// C'est le cas du roster **par groupe** : `groupe_membres` ne porte que
   /// `student_id`, et la jointure vers `profiles` est fermee a l'enseignant par
-  /// la RLS. La variante enseignant est demandee en section 1 de
-  /// `docs/archive/2026-09-pre-remise-a-plat/teaching-core/TC_CONTRACT_REQUEST_E.md`.
+  /// la RLS.
   projectionAbsente,
 }
 
@@ -33,19 +32,15 @@ class EchecRoster implements Exception {
 
 /// La lecture du roster pedagogique, cote enseignant.
 ///
-/// **Contrat produit par Agent E** (`TEACHING_CORE_CONTRACTS.md` section 12),
-/// consomme par E (roster, fiche) et H (signalement, post-cours).
+/// **Contrat produit par Agent E**, consomme par E (roster, fiche) et H
+/// (signalement, post-cours).
 ///
 /// Quatre lectures, et **aucune ecriture** : ce port ne sait que projeter. Un
 /// enseignant n'ecrit pas dans le dossier d'un eleve par ce chemin ; les gestes
 /// pedagogiques passent par les ports d'Agent D et d'Agent H.
 ///
 /// **Ce que ce port ne fait pas, et ne doit jamais faire** : reconstituer par
-/// jointure une colonne que le serveur ne delivre pas. `groupe_detail()` rend un
-/// `student_nom` et reste reserve a l'administration ; l'ouvrir a l'enseignant
-/// serait un contournement de l'ADR-008. La variante enseignant se construit sur
-/// le modele de `teacher_roster_v`, en base, et elle est demandee dans
-/// `docs/archive/2026-09-pre-remise-a-plat/teaching-core/TC_CONTRACT_REQUEST_E.md`.
+/// jointure une colonne que le serveur ne delivre pas.
 abstract class PortRosterEnseignant {
   /// Le roster d'une seance : qui est inscrit, et dans quel etat.
   ///
@@ -66,7 +61,4 @@ abstract class PortRosterEnseignant {
     required String academyId,
     String? sessionId,
   });
-
-  /// Le roster en continu pendant la seance.
-  Stream<List<TeacherStudentProjection>> suivreRoster(String sessionId);
 }

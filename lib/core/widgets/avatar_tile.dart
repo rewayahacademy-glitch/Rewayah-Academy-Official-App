@@ -7,7 +7,7 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 
-/// Les diametres d'avatar, pris dans l'echelle des jetons (AVATAR-1).
+/// Les diametres d'avatar, pris dans l'echelle des jetons.
 ///
 /// **Un avatar est un petit cercle.** Trois tailles suffisent : [petit] pour
 /// une pile ou une ligne dense, [moyen] pour une ligne de liste ou une tuile,
@@ -26,25 +26,20 @@ abstract final class AppAvatar {
 
 /// Photo de profil d'un eleve, avec repli sur les initiales.
 ///
-/// Trois regles issues de l'ADR-012 :
 ///
 /// 1. L'image se charge par **URL signee de courte duree**, generee a la
-///    demande cote serveur. Jamais une URL publique stable, jamais une adresse
-///    stockee en dur.
+/// demande cote serveur. Jamais une URL publique stable, jamais une adresse
+/// stockee en dur.
 /// 2. Le repli en cas d'echec de chargement est **visuellement identique** au
-///    repli sans photo : jamais une icone d'erreur brute. Un enfant qui voit un
-///    triangle rouge a la place de son visage comprend qu'il a casse quelque
-///    chose.
+/// repli sans photo : jamais une icone d'erreur brute. Un enfant qui voit un
+/// triangle rouge a la place de son visage comprend qu'il a casse quelque
+/// chose.
 /// 3. La photo n'est jamais exposee a l'enseignant ni aux autres eleves. Les
-///    vues `teacher_roster_v` et `session_peers_v` ne la portent pas, ce
-///    composant n'est donc pas rendu dans ces contextes.
+/// vues `teacher_roster_v` et `session_peers_v` ne la portent pas, ce composant
+/// n'est donc pas rendu dans ces contextes.
 ///
-/// **Le lot C change son repli.** Il etait peint en `surfacePrimary`, c'est-a
-/// dire en aplat violet sature : sur `TUT-01`, quatre enfants sans photo
-/// faisaient quatre aplats pleins, la ou la regle n'en autorise qu'un par
-/// ecran. Il prend desormais la teinte du domaine foyer, `washFamily`, et un
-/// contour `borderStrong` qui le detache de la carte
-/// (`docs/archive/2026-09-pre-remise-a-plat/design/07-catalogue-composants.md` section 1).
+/// Il prend desormais la teinte du domaine foyer, `washFamily`, et un contour
+/// `borderStrong` qui le detache de la carte.
 class AvatarTile extends StatelessWidget {
   /// Cree une tuile d'avatar.
   const AvatarTile({
@@ -56,14 +51,14 @@ class AvatarTile extends StatelessWidget {
     this.imageDeTest,
   });
 
-  /// FLUIDITE-4 : une image fournie par un test (decodage differe), a la
-  /// place de l'URL signee. Jamais utilisee par l'application.
+  /// Une image fournie par un test (decodage differe), a la place de l'URL
+  /// signee. Jamais utilisee par l'application.
   @visibleForTesting
   final ImageProvider? imageDeTest;
 
-  /// VISAGES (directeur, 12/11/2026) : la couleur de la personne pour le
-  /// repli sans photo (le cadre de visage de la salle), ou `null` : la
-  /// teinte neutre du foyer ([AppPalette.washFamily]), comme avant.
+  /// VISAGES : la couleur de la personne pour le repli sans photo (le cadre de
+  /// visage de la salle), ou `null` : la teinte neutre du foyer
+  /// ([AppPalette.washFamily]), comme avant.
   final AppColorPair? teinte;
 
   /// Le prenom, source des initiales de repli.
@@ -89,10 +84,10 @@ class AvatarTile extends StatelessWidget {
       taille: taille,
     );
 
-    // NOS-ENSEIGNANTS-FLUIDE (12/12/2026) : la photo est decodee a la taille
-    // affichee x densite (avec une marge de 1,5 pour une photo non carree),
-    // jamais en pleine taille : 60 photos de 2 a 4 Mpx decodees pour des
-    // cercles de 48 px rendaient le defilement de la page lourd.
+    // La photo est decodee a la taille affichee x densite (avec une marge de
+    // 1,5 pour une photo non carree), jamais en pleine taille : 60 photos de 2
+    // a 4 Mpx decodees pour des cercles de 48 px rendaient le defilement de la
+    // page lourd.
     final double densite = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     final int cote = (taille * densite * 1.5).ceil();
     final ImageProvider? image =
@@ -105,11 +100,11 @@ class AvatarTile extends StatelessWidget {
                 height: cote,
                 policy: ResizeImagePolicy.fit,
               ));
-    // FLUIDITE-4 (revue adverse de #829) : l'etat de la photo vit avec
-    // l'OBJET photographie, jamais avec la place dans la liste. Une autre
-    // personne (autre objet) repart de zero : ses initiales, puis sa photo ;
-    // jamais le visage de la precedente sous un nouveau nom. Une nouvelle
-    // signature du MEME objet garde l'etat, et la photo reste a l'ecran.
+    // L'etat de la photo vit avec l'OBJET photographie, jamais avec la place
+    // dans la liste. Une autre personne (autre objet) repart de zero : ses
+    // initiales, puis sa photo ; jamais le visage de la precedente sous un
+    // nouveau nom. Une nouvelle signature du MEME objet garde l'etat, et la
+    // photo reste a l'ecran.
     final Widget contenu = image == null
         ? repli
         : _Photo(
@@ -138,13 +133,12 @@ class AvatarTile extends StatelessWidget {
   }
 }
 
-/// FLUIDITE-4 : l'identite stable d'une photo, pour savoir si une nouvelle
-/// adresse montre le MEME objet (une nouvelle signature) ou un autre.
+/// L'identite stable d'une photo, pour savoir si une nouvelle adresse montre le
+/// MEME objet (une nouvelle signature) ou un autre.
 ///
 /// Une URL signee change a chaque signature (sa requete : jeton, expiration),
 /// jamais son chemin, qui est la cle de l'objet R2. On compare donc l'adresse
-/// sans sa requete ni son fragment. Toute autre image se compare par
-/// egalite.
+/// sans sa requete ni son fragment. Toute autre image se compare par egalite.
 @visibleForTesting
 Object memeObjetPhoto(ImageProvider image) {
   if (image is ResizeImage) {
@@ -159,24 +153,21 @@ Object memeObjetPhoto(ImageProvider image) {
   return image;
 }
 
-/// FLUIDITE-4 : la photo, posee AU-DESSUS des initiales, le temps du fondu.
+/// La photo, posee AU-DESSUS des initiales, le temps du fondu.
 ///
-/// Directeur, 03/12/2026 (video de son telephone, carte « A regarder ») :
-/// l'avatar passait par trois etats, la lettre, puis un cercle vide, puis la
-/// photo. Le cercle vide venait du `loadingBuilder` : il rendait l'image des
-/// que le telechargement finissait, AVANT son premier decodage, donc une image
-/// encore vide. Desormais les initiales restent dessous tant qu'aucune image
-/// n'est peinte (`frame == null`), et la photo arrive par un fondu
-/// ([AppMouvement.apparition]) ; le fondu fini, la photo reste SEULE (une
-/// photo transparente ne laisse pas voir les lettres, et le lecteur d'ecran
-/// ne lit pas les initiales). Deja en memoire (`wasSynchronouslyLoaded`),
-/// elle s'affiche seule, sans fondu ; en mouvement reduit, sans fondu non
-/// plus.
+/// Le cercle vide venait du `loadingBuilder` : il rendait l'image des que le
+/// telechargement finissait, AVANT son premier decodage, donc une image encore
+/// vide. Desormais les initiales restent dessous tant qu'aucune image n'est
+/// peinte (`frame == null`), et la photo arrive par un fondu
+/// ([AppMouvement.apparition]) ; le fondu fini, la photo reste SEULE (une photo
+/// transparente ne laisse pas voir les lettres, et le lecteur d'ecran ne lit
+/// pas les initiales). Deja en memoire (`wasSynchronouslyLoaded`), elle
+/// s'affiche seule, sans fondu ; en mouvement reduit, sans fondu non plus.
 ///
 /// `gaplessPlayback` : l'etat est cle sur l'objet photographie
-/// ([memeObjetPhoto]) ; il ne sert donc qu'a une nouvelle signature de la
-/// MEME photo, qui reste a l'ecran jusqu'a la suivante. Une autre personne a
-/// un autre etat et une autre image : jamais l'ancien visage.
+/// ([memeObjetPhoto]) ; il ne sert donc qu'a une nouvelle signature de la MEME
+/// photo, qui reste a l'ecran jusqu'a la suivante. Une autre personne a un
+/// autre etat et une autre image : jamais l'ancien visage.
 class _Photo extends StatefulWidget {
   const _Photo({
     required this.image,
@@ -273,9 +264,9 @@ class _Initiales extends StatelessWidget {
     }
     final String premiere = _initiale(mots.first);
     final String seconde = _initiale(mots[1]);
-    // L'arabe lie ses lettres : deux initiales accolees formeraient un mot
-    // (« سيدة مريم » donnait « سم », « poison »). L'antiliant (U+200C) les
-    // garde isolees, lues comme deux initiales (COM-RC tour 7).
+    // L'arabe lie ses lettres : deux initiales accolees formeraient un mot («
+    // سيدة مريم » donnait « سم », « poison »). L'antiliant (U+200C) les garde
+    // isolees, lues comme deux initiales.
     if (_arabe.hasMatch(premiere) && _arabe.hasMatch(seconde)) {
       return '$premiere\u200C$seconde';
     }
@@ -329,11 +320,10 @@ class _Initiales extends StatelessWidget {
     // son axe `opsz` cale sur l'ancienne taille.
     //
     // Le disque a un diametre fixe : a 200 % de texte, deux initiales
-    // debordaient et le cercle les coupait (« MA » lu « M », capture 0b du
-    // 24/09/2026). Elles tiennent desormais dans le carre inscrit du disque,
-    // reduites seulement si elles n'y tiennent pas.
-    // SALLE-1E (16) : sans prenom connu, un cercle vide ne dit rien : la
-    // silhouette d'une personne tient la place des initiales.
+    // debordaient et le cercle les coupait. Elles tiennent desormais dans le
+    // carre inscrit du disque, reduites seulement si elles n'y tiennent pas.
+    // Sans prenom connu, un cercle vide ne dit rien : la silhouette d'une
+    // personne tient la place des initiales.
     if (_lettres.isEmpty) {
       return Center(
         child: Icon(

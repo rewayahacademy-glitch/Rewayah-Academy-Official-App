@@ -51,7 +51,7 @@ class PositionReprise {
 }
 
 /// Le champ « Ou la Classe s'est arretee » : une sourate et un verset
-/// **choisis**, jamais tapes (K-57, FORM-L9).
+/// **choisis**, jamais tapes.
 ///
 /// Meme forme que `ChampDate` : un champ qui ouvre un choix. La liste des
 /// sourates vient du corpus deja lu par le lecteur du Coran
@@ -171,8 +171,8 @@ class _FeuilleRepriseEtat extends ConsumerState<FeuilleReprise> {
   /// n'est retenu, la feuille ne peut pas se refermer sur une autre valeur.
   bool _saisieInvalide = false;
 
-  /// Les champs ou le focus revient quand le verset manque
-  /// (BOUTONS-GRISES-1) : la recherche de sourate, puis le verset.
+  /// Les champs ou le focus revient quand le verset manque : la recherche de
+  /// sourate, puis le verset.
   final FocusNode _focusRecherche = FocusNode(debugLabel: 'reprise-sourate');
   final FocusNode _focusVerset = FocusNode(debugLabel: 'reprise-verset');
 
@@ -378,9 +378,8 @@ class _FeuilleRepriseEtat extends ConsumerState<FeuilleReprise> {
         ActionPrincipale(
           key: FeuilleReprise.retenirKey,
           libelle: s.repriseRetenir,
-          // Jamais inerte (BOUTONS-GRISES-1) : une saisie hors bornes ou un
-          // verset manquant se disent, s'annoncent et rendent le focus au
-          // champ fautif.
+          // Jamais inerte : une saisie hors bornes ou un verset manquant se
+          // disent, s'annoncent et rendent le focus au champ fautif.
           onPress: () {
             final int? verset = _verset;
             if (retenue != null && _saisieInvalide) {

@@ -1,18 +1,17 @@
-/// R16 (`DECISION-CLASSES-SIMULTANEES-2026-10-10.md`) : nommer une classe
-/// sans ambiguite quand plusieurs classes paralleles partagent la meme
-/// categorie, les memes jours et la meme heure (30 classes « Garcons
-/// debutants, lundi 18 h »).
+/// Nommer une classe sans ambiguite quand plusieurs classes paralleles
+/// partagent la meme categorie, les memes jours et la meme heure (30 classes «
+/// Garcons debutants, lundi 18 h »).
 ///
-/// Le discriminant vient du serveur, jamais d'un calcul de l'ecran : le
-/// numero de la classe dans sa famille de classes paralleles, sinon son code
-/// court, sinon le titre de son enseignant. Sans aucun des trois, le nom
-/// reste tel quel : l'ecran n'invente pas de numero (un rang calcule sur une
-/// page ou un filtre changerait d'une lecture a l'autre).
+/// Le discriminant vient du serveur, jamais d'un calcul de l'ecran : le numero
+/// de la classe dans sa famille de classes paralleles, sinon son code court,
+/// sinon le titre de son enseignant. Sans aucun des trois, le nom reste tel
+/// quel : l'ecran n'invente pas de numero (un rang calcule sur une page ou un
+/// filtre changerait d'une lecture a l'autre).
 ///
-/// **Ecrans de la direction, de l'enseignant et du controleur seulement.**
-/// La famille ne voit que sa classe et le titre de son enseignant (C-05,
-/// R16) : jamais le nombre de classes paralleles. Aucun ecran de famille
-/// n'appelle cette fonction.
+/// **Ecrans de la direction, de l'enseignant et du controleur seulement.** La
+/// famille ne voit que sa classe et le titre de son enseignant (C-05, R16) :
+/// jamais le nombre de classes paralleles. Aucun ecran de famille n'appelle
+/// cette fonction.
 library;
 
 import '../i18n/strings.g.dart';

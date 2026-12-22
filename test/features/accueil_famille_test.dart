@@ -1,5 +1,5 @@
-// Accueil du tuteur (lot C, sous-paquet 1) : parcours touches depuis la
-// barre de navigation, sur le VRAI routeur, et etats de l'ecran.
+// Accueil du tuteur : parcours touches depuis la barre de navigation, sur le
+// VRAI routeur, et etats de l'ecran.
 //
 // Donnees : fixtures isolees de `test/fixtures/tuteur/` (deux foyers fictifs,
 // seances et classes fictives, horloge serveur figee). Aucun service reel.
@@ -222,7 +222,7 @@ Future<GoRouter> _monter(
   double echelle = 1,
   TextDirection? direction,
   ThemeMode theme = ThemeMode.light,
-  // ACCUEIL-HORAIRE : un faux des offres et du parcours fourni par le test.
+  // Un faux des offres et du parcours fourni par le test.
   ServiceOffres? offres,
 }) async {
   tester.view.physicalSize = taille;
@@ -313,12 +313,12 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
   await stabiliser(tester);
   await tester.tap(cible);
   await stabiliser(tester);
-  // GOUTTE D'HUILE (11/11/2026) : un changement de profil acheve son cou, puis
-  // le nouveau contenu tombe : on attend la fin avant de regarder.
+  // GOUTTE D'HUILE : un changement de profil acheve son cou, puis le nouveau
+  // contenu tombe : on attend la fin avant de regarder.
   await stabiliser(tester);
 }
 
-/// CL-SANS-PROF : les classes sans enseignant du foyer, en memoire.
+/// Les classes sans enseignant du foyer, en memoire.
 class _FauxAttente implements PortClassesAttenteFoyer {
   _FauxAttente(this.lignes, {this.erreur = false});
 
@@ -363,8 +363,8 @@ void main() {
         findsOneWidget,
       );
       // Meme source pour le selecteur et la carte, jamais « En seance »
-      // au-dessus d'un compte a rebours. C1-FENETRE (03/12/2026) : a T-10,
-      // seul l'essai de la camera et du micro est ouvert, les deux le disent.
+      // au-dessus d'un compte a rebours. A T-10, seul l'essai de la camera et
+      // du micro est ouvert, les deux le disent.
       expect(find.text(t.avantSalle.phaseCourt), findsNWidgets(2));
       expect(find.text(LibellesGroupe.salleOuverteCourt), findsNothing);
       expect(find.text(LibellesGroupe.dansMinutes(10)), findsOneWidget);
@@ -650,7 +650,7 @@ void main() {
 
       await _ouvrirAccueilParLaBarre(tester);
       await _toucher(tester, find.text(t.tuteur.accueil.detailsSeance));
-      // NAV-FAMILLE-ENSEIGNANT : empile, l'eleve dans l'adresse.
+      // Empile, l'eleve dans l'adresse.
       expect(_lieu(routeur), '${Routes.seancePour('s0')}?eleve=$_a1');
     });
 
@@ -664,9 +664,7 @@ void main() {
       expect(carte, findsOneWidget);
       expect(
         find.text(
-          t.tuteur.accueil.financesTitre(
-            dePrenom: deDevant('Élève A1', cle: 'tuteur.accueil.financesTitre'),
-          ),
+          t.tuteur.accueil.financesTitre(dePrenom: deDevant('Élève A1')),
         ),
         findsOneWidget,
       );
@@ -727,9 +725,8 @@ void main() {
     });
   });
 
-  // DASH-TUT-CTA (DASH_STRATEGIE §3.4, D4, D5) : un seul bouton primaire au
-  // plus ; avec blocage, c'est « Connecter un appareil » ; sans blocage,
-  // aucun, et la carte classe est le lien.
+  // Un seul bouton primaire au plus ; avec blocage, c'est « Connecter un
+  // appareil » ; sans blocage, aucun, et la carte classe est le lien.
   group('DASH-TUT-CTA : un seul bouton dominant', () {
     Iterable<ActionPrincipale> principales(WidgetTester tester) => tester
         .widgetList<ActionPrincipale>(find.byType(ActionPrincipale))
@@ -806,9 +803,9 @@ void main() {
       expect(principales(tester), isEmpty);
     });
 
-    // D6 et R8 (24/10/2026) : salle ouverte, entrer est la tache immediate ;
-    // le bouton prend la place du blocage, seul bouton plein, hors de la
-    // carte-lien, et mene a la salle avec le billet de l'eleve.
+    // D6 et R8 : salle ouverte, entrer est la tache immediate ; le bouton prend
+    // la place du blocage, seul bouton plein, hors de la carte-lien, et mene a
+    // la salle avec le billet de l'eleve.
     testWidgets('salle ouverte, sans appareil : « Rejoindre la salle avec » '
         'remplace le blocage et reste le seul bouton plein', (
       WidgetTester tester,
@@ -819,8 +816,8 @@ void main() {
       expect(find.byType(BandeauBlocage), findsNothing);
       final List<ActionPrincipale> seules = principales(tester).toList();
       expect(seules, hasLength(1));
-      // C1-FENETRE (arbitrage du pilote, 03/12/2026) : la seance des
-      // fixtures est dans l'avant-salle ; le bouton dit ce qu'il fait.
+      // La seance des fixtures est dans l'avant-salle ; le bouton dit ce qu'il
+      // fait.
       expect(
         seules.single.libelle,
         t.avantSalle.essayerAvec(prenom: 'Élève A1'),
@@ -834,10 +831,10 @@ void main() {
       );
     });
 
-    // SALLE-1C (E06, reprise du 10/12/2026) : le parent presse entre en UN
-    // toucher, d'une main : l'heure locale se lit une fois dans le bloc de la
-    // seance, puis le seul bouton plein, large au telephone. SALLE-1D : au
-    // telephone, ce bouton est epingle dans la moitie basse (sous le pouce).
+    // Le parent presse entre en UN toucher, d'une main : l'heure locale se lit
+    // une fois dans le bloc de la seance, puis le seul bouton plein, large au
+    // telephone. Au telephone, ce bouton est epingle dans la moitie basse (sous
+    // le pouce).
     for (final Size taille in const <Size>[
       Size(390, 844),
       Size(844, 390),
@@ -892,9 +889,9 @@ void main() {
         if (taille.width < 600) {
           // Une grande cible, sur presque toute la largeur.
           expect(zone.width, greaterThan(taille.width * 0.6));
-          // SALLE-1D (E06, « d'une main ») : le bouton est epingle dans la
-          // MOITIE BASSE de l'ecran, sous le pouce, au-dessus de la barre
-          // basse (jamais dessous), et rien d'autre ne change d'ordre.
+          // Le bouton est epingle dans la MOITIE BASSE de l'ecran, sous le
+          // pouce, au-dessus de la barre basse (jamais dessous), et rien
+          // d'autre ne change d'ordre.
           expect(
             zone.center.dy,
             greaterThan(ecran.height / 2),
@@ -919,8 +916,8 @@ void main() {
       });
     }
 
-    // SALLE-1C (E06) : les captures du parent presse (donnees de demonstration
-    // des fixtures), en clair et en sombre, a 390 et a 1280.
+    // Les captures du parent presse (donnees de demonstration des fixtures), en
+    // clair et en sombre, a 390 et a 1280.
     group(
       'SALLE-1C : captures de l accueil du parent',
       skip: sautSansCapture,
@@ -1080,8 +1077,8 @@ void main() {
         seances: <SeanceFamille>[_prochaine(avecHorloge: false)],
       );
       expect(find.text(LibellesGroupe.salleOuverteCourt), findsNothing);
-      // Ouverture non verifiee (07/11/2026) : avant l'heure, quand le bouton
-      // parait ; a l'heure, quoi faire. L'horloge de l'appareil choisit.
+      // Ouverture non verifiee : avant l'heure, quand le bouton parait ; a
+      // l'heure, quoi faire. L'horloge de l'appareil choisit.
       expect(
         find.byWidgetPredicate(
           (Widget w) =>
@@ -1170,8 +1167,8 @@ void main() {
         find.text(t.tuteur.accueil.avantProchainCours),
       );
       expect(avant.dx, greaterThan(classe.dx + 400));
-      // L2 : la pile « A faire » ouvre la colonne de droite ; « Avant le
-      // prochain cours » est dessous, dans la meme bande que la carte.
+      // La pile « A faire » ouvre la colonne de droite ; « Avant le prochain
+      // cours » est dessous, dans la meme bande que la carte.
       expect((avant.dy - classe.dy).abs(), lessThan(450));
       expect(find.byType(BlocSeance), findsOneWidget);
       expect(find.byType(NavShell), findsOneWidget);
@@ -1186,14 +1183,10 @@ void main() {
       (320, 1),
       (320, 2),
       (390, 2),
-      // BENTO-2c (m1 de BENTO-2b-R) : carte pleine largeur, colonne de la
-      // duree trop etroite a texte double (« Duré/e », « 45 / min »).
       (600, 2),
       (620, 2),
       (768, 1),
       (768, 2),
-      // BENTO-2c (m3) : la bande 864-1023 (moitie de 360 a 439 px), 1024,
-      // 1200 (moitie 432) et 1280.
       (864, 1),
       (900, 1),
       (1024, 1),
@@ -1213,8 +1206,8 @@ void main() {
             direction: sens,
           );
           expect(tester.takeException(), isNull);
-          // BENTO-2c (m4) : la mesure porte sur quelque chose. La grille est
-          // la, et la ligne « Duree » qu'elle doit proteger aussi.
+          // La grille est la, et la ligne « Duree » qu'elle doit proteger
+          // aussi.
           final Finder grille = find.byKey(AccueilFamillePage.corpsKey);
           expect(grille, findsOneWidget);
           expect(
@@ -1285,8 +1278,8 @@ void main() {
       (320, 2, false),
       (390, 1, true),
       (390, 2, true),
-      // ECARTS-MAQUETTES : une seule composition ; a 600 px la moitie de
-      // la zone enfoncee suffit meme a texte double.
+      // Une seule composition ; a 600 px la moitie de la zone enfoncee suffit
+      // meme a texte double.
       (600, 2, true),
       (1440, 1, true),
     ]) {
@@ -1327,9 +1320,6 @@ void main() {
           direction: sens,
           seances: <SeanceFamille>[
             _prochaine(
-              // Arrondi a la minute superieure depuis COM-RC tour 7 (lot L,
-              // LibellesGroupe.minutesAvant) : 3 h 27 min 30 s se lit
-              // « 3 h 28 ».
               avant: const Duration(hours: 3, minutes: 27, seconds: 30),
             ),
           ],
@@ -1402,9 +1392,6 @@ void main() {
             direction: sens,
             seances: <SeanceFamille>[
               _prochaine(
-                // Arrondi a la minute superieure depuis COM-RC tour 7 (lot L,
-                // LibellesGroupe.minutesAvant) : 3 h 27 min 30 s se lit
-                // « 3 h 28 ».
                 avant: const Duration(hours: 3, minutes: 27, seconds: 30),
               ),
             ],
@@ -1476,7 +1463,7 @@ void main() {
         _prochaine(),
         maintenantServeurUtc: instantServeurFige,
       );
-      // C1-FENETRE (03/12/2026) : a T-10, seul l'essai est ouvert.
+      // A T-10, seul l'essai est ouvert.
       expect(salle.etat, EtatSeanceFamille.salleOuverte);
       expect(salle.etatCourt, t.avantSalle.phaseCourt);
       expect(salle.point, PointStatut.neutre);
@@ -1500,7 +1487,6 @@ void main() {
       expect(loin.ligneEtat, LibellesGroupe.dansHeures(heures: 3, minutes: 28));
       expect(
         loin.etatCourt,
-        // DUREE-INSECABLE-1 : la duree est insecable.
         LibellesGroupe.insecable(
           t.tuteur.accueil.etatCourt.dansHeures(heures: 3, minutes: '28'),
         ),
@@ -1669,9 +1655,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    // C1-FENETRE, revue du pilote (04/12/2026, point 5) : « Rejoindre la
-    // salle avec » parait a T-5 pile, pas au battement de 30 s suivant. La
-    // seance est connue de la famille (chemin 1) : l'instant est celui de
+    // La seance est connue de la famille (chemin 1) : l'instant est celui de
     // l'ancre serveur, avance par l'horloge simulee du test.
     testWidgets('seance de la famille : a T-5 moins 1 s « Essayer … avec », a '
         'T-5 pile « Rejoindre la salle avec », sans recharger', (
@@ -1725,8 +1709,6 @@ void main() {
     });
   });
 
-  // Captures du directeur (30/10/2026) : UNE classe a deux creneaux par
-  // semaine, lundi 18:00 et jeudi 18:00 (Paris) ; le jeudi est la plus proche.
   group('Captures creneaux 30/10 : Accueil famille', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -1827,7 +1809,7 @@ void main() {
           ],
         );
         expect(
-          // C1-FENETRE : l'essai a T-20, la classe a T-5.
+          // L'essai a T-20, la classe a T-5.
           find.text(t.avantSalle.carteOuvre(heure: '17:40', classe: '17:55')),
           findsOneWidget,
         );
@@ -1855,9 +1837,9 @@ void main() {
     },
   );
 
-  // VT-F (30/11/2026) : la carte « Horaire a choisir » est devenue la carte
-  // statique « Choisir la classe » (`CarteChoisirClasse`), sans lecture reseau ;
-  // une seule carte pour l'enfant sans classe dont l'horaire reste a choisir.
+  // VT-F : la carte « Horaire a choisir » est devenue la carte statique «
+  // Choisir la classe » (`CarteChoisirClasse`), sans lecture reseau ; une seule
+  // carte pour l'enfant sans classe dont l'horaire reste a choisir.
   group('VT-F : une seule carte « Choisir la classe »', () {
     ParcoursApprenant aChoisir() => ParcoursApprenant(
       eleveId: _a2,
@@ -1953,8 +1935,8 @@ void main() {
     });
   });
 
-  // LUMIERE-ACCUEILS 1 : les lumieres viennent des etats rendus par le
-  // serveur, sur l'instant du serveur (voir `signauxFamille`).
+  // Les lumieres viennent des etats rendus par le serveur, sur l'instant du
+  // serveur (voir `signauxFamille`).
   group('LUMIERE-ACCUEILS : accueil de la famille', () {
     int halos(WidgetTester tester, NatureHalo nature) => tester
         .widgetList<HaloLumiere>(find.byType(HaloLumiere))
@@ -1984,9 +1966,9 @@ void main() {
       expect(halos(tester, NatureHalo.urgent), 1);
     });
 
-    // LUMIERE-DOUCE (directeur, 11/11/2026, vu en production) : la carte
-    // rouge « Aucun appareil pret » n'est coupee ni par les bords ni par un
-    // parent, a 320 et 390, texte x1 et x2, pendant et apres la rotation.
+    // La carte rouge « Aucun appareil pret » n'est coupee ni par les bords ni
+    // par un parent, a 320 et 390, texte x1 et x2, pendant et apres la
+    // rotation.
     testWidgets('aucun appareil pret : la lumiere rouge n est jamais coupee', (
       WidgetTester tester,
     ) async {
@@ -2028,12 +2010,12 @@ void main() {
       );
       await _ouvrirAccueilParLaBarre(tester);
       expect(halos(tester, NatureHalo.salle), 1);
-      // La lueur n'est jamais coupee (LUMIERE-DOUCE, 11/11/2026).
+      // La lueur n'est jamais coupee.
       verifierLumieresEntieres(tester);
     });
 
-    // C1-FENETRE (04/12/2026) : de T-20 a T-5, seul l'essai de la camera et
-    // du micro est ouvert : aucun vert, comme le cercle Compte et la Classe.
+    // De T-20 a T-5, seul l'essai de la camera et du micro est ouvert : aucun
+    // vert, comme le cercle Compte et la Classe.
     testWidgets('C1-FENETRE : a T-10, l essai seulement, pas de vert', (
       WidgetTester tester,
     ) async {
@@ -2401,9 +2383,6 @@ void main() {
     });
   });
 
-  // C1-FENETRE, revue du pilote (04/12/2026, point 7) : captures R3 de T-20 a
-  // T-5, fr et ar : la carte « La salle ouvre a ... » (carteOuvre) et la
-  // pastille de l'essai.
   group('C1-FENETRE : captures R3 de l essai', skip: sautSansCapture, () {
     setUpAll(() async {
       await chargerPolicesDuDepot();
@@ -2459,8 +2438,8 @@ void main() {
         }
       }
     }
-    // Revue adverse finale (04/12/2026, point 7) : la pastille « Essai
-    // possible » a T-10, a 390 (clair et sombre) et a 1440 en sombre.
+    // Revue adverse finale : la pastille « Essai possible » a T-10, a 390
+    // (clair et sombre) et a 1440 en sombre.
     for (final (Size taille, ThemeMode theme) vue in <(Size, ThemeMode)>[
       (const Size(390, 844), ThemeMode.light),
       (const Size(390, 844), ThemeMode.dark),
@@ -2501,8 +2480,7 @@ void main() {
     }
   });
 
-  // CL-SANS-PROF, captures R3 (CAPTURE_DIR=docs/current/captures/E2E/
-  // CL-SANS-PROF) : l'eleve A2 est place dans une classe qui attend son
+  // Captures R3 : l'eleve A2 est place dans une classe qui attend son
   // enseignant. Sautees sans CAPTURE_DIR.
   group('captures CL-SANS-PROF', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -2545,7 +2523,7 @@ void main() {
           ),
         );
         expect(find.byKey(BlocClasseAttente.cleCarte), findsOneWidget);
-        // HORAIRES-MINUTES : le creneau de 18:30 se lit a 18:30.
+        // Le creneau de 18:30 se lit a 18:30.
         expect(find.textContaining('18:30'), findsOneWidget);
         await capturerVue(tester, 'accueil_famille_classe_attente_fr_$nom');
         await tester.pumpWidget(const SizedBox());
@@ -2553,8 +2531,8 @@ void main() {
     }
   });
 
-  // L2 (maquettes famille, 11/12/2026), captures R3 avant / apres. Sautees
-  // sans CAPTURE_DIR. Trois etats : une chose a faire, salle ouverte, calme.
+  // L2, captures R3 avant / apres. Sautees sans CAPTURE_DIR. Trois etats : une
+  // chose a faire, salle ouverte, calme.
   group('captures L2 accueil famille', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

@@ -1,8 +1,8 @@
-// LIB-ERR-2 : le bloc « echec partiel » de Ma journee (enseignant).
+// Le bloc « echec partiel » de Ma journee (enseignant).
 //
 // Le texte cite ce qui manque vraiment : horaires de priere et pauses, cahiers
-// a terminer, ou les deux ; les seances restent affichees et le bouton
-// « Reessayer » relance les trois lectures.
+// a terminer, ou les deux ; les seances restent affichees et le bouton «
+// Reessayer » relance les trois lectures.
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

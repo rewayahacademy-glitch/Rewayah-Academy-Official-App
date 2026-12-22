@@ -10,15 +10,15 @@ import 'signal_rappel_natif.dart'
     as plateforme;
 
 /// Ce que l'appareil de l'eleve fait en plus du message quand l'enseignant
-/// l'appelle (rappel discret, consigne du pilote du 30/10/2026) : une
-/// vibration courte et un son doux, **quand l'appareil le permet**. Rien ne
-/// bloque si c'est refuse : le message a l'ecran reste le signal.
+/// l'appelle : une vibration courte et un son doux, **quand l'appareil le
+/// permet**. Rien ne bloque si c'est refuse : le message a l'ecran reste le
+/// signal.
 ///
-/// - Sur telephone ou ordinateur (application) : retour haptique et son
-///   systeme d'alerte.
-/// - Dans un navigateur (PWA) : `navigator.vibrate` quand il existe, et un
-///   son court par Web Audio **seulement si la page a deja ete touchee**
-///   (contexte audio actif) ; sinon, le visuel seul.
+/// - Sur telephone ou ordinateur (application) : retour haptique et son systeme
+/// d'alerte.
+/// - Dans un navigateur (PWA) : `navigator.vibrate` quand il existe, et un son
+/// court par Web Audio **seulement si la page a deja ete touchee** (contexte
+/// audio actif) ; sinon, le visuel seul.
 typedef SignalRappel = void Function();
 
 /// Le signal employe par l'application ; les tests le remplacent.
@@ -26,24 +26,21 @@ final Provider<SignalRappel> signalRappelProvider = Provider<SignalRappel>(
   (Ref _) => plateforme.signalerRappel,
 );
 
-/// CHRONO-ETAT (directeur, 11/11/2026) : le signal sonore du chrono, cinq
-/// minutes avant la fin et a la fin prevue, **chez qui conduit la seance
-/// seulement** (un bip chez l'eleve pourrait tomber au milieu d'un verset).
-/// Les tests le remplacent par un compteur.
+/// Le signal sonore du chrono, cinq minutes avant la fin et a la fin prevue,
+/// **chez qui conduit la seance seulement** (un bip chez l'eleve pourrait
+/// tomber au milieu d'un verset). Les tests le remplacent par un compteur.
 final Provider<SignalRappel> signalChronoProvider = Provider<SignalRappel>(
   (Ref _) => plateforme.signalerChrono,
 );
 
-/// DYNAMIQUE-CHRONO-2, point 6 (directeur, 12/11/2026 : « la sonnerie de
-/// l'appel d'un eleve est trop courte : l'allonger, repetee, meme espacee ») :
-/// le meme motif ([SignalRappel]), joue [repetitions] fois, a
-/// [AppMouvement.sonnerieAppelEspace] d'intervalle, et arrete des que
-/// l'eleve touche l'ecran ou la barre ([arreter]).
+/// Point 6 : le meme motif ([SignalRappel]), joue [repetitions] fois, a
+/// [AppMouvement.sonnerieAppelEspace] d'intervalle, et arrete des que l'eleve
+/// touche l'ecran ou la barre ([arreter]).
 ///
-/// Aucun son nouveau, aucune bibliotheque de plus : c'est le signal
-/// existant, rejoue. Dans un navigateur, un son ne part que si la page
-/// l'autorise ; un refus ne casse rien (le signal ne leve pas, et chaque
-/// repetition est gardee).
+/// Aucun son nouveau, aucune bibliotheque de plus : c'est le signal existant,
+/// rejoue. Dans un navigateur, un son ne part que si la page l'autorise ; un
+/// refus ne casse rien (le signal ne leve pas, et chaque repetition est
+/// gardee).
 class SonnerieAppel {
   /// Cree la sonnerie sur [signal].
   SonnerieAppel(this.signal);

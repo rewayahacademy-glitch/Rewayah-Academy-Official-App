@@ -1,4 +1,4 @@
-// HORLOGE-ET-LIEU (12/11/2026, H1 et H3) : l'apercu d'un creneau pour l'ecran.
+// L'apercu d'un creneau pour l'ecran.
 //
 // Tout creneau de classe est enregistre a l'heure de La Mecque. Quand la
 // direction choisit un creneau a l'heure de l'enseignant, l'ecran dit a quelle
@@ -86,7 +86,7 @@ class ApercuCreneau {
   final String? heureApres;
 
   /// « 21:00 » : la meme heure a l'heure de l'academie (La Mecque), quand le
-  /// serveur la rend (PARCOURS-BOUT-EN-BOUT).
+  /// serveur la rend.
   final String? mecque;
 
   /// Le jour (1 a 7) du creneau a La Mecque.
@@ -339,10 +339,10 @@ class LigneApercuClasse extends ConsumerWidget {
   }
 }
 
-/// L'equivalent a La Mecque d'une heure saisie dans [fuseauSaisie] : « A l'heure
-/// de La Mecque, la classe aura lieu le mercredi a 21:00. », montre AVANT
-/// d'envoyer (HORLOGE-ET-LIEU, correction B2). Rien quand l'heure est deja saisie
-/// a l'heure de La Mecque, ou quand le serveur ne repond pas.
+/// L'equivalent a La Mecque d'une heure saisie dans [fuseauSaisie] : « A
+/// l'heure de La Mecque, la classe aura lieu le mercredi a 21:00. », montre
+/// AVANT d'envoyer. Rien quand l'heure est deja saisie a l'heure de La Mecque,
+/// ou quand le serveur ne repond pas.
 class LigneEquivalentMecque extends ConsumerWidget {
   /// Cree la ligne.
   const LigneEquivalentMecque({

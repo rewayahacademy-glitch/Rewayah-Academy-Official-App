@@ -1,7 +1,6 @@
-// Emetteur QR du tuteur (lot D, sous-paquet 1) : parcours depuis la
-// navigation, tous les etats, QR noir sur blanc dans les deux themes, retrait
-// du code de l'ecran et de l'arbre semantique a la confirmation, mouvement
-// reduit.
+// Emetteur QR du tuteur : parcours depuis la navigation, tous les etats, QR
+// noir sur blanc dans les deux themes, retrait du code de l'ecran et de l'arbre
+// semantique a la confirmation, mouvement reduit.
 
 import 'dart:async';
 
@@ -79,8 +78,8 @@ Future<void> _monter(
     ProviderScope(
       overrides: <Override>[
         serviceAppairageProvider.overrideWithValue(service),
-        // AUTRE-PROFIL-ELEVE : la page attend le compte connecte (un tuteur,
-        // autre que l'eleve affiche) avant de demander un code.
+        // La page attend le compte connecte (un tuteur, autre que l'eleve
+        // affiche) avant de demander un code.
         sourceSessionProvider.overrideWithValue(
           FausseSourceSession(sessionActive(AppRole.guardian)),
         ),
@@ -175,10 +174,9 @@ void main() {
         routeur.go(Routes.tuteurAccueil);
         await stabiliser(tester);
 
-        // 1. Onglet Foyer de la barre basse.
-        // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre ; on y va par
-        // l'adresse (la ligne des profils du Compte est prouvee dans
-        // `test/router/navigation_test.dart`).
+        // 1. Onglet Foyer de la barre basse. Le Foyer n'est plus dans la barre
+        // ; on y va par l'adresse (la ligne des profils du Compte est prouvee
+        // dans `test/router/navigation_test.dart`).
         GoRouter.of(tester.element(find.byType(NavShell).first))
             .go(Routes.tuteurFoyer);
         await stabiliser(tester);
@@ -186,7 +184,7 @@ void main() {
         expect(lieu(routeur), Routes.tuteurFoyer);
 
         // 2. La ligne de l eleve ouvre sa fiche ; la ligne Appareils de la
-        // fiche, puis « Connecter un appareil » sur ses appareils (LD-3).
+        // fiche, puis « Connecter un appareil » sur ses appareils.
         final Finder ligne = find.text('Amina');
         await tester.ensureVisible(ligne);
         await tester.tap(ligne);
@@ -424,8 +422,8 @@ void main() {
           findsOneWidget,
         );
         expect(find.byType(EmetteurQr), findsNothing);
-        // UX-021 (WCAG 2.2 AA 4.1.2) : le bouton a son propre noeud, nomme,
-        // de role bouton, distinct du titre et de la phrase.
+        // Le bouton a son propre noeud, nomme, de role bouton, distinct du
+        // titre et de la phrase.
         final SemanticsHandle semantique = tester.ensureSemantics();
         expect(find.semantics.byLabel(t.appareils.regenerer), findsOne);
         expect(
@@ -467,7 +465,7 @@ void main() {
       );
       await tester.tap(find.text(t.appareils.emetteur.erreur.plafondAction));
       await stabiliser(tester);
-      // Le retrait vit sur la page des appareils de cet eleve (LD-3).
+      // Le retrait vit sur la page des appareils de cet eleve.
       expect(find.text('ECRAN APPAREILS DE e1'), findsOneWidget);
     });
 
@@ -515,8 +513,8 @@ void main() {
       );
       expect(find.byType(EmetteurQr), findsNothing);
       expect(find.text(_codeLisible), findsNothing);
-      // EA-HL-DOUBLE-1 (reprise) : le bandeau seul dit « hors ligne », en
-      // mots et en icone ; la carte dit ce qui manque.
+      // Le bandeau seul dit « hors ligne », en mots et en icone ; la carte dit
+      // ce qui manque.
       expectHorsLigneUneFois();
 
       final int avant = statut.lectures;
@@ -547,7 +545,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(EmetteurQr), findsNothing);
-      // EA-HL-DOUBLE-1 (reprise) : le bandeau seul dit « hors ligne ».
+      // Le bandeau seul dit « hors ligne ».
       expectHorsLigneUneFois();
     });
 
@@ -817,8 +815,7 @@ void main() {
     });
   });
 
-  // EA-HL-DOUBLE-1 (reprise) : captures de preuve, hors ligne avec et sans
-  // code. Sautees sans CAPTURE_DIR.
+  // Captures de preuve, hors ligne avec et sans code. Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -861,9 +858,7 @@ void main() {
     });
   });
 
-  // EA-HL-DOUBLE-1d : Interface guidee et 320 texte x2 en LTR et RTL de
-  // l'appairage hors ligne (revue EA-HL-DOUBLE-1c-R, mineur 2). Sautees
-  // sans CAPTURE_DIR.
+  // Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1d', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

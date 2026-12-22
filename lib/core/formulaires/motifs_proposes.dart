@@ -1,10 +1,7 @@
 import '../i18n/strings.g.dart';
 
-/// Les motifs proposes par `SelecteurMotif`, ecran par ecran (FORM-L1, L7).
+/// Les motifs proposes par `SelecteurMotif`, ecran par ecran.
 ///
-/// Redigés par l'agent a partir du vocabulaire deja present dans l'app et dans
-/// `docs/current` (01, 06, 07), decides par delegation le 05/10. La source de
-/// chaque motif est ecrite dans `docs/current/FORM-L1-7-13_MOTIFS.md`.
 ///
 /// **Le motif reste une chaine** : la puce choisie part telle quelle vers la
 /// meme RPC qu'avant. Ces listes ne decident de rien ; « Autre » reste ouvert.
@@ -102,7 +99,7 @@ abstract final class MotifsProposes {
     t.motifs.cloreException.parErreur,
   ];
 
-  /// Affecter l'enseignant d'une classe qui attend le sien (CL-SANS-PROF).
+  /// Affecter l'enseignant d'une classe qui attend le sien.
   static List<String> affectationEnseignant() => <String>[
     t.motifs.affectationEnseignant.recrute,
     t.motifs.affectationEnseignant.disponible,

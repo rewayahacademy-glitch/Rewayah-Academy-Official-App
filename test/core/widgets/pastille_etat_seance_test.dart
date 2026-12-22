@@ -11,9 +11,6 @@ import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
 import '../../support/hote_theme.dart';
 import '../../theme/support/contraste.dart';
 
-/// ON-AIR-1 et ANNUL-VIS-1 (revue du directeur, 01-02/10/2026) : la pastille
-/// d'etat de seance, ses deux etats, le mouvement reduit, 320 px, texte x2,
-/// le contraste mesure sur la pastille, clair et sombre.
 
 Widget _hote(
   Widget enfant, {

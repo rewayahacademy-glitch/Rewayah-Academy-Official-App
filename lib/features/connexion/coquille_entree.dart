@@ -20,49 +20,43 @@ import '../../core/widgets/porte_lumiere.dart';
 import '../../core/widgets/pressable.dart';
 import 'raccord_entree.dart';
 
-/// La largeur de lecture du formulaire sur ordinateur
-/// (`docs/current/PARCOURS-ENTREE-2026-10-25.md`, §3 C).
+/// La largeur de lecture du formulaire sur ordinateur.
 ///
-/// 560 (decision du 25/10/2026, correctif de la PR 1) : « Continuer avec
-/// Google » et « Recevoir le lien d'inscription » tiennent sur une rangee
-/// (508 mesures avec les polices du depot) ; 400 les empilait.
+/// 560 : « Continuer avec Google » et « Recevoir le lien d'inscription »
+/// tiennent sur une rangee (508 mesures avec les polices du depot) ; 400 les
+/// empilait.
 const double largeurFormulaireEntree = AppPage.largeurDialogue;
 
 /// La largeur de la scene dans le volet de marque sur ordinateur.
 ///
-/// CONNEXION-UX (directeur, 03/11/2026) : « un peu plus petit » ; 576 avant,
-/// 448 desormais.
+/// « un peu plus petit » ; 576 avant, 448 desormais.
 const double largeurSceneBureau = AppSpacing.respiration * 7;
 
-/// La largeur de la scene sur telephone (CONNEXION-UX, 03/11/2026) : 320
-/// avant ([PorteLumiere.largeurScene]), 256 ensuite, pour que le formulaire
-/// remonte ; 204 depuis CONNEXION-ALIGN (directeur, 03/11/2026 : « diminuer
-/// un peu », environ -20 %, pilote du 04/11/2026).
 const double largeurSceneTelephone = AppSpacing.respiration * 3 + AppSpacing.md;
 
 /// L'habillage unique du parcours d'entree (connexion, lien envoye,
 /// recuperation d'acces), celui de la page « Ne plus recevoir ces e-mails » du
-/// site public (decisions du directeur du 25/10/2026, 16:20 et 16:40) :
+/// site public :
 ///
 /// - **telephone** (moins de [AppGabarit.seuilEtendu] en largeur utile) : une
-///   page qui defile sur la surface de marque, logo horizontal blanc centre en
-///   haut, la porte et sa lumiere, puis le formulaire pose sur la page, sans
-///   carte ;
+/// page qui defile sur la surface de marque, logo horizontal blanc centre en
+/// haut, la porte et sa lumiere, puis le formulaire pose sur la page, sans
+/// carte ;
 /// - **ordinateur** : deux volets, Material 3 fenetre « expanded » ; le volet
-///   de marque au debut de ligne (a droite en arabe), logo centre en haut et
-///   la porte centree ; le formulaire sur le parchemin (`surfaceQuran`), a
-///   [largeurFormulaireEntree] au plus, centre verticalement.
+/// de marque au debut de ligne (a droite en arabe), logo centre en haut et la
+/// porte centree ; le formulaire sur le parchemin (`surfaceQuran`), a
+/// [largeurFormulaireEntree] au plus, centre verticalement.
 ///
-/// **Theme unique** (decision du directeur du 25/10/2026) : la page est la
-/// meme en clair et en sombre, comme la page modele qui force son rendu ; le
-/// theme clair est force ici, comme la salle le fait pour sa page.
+/// **Theme unique** : la page est la meme en clair et en sombre, comme la page
+/// modele qui force son rendu ; le theme clair est force ici, comme la salle le
+/// fait pour sa page.
 ///
 /// Les textes et les gestes restent ceux des ecrans : [formulaire] recoit
 /// `bureau` pour poser ses boutons a la largeur de leur contenu.
 ///
-/// **Raccord avec le demarrage** (PR 2) : arrivee depuis le demarrage, la
-/// porte reprend la ou il l'a laissee ([RaccordEntree]) ; depuis une autre
-/// route, elle joue une fois comme avant.
+/// **Raccord avec le demarrage** : arrivee depuis le demarrage, la porte
+/// reprend la ou il l'a laissee ([RaccordEntree]) ; depuis une autre route,
+/// elle joue une fois comme avant.
 class CoquilleEntree extends ConsumerStatefulWidget {
   /// Cree l'habillage.
   const CoquilleEntree({
@@ -83,13 +77,11 @@ class CoquilleEntree extends ConsumerStatefulWidget {
   /// retour au debut de ligne, en haut.
   final VoidCallback? onRetour;
 
-  /// Mode du questionnaire d'inscription (UX-046, pilote 02/11/2026) : ce que
-  /// le volet de marque porte a la place de la porte, sur la surface de
-  /// marque (`bureau` vrai dans le volet d'ordinateur). Sur ordinateur : le
-  /// logo en haut, puis ce volet centre (la question au debut de ligne, les
-  /// reponses a cote, fiche ONBOARDING §2) ; sur telephone : sous le logo, a
-  /// la place de la porte, avant le formulaire. `null` : la porte, comme a la
-  /// connexion.
+  /// Mode du questionnaire d'inscription : ce que le volet de marque porte a la
+  /// place de la porte, sur la surface de marque (`bureau` vrai dans le volet
+  /// d'ordinateur). Sur ordinateur : le logo en haut, puis ce volet centre ;
+  /// sur telephone : sous le logo, a la place de la porte, avant le formulaire.
+  /// `null` : la porte, comme a la connexion.
   final Widget Function(bool bureau)? volet;
 
   @override
@@ -306,9 +298,9 @@ class _Defilant extends StatelessWidget {
   );
 }
 
-/// Le logo horizontal blanc, centre en haut, lu comme le nom de la marque
-/// (decision du directeur du 25/10/2026, 16:40). **Il apparait par un fondu
-/// net ([AppMouvement.apparition]) et ne se deplace jamais** (16:50, 17:10).
+/// Le logo horizontal blanc, centre en haut, lu comme le nom de la marque. **Il
+/// apparait par un fondu net ([AppMouvement.apparition]) et ne se deplace
+/// jamais** (16:50, 17:10).
 class LogoEntree extends StatelessWidget {
   /// Cree le logo.
   const LogoEntree({super.key});
@@ -386,17 +378,15 @@ class ChampEntree extends StatelessWidget {
     super.key,
   });
 
-  /// Vrai : l'etiquette porte la marque partagee des champs obligatoires (le
-  /// point rouge de `TitreChamp`, directeur 08/11/2026,
-  /// `docs/current/DECISION-CHAMPS-OBLIGATOIRES-2026-11-08.md`), et le
+  /// Vrai : l'etiquette porte la marque partagee des champs obligatoires, et le
   /// lecteur d'ecran dit « champ obligatoire ». Faux par defaut : rendu
   /// inchange.
   final bool obligatoire;
 
-  /// ENTREE-PRAXIS (maquette « Praxis vous accueille ») : le champ est pose
-  /// sur une carte du theme courant (clair ou sombre), et non sur la marque :
-  /// il prend le theme de la page, et son erreur se dit dans un encart sous
-  /// lui (la vraie cause, en une phrase), le filet du champ passant a l'alerte.
+  /// Le champ est pose sur une carte du theme courant (clair ou sombre), et non
+  /// sur la marque : il prend le theme de la page, et son erreur se dit dans un
+  /// encart sous lui (la vraie cause, en une phrase), le filet du champ passant
+  /// a l'alerte.
   final bool surCarte;
 
   /// La cle du `TextField`, lue par les tests.
@@ -442,11 +432,10 @@ class ChampEntree extends StatelessWidget {
             Brightness.light,
           );
     final String? erreurCarte = surCarte ? erreur : null;
-    // ENTREE-PRAXIS (maquette « Praxis vous accueille ») : sur la carte, le
-    // champ est un aplat creux a peine cerne (filet le plus fin de la rampe),
-    // aux coins de 16 comme les boutons ; l'etiquette au corps du texte
-    // courant, en demi-gras. Le focus garde le filet d'accent de 2, l'erreur
-    // celui de l'alerte : l'etat ne repose pas sur le seul aplat.
+    // Sur la carte, le champ est un aplat creux a peine cerne (filet le plus
+    // fin de la rampe), aux coins de 16 comme les boutons ; l'etiquette au
+    // corps du texte courant, en demi-gras. Le focus garde le filet d'accent de
+    // 2, l'erreur celui de l'alerte : l'etat ne repose pas sur le seul aplat.
     OutlineInputBorder bordCarte(AppInkColor encre, {double largeur = 1}) =>
         OutlineInputBorder(
           borderRadius: AppRadius.arrondiMd,
@@ -485,14 +474,14 @@ class ChampEntree extends StatelessWidget {
                   ? null
                   : (String _) => onSoumettre!(),
               keyboardType: clavier,
-              // ENTREE-PRAXIS (maquette) : une adresse s'ecrit de gauche a
-              // droite, meme dans une page en arabe (invite comprise).
+              // Une adresse s'ecrit de gauche a droite, meme dans une page en
+              // arabe (invite comprise).
               textDirection: clavier == TextInputType.emailAddress
                   ? TextDirection.ltr
                   : null,
               autofillHints: autofill,
               obscureText: masque,
-              // Mot de passe : ni copier ni coller (directeur, 07/11/2026).
+              // Mot de passe : ni copier ni coller.
               enableInteractiveSelection: !masque,
               textInputAction: onSoumettre == null
                   ? TextInputAction.next
@@ -596,17 +585,16 @@ class LienEntree extends StatelessWidget {
   );
 }
 
-/// Les actions d'un formulaire d'entree. CONNEXION-ALIGN (fiche du
-/// garde-cap, demande du directeur, 04/11/2026) : **ensemble, les boutons ont
-/// exactement la largeur du champ**, jamais celle de leur contenu.
+/// Les actions d'un formulaire d'entree. **ensemble, les boutons ont exactement
+/// la largeur du champ**, jamais celle de leur contenu.
 ///
 /// - **ordinateur** : une seule rangee de boutons egaux (`Expanded`, meme
-///   hauteur) qui remplit la largeur : [tierce] (l'appareil d'un eleve),
-///   [secondaire] (Google), puis [principale] (« Recevoir le lien ») au bord
-///   de fin ; miroir en arabe. Sans [tierce] (creation) : deux boutons egaux ;
-/// - **telephone** : [principale] en pleine largeur, puis dessous
-///   [tierce] et [secondaire] en deux moities egales de meme hauteur. Sans
-///   [tierce] (creation) : deux boutons egaux sur une rangee.
+/// hauteur) qui remplit la largeur : [tierce] (l'appareil d'un eleve),
+/// [secondaire] (Google), puis [principale] (« Recevoir le lien ») au bord de
+/// fin ; miroir en arabe. Sans [tierce] (creation) : deux boutons egaux ;
+/// - **telephone** : [principale] en pleine largeur, puis dessous [tierce] et
+/// [secondaire] en deux moities egales de meme hauteur. Sans [tierce]
+/// (creation) : deux boutons egaux sur une rangee.
 ///
 /// Les boutons se construisent avec `pleineLargeur: true` : chacun remplit sa
 /// part.
@@ -622,10 +610,10 @@ class ActionsEntree extends StatelessWidget {
     super.key,
   });
 
-  /// CAPTCHA-PLACE (directeur, 16/11/2026) : ce qui se pose juste sous
-  /// l'action principale (la case du controle anti-robot), jamais entre le
-  /// champ et elle. Sur telephone avec [tierce], sous [principale] et avant la
-  /// rangee des deux autres ; ailleurs, sous les boutons.
+  /// Ce qui se pose juste sous l'action principale (la case du controle
+  /// anti-robot), jamais entre le champ et elle. Sur telephone avec [tierce],
+  /// sous [principale] et avant la rangee des deux autres ; ailleurs, sous les
+  /// boutons.
   final Widget? sousPrincipale;
 
   /// Une seconde action secondaire, posee avant [secondaire].
@@ -640,9 +628,8 @@ class ActionsEntree extends StatelessWidget {
   /// L'action secondaire, s'il y en a une.
   final Widget? secondaire;
 
-  /// ENTREE-PRAXIS (maquette « Praxis vous accueille ») : les boutons l'un
-  /// sous l'autre, chacun a la largeur du champ : le principal, ce qui se
-  /// pose sous lui, puis les autres.
+  /// Les boutons l'un sous l'autre, chacun a la largeur du champ : le
+  /// principal, ce qui se pose sous lui, puis les autres.
   final bool empile;
 
   /// Des boutons egaux, de meme hauteur, sur une rangee.
@@ -700,9 +687,9 @@ class ActionsEntree extends StatelessWidget {
   }
 }
 
-/// Un petit lien discret du bas de page (CONNEXION-UX, 03/11/2026) : texte de
-/// legende souligne, sans fleche, a l'encre attenuee de la surface. La cible
-/// tactile reste celle de [Pressable] (48 au moins), sauf avec [cibleReduite].
+/// Un petit lien discret du bas de page : texte de legende souligne, sans
+/// fleche, a l'encre attenuee de la surface. La cible tactile reste celle de
+/// [Pressable] (48 au moins), sauf avec [cibleReduite].
 class LienPied extends StatelessWidget {
   /// Cree le lien ; [cle] est posee sur le lien lui-meme (tests).
   const LienPied({
@@ -714,16 +701,14 @@ class LienPied extends StatelessWidget {
     super.key,
   });
 
-  /// ENTREE-PRAXIS (maquette « Praxis vous accueille ») : un lien d'aide sous
-  /// les boutons, centre, a l'encre d'accent et en demi-gras, sans
-  /// soulignement (un lien seul sur sa ligne, pas un lien dans un texte).
-  /// Faux par defaut : le petit lien souligne a l'encre attenuee.
+  /// Un lien d'aide sous les boutons, centre, a l'encre d'accent et en
+  /// demi-gras, sans soulignement (un lien seul sur sa ligne, pas un lien dans
+  /// un texte). Faux par defaut : le petit lien souligne a l'encre attenuee.
   final bool accent;
 
-  /// Cible de 40 au lieu de 48, sans chevauchement (au-dessus des 24 de
-  /// WCAG 2.2 AA, critere 2.5.8) : les petits liens empiles du pied de la
-  /// connexion, pour des ecarts plus courts (CONNEXION-ALIGN, decision du
-  /// pilote du 04/11/2026). Faux par defaut : 48 ailleurs.
+  /// Cible de 40 au lieu de 48, sans chevauchement (au-dessus des 24 de WCAG
+  /// 2.2 AA, critere 2.5.8) : les petits liens empiles du pied de la connexion,
+  /// pour des ecarts plus courts. Faux par defaut : 48 ailleurs.
   final bool cibleReduite;
 
   /// Le libelle.

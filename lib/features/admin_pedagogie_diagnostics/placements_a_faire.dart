@@ -18,13 +18,13 @@ import '../../core/widgets/skeleton.dart';
 import '../admin_groupes/niveau_classe.dart'
     show ApercuLimite, ChampJourDebut, FeuilleGesteDirection, refusPlanClasse;
 
-/// PLAN-DE-CLASSE A : qui n'a pas d'etape, et pourquoi, d'un seul regard, avec
-/// le geste de rattachement. Le serveur dit la raison de chaque eleve
-/// (`eleves_sans_etape`) ; l'ecran ne la deduit pas.
+/// Qui n'a pas d'etape, et pourquoi, d'un seul regard, avec le geste de
+/// rattachement. Le serveur dit la raison de chaque eleve (`eleves_sans_etape`)
+/// ; l'ecran ne la deduit pas.
 ///
-/// Se pose en tete de Diagnostics, qu'il complete : la file des placements
-/// (un eleve a la fois) reste dessous, inchangee. Rien ne s'affiche quand tout
-/// le monde a son etape, sauf une ligne qui le dit.
+/// Se pose en tete de Diagnostics, qu'il complete : la file des placements (un
+/// eleve a la fois) reste dessous, inchangee. Rien ne s'affiche quand tout le
+/// monde a son etape, sauf une ligne qui le dit.
 class SectionPlacementsAFaire extends ConsumerWidget {
   /// Cree la section.
   const SectionPlacementsAFaire({super.key});

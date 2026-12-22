@@ -1,10 +1,9 @@
-// CAMARADES (directeur, 12/11/2026) : l'adaptateur Supabase des prenoms de
-// la Classe de l'eleve connecte.
+// CAMARADES : l'adaptateur Supabase des prenoms de la Classe de l'eleve
+// connecte.
 //
-// `camarades_classe_eleve()` (migration 20261124300000, a installer par le
-// directeur) rend le prenom des membres actifs de la Classe a TOUT eleve,
-// enfant compris. Tant qu'elle n'est pas installee, le serveur repond que la
-// fonction n'existe pas : l'adaptateur relit alors l'ancienne
+// `camarades_classe_eleve()` rend le prenom des membres actifs de la Classe a
+// TOUT eleve, enfant compris. Tant qu'elle n'est pas installee, le serveur
+// repond que la fonction n'existe pas : l'adaptateur relit alors l'ancienne
 // `participants_classe_eleve_adulte()` (l'eleve adulte seul, rien pour un
 // enfant), sans aucune erreur montree. Un refus du serveur (compte qui n'est
 // pas eleve) rend une liste vide.

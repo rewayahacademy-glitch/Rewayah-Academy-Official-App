@@ -1,11 +1,10 @@
-/// OFFRES-FAM-1 : le point d'entree du suivi des demandes, sur l'accueil
-/// famille.
+/// Le point d'entree du suivi des demandes, sur l'accueil famille.
 ///
-/// Une carte, une ligne par eleve concerne (« Yusuf : Demande envoyee ») et
-/// un lien vers l'ecran de suivi. **Silencieuse** tant qu'il n'y a rien a
-/// suivre : sans port (production avant branchement), pendant la premiere
-/// lecture (l'accueil porte deja son squelette) et sans demande. Aucune carte
-/// n'est inventee.
+/// Une carte, une ligne par eleve concerne (« Yusuf : Demande envoyee ») et un
+/// lien vers l'ecran de suivi. **Silencieuse** tant qu'il n'y a rien a suivre :
+/// sans port (production avant branchement), pendant la premiere lecture
+/// (l'accueil porte deja son squelette) et sans demande. Aucune carte n'est
+/// inventee.
 ///
 /// En echec, la carte reste, dit ce qui manque et garde le lien : l'ecran de
 /// suivi porte la relecture.

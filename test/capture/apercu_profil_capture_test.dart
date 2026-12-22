@@ -1,7 +1,6 @@
-// Apercu du profil (directeur, 14/11/2026) : captures R3. Le fil d'une
-// candidature lu par l'equipe, le profil du candidat dans le contexte (1440)
-// et, au telephone, apres le toucher du nom (390). fr et ar. Donnees de test
-// seulement. Jamais sans `CAPTURE_DIR`.
+// Apercu du profil : captures R3. Le fil d'une candidature lu par l'equipe, le
+// profil du candidat dans le contexte (1440) et, au telephone, apres le toucher
+// du nom (390). fr et ar. Donnees de test seulement. Jamais sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;

@@ -1,5 +1,4 @@
-// HORS-SALLE-2 (directeur, 12/11/2026 au soir) : la logique du journal des
-// sorties de l'application, sans ecran.
+// La logique du journal des sorties de l'application, sans ecran.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

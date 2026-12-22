@@ -1,22 +1,22 @@
-/// `ADM-21` : une candidature ouverte par la direction, sous Personnes.
-///
 /// En tete, la situation (etape, etat, pause, restriction), puis ce qui bloque,
 /// la prochaine action (le seul bouton plein), les reponses, les controles, ce
 /// que le serveur ne sert pas encore, le responsable, le contact et
 /// l'historique. Les gestes que le serveur ouvre (`capacites_candidatures`) se
-/// font chacun dans une feuille de confirmation, avec la version attendue et une
-/// cle d'idempotence ; le serveur decide, et ses refus nommes se disent en mots.
+/// font chacun dans une feuille de confirmation, avec la version attendue et
+/// une cle d'idempotence ; le serveur decide, et ses refus nommes se disent en
+/// mots.
 ///
 /// **Tout vient du serveur, rien n'est recalcule ici.** La portee de genre
-/// (hors portee et absente sont deux erreurs), les controles, l'etat, la version
-/// et l'historique sont rendus par `lire_candidature`, `historique_candidature`
-/// et les RPC des gestes. Un widget lit une capacite, jamais un role.
+/// (hors portee et absente sont deux erreurs), les controles, l'etat, la
+/// version et l'historique sont rendus par `lire_candidature`,
+/// `historique_candidature` et les RPC des gestes. Un widget lit une capacite,
+/// jamais un role.
 ///
 /// La route est `/admin/personnes/candidatures/<reference>` : la reference
-/// `CAND-…` ne nomme personne et survit au rechargement (`CAND-F02`). La page
-/// recoit l'identifiant de la ligne par `extra` quand la direction vient de la
-/// file ; sinon (adresse tapee, page rechargee) elle retrouve la candidature par
-/// la recherche exacte de la file, dans la portee du lecteur.
+/// `CAND-…` ne nomme personne et survit au rechargement. La page recoit
+/// l'identifiant de la ligne par `extra` quand la direction vient de la file ;
+/// sinon (adresse tapee, page rechargee) elle retrouve la candidature par la
+/// recherche exacte de la file, dans la portee du lecteur.
 ///
 /// Etats : chargement (`Skeleton` dans `BlocAsynchrone`), contenu, historique
 /// vide, erreur (« Reessayer »), hors ligne (bandeau de `PageShell`, la
@@ -110,7 +110,7 @@ class CandidatureDirectionPage extends ConsumerStatefulWidget {
 }
 
 /// Les gestes apres lesquels la page propose d'ecrire a la personne : aucun
-/// message ne part de lui-meme (APRES-CONFIRMEE).
+/// message ne part de lui-meme.
 const Set<GesteCandidature> _gestesQuiInvitentAEcrire = <GesteCandidature>{
   GesteCandidature.restreindre,
   GesteCandidature.demanderVerificationPiece,
@@ -124,17 +124,17 @@ class _EtatCandidatureDirectionPage
   /// serveur.
   String? _retour;
 
-  /// APRES-CONFIRMEE (pilote, 17/11) : apres une restriction, une demande de
-  /// verification ou sa levee, aucun message ne part tout seul ; le retour local
-  /// propose « Ecrire a la personne » (la messagerie du dossier).
+  /// Apres une restriction, une demande de verification ou sa levee, aucun
+  /// message ne part tout seul ; le retour local propose « Ecrire a la personne
+  /// » (la messagerie du dossier).
   bool _ecrireApres = false;
 
-  /// V2-a : le retour local du dernier geste d'entretien, dit dans la section
+  /// Le retour local du dernier geste d'entretien, dit dans la section
   /// Entretien.
   String? _retourEntretien;
 
-  /// RECRUTEMENT-SANS-SORTIE (directeur, 14/11/2026) : la conversation
-  /// ouverte dans le dossier (volet de cote sur ordinateur), ou `null`.
+  /// La conversation ouverte dans le dossier (volet de cote sur ordinateur), ou
+  /// `null`.
   ConversationEnPlace? _conversation;
 
   /// BE-SUIVANT : le minuteur du passage au suivant, et ce qui est annonce.
@@ -348,9 +348,9 @@ class _EtatCandidatureDirectionPage
       geste: geste,
       detail: detail,
       capacites: capacites,
-      // PE-C10 (directeur, 19/11/2026) : « Demander un complement » s'ouvre
-      // avec tous les elements manquants deja coches ; on decoche ce qu'on
-      // ne veut pas. Un element nomme par l'appelant (piece illisible) prime.
+      // PE-C10 : « Demander un complement » s'ouvre avec tous les elements
+      // manquants deja coches ; on decoche ce qu'on ne veut pas. Un element
+      // nomme par l'appelant (piece illisible) prime.
       elementsInitiaux:
           elementsInitiaux.isEmpty &&
               geste == GesteCandidature.demanderComplement
@@ -468,12 +468,10 @@ class _EtatCandidatureDirectionPage
             contraintes.maxWidth >= AppGabarit.seuilEtendu &&
             MediaQuery.textScalerOf(context).scale(16) / 16 <
                 AppGabarit.seuilTexteColonne;
-        // WHATSAPP-ENSEIGNANT (directeur, 14/12/2026 : « ajoute seulement le
-        // bouton en haut ») : pour qui peut voir le contact ; le numero se lit
-        // au toucher. A droite du titre ; sur un ecran etroit ou a texte tres
-        // agrandi, la ligne du titre n'a plus la place (le nom se couperait
-        // au milieu d'un mot) : le bouton passe juste sous le titre, toujours
-        // dans la tete de la page.
+        // Pour qui peut voir le contact ; le numero se lit au toucher. A droite
+        // du titre ; sur un ecran etroit ou a texte tres agrandi, la ligne du
+        // titre n'a plus la place (le nom se couperait au milieu d'un mot) : le
+        // bouton passe juste sous le titre, toujours dans la tete de la page.
         final Widget? whatsapp = detail != null && capacites.peutVoirContact
             ? BoutonWhatsappDossier(candidatureId: detail.ligne.id)
             : null;
@@ -503,8 +501,8 @@ class _EtatCandidatureDirectionPage
               : referenceDuDossier(widget.reference),
           onRetour: _retourALaFile,
           actionsEntete: <Widget>[?(teteEtroite ? null : whatsapp)],
-          // Rien de fixe (coordinateur, 16/11 : SANS-BARRE-FIXE et DEFILEMENT) :
-          // la page defile en entier, une seule barre de defilement.
+          // Rien de fixe : la page defile en entier, une seule barre de
+          // defilement.
           entete: teteEtroite && whatsapp != null
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -560,9 +558,9 @@ class _EtatCandidatureDirectionPage
                 _apresDecision(voisins);
               },
               onGeste: (GesteCandidature g) => _geste(g, d, capacites),
-              // COMPLEMENT-ET-FORMATS : « Demander une nouvelle piece » (ou
-              // photo) depuis un fichier illisible : la feuille du
-              // complement s'ouvre, l'element deja coche. Un geste.
+              // « Demander une nouvelle piece » (ou photo) depuis un fichier
+              // illisible : la feuille du complement s'ouvre, l'element deja
+              // coche. Un geste.
               onDemanderElement: (String code) => _geste(
                 GesteCandidature.demanderComplement,
                 d,

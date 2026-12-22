@@ -31,7 +31,7 @@ typedef CleEleveClasse = ({String classeId, String eleveId});
 
 /// L'horizon du planning : quatre semaines, l'horizon de materialisation des
 /// seances cote serveur (`matching_horizon_weeks`, `0033`). Au-dela, aucune
-/// seance n'existe encore : le planning ne l'invente pas (DB-CRS-04).
+/// seance n'existe encore : le planning ne l'invente pas.
 const Duration horizonPlanning = Duration(days: 28);
 
 /// Les statuts d'une seance qui est derriere nous. Une annulation a venir
@@ -47,9 +47,9 @@ const Set<StatutSeance> _statutsClos = <StatutSeance>{
 /// plus lointaine.
 ///
 /// **Pure.** Une seance dont la classe est connue et differente est ecartee ;
-/// une seance sans classe connue (DB-CRS-13) est gardee : un eleve n'a qu'une
-/// classe active a la fois (`0017`). Une seance close, ou dont la fin prevue
-/// est passee a [referenceUtc], n'est plus « a venir ».
+/// une seance sans classe connue est gardee : un eleve n'a qu'une classe active
+/// a la fois (`0017`). Une seance close, ou dont la fin prevue est passee a
+/// [referenceUtc], n'est plus « a venir ».
 List<SeanceFamille> seancesAVenir(
   Iterable<SeanceFamille> seances, {
   required String classeId,
@@ -74,10 +74,10 @@ List<SeanceFamille> seancesAVenir(
 /// Le planning d'un eleve dans sa classe (contrat K2).
 ///
 /// Le planning date du serveur d'abord (`PortSeancesFamille.planning`, heures
-/// rendues dans le fuseau du foyer) ; tant qu'il manque (DB-CRS-03), les
-/// seances deja programmees de `mes_seances_v`, a l'heure de l'appareil
-/// **dite comme telle**. Jamais une occurrence inventee, jamais un decalage
-/// de fuseau calcule cote client.
+/// rendues dans le fuseau du foyer) ; tant qu'il manque, les seances deja
+/// programmees de `mes_seances_v`, a l'heure de l'appareil **dite comme
+/// telle**. Jamais une occurrence inventee, jamais un decalage de fuseau
+/// calcule cote client.
 final FutureProviderFamily<List<SeanceFamille>, CleEleveClasse>
 planningClasseProvider =
     FutureProvider.family<List<SeanceFamille>, CleEleveClasse>((
@@ -121,9 +121,9 @@ planningClasseProvider =
 
 /// Le planning date d'une classe (`/tuteur/classes/:classeId/planning`).
 ///
-/// Derive des lignes de l'Historique mobile (#25 D2) : une carte, une seance
-/// par ligne, filets ; jour, heure locale et duree ; une seance annulee ou non
-/// tenue porte sa pastille et ne se presente jamais comme un cours normal.
+/// Derive des lignes de l'Historique mobile : une carte, une seance par ligne,
+/// filets ; jour, heure locale et duree ; une seance annulee ou non tenue porte
+/// sa pastille et ne se presente jamais comme un cours normal.
 class PlanningClassePage extends ConsumerWidget {
   /// Cree la page.
   const PlanningClassePage({required this.classeId, super.key, this.eleveId});
@@ -154,8 +154,6 @@ class _Planning extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H1 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final CleEleveClasse cle = (
       classeId: contexte.classeId,
@@ -171,10 +169,7 @@ class _Planning extends ConsumerWidget {
         nature: NatureEtat.aucunResultat,
         titre: t.classe.pagePlanning.aucune,
         phrase: t.classe.pagePlanning.aucuneDetail(
-          dePrenom: deDevant(
-            contexte.eleve.prenom,
-            cle: 'classe.pagePlanning.aucuneDetail',
-          ),
+          dePrenom: deDevant(contexte.eleve.prenom),
         ),
       ),
       construire: (List<SeanceFamille> seances) => _Liste(
@@ -281,10 +276,9 @@ class _Ligne extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: AppTouchTarget.standard),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          // La date et l'heure d'abord, la pastille au bout de la ligne ;
-          // quand les deux ne tiennent pas (320 px, texte x2), la pastille
-          // passe dessous : a cote, elle reduisait la date a « Di / ma /
-          // nc... » (COM-RC tour 7, lot L).
+          // La date et l'heure d'abord, la pastille au bout de la ligne ; quand
+          // les deux ne tiennent pas (320 px, texte x2), la pastille passe
+          // dessous : a cote, elle reduisait la date a « Di / ma / nc... ».
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints c) => Wrap(
               alignment: WrapAlignment.spaceBetween,
@@ -296,10 +290,9 @@ class _Ligne extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    // « 4 octobre » sur une ligne quand il y tient (lot L).
+                    // « 4 octobre » sur une ligne quand il y tient.
                     TexteHeureSeance(
-                      // Le jour, francais, isole dans son sens en RTL
-                      // (DUREE-INSECABLE-4).
+                      // Le jour, francais, isole dans son sens en RTL.
                       heure: isolerDansInterface(
                         nombresLiesSiTient(
                           context,
@@ -314,10 +307,10 @@ class _Ligne extends StatelessWidget {
                     ),
                     Ecart.vXs,
                     TexteHeureSeance(
-                      // DUREE-INSECABLE-4 : « 18:10 · 45 min » commence par
-                      // un chiffre ; isole, il garde son ordre en interface
-                      // de droite a gauche, et la duree, au milieu de la
-                      // ligne, n'y porte pas d'ancre de sens.
+                      // « 18:10 · 45 min » commence par un chiffre ; isole, il
+                      // garde son ordre en interface de droite a gauche, et la
+                      // duree, au milieu de la ligne, n'y porte pas d'ancre de
+                      // sens.
                       heure: isolerDansInterface(
                         avecFuseau
                             ? t.classe.pagePlanning.ligneFuseau(
@@ -341,8 +334,8 @@ class _Ligne extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // FUSEAUX (04/11/2026) : l'heure de l'enseignant chez lui,
-                    // pour chaque seance, changement d'heure compris.
+                    // FUSEAUX : l'heure de l'enseignant chez lui, pour chaque
+                    // seance, changement d'heure compris.
                     if (affichage.groupeId != null &&
                         affichage.debutUtc != null) ...<Widget>[
                       Ecart.vXs,
@@ -355,9 +348,8 @@ class _Ligne extends StatelessWidget {
                         annulee: annulee,
                       ),
                     ],
-                    // ELV-2-BIS : pourquoi elle n'a pas lieu, quand le
-                    // serveur l'ecrit sur la seance (resume, « Lire la
-                    // suite » s'il est long).
+                    // Pourquoi elle n'a pas lieu, quand le serveur l'ecrit sur
+                    // la seance (resume, « Lire la suite » s'il est long).
                     if (affichage.raisonAnnulation
                         case final String raison) ...<Widget>[
                       Ecart.vXs,

@@ -63,15 +63,15 @@ enum SituationDemoStudio {
   normale,
 
   /// Le premier envoi de chaque message n'est pas confirme ; « Reessayer »
-  /// rejoue la meme cle et aboutit (R-COM-13).
+  /// rejoue la meme cle et aboutit.
   echecEnvoi,
 
   /// L'appareil est hors ligne : le contenu deja lu reste, aucun envoi
   /// n'aboutit.
   horsLigne,
 
-  /// L'adresse demande un canal prive qui n'est pas ouvert a la personne :
-  /// il n'est pas rendu (R-COM-08).
+  /// L'adresse demande un canal prive qui n'est pas ouvert a la personne : il
+  /// n'est pas rendu.
   canalPrive,
 
   /// Aucun canal n'est ouvert a la personne.
@@ -87,7 +87,7 @@ enum SituationDemoStudio {
 /// Le canal que la situation « Mode focus » ouvre.
 const String canalFocusDemo = 'organisation';
 
-/// L'identifiant du canal prive que la personne ne voit jamais (R-COM-08).
+/// L'identifiant du canal prive que la personne ne voit jamais.
 const String canalPriveAbsentDemo = 'direction-strategie';
 
 /// L'adresse de la demonstration du Studio dans [situation].
@@ -259,9 +259,9 @@ class _DemoStudioState extends State<_DemoStudio> {
         portActiviteStudioProvider.overrideWithValue(_activite),
         portBrouillonsProvider.overrideWithValue(_brouillons),
         portElementsEnregistresProvider.overrideWithValue(_enregistres),
-        // COM-FUS : le composer vocal du canal (faux micro, envoi accuse).
-        // Le provider lu par la page est surcharge lui-meme : sans
-        // `dependencies`, il se resoudrait dans la portee racine.
+        // Le composer vocal du canal (faux micro, envoi accuse). Le provider lu
+        // par la page est surcharge lui-meme : sans `dependencies`, il se
+        // resoudrait dans la portee racine.
         capacitesCommunicationProvider.overrideWith(
           (Ref _) => const CapacitesCommunicationsFixes(<CapaciteCommunication>{
             CapaciteCommunication.envoyerVocal,
@@ -355,8 +355,8 @@ class _CanalDemo {
   final PartagesCanal partages;
 }
 
-/// Les membres de l'equipe de la demonstration (noms fictifs), dans la
-/// langue de l'interface (COM-RC tour 7).
+/// Les membres de l'equipe de la demonstration (noms fictifs), dans la langue
+/// de l'interface.
 abstract final class _Equipe {
   static Participant get soi => Participant(
     id: 'p-soi',
@@ -400,7 +400,7 @@ PieceJointe _pdf(String id, String nom, int octets) => PieceJointe(
 );
 
 /// Les noms, canaux et textes de la demonstration, dans la langue de
-/// l'interface (COM-RC tour 7 : plus de francais dans l'arabe).
+/// l'interface.
 Traductions$com$studio$demo$f$fr get _f => t.com.studio.demo.f;
 
 /// Les canaux de la demonstration (spec section 9.1 et section 26), le canal
@@ -636,8 +636,8 @@ List<(Canal, PartagesCanal)> fixturesStudioDemo(DateTime maintenant) {
       PartagesCanal(),
     ),
     // Le canal prive dont la personne n'est pas membre : le serveur ne le
-    // rendrait pas. Le port de demonstration le garde pour prouver qu'il
-    // ne sort jamais (R-COM-08).
+    // rendrait pas. Le port de demonstration le garde pour prouver qu'il ne
+    // sort jamais.
     (
       Canal(
         resume: ResumeCanal(
@@ -864,9 +864,9 @@ BrouillonsMemoire brouillonsStudioDemo(
   return memoire;
 }
 
-/// Les lignes d'activite de la demonstration (spec section 8.1 et section 26,
-/// « Today avec activite »), la ligne d'un canal prive absent comprise :
-/// c'est le port qui la retire, jamais l'ecran seul (R-COM-08).
+/// Les lignes d'activite de la demonstration (spec section 8.1 et section 26, «
+/// Today avec activite »), la ligne d'un canal prive absent comprise : c'est le
+/// port qui la retire, jamais l'ecran seul.
 List<ActiviteStudio> fixturesActiviteStudioDemo(DateTime maintenant) {
   final DateTime m = maintenant.toUtc();
   DateTime il(int minutes) => m.subtract(Duration(minutes: minutes));
@@ -878,8 +878,8 @@ List<ActiviteStudio> fixturesActiviteStudioDemo(DateTime maintenant) {
     destination: Routes.canalStudioPour(id),
   );
   return <ActiviteStudio>[
-    // A traiter : une ligne Finance, urgente, sans page (R-COM-11) ; un
-    // dossier a valider, qui ouvre SON dossier.
+    // A traiter : une ligne Finance, urgente, sans page ; un dossier a valider,
+    // qui ouvre SON dossier.
     ActiviteStudio(
       id: 'act-paiement',
       type: TypeActivite.changementModule,
@@ -1054,13 +1054,12 @@ List<ActiviteStudio> fixturesActiviteStudioDemo(DateTime maintenant) {
   ];
 }
 
-/// L'activite du Studio de la demonstration : en memoire, sans serveur.
-/// Jamais branchee hors de `environnementAutoriseDemo`.
+/// L'activite du Studio de la demonstration : en memoire, sans serveur. Jamais
+/// branchee hors de `environnementAutoriseDemo`.
 ///
-/// Comme le ferait le serveur, elle ne rend JAMAIS une ligne d'un canal
-/// absent pour la personne (R-COM-08), ni de ligne de canal quand aucun
-/// canal ne lui est ouvert. Hors ligne, le contenu deja lu reste (le
-/// bandeau le dit).
+/// Comme le ferait le serveur, elle ne rend JAMAIS une ligne d'un canal absent
+/// pour la personne, ni de ligne de canal quand aucun canal ne lui est ouvert.
+/// Hors ligne, le contenu deja lu reste (le bandeau le dit).
 class ActiviteStudioDemo implements PortActiviteStudio {
   /// Cree le port dans [situation]. [maintenant] fixe l'heure des fixtures
   /// (les tests la donnent).

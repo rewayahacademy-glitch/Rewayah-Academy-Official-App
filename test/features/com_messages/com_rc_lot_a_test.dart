@@ -86,9 +86,8 @@ bool _sous(RenderObject o, RenderObject ancetre) {
 }
 
 /// Le fil montre au moins une bulle et le champ AU PREMIER ECRAN, sans rien
-/// faire defiler, et sans debordement (R-02, COM-RC tour 2) : la tete de la
-/// page ne repousse plus le champ sous le pli. Elle reste atteignable en
-/// remontant le fil.
+/// faire defiler, et sans debordement : la tete de la page ne repousse plus le
+/// champ sous le pli. Elle reste atteignable en remontant le fil.
 Future<void> _filLisible(
   WidgetTester tester,
   Size taille, {
@@ -107,9 +106,6 @@ Future<void> _filLisible(
     lessThanOrEqualTo(taille.height),
     reason: 'le champ est a l ecran au premier ecran',
   );
-  // COM-RC tour 3 : « Envoyer » est entier au premier ecran, et rien ne le
-  // couvre ni ne le coupe (le defilement initial va jusqu'au bas de la
-  // saisie, pas seulement jusqu'au dernier message).
   final Finder envoyer = envoiDuFil();
   final Rect bouton = tester.getRect(envoyer);
   expect(
@@ -117,8 +113,8 @@ Future<void> _filLisible(
     isTrue,
     reason: '« Envoyer » ($bouton) est entier au premier ecran',
   );
-  // SUPERPOS-1 (repris par JONCTION-LIGNES-1) : l'envoi est DANS le champ ;
-  // champ vide, sa place y est reservee et le toucher atteint le champ.
+  // L'envoi est DANS le champ ; champ vide, sa place y est reservee et le
+  // toucher atteint le champ.
   expect(bouton.top, greaterThanOrEqualTo(champ.top - 0.5));
   expect(bouton.bottom, lessThanOrEqualTo(champ.bottom + 0.5));
   final Finder cible = find.byKey(FilDiscussion.envoyerKey).evaluate().isEmpty
@@ -154,9 +150,9 @@ Future<void> _filLisible(
   expect(uneVisible, isTrue, reason: 'au moins un message au premier ecran');
   expect(tester.takeException(), isNull);
   if (titrePage == null) {
-    // MESSAGERIE-PLEIN-ECRAN : plus de tete de page qui defile avec le fil ;
-    // une barre compacte, fixe, toujours a l'ecran, avec son retour. Ni
-    // titre ni onglets dans la conversation.
+    // Plus de tete de page qui defile avec le fil ; une barre compacte, fixe,
+    // toujours a l'ecran, avec son retour. Ni titre ni onglets dans la
+    // conversation.
     final Rect barre = tester.getRect(find.byKey(BarreConversation.cle));
     expect(barre.top, greaterThanOrEqualTo(0));
     expect(barre.bottom, lessThanOrEqualTo(taille.height));
@@ -430,7 +426,7 @@ void main() {
     expect(carte, findsOneWidget);
     expect(
       // Le nom complet est lu ; a l'ecran, il peut etre raccourci par le
-      // milieu (COM-RC tour 2, R-11).
+      // milieu.
       find.descendant(
         of: carte,
         matching: find.byWidgetPredicate(

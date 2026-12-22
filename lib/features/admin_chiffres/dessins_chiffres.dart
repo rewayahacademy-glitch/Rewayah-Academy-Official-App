@@ -1,8 +1,5 @@
-/// CHIFFRES-ACADEMIE : les dessins des cartes.
-///
-/// LEGERETE (directeur, 20/11/2026 : « mon PC est un Core i3 ») : chaque
-/// dessin est un `CustomPainter` a plat (traits et aplats, ni flou, ni ombre,
-/// ni degrade, ni image), sans aucune animation, isole par un
+/// LEGERETE : chaque dessin est un `CustomPainter` a plat (traits et aplats, ni
+/// flou, ni ombre, ni degrade, ni image), sans aucune animation, isole par un
 /// `RepaintBoundary` et repeint seulement quand sa donnee ou ses couleurs
 /// changent (`shouldRepaint`).
 library;

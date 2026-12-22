@@ -1,8 +1,7 @@
-// SUPPRIMER-PRENOM (pilote et garde-cap, 07/11/2026) : la feuille de
-// suppression d'un profil d'enfant fait ecrire son prenom. Deux etats, FR et
-// AR, 390 et 1440 : la feuille ouverte, puis apres un appui sans le bon
-// prenom (champ en rouge, message). Prefixe des PNG : `suppression_prenom_`.
-// Saute sans CAPTURE_DIR.
+// La feuille de suppression d'un profil d'enfant fait ecrire son prenom. Deux
+// etats, FR et AR, 390 et 1440 : la feuille ouverte, puis apres un appui sans
+// le bon prenom (champ en rouge, message). Prefixe des PNG :
+// `suppression_prenom_`. Saute sans CAPTURE_DIR.
 //
 // Ce ne sont pas les captures du robot de la pile locale (R3).
 

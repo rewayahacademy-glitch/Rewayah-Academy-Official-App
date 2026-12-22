@@ -1,7 +1,7 @@
-// COM-F : UnreadUrgencyBadge (spec sections 19 et 24). Le badge dit chaque
-// information par un MOT et une ICONE, jamais par la couleur seule ; le
-// lecteur d'ecran entend la phrase entiere ; rien n'est rendu quand il n'y a
-// rien a dire ; il tient a 320 px en texte x2, en clair et en sombre.
+// UnreadUrgencyBadge (spec sections 19 et 24). Le badge dit chaque information
+// par un MOT et une ICONE, jamais par la couleur seule ; le lecteur d'ecran
+// entend la phrase entiere ; rien n'est rendu quand il n'y a rien a dire ; il
+// tient a 320 px en texte x2, en clair et en sombre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

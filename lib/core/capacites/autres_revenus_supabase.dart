@@ -1,8 +1,5 @@
-// Adaptateur REVENUS-VERITE point 5 : les autres revenus d'un enseignant,
-// lus par `autres_revenus_lister`, attribues par `autre_revenu_attribuer`,
-// annules par `autre_revenu_annuler` (migration 20261110210000). Le serveur
-// garde chaque appel (direction pour ecrire, direction et comptabilite pour
-// lire) ; rien n'est recalcule ici.
+// Le serveur garde chaque appel (direction pour ecrire, direction et
+// comptabilite pour lire) ; rien n'est recalcule ici.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

@@ -53,31 +53,30 @@ import '../tc_espace_groupe/emplacements_groupe.dart';
 import '../tc_mes_groupes/photo_enseignant.dart';
 
 /// Largeur utile, divisee par le facteur de texte, a partir de laquelle
-/// l'Accueil passe en deux colonnes (K-42 point 6, MA15, fiche ELV-02-MA).
+/// l'Accueil passe en deux colonnes.
 const double seuilDeuxColonnesAccueil = 840;
 
 /// L'Accueil de l'eleve en Mode Accessibilite.
 ///
 /// Le seul bouton dominant est celui de la carte de seance : « Rejoindre »
 /// quand l'emplacement d'entree en est un, sinon « Voir ma classe » sous la
-/// ligne d'etat (jamais les deux, R4). Tout le reste est une ligne d'une
-/// seule cible.
+/// ligne d'etat (jamais les deux, R4). Tout le reste est une ligne d'une seule
+/// cible.
 ///
-/// Une colonne ; deux a partir de [seuilDeuxColonnesAccueil] de largeur
-/// utile divisee par le facteur de texte (fiche ELV-02-MA) : la salutation
-/// garde toute la largeur ; a gauche (3/5) la seance, puis « Lire le Coran »
-/// et l'aide ; a droite (2/5) « Avant le prochain cours », lus dans cet ordre
-/// (L9, maquettes, 11/12/2026). Hors contenu (chargement mis a part), une
-/// seule colonne. Deux formes :
+/// Une colonne ; deux a partir de [seuilDeuxColonnesAccueil] de largeur utile
+/// divisee par le facteur de texte : la salutation garde toute la largeur ; a
+/// gauche (3/5) la seance, puis « Lire le Coran » et l'aide ; a droite (2/5) «
+/// Avant le prochain cours », lus dans cet ordre. Hors contenu (chargement mis
+/// a part), une seule colonne. Deux formes :
 ///
 /// - [AccueilAccessibilite.new] recoit ses donnees (tests de composant) ;
-/// - [AccueilAccessibilite.lu] les lit dans [donneesAccueilAccessibiliteProvider]
-///   et porte les cinq etats (D11) : chargement (squelette fidele, apres le
-///   delai de `Skeleton`), contenu, vide (aucune Classe), erreur (ce qui
-///   manque, puis « Reessayer », K-59) et hors ligne (bandeau de
-///   `PageShell`, entree inerte). Une source en echec n'emporte que ce
-///   qu'elle remplit : « Lire le Coran » et l'aide restent (D11). Jamais un
-///   prenom ni une Classe de remplacement (D10).
+/// - [AccueilAccessibilite.lu] les lit dans
+/// [donneesAccueilAccessibiliteProvider] et porte les cinq etats (D11) :
+/// chargement (squelette fidele, apres le delai de `Skeleton`), contenu, vide
+/// (aucune Classe), erreur (ce qui manque, puis « Reessayer », K-59) et hors
+/// ligne (bandeau de `PageShell`, entree inerte). Une source en echec n'emporte
+/// que ce qu'elle remplit : « Lire le Coran » et l'aide restent (D11). Jamais
+/// un prenom ni une Classe de remplacement (D10).
 class AccueilAccessibilite extends ConsumerWidget {
   /// Cree l'Accueil a partir de ses donnees.
   const AccueilAccessibilite({
@@ -110,9 +109,8 @@ class AccueilAccessibilite extends ConsumerWidget {
        tutoiement = null,
        onRejoindre = null;
 
-  /// Vrai quand l'acces de l'eleve ferme ses seances (FI-9a, lu par l'hote
-  /// sur `accesAppelantProvider`) : Rejoindre est retire de la carte et la
-  /// copie neutre le dit, sans cause ni montant (guide §1.7). L'hote rend
+  /// Vrai quand l'acces de l'eleve ferme ses seances : Rejoindre est retire de
+  /// la carte et la copie neutre le dit, sans cause ni montant. L'hote rend
   /// aussi [onRejoindre] nul tant que l'acces se lit.
   final bool accesFerme;
 
@@ -169,8 +167,7 @@ class AccueilAccessibilite extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // SUIVI-ATTENTE (S6) : le suivi de l'attente de la classe en tete,
-        // silencieux sans demande.
+        // Le suivi de l'attente de la classe en tete, silencieux sans demande.
         const CarteSuiviAttente(chemins: CheminsAttente.enfant),
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints contraintes) {
@@ -219,10 +216,10 @@ class AccueilAccessibilite extends ConsumerWidget {
       );
       // Tant que la reponse manque, l'appareil est repute en ligne.
       final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-      // Secours de la veille temps reel (appareil de Hakim, 27/10/2026) : au
-      // retour dans l'application, et une seule relecture programmee a
-      // l'ouverture de « Rejoindre » puis au debut de la seance connue (le
-      // serveur calcule l'ouverture), sans minuterie fixe.
+      // Secours de la veille temps reel : au retour dans l'application, et une
+      // seule relecture programmee a l'ouverture de « Rejoindre » puis au debut
+      // de la seance connue (le serveur calcule l'ouverture), sans minuterie
+      // fixe.
       final SessionClockVM? horloge = lecture.value?.espace?.identite.horloge;
       haut = RelecturesAccueil(
         relire: () => ref.invalidate(donneesAccueilAccessibiliteProvider),
@@ -239,8 +236,8 @@ class AccueilAccessibilite extends ConsumerWidget {
           piedEchec: dessous,
           erreurVersEtat: (Object erreur, VoidCallback? reessayer) =>
               erreur is CapaciteIndisponible
-              // La source n'existe pas encore (BR-1) : on le dit, sans
-              // « Reessayer », et on mene a Ma classe.
+              // La source n'existe pas encore : on le dit, sans « Reessayer »,
+              // et on mene a Ma classe.
               ? EtatSysteme(
                   key: cleIndisponible,
                   nature: NatureEtat.indisponible,
@@ -282,12 +279,12 @@ class AccueilAccessibilite extends ConsumerWidget {
               horsLigne: horsLigne,
               onVoirClasse: onVoirClasse,
               onRejoindre: rejoindre == null ? null : () => rejoindre(lu),
-              // Hors ligne, « Reessayer » relit l'etat du reseau (precedent
-              // de `fiche_groupe_page.dart`) : jamais un bouton grise (D9).
-              // De retour en ligne, l'entree et « Voir ma classe » reviennent.
-              // RECHARGE-1 (03/11/2026) : en ligne, le meme bouton sert a
-              // l'acces inverifiable (seance pas encore creee) ; il relit
-              // aussi les donnees de l'accueil, sinon il ne relisait rien.
+              // Hors ligne, « Reessayer » relit l'etat du reseau (precedent de
+              // `fiche_groupe_page.dart`) : jamais un bouton grise (D9). De
+              // retour en ligne, l'entree et « Voir ma classe » reviennent. En
+              // ligne, le meme bouton sert a l'acces inverifiable (seance pas
+              // encore creee) ; il relit aussi les donnees de l'accueil, sinon
+              // il ne relisait rien.
               onReessayer: () => ref
                 ..invalidate(horsLigneProvider)
                 ..invalidate(donneesAccueilAccessibiliteProvider),
@@ -299,10 +296,9 @@ class AccueilAccessibilite extends ConsumerWidget {
       );
     }
 
-    // Une Column dans les deux cas, `haut` toujours en tete : franchir le
-    // seuil (fenetre redimensionnee, facteur de texte change) garde le meme
-    // element, donc le meme State du bloc asynchrone, ses reessais et ses
-    // minuteries (MA-2COL-1b).
+    // Une Column dans les deux cas, `haut` toujours en tete : franchir le seuil
+    // (fenetre redimensionnee, facteur de texte change) garde le meme element,
+    // donc le meme State du bloc asynchrone, ses reessais et ses minuteries.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -313,10 +309,10 @@ class AccueilAccessibilite extends ConsumerWidget {
   }
 }
 
-/// La rangee des deux colonnes : [gauche] puis [droite], lues et parcourues
-/// au clavier dans cet ordre (MA-3). L9 (maquettes, 11/12/2026) : la Classe
-/// prend les trois cinquiemes, ce qu'il y a a faire avant le cours les deux
-/// autres (maquette `famille/eleve.html`, ordinateur 1280 et 1440).
+/// La rangee des deux colonnes : [gauche] puis [droite], lues et parcourues au
+/// clavier dans cet ordre. La Classe prend les trois cinquiemes, ce qu'il y a a
+/// faire avant le cours les deux autres (maquette `famille/eleve.html`,
+/// ordinateur 1280 et 1440).
 class _DeuxColonnes extends StatelessWidget {
   const _DeuxColonnes({required this.gauche, required this.droite});
 
@@ -335,11 +331,9 @@ class _DeuxColonnes extends StatelessWidget {
   );
 }
 
-/// A texte agrandi (au-dela de 130 %), le trait d'union est suivi d'un
-/// gluon de mots (U+2060, WORD JOINER) a l'affichage : aucune coupure de
-/// ligne apres lui, « As-salāmu », « An-Nour » restent entiers
-/// (lecon 8, precedent MA-4 de `espace_groupe_page.dart`). Rendu a 100 %
-/// inchange.
+/// A texte agrandi (au-dela de 130 %), le trait d'union est suivi d'un gluon de
+/// mots (U+2060, WORD JOINER) a l'affichage : aucune coupure de ligne apres
+/// lui, « As-salāmu », « An-Nour » restent entiers. Rendu a 100 % inchange.
 String _insecable(BuildContext context, String texte) =>
     MediaQuery.textScalerOf(context).scale(1) > seuilTexteEmpile
     ? texte.replaceAll('-', '-\u2060')
@@ -357,8 +351,8 @@ class _Salutation extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     return Semantics(
       header: true,
-      // MA-DEC-1 (A3 = c) : « Assalamou alaykoum » passe a la ligne entre
-      // ses mots, jamais dans un mot (320 px a 200 %, COUPE-MOTS-1).
+      // « Assalamou alaykoum » passe a la ligne entre ses mots, jamais dans un
+      // mot.
       child: TexteSansCoupure(
         _insecable(context, t.accessibilite.accueil.salutation(prenom: prenom)),
         style: palette.inkStrong.applyTo(
@@ -419,9 +413,6 @@ class _Haut extends StatelessWidget {
       Ecart.vMd,
       CarteSession(
         espace: espace,
-        // NAV-REFONTE 2c : la meme fonction pure, avec les entrees de cet
-        // ecran (dette ecrite : sa lecture n'est pas encore celle de
-        // `entreeGroupeProvider`).
         emplacement: CarteSession.emplacementPour(
           espace: espace,
           horsLigne: horsLigne,
@@ -462,8 +453,8 @@ class _Haut extends StatelessWidget {
         _Salutation(prenom: prenom),
         const SizedBox(height: AppSpacing.xxxl),
         if (aCote case final Widget lireEtAide)
-          // L9 : a gauche la Classe, puis le Coran et l'aide ; a droite ce
-          // qu'il y a a faire avant le cours.
+          // A gauche la Classe, puis le Coran et l'aide ; a droite ce qu'il y a
+          // a faire avant le cours.
           _DeuxColonnes(
             gauche: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -514,10 +505,9 @@ class _Vide extends StatelessWidget {
   );
 }
 
-/// Le squelette du haut de l'Accueil : la salutation, le titre de section,
-/// la carte de seance, puis les lignes « Avant le prochain cours ». Aucune
-/// fausse donnee (DESIGN-GOV §4 bis.6) ; le delai d'apparition est celui
-/// de `Skeleton`.
+/// Le squelette du haut de l'Accueil : la salutation, le titre de section, la
+/// carte de seance, puis les lignes « Avant le prochain cours ». Aucune fausse
+/// donnee ; le delai d'apparition est celui de `Skeleton`.
 class _Squelette extends StatelessWidget {
   const _Squelette({required this.aCote, super.key});
 
@@ -604,8 +594,8 @@ class _IdentiteClasse extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
-    // AVATAR-1 : le nom de la Classe est le titre ; l'enseignant est un couple
-    // avatar + nom du composant partage, centre verticalement sur le cercle.
+    // Le nom de la Classe est le titre ; l'enseignant est un couple avatar +
+    // nom du composant partage, centre verticalement sur le cercle.
     return MergeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -631,7 +621,7 @@ class _IdentiteClasse extends StatelessWidget {
               enseignant: identite.enseignant,
               diametre: AppAvatar.moyen,
               // Un eleve ne voit jamais d'avertissement pour une photo
-              // manquante : les initiales en repli (MA-3).
+              // manquante : les initiales en repli.
               repliInitiales: true,
             ),
           ),

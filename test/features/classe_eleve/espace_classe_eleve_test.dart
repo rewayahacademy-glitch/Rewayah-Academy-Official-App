@@ -1,6 +1,5 @@
-// CL-4.3 : l'Espace Classe eleve (CLS-ELV-01 et 02) sur les donnees de
-// demonstration. Les tests TOUCHENT les elements : bouton, lecteur d'ecran,
-// « Reessayer », reflow a 320 et texte a 200 %.
+// Les tests TOUCHENT les elements : bouton, lecteur d'ecran, « Reessayer »,
+// reflow a 320 et texte a 200 %.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -107,7 +106,7 @@ void main() {
   ) async {
     await avecLargeur(tester, largeurMobile, () async {
       await _poser(tester, EtatDemoClasse.enDirect);
-      // FN-027 : « Séance en direct · Reste {n} min ».
+      // « Séance en direct · Reste {n} min ».
       expect(find.textContaining(t.classe.entree.enDirect), findsOneWidget);
       expect(_rejoindre, findsOneWidget);
     });
@@ -217,7 +216,7 @@ void main() {
   ) async {
     await avecLargeur(tester, largeurMobile, () async {
       await _poser(tester, EtatDemoClasse.aVenir);
-      // Pourcentage insecable (COUPE-MOTS-3).
+      // Pourcentage insecable.
       expect(find.text('Chapitre 1 · 60\u00A0%'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
     });

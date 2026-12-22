@@ -1,9 +1,7 @@
-// TB-RC, lot L1-composition : la part de la page dans la salle.
-//
-// Revue TB-R m5 (test parametre de hauteur de page), M2 (telephone couche),
-// M3 (bureau a texte x2) ; TB_RAPPORT §d n. 1 (320 x2), n. 3 (vignette sur
-// la feuille), n. 4 (page minuscule au bureau a x2), n. 12 (fermer les
-// Commandes rapetissait la page a 1440).
+// Revue TB-R m5 (test parametre de hauteur de page), M2 (telephone couche), M3
+// (bureau a texte x2) ; TB_RAPPORT §d n. 1 (320 x2), n. 3 (vignette sur la
+// feuille), n. 4 (page minuscule au bureau a x2), n. 12 (fermer les Commandes
+// rapetissait la page a 1440).
 //
 // Les mesures sont faites avec les vraies polices du depot : la largeur des
 // mots decide des rangees.

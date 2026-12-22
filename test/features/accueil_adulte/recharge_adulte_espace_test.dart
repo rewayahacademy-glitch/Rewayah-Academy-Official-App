@@ -92,7 +92,7 @@ void main() {
       find.byType(RechargeFoyerPage),
     );
     expect(page.preselection, <String>{_moi.profilId});
-    // Son seul profil : aucune finance d'un autre membre lue (FI-9b).
+    // Son seul profil : aucune finance d'un autre membre lue.
     expect(page.regularisation, isFalse);
     expect(page.libelleRevenirPaiements, t.adulte.recharge.revenirMesPaiements);
     // La barre reste celle de l'eleve, destination Accueil allumee.

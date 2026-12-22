@@ -26,15 +26,14 @@ Duration aleaRelecture([math.Random? hasard]) => Duration(
   ),
 );
 
-/// Les relectures d'un accueil d'eleve, sans minuterie fixe (decision du
-/// directeur du 29/10/2026, apres l'appareil de Hakim du 27/10) :
+/// Les relectures d'un accueil d'eleve, sans minuterie fixe :
 ///
 /// - la veille temps reel reste la source principale (`veille_fraicheur.dart`,
-///   qui relit aussi tout au retour du reseau) ;
+/// qui relit aussi tout au retour du reseau) ;
 /// - au retour dans l'application, une relecture ;
 /// - une seule relecture programmee a la fois, au premier des [instants] a
-///   venir (quelques minutes avant la seance connue, puis a son debut), avec
-///   un leger alea.
+/// venir (quelques minutes avant la seance connue, puis a son debut), avec un
+/// leger alea.
 class RelecturesAccueil extends StatefulWidget {
   /// Cree les relectures autour de [child].
   const RelecturesAccueil({

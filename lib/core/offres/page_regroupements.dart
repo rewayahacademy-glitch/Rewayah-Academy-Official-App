@@ -1,13 +1,12 @@
-/// R17 (`DECISION-CLASSES-SIMULTANEES-2026-10-10.md`) : la liste des demandes
-/// reunies (regroupements), paginee et filtree.
+/// La liste des demandes reunies (regroupements), paginee et filtree.
 ///
 /// **Le contrat attendu du serveur** (ligne Contrats a demander) : une RPC
 /// paginee qui rend une page de regroupements filtree (texte, public, etat,
 /// jour, heure, fuseau), le total, les compteurs par etat et les valeurs de
 /// filtre possibles. Tant qu'il n'existe pas, [portRegroupementsPagesProvider]
 /// vaut `null` et [pageRegroupementsAdminProvider] pagine **en memoire** la
-/// liste de [PortRegroupementsAdmin.regroupements]. La demonstration
-/// surcharge le port avec un grand volume simule.
+/// liste de [PortRegroupementsAdmin.regroupements]. La demonstration surcharge
+/// le port avec un grand volume simule.
 ///
 /// L'ecran ne decide d'aucun droit : il lit ce que le port rend.
 library;
@@ -16,7 +15,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../tc_bibliotheque/recherche_catalogue.dart';
 import 'offre_horaire.dart' show PublicOffre;
@@ -191,39 +189,6 @@ class PageRegroupements {
       compteurs.values.fold<int>(0, (int somme, int n) => somme + n);
 }
 
-/// La page demandee : un filtre, un numero de page, une taille.
-@immutable
-class RequeteRegroupements {
-  /// Cree une requete.
-  const RequeteRegroupements({
-    this.filtre = const FiltreRegroupements(),
-    this.page = 1,
-    this.taille = taillePageRegroupements,
-  });
-
-  /// Le filtre.
-  final FiltreRegroupements filtre;
-
-  /// La page, a partir de 1.
-  final int page;
-
-  /// La taille de page.
-  final int taille;
-
-  @override
-  bool operator ==(Object other) =>
-      other is RequeteRegroupements &&
-      other.filtre == filtre &&
-      other.page == page &&
-      other.taille == taille;
-
-  @override
-  int get hashCode => Object.hash(filtre, page, taille);
-}
-
-/// La taille de page de la liste des regroupements.
-const int taillePageRegroupements = 25;
-
 /// Le port de la liste paginee (R17).
 abstract interface class PortRegroupementsPages {
   /// La page [page] (a partir de 1) de [taille] regroupements qui passent
@@ -337,34 +302,3 @@ PageRegroupements paginerRegroupements(
 /// Le port : absent avant le contrat serveur (repli en memoire).
 final Provider<PortRegroupementsPages?> portRegroupementsPagesProvider =
     Provider<PortRegroupementsPages?>((Ref _) => null);
-
-/// La page de regroupements demandee. Sans port de pages : la liste de
-/// `regroupementsAdminProvider`, paginee en memoire (une source absente reste
-/// absente : [CapaciteIndisponible] remonte telle quelle). Aucune
-/// retentative automatique : un echec se relit par « Reessayer ».
-final FutureProviderFamily<PageRegroupements, RequeteRegroupements>
-pageRegroupementsAdminProvider =
-    FutureProvider.family<PageRegroupements, RequeteRegroupements>((
-      Ref ref,
-      RequeteRegroupements requete,
-    ) async {
-      final PortRegroupementsPages? port = ref.watch(
-        portRegroupementsPagesProvider,
-      );
-      if (port != null) {
-        return port.page(
-          requete.filtre,
-          page: requete.page,
-          taille: requete.taille,
-        );
-      }
-      final List<RegroupementDemandes> tous = await ref.watch(
-        regroupementsAdminProvider.future,
-      );
-      return paginerRegroupements(
-        tous,
-        requete.filtre,
-        page: requete.page,
-        taille: requete.taille,
-      );
-    }, retry: (int _, Object _) => null);

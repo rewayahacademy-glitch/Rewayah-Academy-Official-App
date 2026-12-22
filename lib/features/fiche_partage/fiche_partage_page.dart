@@ -116,7 +116,7 @@ class FichePartagePage extends ConsumerWidget {
   /// La cle d'un refus.
   static const Key cleRefus = ValueKey<String>('fiche-partage-refus');
 
-  // H19-G : le retour commun (la page fermee ne se rouvre pas).
+  // Le retour commun (la page fermee ne se rouvre pas).
   void _retour(BuildContext context) =>
       retourBureau(context, repli: RoutesGestionEleves.elevePour(eleveId));
 
@@ -769,9 +769,7 @@ class _FicheState extends ConsumerState<_Fiche> {
       cle: _cle,
       format: _format,
       largeurMax: large ? 440 : 340,
-      libelle: k.apercu(
-        dePrenom: deDevant(widget.fiche.prenom, cle: 'fichePartage.apercu'),
-      ),
+      libelle: k.apercu(dePrenom: deDevant(widget.fiche.prenom)),
       child: switch (_format) {
         FormatFiche.a4 => FeuilleFiche(
           fiche: widget.fiche,

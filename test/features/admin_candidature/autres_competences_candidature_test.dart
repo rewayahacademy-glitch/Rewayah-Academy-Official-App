@@ -1,17 +1,16 @@
-// ADM-21 x CAND-07 : la ligne « Autres competences » de la candidature, lue par
-// la direction. Ce que le test prouve :
+// Ce que le test prouve :
 // - ce que la personne a repondu se lit en mots : chaque competence avec son
-//   niveau (a la troisieme personne), la disponibilite, l'accord ; jamais un code
-//   du serveur (`comptabilite`, `mi_temps`, `metier`) ;
+// niveau (a la troisieme personne), la disponibilite, l'accord ; jamais un code
+// du serveur (`comptabilite`, `mi_temps`, `metier`) ;
 // - le texte « Autre domaine » est dit tel que la personne l'a ecrit ;
-// - sans reponse : une phrase, jamais un bloc vide ; avant le lot serveur (aucune
-//   cle), la meme phrase ;
+// - sans reponse : une phrase, jamais un bloc vide ; avant le lot serveur
+// (aucune cle), la meme phrase ;
 // - sans accord : la ligne dit de ne proposer aucune mission ; avec accord, la
-//   date ;
+// date ;
 // - une competence ajoutee par la direction depuis prend son libelle du
-//   catalogue ; sans catalogue lu, une phrase neutre, jamais son code ;
+// catalogue ; sans catalogue lu, une phrase neutre, jamais son code ;
 // - le bloc est lu seul, sans geste ni bouton ; il vient apres les reponses de
-//   la candidature ; il se lit aux gabarits les plus durs, en arabe aussi.
+// la candidature ; il se lit aux gabarits les plus durs, en arabe aussi.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

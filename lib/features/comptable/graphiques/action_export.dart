@@ -1,12 +1,11 @@
-// « Exporter le rapport » et « Exporter la selection » (COMPTA-GRAPH-1,
-// maquettes W02 et Rapports). Le fichier est produit par la source
-// (`PortExportRapports`, CPT-BR-19), jamais par Flutter.
+// « Exporter le rapport » et « Exporter la selection ». Le fichier est produit
+// par la source, jamais par Flutter.
 //
 // Quatre etats, jamais un bouton grise : l'action (la capacite existe),
-// l'export en preparation (`enCours`), le resultat (la reference rendue par
-// la source) ou l'echec en une phrase qui dit quoi faire (K-59) ; et, sans
-// capacite, **une phrase a la place de l'action** qui dit que les exports
-// ne sont pas encore disponibles.
+// l'export en preparation (`enCours`), le resultat (la reference rendue par la
+// source) ou l'echec en une phrase qui dit quoi faire (K-59) ; et, sans
+// capacite, **une phrase a la place de l'action** qui dit que les exports ne
+// sont pas encore disponibles.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

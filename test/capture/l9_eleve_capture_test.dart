@@ -1,10 +1,9 @@
 // L9 (maquettes, espace de l'eleve), captures R3 avant / apres, sur le vrai
-// routeur ou sur l'ecran isole. Saute sans CAPTURE_DIR (voir
-// `test/capture/LISEZ-MOI.md`).
+// routeur ou sur l'ecran isole. Saute sans CAPTURE_DIR.
 //
-// Quatre ecrans : `choix` (qui apprend aujourd'hui), `pin` (le code),
-// `guide` (l'Accueil de l'enfant en Interface guidee), `adulte` (l'Accueil de
-// l'adulte en affichage standard). Quatre tailles, clair et sombre.
+// Quatre ecrans : `choix` (qui apprend aujourd'hui), `pin` (le code), `guide`
+// (l'Accueil de l'enfant en Interface guidee), `adulte` (l'Accueil de l'adulte
+// en affichage standard). Quatre tailles, clair et sombre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

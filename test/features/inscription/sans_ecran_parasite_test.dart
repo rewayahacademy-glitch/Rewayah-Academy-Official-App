@@ -1,8 +1,8 @@
-// PE-A9, partie ecran (20/11/2026) : apres la connexion d'un compte sans
-// profil, `/inscription` ne construit plus « Pour qui creez-vous ce
-// compte ? » quand la destination est ailleurs (une invitation en cours mene
-// a l'ecran du code). Le test regarde CHAQUE image, de la premiere a la
-// derniere : aucune ne montre l'etape d'usage.
+// PE-A9, partie ecran : apres la connexion d'un compte sans profil,
+// `/inscription` ne construit plus « Pour qui creez-vous ce compte ? » quand la
+// destination est ailleurs (une invitation en cours mene a l'ecran du code). Le
+// test regarde CHAQUE image, de la premiere a la derniere : aucune ne montre
+// l'etape d'usage.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,10 +1,9 @@
 // Un choix dans une longue liste (langues, pays, riwayat, villes).
 //
-// CANDIDATURE-UX (directeur, 14/11/2026 : « les cartes sont enormes, 5 par
-// ecran ») : la recherche est en tete, toujours visible ; dessous, les choix
-// courants en lignes compactes (`ChoiceCardGroup(compacte: true)`, 48 a 56).
-// Taper filtre toute la liste, dans les memes lignes. Ce qui est retenu hors
-// des choix courants s'y ajoute, pour se voir et se retirer.
+// La recherche est en tete, toujours visible ; dessous, les choix courants en
+// lignes compactes (`ChoiceCardGroup(compacte: true)`, 48 a 56). Taper filtre
+// toute la liste, dans les memes lignes. Ce qui est retenu hors des choix
+// courants s'y ajoute, pour se voir et se retirer.
 //
 // Les riwayat (meme demande) : d'abord « toutes » (exclusive), puis les plus
 // connues, puis « Une autre riwaya » et sa recherche, sous la liste
@@ -177,11 +176,10 @@ class _ChoixAvecRechercheState extends State<ChoixAvecRecherche> {
     }
   }
 
-  /// Revue adverse de 6d6bbd36 (pilote, 04/12/2026, point 4) : amene le
-  /// champ en haut de la zone visible au toucher et a la premiere frappe,
-  /// une fois chacun tant que le champ garde le focus, en douceur (rien en
-  /// mouvement reduit). Apres la frame : le clavier et la liste filtree
-  /// sont alors poses.
+  /// Revue adverse de 6d6bbd36 : amene le champ en haut de la zone visible au
+  /// toucher et a la premiere frappe, une fois chacun tant que le champ garde
+  /// le focus, en douceur (rien en mouvement reduit). Apres la frame : le
+  /// clavier et la liste filtree sont alors poses.
   void _alignerChamp() {
     if (!widget.alignerEnHaut) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {

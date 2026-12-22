@@ -137,9 +137,8 @@ class SelecteurCategories extends ConsumerWidget {
 }
 
 /// Les cles de la recherche des publications (`CommunitySearch`), pour les
-/// tests. Le champ et la surface sont ceux du core (`ChampRecherche`,
-/// `SurfaceRecherche`, revue COM-R, R-07), avec « Effacer la recherche »
-/// comme partout.
+/// tests. Le champ et la surface sont ceux du core, avec « Effacer la recherche
+/// » comme partout.
 abstract final class ClesRechercheCommunaute {
   /// Le champ de saisie.
   static const ValueKey<String> champ = ValueKey<String>(
@@ -203,8 +202,8 @@ class FluxPublications extends ConsumerWidget {
   /// L'entree « Nouvelle publication », ou `null` sans capacite.
   final Widget? entreeComposer;
 
-  /// Vrai quand la colonne centrale dit le vide (bureau, COM-RC tour 4,
-  /// N-5) : le flux ne le repete pas, un seul etat vide a l'ecran.
+  /// Vrai quand la colonne centrale dit le vide : le flux ne le repete pas, un
+  /// seul etat vide a l'ecran.
   final bool videAuCentre;
 
   /// L'etat vide du flux pour [filtre] : le meme texte dans le flux
@@ -236,10 +235,8 @@ class FluxPublications extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // La lecture ne depend que de la categorie : la recherche filtre la
-    // liste deja lue, sans appel au port ni retour au squelette a chaque
-    // frappe (revue COM-COMU-1). Quand COM-BR-05 donnera une recherche
-    // serveur, la frappe sera temporisee avant d'interroger le port.
+    // La lecture ne depend que de la categorie : la recherche filtre la liste
+    // deja lue, sans appel au port ni retour au squelette a chaque frappe.
     final FiltreFlux lecture = (categorieId: filtre.categorieId, recherche: '');
     final AsyncValue<List<PublicationCommunaute>> lues = ref.watch(
       publicationsCommunauteProvider(lecture),
@@ -279,11 +276,9 @@ class FluxPublications extends ConsumerWidget {
 
     final Widget? tete = enTete;
     final Widget? entree = lues.hasValue ? entreeComposer : null;
-    // COM-RC tour 2 : le bandeau des regles, les categories et l'entree de
-    // la recherche defilent avec les cartes (a 320 x 640, texte x2, fixes,
-    // ils debordaient de 37). L'entree « Nouvelle publication » reste au
-    // bas du flux, sauf quand la place manque (texte agrandi, vue basse) :
-    // elle defile alors elle aussi, apres la derniere carte.
+    // L'entree « Nouvelle publication » reste au bas du flux, sauf quand la
+    // place manque (texte agrandi, vue basse) : elle defile alors elle aussi,
+    // apres la derniere carte.
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
         final bool serre =
@@ -296,8 +291,8 @@ class FluxPublications extends ConsumerWidget {
             Expanded(
               child: SingleChildScrollView(
                 key: cleDefilement,
-                // BANDE-SUITE : sans entree fixe, la fin s'arrete au-dessus
-                // de la barre flottante ; avec elle, l'entree s'y pose.
+                // Sans entree fixe, la fin s'arrete au-dessus de la barre
+                // flottante ; avec elle, l'entree s'y pose.
                 padding: EdgeInsets.only(
                   bottom:
                       AppSpacing.lg +
@@ -365,7 +360,6 @@ class _CartePublication extends StatelessWidget {
             prenom: p.auteur.nomAffiche,
             role: ligneAuteurCommunaute(p.auteur.fonction, moment),
             diametre: AppAvatar.petit,
-            // PHOTOS-2b : la photo de l'auteur par le fournisseur unique.
             avatar: PhotoEleve(
               prenom: p.auteur.nomAffiche,
               cleAvatar: null,
@@ -376,7 +370,7 @@ class _CartePublication extends StatelessWidget {
           Ecart.vMd,
           Text(
             p.titre,
-            // Le contenu garde le sens de sa langue (COM-RC tour 3).
+            // Le contenu garde le sens de sa langue.
             textDirection: sensDuContenu(context, p.titre),
             style: palette.inkStrong.applyTo(
               textes.titleSmall ?? const TextStyle(),

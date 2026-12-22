@@ -1,6 +1,5 @@
-// Mes classes (directeur, 30/10/2026) : le compte a rebours change d'unite a
-// l'approche, dans un seul formateur partage par la Classe, l'Accueil
-// famille et l'Accueil eleve.
+// Mes classes : le compte a rebours change d'unite a l'approche, dans un seul
+// formateur partage par la Classe, l'Accueil famille et l'Accueil eleve.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

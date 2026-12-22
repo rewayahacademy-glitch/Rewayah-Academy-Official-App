@@ -1,8 +1,6 @@
-// DYNAMIQUE-CHRONO-2, point 15 (directeur, 12/11/2026 : « la barre marche
-// bien quand la salle est reduite ; il faut qu'elle soit exploitee au max ») :
-// la salle reduite (`BarreSeanceEnDirect`) recoit l'appel (alerte, sonnerie
-// repetee, marque) et la pause relayee (debut avec l'heure, couleur, fin a
-// l'heure), par les paquets de la visio, sans la page de la salle. Son
+// Point 15 : la salle reduite (`BarreSeanceEnDirect`) recoit l'appel (alerte,
+// sonnerie repetee, marque) et la pause relayee (debut avec l'heure, couleur,
+// fin a l'heure), par les paquets de la visio, sans la page de la salle. Son
 // toucher garde son geste : retourner dans la salle.
 
 import 'dart:convert';
@@ -87,8 +85,8 @@ Future<FauxMoteurSalle> _monter(
 }) async {
   fixerVueCapture(tester, Size(largeur, 844), 2);
   final FauxMoteurSalle moteur = FauxMoteurSalle();
-  // SYNCHRO-SESSION : le controleur de l application tient la seance de
-  // l appel (SeanceVivante), comme en production ; la salle reduite la lit.
+  // Le controleur de l application tient la seance de l appel (SeanceVivante),
+  // comme en production ; la salle reduite la lit.
   final ControleurSessionPersistante controleur = ControleurSessionPersistante(
     moteur,
     FauxServiceVideo(),
@@ -191,7 +189,7 @@ Future<void> _attendre(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 600));
 }
 
-/// HARMONIE-SALLE : le port de la pause de l'enseignant, sans reseau.
+/// Le port de la pause de l'enseignant, sans reseau.
 class _PortPause implements PortPauseSeance {
   _PortPause(this.etatCourant);
   PauseSeance etatCourant;
@@ -316,8 +314,8 @@ void main() {
       horloge: () => maintenant,
       t0: maintenant.subtract(const Duration(minutes: 52)),
     );
-    // SYNCHRO-SESSION, ligne 3.3 : la salle reduite verifie, comme la salle,
-    // que la pause vient de qui conduit (identite et role du jeton signe).
+    // Ligne 3.3 : la salle reduite verifie, comme la salle, que la pause vient
+    // de qui conduit (identite et role du jeton signe).
     moteur.publier(<ParticipantSalle>[
       _personne('t1', 'teacher'),
       _personne('e1', 'student', local: true),
@@ -343,7 +341,6 @@ void main() {
     await _attendre(tester);
     expect(find.byKey(BarreSeanceEnDirect.cleAlerte), findsOneWidget);
     expect(find.text(t.salle.seance.chrono.pause), findsOneWidget);
-    // Relecture du 13/11/2026 : les chiffres comptent jusqu'a la reprise.
     String chiffres() => tester
         .widgetList<Text>(
           find.descendant(
@@ -365,9 +362,9 @@ void main() {
     expect(find.text(t.salle.dynamique.pauseFinie), findsOneWidget);
     expect(find.text(t.salle.seance.chrono.pause), findsNothing);
   });
-  // HARMONIE-SALLE (13/11/2026) : une pause demarree depuis la salle reduite
-  // (l'enseignant hors de la page de la salle) est relayee a la classe sur le
-  // moment, sur le canal fiable, avec l'etat rendu par le serveur.
+  // Une pause demarree depuis la salle reduite (l'enseignant hors de la page de
+  // la salle) est relayee a la classe sur le moment, sur le canal fiable, avec
+  // l'etat rendu par le serveur.
   testWidgets('salle reduite, enseignant : « Oui » a la pause proposee la '
       'demarre et la relaie aux eleves', (WidgetTester tester) async {
     DateTime maintenant = DateTime.now().toUtc();
@@ -418,8 +415,8 @@ void main() {
     );
   });
 
-  // SYNCHRO-SESSION (13/11/2026, point 4 du plan) : la recitation arrive dans
-  // la salle reduite, par la seance de l appel, comme dans la salle.
+  // La recitation arrive dans la salle reduite, par la seance de l appel, comme
+  // dans la salle.
   for (final (String nom, ThemeMode mode, AppLocale langue)
       in <(String, ThemeMode, AppLocale)>[
         ('light', ThemeMode.light, AppLocale.fr),
@@ -469,8 +466,8 @@ void main() {
     });
   }
 
-  // SYNCHRO-SESSION (point 4 du plan) : chez qui conduit la seance, les
-  // arrivees (+1, +2) arrivent aussi dans la salle reduite.
+  // Chez qui conduit la seance, les arrivees (+1, +2) arrivent aussi dans la
+  // salle reduite.
   testWidgets('salle reduite, enseignant : « Aicha est arrivee », ceux deja '
       'la ne comptent pas', (WidgetTester tester) async {
     final DateTime maintenant = DateTime.now().toUtc();
@@ -506,11 +503,10 @@ void main() {
     expect(_alerteIle, findsNothing);
   });
 
-  // SYNCHRO-SESSION (retour du pilote, 13/11/2026) : a 360 et 390, texte x1,
-  // en francais et en arabe, avec zero, une ou deux marques, le micro et le
-  // chevron restent sur la rangee du chrono, au bord de fin ; la pastille
-  // cede (son point) quand la place manque ; l'alerte se pose dessous sans
-  // deplacer les boutons.
+  // A 360 et 390, texte x1, en francais et en arabe, avec zero, une ou deux
+  // marques, le micro et le chevron restent sur la rangee du chrono, au bord de
+  // fin ; la pastille cede (son point) quand la place manque ; l'alerte se pose
+  // dessous sans deplacer les boutons.
   for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
     for (final double largeur in <double>[360, 390]) {
       for (final int marques in <int>[0, 1, 2]) {
@@ -663,9 +659,9 @@ void main() {
     expect((rMicro.center.dy - rChevron.center.dy).abs(), lessThan(1));
   });
 
-  // SALLE-UX-1216 (verificateur independant, 16/12/2026) : avant l'heure
-  // officielle, « Debut a HH:MM » est dans la capsule du chrono de la salle
-  // reduite, meme hauteur, meme surface, meme encre que le decompte.
+  // Avant l'heure officielle, « Debut a HH:MM » est dans la capsule du chrono
+  // de la salle reduite, meme hauteur, meme surface, meme encre que le
+  // decompte.
   for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
     testWidgets('salle reduite (${mode.name}) : avant T0, la meme capsule '
         'que le decompte', (WidgetTester tester) async {

@@ -26,7 +26,7 @@ enum AgeEleve {
   /// Eleve adulte : vouvoye.
   adulte,
 
-  /// Age non connu (avant BR-1) : vouvoye par defaut.
+  /// Age non connu : vouvoye par defaut.
   inconnu;
 
   /// Vrai seulement pour un mineur connu.
@@ -39,7 +39,6 @@ abstract interface class PortAgeEleve {
   AgeEleve ageDeLEleve();
 }
 
-/// Le port neutre (K-09) : l'age n'est pas connu avant BR-1.
 class AgeEleveInconnu implements PortAgeEleve {
   /// Cree le port neutre.
   const AgeEleveInconnu();

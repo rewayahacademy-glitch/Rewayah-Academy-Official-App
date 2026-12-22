@@ -1,8 +1,8 @@
-// Captures du Retour eclair (NON-BRANCHE-LIVRAISON 5, 08/11/2026) :
+// Captures du Retour eclair :
 // - eleve : l'ecran de fin de seance avec la question, puis la reponse non
-//   partie (« Reessayer ») ;
-// - enseignant : la tendance de comprehension de la Classe.
-// 390x844 @3 et 1440x900 @1, clair, francais et arabe. Donnees de test.
+// partie (« Reessayer ») ;
+// - enseignant : la tendance de comprehension de la Classe. 390x844 @3 et
+// 1440x900 @1, clair, francais et arabe. Donnees de test.
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 

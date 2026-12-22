@@ -150,8 +150,8 @@ void main() {
         find.text(t.tc.observation.entree.roleSansObservation),
         findsOneWidget,
       );
-      // BOUTONS-GRISES-1 : l'entree qui ne peut pas aboutir n'est pas
-      // rendue (jamais grisee) ; l'intro dit pourquoi.
+      // L'entree qui ne peut pas aboutir n'est pas rendue (jamais grisee) ;
+      // l'intro dit pourquoi.
       expect(find.text(t.tc.observation.entree.entrer), findsNothing);
       expect(entre, isFalse);
     });
@@ -564,8 +564,8 @@ void main() {
       expect(recue?.observationActivee, isTrue);
     });
 
-    // BOUTONS-GRISES-1 : « Enregistrer » n'est jamais grise ; des quotas trop
-    // bas se disent a l'appui (annonce) et le focus va a « Augmenter ».
+    // « Enregistrer » n'est jamais grise ; des quotas trop bas se disent a
+    // l'appui (annonce) et le focus va a « Augmenter ».
     testWidgets('quotas trop bas : rien ne part, annonce et focus', (
       WidgetTester tester,
     ) async {
@@ -654,8 +654,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // Le tuteur passe par le vestibule (lot O, sous-paquet 1) : premiere
-      // utilisation, l'explication, puis « Observer maintenant ».
+      // Le tuteur passe par le vestibule : premiere utilisation, l'explication,
+      // puis « Observer maintenant ».
       await _presser(tester, find.text(t.tc.observation.explication.observer));
     }
 

@@ -35,7 +35,6 @@ import '../connexion/ordre_entree.dart'
         parametreModeConnexion;
 import 'saisie_code_page.dart';
 
-/// Les moments successifs de `ELV-01`.
 enum MomentConnexionEleve {
   /// On regarde ce que cet appareil connait deja.
   chargement,
@@ -70,25 +69,22 @@ const double _largeurChoix = 800;
 /// Largeur de la colonne du code : le pave reste un pave, jamais etire.
 const double _largeurCode = 480;
 
-/// `ELV-01` : l'appareil de l'eleve, partage ou non (`/connexion/eleve`).
-///
 /// **Choix du profil, puis code personnel.** Sur un appareil deja connecte,
-/// l'eleve voit les profils que cet appareil connait (grille de deux colonnes
-/// de cartes, manifeste section 2, cartes « genre » #11 et avatars du
-/// selecteur), touche le sien, puis saisit son code. « Ajouter un profil sur
-/// cet appareil » mene a la saisie d'un nouveau code : un deuxieme eleve peut
-/// ainsi utiliser la meme tablette (C05 3.1 point 2).
+/// l'eleve voit les profils que cet appareil connait, touche le sien, puis
+/// saisit son code. « Ajouter un profil sur cet appareil » mene a la saisie
+/// d'un nouveau code : un deuxieme eleve peut ainsi utiliser la meme tablette
+/// (C05 3.1 point 2).
 ///
 /// Le code personnel se cree ici, juste apres la connexion de l'appareil, puis
 /// la connexion s'ouvre aussitot (sans le redemander). **Il n'est jamais
-/// transmis** (ADR-005) : la comparaison est locale, et
+/// transmis** : la comparaison est locale, et
 /// `test/appairage/code_local_test.dart` relit cette source pour le verifier.
 ///
-/// Les erreurs du pave sont toutes dites : code faux (sous les pastilles),
-/// deux codes differents, appareil retire par le tuteur (le profil est alors
-/// oublie sur cet appareil), pas de reseau, trop d'essais, echec general
-/// (C05 3.1 point 3). Pendant l'ouverture, le pave est fige et l'attente dite,
-/// bornee par [delaiOuverture] : au-dela, le pave et le retour reviennent.
+/// Les erreurs du pave sont toutes dites : code faux (sous les pastilles), deux
+/// codes differents, appareil retire par le tuteur (le profil est alors oublie
+/// sur cet appareil), pas de reseau, trop d'essais, echec general (C05 3.1
+/// point 3). Pendant l'ouverture, le pave est fige et l'attente dite, bornee
+/// par [delaiOuverture] : au-dela, le pave et le retour reviennent.
 class EleveConnexionPage extends ConsumerStatefulWidget {
   /// Cree l'ecran de connexion de l'eleve.
   const EleveConnexionPage({super.key});
@@ -515,11 +511,11 @@ class _EleveConnexionPageState extends ConsumerState<EleveConnexionPage> {
       ),
     };
 
-    // L9 (maquettes, 11/12/2026) : le choix du profil et le code se posent
-    // **sans carte**, centres, sur toutes les largeurs : un grand titre, des
-    // cibles larges, un seul geste a la fois (comme Duolingo ABC et Khan Academy
-    // Kids). Le chargement, l'etat vide et les deux autres ecrans de l'appareil
-    // (saisie, scanner) gardent leur composition d'avant.
+    // Le choix du profil et le code se posent **sans carte**, centres, sur
+    // toutes les largeurs : un grand titre, des cibles larges, un seul geste a
+    // la fois (comme Duolingo ABC et Khan Academy Kids). Le chargement, l'etat
+    // vide et les deux autres ecrans de l'appareil (saisie, scanner) gardent
+    // leur composition d'avant.
     final bool ecranLibre = switch (_moment) {
       MomentConnexionEleve.choixProfil ||
       MomentConnexionEleve.creationCode ||
@@ -810,14 +806,13 @@ class _CarteProfil extends StatelessWidget {
       libelleSemantique: t.eleveConnexion.profils.profilLibelle(
         quePrenom: queDevant(profil.prenom),
       ),
-      // AVATAR-1 : avatar centre, prenom centre dessous sur le meme axe.
+      // Avatar centre, prenom centre dessous sur le meme axe.
       child: Center(
         child: AvatarNom.vertical(
           prenom: profil.prenom,
           diametre: AppAvatar.grand,
-          // PHOTOS-2a : la photo de l'enfant sur son appareil (la meme
-          // source que `PhotoEleve`). COHERENCE-VISUELLE : la couleur du
-          // profil, choisie par le tuteur, en fond et en anneau du cercle.
+          // La couleur du profil, choisie par le tuteur, en fond et en anneau
+          // du cercle.
           personneId: profil.id,
           couleurDuProfil: profil.id,
           styleNom: Theme.of(context).textTheme.titleLarge,
@@ -868,9 +863,9 @@ class _Pave extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // L9 : « Changer de profil » en haut, au bord de debut, a la place du
-        // disque retour et du lien du bas : un seul chemin pour revenir. Il
-        // disparait pendant l'ouverture, qu'on ne quitte pas en vol.
+        // « Changer de profil » en haut, au bord de debut, a la place du disque
+        // retour et du lien du bas : un seul chemin pour revenir. Il disparait
+        // pendant l'ouverture, qu'on ne quitte pas en vol.
         if (!ouverture)
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -886,8 +881,8 @@ class _Pave extends StatelessWidget {
             ),
           ),
         Ecart.vMd,
-        // AVATAR-1 : avatar centre, « Bonjour Mariam » centre dessous, sur le
-        // meme axe : le seul nom de l'ecran.
+        // Avatar centre, « Bonjour Mariam » centre dessous, sur le meme axe :
+        // le seul nom de l'ecran.
         if (profil != null)
           Center(
             child: Semantics(
@@ -896,8 +891,8 @@ class _Pave extends StatelessWidget {
                 prenom: profil!.prenom,
                 nom: titre,
                 diametre: AppAvatar.grand,
-                // COHERENCE-VISUELLE : la photo (source de `PhotoEleve`) et
-                // la couleur du profil, comme sur la carte du choix.
+                // La photo (source de `PhotoEleve`) et la couleur du profil,
+                // comme sur la carte du choix.
                 personneId: profil!.id,
                 couleurDuProfil: profil!.id,
                 styleNom: palette.inkStrong.applyTo(
@@ -918,8 +913,8 @@ class _Pave extends StatelessWidget {
             ),
           ),
         ],
-        // UX-027 : la phrase reste au second ecran (« Entre-le encore une
-        // fois ») : la grille ne change pas de place entre les deux.
+        // La phrase reste au second ecran (« Entre-le encore une fois ») : la
+        // grille ne change pas de place entre les deux.
         if (moment == MomentConnexionEleve.creationCode ||
             moment == MomentConnexionEleve.confirmationCode) ...<Widget>[
           Ecart.vXs,

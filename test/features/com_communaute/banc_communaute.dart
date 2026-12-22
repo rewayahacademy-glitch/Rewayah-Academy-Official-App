@@ -1,5 +1,5 @@
-// Le banc des tests de la Communaute enseignants (COM-COMU-1) : la VRAIE
-// coquille de l'enseignant (`NavShell`, destinations de
+// Le banc des tests de la Communaute enseignants : la VRAIE coquille de
+// l'enseignant (`NavShell`, destinations de
 // `destinationsPour(AppRole.teacher)`) et la VRAIE page, sous un routeur
 // minimal, avec des doubles en memoire (aucun port reseau).
 
@@ -210,8 +210,8 @@ Future<BancCommunaute> monterCommunaute(
       ),
     ),
   );
-  // FLUIDITE-1 : un ecran en chargement porte un squelette dont le reflet
-  // boucle ; on avance jusqu'au repos, borne.
+  // Un ecran en chargement porte un squelette dont le reflet boucle ; on avance
+  // jusqu'au repos, borne.
   await stabiliserBorne(tester);
   return BancCommunaute(
     port: p,
@@ -230,7 +230,7 @@ Future<void> taper(WidgetTester tester, Finder cible) async {
 }
 
 /// Choisit une categorie : segment visible, ou menu deroulant quand les
-/// sections ne tiennent pas (`SelecteurSection`, ONGLETS-1).
+/// sections ne tiennent pas.
 Future<void> choisirCategorie(WidgetTester tester, String libelle) async {
   final Finder dans = find.descendant(
     of: find.byKey(SelecteurCategories.cle),

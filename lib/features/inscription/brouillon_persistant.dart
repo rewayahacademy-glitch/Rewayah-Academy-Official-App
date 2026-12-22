@@ -1,12 +1,11 @@
-/// Defaut 1.8 (robot pieges_1, consigne du garde-cap du 06/11/2026) : apres un
-/// rechargement, le prenom saisi pendant l'inscription etait perdu.
+/// Defaut 1.8 : apres un rechargement, le prenom saisi pendant l'inscription
+/// etait perdu.
 ///
 /// Le brouillon de l'inscription vit dans la memoire de l'appareil
-/// (`memoire_appareil` : le `localStorage` sur le web, comme le questionnaire et
-/// l'invitation en cours) le temps de l'inscription, puis s'efface :
-/// a la creation du profil, a l'inscription du candidat acceptee, a la
-/// deconnexion depuis l'inscription, et de lui-meme apres
-/// [dureeBrouillonInscription].
+/// (`memoire_appareil` : le `localStorage` sur le web, comme le questionnaire
+/// et l'invitation en cours) le temps de l'inscription, puis s'efface : a la
+/// creation du profil, a l'inscription du candidat acceptee, a la deconnexion
+/// depuis l'inscription, et de lui-meme apres [dureeBrouillonInscription].
 ///
 /// On ne garde que ce que la personne a saisi ou choisi pour ses etapes :
 /// usage, prenom, nom, nom latin, genre, cours du parent, pays et numero de

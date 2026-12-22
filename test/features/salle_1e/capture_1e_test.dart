@@ -118,7 +118,7 @@ void main() {
       }
     }
 
-    // La barre du chrono (SPEC §1) : repliee, depliee, et +05:10 apres la fin.
+    // La barre du chrono : repliee, depliee, et +05:10 apres la fin.
     for (final PersonneFin p in <PersonneFin>[enseignantFin, adulteFin]) {
       for (final Size taille in tailles1e) {
         testWidgets('${_n(taille)} ${p.nom} : barre du chrono', (

@@ -140,9 +140,8 @@ Future<GoRouter> _monter(
 }) => monterRouteur(
   tester,
   adresse,
-  // ESPACE-APPRENDRE (lot 5) : l'eleve n'a plus l'ancienne liste (il a celle
-  // d'Apprendre) ; la LISTE se lit ici en tuteur, la fiche d'un document
-  // reste celle de l'eleve.
+  // L'eleve n'a plus l'ancienne liste (il a celle d'Apprendre) ; la LISTE se
+  // lit ici en tuteur, la fiche d'un document reste celle de l'eleve.
   source: FausseSourceSession(
     sessionActive(
       Uri.parse(adresse).path == Routes.tcBibliotheque
@@ -369,7 +368,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Un site pour aller plus loin.'), findsOneWidget);
-        // D1 : on demande toujours avant de quitter l'application.
+        // On demande toujours avant de quitter l'application.
         await tester.tap(_cle('rendu-ouvrir-lien'));
         await tester.pumpAndSettle();
         expect(_cle('rendu-lien-confirmation'), findsOneWidget);

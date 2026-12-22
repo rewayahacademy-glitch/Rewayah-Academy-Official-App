@@ -1,12 +1,12 @@
-// CARTES-PERSO-1 : captures de preuve des cartes de la classe.
+// Captures de preuve des cartes de la classe.
 //
-// L'emplacement seul (famille, enseignant, Interface guidee) a 320 px texte
-// x2 en LTR et RTL, clair et sombre ; ses etats a 390 ; la feuille de
-// l'enseignant ; les vrais ecrans de la demonstration (Espace Classe eleve,
-// Espace Classe enseignant et sa feuille, Ma classe en Interface guidee, Ma
-// classe de l'adulte) a 390 et 1440.
+// L'emplacement seul (famille, enseignant, Interface guidee) a 320 px texte x2
+// en LTR et RTL, clair et sombre ; ses etats a 390 ; la feuille de l'enseignant
+// ; les vrais ecrans de la demonstration (Espace Classe eleve, Espace Classe
+// enseignant et sa feuille, Ma classe en Interface guidee, Ma classe de
+// l'adulte) a 390 et 1440.
 //
-// Sautees sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Sautees sans CAPTURE_DIR.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -325,8 +325,6 @@ void main() {
         await stabiliser(tester);
         expect(find.byType(FeuilleCarteClasse), findsOneWidget);
         await capturer(tester, 'page_enseignant_feuille_$suffixe');
-        // Revue CARTES-PERSO-1 : sur la vraie page de demonstration,
-        // l'enregistrement aboutit (la feuille lit le conteneur de la page).
         await tester.enterText(
           find.byKey(FeuilleCarteClasse.titreKey),
           'Récitation de la sourate Quraysh',
@@ -390,8 +388,6 @@ void main() {
         await capturer(tester, 'page_adulte_$suffixe');
       });
     }
-    // Revue CARTES-PERSO-1 : la lecture du tuteur sur la VRAIE page
-    // `ClasseTuteurPage`, montee par le vrai routeur (capacite fausse).
     for (final (Size vue, Brightness lum, double echelle, TextDirection sens)
         in <(Size, Brightness, double, TextDirection)>[
           (const Size(390, 2400), Brightness.light, 1, TextDirection.ltr),

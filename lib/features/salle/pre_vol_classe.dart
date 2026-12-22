@@ -67,7 +67,7 @@ class VuePreCours {
     required ResultatPreVol? resultat,
   }) {
     final DetailPreCours detail = switch (role) {
-      // SALLE-2-ENTRETIEN : candidat et intervieweur parlent et se voient.
+      // Candidat et intervieweur parlent et se voient.
       RoleSalle.enseignant ||
       RoleSalle.candidat ||
       RoleSalle.intervieweur => DetailPreCours.complet,

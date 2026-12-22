@@ -7,8 +7,8 @@ import 'package:rewayah_academy/core/widgets/brand_logo.dart';
 import '../../support/hote_theme.dart';
 import '../../support/logo.dart';
 
-/// Le logo Rewayah Academy (LOGO-APP) : couleur d'apres le fond, proportions
-/// verrouillees, tailles minimales, semantique.
+/// Le logo Rewayah Academy : couleur d'apres le fond, proportions verrouillees,
+/// tailles minimales, semantique.
 RenduLogo _peintre(WidgetTester tester) =>
     tester.renderObject<RenduLogo>(find.byType(LogoPeint));
 

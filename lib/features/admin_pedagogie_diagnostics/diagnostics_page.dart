@@ -48,8 +48,8 @@ class DiagnosticsPage extends ConsumerStatefulWidget {
 class _DiagnosticsPageEtat extends ConsumerState<DiagnosticsPage> {
   String? _niveauId;
 
-  /// PLAN-DE-CLASSE A : le jour ou l'eleve a vraiment commence, quand il etait
-  /// deja en cours ; nul : il commence aujourd'hui.
+  /// Le jour ou l'eleve a vraiment commence, quand il etait deja en cours ; nul
+  /// : il commence aujourd'hui.
   DateTime? _depuis;
   final TextEditingController _motif = TextEditingController();
   bool _envoi = false;
@@ -136,7 +136,7 @@ class _DiagnosticsPageEtat extends ConsumerState<DiagnosticsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // PLAN-DE-CLASSE A : qui n'a pas d'etape, pourquoi, et le geste.
+          // Qui n'a pas d'etape, pourquoi, et le geste.
           const SectionPlacementsAFaire(),
           _file(versionActive),
         ],
@@ -149,9 +149,9 @@ class _DiagnosticsPageEtat extends ConsumerState<DiagnosticsPage> {
       valeur: versionActive,
       squelette: const Skeleton.liste(lignes: 4),
       titreEchec: t.admin.diagnostics.erreur,
-      // RECHARGE-1 (03/11/2026) : la source, sans nouvelle tentative
-      // automatique, garde son erreur ; invalider le seul derive la
-      // relisait telle quelle. La source relue, le derive suit.
+      // La source, sans nouvelle tentative automatique, garde son erreur ;
+      // invalider le seul derive la relisait telle quelle. La source relue, le
+      // derive suit.
       onReessayer: () => ref.invalidate(versionsProgrammeProvider),
       vide: EmptyState(
         message: t.admin.diagnostics.aucunProgramme,
@@ -285,8 +285,7 @@ class _Decision extends StatelessWidget {
   final void Function(String niveauId) onNiveau;
   final void Function(String motif) onMotifChange;
 
-  /// PLAN-DE-CLASSE A : le jour ou l'eleve a vraiment commence (nul :
-  /// aujourd'hui).
+  /// Le jour ou l'eleve a vraiment commence (nul : aujourd'hui).
   final DateTime? depuis;
   final void Function(DateTime? jour) onDepuis;
   final VoidCallback onDecider;

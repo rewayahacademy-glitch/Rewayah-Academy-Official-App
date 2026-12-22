@@ -10,19 +10,17 @@ import '../../../controleur/mission_controle.dart';
 import 'moteur_controle_mission.dart';
 import 'moteurs_enseignants.dart';
 
-/// Les moteurs du domaine « enseignants, remplacements, pedagogie, controle »
-/// (RECH-D3), branches sur les ports que l'application lit deja.
+/// Les moteurs du domaine « enseignants, remplacements, pedagogie, controle »,
+/// branches sur les ports que l'application lit deja.
 ///
 /// **A ne poser que dans une demonstration ou une fois le serveur la** :
 /// `moteursRechercheProvider` reste vide en production. Le moteur des
-/// remplacements n'existe que si son port est branche (`portRemplacementsProvider`
-/// est nul tant que REMPL-BR n'est pas servi).
+/// remplacements n'existe que si son port est branche.
 ///
 /// [sourcesReelles] : faux (recette, demonstration), `PortGroupes` sert aussi
-/// l'enseignant. Vrai (application reelle, RECHERCHE-LIVRAISON, verdict du
-/// garde-cap sur la PR 347) : `PortGroupes` lit en production une vue qui ne
-/// rend AUCUNE ligne a un enseignant ; ses eleves se cherchent donc par ses
-/// classes lues comme « Mes classes » les lit (`ServiceEnseignant.groupes`).
+/// l'enseignant. Vrai : `PortGroupes` lit en production une vue qui ne rend
+/// AUCUNE ligne a un enseignant ; ses eleves se cherchent donc par ses classes
+/// lues comme « Mes classes » les lit (`ServiceEnseignant.groupes`).
 List<MoteurRechercheDomaine> moteursEnseignantsPedagogieControle(
   Ref ref, {
   bool sourcesReelles = false,

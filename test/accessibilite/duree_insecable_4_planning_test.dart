@@ -1,12 +1,11 @@
-// DUREE-INSECABLE-4 (reprise 2) : le Planning de la classe (tuteur), sur le
-// vrai routeur, a 320 px et texte x2, en LTR et en RTL, mesure en vraies
-// polices.
+// Le Planning de la classe (tuteur), sur le vrai routeur, a 320 px et texte x2,
+// en LTR et en RTL, mesure en vraies polices.
 //
 // - « 18:10 · 45 min » : la duree suit l'heure sans ancre de sens au milieu
-//   (dureeEnPhrase), et la ligne est isolee dans son sens en RTL (et non
-//   « 18: · 10 45 min ») ;
+// (dureeEnPhrase), et la ligne est isolee dans son sens en RTL (et non « 18: ·
+// 10 45 min ») ;
 // - aucun mot coupe : la pastille d'etat passe sous le jour au lieu de
-//   l'ecraser en une colonne etroite (« Lu/ndi », « sep/te/mbre ») ;
+// l'ecraser en une colonne etroite (« Lu/ndi », « sep/te/mbre ») ;
 // - la precision sous la liste garde son point final a sa place en RTL.
 
 import 'package:flutter/material.dart';

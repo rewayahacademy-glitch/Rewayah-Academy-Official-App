@@ -1,7 +1,5 @@
-// V1-NOMS-DOUBLES (directeur, 29/11/2026) : les personnes dont le nom a un mot
-// repete ou le nom de famille dans le prenom (`noms_a_verifier`, capacite
-// `eleves.voir`), et le geste qui les corrige. Une detection n'est jamais une
-// correction : « Mohamed Mohamed » existe. La direction decide, avec un motif.
+// Une detection n'est jamais une correction : « Mohamed Mohamed » existe. La
+// direction decide, avec un motif.
 //
 // Le geste est `corriger_nom` : il CONFIRME le nom (rien ne change) ou le
 // CORRIGE par `corriger_identite` (K3, GE-COMPTES) ; motif obligatoire, journal
@@ -132,16 +130,15 @@ final Provider<PortNomsAVerifier> portNomsAVerifierProvider =
 /// Les pages lues au plus pour la liste complete : 20 pages de 100.
 const int _pagesMaxNoms = 20;
 
-/// Toutes les personnes dont le nom est a verifier, par identifiant de profil
-/// (V1-BRANCHER-NOMS, 29/11/2026). Elle sert a trois choses : la pastille
-/// « Nom a verifier » des listes Eleves et Familles, la vue « Noms a verifier »
-/// et la ligne du dossier. Le chiffre de la vue est le nombre de ses lignes :
-/// les deux viennent de cette seule lecture.
+/// Toutes les personnes dont le nom est a verifier, par identifiant de profil.
+/// Elle sert a trois choses : la pastille « Nom a verifier » des listes Eleves
+/// et Familles, la vue « Noms a verifier » et la ligne du dossier. Le chiffre
+/// de la vue est le nombre de ses lignes : les deux viennent de cette seule
+/// lecture.
 ///
 /// En erreur quand la lecture echoue ou que la capacite `eleves.voir` manque :
-/// les pastilles se taisent (`.value` nul), la vue dit l'echec avec
-/// « Reessayer ». Relue a chaque ouverture, et apres chaque correction
-/// (`ref.invalidate`).
+/// les pastilles se taisent (`.value` nul), la vue dit l'echec avec « Reessayer
+/// ». Relue a chaque ouverture, et apres chaque correction (`ref.invalidate`).
 final FutureProvider<Map<String, LigneNomAVerifier>>
 nomsAVerifierParIdProvider =
     FutureProvider.autoDispose<Map<String, LigneNomAVerifier>>((Ref ref) async {

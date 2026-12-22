@@ -152,38 +152,34 @@ final FutureProvider<AccueilAdulteVM> accueilAdulteProvider =
       retry: relanceBornee,
     );
 
-/// La capacite « accueil de l'eleve adulte » du compte connecte
-/// (DASH-EA-PROD) : vraie quand le serveur sert `accueil_eleve_adulte`
-/// (EA-BR-04) a ce compte eleve. C'est elle, et non un role, qui fait ouvrir
-/// `/eleve` sur l'Accueil adulte (`routes_accueil_adulte.dart`).
+/// La capacite « accueil de l'eleve adulte » du compte connecte : vraie quand
+/// le serveur sert `accueil_eleve_adulte` a ce compte eleve. C'est elle, et non
+/// un role, qui fait ouvrir `/eleve` sur l'Accueil adulte
+/// (`routes_accueil_adulte.dart`).
 ///
 /// Une lecture en echec ou indisponible la laisse fausse, meme apres une
-/// premiere lecture reussie : `/eleve` garde
-/// l'accueil de l'eleve, rien n'est suppose. Elle n'est lue que pour un
-/// compte « eleve autonome » (`SessionState.eleveAutonome`).
-/// Quand EA-BR-04 sera servi, une capacite rendue avec la session evitera
-/// d'attendre cette lecture (DASH-BR-02, registre `DASH_STRATEGIE.md`
-/// §5 bis, a reporter dans `EA-BR.md`).
+/// premiere lecture reussie : `/eleve` garde l'accueil de l'eleve, rien n'est
+/// suppose. Elle n'est lue que pour un compte « eleve autonome »
+/// (`SessionState.eleveAutonome`).
 final Provider<bool> capaciteAccueilAdulteProvider = Provider<bool>((Ref ref) {
-  // EA-ROLE-1 : l'adulte inscrit est un compte tuteur (`guardian`) ; c'est
-  // la capacite « eleve autonome » servie (C-24), non le role, qui ouvre
-  // l'accueil adulte.
+  // L'adulte inscrit est un compte tuteur (`guardian`) ; c'est la capacite «
+  // eleve autonome » servie (C-24), non le role, qui ouvre l'accueil adulte.
   final bool autonome = ref.watch(
     sessionProvider.select((SessionState s) => s.eleveAutonome),
   );
   if (!autonome) return false;
-  // Une relecture en echec garde la valeur precedente (`hasValue` reste
-  // vrai) : sans `hasError`, la capacite resterait vraie apres l'echec
-  // (revue DASH-EA-PROD-R, defaut 1). Une relecture en cours, elle, la garde
-  // vraie : pas de va-et-vient du routeur pendant « Reessayer ».
+  // Une relecture en echec garde la valeur precedente (`hasValue` reste vrai) :
+  // sans `hasError`, la capacite resterait vraie apres l'echec. Une relecture
+  // en cours, elle, la garde vraie : pas de va-et-vient du routeur pendant «
+  // Reessayer ».
   final AsyncValue<AccueilAdulteVM> lecture = ref.watch(accueilAdulteProvider);
   return lecture.hasValue && !lecture.hasError;
 });
 
-/// L'accueil de l'eleve adulte : salutation et cloche, prochaine seance,
-/// « Avant le prochain cours » (s'il y a quelque chose a faire), « Mon
-/// parcours » en une ligne, dernieres seances (3) et ressources de la
-/// Classe (3). Grille Bento en hauteur de contenu (DASH_STRATEGIE.md §3.7).
+/// L'accueil de l'eleve adulte : salutation et cloche, prochaine seance, «
+/// Avant le prochain cours » (s'il y a quelque chose a faire), « Mon parcours »
+/// en une ligne, dernieres seances (3) et ressources de la Classe (3). Grille
+/// Bento en hauteur de contenu.
 class AccueilAdultePage extends ConsumerWidget {
   /// Cree l'accueil.
   const AccueilAdultePage({
@@ -210,13 +206,12 @@ class AccueilAdultePage extends ConsumerWidget {
   /// La cle de la ligne des conversations non lues.
   static const Key messagesKey = Key('adulte.accueil.messages');
 
-  /// Revient a l'Accueil famille (ONBOARDING-TUTEUR, 09/11/2026) : le tuteur qui
-  /// suit aussi des cours a un foyer a retrouver. Nul : pas de carte (D9).
+  /// Revient a l'Accueil famille : le tuteur qui suit aussi des cours a un
+  /// foyer a retrouver. Nul : pas de carte (D9).
   final VoidCallback? onRetourAccueilFamille;
 
-  /// Ouvre ses finances (`/eleve/finances`, lot F1). Nul : pas de carte (D9).
-  /// La carte reste sous tous les etats de l'accueil : ses finances ne
-  /// dependent pas de cette lecture.
+  /// Ouvre ses finances. Nul : pas de carte (D9). La carte reste sous tous les
+  /// etats de l'accueil : ses finances ne dependent pas de cette lecture.
   final VoidCallback? onMesFinances;
 
   /// La cle de la carte « Paiements ».
@@ -250,7 +245,7 @@ class AccueilAdultePage extends ConsumerWidget {
   /// lignes sans couper un mot (comme la pile « A faire » de l'accueil famille).
   static const double largeurMinColonneDroite = 300;
 
-  /// La cle du bloc « rien a afficher » hors ligne (EA-HL-DOUBLE-1).
+  /// La cle du bloc « rien a afficher » hors ligne.
   static const Key sansDonneesKey = Key('adulte.accueil.sansDonnees');
 
   /// Le lien « Voir ma classe » (N2, E1).
@@ -258,16 +253,14 @@ class AccueilAdultePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H1 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    // Hors ligne se dit une fois (EA-HL-DOUBLE-1) : le bandeau de `PageShell`
-    // le dit ; une lecture deja faite reste affichee, et sans elle le bloc dit
-    // ce qui manque. Une capacite absente reste dite indisponible.
-    // La veille relit cet accueil a chaque changement de classe ou de seance :
-    // une relecture ratee ne remplace jamais « Rejoindre » par un echec. Seule
-    // une capacite retiree par le serveur ferme la page.
+    // Hors ligne se dit une fois : le bandeau de `PageShell` le dit ; une
+    // lecture deja faite reste affichee, et sans elle le bloc dit ce qui
+    // manque. Une capacite absente reste dite indisponible. La veille relit cet
+    // accueil a chaque changement de classe ou de seance : une relecture ratee
+    // ne remplace jamais « Rejoindre » par un echec. Seule une capacite retiree
+    // par le serveur ferme la page.
     final AsyncValue<AccueilAdulteVM> lue = ref.watch(accueilAdulteProvider);
     final AsyncValue<AccueilAdulteVM> lecture = lectureHorsLigne(
       lue,
@@ -275,10 +268,9 @@ class AccueilAdultePage extends ConsumerWidget {
     );
     final AccueilAdulteVM? vue = lecture.value;
     void relire() => ref.invalidate(accueilAdulteProvider);
-    // Son acces, borne a sa session (FI-9a, FI-BR-08, revue FI-VAGUE-R
-    // R4-01) : seances fermees, Rejoindre est retire et la copie le dit ;
-    // en lecture, Rejoindre reste inerte. Production (port neutre), echec :
-    // rien ne change, et jamais selon un solde.
+    // Son acces, borne a sa session : seances fermees, Rejoindre est retire et
+    // la copie le dit ; en lecture, Rejoindre reste inerte. Production (port
+    // neutre), echec : rien ne change, et jamais selon un solde.
     final ({bool ferme, bool enLecture}) acces = rejoindreSelonAcces(
       ref.watch(accesAppelantProvider),
     );
@@ -286,11 +278,10 @@ class AccueilAdultePage extends ConsumerWidget {
       lecture,
       horsLigne: horsLigne,
     );
-    // Pendant le chargement, l'en-tete garde sa place : une ligne de
-    // squelette pour la salutation, et la cloche deja posee.
-    // Une lecture en echec que Riverpod relance reste `isLoading` : sans
-    // `hasError`, pas de ligne de squelette au-dessus d'un etat d'echec ou
-    // d'indisponibilite (DASH-EA-PROD).
+    // Pendant le chargement, l'en-tete garde sa place : une ligne de squelette
+    // pour la salutation, et la cloche deja posee. Une lecture en echec que
+    // Riverpod relance reste `isLoading` : sans `hasError`, pas de ligne de
+    // squelette au-dessus d'un etat d'echec ou d'indisponibilite.
     final Widget? entete =
         vue != null || (lecture.isLoading && !lecture.hasError)
         ? _Salutation(
@@ -301,9 +292,8 @@ class AccueilAdultePage extends ConsumerWidget {
         : null;
     return PageShell(
       entete: entete,
-      // Sans lecture de l'accueil (indisponible, echec), la cloche reste :
-      // le centre de notifications ne depend pas de cette lecture (EA-7,
-      // l'invitation recue s'y trouve).
+      // Sans lecture de l'accueil (indisponible, echec), la cloche reste : le
+      // centre de notifications ne depend pas de cette lecture.
       actionsEntete: entete == null && onNotifications != null
           ? <Widget>[ClocheNotifications(onPress: onNotifications)]
           : const <Widget>[],
@@ -339,8 +329,8 @@ class AccueilAdultePage extends ConsumerWidget {
   }
 }
 
-/// SUIVI-ATTENTE (S6) : le suivi de l'attente de la classe en tete de
-/// l'accueil, tant qu'il n'est pas termine ; silencieux sans demande.
+/// Le suivi de l'attente de la classe en tete de l'accueil, tant qu'il n'est
+/// pas termine ; silencieux sans demande.
 class _AvecSuiviAttente extends StatelessWidget {
   const _AvecSuiviAttente({
     required this.messagesNonLus,
@@ -371,8 +361,7 @@ class _AvecSuiviAttente extends StatelessWidget {
         Ecart.vMd,
       ],
       const CarteSuiviAttente(chemins: CheminsAttente.adulte),
-      // H14-C (directeur, 18/12/2026 : « sans oublier les élèves/famille ») :
-      // une ligne discrète sous la salutation, rendue seulement sur un
+      // Une ligne discrète sous la salutation, rendue seulement sur un
       // téléphone où l'application n'est pas installée.
       const LienInstallerApplication(ecartApres: Ecart.vSm),
       child,
@@ -491,15 +480,14 @@ class _Corps extends StatelessWidget {
     final String? groupeId = vue.groupeId;
 
     // Sans Classe : la carte « Choisir un horaire » quand c'est a lui de
-    // choisir, sinon un etat subi (R49, 04/12/2026).
+    // choisir, sinon un etat subi.
     if (groupeId == null) {
       return const SansClasseAdulte();
     }
 
-    // ADULTE-FICHE (14/12/2026, verification) : un adulte deja place
-    // (import, placement par la direction) peut n'avoir pas termine sa fiche ;
-    // la relance de la direction lui promet le bouton : il est la, au-dessus
-    // de sa Classe.
+    // Un adulte deja place (import, placement par la direction) peut n'avoir
+    // pas termine sa fiche ; la relance de la direction lui promet le bouton :
+    // il est la, au-dessus de sa Classe.
     final Widget classe = LecteurGroupe(
       groupeId: groupeId,
       seanceParServeur: onRejoindre != null,
@@ -544,9 +532,8 @@ ParcoursApprenant? _monParcours(WidgetRef ref) {
   }
 }
 
-/// ADULTE-FICHE (14/12/2026) : la carte « Personnaliser le parcours » au-dessus
-/// de la Classe de l'adulte deja place dont la fiche n'est pas terminee ; rien
-/// sinon.
+/// La carte « Personnaliser le parcours » au-dessus de la Classe de l'adulte
+/// deja place dont la fiche n'est pas terminee ; rien sinon.
 class PersonnaliserSiAttendu extends ConsumerWidget {
   /// Cree le bloc.
   const PersonnaliserSiAttendu({super.key});
@@ -565,17 +552,16 @@ class PersonnaliserSiAttendu extends ConsumerWidget {
   }
 }
 
-/// L'accueil de l'adulte sans Classe (R49, RETOURS-TERRAIN-INSCRIPTIONS,
-/// 04/12/2026). Admis, il doit choisir un horaire dans la vitrine pour que la
-/// direction le place : avant ce correctif, cet ecran disait seulement
-/// « Aucune classe pour le moment » et aucun chemin ne menait a la vitrine
-/// depuis l'espace de l'adulte (deux adultes admis les 1er et 2/12, offres
-/// publiees dans leur langue, jamais arrives au choix). Quand son propre
-/// parcours (`parcoursFoyerProvider`) en est au choix de l'horaire (la meme
-/// regle que l'Accueil du tuteur, ACCUEIL-HORAIRE), la carte de l'Accueil du tuteur
-/// (`CarteChoisirClasse`) le mene a `Routes.parcoursPour(soi)` ; elle
-/// s'efface d'elle-meme des qu'une demande vit (le suivi prend le relais).
-/// Lecture en cours, en echec ou sans parcours : l'etat subi d'avant.
+/// L'accueil de l'adulte sans Classe. Admis, il doit choisir un horaire dans la
+/// vitrine pour que la direction le place : avant ce correctif, cet ecran
+/// disait seulement « Aucune classe pour le moment » et aucun chemin ne menait
+/// a la vitrine depuis l'espace de l'adulte (deux adultes admis les 1er et
+/// 2/12, offres publiees dans leur langue, jamais arrives au choix). Quand son
+/// propre parcours (`parcoursFoyerProvider`) en est au choix de l'horaire, la
+/// carte de l'Accueil du tuteur (`CarteChoisirClasse`) le mene a
+/// `Routes.parcoursPour(soi)` ; elle s'efface d'elle-meme des qu'une demande
+/// vit (le suivi prend le relais). Lecture en cours, en echec ou sans parcours
+/// : l'etat subi d'avant.
 class SansClasseAdulte extends ConsumerWidget {
   /// Cree le bloc.
   const SansClasseAdulte({super.key});
@@ -590,9 +576,9 @@ class SansClasseAdulte extends ConsumerWidget {
     if (moi != null && etape == EtapeParcours.horaireAChoisir) {
       return CarteChoisirClasse(apprenant: moi, soi: true);
     }
-    // ADULTE-FICHE (14/12/2026) : sa fiche d'inscription n'est pas terminee
-    // (`onboarding_fait_le` vide, le manque que la direction relance) : le
-    // bouton de l'Accueil du tuteur (`BlocParcours`), ici pour lui-meme.
+    // Sa fiche d'inscription n'est pas terminee (`onboarding_fait_le` vide, le
+    // manque que la direction relance) : le bouton de l'Accueil du tuteur
+    // (`BlocParcours`), ici pour lui-meme.
     if (etape == EtapeParcours.aPersonnaliser) {
       return const CartePersonnaliserAdulte();
     }
@@ -606,13 +592,13 @@ class SansClasseAdulte extends ConsumerWidget {
   }
 }
 
-/// ADULTE-FICHE (14/12/2026) : la carte « Parcours a personnaliser » de
-/// l'eleve adulte sans Classe dont la fiche d'inscription n'est pas terminee.
-/// Les mots de l'Accueil du tuteur (`BlocParcours` : titre de l'etape, sa
-/// phrase a la deuxieme personne, « Personnaliser le parcours ») ; le bouton
-/// empile son propre parcours (`Routes.eleveAdulteParcours`), la meme page
-/// que celle du tuteur. Ouvrir n'ecrit rien : la fiche ne s'enregistre qu'a la
-/// fin des questions (`enregistrer_profil_apprentissage`).
+/// La carte « Parcours a personnaliser » de l'eleve adulte sans Classe dont la
+/// fiche d'inscription n'est pas terminee. Les mots de l'Accueil du tuteur
+/// (`BlocParcours` : titre de l'etape, sa phrase a la deuxieme personne, «
+/// Personnaliser le parcours ») ; le bouton empile son propre parcours
+/// (`Routes.eleveAdulteParcours`), la meme page que celle du tuteur. Ouvrir
+/// n'ecrit rien : la fiche ne s'enregistre qu'a la fin des questions
+/// (`enregistrer_profil_apprentissage`).
 class CartePersonnaliserAdulte extends StatelessWidget {
   /// Cree la carte.
   const CartePersonnaliserAdulte({super.key});
@@ -715,8 +701,8 @@ class _Sections extends StatelessWidget {
       ),
       Ecart.vMd,
       ...lecture.identiteEtCarte(onRejoindre: onRejoindre),
-      // H18 (18/12/2026) : une seance que personne n'a donnee, et sa nouvelle
-      // date, sous la carte de la seance ; rien sinon.
+      // Une seance que personne n'a donnee, et sa nouvelle date, sous la carte
+      // de la seance ; rien sinon.
       const BlocSeancesReporteesFamille(),
       // N2 (E1) : Ma classe, en lien sous la carte de la Classe.
       if (onVoirMaClasse != null) ...<Widget>[
@@ -785,14 +771,13 @@ class _Sections extends StatelessWidget {
       onVoirTout: voir == null ? null : () => voir(groupeId),
     );
 
-    // L9 (maquettes famille/eleve.html, « Adulte apprenant : Aujourd'hui »,
-    // 11/12/2026) : deux colonnes, la Classe a gauche (trois cinquiemes : sa
-    // seance, « Mon parcours », les dernieres seances), ce qui se prepare a
-    // droite (deux cinquiemes : « Avant le prochain cours », les ressources).
-    // La colonne de droite exige [largeurMinColonneDroite] x echelle du texte ;
-    // dessous, une seule colonne, dans l'ordre d'avant (seance, avant,
-    // parcours, dernieres seances, ressources). Aucune section n'est retiree :
-    // sans « Avant », la colonne de droite ne porte que les ressources.
+    // Deux colonnes, la Classe a gauche (trois cinquiemes : sa seance, « Mon
+    // parcours », les dernieres seances), ce qui se prepare a droite (deux
+    // cinquiemes : « Avant le prochain cours », les ressources). La colonne de
+    // droite exige [largeurMinColonneDroite] x echelle du texte ; dessous, une
+    // seule colonne, dans l'ordre d'avant (seance, avant, parcours, dernieres
+    // seances, ressources). Aucune section n'est retiree : sans « Avant », la
+    // colonne de droite ne porte que les ressources.
     final double echelle = MediaQuery.textScalerOf(context).scale(1);
     Widget section(List<Widget> enfants) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -866,15 +851,15 @@ class _Sections extends StatelessWidget {
   }
 }
 
-/// Un titre de section et son « Voir tout », places comme ceux des
-/// ressources (`BlocBibliotheque`) : sur la ligne du titre, au bord de fin,
-/// sur mobile comme sur bureau ; a grande taille de texte
+/// Un titre de section et son « Voir tout », places comme ceux des ressources
+/// (`BlocBibliotheque`) : sur la ligne du titre, au bord de fin, sur mobile
+/// comme sur bureau ; a grande taille de texte
 /// ([AppGabarit.seuilTexteColonne]), sous le titre, au bord de debut.
 /// `SectionHeader` seul passerait le lien sous le titre des 600 px de large :
-/// deux « Voir tout » voisins ne seraient pas au meme endroit (contre-revue
-/// DASH-EA-PROD-R). Sans [onVoirTout], pas de lien (D9). Le titre ne coupe
-/// aucun mot : `SectionHeader` le rend en `TexteSansCoupure` des que le texte
-/// est agrandi, sans le reduire en bloc.
+/// deux « Voir tout » voisins ne seraient pas au meme endroit. Sans
+/// [onVoirTout], pas de lien (D9). Le titre ne coupe aucun mot :
+/// `SectionHeader` le rend en `TexteSansCoupure` des que le texte est agrandi,
+/// sans le reduire en bloc.
 class EnteteVoirTout extends StatelessWidget {
   /// Cree l'en-tete.
   const EnteteVoirTout({
@@ -945,8 +930,8 @@ class ListeSeancesPassees extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final MaterialLocalizations l10n = MaterialLocalizations.of(context);
-    // FUSEAUX (04/11/2026) : l'heure du profil, comme la date rendue par le
-    // serveur sur la meme ligne ; plus l'heure de l'appareil a cote.
+    // FUSEAUX : l'heure du profil, comme la date rendue par le serveur sur la
+    // meme ligne ; plus l'heure de l'appareil a cote.
     String heure(DateTime quand) => l10n.formatTimeOfDay(
       TimeOfDay.fromDateTime(chezMoi(quand)),
       alwaysUse24HourFormat: true,
@@ -973,20 +958,19 @@ class ListeSeancesPassees extends StatelessWidget {
   }
 }
 
-/// Le chargement de l'Accueil adulte, a la forme de sa grille Bento (D11,
-/// DESIGN-GOV §4 bis.6 regle 3 ; revue BENTO-3-R m6) : la prochaine seance
-/// et « Avant le prochain cours » en grandes tuiles, cote a cote seulement
-/// quand chaque moitie offre [largeurMinCarteClasse] x echelle du texte,
-/// « Mon parcours » en large, puis dernieres seances et ressources. Aucune
-/// fausse donnee : des blocs seuls.
+/// Le chargement de l'Accueil adulte, a la forme de sa grille Bento : la
+/// prochaine seance et « Avant le prochain cours » en grandes tuiles, cote a
+/// cote seulement quand chaque moitie offre [largeurMinCarteClasse] x echelle
+/// du texte, « Mon parcours » en large, puis dernieres seances et ressources.
+/// Aucune fausse donnee : des blocs seuls.
 class SqueletteAccueilAdulte extends StatelessWidget {
   /// Cree le squelette.
   const SqueletteAccueilAdulte({super.key});
 
-  /// Hauteur d'une grande tuile qui charge, composee des jetons de ce
-  /// qu'elle attend (revue DASH-EA-PROD-R, defaut 2) : un titre de section,
-  /// son ecart, trois lignes de reglage (les trois dernieres seances ou
-  /// ressources, [AccueilAdultePage.limite]) et la marge de la carte.
+  /// Hauteur d'une grande tuile qui charge, composee des jetons de ce qu'elle
+  /// attend : un titre de section, son ecart, trois lignes de reglage (les
+  /// trois dernieres seances ou ressources, [AccueilAdultePage.limite]) et la
+  /// marge de la carte.
   static const double hauteurGrande =
       AppSpacing.xxxl +
       AppSpacing.md +

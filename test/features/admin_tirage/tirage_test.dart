@@ -1,18 +1,17 @@
-// ECHELLE-CTRL-DIRECT-1, cote direction : les regles du tirage et l'historique
-// audite des tirages et des missions non controlees (R18, BR-CT-15,
-// DECISION-CLASSES-SIMULTANEES-2026-10-10).
+// Cote direction : les regles du tirage et l'historique audite des tirages et
+// des missions non controlees.
 //
 // Ce que le test prouve :
 // - les regles (frequence, ponderation, cibles) se lisent, se modifient et
-//   s'enregistrent par une seule cle d'envoi (double appui : un seul
-//   enregistrement ; reponse perdue : meme cle reprise, « non confirme ») ;
+// s'enregistrent par une seule cle d'envoi (double appui : un seul
+// enregistrement ; reponse perdue : meme cle reprise, « non confirme ») ;
 // - l'historique est pagine (25) et filtrable par statut, une mission non
-//   controlee montre son rapport envoye a l'administration (BR-CT-15) ;
+// controlee montre son rapport envoye a l'administration ;
 // - l'ecran lit des capacites, jamais un role : sans `peutLire`, ni regles ni
-//   historique ; sans `peutModifier`, aucun bouton d'enregistrement ni de
-//   cible, une phrase le dit ;
+// historique ; sans `peutModifier`, aucun bouton d'enregistrement ni de cible,
+// une phrase le dit ;
 // - les 5 etats (chargement, contenu, vide, erreur, hors ligne) et le port
-//   absent ;
+// absent ;
 // - 320 px, texte a 200 %, RTL.
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

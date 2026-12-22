@@ -1,5 +1,4 @@
-/// Lot E6 (decision du directeur du 17/10/2026, DECISION-ENTREE) : la page
-/// unique des accords, `/attente/accords`.
+/// La page unique des accords, `/attente/accords`.
 library;
 
 import 'dart:async';
@@ -77,13 +76,12 @@ enum _Case {
   /// Le contrat de l'enseignant servi par le serveur (nom tape).
   contratServeur,
 
-  /// Le code de conduite de l'enseignant (CAND-Q15 conduite).
+  /// Le code de conduite de l'enseignant.
   codeConduite,
 }
 
 /// Un envoi de la page des accords : une acceptation enregistree a part.
 enum _Envoi {
-  /// L'accuse de l'ADR-011 ([SorteContrat.accuseEnregistrementControle]).
   accuse,
 
   /// Le contrat propre au role, par le service du dossier.
@@ -96,27 +94,23 @@ enum _Envoi {
   codeConduite,
 }
 
-/// Lot E6 (decision du directeur du 17/10/2026, DECISION-ENTREE) : **une
-/// seule page des accords**, qui defile.
+/// **une seule page des accords**, qui defile.
 ///
 /// Chaque texte que le role doit accepter y figure une fois, suivi de sa case
 /// ([CaseAccordTexte], toute la carte est la cible) : « Ce que vous devez
 /// savoir » (A3, ou E1 pour l'enseignant), puis pour le tuteur et l'eleve
-/// adulte (`?pour=moi`) les visites des parents, pour l'enseignant son
-/// contrat (clause des visites de controle, politique, article 9), puis son
-/// code de conduite tant que le serveur le dit a accepter (CAND-Q15 : la
-/// garde d'activation l'exige, il se signe donc ici, avant l'activation). Le
-/// texte A3 n'est affiche qu'une fois : les conditions du tuteur le reprennent,
-/// sa case le couvre.
+/// adulte (`?pour=moi`) les visites des parents, pour l'enseignant son contrat
+/// (clause des visites de controle, politique, article 9), puis son code de
+/// conduite tant que le serveur le dit a accepter. Le texte A3 n'est affiche
+/// qu'une fois : les conditions du tuteur le reprennent, sa case le couvre.
 ///
-/// Un seul bouton « Suivant », **toujours actif** (UX-047, pilote du
-/// 02/11/2026, qui remplace la regle du 17/10 pour les accords) : touche
-/// alors qu'une case manque, il n'envoie rien ; la page descend en douceur
-/// jusqu'a la premiere case non cochee (sans animation si l'appareil reduit
-/// les animations), la carte et son texte passent en rouge, « Cochez cette
-/// case pour continuer » s'affiche sous elle, le lecteur d'ecran l'annonce et
-/// le focus va a la case. On ne passe donc jamais sans consentir, et le
-/// defilement n'est jamais bloque.
+/// Un seul bouton « Suivant », **toujours actif** : touche alors qu'une case
+/// manque, il n'envoie rien ; la page descend en douceur jusqu'a la premiere
+/// case non cochee (sans animation si l'appareil reduit les animations), la
+/// carte et son texte passent en rouge, « Cochez cette case pour continuer »
+/// s'affiche sous elle, le lecteur d'ecran l'annonce et le focus va a la case.
+/// On ne passe donc jamais sans consentir, et le defilement n'est jamais
+/// bloque.
 ///
 /// L'envoi : le service n'enregistre qu'une acceptation a la fois
 /// ([ServiceDossier.accepterContrat]) ; les acceptations partent dans l'ordre
@@ -140,10 +134,10 @@ class _AccordsPageState extends ConsumerState<AccordsPage> {
   String? _erreur;
   String? _erreurNom;
 
-  /// FN-102 : ce qui empeche de lire le nom du compte, recalcule au rendu.
+  /// Ce qui empeche de lire le nom du compte, recalcule au rendu.
   String? _erreurNomCompte;
 
-  /// UX-047 : la case signalee apres « Suivant », jusqu'a ce qu'on la coche.
+  /// La case signalee apres « Suivant », jusqu'a ce qu'on la coche.
   _Case? _manquante;
 
   /// Le focus et la position de chaque case, pour y mener.
@@ -182,9 +176,8 @@ class _AccordsPageState extends ConsumerState<AccordsPage> {
   Widget _place(_Case c, Widget enfant) =>
       KeyedSubtree(key: _places[c], child: enfant);
 
-  /// UX-047 : « Suivant » touche avec une case non cochee. Rien ne part ; la
-  /// premiere case qui manque est signalee, la page y descend et le focus y
-  /// va.
+  /// « Suivant » touche avec une case non cochee. Rien ne part ; la premiere
+  /// case qui manque est signalee, la page y descend et le focus y va.
   void _signalerManque(List<_Case> requises) {
     final _Case premiere = requises.firstWhere((_Case c) => !_cochee(c));
     setState(() => _manquante = premiere);
@@ -288,9 +281,8 @@ class _AccordsPageState extends ConsumerState<AccordsPage> {
         : (!lu.contratSigne || resignature) &&
               !_envoyes.contains(_Envoi.contrat);
 
-    // CAND-Q15 conduite : le code de conduite, tant que le serveur le dit a
-    // accepter. Le serveur rend « signe » pour tout compte qui n'est pas
-    // enseignant : aucun role n'est lu ici.
+    // Le serveur rend « signe » pour tout compte qui n'est pas enseignant :
+    // aucun role n'est lu ici.
     final bool codeConduiteAFaire =
         !lu.codeConduiteSigne && !_envoyes.contains(_Envoi.codeConduite);
 
@@ -313,8 +305,8 @@ class _AccordsPageState extends ConsumerState<AccordsPage> {
     ];
     final int restantes = requises.where((_Case c) => !_cochee(c)).length;
     final bool nomRequis = contratAFaire && serveur;
-    // FN-102 : le nom du compte, en lecture seule ; c'est celui que le
-    // serveur ecrit sur la signature, quel que soit le nom envoye.
+    // Le nom du compte, en lecture seule ; c'est celui que le serveur ecrit sur
+    // la signature, quel que soit le nom envoye.
     String? erreurNomCompte;
     if (nomRequis) {
       final AsyncValue<String> nomCompte = ref.watch(nomDuCompteProvider);
@@ -337,8 +329,8 @@ class _AccordsPageState extends ConsumerState<AccordsPage> {
         !accuseAFaire && !contratAFaire && !codeConduiteAFaire;
 
     final ContratEtSignature? aSigner = nomRequis ? contratLu : null;
-    // SALLE-1-TOUT-ICI : la piece se depose des la salle 1 ; seulement pas
-    // pendant l'examen de la candidature envoyee (le serveur la refuse).
+    // La piece se depose des la salle 1 ; seulement pas pendant l'examen de la
+    // candidature envoyee (le serveur la refuse).
     final bool pieceAFournir =
         enseignant &&
         lu.manquants.contains(PieceManquante.pieceIdentite) &&
@@ -481,8 +473,8 @@ class _AccordsPageState extends ConsumerState<AccordsPage> {
             ],
           ),
         ],
-        // 5. Enseignant : le code de conduite, avant l'activation (CAND-Q15).
-        // Le meme texte que dans son profil, puis sa case.
+        // 5. Enseignant : le code de conduite, avant l'activation. Le meme
+        // texte que dans son profil, puis sa case.
         if (codeConduiteAFaire) ...<Widget>[
           Ecart.vXxl,
           _Section(
@@ -532,18 +524,17 @@ class _AccordsPageState extends ConsumerState<AccordsPage> {
             ),
             Ecart.vMd,
           ],
-          // UX-047 : plus de phrase generale (« Il reste un accord a
-          // cocher ») ; la case qui manque se signale sous elle-meme.
-          // Toujours actif (UX-047) : sans tout coche, il signale la case
-          // qui manque ; un contrat illisible, il le redit. Pendant l'envoi,
-          // `enCours` retient les appuis.
+          // Plus de phrase generale (« Il reste un accord a cocher ») ; la case
+          // qui manque se signale sous elle-meme. Toujours actif : sans tout
+          // coche, il signale la case qui manque ; un contrat illisible, il le
+          // redit. Pendant l'envoi, `enCours` retient les appuis.
           ActionPrincipale(
             key: const ValueKey<String>('accords-suivant'),
             libelle: rienAFaire ? t.commun.continuer : t.accords.suivant,
             enCours: _envoi,
             fleche: true,
-            // Toujours actif (UX-047) : il se voit actif, en aplat plein ; la
-            // pilule lilas se lisait comme eteinte (UX-046).
+            // Toujours actif : il se voit actif, en aplat plein ; la pilule
+            // lilas se lisait comme eteinte.
             affirmee: true,
             onPress: rienAFaire
                 ? () => _suite(pieceAFournir: pieceAFournir)
@@ -652,13 +643,13 @@ class _AccordsPageState extends ConsumerState<AccordsPage> {
           cleChamp: const ValueKey<String>('accords-nom'),
           libelle: r.champNom,
           majuscules: TextCapitalization.words,
-          // FN-102 : le nom du compte, jamais tape.
+          // Le nom du compte, jamais tape.
           lectureSeule: true,
           erreur: _erreurNom ?? _erreurNomCompte,
         ),
-        // FN-102 : la phrase reste visible sous le champ rempli (une invite
-        // disparait), et ne coupe aucun mot a 320 en texte x2 (l'aide de
-        // `ZoneSaisie` les coupait : signale au lot du composant).
+        // La phrase reste visible sous le champ rempli (une invite disparait),
+        // et ne coupe aucun mot a 320 en texte x2 (l'aide de `ZoneSaisie` les
+        // coupait : signale au lot du composant).
         Ecart.vXs,
         TexteSansCoupure(
           r.aideNom,
@@ -754,8 +745,6 @@ class _AccordsPageState extends ConsumerState<AccordsPage> {
           ..invalidate(contratEnseignantCourantProvider)
           ..invalidate(maSignatureEnseignantProvider);
       }
-      // CAND-Q15 conduite : le code de conduite, apres le contrat et avant la
-      // relecture du dossier, a la version que la garde d'activation exige.
       if (codeConduite && !_envoyes.contains(_Envoi.codeConduite)) {
         await service.accepterContrat(
           SorteContrat.codeConduiteEnseignant,

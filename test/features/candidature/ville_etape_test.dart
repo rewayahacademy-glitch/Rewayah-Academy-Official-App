@@ -1,6 +1,6 @@
-// HORLOGE-ET-LIEU, partie B (Q5) : la ville du candidat remplace l'etape du
-// fuseau. Le serveur enregistre la ville ; le questionnaire recoit le fuseau
-// de la ville. Sans les fonctions du lieu, l'ancienne etape reste.
+// Partie B (Q5) : la ville du candidat remplace l'etape du fuseau. Le serveur
+// enregistre la ville ; le questionnaire recoit le fuseau de la ville. Sans les
+// fonctions du lieu, l'ancienne etape reste.
 
 import 'dart:async';
 
@@ -40,7 +40,7 @@ class _Port implements PortLieu {
 
   final bool indisponible;
 
-  /// H11-TER : le serveur n'a pas encore repondu tant que l'accord attend.
+  /// Le serveur n'a pas encore repondu tant que l'accord attend.
   final Completer<void>? accord;
   final bool echec;
   final List<int> enregistrees = <int>[];
@@ -73,7 +73,7 @@ class _Port implements PortLieu {
   Future<LieuChoisi?> monLieu() async => null;
 }
 
-/// H20 : les reponses « Oui, c'est ma ville » vues par le serveur.
+/// Les reponses « Oui, c'est ma ville » vues par le serveur.
 class _VillePays extends VillePaysAbsent {
   final List<(int, String?)> confirmations = <(int, String?)>[];
 
@@ -240,9 +240,8 @@ void main() {
     expect(find.byType(FuseauEtape), findsOneWidget);
   });
 
-  // H11-TER (directeur, 18/12/2026, regle 9 : « tout bouton qui attend le
-  // serveur montre son attente ») : l'enregistrement de la ville se voit, ne
-  // part qu'une fois, et un refus laisse l'etape ouverte avec sa phrase.
+  // L'enregistrement de la ville se voit, ne part qu'une fois, et un refus
+  // laisse l'etape ouverte avec sa phrase.
   testWidgets('la ville attend le serveur : l attente se voit, un second '
       'choix ne part pas, puis la reponse l efface', (tester) async {
     final Completer<void> accord = Completer<void>();

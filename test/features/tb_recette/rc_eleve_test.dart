@@ -1,8 +1,5 @@
-// TB-RC, lot L4-semantique : corrections de la revue TB-R (M1, m7, m10,
-// m11, m12, m23, m27, m28) et des defauts de TB_RAPPORT §d (n. 8, 13, 14,
-// 22, 23 ; reste a de TB-10), cote eleve, guidee, observateurs et
-// semantique. Chaque test mesure le RENDU ; M1 est rejoue depuis la vraie
-// coquille (K-07) : /demo/salle, lien de la situation, vrais boutons.
+// Chaque test mesure le RENDU ; M1 est rejoue depuis la vraie coquille (K-07) :
+// /demo/salle, lien de la situation, vrais boutons.
 
 import 'dart:ui' show Tristate;
 
@@ -130,7 +127,6 @@ void main() {
   // sont celles de l'application, pas celles de la police de test.
   setUpAll(chargerPolicesDuDepot);
 
-  // --- M1 : les deux etats de l'eleve du §12 ---------------------------------
 
   group('M1 (§12) : le support recu chez l\'eleve, depuis la coquille', () {
     testWidgets('eleve, « Le support arrive » : la phrase exacte, le dernier '
@@ -290,8 +286,8 @@ void main() {
       );
       final Finder video = find.byKey(const ValueKey<String>('vignette-video'));
       expect(video, findsOneWidget);
-      // RUBAN-TELEPHONE : le noeud est celui de LE cadre de la salle
-      // (`CadreVisage`) : « Video de … », puis l'etat du cadre (sans image).
+      // Le noeud est celui de LE cadre de la salle (`CadreVisage`) : « Video de
+      // … », puis l'etat du cadre (sans image).
       final String videoDe = t.salle.seance.videoDe(
         deNom: deDevant(
           DonneesSeanceDemo.enseignantPour(TitreEnseignant.sayyid),
@@ -601,9 +597,9 @@ void main() {
   // --- n. 14 : le ruban de demonstration --------------------------------------
 
   group('n. 14 : repere « Demonstration »', () {
-    // SUPERPOS-1 : le repere est une bande dans le flux, posee par
-    // `RewayahApp.builder` ; la salle de demonstration ne peint plus de
-    // ruban d'angle, donc rien ne peut recouvrir « Quitter ».
+    // Le repere est une bande dans le flux, posee par `RewayahApp.builder` ; la
+    // salle de demonstration ne peint plus de ruban d'angle, donc rien ne peut
+    // recouvrir « Quitter ».
     testWidgets('controleur 1440 : aucun ruban par-dessus la salle', (
       WidgetTester tester,
     ) async {

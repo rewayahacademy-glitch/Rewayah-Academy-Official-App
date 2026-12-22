@@ -1,7 +1,6 @@
-// W07 (COMPTA-RECON-1 §3.2, spec §35) : « Voir le fil » ouvre le fil « Profil
-// de paiement » d'un beneficiaire SANS relancer : aucun message modele, aucun
-// brouillon touche. Fil refuse ou lecture en echec : la phrase le dit et rien
-// ne s'ouvre.
+// « Voir le fil » ouvre le fil « Profil de paiement » d'un beneficiaire SANS
+// relancer : aucun message modele, aucun brouillon touche. Fil refuse ou
+// lecture en echec : la phrase le dit et rien ne s'ouvre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

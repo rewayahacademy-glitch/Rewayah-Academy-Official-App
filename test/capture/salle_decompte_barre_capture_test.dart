@@ -1,9 +1,5 @@
-// Captures de recette SALLE-DECOMPTE-BARRE (directeur, 16/12/2026) : la vraie
-// salle (`SallePage`, faux moteur, la page 42 presentee a la classe), au
-// telephone 390, en francais et en arabe, chez l'enseignant et chez l'eleve,
-// a « 0:06 » : le decompte dans la barre du haut, a la place du temps.
-// Aussi la salle sans page (scene), ou la mention permanente partage la
-// rangee de la barre.
+// Aussi la salle sans page (scene), ou la mention permanente partage la rangee
+// de la barre.
 //
 // **Captures de test, pas de la vraie application** : faux moteur, horloge
 // figee. Sautees sans CAPTURE_DIR.

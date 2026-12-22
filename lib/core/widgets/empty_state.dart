@@ -13,7 +13,7 @@ import 'action_principale.dart';
 ///
 /// **Le troisieme est celui qu'on oublie** : un tableau de bord
 /// d'administration vide veut dire que tout va bien, et ne doit pas ressembler
-/// a une panne (`docs/archive/2026-09-pre-remise-a-plat/design/02-regles-ux.md` section 6).
+/// a une panne.
 enum RegistreVide {
   /// L'utilisateur peut agir : le constat, l'invitation, et le bouton.
   actionnable,
@@ -35,16 +35,10 @@ enum RegistreVide {
 ///
 /// Obligatoire des qu'une liste peut etre vide. Un etat vide est une
 /// **invitation**, pas une excuse : « Aucun cours aujourd'hui, ton prochain
-/// cours est jeudi », jamais « Aucune donnee »
-/// (`docs/archive/2026-09-pre-remise-a-plat/produit/parcours-utilisateurs.md`, regles communes).
+/// cours est jeudi », jamais « Aucune donnee ».
 ///
 /// D'ou l'API : [message] est obligatoire et [invitation] fortement attendue.
 /// Un appel qui ne donne qu'un constat produit un ecran mort.
-///
-/// **Le lot C lui donne ses trois registres.** Avant lui, les trois cas
-/// s'ecrivaient de la meme facon, avec la meme icone d'accent : une file vide
-/// qui signifie « tout va bien » avait donc le meme visage qu'une attente
-/// subie.
 class EmptyState extends StatelessWidget {
   /// Cree un etat vide.
   const EmptyState({
@@ -58,10 +52,10 @@ class EmptyState extends StatelessWidget {
     this.encre,
   });
 
-  /// La paire de la surface sur laquelle l'etat vide est pose, quand ce
-  /// n'est pas celle de la page : la salle en direct (`surfaceInverse`,
-  /// SALLE-ENCRE-1). L'icone, le constat et l'invitation en prennent l'encre.
-  /// `null` : les encres du theme, faites pour `surfaceCanvas`.
+  /// La paire de la surface sur laquelle l'etat vide est pose, quand ce n'est
+  /// pas celle de la page : la salle en direct. L'icone, le constat et
+  /// l'invitation en prennent l'encre. `null` : les encres du theme, faites
+  /// pour `surfaceCanvas`.
   final AppColorPair? encre;
 
   /// Le constat, en une ligne courte.
@@ -88,12 +82,12 @@ class EmptyState extends StatelessWidget {
     final AppMetriques metriques = AppMetriques.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final AppColorPair fond = palette.surfaceCanvas;
-    // RTL-ISOL-1 : un constat ou une invitation ecrits dans l'autre sens que
-    // l'interface (phrase francaise encore sans traduction arabe) se posent
-    // dans leur propre sens : la ponctuation reste a sa place, jamais
-    // « .l'enseignant ». Le texte lui-meme n'est pas modifie (aucun
-    // caractere d'isolat) : le centrage ne change pas, les lecteurs d'ecran
-    // et les recherches par texte lisent la phrase telle quelle.
+    // Un constat ou une invitation ecrits dans l'autre sens que l'interface
+    // (phrase francaise encore sans traduction arabe) se posent dans leur
+    // propre sens : la ponctuation reste a sa place, jamais « .l'enseignant ».
+    // Le texte lui-meme n'est pas modifie (aucun caractere d'isolat) : le
+    // centrage ne change pas, les lecteurs d'ecran et les recherches par texte
+    // lisent la phrase telle quelle.
     final TextDirection sens = Directionality.of(context);
     Widget dansSonSens(String texte, Widget enfant) => Directionality(
       textDirection: sensDuTexte(texte) ?? sens,
@@ -108,9 +102,7 @@ class EmptyState extends StatelessWidget {
 
     // [serre] : une hauteur bornee trop courte pour un texte agrandi. L'icone
     // est une illustration ; c'est elle qui cede la place au texte, de moitie,
-    // jamais le constat ni l'invitation (SALLE-ERR-320-1).
-    // WEB-BUREAU, B4 : le constat et l'invitation gardent la largeur de
-    // lecture (800), meme dans une colonne de 1200.
+    // jamais le constat ni l'invitation.
     Widget corps({required bool serre}) => ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: AppPage.largeurLecture),
       child: Column(
@@ -132,11 +124,10 @@ class EmptyState extends StatelessWidget {
             child: Icon((icone ?? _iconeParDefaut).repos),
           ),
           if (serre) Ecart.vMd else Ecart.vXl,
-          // Aucun mot coupe, meme a 320 px et texte x2 (« aujourd'hu / i »,
-          // ELV-VIDE-COUPE-1 ; « l'acadé / mie », DASH-MA-PROD) : le
-          // constat et l'invitation passent a la ligne entre les mots ; le
-          // mot le plus long se reduit juste assez pour tenir. A l'echelle
-          // 1, rien ne change.
+          // Aucun mot coupe, meme a 320 px et texte x2 : le constat et
+          // l'invitation passent a la ligne entre les mots ; le mot le plus
+          // long se reduit juste assez pour tenir. A l'echelle 1, rien ne
+          // change.
           dansSonSens(
             message,
             TexteSansCoupure(
@@ -179,11 +170,11 @@ class EmptyState extends StatelessWidget {
     final EdgeInsets marge = EdgeInsets.all(metriques.marge);
 
     // Un etat vide ne deborde jamais, et **son action reste toujours a
-    // l'ecran** (SALLE-ERR-320-1). Dans une hauteur bornee -- le panneau de
-    // la salle, la barre du Mode Accessibilite, texte agrandi, 320 px --,
-    // seul le texte defile, au-dessus d'un bouton qui ne bouge pas. Quand la
-    // place suffit, la colonne prend la taille de son contenu et se centre :
-    // le rendu est exactement celui d'avant, a l'echelle 1 comme a 1440.
+    // l'ecran**. Dans une hauteur bornee -- le panneau de la salle, la barre du
+    // Mode Accessibilite, texte agrandi, 320 px --, seul le texte defile,
+    // au-dessus d'un bouton qui ne bouge pas. Quand la place suffit, la colonne
+    // prend la taille de son contenu et se centre : le rendu est exactement
+    // celui d'avant, a l'echelle 1 comme a 1440.
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints c) {
         if (!c.hasBoundedHeight) {

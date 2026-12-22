@@ -1,8 +1,6 @@
-// Captures du lot REVENUS-VERITE (pilote, 06/11/2026) : la page « Revenus
-// estimes » de l'enseignant, a 390 et 1440, en francais et en arabe, avant
-// et apres le lot. Donnees de la demonstration enseignant (test/support).
+// Donnees de la demonstration enseignant (test/support).
 //
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

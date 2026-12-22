@@ -1,13 +1,12 @@
-// Captures de recette de la fiche eleve (lot B, sous-paquet 3), sur le VRAI
-// routeur : 390x844 et 1440x900, clair et sombre, la fiche, ses cinq
-// sous-pages et leurs etats, et les planches maquette | rendu.
+// Captures de recette de la fiche eleve, sur le VRAI routeur : 390x844 et
+// 1440x900, clair et sombre, la fiche, ses cinq sous-pages et leurs etats, et
+// les planches maquette | rendu.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Planches :
-// CAPTURE_MAQUETTE_PROFIL (ancienne capture « Profil », fiche de l'eleve,
-// contenu seulement), CAPTURE_MAQUETTE_COMPTE_MOBILE et
-// CAPTURE_MAQUETTE_COMPTE_BUREAU (high-fi « Mon compte », reference de rendu
-// des groupes a filets, manifeste section 2). Donnees : fixtures de test
-// uniquement.
+// Saute sans CAPTURE_DIR. Planches : CAPTURE_MAQUETTE_PROFIL (ancienne capture
+// « Profil », fiche de l'eleve, contenu seulement),
+// CAPTURE_MAQUETTE_COMPTE_MOBILE et CAPTURE_MAQUETTE_COMPTE_BUREAU (high-fi «
+// Mon compte », reference de rendu des groupes a filets, manifeste section 2).
+// Donnees : fixtures de test uniquement.
 
 import 'dart:async';
 import 'dart:convert';

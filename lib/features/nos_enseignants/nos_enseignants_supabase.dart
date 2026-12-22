@@ -1,5 +1,5 @@
-// NOS-ENSEIGNANTS : l'adaptateur Supabase de la page. Il lit, il ne calcule
-// rien ; le curseur du serveur (un objet) voyage en texte opaque.
+// L'adaptateur Supabase de la page. Il lit, il ne calcule rien ; le curseur du
+// serveur (un objet) voyage en texte opaque.
 
 import 'dart:convert';
 

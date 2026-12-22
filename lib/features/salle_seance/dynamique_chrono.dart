@@ -112,29 +112,27 @@ class DynamiqueChrono extends StatefulWidget {
   /// depliee. Rendue seulement si le serveur a donne `peut_piloter`.
   final VoidCallback? onPause;
 
-  /// CHRONO-ETAT : le chrono change d'etat (cinq minutes avant la fin, fin
-  /// prevue) ; la salle y branche le signal sonore de qui dirige la seance.
+  /// Le chrono change d'etat (cinq minutes avant la fin, fin prevue) ; la salle
+  /// y branche le signal sonore de qui dirige la seance.
   final ValueChanged<EtatChronoVivant>? onEtatChrono;
 
-  /// Lot CORAN-ELEVE (pilote, 11/11/2026) : le micro local est ouvert ; la
-  /// barre garde son signe (icone et nom lu, jamais la couleur seule).
+  /// Le micro local est ouvert ; la barre garde son signe (icone et nom lu,
+  /// jamais la couleur seule).
   final bool microOuvert;
 
   /// Les marques ; `null` : celles de la salle ([PorteeMediaSalle.marques]).
   final List<MarqueChrono>? marques;
 
-  /// Une alerte passagere posee directement (sans pilote) : elle part seule
-  /// apres sa duree et laisse sa trace.
+  /// Une alerte passagere posee directement : elle part seule apres sa duree et
+  /// laisse sa trace.
   final AlerteChrono? alerte;
 
-  /// DYNAMIQUE-CHRONO-2 : la file des alertes et ses marques ; `null` :
-  /// celle de la salle ([PorteeMediaSalle.pilote]).
+  /// La file des alertes et ses marques ; `null` : celle de la salle.
   final PiloteDynamique? pilote;
 
-  /// DYNAMIQUE-CHRONO-2 (directeur, 12/11/2026) : le mot d'etat du lien et
-  /// la mention permanente ([LigneEtatSalle]), poses apres la barre. Quand la
-  /// barre se deplie par-dessus le contenu, cette ligne descend sous elle :
-  /// la barre depliee ne la cache jamais.
+  /// Le mot d'etat du lien et la mention permanente ([LigneEtatSalle]), poses
+  /// apres la barre. Quand la barre se deplie par-dessus le contenu, cette
+  /// ligne descend sous elle : la barre depliee ne la cache jamais.
   final Widget? ligne;
 
   /// Vrai (ordinateur, tete de la colonne) : la barre se deplie a sa place,
@@ -155,7 +153,7 @@ class DynamiqueChrono extends StatefulWidget {
   /// L'alerte passagere (tests).
   static const Key cleAlerte = ValueKey<String>('dynamique-chrono-alerte');
 
-  /// SALLE-L14-L15 : la barre depliee sur toute la largeur (tests).
+  /// La barre depliee sur toute la largeur (tests).
   static const Key cleSurLaLargeur = ValueKey<String>(
     'dynamique-chrono-sur-la-largeur',
   );
@@ -171,8 +169,8 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
   bool _deplie = false;
   Timer? _replier;
 
-  /// L'alerte posee directement (sans pilote), et celles deja montrees : une
-  /// alerte reconstruite ne se rejoue pas.
+  /// L'alerte posee directement, et celles deja montrees : une alerte
+  /// reconstruite ne se rejoue pas.
   AlerteChrono? _alerte;
   final Set<String> _alertesVues = <String>{};
   final List<MarqueChrono> _traces = <MarqueChrono>[];
@@ -297,14 +295,12 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
   /// pas celle de la barre repliee.
   bool _enFin = false;
 
-  /// SALLE-DECOMPTE-BARRE : les alertes mises en attente pendant que la fin
-  /// presse (avertissement, compte, coupure) ; leur temps ne court pas, elles
-  /// se montrent apres.
+  /// Les alertes mises en attente pendant que la fin presse (avertissement,
+  /// compte, coupure) ; leur temps ne court pas, elles se montrent apres.
   bool _alertesSuspendues = false;
   void _suspendreAlertes(PiloteDynamique? pilote, bool oui) {
     if (oui == _alertesSuspendues) return;
     _alertesSuspendues = oui;
-    // L'alerte posee sans pilote : son minuteur s'arrete, et repart entier.
     final AlerteChrono? locale = _alerte;
     if (oui) {
       _finAlerte?.cancel();
@@ -413,13 +409,13 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     // (la surface relevee, son filet et une ombre douce) : la page ne se lit
     // jamais au travers.
     final bool parDessus = deplie && !enPlace;
-    // SALLE-DECOMPTE-BARRE : au telephone, la barre etiree pour la fin passe
-    // sur le haut de la page ; elle est opaque et cernee, comme depliee
-    // par-dessus (rien de la page ne se lit au travers).
+    // Au telephone, la barre etiree pour la fin passe sur le haut de la page ;
+    // elle est opaque et cernee, comme depliee par-dessus (rien de la page ne
+    // se lit au travers).
     final bool finParDessus = fin && !enPlace;
-    // DYNAMIQUE-CHRONO-2 : la capsule video et la vignette s'effacent tant
-    // que la barre est depliee par-dessus (apres l'image : un notifier ne se
-    // change pas pendant une construction).
+    // La capsule video et la vignette s'effacent tant que la barre est depliee
+    // par-dessus (apres l'image : un notifier ne se change pas pendant une
+    // construction).
     if (pilote != null && pilote.parDessus.value != parDessus) {
       WidgetsBinding.instance.addPostFrameCallback((Duration _) {
         if (!mounted || !identical(_pilote, pilote)) return;
@@ -436,12 +432,11 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
       ...?(widget.marques ?? PorteeMediaSalle.de(context)?.marques),
       ..._traces,
       ...?pilote?.marques,
-      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : au telephone et sur
-      // tablette, l'etat du partage du document (« La classe voit la page
-      // 42 ») est une marque de l'ile, plus une pilule posee sur la page ;
-      // son geste vit dans le tiroir « Plus ». Sur ordinateur ([enPlace]),
-      // la colonne etroite ne porte pas la phrase (SALF-01b, non fait : elle
-      // reduit la page de 29 points) ; la ligne du geste la dit.
+      // Au telephone et sur tablette, l'etat du partage du document (« La
+      // classe voit la page 42 ») est une marque de l'ile, plus une pilule
+      // posee sur la page ; son geste vit dans le tiroir « Plus ». Sur
+      // ordinateur ([enPlace]), la colonne etroite ne porte pas la phrase ; la
+      // ligne du geste la dit.
       if (!widget.enPlace && vue.partageSupport != null)
         MarqueChrono.evenement(
           libelle: vue.partageSupport!.phrase,
@@ -458,7 +453,7 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
             key: DynamiqueChrono.cleMicroOuvert,
             container: true,
             label: t.salle.microOuvert,
-            // SALLE-1B : l'anneau et les barres de voix, pas une icone seule.
+            // L'anneau et les barres de voix, pas une icone seule.
             child: ExcludeSemantics(
               child: TemoinMicro(couleur: fond.onBackground),
             ),
@@ -511,8 +506,7 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
               signes: <Widget>[?micro],
             )
           // Sans chrono (Interface guidee, bornes inconnues) : les marques en
-          // clair, une ile vide ne dirait rien. Avec le pilote, le toucher
-          // garde son role (couper la sonnerie, effacer l'appel recu).
+          // clair, une ile vide ne dirait rien.
           : _touchable(
               toucher: pilote == null ? null : toucher,
               libelle: t.salle.ile.deplierEtat,
@@ -571,10 +565,9 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
         start: AppSpacing.md,
         end: AppSpacing.md,
         top: avecChrono ? 0 : AppSpacing.md,
-        // SALLE-L14-L15 : dans la colonne de l'ordinateur, une alerte de
-        // passage seule (sans depli au toucher) n'ajoute pas la marge du
-        // bas : la colonne n'en a pas la place (+1 debordait de 7 pt a
-        // 1280 x 800).
+        // Dans la colonne de l'ordinateur, une alerte de passage seule (sans
+        // depli au toucher) n'ajoute pas la marge du bas : la colonne n'en a
+        // pas la place (+1 debordait de 7 pt a 1280 x 800).
         bottom: avecChrono && (!deplie || alerteSeuleEnPlace)
             ? 0
             : AppSpacing.md,
@@ -589,8 +582,8 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
         Theme.of(context).textTheme.titleSmall ?? const TextStyle(),
       );
       final int? compte = a.compte;
-      // SALLE-L14-L15 : un depart se compte en negatif (« −1 », signe moins
-      // U+2212, chiffres de gauche a droite meme en arabe).
+      // Un depart se compte en negatif (« −1 », signe moins U+2212, chiffres de
+      // gauche a droite meme en arabe).
       final String? nombre = compte == null
           ? null
           : compte < 0
@@ -620,8 +613,8 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
           container: true,
           liveRegion: true,
           child: _ImpulsionUnique(
-            // SALLE-ELEVE : un signal qui demande un geste (le tour de
-            // reciter) s'annonce par une impulsion, une seule.
+            // Un signal qui demande un geste (le tour de reciter) s'annonce par
+            // une impulsion, une seule.
             active: a.groupe == groupeRecitation && a.actions.isNotEmpty,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -651,9 +644,9 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
                           child: Text(
                             a.titre,
                             style: titre,
-                            // SALLE-L14-L15 : dans la colonne de l'ordinateur,
-                            // une ligne (la place de la tete est comptee ; le
-                            // lecteur d'ecran lit la phrase entiere).
+                            // Dans la colonne de l'ordinateur, une ligne (la
+                            // place de la tete est comptee ; le lecteur d'ecran
+                            // lit la phrase entiere).
                             maxLines: widget.enPlace ? 1 : null,
                             overflow: widget.enPlace
                                 ? TextOverflow.ellipsis
@@ -664,9 +657,9 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
                     ),
                   ),
                 ),
-                // SALLE-L14-L15 : la phrase de detail (« 3 eleves dans la
-                // salle ») au telephone et a la tablette ; dans la colonne de
-                // l'ordinateur, le panneau Eleves le dit deja (pastille).
+                // La phrase de detail (« 3 eleves dans la salle ») au telephone
+                // et a la tablette ; dans la colonne de l'ordinateur, le
+                // panneau Eleves le dit deja (pastille).
                 if (a.detail case final String detail
                     when !widget.enPlace || a.actions.isNotEmpty)
                   Text(detail, style: style),
@@ -706,11 +699,10 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
       children: <Widget>[?blocAlerte(), contenu],
     );
 
-    // SALLE-L14-L15 (critere du lot : « la barre du chrono ne change ni de
-    // place ni de taille ») : dans la colonne de l'ordinateur, une alerte de
-    // passage sans bouton (« +1 », « −1 ») s'ecrit A LA PLACE de la ligne du
-    // temps, le temps de son passage, dans la meme hauteur : la colonne des
-    // commandes ne bouge pas et ne deborde jamais. Le temps revient seul.
+    // Dans la colonne de l'ordinateur, une alerte de passage sans bouton (« +1
+    // », « −1 ») s'ecrit A LA PLACE de la ligne du temps, le temps de son
+    // passage, dans la meme hauteur : la colonne des commandes ne bouge pas et
+    // ne deborde jamais. Le temps revient seul.
     final AlerteChrono? passage = alerte;
     final bool aLaPlace =
         alerteSeuleEnPlace &&
@@ -732,11 +724,9 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
 
     final double largeur = widget.largeurMax;
 
-    // SALLE-DECOMPTE-BARRE (directeur, 16/12/2026 : « Deplie cette barre
-    // horizontalement. Ne change rien d'autre. Ajoute juste ce decompte dans
-    // la barre. ») : le decompte s'ecrit a la place de la ligne du temps,
-    // dans sa hauteur ; le chrono reste dessous, invisible (son etat et son
-    // signal sonore ne repartent pas de zero).
+    // Le decompte s'ecrit a la place de la ligne du temps, dans sa hauteur ; le
+    // chrono reste dessous, invisible (son etat et son signal sonore ne
+    // repartent pas de zero).
     final bool telephone =
         MediaQuery.sizeOf(context).width < AppGabarit.seuilEtendu;
     if (!fin && !deplie && !enPlace) _mesurerApresImage();
@@ -748,9 +738,9 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
       largeurFin = math.max(0, largeur - 2 * AppSpacing.md);
     }
     // La ligne d'etat qui partageait la rangee de la barre au repos : pendant
-    // la fin, la barre prend toute la rangee et la ligne passe sous elle,
-    // posee par-dessus (comme sous la barre depliee) ; la rangee garde sa
-    // hauteur, rien ne descend, la ligne n'est jamais cachee (ADR-011).
+    // la fin, la barre prend toute la rangee et la ligne passe sous elle, posee
+    // par-dessus (comme sous la barre depliee) ; la rangee garde sa hauteur,
+    // rien ne descend, la ligne n'est jamais cachee.
     bool ligneSousFin = false;
     double? hauteurRangee;
     if (fin && !enPlace && telephone && largeur.isFinite) {
@@ -921,7 +911,7 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     return OverlayPortal(
       controller: _portail,
       overlayChildBuilder: (BuildContext _) => ligneSousFin
-          // SALLE-DECOMPTE-BARRE : la ligne d'etat sous la barre etiree.
+          // La ligne d'etat sous la barre etiree.
           ? Align(
               alignment: AlignmentDirectional.topStart,
               child: CompositedTransformFollower(
@@ -1031,10 +1021,10 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
   }
 }
 
-/// Le mot d'etat du lien (« En salle », « En ligne », « Reconnexion... ») et
-/// la mention permanente « Visite de controle possible. » (ADR-011) : dans la
-/// zone reservee de la Dynamique chrono, jamais repliees, jamais sur la page.
-/// La mention n'est jamais rendue au controleur (la vue n'en a pas).
+/// Le mot d'etat du lien (« En salle », « En ligne », « Reconnexion... ») et la
+/// mention permanente « Visite de controle possible. » : dans la zone reservee
+/// de la Dynamique chrono, jamais repliees, jamais sur la page. La mention
+/// n'est jamais rendue au controleur (la vue n'en a pas).
 class LigneEtatSalle extends StatelessWidget {
   const LigneEtatSalle({required this.vue, super.key});
 
@@ -1052,13 +1042,12 @@ class LigneEtatSalle extends StatelessWidget {
     final bool enSalle =
         (PorteeMediaSalle.de(context)?.presenceEnSalle ?? false) &&
         vue.connexion.etablie &&
-        // RESEAU-ELEVES : une situation de reseau passe avant « En salle ».
+        // Une situation de reseau passe avant « En salle ».
         !vue.reseauADire;
     return enSalle ? t.presence.presente : vue.texteConnexion;
   }
 
-  /// La ligne a-t-elle quelque chose a dire ? Sinon elle n'est pas posee
-  /// (SALLE-ELEVE : pendant la pause, ni mention ni pastille vide).
+  /// La ligne a-t-elle quelque chose a dire ? Sinon elle n'est pas posee.
   static bool aDire(VueSeance vue) =>
       !(vue.connexion.etablie && !vue.reseauADire) ||
       (vue.texteMention != null && vue.pause?.statut != StatutPause.enCours);
@@ -1066,10 +1055,8 @@ class LigneEtatSalle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String mot = motDe(context, vue);
-    // SALLE-1B (SPEC §0, directeur, PDF du 01/12 p. 3 : « le point vert, et la
-    // notice "en ligne" » doublonnent les barres du reseau) : quand le lien
-    // tient et que rien n'est a dire, ni point vert ni « En ligne » ; la ligne
-    // ne parle que d'une situation (reconnexion, image coupee).
+    // Quand le lien tient et que rien n'est a dire, ni point vert ni « En ligne
+    // » ; la ligne ne parle que d'une situation (reconnexion, image coupee).
     final bool nominal = vue.connexion.etablie && !vue.reseauADire;
     return Wrap(
       key: cle,
@@ -1081,9 +1068,8 @@ class LigneEtatSalle extends StatelessWidget {
           Semantics(
             container: true,
             liveRegion: true,
-            // SALLE-1D (F02) : le mot d'etat est LA pastille du produit
-            // (`StatusPill`), la meme que partout ailleurs ; plus de point et
-            // de texte poses a la main.
+            // Le mot d'etat est LA pastille du produit (`StatusPill`), la meme
+            // que partout ailleurs ; plus de point et de texte poses a la main.
             child: FonduLiquide(
               cle: mot,
               child: StatusPill(
@@ -1095,7 +1081,7 @@ class LigneEtatSalle extends StatelessWidget {
               ),
             ),
           ),
-        // SALLE-ELEVE : pendant la pause, la mention n'a rien a dire.
+        // Pendant la pause, la mention n'a rien a dire.
         if (vue.texteMention != null &&
             vue.pause?.statut != StatutPause.enCours)
           MentionSeance(vue: vue, lienSousLaLigne: false),
@@ -1152,17 +1138,16 @@ class ZoneChrono extends StatelessWidget {
     final double l = MediaQuery.sizeOf(context).width >= AppGabarit.seuilEtendu
         ? math.min(largeur, plafondOrdinateur)
         : largeur;
-    // SALLE-DECOMPTE-BARRE : la fin de la seance se dit dans cette barre,
-    // plus dans une couche posee par-dessus la salle.
-    // SALLE-UX-SUITE-1216 : quand l'ile part avec les commandes, sa place
-    // (et elle seule) les ramene ([ZoneCommandes]).
+    // La fin de la seance se dit dans cette barre, plus dans une couche posee
+    // par-dessus la salle. Quand l'ile part avec les commandes, sa place (et
+    // elle seule) les ramene ([ZoneCommandes]).
     return ZoneCommandes(
       child: SizedBox(
         key: cle,
         width: l,
-        // DYNAMIQUE-CHRONO-2 : la barre pose elle-meme la ligne d'etat apres
-        // elle, pour la faire descendre sous elle quand elle se deplie
-        // par-dessus (la mention reste lisible).
+        // La barre pose elle-meme la ligne d'etat apres elle, pour la faire
+        // descendre sous elle quand elle se deplie par-dessus (la mention reste
+        // lisible).
         child: DynamiqueChrono(
           vue: vue,
           largeurMax: l,
@@ -1181,11 +1166,10 @@ class ZoneChrono extends StatelessWidget {
   }
 }
 
-/// DYNAMIQUE-CHRONO-2 (relecture du 13/11/2026 : « la barre depliee, la
-/// capsule video et la ligne d'etat se chevauchent ») : ce qui flotte en haut
-/// de la salle (capsule video de l'enseignant, vignette) n'est pas rendu tant
-/// que la Dynamique chrono est depliee par-dessus le contenu ; il revient quand
-/// elle se replie. Son etat est garde (la video ne se recree pas).
+/// Ce qui flotte en haut de la salle (capsule video de l'enseignant, vignette)
+/// n'est pas rendu tant que la Dynamique chrono est depliee par-dessus le
+/// contenu ; il revient quand elle se replie. Son etat est garde (la video ne
+/// se recree pas).
 class CacheSousDynamique extends StatelessWidget {
   /// Cree le cache autour de [child].
   const CacheSousDynamique({required this.child, this.actif = true, super.key});

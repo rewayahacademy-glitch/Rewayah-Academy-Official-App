@@ -45,7 +45,7 @@ import 'package:rewayah_academy/core/finance/politique_commerciale.dart';
 import 'package:rewayah_academy/core/finance/politique_famille.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
 
-/// Les six jeux du foyer de demonstration (guide §8 F2).
+/// Les six jeux du foyer de demonstration.
 enum JeuFoyerFinance {
   /// Mariam, Ibrahim et Aicha : les trois mois sont finances.
   tousFinances,
@@ -53,7 +53,7 @@ enum JeuFoyerFinance {
   /// Ibrahim a regulariser : il manque une partie de sa mensualite.
   unARegulariser,
 
-  /// Aicha en essai (1/2), hors rangs payants (FIN4-15).
+  /// Aicha en essai (1/2), hors rangs payants.
   unEnEssai,
 
   /// Aucun paiement encore : rien n'est finance.
@@ -66,16 +66,15 @@ enum JeuFoyerFinance {
   cinqProfils,
 }
 
-/// Les jeux des revenus de l'enseignant de demonstration (guide §8 F6).
+/// Les jeux des revenus de l'enseignant de demonstration.
 enum JeuRevenusEnseignant {
   /// Classe pleine, classe a 80 %, classe d'adultes au minimum d'ouverture.
   nominal,
 
-  /// Une place de la classe a 80 % tenue par un eleve en essai present a
-  /// chaque seance du mois : il compte, la classe passe a 5 sieges eligibles
-  /// sur tout le mois. Le port rend un nombre de sieges par Classe et par
-  /// mois ; un essai sur une seule seance attend le detail par seance du
-  /// serveur (FI-BR-11).
+  /// Une place de la classe a 80 % tenue par un eleve en essai present a chaque
+  /// seance du mois : il compte, la classe passe a 5 sieges eligibles sur tout
+  /// le mois. Le port rend un nombre de sieges par Classe et par mois ; un
+  /// essai sur une seule seance attend le detail par seance du serveur.
   essaiDansLaSeance,
 
   /// Un eleve finance absent dans la classe pleine : il compte, la classe
@@ -86,8 +85,7 @@ enum JeuRevenusEnseignant {
   remplacement,
 }
 
-/// L'etat d'une place pendant une seance (guide §1.4, definition des sieges
-/// eligibles).
+/// L'etat d'une place pendant une seance.
 enum SiegeSeance {
   /// Eleve dont la periode est financee, present.
   financePresent,
@@ -105,13 +103,12 @@ enum SiegeSeance {
   placeVide,
 }
 
-/// Une classe de l'enseignant de demonstration (revue FI-1c-R M2).
+/// Une classe de l'enseignant de demonstration.
 ///
-/// `eligibles` : les sieges dont la periode est financee (guide §1.4) ;
-/// `manques` : un manque en dollars par siege attribue dont la nouvelle
-/// periode n'est PAS financee (guide §1.7). Un tel siege n'est pas eligible
-/// et ne fait pas de revenu ; son manque fait les impayes (revue
-/// FI-1c-CORR-R m5).
+/// `eligibles` : les sieges dont la periode est financee ; `manques` : un
+/// manque en dollars par siege attribue dont la nouvelle periode n'est PAS
+/// financee. Un tel siege n'est pas eligible et ne fait pas de revenu ; son
+/// manque fait les impayes.
 typedef _ClasseDemo = ({
   String id,
   String nom,
@@ -142,7 +139,7 @@ class _ProfilDemo {
 
 /// Les donnees de demonstration de la Finance.
 abstract final class DonneesFinanceDemo {
-  /// La devise de lancement (guide §1.1).
+  /// La devise de lancement.
   static const String devise = 'USD';
 
   /// [unites] dollars, en unites mineures.
@@ -174,13 +171,12 @@ abstract final class DonneesFinanceDemo {
   /// politique s'applique (la production date la v2.0.0 du 1er novembre).
   static final PolitiqueCommerciale politiqueLancement = PolitiqueCommerciale(
     // Un numero de version comme la maquette 10 (« v2.0.0 »), jamais un
-    // identifiant technique (revue FI-VAGUE-R R6-10).
+    // identifiant technique.
     version: 'v2.0.0',
     statut: StatutPolitique.publiee,
     dateEffet: debutMois,
     tarifEnfant: usd(55),
     tarifAdulte: usd(65),
-    // Pas d'essai gratuit depuis le 18/10/2026.
     essaisMax: 0,
     essaiActif: false,
     // Foyer, en pour mille du tarif de chaque membre payant : 8 % des le
@@ -206,10 +202,6 @@ abstract final class DonneesFinanceDemo {
     // allocation Internet : le guide n'en fixe pas, la demonstration n'en
     // invente pas.
     joursRelance: const <int>[7, 3, 1],
-    // Paie de l'enseignant par eleve present et par heure : 45 % du prix pour
-    // un enfant (1,90 $) et 47 % pour un adulte (1,57 $), decision du
-    // 03/12/2026 (PAIE-45-47, v2.3.0), plafond egal au taux, seance due des 45
-    // et 70 minutes.
     tauxEleveHeureEnfant: const Montant(190, devise),
     tauxEleveHeureAdulte: const Montant(157, devise),
     plafondEleveHeureEnfant: const Montant(190, devise),
@@ -224,7 +216,6 @@ abstract final class DonneesFinanceDemo {
     bourseDureeMois: 6,
     cumulMaxPourMille: 250,
     jourSuspension: 4,
-    // REMB-14 : le delai de retractation en vigueur au 02/11/2026.
     remboursementDelaiJours: 7,
   );
 
@@ -263,10 +254,9 @@ abstract final class DonneesFinanceDemo {
     ),
   );
 
-  /// Le brouillon de la version suivante (FI-11b) : les memes valeurs que la
-  /// politique de la demonstration, une date d'effet plus tardive. Aucune
-  /// valeur inventee ; la comparaison apparait des qu'un champ est modifie a
-  /// l'ecran.
+  /// Le brouillon de la version suivante : les memes valeurs que la politique
+  /// de la demonstration, une date d'effet plus tardive. Aucune valeur inventee
+  /// ; la comparaison apparait des qu'un champ est modifie a l'ecran.
   static final PolitiqueCommerciale politiqueBrouillon = PolitiqueCommerciale(
     version: 'v2.1.0',
     statut: StatutPolitique.brouillon,
@@ -305,14 +295,13 @@ abstract final class DonneesFinanceDemo {
     bourseDureeMois: politiqueLancement.bourseDureeMois,
     cumulMaxPourMille: politiqueLancement.cumulMaxPourMille,
     jourSuspension: politiqueLancement.jourSuspension,
-    // REMB-14 : le delai decide par le directeur le 02/11/2026.
     remboursementDelaiJours: 14,
   );
 
-  /// Ce qu'il manque a un profil a regulariser pour financer son mois, dans
-  /// les jeux de la demonstration (l'exemple du guide §1.7 : « il manque
-  /// 8 $ »). Un parametre de scenario, pas une valeur commerciale : le solde
-  /// du profil en est derive (mensualite moins ce manque).
+  /// Ce qu'il manque a un profil a regulariser pour financer son mois, dans les
+  /// jeux de la demonstration. Un parametre de scenario, pas une valeur
+  /// commerciale : le solde du profil en est derive (mensualite moins ce
+  /// manque).
   static final Montant manqueDemo = usd(8);
 
   /// Le nombre d'essais du jeu `unEnEssai` : un etat herite de la v1, que la
@@ -357,8 +346,7 @@ abstract final class DonneesFinanceDemo {
     age: 7,
   );
   // Youssef (12 ans) et Khadija (13 ans) sont des enfants : ils suivent
-  // Al-Huda, classe enfants, jamais As-Salam, classe adultes
-  // (revue FI-1c-CORR-R m6).
+  // Al-Huda, classe enfants, jamais As-Salam, classe adultes.
   static const _ProfilDemo _youssef = _ProfilDemo(
     youssefId,
     'Youssef',
@@ -453,9 +441,8 @@ abstract final class DonneesFinanceDemo {
       etat: etat,
       solde: solde,
       periode: finance ? PeriodeFinancee(debut: debutMois, fin: finMois) : null,
-      // Sans periode financee, le debit attendu est celui du mois de
-      // reference, pas du suivant : c'est le mois que le manque doit
-      // financer (« Il manque X pour financer octobre », guide §1.7).
+      // Sans periode financee, le debit attendu est celui du mois de reference,
+      // pas du suivant : c'est le mois que le manque doit financer.
       prochainDebit: essais != null
           ? null
           : ProchainDebit(
@@ -478,14 +465,14 @@ abstract final class DonneesFinanceDemo {
   static List<FinancesProfil> profils(JeuFoyerFinance jeu) => switch (jeu) {
     JeuFoyerFinance.tousFinances => <FinancesProfil>[
       _finance(_mariam, rang: 1, etat: EtatFinancier.finance, solde: usd(12)),
-      // Ibrahim : solde nul, mois finance (FI2, FIN4-08).
+      // Ibrahim : solde nul, mois finance.
       _finance(_ibrahim, rang: 2, etat: EtatFinancier.finance, solde: usd(0)),
       _finance(_aicha, rang: 3, etat: EtatFinancier.finance, solde: usd(45)),
     ],
     JeuFoyerFinance.unARegulariser => <FinancesProfil>[
       _finance(_mariam, rang: 1, etat: EtatFinancier.finance, solde: usd(12)),
       // Mensualite moins le manque : aucun debit partiel, l'ecran dit le
-      // manque (FIN4-09).
+      // manque.
       _finance(
         _ibrahim,
         rang: 2,
@@ -496,8 +483,8 @@ abstract final class DonneesFinanceDemo {
       ),
       _finance(_aicha, rang: 3, etat: EtatFinancier.finance, solde: usd(45)),
     ],
-    // Aicha en essai ne compte pas comme payante (FIN4-15) : Mariam et
-    // Ibrahim restent aux rangs 1 et 2, sans remise.
+    // Aicha en essai ne compte pas comme payante : Mariam et Ibrahim restent
+    // aux rangs 1 et 2, sans remise.
     JeuFoyerFinance.unEnEssai => <FinancesProfil>[
       _finance(_mariam, rang: 1, etat: EtatFinancier.finance, solde: usd(12)),
       _finance(_ibrahim, rang: 2, etat: EtatFinancier.finance, solde: usd(0)),
@@ -540,11 +527,11 @@ abstract final class DonneesFinanceDemo {
     ],
   };
 
-  /// Les finances de l'eleve adulte autonome (FI-9b, FI-BR-17) : son seul
-  /// profil, seul membre payant (rang 1, sans remise) au tarif adulte, le
-  /// mois de reference finance. [classe] `null` : la demonstration n'a pas
-  /// sa Classe (rien d'invente). [aRegulariser] : le mois de reference
-  /// n'est pas finance, il manque [manqueDemo] (l'exemple du guide §1.7).
+  /// Les finances de l'eleve adulte autonome : son seul profil, seul membre
+  /// payant (rang 1, sans remise) au tarif adulte, le mois de reference
+  /// finance. [classe] `null` : la demonstration n'a pas sa Classe (rien
+  /// d'invente). [aRegulariser] : le mois de reference n'est pas finance, il
+  /// manque [manqueDemo].
   static FinancesProfil financesAdulte({
     required String profilId,
     required String prenom,
@@ -562,13 +549,13 @@ abstract final class DonneesFinanceDemo {
     adulte: true,
   );
 
-  /// Les finances du foyer du titulaire adulte de la demonstration EA
-  /// (revue FI-VAGUE-R R1-06, E-11) : le titulaire au rang 1, le second
-  /// adulte rattache au rang 2 quand il l'est, tous deux au tarif adulte,
-  /// puis les enfants aux rangs suivants. Tous ont leur mois de reference
-  /// finance ; le dernier enfant a le solde le plus bas, sans jamais etre
-  /// dit « a recharger » par un seuil (FI2). Aucune Classe ni age : la
-  /// demonstration EA ne les rend pas dans ces donnees (rien d'invente).
+  /// Les finances du foyer du titulaire adulte de la demonstration EA : le
+  /// titulaire au rang 1, le second adulte rattache au rang 2 quand il l'est,
+  /// tous deux au tarif adulte, puis les enfants aux rangs suivants. Tous ont
+  /// leur mois de reference finance ; le dernier enfant a le solde le plus bas,
+  /// sans jamais etre dit « a recharger » par un seuil (FI2). Aucune Classe ni
+  /// age : la demonstration EA ne les rend pas dans ces donnees (rien
+  /// d'invente).
   static List<FinancesProfil> profilsFoyerTitulaire({
     required ({String id, String prenom}) titulaire,
     ({String id, String prenom})? secondAdulte,
@@ -641,16 +628,13 @@ abstract final class DonneesFinanceDemo {
   static FinancesFoyer finances(JeuFoyerFinance jeu) =>
       foyerDe(profils(jeu), paiementsDuMois: paiementsDuMois(jeu));
 
-  /// La fin du dernier acces d'un profil payant sans periode financee : la
-  /// fin de sa derniere periode, ou celle de son essai (FIN4-13). Elle est
-  /// passee, donc l'acces se lit « expire », jamais « sans echeance », qui
-  /// est le cas ordinaire d'un compte valide (revue FI-1c-R M1).
+  /// La fin du dernier acces d'un profil payant sans periode financee : la fin
+  /// de sa derniere periode, ou celle de son essai. Elle est passee, donc
+  /// l'acces se lit « expire », jamais « sans echeance », qui est le cas
+  /// ordinaire d'un compte valide.
   ///
-  /// **Valeur de demonstration, pas une regle** (revue FI-1c-CORR-R m3) : le
-  /// 30/09 a 23 h 59 est seulement la veille du mois de reference choisi par
-  /// la demonstration. Aucune regle ne fixe la fin d'acces a la fin d'un mois
-  /// civil : en production, l'echeance est celle que rend le serveur
-  /// (`profiles.access_until`, FI-BR-08), quelle qu'elle soit.
+  /// Aucune regle ne fixe la fin d'acces a la fin d'un mois civil : en
+  /// production, l'echeance est celle que rend le serveur, quelle qu'elle soit.
   static final DateTime finDernierAcces = DateTime(2026, 9, 30, 23, 59);
 
   /// L'acces des profils du jeu [jeu], tel que l'enfant peut le lire :
@@ -675,9 +659,9 @@ abstract final class DonneesFinanceDemo {
   /// Le jour de demonstration ou un acces suspendu est reactive.
   static final DateTime jourReactivation = DateTime(2026, 10, 3);
 
-  /// L'etat de place de [a] selon [places] (FI-BR-08, guide §8 F5) : une
-  /// place liberee ferme les seances payantes (l'enfant lit la copie
-  /// neutre), une reactivation les rouvre. Le compte n'est jamais ferme.
+  /// L'etat de place de [a] selon [places] : une place liberee ferme les
+  /// seances payantes (l'enfant lit la copie neutre), une reactivation les
+  /// rouvre. Le compte n'est jamais ferme.
   static AccesBeneficiaire _avecPlace(
     AccesBeneficiaire a,
     Map<String, EtatPlace> places,
@@ -746,10 +730,10 @@ abstract final class DonneesFinanceDemo {
   /// La reference du paiement de demonstration qui a recharge le foyer.
   static const String referenceRecharge = 'RWY-DEMO-0925';
 
-  /// Les mouvements de la periode du mois de reference d'un profil finance
-  /// (FI-BR-05) : une ligne par ligne de mensualite RENDUE, signe inverse
-  /// (le tarif debite, la remise ou l'avoir credites). Aucun sans periode :
-  /// aucun debit partiel (FIN4-09), aucun debit en essai.
+  /// Les mouvements de la periode du mois de reference d'un profil finance :
+  /// une ligne par ligne de mensualite RENDUE, signe inverse (le tarif debite,
+  /// la remise ou l'avoir credites). Aucun sans periode : aucun debit partiel,
+  /// aucun debit en essai.
   static List<MouvementProfil> _mouvementsPeriode(FinancesProfil p) {
     if (p.periode == null) return const <MouvementProfil>[];
     return <MouvementProfil>[
@@ -785,8 +769,8 @@ abstract final class DonneesFinanceDemo {
   );
 
   /// Le recu du paiement de demonstration du jeu [jeu] : un seul paiement
-  /// externe, reparti par profil (guide §1.6), `null` quand aucun profil
-  /// n'a ete recharge (aucun paiement, essai seul).
+  /// externe, reparti par profil, `null` quand aucun profil n'a ete recharge
+  /// (aucun paiement, essai seul).
   static RecuPaiement? recu(JeuFoyerFinance jeu) => _recuDe(profils(jeu));
 
   /// Le recu du paiement qui a recharge les profils de [liste] (R1-06).
@@ -815,8 +799,8 @@ abstract final class DonneesFinanceDemo {
   }
 
   /// Les mouvements du profil [profilId] dans le jeu [jeu], le plus recent
-  /// d'abord (FI-BR-05) : leur somme est son solde. Vide pour un profil
-  /// inconnu, en essai ou sans aucun paiement.
+  /// d'abord : leur somme est son solde. Vide pour un profil inconnu, en essai
+  /// ou sans aucun paiement.
   static List<MouvementProfil> mouvements(
     JeuFoyerFinance jeu,
     String profilId,
@@ -834,10 +818,10 @@ abstract final class DonneesFinanceDemo {
     return _mouvementsDe(p, _recuDe(liste));
   }
 
-  /// Les [limite] derniers mouvements du foyer du jeu [jeu] (FI-5b) : ceux
-  /// de [mouvements] pour chaque profil, du plus recent au plus ancien, a
-  /// date egale dans l'ordre des profils puis l'ordre rendu. Le tri est celui
-  /// de la source (ici la demonstration), jamais celui de l'ecran.
+  /// Les [limite] derniers mouvements du foyer du jeu [jeu] : ceux de
+  /// [mouvements] pour chaque profil, du plus recent au plus ancien, a date
+  /// egale dans l'ordre des profils puis l'ordre rendu. Le tri est celui de la
+  /// source (ici la demonstration), jamais celui de l'ecran.
   static List<MouvementFoyer> derniersMouvements(
     JeuFoyerFinance jeu, {
     int limite = 3,
@@ -865,8 +849,8 @@ abstract final class DonneesFinanceDemo {
     return <MouvementFoyer>[for (final int i in ordre.take(limite)) tous[i]];
   }
 
-  /// Les mouvements de l'eleve adulte autonome [p] (FI-9b, FI-BR-17) : son
-  /// recu ne repartit le paiement que sur lui.
+  /// Les mouvements de l'eleve adulte autonome [p] : son recu ne repartit le
+  /// paiement que sur lui.
   static List<MouvementProfil> mouvementsAdulte(FinancesProfil p) =>
       _mouvementsDe(p, _recuDe(<FinancesProfil>[p]));
 
@@ -889,12 +873,11 @@ abstract final class DonneesFinanceDemo {
   }
 
   /// L'identifiant de la commande de demonstration dans l'etat [etat] : la
-  /// demonstration parcourt les huit etats (revue FI-1a E-10).
+  /// demonstration parcourt les huit etats.
   static String commandeDemo(EtatPaiement etat) => 'demo-fi-cmd-${etat.name}';
 
-  /// Les montants du paiement de demonstration (guide §1.6) : Mariam +10,
-  /// Ibrahim +40. Des montants de scenario ; le total et les nouveaux
-  /// soldes en sont derives.
+  /// Les montants du paiement de demonstration : Mariam +10, Ibrahim +40. Des
+  /// montants de scenario ; le total et les nouveaux soldes en sont derives.
   static List<({String profilId, Montant montant})> get _versementsSuivi =>
       <({String profilId, Montant montant})>[
         (profilId: mariamId, montant: usd(10)),
@@ -902,9 +885,8 @@ abstract final class DonneesFinanceDemo {
       ];
 
   /// Le suivi de la commande [commandeId] : les versements de
-  /// [_versementsSuivi] et leur total (guide §1.6). Les nouveaux soldes
-  /// (solde du jeu `tousFinances` plus le versement) ne sont rendus qu'a
-  /// `termine`.
+  /// [_versementsSuivi] et leur total. Les nouveaux soldes (solde du jeu
+  /// `tousFinances` plus le versement) ne sont rendus qu'a `termine`.
   static SuiviPaiement suivi(String commandeId) {
     final EtatPaiement etat = EtatPaiement.values.firstWhere(
       (EtatPaiement e) => commandeDemo(e) == commandeId,
@@ -937,13 +919,12 @@ abstract final class DonneesFinanceDemo {
     );
   }
 
-  /// Le motif d'echec que la source de demonstration redige pour
-  /// l'utilisateur (guide §5.4, « motif utilisateur lorsque disponible »).
+  /// Le motif d'echec que la source de demonstration redige pour l'utilisateur.
   static const String motifEchecDemo =
       "La banque a refusé la carte. Aucun montant n'a été débité.";
 
-  /// L'ordre des etats que parcourt une commande payee en demonstration
-  /// (FI-8) : une lecture de plus, un etat de plus, jusqu'a `termine`.
+  /// L'ordre des etats que parcourt une commande payee en demonstration : une
+  /// lecture de plus, un etat de plus, jusqu'a `termine`.
   static const List<EtatPaiement> progressionDemo = <EtatPaiement>[
     EtatPaiement.attenteConfirmation,
     EtatPaiement.confirme,
@@ -956,9 +937,9 @@ abstract final class DonneesFinanceDemo {
   /// credit, FI-8).
   static String commandePayee(String cle) => 'demo-fi-paye-$cle';
 
-  /// La reference de la commande payee [commandeId], tiree de son
-  /// identifiant : deux commandes n'ont jamais la meme (revue FI-8).
-  /// Huit signes au plus, pour tenir a 320 px.
+  /// La reference de la commande payee [commandeId], tiree de son identifiant :
+  /// deux commandes n'ont jamais la meme. Huit signes au plus, pour tenir a 320
+  /// px.
   static String referenceDe(String commandeId) {
     final String cle = commandeId
         .replaceFirst(commandePayee(''), '')
@@ -967,10 +948,10 @@ abstract final class DonneesFinanceDemo {
     return 'RWY-${cle.length > 8 ? cle.substring(0, 8) : cle}';
   }
 
-  /// Le suivi d'une commande payee en demonstration (FI-8) : les montants
-  /// choisis [choix] du jeu [jeu], dans l'etat [etat]. Le nouveau solde de
-  /// chaque profil (son solde plus SA part, une seule fois) n'est rendu
-  /// qu'a `termine`. Calcul du double de demonstration, jamais a l'ecran.
+  /// Le suivi d'une commande payee en demonstration : les montants choisis
+  /// [choix] du jeu [jeu], dans l'etat [etat]. Le nouveau solde de chaque
+  /// profil (son solde plus SA part, une seule fois) n'est rendu qu'a
+  /// `termine`. Calcul du double de demonstration, jamais a l'ecran.
   static SuiviPaiement suiviPaye(
     JeuFoyerFinance jeu,
     String commandeId,
@@ -1001,21 +982,21 @@ abstract final class DonneesFinanceDemo {
     );
   }
 
-  /// Les montants de recharge proposes a chaque profil (FI-7, guide §5.3),
-  /// en dollars : choisis plutot que saisis (K-57).
+  /// Les montants de recharge proposes a chaque profil, en dollars : choisis
+  /// plutot que saisis (K-57).
   static List<Montant> get paliersRecharge => <Montant>[
     for (final int u in const <int>[10, 20, 30, 40, 50]) usd(u),
   ];
 
-  /// Les beneficiaires de la recharge du jeu [jeu] (FI-7) : les profils du
-  /// foyer, leur solde, les montants proposes et, quand il manque de quoi
-  /// financer le mois, ce manque suggere en premier montant (guide §5.3).
+  /// Les beneficiaires de la recharge du jeu [jeu] : les profils du foyer, leur
+  /// solde, les montants proposes et, quand il manque de quoi financer le mois,
+  /// ce manque suggere en premier montant.
   static List<BeneficiaireRecharge> beneficiairesRecharge(
     JeuFoyerFinance jeu,
   ) => beneficiairesDe(profils(jeu));
 
-  /// Les beneficiaires de la recharge de [liste], dans son ordre ; pour
-  /// l'eleve adulte autonome, son seul profil (FI-9b, FI-BR-17).
+  /// Les beneficiaires de la recharge de [liste], dans son ordre ; pour l'eleve
+  /// adulte autonome, son seul profil.
   static List<BeneficiaireRecharge> beneficiairesDe(
     List<FinancesProfil> liste,
   ) => <BeneficiaireRecharge>[
@@ -1025,9 +1006,9 @@ abstract final class DonneesFinanceDemo {
         prenom: p.prenom,
         solde: p.solde,
         montantSuggere: p.manque,
-        // Croissants, comme le contrat du port le demande : le manque prend
-        // sa place parmi les paliers, jamais d'office la premiere (revue
-        // FI-7), sinon « Augmenter » ferait baisser le montant.
+        // Croissants, comme le contrat du port le demande : le manque prend sa
+        // place parmi les paliers, jamais d'office la premiere, sinon «
+        // Augmenter » ferait baisser le montant.
         montantsProposes: <Montant>[
           if (p.manque case final Montant m when !paliersRecharge.contains(m))
             m,
@@ -1036,10 +1017,10 @@ abstract final class DonneesFinanceDemo {
       ),
   ];
 
-  /// Le recapitulatif que la source de demonstration arrete pour ces montants
-  /// (FI-7, FI-BR-06) : une ligne par profil choisi, dans l'ordre du foyer,
-  /// et le total, additionne ICI, jamais dans l'ecran (FI6). Un profil
-  /// inconnu, un montant nul ou non propose est refuse.
+  /// Le recapitulatif que la source de demonstration arrete pour ces montants :
+  /// une ligne par profil choisi, dans l'ordre du foyer, et le total,
+  /// additionne ICI, jamais dans l'ecran (FI6). Un profil inconnu, un montant
+  /// nul ou non propose est refuse.
   static RecapitulatifRecharge recapitulatifMontants(
     JeuFoyerFinance jeu,
     List<MontantRecharge> choix,
@@ -1089,15 +1070,15 @@ abstract final class DonneesFinanceDemo {
     );
   }
 
-  /// Le taux horaire effectif d'une classe (guide §1.4), en unites
-  /// mineures : base + (plafond - base) x eligibles / capacite, plafonne.
-  /// Calcul du double de demonstration, jamais dans un widget (FI-11c).
+  /// Le taux horaire effectif d'une classe, en unites mineures : base +
+  /// (plafond - base) x eligibles / capacite, plafonne. Calcul du double de
+  /// demonstration, jamais dans un widget.
   ///
-  /// Ce calcul est celui de l'ecran des revenus de l'enseignant, dont le
-  /// texte decrit encore la base garantie et le plafond. La paie par eleve
-  /// present de la v2.0.0 (`tauxEleveHeureEnfant`, `tauxEleveHeureAdulte`)
-  /// est portee par la politique, mais cet ecran ne la montre pas encore :
-  /// il demande un lot d'ecran dedie.
+  /// Ce calcul est celui de l'ecran des revenus de l'enseignant, dont le texte
+  /// decrit encore la base garantie et le plafond. La paie par eleve present de
+  /// la v2.0.0 (`tauxEleveHeureEnfant`, `tauxEleveHeureAdulte`) est portee par
+  /// la politique, mais cet ecran ne la montre pas encore : il demande un lot
+  /// d'ecran dedie.
   static Montant tauxEffectif({
     required int siegesEligibles,
     required int capacite,
@@ -1113,11 +1094,11 @@ abstract final class DonneesFinanceDemo {
     return Montant(taux > plafond ? plafond : taux, devise);
   }
 
-  /// L'apercu d'un foyer de [enfants] membres payants sous [politique]
-  /// (FI-11c) : la mensualite de chaque rang (`lignesPourRang`), puis le
-  /// total. Calcul du double de demonstration, jamais dans un widget. Une
-  /// remise au-dessus du tarif (mensualite negative) est une erreur
-  /// d'argument : le formulaire la refuse avant (revue FI-11c).
+  /// L'apercu d'un foyer de [enfants] membres payants sous [politique] : la
+  /// mensualite de chaque rang (`lignesPourRang`), puis le total. Calcul du
+  /// double de demonstration, jamais dans un widget. Une remise au-dessus du
+  /// tarif (mensualite negative) est une erreur d'argument : le formulaire la
+  /// refuse avant.
   static ApercuFamille apercuFamille(
     PolitiqueCommerciale politique,
     int enfants,
@@ -1153,12 +1134,12 @@ abstract final class DonneesFinanceDemo {
     );
   }
 
-  /// L'apercu de la paie d'une heure de seance sous [politique]
-  /// (REVENUS-VERITE, 06/11/2026) : le taux par eleve present de la Classe
-  /// (enfants et debutants : taux enfant ; adultes : taux adulte), multiplie
-  /// par les presents ; un absent rapporte 0. Calcul du double de
-  /// demonstration, jamais dans un widget. Une version sans taux par eleve,
-  /// ou un nombre de presents hors de la capacite, est une erreur d'argument.
+  /// L'apercu de la paie d'une heure de seance sous [politique] : le taux par
+  /// eleve present de la Classe (enfants et debutants : taux enfant ; adultes :
+  /// taux adulte), multiplie par les presents ; un absent rapporte 0. Calcul du
+  /// double de demonstration, jamais dans un widget. Une version sans taux par
+  /// eleve, ou un nombre de presents hors de la capacite, est une erreur
+  /// d'argument.
   static ApercuEnseignant apercuEnseignant(
     PolitiqueCommerciale politique, {
     required TypeClasseRevenus type,
@@ -1210,9 +1191,9 @@ abstract final class DonneesFinanceDemo {
     );
   }
 
-  /// Les sieges eligibles d'une seance (guide §1.4) : un eleve finance
-  /// compte, present ou absent ; un eleve en essai compte s'il est present ;
-  /// une place vide ne compte pas ; jamais au-dela de la capacite.
+  /// Les sieges eligibles d'une seance : un eleve finance compte, present ou
+  /// absent ; un eleve en essai compte s'il est present ; une place vide ne
+  /// compte pas ; jamais au-dela de la capacite.
   static int siegesEligibles(
     List<SiegeSeance> sieges, {
     required int capacite,
@@ -1228,11 +1209,10 @@ abstract final class DonneesFinanceDemo {
     return n > capacite ? capacite : n;
   }
 
-  /// Les sieges finances d'une Classe de la demonstration (jeu nominal) :
-  /// ils font le revenu et l'encaisse de la vue globale de la direction.
-  /// REVENUS-VERITE (06/11/2026) : ce nombre ne fait plus partie des revenus
-  /// de l'enseignant, paye par eleve present ; seule la demonstration le
-  /// garde, pour sa vue globale.
+  /// Les sieges finances d'une Classe de la demonstration (jeu nominal) : ils
+  /// font le revenu et l'encaisse de la vue globale de la direction. Ce nombre
+  /// ne fait plus partie des revenus de l'enseignant, paye par eleve present ;
+  /// seule la demonstration le garde, pour sa vue globale.
   static int siegesFinancesDe(RevenusClasse c) => _classesDemo()
       .firstWhere((_ClasseDemo d) => d.id == c.classeId)
       .eligibles;
@@ -1240,8 +1220,8 @@ abstract final class DonneesFinanceDemo {
   /// Les classes de l'enseignant de demonstration : une classe pleine, une
   /// classe a 80 % (plus un siege a regulariser), une classe d'adultes au
   /// minimum d'ouverture. Les MEMES sieges font ses revenus et le revenu,
-  /// l'encaisse et les impayes de la vue globale (revues FI-1c-R M2 et
-  /// FI-1c-CORR-R m5) : jamais deux populations qui ne se correspondent pas.
+  /// l'encaisse et les impayes de la vue globale : jamais deux populations qui
+  /// ne se correspondent pas.
   static List<_ClasseDemo> _classesDemo() {
     final PolitiqueCommerciale p = politiqueLancement;
     return <_ClasseDemo>[
@@ -1255,8 +1235,8 @@ abstract final class DonneesFinanceDemo {
         adulte: false,
         type: TypeClasseRevenus.enfants,
       ),
-      // Quatre sieges finances et Ibrahim, dont la periode n'est pas financee
-      // : il manque [manqueDemo] (jeu `unARegulariser`, FIN4-09).
+      // Quatre sieges finances et Ibrahim, dont la periode n'est pas financee :
+      // il manque [manqueDemo].
       (
         id: 'demo-fi-classe-huda',
         nom: 'Al-Huda',
@@ -1280,14 +1260,13 @@ abstract final class DonneesFinanceDemo {
     ];
   }
 
-  /// Les revenus estimes de l'enseignant de demonstration (jeux du guide §8
-  /// F6, [JeuRevenusEnseignant]). L'aide Internet est celle de la politique :
-  /// aucune tant qu'elle n'en fixe pas le montant (§1.4), la demonstration
-  /// n'en invente pas. [vide] : aucune heure assuree sur le mois.
+  /// Les revenus estimes de l'enseignant de demonstration. L'aide Internet est
+  /// celle de la politique : aucune tant qu'elle n'en fixe pas le montant, la
+  /// demonstration n'en invente pas. [vide] : aucune heure assuree sur le mois.
   ///
-  /// Seul le jeu nominal porte les sieges de [vueGlobale] (revues FI-1c-R M2,
-  /// FI-1c-CORR-R m5) ; les autres jeux sont des variantes de fixture, que la
-  /// vue globale de la direction ne lit pas.
+  /// Seul le jeu nominal porte les sieges de [vueGlobale] ; les autres jeux
+  /// sont des variantes de fixture, que la vue globale de la direction ne lit
+  /// pas.
   static RevenusEnseignant revenus({
     bool vide = false,
     JeuRevenusEnseignant jeu = JeuRevenusEnseignant.nominal,
@@ -1303,8 +1282,8 @@ abstract final class DonneesFinanceDemo {
             minutes: c.minutes,
             capacite: c.capacite,
             eligibles: switch ((jeu, c.id)) {
-              // Mariam absente a une seance : financee, elle compte, la
-              // Classe reste pleine (guide §1.4).
+              // Mariam absente a une seance : financee, elle compte, la Classe
+              // reste pleine.
               (JeuRevenusEnseignant.financeAbsent, 'demo-fi-classe-nour') =>
                 siegesEligibles(<SiegeSeance>[
                   for (int i = 1; i < c.capacite; i++)
@@ -1374,10 +1353,10 @@ abstract final class DonneesFinanceDemo {
     );
   }
 
-  /// Deux seances de demonstration de la Classe Al-Huda (REVENUS-VERITE) :
-  /// une avec trois presents et une absente, une avec deux presents. Chaque
-  /// present rapporte le taux enfant de la politique pour une heure ; une
-  /// absente, 0. Le serveur fait ce partage en production.
+  /// Deux seances de demonstration de la Classe Al-Huda : une avec trois
+  /// presents et une absente, une avec deux presents. Chaque present rapporte
+  /// le taux enfant de la politique pour une heure ; une absente, 0. Le serveur
+  /// fait ce partage en production.
   static List<RevenusSeance> seancesDemo(PolitiqueCommerciale p) {
     final Montant taux = p.tauxEleveHeureEnfant ?? const Montant(190, devise);
     RevenusEleveSeance eleve(String prenom, {bool present = true}) =>
@@ -1422,11 +1401,11 @@ abstract final class DonneesFinanceDemo {
   }
 
   /// Le revenu academique du mois de reference : un tarif par siege eligible
-  /// des classes de l'enseignant de demonstration, enfant ou adulte, hors
-  /// taxe (FI13). Les remises de rang dependent des foyers, que ces sieges ne
-  /// disent pas : la demonstration n'en invente pas. [adulte] restreint aux
-  /// classes d'adultes (`true`) ou d'enfants (`false`) : la repartition de
-  /// la vue globale (revue FI-VAGUE-R R6-01).
+  /// des classes de l'enseignant de demonstration, enfant ou adulte, hors taxe
+  /// (FI13). Les remises de rang dependent des foyers, que ces sieges ne disent
+  /// pas : la demonstration n'en invente pas. [adulte] restreint aux classes
+  /// d'adultes (`true`) ou d'enfants (`false`) : la repartition de la vue
+  /// globale.
   static Montant revenuDemo({bool? adulte}) {
     final PolitiqueCommerciale p = politiqueLancement;
     return _somme(<Montant>[
@@ -1442,36 +1421,35 @@ abstract final class DonneesFinanceDemo {
 
   /// Les impayes du mois de reference : la somme des manques des sieges a
   /// regulariser des classes de l'enseignant de demonstration, soit la meme
-  /// population que [revenuDemo] et [revenus] (revue FI-1c-CORR-R m5).
+  /// population que [revenuDemo] et [revenus].
   static Montant impayesDemo() => _somme(<Montant>[
     for (final _ClasseDemo c in _classesDemo())
       for (final Montant manque in c.manques) manque,
   ]);
 
-  /// Les noms des classes d'adultes de la demonstration : aucun profil
-  /// mineur n'y est inscrit (revue FI-1c-CORR-R m6).
+  /// Les noms des classes d'adultes de la demonstration : aucun profil mineur
+  /// n'y est inscrit.
   static Set<String> classesAdultesDemo() => <String>{
     for (final _ClasseDemo c in _classesDemo())
       if (c.adulte) c.nom,
   };
 
   /// La vue globale de la direction pour le mois de reference. Revenu,
-  /// encaisse, impayes et paie portent sur les memes sieges (revues
-  /// FI-1c-R M2, FI-1c-CORR-R m5) ; la marge est celle de la paie des
-  /// enseignants seule, jamais une marge nette, qui demande des charges que
-  /// la demonstration ne connait pas (guide §1.5) : elle ne se compare
-  /// jamais aux 30 % nets de la politique (revue FI-1c-CORR-R m1).
+  /// encaisse, impayes et paie portent sur les memes sieges ; la marge est
+  /// celle de la paie des enseignants seule, jamais une marge nette, qui
+  /// demande des charges que la demonstration ne connait pas : elle ne se
+  /// compare jamais aux 30 % nets de la politique.
   ///
   /// L'encaisse est ce que les sieges finances ont debite pour le mois : le
-  /// revenu de ces memes sieges. Le versement partiel d'un siege a
-  /// regulariser n'est pas debite (FIN4-09) : il reste dans le solde du
-  /// profil, la demonstration ne l'invente pas en encaissement.
+  /// revenu de ces memes sieges. Le versement partiel d'un siege a regulariser
+  /// n'est pas debite : il reste dans le solde du profil, la demonstration ne
+  /// l'invente pas en encaissement.
   ///
-  /// Toutes les sections lisent UNE population (contre-revue FI-DIR-1) :
-  /// les sieges de [_classesDemo] et, pour les profils nommes, le foyer
-  /// [jeuVueGlobale], dont chaque profil occupe l'un de ces sieges (Mariam
-  /// et Aicha a An-Nour, Ibrahim a regulariser a Al-Huda). Un profil n'y est
-  /// donc jamais a la fois en essai et dans un paiement.
+  /// Toutes les sections lisent UNE population : les sieges de [_classesDemo]
+  /// et, pour les profils nommes, le foyer [jeuVueGlobale], dont chaque profil
+  /// occupe l'un de ces sieges (Mariam et Aicha a An-Nour, Ibrahim a
+  /// regulariser a Al-Huda). Un profil n'y est donc jamais a la fois en essai
+  /// et dans un paiement.
   static VueGlobaleFinance vueGlobale() {
     final FinancesFoyer finance = finances(jeuVueGlobale);
     final Montant revenu = revenuDemo();
@@ -1522,18 +1500,18 @@ abstract final class DonneesFinanceDemo {
       ],
       etatPaiements: etatPaiementsDemo(),
       topClasses: topClassesDemo(),
-      // Les mouvements du foyer de demonstration ou Ibrahim est a
-      // regulariser, comme l'alerte : le plus recent d'abord (FI-BR-05).
+      // Les mouvements du foyer de demonstration ou Ibrahim est a regulariser,
+      // comme l'alerte : le plus recent d'abord.
       dernieresOperations: derniersMouvements(jeuVueGlobale, limite: 5),
     );
   }
 
-  /// L'etat des paiements du mois de reference (revue FI-VAGUE-R R6-02),
-  /// sur les MEMES sieges que le revenu et les impayes : finances = sieges
-  /// eligibles des classes, a regulariser = sieges qui ont un manque, en
-  /// essai = les essais en cours de la vue, en confirmation = aucun paiement
-  /// en attente dans la demonstration. Les parts sont calculees ICI, sur le
-  /// total de ces profils (pour mille, arrondi inferieur), jamais a l'ecran.
+  /// L'etat des paiements du mois de reference, sur les MEMES sieges que le
+  /// revenu et les impayes : finances = sieges eligibles des classes, a
+  /// regulariser = sieges qui ont un manque, en essai = les essais en cours de
+  /// la vue, en confirmation = aucun paiement en attente dans la demonstration.
+  /// Les parts sont calculees ICI, sur le total de ces profils (pour mille,
+  /// arrondi inferieur), jamais a l'ecran.
   static List<CompteEtatPaiements> etatPaiementsDemo() {
     int finances = 0;
     int aRegulariser = 0;
@@ -1576,12 +1554,12 @@ abstract final class DonneesFinanceDemo {
           .where((FinancesProfil p) => p.etat == EtatFinancier.essai)
           .length;
 
-  /// Les parts en pour mille de [nombres] sur leur total, dont la somme
-  /// fait exactement 1000 (methode du plus fort reste) : la part entiere
-  /// de chacun, puis les milliemes restants aux plus forts restes, a reste
-  /// egal dans l'ordre rendu. `null` quand le total est nul. Calcul de
-  /// DEMONSTRATION : en production, les parts sont rendues par le serveur
-  /// (FI-BR-12), jamais calculees cote Flutter.
+  /// Les parts en pour mille de [nombres] sur leur total, dont la somme fait
+  /// exactement 1000 (methode du plus fort reste) : la part entiere de chacun,
+  /// puis les milliemes restants aux plus forts restes, a reste egal dans
+  /// l'ordre rendu. `null` quand le total est nul. Calcul de DEMONSTRATION : en
+  /// production, les parts sont rendues par le serveur, jamais calculees cote
+  /// Flutter.
   static List<int>? partsPourMille(List<int> nombres) {
     final int total = nombres.fold<int>(0, (int s, int n) => s + n);
     if (total == 0) return null;
@@ -1605,9 +1583,9 @@ abstract final class DonneesFinanceDemo {
     return parts;
   }
 
-  /// Les classes de la demonstration rangees par encaisse du mois, la
-  /// premiere d'abord (revue FI-VAGUE-R R6-02) : le tarif de chaque siege
-  /// finance, comme [revenuDemo], dont la somme est l'encaisse de la vue.
+  /// Les classes de la demonstration rangees par encaisse du mois, la premiere
+  /// d'abord : le tarif de chaque siege finance, comme [revenuDemo], dont la
+  /// somme est l'encaisse de la vue.
   static List<EncaissementClasse> topClassesDemo() {
     final PolitiqueCommerciale p = politiqueLancement;
     final List<EncaissementClasse> lignes = <EncaissementClasse>[
@@ -1635,7 +1613,7 @@ abstract final class DonneesFinanceDemo {
       (mois.year == debutMois.year && mois.month == debutMois.month);
 }
 
-/// Les paiements du foyer en demonstration (FI-BR-03, FI-BR-04).
+/// Les paiements du foyer en demonstration.
 class PaiementsFoyerFinanceDemo implements PortPaiementsFoyer {
   /// Cree le double pour le jeu [jeu].
   const PaiementsFoyerFinanceDemo(this.jeu);
@@ -1676,16 +1654,14 @@ class PaiementsFoyerFinanceDemo implements PortPaiementsFoyer {
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) async =>
       DonneesFinanceDemo.derniersMouvements(jeu, limite: limite);
 
-  // Les soldes rediges d'EA-9 sont remplaces par `finances()` (FI-BR-03).
   @override
   Future<SoldesFoyer> soldes() =>
       Future<SoldesFoyer>.error(const CapaciteIndisponible('FI-BR-03'));
 }
 
-/// Les paiements du foyer du titulaire adulte en demonstration (revue
-/// FI-VAGUE-R R1-06) : ses finances, ses mouvements et l'historique d'un
-/// seul paiement, celui du recu qui a recharge le foyer. Rien n'est envoye
-/// (K-28).
+/// Les paiements du foyer du titulaire adulte en demonstration : ses finances,
+/// ses mouvements et l'historique d'un seul paiement, celui du recu qui a
+/// recharge le foyer. Rien n'est envoye (K-28).
 class PaiementsFoyerProfilsDemo implements PortPaiementsFoyer {
   /// Cree le double pour les profils [profils].
   const PaiementsFoyerProfilsDemo(this.profils);
@@ -1730,18 +1706,16 @@ class PaiementsFoyerProfilsDemo implements PortPaiementsFoyer {
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) async =>
       DonneesFinanceDemo.derniersMouvementsDans(profils, limite: limite);
 
-  // Les soldes rediges d'EA-9 sont remplaces par `finances()` (FI-BR-03).
   @override
   Future<SoldesFoyer> soldes() =>
       Future<SoldesFoyer>.error(const CapaciteIndisponible('FI-BR-03'));
 }
 
-/// La recharge du foyer en demonstration (FI-7) : les profils du jeu et
-/// leurs montants proposes, le recapitulatif arrete par la demonstration,
-/// et le suivi qui parcourt les huit etats (FI-BR-06). Le paiement (FI-8)
-/// rend une commande de demonstration, la meme pour la meme cle ; son suivi
-/// avance d'un etat a chaque lecture, jusqu'a `termine`. Rien n'est envoye
-/// (K-28).
+/// La recharge du foyer en demonstration : les profils du jeu et leurs montants
+/// proposes, le recapitulatif arrete par la demonstration, et le suivi qui
+/// parcourt les huit etats. Le paiement rend une commande de demonstration, la
+/// meme pour la meme cle ; son suivi avance d'un etat a chaque lecture, jusqu'a
+/// `termine`. Rien n'est envoye (K-28).
 ///
 /// Les commandes payees vivent dans des tables statiques : une portee de
 /// demonstration reconstruite (bascule de theme) cree un autre double, sans
@@ -1798,7 +1772,7 @@ class RechargeFoyerFinanceDemo implements PortRechargeFoyer {
   Future<List<BeneficiaireRecharge>> beneficiaires() async =>
       DonneesFinanceDemo.beneficiairesRecharge(jeu);
 
-  // Le contrat par offres (EA-10) n'a pas de source dans la Finance V4.
+  // Le contrat par offres n'a pas de source dans la Finance V4.
   @override
   Future<RecapitulatifRecharge> verifier(List<ChoixRecharge> choix) =>
       Future<RecapitulatifRecharge>.error(
@@ -1823,8 +1797,8 @@ class RechargeFoyerFinanceDemo implements PortRechargeFoyer {
   }
 }
 
-/// Mes finances en demonstration (FI-9b, FI-BR-17) : le seul profil de
-/// l'eleve adulte autonome, jamais un autre membre.
+/// Mes finances en demonstration : le seul profil de l'eleve adulte autonome,
+/// jamais un autre membre.
 class MesFinancesDemo implements PortMesFinances {
   /// Cree le double pour la finance [finance].
   const MesFinancesDemo(this.finance);
@@ -1840,10 +1814,9 @@ class MesFinancesDemo implements PortMesFinances {
       DonneesFinanceDemo.mouvementsAdulte(finance);
 }
 
-/// La recharge de l'eleve adulte autonome en demonstration (FI-9b,
-/// FI-BR-17) : le MEME moteur que celle du foyer, avec son seul profil pour
-/// beneficiaire. Le paiement n'a pas de prestataire : l'etat honnete
-/// (`CapaciteIndisponible`).
+/// La recharge de l'eleve adulte autonome en demonstration : le MEME moteur que
+/// celle du foyer, avec son seul profil pour beneficiaire. Le paiement n'a pas
+/// de prestataire : l'etat honnete (`CapaciteIndisponible`).
 class RechargeAdulteDemo implements PortRechargeFoyer {
   /// Cree le double pour la finance [finance].
   const RechargeAdulteDemo(this.finance);
@@ -1863,7 +1836,7 @@ class RechargeAdulteDemo implements PortRechargeFoyer {
     choix,
   );
 
-  // Le contrat par offres (EA-10) n'a pas de source dans la Finance V4.
+  // Le contrat par offres n'a pas de source dans la Finance V4.
   @override
   Future<RecapitulatifRecharge> verifier(List<ChoixRecharge> choix) =>
       Future<RecapitulatifRecharge>.error(
@@ -1881,7 +1854,7 @@ class RechargeAdulteDemo implements PortRechargeFoyer {
       Future<SuiviPaiement>.error(const CapaciteIndisponible('FI-BR-17'));
 }
 
-/// L'acces du foyer en demonstration (FI-BR-08), pour le titulaire.
+/// L'acces du foyer en demonstration, pour le titulaire.
 class AccesFoyerFinanceDemo implements PortAccesFoyer {
   /// Cree le double pour le jeu [jeu] ; [places] : l'etat de place rendu
   /// par eleve (place liberee, acces reactive).
@@ -1901,9 +1874,9 @@ class AccesFoyerFinanceDemo implements PortAccesFoyer {
       DonneesFinanceDemo.acces(jeu, places: places);
 }
 
-/// L'acces de l'eleve connecte en demonstration (FI-BR-08, revue
-/// FI-VAGUE-R R4-02) : **sa seule ligne**, comme le serveur la rendra pour
-/// sa session ; aucune autre ligne du foyer n'existe dans ce double.
+/// L'acces de l'eleve connecte en demonstration : **sa seule ligne**, comme le
+/// serveur la rendra pour sa session ; aucune autre ligne du foyer n'existe
+/// dans ce double.
 class MonAccesFinanceDemo implements PortMonAcces {
   /// Cree le double pour l'eleve [eleveId] du jeu [jeu].
   const MonAccesFinanceDemo(this.jeu, this.eleveId, {this.place});
@@ -1932,8 +1905,8 @@ class MonAccesFinanceDemo implements PortMonAcces {
   }
 }
 
-/// Les politiques commerciales en demonstration (FI-BR-01, FI-BR-02).
-/// La politique vue d'une famille, en demonstration.
+/// Les politiques commerciales en demonstration. La politique vue d'une
+/// famille, en demonstration.
 class PolitiqueFamilleDemo implements PortPolitiqueFamille {
   /// Cree le double.
   const PolitiqueFamilleDemo();
@@ -1958,13 +1931,13 @@ class PolitiquesCommercialesDemo implements PortPolitiquesCommerciales {
     DonneesFinanceDemo.politiqueLancement,
   ];
 
-  /// La demonstration ne publie rien non plus (FI-BR-02) : le meme etat
-  /// honnete qu'en production.
+  /// La demonstration ne publie rien non plus : le meme etat honnete qu'en
+  /// production.
   @override
   Future<void> publier(PolitiqueCommerciale brouillon) =>
       Future<void>.error(const CapaciteIndisponible('FI-BR-02'));
 
-  /// L'apercu se calcule ICI, a partir des regles du brouillon recu (FI-11c).
+  /// L'apercu se calcule ICI, a partir des regles du brouillon recu.
   @override
   Future<ApercuFamille> apercuFamille(
     PolitiqueCommerciale brouillon,
@@ -1983,7 +1956,7 @@ class PolitiquesCommercialesDemo implements PortPolitiquesCommerciales {
   );
 }
 
-/// Les revenus de l'enseignant en demonstration (FI-BR-11).
+/// Les revenus de l'enseignant en demonstration.
 class RevenusEnseignantDemo implements PortRevenusEnseignant {
   /// Cree le double ; [vide] rend un mois sans heure assuree.
   const RevenusEnseignantDemo({
@@ -1994,15 +1967,14 @@ class RevenusEnseignantDemo implements PortRevenusEnseignant {
   /// Vrai pour un mois sans heure assuree.
   final bool vide;
 
-  /// Le jeu du guide §8 F6.
   final JeuRevenusEnseignant jeu;
 
   @override
   Future<RevenusEnseignant> moisEnCours() async =>
       DonneesFinanceDemo.revenus(vide: vide, jeu: jeu);
 
-  /// Le seul mois de la demonstration est le mois de reference ; un autre
-  /// mois n'est pas invente (FI-BR-11).
+  /// Le seul mois de la demonstration est le mois de reference ; un autre mois
+  /// n'est pas invente.
   @override
   Future<RevenusEnseignant> duMois(DateTime mois) =>
       DonneesFinanceDemo.estMoisDeReference(mois)
@@ -2014,21 +1986,21 @@ class RevenusEnseignantDemo implements PortRevenusEnseignant {
     DonneesFinanceDemo.debutMois,
   ];
 
-  /// Le releve est arrete par l'academie, a partir de la paie reelle, hors
-  /// lot (ADR-007) : la demonstration n'invente pas un mois arrete, elle dit
-  /// le releve indisponible, comme la production (FI-BR-11).
+  /// Le releve est arrete par l'academie, a partir de la paie reelle, hors lot
+  /// : la demonstration n'invente pas un mois arrete, elle dit le releve
+  /// indisponible, comme la production.
   @override
   Future<List<LigneReleve>> releve() =>
       Future<List<LigneReleve>>.error(const CapaciteIndisponible('FI-BR-11'));
 }
 
-/// La vue globale de la direction en demonstration (FI-BR-12).
+/// La vue globale de la direction en demonstration.
 class FinanceDirectionDemo implements PortFinanceDirection {
   /// Cree le double.
   const FinanceDirectionDemo();
 
-  /// Le seul mois de la demonstration est le mois de reference ; un autre
-  /// mois n'est pas invente (FI-BR-12).
+  /// Le seul mois de la demonstration est le mois de reference ; un autre mois
+  /// n'est pas invente.
   @override
   Future<VueGlobaleFinance> vueGlobale({DateTime? mois}) =>
       DonneesFinanceDemo.estMoisDeReference(mois)

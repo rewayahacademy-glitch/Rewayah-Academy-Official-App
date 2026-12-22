@@ -1,6 +1,4 @@
-// CPT-F : l'etat de visibilite des montants (spec §7.3 ; DR-06). R-FIN-01 :
-// masque au depart ; R-FIN-02 : affiche sur demande ; R-FIN-03 : de nouveau
-// masque apres une deconnexion ou une nouvelle session. Jamais conserve.
+// L'etat de visibilite des montants. Jamais conserve.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

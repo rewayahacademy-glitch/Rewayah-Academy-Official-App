@@ -1,8 +1,7 @@
-// GESTION-CLASSES, CL-E2 : la vue « Par horaire » de la page Classes (l'ex
-// Pilotage des horaires). Une carte par horaire et par public : les classes,
-// leur remplissage, les demandes en attente, les enseignants libres ou
-// manquants. Le serveur calcule tout (`lister_classes`, vue `par_horaire`) ;
-// l'ecran lit.
+// CL-E2 : la vue « Par horaire » de la page Classes (l'ex Pilotage des
+// horaires). Une carte par horaire et par public : les classes, leur
+// remplissage, les demandes en attente, les enseignants libres ou manquants. Le
+// serveur calcule tout (`lister_classes`, vue `par_horaire`) ; l'ecran lit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

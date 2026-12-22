@@ -1,6 +1,6 @@
-// Hote commun des tests et captures de la selection du texte (directeur,
-// 07/11/2026) : le vrai `SelectionRacine` dans le `builder` de `MaterialApp`,
-// comme `RewayahApp`, sur le vrai theme.
+// Hote commun des tests et captures de la selection du texte : le vrai
+// `SelectionRacine` dans le `builder` de `MaterialApp`, comme `RewayahApp`, sur
+// le vrai theme.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

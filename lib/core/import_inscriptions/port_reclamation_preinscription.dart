@@ -1,13 +1,12 @@
-/// IMM-ACCUEIL-FRONT : la reclamation d'une pre-inscription importee, apres
-/// la preuve de l'adresse e-mail (`DECISION-IMMATRICULATION-2026-10-12.md`
-/// §5, points 2 a 5).
+/// La reclamation d'une pre-inscription importee, apres la preuve de l'adresse
+/// e-mail.
 ///
 /// Le serveur fait tout : `reclamer_preinscription_apres_preuve()` ne regarde
 /// l'import qu'apres la confirmation Auth de l'adresse, rattache le foyer
-/// pre-inscrit au compte, cree le profil du tuteur (avec son matricule
-/// reserve) et, pour un adulte, sa fiche d'eleve autonome (B2.1). L'appel est
-/// idempotent : le rejouer ne cree rien de plus. Le mot d'accueil n'est rendu
-/// qu'a la premiere reclamation.
+/// pre-inscrit au compte, cree le profil du tuteur (avec son matricule reserve)
+/// et, pour un adulte, sa fiche d'eleve autonome (B2.1). L'appel est idempotent
+/// : le rejouer ne cree rien de plus. Le mot d'accueil n'est rendu qu'a la
+/// premiere reclamation.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

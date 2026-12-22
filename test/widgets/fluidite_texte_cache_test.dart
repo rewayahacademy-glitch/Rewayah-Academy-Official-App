@@ -79,12 +79,11 @@ void main() {
   });
 }
 
-/// Lot 2 (13/12/2026) : une cellule de [DataCollection] qui porte un
-/// identifiant a traits (`RA-26-4817`) ne remesure plus son texte a chaque
-/// image : `_coupeUnIdentifiant` lit le meme cache et passe par le compteur
-/// [MesuresTexte.peintre]. Garde de regression seulement : l'ancien code
-/// creait son `TextPainter` hors du compteur, la contre-epreuve sans le cache
-/// ne peut donc pas echouer ici (dit dans le compte rendu du lot 2).
+/// Une cellule de [DataCollection] qui porte un identifiant a traits ne
+/// remesure plus son texte a chaque image : `_coupeUnIdentifiant` lit le meme
+/// cache et passe par le compteur [MesuresTexte.peintre]. Garde de regression
+/// seulement : l'ancien code creait son `TextPainter` hors du compteur, la
+/// contre-epreuve sans le cache ne peut donc pas echouer ici.
 void mainIdentifiants() {
   List<ColonneDonnees<String>> colonnes() => <ColonneDonnees<String>>[
     ColonneDonnees<String>(

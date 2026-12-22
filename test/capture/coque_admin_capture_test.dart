@@ -1,10 +1,10 @@
-// Captures de recette de la coque admin (AD-S), sur la VRAIE application et
-// le vrai routeur en demonstration admin, comme `main.dart` (`?demo=admin`) :
-// 390x844 (et tiroir ouvert), 768x1024 (rail) et 1440x900 (barre 288), clair
-// et sombre, sur /admin/personnes/dossiers.
+// Captures de recette de la coque admin (AD-S), sur la VRAIE application et le
+// vrai routeur en demonstration admin, comme `main.dart` (`?demo=admin`) :
+// 390x844 (et tiroir ouvert), 768x1024 (rail) et 1440x900 (barre 288), clair et
+// sombre, sur /admin/personnes/dossiers.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Donnees :
-// fixtures synthetiques de la demonstration uniquement.
+// Saute sans CAPTURE_DIR. Donnees : fixtures synthetiques de la demonstration
+// uniquement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

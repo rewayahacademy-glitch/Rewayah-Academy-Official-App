@@ -1,12 +1,11 @@
-// Les quatre etats d'un lien externe dans la Communaute enseignants (spec
-// section 5.4 ; contrat serveur COM-BR-07).
+// Les quatre etats d'un lien externe dans la Communaute enseignants.
 //
-// Le frontend sait REPRESENTER quatre etats ; il n'en DEDUIT aucun. L'etat
-// d'un lien vient toujours du port (`PortGardePromotion`), jamais d'une
-// lecture de l'adresse cote client : aucun moteur artisanal de detection
-// (spec section 20). Il n'existe pas d'etat « Verifie » : tant qu'aucun
-// contrat serveur n'existe, rien ne l'affiche (spec section 5.4), et le
-// meilleur etat d'un lien externe reste « Ressource pedagogique externe ».
+// Le frontend sait REPRESENTER quatre etats ; il n'en DEDUIT aucun. L'etat d'un
+// lien vient toujours du port (`PortGardePromotion`), jamais d'une lecture de
+// l'adresse cote client : aucun moteur artisanal de detection (spec section
+// 20). Il n'existe pas d'etat « Verifie » : tant qu'aucun contrat serveur
+// n'existe, rien ne l'affiche (spec section 5.4), et le meilleur etat d'un lien
+// externe reste « Ressource pedagogique externe ».
 //
 // La pastille porte un mot, jamais la couleur seule (`StatusPill`).
 

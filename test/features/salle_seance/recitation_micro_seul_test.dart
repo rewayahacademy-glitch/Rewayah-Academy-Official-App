@@ -1,9 +1,8 @@
-// RECITATION-MICRO-SEUL (directeur, 11/11/2026, journal D-022) : pendant
-// « Faire reciter », le serveur ferme le MICRO des camarades, pas leur camera.
-// A l'ecran d'un camarade : pas de bouton de micro (un bouton qui ne peut pas
-// aboutir n'est pas rendu), la phrase « Votre micro est fermé pendant que …
-// récite. », et le bouton de la camera, qui marche. Un eleve dont le profil
-// interdit la camera n'a ni l'un ni l'autre.
+// Pendant « Faire reciter », le serveur ferme le MICRO des camarades, pas leur
+// camera. A l'ecran d'un camarade : pas de bouton de micro (un bouton qui ne
+// peut pas aboutir n'est pas rendu), la phrase « Votre micro est fermé pendant
+// que … récite. », et le bouton de la camera, qui marche. Un eleve dont le
+// profil interdit la camera n'a ni l'un ni l'autre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

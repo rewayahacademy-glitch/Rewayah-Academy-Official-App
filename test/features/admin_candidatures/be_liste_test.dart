@@ -1,14 +1,15 @@
-// BE-LISTE (16/11/2026) : les retours et l'entree de la liste des candidatures.
+// BE-LISTE : les retours et l'entree de la liste des candidatures.
 //
 // Ce que le test prouve, une ligne du cahier apres l'autre :
 // 1. un dossier ouvert depuis la liste (ou une page voisine) s'empile : le
-//    retour ramene d'ou l'on vient ;
-// 2. filtre, tri, page et recherche vivent dans l'adresse : un rechargement,
-//    un retour ou un lien partage retrouvent la meme liste ;
+// retour ramene d'ou l'on vient ;
+// 2. filtre, tri, page et recherche vivent dans l'adresse : un rechargement, un
+// retour ou un lien partage retrouvent la meme liste ;
 // 3. la position de defilement est retrouvee au retour d'un dossier ;
-// 4. « Personnes » ouvre Candidatures tant qu'il y a des candidatures en cours ;
+// 4. « Personnes » ouvre Candidatures tant qu'il y a des candidatures en cours
+// ;
 // 5. l'en-tete est reduit : un seul menu « Outils », un bandeau sur une ligne,
-//    « Qui attend quoi » repliable et qui se souvient ;
+// « Qui attend quoi » repliable et qui se souvient ;
 // 6. « Piece d'identite a valider » ouvre la meme liste, filtree.
 import 'dart:async';
 

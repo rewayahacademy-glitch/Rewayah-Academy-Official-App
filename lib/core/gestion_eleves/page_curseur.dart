@@ -1,4 +1,4 @@
-/// Une page d'une liste du serveur, a curseur (CONTRAT-V1 section 3.2) :
+/// Une page d'une liste du serveur, a curseur :
 /// `{"lignes": [...], "total": 137, "suivant": "<curseur ou null>", "taille": 50}`.
 ///
 /// `total` est le nombre de lignes de TOUTE la liste filtree, pas de la page ;

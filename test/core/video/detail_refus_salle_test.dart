@@ -1,5 +1,5 @@
-// FN-025 : le client lit le motif du 403 tel que le serveur le donne, et rien
-// d'autre ; une forme inattendue vaut « aucun motif ».
+// Le client lit le motif du 403 tel que le serveur le donne, et rien d'autre ;
+// une forme inattendue vaut « aucun motif ».
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
@@ -34,7 +34,7 @@ void main() {
       DetailRefusSalle.depuis(<String, dynamic>{'motif': 'acces_perdu'})?.motif,
       MotifServeurSalle.accesPerdu,
     );
-    // A3-bis (03/11/2026) : le premier enseignant entre ferme la porte.
+    // Le premier enseignant entre ferme la porte.
     expect(
       DetailRefusSalle.depuis(<String, dynamic>{'motif': 'titulaire_entre'})
           ?.motif,
@@ -45,13 +45,13 @@ void main() {
           ?.motif,
       MotifServeurSalle.remplacantEntre,
     );
-    // SNT (03/11/2026) : la seance non tenue est reportee.
+    // SNT : la seance non tenue est reportee.
     expect(
       DetailRefusSalle.depuis(<String, dynamic>{'motif': 'seance_reportee'})
           ?.motif,
       MotifServeurSalle.seanceReportee,
     );
-    // H28 (19/12/2026) : le remplacant parti, remplace a son tour.
+    // Le remplacant parti, remplace a son tour.
     expect(
       DetailRefusSalle.depuis(<String, dynamic>{'motif': 'confiee_autre'})
           ?.motif,

@@ -142,7 +142,7 @@ class NotesEleveSupabase implements PortNotesEleve {
         'p_curseur': curseur,
         'p_taille': 20,
       },
-      // Une lecture : aucune relecture des listes (ligne 53, lot 2).
+      // Une lecture : aucune relecture des listes.
       signaler: false,
     );
     final Object? l = r.donnees['notes'];

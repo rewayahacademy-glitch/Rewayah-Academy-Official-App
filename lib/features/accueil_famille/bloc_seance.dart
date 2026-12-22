@@ -73,17 +73,17 @@ class AffichageSeance {
   /// [maintenantAppareilUtc] : l'horloge de l'appareil (tests) ; elle ne sert
   /// qu'a choisir la phrase d'une ouverture non verifiee, jamais un etat.
   ///
-  /// [groupeId] : la classe connue de l'ecran, quand la seance ne la porte
-  /// pas (`mes_seances_v` n'a pas `groupe_id`) ; elle sert a lire l'heure de
-  /// l'enseignant (FUSEAUX, 04/11/2026).
+  /// [groupeId] : la classe connue de l'ecran, quand la seance ne la porte pas
+  /// (`mes_seances_v` n'a pas `groupe_id`) ; elle sert a lire l'heure de
+  /// l'enseignant.
   ///
   /// [horlogeClasse] : l'horloge de la classe lue au serveur
-  /// (`horloge_classe`), quand l'ecran l'a deja. UX-009 (FOYER-UX,
-  /// 06/11/2026) : la seance sans fenetre ni instant serveur reste
-  /// `horaireIncertain`, mais si l'horloge de la classe ouvre la porte pour
-  /// **la meme occurrence**, c'est elle qui dit l'etat ; sinon l'Accueil
-  /// affichait « Rejoindre la salle avec Yanis » au-dessus de « Ouverture de
-  /// la salle non confirmée pour l'instant ». Un seul message vrai (K-59).
+  /// (`horloge_classe`), quand l'ecran l'a deja. La seance sans fenetre ni
+  /// instant serveur reste `horaireIncertain`, mais si l'horloge de la classe
+  /// ouvre la porte pour **la meme occurrence**, c'est elle qui dit l'etat ;
+  /// sinon l'Accueil affichait « Rejoindre la salle avec Yanis » au-dessus de «
+  /// Ouverture de la salle non confirmée pour l'instant ». Un seul message vrai
+  /// (K-59).
   factory AffichageSeance.depuis(
     SeanceFamille seance, {
     required DateTime? maintenantServeurUtc,
@@ -102,10 +102,9 @@ class AffichageSeance {
         : null;
     final HorlogeAffichee? foyer = seance.heureFoyer;
     final HorlogeAffichee? classe = seance.heureGroupe;
-    // Sans heure du foyer rendue par horloge_seance, le fuseau du profil
-    // (mon_horloge, FUSEAUX 04/11/2026), et l'appareil seulement en dernier :
-    // un tuteur a Paris lit « Heure de Paris », jamais « Heure de cet
-    // appareil » quand son profil la connait.
+    // Sans heure du foyer rendue par horloge_seance, le fuseau du profil, et
+    // l'appareil seulement en dernier : un tuteur a Paris lit « Heure de Paris
+    // », jamais « Heure de cet appareil » quand son profil la connait.
     final DateTime local = chezMoi(seance.debutUtc);
     final String? profil = foyer == null
         ? fuseauChezMoi(seance.debutUtc)
@@ -130,9 +129,7 @@ class AffichageSeance {
       ville: ville,
       fuseau: ville == null
           ? t.tuteur.accueil.heureAppareil
-          : t.tuteur.accueil.heureDe(
-              deVille: deDevant(ville, cle: 'tuteur.accueil.heureDe'),
-            ),
+          : t.tuteur.accueil.heureDe(deVille: deDevant(ville)),
       date: foyer?.dateLocaleRendue ?? dateDeLAppareil(local),
       duree: LibellesGroupe.dureeSeule(seance.dureePrevue),
       dureeEnPhrase: LibellesGroupe.dureeLisible(seance.dureePrevue),
@@ -155,8 +152,8 @@ class AffichageSeance {
           (maintenantServeurUtc ?? maintenantAppareilUtc ?? DateTime.now())
               .toUtc()
               .isBefore(seance.debutUtc.toUtc()),
-      // L'academie se dit « Heure de La Mecque », jamais « Riyadh » (13/11/2026) ;
-      // une classe restee dans un autre fuseau garde « Heure de la classe ».
+      // L'academie se dit « Heure de La Mecque », jamais « Riyadh » ; une
+      // classe restee dans un autre fuseau garde « Heure de la classe ».
       heureClasse: classe == null
           ? null
           : nomFuseauClasse(classe.fuseauIana) == t.tc.groupe.horloges.laMecque
@@ -188,12 +185,12 @@ class AffichageSeance {
   /// Ce que dit la classe d'elle-meme (« Filles », « Adultes »), ou `null`.
   String? get publicClasse => libellePublicClasseSql(classePublic, classeGenre);
 
-  /// ELV-2-BIS : le motif de l'annulation rendu par le serveur.
+  /// Le motif de l'annulation rendu par le serveur.
   final MotifAnnulation? motifAnnulation;
 
-  /// ELV-2-BIS : pourquoi la seance annulee n'a pas lieu, pour la famille,
-  /// quand le serveur le dit ; `null` pour une seance qui n'est pas annulee
-  /// ou sans motif (l'ecran garde sa phrase).
+  /// Pourquoi la seance annulee n'a pas lieu, pour la famille, quand le serveur
+  /// le dit ; `null` pour une seance qui n'est pas annulee ou sans motif
+  /// (l'ecran garde sa phrase).
   String? get raisonAnnulation =>
       etat == EtatSeanceFamille.annulee ||
           etat == EtatSeanceFamille.annuleeTardive
@@ -219,10 +216,8 @@ class AffichageSeance {
   /// la, et l'ouverture de la salle ne se verifie toujours pas (K-59).
   bool get aRecharger => _incertain && !avantDebut;
 
-  /// Le texte de l'ouverture non verifiee (directeur, 06/11/2026 : l'ancien
-  /// « Ouverture de la salle non confirmée » ne disait rien ; tranche par le
-  /// garde-cap le 07/11) : avant l'heure, quand le bouton parait ; a l'heure,
-  /// quoi faire.
+  /// Le texte de l'ouverture non verifiee : avant l'heure, quand le bouton
+  /// parait ; a l'heure, quoi faire.
   String get _texteIncertain => avantDebut
       ? t.tuteur.accueil.horaireIncertainAvant(n: ouvertureAvant.inMinutes)
       : t.tuteur.accueil.horaireIncertainPendant;
@@ -231,9 +226,9 @@ class AffichageSeance {
   /// negatif.
   final Duration? restant;
 
-  /// C1-FENETRE : de T-20 a T-5, seule l'avant-salle est ouverte (essai de la
-  /// camera et du micro) ; la classe ouvre a T-5. Les etiquettes le disent
-  /// (« Essai possible »), jamais « Salle ouverte ».
+  /// De T-20 a T-5, seule l'avant-salle est ouverte (essai de la camera et du
+  /// micro) ; la classe ouvre a T-5. Les etiquettes le disent (« Essai possible
+  /// »), jamais « Salle ouverte ».
   bool get essaiSeulement =>
       etat == EtatSeanceFamille.salleOuverte && seuleAvantSalleOuverte(restant);
 
@@ -261,11 +256,11 @@ class AffichageSeance {
 
   /// La meme duree, sans ancre : elle suit la date dans [dateEtDuree], ou
   /// l'heure dans la ligne du planning de la classe (« 18:10 · 45 min »).
-  /// Jamais [duree] au milieu d'un libelle (DUREE-INSECABLE-4, reprise 2).
+  /// Jamais [duree] au milieu d'un libelle.
   final String dureeEnPhrase;
 
   /// « Lundi 21 septembre · 45 min » : la duree suit la date, l'ancre de sens
-  /// n'a rien a faire au milieu du libelle (DUREE-INSECABLE-3).
+  /// n'a rien a faire au milieu du libelle.
   String get dateEtDuree => enTeteArabe(
     t.tuteur.accueil.dateEtDuree(date: date, duree: dureeEnPhrase),
   );
@@ -273,8 +268,7 @@ class AffichageSeance {
   /// L'heure dans le fuseau de la classe quand il differe, sinon `null`.
   final String? heureClasse;
 
-  /// La classe de la seance, pour lire ses interlocuteurs (FUSEAUX,
-  /// 04/11/2026) ; `null` hors classe.
+  /// La classe de la seance, pour lire ses interlocuteurs ; `null` hors classe.
   final String? groupeId;
 
   /// Le debut de la seance, en UTC.
@@ -297,7 +291,7 @@ class AffichageSeance {
       restant == null
           ? _texteIncertain
           : LibellesGroupe.compteARebours(restant!, debut: debutAppareil),
-    // UX-009 : une salle ouverte se dit ouverte, meme sans compte a rebours.
+    // Une salle ouverte se dit ouverte, meme sans compte a rebours.
     EtatSeanceFamille.salleOuverte =>
       restant == null
           ? LibellesGroupe.salleOuverteCourt
@@ -313,8 +307,8 @@ class AffichageSeance {
   };
 
   /// L'etat de seance a reconnaitre d'un coup d'oeil (en direct, annulee), ou
-  /// `null`. Ces deux etats se montrent par [PastilleEtatSeance] et jamais
-  /// par une `StatusPill` seule (ON-AIR-1, ANNUL-VIS-1).
+  /// `null`. Ces deux etats se montrent par [PastilleEtatSeance] et jamais par
+  /// une `StatusPill` seule.
   EtatPastilleSeance? get etatPastille => etatPastilleDe(etat);
 
   /// La pastille a afficher pour cet etat : [PastilleEtatSeance] pour « En
@@ -407,16 +401,16 @@ class AffichageSeance {
   }
 }
 
-/// Vrai quand [horloge] (l'horloge de la classe, calculee au serveur) ouvre
-/// la porte de la salle pour la meme occurrence que [seance] : meme seance,
-/// ou meme debut. Pure. UX-009.
+/// Vrai quand [horloge] (l'horloge de la classe, calculee au serveur) ouvre la
+/// porte de la salle pour la meme occurrence que [seance] : meme seance, ou
+/// meme debut. Pure.
 bool horlogeConfirmeLaPorte(SessionClockVM? horloge, SeanceFamille seance) =>
     horloge != null &&
     horloge.rejoindreOuvert &&
     (horloge.sessionId == seance.seanceId ||
         horloge.debutUtc.toUtc() == seance.debutUtc.toUtc());
 
-/// L'etat famille d'une phase de l'horloge serveur. Pure. UX-009.
+/// L'etat famille d'une phase de l'horloge serveur. Pure.
 EtatSeanceFamille etatDePhase(PhaseSeance phase) => switch (phase) {
   PhaseSeance.avantFenetre => EtatSeanceFamille.aVenir,
   PhaseSeance.salleOuverte ||
@@ -429,12 +423,11 @@ EtatSeanceFamille etatDePhase(PhaseSeance phase) => switch (phase) {
 /// Le bloc seance de la carte classe : date et etat, heure et duree, ligne
 /// d'etat, conseil d'appareil.
 ///
-/// Une seule composition, au telephone comme sur grand ecran (maquettes V1 et
-/// V2, ECARTS-MAQUETTES) : zone imbriquee `surfaceSunken` sans bordure, la
-/// seule imbrication admise ; la date en tete avec la pastille d'etat a la
-/// fin, « Votre heure » et « Duree » en deux colonnes quand leurs libelles y
-/// tiennent sans couper de mot, sinon la duree sous l'heure (320 px, texte
-/// double).
+/// Une seule composition, au telephone comme sur grand ecran : zone imbriquee
+/// `surfaceSunken` sans bordure, la seule imbrication admise ; la date en tete
+/// avec la pastille d'etat a la fin, « Votre heure » et « Duree » en deux
+/// colonnes quand leurs libelles y tiennent sans couper de mot, sinon la duree
+/// sous l'heure (320 px, texte double).
 class BlocSeance extends StatelessWidget {
   /// Cree le bloc.
   const BlocSeance({required this.affichage, super.key, this.onRecharger});
@@ -452,7 +445,7 @@ class BlocSeance extends StatelessWidget {
   /// Le rang « Seance 14 » (tests).
   static const Key numeroKey = ValueKey<String>('bloc-seance-numero');
 
-  /// ELV-2-BIS : la ligne qui dit pourquoi la seance est annulee.
+  /// La ligne qui dit pourquoi la seance est annulee.
   static const Key motifKey = ValueKey<String>('bloc-seance-motif');
 
   /// Ce qu'il faut afficher.
@@ -464,10 +457,6 @@ class BlocSeance extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final ({String libelle, TonEtat ton})? pastille = affichage.pastille;
 
-    // BENTO-2b : un `Wrap` aux deux bouts et non une `Row` : le titre au
-    // debut, la pastille a la fin quand ils tiennent ensemble ; a 320 px et
-    // texte double, la pastille passe a la ligne au lieu de couper la date
-    // mot par mot.
     final Widget tete = Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -523,10 +512,10 @@ class BlocSeance extends StatelessWidget {
       ],
       Ecart.vMd,
       heures,
-      // FUSEAUX (04/11/2026) : l'heure de chaque interlocuteur (l'enseignant
-      // chez lui) ; tant qu'elle n'est pas lue, celle de la classe.
-      // L'heure du foyer peut manquer (« Heure de cet appareil ») : la ligne
-      // de l'enseignant reste, lue par la classe (R3 FUSEAUX, 04/11/2026).
+      // FUSEAUX : l'heure de chaque interlocuteur (l'enseignant chez lui) ;
+      // tant qu'elle n'est pas lue, celle de la classe. L'heure du foyer peut
+      // manquer (« Heure de cet appareil ») : la ligne de l'enseignant reste,
+      // lue par la classe.
       if (affichage.groupeId != null && affichage.debutUtc != null) ...<Widget>[
         Ecart.vSm,
         HeureDouble(
@@ -547,8 +536,8 @@ class BlocSeance extends StatelessWidget {
       ],
       Ecart.vLg,
       ligneEtat,
-      // ELV-2-BIS : le motif ecrit sur la seance annulee, resume puis
-      // « Lire la suite » quand il est long (regle 7).
+      // Le motif ecrit sur la seance annulee, resume puis « Lire la suite »
+      // quand il est long (regle 7).
       if (affichage.raisonAnnulation case final String raison) ...<Widget>[
         Ecart.vSm,
         LigneRaisonSeance(key: motifKey, raison: raison, repliable: true),
@@ -589,8 +578,7 @@ class BlocSeance extends StatelessWidget {
 }
 
 /// Le filet horizontal qui separe deux sujets dans une meme carte : une ligne
-/// `contourCarte`, sans marge propre (la carte groupee reste UN rectangle,
-/// decisions du directeur, section 1 ter, point 3).
+/// `contourCarte`, sans marge propre.
 class FiletHorizontal extends StatelessWidget {
   /// Cree le filet.
   const FiletHorizontal({super.key});
@@ -648,8 +636,8 @@ class _LigneIcone extends StatelessWidget {
         ),
       ),
       Ecart.hMd,
-      // RTL-ISOL-1 : le conseil d'appareil, encore sans traduction arabe,
-      // garde son point en fin de phrase (jamais « .téléphone »).
+      // Le conseil d'appareil, encore sans traduction arabe, garde son point en
+      // fin de phrase (jamais « .téléphone »).
       Expanded(
         child: Text(
           isolerSiAutreSens(texte, Directionality.of(context)),
@@ -708,11 +696,10 @@ class _HeuresCompactes extends StatelessWidget {
     final double retrait = _ColonneFiletee.retrait(palette);
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints c) {
-        // BENTO-2b/2c : a 320 px (texte x1 ou x2), la demi-colonne coupait
-        // « Duré/e ». Deux colonnes seulement si chaque libelle y tient sans
-        // couper de mot, mesure sur la largeur REELLE de chaque colonne (la
-        // duree perd le filet et ses deux marges) ; sinon la duree passe
-        // sous l'heure, sans filet (320 px, texte double).
+        // Deux colonnes seulement si chaque libelle y tient sans couper de mot,
+        // mesure sur la largeur REELLE de chaque colonne (la duree perd le
+        // filet et ses deux marges) ; sinon la duree passe sous l'heure, sans
+        // filet (320 px, texte double).
         final double colonne = c.maxWidth / 2;
         final bool deuxColonnes =
             _motLePlusLong(context, libelleHeure, libelle) <= colonne &&

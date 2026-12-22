@@ -1,7 +1,7 @@
-// DASH-MA-PROD : la route `/eleve` rend l'Accueil de la presentation de
-// l'eleve. Meme arborescence, meme route (ADR-009, MA-NAV-1) : seul ce que
-// l'ecran AFFICHE change. Le choix se lit dans la presentation du profil
-// (`modeAccessibiliteActifProvider`), jamais dans un role.
+// La route `/eleve` rend l'Accueil de la presentation de l'eleve. Meme
+// arborescence, meme route : seul ce que l'ecran AFFICHE change. Le choix se
+// lit dans la presentation du profil (`modeAccessibiliteActifProvider`), jamais
+// dans un role.
 
 import 'dart:async';
 
@@ -34,10 +34,8 @@ class AccueilEleveSelonPresentation extends ConsumerWidget {
       return const AccueilElevePage();
     }
     void aller(String chemin) => GoRouter.of(context).go(chemin);
-    // L'acces de l'eleve, borne a sa session (FI-9a, revue FI-VAGUE-R
-    // R4-01) : la meme regle que l'Accueil standard et l'Espace groupe
-    // (JONCTION-LIGNES-1 : cette route vient de DASH-MA-PROD, l'acces de
-    // FI-DIR-1).
+    // L'acces de l'eleve, borne a sa session : la meme regle que l'Accueil
+    // standard et l'Espace groupe.
     final ({bool ferme, bool enLecture}) acces = rejoindreSelonAcces(
       ref.watch(accesAppelantProvider),
     );
@@ -52,8 +50,7 @@ class AccueilEleveSelonPresentation extends ConsumerWidget {
           ? null
           : (GroupHomeVM espace) {
               final GoRouter routeur = GoRouter.of(context);
-              // C1-FENETRE (revue du pilote, 04/12/2026, points 4 et 5) :
-              // l'avant-salle et le refus tutoient comme cet Accueil (mineur,
+              // L'avant-salle et le refus tutoient comme cet Accueil (mineur,
               // lu sur le serveur, ou Interface guidee).
               final bool tutoiement =
                   AppMetriques.of(context).estEnfant ||
@@ -62,9 +59,8 @@ class AccueilEleveSelonPresentation extends ConsumerWidget {
                           .value
                           ?.tutoiement ??
                       false);
-              // Sans seance en base (Classe nee pendant son creneau, defaut
-              // du 30/10/2026), le concierge la cree ; un refus se dit sous
-              // le bouton (K-59).
+              // Sans seance en base, le concierge la cree ; un refus se dit
+              // sous le bouton (K-59).
               unawaited(
                 rejoindreClasse(
                   context,
@@ -73,14 +69,13 @@ class AccueilEleveSelonPresentation extends ConsumerWidget {
                   tutoiement: tutoiement,
                   entrer: (String seance) => routeur.go(
                     Routes.salle,
-                    // Le billet passe par `extra`, jamais par l'URL (ADR-005).
+                    // Le billet passe par `extra`, jamais par l'URL.
                     extra: BilletSalle(
                       sessionId: seance,
                       emisA: DateTime.now(),
                       groupeId: espace.identite.groupeId,
-                      // C1-FENETRE (revue du pilote, 04/12/2026, point 5) :
-                      // l'avant-salle tutoie comme cet Accueil (mineur, lu
-                      // sur le serveur, ou Interface guidee).
+                      // L'avant-salle tutoie comme cet Accueil (mineur, lu sur
+                      // le serveur, ou Interface guidee).
                       tutoiement: tutoiement,
                       retour: cheminCourant(routeur),
                     ),

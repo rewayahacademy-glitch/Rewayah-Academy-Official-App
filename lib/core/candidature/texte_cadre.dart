@@ -1,14 +1,10 @@
-/// CADRE-ECRAN (pilote, 07/11/2026) : la lecture du texte PUBLIE du cadre
-/// religieux et pedagogique du candidat enseignant.
+/// La lecture du texte PUBLIE du cadre religieux et pedagogique du candidat
+/// enseignant.
 ///
-/// Aucun mot du cadre ne vit dans le client. Le texte valide par le
-/// directeur le 07/11/2026 (`docs/current/TEXTES-VALIDES/
-/// CADRE-RELIGIEUX-ENSEIGNANT.md`) est publie par une migration dans
-/// `contract_texts` (`teacher_religious_framework`, une ligne par langue,
-/// chacune avec sa sha256), et sa version dans `contract_required_versions`.
-/// L'ecran lit la ligne courante dans la langue de l'application, retombe
-/// sur le francais quand cette langue n'a pas de ligne, et ne montre le
-/// texte que si sa version est celle que le serveur exige.
+/// Aucun mot du cadre ne vit dans le client. L'ecran lit la ligne courante dans
+/// la langue de l'application, retombe sur le francais quand cette langue n'a
+/// pas de ligne, et ne montre le texte que si sa version est celle que le
+/// serveur exige.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

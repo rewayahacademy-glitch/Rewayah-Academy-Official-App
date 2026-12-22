@@ -1,6 +1,7 @@
-// MAJEUR-DIRECTION : captures R3 de la ligne d'age du dossier (fr 360 et 1440, ar 360) et du filtre « Age » de la liste
-// (fr 360 et 1440). Ne tourne que sur demande :
-//   CAPTURE_R3=1 flutter test test/features/admin_candidature/majeur_direction_captures_test.dart
+// Captures R3 de la ligne d'age du dossier (fr 360 et 1440, ar 360) et du
+// filtre « Age » de la liste (fr 360 et 1440). Ne tourne que sur demande :
+// CAPTURE_R3=1 flutter test
+// test/features/admin_candidature/majeur_direction_captures_test.dart
 
 import 'dart:io';
 import 'dart:ui' as ui;

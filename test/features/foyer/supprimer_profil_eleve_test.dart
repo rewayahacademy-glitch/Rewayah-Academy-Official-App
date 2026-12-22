@@ -112,7 +112,7 @@ Future<void> _confirmer(WidgetTester tester) async {
 }
 
 void main() {
-  // SUPPRIMER-PRENOM (07/11/2026) : deux appuis rapides ne suppriment plus.
+  // Deux appuis rapides ne suppriment plus.
   testWidgets('prenom faux : rien ne part, le champ le dit et garde le focus', (
     tester,
   ) async {

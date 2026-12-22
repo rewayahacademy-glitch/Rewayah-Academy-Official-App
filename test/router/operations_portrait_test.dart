@@ -1,6 +1,5 @@
-// CHIFFRES-ACADEMIE (directeur, 21/11/2026) : au telephone en portrait, le
-// panneau de la direction ne s'affiche pas ; les pages d'Operations doivent
-// s'atteindre par le selecteur de pages des Classes,
+// Au telephone en portrait, le panneau de la direction ne s'affiche pas ; les
+// pages d'Operations doivent s'atteindre par le selecteur de pages des Classes,
 // pas seulement en paysage.
 
 import 'package:flutter/material.dart';

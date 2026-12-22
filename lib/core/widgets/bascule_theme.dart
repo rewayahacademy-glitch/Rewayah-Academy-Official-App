@@ -9,24 +9,20 @@ import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import 'pressable.dart';
 
-/// La bascule clair / sombre de l'en-tete (maquette V2 ; decisions du
-/// coordinateur section 3.5 ; manifeste visuel section 3.4).
+/// La bascule clair / sombre de l'en-tete.
 ///
-/// **Elle pilote la meme preference que la page Apparence** (Systeme, Clair,
-/// Sombre) : `preferencesLocalesProvider`, appliquee par `RewayahApp` et
-/// persistee sur l'appareil (phase 0b). Elle reflete le theme **affiche** :
-/// sous « Systeme », le segment actif est celui que le systeme a choisi ;
-/// presser l'autre segment quitte « Systeme » pour un choix explicite, que la
-/// page Apparence permet de defaire.
+/// Elle reflete le theme **affiche** : sous « Systeme », le segment actif est
+/// celui que le systeme a choisi ; presser l'autre segment quitte « Systeme »
+/// pour un choix explicite, que la page Apparence permet de defaire.
 ///
 /// Deux segments soleil et lune dans une pilule `surfaceRaised` a filet ;
-/// segment actif `washAccent` et icone d'accent en clair, accent plein et
-/// icone sombre en sombre. Chaque segment est une cible de 48, lue « Theme
-/// clair » ou « Theme sombre » et annoncee « selectionne ».
+/// segment actif `washAccent` et icone d'accent en clair, accent plein et icone
+/// sombre en sombre. Chaque segment est une cible de 48, lue « Theme clair » ou
+/// « Theme sombre » et annoncee « selectionne ».
 ///
-/// Affichee a partir de la tablette ; sur telephone, le choix est dans
-/// Compte > Preferences > Apparence (manifeste section 4.2) : c'est l'ecran
-/// qui decide de la poser, pas le composant.
+/// Affichee a partir de la tablette ; sur telephone, le choix est dans Compte >
+/// Preferences > Apparence (manifeste section 4.2) : c'est l'ecran qui decide
+/// de la poser, pas le composant.
 class BasculeTheme extends ConsumerWidget {
   /// Cree la bascule.
   const BasculeTheme({super.key});

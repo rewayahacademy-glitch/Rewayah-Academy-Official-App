@@ -1,7 +1,5 @@
-// ECHELLE-CORR-ECRANS-1, R16 : une classe se nomme sans ambiguite parmi ses
-// classes paralleles, cote direction, enseignant (remplacements) et
-// controleur (mission). Le discriminant vient du serveur : numero dans la
-// famille de classes, sinon code court, sinon titre de l'enseignant.
+// Le discriminant vient du serveur : numero dans la famille de classes, sinon
+// code court, sinon titre de l'enseignant.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/classes/nom_classe_distinct.dart';
 import 'package:rewayah_academy/core/enseignant/absence_remplacement.dart';

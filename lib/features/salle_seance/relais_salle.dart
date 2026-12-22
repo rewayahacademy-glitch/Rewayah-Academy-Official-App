@@ -7,18 +7,16 @@
 import 'dart:convert';
 
 import '../../core/pause_seance/port_pause_seance.dart';
-import '../../core/tc_realtime/codec_message_pedagogique.dart';
 import '../../core/tc_realtime/port_realtime_pedagogique.dart';
 import '../../core/tc_realtime/types_message.dart';
-import '../../core/video/video_session_provider.dart';
 
-/// SITUATIONS-GRAVES (directeur, 11/11/2026, defaut n° 6) : le sujet du
-/// paquet qui relaie la pause de la seance a la classe (canal fiable).
+/// Le sujet du paquet qui relaie la pause de la seance a la classe (canal
+/// fiable).
 const String sujetPauseSalle = 'tc.salle.pause';
 
-/// La charge du relais de pause : l'etat servi, sans aucune identite.
-/// DYNAMIQUE-CHRONO-2 : aussi le motif (la pause de priere) et l'heure
-/// annoncee (`proposerA`) ; un ancien poste les ignore.
+/// La charge du relais de pause : l'etat servi, sans aucune identite. Aussi le
+/// motif (la pause de priere) et l'heure annoncee (`proposerA`) ; un ancien
+/// poste les ignore.
 Map<String, Object?> chargePause(PauseSeance pause) => <String, Object?>{
   'statut': pause.statut.name,
   'duree': pause.dureePrevueMinutes,
@@ -64,26 +62,10 @@ PauseSeance? pauseDepuisCharge(List<int> charge) {
   }
 }
 
-/// Le rappel discret (30/10/2026) : [message] appelle cet appareil
-/// ([profilLocalId]). Le paquet est adresse au seul eleve vise : le recevoir,
-/// c'est etre appele ; on ignore le sien et un rappel sans eleve.
+/// Le rappel discret : [message] appelle cet appareil ([profilLocalId]). Le
+/// paquet est adresse au seul eleve vise : le recevoir, c'est etre appele ; on
+/// ignore le sien et un rappel sans eleve.
 bool estRappelPour(MessagePedagogique message, String profilLocalId) =>
     message.type == typeRappelDiscret &&
     message.emetteurProfilId != profilLocalId &&
     academyIdDeCharge(message) != null;
-
-/// Le meme rappel lu directement sur un paquet de la visio (salle reduite,
-/// ou aucune synchronisation de la salle ne tourne).
-bool paquetRappelPour(
-  PaquetDonnees paquet, {
-  required String sessionId,
-  required String profilLocalId,
-}) {
-  if (paquet.sujet != sujetProtocolePedagogique || !paquet.fiable) {
-    return false;
-  }
-  final MessagePedagogique? message = messageDepuisOctets(paquet.charge);
-  return message != null &&
-      message.sessionId == sessionId &&
-      estRappelPour(message, profilLocalId);
-}

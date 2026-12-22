@@ -1,16 +1,12 @@
-// TB-12, lot T1-ecriture : recette de l'ecriture (plan V2 §15 « Masquer,
-// ecrire, reafficher », « Changer de page pendant un dessin », « Deux eleves
-// autorises », « Retrait d'autorisation » ; §23 UX-03 et UX-20).
-//
 // Chaque scenario part de la VRAIE coquille (`/demo/salle`, lien de la
-// situation, vrais boutons) quand une seule salle suffit. Quand le scenario
-// met deux personnes dans la meme seance (enseignant et eleve, deux eleves),
-// les deux salles sont montees cote a cote sur UN SEUL depot en memoire
+// situation, vrais boutons) quand une seule salle suffit. Quand le scenario met
+// deux personnes dans la meme seance (enseignant et eleve, deux eleves), les
+// deux salles sont montees cote a cote sur UN SEUL depot en memoire
 // (`AnnotationsMemoire`), chacune avec son conteneur (outil, historique
-// personnel) ; la diffusion du droit d'ecrire est jouee par le test, a la
-// place du serveur (BR-1) : elle ne prouve aucun reseau. Les mesures portent
-// sur le depot (traits pris, ancrage, points) et sur le rendu (widgets
-// montes, traits peints par la couche).
+// personnel) ; la diffusion du droit d'ecrire est jouee par le test, a la place
+// du serveur : elle ne prouve aucun reseau. Les mesures portent sur le depot
+// (traits pris, ancrage, points) et sur le rendu (widgets montes, traits peints
+// par la couche).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -259,9 +255,6 @@ Future<void> _ecrireEleve(WidgetTester tester, Finder poste) async {
 }
 
 void main() {
-  // ---------------------------------------------------------------------
-  // UX-20 / R-09 (§15 « Retrait d'autorisation ») : de bout en bout.
-  // ---------------------------------------------------------------------
   group('UX-20 / R-09 : l enseignant retire le droit pendant le trait', () {
     testWidgets('meme depot, deux salles : aucun point apres le retrait, '
         'palette et Ecrire retires chez Mariam, « Sayyid reprend le '
@@ -274,7 +267,7 @@ void main() {
       addTearDown(prof.dispose);
       final ProviderContainer eleve = _conteneurPour(depot);
       addTearDown(eleve.dispose);
-      // Le droit de Mariam, tel que le serveur le diffuserait (BR-1).
+      // Le droit de Mariam, tel que le serveur le diffuserait.
       final ValueNotifier<bool> droit = ValueNotifier<bool>(true);
       addTearDown(droit.dispose);
       const Key posteProf = ValueKey<String>('poste-enseignant');
@@ -451,8 +444,7 @@ void main() {
     });
   });
 
-  // ---------------------------------------------------------------------
-  // R-03 (§15 « Masquer, ecrire, reafficher »).
+  // --------------------------------------------------------------------- R-03.
   // ---------------------------------------------------------------------
   testWidgets('R-03 : en Support (calque cache), Ecrire puis tracer ; le '
       'nouveau trait a l ancrage du cercle et les deux sont peints ensemble '
@@ -525,8 +517,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // ---------------------------------------------------------------------
-  // R-08 (§15 « Deux eleves autorises »).
+  // --------------------------------------------------------------------- R-08.
   // ---------------------------------------------------------------------
   testWidgets('R-08 : deux eleves autorises sur un meme depot ; traits '
       'distincts, Annuler et Gomme de chacun ne touchent que les siens', (
@@ -655,8 +646,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // ---------------------------------------------------------------------
-  // R-06 (§15 « Changer de page pendant un dessin »), en coquille.
+  // --------------------------------------------------------------------- R-06,
+  // en coquille.
   // ---------------------------------------------------------------------
   testWidgets('R-06 : trait en cours, Page suivante touchee d un second '
       'doigt ; rien n est ancre sur la page 2', (WidgetTester tester) async {
@@ -744,9 +735,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // ---------------------------------------------------------------------
-  // UX-03 avec Ecrire arme.
-  // ---------------------------------------------------------------------
   testWidgets('UX-03 : Ecrire arme, un trait commence sur la page glisse '
       'jusque sous la barre de l appel masquee ; trait complet, aucune '
       'question Quitter', (WidgetTester tester) async {
@@ -773,8 +761,7 @@ void main() {
     // Le doigt part de la page, la quitte vers le bas, finit ou Quitter
     // va apparaitre, s'y leve.
     final TestPointer doigt = await _commencer(tester, 89, a, b);
-    // Le contact a revele la barre pendant le trait (UX-01) ; le trait
-    // continue.
+    // Le contact a revele la barre pendant le trait ; le trait continue.
     await tester.pump(const Duration(milliseconds: 400));
     expect(
       tester.widget<AnimatedOpacity>(fondu).opacity,

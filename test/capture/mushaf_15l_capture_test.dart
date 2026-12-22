@@ -1,7 +1,7 @@
-// MUSHAF-15L : captures des pages 1, 2, 50, 293, 544 (Al-Mujadila, la page de
-// l'image du directeur) et 604, en 390 et 1440, clair et sombre.
+// Captures des pages 1, 2, 50, 293, 544 et 604, en 390 et 1440, clair et
+// sombre.
 //
-// Saute sans CAPTURE_DIR. Sortie de preuve : docs/current/captures/MUSHAF-15L/.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

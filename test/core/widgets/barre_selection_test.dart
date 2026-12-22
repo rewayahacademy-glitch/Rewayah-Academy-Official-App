@@ -1,11 +1,11 @@
-// La barre de selection promue du Comptable vers le core (ADM-20). Ce que le
-// test prouve :
+// La barre de selection promue du Comptable vers le core. Ce que le test prouve
+// :
 // - elle dit combien de lignes sont retenues et pourquoi l'action est la ou
-//   n'est pas la, avec les textes de l'ecran (aucun libelle propre) ;
+// n'est pas la, avec les textes de l'ecran (aucun libelle propre) ;
 // - « Tout relacher » est discret, l'action de la selection est le seul bouton
-//   plein ; sans action, il n'y en a aucun et rien n'est grise (K-56) ;
+// plein ; sans action, il n'y en a aucun et rien n'est grise (K-56) ;
 // - un complement (l'export du Comptable) se pose entre la phrase et les
-//   boutons ;
+// boutons ;
 // - 320 px, texte x2, clair et sombre : rien ne deborde.
 
 import 'package:flutter/material.dart';
@@ -102,8 +102,8 @@ void main() {
     });
   }
 
-  // PERSONNES-UNE-PAGE (f2) : le mode « une ligne » de la barre compacte, a
-  // l'etroit. Sans lui, rien ne change (deux rangees, le mot « Deselectionner »).
+  // Le mode « une ligne » de la barre compacte, a l'etroit. Sans lui, rien ne
+  // change (deux rangees, le mot « Deselectionner »).
   group('barre compacte, une ligne', () {
     Widget compacte({required bool uneLigne}) => BarreSelection.compacte(
       titre: '2 sélectionnées',

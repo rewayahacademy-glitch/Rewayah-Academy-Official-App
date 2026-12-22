@@ -1,15 +1,15 @@
-// HORLOGE-ET-LIEU (B2) : l'adaptateur reel des creneaux d'une classe, sur le
-// chemin de production, avec le VRAI client Supabase contre un serveur HTTP
-// local (comme `service_groupes_supabase_test.dart`).
+// L'adaptateur reel des creneaux d'une classe, sur le chemin de production,
+// avec le VRAI client Supabase contre un serveur HTTP local (comme
+// `service_groupes_supabase_test.dart`).
 //
 // Les trois etats de l'installation :
 // - serveur pas encore migre (la fonction « _fuseau » est absente, PGRST202) :
-//   le client retombe sur l'ancienne fonction quand l'heure saisie est celle de
-//   la classe ; sinon il refuse lui-meme (« pas encore disponible ») ;
+// le client retombe sur l'ancienne fonction quand l'heure saisie est celle de
+// la classe ; sinon il refuse lui-meme (« pas encore disponible ») ;
 // - serveur migre, ancienne fonction appelee (onglet pas recharge) : le serveur
-//   refuse « RechargerPourModifierUnHoraire » ; le client le dit en motif ferme ;
+// refuse « RechargerPourModifierUnHoraire » ; le client le dit en motif ferme ;
 // - serveur migre, application a jour : la fonction « _fuseau » part avec le
-//   fuseau de l'heure saisie.
+// fuseau de l'heure saisie.
 
 import 'dart:convert';
 import 'dart:io';

@@ -1,20 +1,19 @@
-// INVITATIONS-PERSONNELLES (lot 7 du plan des trois salles, 07/11/2026) : la
-// feuille « Envoyer les codes personnels » de la direction, sur les RPC de
+// La feuille « Envoyer les codes personnels » de la direction, sur les RPC de
 // `20261120000000_invitations_candidats_importes.sql`.
 //
 // Chaque personne des formulaires importes qui a laisse une adresse recoit son
 // propre code d'inscription, par l'e-mail existant `invitation_enseignant`
 // (aucun texte d'e-mail nouveau). Le serveur etale : au plus 200 par envoi et
-// 300 par 24 heures glissantes ; au-dela, il refuse et la feuille dit
-// « reprenez demain ».
+// 300 par 24 heures glissantes ; au-dela, il refuse et la feuille dit «
+// reprenez demain ».
 //
 // **Un seul bouton plein, jamais grise** (K-56) : « Envoyer leur code a {n}
 // personnes » seulement s'il peut aboutir (quelqu'un a inviter, reste du jour,
 // reseau). Le nombre que la direction voit est celui que l'envoi attend : s'il
 // a change, rien ne part et la feuille relit l'apercu.
 //
-// Super administrateur en double verification (comme l'import ADM-23) : une
-// session en `aal1` voit « Double verification requise » et monte au geste.
+// Super administrateur en double verification : une session en `aal1` voit «
+// Double verification requise » et monte au geste.
 //
 // **Rien n'est dit parti avant la reponse du serveur.** Une coupure pendant
 // l'envoi est « non confirme » (K-59) ; « Reessayer » ne donne jamais a une
@@ -285,8 +284,8 @@ class _EtatFeuille extends ConsumerState<FeuilleInvitationsPersonnelles> {
 
   Widget _contenu(ApercuInvitationsPersonnelles a, bool horsLigne) {
     final p = t.candidatsFlux.invitationsPersonnelles;
-    // Condition bloquante (garde-cap, 07/11) : sans reponse importee, la phrase
-    // « vos reponses vous y attendent » serait fausse ; aucun envoi.
+    // Condition bloquante : sans reponse importee, la phrase « vos reponses
+    // vous y attendent » serait fausse ; aucun envoi.
     if (a.reponsesImportees == 0) {
       return EtatSysteme(
         key: FeuilleInvitationsPersonnelles.cleAucuneImportee,
@@ -445,8 +444,8 @@ class _EtatFeuille extends ConsumerState<FeuilleInvitationsPersonnelles> {
         ],
         Ecart.vXs,
         _texte(c.dejaInvites(n: a.dejaInvites)),
-        // HARMONISATION-B (dette 4) : les personnes qui ont deja un compte ne
-        // recoivent rien, et la ligne dit pourquoi ; absente a zero.
+        // Les personnes qui ont deja un compte ne recoivent rien, et la ligne
+        // dit pourquoi ; absente a zero.
         if (a.dejaInscrits > 0) ...<Widget>[
           Ecart.vXs,
           _texte(c.dejaInscrits(n: a.dejaInscrits)),

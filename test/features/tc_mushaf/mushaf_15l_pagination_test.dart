@@ -1,9 +1,8 @@
-// MUSHAF-15L (retours du directeur du 11/10/2026) : on tourne les pages sans
-// barre ni « 544 / 604 ». Telephone : glisser (la page suivante arrive de la
-// gauche, comme dans un livre arabe), menu dans l'en-tete, actions
-// d'accessibilite. Tablette et bureau : une fleche de chaque cote de la page,
-// touches gauche et droite. Les credits quittent l'ecran : feuille « A propos
-// de cette edition » ouverte depuis le menu.
+// On tourne les pages sans barre ni « 544 / 604 ». Telephone : glisser (la page
+// suivante arrive de la gauche, comme dans un livre arabe), menu dans
+// l'en-tete, actions d'accessibilite. Tablette et bureau : une fleche de chaque
+// cote de la page, touches gauche et droite. Les credits quittent l'ecran :
+// feuille « A propos de cette edition » ouverte depuis le menu.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';

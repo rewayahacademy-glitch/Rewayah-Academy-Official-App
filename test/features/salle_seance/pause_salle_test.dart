@@ -1,10 +1,10 @@
-// LIVE-PAUSE-01 : la pause dans la ligne du chrono de la salle.
+// La pause dans la ligne du chrono de la salle.
 //
-// Ce que le test garde : « Pause dans N min », « Pause, reprise a HH:MM »,
-// « Pause prise » ; la commande n'existe que si la capacite est lue
+// Ce que le test garde : « Pause dans N min », « Pause, reprise a HH:MM », «
+// Pause prise » ; la commande n'existe que si la capacite est lue
 // (`peutPiloter`) et fournie ; le temps ecoule du chrono decompte la pause et
-// le temps restant ne la retire pas ; rien en Interface guidee, ni sans
-// chrono, ni sans pause ; 320 a 1440 px, texte x2, fr et ar, clair et sombre.
+// le temps restant ne la retire pas ; rien en Interface guidee, ni sans chrono,
+// ni sans pause ; 320 a 1440 px, texte x2, fr et ar, clair et sombre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -135,7 +135,7 @@ Future<void> _poser(
   }
 }
 
-/// Ce que la capsule donne a lire (CHRONO-ETAT, 11/11/2026).
+/// Ce que la capsule donne a lire.
 String _chrono(WidgetTester tester) {
   final ChronoVivant c = tester.widget<ChronoVivant>(find.byType(ChronoVivant));
   return c.chrono.prevuEcoule
@@ -189,8 +189,8 @@ void main() {
         contains(_hhmm(_t0.add(const Duration(minutes: 30)))),
       );
       semantique.dispose();
-      // CHRONO-ETAT : le chrono ne montre que ce qui reste, et la pause ne
-      // repousse pas la fin prevue.
+      // Le chrono ne montre que ce qui reste, et la pause ne repousse pas la
+      // fin prevue.
       expect(_chrono(tester), '23:00');
       h.maintenant = _t0.add(const Duration(minutes: 27));
       await tester.pump(const Duration(seconds: 1));

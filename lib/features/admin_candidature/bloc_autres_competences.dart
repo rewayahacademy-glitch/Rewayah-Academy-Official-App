@@ -1,18 +1,18 @@
-// La ligne « Autres competences » de la fiche d'une candidature (`ADM-21`,
-// `CAND-07`) : ce que la personne a repondu a « Vos autres talents », pour que la
-// direction pose une question de vive voix a l'entretien si un besoin existe.
+// La ligne « Autres competences » de la fiche d'une candidature : ce que la
+// personne a repondu a « Vos autres talents », pour que la direction pose une
+// question de vive voix a l'entretien si un besoin existe.
 //
 // **Lecture seule, dans la portee du dossier** : le serveur rend la cle
-// `autresCompetences` de `lire_candidature()` seulement dans la portee de genre de
-// la candidature (jamais une autre). Aucune note, aucun classement, aucune
+// `autresCompetences` de `lire_candidature()` seulement dans la portee de genre
+// de la candidature (jamais une autre). Aucune note, aucun classement, aucune
 // decision : ces reponses ne servent ni a passer une etape ni a calculer un
 // paiement. **Pas d'accord, pas de mission** : l'accord d'etre contacte se lit
 // ici, et quand il manque la ligne dit de ne proposer aucune mission.
 //
-// Les competences se disent par le texte de l'application ; une competence que la
-// direction a ajoutee depuis prend son libelle du catalogue, lu par la direction
-// (`lire_catalogue_competences()`) ; sans catalogue lu, elle se dit par une phrase
-// neutre, jamais par son code.
+// Les competences se disent par le texte de l'application ; une competence que
+// la direction a ajoutee depuis prend son libelle du catalogue, lu par la
+// direction (`lire_catalogue_competences()`) ; sans catalogue lu, elle se dit
+// par une phrase neutre, jamais par son code.
 library;
 
 import 'package:flutter/material.dart';

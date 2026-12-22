@@ -1,17 +1,16 @@
-// Le suivi d'une commande de recharge multi-profils (FI-1c, guide Finance V4
-// §1.6, §5.4 ; FI-BR-06).
+// Le suivi d'une commande de recharge multi-profils.
 //
-// Un paiement externe unique, une allocation nominative par profil. **Jamais
-// « confirme » au retour d'un ecran externe** (FI9) : seul l'etat rendu par
-// la source fait foi, et une meme confirmation recue deux fois ne credite
-// qu'une fois (la source est idempotente, l'ecran ne credite rien).
+// Un paiement externe unique, une allocation nominative par profil. **Jamais «
+// confirme » au retour d'un ecran externe** (FI9) : seul l'etat rendu par la
+// source fait foi, et une meme confirmation recue deux fois ne credite qu'une
+// fois (la source est idempotente, l'ecran ne credite rien).
 
 import 'package:flutter/foundation.dart';
 
 import 'montant.dart';
 import 'politique_commerciale.dart';
 
-/// Les huit etats d'un paiement (guide §1.6, FI9).
+/// Les huit etats d'un paiement.
 enum EtatPaiement {
   /// La commande se prepare (`preparing`).
   preparation,
@@ -95,11 +94,11 @@ class SuiviPaiement {
   /// La date du paiement, rendue quand elle existe.
   final DateTime? date;
 
-  /// Le moyen de paiement employe, rendu quand il existe (guide §5.4,
-  /// FI-8) : l'ecran ne le deduit jamais du moyen choisi avant le paiement.
+  /// Le moyen de paiement employe, rendu quand il existe : l'ecran ne le deduit
+  /// jamais du moyen choisi avant le paiement.
   final RailPaiement? moyen;
 
   /// Le motif d'un echec, deja redige pour l'utilisateur par la source, ou
-  /// `null` (guide §5.4 : « motif utilisateur lorsque disponible »).
+  /// `null`.
   final String? motif;
 }

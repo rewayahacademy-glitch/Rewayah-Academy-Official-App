@@ -1,12 +1,11 @@
-// Le panneau Supports (CLV-08), enseignant seulement.
+// Le panneau Supports, enseignant seulement.
 //
 // Repris de la Bibliotheque en classe (`ClassLibraryPicker`, ordre de
 // `VueCatalogue` : continuer, recents, groupe) et de sa couverture
-// (`VignetteRessource`), sans cablage serveur (K-28, BR-1). Le panneau ne
-// decide rien : « Ouvrir » et les lignes des Recents appellent
-// `ActionsSeance.onOuvrirSupport`, la Bibliotheque `onBibliotheque`. Un
-// rappel nul = rien de rendu. Une seule zone pleine : « Voir toute la
-// bibliotheque ».
+// (`VignetteRessource`), sans cablage serveur. Le panneau ne decide rien : «
+// Ouvrir » et les lignes des Recents appellent `ActionsSeance.onOuvrirSupport`,
+// la Bibliotheque `onBibliotheque`. Un rappel nul = rien de rendu. Une seule
+// zone pleine : « Voir toute la bibliotheque ».
 
 import 'package:flutter/material.dart';
 
@@ -25,7 +24,7 @@ import 'actions_seance.dart';
 import 'panneau_seance.dart';
 import 'vue_seance.dart';
 
-/// La largeur des vignettes du panneau (image CLV-08 : ≈ 48 px).
+/// La largeur des vignettes du panneau.
 const double _largeurVignette = AppSpacing.titreEcran - AppSpacing.xs;
 
 /// Volet et feuille : la vignette dense (images : ≈ 36 a 40 pt).
@@ -56,14 +55,14 @@ class PanneauSupports extends StatelessWidget {
     final List<SupportDisponible> classe = _de(RubriqueSupport.classe);
     final VoidCallback? bibliotheque = actions.onBibliotheque;
     final ValueChanged<SupportDisponible>? ouvrir = actions.onOuvrirSupport;
-    // Desktop : « Voir tout » n'accompagne que les Recents (image CLV-08).
+    // Desktop : « Voir tout » n'accompagne que les Recents.
     final bool voirToutClasse = forme != FormePanneau.colonne;
     // Volet et feuille : plus denses (images web etroit et telephone).
     final bool compact = forme != FormePanneau.colonne;
     // Volet du web etroit : titres de ligne au registre 14 (image).
     final bool serre = forme == FormePanneau.volet;
     // Retrait interieur : cartes a ≈ 12 du bord du panneau (desktop) ou de
-    // l'ecran (feuille), titres a ≈ 16 (images CLV-08).
+    // l'ecran (feuille), titres a ≈ 16.
     final double retrait = compact ? AppSpacing.xs : AppSpacing.sm;
     return ListView(
       key: const ValueKey<String>('panneau-supports'),
@@ -280,10 +279,9 @@ class _LigneSupport extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final VoidCallback? ouvrir = onOuvrir;
     final String? surTitre = support.surTitre;
-    // Colonne desktop (image CLV-08, ≈ 328 de large) : la ligne Reprendre
-    // prend aussi le corps resserre, « Les bonnes manieres » tient sur une
-    // ligne a cote d'« Ouvrir ». Plus Jakarta Sans (labelLarge) se retaille
-    // sans risque ; DM Sans (titleSmall) non.
+    // Colonne desktop : la ligne Reprendre prend aussi le corps resserre, « Les
+    // bonnes manieres » tient sur une ligne a cote d'« Ouvrir ». Plus Jakarta
+    // Sans (labelLarge) se retaille sans risque ; DM Sans (titleSmall) non.
     final bool resserre = serre || (!compact && boutonOuvrir);
     final TextStyle base =
         (compact || resserre ? textes.labelLarge : textes.titleSmall) ??

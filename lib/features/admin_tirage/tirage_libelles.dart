@@ -1,5 +1,5 @@
-/// ECHELLE-CTRL-DIRECT-1 : la mise en mots des regles et de l'historique des
-/// tirages. Fonctions pures : l'ecran dit ce que le port rend.
+/// La mise en mots des regles et de l'historique des tirages. Fonctions pures :
+/// l'ecran dit ce que le port rend.
 library;
 
 import '../../core/controle/port_tirage_controle.dart';
@@ -8,9 +8,7 @@ import '../../core/tc_horloge/mon_horloge.dart';
 
 String _deuxChiffres(int n) => n.toString().padLeft(2, '0');
 
-/// « 10/10/2026 à 18:05 », en heure locale.
 String libelleQuandTirage(DateTime date) {
-  // HEURES-PROFIL H2 : a l'heure du profil.
   final DateTime d = chezMoi(date);
   return t.commun.formats.dateHeure(
     date: '${_deuxChiffres(d.day)}/${_deuxChiffres(d.month)}/${d.year}',

@@ -1,14 +1,14 @@
 // FUSEAUX, partie client : l'heure d'une personne vient du fuseau de son
-// profil, pas de l'appareil (garde-cap, 04/11/2026). Pour les ecrans ou une
-// heure ne concerne qu'elle (notifications, Journee, accueil eleve, salle) :
-// une seule heure, « chez vous ».
+// profil, pas de l'appareil. Pour les ecrans ou une heure ne concerne qu'elle
+// (notifications, Journee, accueil eleve, salle) : une seule heure, « chez vous
+// ».
 //
 // Un seul provider pour toute l'application ([monHorlogeProvider], lu a la
 // racine), un seul formateur ([chezMoi], [heureChezMoi]). Le serveur rend le
 // decalage du fuseau du profil (`public.mon_horloge()`, migration
 // 20261109900000) ; le client n'y ajoute aucune regle IANA. Sans ce fuseau
-// (fonction pas encore installee, profil sans fuseau, hors ligne), l'heure
-// de l'appareil, dite comme telle la ou l'ecran en a la place.
+// (fonction pas encore installee, profil sans fuseau, hors ligne), l'heure de
+// l'appareil, dite comme telle la ou l'ecran en a la place.
 
 import 'dart:async';
 
@@ -57,15 +57,15 @@ class MonHorloge {
   final FuseauVu? moi;
 
   /// L'horloge de l'academie (La Mecque, `Asia/Riyadh`, +3 h sans changement
-  /// d'heure), montree en second apres l'heure de la personne (HORLOGE-ET-LIEU,
-  /// H1 et H2, 12/11/2026). `null` tant que le serveur ne la rend pas (fonction
-  /// pas encore installee) : l'ecran ne montre alors pas de seconde heure.
+  /// d'heure), montree en second apres l'heure de la personne. `null` tant que
+  /// le serveur ne la rend pas (fonction pas encore installee) : l'ecran ne
+  /// montre alors pas de seconde heure.
   final FuseauVu? academie;
 
-  /// Vrai quand la personne a CHOISI sa ville (HORLOGE-ET-LIEU, partie B) :
-  /// `moi` est alors le fuseau de sa ville. Faux quand elle n'en a pas choisi :
-  /// `moi` n'est que le fuseau enregistre par defaut, pas un choix. `null`
-  /// quand le serveur ne le dit pas (ancienne version) : l'ancien comportement.
+  /// Vrai quand la personne a CHOISI sa ville : `moi` est alors le fuseau de sa
+  /// ville. Faux quand elle n'en a pas choisi : `moi` n'est que le fuseau
+  /// enregistre par defaut, pas un choix. `null` quand le serveur ne le dit pas
+  /// (ancienne version) : l'ancien comportement.
   final bool? lieuChoisi;
 }
 
@@ -74,16 +74,16 @@ class MonHorloge {
 /// [monHorlogeProvider] seulement.
 MonHorloge? _derniere;
 
-/// L'heure murale de [instant] chez la personne, avec ce qui la fonde.
-/// **La regle des trois cas** (architecte pedagogique, 13/11/2026) :
+/// L'heure murale de [instant] chez la personne, avec ce qui la fonde. **La
+/// regle des trois cas** :
 /// 1. sans ville choisie, l'ecran montre l'heure de l'APPAREIL et le dit ;
 /// 2. avec une ville choisie, l'ecran montre l'heure de la VILLE ;
 /// 3. si l'appareil et la ville donnent deux heures differentes (voyage),
-///    l'ecran montre l'heure de l'appareil et le dit, sans rien modifier au
-///    lieu enregistre.
-/// Cote serveur, sans appareil, le fuseau enregistre sert toujours (jusqu'au
-/// choix de la ville : le serveur ne lit jamais l'appareil). Un serveur qui ne
-/// dit pas `lieu_choisi` garde l'ancien comportement : le fuseau du profil.
+/// l'ecran montre l'heure de l'appareil et le dit, sans rien modifier au lieu
+/// enregistre. Cote serveur, sans appareil, le fuseau enregistre sert toujours
+/// (jusqu'au choix de la ville : le serveur ne lit jamais l'appareil). Un
+/// serveur qui ne dit pas `lieu_choisi` garde l'ancien comportement : le fuseau
+/// du profil.
 ({DateTime murale, bool appareil}) _vue(DateTime instant) {
   final DateTime utc = instant.toUtc();
   final MonHorloge? m = _derniere;
@@ -115,19 +115,18 @@ String heureChezMoi(DateTime instant) => heureDeLAppareil(chezMoi(instant));
 
 /// Le jour civil de [instant] au fuseau du profil, en `DateTime` LOCAL a
 /// minuit, pour les formateurs de date qui appellent eux-memes `toLocal()`
-/// (dateCourteCandidature, dateEcheance) : [chezMoi] rend un `DateTime`
-/// marque UTC qui porte l'heure murale, et `toLocal()` le decalerait une
-/// seconde fois (constat de B, 12/11/2026).
+/// (dateCourteCandidature, dateEcheance) : [chezMoi] rend un `DateTime` marque
+/// UTC qui porte l'heure murale, et `toLocal()` le decalerait une seconde fois.
 DateTime jourChezMoi(DateTime instant) {
   final DateTime m = chezMoi(instant);
   return DateTime(m.year, m.month, m.day);
 }
 
 /// L'instant (UTC) dont l'heure murale, au fuseau du profil, est le
-/// [annee]-[mois]-[jour] a [heure]:[minute] : l'inverse de [chezMoi], pour
-/// un choix fait a l'ecran (HEURES-PROFIL H3, 12/11/2026). Sans fuseau de
-/// profil, ou quand le decalage a cette date n'est pas sur, l'heure de
-/// l'appareil (`DateTime` local), comme [chezMoi].
+/// [annee]-[mois]-[jour] a [heure]:[minute] : l'inverse de [chezMoi], pour un
+/// choix fait a l'ecran. Sans fuseau de profil, ou quand le decalage a cette
+/// date n'est pas sur, l'heure de l'appareil (`DateTime` local), comme
+/// [chezMoi].
 DateTime instantChezMoi(
   int annee,
   int mois,
@@ -199,10 +198,9 @@ bool compteAChange(
 /// Ecoute [flux] (`onAuthStateChange`) et appelle [relire] quand le compte
 /// change par rapport a [compteLu].
 ///
-/// L1-SESSION (audit A1, P0-A, 03/12/2026) : le flux porte aussi des erreurs
-/// (echange d'un lien en echec), rejouees a tout abonne. Sans `onError`,
-/// chacune remontait comme une erreur non traitee. Elle est journalisee
-/// (type seul) et l'ecoute continue.
+/// Le flux porte aussi des erreurs (echange d'un lien en echec), rejouees a
+/// tout abonne. Sans `onError`, chacune remontait comme une erreur non traitee.
+/// Elle est journalisee (type seul) et l'ecoute continue.
 StreamSubscription<AuthState> ecouterChangementCompte(
   Stream<AuthState> flux, {
   required String? compteLu,
@@ -230,8 +228,7 @@ final FutureProvider<MonHorloge?> monHorlogeProvider =
       }
       // Une lecture par compte : on relit quand le compte CHANGE. Le flux
       // rejoue son dernier evenement a chaque abonne (« signedIn » du compte
-      // deja lu) : relire sur ce rejeu relancait la lecture sans fin (des
-      // centaines d'appels a la seconde, constat du 05/11/2026).
+      // deja lu) : relire sur ce rejeu relancait la lecture sans fin.
       final String? compteLu = client.auth.currentUser?.id;
       final StreamSubscription<AuthState> abonnement = ecouterChangementCompte(
         client.auth.onAuthStateChange,

@@ -1,12 +1,12 @@
-// PIECE-SUR-LA-FICHE (carte des gestes de la direction, T13, 16/11/2026) :
 // « valider ou refuser la pièce sur la fiche, en Salle d'examen ».
 //
-// La porte est celle qui existe, `decider_dossier` (`ServiceValidation.decider`),
-// la seule qui décide d'une pièce SEULE : depuis SALLE2-ENTRETIEN
-// (20261125820000) elle laisse un candidat d'avant la salle 3 en `pending_kyc`,
-// et `read_kyc_documents` ne filtre que par genre. `valider_piece_candidat` est
-// « Accueillir » (compte actif, étape confirmée), jamais un geste de pièce.
-// Aucune règle n'est copiée ici : le serveur répond, l'écran dit sa phrase.
+// La porte est celle qui existe, `decider_dossier`
+// (`ServiceValidation.decider`), la seule qui décide d'une pièce SEULE : depuis
+// SALLE2-ENTRETIEN (20261125820000) elle laisse un candidat d'avant la salle 3
+// en `pending_kyc`, et `read_kyc_documents` ne filtre que par genre.
+// `valider_piece_candidat` est « Accueillir » (compte actif, étape confirmée),
+// jamais un geste de pièce. Aucune règle n'est copiée ici : le serveur répond,
+// l'écran dit sa phrase.
 library;
 
 import 'dart:async';
@@ -156,9 +156,9 @@ class _EtatDecisionPiece extends ConsumerState<DecisionPiece> {
   Widget build(BuildContext context) {
     final r = t.admin.candidatures.detail;
     // « Le bouton n'apparaît que si la capacité serveur le permet » : la clé
-    // `gestes.deciderPiece` de `capacites_candidatures()` (CAPACITE-DECIDER-PIECE),
-    // jamais le simple branchement de la porte. Absente (porteur de mission,
-    // serveur plus ancien) : rien n'est rendu (K-56).
+    // `gestes.deciderPiece` de `capacites_candidatures()`, jamais le simple
+    // branchement de la porte. Absente (porteur de mission, serveur plus
+    // ancien) : rien n'est rendu (K-56).
     if (!peutDeciderPiece(ref)) {
       return const SizedBox.shrink(key: DecisionPiece.cle);
     }

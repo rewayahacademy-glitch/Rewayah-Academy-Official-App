@@ -1,5 +1,5 @@
-// V2-a (04/11/2026) : l'adaptateur Supabase des entretiens de la direction,
-// sur les RPC de V1-a (`20261108000001_v1a_entretiens.sql`) et V1-a-bis
+// L'adaptateur Supabase des entretiens de la direction, sur les RPC de V1-a
+// (`20261108000001_v1a_entretiens.sql`) et V1-a-bis
 // (`20261109100000_v1a_bis_super_admin_entretiens.sql`). Le serveur decide de
 // tout ; l'adaptateur traduit ses reponses et ses refus.
 library;

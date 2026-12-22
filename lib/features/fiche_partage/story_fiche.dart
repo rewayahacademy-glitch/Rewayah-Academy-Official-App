@@ -1,8 +1,8 @@
-// LOT 7 (inventaire 59 et 62, « story refaite ») : la fiche au format story
-// (9:16, 1080 x 1920 a l'export), dans la grammaire des affiches : fond violet
-// en aplat, logo blanc, prenom en grand, bande lavande de la situation, puis
-// quelques lignes (horaire, classe, niveau, presence) ; en bas, le billet a
-// encoches et son QR, et le pied de page a medaillon.
+// La fiche au format story (9:16, 1080 x 1920 a l'export), dans la grammaire
+// des affiches : fond violet en aplat, logo blanc, prenom en grand, bande
+// lavande de la situation, puis quelques lignes (horaire, classe, niveau,
+// presence) ; en bas, le billet a encoches et son QR, et le pied de page a
+// medaillon.
 //
 // **Pas de paiement sur la story** : elle est faite pour circuler (statut,
 // groupe de famille) ; le paiement n'est que sur la feuille A4. Pas de mot de

@@ -1,9 +1,7 @@
-// VISAGES (directeur, 12/11/2026, point 8 de
-// docs/current/salle/PLAN-RETOURS-2026-11-12.md) : le fond doux de la salle,
-// a travers la vraie page `/salle` (`SallePage`) et le faux moteur du
-// harnais. Le visuel de l'ouverture (symbole et porte de lumiere) se pose
-// derriere la grille en mode Classe, et jamais quand un document est
-// presente.
+// VISAGES : le fond doux de la salle, a travers la vraie page `/salle`
+// (`SallePage`) et le faux moteur du harnais. Le visuel de l'ouverture (symbole
+// et porte de lumiere) se pose derriere la grille en mode Classe, et jamais
+// quand un document est presente.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;

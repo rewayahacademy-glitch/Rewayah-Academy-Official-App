@@ -1,7 +1,7 @@
-// COURRIELS-2 : l'adaptateur de la langue de communication. Noms de fonctions
-// et parametres, decodage strict, erreurs serveur mappees (22023 langue, 42501
-// refus, PGRST202 fonction absente), langue posee aux donnees d'authentification
-// apres un reglage reussi seulement.
+// L'adaptateur de la langue de communication. Noms de fonctions et parametres,
+// decodage strict, erreurs serveur mappees (22023 langue, 42501 refus, PGRST202
+// fonction absente), langue posee aux donnees d'authentification apres un
+// reglage reussi seulement.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/langues_communication_supabase.dart';

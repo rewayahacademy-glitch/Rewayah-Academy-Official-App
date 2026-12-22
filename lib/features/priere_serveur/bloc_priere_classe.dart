@@ -23,8 +23,7 @@ lectureClassePriereProvider =
           ref.watch(servicePriereProvider).lectureClasse(groupeId),
     );
 
-/// « Prieres et creneau » : le bloc en lecture seule de la fiche d'une classe
-/// (PRIERE-1, P8 et P9).
+/// « Prieres et creneau » : le bloc en lecture seule de la fiche d'une classe.
 ///
 /// Pour chaque creneau de la classe, sur les 12 mois a venir : quelles prieres
 /// de l'enseignant il croise, sur quelles periodes, combien de seances ; le

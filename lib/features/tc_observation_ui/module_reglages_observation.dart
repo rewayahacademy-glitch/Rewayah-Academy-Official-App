@@ -66,7 +66,7 @@ class _ModuleReglagesObservationEtat extends State<ModuleReglagesObservation> {
   );
 
   /// « Augmenter » des deux quotas qui peuvent etre trop bas : le focus y
-  /// revient quand l'enregistrement est presse trop tot (BOUTONS-GRISES-1).
+  /// revient quand l'enregistrement est presse trop tot.
   final FocusNode _focusVisites = FocusNode(debugLabel: 'augmenter-visites');
   final FocusNode _focusTemps = FocusNode(debugLabel: 'augmenter-temps');
 
@@ -80,9 +80,9 @@ class _ModuleReglagesObservationEtat extends State<ModuleReglagesObservation> {
   void _changer(EtatReglagesObservation suivant) =>
       setState(() => _etat = suivant);
 
-  /// Jamais grise (BOUTONS-GRISES-1) : des reglages invalides se disent deja
-  /// sous les quotas ; l'appui les annonce et rend le focus a « Augmenter »
-  /// du premier quota trop bas.
+  /// Jamais grise : des reglages invalides se disent deja sous les quotas ;
+  /// l'appui les annonce et rend le focus a « Augmenter » du premier quota trop
+  /// bas.
   void _enregistrer() {
     final Set<InvaliditeReglages> problemes = _etat.invalidites;
     if (problemes.isEmpty) {
@@ -127,7 +127,7 @@ class _ModuleReglagesObservationEtat extends State<ModuleReglagesObservation> {
         Text(t.tc.observation.reglages.intro, style: textes.bodyMedium),
         Ecart.vXl,
         // Trois choix fermes : `ChoiceCardGroup` sans saisie libre est le seul
-        // point d'entree d'un choix propose a l'utilisateur (ADR-013).
+        // point d'entree d'un choix propose a l'utilisateur.
         ChoiceCardGroup(
           options: <OptionChoix>[
             OptionChoix(

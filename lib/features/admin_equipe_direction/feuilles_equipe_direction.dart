@@ -1,14 +1,14 @@
-// GESTION-ELEVES, V1-E-EQUIPE : les feuilles de la page « Equipe de la
-// direction » : inviter un collaborateur, enregistrer des changements de
-// capacites, liberer un dossier, regler une alerte.
+// V1-E-EQUIPE : les feuilles de la page « Equipe de la direction » : inviter un
+// collaborateur, enregistrer des changements de capacites, liberer un dossier,
+// regler une alerte.
 //
-// Ce sont des actions SENSIBLES (DECISION-FLUIDITE : droits, compte) : on les
-// attend, le bouton dit l'attente (`enCours`), rien n'est montre avant la
-// reponse du serveur. Le serveur exige la double verification pour inviter et
-// pour donner ou retirer une capacite : en aal1, le code est demande puis le
-// geste rejoue (`avecDoubleVerification`). Une cle d'idempotence est gardee
-// tant que rien n'a change, pour rejouer un essai non confirme sans rien
-// ecrire deux fois ; un motif d'au moins 3 signes est exige (contrat §1.4).
+// Ce sont des actions SENSIBLES : on les attend, le bouton dit l'attente
+// (`enCours`), rien n'est montre avant la reponse du serveur. Le serveur exige
+// la double verification pour inviter et pour donner ou retirer une capacite :
+// en aal1, le code est demande puis le geste rejoue (`avecDoubleVerification`).
+// Une cle d'idempotence est gardee tant que rien n'a change, pour rejouer un
+// essai non confirme sans rien ecrire deux fois ; un motif d'au moins 3 signes
+// est exige.
 library;
 
 import 'dart:async';
@@ -37,7 +37,7 @@ import '../mfa_controleur/double_verification.dart';
 import 'libelles_equipe_direction.dart';
 import 'liste_capacites.dart';
 
-/// Un motif est valable de 3 a 500 signes (contrat §1.4).
+/// Un motif est valable de 3 a 500 signes.
 bool motifValable(String motif) {
   final int n = motif.trim().length;
   return n >= 3 && n <= 500;
@@ -181,13 +181,12 @@ Widget champMotif({
 
 /// La feuille « Inviter une personne » : deux chemins. « Une personne déjà
 /// inscrite » (enseignant, comptable) : on la cherche, elle reçoit l'invitation
-/// dans son application et ne reçoit les capacités que si elle accepte.
-/// « Une nouvelle personne » : par son adresse e-mail, comme avant ; si
-/// l'adresse est celle d'un compte existant, le serveur bascule vers
-/// l'invitation du compte.
+/// dans son application et ne reçoit les capacités que si elle accepte. « Une
+/// nouvelle personne » : par son adresse e-mail, comme avant ; si l'adresse est
+/// celle d'un compte existant, le serveur bascule vers l'invitation du compte.
 ///
-/// EQUIPE-UNE-ENTREE : c'est la seule porte pour donner des droits a quelqu'un.
-/// Le super administrateur peut y joindre une mission sur les candidatures des
+/// C'est la seule porte pour donner des droits a quelqu'un. Le super
+/// administrateur peut y joindre une mission sur les candidatures des
 /// enseignants (`BlocMission`, facultatif) ; elle n'est accordee qu'a
 /// l'acceptation, ou a la creation du compte. Avec une mission, « Aucune
 /// capacite » devient possible.
@@ -405,7 +404,7 @@ class _EtatInviterCollaborateur
     ];
     return <Widget>[
       // Une recherche, jamais la liste de tous les comptes : le champ est pret
-      // a ecrire des l'ouverture (EQUIPE-UNE-ENTREE).
+      // a ecrire des l'ouverture.
       ZoneSaisie(
         cleChamp: const ValueKey<String>('equipe-direction-recherche'),
         controleur: _recherche,

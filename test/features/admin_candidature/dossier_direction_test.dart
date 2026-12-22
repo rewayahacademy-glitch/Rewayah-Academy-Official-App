@@ -1,11 +1,9 @@
-// DOSSIER-DIRECTION (PE-C1, PE-C2, PE-C10, 20/11/2026).
-//
 // - PE-C1 : la reference du dossier depuis un profil (lecture, repli), et la
-//   notification d'un candidat qui ouvre son dossier ;
+// notification d'un candidat qui ouvre son dossier ;
 // - PE-C2 : la synthese en tete du dossier (ce qui manque, piece, derniere
-//   connexion, anciennete) et « Accueillir demande une piece verifiee » ;
+// connexion, anciennete) et « Accueillir demande une piece verifiee » ;
 // - PE-C10 : « Demander un complement » s'ouvre avec les elements manquants
-//   deja coches.
+// deja coches.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -327,8 +325,8 @@ void main() {
     });
 
     test('notification : la reference ouvre le dossier', () {
-      // PERSONNES-UNE-PAGE (e) : le dossier porte la file de la page
-      // « Personnes » (vue Candidats), pour y revenir.
+      // Le dossier porte la file de la page « Personnes » (vue Candidats), pour
+      // y revenir.
       const String dossier =
           '/admin/personnes/candidatures/CAND-00012?vue=candidats&depuis=liste';
       expect(

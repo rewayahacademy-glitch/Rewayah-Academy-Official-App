@@ -55,8 +55,6 @@ AccesSalle _acces({bool camera = false}) => AccesSalle(
   expireLe: DateTime.now().add(const Duration(minutes: 10)),
 );
 
-/// La presence que le serveur rend pour l'eleve lui-meme : « sortie », comme
-/// sur la capture du directeur du 12/11 au soir.
 FauxServicePresence _presenceSortie() => FauxServicePresence(
   lignes: <PresenceParticipant>[
     PresenceParticipant(

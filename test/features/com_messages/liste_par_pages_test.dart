@@ -1,8 +1,7 @@
-// PERF-C (directeur, 29/11/2026 : « il faut penser performance ») : la liste
-// des conversations se lit par pages de 50 (`com_lister_fils_resume`, PERF-S
-// #767) au lieu de tous les messages de tous les fils. Le pied de liste
-// (`PiedDeListe`) dit la tranche ; le total n'est dit qu'a la derniere page,
-// le serveur ne le rendant pas. Un port sans pages garde la liste entiere.
+// La liste des conversations se lit par pages de 50 au lieu de tous les
+// messages de tous les fils. Le pied de liste (`PiedDeListe`) dit la tranche ;
+// le total n'est dit qu'a la derniere page, le serveur ne le rendant pas. Un
+// port sans pages garde la liste entiere.
 //
 // Captures R3 (jamais sans CAPTURE_DIR) : la page Messages, premiere et
 // derniere page de la liste, 390 et 1440.
@@ -60,10 +59,9 @@ class _PortParPages extends FauxMessagesMetier implements PortPagesFils {
   }
 }
 
-/// PERF-C (coordinateur, 30/11/2026) : 600 conversations, comme la direction
-/// en production (598 le 30/11). L'activite recule d'une heure par fil ; un
-/// seul fil non lu (position [nonLu]) et un seul nouveau (position
-/// [nouveau]). Compte les pages lues et les lectures des non-lus.
+/// 600 conversations, comme la direction en production. L'activite recule d'une
+/// heure par fil ; un seul fil non lu (position [nonLu]) et un seul nouveau
+/// (position [nouveau]). Compte les pages lues et les lectures des non-lus.
 class _Port600 extends FauxMessagesMetier
     implements PortPagesFils, LectureNonLus {
   /// La position du seul fil non lu.

@@ -1,7 +1,7 @@
-// POSTULER-ICI-RETOUR (16/11/2026) : capture de l'ecran ou la personne reprend
-// quand la marque « candidature=1 » revient dans l'adresse de retour du lien de
-// connexion (porte sans code fermee : la phrase et le champ du code), 360,
-// francais et arabe. Donnees fictives. Saute sans CAPTURE_DIR.
+// Capture de l'ecran ou la personne reprend quand la marque « candidature=1 »
+// revient dans l'adresse de retour du lien de connexion (porte sans code fermee
+// : la phrase et le champ du code), 360, francais et arabe. Donnees fictives.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

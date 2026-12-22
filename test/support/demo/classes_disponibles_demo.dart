@@ -1,10 +1,9 @@
-// Les Classes disponibles (ENS-06, EN-5) de la demonstration enseignant.
+// Les Classes disponibles de la demonstration enseignant.
 //
-// Aucun serveur ne les nourrit (BR-1) : la section n'existe qu'en
-// demonstration, ou `demo_enseignant_page.dart` la pose dans l'ecran des
-// disponibilites par `sectionClassesDisponiblesProvider`. Deplacee hors de
-// `creneaux_page.dart` (lot DEMO-PROD, 04/11/2026) : l'ecran reel ne depend
-// plus d'aucun type de la demonstration.
+// Aucun serveur ne les nourrit : la section n'existe qu'en demonstration, ou
+// `demo_enseignant_page.dart` la pose dans l'ecran des disponibilites par
+// `sectionClassesDisponiblesProvider`. Deplacee hors de `creneaux_page.dart` :
+// l'ecran reel ne depend plus d'aucun type de la demonstration.
 
 import 'package:flutter/material.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -66,7 +65,7 @@ String _jour(int jour) => jourCapitalise(jour);
 /// « Lundi, Mercredi, Vendredi » : tous les jours du rendez-vous.
 String _recurrence(OffreClasseDemo offre) => offre.jours.map(_jour).join(', ');
 
-/// Section « Classes disponibles » (doc 04 §15.6, §15.7).
+/// Section « Classes disponibles ».
 class ClassesDisponiblesDemo extends StatefulWidget {
   /// Cree la section.
   const ClassesDisponiblesDemo({required this.offres, super.key});
@@ -121,8 +120,8 @@ class _ClassesDisponiblesEtat extends State<ClassesDisponiblesDemo> {
   }
 
   /// Une Classe disponible : nom, niveau, langue, jours et heure. Seule
-  /// l'exception porte une pastille (E2) ; seule une Classe disponible
-  /// s'ouvre sur son detail, avec un chevron (ENS-06B).
+  /// l'exception porte une pastille (E2) ; seule une Classe disponible s'ouvre
+  /// sur son detail, avec un chevron.
   LigneRubrique _ligneOffre(OffreClasseDemo offre, EtatOffreDemo etat) {
     final bool ouvrable = etat == EtatOffreDemo.disponible;
     final String heure = LibellesGroupe.insecable(
@@ -135,8 +134,7 @@ class _ClassesDisponiblesEtat extends State<ClassesDisponiblesDemo> {
       legende: <String>[
         '${t.creneaux.niveau(niveau: '${offre.niveau}')} · ${offre.langue}',
         '${_recurrence(offre)} · $heure',
-        // La charge de l'ENSEIGNANT, pas la capacite de la Classe
-        // (00_MAQUETTES, ENS-06 R3).
+        // La charge de l'ENSEIGNANT, pas la capacite de la Classe.
         if (etat == EtatOffreDemo.limiteAtteinte)
           t.enseignant.creneaux.limiteDetail,
       ].join('\n'),
@@ -146,12 +144,9 @@ class _ClassesDisponiblesEtat extends State<ClassesDisponiblesDemo> {
   }
 }
 
-/// `ENS-06B` : le detail d'une Classe disponible, sa confirmation, puis un
-/// succes honnete (E7).
-///
 /// L'enseignant voit tout le rendez-vous avant de s'engager : il accepte la
-/// Classe entiere (doc 04 §16.2). **En demonstration, rien n'est envoye** :
-/// le succes le dit, et la Classe passe a « En attente de validation ».
+/// Classe entiere. **En demonstration, rien n'est envoye** : le succes le dit,
+/// et la Classe passe a « En attente de validation ».
 ///
 /// Les champs que la source ne donne pas (public, capacite, date de debut,
 /// parcours) ne sont pas rendus plutot qu'inventes.
@@ -190,7 +185,7 @@ class _DetailOffrePageEtat extends State<DetailOffrePage> {
   ];
 
   /// La confirmation « Confirmer cette Classe ? », qui rappelle tous les jours
-  /// avant l'envoi (doc 04 §16.4).
+  /// avant l'envoi.
   Future<void> _confirmer() async {
     final OffreClasseDemo offre = widget.offre;
     final bool? ok = await AppBottomSheet.ouvrir<bool>(
@@ -278,7 +273,6 @@ class _DetailOffrePageEtat extends State<DetailOffrePage> {
         ),
         Ecart.vLg,
         if (_demandee) ...<Widget>[
-          // Succes E7 et doc 04 §16.5, annonce une fois, poliment.
           Semantics(
             liveRegion: true,
             child: Column(

@@ -1,9 +1,8 @@
-// La vue globale de la Finance pour la direction (FI-1c, guide Finance V4
-// §1.5, §5.6 ; FI-BR-12).
+// La vue globale de la Finance pour la direction.
 //
-// Encaissement, revenu, solde client, charge et marge toujours SEPARES
-// (FI21) ; la marge de reference n'est jamais une sanction ni un blocage.
-// Un essai ne compte jamais comme payant (FI4).
+// Encaissement, revenu, solde client, charge et marge toujours SEPARES (FI21) ;
+// la marge de reference n'est jamais une sanction ni un blocage. Un essai ne
+// compte jamais comme payant (FI4).
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,8 +72,7 @@ class AlerteFinance {
   final Montant? montant;
 }
 
-/// Un montant d'un mois, point d'une serie de la vue globale (revue
-/// FI-VAGUE-R R6-01 ; revue 12 d).
+/// Un montant d'un mois, point d'une serie de la vue globale.
 @immutable
 class MontantMensuel {
   /// Cree le point.
@@ -126,9 +124,8 @@ class PartRevenu {
   final Montant montant;
 }
 
-/// Un etat de paiement des profils (maquette 09 « État des paiements » ;
-/// revue FI-VAGUE-R R6-02, revue 12 g). Un etat se dit par son nom, jamais
-/// par la couleur seule (FI17).
+/// Un etat de paiement des profils. Un etat se dit par son nom, jamais par la
+/// couleur seule (FI17).
 enum EtatPaiementsProfils {
   /// La periode du mois est financee.
   finances,
@@ -181,7 +178,7 @@ class EncaissementClasse {
   final Montant encaisse;
 }
 
-/// Les sept indicateurs de la vue globale (revue FI-1a ligne 12).
+/// Les sept indicateurs de la vue globale.
 @immutable
 class VueGlobaleFinance {
   /// Cree la vue.
@@ -221,10 +218,10 @@ class VueGlobaleFinance {
   /// **Marge sur la seule paie des enseignants** : (revenu academique - paie
   /// des enseignants) / revenu academique. Aucune autre charge n'y entre
   /// (plateforme, paiement, Internet, direction). Elle ne se compare donc
-  /// JAMAIS aux references nettes de la politique (environ 30 % net, guide
-  /// §1.5, `margeReferencePourMille`), qui supposent toutes les charges : une
-  /// marge sur paie de 79 % n'est pas une marge nette au-dessus de l'objectif.
-  /// La demonstration (`DonneesFinanceDemo.vueGlobale`) suit ce contrat.
+  /// JAMAIS aux references nettes de la politique, qui supposent toutes les
+  /// charges : une marge sur paie de 79 % n'est pas une marge nette au-dessus
+  /// de l'objectif. La demonstration (`DonneesFinanceDemo.vueGlobale`) suit ce
+  /// contrat.
   final int? margeProjeteePourMille;
 
   /// Le montant des impayes.
@@ -253,8 +250,8 @@ class VueGlobaleFinance {
   /// Le revenu academique du mois de la vue, par type d'eleve.
   final List<PartRevenu> revenuParType;
 
-  /// L'etat des paiements des profils du mois, dans l'ordre rendu (revue
-  /// FI-VAGUE-R R6-02). Vide quand la source ne le rend pas.
+  /// L'etat des paiements des profils du mois, dans l'ordre rendu. Vide quand
+  /// la source ne le rend pas.
   final List<CompteEtatPaiements> etatPaiements;
 
   /// Les classes qui ont le plus encaisse sur le mois, la premiere d'abord.
@@ -269,8 +266,7 @@ class VueGlobaleFinance {
 /// Les longueurs de dessin des barres d'un graphique, entre 0 et 1 : chaque
 /// valeur sur la plus grande de [valeurs] (0 partout quand aucune n'est
 /// positive, 0 pour une valeur negative). Une geometrie de dessin, jamais un
-/// chiffre affiche : les nombres lus a cote des barres sont ceux de la
-/// source (revue FI-VAGUE-R R6-01).
+/// chiffre affiche : les nombres lus a cote des barres sont ceux de la source.
 List<double> longueursDeBarres(List<int> valeurs) {
   int plusGrande = 0;
   for (final int v in valeurs) {
@@ -281,21 +277,21 @@ List<double> longueursDeBarres(List<int> valeurs) {
   ];
 }
 
-/// La Finance de la direction. Series, repartition, cibles d'alerte, etat
-/// des paiements, classement des classes et derniers mouvements arrivent par
-/// la meme lecture (FI-BR-12, revue FI-VAGUE-R R6-01, R6-02, R6-04).
+/// La Finance de la direction. Series, repartition, cibles d'alerte, etat des
+/// paiements, classement des classes et derniers mouvements arrivent par la
+/// meme lecture.
 abstract interface class PortFinanceDirection {
-  /// La vue globale du mois [mois] (premier jour), ou du mois en cours quand
-  /// il est nul (FI-BR-12 ; choix du mois, revue FI-VAGUE-R R6-03, FI-Q18).
+  /// La vue globale du mois [mois] (premier jour), ou du mois en cours quand il
+  /// est nul.
   Future<VueGlobaleFinance> vueGlobale({DateTime? mois});
 
-  /// Les mois que la source sait rendre, le plus recent d'abord (premier
-  /// jour de chaque mois) : le choix du mois ne propose qu'eux, jamais un
-  /// mois invente (FI-BR-12).
+  /// Les mois que la source sait rendre, le plus recent d'abord (premier jour
+  /// de chaque mois) : le choix du mois ne propose qu'eux, jamais un mois
+  /// invente.
   Future<List<DateTime>> moisDisponibles();
 }
 
-/// **Aucune source serveur a ce jour** (FI-BR-12).
+/// **Aucune source serveur a ce jour**.
 class FinanceDirectionIndisponible implements PortFinanceDirection {
   /// Cree l'implementation.
   const FinanceDirectionIndisponible();
@@ -315,11 +311,11 @@ final Provider<PortFinanceDirection> portFinanceDirectionProvider =
       (Ref _) => const FinanceDirectionIndisponible(),
     );
 
-/// PORTS-DIRECTION (pilote, 11/11/2026) : vrai quand l'onglet « Vue globale » de la Finance a un serveur,
-/// c'est-a-dire quand [portFinanceDirectionProvider] n'est plus [FinanceDirectionIndisponible]. Faux en production
-/// tant qu'aucun adaptateur n'est branche dans `lib/main.dart` : l'entree
-/// n'est pas montree, jamais un « indisponible ». La demonstration le
-/// surcharge et la garde ouverte.
+/// Vrai quand l'onglet « Vue globale » de la Finance a un serveur, c'est-a-dire
+/// quand [portFinanceDirectionProvider] n'est plus
+/// [FinanceDirectionIndisponible]. Faux en production tant qu'aucun adaptateur
+/// n'est branche dans `lib/main.dart` : l'entree n'est pas montree, jamais un «
+/// indisponible ». La demonstration le surcharge et la garde ouverte.
 final Provider<bool> vueGlobaleFinanceOuverteProvider = Provider<bool>(
   (Ref ref) =>
       ref.watch(portFinanceDirectionProvider) is! FinanceDirectionIndisponible,

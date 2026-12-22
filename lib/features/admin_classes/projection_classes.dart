@@ -1,12 +1,12 @@
-// La projection des classes sur grand ecran (GESTION-CLASSES, CL-E2, maquette
-// « Projection ») : les classes ouvertes en grandes cartes, lisibles de loin,
-// sans barre laterale. Une page du routeur (`/admin/classes/projection`), qui
-// se quitte par « Quitter » ou la touche Echap.
+// La projection des classes sur grand ecran : les classes ouvertes en grandes
+// cartes, lisibles de loin, sans barre laterale. Une page du routeur
+// (`/admin/classes/projection`), qui se quitte par « Quitter » ou la touche
+// Echap.
 //
 // Ce que la lecture ne donne pas encore : « En direct » (aucune lecture des
 // seances en cours dans `lister_classes`). La carte dit la prochaine seance, a
-// l'heure de la personne qui regarde, calculee depuis les creneaux de la
-// classe ; la classe en direct n'est pas mise en tete. Dit au pilote.
+// l'heure de la personne qui regarde, calculee depuis les creneaux de la classe
+// ; la classe en direct n'est pas mise en tete.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

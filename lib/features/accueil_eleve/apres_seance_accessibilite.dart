@@ -152,8 +152,8 @@ class ApresSeanceAccessibilite extends StatelessWidget {
   /// Etat hors ligne.
   static const Key cleHorsLigne = ValueKey<String>('ma6-hors-ligne');
 
-  /// La prochaine seance, date ET heure du profil (« Lundi 5 octobre a
-  /// 18:00 »), meme format que le reste de l'application (HEURES-PROFIL H1).
+  /// La prochaine seance, date ET heure du profil (« Lundi 5 octobre a 18:00
+  /// »), meme format que le reste de l'application.
   static String libelleProchaine(DateTime debutUtc) {
     final DateTime local = chezMoi(debutUtc);
     return t.accessibilite.apres.prochaineDateHeure(
@@ -312,7 +312,7 @@ class ApresSeanceAccessibilite extends StatelessWidget {
             const SizedBox(height: AppSpacing.section),
             message,
           ],
-          // SALLE-1E (28) : « pas encore relie » n'est plus dit a l'eleve.
+          // « pas encore relie » n'est plus dit a l'eleve.
           if (travail.isNotEmpty && !montreNonRelie) ...<Widget>[
             const SizedBox(height: AppSpacing.section),
             SectionHeader(titre: LibellesGroupe.avantProchainCours),
@@ -381,9 +381,9 @@ class ApresSeanceAccessibilite extends StatelessWidget {
   }
 }
 
-/// MA-APRES-1 : l'ecran unique de fin, monte par la VRAIE salle en Mode
-/// Accessibilite. Il lit la Classe par les memes fournisseurs que l'Espace
-/// Groupe (aucun appel serveur nouveau) et en tire l'un des cinq etats.
+/// L'ecran unique de fin, monte par la VRAIE salle en Mode Accessibilite. Il
+/// lit la Classe par les memes fournisseurs que l'Espace Groupe (aucun appel
+/// serveur nouveau) et en tire l'un des cinq etats.
 class ApresSeanceSalle extends ConsumerWidget {
   /// Cree l'ecran branche.
   const ApresSeanceSalle({
@@ -421,8 +421,6 @@ class ApresSeanceSalle extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H1 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final String? id = groupeId;

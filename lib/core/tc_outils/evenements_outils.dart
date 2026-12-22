@@ -1,22 +1,19 @@
 import 'package:flutter/foundation.dart';
 
 import '../tc_bibliotheque/content_position.dart';
-import '../tc_bibliotheque/content_range.dart';
 import '../tc_realtime/port_realtime_pedagogique.dart';
 import 'annotation_layer.dart';
 import 'intention_pedagogique.dart';
-import 'masquage.dart';
 
 /// Ce que les outils pedagogiques ont a dire au reste de la classe.
 ///
 /// **Agent D ne transporte rien.** Il produit ces evenements et les confie au
 /// port d'Agent F ([DiffusionOutils]) : aucun appel a LiveKit, aucune `Room`,
-/// aucun canal de donnees ouvert ici. L'interdiction est nominative dans
-/// `TEACHING_CORE_FILE_OWNERSHIP.md`.
+/// aucun canal de donnees ouvert ici.
 ///
 /// Chaque evenement porte **lui-meme** le canal qui lui convient : c'est la
-/// regle « paquets legers pendant le geste, version compacte et stable a la
-/// fin » (spec section 8.3), et elle ne doit pas dependre de l'appelant.
+/// regle « paquets legers pendant le geste, version compacte et stable a la fin
+/// » (spec section 8.3), et elle ne doit pas dependre de l'appelant.
 @immutable
 sealed class EvenementOutil {
   const EvenementOutil();
@@ -109,8 +106,6 @@ class EvenementTraitTermine extends EvenementOutil {
       'points': _pointsJson(trait.points),
       'outil': trait.outil.valeurSql,
       'intention': trait.intention?.valeurSql,
-      // Plan de la salle du 26/10/2026 : la couleur franche, a cote de
-      // l'intention ; un client plus ancien l'ignore et peint l'intention.
       'couleur': trait.couleur?.valeurSql,
       'pression': trait.pression,
       'inclinaison': trait.inclinaison,
@@ -162,105 +157,6 @@ class EvenementPointeur extends EvenementOutil {
   @override
   Map<String, dynamic> charge() => <String, dynamic>{
     'position': position == null ? null : _positionJson(position!),
-  };
-}
-
-/// Un marqueur semantique a ete pose ou retire. **Fiable** : c'est une
-/// metadonnee de plage, elle survit a la seance.
-@immutable
-class EvenementMarqueur extends EvenementOutil {
-  /// Annonce la pose d'un marqueur.
-  const EvenementMarqueur.pose({
-    required this.coucheId,
-    required MarqueurSemantique this.marqueur,
-  }) : marqueurId = null,
-       retire = false;
-
-  /// Annonce le retrait d'un marqueur.
-  const EvenementMarqueur.retrait({
-    required this.coucheId,
-    required String this.marqueurId,
-  }) : marqueur = null,
-       retire = true;
-
-  /// La couche concernee.
-  final String coucheId;
-
-  /// Le marqueur pose, quand il s'agit d'une pose.
-  final MarqueurSemantique? marqueur;
-
-  /// Le marqueur retire, quand il s'agit d'un retrait.
-  final String? marqueurId;
-
-  /// Vrai pour un retrait.
-  final bool retire;
-
-  @override
-  CanalFiabilite get canal => CanalFiabilite.fiable;
-
-  @override
-  String get type => 'tc.outils.marqueur';
-
-  @override
-  Map<String, dynamic> charge() => <String, dynamic>{
-    'couche_id': coucheId,
-    'retire': retire,
-    if (marqueur != null)
-      'marqueur': <String, dynamic>{
-        'id': marqueur!.id,
-        'plage': _plageJson(marqueur!.plage),
-        'intention': marqueur!.intention.valeurSql,
-        'note': marqueur!.note,
-      },
-    if (marqueurId != null) 'marqueur_id': marqueurId,
-  };
-}
-
-/// Le focus de la classe a change. **Fiable.**
-@immutable
-class EvenementFocus extends EvenementOutil {
-  /// Annonce la plage mise au centre, ou `null` pour sortir du focus.
-  const EvenementFocus({required this.plage});
-
-  /// La plage au centre, ou `null`.
-  final ContentRange? plage;
-
-  @override
-  CanalFiabilite get canal => CanalFiabilite.fiable;
-
-  @override
-  String get type => 'tc.outils.focus';
-
-  @override
-  Map<String, dynamic> charge() => <String, dynamic>{
-    'plage': plage == null ? null : _plageJson(plage!),
-  };
-}
-
-/// Le masquage a change. **Fiable.**
-@immutable
-class EvenementMasquage extends EvenementOutil {
-  /// Annonce l'etat courant du masquage.
-  const EvenementMasquage({required this.plan});
-
-  /// Le plan complet, et non un delta : un eleve qui arrive en retard doit
-  /// pouvoir se remettre a jour avec un seul message.
-  final PlanMasquage plan;
-
-  @override
-  CanalFiabilite get canal => CanalFiabilite.fiable;
-
-  @override
-  String get type => 'tc.outils.masquage';
-
-  @override
-  Map<String, dynamic> charge() => <String, dynamic>{
-    'masquees': <Map<String, dynamic>>[
-      for (final ContentRange plage in plan.plages) _plageJson(plage),
-    ],
-    'revelees': <Map<String, dynamic>>[
-      for (final ContentRange plage in plan.revelees) _plageJson(plage),
-    ],
   };
 }
 
@@ -316,13 +212,6 @@ Map<String, dynamic> _positionJson(ContentPosition position) =>
       'section_id': position.sectionId,
       'fraction': position.fraction,
     };
-
-Map<String, dynamic> _plageJson(ContentRange plage) => <String, dynamic>{
-  'resource_id': plage.resourceId,
-  'resource_version_id': plage.resourceVersionId,
-  'debut': _positionJson(plage.debut),
-  'fin': _positionJson(plage.fin),
-};
 
 List<Map<String, double>> _pointsJson(List<PointNormalise> points) =>
     <Map<String, double>>[

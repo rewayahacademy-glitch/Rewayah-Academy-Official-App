@@ -1,10 +1,10 @@
-// L'adaptateur Supabase des vignettes (BIBLIOTHEQUE-UNE).
+// L'adaptateur Supabase des vignettes.
 //
 // Une carte demande l'URL de sa vignette ; les cartes d'un meme ecran sont
 // construites dans la meme image, donc leurs demandes sont REGROUPEES en un
-// seul appel a la fonction Edge `bibliotheque-lecture` (action `vignettes`,
-// 100 documents au plus). Le serveur ne signe que ce que l'appelant lit. Une
-// URL est gardee en memoire moins longtemps qu'elle ne vit (300 s au serveur) ;
+// seul appel a la fonction Edge `bibliotheque-lecture` (action `vignettes`, 100
+// documents au plus). Le serveur ne signe que ce que l'appelant lit. Une URL
+// est gardee en memoire moins longtemps qu'elle ne vit (300 s au serveur) ;
 // aucune cle de stockage ne transite.
 
 import 'dart:async';

@@ -1,10 +1,9 @@
-// H1 PAIEMENT (harmonisation du 17/12/2026) : l'ecran « Paiement » du tuteur
-// sur le vrai routeur (`/tuteur/foyer/recharge`), avec les mots du lot
-// (« Payer », « Profils a payer », la phrase des prix sans taxe ajoutee).
-// 390 de large, francais et arabe, vraies polices.
+// H1 PAIEMENT : l'ecran « Paiement » du tuteur sur le vrai routeur
+// (`/tuteur/foyer/recharge`), avec les mots du lot (« Payer », « Profils a
+// payer », la phrase des prix sans taxe ajoutee). 390 de large, francais et
+// arabe, vraies polices.
 //
-// Saute sans CAPTURE_DIR. Usage : CAPTURE_DIR=docs/current/captures/E2E/h1-paiement \
-//   flutter test --no-pub test/features/foyer/h1_paiement_capture_test.dart
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

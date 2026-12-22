@@ -1,10 +1,10 @@
-/// SUIVI-ATTENTE (S5) : l'entree « Me presenter aux familles » dans Mes
-/// classes, pour les classes nees depuis moins de 30 jours.
+/// L'entree « Me presenter aux familles » dans Mes classes, pour les classes
+/// nees depuis moins de 30 jours.
 ///
-/// Une ligne par classe recente, qui ouvre l'ecran « Me presenter ». Rien
-/// n'est rendu sans classe recente, ni tant que les Messages ne sont pas
-/// branches (pas de bouton qui ne peut pas aboutir). L'ecart avec ce qui
-/// precede ne se pose que si une ligne est rendue.
+/// Une ligne par classe recente, qui ouvre l'ecran « Me presenter ». Rien n'est
+/// rendu sans classe recente, ni tant que les Messages ne sont pas branches
+/// (pas de bouton qui ne peut pas aboutir). L'ecart avec ce qui precede ne se
+/// pose que si une ligne est rendue.
 library;
 
 import 'package:flutter/material.dart';

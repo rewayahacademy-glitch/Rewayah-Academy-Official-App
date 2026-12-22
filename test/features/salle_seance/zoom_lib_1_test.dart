@@ -1,16 +1,13 @@
-// ZOOM-LIB-1 (releve par la verification de DOCK-X2-1, 09/10/2026).
-//
 // (n1) La barre du support de l'eleve, sur ordinateur : le libelle « Zoom
 // local, sans effet sur les autres » partait en ellipse (« Zoom loc… ») et
 // disparaissait a 1200 x2 : le calcul du repli d'Agrandir ne comptait pas sa
-// largeur. Il est mesure ; quand la place manque, il passe sur sa propre
-// ligne (deux lignes s'il le faut, coupees entre les mots), jamais d'ellipse.
-// (n2) La rangee du zoom passe par verifierAucunMotCoupe.
-// (n5) A 200 px de large, texte x2, la rangee debordait (exception) : elle
-// se replie maintenant sans exception.
-// (n4) En droite a gauche, les phrases francaises du support de
-// demonstration gardaient le sens de l'arbre : leur point final passait en
-// tete (« .Ecouter avec calme »). Elles gardent le sens de leur langue.
+// largeur. Il est mesure ; quand la place manque, il passe sur sa propre ligne
+// (deux lignes s'il le faut, coupees entre les mots), jamais d'ellipse. (n2) La
+// rangee du zoom passe par verifierAucunMotCoupe. (n5) A 200 px de large, texte
+// x2, la rangee debordait (exception) : elle se replie maintenant sans
+// exception. (n4) En droite a gauche, les phrases francaises du support de
+// demonstration gardaient le sens de l'arbre : leur point final passait en tete
+// (« .Ecouter avec calme »). Elles gardent le sens de leur langue.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;

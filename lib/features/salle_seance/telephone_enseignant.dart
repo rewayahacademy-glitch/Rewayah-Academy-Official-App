@@ -1,24 +1,19 @@
-// Fiche 1 de la salle au telephone (26/10/2026, docs/current/maquettes/salle/
-// FICHE-1-TELEPHONE-2026-10-26.md) : l'enseignant sous 840 points de large
+// Fiche 1 de la salle au telephone : l'enseignant sous 840 points de large
 // (telephone, iPad en portrait).
 //
-// Historique (26/10/2026, remplace par GRILLE-COMMANDES du 11/11/2026,
-// journal D-027, et par DYNAMIQUE-CHRONO-1 du 12/11/2026) : au repos, l'ile
-// en haut et « Commandes » en bas ; un tiroir a deux onglets. Aujourd'hui : la
-// Dynamique chrono dans sa rangee reservee en haut ; une barre unique de six
-// cases (Micro, Camera, Eleves, Pointeur, Plus, Quitter,
-// `BarreCommandesTelephone`) ; « Plus » ouvre le tiroir « Bibliotheque et
-// outils ». Le mot « Commandes » n'existe plus a l'ecran. Toucher la capsule
+// Historique : au repos, l'ile en haut et « Commandes » en bas ; un tiroir a
+// deux onglets. Aujourd'hui : la Dynamique chrono dans sa rangee reservee en
+// haut ; une barre unique de six cases (Micro, Camera, Eleves, Pointeur, Plus,
+// Quitter, `BarreCommandesTelephone`) ; « Plus » ouvre le tiroir « Bibliotheque
+// et outils ». Le mot « Commandes » n'existe plus a l'ecran. Toucher la capsule
 // de sa video deplie le profil.
 //
-// TELEPHONE-REDUIT (cahier de la salle §9, 11/11/2026,
-// docs/current/UX_REVIEW_TELEPHONE-REDUIT.md) : sous 600 points, le tiroir
-// n'a plus d'onglets ; l'ecriture et le tableau restent sur tablette et
-// ordinateur, une phrase le dit ; le Pointeur est une case de la barre.
-// Les eleves montent en feuille du bas, leurs cartes se deplient sur place.
-// Rien de neuf : le cadre est [PanneauSeance] (feuille), la Bibliotheque
-// [PanneauBibliothequeSalle], les tuiles [TuileCommandeSalle], les eleves
-// [PanneauEleves].
+// Sous 600 points, le tiroir n'a plus d'onglets ; l'ecriture et le tableau
+// restent sur tablette et ordinateur, une phrase le dit ; le Pointeur est une
+// case de la barre. Les eleves montent en feuille du bas, leurs cartes se
+// deplient sur place. Rien de neuf : le cadre est [PanneauSeance] (feuille), la
+// Bibliotheque [PanneauBibliothequeSalle], les tuiles [TuileCommandeSalle], les
+// eleves [PanneauEleves].
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -63,20 +58,18 @@ import 'vue_seance.dart';
 /// l'appel est dans la pilule, jamais dans un onglet).
 enum OngletTiroir { support, outils }
 
-/// Fiche 1 (26/10/2026), ligne 2 : la capsule du haut, une seule, sombre,
-/// au centre. Ligne 5 : toucher le cadre deplie le profil.
+/// Fiche 1, ligne 2 : la capsule du haut, une seule, sombre, au centre. Ligne 5
+/// : toucher le cadre deplie le profil.
 ///
-/// RUBAN-TELEPHONE (directeur, 11/11/2026, grille des commandes D-027 et
-/// MODES-AFFICHAGE §4) : trois places, au meme rythme (cibles de 48, ecart
-/// de 8, marge de 8) : au debut « Reduire la salle » (la fleche de retour),
-/// au centre LE cadre de la salle ([VignetteVideo], donc [CadreVisage]) avec
-/// ses signes DANS le cadre (les barres du reseau en haut a la fin, le micro
-/// coupe en bas au debut), a la fin « Voir la classe » ou « Revenir a la
-/// page ». En mode Document ou Tableau, le cadre montre l'eleve qui RECITE
-/// s'il y en a un ([recitant] : l'enseignant voit sa bouche), sinon
-/// l'enseignant lui-meme. Le point d'etat vert ne disait rien (aucun cours
-/// n'est enregistre, A-01) : il ne se pose plus que s'il devient rouge ; le
-/// profil deplie le garde, avec le reseau.
+/// Trois places, au meme rythme (cibles de 48, ecart de 8, marge de 8) : au
+/// debut « Reduire la salle » (la fleche de retour), au centre LE cadre de la
+/// salle ([VignetteVideo], donc [CadreVisage]) avec ses signes DANS le cadre
+/// (les barres du reseau en haut a la fin, le micro coupe en bas au debut), a
+/// la fin « Voir la classe » ou « Revenir a la page ». En mode Document ou
+/// Tableau, le cadre montre l'eleve qui RECITE s'il y en a un ([recitant] :
+/// l'enseignant voit sa bouche), sinon l'enseignant lui-meme. Le point d'etat
+/// vert ne disait rien (aucun cours n'est enregistre, A-01) : il ne se pose
+/// plus que s'il devient rouge ; le profil deplie le garde, avec le reseau.
 class CapsuleVideoTelephone extends StatelessWidget {
   const CapsuleVideoTelephone({
     required this.vue,
@@ -89,16 +82,16 @@ class CapsuleVideoTelephone extends StatelessWidget {
     super.key = cle,
   });
 
-  /// TELEPHONE-REDUIT (SORTIE-SALLE, Q1) : « Reduire la salle », au debut de
-  /// la capsule (la place du retour sur un telephone, le meme geste que le
-  /// retour du telephone) ; `null` quand l'appel ne peut pas continuer hors
-  /// de l'ecran ([ActionsSeance.onRetour] absent) ou en Interface guidee.
+  /// « Reduire la salle », au debut de la capsule (la place du retour sur un
+  /// telephone, le meme geste que le retour du telephone) ; `null` quand
+  /// l'appel ne peut pas continuer hors de l'ecran ([ActionsSeance.onRetour]
+  /// absent) ou en Interface guidee.
   final VoidCallback? onReduireSalle;
 
-  /// RUBAN-TELEPHONE : l'identite de l'eleve qui recite, montre dans le
-  /// cadre a la place de l'enseignant ; `null` : l'enseignant lui-meme.
-  /// L'appelant ne le donne jamais en mode Classe (il est deja dans la
-  /// grille : une personne, un cadre).
+  /// L'identite de l'eleve qui recite, montre dans le cadre a la place de
+  /// l'enseignant ; `null` : l'enseignant lui-meme. L'appelant ne le donne
+  /// jamais en mode Classe (il est deja dans la grille : une personne, un
+  /// cadre).
   final String? recitant;
 
   /// Le prenom du recitant hors de `/salle` (demonstration), ou `null`.
@@ -113,8 +106,8 @@ class CapsuleVideoTelephone extends StatelessWidget {
   /// grand, aucune page ou revenir).
   final bool oeil;
 
-  /// La classe est en grand devant la page (pilote, 26/10) : l'oeil devient
-  /// « Revenir a la page » ; `null` : « Voir la classe ».
+  /// La classe est en grand devant la page : l'oeil devient « Revenir a la page
+  /// » ; `null` : « Voir la classe ».
   final VoidCallback? onRevenirPage;
 
   final VueSeance vue;
@@ -184,7 +177,7 @@ class CapsuleVideoTelephone extends StatelessWidget {
             forme: FormeBoutonIcone.appel,
             onPress: reduire,
           );
-    // C1 : UNE surface sombre qui porte les trois places.
+    // UNE surface sombre qui porte les trois places.
     return CoucheSalle(
       child: DecoratedBox(
         decoration: palette.coucheSalle.decoration(
@@ -265,10 +258,9 @@ class PointEtatTelephone extends StatelessWidget {
 }
 
 /// Fiche 1, ligne 5 : la carte du profil, depliee depuis la capsule, en haut :
-/// la video, le nom, le role, le point d'etat et le signal, « Reduire ».
-/// DYNAMIQUE-CHRONO-1 (12/11/2026) : la ligne d'etat de la salle n'y est plus
-/// redite ; la Dynamique chrono ([DynamiqueChrono]) reste au-dessus, a sa
-/// place reservee.
+/// la video, le nom, le role, le point d'etat et le signal, « Reduire ». La
+/// ligne d'etat de la salle n'y est plus redite ; la Dynamique chrono
+/// ([DynamiqueChrono]) reste au-dessus, a sa place reservee.
 class ProfilTelephone extends StatelessWidget {
   const ProfilTelephone({
     required this.vue,
@@ -285,7 +277,7 @@ class ProfilTelephone extends StatelessWidget {
   /// La cle de « Reduire ».
   static const Key cleReduire = ValueKey<String>('telephone-profil-reduire');
 
-  // C4 : la capsule depliee, meme surface sombre, texte clair.
+  // La capsule depliee, meme surface sombre, texte clair.
   @override
   Widget build(BuildContext context) =>
       CoucheSalle(child: Builder(builder: _contenu));
@@ -317,8 +309,8 @@ class ProfilTelephone extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.sm,
           children: <Widget>[
-            // SALLE-1E (7) : plus de point vert ; le point d'etat ne reste que
-            // rouge (enregistrement). Les barres de reseau disent le lien.
+            // Plus de point vert ; le point d'etat ne reste que rouge
+            // (enregistrement). Les barres de reseau disent le lien.
             if (PointEtatTelephone.rouge(vue)) PointEtatTelephone(vue: vue),
             if (vue.voitSignalVideo)
               SignalVideo(
@@ -329,10 +321,10 @@ class ProfilTelephone extends StatelessWidget {
         ),
       ],
     );
-    // SALLE-1B (B01) : le profil se deplie EN LARGEUR, sur toute la largeur de
-    // la capsule, dans la meme hauteur qu'elle ; il ne descend plus sur la
-    // page. « Reduire » est une icone a la fin, comme la fleche de retour de
-    // la capsule est une icone au debut.
+    // Le profil se deplie EN LARGEUR, sur toute la largeur de la capsule, dans
+    // la meme hauteur qu'elle ; il ne descend plus sur la page. « Reduire » est
+    // une icone a la fin, comme la fleche de retour de la capsule est une icone
+    // au debut.
     final Widget reduire = BoutonIcone(
       key: cleReduire,
       forme: FormeBoutonIcone.appel,
@@ -461,8 +453,8 @@ class BarreCommandesTelephone extends StatelessWidget {
         (nom: t.salle.micro, tuile: appel(CommandeDock.micro), pointeur: false),
       if (actions.onCamera != null && dock(CommandeDock.camera))
         (
-          // Sous 840 points, la case garde « Camera » (arbitrage du pilote
-          // du 04/12, barre sous 840) : l'annonce dit l'image non envoyee.
+          // Sous 840 points, la case garde « Camera » : l'annonce dit l'image
+          // non envoyee.
           nom: t.salle.camera,
           tuile: appel(CommandeDock.camera),
           pointeur: false,
@@ -528,10 +520,8 @@ class BarreCommandesTelephone extends StatelessWidget {
         ),
     ];
     if (cases.isEmpty) return const SizedBox.shrink();
-    // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026 : « adapter la barre aux
-    // differents themes ») : la barre prend la surface du theme courant,
-    // claire en theme clair, sombre en theme sombre ; plus de couche sombre
-    // imposee.
+    // La barre prend la surface du theme courant, claire en theme clair, sombre
+    // en theme sombre ; plus de couche sombre imposee.
     return LayoutBuilder(
       builder: (BuildContext contexte, BoxConstraints c) {
         final int n = cases.length;
@@ -614,12 +604,11 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
   final ActionsSeance actions;
   final EtatLocalSeance local;
 
-  /// TELEPHONE-REDUIT (cahier de la salle §9) : le telephone de l'enseignant,
-  /// sous 600 points. Le tiroir n'a plus qu'une section, la Bibliotheque :
-  /// ni onglet Outils (l'ecriture reste sur tablette et ordinateur, une
-  /// phrase le dit), ni ligne Tableau tant que le tableau est ferme (ouvert,
-  /// la ligne reste pour le fermer). Le Pointeur est a cote de
-  /// « Commandes », pas dans le tiroir.
+  /// Le telephone de l'enseignant, sous 600 points. Le tiroir n'a plus qu'une
+  /// section, la Bibliotheque : ni onglet Outils (l'ecriture reste sur tablette
+  /// et ordinateur, une phrase le dit), ni ligne Tableau tant que le tableau
+  /// est ferme (ouvert, la ligne reste pour le fermer). Le Pointeur est a cote
+  /// de « Commandes », pas dans le tiroir.
   final bool reduit;
 
   /// La cle de la phrase « Pour ecrire sur la page... ».
@@ -627,8 +616,6 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
     'telephone-tiroir-ecrire-ailleurs',
   );
 
-  /// Pilote C8 : a 600 de large et plus, le tiroir prend la hauteur de son
-  /// contenu, jusqu'a [hauteur].
   final bool ajuste;
 
   /// La hauteur maximale du tiroir : il la prend si la place le permet (la
@@ -642,7 +629,7 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
   /// La cle des onglets.
   static const Key cleOnglets = ValueKey<String>('telephone-tiroir-onglets');
 
-  /// CHANGER-CAMERA-2 : la ligne « Changer de camera ».
+  /// La ligne « Changer de camera ».
   static const Key cleChangerCamera = LigneChangerCamera.cle;
 
   /// La cle de « Ranger le support » (fiche 1, ligne 9).
@@ -652,10 +639,9 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
   ConsumerState<TiroirCommandesTelephone> createState() => _EtatTiroir();
 }
 
-/// Les lignes du geste du partage (« Cacher », « Partager », « Amener la
-/// classe ici », « Reessayer ») et du retour a la page de la classe : les
-/// memes dans le tiroir du telephone et dans la Bibliotheque de l'ordinateur
-/// (SALLE-FINITIONS, SALF-01 ; l'etat se lit dans l'ile).
+/// Les lignes du geste du partage (« Cacher », « Partager », « Amener la classe
+/// ici », « Reessayer ») et du retour a la page de la classe : les memes dans
+/// le tiroir du telephone et dans la Bibliotheque de l'ordinateur.
 List<Widget> lignesGestePartage(PartageSupport? partage) {
   if (partage == null) return const <Widget>[];
   final ({String libelle, String semantique, VoidCallback onPress})? geste =
@@ -684,10 +670,10 @@ List<Widget> lignesGestePartage(PartageSupport? partage) {
   ];
 }
 
-/// CHANGER-CAMERA-2 : la ligne « Changer de camera », la meme dans le tiroir
-/// « Plus » du telephone et dans la Bibliotheque de l'enseignant sur iPad
-/// couche. [geste] rend la phrase de l'echec, ou `null` ; la phrase reste
-/// sous le titre, la ligne aussi (on peut reessayer, jamais un bouton grise).
+/// La ligne « Changer de camera », la meme dans le tiroir « Plus » du telephone
+/// et dans la Bibliotheque de l'enseignant sur iPad couche. [geste] rend la
+/// phrase de l'echec, ou `null` ; la phrase reste sous le titre, la ligne aussi
+/// (on peut reessayer, jamais un bouton grise).
 class LigneChangerCamera extends StatefulWidget {
   const LigneChangerCamera({required this.geste, super.key = cle});
 
@@ -746,10 +732,10 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
         ? null
         : actions.onTableau;
     final VoidCallback? ranger = vue.voitRanger ? actions.onRanger : null;
-    // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : le geste du partage
-    // (« Cacher », « Partager », « Amener la classe ici », « Reessayer ») et
-    // le retour a la page de la classe quittent la pilule posee sur la page :
-    // une ligne du tiroir chacun, l'etat se lisant dans l'ile.
+    // Le geste du partage (« Cacher », « Partager », « Amener la classe ici »,
+    // « Reessayer ») et le retour a la page de la classe quittent la pilule
+    // posee sur la page : une ligne du tiroir chacun, l'etat se lisant dans
+    // l'ile.
     final PartageSupport? partage = vue.partageSupport;
     final bool avecPartage = lignesGestePartage(partage).isNotEmpty;
     final Future<String?> Function()? changerCamera = actions.onChangerCamera;
@@ -767,8 +753,8 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
             CarteLignes(
               lignes: <Widget>[
                 ...lignesGestePartage(partage),
-                // CHANGER-CAMERA-2 : camera ouverte seulement ; la phrase
-                // d'un echec reste sous le titre, jamais un bouton grise.
+                // Camera ouverte seulement ; la phrase d'un echec reste sous le
+                // titre, jamais un bouton grise.
                 if (changerCamera != null)
                   LigneChangerCamera(geste: changerCamera),
                 if (tableau != null)
@@ -784,8 +770,8 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
                 if (ranger != null)
                   SettingRow(
                     key: TiroirCommandesTelephone.cleRanger,
-                    // SALLE-1C (T07) : un document que l'on range, jamais une
-                    // croix (la croix ferme le tiroir, a sa tete).
+                    // Un document que l'on range, jamais une croix (la croix
+                    // ferme le tiroir, a sa tete).
                     icon: AppIcons.supports,
                     title: t.salle.seance.rangement.rangerSupport,
                     onPress: ranger,
@@ -812,14 +798,14 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
         child: OutilsTelephone(vue: vue, actions: actions),
       ),
     };
-    // TRANSITIONS-SALLE (11/11/2026) : le tiroir monte du bas sur le ressort
-    // sans rebond, dans sa propre place : jamais par-dessus la pilule.
+    // Le tiroir monte du bas sur le ressort sans rebond, dans sa propre place :
+    // jamais par-dessus la pilule.
     return MonteeDuBas(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: widget.hauteur),
         child: PanneauSeance(
-          // GRILLE-COMMANDES : au telephone, le tiroir EST la Bibliotheque ;
-          // il porte son nom (le mot « Commandes » ne disait rien).
+          // Au telephone, le tiroir EST la Bibliotheque ; il porte son nom (le
+          // mot « Commandes » ne disait rien).
           titre: reduit
               ? t.salle.seance.commandes.bibliotheque
               : t.salle.seance.commandes.titreTiroir,
@@ -836,7 +822,7 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
               if (!reduit) ...<Widget>[
                 KeyedSubtree(
                   key: TiroirCommandesTelephone.cleOnglets,
-                  // ONGLETS-1 : le selecteur du core, deux segments.
+                  // Le selecteur du core, deux segments.
                   child: SelecteurSection<OngletTiroir>(
                     libelle: t.salle.seance.commandes.titreTiroir,
                     sections: <Segment<OngletTiroir>>[
@@ -887,7 +873,6 @@ class FeuilleElevesTelephone extends StatelessWidget {
   final ActionsSeance actions;
   final double hauteur;
 
-  /// Pilote C8 : comme le tiroir, a 600 de large et plus.
   final bool ajuste;
 
   /// La cle de la feuille (tests, captures).
@@ -897,7 +882,7 @@ class FeuilleElevesTelephone extends StatelessWidget {
   Widget build(BuildContext context) {
     final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
     final String? message = media?.messageEleves;
-    // TRANSITIONS-SALLE : la feuille des eleves monte comme le tiroir.
+    // La feuille des eleves monte comme le tiroir.
     return MonteeDuBas(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: hauteur),
@@ -925,9 +910,6 @@ class FeuilleElevesTelephone extends StatelessWidget {
               Flexible(
                 fit: ajuste ? FlexFit.loose : FlexFit.tight,
                 child: PanneauEleves(
-                  // Pilote (27/10, repli autorise) : la presence de la seance
-                  // (J3) et le roster (fiche, rappel) en tete de la feuille,
-                  // puis les cartes : l'enseignant sait qui manque.
                   entete: media?.eleves,
                   eleves: vue.eleves,
                   actions: actions,

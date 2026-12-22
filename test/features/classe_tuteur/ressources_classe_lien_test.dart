@@ -1,8 +1,7 @@
-// BIBLIOTHEQUE-UNE, revue B1 : l'onglet de la classe ne rend plus l'adresse
-// d'un lien externe (la base la retire de cette liste). Le toucher doit donc
-// ouvrir la fiche, qui relit le document complet (parId), puis la confirmation
-// avant de quitter l'application ; un enfant hors tranche ne recoit rien.
-// Par le VRAI routeur.
+// Revue B1 : l'onglet de la classe ne rend plus l'adresse d'un lien externe (la
+// base la retire de cette liste). Le toucher doit donc ouvrir la fiche, qui
+// relit le document complet (parId), puis la confirmation avant de quitter
+// l'application ; un enfant hors tranche ne recoit rien. Par le VRAI routeur.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

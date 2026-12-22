@@ -1,6 +1,5 @@
 // Une cible tactile plus grande que ce qu'elle montre, sans prendre de place
-// dans la mise en page (lien « En savoir plus » du bandeau de la salle,
-// JUR-APP-1).
+// dans la mise en page.
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';

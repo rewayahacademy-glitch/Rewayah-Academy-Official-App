@@ -66,8 +66,7 @@ class _CoucheAvisState extends State<CoucheAvis> {
     super.dispose();
   }
 
-  // LOT 4 : les ecrans savent que la couche est la (`LocalFeedback` y envoie
-  // son message, CONTRAT-COMPORTEMENT §2).
+  // Les ecrans savent que la couche est la.
   @override
   Widget build(BuildContext context) => PorteeAvis(
     bas: _bas,
@@ -81,14 +80,11 @@ class _CoucheAvisState extends State<CoucheAvis> {
           end: 0,
           child: SafeArea(
             bottom: false,
-            // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026 : « tu as fait
-            // expres pour demonter celui d'en haut (l'emplacement ideal que
-            // j'ai demande a respecter) pour tout mettre en bas au milieu ») :
-            // l'avis est TOUJOURS en haut de l'ecran, a la meme place sur
+            // L'avis est TOUJOURS en haut de l'ecran, a la meme place sur
             // chaque page, au telephone comme sur ordinateur ; il ne descend
-            // que sous la barre du haut de l'application quand elle est la
-            // (la seance en direct hors de la salle), jamais sous un controle
-            // d'une page.
+            // que sous la barre du haut de l'application quand elle est la (la
+            // seance en direct hors de la salle), jamais sous un controle d'une
+            // page.
             child: ValueListenableBuilder<double>(
               valueListenable: _bas,
               builder: (BuildContext contexte, double bas, Widget? avis) {
@@ -128,7 +124,7 @@ class _CoucheAvisState extends State<CoucheAvis> {
 
 /// Le bas de la barre du haut de l'application : le plus bas des reperes a
 /// l'ecran. Seule une barre de l'application en pose un (la seance en direct
-/// hors de la salle) ; une page n'en pose jamais (directeur, 15/12/2026).
+/// hors de la salle) ; une page n'en pose jamais.
 class BasNavigationHaut extends ValueNotifier<double> {
   /// Cree la mesure, a 0 (aucune navigation).
   BasNavigationHaut() : super(0);
@@ -374,8 +370,6 @@ class _EtatAvisFlottant extends State<AvisFlottant> {
     super.dispose();
   }
 
-  /// Contrat de navigation §9 : Echap ferme la surface du dessus ; l'avis
-  /// est la couche la plus haute de l'application.
   bool _touche(KeyEvent evenement) {
     if (_parti || _fermeParEchap) return false;
     if (evenement is! KeyDownEvent ||
@@ -383,7 +377,7 @@ class _EtatAvisFlottant extends State<AvisFlottant> {
       return false;
     }
     _fermeParEchap = true;
-    // H19-G : l'avis a pris cet appui ; la page dessous ne recule pas.
+    // L'avis a pris cet appui ; la page dessous ne recule pas.
     EchapRecule.prendre(evenement);
     widget.onFermer();
     return true;
@@ -452,9 +446,8 @@ class _EtatAvisFlottant extends State<AvisFlottant> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: AppSpacing.sm,
                     children: <Widget>[
-                      // Le message entier, sur plusieurs lignes s'il le
-                      // faut : un avis coupe ne dit plus ce qui est arrive
-                      // (relecture du lot 4, 14/12/2026).
+                      // Le message entier, sur plusieurs lignes s'il le faut :
+                      // un avis coupe ne dit plus ce qui est arrive.
                       Text(widget.message, style: corps),
                       ...widget.actions,
                     ],

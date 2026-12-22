@@ -77,14 +77,14 @@ class InvitationCandidatPage extends ConsumerStatefulWidget {
   /// Le code porte par le lien, verifie des l'ouverture.
   final String? codeInitial;
 
-  /// Vrai pour le candidat comptable (lot F2) : ports, code retenu et textes
-  /// du comptable.
+  /// Vrai pour le candidat comptable : ports, code retenu et textes du
+  /// comptable.
   final bool comptable;
 
-  /// CAND-04 : la personne vient du lien direct du candidat
-  /// (`candidature=1`) : si le serveur ouvre l'inscription sans code, l'ecran
-  /// passe de lui-meme a l'identite ; sinon il dit que ce n'est pas encore
-  /// ouvert, et le code reste possible.
+  /// La personne vient du lien direct du candidat (`candidature=1`) : si le
+  /// serveur ouvre l'inscription sans code, l'ecran passe de lui-meme a
+  /// l'identite ; sinon il dit que ce n'est pas encore ouvert, et le code reste
+  /// possible.
   final bool candidature;
 
   @override
@@ -100,7 +100,7 @@ class _InvitationCandidatPageState
   bool _vide = false;
   bool _contactCopie = false;
 
-  /// CAND-04 : le passage automatique du lien direct n'a lieu qu'une fois.
+  /// Le passage automatique du lien direct n'a lieu qu'une fois.
   bool _directFait = false;
 
   @override
@@ -156,7 +156,7 @@ class _InvitationCandidatPageState
     if (!mounted) return;
     if (resultat is InvitationValide) {
       _codeRetenu.retenir(saisi);
-      // I1 (UX-017) : un code valide d'enseignant survit au rechargement.
+      // Un code valide d'enseignant survit au rechargement.
       if (!widget.comptable) retenirInvitationEnCours(code: saisi);
     } else {
       _codeRetenu.oublier();
@@ -177,8 +177,8 @@ class _InvitationCandidatPageState
     });
   }
 
-  /// CAND-04 : deposer sa candidature sans code. Tout code deja verifie est
-  /// mis de cote, pour que la porte de l'inscription ne soit jamais ambigue.
+  /// Deposer sa candidature sans code. Tout code deja verifie est mis de cote,
+  /// pour que la porte de l'inscription ne soit jamais ambigue.
   void _deposerCandidature() {
     ref.read(brouillonInscriptionProvider.notifier).deposerSansCode();
     _codeRetenu.oublier();
@@ -215,8 +215,8 @@ class _InvitationCandidatPageState
     return PageShell(
       titre: titre,
       onRetour: () {
-        // I1 : revenir volontairement a « Pour qui » met fin a l'invitation
-        // en cours (sinon l'inscription y ramenerait aussitot).
+        // Revenir volontairement a « Pour qui » met fin a l'invitation en cours
+        // (sinon l'inscription y ramenerait aussitot).
         if (!widget.comptable) oublierInvitationEnCours();
         GoRouter.of(context).go(Routes.inscriptionUsage);
       },
@@ -227,8 +227,8 @@ class _InvitationCandidatPageState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              // PE-A3 (20/11/2026) : le candidat sait toujours ou il est,
-              // comme aux autres etapes de son parcours.
+              // PE-A3 : le candidat sait toujours ou il est, comme aux autres
+              // etapes de son parcours.
               if (!widget.comptable) ...<Widget>[
                 NomEspace(t.inscription.porte.espaceEnseignant),
                 Ecart.vMd,
@@ -267,8 +267,8 @@ class _InvitationCandidatPageState
     final bool ouverte = !widget.comptable && (lecture.value?.ouverte ?? false);
     final bool direct = widget.candidature && !widget.comptable;
     if (direct && ouverte && !_directFait) {
-      // CAND-04 : le lien direct du candidat, porte ouverte : l'identite,
-      // sans saisie de code.
+      // Le lien direct du candidat, porte ouverte : l'identite, sans saisie de
+      // code.
       _directFait = true;
       WidgetsBinding.instance.addPostFrameCallback((Duration _) {
         if (mounted) {

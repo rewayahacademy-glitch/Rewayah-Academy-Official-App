@@ -1,14 +1,12 @@
-// V1-E-ELEVES-FAMILLES-B : le dossier de l'eleve (GESTION-ELEVES).
-//
 // Ce que ces tests prouvent : la tete (phase, signaux, famille, freres et
 // soeurs, ce qui manque), le placement (trois bandes dans l'ordre du serveur,
 // rien de cache, pas de bouton sur une classe qui ne convient pas, photo
 // obligatoire pour un enfant, reserve confirmee, refus traduit), le retrait,
 // les corrections K1 a K5 (apercu d'abord, puis motif, puis confirmation ;
-// blocage ; refus traduit), les signalements, le journal, l'e-mail nomme
-// « e-mail », et le renouvellement de session a la notification.
-// Ce qu'ils ne prouvent pas : le serveur (les ports sont des faux), ni un
-// essai reel du renouvellement du jeton (CONTRAT-V1 §0.5).
+// blocage ; refus traduit), les signalements, le journal, l'e-mail nomme «
+// e-mail », et le renouvellement de session a la notification. Ce qu'ils ne
+// prouvent pas : le serveur (les ports sont des faux), ni un essai reel du
+// renouvellement du jeton.
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -424,8 +422,7 @@ final Famille _famille = Famille.depuisJson(<String, dynamic>{
 })!;
 
 /// La meme famille quand l'eleve du dossier est un adulte de role eleve (il
-/// apprend sans etre titulaire) : ce que `lire_famille` rend de lui
-/// (V1-FAMILLE-GESTES : role, apprend, profil d'eleve).
+/// apprend sans etre titulaire) : ce que `lire_famille` rend de lui.
 final Famille _familleAdulte = Famille.depuisJson(<String, dynamic>{
   'id': 'f1',
   'nom': 'Benali',
@@ -460,8 +457,8 @@ final Famille _familleAdulte = Famille.depuisJson(<String, dynamic>{
   'demande': <String, dynamic>{'id': 'd1', 'reference': 'CAND-00001'},
 })!;
 
-/// La meme famille apres K2 sur Yasmine (V1-GESTES-SUITE) : son profil
-/// d'eleve est retire, ce que `lire_famille` rend ensuite.
+/// La meme famille apres K2 sur Yasmine : son profil d'eleve est retire, ce que
+/// `lire_famille` rend ensuite.
 final Famille _familleAdulteApresK2 = Famille.depuisJson(<String, dynamic>{
   'id': 'f1',
   'nom': 'Benali',
@@ -604,7 +601,6 @@ Future<_Monte> _monter(
           builder: (BuildContext _, GoRouterState e) =>
               Scaffold(body: Text('classe-${e.pathParameters['groupeId']}')),
         ),
-        // V1-GESTES-SUITE : un geste qui retire le profil d'eleve mene ici.
         GoRoute(
           path: RoutesGestionEleves.famille,
           builder: (BuildContext _, GoRouterState e) =>
@@ -1344,8 +1340,8 @@ void main() {
                 code: 'classe_pleine',
                 issue: 'refuse',
               ),
-              // LOT 1-B (ligne 5) : un code de detail sur un geste fait n'est
-              // jamais montre comme un refus.
+              // Un code de detail sur un geste fait n'est jamais montre comme
+              // un refus.
               LigneJournal(
                 le: DateTime(2026, 11, 23, 10),
                 geste: 'choisir_carte_vitrine',
@@ -1688,9 +1684,9 @@ void main() {
     });
   });
 
-  // MANQUES-GESTES (14/12/2026) : « Ce qui manque » du dossier, chaque ligne
-  // avec son geste reel ; « demandez-la au tuteur » a son bouton. Sur
-  // l'ancien code, ces lignes n'avaient aucun geste : ces tests echouent.
+  // « Ce qui manque » du dossier, chaque ligne avec son geste reel ; «
+  // demandez-la au tuteur » a son bouton. Sur l'ancien code, ces lignes
+  // n'avaient aucun geste : ces tests echouent.
   group('MANQUES-GESTES : chaque manque du dossier a son geste', () {
     List<Override> plus(
       FauxRelanceFamille relance, {
@@ -1870,9 +1866,9 @@ void main() {
       expect(find.byKey(RelancerFamille.cleRaison), findsWidgets);
     });
 
-    // FINITIONS2 (reste de la PR #963) : hors connexion, la ligne dit la
-    // connexion pour un compte qui a le droit du geste, et le refus de droit
-    // sinon (le retour du reseau n'y changerait rien).
+    // FINITIONS2 : hors connexion, la ligne dit la connexion pour un compte qui
+    // a le droit du geste, et le refus de droit sinon (le retour du reseau n'y
+    // changerait rien).
     String sansGeste(WidgetTester tester, String code) =>
         tester
             .widget<Text>(
@@ -1940,8 +1936,8 @@ void main() {
     });
   });
 
-  // LOT 5A (14/12/2026), lignes 19, 47 et 48 : les corrections du dossier
-  // (photo, langue de cours, etape du programme publie) et le contact note.
+  // Lignes 19, 47 et 48 : les corrections du dossier (photo, langue de cours,
+  // etape du programme publie) et le contact note.
   group('LOT 5A : corrections du dossier', () {
     List<Override> lot5(
       _FaussesCorrections c, {
@@ -2386,7 +2382,7 @@ void main() {
       expect(m.notes.gestes.single['geste'], 'ajouter');
       expect(m.notes.gestes.single['texte'], 'Tres attentive');
       expect(m.notes.gestes.single['cle'], isNotEmpty);
-      // LOT 5A : le retour passe par l'avis en haut (un seul canal).
+      // Le retour passe par l'avis en haut (un seul canal).
       expect(
         ProviderScope.containerOf(
           tester.element(find.byKey(SectionNotesDossier.cle)),
@@ -2883,9 +2879,8 @@ void main() {
     }
   });
 
-  // LOT 1-B (13/12/2026) : le journal du dossier ne dit « refuse » que si
-  // l'issue du serveur est `refuse`. Captures dans
-  // docs/current/captures/E2E/LOT1B-MOTEUR/ (CAPTURE_DIR). Noms fictifs.
+  // Le journal du dossier ne dit « refuse » que si l'issue du serveur est
+  // `refuse`. Noms fictifs.
   group('captures LOT1B-MOTEUR journal', skip: sautSansCapture, () {
     // Sans le ruban rouge DEBUG du mode test.
     setUp(masquerRubanDebug);
@@ -2942,7 +2937,7 @@ void main() {
     }
   });
 
-  // LOT 3B (13/12/2026) : lignes 12, 13, 14 et 65/72 dans le dossier.
+  // Lignes 12, 13, 14 et 65/72 dans le dossier.
   group('LOT 3B : dossier', () {
     const DossierEleve confirme = DossierEleve(
       phase: PhaseEleve.accepteSansClasse,
@@ -3065,10 +3060,8 @@ void main() {
     });
   });
 
-  // LOT 3B (13/12/2026) : le dossier, pays et drapeau du fuseau confirme,
-  // « Horaires envoyes le ... », « Details » ferme puis ouvert, « Tout
-  // lire ». Captures dans docs/current/captures/E2E/LOT3-ELEVES/
-  // (CAPTURE_DIR). Noms fictifs.
+  // Le dossier, pays et drapeau du fuseau confirme, « Horaires envoyes le ...
+  // », « Details » ferme puis ouvert, « Tout lire ». Noms fictifs.
   group('captures LOT3B-ELEVES dossier', skip: sautSansCapture, () {
     setUp(masquerRubanDebug);
     for (final (String nom, Size taille) in <(String, Size)>[
@@ -3129,7 +3122,7 @@ class _SourceCompteuse implements SourceSession {
   Future<void> rafraichir() async => rafraichissements++;
 }
 
-/// LOT 5A : les corrections du dossier, en memoire.
+/// Les corrections du dossier, en memoire.
 class _FaussesCorrections implements PortCorrectionsDossier {
   FaitsCorrections faitsRendus = const FaitsCorrections();
   List<NiveauProgramme> etapes = const <NiveauProgramme>[
@@ -3188,8 +3181,8 @@ class _FaussesCorrections implements PortCorrectionsDossier {
   }
 }
 
-/// LOT 5A : la ligne WhatsApp de la famille dans les captures du dossier
-/// (numéro jamais donné, une demande faite la veille).
+/// La ligne WhatsApp de la famille dans les captures du dossier (numéro jamais
+/// donné, une demande faite la veille).
 class _WhatsappCapture implements PortWhatsappDirection {
   @override
   Future<FicheWhatsapp> lire(CibleWhatsapp cible) async => FicheWhatsapp(

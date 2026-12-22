@@ -1,11 +1,11 @@
-/// INVITATION-SECOND-ADULTE (07/11/2026) : le lien d'une invitation de foyer
-/// (`/connexion?mode=creer&foyer=1&code=...`) ouvert alors qu'un compte est
-/// deja connecte. Rien n'est consomme : la page lit seulement si le code est
-/// pour l'adresse de ce compte (`invitation_foyer_pour_moi`).
+/// Le lien d'une invitation de foyer (`/connexion?mode=creer&foyer=1&code=...`)
+/// ouvert alors qu'un compte est deja connecte. Rien n'est consomme : la page
+/// lit seulement si le code est pour l'adresse de ce compte
+/// (`invitation_foyer_pour_moi`).
 ///
 /// - pour cette adresse : l'accueil, ou la carte « invitation recue » attend ;
 /// - pour une autre : « Cette invitation est pour une autre adresse :
-///   deconnectez-vous pour l'ouvrir. », et « Se deconnecter » ramene au lien ;
+/// deconnectez-vous pour l'ouvrir. », et « Se deconnecter » ramene au lien ;
 /// - plus valable : la phrase le dit, avec quoi faire.
 library;
 

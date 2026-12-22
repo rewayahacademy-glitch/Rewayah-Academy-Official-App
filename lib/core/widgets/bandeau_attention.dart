@@ -8,19 +8,16 @@ import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import 'status_pill.dart';
 
-/// Un bandeau qui demande l'attention (`AttentionBanner`, guide Finance V4
-/// §1.7, §5.4 ; FI-3b) : « Accès à régulariser / Il manque 8 USD pour
-/// financer janvier. », « Paiement en cours de confirmation / Ne payez pas
+/// Un bandeau qui demande l'attention : « Accès à régulariser / Il manque 8 USD
+/// pour financer janvier. », « Paiement en cours de confirmation / Ne payez pas
 /// une seconde fois. ».
 ///
-/// Trois signaux, jamais la couleur seule : une icone, un titre, la
-/// consequence en une phrase (K-58). La paire douce vient du ton
-/// ([PaireDeTonEtat]), jamais d'une couleur choisie par l'ecran. Une seule
-/// action au plus, un lien ([action]) : le bandeau n'est jamais l'action
-/// principale de l'ecran.
+/// Trois signaux, jamais la couleur seule : une icone, un titre, la consequence
+/// en une phrase (K-58). La paire douce vient du ton ([PaireDeTonEtat]), jamais
+/// d'une couleur choisie par l'ecran. Une seule action au plus, un lien
+/// ([action]) : le bandeau n'est jamais l'action principale de l'ecran.
 ///
-/// A un enfant, l'ecran ne passe jamais une cause financiere (guide §1.7 :
-/// « Accès à cette classe temporairement indisponible »), ce composant ne
+/// A un enfant, l'ecran ne passe jamais une cause financiere, ce composant ne
 /// redige rien lui-meme.
 class BandeauAttention extends StatelessWidget {
   /// Cree le bandeau.
@@ -126,11 +123,11 @@ class BandeauAttention extends StatelessWidget {
                         // Noeud propre : sans `container`, le drapeau d'en-tete
                         // remonte au noeud du bandeau, qui devient un titre
                         // entier, et le lien ([action]) n'est plus un bouton
-                        // atteignable sur le web (N2, 03/11/2026).
+                        // atteignable sur le web.
                         container: true,
                         header: true,
-                        // R8-03 : entre les mots, jamais dans un mot
-                        // (« temporaire / ment »).
+                        // Entre les mots, jamais dans un mot (« temporaire /
+                        // ment »).
                         child: TexteSansCoupure(
                           titre,
                           style: paire.applyTo(
@@ -138,8 +135,8 @@ class BandeauAttention extends StatelessWidget {
                           ),
                         ),
                       ),
-                      // ENTREE-ROBUSTE (12/11/2026) : un titre qui dit tout et un
-                      // lien qui regle la situation se passent d'une phrase vide.
+                      // Un titre qui dit tout et un lien qui regle la situation
+                      // se passent d'une phrase vide.
                       if (message.isNotEmpty) ...<Widget>[
                         Ecart.vXs,
                         TexteSansCoupure(

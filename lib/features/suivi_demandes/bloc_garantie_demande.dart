@@ -1,15 +1,14 @@
-/// VT-PAIEMENT (11/12/2026) : le premier mois d'une demande de creneau, dans
-/// la carte de la demande (`VT-STOCK.md`, « Le paiement a l'envoi
-/// (garantie) »).
+/// VT-PAIEMENT : le premier mois d'une demande de creneau, dans la carte de la
+/// demande.
 ///
 /// Ce que dit le bloc, toujours en une phrase vraie, depuis l'etat du serveur :
 ///
-/// - **a payer** : le montant du serveur, pourquoi payer (le texte « faux
-///   comptes » de `DECISION-TARIFS-2026-10-18.md`), ce qui se passe si aucune
-///   Classe ne commence, et « Payer le premier mois », qui ouvre la recharge
-///   existante avec l'eleve deja coche (un seul chemin de paiement ; l'attente
-///   animee du paiement y vit deja) ;
-/// - **paye, en attente de Classe** : la date limite et le remboursement entier ;
+/// - **a payer** : le montant du serveur, pourquoi payer, ce qui se passe si
+/// aucune Classe ne commence, et « Payer le premier mois », qui ouvre la
+/// recharge existante avec l'eleve deja coche (un seul chemin de paiement ;
+/// l'attente animee du paiement y vit deja) ;
+/// - **paye, en attente de Classe** : la date limite et le remboursement entier
+/// ;
 /// - **paye pour la Classe**, **a rembourser** (avec la raison), **rembourse**.
 ///
 /// Etats : chargement (une ligne de `Skeleton`), contenu, vide (rien : la

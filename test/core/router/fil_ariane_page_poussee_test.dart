@@ -1,9 +1,9 @@
-// CRASH-MON-ESPACE (12/11/2026) : une page poussee hors du routeur
-// (`Navigator.push` d'une `MaterialPageRoute`) dans une branche de coquille,
-// sous le plan du fil d'Ariane, faisait boucler `GoRouterState.of`
-// (go_router 18.0.1) sans fin : l'application gelait. Sans le correctif de
-// `positionDansLaPile`, ce test ne finit pas (le fil principal ne rend jamais
-// la main) ; avec, la sous-page s'affiche. Pour le plan de chaque role.
+// Une page poussee hors du routeur (`Navigator.push` d'une `MaterialPageRoute`)
+// dans une branche de coquille, sous le plan du fil d'Ariane, faisait boucler
+// `GoRouterState.of` (go_router 18.0.1) sans fin : l'application gelait. Sans
+// le correctif de `positionDansLaPile`, ce test ne finit pas (le fil principal
+// ne rend jamais la main) ; avec, la sous-page s'affiche. Pour le plan de
+// chaque role.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

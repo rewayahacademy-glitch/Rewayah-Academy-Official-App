@@ -185,17 +185,15 @@ List<LigneMesureeMadina15> mesurerLignesMadina15(
   ];
 }
 
-/// MUSHAF-FLUIDE (directeur, 10/12/2026 : « comme de l'elastique », « une
-/// sorte de blocage comme si ca plantait un peu avant d'afficher l'autre
-/// page ») : les mesures des pages, gardees hors des ecrans.
+/// Les mesures des pages, gardees hors des ecrans.
 ///
 /// Mesurer une page, c'est mesurer chacun de ses mots (un `TextPainter` par
 /// mot, une centaine par page). Avant ce lot, la mesure vivait dans l'etat de
-/// chaque [PageMadina15] : la page qui entre dans le feuilletage (le
-/// `PageView` monte la page N+2 des le premier point du glisser) se mesurait
-/// pendant le geste, dans l'image meme ou la page devait suivre le doigt
-/// (mesure dans un navigateur, 10/12 : 30 a 40 ms par page sur un ordinateur,
-/// quatre a cinq fois plus sur un telephone).
+/// chaque [PageMadina15] : la page qui entre dans le feuilletage (le `PageView`
+/// monte la page N+2 des le premier point du glisser) se mesurait pendant le
+/// geste, dans l'image meme ou la page devait suivre le doigt (mesure dans un
+/// navigateur, 10/12 : 30 a 40 ms par page sur un ordinateur, quatre a cinq
+/// fois plus sur un telephone).
 ///
 /// Ici, la largeur d'un mot ne depend ni de la page ni de l'encre : elle se
 /// garde pour toute la visite (les mots du Coran reviennent d'une page a
@@ -292,17 +290,17 @@ const double _margeTexte = 0.3;
 /// demandent. Au-dela, la page reste centree plutot que de s'espacer.
 const double _etirementMax = 1.3;
 
-/// La page du Mushaf de Medine, composee d'apres l'edition (MUSHAF-15L) :
-/// quinze lignes (huit pour les pages 1 et 2), chacune justifiee sur la
-/// largeur du cadre par une mise a l'echelle homothetique, le cadre de sourate
-/// et la basmala centres, une rosace a chaque fin de verset, et les reperes de
-/// juz, de hizb et de page, dans un cadre ornemental ([CadreMushaf]).
+/// La page du Mushaf de Medine, composee d'apres l'edition : quinze lignes
+/// (huit pour les pages 1 et 2), chacune justifiee sur la largeur du cadre par
+/// une mise a l'echelle homothetique, le cadre de sourate et la basmala
+/// centres, une rosace a chaque fin de verset, et les reperes de juz, de hizb
+/// et de page, dans un cadre ornemental ([CadreMushaf]).
 ///
-/// **La page remplit la place qu'on lui donne.** Avec une [hauteur], le corps du
-/// texte est le plus grand pour lequel la largeur ET la hauteur tiennent : la
-/// largeur le fixe d'ordinaire, et l'interligne s'etire (de 30 % au plus) pour
-/// que les quinze lignes occupent la hauteur. Sans [hauteur], la page prend
-/// sa hauteur naturelle, a la largeur donnee.
+/// **La page remplit la place qu'on lui donne.** Avec une [hauteur], le corps
+/// du texte est le plus grand pour lequel la largeur ET la hauteur tiennent :
+/// la largeur le fixe d'ordinaire, et l'interligne s'etire (de 30 % au plus)
+/// pour que les quinze lignes occupent la hauteur. Sans [hauteur], la page
+/// prend sa hauteur naturelle, a la largeur donnee.
 ///
 /// **Aucune couleur n'est ecrite ici** : tout vient de la palette, claire et
 /// sombre (surface de l'application, encre du fond, encre d'accent pour les
@@ -325,26 +323,24 @@ class PageMadina15 extends StatefulWidget {
     super.key,
   });
 
-  /// MUSHAF-L18 (directeur, PDF du 01/12, p. 1 : « il faut que la page du
-  /// coran se detache un peu de l'arriere plan » ; « un cadre plus solide ») :
-  /// la page sur un papier clair (`surfaceRaised`), bord net, sans ombre, et
-  /// un cadre ferme sur les quatre cotes. Le lecteur seulement : la salle
-  /// garde son parchemin (`surfaceQuran`) et son cadre.
+  /// La page sur un papier clair (`surfaceRaised`), bord net, sans ombre, et un
+  /// cadre ferme sur les quatre cotes. Le lecteur seulement : la salle garde
+  /// son parchemin (`surfaceQuran`) et son cadre.
   final bool papier;
 
-  /// MUSHAF-L18 (SPEC §4) : la mention du quart de hizb (« نصف الحزب ٤٧ »)
-  /// dans la marge exterieure, hors du cadre, a la hauteur de la ligne du
-  /// signe ۞, au lieu de la tete de page. Tablette et ordinateur : au
-  /// telephone, la marge est trop etroite, la mention reste dans la tete.
+  /// La mention du quart de hizb (« نصف الحزب ٤٧ ») dans la marge exterieure,
+  /// hors du cadre, a la hauteur de la ligne du signe ۞, au lieu de la tete de
+  /// page. Tablette et ordinateur : au telephone, la marge est trop etroite, la
+  /// mention reste dans la tete.
   final bool bornesEnMarge;
 
-  /// MUSHAF-L19 : un verset touche, avec le rectangle du mot touche (a
-  /// l'ecran) ; `null` : la page ne reagit pas au toucher (salle).
+  /// Un verset touche, avec le rectangle du mot touche (a l'ecran) ; `null` :
+  /// la page ne reagit pas au toucher (salle).
   final void Function(String verset, Rect ancre)? onVerset;
 
-  /// S0.2d (directeur, 24/10/2026) : la page prend TOUTE la [hauteur] donnee
-  /// (salle au telephone, « une page A4 = un ecran de smartphone ») :
-  /// l'interligne absorbe le reste, sans la limite d'etirement du lecteur.
+  /// S0.2d : la page prend TOUTE la [hauteur] donnee (salle au telephone, « une
+  /// page A4 = un ecran de smartphone ») : l'interligne absorbe le reste, sans
+  /// la limite d'etirement du lecteur.
   final bool pleineHauteur;
 
   /// La page, avec des lignes reelles.
@@ -364,8 +360,8 @@ class PageMadina15 extends StatefulWidget {
 }
 
 class _EtatPageMadina15 extends State<PageMadina15> {
-  // MUSHAF-FLUIDE : les mesures vivent hors de l'etat, preparees a l'avance
-  // pour les pages voisines ([MesuresMadina15]).
+  // Les mesures vivent hors de l'etat, preparees a l'avance pour les pages
+  // voisines ([MesuresMadina15]).
   List<LigneMesureeMadina15> _lignesMesurees() =>
       MesuresMadina15.de(widget.vue);
 
@@ -400,16 +396,16 @@ class _EtatPageMadina15 extends State<PageMadina15> {
 
   @override
   Widget build(BuildContext context) {
-    // SYNCHRO-SESSION (13/11/2026) : une place nulle, le temps d'une mise en
-    // page (cadre qui se monte), ne compose rien : l'echelle serait nulle et
-    // l'interligne une division par zero (hauteur NaN).
+    // Une place nulle, le temps d'une mise en page (cadre qui se monte), ne
+    // compose rien : l'echelle serait nulle et l'interligne une division par
+    // zero (hauteur NaN).
     final double? hauteurDonnee = widget.hauteur;
     if (widget.largeur <= 0 || (hauteurDonnee != null && hauteurDonnee <= 0)) {
       return const SizedBox.shrink();
     }
     final AppPalette palette = AppPalette.of(context);
     // Le papier est la surface de l'application, l'encre celle de son texte ;
-    // sur le papier clair du lecteur (MUSHAF-L18), l'encre de ce papier.
+    // sur le papier clair du lecteur, l'encre de ce papier.
     final Color encre = widget.papier
         ? palette.surfaceRaised.onBackground
         : palette.surfaceCanvas.onBackground;
@@ -449,12 +445,12 @@ class _EtatPageMadina15 extends State<PageMadina15> {
       hauteurPage: hauteurDePlace,
     );
     final double bande = cadre.epaisseur;
-    // Sans papier, pas de bords lateraux : le cadre n'est qu'en haut et en
-    // bas. Sur le papier du lecteur, le cadre est ferme (MUSHAF-L18) : ses
-    // filets lateraux prennent une bande de chaque cote.
+    // Sans papier, pas de bords lateraux : le cadre n'est qu'en haut et en bas.
+    // Sur le papier du lecteur, le cadre est ferme : ses filets lateraux
+    // prennent une bande de chaque cote.
     final double lateral = widget.papier ? bande : 0;
-    // La borne de marge (MUSHAF-L18) : une colonne hors du cadre, du cote
-    // exterieur de la page, quand la page commence un quart de hizb.
+    // La borne de marge : une colonne hors du cadre, du cote exterieur de la
+    // page, quand la page commence un quart de hizb.
     final _BorneMarge? borne = widget.bornesEnMarge
         ? _BorneMarge.de(vue)
         : null;
@@ -667,8 +663,8 @@ class _EtatPageMadina15 extends State<PageMadina15> {
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: ColoredBox(
-          // SALLE-BIBLIOTHEQUE (directeur, 12/12/2026) : la page est la plus
-          // claire de l'ecran, jamais un gris sous les panneaux.
+          // La page est la plus claire de l'ecran, jamais un gris sous les
+          // panneaux.
           color: palette.surfaceRaised.background,
           child: widget.hauteur == null
               ? Center(child: composee)
@@ -683,9 +679,9 @@ class _EtatPageMadina15 extends State<PageMadina15> {
     );
     if (widget.onVerset == null) return dessinee;
     // Une ecoute des pointeurs, hors de l'arene des gestes : le feuilletage
-    // garde tout le glisser, exactement comme sans menu (MUSHAF-FLUIDE). Un
-    // toucher est un doigt leve la ou il s'est pose (sous le seuil du
-    // glisser) ; tout le reste est un glisser, qui ne choisit rien.
+    // garde tout le glisser, exactement comme sans menu. Un toucher est un
+    // doigt leve la ou il s'est pose (sous le seuil du glisser) ; tout le reste
+    // est un glisser, qui ne choisit rien.
     return Listener(
       onPointerDown: (PointerDownEvent e) => _pose = e.position,
       onPointerUp: (PointerUpEvent e) {
@@ -701,7 +697,7 @@ class _EtatPageMadina15 extends State<PageMadina15> {
   }
 }
 
-/// Le verset d'un mot, pour le toucher (MUSHAF-L19).
+/// Le verset d'un mot, pour le toucher.
 @immutable
 class _VersetTouche {
   const _VersetTouche(this.verset);
@@ -746,9 +742,8 @@ class _LigneTexte extends StatelessWidget {
   /// Une fin de sourate plus courte que ce rapport reste courte et centree.
   static const double _seuilFinDeSourate = 0.88;
 
-  /// MUSHAF-L18 (diagnostic D4, correctif 3.2) : au-dela de cet ecart entre
-  /// deux mots (en corps), une ligne n'est plus ecartelee : elle reste courte
-  /// et centree, comme une fin de sourate.
+  /// Au-dela de cet ecart entre deux mots (en corps), une ligne n'est plus
+  /// ecartelee : elle reste courte et centree, comme une fin de sourate.
   static const double _ecartMaximal = 1.5;
 
   /// Vrai quand justifier la ligne ecarterait ses mots de plus de
@@ -825,7 +820,7 @@ class _Element extends StatelessWidget {
     final Widget dessin = _dessin();
     final void Function(String verset, Rect ancre)? surVerset = onVerset;
     if (surVerset == null) return dessin;
-    // MUSHAF-L19 : le mot porte son verset ; le toucher est lu par la page
+    // Le mot porte son verset ; le toucher est lu par la page
     // ([_EtatPageMadina15._surToucher]), une seule ecoute pour cent mots.
     return MetaData(
       metaData: _VersetTouche(element.verset),
@@ -966,7 +961,7 @@ class _EntetePage extends StatelessWidget {
   final double echelle;
   final AppPalette palette;
 
-  /// Vrai quand la mention du quart est dans la marge (MUSHAF-L18).
+  /// Vrai quand la mention du quart est dans la marge.
   final bool sansHizb;
 
   String? _reperHizb() {
@@ -1086,8 +1081,8 @@ class _SemantiqueVersets extends StatelessWidget {
 /// La largeur de la colonne de la borne de marge, en fraction du corps.
 const double _largeurBorne = 1.6;
 
-/// La borne de marge d'une page (MUSHAF-L18, SPEC §4) : la mention du quart
-/// de hizb qui commence sur la page, et la ligne ou la poser.
+/// La borne de marge d'une page : la mention du quart de hizb qui commence sur
+/// la page, et la ligne ou la poser.
 @immutable
 class _BorneMarge {
   const _BorneMarge({required this.texte, required this.ligne});
@@ -1107,8 +1102,8 @@ class _BorneMarge {
     for (int i = 0; i < vue.lignes.length; i++) {
       final SectionLigne l = vue.lignes[i];
       if (l.type != TypeLigneMushaf.texte) {
-        // Sans signe, le quart commence avec la sourate : sa premiere ligne
-        // de texte, apres le cartouche et la basmala (SPEC §4).
+        // Sans signe, le quart commence avec la sourate : sa premiere ligne de
+        // texte, apres le cartouche et la basmala.
         if (l.type == TypeLigneMushaf.enteteSourate) premierTexte = null;
         continue;
       }

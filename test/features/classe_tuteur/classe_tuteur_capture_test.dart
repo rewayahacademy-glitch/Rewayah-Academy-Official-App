@@ -1,7 +1,6 @@
-// Captures de recette de la Classe du tuteur et de ses sous-pages (lot C,
-// sous-paquet 2), sur le VRAI routeur : 390x844 et 1440x900, clair et
-// sombre, tablette 1024x768, etats de production, et planche maquette M1 |
-// rendu.
+// Captures de recette de la Classe du tuteur et de ses sous-pages, sur le VRAI
+// routeur : 390x844 et 1440x900, clair et sombre, tablette 1024x768, etats de
+// production, et planche maquette M1 | rendu.
 //
 // Saute sans CAPTURE_DIR (la CI ne l'execute jamais). Planche :
 // CAPTURE_MAQUETTE_CLASSE_MOBILE (M1 decoupee de la planche « Observation
@@ -232,8 +231,8 @@ void main() {
       }
     }
 
-    // ECARTS-MAQUETTES, famille, Classe : page entiere a 390 et 1440, clair
-    // et sombre (CAPTURE_DIR/ecarts_*).
+    // Famille, Classe : page entiere a 390 et 1440, clair et sombre
+    // (CAPTURE_DIR/ecarts_*).
     for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       for (final (String l, Size taille) in <(String, Size)>[
         ('390', const Size(390, 2000)),
@@ -260,10 +259,9 @@ void main() {
     // Simulation : le port K6 est ici un double (la classe est lue), seuls
     // l'observation (P3) et l'horloge serveur sont dans leur etat de
     // production. Ce que voit un tuteur en production aujourd'hui (port K6
-    // absent, C-1) est la capture `classe_390x844@3_indisponible`.
-    // C1-FENETRE (relecture du pilote, 03/12/2026) : la carte de la Classe a
-    // T-18 (essai seulement : « Essai possible », ton neutre, aucun vert) et a
-    // T-4 (« Salle ouverte »), au telephone et sur ordinateur.
+    // absent, C-1) est la capture `classe_390x844@3_indisponible`. La carte de
+    // la Classe a T-18 (essai seulement : « Essai possible », ton neutre, aucun
+    // vert) et a T-4 (« Salle ouverte »), au telephone et sur ordinateur.
     for (final Size taille in const <Size>[
       Size(412, 915),
       Size(1280, 800),
@@ -290,8 +288,6 @@ void main() {
           );
         });
       }
-      // Revue du pilote (04/12/2026, point 7) : la carte du tuteur en arabe,
-      // de T-20 a T-5 (« Essayer » et l'heure d'ouverture).
       testWidgets('C1-FENETRE : classe $l, ar, t18_essai', (
         WidgetTester tester,
       ) async {

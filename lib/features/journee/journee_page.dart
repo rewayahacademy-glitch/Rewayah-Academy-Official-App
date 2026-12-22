@@ -133,9 +133,8 @@ const int maximumATerminer = 3;
 
 /// Combien d'alertes individuelles de presence la page montre a la fois.
 ///
-/// Deux lignes se lisent d'un coup d'oeil avant un cours ; au dela, un lien
-/// dit combien d'autres attendent et ouvre [Routes.enseignantAlertes]
-/// (DASH-ENS-LISTES : l'exception D6 b tombe, la page existe).
+/// Deux lignes se lisent d'un coup d'oeil avant un cours ; au dela, un lien dit
+/// combien d'autres attendent et ouvre [Routes.enseignantAlertes].
 const int maximumAlertes = 2;
 
 /// Combien de remplacements confirmes la Journee montre au plus (D6) ; au
@@ -147,8 +146,6 @@ const int maximumRemplacements = 3;
 final Provider<DateTime Function()> maintenantJourneeProvider =
     Provider<DateTime Function()>((Ref _) => DateTime.now);
 
-/// `ENS-02`, la racine du role Enseignant.
-///
 /// **La file des cahiers se rejoue ici** (L2-03) : une fois a l'ouverture,
 /// apres le premier rendu, puis a chaque retour du reseau (hors ligne vers en
 /// ligne). Un cahier qui reste en file n'est pas une erreur pour l'enseignant.
@@ -206,24 +203,24 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
   @override
   Widget build(BuildContext context) {
     final DateTime Function() lire = ref.watch(maintenantJourneeProvider);
-    // HEURES-ACCUEIL-ENSEIGNANT (11/11/2026) : les heures de la page passent par
-    // `heureChezMoi`, qui lit le fuseau du profil pose par [monHorlogeProvider].
-    // La page ecoute ce provider elle-meme : quand le fuseau arrive apres son
-    // premier rendu, elle se redessine, au lieu de garder l'heure de
-    // l'appareil (l'ecoute de `app.dart` ne redessine pas une page `const`).
+    // Les heures de la page passent par `heureChezMoi`, qui lit le fuseau du
+    // profil pose par [monHorlogeProvider]. La page ecoute ce provider
+    // elle-meme : quand le fuseau arrive apres son premier rendu, elle se
+    // redessine, au lieu de garder l'heure de l'appareil (l'ecoute de
+    // `app.dart` ne redessine pas une page `const`).
     ref.watch(monHorlogeProvider);
     // Un seul `PageShell`, quel que soit l'etat : le titre ne disparait pas
-    // pendant une charge, et le bandeau hors ligne du shell coiffe la page.
-    // Les bascules de chaque seance (ouverture a T-20, debut, fin) se voient
-    // a l'instant exact, sans recharger (directeur, 30/10/2026).
+    // pendant une charge, et le bandeau hors ligne du shell coiffe la page. Les
+    // bascules de chaque seance (ouverture a T-20, debut, fin) se voient a
+    // l'instant exact, sans recharger.
     final List<SeanceEnseignant> seances =
         ref.watch(seancesEnseignantProvider).value ??
         const <SeanceEnseignant>[];
-    // LIVRES-1 : une seance prevue, les polices du Coran se prechargent avant
-    // l'appel (tache de fond, appareil libre, jamais pendant l'appel).
+    // Une seance prevue, les polices du Coran se prechargent avant l'appel
+    // (tache de fond, appareil libre, jamais pendant l'appel).
     if (seances.isNotEmpty) prechargerLivresAvantSeance(ref);
-    // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : T-5 a l'heure du
-    // serveur, lue par `ancre.a()` (une seule lecture par session).
+    // T-5 a l'heure du serveur, lue par `ancre.a()` (une seule lecture par
+    // session).
     final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
     return CadenceSeance(
       lire: lire,
@@ -242,7 +239,7 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
       constructeur: (DateTime maintenant) => PageShell(
         titre: t.enseignant.journee.titre,
         // Sans fuseau de profil lu, les heures sont celles de l'appareil :
-        // l'ecran le dit (FUSEAUX, garde-cap 04/11/2026).
+        // l'ecran le dit.
         sousTitre: estHeureDeLAppareil(maintenant)
             ? LibellesGroupe.joindre(
                 dateLisible(maintenant),
@@ -253,23 +250,21 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             LocalFeedback(message: _retour, nature: NatureAvis.reussite),
-            // SALLE2-ENTRETIEN (14/11/2026) : l'entretien que mene cette
-            // personne, et sa porte. Rien sans entretien du jour.
+            // SALLE2-ENTRETIEN : l'entretien que mene cette personne, et sa
+            // porte. Rien sans entretien du jour.
             const EntretiensDuJour(),
-            // EQUIPE-INVITER-EXISTANT (29/11/2026) : l'invitation de la direction
-            // a rejoindre l'equipe, avec « Accepter » et « Refuser ». Rien sans
-            // invitation en attente.
+            // L'invitation de la direction a rejoindre l'equipe, avec «
+            // Accepter » et « Refuser ». Rien sans invitation en attente.
             const BandeauInvitationEquipe(),
-            // H20 (directeur, 18/12/2026) : la ville hors du pays declare, dite
-            // tant qu'elle n'est ni corrigee ni confirmee ; « Corriger ma
-            // ville » ouvre la page de la ville, qui revient ici. Rien sinon.
+            // La ville hors du pays declare, dite tant qu'elle n'est ni
+            // corrigee ni confirmee ; « Corriger ma ville » ouvre la page de la
+            // ville, qui revient ici. Rien sinon.
             LigneEcartVille(
               onCorriger: () => GoRouter.of(context).push<void>(Routes.ville),
             ),
-            // H14-C (directeur, 18/12/2026 : « une grande promesse est
-            // construite autour… comme les remplacements ») : une ligne
-            // discrète, rendue seulement sur un téléphone où l'application
-            // n'est pas installée ; les alertes urgentes restent au-dessus.
+            // Une ligne discrète, rendue seulement sur un téléphone où
+            // l'application n'est pas installée ; les alertes urgentes restent
+            // au-dessus.
             const LienInstallerApplication(ecartApres: Ecart.vSm),
             _Corps(maintenant: maintenant),
           ],
@@ -293,8 +288,7 @@ class _Corps extends ConsumerWidget {
     final AsyncValue<List<SeanceEnseignant>> seances = ref.watch(
       seancesEnseignantProvider,
     );
-    // La pause vient de `regle_effective()`, jamais d'une constante (ADR-017
-    // section 2.4, invariant I10).
+    // La pause vient de `regle_effective()`, jamais d'une constante.
     final AsyncValue<int> pause = ref.watch(
       valeurRegleProvider((profilId: monId, cle: CleRegle.pauseEntreCours)),
     );
@@ -341,8 +335,8 @@ class _Corps extends ConsumerWidget {
       maintenant.day + 1,
     );
     // Les pauses de priere du jour : celles que le serveur a placees dans les
-    // seances de l'enseignant (PRIERE-1). Une seance dont la pause ne se lit pas
-    // n'en montre aucune, et l'echec partiel le dit (LIB-ERR-1).
+    // seances de l'enseignant. Une seance dont la pause ne se lit pas n'en
+    // montre aucune, et l'echec partiel le dit.
     final List<AsyncValue<PausePrevue?>> lecturesPauses =
         <AsyncValue<PausePrevue?>>[
           for (final Seance seance in pont)
@@ -364,9 +358,9 @@ class _Corps extends ConsumerWidget {
       pauseMaximale: Duration(minutes: pause.value ?? 0),
     );
 
-    // POINT-DE-SEANCE (11/12/2026) : les points de fin de seance a ecrire
-    // passent en tete de « A terminer » ; le point tient lieu de cahier, la
-    // meme seance n'y figure donc qu'une fois (son point).
+    // Les points de fin de seance a ecrire passent en tete de « A terminer » ;
+    // le point tient lieu de cahier, la meme seance n'y figure donc qu'une fois
+    // (son point).
     final AsyncValue<List<PointAFaire>> lecturePoints = ref.watch(
       pointsAFaireProvider,
     );
@@ -396,8 +390,8 @@ class _Corps extends ConsumerWidget {
       ...alertesPasEntres(pasEntres, presence),
       ...alertesPresence(presence),
     ];
-    // LIB-ERR-1 : l'echec partiel dit ce qui manque, que les seances sont a
-    // jour, et se relance d'un bouton.
+    // L'echec partiel dit ce qui manque, que les seances sont a jour, et se
+    // relance d'un bouton.
     final bool horairesIllisibles =
         lecturesPauses.any((AsyncValue<PausePrevue?> l) => l.hasError) ||
         pause.hasError;
@@ -406,7 +400,7 @@ class _Corps extends ConsumerWidget {
         lecturePoints.hasError || etatsPoints.hasError;
     final bool partielle =
         horairesIllisibles || retards.hasError || pointsIllisibles;
-    // LIB-ERR-2 : le texte cite ce qui manque vraiment.
+    // Le texte cite ce qui manque vraiment.
     final String? phrasePartielle = !partielle
         ? null
         : pointsIllisibles
@@ -419,9 +413,6 @@ class _Corps extends ConsumerWidget {
         ? t.enseignant.journee.erreurPartielleCahiers
         : t.enseignant.journee.erreurPartielle;
 
-    // REMPL-1b : les offres ouvertes du tableau commun arrivent en Alerte
-    // utile et menent a l'ecran commun ; une offre acceptee et confirmee par
-    // le serveur devient la carte « Remplacement » (EN-8).
     final List<OffreRemplacement> confirmes = ref.watch(
       remplacementsConfirmesProvider,
     );
@@ -434,9 +425,9 @@ class _Corps extends ConsumerWidget {
     );
     final bool offresIllisibles = offresIllisiblesDans(lectureOffres);
 
-    // LUMIERE-ACCUEILS 3 : les lumieres, depuis les seuls etats du serveur
-    // (offres ouvertes, cahiers en retard). L'arbitre de `NavShell` fait
-    // tourner la plus urgente, les autres restent en lueur fixe.
+    // Les lumieres, depuis les seuls etats du serveur (offres ouvertes, cahiers
+    // en retard). L'arbitre de `NavShell` fait tourner la plus urgente, les
+    // autres restent en lueur fixe.
     final List<SignalAccueil<MotifEnseignant>> signaux = signauxAujourdhui(
       offresRemplacement: offres.length,
       cahiersARemplir: aTerminer.length + points.length,
@@ -449,16 +440,16 @@ class _Corps extends ConsumerWidget {
       return null;
     }
 
-    // SALLE-3-ACCUEIL : sans Classe (la lecture a repondu et n'en rend aucune),
-    // la carte de bienvenue passe avant tout. Une lecture qui echoue ou qui
-    // charge encore n'affiche rien : on ne dit pas « sans Classe » a un doute.
+    // Sans Classe (la lecture a repondu et n'en rend aucune), la carte de
+    // bienvenue passe avant tout. Une lecture qui echoue ou qui charge encore
+    // n'affiche rien : on ne dit pas « sans Classe » a un doute.
     final AsyncValue<List<GroupeEnseignant>> classes = ref.watch(
       groupesEnseignantProvider,
     );
     final bool sansClasse = classes.hasValue && classes.requireValue.isEmpty;
 
     return _Composition(
-      // L10 : le remplacement urgent passe avant tout (regle du 07/11/2026).
+      // Le remplacement urgent passe avant tout.
       urgent: offres.isEmpty
           ? null
           : _BandeauUrgent(
@@ -467,17 +458,16 @@ class _Corps extends ConsumerWidget {
             ),
       bienvenue: sansClasse ? const CarteBienvenueEquipe() : null,
       prochaine: _CarteProchaineSeance(
-        // CTA-FIN-1 : la seance dont le bouton agit maintenant (salle ouverte,
-        // cahier manquant, a venir, cahier depose), pas seulement la suivante.
-        // NAV-REFONTE 2b : lue dans le provider unique, celui du halo vert.
+        // La seance dont le bouton agit maintenant (salle ouverte, cahier
+        // manquant, a venir, cahier depose), pas seulement la suivante.
         carte: ref.watch(carteSeanceEnseignantProvider(maintenant)),
         maintenant: maintenant,
       ),
-      // D6 : trois au plus, les plus proches d'abord ; au dela, « Voir
-      // tout » sous la troisieme (DASH-ENS-LISTES).
+      // Trois au plus, les plus proches d'abord ; au dela, « Voir tout » sous
+      // la troisieme.
       remplacements: _cartesRemplacements(trierRemplacements(confirmes)),
-      // H18 (18/12/2026) : chaque seance reportee de l'enseignant, avec la
-      // date proposee ; rien quand il n'y en a pas.
+      // Chaque seance reportee de l'enseignant, avec la date proposee ; rien
+      // quand il n'y en a pas.
       nouvellesDates: blocNouvellesDates(ref),
       maJournee: _MaJournee(
         journee: journee,
@@ -501,7 +491,7 @@ class _Corps extends ConsumerWidget {
               autres: alertes.length > maximumAlertes
                   ? alertes.length - maximumAlertes
                   : 0,
-              // L10 : les offres de remplacement sont passees en tete de page
+              // Les offres de remplacement sont passees en tete de page
               // ([_BandeauUrgent]) ; ici, ce qui reste a savoir.
               offresIllisibles: offresIllisibles,
               lumiere: lumiere(MotifEnseignant.absents),
@@ -544,13 +534,12 @@ List<String> alertesPresence(List<PresenceParticipant> lignes) => <String>[
 /// Les eleves pas encore entres dans la seance en direct (LUMIERE 3), en
 /// phrases, dans l'ordre rendu par le serveur.
 ///
-/// [pasEntres] vient de `retard_en_direct` : l'appareil ne compare ni heure
-/// ni seuil. La phrase est neutre, sans accord (« n'a pas encore rejoint la
-/// salle ») : le genre de l'eleve n'est pas servi ici (mots-rewayah du 01/11,
-/// pilote et garde-cap du 11/11/2026). Le prenom est lu dans la presence de
-/// la meme seance ; une ligne
-/// que la presence ne nomme pas (lecture en retard ou illisible) n'est pas
-/// ecrite, plutot que d'afficher un identifiant interne.
+/// [pasEntres] vient de `retard_en_direct` : l'appareil ne compare ni heure ni
+/// seuil. La phrase est neutre, sans accord (« n'a pas encore rejoint la salle
+/// ») : le genre de l'eleve n'est pas servi ici. Le prenom est lu dans la
+/// presence de la meme seance ; une ligne que la presence ne nomme pas (lecture
+/// en retard ou illisible) n'est pas ecrite, plutot que d'afficher un
+/// identifiant interne.
 List<String> alertesPasEntres(
   List<EleveEnRetard> pasEntres,
   List<PresenceParticipant> presence,
@@ -578,9 +567,9 @@ SeanceEnseignant? _seanceDominante(
   return _retrouverParId(toutes, relais);
 }
 
-/// La seance riche (Classe, groupe) qui porte le meme identifiant que
-/// [relais], lue dans le pont vers la journee partagee. La carte du cours
-/// annule en a besoin pour nommer sa Classe et y mener (SALLE-CORR-3).
+/// La seance riche (Classe, groupe) qui porte le meme identifiant que [relais],
+/// lue dans le pont vers la journee partagee. La carte du cours annule en a
+/// besoin pour nommer sa Classe et y mener.
 SeanceEnseignant? _retrouverParId(
   List<SeanceEnseignant> toutes,
   Seance? relais,
@@ -680,11 +669,9 @@ class _AvecVoirTousRemplacements extends StatelessWidget {
 void _retourVersJournee(BuildContext context) =>
     retourBureau(context, repli: Routes.enseignantJournee);
 
-/// L10 (maquette `enseignant/aujourdhui.html`, 11/12/2026) : la page en une
-/// pile triee et un volet d'appui.
+/// La page en une pile triee et un volet d'appui.
 ///
-/// **La pile**, par priorite (`ARCHITECTURE.md` §3, regle 2) : 1. le
-/// remplacement urgent, avant tout (`DECISION-REMPLACEMENT-2026-11-07.md`) ;
+/// **La pile**, par priorite : 1. le remplacement urgent, avant tout ;
 /// 2. la carte de la seance, avec « Avant de rentrer » ; les remplacements
 /// confirmes ; 3. « A terminer » (obligatoire). **Le volet d'appui** : « Ma
 /// journee », puis « Alertes utiles ». Un element occasionnel sans contenu ne
@@ -694,7 +681,7 @@ void _retourVersJournee(BuildContext context) =>
 /// texte), la pile et le volet se posent cote a cote : le volet a sa largeur
 /// fixe, la pile prend le reste. Dessous, une seule colonne dans l'ordre :
 /// urgent, seance, a terminer, ma journee, alertes. Aucune hauteur fixe, la
-/// page defile (DECISION-DEFILEMENT).
+/// page defile.
 class _Composition extends StatelessWidget {
   const _Composition({
     required this.prochaine,
@@ -714,8 +701,8 @@ class _Composition extends StatelessWidget {
   /// La largeur du volet d'appui sur ordinateur (maquette : 360).
   static const double largeurVolet = 360;
 
-  /// SALLE-3-ACCUEIL : la carte « Bienvenue dans l'equipe », en tete, tant que
-  /// l'enseignant n'a aucune Classe.
+  /// La carte « Bienvenue dans l'equipe », en tete, tant que l'enseignant n'a
+  /// aucune Classe.
   final Widget? bienvenue;
 
   /// Le remplacement urgent, avant tout, ou `null`.
@@ -724,7 +711,7 @@ class _Composition extends StatelessWidget {
   final Widget prochaine;
   final List<Widget> remplacements;
 
-  /// H18 : les seances reportees qui attendent leur nouvelle date, apres les
+  /// Les seances reportees qui attendent leur nouvelle date, apres les
   /// remplacements et avant « A terminer » ; `null` sans seance reportee.
   final Widget? nouvellesDates;
   final Widget maJournee;
@@ -805,15 +792,12 @@ EmplacementEntree emplacementJournee(
   bool parSeance = false,
   bool essaiSeulement = false,
 }) {
-  // ENS-13 : une absence declaree (hors « Demande annulee », ou l'enseignant
-  // assure de nouveau la seance) ne laisse que « Voir la Classe » (E11, doc 04
-  // §17.1 et §17.2).
+  // Une absence declaree (hors « Demande annulee », ou l'enseignant assure de
+  // nouveau la seance) ne laisse que « Voir la Classe ».
   final bool absent = absence != null && absence != EtatAbsence.demandeAnnulee;
   if (base.reessayer || base.etat == EtatEntree.preparation) {
     return base;
   }
-  // Le contexte calme au-dessus du bouton : la phrase d'etat de CL-4, qu'elle
-  // etait une ligne ou deja un bouton.
   final String? contexte = base.estBouton ? base.detail : base.libelle;
   final EtatCtaSeance voulu = absent ? EtatCtaSeance.voirClasse : cta;
   final bool essai = essaiSeulement && voulu == EtatCtaSeance.rejoindre;
@@ -823,8 +807,8 @@ EmplacementEntree emplacementJournee(
       t.enseignant.journee.preparerSeanceLecteur(classe: deDevant(nomClasse)),
       contexte,
     ),
-    // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : de T-20 a T-5, le
-    // bouton dit ce qu'il fait ; « Rejoindre la salle » a T-5.
+    // De T-20 a T-5, le bouton dit ce qu'il fait ; « Rejoindre la salle » a
+    // T-5.
     EtatCtaSeance.rejoindre when essai => (
       t.avantSalle.essayerBouton,
       t.avantSalle.essayerLecteur(classe: nomClasse),
@@ -848,26 +832,16 @@ EmplacementEntree emplacementJournee(
     EtatCtaSeance.remplirCahier => (
       t.enseignant.journee.remplirCahier,
       t.enseignant.journee.remplirCahierLecteur(classe: nomClasse),
-      // CAHIER-C3-LISTE : a partir de la coupure (le serveur le dit par
-      // `par_seance`), le cahier se remplit apres chaque seance.
+      // A partir de la coupure (le serveur le dit par `par_seance`), le cahier
+      // se remplit apres chaque seance.
       parSeance
           ? t.enseignant.journee.cahierObligatoireSeance(
-              classe: deDevant(
-                nomClasse,
-                cle: 'enseignant.journee.cahierObligatoireSeance',
-              ),
+              classe: deDevant(nomClasse),
             )
-          : t.enseignant.journee.cahierObligatoire(
-              classe: deDevant(
-                nomClasse,
-                cle: 'enseignant.journee.cahierObligatoire',
-              ),
-            ),
+          : t.enseignant.journee.cahierObligatoire(classe: deDevant(nomClasse)),
     ),
     EtatCtaSeance.voirCahier => (
-      t.enseignant.journee.voirCahier(
-        classe: deDevant(nomClasse, cle: 'enseignant.journee.voirCahier'),
-      ),
+      t.enseignant.journee.voirCahier(classe: deDevant(nomClasse)),
       t.enseignant.journee.voirCahierLecteur(classe: nomClasse),
       null,
     ),
@@ -936,8 +910,8 @@ class _CarteProchaineSeance extends ConsumerWidget {
       );
     }
 
-    // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : « Essayer » ou
-    // « Rejoindre la salle » a l'heure du serveur ; sans elle, « Essayer ».
+    // « Essayer » ou « Rejoindre la salle » a l'heure du serveur ; sans elle, «
+    // Essayer ».
     final CtaSeance cta = ctaSelonServeur(
       carte!.cta,
       debut: cours.debut,
@@ -953,13 +927,12 @@ class _CarteProchaineSeance extends ConsumerWidget {
     final DeclarationAbsence? declaration = ref.watch(
       declarationAbsenceProvider,
     );
-    // H25 : la reponse du geste de cette session d'abord, sinon l'etat que le
-    // serveur a ecrit sur la seance (`absence_etat`) : la carte le garde apres
-    // un rechargement.
+    // La reponse du geste de cette session d'abord, sinon l'etat que le serveur
+    // a ecrit sur la seance (`absence_etat`) : la carte le garde apres un
+    // rechargement.
     final EtatAbsence? absence =
         ref.watch(etatsAbsenceProvider)[cours.id] ?? cours.absence;
-    // ENS-13 : l'absence s'ouvre depuis sa seance (E3), une fois, avant la
-    // seance.
+    // L'absence s'ouvre depuis sa seance (E3), une fois, avant la seance.
     final bool peutDeclarer =
         declaration != null &&
         absence == null &&
@@ -967,10 +940,10 @@ class _CarteProchaineSeance extends ConsumerWidget {
         !cours.aCreer &&
         cours.statut == StatutSeance.planifiee &&
         cours.debut.isAfter(maintenant);
-    // H25 : avant le geste, ce que le serveur dit de la seance (un eleve
-    // peut-il entrer ?). Sans port (demonstration), la phrase d'avant.
-    // H27 : pendant la lecture, l'attente ; si la lecture echoue, une phrase
-    // vraie et « Reessayer », jamais une suite peut-etre fausse.
+    // Avant le geste, ce que le serveur dit de la seance (un eleve peut-il
+    // entrer ?). Sans port (demonstration), la phrase d'avant. Pendant la
+    // lecture, l'attente ; si la lecture echoue, une phrase vraie et «
+    // Reessayer », jamais une suite peut-etre fausse.
     final _ContexteAbsence? contexteAbsence = !peutDeclarer
         ? null
         : ref.watch(lectureSansEleveProvider) == null
@@ -982,10 +955,10 @@ class _CarteProchaineSeance extends ConsumerWidget {
       fenetre: FenetreSeance(
         debutUtc: cours.debut.toUtc(),
         finPrevueUtc: cours.fin.toUtc(),
-        // Le seuil de la base, jamais redeclare ici (ADR-005).
+        // Le seuil de la base, jamais redeclare ici.
         fenetreAcces: seuilOuvertureSalle,
-        // S08 : le depassement de la Classe (celui de la salle), le repli de
-        // core (ADR-005) tant qu'il n'est pas lu.
+        // Le depassement de la Classe (celui de la salle), le repli de core
+        // tant qu'il n'est pas lu.
         graceApresFin: ref.watch(depassementClasseProvider(cours.groupeId)),
       ),
       maintenantServeurUtc: maintenant.toUtc(),
@@ -1000,12 +973,12 @@ class _CarteProchaineSeance extends ConsumerWidget {
     );
     // Une seance annulee (par le serveur, ou parce que l'absence declaree n'a
     // trouve aucun remplacant) : surface enfoncee, horaire barre, et la ligne
-    // qui dit pourquoi (ANNUL-VIS-1).
+    // qui dit pourquoi.
     final bool seanceAnnulee =
         absence == EtatAbsence.seanceAnnulee ||
         cours.statut == StatutSeance.annulee;
-    // L10 : « Avant de rentrer » ne parle que d'une seance a venir ou en
-    // cours ; une seance finie ou annulee n'a plus rien a preparer.
+    // « Avant de rentrer » ne parle que d'une seance a venir ou en cours ; une
+    // seance finie ou annulee n'a plus rien a preparer.
     final bool avant = !terminee && !seanceAnnulee;
     final String? idGroupe = cours.groupeId;
     final PreparationSeance? preparation = avant && idGroupe != null
@@ -1024,7 +997,7 @@ class _CarteProchaineSeance extends ConsumerWidget {
       cta: cta.etat,
       essaiSeulement: cta.essaiSeulement,
       absence: absence,
-      // CAHIER-C3-LISTE : la regle de CETTE seance, rendue par le serveur.
+      // La regle de CETTE seance, rendue par le serveur.
       parSeance:
           ref
               .watch(cahiersEnRetardProvider)
@@ -1075,7 +1048,7 @@ class _CarteProchaineSeance extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              // ENS-13 : l'etat de l'absence, sous le nom (style K-42, §5).
+              // L'etat de l'absence, sous le nom.
               if (absence != null) ...<Widget>[
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -1083,8 +1056,8 @@ class _CarteProchaineSeance extends ConsumerWidget {
                 ),
                 Ecart.vMd,
               ],
-              // H23 : la verite de l'absence, sur la seance, quand aucun eleve
-              // ne peut entrer (elle n'est proposee a personne).
+              // La verite de l'absence, sur la seance, quand aucun eleve ne
+              // peut entrer (elle n'est proposee a personne).
               if (absence == EtatAbsence.sansEleve) ...<Widget>[
                 Text(
                   t.enseignant.journee.absence.sansElevePhrase,
@@ -1096,8 +1069,8 @@ class _CarteProchaineSeance extends ConsumerWidget {
                 Ecart.vMd,
               ],
               if (seanceAnnulee) ...<Widget>[
-                // ELV-2-BIS : le motif ecrit sur la seance (code ou texte de
-                // la direction) d'abord ; sans lui, la phrase d'avant.
+                // Le motif ecrit sur la seance (code ou texte de la direction)
+                // d'abord ; sans lui, la phrase d'avant.
                 LigneRaisonSeance(
                   key: const ValueKey<String>('journee-carte-motif'),
                   raison:
@@ -1116,8 +1089,6 @@ class _CarteProchaineSeance extends ConsumerWidget {
                 ),
                 Ecart.vMd,
               ],
-              // P6-AGE-GENRE-CLASSE : pour qui est la classe (« Filles »,
-              // « Adultes »), rendu par le serveur ; sans rien de connu, rien.
               if (libellePublicClasse(cours.typePublic, cours.groupeGenre)
                   case final String publicClasse) ...<Widget>[
                 Text(
@@ -1156,9 +1127,9 @@ class _CarteProchaineSeance extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  // ECARTS-MAQUETTES : l'heure et la duree dans un panneau
-                  // enfonce, cote a cote (maquette Aujourd'hui) ; une seance
-                  // annulee garde ses lignes (horaire barre, ANNUL-VIS-1).
+                  // L'heure et la duree dans un panneau enfonce, cote a cote
+                  // (maquette Aujourd'hui) ; une seance annulee garde ses
+                  // lignes.
                   if (seanceAnnulee) ...<Widget>[
                     LigneCleValeur(
                       cle: t.enseignant.journee.heure,
@@ -1197,8 +1168,8 @@ class _CarteProchaineSeance extends ConsumerWidget {
                     onReessayer: () =>
                         ref.invalidate(seancesEnseignantProvider),
                   ),
-                  // CTA-FIN-1 : point ou cahier envoye, le revoir est un lien
-                  // discret, jamais un bouton plein (K-56).
+                  // Point ou cahier envoye, le revoir est un lien discret,
+                  // jamais un bouton plein (K-56).
                   if (cta.etat.complete &&
                       !emplacement.reessayer &&
                       absence == null) ...<Widget>[
@@ -1223,10 +1194,7 @@ class _CarteProchaineSeance extends ConsumerWidget {
                                 'journee-voir-cahier',
                               ),
                               libelle: t.enseignant.journee.voirCahier(
-                                classe: deDevant(
-                                  nom,
-                                  cle: 'enseignant.journee.voirCahier',
-                                ),
+                                classe: deDevant(nom),
                               ),
                               onPress: () => unawaited(
                                 GoRouter.of(context)
@@ -1235,9 +1203,9 @@ class _CarteProchaineSeance extends ConsumerWidget {
                             ),
                     ),
                   ],
-                  // ENS-13 : l'absence s'ouvre depuis sa seance (E3), une fois,
-                  // avant la seance. Ensuite, l'etat rendu par le serveur reste
-                  // lisible sur la pastille (doc 04 §17.2).
+                  // L'absence s'ouvre depuis sa seance (E3), une fois, avant la
+                  // seance. Ensuite, l'etat rendu par le serveur reste lisible
+                  // sur la pastille.
                   if (peutDeclarer) ...<Widget>[
                     Ecart.vSm,
                     // Au bord de debut, a largeur naturelle (contrat B).
@@ -1271,11 +1239,11 @@ class _CarteProchaineSeance extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    // LIB-ABS-1 : la suite de l'absence, dite sous le bouton.
-                    // H25 : la vraie suite ; quand aucun eleve ne peut entrer,
-                    // personne ne sera recherche. H27 : l'attente pendant la
-                    // lecture ; si elle echoue, une phrase vraie et
-                    // « Reessayer », pour ne jamais dire une suite fausse.
+                    // La suite de l'absence, dite sous le bouton. La vraie
+                    // suite ; quand aucun eleve ne peut entrer, personne ne
+                    // sera recherche. L'attente pendant la lecture ; si elle
+                    // echoue, une phrase vraie et « Reessayer », pour ne jamais
+                    // dire une suite fausse.
                     if (contexteAbsence != null) ...<Widget>[
                       Ecart.vXs,
                       if (contexteAbsence.texte case final String texte)
@@ -1382,10 +1350,10 @@ String? textePrevu(PreparationSeance preparation) {
   return lignes.isEmpty ? null : lignes.join('\n');
 }
 
-/// ECARTS-MAQUETTES : l'heure et la duree (et, une fois la seance finie, les
-/// eleves) dans un panneau enfonce, cote a cote, la cle au-dessus de sa valeur
-/// (maquette Aujourd'hui). Chaque cellule se replie sous la precedente quand la
-/// carte est trop etroite ou le texte agrandi : rien ne deborde.
+/// L'heure et la duree (et, une fois la seance finie, les eleves) dans un
+/// panneau enfonce, cote a cote, la cle au-dessus de sa valeur (maquette
+/// Aujourd'hui). Chaque cellule se replie sous la precedente quand la carte est
+/// trop etroite ou le texte agrandi : rien ne deborde.
 class _PanneauHoraire extends StatelessWidget {
   const _PanneauHoraire({
     required this.heure,
@@ -1527,8 +1495,8 @@ class _MaJournee extends StatelessWidget {
       children: <Widget>[
         SectionHeader(titre: t.enseignant.journee.maJournee),
         Ecart.vSm,
-        // ECARTS-MAQUETTES : une seule carte pour la journee, la Communaute et
-        // les revenus, separes par un filet fin (maquette, K-55).
+        // Une seule carte pour la journee, la Communaute et les revenus,
+        // separes par un filet fin (maquette, K-55).
         AppCard(
           marge: AppSpacing.md,
           child: Column(
@@ -1555,12 +1523,12 @@ class _MaJournee extends StatelessWidget {
                   ),
                 ),
               ],
-              // Q2 (COM-F-b) : la ligne « Communaute enseignants », dans ce
-              // bloc toujours rendu, jamais un cinquieme bloc (K-42). Rien
-              // tant que la Communaute ne repond pas : son filet avec elle.
+              // La ligne « Communaute enseignants », dans ce bloc toujours
+              // rendu, jamais un cinquieme bloc (K-42). Rien tant que la
+              // Communaute ne repond pas : son filet avec elle.
               const EntreeCommunaute(ecartAvant: _SeparateurCarte()),
-              // Lot F1 : ses revenus estimes, une ligne de ce meme bloc
-              // (K-42), toujours rendue ; la page d'arrivee dit l'etat honnete.
+              // Ses revenus estimes, une ligne de ce meme bloc (K-42), toujours
+              // rendue ; la page d'arrivee dit l'etat honnete.
               const EntreeRevenus(ecartAvant: _SeparateurCarte()),
             ],
           ),
@@ -1593,10 +1561,10 @@ class _ATerminer extends ConsumerWidget {
 
   final List<CahierEnRetard> cahiers;
 
-  /// Les points de fin de seance a ecrire, en tete (POINT-DE-SEANCE).
+  /// Les points de fin de seance a ecrire, en tete.
   final List<PointAFaire> points;
 
-  /// La lumiere « a preparer » (LUMIERE-ACCUEILS 3), ou `null`.
+  /// La lumiere « a preparer », ou `null`.
   final NatureHalo? lumiere;
 
   /// Les seances dont le cahier valide attend l'envoi (file locale).
@@ -1624,9 +1592,8 @@ class _ATerminer extends ConsumerWidget {
                 header: true,
                 child: Text(
                   t.enseignant.journee.aTerminer,
-                  // Un titre de section : `titleLarge`, comme
-                  // `SectionHeader` ; la page porte son titre d'ecran au
-                  // rang `headline*` (HIER-1).
+                  // Un titre de section : `titleLarge`, comme `SectionHeader` ;
+                  // la page porte son titre d'ecran au rang `headline*`.
                   style: palette.surfaceCanvas.applyTo(
                     textes.titleLarge ?? const TextStyle(),
                   ),
@@ -1642,7 +1609,7 @@ class _ATerminer extends ConsumerWidget {
             ),
           ],
         ),
-        // LIB-CAHIER-1 : le caractere obligatoire se voit sur la carte.
+        // Le caractere obligatoire se voit sur la carte.
         StatusPill(
           key: const ValueKey<String>('journee-cahier-obligatoire'),
           libelle: t.enseignant.cahier.obligatoire,
@@ -1674,8 +1641,8 @@ class _ATerminer extends ConsumerWidget {
                 key: const ValueKey<String>('journee-a-terminer-voir-tout'),
                 libelle: t.tuteur.accueil.voirTout,
                 legende: true,
-                // DASH-ENS-ROUTE : une adresse, pour qu'un rechargement Web ou
-                // un lien garde la liste (DASH_STRATEGIE §5).
+                // Une adresse, pour qu'un rechargement Web ou un lien garde la
+                // liste.
                 onPress: () => unawaited(
                   GoRouter.of(context).push<void>(Routes.enseignantATerminer),
                 ),
@@ -1718,8 +1685,8 @@ class _ATerminer extends ConsumerWidget {
 }
 
 /// Les cahiers « A terminer » sans ceux des seances dont le point de fin de
-/// seance est a ecrire : le point tient lieu de cahier (arbitrage du
-/// 13/11/2026, n. 1), la seance n'a qu'une ligne, celle du point.
+/// seance est a ecrire : le point tient lieu de cahier, la seance n'a qu'une
+/// ligne, celle du point.
 List<CahierEnRetard> sansPointAEcrire(
   List<CahierEnRetard> cahiers,
   List<PointAFaire> points,
@@ -1734,18 +1701,17 @@ List<CahierEnRetard> sansPointAEcrire(
   ];
 }
 
-/// Les cahiers « A terminer », du plus ancien au plus recent (§11.4).
+/// Les cahiers « A terminer », du plus ancien au plus recent.
 List<CahierEnRetard> trierCahiersATerminer(List<CahierEnRetard> cahiers) =>
     List<CahierEnRetard>.of(
       cahiers,
     )..sort((CahierEnRetard a, CahierEnRetard b) => a.debut.compareTo(b.debut));
 
-/// La liste complete « A terminer » (§11.4), a son adresse
-/// [Routes.enseignantATerminer] (DASH-ENS-ROUTE) : ouverte par « Voir tout »,
-/// ou directement (rechargement, lien). Elle lit elle-meme les cahiers en
-/// retard, avec ses etats : chargement, erreur, vide, contenu, et hors ligne
-/// (un echec sans reseau se dit « hors ligne », sous le bandeau de
-/// [PageShell]).
+/// La liste complete « A terminer », a son adresse [Routes.enseignantATerminer]
+/// : ouverte par « Voir tout », ou directement (rechargement, lien). Elle lit
+/// elle-meme les cahiers en retard, avec ses etats : chargement, erreur, vide,
+/// contenu, et hors ligne (un echec sans reseau se dit « hors ligne », sous le
+/// bandeau de [PageShell]).
 class ListeATerminerPage extends ConsumerWidget {
   /// Cree la page.
   const ListeATerminerPage({super.key});
@@ -1755,8 +1721,8 @@ class ListeATerminerPage extends ConsumerWidget {
     final AsyncValue<List<CahierEnRetard>> lecture = ref.watch(
       cahiersEnRetardProvider,
     );
-    // POINT-DE-SEANCE (11/12/2026) : les seances tenues qui attendent leur
-    // point de fin de seance, en tete ; une lecture ratee le dit sur sa ligne.
+    // Les seances tenues qui attendent leur point de fin de seance, en tete ;
+    // une lecture ratee le dit sur sa ligne.
     final AsyncValue<List<PointAFaire>> lecturePoints = ref.watch(
       pointsAFaireProvider,
     );
@@ -1809,15 +1775,15 @@ class ListeATerminerPage extends ConsumerWidget {
   }
 }
 
-/// Toutes les « Alertes utiles » (DASH-ENS-LISTES, ligne DASH-ENS-ALERTES), a
-/// l'adresse [Routes.enseignantAlertes] : ouverte par le lien « Voir les N
-/// autres alertes » de la Journee, ou directement.
+/// Toutes les « Alertes utiles », a l'adresse [Routes.enseignantAlertes] :
+/// ouverte par le lien « Voir les N autres alertes » de la Journee, ou
+/// directement.
 ///
 /// Elle lit ce que lit le bloc de la Journee : les seances (pour le cours en
 /// direct et le cours annule), la presence du cours en direct, les offres de
 /// remplacement. Etats : chargement, erreur (une seance ou une presence
-/// illisible le dit, jamais « aucune alerte », D10), vide, contenu ; le
-/// bandeau hors ligne vient de [PageShell].
+/// illisible le dit, jamais « aucune alerte », D10), vide, contenu ; le bandeau
+/// hors ligne vient de [PageShell].
 class ListeAlertesPage extends ConsumerWidget {
   /// Cree la page.
   const ListeAlertesPage({super.key});
@@ -1930,11 +1896,10 @@ class _ErreurAlertes extends StatelessWidget {
   );
 }
 
-/// L'echec de lecture d'une liste de la Journee : quand le reseau manque,
-/// le bandeau de `PageShell` le dit deja et le bloc dit seulement ce qui
-/// manque ([quoiHorsLigne], EA-HL-DOUBLE-1) ; sinon l'echec serveur et sa
-/// phrase (K-59). Les deux proposent de relire ; aucun ne dit « rien a
-/// afficher » (D10).
+/// L'echec de lecture d'une liste de la Journee : quand le reseau manque, le
+/// bandeau de `PageShell` le dit deja et le bloc dit seulement ce qui manque ;
+/// sinon l'echec serveur et sa phrase (K-59). Les deux proposent de relire ;
+/// aucun ne dit « rien a afficher » (D10).
 class _EchecLecture extends ConsumerWidget {
   const _EchecLecture({
     required this.cle,
@@ -1979,7 +1944,7 @@ class _LignesATerminer extends ConsumerWidget {
   final List<CahierEnRetard> cahiers;
   final Set<String> enFile;
 
-  /// Les seances qui attendent leur point de fin de seance (POINT-DE-SEANCE).
+  /// Les seances qui attendent leur point de fin de seance.
   final List<PointAFaire> points;
 
   /// La lecture des points a echoue : une ligne le dit et relit au toucher.
@@ -2024,15 +1989,11 @@ class _LignesATerminer extends ConsumerWidget {
             libelle: t.enseignant.journee.cahierLigne(
               classe: deDevant(_nomClasse(cahier.groupeLibelle)),
             ),
-            // Doc 04 §20.8 : valide hors ligne, le cahier reste ici
-            // « En attente d'envoi » jusqu'a la confirmation du serveur ;
-            // l'appui ouvre cet etat, pas le formulaire (§33 n. 14).
             legende: enFile.contains(cahier.seanceId)
                 ? t.enseignant.cahier.enFileTitre
                 : t.enseignant.journee.cahierDetail(
                     // Le jour, comme l'heure, au fuseau du profil : jamais le
-                    // jour de l'appareil avec l'heure du profil
-                    // (HORLOGE-ET-LIEU, 12/11/2026).
+                    // jour de l'appareil avec l'heure du profil.
                     jour: t
                         .commun
                         .dates
@@ -2059,10 +2020,10 @@ class _LignesATerminer extends ConsumerWidget {
   }
 }
 
-/// « Alertes utiles » : une ligne par alerte, sans destination, sauf l'offre
-/// de remplacement « Remplacement urgent » (REMPL-1b), qui mene a l'ecran
-/// commun des remplacements ([Routes.enseignantRemplacements]) : c'est la
-/// qu'elle s'accepte, premier arrive, premier servi.
+/// « Alertes utiles » : une ligne par alerte, sans destination, sauf l'offre de
+/// remplacement « Remplacement urgent », qui mene a l'ecran commun des
+/// remplacements ([Routes.enseignantRemplacements]) : c'est la qu'elle
+/// s'accepte, premier arrive, premier servi.
 class _AlertesUtiles extends StatelessWidget {
   const _AlertesUtiles({
     required this.alertes,
@@ -2077,25 +2038,23 @@ class _AlertesUtiles extends StatelessWidget {
     this.onReessayerPartiel,
   });
 
-  /// La lumiere de la carte (LUMIERE-ACCUEILS 3 : remplacements, ou eleves
-  /// pas encore entres), choisie par l'appelant, ou `null`.
+  /// La lumiere de la carte, choisie par l'appelant, ou `null`.
   final NatureHalo? lumiere;
 
-  /// Combien d'alertes de presence ne sont pas montrees : au-dela de zero,
-  /// un lien ouvre la page qui les liste toutes (DASH-ENS-LISTES).
+  /// Combien d'alertes de presence ne sont pas montrees : au-dela de zero, un
+  /// lien ouvre la page qui les liste toutes.
   final int autres;
 
   /// Faux sur la page des alertes, qui porte deja le titre.
   final bool entete;
 
   /// Relance des lectures secondaires (prieres, pauses, cahiers en retard)
-  /// quand elles ont echoue, ou `null` si tout a ete lu (LIB-ERR-1).
+  /// quand elles ont echoue, ou `null` si tout a ete lu.
   final String? phrasePartielle;
   final VoidCallback? onReessayerPartiel;
 
   /// Le cours annule du jour : une carte attenuee avant toute autre alerte,
-  /// avec la pastille « Annulee », l'horaire barre et la ligne « pourquoi »
-  /// (ANNUL-VIS-1).
+  /// avec la pastille « Annulee », l'horaire barre et la ligne « pourquoi ».
   final SeanceEnseignant? coursAnnule;
   final List<String> alertes;
 
@@ -2149,8 +2108,8 @@ class _AlertesUtiles extends StatelessWidget {
               ],
             ),
           ),
-        // DASH-ENS-LISTES : « et N autres » devient un lien vers la page qui
-        // les liste toutes (l'exception D6 b tombe).
+        // « et N autres » devient un lien vers la page qui les liste toutes
+        // (l'exception D6 b tombe).
         if (autres > 0) ...<Widget>[
           Ecart.vSm,
           Align(
@@ -2196,22 +2155,19 @@ class _AlertesUtiles extends StatelessWidget {
   }
 }
 
-/// L10 : le remplacement urgent, en tete de la page, avant la carte de la
-/// seance (`DECISION-REMPLACEMENT-2026-11-07.md` : « le remplacement urgent
-/// passe avant tout »).
+/// Le remplacement urgent, en tete de la page, avant la carte de la seance.
 ///
 /// Une ligne par offre ouverte du tableau commun ([offresUrgentes], seule
 /// source des offres), sur un fond entier tres legerement teinte : la gravite
-/// se dit par l'ordre et par le mot, jamais par une levre
-/// (`DECISION-ANTI-GENERIQUE-2026-12-03.md`). Toute la ligne mene a l'ecran
-/// commun des remplacements, la ou l'offre s'accepte (premier arrive, premier
-/// servi) ; aucun bouton plein ici (K-56).
+/// se dit par l'ordre et par le mot, jamais par une levre. Toute la ligne mene
+/// a l'ecran commun des remplacements, la ou l'offre s'accepte (premier arrive,
+/// premier servi) ; aucun bouton plein ici (K-56).
 class _BandeauUrgent extends StatelessWidget {
   const _BandeauUrgent({required this.offres, this.lumiere});
 
   final List<OffreRemplacement> offres;
 
-  /// La lumiere « remplacement » (LUMIERE-ACCUEILS 3), ou `null`.
+  /// La lumiere « remplacement », ou `null`.
   final NatureHalo? lumiere;
 
   @override
@@ -2275,13 +2231,13 @@ class _BandeauUrgent extends StatelessWidget {
 /// Le cours annule du jour : la surface enfoncee (jamais une opacite), la
 /// pastille « Annulee », l'horaire barre et la ligne qui dit pourquoi.
 ///
-/// Le serveur ne rend pas encore le motif de l'annulation : la ligne le dit
-/// (« Motif non communique ») plutot que d'en inventer un. La suite (« seance
-/// non facturee », remplacant) viendra avec la donnee (BR-1).
+/// Le serveur ne rend pas encore le motif de l'annulation : la ligne le dit («
+/// Motif non communique ») plutot que d'en inventer un. La suite (« seance non
+/// facturee », remplacant) viendra avec la donnee.
 ///
-/// SALLE-CORR-3 (releve VERIF-CORR-2) : comme la carte de seance, elle nomme
-/// sa Classe et y mene par « Voir la Classe » (un lien, K-56 : le seul
-/// bouton plein de la page reste celui de la carte de seance).
+/// Comme la carte de seance, elle nomme sa Classe et y mene par « Voir la
+/// Classe » (un lien, K-56 : le seul bouton plein de la page reste celui de la
+/// carte de seance).
 class _CarteCoursAnnule extends StatelessWidget {
   const _CarteCoursAnnule({required this.cours});
 
@@ -2324,7 +2280,7 @@ class _CarteCoursAnnule extends StatelessWidget {
             ),
           ),
           Ecart.vXs,
-          // ELV-2-BIS : pourquoi, tel que le serveur l'ecrit sur la seance.
+          // Pourquoi, tel que le serveur l'ecrit sur la seance.
           LigneRaisonSeance(
             key: const ValueKey<String>('journee-cours-annule-motif'),
             raison: phraseMotifAnnulation(
@@ -2413,9 +2369,7 @@ class _Squelette extends StatelessWidget {
 /// lire. `elevePrenom` porte le nom de la Classe et `eleveIdentifiant`
 /// l'effectif, ce que `TimelineRow` doit dire d'une seance de Classe.
 ///
-/// `ponytail:` dette assumee (champ de modele partage employe pour un
-/// libelle). Reprise : un champ de groupe sur `EntreeJournee`, demande dans
-/// `CONTRACT_REQUEST_A.md`.
+/// `ponytail:` dette assumee (champ de modele partage employe pour un libelle).
 Seance _versSeance(SeanceEnseignant seance) => Seance(
   id: seance.id,
   debut: seance.debut,
@@ -2423,8 +2377,7 @@ Seance _versSeance(SeanceEnseignant seance) => Seance(
   statut: seance.statut,
   eleveId: '',
   // Le nom de la Classe tel que la carte « Prochaine seance » le dit
-  // ([_nomClasse]) : jamais « Classe » devant un nom qui le porte deja
-  // (« Classe Classe Coran », HEURES-ACCUEIL-ENSEIGNANT, 11/11/2026).
+  // ([_nomClasse]) : jamais « Classe » devant un nom qui le porte deja.
   elevePrenom: _nomClasse(seance.groupeLibelle),
   eleveIdentifiant: _effectif(seance.nbParticipants),
   enseignantId: '',
@@ -2470,7 +2423,7 @@ bool _memeJour(DateTime a, DateTime b) {
 /// L'heure d'un instant, a l'heure du profil ([heureChezMoi]).
 String _hhmm(DateTime quand) => heureChezMoi(quand);
 
-/// H25 (18/12/2026) : ce qui se dit sous « Signaler mon absence ».
+/// Ce qui se dit sous « Signaler mon absence ».
 ///
 /// [texte] nul : la lecture est en cours, l'attente se voit ([Skeleton]).
 /// [echec] : la lecture n'a pas abouti ; la phrase le dit, vraie dans les deux
@@ -2490,13 +2443,12 @@ class _ContexteAbsence {
   final bool enCours;
 }
 
-/// H25 (18/12/2026) : la phrase sous « Signaler mon absence ». Aucun eleve ne
-/// peut entrer : l'absence sera ecrite, personne ne sera recherche, la seance
-/// sera annulee a son heure (H18-BIS). Un eleve peut entrer : un remplacant
-/// sera recherche. H27 (19/12/2026) : pendant la premiere lecture, l'attente ;
-/// une lecture en erreur, ou sans reponse (`null`), ne dit plus « un
-/// remplacant sera recherche », qui serait faux pour une seance sans eleve :
-/// une phrase vraie et « Reessayer ».
+/// La phrase sous « Signaler mon absence ». Aucun eleve ne peut entrer :
+/// l'absence sera ecrite, personne ne sera recherche, la seance sera annulee a
+/// son heure (H18-BIS). Un eleve peut entrer : un remplacant sera recherche.
+/// Pendant la premiere lecture, l'attente ; une lecture en erreur, ou sans
+/// reponse (`null`), ne dit plus « un remplacant sera recherche », qui serait
+/// faux pour une seance sans eleve : une phrase vraie et « Reessayer ».
 _ContexteAbsence _contexteAbsence(AsyncValue<bool?> sansEleve) {
   if (sansEleve.isLoading && !sansEleve.hasValue && !sansEleve.hasError) {
     return const _ContexteAbsence(cle: 'journee-absence-contexte-lecture');
@@ -2521,10 +2473,9 @@ _ContexteAbsence _contexteAbsence(AsyncValue<bool?> sansEleve) {
 }
 
 /// « Rejoindre la salle » de la seance [cours] : le seul geste, partage par la
-/// carte de la Journee et la feuille « En ce moment » du halo vert
-/// (NAV-REFONTE 2b). Sans Classe, Mes classes ; une seance en base, la salle ;
-/// le cours du moment sans seance, le concierge la cree, puis l'enseignant
-/// entre avec elle (defaut du 30/10/2026).
+/// carte de la Journee et la feuille « En ce moment » du halo vert. Sans
+/// Classe, Mes classes ; une seance en base, la salle ; le cours du moment sans
+/// seance, le concierge la cree, puis l'enseignant entre avec elle.
 Future<void> rejoindreSeanceEnseignant(
   BuildContext context,
   SeanceEnseignant cours,
@@ -2549,14 +2500,13 @@ Future<void> rejoindreSeanceEnseignant(
   conteneur.invalidate(seancesEnseignantProvider);
 }
 
-/// « Rejoindre la salle » entre directement dans la salle (lot salle 3,
-/// pilote, 25/10/2026) : camera et micro y sont fermes, il n'y a plus rien a
-/// verifier avant. Meme chemin depuis la Journee, Mes classes et la fiche de
-/// la Classe.
+/// « Rejoindre la salle » entre directement dans la salle : camera et micro y
+/// sont fermes, il n'y a plus rien a verifier avant. Meme chemin depuis la
+/// Journee, Mes classes et la fiche de la Classe.
 void entrerEnSalle(GoRouter routeur, String sessionId, String groupeId) =>
     routeur.go(
       Routes.salle,
-      // Le billet passe par `extra`, jamais par l'URL (ADR-005).
+      // Le billet passe par `extra`, jamais par l'URL.
       extra: BilletSalle(
         sessionId: sessionId,
         emisA: DateTime.now(),

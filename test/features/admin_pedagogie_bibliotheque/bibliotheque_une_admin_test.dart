@@ -1,17 +1,13 @@
-// LOT 3 · BIBLIOTHEQUE-UNE, cote direction : le formulaire existant de la
-// bibliotheque d'administration, etendu (type, description, rayon, ordre,
-// etapes, adresse d'un lien, vignette), par la vraie application.
-//
-// Ce que le test prouve : les nouveaux types se proposent ; un lien externe
-// n'a aucun fichier a deposer et « Poursuivre » n'apparait qu'avec une adresse
+// Ce que le test prouve : les nouveaux types se proposent ; un lien externe n'a
+// aucun fichier a deposer et « Poursuivre » n'apparait qu'avec une adresse
 // https (et la description) ; une adresse http est refusee a l'ecran ; la
-// vignette se depose avec le meme circuit (intention, envoi, verification) ;
-// le mot « support » ne s'affiche pas ; arabe et texte x2.
+// vignette se depose avec le meme circuit (intention, envoi, verification) ; le
+// mot « support » ne s'affiche pas ; arabe et texte x2.
 //
 // Decisions D1 a D4 et correction C2 de l'architecte : les tranches d'age (le
 // lien exclut les 6 a 9 ans d'emblee), la lecture du Coran et l'ecole suivie,
-// les etapes cochees (jamais un code tape, une phrase quand rien n'est
-// publie), la video par son lien, le depot de fichiers pas encore active.
+// les etapes cochees (jamais un code tape, une phrase quand rien n'est publie),
+// la video par son lien, le depot de fichiers pas encore active.
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -127,9 +123,7 @@ void main() {
 
   final i = t.admin.bibliotheque.import;
 
-  // DEPOT-SIMPLE (13/11/2026) : le formulaire est reduit au strict necessaire.
-  // Les regles de BIBLIOTHEQUE-UNE restent vraies : elles se lisent ici sur le
-  // nouveau formulaire (lien a la place d'un fichier, « Plus de reglages »).
+  // Le formulaire est reduit au strict necessaire.
   Future<void> ouvrirLien(WidgetTester tester) =>
       _toucher(tester, _cle('import-lien-a-la-place'));
   Future<void> ouvrirPlus(WidgetTester tester) =>
@@ -381,8 +375,7 @@ void main() {
       ..depotActifServeur = false;
     await _monter(demo: demo, tester, taille: const Size(1440, 2800));
     await stabiliser(tester, fois: 3);
-    // Le reglage qui manque est nomme (DEPOT-SIMPLE), aucun bouton qui
-    // echouerait.
+    // Le reglage qui manque est nomme, aucun bouton qui echouerait.
     expect(
       tester.widget<BandeauAttention>(_cle('import-reglages')).message,
       contains('private.library_upload_confirmation_secrets'),
@@ -493,7 +486,7 @@ void main() {
     );
     await stabiliser(tester, fois: 4);
     // Les tranches, les etapes, la lecture et l'ecole vivent dans « Plus de
-    // reglages », replie par defaut (DEPOT-SIMPLE).
+    // reglages », replie par defaut.
     expect(_cle('classement-tranches'), findsNothing);
     await _toucher(tester, _cle('fiche-plus-bascule'));
     expect(coche(tester, 'classement-tranche-enfant_6_9'), isTrue);

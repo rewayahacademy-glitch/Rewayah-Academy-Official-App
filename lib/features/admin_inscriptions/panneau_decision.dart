@@ -1,10 +1,9 @@
-// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS : le panneau de decision du dossier
-// d'une demande. Il vit dans la page (jamais une feuille du bas) et ne montre
-// que les gestes que la personne a le droit de faire : accepter, accepter et
-// placer, placer, demander des precisions, ecrire un e-mail, WhatsApp, refuser,
-// annuler un refus ou une acceptation. Le serveur decide ; chaque refus se dit
-// en une phrase (K-59), chaque geste a sa cle d'idempotence, gardee pour les
-// nouveaux essais.
+// Il vit dans la page (jamais une feuille du bas) et ne montre que les gestes
+// que la personne a le droit de faire : accepter, accepter et placer, placer,
+// demander des precisions, ecrire un e-mail, WhatsApp, refuser, annuler un
+// refus ou une acceptation. Le serveur decide ; chaque refus se dit en une
+// phrase (K-59), chaque geste a sa cle d'idempotence, gardee pour les nouveaux
+// essais.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -595,8 +594,8 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
           ),
           Ecart.vMd,
           for (final LignePlacement l in resultat.lignes) ...<Widget>[
-            // FINITIONS-MANQUES : le gabarit de la langue (en arabe, ni
-            // l'espace insecable ni les deux-points a la francaise).
+            // Le gabarit de la langue (en arabe, ni l'espace insecable ni les
+            // deux-points a la francaise).
             Text(
               p.ligneEleve(
                 prenom: _prenomApprenant(l.apprenant ?? l.eleve),
@@ -713,8 +712,8 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
     );
   }
 
-  /// C9 : le formulaire qui ecrit a une famille dit « e-mail » dans son titre
-  /// et son bouton.
+  /// Le formulaire qui ecrit a une famille dit « e-mail » dans son titre et son
+  /// bouton.
   Widget _formulaireEmail() {
     final e = t.ge.inscriptions.ecrire;
     return Column(

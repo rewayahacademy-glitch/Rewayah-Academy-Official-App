@@ -1,5 +1,5 @@
-// Lot O1 (02/11/2026) : le planning lit la capacite d'observer en direction
-// dans la session ; les tests du planning montent une session de direction.
+// Le planning lit la capacite d'observer en direction dans la session ; les
+// tests du planning montent une session de direction.
 
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';

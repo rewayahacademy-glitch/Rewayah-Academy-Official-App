@@ -11,11 +11,10 @@ import 'texte_protege.dart';
 
 /// L'etat d'interaction d'une zone pressable, a un instant donne.
 ///
-/// Le survol n'existe pas au doigt et le clavier n'existe pas au telephone :
-/// un composant ne doit donc jamais faire reposer un etat sur un seul des deux
-/// (`docs/archive/2026-09-pre-remise-a-plat/design/05-regles-responsive.md` section 5). Les trois voyants sont
-/// exposes ensemble pour que le composant qui porte une surface puisse les
-/// traiter ensemble.
+/// Le survol n'existe pas au doigt et le clavier n'existe pas au telephone : un
+/// composant ne doit donc jamais faire reposer un etat sur un seul des deux.
+/// Les trois voyants sont exposes ensemble pour que le composant qui porte une
+/// surface puisse les traiter ensemble.
 @immutable
 class EtatPression {
   /// Cree un etat d'interaction.
@@ -85,18 +84,14 @@ class PressionForcee extends InheritedWidget {
 ///
 /// Echelle 0.98, 100 ms, retour haptique moyen. **Aucun `onTap` nu ailleurs
 /// dans le code** : `tool/verifier_jetons.dart` echoue si un autre fichier de
-/// `lib/` en declare un
-/// (`docs/archive/2026-09-pre-remise-a-plat/architecture/etape-2-core-flutter.md` section 2).
+/// `lib/` en declare un.
 ///
 /// Une seule implementation garantit que deux boutons de deux ecrans differents
 /// ne repondent jamais differemment au doigt.
 ///
-/// **Le lot C lui ajoute les deux entrees qui manquaient au Web** : le survol
-/// de la souris et l'anneau de focus du clavier
-/// (`docs/archive/2026-09-pre-remise-a-plat/design/07-catalogue-composants.md` section 1). Ils sont rendus ici et
-/// non dans chaque composant, pour la meme raison que la pression : deux
-/// anneaux de focus dessines a deux endroits finiraient par ne plus se
-/// ressembler.
+/// Ils sont rendus ici et non dans chaque composant, pour la meme raison que la
+/// pression : deux anneaux de focus dessines a deux endroits finiraient par ne
+/// plus se ressembler.
 class Pressable extends StatefulWidget {
   /// Cree une zone pressable au contenu fixe.
   const Pressable({
@@ -148,12 +143,12 @@ class Pressable extends StatefulWidget {
   /// L'action declenchee. `null` desactive la pression.
   final VoidCallback? onPress;
 
-  /// IMAGES-MESSAGERIE : le double toucher (un coeur sur une bulle). Quand il
-  /// est donne avec [onPress], le toucher simple attend la fin du delai de
-  /// double toucher (celui de Flutter) avant de partir.
+  /// Le double toucher (un coeur sur une bulle). Quand il est donne avec
+  /// [onPress], le toucher simple attend la fin du delai de double toucher
+  /// (celui de Flutter) avant de partir.
   final VoidCallback? onDoubleTap;
 
-  /// IMAGES-MESSAGERIE : l'appui long (le menu d'une bulle).
+  /// L'appui long (le menu d'une bulle).
   final VoidCallback? onLongPress;
 
   /// Libelle lu par les technologies d'assistance.
@@ -306,7 +301,7 @@ class _PressableState extends State<Pressable>
     // The ring is outside the hit target: no layout shift and no clipping.
     // `passthrough` : le contenu recoit les memes contraintes avec ou sans
     // focus (la cible minimale ci-dessous l'etire pareil) ; sinon il
-    // reprendrait sa taille naturelle, cale en haut et au debut (TB-7a).
+    // reprendrait sa taille naturelle, cale en haut et au debut.
     if (etat.focus) {
       contenu = Stack(
         clipBehavior: Clip.none,
@@ -369,14 +364,14 @@ class _PressableState extends State<Pressable>
             setState(() => _focus = focus);
           }
         },
-        // Deux intentions, une seule action (CLAVIER-ENTREE-1, WCAG 2.1.1).
-        // Hors Web, Entree, Entree du pave numerique et Espace donnent
-        // `ActivateIntent`. Sur le Web, Flutter ne lie a `ActivateIntent`
-        // que la barre d'espace : Entree et Entree du pave numerique y
-        // donnent `ButtonActivateIntent` (« enter activates buttons, but not
-        // other controls », `WidgetsApp.defaultShortcuts`). Sans la seconde
-        // entree, Entree ne declenchait rien dans le navigateur. Une touche
-        // ne produit qu'une intention : aucun double declenchement.
+        // Deux intentions, une seule action. Hors Web, Entree, Entree du pave
+        // numerique et Espace donnent `ActivateIntent`. Sur le Web, Flutter ne
+        // lie a `ActivateIntent` que la barre d'espace : Entree et Entree du
+        // pave numerique y donnent `ButtonActivateIntent` (« enter activates
+        // buttons, but not other controls », `WidgetsApp.defaultShortcuts`).
+        // Sans la seconde entree, Entree ne declenchait rien dans le
+        // navigateur. Une touche ne produit qu'une intention : aucun double
+        // declenchement.
         actions: <Type, Action<Intent>>{
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (ActivateIntent _) {
@@ -399,15 +394,13 @@ class _PressableState extends State<Pressable>
           onTap: _pressable && widget.onPress != null ? _declencher : null,
           onDoubleTap: widget.actif ? widget.onDoubleTap : null,
           onLongPress: widget.actif ? widget.onLongPress : null,
-          // CURSEUR-CLIC (directeur, 08/11/2026 : « sur chaque lien, quand
-          // tu viens pour cliquer, c'est le curseur de copier qui
-          // s'affiche ») : un `Text` pose sous un `SelectionArea` (depuis
-          // PE-D11, seulement `TexteSelectionnable` : une bulle, un document)
-          // s'entoure de son propre curseur de texte, plus proche du
-          // pointeur que la fleche de `FocusableActionDetector`, donc
-          // gagnant. Ce qui se touche sort de la selection, ici, une fois :
-          // la fleche revient sur tous les boutons et liens, et un appui
-          // n'amorce plus une selection. Le texte de contenu reste copiable.
+          // Un `Text` pose sous un `SelectionArea` (depuis PE-D11, seulement
+          // `TexteSelectionnable` : une bulle, un document) s'entoure de son
+          // propre curseur de texte, plus proche du pointeur que la fleche de
+          // `FocusableActionDetector`, donc gagnant. Ce qui se touche sort de
+          // la selection, ici, une fois : la fleche revient sur tous les
+          // boutons et liens, et un appui n'amorce plus une selection. Le texte
+          // de contenu reste copiable.
           child: TexteProtege(child: contenu),
         ),
       ),

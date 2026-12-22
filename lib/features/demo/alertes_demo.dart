@@ -1,5 +1,5 @@
-// Demonstration admin (ALERTE-1) : des alertes fictives, jamais en
-// production (garde de `mode_demonstration.dart`), aucun appel serveur.
+// Demonstration admin : des alertes fictives, jamais en production (garde de
+// `mode_demonstration.dart`), aucun appel serveur.
 
 import 'dart:async';
 
@@ -53,9 +53,9 @@ Alerte alerteArriveeDemo(DateTime maintenant) => Alerte(
 /// La source des alertes de la demonstration admin.
 ///
 /// Emet tout de suite [alertesDemo] ; avec [arrivee], emet ensuite la meme
-/// liste augmentee d'une alerte urgente, comme le ferait le temps reel
-/// (DASH-BR-04) : le bandeau, la cloche et le Centre de commande se mettent a
-/// jour sans recharger.
+/// liste augmentee d'une alerte urgente, comme le ferait le temps reel : le
+/// bandeau, la cloche et le Centre de commande se mettent a jour sans
+/// recharger.
 class AlertesDemo implements PortAlertes {
   /// Cree la source.
   const AlertesDemo({this.arrivee, this.horloge = DateTime.now});

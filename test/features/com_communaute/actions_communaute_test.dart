@@ -409,8 +409,8 @@ void main() {
       );
       await _ouvrir(tester, 'pub-memorisation');
       expect(find.byKey(PublicationDetail.cleMenu), findsNothing);
-      // Le menu du Compte au pied du panneau (NAV-REFONTE etape 3) n'est
-      // pas un menu de la publication.
+      // Le menu du Compte au pied du panneau n'est pas un menu de la
+      // publication.
       expect(
         find.byWidgetPredicate(
           (Widget w) => w is MenuActions && w.key != NavShell.piedCompteKey,

@@ -4,10 +4,10 @@
 // L'outil Ecrire (`etatOutilsProvider`), l'historique d'Annuler
 // (`historiquePersonnelProvider`) et la marque « non partage »
 // (`traitsNonPartagesProvider`) sont des providers de la racine : sans portee,
-// une salle neuve s'ouvrirait avec Ecrire arme par la salle d'avant (le
-// premier doigt ecrirait) et « Annuler » pourrait rejouer une operation d'une
-// autre salle. Cette portee les remplace par des instances neuves, vivantes
-// aussi longtemps que la salle. Majeur au branchement de BR-1.
+// une salle neuve s'ouvrirait avec Ecrire arme par la salle d'avant (le premier
+// doigt ecrirait) et « Annuler » pourrait rejouer une operation d'une autre
+// salle. Cette portee les remplace par des instances neuves, vivantes aussi
+// longtemps que la salle.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

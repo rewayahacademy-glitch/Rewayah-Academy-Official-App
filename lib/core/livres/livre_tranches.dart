@@ -7,17 +7,14 @@ import '../observabilite/journal_dev.dart';
 import 'chargeur_livres.dart';
 import 'ressource_livre.dart';
 
-/// Un livre decoupe en tranches de pages (lot LIVRES-2, directeur,
-/// 30/11/2026 : « il va y avoir d'autres livres dans l'app [...] telecharger
-/// tout cela sur l'appareil du user, mais au bon moment »).
+/// Un livre decoupe en tranches de pages.
 ///
-/// Un sommaire (ce qu'il faut savoir sans lire les pages : sourates, juz,
-/// noms) et des tranches de [pagesParTranche] pages, chacune un fichier
-/// statique versionne par son empreinte (`web/livres/`). Ouvrir une page
-/// demande son sommaire et sa tranche, jamais le livre entier ; le reste se
-/// telecharge en tache de fond, au bon moment ([LecteurLivre.toutPrecharger]).
-/// Les catalogues sont generes : `catalogue_tanzil.g.dart`,
-/// `catalogue_madina15.g.dart`.
+/// Un sommaire (ce qu'il faut savoir sans lire les pages : sourates, juz, noms)
+/// et des tranches de [pagesParTranche] pages, chacune un fichier statique
+/// versionne par son empreinte (`web/livres/`). Ouvrir une page demande son
+/// sommaire et sa tranche, jamais le livre entier ; le reste se telecharge en
+/// tache de fond, au bon moment ([LecteurLivre.toutPrecharger]). Les catalogues
+/// sont generes : `catalogue_tanzil.g.dart`, `catalogue_madina15.g.dart`.
 @immutable
 class LivreTranches {
   /// Cree le livre.
@@ -115,9 +112,6 @@ class LecteurLivre<S extends Object, T extends Object> {
     final int? indice = livre.indiceDe(page);
     return indice != null && _decodes.containsKey(livre.tranches[indice].cle);
   }
-
-  /// Telecharge et garde sur l'appareil tout le livre ([prechargerLivre]).
-  Future<bool> toutPrecharger() => prechargerLivre(_chargeur, livre);
 
   Future<R> _lire<R extends Object>(
     RessourceLivre r,

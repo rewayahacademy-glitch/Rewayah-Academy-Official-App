@@ -166,9 +166,9 @@ void main() {
       );
     });
 
-    // H10-BIS : « Demandes à trancher » s'allume sur le nombre de sa case
-    // (celui de la page qu'elle ouvre), jamais sur un compteur des
-    // indicateurs ; hors lecture, rien.
+    // « Demandes à trancher » s'allume sur le nombre de sa case (celui de la
+    // page qu'elle ouvre), jamais sur un compteur des indicateurs ; hors
+    // lecture, rien.
     test('demandes : le nombre de la case, ou rien', () {
       expect(
         signauxDirection(alertes: const <Alerte>[], indicateurs: _i()),

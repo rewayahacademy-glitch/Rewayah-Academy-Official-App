@@ -1,5 +1,4 @@
-/// CAP29-A : le catalogue de la bibliotheque, Pedagogie > Bibliotheque
-/// (spec CAP-29 §3.2, maquette M01).
+/// CAP29-A : le catalogue de la bibliotheque, Pedagogie > Bibliotheque.
 ///
 /// Une recherche locale au catalogue, des segments (Tous, Brouillons, A
 /// verifier, Publies, Retires, Droits expires), des filtres (type, niveau,
@@ -8,14 +7,14 @@
 /// publication passe par la verification (CAP29-D).
 ///
 /// - Filtrage et pagination sont du serveur (curseur) : le client ne filtre
-///   jamais lui-meme et n'affiche **aucun total** (un nombre global pourrait
-///   reveler un support non autorise).
+/// jamais lui-meme et n'affiche **aucun total** (un nombre global pourrait
+/// reveler un support non autorise).
 /// - Etat de publication et revue des droits sont deux pastilles distinctes.
 /// - L'action « Ajouter un support » n'existe que si le serveur dit
-///   `peutImporter` ; sinon elle n'est pas rendue (jamais grisee).
-/// - Etats : chargement, contenu, vide, recherche vide, erreur et reessai,
-///   hors ligne, non autorise, indisponible (port absent), pagination
-///   partielle (la suite echoue, la page deja lue reste), droits echus.
+/// `peutImporter` ; sinon elle n'est pas rendue (jamais grisee).
+/// - Etats : chargement, contenu, vide, recherche vide, erreur et reessai, hors
+/// ligne, non autorise, indisponible (port absent), pagination partielle (la
+/// suite echoue, la page deja lue reste), droits echus.
 library;
 
 import 'dart:async';
@@ -74,8 +73,8 @@ class CataloguePage extends StatelessWidget {
         onglets: ongletsPedagogie(),
         indexActif: rangBibliotheque,
       ),
-      // ONGLETS-COUPE-1 : en cartes, tout defile avec la page ; en tableau,
-      // la liste defile seule sous son en-tete colle.
+      // En cartes, tout defile avec la page ; en tableau, la liste defile seule
+      // sous son en-tete colle.
       defilante: !DataCollection.enTableau(context),
       child: PorteBibliotheque(
         construire: (

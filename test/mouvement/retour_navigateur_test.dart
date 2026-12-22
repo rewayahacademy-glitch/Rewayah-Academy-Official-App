@@ -1,6 +1,5 @@
-// TRANSITIONS, regle 9 (DECISION-MOUVEMENT-2026-11-11) : sur le web, seul un
-// retour demande par le navigateur joue le fondu court ; la fleche de
-// l'application garde l'axe partage inverse.
+// TRANSITIONS, regle 9 : sur le web, seul un retour demande par le navigateur
+// joue le fondu court ; la fleche de l'application garde l'axe partage inverse.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/mouvement/retour_navigateur.dart';

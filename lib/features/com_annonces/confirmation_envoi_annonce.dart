@@ -1,8 +1,8 @@
-// La confirmation simple d'un envoi d'annonce (ANNONCES-SIMPLES, 14/11/2026) :
-// elle repete le public et le nombre de personnes avant l'envoi. Ce n'est pas
-// un geste destructif (ni argent, ni compte, ni suppression) : pas de
-// `ConfirmDestructive`, une feuille (telephone) ou une boite (ordinateur) a
-// deux actions, « Envoyer a N personnes » et « Revenir au message ».
+// La confirmation simple d'un envoi d'annonce : elle repete le public et le
+// nombre de personnes avant l'envoi. Ce n'est pas un geste destructif (ni
+// argent, ni compte, ni suppression) : pas de `ConfirmDestructive`, une feuille
+// (telephone) ou une boite (ordinateur) a deux actions, « Envoyer a N personnes
+// » et « Revenir au message ».
 //
 // Dans son propre fichier : c'est un second ecran, au-dessus du publieur, avec
 // son propre bouton plein (K-56, un par ecran).

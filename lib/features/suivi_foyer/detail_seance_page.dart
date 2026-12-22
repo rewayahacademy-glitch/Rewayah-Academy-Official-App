@@ -64,7 +64,6 @@ class DetailSeancePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H4 : la page se redessine quand le fuseau du profil arrive.
     ref.watch(monHorlogeProvider);
     final String? eleveDemande = parametreRequete(context, 'eleve');
     final AsyncValue<List<Seance>> seances = ref.watch(seancesDuSuiviProvider);
@@ -80,8 +79,7 @@ class DetailSeancePage extends ConsumerWidget {
     final GroupSummaryVM? classe = seance == null
         ? null
         : classes[ref.watch(classeDesSeancesProvider)[seance.id]];
-    // Point 4 (07/11/2026) : le nom lu avec la seance, Classe quittee ou
-    // close comprise.
+    // Point 4 : le nom lu avec la seance, Classe quittee ou close comprise.
     final String? nomClasseLu = seance == null
         ? null
         : nomClasseDeSeance(
@@ -90,8 +88,8 @@ class DetailSeancePage extends ConsumerWidget {
             ref.watch(nomsClassesDesSeancesProvider),
           );
 
-    // NAV-FAMILLE-ENSEIGNANT : la page d'ou l'on vient (l'Accueil, la
-    // liste et ses filtres) ; apres un rechargement, la liste.
+    // La page d'ou l'on vient (l'Accueil, la liste et ses filtres) ; apres un
+    // rechargement, la liste.
     void retour() => retourBureau(context, repli: Routes.tuteurSuivi);
 
     return PageShell(
@@ -185,8 +183,7 @@ class _Contenu extends ConsumerWidget {
     final int? minutes = mienne?.minutesConnectees;
     final int? prevues = mienne?.minutesPrevues;
     final String? phrase = switch (statut) {
-      // La presence est automatique (directeur, 07/11/2026) : on dit d'ou
-      // elle vient, en une ligne.
+      // La presence est automatique : on dit d'ou elle vient, en une ligne.
       _ when presenceMesuree(ligne) => t.historique.seance.mesureAutomatique,
       StatutHistorique.verification => t.historique.seance.verificationPhrase,
       StatutHistorique.nonTenu => t.historique.seance.nonTenuPhrase,
@@ -271,9 +268,8 @@ class _Contenu extends ConsumerWidget {
               valeur: heureMinute(chezMoi(arrivee)),
               chiffres: true,
             ),
-          // PRESENCE-MINUTES (31/10/2026) : sortie et minutes reellement
-          // connectees, calculees par le serveur. Une presence partielle se
-          // dit en mots, jamais par la seule couleur.
+          // Sortie et minutes reellement connectees, calculees par le serveur.
+          // Une presence partielle se dit en mots, jamais par la seule couleur.
           if (arrivee != null && sortie != null)
             LigneCleValeur(
               cle: t.historique.seance.sortie,
@@ -290,8 +286,8 @@ class _Contenu extends ConsumerWidget {
                 ),
               ),
               chiffres: true,
-              // Une seule pastille de presence (garde-cap, 07/11/2026) : celle
-              // de la ligne « Presence » dit deja « Presence partielle ».
+              // Une seule pastille de presence : celle de la ligne « Presence »
+              // dit deja « Presence partielle ».
             ),
           if (seance.minutesInterruption > 0)
             LigneCleValeur(
@@ -308,8 +304,8 @@ class _Contenu extends ConsumerWidget {
                     : phrase ?? '',
               ),
             ),
-          // ELV-2-BIS : pourquoi la seance a ete annulee, tel que le serveur
-          // l'ecrit sur elle (resume, « Lire la suite » s'il est long).
+          // Pourquoi la seance a ete annulee, tel que le serveur l'ecrit sur
+          // elle (resume, « Lire la suite » s'il est long).
           if (statut == StatutHistorique.annule &&
               seance.motifAnnulation != null)
             Padding(
@@ -323,18 +319,18 @@ class _Contenu extends ConsumerWidget {
               ),
             ),
         ]),
-        // HORS-SALLE-2 (directeur, 12/11/2026 au soir) : les sorties de
-        // l'application de l'eleve, sous le temps de presence. Rien, pas meme
-        // un titre, sans ligne lisible (aucun accord, journal eteint).
+        // Les sorties de l'application de l'eleve, sous le temps de presence.
+        // Rien, pas meme un titre, sans ligne lisible (aucun accord, journal
+        // eteint).
         SectionSortiesSeance(
           seanceId: seance.id,
           eleveId: seance.eleveId,
           titre: titreBloc,
           carte: carte,
         ),
-        // PED-APRES-1 (TUT-PED-APR-01) : le compte rendu pedagogique partageable
-        // de CET eleve. Absent d'une seance annulee ou non tenue : aucun bloc
-        // trompeur, ni appreciation, ni faux constat d'absence.
+        // Le compte rendu pedagogique partageable de CET eleve. Absent d'une
+        // seance annulee ou non tenue : aucun bloc trompeur, ni appreciation,
+        // ni faux constat d'absence.
         if (statut != StatutHistorique.annule &&
             statut != StatutHistorique.nonTenu) ...<Widget>[
           Ecart.vXl,

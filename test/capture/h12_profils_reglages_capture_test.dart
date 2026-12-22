@@ -1,13 +1,5 @@
-// Captures de H12 PROFILS-REGLAGES (directeur, 18/12/2026 : « permettre aux
-// gens de modifier leurs infos en toute securite ») : les Informations
-// personnelles avec une demande de changement d'adresse en attente, la feuille
-// « Changer d'adresse de connexion », Connexion et securite avec « Deconnecter
-// mes autres appareils », et le Compte commun de la direction avec ses deux
-// nouvelles lignes. 390x844 @3, 1280x800 @1 et 1440x900 @1, en francais et en
-// arabe, sur le vrai routeur.
-//
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Mode d'emploi : `test/capture/LISEZ-MOI.md`. Donnees : fixtures isolees.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Donnees :
+// fixtures isolees.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

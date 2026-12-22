@@ -1,7 +1,7 @@
-// COM-ANN-2 : la demonstration de l'Administration des communications et du
-// publieur de l'enseignant (`/demo/communications?voie=annonces&...`), hors
-// production seulement. La VRAIE coquille Admin, des onglets qui restent dans
-// la demonstration, des donnees marquees « Démonstration ».
+// La demonstration de l'Administration des communications et du publieur de
+// l'enseignant (`/demo/communications?voie=annonces&...`), hors production
+// seulement. La VRAIE coquille Admin, des onglets qui restent dans la
+// demonstration, des donnees marquees « Démonstration ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -136,8 +136,7 @@ void main() {
       tester,
       find.byKey(AdministrationCommunicationsPage.cleNouvelle),
     );
-    // ANNONCES-SIMPLES : un seul ecran, un public, le message, la
-    // confirmation.
+    // Un seul ecran, un public, le message, la confirmation.
     await _toucher(
       tester,
       find.byKey(PublieurAnnonce.clePublic(CodesPublics.enseignants)),

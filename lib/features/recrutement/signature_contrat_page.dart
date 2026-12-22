@@ -1,11 +1,11 @@
-/// RECRUT-ECRANS (3/5) : la signature probante du contrat d'enseignant.
+/// La signature probante du contrat d'enseignant.
 ///
-/// Le texte, la version et l'empreinte viennent du serveur
-/// ([ContratCourant], contrat C-15) ; la page ne porte aucune constante de
-/// version. Le texte affiche doit hasher a l'empreinte annoncee : sinon la
-/// signature n'est pas proposee (controle d'affichage seulement, aucune
-/// empreinte de reference n'est calculee ici). La personne tape son nom, coche
-/// l'accuse, signe ; l'horodatage est celui du serveur (contrat C-16).
+/// Le texte, la version et l'empreinte viennent du serveur ([ContratCourant],
+/// contrat C-15) ; la page ne porte aucune constante de version. Le texte
+/// affiche doit hasher a l'empreinte annoncee : sinon la signature n'est pas
+/// proposee (controle d'affichage seulement, aucune empreinte de reference
+/// n'est calculee ici). La personne tape son nom, coche l'accuse, signe ;
+/// l'horodatage est celui du serveur (contrat C-16).
 ///
 /// Etats : chargement, contenu a signer, **deja signe** (lecture seule : la
 /// signature existante, la case et le nom figes, la copie telechargeable),
@@ -100,8 +100,8 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
   bool _accuse = false;
   bool _envoi = false;
 
-  /// H11-SUITE : la copie signee se prepare au serveur (une adresse signee) :
-  /// le lien montre l'anneau, un second appui n'envoie rien.
+  /// La copie signee se prepare au serveur (une adresse signee) : le lien
+  /// montre l'anneau, un second appui n'envoie rien.
   bool _copieEnCours = false;
   bool _versionPerimee = false;
   String? _erreur;
@@ -117,8 +117,8 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
 
   bool get _nomVide => _nom.text.trim().isEmpty;
 
-  /// FN-102 : le nom du compte, lu une fois, pose dans le champ en lecture
-  /// seule. Le serveur signe a ce nom quel que soit le nom envoye.
+  /// Le nom du compte, lu une fois, pose dans le champ en lecture seule. Le
+  /// serveur signe a ce nom quel que soit le nom envoye.
   String? _erreurNomCompte(AsyncValue<String> nomCompte) {
     final r = t.recrutement.signature;
     if (nomCompte.hasValue) {
@@ -424,14 +424,13 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
           cleChamp: const ValueKey<String>('signature-nom'),
           libelle: r.champNom,
           majuscules: TextCapitalization.words,
-          // FN-102 : le nom du compte, jamais tape (un nom sans rapport avec
-          // le compte passait, 31/10/2026).
+          // Le nom du compte, jamais tape.
           lectureSeule: true,
           erreur: _erreurNom ?? erreurCompte,
         ),
-        // FN-102 : la phrase reste visible sous le champ rempli (une invite
-        // disparait), et ne coupe aucun mot a 320 en texte x2 (l'aide de
-        // `ZoneSaisie` les coupait : signale au lot du composant).
+        // La phrase reste visible sous le champ rempli (une invite disparait),
+        // et ne coupe aucun mot a 320 en texte x2 (l'aide de `ZoneSaisie` les
+        // coupait : signale au lot du composant).
         Ecart.vXs,
         TexteSansCoupure(
           r.aideNom,
@@ -468,11 +467,11 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
   }
 }
 
-/// LANGUES (directeur, 14/11/2026) : en arabe ou en anglais, la traduction de
-/// courtoisie du contrat se lit sous le texte francais, avec la mention « la
-/// version francaise fait foi ». Elle ne se signe pas : la signature, l'empreinte
-/// et la case restent celles du francais. Facultative : sans ligne serveur,
-/// sans port ou en cas d'erreur, rien ne s'affiche.
+/// LANGUES : en arabe ou en anglais, la traduction de courtoisie du contrat se
+/// lit sous le texte francais, avec la mention « la version francaise fait foi
+/// ». Elle ne se signe pas : la signature, l'empreinte et la case restent
+/// celles du francais. Facultative : sans ligne serveur, sans port ou en cas
+/// d'erreur, rien ne s'affiche.
 class _TraductionCourtoisie extends ConsumerWidget {
   const _TraductionCourtoisie({required this.contrat});
 

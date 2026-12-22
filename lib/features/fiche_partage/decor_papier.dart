@@ -1,13 +1,13 @@
-// Le papier de l'academie (directeur, 22/12/2026 : « ajoute aussi des effets
-// du branding, les micros design, un style reconnaissable directement »).
+// Le papier de l'academie.
 //
 // Tout part d'une seule forme, la porte du logo :
 // - la frise : une rangee de portes en tete de chaque papier, dont la premiere
-//   est allumee ; on reconnait le papier avant de lire le logo ;
+// est allumee ; on reconnait le papier avant de lire le logo ;
 // - le micro-texte : le nom de l'academie et le code du papier, en lettres d'un
-//   millimetre, la ou un filet suffirait ; un repere, jamais une preuve (la
-//   preuve est la page de verification) ;
-// - le sceau : la porte entrouverte du logo, le micro-texte autour de son arche.
+// millimetre, la ou un filet suffirait ; un repere, jamais une preuve (la
+// preuve est la page de verification) ;
+// - le sceau : la porte entrouverte du logo, le micro-texte autour de son
+// arche.
 //
 // Les formes deja validees (pied a medaillon, billet, bande inclinee, repere en
 // arc, silhouette) restent dans `decor_fiche.dart`. Aucun degrade, aucune

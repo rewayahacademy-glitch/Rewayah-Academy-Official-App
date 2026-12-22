@@ -1,9 +1,7 @@
-// Captures de recette DISPO-1 (disponibilites de l'enseignant par plages :
-// liste « Lundi | de 17 h | a 23 h » et feuille « Ajouter une plage » /
-// « Modifier la plage »). Vraie page `CreneauxPage`, ouverte par de vrais
-// gestes, service en memoire (aucun serveur), vraies polices.
+// Vraie page `CreneauxPage`, ouverte par de vrais gestes, service en memoire
+// (aucun serveur), vraies polices.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Nommage :
+// Saute sans CAPTURE_DIR. Nommage :
 // dispo1_<etat>_<largeur>_x<echelle>_<mode>.png.
 
 import 'package:flutter/material.dart';
@@ -115,8 +113,6 @@ void main() {
           print('PNG ${await capturer(tester, 'dispo1_ajout_$suffixe')}');
         });
 
-        // Verification croisee DISPO-1b : la liste en arabe (droite a
-        // gauche), a 1440 et 320 x2, clair seulement.
         if (mode == ThemeMode.light && nom != '390_x1') {
           testWidgets('liste rtl $suffixe', (WidgetTester tester) async {
             await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));

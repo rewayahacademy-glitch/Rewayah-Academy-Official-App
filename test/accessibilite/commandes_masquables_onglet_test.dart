@@ -1,9 +1,8 @@
-// CORRECTIF-BARRE (directeur, 11/11/2026) : la meme regle que pour la
-// feuille du bas, pour le lecteur du Coran en Mode Accessibilite
-// (`CommandesMasquables(effacerBarreBasse: true)`). Commandes masquees, la
-// barre s'efface ; l'onglet quitte sans fermer le lecteur, la barre revient
-// dans l'autre onglet ; au retour, elle s'efface de nouveau ; les commandes
-// revenues, la barre revient.
+// La meme regle que pour la feuille du bas, pour le lecteur du Coran en Mode
+// Accessibilite (`CommandesMasquables(effacerBarreBasse: true)`). Commandes
+// masquees, la barre s'efface ; l'onglet quitte sans fermer le lecteur, la
+// barre revient dans l'autre onglet ; au retour, elle s'efface de nouveau ; les
+// commandes revenues, la barre revient.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

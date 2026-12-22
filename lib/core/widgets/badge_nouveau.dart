@@ -1,6 +1,5 @@
-// Le badge « Nouveau » (directeur, 16/11/2026, SPEC-LISTE-PERSONNES §2.1 bis) :
-// avec 30 a 100 arrivees par heure ou par jour, on voit d'un coup d'oeil qui
-// vient d'arriver.
+// Le badge « Nouveau » : avec 30 a 100 arrivees par heure ou par jour, on voit
+// d'un coup d'oeil qui vient d'arriver.
 //
 // Un seul composant pour toutes les listes de personnes et le panneau des
 // conversations. La regle (arrivee depuis moins de 7 jours ET dossier jamais

@@ -49,7 +49,7 @@ import 'marque_chrono.dart';
 import 'pilote_dynamique.dart';
 import 'vue_seance.dart' show ConnexionSeance;
 
-/// La barre « Seance toujours en direct » (directeur, 31/10/2026).
+/// La barre « Seance toujours en direct ».
 ///
 /// Pendant une seance, l'enseignant (et tout role qui atteint `/salle`) quitte
 /// l'ecran de la salle et fait autre chose dans l'application, en continuant
@@ -58,22 +58,22 @@ import 'vue_seance.dart' show ConnexionSeance;
 /// ecrans**, au-dessus de la page, et ramene a la salle d'un appui, dans le
 /// meme appel (le controleur le tient : ni jeton, ni reconnexion).
 ///
-/// Elle lit des capacites, jamais un role : le micro n'y figure que si le
-/// jeton permet de parler (`peutPublier`).
+/// Elle lit des capacites, jamais un role : le micro n'y figure que si le jeton
+/// permet de parler (`peutPublier`).
 ///
-/// Etats : chargement et erreur du flux ne montrent rien (on ne pretend pas
-/// a une seance qu'on ne connait pas ; l'erreur est journalisee) ; aucune
-/// seance, rien ; seance en direct, la pastille ; lien perdu ou retour de
-/// veille non reconfirme, la phrase de reconnexion de la salle.
+/// Etats : chargement et erreur du flux ne montrent rien (on ne pretend pas a
+/// une seance qu'on ne connait pas ; l'erreur est journalisee) ; aucune seance,
+/// rien ; seance en direct, la pastille ; lien perdu ou retour de veille non
+/// reconfirme, la phrase de reconnexion de la salle.
 ///
 /// Elle **compose** [child] : quand elle est visible, elle prend la marge du
 /// haut de l'appareil (encoche), et la page dessous ne la reprend pas.
 ///
-/// **La structure ne change jamais**, barre visible ou non : une colonne,
-/// une place pour la barre, la page. Basculer entre « la page seule » et
-/// « la barre et la page » remonterait le Navigator entier, et la pile de
-/// l'application avec. Elle porte aussi son propre `Overlay` : posee
-/// au-dessus du Navigator, l'infobulle de son micro n'en aurait aucun.
+/// **La structure ne change jamais**, barre visible ou non : une colonne, une
+/// place pour la barre, la page. Basculer entre « la page seule » et « la barre
+/// et la page » remonterait le Navigator entier, et la pile de l'application
+/// avec. Elle porte aussi son propre `Overlay` : posee au-dessus du Navigator,
+/// l'infobulle de son micro n'en aurait aucun.
 class BarreSeanceEnDirect extends StatefulWidget {
   /// Cree la barre au-dessus de [child].
   const BarreSeanceEnDirect({
@@ -91,10 +91,10 @@ class BarreSeanceEnDirect extends StatefulWidget {
   /// La pastille et le chrono, qui ramenent a la salle.
   static const Key cleRetour = ValueKey<String>('ile-seance-retour');
 
-  /// DYNAMIQUE-CHRONO-2 : l'alerte de l'ile (appel recu, pause).
+  /// L'alerte de l'ile (appel recu, pause).
   static const Key cleAlerte = ValueKey<String>('ile-seance-alerte');
 
-  /// SYNCHRO-SESSION : la pastille reduite a son point (place qui manque).
+  /// La pastille reduite a son point (place qui manque).
   static const Key clePointDirect = ValueKey<String>('ile-seance-point-direct');
 
   /// Le chevron qui deplie ou replie l'ile.
@@ -109,8 +109,6 @@ class BarreSeanceEnDirect extends StatefulWidget {
   /// Le chrono de l'ile.
   static const Key cleChrono = ValueKey<String>('ile-seance-chrono');
 
-  /// Revue finale du 04/12 (point 1) : la phrase de la fin de la seance
-  /// (cloche, avertissement, compte a rebours), salle reduite.
   static const Key cleFin = ValueKey<String>('ile-seance-fin');
 
   /// Second passage du 04/12 (point 7) : « Entendre la cloche », salle
@@ -210,9 +208,9 @@ class _ColonneEtat extends ConsumerState<_Colonne> {
     setState(() {});
   }
 
-  /// Un billet neuf : celui de l'entree a pu expirer pendant la seance
-  /// (ADR-005), l'appel, lui, continue. `retour` : l'ecran ou l'on est, pour
-  /// que « Quitter » y ramene (SALF-03).
+  /// Un billet neuf : celui de l'entree a pu expirer pendant la seance,
+  /// l'appel, lui, continue. `retour` : l'ecran ou l'on est, pour que « Quitter
+  /// » y ramene.
   void _retournerEnSalle(GoRouter routeur, SessionEnCours cours) => routeur.go(
     Routes.salle,
     extra: BilletSalle(
@@ -263,12 +261,11 @@ class _ColonneEtat extends ConsumerState<_Colonne> {
             top: 0,
             start: 0,
             end: 0,
-            // TRANSITIONS-SALLE (11/11/2026) : la salle reduite se replie
-            // dans l'ile, qui arrive en se resserrant vers sa place en haut
-            // de l'ecran ; « Retourner dans la salle » la redeplie
-            // (`PassageSalle`, `FaconPassage.depuisIle`).
-            // MISE-A-JOUR-SILENCIEUSE (15/12/2026) : la barre du haut de
-            // l'application ; l'avis en haut se pose juste sous elle.
+            // La salle reduite se replie dans l'ile, qui arrive en se
+            // resserrant vers sa place en haut de l'ecran ; « Retourner dans la
+            // salle » la redeplie (`PassageSalle`, `FaconPassage.depuisIle`).
+            // La barre du haut de l'application ; l'avis en haut se pose juste
+            // sous elle.
             child: RepereNavigationHaut(
               child: _RepliVersIle(
                 child: _Barre(
@@ -286,11 +283,11 @@ class _ColonneEtat extends ConsumerState<_Colonne> {
   }
 }
 
-/// TRANSITIONS-SALLE : l'arrivee de l'ile quand la salle se reduit. Elle
-/// part un peu plus grande ([AppMouvement.echelleVersIle] inverse), comme la
-/// salle qui se resserre, et se pose a sa place sur le ressort sans rebond,
-/// en apparaissant. Une fois, a l'arrivee ; un fondu seul en mouvement
-/// reduit. Elle recoit les gestes des la premiere image.
+/// L'arrivee de l'ile quand la salle se reduit. Elle part un peu plus grande
+/// ([AppMouvement.echelleVersIle] inverse), comme la salle qui se resserre, et
+/// se pose a sa place sur le ressort sans rebond, en apparaissant. Une fois, a
+/// l'arrivee ; un fondu seul en mouvement reduit. Elle recoit les gestes des la
+/// premiere image.
 class _RepliVersIle extends StatefulWidget {
   const _RepliVersIle({required this.child});
 
@@ -347,12 +344,12 @@ class _EtatRepliVersIle extends State<_RepliVersIle>
   );
 }
 
-/// UX-011 (31/10/2026) : la page affichee est-elle la salle ?
+/// La page affichee est-elle la salle ?
 ///
 /// Lue sur la route du dessus de la pile, jamais sur l'adresse seule : le
-/// tuteur entre par `push` (« Rejoindre la salle avec … »), et go_router
-/// garde alors l'adresse de l'ecran d'en dessous. La barre proposait de
-/// « Retourner dans la salle » a qui y etait deja.
+/// tuteur entre par `push` (« Rejoindre la salle avec … »), et go_router garde
+/// alors l'adresse de l'ecran d'en dessous. La barre proposait de « Retourner
+/// dans la salle » a qui y etait deja.
 bool _dansLaSalle(GoRouter routeur) {
   final RouteMatchList pile = routeur.routerDelegate.currentConfiguration;
   final String chemin = pile.lastOrNull?.matchedLocation ?? pile.uri.path;
@@ -360,25 +357,20 @@ bool _dansLaSalle(GoRouter routeur) {
       pile.uri.path == Routes.salle;
 }
 
-/// ILE-SALLE (directeur, 11/11/2026 : « pense a la Dynamic Island de Apple
-/// pour que la pilule donne les meilleures informations [...] lorsqu'on
-/// reduit la classe et qu'on sort, mais que la session continue ») : la barre
-/// devient une ile a deux formes, avec les memes capacites qu'avant, jamais
-/// plus de droits.
+/// La barre devient une ile a deux formes, avec les memes capacites qu'avant,
+/// jamais plus de droits.
 ///
-/// - **Compacte** (toujours visible, au-dessus de la page, sans la
-///   recouvrir) : la pastille « Seance toujours en direct », le temps
-///   restant (le chrono de la salle, sobre chez qui ne conduit pas la
-///   seance), le micro si le jeton permet de parler ; un appui sur la
-///   pastille ramene a la salle.
+/// - **Compacte** (toujours visible, au-dessus de la page, sans la recouvrir) :
+/// la pastille « Seance toujours en direct », le temps restant (le chrono de la
+/// salle, sobre chez qui ne conduit pas la seance), le micro si le jeton permet
+/// de parler ; un appui sur la pastille ramene a la salle.
 /// - **Depliee** (chevron, au clavier comme au doigt ; aucun appui long) : le
-///   nom de la Classe, l'etat qui se dit (reconnexion, cinq dernieres
-///   minutes, fin prevue atteinte), le mot du micro, « Retourner dans la
-///   salle ».
+/// nom de la Classe, l'etat qui se dit (reconnexion, cinq dernieres minutes,
+/// fin prevue atteinte), le mot du micro, « Retourner dans la salle ».
 /// - Elle se deplie **d'elle-meme** quand le lien est perdu (et revient
-///   compacte quand il revient), et, chez qui conduit la seance, pour les
-///   cinq dernieres minutes et la fin prevue ([AppMouvement.ilePassage],
-///   puis elle se replie).
+/// compacte quand il revient), et, chez qui conduit la seance, pour les cinq
+/// dernieres minutes et la fin prevue ([AppMouvement.ilePassage], puis elle se
+/// replie).
 ///
 /// Le chrono reste au meme endroit dans les deux formes : il n'est jamais
 /// recree (son etat, et le signal de fin, ne repartent pas de zero).
@@ -518,16 +510,14 @@ class _BarreEtat extends ConsumerState<_Barre> {
     setState(() {});
   }
 
-  /// Revue finale du 04/12 (point 1) : la fin de la seance, salle reduite.
   /// L'ile se deplie d'elle-meme pour la dire (comme pour la fin prevue chez
-  /// qui conduit), et se replie quand il n'y a plus rien a dire. Rien ne
-  /// bouge : la phrase prend la place de l'etat qui se dit.
+  /// qui conduit), et se replie quand il n'y a plus rien a dire. Rien ne bouge
+  /// : la phrase prend la place de l'etat qui se dit.
   bool _finDepliee = false;
 
-  /// Second passage du 04/12 (point 6) : le dernier affichage de la fin vu
-  /// par l'ile. Elle ne se deplie d'elle-meme qu'au CHANGEMENT d'affichage
-  /// (rien, finie, avertissement, compte, coupure), jamais a chaque
-  /// seconde : repliee par la personne, elle le reste jusqu'au suivant.
+  /// Elle ne se deplie d'elle-meme qu'au CHANGEMENT d'affichage (rien, finie,
+  /// avertissement, compte, coupure), jamais a chaque seconde : repliee par la
+  /// personne, elle le reste jusqu'au suivant.
   AfficheFinSeance _finVue = AfficheFinSeance.rien;
 
   void _finChange() {
@@ -669,11 +659,10 @@ class _BarreEtat extends ConsumerState<_Barre> {
   }
 
   /// Les bornes du chrono : les memes que celles de la salle (seances deja
-  /// servies), sinon l'horloge du cours ; puis, comme dans la salle ouverte
-  /// (revue adverse finale du 04/12, point 3), alignees sur la fin prevue et
-  /// la coupure servies avec l'acces ([bornesDuChrono]) : l'ile s'arrete a
-  /// `coupure_a`, jamais sur un depassement de repli. `null` : pas de temps
-  /// restant.
+  /// servies), sinon l'horloge du cours ; puis, comme dans la salle ouverte,
+  /// alignees sur la fin prevue et la coupure servies avec l'acces
+  /// ([bornesDuChrono]) : l'ile s'arrete a `coupure_a`, jamais sur un
+  /// depassement de repli. `null` : pas de temps restant.
   BornesChrono? _bornes(
     SessionEnCours cours, {
     required bool conduit,
@@ -721,10 +710,9 @@ class _BarreEtat extends ConsumerState<_Barre> {
       conduit: conduit,
       acces: etat.acces,
     );
-    // DYNAMIQUE-CHRONO-2 : la pause, lue au serveur par qui conduit, recue
-    // par le relais chez les autres.
-    // SYNCHRO-SESSION : la pause recue (de qui conduit seulement, ligne
-    // 3.3) est celle que la seance a gardee, salle ouverte ou reduite.
+    // La pause, lue au serveur par qui conduit, recue par le relais chez les
+    // autres. La pause recue (de qui conduit seulement, ligne 3.3) est celle
+    // que la seance a gardee, salle ouverte ou reduite.
     final SeanceVivante? vivante = _raccorderSeance();
     final String seance = widget.cours.sessionId;
     final PauseSeance? pause = conduit
@@ -735,9 +723,9 @@ class _BarreEtat extends ConsumerState<_Barre> {
       pilote: conduit && (pause?.peutPiloter ?? false),
     );
     final AlerteChrono? alerte = vivante?.dynamique.alerte;
-    // SYNCHRO-SESSION, point 4 du plan : la recitation se lit aussi dans la
-    // salle reduite (« Yasmine recite », ou « Un eleve recite » quand celui
-    // qui regarde ne connait pas le prenom), comme dans la salle.
+    // Point 4 du plan : la recitation se lit aussi dans la salle reduite («
+    // Yasmine recite », ou « Un eleve recite » quand celui qui regarde ne
+    // connait pas le prenom), comme dans la salle.
     final ParoleSalle? parole = vivante?.parole;
 
     final Widget? chrono = bornes == null
@@ -763,11 +751,9 @@ class _BarreEtat extends ConsumerState<_Barre> {
                   libelle: titreRecitation(parole.prenom),
                 ),
             ],
-            // DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026, point 15 : « elle
-            // marche bien aussi quand on reduit la salle ») : la meme ligne
-            // repliee que la Dynamique chrono de la salle (l'anneau,
-            // « Reste 37:51 ») ; le toucher garde son geste, retourner dans
-            // la salle.
+            // La meme ligne repliee que la Dynamique chrono de la salle
+            // (l'anneau, « Reste 37:51 ») ; le toucher garde son geste,
+            // retourner dans la salle.
             deplie: false,
           );
 
@@ -802,10 +788,9 @@ class _BarreEtat extends ConsumerState<_Barre> {
                 Flexible(child: Text(t.salle.reconnexionCourt, style: style)),
               ],
             )
-          // Compacte : le mot court « En direct » ; la phrase « Seance
-          // toujours en direct » vit dans l'ile depliee. SYNCHRO-SESSION :
-          // quand la place manque, la pastille se reduit a son point (son
-          // mot reste lu).
+          // Compacte : le mot court « En direct » ; la phrase « Seance toujours
+          // en direct » vit dans l'ile depliee. Quand la place manque, la
+          // pastille se reduit a son point (son mot reste lu).
           : texteAgrandi
           ? const PastilleEtatSeance(etat: EtatPastilleSeance.enDirect)
           : _PremierQuiTient(
@@ -840,10 +825,10 @@ class _BarreEtat extends ConsumerState<_Barre> {
       },
       libelleSemantique: t.salle.retourner,
       arrondiFocus: AppRadius.arrondiLg,
-      // SYNCHRO-SESSION (13/11/2026, retour du pilote) : une seule rangee
-      // tant que le texte n'est pas agrandi (la pastille cede la premiere ;
-      // la rangee coupe ce qui depasserait le temps que l'ile grandit) ;
-      // texte agrandi, la pastille et le chrono peuvent passer a la ligne.
+      // Une seule rangee tant que le texte n'est pas agrandi (la pastille cede
+      // la premiere ; la rangee coupe ce qui depasserait le temps que l'ile
+      // grandit) ; texte agrandi, la pastille et le chrono peuvent passer a la
+      // ligne.
       child: texteAgrandi
           ? Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -861,11 +846,10 @@ class _BarreEtat extends ConsumerState<_Barre> {
     // Une rangee qui passe a la ligne : a 320 points en texte agrandi, le
     // micro et le chevron descendent sous le chrono plutot que de l'ecraser.
     _mesurerBande();
-    // SYNCHRO-SESSION (retour du pilote, 13/11/2026) : le micro et le
-    // chevron forment un bloc de fin, jamais separe : au texte normal, ils
-    // restent sur la rangee du chrono, au bord de fin ; texte agrandi (plus
-    // de 130 %), le bloc entier peut passer a la ligne, jamais un bouton
-    // seul.
+    // Le micro et le chevron forment un bloc de fin, jamais separe : au texte
+    // normal, ils restent sur la rangee du chrono, au bord de fin ; texte
+    // agrandi (plus de 130 %), le bloc entier peut passer a la ligne, jamais un
+    // bouton seul.
     final Widget boutons = Row(
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.sm,
@@ -921,9 +905,7 @@ class _BarreEtat extends ConsumerState<_Barre> {
                     ),
                   ),
                 if (nom != null) Ecart.vXs,
-                // Second passage du 04/12 (point 2) : le compte a rebours
-                // change chaque seconde ; l'ile est une region vivante. Comme
-                // dans la salle ouverte, un libelle fixe pour une seule
+                // Comme dans la salle ouverte, un libelle fixe pour une seule
                 // annonce, les secondes hors de la lecture.
                 if (vivante?.finSeance?.affiche == AfficheFinSeance.compte &&
                     phraseFin != null &&
@@ -978,14 +960,13 @@ class _BarreEtat extends ConsumerState<_Barre> {
           )
         : const SizedBox.shrink();
 
-    // Directeur, 11/11/2026 : l'ile depliee se pose SUR la page. Le fond de
-    // la bande ne couvre que la place de l'ile repliee ; le detail deborde
-    // dessous, par-dessus le contenu, qui ne bouge pas.
+    // Le fond de la bande ne couvre que la place de l'ile repliee ; le detail
+    // deborde dessous, par-dessus le contenu, qui ne bouge pas.
     return Semantics(
       container: true,
       liveRegion: true,
       child: Listener(
-        // DYNAMIQUE-CHRONO-2, point 6 : toucher l'ile arrete la sonnerie.
+        // Point 6 : toucher l'ile arrete la sonnerie.
         behavior: HitTestBehavior.translucent,
         onPointerDown: (PointerDownEvent _) => vivante?.arreterSonnerie(),
         child: Stack(
@@ -1011,8 +992,8 @@ class _BarreEtat extends ConsumerState<_Barre> {
                       borderRadius: AppRadius.arrondiLg,
                       side: palette.borderStrong.asBorderSide(),
                     ),
-                    // SALLE-UN-SEUL-CORPS (point 9) : la meme marge sur les
-                    // quatre cotes, coins concentriques avec ce qu'elle porte.
+                    // La meme marge sur les quatre cotes, coins concentriques
+                    // avec ce qu'elle porte.
                     padding: const EdgeInsets.all(AppSpacing.xs),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -1088,8 +1069,8 @@ class _MicroDeLaBarre extends StatelessWidget {
   );
 }
 
-/// DYNAMIQUE-CHRONO-2 : l'alerte dans l'ile de la salle reduite (titre, une
-/// phrase, une ou deux actions), lue une fois.
+/// L'alerte dans l'ile de la salle reduite (titre, une phrase, une ou deux
+/// actions), lue une fois.
 class _AlerteIle extends StatelessWidget {
   const _AlerteIle({
     required this.alerte,
@@ -1151,9 +1132,9 @@ class _AlerteIle extends StatelessWidget {
   );
 }
 
-/// SYNCHRO-SESSION (13/11/2026) : montre le premier enfant qui tient dans la
-/// largeur donnee, sinon le dernier. Seul l'enfant montre est peint, touche
-/// et lu ; les autres sont mesures, jamais vus.
+/// Montre le premier enfant qui tient dans la largeur donnee, sinon le dernier.
+/// Seul l'enfant montre est peint, touche et lu ; les autres sont mesures,
+/// jamais vus.
 class _PremierQuiTient extends MultiChildRenderObjectWidget {
   const _PremierQuiTient({required super.children});
 
@@ -1251,9 +1232,9 @@ class _RenduPremierQuiTient extends RenderBox
   }
 }
 
-/// SYNCHRO-SESSION : la pastille et le chrono de l'ile. Le chrono passe
-/// d'abord (il ne cede jamais) ; la pastille prend ce qui reste (son mot,
-/// son point, ou rien : son mot reste lu).
+/// La pastille et le chrono de l'ile. Le chrono passe d'abord (il ne cede
+/// jamais) ; la pastille prend ce qui reste (son mot, son point, ou rien : son
+/// mot reste lu).
 class _EtatEtChrono extends MultiChildRenderObjectWidget {
   const _EtatEtChrono({required this.textDirection, required super.children});
 
@@ -1385,11 +1366,10 @@ class _RenduEtatEtChrono extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// SYNCHRO-SESSION (retour du pilote, 13/11/2026) : la rangee compacte de
-/// l'ile. Le retour (pastille et chrono) au bord de debut, le bloc des
-/// boutons (micro, chevron) au bord de fin, sur une seule rangee tant que le
-/// chrono et les boutons tiennent ensemble ; sinon le bloc entier passe
-/// dessous, au bord de fin (jamais un bouton seul).
+/// La rangee compacte de l'ile. Le retour (pastille et chrono) au bord de
+/// debut, le bloc des boutons (micro, chevron) au bord de fin, sur une seule
+/// rangee tant que le chrono et les boutons tiennent ensemble ; sinon le bloc
+/// entier passe dessous, au bord de fin (jamais un bouton seul).
 class _RangeeCompacte extends MultiChildRenderObjectWidget {
   const _RangeeCompacte({
     required this.remplir,

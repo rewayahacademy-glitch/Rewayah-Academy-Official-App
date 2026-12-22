@@ -141,7 +141,7 @@ publicationPolitiqueProvider =
 
 /// L'onglet Politiques commerciales : chargement, contenu, sans brouillon
 /// (vide), erreur, hors ligne, et « Pas encore disponible » tant que le port
-/// rend `CapaciteIndisponible` (production, FI-BR-01).
+/// rend `CapaciteIndisponible`.
 class PolitiquesCommercialesBloc extends ConsumerWidget {
   /// Cree le bloc.
   const PolitiquesCommercialesBloc({super.key});
@@ -160,8 +160,7 @@ class PolitiquesCommercialesBloc extends ConsumerWidget {
         erreur is! CapaciteIndisponible &&
         (ref.watch(horsLigneProvider).value ?? false);
     if (echecHorsLigne) {
-      // Le bloc de `EtatSansDonnees` (EA-HL-DOUBLE-1 : ce qui manque, pas
-      // « hors ligne » une seconde fois), pose a la main : importer
+      // Le bloc de `EtatSansDonnees`, pose a la main : importer
       // `etat_sans_donnees.dart` ici trompe la garde des ancres de sens
       // (test/support/garde_ancres.dart), qui suit les noms de champs.
       return EtatSysteme(
@@ -245,8 +244,7 @@ class _Champ {
   /// Internet) : celle des tarifs.
   final String? devise;
 
-  /// Vrai quand le champ peut rester vide : la valeur n'est alors pas fixee
-  /// (aide Internet, montant configurable, guide §1.4).
+  /// Vrai quand le champ peut rester vide : la valeur n'est alors pas fixee.
   final bool facultatif;
 
   /// Vrai pour un montant saisi en dollars avec centimes (« 0,95 » ou
@@ -395,8 +393,7 @@ class _PolitiquesCommercialesContenuState
       : _Publication.aucune;
   bool _enCours = false;
 
-  /// L'activation de l'essai a l'ecran, dans un brouillon (guide §5.7,
-  /// ECARTS D8 : un interrupteur).
+  /// L'activation de l'essai a l'ecran, dans un brouillon.
   late bool _essaiActif = _lue.essaiActif;
 
   /// Le paiement web a l'ecran, dans un brouillon (FI-Q21.1).
@@ -578,7 +575,6 @@ class _PolitiquesCommercialesContenuState
       '${e.key}=${e.value.text}',
   ].join(';');
 
-  // Les champs, section par section, dans l'ordre du guide §5.7.
 
   List<_Champ> _tarifs() {
     final pol = t.admin.finance.pol;
@@ -646,8 +642,6 @@ class _PolitiquesCommercialesContenuState
     return a?.pourMille ?? a?.remise;
   }
 
-  /// Les remises du 18/10/2026 au-dela du rang (prepaiement, parrainage,
-  /// bourse, plafond de cumul) : seulement quand la version les porte.
   List<_Champ> _autresRemises() {
     final pol = t.admin.finance.pol;
     final PolitiqueCommerciale a = widget.active;
@@ -718,10 +712,10 @@ class _PolitiquesCommercialesContenuState
     ];
   }
 
-  /// La paie par eleve present et par heure (18/10/2026) : seulement quand
-  /// la version la porte. Elle remplace alors la base et le plafond horaires
-  /// a l'ecran ; ces montants se saisissent en dollars avec centimes
-  /// (`centimes`) et partent au serveur en cents.
+  /// La paie par eleve present et par heure : seulement quand la version la
+  /// porte. Elle remplace alors la base et le plafond horaires a l'ecran ; ces
+  /// montants se saisissent en dollars avec centimes (`centimes`) et partent au
+  /// serveur en cents.
   bool get _paieParEleve => _lue.tauxEleveHeureEnfant != null;
 
   List<_Champ> _paieEleve() {
@@ -894,9 +888,9 @@ class _PolitiquesCommercialesContenuState
           lue: _lue.jourSuspension,
           active: widget.active.jourSuspension,
         ),
-      // REMB-14 (directeur, 02/11/2026) : le delai de retractation, prerempli
-      // avec la valeur en vigueur ; le texte « Annulation et remboursement »
-      // et le montant propose a la direction le lisent.
+      // Le delai de retractation, prerempli avec la valeur en vigueur ; le
+      // texte « Annulation et remboursement » et le montant propose a la
+      // direction le lisent.
       if (_lue.remboursementDelaiJours != null)
         _Champ(
           id: 'retractation',
@@ -909,8 +903,8 @@ class _PolitiquesCommercialesContenuState
     ];
   }
 
-  /// Les trois reperes de la marge de reference (guide §1.5), saisis en
-  /// pourcentage entier dans un brouillon (FI-Q21.1).
+  /// Les trois reperes de la marge de reference, saisis en pourcentage entier
+  /// dans un brouillon (FI-Q21.1).
   List<_Champ> _marge() {
     final pol = t.admin.finance.pol;
     final ({int objectif, int forte, int stretch}) m =
@@ -1038,16 +1032,15 @@ class _PolitiquesCommercialesContenuState
     setState(() => _enCours = true);
     _Publication resultat;
     try {
-      // MFA-DIRECTION : en aal1, le code est demande puis le geste rejoue.
+      // En aal1, le code est demande puis le geste rejoue.
       final PolitiqueCommerciale brouillon = _brouillonAEcran();
       await avecDoubleVerification(
         context,
         ref,
         () => ref.read(portPolitiquesCommercialesProvider).publier(brouillon),
       );
-      // Le serveur rend la version qu'il a inscrite (FAC-A-01) : la
-      // publication est faite. Les versions sont relues pour proposer le
-      // brouillon suivant.
+      // Le serveur rend la version qu'il a inscrite : la publication est faite.
+      // Les versions sont relues pour proposer le brouillon suivant.
       resultat = _Publication.faite;
     } on CapaciteIndisponible {
       resultat = _Publication.indisponible;
@@ -1110,11 +1103,8 @@ class _PolitiquesCommercialesContenuState
         for (final _Champ c in _autresRemises()) _ligne(c),
       ]),
       _section(pol.enseignants, pol.enseignantsDetail, <Widget>[
-        // REVENUS-VERITE (06/11/2026) : la paie par eleve present, avec les
-        // memes trois phrases que l'ecran de l'enseignant
-        // (`commun.paieEnseignant`). Le plafond par eleve reste un champ (il
-        // est valide contre le taux) ; depuis le 19/10, il est egal au taux,
-        // sans prime de fidelite (DECISION-TARIFS), et son texte le dit.
+        // La paie par eleve present, avec les memes trois phrases que l'ecran
+        // de l'enseignant (`commun.paieEnseignant`).
         if (_paieParEleve) ...<Widget>[
           for (final _Champ c in _paieEleve()) _ligne(c),
           const _ReglePaieEnseignant(),
@@ -1232,9 +1222,9 @@ class _PolitiquesCommercialesContenuState
   }
 
   /// Vrai quand la date d'effet du brouillon a ete changee a l'ecran : elle
-  /// compte alors parmi les differences (contre-revue FI-DIR-1). Sa date
-  /// lue n'y compte pas : un brouillon a toujours une date posterieure a
-  /// celle de la version active, ce ne serait jamais « aucune difference ».
+  /// compte alors parmi les differences. Sa date lue n'y compte pas : un
+  /// brouillon a toujours une date posterieure a celle de la version active, ce
+  /// ne serait jamais « aucune difference ».
   bool get _dateModifiee => _estBrouillon && _dateEffet != _lue.dateEffet;
 
   /// Le groupe « Marge de reference » : son titre, lu et visible, sa phrase,
@@ -1274,11 +1264,11 @@ class _PolitiquesCommercialesContenuState
     );
   }
 
-  /// Ouvre le calendrier et regle la date d'effet du brouillon (FI-Q21.4) :
-  /// a partir du lendemain, jamais retroactive (guide §1.3). Les bornes
-  /// tiennent toujours la date de depart : une date d'effet deja posee
-  /// au-dela de la borne technique l'etend, une date passee part du
-  /// lendemain ; le calendrier ne peut donc jamais lever d'assertion.
+  /// Ouvre le calendrier et regle la date d'effet du brouillon (FI-Q21.4) : a
+  /// partir du lendemain, jamais retroactive. Les bornes tiennent toujours la
+  /// date de depart : une date d'effet deja posee au-dela de la borne technique
+  /// l'etend, une date passee part du lendemain ; le calendrier ne peut donc
+  /// jamais lever d'assertion.
   Future<void> _changerDate() async {
     final DateTime maintenant = DateTime.now();
     final DateTime premier = DateTime(
@@ -1444,8 +1434,8 @@ class _PolitiquesCommercialesContenuState
       ? t.admin.finance.pol.essaiActive
       : t.admin.finance.pol.essaiDesactive;
 
-  /// L'activation de l'essai : un interrupteur dans un brouillon (ECARTS
-  /// D8), une ligne lue sinon (revue FI-VAGUE-R R6-06).
+  /// L'activation de l'essai : un interrupteur dans un brouillon (ECARTS D8),
+  /// une ligne lue sinon.
   Widget _ligneActivationEssai() {
     final pol = t.admin.finance.pol;
     final Widget? comparaison = _essaiDiffere
@@ -1479,10 +1469,9 @@ class _PolitiquesCommercialesContenuState
     );
   }
 
-  /// Les regles de relance (guide §5.7 « regles de relance visibles »,
-  /// ECARTS D7) : une ligne par relance, ou « Pas encore fixées ». Lues,
-  /// jamais un champ : FI-Q21 n'ouvre au brouillon que la marge et le paiement
-  /// web (decide par delegation le 05/10).
+  /// Les regles de relance : une ligne par relance, ou « Pas encore fixées ».
+  /// Lues, jamais un champ : FI-Q21 n'ouvre au brouillon que la marge et le
+  /// paiement web.
   List<Widget> _lignesRelance() {
     final pol = t.admin.finance.pol;
     final List<int>? jours = _lue.joursRelance;
@@ -1534,10 +1523,9 @@ class _PolitiquesCommercialesContenuState
     ].join(pol.separateurComparaison);
   }
 
-  /// Les budgets de pilotage, **non contraignants** (guide §5.7, ECARTS
-  /// D5) : une ligne par budget, ou « Pas encore fixés ». Lus, jamais un
-  /// champ : FI-Q21 n'ouvre au brouillon que la marge et le paiement web
-  /// (decide par delegation le 05/10).
+  /// Les budgets de pilotage, **non contraignants** : une ligne par budget, ou
+  /// « Pas encore fixés ». Lus, jamais un champ : FI-Q21 n'ouvre au brouillon
+  /// que la marge et le paiement web.
   List<Widget> _lignesBudgets() {
     final pol = t.admin.finance.pol;
     final List<BudgetPilotage> budgets = _lue.budgets;
@@ -1748,11 +1736,10 @@ String dateEffetEnTexte(DateTime date) => t.admin.finance.pol.date(
   annee: '${date.year}',
 );
 
-/// L'en-tete de version (PolicyVersionHeader) : le brouillon et sa date
-/// d'effet (reglable, FI-Q21.4), la version active, et ce qui les
-/// distingue ; ou la seule version active quand aucun brouillon n'est
-/// ouvert. Sur ordinateur, une seule rangee (revue FI-VAGUE-R R6-08) : il ne
-/// remplit plus le premier ecran.
+/// L'en-tete de version (PolicyVersionHeader) : le brouillon et sa date d'effet
+/// (reglable, FI-Q21.4), la version active, et ce qui les distingue ; ou la
+/// seule version active quand aucun brouillon n'est ouvert. Sur ordinateur, une
+/// seule rangee : il ne remplit plus le premier ecran.
 class _EnteteVersion extends StatelessWidget {
   const _EnteteVersion({
     required this.active,
@@ -2131,9 +2118,8 @@ class _Historique extends StatelessWidget {
 }
 
 /// Le type de classe de l'apercu enseignant : sa capacite se lit dans le
-/// brouillon.
-/// La regle de paie des enseignants en trois phrases, les memes que l'ecran
-/// « Mes revenus » de l'enseignant (REVENUS-VERITE, 06/11/2026).
+/// brouillon. La regle de paie des enseignants en trois phrases, les memes que
+/// l'ecran « Mes revenus » de l'enseignant.
 class _ReglePaieEnseignant extends StatelessWidget {
   const _ReglePaieEnseignant();
 
@@ -2239,7 +2225,7 @@ class _ApercuState extends ConsumerState<_Apercu> {
   }
 
   /// Vrai quand le brouillon porte la paie par eleve present : sans elle,
-  /// l'exemple ne s'applique pas (versions d'avant le 18/10).
+  /// l'exemple ne s'applique pas.
   bool get _avecTaux =>
       widget.brouillon?.tauxEleveHeureEnfant != null &&
       widget.brouillon?.tauxEleveHeureAdulte != null;

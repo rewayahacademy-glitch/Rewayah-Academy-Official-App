@@ -1,16 +1,15 @@
-// La coquille controleur en demonstration : /demo/controleur (hors
-// production, CT-1b).
+// La coquille controleur en demonstration : /demo/controleur.
 //
 // Sans parametre : les liens ecran x situation. Avec `ecran` (controle,
-// historique, echanges, compte) et `etat` (aucune, pasEncoreEnDirect,
-// enDirect, indisponible) : la VRAIE coquille (`NavShell`, destinations de
+// historique, echanges, compte) et `etat` (aucune, pasEncoreEnDirect, enDirect,
+// indisponible) : la VRAIE coquille (`NavShell`, destinations de
 // `destinationsPour(AppRole.controller)`, C13) et la VRAIE page de la
 // destination, ses providers surcharges par un ProviderScope (K-35). Les
-// fournisseurs reels restent en place, aucun port reseau n'est modifie :
-// aucun appel serveur (K-28).
+// fournisseurs reels restent en place, aucun port reseau n'est modifie : aucun
+// appel serveur (K-28).
 //
-// Controle (CT-2) lit `DonneesControleurDemo.mission(etat)` : une seule
-// carte de mission, jamais un planning (C1).
+// Controle lit `DonneesControleurDemo.mission(etat)` : une seule carte de
+// mission, jamais un planning (C1).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,7 +74,7 @@ List<RouteBase> routesDemoControleur(String environnement) {
         espaces: SituationEspacesDemo.lire(etat.uri.queryParameters),
       ),
     ),
-    // CTR-02 (CT-3) : la VRAIE salle, en role controleur, sans serveur.
+    // La VRAIE salle, en role controleur, sans serveur.
     GoRoute(
       path: cheminDemoSalleControleur,
       builder: (BuildContext _, GoRouterState etat) => SalleControleurDemo(
@@ -84,14 +83,13 @@ List<RouteBase> routesDemoControleur(String environnement) {
             : 'demo-controle',
       ),
     ),
-    // CTR-03 (CT-4) : la sortie de la salle, faits et envoi de
-    // demonstration, aucun serveur.
+    // La sortie de la salle, faits et envoi de demonstration, aucun serveur.
     GoRoute(
       path: cheminDemoCompteRenduControleur,
       builder: (BuildContext contexte, GoRouterState etat) {
-        // CT-9 : `etat=indisponible` montre la mission retiree pendant le
-        // compte rendu (P-CTR-08) ; la mission est en cours (§4.2) et le
-        // retour garde le profil de demonstration.
+        // `etat=indisponible` montre la mission retiree pendant le compte rendu
+        // ; la mission est en cours et le retour garde le profil de
+        // demonstration.
         final SituationEspacesDemo espaces = SituationEspacesDemo.lire(
           etat.uri.queryParameters,
         );
@@ -107,7 +105,7 @@ List<RouteBase> routesDemoControleur(String environnement) {
             ),
             ...surchargesEspacesDemo(espaces.enMission()),
             // Les faits de la visite de demonstration seulement, lus par
-            // seance (CTRL-SEANCE-1).
+            // seance.
             faitsVisiteProvider.overrideWith(
               (Ref _, String seance) async =>
                   seance == visiteDemoControleur().seanceId
@@ -142,8 +140,8 @@ List<RouteBase> routesDemoControleur(String environnement) {
         );
       },
     ),
-    // CTR-03A (CT-5) : l'observation structuree, roster de demonstration
-    // (prenoms seuls, C8), envoi simule, aucun serveur.
+    // L'observation structuree, roster de demonstration (prenoms seuls, C8),
+    // envoi simule, aucun serveur.
     GoRoute(
       path: cheminDemoObservationControleur,
       builder: (BuildContext contexte, GoRouterState etat) => ProviderScope(
@@ -211,11 +209,10 @@ List<EleveRoster> rosterDemoControleur() => <EleveRoster>[
     ),
 ];
 
-/// L'observation structuree (CTR-03A) en demonstration.
+/// L'observation structuree en demonstration.
 const String cheminDemoObservationControleur =
     '${Routes.demoControleur}/compte-rendu/observation';
 
-/// Les faits de la seance en direct, dans le modele de CTR-03.
 FaitsVisite faitsVisiteDemoControleur() {
   final FaitsAutomatiquesDemo f = DonneesControleurDemo.faitsEnDirect;
   return FaitsVisite(
@@ -298,17 +295,17 @@ String adresseDemoControleur(
   },
 ).toString();
 
-/// « Ecrire a l'administration » (P-CTR-06) : le fil de la mission en direct
-/// de la demonstration, dans Echanges.
+/// « Ecrire a l'administration » : le fil de la mission en direct de la
+/// demonstration, dans Echanges.
 String adresseFilMissionDemoControleur() => adresseDemoControleur(
   EcranDemoControleur.echanges,
   fil: DonneesControleurDemo.mission(EtatDemoControleur.enDirect)!.id,
 );
 
-/// Les echanges de demonstration (CT-6) : les fils de
-/// [DonneesControleurDemo.fils], en memoire ; l'envoi repond apres un court
-/// delai, rien ne part (K-28). Le fil d'une mission sans fil nait vide,
-/// comme le fil canonique cree par le serveur (P-CTR-06).
+/// Les echanges de demonstration : les fils de [DonneesControleurDemo.fils], en
+/// memoire ; l'envoi repond apres un court delai, rien ne part (K-28). Le fil
+/// d'une mission sans fil nait vide, comme le fil canonique cree par le
+/// serveur.
 class EchangesDemo implements PortEchanges {
   /// Cree le port, sur les fils de demonstration.
   EchangesDemo()
@@ -364,7 +361,7 @@ class EchangesDemo implements PortEchanges {
     final MissionControleurDemo? m = DonneesControleurDemo.mission(
       EtatDemoControleur.enDirect,
     );
-    // Une mission passee de l'Historique (CT-7) a aussi son fil canonique.
+    // Une mission passee de l'Historique a aussi son fil canonique.
     final RapportControleurDemo? r = DonneesControleurDemo.rapports
         .where((RapportControleurDemo r) => r.missionId == missionId)
         .firstOrNull;
@@ -447,11 +444,11 @@ class _SessionControleurDemo extends SessionControleur {
   );
 }
 
-/// Les surcharges de la coquille controleur : seuls les providers lus par
-/// les pages sont remplaces, aucun port reseau.
+/// Les surcharges de la coquille controleur : seuls les providers lus par les
+/// pages sont remplaces, aucun port reseau.
 ///
-/// [profil] (CT-9) : le compte de la session ; la mission est celle que le
-/// serveur lui attribuerait, jamais sa propre Classe.
+/// [profil] : le compte de la session ; la mission est celle que le serveur lui
+/// attribuerait, jamais sa propre Classe.
 List<Override> surchargesCoquilleControleurDemo(
   EtatDemoControleur etat, {
   ControleurDemo? profil,
@@ -462,23 +459,22 @@ List<Override> surchargesCoquilleControleurDemo(
         : _SessionControleurDemo(profil.id),
   ),
   horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
-  // La mission de la situation (CT-2) : une seule, jamais un planning
-  // (C1, C3). Aucune lecture serveur.
+  // La mission de la situation : une seule, jamais un planning (C1, C3). Aucune
+  // lecture serveur.
   missionControleProvider.overrideWith(
     (Ref _) async => profil == null
         ? missionDemoControleur(etat)
         : missionAttribueeDemo(etat, profil),
   ),
-  // Transmission et envoi simules (CT-4) : rien ne part, la reponse
-  // arrive apres un court delai. Lu aussi par « Reessayer » du Controle.
+  // Transmission et envoi simules : rien ne part, la reponse arrive apres un
+  // court delai. Lu aussi par « Reessayer » du Controle.
   envoiCompteRenduProvider.overrideWithValue(const EnvoiCompteRenduDemo()),
-  // Echanges simules (CT-6) : fils en memoire, envoi sans serveur.
+  // Echanges simules : fils en memoire, envoi sans serveur.
   portEchangesProvider.overrideWith((Ref _) => EchangesDemo()),
-  // Historique simule (CT-7) : rapports en memoire, aucun serveur.
+  // Historique simule : rapports en memoire, aucun serveur.
   portHistoriqueProvider.overrideWithValue(const HistoriqueDemo()),
 ];
 
-/// La mission de demonstration de [etat], dans le modele de CTR-01.
 MissionControle? missionDemoControleur(EtatDemoControleur etat) {
   final MissionControleurDemo? m = DonneesControleurDemo.mission(etat);
   if (m == null) return null;
@@ -491,8 +487,8 @@ MissionControle? missionDemoControleur(EtatDemoControleur etat) {
     seanceId: m.seanceId,
     classe: m.classe,
     enseignant: '$titre ${m.enseignant}',
-    // ENS-PAYS-1 : l'enseignant observe est celui de la Classe de
-    // demonstration ; son pays vient de la meme source.
+    // L'enseignant observe est celui de la Classe de demonstration ; son pays
+    // vient de la meme source.
     paysEnseignant: DonneesClasseDemo.enseignant.pays,
     nombreEleves: m.nombreEleves,
     debut: m.debut,
@@ -517,7 +513,7 @@ class DemoControleurPage extends StatelessWidget {
     super.key,
   });
 
-  /// Le profil et l'espace (CT-9).
+  /// Le profil et l'espace.
   final SituationEspacesDemo espaces;
 
   /// La mission dont le fil d'Echanges s'ouvre, ou nulle.
@@ -532,8 +528,8 @@ class DemoControleurPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final EcranDemoControleur? e = ecran;
-    // L'espace principal de l'Enseignant-Controleur ou de l'Admin-Controleur
-    // (CT-9) : sa coquille, autour de Compte.
+    // L'espace principal de l'Enseignant-Controleur ou de l'Admin-Controleur :
+    // sa coquille, autour de Compte.
     if (e != null &&
         espaces.espacePrincipal &&
         espaces.profil != ProfilDemoControleur.externe) {
@@ -579,7 +575,7 @@ class DemoControleurPage extends StatelessWidget {
                     context.go(adresseDemoControleur(ecran, etat: etat)),
               ),
           ],
-          // CT-9 : commutation d'espaces et etats transverses.
+          // Commutation d'espaces et etats transverses.
           Ecart.vXxl,
           Semantics(
             header: true,
@@ -601,7 +597,7 @@ class DemoControleurPage extends StatelessWidget {
   }
 }
 
-/// Les liens de la section « Espaces et acces » (CT-9).
+/// Les liens de la section « Espaces et acces ».
 List<(String, String, String)> _liensEspaces() {
   const SituationEspacesDemo enseignant = SituationEspacesDemo(
     profil: ProfilDemoControleur.enseignant,
@@ -692,7 +688,7 @@ class CoquilleControleurDemo extends StatelessWidget {
     super.key,
   });
 
-  /// Le profil, la mission en cours et l'acces (CT-9).
+  /// Le profil, la mission en cours et l'acces.
   final SituationEspacesDemo espaces;
 
   /// La mission dont le fil d'Echanges s'ouvre, ou nulle pour la liste.
@@ -717,8 +713,8 @@ class CoquilleControleurDemo extends StatelessWidget {
         ...surchargesEspacesDemo(espaces),
       ],
       child: RepereDemonstration(
-        // CT-9 : l'espace Controle est garde (C7) ; le raccourci d'en-tete
-        // ouvre `Compte > Espaces` quand le compte en a plusieurs (C6).
+        // L'espace Controle est garde (C7) ; le raccourci d'en-tete ouvre
+        // `Compte > Espaces` quand le compte en a plusieurs (C6).
         child: GardeControle(
           child: EnteteEspaces(
             child: NavShell(

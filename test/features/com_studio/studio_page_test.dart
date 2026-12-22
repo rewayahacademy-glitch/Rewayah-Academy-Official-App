@@ -1,7 +1,5 @@
-// COM-STU-1 : Le Studio, canal, rendu par la vraie `StudioPage` (COM-M03,
-// COM-W03 ; spec sections 6, 9, 8.3, 18, 23, 25 ; R-COM-08, R-COM-13,
-// R-COM-15). Mesures a 390, 768 et 1440, en francais et en arabe (RTL),
-// clair et sombre, texte x2.
+// Le Studio, canal, rendu par la vraie `StudioPage`. Mesures a 390, 768 et
+// 1440, en francais et en arabe (RTL), clair et sombre, texte x2.
 
 import 'dart:async';
 
@@ -512,7 +510,6 @@ void main() {
         _dansFil(find.textContaining('Pièce jointe : Planning_T3.pdf')),
         findsNothing,
       );
-      // COM-FUS : le lecteur de COM-VOC remplace la ligne « Message vocal ».
       expect(_dansFil(find.byType(LecteurVocalRecu)), findsOneWidget);
       expect(
         _dansFil(find.textContaining('Message vocal de 0:42')),
@@ -604,8 +601,8 @@ void main() {
         port: portDemo(),
         depart: Routes.canalStudioPour('admissions'),
       );
-      // Lot K, point 4 : l'aide est toujours dite au lecteur d'ecran, au
-      // repos comme au toucher ; elle se peint sur une ligne au plus.
+      // Point 4 : l'aide est toujours dite au lecteur d'ecran, au repos comme
+      // au toucher ; elle se peint sur une ligne au plus.
       final SemanticsHandle sem = tester.ensureSemantics();
       final String aide = t.com.studio.canal.aide(nom: 'Admissions');
       expect(
@@ -621,8 +618,8 @@ void main() {
       final InputDecoration deco = tester
           .widget<TextField>(find.byKey(FilDiscussion.champKey))
           .decoration!;
-      // L'aide de ZoneSaisie (SUPERPOS-1, JONCTION-LIGNES-1) : un
-      // TexteSansCoupure, peint seulement quand il tient sur une ligne.
+      // L'aide de ZoneSaisie : un TexteSansCoupure, peint seulement quand il
+      // tient sur une ligne.
       expect(deco.hintText, isNull);
       if (deco.hint case final Widget peinte) {
         expect((peinte as TexteSansCoupure).texte, aide);

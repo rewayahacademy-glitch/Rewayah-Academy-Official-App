@@ -31,11 +31,11 @@ class Creneau {
   factory Creneau.depuisJson(Map<String, dynamic> json) => Creneau(
     jour: (json['weekday'] as num).toInt(),
     heure: (json['hour_local'] as num).toInt(),
-    // `weekly_availability.timezone_iana` est NOT NULL (0005) : aucun repli
-    // (FUSEAU-IDENTITE-PRO, garde-cap, 12/11/2026 ; il disait Paris).
+    // `weekly_availability.timezone_iana` est NOT NULL (0005) : aucun repli.
     fuseau: json['timezone_iana'] as String,
     poseLe: DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal(),
-    // HORAIRES-MINUTES-FIN : un creneau pris d'une classe porte sa minute ; une ligne de weekly_availability n'en a pas (0).
+    // Un creneau pris d'une classe porte sa minute ; une ligne de
+    // weekly_availability n'en a pas (0).
     minute: (json['minute_local'] as num?)?.toInt() ?? 0,
   );
 
@@ -45,9 +45,8 @@ class Creneau {
   /// Heure locale, de 0 a 23.
   final int heure;
 
-  /// La minute de l'heure : 0, 15, 30 ou 45 (HORAIRES-MINUTES, 04/12/2026 :
-  /// une classe a 18:30). 0 pour une heure pleine, et pour toute source qui ne
-  /// la rend pas.
+  /// La minute de l'heure : 0, 15, 30 ou 45. 0 pour une heure pleine, et pour
+  /// toute source qui ne la rend pas.
   final int minute;
 
   /// Le fuseau IANA dans lequel cette heure se lit.
@@ -88,9 +87,7 @@ int? numeroDeSeance(Object? brut) {
 
 /// Une seance, telle que `mes_seances_v` l'expose aux trois roles.
 ///
-/// La meme ligne sert a `TUT-01`, `ELV-02` et `ENS-02` : deux vues jumelles
-/// finiraient par afficher deux etats differents de la meme seance. Prenom et
-/// identifiant immuable des deux cotes, jamais de nom de famille (ADR-008).
+/// Prenom et identifiant immuable des deux cotes, jamais de nom de famille.
 @immutable
 class Seance {
   /// Cree une seance.
@@ -117,11 +114,11 @@ class Seance {
 
   /// Lit une ligne de `cours_du_moment_mes_classes()` dont la seance n'existe
   /// pas encore (`session_id` nul) : le cours du moment d'une Classe de
-  /// l'eleve (defaut du 30/10/2026, `core/planning/cours_du_moment.dart`).
+  /// l'eleve.
   ///
-  /// Debut et fin viennent de l'horloge du serveur. L'identifiant est un
-  /// repere local, unique par Classe, qui ne part jamais au serveur : le
-  /// concierge cree la seance a l'appui sur « Rejoindre ».
+  /// Debut et fin viennent de l'horloge du serveur. L'identifiant est un repere
+  /// local, unique par Classe, qui ne part jamais au serveur : le concierge
+  /// cree la seance a l'appui sur « Rejoindre ».
   factory Seance.coursSansSeance(Map<String, dynamic> json) {
     final String groupe = json['groupe_id'] as String;
     return Seance(
@@ -159,13 +156,13 @@ class Seance {
     enseignantPrenom: json['teacher_first_name'] as String? ?? '',
     enseignantIdentifiant: json['teacher_immutable_id'] as String? ?? '',
     minutesInterruption: (json['prayer_pause_minutes'] as num?)?.toInt() ?? 0,
-    // ENS-PAYS-1 : lu des que `mes_seances_v` l'expose (BR-1), nul avant.
+    // Lu des que `mes_seances_v` l'expose, nul avant.
     enseignantPays: json['teacher_country'] as String?,
     numero: numeroDeSeance(json['seance_numero']),
     classePublic: json['groupe_type_public'] as String?,
     classeGenre: json['groupe_genre'] as String?,
-    // ELV-2-BIS : le motif d'une seance annulee (texte de la direction ou
-    // code), lu des que `mes_seances_v` le porte (20261220400000), nul avant.
+    // Le motif d'une seance annulee (texte de la direction ou code), lu des que
+    // `mes_seances_v` le porte (20261220400000), nul avant.
     motifAnnulation: MotifAnnulation.depuis(
       texte: json['motif_annulation'],
       code: json['motif_annulation_code'],
@@ -195,8 +192,8 @@ class Seance {
       throw FormatException('borne de seance illisible : $cle');
     }
     // Un instant vrai : les comparaisons et les comptes a rebours en ont
-    // besoin. L'heure affichee passe par chezMoi (FUSEAUX, 04/11/2026), au
-    // fuseau du profil, jamais par les champs de cette valeur.
+    // besoin. L'heure affichee passe par chezMoi, au fuseau du profil, jamais
+    // par les champs de cette valeur.
     return lu.toLocal();
   }
 
@@ -230,7 +227,7 @@ class Seance {
   /// Identifiant immuable de l'enseignant.
   final String enseignantIdentifiant;
 
-  /// Minutes d'interruption consignees, prieres comprises (ADR-017).
+  /// Minutes d'interruption consignees, prieres comprises.
   final int minutesInterruption;
 
   /// Le pays declare par l'enseignant (ENS-PAYS-1). `null` quand il n'est
@@ -238,14 +235,14 @@ class Seance {
   final String? enseignantPays;
 
   /// Le rang de la seance dans sa classe (« Seance 14 »), calcule par le
-  /// serveur (`seance_numero`, P6-SEANCE-NUMERO). `null` : seance hors classe,
-  /// annulee, ou vue pas encore a jour ; rien ne s'affiche, jamais « 0 ».
+  /// serveur. `null` : seance hors classe, annulee, ou vue pas encore a jour ;
+  /// rien ne s'affiche, jamais « 0 ».
   final int? numero;
 
   /// Le public de la classe (`groupe_type_public` : `enfant`, `adulte`) et son
-  /// genre (`groupe_genre` : `hommes`, `femmes`, `mixte`, `indetermine`), rendus
-  /// par le serveur (P6-AGE-GENRE-CLASSE). `null` : seance hors classe ou vue pas
-  /// encore a jour, rien ne s'affiche.
+  /// genre (`groupe_genre` : `hommes`, `femmes`, `mixte`, `indetermine`),
+  /// rendus par le serveur. `null` : seance hors classe ou vue pas encore a
+  /// jour, rien ne s'affiche.
   final String? classePublic;
 
   /// Voir [classePublic].
@@ -259,8 +256,8 @@ class Seance {
   /// repere local) : « Rejoindre » passe par le concierge, qui la cree.
   final bool aCreer;
 
-  /// ELV-2-BIS : pourquoi la seance est annulee, quand le serveur le dit ;
-  /// `null` pour une seance qui n'est pas annulee, ou sans motif.
+  /// Pourquoi la seance est annulee, quand le serveur le dit ; `null` pour une
+  /// seance qui n'est pas annulee, ou sans motif.
   final MotifAnnulation? motifAnnulation;
 
   /// La duree prevue.
@@ -417,12 +414,11 @@ final Provider<String?> profilCourantProvider = Provider<String?>((Ref ref) {
 
 /// Les seances de l'appelant.
 ///
-/// **Aucune retentative silencieuse** (DASH-ELV-ERR-b, revue DASH-ELV-ERR-R
-/// m1). Riverpod relance par defaut dix fois, de 200 ms a 6,4 s, toute erreur
-/// qui n'etend pas `Error` : une vraie panne (`SocketException`,
-/// `PostgrestException`) laissait l'accueil eleve sur son squelette pendant
-/// pres de 40 s avant de dire que les cours manquent. Le bouton « Reessayer »
-/// de l'ecran est la retentative explicite, comme pour
+/// **Aucune retentative silencieuse**. Riverpod relance par defaut dix fois, de
+/// 200 ms a 6,4 s, toute erreur qui n'etend pas `Error` : une vraie panne
+/// (`SocketException`, `PostgrestException`) laissait l'accueil eleve sur son
+/// squelette pendant pres de 40 s avant de dire que les cours manquent. Le
+/// bouton « Reessayer » de l'ecran est la retentative explicite, comme pour
 /// `dossiersEnAttenteProvider` (`service_validation.dart`).
 final FutureProvider<List<Seance>> seancesProvider =
     FutureProvider<List<Seance>>((Ref ref) {

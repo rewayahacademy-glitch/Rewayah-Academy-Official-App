@@ -1,7 +1,5 @@
-// EN-1b a EN-11 : squelette des captures de la vague Enseignant, complete en
-// EN-12 (recette) pour couvrir chaque ecran et ses cas particuliers. Jamais
-// sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md). Modele :
-// `captures_cl47_test.dart`. Sortie en un sous-dossier par ecran.
+// Jamais sans `CAPTURE_DIR`. Modele : `captures_cl47_test.dart`. Sortie en un
+// sous-dossier par ecran.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,7 +43,7 @@ List<Override> _surchargesBase() => <Override>[
 ];
 
 /// Monte [ecran] et ecrit son PNG ; [rtl] simule l'arabe (miroir de sens),
-/// [echelle] simule le texte agrandi (200 % attendu par le directeur).
+/// [echelle] simule le texte agrandi.
 Future<void> _capturer(
   WidgetTester tester,
   String fichier,
@@ -83,7 +81,7 @@ Future<void> _toucherEtAttendre(WidgetTester tester, Finder cible) async {
 
 void main() {
   // -------------------------------------------------------------------
-  // Coquille enseignant (EN-1b) : les 4 destinations (E10).
+  // Coquille enseignant : les 4 destinations (E10).
   // -------------------------------------------------------------------
   group('Capture EN-12 : coquille', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -107,7 +105,7 @@ void main() {
   });
 
   // -------------------------------------------------------------------
-  // Aujourd'hui (EN-2), plus vide et hors ligne, plus 200 % et RTL.
+  // Aujourd'hui, plus vide et hors ligne, plus 200 % et RTL.
   // -------------------------------------------------------------------
   group('Capture EN-12 : aujourdhui', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -164,8 +162,8 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // Mes Classes et Espace Classe (EN-3), plus 200 % et RTL sur Mes Classes.
+  // ------------------------------------------------------------------- Mes
+  // Classes et Espace Classe, plus 200 % et RTL sur Mes Classes.
   // -------------------------------------------------------------------
   group('Capture EN-12 : classes', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -219,8 +217,8 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // Fiche eleve (ENS-11) et Signaler un besoin (ENS-12) (EN-4).
+  // ------------------------------------------------------------------- Fiche
+  // eleve et Signaler un besoin.
   // -------------------------------------------------------------------
   group('Capture EN-12 : fiche_eleve', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -293,7 +291,7 @@ void main() {
   });
 
   // -------------------------------------------------------------------
-  // Disponibilites (ENS-06) et detail d'une Classe disponible (EN-5).
+  // Disponibilites et detail d'une Classe disponible.
   // -------------------------------------------------------------------
   group('Capture EN-12 : disponibilites', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -383,7 +381,7 @@ void main() {
   });
 
   // -------------------------------------------------------------------
-  // Premiers pas (ENS-01) (EN-6).
+  // Premiers pas.
   // -------------------------------------------------------------------
   group('Capture EN-12 : premiers_pas', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -424,8 +422,8 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // Profil (ENS-05) et photo publique (ENS-05A) (EN-6).
+  // ------------------------------------------------------------------- Profil
+  // et photo publique.
   // -------------------------------------------------------------------
   group('Capture EN-12 : profil', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -512,8 +510,8 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // Cahier de seance (ENS-04) (EN-7).
+  // ------------------------------------------------------------------- Cahier
+  // de seance.
   // -------------------------------------------------------------------
   group('Capture EN-12 : cahier', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -597,8 +595,8 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // Absence (ENS-13) et offre de remplacement (ENS-13B) (EN-8).
+  // ------------------------------------------------------------------- Absence
+  // et offre de remplacement.
   // -------------------------------------------------------------------
   group('Capture EN-12 : absence_remplacement', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -707,9 +705,8 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // Salle A et B (EN-9, EN-10).
-  // -------------------------------------------------------------------
+  // ------------------------------------------------------------------- Salle A
+  // et B. -------------------------------------------------------------------
   group('Capture EN-12 : salle', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
 
@@ -737,7 +734,7 @@ void main() {
     }
 
     Future<void> ouvrirSelecteur(WidgetTester tester) async {
-      // TB-4 : Commandes, puis la Bibliotheque (premiere entree).
+      // Commandes, puis la Bibliotheque (premiere entree).
       await _toucherEtAttendre(
         tester,
         find.byKey(const ValueKey<String>('declencheur-commandes')),
@@ -839,8 +836,8 @@ void main() {
     });
   });
 
-  // -------------------------------------------------------------------
-  // Revue de Classe (ENS-08) (EN-11).
+  // ------------------------------------------------------------------- Revue
+  // de Classe.
   // -------------------------------------------------------------------
   group('Capture EN-12 : revue_classe', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);

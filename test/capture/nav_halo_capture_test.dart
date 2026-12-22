@@ -40,7 +40,7 @@ final List<_Cas> _cas = <_Cas>[
   for (final (String n, NatureHalo u) in <(String, NatureHalo)>[
     ('urgent', NatureHalo.urgent),
     ('a-lire', NatureHalo.nouveau),
-    // Etape 2b (10/11/2026) : la salle ouverte, halo vert qui respire.
+    // Etape 2b : la salle ouverte, halo vert qui respire.
     ('salle', NatureHalo.salle),
   ]) ...<_Cas>[
     (

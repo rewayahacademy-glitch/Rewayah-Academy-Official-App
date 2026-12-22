@@ -25,7 +25,7 @@ import '../../core/widgets/skeleton.dart';
 import 'position_priere.dart';
 
 /// « Mes heures de priere » : l'enseignant lit les cinq heures de son jour et
-/// ajuste chacune de 30 minutes au plus (PRIERE-1, P3).
+/// ajuste chacune de 30 minutes au plus.
 ///
 /// **Rien n'est calcule ici** : les heures viennent de `priere_horaires_jour`,
 /// le meme calcul serveur que celui qui place la pause de ses seances. Le lieu

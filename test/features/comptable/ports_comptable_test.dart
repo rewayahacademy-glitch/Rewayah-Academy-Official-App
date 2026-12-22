@@ -1,7 +1,6 @@
-// PORTS-COMPTABLE (pilote, 11/11/2026) : les onglets du comptable sans
-// serveur (Encaissements, Rapprochement, Contractuels) ne sont pas montres ;
-// jamais un « indisponible » derriere un onglet. Contre-epreuve : avec les
-// ports de demonstration, ils reviennent.
+// Les onglets du comptable sans serveur (Encaissements, Rapprochement,
+// Contractuels) ne sont pas montres ; jamais un « indisponible » derriere un
+// onglet. Contre-epreuve : avec les ports de demonstration, ils reviennent.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -74,7 +73,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // Point 6 (garde-cap) : « Relancer » n'est pas montre, jamais grise.
+    // Point 6 : « Relancer » n'est pas montre, jamais grise.
     testWidgets('Paiements a effectuer : des lignes a relancer, mais aucun '
         '« Relancer »', (WidgetTester tester) async {
       await _comptable(

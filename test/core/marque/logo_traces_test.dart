@@ -9,8 +9,6 @@ import 'package:rewayah_academy/core/widgets/brand_logo.dart';
 import '../../../tool/generer_logo.dart'
     show cheminGenere, dossiersCouleur, genererSourceLogo, lireSvgLivre;
 
-/// Les traces generees du logo (LOGO-APP) : octet pour octet ceux des SVG du
-/// directeur, a jour, et contenus dans leur `viewBox`.
 const Map<String, DessinLogo> _generes = <String, DessinLogo>{
   'logo-horizontal.svg': logoHorizontal,
   'logo-vertical.svg': logoVertical,

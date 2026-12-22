@@ -1,4 +1,4 @@
-// La politique commerciale lue par une famille (TRANSPARENCE, 30/10/2026) :
+// La politique commerciale lue par une famille :
 // `politique_commerciale_famille`, ouverte a tout compte connecte, sans paie,
 // marge ni budget. La politique de la direction reste
 // `PortPolitiquesCommerciales`.

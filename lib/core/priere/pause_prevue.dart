@@ -3,11 +3,11 @@ import 'package:flutter/foundation.dart';
 import '../domain/enums.dart';
 import 'horaires_priere.dart';
 
-/// La pause de priere que le serveur a placee dans une seance (PRIERE-1).
+/// La pause de priere que le serveur a placee dans une seance.
 ///
 /// **L'application ne calcule plus aucune heure de priere** : elle lit
-/// `pause_prevue_seance(session_id)`, qui rend l'heure, la duree, le motif et le
-/// nom de la priere, et jamais le lieu de l'enseignant. L'eleve, son tuteur,
+/// `pause_prevue_seance(session_id)`, qui rend l'heure, la duree, le motif et
+/// le nom de la priere, et jamais le lieu de l'enseignant. L'eleve, son tuteur,
 /// l'enseignant et la direction lisent donc le meme chiffre.
 @immutable
 class PausePrevue {

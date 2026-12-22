@@ -48,10 +48,6 @@ class FauxRoster implements PortRosterEnseignant {
     }
     return eleves;
   }
-
-  @override
-  Stream<List<TeacherStudentProjection>> suivreRoster(String sessionId) =>
-      Stream<List<TeacherStudentProjection>>.value(eleves);
 }
 
 /// Les assignations d'Agent D, en memoire.
@@ -157,14 +153,6 @@ class FauxContenuSeance implements SourceContenuSeance {
 
   /// Les plages travaillees, par seance.
   Map<String, List<ContentRange>> ranges;
-
-  @override
-  Future<ContentPosition?> positionDeReprise(String sessionId) async =>
-      reprisesDeSeance[sessionId];
-
-  @override
-  Future<List<ContentRange>> rangesTravailles(String sessionId) async =>
-      ranges[sessionId] ?? const <ContentRange>[];
 
   @override
   Future<ContentPosition?> repriseDeGroupe(String groupeId) async =>

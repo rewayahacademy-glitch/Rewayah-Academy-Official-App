@@ -31,15 +31,12 @@ import 'feuille_choix.dart';
 /// cette annotation doit-elle vivre**. C'est la seule decision que le systeme
 /// ne peut pas prendre a la place de l'enseignant.
 ///
-/// TB-7b (plan V2 §4.2, §19.1) : la meme barre sert la salle. Dans le
-/// panneau « Commandes », sous « Ecrire » : Stylo, Surligner, Gomme,
-/// Annuler et « Terminer » (sans « Plus » : la conservation se dit dans le
-/// contexte de la seance, TB-9). Panneau ferme, la palette courte
-/// ([compacte]) : l'outil actif (qui rouvre les Commandes), Annuler,
-/// Terminer, puis l'entree « Commandes » ([onCommandes]) dans la meme
-/// rangee : au telephone, la palette prend la place du declencheur au lieu
-/// d'ajouter une rangee prise sur la hauteur de la page. Les boutons passent
-/// a la ligne plutot que de deborder.
+/// Dans le panneau « Commandes », sous « Ecrire » : Stylo, Surligner, Gomme,
+/// Annuler et « Terminer ». Panneau ferme, la palette courte ([compacte]) :
+/// l'outil actif (qui rouvre les Commandes), Annuler, Terminer, puis l'entree «
+/// Commandes » ([onCommandes]) dans la meme rangee : au telephone, la palette
+/// prend la place du declencheur au lieu d'ajouter une rangee prise sur la
+/// hauteur de la page. Les boutons passent a la ligne plutot que de deborder.
 class BarreStylet extends ConsumerWidget {
   /// Cree la barre du stylet.
   const BarreStylet({
@@ -56,8 +53,8 @@ class BarreStylet extends ConsumerWidget {
     this.outils = OutilTrait.values,
   });
 
-  /// TB-10 (plan V2 §5, §19.3 point 6) : les outils de trace proposes ;
-  /// l'eleve autorise n'a que Stylo et Gomme (sans Surligner).
+  /// Les outils de trace proposes ; l'eleve autorise n'a que Stylo et Gomme
+  /// (sans Surligner).
   final List<OutilTrait> outils;
 
   /// La cle de « Terminer ».
@@ -90,20 +87,14 @@ class BarreStylet extends ConsumerWidget {
   /// TB-7b : « Terminer » sort de l'ecriture ; `null` : pas de bouton.
   final VoidCallback? onTerminer;
 
-  /// TB-7b : la palette courte du telephone (outil actif, Annuler,
-  /// Terminer).
   final bool compacte;
 
-  /// TB-7b, palette courte : toucher l'outil actif rouvre les Commandes, ou
-  /// reparaissent les autres outils.
   final VoidCallback? onOutilActif;
 
   /// La barre porte sa propre surface elevee (barre flottante) ; dans un
   /// panneau, elle se pose a plat.
   final bool surface;
 
-  /// TB-7b, palette courte : l'entree « Commandes », derniere de la rangee ;
-  /// `null` : pas d'entree.
   final VoidCallback? onCommandes;
 
   /// Le noeud ou l'hote rend le focus a la fermeture des Commandes.
@@ -114,9 +105,8 @@ class BarreStylet extends ConsumerWidget {
     final EtatOutils etat = ref.watch(etatOutilsProvider);
     // Texte agrandi (plus de 130 %) : l'icone seule, le mot en infobulle et
     // pour le lecteur d'ecran (comme les tuiles d'outils), plutot qu'une
-    // palette qui mangerait la page au telephone.
-    // TB-10 (MA-CMD-1) : en Mode Accessibilite, icones seules, le mot lu
-    // et en infobulle, a toute taille de texte.
+    // palette qui mangerait la page au telephone. En Mode Accessibilite, icones
+    // seules, le mot lu et en infobulle, a toute taille de texte.
     final bool mots =
         MediaQuery.textScalerOf(context).scale(1) <=
             AppContour.seuilTexteAgrandi &&

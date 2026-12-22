@@ -1,6 +1,6 @@
-// IMAGE-CANDIDAT : captures R3 (sautees sans CAPTURE_DIR). Le lien d'ouverture
-// sous le texte d'un message de l'equipe, dans MA bulle (violet de marque) et
-// dans une bulle recue, telephone 390 x 844, francais et arabe, clair et sombre.
+// Captures R3 (sautees sans CAPTURE_DIR). Le lien d'ouverture sous le texte
+// d'un message de l'equipe, dans MA bulle (violet de marque) et dans une bulle
+// recue, telephone 390 x 844, francais et arabe, clair et sombre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

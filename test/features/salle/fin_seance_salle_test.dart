@@ -1,10 +1,10 @@
-// FERMETURE-15 (directeur, 03/12/2026) : « Il faut que le chrono et la
-// coupure coincident. [...] Il faut aussi la cloche qui sonne. »
+// « Il faut que le chrono et la coupure coincident. [...] Il faut aussi la
+// cloche qui sonne. »
 //
-// Une seule horloge : l'heure de la coupure (fin prevue + depassement servi
-// par le serveur) arrete le chrono, place l'avertissement, le compte a
-// rebours, et la demande de verification au serveur. La cloche sonne une
-// fois par seance, jamais a la reconnexion.
+// Une seule horloge : l'heure de la coupure (fin prevue + depassement servi par
+// le serveur) arrete le chrono, place l'avertissement, le compte a rebours, et
+// la demande de verification au serveur. La cloche sonne une fois par seance,
+// jamais a la reconnexion.
 
 import 'dart:async';
 
@@ -80,8 +80,8 @@ Finder _lu(String texte) => find.byWidgetPredicate(
   (Widget w) => w is Semantics && (w.properties.label ?? '').contains(texte),
 );
 
-/// SALLE-DECOMPTE-BARRE : la fin se dit dans la barre du haut
-/// ([DecompteFinSeance]) ; la salle de ces tests n'est que cette ligne.
+/// La fin se dit dans la barre du haut ([DecompteFinSeance]) ; la salle de ces
+/// tests n'est que cette ligne.
 class _Barre extends StatelessWidget {
   const _Barre();
 
@@ -147,8 +147,8 @@ Future<void> _avancer(
 }
 
 void main() {
-  // SALLE-DECOMPTE-BARRE : la ligne de la barre se mesure avec les vraies
-  // polices (la phrase entiere ou rien).
+  // La ligne de la barre se mesure avec les vraies polices (la phrase entiere
+  // ou rien).
   setUpAll(chargerPolicesDuDepot);
   group('Phase de fin de seance (logique pure)', () {
     test('grace 15 : finie a la fin, avertissement a coupure - 5 min, '
@@ -276,8 +276,8 @@ void main() {
       await _avancer(tester, horloge, const Duration(seconds: 2));
       expect(cloche.sonneries, 1);
       expect(find.text(t.salle.finSeance.finieTitre), findsOneWidget);
-      // SALLE-DECOMPTE-BARRE : une ligne dans la barre ; l'heure de la
-      // fermeture est dite au lecteur d'ecran.
+      // Une ligne dans la barre ; l'heure de la fermeture est dite au lecteur
+      // d'ecran.
       expect(
         _lu(t.salle.finSeance.fermeA(heure: '').replaceAll('.', '')),
         findsOneWidget,
@@ -327,8 +327,6 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    // Revue adverse du 04/12 (J, arbitrage) : une fois par seance, meme
-    // apres un rechargement de la page (nouveau conteneur, meme appareil).
     testWidgets('J : la cloche a sonne, la page se recharge trois secondes '
         'apres la fin : elle ne sonne pas de nouveau', (
       WidgetTester tester,
@@ -791,7 +789,7 @@ void main() {
       );
       expect(find.byKey(CoucheFinSeance.cleCompte), findsOneWidget);
       expect(find.byKey(CoucheFinSeance.cleCompteFort), findsNothing);
-      // SALLE-DECOMPTE-BARRE : la valeur dans la barre, a la place du temps.
+      // La valeur dans la barre, a la place du temps.
       expect(find.text('0:30'), findsOneWidget);
       expect(
         find.bySemanticsLabel(t.salle.finSeance.compteSemantique),
@@ -830,7 +828,6 @@ void main() {
     });
   });
 
-  // Revue du pilote du 04/12/2026 sur la PR 816.
   group('FERMETURE-15, revue du pilote', () {
     setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
@@ -1065,7 +1062,6 @@ void main() {
     });
   });
 
-  // Revue adverse du 04/12 (K) : les cas de la cloche qui manquaient.
   group('K : la cloche, cas limites', () {
     setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 

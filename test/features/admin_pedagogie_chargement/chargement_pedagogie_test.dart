@@ -1,13 +1,13 @@
-// L4-06 : les pages de la Pedagogie disent l'attente (DESIGN-GOV 4 bis.6).
+// Les pages de la Pedagogie disent l'attente.
 //
 // Pour chaque page, la lecture ne repond jamais. Le temps est simule
 // (`tester.pump(Duration)`, jamais d'attente reelle) :
 //
 // - juste avant [AppDelais.chargementProlonge] : le squelette seul ;
-// - juste apres : la phrase « plus de temps que prevu », toujours sans
-//   « Reessayer » en rouge ni echec ;
-// - juste apres [AppDelais.requeteMax] : la lecture est tenue pour perdue,
-//   « Reessayer » relance la lecture (compteur d'appels du double).
+// - juste apres : la phrase « plus de temps que prevu », toujours sans «
+// Reessayer » en rouge ni echec ;
+// - juste apres [AppDelais.requeteMax] : la lecture est tenue pour perdue, «
+// Reessayer » relance la lecture (compteur d'appels du double).
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -163,9 +163,9 @@ void main() {
 
   testWidgets('diagnostics : 8 s expliquee, 20 s recuperable', (tester) async {
     final _Lectures l = _Lectures();
-    // RECHARGE-1 (03/11/2026) : la source est remplacee, pas le derive.
-    // Remplacer `versionActiveProgrammeProvider` cachait que « Reessayer »
-    // n'invalidait que le derive, qui relisait l'erreur gardee de la source.
+    // La source est remplacee, pas le derive. Remplacer
+    // `versionActiveProgrammeProvider` cachait que « Reessayer » n'invalidait
+    // que le derive, qui relisait l'erreur gardee de la source.
     await _monterPage(tester, const DiagnosticsPage(), <Override>[
       versionsProgrammeProvider.overrideWith(
         (Ref _) => l.sansReponse<List<VersionProgramme>>(),

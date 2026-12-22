@@ -1,6 +1,6 @@
-// HORLOGE-ET-LIEU (12/11/2026, H1 et H3) : l'apercu d'un creneau choisi a
-// l'heure d'un enseignant : l'heure de La Mecque ou il sera enregistre, et
-// l'heure chez l'enseignant avant et apres son prochain changement d'heure.
+// L'apercu d'un creneau choisi a l'heure d'un enseignant : l'heure de La Mecque
+// ou il sera enregistre, et l'heure chez l'enseignant avant et apres son
+// prochain changement d'heure.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer;
@@ -18,7 +18,7 @@ class _Port implements PortApercuCreneau {
   final List<Map<String, Object?>?> _reponses;
   final List<Map<String, Object?>> appels = <Map<String, Object?>>[];
 
-  /// La minute de chaque appel (RESTES-CL R-08).
+  /// La minute de chaque appel.
   final List<int> minutes = <int>[];
 
   @override

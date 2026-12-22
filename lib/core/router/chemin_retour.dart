@@ -4,10 +4,10 @@ import 'routes.dart';
 
 /// Les destinations qu'un parametre `retour` ne designe jamais.
 ///
-/// La salle et la classe ne s'ouvrent que par un billet ephemere (ADR-005) :
-/// y revenir par une URL rejouerait une entree que le serveur n'a pas
-/// accordee. L'entree d'agent porte un jeton dans son URL : la designer comme
-/// retour ferait circuler ce jeton dans un second parametre.
+/// La salle et la classe ne s'ouvrent que par un billet ephemere : y revenir
+/// par une URL rejouerait une entree que le serveur n'a pas accordee. L'entree
+/// d'agent porte un jeton dans son URL : la designer comme retour ferait
+/// circuler ce jeton dans un second parametre.
 const Set<String> _destinationsInterdites = <String>{
   Routes.salle,
   // L'ancienne classe n'a plus de route ; son adresse reste refusee comme
@@ -88,9 +88,9 @@ String? cheminRetourValide(String? brut) {
   return brut;
 }
 
-/// L'adresse ou l'on est, valide comme destination de retour (SALF-03) : ce
-/// que chaque entree en salle passe dans `BilletSalle.retour`, pour que
-/// « Quitter » ramene la ou la personne etait. `null` quand l'adresse n'est
-/// pas un retour permis (la salle elle-meme, par exemple).
+/// L'adresse ou l'on est, valide comme destination de retour : ce que chaque
+/// entree en salle passe dans `BilletSalle.retour`, pour que « Quitter » ramene
+/// la ou la personne etait. `null` quand l'adresse n'est pas un retour permis
+/// (la salle elle-meme, par exemple).
 String? cheminCourant(GoRouter routeur) =>
     cheminRetourValide(routeur.routeInformationProvider.value.uri.toString());

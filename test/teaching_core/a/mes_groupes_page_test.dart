@@ -209,8 +209,8 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      // C1-FENETRE : avant T-5, le bouton dit « Essayer la camera et le
-      // micro » ; la carte qui le porte peut etre plus bas dans la liste.
+      // Avant T-5, le bouton dit « Essayer la camera et le micro » ; la carte
+      // qui le porte peut etre plus bas dans la liste.
       final Finder bouton = find
           .widgetWithText(ActionPrincipale, t.avantSalle.essayerBouton)
           .first;
@@ -246,8 +246,8 @@ void main() {
         find.textContaining('Cours dans 3\u00A0h\u00A028'),
         findsOneWidget,
       );
-      // C1-FENETRE (03/12/2026) : An-Nour commence dans 13 minutes ; de T-20 a
-      // T-5 seul l'essai de la camera et du micro est ouvert, la carte le dit.
+      // An-Nour commence dans 13 minutes ; de T-20 a T-5 seul l'essai de la
+      // camera et du micro est ouvert, la carte le dit.
       expect(find.textContaining(t.avantSalle.phaseCourt), findsWidgets);
       expect(
         find.textContaining(LibellesGroupe.attenteAvantDebut),
@@ -351,8 +351,6 @@ void main() {
     });
   });
 
-  // Captures du directeur (30/10/2026) : UNE classe a deux creneaux par
-  // semaine, lundi 18:00 et jeudi 18:00 (Paris) ; le jeudi est la plus proche.
   group('Captures creneaux 30/10 : /tc/groupes', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

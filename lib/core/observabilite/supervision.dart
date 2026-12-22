@@ -107,10 +107,10 @@ abstract final class Supervision {
   /// et une barriere que personne ne teste finit par ceder.
   @visibleForTesting
   static SentryEvent? nettoyer(SentryEvent evenement, Hint hint) {
-    // AD-11 (22.4) : une URL signee de piece KYC porte la cle d'objet dans
-    // son CHEMIN (`/storage/v1/object/sign/<bucket>/<cle>`) ; couper la
-    // chaine de requete ne suffit pas. Le chemin est masque partout ou une
-    // URL peut voyager : miettes, message, exceptions.
+    // Une URL signee de piece KYC porte la cle d'objet dans son CHEMIN
+    // (`/storage/v1/object/sign/<bucket>/<cle>`) ; couper la chaine de requete
+    // ne suffit pas. Le chemin est masque partout ou une URL peut voyager :
+    // miettes, message, exceptions.
     final List<Breadcrumb>? miettes = evenement.breadcrumbs;
     final List<SentryException>? exceptions = evenement.exceptions;
     final SentryMessage? message = evenement.message;
@@ -118,9 +118,9 @@ abstract final class Supervision {
     // ignore: deprecated_member_use
     final Map<String, dynamic>? extra = evenement.extra;
     return evenement.copyWith(
-      // AD-NETTOYAGE-2 (n6) : les autres endroits ou une URL de stockage peut
-      // voyager : modele et parametres du message, requete, `extra` et
-      // `contexts` (parcours recursif des chaines).
+      // Les autres endroits ou une URL de stockage peut voyager : modele et
+      // parametres du message, requete, `extra` et `contexts` (parcours
+      // recursif des chaines).
       request: requete?.copyWith(
         url: requete.url == null ? null : masquer(requete.url!),
         queryString: requete.queryString == null
@@ -226,15 +226,14 @@ abstract final class Supervision {
   /// Envoie une erreur volontaire, pour le critere d'acceptation 0.6.
   ///
   /// N'est cablee sur aucun bouton du produit : elle se declenche depuis le
-  /// Playground ou depuis un test manuel. Un bouton qui provoque une erreur
-  /// n'a rien a faire dans une interface que des enfants utilisent.
+  /// Playground ou depuis un test manuel. Un bouton qui provoque une erreur n'a
+  /// rien a faire dans une interface que des enfants utilisent.
   ///
   /// Retourne l'identifiant de l'evenement envoye, ou `null` quand la
-  /// supervision n'est pas configuree.
-  /// Une miette de contexte (lot salle 3, diagnostic du transport, 25/10/2026) :
-  /// elle accompagnera la prochaine erreur envoyee. [donnees] ne porte
-  /// **jamais** d'identite ni d'identifiant de personne ; [nettoyer] masque
-  /// encore les chemins de stockage. Sans supervision demarree, rien.
+  /// supervision n'est pas configuree. Une miette de contexte : elle
+  /// accompagnera la prochaine erreur envoyee. [donnees] ne porte **jamais**
+  /// d'identite ni d'identifiant de personne ; [nettoyer] masque encore les
+  /// chemins de stockage. Sans supervision demarree, rien.
   static void miette({
     required String categorie,
     required String message,
@@ -290,8 +289,7 @@ abstract final class Supervision {
     );
   }
 
-  /// Tests seulement (C3 PHOTOS DU CHAT, revue adverse du 04/12, point 11) :
-  /// recoit chaque miette (`miette`) et chaque avertissement
+  /// Tests seulement : recoit chaque miette (`miette`) et chaque avertissement
   /// (`avertissement`) au moment de leur emission, demarree ou non.
   @visibleForTesting
   static void Function(

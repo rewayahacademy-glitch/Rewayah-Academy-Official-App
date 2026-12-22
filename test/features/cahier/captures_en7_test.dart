@@ -1,5 +1,5 @@
-// EN-7 : captures du cahier de seance (ENS-04) : a remplir, valide, corrige.
-// Jamais sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md).
+// Captures du cahier de seance : a remplir, valide, corrige. Jamais sans
+// `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

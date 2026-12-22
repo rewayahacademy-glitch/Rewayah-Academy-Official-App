@@ -1,13 +1,11 @@
-// Le tableau de pilotage de la demonstration admin a grande echelle (R7, R9,
-// R17, R19, `DECISION-CLASSES-SIMULTANEES-2026-10-10.md`).
+// Le tableau de pilotage de la demonstration admin a grande echelle.
 //
 // Donnees fictives, jamais envoyees au serveur (`surchargesDemoAdmin`, garde
 // compilee `environnementAutoriseDemo`). Les lignes sont **calculees a la
-// demande** a partir des classes (`ClassesAdminDemo`) et des demandes
-// reunies (`RegroupementsDemo`) de la meme demonstration : confirmer un
-// enseignant fait donc bouger le tableau. Les enseignants libres, le minimum
-// d'une classe et la pagination sont SIMULES ici ; le serveur les portera
-// (ligne Contrats de ECHELLE-ADM-PILOTAGE-1). Aucun nom d'eleve.
+// demande** a partir des classes (`ClassesAdminDemo`) et des demandes reunies
+// (`RegroupementsDemo`) de la meme demonstration : confirmer un enseignant fait
+// donc bouger le tableau. Les enseignants libres, le minimum d'une classe et la
+// pagination sont SIMULES ici ; le serveur les portera. Aucun nom d'eleve.
 
 import 'dart:async';
 

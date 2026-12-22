@@ -77,8 +77,8 @@ _Cas _c(
 );
 
 final List<_Cas> _cas = <_Cas>[
-  // Compte de demonstration (pilote, 11/11/2026) : prenom fictif et photo
-  // synthetique servie en local ; jamais une personne reelle.
+  // Compte de demonstration : prenom fictif et photo synthetique servie en
+  // local ; jamais une personne reelle.
   _c('demo_1440_x1_clair_ouvert', demo: true),
   _c('demo_1440_x1_clair_replie', demo: true, basculer: true),
   _c('demo_1440_x1_sombre_menu', demo: true, theme: ThemeMode.dark, menu: true),

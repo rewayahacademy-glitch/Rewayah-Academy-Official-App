@@ -1,6 +1,5 @@
-// Port de la politique de revue des pieces (AD-4, contrat 17.5,
-// `get_kyc_review_policy` / `set_kyc_review_policy`). La capacite Super Admin
-// est lue ici (`peutModifier`), jamais deduite d'`app_role` (Q40).
+// Port de la politique de revue des pieces. La capacite Super Admin est lue ici
+// (`peutModifier`), jamais deduite d'`app_role` (Q40).
 //
 // Erreurs metier reutilisees : `ErreurRevueDossier` avec `interdit`, `perime`
 // ou `indisponibleTemporairement`.
@@ -60,8 +59,8 @@ final Provider<PortPolitiqueRevueKyc> portPolitiqueRevueKycProvider =
       (Ref ref) => const PolitiqueRevueKycIndisponible(),
     );
 
-/// La politique lue par le port (AD-9). En production, `lire()` echoue
-/// localement (`CapaciteIndisponible`), sans reseau.
+/// La politique lue par le port. En production, `lire()` echoue localement
+/// (`CapaciteIndisponible`), sans reseau.
 final FutureProvider<PolitiqueRevueKyc> politiqueRevueKycProvider =
     FutureProvider.autoDispose<PolitiqueRevueKyc>(
       (Ref ref) => ref.watch(portPolitiqueRevueKycProvider).lire(),

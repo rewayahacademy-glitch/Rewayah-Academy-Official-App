@@ -46,8 +46,6 @@ class _FauxFichier implements PortEnregistrementFichier {
   }
 }
 
-/// Les 17 en-tetes du modele Wise « Envoyer vers des comptes bancaires »,
-/// USD vers USD, telecharge par le directeur le 06/11/2026.
 const List<String> enTetesWise = <String>[
   'name',
   'recipientEmail',

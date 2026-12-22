@@ -1,6 +1,5 @@
-// V1-MENAGE (directeur, 29/11/2026) : captures R3 de la barre de la console et
-// des pages qui restent apres le menage, a 1280 et a 390. Sautees sans
-// CAPTURE_DIR.
+// Captures R3 de la barre de la console et des pages qui restent apres le
+// menage, a 1280 et a 390. Sautees sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -76,8 +75,6 @@ void main() {
       }
     }
 
-    // Directeur, 29/11/2026 : en portrait, l'Equipe de la direction s'atteint
-    // par la sous-navigation des Candidatures (meme liste que le panneau).
     testWidgets('equipe par la sous-navigation 390', (
       WidgetTester tester,
     ) async {

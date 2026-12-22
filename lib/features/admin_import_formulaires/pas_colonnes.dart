@@ -1,16 +1,17 @@
-// Pas 3 de l'import des formulaires (`ADM-23`) : les colonnes.
+// Pas 3 de l'import des formulaires : les colonnes.
 //
 // Une question : chaque colonne contient-elle bien ce que Rewayah croit ? Le
 // serveur reconnait les colonnes par leur titre ; l'ecran les montre, une ligne
 // par colonne, avec le titre du fichier tel quel. **Toucher une colonne** ouvre
 // une seconde question, sur une page et non une fenetre : « Que contient la
-// colonne N ? », en lignes qu'on touche (quinze choix : une liste, pas la grille
-// des grands ecrans, faite pour deux a cinq choix). Le choix s'applique tout
-// de suite et ramene a la liste. Aucune frappe.
+// colonne N ? », en lignes qu'on touche (quinze choix : une liste, pas la
+// grille des grands ecrans, faite pour deux a cinq choix). Le choix s'applique
+// tout de suite et ramene a la liste. Aucune frappe.
 //
-// La table des libelles (« ذكر » veut dire homme...) est celle du serveur : elle
-// n'est pas rendue au client, qui ne peut donc ni la montrer ni la corriger. Le
-// pas le dit, et renvoie au pas « Erreurs » pour tout libelle inconnu.
+// La table des libelles (« ذكر » veut dire homme...) est celle du serveur :
+// elle n'est pas rendue au client, qui ne peut donc ni la montrer ni la
+// corriger. Le pas le dit, et renvoie au pas « Erreurs » pour tout libelle
+// inconnu.
 library;
 
 import 'dart:async';

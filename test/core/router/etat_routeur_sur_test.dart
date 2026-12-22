@@ -1,7 +1,6 @@
-// GOROUTERSTATE-SUR (garde-cap, 12/11/2026) : la lecture de l'etat du routeur
-// ne gele jamais, meme dans une feuille du bas ou dans une page poussee par
-// `Navigator.push` au-dessus d'un onglet de la coquille ; et aucun autre appel
-// de `GoRouterState.of` n'existe dans lib/.
+// La lecture de l'etat du routeur ne gele jamais, meme dans une feuille du bas
+// ou dans une page poussee par `Navigator.push` au-dessus d'un onglet de la
+// coquille ; et aucun autre appel de `GoRouterState.of` n'existe dans lib/.
 
 import 'dart:io';
 

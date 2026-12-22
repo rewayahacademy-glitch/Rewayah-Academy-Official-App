@@ -27,45 +27,44 @@ import 'offline_banner.dart';
 /// le corps (vue tres basse, zoom 400 %) au lieu de rester fixe.
 const double _hauteurTeteFixe = 360;
 
-/// Hauteur de fenetre sous laquelle la tete d'une page defilante defile avec
-/// le corps (L4-07) : sur un portable (1366 x 650, 768 de haut), 96 a 388 px
-/// de tete figee mangeaient 15 a 60 % de la fenetre. Au-dela, la tete reste
-/// fixe. Meme seuil que [EnteteCompact.hauteurSeuil]. Ni sur telephone (la
-/// tete y defile deja a texte agrandi) ni sous le bandeau fige de la coquille
-/// d'administration (PAGESHELL-200-1e).
+/// Hauteur de fenetre sous laquelle la tete d'une page defilante defile avec le
+/// corps (L4-07) : sur un portable (1366 x 650, 768 de haut), 96 a 388 px de
+/// tete figee mangeaient 15 a 60 % de la fenetre. Au-dela, la tete reste fixe.
+/// Meme seuil que [EnteteCompact.hauteurSeuil]. Ni sur telephone (la tete y
+/// defile deja a texte agrandi) ni sous le bandeau fige de la coquille
+/// d'administration.
 const double _hauteurVueBasse = EnteteCompact.hauteurSeuil;
 
 /// Le gabarit de page du produit. **Tout ecran passe par lui.**
 ///
-/// Ce qu'il tient, et qu'aucun ecran ne refait
-/// (`docs/archive/2026-09-pre-remise-a-plat/design/07-catalogue-composants.md` section 2) :
+/// Ce qu'il tient, et qu'aucun ecran ne refait :
 ///
 /// - le fond creme, qui vient du theme ;
 /// - la **gouttiere du gabarit courant** : 16 sur mobile, 24 sur tablette, 32
-///   sur desktop (contrat A). Aucun ecran ne compare une largeur a un nombre, c'est
-///   `AppGabarit` qui le fait, en un seul endroit ;
-/// - la **largeur bornee a 1200**, au dela de laquelle la colonne se centre.
-///   Un ecran mobile etire sur 1400 pixels donne une colonne perdue au milieu
-///   d'un desert (`05-regles-responsive.md` section 2) ;
+/// sur desktop (contrat A). Aucun ecran ne compare une largeur a un nombre,
+/// c'est `AppGabarit` qui le fait, en un seul endroit ;
+/// - la **largeur bornee a 1200**, au dela de laquelle la colonne se centre. Un
+/// ecran mobile etire sur 1400 pixels donne une colonne perdue au milieu d'un
+/// desert ;
 /// - le bandeau hors ligne, en tete et sans gouttiere, parce qu'un bandeau de
-///   pleine largeur se lit comme un etat de l'application et non de la page ;
+/// pleine largeur se lit comme un etat de l'application et non de la page ;
 /// - l'**en-tete** : le titre, et, quand il y en a, le disque retour, un
-///   sous-titre et les actions a droite. Les actions viennent de la page
-///   ([actionsEntete]) et de la coquille du role ([ActionsEnteteCoquille] :
-///   la cloche et la bascule de theme du tuteur) ;
+/// sous-titre et les actions a droite. Les actions viennent de la page
+/// ([actionsEntete]) et de la coquille du role ([ActionsEnteteCoquille] : la
+/// cloche et la bascule de theme du tuteur) ;
 /// - la zone d'action **collee en bas**, qui flotte au dessus du contenu et
-///   porte donc le niveau 2 d'elevation.
+/// porte donc le niveau 2 d'elevation.
 ///
 /// Il ne porte volontairement **ni les etats de donnees ni la navigation** :
 /// les premiers viennent de `Skeleton` et d'`EmptyState`, la seconde de
 /// `NavShell`. Un gabarit qui saurait tout finirait par etre la seule chose que
 /// personne n'ose modifier.
 ///
-/// **Tete confiee** (COM-RC tour 2, R-02) : quand la tete doit defiler
-/// (texte agrandi sur telephone, vue tres basse) et que le corps, non
-/// defilant, contient une liste qui la prend ([TetePageConfiee], un fil de
-/// discussion), la tete defile avec cette liste : le premier ecran garde le
-/// champ du fil au lieu d'une tete qui repousse le corps sous le pli.
+/// **Tete confiee** : quand la tete doit defiler (texte agrandi sur telephone,
+/// vue tres basse) et que le corps, non defilant, contient une liste qui la
+/// prend ([TetePageConfiee], un fil de discussion), la tete defile avec cette
+/// liste : le premier ecran garde le champ du fil au lieu d'une tete qui
+/// repousse le corps sous le pli.
 ///
 /// **Zone sure** : le corps est en `SafeArea`, et c'est la coquille qui retire
 /// de son `MediaQuery` l'encart deja consomme par sa barre ou sa colonne
@@ -131,10 +130,9 @@ class PageShell extends StatelessWidget {
   final Widget bandeauHorsLigne;
 
   /// Le fond plein de la page, quand ce n'est pas le fond creme du theme : la
-  /// surface de marque de la connexion ([AppPalette.surfaceMarque], directeur,
-  /// 25/10/2026). Le fond seul : les textes et les composants poses dessus
-  /// prennent leurs paires dans le theme de l'ecran (`AppTheme.depuis`).
-  /// `null` : le fond du theme.
+  /// surface de marque de la connexion. Le fond seul : les textes et les
+  /// composants poses dessus prennent leurs paires dans le theme de l'ecran
+  /// (`AppTheme.depuis`). `null` : le fond du theme.
   final AppColorPair? fond;
 
   /// Vrai pour un corps qui va d'un bord a l'autre, sans gouttiere ni largeur
@@ -151,8 +149,7 @@ class PageShell extends StatelessWidget {
   final Widget child;
 
   /// Le titre d'ecran. **Ne se souhaite pas la bienvenue** : « Aujourd'hui »,
-  /// pas « Bienvenue sur votre tableau de bord »
-  /// (`02-regles-ux.md` section 9).
+  /// pas « Bienvenue sur votre tableau de bord ».
   final String? titre;
 
   /// Une ligne sous le titre, en encre attenuee.
@@ -175,47 +172,42 @@ class PageShell extends StatelessWidget {
   /// selecteur d'enfant, une ligne de contexte.
   final Widget? entete;
 
-  /// Ce qui suit l'[entete] (une ligne d'etat, des filtres) et reste fixe
-  /// avec lui **tant que la place le permet** (PAGESHELL-200-1e). Quand la
-  /// tete entiere ne laisserait plus au corps une cible tactile (vue basse,
-  /// bandeau d'alerte fige au-dessus de la page, Interface guidee), il defile
-  /// avec le corps ; le titre, ses actions et l'[entete] (les onglets)
-  /// restent fixes. Nul par defaut : toute la tete se comporte en un bloc.
+  /// Ce qui suit l'[entete] (une ligne d'etat, des filtres) et reste fixe avec
+  /// lui **tant que la place le permet**. Quand la tete entiere ne laisserait
+  /// plus au corps une cible tactile (vue basse, bandeau d'alerte fige
+  /// au-dessus de la page, Interface guidee), il defile avec le corps ; le
+  /// titre, ses actions et l'[entete] (les onglets) restent fixes. Nul par
+  /// defaut : toute la tete se comporte en un bloc.
   final Widget? enteteSecondaire;
 
   /// La zone d'action : l'action principale d'un ecran de saisie.
   ///
-  /// SANS-BARRE-FIXE (PLAN-TROIS-SALLES-2026-11-07 §2.2, directeur 07/11 ;
-  /// DECISION-DEFILEMENT-2026-11-01 etendue au bas de l'ecran) : sur une page
-  /// defilante, elle est **dans le fil de la page**, apres le contenu, et
-  /// defile avec lui. Plus aucune barre collee en bas. Seule une page qui
-  /// porte son propre defilement (`defilante: false`, une liste de gestion
-  /// dont la barre de selection suit DECISION-LISTES §6) la garde sous le
-  /// corps.
+  /// Sur une page defilante, elle est **dans le fil de la page**, apres le
+  /// contenu, et defile avec lui. Plus aucune barre collee en bas. Seule une
+  /// page qui porte son propre defilement la garde sous le corps.
   final Widget? actions;
 
   /// Faux quand le corps gere son propre defilement, par exemple une liste
   /// paresseuse ou une grille de semaine defilante horizontalement.
   final bool defilante;
 
-  /// BANDE-SUITE (directeur et pilote, 11/11/2026) : une page qui porte son
-  /// propre defilement ([defilante] faux) laisse l'encart bas (la barre
-  /// flottante de `NavShell`, la zone sure) a son corps, au lieu de s'arreter
-  /// au-dessus : sa liste passe sous la barre et ajoute
-  /// `MediaQuery.paddingOf(context).bottom` a sa fin ; un champ fixe en bas
-  /// se pose au-dessus de la barre. A n'activer que si TOUT ce que le corps
-  /// fait defiler, et tout ce qu'il fixe en bas, lit cet encart.
+  /// Une page qui porte son propre defilement ([defilante] faux) laisse
+  /// l'encart bas (la barre flottante de `NavShell`, la zone sure) a son corps,
+  /// au lieu de s'arreter au-dessus : sa liste passe sous la barre et ajoute
+  /// `MediaQuery.paddingOf(context).bottom` a sa fin ; un champ fixe en bas se
+  /// pose au-dessus de la barre. A n'activer que si TOUT ce que le corps fait
+  /// defiler, et tout ce qu'il fixe en bas, lit cet encart.
   final bool encartBasDansLeCorps;
 
   /// Le titre simple (sans retour, sous-titre ni action), pour les tests et
   /// les captures.
   static const Key titreSimpleKey = ValueKey<String>('page-shell-titre-simple');
 
-  /// WEB-BUREAU (garde-fou, B6) : le noyau de la tete (fil, titre, actions,
-  /// onglets), pour mesurer sa hauteur.
+  /// Le noyau de la tete (fil, titre, actions, onglets), pour mesurer sa
+  /// hauteur.
   static const Key teteKey = ValueKey<String>('page-shell-tete');
 
-  /// WEB-BUREAU (garde-fou, B7) : la zone d'action collee en bas.
+  /// La zone d'action collee en bas.
   static const Key zoneActionKey = ValueKey<String>('page-shell-zone-action');
 
   /// Faux pour une tache focalisee (ajout de profil, admission par etapes) :
@@ -233,21 +225,19 @@ class PageShell extends StatelessWidget {
       ...actionsEntete,
       if (actionsCoquille) ...ActionsEnteteCoquille.de(context),
     ];
-    // LISTES-3 : une liste de la coquille n'a pas de retour ; la barre
-    // laterale (au telephone, le tiroir) est la navigation (§5 quater, pilote
-    // du 01/11/2026 : « Classes est dans AdminShell, sans onRetour »).
+    // Une liste de la coquille n'a pas de retour ; la barre laterale (au
+    // telephone, le tiroir) est la navigation.
     final bool sansRetourDeCoquille = listeBureau;
     final VoidCallback? retourPose =
         onRetour ??
         (actionsCoquille && !sansRetourDeCoquille
             ? ActionsEnteteCoquille.retourDe(context)
             : null);
-    // FIL-ARIANE (directeur, 06/11/2026 : « impossible de sortir de cette
-    // page […] sur ordinateur ») : le fil se calcule depuis l'arbre des
-    // routes du role ([ContexteFilAriane]) et la pile du routeur ; jamais
-    // ecrit page par page. Sur tablette et ordinateur, au-dessus du titre de
-    // toute page de niveau 2 ou plus, sauf quand la page pose deja le sien
-    // ([FilAriane] en [ligneSousTitre], la fiche de l'eleve).
+    // Le fil se calcule depuis l'arbre des routes du role ([ContexteFilAriane])
+    // et la pile du routeur ; jamais ecrit page par page. Sur tablette et
+    // ordinateur, au-dessus du titre de toute page de niveau 2 ou plus, sauf
+    // quand la page pose deja le sien ([FilAriane] en [ligneSousTitre], la
+    // fiche de l'eleve).
     final PlanFil? plan = ContexteFilAriane.de(context);
     final ({String chemin, String? precedent, bool peutRevenir})? position =
         plan == null ? null : positionDansLaPile(context);
@@ -278,9 +268,9 @@ class PageShell extends StatelessWidget {
                 position != null &&
                 !NavigationDeCoquille.visibleAuDessus(context) &&
                 (position.peutRevenir || fil.isNotEmpty)
-            // H19-G : le retour commun (il recule dans l'historique du
-            // navigateur ; la page fermee ne se rouvre pas) ; sans page
-            // d'avant, l'accueil du role, comme avant.
+            // Le retour commun (il recule dans l'historique du navigateur ; la
+            // page fermee ne se rouvre pas) ; sans page d'avant, l'accueil du
+            // role, comme avant.
             ? () => retourBureau(context, repli: plan.accueil.chemin)
             : null);
     final bool enteteRiche =
@@ -289,15 +279,9 @@ class PageShell extends StatelessWidget {
         ligneSousTitre != null ||
         actionsTete.isNotEmpty;
 
-    // La tete ne defile pas : le titre d'ecran, puis l'en-tete (un onglet, le
-    // selecteur d'enfant de `TUT-01`, une ligne de contexte). C'est une zone
-    // distincte de la zone defilante, au meme titre que la zone d'action
-    // collee en bas (`docs/archive/2026-09-pre-remise-a-plat/design/07-catalogue-composants.md` section 2).
-    //
-    // PAGESHELL-200-1e : le bandeau de la coquille (l'alerte urgente de la
-    // direction, ALERTE-1b) est pose AU-DESSUS de la page, fige, par la
-    // coquille ; la page le sait ([ActionsEnteteCoquille.sousBandeauDe]) et
-    // sa tete reste fixe dessous (voir [_Bascule]).
+    // La tete ne defile pas : le titre d'ecran, puis l'en-tete. C'est une zone
+    // distincte de la zone defilante, au meme titre que la zone d'action collee
+    // en bas.
     final bool sousBandeau = ActionsEnteteCoquille.sousBandeauDe(context);
     final bool compact = EnteteCompact.actif(context);
     final TextStyle styleTitreSimple =
@@ -305,15 +289,15 @@ class PageShell extends StatelessWidget {
     final bool rangeeUnique = teteAvecLaListe && entete != null;
     final List<Widget> tete = <Widget>[
       if (rangeeUnique) ...<Widget>[
-        // LISTES-2 : la sous-navigation tient lieu de titre, sur la rangee du
-        // retour et des actions de la coquille.
+        // La sous-navigation tient lieu de titre, sur la rangee du retour et
+        // des actions de la coquille.
         if (filPose != null) ...<Widget>[Ecart.vSm, filPose] else if (gabarit ==
             Gabarit.mobile)
           Ecart.vSm
         else
           Ecart.vLg,
         // Le titre reste le point de retour du focus ([focusTitre]) : une
-        // decision qui vide une file le lui rend (AD-FOCUS-MD, L5).
+        // decision qui vide une file le lui rend.
         if (titre != null)
           titreFocalisable(
             focusTitre,
@@ -357,17 +341,11 @@ class PageShell extends StatelessWidget {
           ),
         if (gabarit == Gabarit.mobile) Ecart.vSm else Ecart.vMd,
       ] else if (titre != null) ...<Widget>[
-        // 48 au dessus d'un titre d'ecran, c'est le rythme de page
-        // (`01-systeme-visuel.md` section 6). En mode enfant, la marge de
-        // respiration prend le relais. Un en-tete a actions (cloche, disque
-        // retour) porte deja sa cible de 48 : il ne prend que 24.
-        // PAGESHELL-200-1e (decide par delegation le 09/10) : sous un
-        // bandeau fige, la respiration de l'Interface guidee (64, plus les 8
-        // du bandeau : environ 70 de vide) cede le pas au rythme de
-        // l'interface standard ; le bandeau tient deja le haut de l'ecran.
-        // FIL-ARIANE : le fil prend la marge au-dessus du titre (sa cible de
-        // 48 porte sa respiration) ; la tete ne grandit presque pas
-        // (DECISION-DEFILEMENT, regle 3 : rien de gros au-dessus du contenu).
+        // 48 au dessus d'un titre d'ecran, c'est le rythme de page. En mode
+        // enfant, la marge de respiration prend le relais. Un en-tete a actions
+        // (cloche, disque retour) porte deja sa cible de 48 : il ne prend que
+        // 24. Le fil prend la marge au-dessus du titre (sa cible de 48 porte sa
+        // respiration) ; la tete ne grandit presque pas.
         if (filPose != null) ...<Widget>[Ecart.vSm, filPose] else
           SizedBox(
             height: metriques.estEnfant && !sousBandeau
@@ -461,8 +439,8 @@ class PageShell extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               child,
-              // SANS-BARRE-FIXE : les actions suivent le contenu, dans le fil
-              // de la page ; elles defilent avec lui.
+              // Les actions suivent le contenu, dans le fil de la page ; elles
+              // defilent avec lui.
               if (actions != null) ...<Widget>[
                 Ecart.vXl,
                 // Meme pose que l'ancienne zone : centree, largeur lache (un
@@ -477,9 +455,9 @@ class PageShell extends StatelessWidget {
               // La respiration de bas de page : sans elle, le dernier element
               // colle au bord de l'ecran.
               Ecart.vSection,
-              // BANDE-BARRE (11/11/2026) : la page defile jusqu'au bord de
-              // l'ecran, sous la barre flottante de `NavShell` et la zone
-              // sure ; sa fin s'arrete au-dessus d'elles.
+              // La page defile jusqu'au bord de l'ecran, sous la barre
+              // flottante de `NavShell` et la zone sure ; sa fin s'arrete
+              // au-dessus d'elles.
               SizedBox(height: MediaQuery.paddingOf(context).bottom),
             ],
           )
@@ -492,9 +470,9 @@ class PageShell extends StatelessWidget {
     final bool teteDefile =
         defilante && MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
-    // R3 (30/10/2026) : une page qui defile se tire vers le bas pour relire
-    // ses donnees. La relecture est posee par l'application
-    // (`RelectureGenerale`) ; une page montee seule (un test) ne se tire pas.
+    // Une page qui defile se tire vers le bas pour relire ses donnees. La
+    // relecture est posee par l'application (`RelectureGenerale`) ; une page
+    // montee seule (un test) ne se tire pas.
     final Future<void> Function()? relire = defilante
         ? RelecturePage.de(context)
         : null;
@@ -507,9 +485,9 @@ class PageShell extends StatelessWidget {
     final Widget page = Scaffold(
       backgroundColor: fond?.background,
       body: SafeArea(
-        // BANDE-BARRE : une page qui defile garde l'encart bas DANS son
-        // defilement (voir `corps`) : son contenu passe sous la barre
-        // flottante au lieu de s'arreter net au bord d'un rectangle.
+        // Une page qui defile garde l'encart bas DANS son defilement (voir
+        // `corps`) : son contenu passe sous la barre flottante au lieu de
+        // s'arreter net au bord d'un rectangle.
         bottom: !defilante && !encartBasDansLeCorps,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -557,11 +535,9 @@ class PageShell extends StatelessWidget {
                   child: _Bascule(
                     tirable: relire != null,
                     gouttiere: bordABord ? 0 : gabarit.gouttiere,
-                    // SANS-BARRE-FIXE : sur une page defilante, la tete defile
-                    // TOUJOURS avec le contenu (DECISION-DEFILEMENT : rien
-                    // de gros colle au-dessus du contenu). Les autres regles
-                    // ne servent plus qu'aux pages qui portent leur propre
-                    // defilement.
+                    // Sur une page defilante, la tete defile TOUJOURS avec le
+                    // contenu. Les autres regles ne servent plus qu'aux pages
+                    // qui portent leur propre defilement.
                     teteDefilante: (double hauteur) =>
                         defilante ||
                         teteAvecLaListe ||
@@ -587,39 +563,36 @@ class PageShell extends StatelessWidget {
                 ),
               ),
             ),
-            // Seule une page qui porte son propre defilement garde ses
-            // actions sous le corps (DECISION-LISTES §6, barre de selection).
+            // Seule une page qui porte son propre defilement garde ses actions
+            // sous le corps.
             if (actions != null && !defilante)
               _ZoneAction(gouttiere: gabarit.gouttiere, child: actions!),
           ],
         ),
       ),
     );
-    // FLUIDITE-1 : le plafond du lancer, pour tout defilement de la page
-    // qui ne pose pas sa propre limite (`AppDefilement.plafonner`).
+    // Le plafond du lancer, pour tout defilement de la page qui ne pose pas sa
+    // propre limite (`AppDefilement.plafonner`).
     return AppDefilement.plafonner(context, child: page);
   }
 }
 
-/// R3 puis PE-D12 (directeur, 19/11/2026 : « il faut un rafraichissement par
-/// tirer vers le bas, partout ») : le geste « tirer pour actualiser » de toute
-/// page qui defile, pose une fois ici et jamais par un ecran.
+/// R3 puis PE-D12 : le geste « tirer pour actualiser » de toute page qui
+/// defile, pose une fois ici et jamais par un ecran.
 ///
 /// - **Au doigt seulement** (et au stylet) : sur ordinateur, ni la souris, ni
-///   le pave tactile, ni le clavier ne declenchent rien ; la page s'y
-///   comporte comme avant.
-/// - **Aux couleurs de la marque** : l'anneau prend l'encre d'accent (violet
-///   en clair, lavande en sombre, jamais le violet sur un fond sombre) sur le
-///   disque des surfaces elevees.
+/// le pave tactile, ni le clavier ne declenchent rien ; la page s'y comporte
+/// comme avant.
+/// - **Aux couleurs de la marque** : l'anneau prend l'encre d'accent (violet en
+/// clair, lavande en sombre, jamais le violet sur un fond sombre) sur le disque
+/// des surfaces elevees.
 /// - **Une attente qui se voit** : l'anneau reste au moins
-///   [AppMouvement.reussiteMaintien] apres la relecture, qui rend la main
-///   tout de suite (les lectures se relisent ensuite, en gardant leurs
-///   donnees affichees) ; sans ce maintien, il disparaissait avant d'avoir
-///   ete vu.
+/// [AppMouvement.reussiteMaintien] apres la relecture, qui rend la main tout de
+/// suite (les lectures se relisent ensuite, en gardant leurs donnees affichees)
+/// ; sans ce maintien, il disparaissait avant d'avoir ete vu.
 /// - **« Reduire les effets »** (reglage du compte ou du systeme) : aucun
-///   anneau qui tourne ; un anneau fixe dit l'attente, au meme endroit,
-///   le temps de la relecture (le mouvement reduit ne supprime pas
-///   l'information).
+/// anneau qui tourne ; un anneau fixe dit l'attente, au meme endroit, le temps
+/// de la relecture (le mouvement reduit ne supprime pas l'information).
 ///
 /// [relire] nul (une page montee seule, une page qui porte son propre
 /// defilement) : [child] est rendu tel quel.
@@ -763,14 +736,13 @@ class ActionsEnteteCoquille extends InheritedWidget {
   /// Les actions, dans l'ordre de lecture (la cloche en dernier).
   final List<Widget> actions;
 
-  /// Vrai quand la coquille pose, au-dessus de chacune de ses pages et hors
-  /// de leur zone qui defile, un bandeau fige : l'alerte urgente de la
-  /// direction (ALERTE-1b). La page ne le rend pas ; elle en tient compte
-  /// (PAGESHELL-200-1e) : sa tete reste fixe sous lui tant qu'elle laisse au
-  /// corps une cible tactile (sinon son [PageShell.enteteSecondaire], puis
-  /// toute la tete, defilent), la vue « tres basse » se lit sur la fenetre
-  /// entiere, et l'Interface guidee n'y ajoute pas sa respiration de haut
-  /// d'ecran.
+  /// Vrai quand la coquille pose, au-dessus de chacune de ses pages et hors de
+  /// leur zone qui defile, un bandeau fige : l'alerte urgente de la direction.
+  /// La page ne le rend pas ; elle en tient compte : sa tete reste fixe sous
+  /// lui tant qu'elle laisse au corps une cible tactile (sinon son
+  /// [PageShell.enteteSecondaire], puis toute la tete, defilent), la vue « tres
+  /// basse » se lit sur la fenetre entiere, et l'Interface guidee n'y ajoute
+  /// pas sa respiration de haut d'ecran.
   final bool sousBandeau;
 
   /// Le retour que la coquille pose sur chacune de ses pages quand la page
@@ -804,10 +776,9 @@ class ActionsEnteteCoquille extends InheritedWidget {
       sousBandeau != ancien.sousBandeau;
 }
 
-/// Pose par une coquille qui montre sa navigation (barre basse, rail,
-/// barre laterale, menu de la direction) : la page a deja une sortie visible.
-/// `PageShell` n'ajoute alors pas, au telephone, le disque retour de repli
-/// (FIL-ARIANE, 06/11/2026).
+/// Pose par une coquille qui montre sa navigation (barre basse, rail, barre
+/// laterale, menu de la direction) : la page a deja une sortie visible.
+/// `PageShell` n'ajoute alors pas, au telephone, le disque retour de repli.
 class NavigationDeCoquille extends InheritedWidget {
   /// Marque le sous-arbre.
   const NavigationDeCoquille({required super.child, super.key});
@@ -821,10 +792,9 @@ class NavigationDeCoquille extends InheritedWidget {
   bool updateShouldNotify(NavigationDeCoquille ancien) => false;
 }
 
-/// Le fond de la page affichee dans une coquille a barre flottante
-/// (`NavShell` sur telephone) : la page le publie, la coquille en peint la
-/// place reservee a sa barre (decision du directeur du 10/11/2026 : plus de
-/// bande d'une autre couleur sous la pilule, elle flotte sur la page).
+/// Le fond de la page affichee dans une coquille a barre flottante (`NavShell`
+/// sur telephone) : la page le publie, la coquille en peint la place reservee a
+/// sa barre.
 class FondDeCoquille extends InheritedWidget {
   /// Pose le canal du fond.
   const FondDeCoquille({required this.fond, required super.child, super.key});
@@ -851,9 +821,6 @@ class FondDeCoquille extends InheritedWidget {
 /// La bascule entre la tete fixe (`Column(tete, Expanded(corps))`) et le
 /// defilement global (`SingleChildScrollView(Column(tete, corps))`).
 ///
-/// PAGESHELL-200-1e : et, entre les deux, le noyau fixe (titre, actions,
-/// [PageShell.entete]) au-dessus d'une zone qui fait defiler
-/// [PageShell.enteteSecondaire] avec le corps ([_Mode]).
 ///
 /// AD-RC M4 : la tete et le corps changent de parent a chaque bascule
 /// (rotation, redimensionnement, texte a 200 %). Sans cle, leur etat local
@@ -886,14 +853,14 @@ class _Bascule extends StatefulWidget {
   final Widget corps;
   final bool defilante;
 
-  /// R3 : la page se tire pour rafraichir ; son defilement accepte le geste
-  /// meme quand le contenu tient dans l'ecran.
+  /// La page se tire pour rafraichir ; son defilement accepte le geste meme
+  /// quand le contenu tient dans l'ecran.
   final bool tirable;
 
-  /// LUMIERE-DOUCE (11/11/2026) : la gouttiere du gabarit, posee autour de
-  /// la tete et du corps, a l'interieur du defilement ; la zone qui defile
-  /// va d'un bord a l'autre et ne coupe plus ce qui deborde d'une carte
-  /// dans la gouttiere. 0 pour une page bord a bord.
+  /// La gouttiere du gabarit, posee autour de la tete et du corps, a
+  /// l'interieur du defilement ; la zone qui defile va d'un bord a l'autre et
+  /// ne coupe plus ce qui deborde d'une carte dans la gouttiere. 0 pour une
+  /// page bord a bord.
   final double gouttiere;
 
   @override
@@ -923,32 +890,23 @@ class _BasculeState extends State<_Bascule> {
       ..ensureVisualUpdate();
   }
 
-  /// Ce que les `ColonneCorps` du corps signalent leur manquer
-  /// (PAGESHELL-200-1b).
+  /// Ce que les `ColonneCorps` du corps signalent leur manquer.
   final _ManqueCorps _manque = _ManqueCorps();
 
-  /// PAGESHELL-200-1c : la vue (contraintes et echelle du texte) pour
-  /// laquelle le corps non defilant a signale, en tete fixe, une hauteur
-  /// qui lui manque : une colonne qui deborde (667x375 sans zone sure, a
-  /// 200 % : 45 px, 213 en Interface guidee) ou un support qui n'a plus sa
-  /// hauteur lisible (667x375 a 100 % en Interface guidee : une fenetre de
-  /// 39 px). La page y passe en defilement global : la tete defile et le
-  /// corps recoit la hauteur qui lui manque. Une autre vue reessaie la tete
-  /// fixe. A vue egale, un corps qui tient de nouveau sous la tete fixe (un
-  /// etat de reconnexion qui se referme, la salle remplacee par le resultat
-  /// de la visite) en reprend d'abord la geometrie dans la meme image : le
-  /// corps recoit `vue - tete` et la page ne defile plus
-  /// ([_RenduTeteEtCorps.performLayout]). PAGESHELL-200-1d : la bascule est
-  /// ensuite reevaluee ([_revenirTeteFixe]) : la page reprend la tete fixe
-  /// a la fin de l'image, une fois les animations en cours terminees.
+  /// La page y passe en defilement global : la tete defile et le corps recoit
+  /// la hauteur qui lui manque. Une autre vue reessaie la tete fixe. A vue
+  /// egale, un corps qui tient de nouveau sous la tete fixe (un etat de
+  /// reconnexion qui se referme, la salle remplacee par le resultat de la
+  /// visite) en reprend d'abord la geometrie dans la meme image : le corps
+  /// recoit `vue - tete` et la page ne defile plus
+  /// ([_RenduTeteEtCorps.performLayout]).
   (BoxConstraints, double)? _vueForcee;
 
   /// La vue du dernier rendu.
   (BoxConstraints, double)? _vueCourante;
 
-  /// PAGESHELL-200-1e : la hauteur du noyau de la tete a sa derniere mise
-  /// en page, nulle avant la premiere. La meme dans toutes les branches : il
-  /// y recoit la meme largeur et une hauteur libre.
+  /// La meme dans toutes les branches : il y recoit la meme largeur et une
+  /// hauteur libre.
   double? _hauteurNoyau;
 
   /// La hauteur du complement a sa derniere mise en page (0 sans lui).
@@ -963,8 +921,7 @@ class _BasculeState extends State<_Bascule> {
   /// Vrai quand une reevaluation est deja demandee pour cette image.
   bool _reevaluationDemandee = false;
 
-  /// Le debut du report en cours du retour a la tete fixe
-  /// (PAGESHELL-200-1e, reserve 2 de la revue PAGESHELL-200-1d).
+  /// Le debut du report en cours du retour a la tete fixe.
   Duration? _debutReport;
 
   /// PAGESHELL-200-1e : ce que la mesure de la tete permet dans une vue de
@@ -1035,20 +992,16 @@ class _BasculeState extends State<_Bascule> {
       ..surTientTeteFixe = _revenirTeteFixe;
   }
 
-  /// PAGESHELL-200-1d : a vue egale, le corps force tient de nouveau sous la
-  /// tete fixe (fin d'une reconnexion, ligne d'etat retiree) : la page
-  /// reprend la tete fixe. Tant qu'une animation tourne (une boite de
-  /// dialogue qui se referme, une transition de page), la bascule attend la
-  /// fin de l'image suivante : deplacer la tete et le corps (cles globales)
-  /// pendant la fermeture d'une boite de dialogue casse l'arbre semantique
-  /// de Flutter. D'ici la, la page garde la geometrie de la tete fixe.
+  /// Tant qu'une animation tourne (une boite de dialogue qui se referme, une
+  /// transition de page), la bascule attend la fin de l'image suivante :
+  /// deplacer la tete et le corps (cles globales) pendant la fermeture d'une
+  /// boite de dialogue casse l'arbre semantique de Flutter. D'ici la, la page
+  /// garde la geometrie de la tete fixe.
   ///
-  /// PAGESHELL-200-1e (reserve 2 de la revue PAGESHELL-200-1d) : le report
-  /// est borne. Une animation qui tourne sans fin (une pulsation, un
-  /// indicateur indetermine) le prolongeait indefiniment ; la bascule se fait
-  /// au plus tard [AppMouvement.plafond] apres la premiere demande, le
-  /// plafond de toute animation du produit (une boite de dialogue s'est
-  /// refermee bien avant).
+  /// Une animation qui tourne sans fin (une pulsation, un indicateur
+  /// indetermine) le prolongeait indefiniment ; la bascule se fait au plus tard
+  /// [AppMouvement.plafond] apres la premiere demande, le plafond de toute
+  /// animation du produit (une boite de dialogue s'est refermee bien avant).
   void _revenirTeteFixe() {
     if (!mounted || _vueForcee == null || _vueCourante != _vueForcee) {
       _debutReport = null;
@@ -1175,8 +1128,6 @@ class _BasculeState extends State<_Bascule> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[noyau, complement],
           );
-    // COM-RC tour 2 (R-02) : une liste du corps peut prendre la tete
-    // ([TetePageConfiee], un fil de discussion).
     Widget corpsAvec({required bool confiee}) => KeyedSubtree(
       key: _cleCorps,
       child: _PorteeManque(
@@ -1206,10 +1157,6 @@ class _BasculeState extends State<_Bascule> {
         // Force seulement : une page dont la tete defile de toute facon
         // garde la regle de `_hauteurCorps`.
         _manque.forcee = forcee && !teteDefilante;
-        // COM-RC tour 2 (R-02) : un corps non defilant dont la liste a pris
-        // la tete (un fil de discussion) la fait defiler avec ses messages :
-        // le premier ecran montre la fin du fil et son champ, au lieu d'une
-        // tete qui repoussait le champ sous le pli (320 et texte x2).
         if (teteDefilante && !widget.defilante && _relais.pris) {
           return avecGouttiere(corpsAvec(confiee: true));
         }
@@ -1233,10 +1180,10 @@ class _BasculeState extends State<_Bascule> {
               physics: widget.tirable
                   ? const AlwaysScrollableScrollPhysics()
                   : null,
-              // H7 (17/12/2026) : le contenu qui defile a sa propre couche.
-              // Sans elle, chaque image du defilement repeignait toute la
-              // page (`SingleChildScrollView` ne la pose pas, a la difference
-              // d'une liste) ; avec elle, la page deja peinte se deplace.
+              // Le contenu qui defile a sa propre couche. Sans elle, chaque
+              // image du defilement repeignait toute la page
+              // (`SingleChildScrollView` ne la pose pas, a la difference d'une
+              // liste) ; avec elle, la page deja peinte se deplace.
               child: widget.defilante
                   ? RepaintBoundary(
                       child: Column(
@@ -1247,12 +1194,11 @@ class _BasculeState extends State<_Bascule> {
                         ],
                       ),
                     )
-                  // PAGESHELL-200-1 : le corps non defilant recoit la
-                  // hauteur reellement disponible sous la tete, pas toute
-                  // celle de la vue. Sinon il depassait de la hauteur de
-                  // la tete et son bas (la barre de la salle d'observation
-                  // a 200 % sur telephone) passait sous la zone sure au
-                  // premier affichage.
+                  // Le corps non defilant recoit la hauteur reellement
+                  // disponible sous la tete, pas toute celle de la vue. Sinon
+                  // il depassait de la hauteur de la tete et son bas (la barre
+                  // de la salle d'observation a 200 % sur telephone) passait
+                  // sous la zone sure au premier affichage.
                   : _TeteEtCorps(
                       hauteurVue: hauteur,
                       manque: _manque,
@@ -1265,8 +1211,6 @@ class _BasculeState extends State<_Bascule> {
 
         return switch (mode) {
           _Mode.defilementGlobal => defilement(tete, contraintes.maxHeight),
-          // PAGESHELL-200-1e : le noyau fixe, puis le complement et le
-          // corps dans la hauteur qui reste, qui defile.
           _Mode.noyauFixe => _TeteFixe(
             children: <Widget>[
               avecGouttiere(noyau),
@@ -1276,10 +1220,9 @@ class _BasculeState extends State<_Bascule> {
               ),
             ],
           ),
-          // PAGESHELL-200-1e : la tete, puis le corps dans la hauteur qui
-          // reste. Comme `Column(tete, Expanded(corps))`, sans le
-          // debordement de l'image ou la tete s'avere trop haute (la
-          // bascule change alors de mode a la fin de l'image).
+          // Comme `Column(tete, Expanded(corps))`, sans le debordement de
+          // l'image ou la tete s'avere trop haute (la bascule change alors de
+          // mode a la fin de l'image).
           _Mode.teteFixe => _TeteFixe(
             children: <Widget>[
               avecGouttiere(tete),
@@ -1289,8 +1232,7 @@ class _BasculeState extends State<_Bascule> {
                   physics: widget.tirable
                       ? const AlwaysScrollableScrollPhysics()
                       : null,
-                  // H7 : le corps qui defile a sa propre couche (voir plus
-                  // haut).
+                  // Le corps qui defile a sa propre couche (voir plus haut).
                   child: RepaintBoundary(child: avecGouttiere(corps)),
                 )
               else
@@ -1303,7 +1245,7 @@ class _BasculeState extends State<_Bascule> {
   }
 }
 
-/// Les trois geometries de [_Bascule] (PAGESHELL-200-1e).
+/// Les trois geometries de [_Bascule].
 enum _Mode {
   /// Toute la tete fixe, le corps dessous.
   teteFixe,
@@ -1316,7 +1258,7 @@ enum _Mode {
   defilementGlobal,
 }
 
-/// Mesure la tete de la page et la signale a [_Bascule] (PAGESHELL-200-1e).
+/// Mesure la tete de la page et la signale a [_Bascule].
 class _MesureTete extends SingleChildRenderObjectWidget {
   const _MesureTete({required this.surHauteur, required super.child});
 
@@ -1344,13 +1286,13 @@ class _RenduMesureTete extends RenderProxyBox {
   }
 }
 
-/// La tete fixe, puis le corps dans la hauteur qui reste (PAGESHELL-200-1e).
+/// La tete fixe, puis le corps dans la hauteur qui reste.
 ///
-/// La geometrie de `Column(tete, Expanded(corps))` (tete a sa hauteur
-/// naturelle sur toute la largeur, corps dans le reste), sans son
-/// avertissement de debordement : quand la tete s'avere plus haute que la
-/// place qu'elle doit laisser au corps, [_Bascule] passe en defilement
-/// global a la fin de l'image ; d'ici la, ce qui depasse est coupe.
+/// La geometrie de `Column(tete, Expanded(corps))` (tete a sa hauteur naturelle
+/// sur toute la largeur, corps dans le reste), sans son avertissement de
+/// debordement : quand la tete s'avere plus haute que la place qu'elle doit
+/// laisser au corps, [_Bascule] passe en defilement global a la fin de l'image
+/// ; d'ici la, ce qui depasse est coupe.
 class _TeteFixe extends MultiChildRenderObjectWidget {
   const _TeteFixe({required super.children})
     : assert(children.length == 2, 'une tete et un corps');
@@ -1449,31 +1391,28 @@ class _RenduTeteFixe extends RenderBox
   }
 }
 
-/// La tete puis le corps non defilant, en defilement global
-/// (PAGESHELL-200-1, PAGESHELL-200-1b).
+/// La tete puis le corps non defilant, en defilement global.
 ///
 /// Le corps recoit `max(minimum utile, vue - tete)` :
 ///
-/// - **vue - tete** : au premier affichage, la page tient dans la vue et le
-///   bas du corps (une barre de commandes, une zone de saisie) reste dans la
-///   zone sure ;
-/// - quand la tete laisse moins de la moitie de la vue (zoom a 400 % sur une
-///   vue tres basse, AD-11), un corps aussi ecrase serait inutilisable : il
-///   recoit alors toute la hauteur de la vue, la tete defile, puis le corps
-///   occupe l'ecran ;
+/// - **vue - tete** : au premier affichage, la page tient dans la vue et le bas
+/// du corps (une barre de commandes, une zone de saisie) reste dans la zone
+/// sure ;
+/// - quand la tete laisse moins de la moitie de la vue, un corps aussi ecrase
+/// serait inutilisable : il recoit alors toute la hauteur de la vue, la tete
+/// defile, puis le corps occupe l'ecran ;
 /// - **le minimum utile** : ce que les [ColonneCorps] du corps signalent leur
-///   manquer. Une salle dont le bandeau et la barre agrandis ne tiennent pas
-///   dans `vue - tete` (telephone en paysage a 200 % sous les barres du
-///   systeme, 320x568 a 200 %) recoit la hauteur qui lui manque : la page
-///   defile d'autant, la barre se rejoint au lieu de deborder hors d'atteinte.
-///   S'y ajoute ce que ses [DefileurCorps] cachent de leur minimum utile
-///   (PAGESHELL-200-1c), que la page defile deja ou non : la salle montre
-///   son en-tete et son support a sa hauteur lisible, jamais une fenetre de
-///   48 px ou de 13 px, et la page defile pour le reste.
+/// manquer. Une salle dont le bandeau et la barre agrandis ne tiennent pas dans
+/// `vue - tete` (telephone en paysage a 200 % sous les barres du systeme,
+/// 320x568 a 200 %) recoit la hauteur qui lui manque : la page defile d'autant,
+/// la barre se rejoint au lieu de deborder hors d'atteinte. S'y ajoute ce que
+/// ses [DefileurCorps] cachent de leur minimum utile, que la page defile deja
+/// ou non : la salle montre son en-tete et son support a sa hauteur lisible,
+/// jamais une fenetre de 48 px ou de 13 px, et la page defile pour le reste.
 ///
 /// La hauteur de la tete n'est connue qu'a sa mise en page, et le manque du
-/// corps qu'a la sienne : un `Column` ne sait faire ni l'un ni l'autre dans
-/// une hauteur non bornee, d'ou ce rendu a deux enfants.
+/// corps qu'a la sienne : un `Column` ne sait faire ni l'un ni l'autre dans une
+/// hauteur non bornee, d'ou ce rendu a deux enfants.
 class _TeteEtCorps extends MultiChildRenderObjectWidget {
   const _TeteEtCorps({
     required this.hauteurVue,
@@ -1658,8 +1597,8 @@ class _RenduTeteEtCorps extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// Ce que les [ColonneCorps] d'un corps non defilant signalent leur manquer
-/// (PAGESHELL-200-1b). Un par `PageShell`.
+/// Ce que les [ColonneCorps] d'un corps non defilant signalent leur manquer. Un
+/// par `PageShell`.
 class _ManqueCorps {
   /// En deca, un ecart est un arrondi, pas un debordement.
   static const double tolerance = 0.5;
@@ -1680,8 +1619,8 @@ class _ManqueCorps {
   /// mise en page.
   double supplement = 0;
 
-  /// Appele a la fin de l'image quand il manque de la hauteur au corps en
-  /// tete fixe : la page passe en defilement global (PAGESHELL-200-1c).
+  /// Appele a la fin de l'image quand il manque de la hauteur au corps en tete
+  /// fixe : la page passe en defilement global.
   VoidCallback? surManqueTeteFixe;
 
   /// Vrai quand la page est en defilement global parce que le corps
@@ -1692,7 +1631,7 @@ class _ManqueCorps {
   bool _basculeDemandee = false;
 
   /// Appele a la fin de l'image quand, en defilement global force, le corps
-  /// tient de nouveau sous la tete fixe (PAGESHELL-200-1d).
+  /// tient de nouveau sous la tete fixe.
   VoidCallback? surTientTeteFixe;
 
   /// Vrai quand le retour a la tete fixe est deja demande pour cette image.
@@ -1721,19 +1660,17 @@ class _ManqueCorps {
 
   /// Enregistre l'[ecart] de [source] entre son besoin et sa hauteur.
   ///
-  /// Une colonne remise en page seule (son bandeau change de hauteur sans
-  /// que la page bouge) ne peut pas redemander la mise en page de la page
-  /// pendant la sienne : la page est relancee a la fin de l'image, quand il
-  /// manque de la hauteur ou qu'un supplement donne n'est peut-etre plus
-  /// utile. Rend vrai quand cette relance doit combler un manque.
+  /// Une colonne remise en page seule (son bandeau change de hauteur sans que
+  /// la page bouge) ne peut pas redemander la mise en page de la page pendant
+  /// la sienne : la page est relancee a la fin de l'image, quand il manque de
+  /// la hauteur ou qu'un supplement donne n'est peut-etre plus utile. Rend vrai
+  /// quand cette relance doit combler un manque.
   ///
-  /// En tete fixe, toute source a qui il manque de la hauteur fait passer
-  /// la page en defilement global, quelle que soit la taille du texte : une
+  /// En tete fixe, toute source a qui il manque de la hauteur fait passer la
+  /// page en defilement global, quelle que soit la taille du texte : une
   /// colonne qui deborde, une zone etiree sous son minimum, un defileur
-  /// imbrique qui cache son minimum utile (PAGESHELL-200-1c ; a 100 % en
-  /// Interface guidee, 667x375 ne montrait qu'une fenetre de 39 px ou le
-  /// support n'etait meme pas construit). La page defile alors pour le
-  /// reste, barre comprise.
+  /// imbrique qui cache son minimum utile. La page defile alors pour le reste,
+  /// barre comprise.
   bool signaler(RenderObject source, double ecart) {
     final double ancien = _ecarts[source] ?? 0;
     _ecarts[source] = ecart;
@@ -1802,20 +1739,20 @@ class _PorteeManque extends InheritedWidget {
       !identical(manque, ancien.manque);
 }
 
-/// Une colonne de corps non defilant qui dit a `PageShell` la hauteur qui
-/// lui manque (PAGESHELL-200-1b).
+/// Une colonne de corps non defilant qui dit a `PageShell` la hauteur qui lui
+/// manque.
 ///
-/// Ses enfants sans flex gardent leur hauteur naturelle (un bandeau, une
-/// barre de commandes) ; ses enfants flexibles se partagent le reste, sans
-/// descendre ensemble sous [minimumEtire]. Quand la hauteur recue n'y suffit
-/// pas, la colonne signale a la page ce qui lui manque, et la page, quand sa
-/// tete defile avec le corps, donne au corps cette hauteur en plus : la page
-/// defile au lieu de couper le bas de la colonne.
+/// Ses enfants sans flex gardent leur hauteur naturelle (un bandeau, une barre
+/// de commandes) ; ses enfants flexibles se partagent le reste, sans descendre
+/// ensemble sous [minimumEtire]. Quand la hauteur recue n'y suffit pas, la
+/// colonne signale a la page ce qui lui manque, et la page, quand sa tete
+/// defile avec le corps, donne au corps cette hauteur en plus : la page defile
+/// au lieu de couper le bas de la colonne.
 ///
 /// En tete fixe, une colonne a qui il manque de la hauteur (enfants qui
 /// debordent, zone etiree sous [minimumEtire]) fait passer la page en
-/// defilement global, ou elle recoit ce qui lui manque (PAGESHELL-200-1c).
-/// Hors `PageShell`, c'est un `Column` ordinaire.
+/// defilement global, ou elle recoit ce qui lui manque. Hors `PageShell`, c'est
+/// un `Column` ordinaire.
 class ColonneCorps extends Column {
   /// Cree la colonne.
   const ColonneCorps({
@@ -1923,9 +1860,9 @@ class _RenduColonneCorps extends RenderFlex {
     super.paint(context, offset);
   }
 
-  // Deplacee d'une branche a l'autre (tete fixe, defilement global), la
-  // source a oublie son manque en quittant l'arbre : elle le redit meme
-  // quand ses contraintes n'ont pas change (PAGESHELL-200-1c).
+  // Deplacee d'une branche a l'autre (tete fixe, defilement global), la source
+  // a oublie son manque en quittant l'arbre : elle le redit meme quand ses
+  // contraintes n'ont pas change.
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
@@ -2067,9 +2004,9 @@ class _RenduSignalDefileur extends RenderProxyBox {
     signaler();
   }
 
-  // Deplacee d'une branche a l'autre (tete fixe, defilement global), la
-  // source a oublie son manque en quittant l'arbre : elle le redit meme
-  // quand ses contraintes n'ont pas change (PAGESHELL-200-1c).
+  // Deplacee d'une branche a l'autre (tete fixe, defilement global), la source
+  // a oublie son manque en quittant l'arbre : elle le redit meme quand ses
+  // contraintes n'ont pas change.
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
@@ -2083,9 +2020,8 @@ class _RenduSignalDefileur extends RenderProxyBox {
   }
 }
 
-/// Le relais entre [PageShell] et la liste qui peut prendre sa tete (COM-RC
-/// tour 2, R-02) : un preneur s'y declare, la page le sait a l'image
-/// suivante.
+/// Le relais entre [PageShell] et la liste qui peut prendre sa tete : un
+/// preneur s'y declare, la page le sait a l'image suivante.
 class RelaisTetePage {
   RelaisTetePage._();
 
@@ -2096,9 +2032,9 @@ class RelaisTetePage {
   bool get pris => _preneurs.isNotEmpty;
 
   /// Le seul preneur a qui la tete est confiee : le premier arrive encore
-  /// present (COM-RC tour 3). La tete porte une cle globale : deux preneurs
-  /// sous la meme page (deux fils) ne la montent jamais ensemble. Quand le
-  /// titulaire la rend, le suivant la recoit a l'image suivante.
+  /// present. La tete porte une cle globale : deux preneurs sous la meme page
+  /// (deux fils) ne la montent jamais ensemble. Quand le titulaire la rend, le
+  /// suivant la recoit a l'image suivante.
   Object? get titulaire => _preneurs.isEmpty ? null : _preneurs.first;
 
   /// [preneur] (l'etat d'un fil) sait faire defiler la tete de la page avec
@@ -2113,12 +2049,12 @@ class RelaisTetePage {
   }
 }
 
-/// Ce que [PageShell] confie au corps d'une page **non defilante** : la tete
-/// de la page, quand elle doit defiler (texte agrandi sur telephone, vue
-/// tres basse) et qu'une liste du corps l'a prise (COM-RC tour 2, R-02).
+/// Ce que [PageShell] confie au corps d'une page **non defilante** : la tete de
+/// la page, quand elle doit defiler (texte agrandi sur telephone, vue tres
+/// basse) et qu'une liste du corps l'a prise.
 ///
-/// Un fil de discussion ([FilDiscussion]) se declare preneur par [relais] ;
-/// la page lui confie alors sa tete ([tete] non nul), qu'il pose en premier
+/// Un fil de discussion ([FilDiscussion]) se declare preneur par [relais] ; la
+/// page lui confie alors sa tete ([tete] non nul), qu'il pose en premier
 /// element de sa liste. Un seul preneur la pose : le [titulaire] (deux fils
 /// sous la meme page ne se partagent jamais sa cle globale). Sans preneur
 /// (chargement, erreur, liste des fils), la tete reste a sa place et defile
@@ -2165,10 +2101,10 @@ class _Colonne extends StatelessWidget {
 
   final double gouttiere;
 
-  /// LUMIERE-DOUCE (11/11/2026) : la gouttiere est posee par l'enfant
-  /// ([_Bascule]) a l'interieur de son defilement, pour que la zone qui
-  /// defile aille d'un bord a l'autre de la colonne et ne coupe pas ce qui
-  /// deborde d'une carte dans la gouttiere (la lumiere de `LumiereAutour`).
+  /// La gouttiere est posee par l'enfant ([_Bascule]) a l'interieur de son
+  /// defilement, pour que la zone qui defile aille d'un bord a l'autre de la
+  /// colonne et ne coupe pas ce qui deborde d'une carte dans la gouttiere (la
+  /// lumiere de `LumiereAutour`).
   final bool gouttiereDedans;
   final Widget child;
   final bool bordABord;
@@ -2227,9 +2163,9 @@ class _ZoneAction extends StatelessWidget {
             maxWidth: AppPage.largeurMaxContenu,
           ),
           child: Padding(
-            // SANS-BARRE-FIXE (garde-cap, 07/11) : la seule zone encore
-            // collee (une barre de selection, page a defilement propre) tient
-            // sur une ligne de 56 dp au plus : aucune marge verticale.
+            // La seule zone encore collee (une barre de selection, page a
+            // defilement propre) tient sur une ligne de 56 dp au plus : aucune
+            // marge verticale.
             padding: EdgeInsetsDirectional.symmetric(horizontal: gouttiere),
             child: child,
           ),

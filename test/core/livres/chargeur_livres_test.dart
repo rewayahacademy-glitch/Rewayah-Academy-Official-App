@@ -1,5 +1,5 @@
-// LIVRES-1 : le chargeur du moteur des livres. Cache, version, integrite,
-// hors ligne, place limitee, demandes simultanees.
+// Le chargeur du moteur des livres. Cache, version, integrite, hors ligne,
+// place limitee, demandes simultanees.
 
 import 'dart:convert';
 import 'dart:io';

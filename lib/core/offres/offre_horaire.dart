@@ -152,10 +152,8 @@ enum EtatIntention {
 
 /// Une langue d'enseignement, telle que le serveur la publie.
 ///
-/// **La langue du cours n'est pas la langue de l'interface.** ADR-015 a retire
-/// le poular des locales de l'application, et cette decision tient. Le poular
-/// est ici une langue d'ENSEIGNEMENT : une famille peut lire l'application en
-/// francais et suivre son cours en poular (ADR-029).
+/// Le poular est ici une langue d'ENSEIGNEMENT : une famille peut lire
+/// l'application en francais et suivre son cours en poular.
 @immutable
 class LangueCours {
   /// Cree une langue.
@@ -308,110 +306,6 @@ class CreneauVu {
 
   @override
   int get hashCode => Object.hash(jourIso, heure);
-}
-
-/// Une offre horaire vitrine.
-///
-/// **Ce que cette classe ne porte pas, et ne portera pas** : aucun enseignant,
-/// aucun nombre d'inscrits, aucune place restante, aucun identifiant de groupe.
-/// Ce ne sont pas des champs oublies. A ce stade aucun vrai groupe n'est
-/// garanti, et les montrer serait une promesse que l'academie n'a pas faite.
-/// La contrainte est tenue en base : `offres_horaires` n'a pas ces colonnes.
-///
-/// [id] existe parce qu'il faut bien poster un choix, et il ne s'affiche
-/// jamais.
-@immutable
-class OffreHoraire {
-  /// Cree une offre.
-  const OffreHoraire({
-    required this.id,
-    required this.public,
-    required this.langueCode,
-    required this.langueNom,
-    required this.creneaux,
-    required this.heureSource,
-    required this.fuseauSource,
-    required this.dureeMinutes,
-    required this.pauseMinutes,
-    required this.capacite,
-    required this.dejaChoisie,
-  });
-
-  /// Lit une ligne rendue par `offres_compatibles()`.
-  factory OffreHoraire.depuisJson(Map<String, dynamic> json) {
-    List<int> entiers(String cle) =>
-        ((json[cle] as List<dynamic>?) ?? const <dynamic>[])
-            .map((dynamic v) => (v as num).toInt())
-            .toList(growable: false);
-
-    final List<int> jours = entiers('jours_locaux');
-    final List<int> heures = entiers('heures_locales');
-
-    return OffreHoraire(
-      id: json['offre_id'] as String,
-      public: PublicOffre.depuisSql(json['type_public'] as String?),
-      langueCode: json['langue_code'] as String? ?? '',
-      langueNom: json['langue_nom'] as String? ?? '',
-      creneaux: <CreneauVu>[
-        for (int i = 0; i < jours.length; i++)
-          CreneauVu(
-            jourIso: jours[i],
-            // Les deux tableaux sont paralleles cote serveur. Si l'un etait
-            // plus court, mieux vaut retomber sur l'heure de reference que
-            // lever : une offre affichee a la mauvaise heure se corrige, une
-            // exception vide l'ecran.
-            heure: i < heures.length
-                ? heures[i]
-                : (json['heure_source'] as num?)?.toInt() ?? 0,
-          ),
-      ],
-      heureSource: (json['heure_source'] as num?)?.toInt() ?? 0,
-      fuseauSource: json['fuseau_source'] as String? ?? '',
-      dureeMinutes: (json['duree_minutes'] as num?)?.toInt() ?? 0,
-      pauseMinutes: (json['pause_minutes'] as num?)?.toInt() ?? 0,
-      capacite: (json['capacite'] as num?)?.toInt() ?? 0,
-      dejaChoisie: json['deja_choisie'] as bool? ?? false,
-    );
-  }
-
-  /// L'identifiant de l'offre. Jamais affiche.
-  final String id;
-
-  /// Le public de l'offre.
-  final PublicOffre public;
-
-  /// Le code de la langue d'enseignement.
-  final String langueCode;
-
-  /// Le nom affichable de la langue d'enseignement.
-  final String langueNom;
-
-  /// Les creneaux, dans le fuseau de l'utilisateur, dans l'ordre de l'offre.
-  final List<CreneauVu> creneaux;
-
-  /// L'heure de reference de l'offre, dans son fuseau d'origine.
-  final int heureSource;
-
-  /// Le fuseau de reference de l'offre.
-  final String fuseauSource;
-
-  /// La duree d'une seance, en minutes.
-  final int dureeMinutes;
-
-  /// La pause centrale, en minutes. Zero quand il n'y en a pas.
-  final int pauseMinutes;
-
-  /// La capacite du groupe qui naitra de cette offre.
-  final int capacite;
-
-  /// Vrai quand cet apprenant a deja choisi cette offre.
-  final bool dejaChoisie;
-
-  /// Vrai quand l'heure vue differe de l'heure de reference, c'est-a-dire
-  /// quand l'utilisateur n'est pas dans le fuseau de l'offre. L'ecran s'en sert
-  /// pour expliquer l'ecart plutot que de le laisser surprendre.
-  bool get heureTraduite =>
-      creneaux.any((CreneauVu c) => c.heure != heureSource);
 }
 
 /// Ou en est un apprenant du foyer dans son parcours.

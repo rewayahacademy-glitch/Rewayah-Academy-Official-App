@@ -16,7 +16,7 @@ import '../../core/widgets/pressable.dart';
 
 // Au-dela de ce grossissement, les commandes du telephone passent l'icone
 // au-dessus du libelle : trois libelles cote a cote ne tiennent plus sur 390
-// points. La borne vit dans le noyau, partagee (MA-HORSLIGNE-CLASSE-1).
+// points. La borne vit dans le noyau, partagee.
 export '../../core/accessibilite/texte_sans_coupure.dart' show seuilTexteEmpile;
 
 /// Un point de garde pour l'arrondi des glyphes : au plancher lisible,
@@ -26,9 +26,8 @@ export '../../core/accessibilite/texte_sans_coupure.dart' show seuilTexteEmpile;
 const double _gardeArrondi = 1;
 
 /// La barre de commandes de la salle d'observation : **trois elements, pas un
-/// de plus** (decision du directeur, `03` section 1 bis-5) : le son recu,
-/// agrandir le support, quitter. Aucun micro, aucune camera, aucun chat, aucune
-/// reaction.
+/// de plus** : le son recu, agrandir le support, quitter. Aucun micro, aucune
+/// camera, aucun chat, aucune reaction.
 ///
 /// **Un style par format** (manifeste section 5, « Barre de commandes de
 /// l'observation ») : sur telephone, les trois en ligne, a parts egales
@@ -72,18 +71,16 @@ class BarreCommandesObservation extends StatelessWidget {
         _barre(context, c.maxWidth),
   );
 
-  /// Vrai quand le mot le plus long d'un libelle affiche ne tient pas a cote
-  /// de son medaillon dans la case qu'il aura VRAIMENT en une rangee, meme
-  /// reduit au plancher lisible de [TexteSansCoupure]. La barre passe alors
-  /// en deux rangees, comme a texte tres agrandi.
+  /// Vrai quand le mot le plus long d'un libelle affiche ne tient pas a cote de
+  /// son medaillon dans la case qu'il aura VRAIMENT en une rangee, meme reduit
+  /// au plancher lisible de [TexteSansCoupure]. La barre passe alors en deux
+  /// rangees, comme a texte tres agrandi.
   ///
-  /// OBS-COUPE-1b (revue du 4 octobre 2026) : la regle precedente supposait
-  /// trois tiers egaux. Or, en une rangee, « Quitter » garde sa largeur
-  /// propre (pilule, M4) et ne laisse aux deux autres que le reste, et le mot
-  /// etait mesure a l'echelle de l'appareil au lieu de celle du theme, sur
-  /// laquelle [TexteSansCoupure] pose son plancher. « Agrandir »
-  /// etait coupe a 340 et 360 px, « Son interrompu » a 375 px, « Reduire » a
-  /// 320 px.
+  /// Or, en une rangee, « Quitter » garde sa largeur propre (pilule, M4) et ne
+  /// laisse aux deux autres que le reste, et le mot etait mesure a l'echelle de
+  /// l'appareil au lieu de celle du theme, sur laquelle [TexteSansCoupure] pose
+  /// son plancher. « Agrandir » etait coupe a 340 et 360 px, « Son interrompu »
+  /// a 375 px, « Reduire » a 320 px.
   bool _uneRangeeCoupe(BuildContext context, double largeur) {
     if (!largeur.isFinite) return false;
     final v = t.tc.observation.visite;
@@ -114,11 +111,10 @@ class BarreCommandesObservation extends StatelessWidget {
   /// Vrai quand la barre de D1 (son a gauche, agrandir au centre, quitter a
   /// droite) ne tient pas dans [largeur] sans couper un mot.
   ///
-  /// PAGESHELL-200-1 (reserve 2 de la revue OBS-COUPE-1b) : sur un panneau
-  /// de 680 a 840 px, texte a 200 ou 300 %, « Agrandir » garde sa largeur
-  /// propre au centre et ne laisse a « Quitter » qu'une bande de quelques
-  /// points : le mot etait coupe lettre par lettre, et « Son recu » aussi a
-  /// 300 %. La barre passe alors en deux rangees, comme sur telephone a
+  /// Sur un panneau de 680 a 840 px, texte a 200 ou 300 %, « Agrandir » garde
+  /// sa largeur propre au centre et ne laisse a « Quitter » qu'une bande de
+  /// quelques points : le mot etait coupe lettre par lettre, et « Son recu »
+  /// aussi a 300 %. La barre passe alors en deux rangees, comme sur telephone a
   /// texte tres agrandi.
   bool _barreLargeCoupe(BuildContext context, double largeur) {
     if (!largeur.isFinite) return false;
@@ -200,10 +196,10 @@ class BarreCommandesObservation extends StatelessWidget {
                   ),
                 ],
               )
-            // OBS-COUPE-1 : tres agrandie, « Quitter » passe sur sa propre
-            // rangee, pleine largeur, sous le son et agrandir. Dans un tiers
-            // de 320 px, il se lisait lettre par lettre (« Q/u/i/t/t/e/r »)
-            // et la barre mangeait la salle.
+            // Tres agrandie, « Quitter » passe sur sa propre rangee, pleine
+            // largeur, sous le son et agrandir. Dans un tiers de 320 px, il se
+            // lisait lettre par lettre (« Q/u/i/t/t/e/r ») et la barre mangeait
+            // la salle.
             : empile
             ? Column(
                 mainAxisSize: MainAxisSize.min,
@@ -326,8 +322,8 @@ class _TemoinSon extends StatelessWidget {
           icone: AppIcons.libelleAudio,
           paire: sonRecu ? palette.washSuccess : palette.surfaceSunken,
         ),
-        // OBS-COUPE-1 : jamais « Son interr/ompu » ; le mot se reduit ou
-        // passe a la ligne entier.
+        // Jamais « Son interr/ompu » ; le mot se reduit ou passe a la ligne
+        // entier.
         libelle: TexteSansCoupure(
           libelle,
           textAlign: empile ? TextAlign.center : TextAlign.start,

@@ -442,8 +442,6 @@ void main() {
       expect((_integrite as EchecLivre).motif.name, 'integrite');
     });
 
-    // Revue du pilote (04/12) : dans le navigateur, un 403 de R2 ou du CDN
-    // sans en-tete CORS arrive en ClientException ; l'eleve est en ligne.
     test('navigateur : une ClientException ne prouve pas une coupure', () {
       final http.ClientException e = http.ClientException('Failed to fetch');
       expect(motifEchecDe(e, navigateur: true), MotifEchecLivre.inconnue);
@@ -964,8 +962,8 @@ void main() {
         panne: StateError('coupure'),
       );
       await _monter(tester, miseEnPage: miseEnPage, reseau: reseau);
-      // Une relecture relit toutes les sources de la page (RECHARGE-1) : on
-      // compare les retours entre eux, pas a un nombre fixe d'appels.
+      // Une relecture relit toutes les sources de la page : on compare les
+      // retours entre eux, pas a un nombre fixe d'appels.
       final List<int> parRetour = <int>[];
       for (int cycle = 1; cycle <= 2; cycle++) {
         final int avant = miseEnPage.lectures;
@@ -1017,9 +1015,6 @@ void main() {
       expect(_contient('enseignant'), findsNothing);
     });
 
-    // Revue du pilote (04/12, point 5) : sur `main`, ce cas disait la phrase
-    // de l'ecriture ; avant ce correctif, « La page N n'est pas arrivee »,
-    // alors que le texte etait arrive.
     testWidgets('texte arrive, composition de Medine refusee : la phrase le '
         'dit, avec sa cause', (WidgetTester tester) async {
       await _monter(
@@ -1055,8 +1050,6 @@ void main() {
       );
     });
 
-    // Revue du pilote (04/12, point mineur) : ni « pas arrivee », ni un
-    // « Reessayer » qui ne ferait rien.
     testWidgets('texte non installe : la phrase le dit, sans Reessayer', (
       WidgetTester tester,
     ) async {
@@ -1092,8 +1085,6 @@ void main() {
       expect(find.text(_reessayer), findsNothing);
     });
 
-    // Revue du pilote (04/12, point 2) : l'ancienne page restait sans signe
-    // et sans delai.
     testWidgets('page suivante qui ne vient pas : l ancienne reste avec la '
         'barre, puis 20 s, puis la page n est pas arrivee', (
       WidgetTester tester,
@@ -1362,8 +1353,6 @@ void main() {
       tutoie: tutoie,
     );
 
-    // Revue du 04/12 (3e verification, point 2) : le lecteur de l'eleve lit son
-    // registre dans l'enrobage, et « Reessayer » relance les polices.
     Future<void> lecteurPolice(
       WidgetTester tester, {
       required bool pourEleve,
@@ -2528,10 +2517,10 @@ void main() {
           miseEnPage.retenue = Completer<void>();
           await tester.tap(find.text(_reessayer).first);
           await _apresRelance(tester);
-          // L'attente de la salle est le squelette d'une page entiere, pale
-          // sur sa surface (PAGES-FLUIDES, deja sur `main`) : sa capture est un
-          // aplat sans valeur de preuve. Elle est prouvee par les tests
-          // `cleSquelette` ; on capture l'avant et l'arrivee.
+          // L'attente de la salle est le squelette d'une page entiere, pale sur
+          // sa surface : sa capture est un aplat sans valeur de preuve. Elle
+          // est prouvee par les tests `cleSquelette` ; on capture l'avant et
+          // l'arrivee.
           expect(find.byKey(PageCoranSalle.cleSquelette), findsOneWidget);
           miseEnPage
             ..panne = null

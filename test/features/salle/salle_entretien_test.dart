@@ -1,7 +1,6 @@
-// SALLE-2-ENTRETIEN (07/11/2026) : la salle d'un entretien. Les roles du
-// jeton `candidat` et `intervieweur` sont lus (plus de repli en lecture
-// seule), et la mention « Cours enregistre, visite de controle possible » ne
-// s'y affiche pas : un entretien n'est pas un cours, et rien n'y est
+// Les roles du jeton `candidat` et `intervieweur` sont lus (plus de repli en
+// lecture seule), et la mention « Cours enregistre, visite de controle possible
+// » ne s'y affiche pas : un entretien n'est pas un cours, et rien n'y est
 // enregistre. Le rappel « Entretien en visio » la remplace.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,6 +1,6 @@
-// EA-3 : les captures finales de « Ma classe » de l'eleve adulte. Jamais
-// sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md). Fichier propre a
-// l'agent : ne pas confondre avec `captures_ea_test.dart` (poste B).
+// Les captures finales de « Ma classe » de l'eleve adulte. Jamais sans
+// `CAPTURE_DIR`. Fichier propre a l'agent : ne pas confondre avec
+// `captures_ea_test.dart` (poste B).
 //
 // Chaque capture passe par la VRAIE route /demo/adulte (`adresseDemoAdulte`)
 // sous un GoRouter, comme `captures_ea2_test.dart` : 390x844, 768x1024 et

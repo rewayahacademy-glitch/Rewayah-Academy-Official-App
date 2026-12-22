@@ -1,8 +1,8 @@
 // « Supprimer ce compte » depuis les pages Eleves et Famille : le MEME geste
 // que l'ancienne page Comptes (`supprimerComptes` : meme confirmation, memes
 // refus, meme double verification `direction_supprimer_comptes`), jamais un
-// second circuit. Depuis G3 bis (29/11/2026), les eleves et les tuteurs n'ont
-// plus de liste dans Comptes : la suppression vit ici.
+// second circuit. Depuis G3 bis, les eleves et les tuteurs n'ont plus de liste
+// dans Comptes : la suppression vit ici.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,7 +1,6 @@
-// L2-07 (reprise) : le matricule visible en demonstration. Chaque
-// demonstration qui affiche une personne rend sa ligne « Matricule RA-AA-NNNN
-// · role », par les surcharges de demonstration (aucun serveur).
-// Source : DECISION-IMMATRICULATION-2026-10-12 section 1.
+// L2-07 (reprise) : le matricule visible en demonstration. Chaque demonstration
+// qui affiche une personne rend sa ligne « Matricule RA-AA-NNNN · role », par
+// les surcharges de demonstration (aucun serveur).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

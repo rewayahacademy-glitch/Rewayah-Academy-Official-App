@@ -1,8 +1,8 @@
-// MA-PROGRESSION-ECRAN (12/11/2026) : ce que la direction regle pour une
-// etape : les heures de revision par semaine et les repetitions estimees.
-// C'est la seule reponse a « combien de temps » qu'aucun calcul ne donne, et
-// c'est ce que la famille lit dans « Ou j'en suis ». Vide par defaut : tant
-// que la direction n'a rien rempli, la famille ne voit aucune ligne.
+// Ce que la direction regle pour une etape : les heures de revision par semaine
+// et les repetitions estimees. C'est la seule reponse a « combien de temps »
+// qu'aucun calcul ne donne, et c'est ce que la famille lit dans « Ou j'en suis
+// ». Vide par defaut : tant que la direction n'a rien rempli, la famille ne
+// voit aucune ligne.
 //
 // Choisi au pas a pas, jamais au clavier (K-57) : la demi-heure et la
 // repetition. « Non regle » (zero) vide la valeur. Hors de la version : le

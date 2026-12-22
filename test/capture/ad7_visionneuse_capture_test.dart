@@ -1,11 +1,9 @@
-// Captures de recette AD-7 (visionneuse de piece), sur la VRAIE coque admin
-// et le vrai routeur, en demonstration (`?demo=admin`). Modele :
-// `ad6_revue_capture_test.dart`. Chaque ouverture tape le vrai bouton
+// Modele : `ad6_revue_capture_test.dart`. Chaque ouverture tape le vrai bouton
 // « Voir la piece » de la revue (K-07).
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Donnees :
-// fixtures synthetiques de la demonstration uniquement (RepereDemonstration
-// visible sur chaque capture, piece « Document fictif »).
+// Saute sans CAPTURE_DIR. Donnees : fixtures synthetiques de la demonstration
+// uniquement (RepereDemonstration visible sur chaque capture, piece « Document
+// fictif »).
 
 import 'dart:async';
 
@@ -40,9 +38,9 @@ Future<void> _stabiliser(WidgetTester tester) async {
 
 late GoRouter _routeur;
 
-/// La demonstration, dont seule la vue de piece (ou le document) est
-/// remplacee pour forcer un etat de la visionneuse (HL-A-3). Aucune donnee
-/// reelle : le dossier reste celui de la demonstration.
+/// La demonstration, dont seule la vue de piece (ou le document) est remplacee
+/// pour forcer un etat de la visionneuse. Aucune donnee reelle : le dossier
+/// reste celui de la demonstration.
 class _PortCapture implements PortRevueDossiers {
   _PortCapture(this._base, {this.vue, this.sansDocument = false});
 
@@ -121,8 +119,8 @@ class _PortCapture implements PortRevueDossiers {
   }) => _base.resultatDecision(dossierId: dossierId, commandeId: commandeId);
 }
 
-/// Les etats de la visionneuse captures a 390 et 1440 (HL-A-3) : nom, port
-/// de capture, surcharges, texte attendu.
+/// Les etats de la visionneuse captures a 390 et 1440 : nom, port de capture,
+/// surcharges, texte attendu.
 List<(String, PortRevueDossiers?, List<Override>, String)> _etats() {
   final RevueDossiersDemo demo = RevueDossiersDemo(EtatRevueDemo.initial());
   Future<VuePiece> erreur(CodeErreurRevue code) =>
@@ -356,8 +354,8 @@ void main() {
         );
       });
 
-      // 5. Etats de la visionneuse (HL-A-3) : chargement, format non pris en
-      //    charge, acces retire, hors ligne, aucune piece ; 390 et 1440.
+      // 5. Etats de la visionneuse : chargement, format non pris en charge,
+      // acces retire, hors ligne, aucune piece ; 390 et 1440.
       for (final (Size taille, String nom) in <(Size, String)>[
         _tailles.first,
         _tailles.last,

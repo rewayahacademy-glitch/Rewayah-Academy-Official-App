@@ -1,8 +1,6 @@
-// H19-G (19/12/2026) : « le retour recule toujours d'un pas, et revient ou
-// l'on etait », sur le VRAI routeur (`support_routeur.dart`), famille, eleve
-// et enseignant. Compte rendu :
-// `docs/current/HARMONISATION-2026-12-17/H19G-RETOUR.md`. La cause commune
-// est prouvee sur un routeur minimal dans
+// « le retour recule toujours d'un pas, et revient ou l'on etait », sur le VRAI
+// routeur (`support_routeur.dart`), famille, eleve et enseignant. La cause
+// commune est prouvee sur un routeur minimal dans
 // `test/core/router/h19g_historique_test.dart` ; ici, chaque point du lot sur
 // les vraies coquilles et les vraies pages.
 

@@ -1,15 +1,14 @@
-// LETTRE-CANDIDATS (directeur, 20/11/2026, 23 h) : les interactions du guide.
+// Les interactions du guide.
 //
-// Sous chaque partie : « J'aime » et « Pas clair », avec les totaux de tous
-// les lecteurs (publics) ; « Commenter cette partie » ouvre le fil du lecteur,
-// que seuls lui, la direction et Praxis lisent. L'avis s'affiche tout de suite
-// et revient en arriere si le serveur refuse (DECISION-FLUIDITE) ; un
-// commentaire attend la confirmation du serveur avant d'entrer dans le fil.
-// H4-BIS (18/12/2026) : apres un « Pas clair », le fil demande en une ligne
-// ce qui n'est pas clair ; c'est facultatif (on ferme la feuille pour passer)
-// et la direction lit cette ligne sous la partie, avec le nom et la date.
-// Tant que le serveur des interactions n'est pas branche, rien ne s'affiche :
-// la lecture du guide n'en depend pas.
+// Sous chaque partie : « J'aime » et « Pas clair », avec les totaux de tous les
+// lecteurs (publics) ; « Commenter cette partie » ouvre le fil du lecteur, que
+// seuls lui, la direction et Praxis lisent. L'avis s'affiche tout de suite et
+// revient en arriere si le serveur refuse ; un commentaire attend la
+// confirmation du serveur avant d'entrer dans le fil. Apres un « Pas clair »,
+// le fil demande en une ligne ce qui n'est pas clair ; c'est facultatif (on
+// ferme la feuille pour passer) et la direction lit cette ligne sous la partie,
+// avec le nom et la date. Tant que le serveur des interactions n'est pas
+// branche, rien ne s'affiche : la lecture du guide n'en depend pas.
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -136,8 +135,8 @@ class InteractionsPartie extends ConsumerStatefulWidget {
 class _EtatInteractions extends ConsumerState<InteractionsPartie> {
   bool _echec = false;
 
-  /// H11-TER : un avis part a la fois ; un double appui ne part pas deux
-  /// fois (le premier est deja affiche, le second le retirerait).
+  /// Un avis part a la fois ; un double appui ne part pas deux fois (le premier
+  /// est deja affiche, le second le retirerait).
   bool _enVol = false;
 
   Future<void> _avis(AvisPartie ligne, AvisGuide choisi) async {
@@ -152,8 +151,8 @@ class _EtatInteractions extends ConsumerState<InteractionsPartie> {
     if (mounted) setState(() => _echec = !ok);
   }
 
-  // Directeur, 21/11/2026 : un « Pas clair » doit servir. Le donner ouvre
-  // aussi le fil de la partie, avec la question ; ecrire reste facultatif.
+  // Le donner ouvre aussi le fil de la partie, avec la question ; ecrire reste
+  // facultatif.
   void _toucherAvis(
     AvisPartie ligne,
     AvisGuide choisi, {
@@ -257,9 +256,8 @@ class _EtatFil extends ConsumerState<FilCommentaires> {
   bool _envoi = false;
   String? _erreur;
 
-  /// Le texte qui part, montre tout de suite dans sa bulle « Envoi en cours »
-  /// (regle 9 du directeur, 18/12/2026 : tout geste courant se voit tout de
-  /// suite) ; nul hors d'un envoi.
+  /// Le texte qui part, montre tout de suite dans sa bulle « Envoi en cours » ;
+  /// nul hors d'un envoi.
   String? _enVol;
 
   // Vrai tant que le champ attend la ligne « ce qui n'est pas clair » ; une

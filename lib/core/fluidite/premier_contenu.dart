@@ -1,15 +1,12 @@
-// H7 (17/12/2026, directeur : « les pages se chargent tres difficilement
-// [...] surtout la page d'accueil ») : le premier contenu d'un ecran passe
-// avant les compteurs de la barre.
+// Le premier contenu d'un ecran passe avant les compteurs de la barre.
 //
 // A l'ouverture du tableau de bord, la coquille et la page lancaient ensemble
-// une trentaine de lectures (releve de production du 17/12 : 39 appels dans la
-// premiere minute) ; les chiffres de la page attendaient derriere les
+// une trentaine de lectures ; les chiffres de la page attendaient derriere les
 // compteurs de la barre, la cloche et les messages. Un ecran qui veut montrer
-// son premier contenu d'abord le demande ([PremierContenu.demander]) pendant
-// sa construction ; les lectures secondaires ([attendrePremierContenu])
-// attendent qu'il le libere, une fois son premier contenu affiche (ou en
-// echec), ou qu'il quitte l'ecran. Personne ne le demande : rien n'attend.
+// son premier contenu d'abord le demande ([PremierContenu.demander]) pendant sa
+// construction ; les lectures secondaires ([attendrePremierContenu]) attendent
+// qu'il le libere, une fois son premier contenu affiche (ou en echec), ou qu'il
+// quitte l'ecran. Personne ne le demande : rien n'attend.
 //
 // Ce n'est pas un etat Riverpod : le demander pendant une construction ne
 // reconstruit rien, et une lecture secondaire le lit sans s'y abonner.

@@ -1,7 +1,6 @@
-// R3 (30/10/2026) : au telephone, rien ne se rafraichissait. Tirer pour
-// rafraichir dans le composant de page commun (`PageShell`), et relire a
-// chaque retour sur un onglet (changement d'onglet de la coquille, retour
-// dans l'application).
+// Au telephone, rien ne se rafraichissait. Tirer pour rafraichir dans le
+// composant de page commun (`PageShell`), et relire a chaque retour sur un
+// onglet (changement d'onglet de la coquille, retour dans l'application).
 //
 // La relecture est celle de la veille de fraicheur (`veille_fraicheur.dart`) :
 // toutes ses familles (classes, seances, notifications), et le geste y ajoute
@@ -127,12 +126,12 @@ class _RelectureGeneraleState extends ConsumerState<RelectureGenerale> {
   @override
   void initState() {
     super.initState();
-    // PERF-C (29/11/2026) : « retour dans l'application » veut dire que
-    // l'application redevient visible (`onShow` : autre onglet, application
-    // en arriere-plan, ecran verrouille). Sur ordinateur, `onResume` partait
-    // aussi a chaque clic revenu d'une autre fenetre, l'application restee
-    // visible a l'ecran : tout etait relu (au plus toutes les 10 s) alors que
-    // la veille temps reel tenait deja l'ecran a jour.
+    // « retour dans l'application » veut dire que l'application redevient
+    // visible (`onShow` : autre onglet, application en arriere-plan, ecran
+    // verrouille). Sur ordinateur, `onResume` partait aussi a chaque clic
+    // revenu d'une autre fenetre, l'application restee visible a l'ecran : tout
+    // etait relu (au plus toutes les 10 s) alors que la veille temps reel
+    // tenait deja l'ecran a jour.
     _cycle = AppLifecycleListener(onShow: _relireAuRetour);
   }
 

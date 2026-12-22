@@ -1,13 +1,11 @@
-// Le dossier en trois etages (BE-DOSSIER, directeur, 16/11/2026 : « la
-// lourdeur, la longueur », « pourquoi ne pas mettre chaque bouton d'action a
-// cote de sa rubrique ? »).
+// Le dossier en trois etages.
 //
 // 1. En haut, fixe : la photo, l'etat, la phrase de situation (qui doit agir,
-//    sur quoi, ce qui bloque). Le nom et la reference sont ceux de la page.
+// sur quoi, ce qui bloque). Le nom et la reference sont ceux de la page.
 // 2. Au milieu : le resume, cinq lignes au plus, tirees des reponses.
 // 3. En dessous : les rubriques, repliees, chacune avec sa pastille et ses
-//    gestes a cote d'elle. S'ouvre d'elle-meme la rubrique qui bloque.
-// Et la barre de decision, fixe en bas : les gestes du serveur, tous visibles.
+// gestes a cote d'elle. S'ouvre d'elle-meme la rubrique qui bloque. Et la barre
+// de decision, fixe en bas : les gestes du serveur, tous visibles.
 //
 // Rien de nouveau cote serveur : tout est lu du dossier et des gestes que
 // `gestes_proposes.dart` ouvre deja. Aucun controle n'est recalcule ici.
@@ -157,8 +155,7 @@ class EtageUnDossier extends ConsumerWidget {
   /// La cle de la ligne de reperes (salle, genre, pays).
   static const Key cleReperes = ValueKey<String>('dossier-reperes');
 
-  /// La salle, le genre (SALLE2-GENRE, directeur, 14/11/2026 : en tete de la
-  /// fiche) et le pays de residence, sur une ligne discrete.
+  /// La salle, le genre et le pays de residence, sur une ligne discrete.
   static String? _reperes(DetailCandidature detail) {
     final LigneCandidature l = detail.ligne;
     final List<String> morceaux = <String>[
@@ -173,7 +170,7 @@ class EtageUnDossier extends ConsumerWidget {
   /// La cle du pays (drapeau et nom).
   static const Key clePays = ValueKey<String>('dossier-pays');
 
-  /// H20 : la cle de la phrase de l'ecart entre la ville et le pays declare.
+  /// La cle de la phrase de l'ecart entre la ville et le pays declare.
   static const Key cleEcartVille = ValueKey<String>('dossier-ecart-ville');
 
   /// La cle de la phrase « qui doit agir ».
@@ -246,17 +243,17 @@ class EtageUnDossier extends ConsumerWidget {
                   textes.bodyMedium ?? const TextStyle(),
                 ),
               ),
-              // H20 (directeur, 18/12/2026) : sous le pays, l'ecart entre la
-              // ville et le pays declare, tant qu'il n'est ni corrige ni
-              // confirme (ou la reponse de la personne, datee). Aucun bouton :
-              // la direction ne corrige pas a la place de la personne.
+              // Sous le pays, l'ecart entre la ville et le pays declare, tant
+              // qu'il n'est ni corrige ni confirme (ou la reponse de la
+              // personne, datee). Aucun bouton : la direction ne corrige pas a
+              // la place de la personne.
               _EcartVilleDossier(candidatureId: detail.ligne.id),
               if (reste != null)
                 TexteSansCoupure(
                   reste,
                   key: cleReste,
                   // Gris fonce, pas rouge : ce n'est pas une erreur, c'est la
-                  // suite (coordinateur, 16/11/2026).
+                  // suite.
                   style: palette.inkStrong.applyTo(
                     textes.bodyMedium ?? const TextStyle(),
                   ),
@@ -320,10 +317,10 @@ class EtageUnDossier extends ConsumerWidget {
 // Etage 2
 // ---------------------------------------------------------------------------
 
-/// La ligne d'age du dossier (MAJEUR-DIRECTION, 17/11/2026) : ce que le
-/// candidat a repondu a la question « 18 ans ou plus ? » (`DetailCandidature
-/// .majorite`, rendu par `lire_candidature`). `null` quand le serveur ne
-/// rend pas la cle : une ligne fausse ne se montre jamais.
+/// La ligne d'age du dossier : ce que le candidat a repondu a la question « 18
+/// ans ou plus ? » (`DetailCandidature .majorite`, rendu par
+/// `lire_candidature`). `null` quand le serveur ne rend pas la cle : une ligne
+/// fausse ne se montre jamais.
 LigneSynthese? ligneAgeDuDossier(MajoriteCandidature majorite) {
   if (!majorite.servie) return null;
   final s = t.recrutement.dossier3.synthese;
@@ -511,8 +508,8 @@ class RubriqueDossier extends StatefulWidget {
   });
 
   /// Vrai : la rubrique est affichee d'emblee, sans repli ni fleche (une ligne
-  /// ou deux et ses gestes). Seules les rubriques de beaucoup d'informations
-  /// se replient (directeur, 16/11/2026, BE-DOSSIER-2).
+  /// ou deux et ses gestes). Seules les rubriques de beaucoup d'informations se
+  /// replient.
   final bool affichee;
 
   /// La rubrique.
@@ -784,7 +781,7 @@ class ContenuPhotoRubrique extends ConsumerWidget {
 }
 
 /// Les rubriques de gestes que cette page ajoute au menu de la barre : le lien
-/// d'inscription d'une ligne de suivi sans adresse (INVITATIONS-PERSONNELLES).
+/// d'inscription d'une ligne de suivi sans adresse.
 List<EntreeAction> actionsSupplementaires(
   BuildContext context,
   WidgetRef ref,
@@ -838,8 +835,8 @@ class CorpsDossier extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// Une proposition de Praxis est validee ou ecartee : le dossier se relit
-  /// (PX-2) ; `null` : la page ne relit rien.
+  /// Une proposition de Praxis est validee ou ecartee : le dossier se relit ;
+  /// `null` : la page ne relit rien.
   final VoidCallback? onPropositionTraitee;
 
   /// « 3 sur 176 » et les fleches (BE-SUIVANT), ou `null`.
@@ -940,7 +937,7 @@ class _EtatCorpsDossier extends ConsumerState<CorpsDossier> {
           };
 
     // Un element se redemande en un geste quand le complement est permis
-    // maintenant et que la salle le propose (COMPLEMENT-ET-FORMATS).
+    // maintenant et que la salle le propose.
     final bool complementPermis = plan.propose(
       GesteCandidature.demanderComplement,
     );
@@ -1016,10 +1013,9 @@ class _EtatCorpsDossier extends ConsumerState<CorpsDossier> {
           in detail.controles ?? <ControleCandidature>[])
         if (c.nom == 'accords_signes' || c.nom == 'cadre_religieux') c,
     ];
-    // PIECE-DANS-DOSSIER (16/11/2026) : la pastille de la piece dit la verite
-    // de la piece lue au serveur (la meme lecture que la ligne dessous), pas un
-    // controle qui confond « deposee, pas encore validee » et « manquante ».
-    // H5-H6 (STU-1) : un collaborateur ne lit pas la piece (decision BE-2a) :
+    // La pastille de la piece dit la verite de la piece lue au serveur (la meme
+    // lecture que la ligne dessous), pas un controle qui confond « deposee, pas
+    // encore validee » et « manquante ». Un collaborateur ne lit pas la piece :
     // la pastille suit alors les controles du dossier.
     final StatutPieceCandidature? statutPiece =
         ref.watch(lecturesDirectionProvider)
@@ -1107,7 +1103,7 @@ class _EtatCorpsDossier extends ConsumerState<CorpsDossier> {
             BlocAutresCompetences(detail: detail, avecTitre: false),
       ),
       // Un entretien que le serveur ne sert pas n'a pas de ligne : jamais un
-      // texte technique a l'ecran (coordinateur, 16/11/2026).
+      // texte technique a l'ecran.
       if (!entretienNonServi)
         rubrique(
           RubriqueDossierCode.entretien,
@@ -1219,8 +1215,8 @@ class _EtatCorpsDossier extends ConsumerState<CorpsDossier> {
         ),
       ),
     );
-    // MAJEUR-DIRECTION (17/11/2026) : l'age attesté par le candidat est la
-    // premiere ligne du resume, visible des l'ouverture du dossier.
+    // L'age attesté par le candidat est la premiere ligne du resume, visible
+    // des l'ouverture du dossier.
     final LigneSynthese? ligneAge = ligneAgeDuDossier(detail.majorite);
     final Widget resume = ResumeDossier(
       lignes: <LigneSynthese>[
@@ -1230,8 +1226,7 @@ class _EtatCorpsDossier extends ConsumerState<CorpsDossier> {
       ],
       importe: detail.dernieresReponses?.importe ?? false,
     );
-    // Rien de fixe (coordinateur, 16/11 : SANS-BARRE-FIXE et DEFILEMENT
-    // l'emportent) : la barre de decision suit le resume, dans la page.
+    // Rien de fixe : la barre de decision suit le resume, dans la page.
     final Widget barre = BarreDecisionDossier(
       plan: plan,
       onGeste: onGeste,
@@ -1274,19 +1269,19 @@ class _EtatCorpsDossier extends ConsumerState<CorpsDossier> {
       children: <Widget>[
         if (widget.passage != null) ...<Widget>[Ecart.vMd, widget.passage!],
         if (widget.reglage != null) ...<Widget>[Ecart.vMd, widget.reglage!],
-        // H5-H6 (STU-1) : le travail de Praxis est celui de la direction ; un
-        // collaborateur ne le demande pas (ni erreur, ni bloc vide).
+        // Le travail de Praxis est celui de la direction ; un collaborateur ne
+        // le demande pas (ni erreur, ni bloc vide).
         if (ref.watch(lecturesDirectionProvider)) ...<Widget>[
-          // PX-2 : ce que Praxis a prepare pour ce dossier (rien s'il n'a rien
+          // Ce que Praxis a prepare pour ce dossier (rien s'il n'a rien
           // prepare). Il n'execute jamais : la direction valide ou ecarte.
           PropositionsPraxisDossier(
             reference: detail.ligne.reference,
             candidatureId: detail.ligne.id,
             onTraitee: widget.onPropositionTraitee,
           ),
-          // PRAXIS-VISIBLE : l'avis de Praxis sur ce dossier et la pile ou il
-          // l'a range, a cote des informations du dossier. Un avis, jamais une
-          // decision : rien ne s'y fait.
+          // L'avis de Praxis sur ce dossier et la pile ou il l'a range, a cote
+          // des informations du dossier. Un avis, jamais une decision : rien ne
+          // s'y fait.
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.lg),
             child: AvisPraxisDossier(reference: detail.ligne.reference),
@@ -1405,8 +1400,8 @@ class _ContenuPiece extends ConsumerWidget {
 
 /// La barre de decision, dans la page, juste sous le resume : les gestes que le
 /// serveur propose, tous visibles. Un geste qui ne peut pas aboutir n'est pas
-/// rendu (K-56) : une phrase courte dit ce qui manque. Rien n'est fixe
-/// (SANS-BARRE-FIXE, DEFILEMENT). Hors ligne, aucun geste : une note le dit.
+/// rendu (K-56) : une phrase courte dit ce qui manque. Rien n'est fixe. Hors
+/// ligne, aucun geste : une note le dit.
 class BarreDecisionDossier extends StatelessWidget {
   /// Cree la barre.
   const BarreDecisionDossier({
@@ -1516,8 +1511,8 @@ class BarreDecisionDossier extends StatelessWidget {
                 ),
             ],
           ),
-        // GESTES-RAISON (directeur, 16/11/2026) : toujours au meme endroit,
-        // une phrase qui dit l'etat et ce qui manque, meme sans aucun geste.
+        // Toujours au meme endroit, une phrase qui dit l'etat et ce qui manque,
+        // meme sans aucun geste.
         if (!vide) Ecart.vSm,
         TexteSansCoupure(plan.phraseGestes(), key: cleRaison, style: muet),
       ],
@@ -1525,9 +1520,9 @@ class BarreDecisionDossier extends StatelessWidget {
   }
 }
 
-/// H20 : la phrase de l'ecart dans la tete du dossier (direction), lue au
-/// serveur (`ecart_ville_pays_direction`, meme portee que le dossier). Rien
-/// quand la ville et le pays declare s'accordent, ou en attendant la lecture.
+/// La phrase de l'ecart dans la tete du dossier (direction), lue au serveur
+/// (`ecart_ville_pays_direction`, meme portee que le dossier). Rien quand la
+/// ville et le pays declare s'accordent, ou en attendant la lecture.
 class _EcartVilleDossier extends ConsumerWidget {
   const _EcartVilleDossier({required this.candidatureId});
 

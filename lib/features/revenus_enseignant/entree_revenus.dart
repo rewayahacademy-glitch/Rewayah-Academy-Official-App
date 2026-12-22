@@ -1,15 +1,13 @@
 import 'dart:async';
 
-// L'entree des revenus estimes sur Aujourd'hui (lot F1, demande du directeur
-// du 17/10/2026 : les gains de l'enseignant visibles depuis son accueil, pas
-// seulement depuis le Profil).
+// L'entree des revenus estimes sur Aujourd'hui.
 //
 // Une LIGNE dans « Ma journee », comme la Communaute enseignants, jamais un
-// cinquieme bloc (K-42, « Quatre blocs, pas un de plus ») ni une destination
-// de la barre (E10). **Aucun chiffre ici** : la ligne ne lit aucun port. La
-// page d'arrivee (`RevenusEnseignantPage`) est la seule lecture des revenus,
-// et dit « pas encore publies » tant que le serveur ne rend rien (FI-BR-11).
-// La ligne reste donc toujours rendue : son arrivee dit l'etat honnete.
+// cinquieme bloc (K-42, « Quatre blocs, pas un de plus ») ni une destination de
+// la barre (E10). **Aucun chiffre ici** : la ligne ne lit aucun port. La page
+// d'arrivee (`RevenusEnseignantPage`) est la seule lecture des revenus, et dit
+// « pas encore publies » tant que le serveur ne rend rien. La ligne reste donc
+// toujours rendue : son arrivee dit l'etat honnete.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,7 +53,7 @@ class EntreeRevenus extends ConsumerWidget {
           libelle: t.enseignant.revenus.titre,
           libelleSemantique: t.enseignant.journee.revenusLecteur,
           icone: AppIcons.finance,
-          // NAV-FAMILLE-ENSEIGNANT : empile ; le retour rend la Journee.
+          // Empile ; le retour rend la Journee.
           onPress: () => unawaited(
             GoRouter.of(context).push<void>(ref.read(destinationRevenusProvider)),
           ),

@@ -1,14 +1,14 @@
-// PRIERE-1 : les ecrans de la priere lue sur le serveur. Donnees fictives.
+// Les ecrans de la priere lue sur le serveur. Donnees fictives.
 //
-// - l'enseignant ouvre « Mes heures de priere » depuis son Compte, sur son
-//   vrai routeur : cinq etats (chargement, contenu, vide, erreur, hors ligne),
-//   et l'ajustement de -30 a +30 minutes ;
+// - l'enseignant ouvre « Mes heures de priere » depuis son Compte, sur son vrai
+// routeur : cinq etats (chargement, contenu, vide, erreur, hors ligne), et
+// l'ajustement de -30 a +30 minutes ;
 // - la direction pose le lieu d'un enseignant (« Lieux de priere ») : cinq
-//   etats, validation, retrait ;
+// etats, validation, retrait ;
 // - le bloc « Prieres et creneau » de la fiche d'une classe, en lecture seule ;
 // - les reglages de la priere dans Configuration > Regles ;
-// - la journee de l'enseignant et l'accueil de l'eleve disent « Pause de
-//   priere » (leurs tests sont dans journee_test.dart et accueil_eleve_test.dart).
+// - la journee de l'enseignant et l'accueil de l'eleve disent « Pause de priere
+// » (leurs tests sont dans journee_test.dart et accueil_eleve_test.dart).
 
 import 'dart:async';
 

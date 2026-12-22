@@ -1,10 +1,8 @@
-// CTRL-MSG-2 (revue C1-CTRL-R) :
-// - M1 : l'ecran « seance inconnue » du compte rendu et de l'observation
-//   n'est plus une impasse : « Ecrire a l'administration » ouvre les
-//   Echanges, « Revenir au controle » ramene au Controle ;
-// - M2 : a 320 px et texte x2 (densite 1), l'echec d'envoi de l'observation
-//   et du complement ne deborde plus et ne coupe plus le bouton, en LTR et en
-//   RTL ;
+// - M1 : l'ecran « seance inconnue » du compte rendu et de l'observation n'est
+// plus une impasse : « Ecrire a l'administration » ouvre les Echanges, «
+// Revenir au controle » ramene au Controle ;
+// - M2 : a 320 px et texte x2 (densite 1), l'echec d'envoi de l'observation et
+// du complement ne deborde plus et ne coupe plus le bouton, en LTR et en RTL ;
 // - m2 : le complement et les Echanges ont leur test « serveur muet ».
 
 import 'dart:async';
@@ -328,8 +326,8 @@ void main() {
         // Avant la correction : « A RenderFlex overflowed by 60 pixels on
         // the bottom », signale par le testeur, et le bouton coupe.
         expect(tester.takeException(), isNull);
-        // Isole dans l'autre sens que l'interface (COUPE-MOTS-3b) : le texte
-        // rendu contient la phrase.
+        // Isole dans l'autre sens que l'interface : le texte rendu contient la
+        // phrase.
         final Finder echec = find.textContaining(
           t.controleur.observation.echecSansTexte,
         );
@@ -383,9 +381,8 @@ void main() {
         final Finder echec = find.text(t.controleur.complement.echec);
         expect(echec, findsOneWidget);
         _debutALEcran(tester, echec);
-        // SANS-BARRE-FIXE : « Reessayer » suit le contenu, dans le fil de la
-        // page (PLAN-TROIS-SALLES §2.2) : atteint en defilant, il tient
-        // alors entier dans la fenetre.
+        // « Reessayer » suit le contenu, dans le fil de la page : atteint en
+        // defilant, il tient alors entier dans la fenetre.
         final Finder reessayer = find.text(t.commun.reessayer).last;
         await tester.ensureVisible(reessayer);
         await tester.pumpAndSettle();

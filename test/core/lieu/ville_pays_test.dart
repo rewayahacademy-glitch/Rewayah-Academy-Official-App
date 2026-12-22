@@ -1,7 +1,6 @@
-// H20 (directeur, 18/12/2026) : la ville choisie et le pays declare disent la
-// meme chose. La lecture de l'ecart rendu par le serveur, l'ordre des villes
-// (le pays declare d'abord), et la table des fuseaux du serveur, identique a
-// celle de l'application.
+// La ville choisie et le pays declare disent la meme chose. La lecture de
+// l'ecart rendu par le serveur, l'ordre des villes (le pays declare d'abord),
+// et la table des fuseaux du serveur, identique a celle de l'application.
 
 import 'dart:io';
 

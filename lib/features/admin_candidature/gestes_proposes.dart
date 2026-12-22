@@ -58,11 +58,10 @@ bool gestePermis(GesteCandidature geste, DetailCandidature detail) =>
 /// (GESTES-RAISON : un bouton qui ne peut pas aboutir n'est pas rendu, K-56),
 /// parce que le serveur ne sert pas encore les controles.
 bool gestePermisPourLigne(GesteCandidature geste, LigneCandidature l) {
-  // COMPLEMENT-SALLE-EXAMEN : le serveur sert le meme nom `demander_complement`
-  // pour demander (en examen, en paiement non disponible, en salle de
-  // verification) et pour MODIFIER une demande en cours (variante 3, seule
-  // permise en `a_completer`). L'ecran les nomme par l'etat que la ligne porte :
-  // une presentation, pas une regle.
+  // Le serveur sert le meme nom `demander_complement` pour demander (en examen,
+  // en paiement non disponible, en salle de verification) et pour MODIFIER une
+  // demande en cours (variante 3, seule permise en `a_completer`). L'ecran les
+  // nomme par l'etat que la ligne porte : une presentation, pas une regle.
   final bool enACompleter =
       l.etape == EtapeCandidature.prequalification &&
       l.etat == EtatCandidature.aCompleter;
@@ -81,10 +80,10 @@ bool gestePermisPourLigne(GesteCandidature geste, LigneCandidature l) {
   return true;
 }
 
-/// La prochaine action selon l'etat (fiche `ADM-21`, « Prochaine action, selon
-/// l'etat »), parmi les gestes que le serveur ouvre : en pause, lever la pause ;
-/// en examen, confirmer le moyen de versement a verifier, puis, le versement
-/// confirme, admettre. Ailleurs, aucune : la raison s'ecrit.
+/// La prochaine action selon l'etat, parmi les gestes que le serveur ouvre : en
+/// pause, lever la pause ; en examen, confirmer le moyen de versement a
+/// verifier, puis, le versement confirme, admettre. Ailleurs, aucune : la
+/// raison s'ecrit.
 GesteCandidature? _prochaine(
   LigneCandidature l,
   bool Function(GesteCandidature) permis,
@@ -108,11 +107,9 @@ GesteCandidature? _prochaine(
   return null;
 }
 
-/// Pourquoi la rangee des gestes montre ce qu'elle montre (GESTES-RAISON,
-/// directeur, 16/11/2026 : « je n'arrive pas a comprendre le pattern de ces
-/// 3 boutons, parfois je les vois parfois non »). **Une seule fonction**,
-/// calculee sur le meme etat que la table des gestes : l'ecran n'a pas sa
-/// propre copie de la regle.
+/// Pourquoi la rangee des gestes montre ce qu'elle montre. **Une seule
+/// fonction**, calculee sur le meme etat que la table des gestes : l'ecran n'a
+/// pas sa propre copie de la regle.
 enum RaisonGestes {
   /// Le compte ne peut pas decider de ce dossier.
   droit,
@@ -224,11 +221,11 @@ GestesProposes gestesProposes(
 ) => gestesProposesPourLigne(detail.ligne, caps);
 
 /// Les gestes proposes pour une **ligne de la file** : la meme table et le meme
-/// ordre que [gestesProposes] (LISTES-1, REPRISE-CAND-4).
+/// ordre que [gestesProposes].
 ///
 /// [sansResponsable] : « Choisir le responsable » n'est pas propose. Le menu
-/// d'une ligne le masque tant que la liste des responsables n'est pas servie
-/// (`CAND-BR-04`) : un geste qui ne peut pas aboutir n'est pas offert.
+/// d'une ligne le masque tant que la liste des responsables n'est pas servie :
+/// un geste qui ne peut pas aboutir n'est pas offert.
 GestesProposes gestesProposesPourLigne(
   LigneCandidature ligne,
   CapacitesCandidatures caps, {

@@ -1,11 +1,8 @@
-// PE-D1 MESSAGERIE-FIABLE (20/11/2026) : captures du lot, a 390 de large, fil
-// plein ecran (la page du telephone), fr et ar, clair et sombre. Donnees
-// fictives seulement. Jamais sans `CAPTURE_DIR`
-// (`CAPTURE_DIR=docs/current/captures/E2E`).
-//   - un long fil (300 messages) qui charge sa page precedente en remontant ;
-//   - la page precedente qui echoue : sa phrase et « Reessayer » ;
-//   - un envoi coupe, en cours de reessai seul (« Envoi en cours ») ;
-//   - un refus du serveur, dit par sa vraie phrase.
+// Donnees fictives seulement. Jamais sans `CAPTURE_DIR`.
+// - un long fil (300 messages) qui charge sa page precedente en remontant ;
+// - la page precedente qui echoue : sa phrase et « Reessayer » ;
+// - un envoi coupe, en cours de reessai seul (« Envoi en cours ») ;
+// - un refus du serveur, dit par sa vraie phrase.
 
 import 'dart:async';
 

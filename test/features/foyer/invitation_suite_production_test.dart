@@ -1,7 +1,6 @@
-// MON-ESPACE-ADULTE-SUPPR (pilote, 11/11/2026) : sur la route de production
-// `/tuteur/foyer/invitation`, le bouton sous l'etat rendu dit ou il mene
-// (« Retour au Foyer ») et y mene (`/tuteur/foyer`). « Mon espace » n'existe
-// plus. Donnees de test seulement ; vrai routeur.
+// Sur la route de production `/tuteur/foyer/invitation`, le bouton sous l'etat
+// rendu dit ou il mene (« Retour au Foyer ») et y mene (`/tuteur/foyer`). « Mon
+// espace » n'existe plus. Donnees de test seulement ; vrai routeur.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

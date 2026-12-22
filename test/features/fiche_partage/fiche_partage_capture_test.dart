@@ -1,8 +1,6 @@
-// LOT 7 : captures des fiches avec les vraies polices (donnees fictives) : la
-// feuille A4 et la story des quatre scenarios, la feuille en arabe et en
-// anglais, et la page a 1440 et 390. Sautees sans CAPTURE_DIR
-// (test/capture/LISEZ-MOI.md) ; sortie versionnee :
-// docs/current/captures/E2E/LOT7-FICHES/.
+// Captures des fiches avec les vraies polices (donnees fictives) : la feuille
+// A4 et la story des quatre scenarios, la feuille en arabe et en anglais, et la
+// page a 1440 et 390.
 
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -130,8 +128,8 @@ void main() {
       });
     }
 
-    // Textes tres longs (directeur, 13/12) : prenom, classe et niveau, dans
-    // les trois langues, sur la feuille et la story.
+    // Textes tres longs : prenom, classe et niveau, dans les trois langues, sur
+    // la feuille et la story.
     for (final AppLocale langue in <AppLocale>[
       AppLocale.fr,
       AppLocale.en,
@@ -330,10 +328,9 @@ void main() {
     }
   });
 
-  // WHATSAPP-FICHE (plan WHATSAPP-LIENS §6.3) : le bouton « Envoyer par
-  // WhatsApp » apres les gestes de la feuille A4, a 1440 (ordinateur) et 390
-  // (telephone : partage de l'image et texte seul), en francais et en arabe.
-  // Sortie versionnee : docs/current/captures/E2E/WHATSAPP-FICHE/.
+  // Le bouton « Envoyer par WhatsApp » apres les gestes de la feuille A4, a
+  // 1440 (ordinateur) et 390 (telephone : partage de l'image et texte seul), en
+  // francais et en arabe.
   group('Captures WHATSAPP-FICHE', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));

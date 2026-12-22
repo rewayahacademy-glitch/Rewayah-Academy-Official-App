@@ -11,16 +11,16 @@ import 'support/hote_classe.dart';
 /// **Le test de non-regression le plus important du lot.**
 ///
 /// « Connaissance pedagogique forte, connaissance privee minimale » (spec
-/// section 10). La protection ne tient pas par une barriere Flutter : elle tient
-/// parce que la vue serveur ne delivre pas ces colonnes -- `teacher_roster_v` a
-/// retire `last_name` en 0005 (ADR-008), et `profiles` n'accorde aucune policy
-/// `select` a l'enseignant.
+/// section 10). La protection ne tient pas par une barriere Flutter : elle
+/// tient parce que la vue serveur ne delivre pas ces colonnes --
+/// `teacher_roster_v` a retire `last_name` en 0005, et `profiles` n'accorde
+/// aucune policy `select` a l'enseignant.
 ///
 /// Ce test verifie les deux moities de cette phrase :
 ///
-/// 1. **si une source livrait quand meme une colonne interdite, la projection ne
-///    la reprendrait pas** -- les mappings lisent des cles nommees, jamais le
-///    json entier ;
+/// 1. **si une source livrait quand meme une colonne interdite, la projection
+/// ne la reprendrait pas** -- les mappings lisent des cles nommees, jamais le
+/// json entier ;
 /// 2. **rien d'interdit n'atteint l'ecran**, ni en texte, ni en libelle parle.
 ///
 /// Il n'est **pas** une autorisation a masquer cote client : si une donnee
@@ -170,7 +170,7 @@ void main() {
       await tester.pump();
 
       // Ce qui DOIT etre la : le prenom et l'identifiant d'academie, qui
-      // remplace le nom de famille dans toute desambiguisation (ADR-008).
+      // remplace le nom de famille dans toute desambiguisation.
       expect(find.text('Amina'), findsOneWidget);
       expect(find.text('RA-AB0012'), findsOneWidget);
       aucunInterdit(motsRendus(tester));

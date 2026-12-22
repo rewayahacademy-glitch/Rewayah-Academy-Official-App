@@ -43,7 +43,6 @@ import '../../support/demo/vitrine_direction_demo.dart';
 import '../../support/garde_interface.dart';
 import '../../support/tarifs_faux.dart';
 
-/// Un port en memoire dont on voit les appels et dont on pilote les pannes.
 class _Faux extends OffresAdminDemo {
   _Faux({this.refus});
 
@@ -377,7 +376,7 @@ void main() {
       await _ouvrirCreation(tester);
       await _toucher(tester, _cle('offre-jour-1'));
       await _toucher(tester, _boutonCreer());
-      // Le nombre et son unite sont insecables (U+00A0, DUREE-INSECABLE-3).
+      // Le nombre et son unite sont insecables.
       expect(find.text('Choisissez exactement 3\u00a0jours'), findsOneWidget);
       expect(port.creations, isEmpty);
     });
@@ -408,9 +407,7 @@ void main() {
       expect(find.text(t.admin.offres.creee), findsOneWidget);
     });
 
-    // HORAIRES-MINUTES (directeur, 01/12/2026 : « Je veux changer un creneau
-    // et choisir 21h 30 mais je ne vois nulle part ou choisir les minutes ») :
-    // un seul champ, on ecrit « 21:30 », la minute part au serveur.
+    // Un seul champ, on ecrit « 21:30 », la minute part au serveur.
     testWidgets('« 21:30 » ecrit dans le champ : heure 21, minute 30', (
       WidgetTester tester,
     ) async {

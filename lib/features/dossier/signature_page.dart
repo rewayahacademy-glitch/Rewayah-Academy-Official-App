@@ -34,8 +34,6 @@ import 'politique_controle.dart';
 /// Un paragraphe d'un texte a signer : son titre en gras, puis son corps.
 typedef ParagrapheTexte = ({String titre, String? corps});
 
-/// Le texte A3 valide le 02/10/2026 (tuteur, eleve adulte), paragraphe par
-/// paragraphe, mot pour mot (`t.contrat.a3`).
 List<ParagrapheTexte> paragraphesA3() => <ParagrapheTexte>[
   (titre: t.contrat.a3.quoiTitre, corps: t.contrat.a3.quoi),
   (titre: t.contrat.a3.pourquoiTitre, corps: t.contrat.a3.pourquoi),
@@ -76,21 +74,19 @@ AppRole _role(WidgetRef ref) =>
 ///
 /// Pour le tuteur, la version signee est celle qui ajoute le paragraphe des
 /// visites d'observation (03 section 1 bis-2 et 3) au texte existant, notice
-/// d'enregistrement comprise (texte A3 valide le 02/10) ; la case d'accord
-/// n'est jamais precochee. `?pour=moi` donne la variante eleve adulte.
+/// d'enregistrement comprise ; la case d'accord n'est jamais precochee.
+/// `?pour=moi` donne la variante eleve adulte.
 ///
 /// Pour l'enseignant : le texte E1, l'occultation des coordonnees, puis la
 /// clause des visites de controle en paragraphe separe au-dessus de la
 /// signature, et la case separee de l'article 9, jamais precochee, sans
-/// laquelle la signature reste fermee (`POLITIQUE_CONTROLE_ENSEIGNANTS.md`,
-/// partie A).
+/// laquelle la signature reste fermee.
 ///
 /// La clause est suivie du lien « Lire la politique de controle » : la piece
 /// qu'elle fait « confirmer avoir recue » s'ouvre en lecture
 /// ([ouvrirPolitiqueControle]), avant la signature.
 ///
-/// **Garde-fou** ([VersionsContrat.politiqueControlePubliee], vrai depuis le
-/// 05/10/2026) : s'il repasse a faux, un vrai enseignant lit et signe la
+/// **Garde-fou** : s'il repasse a faux, un vrai enseignant lit et signe la
 /// version [VersionsContrat.courante], ses textes d'origine gardes tels quels
 /// (`t.contrat.intro`, `pointEnregistrement`, `pointControle`,
 /// `pointCoordonnees`), sans la clause ni la case ; la demonstration seule
@@ -103,9 +99,9 @@ class ContratPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final SorteContrat sorte = SorteContrat.pour(_role(ref));
     final bool enseignant = sorte == SorteContrat.contratEnseignant;
-    // RECRUT-ECRANS : des que le port de signature serveur est branche, le
-    // contrat de l'enseignant (texte, version, empreinte, nom tape) vient du
-    // serveur ; sans port, l'ancien parcours reste en place.
+    // Des que le port de signature serveur est branche, le contrat de
+    // l'enseignant (texte, version, empreinte, nom tape) vient du serveur ;
+    // sans port, l'ancien parcours reste en place.
     if (enseignant && ref.watch(portSignatureContratProvider) != null) {
       return const SignatureContratPage();
     }
@@ -135,8 +131,8 @@ class ContratPage extends ConsumerWidget {
       pour = null;
     }
 
-    // Nouvelle signature (Q-2 = a, 05/10/2026) : politique publiee, contrat
-    // 2026-09 deja signe ; une phrase courte dit pourquoi au-dessus du texte.
+    // Nouvelle signature : politique publiee, contrat 2026-09 deja signe ; une
+    // phrase courte dit pourquoi au-dessus du texte.
     final bool resignature =
         enseignant && ref.watch(resignatureContratEnseignantProvider);
     return _PageASigner(
@@ -230,8 +226,8 @@ class _PageASignerState extends ConsumerState<_PageASigner> {
     super.dispose();
   }
 
-  /// Jamais grise (BOUTONS-GRISES-1) : sans les cases, l'appui dit ce qui
-  /// manque, l'annonce et rend le focus a la premiere case vide.
+  /// Jamais grise : sans les cases, l'appui dit ce qui manque, l'annonce et
+  /// rend le focus a la premiere case vide.
   void _direManque() {
     final String message = t.formulaire.manqueAccord;
     setState(() => _erreur = message);

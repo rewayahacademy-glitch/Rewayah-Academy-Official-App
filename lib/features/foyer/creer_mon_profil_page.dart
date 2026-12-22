@@ -24,24 +24,22 @@ import '../../core/widgets/status_pill.dart' show TonEtat;
 import '../compte/carte_rubriques.dart' show ColonneSousPage;
 import '../compte/donnees_compte.dart' show profilEleveTitulaireExisteProvider;
 
-/// « Creer mon profil eleve » (`/tuteur/foyer/ajouter?pour=moi`, FA5, lot
-/// N2), ouvert depuis le Foyer et depuis le Compte : la meme page, le meme
-/// flux (dossier maitre, une fonction en un seul endroit).
+/// « Creer mon profil eleve », ouvert depuis le Foyer et depuis le Compte : la
+/// meme page, le meme flux (dossier maitre, une fonction en un seul endroit).
 ///
 /// Le serveur sait creer le profil eleve du titulaire
 /// (`creer_profil_eleve_titulaire`, migration 0052, idempotente) et dire s'il
 /// existe (`profil_eleve_titulaire_existe`, 0056), par
-/// `ProfilEleveTitulaireSupabase`, surcharge dans `lib/main.dart`. Avant le
-/// lot N2, la route affichait « indisponible » en dur.
+/// `ProfilEleveTitulaireSupabase`, surcharge dans `lib/main.dart`.
 ///
 /// Ce que la page dit est ce que fait le serveur, rien de plus : un profil
 /// eleve adulte pour le titulaire, son compte de tuteur inchange. Elle ne
 /// promet aucune Classe : l'inscription dans une Classe reste un autre
 /// parcours.
 ///
-/// Etats : chargement (squelette), contenu (explication et action), profil
-/// deja present, erreur de lecture (« Reessayer »), hors ligne sans lecture,
-/// envoi en cours, creation faite, creation non confirmee (K-59, D5).
+/// Etats : chargement (squelette), contenu (explication et action), profil deja
+/// present, erreur de lecture (« Reessayer »), hors ligne sans lecture, envoi
+/// en cours, creation faite, creation non confirmee (K-59, D5).
 class CreerMonProfilPage extends ConsumerStatefulWidget {
   /// Cree la page.
   const CreerMonProfilPage({
@@ -106,7 +104,7 @@ class _CreerMonProfilPageState extends ConsumerState<CreerMonProfilPage> {
     if (propre != null) {
       propre();
     } else {
-      // NAV-FAMILLE-ENSEIGNANT : l'espace porte son origine (le Foyer).
+      // L'espace porte son origine (le Foyer).
       GoRouter.of(context).go(
         Uri(
           path: Routes.eleveAdulte,
@@ -135,9 +133,8 @@ class _CreerMonProfilPageState extends ConsumerState<CreerMonProfilPage> {
       // la capacite « eleve autonome », que le serveur rend desormais.
       ref.invalidate(profilEleveTitulaireExisteProvider);
       ref.read(sessionProvider.notifier).relireCapaciteEleve();
-      // PROFIL-TITULAIRE (07/11/2026) : le profil eleve du titulaire est
-      // desormais dans `profils_du_foyer_v` et dans le parcours ; les listes
-      // du foyer le relisent.
+      // Le profil eleve du titulaire est desormais dans `profils_du_foyer_v` et
+      // dans le parcours ; les listes du foyer le relisent.
       ref
         ..invalidate(elevesDuFoyerProvider)
         ..invalidate(parcoursFoyerProvider);
@@ -145,12 +142,12 @@ class _CreerMonProfilPageState extends ConsumerState<CreerMonProfilPage> {
     }
   }
 
-  /// PROFIL-TITULAIRE (pilote, 07/11/2026) : apres la creation, directement
-  /// au parcours de ce profil (son identifiant est celui du titulaire,
-  /// `creer_profil_eleve_titulaire`, 0052). Aucune question d'age : le
-  /// serveur a pose la tranche `adulte_18_plus`, et le parcours ne demande
-  /// l'age que sans tranche connue. Sans routeur (demonstration) ou sans
-  /// personne connue, l'ecran « profil cree » reste, avec son retour.
+  /// Apres la creation, directement au parcours de ce profil (son identifiant
+  /// est celui du titulaire, `creer_profil_eleve_titulaire`, 0052). Aucune
+  /// question d'age : le serveur a pose la tranche `adulte_18_plus`, et le
+  /// parcours ne demande l'age que sans tranche connue. Sans routeur
+  /// (demonstration) ou sans personne connue, l'ecran « profil cree » reste,
+  /// avec son retour.
   void _versParcours() {
     final String? moi = ref.read(sessionProvider).profileId;
     final GoRouter? routeur = GoRouter.maybeOf(context);
@@ -165,9 +162,9 @@ class _CreerMonProfilPageState extends ConsumerState<CreerMonProfilPage> {
     final AsyncValue<bool> existe = ref.watch(
       profilEleveTitulaireExisteProvider,
     );
-    // PROFIL-DEJA (directeur, 11/11/2026) : la capacite « eleve autonome »
-    // (jamais le role). Tant qu'elle est en lecture, l'ecran attend : jamais
-    // un bouton qui apparait puis disparait sous les doigts.
+    // La capacite « eleve autonome » (jamais le role). Tant qu'elle est en
+    // lecture, l'ecran attend : jamais un bouton qui apparait puis disparait
+    // sous les doigts.
     final bool? donnee = widget.eleveAutonome;
     final _CapaciteEspace capacite = donnee != null
         ? (donnee ? _CapaciteEspace.servie : _CapaciteEspace.nonServie)
@@ -221,14 +218,13 @@ class _CreerMonProfilPageState extends ConsumerState<CreerMonProfilPage> {
 
 enum _CapaciteEspace { enLecture, servie, nonServie }
 
-/// Le profil eleve du titulaire existe deja (PROFIL-DEJA, directeur,
-/// 11/11/2026) : celui qui touche « Creer mon profil eleve » alors qu'il en a
-/// un cherche en realite son espace eleve.
+/// Le profil eleve du titulaire existe deja : celui qui touche « Creer mon
+/// profil eleve » alors qu'il en a un cherche en realite son espace eleve.
 ///
 /// - Capacite servie : « Ouvrir mon espace eleve » est la seule action pleine
-///   (K-56) ; « Retour au foyer » devient un lien discret sous elle.
+/// (K-56) ; « Retour au foyer » devient un lien discret sous elle.
 /// - Capacite non servie (acces pas encore ouvert) : « Retour au foyer » reste
-///   la seule action, et une phrase dit pourquoi l'espace n'est pas ouvert.
+/// la seule action, et une phrase dit pourquoi l'espace n'est pas ouvert.
 /// - Capacite en lecture : le squelette, rien d'autre.
 class _Deja extends StatelessWidget {
   const _Deja({

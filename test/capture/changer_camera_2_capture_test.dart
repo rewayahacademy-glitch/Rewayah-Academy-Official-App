@@ -1,6 +1,5 @@
-// CHANGER-CAMERA-2 : le menu « Plus » de la salle avec « Changer de camera »,
-// en 390 px, clair et sombre, donnees de demonstration. Saute sans
-// CAPTURE_DIR.
+// Le menu « Plus » de la salle avec « Changer de camera », en 390 px, clair et
+// sombre, donnees de demonstration. Saute sans CAPTURE_DIR.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

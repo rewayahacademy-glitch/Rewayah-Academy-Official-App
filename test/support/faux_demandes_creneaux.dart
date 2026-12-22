@@ -18,8 +18,8 @@ import 'gestion_eleves/faux_conseils.dart';
 import 'harnais.dart';
 
 /// Le seuil d'ouverture rendu par le serveur : le reglage
-/// `groupe.minimum_lancement` de production (4, LOT 1-A) ; jamais une autre
-/// valeur dans les donnees de test (pilote, 14/12/2026).
+/// `groupe.minimum_lancement` de production ; jamais une autre valeur dans les
+/// donnees de test.
 const int seuilDeTest = 4;
 
 /// L'instant d'il y a [minutes], au format du serveur : la date de reception
@@ -40,13 +40,12 @@ class FauxDemandesCreneaux implements PortDemandesCreneaux {
   final bool panne;
   final List<String> appels = <String>[];
 
-  /// LOT 4 : l'erreur que leve la prise en charge (un refus, ou une panne
-  /// dont le resultat est inconnu).
+  /// L'erreur que leve la prise en charge (un refus, ou une panne dont le
+  /// resultat est inconnu).
   Exception? erreurPrendre;
 
-  /// LOT 4 (relecture du 14/12/2026) : sans [file] impose, le faux tient la
-  /// file comme le serveur : un geste change l'etat de la ligne, et le filtre
-  /// et les compteurs suivent (CONTRAT-COMPORTEMENT §3).
+  /// Sans [file] impose, le faux tient la file comme le serveur : un geste
+  /// change l'etat de la ligne, et le filtre et les compteurs suivent.
   late final List<Map<String, Object?>> _lignes = <Map<String, Object?>>[
     for (final Object? l in fileDemandesCreneaux()['lignes']! as List<Object?>)
       Map<String, Object?>.of(l! as Map<String, Object?>),

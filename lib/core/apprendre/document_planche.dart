@@ -1,12 +1,10 @@
-/// ESPACE-APPRENDRE (lot 5, 12/11/2026) : le modele d'affichage de la planche
-/// de documents, a part du catalogue.
+/// Le modele d'affichage de la planche de documents, a part du catalogue.
 ///
-/// La planche s'ecrit contre ce petit modele, a part du catalogue
-/// (`LibraryResource`, qui porte depuis le lot 3 les types audio, video et lien
-/// externe, la description et la vignette deposee), que remplit un adaptateur
-/// ([documentsApprendreProvider]). **Un champ absent reste absent** : pas de
-/// description inventee, pas de vignette inventee (la couverture par defaut
-/// vient du type), pas de prix (aucun mot d'argent dans ce modele).
+/// La planche s'ecrit contre ce petit modele, a part du catalogue, que remplit
+/// un adaptateur ([documentsApprendreProvider]). **Un champ absent reste
+/// absent** : pas de description inventee, pas de vignette inventee (la
+/// couverture par defaut vient du type), pas de prix (aucun mot d'argent dans
+/// ce modele).
 library;
 
 import 'package:flutter/widgets.dart';
@@ -112,10 +110,8 @@ class DocumentPlanche {
   /// Ce qui se passe quand on l'ouvre.
   final OuvertureDocument ouverture;
 
-  /// La vignette COMPLETE, posee par l'appelant (la couche des ecrans, qui
-  /// connait `VignetteRessource` et la vignette deposee du lot 3) : couverture
-  /// par defaut et image deposee par-dessus. `null` : la vignette par defaut
-  /// du type.
+  /// La vignette COMPLETE, posee par l'appelant : couverture par defaut et
+  /// image deposee par-dessus. `null` : la vignette par defaut du type.
   final Widget? vignette;
 
   /// Vrai quand la direction a depose une vignette pour ce document (le
@@ -123,8 +119,7 @@ class DocumentPlanche {
   final bool aVignetteDeposee;
 
   /// L'etat hors ligne d'un document que la personne a gardé sur l'appareil
-  /// (telecharge, en cours, en cache), ou `null` : rien a dire. Pose par
-  /// l'appelant, qui lit l'etat du lot 3 (`PortEtatOffline`).
+  /// (telecharge, en cours, en cache), ou `null` : rien a dire.
   final HorsLigneDocument? horsLigne;
 
   /// Ce document avec sa vignette complete et/ou son etat hors ligne.

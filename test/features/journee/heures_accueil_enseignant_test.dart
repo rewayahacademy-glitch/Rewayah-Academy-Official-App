@@ -24,13 +24,10 @@ import 'package:rewayah_academy/features/journee/journee_page.dart';
 import '../../capture/outil_capture.dart';
 import '../../support/harnais.dart';
 
-// HEURES-ACCUEIL-ENSEIGNANT (directeur, 11/11/2026) : sur « Aujourd'hui », la
-// carte « Prochaine seance » et la ligne de « Ma journee » disent LA MEME
-// heure pour la meme Classe, celle du fuseau du profil (une seule source,
-// `heureChezMoi`), et le nom de la Classe n'est jamais precede d'un second
-// « Classe » (« Classe Classe Coran »). Cas du directeur : l'enseignant a
-// Riyad (UTC+3), une eleve a Conakry (UTC+0), un compte sans fuseau ; et un
-// fuseau qui arrive apres le premier rendu de la page.
+// Sur « Aujourd'hui », la carte « Prochaine seance » et la ligne de « Ma
+// journee » disent LA MEME heure pour la meme Classe, celle du fuseau du profil
+// (une seule source, `heureChezMoi`), et le nom de la Classe n'est jamais
+// precede d'un second « Classe » (« Classe Classe Coran »).
 
 final DateTime _maintenant = DateTime.utc(2026, 11, 12, 5);
 
@@ -153,11 +150,8 @@ void main() {
     });
   }
 
-  // Le cas reel du directeur : l'enseignant a Riyad (UTC+3), l'eleve a
-  // Conakry (UTC+0), la meme seance ; l'appareil dans un TROISIEME fuseau
-  // (preuve : `TZ=America/Montreal flutter test <ce fichier>`). Chacun voit
-  // SON heure dans les deux blocs, exactement 3 h d'ecart entre eux, et
-  // jamais l'heure de l'appareil.
+  // Chacun voit SON heure dans les deux blocs, exactement 3 h d'ecart entre
+  // eux, et jamais l'heure de l'appareil.
   testWidgets('Riyad et Conakry, appareil dans un 3e fuseau : chacun son heure '
       'dans les deux blocs, 3 h d ecart', (WidgetTester tester) async {
     final Duration appareil = DateTime.now().timeZoneOffset;
@@ -244,8 +238,8 @@ void main() {
     expect(find.text('Classe Coran'), findsNWidgets(2));
   });
 
-  // R3 : « Aujourd'hui » de l'enseignant, donnees de test seulement (fuseau
-  // de profil Asia/Riyadh, Classe « Classe Coran »). Jamais sans CAPTURE_DIR.
+  // « Aujourd'hui » de l'enseignant, donnees de test seulement (fuseau de
+  // profil Asia/Riyadh, Classe « Classe Coran »). Jamais sans CAPTURE_DIR.
   group('Capture : HEURES-ACCUEIL-ENSEIGNANT', skip: sautSansCapture, () {
     setUp(masquerRubanDebug);
     for (final (

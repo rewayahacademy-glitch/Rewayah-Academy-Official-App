@@ -51,13 +51,11 @@ class PastilleFinanciere extends StatelessWidget {
 
   /// La famille de l'etat.
   ///
-  /// L'essai est **neutre** (revue FI-3-R M3) : le point d'accent
-  /// (`surfacePrimary`, violet) tombe a 6 degres de teinte de l'accent de
-  /// profil lavande, en clair comme en sombre ; le point neutre est
-  /// desature et se distingue de tous les accents de profil
-  /// (`test/core/widgets/composants_argent_test.dart`). Aucune couleur
-  /// nouvelle (K-37). « En confirmation » garde l'accent : sa proximite avec
-  /// lavande reste a trancher par TH-2.
+  /// L'essai est **neutre** : le point d'accent (`surfacePrimary`, violet)
+  /// tombe a 6 degres de teinte de l'accent de profil lavande, en clair comme
+  /// en sombre ; le point neutre est desature et se distingue de tous les
+  /// accents de profil (`test/core/widgets/composants_argent_test.dart`).
+  /// Aucune couleur nouvelle (K-37).
   static TonEtat tonDe(EtatFinancier etat) => switch (etat) {
     EtatFinancier.finance => TonEtat.succes,
     EtatFinancier.essai => TonEtat.neutre,

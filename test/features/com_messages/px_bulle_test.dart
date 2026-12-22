@@ -1,8 +1,8 @@
-// PX-BULLE (directeur, 17/11/2026) : CHAQUE bulle de Praxis porte son avatar et
-// le nom « #Ra_Praxis » (la regle de `nom_officiel.dart`), meme dans une
-// conversation a deux ; le toucher du nom ou de l'avatar ouvre le panneau de
-// contexte (le profil existant) ; aucune bulle humaine ne change. Seul le code
-// serveur `praxis` donne l'avatar : un autre compte officiel n'a pas d'image.
+// PX-BULLE : CHAQUE bulle de Praxis porte son avatar et le nom « #Ra_Praxis »
+// (la regle de `nom_officiel.dart`), meme dans une conversation a deux ; le
+// toucher du nom ou de l'avatar ouvre le panneau de contexte (le profil
+// existant) ; aucune bulle humaine ne change. Seul le code serveur `praxis`
+// donne l'avatar : un autre compte officiel n'a pas d'image.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

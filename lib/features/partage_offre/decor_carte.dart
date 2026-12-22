@@ -1,43 +1,41 @@
-// Le decor de la carte a partager (CAND-06) : le filigrane du symbole contour et
-// la scene du portail. Deux calques peints, sans un mot de texte.
+// Le decor de la carte a partager : le filigrane du symbole contour et la scene
+// du portail. Deux calques peints, sans un mot de texte.
 //
-// **Direction du directeur (22/10/2026)** : un fond violet profond ; le symbole
-// contour officiel tres agrandi, coupe par les bords, en blanc a tres faible
-// opacite ; et, subtilement, le portail, pour dire l'eleve qui entre dans la
-// lumiere du Coran et du savoir (l'un des sens du symbole : l'arche est le livre,
-// la porte ouverte est l'acces au centre coranique, `M-21`). La porte et son
-// cadre en arche sont une **illustration**, dessinee ici ; le symbole, lui, vient
-// du fichier officiel et n'est jamais redessine (`peindreContour`).
+// La porte et son cadre en arche sont une **illustration**, dessinee ici ; le
+// symbole, lui, vient du fichier officiel et n'est jamais redessine
+// (`peindreContour`).
 //
-// **La lumiere et les tenebres (directeur, 23/10/2026)** : « une sorte de degrade
-// qui montre la dissipation de la lumiere de l'immensite des tenebres ». La scene
-// est une porte debout sur une ligne de sol, le seuil. Son ouverture est la source
-// de la scene et sa zone la plus claire : un **blanc pur** au coeur (l'eclat) qui
+// **La lumiere et les tenebres** : « une sorte de degrade qui montre la
+// dissipation de la lumiere de l'immensite des tenebres ». La scene est une
+// porte debout sur une ligne de sol, le seuil. Son ouverture est la source de
+// la scene et sa zone la plus claire : un **blanc pur** au coeur (l'eclat) qui
 // retombe vers la teinte de la variante sur ses bords, avec un **halo** qui
 // deborde sur son cadre et sur le mur, large et doux. Le **faisceau** qu'elle
-// pose au sol part exactement du seuil (sa base est l'ouverture) et ses deux bords
-// sont des droites qui s'ecartent vers le lecteur ; la lumiere y est tres vive au
-// seuil, un peu plus claire au centre qu'aux bords, et s'eteint le long du
-// faisceau jusqu'a disparaitre. Tout le reste est dans les **tenebres** : un
-// violet presque noir, de la teinte de la variante, qui s'epaissit vers les bords
-// et les coins, avec un peu de lumiere ambiante autour de la porte seulement.
+// pose au sol part exactement du seuil (sa base est l'ouverture) et ses deux
+// bords sont des droites qui s'ecartent vers le lecteur ; la lumiere y est tres
+// vive au seuil, un peu plus claire au centre qu'aux bords, et s'eteint le long
+// du faisceau jusqu'a disparaitre. Tout le reste est dans les **tenebres** : un
+// violet presque noir, de la teinte de la variante, qui s'epaissit vers les
+// bords et les coins, avec un peu de lumiere ambiante autour de la porte
+// seulement.
 //
-// **Les deux variantes ont la meme lumiere** : la meme geometrie, la meme densite
-// des tenebres, et la **meme luminance** a chaque endroit de la scene, a quelques
-// pour cent pres ; seule la teinte change (`AppPaletteCarte` : le fond, les
-// tenebres et les deux tons de la lumiere des femmes sont calibres pour cela, et
-// un test mesure l'ecart sur les pixels). Le sol n'a aucun motif : le symbole
-// contour, decor du mur, s'eteint en arrivant au seuil (`FiligraneCarte`).
+// **Les deux variantes ont la meme lumiere** : la meme geometrie, la meme
+// densite des tenebres, et la **meme luminance** a chaque endroit de la scene,
+// a quelques pour cent pres ; seule la teinte change (`AppPaletteCarte` : le
+// fond, les tenebres et les deux tons de la lumiere des femmes sont calibres
+// pour cela, et un test mesure l'ecart sur les pixels). Le sol n'a aucun motif
+// : le symbole contour, decor du mur, s'eteint en arrivant au seuil
+// (`FiligraneCarte`).
 //
-// **Exception datee au « aucun degrade » du cahier des charges visuel** : elle ne
-// vaut que pour la lumiere et l'obscurite de cette scene (les tenebres, la lueur,
-// le halo, le faisceau, et le fondu du symbole dans l'ombre). Le logo, le symbole
-// contour (le filigrane, partout ou il est visible), le cadre en arche de la
-// porte, la branche fleurie, la plaque du QR et le fond de la carte restent des
-// aplats, sans degrade : le cadre est un trait d'une couleur et d'une opacite
-// fixes, sur lequel la lumiere de la porte deborde. Les couleurs restent des
-// jetons (`AppPaletteCarte`) : la lumiere ne fait que les melanger, par
-// transparence.
+// **Exception datee au « aucun degrade » du cahier des charges visuel** : elle
+// ne vaut que pour la lumiere et l'obscurite de cette scene (les tenebres, la
+// lueur, le halo, le faisceau, et le fondu du symbole dans l'ombre). Le logo,
+// le symbole contour (le filigrane, partout ou il est visible), le cadre en
+// arche de la porte, la branche fleurie, la plaque du QR et le fond de la carte
+// restent des aplats, sans degrade : le cadre est un trait d'une couleur et
+// d'une opacite fixes, sur lequel la lumiere de la porte deborde. Les couleurs
+// restent des jetons (`AppPaletteCarte`) : la lumiere ne fait que les melanger,
+// par transparence.
 //
 // **Le symbole et la porte sont sur le meme axe** : l'arche interieure du
 // symbole (sa propre porte) est centree sur la porte de la scene, qui est donc
@@ -48,13 +46,13 @@
 // La variante des femmes y ajoute, tres discrete, une fine branche fleurie dans
 // la penombre, au bord du faisceau, sans jamais le couper
 // (`branche_fleurie.dart`) : des traits et des aplats, **jamais un personnage**
-// ni aucune figure humaine (directeur, 23/10/2026).
+// ni aucune figure humaine.
 //
 // Le filigrane n'est **jamais retourne** : ni miroir ni rotation, en francais,
 // en anglais comme en arabe (`peindreContour`). La scene, elle, se met en
-// miroir en arabe, comme le texte : la porte passe du cote du debut de ligne, la
-// lumiere se repand dans le sens de la lecture. Les textes, eux, ne sont jamais
-// retournes.
+// miroir en arabe, comme le texte : la porte passe du cote du debut de ligne,
+// la lumiere se repand dans le sens de la lecture. Les textes, eux, ne sont
+// jamais retournes.
 library;
 
 import 'dart:math' as math;
@@ -70,9 +68,6 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import 'branche_fleurie.dart';
 
-/// Le filigrane : le symbole contour du directeur, agrandi a 1,85 fois la
-/// largeur de la carte et coupe par ses bords, en blanc a 7 pour cent.
-///
 /// Il suit la porte : son axe est celui de la porte de la scene, du cote ou la
 /// scene la met (a droite en francais, a gauche en arabe). **Il ne fait que se
 /// deplacer** : jamais retourne, ni miroir ni rotation (`peindreContour`).
@@ -83,8 +78,8 @@ class FiligraneCarte extends StatelessWidget {
   /// Les couleurs de la variante.
   final AppPaletteCarte couleurs;
 
-  /// La largeur du symbole, en part de la largeur de la carte : de 1,6 a 2 fois
-  /// (directeur, 22/10/2026).
+  /// La largeur du symbole, en part de la largeur de la carte : de 1,6 a 2
+  /// fois.
   static const double facteurLargeur = 1.85;
 
   /// Le centre du symbole, en part de la hauteur de la carte : assez bas pour
@@ -96,8 +91,7 @@ class FiligraneCarte extends StatelessWidget {
 
   /// La hauteur du fondu du symbole, en points : il est entier jusqu'a cette
   /// hauteur au-dessus du seuil de la porte, puis s'eteint et n'est plus la au
-  /// seuil. Le symbole est un decor du mur ; le sol, lui, n'en a pas (directeur,
-  /// 23/10/2026 : « une lumiere qui chasse l'ombre » sur un sol sans motif).
+  /// seuil. Le symbole est un decor du mur ; le sol, lui, n'en a pas.
   static const double hauteurFondu = 80;
 
   /// Le centre du symbole, en part de la largeur de la carte : l'axe de son
@@ -187,15 +181,15 @@ class _PeintreFiligrane extends CustomPainter {
 /// Les formes de la scene du portail, dans le repere de la carte entiere (360 x
 /// 640 points a l'export ; en arabe la scene est mise en miroir au dessin).
 ///
-/// **La lumiere et les tenebres (directeur, 23/10/2026)** : la porte est debout
-/// sur une ligne de sol, le seuil ; le faisceau qu'elle pose au sol **part
-/// exactement du seuil** (sa base est l'ouverture de la porte) et ses deux bords
-/// sont des **droites** qui s'ecartent vers le lecteur : vers le bas et vers le
-/// cote oppose a la porte. Aucune courbe, aucune bande plate. La lumiere est la
-/// plus vive au seuil et s'eteint le long du faisceau ; tout le reste de la
-/// carte est dans les tenebres, de plus en plus profondes vers les bords et les
-/// coins. Les deux variantes ont **exactement cette geometrie** : seule la
-/// teinte change (`AppPaletteCarte`).
+/// **La lumiere et les tenebres** : la porte est debout sur une ligne de sol,
+/// le seuil ; le faisceau qu'elle pose au sol **part exactement du seuil** (sa
+/// base est l'ouverture de la porte) et ses deux bords sont des **droites** qui
+/// s'ecartent vers le lecteur : vers le bas et vers le cote oppose a la porte.
+/// Aucune courbe, aucune bande plate. La lumiere est la plus vive au seuil et
+/// s'eteint le long du faisceau ; tout le reste de la carte est dans les
+/// tenebres, de plus en plus profondes vers les bords et les coins. Les deux
+/// variantes ont **exactement cette geometrie** : seule la teinte change
+/// (`AppPaletteCarte`).
 ///
 /// Exposee pour que les tests mesurent ce qu'on voit.
 class GeometrieScene {

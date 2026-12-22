@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 import '../theme/app_spacing.dart';
 
 /// Une pile de cartes independantes : l'ecart des jetons entre chacune, jamais
-/// moins que [AppSpacing.lg] (K-55, revue du directeur du 01/10).
+/// moins que [AppSpacing.lg].
 ///
 /// **Cartes jamais collees.** Un contenu independant a sa propre carte,
-/// detachee des autres par `Ecart.vLg` (16), l'ecart des ecrans du tuteur.
-/// Pour des contenus lies, on ne rapproche pas des cartes : on les met dans UNE
+/// detachee des autres par `Ecart.vLg` (16), l'ecart des ecrans du tuteur. Pour
+/// des contenus lies, on ne rapproche pas des cartes : on les met dans UNE
 /// seule carte, `CarteGroupee` (sections a filets) ou `GroupeReglages`
 /// (rubriques a filets).
 ///
-/// Le composant impose l'ecart : un ecran qui empile des cartes ne choisit
-/// pas la distance, il passe ses enfants. `tool/verifier_revue.dart`
+/// Le composant impose l'ecart : un ecran qui empile des cartes ne choisit pas
+/// la distance, il passe ses enfants. `tool/verifier_revue.dart`
 /// (`cartes-collees`) refuse toute liste de cartes sans ecart minimum ; ce
 /// composant est la parade.
 class PileCartes extends StatelessWidget {

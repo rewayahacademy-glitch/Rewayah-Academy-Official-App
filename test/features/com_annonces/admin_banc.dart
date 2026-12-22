@@ -1,8 +1,8 @@
-// Le banc des tests de l'Administration des communications (COM-ANN-2) : la
-// VRAIE coquille Admin (`AdminShell`, domaine Operations) et la VRAIE page,
-// sous un routeur minimal aux adresses reelles des trois onglets, avec des
-// doubles en memoire (aucun port reseau). Le publieur de l'enseignant se
-// monte seul, sur son adresse reelle.
+// Le banc des tests de l'Administration des communications : la VRAIE coquille
+// Admin (`AdminShell`, domaine Operations) et la VRAIE page, sous un routeur
+// minimal aux adresses reelles des trois onglets, avec des doubles en memoire
+// (aucun port reseau). Le publieur de l'enseignant se monte seul, sur son
+// adresse reelle.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -118,8 +118,8 @@ Future<GoRouter> _monter(
         builder: (BuildContext _, GoRouterState _) =>
             coquille(OngletCommunications.moderation),
       ),
-      // COM-FUS : l'onglet Messages est une autre page (COM-MSG-2), montee
-      // dans la meme coquille, comme le fait le routeur.
+      // L'onglet Messages est une autre page, montee dans la meme coquille,
+      // comme le fait le routeur.
       GoRoute(
         path: Routes.adminCommunicationsMessages,
         builder: (BuildContext _, GoRouterState _) => AdminShell(
@@ -272,9 +272,9 @@ Future<GoRouter> monterPublierClasse(
 /// Touche [cible] apres l'avoir rendue visible, et laisse tout se poser.
 Future<void> taper(WidgetTester tester, Finder cible) async {
   await tester.ensureVisible(cible);
-  // FLUIDITE-1 : un squelette en chargement boucle (reflet), pumpAndSettle
-  // n'aboutirait pas. `ensureVisible` saute sans animation : une image
-  // suffit avant l'appui ; apres, on avance jusqu'au repos, borne.
+  // Un squelette en chargement boucle (reflet), pumpAndSettle n'aboutirait pas.
+  // `ensureVisible` saute sans animation : une image suffit avant l'appui ;
+  // apres, on avance jusqu'au repos, borne.
   await tester.pump();
   await tester.tap(cible);
   await stabiliserBorne(tester);

@@ -113,7 +113,7 @@ void main() {
       );
       expect(find.byType(ApresSeanceAccessibilite), findsOneWidget);
       _jamaisPasProgrammee();
-      // SALLE-1E (28) : « pas encore relie » n'est plus dit a l'eleve.
+      // « pas encore relie » n'est plus dit a l'eleve.
       expect(
         find.byKey(ApresSeanceAccessibilite.cleTravailNonRelie),
         findsNothing,

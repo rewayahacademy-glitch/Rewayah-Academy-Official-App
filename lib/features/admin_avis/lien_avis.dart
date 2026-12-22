@@ -1,18 +1,14 @@
-// L'adresse complete d'un lien d'avis, a remettre aux familles
-// (DECISION-AVIS-2026-10-19, choix 3 : `/avis/<jeton>` dans l'application).
+// L'adresse complete d'un lien d'avis, a remettre aux familles.
 //
 // L'application ne porte pas d'adresse publique en configuration : sur le Web,
 // elle prend celle de la page ouverte par la direction ; ailleurs (mobile,
 // bureau, tests), l'adresse de production de l'application. Flutter Web range
-// l'itineraire apres un « # » tant qu'aucune strategie d'adresse n'est
-// choisie : on suit ce que la page ouverte montre (fragment commencant par
-// « / »).
+// l'itineraire apres un « # » tant qu'aucune strategie d'adresse n'est choisie
+// : on suit ce que la page ouverte montre (fragment commencant par « / »).
 
 import '../../core/router/routes.dart';
 
-/// L'adresse publique de l'application quand la page n'en fournit pas
-/// (`docs/current/DECISION-DOMAINE-2026-10-23.md` : l'application sur
-/// app.rewayahacademy.com).
+/// L'adresse publique de l'application quand la page n'en fournit pas.
 const String origineParDefaut = 'https://app.rewayahacademy.com';
 
 /// L'adresse complete du formulaire d'avis pour [jeton], d'apres l'adresse de

@@ -50,8 +50,8 @@ void main() {
       await tester.pump();
 
       expect(find.byType(MesGroupesPage), findsOneWidget);
-      // La liste suit la prochaine seance (Mes classes, 30/10/2026) : la
-      // carte n'est plus forcement la premiere.
+      // La liste suit la prochaine seance : la carte n'est plus forcement la
+      // premiere.
       await tester.ensureVisible(find.text('Classe Al-Fatiha'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Classe Al-Fatiha'));
@@ -97,7 +97,7 @@ void main() {
     RoleEspaceGroupe.eleve,
     RoleEspaceGroupe.enseignant,
   ]) {
-    // Lot salle 3 (pilote, 25/10/2026) : entree directe, sans preparation.
+    // Lot salle 3 : entree directe, sans preparation.
     testWidgets('${role.name} : « Rejoindre » mene a /salle, sans '
         'preparation', (WidgetTester tester) async {
       await avecLargeur(tester, largeurMobile, () async {
@@ -122,10 +122,6 @@ void main() {
         await tester.pump();
 
         // L'eleve lit « Rejoindre » ; l'enseignant lit son libelle de salle.
-        // C1-FENETRE : avant T-5, le bouton dit « Essayer la camera et le
-        // micro » a l'eleve (arbitrage du pilote, 03/12/2026) ;
-        // SALLE-20-ENSEIGNANT (11/12/2026) : la salle de l'enseignant est
-        // deja ouverte, son bouton dit « Rejoindre la salle ».
         final String libelleEntree = role == RoleEspaceGroupe.enseignant
             ? t.enseignant.journee.rejoindreSalle
             : t.avantSalle.essayerBouton;
@@ -143,8 +139,8 @@ void main() {
         expect(billet!.sessionId, 'demo-seance-an-nour');
         expect(billet!.preparation, isFalse);
         expect(billet!.groupeId, GroupesDemonstration.anNour);
-        // H19-F (S1-04) : le billet porte l'adresse d'ou l'on entre ; la
-        // sortie de la salle y ramene (SALF-03).
+        // H19-F (S1-04) : le billet porte l'adresse d'ou l'on entre ; la sortie
+        // de la salle y ramene.
         expect(
           billet!.retour,
           CheminsTcA.espaceGroupe(GroupesDemonstration.anNour),

@@ -17,9 +17,8 @@ import '../../../core/widgets/action_principale.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/champ_etiquete.dart';
 
-/// LOT 5A (14/12/2026) : un geste arrete avant de partir au serveur (une
-/// photo pas encore choisie, une langue pas choisie) : la phrase dit quoi
-/// faire, rien n'a ete envoye.
+/// Un geste arrete avant de partir au serveur (une photo pas encore choisie,
+/// une langue pas choisie) : la phrase dit quoi faire, rien n'a ete envoye.
 class RefusLocal implements Exception {
   /// Cree le refus.
   const RefusLocal(this.phrase);
@@ -123,7 +122,7 @@ class _EtatFeuille extends State<FeuilleConfirmation> {
     text: widget.motifInitial,
   );
 
-  /// Une cle par intention, creee a l'ouverture (CONTRAT-V1 §4.1).
+  /// Une cle par intention, creee a l'ouverture.
   final String _cle = const Uuid().v4();
   bool _envoi = false;
   bool _fait = false;

@@ -1,10 +1,9 @@
-// SALLE-200-1 (constat CTRL-SALLE-1, revue du directeur) : la salle tient a
-// 320 et 390 px avec un texte double, pour CHAQUE role qui y entre
-// (enseignant, eleve, controleur, tuteur observateur).
+// La salle tient a 320 et 390 px avec un texte double, pour CHAQUE role qui y
+// entre (enseignant, eleve, controleur, tuteur observateur).
 //
 // - Aucune exception de mise en page (debordement compris).
-// - Le support (le contenu de `PageImmersive`) garde au moins la moitie de
-//   la hauteur : les commandes et l'en-tete ne le mangent pas.
+// - Le support (le contenu de `PageImmersive`) garde au moins la moitie de la
+// hauteur : les commandes et l'en-tete ne le mangent pas.
 // - Quitter reste atteignable.
 //
 // Captures (390, texte x2, eleve et enseignant) seulement avec CAPTURE_DIR.
@@ -176,8 +175,8 @@ Color _fondSous(WidgetTester tester, Finder cible) {
   Color? trouve;
   tester.element(cible).visitAncestorElements((Element e) {
     final Widget w = e.widget;
-    // S0 : un fond transparent ne compte pas ; la salle de seance pose son
-    // fond par un `Material`.
+    // Un fond transparent ne compte pas ; la salle de seance pose son fond par
+    // un `Material`.
     bool opaque(Color? c) => c != null && c.a > 0;
     if (w is Material && opaque(w.color)) {
       trouve = w.color;
@@ -234,8 +233,8 @@ void main() {
     for (final String role in _roles) {
       for (final double largeur in <double>[320, 390]) {
         for (final double texte in <double>[1, 2]) {
-          // SALLE-CORR-3 : le cas enseignant 320 x1 (sauté jusque-la, la
-          // rangee des commandes debordait de 8 px) est reactive.
+          // Le cas enseignant 320 x1 (sauté jusque-la, la rangee des commandes
+          // debordait de 8 px) est reactive.
           testWidgets('$role, $largeur px, texte x$texte', (
             WidgetTester tester,
           ) async {
@@ -262,9 +261,9 @@ void main() {
                         .first
                   : find.byKey(PageImmersive.contenuKey),
             );
-            // S0 : la salle de seance tient sa propre regle, la page garde
-            // au moins `CompositionSalle.partMinimalePage` (30 %) ; a texte x2
-            // sa tete bornee lui laisse 421 px sur 844 (ecart dit au pilote).
+            // La salle de seance tient sa propre regle, la page garde au moins
+            // `CompositionSalle.partMinimalePage` (30 %) ; a texte x2 sa tete
+            // bornee lui laisse 421 px sur 844.
             expect(
               contenu.height,
               greaterThanOrEqualTo(
@@ -297,8 +296,8 @@ void main() {
   group('VIDEO-TUILE-1 : galerie eleve, rien sous le bandeau', () {
     for (final double largeur in <double>[320, 390]) {
       testWidgets('student, $largeur px', (WidgetTester tester) async {
-        // S0 : rien de presente, la scene video de `/salle` est au premier
-        // plan de la salle de seance ; elle finit au-dessus des commandes.
+        // Rien de presente, la scene video de `/salle` est au premier plan de
+        // la salle de seance ; elle finit au-dessus des commandes.
         await _monter(tester, 'student', largeur, 1, presenter: false);
         expect(tester.takeException(), isNull);
         final double bas = tester
@@ -329,8 +328,8 @@ void main() {
     }
   });
 
-  // SALLE-CORR-3 (releves VERIF-CORR-2) : l'encre des commandes, le titre du
-  // rappel de qui observe a x2, la gouttiere du bandeau permanent.
+  // L'encre des commandes, le titre du rappel de qui observe a x2, la gouttiere
+  // du bandeau permanent.
   group('SALLE-CORR-3 : commandes lisibles sur le fond de la salle', () {
     for (final String role in <String>['teacher', 'student']) {
       for (final ThemeMode mode in <ThemeMode>[
@@ -340,10 +339,10 @@ void main() {
         testWidgets('$role, ${mode.name} : icone lisible sur son disque', (
           WidgetTester tester,
         ) async {
-          // Standard des commandes d'appel (24/10/2026) : la salle suit le
-          // theme de l'application ; aucun mot de commande (le libelle vit
-          // dans l'infobulle), chaque bouton est un disque REMPLI dont
-          // l'icone se lit (3:1, composant), jamais un contour seul.
+          // Standard des commandes d'appel : la salle suit le theme de
+          // l'application ; aucun mot de commande (le libelle vit dans
+          // l'infobulle), chaque bouton est un disque REMPLI dont l'icone se
+          // lit (3:1, composant), jamais un contour seul.
           await _monter(tester, role, 390, 1, themeMode: mode);
           expect(tester.takeException(), isNull);
           expect(
@@ -427,18 +426,15 @@ void main() {
     });
   });
 
-  // SALLE-ENCRE-1 / SALLE-CORR-4 (reserve R1 de C1-SALLE-R, releve de
-  // SALLE-CORR-3) : les textes poses sur le fond de la salle en prennent
-  // l'encre, pour tous les roles et dans les deux themes.
   group('SALLE-ENCRE-1 : textes lisibles sur le fond de la salle', () {
     for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       for (final double largeur in <double>[390, 1440]) {
         testWidgets('teacher, $largeur px, ${mode.name} : etat de la page', (
           WidgetTester tester,
         ) async {
-          // S0 : la page presentee vit dans la carte claire de la surface a
-          // page fixe ; son etat d'erreur (lecture impossible) s'y lit, a
-          // l'encre de la carte.
+          // La page presentee vit dans la carte claire de la surface a page
+          // fixe ; son etat d'erreur (lecture impossible) s'y lit, a l'encre de
+          // la carte.
           await _monter(
             tester,
             'teacher',
@@ -472,19 +468,15 @@ void main() {
               hauteur: largeur > 1000 ? 900 : 844,
             );
             expect(tester.takeException(), isNull);
-            // Standard des commandes d'appel : au telephone, la presence se
-            // lit dans la pilule translucide « ● En ligne · … » (une seule
-            // ligne d'etat) ; ailleurs, dans la pastille de l'en-tete.
-            // Plan de composition du 26/10/2026 : sur ordinateur,
-            // l'enseignant a sa pilule d'etat en haut et ses Eleves dans le
-            // panneau de gauche, deja ouvert.
+            // Standard des commandes d'appel : au telephone, la presence se lit
+            // dans la pilule translucide « ● En ligne · … » (une seule ligne
+            // d'etat) ; ailleurs, dans la pastille de l'en-tete.
             final bool ordinateur = find
                 .byType(SalleOrdinateur)
                 .evaluate()
                 .isNotEmpty;
-            // DYNAMIQUE-CHRONO-1 : le mot d'etat (presence) quitte la barre
-            // du chrono pour la ligne d'etat, jamais repliee, la meme a toutes
-            // les tailles.
+            // Le mot d'etat (presence) quitte la barre du chrono pour la ligne
+            // d'etat, jamais repliee, la meme a toutes les tailles.
             final Finder ligne = find.byKey(LigneEtatSalle.cle);
             expect(ordinateur || ligne.evaluate().isNotEmpty, isTrue);
             if (ligne.evaluate().isNotEmpty) {
@@ -522,9 +514,9 @@ void main() {
     }
   });
 
-  // SALLE-CORR-4 (m10) : le bandeau permanent « Cours enregistre, visite de
-  // controle possible » prend l'encre du registre `salle` (enseignant, eleve) ;
-  // le controleur, qui n'a pas la mention, garde son rappel lisible.
+  // Le bandeau permanent « Cours enregistre, visite de controle possible »
+  // prend l'encre du registre `salle` (enseignant, eleve) ; le controleur, qui
+  // n'a pas la mention, garde son rappel lisible.
   group('SALLE-CORR-4 m10 : bandeau permanent lisible', () {
     for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       for (final double largeur in <double>[320, 390, 1440]) {
@@ -554,8 +546,8 @@ void main() {
               );
               return;
             }
-            // S0 : la mention de la salle de seance, sur le theme de
-            // l'application ; elle se lit, quelle que soit son encre.
+            // La mention de la salle de seance, sur le theme de l'application ;
+            // elle se lit, quelle que soit son encre.
             final Finder bandeau = find.text(t.salle.bandeauPermanent);
             _lisible(tester, bandeau, 'bandeau permanent ($role)');
           });
@@ -564,9 +556,9 @@ void main() {
     }
   });
 
-  // SALLE-ERR-320-1 : dans le panneau de l'enseignant, chaque etat du support
-  // garde son action a l'ecran, sans geste, a 320 px texte x2 comme a 390 et
-  // 1440 ; le texte qui ne tient pas defile dans le panneau, sans debordement.
+  // Dans le panneau de l'enseignant, chaque etat du support garde son action a
+  // l'ecran, sans geste, a 320 px texte x2 comme a 390 et 1440 ; le texte qui
+  // ne tient pas defile dans le panneau, sans debordement.
   group('SALLE-ERR-320-1 : etats du panneau enseignant', () {
     // Les polices reelles : la police de test dessine chaque glyphe en carre
     // plein, plus large et plus haut qu'aucune police livree ; a 320 px x2 elle
@@ -675,7 +667,7 @@ void main() {
           texte,
           hauteur: hauteur,
           enPlus: <Override>[
-            // PAGES-FLUIDES : la salle lit la page dans le cache du rendu
+            // La salle lit la page dans le cache du rendu
             // (`pageCorpusProvider`), plus par `pageCoranProvider`.
             pageCorpusProvider.overrideWith(
               (Ref _, int numero) async =>
@@ -712,9 +704,9 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         if (largeur >= 1200) {
-          // BIBLIOTHEQUE-SALLE : a 1200 et plus la Bibliotheque est deja
-          // ouverte a droite ; le bouton du milieu n'aurait rien a ouvrir,
-          // il n'est pas rendu, et l'etagere elle-meme est a l'ecran.
+          // A 1200 et plus la Bibliotheque est deja ouverte a droite ; le
+          // bouton du milieu n'aurait rien a ouvrir, il n'est pas rendu, et
+          // l'etagere elle-meme est a l'ecran.
           expect(
             find.byKey(const ValueKey<String>('bibliotheque-fermer')),
             findsOneWidget,
@@ -732,9 +724,9 @@ void main() {
           hauteur,
           'Bibliotheque',
         );
-        // S0 : rien de presente, la scene video est au premier plan et
-        // « Bibliotheque » y est le bouton de l'ecran (plus de panneau
-        // vide a lire).
+        // Rien de presente, la scene video est au premier plan et «
+        // Bibliotheque » y est le bouton de l'ecran (plus de panneau vide a
+        // lire).
         touchable(
           tester,
           find.descendant(
@@ -834,7 +826,7 @@ void main() {
   group('SALLE-ERR-320-1 : captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     final List<Override> corpusVide = <Override>[
-      // PAGES-FLUIDES : le cache du rendu (`pageCorpusProvider`).
+      // Le cache du rendu (`pageCorpusProvider`).
       pageCorpusProvider.overrideWith(
         (Ref _, int numero) async =>
             PageCorpus(numero: numero, versets: const <VersetCorpus>[]),
@@ -1030,13 +1022,10 @@ void main() {
     }
   });
 
-  // Standard des commandes d'appel (decision du directeur, 24/10/2026) : il
-  // remplace dans la salle ETATS-MA-1 (mot d'etat et deux rangees de mots a
-  // plus de 130 %) et DOCK-X2-1 (mot entier du dock a x2). La pilule garde ses
-  // boutons ronds a leur taille a toute echelle de texte, SANS aucun mot ; si
-  // elle ne tient plus en largeur, elle passe sur deux rangees. L'etat se lit
-  // par l'icone barree, la couleur, l'infobulle et le libelle de semantique.
-  // Polices du depot chargees ; groupe pose en dernier.
+  // La pilule garde ses boutons ronds a leur taille a toute echelle de texte,
+  // SANS aucun mot ; si elle ne tient plus en largeur, elle passe sur deux
+  // rangees. L'etat se lit par l'icone barree, la couleur, l'infobulle et le
+  // libelle de semantique. Polices du depot chargees ; groupe pose en dernier.
   Future<void> verifierPiluleSansMot(
     WidgetTester tester, {
     required double largeur,
@@ -1091,10 +1080,6 @@ void main() {
     );
   }
 
-  // Plan de composition du 26/10/2026 (Q1, decision du directeur) : sur
-  // ordinateur, l'enseignant a deux groupes de commandes, chaque bouton
-  // nomme dessous ; les boutons gardent leur taille, chaque nom se lit
-  // entier, rien ne sort de l'ecran.
   Future<void> verifierBarreNommee(
     WidgetTester tester, {
     required double largeur,
@@ -1103,9 +1088,8 @@ void main() {
   }) async {
     expect(tester.takeException(), isNull);
     final Finder docks = find.byKey(const ValueKey<String>('dock-seance'));
-    // BARRE-ORDINATEUR (directeur, 11/11/2026) : la barre est faite de
-    // groupes nommes ; les commandes d'appel y sont reparties (voix,
-    // tableau, sortie), chaque groupe garde les memes regles.
+    // La barre est faite de groupes nommes ; les commandes d'appel y sont
+    // reparties (voix, tableau, sortie), chaque groupe garde les memes regles.
     expect(docks, findsAtLeastNWidgets(2));
     for (final Element dock in docks.evaluate()) {
       final Finder ce = find.byWidget(dock.widget);
@@ -1118,9 +1102,8 @@ void main() {
         matching: find.byKey(const ValueKey<String>('nom-commande')),
       );
       expect(disques, findsWidgets);
-      // CORAN-GRAND (11/11/2026) : la barre est une colonne ; quand la
-      // hauteur manque (texte agrandi), tous les noms partent ensemble et
-      // l'infobulle garde chaque nom.
+      // La barre est une colonne ; quand la hauteur manque (texte agrandi),
+      // tous les noms partent ensemble et l'infobulle garde chaque nom.
       expect(noms.evaluate().length, anyOf(0, disques.evaluate().length));
       for (final Element e in disques.evaluate()) {
         final Size taille = tester.getSize(find.byWidget(e.widget));
@@ -1140,9 +1123,9 @@ void main() {
     );
   }
 
-  // Fiche 1 (pilote, 26/10/2026) : l'enseignant au telephone a la pilule
-  // nommee dans tous les modes ; a 320 en texte x2, un nom peut se reduire a
-  // l'icone (ligne 14), jamais a 390.
+  // Fiche 1 : l'enseignant au telephone a la pilule nommee dans tous les modes
+  // ; a 320 en texte x2, un nom peut se reduire a l'icone (ligne 14), jamais a
+  // 390.
   Future<void> verifierPiluleNommee(
     WidgetTester tester, {
     required double largeur,
@@ -1161,9 +1144,8 @@ void main() {
       of: dock,
       matching: find.byKey(const ValueKey<String>('nom-commande')),
     );
-    // GRILLE-COMMANDES (directeur, 11/11/2026) : la barre aux six cases
-    // egales (Micro, Camera, Eleves, Pointeur, Plus, Quitter), plus de
-    // disques ; les noms, tous ou aucun, jamais un nom coupe.
+    // La barre aux six cases egales (Micro, Camera, Eleves, Pointeur, Plus,
+    // Quitter), plus de disques ; les noms, tous ou aucun, jamais un nom coupe.
     expect(tuiles, findsNWidgets(6));
     expect(
       find.descendant(
@@ -1317,10 +1299,9 @@ void main() {
     }
   });
 
-  // S0.2d (directeur, 24/10/2026) : la carte Eleves de l'enseignant prend la
-  // hauteur de son contenu, avec son rembourrage ; aucune ligne coupee ni
-  // collee au bord, a 1366 et 1024, texte 100 % et 130 % (feuille Eleves
-  // depuis K4).
+  // S0.2d : la carte Eleves de l'enseignant prend la hauteur de son contenu,
+  // avec son rembourrage ; aucune ligne coupee ni collee au bord, a 1366 et
+  // 1024, texte 100 % et 130 % (feuille Eleves depuis K4).
   group('S0.2d : la carte Eleves ne coupe rien', () {
     setUpAll(chargerPolicesDuDepot);
     for (final double largeur in <double>[1366, 1024]) {
@@ -1330,17 +1311,14 @@ void main() {
         ) async {
           await _monter(tester, 'teacher', largeur, texte, hauteur: 768);
           expect(tester.takeException(), isNull);
-          // SALLE-1E (4) : sous 1200 points le panneau est par-dessus la page ;
-          // on le demande.
+          // Sous 1200 points le panneau est par-dessus la page ; on le demande.
           if (largeur < 1200) {
             await tester.tap(
               find.byKey(const ValueKey<String>('salle-eleves')),
             );
             await tester.pumpAndSettle();
           }
-          // Plan de composition du 26/10/2026 : sur ordinateur, les Eleves
-          // sont le panneau de gauche, ouvert ; une carte par eleve. La regle
-          // est la meme : rien de coupe ni de colle au bord.
+          // La regle est la meme : rien de coupe ni de colle au bord.
           final Finder panneau = find.byKey(
             const ValueKey<String>('salle-ordinateur-eleves'),
           );

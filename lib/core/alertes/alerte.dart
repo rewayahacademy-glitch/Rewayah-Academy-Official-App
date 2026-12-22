@@ -1,9 +1,4 @@
-// ALERTE-1 : une alerte de la direction et son ordre de lecture.
-//
-// Decision du 05/10/2026, deleguee par le directeur (« c'est a toi de choisir
-// le meilleur choix... respecter a la lettre toutes les specs ») : trois
-// niveaux de gravite, et un seul ordre, la gravite puis la date
-// (`docs/current/DASH_STRATEGIE.md`, section 3.9).
+// Une alerte de la direction et son ordre de lecture.
 
 import 'package:flutter/foundation.dart';
 
@@ -12,8 +7,8 @@ import 'traitement_signalement.dart';
 
 /// La gravite d'une alerte, de la plus grave a la moins grave.
 ///
-/// L'ordre de declaration EST l'ordre de lecture : [trierAlertes] s'appuie
-/// sur `index`. Le directeur peut corriger la liste a tout moment.
+/// L'ordre de declaration EST l'ordre de lecture : [trierAlertes] s'appuie sur
+/// `index`.
 enum GraviteAlerte {
   /// Exige une action humaine immediate pour une seance en cours ou
   /// imminente, ou touche la securite d'un eleve (classe sans enseignant,
@@ -52,7 +47,7 @@ class Alerte {
   final String titre;
 
   /// L'horodatage SERVEUR de sa creation : il ordonne les alertes d'une meme
-  /// gravite et servira a mesurer le delai jusqu'a l'affichage (DASH-BR-06).
+  /// gravite et servira a mesurer le delai jusqu'a l'affichage.
   final DateTime creeeLe;
 
   /// La page ou elle se traite, ou `null`.
@@ -66,12 +61,12 @@ class Alerte {
   bool get urgente => gravite == GraviteAlerte.urgent;
 }
 
-/// Les alertes dans l'ordre de lecture : la gravite d'abord (urgent,
-/// important, info), puis la plus recente d'abord ; a egalite, l'identifiant,
-/// pour qu'un meme jeu rende toujours le meme ordre.
+/// Les alertes dans l'ordre de lecture : la gravite d'abord (urgent, important,
+/// info), puis la plus recente d'abord ; a egalite, l'identifiant, pour qu'un
+/// meme jeu rende toujours le meme ordre.
 ///
-/// Le serveur trie deja (DASH-BR-03) ; l'ecran retrie quand meme, car une
-/// alerte arrivee en temps reel s'ajoute en queue du flux.
+/// Le serveur trie deja ; l'ecran retrie quand meme, car une alerte arrivee en
+/// temps reel s'ajoute en queue du flux.
 List<Alerte> trierAlertes(Iterable<Alerte> alertes) =>
     alertes.toList()..sort((Alerte a, Alerte b) {
       final int gravite = a.gravite.index.compareTo(b.gravite.index);

@@ -1,8 +1,7 @@
-// FERMETURE-SALLE (directeur, 11/11/2026, seconde moitie de SEC-1, journal
-// D-018) : apres le depart de l'enseignant et un delai de grace, le serveur
-// ferme le micro des eleves ; a la fin de la seance, il ferme la salle.
-// L'application ne decide rien : elle demande au serveur de relire la regle
-// aux deux moments utiles, et lit ce que LiveKit lui dit ensuite.
+// Apres le depart de l'enseignant et un delai de grace, le serveur ferme le
+// micro des eleves ; a la fin de la seance, il ferme la salle. L'application ne
+// decide rien : elle demande au serveur de relire la regle aux deux moments
+// utiles, et lit ce que LiveKit lui dit ensuite.
 
 // fake_async est la dependance de flutter_test qui porte son horloge simulee
 // (version fixee par le SDK) ; pubspec.yaml n'est pas modifie par ce lot.
@@ -434,8 +433,8 @@ void main() {
           'acces_perdu',
           'titulaire_entre',
           'remplacant_entre',
-          // H28 (19/12/2026) : la seance confiee a un autre enseignant ne
-          // revient pas au remplacant parti.
+          // La seance confiee a un autre enseignant ne revient pas au
+          // remplacant parti.
           'confiee_autre',
         ]),
       );
@@ -515,7 +514,6 @@ void main() {
         temps.elapse(const Duration(minutes: 1) + VeilleFermeture.margeFin);
         expect(demandes, 1);
         expect(fins, 1);
-        // Trois heures et demie, comme la seance 05deefe6 du 03/12.
         temps.elapse(const Duration(hours: 3, minutes: 30));
         expect(demandes, 1, reason: 'zero nouvelle demande');
         // Meme une sortie puis une nouvelle entree dans la meme seance ne
@@ -618,8 +616,6 @@ void main() {
             instants[i] - instants[i - 1],
         ];
         expect(instants, hasLength(VeilleFermeture.demandesSansReponseMax));
-        // Revue adverse du 04/12 (C) : 8 echecs, puis 100 evenements de
-        // participants (chacun repasse par observer) : 0 nouvelle demande.
         for (int i = 0; i < 100; i++) {
           veille.observer(
             acces: _acces('teacher'),

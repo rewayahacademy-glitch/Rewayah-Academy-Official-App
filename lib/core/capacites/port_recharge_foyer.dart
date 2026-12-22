@@ -37,9 +37,9 @@ class OffreRecharge {
   final String? detail;
 }
 
-/// Ou en est un profil avant de payer (PAIEMENT-FAMILLE-PRIX, 23/11/2026) :
-/// dans une classe avec enseignant, creneau choisi sans classe (un mois
-/// seulement), ou ni classe ni creneau (aucune offre).
+/// Ou en est un profil avant de payer : dans une classe avec enseignant,
+/// creneau choisi sans classe (un mois seulement), ou ni classe ni creneau
+/// (aucune offre).
 enum EtatRecharge {
   /// Inscrit dans une classe : la dette, puis un a douze mois d'avance.
   enClasse,
@@ -303,21 +303,20 @@ class BeneficiaireRecharge {
   /// Son solde, deja redige, affiche tel quel (E2), ou `null`.
   final String? soldeRendu;
 
-  /// Son solde en unites mineures + ISO (FI-7), ou `null` : il prime sur
-  /// [soldeRendu] quand la source le rend.
+  /// Son solde en unites mineures + ISO, ou `null` : il prime sur [soldeRendu]
+  /// quand la source le rend.
   final Montant? solde;
 
-  /// Les offres qui le concernent, dans l'ordre rendu (EA-10, F11).
+  /// Les offres qui le concernent, dans l'ordre rendu.
   final List<OffreRecharge> offres;
 
-  /// Les montants qu'il peut recevoir, croissants, tels que la source les
-  /// rend (FI-7, guide V4 §5.3) : l'ecran passe de l'un a l'autre, il n'en
-  /// calcule aucun (FI6). Choisi plutot que saisi (K-57).
+  /// Les montants qu'il peut recevoir, croissants, tels que la source les rend
+  /// : l'ecran passe de l'un a l'autre, il n'en calcule aucun (FI6). Choisi
+  /// plutot que saisi (K-57).
   final List<Montant> montantsProposes;
 
   /// Le montant suggere (par exemple le manque du mois), l'un de
-  /// [montantsProposes], ou `null` : rien n'est choisi d'avance (guide V4
-  /// §5.3, « minimum requis peut etre suggere »).
+  /// [montantsProposes], ou `null` : rien n'est choisi d'avance.
   final Montant? montantSuggere;
 
   /// Le libelle que la source redige pour un montant propose, affiche tel
@@ -326,8 +325,8 @@ class BeneficiaireRecharge {
   /// absent se formate (`formaterMontant`).
   final Map<Montant, String> montantsRediges;
 
-  /// Ou en est le profil (PAIEMENT-FAMILLE-PRIX), ou `null` d'une source qui
-  /// ne l'explique pas (demonstration d'avant).
+  /// Ou en est le profil, ou `null` d'une source qui ne l'explique pas
+  /// (demonstration d'avant).
   final EtatRecharge? etat;
 
   /// Les offres du serveur, de la moins chere a la plus chere, chacune avec
@@ -344,8 +343,8 @@ class BeneficiaireRecharge {
   final int? rang;
 
   /// Pourquoi les mois d'avance s'arretent ou n'existent pas (bourse qui se
-  /// termine, acces offert), tel que le serveur le rend (PAIEMENT-CORRECTIF,
-  /// 28/11/2026), ou `null` : rien a dire.
+  /// termine, acces offert), tel que le serveur le rend, ou `null` : rien a
+  /// dire.
   final LimiteRecharge? limite;
 
   /// L'offre qui porte [montant], ou `null`.
@@ -401,9 +400,8 @@ class ChoixRecharge {
   final String offreId;
 }
 
-/// Le montant choisi par le titulaire pour un beneficiaire (FI-1c, guide
-/// Finance V4 §5.3, revue FI-1a E-1) : il remplace l'offre unique de F11.
-/// Le serveur arrete ensuite le total (FI8).
+/// Le montant choisi par le titulaire pour un beneficiaire : il remplace
+/// l'offre unique de F11. Le serveur arrete ensuite le total (FI8).
 @immutable
 class MontantRecharge {
   /// Cree le montant choisi.
@@ -414,9 +412,9 @@ class MontantRecharge {
     this.detteFamille = false,
   });
 
-  /// Vrai pour le choix « Regler les frais dus » (PAIEMENT-SUITE) : la dette
-  /// de la famille seule, sans mois d'avance ; [beneficiaireId] est alors
-  /// vide et [montant] celui que la famille lit.
+  /// Vrai pour le choix « Regler les frais dus » : la dette de la famille
+  /// seule, sans mois d'avance ; [beneficiaireId] est alors vide et [montant]
+  /// celui que la famille lit.
   final bool detteFamille;
 
   /// Le beneficiaire.
@@ -491,9 +489,9 @@ class RecapitulatifRecharge {
     this.detteFamille,
   });
 
-  /// La dette de la famille payee dans ce recapitulatif (PAIEMENT-CORRECTIF,
-  /// 28/11/2026), deja redigee, ou `null` : rien n'est ajoute. Comprise dans
-  /// [total], jamais additionnee dans Flutter.
+  /// La dette de la famille payee dans ce recapitulatif, deja redigee, ou
+  /// `null` : rien n'est ajoute. Comprise dans [total], jamais additionnee dans
+  /// Flutter.
   final String? detteFamille;
 
   /// L'identifiant du recapitulatif, que le paiement reprend.
@@ -508,12 +506,10 @@ class RecapitulatifRecharge {
 
 /// La recharge du foyer, pour le titulaire seulement.
 abstract interface class PortRechargeFoyer {
-  /// Les beneficiaires autorises et leurs offres (FI-BR-06).
+  /// Les beneficiaires autorises et leurs offres.
   Future<List<BeneficiaireRecharge>> beneficiaires();
 
-  /// Le recapitulatif de ces choix, arrete par le serveur (FI-BR-06). Depuis
-  /// FI-7, l'ecran verifie par montants ([verifierMontants]) : ce contrat par
-  /// offres reste celui des sources EA, il n'a plus d'appelant a l'ecran.
+  /// Le recapitulatif de ces choix, arrete par le serveur.
   Future<RecapitulatifRecharge> verifier(List<ChoixRecharge> choix);
 
   /// Paie le recapitulatif [recapitulatifId], idempotent par [cle] : une
@@ -523,18 +519,16 @@ abstract interface class PortRechargeFoyer {
   /// [suivre] : l'ecran n'en deduit jamais une reussite (F13, FI9).
   Future<String> payer({required String recapitulatifId, required String cle});
 
-  /// Le recapitulatif d'une recharge par montants choisis (FI-1c, FI-BR-06) :
-  /// un montant par profil, le total et la taxe arretes par le serveur avant
-  /// le paiement.
+  /// Le recapitulatif d'une recharge par montants choisis : un montant par
+  /// profil, le total et la taxe arretes par le serveur avant le paiement.
   Future<RecapitulatifRecharge> verifierMontants(List<MontantRecharge> choix);
 
-  /// L'etat de la commande [commandeId], tel que la source le rend (FI-1c,
-  /// FI-BR-06) : l'un des huit etats, jamais deduit par l'ecran (FI9).
+  /// L'etat de la commande [commandeId], tel que la source le rend : l'un des
+  /// huit etats, jamais deduit par l'ecran (FI9).
   Future<SuiviPaiement> suivre(String commandeId);
 }
 
-/// **Aucune source serveur a ce jour** (FI-BR-06, qui remplace EA-BR-24 et
-/// EA-BR-25).
+/// **Aucune source serveur a ce jour**.
 class RechargeFoyerIndisponible implements PortRechargeFoyer {
   /// Cree l'implementation.
   const RechargeFoyerIndisponible();

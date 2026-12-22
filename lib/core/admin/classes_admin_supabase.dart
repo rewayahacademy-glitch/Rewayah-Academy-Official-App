@@ -49,7 +49,6 @@ Map<String, dynamic> parametresClassesAdmin(
     if (filtre.type != null) 'p_type': filtre.type!.valeurSql,
     if (filtre.etat != null)
       'p_etat': _etatSql(filtre.etat!)
-    // L1 (01/11/2026) : migration 20261103800000.
     else if (filtre.ouvertes)
       'p_etat': 'ouvertes',
     if (filtre.jour != null) 'p_jour': filtre.jour,
@@ -134,7 +133,7 @@ ClasseListee classeListeeJson(Map<String, dynamic> l) {
       creneau: Creneau(
         jour: _entier(l['weekday']),
         heure: _entier(l['hour_local']),
-        // HORAIRES-MINUTES : rendue depuis 20261210216000, 0 avant.
+        // Rendue depuis 20261210216000, 0 avant.
         minute: _entier(l['minute_local']),
         fuseau: l['timezone_iana'] as String? ?? 'Europe/Paris',
       ),

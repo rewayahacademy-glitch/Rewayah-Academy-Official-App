@@ -2,14 +2,14 @@ import 'package:flutter/widgets.dart';
 
 /// Echelle d'espacement fixe : 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
 ///
-/// Aucune valeur ponctuelle en dehors de cette echelle
-/// (`docs/archive/2026-09-pre-remise-a-plat/produit/design-tokens.md` section 7). `tool/verifier_jetons.dart`
-/// echoue sur toute valeur d'espacement litterale hors echelle dans `lib/`.
+/// Aucune valeur ponctuelle en dehors de cette echelle.
+/// `tool/verifier_jetons.dart` echoue sur toute valeur d'espacement litterale
+/// hors echelle dans `lib/`.
 ///
 /// La refonte l'a etendue vers le haut : les paliers courts servaient
 /// l'interieur des composants, ceux du rythme de page manquaient. Les trois
-/// nouveaux portent un nom d'usage plutot qu'un rang, parce qu'ils n'ont
-/// chacun qu'un emploi et qu'un `xxxxxl` ne se lit pas.
+/// nouveaux portent un nom d'usage plutot qu'un rang, parce qu'ils n'ont chacun
+/// qu'un emploi et qu'un `xxxxxl` ne se lit pas.
 abstract final class AppSpacing {
   /// 4 points.
   static const double xs = 4;
@@ -57,9 +57,6 @@ abstract final class AppSpacing {
 }
 
 /// Le rythme de la page : gouttieres, largeur de contenu, largeur de lecture.
-///
-/// Source : `docs/archive/2026-09-pre-remise-a-plat/produit/design-tokens.md` section 7 et
-/// `docs/archive/2026-09-pre-remise-a-plat/design/01-systeme-visuel.md` section 6.
 abstract final class AppPage {
   /// Gouttiere laterale sur mobile.
   static const double gouttiereMobile = AppSpacing.lg;
@@ -79,8 +76,8 @@ abstract final class AppPage {
   static const double largeurEtatVide = 400;
 
   /// Largeur d'un volet de cote sur ordinateur (Material 3, « side sheet » :
-  /// 256 a 400) : la conversation ouverte dans le dossier d'un candidat, a
-  /// cote du dossier qui reste lisible (directeur, 14/11/2026).
+  /// 256 a 400) : la conversation ouverte dans le dossier d'un candidat, a cote
+  /// du dossier qui reste lisible.
   static const double largeurVolet = 400;
 
   /// Largeur maximale d'une surface modale hors telephone : feuille bornee sur
@@ -102,8 +99,7 @@ abstract final class AppPage {
 
 /// Cibles tactiles minimales.
 ///
-/// 72pt en mode enfant, 48pt en mode standard
-/// (`docs/archive/2026-09-pre-remise-a-plat/architecture/etape-2-core-flutter.md` section 2, ligne `BentoTile`).
+/// 72pt en mode enfant, 48pt en mode standard.
 abstract final class AppTouchTarget {
   /// Cible minimale en mode enfant.
   static const double enfant = 72;

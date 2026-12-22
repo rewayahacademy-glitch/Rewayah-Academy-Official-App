@@ -1,6 +1,3 @@
-// LETTRE-CANDIDATS, lot 2 (directeur, 20/11/2026, 23 h) : le contrat des
-// interactions du guide de l'enseignant, a part du contrat de lecture
-// (`port_lettre.dart`) a la demande du pilote : la lecture se livre d'abord.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/capacites/capacite_indisponible.dart';
@@ -79,7 +76,7 @@ class AvisPartie {
   final AvisGuide? monAvis;
 
   /// La ligne apres que le lecteur a choisi [avis] (nul : retire son avis),
-  /// calculee ici pour l'afficher tout de suite (DECISION-FLUIDITE).
+  /// calculee ici pour l'afficher tout de suite.
   AvisPartie avec(AvisGuide? avis) {
     int j = jaime, p = pasClair;
     if (monAvis == AvisGuide.jaime) j--;
@@ -179,9 +176,9 @@ class InteractionsGuide {
   /// Les fils du lecteur, dans l'ordre de creation.
   final List<CommentaireGuide> commentaires;
 
-  /// Faux tant que la direction n'a aucun ecran pour lire les commentaires et
-  /// y repondre (21/11/2026) : le serveur le dit, l'ecran ne propose alors ni
-  /// « Commenter » ni le fil, jamais une promesse de reponse qu'on ne tient pas.
+  /// Faux tant que la direction n'a aucun ecran pour lire les commentaires et y
+  /// repondre : le serveur le dit, l'ecran ne propose alors ni « Commenter » ni
+  /// le fil, jamais une promesse de reponse qu'on ne tient pas.
   final bool commentairesOuverts;
 }
 

@@ -1,9 +1,8 @@
-// NON-BRANCHE-LIVRAISON 7 (08/11/2026) : « Signaler un besoin » depuis la
-// salle. La tuile du panneau Eleves etait masquee dans la vraie salle (aucun
-// `onSignaler`) ; elle suit desormais la capacite de la feuille
-// (`signalementDisponible`), la meme que sur la fiche de l'eleve. La feuille
-// ouverte depuis la salle porte la Classe et la seance, donc elle envoie
-// vraiment ; sans reseau, rien ne part et la feuille le dit.
+// « Signaler un besoin » depuis la salle. La tuile du panneau Eleves etait
+// masquee dans la vraie salle (aucun `onSignaler`) ; elle suit desormais la
+// capacite de la feuille (`signalementDisponible`), la meme que sur la fiche de
+// l'eleve. La feuille ouverte depuis la salle porte la Classe et la seance,
+// donc elle envoie vraiment ; sans reseau, rien ne part et la feuille le dit.
 // Chaque test ci-dessous est ROUGE sans ce lot.
 
 import 'dart:io';

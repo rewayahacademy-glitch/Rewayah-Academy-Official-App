@@ -1,8 +1,7 @@
-// AUDIT-FAMILLE (22/11/2026) : la page d'attente d'une famille (refusee avec sa
-// raison et la voie « ecrire a la direction » ; a completer) et la connexion
-// avec la ligne d'aide, 390 et 1440, francais et arabe, clair et sombre.
-// Donnees de test seulement. Jamais sans `CAPTURE_DIR` (voir
-// test/capture/LISEZ-MOI.md).
+// La page d'attente d'une famille (refusee avec sa raison et la voie « ecrire a
+// la direction » ; a completer) et la connexion avec la ligne d'aide, 390 et
+// 1440, francais et arabe, clair et sombre. Donnees de test seulement. Jamais
+// sans `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

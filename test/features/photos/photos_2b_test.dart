@@ -33,7 +33,7 @@ class _FauxPort implements PortPhotos {
 
   final Map<String, SourcePhoto> connues;
 
-  /// La capacite « poser sa photo » rendue (PHOTO-CAPACITE) ; `null` : non.
+  /// La capacite « poser sa photo » rendue ; `null` : non.
   final Future<bool> Function()? capacite;
 
   @override
@@ -60,10 +60,6 @@ class _FauxPort implements PortPhotos {
 
   @override
   Future<SourcePhoto?> poserMaPhoto(String? cle) async => null;
-
-  @override
-  Future<SourcePhoto?> poserPhotoEleve(String eleveId, String? cle) async =>
-      null;
 
   @override
   Future<SourcePhoto?> poserPhotoCandidat(String? cle) async => null;
@@ -125,8 +121,8 @@ void main() {
       expect(_urlAffichee(tester), _urlProf);
     });
 
-    // PHOTOS-A (04/11/2026) : « Photo a fournir » se decide sur la source
-    // unique, jamais sur la cle lue au chargement.
+    // « Photo a fournir » se decide sur la source unique, jamais sur la cle lue
+    // au chargement.
     testWidgets('source sans photo, hors repli : l etat explicite (D-01)', (
       WidgetTester tester,
     ) async {
@@ -279,8 +275,8 @@ void main() {
       expect(entete.onChangerPhoto, isNotNull);
     });
 
-    // PHOTO-CAPACITE : le lien se lit sur la capacite servie, jamais sur un
-    // role ni sur l'Interface guidee ; il n'est propose que sur un oui lu.
+    // Le lien se lit sur la capacite servie, jamais sur un role ni sur
+    // l'Interface guidee ; il n'est propose que sur un oui lu.
     for (final (
           String cas,
           InterfaceMode mode,

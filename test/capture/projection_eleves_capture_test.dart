@@ -1,10 +1,8 @@
-// Captures de PROJECTION-ELEVES (08/11/2026) : la page de reprise et le
-// travail en cours de chaque eleve, lus au serveur pour son enseignant
-// (`groupe_roster_enseignant`). Trois etats : la liste des eleves, la fiche
-// d'un eleve, la fiche quand la lecture est en panne (« Non disponible »).
-// 390x844 et 1440x900, francais et arabe. Donnees fictives.
+// Trois etats : la liste des eleves, la fiche d'un eleve, la fiche quand la
+// lecture est en panne (« Non disponible »). 390x844 et 1440x900, francais et
+// arabe. Donnees fictives.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -3,9 +3,9 @@ import '../tc_groupe/libelles_tc_groupe.dart';
 import '../tc_horloge/mon_horloge.dart';
 import 'port_journal_sorties.dart';
 
-/// HORS-SALLE-2 : les mises en mots du journal des sorties, pour le rapport
-/// du parent et la ligne de l'enseignant. Heures dans le fuseau de la
-/// personne ([heureChezMoi]), durees insecables (DUREE-INSECABLE-1).
+/// Les mises en mots du journal des sorties, pour le rapport du parent et la
+/// ligne de l'enseignant. Heures dans le fuseau de la personne
+/// ([heureChezMoi]), durees insecables.
 abstract final class LibellesSorties {
   /// « 45 s », « 4 min », « 1 min 30 s » : exact a la seconde, pour qu'une
   /// duree ne contredise jamais les heures « De 18:20 a 18:21 ».

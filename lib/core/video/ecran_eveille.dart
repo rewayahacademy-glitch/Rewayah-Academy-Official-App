@@ -35,20 +35,18 @@ abstract interface class VerrouEcranNavigateur {
   Future<void> relacher(Object verrou);
 }
 
-/// L'ecran reste allume pendant toute la seance (ECRAN-EVEILLE, directeur,
-/// 11/11/2026 : « quand l'ecran s'eteint, la plupart du temps, la connexion
-/// se coupe »).
+/// L'ecran reste allume pendant toute la seance.
 ///
 /// [tenir] a l'entree dans l'appel, [rendre] a la sortie. **Le navigateur
-/// relache le verrou tout seul des que l'onglet est cache** (specification
-/// W3C Screen Wake Lock) : il est donc redemande a chaque retour au premier
-/// plan, tant que l'appel est tenu. Aucune erreur visible si le navigateur ne
-/// connait pas l'API ou refuse : on journalise et la seance continue.
+/// relache le verrou tout seul des que l'onglet est cache** (specification W3C
+/// Screen Wake Lock) : il est donc redemande a chaque retour au premier plan,
+/// tant que l'appel est tenu. Aucune erreur visible si le navigateur ne connait
+/// pas l'API ou refuse : on journalise et la seance continue.
 ///
 /// Hors navigateur (application installee Android ou iOS), [_navigateur] est
-/// nul et tout est sans effet : aucune dependance n'est ajoutee
-/// (`pubspec.yaml` est hors de portee de ce lot) ; l'application web est la
-/// seule servie en production.
+/// nul et tout est sans effet : aucune dependance n'est ajoutee (`pubspec.yaml`
+/// est hors de portee de ce lot) ; l'application web est la seule servie en
+/// production.
 class EcranEveille {
   /// Cree le gardien sur [navigateur] (nul hors navigateur).
   EcranEveille(this._navigateur);

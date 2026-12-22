@@ -1,12 +1,11 @@
-// H1-SUITE R2 (harmonisation du 17/12/2026) : la phrase du remboursement sous
-// la ligne de son paiement, dans les mouvements d'un profil du foyer, sur le
-// VRAI routeur (`/tuteur/foyer/:eleveId/mouvements`). Les trois marches :
-// demande par la direction, envoye a la banque (avec le delai de la banque),
-// parti en echec. 390, 1280 et 1440 de large, francais et arabe, vraies
-// polices. Donnees fictives seulement (aucun nom reel).
+// H1-SUITE R2 : la phrase du remboursement sous la ligne de son paiement, dans
+// les mouvements d'un profil du foyer, sur le VRAI routeur
+// (`/tuteur/foyer/:eleveId/mouvements`). Les trois marches : demande par la
+// direction, envoye a la banque (avec le delai de la banque), parti en echec.
+// 390, 1280 et 1440 de large, francais et arabe, vraies polices. Donnees
+// fictives seulement (aucun nom reel).
 //
-// Saute sans CAPTURE_DIR. Usage : CAPTURE_DIR=docs/current/captures/E2E/h1-suite \
-//   flutter test --no-pub test/features/foyer/h1_suite_remboursement_capture_test.dart
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

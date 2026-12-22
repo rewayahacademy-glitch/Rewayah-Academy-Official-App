@@ -1,11 +1,13 @@
-// HORLOGE-ET-LIEU (revue du 13/11/2026, bloquant) : le candidat enseignant
-// enregistre sa ville AVEC l'adaptateur reel (`LieuSupabase`) contre un serveur
-// HTTP local : aucun faux port ne masque un refus du serveur.
+// Le candidat enseignant enregistre sa ville AVEC l'adaptateur reel
+// (`LieuSupabase`) contre un serveur HTTP local : aucun faux port ne masque un
+// refus du serveur.
 //
 // - le serveur accepte (le candidat en pending_kyc, apres la migration
-//   20261123943200) : la ville part (`p_ville_id`), son fuseau repond a la question ;
+// 20261123943200) : la ville part (`p_ville_id`), son fuseau repond a la
+// question ;
 // - le serveur refuse (42501 « ville non autorisee », l'etat d'avant la
-//   migration) : le candidat voit la phrase d'echec, rien ne repond a la question.
+// migration) : le candidat voit la phrase d'echec, rien ne repond a la
+// question.
 
 import 'dart:convert';
 import 'dart:io' show HttpStatus;

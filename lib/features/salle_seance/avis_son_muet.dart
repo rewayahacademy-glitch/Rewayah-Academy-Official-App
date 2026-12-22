@@ -1,4 +1,4 @@
-// SALLE-1B (T01) : l'avis du son, petit et hors du texte.
+// L'avis du son, petit et hors du texte.
 //
 // Il ne se montre que si le son recu est REELLEMENT muet apres un toucher
 // (`SonRecuBloque`, mesure sur les elements audio du navigateur). Une pastille
@@ -25,9 +25,8 @@ class AvisSonMuet extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final Color encre = palette.surfaceWarning.onBackground;
-    // SALLE-1E (20) : un haut-parleur barre, pas un triangle sans mot ; la
-    // phrase se lit a l'infobulle et au lecteur d'ecran, et le toucher
-    // relance le son.
+    // Un haut-parleur barre, pas un triangle sans mot ; la phrase se lit a
+    // l'infobulle et au lecteur d'ecran, et le toucher relance le son.
     return DecoratedBox(
       decoration: palette.surfaceWarning.decoration(
         borderRadius: BorderRadius.circular(AppSpacing.xxl),

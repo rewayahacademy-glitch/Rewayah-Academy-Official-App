@@ -1,10 +1,9 @@
-// C6-CHARGEMENT (directeur, 03/12/2026 : « on dirait quelque chose qui se
-// detache d'un mur ») : l'ouverture HTML (`web/index.html`) place Praxis et
-// le ciel aux memes endroits que la premiere image de Flutter (la scene
-// pleine, `scene_pleine.dart`). Le calcul de la page est recopie ici ligne a
-// ligne ; le test verifie que la page porte bien ces lignes, puis que leur
-// resultat egale celui de la scene Flutter, du petit telephone au grand
-// ecran. Si `Geo` change, ce test casse : la page change avec lui.
+// L'ouverture HTML (`web/index.html`) place Praxis et le ciel aux memes
+// endroits que la premiere image de Flutter (la scene pleine,
+// `scene_pleine.dart`). Le calcul de la page est recopie ici ligne a ligne ; le
+// test verifie que la page porte bien ces lignes, puis que leur resultat egale
+// celui de la scene Flutter, du petit telephone au grand ecran. Si `Geo`
+// change, ce test casse : la page change avec lui.
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -121,10 +120,9 @@ void main() {
     expect(page, isNot(contains('solCentre')));
   });
 
-  // ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « j'ai bien dit RIEN SUR
-  // LE LOGO ») : le logo seul en haut du bloc, Praxis et sa lumiere
-  // entierement dessous, 64 points au moins, la barre 24 points sous Praxis ;
-  // la page et Flutter au meme endroit ; le logo garde sa taille.
+  // Le logo seul en haut du bloc, Praxis et sa lumiere entierement dessous, 64
+  // points au moins, la barre 24 points sous Praxis ; la page et Flutter au
+  // meme endroit ; le logo garde sa taille.
   for (final (Size taille, double reserve) cas in const <(Size, double)>[
     (Size(320, 568), 64),
     (Size(360, 640), 64),
@@ -239,8 +237,6 @@ void main() {
     expect(f.largeur, closeTo(math.min(360 * 0.50, 640 * 0.235), 0.01));
   });
 
-  // Reprise du pilote (04/12/2026) : le pied a max(24, zone sure + 8) du
-  // bord, des deux cotes ; la page mesure la zone et la donne a Flutter.
   test(
     'bord du pied : 24 quand la zone sure vaut 0, 42 quand elle vaut 34',
     () {
@@ -270,10 +266,7 @@ void main() {
     expect(web, contains("@JS('window.rewayahZoneSureBas')"));
   });
 
-  // Revue finale du 04/12/2026 : la reserve de la page part de la hauteur
-  // reelle du pied (barre 4, ecart 12, phrase en rem a interligne 1,5) ; la
-  // scene Flutter garde la meme hauteur (PiedScenePraxis.placeBarre). Le
-  // test qui compare la reserve REELLE du widget a celle-ci est dans
+  // Le test qui compare la reserve REELLE du widget a celle-ci est dans
   // test/widgets/logo_coquilles_test.dart.
   test('le pied de la page : barre 4, ecart 12, phrase en rem', () {
     final String page = File('web/index.html').readAsStringSync();
@@ -327,9 +320,6 @@ void main() {
     expect(page, isNot(contains('vérifiez votre connexion.')));
   });
 
-  // Revue finale du 04/12/2026, point 6 : la marque « mise a jour demandee »,
-  // posee par Flutter avant le rechargement, lue par la page des sa premiere
-  // ligne, effacee a la premiere image.
   test('mise a jour demandee : la meme cle des deux cotes, lue tot, effacee '
       'a la premiere image', () {
     final String page = File('web/index.html').readAsStringSync();

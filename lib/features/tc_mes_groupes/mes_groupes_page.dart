@@ -98,11 +98,10 @@ class _Corps extends ConsumerWidget {
     // Le hors ligne se lit d'une seule source, `horsLigneProvider` : ouvrir un
     // second abonnement `Connectivity` ferait diverger le bandeau de la page.
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    // L'acces de l'eleve connecte (FI-9a), la meme regle que son accueil :
-    // seances fermees, Rejoindre est retire et la copie neutre le dit, sans
-    // cause ni montant (guide §1.7, lecon 15) ; tant que l'acces se lit, le
-    // bouton reste present, jamais grise : l'appui dit d'attendre
-    // (BOUTONS-GRISES-1). Une lecture absente ou en echec (port neutre en
+    // L'acces de l'eleve connecte, la meme regle que son accueil : seances
+    // fermees, Rejoindre est retire et la copie neutre le dit, sans cause ni
+    // montant ; tant que l'acces se lit, le bouton reste present, jamais grise
+    // : l'appui dit d'attendre. Une lecture absente ou en echec (port neutre en
     // production) ne change rien, et jamais selon un solde.
     final AsyncValue<AccesBeneficiaire?> acces = ref.watch(
       accesAppelantProvider,
@@ -154,17 +153,17 @@ class _Grille extends ConsumerWidget {
   /// « Rejoindre », qui n'entre pas encore (jamais grise).
   final String? attente;
 
-  /// Seances fermees (FI-9a) : Rejoindre est retire de chaque carte.
+  /// Seances fermees : Rejoindre est retire de chaque carte.
   final bool accesFerme;
   final void Function(GroupSummaryVM groupe)? onRejoindre;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool deuxColonnes = AppGabarit.de(context).estLarge;
-    // Mes classes (30/10/2026) : chaque carte porte l'horloge vivante de sa
-    // Classe (lue a l'affichage, a chaque bascule, sur la veille temps reel) ;
-    // la liste suit la prochaine seance et la plus proche, en cours ou a
-    // venir, passe en tete, seule mise en avant.
+    // Mes classes : chaque carte porte l'horloge vivante de sa Classe (lue a
+    // l'affichage, a chaque bascule, sur la veille temps reel) ; la liste suit
+    // la prochaine seance et la plus proche, en cours ou a venir, passe en
+    // tete, seule mise en avant.
     final List<GroupSummaryVM> horodates = classesParProchaineSeance(
       <GroupSummaryVM>[
         for (final GroupSummaryVM groupe in groupes)

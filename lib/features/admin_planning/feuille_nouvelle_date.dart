@@ -111,11 +111,11 @@ class FeuilleNouvelleDate extends ConsumerStatefulWidget {
   /// La seance reportee.
   final SeanceReportee seance;
 
-  /// H18 : vrai quand l'enseignant de la classe choisit lui-meme.
+  /// Vrai quand l'enseignant de la classe choisit lui-meme.
   final bool enseignant;
 
-  /// H18 : appele une fois la date fixee par le serveur (la journee de
-  /// l'enseignant relit ses seances) ; nul pour la direction.
+  /// Appele une fois la date fixee par le serveur (la journee de l'enseignant
+  /// relit ses seances) ; nul pour la direction.
   final VoidCallback? apresFixee;
 
   @override
@@ -217,7 +217,7 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
       );
     }
     ref.watch(monHorlogeProvider);
-    // Le jour d'aujourd'hui au fuseau du profil (HEURES-PROFIL H3).
+    // Le jour d'aujourd'hui au fuseau du profil.
     final DateTime aujourdhui = chezMoi(
       ref.watch(horlogeFormulairesProvider)(),
     );
@@ -247,8 +247,8 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
                 ),
           style: textes.bodyMedium,
         ),
-        // H18 : l'enseignant lit le preavis avant de choisir (K-58 : la
-        // limite se dit avant le choix, pas apres un refus).
+        // L'enseignant lit le preavis avant de choisir (K-58 : la limite se dit
+        // avant le choix, pas apres un refus).
         if (widget.enseignant && s.preavisHeures != null) ...<Widget>[
           Ecart.vXs,
           TexteSansCoupure(
@@ -288,8 +288,6 @@ class _FeuilleNouvelleDateEtat extends ConsumerState<FeuilleNouvelleDate> {
             }),
           ),
         ),
-        // HEURES-PROFIL H3 : plus de « A l'heure de cet appareil » ; le choix
-        // se fait a l'heure du profil, et l'instant en est construit.
         if (_message case final String message) ...<Widget>[
           Ecart.vMd,
           MessageAlerte(

@@ -1,5 +1,5 @@
-// ENTETE-COMMUNICATIONS : captures R3 (sautees sans CAPTURE_DIR).
-// Telephone 390 x 844, Annonces et Messages, fr et ar ; ordinateur 1440.
+// Captures R3 (sautees sans CAPTURE_DIR). Telephone 390 x 844, Annonces et
+// Messages, fr et ar ; ordinateur 1440.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,13 +1,13 @@
-// CONVERSATIONS-PARTOUT (directeur, 16/11/2026) : la conversation ouverte
-// depuis le dossier d'un candidat a la mise en page de la messagerie refaite,
-// ouverte dans un volet (ordinateur) ou une page plein ecran (telephone) :
+// La conversation ouverte depuis le dossier d'un candidat a la mise en page de
+// la messagerie refaite, ouverte dans un volet (ordinateur) ou une page plein
+// ecran (telephone) :
 // - une seule barre compacte d'une rangee (avatar a cote du nom), jamais un
-//   gros titre « Conversation avec ... », un lien d'en-tete ou un second bloc
-//   d'identite empiles au-dessus du fil ;
+// gros titre « Conversation avec ... », un lien d'en-tete ou un second bloc
+// d'identite empiles au-dessus du fil ;
 // - aucune phrase d'aide sous le champ ;
 // - une marge entre la bulle et le bord du cadre ;
 // - aucune exception, a toutes les tailles, en francais et en arabe, a texte
-//   agrandi, clavier ouvert.
+// agrandi, clavier ouvert.
 
 import 'package:flutter/material.dart' show Brightness, ThemeMode;
 import 'package:flutter/services.dart';
@@ -357,8 +357,8 @@ void main() {
     }
   }
 
-  // MESSAGERIE-COULEURS (pilote, 16/11/2026) : a l'ouverture, au bout du fil,
-  // le dernier message et son heure restent entierement au-dessus du champ.
+  // A l'ouverture, au bout du fil, le dernier message et son heure restent
+  // entierement au-dessus du champ.
   for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
     testWidgets('volet, ${langue.languageCode} : le dernier message et son '
         'heure ne passent pas sous le champ', (WidgetTester tester) async {
@@ -391,9 +391,8 @@ void main() {
     });
   }
 
-  // MESSAGERIE-COULEURS : captures R3 du volet de conversation sur ordinateur
-  // (1440 x 900), fil remonte vers les anciens messages, croix visible.
-  // Sautees sans CAPTURE_DIR.
+  // Captures R3 du volet de conversation sur ordinateur (1440 x 900), fil
+  // remonte vers les anciens messages, croix visible. Sautees sans CAPTURE_DIR.
   group('captures volet', () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

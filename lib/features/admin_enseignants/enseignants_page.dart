@@ -1,12 +1,11 @@
-/// LP-2 (SPEC-LISTE-PERSONNES §2 et §3) : la liste des enseignants de la
-/// direction, sous Personnes.
+/// La liste des enseignants de la direction, sous Personnes.
 ///
 /// Une personne n'y apparait qu'une fois, pour toute sa vie : la ligne est son
 /// dossier de candidature, et montre sa **phase** (candidat, accueil,
 /// disponible, en poste, absent, en pause, suspendu, parti) et ce qui compte
 /// dans cette phase. La phase, ce qui manque, qui attend quoi, les gestes
-/// permis par ligne et par selection sont **decides par le serveur**
-/// (`lister_enseignants`, LP-1) : l'ecran n'en deduit rien.
+/// permis par ligne et par selection sont **decides par le serveur** : l'ecran
+/// n'en deduit rien.
 ///
 /// Meme grammaire que la liste des candidatures : le titre est le selecteur de
 /// section, une loupe ouvre la recherche, un menu « Phase » remplace « File »,
@@ -628,9 +627,9 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
           icone: AppIcons.dossiers,
           onChoix: () => ouvrir(l.dossier),
         ),
-      // EQUIPE-INVITER (29/11/2026) : une enseignante deja en poste peut etre
-      // ajoutee a l'equipe de la direction ; la feuille de la page Equipe
-      // s'ouvre avec son nom deja cherche (aucune page de plus).
+      // Une enseignante deja en poste peut etre ajoutee a l'equipe de la
+      // direction ; la feuille de la page Equipe s'ouvre avec son nom deja
+      // cherche (aucune page de plus).
       if (!horsLigne && peutInviterALEquipe && _estDuPersonnel(l.phase))
         EntreeAction(
           libelle: t.ge.equipe.invitation.ajouterALEquipe,
@@ -643,10 +642,10 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
             ),
           ),
         ),
-      // Hors ligne : seul le dossier s'ouvre, aucun geste n'est propose.
-      // WHATSAPP-LISTES : « Ecrire sur WhatsApp » apres les gestes
-      // ordinaires, avant les destructifs ; numero lu au toucher
-      // (`lire_contact_candidature`), seulement avec `peutVoirContact`.
+      // Hors ligne : seul le dossier s'ouvre, aucun geste n'est propose. «
+      // Ecrire sur WhatsApp » apres les gestes ordinaires, avant les
+      // destructifs ; numero lu au toucher (`lire_contact_candidature`),
+      // seulement avec `peutVoirContact`.
       if (!horsLigne) ...<EntreeAction>[
         for (final GesteCandidature g in gestesDuMenuEnseignant(l))
           if (!g.destructif) _entreeGeste(l, g, caps),

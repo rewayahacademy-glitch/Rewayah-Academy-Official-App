@@ -1,18 +1,14 @@
-// H4-BIS « Candidats : la vérité, courte » (18/12/2026) : captures R3.
+// H4-BIS « Candidats : la vérité, courte » : captures R3.
 //
 // - Dossier du candidat accepté sans moment d'entretien ouvert : « Votre
-//   dossier est accepté », le résumé, puis la suite dépliée par « Lire la
-//   suite » ; la page « Faisons connaissance » sans moment (la même carte) ;
+// dossier est accepté », le résumé, puis la suite dépliée par « Lire la suite »
+// ; la page « Faisons connaissance » sans moment (la même carte) ;
 // - refus et pause : la phrase du modèle choisi par la direction ;
 // - le guide : la notice de la partie 7, puis « Pas clair » et sa ligne
-//   facultative ;
+// facultative ;
 // - la direction : la rubrique « Pas clair » (qui, depuis quand, sa phrase).
 //
 // 390 et 1280, français et arabe, polices du dépôt. Données fictives.
-//
-// CAPTURE_DIR=docs/current/captures/E2E/h4bis-verite-courte flutter test
-//   --no-pub test/capture/h4bis_verite_capture_test.dart
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

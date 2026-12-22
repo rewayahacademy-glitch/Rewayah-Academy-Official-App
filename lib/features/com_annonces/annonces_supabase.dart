@@ -1,16 +1,16 @@
-// L'adaptateur Supabase des annonces de Classe (COM-BACK-1 ; COM-BR-10), sur
-// les RPC `com_annonce*` de la migration 20261016090100.
+// L'adaptateur Supabase des annonces de Classe, sur les RPC `com_annonce*` de
+// la migration 20261016090100.
 //
 // « Publiee » et « Planifiee » ne viennent que de l'accuse du serveur. Une
-// lecture refusee (Classe qui n'est pas la sienne, compte desactive) ou une
-// RPC pas encore deployee se lit comme une capacite indisponible.
+// lecture refusee (Classe qui n'est pas la sienne, compte desactive) ou une RPC
+// pas encore deployee se lit comme une capacite indisponible.
 //
 // Non branche par defaut : `portAnnoncesProvider` reste neutre tant que les
-// migrations ne sont pas appliquees et que les libelles des publics ne sont
-// pas valides (voir le rapport COM-BACK-1).
+// migrations ne sont pas appliquees et que les libelles des publics ne sont pas
+// valides.
 //
-// RACCORDEMENT-1016 (E) : les annonces « toute l'academie » et « public »
-// destinees a la personne (`com_annonces_academie`, migration
+// Les annonces « toute l'academie » et « public » destinees a la personne
+// (`com_annonces_academie`, migration
 // 20261016102300) rejoignent la liste de chaque Classe qu'elle lit, rendues
 // dans le contexte de cette Classe. Tant que la RPC n'est pas deployee, la
 // liste garde les seules annonces de la Classe.
@@ -159,8 +159,8 @@ class AnnoncesSupabase implements PortAnnonces {
 
   @override
   Future<AnnoncesAdministration> annoncesAdministration() async {
-    // ANNONCES-SIMPLES (migration 20261126900000) : la liste avec sa mesure
-    // (destinataires, vues). Avant la migration, la lecture d'origine.
+    // La liste avec sa mesure (destinataires, vues). Avant la migration, la
+    // lecture d'origine.
     Map<String, dynamic> v;
     try {
       v = objetJson(

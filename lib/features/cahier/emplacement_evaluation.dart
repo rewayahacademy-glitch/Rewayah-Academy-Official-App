@@ -4,11 +4,10 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/choice_card_group.dart';
 
 /// Un emplacement d'evaluation par eleve (K-45, point 3) : la performance,
-/// choix unique, ou les faiblesses, choix multiple (N1, directeur 27/09).
+/// choix unique, ou les faiblesses, choix multiple.
 ///
-/// Un titre, puis le choix par cartes partage (`ChoiceCardGroup`, ADR-013) :
-/// aucun widget recopie (K-10). Sans [echelle], l'emplacement ne rend rien,
-/// jamais un titre seul.
+/// Un titre, puis le choix par cartes partage : aucun widget recopie (K-10).
+/// Sans [echelle], l'emplacement ne rend rien, jamais un titre seul.
 class EmplacementEvaluation extends StatelessWidget {
   /// Cree un emplacement.
   const EmplacementEvaluation({
@@ -34,9 +33,6 @@ class EmplacementEvaluation extends StatelessWidget {
 
   /// Appele avec les valeurs retenues, vide si rien ne l'est.
   final ValueChanged<Set<String>> onChange;
-
-  /// Vrai quand l'emplacement a quelque chose a montrer.
-  bool get renseigne => echelle?.isNotEmpty ?? false;
 
   @override
   Widget build(BuildContext context) {

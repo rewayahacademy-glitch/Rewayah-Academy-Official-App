@@ -216,8 +216,7 @@ final FutureProvider<List<RayonBibliotheque>> rayonsApprendreProvider =
       retry: (int _, Object _) => null,
     );
 
-/// « Continuer » : le dernier document ouvert, avec son etat hors ligne (le
-/// port du lot 3, `PortCatalogue.derniereLecture` et `PortEtatOffline`).
+/// « Continuer » : le dernier document ouvert, avec son etat hors ligne.
 @immutable
 class RepriseApprendre {
   /// Cree la reprise.

@@ -1,6 +1,6 @@
-// Mes classes (30/10/2026) : l'horloge vivante d'une Classe est lue a
-// l'affichage, puis a chaque bascule (T-20, T0, fin, fin de grace), jamais
-// toutes les 30 s ; entre deux, elle vieillit a la minute.
+// Mes classes : l'horloge vivante d'une Classe est lue a l'affichage, puis a
+// chaque bascule (T-20, T0, fin, fin de grace), jamais toutes les 30 s ; entre
+// deux, elle vieillit a la minute.
 
 import 'dart:async';
 

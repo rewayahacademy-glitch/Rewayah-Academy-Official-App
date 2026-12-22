@@ -1,12 +1,10 @@
-// Lot ouverture rapide (29/10/2026) : un ecran differe montre la zone vide
-// pendant le chargement de son morceau, puis l'ecran ; la phrase du
-// chargement prolonge apres 8 s ; un morceau deja charge se construit des la
-// premiere image.
+// Lot ouverture rapide : un ecran differe montre la zone vide pendant le
+// chargement de son morceau, puis l'ecran ; la phrase du chargement prolonge
+// apres 8 s ; un morceau deja charge se construit des la premiere image.
 //
-// Lot RECHARGE-1 (03/11/2026) : un echec ne se dit « hors ligne » que hors
-// ligne ; en ligne, « Reessayer » puis « Recharger » ; un morceau d'une autre
-// version (deploiement) : « Recharger » d'emblee ; le retour du reseau relance
-// seul l'ecran.
+// Un echec ne se dit « hors ligne » que hors ligne ; en ligne, « Reessayer »
+// puis « Recharger » ; un morceau d'une autre version (deploiement) : «
+// Recharger » d'emblee ; le retour du reseau relance seul l'ecran.
 
 import 'dart:async';
 
@@ -14,9 +12,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/page_differee.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/version/bandeau_nouvelle_version.dart';
@@ -57,8 +57,8 @@ Widget _page(
   defilant: false,
   surcharges: <Override>[
     if (reseau != null) horsLigneProvider.overrideWith((Ref _) => reseau),
-    // CHARGEMENT (03/11/2026) : les versions servies, lues dans l'ordre (la
-    // premiere au demarrage), la derniere ensuite.
+    // CHARGEMENT : les versions servies, lues dans l'ordre (la premiere au
+    // demarrage), la derniere ensuite.
     if (versions != null) ...<Override>[
       surveillanceVersionActiveProvider.overrideWithValue(true),
       lecteurVersionProvider.overrideWithValue(() async {
@@ -149,9 +149,8 @@ void main() {
     expect(rechargements, 1);
   });
 
-  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026) : apres un deploiement,
-  // l'ecran d'une version retiree met la page a jour seule, a la meme
-  // adresse ; plus de grand bouton.
+  // Apres un deploiement, l'ecran d'une version retiree met la page a jour
+  // seule, a la meme adresse ; plus de grand bouton.
   testWidgets('apres un deploiement, hors seance : la mise a jour part '
       'seule, une fois, sans bouton ni avis', (WidgetTester tester) async {
     var rechargements = 0;
@@ -254,8 +253,8 @@ void main() {
       '« nouvelle version », un echec ordinaire avec Recharger', (
     WidgetTester tester,
   ) async {
-    // CHARGEMENT (directeur, 03/11/2026) : « Nouvelle mise a jour » seulement
-    // si une nouvelle version est reellement detectee.
+    // CHARGEMENT : « Nouvelle mise a jour » seulement si une nouvelle version
+    // est reellement detectee.
     var rechargements = 0;
     await tester.pumpWidget(
       _page(
@@ -350,8 +349,8 @@ void main() {
     expect(find.byKey(_ecran), findsOneWidget);
   });
 
-  // MISE-A-JOUR-SILENCIEUSE (15/12/2026) : apres l'ouverture, au repos, chaque
-  // morceau differe se charge une fois, jamais pendant une seance.
+  // Apres l'ouverture, au repos, chaque morceau differe se charge une fois,
+  // jamais pendant une seance.
   group('prechargement des morceaux', () {
     setUp(PrechargementMorceaux.oublier);
 
@@ -392,6 +391,75 @@ void main() {
       await tester.pumpWidget(hote(morceaux: morceaux()));
       await tester.pump(const Duration(seconds: 3));
       expect(charges, <String, int>{'p-a': 1, 'p-b': 1, 'p-c': 1});
+    });
+
+    testWidgets('sans session, rien ; connectee, la personne recoit les '
+        'morceaux de son espace, puis ceux du suivant', (
+      WidgetTester tester,
+    ) async {
+      final List<String> charges = <String>[];
+      List<MorceauDiffere> morceaux(List<String> cles) => <MorceauDiffere>[
+        for (final String c in cles) (c, () async => charges.add(c)),
+      ];
+      Future<void> attendre() async {
+        await tester.pump(const Duration(seconds: 2));
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      }
+
+      await tester.pumpWidget(hote(morceaux: morceaux(<String>[])));
+      await attendre();
+      expect(charges, isEmpty);
+      await tester.pumpWidget(hote(morceaux: morceaux(<String>['r-a'])));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(charges, isEmpty, reason: 'le nouvel accueil passe avant');
+      await attendre();
+      expect(charges, <String>['r-a']);
+      await tester.pumpWidget(hote(morceaux: morceaux(<String>['r-a', 'r-b'])));
+      await attendre();
+      expect(charges, <String>['r-a', 'r-b']);
+    });
+
+    testWidgets('un ecran qui s anime sans fin n empeche rien', (
+      WidgetTester tester,
+    ) async {
+      final AnimationController sansFin = AnimationController(
+        vsync: tester,
+        duration: const Duration(seconds: 1),
+      )..repeat();
+      addTearDown(sansFin.dispose);
+      final List<String> charges = <String>[];
+      await tester.pumpWidget(
+        hote(
+          morceaux: <MorceauDiffere>[('a-a', () async => charges.add('a-a'))],
+        ),
+      );
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      expect(charges, <String>['a-a']);
+      sansFin.stop();
+    });
+
+    test('chaque role recoit ses morceaux, la direction tous', () {
+      final Set<String> tous = <String>{
+        for (final MorceauDiffere m in morceauxDifferesApplication) m.$1,
+      };
+      expect(tous.length, morceauxDifferesApplication.length);
+      expect(tous, containsAll(clesDesMorceauxParRole.toSet()));
+      expect(morceauxAPrecharger(null), isEmpty);
+      expect(
+        morceauxAPrecharger(AppRole.admin),
+        hasLength(morceauxDifferesApplication.length),
+      );
+      for (final AppRole r in <AppRole>[AppRole.guardian, AppRole.student]) {
+        final List<String> siens = <String>[
+          for (final MorceauDiffere m in morceauxAPrecharger(r)) m.$1,
+        ];
+        expect(siens.first, 'd_salle_page', reason: r.name);
+        expect(siens.length, lessThan(tous.length ~/ 4), reason: r.name);
+      }
     });
 
     testWidgets('en seance : rien ; a la fin de la seance, il reprend', (

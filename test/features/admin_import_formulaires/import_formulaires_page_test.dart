@@ -1,4 +1,4 @@
-// ADM-23 : l'ecran « Importer les formulaires de candidature ».
+// L'ecran « Importer les formulaires de candidature ».
 //
 // Ce que le test prouve, pas par pas : les cinq etats (chargement, contenu,
 // vide, erreur, hors ligne), la capacite indisponible, l'acces refuse et la
@@ -101,7 +101,7 @@ Future<void> _monter(
       selecteur ?? _Selecteur(csvFormulaires),
     ),
     serviceAuthProvider.overrideWithValue(auth ?? FauxServiceAuth()),
-    // CANDIDATS-FLUX : la feuille du code lit le facteur sans reseau.
+    // La feuille du code lit le facteur sans reseau.
     portMfaProvider.overrideWithValue(_PortMfa()),
   ],
   horsLigne: horsLigne,
@@ -181,7 +181,7 @@ Iterable<String> _textes(WidgetTester tester) sync* {
 }
 
 /// 0 courriel, 0 telephone, 0 nom de personne : ni en clair, ni comme valeur
-/// d'une cle de doublon (fiche ADM-23, controles d'acceptation).
+/// d'une cle de doublon.
 void _aucuneDonneePersonnelle(WidgetTester tester) {
   final List<String> fautes = <String>[
     for (final String s in _textes(tester))
@@ -290,8 +290,8 @@ void main() {
         findsOneWidget,
         reason: 'le texte de la fiche, puis ce que le bouton fait',
       );
-      // CANDIDATS-FLUX (06/11/2026) : la feuille « Code de verification »
-      // s'ouvre (MFA-DIRECTION), la session n'est jamais fermee.
+      // La feuille « Code de verification » s'ouvre, la session n'est jamais
+      // fermee.
       expect(
         find.textContaining(t.candidatsFlux.importDouble.suite),
         findsOneWidget,
@@ -1375,7 +1375,7 @@ void main() {
         expect(_cle('import-double'), findsOneWidget);
         await tester.tap(find.text(t.candidatsFlux.importDouble.action));
         await laisser(tester);
-        // CANDIDATS-FLUX : le code est demande sur place, sans deconnexion.
+        // Le code est demande sur place, sans deconnexion.
         expect(auth.deconnexions, 0);
         expect(find.byKey(CleDoubleVerification.champ), findsOneWidget);
       },

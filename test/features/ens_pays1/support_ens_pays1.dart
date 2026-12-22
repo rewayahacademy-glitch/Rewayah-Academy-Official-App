@@ -254,7 +254,7 @@ List<EcranPays> ecransPays() => <EcranPays>[
   EcranPays(
     role: 'admin',
     nom: 'admin_comptes',
-    // Comptes par role (30/10/2026) : les enseignants sont dans leur vue.
+    // Comptes par role : les enseignants sont dans leur vue.
     construire: () =>
         const ComptesPage(requete: <String, String>{'vue': 'enseignants'}),
     surcharges: <Override>[

@@ -1,9 +1,8 @@
-// CORRIGER-SOURATE (directeur, 11/11/2026 ; decisions du garde-cap, 11/11) :
-// une sourate validee par erreur se retire depuis la feuille de l'eleve au
-// cahier. Le geste n'est montre que pour ce que le serveur dit retirable par
-// la personne connectee ; le retrait attend le serveur ; un refus et une
-// erreur se disent ; rien n'est montre comme fait avant la reponse.
-// Donnees fictives uniquement.
+// Une sourate validee par erreur se retire depuis la feuille de l'eleve au
+// cahier. Le geste n'est montre que pour ce que le serveur dit retirable par la
+// personne connectee ; le retrait attend le serveur ; un refus et une erreur se
+// disent ; rien n'est montre comme fait avant la reponse. Donnees fictives
+// uniquement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -270,8 +269,8 @@ void main() {
     expect(serveur.appels.single, (1, null));
   });
 
-  // R3 : la feuille avec le geste, puis la confirmation, a 390 en clair,
-  // sombre et arabe. Donnees fictives. Jamais sans CAPTURE_DIR.
+  // La feuille avec le geste, puis la confirmation, a 390 en clair, sombre et
+  // arabe. Donnees fictives. Jamais sans CAPTURE_DIR.
   group('Capture : retirer une sourate', skip: sautSansCapture, () {
     for (final (String nom, AppLocale langue, ThemeMode theme)
         in <(String, AppLocale, ThemeMode)>[

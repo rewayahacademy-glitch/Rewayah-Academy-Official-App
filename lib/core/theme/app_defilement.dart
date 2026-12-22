@@ -1,30 +1,24 @@
-// FLUIDITE-1 (03-04/12/2026, videos du directeur sur son telephone) : un
-// petit geste envoyait la page a son bout. Arbitrages du pilote du
-// 04/12/2026 (consigne 34) : la vitesse d'un lancer est plafonnee a
-// [PhysiqueLancerPlafonne.plafond] dans toute page `PageShell`
-// (`lib/core/widgets/page_shell.dart`), par [AppDefilement.plafonner], qui
-// pose un `ScrollConfiguration` autour de la page.
+// Un petit geste envoyait la page a son bout.
 //
 // Ce qui change : la vitesse du lancer seule, sur les plateformes tactiles
-// (Android et iOS, web mobile compris : la plateforme est celle du systeme
-// du telephone), pour tout defilement de la page, vertical ou horizontal :
-// le defilement principal, les listes d'une page qui porte son propre
-// defilement (`DataCollection`, `defilante: false`), les rangees de filtres.
-// Une physique posee par un defilement s'applique par-dessus le
-// `ScrollConfiguration` (`applyTo`) : le plafond s'y ajoute aussi, sauf si
-// elle fixe elle-meme sa vitesse maximale. Mouvement reduit compris : le
-// plafond y est plus sur (moins de mouvement).
+// (Android et iOS, web mobile compris : la plateforme est celle du systeme du
+// telephone), pour tout defilement de la page, vertical ou horizontal : le
+// defilement principal, les listes d'une page qui porte son propre defilement
+// (`DataCollection`, `defilante: false`), les rangees de filtres. Une physique
+// posee par un defilement s'applique par-dessus le `ScrollConfiguration`
+// (`applyTo`) : le plafond s'y ajoute aussi, sauf si elle fixe elle-meme sa
+// vitesse maximale. Mouvement reduit compris : le plafond y est plus sur (moins
+// de mouvement).
 //
 // Ce qui ne change pas :
 // - le bord : celui de la plateforme (`ClampingScrollPhysics` sur Android,
-//   `BouncingScrollPhysics` sur iOS), comme sur main ;
+// `BouncingScrollPhysics` sur iOS), comme sur main ;
 // - un lancer plus lent que le plafond : meme distance qu'avant ;
 // - les ordinateurs (souris, molette, pave tactile) : rien n'est pose ;
-// - ce qui n'est pas dans une `PageShell` : feuilles du bas
-//   (`AppBottomSheet`, ouvertes dans leur propre route), salle, mushaf ;
-// - le feuilletage du mushaf, partout (MUSHAF-FLUIDE, 10/12/2026) : il pose
-//   la physique native par [AppDefilement.feuilletage], meme dans une
-//   `PageShell`.
+// - ce qui n'est pas dans une `PageShell` : feuilles du bas (`AppBottomSheet`,
+// ouvertes dans leur propre route), salle, mushaf ;
+// - le feuilletage du mushaf, partout : il pose la physique native par
+// [AppDefilement.feuilletage], meme dans une `PageShell`.
 
 import 'dart:math' as math;
 
@@ -38,12 +32,11 @@ abstract final class AppDefilement {
   /// [context] (barres, debordement, appareils) et n'ajoute que le plafond
   /// au-dessus de sa physique. Sur ordinateur, rend [child] tel quel.
   ///
-  /// Le comportement rendu est STABLE d'une reconstruction a l'autre (revue
-  /// adverse de #819, 04/12/2026) : le meme objet tant que le comportement
-  /// et la physique du parent ne changent pas. Sinon, chaque reconstruction
-  /// de la page (clavier qui s'ouvre, provider) notifiait tous ses
-  /// defilements, qui recreaient leur position et perdaient un lancer en
-  /// cours.
+  /// Le comportement rendu est STABLE d'une reconstruction a l'autre : le meme
+  /// objet tant que le comportement et la physique du parent ne changent pas.
+  /// Sinon, chaque reconstruction de la page (clavier qui s'ouvre, provider)
+  /// notifiait tous ses defilements, qui recreaient leur position et perdaient
+  /// un lancer en cours.
   static Widget plafonner(BuildContext context, {required Widget child}) {
     if (!tactile) return child;
     final ScrollBehavior parent = ScrollConfiguration.of(context);
@@ -65,13 +58,12 @@ abstract final class AppDefilement {
     return ScrollConfiguration(behavior: comportement, child: child);
   }
 
-  /// MUSHAF-FLUIDE (directeur, 10/12/2026) : le feuilletage d'un mushaf
-  /// (`PageView`) garde la physique native de la plateforme, quel que soit
-  /// l'ecran qui l'entoure : `PageScrollPhysics` sur la physique par defaut
-  /// de la plateforme (`BouncingScrollPhysics` sur iOS, `ClampingScrollPhysics`
-  /// ailleurs), sans le plafond du lancer de [plafonner] ni aucune physique
-  /// posee plus haut. Tout le reste du comportement (barres, appareils de
-  /// glisser) reste celui de [context].
+  /// Le feuilletage d'un mushaf (`PageView`) garde la physique native de la
+  /// plateforme, quel que soit l'ecran qui l'entoure : `PageScrollPhysics` sur
+  /// la physique par defaut de la plateforme (`BouncingScrollPhysics` sur iOS,
+  /// `ClampingScrollPhysics` ailleurs), sans le plafond du lancer de
+  /// [plafonner] ni aucune physique posee plus haut. Tout le reste du
+  /// comportement (barres, appareils de glisser) reste celui de [context].
   ///
   /// Stable d'une reconstruction a l'autre, comme [plafonner] : le meme
   /// comportement tant que le parent ne change pas.
@@ -124,8 +116,8 @@ class PhysiqueLancerPlafonne extends ScrollPhysics {
   /// Cree la physique.
   const PhysiqueLancerPlafonne({super.parent});
 
-  /// Le plafond d'un lancer, en points par seconde (pilote, 04/12/2026).
-  /// Flutter : 8000 par defaut (`kMaxFlingVelocity`).
+  /// Le plafond d'un lancer, en points par seconde. Flutter : 8000 par defaut
+  /// (`kMaxFlingVelocity`).
   static const double plafond = 4000;
 
   @override

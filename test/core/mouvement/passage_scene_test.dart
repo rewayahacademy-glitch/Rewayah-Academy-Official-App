@@ -1,7 +1,6 @@
-// RUBAN-ORDINATEUR (MODES-AFFICHAGE §5) : le passage d'un mode de la scene
-// a l'autre. Depart, arrivee, interrompu a mi-course (la grille revient de sa
-// place, sans etre reconstruite), deux pages jamais superposees, rien au
-// montage, mouvement reduit (un fondu seul).
+// Le passage d'un mode de la scene a l'autre. Depart, arrivee, interrompu a
+// mi-course (la grille revient de sa place, sans etre reconstruite), deux pages
+// jamais superposees, rien au montage, mouvement reduit (un fondu seul).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

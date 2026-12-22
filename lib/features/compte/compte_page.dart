@@ -41,18 +41,17 @@ import 'lignes_compte.dart';
 import 'ma_photo.dart';
 import 'mes_donnees_page.dart';
 
-// NAV-REFONTE : le prenom du Compte vit dans le core (cercle Compte de la
-// barre) ; reexporte pour les ecrans et tests qui le lisaient ici.
+// Le prenom du Compte vit dans le core (cercle Compte de la barre) ; reexporte
+// pour les ecrans et tests qui le lisaient ici.
 export '../../core/widgets/avatar_compte.dart' show prenomDuCompteProvider;
 
 /// Le portail commun du compte (eleve standard, controleur, comptable,
-/// administration), compose dans le gabarit unique [PageCompte] (PROFILS P4,
-/// pilote du 11/11/2026).
+/// administration), compose dans le gabarit unique [PageCompte].
 ///
 /// Les donnees personnelles absentes du serveur restent inconnues : cet ecran
 /// ne fabrique ni nom, ni courriel, ni autorisation. Chaque ligne se lit sur
 /// une capacite servie, jamais sur le role, et une ligne qui ne marche pas
-/// n'est pas fournie (« 100 % operationnel », directeur, 11/11/2026).
+/// n'est pas fournie.
 class ComptePage extends ConsumerStatefulWidget {
   /// Cree le portail du compte.
   const ComptePage({super.key});
@@ -60,7 +59,7 @@ class ComptePage extends ConsumerStatefulWidget {
   /// La ligne « Aide et contact » de l'eleve.
   static const Key aideEleveKey = ValueKey<String>('compte-aide-eleve');
 
-  /// HORS-SALLE-2 : la ligne de l'accord du journal des sorties.
+  /// La ligne de l'accord du journal des sorties.
   static const Key accordSortiesKey = ValueKey<String>('compte-accord-sorties');
 
   @override
@@ -93,11 +92,11 @@ class _ComptePageState extends ConsumerState<ComptePage> {
     final bool identiteAdulte =
         ref.watch(peutModifierMonIdentiteProvider).value ?? false;
 
-    // L'identite, tout de suite : le role tient lieu de nom tant que le
-    // prenom (`profiles` par soi) n'est pas lu, ou s'il est vide, et n'est
-    // alors pas repete dessous ; le prenom le remplace des qu'il arrive. Sa
-    // lecture n'a pas d'etat d'erreur (`prenomDuCompteProvider`) : l'en-tete
-    // n'attend rien. Le matricule, quand il est servi (IMM-FRONT-1).
+    // L'identite, tout de suite : le role tient lieu de nom tant que le prenom
+    // (`profiles` par soi) n'est pas lu, ou s'il est vide, et n'est alors pas
+    // repete dessous ; le prenom le remplace des qu'il arrive. Sa lecture n'a
+    // pas d'etat d'erreur (`prenomDuCompteProvider`) : l'en-tete n'attend rien.
+    // Le matricule, quand il est servi.
     final String? matricule = id == null
         ? null
         : ref.watch(matriculeProvider(id)).value?.valeur;
@@ -133,8 +132,8 @@ class _ComptePageState extends ConsumerState<ComptePage> {
                 personneId: id,
                 diametre: AppAvatar.grand,
               ),
-        // PHOTO-CAPACITE : la photo se touche pour la changer quand le serveur
-        // le permet (`photo_adulte_moi()`), en ligne, hors envoi en cours.
+        // La photo se touche pour la changer quand le serveur le permet
+        // (`photo_adulte_moi()`), en ligne, hors envoi en cours.
         onChangerPhoto:
             id != null &&
                 peutPoserPhoto &&
@@ -170,7 +169,7 @@ class _ComptePageState extends ConsumerState<ComptePage> {
               ref,
               onPress: () => unawaited(context.push(Routes.compteCarte)),
             ),
-            // BIBLIO-LECTURE : pour qui peut ouvrir la Bibliotheque.
+            // Pour qui peut ouvrir la Bibliotheque.
             if (projection.afficheBibliotheque)
               LigneRubrique(
                 icone: AppIcons.bibliotheque,
@@ -178,9 +177,8 @@ class _ComptePageState extends ConsumerState<ComptePage> {
                 legende: t.tc.bibliotheque.detail.entreeDetail,
                 onPress: () => unawaited(context.push(Routes.tcBibliotheque)),
               ),
-            // Le Foyer se rejoint par `go`, pour que la barre allume le
-            // Foyer (revue phase 0, routes D7) ; seulement pour qui tient un
-            // foyer (`aUnFoyer`, FOYER-ELEVE).
+            // Le Foyer se rejoint par `go`, pour que la barre allume le Foyer
+            // (revue phase 0, routes D7) ; seulement pour qui tient un foyer.
             if (projection.afficheFoyer)
               LigneRubrique(
                 icone: AppIcons.foyer,
@@ -188,28 +186,24 @@ class _ComptePageState extends ConsumerState<ComptePage> {
                 legende: t.compte.profilsDetail,
                 onPress: () => context.go(Routes.tuteurFoyer),
               ),
-            // NOS-ENSEIGNANTS (directeur, 03/12/2026) : l'eleve et la
-            // direction ; la regle de la ligne vit avec la page.
+            // L'eleve et la direction ; la regle de la ligne vit avec la page.
             ?ligneNosEnseignants(
               context,
               ref,
               chemin: RoutesNosEnseignants.liste,
             ),
-            // H12 (18/12/2026) : la ligne « Appareils », qui menait au Foyer
-            // (meme cible que « Mes profils ») et ne s'affichait qu'au
-            // tuteur, que `/compte` renvoie a son propre Compte, est retiree :
-            // elle n'etait jamais vue.
+            // La ligne « Appareils », qui menait au Foyer (meme cible que « Mes
+            // profils ») et ne s'affichait qu'au tuteur, que `/compte` renvoie
+            // a son propre Compte, est retiree : elle n'etait jamais vue.
           ],
-          // CPT-BEN-2 : « Recevoir mes paiements », selon la capacite du port.
+          // « Recevoir mes paiements », selon la capacite du port.
           SectionCompte.paiements: <LigneRubrique>[?recevoir],
           SectionCompte.compteSecurite: <LigneRubrique>[
-            // H12 (directeur, 18/12/2026 : « Il faut permettre aux gens de
-            // modifier leurs infos en toute securite ») : les deux lignes
-            // communes du titulaire du compte, comme chez le tuteur et
-            // l'enseignant. Elles manquaient a la direction, au comptable, au
-            // controleur, a l'associe et a l'eleve adulte : ni nom ni adresse
-            // n'y etaient lisibles ni modifiables. Capacite servie
-            // (`photo_adulte_moi`, compte adulte), jamais un role.
+            // Les deux lignes communes du titulaire du compte, comme chez le
+            // tuteur et l'enseignant. Elles manquaient a la direction, au
+            // comptable, au controleur, a l'associe et a l'eleve adulte : ni
+            // nom ni adresse n'y etaient lisibles ni modifiables. Capacite
+            // servie (`photo_adulte_moi`, compte adulte), jamais un role.
             if (identiteAdulte) ...<LigneRubrique>[
               ligneInformationsCompte(
                 onPress: () =>
@@ -223,9 +217,9 @@ class _ComptePageState extends ConsumerState<ComptePage> {
                 onPress: () => unawaited(context.push(Routes.compteConnexion)),
               ),
             ],
-            // HORS-SALLE-2 : l'eleve adulte autonome decide pour lui-meme du
-            // journal des sorties ; seulement quand la direction l'a allume
-            // (capacite servie par `accords_sorties`, jamais un role).
+            // L'eleve adulte autonome decide pour lui-meme du journal des
+            // sorties ; seulement quand la direction l'a allume (capacite
+            // servie par `accords_sorties`, jamais un role).
             if (ref.watch(accordSortiesProposeProvider))
               LigneRubrique(
                 cle: ComptePage.accordSortiesKey,
@@ -234,7 +228,7 @@ class _ComptePageState extends ConsumerState<ComptePage> {
                 legende: t.journalSorties.accord.ligneDetailAdulte,
                 onPress: () => unawaited(context.push(Routes.compteSorties)),
               ),
-            // MFA-DIRECTION : la double verification (capacite de la session).
+            // La double verification (capacite de la session).
             if (session.peutActiverDoubleVerification)
               LigneRubrique(
                 cle: const ValueKey<String>('compte-securite'),
@@ -243,8 +237,8 @@ class _ComptePageState extends ConsumerState<ComptePage> {
                 legende: t.compte.doubleVerification.rubriqueDetail,
                 onPress: () => unawaited(context.push(Routes.compteSecurite)),
               ),
-            // CPT-SUPPR-EXPORT : copie des donnees et suppression du compte,
-            // selon la capacite du port.
+            // Copie des donnees et suppression du compte, selon la capacite du
+            // port.
             if (ref.watch(mesDonneesDisponiblesProvider))
               LigneRubrique(
                 cle: RubriqueMesDonnees.ligneKey,
@@ -255,8 +249,8 @@ class _ComptePageState extends ConsumerState<ComptePage> {
               ),
           ],
           SectionCompte.aide: <LigneRubrique>[
-            // L'eleve : « Aide et contact » ouvre sa page d'aide (garde-cap,
-            // 11/11/2026) ; le canal s'y lit, il n'est pas repete ici.
+            // L'eleve : « Aide et contact » ouvre sa page d'aide ; le canal s'y
+            // lit, il n'est pas repete ici.
             if (session.aUneAideEleve)
               LigneRubrique(
                 cle: ComptePage.aideEleveKey,
@@ -276,8 +270,8 @@ class _ComptePageState extends ConsumerState<ComptePage> {
 
 /// Preferences qui restent dans l'appareil et prennent effet immediatement.
 ///
-/// H12 (18/12/2026) : ne s'ouvre plus qu'a « Mon espace » de l'Interface
-/// guidee (`MonEspaceAccessibilite`) ; son ancienne adresse `/compte/reglages`,
+/// Ne s'ouvre plus qu'a « Mon espace » de l'Interface guidee
+/// (`MonEspaceAccessibilite`) ; son ancienne adresse `/compte/reglages`,
 /// qu'aucune ligne n'ouvrait, revient au Compte (doublon de ses preferences).
 class ReglagesComptePage extends ConsumerWidget {
   /// Cree les reglages locaux.
@@ -295,16 +289,15 @@ class ReglagesComptePage extends ConsumerWidget {
   /// point 5). Nul pour les autres roles, qui gardent leur barre.
   final VoidCallback? onRetour;
 
-  /// MA-8 : le titre de la destination « Mon espace » du Mode
-  /// Accessibilite ; nul (defaut) pour le titre commun des reglages.
+  /// Le titre de la destination « Mon espace » du Mode Accessibilite ; nul
+  /// (defaut) pour le titre commun des reglages.
   final String? titre;
 
-  /// MA-8 : les blocs propres au Mode Accessibilite poses AVANT les
-  /// reglages communs (identite, ligne « Mode Accessibilite ») ; nul partout
-  /// ailleurs.
+  /// Les blocs propres au Mode Accessibilite poses AVANT les reglages communs
+  /// (identite, ligne « Mode Accessibilite ») ; nul partout ailleurs.
   final Widget? avant;
 
-  /// MA-8 : le bloc pose APRES les reglages communs (aide) ; nul ailleurs.
+  /// Le bloc pose APRES les reglages communs (aide) ; nul ailleurs.
   final Widget? apres;
 
   @override
@@ -341,17 +334,17 @@ class ReglagesComptePage extends ConsumerWidget {
                   onChanged: controleur.animations,
                 ),
               ),
-              // FLUIDITE-0 : d'ou vient le mouvement reduit, s'il y en a un.
-              // La phrase est longue : cette seule ligne garde la largeur de
-              // lecture pour son titre (les autres lignes ne changent pas).
+              // D'ou vient le mouvement reduit, s'il y en a un. La phrase est
+              // longue : cette seule ligne garde la largeur de lecture pour son
+              // titre (les autres lignes ne changent pas).
               SettingRow(
                 key: cleEtatMouvement,
                 title: texteEtatMouvement(context),
                 icon: AppIcons.appareil,
                 titreLecture: true,
               ),
-              // « Reduire les effets » coupe les lumieres (EffetsReduits,
-              // garde-cap, 11/11/2026) : il agit, il est donc montre partout.
+              // « Reduire les effets » coupe les lumieres : il agit, il est
+              // donc montre partout.
               SettingRow(
                 key: const ValueKey<String>('reglage-effets'),
                 title: t.compte.effets,
@@ -386,17 +379,16 @@ class ReglagesComptePage extends ConsumerWidget {
           ),
           Ecart.vSection,
           SectionHeader(titre: t.compte.langueRegion),
-          // PROFILS P4 (garde-cap, 11/11/2026) : une seule langue, celle du
-          // compte, pour l'interface ET les e-mails (`choisirLangueCompte`) ;
-          // plus de ligne « Langue des e-mails » ni de fuseau « Non
-          // disponible » (« 100 % operationnel », directeur, 11/11/2026).
+          // PROFILS P4 : une seule langue, celle du compte, pour l'interface ET
+          // les e-mails (`choisirLangueCompte`) ; plus de ligne « Langue des
+          // e-mails » ni de fuseau « Non disponible ».
           GroupeReglages(
             key: const ValueKey<String>('reglage-langue-compte'),
             lignes: <LigneRubrique>[ligneLangueCompte(context)],
           ),
-          // Garde-cap (11/11/2026) : les vrais reglages push (PUSH-1), la meme
-          // ligne que sur le Compte, a la place des interrupteurs locaux que
-          // rien ne lisait ; seulement si le serveur les autorise.
+          // Garde-cap : les vrais reglages push, la meme ligne que sur le
+          // Compte, a la place des interrupteurs locaux que rien ne lisait ;
+          // seulement si le serveur les autorise.
           if (notificationsAutorisees) ...<Widget>[
             Ecart.vSection,
             GroupeReglages(
@@ -407,9 +399,8 @@ class ReglagesComptePage extends ConsumerWidget {
               ],
             ),
           ],
-          // « Economie de donnees », que rien ne lisait, est retire
-          // (garde-cap, 11/11/2026) ; la lecture en grand texte agit dans le
-          // Coran de l'Interface guidee.
+          // « Economie de donnees », que rien ne lisait, est retire ; la
+          // lecture en grand texte agit dans le Coran de l'Interface guidee.
           Ecart.vSection,
           SectionHeader(titre: t.compte.coursDonnees),
           CarteLignes(
@@ -425,11 +416,11 @@ class ReglagesComptePage extends ConsumerWidget {
               ),
             ],
           ),
-          // H12 (18/12/2026) : la ligne « Appareils » (seulement pour qui
-          // tient un foyer) est retiree : elle menait au Foyer et non aux
-          // appareils, et ces reglages ne s'ouvrent plus qu'a « Mon espace »
-          // de l'Interface guidee, ou aucun tuteur n'arrive ; `/compte/reglages`
-          // revient au Compte, qui porte deja ces preferences.
+          // La ligne « Appareils » (seulement pour qui tient un foyer) est
+          // retiree : elle menait au Foyer et non aux appareils, et ces
+          // reglages ne s'ouvrent plus qu'a « Mon espace » de l'Interface
+          // guidee, ou aucun tuteur n'arrive ; `/compte/reglages` revient au
+          // Compte, qui porte deja ces preferences.
           if (apres case final Widget bloc) ...<Widget>[Ecart.vSection, bloc],
         ],
       ),
@@ -461,7 +452,7 @@ class _CompteProjection {
       },
       espaces: _espacesPour(role),
       afficheFoyer: session.aUnFoyer,
-      // Hors du Compte quand « Ma classe » la porte (garde-cap, 11/11/2026).
+      // Hors du Compte quand « Ma classe » la porte.
       afficheBibliotheque:
           session.peutOuvrirBibliotheque && !session.bibliothequeDansMaClasse,
       profileId: session.profileId,
@@ -478,7 +469,7 @@ class _CompteProjection {
   final List<_EspaceCompte> espaces;
   final bool afficheFoyer;
 
-  /// BIBLIO-LECTURE : l'entree de la Bibliotheque, pour qui peut l'ouvrir.
+  /// L'entree de la Bibliotheque, pour qui peut l'ouvrir.
   final bool afficheBibliotheque;
   final String? profileId;
 }
@@ -532,8 +523,8 @@ List<_EspaceCompte> _espacesPour(AppRole role) {
   return switch (role) {
     // SessionState porte un seul role effectif. Ne pas deduire un cumul de
     // roles depuis le mot « administration » : une capacite supplementaire
-    // vient d'une projection serveur explicite, `espacesCompteProvider`
-    // (CT-9), qui remplace alors cette liste par `SelecteurEspaces`.
+    // vient d'une projection serveur explicite, `espacesCompteProvider`, qui
+    // remplace alors cette liste par `SelecteurEspaces`.
     AppRole.admin => <_EspaceCompte>[
       espace(
         'admin',

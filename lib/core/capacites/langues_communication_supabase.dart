@@ -1,7 +1,3 @@
-// Adaptateur COURRIELS-2 : les RPC de la migration 20261023140000
-// (`langues_communication_lister`, `ma_langue_communication`,
-// `ma_langue_communication_regler`).
-//
 // Erreurs : une fonction absente (PGRST202) se dit [CapaciteIndisponible] ;
 // `42501` (pas de profil) se dit [PermissionInsuffisante] ; `22023` au reglage
 // devient [LangueRefusee]. Toute autre erreur remonte telle quelle : l'ecran ne

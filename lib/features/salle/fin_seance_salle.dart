@@ -75,18 +75,16 @@ enum PhaseFinSalle {
   coupure,
 }
 
-/// L'avertissement de l'enseignant, avant l'heure de la coupure (pilote,
-/// consigne 34 du 03/12/2026).
+/// L'avertissement de l'enseignant, avant l'heure de la coupure.
 const Duration avanceAvertissementFin = Duration(minutes: 5);
 
 /// Le compte a rebours visible de tous, avant l'heure de la coupure.
 const Duration dureeCompteARebours = Duration(seconds: 60);
 
-/// Le retard au-dela duquel la cloche ne sonne plus : une salle ouverte
-/// plus tard apres la fin prevue (entree tardive) ne la joue pas. Dans ces
-/// dix secondes, une reconnexion ou un rechargement ne la rejouent pas non
-/// plus : la marque de la seance est gardee sur l'appareil
-/// ([memoireClochesProvider], revue adverse du 04/12, J).
+/// Le retard au-dela duquel la cloche ne sonne plus : une salle ouverte plus
+/// tard apres la fin prevue (entree tardive) ne la joue pas. Dans ces dix
+/// secondes, une reconnexion ou un rechargement ne la rejouent pas non plus :
+/// la marque de la seance est gardee sur l'appareil.
 const Duration retardClocheTolere = Duration(seconds: 10);
 
 /// Le temps pendant lequel l'enseignant lit l'avertissement des cinq minutes.
@@ -132,12 +130,12 @@ class FinDeSalle {
 /// la salle ([acces], `coupure_a`) ; la fin prevue, de lui, ou a defaut des
 /// bornes du chrono. `null` quand aucune fin prevue n'est connue.
 ///
-/// S09 (10/12/2026) : quand le serveur n'a pas servi `coupure_a`, la coupure
-/// n'etait JAMAIS connue (ni avertissement, ni compte a rebours, ni sortie
-/// locale) et la salle restait ouverte apres la fin. [depassementLu] est le
-/// depassement REGLE par la direction pour la Classe (`horloge_classe`, lu, jamais
-/// une valeur de repli) : la coupure est alors fin prevue + ce depassement,
-/// la regle qui existe deja. Sans lui, rien n'est suppose.
+/// Quand le serveur n'a pas servi `coupure_a`, la coupure n'etait JAMAIS connue
+/// (ni avertissement, ni compte a rebours, ni sortie locale) et la salle
+/// restait ouverte apres la fin. [depassementLu] est le depassement REGLE par
+/// la direction pour la Classe (`horloge_classe`, lu, jamais une valeur de
+/// repli) : la coupure est alors fin prevue + ce depassement, la regle qui
+/// existe deja. Sans lui, rien n'est suppose.
 FinDeSalle? finDeSalle({
   AccesSalle? acces,
   BornesChrono? bornes,
@@ -278,9 +276,6 @@ final Provider<Set<String>> clochesSonneesProvider = Provider<Set<String>>(
   (Ref _) => <String>{},
 );
 
-/// La marque, gardee sur l'appareil, des seances dont la cloche a sonne :
-/// revue adverse du 04/12 (J, arbitrage : une fois par seance, meme apres un
-/// rechargement de la page dans les dix secondes qui suivent la fin).
 abstract interface class MemoireCloches {
   /// Vrai si la cloche de [seanceId] a deja sonne sur cet appareil.
   bool dejaSonnee(String seanceId);
@@ -485,9 +480,6 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
   void initState() {
     super.initState();
     _raccorder(widget.pilote ?? _creerPropre());
-    // Revue adverse du 04/12 (B) : l'heure du serveur qui arrive ou change
-    // relance l'evaluation ; la cloche et le compte a rebours suivent alors
-    // la meme horloge que le chrono.
     ref
       ..listenManual<DateTime Function()>(
         horlogeChronoProvider,
@@ -518,7 +510,6 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
   @override
   void dispose() {
     _decrocher();
-    // Le pilote de l'appel reste : la salle reduite garde sa fin.
     _propre?.dispose();
     super.dispose();
   }

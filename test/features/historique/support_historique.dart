@@ -1,9 +1,9 @@
-// Outils des tests de l'Historique du tuteur (lot E, sous-paquet 2).
+// Outils des tests de l'Historique du tuteur.
 //
-// L'application se monte sur son VRAI routeur, avec la coquille du tuteur et
-// le foyer fictif A ; les parcours se TOUCHENT depuis la barre de navigation
-// (definition de « fait », registre section 5 bis). Donnees : fixtures de
-// test isolees, aucun appel reseau, aucun Supabase.
+// L'application se monte sur son VRAI routeur, avec la coquille du tuteur et le
+// foyer fictif A ; les parcours se TOUCHENT depuis la barre de navigation
+// (definition de « fait », registre section 5 bis). Donnees : fixtures de test
+// isolees, aucun appel reseau, aucun Supabase.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -126,7 +126,7 @@ final List<PresenceParticipant> presencesFoyerA = <PresenceParticipant>[
     seancesFoyerA[2],
     EtatPresence.deconnectee,
     arriveeApres: const Duration(minutes: 2),
-    // PRESENCE-MINUTES : coupee a 18:25, 23 minutes sur 60.
+    // Coupee a 18:25, 23 minutes sur 60.
     sortieApres: const Duration(minutes: 25),
     minutes: 23,
     presenceTemps: PresenceTemps.partielle,
@@ -139,7 +139,7 @@ final List<PresenceParticipant> presencesFoyerA = <PresenceParticipant>[
   ),
 ];
 
-/// La classe courante de A1 (fixture du coordinateur).
+/// La classe courante de A1.
 final GroupSummaryVM classeA = classeFictive();
 
 /// Les visites de l'observateur : deux sur `s-presente` (A1, dont une
@@ -191,7 +191,7 @@ List<Override> surchargesHistorique({
   bool avecClasses = true,
   Map<String, String> nomsClasses = const <String, String>{},
 }) => <Override>[
-  // Point 4 (07/11/2026) : le nom de la classe lu avec la seance.
+  // Point 4 : le nom de la classe lu avec la seance.
   nomsClassesDesSeancesProvider.overrideWithValue(nomsClasses),
   classesCourantesProvider.overrideWithValue(
     avecClasses
@@ -225,8 +225,8 @@ Future<GoRouter> monterHistorique(
   ThemeMode mode = ThemeMode.light,
   Key? cadre,
   List<Override> autres = const <Override>[],
-  // NAV-FAMILLE-ENSEIGNANT : le plan du fil d'Ariane, pose comme le fait
-  // `RewayahApp` (la coquille en tire l'Accueil du role) ; nul, comme avant.
+  // Le plan du fil d'Ariane, pose comme le fait `RewayahApp` (la coquille en
+  // tire l'Accueil du role) ; nul, comme avant.
   PlanFil? plan,
 }) async {
   // Sans taille, la vue est deja fixee par l'appelant (outil de capture).
@@ -338,6 +338,6 @@ Future<void> choisirFiltre(
 /// Le libelle d'etat des lignes de l'Historique, pour les verifications.
 String get libelleVerification => t.historique.etat.verification;
 
-/// La pastille de la seance coupee du jeu A (point 3, 07/11/2026) : la
-/// presence mesuree et ses minutes (presence automatique, 07/11/2026).
+/// La pastille de la seance coupee du jeu A : la presence mesuree et ses
+/// minutes.
 const String libellePartielle23 = 'Présence partielle · 23\u00A0min';

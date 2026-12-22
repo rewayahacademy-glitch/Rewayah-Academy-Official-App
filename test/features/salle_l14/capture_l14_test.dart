@@ -190,8 +190,8 @@ void main() {
       }
     }
 
-    // Un toucher sur la page efface la capsule et la barre ; le temoin du
-    // micro reste dans la barre du haut (SPEC du 01/12, comme FaceTime).
+    // Un toucher sur la page efface la capsule et la barre ; le temoin du micro
+    // reste dans la barre du haut.
     for (final (String, String) p in <(String, String)>[
       ('adulte', 'student'),
       ('enseignant', 'teacher'),

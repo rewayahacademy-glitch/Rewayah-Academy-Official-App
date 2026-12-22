@@ -130,8 +130,8 @@ void main() {
   });
 
   group('Panneaux Eleves et Supports : clavier', () {
-    // EN-9 : sur bureau, le panneau Eleves reste ouvert a droite du support ;
-    // Echap ne le ferme donc qu'en web etroit.
+    // Sur bureau, le panneau Eleves reste ouvert a droite du support ; Echap ne
+    // le ferme donc qu'en web etroit.
     for (final MapEntry<String, Size> taille in <String, Size>{
       'web etroit': const Size(640, 1000),
     }.entries) {
@@ -154,8 +154,8 @@ void main() {
     testWidgets('la croix ferme Supports et rend le focus aux Commandes', (
       WidgetTester tester,
     ) async {
-      // TB-4 : la Bibliotheque s'ouvre depuis les Commandes ; sa fermeture
-      // rend le focus au declencheur.
+      // La Bibliotheque s'ouvre depuis les Commandes ; sa fermeture rend le
+      // focus au declencheur.
       await _monterSalle(tester, const Size(640, 1000));
       await tester.tap(
         find.byKey(const ValueKey<String>('declencheur-commandes')),
@@ -185,8 +185,6 @@ void main() {
     ) async {
       final SemanticsHandle semantique = tester.ensureSemantics();
       await _monterSalle(tester, const Size(1440, 900));
-      // EN-9 : sur bureau, Eleves est ouvert d'office ; TB-4 : on ouvre
-      // les Commandes.
       final Finder commandes = find.byKey(
         const ValueKey<String>('declencheur-commandes'),
       );
@@ -241,9 +239,9 @@ void main() {
       ]);
     });
 
-    // CAMARADES (directeur, 12/11/2026) : l'eleve lit le prenom et voit la
-    // photo de ses camarades dans la grille de la salle ; la LISTE des
-    // eleves du panneau reste a l'enseignant (ce que ce test garde).
+    // CAMARADES : l'eleve lit le prenom et voit la photo de ses camarades dans
+    // la grille de la salle ; la LISTE des eleves du panneau reste a
+    // l'enseignant (ce que ce test garde).
     test('eleve : jamais la liste de ses camarades', () {
       final VueSeance? v = vue('student');
       expect(v, isNotNull);

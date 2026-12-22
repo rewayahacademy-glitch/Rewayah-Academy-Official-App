@@ -48,8 +48,8 @@ class CarteGroupe extends StatelessWidget {
     this.dominante = false,
   });
 
-  /// La Classe en cours ou la plus proche de la liste : la seule carte mise
-  /// en avant (Mes classes, 30/10/2026).
+  /// La Classe en cours ou la plus proche de la liste : la seule carte mise en
+  /// avant.
   final bool dominante;
 
   /// La phrase dite sous « Rejoindre » apres un appui qui n'a pas pu entrer
@@ -57,10 +57,9 @@ class CarteGroupe extends StatelessWidget {
   /// Le bouton reste actif : un nouvel appui redemande.
   final String? refusEntree;
 
-  /// L'entree ne peut pas encore aboutir (hors ligne, acces qui se lit
-  /// encore) : « Rejoindre » reste present et actif, jamais grise
-  /// (BOUTONS-GRISES-1) ; l'appui dit cette phrase sous le bouton et
-  /// l'annonce, sans entrer. Nulle, l'appui entre.
+  /// L'entree ne peut pas encore aboutir (hors ligne, acces qui se lit encore)
+  /// : « Rejoindre » reste present et actif, jamais grise ; l'appui dit cette
+  /// phrase sous le bouton et l'annonce, sans entrer. Nulle, l'appui entre.
   final String? attenteEntree;
 
   /// Le groupe montre.
@@ -79,10 +78,10 @@ class CarteGroupe extends StatelessWidget {
   /// L'URL signee de la photo, quand l'hote sait la resoudre.
   final String? urlPhotoEnseignant;
 
-  /// Vrai quand les seances de l'eleve sont fermees (FI-9a, guide §1.7) :
-  /// une limite de droit, pas une panne. Le bouton est alors absent, jamais
-  /// grise ; l'hote dit l'etat avec la copie neutre, sans cause. La carte
-  /// garde son geste d'ouverture : l'Espace Groupe reste lisible.
+  /// Vrai quand les seances de l'eleve sont fermees : une limite de droit, pas
+  /// une panne. Le bouton est alors absent, jamais grise ; l'hote dit l'etat
+  /// avec la copie neutre, sans cause. La carte garde son geste d'ouverture :
+  /// l'Espace Groupe reste lisible.
   final bool rejoindreRetire;
 
   @override
@@ -103,8 +102,8 @@ class CarteGroupe extends StatelessWidget {
             onRejoindre: rejoindre,
             attente: attenteEntree,
             refus: refusEntree,
-            // C1-FENETRE (arbitrage du pilote, 03/12/2026) : de T-20 a T-5,
-            // le bouton dit ce qu'il fait (essai de la camera et du micro).
+            // De T-20 a T-5, le bouton dit ce qu'il fait (essai de la camera et
+            // du micro).
             essai:
                 horloge != null &&
                 horloge.phase == PhaseSeance.salleOuverte &&
@@ -148,9 +147,9 @@ class CarteGroupe extends StatelessWidget {
   }
 }
 
-/// « Rejoindre », jamais grise (BOUTONS-GRISES-1). Tant que [attente] est
-/// posee, l'appui n'entre pas : il dit la phrase sous le bouton (region
-/// live) et l'annonce au lecteur d'ecran.
+/// « Rejoindre », jamais grise. Tant que [attente] est posee, l'appui n'entre
+/// pas : il dit la phrase sous le bouton (region live) et l'annonce au lecteur
+/// d'ecran.
 class _Rejoindre extends StatefulWidget {
   const _Rejoindre({
     required this.onRejoindre,
@@ -262,9 +261,9 @@ class _Entete extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
-        // AR-TC-1 : la capacite reste a cote du nom tant que le mot le plus
-        // long du nom y tient entier ; sinon (320 px, texte x2, « 4 من 5 »)
-        // elle passe sous le nom, et aucun mot n'est coupe.
+        // La capacite reste a cote du nom tant que le mot le plus long du nom y
+        // tient entier ; sinon (320 px, texte x2, « 4 من 5 ») elle passe sous
+        // le nom, et aucun mot n'est coupe.
         final TextScaler echelle = MediaQuery.textScalerOf(context);
         final TextDirection sens = Directionality.of(context);
         double largeur(String texte, TextStyle style) {
@@ -337,8 +336,8 @@ class _Enseignant extends StatelessWidget {
       niveau: groupe.niveauHumain,
     );
 
-    // AVATAR-1 : couple avatar + nom du composant partage, nom et une ligne
-    // de role (cours et niveau) ; les etats se lisent dessous.
+    // Couple avatar + nom du composant partage, nom et une ligne de role (cours
+    // et niveau) ; les etats se lisent dessous.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -352,8 +351,8 @@ class _Enseignant extends StatelessWidget {
           styleRole: palette.inkMuted.applyTo(
             textes.bodySmall ?? const TextStyle(),
           ),
-          // PHOTOS-A : l'image et « Photo a fournir » viennent de la source
-          // unique, par l'id de l'enseignant ; aucune URL copiee.
+          // L'image et « Photo a fournir » viennent de la source unique, par
+          // l'id de l'enseignant ; aucune URL copiee.
           avatar: PhotoEnseignant(enseignant: enseignant),
         ),
         pastillePhotoAFournir(enseignant, avant: Ecart.vSm),
@@ -385,8 +384,8 @@ class _ProchaineSeance extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          // Une seance en cours se reconnait au premier coup d'oeil
-          // (ON-AIR-1) ; la ligne d'etat garde le temps restant.
+          // Une seance en cours se reconnait au premier coup d'oeil ; la ligne
+          // d'etat garde le temps restant.
           if (horloge.enDirect) ...<Widget>[
             const PastilleEtatSeance(etat: EtatPastilleSeance.enDirect),
             Ecart.vSm,
@@ -405,8 +404,8 @@ class _ProchaineSeance extends StatelessWidget {
             style: textes.titleSmall ?? const TextStyle(),
           ),
           Ecart.vXs,
-          // FUSEAUX (04/11/2026) : la sienne, puis celle de chaque
-          // interlocuteur (une lecture par classe).
+          // FUSEAUX : la sienne, puis celle de chaque interlocuteur (une
+          // lecture par classe).
           HeureDouble(
             groupeId: groupe.groupeId,
             instantUtc: horloge.debutUtc,

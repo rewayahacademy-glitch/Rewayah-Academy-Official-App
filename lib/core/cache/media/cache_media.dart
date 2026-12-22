@@ -15,9 +15,8 @@ abstract interface class CacheMedia {
 
   /// Depose des octets sous une cle.
   ///
-  /// Ajoute a la demande d'Agent B (`TC_CONTRACT_REQUEST_B.md` §3) : le
-  /// hors-ligne de la Bibliotheque a besoin d'ecrire un support telecharge,
-  /// ce que l'interface ne savait pas faire.
+  /// Ajoute a la demande d'Agent B : le hors-ligne de la Bibliotheque a besoin
+  /// d'ecrire un support telecharge, ce que l'interface ne savait pas faire.
   Future<void> deposer(String cle, List<int> octets);
 
   /// Relit les octets d'une cle. `null` quand rien n'est conserve.
@@ -42,18 +41,16 @@ class EvenementPhoto {
 
 /// Purge des photos de profil mises en cache.
 ///
-/// L'ADR-012 impose des photos reelles d'enfants, ce qui rend la regle de purge
-/// explicite plutot qu'implicite :
 ///
 /// - L'image mise en cache est celle **deja compressee cote serveur**, jamais
-///   l'originale. Le cache local ne conserve donc jamais un fichier plus lourd
-///   que celui deja reduit, ce qui borne l'espace disque sans effort.
+/// l'originale. Le cache local ne conserve donc jamais un fichier plus lourd
+/// que celui deja reduit, ce qui borne l'espace disque sans effort.
 /// - Le retrait est declenche par un **evenement de synchronisation**, pas par
-///   une expiration de duree. Un parent qui retire une photo ne doit pas la
-///   retrouver affichee trois jours plus tard sur l'appareil de l'enfant.
+/// une expiration de duree. Un parent qui retire une photo ne doit pas la
+/// retrouver affichee trois jours plus tard sur l'appareil de l'enfant.
 /// - [delaiMaximal] est une **borne de securite**, pas le mecanisme : si aucun
-///   evenement n'est arrive, une photo dont on a appris le changement est
-///   retiree au plus tard 24 heures apres.
+/// evenement n'est arrive, une photo dont on a appris le changement est retiree
+/// au plus tard 24 heures apres.
 class PurgePhotos {
   /// Cree la purge.
   PurgePhotos(this._cache);

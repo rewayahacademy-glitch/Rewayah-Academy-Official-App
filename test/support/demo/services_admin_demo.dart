@@ -1,6 +1,6 @@
-// Demonstration admin (AD-4) : neutralisation des services admin encore
-// adosses a Supabase. Sous `?demo=admin`, aucun ecran de l'AdminShell ne doit
-// parler au serveur (spec 26 quater) : chaque service repond « indisponible »
+// Demonstration admin : neutralisation des services admin encore adosses a
+// Supabase. Sous `?demo=admin`, aucun ecran de l'AdminShell ne doit parler au
+// serveur (spec 26 quater) : chaque service repond « indisponible »
 // (`CapaciteIndisponible`), que l'ecran affiche en clair (contrat K5), sans
 // liste vide trompeuse ni faux succes. Jamais en production (garde de
 // `mode_demonstration.dart`).
@@ -184,7 +184,7 @@ List<Override> surchargesServicesAdminIndisponibles({
     serviceAgentProvider.overrideWithValue(const ServiceAgentDemo()),
   if (!sauf.contains(servicePraxisProvider))
     servicePraxisProvider.overrideWithValue(const ServicePraxisDemo()),
-  // PX-2 : aucune proposition de Praxis, lecture qui reussit (le dossier de
+  // Aucune proposition de Praxis, lecture qui reussit (le dossier de
   // candidature ne montre alors aucun etat d'erreur sous test).
   if (!sauf.contains(servicePropositionsPraxisProvider))
     servicePropositionsPraxisProvider.overrideWithValue(
@@ -195,7 +195,7 @@ List<Override> surchargesServicesAdminIndisponibles({
     serviceQuestionsPraxisProvider.overrideWithValue(
       const QuestionsPraxisVides(),
     ),
-  // PRAXIS-VISIBLE : rien de range ni de lu, aucun objectif.
+  // Rien de range ni de lu, aucun objectif.
   if (!sauf.contains(serviceTravailPraxisProvider))
     serviceTravailPraxisProvider.overrideWithValue(const TravailPraxisVide()),
   if (!sauf.contains(annuaireObservationsProvider))

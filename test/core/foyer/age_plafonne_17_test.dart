@@ -1,10 +1,10 @@
-// AGE-17 (14/11/2026, directeur) : « le formulaire élèves (famille) permet
-// encore d'enregistrer un enfant de 18 ans ». Aucune voie du client ne
-// l'accepte ; ce test le fige : la borne est 17 dans les trois endroits ou une
-// famille donne l'age d'un enfant (formulaire du foyer, grille d'age,
-// questionnaire d'inscription), et 18 est refuse comme « hors bornes ».
-// Cote serveur : creer_profil_enfant (20261110340000) et la fonction Edge
-// creer-profil-enfant refusent deja `age >= 18` (tests Deno et SQL existants).
+// « le formulaire élèves (famille) permet encore d'enregistrer un enfant de 18
+// ans ». Aucune voie du client ne l'accepte ; ce test le fige : la borne est 17
+// dans les trois endroits ou une famille donne l'age d'un enfant (formulaire du
+// foyer, grille d'age, questionnaire d'inscription), et 18 est refuse comme «
+// hors bornes ». Cote serveur : creer_profil_enfant (20261110340000) et la
+// fonction Edge creer-profil-enfant refusent deja `age >= 18` (tests Deno et
+// SQL existants).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

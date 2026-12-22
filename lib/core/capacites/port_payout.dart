@@ -31,7 +31,7 @@ class ObligationChoisie {
   final String version;
 }
 
-/// Une obligation exclue du lot, avec sa raison rendue (§41).
+/// Une obligation exclue du lot, avec sa raison rendue.
 @immutable
 class ExclusionLot {
   /// Cree l'exclusion.
@@ -51,8 +51,8 @@ class ExclusionLot {
   final RaisonBlocage raison;
 }
 
-/// Les frais et le change connus pour un payout (§43), **seulement si le
-/// prestataire les donne** ; aucune conversion fictive.
+/// Les frais et le change connus pour un payout, **seulement si le prestataire
+/// les donne** ; aucune conversion fictive.
 @immutable
 class FraisEtChange {
   /// Cree le detail.
@@ -92,7 +92,7 @@ class FraisEtChange {
   final Montant? montantRecuAttendu;
 }
 
-/// Le resultat du preflight d'une selection (§41) : « 18 prets / 3 exclus ».
+/// Le resultat du preflight d'une selection : « 18 prets / 3 exclus ».
 @immutable
 class PreflightLot {
   /// Cree le preflight.
@@ -136,8 +136,8 @@ class PreflightLot {
   /// Frais et change, si connus.
   final FraisEtChange? fraisEtChange;
 
-  /// Vrai quand le lot est sensible : « Demander validation » remplace
-  /// « Confirmer le paiement » (§40).
+  /// Vrai quand le lot est sensible : « Demander validation » remplace «
+  /// Confirmer le paiement ».
   final bool sensible;
 }
 
@@ -178,11 +178,11 @@ class SuiviPayout {
   final DateTime? miseAJour;
 }
 
-/// Pourquoi la source refuse une soumission (§41, §47 ; DR-13). Un refus
-/// n'envoie **rien** : aucun paiement du lot n'est parti.
+/// Pourquoi la source refuse une soumission. Un refus n'envoie **rien** : aucun
+/// paiement du lot n'est parti.
 enum MotifRefusPayout {
-  /// Une obligation a ete recalculee depuis le preflight (R-FIN-18) : sa
-  /// version a change, l'ancien montant ne part pas.
+  /// Une obligation a ete recalculee depuis le preflight : sa version a change,
+  /// l'ancien montant ne part pas.
   versionChangee,
 
   /// La cle d'idempotence ou l'obligation a deja ete soumise : le suivi
@@ -216,7 +216,7 @@ class RefusPayout implements Exception {
   String toString() => 'RefusPayout(${motif.name}, $obligationIds)';
 }
 
-/// Une demande de validation deposee (§21.4) : « Validation demandee ».
+/// Une demande de validation deposee : « Validation demandee ».
 @immutable
 class DemandeValidationDeposee {
   /// Cree la demande.
@@ -236,9 +236,9 @@ class DemandeValidationDeposee {
   final EtatDemandeValidation etat;
 }
 
-/// Le payout (CPT-BR-02).
+/// Le payout.
 abstract interface class PortPayout {
-  /// Le preflight d'une selection (§41).
+  /// Le preflight d'une selection.
   Future<PreflightLot> preflight(List<ObligationChoisie> selection);
 
   /// Soumet les seuls prets d'un preflight, une fois, avec la cle
@@ -254,7 +254,7 @@ abstract interface class PortPayout {
   /// Le suivi d'un payout (depuis le webhook du prestataire).
   Future<SuiviPayout> suivre(String payoutId);
 
-  /// Demande une validation pour un payout sensible (§21.4), une fois par
+  /// Demande une validation pour un payout sensible, une fois par
   /// [cleIdempotence].
   Future<DemandeValidationDeposee> demanderValidation({
     required String obligationId,
@@ -263,7 +263,7 @@ abstract interface class PortPayout {
   });
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-02).
+/// **Aucune source serveur a ce jour**.
 class PayoutIndisponible implements PortPayout {
   /// Cree l'implementation.
   const PayoutIndisponible();
@@ -297,11 +297,11 @@ final Provider<PortPayout> portPayoutProvider = Provider<PortPayout>(
   (Ref _) => const PayoutIndisponible(),
 );
 
-/// PORTS-DIRECTION (pilote, 11/11/2026) : vrai quand le paiement d'un lot (« Payer », « Payer la sélection ») a un serveur,
-/// c'est-a-dire quand [portPayoutProvider] n'est plus [PayoutIndisponible]. Faux en production
-/// tant qu'aucun adaptateur n'est branche dans `lib/main.dart` : l'entree
-/// n'est pas montree, jamais un « indisponible ». La demonstration le
-/// surcharge et la garde ouverte.
+/// Vrai quand le paiement d'un lot (« Payer », « Payer la sélection ») a un
+/// serveur, c'est-a-dire quand [portPayoutProvider] n'est plus
+/// [PayoutIndisponible]. Faux en production tant qu'aucun adaptateur n'est
+/// branche dans `lib/main.dart` : l'entree n'est pas montree, jamais un «
+/// indisponible ». La demonstration le surcharge et la garde ouverte.
 final Provider<bool> payoutOuvertProvider = Provider<bool>(
   (Ref ref) => ref.watch(portPayoutProvider) is! PayoutIndisponible,
   // Lue sous la portee de la demonstration, qui surcharge le port.

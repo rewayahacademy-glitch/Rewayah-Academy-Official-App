@@ -1,8 +1,8 @@
-// GESTES-DU-SERVEUR (pilote, 16/11/2026) : l'ecran n'affiche que les gestes que
-// le serveur sert pour la ligne (cle `gestes`), et ceux qu'il sait faire. Le menu
-// « ... » d'un dossier en Salle de verification, le serveur servant un geste que
-// l'ecran ne sait pas faire (restreindre) : il n'est pas montre. 360,
-// francais et arabe. Donnees fictives. Saute sans CAPTURE_DIR.
+// L'ecran n'affiche que les gestes que le serveur sert pour la ligne (cle
+// `gestes`), et ceux qu'il sait faire. Le menu « ... » d'un dossier en Salle de
+// verification, le serveur servant un geste que l'ecran ne sait pas faire
+// (restreindre) : il n'est pas montre. 360, francais et arabe. Donnees
+// fictives. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

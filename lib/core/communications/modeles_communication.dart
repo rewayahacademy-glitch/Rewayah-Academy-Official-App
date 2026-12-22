@@ -1,11 +1,10 @@
-// Les modeles d'interface du socle Communications V1 (COM-F, spec section 19,
-// section 20, lexique section 22).
+// Les modeles d'interface du socle Communications V1.
 //
 // Ce sont des modeles NEUTRES : deja nettoyes par le port qui les rend, ils ne
-// portent aucun role, aucune URL de stockage, aucun chemin interne, aucun
-// jeton (spec section 12). Un widget lit ce qui est ici (un niveau
-// d'attention, un objet lie, une fonction deja redigee), jamais le role de la
-// personne connectee (lib/CLAUDE.md : un widget lit une capacite).
+// portent aucun role, aucune URL de stockage, aucun chemin interne, aucun jeton
+// (spec section 12). Un widget lit ce qui est ici (un niveau d'attention, un
+// objet lie, une fonction deja redigee), jamais le role de la personne
+// connectee.
 //
 // Les voies (messages, vocal, Communaute, Studio, annonces) composent leurs
 // propres modeles au-dessus de ceux-ci ; elles ne redefinissent pas un
@@ -110,8 +109,7 @@ class IndicateurAttention {
 }
 
 /// La nature de l'objet metier auquel un fil, une activite ou un element
-/// enregistre est rattache (spec section 20, `ContextThreadHeader` ;
-/// COM-BR-01).
+/// enregistre est rattache.
 enum TypeObjetLie {
   /// Une Classe.
   classe,
@@ -140,15 +138,13 @@ enum TypeObjetLie {
   /// Une annonce.
   annonce,
 
-  /// Le profil de paiement d'un beneficiaire (CPT-BR-11, contrat C-12) :
-  /// objet du fil metier « Profil de paiement » ouvert par la relance du
-  /// Comptable. Aucune messagerie Finance (R-FIN-21) : c'est un fil metier
-  /// comme un autre. Chaine du contrat : `profilPaiement`.
+  /// Le profil de paiement d'un beneficiaire : objet du fil metier « Profil de
+  /// paiement » ouvert par la relance du Comptable. Aucune messagerie Finance :
+  /// c'est un fil metier comme un autre. Chaine du contrat : `profilPaiement`.
   profilPaiement,
 
-  /// La candidature d'un candidat enseignant (MESSAGES-CANDIDAT, CAND-Q06) :
-  /// objet du fil entre le candidat et la direction. Chaine du contrat :
-  /// `candidature`.
+  /// La candidature d'un candidat enseignant : objet du fil entre le candidat
+  /// et la direction. Chaine du contrat : `candidature`.
   candidature,
 
   /// Un autre objet autorise par le serveur.
@@ -193,9 +189,8 @@ class ObjetLie {
   /// Le nom de l'objet, deja redige et nettoye par le port.
   final String libelle;
 
-  /// Le chemin interne qui ouvre l'objet dans son module canonique ; `null`
-  /// si l'objet n'a pas de destination (la ligne est alors rendue sans
-  /// chevron, R-COM-11).
+  /// Le chemin interne qui ouvre l'objet dans son module canonique ; `null` si
+  /// l'objet n'a pas de destination.
   final String? destination;
 
   /// Deux objets lies sont le meme objet s'ils ont le meme type et le meme
@@ -235,10 +230,9 @@ class Participant {
   /// Identifiant stable.
   final String id;
 
-  /// L'identifiant de profil quand le participant est **une personne**
-  /// (nature `profil`), source de sa photo par le fournisseur unique
-  /// (PHOTOS-2b) ; `null` pour l'Administration ou une famille, qui gardent
-  /// leurs initiales.
+  /// L'identifiant de profil quand le participant est **une personne** (nature
+  /// `profil`), source de sa photo par le fournisseur unique ; `null` pour
+  /// l'Administration ou une famille, qui gardent leurs initiales.
   final String? profilId;
 
   /// Le nom tel qu'il s'affiche, deja autorise (prenom, ou titre et nom).
@@ -250,14 +244,14 @@ class Participant {
   /// Vrai pour la personne qui lit.
   final bool estSoi;
 
-  /// Vrai quand le participant est l'equipe (nature `equipe` cote serveur) :
-  /// il s'affiche « #Ra_staff » avec l'icone de l'application (`MarqueStaff`,
-  /// decision du directeur du 14/11/2026), jamais avec le nom d'une personne.
+  /// Vrai quand le participant est l'equipe (nature `equipe` cote serveur) : il
+  /// s'affiche « #Ra_staff » avec l'icone de l'application, jamais avec le nom
+  /// d'une personne.
   final bool equipe;
 
   /// Vrai quand le participant est un compte officiel de l'academie (Praxis) :
-  /// son nom s'affiche « #Ra_Praxis » (`nom_officiel.dart`, SECRETAIRE-IA
-  /// §9). Indicateur du serveur (cle `officiel`), `false` s'il manque.
+  /// son nom s'affiche « #Ra_Praxis ». Indicateur du serveur (cle `officiel`),
+  /// `false` s'il manque.
   final bool officiel;
 
   /// Le code du compte officiel (`'praxis'`, serveur : `compte_officiel`), ou
@@ -282,8 +276,8 @@ class Participant {
 ///
 /// [etat] reprend [EtatEnvoiMessage] du fil partage (`FilDiscussion`) : un
 /// message lu depuis le serveur vaut `envoye` ; un message ecrit ici reste
-/// `enCours` jusqu'a l'accuse du serveur, et passe a `echec` (« non
-/// confirme ») sinon, jamais a un faux succes (COM-BR-02).
+/// `enCours` jusqu'a l'accuse du serveur, et passe a `echec` (« non confirme »)
+/// sinon, jamais a un faux succes.
 @immutable
 class MessageCommunication {
   /// Cree le message.
@@ -301,20 +295,20 @@ class MessageCommunication {
     this.cleIdempotence,
   });
 
-  /// PE-D1 (MESSAGERIE-FIABLE) : la cle d'envoi du message, telle que le
-  /// serveur l'a recue, rendue SEULEMENT pour un message de la personne qui lit
-  /// (`com_lire_fil_page`) ; `null` sinon, ou avec un serveur plus ancien. Elle
-  /// rapproche la bulle locale de son message confirme, jamais le texte.
+  /// PE-D1 : la cle d'envoi du message, telle que le serveur l'a recue, rendue
+  /// SEULEMENT pour un message de la personne qui lit (`com_lire_fil_page`) ;
+  /// `null` sinon, ou avec un serveur plus ancien. Elle rapproche la bulle
+  /// locale de son message confirme, jamais le texte.
   final String? cleIdempotence;
 
-  /// IMAGES-MESSAGERIE : l'image du message (place reservee, couleur
-  /// moyenne, etat), ou `null`. Lue avec le fil, sans requete de plus.
+  /// L'image du message (place reservee, couleur moyenne, etat), ou `null`. Lue
+  /// avec le fil, sans requete de plus.
   final ImageMessage? image;
 
-  /// IMAGES-MESSAGERIE : le nombre de coeurs actuellement donnes.
+  /// Le nombre de coeurs actuellement donnes.
   final int coeurs;
 
-  /// IMAGES-MESSAGERIE : la personne qui lit a donne le sien.
+  /// La personne qui lit a donne le sien.
   final bool aimeParMoi;
 
   /// Identifiant stable, pour qu'un message ne soit jamais annonce deux fois.
@@ -347,7 +341,7 @@ class MessageCommunication {
 /// discussions.
 ///
 /// Un fil n'existe a l'ecran que si le serveur l'a autorise : un refus est un
-/// fil absent, jamais un fil vide (COM-BR-01).
+/// fil absent, jamais un fil vide.
 @immutable
 class ResumeFil {
   /// Cree le resume.
@@ -374,8 +368,8 @@ class ResumeFil {
   /// Le debut du dernier message, deja tronque par le port ; `null` si aucun.
   final String? apercu;
 
-  /// IMAGES-CORRECTIF : le dernier message est une photo sans legende ; la
-  /// liste dit « Photo » avec une petite icone, jamais le texte de remplissage.
+  /// Le dernier message est une photo sans legende ; la liste dit « Photo »
+  /// avec une petite icone, jamais le texte de remplissage.
   final bool apercuPhoto;
 
   /// L'instant du dernier message (UTC) ; `null` si le fil est encore vide.
@@ -384,8 +378,8 @@ class ResumeFil {
   /// Ce que le badge doit dire de ce fil.
   final IndicateurAttention attention;
 
-  /// NOUVEAU-FILS (migration 20261129510000) : le serveur dit que la
-  /// conversation a moins de 7 jours et qu'aucun membre de l'equipe ne l'a lue.
-  /// Vrai seulement pour l'equipe ; l'ecran ne decide rien.
+  /// Le serveur dit que la conversation a moins de 7 jours et qu'aucun membre
+  /// de l'equipe ne l'a lue. Vrai seulement pour l'equipe ; l'ecran ne decide
+  /// rien.
   final bool nouveau;
 }

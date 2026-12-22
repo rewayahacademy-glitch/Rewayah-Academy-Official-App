@@ -202,7 +202,6 @@ class LigneArrivee {
   /// L'identifiant de la demande.
   final String id;
 
-  /// La reference `CAND-00000`.
   final String reference;
 
   /// Famille ou eleve adulte.

@@ -1,6 +1,4 @@
-// LIENS-PROMOTION (directeur, 22/12/2026 : « un outil pour créer des liens
-// personnalisés pour permettre de suivre les promotions et savoir quelle source
-// nous apporte le plus de trafic »). Le serveur compte et classe (migration
+// Le serveur compte et classe (migration
 // 20261222600000) ; ici, les liens, ce qu'ils apportent et leur adresse.
 
 import 'package:flutter/foundation.dart';

@@ -63,14 +63,12 @@ GroupeEnseignant _groupe({
 List<Override> _surcharges(FauxServiceEnseignant enseignant) => <Override>[
   serviceEnseignantProvider.overrideWithValue(enseignant),
   serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-  // CL-4.4 : la carte de seance lit la Classe par le port des groupes ; sans
-  // seance, elle le dit, et le reste de la fiche reste lu.
   groupeProvider(_groupeId).overrideWith((Ref _) async => null),
-  // Lot salle 3 (25/10/2026) : la carte lit l'horloge de la Classe ; aucune
-  // seance ni occurrence ici, elle dit « Aucune seance prevue ».
+  // Lot salle 3 : la carte lit l'horloge de la Classe ; aucune seance ni
+  // occurrence ici, elle dit « Aucune seance prevue ».
   portHorlogeSeanceProvider.overrideWithValue(const PortHorlogeMuet()),
-  // H23 (18/12/2026) : une Classe absente de ses groupes est cherchee parmi
-  // ses remplacements ; aucun ici, la fiche reste « introuvable ».
+  // Une Classe absente de ses groupes est cherchee parmi ses remplacements ;
+  // aucun ici, la fiche reste « introuvable ».
   offresCommunesProvider.overrideWith(
     (Ref _) => Stream<List<OffreCommune>>.value(const <OffreCommune>[]),
   ),
@@ -126,7 +124,7 @@ List<RouteBase> _routes() => <RouteBase>[
   ),
 ];
 
-/// La position de reprise lue au serveur, fixee (CAHIER-C1).
+/// La position de reprise lue au serveur, fixee.
 class _PositionFixe extends PositionRepriseAbsente {
   const _PositionFixe(this.page);
 
@@ -137,10 +135,9 @@ class _PositionFixe extends PositionRepriseAbsente {
 }
 
 void main() {
-  // Lot salle 3 (pilote, 25/10/2026, test K4 du directeur, Classe « Test
-  // 03 ») : `mes_groupes_famille_v` ne rend rien a l'enseignant (le faux du
-  // port rend `null`, comme la base) ; la carte lit l'horloge de la Classe et
-  // propose « Rejoindre la salle » pendant une seance en cours.
+  // Lot salle 3 : `mes_groupes_famille_v` ne rend rien a l'enseignant (le faux
+  // du port rend `null`, comme la base) ; la carte lit l'horloge de la Classe
+  // et propose « Rejoindre la salle » pendant une seance en cours.
   testWidgets('enseignant, seance en cours : « Rejoindre la salle », jamais '
       '« Aucune seance prevue »', (WidgetTester tester) async {
     _fenetreHaute(tester);
@@ -252,13 +249,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // CL-4.4b : le nom de la Classe EST le titre ; plus de « Fiche du
-      // groupe ».
       expect(find.text('Perles du Coran'), findsOneWidget);
       expect(find.text('Fiche du groupe'), findsNothing);
-      // Le type de groupe, information pedagogique (revue CL-4.R, m7) : les
-      // libelles de public existent deja sous `admin.groupes.*`, aucune cle
-      // jumelle n'a ete creee.
+      // Le type de groupe, information pedagogique : les libelles de public
+      // existent deja sous `admin.groupes.*`, aucune cle jumelle n'a ete creee.
       expect(find.text(t.admin.groupes.typeEnfant), findsOneWidget);
       expect(find.text(t.admin.groupes.typeAdulte), findsNothing);
       // Le rendez-vous hebdomadaire, sur une ligne discrete.
@@ -266,8 +260,8 @@ void main() {
         find.text(
           t.enseignant.ficheGroupe.creneauHebdo(
             jour: t.disponibilites.joursLongs[2],
-            // HORLOGE-ET-LIEU (13/11/2026) : sans lecture du fuseau de la classe,
-            // son heure est dite avec la ville de son fuseau.
+            // Sans lecture du fuseau de la classe, son heure est dite avec la
+            // ville de son fuseau.
             heure: '17:00 (heure de Paris)',
           ),
         ),
@@ -567,7 +561,7 @@ void main() {
       expect(find.text('journee'), findsNothing);
     });
 
-    // R1 : ouvert par-dessus un ecran, le Retour y ramene (branche `pop`).
+    // Ouvert par-dessus un ecran, le Retour y ramene (branche `pop`).
     testWidgets('ouverte par-dessus, le retour ramene a l ecran precedent', (
       WidgetTester tester,
     ) async {
@@ -605,7 +599,7 @@ void main() {
       WidgetTester tester,
     ) async {
       // 1200 de large : la fiche passe a deux colonnes, et l'action de revue
-      // reste atteignable. [RESPONSIVE]
+      // reste atteignable.
       _fenetreHaute(tester);
       await tester.pumpWidget(
         hoteRoutant(
@@ -709,7 +703,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // N2 du directeur (27/09) : l'indicateur invente est retire.
       for (final String mot in <String>[
         'Présence régulière',
         'À renforcer',
@@ -826,7 +819,7 @@ void main() {
       serviceReseauProvider.overrideWithValue(
         FauxServiceReseau(horsLigneRendu: horsLigne),
       ),
-      // Lot salle 3 (25/10/2026) : la carte lit l'horloge de la Classe, plus
+      // Lot salle 3 : la carte lit l'horloge de la Classe, plus
       // `groupeProvider` ; c'est sa lecture qui echoue ici.
       horlogeClasseLueProvider(_groupeId)
           .overrideWith((Ref _) async => throw StateError('lecture coupee')),
@@ -868,10 +861,9 @@ void main() {
       expect(find.text(t.classe.entree.reessayer), findsOneWidget);
     });
 
-    // FINITIONS-CORR2-1 (3) : la phrase entiere de cause probable posee dans
-    // le message en style titre faisait 14 lignes en gras a 320 px texte x2.
-    // Le message, rendu, tient en 4 lignes au plus ; la cause est dans
-    // l'invitation, en style courant.
+    // La phrase entiere de cause probable posee dans le message en style titre
+    // faisait 14 lignes en gras a 320 px texte x2. Le message, rendu, tient en
+    // 4 lignes au plus ; la cause est dans l'invitation, en style courant.
     group('320 texte x2 : message court (polices du depot)', () {
       setUpAll(chargerPolicesDuDepot);
       for (final TextDirection sens in TextDirection.values) {

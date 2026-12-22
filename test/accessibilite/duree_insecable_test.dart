@@ -1,10 +1,10 @@
-// DUREE-INSECABLE-1 : une duree ne se scinde jamais sur deux lignes.
+// Une duree ne se scinde jamais sur deux lignes.
 //
 // « Cours dans 3 h / 28 », « 2 h / 59 », « 45 / min » a 320 px et texte x2
 // (carte de seance `CarteSession`, Accueil famille, Accueil Mode
 // Accessibilite). Le formatage partage des durees (`LibellesGroupe`) pose des
-// espaces insecables entre le nombre et son unite ; la phrase passe a la
-// ligne AVANT la duree, jamais dedans.
+// espaces insecables entre le nombre et son unite ; la phrase passe a la ligne
+// AVANT la duree, jamais dedans.
 //
 // Mesure en vraies polices : chaque duree rendue occupe une seule ligne
 // (`mesurerDurees`, `test/support/aucun_mot_coupe.dart`).

@@ -1,20 +1,14 @@
-// L'adaptateur Supabase du candidat (`PortMaCandidature`), sur les RPC du lot
-// CAND-L2A1 (`20261022000000_cand_l2a1_moteur_salle_examen.sql`) et de L6 :
-// `conditions_remuneration_candidat`, `questionnaire_salle_examen`,
-// `enregistrer_reponses_salle_examen`, `envoyer_reponses_salle_examen`,
-// `retrait_candidat`, `options_paiement_confirmees`.
-//
 // Les refus metier arrivent **dans la reponse** (`{"erreur": "..."}`), jamais
 // en exception : le serveur les rend pour qu'ils ne laissent aucune ecriture.
-// 42501 dit « non autorise » (compte hors du cadre d'une candidature en
-// cours). Une panne de reseau devient [HorsLigneCandidature] : ce qui a ete
-// envoye est alors non confirme, et l'ecran le dit.
+// 42501 dit « non autorise » (compte hors du cadre d'une candidature en cours).
+// Une panne de reseau devient [HorsLigneCandidature] : ce qui a ete envoye est
+// alors non confirme, et l'ecran le dit.
 //
-// L'etat n'est jamais lu ici : `etat_dossier()` reste la seule source de
-// l'etat de la candidature. Les envois rendent le bloc `candidature` relu.
+// L'etat n'est jamais lu ici : `etat_dossier()` reste la seule source de l'etat
+// de la candidature. Les envois rendent le bloc `candidature` relu.
 //
 // Aucun montant n'est lu : `parElevePresentEtParHeure` et `devise` ne sont pas
-// parcourus, meme si le serveur les rendait encore (decision du 22/10/2026).
+// parcourus, meme si le serveur les rendait encore.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -198,17 +192,6 @@ class MaCandidatureSupabase implements PortMaCandidature {
       await _appel(_client, 'retrait_candidat', <String, dynamic>{
         'p_version_attendue': versionAttendue,
         'p_cle_idempotence': cleIdempotence,
-      }),
-    );
-    _refus(brut);
-    return _candidatureRelue(brut);
-  }
-
-  @override
-  Future<CandidatureDossier> modifierPaysVersement(String pays) async {
-    final Map<String, dynamic> brut = _objet(
-      await _appel(_client, 'modifier_mon_pays_versement', <String, dynamic>{
-        'p_pays': pays,
       }),
     );
     _refus(brut);

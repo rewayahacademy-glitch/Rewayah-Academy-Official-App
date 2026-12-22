@@ -1,11 +1,11 @@
-// WHATSAPP-FAMILLE (23/11/2026) : le numero WhatsApp de la famille, lu et
-// corrige par la famille elle-meme (RPC `mon_whatsapp` et
-// `definir_mon_whatsapp`, migration 20261201018500). Les comptes inscrits avant
-// la demande n'ont pas de numero : rien n'est invente, l'accueil le demande.
+// Le numero WhatsApp de la famille, lu et corrige par la famille elle-meme (RPC
+// `mon_whatsapp` et `definir_mon_whatsapp`, migration 20261201018500). Les
+// comptes inscrits avant la demande n'ont pas de numero : rien n'est invente,
+// l'accueil le demande.
 //
-// LOT 5A (14/12/2026, ligne 42) : `mon_whatsapp` rend aussi `demandeLe`, le
-// jour ou la direction a demande le numero (« Demander le numero ») ; la
-// ligne de l'accueil le dit. La notification informe seulement.
+// `mon_whatsapp` rend aussi `demandeLe`, le jour ou la direction a demande le
+// numero (« Demander le numero ») ; la ligne de l'accueil le dit. La
+// notification informe seulement.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

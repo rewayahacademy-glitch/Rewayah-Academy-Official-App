@@ -1,7 +1,3 @@
-// ADM-21 sur le VRAI routeur (demonstration d'administration) : la file ouvre la
-// candidature par sa reference dans l'adresse ; l'adresse tapee ou rechargee
-// ouvre la meme page ; le retour ramene a la file ; une adresse inconnue dit
-// « absente » au lieu d'une page vide.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

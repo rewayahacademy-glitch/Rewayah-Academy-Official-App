@@ -1,17 +1,14 @@
-// « Nouvelle obligation » (FIN-CPT-W06 ; spec §22.3, §34 ; K-57).
-// **Propriete de la voie CPT-CTR** (`20_comptable/02_DECOUPAGE.md`).
-//
-// Une tache focalisee (`Routes.estTacheFocaliseeComptable`) : sans barre
-// basse sur telephone, sans actions de coquille. Formulaire semi-automatique
-// (K-57) dans cet ordre : on **preremplit** (beneficiaire propose, echeance,
-// centre de cout, devise rendus par la source), on **propose** (les
-// contractuels connus, les centres de cout), on **saisit en dernier** (l'objet
-// et le montant, parce qu'une facture externe n'est connue que de celui qui
-// la recoit). Le montant se saisit ici et nulle part ailleurs : il est fige a
-// l'approbation (§22.3). Atteinte seulement si la source rend la capacite
-// `creerObligation` ; sinon la raison rendue s'affiche, sans formulaire
-// (§34). Ecrit par `portObligationsContractuelsProvider.creer` (CPT-BR-08),
-// une fois (cle d'idempotence generee a l'ouverture).
+// Une tache focalisee (`Routes.estTacheFocaliseeComptable`) : sans barre basse
+// sur telephone, sans actions de coquille. Formulaire semi-automatique (K-57)
+// dans cet ordre : on **preremplit** (beneficiaire propose, echeance, centre de
+// cout, devise rendus par la source), on **propose** (les contractuels connus,
+// les centres de cout), on **saisit en dernier** (l'objet et le montant, parce
+// qu'une facture externe n'est connue que de celui qui la recoit). Le montant
+// se saisit ici et nulle part ailleurs : il est fige a l'approbation. Atteinte
+// seulement si la source rend la capacite `creerObligation` ; sinon la raison
+// rendue s'affiche, sans formulaire. Ecrit par
+// `portObligationsContractuelsProvider.creer`, une fois (cle d'idempotence
+// generee a l'ouverture).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -65,7 +62,7 @@ class _NouvelleObligationPageState
   final TextEditingController _montant = TextEditingController();
 
   /// Generee une fois a l'ouverture et rejouee telle quelle : une double
-  /// reception n'agit qu'une fois (`CPT-BR.md` §1).
+  /// reception n'agit qu'une fois.
   final String _cleIdempotence = 'ctr-${DateTime.now().microsecondsSinceEpoch}';
 
   bool _initialise = false;
@@ -236,10 +233,10 @@ class _NouvelleObligationPageState
   }
 }
 
-/// La colonne du formulaire et de son pied, bornee a la largeur d'un
-/// formulaire (`AppPage.largeurFormulaire`) et calee au debut de la ligne :
-/// au bureau, une tache focalisee ne s'etire pas sur 1 120 px (CPT-RC, revue
-/// CPT-R m4). Sur telephone et tablette etroite, toute la largeur.
+/// La colonne du formulaire et de son pied, bornee a la largeur d'un formulaire
+/// (`AppPage.largeurFormulaire`) et calee au debut de la ligne : au bureau, une
+/// tache focalisee ne s'etire pas sur 1 120 px. Sur telephone et tablette
+/// etroite, toute la largeur.
 class _ColonneFormulaire extends StatelessWidget {
   const _ColonneFormulaire({required this.child});
 
@@ -470,8 +467,7 @@ class _Formulaire extends StatelessWidget {
           decoration: InputDecoration(
             labelText: c.champObjet,
             hintText: c.aideObjet,
-            // 320 px, texte x2 : l'aide passe a la ligne au lieu d'une
-            // ellipse (CPT-FUS).
+            // 320 px, texte x2 : l'aide passe a la ligne au lieu d'une ellipse.
             hintMaxLines:
                 MediaQuery.textScalerOf(context).scale(AppSpacing.lg) /
                         AppSpacing.lg >=
@@ -487,9 +483,8 @@ class _Formulaire extends StatelessWidget {
         TextField(
           key: const ValueKey<String>('champ-justificatif'),
           controller: justificatif,
-          // Un libelle compose (et non `labelText`, une seule ligne) : a
-          // 320 px, texte x2, il passe a la ligne au lieu d'une ellipse
-          // (CPT-FUS).
+          // Un libelle compose (et non `labelText`, une seule ligne) : a 320
+          // px, texte x2, il passe a la ligne au lieu d'une ellipse.
           decoration: InputDecoration(label: Text(c.champRefJustificatif)),
         ),
         Ecart.vLg,

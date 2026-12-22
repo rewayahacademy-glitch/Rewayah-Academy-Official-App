@@ -1,4 +1,4 @@
-// Les reponses d'une candidature, mises en mots pour la direction (`ADM-21`).
+// Les reponses d'une candidature, mises en mots pour la direction.
 //
 // Le serveur rend des **codes** (`hafs`, `coran_entier`, `Africa/Dakar`...),
 // jamais des libelles : chaque reponse se dit par les textes du questionnaire

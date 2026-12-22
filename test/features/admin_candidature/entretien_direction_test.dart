@@ -1,18 +1,18 @@
-// V2-a (04/11/2026) : le bloc Entretien de la fiche candidature (ADM-21).
+// Le bloc Entretien de la fiche candidature.
 //
 // Ce que le test prouve :
 // - l'adaptateur traduit chaque refus du serveur, envoie le debut en UTC avec
-//   la version attendue et la cle, et ne garde que les entretiens de la
-//   candidature ;
-// - les trois capacites de V1-a sont lues (une cle absente vaut faux, une
-//   regle desactivee vaut `null`) ;
-// - « Planifier l'entretien » n'est propose que si le serveur l'ouvre et que
-//   la candidature attend un entretien ; rien ne part tant qu'il manque un
-//   champ ; le geste part avec la version attendue ; le refus des fondateurs se
-//   dit en mots, dans la feuille ;
+// la version attendue et la cle, et ne garde que les entretiens de la
+// candidature ;
+// - les trois capacites de V1-a sont lues (une cle absente vaut faux, une regle
+// desactivee vaut `null`) ;
+// - « Planifier l'entretien » n'est propose que si le serveur l'ouvre et que la
+// candidature attend un entretien ; rien ne part tant qu'il manque un champ ;
+// le geste part avec la version attendue ; le refus des fondateurs se dit en
+// mots, dans la feuille ;
 // - l'entretien ouvert montre la date, les fondateurs, les participants, les
-//   comptes rendus et les entrees et sorties ; ajouter, retirer et consigner
-//   passent chacun par une feuille ; hors ligne, aucun geste ;
+// comptes rendus et les entrees et sorties ; ajouter, retirer et consigner
+// passent chacun par une feuille ; hors ligne, aucun geste ;
 // - sans port, la section dit qu'elle attend son branchement.
 
 import 'package:flutter/material.dart';
@@ -522,7 +522,6 @@ void main() {
     });
   });
 
-  // DEPLACER-ENTRETIEN (BE-1j, pilote 17/11/2026) : « Deplacer l'entretien ».
   group('Deplacer', () {
     final EntretienCandidature avenir = EntretienCandidature(
       sessionId: 's1',
@@ -735,9 +734,8 @@ void main() {
     });
   }
 
-  // Captures de recette (sautees sans CAPTURE_DIR, voir
-  // test/capture/LISEZ-MOI.md) : le bandeau du refus en arabe, a 1440 et a
-  // 390, avec les polices reelles du depot.
+  // Captures de recette : le bandeau du refus en arabe, a 1440 et a 390, avec
+  // les polices reelles du depot.
   group('Capture : TEXTES-NEUTRES', skip: sautSansCapture, () {
     setUpAll(() async {
       await chargerPolicesDuDepot();

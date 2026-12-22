@@ -79,8 +79,7 @@ final Provider<bool> moderationDemonstrationProvider = Provider<bool>(
 );
 
 /// La regle de la politique anti-promotion que vise [motif] ; nulle pour un
-/// motif hors de la politique (spec section 4.1, section 5.2, section 22 ;
-/// memes textes que COM-COMU-2).
+/// motif hors de la politique.
 String? regleVisee(MotifSignalement motif) {
   final r = t.com.annonces.administration.moderation.regleMotif;
   return switch (motif) {
@@ -246,8 +245,6 @@ class _FileModerationState extends ConsumerState<FileModeration> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final m = t.com.annonces.administration.moderation;
     final AsyncValue<CapacitesModeration> capacitesLues = ref.watch(
@@ -283,7 +280,7 @@ class _FileModerationState extends ConsumerState<FileModeration> {
                 erreur,
                 horsLigne: ref.watch(horsLigneProvider).value ?? false,
                 onReessayer: _relire,
-                // La page porte le bandeau (COM-R-4 8.3-2).
+                // La page porte le bandeau.
                 sousBandeau: true,
               ),
       );
@@ -378,7 +375,6 @@ class _FileModerationState extends ConsumerState<FileModeration> {
 
   LigneRubrique _ligne(ElementModeration e, {bool? selectionnee}) {
     final m = t.com.annonces.administration.moderation;
-    // HEURES-PROFIL H2 : a l'heure du profil.
     final DateTime le = chezMoi(e.signaleLe);
     final ActionModeration? decision = _decisions[e.id];
     return LigneRubrique(
@@ -587,9 +583,9 @@ class _Detail extends StatelessWidget {
   }
 }
 
-/// La politique anti-promotion, en contexte de la file : le rappel des
-/// regles de la Communaute (memes textes que COM-COMU-2), puis l'absence de
-/// sanction automatique. Elle se rappelle, elle ne detecte rien.
+/// La politique anti-promotion, en contexte de la file : le rappel des regles
+/// de la Communaute, puis l'absence de sanction automatique. Elle se rappelle,
+/// elle ne detecte rien.
 class _Politique extends StatelessWidget {
   const _Politique();
 

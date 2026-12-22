@@ -119,9 +119,9 @@ void main() {
   Finder dans(Key parent, Finder f) =>
       find.descendant(of: find.byKey(parent), matching: f);
 
-  /// Aucun chiffre economique invente (F12), aucune carte enregistree ni
-  /// rail de magasin (guide V4 §1.6), aucune Classe (F6), jamais « admin »
-  /// (K-53.6), jamais un succes.
+  /// Aucun chiffre economique invente (F12), aucune carte enregistree ni rail
+  /// de magasin, aucune Classe (F6), jamais « admin » (K-53.6), jamais un
+  /// succes.
   void rienDInvente() {
     for (final Pattern interdit in <Pattern>[
       '%',
@@ -182,9 +182,9 @@ void main() {
       ),
       findsNWidgets(4),
     );
-    // Aucun montant choisi d'avance (F11) : chaque montant est desactive
-    // tant que son profil n'est pas coche (guide V4 §5.3), aucun bouton
-    // actif sans choix, et la phrase qui dit pourquoi.
+    // Aucun montant choisi d'avance (F11) : chaque montant est desactive tant
+    // que son profil n'est pas coche, aucun bouton actif sans choix, et la
+    // phrase qui dit pourquoi.
     for (final String id in <String>[_mamadou, _mariama, _aicha, _oumar]) {
       expect(actif(tester, RechargeFoyerPage.plusDe(id)), isFalse);
       expect(actif(tester, RechargeFoyerPage.moinsDe(id)), isFalse);
@@ -264,7 +264,7 @@ void main() {
     expect(find.text(t.commun.etape.sur(n: 2, total: 2)), findsNothing);
     expect(find.text(t.adulte.recharge.recapitulatif), findsOneWidget);
     // Une ligne par beneficiaire choisi, separee (F11) : qui recoit, montant
-    // paye, une seule fois (LG-33) ; aucune remise rendue, aucune ligne.
+    // paye, une seule fois ; aucune remise rendue, aucune ligne.
     for (final (String id, String prenom, String montant)
         in <(String, String, String)>[
           (_mamadou, 'Mamadou', t.adulte.demo.donnees.prixOffreB),
@@ -317,8 +317,8 @@ void main() {
       tester.getTopLeft(payer).dy - tester.getBottomLeft(moyen).dy,
       AppSpacing.lg,
     );
-    // FN-115 : les conditions de remboursement et de contestation se lisent
-    // avant de payer, juste sous « Payer ».
+    // Les conditions de remboursement et de contestation se lisent avant de
+    // payer, juste sous « Payer ».
     final Finder conditions = find.byKey(RechargeFoyerPage.conditionsKey);
     expect(conditions, findsOneWidget);
     expect(
@@ -485,9 +485,8 @@ void main() {
     }
     expect(find.byKey(RechargeFoyerPage.recapitulatifKey), findsNothing);
     expect(find.text(t.adulte.recharge.raisonAucun), findsOneWidget);
-    // Le retour : les paiements du foyer.
-    // SANS-BARRE-FIXE : la tete (et son disque retour) defile avec le
-    // contenu (PLAN-TROIS-SALLES §2.2) ; on la fait revenir dans la vue.
+    // Le retour : les paiements du foyer. La tete (et son disque retour) defile
+    // avec le contenu ; on la fait revenir dans la vue.
     await taper(tester, find.byType(DisqueRetour));
     expect(find.byType(PaiementsComptePage), findsOneWidget);
   });
@@ -521,9 +520,8 @@ void main() {
       isNull,
     );
     rienDInvente();
-    // Le retour mene aux paiements du foyer, ou l'on verifie.
-    // SANS-BARRE-FIXE : la tete (et son disque retour) defile avec le
-    // contenu (PLAN-TROIS-SALLES §2.2) ; on la fait revenir dans la vue.
+    // Le retour mene aux paiements du foyer, ou l'on verifie. La tete (et son
+    // disque retour) defile avec le contenu ; on la fait revenir dans la vue.
     await taper(tester, find.byType(DisqueRetour));
     expect(find.byType(PaiementsComptePage), findsOneWidget);
     expect(find.byType(RechargeFoyerPage), findsNothing);
@@ -617,8 +615,8 @@ void main() {
     }
 
     Future<void> jusquAuRecapitulatif(WidgetTester tester) async {
-      // H22 (18/12/2026) : un seul montant propose, il est retenu a la
-      // coche ; il n'y a ni « moins » ni « plus ».
+      // Un seul montant propose, il est retenu a la coche ; il n'y a ni « moins
+      // » ni « plus ».
       await taper(tester, find.byKey(RechargeFoyerPage.caseDe('b1')));
       // « Payer » sous le moyen de paiement : amene a l'ecran.
       final Finder payer = find.byKey(RechargeFoyerPage.payerKey);
@@ -663,7 +661,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(etat(tester)?.nature, NatureEtat.horsLigne);
-      // EA-HL-DOUBLE-1 : le bloc dit ce qui manque, sans redire le reseau.
+      // Le bloc dit ce qui manque, sans redire le reseau.
       expectSansDonnees(t.adulte.recharge.sansDonnees);
     });
 
@@ -723,8 +721,8 @@ void main() {
         horsLigne: Stream<bool>.value(true),
       );
       await tester.pumpAndSettle();
-      // H22 (18/12/2026) : un seul montant propose, il est retenu a la
-      // coche ; il n'y a ni « moins » ni « plus ».
+      // Un seul montant propose, il est retenu a la coche ; il n'y a ni « moins
+      // » ni « plus ».
       await taper(tester, find.byKey(RechargeFoyerPage.caseDe('b1')));
       expect(bouton(tester, RechargeFoyerPage.payerKey).onPress, isNull);
       expect(find.text(t.adulte.recharge.horsLignePayer), findsOneWidget);
@@ -840,9 +838,9 @@ void main() {
             .onChanged,
         isNull,
       );
-      // Le retour ne rouvre pas les choix : il mene aux paiements du foyer.
-      // SANS-BARRE-FIXE : la tete (et son disque retour) defile avec le
-      // contenu (PLAN-TROIS-SALLES §2.2) ; on la fait revenir dans la vue.
+      // Le retour ne rouvre pas les choix : il mene aux paiements du foyer. La
+      // tete (et son disque retour) defile avec le contenu ; on la fait revenir
+      // dans la vue.
       await taper(tester, find.byType(DisqueRetour));
       expect(termine, isTrue);
       expect(find.text(t.adulte.recharge.paiementEchecTitre), findsOneWidget);
@@ -880,7 +878,6 @@ void main() {
   });
 }
 
-/// Un port de recharge que le test pilote.
 class _Port implements PortRechargeFoyer {
   _Port({
     this.liste = const <BeneficiaireRecharge>[],

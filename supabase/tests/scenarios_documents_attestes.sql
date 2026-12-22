@@ -41,7 +41,8 @@ INSERT INTO public.contract_texts (contract_kind, version, locale, body, sha256,
    encode(extensions.digest(convert_to(E'Texte d''essai.\nDeuxième ligne.', 'UTF8'), 'sha256'), 'hex'), false);
 INSERT INTO public.contract_acceptances (profile_id, contract_kind, version, accepted_at, signer_name) VALUES
   (pg_temp.u('prof'), 'teacher_nda', 'at-essai', '2026-10-20 08:00:00+00', 'Idris Exemple'),
-  (pg_temp.u('prof'), 'teacher_conduct_code', 'at-sans-texte', '2026-10-21 08:00:00+00', NULL);
+  (pg_temp.u('prof'), 'teacher_conduct_code', 'at-sans-texte', '2026-10-21 08:00:00+00', NULL),
+  (pg_temp.u('prof'), 'teacher_conduct_code', '2026-10-19', '2026-10-19 08:00:00+00', NULL);
 -- La famille est acceptée.
 INSERT INTO public.candidatures (id, type_code, profile_id, genre, nom_complet, etape, issue, source) VALUES
   (pg_temp.u('c'), 'famille', pg_temp.u('mere'), 'female', 'Amina Exemple', 'confirmee', 'en_cours', 'lien_public');
@@ -69,8 +70,9 @@ SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.emettre_certificat_inscr
 
 -- 2. L'exemplaire signé, par la personne.
 SELECT pg_temp.qui(pg_temp.u('prof'));
-SELECT pg_temp.vrai(x -> 'certificat' = 'null'::jsonb AND jsonb_array_length(x -> 'engagements') = 2
-  AND x #> '{engagements,1,langues}' = '["fr"]' AND x #> '{engagements,0,langues}' = '[]', '2. la liste dit ce qui s''imprime')
+SELECT pg_temp.vrai(x -> 'certificat' = 'null'::jsonb AND jsonb_array_length(x -> 'engagements') = 3
+  AND x #> '{engagements,1,langues}' = '["fr"]' AND x #> '{engagements,0,langues}' = '[]'
+  AND x #> '{engagements,2,langues}' = '["ar", "en", "fr"]', '2. la liste dit ce qui s''imprime')
   FROM (SELECT public.documents_personne() AS x) r;
 SELECT pg_temp.vrai((SELECT count(*) FROM public.documents_emis WHERE titulaire_id = pg_temp.u('prof')) = 0, '2. lire n''écrit rien');
 SELECT set_config('t.e', public.emettre_engagement(pg_temp.u('prof'), 'teacher_nda', 'at-essai', 'fr')::text, true);
@@ -84,6 +86,12 @@ SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.emettre_engagement(%L, %
   'teacher_conduct_code', 'at-sans-texte')) = 'P0002'
   AND pg_temp.refus(format('SELECT public.emettre_engagement(%L, %L, %L, %L)', pg_temp.u('prof'), 'teacher_nda', 'at-essai',
   'ar')) = 'P0002', '2. sans le texte signé, aucun exemplaire');
+SELECT pg_temp.vrai(x ->> 'texte' LIKE '%' || E'\n\n9. Si vous refusez ces règles%' AND x #> '{imprime,signataire}' = 'null'::jsonb
+  AND x #>> '{imprime,version}' = '2026-10-19', '2. le code de conduite s''imprime, sans nom écrit')
+  FROM (SELECT public.emettre_engagement(pg_temp.u('prof'), 'teacher_conduct_code', '2026-10-19', 'fr') AS x) r;
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM unnest(ARRAY['private.engagements_textes', 'private.documents_textes']) o,
+  unnest(ARRAY['anon', 'authenticated', 'service_role']) r WHERE has_table_privilege(r, o, 'SELECT')),
+  '2. le texte gardé ne se lit que par les documents');
 
 -- 3. Le certificat.
 SELECT pg_temp.qui(pg_temp.u('adm'));
@@ -106,8 +114,14 @@ SELECT pg_temp.vrai(public.verifier_document(current_setting('t.c')::jsonb ->> '
   AND public.verifier_document(current_setting('t.c2')) ->> 'etat' = 'authentique'
   AND public.verifier_document(current_setting('t.c2')) ->> 'type' = 'certificat_inscription'
   AND public.verifier_document(current_setting('t.e')::jsonb ->> 'code') ->> 'etat' = 'authentique', '4. trois états');
-SELECT pg_temp.vrai(NOT public.verifier_document(current_setting('t.c2')) ?| ARRAY['classe', 'nom', 'minutes', 'signataire', 'texte'],
-  '4. ni classe, ni nom entier');
+SELECT pg_temp.vrai(NOT x ?| ARRAY['classe', 'nom', 'signataire', 'texte'] AND NOT x -> 'faits' ?| ARRAY['classe', 'nom', 'individuel']
+  AND x -> 'faits' ?& ARRAY['membre_depuis', 'seances', 'minutes'], '4. le rythme, ni classe, ni nom entier')
+  FROM (SELECT public.verifier_document(current_setting('t.c2')) AS x) r;
+SELECT pg_temp.vrai(x -> 'faits' ->> 'empreinte_texte' = e -> 'imprime' ->> 'empreinte_texte'
+  AND x -> 'faits' ->> 'sorte' = e -> 'imprime' ->> 'sorte' AND x -> 'faits' ->> 'version' = e -> 'imprime' ->> 'version'
+  AND x -> 'faits' ->> 'signe_le' = left(e -> 'imprime' ->> 'signe_le', 10) AND NOT x -> 'faits' ? 'signataire',
+  '4. l''engagement : les faits que porte le papier, sans le nom écrit à la signature')
+  FROM (SELECT public.verifier_document(current_setting('t.e')::jsonb ->> 'code') AS x, current_setting('t.e')::jsonb AS e) r;
 
 -- 5. Le reçu : un paiement entier, confirmé et réel ; ni le voisin, ni un essai, ni un paiement remboursé.
 SELECT set_config('session_replication_role', 'replica', true);
@@ -132,8 +146,9 @@ SELECT pg_temp.vrai((x #>> '{imprime,total_mineur}')::int = 11000 AND jsonb_arra
 SELECT pg_temp.vrai(public.emettre_recu(990002, 'fr') ->> 'code' = current_setting('t.r')::jsonb ->> 'code',
   '5. une ligne ou l''autre : le même reçu');
 SELECT pg_temp.vrai(public.verifier_document(current_setting('t.r')::jsonb ->> 'code') ->> 'etat' = 'authentique'
-  AND NOT public.verifier_document(current_setting('t.r')::jsonb ->> 'code') ?| ARRAY['total_mineur', 'lignes', 'reference'],
-  '5. vérifiable, sans montrer un montant');
+  AND public.verifier_document(current_setting('t.r')::jsonb ->> 'code') -> 'faits' =
+      jsonb_build_object('total_mineur', 11000, 'devise', 'USD', 'paye_le', '2026-12-20', 'reference', 'RCH-ESSAI-1'),
+  '5. vérifiable : le montant entier et sa date, jamais le détail par enfant');
 SELECT pg_temp.vrai(pg_temp.refus('SELECT public.emettre_recu(990003)') = 'P0002', '5. un paiement inconnu');
 SELECT pg_temp.qui(pg_temp.u('prof'));
 SELECT pg_temp.vrai(pg_temp.refus('SELECT public.emettre_recu(990001)') = '42501', '5. jamais le reçu d''une autre personne');

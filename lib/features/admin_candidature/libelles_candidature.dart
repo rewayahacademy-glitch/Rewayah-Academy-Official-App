@@ -1,9 +1,8 @@
-// Les mots de la candidature ouverte (`ADM-21`) : chaque geste, controle,
-// evenement, modele de message, element de complement et refus du serveur se dit
-// par son libelle, **jamais par son code** (`CATALOGUE_ECRANS_RECRUTEMENT.md`
-// 5.4). Ce fichier ne decide rien : il traduit ce que le serveur a rendu en mots.
-// Un code que cette version ne connait pas se dit par une phrase neutre ; il
-// ne s'affiche jamais tel quel.
+// Les mots de la candidature ouverte : chaque geste, controle, evenement,
+// modele de message, element de complement et refus du serveur se dit par son
+// libelle, **jamais par son code**. Ce fichier ne decide rien : il traduit ce
+// que le serveur a rendu en mots. Un code que cette version ne connait pas se
+// dit par une phrase neutre ; il ne s'affiche jamais tel quel.
 library;
 
 import '../../core/candidature/gestes_candidature.dart';
@@ -151,8 +150,8 @@ String libelleCauseControle(String nom, String? cause) {
     'avis_non_favorable' => c.avisNonFavorable,
     'constat_incomplet' => c.constatIncomplet,
     'reponses_incompletes' => c.reponsesIncompletes,
-    // AUDIT-PORTAIL-CANDIDAT (14/11/2026) : le premier accord manquant
-    // (`accords_signes`) et l'etat de la piece (`piece_validee`), dits en mots.
+    // Le premier accord manquant (`accords_signes`) et l'etat de la piece
+    // (`piece_validee`), dits en mots.
     'teacher_nda' => c.contratNonSigne,
     'recording_and_control_notice' => c.avisNonAccepte,
     'teacher_conduct_code' => c.conduiteNonAcceptee,
@@ -161,7 +160,7 @@ String libelleCauseControle(String nom, String? cause) {
     'piece_absente' => c.pieceAbsente,
     'piece_a_verifier' => c.pieceAVerifier,
     'piece_a_redeposer' => c.pieceARedeposer,
-    // ACCUEIL-SEPARE : un complement demande bloque l'accueil.
+    // Un complement demande bloque l'accueil.
     'complement_en_cours' => c.complementEnCours,
     _ => c.inconnue,
   };
@@ -194,9 +193,9 @@ String libelleModele(String code) {
 /// Le nom d'un element de complement par son code, ou `null` pour un code que
 /// cette version ne connait pas : il n'est alors pas propose.
 ///
-/// COMPLEMENT-ET-FORMATS (directeur, 14/11/2026) : en salle 1, la direction
-/// redemande tout ce que le candidat fournit ; les documents et accords se
-/// nomment du point de vue de la direction (« La pièce d'identité »).
+/// En salle 1, la direction redemande tout ce que le candidat fournit ; les
+/// documents et accords se nomment du point de vue de la direction (« La pièce
+/// d'identité »).
 String? libelleElementComplement(String code) => switch (code) {
   'langues' => t.recrutement.questionnaire.langues,
   'recitation' => t.recrutement.questionnaire.recitation,

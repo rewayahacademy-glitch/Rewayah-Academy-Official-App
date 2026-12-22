@@ -1,11 +1,10 @@
-// Le parcours d'ecriture de « Vos autres talents » (`CAND-07`) : l'introduction,
-// les competences, les niveaux, puis la disponibilite et l'accord, avec
-// « Continuer » en bas (le seul bouton plein), « Retour », et la barre de
-// progression en haut (la meme coquille que le questionnaire,
-// `CoquilleParcours`).
+// Le parcours d'ecriture de « Vos autres talents » : l'introduction, les
+// competences, les niveaux, puis la disponibilite et l'accord, avec « Continuer
+// » en bas (le seul bouton plein), « Retour », et la barre de progression en
+// haut (la meme coquille que le questionnaire, `CoquilleParcours`).
 //
-// **Rien ne s'enregistre avant la derniere etape.** « Enregistrer mes reponses »
-// envoie tout d'un coup, avec la version lue a l'ouverture et une cle
+// **Rien ne s'enregistre avant la derniere etape.** « Enregistrer mes reponses
+// » envoie tout d'un coup, avec la version lue a l'ouverture et une cle
 // d'idempotence : la meme cle tant que rien ne change et que l'issue est
 // incertaine, une cle neuve des qu'une reponse change. Le succes ne se dit
 // qu'apres la reponse du serveur, et l'ecran relit alors les reponses (le

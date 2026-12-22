@@ -1,9 +1,9 @@
-// GESTION-CLASSES, CL-E2 : une ligne de `lister_classes` rendue sous la forme
-// que la fiche actuelle et ses feuilles connaissent (`ClasseListee`). Un pont
-// jusqu'au dossier d'une classe (CL-E3) : il ne calcule rien de nouveau, il
-// recopie ce que le serveur a dit. Les gestes de fusion et de transfert
-// suivent la regle de `classes_admin_page` (classe ouverte avec des eleves) et
-// de la capacite que le serveur exige ; le serveur reste la barriere.
+// CL-E2 : une ligne de `lister_classes` rendue sous la forme que la fiche
+// actuelle et ses feuilles connaissent (`ClasseListee`). Un pont jusqu'au
+// dossier d'une classe (CL-E3) : il ne calcule rien de nouveau, il recopie ce
+// que le serveur a dit. Les gestes de fusion et de transfert suivent la regle
+// de `classes_admin_page` (classe ouverte avec des eleves) et de la capacite
+// que le serveur exige ; le serveur reste la barriere.
 
 import '../../core/admin/port_classes_admin.dart' show ClasseListee;
 import '../../core/admin/service_groupes.dart'
@@ -49,7 +49,7 @@ ClasseListee classeListeDeLigne(LigneClasse c, CapacitesDirection capacites) {
       _ => GenreClasse.indetermine,
     },
     sansEnseignant: e == null,
-    // CL-SANS-PROF : `changer_enseignant_classe` exige `classes.gerer`.
+    // `changer_enseignant_classe` exige `classes.gerer`.
     peutAffecterEnseignant:
         ouverte && e == null && capacites.a(CapaciteDirection.classesGerer),
     // Une action n'existe que si une capacite l'ouvre (le serveur la garde

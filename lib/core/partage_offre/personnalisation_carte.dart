@@ -1,24 +1,22 @@
-// Ce qui personnalise la carte a partager (CAND-06) : la langue de la carte et
-// la variante de la personne qui partage.
+// Ce qui personnalise la carte a partager : la langue de la carte et la
+// variante de la personne qui partage.
 //
-// **Quatre langues, pas une de plus** (directeur, 22/10/2026 : « pas les langues
-// vernaculaires, juste les internationales ; regarde la langue dans laquelle le
-// candidat veut enseigner et utilise celle-la », puis « il va aussi avoir le
-// portugais ») : le francais, l'anglais, le portugais et l'arabe. Une langue de
-// cours qui n'est pas l'une des trois premieres (poular, wolof, bambara...) ne
-// donne pas de carte : la carte reste alors dans la langue de l'application.
+// **Quatre langues, pas une de plus** : le francais, l'anglais, le portugais et
+// l'arabe. Une langue de cours qui n'est pas l'une des trois premieres (poular,
+// wolof, bambara...) ne donne pas de carte : la carte reste alors dans la
+// langue de l'application.
 //
 // **Langue par defaut** : la premiere langue d'enseignement de la personne (sa
 // reponse `languesExplication`, lue par le port de sa candidature) qui est le
 // francais, l'anglais ou le portugais ; sinon la langue de l'application
-// (francais ou arabe). L'arabe n'est jamais une langue de cours (decision du
-// 22/10), donc il ne vient que de la langue de l'application ou du choix de la
-// personne, qui change la langue de la carte avant de partager.
+// (francais ou arabe). L'arabe n'est jamais une langue de cours, donc il ne
+// vient que de la langue de l'application ou du choix de la personne, qui
+// change la langue de la carte avant de partager.
 //
 // **Variante** : lue sur le profil de la personne (`profiles.gender`), jamais
-// devinee. Un genre inconnu (profil illisible, hors ligne) donne la variante des
-// hommes, qui n'a aucun personnage et dont les mots ne s'adressent a personne en
-// particulier : c'est la variante neutre.
+// devinee. Un genre inconnu (profil illisible, hors ligne) donne la variante
+// des hommes, qui n'a aucun personnage et dont les mots ne s'adressent a
+// personne en particulier : c'est la variante neutre.
 library;
 
 import 'dart:ui' show TextDirection;
@@ -193,8 +191,8 @@ final FutureProvider<ReglagesCarte> reglagesCarteProvider =
     });
 
 /// L'invitation a partager, dite a la personne (la tuile et le titre de la
-/// page) : « une sœur » pour une femme, « une personne » sinon (directeur,
-/// 22/10/2026). Une phrase, sans explication, jamais au nom de l'academie.
+/// page) : « une sœur » pour une femme, « une personne » sinon. Une phrase,
+/// sans explication, jamais au nom de l'academie.
 String invitationPartage(VarianteCarte variante) =>
     variante == VarianteCarte.femmes
     ? t.recrutement.partage.titreFemme

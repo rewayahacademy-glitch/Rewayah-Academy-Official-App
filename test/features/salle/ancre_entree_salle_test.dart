@@ -1,6 +1,4 @@
-// FERMETURE-15, revue finale du 04/12 (point 3) : l'heure du serveur se relit
-// a chaque entree dans la salle, pour tous les roles. Une ancre mesuree a
-// l'Accueil n'est pas reprise telle quelle par la salle.
+// Une ancre mesuree a l'Accueil n'est pas reprise telle quelle par la salle.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

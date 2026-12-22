@@ -8,16 +8,16 @@ import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import 'port_consentements.dart';
 
-/// L'adaptateur reel du contrat K6 [PortConsentements] (lot A).
+/// L'adaptateur reel du contrat K6 [PortConsentements].
 ///
 /// - [signees] lit `contract_acceptances` par [ServiceAcceptations] (policy
-///   `contract_acceptances_self_read`, tri `accepted_at` decroissant explicite).
+/// `contract_acceptances_self_read`, tri `accepted_at` decroissant explicite).
 /// - [aRenouveler] se deduit de cette lecture et de rien d'autre : une version
-///   absente des lignes lues est a signer. **Aucune acceptation n'est
-///   presumee**, et un echec de lecture remonte en erreur au lieu de rendre une
-///   liste vide. Le serveur, lui, n'exige pas encore la version (DB-ADM-03).
+/// absente des lignes lues est a signer. **Aucune acceptation n'est presumee**,
+/// et un echec de lecture remonte en erreur au lieu de rendre une liste vide.
+/// Le serveur, lui, n'exige pas encore la version.
 /// - [accepter] passe par le mecanisme existant,
-///   `ServiceDossier.accepterContrat` (insertion de soi, ligne immuable).
+/// `ServiceDossier.accepterContrat` (insertion de soi, ligne immuable).
 class ConsentementsSupabase implements PortConsentements {
   /// Cree l'adaptateur.
   const ConsentementsSupabase({
@@ -88,11 +88,8 @@ Acceptation? acceptationObservation(List<Acceptation> lues) {
   return null;
 }
 
-/// Les consentements du lot A.
-///
-/// `portConsentementsProvider` (fichier du coordinateur) le rend depuis la
-/// demande A-3 : les ecrans lisent le port ; les tests surchargent ce
-/// provider-ci.
+/// `portConsentementsProvider` le rend depuis la demande A-3 : les ecrans
+/// lisent le port ; les tests surchargent ce provider-ci.
 final Provider<PortConsentements> consentementsLotAProvider =
     Provider<PortConsentements>(
       (Ref ref) => ConsentementsSupabase(

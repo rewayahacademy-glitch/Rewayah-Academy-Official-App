@@ -5,9 +5,9 @@ import '../theme/app_delais.dart';
 import 'port_securite_compte.dart';
 
 /// Les gestes de securite du titulaire, par le service d'authentification de
-/// Supabase (H12, 18/12/2026). Aucune fonction nouvelle cote serveur : le
-/// service fait la verification lui-meme, et la base trace la demande et le
-/// changement (`20261218400000_h12_trace_compte.sql`).
+/// Supabase. Aucune fonction nouvelle cote serveur : le service fait la
+/// verification lui-meme, et la base trace la demande et le changement
+/// (`20261218400000_h12_trace_compte.sql`).
 class SecuriteCompteSupabase implements PortSecuriteCompte {
   /// Cree l'adaptateur.
   const SecuriteCompteSupabase(this._client);

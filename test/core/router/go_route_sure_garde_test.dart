@@ -1,13 +1,13 @@
-// Selection du texte (directeur, 07/11/2026) : aucune `GoRoute` nue dans le
-// code. Une route qui n'est pas une `GoRouteSure` n'enveloppe pas sa page dans
-// `SelectionSiVisible` : cachee sous une page opaque ou dans une branche non
-// affichee, elle inscrit son texte a la selection racine (assertion
-// `hasSize` du tri, « Tout selectionner » qui copie un ecran cache).
+// Selection du texte : aucune `GoRoute` nue dans le code. Une route qui n'est
+// pas une `GoRouteSure` n'enveloppe pas sa page dans `SelectionSiVisible` :
+// cachee sous une page opaque ou dans une branche non affichee, elle inscrit
+// son texte a la selection racine (assertion `hasSize` du tri, « Tout
+// selectionner » qui copie un ecran cache).
 //
-// Les coquilles `ShellRoute` et `StatefulShellRoute` ne sont pas des
-// `GoRoute` ; leur contenu (la barre de navigation) reste copiable, et leurs
-// pages, des `GoRouteSure`, sont enveloppees (preuve :
-// `selection_routes_test.dart`, onglet cache).
+// Les coquilles `ShellRoute` et `StatefulShellRoute` ne sont pas des `GoRoute`
+// ; leur contenu (la barre de navigation) reste copiable, et leurs pages, des
+// `GoRouteSure`, sont enveloppees (preuve : `selection_routes_test.dart`,
+// onglet cache).
 
 import 'dart:io';
 

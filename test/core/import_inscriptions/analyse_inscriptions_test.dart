@@ -1,6 +1,5 @@
-// IMM-ACCUEIL-FRONT : l'analyse ligne par ligne des deux fichiers (champs
-// manquants, doublons, age, foyer), sur des CSV inventes a la disposition des
-// formulaires Google.
+// L'analyse ligne par ligne des deux fichiers (champs manquants, doublons, age,
+// foyer), sur des CSV inventes a la disposition des formulaires Google.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/import_inscriptions/analyse_inscriptions.dart';
 import 'package:rewayah_academy/core/import_inscriptions/analyseur_csv.dart';

@@ -1,24 +1,20 @@
-// La mise en mots d'un montant (FI-3a, guide Finance V4 §7 « Montants »,
-// §11.3 « Chiffres »).
+// La mise en mots d'un montant.
 //
-// Flutter formate un montant, il ne le calcule jamais (FI6). Ce fichier est
-// le **seul** endroit du depot qui transforme un [Montant] en texte : un
-// ecran n'ecrit jamais « 50 $ », « usd(50) » ni `mineur / 100` lui-meme.
+// Flutter formate un montant, il ne le calcule jamais (FI6). Ce fichier est le
+// **seul** endroit du depot qui transforme un [Montant] en texte : un ecran
+// n'ecrit jamais « 50 $ », « usd(50) » ni `mineur / 100` lui-meme.
 //
 // Regles, toutes tirees du guide :
-// - « 50 $ », jamais « 50$ » (§11.3) : une espace insecable entre le nombre
-//   et la devise, si bien que le montant ne passe jamais a la ligne ;
-// - les centimes seulement quand il y en a : « 50 $ », « 143,20 $ » (les
-//   exemples du guide §1.3 et §5.2) ;
-// - la devise toujours identifiable (§7) : son symbole quand il est sans
-//   ambiguite dans le produit (USD, EUR, GBP), sinon son code ISO ;
-// - le signe explicite sur demande (§7) : « +5 $ », « −5 $ » (vrai signe
-//   moins U+2212, pas un tiret). Un montant negatif garde toujours son signe.
+// - « 50 $ », jamais « 50$ » : une espace insecable entre le nombre et la
+// devise, si bien que le montant ne passe jamais a la ligne ;
+// - les centimes seulement quand il y en a : « 50 $ », « 143,20 $ » ;
+// - la devise toujours identifiable : son symbole quand il est sans ambiguite
+// dans le produit (USD, EUR, GBP), sinon son code ISO ;
+// - le signe explicite sur demande : « +5 $ », « −5 $ » (vrai signe moins
+// U+2212, pas un tiret). Un montant negatif garde toujours son signe.
 //
 // Le francais fixe les separateurs (virgule decimale, espace fine insecable
-// pour les milliers). L'arabe garde les memes chiffres et la meme forme tant
-// que le directeur n'a pas tranche l'ecriture des montants en arabe (question
-// portee par FI-3a).
+// pour les milliers).
 
 import 'montant.dart';
 
@@ -88,8 +84,8 @@ int _facteurMineur(String devise) {
 }
 
 /// Le montant d'une saisie en unites entieres (« 50 » dollars), converti en
-/// unites mineures sans passer par un `double` (FI-11b). Une conversion
-/// d'unite, jamais un calcul de prix.
+/// unites mineures sans passer par un `double`. Une conversion d'unite, jamais
+/// un calcul de prix.
 Montant montantDepuisUnites(int unites, String devise) =>
     Montant(unites * _facteurMineur(devise), devise);
 

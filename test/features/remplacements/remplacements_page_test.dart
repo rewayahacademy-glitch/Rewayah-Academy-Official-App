@@ -1,15 +1,15 @@
-// REMPL-1 : l'ecran commun des remplacements.
+// L'ecran commun des remplacements.
 //
 // Ce que le test prouve :
-// - les cinq etats : chargement (squelette), contenu, vide, erreur, hors
-//   ligne (avec et sans donnees deja lues) ;
-// - l'alerte urgente en tete, son titre « Remplacement urgent : {jour}
-//   {heure} » et sa ligne, un seul bouton plein ;
-// - le filtre de genre, simule par l'adaptateur de demonstration (le serveur
-//   le portera) : Classe d'hommes aux enseignants, de femmes aux
-//   enseignantes, indeterminee a tous ;
+// - les cinq etats : chargement (squelette), contenu, vide, erreur, hors ligne
+// (avec et sans donnees deja lues) ;
+// - l'alerte urgente en tete, son titre « Remplacement urgent : {jour} {heure}
+// » et sa ligne, un seul bouton plein ;
+// - le filtre de genre, simule par l'adaptateur de demonstration (le serveur le
+// portera) : Classe d'hommes aux enseignants, de femmes aux enseignantes,
+// indeterminee a tous ;
 // - premier arrive, premier servi : la seconde acceptation est refusee
-//   proprement, la carte le dit et ne propose plus rien ;
+// proprement, la carte le dit et ne propose plus rien ;
 // - 320 px, texte a 200 %, LTR et RTL : aucun debordement, aucun mot coupe.
 import 'dart:async';
 
@@ -122,8 +122,8 @@ class _PortFlux implements PortRemplacements {
   }) async => ResultatPriseRemplacement.acceptee;
 }
 
-/// REMPLACEMENT-TEMPS-REEL, condition 5 : le serveur dit « en attente »,
-/// puis l'appel suivant echoue (reseau coupe pendant le compte a rebours).
+/// Condition 5 : le serveur dit « en attente », puis l'appel suivant echoue
+/// (reseau coupe pendant le compte a rebours).
 class _PortAttentePuisEchec implements PortRemplacements {
   _PortAttentePuisEchec(this._lecture);
 
@@ -149,8 +149,8 @@ class _PortAttentePuisEchec implements PortRemplacements {
   }
 }
 
-/// R5 : le serveur refuse l'acceptation (cours a cette heure, ou cours qu'on
-/// ne peut pas prendre).
+/// Le serveur refuse l'acceptation (cours a cette heure, ou cours qu'on ne peut
+/// pas prendre).
 class _PortRefus implements PortRemplacements {
   _PortRefus(this._lecture, this.refus);
 
@@ -167,7 +167,7 @@ class _PortRefus implements PortRemplacements {
   }) async => refus;
 }
 
-/// A3 : « Je suis pret », reponse fixee par le test.
+/// « Je suis pret », reponse fixee par le test.
 class _PortPret implements PortPretRemplacement {
   _PortPret(this.reponse);
 
@@ -184,8 +184,8 @@ class _PortPret implements PortPretRemplacement {
   }
 }
 
-/// HARMONISATION-A : le serveur dit d'abord « en attente » (fenetre de
-/// priorite), puis, quand le test le libere, rend sa reponse.
+/// Le serveur dit d'abord « en attente » (fenetre de priorite), puis, quand le
+/// test le libere, rend sa reponse.
 class _PortPretAttente implements PortPretRemplacement {
   _PortPretAttente(this.reponse);
 
@@ -217,7 +217,7 @@ class _ConfirmesFixes extends RemplacementsControleur {
   List<OffreRemplacement> build() => _depart;
 }
 
-/// R9 : le tableau commun n'est lue que pour une personne connectee.
+/// Le tableau commun n'est lue que pour une personne connectee.
 class _Connecte extends SessionControleur {
   @override
   SessionState build() => const SessionState(
@@ -334,8 +334,8 @@ void main() {
         ),
         findsNWidgets(2),
       );
-      // ALERTE-1 : la premiere carte de l'ecran est l'urgence la plus
-      // proche, avant « Vos remplacements » et « Deja pris ».
+      // La premiere carte de l'ecran est l'urgence la plus proche, avant « Vos
+      // remplacements » et « Deja pris ».
       final double hautUrgente = tester.getTopLeft(_urgente(_fatiha)).dy;
       final Iterable<AppCard> cartes = tester.widgetList<AppCard>(
         find.byType(AppCard),
@@ -698,7 +698,7 @@ void main() {
             ResultatPriseRemplacement.incompatible,
             t.enseignant.remplacements.refusIncompatible,
           ),
-          // H25 (18/12/2026) : aucun eleve ne peut entrer dans la seance.
+          // Aucun eleve ne peut entrer dans la seance.
           (
             ResultatPriseRemplacement.sansEleve,
             t.enseignant.remplacements.refusSansEleve,
@@ -728,9 +728,6 @@ void main() {
     }
   });
 
-  // H25, captures R3 : CAPTURE_DIR=docs/current/captures/E2E/h25-remplacement-suite
-  // flutter test --no-pub test/features/remplacements/remplacements_page_test.dart
-  //   --plain-name 'H25 captures'
   group('H25 captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     tearDown(() => LocaleSettings.setLocale(AppLocale.fr));

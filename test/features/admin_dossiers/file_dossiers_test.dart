@@ -1,5 +1,4 @@
-// AD-5 : la file ADM-02A sur la VRAIE coque admin et le vrai routeur, en
-// demonstration (`?demo=admin`). Chaque geste part d'un bouton reel (K-07).
+// Chaque geste part d'un bouton reel (K-07).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,8 +66,8 @@ Future<void> _taperTexte(WidgetTester tester, String libelle) async {
   await tester.tap(find.text(libelle));
 }
 
-// PERSONNES-UNE-PAGE (e) : « Dossiers a valider » s'empile sur Personnes
-// (menu « Outils ») ; l'adresse lue est celle de la page du dessus.
+// « Dossiers a valider » s'empile sur Personnes (menu « Outils ») ; l'adresse
+// lue est celle de la page du dessus.
 String _chemin(GoRouter routeur) => routeur.state.uri.path;
 
 void main() {
@@ -106,7 +105,7 @@ void main() {
     await tester.tap(_ligne('Amina'));
     await _stabiliser(tester);
     expect(_chemin(routeur), Routes.adminPersonnesDossiers);
-    // AD-6 : le titre de page porte le nom.
+    // Le titre de page porte le nom.
     expect(titreDePage("Dossier d'Amina Benali"), findsOneWidget);
     expect(find.byKey(DossiersPage.cleFile), findsNothing);
     expect(
@@ -135,7 +134,7 @@ void main() {
     // BE-LISTE : « Personnes » ouvre Candidatures ; « Dossiers a valider »
     // se choisit dans le selecteur de section.
     await choisirSection(tester, t.dossiers.titre);
-    // L5 : le dossier est une page ; on en change par la liste.
+    // Le dossier est une page ; on en change par la liste.
     await tester.tap(_ligne('Omar'));
     await _stabiliser(tester);
     await _taperTexte(tester, t.dossiers.pointLisible);
@@ -148,7 +147,7 @@ void main() {
     await _stabiliser(tester);
     await tester.tap(_ligne('Omar'));
     await _stabiliser(tester);
-    // Valider reste ferme (non rendu, HL-A-5) : aucune coche n'a survecu.
+    // Valider reste ferme : aucune coche n'a survecu.
     expect(find.text(t.dossiers.approuver), findsNothing);
   });
 
@@ -180,15 +179,15 @@ void main() {
     await tester.ensureVisible(find.text(t.dossiers.approuver));
     await tester.tap(find.text(t.dossiers.approuver));
     await _stabiliser(tester);
-    // AD-8 : 02E, puis la confirmation.
+    // 02E, puis la confirmation.
     await tester.tap(find.text(t.dossiers.approuver).last);
     await _stabiliser(tester);
     expect(
       etat.dossiers[DonneesDossiersDemo.enseignantNominal]!.statut,
       StatutRevue.valide,
     );
-    // L5 : retour a la liste, le focus sur la ligne suivante (la ligne
-    // decidee a disparu), jamais sur le titre quand un suivant existe.
+    // Retour a la liste, le focus sur la ligne suivante (la ligne decidee a
+    // disparu), jamais sur le titre quand un suivant existe.
     expect(find.byKey(DossiersPage.cleFile), findsOneWidget);
     expect(_ligne('Omar'), findsNothing);
     _focusSur(tester, _ligne('Amina'));
@@ -272,7 +271,7 @@ void main() {
     await tester.ensureVisible(find.text(t.dossiers.approuver));
     await tester.tap(find.text(t.dossiers.approuver));
     await _stabiliser(tester);
-    // AD-8 : 02E, puis la confirmation.
+    // 02E, puis la confirmation.
     await tester.tap(find.text(t.dossiers.approuver).last);
     await _stabiliser(tester);
     expect(_ligne('Omar'), findsNothing);
@@ -284,7 +283,7 @@ void main() {
       in <(String, Size, double)>[
         ('768', const Size(768, 1024), 1),
         ('1200', const Size(1200, 900), 1),
-        // HL-A-1 : la barre laterale ne deborde plus a 200 %.
+        // La barre laterale ne deborde plus a 200 %.
         ('1440 a 200 %', const Size(1440, 900), 2),
       ]) {
     testWidgets('$nom : repli sequentiel, ni revue ni selection', (
@@ -361,7 +360,7 @@ void main() {
       );
       final Rect pastilleOmar = tester.getRect(pastilles.first);
       if (nom == '1440') {
-        // L5 : la pastille a sa colonne, « Pièce d'identité », apres le nom.
+        // La pastille a sa colonne, « Pièce d'identité », apres le nom.
         expect(debuts, hasLength(1));
         expect(pastilleOmar.left, greaterThan(nomOmar.right));
       } else {
@@ -411,7 +410,7 @@ void main() {
     await tester.ensureVisible(find.text(t.dossiers.approuver));
     await tester.tap(find.text(t.dossiers.approuver));
     await _stabiliser(tester);
-    // AD-8 : 02E, puis la confirmation.
+    // 02E, puis la confirmation.
     await tester.tap(find.text(t.dossiers.approuver).last);
     await _stabiliser(tester);
     expect(_ligne('Omar'), findsNothing);
@@ -419,9 +418,9 @@ void main() {
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'adm02a-titre');
   });
 
-  // AD-FOCUS-MD (VERIF-AD-2 LOT-1) : sans dossier suivant, le focus ne se
-  // perd plus (il restait sur le Focus Scope, aucun element) : il va au
-  // titre, a 390 comme a 1440, file videe ou dernier d'une file non vide.
+  // Sans dossier suivant, le focus ne se perd plus (il restait sur le Focus
+  // Scope, aucun element) : il va au titre, a 390 comme a 1440, file videe ou
+  // dernier d'une file non vide.
   for (final Size taille in const <Size>[Size(390, 844), Size(1440, 900)]) {
     for (final bool fileVidee in <bool>[true, false]) {
       final String cas = fileVidee ? 'file videe' : 'dernier, file non vide';

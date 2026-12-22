@@ -1,5 +1,5 @@
-// Le portail de la candidature (`TUT-00b` etendu, `/attente`) : ou en est la
-// candidature, et la prochaine action. Une seule.
+// Le portail de la candidature : ou en est la candidature, et la prochaine
+// action. Une seule.
 //
 // **Rien n'est calcule ici.** L'etape, l'etat, la pause, la reprise, ce qui
 // reste a completer et le versement viennent de `etat_dossier().candidature`
@@ -7,8 +7,8 @@
 // modele de la direction, rendu mot pour mot quand le serveur le porte ; jamais
 // un motif interne. Aucun code d'etat ne s'affiche : chaque etat a son libelle.
 //
-// Le retrait de la candidature (CAND-03) est le lien discret du bas : la
-// confirmation dit l'effet avant, le succes ne se dit qu'apres la reponse.
+// Le retrait de la candidature est le lien discret du bas : la confirmation dit
+// l'effet avant, le succes ne se dit qu'apres la reponse.
 library;
 
 import 'dart:async';
@@ -43,7 +43,7 @@ import 'reprise_candidature.dart';
 /// Vrai quand le portail montre l'etat de la candidature plutot que les cinq
 /// etats du dossier : en Salle d'examen, ou apres un refus ou un retrait. En
 /// Salle de verification et d'entretien, les accords, la piece et la
-/// verification gardent leurs ecrans (`TUT-00c`), sous l'en-tete de la salle.
+/// verification gardent leurs ecrans, sous l'en-tete de la salle.
 bool vueCandidature(EtatDossier lu) {
   final CandidatureDossier c = lu.candidature;
   if (!c.existe || lu.etape == EtapeDossier.suspendu) {
@@ -52,20 +52,18 @@ bool vueCandidature(EtatDossier lu) {
   return c.enSalleExamen || c.issue != IssueCandidature.enCours;
 }
 
-/// Le nom de la salle tel que le candidat le lit (directeur, 02/11/2026 ;
-/// lot 4 SALLE-1-TOUT-ICI) : « Votre candidature », « Faisons connaissance »,
-/// « Bienvenue dans l'equipe ». Les noms de la direction (Salle d'examen...)
-/// ne s'affichent jamais au candidat.
+/// Le nom de la salle tel que le candidat le lit : « Votre candidature », «
+/// Faisons connaissance », « Bienvenue dans l'equipe ». Les noms de la
+/// direction (Salle d'examen...) ne s'affichent jamais au candidat.
 String nomDeSalle(CandidatureDossier c) => switch (c.etape) {
   EtapeCandidature.verifications => t.recrutement.sallesCandidat.connaissance,
   EtapeCandidature.confirmee => t.recrutement.sallesCandidat.equipe,
   _ => t.recrutement.sallesCandidat.candidature,
 };
 
-/// Le rang de la salle du candidat sur les trois (PLAN-TROIS-SALLES-2026-11-07 :
-/// 1 « Votre candidature », 2 « Faisons connaissance », 3 « Bienvenue dans
-/// l'equipe »), lu de l'etape que le serveur rend (`etat_dossier()`), jamais
-/// deduit ; `null` pour une etape que cette version ne connait pas.
+/// Le rang de la salle du candidat sur les trois, lu de l'etape que le serveur
+/// rend (`etat_dossier()`), jamais deduit ; `null` pour une etape que cette
+/// version ne connait pas.
 int? rangDeSalle(CandidatureDossier c) => switch (c.etape) {
   EtapeCandidature.recue ||
   EtapeCandidature.invitee ||
@@ -78,9 +76,8 @@ int? rangDeSalle(CandidatureDossier c) => switch (c.etape) {
 /// Le nombre de salles du parcours du candidat.
 const int sallesDuCandidat = 3;
 
-/// La phrase de contexte d'un passage d'etape (CANDIDATURE-UX, directeur,
-/// 14/11/2026) : en salle 2 ou 3, tant que la candidature est en cours ;
-/// `null` sinon (salle 1, pause, refus, retrait).
+/// La phrase de contexte d'un passage d'etape : en salle 2 ou 3, tant que la
+/// candidature est en cours ; `null` sinon (salle 1, pause, refus, retrait).
 String? phrasePassage(CandidatureDossier c) {
   if (c.issue != IssueCandidature.enCours || c.enPause) return null;
   return switch (c.etape) {
@@ -93,10 +90,9 @@ String? phrasePassage(CandidatureDossier c) {
 /// La phrase d'un modele de refus ou de pause, d'apres la CLE que le serveur
 /// rend (`refusModele` / `pauseModele`, `private.candidature_modeles_message`)
 /// ; `null` pour une cle inconnue de cette version (le titre seul dit alors
-/// l'etat, jamais une phrase inventee). H4-BIS (18/12/2026, Q7 du pilote) :
-/// les phrases sont ecrites dans le style de la verite, en ligne a la fusion ;
-/// le courriel et la notification disent les memes
-/// (`_shared/courriel/modeles_*.ts`, `candidature_refusee`,
+/// l'etat, jamais une phrase inventee). Les phrases sont ecrites dans le style
+/// de la verite, en ligne a la fusion ; le courriel et la notification disent
+/// les memes (`_shared/courriel/modeles_*.ts`, `candidature_refusee`,
 /// `candidature_en_pause`).
 String? phraseModeleCandidat(String? cle) {
   final m = t.recrutement.portail.modeles;
@@ -145,20 +141,19 @@ bool pieceRefusee(EtatDossier d) =>
     d.pieceDeposee && d.statutPiece == StatutPiece.refusee;
 
 /// Vrai quand la piece est a deposer en salle 1 : pas encore deposee, ou
-/// refusee par la direction, et le serveur l'accepte maintenant
-/// (SALLE-1-TOUT-ICI).
+/// refusee par la direction, et le serveur l'accepte maintenant.
 ///
-/// AUDIT-PORTAIL-CANDIDAT (directeur, 14/11/2026) : une piece refusee en
-/// salle 1 comptait pour « deposee » ; la ligne disait « Fait » et le portail
-/// ne proposait plus aucun depot, alors que le serveur en accepte un nouveau.
+/// Une piece refusee en salle 1 comptait pour « deposee » ; la ligne disait «
+/// Fait » et le portail ne proposait plus aucun depot, alors que le serveur en
+/// accepte un nouveau.
 bool pieceADeposer(EtatDossier d) =>
     (!d.pieceDeposee || pieceRefusee(d) || pieceRedemandee(d)) &&
     !d.candidature.depotPieceSuspendu;
 
-/// COMPLEMENT-ET-FORMATS (directeur, 14/11/2026) : la direction redemande la
-/// piece (complement `piece_identite`, par exemple une photo illisible) et
-/// aucune piece n'a ete deposee depuis la demande (`complementDemandeLe`, lu
-/// au serveur). Sans date (serveur d'avant), la regle d'avant reste.
+/// La direction redemande la piece (complement `piece_identite`, par exemple
+/// une photo illisible) et aucune piece n'a ete deposee depuis la demande
+/// (`complementDemandeLe`, lu au serveur). Sans date (serveur d'avant), la
+/// regle d'avant reste.
 bool pieceRedemandee(EtatDossier d) {
   final CandidatureDossier c = d.candidature;
   final DateTime? demandeLe = c.complementDemandeLe;
@@ -167,12 +162,11 @@ bool pieceRedemandee(EtatDossier d) {
   return deposeLe == null || deposeLe.isBefore(demandeLe);
 }
 
-/// AUDIT-PORTAIL-CANDIDAT (directeur, 14/11/2026) : en Salle de verification
-/// et d'entretien, une nouvelle version du cadre religieux et pedagogique est
-/// a accepter (`etat_dossier().candidature.aCompleter` porte
-/// `cadre_religieux`, 4.3 : re-acceptee avant la salle 3). Le portail de la
-/// salle 2 ne montrait que les accords et la piece : aucun chemin vers le
-/// cadre. Pas pendant une pause.
+/// En Salle de verification et d'entretien, une nouvelle version du cadre
+/// religieux et pedagogique est a accepter
+/// (`etat_dossier().candidature.aCompleter` porte `cadre_religieux`, 4.3 :
+/// re-acceptee avant la salle 3). Le portail de la salle 2 ne montrait que les
+/// accords et la piece : aucun chemin vers le cadre. Pas pendant une pause.
 bool cadreAAccepterEnSalle2(CandidatureDossier c) =>
     c.enSalleVerification &&
     !c.enPause &&
@@ -180,30 +174,28 @@ bool cadreAAccepterEnSalle2(CandidatureDossier c) =>
     c.cadre.publie &&
     !c.cadre.accepte;
 
-/// La prochaine action du candidat sur le portail : un libelle et une route,
-/// ou `null` quand il n'a rien a faire (examen, pause, refus, retrait).
+/// La prochaine action du candidat sur le portail : un libelle et une route, ou
+/// `null` quand il n'a rien a faire (examen, pause, refus, retrait).
 ///
-/// SALLE-1-TOUT-ICI : en salle 1, tout se fait ici, dans l'ordre ou les
-/// ecrans s'enchainent deja : le cadre et les accords (une seule page, qui
-/// mene a la piece), puis la piece, puis les reponses et l'envoi. [dossier]
-/// porte l'etat des accords et de la piece ; sans lui, l'ordre d'avant.
+/// En salle 1, tout se fait ici, dans l'ordre ou les ecrans s'enchainent deja :
+/// le cadre et les accords (une seule page, qui mene a la piece), puis la
+/// piece, puis les reponses et l'envoi. [dossier] porte l'etat des accords et
+/// de la piece ; sans lui, l'ordre d'avant.
 ({String libelle, String chemin})? prochaineCandidature(
   CandidatureDossier c, {
   EtatDossier? dossier,
 }) {
-  // MAJEUR (directeur, 16/11/2026) : tant que « 18 ans ou plus » n'est pas
-  // declare, aucune autre action n'est proposee ; la carte de l'en-tete de la
-  // salle demande la declaration.
+  // MAJEUR : tant que « 18 ans ou plus » n'est pas declare, aucune autre action
+  // n'est proposee ; la carte de l'en-tete de la salle demande la declaration.
   if (c.majorite.aAttester) return null;
   if (!c.questionnaireOuvert) {
-    // RECRUTEMENT-SANS-SORTIE (directeur, 14/11/2026) : la candidature est
-    // envoyee (en examen, versement pas encore possible), mais la piece
-    // demandee en salle 1 manque et le serveur l'accepte encore : c'est la
-    // seule chose a faire, elle passe en premier. Pas pendant une pause.
-    // SIGNER-APRES-ENVOI (directeur, 14/11/2026) : de meme pour le contrat et
-    // nos accords envoyes sans signature (37 candidats en production) : le
-    // serveur les accepte a toute etape, ils se signent avant la piece, dans
-    // l'ordre de la salle 1. L'envoi des reponses reste ferme.
+    // La candidature est envoyee (en examen, versement pas encore possible),
+    // mais la piece demandee en salle 1 manque et le serveur l'accepte encore :
+    // c'est la seule chose a faire, elle passe en premier. Pas pendant une
+    // pause. De meme pour le contrat et nos accords envoyes sans signature (37
+    // candidats en production) : le serveur les accepte a toute etape, ils se
+    // signent avant la piece, dans l'ordre de la salle 1. L'envoi des reponses
+    // reste ferme.
     if (dossier != null && c.enSalleExamen && !c.enPause) {
       if (!accordsFaits(dossier)) {
         return (
@@ -217,10 +209,9 @@ bool cadreAAccepterEnSalle2(CandidatureDossier c) =>
     }
     return null;
   }
-  // Le cadre religieux et pedagogique d'abord, quand une case est a cocher :
-  // il se lit avant d'avancer, et l'envoi l'exige. CADRE-ECRAN : il a sa
-  // propre page, distincte des accords (directeur, 21/10, TEXTES-VALIDES).
-  // SALLE-1-TOUT-ICI : puis le contrat et nos accords, sur la leur.
+  // Le cadre religieux et pedagogique d'abord, quand une case est a cocher : il
+  // se lit avant d'avancer, et l'envoi l'exige. Il a sa propre page, distincte
+  // des accords. Puis le contrat et nos accords, sur la leur.
   if (c.cadre.publie && !c.cadre.accepte) {
     return (libelle: t.attente.lireEtAccepter, chemin: Routes.attenteCadre);
   }
@@ -236,9 +227,9 @@ bool cadreAAccepterEnSalle2(CandidatureDossier c) =>
   );
 }
 
-/// SALLE-2-ENTRETIEN (07/11/2026) : le chemin vers « Faisons connaissance »,
-/// quand l'entretien est a fixer ou fixe ; `null` sinon. L'etat vient du
-/// serveur (`etat_dossier().candidature.etat`), jamais deduit ici.
+/// Le chemin vers « Faisons connaissance », quand l'entretien est a fixer ou
+/// fixe ; `null` sinon. L'etat vient du serveur
+/// (`etat_dossier().candidature.etat`), jamais deduit ici.
 String? libelleEntretienPortail(CandidatureDossier c) {
   if (c.issue != IssueCandidature.enCours || c.enPause) return null;
   if (c.majorite.aAttester) return null;
@@ -250,9 +241,9 @@ String? libelleEntretienPortail(CandidatureDossier c) {
   };
 }
 
-/// L'en-tete de la salle, au-dessus des etats qui gardent leurs ecrans.
-/// SALLE-2-ENTRETIEN : quand l'entretien est a fixer ou fixe, le lien vers
-/// « Faisons connaissance » (`/attente/entretien`) suit l'en-tete.
+/// L'en-tete de la salle, au-dessus des etats qui gardent leurs ecrans. Quand
+/// l'entretien est a fixer ou fixe, le lien vers « Faisons connaissance »
+/// (`/attente/entretien`) suit l'en-tete.
 class EnteteSalle extends StatelessWidget {
   /// Cree l'en-tete.
   const EnteteSalle({required this.candidature, super.key});
@@ -277,15 +268,15 @@ class EnteteSalle extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final String? passage = phrasePassage(candidature);
     final int? rang = rangDeSalle(candidature);
-    // CANDIDATURE-UX (directeur, 14/11/2026) : la phrase du passage d'etape
-    // au-dessus, puis le nom de la salle et « Etape X sur 3 », avec la
-    // rangee d'etapes de l'inscription (`RangeeEtape`), jamais recomposee.
+    // La phrase du passage d'etape au-dessus, puis le nom de la salle et «
+    // Etape X sur 3 », avec la rangee d'etapes de l'inscription
+    // (`RangeeEtape`), jamais recomposee.
     final Widget entete = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // MAJEUR (directeur, 16/11/2026) : l'age a atteste, en tete de la page,
-        // la ou le candidat est (rien n'est rendu une fois fait).
+        // MAJEUR : l'age a atteste, en tete de la page, la ou le candidat est
+        // (rien n'est rendu une fois fait).
         CarteMajorite(candidature: candidature),
         if (passage != null) ...<Widget>[
           Text(passage, key: passageKey, style: textes.bodyLarge),
@@ -405,7 +396,7 @@ class StatutCandidature extends StatelessWidget {
       String etat(bool fait, String aFaire) => fait ? r.etatFait : aFaire;
       corps = <Widget>[
         titre(r.aCompleterTitre),
-        // SALLE-1-TOUT-ICI : tout se fait ici, et le deja fait se voit.
+        // Tout se fait ici, et le deja fait se voit.
         paragraphe(r.toutIci, style: muet),
         if (demandes.isNotEmpty) ...<Widget>[
           paragraphe(r.complementDemande),
@@ -419,9 +410,8 @@ class StatutCandidature extends StatelessWidget {
         GroupeReglages(
           titre: d == null ? r.aCompleter : r.listeTitre,
           lignes: <LigneRubrique>[
-            // CADRE-ECRAN : tant qu'il reste a accepter, la ligne mene au
-            // cadre, ou il se lit et s'accepte ; accepte, elle dit « Fait »,
-            // sans lien (regle 296/312 du garde-cap, 07/11).
+            // Tant qu'il reste a accepter, la ligne mene au cadre, ou il se lit
+            // et s'accepte ; accepte, elle dit « Fait », sans lien.
             if (c.cadre.publie && !c.cadre.accepte)
               LigneRubrique(
                 icone: AppIcons.cahier,
@@ -457,25 +447,24 @@ class StatutCandidature extends StatelessWidget {
                       ? r.pieceRecue
                       : null,
                 ),
-              // HARMONISATION-E : la photo et l'accord de publication, lus
-              // dans etat_dossier() ; ils se posent au recapitulatif des
-              // reponses. Un serveur qui ne les rend pas : pas de ligne.
+              // La photo et l'accord de publication, lus dans etat_dossier() ;
+              // ils se posent au recapitulatif des reponses. Un serveur qui ne
+              // les rend pas : pas de ligne.
               if (d.photoPosee != null)
                 LigneRubrique(
                   icone: AppIcons.image,
                   libelle: r.elementPhoto,
-                  // INCIDENT-CANDIDATS (14/11/2026) : la photo envoyee
-                  // s'affichait « A ajouter » tant que l'accord de
-                  // publication (coche a l'envoi des reponses) manquait : le
-                  // candidat croyait l'envoi rate. La photo se lit seule ;
-                  // l'accord qui reste se dit dessous.
-                  // COMPLEMENT-ET-FORMATS : redemandee, elle part avec les
-                  // reponses ; jamais « Fait » sous une demande.
+                  // La photo envoyee s'affichait « A ajouter » tant que
+                  // l'accord de publication (coche a l'envoi des reponses)
+                  // manquait : le candidat croyait l'envoi rate. La photo se
+                  // lit seule ; l'accord qui reste se dit dessous. Redemandee,
+                  // elle part avec les reponses ; jamais « Fait » sous une
+                  // demande.
                   valeur: c.demande('photo')
                       ? r.etatAEnvoyer
                       : etat(d.photoPosee!, r.etatAAjouter),
-                  // COMPLEMENT-ET-FORMATS : une nouvelle photo demandee se
-                  // dit, avec l'endroit ou la changer.
+                  // Une nouvelle photo demandee se dit, avec l'endroit ou la
+                  // changer.
                   legende: c.demande('photo')
                       ? r.photoDemandee
                       : !d.photoPosee!
@@ -519,8 +508,8 @@ class StatutCandidature extends StatelessWidget {
         titre(r.enExamenTitre),
         if (phraseEnvoyeeLe(c) != null) paragraphe(phraseEnvoyeeLe(c)!),
         paragraphe(r.enExamen),
-        // AUDIT-PORTAIL-CANDIDAT : la piece refusee se dit, avec son
-        // chemin (« Deposer ma piece », sous la carte).
+        // La piece refusee se dit, avec son chemin (« Deposer ma piece », sous
+        // la carte).
         if (dossier != null && pieceRefusee(dossier!))
           paragraphe(
             t.attente.refuseDetail(element: r.elementPiece),
@@ -598,12 +587,12 @@ String explicationRetrait(CandidatureDossier c, RepriseCandidature? reprise) {
   ].join('\n\n');
 }
 
-/// Le lien discret « Retirer ma candidature » (CAND-03), avec l'ecran qui
-/// explique le retrait avant de le confirmer (PE-A6).
+/// Le lien discret « Retirer ma candidature », avec l'ecran qui explique le
+/// retrait avant de le confirmer (PE-A6).
 ///
-/// Rendu seulement tant que la candidature peut etre retiree (`peutRetirer`,
-/// lu au serveur) et que le port existe. Hors ligne, le lien n'est pas rendu :
-/// une note dit quand il le sera.
+/// Rendu seulement tant que la candidature peut etre retiree (`peutRetirer`, lu
+/// au serveur) et que le port existe. Hors ligne, le lien n'est pas rendu : une
+/// note dit quand il le sera.
 class LienRetraitCandidature extends ConsumerStatefulWidget {
   /// Cree le lien. [onRetire] est appele apres un retrait confirme par le
   /// serveur (l'accueil ramene alors a l'onglet Dossier).

@@ -1,17 +1,16 @@
-// GUIDE-AVIS (directeur, 21/11/2026 : « il faut ajouter les J'aime et
-// l'autre ») : l'adaptateur Supabase des avis du guide de l'enseignant
+// L'adaptateur Supabase des avis du guide de l'enseignant
 // (`PortInteractionsGuide`), sur les RPC `public.lire_interactions_guide()` et
 // `public.donner_avis_guide(p_partie text, p_avis text)` de
 // `20261130971000_guide_avis.sql`.
 //
-// GUIDE-COMMENTAIRES (21/11/2026) : `commenter_guide(p_partie, p_corps)`
-// ecrit dans le fil prive du lecteur ; le serveur dit, par
-// `commentaires_ouverts`, si l'ecran propose « Commenter ». Une fonction que le serveur ne
-// connait pas encore est une capacite indisponible : la barre d'avis ne
-// s'affiche pas et la lecture du guide reste entiere.
+// `commenter_guide(p_partie, p_corps)` ecrit dans le fil prive du lecteur ; le
+// serveur dit, par `commentaires_ouverts`, si l'ecran propose « Commenter ».
+// Une fonction que le serveur ne connait pas encore est une capacite
+// indisponible : la barre d'avis ne s'affiche pas et la lecture du guide reste
+// entiere.
 //
-// H4-BIS (18/12/2026) : `preciser_pas_clair(p_partie, p_phrase)` ecrit la
-// ligne facultative du lecteur qui vient de donner « Pas clair »
+// `preciser_pas_clair(p_partie, p_phrase)` ecrit la ligne facultative du
+// lecteur qui vient de donner « Pas clair »
 // (`20261218200200_h4bis_pas_clair.sql`).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -29,7 +28,7 @@ const String fonctionLireInteractions = 'lire_interactions_guide';
 /// La RPC qui pose ou retire un avis.
 const String fonctionDonnerAvis = 'donner_avis_guide';
 
-/// La RPC du lecteur qui ecrit dans son fil (GUIDE-COMMENTAIRES).
+/// La RPC du lecteur qui ecrit dans son fil.
 const String fonctionCommenter = 'commenter_guide';
 
 /// La RPC du lecteur qui dit en une ligne ce qui n'est pas clair (H4-BIS).

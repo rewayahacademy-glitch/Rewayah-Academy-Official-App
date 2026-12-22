@@ -1,9 +1,8 @@
-// PE-FORMULAIRE-CANDIDAT (vague B du parcours de l'enseignant, 20/11/2026) :
-// captures des questions juz (tout, rien, nombre, ancienne tranche) et riwayat
+// Captures des questions juz (tout, rien, nombre, ancienne tranche) et riwayat
 // (les dix, les sept, une seule, quelques-unes), des aides (juz, ijaza) et de
 // la proposition d'adresse a la connexion. 390 de large, francais et arabe.
 //
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

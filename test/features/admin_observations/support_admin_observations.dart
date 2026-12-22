@@ -1,7 +1,7 @@
-// Outils des tests de la consultation admin des observations (lot E,
-// sous-paquet 3). L'application se monte sur son VRAI routeur avec une
-// session d'administration ; les parcours se TOUCHENT (onglets de Securite et
-// audit, barre laterale). Donnees : doubles isoles, aucun Supabase.
+// Outils des tests de la consultation admin des observations. L'application se
+// monte sur son VRAI routeur avec une session d'administration ; les parcours
+// se TOUCHENT (onglets de Securite et audit, barre laterale). Donnees : doubles
+// isoles, aucun Supabase.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -48,8 +48,6 @@ Map<String, dynamic> visiteAdmin({
   rang: rang,
 );
 
-/// Le jeu de la maquette D3 : deux visites le 23/09 (dont une ouverte ici,
-/// pour montrer « Sortie non enregistree »), une le 21/09.
 List<Map<String, dynamic>> visitesD3() => <Map<String, dynamic>>[
   visiteAdmin(id: 'v1', entree: DateTime(2026, 9, 23, 18, 12)),
   visiteAdmin(

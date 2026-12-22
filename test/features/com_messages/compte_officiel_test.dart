@@ -1,7 +1,7 @@
-// COMPTE-OFFICIEL (PRAXIS-AFFICHAGE, 17/11/2026) : le nom d'un compte officiel
-// s'affiche « #Ra_Praxis » sans italique, rendus par UNE regle de
-// `lib/core/communications/nom_officiel.dart` a partir de l'indicateur `officiel` du
-// serveur (absent = faux) ; la mention IA se lit dans la fiche du profil.
+// Le nom d'un compte officiel s'affiche « #Ra_Praxis » sans italique, rendus
+// par UNE regle de `lib/core/communications/nom_officiel.dart` a partir de
+// l'indicateur `officiel` du serveur (absent = faux) ; la mention IA se lit
+// dans la fiche du profil.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

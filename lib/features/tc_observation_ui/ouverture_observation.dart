@@ -23,11 +23,11 @@ final class DemandeEntreeObservation {
 /// Ouvre la porte d'observation d'une seance, depuis la classe.
 ///
 /// **Le seul chemin vers `/tc/observation` pour un ecran du tuteur** : la
-/// classe (lot C) l'appelle pour « Observer la seance » ([entrer] vrai) et
-/// pour « Comment ca marche ? » ([entrer] faux). [classeId] et [eleveId]
-/// portent le retour a la classe, avec le contexte de l'enfant, la politique
-/// effective du groupe et la presence du bon eleve : des identifiants, jamais
-/// une autorisation (la RLS et les fonctions serveur decident).
+/// classe l'appelle pour « Observer la seance » ([entrer] vrai) et pour «
+/// Comment ca marche ? » ([entrer] faux). [classeId] et [eleveId] portent le
+/// retour a la classe, avec le contexte de l'enfant, la politique effective du
+/// groupe et la presence du bon eleve : des identifiants, jamais une
+/// autorisation (la RLS et les fonctions serveur decident).
 void ouvrirObservation(
   BuildContext context, {
   required String seanceId,
@@ -43,8 +43,7 @@ void ouvrirObservation(
 /// `/tc/observation/:seanceId?classe=&eleve=`.
 ///
 /// ponytail: le chemin vient de `Routes.tcObservation` ; seule la requete est
-/// posee ici. A promouvoir dans `routes.dart` par le coordinateur (demande
-/// O-1), sans changer l'adresse.
+/// posee ici.
 String cheminObservation(String seanceId, {String? classeId, String? eleveId}) {
   final Map<String, String> requete = <String, String>{
     'classe': ?classeId,

@@ -71,10 +71,9 @@ String? deciderRedirection({
   bool espaceEleveDemande = false,
 }) {
   // La salle de demonstration passe sans session hors production : donnees
-  // fictives, aucun appel serveur (K-28). En production, la route n'existe
-  // pas et cette porte reste fermee.
-  // `Env.demoCompilee` d'abord : en production, dart2js retire la porte
-  // (NETTOYAGE-1).
+  // fictives, aucun appel serveur (K-28). En production, la route n'existe pas
+  // et cette porte reste fermee. `Env.demoCompilee` d'abord : en production,
+  // dart2js retire la porte.
   if (Env.demoCompilee &&
       environnementAutoriseDemo(environnement) &&
       (cheminDemande == Routes.demoSalle ||
@@ -113,9 +112,9 @@ String? deciderRedirection({
     return null;
   }
 
-  // Le formulaire d'avis (AVIS-PUBLICS) s'ouvre avec un lien, jamais avec un
-  // compte : sans connexion, comme connecte, en attente ou suspendu. Il ne
-  // montre qu'un formulaire ; le serveur dit si le lien est ouvert.
+  // Le formulaire d'avis s'ouvre avec un lien, jamais avec un compte : sans
+  // connexion, comme connecte, en attente ou suspendu. Il ne montre qu'un
+  // formulaire ; le serveur dit si le lien est ouvert.
   if (_dansLeSousArbre(cheminDemande, Routes.avis)) {
     return null;
   }
@@ -141,9 +140,9 @@ String? deciderRedirection({
     // Les sous-arbres publics, lus dans UNE liste (`Routes.publiques`) : la
     // connexion (celle de l'adulte, et celle de l'enfant qui arrive avec un
     // code, scanner et saisie compris), la recuperation d'acces, l'accueil
-    // public, et l'entree d'un agent IA (ADR-025), publique par construction :
-    // un porteur de jeton n'a, par definition, aucune session, et la renvoyer
-    // sur `/connexion` lui ferait perdre le jeton passe dans l'URL.
+    // public, et l'entree d'un agent IA, publique par construction : un porteur
+    // de jeton n'a, par definition, aucune session, et la renvoyer sur
+    // `/connexion` lui ferait perdre le jeton passe dans l'URL.
     case PorteAcces.deconnecte:
       for (final String publique in Routes.publiques) {
         if (_dansLeSousArbre(cheminDemande, publique)) {
@@ -153,9 +152,8 @@ String? deciderRedirection({
       if (!routeConnue) {
         return null;
       }
-      // La racine d'un visiteur sans session mene directement a la
-      // connexion : plus de pages de presentation avant (directeur, 17/10 ;
-      // la page d'accueil du site suffit).
+      // La racine d'un visiteur sans session mene directement a la connexion :
+      // plus de pages de presentation avant.
       if (cheminDemande == Routes.racine) {
         return appareilEleve ? Routes.connexionEleve : Routes.connexion;
       }
@@ -181,10 +179,7 @@ String? deciderRedirection({
 
     // Session valide, aucun profil : l'inscription est la seule destination.
     // Sans cette porte, ce compte retombait en `deconnecte` et repartait sur
-    // l'ecran de connexion en boucle
-    // (`docs/archive/2026-09-pre-remise-a-plat/architecture/etape-3-auth-kyc.md` section 2.1).
-    // Admission, lot B : le questionnaire aussi (« Ajouter un autre profil
-    // eleve » depuis le recapitulatif).
+    // l'ecran de connexion en boucle.
     case PorteAcces.inscription:
       return _dansLeSousArbre(cheminDemande, Routes.inscription) ||
               _dansLeSousArbre(cheminDemande, Routes.commencer) ||
@@ -198,55 +193,53 @@ String? deciderRedirection({
     // entier qui est ouvert, pas la seule racine.
     case PorteAcces.attente:
     case PorteAcces.suspendu:
-      // K-47 (HL-A-6) : la piece d'identite ne concerne que l'enseignant. Un
-      // tuteur ne depose aucune piece : le depot lui reste ferme, meme par
-      // une adresse tapee a la main. Regle ecrite en positif : tout role
-      // autre que l'enseignant, y compris un role illisible (nul), est ferme.
+      // K-47 : la piece d'identite ne concerne que l'enseignant. Un tuteur ne
+      // depose aucune piece : le depot lui reste ferme, meme par une adresse
+      // tapee a la main. Regle ecrite en positif : tout role autre que
+      // l'enseignant, y compris un role illisible (nul), est ferme.
       if (session.role != AppRole.teacher &&
           _dansLeSousArbre(cheminDemande, Routes.attentePiece)) {
         return Routes.attente;
       }
-      // Q-2 = a : l'enseignant en attente qui a signe le contrat 2026-09
-      // signe d'abord la nouvelle version, sur la page unique des accords
-      // (lot E6, decision du directeur du 17/10/2026).
+      // Q-2 = a : l'enseignant en attente qui a signe le contrat 2026-09 signe
+      // d'abord la nouvelle version, sur la page unique des accords.
       if (_resignature(session, resignatureContrat) &&
           session.porte == PorteAcces.attente &&
           routeConnue &&
           cheminDemande != Routes.attenteAccords) {
         return Routes.attenteAccords;
       }
-      // SALLE-2-ENTRETIEN (07/11/2026) : le candidat en attente rejoint SA
-      // seance d'entretien. Meme regle que pour un compte actif (ADR-005) : un
-      // billet present et valide, jamais l'URL seule. Le serveur reste seul
-      // juge : `autoriser_jeton_video` n'admet un compte en attente que dans la
-      // seance d'entretien ou il est inscrit `candidat`. Seulement
-      // `PorteAcces.attente` (un compte suspendu n'entre nulle part), et
-      // seulement `/salle`, pas son sous-arbre.
+      // Le candidat en attente rejoint SA seance d'entretien. Meme regle que
+      // pour un compte actif : un billet present et valide, jamais l'URL seule.
+      // Le serveur reste seul juge : `autoriser_jeton_video` n'admet un compte
+      // en attente que dans la seance d'entretien ou il est inscrit `candidat`.
+      // Seulement `PorteAcces.attente` (un compte suspendu n'entre nulle part),
+      // et seulement `/salle`, pas son sous-arbre.
       if (session.porte == PorteAcces.attente &&
           cheminDemande == Routes.salle) {
         final bool presentable = billet != null && billet.valideA(maintenant);
         return presentable ? null : Routes.attente;
       }
-      // LETTRE-CANDIDATS (directeur, 20/11/2026) : les pages a lire par un
-      // lien partage s'ouvrent au candidat enseignant en attente (jamais a un
-      // compte suspendu ni a une famille) ; au sortir de la connexion, il y
-      // est ramene. La page dit ensuite ce qui manque (les accords).
+      // Les pages a lire par un lien partage s'ouvrent au candidat enseignant
+      // en attente (jamais a un compte suspendu ni a une famille) ; au sortir
+      // de la connexion, il y est ramene. La page dit ensuite ce qui manque
+      // (les accords).
       if (session.porte == PorteAcces.attente &&
           session.role == AppRole.teacher) {
         if (_dansLeSousArbre(cheminDemande, Routes.lecture)) {
           return null;
         }
-        // H20-BIS (18/12/2026) : « Corriger ma ville », sur l'accueil du
-        // candidat, ouvre la page de la ville a sa propre adresse ; le retour
-        // du navigateur la ferme comme sa fleche (avant, elle s'ouvrait sans
-        // adresse, par-dessus l'accueil). Rien d'autre ne s'ouvre ici.
+        // « Corriger ma ville », sur l'accueil du candidat, ouvre la page de la
+        // ville a sa propre adresse ; le retour du navigateur la ferme comme sa
+        // fleche (avant, elle s'ouvrait sans adresse, par-dessus l'accueil).
+        // Rien d'autre ne s'ouvre ici.
         if (cheminDemande == Routes.ville) {
           return null;
         }
         if (cheminDemande == Routes.connexion) {
           final String? cible = cheminRetourValide(retour);
-          // LG-10 (22/12/2026) : le lien d'un courriel (l'entretien, une
-          // conversation) mene ou il promet, pas a l'accueil du candidat.
+          // Le lien d'un courriel (l'entretien, une conversation) mene ou il
+          // promet, pas a l'accueil du candidat.
           final String? chemin = cible == null ? null : Uri.parse(cible).path;
           if (chemin != null &&
               (_dansLeSousArbre(chemin, Routes.lecture) ||
@@ -264,10 +257,6 @@ String? deciderRedirection({
       if (role == null) {
         return Routes.connexion;
       }
-      // Admission, lot B (29/10/2026) : le titulaire inscrit « pour moi »,
-      // eleve autonome, atterrit sur l'accueil de l'eleve adulte, et l'accueil
-      // du tuteur l'y renvoie (la capacite se lit apres la session : il a pu
-      // y arriver d'abord).
       final bool adulte = role == AppRole.guardian && atterrissageAdulte;
       final bool pourSesCours = role == AppRole.guardian && espaceEleveDemande;
       // La capacite d'eleve se lit apres la session : tant qu'elle n'est pas
@@ -282,16 +271,16 @@ String? deciderRedirection({
       final String racine = adulte || (pourSesCours && session.eleveAutonome)
           ? Routes.eleveAdulte
           : Routes.racinePour(role);
-      // NAV-FAMILLE-ENSEIGNANT (11/12/2026) : seulement a l'atterrissage.
-      // Un retour volontaire depuis l'espace de l'eleve porte `retour` : le
-      // renvoyer a l'espace qu'il quitte ferait une boucle.
+      // Seulement a l'atterrissage. Un retour volontaire depuis l'espace de
+      // l'eleve porte `retour` : le renvoyer a l'espace qu'il quitte ferait une
+      // boucle.
       if (adulte && cheminDemande == Routes.tuteurAccueil && retour == null) {
         return Routes.eleveAdulte;
       }
 
-      // Q-2 = a (05/10/2026) : l'enseignant qui a signe le contrat 2026-09
-      // signe la nouvelle version a sa prochaine entree, avant tout le reste.
-      // La page n'est ouverte que dans ce cas.
+      // Q-2 = a : l'enseignant qui a signe le contrat 2026-09 signe la nouvelle
+      // version a sa prochaine entree, avant tout le reste. La page n'est
+      // ouverte que dans ce cas.
       if (_resignature(session, resignatureContrat)) {
         return cheminDemande == Routes.enseignantContrat
             ? null
@@ -301,15 +290,15 @@ String? deciderRedirection({
         return racine;
       }
 
-      // HORLOGE-ET-LIEU (partie B, H5) : une personne qui doit encore choisir
-      // sa ville y est menee, sauf pendant une seance (la salle ne se quitte
-      // jamais pour un formulaire). `/ville` ne s'ouvre que dans ce cas ; le
-      // report (« Plus tard ») ou le choix la referme.
+      // Une personne qui doit encore choisir sa ville y est menee, sauf pendant
+      // une seance (la salle ne se quitte jamais pour un formulaire). `/ville`
+      // ne s'ouvre que dans ce cas ; le report (« Plus tard ») ou le choix la
+      // referme.
       if (villeAFournir && !_dansLeSousArbre(cheminDemande, Routes.salle)) {
         return cheminDemande == Routes.ville ? null : Routes.ville;
       }
 
-      // L1-10 : la seconde etape de connexion du controleur passe avant toute
+      // La seconde etape de connexion du controleur passe avant toute
       // navigation. On lit la capacite `mfaRequise`, jamais le role. Meme une
       // adresse inconnue y renvoie : rien d'autre n'est ouvert. Une fois la
       // seconde etape verifiee, la page n'a plus de raison d'etre.
@@ -322,21 +311,19 @@ String? deciderRedirection({
         return racine;
       }
 
-      // LETTRE-CANDIDATS (directeur, 20/11/2026 : « seulement les enseignants
-      // et les candidats qui ont complete les consentements ») : les pages a
-      // lire par un lien partage s'ouvrent a l'enseignant actif, a lui seul.
+      // Les pages a lire par un lien partage s'ouvrent a l'enseignant actif, a
+      // lui seul.
       if (_dansLeSousArbre(cheminDemande, Routes.lecture)) {
         return role == AppRole.teacher ? null : racine;
       }
 
       // Un compte actif n'a plus rien a faire sur la racine, la connexion,
-      // l'inscription, le portail d'attente ou la page hors ligne,
-      // sous-arbres compris. Une session d'agent resolue quitte `/agent`
-      // comme un compte connecte quitte `/connexion` : le tunnel d'entree a
-      // fini son travail. Au sortir de la connexion, la destination gardee
-      // en `retour` est reprise si elle est valide et ouverte au role.
-      // INVITATION-SECOND-ADULTE (07/11/2026) : le lien d'une invitation de
-      // foyer ouvert par un compte deja connecte ne se perd pas sur
+      // l'inscription, le portail d'attente ou la page hors ligne, sous-arbres
+      // compris. Une session d'agent resolue quitte `/agent` comme un compte
+      // connecte quitte `/connexion` : le tunnel d'entree a fini son travail.
+      // Au sortir de la connexion, la destination gardee en `retour` est
+      // reprise si elle est valide et ouverte au role. Le lien d'une invitation
+      // de foyer ouvert par un compte deja connecte ne se perd pas sur
       // l'accueil : sa page dit s'il est pour cette adresse, sans rien
       // consommer.
       if (cheminDemande == Routes.connexion) {
@@ -357,8 +344,8 @@ String? deciderRedirection({
           _dansLeSousArbre(cheminDemande, Routes.inscription) ||
           _dansLeSousArbre(cheminDemande, Routes.agentEntree) ||
           _dansLeSousArbre(cheminDemande, Routes.attente)) {
-        // IMM-ACCUEIL-FRONT : une famille deja inscrite, dont la
-        // pre-inscription vient d'etre reprise, voit d'abord son accueil.
+        // Une famille deja inscrite, dont la pre-inscription vient d'etre
+        // reprise, voit d'abord son accueil.
         if (accueilInscrits && role == AppRole.guardian) {
           return Routes.tuteurInscriptionReprise;
         }
@@ -397,25 +384,23 @@ String? deciderRedirection({
         }
       }
 
-      // ESPACE-APPRENDRE (lot 5, 13/11/2026) : l'eleve (le mineur, et l'adulte
-      // dont la barre est celle de l'eleve : role `student`) n'a qu'une
-      // Bibliotheque, celle de l'espace Apprendre. L'ancienne liste
-      // `/tc/bibliotheque` (Ma classe, espace de la classe, recherche, retour
-      // par defaut d'une fiche) l'y mene ; la fiche d'un document
-      // (`/tc/bibliotheque/:id`) reste ouverte. **Jamais le tuteur** : un
-      // compte tuteur qui est aussi eleve autonome (`eleveAutonome`) garde sa
-      // Bibliotheque dans l'espace tuteur (la coquille de `/tc/*` est celle du
-      // role) ; ses entrees de l'espace eleve (Accueil adulte, Ma classe
+      // L'eleve (le mineur, et l'adulte dont la barre est celle de l'eleve :
+      // role `student`) n'a qu'une Bibliotheque, celle de l'espace Apprendre.
+      // L'ancienne liste `/tc/bibliotheque` (Ma classe, espace de la classe,
+      // recherche, retour par defaut d'une fiche) l'y mene ; la fiche d'un
+      // document (`/tc/bibliotheque/:id`) reste ouverte. **Jamais le tuteur** :
+      // un compte tuteur qui est aussi eleve autonome (`eleveAutonome`) garde
+      // sa Bibliotheque dans l'espace tuteur (la coquille de `/tc/*` est celle
+      // du role) ; ses entrees de l'espace eleve (Accueil adulte, Ma classe
       // adulte) menent directement a Apprendre. L'adresse seule ne dit pas
-      // l'espace : la redirection se limite donc au role `student`.
-      // H19-E (18/12) : l'espace se sait desormais ([espaceEleveOuvert]).
-      // Le compte a double casquette qui est dans son espace eleve suit la
-      // meme regle : la ligne Bibliotheque de son Compte, ouverte depuis
-      // « Profil », le mene a Apprendre, sous la barre de l'eleve, jamais a
-      // l'ancienne liste de l'espace tuteur.
-      // La classe d'ou il vient (`?groupe=`, posee par « Voir tout » de Ma
-      // classe et par l'espace de la classe) voyage avec lui : Apprendre en
-      // tire la rubrique « Pour cette classe ».
+      // l'espace : la redirection se limite donc au role `student`. H19-E
+      // (18/12) : l'espace se sait desormais ([espaceEleveOuvert]). Le compte a
+      // double casquette qui est dans son espace eleve suit la meme regle : la
+      // ligne Bibliotheque de son Compte, ouverte depuis « Profil », le mene a
+      // Apprendre, sous la barre de l'eleve, jamais a l'ancienne liste de
+      // l'espace tuteur. La classe d'ou il vient (`?groupe=`, posee par « Voir
+      // tout » de Ma classe et par l'espace de la classe) voyage avec lui :
+      // Apprendre en tire la rubrique « Pour cette classe ».
       final bool eleveIci =
           role == AppRole.student ||
           (espaceEleveOuvert && session.eleveAutonome);
@@ -440,10 +425,9 @@ String? deciderRedirection({
         return null;
       }
 
-      // La salle n'est ni partageable ni memorisable en favori (ADR-005). Le
-      // billet ne transite pas par l'URL : une adresse copiee, rouverte dans un
-      // autre onglet ou le lendemain, arrive sans billet et repart d'ou elle
-      // vient.
+      // La salle n'est ni partageable ni memorisable en favori. Le billet ne
+      // transite pas par l'URL : une adresse copiee, rouverte dans un autre
+      // onglet ou le lendemain, arrive sans billet et repart d'ou elle vient.
       if (cheminDemande == Routes.salle) {
         final bool presentable = billet != null && billet.valideA(maintenant);
         return presentable ? null : racine;
@@ -469,9 +453,9 @@ String? deciderRedirection({
         return null;
       }
 
-      // HORLOGE-ET-LIEU : la ville n'a de sens que pour les deux roles qui en
-      // donnent une (regle positive : tout autre role, role illisible compris,
-      // retourne a sa racine).
+      // La ville n'a de sens que pour les deux roles qui en donnent une (regle
+      // positive : tout autre role, role illisible compris, retourne a sa
+      // racine).
       if (cheminDemande == Routes.ville) {
         return role == AppRole.guardian || role == AppRole.teacher
             ? null
@@ -504,22 +488,19 @@ String? deciderRedirection({
       if (_dansLeSousArbre(cheminDemande, prefixe)) {
         return null;
       }
-      // GESTION-ELEVES : un associe ouvre les pages de la gestion des eleves ;
-      // la garde de capacite de la page et le serveur decident.
+      // Un associe ouvre les pages de la gestion des eleves ; la garde de
+      // capacite de la page et le serveur decident.
       if (role == AppRole.associe &&
           RoutesGestionEleves.estPageGestion(cheminDemande)) {
         return null;
       }
-      // V1-EQUIPE-INVITER-EXISTANT : un enseignant ou un comptable qui porte des
-      // capacites d'equipe accordees par le serveur (`mes_capacites`) ouvre les
-      // pages de la direction que ces capacites couvrent, sans changer de role.
-      // EQUIPE-UNE-ENTREE : une mission active lui ouvre aussi les Candidatures
-      // (liste et dossier), et rien de plus.
-      // On lit la capacite, jamais le role pour decider : le role ne sert qu'a
-      // dire qui est concerne, la direction et les associes gardent leur regle.
-      // Une page que les capacites ne couvrent pas renvoie a la premiere page
-      // permise ; tant que les capacites se lisent, on ne decide rien. La
-      // barriere reste le serveur : chaque fonction exige sa capacite.
+      // Une mission active lui ouvre aussi les Candidatures (liste et dossier),
+      // et rien de plus. On lit la capacite, jamais le role pour decider : le
+      // role ne sert qu'a dire qui est concerne, la direction et les associes
+      // gardent leur regle. Une page que les capacites ne couvrent pas renvoie
+      // a la premiere page permise ; tant que les capacites se lisent, on ne
+      // decide rien. La barriere reste le serveur : chaque fonction exige sa
+      // capacite.
       if ((role == AppRole.teacher || role == AppRole.accountant) &&
           _dansLeSousArbre(cheminDemande, Routes.admin)) {
         if (capacitesBureauEnLecture) {
@@ -533,14 +514,13 @@ String? deciderRedirection({
           );
         }
       }
-      // EA-ROLE-1 : l'adulte inscrit est un compte tuteur ; la capacite
-      // « eleve autonome » servie (C-24) lui ouvre son espace d'eleve
-      // (`/eleve/*`), `/eleve` le ramenant a l'accueil adulte. Le tuteur
-      // seul reste refuse.
-      // FN-112 : au rechargement d'une page de l'eleve adulte, la session
-      // arrive avant sa capacite. Tant qu'elle n'est pas lue, on ne decide
-      // rien sur `/eleve/*` (comme au chargement de la session) ; la lecture
-      // reveille le routeur, qui ouvre ou refuse alors.
+      // L'adulte inscrit est un compte tuteur ; la capacite « eleve autonome »
+      // servie (C-24) lui ouvre son espace d'eleve (`/eleve/*`), `/eleve` le
+      // ramenant a l'accueil adulte. Le tuteur seul reste refuse. Au
+      // rechargement d'une page de l'eleve adulte, la session arrive avant sa
+      // capacite. Tant qu'elle n'est pas lue, on ne decide rien sur `/eleve/*`
+      // (comme au chargement de la session) ; la lecture reveille le routeur,
+      // qui ouvre ou refuse alors.
       if (role == AppRole.guardian &&
           session.capaciteEleveEnLecture &&
           _dansLeSousArbre(cheminDemande, Routes.eleve)) {
@@ -626,8 +606,8 @@ String? _aliasTuteur(String chemin) {
   if (chemin == Routes.compteReglages) {
     return Routes.tuteurCompte;
   }
-  // H12 : la connexion du titulaire porte un autre nom sous le Compte du
-  // tuteur (`/compte/securite` y est deja la meme page).
+  // La connexion du titulaire porte un autre nom sous le Compte du tuteur
+  // (`/compte/securite` y est deja la meme page).
   if (chemin == Routes.compteConnexion) {
     return Routes.compteTuteurSousPage('securite');
   }
@@ -685,8 +665,8 @@ bool _teachingCoreAutorise(String chemin, AppRole role) {
         role == AppRole.teacher;
   }
   if (_dansLeSousArbre(chemin, Routes.tcMushaf)) {
-    // FIN-04 : l'enseignant lit le Coran hors de la salle ; l'eleve garde
-    // `/eleve/coran` (la redirection ci-dessus).
+    // L'enseignant lit le Coran hors de la salle ; l'eleve garde `/eleve/coran`
+    // (la redirection ci-dessus).
     return role == AppRole.student || role == AppRole.teacher;
   }
   if (_dansLeSousArbre(chemin, '/tc/observation')) {

@@ -1,6 +1,5 @@
-// LISTES-3 : la page Comptes comme liste d'administration (recherche, filtres
-// actifs, table dense triable et paginee, adresse), separee par role en quatre
-// vues (directeur, 30/10/2026).
+// La page Comptes comme liste d'administration (recherche, filtres actifs,
+// table dense triable et paginee, adresse), separee par role en quatre vues.
 //
 // Donnees fictives en `@test.invalid` : aucune personne reelle.
 
@@ -164,8 +163,8 @@ List<CompteAdmin> _annuaire() => <CompteAdmin>[
 /// Le pied de liste d'une collection de [n] comptes (une seule page).
 Finder _pied(int n) => find.text('1-$n sur $n');
 
-/// LISTES-3 : au bureau, recherche et filtres sont en panneau, derriere
-/// l'icone de la tete ; les tests qui les manipulent l'ouvrent d'abord.
+/// Au bureau, recherche et filtres sont en panneau, derriere l'icone de la tete
+/// ; les tests qui les manipulent l'ouvrent d'abord.
 Future<void> _ouvrirFiltres(WidgetTester tester, {bool attendre = true}) async {
   final Finder bascule = find.byKey(
     const ValueKey<String>('comptes-bascule-filtres'),
@@ -369,8 +368,8 @@ void main() {
       expect(find.byType(PuceFiltreActif), findsNothing);
     });
 
-    // SUPPRIMER (garde-cap, 03/11/2026) : l'operation groupee existe
-    // (`direction_supprimer_comptes`), la case aussi (LISTES-1 §5.6).
+    // SUPPRIMER : l'operation groupee existe (`direction_supprimer_comptes`),
+    // la case aussi.
     testWidgets('SUPPRIMER : des cases, la suppression groupee existe', (
       tester,
     ) async {
@@ -514,7 +513,7 @@ void main() {
           ),
       ];
       await monter(tester, beaucoup);
-      // LISTES-2 : le pied vient apres la derniere ligne, il ne colle pas.
+      // Le pied vient apres la derniere ligne, il ne colle pas.
       Future<void> allerAuPied() async {
         await tester.dragUntilVisible(
           find.byKey(PiedDeListe.cle),
@@ -526,7 +525,7 @@ void main() {
       }
 
       await allerAuPied();
-      // 25 par defaut, comme Classes (relecture du pilote, PR 126).
+      // 25 par defaut, comme Classes.
       expect(find.text('1-25 sur 120'), findsOneWidget);
       await tester.tap(find.byKey(PiedDeListe.cleTaille));
       await tester.pumpAndSettle();
@@ -598,7 +597,7 @@ void main() {
       'la synthese annonce ceux qui attendent et les filtre d un toucher',
       (tester) async {
         await monter(tester, _annuaire());
-        // LISTES-2 : la puce « En attente », en tete de la rangee des filtres.
+        // La puce « En attente », en tete de la rangee des filtres.
         expect(
           tester
               .widget<FilterPill>(
@@ -631,8 +630,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(find.text('Aucun compte avec ce filtre'), findsOneWidget);
-      // LISTES-2 : plus de compteur au-dessus des lignes, ni de pied sans
-      // ligne.
+      // Plus de compteur au-dessus des lignes, ni de pied sans ligne.
       expect(find.byKey(PiedDeListe.cle), findsNothing);
     });
 
@@ -655,8 +653,8 @@ void main() {
           const Offset(0, -600),
         );
         await tester.pumpAndSettle();
-        // LISTES-2 : la recherche et le choix de vue sont partis ; la rangee
-        // d'en-tetes est collee en haut de la liste, toujours lisible.
+        // La recherche et le choix de vue sont partis ; la rangee d'en-tetes
+        // est collee en haut de la liste, toujours lisible.
         expect(
           find.byKey(const ValueKey<String>('comptes-recherche')).hitTestable(),
           findsNothing,
@@ -682,8 +680,8 @@ void main() {
           serviceComptesProvider.overrideWithValue(_Service(comptes)),
         ],
       );
-      // LISTES-2 : le pied vient apres la derniere ligne ; on compte les
-      // lignes entieres sous les en-tetes, jusqu'au bas de la fenetre.
+      // Le pied vient apres la derniere ligne ; on compte les lignes entieres
+      // sous les en-tetes, jusqu'au bas de la fenetre.
       final double bas =
           tester.view.physicalSize.height / tester.view.devicePixelRatio;
       final double entete = tester.getBottomLeft(find.text('Personne')).dy;

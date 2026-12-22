@@ -1,6 +1,6 @@
-// BOUTONS-GRISES-1 : « Enregistrer le resultat » n'est jamais grise. Sans
-// resultat choisi, l'appui le dit, l'annonce au lecteur d'ecran et rend le
-// focus a la premiere valeur du resultat.
+// « Enregistrer le resultat » n'est jamais grise. Sans resultat choisi, l'appui
+// le dit, l'annonce au lecteur d'ecran et rend le focus a la premiere valeur du
+// resultat.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_evaluations.dart';

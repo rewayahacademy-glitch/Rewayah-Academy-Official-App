@@ -1,7 +1,6 @@
-// MA-PROGRESSION-ECRAN (12/11/2026) : la progression du titulaire de la
-// demonstration de Ma classe, telle que `ma_progression` la rendrait : une
-// donnee d'essai, jamais celle d'un vrai eleve. Elle remplace l'ancienne ligne
-// de progression de la demonstration.
+// La progression du titulaire de la demonstration de Ma classe, telle que
+// `ma_progression` la rendrait : une donnee d'essai, jamais celle d'un vrai
+// eleve. Elle remplace l'ancienne ligne de progression de la demonstration.
 
 import 'dart:async';
 

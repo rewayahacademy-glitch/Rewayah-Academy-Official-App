@@ -20,11 +20,11 @@ enum FormeBoutonOutil {
   /// de l'accent.
   tuile,
 
-  /// SALLE-BIBLIOTHEQUE (directeur, 12/12/2026) : une pilule tonale pleine
-  /// largeur, l'icone a gauche et le mot court a sa suite, sans contour : les
-  /// actions discretes d'un document (« Cacher la page », « Ranger »). Fond
-  /// `surfaceRaised`, `surfaceOverlay` au survol, `surfaceSunken` au doigt
-  /// pose ; le libelle est toujours visible. Se pose dans un `Expanded`.
+  /// Une pilule tonale pleine largeur, l'icone a gauche et le mot court a sa
+  /// suite, sans contour : les actions discretes d'un document (« Cacher la
+  /// page », « Ranger »). Fond `surfaceRaised`, `surfaceOverlay` au survol,
+  /// `surfaceSunken` au doigt pose ; le libelle est toujours visible. Se pose
+  /// dans un `Expanded`.
   pilule,
 }
 
@@ -110,8 +110,6 @@ class BoutonOutil extends StatelessWidget {
     final double taille =
         tailleIcone ?? (metriques.estEnfant ? AppSpacing.xxxl : AppSpacing.xxl);
 
-    // Doc 04 §28 et §33 n. 13 : sans libelle visible, ou quand l'agrandissement
-    // du texte le coupe, une infobulle le montre (comme `nav_shell`).
     final bool infobulle =
         !avecLibelle ||
         MediaQuery.textScalerOf(context).scale(1) >
@@ -192,9 +190,9 @@ class BoutonOutil extends StatelessWidget {
                       side: palette.borderHairline.asBorderSide(),
                     )
               : retenu
-              // ETATS-BTN-1 : l'outil arme est un aplat plein et contraste ;
-              // l'outil inactif garde un contour seul (jamais l'absence de
-              // forme : l'etat se lit sans la couleur).
+              // L'outil arme est un aplat plein et contraste ; l'outil inactif
+              // garde un contour seul (jamais l'absence de forme : l'etat se
+              // lit sans la couleur).
               ? palette.surfaceInverse.decoration(
                   borderRadius: AppRadius.arrondiSm,
                 )

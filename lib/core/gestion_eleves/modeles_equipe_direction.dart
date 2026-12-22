@@ -1,8 +1,7 @@
-// GESTION-ELEVES, V1-E-EQUIPE : les modeles de la page « Equipe de la
-// direction » (contrat §3.5). Immuables, sans generation de code ; chaque
-// fabrique `depuisJson` rend `null` pour une ligne illisible (jamais une valeur
-// devinee). Les libelles ne viennent jamais du serveur : un code est une cle de
-// traduction cote ecran.
+// V1-E-EQUIPE : les modeles de la page « Equipe de la direction ». Immuables,
+// sans generation de code ; chaque fabrique `depuisJson` rend `null` pour une
+// ligne illisible (jamais une valeur devinee). Les libelles ne viennent jamais
+// du serveur : un code est une cle de traduction cote ecran.
 library;
 
 /// Une capacite du catalogue, telle que le serveur la decrit.
@@ -141,12 +140,12 @@ class LigneCollaborateur {
   /// Nombre de missions de recrutement portees.
   final int missions;
 
-  /// Le nom des missions actives (EQUIPE-UNE-ENTREE), dans l'ordre de leur
-  /// accord ; vide pour un serveur qui ne les rend pas encore.
+  /// Le nom des missions actives, dans l'ordre de leur accord ; vide pour un
+  /// serveur qui ne les rend pas encore.
   final List<String> missionsNoms;
 
   /// La mission proposee a la personne et non donnee a son acceptation, et
-  /// pourquoi (relecture du 30/11, R4), ou `null`.
+  /// pourquoi, ou `null`.
   final MissionNonDonnee? missionNonDonnee;
 
   /// Depuis quand la personne est dans l'equipe.
@@ -209,9 +208,9 @@ class MissionNonDonnee {
   }
 }
 
-/// EQUIPE-UNE-ENTREE : la mission proposee avec une invitation (le seul droit
-/// sur les candidatures des enseignants). Le cote n'y est jamais : le serveur
-/// l'ecrit a l'acceptation, celui de la personne.
+/// La mission proposee avec une invitation (le seul droit sur les candidatures
+/// des enseignants). Le cote n'y est jamais : le serveur l'ecrit a
+/// l'acceptation, celui de la personne.
 class MissionProposee {
   /// Cree la mission proposee.
   const MissionProposee({
@@ -258,8 +257,8 @@ class MissionProposee {
   }
 }
 
-/// EQUIPE-UNE-ENTREE : la mission demandee par l'ecran avec une invitation.
-/// Des listes vides valent « sans limite » ; le cote n'est jamais envoye.
+/// La mission demandee par l'ecran avec une invitation. Des listes vides valent
+/// « sans limite » ; le cote n'est jamais envoye.
 class MissionDemandee {
   /// Cree la demande.
   const MissionDemandee({

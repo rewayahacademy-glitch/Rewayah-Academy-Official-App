@@ -180,9 +180,6 @@ void main() {
     });
 
     test('en sombre le filet se lit contre la carte ET contre la surface', () {
-      // Mesure du 23/10/2026 : surface `#2D2D3B` contre carte `#272734` =
-      // 1,09:1, et l'ancien filet `borderHairline` (`#32323F`) 1,17:1 : le
-      // bord du menu disparaissait sur une carte sombre.
       final AppPalette p = AppPalette.sombre();
       final Color surface = p.surfaceOverlay.background;
       final Color carte = p.surfaceRaised.background;
@@ -196,10 +193,7 @@ void main() {
     test(
       'en clair le filet du menu est celui des cartes, plus franc que le fin',
       () {
-        // Mesure du 23/10/2026 : le filet des surfaces (A-12, directeur,
-        // 17/10/2026) se lit a 1,33:1 contre la surface blanche du menu et a
-        // 1,16:1 contre le fond de page ; l'ombre de niveau 2 fait le reste. Le
-        // filet fin (`borderHairline`) donnait 1,07:1 contre ce fond.
+        // Le filet fin (`borderHairline`) donnait 1,07:1 contre ce fond.
         final AppPalette p = AppPalette.claire();
         final Color filet = _poser(
           p.contourCarte.debugValue,

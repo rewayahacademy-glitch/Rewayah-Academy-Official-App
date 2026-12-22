@@ -19,17 +19,14 @@ String dateComptable(DateTime date) {
   );
 }
 
-/// Une ligne du journal d'une operation (`FinanceActivityRow`, spec §48 ;
-/// CPT-F) : l'objet, puis « initiateur · date », puis « ancien etat → nouvel
-/// etat » et la reference ; le montant, **masquable**, au bord de fin.
+/// Une ligne du journal d'une operation : l'objet, puis « initiateur · date »,
+/// puis « ancien etat → nouvel etat » et la reference ; le montant,
+/// **masquable**, au bord de fin.
 ///
-/// S'inspire de `LigneTransaction` (fichier de la vague Finance, non
-/// modifie) sans la recopier : la difference est le montant sensible et les
-/// champs du journal. Le frontend n'invente rien : chaque champ absent de la
-/// source n'est simplement pas rendu. Utilisee par W01, W03, W04, W05.
-///
-/// **Fichier gele apres CPT-F** (`20_comptable/02_DECOUPAGE.md`, liste A) ;
-/// rouvert par la fusion CPT-FUS pour le texte agrandi.
+/// S'inspire de `LigneTransaction` (fichier de la vague Finance, non modifie)
+/// sans la recopier : la difference est le montant sensible et les champs du
+/// journal. Le frontend n'invente rien : chaque champ absent de la source n'est
+/// simplement pas rendu. Utilisee par W01, W03, W04, W05.
 class LigneActivite extends StatelessWidget {
   /// Cree la ligne.
   const LigneActivite(this.entree, {super.key});
@@ -81,10 +78,9 @@ class LigneActivite extends StatelessWidget {
       ],
     );
     // Texte agrandi (`AppGabarit.seuilTexteColonne`, meme seuil que
-    // `LigneCleValeur`) : a cote du montant, la colonne des textes tombait a
-    // 72 px a 320 px, texte x2, et coupait chaque mot (CPT-FUS). Le montant
-    // passe sous les textes, au bord de debut ; l'ordre de lecture ne change
-    // pas.
+    // `LigneCleValeur`) : a cote du montant, la colonne des textes tombait a 72
+    // px a 320 px, texte x2, et coupait chaque mot. Le montant passe sous les
+    // textes, au bord de debut ; l'ordre de lecture ne change pas.
     final bool empiler =
         MediaQuery.textScalerOf(context).scale(AppSpacing.lg) / AppSpacing.lg >=
         AppGabarit.seuilTexteColonne;

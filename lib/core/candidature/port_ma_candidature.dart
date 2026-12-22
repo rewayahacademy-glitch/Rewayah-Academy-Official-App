@@ -1,5 +1,4 @@
-// Le port du candidat dans `/attente` : `PortMaCandidature`
-// (`docs/current/CANDIDATURES/CONTRAT_PORTS_CANDIDATURES.md`, section 3).
+// Le port du candidat dans `/attente` : `PortMaCandidature`.
 //
 // **L'etat n'est pas une lecture de ce port.** Il vient de `etat_dossier()`
 // etendu, lu par `ServiceDossier` (une seule source pour `/attente`). Ce port
@@ -8,8 +7,8 @@
 //
 // Les refus metier sont des exceptions typees ([ErreurCandidature]) : l'ecran
 // dit chacun en mots, avec quoi faire (K-59), jamais un code. Un port dont le
-// lot serveur manque leve `CapaciteIndisponible('CAND-BR-nn')` ; l'ecran le
-// dit sans « Reessayer ».
+// lot serveur manque leve `CapaciteIndisponible` ; l'ecran le dit sans «
+// Reessayer ».
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,22 +64,21 @@ final class ReponsesInvalides extends ErreurCandidature {
       motifs['disponibilitesDeclarees'] == 'plages_qui_se_chevauchent';
 }
 
-/// CAND-PHOTO (06/11/2026) : la photo du candidat manque ; rien n'est
-/// envoye.
+/// La photo du candidat manque ; rien n'est envoye.
 final class PhotoRequise extends ErreurCandidature {
   /// Cree l'erreur.
   const PhotoRequise();
 }
 
-/// CAND-PHOTO : l'accord de publication, signe a la version publiee, manque ;
-/// rien n'est envoye.
+/// L'accord de publication, signe a la version publiee, manque ; rien n'est
+/// envoye.
 final class AccordPublicationRequis extends ErreurCandidature {
   /// Cree l'erreur.
   const AccordPublicationRequis();
 }
 
-/// MAJEUR (16/11/2026) : l'attestation « 18 ans ou plus » manque ; l'envoi est
-/// refuse par le serveur et rien n'est ecrit.
+/// MAJEUR : l'attestation « 18 ans ou plus » manque ; l'envoi est refuse par le
+/// serveur et rien n'est ecrit.
 final class MajoriteRequise extends ErreurCandidature {
   /// Cree l'erreur.
   const MajoriteRequise();
@@ -163,11 +161,11 @@ final class HorsLigneCandidature extends ErreurCandidature {
 /// Le port du candidat.
 abstract interface class PortMaCandidature {
   /// Les conditions de remuneration, lues dans la politique de paie en base.
-  /// `CapaciteIndisponible('CAND-BR-12')` quand le serveur n'en publie pas.
+  /// `CapaciteIndisponible` quand le serveur n'en publie pas.
   Future<ConditionsRemuneration> conditionsRemuneration();
 
   /// Le questionnaire courant, avec le dernier document du candidat.
-  /// `CapaciteIndisponible('CAND-BR-10')` quand le serveur n'en publie pas.
+  /// `CapaciteIndisponible` quand le serveur n'en publie pas.
   Future<Questionnaire> questionnaire();
 
   /// Les moyens de versement que Rewayah a confirmes pour [paysVersement]
@@ -196,33 +194,24 @@ abstract interface class PortMaCandidature {
     required String cleIdempotence,
   });
 
-  /// Retire la candidature (transition 17, CAND-03). Rend le bloc `candidature`
-  /// relu au serveur.
+  /// Retire la candidature. Rend le bloc `candidature` relu au serveur.
   Future<CandidatureDossier> retirer({
     required int versionAttendue,
     required String cleIdempotence,
   });
 
-  /// PAYS-VERSEMENT (directeur, 15/11/2026) : change le pays de versement
-  /// d'une candidature deja envoyee. Le serveur vide les operateurs, remet les
-  /// coordonnees a valider et recalcule le paiement ; la candidature n'est
-  /// jamais refusee pour ce motif. Rend le bloc candidature relu.
-  Future<CandidatureDossier> modifierPaysVersement(String pays);
-
-  /// MAJEUR (directeur, 16/11/2026) : la personne atteste elle-meme avoir 18 ans
-  /// ou plus ([majeur] vrai), ou declare avoir moins de 18 ans ([majeur] faux :
-  /// la candidature est alors mise en pause, rien n'est supprime). Rend
-  /// l'attestation relue au serveur. [DeclarationDejaFaite] quand une
-  /// declaration contraire existe deja ; [PermissionInsuffisante] sans
-  /// candidature d'enseignant en cours.
+  /// MAJEUR : la personne atteste elle-meme avoir 18 ans ou plus ([majeur]
+  /// vrai), ou declare avoir moins de 18 ans ([majeur] faux : la candidature
+  /// est alors mise en pause, rien n'est supprime). Rend l'attestation relue au
+  /// serveur. [DeclarationDejaFaite] quand une declaration contraire existe
+  /// deja ; [PermissionInsuffisante] sans candidature d'enseignant en cours.
   Future<MajoriteCandidature> attesterMajorite({required bool majeur});
 
-  /// VERSEMENT-QUESTIONS (directeur, 16/11/2026) : modifie tout le bloc de
-  /// versement d'une candidature deja envoyee (compte bancaire oui ou non,
-  /// pays, services de paiement sur telephone), tant que le dossier n'est pas
-  /// valide ; apres, le serveur refuse (`TransitionInterdite`). Le serveur
-  /// recalcule le paiement et remet les coordonnees a valider si le pays
-  /// change. Rend le bloc candidature relu.
+  /// Modifie tout le bloc de versement d'une candidature deja envoyee (compte
+  /// bancaire oui ou non, pays, services de paiement sur telephone), tant que
+  /// le dossier n'est pas valide ; apres, le serveur refuse
+  /// (`TransitionInterdite`). Le serveur recalcule le paiement et remet les
+  /// coordonnees a valider si le pays change. Rend le bloc candidature relu.
   Future<CandidatureDossier> modifierVersement({
     required bool compteBancaire,
     required String pays,
@@ -230,12 +219,12 @@ abstract interface class PortMaCandidature {
   });
 }
 
-/// L'identifiant de la dependance serveur du questionnaire et de l'envoi
-/// (`CAND-BR-10`), pour la trace et les tests : jamais affiche.
+/// L'identifiant de la dependance serveur du questionnaire et de l'envoi, pour
+/// la trace et les tests : jamais affiche.
 const String dependanceCandidature = 'CAND-BR-10';
 
-/// L'identifiant de la dependance serveur des conditions de remuneration
-/// (`CAND-BR-12`), pour la trace et les tests : jamais affiche.
+/// L'identifiant de la dependance serveur des conditions de remuneration, pour
+/// la trace et les tests : jamais affiche.
 const String dependanceConditionsRemuneration = 'CAND-BR-12';
 
 /// Le port du candidat : absent avant le branchement serveur.

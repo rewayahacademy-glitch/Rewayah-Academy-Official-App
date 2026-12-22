@@ -3,17 +3,11 @@ import 'shared_content_state.dart';
 
 /// Le double local de [PortEtatPartagePersistant], en memoire du processus.
 ///
-/// **Ce n'est pas une implementation, c'est un bouchon declare.** La table
-/// `session_shared_content` n'existe pas : la migration est interdite en phase
-/// parallele (decision D-12) et la demande SQL est ecrite dans
-/// `TC_CONTRACT_REQUEST_F.md`. Ce double permet au lot F d'etre construit et
-/// **prouve** entre-temps ; il ne survit ni a un redemarrage, ni a un second
-/// appareil, ni a un second processus.
 ///
-/// Ce qu'il reproduit fidelement, et c'est tout ce qu'on lui demande :
-/// **le refus d'une revision qui ne progresse pas**. C'est la contrainte que
-/// la base devra tenir, et l'ecrire ici permet de tester des maintenant le
-/// comportement de l'appelant quand il perd une course.
+/// Ce qu'il reproduit fidelement, et c'est tout ce qu'on lui demande : **le
+/// refus d'une revision qui ne progresse pas**. C'est la contrainte que la base
+/// devra tenir, et l'ecrire ici permet de tester des maintenant le comportement
+/// de l'appelant quand il perd une course.
 class EtatPartageMemoire implements PortEtatPartagePersistant {
   /// Cree un magasin vide.
   EtatPartageMemoire();

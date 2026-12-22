@@ -1,9 +1,7 @@
-// Captures de recette SITUATIONS-GRAVES (directeur, 11/11/2026) : captures de
-// TEST (salle de demonstration, pas l'application reelle). La feuille « micro
-// bloque » avec la vraie cause, et les annonces de tete (micro pris,
-// enseignant parti, pause) posees sur la salle de l'eleve. 390 et 1440, clair
-// et sombre, plus l'arabe. Saute sans CAPTURE_DIR.
-// Nommage : situations_<cas>_<largeur>_<mode>[_ar].
+// La feuille « micro bloque » avec la vraie cause, et les annonces de tete
+// (micro pris, enseignant parti, pause) posees sur la salle de l'eleve. 390 et
+// 1440, clair et sombre, plus l'arabe. Saute sans CAPTURE_DIR. Nommage :
+// situations_<cas>_<largeur>_<mode>[_ar].
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

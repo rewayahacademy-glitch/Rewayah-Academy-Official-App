@@ -1,7 +1,7 @@
-// ONBOARDING-TUTEUR (09/11/2026) : l'Accueil famille tel que le routeur le
-// monte. Il lit la capacite « eleve autonome » (jamais le role) et, quand le
-// serveur la sert, donne a la page l'entree vers l'espace d'eleve. La page
-// elle-meme ne lit pas la session : ses tests la montent sans.
+// L'Accueil famille tel que le routeur le monte. Il lit la capacite « eleve
+// autonome » (jamais le role) et, quand le serveur la sert, donne a la page
+// l'entree vers l'espace d'eleve. La page elle-meme ne lit pas la session : ses
+// tests la montent sans.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

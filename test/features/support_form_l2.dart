@@ -1,5 +1,3 @@
-// Doubles partages de FORM-L2 : le test de comportement et les captures
-// montent les memes donnees (horloge fixe : toutes les dates sont posees).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -169,8 +167,8 @@ class FauxGroupesFormL2 implements ServiceGroupes {
   /// Les seuils envoyes par la feuille « Seuil maximal ».
   final List<int> seuilsModifies = <int>[];
 
-  /// NOMS-CLASSES : les noms envoyes par `modifier` (feuille « Changer le
-  /// nom », et la feuille du seuil, qui renvoie le nom inchange).
+  /// Les noms envoyes par `modifier` (feuille « Changer le nom », et la feuille
+  /// du seuil, qui renvoie le nom inchange).
   final List<String> libellesModifies = <String>[];
 
   /// L'erreur que `modifier` leve quand elle est posee (CLASSES-DUREE : le
@@ -233,16 +231,10 @@ class FauxGroupesFormL2 implements ServiceGroupes {
     required String studentId,
     required String motif,
   }) async {}
-
-  @override
-  Future<void> cloturer({
-    required String groupeId,
-    required String motif,
-  }) async {}
 }
 
-/// Une creation de classe qui retient tout, genre et fuseau compris
-/// (CLASSE-FORM-1), et qui peut echouer [echecs] fois.
+/// Une creation de classe qui retient tout, genre et fuseau compris, et qui
+/// peut echouer [echecs] fois.
 class FauxCreationClasse implements PortCreationClasse {
   /// Cree le double.
   FauxCreationClasse({
@@ -267,10 +259,10 @@ class FauxCreationClasse implements PortCreationClasse {
   /// Chaque creation recue.
   final List<CreationRecue> creations = <CreationRecue>[];
 
-  /// Les creneaux suivants de chaque creation (D2, 29/10/2026).
+  /// Les creneaux suivants de chaque creation.
   final List<List<Creneau>> autresCreneauxRecus = <List<Creneau>>[];
 
-  /// La duree de chaque creneau de chaque creation (30/10/2026).
+  /// La duree de chaque creneau de chaque creation.
   final List<List<int?>> dureesRecues = <List<int?>>[];
 
   @override
@@ -302,7 +294,7 @@ class FauxCreationClasse implements PortCreationClasse {
   }
 }
 
-/// Une source d'enseignants en memoire (CLASSE-FORM-1).
+/// Une source d'enseignants en memoire.
 class FauxEnseignantsClasse implements PortEnseignantsClasse {
   /// Cree le double.
   FauxEnseignantsClasse(this.rendus);
@@ -388,7 +380,7 @@ List<Override> surchargesFormL2({
     portDossierClasseProvider.overrideWithValue(dossier)
   else
     portDossierDepuisGroupes(),
-  // Horloge fixe : les bornes du calendrier de date (FORM-L4) en dependent.
+  // Horloge fixe : les bornes du calendrier de date en dependent.
   horlogeFormulairesProvider.overrideWithValue(() => aujourdhuiFormL2),
   serviceComptesProvider.overrideWithValue(comptes),
   lecteurElevesProposablesProvider.overrideWithValue(

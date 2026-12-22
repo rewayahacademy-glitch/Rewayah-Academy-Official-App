@@ -1,8 +1,8 @@
-// SNT (03/11/2026) : l'adaptateur Supabase des seances reportees, sur les RPC
+// SNT : l'adaptateur Supabase des seances reportees, sur les RPC
 // `lister_seances_reportees` et `fixer_nouvelle_date_seance` (migration
-// 20261106500000) ; H18 (18/12/2026, migration 20261219400000) :
-// `mes_seances_reportees` (l'enseignant) et `seances_reportees_famille`. Le serveur decide de tout ; l'adaptateur traduit ses
-// reponses et ses refus, il ne calcule rien.
+// 20261106500000) ; H18 : `mes_seances_reportees` (l'enseignant) et
+// `seances_reportees_famille`. Le serveur decide de tout ; l'adaptateur traduit
+// ses reponses et ses refus, il ne calcule rien.
 
 import 'dart:convert';
 
@@ -42,9 +42,9 @@ List<SeanceReportee> seancesReporteesDepuisJson(
 DateTime? _instant(Object? valeur) =>
     valeur == null ? null : DateTime.tryParse('$valeur')?.toUtc();
 
-/// H18 : lit la liste rendue par `seances_reportees_famille`. Pure, pour les
-/// tests ; une ligne illisible est ecartee, jamais completee. Un report dit
-/// fixe sans sa nouvelle date, ni son moment, n'est pas dit fixe.
+/// Lit la liste rendue par `seances_reportees_famille`. Pure, pour les tests ;
+/// une ligne illisible est ecartee, jamais completee. Un report dit fixe sans
+/// sa nouvelle date, ni son moment, n'est pas dit fixe.
 List<ReportFamille> reportsFamilleDepuisJson(Object? reponse) =>
     <ReportFamille>[
       for (final Object? l in reponse is List ? reponse : const <Object?>[])
@@ -72,7 +72,7 @@ List<ReportFamille> reportsFamilleDepuisJson(Object? reponse) =>
             ),
     ];
 
-/// H18 : le preavis en heures, lu dans le DETAIL d'un refus « trop proche »
+/// Le preavis en heures, lu dans le DETAIL d'un refus « trop proche »
 /// (`{"heures": 24}`) ; nul s'il ne se lit pas.
 int? heuresDuDetail(String? detail) {
   if (detail == null || detail.isEmpty) return null;
@@ -84,9 +84,9 @@ int? heuresDuDetail(String? detail) {
   }
 }
 
-/// H18 : vrai quand le code d'une erreur dit que la lecture n'existe pas
-/// pour ce compte (`42501`) ou pas encore dans la base (`PGRST202`,
-/// `42883`). Pure, pour les tests.
+/// Vrai quand le code d'une erreur dit que la lecture n'existe pas pour ce
+/// compte (`42501`) ou pas encore dans la base (`PGRST202`, `42883`). Pure,
+/// pour les tests.
 bool lectureSansCapacite(String? code) =>
     code == '42501' || code == 'PGRST202' || code == '42883';
 
@@ -144,10 +144,10 @@ class SeancesReporteesSupabase implements PortSeancesReportees {
   Future<List<ReportFamille>> reportsFamille() async =>
       reportsFamilleDepuisJson(await _lire('seances_reportees_famille'));
 
-  /// H18 : une lecture que ce compte n'a pas (refus 42501), ou que la base
-  /// n'a pas encore (fonction absente tant que la migration n'est pas
-  /// installee), rend une liste vide : il n'y a alors rien a dire, et rien ne
-  /// doit s'afficher comme un echec. Toute autre erreur remonte.
+  /// Une lecture que ce compte n'a pas (refus 42501), ou que la base n'a pas
+  /// encore (fonction absente tant que la migration n'est pas installee), rend
+  /// une liste vide : il n'y a alors rien a dire, et rien ne doit s'afficher
+  /// comme un echec. Toute autre erreur remonte.
   Future<Object?> _lire(String fonction) async {
     try {
       return await _client.rpc<Object?>(fonction);

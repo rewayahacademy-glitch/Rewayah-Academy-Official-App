@@ -1,7 +1,7 @@
-// GESTION-ELEVES, V1-E-EQUIPE : le port de la page « Equipe de la direction »
-// (contrat §3.5, §4.3). Le serveur decide de tout (capacite, double
-// verification, motif, idempotence) ; le port transmet et traduit les refus en
-// codes stables. Un widget ne lit jamais une table : seulement ces fonctions.
+// V1-E-EQUIPE : le port de la page « Equipe de la direction ». Le serveur
+// decide de tout (capacite, double verification, motif, idempotence) ; le port
+// transmet et traduit les refus en codes stables. Un widget ne lit jamais une
+// table : seulement ces fonctions.
 //
 // Les capacites de la personne connectee viennent du socle
 // (`capacitesDirectionProvider`), jamais de cette page.

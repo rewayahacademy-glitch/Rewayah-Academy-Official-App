@@ -8,17 +8,15 @@ import 'package:rewayah_academy/core/widgets/page_shell.dart';
 
 import '../support/harnais.dart';
 
-/// PAGESHELL-200-1 (reserve 1 de la revue OBS-COUPE-1b, 4 octobre 2026).
+/// Sur telephone a 200 % de texte, la tete de `PageShell` defile avec le corps.
+/// Un corps non defilant y recevait **toute** la hauteur de la vue, pose sous
+/// la tete : il depassait donc de la hauteur de la tete, et son bas (la barre
+/// de commandes de la salle d'observation) passait sous la zone sure au premier
+/// affichage (390x844 : bas a 834 pour une zone sure a 810).
 ///
-/// Sur telephone a 200 % de texte, la tete de `PageShell` defile avec le
-/// corps. Un corps non defilant y recevait **toute** la hauteur de la vue,
-/// pose sous la tete : il depassait donc de la hauteur de la tete, et son bas
-/// (la barre de commandes de la salle d'observation) passait sous la zone
-/// sure au premier affichage (390x844 : bas a 834 pour une zone sure a 810).
-///
-/// Il recoit maintenant la hauteur laissee sous la tete ; si la tete en
-/// laisse moins de la moitie de la vue (zoom a 400 % sur une vue tres basse,
-/// AD-11), il garde toute la hauteur de la vue, comme avant.
+/// Il recoit maintenant la hauteur laissee sous la tete ; si la tete en laisse
+/// moins de la moitie de la vue, il garde toute la hauteur de la vue, comme
+/// avant.
 void main() {
   Widget hotePage(Widget page) => hote(
     page,
@@ -180,11 +178,9 @@ void main() {
     expect(tester.getRect(find.byKey(cleBarre)).bottom, closeTo(300, 0.5));
   });
 
-  // PAGESHELL-200-1b (reserves 1 et 2 de la revue PAGESHELL-200-1) : le
-  // corps recoit max(minimum utile, vue - tete). Le minimum utile est ce que
-  // ses `ColonneCorps` signalent leur manquer : un bandeau et une barre
-  // agrandis qui ne tiennent pas sous la tete ne debordent plus, la page
-  // defile d'autant et la barre se rejoint.
+  // Le minimum utile est ce que ses `ColonneCorps` signalent leur manquer : un
+  // bandeau et une barre agrandis qui ne tiennent pas sous la tete ne debordent
+  // plus, la page defile d'autant et la barre se rejoint.
   group('PAGESHELL-200-1b : minimum utile du corps', () {
     const ValueKey<String> cleEtiree = ValueKey<String>('etiree');
 
@@ -322,7 +318,6 @@ void main() {
     });
   });
 
-  // PAGESHELL-200-1c (reserves de la revue PAGESHELL-200-1b).
   group('PAGESHELL-200-1c', () {
     const ValueKey<String> cleSupport = ValueKey<String>('support');
     const ValueKey<String> cleVignettes = ValueKey<String>('vignettes');
@@ -388,12 +383,8 @@ void main() {
         .ancestor(of: find.byKey(cleSupport), matching: find.byType(Scrollable))
         .first;
 
-    // PAGESHELL-200-1d (reserve 1 de la revue PAGESHELL-200-1c-R2) : un
-    // repere arretait le minimum utile apres le support ; les vignettes
-    // restaient cachees dans le defileur imbrique (zone de 350, 300 caches),
-    // et la page defilee jusqu'au bout montrait le support puis la barre,
-    // sans camera. Tout le contenu de la zone est maintenant le minimum : la
-    // page defile pour le reste, vignettes comprises.
+    // Tout le contenu de la zone est maintenant le minimum : la page defile
+    // pour le reste, vignettes comprises.
     for (final TextDirection sens in TextDirection.values) {
       testWidgets('page qui defile de toute facon, ${sens.name} : la zone '
           'montre l\'en-tete, le support et les vignettes entiers', (
@@ -454,9 +445,7 @@ void main() {
       });
     }
 
-    // Revue adverse de PAGESHELL-200-1c (majeur 2) : sous une tete fixe, un
-    // defileur qui cache son minimum ne faisait basculer la page qu'au-dela
-    // de 130 % de texte. A 100 %, la zone restait une fenetre.
+    // A 100 %, la zone restait une fenetre.
     testWidgets('tete fixe a 100 % : un defileur qui cache son minimum fait '
         'passer la page en defilement global', (WidgetTester tester) async {
       await monter(
@@ -477,11 +466,7 @@ void main() {
       );
     });
 
-    // Revue adverse de PAGESHELL-200-1c (mineur 4) : a vue egale, une page
-    // passee en defilement global gardait son corps agrandi quand son
-    // contenu rapetissait (tete qui laisse moins de la moitie de la vue :
-    // le corps recevait toute la vue, et la page defilait de la hauteur de
-    // la tete). Elle reprend la geometrie de la tete fixe.
+    // Elle reprend la geometrie de la tete fixe.
     testWidgets('a vue egale, un corps qui rapetisse reprend la geometrie de '
         'la tete fixe', (WidgetTester tester) async {
       final ValueNotifier<double> hauteur = ValueNotifier<double>(500);
@@ -542,10 +527,6 @@ void main() {
       expect(defileurPage(tester).maxScrollExtent, greaterThan(0));
     });
 
-    // PAGESHELL-200-1d : le corps rapetisse pendant qu'une boite de dialogue
-    // se referme (la salle remplacee par le resultat de la visite apres
-    // « Quitter ») : la bascule attend la fin de l'animation, sans casser
-    // l'arbre semantique, puis la page reprend la tete fixe.
     testWidgets('a vue egale, sous une boite de dialogue qui se referme : '
         'retour a la tete fixe apres l\'animation', (
       WidgetTester tester,

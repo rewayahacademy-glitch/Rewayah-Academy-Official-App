@@ -1,11 +1,9 @@
-// LOT1-A : captures du seuil unique (`groupe.minimum_lancement`, 4 au
-// 13/12/2026) sur la page d'une demande de creneau, a 390, 1280 et 1440,
-// clair en francais : (1) le creneau sous le minimum (2 demandes sur 4, pas
-// de « Creer la classe ») ; (2) le creneau au minimum (4 sur 4) et la feuille
-// « Creer la classe » ; (3) le refus `sous_minimum` du serveur tel qu'il
-// s'affiche dans la feuille (une demande fermee entre-temps : 3 sur 4).
-// Rangees dans `docs/current/captures/E2E/LOT1A-SEUIL/`. Sautees sans
-// CAPTURE_DIR. Noms fictifs.
+// LOT1-A : captures du seuil unique sur la page d'une demande de creneau, a
+// 390, 1280 et 1440, clair en francais : (1) le creneau sous le minimum (2
+// demandes sur 4, pas de « Creer la classe ») ; (2) le creneau au minimum (4
+// sur 4) et la feuille « Creer la classe » ; (3) le refus `sous_minimum` du
+// serveur tel qu'il s'affiche dans la feuille (une demande fermee entre-temps :
+// 3 sur 4). Sautees sans CAPTURE_DIR. Noms fictifs.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

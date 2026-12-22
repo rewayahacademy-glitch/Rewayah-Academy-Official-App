@@ -107,12 +107,6 @@ class _FauxGroupes implements ServiceGroupes {
     required String studentId,
     required String motif,
   }) async {}
-
-  @override
-  Future<void> cloturer({
-    required String groupeId,
-    required String motif,
-  }) async {}
 }
 
 List<Override> _surcharges(FauxPortPolitique port) => <Override>[
@@ -270,10 +264,9 @@ void main() {
       // enregistrement.
       //
       // Et il doit dire LE motif, pas celui du tuteur : les quatre fonctions
-      // d'observation de `0033` sont bien en base (mesure du 21/09/2026),
-      // seule `0036` manque. « L'observation n'est pas encore activee sur
-      // cette installation. » enverrait l'administrateur la chercher dans
-      // Configuration.
+      // d'observation de `0033` sont bien en base, seule `0036` manque. «
+      // L'observation n'est pas encore activee sur cette installation. »
+      // enverrait l'administrateur la chercher dans Configuration.
       final FauxPortPolitique port =
           FauxPortPolitique(politique: _politiqueGroupe)
             ..echecEcriture = const EchecObservation(

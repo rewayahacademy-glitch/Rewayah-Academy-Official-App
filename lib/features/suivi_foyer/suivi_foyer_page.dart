@@ -65,10 +65,10 @@ class SuiviFoyerPage extends ConsumerStatefulWidget {
 }
 
 class _SuiviFoyerPageEtat extends ConsumerState<SuiviFoyerPage> {
-  /// L'entree depuis la Classe (lot C) : `?eleve=&classe=`. Une demande,
-  /// jamais une autorisation : un eleve inconnu du foyer est ignore par K1.
-  /// H19-F (S1-08) : relue a CHAQUE ouverture de la page, plus seulement a la
-  /// premiere (`EnfantDeLAdresse` ; l'enfant, lui, y devient le choix).
+  /// L'entree depuis la Classe : `?eleve=&classe=`. Une demande, jamais une
+  /// autorisation : un eleve inconnu du foyer est ignore par K1. H19-F (S1-08)
+  /// : relue a CHAQUE ouverture de la page, plus seulement a la premiere
+  /// (`EnfantDeLAdresse` ; l'enfant, lui, y devient le choix).
   void _surDemande(Map<String, String> parametres) {
     final String? classe = parametres['classe'];
     if (classe == null || classe.isEmpty) return;
@@ -79,7 +79,6 @@ class _SuiviFoyerPageEtat extends ConsumerState<SuiviFoyerPage> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H4 : la page se redessine quand le fuseau du profil arrive.
     ref.watch(monHorlogeProvider);
     final DateTime maintenant = widget.horloge();
     final FiltresHistorique<StatutHistorique> filtres = ref.watch(
@@ -162,19 +161,18 @@ class _Corps extends ConsumerWidget {
         onFiltres: onFiltres,
       ),
     );
-    // D1-ter (03/11/2026) : les messages de l'academie sur l'enfant choisi,
-    // en tete, s'il y en a (emplacement propose, SM-51).
+    // Les messages de l'academie sur l'enfant choisi, en tete, s'il y en a.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // SUIVI-ELEVE (07/11/2026) : « Où en est `prénom` », en tete.
+        // « Où en est `prénom` », en tete.
         CarteSuiviPedagogique(eleveId: retenu.eleveId, prenom: retenu.prenom),
-        // CALENDRIER-ET-PAUSES (12/11/2026) : le tuteur demande la pause.
+        // Le tuteur demande la pause.
         EntreePause(eleveId: retenu.eleveId),
         CarteMessagesAcademie(eleveId: retenu.eleveId, prenom: retenu.prenom),
-        // POINT-DE-SEANCE : ce qui est a renforcer, ce qui est acquis, ou la
-        // classe s'est arretee, seance par seance, ecrit par le systeme.
+        // Ce qui est a renforcer, ce qui est acquis, ou la classe s'est
+        // arretee, seance par seance, ecrit par le systeme.
         BlocHistoriqueSeances(
           eleveId: retenu.eleveId,
           lignesMax: 4,
@@ -319,9 +317,9 @@ class _Liste extends ConsumerWidget {
     final String nom = nomLu ?? t.historique.classeInconnue;
     final String statut = libelleStatut(l);
     final bool annulee = statutDe(l) == StatutHistorique.annule;
-    // H26 (18/12/2026) : la raison d'une annulation se lit aussi dans la
-    // liste, la meme phrase que le detail (ELV-2-BIS), coupee a quatre
-    // lignes ; sans raison connue, rien de plus, comme le detail.
+    // La raison d'une annulation se lit aussi dans la liste, la meme phrase que
+    // le detail, coupee a quatre lignes ; sans raison connue, rien de plus,
+    // comme le detail.
     final String? raison = annulee
         ? l.seance.motifAnnulation?.phrase(pour: LecteurMotif.famille)
         : null;
@@ -342,8 +340,8 @@ class _Liste extends ConsumerWidget {
             ? statut
             : t.historique.seances.etatAvecMotif(etat: statut, motif: raison),
       ),
-      // NAV-FAMILLE-ENSEIGNANT : empile (la liste, ses filtres et sa
-      // position restent dessous) ; l'adresse du detail reste la vraie.
+      // Empile (la liste, ses filtres et sa position restent dessous) ;
+      // l'adresse du detail reste la vraie.
       onPress: () => unawaited(
         GoRouter.of(context).push<void>(
           Uri(

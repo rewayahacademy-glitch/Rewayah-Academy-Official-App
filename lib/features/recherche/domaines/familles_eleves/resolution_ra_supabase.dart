@@ -2,8 +2,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'port_resolution_ra.dart';
 
-/// La resolution d'un matricule exact par le serveur (RECH-D2, RECHERCHE-
-/// LIVRAISON, 08/11/2026) : `rechercher_personne_par_matricule` (RECH-BACK-3).
+/// La resolution d'un matricule exact par le serveur :
+/// `rechercher_personne_par_matricule`.
 ///
 /// Le serveur tire l'identite de la session verifiee, applique le quota de
 /// l'appelant et ne rend la personne que si elle est dans son perimetre
@@ -11,10 +11,9 @@ import 'port_resolution_ra.dart';
 /// session sans quota recoivent **la meme reponse vide** : l'adaptateur rend
 /// alors `null`, jamais autre chose (non-enumerabilite).
 ///
-/// **Un eleve seulement** (decision du pilote, 08/11/2026) : la RPC peut rendre
-/// une personne d'un autre role de la portee de l'appelant ; la loupe ne la
-/// resout pas (`null`, le meme vide), ce n'est pas une panne. La classe n'est
-/// pas lue : elle reste nulle.
+/// **Un eleve seulement** : la RPC peut rendre une personne d'un autre role de
+/// la portee de l'appelant ; la loupe ne la resout pas (`null`, le meme vide),
+/// ce n'est pas une panne. La classe n'est pas lue : elle reste nulle.
 ///
 /// Une panne (reseau, refus du serveur, reponse illisible) leve : c'est une
 /// exception, jamais `null` (le moteur la rend en `ReponseEchec`).

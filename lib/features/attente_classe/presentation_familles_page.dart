@@ -1,27 +1,25 @@
-/// SUIVI-ATTENTE (S4), puis H21 (directeur, 18/12/2026 : « tu permets a
-/// l'enseignant accepte de modifier dans son profil la bio ») : « Ma bio et ma
-/// fiche », dans le Compte de l'enseignant.
+/// Puis H21 : « Ma bio et ma fiche », dans le Compte de l'enseignant.
 ///
-/// En premier, sa bio : celle qu'il a ecrite, ou, s'il n'en a pas, le texte
-/// de l'academie (`texteAcademie`, le meme que sa fiche montre), avec la
-/// phrase « Écrite par l'académie à partir de vos réponses » (K-57 : deduit,
-/// puis saisi). Enregistrer sans toucher a ce texte ne l'ecrit pas : la fiche
+/// En premier, sa bio : celle qu'il a ecrite, ou, s'il n'en a pas, le texte de
+/// l'academie (`texteAcademie`, le meme que sa fiche montre), avec la phrase «
+/// Écrite par l'académie à partir de vos réponses » (K-57 : deduit, puis
+/// saisi). Enregistrer sans toucher a ce texte ne l'ecrit pas : la fiche
 /// continue de dire qu'il vient de l'academie. Le serveur refuse une bio qui
 /// contient un telephone, un courriel ou un lien (`BioRefusee`) ; l'ecran dit
-/// pourquoi, rien n'est ecrit. « Voir ma fiche » ouvre sa fiche publique,
-/// telle que les familles la lisent, quand elle existe.
+/// pourquoi, rien n'est ecrit. « Voir ma fiche » ouvre sa fiche publique, telle
+/// que les familles la lisent, quand elle existe.
 ///
-/// Plus bas, sans changement d'effet : montrer aussi le pays de residence et
-/// la bio sur la carte du suivi des familles. DRAPEAUX (decision du directeur
-/// du 03/12/2026, 21 h 40) : le pays d'origine n'est plus demande ni affiche ;
-/// celui deja saisi reste au serveur, renvoye tel quel a l'enregistrement
-/// (aucune donnee effacee). Le choix est vrai par defaut pour tous ; tant
-/// qu'il n'est pas confirme, l'ecran le dit (`nonConfirme`).
+/// Plus bas, sans changement d'effet : montrer aussi le pays de residence et la
+/// bio sur la carte du suivi des familles. DRAPEAUX : le pays d'origine n'est
+/// plus demande ni affiche ; celui deja saisi reste au serveur, renvoye tel
+/// quel a l'enregistrement (aucune donnee effacee). Le choix est vrai par
+/// defaut pour tous ; tant qu'il n'est pas confirme, l'ecran le dit
+/// (`nonConfirme`).
 ///
 /// Pays : choisis dans la liste des pays (`ChampRecherche` et `SettingRow`,
 /// comme les coordonnees de versement), jamais saisis. Etats : chargement,
-/// contenu, erreur (« Reessayer »), enregistrement en cours, enregistre,
-/// echec (K-59), bio refusee.
+/// contenu, erreur (« Reessayer »), enregistrement en cours, enregistre, echec
+/// (K-59), bio refusee.
 library;
 
 import 'dart:async';
@@ -116,8 +114,7 @@ class PresentationFamillesPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              // Regle 7 (directeur, 18/12/2026) : quelques lignes, puis
-              // « Lire la suite ».
+              // Regle 7 : quelques lignes, puis « Lire la suite ».
               TexteToutLire.resume(
                 f.phrase,
                 suite: f.phraseSuite,
@@ -162,8 +159,8 @@ class _Formulaire extends ConsumerStatefulWidget {
 
 class _FormulaireEtat extends ConsumerState<_Formulaire> {
   late bool _montre = widget.initial.montre;
-  // Le pays d'origine n'est plus demande (03/12/2026) : celui deja saisi est
-  // renvoye tel quel, jamais efface par cet ecran.
+  // Le pays d'origine n'est plus demande : celui deja saisi est renvoye tel
+  // quel, jamais efface par cet ecran.
   late final String? _origine = widget.initial.paysOrigine;
   late String? _residence = widget.initial.paysResidence;
   // Le texte de l'academie, ecrit a partir des reponses ; `null` sans fiche.
@@ -193,7 +190,7 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
 
   Future<void> _choisirPays() async {
     final f = t.avis.form.pays;
-    // FLUIDITE-2 : la recherche reste en haut, la feuille garde sa hauteur.
+    // La recherche reste en haut, la feuille garde sa hauteur.
     final TextEditingController recherche = TextEditingController();
     final String? code = await AppBottomSheet.ouvrir<String>(
       context,

@@ -1,21 +1,19 @@
-// ENTREE-PRAXIS (directeur, 20/11/2026, maquette « Praxis vous accueille »
-// confirmee : « j'espere qu'elle sera fidele en production ») : la coquille
-// de la page d'entree. La scene (la porte du logo, sa lumiere, la route,
-// Praxis) occupe le haut de l'ecran sur telephone et tout l'ecran sur
+// La coquille de la page d'entree. La scene (la porte du logo, sa lumiere, la
+// route, Praxis) occupe le haut de l'ecran sur telephone et tout l'ecran sur
 // ordinateur ; le formulaire est pose dessus, dans une feuille (telephone) ou
 // une carte au bord de fin (ordinateur).
 //
 // Trois regles tiennent cette mise en page :
 //
-// 1. **La page defile, pas un cadre** (DECISION-DEFILEMENT) : sur telephone,
-//    la scene et la feuille defilent ensemble ; sur ordinateur, la carte seule
-//    defile devant la scene quand elle depasse l'ecran.
+// 1. **La page defile, pas un cadre** : sur telephone, la scene et la feuille
+// defilent ensemble ; sur ordinateur, la carte seule defile devant la scene
+// quand elle depasse l'ecran.
 // 2. **Rien de la scene ne recouvre le formulaire.** Le premier plan (Praxis,
-//    ses mots) est peint dans un calque borne a la zone libre : la
-//    verification anti-robot, posee sous le bouton, reste toujours peinte et
-//    jamais recouverte. Aucune opacite n'enveloppe le formulaire.
-// 3. **La scene ne retarde rien** : ses textures se preparent apres la
-//    premiere image, son horloge s'arrete quand plus rien ne bouge.
+// ses mots) est peint dans un calque borne a la zone libre : la verification
+// anti-robot, posee sous le bouton, reste toujours peinte et jamais recouverte.
+// Aucune opacite n'enveloppe le formulaire.
+// 3. **La scene ne retarde rien** : ses textures se preparent apres la premiere
+// image, son horloge s'arrete quand plus rien ne bouge.
 import 'dart:async';
 
 import 'package:flutter/material.dart';

@@ -79,9 +79,6 @@ class _Navigateur implements NavigateurPush {
   bool geste = false;
 
   @override
-  Future<bool> besoinGeste() async => geste;
-
-  @override
   String get appareil => 'Android';
 }
 
@@ -140,7 +137,7 @@ class _Serveur implements PortPush {
     categories[categorie] = actif;
   }
 
-  /// H14-A : l'essai repond quand ce verrou est leve.
+  /// L'essai repond quand ce verrou est leve.
   Completer<void>? attenteEssai;
   bool echecEssai = false;
 
@@ -651,7 +648,7 @@ void main() {
 
     test('H3 : un appareil abonne que le serveur ne connait plus (refuse '
         'puis retire) se reabonne seul, avec un abonnement neuf', () async {
-      // Demande deja faite sur cet appareil (cas de l'iPhone du 17/12).
+      // Demande deja faite sur cet appareil.
       ecrireMemoireAppareil(cleMemoireInvitationPush, 'faite');
       final _Navigateur nav = _Navigateur(EtatAppareilPush.actif);
       final _Serveur serveur = _Serveur();

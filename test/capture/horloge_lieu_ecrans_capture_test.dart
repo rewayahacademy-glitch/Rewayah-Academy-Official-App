@@ -196,9 +196,9 @@ void main() {
       testWidgets(nom, (WidgetTester tester) async {
         if (v.$3) LocaleSettings.setLocaleSync(AppLocale.ar);
         fixerVueCapture(tester, Size(v.$1, v.$1 > 600 ? 900 : 1400), 1);
-        // Jeudi 12/11/2026, 05:00 UTC. Le prochain cours : vendredi 13, 21:30 a
-        // Riyad (UTC+3) = 18:30 UTC ; a Paris ce serait le meme jour, a Conakry
-        // aussi ; le jour se lit au fuseau du profil.
+        // Le prochain cours : vendredi 13, 21:30 a Riyad (UTC+3) = 18:30 UTC ;
+        // a Paris ce serait le meme jour, a Conakry aussi ; le jour se lit au
+        // fuseau du profil.
         final MonHorloge horloge = _horloge(_riyad);
         poserMonHorlogePourTest(horloge);
         await tester.pumpWidget(

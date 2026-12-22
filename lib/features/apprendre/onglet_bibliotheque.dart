@@ -1,4 +1,4 @@
-/// ESPACE-APPRENDRE (lot 5) : l'onglet « Bibliotheque » de l'espace Apprendre.
+/// L'onglet « Bibliotheque » de l'espace Apprendre.
 ///
 /// Une coquille mince : tout le contenu est la planche commune
 /// ([PlancheDocuments], `lib/core/apprendre`), alimentee par l'adaptateur du
@@ -166,11 +166,11 @@ class OngletBibliotheque extends ConsumerWidget {
   }
 }
 
-/// « Continuer » : le dernier document ouvert, avec la carte de la
-/// Bibliotheque une (`CarteRessource`, le port `derniereLecture` du lot 3), sans
-/// rien reecrire. Aucune date ni duree : la carte n'en porte pas, et le moment
-/// de la derniere vue (`vueLeUtc`) n'est jamais montre. Une carte qui ne peut
-/// pas s'ouvrir (hors ligne, rien de garde sur l'appareil) dit pourquoi.
+/// « Continuer » : le dernier document ouvert, avec la carte de la Bibliotheque
+/// une, sans rien reecrire. Aucune date ni duree : la carte n'en porte pas, et
+/// le moment de la derniere vue (`vueLeUtc`) n'est jamais montre. Une carte qui
+/// ne peut pas s'ouvrir (hors ligne, rien de garde sur l'appareil) dit
+/// pourquoi.
 class _Continuer extends ConsumerWidget {
   const _Continuer({required this.reprise});
 
@@ -219,9 +219,9 @@ class _Continuer extends ConsumerWidget {
   }
 }
 
-/// La vignette de la Bibliotheque une (lot 3) pour [d] : la meme couverture
-/// que les cartes de la liste d'origine (par defaut selon le type, ou la
-/// vignette deposee par-dessus). Une seule couverture pour un document.
+/// La vignette de la Bibliotheque une pour [d] : la meme couverture que les
+/// cartes de la liste d'origine (par defaut selon le type, ou la vignette
+/// deposee par-dessus). Une seule couverture pour un document.
 DocumentPlanche _habiller(DocumentPlanche d, Map<String, EtatOffline> etats) {
   final CouvertureRessource? couverture = d.couverture;
   // L'etat hors ligne d'un document gardé sur l'appareil, avec les mots et

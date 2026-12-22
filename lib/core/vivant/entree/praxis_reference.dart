@@ -82,12 +82,11 @@ class Corps {
   /// L'allonge de la main qui montre de côté, du centre du corps au centre de la main.
   double allonge = 112;
 
-  /// PRAXIS-PANCARTE : le côté de la main qui tient le manche ([Geste.pancarte]) ; +1 à droite de
+  /// Le côté de la main qui tient le manche ([Geste.pancarte]) ; +1 à droite de
   /// l'écran, -1 à gauche (en arabe, la pancarte passe de l'autre côté).
   double cotePancarte = 1;
 
-  /// PRAXIS-PANCARTE : où la main tient le manche, autour du centre du corps (planche B validée le
-  /// 11/12/2026 : la main en (212, 140) dans la boîte du dessin, au-dessus de l'épaule).
+  /// Où la main tient le manche, autour du centre du corps.
   static const Offset prisePancarte = Offset(112, 32);
   final math.Random _h = math.Random(7);
 
@@ -623,9 +622,10 @@ class Corps {
   static const double rayon = 86;
   static const Offset centre = Offset(100, 108);
 
-  /// PRAXIS-PANCARTE : où une main est peinte à cet instant, dans la boîte du dessin (sol à
-  /// y = 206) : la droite de l'écran si [droite], sinon la gauche. Le même calcul que celui de
-  /// [peindrePraxis] (les mains tournent avec le corps), pour poser ce qu'elle tient.
+  /// Où une main est peinte à cet instant, dans la boîte du dessin (sol à y =
+  /// 206) : la droite de l'écran si [droite], sinon la gauche. Le même calcul
+  /// que celui de [peindrePraxis] (les mains tournent avec le corps), pour
+  /// poser ce qu'elle tient.
   Offset mainVue({required bool droite}) {
     final double th = lacet, ct = math.cos(th), st = math.sin(th);
     final double x = droite ? mdx.x : mgx.x, yy = droite ? mdy.x : mgy.x, z = droite ? mdz.x : mgz.x;
@@ -918,8 +918,7 @@ void peindrePraxis(Canvas c, Corps s, Offset pied, double largeur, Eclairage ec)
   // Les yeux : le dessin d'origine, trait pour trait (ovale d'encre 26 × 36, pupille blanche de
   // rayon 6, mêmes centres). Ils clignent en se fermant le long de leur propre forme.
   final double clin = s.clin > 0 ? math.sin(cl(s.clin) * math.pi) : 0;
-  // Directeur, 20/11/2026 : les yeux sont la signature de Praxis. Jamais plus
-  // grands que le dessin d'origine ; ils ne font que cligner.
+  // Jamais plus grands que le dessin d'origine ; ils ne font que cligner.
   final double ouv = math.max(0.085, cl(s.ouvert.x, 0, 1.0) * (1 - clin * 0.93));
   for (int i = 0; i < 2; i++) {
     final (double x, double yy, double z, double fx) = s.surTete(i == 0 ? -16 : 22, 20);

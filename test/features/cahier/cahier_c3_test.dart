@@ -1,7 +1,6 @@
-// CAHIER-C3 (06/11/2026) : le cahier de confirmation. Les points a renforcer
-// se choisissent parmi les objectifs de l'etape, « pret pour le petit bilan »
-// se touche, et le cahier les envoie ; la page presentee dans la salle part
-// avec la position.
+// Le cahier de confirmation. Les points a renforcer se choisissent parmi les
+// objectifs de l'etape, « pret pour le petit bilan » se touche, et le cahier
+// les envoie ; la page presentee dans la salle part avec la position.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -141,8 +140,8 @@ void main() {
     expect(find.byType(ChampReprise), findsNothing);
     await _toucher(tester, find.text(t.cahierC3.corriger));
     expect(find.text(phrase), findsNothing);
-    // La correction rouvre le choix de la reprise : par sourate, ou au
-    // clavier quand la liste des sourates est illisible (FORM-L9).
+    // La correction rouvre le choix de la reprise : par sourate, ou au clavier
+    // quand la liste des sourates est illisible.
     expect(
       find.byType(ChampReprise).evaluate().length +
           find.byKey(ChampReprise.champKey).evaluate().length,

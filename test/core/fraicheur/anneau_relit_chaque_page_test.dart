@@ -37,7 +37,6 @@ const Map<String, String> _fixes = <String, String>{
   'policeMushafDisponibleProvider': 'les polices du Coran',
   'versionAppliProvider': 'la version installee',
   'avatarUrlProvider': 'adresse signee : la photo clignoterait',
-  'photoEnseignantUrlProvider': 'adresse signee : la photo clignoterait',
   'adressePieceProvider': 'adresse signee : la piece clignoterait',
   'traductionContratProvider': 'une version de contrat ne change pas',
 };

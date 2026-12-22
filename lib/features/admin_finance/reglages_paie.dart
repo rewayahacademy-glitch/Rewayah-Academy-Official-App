@@ -1,28 +1,24 @@
-// REGLAGES-PAIE (pilote, 11/12/2026) : la direction fixe elle-meme, depuis
-// Finance > Paie des enseignants, ce qui ne se changeait qu'en SQL. Aucun
-// ecran nouveau : un bloc au-dessus de la liste de la paie, et une feuille.
+// La direction fixe elle-meme, depuis Finance > Paie des enseignants, ce qui ne
+// se changeait qu'en SQL. Aucun ecran nouveau : un bloc au-dessus de la liste
+// de la paie, et une feuille.
 //
-// Aujourd'hui un seul reglage : le minimum de versement des remplacements
-// (P5 du guide de l'enseignant, LETTRE-fr.md partie 6 : « Ils vous sont
-// envoyes quand ils atteignent un montant minimum fixe par la direction »).
-// Le bloc dit le minimum en vigueur, depuis quel mois, et ceux deja fixes pour
-// un mois a venir ; « Changer le minimum » ouvre la feuille : un montant et un
+// Aujourd'hui un seul reglage : le minimum de versement des remplacements. Le
+// bloc dit le minimum en vigueur, depuis quel mois, et ceux deja fixes pour un
+// mois a venir ; « Changer le minimum » ouvre la feuille : un montant et un
 // mois (le mois en cours ou un des onze suivants, jamais un mois passe ; le
 // serveur le refuse aussi). C'est de l'argent : le bouton attend avec son
-// attente vivante (DECISION-FLUIDITE §2), la coche de reussite se joue apres
-// la confirmation du serveur, puis la feuille se ferme et tout est relu.
+// attente vivante, la coche de reussite se joue apres la confirmation du
+// serveur, puis la feuille se ferme et tout est relu.
 //
 // Etats : chargement (squelette d'une ligne), contenu, jamais fixe (phrase),
-// erreur (phrase et « Reessayer »), indisponible (serveur d'avant le lot,
-// demonstration : le bloc n'est pas rendu, PORTS-DIRECTION). Hors ligne : la
-// lecture echoue et dit « Reessayer » ; la feuille dit l'echec sans rien
-// perdre de la saisie.
+// erreur (phrase et « Reessayer »), indisponible. Hors ligne : la lecture
+// echoue et dit « Reessayer » ; la feuille dit l'echec sans rien perdre de la
+// saisie.
 //
-// Second reglage (point 2, apres la fusion de #883) : le point de fin de
-// seance (`point_seance.*`, migration 20261211297100) : delai de correction,
-// « A suivi » compte comme « Acquis » au plus N fois par semaine, le point
-// tient lieu de cahier. Deux nombres au pas a pas, un interrupteur, la meme
-// attente et la meme coche de reussite.
+// Second reglage : le point de fin de seance (`point_seance.*`, migration
+// 20261211297100) : delai de correction, « A suivi » compte comme « Acquis » au
+// plus N fois par semaine, le point tient lieu de cahier. Deux nombres au pas a
+// pas, un interrupteur, la meme attente et la meme coche de reussite.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,8 +44,8 @@ import 'reglages_point_seance_feuille.dart';
 
 export 'reglages_point_seance_feuille.dart'
     show FeuillePointSeance, ouvrirReglagesPointSeance;
-// H1-SUITE : les seances dont la paie attend la direction, posees avant ces
-// reglages en tete de la paie des enseignants.
+// Les seances dont la paie attend la direction, posees avant ces reglages en
+// tete de la paie des enseignants.
 export 'seances_paie_a_decider.dart' show BlocSeancesPaieADecider;
 
 /// Le plafond du serveur (`fixer_minimum_remplacement`) : 100 000,00.
@@ -304,7 +300,7 @@ class _FeuilleMinimumRemplacementEtat
           .read(portReglagesPaieProvider)
           .fixerMinimumRemplacement(montantMineur: mineur, mois: _choisi);
       if (!mounted) return;
-      // La reussite se voit, apres la confirmation du serveur (FLUIDITE §2).
+      // La reussite se voit, apres la confirmation du serveur.
       setState(() {
         _envoi = false;
         _reussite = Object();
@@ -403,9 +399,8 @@ class _FeuilleMinimumRemplacementEtat
   }
 }
 
-/// Les reglages du point de fin de seance (POINT-DE-SEANCE, `point_seance.*`)
-/// que la direction change elle-meme (REGLAGES-PAIE point 2) : delai de
-/// correction, « A suivi » par semaine, le point tient lieu de cahier.
+/// Les reglages du point de fin de seance que la direction change elle-meme :
+/// delai de correction, « A suivi » par semaine, le point tient lieu de cahier.
 class _LignePointSeance extends ConsumerWidget {
   const _LignePointSeance();
 
@@ -414,7 +409,6 @@ class _LignePointSeance extends ConsumerWidget {
     final AsyncValue<ReglagesPointSeance> valeur = ref.watch(
       reglagesPointSeanceProvider,
     );
-    // Un serveur d'avant POINT-DE-SEANCE, ou la demonstration : rien.
     if (valeur.hasError && valeur.error is CapaciteIndisponible) {
       return const SizedBox.shrink();
     }

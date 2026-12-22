@@ -18,16 +18,8 @@ class ProfilsFoyer extends Table {
   /// Prenom.
   TextColumn get prenom => text()();
 
-  /// Mode d'interface, valeur SQL (`child` ou `standard`).
-  TextColumn get modeInterface =>
-      text().withDefault(const Constant('standard'))();
-
-  /// Politique camera, valeur SQL (`allowed` ou `forbidden`).
-  TextColumn get politiqueCamera =>
-      text().withDefault(const Constant('forbidden'))();
-
   /// Cle du fichier avatar dans le cache media. Jamais l'URL signee, qui
-  /// expire, ni l'original, qui n'est jamais transporte (ADR-012).
+  /// expire, ni l'original, qui n'est jamais transporte.
   TextColumn get cleAvatarCache => text().nullable()();
 
   /// Derniere synchronisation.
@@ -163,9 +155,9 @@ class RapportsEnAttente extends Table {
 class AppDatabase extends _$AppDatabase {
   /// Ouvre la base locale de l'appareil.
   ///
-  /// D7 (24/10/2026) : sur le web, drift exige ses options web, sinon il leve
-  /// des l'ouverture (« the `web` parameter needs to be set ») et tout ecran
-  /// qui lit la base echoue. Les deux fichiers sont servis depuis `web/`.
+  /// Sur le web, drift exige ses options web, sinon il leve des l'ouverture («
+  /// the `web` parameter needs to be set ») et tout ecran qui lit la base
+  /// echoue. Les deux fichiers sont servis depuis `web/`.
   AppDatabase()
     : super(
         driftDatabase(

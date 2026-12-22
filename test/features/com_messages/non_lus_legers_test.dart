@@ -1,7 +1,7 @@
-// PERSONNES-PERF (20/11/2026) : l'adaptateur lit les non-lus seuls
-// (`com_non_lus_par_objet`) ; tant que le serveur ne la connait pas, il
-// retombe sur `com_lister_fils`, sans erreur et sans la redemander ; et jamais
-// deux lectures de la meme liste ne partent en meme temps.
+// L'adaptateur lit les non-lus seuls (`com_non_lus_par_objet`) ; tant que le
+// serveur ne la connait pas, il retombe sur `com_lister_fils`, sans erreur et
+// sans la redemander ; et jamais deux lectures de la meme liste ne partent en
+// meme temps.
 
 import 'dart:async';
 

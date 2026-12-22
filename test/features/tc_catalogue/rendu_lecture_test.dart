@@ -1,6 +1,6 @@
-// BIBLIO-LECTURE : le Coran ouvre le lecteur dedie quand la capacite est la ;
-// PDF, texte structure et lecon s'ouvrent dans un nouvel onglet par un lien de
-// lecture court, demande a chaque ouverture et jamais garde (contrat C-35).
+// Le Coran ouvre le lecteur dedie quand la capacite est la ; PDF, texte
+// structure et lecon s'ouvrent dans un nouvel onglet par un lien de lecture
+// court, demande a chaque ouverture et jamais garde (contrat C-35).
 
 import 'dart:async';
 
@@ -175,7 +175,7 @@ void main() {
       expect(_cle('rendu-ouvrir-mushaf'), findsOneWidget);
     });
 
-    // FIN-04 : l'enseignant lit le Coran hors de la salle, par la capacite.
+    // L'enseignant lit le Coran hors de la salle, par la capacite.
     testWidgets('l\'enseignant : le bouton, et il mene au lecteur', (
       tester,
     ) async {
@@ -333,8 +333,8 @@ void main() {
           ouvreurOngletProvider.overrideWithValue((Uri _) => true),
           horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(true)),
         ]);
-        // FIN-01 : plus de bandeau pour lire le reseau ; l'application l'ecoute
-        // dans `BandeauAvisEphemere`, ici on s'y abonne.
+        // Plus de bandeau pour lire le reseau ; l'application l'ecoute dans
+        // `BandeauAvisEphemere`, ici on s'y abonne.
         ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
             .listen(horsLigneProvider, (_, _) {});
         await tester.pump();

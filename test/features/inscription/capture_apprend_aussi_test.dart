@@ -1,7 +1,3 @@
-// V1-INSCRIPTION-APPREND-AUSSI : captures R3, a 390 (fr, ar) et 1440 (fr).
-//
-// CAPTURE_DIR=docs/current/captures/E2E/V1-INSCRIPTION-APPREND-AUSSI \
-//   flutter test test/features/inscription/capture_apprend_aussi_test.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

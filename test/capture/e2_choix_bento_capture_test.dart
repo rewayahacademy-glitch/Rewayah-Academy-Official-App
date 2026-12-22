@@ -1,7 +1,7 @@
-// Lot E2 : captures de preuve, avant et apres (variable `PHASE`, par defaut
-// `apres`). Etapes « usage » (famille retenue, sous-question visible) et
-// « genre » de l'inscription, 390 x 844 et 1440 x 900, clair et sombre.
-// Jamais sans `CAPTURE_DIR`.
+// Captures de preuve, avant et apres (variable `PHASE`, par defaut `apres`).
+// Etapes « usage » (famille retenue, sous-question visible) et « genre » de
+// l'inscription, 390 x 844 et 1440 x 900, clair et sombre. Jamais sans
+// `CAPTURE_DIR`.
 
 import 'dart:io';
 

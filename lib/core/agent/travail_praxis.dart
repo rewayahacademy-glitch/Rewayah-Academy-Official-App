@@ -1,14 +1,14 @@
-// PRAXIS-VISIBLE : ce que Praxis a fait sur les dossiers des candidats
-// enseignants, lu par la direction. Trois lectures du serveur, reservees a la
-// direction, deja installees :
+// Ce que Praxis a fait sur les dossiers des candidats enseignants, lu par la
+// direction. Trois lectures du serveur, reservees a la direction, deja
+// installees :
 //
-//  - `direction_praxis_rangements(pile, limite, decalage)` (PX-3) : la pile ou
-//    Praxis a range chaque dossier encore en cours, et sa raison ;
-//  - `direction_praxis_impressions(etiquette, limite, decalage)` (PX-4) :
-//    l'impression courante de Praxis sur un dossier (etiquette, criteres,
-//    confiance, contexte, synthese, texte) ;
-//  - `direction_praxis_objectifs(filtre, limite, decalage)` (PX-3) : les
-//    objectifs du jour et de la semaine que Praxis se fixe.
+// - `direction_praxis_rangements(pile, limite, decalage)` : la pile ou Praxis a
+// range chaque dossier encore en cours, et sa raison ;
+// - `direction_praxis_impressions(etiquette, limite, decalage)` : l'impression
+// courante de Praxis sur un dossier (etiquette, criteres, confiance, contexte,
+// synthese, texte) ;
+// - `direction_praxis_objectifs(filtre, limite, decalage)` : les objectifs du
+// jour et de la semaine que Praxis se fixe.
 //
 // **Rien n'est calcule ici** : l'ecran montre ce que le serveur rend, mot pour
 // mot. Une lecture qui echoue reste une ERREUR (jamais « aucun dossier ») ; un
@@ -18,9 +18,9 @@
 // Ce qui MANQUE au serveur (dit dans le rapport du lot) : aucune des deux
 // lectures ne filtre par reference de dossier. Le dossier lit donc toutes les
 // pages (200 lignes par appel) et retient la sienne, comme les propositions de
-// Praxis (PX-2) le font deja ; la liste des candidatures, paginee au serveur,
-// ne peut pas etre filtree par pile ou par etiquette sans un nouveau parametre
-// de `lister_candidatures` : d'ou la page « Le travail de Praxis ».
+// Praxis le font deja ; la liste des candidatures, paginee au serveur, ne peut
+// pas etre filtree par pile ou par etiquette sans un nouveau parametre de
+// `lister_candidatures` : d'ou la page « Le travail de Praxis ».
 library;
 
 import 'package:flutter/foundation.dart';
@@ -691,7 +691,7 @@ const int pagesPraxisMax = 10;
 /// Tous les rangements courants que la direction peut lire, page apres page.
 final FutureProvider<PageRangements> rangementsPraxisProvider =
     FutureProvider.autoDispose<PageRangements>((Ref ref) async {
-      // H5-H6 (STU-1) : reserve a la direction ; rien pour un collaborateur.
+      // Reserve a la direction ; rien pour un collaborateur.
       if (!ref.watch(lecturesDirectionProvider)) {
         throw const CapaciteIndisponible('direction_praxis_rangements');
       }
@@ -718,7 +718,7 @@ final FutureProvider<PageRangements> rangementsPraxisProvider =
 /// Toutes les impressions courantes que la direction peut lire.
 final FutureProvider<PageImpressions> impressionsPraxisProvider =
     FutureProvider.autoDispose<PageImpressions>((Ref ref) async {
-      // H5-H6 (STU-1) : reserve a la direction ; rien pour un collaborateur.
+      // Reserve a la direction ; rien pour un collaborateur.
       if (!ref.watch(lecturesDirectionProvider)) {
         throw const CapaciteIndisponible('direction_praxis_impressions');
       }

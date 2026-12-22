@@ -1,12 +1,11 @@
-// H24 (relevé de H19-F, 18/12/2026) : le texte d'aide de la photo parlait de
-// l'élève à la troisième personne (« Une photo du visage de … Son enseignant
-// … ») même quand c'est l'élève lui-même qui pose sa photo. La légende suit
-// maintenant la personne connectée :
+// Le texte d'aide de la photo parlait de l'élève à la troisième personne (« Une
+// photo du visage de … Son enseignant … ») même quand c'est l'élève lui-même
+// qui pose sa photo. La légende suit maintenant la personne connectée :
 //
 // - le parent qui pose la photo de son enfant : inchangé, « Son enseignant » ;
 // - l'élève qui pose SA photo : « votre visage », « Votre enseignant » ;
 // - l'élève en Interface guidée qui pose sa photo : « ton visage », « Ton
-//   enseignant » (le tutoiement de l'enfant).
+// enseignant » (le tutoiement de l'enfant).
 //
 // Données fictives.
 import 'package:flutter/material.dart';

@@ -1,18 +1,16 @@
-// CORRIGER-SOURATE (directeur, 11/11/2026 ; decisions du garde-cap, 11/11) :
-// la confirmation du retrait d'une sourate validee par erreur.
+// La confirmation du retrait d'une sourate validee par erreur.
 //
 // * Le geste « Retirer » n'est montre que pour une sourate que le serveur dit
-//   retirable par la personne connectee (`sourates_retirables_classe`) :
-//   l'auteur de la validation pendant 24 heures, la direction toujours. Jamais
-//   deduit d'un role ici.
-// * Action sensible (`DECISION-FLUIDITE-2026-11-07.md`) : on attend la
-//   reponse du serveur, le bouton en cours ; rien n'est montre comme fait
-//   avant elle.
+// retirable par la personne connectee (`sourates_retirables_classe`) : l'auteur
+// de la validation pendant 24 heures, la direction toujours. Jamais deduit d'un
+// role ici.
+// * Action sensible : on attend la reponse du serveur, le bouton en cours ;
+// rien n'est montre comme fait avant elle.
 // * « Annuler » ferme sans rien faire ; un refus du serveur (delai passe) et
-//   une erreur se disent dans la feuille, qui reste ouverte.
+// une erreur se disent dans la feuille, qui reste ouverte.
 //
-// Etats : contenu, en cours (bouton), refus et erreur (bandeau). Le
-// chargement de la liste reste celui du cahier.
+// Etats : contenu, en cours (bouton), refus et erreur (bandeau). Le chargement
+// de la liste reste celui du cahier.
 
 import 'package:flutter/material.dart';
 

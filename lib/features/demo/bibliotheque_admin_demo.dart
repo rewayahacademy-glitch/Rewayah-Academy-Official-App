@@ -1,12 +1,12 @@
-// CAP29-0 : le double de demonstration de la bibliotheque d'administration.
-// Rien ne quitte l'appareil, aucun R2, aucun secret (K-28).
+// Le double de demonstration de la bibliotheque d'administration. Rien ne
+// quitte l'appareil, aucun R2, aucun secret (K-28).
 //
-// Il simule ce que le serveur fera (lots CAP29-BACK-1 et CAP29-BACK-2) :
+// Il simule ce que le serveur fera :
 // - un catalogue de 240 supports, tous les types et tous les etats ;
 // - des versions : une version publiee est immuable, une nouvelle version est
-//   un nouveau brouillon ;
+// un nouveau brouillon ;
 // - des droits revus a part, avec un controle de publication calcule depuis
-//   l'etat reel (jamais un compteur code en dur) ;
+// l'etat reel (jamais un compteur code en dur) ;
 // - un depot de fichier par intention, avec progression, annulation, echec ;
 // - une revision par support : une ecriture perimee est un conflit ;
 // - l'attribution aux classes (35 classes paralleles) et le retrait.
@@ -88,8 +88,8 @@ class BibliothequeAdminDemo implements PortBibliothequeAdmin {
   /// nul).
   ErreurUpload? echecDepot;
 
-  /// La prochaine DEMANDE de depot echoue ainsi (DEPOT-SIMPLE) : l'ecran doit
-  /// dire cette cause, jamais « la connexion a coupe » a sa place.
+  /// La prochaine DEMANDE de depot echoue ainsi : l'ecran doit dire cette
+  /// cause, jamais « la connexion a coupe » a sa place.
   ErreurUpload? echecDemande;
 
   /// Le nom du reglage que le prochain echec nomme.
@@ -842,8 +842,8 @@ class BibliothequeAdminDemo implements PortBibliothequeAdmin {
     return _publier(e, PolitiqueAcces.groupeAssigne);
   }
 
-  /// Le depot direct de la direction (DEPOT-SIMPLE) : droits par defaut,
-  /// revue approuvee, document ouvert aux inscrits, publie.
+  /// Le depot direct de la direction : droits par defaut, revue approuvee,
+  /// document ouvert aux inscrits, publie.
   @override
   Future<ResultatPublication> deposerDirect({
     required String supportId,

@@ -1,7 +1,6 @@
-// ANNONCES-SIMPLES (directeur, 14/11/2026) : le fil des annonces recues, la
-// notification d'une annonce de la direction, le titre par defaut, et les
-// captures R3 du publieur sur un seul ecran (390 et 1440, fr et ar, clair et
-// sombre ; sautees sans CAPTURE_DIR).
+// Le fil des annonces recues, la notification d'une annonce de la direction, le
+// titre par defaut, et les captures R3 du publieur sur un seul ecran (390 et
+// 1440, fr et ar, clair et sombre ; sautees sans CAPTURE_DIR).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -148,8 +147,8 @@ void main() {
       expect(fil.vues, isEmpty);
     });
 
-    // ANNONCE-LIENS : l'adresse du texte devient une ligne qui l'ouvre, dans
-    // le detail de l'annonce, ouvert depuis la cloche.
+    // L'adresse du texte devient une ligne qui l'ouvre, dans le detail de
+    // l'annonce, ouvert depuis la cloche.
     testWidgets('la ligne ouvre la cloche ; le lien du texte s ouvre d un '
         'toucher', (WidgetTester tester) async {
       final List<Uri> ouverts = <Uri>[];
@@ -316,10 +315,10 @@ void main() {
     }
   }, skip: sautSansCapture);
 
-  // ANNONCES-SERVEUR (21/11/2026) : le fil existant, nourri par la nouvelle
-  // page du port (PageAnnonces), avec une annonce ecrite en francais, affichee telle quelle (sans traduction).
-  // L'ecran ne change pas (les nouveaux ecrans sont le lot CLOCHE-C) : ces
-  // captures prouvent qu'il lit toujours le fil apres le changement de port.
+  // Le fil existant, nourri par la nouvelle page du port (PageAnnonces), avec
+  // une annonce ecrite en francais, affichee telle quelle (sans traduction).
+  // L'ecran ne change pas : ces captures prouvent qu'il lit toujours le fil
+  // apres le changement de port.
   group('captures fil apres le port pagine', () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

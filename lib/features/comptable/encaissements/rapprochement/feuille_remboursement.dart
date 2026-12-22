@@ -1,8 +1,8 @@
-// La confirmation « Executer ce remboursement ? » (spec §26, §47 ;
-// CPT-BR-15). La feuille rappelle le beneficiaire, le motif, la source et le
-// montant (masquable comme partout, revele par la bascule de la page) ; elle
-// dit que les regles viennent de la politique Finance. Rien ne se saisit :
-// le Comptable applique, il ne reecrit pas.
+// La confirmation « Executer ce remboursement ? ». La feuille rappelle le
+// beneficiaire, le motif, la source et le montant (masquable comme partout,
+// revele par la bascule de la page) ; elle dit que les regles viennent de la
+// politique Finance. Rien ne se saisit : le Comptable applique, il ne reecrit
+// pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

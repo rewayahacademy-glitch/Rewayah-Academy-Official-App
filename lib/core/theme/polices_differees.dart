@@ -6,19 +6,15 @@ import 'package:flutter/services.dart';
 
 import '../observabilite/journal_dev.dart';
 
-/// Les polices chargees apres la premiere image, hors du manifeste des
-/// polices (lot ouverture rapide, 29/10/2026).
+/// Les polices chargees apres la premiere image, hors du manifeste des polices.
 ///
 /// Le moteur web de Flutter attend toutes les polices de
-/// `assets/FontManifest.json` avant sa premiere image. Une famille deplacee
-/// de la section `fonts` du pubspec vers la section `assets` en sort, et se
-/// charge ici, sous son nom de famille, depuis son asset.
+/// `assets/FontManifest.json` avant sa premiere image. Une famille deplacee de
+/// la section `fonts` du pubspec vers la section `assets` en sort, et se charge
+/// ici, sous son nom de famille, depuis son asset.
 ///
-/// Regle du directeur du 05/11 (lot 22 a) : la police arabe d'interface
-/// n'est chargee qu'en arabe ([chargerPoliceArabe], appele quand l'arabe est
-/// applique). Les deux polices du Coran ne sont plus ici : le moteur des
-/// livres les charge a la demande et les precharge au bon moment (lot
-/// LIVRES-1, `lib/core/livres/catalogue_livres.dart`).
+/// Les deux polices du Coran ne sont plus ici : le moteur des livres les charge
+/// a la demande et les precharge au bon moment.
 const Map<String, String> policesDifferees = <String, String>{
   'NotoSansArabic': 'assets/fonts/NotoSansArabic-Variable.ttf',
 };

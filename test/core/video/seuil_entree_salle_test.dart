@@ -3,10 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 
-/// C1-FENETRE, revue du pilote (04/12/2026, point 6) : le chiffre 5 vit a deux
-/// endroits, [seuilEntreeSalle] (l'ecran) et `private.salle_ouverture` (le
-/// serveur, qui decide : `p_debut - make_interval(mins => 5)`). Ce test les
-/// garde egaux : changer l'un sans l'autre le fait echouer.
+/// Ce test les garde egaux : changer l'un sans l'autre le fait echouer.
 void main() {
   test('la salle ouvre 5 minutes avant, cote ecran', () {
     expect(seuilEntreeSalle, const Duration(minutes: 5));

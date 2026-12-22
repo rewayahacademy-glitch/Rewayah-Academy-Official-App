@@ -5,7 +5,7 @@ import '../admin/service_groupes.dart' show TypePublicGroupe;
 import '../planning/service_planning.dart' show Creneau;
 import 'capacite_indisponible.dart';
 
-/// Le genre d'une classe (CLASSE-FORM-1, demande du directeur).
+/// Le genre d'une classe.
 ///
 /// **Distinct de `Genre`** (`lib/core/domain/enums.dart`), dont le seul usage
 /// ecrit est le cloisonnement des dossiers d'identite : ce genre-ci decrit le
@@ -17,13 +17,13 @@ enum GenreClasse {
   /// Une classe de femmes (de filles chez les enfants).
   femmes,
 
-  /// Genre pas encore connu : tous les enseignants sont proposables. Une
-  /// classe nouvelle ne nait plus ainsi (decision D1 du 29/10/2026) ; les
-  /// classes existantes le restent jusqu'au reglage de la direction.
+  /// Genre pas encore connu : tous les enseignants sont proposables. Une classe
+  /// nouvelle ne nait plus ainsi ; les classes existantes le restent jusqu'au
+  /// reglage de la direction.
   indetermine,
 
-  /// D1 (29/10/2026) : classe rendue mixte par un reglage explicite de la
-  /// direction ; tous les enseignants sont proposables.
+  /// Classe rendue mixte par un reglage explicite de la direction ; tous les
+  /// enseignants sont proposables.
   mixte;
 
   /// Lit le genre d'une classe tel que le serveur le dit (`genre` des listes,
@@ -50,9 +50,8 @@ enum GenreEnseignant {
 /// Un enseignant proposable pour une classe a creer, avec ce qui fonde son
 /// classement (genre, creneaux libres, charge).
 ///
-/// **Forme provisoire** : aucune RPC ne rend encore ces champs ensemble
-/// (`enseignants_pour_classe`, ligne Contrats de CLASSE-FORM-1). Ce que la
-/// source ne dit pas reste nul, et l'ecran n'en tire aucune mention.
+/// **Forme provisoire** : aucune RPC ne rend encore ces champs ensemble. Ce que
+/// la source ne dit pas reste nul, et l'ecran n'en tire aucune mention.
 @immutable
 class EnseignantPropose {
   /// Cree un enseignant propose.
@@ -96,7 +95,7 @@ class EnseignantPropose {
   final String? fuseauIana;
 }
 
-/// Les enseignants proposables pour une classe (CLASSE-FORM-1).
+/// Les enseignants proposables pour une classe.
 abstract interface class PortEnseignantsClasse {
   /// Les enseignants actifs, avec ce que la source sait de chacun. Le
   /// classement se fait a cote (`classerEnseignants`), en fonction pure.

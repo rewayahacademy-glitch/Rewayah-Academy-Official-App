@@ -1,14 +1,13 @@
-// Observation structuree (CTR-03A, CT-5, doc 08 P-CTR-05) : une question par
-// page (nature, domaine, personne concernee, texte, recapitulatif), puis
-// « Envoyer le compte rendu ».
+// Observation structuree : une question par page (nature, domaine, personne
+// concernee, texte, recapitulatif), puis « Envoyer le compte rendu ».
 //
 // UX_REVIEW_08 n° 7 :
 // - cartes de choix (`ChoiceCardGroup`), jamais de liste deroulante ;
 // - « Eleve precis » ouvre le roster autorise : prenom et initiale du nom
-//   (decision C7 = a), une ligne par eleve, aucun champ de recherche ni
-//   saisie libre (C8) ;
-// - l'erreur « texte requis » apparait a la validation de l'etape et
-//   disparait des la saisie ; aucun compteur (C15) ;
+// (decision C7 = a), une ligne par eleve, aucun champ de recherche ni saisie
+// libre (C8) ;
+// - l'erreur « texte requis » apparait a la validation de l'etape et disparait
+// des la saisie ; aucun compteur (C15) ;
 // - le retour d'etape garde toutes les reponses, en memoire seulement (C12) ;
 // - aucun interrupteur de partage : la notice dit la transmission (C2) ;
 // - aucun succes sans reponse du serveur ; en cas d'echec, la saisie reste.
@@ -69,8 +68,8 @@ class ObservationControlePage extends ConsumerStatefulWidget {
   /// Le retour au Controle apres l'envoi ; par defaut, sa destination.
   final VoidCallback? onRevenir;
 
-  /// La discussion avec l'administration (CTR-04) sur la mission de la
-  /// visite (nulle si inconnue) ; par defaut, son fil dans Echanges.
+  /// La discussion avec l'administration sur la mission de la visite (nulle si
+  /// inconnue) ; par defaut, son fil dans Echanges.
   final void Function(String? missionId)? onEcrireAdmin;
 
   /// La cle d'une carte de nature.
@@ -149,15 +148,14 @@ class _ObservationControlePageState
     widget.seanceId,
   );
 
-  /// Le roster de CETTE seance, jamais celui d'une autre Classe
-  /// (CTRL-SEANCE-1). Lu seulement quand la visite est connue.
+  /// Le roster de CETTE seance, jamais celui d'une autre Classe. Lu seulement
+  /// quand la visite est connue.
   FutureProvider<List<EleveRoster>> get _roster =>
       rosterControleProvider(_visite!.seanceId);
 
   /// Amene le debut de l'echec en haut de la vue apres son rendu : sous un
-  /// recapitulatif long, il naitrait hors de la vue, et a 320 px et texte x2
-  /// il est plus haut que l'ecran, sa lecture commence donc par son debut
-  /// (revue C1-CTRL-R M2).
+  /// recapitulatif long, il naitrait hors de la vue, et a 320 px et texte x2 il
+  /// est plus haut que l'ecran, sa lecture commence donc par son debut.
   void _montrerEchec() =>
       WidgetsBinding.instance.addPostFrameCallback((Duration _) {
         final BuildContext? c = _cleEchec.currentContext;
@@ -259,7 +257,7 @@ class _ObservationControlePageState
               texte: _texte.text.trim(),
             ),
           )
-          // Serveur muet : « non confirme » et Reessayer (CTRL-DELAI-1).
+          // Serveur muet : « non confirme » et Reessayer.
           .timeout(AppDelais.requeteMax);
       if (!mounted) return;
       ref.read(compteRenduATerminerProvider.notifier).terminer(visite.seanceId);
@@ -295,8 +293,8 @@ class _ObservationControlePageState
                 widget.onRevenir ??
                 () => GoRouter.of(context).go(Routes.controleur),
             libelleSecondaire: t.controleur.compteRendu.ecrireAdmin,
-            // Le fil de la mission de CETTE visite (P-CTR-06), la liste si
-            // son identifiant n'est pas connu ; jamais la mission courante.
+            // Le fil de la mission de CETTE visite, la liste si son identifiant
+            // n'est pas connu ; jamais la mission courante.
             onSecondaire: () => widget.onEcrireAdmin == null
                 ? GoRouter.of(context)
                       .go(Routes.controleurEcrireAdmin(_visite?.missionId))
@@ -307,7 +305,7 @@ class _ObservationControlePageState
     }
     if (_visite == null) {
       // Seance inconnue (rechargement, lien direct) : la visite n'est plus en
-      // memoire, jamais une autre mission (C7, revue CT-R B1, CTRL-MSG-1).
+      // memoire, jamais une autre mission.
       return VisiteInconnue(
         onEcrireAdmin: () => widget.onEcrireAdmin == null
             ? GoRouter.of(context).go(Routes.controleurEcrireAdmin(null))
@@ -404,8 +402,8 @@ class _ObservationControlePageState
       explication: aide == null ? null : isolerSiAutreSens(aide, sens),
       // La notice et l'echec sont dans le corps qui defile, sous le
       // recapitulatif, jamais dans la zone fixe du bouton : a 320 px et texte
-      // x2, un echec de onze lignes y remplissait l'ecran et coupait
-      // « Envoyer le compte rendu » (revue C1-CTRL-R M2).
+      // x2, un echec de onze lignes y remplissait l'ecran et coupait « Envoyer
+      // le compte rendu ».
       enfant: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -549,9 +547,8 @@ class _ObservationControlePageState
                         OptionChoix(
                           cle: ObservationControlePage.cleEleve(e.id),
                           valeur: e.id,
-                          // Isole : le point de « Mariam S. » reste a la fin
-                          // du nom, quel que soit le sens de l'interface
-                          // (CTRL-ROSTER-C7-1b).
+                          // Isole : le point de « Mariam S. » reste a la fin du
+                          // nom, quel que soit le sens de l'interface.
                           libelle: isolerSens(e.nomAffiche),
                         ),
                     ],
@@ -569,8 +566,8 @@ class _ObservationControlePageState
     );
   }
 
-  // Zone de saisie partagee (SUPERPOS-1) : l'etiquette au-dessus du champ,
-  // l'aide du document lisible avant la saisie.
+  // Zone de saisie partagee : l'etiquette au-dessus du champ, l'aide du
+  // document lisible avant la saisie.
   Widget _champTexte() => ZoneSaisie(
     cleChamp: ObservationControlePage.texteKey,
     controleur: _texte,
@@ -579,8 +576,7 @@ class _ObservationControlePageState
     erreur: _texteManquant ? t.controleur.observation.texteRequis : null,
     minLignes: 4,
     maxLignes: 8,
-    // L'erreur disparait des la saisie (BAY-IV) ; aucune validation pendant
-    // la frappe.
+    // L'erreur disparait des la saisie ; aucune validation pendant la frappe.
     onChanged: (String _) {
       if (_texteManquant) setState(() => _texteManquant = false);
     },
@@ -648,8 +644,7 @@ class _Souscription extends StatelessWidget {
   /// La cle du paragraphe d'echec.
   final Key cleEchec;
 
-  /// Texte facultatif laisse vide : l'echec ne parle pas d'un texte garde
-  /// (CTRL-MSG-1).
+  /// Texte facultatif laisse vide : l'echec ne parle pas d'un texte garde.
   final bool sansTexte;
 
   @override
@@ -671,8 +666,8 @@ class _Souscription extends StatelessWidget {
               child: Icon(AppIcons.info.resoudre()),
             ),
             Ecart.hSm,
-            // « automatiquement », « l'administration. » : jamais coupes a
-            // 320 px, texte x2, Interface guidee (COUPE-MOTS-3).
+            // « automatiquement », « l'administration. » : jamais coupes a 320
+            // px, texte x2, Interface guidee.
             Expanded(
               child: TexteSansCoupure(
                 isolerSiAutreSens(t.controleur.compteRendu.notice, sens),

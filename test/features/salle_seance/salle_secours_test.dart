@@ -1,7 +1,6 @@
-// T-S3 du lot CL-7 (ecrans de secours) : reconnexion impossible et hors ligne
-// confirme. Le bloc `EtatSysteme` remplace le bandeau sous l'en-tete, la
-// salle reste montee. Les boutons sont tapes.
-// Captures : `cl7_{04,05,06}_{echec,hors_ligne}_*`.
+// Le bloc `EtatSysteme` remplace le bandeau sous l'en-tete, la salle reste
+// montee. Les boutons sont tapes. Captures :
+// `cl7_{04,05,06}_{echec,hors_ligne}_*`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,8 +112,8 @@ final Finder _sortie = find.byKey(
 Finder _dans(Finder parent, String texte) =>
     find.descendant(of: parent, matching: find.text(texte));
 
-/// Le titre et la sortie attendus (`null` : pas de sortie), par role et
-/// par etat (07_SECOURS §2.1).
+/// Le titre et la sortie attendus (`null` : pas de sortie), par role et par
+/// etat.
 const Map<RoleSeance, Map<EtatDemoSalle, (String, String?)>> _attendus =
     <RoleSeance, Map<EtatDemoSalle, (String, String?)>>{
       RoleSeance.eleve: <EtatDemoSalle, (String, String?)>{

@@ -24,10 +24,10 @@ final NotifierProvider<VisibiliteMontants, bool> visibiliteMontantsProvider =
 class VisibiliteMontants extends Notifier<bool> {
   @override
   bool build() {
-    // La session change (connexion, deconnexion, autre compte) : ce
-    // `build` est rejoue et l'etat repart a « masque » (R-FIN-03). Seule
-    // l'identite de la session compte, pas ses details (mode d'interface,
-    // lecture de profil), qui ne doivent pas remasquer en pleine lecture.
+    // La session change (connexion, deconnexion, autre compte) : ce `build` est
+    // rejoue et l'etat repart a « masque ». Seule l'identite de la session
+    // compte, pas ses details (mode d'interface, lecture de profil), qui ne
+    // doivent pas remasquer en pleine lecture.
     ref.watch(sessionProvider.select(_identiteDe));
     return false;
   }

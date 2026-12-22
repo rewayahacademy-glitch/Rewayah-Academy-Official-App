@@ -1,10 +1,10 @@
-// BOUTON-ICONE-1 : `BoutonIcone` absorbe la commande en icone seule du
-// lecteur du Coran en Mode Accessibilite (ancien `_BoutonIcone` recompose
-// dans `coran_accessibilite.dart`). Formes `disque` (surface d'overlay, filet
-// fin) et `nue` (icone seule), icone de 20 en encre forte. La cible suit le
-// mode pour toutes les formes (`Pressable` impose 48 en standard, 72 en
-// interface guidee, la surface la remplit). Les formes `cercle` et `carre`
-// gardent leur rendu (icone 24, encre d'accent).
+// `BoutonIcone` absorbe la commande en icone seule du lecteur du Coran en Mode
+// Accessibilite (ancien `_BoutonIcone` recompose dans
+// `coran_accessibilite.dart`). Formes `disque` (surface d'overlay, filet fin)
+// et `nue` (icone seule), icone de 20 en encre forte. La cible suit le mode
+// pour toutes les formes (`Pressable` impose 48 en standard, 72 en interface
+// guidee, la surface la remplit). Les formes `cercle` et `carre` gardent leur
+// rendu (icone 24, encre d'accent).
 
 import 'dart:ui' show Tristate;
 
@@ -112,8 +112,8 @@ void main() {
               greaterThanOrEqualTo(3),
               reason: '${ton.name} : icone sur fond',
             );
-            // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : actif et coupe
-            // ont le fond de la barre, celui du theme ; un filet les cerne.
+            // Actif et coupe ont le fond de la barre, celui du theme ; un filet
+            // les cerne.
             if (ton == TonAppel.actif || ton == TonAppel.coupe) {
               expect(deco.color, palette.surfaceRaised.background);
               expect(deco.border, isNotNull);

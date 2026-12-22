@@ -129,9 +129,6 @@ void main() {
     }
   }
 
-  // Reprise FILTRES-1b : la puce d'une personne retenue (une `FilterPill`
-  // enveloppee dans un `Semantics`) se voit entiere dans la rangee des
-  // qu'on la retient, a toutes les largeurs ou la rangee deborde.
   for (final double largeur in const <double>[700, 1024, 1440]) {
     for (final double echelle in const <double>[1, 2]) {
       for (final TextDirection sens in TextDirection.values) {
@@ -176,8 +173,8 @@ void main() {
                 reason: '« $libelle » hors de la rangee : $puce dans $rangee',
               );
             } else {
-              // L4-07 : la personne retenue est rangee sous « Plus », qui le
-              // dit ; la feuille la montre entiere.
+              // La personne retenue est rangee sous « Plus », qui le dit ; la
+              // feuille la montre entiere.
               expect(puceFiltresPlus(), findsOneWidget);
               await ouvrirPlus(tester);
               expect(pilule.hitTestable(), findsOneWidget, reason: libelle);

@@ -1,8 +1,8 @@
-// Scanner camera et saisie du code sur l'appareil de l'eleve (lot D,
-// sous-paquet 2) : parcours depuis la connexion par des gestes (vrai
-// routeur), tous les etats de la camera, refus du serveur differencies,
-// contenu non valide jamais ouvert, lectures suspendues apres detection,
-// camera rendue a la sortie et en arriere-plan, bureau en panneau centre.
+// Scanner camera et saisie du code sur l'appareil de l'eleve : parcours depuis
+// la connexion par des gestes (vrai routeur), tous les etats de la camera,
+// refus du serveur differencies, contenu non valide jamais ouvert, lectures
+// suspendues apres detection, camera rendue a la sortie et en arriere-plan,
+// bureau en panneau centre.
 
 import 'dart:async';
 import 'dart:io';
@@ -134,9 +134,9 @@ Finder _action(String libelle) =>
 Finder _lien(String libelle) => find.widgetWithText(LienFleche, libelle);
 
 void main() {
-  // ENTREE-ORDRE (05/11/2026) : ces parcours partent de la connexion d'un
-  // appareil qui a deja connu un compte ; l'appareil neuf, qui arrive sur le
-  // questionnaire, est prouve dans test/router/entree_ordre_test.dart.
+  // Ces parcours partent de la connexion d'un appareil qui a deja connu un
+  // compte ; l'appareil neuf, qui arrive sur le questionnaire, est prouve dans
+  // test/router/entree_ordre_test.dart.
   setUp(() => ecrireMemoireAppareil(clefCompteConnu, '1'));
   tearDown(() => effacerMemoireAppareil(clefCompteConnu));
 
@@ -240,9 +240,9 @@ void main() {
     ActionPrincipale valider(WidgetTester tester) => tester
         .widget<ActionPrincipale>(_action(t.eleveConnexion.saisie.valider));
 
-    // BOUTONS-GRISES-1 : la regle du design system prime sur l'ancien
-    // « vide : action inactive ». Le bouton n'est jamais grise ; presse trop
-    // tot, il dit ce qui manque sous le champ, l'annonce et rend le focus.
+    // La regle du design system prime sur l'ancien « vide : action inactive ».
+    // Le bouton n'est jamais grise ; presse trop tot, il dit ce qui manque sous
+    // le champ, l'annonce et rend le focus.
     testWidgets('vide : action active, aide sous le champ', (
       WidgetTester tester,
     ) async {
@@ -347,7 +347,7 @@ void main() {
       await _monter(tester, depart: Routes.connexionEleveCode, horsLigne: true);
       await tester.enterText(find.byKey(SaisieCodePage.champKey), 'AB23CD');
       await stabiliser(tester);
-      // Un bouton qui ne peut pas aboutir n'est pas rendu (lib/CLAUDE.md).
+      // Un bouton qui ne peut pas aboutir n'est pas rendu.
       expect(_action(t.eleveConnexion.saisie.valider), findsNothing);
       expect(find.text(t.eleveConnexion.saisie.horsLigne), findsOneWidget);
     });
@@ -771,9 +771,8 @@ void main() {
               : t.eleveConnexion.saisie.valider,
         );
         expect(find.byType(DisqueRetour).hitTestable(), findsOneWidget);
-        // SANS-BARRE-FIXE : l'action suit le contenu, dans le fil de la page
-        // (PLAN-TROIS-SALLES §2.2) : atteinte en defilant, puis entiere dans
-        // la vue et touchable.
+        // L'action suit le contenu, dans le fil de la page : atteinte en
+        // defilant, puis entiere dans la vue et touchable.
         await tester.ensureVisible(action);
         await tester.pumpAndSettle();
         expect(action.hitTestable(), findsOneWidget);

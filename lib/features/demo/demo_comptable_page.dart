@@ -94,7 +94,7 @@ enum EcranDemoComptable {
   /// W07 Profil de paiement.
   profilPaiement(1),
 
-  /// W07 Fil « Profil de paiement », ouvert par « Relancer » (CPT-COM).
+  /// W07 Fil « Profil de paiement », ouvert par « Relancer ».
   filProfilPaiement(1),
 
   /// W04 Tresorerie et coffres.
@@ -112,13 +112,13 @@ enum EcranDemoComptable {
   /// Rapprochement.
   rapprochement(2),
 
-  /// Rapports (COMPTA-GRAPH-1) : entrees et sorties, flux, export.
+  /// Rapports : entrees et sorties, flux, export.
   rapports(2),
 
   /// Compte du Comptable.
   compte(3),
 
-  /// « Recevoir mes paiements » du Comptable (§20).
+  /// « Recevoir mes paiements » du Comptable.
   recevoirPaiements(3),
 
   /// Delta Direction, dans la coquille admin.
@@ -210,8 +210,8 @@ class _SessionComptableDemo extends SessionControleur {
   );
 }
 
-/// La visibilite de depart de la demonstration : masques (R-FIN-01), ou
-/// affiches pour la variante `?montants=affiches` des captures.
+/// La visibilite de depart de la demonstration : masques, ou affiches pour la
+/// variante `?montants=affiches` des captures.
 class _VisibiliteDemo extends VisibiliteMontants {
   _VisibiliteDemo(this._initiale);
 
@@ -237,8 +237,8 @@ List<Override> surchargesCoquilleComptableDemo({
   ...surchargesDemoSeries(aujourdhui: SocleComptableDemo.aujourdhui),
   ...surchargesDemoEncaissements(),
   ...surchargesDemoBeneficiaires(),
-  // CPT-COM : « Relancer » ouvre le fil dans la coquille de demonstration,
-  // jamais la route de production (la demonstration n'a qu'un profil).
+  // « Relancer » ouvre le fil dans la coquille de demonstration, jamais la
+  // route de production (la demonstration n'a qu'un profil).
   cheminFilProfilPaiementProvider.overrideWithValue(
     (String _) => adresseDemoComptable(
       EcranDemoComptable.filProfilPaiement,
@@ -246,8 +246,8 @@ List<Override> surchargesCoquilleComptableDemo({
     ),
   ),
   ...surchargesDemoContractuels(),
-  // Le Comptable lit ses propres demandes de validation (CPT-VAL-1) : la
-  // source lui rend « approuver » bloquee sur chacune (autoPaiement).
+  // Le Comptable lit ses propres demandes de validation : la source lui rend «
+  // approuver » bloquee sur chacune (autoPaiement).
   ...surchargesDemoDirection(
     validations: ValidationsFinanceDemo(
       lecteurId: SocleComptableDemo.comptableId,

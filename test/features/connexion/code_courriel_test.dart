@@ -1,6 +1,6 @@
-// ONBOARDING-BOUCLE (directeur, 14/11/2026) : le code a 6 chiffres du courriel
-// de connexion, saisi dans le meme navigateur, ouvre la session ; un
-// questionnaire deja rempli sur l'appareil se dit sur la creation du compte.
+// Le code a 6 chiffres du courriel de connexion, saisi dans le meme navigateur,
+// ouvre la session ; un questionnaire deja rempli sur l'appareil se dit sur la
+// creation du compte.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -93,8 +93,8 @@ void main() {
     await tester.pump();
     await tester.ensureVisible(find.byKey(SaisieCodeCourriel.cleBouton));
     await tester.tap(find.byKey(SaisieCodeCourriel.cleBouton));
-    // L1-SESSION : un code accepte garde le bouton en cours (il ne redevient
-    // jamais actif) ; sans routeur, l'ecran reste : pas de `pumpAndSettle`.
+    // Un code accepte garde le bouton en cours (il ne redevient jamais actif) ;
+    // sans routeur, l'ecran reste : pas de `pumpAndSettle`.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 

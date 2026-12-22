@@ -1,20 +1,15 @@
-// Une conversation ouverte DANS une page, sans la quitter (directeur,
-// 14/11/2026, plainte du dossier candidat : « Ecrire a <nom> » le faisait
-// sortir du dossier vers les Messages, et il fallait une dizaine de gestes
-// pour revenir).
+// Une conversation ouverte DANS une page, sans la quitter.
 //
 // Il n'y a pas de second fil : c'est le meme `FilContextuel` que la page
 // Messages (`EspaceMessagesMetier`), donc les memes bulles, le meme envoi
-// honnete (« Envoye » sur accuse du serveur), les memes coches de lecture
-// (MESSAGERIE-LU) et le meme brouillon. Le temps reel est celui de la veille
-// (`etatVeilleMessagesProvider`, MESSAGERIE-TEMPS-REEL) : un signal du
-// serveur relit le fil sans squelette, et un message arrive a l'ecran est
-// marque lu. Le fil est declare « a l'ecran » (`filAfficheProvider`) tant
-// qu'il est ouvert : l'avis « Nouveau message » n'est pas pose pour lui.
+// honnete (« Envoye » sur accuse du serveur), les memes coches de lecture et le
+// meme brouillon. Le temps reel est celui de la veille : un signal du serveur
+// relit le fil sans squelette, et un message arrive a l'ecran est marque lu. Le
+// fil est declare « a l'ecran » (`filAfficheProvider`) tant qu'il est ouvert :
+// l'avis « Nouveau message » n'est pas pose pour lui.
 //
 // Etats : chargement, erreur ou hors ligne (« Reessayer »), fil refuse ou
-// absent (rien du fil n'est montre, R-COM-02), contenu, lecture seule (la
-// phrase du fil).
+// absent, contenu, lecture seule (la phrase du fil).
 
 import 'dart:async';
 
@@ -52,15 +47,14 @@ class FilEnPlace extends ConsumerStatefulWidget {
   /// Le fil a ouvrir.
   final String filId;
 
-  /// CONVERSATIONS-PARTOUT : replie la conversation (le dossier reprend la
-  /// place). C'est le retour de la barre compacte, la meme que celle de la
-  /// page Messages : aucun titre, aucun lien d'en-tete de plus.
+  /// Replie la conversation (le dossier reprend la place). C'est le retour de
+  /// la barre compacte, la meme que celle de la page Messages : aucun titre,
+  /// aucun lien d'en-tete de plus.
   final VoidCallback onReplier;
 
-  /// Vrai : la conversation vit dans un VOLET de cote (ordinateur). Une croix
-  /// « Fermer la conversation » au bord de fin de la barre, qui ne se replie
-  /// jamais (MESSAGERIE-COULEURS, pilote, 16/11/2026 : regression de #540).
-  /// Faux : une page, la fleche de retour du bord de debut.
+  /// Vrai : la conversation vit dans un VOLET de cote (ordinateur). Une croix «
+  /// Fermer la conversation » au bord de fin de la barre, qui ne se replie
+  /// jamais. Faux : une page, la fleche de retour du bord de debut.
   final bool volet;
 
   /// « Ouvrir dans Messages » (bouton d'icone de la barre), ou `null`.
@@ -231,8 +225,7 @@ class _FilEnPlaceState extends ConsumerState<FilEnPlace> {
         barreFixe: widget.volet,
         libelleRetour: t.com.messages.entree.replier,
         onOuvrirMessages: widget.onOuvrirMessages,
-        // COM-BR-16 : tant que la capacite n'est pas lue, l'ecriture reste
-        // fermee.
+        // Tant que la capacite n'est pas lue, l'ecriture reste fermee.
         ecritureOuverte:
             ref
                 .watch(capacitesCommunicationProvider)

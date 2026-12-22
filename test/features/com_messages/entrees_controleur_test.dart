@@ -1,8 +1,8 @@
-// COM-MSG-2 (K-07) : l'entree « mission controleur ». Le controleur ecrit a
-// l'Administration depuis son ecran Echanges, INCHANGE (C13, 02_DECOUPAGE
-// COM-MSG-2) : il l'atteint par la destination Echanges de sa vraie
-// coquille, et aucune route Messages ne lui est ajoutee. L'Administration lit
-// ces fils dans son onglet Messages (`entrees_admin_test.dart`).
+// L'entree « mission controleur ». Le controleur ecrit a l'Administration
+// depuis son ecran Echanges, INCHANGE : il l'atteint par la destination
+// Echanges de sa vraie coquille, et aucune route Messages ne lui est ajoutee.
+// L'Administration lit ces fils dans son onglet Messages
+// (`entrees_admin_test.dart`).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

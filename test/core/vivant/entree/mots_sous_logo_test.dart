@@ -1,9 +1,8 @@
-// ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « j'ai bien dit RIEN SUR LE
-// LOGO ») : sur les ecrans de chargement et de mise a jour, le logo est seul
-// en haut, Praxis dessous. Quand Praxis parle (« Je m'en occupe, merci de
-// patienter. », « C'est parti. Je m'en occupe. »), ses mots se posent entre
-// le logo et sa toque : a aucune image ils ne touchent le logo, ni la toque
-// (PE-F8). Aucune etincelle ne monte vers le logo.
+// Sur les ecrans de chargement et de mise a jour, le logo est seul en haut,
+// Praxis dessous. Quand Praxis parle (« Je m'en occupe, merci de patienter. »,
+// « C'est parti. Je m'en occupe. »), ses mots se posent entre le logo et sa
+// toque : a aucune image ils ne touchent le logo, ni la toque (PE-F8). Aucune
+// etincelle ne monte vers le logo.
 import 'dart:async';
 import 'dart:math' as math;
 

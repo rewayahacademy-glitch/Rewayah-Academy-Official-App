@@ -1,7 +1,7 @@
-// CAND-PHOTO (06/11/2026) : l'envoi de la photo du candidat. Ce que le test
-// prouve : le fichier part dans le seau des enseignants (le candidat a deja sa
-// ligne d'enseignant, sans photo encore), puis `poser_photo_candidat` pose la
-// cle ; l'envoi de l'enseignant, lui, garde `poser_ma_photo`.
+// L'envoi de la photo du candidat. Ce que le test prouve : le fichier part dans
+// le seau des enseignants (le candidat a deja sa ligne d'enseignant, sans photo
+// encore), puis `poser_photo_candidat` pose la cle ; l'envoi de l'enseignant,
+// lui, garde `poser_ma_photo`.
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -37,10 +37,6 @@ class _FauxPort implements PortPhotos {
     appels.add('poserMaPhoto:$cle');
     return null;
   }
-
-  @override
-  Future<SourcePhoto?> poserPhotoEleve(String eleveId, String? cle) async =>
-      null;
 
   @override
   Future<SourcePhoto?> poserPhotoCandidat(String? cle) async {

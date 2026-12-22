@@ -1,12 +1,11 @@
-// LANGUE-INFORMATIONS-EN-DUR (garde-cap, 12/11/2026) : le Compte dit la
-// langue reellement choisie, et non plus « Francais » ecrit en dur.
+// Le Compte dit la langue reellement choisie, et non plus « Francais » ecrit en
+// dur.
 //
-// H12 (directeur, 18/12/2026 : « S'il y a des fonctionnalites doubles dans
-// ces pages, tu les supprimes ») : la page Informations ne repete plus la
-// langue en lecture seule ; elle se lit et se choisit a un seul endroit, la
-// ligne « Langue » des Preferences du Compte. Ce fichier verifie la meme
-// chose (la langue dite est la vraie, jamais le francais en dur) a cet
-// endroit, et que la page Informations ne la repete plus.
+// La page Informations ne repete plus la langue en lecture seule ; elle se lit
+// et se choisit a un seul endroit, la ligne « Langue » des Preferences du
+// Compte. Ce fichier verifie la meme chose (la langue dite est la vraie, jamais
+// le francais en dur) a cet endroit, et que la page Informations ne la repete
+// plus.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

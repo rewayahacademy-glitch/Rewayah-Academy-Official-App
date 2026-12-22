@@ -1,7 +1,7 @@
-// FN-112 (prod du 01/11/2026) : l'eleve adulte inscrit « pour moi », connecte
-// pendant l'attente puis accepte, restait sur l'accueil du tuteur (« Aucun
-// profil eleve pour l'instant »). Le serveur rend faux tant que le compte
-// n'est pas actif : cette reponse ne doit pas rester en memoire.
+// L'eleve adulte inscrit « pour moi », connecte pendant l'attente puis accepte,
+// restait sur l'accueil du tuteur (« Aucun profil eleve pour l'instant »). Le
+// serveur rend faux tant que le compte n'est pas actif : cette reponse ne doit
+// pas rester en memoire.
 
 import 'dart:async';
 

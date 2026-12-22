@@ -1,13 +1,5 @@
-// Captures de recette du lot D, sous-paquet 3 (appareils du foyer, appareils
-// d'un profil eleve, appareil partage : choix du profil et code personnel),
-// sur le VRAI routeur : 390x844 et 1440x900, clair et sombre, chaque etat
-// utile ; planches maquette | rendu contre les references du manifeste
-// (section 2) : « Profil » #33 et « Foyer Member » #30 (contenu), cartes
-// « genre » #11 et champ E3 #14.
-//
 // Saute sans CAPTURE_DIR. Planches : CAPTURE_MAQUETTE_PROFIL,
 // CAPTURE_MAQUETTE_FOYER, CAPTURE_MAQUETTE_GENRE, CAPTURE_MAQUETTE_E3.
-// Mode d'emploi : `test/capture/LISEZ-MOI.md`.
 
 import 'dart:async';
 import 'dart:io';

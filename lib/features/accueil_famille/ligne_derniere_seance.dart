@@ -92,7 +92,7 @@ class LigneDerniereSeance extends StatelessWidget {
           runSpacing: AppSpacing.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
-            // Une seance annulee : date barree et attenuee (ANNUL-VIS-1).
+            // Une seance annulee : date barree et attenuee.
             TexteHeureSeance(
               heure: affichage.dateEtDuree,
               annulee: affichage.etatPastille == EtatPastilleSeance.annulee,
@@ -101,7 +101,7 @@ class LigneDerniereSeance extends StatelessWidget {
             ?_pastille(seance, affichage),
           ],
         ),
-        // ELV-2-BIS : le motif ecrit sur la seance annulee.
+        // Le motif ecrit sur la seance annulee.
         if (affichage.raisonAnnulation case final String raison) ...<Widget>[
           Ecart.vSm,
           LigneRaisonSeance(

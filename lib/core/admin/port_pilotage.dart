@@ -1,24 +1,23 @@
-/// R7, R9, R17, R19 (`DECISION-CLASSES-SIMULTANEES-2026-10-10.md`) : le
-/// tableau de pilotage de la direction, par horaire et par categorie.
+/// R7, R9, R17, R19 : le tableau de pilotage de la direction, par horaire et
+/// par categorie.
 ///
-/// Pour chaque horaire (jour, heure locale, fuseau) et chaque public, une
-/// ligne : le nombre de classes, leur taux de remplissage, les demandes en
-/// attente, les enseignants libres et ceux qui manquent (le genre compris :
-/// une classe de filles ne se confie qu'a une enseignante), les classes « en
-/// attente d'enseignant » (R7) et celles qui sont passees sous le minimum
-/// (R9).
+/// Pour chaque horaire (jour, heure locale, fuseau) et chaque public, une ligne
+/// : le nombre de classes, leur taux de remplissage, les demandes en attente,
+/// les enseignants libres et ceux qui manquent (le genre compris : une classe
+/// de filles ne se confie qu'a une enseignante), les classes « en attente
+/// d'enseignant » (R7) et celles qui sont passees sous le minimum (R9).
 ///
-/// **Ce que le serveur porte, et que Flutter ne decide jamais** : tout ce
-/// qui precede. L'ecran additionne ce qu'on lui rend, il ne compare aucune
-/// classe ni aucune disponibilite. **Le contrat attendu** (ligne Contrats a
-/// demander) : une RPC paginee qui rend une page de lignes filtree (jour,
-/// heure, fuseau, public, signal), le total, un resume du jeu filtre, les
-/// compteurs par signal et les valeurs de filtre possibles.
+/// **Ce que le serveur porte, et que Flutter ne decide jamais** : tout ce qui
+/// precede. L'ecran additionne ce qu'on lui rend, il ne compare aucune classe
+/// ni aucune disponibilite. **Le contrat attendu** (ligne Contrats a demander)
+/// : une RPC paginee qui rend une page de lignes filtree (jour, heure, fuseau,
+/// public, signal), le total, un resume du jeu filtre, les compteurs par signal
+/// et les valeurs de filtre possibles.
 ///
-/// Sans port ([portPilotageProvider] vaut `null`), l'ecran le dit
-/// (« disponible au branchement serveur ») : il n'y a aucun repli honnete,
-/// l'offre d'enseignants ne se deduit pas de la liste des classes. La
-/// demonstration surcharge le port avec un grand volume simule.
+/// Sans port ([portPilotageProvider] vaut `null`), l'ecran le dit (« disponible
+/// au branchement serveur ») : il n'y a aucun repli honnete, l'offre
+/// d'enseignants ne se deduit pas de la liste des classes. La demonstration
+/// surcharge le port avec un grand volume simule.
 library;
 
 import 'dart:math' as math;

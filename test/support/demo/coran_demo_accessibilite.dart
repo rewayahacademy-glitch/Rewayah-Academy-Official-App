@@ -1,10 +1,10 @@
-// MA-7 : le Coran de la demonstration du Mode Accessibilite, SANS serveur.
+// Le Coran de la demonstration du Mode Accessibilite, SANS serveur.
 //
 // Aucun corpus n'existe dans `lib/` hors du serveur, et la demonstration n'en
-// invente pas : le lecteur existant y affiche donc son etat honnete « Le
-// texte n'a pas pu etre charge ». Aucune position n'est lue ni ecrite. Les
-// tests et les captures posent a la place le corpus de reference deja
-// present dans les tests (`test/teaching_core/c/goldens`).
+// invente pas : le lecteur existant y affiche donc son etat honnete « Le texte
+// n'a pas pu etre charge ». Aucune position n'est lue ni ecrite. Les tests et
+// les captures posent a la place le corpus de reference deja present dans les
+// tests (`test/teaching_core/c/goldens`).
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rewayah_academy/core/coran/service_coran.dart'

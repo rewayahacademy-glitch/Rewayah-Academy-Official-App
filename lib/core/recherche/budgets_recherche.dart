@@ -1,6 +1,6 @@
 import 'modeles_recherche.dart';
 
-/// Les budgets de la recherche (spec RECH-03 §6.2, §13.3).
+/// Les budgets de la recherche.
 ///
 /// **Valeurs proposees, non mesurees** : elles ne s'ajustent que sur des
 /// mesures de recette. Les durees sont posees en microsecondes pour rester des
@@ -46,7 +46,7 @@ abstract final class BudgetsRecherche {
 
 /// Ce que vaut le texte saisi, avant tout appel.
 enum ValiditeRequete {
-  /// Champ vide : aucun appel, aucun balayage (§5 « Initial »).
+  /// Champ vide : aucun appel, aucun balayage.
   vide,
 
   /// Trop court pour une recherche large : « Saisissez au moins 3
@@ -63,8 +63,8 @@ class RequeteNormalisee {
 
   /// Nettoie et juge [brut] pour un [contexte].
   ///
-  /// Un mot arabe court n'est admis (deux caracteres) que dans un domaine
-  /// borne (`domaineCible`), jamais sur la surface commune (§6.2).
+  /// Un mot arabe court n'est admis (deux caracteres) que dans un domaine borne
+  /// (`domaineCible`), jamais sur la surface commune.
   factory RequeteNormalisee.de(String brut, ContexteRecherche contexte) {
     final List<String> termes = brut
         .trim()

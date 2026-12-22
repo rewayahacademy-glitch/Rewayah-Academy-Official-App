@@ -71,10 +71,10 @@ class EtatLocalSeance {
   final bool microOuvert;
   final bool cameraAllumee;
 
-  /// VIDEO-SOBRE (arbitrage du pilote du 04/12/2026) : la camera est coupee
-  /// d'elle-meme (partage, ecran quitte) ; l'image n'est pas envoyee. La
-  /// commande le dit (« Image non envoyee »), jamais « Camera eteinte » : la
-  /// capture peut encore tourner (voyant allume, 2 minutes au plus).
+  /// La camera est coupee d'elle-meme (partage, ecran quitte) ; l'image n'est
+  /// pas envoyee. La commande le dit (« Image non envoyee »), jamais « Camera
+  /// eteinte » : la capture peut encore tourner (voyant allume, 2 minutes au
+  /// plus).
   final bool imageRetenue;
 
   /// Le micro n'a pas encore repondu a l'appui : son bouton le montre.
@@ -141,19 +141,16 @@ class SalleSeance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      // Selection du texte (directeur, 07/11/2026) : la salle est hors de la
-      // selection, ici aussi, pour que toute salle montee le soit.
+      // Selection du texte : la salle est hors de la selection, ici aussi, pour
+      // que toute salle montee le soit.
       TexteProtege(child: _construire(context));
 
   Widget _construire(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final Gabarit gabarit = AppGabarit.de(context);
     final bool large = gabarit == Gabarit.desktop;
-    // S0.2c (loi du directeur, 24/10/2026) : au telephone, dans `/salle`, la
-    // page du Coran EST l'ecran ; tout le reste est en surimpression. K4
-    // (25/10/2026) : de meme sur ordinateur et tablette.
-    // Plan de composition du 26/10/2026 : l'enseignant sur ordinateur (840 et
-    // plus) a trois panneaux ; rien ne vient au milieu.
+    // S0.2c : au telephone, dans `/salle`, la page du Coran EST l'ecran ; tout
+    // le reste est en surimpression. De meme sur ordinateur et tablette.
     if (salleOrdinateur(context, vue)) {
       return _avecPreferenceRaccourcis(
         context,
@@ -171,8 +168,8 @@ class SalleSeance extends StatelessWidget {
         actions: actions,
         local: local,
       );
-      // EN-KB en plein ecran (25/10/2026) : M, V, R, B restent a
-      // l'enseignant sur ordinateur, comme avant la bascule K4.
+      // EN-KB en plein ecran : M, V, R, B restent a l'enseignant sur
+      // ordinateur, comme avant la bascule K4.
       if (!vue.conduitLaSeance || !large) return salle;
       return _avecPreferenceRaccourcis(
         context,
@@ -187,8 +184,8 @@ class SalleSeance extends StatelessWidget {
       );
     }
     if (vue.conduitLaSeance) {
-      // TB-2 : la barre de l'appel est en bas de l'ecran, au-dessus de la
-      // feuille ouverte (UX-07) ; c'est elle qui garde la marge du systeme.
+      // La barre de l'appel est en bas de l'ecran, au-dessus de la feuille
+      // ouverte ; c'est elle qui garde la marge du systeme.
       return Material(
         color: palette.surfaceCanvas.background,
         child: SafeArea(
@@ -212,14 +209,13 @@ class SalleSeance extends StatelessWidget {
     final double gouttiere = large
         ? AppPage.gouttiereDesktop
         : AppPage.gouttiereMobile;
-    // MA-CMD-1 (directeur, 02/10/2026) : en Mode Accessibilite, telephone et
-    // web etroit, l'en-tete tient sur une ligne et les commandes, icones
-    // seules, sont posees en bas par-dessus le support, masquables d'une
-    // touche (CommandesMasquables) : le support et la video gardent l'ecran.
-    // S0.2 (pilote, 24/10/2026) : dans `/salle` ([PorteeMediaSalle]
+    // En Mode Accessibilite, telephone et web etroit, l'en-tete tient sur une
+    // ligne et les commandes, icones seules, sont posees en bas par-dessus le
+    // support, masquables d'une touche (CommandesMasquables) : le support et la
+    // video gardent l'ecran. S0.2 : dans `/salle` ([PorteeMediaSalle]
     // pleinCadre), l'eleve prend la meme disposition a toutes les largeurs :
-    // en-tete sur une ligne, scene sur toute la hauteur restante, commandes
-    // en surimpression masquables.
+    // en-tete sur une ligne, scene sur toute la hauteur restante, commandes en
+    // surimpression masquables.
     final bool pleinCadre = PorteeMediaSalle.de(context)?.pleinCadre ?? false;
     if ((vue.role == RoleSeance.guidee && !large) || pleinCadre) {
       return _ContexteEleve(
@@ -332,7 +328,7 @@ class SalleSeance extends StatelessWidget {
             children: <Widget>[
               if (agrandi) ...<Widget>[
                 // Mode agrandi : l'en-tete se retire, l'etat critique reste
-                // visible (CL-7 §2.7).
+                // visible.
                 BandeauSecours(
                   vue: vue,
                   actions: actions,
@@ -376,8 +372,8 @@ class SalleSeance extends StatelessWidget {
                 ),
                 Ecart.vLg,
               ],
-              // TB-2 (VIS-01) : la barre de l'appel est posee par-dessus, en bas,
-              // dans CommandesMasquables ; le support garde sa marge de lecture
+              // La barre de l'appel est posee par-dessus, en bas, dans
+              // CommandesMasquables ; le support garde sa marge de lecture
               // (hauteur mesuree de la barre), masquee ou non.
               Expanded(
                 child: _visioRevelee(
@@ -385,9 +381,9 @@ class SalleSeance extends StatelessWidget {
                   contenu: _surContexteEleve(
                     vue: vue,
                     actions: actions,
-                    // TB-10 : les Commandes ouvertes (volet du bureau) se
-                    // posent sur la surface seule, au-dessus de la barre
-                    // basse (page, zoom local) : elles ne la couvrent pas.
+                    // Les Commandes ouvertes (volet du bureau) se posent sur la
+                    // surface seule, au-dessus de la barre basse (page, zoom
+                    // local) : elles ne la couvrent pas.
                     contenu: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
@@ -470,8 +466,8 @@ class SalleSeance extends StatelessWidget {
   }
 }
 
-/// TB-3 (CTX-01, CTX-02), eleve et guidee : Echap reduit le contexte deplie
-/// depuis la capsule, et le focus revient a l'avatar de la capsule.
+/// Eleve et guidee : Echap reduit le contexte deplie depuis la capsule, et le
+/// focus revient a l'avatar de la capsule.
 class _ContexteEleve extends StatefulWidget {
   const _ContexteEleve({
     required this.vue,
@@ -491,8 +487,8 @@ class _ContexteEleve extends StatefulWidget {
 class _ContexteEleveState extends State<_ContexteEleve> {
   final FocusNode _focusCapsule = FocusNode(debugLabel: 'capsule-avatar');
 
-  /// TB-10 : le declencheur « Commandes » de l'eleve ; la fermeture du
-  /// panneau (Reduire, Echap) y rend le focus.
+  /// Le declencheur « Commandes » de l'eleve ; la fermeture du panneau
+  /// (Reduire, Echap) y rend le focus.
   final FocusNode _focusCommandes = FocusNode(debugLabel: 'commandes-eleve');
 
   bool _commandes(VueSeance vue) => vue.panneau == PanneauOuvert.commandes;
@@ -526,10 +522,10 @@ class _ContexteEleveState extends State<_ContexteEleve> {
   @override
   Widget build(BuildContext context) => CallbackShortcuts(
     bindings: <ShortcutActivator, VoidCallback>{
-      // TB-10 (UX_REVIEW_TB n. 26, plan V2 §18.3) : Echap reduit aussi les
-      // Commandes de l'eleve, jamais l'appel. Une seule entree pour la
-      // touche (deux cles egales dans la table : la seconde ecraserait la
-      // premiere) : le contexte deplie d'abord, les Commandes ensuite.
+      // Echap reduit aussi les Commandes de l'eleve, jamais l'appel. Une seule
+      // entree pour la touche (deux cles egales dans la table : la seconde
+      // ecraserait la premiere) : le contexte deplie d'abord, les Commandes
+      // ensuite.
       if (widget.vue.contexteOuvert ||
           (_commandes(widget.vue) && widget.actions.onCommandes != null))
         const SingleActivator(LogicalKeyboardKey.escape): () {
@@ -544,10 +540,10 @@ class _ContexteEleveState extends State<_ContexteEleve> {
   );
 }
 
-/// TB-3, eleve et guidee : le contexte deplie, pose par-dessus la surface
-/// dans le cadre de panneau existant ([PanneauSeance]) : feuille du bas au
-/// telephone (le haut du support reste visible), volet ailleurs. Il reste
-/// au-dessus de la barre de l'appel (la surface garde sa marge de lecture).
+/// Eleve et guidee : le contexte deplie, pose par-dessus la surface dans le
+/// cadre de panneau existant ([PanneauSeance]) : feuille du bas au telephone
+/// (le haut du support reste visible), volet ailleurs. Il reste au-dessus de la
+/// barre de l'appel (la surface garde sa marge de lecture).
 Widget _surContexteEleve({
   required VueSeance vue,
   required ActionsSeance actions,
@@ -608,14 +604,13 @@ Widget _surContexteEleve({
   );
 }
 
-/// TB-10 (plan V2 §19.3 point 4) : sous la surface de l'eleve et de la
-/// guidee, l'information courte de l'ecriture et le declencheur
-/// « Commandes » (ou, pendant l'ecriture, la palette courte : Stylo ou
-/// Gomme, Annuler, Terminer). `null` : aucune entree n'a de rappel
-/// (Classe Live avant TB-BR), rien n'est rendu.
+/// Sous la surface de l'eleve et de la guidee, l'information courte de
+/// l'ecriture et le declencheur « Commandes » (ou, pendant l'ecriture, la
+/// palette courte : Stylo ou Gomme, Annuler, Terminer). `null` : aucune entree
+/// n'a de rappel (Classe Live avant TB-BR), rien n'est rendu.
 ///
-/// Pose sous la surface et non dans la barre de l'appel : il ne couvre
-/// rien, et la palette ne se masque pas pendant qu'on ecrit.
+/// Pose sous la surface et non dans la barre de l'appel : il ne couvre rien, et
+/// la palette ne se masque pas pendant qu'on ecrit.
 Widget? _sousSurfaceEleve(
   VueSeance vue,
   ActionsSeance actions,
@@ -705,12 +700,8 @@ Widget _surfaceEtEntreeEleve({
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Expanded(child: surface),
-          // Jonction ETATS-MA-1 x TB-10 : quand la barre d'appel prend deux
-          // rangees (texte agrandi, Mode Accessibilite), la place restante
-          // peut etre plus basse que l'entree (phrase d'echec ou d'ecriture
-          // et declencheur). L'entree defile alors dans la part qui lui
-          // revient (85 % au plus de la hauteur) ; plus basse, rien ne change
-          // (jamais de debordement).
+          // L'entree defile alors dans la part qui lui revient (85 % au plus de
+          // la hauteur) ; plus basse, rien ne change (jamais de debordement).
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: c.maxHeight * 0.85),
             child: SingleChildScrollView(child: entree),
@@ -721,10 +712,10 @@ Widget _surfaceEtEntreeEleve({
   );
 }
 
-/// TB-10, eleve et guidee : les Commandes ouvertes, posees par-dessus la
-/// surface dans le cadre de panneau existant ([PanneauSeance]) : feuille du
-/// bas au telephone (le haut de la page reste visible), volet au bord de fin
-/// ailleurs. « Reduire » et Echap les ferment.
+/// Eleve et guidee : les Commandes ouvertes, posees par-dessus la surface dans
+/// le cadre de panneau existant ([PanneauSeance]) : feuille du bas au telephone
+/// (le haut de la page reste visible), volet au bord de fin ailleurs. « Reduire
+/// » et Echap les ferment.
 Widget _surCommandesEleve({
   required VueSeance vue,
   required ActionsSeance actions,
@@ -776,8 +767,6 @@ Widget _surCommandesEleve({
               child: panneau,
             )
           else
-            // Verification TB-10 : le volet reste dans le cadre de la
-            // surface ([marge] : la gouttiere qui borde le support).
             PositionedDirectional(
               end: marge,
               top: 0,
@@ -791,19 +780,17 @@ Widget _surCommandesEleve({
   );
 }
 
-/// TB-10 (plan V2 §5, §12, §19.3 ; UX-20) : l'information courte et
-/// l'entree des Commandes de l'eleve.
+/// L'information courte et l'entree des Commandes de l'eleve.
 ///
-/// - Autorisation accordee : « Tu peux ecrire sur le tableau. » (ou la
-///   variante adulte), annoncee au lecteur d'ecran ; l'eleve choisit
-///   ensuite « Ecrire » dans ses Commandes : aucun geste ne devient un
-///   trait sans ce choix.
+/// - Autorisation accordee : « Tu peux ecrire sur le tableau. » (ou la variante
+/// adulte), annoncee au lecteur d'ecran ; l'eleve choisit ensuite « Ecrire »
+/// dans ses Commandes : aucun geste ne devient un trait sans ce choix.
 /// - Droit retire : « Sayyid reprend le tableau. » (ou « Sayyida ... »),
-///   l'outil d'ecriture est repose (la palette disparait) ; le trait en
-///   cours est resolu par la surface (`CoucheAnnotation.saisie`).
+/// l'outil d'ecriture est repose (la palette disparait) ; le trait en cours est
+/// resolu par la surface (`CoucheAnnotation.saisie`).
 ///
-/// L'information reste jusqu'a l'ouverture des Commandes (aucune minuterie :
-/// un lecteur lent ne la manque pas, WCAG 2.2.1).
+/// L'information reste jusqu'a l'ouverture des Commandes (aucune minuterie : un
+/// lecteur lent ne la manque pas, WCAG 2.2.1).
 class CommandesEleve extends ConsumerStatefulWidget {
   /// Cree l'entree.
   const CommandesEleve({
@@ -838,10 +825,10 @@ class _CommandesEleveState extends ConsumerState<CommandesEleve> {
   void initState() {
     super.initState();
     _lu = widget.vue.panneau == PanneauOuvert.commandes;
-    // TB-10 (tour 2) : l'entree peut etre recreee au moment meme du retrait
-    // (bascule agrandi, changement de gabarit) : le passage de vrai a faux
-    // n'est alors pas vu. Sans droit, un outil retenu est donc repose des
-    // la creation, pas seulement au passage.
+    // L'entree peut etre recreee au moment meme du retrait (bascule agrandi,
+    // changement de gabarit) : le passage de vrai a faux n'est alors pas vu.
+    // Sans droit, un outil retenu est donc repose des la creation, pas
+    // seulement au passage.
     if (!widget.vue.peutEcrire) _reposerOutil();
   }
 
@@ -887,10 +874,10 @@ class _CommandesEleveState extends ConsumerState<CommandesEleve> {
     final String? avis = _lu
         ? null
         : retrait ?? (ecrit ? null : vue.avisEcriture);
-    // TB-10 (tour 2) : texte agrandi ou Mode Accessibilite, l'information
-    // courte et le declencheur (icone seule, nom lu et infobulle gardes) se
-    // partagent UNE rangee, et la phrase prend le corps court : la page
-    // garde la hauteur qu'elle avait avant l'information (320 a 200 %).
+    // Texte agrandi ou Mode Accessibilite, l'information courte et le
+    // declencheur (icone seule, nom lu et infobulle gardes) se partagent UNE
+    // rangee, et la phrase prend le corps court : la page garde la hauteur
+    // qu'elle avait avant l'information (320 a 200 %).
     final bool rangee =
         avis != null &&
         !ecrit &&
@@ -1020,14 +1007,14 @@ class _FocusPanneaux extends StatefulWidget {
 class _FocusPanneauxState extends State<_FocusPanneaux> {
   final FocusNode _focusEleves = FocusNode(debugLabel: 'bouton-eleves');
 
-  /// TB-4 : le declencheur « Commandes ». La Bibliotheque s'ouvre depuis les
-  /// Commandes : sa fermeture y rend aussi le focus.
+  /// Le declencheur « Commandes ». La Bibliotheque s'ouvre depuis les Commandes
+  /// : sa fermeture y rend aussi le focus.
   final FocusNode _focusCommandes = FocusNode(
     debugLabel: 'declencheur-commandes',
   );
 
-  /// TB-3 : l'avatar de la capsule, ou revient le focus quand le contexte
-  /// se reduit (« Reduire », croix ou Echap).
+  /// L'avatar de la capsule, ou revient le focus quand le contexte se reduit («
+  /// Reduire », croix ou Echap).
   final FocusNode _focusCapsule = FocusNode(debugLabel: 'capsule-avatar');
   // Hors de l'ordre Tab : la zone n'est pas interactive (UX_REVIEW_04 n. 17 f) ;
   // `requestFocus` y pose toujours le focus.
@@ -1036,18 +1023,15 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
     skipTraversal: true,
   );
 
-  /// EN-12 (micro), decision du directeur du 27/09 : l'etat du micro obtenu
-  /// (« Micro ouvert » ou « Micro coupe »), lu par le lecteur d'ecran, que le
-  /// geste vienne du dock ou de la touche M. S0.2 (pilote, 24/10) : il ne
-  /// s'affiche plus sur la page, seulement sous le bouton rond.
+  /// S0.2 : il ne s'affiche plus sur la page, seulement sous le bouton rond.
 
-  /// TB-5 (n. 12) : l'enseignant a replie la colonne des Participants. Etat
-  /// local, jamais diffuse ; il survit au focus et au redimensionnement.
+  /// L'enseignant a replie la colonne des Participants. Etat local, jamais
+  /// diffuse ; il survit au focus et au redimensionnement.
   bool _participantsReplies = false;
 
-  /// S0.2 (pilote, 24/10/2026) : dans `/salle`, la colonne des Participants
-  /// est repliee d'office hors ordinateur (telephone, portrait comme couche) ;
-  /// le bouton « Eleves » la deplie. Lu une fois, a la premiere composition.
+  /// S0.2 : dans `/salle`, la colonne des Participants est repliee d'office
+  /// hors ordinateur (telephone, portrait comme couche) ; le bouton « Eleves »
+  /// la deplie. Lu une fois, a la premiere composition.
   bool _repliDecide = false;
 
   @override
@@ -1061,8 +1045,8 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
     }
   }
 
-  /// TB-5 (UX-16) : le panneau droit ouvert avant le focus, a retrouver en
-  /// le quittant si la largeur le permet.
+  /// Le panneau droit ouvert avant le focus, a retrouver en le quittant si la
+  /// largeur le permet.
   PanneauOuvert _avantFocus = PanneauOuvert.aucun;
 
   /// La largeur, le facteur de texte et le gabarit du dernier rendu : la
@@ -1091,9 +1075,7 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
         participantsDisponibles: _participantsDisponibles,
       );
 
-  /// La salle de l'enseignant a des Participants. En colonne, ils se
-  /// replient et se deplient localement ; en panneau temporaire, il faut le
-  /// rappel de la page (`onEleves`), comme avant TB-5.
+  /// La salle de l'enseignant a des Participants.
   bool get _participantsDisponibles => widget.vue.voitBoutonsPanneaux;
 
   /// Le rappel du bouton « Eleves » et de R, ou `null`.
@@ -1133,10 +1115,9 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
     PanneauOuvert.eleves || PanneauOuvert.aucun => null,
   };
 
-  /// TB-5 (UX-14 a UX-16, plan V2 §18.1) : Focus replie les deux cotes
-  /// (le panneau droit se ferme, les Participants se retirent) ; Quitter le
-  /// focus restaure la composition d'avant si elle tient en colonnes a la
-  /// largeur actuelle. Etat local seulement.
+  /// Focus replie les deux cotes (le panneau droit se ferme, les Participants
+  /// se retirent) ; Quitter le focus restaure la composition d'avant si elle
+  /// tient en colonnes a la largeur actuelle. Etat local seulement.
   void _basculerFocus() {
     final VoidCallback? agrandir = widget.actions.onAgrandir;
     if (agrandir == null) return;
@@ -1185,9 +1166,9 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
         widget.vue.panneau != PanneauOuvert.aucun) {
       return;
     }
-    // Une ressource choisie (EN-10) : le focus va au nouveau support, pas
-    // au bouton Supports (UX_REVIEW_04 n° 17 f).
-    // Le signal est la ressource choisie quand on la connait, sinon l'objet.
+    // Une ressource choisie : le focus va au nouveau support, pas au bouton
+    // Supports (UX_REVIEW_04 n° 17 f). Le signal est la ressource choisie quand
+    // on la connait, sinon l'objet.
     final String? avantId = ancien.vue.support?.ressourceId;
     final String? apresId = widget.vue.support?.ressourceId;
     final bool supportChange =
@@ -1216,15 +1197,15 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
   }
 
   void _fermer() {
-    // TB-3 : le contexte deplie est le panneau le plus recent ; Echap le
-    // reduit, la capsule revient.
+    // Le contexte deplie est le panneau le plus recent ; Echap le reduit, la
+    // capsule revient.
     if (widget.vue.contexteOuvert) {
       widget.actions.onContexte?.call(ContexteOuvert.aucun);
       return;
     }
     if (widget.vue.panneau == PanneauOuvert.aucun) {
-      // TB-5 (§18.3) : aucun panneau ouvert, Echap quitte le focus ; il ne
-      // coupe jamais l'appel.
+      // Aucun panneau ouvert, Echap quitte le focus ; il ne coupe jamais
+      // l'appel.
       if (_agrandi) _basculerFocus();
       return;
     }
@@ -1260,13 +1241,13 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
         actions.onMicro != null &&
             vue.commandesPublicationActives &&
             !vue.microBloque,
-      // E19 : V ne fait que couper la camera, jamais l'allumer.
+      // V ne fait que couper la camera, jamais l'allumer.
       RaccourciSalle.camera =>
         actions.onCamera != null &&
             vue.commandesPublicationActives &&
             widget.local.cameraAllumee,
-      // TB-5 : R replie ou deplie la colonne des Participants, a cote du
-      // panneau droit ouvert ; jamais en focus (elle y est repliee).
+      // R replie ou deplie la colonne des Participants, a cote du panneau droit
+      // ouvert ; jamais en focus (elle y est repliee).
       RaccourciSalle.eleves =>
         _participantsDisponibles && !_agrandi && _rappelParticipants != null,
       RaccourciSalle.bibliotheque =>
@@ -1318,8 +1299,8 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
       imageRetenue: widget.local.imageRetenue,
       microEnAttente: widget.local.microEnAttente,
       cameraEnAttente: widget.local.cameraEnAttente,
-      // TB-4 : en focus, « Reduire » reste dans la barre (TB18), en plus de
-      // « Quitter le focus » des Commandes.
+      // En focus, « Reduire » reste dans la barre (TB18), en plus de « Quitter
+      // le focus » des Commandes.
       agrandi: _agrandi,
     );
     if (widget.gabarit == Gabarit.desktop) {
@@ -1361,8 +1342,8 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
     );
   }
 
-  /// TB-4 : le focus local de l'enseignant (Commandes > Focus), etat local
-  /// existant ; sans support, rien a agrandir.
+  /// Le focus local de l'enseignant (Commandes > Focus), etat local existant ;
+  /// sans support, rien a agrandir.
   bool get _agrandi => widget.local.agrandi && widget.vue.support != null;
 
   @override
@@ -1375,10 +1356,8 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
   );
 
   Widget _salle(BuildContext context) {
-    // TB-5 (n. 12, remplace EN-9 « ouvert d'office a droite ») : la
-    // composition dit ou se posent les Participants et le panneau droit ;
-    // le contexte deplie depuis la capsule s'ouvre dans les Participants
-    // (TB-3, CTX-01, CTX-02).
+    // La composition dit ou se posent les Participants et le panneau droit ; le
+    // contexte deplie depuis la capsule s'ouvre dans les Participants.
     final CompositionSalle composition = _composition();
     final VueSeance vue = widget.vue;
     final bool ouvert =
@@ -1405,10 +1384,9 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
           child: Stack(
             children: <Widget>[
               Positioned.fill(
-                // TB-2 (VIS-01) : la barre de l'appel par-dessus la salle, au-
-                // dessus des panneaux et de la feuille (UX-07). Maintenue
-                // quand un panneau est ouvert par l'enseignant (pas le
-                // panneau Eleves pose d'office sur bureau, EN-9).
+                // La barre de l'appel par-dessus la salle, au- dessus des
+                // panneaux et de la feuille. Maintenue quand un panneau est
+                // ouvert par l'enseignant.
                 child: _visioRevelee(
                   vue: widget.vue,
                   contenu: _SalleEnseignant(
@@ -1446,12 +1424,12 @@ bool _saisieEnCours() {
       focus.findAncestorWidgetOfExactType<EditableText>() != null;
 }
 
-/// EN-KB dans `/salle` en plein ecran (K4, 25/10/2026) : les raccourcis M,
-/// V, R, B de l'enseignant sur ordinateur, que la bascule K4 avait perdus
-/// avec [_FocusPanneaux]. Memes regles : M bascule le micro (sauf micro
-/// bloque), V coupe la camera sans jamais l'allumer, R ouvre « Eleves »
-/// (la feuille du plein ecran), B ouvre le choix du support ; jamais
-/// pendant une saisie. Le focus est pose sur la salle a l'ouverture.
+/// EN-KB dans `/salle` en plein ecran : les raccourcis M, V, R, B de
+/// l'enseignant sur ordinateur, que la bascule K4 avait perdus avec
+/// [_FocusPanneaux]. Memes regles : M bascule le micro (sauf micro bloque), V
+/// coupe la camera sans jamais l'allumer, R ouvre « Eleves » (la feuille du
+/// plein ecran), B ouvre le choix du support ; jamais pendant une saisie. Le
+/// focus est pose sur la salle a l'ouverture.
 class RaccourcisPleinEcran extends StatelessWidget {
   const RaccourcisPleinEcran({
     required this.vue,
@@ -1562,11 +1540,10 @@ enum RaccourciSalle {
   /// R : le panneau Eleves (roster).
   eleves,
 
-  /// B : le selecteur de ressources (bibliotheque, EN-10).
+  /// B : le selecteur de ressources.
   bibliotheque,
 
-  /// F : le focus (plan de composition du 26/10/2026) ; un second appui
-  /// ramene les panneaux.
+  /// F : le focus ; un second appui ramene les panneaux.
   focus,
 }
 
@@ -1595,16 +1572,15 @@ class _ActionRaccourciSalle extends Action<IntentRaccourciSalle> {
   }
 }
 
-/// La salle de l'enseignant (CLV-06) : support dominant, Participants,
-/// declencheur « Commandes » (TB-4) ; la barre de l'appel Micro, Camera,
-/// Quitter est posee par-dessus (TB-2). Plus d'outils permanents ni de
-/// pagination sous le support : ils vivent dans les Commandes (plan V2 §4.2,
-/// UX_REVIEW_TB n. 10, n. 11).
+/// La salle de l'enseignant : support dominant, Participants, declencheur «
+/// Commandes » ; la barre de l'appel Micro, Camera, Quitter est posee
+/// par-dessus. Plus d'outils permanents ni de pagination sous le support : ils
+/// vivent dans les Commandes.
 ///
-/// TB-5 (UI-02, UI-03 ; plan V2 §6, §19.4) : hors telephone, Participants a
-/// gauche, surface au centre, panneau pedagogique a droite seulement s'il est
-/// ouvert ; la [composition] dit pour chaque cote colonne, panneau
-/// temporaire ou rien. Au telephone, un seul panneau secondaire, en feuille.
+/// Hors telephone, Participants a gauche, surface au centre, panneau
+/// pedagogique a droite seulement s'il est ouvert ; la [composition] dit pour
+/// chaque cote colonne, panneau temporaire ou rien. Au telephone, un seul
+/// panneau secondaire, en feuille.
 class _SalleEnseignant extends StatelessWidget {
   const _SalleEnseignant({
     required this.vue,
@@ -1628,22 +1604,22 @@ class _SalleEnseignant extends StatelessWidget {
   final Gabarit gabarit;
   final Widget? contenuSupport;
 
-  /// TB-5 : ou se posent les Participants et le panneau droit.
+  /// Ou se posent les Participants et le panneau droit.
   final CompositionSalle composition;
 
-  /// TB-5 : la colonne des Participants tient a cette largeur ; repliee, son
-  /// bouton se pose au bord de debut, au-dessus de la surface.
+  /// La colonne des Participants tient a cette largeur ; repliee, son bouton se
+  /// pose au bord de debut, au-dessus de la surface.
   final bool gaucheTient;
 
-  /// TB-5 : le bouton « Eleves » et la « Reduire » de la colonne (replier,
-  /// deplier) ; `null` : pas de liste, pas de bouton.
+  /// Le bouton « Eleves » et la « Reduire » de la colonne (replier, deplier) ;
+  /// `null` : pas de liste, pas de bouton.
   final VoidCallback? onParticipants;
 
-  /// TB-4 : le focus local (Commandes > Focus) replie les Participants ;
-  /// capsule, Commandes et barre restent.
+  /// Le focus local (Commandes > Focus) replie les Participants ; capsule,
+  /// Commandes et barre restent.
   final bool agrandi;
 
-  /// TB-3 : le noeud de l'avatar de la capsule (retour du focus).
+  /// Le noeud de l'avatar de la capsule (retour du focus).
   final FocusNode? focusCapsule;
 
   /// Les noeuds du bouton Eleves et du declencheur Commandes (retour du
@@ -1700,8 +1676,8 @@ class _SalleEnseignant extends StatelessWidget {
             ],
           )
         : zone;
-    // TB-9 : la portee du rangement (depart : la feuille de la surface ;
-    // arrivee : la Bibliotheque des Commandes).
+    // La portee du rangement (depart : la feuille de la surface ; arrivee : la
+    // Bibliotheque des Commandes).
     return PorteeRangement(
       child: gabarit == Gabarit.mobile
           ? _telephone(support)
@@ -1751,9 +1727,9 @@ class _SalleEnseignant extends StatelessWidget {
           ? const SizedBox.shrink()
           : Padding(
               padding: EdgeInsets.only(top: ecartAvant),
-              // TB-RC : posee dans la marge de la page, la palette tient
-              // dans sa largeur (icones seules, mots en infobulle) : la page
-              // garde sa hauteur quand on ecrit (TB-7b).
+              // TB-RC : posee dans la marge de la page, la palette tient dans
+              // sa largeur (icones seules, mots en infobulle) : la page garde
+              // sa hauteur quand on ecrit.
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: largeurPalette ?? double.infinity,
@@ -1765,8 +1741,8 @@ class _SalleEnseignant extends StatelessWidget {
                 ),
               ),
             ),
-      // Standard des commandes d'appel (24/10/2026) : dans `/salle`, « Plus »
-      // est dans la pilule d'appel ; aucun declencheur hors de la pilule.
+      // Standard des commandes d'appel : dans `/salle`, « Plus » est dans la
+      // pilule d'appel ; aucun declencheur hors de la pilule.
       child: auRepos
           ? Builder(
               builder: (BuildContext contexte) =>
@@ -1783,12 +1759,12 @@ class _SalleEnseignant extends StatelessWidget {
   }
 
   /// Le panneau des Participants (Eleves), avec le contexte deplie de la
-  /// capsule en tete (TB-3). Colonne : « Reduire » la replie (TB-5, n. 12,
-  /// remplace EN-9 « ouvert d'office ») ; volet et feuille : la croix.
+  /// capsule en tete. Colonne : « Reduire » la replie ; volet et feuille : la
+  /// croix.
   Widget _panneauEleves(FormePanneau forme) {
     final bool colonne = forme == FormePanneau.colonne;
-    // Contexte deplie : sa propre « Reduire » (TB-3) le replie ; la colonne
-    // n'en ajoute pas une seconde.
+    // Contexte deplie : sa propre « Reduire » le replie ; la colonne n'en
+    // ajoute pas une seconde.
     final VoidCallback? reduire = vue.contexteOuvert
         ? (colonne
               ? null
@@ -1838,8 +1814,8 @@ class _SalleEnseignant extends StatelessWidget {
     );
   }
 
-  /// Le panneau pedagogique (Commandes), Supports ou la Bibliotheque : le
-  /// cote droit (TB-5, n. 13 : Supports y passe), ou `null`.
+  /// Le panneau pedagogique (Commandes), Supports ou la Bibliotheque : le cote
+  /// droit, ou `null`.
   Widget? _panneauDroit(FormePanneau forme) => switch (vue.panneau) {
     PanneauOuvert.aucun || PanneauOuvert.eleves => null,
     PanneauOuvert.supports => PanneauSeance(
@@ -1852,11 +1828,9 @@ class _SalleEnseignant extends StatelessWidget {
         forme: forme,
       ),
     ),
-    // EN-10 : le selecteur de ressources (04 §19), ouvert par « Voir toute
-    // la bibliotheque ». La salle reste ouverte.
-    // TB-8 (LIB-01 a LIB-04) : la Bibliotheque unique (R14), apercu
-    // personnel puis « Presenter » ; sans rappel Presenter, l'ancien
-    // selecteur (Classe Live jusqu'a BR-1).
+    // Le selecteur de ressources, ouvert par « Voir toute la bibliotheque ». La
+    // salle reste ouverte. La Bibliotheque unique (R14), apercu personnel puis
+    // « Presenter » ; sans rappel Presenter, l'ancien selecteur.
     PanneauOuvert.ressources => switch (actions.onPresenter) {
       final PresenterSupport presenter => PanneauSeance(
         titre: t.salle.seance.commandes.bibliotheque,
@@ -1875,7 +1849,7 @@ class _SalleEnseignant extends StatelessWidget {
         enfant: SelecteurRessources(supports: vue.supports, actions: actions),
       ),
     },
-    // TB-4 (CMD-01) : « Commandes », ferme par « Reduire » (plan V2 §20).
+    // « Commandes », ferme par « Reduire ».
     PanneauOuvert.commandes => PanneauSeance(
       titre: t.salle.seance.commandes.titre,
       onFermer: actions.onCommandes,
@@ -1908,9 +1882,9 @@ class _SalleEnseignant extends StatelessWidget {
     );
   }
 
-  /// Telephone : un seul panneau secondaire, feuille du bas qui laisse voir
-  /// le haut du support (images CLV-07-08-10). Le contexte deplie s'ouvre
-  /// dans le panneau des Participants (TB-3).
+  /// Telephone : un seul panneau secondaire, feuille du bas qui laisse voir le
+  /// haut du support. Le contexte deplie s'ouvre dans le panneau des
+  /// Participants.
   Widget _telephone(Widget support) {
     const double gouttiere = AppPage.gouttiereMobile;
     final Widget tete = agrandi
@@ -1947,11 +1921,10 @@ class _SalleEnseignant extends StatelessWidget {
                     ),
                   ),
                   Positioned.fill(
-                    // COUPE-MOTS-1 : sous un en-tete haut (titre a 200 %),
-                    // le support visible cede sa place a la feuille.
-                    // TB-2 : la feuille s'arrete au-dessus de la barre de
-                    // l'appel (UX-07) ; elle garde sa hauteur d'avant, le
-                    // support visible au-dessus cede la hauteur de la barre.
+                    // Sous un en-tete haut (titre a 200 %), le support visible
+                    // cede sa place a la feuille. La feuille s'arrete au-dessus
+                    // de la barre de l'appel ; elle garde sa hauteur d'avant,
+                    // le support visible au-dessus cede la hauteur de la barre.
                     top: math.max(
                       0,
                       supportVisiblePour(
@@ -2057,8 +2030,8 @@ class _SalleEnseignant extends StatelessWidget {
             child: support,
           ),
         ),
-        // TB-4 : le declencheur, pres du bas, au-dessus de la zone de la
-        // barre de l'appel (posee par-dessus, TB-2) ; centre (planche 1).
+        // Le declencheur, pres du bas, au-dessus de la zone de la barre de
+        // l'appel ; centre (planche 1).
         if (declencheur != null) ...<Widget>[
           Ecart.vSm,
           Padding(
@@ -2070,11 +2043,10 @@ class _SalleEnseignant extends StatelessWidget {
     );
   }
 
-  /// Tablette et bureau (TB-5, plan V2 §6, §19.4) : Participants a gauche
-  /// (colonne si la largeur divisee par le texte le permet), surface au
-  /// centre, panneau droit seulement s'il est ouvert. Un panneau qui ne
-  /// tient pas en colonne passe par-dessus la surface (volet), sans la
-  /// comprimer ; aucune colonne vide.
+  /// Tablette et bureau : Participants a gauche (colonne si la largeur divisee
+  /// par le texte le permet), surface au centre, panneau droit seulement s'il
+  /// est ouvert. Un panneau qui ne tient pas en colonne passe par-dessus la
+  /// surface (volet), sans la comprimer ; aucune colonne vide.
   Widget _large(BuildContext context, Widget support) {
     const double gouttiere = AppPage.gouttiereMobile;
     final bool desktop = gabarit == Gabarit.desktop;
@@ -2092,13 +2064,12 @@ class _SalleEnseignant extends StatelessWidget {
           ? FormePanneau.colonne
           : FormePanneau.volet,
     );
-    // Un panneau temporaire remplace le bouton « Eleves » et le declencheur
-    // (images CLV-07-08-10) ; repliee, la colonne laisse son bouton au bord
-    // de debut, a sa place.
+    // Un panneau temporaire remplace le bouton « Eleves » et le declencheur ;
+    // repliee, la colonne laisse son bouton au bord de debut, a sa place.
     final bool recouvre = composition.recouvre;
-    // TB-RC (revue TB-R M2, M3) : salle courte (telephone couche, texte x2
-    // au bureau), la capsule ouvre deja les Participants (TB-3) : la rangee
-    // « Eleves » rend sa hauteur a la page, comme au telephone (TB-5).
+    // TB-RC (revue TB-R M2, M3) : salle courte (telephone couche, texte x2 au
+    // bureau), la capsule ouvre deja les Participants : la rangee « Eleves »
+    // rend sa hauteur a la page, comme au telephone.
     final bool sansRangeeEleves =
         vue.voitCapsule && TeteSalleBornee.courte(context);
     // Salle courte sans capsule (tableau libre) : le bouton « Eleves »
@@ -2117,8 +2088,8 @@ class _SalleEnseignant extends StatelessWidget {
         CompositionSalle.hauteurUtile(context) <
         CompositionSalle.seuilHauteurCourte;
     final bool teteRetiree = recouvre && couchee && !agrandi;
-    // En focus, sous la surface ne reste que la palette pendant l'ecriture ;
-    // le declencheur au repos passe dans la tete (verification TB-5).
+    // En focus, sous la surface ne reste que la palette pendant l'ecriture ; le
+    // declencheur au repos passe dans la tete.
     final Widget? declencheur = recouvre
         ? null
         : agrandi
@@ -2218,9 +2189,8 @@ class _SalleEnseignant extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // TB-5 (plan V2 §19.4.3, §6 « capsule minimale ») : en focus, l'en-tete
-        // se retire comme chez l'eleve ; restent la capsule compacte et l'etat
-        // critique.
+        // En focus, l'en-tete se retire comme chez l'eleve ; restent la capsule
+        // compacte et l'etat critique.
         if (agrandi) ...<Widget>[
           _teteFocus(
             declencheur: recouvre ? null : _declencheur(enEcriture: false),
@@ -2274,14 +2244,14 @@ class _SalleEnseignant extends StatelessWidget {
   /// La cle de la tete du focus (capsule compacte et etat critique).
   static const Key cleTeteFocus = ValueKey<String>('tete-focus');
 
-  /// TB-5 (plan V2 §19.4.3) : en focus, ne subsistent que le contenu, la
-  /// capsule compacte, l'acces aux Commandes et la sortie du focus (barre de
-  /// l'appel). Ni titre, ni sous-titre, ni mention, ni coin de l'en-tete ;
-  /// l'etat critique (reconnexion, echec) reste visible (CL-7 §2.7).
+  /// En focus, ne subsistent que le contenu, la capsule compacte, l'acces aux
+  /// Commandes et la sortie du focus (barre de l'appel). Ni titre, ni
+  /// sous-titre, ni mention, ni coin de l'en-tete ; l'etat critique
+  /// (reconnexion, echec) reste visible.
   ///
   /// Hors telephone, le [declencheur] au repos se pose sur la meme rangee,
   /// avant la capsule (bord de fin) : il ne prend plus de rangee sous la
-  /// surface, la page grandit (verification TB-5, UX-14).
+  /// surface, la page grandit.
   Widget _teteFocus({Widget? declencheur}) => Column(
     key: cleTeteFocus,
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2313,19 +2283,17 @@ class _SalleEnseignant extends StatelessWidget {
     ],
   );
 
-  /// Le declencheur « Commandes » sous le support, au bord de fin (plan V2
-  /// §4.2 : « bord droit de la surface ») ; la barre de l'appel est posee
-  /// par-dessus, plus bas (TB-2).
+  /// Le declencheur « Commandes » sous le support, au bord de fin ; la barre de
+  /// l'appel est posee par-dessus, plus bas.
   ///
   /// [ecart] faux (focus) : la palette porte son propre ecart, rien n'est
   /// reserve sous la surface tant qu'on n'ecrit pas.
   ///
-  /// TB-RC (TB_RAPPORT §d n. 12 ; revue TB-R M2, M3) : [auBordPossible],
-  /// hors telephone, le declencheur se pose au coin bas de fin de la
-  /// surface, dans la marge que la page laisse a cote d'elle, sans rangee :
-  /// fermer les Commandes ne rapetisse plus la page. S'il ne tient pas a
-  /// cote de la page (page large, zoom local, vignette), il reprend sa
-  /// rangee sous la surface.
+  /// TB-RC (TB_RAPPORT §d n. 12 ; revue TB-R M2, M3) : [auBordPossible], hors
+  /// telephone, le declencheur se pose au coin bas de fin de la surface, dans
+  /// la marge que la page laisse a cote d'elle, sans rangee : fermer les
+  /// Commandes ne rapetisse plus la page. S'il ne tient pas a cote de la page
+  /// (page large, zoom local, vignette), il reprend sa rangee sous la surface.
   Widget _sousSupport(
     Widget support,
     Widget? declencheur, {
@@ -2494,10 +2462,10 @@ class _PlaceDeclencheur extends MultiChildLayoutDelegate {
     double hSurface = auBord
         ? size.height
         : math.max(0, size.height - rangee - ecart - bas);
-    // Standard des commandes d'appel (24/10/2026) : une surface plus haute
-    // elargit la page et peut chasser le declencheur sous elle, ce qui coute
-    // une rangee entiere. Si une surface un peu moins haute lui laisse sa
-    // place a cote et garde une page plus grande, elle est preferee.
+    // Standard des commandes d'appel : une surface plus haute elargit la page
+    // et peut chasser le declencheur sous elle, ce qui coute une rangee
+    // entiere. Si une surface un peu moins haute lui laisse sa place a cote et
+    // garde une page plus grande, elle est preferee.
     if (!auBord && r != null && aDecl && !aDebut && r > 0) {
       final double besoin = d.width + 2 * ecart;
       final double largeurBoite = math.max(0, size.width - 2 * retrait);
@@ -2555,11 +2523,10 @@ class _PlaceDeclencheur extends MultiChildLayoutDelegate {
 /// Les pieces de la salle du telephone sans panneau.
 enum _PieceTelephone { tete, boutons, surface, declencheur }
 
-/// TB-6 (revue du 09/10) : la pile du telephone quand la surface porte la
-/// phrase du §12. Comme la colonne (tete, rangee « Eleves », surface,
-/// declencheur, ecarts de [ecart]), mais la surface garde au moins
-/// [surfaceMinimale] : la tete, deja bornee a 55 % de l'ecran, cede d'abord
-/// sa hauteur (elle defile en elle-meme, en fondu).
+/// Comme la colonne (tete, rangee « Eleves », surface, declencheur, ecarts de
+/// [ecart]), mais la surface garde au moins [surfaceMinimale] : la tete, deja
+/// bornee a 55 % de l'ecran, cede d'abord sa hauteur (elle defile en elle-meme,
+/// en fondu).
 class _PlaceTelephone extends MultiChildLayoutDelegate {
   _PlaceTelephone({required this.surfaceMinimale, required this.ecart});
 
@@ -2615,10 +2582,9 @@ class _PlaceTelephone extends MultiChildLayoutDelegate {
       ancien.surfaceMinimale != surfaceMinimale || ancien.ecart != ecart;
 }
 
-/// « Eleves 1/3 › » : enseignant seulement. TB-5 : colonne des Participants
-/// repliee, au bord de debut au-dessus de la surface ; ailleurs, sur toute la
-/// largeur au-dessus du support. La Bibliotheque est dans les Commandes
-/// (TB-4).
+/// « Eleves 1/3 › » : enseignant seulement. Colonne des Participants repliee,
+/// au bord de debut au-dessus de la surface ; ailleurs, sur toute la largeur
+/// au-dessus du support. La Bibliotheque est dans les Commandes.
 class _BoutonsPanneaux extends StatelessWidget {
   const _BoutonsPanneaux({
     required this.compteur,
@@ -2704,7 +2670,7 @@ class BoutonPanneau extends StatelessWidget {
   /// Largeur imposee (telephone, web etroit) : le chevron va au bout.
   final bool etire;
 
-  /// Icones et ecarts resserres (colonne droite desktop, CLV-07).
+  /// Icones et ecarts resserres.
   final bool serre;
 
   @override
@@ -2757,8 +2723,8 @@ class BoutonPanneau extends StatelessWidget {
   }
 }
 
-/// Desktop : indicateur a gauche, zoom local a droite. TB-2 : le dock est
-/// dans la barre de l'appel, posee par-dessus en bas (VIS-01).
+/// Desktop : indicateur a gauche, zoom local a droite. Le dock est dans la
+/// barre de l'appel, posee par-dessus en bas.
 class _BarreBasse extends StatelessWidget {
   const _BarreBasse({
     required this.vue,
@@ -2808,27 +2774,25 @@ class _BarreBasse extends StatelessWidget {
   }
 }
 
-/// Les etats de connexion sous l'en-tete de la salle (lot CL-7, P05, P06) :
-/// le bandeau non bloquant (reseau faible, reconnexion), puis le retour bref
-/// « Connexion retablie. ». Tout vient de [VueSeance.connexion] : la salle ne
-/// detecte rien elle-meme (BR-1).
+/// Les etats de connexion sous l'en-tete de la salle : le bandeau non bloquant
+/// (reseau faible, reconnexion), puis le retour bref « Connexion retablie. ».
+/// Tout vient de [VueSeance.connexion] : la salle ne detecte rien elle-meme.
 ///
-/// Bandeau, retour bref et bloc d'erreur suivent les marges de la page
-/// (contrat A : gouttiere 16 / 32 du gabarit), au-dessus du support et
-/// jamais sous le rail enseignant. [espaceApres] : l'ecart du gabarit entre
-/// l'etat et le support quand le gabarit n'en pose pas lui-meme (eleve
-/// desktop), pour que rien ne touche le support. Apparition en
-/// `AppMouvement.apparition`, zero sous reduction du mouvement.
+/// Bandeau, retour bref et bloc d'erreur suivent les marges de la page (contrat
+/// A : gouttiere 16 / 32 du gabarit), au-dessus du support et jamais sous le
+/// rail enseignant. [espaceApres] : l'ecart du gabarit entre l'etat et le
+/// support quand le gabarit n'en pose pas lui-meme (eleve desktop), pour que
+/// rien ne touche le support. Apparition en `AppMouvement.apparition`, zero
+/// sous reduction du mouvement.
 ///
-/// Reconnexion impossible ou hors ligne confirme (T-S3) : `EtatSysteme` en
-/// bloc a la place du bandeau, la salle reste montee ; largeur bornee
-/// (contrat D), alignee au bord start du support.
-/// La tete de la salle au telephone et en web etroit (en-tete, bandeau de
-/// secours, appel), bornee a [part] de la hauteur de l'ecran. Le titre ne
-/// tronque plus et ne se reduit plus sous son sous-titre (COUPE-MOTS-1) : a
-/// 200 %, sur un ecran etroit, cette tete peut depasser la place. Elle
-/// defile alors en elle-meme, rien n'est rogne, et le support et le dock
-/// gardent leur place. Sinon, rien ne change (hauteur naturelle).
+/// Reconnexion impossible ou hors ligne confirme (T-S3) : `EtatSysteme` en bloc
+/// a la place du bandeau, la salle reste montee ; largeur bornee (contrat D),
+/// alignee au bord start du support. La tete de la salle au telephone et en web
+/// etroit (en-tete, bandeau de secours, appel), bornee a [part] de la hauteur
+/// de l'ecran. Le titre ne tronque plus et ne se reduit plus sous son
+/// sous-titre : a 200 %, sur un ecran etroit, cette tete peut depasser la
+/// place. Elle defile alors en elle-meme, rien n'est rogne, et le support et le
+/// dock gardent leur place. Sinon, rien ne change (hauteur naturelle).
 class TeteSalleBornee extends StatefulWidget {
   /// Cree la tete.
   const TeteSalleBornee({required this.children, super.key});
@@ -3107,7 +3071,6 @@ class _BandeauSecoursState extends State<BandeauSecours> {
     if (etat == null && _etat(ancien.vue) != null) _relacher();
   }
 
-  /// TB-11b (tour 3) : l'etat parti, la tete reprend son ordre.
   void _relacher() {
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (!mounted || _etat(vue) != null) return;
@@ -3158,11 +3121,9 @@ class _BandeauSecoursState extends State<BandeauSecours> {
         key: const ValueKey<String>('bandeau-secours'),
         message: texte,
         sousTexte: vue.sousTexteBandeau,
-        // Reseau faible : la room reste connectee, jamais l'icone hors
-        // ligne (P06.5). TB-11b : l'etat du tableau non plus (l'appel
-        // continue) ; son icone dit ce qui manque.
-        // RESEAU-ELEVES : dans `/salle`, l'ile dit le reseau ; un bandeau
-        // qui dit le tableau garde l'icone du tableau.
+        // Reseau faible : la room reste connectee, jamais l'icone hors ligne
+        // (P06.5). Dans `/salle`, l'ile dit le reseau ; un bandeau qui dit le
+        // tableau garde l'icone du tableau.
         icone: vue.bandeauDitTableau
             ? _iconeTableau(vue)
             : vue.connexion == ConnexionSeance.reseauFaible
@@ -3202,9 +3163,8 @@ class _BandeauSecoursState extends State<BandeauSecours> {
   }
 }
 
-/// TB-11b : l'icone de l'etat du tableau. Nouvelle encre non partagee : en
-/// attente d'envoi ; reprise ou reconnexion du tableau : reconnexion ;
-/// notes non sauvegardees : avertissement.
+/// Nouvelle encre non partagee : en attente d'envoi ; reprise ou reconnexion du
+/// tableau : reconnexion ; notes non sauvegardees : avertissement.
 IconData _iconeTableau(VueSeance vue) {
   if (vue.encreNonPartagee) return AppIcons.enAttenteEnvoi.repos;
   if (vue.synchroTableau != SynchroTableau.partage) {
@@ -3252,8 +3212,8 @@ class _BlocEchec extends StatelessWidget {
   }
 }
 
-/// L'appel discret recu par l'eleve (EN-9, E16) : une ligne d'etat annoncee
-/// poliment (region vivante), sans fenetre, sans son ni focus vole.
+/// L'appel discret recu par l'eleve : une ligne d'etat annoncee poliment
+/// (region vivante), sans fenetre, sans son ni focus vole.
 Widget? _appel(VueSeance vue, double gouttiere) {
   final String? texte = vue.texteAppel;
   if (texte == null) return null;
@@ -3291,18 +3251,17 @@ Widget? _appel(VueSeance vue, double gouttiere) {
   );
 }
 
-/// TB-2 (VIS-01, plan V2 §4.1, §18) : la barre de l'appel (Micro, Camera,
-/// Quitter) dans [CommandesMasquables], pour l'eleve, la guidee et
-/// l'enseignant, a tous les gabarits : revelee au toucher (non consomme),
-/// a la souris, au Tab (« Commandes de l'appel ») ; retenue au survol, au
-/// focus, panneau ouvert ou erreur critique ([VueSeance.visioMaintenue]),
-/// lecteur d'ecran ; posee par-dessus le contenu, qui garde une marge egale
-/// a sa hauteur mesuree : rien ne bouge quand elle se masque.
+/// La barre de l'appel (Micro, Camera, Quitter) dans [CommandesMasquables],
+/// pour l'eleve, la guidee et l'enseignant, a tous les gabarits : revelee au
+/// toucher (non consomme), a la souris, au Tab (« Commandes de l'appel ») ;
+/// retenue au survol, au focus, panneau ouvert ou erreur critique
+/// ([VueSeance.visioMaintenue]), lecteur d'ecran ; posee par-dessus le contenu,
+/// qui garde une marge egale a sa hauteur mesuree : rien ne bouge quand elle se
+/// masque.
 ///
-/// S0.2 (pilote, 24/10/2026) : dans `/salle` ([PorteeMediaSalle.pleinCadre]),
-/// la scene garde toute la hauteur et la barre se pose EN SURIMPRESSION sur
-/// son bas, masquee au delai ; elle couvre le bas de la page tant qu'elle est
-/// visible (ecart a SUPERPOS-1, dit au pilote).
+/// S0.2 : dans `/salle` ([PorteeMediaSalle.pleinCadre]), la scene garde toute
+/// la hauteur et la barre se pose EN SURIMPRESSION sur son bas, masquee au
+/// delai ; elle couvre le bas de la page tant qu'elle est visible.
 Widget _visioRevelee({
   required VueSeance vue,
   required Widget contenu,

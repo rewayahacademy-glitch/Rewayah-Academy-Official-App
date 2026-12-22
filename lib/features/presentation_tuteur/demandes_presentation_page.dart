@@ -1,13 +1,14 @@
-/// BACK-FRONT-AGE-1 (MA-9) : le tuteur repond aux demandes de presentation
-/// standard de ses enfants (`port_reponse_presentation.dart`).
+/// Le tuteur repond aux demandes de presentation standard de ses enfants
+/// (`port_reponse_presentation.dart`).
 ///
 /// Une carte par demande : qui, quand, « Accepter » et « Refuser ». Aucun
 /// bouton plein (deux gestes de meme poids : secondaire et tertiaire). Une
 /// reponse non confirmee laisse la demande en attente et le dit. Aucun age,
 /// aucune date de naissance.
 ///
-/// Etats : chargement, contenu, vide, erreur, hors ligne. [CarteDemandePresentation]
-/// est le point d'entree de l'accueil famille : silencieuse sans demande.
+/// Etats : chargement, contenu, vide, erreur, hors ligne.
+/// [CarteDemandePresentation] est le point d'entree de l'accueil famille :
+/// silencieuse sans demande.
 library;
 
 import 'dart:async';
@@ -94,9 +95,7 @@ class _DemandesPresentationPageState
       setState(() {
         _retour = accepter
             ? t.presentationTuteur.acceptee(prenom: d.prenom)
-            : t.presentationTuteur.refusee(
-                dePrenom: deDevant(d.prenom, cle: 'presentationTuteur.refusee'),
-              );
+            : t.presentationTuteur.refusee(dePrenom: deDevant(d.prenom));
       });
     } on Object {
       if (!mounted) return;

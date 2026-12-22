@@ -1,21 +1,14 @@
-// SUPERPOS-1b (09/10/2026, reserve 1 de la relecture SUPERPOS-1-R2) : la
-// hauteur minimale de la liste du fil, `FilDiscussion.minimumListe`.
-//
-// La regle (SUPERPOS-1, decide par delegation le 05/10) : la liste garde au
-// moins la hauteur d'une bulle de deux lignes A L'ECHELLE DU TEXTE, au lieu
-// d'un minimum fixe de 96 qui ne laissait voir, a 320 en texte double, qu'une
-// tranche de bulle. La relecture a montre qu'aucun test ne protegeait cette
-// hauteur : remettre 96 laissait la suite verte (mutation M3).
+// La regle : la liste garde au moins la hauteur d'une bulle de deux lignes A
+// L'ECHELLE DU TEXTE, au lieu d'un minimum fixe de 96 qui ne laissait voir, a
+// 320 en texte double, qu'une tranche de bulle. La relecture a montre qu'aucun
+// test ne protegeait cette hauteur : remettre 96 laissait la suite verte
+// (mutation M3).
 //
 // Mesure : on rend une vraie bulle de deux lignes et on compare.
 // - `minimumListe` grandit avec le texte et couvre la bulle rendue, en texte
-//   normal comme en texte double ;
-// - dans une vue trop basse (320 x 640, texte double, clavier de 300), la
-//   liste rendue montre la bulle entiere : la page defile au lieu
-//   d'ecraser la liste.
-//
-// Contre-epreuve faite le 09/10 : `minimumListe` renvoyant 96 (l'ancien
-// minimum fixe), les trois tests echouent.
+// normal comme en texte double ;
+// - dans une vue trop basse (320 x 640, texte double, clavier de 300), la liste
+// rendue montre la bulle entiere : la page defile au lieu d'ecraser la liste.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -118,8 +111,7 @@ void main() {
       clavier: 300,
     );
     expect(tester.takeException(), isNull);
-    // La zone des messages du fil (un `CustomScrollView` depuis COM-RC,
-    // reunie par JONCTION-LIGNES-1).
+    // La zone des messages du fil.
     final Rect liste = tester.getRect(find.byKey(FilDiscussion.cleMessages));
     final double bulle = tester.getSize(find.byKey(_bulle)).height;
     expect(

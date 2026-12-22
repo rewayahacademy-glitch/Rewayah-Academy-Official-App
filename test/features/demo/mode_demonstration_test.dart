@@ -108,8 +108,8 @@ void main() {
       expect(demoTuteurActiveIci, isFalse);
     });
 
-    // DEMO-ENV-1 (AD-R m13) : une publication sans ENVIRONNEMENT declare
-    // vaudrait « developpement » par defaut ; elle ferme toutes les demos.
+    // Une publication sans ENVIRONNEMENT declare vaudrait « developpement » par
+    // defaut ; elle ferme toutes les demos.
     test('publication sans environnement declare : fermee', () {
       for (final String env in <String>['developpement', 'staging']) {
         expect(
@@ -140,8 +140,8 @@ void main() {
       );
     });
 
-    // DEMO-ENV-1-M1 : le branchement reel de la garde. `flutter test` (poste
-    // et CI) compile sans `--dart-define` : la valeur par defaut injectee dans
+    // Le branchement reel de la garde. `flutter test` (poste et CI) compile
+    // sans `--dart-define` : la valeur par defaut injectee dans
     // `environnementAutoriseDemo` doit dire « non declare ». Le second
     // branchement, sur kReleaseMode, n'est garde que par la relecture.
     test('sans --dart-define, ENVIRONNEMENT est non declare', () {
@@ -217,7 +217,7 @@ void main() {
       );
       expect(
         (await conteneur.read(indicateursProvider.future)).dossiersAValider,
-        // K-47 (HL-A-6) : D03 (famille dispensee, un tuteur) est retire.
+        // K-47 : D03 (famille dispensee, un tuteur) est retire.
         9,
       );
       // AD-X : deux demandes fictives (Espace de traitement).

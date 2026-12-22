@@ -1,16 +1,5 @@
-// COM-RC tour 6, contre-verification COM-R-4 8.3-3 : les ajustements des
-// fiches UX du Studio.
-//
-// - UX_REVIEW_COM-STU-1 point 6 : entre deux sections de la liste des
-//   canaux, 24 sur telephone, 32 au-dela (contrat A) ;
-// - UX_REVIEW_COM-STU-2 point 4 : entre les indicateurs et les blocs
-//   d'Aujourd'hui, 24 sous 600, 32 a partir de 600 ;
-// - UX_REVIEW_COM-STU-2 point 14 : le chargement d'Aujourd'hui a sa forme
-//   (rangee de tuiles, puis groupes en 1, 2 ou 3 colonnes), pas un
-//   `Skeleton.liste()` generique.
-//
-// Contre-preuve : a a1a33222, 20 entre les sections a toutes les largeurs,
-// 24 entre indicateurs et blocs a toutes les largeurs, et le squelette du
+// Contre-preuve : a a1a33222, 20 entre les sections a toutes les largeurs, 24
+// entre indicateurs et blocs a toutes les largeurs, et le squelette du
 // chargement etait `Skeleton.liste()` (`VueEtatCommunication.cleChargement`).
 
 import 'dart:async';

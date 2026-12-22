@@ -1,8 +1,8 @@
-// GESTION-ELEVES, VT-D (VITRINE.md §4 et §6) : ce que la direction lit et fait
-// sur la vitrine. La file des classes choisies par les familles, le placement
-// en un clic, « ce que la famille voit » et l'interrupteur du placement direct.
-// Le serveur decide de tout (la porte du placement, la projection de la
-// vitrine) ; l'ecran montre ce qu'il rend et ne classe rien.
+// VT-D : ce que la direction lit et fait sur la vitrine. La file des classes
+// choisies par les familles, le placement en un clic, « ce que la famille voit
+// » et l'interrupteur du placement direct. Le serveur decide de tout (la porte
+// du placement, la projection de la vitrine) ; l'ecran montre ce qu'il rend et
+// ne classe rien.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -112,9 +112,6 @@ class ChoixClasse {
 
   /// La personne connectee peut placer (capacite lue par le serveur).
   final bool peutPlacer;
-
-  /// Il reste au moins une place.
-  bool get aDeLaPlace => effectif < seuilMax;
 }
 
 /// La file des choix de classe.

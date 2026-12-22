@@ -1,5 +1,3 @@
-// FI-3a (guide Finance V4 §5.2-5.4, §7, §11.3) : le montant et les lignes
-// d'argent, habits de `LigneCleValeur`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;

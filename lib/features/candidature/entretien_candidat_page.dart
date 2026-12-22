@@ -1,20 +1,19 @@
-/// SALLE-2-ENTRETIEN (plan des trois salles, lot 3, 07/11/2026) : la page
-/// « Faisons connaissance » du candidat, `/attente/entretien`.
+/// La page « Faisons connaissance » du candidat, `/attente/entretien`.
 ///
-/// - Entretien fixe (`mon_entretien()`) : sa date, heure de l'appareil, et
-///   « Rejoindre l'entretien » des l'ouverture (10 minutes avant). Le bouton
-///   ouvre la salle existante (`/salle`) sur la seance de l'entretien ; le
-///   jeton vient du serveur seul (`autoriser_jeton_video`, retouche V1-a :
-///   un compte en attente n'entre que dans SA seance d'entretien).
-/// - Entretien a fixer (etat `entretien_a_planifier`) : les moments ouverts
-///   et leur reservation ([ChoixCreneauEntretien]).
+/// - Entretien fixe (`mon_entretien()`) : sa date, heure de l'appareil, et «
+/// Rejoindre l'entretien » des l'ouverture (10 minutes avant). Le bouton ouvre
+/// la salle existante (`/salle`) sur la seance de l'entretien ; le jeton vient
+/// du serveur seul (`autoriser_jeton_video`, retouche V1-a : un compte en
+/// attente n'entre que dans SA seance d'entretien).
+/// - Entretien a fixer (etat `entretien_a_planifier`) : les moments ouverts et
+/// leur reservation ([ChoixCreneauEntretien]).
 /// - Sinon : l'entretien n'est pas encore ouvert pour cette candidature.
 ///
 /// Le candidat lit « Faisons connaissance », jamais un nom de salle.
 ///
-/// Les cinq etats : chargement (squelette), contenu, vide (aucun moment
-/// ouvert, ou entretien pas encore ouvert), erreur (« Reessayer »), hors
-/// ligne (le bloc de ce qui manque, sous le bandeau de la coquille).
+/// Les cinq etats : chargement (squelette), contenu, vide (aucun moment ouvert,
+/// ou entretien pas encore ouvert), erreur (« Reessayer »), hors ligne (le bloc
+/// de ce qui manque, sous le bandeau de la coquille).
 library;
 
 import 'dart:async';
@@ -128,13 +127,12 @@ class _ContenuEntretienEtat extends ConsumerState<ContenuEntretien> {
 
   void _rejoindre(String seanceId) => GoRouter.of(context).go(
     Routes.salle,
-    // Le billet passe par `extra`, jamais par l'URL (ADR-005).
+    // Le billet passe par `extra`, jamais par l'URL.
     extra: BilletSalle(sessionId: seanceId, emisA: DateTime.now()),
   );
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H4 : se redessine quand le fuseau du profil arrive.
     ref
       ..watch(monHorlogeProvider)
       // SALLE2-ENTRETIEN : un moment pris par un autre disparait aussitot.
@@ -195,7 +193,6 @@ class _ContenuEntretienEtat extends ConsumerState<ContenuEntretien> {
                   horaireEntretien(entretien.debut, entretien.fin),
                   style: corps,
                 ),
-                // HEURES-PROFIL H4 : la mention seulement quand l'appareil sert.
                 if (estHeureDeLAppareil(entretien.debut)) ...<Widget>[
                   Ecart.vXs,
                   Text(t.recrutement.entretien.heureAppareil, style: muet),

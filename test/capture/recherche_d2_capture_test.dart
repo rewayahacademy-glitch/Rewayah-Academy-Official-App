@@ -145,7 +145,7 @@ void main() {
         ) async {
           await monter(tester, AppRole.admin);
           await _chercher(tester, 'Yanis');
-          // LOT 3B (ligne 49) : la direction trouve par nom (lister_eleves).
+          // La direction trouve par nom (lister_eleves).
           expect(find.text('Yanis Diallo'), findsWidgets);
           expect(find.text(t.recherche.etats.vide.titre), findsNothing);
           await photo(tester, 'direction_nom_trouve');

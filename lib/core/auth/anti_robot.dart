@@ -32,21 +32,20 @@ import '../config/env.dart';
 /// essais. La cle de production vient du reglage, jamais d'ici.
 const String cleTurnstileApercu = '1x00000000000000000000AA';
 
-/// PE-CASE-VERIFICATION (20/11/2026) : le style de l'element HTML qui recoit
-/// le widget de Cloudflare.
+/// Le style de l'element HTML qui recoit le widget de Cloudflare.
 ///
 /// - `display:block`, jamais `flex` : dans une boite `flex` centree, le
-///   conteneur de Cloudflare prend la largeur de son contenu, et la taille
-///   `flexible` (100 % de son parent, 300 au moins) retombait a 300 points,
-///   plus etroite que le champ. En bloc, il prend toute la largeur de la vue
-///   (mesure dans Chromium a 390 de large : 300 en `flex`, 358 en bloc, soit
-///   la largeur exacte du champ).
-/// - `overflow:hidden` : la case est ROGNEE a la place que Flutter lui donne
-///   (1 point cachee, sa hauteur pleine montree). Elle reste dans la page et
-///   peinte (le rognage ne la retire pas, PE-A5) ; elle ne deborde plus sur le
-///   bouton et les liens du dessous quand sa place se referme apres « Succes ».
+/// conteneur de Cloudflare prend la largeur de son contenu, et la taille
+/// `flexible` (100 % de son parent, 300 au moins) retombait a 300 points, plus
+/// etroite que le champ. En bloc, il prend toute la largeur de la vue (mesure
+/// dans Chromium a 390 de large : 300 en `flex`, 358 en bloc, soit la largeur
+/// exacte du champ).
+/// - `overflow:hidden` : la case est ROGNEE a la place que Flutter lui donne (1
+/// point cachee, sa hauteur pleine montree). Elle reste dans la page et peinte
+/// (le rognage ne la retire pas, PE-A5) ; elle ne deborde plus sur le bouton et
+/// les liens du dessous quand sa place se referme apres « Succes ».
 /// - `border-radius` : le rayon des champs et des boutons, pour que le gris de
-///   la case epouse leurs coins.
+/// la case epouse leurs coins.
 ///
 /// Jamais `opacity:0`, `visibility:hidden` ni `display:none` : la verification
 /// ne tournerait plus.
@@ -104,9 +103,9 @@ enum EtatAntiRobot {
   horsLigne,
 }
 
-/// PE-A5 (20/11/2026) : pourquoi la verification n'a pas abouti, lu dans le
-/// code d'erreur que Cloudflare rend (documentation « Client-side errors »).
-/// Chaque cause a sa phrase : ce que la personne peut faire, elle, maintenant.
+/// PE-A5 : pourquoi la verification n'a pas abouti, lu dans le code d'erreur
+/// que Cloudflare rend (documentation « Client-side errors »). Chaque cause a
+/// sa phrase : ce que la personne peut faire, elle, maintenant.
 enum CauseEchecAntiRobot {
   /// Rien de precis : un nouvel essai suffit le plus souvent.
   inconnue,
@@ -256,15 +255,13 @@ fabriqueControleurAntiRobotProvider = Provider<ControleurAntiRobot Function()>(
   (Ref _) => ControleurAntiRobot.new,
 );
 
-/// PE-A5 (20/11/2026) : la cle a employer au moment d'un envoi.
+/// PE-A5 : la cle a employer au moment d'un envoi.
 ///
-/// Production, 18/11/2026 (journaux d'authentification) : six demandes de
-/// lien sont parties **sans jeton** (« no captcha_token found ») alors que la
-/// cle est reglee. Une cle lue nulle restait nulle jusqu'au rechargement de la
-/// page (aucune relance), et l'ecran envoyait sans controle a chaque essai :
-/// « La verification n'a pas abouti » sans fin. Ici, une cle nulle est relue
-/// avant chaque envoi (au plus [delai]) ; si elle existe, le controle se pose
-/// et l'envoi attend son jeton.
+/// Une cle lue nulle restait nulle jusqu'au rechargement de la page (aucune
+/// relance), et l'ecran envoyait sans controle a chaque essai : « La
+/// verification n'a pas abouti » sans fin. Ici, une cle nulle est relue avant
+/// chaque envoi (au plus [delai]) ; si elle existe, le controle se pose et
+/// l'envoi attend son jeton.
 Future<String?> cleTurnstilePourEnvoi(
   WidgetRef ref, {
   Duration delai = const Duration(seconds: 6),

@@ -1,5 +1,5 @@
-/// ESPACE-APPRENDRE (lot 5, 12/11/2026) : la planche de documents, **ecrite une
-/// seule fois** pour toute l'application (la salle la reprendra plus tard).
+/// La planche de documents, **ecrite une seule fois** pour toute l'application
+/// (la salle la reprendra plus tard).
 ///
 /// Elle montre des [DocumentPlanche] en deux rayons (« Documents des cours »,
 /// puis « Pour aller plus loin »), en grille (par defaut) ou en liste au choix
@@ -7,21 +7,19 @@
 /// filtre par type ([typesRetenusPlancheProvider]).
 ///
 /// - **Pas un faux controle** : le filtre par type n'existe que si au moins
-///   deux types sont presents ; une puce n'existe que pour un type qui a au
-///   moins un document. Un filtre qui ne laisse rien le dit, avec « Tout
-///   effacer ».
+/// deux types sont presents ; une puce n'existe que pour un type qui a au moins
+/// un document. Un filtre qui ne laisse rien le dit, avec « Tout effacer ».
 /// - **Le second rayon vide dit la verite** : « D'autres documents arriveront
-///   ici », sans prix ni mot d'argent (la vente n'est pas ouverte).
-/// - **Un lien externe** est une petite carte avec sa description ; il
-///   s'ouvre par **sa fiche** (la Bibliotheque une, lot 3) : la fiche relit
-///   l'adresse et demande la confirmation avant de quitter l'application. La
-///   planche n'a aucun chemin de sortie qui lui soit propre.
+/// ici », sans prix ni mot d'argent (la vente n'est pas ouverte).
+/// - **Un lien externe** est une petite carte avec sa description ; il s'ouvre
+/// par **sa fiche** : la fiche relit l'adresse et demande la confirmation avant
+/// de quitter l'application. La planche n'a aucun chemin de sortie qui lui soit
+/// propre.
 /// - **La page defile, la planche ne defile pas** : un seul defilement par
-///   ecran (DECISION-DEFILEMENT-2026-11-01). Les rangees de la grille sont des
-///   `Row` de cellules egales, jamais une grille a hauteur fixe qui deborde a
-///   200 % de texte.
+/// ecran. Les rangees de la grille sont des `Row` de cellules egales, jamais
+/// une grille a hauteur fixe qui deborde a 200 % de texte.
 /// - Mouvement : les huit premieres cellules apparaissent en decale
-///   (`ElementEchelonne`), le mouvement reduit est respecte par les briques.
+/// (`ElementEchelonne`), le mouvement reduit est respecte par les briques.
 library;
 
 import 'dart:async';
@@ -238,9 +236,8 @@ class _PlancheEtat extends ConsumerState<PlancheDocuments> {
     };
     final String langue = LocaleSettings.currentLocale.languageCode;
     // Le serveur ne porte que le francais et l'arabe : en anglais, son titre
-    // retombait sur le francais (« Documents des cours » sous une interface
-    // anglaise, constat du directeur, 14/11/2026). Les autres langues lisent
-    // les textes de l'application.
+    // retombait sur le francais. Les autres langues lisent les textes de
+    // l'application.
     final bool serveurDansLaLangue = langue == 'fr' || langue == 'ar';
     final String? duServeur = code == null || !serveurDansLaLangue
         ? null
@@ -754,10 +751,9 @@ class _CarteLien extends StatelessWidget {
   }
 }
 
-/// Un texte de CONTENU de la planche (titre ou description d'un document) :
-/// en police du Coran quand il contient de l'arabe, lu de droite a gauche
-/// quand il commence par de l'arabe (directeur, 13/11/2026 ; style du lot 3,
-/// `styleContenuArabe`). L'arabe d'interface ne passe jamais ici.
+/// Un texte de CONTENU de la planche (titre ou description d'un document) : en
+/// police du Coran quand il contient de l'arabe, lu de droite a gauche quand il
+/// commence par de l'arabe. L'arabe d'interface ne passe jamais ici.
 class _TexteContenu extends StatelessWidget {
   const _TexteContenu(this.texte, {required this.style});
 

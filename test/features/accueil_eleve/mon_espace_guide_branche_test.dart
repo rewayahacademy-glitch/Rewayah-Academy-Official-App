@@ -1,7 +1,7 @@
-// Tolere n° 1 et 18 (08/11/2026) : « Mon espace » de l'Interface guidee,
-// branche sur `/compte`, et la demande de presentation standard du mineur sur
-// le serveur (`demander_presentation_standard`, migration 0080).
-// Chaque test ci-dessous est ROUGE sans ce lot.
+// Tolere n° 1 et 18 : « Mon espace » de l'Interface guidee, branche sur
+// `/compte`, et la demande de presentation standard du mineur sur le serveur
+// (`demander_presentation_standard`, migration 0080). Chaque test ci-dessous
+// est ROUGE sans ce lot.
 
 import 'dart:async';
 import 'dart:io';

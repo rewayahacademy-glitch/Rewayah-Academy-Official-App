@@ -33,13 +33,12 @@ enum MotifRefusObservation {
   /// La salle n'est pas ouverte a cette heure.
   horsFenetre('hors_fenetre'),
 
-  /// PAIEMENT-FAMILLE-ACCES (D6, 23/11/2026) : l'appelant a SA propre place
-  /// d'eleve dans cette seance ; il y entre avec son profil d'eleve, jamais
-  /// comme observateur.
+  /// L'appelant a SA propre place d'eleve dans cette seance ; il y entre avec
+  /// son profil d'eleve, jamais comme observateur.
   placeEleve('place_eleve'),
 
-  /// PAIEMENT-FAMILLE-ACCES (D6) : aucun enfant de la seance n'a un acces
-  /// paye, ou la place de l'appelant est suspendue pour paiement.
+  /// Aucun enfant de la seance n'a un acces paye, ou la place de l'appelant est
+  /// suspendue pour paiement.
   accesSuspendu('acces_suspendu');
 
   const MotifRefusObservation(this.valeurSql);
@@ -58,11 +57,8 @@ enum MotifRefusObservation {
   }
 }
 
-/// La version de politique que rend le serveur quand l'ouverture aux parents
-/// (`app_config.observation.ouverture_parents`) est fermee (lot O1, migration
 /// 20261105500000) : l'observation des parents n'est pas encore ouverte, pour
-/// aucune classe. Distincte de `desactivee`, une observation fermee par le
-/// directeur ou pour une classe.
+/// aucune classe.
 const String versionPolitiqueFermee = 'fermee';
 
 /// Ce qu'il reste a un observateur pour une seance donnee.
@@ -194,11 +190,9 @@ const Duration cadenceBudgetObservation = Duration(seconds: 5);
 
 /// L'implementation reelle.
 ///
-/// Les quatre fonctions appelees ici sont posees par les migrations `0033`,
-/// `0036` et `0039`, que le bilan C0 du 23/09/2026 et la cartographie du
-/// 24/09/2026 disent presentes en production. Sur un deploiement ou l'une
-/// manquerait, l'appel rend `MotifEchecObservation.capaciteAbsente`, et
-/// l'ecran le dit en clair plutot que d'afficher un budget invente.
+/// Sur un deploiement ou l'une manquerait, l'appel rend
+/// `MotifEchecObservation.capaciteAbsente`, et l'ecran le dit en clair plutot
+/// que d'afficher un budget invente.
 class PolitiqueObservationSupabase implements PortPolitiqueObservation {
   /// Cree le service.
   const PolitiqueObservationSupabase(this._client);
@@ -284,12 +278,9 @@ class PolitiqueObservationSupabase implements PortPolitiqueObservation {
         'p_source': politique.source.valeurSql,
         'p_max_visites': politique.maxVisitsPerSession,
         'p_max_secondes': politique.maxTotalObservationTime.inSeconds,
-        // Le cinquieme parametre existe depuis la migration
-        // `0036_observation_defauts_academie_et_plafond_visite_groupe.sql`,
-        // appliquee en production le 21/09/2026. PostgREST resout une RPC par
-        // le NOM de ses arguments : sur une base anterieure a `0036`, cet
-        // appel a cinq arguments reviendrait en `PGRST202`, que
-        // `motifDeErreurPostgrest` traduit en
+        // PostgREST resout une RPC par le NOM de ses arguments : sur une base
+        // anterieure a `0036`, cet appel a cinq arguments reviendrait en
+        // `PGRST202`, que `motifDeErreurPostgrest` traduit en
         // `MotifEchecObservation.capaciteAbsente`, et l'ecran le dirait en
         // clair au lieu de faire croire a un enregistrement.
         'p_max_secondes_par_visite': politique.maxParVisite?.inSeconds,
@@ -320,7 +311,7 @@ class PolitiqueObservationSupabase implements PortPolitiqueObservation {
 ///
 /// `23505` est la violation d'unicite que `guardian_visit_ouvert_uidx` leve
 /// quand une visite de cet observateur est deja ouverte : ce n'est pas une
-/// panne reseau, et « Reessayer » echouerait a l'identique (DB-OBS-06).
+/// panne reseau, et « Reessayer » echouerait a l'identique.
 MotifEchecObservation motifDeErreurPostgrest(PostgrestException erreur) =>
     switch (erreur.code) {
       '42883' || 'PGRST202' => MotifEchecObservation.capaciteAbsente,

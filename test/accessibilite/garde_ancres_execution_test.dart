@@ -239,14 +239,14 @@ void main() {
     );
   });
 
-  // Preuve permanente du crochet de fin (relecture de DUREE-FOND-1) : un
-  // ecran fautif reste monte a la fin du corps d'un testWidgets ; le crochet
-  // de BindingGardeAncres.runTest, remplace le temps de ce seul test par un
-  // temoin, est appele APRES le corps, ecran encore monte, et la vraie garde
-  // lancee a cet instant leve une TestFailure (qui fait echouer le test). Le
-  // temoin rend la main sans lever, pour que ce test-ci passe ; le test qui
-  // suit lit ce qu'il a vu. Contre-epreuve : sans l'appel du crochet dans
-  // runTest, le second test echoue.
+  // Preuve permanente du crochet de fin : un ecran fautif reste monte a la fin
+  // du corps d'un testWidgets ; le crochet de BindingGardeAncres.runTest,
+  // remplace le temps de ce seul test par un temoin, est appele APRES le corps,
+  // ecran encore monte, et la vraie garde lancee a cet instant leve une
+  // TestFailure (qui fait echouer le test). Le temoin rend la main sans lever,
+  // pour que ce test-ci passe ; le test qui suit lit ce qu'il a vu.
+  // Contre-epreuve : sans l'appel du crochet dans runTest, le second test
+  // echoue.
   group('crochet de fin de testWidgets', () {
     bool corpsTermine = false;
     bool appele = false;
@@ -296,8 +296,7 @@ void main() {
       expect(ancreHorsTete('\u200F\u200Eabc'), -1);
       expect(ancreHorsTete('Durée : 45\u00A0min'), -1);
       expect(ancreHorsTete(''), -1);
-      // Marque droite a gauche devant une virgule arabe (traductions
-      // arabes, COM-RC tour 7 lot L) : permise.
+      // Marque droite a gauche devant une virgule arabe : permise.
       expect(ancreHorsTete('Samira\u200F\u060C 0:12'), -1);
     });
     test('au milieu ou en fin : refuse', () {

@@ -9,7 +9,7 @@
 // viennent de `pastilles_comptable.dart` (`comptable.statuts.*`), jamais du
 // nom Dart.
 
-/// Les quinze etats d'un paiement sortant (spec §15), lisibles sans couleur.
+/// Les quinze etats d'un paiement sortant, lisibles sans couleur.
 enum EtatPaiementSortant {
   /// La remuneration n'est pas encore calculee.
   aCalculer,
@@ -20,16 +20,16 @@ enum EtatPaiementSortant {
   /// A verifier avant d'etre prete.
   aVerifier,
 
-  /// Le beneficiaire n'a pas de methode de paiement complete (§27).
+  /// Le beneficiaire n'a pas de methode de paiement complete.
   infosManquantes,
 
-  /// La methode de paiement doit etre verifiee avant tout payout (§19).
+  /// La methode de paiement doit etre verifiee avant tout payout.
   verificationRequise,
 
   /// Pret a payer : montant calcule, methode verifiee, delegation respectee.
   pretAPayer,
 
-  /// Paiement sensible : « Validation supplementaire requise » (§21.4).
+  /// Paiement sensible : « Validation supplementaire requise ».
   validationRequise,
 
   /// Soumis au prestataire, pas encore parti.
@@ -47,9 +47,9 @@ enum EtatPaiementSortant {
   /// A relancer (le beneficiaire doit agir).
   aRelancer,
 
-  /// Le versement du mois attend le point de fin de seance de l'enseignant
-  /// (POINT-DE-SEANCE, P7 du guide) : le montant est calcule, l'enseignant
-  /// doit ecrire ses points ; rien ne se verse avant.
+  /// Le versement du mois attend le point de fin de seance de l'enseignant : le
+  /// montant est calcule, l'enseignant doit ecrire ses points ; rien ne se
+  /// verse avant.
   attentePoint,
 
   /// Annule.
@@ -62,8 +62,8 @@ enum EtatPaiementSortant {
   indisponible,
 }
 
-/// Les neuf etats d'un encaissement (spec §24.1). « Confirme » seulement
-/// apres le prestataire (§24.3).
+/// Les neuf etats d'un encaissement. « Confirme » seulement apres le
+/// prestataire.
 enum EtatEncaissement {
   /// En attente de confirmation.
   enAttente,
@@ -93,7 +93,7 @@ enum EtatEncaissement {
   rapproche,
 }
 
-/// Les six etats d'un rapprochement (spec §25).
+/// Les six etats d'un rapprochement.
 enum EtatRapprochement {
   /// Rapproche automatiquement par la source.
   automatique,
@@ -110,12 +110,12 @@ enum EtatRapprochement {
   /// Aucune correspondance trouvee.
   sansCorrespondance,
 
-  /// Doublon potentiel : jamais silencieux (§47).
+  /// Doublon potentiel : jamais silencieux.
   doublonPotentiel,
 }
 
-/// Les etats du profil de paiement d'un beneficiaire (spec §38), plus
-/// « Invitation envoyee » du beneficiaire externe sans compte (§18).
+/// Les etats du profil de paiement d'un beneficiaire, plus « Invitation envoyee
+/// » du beneficiaire externe sans compte.
 enum EtatProfilPaiement {
   /// Aucune methode de paiement.
   aucunMoyen,
@@ -123,26 +123,26 @@ enum EtatProfilPaiement {
   /// Methode incomplete.
   incomplet,
 
-  /// Nouvelle methode en verification (§19).
+  /// Nouvelle methode en verification.
   enVerification,
 
   /// Methode verifiee.
   verifie,
 
-  /// Payout suspendu (par le personnel, selon capacite, §16.2).
+  /// Payout suspendu.
   suspendu,
 
   /// Le beneficiaire doit agir.
   actionRequise,
 
-  /// Beneficiaire externe : invitation securisee envoyee, methode a saisir
-  /// par lui seul (§18, DR-16).
+  /// Beneficiaire externe : invitation securisee envoyee, methode a saisir par
+  /// lui seul.
   invitationEnvoyee,
 }
 
-/// Les cinq retours du `PayoutCapabilityPort` pour un corridor (spec §42).
-/// Le frontend ne suppose jamais un pays, une devise, un operateur ou un
-/// solde ; il affiche ce que la source rend.
+/// Les cinq retours du `PayoutCapabilityPort` pour un corridor. Le frontend ne
+/// suppose jamais un pays, une devise, un operateur ou un solde ; il affiche ce
+/// que la source rend.
 enum CapacitePayout {
   /// `supported`.
   prisEnCharge,
@@ -160,9 +160,9 @@ enum CapacitePayout {
   soldePrestataireInsuffisant,
 }
 
-/// Les actions qu'une source peut permettre sur un objet (ensemble ferme,
-/// `CPT-BR.md` §1). Un ecran n'affiche un bouton que si l'action est dans
-/// `actionsPermises` ; jamais `if (role == ...)`.
+/// Les actions qu'une source peut permettre sur un objet. Un ecran n'affiche un
+/// bouton que si l'action est dans `actionsPermises` ; jamais
+/// `if (role == ...)`.
 enum ActionFinance {
   /// Payer une obligation prete.
   payer,
@@ -170,7 +170,7 @@ enum ActionFinance {
   /// Demander une validation pour un paiement ou un mouvement sensible.
   demanderValidation,
 
-  /// Relancer un beneficiaire par Messages metier (§27).
+  /// Relancer un beneficiaire par Messages metier.
   relancer,
 
   /// Demander au beneficiaire une mise a jour de ses coordonnees.
@@ -179,90 +179,89 @@ enum ActionFinance {
   /// Suspendre un payout.
   suspendre,
 
-  /// Signaler un ecart sur une ligne de calcul (§13.4).
+  /// Signaler un ecart sur une ligne de calcul.
   signalerEcart,
 
-  /// Alimenter la Reserve strategique selon la politique (§9.5).
+  /// Alimenter la Reserve strategique selon la politique.
   alimenter,
 
-  /// Transferer entre deux coffres (§10).
+  /// Transferer entre deux coffres.
   transferer,
 
-  /// Creer une obligation de contractuel (§22.3).
+  /// Creer une obligation de contractuel.
   creerObligation,
 
   /// Approuver une obligation.
   approuver,
 
-  /// Rapprocher une transaction (§25).
+  /// Rapprocher une transaction.
   rapprocher,
 
-  /// Executer un remboursement selon la politique (§26).
+  /// Executer un remboursement selon la politique.
   rembourser,
 }
 
-/// Pourquoi une action attendue n'est pas permise (`CPT-BR.md` §1). L'ecran
-/// affiche la raison rendue, il ne la deduit jamais (DR-19).
+/// Pourquoi une action attendue n'est pas permise. L'ecran affiche la raison
+/// rendue, il ne la deduit jamais.
 enum RaisonBlocage {
   /// Le beneficiaire est la personne connectee : « Traitement par un autre
-  /// responsable requis » (§20, R-FIN-15).
+  /// responsable requis ».
   autoPaiement,
 
-  /// Paiement ou mouvement sensible : validation supplementaire (§21.4).
+  /// Paiement ou mouvement sensible : validation supplementaire.
   validationRequise,
 
-  /// Informations de paiement manquantes (§27).
+  /// Informations de paiement manquantes.
   infosManquantes,
 
-  /// Methode de paiement a verifier (§19).
+  /// Methode de paiement a verifier.
   verificationRequise,
 
-  /// Hors de la delegation du Comptable (§21.2).
+  /// Hors de la delegation du Comptable.
   horsDelegation,
 
-  /// Fournisseur indisponible pour ce corridor (§42).
+  /// Fournisseur indisponible pour ce corridor.
   fournisseurIndisponible,
 
   /// Fonds insuffisants dans le coffre d'origine.
   fondsInsuffisants,
 
-  /// Doublon potentiel non leve (§47).
+  /// Doublon potentiel non leve.
   doublonPotentiel,
 
-  /// Obligation manuelle non approuvee (§22.3).
+  /// Obligation manuelle non approuvee.
   nonApprouvee,
 
   /// La capacite n'existe pas pour ce compte.
   capaciteAbsente,
 
-  /// DELEG-FIN-1 : la Direction a suspendu toutes les delegations ; rien ne
-  /// part sans elle.
+  /// La Direction a suspendu toutes les delegations ; rien ne part sans elle.
   delegationsSuspendues,
 
-  /// DELEG-FIN-1 : la delegation est arrivee a expiration.
+  /// La delegation est arrivee a expiration.
   delegationExpiree,
 
-  /// DELEG-FIN-1 : sortie au-dessus du plafond par transaction, retenue par
-  /// le delai de 24 h (annulable par la Direction).
+  /// Sortie au-dessus du plafond par transaction, retenue par le delai de 24 h
+  /// (annulable par la Direction).
   sortieEnAttenteDelai,
 
-  /// DELEG-FIN-1 : coffre hors des exceptions de la delegation.
+  /// Coffre hors des exceptions de la delegation.
   coffreNonAutorise,
 
-  /// DELEG-FIN-1 : beneficiaire exclu de la delegation.
+  /// Beneficiaire exclu de la delegation.
   beneficiaireExclu,
 
-  /// DELEG-FIN-1 : au-dessus du plafond propre a cette delegation (exception
-  /// plus basse que la politique generale).
+  /// Au-dessus du plafond propre a cette delegation (exception plus basse que
+  /// la politique generale).
   plafondExceptionDepasse,
 
-  /// FAC-D-01 : paiement recu hors application, saisi par la comptabilite ;
-  /// la direction le valide avant qu'il soit credite.
+  /// Paiement recu hors application, saisi par la comptabilite ; la direction
+  /// le valide avant qu'il soit credite.
   paiementHorsApplication,
 }
 
-/// Les deux listes d'Aujourd'hui (DR-10) : une ligne n'appartient qu'a une
-/// seule des deux, la source dit laquelle.
+/// Les deux listes d'Aujourd'hui : une ligne n'appartient qu'a une seule des
+/// deux, la source dit laquelle.
 enum ListeAttention {
   /// « A traiter » : ce qui attend une action du Comptable (payer, relancer,
   /// rapprocher, approuver). Chaque ligne ouvre l'ecran canonique filtre.
@@ -272,9 +271,9 @@ enum ListeAttention {
   alerte,
 }
 
-/// Les douze types d'alerte du Comptable (spec §28), avec la liste
-/// d'Aujourd'hui que chacun rejoint par defaut (DR-10). La source peut
-/// rendre une autre liste ; cette valeur est celle de la demonstration.
+/// Les douze types d'alerte du Comptable, avec la liste d'Aujourd'hui que
+/// chacun rejoint par defaut. La source peut rendre une autre liste ; cette
+/// valeur est celle de la demonstration.
 enum TypeAlerteComptable {
   /// Enseignants a payer.
   enseignantsAPayer(ListeAttention.aTraiter),
@@ -303,7 +302,7 @@ enum TypeAlerteComptable {
   /// Solde prestataire insuffisant.
   soldePrestataireInsuffisant(ListeAttention.alerte),
 
-  /// Methode de paiement modifiee recemment (§19, §21.4).
+  /// Methode de paiement modifiee recemment.
   methodeModifieeRecemment(ListeAttention.alerte),
 
   /// Doublon potentiel.
@@ -319,7 +318,7 @@ enum TypeAlerteComptable {
   final ListeAttention listeParDefaut;
 }
 
-/// Les etats de la Reserve strategique (spec §49, §9.7 ; CPT-BR-12).
+/// Les etats de la Reserve strategique.
 enum EtatReserve {
   /// Objectif atteint.
   atteint,
@@ -340,8 +339,8 @@ enum EtatReserve {
   mouvementSensible,
 }
 
-/// Les sept coffres canoniques de tresorerie (spec §8.1), dans l'ordre de
-/// la spec, qui est aussi l'ordre d'affichage de W04.
+/// Les sept coffres canoniques de tresorerie, dans l'ordre de la spec, qui est
+/// aussi l'ordre d'affichage de W04.
 enum Coffre {
   /// Argent encaisse lie a des prestations non acquises. Protege.
   fondsClientsEngages(protege: true),
@@ -355,23 +354,23 @@ enum Coffre {
   /// Provision fiscale, sociale, reglementaire. Protege.
   taxesObligations(protege: true),
 
-  /// Coffre de continuite et de securite (§9). Protege.
+  /// Coffre de continuite et de securite. Protege.
   reserveStrategique(protege: true),
 
   /// Argent engage dans une operation non confirmee.
   enTransit(protege: false),
 
-  /// Ce qui est reellement disponible (§11).
+  /// Ce qui est reellement disponible.
   tresorerieLibre(protege: false);
 
   const Coffre({required this.protege});
 
-  /// Vrai pour un coffre protege : une sortie en est sensible (§10.3) et sa
-  /// somme n'est jamais comptee libre (§8).
+  /// Vrai pour un coffre protege : une sortie en est sensible et sa somme n'est
+  /// jamais comptee libre.
   final bool protege;
 }
 
-/// Le type d'un beneficiaire d'un paiement sortant (spec §13, §22).
+/// Le type d'un beneficiaire d'un paiement sortant.
 enum TypeBeneficiaire {
   /// Un enseignant, remunere par obligation calculee.
   enseignant,
@@ -380,7 +379,7 @@ enum TypeBeneficiaire {
   contractuel,
 }
 
-/// Le type d'une obligation de contractuel (spec §22.1).
+/// Le type d'une obligation de contractuel.
 enum TypeObligationContractuel {
   /// Recurrente, calculee si le contrat est connu.
   recurrente,
@@ -389,7 +388,7 @@ enum TypeObligationContractuel {
   ponctuelle,
 }
 
-/// Les etats d'une obligation de contractuel (spec §22.3 ; CPT-BR-08).
+/// Les etats d'une obligation de contractuel.
 enum EtatObligationContractuel {
   /// Brouillon, pas encore soumis.
   brouillon,
@@ -410,7 +409,7 @@ enum EtatObligationContractuel {
   annulee,
 }
 
-/// Les etats d'un remboursement ou d'un avoir (spec §26 ; CPT-BR-15).
+/// Les etats d'un remboursement ou d'un avoir.
 enum EtatRemboursement {
   /// Demande.
   demande,
@@ -428,7 +427,7 @@ enum EtatRemboursement {
   refuse,
 }
 
-/// Les etats d'une demande de validation (CPT-BR-09).
+/// Les etats d'une demande de validation.
 enum EtatDemandeValidation {
   /// En attente d'une autre personne que le demandeur.
   enAttente,

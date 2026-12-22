@@ -1,15 +1,15 @@
-// CAND-Q15, lot creer_groupe (21/10/2026) : un refus de `creer_groupe` par
-// le serveur devient un motif ferme, puis une phrase par motif, en francais
-// et en arabe ; jamais le texte SQL.
+// Lot creer_groupe : un refus de `creer_groupe` par le serveur devient un motif
+// ferme, puis une phrase par motif, en francais et en arabe ; jamais le texte
+// SQL.
 //
 // Les messages du serveur ne sont pas recopies a la main : le test lit, dans
 // `supabase/migrations/` (dans l'ordre ou la CI les applique), la derniere
 // definition de `public.creer_groupe` et de
-// `app_private.verifier_affectation_enseignant`, et en extrait chaque
-// litteral de RAISE EXCEPTION. Un message change, ajoute ou retire cote
-// serveur fait echouer le groupe « Messages lus dans les migrations » : il
-// faut alors le classer ci-dessous (motif joignable, ou hors d'atteinte de
-// l'ecran avec sa raison).
+// `app_private.verifier_affectation_enseignant`, et en extrait chaque litteral
+// de RAISE EXCEPTION. Un message change, ajoute ou retire cote serveur fait
+// echouer le groupe « Messages lus dans les migrations » : il faut alors le
+// classer ci-dessous (motif joignable, ou hors d'atteinte de l'ecran avec sa
+// raison).
 
 import 'dart:io';
 
@@ -31,11 +31,10 @@ const String _migrationDuLot =
 const String _creerGroupe = 'public.creer_groupe';
 const String _predicat = 'app_private.verifier_affectation_enseignant';
 
-/// Depuis `20261022000200` (CLASSES-PLAFOND), `_predicat` n'est qu'une
-/// enveloppe qui appelle la base puis le plafond de Classes : les refus du
-/// predicat (compte, genre, plafond horaire, collisions, disponibilites) sont
-/// leves par `_predicatBase`. Le test le lisait encore dans l'enveloppe et
-/// rouge depuis ce lot (corrige le 23/10/2026).
+/// Depuis `20261022000200`, `_predicat` n'est qu'une enveloppe qui appelle la
+/// base puis le plafond de Classes : les refus du predicat (compte, genre,
+/// plafond horaire, collisions, disponibilites) sont leves par `_predicatBase`.
+/// Le test le lisait encore dans l'enveloppe et rouge depuis ce lot.
 const String _predicatBase = 'app_private.verifier_affectation_enseignant_base';
 
 /// Les messages que la feuille peut recevoir, tels que le serveur les leve
@@ -316,8 +315,8 @@ void main() {
     });
   });
 
-  // C1 (02/11/2026, UX-020) : le DETAIL du refus de chevauchement nomme la
-  // classe et l'heure (migration 20261105200000) ; 23P01 est un chevauchement.
+  // Le DETAIL du refus de chevauchement nomme la classe et l'heure (migration
+  // 20261105200000) ; 23P01 est un chevauchement.
   group('C1 : le refus de chevauchement nomme la classe', () {
     setUp(() => LocaleSettings.setLocale(AppLocale.fr));
 

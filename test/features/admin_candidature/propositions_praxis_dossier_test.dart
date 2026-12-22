@@ -1,15 +1,16 @@
-// PX-2 (ecran) : les propositions de Praxis dans le dossier et dans la file.
+// Les propositions de Praxis dans le dossier et dans la file.
 //
-//  - rien n'est rendu sans proposition, ni quand la lecture echoue ;
-//  - le texte de Praxis et le motif dit au candidat sont montres MOT POUR MOT ;
-//  - « Valider » envoie la version que Praxis a vue et une cle d'idempotence,
-//    puis dit le geste fait ; « Ecarter » ne touche pas au dossier ;
-//  - planifier un entretien : pas de « Valider » tant qu'aucun participant n'est
-//    choisi, puis les participants choisis partent avec la validation ;
-//  - un dossier qui a change : pas de « Valider », une phrase, « Ecarter » reste ;
-//  - un refus du moteur se dit en mots (jamais par son code), la proposition reste
-//    ouverte ; un refus faute de double verification aussi ;
-//  - la pastille « Praxis propose » de la file.
+// - rien n'est rendu sans proposition, ni quand la lecture echoue ;
+// - le texte de Praxis et le motif dit au candidat sont montres MOT POUR MOT ;
+// - « Valider » envoie la version que Praxis a vue et une cle d'idempotence,
+// puis dit le geste fait ; « Ecarter » ne touche pas au dossier ;
+// - planifier un entretien : pas de « Valider » tant qu'aucun participant n'est
+// choisi, puis les participants choisis partent avec la validation ;
+// - un dossier qui a change : pas de « Valider », une phrase, « Ecarter » reste
+// ;
+// - un refus du moteur se dit en mots (jamais par son code), la proposition
+// reste ouverte ; un refus faute de double verification aussi ;
+// - la pastille « Praxis propose » de la file.
 
 import 'dart:async';
 

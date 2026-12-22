@@ -139,9 +139,9 @@ List<AccesRapideStudio> accesRapidesStudio() {
 }
 
 /// Ne garde que les lignes qui ne viennent pas d'un canal absent pour la
-/// personne (defense de surface, R-COM-08) : avec la liste des canaux
-/// ouverts [ouverts] (nulle si elle n'a pas pu etre lue, le serveur fait
-/// alors foi), une ligne qui vise un canal hors de la liste n'est pas rendue.
+/// personne : avec la liste des canaux ouverts [ouverts] (nulle si elle n'a pas
+/// pu etre lue, le serveur fait alors foi), une ligne qui vise un canal hors de
+/// la liste n'est pas rendue.
 List<ActiviteStudio> activitesRendues(
   List<ActiviteStudio> activites,
   Set<String>? ouverts,
@@ -295,14 +295,13 @@ class _TableauAujourdhuiState extends ConsumerState<TableauAujourdhui> {
   }
 
   /// Ouvre une ligne dans son module, et la marque lue. Le Studio n'execute
-  /// rien d'autre (R-COM-11).
+  /// rien d'autre.
   void _ouvrirActivite(ActiviteStudio activite, DestinationStudio destination) {
     if (!activite.lu) unawaited(_marquerLu(activite));
     widget.onOuvrir(destination);
   }
 
-  /// H11-SUITE (DECISION-FLUIDITE §1, geste instantane, comme la cloche) :
-  /// la ligne se montre lue tout de suite, puis la lecture part par l'outil
+  /// La ligne se montre lue tout de suite, puis la lecture part par l'outil
   /// commun. Si le serveur ne la confirme pas, la ligne redevient « non lue »
   /// et l'avis en haut le dit, meme si le Studio a ete quitte.
   Future<void> _marquerLu(ActiviteStudio activite) async {
@@ -347,8 +346,6 @@ class _TableauAujourdhuiState extends ConsumerState<TableauAujourdhui> {
             : null;
         final bool contenu = activites != null && activites.isNotEmpty;
         final bool chargement = _activites.isLoading;
-        // UX_REVIEW_COM-STU-2 point 4 (COM-R-4 8.3-3) : section vers section,
-        // 24 sur telephone, 32 a partir de 600 (contrat A).
         final Widget ecartSection =
             contraintes.maxWidth >= AppGabarit.seuilTablette
             ? Ecart.vXxxl
@@ -511,9 +508,9 @@ class _TableauAujourdhuiState extends ConsumerState<TableauAujourdhui> {
   }
 }
 
-/// Les indicateurs d'attention (COM-W00) : ce que comptent les blocs, zero
-/// compris (`StatTile`). Ce sont des rapports, sans geste : chaque ligne
-/// comptee est juste en dessous, avec sa destination.
+/// Les indicateurs d'attention : ce que comptent les blocs, zero compris
+/// (`StatTile`). Ce sont des rapports, sans geste : chaque ligne comptee est
+/// juste en dessous, avec sa destination.
 class _Indicateurs extends StatelessWidget {
   const _Indicateurs({
     required this.rangees,
@@ -551,7 +548,7 @@ class _Indicateurs extends StatelessWidget {
       ],
     );
     // Texte agrandi (1,5 et plus) sur une colonne : une tuile par rangee,
-    // jamais un mot coupe dans une demi-largeur (revue COM-R, R-09).
+    // jamais un mot coupe dans une demi-largeur.
     final bool texteAgrandi = SeuilsTexteAgrandi.texteAgrandi(context);
     return Semantics(
       key: TableauAujourdhui.cleIndicateurs,
@@ -571,9 +568,9 @@ class _Indicateurs extends StatelessWidget {
   }
 }
 
-/// Le squelette des indicateurs (UX_REVIEW_COM-STU-2 point 14) : la rangee
-/// de quatre tuiles, rangee comme `_Indicateurs` (deux par deux sur une
-/// colonne, une par rangee a texte agrandi).
+/// Le squelette des indicateurs : la rangee de quatre tuiles, rangee comme
+/// `_Indicateurs` (deux par deux sur une colonne, une par rangee a texte
+/// agrandi).
 class _SqueletteIndicateurs extends StatelessWidget {
   const _SqueletteIndicateurs({required this.colonnes});
 

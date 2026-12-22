@@ -1,11 +1,5 @@
-// Captures de recette du lot E, sous-paquet 3 : Notifications du tuteur et
-// consultation admin des observations, sur le VRAI routeur, a 390x844 et
-// 1440x900, clair et sombre ; etats de production (indisponibles) ; planche
-// maquette | rendu de l'ecran admin (V8 D3).
-//
 // Saute sans CAPTURE_DIR. La planche demande en plus la maquette recadree :
-//   CAPTURE_MAQUETTE_ADMIN_D3.
-// Mode d'emploi : `test/capture/LISEZ-MOI.md`. Donnees : doubles isoles.
+// CAPTURE_MAQUETTE_ADMIN_D3. Donnees : doubles isoles.
 
 import 'dart:io';
 import 'dart:ui' as ui;

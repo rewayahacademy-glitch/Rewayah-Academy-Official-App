@@ -1,4 +1,4 @@
-// Exemple d'emploi de l'outil de capture (voir LISEZ-MOI.md du meme dossier).
+// Exemple d'emploi de l'outil de capture.
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 

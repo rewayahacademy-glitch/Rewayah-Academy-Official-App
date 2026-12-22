@@ -1,6 +1,6 @@
-// POINT-DE-SEANCE (lot 6, repris le 11/12/2026) : la page du point de fin de
-// seance, l'historique des seances, la liste « A terminer » et le versement du
-// mois en attente du point (P7 du guide), sur le VRAI routeur.
+// La page du point de fin de seance, l'historique des seances, la liste « A
+// terminer » et le versement du mois en attente du point (P7 du guide), sur le
+// VRAI routeur.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

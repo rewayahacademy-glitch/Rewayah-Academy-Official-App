@@ -1,6 +1,5 @@
-// AD-7 : la vue de piece de l'adaptateur de production. Elle reutilise
-// `ServiceValidation.apercu` (URL signee de 60 s, deja utilisee avant AD-6),
-// sans nouvel appel ni changement serveur.
+// La vue de piece de l'adaptateur de production. Elle reutilise
+// `ServiceValidation.apercu`, sans nouvel appel ni changement serveur.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_comptes.dart' show EtatPiece;
@@ -68,7 +67,7 @@ void main() {
       _d('p1/piece.png'),
       signes,
     ).demanderVuePiece(dossierId: 'p1', documentId: 'doc');
-    // L2-02 : l'apercu est demande par identifiant de document, jamais par cle.
+    // L'apercu est demande par identifiant de document, jamais par cle.
     expect(signes, <String>['doc']);
     expect(vue.source, isA<SourcePieceUrl>());
     expect(vue.expireLeUtc, maintenant.add(const Duration(seconds: 60)));

@@ -1,9 +1,8 @@
-// TB-9 (plan V2 §2, §3 « Ranger reellement », §12, §19.2 ; UX-18, UX-19,
-// UX-22) : ranger dans la bibliotheque, reprendre, effacer les notes.
+// Ranger dans la bibliotheque, reprendre, effacer les notes.
 //
-// Mesures sur le rendu : la page et la feuille montees, les traits passes
-// au calque (identifiants), la copie du rangement montee dans l'overlay et
-// ses rectangles, la feuille de confirmation, jamais le texte du code.
+// Mesures sur le rendu : la page et la feuille montees, les traits passes au
+// calque (identifiants), la copie du rangement montee dans l'overlay et ses
+// rectangles, la feuille de confirmation, jamais le texte du code.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -270,7 +269,7 @@ void main() {
     await _taper(tester, avecNotes);
     await _taper(tester, _presenter);
     expect(_vue(tester).supportPresente?.page, 2);
-    // Le cercle de la page 1 n'est pas peint sur la page 2 (§13)...
+    // Le cercle de la page 1 n'est pas peint sur la page 2...
     expect(_traits(tester), isEmpty);
     // ... et revient a la page 1.
     await _taper(tester, _declencheur);
@@ -371,8 +370,8 @@ void main() {
     WidgetTester tester,
   ) async {
     await _monter(tester, role: RoleSeance.eleve);
-    // TB-10 (plan V2 §19.3 point 4) : l'eleve ouvre ses propres Commandes
-    // (lecture, focus) ; ni menu du support, ni rangement.
+    // L'eleve ouvre ses propres Commandes (lecture, focus) ; ni menu du
+    // support, ni rangement.
     await tester.tap(_declencheur);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

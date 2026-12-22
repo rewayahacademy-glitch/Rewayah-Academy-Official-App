@@ -1,13 +1,12 @@
-// PERSONNES-PERF (20/11/2026) : savoir si l'application est vue (onglet au
-// premier plan, application ouverte) ou cachee (autre onglet, fenetre reduite,
-// ecran verrouille), pour que la veille des messages espace ses relectures de
-// repli quand personne ne regarde, et relise tout de suite au retour.
+// Savoir si l'application est vue (onglet au premier plan, application ouverte)
+// ou cachee (autre onglet, fenetre reduite, ecran verrouille), pour que la
+// veille des messages espace ses relectures de repli quand personne ne regarde,
+// et relise tout de suite au retour.
 //
 // En production, le navigateur annonce la visibilite du document au moteur
 // Flutter, qui la rend comme un etat du cycle de vie (`hidden` quand l'onglet
-// est cache). Muette par defaut (toujours vue) : tests, galerie,
-// demonstration ; l'adaptateur Flutter est branche au demarrage reel
-// (`lib/main.dart`).
+// est cache). Muette par defaut (toujours vue) : tests, galerie, demonstration
+// ; l'adaptateur Flutter est branche au demarrage reel (`lib/main.dart`).
 
 import 'dart:async';
 
@@ -76,14 +75,12 @@ class VisibiliteFlutter implements PortVisibilite {
 final Provider<PortVisibilite> portVisibiliteProvider =
     Provider<PortVisibilite>((Ref ref) => const VisibiliteToujours());
 
-/// PERF-C (directeur, 29/11/2026 : « il faut penser au jour ou on va
-/// ouvrir ») : relit le fournisseur de [ref] apres [delai], seulement si
-/// l'application est vue. Cachee a l'echeance (autre onglet, fenetre reduite,
-/// ecran verrouille), la relecture attend son retour, une seule fois.
+/// Relit le fournisseur de [ref] apres [delai], seulement si l'application est
+/// vue. Cachee a l'echeance (autre onglet, fenetre reduite, ecran verrouille),
+/// la relecture attend son retour, une seule fois.
 ///
-/// En production, le 29/11, un onglet du bureau laisse ouvert relisait ses
-/// compteurs et ses photos toute la nuit, sans personne devant. Avec
-/// [VisibiliteToujours] (tests, galerie), rien ne change : relu a l'echeance.
+/// Avec [VisibiliteToujours] (tests, galerie), rien ne change : relu a
+/// l'echeance.
 void relireApresSiVue(Ref ref, Duration delai) {
   final PortVisibilite visibilite = ref.read(portVisibiliteProvider);
   StreamSubscription<bool>? retour;
@@ -104,13 +101,13 @@ void relireApresSiVue(Ref ref, Duration delai) {
   });
 }
 
-/// PERF-C (29/11/2026) : le flux de [source] tant que l'application est vue.
-/// Cachee, l'abonnement est rendu : une source qui relit a intervalle fixe
-/// cesse de relire. Au retour, un nouvel abonnement (la source relit tout de
-/// suite) ; entre-temps, le fournisseur garde la derniere valeur recue.
+/// Le flux de [source] tant que l'application est vue. Cachee, l'abonnement est
+/// rendu : une source qui relit a intervalle fixe cesse de relire. Au retour,
+/// un nouvel abonnement (la source relit tout de suite) ; entre-temps, le
+/// fournisseur garde la derniere valeur recue.
 ///
-/// Une erreur pour laquelle [definitive] rend vrai (capacite indisponible)
-/// est transmise, puis la source n'est plus jamais rouverte : un refus ne se
+/// Une erreur pour laquelle [definitive] rend vrai (capacite indisponible) est
+/// transmise, puis la source n'est plus jamais rouverte : un refus ne se
 /// redemande pas a chaque retour sur l'onglet.
 Stream<T> fluxQuandVue<T>(
   PortVisibilite visibilite,

@@ -1,9 +1,8 @@
-// EA-10 : les captures de la recharge du foyer (planches 4.2 et 4.3), depuis
-// la VRAIE route /demo/adulte (`adresseDemoAdulte`), comme
-// `captures_ea9_test.dart` : 390x844, 768x1024 et 1440x900, clair et sombre,
-// plus le texte a 200 % en 390. Etape 1 (vide, puis deux beneficiaires coches
-// et leurs offres), etape 2 (deux beneficiaires), l'etat apres « Payer » et
-// le paiement non confirme (D5).
+// Les captures de la recharge du foyer (planches 4.2 et 4.3), depuis la VRAIE
+// route /demo/adulte (`adresseDemoAdulte`), comme `captures_ea9_test.dart` :
+// 390x844, 768x1024 et 1440x900, clair et sombre, plus le texte a 200 % en 390.
+// Etape 1 (vide, puis deux beneficiaires coches et leurs offres), etape 2 (deux
+// beneficiaires), l'etat apres « Payer » et le paiement non confirme (D5).
 //
 // Fichier propre a l'agent : ne pas confondre avec `captures_ea_test.dart`
 // (poste B, ne pas modifier) ni avec les fichiers des agents precedents

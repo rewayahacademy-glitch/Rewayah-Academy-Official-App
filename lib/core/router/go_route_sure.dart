@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 import '../widgets/selection_si_visible.dart';
 
 /// Une `GoRoute` dont le contenu n'offre pas son texte à la sélection tant que
-/// la page est hors écran (`SelectionSiVisible`, directeur, 07/11/2026).
+/// la page est hors écran.
 ///
-/// Seul constructeur de route du routeur : `go_router` construit des pages
-/// sans transition (`NoTransitionPage`) pour cette application, donc aucun
-/// thème de transition ne peut envelopper le contenu à un seul endroit.
+/// Seul constructeur de route du routeur : `go_router` construit des pages sans
+/// transition (`NoTransitionPage`) pour cette application, donc aucun thème de
+/// transition ne peut envelopper le contenu à un seul endroit.
 class GoRouteSure extends GoRoute {
   /// Comme `GoRoute`, avec le contenu de `builder` enveloppé.
   GoRouteSure({

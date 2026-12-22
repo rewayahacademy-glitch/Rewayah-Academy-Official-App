@@ -1,11 +1,9 @@
-// POINT-DE-SEANCE (lot 6 de la charte ; directeur, 13/11/2026 : « le cahier me
-// fatigue » ; reprise du 11/12/2026). La page du point de fin de seance : ou la
-// classe s'est arretee (la page notee par la salle, corrigible) ; les
-// presents, tous « A suivi » ; un toucher pour « A renforcer » ; un seul
-// toucher obligatoire, pour l'eleve tire. Le serveur decide de tout
-// (presents, tirage, delai, page proposee) ; cette page affiche et envoie.
-// Guide de l'enseignant, partie 5 : tant que ce point manque, la paie du mois
-// attend ; la page le dit avant l'envoi.
+// La page du point de fin de seance : ou la classe s'est arretee (la page notee
+// par la salle, corrigible) ; les presents, tous « A suivi » ; un toucher pour
+// « A renforcer » ; un seul toucher obligatoire, pour l'eleve tire. Le serveur
+// decide de tout (presents, tirage, delai, page proposee) ; cette page affiche
+// et envoie. Guide de l'enseignant, partie 5 : tant que ce point manque, la
+// paie du mois attend ; la page le dit avant l'envoi.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -57,13 +55,13 @@ class PointSeancePage extends ConsumerWidget {
 
   void _retour(BuildContext context) {
     final GoRouter routeur = GoRouter.of(context);
-    // SALF-03 : le point ouvert depuis la salle revient la ou la salle avait
-    // ete ouverte (`?retour=`).
+    // Le point ouvert depuis la salle revient la ou la salle avait ete ouverte
+    // (`?retour=`).
     final String? origine = cheminRetourValide(
       routeur.routeInformationProvider.value.uri.queryParameters['retour'],
     );
-    // H19-G : a la place de l'entree du point (la page fermee ne se rouvre
-    // pas) ; sinon le retour commun.
+    // A la place de l'entree du point (la page fermee ne se rouvre pas) ; sinon
+    // le retour commun.
     if (origine != null) {
       sansEntreeNouvelle(context, () => routeur.go(origine));
     } else {

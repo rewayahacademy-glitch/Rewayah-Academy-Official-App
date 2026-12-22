@@ -11,9 +11,9 @@ import 'avatar_tile.dart';
 import 'lien_fleche.dart';
 import 'pressable.dart';
 
-/// Ce que l'en-tete du Compte montre de la personne connectee. Des textes
-/// deja prets : le role et le statut sont traduits par l'ecran du role, le
-/// matricule est la valeur servie (`RA-26-4817`).
+/// Ce que l'en-tete du Compte montre de la personne connectee. Des textes deja
+/// prets : le role et le statut sont traduits par l'ecran du role, le matricule
+/// est la valeur servie.
 @immutable
 class IdentiteCompte {
   /// Cree une identite.
@@ -42,13 +42,12 @@ class IdentiteCompte {
   final String? urlPhoto;
 }
 
-/// L'en-tete commun du Compte (PROFILS P1, pilote du 11/11/2026) : la photo,
-/// qu'on touche pour la changer (plus de lien separe), puis le nom, le role,
-/// le matricule avec son bouton « Copier », et le statut.
+/// L'en-tete commun du Compte : la photo, qu'on touche pour la changer (plus de
+/// lien separe), puis le nom, le role, le matricule avec son bouton « Copier »,
+/// et le statut.
 ///
-/// Parametres purs : aucun port lu ici. L'ecran du role fournit
-/// [identite] et le geste [onChangerPhoto] ; sans ce geste, la photo n'est
-/// pas un bouton.
+/// Parametres purs : aucun port lu ici. L'ecran du role fournit [identite] et
+/// le geste [onChangerPhoto] ; sans ce geste, la photo n'est pas un bouton.
 class EnteteCompte extends StatefulWidget {
   /// Cree l'en-tete.
   const EnteteCompte({
@@ -145,8 +144,7 @@ class _EnteteCompteState extends State<EnteteCompte> {
               message: t.compte.page.changerPhoto,
               excludeFromSemantics: true,
               child: ExcludeSemantics(
-                // PHOTO-TOUCHABLE : un petit badge crayon dit que
-                // la photo se touche (directeur, 12/11/2026) ; la zone
+                // Un petit badge crayon dit que la photo se touche ; la zone
                 // touchable ne change pas, le badge est a l'interieur.
                 child: Stack(
                   children: <Widget>[

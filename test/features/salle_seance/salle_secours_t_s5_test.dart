@@ -1,7 +1,5 @@
-// T-S5 du lot CL-7 (ecrans de secours) : camera interdite (P10), seance
-// prolongee (P11), acces retire (P12). Les boutons sont tapes.
-// Captures : `cl7_04_camera_interdite_*`, `cl7_{04,06}_prolongee_*`,
-// `cl7_{09,05,10}_acces_retire_*`.
+// Les boutons sont tapes. Captures : `cl7_04_camera_interdite_*`,
+// `cl7_{04,06}_prolongee_*`, `cl7_{09,05,10}_acces_retire_*`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -78,8 +76,8 @@ Future<void> _monter(
 final Finder _dock = find.byKey(const ValueKey<String>('dock-seance'));
 
 void main() {
-  // SALLE-1B : « Camera desactivee pour ce profil. » n'existe plus (texte d'etat
-  // interne) ; le bouton de la camera n'est simplement pas rendu.
+  // « Camera desactivee pour ce profil. » n'existe plus (texte d'etat interne)
+  // ; le bouton de la camera n'est simplement pas rendu.
   group('P11 seance prolongee', () {
     for (final RoleSeance role in <RoleSeance>[
       RoleSeance.eleve,

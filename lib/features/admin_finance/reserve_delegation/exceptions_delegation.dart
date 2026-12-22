@@ -1,12 +1,12 @@
-// DELEG-FIN-1 : le champ « exceptions » de la delegation (spec §21.2). Des
-// reglages propres a une delegation : les coffres autorises (liste fermee
-// des sept coffres), les beneficiaires exclus et un plafond par transaction
-// **plus bas** que celui de la politique generale, jamais plus haut.
+// Le champ « exceptions » de la delegation. Des reglages propres a une
+// delegation : les coffres autorises (liste fermee des sept coffres), les
+// beneficiaires exclus et un plafond par transaction **plus bas** que celui de
+// la politique generale, jamais plus haut.
 //
-// Tout est applique par le serveur (CPT-BR-13), qui refuse un plafond plus
-// haut ; l'ecran le dit avant d'envoyer, par politesse, sans decider. Rien
-// n'est enregistre avant « Enregistrer » du panneau : l'editeur rend la liste
-// des exceptions, le panneau la garde dans son brouillon.
+// Tout est applique par le serveur, qui refuse un plafond plus haut ; l'ecran
+// le dit avant d'envoyer, par politesse, sans decider. Rien n'est enregistre
+// avant « Enregistrer » du panneau : l'editeur rend la liste des exceptions, le
+// panneau la garde dans son brouillon.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

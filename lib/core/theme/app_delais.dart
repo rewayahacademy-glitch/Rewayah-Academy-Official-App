@@ -1,10 +1,10 @@
 /// Les seuils de temps de l'interface, poses une seule fois.
 ///
-/// **Aucune politique reseau n'existe**, ni cote serveur ni dans `lib/core`
-/// (dependance DB-TRV-03 du chantier Tuteur V1) : sans ces deux valeurs, chaque
-/// ecran inventerait la sienne, et un meme chargement serait « prolonge » ici
-/// et « normal » ailleurs. Elles vivent dans le theme parce qu'elles decident
-/// de ce que l'interface **dit**, pas de ce que le reseau fait.
+/// **Aucune politique reseau n'existe**, ni cote serveur ni dans `lib/core` :
+/// sans ces deux valeurs, chaque ecran inventerait la sienne, et un meme
+/// chargement serait « prolonge » ici et « normal » ailleurs. Elles vivent dans
+/// le theme parce qu'elles decident de ce que l'interface **dit**, pas de ce
+/// que le reseau fait.
 ///
 /// Ce ne sont pas des durees de mouvement (celles-la vivent dans
 /// `app_mouvement.dart`) : elles ne rythment aucune animation.
@@ -20,9 +20,9 @@ abstract final class AppDelais {
   /// declenche jamais le message.
   static const Duration chargementProlonge = Duration(seconds: 8);
 
-  /// MUSHAF-FLUIDE (10/12/2026) : apres un tour de page au doigt dans la
-  /// salle, le temps laisse a la page suivante pour arriver (partage de la
-  /// page, puis sa lecture) ; au-dela, la page partie revient a sa place.
+  /// Apres un tour de page au doigt dans la salle, le temps laisse a la page
+  /// suivante pour arriver (partage de la page, puis sa lecture) ; au-dela, la
+  /// page partie revient a sa place.
   static const Duration pageGlisseeSansReponse = Duration(seconds: 2);
 
   /// Au-dela, une requete sans reponse est tenue pour perdue : l'ecran passe a
@@ -32,27 +32,26 @@ abstract final class AppDelais {
   /// long, et seulement ensuite que c'est perdu.
   static const Duration requeteMax = Duration(seconds: 20);
 
-  /// LG-9 (22/12/2026) : le delai d'un appel au serveur, envois compris. Plus
-  /// long que [requeteMax] : le serveur borne lui-meme ses calculs, seul un
-  /// reseau perdu va jusque-la.
+  /// Le delai d'un appel au serveur, envois compris. Plus long que [requeteMax]
+  /// : le serveur borne lui-meme ses calculs, seul un reseau perdu va
+  /// jusque-la.
   static const Duration envoiMax = Duration(seconds: 30);
 
-  /// C6-CHARGEMENT (revue du 04/12/2026) : le temps laisse a la page pour
-  /// partir (`pagehide`) apres un rechargement demande ; au-dela, l'ecran
-  /// de mise a jour reste et dit « Le chargement est lent… » avec
-  /// « Recharger » (il ne se retire jamais de lui-meme : le navigateur ne
-  /// signale pas une navigation refusee).
+  /// Le temps laisse a la page pour partir (`pagehide`) apres un rechargement
+  /// demande ; au-dela, l'ecran de mise a jour reste et dit « Le chargement est
+  /// lent… » avec « Recharger » (il ne se retire jamais de lui-meme : le
+  /// navigateur ne signale pas une navigation refusee).
   ///
   /// Plus long que le pire cas du service worker (`web/push_worker.js`,
-  /// `surNavigation` : deux attentes de `DELAI_RESEAU`, 3 s, soit 6 s) : sur
-  /// un reseau lent, un rechargement encore en vol ne rend jamais la main a
+  /// `surNavigation` : deux attentes de `DELAI_RESEAU`, 3 s, soit 6 s) : sur un
+  /// reseau lent, un rechargement encore en vol ne rend jamais la main a
   /// l'application (il couperait une classe rejointe entre-temps).
   static const Duration departPage = Duration(seconds: 12);
 
-  /// Au-dela, la preparation d'une police des livres (lecture du fichier de
-  /// 466 Ko, qui ne donne aucun signal d'avancement, puis enregistrement) est
-  /// tenue pour perdue. Bien plus long que [requeteMax] : sur un reseau lent,
-  /// une police qui arrive encore n'est pas un echec (revue du 04/12).
+  /// Au-dela, la preparation d'une police des livres (lecture du fichier de 466
+  /// Ko, qui ne donne aucun signal d'avancement, puis enregistrement) est tenue
+  /// pour perdue. Bien plus long que [requeteMax] : sur un reseau lent, une
+  /// police qui arrive encore n'est pas un echec.
   static const Duration preparationPoliceMax = Duration(seconds: 90);
 
   /// Revue finale (04/12) : les attentes avant chacun des essais automatiques
@@ -66,12 +65,12 @@ abstract final class AppDelais {
     Duration(seconds: 8),
   ];
 
-  /// H5-H6 (17/12/2026) : les attentes avant chacune des relances
-  /// automatiques d'une lecture en echec passager (reseau coupe, serveur
-  /// occupe), pour tout provider de l'application (`relanceBornee`). Trois
-  /// au plus, a delais croissants, sous les [requeteMax] du bloc qui
-  /// l'affiche ; ensuite l'ecran dit l'echec et propose « Reessayer ».
-  /// Riverpod en faisait dix par defaut, refus du serveur compris.
+  /// Les attentes avant chacune des relances automatiques d'une lecture en
+  /// echec passager (reseau coupe, serveur occupe), pour tout provider de
+  /// l'application (`relanceBornee`). Trois au plus, a delais croissants, sous
+  /// les [requeteMax] du bloc qui l'affiche ; ensuite l'ecran dit l'echec et
+  /// propose « Reessayer ». Riverpod en faisait dix par defaut, refus du
+  /// serveur compris.
   static const List<Duration> relancesAutomatiques = <Duration>[
     Duration(seconds: 1),
     Duration(seconds: 3),
@@ -87,14 +86,14 @@ abstract final class AppDelais {
     microseconds: 400 * Duration.microsecondsPerMillisecond,
   );
 
-  /// ENTREE-PRAXIS : au-dela, un lien qui part encore fait dire a Praxis que
-  /// le reseau est lent (la situation « Reseau lent » de la maquette). Le meme
-  /// seuil que [chargementProlonge].
+  /// Au-dela, un lien qui part encore fait dire a Praxis que le reseau est lent
+  /// (la situation « Reseau lent » de la maquette). Le meme seuil que
+  /// [chargementProlonge].
   static const Duration praxisReseauLent = chargementProlonge;
 
-  /// ENTREE-PRAXIS : au-dela, un lien parti et pas encore suivi fait proposer
-  /// a Praxis de le renvoyer (la situation « Attente longue » de la maquette).
-  /// Valeur proposee, non mesuree.
+  /// Au-dela, un lien parti et pas encore suivi fait proposer a Praxis de le
+  /// renvoyer (la situation « Attente longue » de la maquette). Valeur
+  /// proposee, non mesuree.
   static const Duration praxisAttenteLongue = Duration(seconds: 45);
 
   /// La relecture programmee d'un accueil d'eleve qui precede sa seance
@@ -105,100 +104,89 @@ abstract final class AppDelais {
   /// L'alea maximal ajoute a chaque relecture programmee, contre les rafales.
   static const Duration aleaRelecture = Duration(seconds: 30);
 
-  /// FERMETURE-15, revue adverse finale du 04/12/2026 (point 1) : la premiere
-  /// relecture de l'heure du serveur apres un echec ; chaque echec suivant
-  /// double l'attente, jusqu'a [relectureAncreMax].
   static const Duration relectureAncreMin = Duration(seconds: 5);
 
   /// L'attente maximale entre deux relectures de l'heure du serveur.
   static const Duration relectureAncreMax = Duration(minutes: 2);
 
   /// Passe ce delai sans que le canal temps reel de la veille soit rejoint, un
-  /// avertissement part vers la supervision (29/10/2026).
+  /// avertissement part vers la supervision.
   static const Duration veilleNonRejointe = Duration(seconds: 15);
 
-  /// MESSAGERIE-TEMPS-REEL (14/11/2026) : quand le canal temps reel des
-  /// messages est tombe, et seulement alors, les messages se relisent a ce
-  /// rythme jusqu'a son retour (repli demande par le directeur).
+  /// Quand le canal temps reel des messages est tombe, et seulement alors, les
+  /// messages se relisent a ce rythme jusqu'a son retour.
   static const Duration repliMessages = Duration(seconds: 30);
 
-  /// C3 PHOTOS DU CHAT (revue du 03/12/2026) : une photo affichee qui n'a
-  /// peint aucune image apres ce delai (lecture pendante, sans erreur) compte
-  /// comme en echec, et la bulle passe a la source suivante.
+  /// C3 PHOTOS DU CHAT : une photo affichee qui n'a peint aucune image apres ce
+  /// delai (lecture pendante, sans erreur) compte comme en echec, et la bulle
+  /// passe a la source suivante.
   static const Duration imageSansCadre = Duration(seconds: 6);
 
-  /// C3 : une lecture d'octets que le serveur a rendue VIDE n'est pas
-  /// redemandee avant ce delai (le defilement remonte les memes bulles). Un
-  /// echec passager, lui, n'est jamais retenu.
+  /// Une lecture d'octets que le serveur a rendue VIDE n'est pas redemandee
+  /// avant ce delai (le defilement remonte les memes bulles). Un echec
+  /// passager, lui, n'est jamais retenu.
   static const Duration secoursVideGarde = Duration(minutes: 2);
 
-  /// C3 (revue du 04/12) : un lot de miniatures en echec passager est
-  /// reessaye une seule fois, groupe, apres ce delai ; ensuite chaque bulle
-  /// montre « Reessayer ».
+  /// Un lot de miniatures en echec passager est reessaye une seule fois,
+  /// groupe, apres ce delai ; ensuite chaque bulle montre « Reessayer ».
   static const Duration reessaiSecoursImages = Duration(seconds: 2);
 
-  /// C3 (revue du 04/12) : bornes des etapes d'un envoi de photo. Une etape
-  /// figee au-dela est arretee, tracee avec son nom, et la bulle propose
-  /// « Reessayer ». La preparation reduit la photo sur l'appareil ; le depot
-  /// envoie au plus 2 Mo vers le stockage (un reseau mobile lent y passe).
+  /// Bornes des etapes d'un envoi de photo. Une etape figee au-dela est
+  /// arretee, tracee avec son nom, et la bulle propose « Reessayer ». La
+  /// preparation reduit la photo sur l'appareil ; le depot envoie au plus 2 Mo
+  /// vers le stockage (un reseau mobile lent y passe).
   static const Duration preparationImageMax = Duration(seconds: 45);
   static const Duration depotImageMax = Duration(seconds: 90);
 
-  /// C3 PHOTOS DU CHAT (relecture adverse du 04/12, point 1) : une image
-  /// restee « en attente » plus longtemps que ceci depuis sa creation cote
-  /// serveur est un depot abandonne. La borne totale d'un envoi (preparation
-  /// 45 s, demande, depot 90 s, miniature, confirmation) reste sous 4 min ;
-  /// la marge est large.
+  /// C3 PHOTOS DU CHAT : une image restee « en attente » plus longtemps que
+  /// ceci depuis sa creation cote serveur est un depot abandonne. La borne
+  /// totale d'un envoi (preparation 45 s, demande, depot 90 s, miniature,
+  /// confirmation) reste sous 4 min ; la marge est large.
   static const Duration depotImageAbandonne = Duration(minutes: 10);
 
-  /// C3 PHOTOS DU CHAT (revue adverse finale du 04/12, points 2 et 3) : l'age
-  /// d'un depot rendu par la base est relu juste apres le moment ou il
-  /// devrait passer [depotImageAbandonne], avec cette marge (la decision
-  /// reste a l'age relu, jamais a la minuterie).
+  /// C3 PHOTOS DU CHAT : l'age d'un depot rendu par la base est relu juste
+  /// apres le moment ou il devrait passer [depotImageAbandonne], avec cette
+  /// marge (la decision reste a l'age relu, jamais a la minuterie).
   static const Duration margeAgeDepot = Duration(seconds: 5);
 
-  /// C3 PHOTOS DU CHAT (revue adverse finale du 04/12, points 2 et 3) : un
-  /// age de depot illisible (reseau, base) est relu apres ce delai.
+  /// C3 PHOTOS DU CHAT : un age de depot illisible (reseau, base) est relu
+  /// apres ce delai.
   static const Duration relectureAgeDepot = Duration(minutes: 1);
 
-  /// C3 PHOTOS DU CHAT (verification du 04/12, point 3) : apres la borne
-  /// d'une image complete ([depotImageMax]), sa place dans la file est rendue
-  /// au plus tard apres ce delai, meme si l'appel ne finit jamais.
+  /// C3 PHOTOS DU CHAT : apres la borne d'une image complete ([depotImageMax]),
+  /// sa place dans la file est rendue au plus tard apres ce delai, meme si
+  /// l'appel ne finit jamais.
   static const Duration finTardiveMax = Duration(seconds: 30);
 
-  /// C3 : la lecture d'essai de l'adresse par le navigateur, avant le premier
+  /// La lecture d'essai de l'adresse par le navigateur, avant le premier
   /// secours de la session, s'abandonne apres ce delai.
   static const Duration sondeImageNavigateur = Duration(seconds: 4);
 
-  /// 15/11/2026 : en production, `com_lister_fils` faisait 85 % du temps de
-  /// base. Les signaux des messages qui arrivent a moins de ce delai d'un
-  /// premier signal ne montent le rang (donc ne font relire la liste) qu'une
-  /// fois, a la fin de la fenetre.
+  /// Les signaux des messages qui arrivent a moins de ce delai d'un premier
+  /// signal ne montent le rang (donc ne font relire la liste) qu'une fois, a la
+  /// fin de la fenetre.
   static const Duration regroupementMessages = Duration(seconds: 2);
 
-  /// 15/11/2026 : une relecture de la liste des fils lancee a moins de ce
-  /// delai de la precedente la rejoint (les ecrans qui relisent sur le meme
-  /// signal ne font qu'un appel). Courte a dessein : une lecture partie avant
-  /// un changement du serveur ne doit pas servir un appel arrive apres lui.
-  /// (Duree metier, pas une animation : ecrite en microsecondes, la garde
-  /// des jetons reserve `milliseconds` au mouvement.)
+  /// Courte a dessein : une lecture partie avant un changement du serveur ne
+  /// doit pas servir un appel arrive apres lui. (Duree metier, pas une
+  /// animation : ecrite en microsecondes, la garde des jetons reserve
+  /// `milliseconds` au mouvement.)
   static const Duration jonctionListeFils = Duration(
     microseconds: 100 * Duration.microsecondsPerMillisecond,
   );
 
   /// Le plus long qu'un appel du demarrage (session, profil) peut retenir
-  /// l'ouverture (lot ouverture rapide, 29/10/2026). Passe ce delai, l'ecran
-  /// dit ce qui manque et propose « Reessayer », au lieu de rester bloque.
+  /// l'ouverture. Passe ce delai, l'ecran dit ce qui manque et propose «
+  /// Reessayer », au lieu de rester bloque.
   static const Duration demarrageMax = Duration(seconds: 10);
 
   /// Avant de se deconnecter, les cahiers de transmission encore en file ont
   /// cette duree pour partir ; au-dela, la personne choisit de les perdre ou
-  /// d'annuler (fiche du 27/10/2026, ligne 16, arbitrage du pilote).
+  /// d'annuler.
   static const Duration envoiAvantDeconnexion = Duration(seconds: 3);
 
-  /// REMPLACEMENT-TEMPS-REEL (07/11/2026) : apres la fin de la fenetre de
-  /// priorite dite par le serveur, le temps laisse au choix avant de
-  /// rappeler.
+  /// Apres la fin de la fenetre de priorite dite par le serveur, le temps
+  /// laisse au choix avant de rappeler.
   static const Duration remplacementMargeFenetre = Duration(seconds: 1);
 
   /// L'attente la plus courte entre deux appels pendant la fenetre.
@@ -211,12 +199,11 @@ abstract final class AppDelais {
   /// L'attente quand le serveur ne dit pas la fin de la fenetre.
   static const Duration remplacementAttenteSansFin = Duration(seconds: 2);
 
-  /// HORS-SALLE-1 (directeur, 12/11/2026 au soir) : l'eleve qui sort de
-  /// l'application pendant la seance (autre application, autre onglet, ecran
-  /// verrouille) garde sa place ce temps-la, puis il sort de la salle. « Pas
-  /// trop, sinon les enfants vont aller ailleurs et jouer. » Lu a travers
-  /// `delaiHorsApplicationProvider`, jamais ici directement : un lot serveur
-  /// le rendra reglable par la direction sans toucher a la logique.
+  /// L'eleve qui sort de l'application pendant la seance (autre application,
+  /// autre onglet, ecran verrouille) garde sa place ce temps-la, puis il sort
+  /// de la salle. « Pas trop, sinon les enfants vont aller ailleurs et jouer. »
+  /// Lu a travers `delaiHorsApplicationProvider`, jamais ici directement : un
+  /// lot serveur le rendra reglable par la direction sans toucher a la logique.
   static const Duration horsApplicationEleve = Duration(seconds: 30);
 
   /// L'attente avant de reessayer une commande que la salle envoie seule (la
@@ -248,36 +235,32 @@ abstract final class AppDelais {
   /// suivante relance (sinon la pastille et la liste restaient figees).
   static const Duration lectureMessagesMax = Duration(seconds: 15);
 
-  /// Relecture adverse du 21/11 (M2) : apres ce delai, l'adaptateur retente la
-  /// lecture legere des non-lus meme s'il etait retombe sur la liste complete
-  /// (la fonction a pu etre installee entre-temps).
   static const Duration reessaiNonLus = Duration(minutes: 10);
 
-  /// PERF-C (29/11/2026) : le signal des entretiens est diffuse a TOUS les
-  /// appareils ouverts sur un entretien ou des creneaux (canal public
-  /// `entretiens`), et un geste de la direction (ouvrir vingt creneaux) en
-  /// envoie un par instruction. Chaque appareil attend un instant tire au
-  /// hasard sous ce delai, puis relit une seule fois pour tous les signaux
-  /// recus entre-temps : les relectures se repartissent au lieu de tomber
-  /// ensemble sur la base, et une rafale coute une relecture, pas vingt.
+  /// Le signal des entretiens est diffuse a TOUS les appareils ouverts sur un
+  /// entretien ou des creneaux (canal public `entretiens`), et un geste de la
+  /// direction (ouvrir vingt creneaux) en envoie un par instruction. Chaque
+  /// appareil attend un instant tire au hasard sous ce delai, puis relit une
+  /// seule fois pour tous les signaux recus entre-temps : les relectures se
+  /// repartissent au lieu de tomber ensemble sur la base, et une rafale coute
+  /// une relecture, pas vingt.
   static const Duration regroupementEntretiens = Duration(seconds: 2);
 
-  /// PERF-C (29/11/2026) : la liste des fils gardee en memoire sert telle
-  /// quelle a une nouvelle page des Messages (ouvrir un fil) tant qu'aucun
-  /// signal des messages n'est arrive depuis sa lecture, et au plus ce temps.
+  /// La liste des fils gardee en memoire sert telle quelle a une nouvelle page
+  /// des Messages (ouvrir un fil) tant qu'aucun signal des messages n'est
+  /// arrive depuis sa lecture, et au plus ce temps.
   static const Duration memoireListeMessages = Duration(seconds: 60);
 
-  /// PERF-C (29/11/2026) : les demandes de photos (sources et URL signees)
-  /// faites pendant ce temps, une image ou deux, partent ensemble. (Duree
-  /// metier, pas une animation : ecrite en microsecondes, la garde des jetons
-  /// reserve `milliseconds` au mouvement.)
+  /// Les demandes de photos (sources et URL signees) faites pendant ce temps,
+  /// une image ou deux, partent ensemble. (Duree metier, pas une animation :
+  /// ecrite en microsecondes, la garde des jetons reserve `milliseconds` au
+  /// mouvement.)
   static const Duration regroupementPhotos = Duration(
     microseconds: 32 * Duration.microsecondsPerMillisecond,
   );
 
-  /// NOUVEAU-FILS (regle du serveur, `com_fil_json`) : un fil n'est
-  /// « nouveau » que cree il y a moins de ce temps. PERF-C : la liste lue par
-  /// pages s'arrete de lire pour le filtre « Nouveaux » quand l'activite
+  /// Un fil n'est « nouveau » que cree il y a moins de ce temps. La liste lue
+  /// par pages s'arrete de lire pour le filtre « Nouveaux » quand l'activite
   /// atteinte est plus ancienne.
   static const Duration ageFilNouveau = Duration(days: 7);
 

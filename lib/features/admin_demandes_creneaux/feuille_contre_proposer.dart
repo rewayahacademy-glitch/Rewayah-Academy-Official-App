@@ -198,9 +198,8 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
           libelleMinutes: (int m) => libelleHeureVitrine(m ~/ 60, m % 60),
           onChangeMinutes: (int? m) => setState(() => _minutes = m),
         ),
-        // HORAIRES-MINUTES (20261210216000) : une heure a la minute (19:30) se
-        // regroupe avec les demandes de la meme minute ; la phrase « ne se
-        // regroupe pas encore » est retiree.
+        // Une heure a la minute (19:30) se regroupe avec les demandes de la
+        // meme minute ; la phrase « ne se regroupe pas encore » est retiree.
         Ecart.vLg,
         SelecteurMotif(
           motifs: k.motifs,

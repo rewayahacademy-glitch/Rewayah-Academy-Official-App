@@ -1,6 +1,6 @@
-// FORM-L9 : un cahier de transmission de demonstration avec la liste des
-// sourates telle que la migration `0013_corpus_coranique.sql` l'insere (la
-// donnee du depot, jamais une liste recopiee).
+// Un cahier de transmission de demonstration avec la liste des sourates telle
+// que la migration `0013_corpus_coranique.sql` l'insere (la donnee du depot,
+// jamais une liste recopiee).
 
 import 'dart:io';
 

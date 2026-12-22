@@ -1,7 +1,7 @@
-// AVIS-PUBLICS : le formulaire d'avis s'ouvre avec un lien, jamais avec un
-// compte. La garde ne l'envoie ni sur la connexion, ni sur le portail
-// d'attente, ni sur la racine du role : un visiteur sans session, un compte
-// en attente, suspendu ou actif le voient tel quel, jeton compris.
+// Le formulaire d'avis s'ouvre avec un lien, jamais avec un compte. La garde ne
+// l'envoie ni sur la connexion, ni sur le portail d'attente, ni sur la racine
+// du role : un visiteur sans session, un compte en attente, suspendu ou actif
+// le voient tel quel, jeton compris.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/router/redirection.dart';

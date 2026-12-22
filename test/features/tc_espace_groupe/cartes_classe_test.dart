@@ -1,10 +1,7 @@
-// CARTES-PERSO-1 : les cartes de la classe (fiche CLS-CARTES,
-// `docs/current/DASH_STRATEGIE.md` §3.9 et annexe A).
-//
 // Tri, validation, port de production indisponible, en-tete, capacite (un
 // widget lit `peutModifier`, jamais un role), cinq etats, feuille de
-// l'enseignant, Interface guidee, aucun mot coupe a 320 px texte x2 en LTR
-// et en RTL, clair et sombre.
+// l'enseignant, Interface guidee, aucun mot coupe a 320 px texte x2 en LTR et
+// en RTL, clair et sombre.
 
 import 'dart:async';
 
@@ -943,8 +940,7 @@ void main() {
   group('sens de lecture des phrases de l interface', () {
     setUpAll(chargerPolicesDuDepot);
 
-    // Revue CARTES-PERSO-1 : en RTL, « familles la voient .aussitôt ». Les
-    // phrases de l'interface encore en francais sont isolees comme les mots
+    // Les phrases de l'interface encore en francais sont isolees comme les mots
     // de l'enseignant ; isolees, elles gardent leur point a la fin.
     for (final (
           String nom,
@@ -1184,9 +1180,6 @@ void main() {
       expect(sensDeLaSaisie('12 : ...'), isNull);
     });
 
-    // Revue CARTES-PERSO-1, deuxieme passe (capture arabe de la vraie
-    // feuille) : le titre de la feuille se lisait « Modifier la carte « «
-    // Récitation modèle », le texte saisi « .L'enregistrement ... lundi ».
     testWidgets('modification, rtl : titre de la feuille isole, champs dans '
         'le sens de leur texte, lien de gauche a droite', (
       WidgetTester tester,
@@ -1253,8 +1246,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // L11 : cote enseignant, les cartes sont derriere « Reglages de la
-      // classe », replie par defaut ; on le deplie comme l enseignant.
+      // Cote enseignant, les cartes sont derriere « Reglages de la classe »,
+      // replie par defaut ; on le deplie comme l enseignant.
       final Finder reglages = find.byKey(
         const ValueKey<String>('fiche-reglages-classe'),
       );
@@ -1291,9 +1284,7 @@ void main() {
       );
     });
 
-    // Revue CARTES-PERSO-1 : la feuille vit sur le Navigator du routeur,
-    // au-dessus du `ProviderScope` imbrique de la demonstration. Sur la
-    // VRAIE page, l'enregistrement et le retrait doivent aboutir.
+    // Sur la VRAIE page, l'enregistrement et le retrait doivent aboutir.
     for (final Size taille in const <Size>[Size(390, 5200), Size(1440, 5200)]) {
       final String l = '${taille.width.toInt()}';
       testWidgets('Espace Classe enseignant, $l : une carte touchee '

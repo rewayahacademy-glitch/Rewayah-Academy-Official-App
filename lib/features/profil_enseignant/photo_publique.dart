@@ -78,10 +78,9 @@ class _EnvoiNonBranche implements EnvoiPhotoPublique {
       Future<String>.error(UnsupportedError('photo publique : BR-1'));
 }
 
-/// L'envoi reel (PHOTOS-2a) : le fichier part dans le dossier de
-/// l'enseignant, dans le seau que le serveur rend pour lui
-/// (`photos_enseignants`), puis `poser_ma_photo` l'enregistre ; toutes les
-/// vues de sa photo sont ensuite relues.
+/// L'envoi reel : le fichier part dans le dossier de l'enseignant, dans le seau
+/// que le serveur rend pour lui (`photos_enseignants`), puis `poser_ma_photo`
+/// l'enregistre ; toutes les vues de sa photo sont ensuite relues.
 class EnvoiPhotoPubliqueServeur implements EnvoiPhotoPublique {
   /// Cree l'envoi.
   const EnvoiPhotoPubliqueServeur({
@@ -91,8 +90,8 @@ class EnvoiPhotoPubliqueServeur implements EnvoiPhotoPublique {
     this.candidat = false,
   });
 
-  /// CAND-PHOTO : vrai pour le candidat, qui pose sa photo par
-  /// `poser_photo_candidat` (son compte n'est pas encore actif).
+  /// Vrai pour le candidat, qui pose sa photo par `poser_photo_candidat` (son
+  /// compte n'est pas encore actif).
   final bool candidat;
 
   /// Le port des photos.
@@ -141,8 +140,8 @@ final Provider<ChoixPhotoPublique> choixPhotoPubliqueProvider =
       (Ref ref) => _ChoixNatif(ref.watch(selecteurPhotoProvider)),
     );
 
-/// L'envoi employe par l'application : non branche par defaut ; `main.dart`
-/// le remplace par [EnvoiPhotoPubliqueServeur] (PHOTOS-2a).
+/// L'envoi employe par l'application : non branche par defaut ; `main.dart` le
+/// remplace par [EnvoiPhotoPubliqueServeur].
 final Provider<EnvoiPhotoPublique> envoiPhotoPubliqueProvider =
     Provider<EnvoiPhotoPublique>((Ref ref) => const _EnvoiNonBranche());
 
@@ -155,11 +154,10 @@ class PhotoPubliqueControleur extends Notifier<String?> {
   void confirmer(String cle) => state = cle;
 }
 
-/// CAND-PHOTO : l'envoi de la photo du candidat (`poser_photo_candidat`).
-/// Non branche par defaut ; `main.dart` le remplace par
-/// [EnvoiPhotoPubliqueServeur] avec `candidat: true`. Le recapitulatif de la
-/// candidature le pose a la place de [envoiPhotoPubliqueProvider] autour de
-/// [EditeurPhotoPublique].
+/// L'envoi de la photo du candidat (`poser_photo_candidat`). Non branche par
+/// defaut ; `main.dart` le remplace par [EnvoiPhotoPubliqueServeur] avec
+/// `candidat: true`. Le recapitulatif de la candidature le pose a la place de
+/// [envoiPhotoPubliqueProvider] autour de [EditeurPhotoPublique].
 final Provider<EnvoiPhotoPublique> envoiPhotoCandidatProvider =
     Provider<EnvoiPhotoPublique>((Ref ref) => const _EnvoiNonBranche());
 
@@ -169,11 +167,9 @@ final NotifierProvider<PhotoPubliqueControleur, String?> photoPubliqueProvider =
       PhotoPubliqueControleur.new,
     );
 
-/// Ouvre `ENS-05A` en feuille (dialogue sur bureau).
-///
 /// La feuille vit dans l'overlay du `Navigator`, hors du `ProviderScope` de
-/// l'appelant : elle recoit donc explicitement le conteneur de l'appelant,
-/// pour lire les memes ports (demonstration comprise).
+/// l'appelant : elle recoit donc explicitement le conteneur de l'appelant, pour
+/// lire les memes ports (demonstration comprise).
 Future<void> ouvrirPhotoPublique(
   BuildContext context, {
   required String prenom,
@@ -211,9 +207,9 @@ class PortraitPublic extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // PHOTOS-A (04/11/2026) : le portrait est celui de l'enseignant connecte ;
-    // son id vient de la session (vide, la photo n'apparaissait jamais). Hors
-    // de toute ProviderScope (test de composant), les initiales.
+    // Le portrait est celui de l'enseignant connecte ; son id vient de la
+    // session (vide, la photo n'apparaissait jamais). Hors de toute
+    // ProviderScope (test de composant), les initiales.
     if (context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() ==
         null) {
       return _portrait('');
@@ -251,7 +247,6 @@ class PortraitPublic extends StatelessWidget {
 
 enum _Phase { repos, apercu, envoi, echec }
 
-/// Le contenu de `ENS-05A` : aide, notice, choix, apercu, envoi.
 class EditeurPhotoPublique extends ConsumerStatefulWidget {
   /// Cree l'editeur.
   const EditeurPhotoPublique({required this.prenom, super.key});
@@ -268,7 +263,7 @@ class EditeurPhotoPublique extends ConsumerStatefulWidget {
   /// L'apercu de la photo choisie.
   static const Key apercuKey = Key('photoPublique.apercu');
 
-  /// La phrase « Votre photo est enregistree » (INCIDENT-CANDIDATS).
+  /// La phrase « Votre photo est enregistree ».
   static const Key enregistreeKey = Key('photoPublique.enregistree');
 
   @override
@@ -311,8 +306,8 @@ class _EditeurPhotoPubliqueState extends ConsumerState<EditeurPhotoPublique> {
     try {
       photo = await ref.read(choixPhotoPubliqueProvider).choisir();
     } on FichierRefuse catch (refus) {
-      // COMPLEMENT-ET-FORMATS : format ou taille refuses au choix, avant tout
-      // envoi, avec la phrase qui dit quoi faire.
+      // Format ou taille refuses au choix, avant tout envoi, avec la phrase qui
+      // dit quoi faire.
       if (mounted) setState(() => _refus = phraseRefusFichier(refus));
       return;
     } on Object {
@@ -344,7 +339,7 @@ class _EditeurPhotoPubliqueState extends ConsumerState<EditeurPhotoPublique> {
       }
       return;
     }
-    // Le succes ne s'affiche que sur reponse (UX_REVIEW_04 ligne ENS-05A c).
+    // Le succes ne s'affiche que sur reponse.
     ref.read(photoPubliqueProvider.notifier).confirmer(cle);
     if (mounted) {
       setState(() {
@@ -381,18 +376,17 @@ class _EditeurPhotoPubliqueState extends ConsumerState<EditeurPhotoPublique> {
     );
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final String? cle = ref.watch(photoPubliqueProvider);
-    // INCIDENT-CANDIDATS (14/11/2026) : la photo deja enregistree au serveur
-    // (une visite precedente) compte aussi. Sans elle, l'ecran disait
-    // « Choisir une photo » sous une photo bien recue, et le candidat croyait
-    // l'envoi rate.
+    // La photo deja enregistree au serveur (une visite precedente) compte
+    // aussi. Sans elle, l'ecran disait « Choisir une photo » sous une photo
+    // bien recue, et le candidat croyait l'envoi rate.
     final bool photoEnregistree = cle != null || _photoAuServeur();
     final PhotoChoisie? photo = _photo;
     final bool avecApercu = photo != null && _phase != _Phase.repos;
 
     final Widget portrait = avecApercu
         ? _Apercu(photo: photo, prenom: widget.prenom, diametre: _diametre)
-        // Toucher la photo ouvre aussi le choix (PHOTO-LIEN-1) : le lien en
-        // dessous reste le controle du clavier et du lecteur d'ecran.
+        // Toucher la photo ouvre aussi le choix : le lien en dessous reste le
+        // controle du clavier et du lecteur d'ecran.
         : RaccourciTactile(
             onPress: _phase == _Phase.envoi ? null : _choisir,
             child: PortraitPublic(
@@ -529,7 +523,7 @@ class _EditeurPhotoPubliqueState extends ConsumerState<EditeurPhotoPublique> {
         ],
         if (avecApercu)
           // « Choisir une autre photo » au bord de debut, 8 avant le bouton
-          // principal (UX_REVIEW_04 ligne ENS-05A b).
+          // principal.
           Wrap(
             alignment: WrapAlignment.end,
             spacing: AppSpacing.sm,
@@ -556,8 +550,8 @@ class _EditeurPhotoPubliqueState extends ConsumerState<EditeurPhotoPublique> {
         else
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            // Une action secondaire n'est jamais un bouton plein (K-56,
-            // PHOTO-LIEN-1) : une ligne de lien, texte et fleche.
+            // Une action secondaire n'est jamais un bouton plein : une ligne de
+            // lien, texte et fleche.
             child: LienFleche(
               key: EditeurPhotoPublique.choisirKey,
               libelle: !photoEnregistree
@@ -571,7 +565,7 @@ class _EditeurPhotoPubliqueState extends ConsumerState<EditeurPhotoPublique> {
   }
 }
 
-/// L'apercu de la photo choisie, avant tout envoi (UX_REVIEW_04 ENS-05A a).
+/// L'apercu de la photo choisie, avant tout envoi.
 class _Apercu extends StatelessWidget {
   const _Apercu({
     required this.photo,

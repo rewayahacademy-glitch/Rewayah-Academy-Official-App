@@ -1,8 +1,8 @@
-// LOT 7 : les formes des affiches reprises sur les fiches (competence
-// `affiches-rewayah`, sections A.7 et D.6 a D.8) : le pied de page a
-// medaillon, le billet a encoches qui porte le QR, la bande lavande de la
-// situation. Aucune forme banale, aucun degrade, aucune ombre, aucune bordure
-// d'un seul cote (DECISION-ANTI-GENERIQUE-2026-12-03).
+// Les formes des affiches reprises sur les fiches (competence
+// `affiches-rewayah`, sections A.7 et D.6 a D.8) : le pied de page a medaillon,
+// le billet a encoches qui porte le QR, la bande lavande de la situation.
+// Aucune forme banale, aucun degrade, aucune ombre, aucune bordure d'un seul
+// cote.
 library;
 
 import 'dart:math' as math;
@@ -448,9 +448,8 @@ class BandeSituation extends StatelessWidget {
   }
 }
 
-/// Un titre qui tient sans deborder (directeur, 13/12 : « certaines fiches
-/// vont contenir des noms tres longs ») : la plus grande taille de [styles]
-/// qui tient en [lignes] lignes a la largeur donnee, le retour a la ligne se
+/// Un titre qui tient sans deborder : la plus grande taille de [styles] qui
+/// tient en [lignes] lignes a la largeur donnee, le retour a la ligne se
 /// faisant entre les mots ou apres un trait d'union ; si rien ne tient, la plus
 /// petite taille, sur autant de lignes qu'il faut. Jamais un texte coupe.
 class TitreAjuste extends StatelessWidget {
@@ -676,11 +675,10 @@ Path _arcA(Size taille) => cheminArcLogo.transform(
       .storage,
 );
 
-/// Le portrait de l'eleve dans la porte en arc du logo (directeur, 14/12 :
-/// « l'avatar de la personne et l'arc du logo pour le branding ») : sa photo
-/// quand elle existe, sinon ses initiales sur sa couleur, dans le meme arc,
-/// par le composant d'avatar de l'application ([AvatarTile]). Un liseré fin
-/// reprend le contour de l'arc. Aucun drapeau (decision du 03/12).
+/// Le portrait de l'eleve dans la porte en arc du logo : sa photo quand elle
+/// existe, sinon ses initiales sur sa couleur, dans le meme arc, par le
+/// composant d'avatar de l'application ([AvatarTile]). Un liseré fin reprend le
+/// contour de l'arc. Aucun drapeau.
 class AvatarArc extends StatelessWidget {
   /// Cree le portrait.
   const AvatarArc({

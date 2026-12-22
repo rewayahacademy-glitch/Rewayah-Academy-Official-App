@@ -1,6 +1,5 @@
-// IMM-ACCUEIL-FRONT : une famille deja inscrite par la direction retrouve
-// son compte sans tout ressaisir (DECISION-IMMATRICULATION-2026-10-12 §5).
-// Vrai routeur, session et reclamation pilotees ; aucun reseau.
+// Une famille deja inscrite par la direction retrouve son compte sans tout
+// ressaisir. Vrai routeur, session et reclamation pilotees ; aucun reseau.
 
 import 'dart:async';
 
@@ -186,8 +185,8 @@ void main() {
       expect(find.textContaining('Mariam,'), findsOneWidget);
       verifierUnSeulBoutonPlein(tester);
 
-      // SANS-BARRE-FIXE : l'action suit le contenu, dans le fil de la page
-      // (PLAN-TROIS-SALLES §2.2) ; on la fait venir dans la vue.
+      // L'action suit le contenu, dans le fil de la page ; on la fait venir
+      // dans la vue.
       await tester.ensureVisible(find.byKey(AccueilInscritsPage.continuerKey));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(AccueilInscritsPage.continuerKey));

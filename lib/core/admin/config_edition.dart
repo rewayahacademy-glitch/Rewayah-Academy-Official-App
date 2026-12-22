@@ -81,8 +81,8 @@ reglagesEntiersProposes = <String, ReglageEntierPropose>{
   'max_concurrent_sessions_per_profile': ReglageEntierPropose(
     proposees: <int>[1, 2],
   ),
-  // Defaut 3 (decision du directeur du 22/10/2026). Plafond 80 : source
-  // ecrite, le declencheur `app_config_classes_max` refuse au-dela
+  // Defaut 3. Plafond 80 : source ecrite, le declencheur
+  // `app_config_classes_max` refuse au-dela
   // (`20261022000200_classes_plafond_par_enseignant.sql`).
   'enseignant.classes_max': ReglageEntierPropose(
     proposees: <int>[1, 2, 3, 4, 5, 6],
@@ -96,7 +96,7 @@ reglagesEntiersProposes = <String, ReglageEntierPropose>{
   'recording_retention_days': ReglageEntierPropose(proposees: <int>[7, 15, 30]),
   // Defaut 90 (0004).
   'kyc_retention_days': ReglageEntierPropose(proposees: <int>[30, 60, 90]),
-  // REGLAGES-CLASSES (13/12/2026). Minimum pour ouvrir une classe : 3
+  // Minimum pour ouvrir une classe : 3
   // (0043_offres_horaires_et_intentions.sql), 4 (20261017110800, valeur de
   // production).
   'groupe.minimum_lancement': ReglageEntierPropose(proposees: <int>[3, 4]),
@@ -113,10 +113,9 @@ reglagesEntiersProposes = <String, ReglageEntierPropose>{
   'compte.suppression_delai_jours': ReglageEntierPropose(
     proposees: <int>[7, 14, 30],
   ),
-  // H22 (directeur, 18/12/2026) : les mois payables en une fois. Defaut 1
-  // (20261220200000_h22_un_mois.sql) ; 3 ouvre la remise du trimestre, 12
-  // celle de l'annee (politique commerciale) ; plafond 12, celui du
-  // declencheur serveur.
+  // Les mois payables en une fois. Defaut 1 (20261220200000_h22_un_mois.sql) ;
+  // 3 ouvre la remise du trimestre, 12 celle de l'annee (politique commerciale)
+  // ; plafond 12, celui du declencheur serveur.
   'paiement.mois_max': ReglageEntierPropose(
     proposees: <int>[1, 3, 6, 12],
     max: 12,
@@ -152,8 +151,7 @@ class ConfigLigneEntiere extends ConsumerWidget {
   });
 
   /// Les valeurs proposees, quand la cle n'est pas dans
-  /// [reglagesEntiersProposes] (PRIERE-1 : les reglages de la priere portent
-  /// leurs propres propositions, avec leur source dans `REGLAGES.md`).
+  /// [reglagesEntiersProposes].
   final ReglageEntierPropose? proposition;
 
   /// Le titre de la ligne.
@@ -200,10 +198,8 @@ class ConfigLigneEntiere extends ConsumerWidget {
   /// La phrase sous le titre de la feuille qui dit pourquoi ces bornes.
   final String? aideBornes;
 
-  /// L'ecriture de la valeur choisie, quand la cle ne porte pas un entier seul
-  /// (le jour de paie, `paie.fenetre_versement`, un objet de deux jours :
-  /// REVENUS-VERITE, 06/11/2026). Nulle : la valeur est ecrite telle quelle
-  /// sous [cle].
+  /// L'ecriture de la valeur choisie, quand la cle ne porte pas un entier seul.
+  /// Nulle : la valeur est ecrite telle quelle sous [cle].
   final Future<void> Function(ServiceConfiguration service, int valeur)?
   ecrireValeur;
 
@@ -297,9 +293,8 @@ class _FeuilleEntiereEtat extends State<_FeuilleEntiere> {
     final int? max = _max;
     if (v < min || (max != null && v > max)) {
       setState(
-        // DUREE-FOND-1 : une valeur ancree pour s'afficher seule
-        // (« 30 jours », marque U+200E en tete) perd son ancre au milieu de
-        // la phrase.
+        // Une valeur ancree pour s'afficher seule (« 30 jours », marque U+200E
+        // en tete) perd son ancre au milieu de la phrase.
         () => _erreur = max == null
             ? widget.aideBornes ?? widget.valeurInvalide
             : t.formulaire.entier.horsBornes(
@@ -339,8 +334,8 @@ class _FeuilleEntiereEtat extends State<_FeuilleEntiere> {
         if (widget.proposition case final ReglageEntierPropose p)
           SelecteurEntier(
             proposees: p.proposees,
-            // H13 : les bornes de la ligne, quand elle en a (celles du
-            // declencheur serveur), gardent aussi « Autre ».
+            // Les bornes de la ligne, quand elle en a (celles du declencheur
+            // serveur), gardent aussi « Autre ».
             min: widget.min ?? 0,
             max: _max,
             affichage: widget.affichage,
@@ -353,7 +348,7 @@ class _FeuilleEntiereEtat extends State<_FeuilleEntiere> {
           )
         else
           // Sans proposition, la valeur se choisit au pas a pas, jamais au
-          // clavier (decision du 17/10).
+          // clavier.
           ChoixNombre(
             libelle: widget.champValeur,
             valeur: _choisie ?? widget.valeurInitiale,

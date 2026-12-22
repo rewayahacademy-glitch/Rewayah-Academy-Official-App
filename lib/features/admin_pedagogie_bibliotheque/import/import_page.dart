@@ -206,8 +206,8 @@ class _Depot {
   ProgressionUpload? progression;
   StreamSubscription<ProgressionUpload>? abonnement;
 
-  /// H11-SUITE : « Annuler le dépôt » attend le serveur ; son bouton montre
-  /// l'anneau et un second toucher n'envoie rien.
+  /// « Annuler le dépôt » attend le serveur ; son bouton montre l'anneau et un
+  /// second toucher n'envoie rien.
   bool annulation = false;
 
   bool get enCours =>
@@ -303,8 +303,8 @@ class _ImportEtat extends ConsumerState<_Import> {
   /// Vrai quand le document porte une vignette (deposee ici, ou deja la).
   bool _vignettePosee = false;
 
-  /// H11-SUITE : « Retirer la vignette » attend le serveur (un retrait) : son
-  /// lien montre l'anneau, et un second toucher n'envoie rien.
+  /// « Retirer la vignette » attend le serveur (un retrait) : son lien montre
+  /// l'anneau, et un second toucher n'envoie rien.
   bool _retraitVignette = false;
   String? _messageVignette;
 
@@ -1108,7 +1108,7 @@ class _ImportEtat extends ConsumerState<_Import> {
             ),
             if (existante == null) ...<Widget>[
               Ecart.vSm,
-              // D4 : une video se donne par son lien.
+              // Une video se donne par son lien.
               Text(
                 f.classement.videoLien,
                 key: const ValueKey<String>('import-video-lien'),

@@ -1,7 +1,7 @@
-// HORS-SALLE-2 : le journal des sorties de demonstration (PLAYGROUND
-// seulement, force a `false` en production). Il suit les regles du serveur
-// pour qu'une demonstration ne promette rien de faux : journal allume, accord
-// donne par le tuteur, retrait qui arrete le releve.
+// Le journal des sorties de demonstration (PLAYGROUND seulement, force a
+// `false` en production). Il suit les regles du serveur pour qu'une
+// demonstration ne promette rien de faux : journal allume, accord donne par le
+// tuteur, retrait qui arrete le releve.
 
 import 'port_journal_sorties.dart';
 
@@ -46,7 +46,7 @@ class JournalSortiesDemonstration implements PortJournalSorties {
     return true;
   }
 
-  /// GUIDE-PRIME : la demonstration n'a pas de direction a prevenir.
+  /// La demonstration n'a pas de direction a prevenir.
   @override
   Future<bool> signalerSortieEnseignant({
     required String seanceId,

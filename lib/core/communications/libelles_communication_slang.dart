@@ -1,6 +1,6 @@
-// Les libelles des adaptateurs Supabase des Communications (COM-BACK-1),
-// lus dans slang au moment de l'appel : la langue courante de l'application
-// nomme les donnees rendues par le serveur, en francais comme en arabe.
+// Les libelles des adaptateurs Supabase des Communications, lus dans slang au
+// moment de l'appel : la langue courante de l'application nomme les donnees
+// rendues par le serveur, en francais comme en arabe.
 //
 // Aucun libelle nouveau : chaque mot reprend une cle deja traduite.
 
@@ -18,8 +18,8 @@ class LibellesCommunicationSlang implements LibellesCommunication {
   String classe(String libelle) =>
       t.admin.groupes.detailTitre(libelle: libelle);
 
-  /// #Ra_staff (directeur, 14/11/2026) : l'equipe, identique dans toutes les
-  /// langues (`MarqueStaff.designation`).
+  /// #Ra_staff : l'equipe, identique dans toutes les langues
+  /// (`MarqueStaff.designation`).
   @override
   String administration() => MarqueStaff.designation;
 

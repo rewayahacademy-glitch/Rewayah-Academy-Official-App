@@ -14,9 +14,8 @@ import 'package:rewayah_academy/features/salle_seance/ecriture_seance.dart'
 import 'support/contraste.dart';
 
 void main() {
-  // SALLE-PAGE-THEME (12/12/2026) : la page suit le theme de celui qui
-  // regarde ; l'encre se choisit au rendu, la couleur enregistree reste la
-  // meme. Mesure sur les deux pages.
+  // La page suit le theme de celui qui regarde ; l'encre se choisit au rendu,
+  // la couleur enregistree reste la meme. Mesure sur les deux pages.
   for (final (String theme, AppPalette palette) in <(String, AppPalette)>[
     ('clair', AppPalette.claire()),
     ('sombre', AppPalette.sombre()),

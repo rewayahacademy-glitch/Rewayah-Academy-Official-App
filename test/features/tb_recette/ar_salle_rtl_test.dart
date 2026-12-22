@@ -1,17 +1,16 @@
-// AR-SALLE-1 : la salle en arabe, de droite a gauche.
+// La salle en arabe, de droite a gauche.
 //
-// Les situations de la salle (eleve, interface guidee, enseignant) se
-// montent en arabe sans debordement ni exception, au telephone (390, et 320
-// a texte x2) comme au bureau ; le sens est RTL et les libelles sont ceux de
-// l'arabe, plus ceux du francais.
+// Les situations de la salle (eleve, interface guidee, enseignant) se montent
+// en arabe sans debordement ni exception, au telephone (390, et 320 a texte x2)
+// comme au bureau ; le sens est RTL et les libelles sont ceux de l'arabe, plus
+// ceux du francais.
 //
-// Verification TB (10/10, TB-8, TB-9, AR-SALLE-1) : aucun paragraphe rendu
-// n'est un libelle francais de l'interface, quel que soit son domaine
-// (commun.reessayer, commun.annuler, destructif.*, presence.*...), pour les
-// cinq vues de la salle (eleve, interface guidee, enseignant, tuteur,
-// controleur), la feuille d'effacement et l'echec de la Bibliotheque. Les
-// donnees de demonstration (noms, titres de supports) ne sont pas des
-// libelles : elles ne sont pas dans fr.i18n.json.
+// Verification TB : aucun paragraphe rendu n'est un libelle francais de
+// l'interface, quel que soit son domaine (commun.reessayer, commun.annuler,
+// destructif.*, presence.*...), pour les cinq vues de la salle (eleve,
+// interface guidee, enseignant, tuteur, controleur), la feuille d'effacement et
+// l'echec de la Bibliotheque. Les donnees de demonstration (noms, titres de
+// supports) ne sont pas des libelles : elles ne sont pas dans fr.i18n.json.
 
 import 'dart:convert';
 import 'dart:io';
@@ -46,9 +45,9 @@ Map<String, String> _langue(String code) => _aplatir(
   '',
 );
 
-/// Les cles dont le motif francais coincide avec une DONNEE de
-/// demonstration rendue telle quelle (ecart voulu 1 d'AR-SALLE-1), et non
-/// avec un libelle : la raison est ecrite pour chacune.
+/// Les cles dont le motif francais coincide avec une DONNEE de demonstration
+/// rendue telle quelle, et non avec un libelle : la raison est ecrite pour
+/// chacune.
 const Map<String, String> _donneesDeDemonstration = <String, String>{
   'tc.parcours.plage.pages': '« Pages 24 à 26 » : le programme de la seance',
   'salle.seance.fiche.seancesSemaine(param=nombre).other':

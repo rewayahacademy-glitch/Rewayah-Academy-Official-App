@@ -1,8 +1,4 @@
-// Captures du lot NAV-REFONTE 2c (11/11/2026) : le halo vert du cercle de
-// l'eleve adulte quand la carte de sa Classe offre « Rejoindre », et la
-// feuille « En ce moment », dont le bouton reprend le libelle de la carte.
-//
-// Donnees de test seulement. Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Donnees de test seulement. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

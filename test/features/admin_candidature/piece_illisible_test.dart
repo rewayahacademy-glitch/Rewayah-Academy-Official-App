@@ -1,7 +1,6 @@
-// COMPLEMENT-ET-FORMATS (directeur, 14/11/2026) : une piece deja deposee en
-// HEIC ou en PDF ne s'affiche pas sur ordinateur. Le dossier le dit avant
-// l'ouverture, et la nouvelle piece se demande en un geste (le complement
-// « pièce d'identité » deja coche).
+// Une piece deja deposee en HEIC ou en PDF ne s'affiche pas sur ordinateur. Le
+// dossier le dit avant l'ouverture, et la nouvelle piece se demande en un geste
+// (le complement « pièce d'identité » deja coche).
 
 import 'dart:async';
 
@@ -163,7 +162,6 @@ void main() {
     expect(find.byKey(PieceSurPlace.cleRedemander), findsNothing);
   });
 
-  // Captures R3 (sautees sans CAPTURE_DIR) : CAPTURE_DIR=docs/current/captures/E2E.
   group('captures complement et formats', () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

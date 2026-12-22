@@ -1,28 +1,25 @@
 import 'dart:async';
 
-// L'acces, l'essai et l'impaye vus par chaque role (FI-9a, guide Finance V4
-// §1.2, §1.7, §8 F5 ; revue FI-1a:77 ; FI-BR-08).
+// L'acces, l'essai et l'impaye vus par chaque role.
 //
 // Trois lectures, trois copies :
-// - l'enfant lit l'etat d'acces seul (`AccesBeneficiaire`, port de l'acces
-//   du foyer) : seances ouvertes ou non, essais. **Jamais une cause ni un
-//   montant** : ce port n'en porte pas (lecon 15), la copie est neutre
-//   (« Accès à cette classe temporairement indisponible ») ;
+// - l'enfant lit l'etat d'acces seul (`AccesBeneficiaire`, port de l'acces du
+// foyer) : seances ouvertes ou non, essais. **Jamais une cause ni un montant**
+// : ce port n'en porte pas (lecon 15), la copie est neutre (« Accès à cette
+// classe temporairement indisponible ») ;
 // - le tuteur et l'eleve adulte autonome lisent la finance du profil
-//   (`FinancesProfil`) : « Accès à régulariser », le manque exact
-//   (`FinancesProfil.manque`, mis en mots par `formaterMontant`) et le mois
-//   du debit attendu, la fin de conservation de la place ;
+// (`FinancesProfil`) : « Accès à régulariser », le manque exact
+// (`FinancesProfil.manque`, mis en mots par `formaterMontant`) et le mois du
+// debit attendu, la fin de conservation de la place ;
 // - « Essai : n/2 » vient des compteurs rendus par le port de l'acces.
 //
 // Aucun etat serveur nouveau : « a regulariser » se lit dans
-// `EtatFinancier.aRegulariser`, jamais dans `EtatAccesAffiche` (question au
-// directeur, FI-BR-08). Aucun calcul d'argent (FI6) : le manque arrive
-// arrete. Rejoindre depend de la periode financee, jamais du solde (FI2,
-// FIN4-08) : aucune de ces lectures ne touche au solde.
+// `EtatFinancier.aRegulariser`, jamais dans `EtatAccesAffiche`. Aucun calcul
+// d'argent (FI6) : le manque arrive arrete. Rejoindre depend de la periode
+// financee, jamais du solde : aucune de ces lectures ne touche au solde.
 //
-// En production les ports sont neutres (`CapaciteIndisponible`) : ces
-// lectures echouent et les ecrans gardent leur affichage d'avant, rien n'est
-// invente.
+// En production les ports sont neutres (`CapaciteIndisponible`) : ces lectures
+// echouent et les ecrans gardent leur affichage d'avant, rien n'est invente.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,17 +44,17 @@ import '../../core/widgets/status_pill.dart';
 import '../compte/donnees_compte.dart' show accesFoyerProvider, dateLongue;
 import '../foyer/finances_foyer.dart' show financesFoyerProvider;
 
-// Les finances du foyer ont une seule lecture, celle du Foyer (FI-4) :
-// **jamais lue par un ecran d'enfant** (lecon 15).
+// Les finances du foyer ont une seule lecture, celle du Foyer : **jamais lue
+// par un ecran d'enfant** (lecon 15).
 export '../foyer/finances_foyer.dart' show financesFoyerProvider;
 
-/// L'acces d'un eleve du foyer, `null` quand le port ne le rend pas. **Pour
-/// le titulaire** (fiche eleve, Compte) : un ecran d'eleve lit
-/// [accesAppelantProvider], borne a sa session (revue FI-VAGUE-R R4-02).
+/// L'acces d'un eleve du foyer, `null` quand le port ne le rend pas. **Pour le
+/// titulaire** (fiche eleve, Compte) : un ecran d'eleve lit
+/// [accesAppelantProvider], borne a sa session.
 ///
 /// Lu de l'etat de `accesFoyerProvider`, jamais de son `future` : Riverpod
-/// relance une lecture en echec et son `future` reste alors en attente, ce
-/// qui laisserait l'ecran croire a un chargement sans fin (port neutre en
+/// relance une lecture en echec et son `future` reste alors en attente, ce qui
+/// laisserait l'ecran croire a un chargement sans fin (port neutre en
 /// production). Ici l'echec se dit tout de suite, la relance comprise.
 final ProviderFamily<AsyncValue<AccesBeneficiaire?>, String>
 accesEleveProvider = Provider.family<AsyncValue<AccesBeneficiaire?>, String>(
@@ -90,18 +87,18 @@ AsyncValue<AccesBeneficiaire?> _accesDe(
   return const AsyncValue<AccesBeneficiaire?>.data(null);
 }
 
-/// La lecture de l'acces de la personne connectee, **bornee a sa session**
-/// (`PortMonAcces`, FI-BR-08, revue FI-VAGUE-R R4-02) : jamais l'acces du
-/// foyer entier charge puis filtre sur l'appareil de l'enfant.
+/// La lecture de l'acces de la personne connectee, **bornee a sa session** :
+/// jamais l'acces du foyer entier charge puis filtre sur l'appareil de
+/// l'enfant.
 ///
-/// Une capacite absente (production, FI-BR-08) n'est jamais relancee : rien
-/// ne changera avant le branchement, et une relance silencieuse ferait
-/// tourner des minuteries sur chaque ecran d'eleve. Un autre echec garde la
-/// relance par defaut de Riverpod.
+/// Une capacite absente n'est jamais relancee : rien ne changera avant le
+/// branchement, et une relance silencieuse ferait tourner des minuteries sur
+/// chaque ecran d'eleve. Un autre echec garde la relance par defaut de
+/// Riverpod.
 ///
-/// Relue quand la personne connectee change (contre-revue FI-VAGUE-CORR) :
-/// sur un appareil partage, la ligne de la personne precedente ne survit
-/// jamais a sa deconnexion (meme precedent que `identiteTitulaireProvider`).
+/// Relue quand la personne connectee change : sur un appareil partage, la ligne
+/// de la personne precedente ne survit jamais a sa deconnexion (meme precedent
+/// que `identiteTitulaireProvider`).
 final FutureProvider<AccesBeneficiaire?> monAccesProvider =
     FutureProvider<AccesBeneficiaire?>(
       (Ref ref) {
@@ -126,12 +123,12 @@ final Provider<AsyncValue<AccesBeneficiaire?>> accesAppelantProvider =
       (Ref ref) => ref.watch(monAccesProvider),
     );
 
-/// Ce que l'eleve connecte peut faire de Rejoindre (FI-9a, revue FI-VAGUE-R
-/// R4-01) : la meme regle partout ou une carte de seance propose d'entrer
-/// (Accueil, Mes groupes, Espace groupe, accueils de demonstration).
-/// [ferme] : seances fermees, Rejoindre est retire et la copie le dit ;
-/// [enLecture] : l'acces se lit encore, Rejoindre reste present et inerte.
-/// Une lecture absente ou en echec ne change rien, et jamais selon un solde.
+/// Ce que l'eleve connecte peut faire de Rejoindre : la meme regle partout ou
+/// une carte de seance propose d'entrer (Accueil, Mes groupes, Espace groupe,
+/// accueils de demonstration). [ferme] : seances fermees, Rejoindre est retire
+/// et la copie le dit ; [enLecture] : l'acces se lit encore, Rejoindre reste
+/// present et inerte. Une lecture absente ou en echec ne change rien, et jamais
+/// selon un solde.
 ({bool ferme, bool enLecture}) rejoindreSelonAcces(
   AsyncValue<AccesBeneficiaire?> acces,
 ) => (
@@ -139,10 +136,9 @@ final Provider<AsyncValue<AccesBeneficiaire?>> accesAppelantProvider =
   enLecture: accesEnAttente(acces),
 );
 
-/// Lot (B), 02/11/2026 : vrai quand les seances de [eleveId] sont fermees,
-/// lu par le tuteur sur l'acces du foyer. Le tuteur ne propose alors pas
-/// « Rejoindre » pour cet enfant ; le serveur refuse de toute facon (porte
-/// `acces_paye`). Une lecture absente ou en echec ne ferme rien.
+/// Le tuteur ne propose alors pas « Rejoindre » pour cet enfant ; le serveur
+/// refuse de toute facon (porte `acces_paye`). Une lecture absente ou en echec
+/// ne ferme rien.
 bool seancesFermeesPour(WidgetRef ref, String eleveId) =>
     ouvertureSeances(ref.watch(accesEleveProvider(eleveId)).value) ==
     OuvertureSeances.fermees;
@@ -165,20 +161,20 @@ enum OuvertureSeances {
   /// La periode est financee : les seances payantes sont ouvertes.
   ouvertes,
 
-  /// Une seance d'essai reste (FIN4-10) : la prochaine seance est ouverte.
+  /// Une seance d'essai reste : la prochaine seance est ouverte.
   essai,
 
-  /// Ni periode financee ni essai restant (FIN4-13) : Rejoindre est
-  /// indisponible, l'enfant lit la copie neutre.
+  /// Ni periode financee ni essai restant : Rejoindre est indisponible,
+  /// l'enfant lit la copie neutre.
   fermees,
 
   /// La source ne dit rien : l'ecran garde son affichage d'avant.
   inconnue,
 }
 
-/// L'ouverture des seances d'apres l'acces rendu. Pure, sans solde : seuls
-/// la periode financee (`seancesPayantesOuvertes`) et les compteurs d'essai
-/// rendus comptent (FI2, FIN4-08, FIN4-13).
+/// L'ouverture des seances d'apres l'acces rendu. Pure, sans solde : seuls la
+/// periode financee (`seancesPayantesOuvertes`) et les compteurs d'essai rendus
+/// comptent.
 OuvertureSeances ouvertureSeances(AccesBeneficiaire? acces) {
   if (acces == null) return OuvertureSeances.inconnue;
   if (acces.seancesPayantesOuvertes ?? false) return OuvertureSeances.ouvertes;
@@ -192,15 +188,15 @@ OuvertureSeances ouvertureSeances(AccesBeneficiaire? acces) {
       : OuvertureSeances.inconnue;
 }
 
-/// Vrai tant que la lecture de l'acces n'a rendu ni valeur ni echec (revue
-/// FI-9a) : Rejoindre reste alors present et inerte, comme hors ligne, au
-/// lieu d'etre actif puis de disparaitre. Une relance apres echec garde son
-/// erreur et n'est pas une attente : l'ecran garde son affichage d'avant.
+/// Vrai tant que la lecture de l'acces n'a rendu ni valeur ni echec : Rejoindre
+/// reste alors present et inerte, comme hors ligne, au lieu d'etre actif puis
+/// de disparaitre. Une relance apres echec garde son erreur et n'est pas une
+/// attente : l'ecran garde son affichage d'avant.
 bool accesEnAttente(AsyncValue<Object?> lecture) =>
     lecture.isLoading && !lecture.hasValue && !lecture.hasError;
 
 /// « Essai : n/2 », `null` hors essai. Les deux nombres sont rendus par la
-/// source (FIN4-10), jamais supposes.
+/// source, jamais supposes.
 String? libelleEssai(AccesBeneficiaire? acces) {
   final int? utilises = acces?.essaisUtilises;
   final int? max = acces?.essaisMax;
@@ -240,10 +236,10 @@ String? phraseConservation(FinancesProfil finances) {
       : t.argent.acces.placeConservee(date: dateLongue(fin));
 }
 
-/// La phrase du tuteur (avec [prenom]) ou de l'adulte autonome (sans) sur
-/// la place rendue par la source (FI-BR-08, guide §8 F5) : place liberee,
-/// acces suspendu, ou acces reactive. `null` sans etat de place rendu.
-/// **Jamais pour l'enfant** : sa copie reste neutre, sans cause.
+/// La phrase du tuteur (avec [prenom]) ou de l'adulte autonome (sans) sur la
+/// place rendue par la source : place liberee, acces suspendu, ou acces
+/// reactive. `null` sans etat de place rendu. **Jamais pour l'enfant** : sa
+/// copie reste neutre, sans cause.
 String? phrasePlace(AccesBeneficiaire? acces, {String? prenom}) {
   final EtatPlace? place = acces?.place;
   if (place == null) return null;
@@ -291,7 +287,7 @@ class BandeauPlace extends StatelessWidget {
   /// La cle du bandeau « Accès réactivé ».
   static const Key reactiveKey = Key('acces.place.reactive');
 
-  /// La cle du lien « Payer » d'un acces suspendu pour paiement (FAC-F-01).
+  /// La cle du lien « Payer » d'un acces suspendu pour paiement.
   static const Key payerKey = Key('acces.place.payer');
 
   /// Le bandeau de [acces], `null` sans etat de place rendu.
@@ -338,8 +334,7 @@ class BandeauPlace extends StatelessWidget {
 }
 
 /// La copie des seances fermees d'un ecran d'eleve que lisent l'enfant et
-/// l'adulte autonome (Accueil, Mes groupes, Espace groupe ; contre-revue
-/// FI-VAGUE-CORR) : celle de l'adulte quand la ligne d'acces dit qu'il gere
+/// l'adulte autonome : celle de l'adulte quand la ligne d'acces dit qu'il gere
 /// lui-meme son acces ([AccesBeneficiaire.gereSonAcces]), celle de l'enfant
 /// sinon, et toujours quand l'hote tutoie (mineur, MA4). Aucun role lu :
 /// l'adulte autonome ne lit jamais une copie qui parle d'un tuteur qu'il n'a
@@ -380,9 +375,9 @@ class BandeauAccesAdulte extends StatelessWidget {
   );
 }
 
-/// La copie de l'enfant quand ses seances sont fermees (guide §1.7) : neutre,
-/// sans cause, sans montant, sans action. Le ton « accent » dit une attente,
-/// jamais une faute.
+/// La copie de l'enfant quand ses seances sont fermees : neutre, sans cause,
+/// sans montant, sans action. Le ton « accent » dit une attente, jamais une
+/// faute.
 class BandeauAccesEnfant extends StatelessWidget {
   /// Cree le bandeau.
   const BandeauAccesEnfant({super.key});

@@ -1,7 +1,7 @@
-// CAHIER-C2 (06/11/2026) : l'adaptateur Supabase des etapes des eleves d'une
-// Classe. Une RPC de la migration 20261110600000 : `etapes_eleves_classe`.
-// Le serveur porte la garde (direction, titulaire, ou enseignant effectif
-// d'une seance proche de la Classe).
+// L'adaptateur Supabase des etapes des eleves d'une Classe. Une RPC de la
+// migration 20261110600000 : `etapes_eleves_classe`. Le serveur porte la garde
+// (direction, titulaire, ou enseignant effectif d'une seance proche de la
+// Classe).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

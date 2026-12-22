@@ -1,27 +1,24 @@
-// `PayoutConfirmationSheet` (spec §7.5, §20, §21, §40, §41, §47 ; CPT-PAY-2).
+// `PayoutConfirmationSheet`.
 //
-// La seule surface ou un montant s'affiche malgre le masque : le montant
-// exact, par `MontantArgent`, jamais `MontantSensible` (R-FIN-04, DR-05), et
-// le bouton dit ce montant (« Confirmer le paiement de 212 USD »).
+// La seule surface ou un montant s'affiche malgre le masque : le montant exact,
+// par `MontantArgent`, jamais `MontantSensible`, et le bouton dit ce montant («
+// Confirmer le paiement de 212 USD »).
 //
 // Deroule, toujours dans cet ordre et jamais autrement :
 // 1. preflight obligatoire de la selection (par identifiant **et** version) :
-//    la source rend les prets, les exclus avec leur raison, les totaux par
-//    devise, les prestataires, les plafonds restants ; l'ecran n'additionne
-//    rien (§41) ;
-// 2. confirmation explicite des seuls prets (R-FIN-22, 23), ou « Demander
-//    validation » pour un paiement sensible (§21.4, §40) ;
+// la source rend les prets, les exclus avec leur raison, les totaux par devise,
+// les prestataires, les plafonds restants ; l'ecran n'additionne rien ;
+// 2. confirmation explicite des seuls prets, ou « Demander validation » pour un
+// paiement sensible ;
 // 3. soumission une fois, avec une cle d'idempotence tiree par preflight et
-//    rejouee telle quelle a chaque nouvel essai : un double appui ou une
-//    reponse perdue n'envoient qu'une fois (DR-13) ; le bouton est en cours
-//    des l'appui ;
-// 4. suivi rendu par le prestataire : jamais « Reussi » sur simple appui
-//    (§5.3), un paiement envoye n'est pas un paiement confirme (§47).
+// rejouee telle quelle a chaque nouvel essai : un double appui ou une reponse
+// perdue n'envoient qu'une fois ; le bouton est en cours des l'appui ;
+// 4. suivi rendu par le prestataire : jamais « Reussi » sur simple appui, un
+// paiement envoye n'est pas un paiement confirme.
 //
 // Etats d'echec honnetes : un refus de la source dit que rien n'est parti et
-// pourquoi (version changee : « Le montant a ete recalcule », R-FIN-18) ; une
-// erreur sans reponse dit que l'issue est inconnue et que reessayer renvoie
-// la meme demande. Hors ligne, aucun bouton d'envoi.
+// pourquoi ; une erreur sans reponse dit que l'issue est inconnue et que
+// reessayer renvoie la meme demande. Hors ligne, aucun bouton d'envoi.
 
 import 'dart:async';
 
@@ -200,7 +197,7 @@ class ControleurConfirmationPayout extends ChangeNotifier {
   _Phase _phase = _Phase.controle;
   PreflightLot? _lot;
 
-  /// Les obligations telles que relues apres un recalcul (R-FIN-18).
+  /// Les obligations telles que relues apres un recalcul.
   late final Map<String, ObligationPayable> _obligations =
       <String, ObligationPayable>{
         for (final ObligationPayable o in _selection) o.id: o,
@@ -599,7 +596,7 @@ class ControleurConfirmationPayout extends ChangeNotifier {
 }
 
 /// Le libelle du bouton de confirmation : il dit toujours le montant exact
-/// rendu par la source (DR-05), jamais un montant masque.
+/// rendu par la source, jamais un montant masque.
 String libelleConfirmer(PreflightLot lot) {
   final c = t.comptable.paiements.confirmation;
   final String montants = lot.totauxParDevise.map(formaterMontant).join(' + ');
@@ -607,7 +604,7 @@ String libelleConfirmer(PreflightLot lot) {
   return c.confirmerLot(n: lot.prets.length, montants: montants);
 }
 
-/// La confirmation d'un paiement seul (§7.5, §40).
+/// La confirmation d'un paiement seul.
 class _DetailUnique extends StatelessWidget {
   const _DetailUnique({required this.obligation, required this.lot});
 
@@ -688,7 +685,7 @@ class _DetailUnique extends StatelessWidget {
   }
 }
 
-/// Le resume du preflight d'un lot (§41) : « 18 prets / 3 exclus ».
+/// Le resume du preflight d'un lot : « 18 prets / 3 exclus ».
 class _ResumeLot extends StatelessWidget {
   const _ResumeLot({required this.lot});
 
@@ -746,7 +743,7 @@ class _ResumeLot extends StatelessWidget {
   }
 }
 
-/// Les exclus du lot, chacun avec sa raison rendue (R-FIN-22).
+/// Les exclus du lot, chacun avec sa raison rendue.
 class _Exclus extends StatelessWidget {
   const _Exclus({required this.exclus});
 
@@ -771,7 +768,7 @@ class _Exclus extends StatelessWidget {
   }
 }
 
-/// Le nouveau montant d'une obligation recalculee (R-FIN-18), exact.
+/// Le nouveau montant d'une obligation recalculee, exact.
 class _NouveauMontant extends StatelessWidget {
   const _NouveauMontant({required this.obligation});
 

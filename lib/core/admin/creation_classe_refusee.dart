@@ -1,18 +1,15 @@
-/// CAND-Q15, lot creer_groupe (21/10/2026) : le refus, par le serveur, de
-/// creer une classe avec l'enseignant choisi.
+/// Lot creer_groupe : le refus, par le serveur, de creer une classe avec
+/// l'enseignant choisi.
 ///
 /// Depuis la migration `20261021210200`, `creer_groupe` passe par le predicat
-/// d'affectation (piece d'identite validee, date d'acces, profil enseignant,
-/// genre connu, plafond hebdomadaire, collisions ; pas la couverture par les
-/// disponibilites, decision du directeur). Le serveur refuse donc
-/// legitimement : ces refus sont une reponse, et l'ecran dit une phrase par
-/// motif. **Jamais le texte SQL** : « plafond horaire enseignant dépassé » est
-/// technique, et en francais meme dans l'interface arabe. Un motif inconnu
-/// donne une phrase generique honnete.
+/// d'affectation. Le serveur refuse donc legitimement : ces refus sont une
+/// reponse, et l'ecran dit une phrase par motif. **Jamais le texte SQL** : «
+/// plafond horaire enseignant dépassé » est technique, et en francais meme dans
+/// l'interface arabe. Un motif inconnu donne une phrase generique honnete.
 ///
-/// Hors d'un fichier `port_*.dart` a dessein (`AGENTS.md`, contrat commun) :
-/// `PortCreationClasse` et `ServiceGroupes` gardent leur signature ; seul
-/// l'adaptateur Supabase traduit l'erreur.
+/// Hors d'un fichier `port_*.dart` a dessein : `PortCreationClasse` et
+/// `ServiceGroupes` gardent leur signature ; seul l'adaptateur Supabase traduit
+/// l'erreur.
 library;
 
 import 'dart:convert' show jsonDecode;
@@ -51,16 +48,16 @@ enum MotifRefusCreationClasse {
   /// `sessions_no_teacher_overlap`).
   chevauchementSeance,
 
-  /// C1 (02/11/2026) : deux creneaux de la classe elle-meme se chevauchent
-  /// (DETAIL `{"creneaux_propres": true}`, migration 20261105200000).
+  /// Deux creneaux de la classe elle-meme se chevauchent (DETAIL
+  /// `{"creneaux_propres": true}`, migration 20261105200000).
   chevauchementCreneauxPropres,
 
-  /// FN-113 : l'enseignant tient deja le nombre maximum de Classes actives
+  /// L'enseignant tient deja le nombre maximum de Classes actives
   /// (`plafond_classes_atteint`, reglage `enseignant.classes_max`, migration
   /// 20261022000200). Le DETAIL du serveur donne les deux nombres.
   plafondClasses,
 
-  /// FN-113 : les creneaux envoyes sont refuses (`CreneauxInvalides`,
+  /// Les creneaux envoyes sont refuses (`CreneauxInvalides`,
   /// `CreneauxEnDouble`, SQLSTATE 22023).
   creneaux,
 
@@ -99,8 +96,7 @@ class ConflitHoraire {
   /// Le fuseau IANA de la classe en conflit.
   final String? fuseau;
 
-  /// La date locale (`AAAA-MM-JJ`) d'une seance datee ; nulle pour un horaire
-  /// recurrent.
+  /// La date locale d'une seance datee ; nulle pour un horaire recurrent.
   final String? date;
 
   @override
@@ -169,17 +165,17 @@ class CreationClasseRefusee implements Exception {
   /// garde.
   final MotifRefusCreationClasse motif;
 
-  /// FN-113 : pour [MotifRefusCreationClasse.plafondClasses], le nombre de
-  /// Classes actives de l'enseignant, lu dans le DETAIL du serveur ; `null`
-  /// s'il ne s'y lit pas (rien n'est invente).
+  /// Pour [MotifRefusCreationClasse.plafondClasses], le nombre de Classes
+  /// actives de l'enseignant, lu dans le DETAIL du serveur ; `null` s'il ne s'y
+  /// lit pas (rien n'est invente).
   final int? actives;
 
-  /// FN-113 : le maximum fixe dans les Regles, lu dans le DETAIL ; `null`
-  /// s'il ne s'y lit pas.
+  /// Le maximum fixe dans les Regles, lu dans le DETAIL ; `null` s'il ne s'y
+  /// lit pas.
   final int? maximum;
 
-  /// C1 : pour un chevauchement, la classe et l'heure en conflit lues dans
-  /// le DETAIL ; `null` si le serveur ne les donne pas.
+  /// Pour un chevauchement, la classe et l'heure en conflit lues dans le DETAIL
+  /// ; `null` si le serveur ne les donne pas.
   final ConflitHoraire? conflit;
 
   @override
@@ -205,8 +201,8 @@ _prefixes = <(String, MotifRefusCreationClasse)>[
     MotifRefusCreationClasse.chevauchementClasse,
   ),
   ('chevauchement avec une s', MotifRefusCreationClasse.chevauchementSeance),
-  // FN-113 : codes leves par creer_classe_creneaux_admin et le predicat
-  // d'affectation, jusqu'ici rendus par la phrase generique.
+  // Codes leves par creer_classe_creneaux_admin et le predicat d'affectation,
+  // jusqu'ici rendus par la phrase generique.
   (messagePlafondClasses, MotifRefusCreationClasse.plafondClasses),
   ('creneauxinvalides', MotifRefusCreationClasse.creneaux),
   ('creneauxendouble', MotifRefusCreationClasse.creneaux),
@@ -220,8 +216,8 @@ MotifRefusCreationClasse motifRefusCreationClasse({
   required String message,
 }) {
   if (code == '42501') return MotifRefusCreationClasse.reservee;
-  // C1 : la contrainte sessions_no_teacher_overlap, si un chemin la laisse
-  // encore passer, est un chevauchement de seance, pas un refus inconnu.
+  // La contrainte sessions_no_teacher_overlap, si un chemin la laisse encore
+  // passer, est un chevauchement de seance, pas un refus inconnu.
   if (code == '23P01') return MotifRefusCreationClasse.chevauchementSeance;
   final String m = message.trim().toLowerCase();
   for (final (String prefixe, MotifRefusCreationClasse motif) in _prefixes) {

@@ -1,6 +1,5 @@
-// MUSHAF-MODES (decisions de l'orchestrateur du 11/10/2026) : « Lecture
-// agrandie » et « Focus » avec la mise en page de Medine suivent la page du
-// Mushaf. (a) credits hors de l'ecran, (b) meme navigation, (c) zone de
+// « Lecture agrandie » et « Focus » avec la mise en page de Medine suivent la
+// page du Mushaf. (a) credits hors de l'ecran, (b) meme navigation, (c) zone de
 // lecture pleine hauteur, (d) focus hors classe : la page ouverte, (e) le texte
 // KFGQPC va avec UthmanicHafs et seulement avec elle, (f) plus de note de zoom
 // borne, (g) interligne fixe et proportionnelle, (h) versets en texte continu,
@@ -33,9 +32,7 @@ import '../../support/mushaf_15l.dart';
 const Size _telephone = Size(390, 844);
 const Size _bureau = Size(1440, 900);
 
-// Directeur, 11/11/2026 (lot SALLE-ORDINATEUR) : le rendu « Focus » est
-// retire du choix ; un focus garde ou recu de la classe se montre en page du
-// mushaf. Ses cas propres sont remplaces par ce repli.
+// Ses cas propres sont remplaces par ce repli.
 const List<ModeRenduCoran> _modes = <ModeRenduCoran>[
   ModeRenduCoran.versetAgrandi,
 ];
@@ -294,7 +291,7 @@ void main() {
             ActionPrincipale,
             t.eleve.coran.reduire,
           );
-          // Jamais grise (regle BOUTONS-GRISES) : actif, meme au maximum.
+          // Jamais grise : actif, meme au maximum.
           expect(tester.widget<ActionPrincipale>(agrandir).onPress, isNotNull);
           expect(tester.widget<ActionPrincipale>(reduire).onPress, isNotNull);
           expect(find.textContaining(t.tc.coran.zoom.maximale), findsNothing);

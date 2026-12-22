@@ -1,6 +1,5 @@
-// Le titre de la page de suivi de l'eleve est le libelle de l'onglet actif
-// (garde-cap, 11/11/2026) : « Ma classe » pour l'eleve, « Suivi » pour l'eleve
-// adulte (barre du lot B2, capacite « eleve autonome »). Vrai routeur, vraie
+// Le titre de la page de suivi de l'eleve est le libelle de l'onglet actif : «
+// Ma classe » pour l'eleve, « Suivi » pour l'eleve adulte. Vrai routeur, vraie
 // coquille.
 
 import 'package:flutter/material.dart';

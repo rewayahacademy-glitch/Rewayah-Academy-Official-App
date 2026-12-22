@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'port_placement.dart';
 import 'reponse_geste.dart';
 
-/// L'adaptateur du placement (CONTRAT-V1 §3.3).
+/// L'adaptateur du placement.
 class PlacementSupabase implements PortPlacement {
   /// Cree l'adaptateur.
   const PlacementSupabase(this._client);

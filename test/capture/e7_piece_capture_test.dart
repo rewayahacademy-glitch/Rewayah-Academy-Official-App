@@ -1,6 +1,6 @@
-// Lot E7 : captures de preuve de la piece d'identite, avant et apres
-// (variable `PHASE`, par defaut `apres`). Ecran a l'ouverture, puis type
-// choisi, 390 x 844 et 1440 x 900, clair. Jamais sans `CAPTURE_DIR`.
+// Captures de preuve de la piece d'identite, avant et apres (variable `PHASE`,
+// par defaut `apres`). Ecran a l'ouverture, puis type choisi, 390 x 844 et 1440
+// x 900, clair. Jamais sans `CAPTURE_DIR`.
 
 import 'dart:io';
 import 'dart:typed_data';

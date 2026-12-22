@@ -94,3 +94,7 @@ lib/features/documents_attestes/mise_en_pages.dart | PAPIER (directeur, 22/12/20
 lib/features/documents_attestes/textes_attestes.dart | Deplacement : le nom d'un engagement, lu par l'ecran sans charger le dessin
 lib/features/revenus_enseignant/detail_papier.dart | DOCUMENTS (directeur, 22/12/2026 : « les users aussi doivent pouvoir télécharger des documents ») : le detail du mois d'un enseignant ; reutilise DessinListe
 lib/core/marque/contact_academie.dart | WHATSAPP (directeur, 22/12/2026) : le numero officiel, ecrit une fois pour l'aide et les papiers ; jamais sur un ecran sans compte
+lib/features/admin_eleves/requete_eleves.dart | Deplacement (premier chargement) : la lecture des eleves, sans la page, que la veille de fraicheur invalide
+lib/features/admin_familles/requete_familles.dart | Deplacement (premier chargement) : la lecture des familles, sans la page
+lib/features/com_studio/vue_studio.dart | Deplacement (premier chargement) : les adresses du Studio, sans la page
+lib/core/fluidite/repos.dart | Premier chargement (22/12/2026) : attendre le repos sans tourner a vide ; remplace deux scheduleTask(idle)

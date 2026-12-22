@@ -1,5 +1,5 @@
-// COMPTE-A-REBOURS-JOURS (directeur, 12/11/2026) : un cours a plus d'un jour
-// ne se dit jamais en heures (« Cours dans 110 h 14 »), il se dit en jours.
+// Un cours a plus d'un jour ne se dit jamais en heures (« Cours dans 110 h 14
+// »), il se dit en jours.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

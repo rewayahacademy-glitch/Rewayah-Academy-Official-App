@@ -1,12 +1,11 @@
-// COUPE-MOTS-FOND-1 : le balayage des ecrans par la garde du rendu
-// (`garde_coupe_mots_rendu.dart`).
+// Le balayage des ecrans par la garde du rendu (`garde_coupe_mots_rendu.dart`).
 //
-// Chaque ecran est monte, avec les vraies polices, a chaque gabarit de la
-// fiche (320 x 568 texte x2, 390 x 844, 1440 x 900 texte x2), en francais
-// (LTR) et en arabe (RTL), en interface standard et en Interface guidee ;
-// la page est defilee de haut en bas et chaque paragraphe visible est
-// mesure. Un ecran est soit une page isolee sur ses doubles, soit une
-// coquille de role en demonstration sur son routeur, a une adresse.
+// Chaque ecran est monte, avec les vraies polices, a chaque gabarit de la fiche
+// (320 x 568 texte x2, 390 x 844, 1440 x 900 texte x2), en francais (LTR) et en
+// arabe (RTL), en interface standard et en Interface guidee ; la page est
+// defilee de haut en bas et chaque paragraphe visible est mesure. Un ecran est
+// soit une page isolee sur ses doubles, soit une coquille de role en
+// demonstration sur son routeur, a une adresse.
 //
 // Donnees : doubles en memoire et demonstrations, jamais un service reel.
 

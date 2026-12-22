@@ -1,6 +1,6 @@
-// Fonctions pures de l'Historique du tuteur (lot E, sous-paquet 2) : statut
-// apres la seance, filtres, durees, dates, fuseau, lecture des classes des
-// seances, groupement des visites.
+// Fonctions pures de l'Historique du tuteur : statut apres la seance, filtres,
+// durees, dates, fuseau, lecture des classes des seances, groupement des
+// visites.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';

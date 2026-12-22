@@ -1,6 +1,5 @@
-// CPT-CTR-1 : « Nouvelle obligation ». Prerempli, propose, saisi en dernier
-// (K-57) ; creation seulement avec la capacite ; une seule ecriture, avec sa
-// cle d'idempotence ; cinq etats.
+// Prerempli, propose, saisi en dernier (K-57) ; creation seulement avec la
+// capacite ; une seule ecriture, avec sa cle d'idempotence ; cinq etats.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

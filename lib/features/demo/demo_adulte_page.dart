@@ -1,39 +1,33 @@
-// La coquille de l'eleve adulte en demonstration : /demo/adulte (hors
-// production, EA-1b).
+// La coquille de l'eleve adulte en demonstration : /demo/adulte.
 //
 // Sans parametre : les liens vers les ecrans, les situations et les variantes.
 // Avec `ecran` (accueil, maClasse, coran, forfaitFamille, maFamille,
-// notifications, invitationRecue, invitationSansCompte...), `etat` (un des
-// 25 cas du doc section 18), `titulaire=femme` et `vue=conjoint` : la VRAIE
-// coquille (`NavShell`) a trois destinations, Accueil, Ma classe, Coran
-// (MON-ESPACE-ADULTE-SUPPR, 11/11/2026 : « Mon espace » de l'eleve adulte
-// est supprime sur ordre du directeur). « Ma famille » ouvre la coquille du
-// tuteur existante sur le VRAI Foyer (F20), jamais une destination de plus.
+// notifications, invitationRecue, invitationSansCompte...), `etat` (un des 25
+// cas du doc section 18), `titulaire=femme` et `vue=conjoint` : la VRAIE
+// coquille (`NavShell`) a trois destinations, Accueil, Ma classe, Coran. « Ma
+// famille » ouvre la coquille du tuteur existante sur le VRAI Foyer (F20),
+// jamais une destination de plus.
 //
 // Aucun role serveur n'est change : la demonstration choisit la coquille, le
 // role reel reste lu du jeton. Aucun appel serveur (K-28).
 //
-// L'Accueil (EA-2) et Ma classe (EA-3) sont les vrais ecrans ; les vraies
-// sous-pages du Compte (informations, paiements, securite,
-// aide, informations legales) restent ouvertes par leur adresse,
-// avec un retour vers l'Accueil (MON-ESPACE-ADULTE-SUPPR, 11/11/2026 : Mon
-// espace, qui les ouvrait, est supprime ; « Mes accords » et « Cours et
-// acces », ses rubriques sans source ni page, avec lui). Forfait famille
-// porte « Quitter le forfait famille » (EA-8) et le lien « Demande de
-// reprise du foyer » (EA-11). Coran (PT-B) : aucun corpus n'est embarque
-// dans la demonstration ; l'onglet dit que le Coran est disponible apres
-// connexion (`CoranDemoAdulte`), sans serveur.
+// L'Accueil et Ma classe sont les vrais ecrans ; les vraies sous-pages du
+// Compte (informations, paiements, securite, aide, informations legales)
+// restent ouvertes par leur adresse, avec un retour vers l'Accueil. Forfait
+// famille porte « Quitter le forfait famille » et le lien « Demande de reprise
+// du foyer ». Coran (PT-B) : aucun corpus n'est embarque dans la demonstration
+// ; l'onglet dit que le Coran est disponible apres connexion
+// (`CoranDemoAdulte`), sans serveur.
 //
-// EA-11 : la demande de reprise du second adulte (`ecran=repriseFoyer`), la
+// La demande de reprise du second adulte (`ecran=repriseFoyer`), la
 // notification du titulaire et sa decision (`ecran=repriseTitulaire`, aussi
-// depuis la ligne de la place de Ma famille), puis les etats rendus (cas 16
-// a 20 du doc section 18), dans la cloche de la personne concernee.
+// depuis la ligne de la place de Ma famille), puis les etats rendus (cas 16 a
+// 20 du doc section 18), dans la cloche de la personne concernee.
 //
-// EA-8 : la place occupee de Ma famille porte « Retirer ma conjointe » ou
-// « Retirer mon conjoint », la place en delai ouvre « Nouvelle invitation
-// indisponible » ; apres un depart, la cloche de l'Accueil de l'AUTRE adulte
-// ouvre le centre de notifications existant avec la notification du doc
-// section 9.3 (F16).
+// La place occupee de Ma famille porte « Retirer ma conjointe » ou « Retirer
+// mon conjoint », la place en delai ouvre « Nouvelle invitation indisponible »
+// ; apres un depart, la cloche de l'Accueil de l'AUTRE adulte ouvre le centre
+// de notifications existant avec la notification du doc section 9.3 (F16).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -114,45 +108,43 @@ import 'repere_demonstration.dart';
 /// Les ecrans de la demonstration. Les trois premiers sont les
 /// destinations de la coquille, dans leur ordre.
 enum EcranDemoAdulte {
-  /// Accueil (EA-2).
+  /// Accueil.
   accueil,
 
-  /// Ma classe (EA-3).
+  /// Ma classe.
   maClasse,
 
   /// Coran.
   coran,
 
-  /// Forfait famille du second adulte (EA-4), avec « Quitter le forfait
-  /// famille » (EA-8).
+  /// Forfait famille du second adulte, avec « Quitter le forfait famille ».
   forfaitFamille,
 
-  /// Ma famille : la coquille du tuteur sur le Foyer (EA-5).
+  /// Ma famille : la coquille du tuteur sur le Foyer.
   maFamille,
 
-  /// Paiements (EA-4).
+  /// Paiements.
   paiements,
 
-  /// Mes informations (EA-4).
+  /// Mes informations.
   informations,
 
-  /// Connexion et securite (EA-4).
+  /// Connexion et securite.
   securite,
 
-  /// Aide et contact (EA-4).
+  /// Aide et contact.
   aide,
 
-  /// Paiements du foyer, ouverts depuis Ma famille (EA-5) : les soldes, le
-  /// bouton « Recharger » et l'historique pour le titulaire (EA-9).
+  /// Paiements du foyer, ouverts depuis Ma famille : les soldes, le bouton «
+  /// Recharger » et l'historique pour le titulaire.
   paiementsFoyer,
 
-  /// La recharge, ouverte par « Recharger » (EA-9) : beneficiaires, offres,
-  /// verification et paiement (EA-10).
+  /// La recharge, ouverte par « Recharger » : beneficiaires, offres,
+  /// verification et paiement.
   recharge,
 
-  /// La place adulte, ouverte depuis sa ligne de Ma famille (EA-8) : occupee,
-  /// « Retirer ma conjointe » ; en delai, « Nouvelle invitation
-  /// indisponible ».
+  /// La place adulte, ouverte depuis sa ligne de Ma famille : occupee, «
+  /// Retirer ma conjointe » ; en delai, « Nouvelle invitation indisponible ».
   placeAdulte,
 
   /// Le formulaire d'ajout d'un profil eleve, ouvert depuis Ma famille.
@@ -169,58 +161,57 @@ enum EcranDemoAdulte {
   ajouterMaFamille,
 
   /// Inviter la conjointe ou le conjoint, ouvert depuis la place libre de Ma
-  /// famille (EA-6).
+  /// famille.
   inviterConjoint,
 
-  /// L'invitation envoyee, ouverte depuis sa ligne de Ma famille (EA-6).
+  /// L'invitation envoyee, ouverte depuis sa ligne de Ma famille.
   invitationEnvoyee,
 
-  /// « A propos du forfait famille », ouvert depuis Ma famille (EA-5c, E6).
+  /// « A propos du forfait famille », ouvert depuis Ma famille.
   aProposForfait,
 
   /// « Creer mon profil eleve », ouvert depuis Ma famille : la page
-  /// indisponible existante (DB-FOY-01, EA-BR-19).
+  /// indisponible existante.
   creerMonProfil,
 
-  /// Apres « Creer le profil » en demonstration : rien n'a ete cree, et la
-  /// page le dit (EA-5c).
+  /// Apres « Creer le profil » en demonstration : rien n'a ete cree, et la page
+  /// le dit.
   profilNonCree,
 
-  /// Les notifications, ouvertes par la cloche de l'Accueil (EA-7) : le
+  /// Les notifications, ouvertes par la cloche de l'Accueil : le
   /// `NotificationsPage` existant.
   notifications,
 
-  /// L'invitation recue par le second adulte, ouverte depuis sa notification
-  /// (EA-7), dans son propre compte.
+  /// L'invitation recue par le second adulte, ouverte depuis sa notification,
+  /// dans son propre compte.
   invitationRecue,
 
-  /// L'invitation ouverte sans compte (lien du message, EA-7) : hors de
-  /// toute coquille, vers la connexion existante.
+  /// L'invitation ouverte sans compte : hors de toute coquille, vers la
+  /// connexion existante.
   invitationSansCompte,
 
   /// La demande de reprise du foyer du second adulte, ouverte depuis Forfait
-  /// famille ou sa notification (EA-11).
+  /// famille ou sa notification.
   repriseFoyer,
 
-  /// La demande de reprise vue par le titulaire, ouverte depuis sa
-  /// notification ou la ligne de la place de Ma famille (EA-11).
+  /// La demande de reprise vue par le titulaire, ouverte depuis sa notification
+  /// ou la ligne de la place de Ma famille.
   repriseTitulaire,
 
-  /// L'historique des seances passees, ouvert par « Voir tout » des
-  /// dernieres seances de l'Accueil (DASH-EA-PROD).
+  /// L'historique des seances passees, ouvert par « Voir tout » des dernieres
+  /// seances de l'Accueil.
   seancesPassees,
 
-  /// Mes mouvements, ouverts depuis Paiements par l'eleve adulte autonome
-  /// (FI-9b).
+  /// Mes mouvements, ouverts depuis Paiements par l'eleve adulte autonome.
   mesMouvements,
 
   /// La recharge de l'eleve adulte autonome, ouverte par « Recharger » de
-  /// Paiements (FI-9b) : le meme moteur que celle du foyer, son seul profil
-  /// coche (`eleve=`).
+  /// Paiements : le meme moteur que celle du foyer, son seul profil coche
+  /// (`eleve=`).
   maRecharge,
 }
 
-/// Les ecrans ranges sous l'Accueil : la cloche y mene (EA-7).
+/// Les ecrans ranges sous l'Accueil : la cloche y mene.
 const Set<EcranDemoAdulte> _ecransSousAccueil = <EcranDemoAdulte>{
   EcranDemoAdulte.notifications,
   EcranDemoAdulte.invitationRecue,
@@ -245,9 +236,9 @@ const Set<EcranDemoAdulte> _ecransFoyer = <EcranDemoAdulte>{
   EcranDemoAdulte.repriseTitulaire,
 };
 
-/// Les ecrans des finances de l'eleve adulte autonome (FI-9b), dans SA
-/// coquille : jamais au titulaire d'une famille ni au second adulte
-/// rattache, qui n'ont pas de finances personnelles a lire ici (F7).
+/// Les ecrans des finances de l'eleve adulte autonome, dans SA coquille :
+/// jamais au titulaire d'une famille ni au second adulte rattache, qui n'ont
+/// pas de finances personnelles a lire ici (F7).
 const Set<EcranDemoAdulte> _ecransAutonome = <EcranDemoAdulte>{
   EcranDemoAdulte.mesMouvements,
   EcranDemoAdulte.maRecharge,
@@ -276,28 +267,25 @@ const Set<EcranDemoAdulte> _ecransAjouterMaFamille = <EcranDemoAdulte>{
 };
 
 /// Les situations « pendant une mutation » du doc section 18 (22, 23) : la
-/// demonstration les montre sur l'invitation, quel que soit l'etat de la
-/// place (EA-6).
+/// demonstration les montre sur l'invitation, quel que soit l'etat de la place.
 bool _mutation(EtatDemoAdulte etat) =>
     etat == EtatDemoAdulte.erreurReseau ||
     etat == EtatDemoAdulte.doubleSoumission;
 
 /// L'ecran que la personne a le droit de voir : l'espace foyer n'est qu'au
-/// titulaire d'un foyer. La regle est celle de la ligne famille
-/// (`DonneesAdulteDemo.ligneFamille`, EA-4c) : seul « Ma famille » ouvre le
-/// Foyer. Le second adulte rattache arrive sur « Forfait famille », ou sur
-/// les paiements du foyer, rendus dans SA coquille (E3) ; l'adulte sans
-/// foyer, ou le second adulte qui n'est pas rattache, sur « Ajouter ma
-/// famille » ; sans ligne, sur l'Accueil (F6, F7 ; Mon espace est supprime,
-/// MON-ESPACE-ADULTE-SUPPR) : jamais les donnees d'un role qui n'y a pas
-/// droit, jamais les enfants.
+/// titulaire d'un foyer. La regle est celle de la ligne famille : seul « Ma
+/// famille » ouvre le Foyer. Le second adulte rattache arrive sur « Forfait
+/// famille », ou sur les paiements du foyer, rendus dans SA coquille (E3) ;
+/// l'adulte sans foyer, ou le second adulte qui n'est pas rattache, sur «
+/// Ajouter ma famille » ; sans ligne, sur l'Accueil : jamais les donnees d'un
+/// role qui n'y a pas droit, jamais les enfants.
 EcranDemoAdulte ecranPermisDemoAdulte(
   EcranDemoAdulte ecran,
   EtatDemoAdulte etat,
   VueDemoAdulte vue,
 ) {
-  // L'invitation recue n'existe que pour le second adulte, et seulement
-  // dans une situation qui en a une (EA-7) : jamais pour le titulaire.
+  // L'invitation recue n'existe que pour le second adulte, et seulement dans
+  // une situation qui en a une : jamais pour le titulaire.
   if (ecran == EcranDemoAdulte.invitationRecue) {
     return vue == VueDemoAdulte.secondAdulte &&
             DonneesAdulteDemo.invitationRecue(etat, GenreTitulaireDemo.homme) !=
@@ -307,7 +295,7 @@ EcranDemoAdulte ecranPermisDemoAdulte(
   }
   // La demande de reprise n'est qu'au second adulte (matrice du doc section
   // 16) : rattache, ou apres une reprise validee, qu'il lit depuis sa
-  // notification (EA-11).
+  // notification.
   if (ecran == EcranDemoAdulte.repriseFoyer) {
     return vue == VueDemoAdulte.secondAdulte &&
             (DonneesAdulteDemo.secondAdultePresent(etat) ||
@@ -315,14 +303,14 @@ EcranDemoAdulte ecranPermisDemoAdulte(
         ? ecran
         : EcranDemoAdulte.accueil;
   }
-  // Forfait famille n'est qu'au second adulte rattache (EA-4c, EA-8).
+  // Forfait famille n'est qu'au second adulte rattache.
   if (ecran == EcranDemoAdulte.forfaitFamille) {
     return DonneesAdulteDemo.ligneFamille(etat, vue) ==
             LigneFamilleDemo.forfaitFamille
         ? ecran
         : EcranDemoAdulte.accueil;
   }
-  // Les finances personnelles (FI-9b) : a l'adulte autonome seulement.
+  // Les finances personnelles : a l'adulte autonome seulement.
   if (_ecransAutonome.contains(ecran)) {
     return _autonome(etat, vue) ? ecran : EcranDemoAdulte.accueil;
   }
@@ -363,10 +351,9 @@ EcranDemoAdulte ecranPermisDemoAdulte(
           _mutation(etat),
     EcranDemoAdulte.invitationEnvoyee =>
       place is InvitationEnvoyee || _mutation(etat),
-    // La place occupee (retrait) ou en delai (son detail), EA-8.
     EcranDemoAdulte.placeAdulte =>
       place is PlaceOccupee || place is DelaiEnCours,
-    // La demande de reprise, seulement s'il y en a une pour lui (EA-11).
+    // La demande de reprise, seulement s'il y en a une pour lui.
     EcranDemoAdulte.repriseTitulaire =>
       DonneesAdulteDemo.repriseTitulaire(etat) != null,
     _ => true,
@@ -473,11 +460,39 @@ String libelleEcranDemoAdulte(EcranDemoAdulte ecran) => switch (ecran) {
 };
 
 /// Le libelle d'une situation (doc section 18).
-String libelleEtatDemoAdulte(EtatDemoAdulte etat) =>
-    t['adulte.demo.etats.${etat.name}'] as String;
+String libelleEtatDemoAdulte(EtatDemoAdulte etat) {
+  final e = t.adulte.demo.etats;
+  return switch (etat) {
+    EtatDemoAdulte.adulteSeul => e.adulteSeul,
+    EtatDemoAdulte.titulaireSansConjoint => e.titulaireSansConjoint,
+    EtatDemoAdulte.invitationEnAttente => e.invitationEnAttente,
+    EtatDemoAdulte.invitationExpiree => e.invitationExpiree,
+    EtatDemoAdulte.invitationAnnulee => e.invitationAnnulee,
+    EtatDemoAdulte.conjointActif => e.conjointActif,
+    EtatDemoAdulte.conjointQuitte => e.conjointQuitte,
+    EtatDemoAdulte.conjointRetire => e.conjointRetire,
+    EtatDemoAdulte.delai60 => e.delai60,
+    EtatDemoAdulte.nouvelleDemande => e.nouvelleDemande,
+    EtatDemoAdulte.validationEnAttente => e.validationEnAttente,
+    EtatDemoAdulte.validationRefusee => e.validationRefusee,
+    EtatDemoAdulte.secondDepart => e.secondDepart,
+    EtatDemoAdulte.delai120 => e.delai120,
+    EtatDemoAdulte.departsSuivants => e.departsSuivants,
+    EtatDemoAdulte.repriseDemandee => e.repriseDemandee,
+    EtatDemoAdulte.repriseRefuseeParTitulaire => e.repriseRefuseeParTitulaire,
+    EtatDemoAdulte.repriseSansReponse => e.repriseSansReponse,
+    EtatDemoAdulte.repriseValidee => e.repriseValidee,
+    EtatDemoAdulte.repriseRefusee => e.repriseRefusee,
+    EtatDemoAdulte.dejaDansUnAutreFoyer => e.dejaDansUnAutreFoyer,
+    EtatDemoAdulte.erreurReseau => e.erreurReseau,
+    EtatDemoAdulte.doubleSoumission => e.doubleSoumission,
+    EtatDemoAdulte.notificationDansLApplication =>
+      e.notificationDansLApplication,
+    EtatDemoAdulte.emancipation => e.emancipation,
+  };
+}
 
-/// Les trois destinations de l'eleve adulte en demonstration (UX_REVIEW_07
-/// ligne 1, sans Mon espace depuis MON-ESPACE-ADULTE-SUPPR) : le chemin est
+/// Les trois destinations de l'eleve adulte en demonstration : le chemin est
 /// l'ecran de la demonstration, la coquille ne le lit pas.
 List<Destination> destinationsEleveAdulte() => <Destination>[
   Destination(
@@ -684,8 +699,8 @@ class DemoAdultePage extends StatelessWidget {
               ),
             ),
           ),
-          // EA-7 : l'invitation recue dans le compte du second adulte, par la
-          // cloche de son Accueil ; puis l'invitation ouverte sans compte.
+          // L'invitation recue dans le compte du second adulte, par la cloche
+          // de son Accueil ; puis l'invitation ouverte sans compte.
           LienFleche(
             key: const ValueKey<String>('lien-invitation-recue'),
             libelle: femme
@@ -804,10 +819,10 @@ class CoquilleAdulteDemo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final EcranDemoAdulte vu = ecranPermisDemoAdulte(ecran, etat, vue);
-    // Sans compte, aucune coquille. Dans l'application, « Continuer » mene a
-    // la connexion existante (EA-7) ; depuis la demonstration, il revient a
-    // la liste : la vraie connexion appellerait le vrai service
-    // d'authentification (K-28, F24, relecture EA-RC).
+    // Sans compte, aucune coquille. Dans l'application, « Continuer » mene a la
+    // connexion existante ; depuis la demonstration, il revient a la liste : la
+    // vraie connexion appellerait le vrai service d'authentification (K-28,
+    // F24, relecture EA-RC).
     if (vu == EcranDemoAdulte.invitationSansCompte) {
       return RepereDemonstration(
         child: InvitationSansComptePage(
@@ -822,8 +837,7 @@ class CoquilleAdulteDemo extends StatelessWidget {
     }
     final List<Destination> destinations = destinationsEleveAdulte();
     // Les pages hors des trois destinations (sous-pages du Compte, forfait
-    // famille, cloche) gardent l'Accueil allume, ou elles reviennent
-    // (MON-ESPACE-ADULTE-SUPPR : Mon espace n'existe plus).
+    // famille, cloche) gardent l'Accueil allume, ou elles reviennent.
     final bool sousAccueil = _ecransSousAccueil.contains(vu);
     final bool horsDestinations =
         !sousAccueil && vu.index > EcranDemoAdulte.coran.index;
@@ -832,7 +846,7 @@ class CoquilleAdulteDemo extends StatelessWidget {
         : vu.index;
     void versAccueil() => context.go(_adresse(EcranDemoAdulte.accueil));
     void versPaiements() => context.go(_adresse(EcranDemoAdulte.paiements));
-    // L'eleve adulte autonome et sa finance de demonstration (FI-9b).
+    // L'eleve adulte autonome et sa finance de demonstration.
     final bool autonome = _autonome(etat, vue);
     final FinancesProfil mesFinances = DonneesFinanceDemo.financesAdulte(
       profilId: DonneesAdulteDemo.idVue(genre, vue),
@@ -854,12 +868,12 @@ class CoquilleAdulteDemo extends StatelessWidget {
         reseauCoupe: reseauCoupe,
       ),
     );
-    // L'invitation recue par le second adulte, et sa notification (EA-7,
-    // EA-BR-20) : jamais pour le titulaire.
+    // L'invitation recue par le second adulte, et sa notification : jamais pour
+    // le titulaire.
     final EtatInvitationRecue? invitation = vue == VueDemoAdulte.secondAdulte
         ? DonneesAdulteDemo.invitationRecue(etat, genre)
         : null;
-    // Apres un depart, la notification de l'AUTRE adulte (F16, EA-8).
+    // Apres un depart, la notification de l'AUTRE adulte.
     final String? depart = DonneesAdulteDemo.notificationDepart(
       etat,
       genre,
@@ -876,8 +890,8 @@ class CoquilleAdulteDemo extends StatelessWidget {
       ),
     );
     // La suite d'une demande de reprise, dans la cloche de la personne
-    // concernee (EA-11, F16) : le titulaire ouvre la decision, le second
-    // adulte l'etat de sa demande.
+    // concernee : le titulaire ouvre la decision, le second adulte l'etat de sa
+    // demande.
     final String? reprise = DonneesAdulteDemo.notificationReprise(etat, vue);
     return ProviderScope(
       key: ValueKey<String>(_adresse(vu)),
@@ -896,9 +910,9 @@ class CoquilleAdulteDemo extends StatelessWidget {
           ...surchargesEleveDemo(
             reseauCoupe ? EtatDemoClasse.horsLigne : seance,
           ),
-          // Le second adulte est eleve d'une autre Classe, que la
-          // demonstration n'a pas : le fournisseur reel reste (indisponible),
-          // jamais la Classe An-Nour du titulaire (EA-BR-13).
+          // Le second adulte est eleve d'une autre Classe, que la demonstration
+          // n'a pas : le fournisseur reel reste (indisponible), jamais la
+          // Classe An-Nour du titulaire.
           if (reseauCoupe)
             accueilAdulteProvider.overrideWith(
               (Ref _) => Future<AccueilAdulteVM>.error(_reseauCoupe),
@@ -907,11 +921,11 @@ class CoquilleAdulteDemo extends StatelessWidget {
               case final AccueilAdulteVM accueil)
             accueilAdulteProvider.overrideWith((Ref _) async => accueil),
         ] else if (vu == EcranDemoAdulte.maClasse) ...<Override>[
-          // Ma classe lit la meme Classe An-Nour, plus sa propre vue (EA-3).
+          // Ma classe lit la meme Classe An-Nour, plus sa propre vue.
           ...surchargesEleveDemo(
             reseauCoupe ? EtatDemoClasse.horsLigne : seance,
           ),
-          // MA-PROGRESSION-ECRAN : la progression d'essai du titulaire.
+          // La progression d'essai du titulaire.
           if (vue == VueDemoAdulte.titulaire)
             // Le fournisseur par eleve est celui de la racine : il se
             // surcharge lui-meme, pas seulement son port.
@@ -935,9 +949,9 @@ class CoquilleAdulteDemo extends StatelessWidget {
           horsLigneProvider.overrideWith(
             (Ref _) => Stream<bool>.value(reseauCoupe),
           ),
-          // L'historique des seances passees (DASH-EA-PROD) : celui de la
-          // Classe An-Nour ; le second adulte garde le fournisseur reel
-          // (indisponible, EA-BR-13), le reseau coupe fait echouer la lecture.
+          // L'historique des seances passees : celui de la Classe An-Nour ; le
+          // second adulte garde le fournisseur reel, le reseau coupe fait
+          // echouer la lecture.
           if (vu == EcranDemoAdulte.seancesPassees)
             if (reseauCoupe)
               historiqueSeancesAdulteProvider.overrideWith(
@@ -948,9 +962,8 @@ class CoquilleAdulteDemo extends StatelessWidget {
                 (Ref _) async => DonneesAdulteDemo.historiqueSeances(),
               ),
           // La cloche du second adulte : sa notification d'invitation, puis
-          // l'invitation et sa reponse, ou rien n'est envoye (EA-7, K-28).
-          // Sans invitation, les fournisseurs reels restent (indisponibles,
-          // DB-CPT-04 et EA-BR-20).
+          // l'invitation et sa reponse, ou rien n'est envoye. Sans invitation,
+          // les fournisseurs reels restent.
           if (sousAccueil && invitation != null) ...<Override>[
             notificationsTuteurProvider.overrideWith(
               (Ref _) async => <NotificationTuteur>[
@@ -971,10 +984,10 @@ class CoquilleAdulteDemo extends StatelessWidget {
               _ReponseInvitationDemo(etat, genre),
             ),
           ],
-          // La notification d'un depart, dans le centre de l'autre adulte,
-          // sans push (doc section 9.3, F16, EA-BR-21). Celle du titulaire
-          // ouvre Ma famille, ou la ligne de la place dit deja l'etat
-          // (UX_REVIEW_07 ligne 12 c) ; celle du second adulte n'ouvre rien.
+          // La notification d'un depart, dans le centre de l'autre adulte, sans
+          // push. Celle du titulaire ouvre Ma famille, ou la ligne de la place
+          // dit deja l'etat (UX_REVIEW_07 ligne 12 c) ; celle du second adulte
+          // n'ouvre rien.
           if (sousAccueil && depart != null)
             notificationsTuteurProvider.overrideWith(
               (Ref _) async => <NotificationTuteur>[
@@ -988,8 +1001,8 @@ class CoquilleAdulteDemo extends StatelessWidget {
                 ),
               ],
             ),
-          // La demande de reprise (EA-11, EA-BR-27 et 28), sans push : la
-          // notification du titulaire porte le texte du doc section 12.2.
+          // La demande de reprise, sans push : la notification du titulaire
+          // porte le texte du doc section 12.2.
           if (sousAccueil && reprise != null)
             notificationsTuteurProvider.overrideWith(
               (Ref _) async => <NotificationTuteur>[
@@ -1008,10 +1021,9 @@ class CoquilleAdulteDemo extends StatelessWidget {
               ],
             ),
           // Les pages hors des destinations lisent l'identite de la personne
-          // qui regarde par le port du Compte (EA-4). Les paiements et l'aide
-          // gardent leur fournisseur reel (indisponible, DB-CPT-03 et
-          // DB-CPT-07) ; le fuseau et les textes acceptes, qui partiraient
-          // vers le serveur, sont indisponibles : rien d'invente.
+          // qui regarde par le port du Compte. Les paiements et l'aide gardent
+          // leur fournisseur reel ; le fuseau et les textes acceptes, qui
+          // partiraient vers le serveur, sont indisponibles : rien d'invente.
           if (horsDestinations) ...<Override>[
             identiteTitulaireProvider.overrideWith(
               (Ref _) async => DonneesAdulteDemo.identite(genre, vue),
@@ -1026,10 +1038,10 @@ class CoquilleAdulteDemo extends StatelessWidget {
                 const CapaciteIndisponible('demonstration'),
               ),
             ),
-            // Les finances de l'adulte autonome (FI-9b, FI-BR-17) : son seul
-            // profil, jamais un autre membre ; la recharge est le moteur du
-            // foyer, son seul profil pour beneficiaire. Rien n'est paye.
-            // Reseau coupe : les lectures echouent (hors ligne).
+            // Les finances de l'adulte autonome : son seul profil, jamais un
+            // autre membre ; la recharge est le moteur du foyer, son seul
+            // profil pour beneficiaire. Rien n'est paye. Reseau coupe : les
+            // lectures echouent (hors ligne).
             if (autonome && _ecransMesFinances.contains(vu)) ...<Override>[
               portMesFinancesProvider.overrideWithValue(
                 MesFinancesDemo(mesFinances),
@@ -1059,16 +1071,15 @@ class CoquilleAdulteDemo extends StatelessWidget {
                 (Ref _) async => DonneesFinanceDemo.politiqueFamille,
               ),
             ],
-            // Forfait famille du second adulte rattache (EA-8, EA-BR-22) et
-            // sa sortie, ou rien n'est envoye (EA-BR-21, K-28).
+            // Forfait famille du second adulte rattache et sa sortie, ou rien
+            // n'est envoye.
             if (vu == EcranDemoAdulte.forfaitFamille) ...<Override>[
               forfaitFamilleProvider.overrideWith(
                 (Ref _) async => DonneesAdulteDemo.forfaitFamille(genre),
               ),
               portSortieForfaitProvider.overrideWithValue(_SortieDemo(etat)),
             ],
-            // La demande de reprise du second adulte (EA-11, EA-BR-27) : rien
-            // n'est envoye.
+            // La demande de reprise du second adulte : rien n'est envoye.
             if (vu == EcranDemoAdulte.repriseFoyer) ...<Override>[
               repriseFoyerProvider.overrideWith(
                 (Ref _) async => DonneesAdulteDemo.reprise(etat),
@@ -1091,10 +1102,9 @@ class CoquilleAdulteDemo extends StatelessWidget {
             if (cible != null) context.go(_adresse(cible));
           },
           child: switch (vu) {
-            // La cloche ouvre le centre de notifications existant (EA-7,
-            // EA-8, sans fork) ; « Voir tout » ouvre Ma
-            // classe, dont le « Voir tout » ouvre la Bibliotheque de la
-            // Classe, avec toutes ses ressources (EA-3).
+            // La cloche ouvre le centre de notifications existant ; « Voir tout
+            // » ouvre Ma classe, dont le « Voir tout » ouvre la Bibliotheque de
+            // la Classe, avec toutes ses ressources.
             EcranDemoAdulte.accueil => AccueilAdultePage(
               onNotifications: versNotifications,
               onRejoindre: (_) => context.go(
@@ -1105,8 +1115,7 @@ class CoquilleAdulteDemo extends StatelessWidget {
               onVoirDernieresSeances: () =>
                   context.go(_adresse(EcranDemoAdulte.seancesPassees)),
             ),
-            // « Voir tout » des dernieres seances (DASH-EA-PROD), retour a
-            // l'Accueil.
+            // « Voir tout » des dernieres seances, retour a l'Accueil.
             EcranDemoAdulte.seancesPassees => HistoriqueSeancesAdultePage(
               onRetour: () => context.go(_adresse(EcranDemoAdulte.accueil)),
             ),
@@ -1118,8 +1127,8 @@ class CoquilleAdulteDemo extends StatelessWidget {
             // Aucun corpus en demonstration (PT-B) : disponible apres
             // connexion, sans aucun appel serveur (K-28).
             EcranDemoAdulte.coran => const CoranDemoAdulte(),
-            // L'adulte autonome : ses finances (FI-9b) ; les autres, la page
-            // des paiements existante.
+            // L'adulte autonome : ses finances ; les autres, la page des
+            // paiements existante.
             EcranDemoAdulte.paiements =>
               autonome
                   ? MesFinancesPage(
@@ -1134,12 +1143,12 @@ class CoquilleAdulteDemo extends StatelessWidget {
             EcranDemoAdulte.mesMouvements => MesMouvementsPage(
               onRetour: versPaiements,
             ),
-            // LE moteur de recharge du foyer, son seul profil coche
-            // (guide §4) : aucun second moteur. Ouverte directement, sans
-            // `eleve=`, elle coche aussi son profil : il n'en a pas d'autre.
+            // LE moteur de recharge du foyer, son seul profil coche : aucun
+            // second moteur. Ouverte directement, sans `eleve=`, elle coche
+            // aussi son profil : il n'en a pas d'autre.
             EcranDemoAdulte.maRecharge => RechargeFoyerPage(
               preselection: <String>{mesFinances.profilId},
-              // Son seul profil : aucune finance du foyer lue (FI-9b).
+              // Son seul profil : aucune finance du foyer lue.
               regularisation: false,
               onAbandon: versPaiements,
               onTerminee: versPaiements,
@@ -1162,10 +1171,10 @@ class CoquilleAdulteDemo extends StatelessWidget {
               onReprise: () =>
                   context.go(_adresse(EcranDemoAdulte.repriseFoyer)),
             ),
-            // La demande de reprise (EA-11) : apres le depot, la page relue
-            // dans la situation que le serveur rendrait (demande deposee).
-            // Le retour mene au forfait famille, ou a l'Accueil quand il n'y
-            // en a plus (reprise validee, `ecranPermisDemoAdulte`).
+            // La demande de reprise : apres le depot, la page relue dans la
+            // situation que le serveur rendrait (demande deposee). Le retour
+            // mene au forfait famille, ou a l'Accueil quand il n'y en a plus
+            // (reprise validee, `ecranPermisDemoAdulte`).
             EcranDemoAdulte.repriseFoyer => RepriseFoyerPage(
               onRetour: () =>
                   context.go(_adresse(EcranDemoAdulte.forfaitFamille)),
@@ -1183,10 +1192,10 @@ class CoquilleAdulteDemo extends StatelessWidget {
             // « Ajouter ma famille » (EA-PL, doc section 4) : le libelle de
             // l'invitation suit le genre de la personne qui regarde (doc
             // section 2). Les actions ouvrent les vrais ecrans du Foyer pour
-            // l'adulte seul ; le second adulte qui n'est plus rattache n'a
-            // pas encore de foyer de demonstration a lui (EA-BR-17) : un etat
-            // honnete « pas encore disponible » et son retour, jamais la
-            // phrase du doc qui promet des actions absentes.
+            // l'adulte seul ; le second adulte qui n'est plus rattache n'a pas
+            // encore de foyer de demonstration a lui : un etat honnete « pas
+            // encore disponible » et son retour, jamais la phrase du doc qui
+            // promet des actions absentes.
             EcranDemoAdulte.ajouterMaFamille =>
               vue == VueDemoAdulte.titulaire
                   ? AjouterMaFamillePage(
@@ -1216,14 +1225,14 @@ class CoquilleAdulteDemo extends StatelessWidget {
                         ),
                       ),
                     ),
-            // Le second adulte rattache : les paiements du foyer, la meme
-            // page que le titulaire (E3, EA-BR-16), retour vers l'Accueil.
+            // Le second adulte rattache : les paiements du foyer, la meme page
+            // que le titulaire, retour vers l'Accueil.
             EcranDemoAdulte.paiementsFoyer => PaiementsComptePage(
               titre: t.adulte.famille.paiementsFoyer,
               onRetour: versAccueil,
             ),
-            // La cloche ouvre le centre de notifications existant (sans
-            // fork), retour a l'Accueil (EA-7).
+            // La cloche ouvre le centre de notifications existant (sans fork),
+            // retour a l'Accueil.
             EcranDemoAdulte.notifications => NotificationsPage(
               onRetour: () => context.go(_adresse(EcranDemoAdulte.accueil)),
             ),
@@ -1358,19 +1367,17 @@ class CoquilleAdulteDemo extends StatelessWidget {
     );
 
     final Widget page = switch (vu) {
-      // Le titulaire : « Recharger », raccourci vers LA recharge du foyer,
-      // puis l'historique (FI-7). Ses soldes ne sont plus repetes ici : la
-      // synthese et les cartes de Ma famille les portent (E-11, revue
-      // FI-VAGUE-R R1-06).
+      // Le titulaire : « Recharger », raccourci vers LA recharge du foyer, puis
+      // l'historique. Ses soldes ne sont plus repetes ici : la synthese et les
+      // cartes de Ma famille les portent.
       EcranDemoAdulte.paiementsFoyer => PaiementsComptePage(
         titre: t.adulte.famille.paiementsFoyer,
         onRetour: versMaFamille,
         onRecharger: versRecharge,
       ),
-      // La recharge (EA-10, EA-BR-24 et 25) : les beneficiaires et leurs
-      // offres, la verification, puis un etat honnete, jamais un paiement
-      // reussi (F13). Rien n'est paye. Ouverte depuis la carte d'un enfant,
-      // ce profil coche (`eleve`).
+      // La recharge : les beneficiaires et leurs offres, la verification, puis
+      // un etat honnete, jamais un paiement reussi (F13). Rien n'est paye.
+      // Ouverte depuis la carte d'un enfant, ce profil coche (`eleve`).
       EcranDemoAdulte.recharge => RechargeFoyerPage(
         preselection: <String>{?eleve},
         onAbandon: () => context.go(_adresse(EcranDemoAdulte.paiementsFoyer)),
@@ -1393,9 +1400,9 @@ class CoquilleAdulteDemo extends StatelessWidget {
         onRetour: versMaFamille,
         onAnnulee: () => versMaFamilleApres(EtatDemoAdulte.invitationAnnulee),
       ),
-      // La place (EA-8) : occupee, le retrait, puis Ma famille relue dans
-      // la situation que le serveur rendrait (le delai et sa date) ; en
-      // delai, son detail. `ecranPermisDemoAdulte` n'ouvre que ces deux cas.
+      // La place : occupee, le retrait, puis Ma famille relue dans la situation
+      // que le serveur rendrait (le delai et sa date) ; en delai, son detail.
+      // `ecranPermisDemoAdulte` n'ouvre que ces deux cas.
       EcranDemoAdulte.placeAdulte => switch (place) {
         DelaiEnCours(:final DateTime possibleLe) => DelaiPlacePage(
           possibleLe: possibleLe,
@@ -1410,7 +1417,7 @@ class CoquilleAdulteDemo extends StatelessWidget {
         _ => const SizedBox.shrink(),
       },
       // En demonstration, rien n'est envoye : apres « Creer le profil », une
-      // page le dit, au lieu d'un retour muet a Ma famille (EA-5c).
+      // page le dit, au lieu d'un retour muet a Ma famille.
       EcranDemoAdulte.ajouterProfil => FormulaireProfilEleve(
         onAbandon: versMaFamille,
         onVoirFoyer: versMaFamille,
@@ -1447,8 +1454,8 @@ class CoquilleAdulteDemo extends StatelessWidget {
       EcranDemoAdulte.aProposForfait => AProposForfaitFamillePage(
         onRetour: versMaFamille,
       ),
-      // La demande de reprise, cote titulaire (EA-11, EA-BR-28) : apres le
-      // refus, la page relue dans la situation que le serveur rendrait.
+      // La demande de reprise, cote titulaire : apres le refus, la page relue
+      // dans la situation que le serveur rendrait.
       EcranDemoAdulte.repriseTitulaire => RepriseTitulairePage(
         onRetour: versMaFamille,
         onRefusee: () => context.go(
@@ -1462,10 +1469,9 @@ class CoquilleAdulteDemo extends StatelessWidget {
           ),
         ),
       ),
-      // Mamadou suit deja les cours : la page lui parle en adulte, jamais du
-      // « compte de tuteur » (EA-5c, EA-BR-19).
-      // PROFIL-DEJA (11/11/2026) : il est eleve autonome ; « Ouvrir mon
-      // espace eleve » ramene a son Accueil de demonstration.
+      // Mamadou suit deja les cours : la page lui parle en adulte, jamais du «
+      // compte de tuteur ». Il est eleve autonome ; « Ouvrir mon espace eleve »
+      // ramene a son Accueil de demonstration.
       EcranDemoAdulte.creerMonProfil => CreerMonProfilPage(
         onRetour: versMaFamille,
         eleveAutonome: true,
@@ -1507,13 +1513,13 @@ class CoquilleAdulteDemo extends StatelessWidget {
               child: FoyerPage(
                 onAller: allerFoyer,
                 // La ligne de la place ouvre ce que son etat permet : inviter
-                // (place libre), l'invitation envoyee, ou la place (EA-8).
+                // (place libre), l'invitation envoyee, ou la place.
                 onPlaceAdulte: () => context.go(
                   _adresse(switch (place) {
                     PlaceDisponible() => EcranDemoAdulte.inviterConjoint,
                     InvitationEnvoyee() => EcranDemoAdulte.invitationEnvoyee,
-                    // Une demande de reprise attend sa reponse : la ligne
-                    // ouvre la decision (EA-11, UX_REVIEW_07 ligne 18 d).
+                    // Une demande de reprise attend sa reponse : la ligne ouvre
+                    // la decision.
                     PlaceOccupee(repriseARepondre: true) =>
                       EcranDemoAdulte.repriseTitulaire,
                     _ => EcranDemoAdulte.placeAdulte,
@@ -1524,7 +1530,7 @@ class CoquilleAdulteDemo extends StatelessWidget {
                 onAProposForfait: () =>
                     context.go(_adresse(EcranDemoAdulte.aProposForfait)),
                 // Validation refusee : la nouvelle demande relance
-                // l'invitation (E5, EA-BR-18).
+                // l'invitation.
                 onNouvelleDemande: () =>
                     context.go(_adresse(EcranDemoAdulte.inviterConjoint)),
               ),
@@ -1565,20 +1571,20 @@ class CoquilleAdulteDemo extends StatelessWidget {
         // N2 (FA5) : Mamadou suit deja les cours, il a son profil eleve ; la
         // page le dit, sans rien creer.
         profilEleveTitulaireExisteProvider.overrideWith((Ref _) async => true),
-        // Ma famille du titulaire (EA-5, EA-BR-14) : son identite par le port
-        // du Compte, et la place adulte selon la situation.
+        // Ma famille du titulaire : son identite par le port du Compte, et la
+        // place adulte selon la situation.
         identiteTitulaireProvider.overrideWith(
           (Ref _) async =>
               DonneesAdulteDemo.identite(genre, VueDemoAdulte.titulaire),
         ),
         foyerTitulaireProvider.overrideWith((Ref _) async => titulaire),
-        // Les finances du foyer, au titulaire seulement (F7) : Ma famille a
-        // la composition du Foyer du tuteur (E-11, revue FI-VAGUE-R R1-06),
-        // la synthese, la finance de chaque enfant sur sa carte et les
-        // dernieres transactions ; « Paiements du foyer », l'historique.
-        // Les fournisseurs derives sont surcharges ici : sous ce
-        // ProviderScope imbrique, ils se resoudraient sinon sur le port reel
-        // (indisponible). Reseau coupe : les lectures echouent (hors ligne).
+        // Les finances du foyer, au titulaire seulement (F7) : Ma famille a la
+        // composition du Foyer du tuteur, la synthese, la finance de chaque
+        // enfant sur sa carte et les dernieres transactions ; « Paiements du
+        // foyer », l'historique. Les fournisseurs derives sont surcharges ici :
+        // sous ce ProviderScope imbrique, ils se resoudraient sinon sur le port
+        // reel (indisponible). Reseau coupe : les lectures echouent (hors
+        // ligne).
         portPaiementsFoyerProvider.overrideWithValue(paiements),
         financesFoyerProvider.overrideWith(
           (Ref _) => reseauCoupe
@@ -1597,12 +1603,11 @@ class CoquilleAdulteDemo extends StatelessWidget {
               ? Future<List<PaiementFoyer>>.error(_reseauCoupe)
               : paiements.historique(),
         ),
-        // L'invitation (EA-6, EA-BR-15) : rien n'est envoye (K-28).
+        // L'invitation : rien n'est envoye (K-28).
         portInvitationConjointProvider.overrideWithValue(_InvitationDemo(etat)),
-        // Le retrait du second adulte (EA-8, EA-BR-21) : rien n'est envoye.
+        // Le retrait du second adulte : rien n'est envoye.
         portSortieForfaitProvider.overrideWithValue(_SortieDemo(etat)),
-        // La recharge (EA-10, EA-BR-24 et 25), au titulaire seulement (F7) :
-        // rien n'est paye.
+        // La recharge, au titulaire seulement (F7) : rien n'est paye.
         portRechargeFoyerProvider.overrideWithValue(
           _RechargeDemo(etat, genre, foyerNouveau: foyerNouveau),
         ),
@@ -1615,8 +1620,7 @@ class CoquilleAdulteDemo extends StatelessWidget {
             foyerNouveau: foyerNouveau,
           ).beneficiaires(),
         ),
-        // La demande de reprise qui concerne le titulaire (EA-11, EA-BR-28) :
-        // rien n'est envoye.
+        // La demande de reprise qui concerne le titulaire : rien n'est envoye.
         if (DonneesAdulteDemo.repriseTitulaire(etat)
             case final DemandeRepriseRecue demande)
           demandeRepriseRecueProvider.overrideWith((Ref _) async => demande),
@@ -1625,7 +1629,7 @@ class CoquilleAdulteDemo extends StatelessWidget {
       child: RepereDemonstration(
         child: NavShell(
           destinations: destinations,
-          // ONGLETS-FAMILLE : le Foyer est range dans Compte, qui s'allume.
+          // Le Foyer est range dans Compte, qui s'allume.
           indexActif: destinations.indexWhere(
             (Destination d) => d.chemin == Routes.tuteurCompte,
           ),
@@ -1658,16 +1662,16 @@ class _CreationProfilDemo implements PortCreationProfilEleve {
       const ProfilCree();
 }
 
-/// L'invitation en demonstration (EA-6) : rien n'est envoye (K-28). « Erreur
-/// reseau » rend la coupure ; « Double soumission » repond apres une latence
-/// SIMULEE, qui laisse voir le bouton en attente et le second appui ignore
-/// (ce n'est pas un delai du produit, F17).
+/// L'invitation en demonstration : rien n'est envoye (K-28). « Erreur reseau »
+/// rend la coupure ; « Double soumission » repond apres une latence SIMULEE,
+/// qui laisse voir le bouton en attente et le second appui ignore (ce n'est pas
+/// un delai du produit, F17).
 ///
-/// Reponse tardive apres annulation (doc section 5.2, EA-6c) : apres
-/// `annuler()`, la demonstration fait arriver l'acceptation de l'invitee ;
-/// Ma famille lit alors la place que le serveur de demonstration rend apres
-/// cette acceptation (`DonneesAdulteDemo.acceptationRecue`, situation
-/// « Invitation annulee ») : personne n'est rattache (EA-BR-15).
+/// Reponse tardive apres annulation : apres `annuler()`, la demonstration fait
+/// arriver l'acceptation de l'invitee ; Ma famille lit alors la place que le
+/// serveur de demonstration rend apres cette acceptation
+/// (`DonneesAdulteDemo.acceptationRecue`, situation « Invitation annulee ») :
+/// personne n'est rattache.
 class _InvitationDemo implements PortInvitationConjoint {
   const _InvitationDemo(this.etat);
 
@@ -1695,11 +1699,10 @@ class _InvitationDemo implements PortInvitationConjoint {
   );
 }
 
-/// La reponse du second adulte en demonstration (EA-7, EA-BR-20) : rien
-/// n'est envoye (K-28). « Erreur reseau » rend la coupure (D5) ; « Double
-/// soumission » repond apres la meme latence simulee que l'invitation ; sinon
-/// l'etat que le serveur de demonstration rend (`acceptationDe`), ou le refus
-/// enregistre.
+/// La reponse du second adulte en demonstration : rien n'est envoye (K-28). «
+/// Erreur reseau » rend la coupure (D5) ; « Double soumission » repond apres la
+/// meme latence simulee que l'invitation ; sinon l'etat que le serveur de
+/// demonstration rend (`acceptationDe`), ou le refus enregistre.
 class _ReponseInvitationDemo implements PortReponseInvitation {
   const _ReponseInvitationDemo(this.etat, this.genre);
 
@@ -1723,11 +1726,11 @@ class _ReponseInvitationDemo implements PortReponseInvitation {
       _repondre(const InvitationRefuseeParVous());
 }
 
-/// La sortie en demonstration (EA-8, EA-BR-21) : rien n'est envoye (K-28).
-/// « Erreur reseau » rend la coupure (D5) ; « Double soumission » repond
-/// apres la meme latence simulee ; sinon le rattachement a pris fin, avec la
-/// date de delai que le serveur de demonstration rend apres un retrait, la
-/// meme que Ma famille lira ensuite (`finDelaiPour`, F17).
+/// La sortie en demonstration : rien n'est envoye (K-28). « Erreur reseau »
+/// rend la coupure (D5) ; « Double soumission » repond apres la meme latence
+/// simulee ; sinon le rattachement a pris fin, avec la date de delai que le
+/// serveur de demonstration rend apres un retrait, la meme que Ma famille lira
+/// ensuite (`finDelaiPour`, F17).
 class _SortieDemo implements PortSortieForfait {
   const _SortieDemo(this.etat);
 
@@ -1753,12 +1756,12 @@ class _SortieDemo implements PortSortieForfait {
   Future<ResultatSortie> quitterForfait({required String cle}) => _repondre();
 }
 
-/// La recharge en demonstration (EA-10) : les beneficiaires et leurs offres,
-/// et le recapitulatif que le serveur de demonstration arrete (EA-BR-24).
-/// Le paiement n'est jamais fait (F13, EA-BR-25) : il rend l'etat honnete
-/// (`CapaciteIndisponible`, aucun prestataire, doc section 20.8) ; « Erreur
-/// reseau » rend la coupure (D5) ; « Double soumission » repond apres la
-/// meme latence simulee. Rien n'est envoye (K-28).
+/// La recharge en demonstration : les beneficiaires et leurs offres, et le
+/// recapitulatif que le serveur de demonstration arrete. Le paiement n'est
+/// jamais fait : il rend l'etat honnete (`CapaciteIndisponible`, aucun
+/// prestataire, doc section 20.8) ; « Erreur reseau » rend la coupure (D5) ; «
+/// Double soumission » repond apres la meme latence simulee. Rien n'est envoye
+/// (K-28).
 class _RechargeDemo implements PortRechargeFoyer {
   const _RechargeDemo(this.etat, this.genre, {this.foyerNouveau = false});
 
@@ -1814,10 +1817,10 @@ class _RechargeDemo implements PortRechargeFoyer {
       Future<SuiviPaiement>.error(const CapaciteIndisponible('FI-BR-06'));
 }
 
-/// La reprise du foyer en demonstration (EA-11, EA-BR-27 et 28) : rien n'est
-/// envoye (K-28). « Erreur reseau » rend la coupure (D5) ; « Double
-/// soumission » repond apres la meme latence simulee ; sinon le geste est
-/// enregistre et la page relit l'etat que le serveur de demonstration rend.
+/// La reprise du foyer en demonstration : rien n'est envoye (K-28). « Erreur
+/// reseau » rend la coupure (D5) ; « Double soumission » repond apres la meme
+/// latence simulee ; sinon le geste est enregistre et la page relit l'etat que
+/// le serveur de demonstration rend.
 class _RepriseDemo implements PortRepriseFoyer {
   const _RepriseDemo(this.etat);
 
@@ -1838,6 +1841,6 @@ class _RepriseDemo implements PortRepriseFoyer {
   Future<ResultatReprise> refuser({required String cle}) => _repondre();
 }
 
-/// La latence reseau simulee de la situation « Double soumission » : le
-/// jeton de mouvement le plus long (EA-6c), assez pour voir l'attente.
+/// La latence reseau simulee de la situation « Double soumission » : le jeton
+/// de mouvement le plus long, assez pour voir l'attente.
 const Duration latenceSimulee = Mouvement.maximum;

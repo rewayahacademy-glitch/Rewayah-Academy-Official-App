@@ -1,13 +1,10 @@
-// INVITATIONS-PERSONNELLES (lot 7, 07/11/2026), option (a) du garde-cap :
-// « Copier le lien d'inscription » d'une ligne de suivi sans adresse.
-//
 // Ce que le test prouve :
 // - l'entree n'existe dans « Autres gestes » que pour une ligne gardee pour
-//   suivi (recue, en cours) SANS adresse, au super administrateur, port servi ;
+// suivi (recue, en cours) SANS adresse, au super administrateur, port servi ;
 // - la feuille : l'adresse saisie part au serveur avec la ligne ; un refus est
-//   dit en mots ; pret : le code et le lien, affiches et selectionnables ;
+// dit en mots ; pret : le code et le lien, affiches et selectionnables ;
 // - la copie : presse-papiers ; refusee, « selectionnez le lien » et le lien
-//   reste a l'ecran ;
+// reste a l'ecran ;
 // - une coupure : « non confirme », « Reessayer » avec la meme adresse.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

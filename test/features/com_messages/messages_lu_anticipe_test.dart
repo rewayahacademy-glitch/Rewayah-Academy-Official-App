@@ -1,7 +1,6 @@
-// FLUIDITE-2 (DECISION-FLUIDITE-2026-11-07 §1 ; choix du pilote et du
-// garde-cap, 07/11) : ouvrir un fil le marque lu D'AVANCE. Le badge tombe
-// avant la reponse de `com_marquer_lu` ; un echec le remet, sans message ;
-// rouvrir le fil relance la lecture.
+// Ouvrir un fil le marque lu D'AVANCE. Le badge tombe avant la reponse de
+// `com_marquer_lu` ; un echec le remet, sans message ; rouvrir le fil relance
+// la lecture.
 
 import 'dart:async';
 
@@ -36,7 +35,7 @@ class _LectureTenue extends MessagesMetierDemo {
 
   final List<String> lectures = <String>[];
 
-  /// PERF-C : les lectures de toute la liste (`com_lister_fils`).
+  /// Les lectures de toute la liste (`com_lister_fils`).
   int listes = 0;
 
   @override
@@ -56,7 +55,7 @@ class _LectureTenue extends MessagesMetierDemo {
 }
 
 /// Ce qui dit qu'une conversation attend : la pastille du nombre de non lus de
-/// sa ligne (BULLES-MESSAGERIE), ou le badge d'une attention sans nombre.
+/// sa ligne, ou le badge d'une attention sans nombre.
 bool _estMarque(Widget w) =>
     w is BadgeNonLu || w.key == LigneConversation.cleNonLus;
 

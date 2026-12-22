@@ -1,8 +1,8 @@
-// Apercu du profil (directeur, 14/11/2026) : dans un fil de candidature lu par
-// l'equipe, le contexte montre le profil du candidat (nom, type, genre, pays,
-// situation, piece, entretien, dernieres decisions) et « Voir tout le
-// dossier » ; toucher le nom ouvre ce contexte au telephone ; le candidat
-// lui-meme ne voit jamais cet apercu ; un refus du serveur ne montre rien.
+// Apercu du profil : dans un fil de candidature lu par l'equipe, le contexte
+// montre le profil du candidat (nom, type, genre, pays, situation, piece,
+// entretien, dernieres decisions) et « Voir tout le dossier » ; toucher le nom
+// ouvre ce contexte au telephone ; le candidat lui-meme ne voit jamais cet
+// apercu ; un refus du serveur ne montre rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
@@ -99,7 +99,7 @@ void main() {
       depart: cheminFilTest(_fil),
       surcharges: _serveur(),
     );
-    // BULLES-MESSAGERIE : le contexte est ferme sous 1 600 points.
+    // Le contexte est ferme sous 1 600 points.
     await ouvrirContexte(tester);
     final m = t.com.messages.apercu;
     expect(find.byKey(ApercuProfilCandidat.cle), findsOneWidget);

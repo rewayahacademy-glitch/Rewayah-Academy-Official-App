@@ -1,7 +1,5 @@
-// Lot RACINE (PE-D8, PE-D9, PE-D11 ; directeur, 19/11/2026) : rien ne
-// pousse la page, la mise a jour ne se demande plus (MISE-A-JOUR-SILENCIEUSE,
-// 15/12/2026, remplace PE-D9), la selection redevient normale,
-// les champs prennent le sens du texte tape.
+// Rien ne pousse la page, la mise a jour ne se demande plus, la selection
+// redevient normale, les champs prennent le sens du texte tape.
 
 import 'dart:async';
 import 'dart:io';
@@ -230,8 +228,6 @@ void main() {
         tester.element(find.byType(BandeauAvisEphemere)),
       ).read(avisEphemereProvider.notifier).dire('Avis');
       await tester.pumpAndSettle();
-      // Directeur, 20/11/2026 : « un petit message qui surgit du haut pour
-      // quelques secondes », pas une carte pleine largeur avec une croix.
       expect(find.byKey(AvisFlottant.cleFermer), findsNothing);
       final Size pilule = tester.getSize(find.byKey(AvisFlottant.clePilule));
       expect(pilule.width, lessThan(CoucheAvis.largeurMax / 2));
@@ -242,8 +238,6 @@ void main() {
       expect(centre.dx, moreOrLessEquals(720, epsilon: 1));
     });
 
-    // FINITIONS-COQUILLE FIN-01 (directeur, 12/12/2026) : la coupure du
-    // reseau se dit par cet avis bref, sans rien pousser ; il part au retour.
     testWidgets('la coupure du reseau pose un avis bref, une seule fois', (
       WidgetTester tester,
     ) async {
@@ -620,9 +614,8 @@ void main() {
     });
   });
 
-  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026, remplace PE-D9) : plus
-  // aucun avis ne propose la mise a jour ; elle se fait seule au retour apres
-  // une vraie absence.
+  // Plus aucun avis ne propose la mise a jour ; elle se fait seule au retour
+  // apres une vraie absence.
   group('MISE-A-JOUR-SILENCIEUSE : la mise a jour ne se demande plus', () {
     Future<ProviderContainer> monter(
       WidgetTester tester, {
@@ -682,11 +675,10 @@ void main() {
     });
   });
 
-  // MISE-A-JOUR-SILENCIEUSE (directeur, 15/12/2026 : « l'emplacement ideal
-  // que j'ai demande a respecter ») : l'avis est toujours en haut de l'ecran,
-  // a la meme place, sous la seule barre du haut de l'application ; jamais
-  // sous un repere d'une page recouverte (le dossier ouvert par-dessus la
-  // liste, cause de l'avis tombe a 28 % de l'ecran).
+  // L'avis est toujours en haut de l'ecran, a la meme place, sous la seule
+  // barre du haut de l'application ; jamais sous un repere d'une page
+  // recouverte (le dossier ouvert par-dessus la liste, cause de l'avis tombe a
+  // 28 % de l'ecran).
   group('avis toujours en haut', () {
     for (final Size taille in const <Size>[Size(390, 844), Size(1440, 900)]) {
       final String nom = '${taille.width.toInt()}';
@@ -713,9 +705,8 @@ void main() {
                               body: Column(
                                 children: <Widget>[
                                   const SizedBox(height: 380),
-                                  // Les anciens controles du haut d'une
-                                  // liste (LOT 4 quater), restes montes
-                                  // sous le dossier.
+                                  // Les anciens controles du haut d'une liste,
+                                  // restes montes sous le dossier.
                                   RepereNavigationHaut(
                                     child: Container(
                                       key: const ValueKey<String>('liste'),

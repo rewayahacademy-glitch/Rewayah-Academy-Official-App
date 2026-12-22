@@ -1,4 +1,3 @@
-// EN-3 : ENS-09 Mes Classes, sur les donnees de demonstration (K-35).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -204,7 +203,7 @@ void main() {
         find.textContaining(t.enseignant.classes.sansProchaine),
         findsOneWidget,
       );
-      // Ni creation, ni filtre (E18, rectification ENS-09).
+      // Ni creation, ni filtre.
       expect(find.textContaining('Nouvelle'), findsNothing);
       expect(find.text('Toutes'), findsNothing);
     });
@@ -222,8 +221,7 @@ void main() {
         find.textContaining(t.enseignant.classes.nombreClasses(nombre: 3)),
         findsWidgets,
       );
-      // Une carte : monogramme, public et genre (P6-AGE-GENRE-CLASSE : la
-      // demonstration est une classe de filles), jours et pied.
+      // Une carte : monogramme, public et genre, jours et pied.
       expect(find.text('AB'), findsOneWidget);
       expect(
         find.textContaining(t.admin.groupes.formulaire.genreFilles),
@@ -268,11 +266,10 @@ void main() {
     });
   });
 
-  // Lecon 8 (K-41.6) : le mot « Cahier de transmission a valider » (LIB-CAHIER-1)
-  // et la pastille « Remplacement » sur la meme ligne, de 320 px au bureau,
-  // texte a 100 % puis a 200 %, de gauche a droite puis de droite a gauche :
-  // rien ne deborde, aucun mot n'est coupe (PASTILLE-COUPE-1 : « Remplacem /
-  // ent » a 200 %), rien n'est tronque (CORR-SUITE-2).
+  // Lecon 8 (K-41.6) : le mot « Cahier de transmission a valider » et la
+  // pastille « Remplacement » sur la meme ligne, de 320 px au bureau, texte a
+  // 100 % puis a 200 %, de gauche a droite puis de droite a gauche : rien ne
+  // deborde, aucun mot n'est coupe, rien n'est tronque.
   group('ENS-09 : les marques passent a la ligne', () {
     final GroupeEnseignant badr = DonneesEnseignantDemo.groupes().firstWhere(
       (GroupeEnseignant g) => g.libelle == 'Al-Badr',
@@ -358,11 +355,10 @@ void main() {
             // corps des cartes, titre), sans exception.
             verifierAucunMotCoupe(tester, find.byType(StatusPill));
             verifierEcranSansMotCoupe(tester);
-            // CORR-SUITE-2 : au bureau, la marque n'est plus bornee a 200 :
-            // « Cahier de transmission a valider » tient sur une ligne. A
-            // 100 %, en fin de ligne ; a 200 %, la marque passe SOUS la
-            // legende (GroupeReglages, echelle au-dessus de 1,3), et y tient
-            // encore sur une ligne.
+            // Au bureau, la marque n'est plus bornee a 200 : « Cahier de
+            // transmission a valider » tient sur une ligne. A 100 %, en fin de
+            // ligne ; a 200 %, la marque passe SOUS la legende (GroupeReglages,
+            // echelle au-dessus de 1,3), et y tient encore sur une ligne.
             if (largeur >= 1280) {
               final Rect marque = tester.getRect(mot);
               // Le nom de la classe de la MEME ligne : le plus proche au-dessus
@@ -378,8 +374,8 @@ void main() {
               }
               expect(libelle, isNotNull);
               final Rect nom = libelle!;
-              // L11 : la marque est une ligne de la carte, SOUS le nom de la
-              // Classe, a toutes les echelles.
+              // La marque est une ligne de la carte, SOUS le nom de la Classe,
+              // a toutes les echelles.
               expect(marque.top, greaterThanOrEqualTo(nom.bottom));
             }
             // Une seule ligne a 1280 x1 ici ; a x2, la police de test (un em
@@ -396,11 +392,12 @@ void main() {
                 ))
                   b.top.round(),
               };
-              // L11 : la marque est dans une carte a deux colonnes ; elle passe
-              // a la ligne entre les mots (verifie plus haut), sur deux lignes au plus.
+              // La marque est dans une carte a deux colonnes ; elle passe a la
+              // ligne entre les mots (verifie plus haut), sur deux lignes au
+              // plus.
               expect(lignes.length, lessThanOrEqualTo(2));
             }
-            // Ellipse effective : aucune, nulle part (CORR-SUITE-2).
+            // Ellipse effective : aucune, nulle part.
             for (final RenderParagraph p
                 in tester.renderObjectList<RenderParagraph>(
                   find.byType(RichText),
@@ -421,9 +418,9 @@ void main() {
     }
   });
 
-  // Mes classes (directeur, 30/10/2026) : la Classe en cours ou la plus
-  // proche en tete, seule mise en avant ; « Rejoindre la salle » a T-20 pile,
-  // sans recharger ; « En direct » a T0 ; l'ordre suit l'heure.
+  // Mes classes : la Classe en cours ou la plus proche en tete, seule mise en
+  // avant ; « Rejoindre la salle » a T-20 pile, sans recharger ; « En direct »
+  // a T0 ; l'ordre suit l'heure.
   group('Mes classes 30/10 : la Classe a la une', () {
     final DateTime t0 = DateTime(2026, 11, 2, 18);
     List<GroupeEnseignant> groupes() => <GroupeEnseignant>[
@@ -515,7 +512,7 @@ void main() {
       expect(rejoindre, findsOneWidget);
       expect(find.byType(PastilleEtatSeance), findsNothing);
       verifierUnSeulBoutonPlein(tester);
-      // T0 : « En direct », le bouton reste.
+      // « En direct », le bouton reste.
       maintenant = t0;
       await tester.pump(const Duration(minutes: 20));
       expect(rejoindre, findsOneWidget);
@@ -553,9 +550,8 @@ void main() {
       expect(rejoindre, findsOneWidget);
     });
 
-    // SALLE-20-ENSEIGNANT (11/12/2026, guide partie 6) : la salle de
-    // l'enseignant s'ouvre a T-20 ; avec ou sans heure du serveur, jamais
-    // « Essayer ».
+    // La salle de l'enseignant s'ouvre a T-20 ; avec ou sans heure du serveur,
+    // jamais « Essayer ».
     testWidgets('SALLE-20-ENSEIGNANT : appareil en avance de 3 min ou sans '
         'heure du serveur, « Rejoindre la salle » des T-20', (
       WidgetTester tester,
@@ -575,8 +571,8 @@ void main() {
       expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
     });
 
-    // SALLE-20-ENSEIGNANT (11/12/2026) : captures R3 de T-20 a T-5, fr et ar :
-    // « Rejoindre la salle » (remplace l'essai de C1-FENETRE).
+    // Captures R3 de T-20 a T-5, fr et ar : « Rejoindre la salle » (remplace
+    // l'essai de C1-FENETRE).
     group('SALLE-20-ENSEIGNANT : captures R3', skip: sautSansCapture, () {
       setUpAll(() async {
         await chargerPolicesDuDepot();
@@ -721,16 +717,13 @@ void main() {
     });
   });
 
-  // COUPE-MOTS-2 (point 3) : en arabe, les libelles encore en francais
-  // (repli sur la langue de base) s'affichent de droite a gauche. Sans isolat,
-  // la legende « Niveau 2 · Français · 3 élèves » se lisait « élèves 3 » :
-  // chaque segment garde son propre sens de lecture, seul leur ordre suit
-  // celui de l'ecran.
+  // En arabe, les libelles encore en francais (repli sur la langue de base)
+  // s'affichent de droite a gauche. Sans isolat, la legende « Niveau 2 ·
+  // Français · 3 élèves » se lisait « élèves 3 » : chaque segment garde son
+  // propre sens de lecture, seul leur ordre suit celui de l'ecran.
   //
-  // Revue COUPE-MOTS-1-R (m6) : le cas « ar » tourne aussi dans la vraie
-  // locale arabe (sens fixe par la locale), et pas seulement avec des
-  // chaines francaises dans un sens force. Depuis la reunion de la ligne
-  // arabe, la legende y est traduite : le cas verifie sa traduction.
+  // Depuis la reunion de la ligne arabe, la legende y est traduite : le cas
+  // verifie sa traduction.
   group('COUPE-MOTS-2 : la legende garde « 3 élèves » en arabe', () {
     for (final (String nom, TextDirection sens, AppLocale locale)
         in <(String, TextDirection, AppLocale)>[
@@ -832,9 +825,7 @@ void main() {
     expect(messages.ecartAvant, isNotNull);
   });
 
-  // Captures du directeur (30/10/2026) : UNE classe a deux creneaux par
-  // semaine, lundi 18:00 et jeudi 18:00 ; le jeudi est la plus proche.
-  // Sautees sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+  // Sautees sans CAPTURE_DIR.
   group('Captures creneaux 30/10 : Mes classes', () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

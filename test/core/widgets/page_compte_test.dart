@@ -1,9 +1,9 @@
-// PROFILS P1 (pilote du 11/11/2026) : le gabarit unique du Compte, avec des
-// lignes fictives (aucune page de role n'y est branchee). Ordre fixe des
-// sections, section vide masquee, preferences sur la page, deconnexion en
-// rouge avec confirmation, version ; etats chargement, contenu, vide, erreur,
-// hors ligne ; 390 et 1440, clair, sombre, arabe, texte x2. Les captures
-// (CAPTURE_DIR) montrent cette page de demonstration interne, donnees de test.
+// PROFILS P1 : le gabarit unique du Compte, avec des lignes fictives (aucune
+// page de role n'y est branchee). Ordre fixe des sections, section vide
+// masquee, preferences sur la page, deconnexion en rouge avec confirmation,
+// version ; etats chargement, contenu, vide, erreur, hors ligne ; 390 et 1440,
+// clair, sombre, arabe, texte x2. Les captures (CAPTURE_DIR) montrent cette
+// page de demonstration interne, donnees de test.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;
@@ -353,7 +353,7 @@ void main() {
       expect(
         find.text(t.reseau.horsLigne),
         findsNothing,
-      ); // FIN-01 : plus de bandeau
+      );
       expect(find.byType(EnteteCompte), findsOneWidget);
       expect(find.byKey(PageCompte.deconnecterKey), findsOneWidget);
     });

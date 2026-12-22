@@ -1,13 +1,10 @@
-// MANQUES-GESTES (14/12/2026) : chaque manque du volet d'un eleve a son geste
-// reel. Plainte du directeur (14/12) : « Changer la photo et le bouton est
-// apparu, mais quand tu le cliques, ça ouvre juste le dossier. Ça fait rien du
-// tout. » Chaque test verifie qu'un toucher ouvre la bonne feuille ou fait le
-// bon geste, et que l'adresse du dossier (`temoin:/admin/eleves/:eleveId`)
-// n'est PAS atteinte : sur l'ancien code (`versDossier`), ces tests echouent
-// (contre-epreuve ecrite dans docs/current/captures/E2E/MANQUES-GESTES/LIRE.md).
+// Chaque manque du volet d'un eleve a son geste reel. Ça fait rien du tout. »
+// Chaque test verifie qu'un toucher ouvre la bonne feuille ou fait le bon
+// geste, et que l'adresse du dossier (`temoin:/admin/eleves/:eleveId`) n'est
+// PAS atteinte : sur l'ancien code (`versDossier`), ces tests echouent.
 //
-// Captures R3 (CAPTURE_DIR) : le volet a 390 et 1280, en francais et en
-// arabe, vraies polices, donnees fictives.
+// Captures R3 (CAPTURE_DIR) : le volet a 390 et 1280, en francais et en arabe,
+// vraies polices, donnees fictives.
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -161,8 +158,8 @@ Future<void> _monterVolet(
   avis: true,
 );
 
-/// FINITIONS-MANQUES : une relance dont la lecture attend [attente], ou
-/// echoue tant que [echecs] n'est pas epuise.
+/// Une relance dont la lecture attend [attente], ou echoue tant que [echecs]
+/// n'est pas epuise.
 class _RelanceLente extends FauxRelanceFamille {
   _RelanceLente({this.attente, this.echecs = 0});
 
@@ -364,8 +361,8 @@ void main() {
     });
   });
 
-  // FINITIONS-MANQUES (14/12/2026) : une ligne sans geste possible le dit,
-  // en lecture, apres un echec de lecture et hors connexion.
+  // Une ligne sans geste possible le dit, en lecture, apres un echec de lecture
+  // et hors connexion.
   group('« Relancer la famille » : chaque etat a sa phrase', () {
     String? etat(WidgetTester tester) =>
         tester.widget<Text>(find.byKey(RelancerFamille.cleEtat)).data;
@@ -456,9 +453,9 @@ void main() {
       expect(find.text(r.sansGeste), findsNothing);
     });
 
-    // FINITIONS2 (reste de la PR #963) : hors connexion, la phrase du
-    // reseau seulement pour un compte qui a le droit du geste ; sans ce
-    // droit, le retour du reseau n'y changerait rien.
+    // FINITIONS2 : hors connexion, la phrase du reseau seulement pour un compte
+    // qui a le droit du geste ; sans ce droit, le retour du reseau n'y
+    // changerait rien.
     testWidgets('hors connexion, sans aucun droit : la photo et la classe '
         'disent le refus de droit, jamais la connexion', (tester) async {
       await _monterVolet(
@@ -563,9 +560,6 @@ void main() {
     });
   });
 
-  // Captures R3 de FINITIONS-MANQUES : les trois etats de la ligne
-  // « Relancer la famille » (docs/current/captures/E2E/FINITIONS-MANQUES/,
-  // CAPTURE_DIR).
   group('captures finitions', skip: sautSansCapture, () {
     for (final (String l, AppLocale langue) in <(String, AppLocale)>[
       ('fr', AppLocale.fr),
@@ -602,10 +596,9 @@ void main() {
     }
   });
 
-  // Captures FINITIONS2 (CAPTURE_DIR=docs/current/captures/E2E/FINITIONS2) :
-  // hors connexion, rien de lu, la phrase conditionnelle de la relance ; avec
-  // tous les droits (la photo et la classe disent la connexion) et sans
-  // aucun droit (elles disent le refus de droit).
+  // Captures FINITIONS2 : hors connexion, rien de lu, la phrase conditionnelle
+  // de la relance ; avec tous les droits (la photo et la classe disent la
+  // connexion) et sans aucun droit (elles disent le refus de droit).
   group('captures FINITIONS2', skip: sautSansCapture, () {
     for (final (String l, AppLocale langue) in <(String, AppLocale)>[
       ('fr', AppLocale.fr),
@@ -643,7 +636,6 @@ void main() {
     }
   });
 
-  // Captures R3 : docs/current/captures/E2E/MANQUES-GESTES/ (CAPTURE_DIR).
   group('captures', skip: sautSansCapture, () {
     for (final (String l, AppLocale langue) in <(String, AppLocale)>[
       ('fr', AppLocale.fr),

@@ -1,9 +1,9 @@
-// CAND-PHOTO (06/11/2026) : la carte de l'accord de publication et son
-// adaptateur. Ce que le test prouve : la case donne l'accord a la version
-// affichee ; l'accord donne se lit signe du nom rendu par le serveur ; le
-// retrait passe par une confirmation qui dit l'effet, et n'est offert qu'au
-// Profil ; sans lot serveur, rien n'est rendu ; un refus se dit sans code ;
-// l'adaptateur envoie la version et traduit les refus.
+// La carte de l'accord de publication et son adaptateur. Ce que le test prouve
+// : la case donne l'accord a la version affichee ; l'accord donne se lit signe
+// du nom rendu par le serveur ; le retrait passe par une confirmation qui dit
+// l'effet, et n'est offert qu'au Profil ; sans lot serveur, rien n'est rendu ;
+// un refus se dit sans code ; l'adaptateur envoie la version et traduit les
+// refus.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -78,7 +78,7 @@ void main() {
       await _monter(tester, port);
       expect(find.text(t.candidatsFlux.publication.texte), findsOneWidget);
       expect(find.byKey(CarteAccordPublication.signatureKey), findsNothing);
-      // Cocher n'envoie rien : l'accord part au seul bouton (UX-047).
+      // Cocher n'envoie rien : l'accord part au seul bouton.
       await tester.tap(find.byKey(CarteAccordPublication.caseKey));
       await tester.pumpAndSettle();
       expect(port.gestes, isEmpty);

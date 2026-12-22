@@ -1,23 +1,17 @@
-// Lot SUPPORTS-ETAGERE (directeur, 11/11/2026 ; CAHIER-SALLE §7) : la
-// couverture d'un support, comme un livre pose sur une etagere.
+// La couverture d'un support, comme un livre pose sur une etagere.
 //
-// Directeur, 11/11/2026 (reprise) : « n'oublie pas de brander les couvertures
-// aux styles et couleurs de l'academie ; le Coran, lui, doit avoir une
-// couverture standard : si le complexe Roi Fahd n'en fournit pas, tu en
-// choisis une qui est en arabe, compréhensible et familière à tous les
-// musulmans du monde. »
 //
 // Deux maquettes, un seul composant :
 // - **la collection de l'academie** : les violets de la marque
-//   ([AppCouleursCouverture.academie]), le dos, un filet blanc, un repere
-//   (« Etape 1 »), le titre dans la police des titres de l'application,
-//   l'ornement de la marque en blanc. Ce qui distingue deux livres : le titre,
-//   le repere et la nuance de violet, jamais une couleur etrangere ;
-// - **le Coran** : violet profond de la marque, double filet lavande, medaillon, « القرآن الكريم »
-//   en arabe dans la police KFGQPC Uthman Taha Naskh, l'edition dessous. Aucune
-//   marque de l'academie (ce n'est pas un livre de l'academie), aucune image
-//   d'un mushaf reel, aucun verset. Le KFGQPC ne publie aucune couverture
-//   reutilisable (verifie le 11/11/2026 sur qurancomplex.gov.sa).
+// ([AppCouleursCouverture.academie]), le dos, un filet blanc, un repere («
+// Etape 1 »), le titre dans la police des titres de l'application, l'ornement
+// de la marque en blanc. Ce qui distingue deux livres : le titre, le repere et
+// la nuance de violet, jamais une couleur etrangere ;
+// - **le Coran** : violet profond de la marque, double filet lavande,
+// medaillon, « القرآن الكريم » en arabe dans la police KFGQPC Uthman Taha
+// Naskh, l'edition dessous. Aucune marque de l'academie (ce n'est pas un livre
+// de l'academie), aucune image d'un mushaf reel, aucun verset. Le KFGQPC ne
+// publie aucune couverture reutilisable.
 
 import 'dart:math' as math;
 
@@ -231,9 +225,8 @@ class _CouvertureAcademie extends StatelessWidget {
   }
 }
 
-/// La couverture standard du Coran : violet profond de la marque (directeur,
-/// 11/11/2026 : la couleur de l'academie), double filet lavande, medaillon,
-/// « القرآن الكريم » et l'edition, toujours en arabe.
+/// La couverture standard du Coran : violet profond de la marque, double filet
+/// lavande, medaillon, « القرآن الكريم » et l'edition, toujours en arabe.
 class _CouvertureCoran extends StatelessWidget {
   const _CouvertureCoran({required this.largeur});
 
@@ -318,10 +311,6 @@ class _CouvertureCoran extends StatelessWidget {
   /// KFGQPC Uthman Taha Naskh (licence du Complexe : usage, copie et
   /// distribution gratuits, sans modification de la police) : la police des
   /// documents arabes de l'application.
-  ///
-  /// Directeur, 13/11/2026 : tout l'arabe de CONTENU dans la police du Coran ;
-  /// le titre et l'edition de la couverture passent par le style nomme
-  /// `AppTypography.arabeContenu` (taille et interligne inchanges).
   static final TextStyle _styleTitre = AppTypography.arabeContenu(
     AppTypography.document(taille: AppSpacing.xxxl, interligne: 1.4),
   );

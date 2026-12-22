@@ -1,17 +1,13 @@
-// RUBAN-ORDINATEUR (directeur, 11/11/2026 ; regle :
-// docs/current/salle/MODES-AFFICHAGE.md §4 et §5) : le ruban de l'enseignant
-// sur ordinateur, les passages d'un mode a l'autre, la tete des panneaux et
-// l'ile dans la colonne.
+// Le ruban de l'enseignant sur ordinateur, les passages d'un mode a l'autre, la
+// tete des panneaux et l'ile dans la colonne.
 //
-// - mode Classe : les cartes du panneau n'ont pas d'image vivante (les
-//   visages sont dans la grille) ; mode Document : elles l'ont, le recitant
-//   en premier et plus grand ; une personne n'est jamais deux fois a l'ecran ;
+// - mode Classe : les cartes du panneau n'ont pas d'image vivante (les visages
+// sont dans la grille) ; mode Document : elles l'ont, le recitant en premier et
+// plus grand ; une personne n'est jamais deux fois a l'ecran ;
 // - passage : depart, arrivee, interrompu a mi-course, mouvement reduit ;
 // - la tete des Eleves et celle de la Bibliotheque : meme hauteur, titre au
-//   debut, croix a la fin ;
+// debut, croix a la fin ;
 // - l'ile repliee tient dans la colonne avec tous ses signes.
-//
-// Captures (CAPTURE_DIR) : docs/current/captures/E2E/ruban-ordinateur/.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -256,9 +252,8 @@ Future<void> _panneauSeul(
   await tester.pumpAndSettle();
 }
 
-/// VIDEO-SOBRE (directeur, 03/12/2026, regle 7) : avec un document a
-/// l'ecran, le cadre de chaque eleve de [ids] est rendu, sans image (avatar
-/// et halo de la parole), dans le panneau.
+/// Avec un document a l'ecran, le cadre de chaque eleve de [ids] est rendu,
+/// sans image (avatar et halo de la parole), dans le panneau.
 void _enAvatar(WidgetTester tester, List<String> ids) {
   for (final String id in ids) {
     final Finder cadre = find.descendant(
@@ -432,10 +427,9 @@ void main() {
 
       await _presenter(tester, moteur);
       expect(tester.takeException(), isNull);
-      // Document : la page, et les trois cadres, tous dans le panneau.
-      // VIDEO-SOBRE (directeur, 03/12/2026, regle 7) : support a l'ecran,
-      // les eleves sont en avatar et halo, jamais en video ; seule reste
-      // l'image de l'enseignant (le faux moteur ne coupe pas sa camera).
+      // Document : la page, et les trois cadres, tous dans le panneau. Support
+      // a l'ecran, les eleves sont en avatar et halo, jamais en video ; seule
+      // reste l'image de l'enseignant (le faux moteur ne coupe pas sa camera).
       expect(find.byKey(TelephonePleinEcran.clePage), findsOneWidget);
       expect(_images, findsOneWidget);
       expect(find.descendant(of: _panneau, matching: _images), findsOneWidget);
@@ -447,8 +441,7 @@ void main() {
       // Et le moteur l'a recu : support a l'ecran, vignettes seulement.
       expect(moteur.sceneVideo.partage, isTrue);
       expect(moteur.sceneVideo.vignettesSeulement, isTrue);
-      // La page garde sa pleine hauteur (CORAN-GRAND) : le ruban ne la
-      // reduit pas.
+      // La page garde sa pleine hauteur : le ruban ne la reduit pas.
       final Rect page = tester.getRect(find.byKey(TelephonePleinEcran.clePage));
       final Rect centre = tester.getRect(find.byKey(SalleOrdinateur.cleCentre));
       expect(
@@ -488,7 +481,7 @@ void main() {
       await tester.tap(revenir);
       await tester.pumpAndSettle();
       expect(find.byKey(TelephonePleinEcran.clePage), findsOneWidget);
-      // VIDEO-SOBRE : de retour sur la page, les eleves repassent en avatar.
+      // De retour sur la page, les eleves repassent en avatar.
       expect(find.descendant(of: _panneau, matching: _images), findsOneWidget);
       _enAvatar(tester, <String>['e1', 'e2']);
     });
@@ -602,10 +595,9 @@ void main() {
     }
   });
 
-  // DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026 : « le panneau cache le
-  // chrono ») : remplace « l ile dans la colonne » (RUBAN-ORDINATEUR), dont
-  // la largeur comptait le point d'etat, le signe du reseau et le point de la
-  // mention, qui ont quitte la barre (ligne d'etat, jamais repliee).
+  // Remplace « l ile dans la colonne », dont la largeur comptait le point
+  // d'etat, le signe du reseau et le point de la mention, qui ont quitte la
+  // barre (ligne d'etat, jamais repliee).
   group('la Dynamique chrono dans la colonne', () {
     for (final double echelle in <double>[1, 1.3, 2]) {
       testWidgets('repliee avec sa marque de pause, elle tient sur une ligne '

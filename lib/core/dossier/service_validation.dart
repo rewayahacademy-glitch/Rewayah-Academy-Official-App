@@ -92,7 +92,7 @@ class DossierAValider {
   /// Prenom du titulaire.
   final String prenom;
 
-  /// Nom du titulaire. Visible ici, jamais d'un enseignant (ADR-008).
+  /// Nom du titulaire. Visible ici, jamais d'un enseignant.
   final String nom;
 
   /// Identifiant immuable.
@@ -119,28 +119,14 @@ class DossierAValider {
   /// L'etat du compte de la personne.
   final AccountStatus? etatCompte;
 
-  /// PERSONNES-UNE-PAGE (d) : la candidature enseignante du compte, quand il
-  /// en a une (`dossiers_en_attente_references`). Nulles par l'ancienne
-  /// lecture.
+  /// La candidature enseignante du compte, quand il en a une
+  /// (`dossiers_en_attente_references`). Nulles par l'ancienne lecture.
   final String? candidatureId;
 
   /// La reference `CAND-…` de cette candidature, ou `null`.
   final String? candidatureReference;
 
-  /// Vrai quand l'identite de la personne est lisible.
-  ///
-  /// Fausse en mode observation, ou `dossiers_en_attente()` rend les noms
-  /// nuls : c'est alors l'identifiant immuable qui designe la personne, et
-  /// l'afficher deux fois n'apprend rien.
-  bool get nomConnu => prenom.isNotEmpty || nom.isNotEmpty;
-
   /// Comment nommer cette personne a l'ecran.
-  ///
-  /// **Se replie sur l'identifiant immuable plutot que sur une ligne vide.**
-  /// Le 18 septembre 2026, `ADM-02` affichait « Abdallah Sow » alors que la
-  /// banniere d'observation promettait des prenoms masques ; la migration
-  /// `0016` a ferme la fuite en base, et sans ce repli la fiche rendrait un
-  /// titre vide au-dessus de l'identifiant.
   String get libelle {
     final String complet = '$prenom $nom'.trim();
     return complet.isEmpty ? identifiantImmuable : complet;
@@ -148,19 +134,8 @@ class DossierAValider {
 
   /// Comment nommer cette personne **dans une phrase**, hors de sa fiche.
   ///
-  /// Le prenom seul, et l'identifiant faute de prenom. Le nom de famille n'a
-  /// sa place que sur la fiche `ADM-02`, ou l'un des trois constats porte
-  /// justement sur lui (« le nom correspond a celui du compte ») : ailleurs,
-  /// il allonge la ligne sans rien ajouter au jugement (ADR-008).
+  /// Le prenom seul, et l'identifiant faute de prenom.
   String get libelleCourt => prenom.isEmpty ? identifiantImmuable : prenom;
-
-  /// Vrai quand un verdict est possible : il faut une piece, et qu'elle soit
-  /// visible par ce lecteur.
-  ///
-  /// **Un dossier sans piece n'est pas jugeable, et ce n'est pas une panne** :
-  /// il n'y a rien a constater, donc rien a trancher. L'ecran le dit au lieu
-  /// de proposer deux boutons qui echoueraient.
-  bool get jugeable => documentId != null && etatPiece == EtatPiece.aVerifier;
 
   /// Depuis combien de jours cette personne attend, en jours pleins.
   int joursDAttente(DateTime maintenant) =>
@@ -240,14 +215,13 @@ class ServiceValidationSupabase implements ServiceValidation {
     }
   }
 
-  /// H10-BIS (18/12/2026) : la file de « Dossiers a valider », celle de la
-  /// case du tableau de bord et de la page qu'elle ouvre : les pieces en
-  /// attente que le parcours des candidats ne compte pas deja
-  /// (`dossiers_a_valider`, migration 20261218300000). Les pieces des
-  /// candidats se decident depuis leur dossier, dans Candidatures : elles
-  /// restent dans [enAttente], que la revue d'une piece lit. Fonction absente
-  /// (`PGRST202`, `42883`, migration pas encore installee) : repli sur
-  /// [enAttente], la file d'avant.
+  /// La file de « Dossiers a valider », celle de la case du tableau de bord et
+  /// de la page qu'elle ouvre : les pieces en attente que le parcours des
+  /// candidats ne compte pas deja (`dossiers_a_valider`, migration
+  /// 20261218300000). Les pieces des candidats se decident depuis leur dossier,
+  /// dans Candidatures : elles restent dans [enAttente], que la revue d'une
+  /// piece lit. Fonction absente (`PGRST202`, `42883`, migration pas encore
+  /// installee) : repli sur [enAttente], la file d'avant.
   Future<List<DossierAValider>> aValider() async {
     try {
       final List<dynamic> lignes = await _client.rpc<List<dynamic>>(
@@ -268,10 +242,10 @@ class ServiceValidationSupabase implements ServiceValidation {
     }
   }
 
-  /// PERSONNES-UNE-PAGE (d) : la meme file, avec la candidature enseignante de
-  /// chaque compte (`dossiers_en_attente_references`, migration
-  /// 20261130969000). Fonction absente (`PGRST202`, `42883`) : repli
-  /// silencieux sur [enAttente], sans les references.
+  /// La meme file, avec la candidature enseignante de chaque compte
+  /// (`dossiers_en_attente_references`, migration 20261130969000). Fonction
+  /// absente (`PGRST202`, `42883`) : repli silencieux sur [enAttente], sans les
+  /// references.
   Future<List<DossierAValider>> enAttenteAvecReferences() async {
     try {
       final List<dynamic> lignes = await _client.rpc<List<dynamic>>(
@@ -347,38 +321,26 @@ final Provider<ServiceValidation> serviceValidationProvider =
 /// total), toute erreur qui n'etend pas `Error` (dont `GenreLecteurInconnu`,
 /// une `Exception`) avant de la rendre par `.future` -- `ref.watch` la voit
 /// tout de suite (`hasError` monte independamment de `isLoading`), mais
-/// `ref.read(...future)` reste en attente jusqu'a la derniere retentative.
-/// Sans ce reglage, l'ecran resterait sur son squelette pendant ~32 s avant
-/// de dire enfin « Renseignez votre genre... » (AD-5) : le bouton
-/// « Reessayer » de l'ecran est la retentative explicite, la base n'en doit
-/// pas rejouer une en silence derriere lui.
+/// `ref.read(...future)` reste en attente jusqu'a la derniere retentative. Sans
+/// ce reglage, l'ecran resterait sur son squelette pendant ~32 s avant de dire
+/// enfin « Renseignez votre genre... » : le bouton « Reessayer » de l'ecran est
+/// la retentative explicite, la base n'en doit pas rejouer une en silence
+/// derriere lui.
 final FutureProvider<List<DossierAValider>> dossiersEnAttenteProvider =
     FutureProvider<List<DossierAValider>>(
       (Ref ref) => ref.watch(serviceValidationProvider).enAttente(),
       retry: (int retryCount, Object error) => null,
     );
 
-/// H10-BIS : la file de « Dossiers a valider » (case du tableau de bord, page
-/// qu'elle ouvre) : seulement ce que le parcours des candidats ne compte pas
-/// deja. Les doubles de test et la demonstration rendent leur file
-/// ([ServiceValidation.enAttente]). Aucune retentative automatique (meme
-/// raison que [dossiersEnAttenteProvider]).
+/// La file de « Dossiers a valider » (case du tableau de bord, page qu'elle
+/// ouvre) : seulement ce que le parcours des candidats ne compte pas deja. Les
+/// doubles de test et la demonstration rendent leur file
+/// ([ServiceValidation.enAttente]). Aucune retentative automatique (meme raison
+/// que [dossiersEnAttenteProvider]).
 final FutureProvider<List<DossierAValider>> dossiersAValiderProvider =
     FutureProvider<List<DossierAValider>>((Ref ref) {
       final ServiceValidation service = ref.watch(serviceValidationProvider);
       return service is ServiceValidationSupabase
           ? service.aValider()
-          : service.enAttente();
-    }, retry: (int retryCount, Object error) => null);
-
-/// PERSONNES-UNE-PAGE (d) : les pieces a verifier, avec la reference du
-/// dossier de candidature quand le service sait la rendre ; sinon la file
-/// simple. Aucune retentative automatique (meme raison que
-/// [dossiersEnAttenteProvider]).
-final FutureProvider<List<DossierAValider>> piecesAVerifierProvider =
-    FutureProvider.autoDispose<List<DossierAValider>>((Ref ref) {
-      final ServiceValidation service = ref.watch(serviceValidationProvider);
-      return service is ServiceValidationSupabase
-          ? service.enAttenteAvecReferences()
           : service.enAttente();
     }, retry: (int retryCount, Object error) => null);

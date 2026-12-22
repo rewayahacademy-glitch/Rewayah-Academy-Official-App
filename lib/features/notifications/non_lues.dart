@@ -1,13 +1,12 @@
-// Le point de non-lus de la cloche (fiche « Fraicheur et notifications » du
-// 27/10/2026, lignes 12 et 14).
+// Le point de non-lus de la cloche.
 //
 // Une seule source : la liste du centre de notifications
 // (`notificationsTuteurProvider`), lue dans la base par le port de la personne
 // connectee, et relue sans geste quand la veille de fraicheur signale un
 // changement de la table `notifications` (une notification ecrite par le
-// serveur, une lecture faite sur un autre appareil). Le point n'existe que
-// pour de vrais non-lus : sans source (capacite indisponible), sans lecture
-// encore faite ou en echec, il n'y a pas de point.
+// serveur, une lecture faite sur un autre appareil). Le point n'existe que pour
+// de vrais non-lus : sans source (capacite indisponible), sans lecture encore
+// faite ou en echec, il n'y a pas de point.
 
 import 'dart:async';
 
@@ -47,19 +46,18 @@ final Provider<int?> nonLuesProvider = Provider<int?>(
   ),
 );
 
-/// NAV-REFONTE, etape 2a (decision du directeur du 09/11/2026) : le halo du
-/// cercle Compte, tire de la **meme liste** que la cloche (aucune lecture a
-/// part). Pure et testee.
+/// Etape 2a : le halo du cercle Compte, tire de la **meme liste** que la cloche
+/// (aucune lecture a part). Pure et testee.
 ///
-/// - Urgent : la plus recente notification de niveau urgent encore a faire
-///   (un geste en attente) ou pas encore lue ; la feuille ouvre sa
-///   destination, sinon le centre de notifications.
+/// - Urgent : la plus recente notification de niveau urgent encore a faire (un
+/// geste en attente) ou pas encore lue ; la feuille ouvre sa destination, sinon
+/// le centre de notifications.
 /// - Nouveau : au moins une notification non lue ; la feuille ouvre le centre
-///   de notifications.
+/// de notifications.
 /// - Aucun : rien de cela, aucune liste connue (chargement, echec, capacite
-///   absente : jamais un faux calme affiche comme certain, jamais un faux
-///   halo), ou aucun centre de notifications pour cette personne
-///   ([cheminNotifications] nul, l'eleve mineur).
+/// absente : jamais un faux calme affiche comme certain, jamais un faux halo),
+/// ou aucun centre de notifications pour cette personne ([cheminNotifications]
+/// nul, l'eleve mineur).
 EtatHaloCompte? haloDepuisNotifications(
   AsyncValue<List<NotificationTuteur>> liste, {
   required String? cheminNotifications,
@@ -68,7 +66,7 @@ EtatHaloCompte? haloDepuisNotifications(
 }) {
   final List<NotificationTuteur>? brute = liste.value;
   if (brute == null || cheminNotifications == null) return null;
-  // H11 : une lecture faite d'avance eteint le halo comme la cloche.
+  // Une lecture faite d'avance eteint le halo comme la cloche.
   final List<NotificationTuteur> valeur = avecLecturesAnticipees(
     brute,
     luesAnticipees,
@@ -99,8 +97,7 @@ EtatHaloCompte? haloDepuisNotifications(
 }
 
 /// Les nouveautes deja signalees par le halo du cercle Compte et vues (le
-/// cercle a ete touche), pour la session de l'application (arbitrage du
-/// garde-cap du 09/11/2026 : « Nouveau s'eteint, vu »). Une nouvelle
+/// cercle a ete touche), pour la session de l'application. Une nouvelle
 /// notification non lue rallume le halo.
 class NouveautesVues extends Notifier<Set<String>> {
   @override
@@ -114,13 +111,11 @@ class NouveautesVues extends Notifier<Set<String>> {
 final NotifierProvider<NouveautesVues, Set<String>> nouveautesVuesProvider =
     NotifierProvider<NouveautesVues, Set<String>>(NouveautesVues.new);
 
-/// La cloche posee par une coquille de role : la `ClocheNotifications` du
-/// core, avec le point de [nonLuesProvider] et les annonces de l'academie pas
-/// encore vues. Un seul endroit decide du point ; aucune coquille ne le
-/// recalcule.
+/// La cloche posee par une coquille de role : la `ClocheNotifications` du core,
+/// avec le point de [nonLuesProvider] et les annonces de l'academie pas encore
+/// vues. Un seul endroit decide du point ; aucune coquille ne le recalcule.
 ///
-/// CLOCHE-C (directeur, 21/11/2026, decision ANNONCES-NOTIFS regle 1) : la
-/// cloche ouvre le panneau ancre (ordinateur) ou la feuille du bas
+/// La cloche ouvre le panneau ancre (ordinateur) ou la feuille du bas
 /// (telephone) ; « Voir tout » mene a [cheminPage]. Sur la page des
 /// notifications elle-meme ([actif]), elle ne rouvre rien par-dessus.
 class ClocheCoquille extends ConsumerWidget {

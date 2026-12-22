@@ -31,9 +31,9 @@ final class CreationRefusee extends ResultatCreationProfil {
 
 /// La reponse est perdue : le profil a **peut-etre** ete cree.
 ///
-/// La creation n'est pas idempotente (DB-FOY-06) : un nouvel essai aveugle
-/// peut creer un doublon. L'ecran relit le foyer, montre ce qu'il contient, et
-/// laisse la personne choisir de reessayer ou non.
+/// La creation n'est pas idempotente : un nouvel essai aveugle peut creer un
+/// doublon. L'ecran relit le foyer, montre ce qu'il contient, et laisse la
+/// personne choisir de reessayer ou non.
 final class CreationIncertaine extends ResultatCreationProfil {
   /// Cree le resultat.
   const CreationIncertaine();
@@ -41,24 +41,24 @@ final class CreationIncertaine extends ResultatCreationProfil {
 
 /// Pourquoi le serveur refuse une creation.
 enum MotifRefusCreation {
-  /// Le compte du titulaire n'est pas (ou plus) valide (DB-ADM-04).
+  /// Le compte du titulaire n'est pas (ou plus) valide.
   compteNonValide,
 
   /// L'age sort des bornes du serveur.
   ageHorsBornes,
 
-  /// Le prenom et le nom sont ceux du titulaire : c'est son propre profil,
-  /// qui se cree par « Créer mon profil élève » (MINEUR-FANTOME, 06/11/2026).
+  /// Le prenom et le nom sont ceux du titulaire : c'est son propre profil, qui
+  /// se cree par « Créer mon profil élève ».
   titulaire,
 
-  /// 18 ans ou plus : un profil cree ici est un mineur (MINEUR-FANTOME).
+  /// 18 ans ou plus : un profil cree ici est un mineur.
   adulte,
 
-  /// Le genre manque ou n'est pas connu (MINEUR-FANTOME B, 07/11/2026).
+  /// Le genre manque ou n'est pas connu.
   genreRequis,
 
-  /// PAIEMENT-FAMILLE-ACCES (D7, 23/11/2026) : une dette de la famille
-  /// (frais d'une contestation bancaire perdue) bloque tout nouvel achat.
+  /// Une dette de la famille (frais d'une contestation bancaire perdue) bloque
+  /// tout nouvel achat.
   detteFamille,
 
   /// Tout autre refus. L'ecran ne l'explique pas davantage.
@@ -69,8 +69,9 @@ enum MotifRefusCreation {
 abstract interface class PortCreationProfilEleve {
   /// Vrai quand ce choix est creable pour un compte a cette porte.
   ///
-  /// Faux pour [PourQui.moiMeme] (DB-FOY-01), et pour tout compte qui n'est pas [PorteAcces.actif]
-  /// (DB-ADM-04). **Une commodite d'ecran** : le serveur refait le controle.
+  /// Faux pour [PourQui.moiMeme], et pour tout compte qui n'est pas
+  /// [PorteAcces.actif]. **Une commodite d'ecran** : le serveur refait le
+  /// controle.
   bool peutCreer(PourQui pourQui, {required PorteAcces porte});
 
   /// Cree le profil. Ne leve pas : tout aboutit a un resultat type.

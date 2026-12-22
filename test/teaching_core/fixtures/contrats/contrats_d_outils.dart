@@ -1,6 +1,5 @@
-// TC-DOUBLE-CONTRAT: canoniques = lib/core/tc_outils/annotation_layer.dart et
+// Canoniques = lib/core/tc_outils/annotation_layer.dart et
 // lib/core/tc_outils/learning_assignment.dart (Agent D).
-// Signatures copiees depuis TEACHING_CORE_CONTRACTS.md sections 10 et 11.
 //
 // Agent Q n'ecrit aucune ligne de production : ce fichier est un DOUBLE de
 // test. Agent Z le supprime a l'integration.

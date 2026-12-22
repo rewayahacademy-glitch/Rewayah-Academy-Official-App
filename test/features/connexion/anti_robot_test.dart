@@ -1,17 +1,16 @@
-// ANTI-ROBOT (03/11/2026) : le controle « je ne suis pas un robot » devant
-// l'envoi du lien de connexion (fiche PLAN-LOTS §13).
+// Le controle « je ne suis pas un robot » devant l'envoi du lien de connexion.
 //
 // Ce que le test prouve :
 // - reglage vide (aucun port, ou cle vide) : aucun controle a l'ecran, et
-//   l'envoi part sans jeton, comme avant ;
+// l'envoi part sans jeton, comme avant ;
 // - la cle : celle du reglage, celle de TEST sur un apercu, aucune si la
-//   lecture echoue ;
+// lecture echoue ;
 // - le controleur : il attend le jeton, le rend une fois, en demande un autre
-//   apres l'envoi, rend nul si la verification n'aboutit pas ;
-// - cle reglee : le controle est pose, le jeton part avec l'envoi (connexion
-//   et recuperation) ; sans jeton, rien ne part et l'ecran dit « La
-//   verification n'a pas abouti. Reessayez. » ; un refus du serveur
-//   (`captcha_failed`) se dit pareil ;
+// apres l'envoi, rend nul si la verification n'aboutit pas ;
+// - cle reglee : le controle est pose, le jeton part avec l'envoi (connexion et
+// recuperation) ; sans jeton, rien ne part et l'ecran dit « La verification n'a
+// pas abouti. Reessayez. » ; un refus du serveur (`captcha_failed`) se dit
+// pareil ;
 // - 390 et 1440 px, texte x2, sans debordement.
 import 'dart:async';
 
@@ -394,9 +393,8 @@ void main() {
     }
   });
 
-  // CAPTCHA-PLACE (directeur, 16/11/2026) : la case se pose juste sous le
-  // bouton principal, jamais entre le champ et lui ; elle apparait et disparait
-  // sans saut.
+  // La case se pose juste sous le bouton principal, jamais entre le champ et
+  // lui ; elle apparait et disparait sans saut.
   group('CAPTCHA-PLACE : la place et le mouvement', () {
     testWidgets('connexion : le controle est sous le bouton principal, pas '
         'entre le champ et lui', (WidgetTester tester) async {
@@ -494,10 +492,10 @@ void main() {
     });
   });
 
-  // CAPTCHA-PLACE : captures 360, francais et arabe, case cachee puis phrase
-  // visible sous le bouton, puis apres. La vraie case de Cloudflare est un
-  // element web : elle ne se monte pas dans un test, elle n'est donc pas forcee
-  // ici ; la phrase du controle occupe la meme place sous le bouton.
+  // Captures 360, francais et arabe, case cachee puis phrase visible sous le
+  // bouton, puis apres. La vraie case de Cloudflare est un element web : elle
+  // ne se monte pas dans un test, elle n'est donc pas forcee ici ; la phrase du
+  // controle occupe la meme place sous le bouton.
   group('CAPTCHA-PLACE : captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

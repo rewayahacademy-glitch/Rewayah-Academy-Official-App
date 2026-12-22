@@ -1,9 +1,9 @@
-// COMPTE-SUSPENDU (11/11/2026) : le portail d'un compte desactive, avec
-// « Contacter l'academie » en lien vers les mentions legales et « Se
-// deconnecter », et la phrase pour obtenir une copie de ses donnees.
-// Donnees fictives. 390 et 1440 : clair, sombre, arabe ; texte x2.
+// Le portail d'un compte desactive, avec « Contacter l'academie » en lien vers
+// les mentions legales et « Se deconnecter », et la phrase pour obtenir une
+// copie de ses donnees. Donnees fictives. 390 et 1440 : clair, sombre, arabe ;
+// texte x2.
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 // `Override` n'est pas exporte par l'entree principale de Riverpod 3.

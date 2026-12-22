@@ -1,13 +1,13 @@
-// COUPE-MOTS-4 (2) : la barre basse de l'Interface guidee
-// (`lib/core/widgets/nav_shell.dart`) coupait « Contrôl / e »,
-// « Historiq / ue », « Échang / es » a 320 px en texte x2 : l'echelle
-// commune des libelles ne descendait jamais sous 1 (taille du theme guide),
-// et quatre onglets ne laissaient pas a « Historique » sa largeur.
+// La barre basse de l'Interface guidee (`lib/core/widgets/nav_shell.dart`)
+// coupait « Contrôl / e », « Historiq / ue », « Échang / es » a 320 px en texte
+// x2 : l'echelle commune des libelles ne descendait jamais sous 1 (taille du
+// theme guide), et quatre onglets ne laissaient pas a « Historique » sa
+// largeur.
 //
 // Chaque role a barre basse, en francais (LTR) et en arabe (RTL), en clair :
-// aucun mot coupe dans la barre, aucun onglet hors de l'ecran.
-// Contre-epreuve : sur l'ancien code (5a52ff30), le test echoue pour le
-// Controleur et le tuteur en nommant le mot coupe.
+// aucun mot coupe dans la barre, aucun onglet hors de l'ecran. Contre-epreuve :
+// sur l'ancien code (5a52ff30), le test echoue pour le Controleur et le tuteur
+// en nommant le mot coupe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

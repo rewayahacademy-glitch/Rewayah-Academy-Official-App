@@ -1,6 +1,5 @@
-// Une ligne de la cloche (CLOCHE-C, decision du 21/11/2026, regle 3 ; style
-// C du canevas) : icone de la categorie, titre en gras quand non lu, une
-// ligne de texte, l'heure ; l'action sur la ligne quand il y en a une ; la
+// Une ligne de la cloche : icone de la categorie, titre en gras quand non lu,
+// une ligne de texte, l'heure ; l'action sur la ligne quand il y en a une ; la
 // croix des annonces qu'on peut fermer. Deux lignes de texte au plus.
 
 import 'package:flutter/material.dart';
@@ -185,11 +184,10 @@ class LigneCloche extends StatelessWidget {
                         ],
                       ),
                       style: encreTitre,
-                      // Deux lignes de texte au plus (regle 3) : le titre et
-                      // sa ligne ; a texte agrandi, le titre peut prendre les
-                      // deux, sans ligne de texte.
-                      // LG-31 : sans ligne de texte dessous, le titre prend
-                      // les deux lignes permises.
+                      // Deux lignes de texte au plus (regle 3) : le titre et sa
+                      // ligne ; a texte agrandi, le titre peut prendre les
+                      // deux, sans ligne de texte. Sans ligne de texte dessous,
+                      // le titre prend les deux lignes permises.
                       maxLines: agrandi || (texte?.trim().isEmpty ?? true)
                           ? 2
                           : 1,

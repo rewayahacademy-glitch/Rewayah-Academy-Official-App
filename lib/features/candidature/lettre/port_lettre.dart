@@ -133,8 +133,8 @@ class LectureLettre {
           _ => throw const FormatException('lettre : accord inconnu'),
         },
     ];
-    // LETTRE-SERVEUR (relecture S2, 21/11/2026) : ajout retrocompatible ;
-    // absent, la reponse d'avant se lit comme acceptable.
+    // Ajout retrocompatible ; absent, la reponse d'avant se lit comme
+    // acceptable.
     return LectureLettre.refusee(
       raison: raison,
       manques: manques,

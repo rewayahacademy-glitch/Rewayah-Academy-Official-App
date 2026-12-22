@@ -1,9 +1,9 @@
-/// LIVE-CHRONO-01 : le chrono interne de la salle, une fonction pure.
+/// Le chrono interne de la salle, une fonction pure.
 ///
-/// Il ne sert qu'a connaitre la duree de la seance : le temps ecoule depuis
-/// T0 et le temps restant jusqu'a `00:00:00`. **Jamais une preuve de
-/// presence** : il compte une seance, pas une personne ; entrer tot ou tard ne
-/// le change pas, et aucun ecran ne le presente comme une presence.
+/// Il ne sert qu'a connaitre la duree de la seance : le temps ecoule depuis T0
+/// et le temps restant jusqu'a `00:00:00`. **Jamais une preuve de presence** :
+/// il compte une seance, pas une personne ; entrer tot ou tard ne le change
+/// pas, et aucun ecran ne le presente comme une presence.
 ///
 /// Aucun compteur qui derive : [ChronoSeance.a] recalcule tout, a chaque appel,
 /// depuis les deux horodatages UTC de la seance et l'instant qu'on lui donne.
@@ -25,7 +25,7 @@ enum PhaseChrono {
 
   /// Apres la fin prevue, tant que le depassement autorise n'est pas epuise
   /// ([BornesChrono.depassementMax]) : le chrono compte en croissant ce qui
-  /// depasse (directeur, 11/11/2026). N'existe pas sans depassement autorise.
+  /// depasse. N'existe pas sans depassement autorise.
   depassement,
 
   /// Apres la fin prevue et le depassement autorise : la seance est finie
@@ -54,7 +54,6 @@ class BornesChrono {
     depassementMax: fenetre.graceApresFin,
   );
 
-  /// T0 : le debut de la seance.
   final DateTime debutUtc;
 
   /// La fin prevue.
@@ -85,8 +84,8 @@ class BornesChrono {
 
 /// Une pause de la seance, bornee par ses horodatages serveur, en UTC.
 ///
-/// [finUtc] nul : la pause est en cours. LIVE-PAUSE-01 : le temps ecoule du
-/// chrono la decompte ; le temps restant prevu, lui, ne la retire pas.
+/// [finUtc] nul : la pause est en cours. Le temps ecoule du chrono la decompte
+/// ; le temps restant prevu, lui, ne la retire pas.
 @immutable
 class PauseChrono {
   /// Cree la pause.
@@ -263,8 +262,7 @@ String formaterChrono(Duration duree) {
   return '${deux(h)}:${deux(m)}:${deux(s)}';
 }
 
-/// Le chrono tel qu'il se lit d'un coup d'oeil (directeur, 11/11/2026 : « le
-/// chrono montre seulement ce qui reste ») : `MM:SS` sous une heure,
+/// Le chrono tel qu'il se lit d'un coup d'oeil : `MM:SS` sous une heure,
 /// `H:MM:SS` au-dela. Chiffres latins ; une duree negative vaut zero.
 String formaterChronoCourt(Duration duree) {
   final int secondes = duree.isNegative ? 0 : duree.inSeconds;

@@ -22,8 +22,8 @@ import '../../../support/demo/comptable/validations_demo.dart';
 import 'support_paiements.dart';
 
 void main() {
-  // Le registre unique des validations de la demonstration (CPT-VAL-1)
-  // repart de l'etat de depart a chaque test.
+  // Le registre unique des validations de la demonstration repart de l'etat de
+  // depart a chaque test.
   setUp(RegistreValidationsDemo.instance.reinitialiser);
 
   final p = t.comptable.paiements;
@@ -178,8 +178,8 @@ void main() {
       const DetailPaiementPage(
         obligationId: PaiementsDemo.obligationInfosManquantes,
       ),
-      // PORTS-COMPTABLE, point 6 : le lien vers le profil (W07) n'existe
-      // qu'avec le serveur des profils de paiement.
+      // Point 6 : le lien vers le profil (W07) n'existe qu'avec le serveur des
+      // profils de paiement.
       surcharges: <Override>[
         ...surchargesDemo(EtatDemoPaiements()),
         portBeneficiairesPaiementProvider.overrideWithValue(

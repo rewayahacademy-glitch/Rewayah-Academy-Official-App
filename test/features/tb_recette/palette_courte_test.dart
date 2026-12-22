@@ -1,11 +1,8 @@
-// TB-7b (plan V2 §4.2 ; revue du verificateur, tour 2) : la palette courte
-// mesuree avec les polices du depot.
-//
-// Panneau ferme pendant l'ecriture, la palette (outil actif, Annuler,
-// Terminer) prend la place du declencheur « Commandes », qui devient son
-// dernier bouton : une seule rangee. La page garde sa hauteur au moment
-// meme ou l'on ecrit (au tour 1, la palette posee au-dessus du declencheur
-// la reduisait de moitie a 320 x2).
+// Panneau ferme pendant l'ecriture, la palette (outil actif, Annuler, Terminer)
+// prend la place du declencheur « Commandes », qui devient son dernier bouton :
+// une seule rangee. La page garde sa hauteur au moment meme ou l'on ecrit (au
+// tour 1, la palette posee au-dessus du declencheur la reduisait de moitie a
+// 320 x2).
 //
 // Chaque cas part de /demo/salle (K-07) et passe par les vrais boutons :
 // Commandes, Outils, Ecrire, Reduire. Les mesures portent sur le rendu :
@@ -106,12 +103,11 @@ void _verifier(
   expect(_palette, findsOneWidget);
   // La hauteur d'abord : c'est le defaut vise (tour 1, 320 x2 : la moitie).
   final Rect page = tester.getRect(_page);
-  // GRILLE-COMMANDES (11/11/2026) : le declencheur s'appelle « Plus » (le mot
-  // « Commandes » ne disait rien, directeur). Plus court, il tient a cote de
-  // la page en lecture, qui GRANDIT (768 x2 : de 572 a 641) ; en ecrivant,
-  // la page n'a pas change (590). La regle reste « la palette ne coute
-  // jamais plus que sa propre rangee » : 95 % de la lecture, ou la lecture
-  // moins la rangee de la palette et son ecart.
+  // Le declencheur s'appelle « Plus ». Plus court, il tient a cote de la page
+  // en lecture, qui GRANDIT (768 x2 : de 572 a 641) ; en ecrivant, la page n'a
+  // pas change (590). La regle reste « la palette ne coute jamais plus que sa
+  // propre rangee » : 95 % de la lecture, ou la lecture moins la rangee de la
+  // palette et son ecart.
   final double rangee = tester.getRect(_palette).height + AppSpacing.xxl;
   expect(
     page.height,

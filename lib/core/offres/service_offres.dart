@@ -20,9 +20,9 @@ abstract interface class ServiceOffres {
 
   /// Tout le referentiel des langues, retirees comprises, dans l'ordre publie.
   ///
-  /// Sert a NOMMER une langue deja enregistree (le profil enseignant porte des
-  /// codes, CAND-Q15 lot langue) : une langue retiree de l'onboarding reste
-  /// lisible sur les profils qui la portent. Seules les actives se proposent.
+  /// Sert a NOMMER une langue deja enregistree : une langue retiree de
+  /// l'onboarding reste lisible sur les profils qui la portent. Seules les
+  /// actives se proposent.
   Future<List<LangueCours>> referentielLangues();
 
   /// Les tranches d'age actives, dans l'ordre publie.
@@ -66,9 +66,6 @@ class ServiceOffresSupabase implements ServiceOffres {
 
   @override
   Future<List<LangueCours>> langues() async {
-    // Admission, lot B (29/10/2026) : lisible sans compte, pour l'inscription
-    // avant le compte ; code et libelle des langues actives, dans l'ordre
-    // publie (`langues_cours_publiques`, 20261029180000).
     final List<dynamic> lignes = await _client.rpc<List<dynamic>>(
       'langues_cours_publiques',
     );
@@ -149,7 +146,7 @@ final FutureProvider<List<LangueCours>> languesCoursProvider =
 
 /// Tout le referentiel des langues, retirees comprises : ce que le profil
 /// enseignant lit pour nommer les codes qu'il porte et proposer les langues
-/// actives (FORM-L8, CAND-Q15 lot langue).
+/// actives.
 final FutureProvider<List<LangueCours>> referentielLanguesProvider =
     FutureProvider<List<LangueCours>>(
       (Ref ref) => ref.watch(serviceOffresProvider).referentielLangues(),

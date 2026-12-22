@@ -1,10 +1,10 @@
-// AD-7 : la visionneuse depuis la VRAIE coque admin et le vrai routeur, avec
+// La visionneuse depuis la VRAIE coque admin et le vrai routeur, avec
 // l'adaptateur de PRODUCTION et un ServiceValidation factice : aucune
-// demonstration pour la revue (K-07). Boucle 1, K1 (24/10/2026) : le vrai
-// branchement (surchargeRevueDossiersProduction) ouvre la piece, le refus et,
-// pour un compte `pending_kyc`, la validation. Le second test garde
-// l'adaptateur de test sans etat de compte : la consequence reste inconnue et
-// la validation reste fermee (Q21).
+// demonstration pour la revue (K-07). Boucle 1, K1 : le vrai branchement
+// (surchargeRevueDossiersProduction) ouvre la piece, le refus et, pour un
+// compte `pending_kyc`, la validation. Le second test garde l'adaptateur de
+// test sans etat de compte : la consequence reste inconnue et la validation
+// reste fermee (Q21).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -132,7 +132,7 @@ void main() {
     );
     await _stabiliser(tester);
     expect(find.byType(VisionneusePiece), findsOneWidget);
-    // L2-02 : l'aperçu est demandé par identifiant de document, plus par clé.
+    // L'aperçu est demandé par identifiant de document, plus par clé.
     expect(service.apercus, <String>['doc1']);
     expect(find.textContaining('http'), findsNothing);
     await _toucher(

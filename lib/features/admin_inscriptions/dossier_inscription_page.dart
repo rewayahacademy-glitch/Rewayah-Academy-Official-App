@@ -1,8 +1,6 @@
-// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS (maquette B retenue : « liste pleine
-// page, puis le dossier a sa place, Precedent et Suivant ») : le dossier d'une
-// demande, en page. A gauche ce que la famille a repondu, a droite la decision ;
-// sous 1000 points, l'un sous l'autre. Jamais une feuille du bas, jamais une
-// colonne de telephone etiree sur un grand ecran.
+// A gauche ce que la famille a repondu, a droite la decision ; sous 1000
+// points, l'un sous l'autre. Jamais une feuille du bas, jamais une colonne de
+// telephone etiree sur un grand ecran.
 //
 // Precedent et Suivant parcourent la file d'ou l'on vient (les 100 premieres
 // demandes de la file, dit). Le retour revient a la liste telle qu'elle etait.
@@ -41,7 +39,6 @@ class DossierInscriptionPage extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// La reference `CAND-00000`.
   final String reference;
 
   /// La file d'ou l'on vient.

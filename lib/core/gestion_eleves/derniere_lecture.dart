@@ -1,13 +1,12 @@
 // La liste d'avant reste a l'ecran pendant qu'une recherche ou un filtre
-// recharge (GESTION-ELEVES, V1-RECHERCHE-LISTES, directeur, 29/11/2026 : « quand
-// je tape 2 ou 3 lettres, la recherche se lance elle-meme et ca recharge la page
-// entiere sans que j'aie fini »).
+// recharge.
 //
 // Une requete qui change est une autre cle de fournisseur : sa premiere lecture
 // n'a pas de valeur, et le bloc asynchrone affichait le squelette de la page
 // entiere, champ de recherche compris (le champ etait detruit, le clavier se
-// fermait, la liste sautait). Ici, apres une premiere lecture, la derniere valeur
-// reste affichee ; [BarreRechargement] dit que ca charge, en une ligne fine.
+// fermait, la liste sautait). Ici, apres une premiere lecture, la derniere
+// valeur reste affichee ; [BarreRechargement] dit que ca charge, en une ligne
+// fine.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

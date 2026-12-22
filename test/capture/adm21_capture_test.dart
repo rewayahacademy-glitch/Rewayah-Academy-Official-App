@@ -1,16 +1,13 @@
-// Captures d'ADM-21 (une candidature ouverte par la direction), sur la VRAIE
-// application et le vrai routeur en demonstration d'administration : la barre
-// laterale, la page de la candidature, ses feuilles de gestes.
-//
-// Etats : contenu (Salle d'examen, versement a verifier), prochaine action,
-// fin de page, historique, feuille d'un geste motive (refus), feuille du
-// complement (elements choisis, aucun texte libre), refus nomme du serveur (controles non satisfaits),
-// contact ouvert, erreur de lecture, capacite indisponible, hors portee, hors
-// ligne ; 390x844 et 1440x900, clair ; le sombre ; l'arabe de droite a gauche.
+// Etats : contenu (Salle d'examen, versement a verifier), prochaine action, fin
+// de page, historique, feuille d'un geste motive (refus), feuille du complement
+// (elements choisis, aucun texte libre), refus nomme du serveur (controles non
+// satisfaits), contact ouvert, erreur de lecture, capacite indisponible, hors
+// portee, hors ligne ; 390x844 et 1440x900, clair ; le sombre ; l'arabe de
+// droite a gauche.
 //
 // Les donnees sont fictives, posees par le double du port
 // (`test/fixtures/candidature/faux_candidatures_direction.dart`) : aucune
-// personne reelle. Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// personne reelle. Saute sans CAPTURE_DIR.
 
 import 'dart:async';
 
@@ -109,8 +106,6 @@ FauxCandidaturesDirection _port({
   },
 );
 
-/// Monte la VRAIE application en demonstration d'administration, ouverte sur
-/// la candidature `CAND-0000C1`, avec le port [port].
 Future<void> _monter(
   WidgetTester tester,
   PortCandidaturesDirection port, {

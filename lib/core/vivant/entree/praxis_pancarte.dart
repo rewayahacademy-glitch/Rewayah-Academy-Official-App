@@ -1,26 +1,22 @@
-// PRAXIS-PANCARTE (directeur, 11/12/2026, mot pour mot : « Pour la pancarte
-// je préfère B mais praxis devra faire des mouvements avec et ne pas rester
-// figé. »). La planche validee : la proposition B, un panneau au bout d'un
-// manche, tenu d'une main et leve a cote de lui ; l'autre main reste au repos.
+// La planche validee : la proposition B, un panneau au bout d'un manche, tenu
+// d'une main et leve a cote de lui ; l'autre main reste au repos.
 //
 // Praxis est le dessin de reference ([peindrePraxis], `praxis_reference.dart`),
 // jamais redessine : seuls le bras qui tient le manche (la main,
 // [Geste.pancarte]), le manche et le panneau s'ajoutent (competence
 // `praxis-rewayah`). Le panneau est du vrai texte : traduit, lu par le lecteur
-// d'ecran (spec de la salle, §9).
+// d'ecran.
 //
-// Les mouvements (`DECISION-FLUIDITE-2026-11-07.md`, jetons de
-// `app_mouvement.dart`) :
+// Les mouvements :
 // - a l'apparition, il leve la pancarte ([AppMouvement.leveePancarte]) ;
-// - puis il la balance doucement ([AppMouvement.balancementPancarte]), le
-//   corps rebondit un peu a chaque bout du balancement, il cligne (le corps
-//   de reference cligne de lui-meme) ;
-// - la phrase change : il retourne la pancarte sur son manche, la phrase
-//   change au milieu du tour ([AppMouvement.retournementPancarte]) ;
+// - puis il la balance doucement ([AppMouvement.balancementPancarte]), le corps
+// rebondit un peu a chaque bout du balancement, il cligne (le corps de
+// reference cligne de lui-meme) ;
+// - la phrase change : il retourne la pancarte sur son manche, la phrase change
+// au milieu du tour ([AppMouvement.retournementPancarte]) ;
 // - il la baisse quand il disparait ([presente] faux,
-//   [AppMouvement.baissePancarte]).
-// « Reduire les animations » : aucun mouvement, la pancarte levee, immobile et
-// lisible ; la phrase change d'un coup.
+// [AppMouvement.baissePancarte]). « Reduire les animations » : aucun mouvement,
+// la pancarte levee, immobile et lisible ; la phrase change d'un coup.
 //
 // En arabe, la pancarte passe de l'autre cote de Praxis (la main gauche de
 // l'ecran tient le manche).
@@ -41,8 +37,7 @@ import 'lumiere_entree.dart';
 import 'outils_entree.dart';
 import 'praxis_reference.dart';
 
-/// La geometrie de la pancarte, dans les unites du dessin de Praxis (boite de
-/// 200 de large, sol a y = 206 ; planche B du 11/12/2026).
+/// La geometrie de la pancarte, dans les unites du dessin de Praxis.
 abstract final class _Dessin {
   /// Le manche au-dessus de la main (de y = 140 a y = -10 sur la planche).
   static const double mancheHaut = 150;

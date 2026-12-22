@@ -1,4 +1,4 @@
-// CT-11 : revue frontiere des donnees visibles du controle (doc §17.14).
+// Revue frontiere des donnees visibles du controle.
 //
 // Chaque ecran de la demonstration controleur est monte par la VRAIE route
 // (`routesDemoControleur`), a 390 et a 1440 ; TOUT le texte rendu (Text,
@@ -6,15 +6,15 @@
 // confronte a la regle C8 (minimisation) et aux libelles interdits de C16 :
 // - aucune adresse e-mail, aucun numero de telephone, aucune URL brute ;
 // - aucun mot du paiement, du solde, des appareils, de la remuneration, des
-//   exports et telechargements, du KYC, de l'adresse postale, de la note
-//   administrative ou de la sanction ;
+// exports et telechargements, du KYC, de l'adresse postale, de la note
+// administrative ou de la sanction ;
 // - aucun libelle de surveillance (Inspection, Surveillance, Espion, Score,
-//   Conforme) ;
-// - aucun nom de famille d'eleve : les eleves de la demonstration n'ont
-//   qu'un prenom, et aucun prenom n'est suivi d'un nom.
+// Conforme) ;
+// - aucun nom de famille d'eleve : les eleves de la demonstration n'ont qu'un
+// prenom, et aucun prenom n'est suivi d'un nom.
 //
-// Recette 32 (aucune donnee de demonstration en production) : les routes
-// sont testees dans test/features/demo/demo_controleur_page_test.dart
+// Recette 32 (aucune donnee de demonstration en production) : les routes sont
+// testees dans test/features/demo/demo_controleur_page_test.dart
 // (`routesDemoControleur('production')` vide, porte fermee) ; ce fichier y
 // ajoute les sous-adresses et les fournisseurs reels, neutres par defaut.
 
@@ -61,9 +61,9 @@ final List<(List<String> ecrans, String texte, String raison)> _exceptions =
       (<String>['*'], t.compte.deconnexionDetail, 'deconnexion locale'),
       // « Foyer : Les appareils et profils rattaches a votre foyer » : ligne
       // inerte du Compte de l'espace PRINCIPAL (Enseignant, Admin), hors
-      // Controle ; elle parle du compte lui-meme, jamais d'un autre foyer.
-      // En Controle, `afficheAppareils` la retire (C8, CT-9) : les ecrans
-      // Controle de ce fichier le verifient, l'exception ne les couvre pas.
+      // Controle ; elle parle du compte lui-meme, jamais d'un autre foyer. En
+      // Controle, `afficheAppareils` la retire : les ecrans Controle de ce
+      // fichier le verifient, l'exception ne les couvre pas.
       (
         <String>[
           'lien-espaces-enseignant-principal',
@@ -407,7 +407,7 @@ List<_Ecran> _ecrans() => <_Ecran>[
         null,
         null,
       ),
-  // La section « Espaces et acces » (CT-9).
+  // La section « Espaces et acces ».
   for (final MapEntry<String, String> l in _adressesEspaces.entries)
     ('lien-espaces-${l.key}', l.value, null, null),
   (
@@ -416,9 +416,9 @@ List<_Ecran> _ecrans() => <_Ecran>[
     null,
     (WidgetTester tester) => _toucher(tester, find.byKey(RaccourciEspaces.cle)),
   ),
-  // La salle (CTR-02).
+  // La salle.
   ('salle', cheminDemoSalleControleur, null, null),
-  // Le compte rendu (CTR-03) et ses etapes.
+  // Le compte rendu et ses etapes.
   ('compte-rendu', cheminDemoCompteRenduControleur, null, null),
   (
     'compte-rendu-faits',
@@ -443,7 +443,7 @@ List<_Ecran> _ecrans() => <_Ecran>[
       await _toucher(tester, find.byKey(CompteRenduControlePage.actionKey));
     },
   ),
-  // L'observation structuree (CTR-03A) et son recapitulatif.
+  // L'observation structuree et son recapitulatif.
   for (final (String nom, _Geste? geste) in <(String, _Geste?)>[
     ('nature', null),
     ('domaine', _domaine),
@@ -464,8 +464,8 @@ List<_Ecran> _ecrans() => <_Ecran>[
     ChoixCompteRendu.pointImportant,
     null,
   ),
-  // L'Historique (CTR-05) et le Detail d'un controle (CTR-06) : un rapport
-  // avec observation et complement, un rapport « Rien a signaler ».
+  // L'Historique et le Detail d'un controle : un rapport avec observation et
+  // complement, un rapport « Rien a signaler ».
   for (final String id in <String>['demo-rapport-0924', 'demo-rapport-0921'])
     (
       'historique-detail-$id',
@@ -474,7 +474,7 @@ List<_Ecran> _ecrans() => <_Ecran>[
       (WidgetTester tester) =>
           _toucher(tester, find.byKey(HistoriqueControleurPage.ligneKey(id))),
     ),
-  // Le complement (CTR-03B) : motif, recapitulatif, puis le detail enrichi.
+  // Le complement : motif, recapitulatif, puis le detail enrichi.
   for (final (String nom, _Geste geste) in <(String, _Geste)>[
     ('motif', _complementMotif),
     ('recapitulatif', _complementRecapitulatif),
@@ -486,7 +486,7 @@ List<_Ecran> _ecrans() => <_Ecran>[
       null,
       geste,
     ),
-  // Le fil d'echanges (CTR-04).
+  // Le fil d'echanges.
   (
     'fil-al-badr',
     adresseDemoControleur(
@@ -561,8 +561,7 @@ void main() {
     final Set<String> parcourus = <String>{
       for (final _Ecran e in _ecrans()) e.$1,
     };
-    // 20 liens ecran x situation (cinq situations depuis CTRL-SALLE-1),
-    // 8 liens d'espaces.
+    // 20 liens ecran x situation, 8 liens d'espaces.
     expect(liens, hasLength(28));
     expect(parcourus.containsAll(liens), isTrue, reason: '$liens');
   });

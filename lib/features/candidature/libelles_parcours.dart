@@ -9,15 +9,15 @@
 library;
 
 import '../../core/candidature/disponibilites_declarees.dart';
-import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/i18n/textes_par_code.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 
 /// Un texte de `recrutement.parcours`, ou `null` s'il manque.
 String? texteParcours(String chemin) {
-  final Object? valeur = t.$meta.getTranslation('recrutement.parcours.$chemin');
+  final Object? valeur = texteParCode(t, 'recrutement.parcours.$chemin');
   return valeur is String && valeur.isNotEmpty ? valeur : null;
 }
 
@@ -67,9 +67,9 @@ TextesOption? textesOption(String champ, String option) {
 }
 
 /// Le champ dont les textes valent, pour [champ] : le pays de versement se
-/// demande autrement selon le compte bancaire (VERSEMENT-QUESTIONS, directeur,
-/// 16/11/2026) : « oui », le pays de ce compte ; « non », le pays du mobile
-/// money. Sans reponse au compte, la question neutre.
+/// demande autrement selon le compte bancaire : « oui », le pays de ce compte ;
+/// « non », le pays du mobile money. Sans reponse au compte, la question
+/// neutre.
 String _champDesTextes(String champ, bool? compteBancaire) =>
     champ == 'paysVersement' && compteBancaire != null
     ? (compteBancaire ? 'paysVersementCompte' : 'paysVersementMobile')
@@ -89,7 +89,7 @@ String? nomCourtQuestion(String champ) => texteParcours('q.$champ.court');
 /// Le nom d'une langue par son code, ou `null`. Un nom propre suit la langue
 /// de l'interface ; en arabe il reste dans la phrase arabe.
 String? nomDeLangue(String code) => code == 'man'
-    // CANDIDATS-FLUX (06/11/2026) : une seule langue, « Malinke (mandinka) ».
+    // Une seule langue, « Malinke (mandinka) ».
     ? t.candidatsFlux.langues.man
     : texteParcours('langues.$code');
 
@@ -162,6 +162,3 @@ String? regionDuFuseau(String iana) {
   final String region = iana.split('/').first;
   return texteParcours('fuseau.regions.$region');
 }
-
-/// Une heure « HH:MM » isolee pour rester a sa place dans une phrase arabe.
-String heureIsolee(String heure) => isolerSens(heure);

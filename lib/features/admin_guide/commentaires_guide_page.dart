@@ -27,14 +27,12 @@ import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/zone_saisie.dart';
 import 'port_commentaires_guide.dart';
 
-/// GUIDE-COMMENTAIRES (directeur, 21/11/2026 : « il faut ouvrir la page des
-/// commentaires cote admin ») : la direction lit les commentaires du guide de
-/// l'enseignant, partie par partie, les moins claires d'abord, et repond dans
-/// le fil de chaque lecteur. Circuit a part, hors de la messagerie
-/// (directeur, 21/11/2026).
+/// La direction lit les commentaires du guide de l'enseignant, partie par
+/// partie, les moins claires d'abord, et repond dans le fil de chaque lecteur.
+/// Circuit a part, hors de la messagerie.
 ///
-/// H4-BIS (18/12/2026) : sous les totaux, qui a trouve la partie pas claire,
-/// depuis quand, et sa ligne s'il en a ecrit une. Lire n'ecrit rien.
+/// Sous les totaux, qui a trouve la partie pas claire, depuis quand, et sa
+/// ligne s'il en a ecrit une. Lire n'ecrit rien.
 class CommentairesGuidePage extends ConsumerStatefulWidget {
   /// Cree la page.
   const CommentairesGuidePage({super.key});
@@ -112,9 +110,7 @@ class _EtatPage extends ConsumerState<CommentairesGuidePage> {
       final FiltreFilsGuide filtre =
           _filtre ??
           (enAttente > 0 ? FiltreFilsGuide.attente : FiltreFilsGuide.tous);
-      // GUIDE-COMMENTAIRES-PILE (directeur, 21/11/2026 : « tu as omis de
-      // penser a ce qui se passe quand les commentaires s'accumulent ») : en
-      // attente d'abord, les parties sans fil qui attend disparaissent de
+      // En attente d'abord, les parties sans fil qui attend disparaissent de
       // cette vue.
       final List<PartieGuideDirection> montrees = filtre == FiltreFilsGuide.tous
           ? parties
@@ -150,8 +146,8 @@ class _EtatPage extends ConsumerState<CommentairesGuidePage> {
         ],
       );
       // Sur ordinateur, jamais une carte de telephone etiree sur toute la
-      // largeur (directeur, 21/11/2026) : deux colonnes, dans l'ordre de
-      // lecture, ligne par ligne ; au telephone, une seule.
+      // largeur : deux colonnes, dans l'ordre de lecture, ligne par ligne ; au
+      // telephone, une seule.
       final Widget cartesOuVide = montrees.isEmpty
           ? EmptyState(message: l.aucunEnAttente, icone: AppIcons.succes)
           : LayoutBuilder(
@@ -324,8 +320,8 @@ class _EtatCartePartie extends State<_CartePartie> {
   }
 }
 
-/// H4-BIS : qui a trouve la partie pas claire, depuis quand, et sa ligne.
-/// Les trois plus recents d'abord ; les autres a la demande.
+/// Qui a trouve la partie pas claire, depuis quand, et sa ligne. Les trois plus
+/// recents d'abord ; les autres a la demande.
 class _PasClair extends StatelessWidget {
   const _PasClair({
     required this.lecteurs,
@@ -462,7 +458,7 @@ class _EtatFil extends ConsumerState<_Fil> {
         ),
         Ecart.vSm,
         // Replie : le seul dernier message, sur trois lignes au plus ; deplie :
-        // toute la conversation (GUIDE-COMMENTAIRES-PILE).
+        // toute la conversation.
         for (final MessageGuide m
             in _deplie
                 ? widget.fil.messages
@@ -518,9 +514,9 @@ class _EtatFil extends ConsumerState<_Fil> {
                 ),
               ),
               Ecart.hSm,
-              // H11-TER : tant que la reponse part, l'anneau commun prend la
-              // place du bouton (meme cible de 48), qui ne se presse plus ;
-              // le texte reste dans le champ jusqu'a la confirmation.
+              // Tant que la reponse part, l'anneau commun prend la place du
+              // bouton (meme cible de 48), qui ne se presse plus ; le texte
+              // reste dans le champ jusqu'a la confirmation.
               if (_envoi)
                 SizedBox.square(
                   key: CommentairesGuidePage.cleAttenteReponse(

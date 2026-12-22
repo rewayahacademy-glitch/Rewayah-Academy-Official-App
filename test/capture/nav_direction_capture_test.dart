@@ -1,9 +1,5 @@
-// Captures du lot NAV-REFONTE, etape 4, part sans decision ouverte (feu vert
-// du pilote du 11/11/2026) : la colonne de la direction, bouton fixe du
-// panneau (a partir de 1200), compte au pied (photo, nom, menu), huit
-// domaines inchanges ; 800 (rail fige) et 1440, texte x1 et x2, clair et
-// sombre, arabe, menu ouvert. Le VRAI AdminShell, sans personne connectee
-// (aucune donnee reelle). Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Le VRAI AdminShell, sans personne connectee (aucune donnee reelle). Saute
+// sans CAPTURE_DIR.
 
 import 'dart:io';
 import 'dart:typed_data';
@@ -60,8 +56,8 @@ _Cas _c(
 );
 
 final List<_Cas> _cas = <_Cas>[
-  // Compte de demonstration de la direction (pilote, 11/11/2026) : prenom
-  // fictif et photo synthetique servie en local, jamais une personne reelle.
+  // Compte de demonstration de la direction : prenom fictif et photo
+  // synthetique servie en local, jamais une personne reelle.
   _c('demo_1440_x1_clair_ouvert', demo: true),
   _c('demo_1440_x1_clair_replie', demo: true, basculer: true),
   _c('demo_1440_x1_sombre_menu', demo: true, theme: ThemeMode.dark, menu: true),

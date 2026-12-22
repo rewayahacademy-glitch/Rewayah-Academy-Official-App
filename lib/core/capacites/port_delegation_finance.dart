@@ -1,8 +1,6 @@
-// `FinanceDelegationPolicy` (spec §21 ; CPT-BR-13). Pose par CPT-F avec son
-// interface complete ; **propriete de la voie CPT-DIR ensuite**
-// (`20_comptable/02_DECOUPAGE.md`, liste B). Toutes les voies la lisent
-// indirectement : chaque objet arrive avec ses `actionsPermises`, le serveur
-// ayant deja applique cette politique ; l'ecran n'est qu'un reflet.
+// `FinanceDelegationPolicy`. Toutes les voies la lisent indirectement : chaque
+// objet arrive avec ses `actionsPermises`, le serveur ayant deja applique cette
+// politique ; l'ecran n'est qu'un reflet.
 //
 // Ecriture reservee a la Direction, auditee. Aucun plafond commercial code.
 
@@ -16,7 +14,7 @@ import '../finance/montant.dart';
 import 'capacite_indisponible.dart';
 import 'port_politique_reserve.dart';
 
-/// L'etat d'une delegation (DELEG-FIN-1), rendu par la source.
+/// L'etat d'une delegation, rendu par la source.
 enum EtatDelegation {
   /// En vigueur.
   active,
@@ -48,10 +46,10 @@ class BeneficiaireExclu {
   int get hashCode => Object.hash(id, nom);
 }
 
-/// Une exception a la politique generale (DELEG-FIN-1), reglee par
-/// delegation : les coffres autorises (liste fermee), les beneficiaires
-/// exclus et un plafond par transaction **plus bas** que celui de la
-/// politique generale, jamais plus haut. Appliquee par le serveur.
+/// Une exception a la politique generale, reglee par delegation : les coffres
+/// autorises (liste fermee), les beneficiaires exclus et un plafond par
+/// transaction **plus bas** que celui de la politique generale, jamais plus
+/// haut. Appliquee par le serveur.
 @immutable
 class ExceptionDelegation {
   /// Cree l'exception.
@@ -80,8 +78,8 @@ class ExceptionDelegation {
   final Montant? plafondParTransaction;
 }
 
-/// Une sortie retenue par le delai de 24 h (DELEG-FIN-1) : au-dessus du
-/// plafond par transaction, elle attend, et la Direction peut l'annuler.
+/// Une sortie retenue par le delai de 24 h : au-dessus du plafond par
+/// transaction, elle attend, et la Direction peut l'annuler.
 @immutable
 class SortieEnAttente {
   /// Cree la ligne.
@@ -113,7 +111,7 @@ class SortieEnAttente {
   final DateTime liberableLe;
 }
 
-/// La politique de delegation financiere (§21.2).
+/// La politique de delegation financiere.
 @immutable
 class PolitiqueDelegationFinance {
   /// Cree la politique.
@@ -145,7 +143,7 @@ class PolitiqueDelegationFinance {
   /// La version.
   final String version;
 
-  /// Paiements standards autorises sans validation quotidienne (§21.3).
+  /// Paiements standards autorises sans validation quotidienne.
   final bool paiementsStandardsAutorises;
 
   /// Plafond par transaction, par devise ; nul = aucun plafond rendu.
@@ -154,16 +152,16 @@ class PolitiqueDelegationFinance {
   /// Plafond par lot.
   final Montant? plafondParLot;
 
-  /// Plafond cumule par periode (anti-fractionnement, §47).
+  /// Plafond cumule par periode.
   final Montant? plafondParPeriode;
 
   /// Remboursement standard autorise.
   final bool remboursementStandardAutorise;
 
-  /// Mouvement vers la Reserve strategique autorise (§10.2).
+  /// Mouvement vers la Reserve strategique autorise.
   final bool alimentationReserveAutorisee;
 
-  /// Retrait de la Reserve strategique interdit sans workflow (§10.4).
+  /// Retrait de la Reserve strategique interdit sans workflow.
   final bool retraitReserveInterdit;
 
   /// Premier paiement d'un beneficiaire : seconde validation.
@@ -175,10 +173,10 @@ class PolitiqueDelegationFinance {
   /// Le nombre de jours pendant lesquels une modification est « recente ».
   final int? joursCoordonneesRecentes;
 
-  /// Auto-payout personnel interdit (§20). Toujours vrai chez la source.
+  /// Auto-payout personnel interdit. Toujours vrai chez la source.
   final bool autoPayoutInterdit;
 
-  /// Montant manuel interdit au payout (§13.2). Toujours vrai.
+  /// Montant manuel interdit au payout. Toujours vrai.
   final bool montantManuelInterdit;
 
   /// Politique tarifaire interdite au Comptable. Toujours vrai.
@@ -190,8 +188,8 @@ class PolitiqueDelegationFinance {
   /// Qui l'a enregistree (« la direction »).
   final String? auteur;
 
-  /// DELEG-FIN-1 : l'etat de la delegation, **rendu par la source** (active,
-  /// suspendue, expiree) ; l'ecran ne le deduit jamais d'une date.
+  /// L'etat de la delegation, **rendu par la source** (active, suspendue,
+  /// expiree) ; l'ecran ne le deduit jamais d'une date.
   final EtatDelegation etat;
 
   /// Quand la Direction a suspendu toutes les delegations, si elle l'a fait.
@@ -278,12 +276,12 @@ class BrouillonDelegationFinance {
   /// Voir [PolitiqueDelegationFinance.joursCoordonneesRecentes].
   final int? joursCoordonneesRecentes;
 
-  /// DELEG-FIN-1 : les exceptions proposees (le serveur refuse un plafond plus
-  /// haut que celui de la politique generale).
+  /// Les exceptions proposees (le serveur refuse un plafond plus haut que celui
+  /// de la politique generale).
   final List<ExceptionDelegation> exceptions;
 }
 
-/// La delegation financiere (CPT-BR-13).
+/// La delegation financiere.
 abstract interface class PortDelegationFinance {
   /// La politique en vigueur.
   Future<PolitiqueDelegationFinance> politique();
@@ -294,11 +292,11 @@ abstract interface class PortDelegationFinance {
     required String cleIdempotence,
   });
 
-  /// Le journal des versions (CPT-BR-17).
+  /// Le journal des versions.
   Future<List<EntreeJournal>> journal();
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-13).
+/// **Aucune source serveur a ce jour**.
 class DelegationFinanceIndisponible implements PortDelegationFinance {
   /// Cree l'implementation.
   const DelegationFinanceIndisponible();
@@ -326,10 +324,9 @@ final Provider<PortDelegationFinance> portDelegationFinanceProvider =
       (Ref _) => const DelegationFinanceIndisponible(),
     );
 
-/// DELEG-FIN-1 : les gestes de controle de la Direction sur les delegations
-/// (suspension immediate, renouvellement, sorties en attente). **Tout est
-/// applique par le serveur** (CPT-BR-13) ; l'ecran envoie le geste, lit le
-/// resultat, ne calcule rien.
+/// Les gestes de controle de la Direction sur les delegations (suspension
+/// immediate, renouvellement, sorties en attente). **Tout est applique par le
+/// serveur** ; l'ecran envoie le geste, lit le resultat, ne calcule rien.
 abstract interface class PortControleDelegation {
   /// Suspend TOUTES les delegations, effet immediat. Rend la politique relue.
   Future<PolitiqueDelegationFinance> suspendreToutes({
@@ -363,7 +360,7 @@ abstract interface class PortControleDelegation {
   });
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-13).
+/// **Aucune source serveur a ce jour**.
 class ControleDelegationIndisponible implements PortControleDelegation {
   /// Cree l'implementation.
   const ControleDelegationIndisponible();
@@ -403,10 +400,10 @@ final Provider<PortControleDelegation> portControleDelegationProvider =
       (Ref _) => const ControleDelegationIndisponible(),
     );
 
-/// PORTS-DIRECTION (pilote, 11/11/2026) : vrai quand l'onglet « Reserve et
-/// delegation » a ses deux serveurs, la politique de la Reserve et la
-/// delegation financiere. Faux en production tant que l'un des deux ports
-/// est encore « indisponible » : l'onglet n'est pas montre.
+/// Vrai quand l'onglet « Reserve et delegation » a ses deux serveurs, la
+/// politique de la Reserve et la delegation financiere. Faux en production tant
+/// que l'un des deux ports est encore « indisponible » : l'onglet n'est pas
+/// montre.
 final Provider<bool> reserveDelegationOuverteProvider = Provider<bool>(
   (Ref ref) =>
       ref.watch(portDelegationFinanceProvider)

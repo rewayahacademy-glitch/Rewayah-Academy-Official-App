@@ -1,7 +1,6 @@
-// GESTION-ELEVES, V1-E-EQUIPE : le faux port des contacts masques (donnees de
-// test seulement : aucun nom reel). `retenue` simule le chargement,
-// `erreurLecture` et `erreurGeste` les echecs, `gestes` garde ce que le port a
-// recu.
+// V1-E-EQUIPE : le faux port des contacts masques (donnees de test seulement :
+// aucun nom reel). `retenue` simule le chargement, `erreurLecture` et
+// `erreurGeste` les echecs, `gestes` garde ce que le port a recu.
 import 'dart:async';
 
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';

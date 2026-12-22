@@ -20,9 +20,9 @@ import '../../core/widgets/selecteur_motif.dart';
 import '../../core/widgets/selecteur_niveau_programme.dart';
 import '../../core/widgets/skeleton.dart';
 
-/// PLAN-DE-CLASSE A : la ligne « Etape » de la fiche d'une classe, cote
-/// direction. Le serveur dit l'etape de la classe et combien de ses membres
-/// n'en ont pas encore ; l'ecran ne calcule rien.
+/// La ligne « Etape » de la fiche d'une classe, cote direction. Le serveur dit
+/// l'etape de la classe et combien de ses membres n'en ont pas encore ; l'ecran
+/// ne calcule rien.
 class LigneEtapeClasse extends ConsumerWidget {
   /// Cree la ligne de la classe [groupeId].
   const LigneEtapeClasse({required this.groupeId, super.key});
@@ -274,7 +274,6 @@ class FeuilleGesteDirection extends StatefulWidget {
   /// Appele apres un succes, avant la fermeture.
   final VoidCallback onSucces;
 
-  /// RESTES-CL R-07d : une phrase d'avertissement a dire apres un succes.
   /// Quand elle rend une phrase, la feuille ne se ferme pas seule : elle la
   /// dit, avec « Fermer » (le geste est fait, rien n'est refuse).
   final String? Function()? avertissementApresSucces;

@@ -46,7 +46,6 @@ import '../../support/demo/repere_demonstration.dart';
 const Set<String> _appelantsMesures = <String>{
   'lib/features/alertes/bandeau_alerte_urgente.dart',
   'lib/features/_dev/galerie/catalogue_galerie.dart',
-  // Espace Comptable (ui/comptable-v1), mesures depuis JONCTION-LIGNES-1.
   'lib/features/comptable/aujourdhui/aujourdhui_page.dart',
   'lib/features/comptable/aujourdhui/file_attention.dart',
 };
@@ -314,13 +313,10 @@ void main() {
         Size(390, 700),
         route: Routes.adminConfigurationRegles,
       ),
-      // La tete d'Interface guidee du Journal est haute (avant ALERTE-1b,
-      // elle debordait de 164 en tete fixe). Sous le bandeau fige, son noyau
-      // (titre, actions, onglets) reste fixe tant qu'il laisse au corps une
-      // cible tactile ; son complement (chaine et filtres,
-      // `PageShell.enteteSecondaire`) defile avec le corps (PAGESHELL-200-1e,
-      // reprise du 09/10 : la regle « plus de la moitie de la place » est
-      // retiree).
+      // La tete d'Interface guidee du Journal est haute. Sous le bandeau fige,
+      // son noyau (titre, actions, onglets) reste fixe tant qu'il laisse au
+      // corps une cible tactile ; son complement (chaine et filtres,
+      // `PageShell.enteteSecondaire`) defile avec le corps.
       _Cas(
         '390x844 Interface guidee, Journal',
         Size(390, 844),

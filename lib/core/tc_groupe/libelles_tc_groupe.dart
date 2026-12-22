@@ -58,10 +58,10 @@ abstract final class LibellesGroupe {
 
   /// La duree prevue de la carte de groupe : « Duree 45 min ».
   ///
-  /// DUREE-INSECABLE-3 : la duree y est glissee APRES un mot, elle n'est donc
-  /// pas ancree au milieu du texte ([dureeLisible], pas [dureeSeule]). Le
-  /// libelle entier passe par [valeurSeule] : il n'est ancre que si une
-  /// langue le fait commencer par la valeur.
+  /// La duree y est glissee APRES un mot, elle n'est donc pas ancree au milieu
+  /// du texte ([dureeLisible], pas [dureeSeule]). Le libelle entier passe par
+  /// [valeurSeule] : il n'est ancre que si une langue le fait commencer par la
+  /// valeur.
   static String dureeCarte(Duration duree) =>
       valeurSeule(t.tc.groupe.carte.duree(valeur: dureeLisible(duree)));
 
@@ -88,10 +88,6 @@ abstract final class LibellesGroupe {
 
   /// La photo obligatoire manque.
   static String get photoManquante => t.tc.groupe.enseignant.photoManquante;
-
-  /// Ce que cela signifie, sans accuser l'enseignant devant les familles.
-  static String get photoManquanteDetail =>
-      t.tc.groupe.enseignant.photoManquanteDetail;
 
   /// Le separateur du produit entre deux fragments d'une meme ligne.
   ///
@@ -225,10 +221,6 @@ abstract final class LibellesGroupe {
     EcheanceDst.j1 => dstJ1,
   };
 
-  /// Le detail du deplacement, avec deux heures deja rendues.
-  static String dstDetail({required String avant, required String apres}) =>
-      t.tc.groupe.dst.detail(avant: avant, apres: apres);
-
   /// Le conseil d'appareil, discret et sans jugement.
   static String get conseilAppareil => t.tc.groupe.session.conseilAppareil;
 
@@ -267,32 +259,28 @@ abstract final class LibellesGroupe {
   /// Un emplacement dont le port n'est pas encore branche.
   static String get emplacementNonBranche => t.tc.groupe.emplacement.nonBranche;
 
-  /// Ce qui manque, dit sans jargon.
-  static String get emplacementNonBrancheDetail =>
-      t.tc.groupe.emplacement.nonBrancheDetail;
-
-  /// DUREE-INSECABLE-1 : une duree ne se scinde jamais sur deux lignes.
+  /// Une duree ne se scinde jamais sur deux lignes.
   ///
   /// **Le seul endroit** ou une duree devient insecable : l'espace entre un
   /// nombre et son unite (« 3 h », « 45 min ») et celui entre l'unite et les
   /// minutes qui la suivent (« h 28 ») deviennent des espaces insecables
-  /// (U+00A0). La phrase autour reste secable : « Cours dans » passe a la
-  /// ligne AVANT « 3 h 28 », jamais « Cours dans 3 h / 28 ». Toute duree
-  /// rendue en clair (compte a rebours, temps restant, duree prevue, etat
-  /// court du selecteur de profils, minuteur de l'enseignant) passe par ici.
+  /// (U+00A0). La phrase autour reste secable : « Cours dans » passe a la ligne
+  /// AVANT « 3 h 28 », jamais « Cours dans 3 h / 28 ». Toute duree rendue en
+  /// clair (compte a rebours, temps restant, duree prevue, etat court du
+  /// selecteur de profils, minuteur de l'enseignant) passe par ici.
   static String insecable(String texte) => texte
       .replaceAllMapped(_espaceApresNombre, (Match m) => '${m[1]}$_insecable')
       .replaceAllMapped(_espaceAvantMinutes, (Match m) => '${m[1]}$_insecable');
 
-  /// DUREE-INSECABLE-1 (reprise) : un libelle en ecriture latine qui commence
-  /// par un nombre (« 45 min », « 21:28 Paris ») garde son ordre dans une
-  /// interface de droite a gauche. Applique aux valeurs affichees seules
-  /// ([dureeSeule], [heureEtVille]) ; une duree glissee dans une phrase
-  /// (« Cours dans 3 h 28 ») suit deja le mot qui la precede. Sans ancre,
-  /// l'algorithme bidirectionnel range le nombre apres le mot (« min 45 », « Paris 21:28 ») ; une marque
-  /// gauche-a-droite invisible (U+200E) en tete le rattache au mot latin qui
-  /// suit. Un libelle qui porte deja une lettre arabe ou hebraique reste
-  /// intact : son ordre est celui de sa langue.
+  /// Un libelle en ecriture latine qui commence par un nombre (« 45 min », «
+  /// 21:28 Paris ») garde son ordre dans une interface de droite a gauche.
+  /// Applique aux valeurs affichees seules ([dureeSeule], [heureEtVille]) ; une
+  /// duree glissee dans une phrase (« Cours dans 3 h 28 ») suit deja le mot qui
+  /// la precede. Sans ancre, l'algorithme bidirectionnel range le nombre apres
+  /// le mot (« min 45 », « Paris 21:28 ») ; une marque gauche-a-droite
+  /// invisible (U+200E) en tete le rattache au mot latin qui suit. Un libelle
+  /// qui porte deja une lettre arabe ou hebraique reste intact : son ordre est
+  /// celui de sa langue.
   static String ancreSens(String texte) =>
       _commenceParNombre.hasMatch(texte) &&
           !_lettreDroiteAGauche.hasMatch(texte)
@@ -317,11 +305,11 @@ abstract final class LibellesGroupe {
     r'(\d\u00A0[^\s\d]+) (?=\d)',
   );
 
-  /// Les minutes entieres d'un compte a rebours, arrondies AU SUPERIEUR :
-  /// a 14:00:01 pour un cours a 14:10, « dans 10 min », comme l'heure
-  /// affichee a cote ; « dans 9 min » la contredisait (COM-RC tour 7, lot L).
-  /// Zero sous une minute (« imminent »). Les trois comptes a rebours du
-  /// produit (Classe, Accueil famille, Accueil eleve) passent par ici.
+  /// Les minutes entieres d'un compte a rebours, arrondies AU SUPERIEUR : a
+  /// 14:00:01 pour un cours a 14:10, « dans 10 min », comme l'heure affichee a
+  /// cote ; « dans 9 min » la contredisait. Zero sous une minute (« imminent
+  /// »). Les trois comptes a rebours du produit (Classe, Accueil famille,
+  /// Accueil eleve) passent par ici.
   static int minutesAvant(Duration reste) {
     if (reste < const Duration(minutes: 1)) {
       return 0;
@@ -332,17 +320,17 @@ abstract final class LibellesGroupe {
 
   /// Le compte a rebours avant le debut, en clair.
   ///
-  /// **Un seul formateur** pour les trois comptes a rebours du produit
-  /// (Classe, Accueil famille, Accueil eleve) : seuls leurs mots changent
-  /// ([TextesCompteARebours]). L'unite suit l'approche (directeur, 30/10) :
-  /// « Dans 6 jours », « Demain à 18:00 », « Dans 3 h 05 », « Dans 12 min »,
-  /// puis « imminent ». Les jours se comptent en dates civiles depuis
-  /// [debut] (l'heure locale du cours) ; sans [debut], une duree d'un jour ou
-  /// plus se dit en jours entiers.
+  /// **Un seul formateur** pour les trois comptes a rebours du produit (Classe,
+  /// Accueil famille, Accueil eleve) : seuls leurs mots changent
+  /// ([TextesCompteARebours]). L'unite suit l'approche : « Dans 6 jours », «
+  /// Demain à 18:00 », « Dans 3 h 05 », « Dans 12 min », puis « imminent ». Les
+  /// jours se comptent en dates civiles depuis [debut] (l'heure locale du
+  /// cours) ; sans [debut], une duree d'un jour ou plus se dit en jours
+  /// entiers.
   ///
-  /// [heureRendue] (FUSEAUX, 04/11/2026) : l'heure du cours deja rendue par le
-  /// serveur dans le fuseau de la personne ; « Demain à » la reprend, pour ne
-  /// jamais dire l'heure de l'appareil sous l'heure du foyer.
+  /// [heureRendue] : l'heure du cours deja rendue par le serveur dans le fuseau
+  /// de la personne ; « Demain à » la reprend, pour ne jamais dire l'heure de
+  /// l'appareil sous l'heure du foyer.
   static String compteARebours(
     Duration reste, {
     DateTime? debut,
@@ -375,7 +363,7 @@ abstract final class LibellesGroupe {
     if (minutes <= 0) {
       return textes.imminent();
     }
-    // DUREE-INSECABLE-1 : la duree ne se scinde jamais sur deux lignes.
+    // La duree ne se scinde jamais sur deux lignes.
     if (minutes < Duration.minutesPerHour) {
       return insecable(textes.minutes(minutes));
     }
@@ -444,11 +432,11 @@ abstract final class LibellesGroupe {
   /// qu'en tete de libelle.
   static String dureeSeule(Duration duree) => ancreSens(dureeLisible(duree));
 
-  /// DUREE-INSECABLE-2 : un libelle deja rendu qui porte une duree et peut
-  /// s'afficher seul (« 45 min de cours », « 12 min observées », « 5 min
-  /// après l'heure ») : insecable ([insecable]) et ancre en interface de
-  /// droite a gauche ([ancreSens]). Un libelle qui commence par un mot
-  /// (« Environ 3 min ») n'est qu'insecable : [ancreSens] le laisse intact.
+  /// Un libelle deja rendu qui porte une duree et peut s'afficher seul (« 45
+  /// min de cours », « 12 min observées », « 5 min après l'heure ») : insecable
+  /// ([insecable]) et ancre en interface de droite a gauche ([ancreSens]). Un
+  /// libelle qui commence par un mot (« Environ 3 min ») n'est qu'insecable :
+  /// [ancreSens] le laisse intact.
   static String valeurSeule(String texte) => ancreSens(insecable(texte));
 
   /// La ligne d'etat de la Session Card, deduite de l'horloge.
@@ -467,8 +455,7 @@ abstract final class LibellesGroupe {
                 debut: chezMoi(horloge.debutUtc),
                 heureRendue: horloge.horlogeUtilisateur.heureLocaleRendue,
               ),
-      // C1-FENETRE : de T-20 a T-5, seul l'essai est ouvert ; la classe
-      // ouvre a T-5.
+      // De T-20 a T-5, seul l'essai est ouvert ; la classe ouvre a T-5.
       PhaseSeance.salleOuverte when seuleAvantSalleOuverte(restant) =>
         t.avantSalle.phaseLigne(reste: compteARebours(restant!)),
       PhaseSeance.salleOuverte => salleOuverte(

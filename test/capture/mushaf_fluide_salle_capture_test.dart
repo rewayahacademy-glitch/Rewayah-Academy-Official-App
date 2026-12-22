@@ -1,9 +1,7 @@
-// MUSHAF-FLUIDE (directeur, 10/12/2026, pendant le cours : « comme de
-// l'elastique ») : la vraie salle de l'enseignant au telephone (390 x 844),
-// page 42 du Coran ; le doigt tourne la page. Captures pendant le geste,
-// pendant la sortie, et la page suivante arrivee ; la suite des decalages de
-// la page, image par image (16 ms), est ecrite dans la sortie du test
-// (`docs/current/captures/E2E/MUSHAF-FLUIDE/LIRE.md`).
+// La vraie salle de l'enseignant au telephone (390 x 844), page 42 du Coran ;
+// le doigt tourne la page. Captures pendant le geste, pendant la sortie, et la
+// page suivante arrivee ; la suite des decalages de la page, image par image
+// (16 ms), est ecrite dans la sortie du test.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

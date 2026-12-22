@@ -1,6 +1,5 @@
-// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS : les mots de la page Inscriptions
-// et des feuilles de placement. Le serveur rend des codes ; l'ecran les
-// traduit ici, une seule fois (`ge.codes.*`, `ge.moteurs.raisons.*`).
+// Le serveur rend des codes ; l'ecran les traduit ici, une seule fois
+// (`ge.codes.*`, `ge.moteurs.raisons.*`).
 
 import '../../core/admission/port_admissions_direction.dart';
 import '../../core/gestion_eleves/port_arrivees.dart';
@@ -8,6 +7,7 @@ import '../../core/gestion_eleves/port_conseils.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
+import '../../core/i18n/textes_par_code.g.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/widgets/status_pill.dart';
 
@@ -86,7 +86,8 @@ String phraseCode(String code, [Map<String, Object?> params = const {}]) {
 /// La phrase d'une raison d'un conseil (`ge.moteurs.raisons.<code>`), ou la
 /// phrase generique de son sens : jamais le code lui-meme.
 String phraseRaison(RaisonConseil r) {
-  final Object? connue = t.$meta.getTranslation(
+  final Object? connue = texteParCode(
+    t,
     'ge.moteurs.raisons.${r.code.toLowerCase()}',
   );
   if (connue is String && connue.isNotEmpty) return connue;

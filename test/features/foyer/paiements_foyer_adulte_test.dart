@@ -98,11 +98,11 @@ void main() {
     // En-tete sobre : le nom de la ligne tapee.
     expect(find.text(t.adulte.famille.paiementsFoyer), findsOneWidget);
 
-    // Les soldes ne sont plus repetes ici (E-11, revue FI-VAGUE-R R1-06) :
-    // la synthese et les cartes de Ma famille les portent.
+    // Les soldes ne sont plus repetes ici : la synthese et les cartes de Ma
+    // famille les portent.
     expect(find.byType(ResumeSoldes), findsNothing);
     // Un seul bouton : « Payer » (H1 : le mot visible), raccourci vers LE
-    // paiement (FI-7).
+    // paiement.
     expect(find.byType(ActionPrincipale), findsOneWidget);
     final Finder recharger = find.byKey(PaiementsComptePage.rechargerKey);
     expect(
@@ -119,7 +119,7 @@ void main() {
     expect(haut(tester, paiement), greaterThan(haut(tester, recharger)));
     rienDInvente();
 
-    // « Recharger » ouvre la recharge (EA-10), retour aux paiements du foyer.
+    // « Recharger » ouvre la recharge, retour aux paiements du foyer.
     await tester.ensureVisible(recharger);
     await tester.tap(recharger);
     await tester.pumpAndSettle();
@@ -240,8 +240,8 @@ void main() {
       ]) {
         expect(find.byKey(FoyerPage.voirDetailKey(id)), findsOneWidget);
       }
-      // Un seul bouton plein : « Recharger plusieurs profils » (Q-FI-2,
-      // E-17, R1-01) ; « Ajouter un profil eleve » en secondaire.
+      // Un seul bouton plein : « Recharger plusieurs profils » ; « Ajouter un
+      // profil eleve » en secondaire.
       final List<ActionPrincipale> pleins = tester
           .widgetList<ActionPrincipale>(find.byType(ActionPrincipale))
           .where((ActionPrincipale a) => a.niveau == NiveauAction.principale)

@@ -1,12 +1,10 @@
-// V1-E-ELEVES-FAMILLES-B : ecrire un e-mail a la famille depuis le dossier de
-// l'eleve (DECISIONS C9 : le formulaire dit « e-mail »).
-//
-// Le geste est `public.contacter_famille(p_foyer, p_sujet, p_message,
-// p_cle_idempotence)` (migration `20261210131000_ge_contacter_famille.sql`,
-// capacite `messages.ecrire_familles`) : il ecrit a la famille d'un eleve,
-// quel que soit l'etat de sa demande. `contacter_admission` prend une
-// candidature, pas un eleve accepte : il n'est pas employe ici. Reponse
-// uniforme : succes `code = fait`, refus `ok = false` avec son code.
+// Le geste est
+// `public.contacter_famille(p_foyer, p_sujet, p_message, p_cle_idempotence)`
+// (migration `20261210131000_ge_contacter_famille.sql`, capacite
+// `messages.ecrire_familles`) : il ecrit a la famille d'un eleve, quel que soit
+// l'etat de sa demande. `contacter_admission` prend une candidature, pas un
+// eleve accepte : il n'est pas employe ici. Reponse uniforme : succes
+// `code = fait`, refus `ok = false` avec son code.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

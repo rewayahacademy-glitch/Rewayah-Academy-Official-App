@@ -1,7 +1,6 @@
-// SALLE-1C (reprise du 10/12/2026, `fonctions.json` E06) : la carte de la
-// seance montre l'heure locale UNE fois, puis le bouton. Plus de troisieme
-// bloc d'heures (« En ce moment », l'heure courante de chacun) : une carte dit
-// quand la seance a lieu, pas l'heure qu'il est.
+// La carte de la seance montre l'heure locale UNE fois, puis le bouton. Plus de
+// troisieme bloc d'heures (« En ce moment », l'heure courante de chacun) : une
+// carte dit quand la seance a lieu, pas l'heure qu'il est.
 //
 // Joue dans le VRAI Espace Classe (`EspaceGroupePage`), pour l'eleve et pour
 // l'enseignant, aux six tailles de la recette. Le test echoue sur la carte
@@ -104,8 +103,8 @@ void main() {
     }
   }
 
-  // SALLE-1C (E06) : les captures de la carte de la seance (donnees de
-  // demonstration), en clair et en sombre, pour l'enseignant et pour l'eleve.
+  // Les captures de la carte de la seance (donnees de demonstration), en clair
+  // et en sombre, pour l'enseignant et pour l'eleve.
   group('SALLE-1C : captures de la carte de seance', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

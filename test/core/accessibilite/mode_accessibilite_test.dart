@@ -1,11 +1,9 @@
-// MA-1b : le socle du Mode Accessibilite.
-//
 // 1. Un fournisseur unique dit « Mode Accessibilite actif », depuis
-//    l'`InterfaceMode` existant du profil ou la surcharge de demonstration.
+// l'`InterfaceMode` existant du profil ou la surcharge de demonstration.
 // 2. La preference locale « Reduire les animations » et le reglage systeme
-//    (Android `disableAnimations`, iOS `reduceMotion`) sont poses UNE fois
-//    sous `MaterialApp.builder` : `Mouvement.duree` et `AppMouvement.duree`
-//    rendent zero dans la VRAIE racine `RewayahApp` (UX_REVIEW_06, V1).
+// (Android `disableAnimations`, iOS `reduceMotion`) sont poses UNE fois sous
+// `MaterialApp.builder` : `Mouvement.duree` et `AppMouvement.duree` rendent
+// zero dans la VRAIE racine `RewayahApp` (UX_REVIEW_06, V1).
 
 import 'dart:ui' show AccessibilityFeatures;
 

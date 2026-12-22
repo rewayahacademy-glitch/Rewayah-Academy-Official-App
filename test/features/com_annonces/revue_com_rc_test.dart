@@ -1,13 +1,10 @@
-// COM-RC, lot B (revue croisee COM-R du 05/10) : annonces, notifications et
-// Administration des communications.
-//
 // - R-06 : sur telephone, aucune ligne de notification n'est inerte.
 // - R-09 : a texte agrandi, un indicateur par rangee et la date au-dessus du
-//   titre ; la date a un quart de la largeur sur telephone.
-// - R-15 : « Administration des communications », une seule pastille
-//   « Démonstration » par page.
-// - R-24 : squelette pendant le chargement des annonces de Classe, hors
-//   ligne suivi (`ref.watch`), un echec hors ligne dit comme tel.
+// titre ; la date a un quart de la largeur sur telephone.
+// - R-15 : « Administration des communications », une seule pastille «
+// Démonstration » par page.
+// - R-24 : squelette pendant le chargement des annonces de Classe, hors ligne
+// suivi (`ref.watch`), un echec hors ligne dit comme tel.
 //
 // Chaque test dit sa contre-preuve : ce qui echouait avant la correction.
 
@@ -232,8 +229,8 @@ void main() {
         // pastille etait repetee quatre fois.
         await monterAdministration(tester, taille: taille);
         final String lu = titre(tester);
-        // Le menu des pages d'Operations (PORTRAIT-LIENS) porte le mot sur
-        // telephone : seul un TITRE « Communications » est refuse.
+        // Le menu des pages d'Operations porte le mot sur telephone : seul un
+        // TITRE « Communications » est refuse.
         expect(
           find
               .text('Communications')
@@ -283,10 +280,10 @@ void main() {
       expect(gauches.toSet(), hasLength(1));
       expect(titre(tester), 'Annonces');
       verifierAucunMotCoupe(tester, paragrapheTitre(tester));
-      // « Droits de publication » (relecture croisee du 05/10) : la police
-      // de test (Ahem, un carre par lettre) coupe tout mot de onze lettres
-      // a cette largeur ; il est mesure avec les vraies polices du depot
-      // dans libelles_relecture_polices_test.dart.
+      // « Droits de publication » : la police de test (Ahem, un carre par
+      // lettre) coupe tout mot de onze lettres a cette largeur ; il est mesure
+      // avec les vraies polices du depot dans
+      // libelles_relecture_polices_test.dart.
       verifierAucunMotCoupe(
         tester,
         find.byType(StatTile),
@@ -394,6 +391,5 @@ void main() {
 }
 
 /// La date courte d'une ligne, telle que la ligne l'ecrit.
-// COM-RC tour 4 (N-10) : la date compacte, sans l'annee en cours.
 String dateCourteTest(NotificationTuteur n) =>
     dateCompacte(n.date.toLocal(), DateTime.now());

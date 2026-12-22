@@ -1,8 +1,7 @@
 // Captures AD-NETTOYAGE : Comptes (tri, « Sans objet », role illisible signale)
 // et tuile Dossiers du Centre de commande (enseignants seulement).
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Donnees
-// synthetiques, horloge fixe.
+// Saute sans CAPTURE_DIR. Donnees synthetiques, horloge fixe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

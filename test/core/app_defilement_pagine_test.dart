@@ -1,23 +1,19 @@
-// FLUIDITE-1, arbitrage du pilote (04/12/2026) : « rien ne bouge sans
-// l'ordre du directeur, et le mushaf est sensible ». Le plafond du lancer
-// (`PhysiqueLancerPlafonne`) ne vaut que pour une `PageShell` et ce
-// qu'elle contient ; le mushaf n'est pas dans une
-// `PageShell` et garde exactement sa physique d'avant : ni plafond, ni
-// rebond.
+// Le plafond du lancer (`PhysiqueLancerPlafonne`) ne vaut que pour une
+// `PageShell` et ce qu'elle contient ; le mushaf n'est pas dans une `PageShell`
+// et garde exactement sa physique d'avant : ni plafond, ni rebond.
 //
 // 1. Le `PageView` du mushaf (`VuePageMushaf`) : un lancer fort depuis la
-//    derniere page (604) et depuis la premiere ne depasse jamais la borne.
+// derniere page (604) et depuis la premiere ne depasse jamais la borne.
 // 2. Le defilement interieur du mushaf (`SingleChildScrollView` de
-//    `VuePageMushaf`, page sans police) : aucun depassement.
-// 3. Un champ de texte de plusieurs lignes, pose DANS une `PageShell` :
-//    il herite du plafond de la page (arbitrage du 04/12/2026 : tout
-//    defilement d'une `PageShell`), mais son bord ne change pas : aucun
-//    rebond, aucun depassement.
+// `VuePageMushaf`, page sans police) : aucun depassement.
+// 3. Un champ de texte de plusieurs lignes, pose DANS une `PageShell` : il
+// herite du plafond de la page, mais son bord ne change pas : aucun rebond,
+// aucun depassement.
 //
-// La contre-epreuve est dans le meme fichier : un rebond pose a la main sur
-// le champ de texte depasse (le test saurait le voir). MUSHAF-FLUIDE
-// (10/12/2026) : un rebond donne au `PageView` du mushaf par un
-// `ScrollConfiguration` ne l'atteint plus (`AppDefilement.feuilletage`).
+// La contre-epreuve est dans le meme fichier : un rebond pose a la main sur le
+// champ de texte depasse (le test saurait le voir). Un rebond donne au
+// `PageView` du mushaf par un `ScrollConfiguration` ne l'atteint plus
+// (`AppDefilement.feuilletage`).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -182,11 +178,11 @@ void main() {
       await _deuxSensMushaf(tester);
     }, variant: _android);
 
-    // MUSHAF-FLUIDE (10/12/2026) : le feuilletage pose lui-meme la physique
-    // native (`AppDefilement.feuilletage`). Une physique donnee plus haut par
-    // un `ScrollConfiguration` (le chemin par lequel le plafond de
-    // `PageShell` y arriverait) ne l'atteint plus : la contre-epreuve
-    // d'avant (le rebond y arrivait et depassait) est devenue la preuve.
+    // Le feuilletage pose lui-meme la physique native
+    // (`AppDefilement.feuilletage`). Une physique donnee plus haut par un
+    // `ScrollConfiguration` (le chemin par lequel le plafond de `PageShell` y
+    // arriverait) ne l'atteint plus : la contre-epreuve d'avant (le rebond y
+    // arrivait et depassait) est devenue la preuve.
     testWidgets('page 604 : un rebond donne plus haut par un '
         'ScrollConfiguration n\'atteint plus le PageView', (
       WidgetTester tester,
@@ -267,8 +263,8 @@ void main() {
   });
 }
 
-/// Un rebond donne par un `ScrollBehavior` a tout defilement en
-/// dessous : il n'atteint pas le `PageView` du mushaf (MUSHAF-FLUIDE).
+/// Un rebond donne par un `ScrollBehavior` a tout defilement en dessous : il
+/// n'atteint pas le `PageView` du mushaf.
 class _Rebond extends MaterialScrollBehavior {
   const _Rebond();
 

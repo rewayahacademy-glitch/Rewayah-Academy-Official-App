@@ -1,21 +1,14 @@
-// RUBAN-TELEPHONE (directeur, 11/11/2026 : « pense aux transitions ... il
-// faut que tout soit bien coordonne ») : le passage des visages entre la
-// grille (mode Classe) et le ruban (la vignette, la capsule, la bande de
-// cote), MODES-AFFICHAGE §5.
-//
-// Version coordonnee, pas un vol : la grille qui part retrecit vers la place
-// du ruban en s'effacant ([FaconVisages.sortie]) pendant que le cadre du
-// ruban arrive en grandissant depuis cette place ([FaconVisages.entree]) ;
-// au retour, la grille revient en grandissant depuis la meme place, plus
-// vite. Jetons du lot TRANSITIONS-SALLE (D-025) seulement : le ressort sans
-// rebond pour l'echelle, le fondu pour l'opacite.
+// Version coordonnee, pas un vol : la grille qui part retrecit vers la place du
+// ruban en s'effacant ([FaconVisages.sortie]) pendant que le cadre du ruban
+// arrive en grandissant depuis cette place ([FaconVisages.entree]) ; au retour,
+// la grille revient en grandissant depuis la meme place, plus vite.
 //
 // Regles : **aucun passage ne retarde rien** (le contenu est construit et
 // utilisable des la premiere image ; le passage ne regle que l'echelle et
 // l'opacite, et une sortie ne recoit ni geste ni lecture) ; il ne se joue
 // qu'une fois, au montage, et seulement si on le demande ([jouer]) : une
-// reconnexion, un masquage des commandes ou une reconstruction ne le
-// rejouent pas ; « reduire les animations » : le fondu seul, sans echelle.
+// reconnexion, un masquage des commandes ou une reconstruction ne le rejouent
+// pas ; « reduire les animations » : le fondu seul, sans echelle.
 
 import 'package:flutter/widgets.dart';
 

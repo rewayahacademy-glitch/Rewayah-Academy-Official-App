@@ -1,16 +1,11 @@
-// Lot (A), 02/11/2026 : « Accès offert » et « Prix spécial », dans l'onglet
-// « Paiements » de la Finance de la direction.
-//
-// Demande du directeur (02/11) : certains eleves ne paient pas et gardent
-// l'acces, d'autres ont un prix special (les inscrits actuels) ; « coder en
-// dur sera catastrophique ». La direction saisit tout ici, eleve par eleve :
-// la nature, la reduction ou le prix par mois hors taxes (prix special), le
-// dernier mois couvert et la raison. L'ecran ne calcule rien : le serveur verifie, la facture du mois
+// La direction saisit tout ici, eleve par eleve : la nature, la reduction ou le
+// prix par mois hors taxes (prix special), le dernier mois couvert et la
+// raison. L'ecran ne calcule rien : le serveur verifie, la facture du mois
 // applique la remise (ligne « bourse » existante).
 //
-// Deux gestes : accorder (depuis la fiche de paiement d'un eleve, ou la
-// liste n'a pas de selecteur d'eleve en plus) et retirer (depuis la liste des
-// remises actives, en tete de l'onglet).
+// Deux gestes : accorder (depuis la fiche de paiement d'un eleve, ou la liste
+// n'a pas de selecteur d'eleve en plus) et retirer (depuis la liste des remises
+// actives, en tete de l'onglet).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -157,11 +152,11 @@ class BlocTarifsParticuliers extends ConsumerWidget {
   }
 }
 
-/// Ouvre la fiche « Accès offert ou prix spécial » pour un eleve ; rend vrai
-/// si la liste des remises est a relire. [devise] : celle des factures de
-/// l'eleve, pour un prix special en montant. [report] (PAIEMENT-UNIFIE P5) :
-/// « Reporter » est le meme geste que l'acces offert, pose en un seul choix :
-/// le dernier mois sans paiement, et une raison deja ecrite.
+/// Ouvre la fiche « Accès offert ou prix spécial » pour un eleve ; rend vrai si
+/// la liste des remises est a relire. [devise] : celle des factures de l'eleve,
+/// pour un prix special en montant. [report] : « Reporter » est le meme geste
+/// que l'acces offert, pose en un seul choix : le dernier mois sans paiement,
+/// et une raison deja ecrite.
 Future<bool> ouvrirTarifParticulier(
   BuildContext context, {
   required String profilId,
@@ -242,8 +237,8 @@ class FeuilleTarifParticulier extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// Vrai pour « Reporter » : un acces offert, sans choix de nature, avec
-  /// une raison deja ecrite (PAIEMENT-UNIFIE P5).
+  /// Vrai pour « Reporter » : un acces offert, sans choix de nature, avec une
+  /// raison deja ecrite.
   final bool report;
 
   /// La nature proposee d'abord (acces offert par defaut) ; la fiche de

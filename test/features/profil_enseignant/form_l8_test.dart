@@ -1,9 +1,8 @@
-// FORM-L8 (recensement FORM-AUTO-1, E6) : le pays et les langues de
-// l'enseignant se CHOISISSENT. Le pays dans une liste preselectionnee d'apres
-// le fuseau, les langues en choix multiple sur `referentielLanguesProvider`.
-// Le contrat `declarer(pays:, langues:)` ne change pas de forme ; les langues
-// y partent en CODES de `langues_cours` et s'affichent par leur nom
-// (CAND-Q15, lot langue).
+// Le pays et les langues de l'enseignant se CHOISISSENT. Le pays dans une liste
+// preselectionnee d'apres le fuseau, les langues en choix multiple sur
+// `referentielLanguesProvider`. Le contrat `declarer(pays:, langues:)` ne
+// change pas de forme ; les langues y partent en CODES de `langues_cours` et
+// s'affichent par leur nom.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,9 +23,8 @@ Future<void> _monterProfil(WidgetTester tester) async {
   tester.view.physicalSize = const Size(390, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  // FIN-02 : la declaration est une page de route (`/enseignant/profil/
-  // identite`) ; sans routeur ici, on monte cette page avec les donnees de la
-  // demonstration.
+  // La declaration est une page de route (`/enseignant/profil/ identite`) ;
+  // sans routeur ici, on monte cette page avec les donnees de la demonstration.
   await tester.pumpWidget(
     hoteCapture(
       SousPageCompteEnseignant.identite(),

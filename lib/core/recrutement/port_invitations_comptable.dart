@@ -1,5 +1,5 @@
-/// BF1-03 : l'invitation d'un comptable par la direction, et son inscription
-/// (migration 20261017160200).
+/// L'invitation d'un comptable par la direction, et son inscription (migration
+/// 20261017160200).
 ///
 /// Memes formes que l'invitation d'un enseignant ([Invitation],
 /// [ErreurInvitation], [ResultatInvitation]) : l'ecran d'invitation et la

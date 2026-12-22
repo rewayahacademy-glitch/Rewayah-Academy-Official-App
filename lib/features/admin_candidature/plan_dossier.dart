@@ -1,7 +1,6 @@
-// Ce que le dossier en trois etages decide de montrer (BE-DOSSIER, directeur,
-// 16/11/2026) : la phrase de situation, la pastille et le geste de chaque
-// rubrique, la rubrique qui s'ouvre d'elle-meme, les fentes de la barre de
-// decision.
+// Ce que le dossier en trois etages decide de montrer : la phrase de situation,
+// la pastille et le geste de chaque rubrique, la rubrique qui s'ouvre
+// d'elle-meme, les fentes de la barre de decision.
 //
 // **Une presentation, pas une regle.** Tout vient de ce que le serveur a rendu
 // (le dossier, ses controles, les gestes qu'il ouvre). Rien n'est recalcule :
@@ -77,8 +76,7 @@ enum PastilleRubrique {
 }
 
 /// Une fente de la barre de decision : un geste, son mot, et s'il est propose.
-/// La raison d'un geste absent est dite une seule fois, pour toute la rangee
-/// (`PlanDossier.phraseGestes`, GESTES-RAISON).
+/// La raison d'un geste absent est dite une seule fois, pour toute la rangee.
 class FenteDecision {
   /// Cree la fente.
   const FenteDecision({
@@ -186,8 +184,8 @@ class PlanDossier {
           EtatPiece.deposee => PastilleRubrique.aVoir,
           EtatPiece.aDeposer || EtatPiece.aCorriger => PastilleRubrique.manque,
           // Etat de la piece inconnu : le controle faux dit seulement « pas
-          // encore validee », jamais « manquante » (PIECE-DANS-DOSSIER,
-          // 16/11/2026) ; vrai, la piece est bonne ; sinon, pas de pastille.
+          // encore validee », jamais « manquante » ; vrai, la piece est bonne ;
+          // sinon, pas de pastille.
           null => c?['piece_validee'] == true ? PastilleRubrique.bon : null,
         };
       case RubriqueDossierCode.versement:

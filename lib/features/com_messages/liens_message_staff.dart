@@ -1,9 +1,9 @@
-// Les liens d'un message de #Ra_staff (directeur, 14/11/2026) : dans les
-// Messages, seule l'equipe peut donner un lien a ouvrir. Sous son message,
-// chaque adresse https devient une ligne « LienFleche » qui l'ouvre dans un
-// nouvel onglet, sans lien avec la page (`ouvreurOngletProvider`, noopener).
-// Aucun autre schema (http, javascript:, data:, mailto:...) ; le texte du
-// message, lui, reste du texte. Le message d'une autre personne n'ouvre rien.
+// Les liens d'un message de #Ra_staff : dans les Messages, seule l'equipe peut
+// donner un lien a ouvrir. Sous son message, chaque adresse https devient une
+// ligne « LienFleche » qui l'ouvre dans un nouvel onglet, sans lien avec la
+// page (`ouvreurOngletProvider`, noopener). Aucun autre schema (http,
+// javascript:, data:, mailto:...) ; le texte du message, lui, reste du texte.
+// Le message d'une autre personne n'ouvre rien.
 library;
 
 import 'package:flutter/material.dart';

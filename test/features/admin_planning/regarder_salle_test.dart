@@ -1,7 +1,7 @@
-// Lot O1 (02/11/2026) : « Regarder la salle » dans le planning de la
-// direction. Propose seulement a qui a la capacite d'observer en direction,
-// et seulement pendant la seance (un geste qui ne peut pas aboutir n'est pas
-// rendu) ; il ouvre la porte d'observation de la seance.
+// « Regarder la salle » dans le planning de la direction. Propose seulement a
+// qui a la capacite d'observer en direction, et seulement pendant la seance (un
+// geste qui ne peut pas aboutir n'est pas rendu) ; il ouvre la porte
+// d'observation de la seance.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -90,9 +90,8 @@ Future<List<String>> _monter(WidgetTester tester, AppRole role) async {
   return ouvertes;
 }
 
-String _libelle(String classe) => t.admin.planning.o1.regarder(
-  deClasse: deDevant(classe, cle: 'admin.planning.o1.regarder'),
-);
+String _libelle(String classe) =>
+    t.admin.planning.o1.regarder(deClasse: deDevant(classe));
 
 void main() {
   testWidgets('la direction regarde la salle d\'une seance en direct', (

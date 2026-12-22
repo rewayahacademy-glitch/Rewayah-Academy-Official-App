@@ -42,10 +42,7 @@ class _RetraitDemandeEtat extends ConsumerState<RetraitDemande> {
   Future<void> _retirer() async {
     final mots = t.suiviDemandes.retrait;
     final SuiviDemande d = widget.demande;
-    final String dePrenom = deDevant(
-      d.prenom,
-      cle: 'suiviDemandes.retrait.question',
-    );
+    final String dePrenom = deDevant(d.prenom);
     final bool confirme = await ConfirmDestructive.demander(
       context,
       question: mots.question(dePrenom: dePrenom),

@@ -1,5 +1,5 @@
-// L1-10 : le niveau d'assurance se lit dans le jeton, a la racine (`aal`),
-// jamais dans `app_metadata` ni dans le hook.
+// Le niveau d'assurance se lit dans le jeton, a la racine (`aal`), jamais dans
+// `app_metadata` ni dans le hook.
 
 import 'dart:convert';
 

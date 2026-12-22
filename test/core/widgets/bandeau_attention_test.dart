@@ -1,6 +1,6 @@
-// N2 (03/11/2026) : le titre du bandeau est seul en-tete ; son lien reste un
-// bouton atteignable. Avant, le drapeau d'en-tete remontait au noeud du
-// bandeau entier et, sur le web, le lien disparaissait dans le titre.
+// Le titre du bandeau est seul en-tete ; son lien reste un bouton atteignable.
+// Avant, le drapeau d'en-tete remontait au noeud du bandeau entier et, sur le
+// web, le lien disparaissait dans le titre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';

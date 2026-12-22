@@ -1,9 +1,8 @@
-// COUPE-MOTS-4 (1), appelants Foyer de `ChoiceCardGroup` : fiche eleve,
-// Interface (« Acc / essibilité », « Présentat / ion »), profil eleve
-// (« pour qui ? ») et recharge du foyer (offres). 320 px, texte x2, francais
-// (LTR) et arabe (RTL), Interface standard et guidee.
-// Contre-epreuve : sur l'ancien code (5a52ff30), la fiche Interface echoue en
-// nommant « Accessibilité » et « Présentation ».
+// Appelants Foyer de `ChoiceCardGroup` : fiche eleve, Interface (« Acc /
+// essibilité », « Présentat / ion »), profil eleve (« pour qui ? ») et recharge
+// du foyer (offres). 320 px, texte x2, francais (LTR) et arabe (RTL), Interface
+// standard et guidee. Contre-epreuve : sur l'ancien code (5a52ff30), la fiche
+// Interface echoue en nommant « Accessibilité » et « Présentation ».
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -61,8 +60,7 @@ class _PortRecharge implements PortRechargeFoyer {
     required String cle,
   }) => throw UnimplementedError();
 
-  // FI-DIR-1 (reuni par JONCTION-LIGNES-1) : la recharge par montants et le
-  // suivi du paiement, hors du champ de ce test.
+  // La recharge par montants et le suivi du paiement, hors du champ de ce test.
   @override
   Future<RecapitulatifRecharge> verifierMontants(List<MontantRecharge> choix) =>
       throw UnimplementedError();
@@ -114,8 +112,8 @@ void main() {
           appairage: FauxServiceAppairage()
             ..elevesRendus = List<EleveDuFoyer>.of(FoyersFictifs.foyerA),
         );
-        // ONGLETS-FAMILLE : le Foyer n'est plus dans la barre ; on y va par
-        // l'adresse (la ligne des profils du Compte est prouvee dans
+        // Le Foyer n'est plus dans la barre ; on y va par l'adresse (la ligne
+        // des profils du Compte est prouvee dans
         // `test/router/navigation_test.dart`).
         GoRouter.of(tester.element(find.byType(NavShell).first))
             .go(Routes.tuteurFoyer);

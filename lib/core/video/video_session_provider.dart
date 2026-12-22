@@ -63,24 +63,23 @@ class CapacitesSalle {
   /// Il recoit les flux des autres.
   final bool peutRecevoir;
 
-  /// Il n'apparait dans la liste de personne. C'est `CTR-02`, l'observation
-  /// invisible, et elle est appliquee par le serveur.
+  /// Il n'apparait dans la liste de personne.
   final bool invisible;
 
   /// Il peut couper le micro ou la camera d'un eleve, le faire sortir et le
-  /// readmettre (30/10/2026). Reserve a l'enseignant effectif de la seance ;
-  /// la fonction `salle-gestes` le reverifie en base a chaque geste.
+  /// readmettre. Reserve a l'enseignant effectif de la seance ; la fonction
+  /// `salle-gestes` le reverifie en base a chaque geste.
   final bool peutModerer;
 
-  /// Les memes capacites, avec les droits de publication que le serveur
-  /// LiveKit accorde a cet instant (MICRO-AVANT-ENSEIGNANT, 11/11/2026).
+  /// Les memes capacites, avec les droits de publication que le serveur LiveKit
+  /// accorde a cet instant.
   ///
-  /// RECITATION-MICRO-SEUL (directeur, 11/11/2026) : [micro] dit si le droit
-  /// de publier ([peutPublier], le `canPublish` de LiveKit) couvre le micro.
-  /// Pendant la recitation d'un camarade, le serveur garde le droit de
-  /// publier pour la camera et ferme le micro seul : [peutPublier] vrai,
-  /// [micro] faux. Absent : le micro suit [peutPublier], comme avant ce lot.
-  /// Le champ [CapacitesSalle.peutPublier] reste « peut publier sa voix ».
+  /// [micro] dit si le droit de publier ([peutPublier], le `canPublish` de
+  /// LiveKit) couvre le micro. Pendant la recitation d'un camarade, le serveur
+  /// garde le droit de publier pour la camera et ferme le micro seul :
+  /// [peutPublier] vrai, [micro] faux. Absent : le micro suit [peutPublier],
+  /// comme avant ce lot. Le champ [CapacitesSalle.peutPublier] reste « peut
+  /// publier sa voix ».
   CapacitesSalle avecPublication({
     required bool peutPublier,
     required bool peutPublierVideo,
@@ -95,9 +94,9 @@ class CapacitesSalle {
   );
 }
 
-/// CHANGER-CAMERA : la camera que la personne a choisie dans l'avant-salle,
-/// reprise a l'entree : un appareil precis ([id]), ou le cote ([arriere],
-/// `null` : pas de choix, le navigateur decide).
+/// La camera que la personne a choisie dans l'avant-salle, reprise a l'entree :
+/// un appareil precis ([id]), ou le cote ([arriere], `null` : pas de choix, le
+/// navigateur decide).
 @immutable
 class ChoixCamera {
   /// Cree un choix.
@@ -110,8 +109,8 @@ class ChoixCamera {
   final bool? arriere;
 }
 
-/// CHANGER-CAMERA-2 : le basculement a echoue ; la camera d'avant est
-/// remise (ou, si elle ne se remet pas, [cameraPerdue] le dit).
+/// Le basculement a echoue ; la camera d'avant est remise (ou, si elle ne se
+/// remet pas, [cameraPerdue] le dit).
 class EchecChangerCamera implements Exception {
   /// Cree l'echec.
   const EchecChangerCamera({this.cameraPerdue = false});
@@ -123,10 +122,10 @@ class EchecChangerCamera implements Exception {
   String toString() => 'EchecChangerCamera(cameraPerdue: $cameraPerdue)';
 }
 
-/// CHANGER-CAMERA-2 : un moteur qui passe de la camera avant a la camera
-/// arriere (et inversement) sur la piste locale ouverte. Interface a part
-/// (comme [RecitantDeLaSalle]) : un moteur qui ne sait pas le faire ne
-/// l'implemente pas, et la salle ne propose alors pas la ligne.
+/// Un moteur qui passe de la camera avant a la camera arriere (et inversement)
+/// sur la piste locale ouverte. Interface a part (comme [RecitantDeLaSalle]) :
+/// un moteur qui ne sait pas le faire ne l'implemente pas, et la salle ne
+/// propose alors pas la ligne.
 abstract interface class ChangeurDeCamera {
   /// Bascule avant / arriere ; la camera reste ouverte. Leve
   /// [EchecChangerCamera] si le systeme refuse, apres avoir remis la
@@ -160,12 +159,11 @@ class AccesSalle {
 
   /// Lit la reponse de `create-room-token`.
   ///
-  /// MICRO-AVANT-ENSEIGNANT (directeur, 11/11/2026) : `publication_differee`
-  /// dit que le jeton d'un eleve est signe **sans droit de publier**, parce
-  /// que son enseignant n'est pas encore dans la salle. `capabilities` porte
-  /// alors les droits qu'il retrouvera ; ceux qu'il a maintenant sont fermes,
-  /// et c'est ce que [capacites] dit, pour qu'aucun ecran ne rende un bouton
-  /// que le serveur refuserait.
+  /// `publication_differee` dit que le jeton d'un eleve est signe **sans droit
+  /// de publier**, parce que son enseignant n'est pas encore dans la salle.
+  /// `capabilities` porte alors les droits qu'il retrouvera ; ceux qu'il a
+  /// maintenant sont fermes, et c'est ce que [capacites] dit, pour qu'aucun
+  /// ecran ne rende un bouton que le serveur refuserait.
   factory AccesSalle.depuisJson(Map<String, dynamic> json) {
     final CapacitesSalle decidees = CapacitesSalle.depuisJson(
       (json['capabilities'] as Map<String, dynamic>?) ??
@@ -195,25 +193,22 @@ class AccesSalle {
     );
   }
 
-  /// FERMETURE-15 (revue du pilote du 04/12/2026) : la fin prevue de CETTE
-  /// seance, servie par la base avec le jeton (`fin_prevue_a`), ou `null`
-  /// (serveur pas encore a jour).
+  /// La fin prevue de CETTE seance, servie par la base avec le jeton
+  /// (`fin_prevue_a`), ou `null` (serveur pas encore a jour).
   final DateTime? finPrevueUtc;
 
-  /// FERMETURE-15 : l'heure ou le serveur ferme la salle de cette seance
-  /// (fin prevue + depassement regle par la direction, `coupure_a`), ou
-  /// `null` pour une seance qui n'est pas un cours ou un serveur pas encore a
-  /// jour. Le chrono, la cloche, l'avertissement et le compte a rebours la
-  /// lisent ; l'ecran n'en invente aucune.
+  /// L'heure ou le serveur ferme la salle de cette seance (fin prevue +
+  /// depassement regle par la direction, `coupure_a`), ou `null` pour une
+  /// seance qui n'est pas un cours ou un serveur pas encore a jour. Le chrono,
+  /// la cloche, l'avertissement et le compte a rebours la lisent ; l'ecran n'en
+  /// invente aucune.
   final DateTime? coupureUtc;
 
   /// Le role dont le droit de publier attend l'enseignant.
   static const String roleEleve = 'student';
 
-  /// QUALITE-ENTRETIEN (directeur, 15/11/2026 : « les memes corrections que
-  /// la salle, sur les entretiens, surtout l'audio ») : les roles signes par
-  /// le serveur dans une seance d'entretien (`candidat`, `intervieweur`,
-  /// migration `20261108000001_v1a_entretiens.sql`).
+  /// Les roles signes par le serveur dans une seance d'entretien (`candidat`,
+  /// `intervieweur`, migration `20261108000001_v1a_entretiens.sql`).
   static const Set<String> rolesEntretien = <String>{
     'candidat',
     'intervieweur',
@@ -223,15 +218,13 @@ class AccesSalle {
   /// [rolesEntretien] (le type de seance n'est pas dans le jeton).
   bool get estEntretien => rolesEntretien.contains(role);
 
-  /// Vrai quand le droit de publier de cet eleve attend son enseignant
-  /// (MICRO-AVANT-ENSEIGNANT) : le serveur LiveKit refuse son micro et sa
-  /// camera tant que l'enseignant n'est pas dans la salle. Decide par le
-  /// serveur, jamais par l'ecran.
+  /// Vrai quand le droit de publier de cet eleve attend son enseignant : le
+  /// serveur LiveKit refuse son micro et sa camera tant que l'enseignant n'est
+  /// pas dans la salle. Decide par le serveur, jamais par l'ecran.
   ///
-  /// RECITATION-MICRO-SEUL (11/11/2026) : vrai aussi quand le serveur ferme
-  /// le micro seul (la recitation d'un camarade) ; la camera se lit alors
-  /// dans [CapacitesSalle.peutPublierVideo], qui reste vraie si le jeton de
-  /// l'eleve la lui donne.
+  /// Vrai aussi quand le serveur ferme le micro seul (la recitation d'un
+  /// camarade) ; la camera se lit alors dans [CapacitesSalle.peutPublierVideo],
+  /// qui reste vraie si le jeton de l'eleve la lui donne.
   final bool publicationDifferee;
 
   /// La seance pour laquelle cet acces a ete demande, quand le service qui
@@ -250,10 +243,9 @@ class AccesSalle {
   /// accorde a cet instant (il les change quand l'enseignant entre). Pour un
   /// eleve, un droit de publier ferme est un droit qui attend l'enseignant.
   ///
-  /// RECITATION-MICRO-SEUL (directeur, 11/11/2026) : [micro] faux avec
-  /// [peutPublier] vrai, c'est le micro seul ferme (la recitation d'un
-  /// camarade) : la camera reste permise ([peutPublierVideo]), et
-  /// [publicationDifferee] dit que le MICRO attend.
+  /// [micro] faux avec [peutPublier] vrai, c'est le micro seul ferme (la
+  /// recitation d'un camarade) : la camera reste permise ([peutPublierVideo]),
+  /// et [publicationDifferee] dit que le MICRO attend.
   AccesSalle avecPublication({
     required bool peutPublier,
     required bool peutPublierVideo,
@@ -354,8 +346,8 @@ enum EtatSalle {
   /// La connexion n'a pas pu etre retablie.
   echec,
 
-  /// L'enseignant a fait sortir ce participant de la salle (30/10/2026) :
-  /// le serveur l'a retire, et ne lui rend un jeton qu'apres readmission.
+  /// L'enseignant a fait sortir ce participant de la salle : le serveur l'a
+  /// retire, et ne lui rend un jeton qu'apres readmission.
   retire,
 }
 
@@ -423,8 +415,7 @@ class ParticipantSalle {
   });
 
   /// L'identifiant de profil. C'est le backend qui l'a inscrit dans le jeton.
-  /// **Jamais rendu a l'ecran** (directeur, 26/10/2026) : une chaine
-  /// technique ne nomme personne.
+  /// **Jamais rendu a l'ecran** : une chaine technique ne nomme personne.
   final String identite;
 
   /// Le nom affichable : celui du jeton s'il en porte un (vide sinon),
@@ -489,8 +480,7 @@ class ParticipantSalle {
 const String suffixeSujetEphemere = '-l';
 
 /// Le sujet pose sur le reseau pour [sujet] : le suffixe ephemere s'ajoute
-/// quand le paquet part en mode non fiable (revue de la PR 54 : sans lui, le
-/// recepteur classait le pointeur fiable et le canal ephemere le jetait).
+/// quand le paquet part en mode non fiable.
 String sujetSurLeReseau(String sujet, {required bool fiable}) =>
     fiable || sujet.endsWith(suffixeSujetEphemere)
     ? sujet
@@ -580,9 +570,8 @@ class ContenuPresente {
   /// premiere page, ce qui est visiblement faux et sans consequence, la ou une
   /// exception couperait le canal pour toute la seance.
   ///
-  /// Un paquet sans identifiant de support (application d'avant
-  /// PARTAGE-GENERIQUE) est le Coran. Une valeur d'un type inattendu se lit
-  /// comme absente : jamais une exception.
+  /// Un paquet sans identifiant de support est le Coran. Une valeur d'un type
+  /// inattendu se lit comme absente : jamais une exception.
   factory ContenuPresente.depuisJson(Map<String, dynamic> json) {
     int? entier(String cle) => switch (json[cle]) {
       final int v => v,
@@ -658,8 +647,7 @@ class ContenuPresente {
   final DateTime emisLe;
 
   /// La page qui signale « rien n'est presente » : l'enseignant a range le
-  /// support (lot salle 3, directeur, 25/10/2026 : un support ouvert se
-  /// ferme). Elle voyage comme une page, pour que la classe et un eleve qui
+  /// support. Elle voyage comme une page, pour que la classe et un eleve qui
   /// arrive apres l'apprennent par le meme canal et le meme rejeu.
   static const int pageRetiree = 0;
 
@@ -689,14 +677,14 @@ class ContenuPresente {
   /// Les cles sont courtes d'une lettre parce que ce paquet part a chaque tour
   /// de page, vers cinq ou six appareils, dont certains en 3G.
   ///
-  /// **Compatibilite (PARTAGE-GENERIQUE).** Le paquet du Coran ne change pas
-  /// d'un octet (`p`, `s`, `v`, `q`, `t`, sans identifiant : l'absence
-  /// d'identifiant EST le Coran) : une application ancienne ouvre la meme
-  /// page qu'avant. Un autre support ecrit `p = 0` : l'application ancienne
-  /// lit « rien n'est presente » et garde la video de l'enseignant en grand,
-  /// au lieu d'ouvrir la page du Coran de meme numero. Sa vraie page voyage
-  /// sous `g`, avec son identifiant (`d`), sa version (`e`) et son nombre de
-  /// pages (`n`). Toujours une adresse, jamais un contenu (invariant J6).
+  /// **Compatibilite.** Le paquet du Coran ne change pas d'un octet (`p`, `s`,
+  /// `v`, `q`, `t`, sans identifiant : l'absence d'identifiant EST le Coran) :
+  /// une application ancienne ouvre la meme page qu'avant. Un autre support
+  /// ecrit `p = 0` : l'application ancienne lit « rien n'est presente » et
+  /// garde la video de l'enseignant en grand, au lieu d'ouvrir la page du Coran
+  /// de meme numero. Sa vraie page voyage sous `g`, avec son identifiant (`d`),
+  /// sa version (`e`) et son nombre de pages (`n`). Toujours une adresse,
+  /// jamais un contenu (invariant J6).
   Map<String, dynamic> versJson() => <String, dynamic>{
     'p': estCoran ? page : pageRetiree,
     's': sourate,
@@ -715,11 +703,10 @@ class ContenuPresente {
 /// Un paquet de donnees applicatif recu de la salle.
 ///
 /// Le socle ne le decode pas : il transporte des octets sous un sujet nomme.
-/// Ajoute a la demande d'Agent F (`TC_CONTRACT_REQUEST_F.md` §1.1) pour
-/// generaliser le canal de donnees que [presenterContenu] avait ouvert en
-/// premier : le protocole pedagogique a besoin de son propre sujet, d'un
-/// canal non fiable et de destinataires cibles, que [ContenuPresente] ne
-/// porte pas.
+/// Ajoute a la demande d'Agent F pour generaliser le canal de donnees que
+/// [presenterContenu] avait ouvert en premier : le protocole pedagogique a
+/// besoin de son propre sujet, d'un canal non fiable et de destinataires
+/// cibles, que [ContenuPresente] ne porte pas.
 @immutable
 class PaquetDonnees {
   /// Cree un paquet.
@@ -803,14 +790,12 @@ abstract interface class MotifEchecSalle {
   bool get ouverteAilleurs;
 }
 
-/// ECRAN-EVEILLE (directeur, 11/11/2026) : ce que sait faire un moteur qui
-/// reprend **seul** l'appel apres une veille, un onglet cache ou une coupure
-/// du reseau.
+/// Ce que sait faire un moteur qui reprend **seul** l'appel apres une veille,
+/// un onglet cache ou une coupure du reseau.
 ///
-/// Plainte du directeur : « il ne faut pas que l'extinction de l'ecran coupe
-/// le reseau ou bien coupe la voix ou le micro ». Meme motif que
-/// [MotifEchecSalle] : seul le moteur qui sait le faire l'implemente, les
-/// doubles de test et les demonstrations n'ont rien a changer.
+/// Meme motif que [MotifEchecSalle] : seul le moteur qui sait le faire
+/// l'implemente, les doubles de test et les demonstrations n'ont rien a
+/// changer.
 abstract interface class RepriseAutomatique {
   /// D'ou tirer un jeton neuf quand celui de l'entree a expire pendant la
   /// coupure (le jeton vit 15 minutes par defaut, `video_config`). `null`
@@ -826,10 +811,10 @@ abstract interface class RepriseAutomatique {
   void premierPlan({required bool visible});
 }
 
-/// MICRO-AVANT-ENSEIGNANT (directeur, 11/11/2026) : les droits de publication
-/// changent pendant la seance, quand le serveur les rend a l'eleve a l'entree
-/// de son enseignant. Meme principe que [MotifEchecSalle] : seul le
-/// fournisseur qui sait le dire l'implemente, les autres ne changent pas.
+/// Les droits de publication changent pendant la seance, quand le serveur les
+/// rend a l'eleve a l'entree de son enseignant. Meme principe que
+/// [MotifEchecSalle] : seul le fournisseur qui sait le dire l'implemente, les
+/// autres ne changent pas.
 abstract interface class DroitsPublicationVivants {
   /// L'acces courant, a chaque fois que le serveur change les droits de
   /// publication du participant local. [VideoSessionProvider.accesCourant]
@@ -837,23 +822,20 @@ abstract interface class DroitsPublicationVivants {
   Stream<AccesSalle> get accesMisAJour;
 }
 
-/// P6-MICRO-PAUSE : le moteur sait redemander au serveur le droit de publier
-/// a l'heure ou la pause finit d'elle-meme (le filet, `FiletPublication`).
 abstract interface class ReveilPublication {
   /// Redemande le droit [delai] plus tard, une fois, puis une seconde fois
   /// quelques secondes apres si la reponse est « differe ».
   void reveillerPublicationApres(Duration delai);
 }
 
-/// FERMETURE-SALLE (directeur, 11/11/2026, seconde moitie de SEC-1, journal
-/// D-018) : le serveur ferme la salle pour tous quand la seance est finie et
-/// que l'enseignant n'y est plus. Meme principe que [MotifEchecSalle] : seul
-/// le moteur qui sait le dire l'implemente.
+/// Le serveur ferme la salle pour tous quand la seance est finie et que
+/// l'enseignant n'y est plus. Meme principe que [MotifEchecSalle] : seul le
+/// moteur qui sait le dire l'implemente.
 ///
-/// [EtatSalle] reste `echec` (lu par de nombreux ecrans) ; ce motif s'y
-/// ajoute a cote. Il se distingue de [EtatSalle.retire] (l'enseignant a fait
-/// sortir ce participant) et d'une connexion perdue : ici, personne n'a ete
-/// ecarte et rien n'est en panne, la seance est terminee.
+/// [EtatSalle] reste `echec` (lu par de nombreux ecrans) ; ce motif s'y ajoute
+/// a cote. Il se distingue de [EtatSalle.retire] (l'enseignant a fait sortir ce
+/// participant) et d'une connexion perdue : ici, personne n'a ete ecarte et
+/// rien n'est en panne, la seance est terminee.
 abstract interface class FermetureParLeServeur {
   /// Vrai quand le serveur a ferme la salle elle-meme (salle supprimee).
   /// Remis a faux a chaque entree.
@@ -865,19 +847,17 @@ abstract interface class FermetureParLeServeur {
   /// a ce moment-la, de relire la regle : il ne ferme rien lui-meme.
   set finPorteUtc(DateTime? fin);
 
-  /// FERMETURE-15 (revue du pilote du 04/12/2026, points 4 et 10) : quitte la
-  /// salle sur cet appareil comme si le serveur l'avait fermee (heure de la
-  /// coupure passee sans nouvelle du serveur, reseau coupe ; ou porte de la
-  /// seance fermee pour de bon). [salleFermee] devient vrai et l'etat passe a
-  /// `echec` : l'ecran de fin de chaque role prend la main. Sans reseau aussi.
+  /// Quitte la salle sur cet appareil comme si le serveur l'avait fermee (heure
+  /// de la coupure passee sans nouvelle du serveur, reseau coupe ; ou porte de
+  /// la seance fermee pour de bon). [salleFermee] devient vrai et l'etat passe
+  /// a `echec` : l'ecran de fin de chaque role prend la main. Sans reseau
+  /// aussi.
   Future<void> fermerLocalement();
 }
 
-/// ENTREE-ROBUSTE (directeur, 12/11/2026, point 11) : le navigateur bloque la
-/// lecture du son recu (regle de lecture automatique, souvent chez un eleve
-/// entre micro ferme, sans geste dans la page). La personne ne l'entend pas
-/// et ne le sait pas. Piste NON PROUVEE pour le defaut du 12/11 : elle est
-/// rendue visible, pas tenue pour la cause. Meme principe que
+/// Le navigateur bloque la lecture du son recu (regle de lecture automatique,
+/// souvent chez un eleve entre micro ferme, sans geste dans la page). La
+/// personne ne l'entend pas et ne le sait pas. Meme principe que
 /// [MotifEchecSalle] : seul le moteur qui sait le dire l'implemente.
 abstract interface class SonRecuBloque {
   /// Vrai quand le navigateur refuse de lire le son recu.
@@ -910,14 +890,13 @@ abstract interface class MicroChoisiDeLaSalle {
   set microChoisi(String? id);
 }
 
-/// SYNCHRO-SESSION (13/11/2026, ligne 3.1 de `HARMONIE-2026-11-13.md`) :
-/// l'eleve qui recite, tel que le moteur le lit dans les metadonnees de la
-/// salle, ecrites par le serveur seul (`recitation.ts`). C'est ce que le
-/// moteur suit pour s'abonner aux cameras (`video_camarades.dart`) : l'ecran
-/// lit la meme source, et le cadre du recitant ne reste plus un instant en
-/// photo. Meme principe que [MotifEchecSalle] : seul le moteur qui sait le
-/// dire l'implemente ; ailleurs (demonstration, doubles), l'ecran garde le
-/// message de l'enseignant.
+/// L'eleve qui recite, tel que le moteur le lit dans les metadonnees de la
+/// salle, ecrites par le serveur seul (`recitation.ts`). C'est ce que le moteur
+/// suit pour s'abonner aux cameras (`video_camarades.dart`) : l'ecran lit la
+/// meme source, et le cadre du recitant ne reste plus un instant en photo. Meme
+/// principe que [MotifEchecSalle] : seul le moteur qui sait le dire
+/// l'implemente ; ailleurs (demonstration, doubles), l'ecran garde le message
+/// de l'enseignant.
 abstract interface class RecitantDeLaSalle {
   /// L'identite de l'eleve qui recite, ou `null`.
   String? get recitantCourant;
@@ -926,9 +905,9 @@ abstract interface class RecitantDeLaSalle {
   Stream<String?> get recitantChange;
 }
 
-/// ENTREE-ROBUSTE : l'entree en salle a ete interrompue par une sortie (ou une
-/// nouvelle entree) pendant ses essais. Ce n'est pas une panne : l'ecran ne
-/// dit rien, rien n'est reste ouvert.
+/// L'entree en salle a ete interrompue par une sortie (ou une nouvelle entree)
+/// pendant ses essais. Ce n'est pas une panne : l'ecran ne dit rien, rien n'est
+/// reste ouvert.
 class EntreeInterrompue implements Exception {
   /// Cree l'interruption.
   const EntreeInterrompue();
@@ -937,10 +916,10 @@ class EntreeInterrompue implements Exception {
   String toString() => 'EntreeInterrompue';
 }
 
-/// ENTREE-ROBUSTE (directeur, 12/11/2026 au soir) : l'entree a echoue parce
-/// que le meme compte est entre dans la salle depuis un autre appareil ou un
-/// autre onglet (LiveKit : `duplicateIdentity`). Jamais reessaye seul ; la
-/// salle le dit ([MotifEchecSalle.ouverteAilleurs]), jamais « reseau ».
+/// L'entree a echoue parce que le meme compte est entre dans la salle depuis un
+/// autre appareil ou un autre onglet (LiveKit : `duplicateIdentity`). Jamais
+/// reessaye seul ; la salle le dit ([MotifEchecSalle.ouverteAilleurs]), jamais
+/// « reseau ».
 class EntreeOuverteAilleurs implements Exception {
   /// Cree l'echec.
   const EntreeOuverteAilleurs();
@@ -952,9 +931,9 @@ class EntreeOuverteAilleurs implements Exception {
 abstract interface class VideoSessionProvider {
   /// Entre dans la salle avec l'acces emis par le backend.
   ///
-  /// ENTREE-ROBUSTE (12/11/2026) : une coupure du transport est reessayee
-  /// seule, l'etat restant `connexion` ; un refus du serveur jamais. Leve
-  /// [EntreeInterrompue] si la salle est quittee pendant les essais.
+  /// Une coupure du transport est reessayee seule, l'etat restant `connexion` ;
+  /// un refus du serveur jamais. Leve [EntreeInterrompue] si la salle est
+  /// quittee pendant les essais.
   Future<void> rejoindre(AccesSalle acces, {ChoixCamera? camera});
 
   /// Quitte la salle. Libere tout : pistes, rendus, ecouteurs, minuteries.
@@ -972,9 +951,6 @@ abstract interface class VideoSessionProvider {
   String? get erreurCameraEntree;
 
   /// Coupe toute video, emise comme recue.
-  ///
-  /// C'est le mode « economie de donnees » de l'ADR-001, et le dernier palier
-  /// de la degradation : la voix passe, l'image non.
   Future<void> reglerAudioSeul({required bool actif});
 
   /// L'etat de la connexion.
@@ -1018,12 +994,8 @@ abstract interface class VideoSessionProvider {
   /// ordinaire, pas une panne -- camera fermee, politique qui l'interdit, ou
   /// degradation reseau en cours.
   ///
-  /// **C'est par cette methode que la portabilite de l'ADR-001 survit au rendu.**
-  /// Afficher une piste WebRTC demande un widget du SDK ; si la salle le
-  /// construisait elle-meme, elle importerait `livekit_client`, et la promesse
-  /// de changer de moteur sans rouvrir les ecrans tomberait. L'ecran ne recoit
-  /// donc pas une piste, il recoit un [Widget] deja monte -- il ne sait meme pas
-  /// de quelle classe il est.
+  /// L'ecran ne recoit donc pas une piste, il recoit un [Widget] deja monte --
+  /// il ne sait meme pas de quelle classe il est.
   ///
   /// Le widget rendu est **volontairement sans cle** : c'est l'appelant qui
   /// connait sa place dans une liste, et c'est donc a lui de poser la cle qui

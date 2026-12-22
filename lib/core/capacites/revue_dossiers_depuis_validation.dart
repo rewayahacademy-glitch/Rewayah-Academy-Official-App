@@ -1,21 +1,19 @@
-// Adaptateur de production du port de revue (AD-5, AD-6), construit sur le
-// service existant `ServiceValidation` : AUCUN nouvel appel serveur. La file
-// et le detail partagent le meme cache (`dossiersEnAttenteProvider`), donc un
-// seul appel a la RPC existante `dossiers_en_attente`.
+// Adaptateur de production du port de revue, construit sur le service existant
+// `ServiceValidation` : AUCUN nouvel appel serveur. La file et le detail
+// partagent le meme cache (`dossiersEnAttenteProvider`), donc un seul appel a
+// la RPC existante `dossiers_en_attente`.
 //
-// Ce que la RPC ne fournit pas reste honnetement absent : ni total, ni
-// curseur, ni revision, ni accord versionne, ni consequence (AD-BR-01, 02,
-// 06). AD-8 : la decision passe par le port, sur la RPC EXISTANTE
-// `decider_dossier` (ServiceValidation.decider), sans idempotence ni revision
-// serveur (AD-BR-06, AD-BR-07) : apres un resultat inconnu, l'etat est relu
-// (file en cache, puis rechargement existant de `dossiers_en_attente`).
+// Ce que la RPC ne fournit pas reste honnetement absent : ni total, ni curseur,
+// ni revision, ni accord versionne, ni consequence. La decision passe par le
+// port, sur la RPC EXISTANTE `decider_dossier` (ServiceValidation.decider),
+// sans idempotence ni revision serveur : apres un resultat inconnu, l'etat est
+// relu (file en cache, puis rechargement existant de `dossiers_en_attente`).
 //
-// H10-BIS (18/12/2026) : la LISTE de la page « Dossiers a valider » lit
-// `dossiers_a_valider` (`lireFile`), la meme regle que la case du tableau de
-// bord : rien de ce que le parcours des candidats compte deja. Le detail, la
-// piece et la decision lisent toujours `dossiers_en_attente`, qui contient
-// chaque ligne de la liste, et la piece d'un candidat ouverte depuis son
-// dossier.
+// La LISTE de la page « Dossiers a valider » lit `dossiers_a_valider`
+// (`lireFile`), la meme regle que la case du tableau de bord : rien de ce que
+// le parcours des candidats compte deja. Le detail, la piece et la decision
+// lisent toujours `dossiers_en_attente`, qui contient chaque ligne de la liste,
+// et la piece d'un candidat ouverte depuis son dossier.
 
 import 'dart:async';
 
@@ -37,21 +35,20 @@ const List<String> verificationsRevue = <String>['lisible', 'nom', 'validite'];
 
 /// Le port de revue lu depuis la file du service existant.
 class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
-  /// [lire] rend la file du service existant (en production, le cache
-  /// partage `dossiersEnAttenteProvider`).
+  /// [lire] rend la file du service existant (en production, le cache partage
+  /// `dossiersEnAttenteProvider`).
   ///
   /// [apercu] signe une URL courte de la piece (ServiceValidation.apercu, par
   /// la porte serveur `piece-identite-acces`) ; [deciderExistant] appelle
   /// `decider_dossier` (ServiceValidation.decider) ; [relire] recharge la file
-  /// par `dossiers_en_attente`. Nuls (doubles de test), la piece et la
-  /// decision restent indisponibles. En production, les trois sont branches
-  /// depuis le 24/10/2026 (`surchargeRevueDossiersProduction`, Boucle 1, K1).
+  /// par `dossiers_en_attente`. Nuls (doubles de test), la piece et la decision
+  /// restent indisponibles.
   ///
-  /// [lireFile] (H10-BIS) rend la liste de la page, quand elle n'est pas
-  /// [lire] : en production, « Dossiers a valider » (`dossiers_a_valider`),
-  /// sans les pieces que le parcours des candidats compte deja. Le detail, la
-  /// piece et la decision lisent toujours [lire] : la piece d'un candidat se
-  /// revoit aussi depuis son dossier.
+  /// [lireFile] (H10-BIS) rend la liste de la page, quand elle n'est pas [lire]
+  /// : en production, « Dossiers a valider » (`dossiers_a_valider`), sans les
+  /// pieces que le parcours des candidats compte deja. Le detail, la piece et
+  /// la decision lisent toujours [lire] : la piece d'un candidat se revoit
+  /// aussi depuis son dossier.
   const RevueDossiersDepuisValidation(
     this.lire, {
     this.lireFile,
@@ -172,7 +169,7 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
     }
     final List<DossierAValider> lignes = await _lire(lireFile);
     // La RPC rend une ligne par piece visible (left join) : une personne, une
-    // ligne, la plus ancienne gardee (AD-BR-01).
+    // ligne, la plus ancienne gardee.
     final Set<String> vus = <String>{};
     return PageDossiers(
       elements: <DossierEnFile>[
@@ -184,7 +181,7 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
               role: d.role,
               soumisLeUtc: d.deposeLe.toUtc(),
               statut: StatutRevue.aVerifier,
-              // Jamais affichee : la RPC ne la fournit pas (AD-BR-06).
+              // Jamais affichee : la RPC ne la fournit pas.
               revision: 0,
               aPieceIdentite:
                   d.documentId != null || d.etatPiece == EtatPiece.nonVisible,
@@ -195,7 +192,7 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
     );
   }
 
-  /// Le detail, reconstruit depuis la MEME file (AD-6) : aucun appel de plus.
+  /// Le detail, reconstruit depuis la MEME file : aucun appel de plus.
   @override
   Future<DossierPourRevue> dossierPourRevue(String dossierId) async {
     final List<DossierAValider> lignes = await _lire();
@@ -207,12 +204,12 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
     }
     final EtatPieceRevue piece = _etatPiece(d) ?? EtatPieceRevue.absente;
     final bool disponible = piece == EtatPieceRevue.disponible;
-    // AD-7 : une piece image s'ouvre dans la visionneuse et les
-    // verifications deviennent modifiables apres sa lecture (lectureRequise).
-    // La validation reste fermee a l'ecran tant que la consequence est
-    // inconnue (Q21), et ici tant que la decision n'est pas branchee
-    // (AD-M3-PROD). Un format que la visionneuse n'affiche pas (pdf, heic,
-    // inconnu) garde les verifications fermees (P-ADM-06).
+    // Une piece image s'ouvre dans la visionneuse et les verifications
+    // deviennent modifiables apres sa lecture (lectureRequise). La validation
+    // reste fermee a l'ecran tant que la consequence est inconnue (Q21), et ici
+    // tant que la decision n'est pas branchee (AD-M3-PROD). Un format que la
+    // visionneuse n'affiche pas (pdf, heic, inconnu) garde les verifications
+    // fermees.
     final bool consultable =
         disponible && apercu != null && typeImage(d.cleObjet) != null;
     final BlocageRevue? manque = switch (piece) {
@@ -222,7 +219,7 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
       _ => BlocageRevue.pieceAbsente,
     };
     // Sans `decider_dossier` branche (doubles de test), le refus est ferme
-    // comme la validation. En production, il l'est (Boucle 1, 24/10/2026).
+    // comme la validation. En production, il l'est.
     final bool decisionBranchee = deciderExistant != null;
     // `decider_dossier` exige `p_document_id` : sans piece, aucun geste.
     final bool peutRefuser = d.documentId != null && decisionBranchee;
@@ -232,7 +229,7 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
     ];
     return DossierPourRevue(
       dossierId: d.profilId,
-      // Jamais affichee : la RPC ne la fournit pas (AD-BR-06).
+      // Jamais affichee : la RPC ne la fournit pas.
       revision: 0,
       prenom: d.prenom,
       nom: d.nom,
@@ -254,11 +251,11 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
               modifiable: consultable,
             ),
       ],
-      // Aucun accord versionne n'est lu (AD-BR-02) : la carte est masquee.
+      // Aucun accord versionne n'est lu : la carte est masquee.
       accords: const <AccordSoumis>[],
       peutValider: consultable && decisionBranchee,
       // La cle finit par une extension d'image : c'est une promesse, pas une
-      // lecture. La revue attend l'affichage reussi (AD-7, P-ADM-06 pt 5).
+      // lecture. La revue attend l'affichage reussi.
       lectureRequise: consultable,
       formatIllisible:
           disponible && d.cleObjet != null && typeImage(d.cleObjet) == null,
@@ -274,9 +271,9 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
           : blocagesDecision.isNotEmpty
           ? blocagesDecision
           : <BlocageRevue>[?manque],
-      // Boucle 1 (K1, 24/10/2026) : la consequence se lit sur l'etat du compte
-      // rendu par `dossiers_en_attente`. Sans decision branchee, elle reste
-      // inconnue et `decisionIndisponible` ferme les deux gestes.
+      // Boucle 1 : la consequence se lit sur l'etat du compte rendu par
+      // `dossiers_en_attente`. Sans decision branchee, elle reste inconnue et
+      // `decisionIndisponible` ferme les deux gestes.
       consequence: decisionBranchee
           ? consequencePour(d.etatCompte)
           : ConsequenceValidation.indeterminee,
@@ -379,9 +376,9 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
     if (documentId == null) {
       throw const ErreurRevueDossier(CodeErreurRevue.dejaDecide);
     }
-    // Boucle 1 (K1, 24/10/2026) : la validation est ouverte. `decider_dossier`
-    // approuve la piece et active un compte `pending_kyc` dans la meme
-    // transaction ; le serveur reste la barriere (signatures requises).
+    // Boucle 1 : la validation est ouverte. `decider_dossier` approuve la piece
+    // et active un compte `pending_kyc` dans la meme transaction ; le serveur
+    // reste la barriere (signatures requises).
     final bool approuve = decision == DecisionDossier.valider;
     try {
       await rpc(
@@ -396,8 +393,8 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
       if (m.contains('un refus exige un motif')) {
         throw const ErreurRevueDossier(CodeErreurRevue.motifRequis);
       }
-      // L1-05 : `decider_dossier` refuse une seconde decision (« dossier déjà
-      // décidé »). Le serveur a repondu : c'est un fait, pas un echec.
+      // `decider_dossier` refuse une seconde decision (« dossier déjà décidé
+      // »). Le serveur a repondu : c'est un fait, pas un echec.
       if (m.contains('dossier déjà décidé')) {
         throw const ErreurRevueDossier(CodeErreurRevue.dejaDecide);
       }
@@ -406,28 +403,28 @@ class RevueDossiersDepuisValidation extends RevueDossiersIndisponible {
           m.contains('seul un administrateur')) {
         throw const ErreurRevueDossier(CodeErreurRevue.interdit);
       }
-      // K-59 (SALLE2-ENTRETIEN, 14/11/2026) : le message du serveur est
-      // garde ; l'ecran le traduit en une phrase qui dit quoi faire.
+      // K-59 : le message du serveur est garde ; l'ecran le traduit en une
+      // phrase qui dit quoi faire.
       throw EchecDecisionCertain(m);
     } on Object {
-      // Delai, coupure : la decision a pu etre enregistree (P-ADM-10).
+      // Delai, coupure : la decision a pu etre enregistree.
       throw const ErreurRevueDossier(CodeErreurRevue.reponsePerdue);
     }
     return ResultatDecision(
       dossierId: dossierId,
       statutFinal: approuve ? StatutRevue.valide : StatutRevue.refuse,
-      // La RPC ne rend ni revision ni etat du compte (AD-BR-06) : on ne
-      // promet jamais « compte active ».
+      // La RPC ne rend ni revision ni etat du compte : on ne promet jamais «
+      // compte active ».
       nouvelleRevision: 0,
       decideLeUtc: (horloge ?? DateTime.now)().toUtc(),
     );
   }
 
-  /// Aucun `get_decision_result` (AD-BR-07) : la file en cache d'abord, puis
-  /// le rechargement existant. Absent : deja traite, sans attribuer la
-  /// decision au clic local (17.6). Present : toujours en attente, JAMAIS un
-  /// echec -- la requete peut etre encore en vol et `decider_dossier` n'est
-  /// ni idempotent ni garde (AD-BR-06/07) : aucune reprise ouverte (Q-AD8-9).
+  /// Aucun `get_decision_result` : la file en cache d'abord, puis le
+  /// rechargement existant. Absent : deja traite, sans attribuer la decision au
+  /// clic local (17.6). Present : toujours en attente, JAMAIS un echec -- la
+  /// requete peut etre encore en vol et `decider_dossier` n'est ni idempotent
+  /// ni garde : aucune reprise ouverte.
   @override
   Future<EtatCommande> resultatDecision({
     required String dossierId,
@@ -478,8 +475,8 @@ final Override surchargeRevueDossiersProduction = portRevueDossiersProvider
       final ServiceValidation service = ref.read(serviceValidationProvider);
       return RevueDossiersDepuisValidation(
         () => ref.read(dossiersEnAttenteProvider.future),
-        // H10-BIS : la liste de « Dossiers a valider », celle que compte la
-        // case du tableau de bord.
+        // La liste de « Dossiers a valider », celle que compte la case du
+        // tableau de bord.
         lireFile: () => ref.read(dossiersAValiderProvider.future),
         apercu: service.apercu,
         deciderExistant: service.decider,

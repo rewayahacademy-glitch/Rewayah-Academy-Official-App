@@ -18,21 +18,18 @@ import '../fiche_eleve_page.dart';
 
 /// L'interface d'un profil eleve (`/tuteur/foyer/:eleveId/interface`).
 ///
-/// Rendu des options de theme de l'Apparence haute fidelite (manifeste
-/// visuel, section 2) : deux cartes a radio, « Interface guidee » et
-/// « Interface standard », la retenue en bordure d'accent. **Politique
-/// reelle** : la valeur est celle de `student_profiles.interface_mode`, fixee
-/// a la creation selon l'age puis changee par le tuteur seul (ecriture
-/// existante `majReglages`). Aucune bascule cote eleve n'est proposee : la
-/// demande de l'eleve attend son contrat (DB-FOY-04), et l'ecran ne pretend
-/// pas que l'eleve ne peut rien changer (risque serveur DB-TRV-01, a ne pas
-/// masquer).
+/// Rendu des options de theme de l'Apparence haute fidelite (manifeste visuel,
+/// section 2) : deux cartes a radio, « Interface guidee » et « Interface
+/// standard », la retenue en bordure d'accent. **Politique reelle** : la valeur
+/// est celle de `student_profiles.interface_mode`, fixee a la creation selon
+/// l'age puis changee par le tuteur seul (ecriture existante `majReglages`).
+/// Aucune bascule cote eleve n'est proposee : la demande de l'eleve attend son
+/// contrat, et l'ecran ne pretend pas que l'eleve ne peut rien changer.
 ///
-/// **Action instantanee** (DECISION-FLUIDITE, 07/11/2026, « un reglage
-/// d'affichage ») : la carte touchee est retenue tout de suite, par l'outil
-/// partage `ActionAnticipee` ; si le serveur ne confirme pas, la carte
-/// d'avant revient et la phrase d'echec le dit. Le serveur reste seul juge :
-/// la relecture du foyer apres l'ecriture fait foi.
+/// **Action instantanee** : la carte touchee est retenue tout de suite, par
+/// l'outil partage `ActionAnticipee` ; si le serveur ne confirme pas, la carte
+/// d'avant revient et la phrase d'echec le dit. Le serveur reste seul juge : la
+/// relecture du foyer apres l'ecriture fait foi.
 class InterfaceElevePage extends StatelessWidget {
   /// Cree la page.
   const InterfaceElevePage({required this.eleveId, super.key});

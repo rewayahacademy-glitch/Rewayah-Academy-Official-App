@@ -1,10 +1,6 @@
-// PAGESHELL-200-1, reserve 2 de la revue OBS-COUPE-1b (4 octobre 2026) : en
-// mode large (D1 : son a gauche, agrandir au centre, quitter a droite),
-// texte agrandi, « Agrandir » gardait sa largeur propre au centre et
-// « Quitter » (parfois « Son interrompu ») se lisait coupe. Avec les polices
-// du depot, l'ancienne barre coupait de 400 a 500 px de barre, de 200 a
-// 300 % de texte. La barre passe desormais en deux rangees quand une seule
-// ne tient pas, et garde D1 la ou elle tient.
+// Avec les polices du depot, l'ancienne barre coupait de 400 a 500 px de barre,
+// de 200 a 300 % de texte. La barre passe desormais en deux rangees quand une
+// seule ne tient pas, et garde D1 la ou elle tient.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

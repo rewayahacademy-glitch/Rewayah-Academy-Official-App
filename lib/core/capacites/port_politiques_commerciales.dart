@@ -19,15 +19,14 @@ export 'port_revenus_enseignant.dart' show TypeClasseRevenus;
 
 /// Les politiques commerciales, lues par tous les ecrans qui en dependent.
 abstract interface class PortPolitiquesCommerciales {
-  /// La politique effective aujourd'hui (FI-BR-01).
+  /// La politique effective aujourd'hui.
   Future<PolitiqueCommerciale> active();
 
-  /// L'historique des versions, la plus recente d'abord (FI-BR-02).
+  /// L'historique des versions, la plus recente d'abord.
   Future<List<PolitiqueCommerciale>> versions();
 
-  /// Publie [brouillon] a sa date d'effet (FI-BR-02). **Aucune
-  /// implementation n'ecrit a ce jour** : production et demonstration rendent
-  /// `CapaciteIndisponible`.
+  /// Publie [brouillon] a sa date d'effet. **Aucune implementation n'ecrit a ce
+  /// jour** : production et demonstration rendent `CapaciteIndisponible`.
   Future<void> publier(PolitiqueCommerciale brouillon);
 
   /// L'apercu d'un foyer de [enfants] membres payants (1 a 5) sous
@@ -37,9 +36,8 @@ abstract interface class PortPolitiquesCommerciales {
     int enfants,
   );
 
-  /// L'apercu de la paie d'une heure de seance dans une classe de [type],
-  /// avec [presents] eleves presents, sous [brouillon] (paie par eleve
-  /// present, REVENUS-VERITE, 06/11/2026).
+  /// L'apercu de la paie d'une heure de seance dans une classe de [type], avec
+  /// [presents] eleves presents, sous [brouillon].
   Future<ApercuEnseignant> apercuEnseignant(
     PolitiqueCommerciale brouillon, {
     required TypeClasseRevenus type,
@@ -47,7 +45,7 @@ abstract interface class PortPolitiquesCommerciales {
   });
 }
 
-/// **Aucune source serveur a ce jour** (FI-BR-01, FI-BR-02).
+/// **Aucune source serveur a ce jour**.
 class PolitiquesCommercialesIndisponibles
     implements PortPolitiquesCommerciales {
   /// Cree l'implementation.

@@ -1,10 +1,9 @@
-// CAND-06 : la tuile du portail `/attente`, « Aidez une personne a apprendre la
-// parole d'Allah. » (« une soeur » pour une femme). Tres peu de mots : le
-// directeur, le 22/10/2026, veut « la fierte de participer a un geste noble et
-// la simplicite ». Elle parle de la personne qui apprendra, jamais de
-// l'academie. Facultative et sans bouton plein : le portail garde une seule
-// action pleine. Rendue pour qui candidate encore et seulement quand un lien
-// d'offre existe ; le mot suit le genre du profil, jamais devine.
+// La tuile du portail `/attente`, « Aidez une personne a apprendre la parole
+// d'Allah. » (« une soeur » pour une femme). Elle parle de la personne qui
+// apprendra, jamais de l'academie. Facultative et sans bouton plein : le
+// portail garde une seule action pleine. Rendue pour qui candidate encore et
+// seulement quand un lien d'offre existe ; le mot suit le genre du profil,
+// jamais devine.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,8 +41,8 @@ Future<void> _portail(
   FauxGenrePartageur? lectureGenre,
 }) => monterPartage(
   tester,
-  // PE-B4 (20/11/2026) : la tuile de partage vit dans l'onglet Academie de
-  // l'accueil du candidat.
+  // PE-B4 : la tuile de partage vit dans l'onglet Academie de l'accueil du
+  // candidat.
   depart: '${Routes.attente}?onglet=academie',
   candidature: candidature,
   sansLien: sansLien,
@@ -258,10 +257,8 @@ void main() {
       WidgetTester tester,
     ) async {
       await _portail(tester, candidatureAFaire());
-      // PE-B4 (20/11/2026) : l'etat et sa prochaine action sont sur l'onglet
-      // Dossier, sans la tuile ; elle vit dans l'onglet Academie, sous son
-      // titre. Depuis le 20/11 (directeur), les annonces et « A savoir » sont
-      // dans l'onglet Messages : la tuile ouvre l'onglet Academie.
+      // PE-B4 : l'etat et sa prochaine action sont sur l'onglet Dossier, sans
+      // la tuile ; elle vit dans l'onglet Academie, sous son titre.
       final double tuile = tester.getTopLeft(_cle('portail-partage')).dy;
       expect(
         tester

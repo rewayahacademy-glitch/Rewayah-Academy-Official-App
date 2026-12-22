@@ -1,13 +1,4 @@
-// Captures de CAND-01 (parcours du candidat dans la Salle d'examen), reprise du
-// 22/10/2026 sur les reponses du directeur : les langues (cartes du public,
-// recherche en cartes), la memorisation et l'ijaza, les tranches d'age, les
-// disponibilites heure par heure (jours, heures de debut, memes heures ?, jour
-// par jour, semaine), le nombre de Classes, les moyens de paiement connus, le
-// recapitulatif avec la clause de continuite, puis les etats (non ouvert,
-// erreur, hors ligne). 390x844 et 1440x900, clair ; le sombre ; l'arabe de
-// droite a gauche.
-//
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'dart:async';
 

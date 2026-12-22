@@ -1,13 +1,12 @@
-// La page Familles de la direction (GESTION-ELEVES, V1-E-ELEVES-FAMILLES) :
-// une liste pleine page, une ligne ouvre la famille (son arbre) a la place de
-// la liste. Memes regles que la page Eleves : vues choisies par le serveur,
-// recherche faite par le serveur, suite par curseur, cinq etats.
+// La page Familles de la direction : une liste pleine page, une ligne ouvre la
+// famille (son arbre) a la place de la liste. Memes regles que la page Eleves :
+// vues choisies par le serveur, recherche faite par le serveur, suite par
+// curseur, cinq etats.
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:go_router/go_router.dart';
 
 import '../../core/admin/admin_domaine.dart';
@@ -52,50 +51,7 @@ import '../admin_eleves/libelles_eleves.dart';
 import '../admin_eleves/noms_a_verifier_ui.dart';
 import '../admin_eleves/suppression_compte.dart';
 import '../foyer/photo_eleve.dart';
-
-/// Ce que la liste demande au serveur.
-@immutable
-class RequeteFamilles {
-  /// Cree une requete.
-  const RequeteFamilles({
-    required this.vue,
-    this.recherche = '',
-    this.accesEchus = false,
-  });
-
-  /// La vue.
-  final VueFamilles vue;
-
-  /// Le texte cherche.
-  final String recherche;
-
-  /// Vrai : seules les familles au titulaire a l'acces echu.
-  final bool accesEchus;
-
-  @override
-  bool operator ==(Object other) =>
-      other is RequeteFamilles &&
-      other.vue == vue &&
-      other.recherche == recherche &&
-      other.accesEchus == accesEchus;
-
-  @override
-  int get hashCode => Object.hash(vue, recherche, accesEchus);
-}
-
-/// La premiere page de la requete (pas de relance automatique).
-final FutureProviderFamily<PageCurseur<LigneFamille>, RequeteFamilles>
-famillesPremierePageProvider = FutureProvider.autoDispose
-    .family<PageCurseur<LigneFamille>, RequeteFamilles>(
-      (Ref ref, RequeteFamilles r) => ref
-          .watch(portFamillesProvider)
-          .lister(
-            r.vue,
-            recherche: r.recherche.isEmpty ? null : r.recherche,
-            signal: r.accesEchus ? SignalEleve.accesEchu : null,
-          ),
-      retry: (int _, Object _) => null,
-    );
+import 'requete_familles.dart';
 
 /// La page Familles.
 class FamillesPage extends ConsumerStatefulWidget {
@@ -138,8 +94,8 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
   late bool _accesEchus = widget.signalInitial == 'acces_echu';
   String _recherche = '';
 
-  /// La vue « Noms a verifier » (V1-BRANCHER-NOMS) : exactement les lignes de
-  /// `noms_a_verifier` pour les titulaires, a la place de la liste.
+  /// La vue « Noms a verifier » : exactement les lignes de `noms_a_verifier`
+  /// pour les titulaires, a la place de la liste.
   bool _nomsVue = false;
   final TextEditingController _saisie = TextEditingController();
   Timer? _attente;
@@ -457,8 +413,8 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
           ),
           Ecart.vMd,
         ],
-        // I7 : les changements d'heure a venir, par fuseau des familles (le
-        // bloc de l'ancienne vue Familles de Comptes, reporte ici).
+        // Les changements d'heure a venir, par fuseau des familles (le bloc de
+        // l'ancienne vue Familles de Comptes, reporte ici).
         const BlocChangementsHeure(),
         _commandes(),
       ],

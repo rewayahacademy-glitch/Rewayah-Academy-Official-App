@@ -1,8 +1,8 @@
 // Un fil de conversation qui n'est pas un fil de Messages metier : les echanges
-// du controleur sur une mission (CONVERSATIONS-PARTOUT, directeur,
-// 16/11/2026). Il pose la meme barre compacte (`BarreConversation.libre`) et le
-// meme fil plein ecran (`FilDiscussion`, marges, fond, saisie fixe en bas) que
-// Messages ; la page qui l'emploie n'a plus a poser ni l'un ni l'autre.
+// du controleur sur une mission. Il pose la meme barre compacte
+// (`BarreConversation.libre`) et le meme fil plein ecran (`FilDiscussion`,
+// marges, fond, saisie fixe en bas) que Messages ; la page qui l'emploie n'a
+// plus a poser ni l'un ni l'autre.
 //
 // Sans barre ([avecBarre] faux : tablette et ordinateur, ou la page garde son
 // titre et son contexte epingle), c'est le fil non plein ecran d'avant.

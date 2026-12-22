@@ -1,10 +1,9 @@
-// FI-8 (guide Finance V4 §1.6 et §5.4, maquette 01, K-59, D5) : le resultat
-// d'une recharge sur `/tuteur/foyer/recharge/result?commande=`. Les huit
-// etats rendus par un port de test ; le parcours de demonstration Payer ->
+// Le resultat d'une recharge sur `/tuteur/foyer/recharge/result?commande=`. Les
+// huit etats rendus par un port de test ; le parcours de demonstration Payer ->
 // resultat -> Actualiser jusqu'a `termine` ; double confirmation = un seul
-// credit ; ecran rouvert en attente ; l'echec garde la selection ; aucun
-// succes sans `termine` ; production, hors ligne, erreur, vide ; 320 px a
-// 200 % et 1440 px, LTR et RTL, clair et sombre.
+// credit ; ecran rouvert en attente ; l'echec garde la selection ; aucun succes
+// sans `termine` ; production, hors ligne, erreur, vide ; 320 px a 200 % et
+// 1440 px, LTR et RTL, clair et sombre.
 
 import 'dart:async';
 
@@ -129,14 +128,14 @@ class _PortFormulaire extends _PortEtat implements SourceFormulairePaiement {
     formulaires.remove(commandeId);
   }
 
-  /// H1 : les signalements du formulaire.
+  /// Les signalements du formulaire.
   final List<String> signalements = <String>[];
 
   @override
   void signalerFormulaire(String commandeId, String etape, String message) =>
       signalements.add('$commandeId:$etape');
 
-  /// PAY-UX : les formulaires neufs redemandes, et le refus du serveur.
+  /// Les formulaires neufs redemandes, et le refus du serveur.
   int rouvertures = 0;
   bool refuserRouverture = false;
 
@@ -272,8 +271,8 @@ void main() {
         );
         verifierUnSeulBoutonPlein(tester);
         final r = t.adulte.recharge.resultat;
-        // R3-04 : chaque part creditee porte la coche lue « Credite » et
-        // son « + », a `termine` seulement.
+        // Chaque part creditee porte la coche lue « Credite » et son « + », a
+        // `termine` seulement.
         final bool termine = etat == EtatPaiement.termine;
         expect(
           find.byKey(LigneAllocation.crediteKey),
@@ -297,8 +296,8 @@ void main() {
             termine ? findsNothing : findsOneWidget,
           );
         }
-        // R3-06 : « Retour aux soldes » dans tous les etats, jamais
-        // « Revenir aux paiements du foyer » pour la meme cible.
+        // « Retour aux soldes » dans tous les etats, jamais « Revenir aux
+        // paiements du foyer » pour la meme cible.
         expect(find.text(t.adulte.recharge.revenirPaiements), findsNothing);
         if (find.byKey(ResultatRechargePage.revenirKey).evaluate().isNotEmpty) {
           expect(find.text(r.retourSoldes), findsOneWidget);
@@ -534,8 +533,8 @@ void main() {
         cle: 'autre-cle',
       );
       expect(d, isNot(a));
-      // Chaque commande a SA reference, tiree de son identifiant (revue
-      // FI-8) : jamais la meme pour deux paiements.
+      // Chaque commande a SA reference, tiree de son identifiant : jamais la
+      // meme pour deux paiements.
       final String? refD = (await port.suivre(d)).reference;
       expect(s.reference, isNotNull);
       expect(refD, isNot(s.reference));
@@ -974,8 +973,6 @@ void main() {
       expect(etat.nature, NatureEtat.horsLigne);
     });
 
-    // PAY-UX (constat du directeur du 02/11/2026 : revenir rouvrait
-    // l'ancien formulaire, vide).
     testWidgets('PAY-UX : quitte sans payer, le formulaire est oublie ; au '
         'retour, « Reprendre le paiement » en demande un neuf', (
       WidgetTester tester,
@@ -989,7 +986,7 @@ void main() {
       // Aucun ancien formulaire remonte : l'etat, et la reprise.
       expect(find.byType(FormulaireStripe), findsNothing);
       expect(find.byKey(ResultatRechargePage.reprendreKey), findsOneWidget);
-      // T3 : jamais « Ne payez pas une seconde fois » a cote de la reprise.
+      // Jamais « Ne payez pas une seconde fois » a cote de la reprise.
       expect(find.text(t.payUx.repriseTitre), findsOneWidget);
       expect(find.text(r.attenteBandeauTitre), findsNothing);
       await _taper(tester, find.byKey(ResultatRechargePage.reprendreKey));

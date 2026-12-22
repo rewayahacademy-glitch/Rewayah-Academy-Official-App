@@ -1,6 +1,5 @@
-/// Les modeles communs des listes et dossiers de la gestion des eleves
-/// (CONTRAT-V1 sections 3.2 et 4.2) : phase, signaux, etat d'une famille,
-/// marque de famille, classe courte, decideur.
+/// Les modeles communs des listes et dossiers de la gestion des eleves : phase,
+/// signaux, etat d'une famille, marque de famille, classe courte, decideur.
 ///
 /// Modeles immuables, sans generation de code. Une valeur que cette version de
 /// l'application ne connait pas devient `inconnu` : l'ecran ne la devine pas.

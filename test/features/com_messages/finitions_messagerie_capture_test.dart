@@ -1,6 +1,5 @@
-// FINITIONS-MESSAGERIE : captures R3 (sautees sans CAPTURE_DIR).
-// Conversation ouverte et liste a 390 (fr, ar), barre du haut avec un
-// compteur a 1 et a 12 sur la page Messages.
+// Captures R3 (sautees sans CAPTURE_DIR). Conversation ouverte et liste a 390
+// (fr, ar), barre du haut avec un compteur a 1 et a 12 sur la page Messages.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

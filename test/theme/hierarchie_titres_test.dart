@@ -187,11 +187,10 @@ void main() {
     }
   });
 
-  // EN-TETES AU TELEPHONE (directeur, 10/11/2026 ; arbitrages du pilote et du
-  // garde-cap, 11/11) : la barre compacte du telephone (page de niveau 2, sous
-  // 600) garde le titre un palier au-dessus d'un titre de section (24 contre
-  // 22 en echelle standard, 30 contre 28 en Interface guidee). HIER-1 y reste
-  // STRICT, sauf l'exception ecrite plus bas.
+  // EN-TETES AU TELEPHONE : la barre compacte du telephone (page de niveau 2,
+  // sous
+  // 600) garde le titre un palier au-dessus d'un titre de section (24 contre 22
+  // en echelle standard, 30 contre 28 en Interface guidee).
   group('barre compacte du telephone (EN-TETES AU TELEPHONE, 10/11/2026)', () {
     setUpAll(chargerPolicesDuDepot);
 

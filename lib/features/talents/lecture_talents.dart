@@ -1,8 +1,8 @@
-// Les reponses enregistrees de « Vos autres talents » (`CAND-07`), en lecture :
-// ce que la personne a donne, ce que cela permet, et ce qu'elle peut en faire.
+// Les reponses enregistrees de « Vos autres talents », en lecture : ce que la
+// personne a donne, ce que cela permet, et ce qu'elle peut en faire.
 //
-// Une personne revient ici pour **modifier** (« Modifier mes reponses », le seul
-// bouton plein) ou **retirer** ses reponses et son accord, a tout moment
+// Une personne revient ici pour **modifier** (« Modifier mes reponses », le
+// seul bouton plein) ou **retirer** ses reponses et son accord, a tout moment
 // (proposition, section 5). Quand sa candidature d'enseignant est terminee
 // (refusee ou retiree), elle ne peut plus modifier, seulement retirer : la page
 // le dit. Retirer demande confirmation et dit l'effet avant le geste ; le

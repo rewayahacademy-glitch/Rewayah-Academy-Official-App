@@ -1,13 +1,12 @@
-// H11 GESTES (directeur, 18/12/2026 : « les états de chargement partout, il
-// faut les ajouter ») : `LigneRubrique.enCours`. La ligne d'un groupe dont le
-// geste attend le serveur (ouvrir une conversation, supprimer un profil)
-// montre l'attente partagee d'`ActionPrincipale` (`AttenteVivante`) a la
-// place de son chevron, a la meme taille et au meme endroit : rien ne bouge.
-// Elle ne se presse plus : un second appui ne relance rien.
+// H11 GESTES : `LigneRubrique.enCours`. La ligne d'un groupe dont le geste
+// attend le serveur (ouvrir une conversation, supprimer un profil) montre
+// l'attente partagee d'`ActionPrincipale` (`AttenteVivante`) a la place de son
+// chevron, a la meme taille et au meme endroit : rien ne bouge. Elle ne se
+// presse plus : un second appui ne relance rien.
 //
 // Contre-epreuve (18/12) : `enCours` ignore par la ligne, les quatre tests
-// echouent (aucun anneau, le chevron reste, le second appui repart, rien
-// n'est dit au lecteur d'ecran).
+// echouent (aucun anneau, le chevron reste, le second appui repart, rien n'est
+// dit au lecteur d'ecran).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

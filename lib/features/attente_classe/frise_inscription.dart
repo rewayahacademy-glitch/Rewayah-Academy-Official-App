@@ -1,6 +1,3 @@
-/// PARCOURS-BOUT-EN-BOUT (directeur, 22/11/2026 : « une visuelle qui montre les
-/// etapes par lesquelles l'inscription passe, comme les etapes du programme »).
-///
 /// La frise complete de l'inscription, de la demande a l'enseignant affecte :
 /// demande envoyee, lue par la direction, acceptee (ou « a completer » quand la
 /// direction demande une precision), puis les etapes de la classe deja
@@ -9,9 +6,9 @@
 ///
 /// **Uniquement des etats fournis par le serveur** : `ma_demande_admission`
 /// (etat, issue, precisions, dates). Aucun signal serveur ne dit « la direction
-/// a ouvert la demande » : l'etape « Lue par la direction » est donc « en
-/// cours » tant que la direction n'a rien decide, et « faite » des qu'elle a
-/// demande une precision. Les etapes de la classe ne se franchissent qu'apres
+/// a ouvert la demande » : l'etape « Lue par la direction » est donc « en cours
+/// » tant que la direction n'a rien decide, et « faite » des qu'elle a demande
+/// une precision. Les etapes de la classe ne se franchissent qu'apres
 /// l'acceptation : avant, elles sont « a venir », ce qui est vrai.
 ///
 /// Meme ligne que la frise de la classe ([LigneFrise]) : marqueur a icone et
@@ -59,7 +56,7 @@ enum CleEtapeInscription {
   /// La classe est confirmee.
   confirmee,
 
-  /// Le premier paiement, avant le premier cours (PAIEMENT-UNIFIE P6).
+  /// Le premier paiement, avant le premier cours.
   paiement,
 
   /// L'enseignant est affecte.

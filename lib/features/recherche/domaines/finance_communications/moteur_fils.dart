@@ -7,33 +7,33 @@ import '../../../com_messages/port_messages_metier.dart';
 import '../../../com_studio/port_studio.dart';
 import '../classes_supports/pagination_domaine.dart';
 
-/// Le moteur « Fils et canaux » (RECH-D4, spec RECH-03 §3 « Communications »).
+/// Le moteur « Fils et canaux ».
 ///
 /// Il cherche **les fils**, pas les messages : l'interlocuteur, sa fonction et
-/// l'objet auquel le fil est lie ; et les **noms des canaux** du Studio.
-/// Jamais le corps d'un message, jamais l'apercu du dernier message (un apercu
-/// est un morceau de message), jamais une piece jointe ni un fichier. La
-/// recherche dans le texte d'un fil reste interne a ce fil, dans le module
-/// Communications (`recherche_fils.dart`, `recherche_studio.dart`).
+/// l'objet auquel le fil est lie ; et les **noms des canaux** du Studio. Jamais
+/// le corps d'un message, jamais l'apercu du dernier message (un apercu est un
+/// morceau de message), jamais une piece jointe ni un fichier. La recherche
+/// dans le texte d'un fil reste interne a ce fil, dans le module Communications
+/// (`recherche_fils.dart`, `recherche_studio.dart`).
 ///
 /// Il ne recode pas Communications : il lit `PortMessagesMetier.fils()` et
-/// `PortStudio.rechercher`, dont le serveur ne rend que ce que la personne a
-/// le droit de lire. Aucun droit supplementaire n'est ajoute ici. Un fil
-/// qui n'est pas un fil metier (annonce, publication) est ecarte.
+/// `PortStudio.rechercher`, dont le serveur ne rend que ce que la personne a le
+/// droit de lire. Aucun droit supplementaire n'est ajoute ici. Un fil qui n'est
+/// pas un fil metier (annonce, publication) est ecarte.
 ///
 /// **Une panne de l'une des deux sources fait echouer le domaine** : un fil
 /// manquant ne se fait pas passer pour « aucun resultat ».
 ///
-/// **Le comptable** (RECHERCHE D4, 08/11/2026) : seuls les fils « Profil de
-/// paiement » lui sont rendus, les seuls que le serveur lui donne (`com_est_partie` :
-/// l'equipe n'y est partie, pour un comptable, que pour ce type d'objet) et les
-/// seuls qui ont, chez lui, un ecran (`Routes.comptableFilProfilPaiementPour`).
-/// Le resultat porte l'identifiant du beneficiaire (l'objet du fil), pas celui
-/// du fil : c'est ce que l'adresse attend. Aucun canal du Studio, jamais.
+/// **Le comptable** : seuls les fils « Profil de paiement » lui sont rendus,
+/// les seuls que le serveur lui donne (`com_est_partie` : l'equipe n'y est
+/// partie, pour un comptable, que pour ce type d'objet) et les seuls qui ont,
+/// chez lui, un ecran (`Routes.comptableFilProfilPaiementPour`). Le resultat
+/// porte l'identifiant du beneficiaire (l'objet du fil), pas celui du fil :
+/// c'est ce que l'adresse attend. Aucun canal du Studio, jamais.
 ///
 /// **Reserve** : filtre local sur la liste des fils deja autorises par le
-/// serveur (`com_lister_fils_resume`, toutes les pages ; `com_lister_fils`
-/// avec un serveur d'avant).
+/// serveur (`com_lister_fils_resume`, toutes les pages ; `com_lister_fils` avec
+/// un serveur d'avant).
 class MoteurFils implements MoteurRechercheDomaine {
   /// Cree le moteur sur les fils metier et, si le Studio est servi, ses canaux.
   const MoteurFils({
@@ -78,8 +78,8 @@ class MoteurFils implements MoteurRechercheDomaine {
       return ReponseEchec(domaine, StatutRecherche.contexteRevoque);
     }
     final String cle = normaliserPourRecherche(requete);
-    // PERF-C (30/11/2026) : toute la liste, page apres page, sans limite. A
-    // des milliers de fils, il faudra une recherche au serveur.
+    // Toute la liste, page apres page, sans limite. A des milliers de fils, il
+    // faudra une recherche au serveur.
     final List<ResumeFil> fils = await lireTousLesFils(messages);
     final PortStudio? leStudio = espacesStudio.contains(contexte.espace)
         ? studio

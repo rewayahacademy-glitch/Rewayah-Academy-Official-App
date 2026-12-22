@@ -1,8 +1,8 @@
-// BOUTONS-GRISES-1 : dans les programmes, aucun bouton grise.
-// - « Publier la version » sans niveau reste actif : l'appui dit ce qui
-//   manque, l'annonce et rend le focus a « Ajouter un niveau ».
-// - « Publier » de la feuille de motif reste actif : sans motif, l'appui le
-//   dit sous le champ, l'annonce au lecteur d'ecran et rend le focus au champ.
+// Dans les programmes, aucun bouton grise.
+// - « Publier la version » sans niveau reste actif : l'appui dit ce qui manque,
+// l'annonce et rend le focus a « Ajouter un niveau ».
+// - « Publier » de la feuille de motif reste actif : sans motif, l'appui le dit
+// sous le champ, l'annonce au lecteur d'ecran et rend le focus au champ.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

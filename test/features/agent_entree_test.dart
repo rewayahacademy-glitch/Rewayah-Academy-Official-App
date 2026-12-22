@@ -45,7 +45,6 @@ void main() {
     });
   }
 
-  // Reprise de EA-HL-DOUBLE-1f : « Reessayez dans un instant » a son action.
   // Le bouton relance l'ouverture (rechargement de l'adresse, jeton compris) ;
   // un jeton refuse ne se reessaye pas, il se redemande.
   for (final EchecAgent echec in <EchecAgent>[
@@ -94,8 +93,6 @@ void main() {
     expect(find.text(t.agent.reessayer), findsNothing);
   });
 
-  // EA-HL-DOUBLE-1f : le libelle du champ du jeton etait tronque a 320 px
-  // en texte x2 ; il est pose au-dessus du champ et passe a la ligne.
   group('320 texte x2 (polices du depot)', () {
     setUpAll(chargerPolicesDuDepot);
     for (final TextDirection sens in TextDirection.values) {
@@ -131,9 +128,7 @@ void main() {
     }
   });
 
-  // EA-HL-DOUBLE-1f : captures de preuve, hors ligne sous le bandeau (390
-  // clair et sombre, 320 texte x2 en LTR et RTL) et en ligne. Sautees sans
-  // CAPTURE_DIR.
+  // Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1f', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String, Size, ThemeMode, double, TextDirection, bool) cas

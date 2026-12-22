@@ -90,9 +90,9 @@ Future<void> _comptable(
       mode: mode,
       texte: texte,
       locale: locale,
-      // Par defaut AUCUNE surcharge a la racine, comme l'app en
-      // preproduction (CPT-RC, M1) : seule la `ProviderScope` imbriquee de
-      // la coquille de demonstration pose les ports.
+      // Par defaut AUCUNE surcharge a la racine, comme l'app en preproduction :
+      // seule la `ProviderScope` imbriquee de la coquille de demonstration pose
+      // les ports.
       surcharges: racine
           ? surchargesCoquilleComptableDemo(montantsAffiches: affiches)
           : const <Override>[],

@@ -19,11 +19,10 @@ bool contientArabe(String texte) {
 
 /// Le style d'un texte de CONTENU (le titre, la description, une lettre ou un
 /// mot d'un document) : si le texte contient de l'arabe, il se rend dans la
-/// police du Coran (`AppFontFamily.arabeMushaf`, directeur, 13/11/2026), les
-/// glyphes qu'elle ne porte pas (lettres latines, chiffres) retombant sur les
-/// polices du document puis de l'interface. Sans arabe, le style est rendu tel
-/// quel. **L'arabe d'interface (menus, boutons, libellés) ne passe jamais
-/// ici** : il garde sa police.
+/// police du Coran, les glyphes qu'elle ne porte pas (lettres latines,
+/// chiffres) retombant sur les polices du document puis de l'interface. Sans
+/// arabe, le style est rendu tel quel. **L'arabe d'interface (menus, boutons,
+/// libellés) ne passe jamais ici** : il garde sa police.
 TextStyle? styleContenuArabe(String texte, TextStyle? base) =>
     contientArabe(texte) ? AppTypography.arabeContenu(base) : base;
 

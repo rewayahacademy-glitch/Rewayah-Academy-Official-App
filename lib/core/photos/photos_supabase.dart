@@ -92,15 +92,15 @@ class PhotosSupabase implements PortPhotos {
     return regroupement.demander(profileIds);
   }
 
-  /// PERF-C : les signatures demandees dans la meme fenetre, par client et
-  /// par compte connecte (comme les sources).
+  /// Les signatures demandees dans la meme fenetre, par client et par compte
+  /// connecte (comme les sources).
   static final Expando<RegroupementSignatures> _signatures =
       Expando<RegroupementSignatures>('photos_signatures');
 
-  /// PERF-C (29/11/2026) : en production, chaque avatar signait son URL a
-  /// part (11 URL signees a chaque renouvellement d'une page de 11 photos).
-  /// Les demandes d'une meme fenetre partent en UN appel par seau
-  /// (`createSignedUrlsResult`) ; la reponse de chaque avatar ne change pas.
+  /// En production, chaque avatar signait son URL a part (11 URL signees a
+  /// chaque renouvellement d'une page de 11 photos). Les demandes d'une meme
+  /// fenetre partent en UN appel par seau (`createSignedUrlsResult`) ; la
+  /// reponse de chaque avatar ne change pas.
   @override
   Future<String> urlSignee(String seau, String cle) {
     final String compte =
@@ -152,10 +152,8 @@ class PhotosSupabase implements PortPhotos {
   }
 
   @override
-  ///
-  /// PE-B10 (relecture du 20/11, S2) : la pose remplace la cle de la photo
-  /// (idempotente) ; elle se reessaie seule sur une panne passagere, comme
-  /// celle du candidat.
+  /// PE-B10 : la pose remplace la cle de la photo (idempotente) ; elle se
+  /// reessaie seule sur une panne passagere, comme celle du candidat.
   Future<SourcePhoto?> poserMaPhoto(String? cle) async => lignes(
     await avecNouveauxEssais<Object?>(
       () => _client.rpc<Object?>(
@@ -167,16 +165,7 @@ class PhotosSupabase implements PortPhotos {
     ),
   ).values.firstOrNull;
 
-  @override
-  Future<SourcePhoto?> poserPhotoEleve(String eleveId, String? cle) async =>
-      lignes(
-        await _client.rpc<Object?>(
-          'poser_photo_eleve',
-          params: <String, dynamic>{'p_eleve': eleveId, 'p_cle': cle},
-        ),
-      ).values.firstOrNull;
-
-  /// CAND-PHOTO : `poser_photo_candidat` (20261110330000).
+  /// `poser_photo_candidat` (20261110330000).
   ///
   /// PE-B10 : la pose est idempotente (elle remplace la cle de la photo du
   /// candidat) ; elle est reessayee seule sur une panne passagere.
@@ -192,9 +181,8 @@ class PhotosSupabase implements PortPhotos {
     ),
   ).values.firstOrNull;
 
-  /// PHOTO-CAPACITE : `photo_adulte_moi()` (PHOTOS-1), la regle de
-  /// `poser_ma_photo` et de l'ecriture dans le seau. Seul un `true` explicite
-  /// vaut oui.
+  /// `photo_adulte_moi()`, la regle de `poser_ma_photo` et de l'ecriture dans
+  /// le seau. Seul un `true` explicite vaut oui.
   @override
   Future<bool> peutPoserMaPhoto() async =>
       await _client.rpc<Object?>('photo_adulte_moi') == true;
@@ -264,10 +252,9 @@ class RegroupementPhotos {
     _enAttente[id] = attente;
     if (!_planifie) {
       _planifie = true;
-      // PERF-C (29/11/2026) : une fenetre d'une image ou deux au lieu d'une
-      // micro-tache. En production, l ouverture d Eleves faisait 8 appels :
-      // les lignes construites au defilement, image apres image, partaient
-      // chacune seule.
+      // Une fenetre d'une image ou deux au lieu d'une micro-tache. En
+      // production, l ouverture d Eleves faisait 8 appels : les lignes
+      // construites au defilement, image apres image, partaient chacune seule.
       Timer(fenetre, () => unawaited(_partir()));
     }
     return attente.future;
@@ -313,13 +300,13 @@ class RegroupementPhotos {
   }
 }
 
-/// PERF-C (29/11/2026) : regroupe les signatures d'URL demandees pendant
-/// [fenetre] en un appel par seau ([signerLot]), et rejoint une signature deja
-/// demandee pour la meme cle. Public pour les tests.
+/// Regroupe les signatures d'URL demandees pendant [fenetre] en un appel par
+/// seau ([signerLot]), et rejoint une signature deja demandee pour la meme cle.
+/// Public pour les tests.
 ///
 /// Un chemin que le lot ne signe pas (fichier absent) echoue seul, par
-/// [signerUne], qui leve l'erreur du serveur comme avant. Un lot qui echoue
-/// en entier est refait cle par cle : seuls les fautifs echouent.
+/// [signerUne], qui leve l'erreur du serveur comme avant. Un lot qui echoue en
+/// entier est refait cle par cle : seuls les fautifs echouent.
 class RegroupementSignatures {
   /// Cree le regroupement.
   RegroupementSignatures({

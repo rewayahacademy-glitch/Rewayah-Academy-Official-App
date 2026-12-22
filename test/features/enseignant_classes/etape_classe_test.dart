@@ -1,5 +1,5 @@
-// MES-CLASSES-ETAPE : l'etape de la Classe (publiee seulement) sur la ligne,
-// et la lecture de `mes_classes_details` par l'adaptateur.
+// L'etape de la Classe (publiee seulement) sur la ligne, et la lecture de
+// `mes_classes_details` par l'adaptateur.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

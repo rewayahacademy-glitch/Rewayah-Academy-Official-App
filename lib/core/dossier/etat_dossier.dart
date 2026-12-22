@@ -113,48 +113,44 @@ class EtatDossier {
   /// Vrai quand le contrat propre au role est signe.
   final bool contratSigne;
 
-  /// Vrai quand la carte d'accuse de l'ADR-011 a ete accusee.
   final bool accuseSigne;
 
-  /// CAND-Q15 conduite : faux quand le code de conduite reste a accepter a sa
-  /// version requise. Le serveur rend vrai pour tout compte qui n'est pas
-  /// enseignant : l'ecran ne lit aucun role pour le savoir. Absent d'un
-  /// serveur d'avant ce lot, qui ne l'exigeait pas : vrai.
+  /// Le serveur rend vrai pour tout compte qui n'est pas enseignant : l'ecran
+  /// ne lit aucun role pour le savoir. Absent d'un serveur d'avant ce lot, qui
+  /// ne l'exigeait pas : vrai.
   final bool codeConduiteSigne;
 
   /// Faux quand l'administration interdit la correction d'un dossier refuse.
-  /// Absent de la reponse actuelle d'`etat_dossier()` (AD-BR-28) : nul, et la
-  /// correction reste permise comme avant.
+  /// Absent de la reponse actuelle d'`etat_dossier()` : nul, et la correction
+  /// reste permise comme avant.
   final bool? correctionAutorisee;
 
-  /// Faux quand le serveur dit qu'aucune piece n'est attendue. K-47 : la
-  /// piece ne concerne que l'enseignant (voir [pieceExigee]) ; il n'y a plus
-  /// de dispense famille. Absent de la reponse actuelle d'`etat_dossier()`
-  /// (AD-BR-29) : vrai, comme avant.
+  /// Faux quand le serveur dit qu'aucune piece n'est attendue. K-47 : la piece
+  /// ne concerne que l'enseignant (voir [pieceExigee]) ; il n'y a plus de
+  /// dispense famille. Absent de la reponse actuelle d'`etat_dossier()` : vrai,
+  /// comme avant.
   final bool pieceRequise;
 
-  /// L5-01 : « Moi » ou « Famille », garde par le serveur pour le titulaire
-  /// d'un foyer ; `null` pour les autres roles et les comptes d'avant.
+  /// « Moi » ou « Famille », garde par le serveur pour le titulaire d'un foyer
+  /// ; `null` pour les autres roles et les comptes d'avant.
   final UsageTitulaire? usage;
 
-  /// L5-01 : vrai quand le titulaire a sa propre fiche d'eleve.
+  /// Vrai quand le titulaire a sa propre fiche d'eleve.
   final bool suitDesCours;
 
-  /// CAND-L2A1 (C12) : la candidature du compte, telle que le serveur la rend
-  /// (`etat_dossier().candidature`). [CandidatureDossier.aucune] pour un
-  /// compte sans candidature, et pour un serveur d'avant ce lot, qui ne rend
-  /// pas la cle : le portail garde alors ses cinq etats d'aujourd'hui.
+  /// La candidature du compte, telle que le serveur la rend
+  /// (`etat_dossier().candidature`). [CandidatureDossier.aucune] pour un compte
+  /// sans candidature, et pour un serveur d'avant ce lot, qui ne rend pas la
+  /// cle : le portail garde alors ses cinq etats d'aujourd'hui.
   final CandidatureDossier candidature;
 
-  /// HARMONISATION-E (dette 1 du garde-cap, 07/11/2026) : vrai quand
-  /// l'enseignant (ou le candidat) a pose sa photo (`photo_posee`,
+  /// Vrai quand l'enseignant (ou le candidat) a pose sa photo (`photo_posee`,
   /// migration 20261120200200 de H). `null` pour un autre role, et pour un
   /// serveur d'avant cette migration : l'ecran ne montre alors rien.
   final bool? photoPosee;
 
-  /// HARMONISATION-E : vrai quand l'accord de publication est signe a la
-  /// version publiee et non retire (`accord_publication_signe`). `null` comme
-  /// [photoPosee].
+  /// Vrai quand l'accord de publication est signe a la version publiee et non
+  /// retire (`accord_publication_signe`). `null` comme [photoPosee].
   final bool? accordPublicationSigne;
 
   /// Ce que le portail d'attente doit afficher.
@@ -166,16 +162,16 @@ class EtatDossier {
     if (statutCompte == AccountStatus.disabled) {
       return EtapeDossier.suspendu;
     }
-    // K-47 (HL-A-6) : un tuteur n'a pas de piece, donc pas de refus de piece,
-    // meme s'il en avait depose une avant la decision.
+    // K-47 : un tuteur n'a pas de piece, donc pas de refus de piece, meme s'il
+    // en avait depose une avant la decision.
     if (statutPiece == StatutPiece.refusee && !estTuteur) {
       return EtapeDossier.refuse;
     }
     if (manquants.isNotEmpty) {
       return EtapeDossier.incomplet;
     }
-    // Personne ne verifie le dossier d'un tuteur : son acces attend le
-    // serveur (BR-1), pas une validation.
+    // Personne ne verifie le dossier d'un tuteur : son acces attend le serveur,
+    // pas une validation.
     return estTuteur
         ? EtapeDossier.accesEnPreparation
         : EtapeDossier.enVerification;
@@ -197,13 +193,11 @@ class EtatDossier {
   /// Ce qu'il reste a fournir, dans l'ordre ou l'ecran le proposera.
   ///
   /// Deux ou trois elements au maximum, chacun avec son bouton : jamais un
-  /// formulaire long (`docs/archive/2026-09-pre-remise-a-plat/produit/parcours-utilisateurs.md`, `TUT-00b`).
+  /// formulaire long.
   ///
   /// L'accuse vient **avant** le contrat, et non l'inverse : il dit en langage
-  /// clair ce que le contrat formalisera ensuite. Une clause signee au milieu
-  /// d'un texte long n'informe personne, et c'est exactement le litige que
-  /// l'ADR-011 cherche a eviter. Le code de conduite suit le contrat, sur la
-  /// meme page des accords, et precede la piece.
+  /// clair ce que le contrat formalisera ensuite. Le code de conduite suit le
+  /// contrat, sur la meme page des accords, et precede la piece.
   List<PieceManquante> get manquants => <PieceManquante>[
     if (!accuseSigne) PieceManquante.accuse,
     if (!contratSigne) PieceManquante.contrat,
@@ -264,7 +258,7 @@ enum EtapeDossier {
   enVerification,
 
   /// Tuteur : accords signes, aucune piece a fournir ; l'acces s'ouvre cote
-  /// serveur (BR-1). Aucune verification, aucun delai promis.
+  /// serveur. Aucune verification, aucun delai promis.
   accesEnPreparation,
 
   /// Refuse, avec un motif et de quoi corriger.
@@ -276,14 +270,14 @@ enum EtapeDossier {
 
 /// Ce qui peut manquer a un dossier.
 enum PieceManquante {
-  /// La carte a accuser une fois (ADR-011).
+  /// La carte a accuser une fois.
   accuse,
 
   /// La signature du contrat ou des conditions.
   contrat,
 
-  /// Le code de conduite de l'enseignant, a accepter avant l'activation
-  /// (CAND-Q15 conduite). Il se lit et s'accepte sur la page des accords.
+  /// Le code de conduite de l'enseignant, a accepter avant l'activation. Il se
+  /// lit et s'accepte sur la page des accords.
   codeConduite,
 
   /// La piece d'identite.

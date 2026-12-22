@@ -1,11 +1,11 @@
-// MES-CLASSES-ETAPE (08/11/2026) : l'etape du programme de chaque Classe de
-// l'enseignant, lue sur le serveur (`mes_classes_details()`, migration
-// 20261122500000). Branche `detailsClassesProvider` dans `lib/main.dart`.
+// L'etape du programme de chaque Classe de l'enseignant, lue sur le serveur
+// (`mes_classes_details()`, migration 20261122500000). Branche
+// `detailsClassesProvider` dans `lib/main.dart`.
 //
-// Rien n'est invente : une Classe sans etape publiee n'a pas de ligne
-// d'etape (le serveur rend `null`, l'ecran n'ecrit rien a sa place).
-// `remplacement` reste faux : la liste ne contient que des Classes dont
-// l'enseignant est titulaire.
+// Rien n'est invente : une Classe sans etape publiee n'a pas de ligne d'etape
+// (le serveur rend `null`, l'ecran n'ecrit rien a sa place). `remplacement`
+// reste faux : la liste ne contient que des Classes dont l'enseignant est
+// titulaire.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

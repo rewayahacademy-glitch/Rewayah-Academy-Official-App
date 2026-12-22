@@ -1,6 +1,6 @@
-// COULEUR-PROFIL (22 i) : l'adaptateur des couleurs de profil. Noms de
-// fonctions et parametres, decodage strict, cle inconnue ignoree, erreurs
-// serveur mappees (42501 refus, PGRST202 fonction absente).
+// L'adaptateur des couleurs de profil. Noms de fonctions et parametres,
+// decodage strict, cle inconnue ignoree, erreurs serveur mappees (42501 refus,
+// PGRST202 fonction absente).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/accents_profils_supabase.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';

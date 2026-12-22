@@ -1,8 +1,7 @@
-// MA-DEC-1 (decision A3 = c du 27/09) : la salutation de l'Accueil du Mode
-// Accessibilite est « Assalamou alaykoum, {prenom}. ». Sur l'ecran que monte
-// la route /demo/accessibilite, a 320 px et texte x2, avec les vraies polices du depot :
-// elle passe a la ligne entre ses mots, jamais dans un mot (COUPE-MOTS-1,
-// K-61), sans ellipse.
+// La salutation de l'Accueil du Mode Accessibilite est « Assalamou alaykoum,
+// {prenom}. ». Sur l'ecran que monte la route /demo/accessibilite, a 320 px et
+// texte x2, avec les vraies polices du depot : elle passe a la ligne entre ses
+// mots, jamais dans un mot, sans ellipse.
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';

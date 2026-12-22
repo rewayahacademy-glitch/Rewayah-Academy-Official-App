@@ -1,7 +1,7 @@
-// CPT-DIR-2, Q-9 = a (decide par delegation le 05/10) : quand le Comptable
-// masque les montants, les pourcentages derives d'un montant sont masques de
-// la meme maniere (meme point, longueur fixe, lecteur d'ecran « Montant
-// masque »), et la jauge ne dit plus la part atteinte.
+// Q-9 = a : quand le Comptable masque les montants, les pourcentages derives
+// d'un montant sont masques de la meme maniere (meme point, longueur fixe,
+// lecteur d'ecran « Montant masque »), et la jauge ne dit plus la part
+// atteinte.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

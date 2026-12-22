@@ -1,11 +1,10 @@
-/// ADM-06 : la feuille de regles d'un eleve (duree, minimum payable, pause,
-/// plafond), defaut de la plateforme et valeur qui s'applique cote a cote, et
-/// les deux gestes (poser une regle, clore une surcharge), chacun avec un
-/// motif.
+/// La feuille de regles d'un eleve (duree, minimum payable, pause, plafond),
+/// defaut de la plateforme et valeur qui s'applique cote a cote, et les deux
+/// gestes (poser une regle, clore une surcharge), chacun avec un motif.
 ///
-/// CY-E1 (01/12/2026) : sortie de l'ancienne page « Demandes et regles »
-/// (supprimee, son adresse mene a « Demandes de creneaux ») ; elle s'ouvre
-/// depuis le dossier de l'eleve (« Regles de l'eleve »).
+/// CY-E1 : sortie de l'ancienne page « Demandes et regles » (supprimee, son
+/// adresse mene a « Demandes de creneaux ») ; elle s'ouvre depuis le dossier de
+/// l'eleve (« Regles de l'eleve »).
 library;
 
 import 'dart:async';
@@ -150,10 +149,10 @@ class _LigneRegle extends StatelessWidget {
         children: <Widget>[
           Text(_libelleRegle(regle.cle), style: textes.titleMedium),
           Ecart.vXs,
-          // COUPE-MOTS-4 : cote a cote quand les deux valeurs tiennent sur
-          // la ligne, l'une sous l'autre sinon. En demi-colonne a 320 px
-          // texte x2, « Plateforme » se coupait et le « : » partait seul a
-          // la ligne malgre l'espace insecable.
+          // Cote a cote quand les deux valeurs tiennent sur la ligne, l'une
+          // sous l'autre sinon. En demi-colonne a 320 px texte x2, « Plateforme
+          // » se coupait et le « : » partait seul a la ligne malgre l'espace
+          // insecable.
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,
@@ -355,10 +354,6 @@ class _FeuilleRegleEtat extends ConsumerState<FeuilleRegle> {
         ..invalidate(reglesProfilProvider(widget.profilId))
         ..invalidate(historiqueReglesProvider(widget.profilId));
       if (cle != null) {
-        // La valeur lue regle par regle vient d'une autre porte,
-        // `regle_effective()` : sans cette invalidation, les ecrans qui la
-        // lisent, `ENS-06` pour son plafond et `TUT-05` pour la duree,
-        // continueraient d'annoncer l'ancienne.
         ref.invalidate(
           valeurRegleProvider((profilId: widget.profilId, cle: cle)),
         );
@@ -462,9 +457,9 @@ String _libelleRegle(CleRegle? cle) => switch (cle) {
 };
 
 /// Une valeur de regle avec son unite. **Le plafond compte des eleves, les
-/// trois autres regles comptent des minutes** : une valeur nue laisserait
-/// lire « 5 » pour cinq minutes de cours. Insecable sans ancre de sens : la
-/// valeur est aussi glissee dans « Plateforme : 60 min » (DUREE-INSECABLE-3).
+/// trois autres regles comptent des minutes** : une valeur nue laisserait lire
+/// « 5 » pour cinq minutes de cours. Insecable sans ancre de sens : la valeur
+/// est aussi glissee dans « Plateforme : 60 min ».
 String _valeur(CleRegle? cle, int valeur) => cle == CleRegle.plafondEleves
     ? t.admin.demandes.eleves(valeur: valeur)
     : LibellesGroupe.insecable(t.admin.demandes.minutes(valeur: valeur));

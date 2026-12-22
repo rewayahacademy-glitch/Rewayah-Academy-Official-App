@@ -1,8 +1,8 @@
-// BE-2b : les modeles de l'ecran « Equipe » (missions, attributions, personnes,
-// invitations d'associes). Le serveur decide de tout (portee, droit, journal) ;
-// ces classes ne font que lire ses reponses (`lister_missions`,
-// `lister_attributions`, `lister_personnes_mission`, `lister_gestes_mission`,
-// `invitations_associe_admin`). Une valeur illisible est ecartee, jamais devinee.
+// Le serveur decide de tout (portee, droit, journal) ; ces classes ne font que
+// lire ses reponses (`lister_missions`, `lister_attributions`,
+// `lister_personnes_mission`, `lister_gestes_mission`,
+// `invitations_associe_admin`). Une valeur illisible est ecartee, jamais
+// devinee.
 library;
 
 import '../candidature/modeles_candidature.dart' show EtapeCandidature;
@@ -96,7 +96,7 @@ class PerimetreMission {
   /// Les etapes ; vide : toutes.
   final List<EtapeCandidature> etapes;
 
-  /// Le nombre de dossiers confies (BE-2c) ; 0 : pas de liste.
+  /// Le nombre de dossiers confies ; 0 : pas de liste.
   final int dossiers;
 }
 
@@ -322,8 +322,8 @@ class ResultatInvitation {
     );
   }
 
-  /// Vrai quand le serveur a mis le courriel de l'invitation en file
-  /// (V0-DIAG-EQUIPE) ; faux sinon : la direction transmet alors le code.
+  /// Vrai quand le serveur a mis le courriel de l'invitation en file ; faux
+  /// sinon : la direction transmet alors le code.
   final bool courrielEnFile;
 
   /// Le statut.

@@ -8,7 +8,7 @@ import '../../core/session/session_state.dart';
 import '../../core/widgets/etat_systeme.dart';
 import 'ecran/ecran_recherche.dart';
 
-/// La page de la route unique `/recherche` (RECH-1, spec RECH-03 §1, §4.1).
+/// La page de la route unique `/recherche`.
 ///
 /// Elle ne choisit rien : elle lit l'**espace** de la session (une capacite
 /// d'interface, jamais un droit : le serveur l'intersecte avec les droits
@@ -44,9 +44,9 @@ class PageRecherche extends ConsumerWidget {
     return EcranRecherche(
       contexte: ContexteRecherche(
         espace: espace,
-        // Interface guidee : « Trouver un support », un domaine a la fois
-        // (spec §4.5). Une presentation, jamais une autorisation : le
-        // serveur decide de ce que l'espace peut chercher.
+        // Interface guidee : « Trouver un support », un domaine a la fois. Une
+        // presentation, jamais une autorisation : le serveur decide de ce que
+        // l'espace peut chercher.
         domaineCible: espace == EspaceRecherche.eleveGuide
             ? DomaineRecherche.supports
             : DomaineRecherche.values.asNameMap()[domaineDemande],

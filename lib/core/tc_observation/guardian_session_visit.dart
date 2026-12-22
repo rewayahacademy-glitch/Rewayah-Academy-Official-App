@@ -5,12 +5,11 @@ import 'package:flutter/foundation.dart';
 /// **Les valeurs SQL ne sont pas inventees ici** : `guardian_observer` et
 /// `masked_controller` existent depuis la migration `0012` et sont deja portees
 /// par l'enum `participant_role`. Les deux valeurs administratives, elles,
-/// n'existent pas encore : elles font l'objet d'une demande SQL
-/// (`TC_CONTRACT_REQUEST_G.md`, section DEMANDE SQL), avec le rappel que tout
-/// nouveau role d'observation doit etre ajoute aux **deux** listes d'exemption
-/// de `0012` (`guard_session_participant_cap` et `guard_session_overlap`),
-/// faute de quoi l'administrateur sera refuse par un declencheur ecrit pour
-/// tout autre chose.
+/// n'existent pas encore : elles font l'objet d'une demande SQL, avec le rappel
+/// que tout nouveau role d'observation doit etre ajoute aux **deux** listes
+/// d'exemption de `0012` (`guard_session_participant_cap` et
+/// `guard_session_overlap`), faute de quoi l'administrateur sera refuse par un
+/// declencheur ecrit pour tout autre chose.
 enum RoleObservateur {
   /// Le tuteur qui regarde le cours de son enfant. Visible, muet, borne.
   tuteur('guardian_observer'),
@@ -89,13 +88,11 @@ enum FinDeVisite {
 /// L'intervalle d'observation, tel qu'il doit pouvoir etre relu sans
 /// reconstruction.
 ///
-/// **Le besoin n'est pas celui du journal d'audit.** `audit_logs` existe, il
-/// est chaine, il est lisible par `ADM-04`, et il repond a « qui, quand,
-/// quelle identite ». Il ne repond pas a « combien de visites, combien de
-/// secondes, sous quelle version de politique » : ces trois colonnes ne sont ni
-/// requetables ni contraintes dans un `payload` jsonb. C'est pour cela que
-/// cette table existe a cote du journal, et non a sa place (MAPPING section
-/// 9.5 : « ne pas fabriquer un second journal chaine »).
+/// Il ne repond pas a « combien de visites, combien de secondes, sous quelle
+/// version de politique » : ces trois colonnes ne sont ni requetables ni
+/// contraintes dans un `payload` jsonb. C'est pour cela que cette table existe
+/// a cote du journal, et non a sa place (MAPPING section 9.5 : « ne pas
+/// fabriquer un second journal chaine »).
 @immutable
 class GuardianSessionVisit {
   /// Cree une visite.

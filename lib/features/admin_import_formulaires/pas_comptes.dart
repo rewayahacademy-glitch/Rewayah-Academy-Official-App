@@ -1,11 +1,12 @@
-// Pas 6 de l'import des formulaires (`ADM-23`) : les comptes.
+// Pas 6 de l'import des formulaires : les comptes.
 //
 // Une question : ces nombres sont-ils ceux que vous attendiez ? Les quatre
-// compteurs sont ceux du serveur (nouvelles, deja connues, ignorees, a corriger),
-// jamais recalcules. L'ecart avec le decompte attendu se lit **avant** de
-// confirmer (L3-4). Le decompte attendu se choisit en cartes : le fichier du
-// 21 octobre (440 lignes, 409 personnes), d'autres nombres, ou aucun. Seul le
-// choix « d'autres nombres » demande de la frappe, et seulement des chiffres.
+// compteurs sont ceux du serveur (nouvelles, deja connues, ignorees, a
+// corriger), jamais recalcules. L'ecart avec le decompte attendu se lit
+// **avant** de confirmer (L3-4). Le decompte attendu se choisit en cartes : le
+// fichier du 21 octobre (440 lignes, 409 personnes), d'autres nombres, ou
+// aucun. Seul le choix « d'autres nombres » demande de la frappe, et seulement
+// des chiffres.
 library;
 
 import 'package:flutter/material.dart';

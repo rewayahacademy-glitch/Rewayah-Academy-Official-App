@@ -1,7 +1,4 @@
-// Le montage commun des tests de la voie CPT-PAY : la page sous un routeur
-// minimal (la liste, le detail, le profil de paiement), les ports de la
-// demonstration ou un double, le reseau et la visibilite des montants
-// fixes. Aucun appel reseau.
+// Aucun appel reseau.
 
 import 'dart:async';
 
@@ -118,8 +115,6 @@ Future<GoRouter> monterPaiements(
   return routeur;
 }
 
-/// Un port d'obligations pilote par le test : chargement sans fin, vide,
-/// erreur, ou une liste donnee.
 class ObligationsPilotees implements PortObligationsPayables {
   /// Cree le double.
   ObligationsPilotees({this.erreur, this.rendues, this.attente});

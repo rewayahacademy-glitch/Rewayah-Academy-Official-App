@@ -1,14 +1,14 @@
-/// INSCRIPTION-MESURE (P2-F de l'audit A1, 11/12/2026) : noter, sans donnee
-/// personnelle, a quelle etape les personnes s'arretent dans l'inscription.
+/// Noter, sans donnee personnelle, a quelle etape les personnes s'arretent dans
+/// l'inscription.
 ///
 /// Releve R50 : 73 comptes sans profil et aucune trace de ce qui s'est passe
 /// avant le compte. Chaque passage d'etape part vers `inscription_etape_noter`
 /// (migration `20261211250000`) avec :
 ///
-/// - le NOM de l'etape, pris dans [EtapesEntonnoir] (liste blanche, la meme
-///   que celle du serveur) ;
+/// - le NOM de l'etape, pris dans [EtapesEntonnoir] (liste blanche, la meme que
+/// celle du serveur) ;
 /// - un identifiant de visite tire au hasard, garde sur l'appareil (jamais une
-///   empreinte, jamais un cookie tiers) ;
+/// empreinte, jamais un cookie tiers) ;
 /// - « navigateur integre » oui/non, et la langue de l'ecran.
 ///
 /// **Jamais** un nom, une adresse, un telephone, une adresse IP ni un texte

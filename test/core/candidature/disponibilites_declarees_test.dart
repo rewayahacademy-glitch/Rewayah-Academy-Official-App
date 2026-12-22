@@ -1,7 +1,7 @@
-// CAND-01 : les disponibilites declarees, heure par heure. Les heures de debut
-// que la personne choisit deviennent les plages d'heures entieres que le
-// serveur attend (`private.questionnaire_creneaux`, CAND-L2A1, C18) ; un
-// controle independant rejoue les regles du serveur sur ce qui sort.
+// Les disponibilites declarees, heure par heure. Les heures de debut que la
+// personne choisit deviennent les plages d'heures entieres que le serveur
+// attend ; un controle independant rejoue les regles du serveur sur ce qui
+// sort.
 
 import 'dart:math' as math;
 

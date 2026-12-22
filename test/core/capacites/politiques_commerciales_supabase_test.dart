@@ -1,8 +1,8 @@
-// FAC-A-01 : l'adaptateur des politiques commerciales. Le JSON de reference
-// est celui que rend reellement `politiques_commerciales_versions()` sur une
-// base rejouee (migration 20261017170000) : decodage strict, aller-retour du
-// brouillon dans la forme exacte que le serveur relit, apercus arretes par
-// le serveur, fonction absente et refus.
+// L'adaptateur des politiques commerciales. Le JSON de reference est celui que
+// rend reellement `politiques_commerciales_versions()` sur une base rejouee
+// (migration 20261017170000) : decodage strict, aller-retour du brouillon dans
+// la forme exacte que le serveur relit, apercus arretes par le serveur,
+// fonction absente et refus.
 
 import 'dart:convert';
 
@@ -50,8 +50,8 @@ const String _apercuFamilleServeur =
     '"USD", "mineur": 5000}, "remise": {"devise": "USD", "mineur": -500}, '
     '"mensualite": {"devise": "USD", "mineur": 4500}}]}';
 
-// La version v2.0.0 (tarifs du 18/10/2026, migration 20261018120000), telle
-// que la rend `fac_politique_json` sur une base rejouee.
+// La version v2.0.0, telle que la rend `fac_politique_json` sur une base
+// rejouee.
 const String _v2Serveur =
     '{"statut": "publiee", "budgets": [], "version": "v2.0.0", '
     '"dateEffet": "2026-11-01", "essaisMax": 0, "classesMax": 4, '
@@ -75,7 +75,6 @@ const String _v2Serveur =
     '"mineur": 150}, "plafondEleveHeureEnfant": {"devise": "USD", '
     '"mineur": 130}, "prepaiementAnnuelPourMille": 100, '
     '"prepaiementTrimestrielPourMille": 50, '
-    // REMB-14 (migration 20261106100000) : le delai de retractation.
     '"remboursementDelaiJours": 7}';
 
 // Les cles de la v2, nulles dans une version qui ne les porte pas.

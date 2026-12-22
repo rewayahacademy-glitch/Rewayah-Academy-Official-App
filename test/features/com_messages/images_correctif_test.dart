@@ -1,11 +1,9 @@
-// IMAGES-CORRECTIF (directeur, 16/11/2026, l'envoi d'image essaye en
-// production) :
-// 1. une image sans legende ne montre aucun texte, ni dans la bulle ni dans
-//    la liste (« Photo » avec une icone) ;
+// 1. une image sans legende ne montre aucun texte, ni dans la bulle ni dans la
+// liste (« Photo » avec une icone) ;
 // 2. la bulle locale garde l'identifiant du message serveur : une seule bulle
-//    pendant l'envoi, en echec, et apres la confirmation ;
-// 3. une bulle en echec garde sa place dans l'ordre du fil et ouvre un menu
-//    « Reessayer » / « Supprimer » ;
+// pendant l'envoi, en echec, et apres la confirmation ;
+// 3. une bulle en echec garde sa place dans l'ordre du fil et ouvre un menu «
+// Reessayer » / « Supprimer » ;
 // 4. le stockage qui refuse l'envoi se dit sans mot technique.
 
 import 'dart:async';
@@ -284,9 +282,8 @@ void main() {
       expect(_bulleLocale(), findsOneWidget);
       expect(_bulle('srv-1'), findsNothing);
       expect(find.byType(ImageDeBulle), findsOneWidget);
-      // CONVERSATIONS-PARTOUT : la phrase d'echec redondante n'est plus ecrite
-      // sous la bulle ; seule la ligne « Non confirme · Toucher pour reessayer »
-      // reste.
+      // La phrase d'echec redondante n'est plus ecrite sous la bulle ; seule la
+      // ligne « Non confirme · Toucher pour reessayer » reste.
       expect(
         find.text(phraseRefusImage(RefusImage.envoiStockage)),
         findsNothing,

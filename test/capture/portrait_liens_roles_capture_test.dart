@@ -1,6 +1,6 @@
-// PORTRAIT-LIENS (30/11/2026) : une capture par role a 390 en portrait (barre
-// basse de chaque coquille NavShell) et le tiroir Menu de la direction et du
-// bureau restreint. Saute sans CAPTURE_DIR.
+// Une capture par role a 390 en portrait (barre basse de chaque coquille
+// NavShell) et le tiroir Menu de la direction et du bureau restreint. Saute
+// sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,5 +1,5 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : la reponse de la direction a une
-// demande de pause au-dela du plafond : accepter, ou refuser avec un motif.
+// La reponse de la direction a une demande de pause au-dela du plafond :
+// accepter, ou refuser avec un motif.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

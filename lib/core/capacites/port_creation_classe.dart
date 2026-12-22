@@ -13,7 +13,7 @@ import 'port_enseignants_classe.dart' show GenreClasse;
 /// retientFuseau] faux) : il ne pretend pas un autre fuseau.
 const String fuseauServeurParDefaut = 'Europe/Paris';
 
-/// La creation d'une classe (CLASSE-FORM-1, decision D1).
+/// La creation d'une classe.
 ///
 /// Un port a part parce que `ServiceGroupes.creer` est un contrat fige : il ne
 /// prend ni le genre ni le fuseau. L'ecran demande tout ; l'adaptateur dit ce
@@ -26,18 +26,17 @@ abstract interface class PortCreationClasse {
   /// Vrai quand le fuseau du creneau est transmis au serveur.
   bool get retientFuseau;
 
-  /// Vrai quand la classe peut naitre sans enseignant (CL-SANS-PROF,
-  /// directeur, 01/12/2026) : elle attend alors le sien (etat serveur
-  /// `en_attente_enseignant`), sans seance ni facture avant son affectation.
+  /// Vrai quand la classe peut naitre sans enseignant : elle attend alors le
+  /// sien (etat serveur `en_attente_enseignant`), sans seance ni facture avant
+  /// son affectation.
   bool get accepteSansEnseignant;
 
-  /// Cree la classe et rend son identifiant. [creneau] est le premier
-  /// creneau de la semaine (l'ancre) ; [autresCreneaux], les suivants
-  /// (classe a plusieurs creneaux, decision D2 du 29/10/2026).
-  /// [durees] : la duree en minutes de chaque creneau, dans l'ordre
-  /// ([creneau] puis [autresCreneaux]) ; nulle ou absente, la duree de la
-  /// classe (30/10/2026). [teacherId] nul : une classe sans enseignant, que
-  /// seul un adaptateur qui l'accepte ([accepteSansEnseignant]) recoit.
+  /// Cree la classe et rend son identifiant. [creneau] est le premier creneau
+  /// de la semaine (l'ancre) ; [autresCreneaux], les suivants. [durees] : la
+  /// duree en minutes de chaque creneau, dans l'ordre ([creneau] puis
+  /// [autresCreneaux]) ; nulle ou absente, la duree de la classe. [teacherId]
+  /// nul : une classe sans enseignant, que seul un adaptateur qui l'accepte
+  /// ([accepteSansEnseignant]) recoit.
   Future<String> creer({
     required String? teacherId,
     required TypePublicGroupe type,
@@ -83,8 +82,8 @@ class CreationClasseParServiceGroupes implements PortCreationClasse {
     List<Creneau> autresCreneaux = const <Creneau>[],
     List<int?> durees = const <int?>[],
   }) => <Creneau>[creneau, ...autresCreneaux].any((Creneau c) => c.minute != 0)
-      // HORAIRES-MINUTES : `creer_groupe` ne garde que l'heure pleine ; une
-      // classe a 18:30 n'y part jamais a 18:00.
+      // `creer_groupe` ne garde que l'heure pleine ; une classe a 18:30 n'y
+      // part jamais a 18:00.
       ? throw ArgumentError.value(creneau, 'creneau', 'minute non retenue')
       : _service.creer(
           teacherId: teacherId ?? (throw ArgumentError.notNull('teacherId')),
@@ -95,8 +94,8 @@ class CreationClasseParServiceGroupes implements PortCreationClasse {
         );
 }
 
-/// La creation employee par l'application : `creer_classe_creneaux_admin`
-/// (29/10/2026), qui retient le genre, le fuseau et tous les creneaux.
+/// La creation employee par l'application : `creer_classe_creneaux_admin`, qui
+/// retient le genre, le fuseau et tous les creneaux.
 final Provider<PortCreationClasse> portCreationClasseProvider =
     Provider<PortCreationClasse>((Ref ref) {
       try {

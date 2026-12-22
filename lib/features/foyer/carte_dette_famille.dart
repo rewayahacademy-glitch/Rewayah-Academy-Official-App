@@ -1,12 +1,11 @@
-// La dette de la famille, dite en tete du Foyer (PAIEMENT-FAMILLE-ACCES, D7,
-// 23/11/2026 ; regle du directeur : l'interface dit quoi, quand et pourquoi).
+// La dette de la famille, dite en tete du Foyer.
 //
 // Tout vient de `ma_dette_famille()` (`detteFamilleProvider`) : le montant, le
 // motif et la date sont ceux du serveur, rien n'est calcule ici. Etats :
-// chargement (squelette), contenu (le bandeau), vide (rien du tout), erreur
-// et hors ligne (avec « Reessayer »). Sans source (`CapaciteIndisponible`) ou
-// pour un compte qui n'a pas ce droit (`PermissionInsuffisante`, le second
-// adulte), rien : ce n'est ni un echec ni une dette.
+// chargement (squelette), contenu (le bandeau), vide (rien du tout), erreur et
+// hors ligne (avec « Reessayer »). Sans source (`CapaciteIndisponible`) ou pour
+// un compte qui n'a pas ce droit (`PermissionInsuffisante`, le second adulte),
+// rien : ce n'est ni un echec ni une dette.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

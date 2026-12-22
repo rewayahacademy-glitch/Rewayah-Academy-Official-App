@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'page_curseur.dart';
 import 'port_conseils.dart';
 
-/// L'adaptateur des conseils (CONTRAT-V1 §3.4).
+/// L'adaptateur des conseils.
 class ConseilsSupabase implements PortConseils {
   /// Cree l'adaptateur.
   const ConseilsSupabase(this._client);
@@ -11,7 +11,7 @@ class ConseilsSupabase implements PortConseils {
   final SupabaseClient _client;
 
   /// `classes_conseillees` rend `lignes`, `meta.compte.total` et
-  /// `page.curseur_suivant` (MOTEURS.md §7) : on les range dans une page.
+  /// `page.curseur_suivant` : on les range dans une page.
   Future<PageCurseur<Conseil>> _lire(
     String fonction,
     Map<String, Object?> params,
@@ -54,17 +54,6 @@ class ConseilsSupabase implements PortConseils {
   });
 
   @override
-  Future<PageCurseur<Conseil>> enseignantsConseilles(
-    String classe, {
-    String? curseur,
-    int taille = 20,
-  }) => _lire('enseignants_conseilles', <String, Object?>{
-    'p_classe_id': classe,
-    'p_curseur': curseur,
-    'p_taille': taille,
-  });
-
-  @override
   Future<EnseignantsDuCreneau> enseignantsPourCreneau(
     Map<String, Object?> projet, {
     int taille = 20,
@@ -80,19 +69,4 @@ class ConseilsSupabase implements PortConseils {
       },
     ),
   );
-
-  @override
-  Future<PageCurseur<Conseil>> profilsSemblables({
-    String? eleve,
-    String? apprenant,
-    Map<String, Object?> filtre = const <String, Object?>{},
-    String? curseur,
-    int taille = 50,
-  }) => _lire('profils_semblables', <String, Object?>{
-    'p_eleve_id': eleve,
-    'p_apprenant_id': apprenant,
-    'p_options': filtre,
-    'p_curseur': curseur,
-    'p_taille': taille,
-  });
 }

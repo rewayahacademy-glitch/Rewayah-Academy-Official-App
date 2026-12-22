@@ -1,18 +1,17 @@
-/// SALLE2-ENTRETIEN (directeur, 14/11/2026) : l'entretien du candidat, en
-/// tete de son ecran. « Le lien de l'entretien cote candidat est trop discret
-/// et muet, il peut manquer son entretien. »
+/// SALLE2-ENTRETIEN : l'entretien du candidat, en tete de son ecran. « Le lien
+/// de l'entretien cote candidat est trop discret et muet, il peut manquer son
+/// entretien. »
 ///
 /// - Plus d'une heure avant : la date, et « Voir mon entretien ».
 /// - Dans l'heure (`proche`) : « Votre entretien commence dans 25 minutes »,
-///   lumiere orange (a preparer).
-/// - Salle ouverte, puis entretien commence : lumiere verte (la salle) et
-///   « Rejoindre l'entretien », la meme seance que celle de la direction.
+/// lumiere orange (a preparer).
+/// - Salle ouverte, puis entretien commence : lumiere verte (la salle) et «
+/// Rejoindre l'entretien », la meme seance que celle de la direction.
 ///
-/// La lumiere est celle des accueils (LUMIERE-ACCUEILS, `LumiereAutour` sur
-/// `HaloLumiere`) : aucune copie. L'etat vient du serveur (`mon_entretien`,
-/// etat et heure du serveur) ; entre deux lectures, l'horloge le fait
-/// seulement avancer. Chaque changement d'entretien arrive par le signal
-/// temps reel (`veilleEntretiensProvider`).
+/// La lumiere est celle des accueils : aucune copie. L'etat vient du serveur
+/// (`mon_entretien`, etat et heure du serveur) ; entre deux lectures, l'horloge
+/// le fait seulement avancer. Chaque changement d'entretien arrive par le
+/// signal temps reel (`veilleEntretiensProvider`).
 ///
 /// Rien n'est montre sans entretien, ni pendant la lecture, ni en erreur : la
 /// page qui l'accueille a deja ses propres etats.
@@ -81,7 +80,7 @@ class _EtatCarte extends ConsumerState<CarteEntretienProche> {
 
   void _rejoindre(String seanceId) => GoRouter.of(context).go(
     Routes.salle,
-    // Le billet passe par `extra`, jamais par l'URL (ADR-005).
+    // Le billet passe par `extra`, jamais par l'URL.
     extra: BilletSalle(sessionId: seanceId, emisA: DateTime.now()),
   );
 

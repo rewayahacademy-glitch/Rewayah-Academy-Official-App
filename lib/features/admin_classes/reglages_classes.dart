@@ -1,10 +1,10 @@
-// « Reglages des classes » (CL-SANS-PROF, demande du pilote du 03/12/2026) :
-// deux bascules qui valent pour toutes les classes de l'academie.
+// « Reglages des classes » : deux bascules qui valent pour toutes les classes
+// de l'academie.
 //
 // - « Classes mixtes pour les enfants de 6 a 13 ans » : `regler_mixite_enfants`
-//   (la limite de 13 ans reste au serveur, intouchee ici) ;
+// (la limite de 13 ans reste au serveur, intouchee ici) ;
 // - « Photo de l'enfant obligatoire pour le placer » :
-//   `regler_photo_enfant_obligatoire`.
+// `regler_photo_enfant_obligatoire`.
 //
 // Les deux gestes exigent `reglages.mixite_enfants` ; l'entree n'est rendue
 // qu'avec cette capacite (le serveur reste la barriere). Une lecture groupee
@@ -13,8 +13,8 @@
 // pas deux fois ; apres un refus, une cle neuve.
 //
 // Cinq etats : chargement (squelette de deux lignes), contenu, vide (aucun : le
-// serveur rend toujours ses deux valeurs, ses defauts compris), erreur
-// (« Reessayer »), hors ligne (ce qui manque, sans redire le bandeau).
+// serveur rend toujours ses deux valeurs, ses defauts compris), erreur («
+// Reessayer »), hors ligne (ce qui manque, sans redire le bandeau).
 
 import 'dart:async';
 
@@ -140,8 +140,8 @@ class _FeuilleReglagesClassesEtat
     if (r == null) {
       if (lecture.hasError) {
         void relire() => ref.invalidate(reglagesClassesProvider);
-        // Hors ligne se dit une fois (EA-HL-DOUBLE-1) : le bandeau de la page
-        // le dit deja ; la feuille dit seulement ce qui manque.
+        // Hors ligne se dit une fois : le bandeau de la page le dit deja ; la
+        // feuille dit seulement ce qui manque.
         if (ref.watch(horsLigneProvider).value ?? false) {
           return EtatSansDonnees(quoi: k.sansDonnees, onAction: relire);
         }

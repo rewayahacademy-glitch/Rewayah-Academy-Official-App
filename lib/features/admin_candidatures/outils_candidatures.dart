@@ -1,10 +1,9 @@
-// PERSONNES-UNE-PAGE, etape (e) : les outils du recrutement (inviter,
-// prevenir par e-mail, creneaux d'entretien, codes personnels, import des
-// formulaires), sortis de la file des candidatures pour servir aussi au menu
-// « Outils » de la page « Personnes ». Le code est celui de
-// `candidatures_page.dart`, deplace tel quel : chaque lien n'est rendu que si
-// le serveur ouvre le geste a ce lecteur et que le port est servi, jamais
-// grise.
+// Etape (e) : les outils du recrutement (inviter, prevenir par e-mail, creneaux
+// d'entretien, codes personnels, import des formulaires), sortis de la file des
+// candidatures pour servir aussi au menu « Outils » de la page « Personnes ».
+// Le code est celui de `candidatures_page.dart`, deplace tel quel : chaque lien
+// n'est rendu que si le serveur ouvre le geste a ce lecteur et que le port est
+// servi, jamais grise.
 library;
 
 import 'dart:async';
@@ -38,10 +37,9 @@ List<EntreeAction> outilsDuRecrutement(
       ref.watch(portInvitationsEnseignantProvider) != null ||
       ref.watch(portInvitationsComptableProvider) != null;
 
-  // CANDIDATS-FLUX (06/11/2026, porte de la PR 50) : « Prevenir par e-mail »
-  // les personnes des formulaires importes, et l'import des formulaires.
-  // Chaque lien n'est rendu que si le serveur ouvre le geste a ce lecteur et
-  // que le port est servi, jamais grise.
+  // « Prevenir par e-mail » les personnes des formulaires importes, et l'import
+  // des formulaires. Chaque lien n'est rendu que si le serveur ouvre le geste a
+  // ce lecteur et que le port est servi, jamais grise.
   final bool prevenir =
       caps.geste('consignerPrevenu') &&
       ref.watch(portPrevenirCandidatsProvider) != null;
@@ -55,8 +53,8 @@ List<EntreeAction> outilsDuRecrutement(
       ref.watch(portImportCandidaturesProvider) != null &&
       capsImport != null &&
       (capsImport.peutImporter || capsImport.doubleVerificationRequise);
-  // SALLE-2-ENTRETIEN (07/11/2026) : les creneaux d'entretien, pour qui
-  // decide d'une candidature, quand le port est servi.
+  // Les creneaux d'entretien, pour qui decide d'une candidature, quand le port
+  // est servi.
   final bool creneaux =
       caps.peutDecider && ref.watch(portCreneauxDirectionProvider) != null;
 
@@ -79,8 +77,8 @@ List<EntreeAction> outilsDuRecrutement(
           context.push<void>(Routes.adminPersonnesCreneauxEntretien),
         ),
       ),
-    // INVITATIONS-PERSONNELLES (lot 7, 07/11/2026) : les codes personnels
-    // des candidats importes, pour le meme lecteur que l'import.
+    // Les codes personnels des candidats importes, pour le meme lecteur que
+    // l'import.
     if (importer && ref.watch(portInvitationsPersonnellesProvider) != null)
       EntreeAction(
         libelle: t.candidatsFlux.invitationsPersonnelles.lien,

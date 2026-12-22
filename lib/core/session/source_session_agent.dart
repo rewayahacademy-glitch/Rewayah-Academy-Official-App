@@ -8,13 +8,12 @@ import 'claims_jwt.dart';
 import 'session_state.dart';
 import 'source_session.dart';
 
-/// La source de session d'une **observation** par un agent IA (ADR-025).
+/// La source de session d'une **observation** par un agent IA.
 ///
-/// Elle remplace [SourceSessionSupabase] et ne touche jamais a
-/// `client.auth` : une session d'agent n'est pas une session gotrue. Il n'y a
-/// ni connexion, ni deconnexion, ni flux d'evenements d'authentification --
-/// seulement un jeton signe, renouvele par le porteur tant que le jeton
-/// d'observation vit.
+/// Elle remplace [SourceSessionSupabase] et ne touche jamais a `client.auth` :
+/// une session d'agent n'est pas une session gotrue. Il n'y a ni connexion, ni
+/// deconnexion, ni flux d'evenements d'authentification -- seulement un jeton
+/// signe, renouvele par le porteur tant que le jeton d'observation vit.
 ///
 /// Tout ce qu'elle produit vient du jeton lui-meme, exactement comme pour une
 /// session humaine : le role et le foyer sont les claims que lisent les

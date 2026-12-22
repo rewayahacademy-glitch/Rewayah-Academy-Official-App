@@ -70,8 +70,6 @@ class _AgentEntreePageEtat extends ConsumerState<AgentEntreePage> {
             Ecart.vXxl,
           ],
 
-          // EA-HL-DOUBLE-1f : le libelle est pose au-dessus du champ, et non
-          // dans le champ, ou il etait tronque a 320 px en texte x2 (K-54).
           // Il n'est lu qu'une fois : par le champ.
           ExcludeSemantics(
             child: Text(t.agent.jeton, style: textes.titleSmall),
@@ -82,7 +80,7 @@ class _AgentEntreePageEtat extends ConsumerState<AgentEntreePage> {
             textField: true,
             child: TextField(
               controller: _jeton,
-              // Jeton d'acces : ni copier ni coller (directeur, 07/11/2026).
+              // Jeton d'acces : ni copier ni coller.
               enableInteractiveSelection: false,
               onChanged: (String _) => setState(() {}),
               autocorrect: false,
@@ -149,8 +147,7 @@ class _Refus extends StatelessWidget {
         t.agent.indisponibleDetail,
       ),
     };
-    // EA-HL-DOUBLE-1f : « Reessayez dans un instant » a son action. Un jeton
-    // refuse ne se reessaye pas : il se redemande a l'academie.
+    // Un jeton refuse ne se reessaye pas : il se redemande a l'academie.
     final bool reessayable = echec != EchecAgent.jetonRefuse;
 
     return AppCard(

@@ -1,20 +1,17 @@
-// COM-MSG-2 (K-07) : les entrees reelles des Messages metier de
-// l'Administration, TAPEES depuis la vraie coquille admin et la vraie
-// application (demonstration admin, aucun serveur) :
+// Les entrees reelles des Messages metier de l'Administration, TAPEES depuis la
+// vraie coquille admin et la vraie application (demonstration admin, aucun
+// serveur) :
 //
 // - l'onglet Messages de l'Administration des communications
-//   (`/admin/operations/communications/messages`), atteint par la ligne
-//   « Communications » du tableau de bord puis l'onglet ; on y lit les fils
-//   du controleur sur sa mission (paire Controleur / Administration) ;
-// - « Ecrire a ... » dans le detail d'un dossier (Personnes, puis la ligne
-//   du dossier).
+// (`/admin/operations/communications/messages`), atteint par la ligne «
+// Communications » du tableau de bord puis l'onglet ; on y lit les fils du
+// controleur sur sa mission (paire Controleur / Administration) ;
+// - « Ecrire a ... » dans le detail d'un dossier (Personnes, puis la ligne du
+// dossier).
 //
 // Operations reste le domaine allume : aucun neuvieme domaine (Q4).
 //
-// Depuis COM-FUS, le routeur monte `MessagesAdminPage` sur la route de
-// l'onglet et sur `/:filId` : les tests K-07 parcourent la vraie coquille
-// jusqu'au fil. La page est aussi prouvee montee seule, sur les memes
-// adresses.
+// La page est aussi prouvee montee seule, sur les memes adresses.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -134,9 +131,8 @@ Future<void> _ouvrirOngletMessages(WidgetTester tester) async {
   final Finder ligne = find.byKey(
     const ValueKey<String>('tableau-communications'),
   );
-  // NAV-SOUS-LIENS (14/11/2026) : sur ordinateur, l'Accueil n'a plus ses
-  // cartes outils ; Communications est un sous-lien d'Operations dans le
-  // panneau.
+  // Sur ordinateur, l'Accueil n'a plus ses cartes outils ; Communications est
+  // un sous-lien d'Operations dans le panneau.
   final Finder barre = find.byKey(AdminShell.barreLateraleKey);
   if (ligne.evaluate().isEmpty && barre.evaluate().isNotEmpty) {
     await tester.tap(
@@ -168,12 +164,11 @@ Future<void> _ouvrirOngletMessages(WidgetTester tester) async {
     await tester.tap(ligne);
     await _stabiliser(tester);
   }
-  // Sur telephone, la sous-navigation est un menu (ONGLETS-1) : il s'ouvre
-  // sur la section courante.
+  // Sur telephone, la sous-navigation est un menu : il s'ouvre sur la section
+  // courante.
   final Finder onglet = find.text(t.com.socle.navigation.ongletMessages);
   if (onglet.evaluate().isEmpty) {
-    // Le menu de la sous-navigation, pas le titre de la page (qui peut se
-    // replier sur le nom de l'onglet, revue COM-R R-15).
+    // Le menu de la sous-navigation, pas le titre de la page.
     await tester.tap(
       find
           .descendant(

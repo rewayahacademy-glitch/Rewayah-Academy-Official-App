@@ -1,8 +1,8 @@
-// MESSAGERIE-TEMPS-REEL (14/11/2026) : la veille des messages suit la
-// personne connectee ; chaque signal monte le rang (les ecrans relisent) ; un
-// message recu hors du fil ouvert pose l'avis « Nouveau message » ; un canal
-// tombe se dit (enDirect faux) et relit toutes les 30 secondes jusqu'a son
-// retour. L'adaptateur lit une ligne de com_signaux sans rien d'autre.
+// La veille des messages suit la personne connectee ; chaque signal monte le
+// rang (les ecrans relisent) ; un message recu hors du fil ouvert pose l'avis «
+// Nouveau message » ; un canal tombe se dit (enDirect faux) et relit toutes les
+// 30 secondes jusqu'a son retour. L'adaptateur lit une ligne de com_signaux
+// sans rien d'autre.
 
 import 'dart:async';
 

@@ -1,13 +1,11 @@
-/// CY-E1 (01/12/2026) : ce que la direction lit et fait sur les demandes de
-/// creneaux (`docs/current/GESTION-CLASSES/CYCLE-DEMANDE-CRENEAU.md` §1 et §2 ;
-/// serveur CY-S1, migrations 20261210207100 et 20261210207200).
+/// CY-E1 : ce que la direction lit et fait sur les demandes de creneaux.
 ///
 /// Deux lectures des memes demandes : une par une
 /// (`demandes_creneaux_direction`, les plus anciennes d'abord, curseur) et par
 /// creneau compatible (`demandes_par_creneau_direction`). Rien n'est calcule
 /// ici : l'etat du cycle, l'attente, le seuil, les enseignants possibles et les
-/// places restantes viennent du serveur. Les gestes passent par
-/// [appelerGeste] : capacite, motif, cle d'idempotence, reponse uniforme.
+/// places restantes viennent du serveur. Les gestes passent par [appelerGeste]
+/// : capacite, motif, cle d'idempotence, reponse uniforme.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -20,7 +18,7 @@ import '../fluidite/premier_contenu.dart';
 import 'demandes_creneaux_supabase.dart';
 import 'reponse_geste.dart';
 
-/// L'etat d'une demande dans le cycle (§1), lu du serveur.
+/// L'etat d'une demande dans le cycle, lu du serveur.
 enum EtatCycle {
   /// Envoyee, personne ne l'a encore prise.
   aTraiter('a_traiter'),
@@ -510,9 +508,9 @@ class GroupeCreneau {
   /// Les demandes, les plus anciennes d'abord.
   final List<DemandeDuCreneau> demandes;
 
-  /// LOT 4 : le maximum d'eleves d'une classe de ce public, lu par le serveur
-  /// dans les reglages (`groupe.capacite_enfant`, `_adulte`, `_debutant`) ;
-  /// nul pour un serveur qui ne le rend pas.
+  /// Le maximum d'eleves d'une classe de ce public, lu par le serveur dans les
+  /// reglages (`groupe.capacite_enfant`, `_adulte`, `_debutant`) ; nul pour un
+  /// serveur qui ne le rend pas.
   final int? tailleClasse;
 }
 
@@ -639,7 +637,7 @@ final FutureProvider<PageGroupesCreneaux> groupesCreneauxProvider =
 final FutureProvider<int?> nombreDemandesCreneauxATraiterProvider =
     FutureProvider<int?>((Ref ref) async {
       final PortDemandesCreneaux port = ref.watch(portDemandesCreneauxProvider);
-      // H7 : le premier contenu de l'ecran passe d'abord.
+      // Le premier contenu de l'ecran passe d'abord.
       await attendrePremierContenu(ref);
       try {
         final PageDemandesCreneaux p = await port.uneParUne(taille: 1);

@@ -1,7 +1,6 @@
-// CL-4.5 : la preparation technique de l'enseignant (CLV-03, PRE-ENS-01).
 // Les tests TOUCHENT les elements : le bouton se tape, la raison s'affiche
-// au-dessus, le micro reste coupe a l'entree, chaque ligne evolue seule,
-// reflow a 320 et texte a 200 %.
+// au-dessus, le micro reste coupe a l'entree, chaque ligne evolue seule, reflow
+// a 320 et texte a 200 %.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,7 +96,7 @@ void main() {
     await _poser(tester, resultat: _pret, onEntrer: () => entrees++);
 
     expect(find.text(t.salle.preparation.titre), findsOneWidget);
-    // Lot salle 3 (pilote, 25/10/2026) : plus de liste d'equipement.
+    // Lot salle 3 : plus de liste d'equipement.
     expect(find.text(t.salle.preparation.equipement), findsNothing);
     expect(find.text(t.salle.preparation.contexte), findsOneWidget);
     expect(find.text('Page 24'), findsOneWidget);
@@ -174,9 +173,9 @@ void main() {
     expect(find.text(t.salle.secours.horsLigne), findsOneWidget);
   });
 
-  // Lot salle 3 (pilote, 25/10/2026) : l'apercu « camera coupee » fixe, la
-  // liste d'equipement et « Tester la camera » sont retires : ils ne
-  // mesuraient rien (le pre-vol enumere les appareils sans les ouvrir).
+  // Lot salle 3 : l'apercu « camera coupee » fixe, la liste d'equipement et «
+  // Tester la camera » sont retires : ils ne mesuraient rien (le pre-vol
+  // enumere les appareils sans les ouvrir).
   testWidgets('lot salle 3 : ni apercu fixe, ni equipement, ni test camera', (
     WidgetTester tester,
   ) async {

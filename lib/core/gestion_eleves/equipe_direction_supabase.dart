@@ -1,15 +1,13 @@
-// GESTION-ELEVES, V1-E-EQUIPE : l'adaptateur Supabase de l'equipe de la
-// direction (contrat §3.5). EQUIPE-UNE-ENTREE : les deux invitations passent par
-// leur signature qui porte la mission (`p_mission`, nul sans mission) ; PostgREST
-// choisit la signature par le nom des parametres. Il transmet les fonctions
-// `catalogue_capacites`,
-// `lister_collaborateurs`, `lire_collaborateur`, `inviter_collaborateur`,
-// `donner_capacite`, `retirer_capacite`, `regler_capacites`,
-// `attribuer_dossier`, `lire_routage_notifications` et
-// `regler_routage_notification`. Il ne calcule aucun droit : `42501` devient
-// `CapaciteManquante` (l'ecran demande la double verification puis
-// rejoue), `PGRST202` / `42883` dit « pas encore installe », `ok: false` devient
-// un `GesteRefuse` avec son code.
+// V1-E-EQUIPE : l'adaptateur Supabase de l'equipe de la direction. Les deux
+// invitations passent par leur signature qui porte la mission (`p_mission`, nul
+// sans mission) ; PostgREST choisit la signature par le nom des parametres. Il
+// transmet les fonctions `catalogue_capacites`, `lister_collaborateurs`,
+// `lire_collaborateur`, `inviter_collaborateur`, `donner_capacite`,
+// `retirer_capacite`, `regler_capacites`, `attribuer_dossier`,
+// `lire_routage_notifications` et `regler_routage_notification`. Il ne calcule
+// aucun droit : `42501` devient `CapaciteManquante` (l'ecran demande la double
+// verification puis rejoue), `PGRST202` / `42883` dit « pas encore installe »,
+// `ok: false` devient un `GesteRefuse` avec son code.
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';

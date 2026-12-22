@@ -1,8 +1,8 @@
-// FINITIONS-CORR2-1, point (4) : « groupe devient classe » (00, contradictions
-// resolues ; classes stables). La page d'administration des Classes, son
-// titre visible et la navigation qui y mene disent « Classes » ; aucun
-// libelle visible de l'administration ne dit « groupe ». Les routes et les
-// identifiants (`adminOperationsGroupes`, `admin.groupes.*`) ne changent pas.
+// Point (4) : « groupe devient classe » (00, contradictions resolues ; classes
+// stables). La page d'administration des Classes, son titre visible et la
+// navigation qui y mene disent « Classes » ; aucun libelle visible de
+// l'administration ne dit « groupe ». Les routes et les identifiants
+// (`adminOperationsGroupes`, `admin.groupes.*`) ne changent pas.
 
 import 'dart:convert';
 import 'dart:io';

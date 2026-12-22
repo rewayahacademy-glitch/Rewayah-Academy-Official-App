@@ -1,31 +1,27 @@
-// L'Administration des communications (COM-W04 ; spec section 13.4,
-// section 17, section 20, section 5.5).
+// L'Administration des communications.
 //
 // `/admin/operations/communications/...`, dans la VRAIE coquille Admin
-// (`AdminShell`, domaine Operations allume), jamais un neuvieme domaine ni
-// la barre inventee de la maquette (QUESTIONS Q4). Trois onglets pairs,
-// chacun une route, par `SousNavigationDomaine` :
+// (`AdminShell`, domaine Operations allume), jamais un neuvieme domaine ni la
+// barre inventee de la maquette (QUESTIONS Q4). Trois onglets pairs, chacun une
+// route, par `SousNavigationDomaine` :
 //
-// - **Annonces** : l'action « Nouvelle annonce » (seulement avec la capacite
-//   `publierAnnonce`, COM-BR-16), les quatre indicateurs, les annonces
-//   publiees et planifiees, la matrice des regles de portee ;
+// - **Annonces** : l'action « Nouvelle annonce », les quatre indicateurs, les
+// annonces publiees et planifiees, la matrice des regles de portee ;
 // - **Moderation** : la file (`FileModeration`) ;
-// - **Messages** : une autre page, `MessagesAdminPage` (COM-MSG-2), montee
-//   par le routeur sur sa route (COM-FUS) ; ce fichier ne la connait pas.
+// - **Messages** : une autre page, `MessagesAdminPage`, montee par le routeur
+// sur sa route ; ce fichier ne la connait pas.
 //
 // **Les quatre indicateurs** ne viennent que de lectures reelles ou de
-// demonstration marquee : publiees et planifiees (`PortAnnonces`,
-// COM-BR-10), contenus en moderation (`PortModeration.file`, COM-BR-06),
-// regles de portee (`PortReglesAudience`, COM-BR-11). Une source absente
-// (port neutre) dit « pas encore disponible », jamais un chiffre invente ;
-// une lecture en echec offre « Réessayer » ; pas de fleche de tendance
-// (UX_REVIEW L0, ecart 16). Le compteur de moderation suit la capacite de
-// moderer (`CapacitesModeration.voitLaFile`) : sans elle, la file n'est pas
-// lue et la tuile ne mene nulle part.
+// demonstration marquee : publiees et planifiees, contenus en moderation,
+// regles de portee. Une source absente (port neutre) dit « pas encore
+// disponible », jamais un chiffre invente ; une lecture en echec offre «
+// Réessayer » ; pas de fleche de tendance (UX_REVIEW L0, ecart 16). Le compteur
+// de moderation suit la capacite de moderer (`CapacitesModeration.voitLaFile`)
+// : sans elle, la file n'est pas lue et la tuile ne mene nulle part.
 //
-// « Nouvelle annonce » ouvre le publieur unique (`PublieurAnnonce`) a la
-// place de l'onglet, comme une tache focalisee : la coquille Admin reste.
-// « Publiée » n'est dit qu'apres l'accuse du serveur.
+// « Nouvelle annonce » ouvre le publieur unique (`PublieurAnnonce`) a la place
+// de l'onglet, comme une tache focalisee : la coquille Admin reste. « Publiée »
+// n'est dit qu'apres l'accuse du serveur.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,14 +59,13 @@ import 'port_annonces_direction.dart';
 import 'port_regles_audience.dart';
 import 'publieur_annonce.dart';
 
-/// Les onglets de l'Administration des communications que cette page rend,
-/// dans l'ordre de [ongletsCommunications] (le troisieme, Messages, est
-/// `MessagesAdminPage`, COM-MSG-2).
+/// Les onglets de l'Administration des communications que cette page rend, dans
+/// l'ordre de [ongletsCommunications].
 enum OngletCommunications {
-  /// Les annonces (COM-ANN-2).
+  /// Les annonces.
   annonces,
 
-  /// La file de moderation (COM-ANN-2).
+  /// La file de moderation.
   moderation,
 }
 
@@ -123,8 +118,7 @@ class _AdministrationCommunicationsPageState
   List<({String libelle, String chemin})> get _onglets =>
       widget.onglets ?? ongletsCommunications();
 
-  /// Les onglets montres : sans « Moderation » tant qu'elle n'a pas de
-  /// serveur (PORTS-DIRECTION).
+  /// Les onglets montres : sans « Moderation » tant qu'elle n'a pas de serveur.
   ({List<({String libelle, String chemin})> onglets, int indexActif})
   get _ouverts => ongletsOuverts(
     _onglets,
@@ -150,7 +144,7 @@ class _AdministrationCommunicationsPageState
       );
     }
     // Le titre de la spec, replie sur le nom de l'onglet quand un mot ne
-    // tiendrait pas (320, texte x2 : revue COM-R, R-09 et R-15).
+    // tiendrait pas.
     return LayoutBuilder(
       builder: (BuildContext contexte, BoxConstraints contraintes) => PageShell(
         // D-FUS-3 : seul le bandeau hors ligne des Communications.
@@ -172,16 +166,15 @@ class _AdministrationCommunicationsPageState
         ),
         // La file de moderation et ses colonnes defilent elles-memes.
         defilante: widget.onglet != OngletCommunications.moderation,
-        // ENTETE-COMMUNICATIONS (directeur, 16/11/2026) : au telephone, une
-        // seule rangee (retour, Annonces / Messages, cloche), sans grand
-        // titre ; elle defile avec la page.
+        // Au telephone, une seule rangee (retour, Annonces / Messages, cloche),
+        // sans grand titre ; elle defile avec la page.
         teteAvecLaListe:
             AppGabarit.de(contexte) == Gabarit.mobile &&
             widget.onglet != OngletCommunications.moderation,
-        // PORTRAIT-LIENS (30/11/2026) : au telephone, les pages d'Operations
-        // en tete du contenu (lues dans la table de la coquille), sous la
-        // rangee du retour et d'Annonces / Messages, qu'elles ne decalent
-        // pas ; sur tablette et ordinateur, le panneau les porte.
+        // Au telephone, les pages d'Operations en tete du contenu (lues dans la
+        // table de la coquille), sous la rangee du retour et d'Annonces /
+        // Messages, qu'elles ne decalent pas ; sur tablette et ordinateur, le
+        // panneau les porte.
         child:
             AppGabarit.de(contexte) == Gabarit.mobile &&
                 widget.onglet != OngletCommunications.moderation
@@ -368,8 +361,8 @@ class _Indicateurs extends ConsumerWidget {
             ref.watch(moderationDemonstrationProvider));
     void relireAnnonces() => ref.invalidate(annoncesAdministrationProvider);
 
-    // PORTS-DIRECTION : sans serveur de moderation, aucune tuile de file
-    // (elle ne dirait qu'« indisponible »).
+    // Sans serveur de moderation, aucune tuile de file (elle ne dirait qu'«
+    // indisponible »).
     final bool moderationOuverte = ref.watch(moderationOuverteProvider);
     final List<_Mesure> mesures = <_Mesure>[
       (
@@ -423,8 +416,8 @@ class _Indicateurs extends ConsumerWidget {
         LayoutBuilder(
           builder: (BuildContext context, BoxConstraints c) {
             // Quatre de front des la classe moyenne, deux par deux sur
-            // telephone, une par rangee a texte agrandi (1,5 et plus, revue
-            // COM-R, R-09) : jamais une tuile ecrasee ni un mot coupe.
+            // telephone, une par rangee a texte agrandi : jamais une tuile
+            // ecrasee ni un mot coupe.
             final bool texteAgrandi = SeuilsTexteAgrandi.texteAgrandi(context);
             if (AppGabarit.classe(c.maxWidth) == ClasseLargeur.compacte &&
                 texteAgrandi) {
@@ -450,9 +443,8 @@ class _Indicateurs extends ConsumerWidget {
                       spacing: AppSpacing.lg,
                       children: <Widget>[
                         Expanded(child: tuiles[r]),
-                        // Un nombre impair de tuiles (sans la file de
-                        // moderation, PORTS-DIRECTION) : la derniere garde
-                        // sa demi-largeur.
+                        // Un nombre impair de tuiles : la derniere garde sa
+                        // demi-largeur.
                         if (r + 1 < tuiles.length)
                           Expanded(child: tuiles[r + 1])
                         else
@@ -530,8 +522,8 @@ class _Indicateur extends StatelessWidget {
   }
 }
 
-/// Le publieur de la direction (ANNONCES-SIMPLES) : les publics ouverts par
-/// le serveur, avec leurs nombres, puis le publieur sur un seul ecran.
+/// Le publieur de la direction : les publics ouverts par le serveur, avec leurs
+/// nombres, puis le publieur sur un seul ecran.
 class _PublicationAdministration extends ConsumerWidget {
   const _PublicationAdministration({
     required this.onConfirmee,
@@ -648,8 +640,8 @@ class ChargementPublieur extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = t.com.annonces.publieur;
     final bool Function(CibleAnnonce)? filtre = retenir;
-    // L'`AsyncValue` se lit par `hasValue` / `hasError` (lib/CLAUDE.md) ; le
-    // filtre s'applique a la valeur seulement.
+    // L'`AsyncValue` se lit par `hasValue` / `hasError` ; le filtre s'applique
+    // a la valeur seulement.
     final AsyncValue<List<CibleAnnonce>> cibles = ref.watch(
       ciblesPublicationProvider(classeId),
     );

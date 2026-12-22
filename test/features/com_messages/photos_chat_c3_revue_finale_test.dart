@@ -1,14 +1,13 @@
-// C3 PHOTOS DU CHAT, revue adverse finale du 04/12/2026 (PR #814) :
 // 2. l'age d'un depot en attente vient de la BASE (`age_s` de
-//    `message_image_lire_depot`), par les providers de production
-//    (`imagesDuFil`, `SourceImagesPort`, `MessagesMetierSupabase`), sans
-//    horloge ni ancre injectees ;
+// `message_image_lire_depot`), par les providers de production (`imagesDuFil`,
+// `SourceImagesPort`, `MessagesMetierSupabase`), sans horloge ni ancre
+// injectees ;
 // 3. « Supprimer » dans les 10 minutes : la copie du serveur reste masquee,
-//    l'abandon est relance quand le delai du serveur est ecoule ; un echec
-//    vrai fait revenir la bulle avec sa phrase et « Supprimer » ;
+// l'abandon est relance quand le delai du serveur est ecoule ; un echec vrai
+// fait revenir la bulle avec sa phrase et « Supprimer » ;
 // 4. la liste des miniatures en echec : chaque photo cherche par ses autres
-//    sources (repli, secours du serveur) au lieu du reflet sans fin ; la
-//    liste est relue au retour du reseau.
+// sources (repli, secours du serveur) au lieu du reflet sans fin ; la liste est
+// relue au retour du reseau.
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -443,9 +442,6 @@ void main() {
     });
   });
 
-  // Revue adverse finale 2 du 04/12, point 1 : « Supprimer » pose d'abord
-  // l'intention en base ; l'abandon par la fonction Edge n'est plus qu'une
-  // acceleration.
   group('point 1 (revue 2) : l\'intention d\'abandon est posee en base', () {
     late List<String> appels;
 

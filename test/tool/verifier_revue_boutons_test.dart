@@ -1,8 +1,8 @@
-// Le controle `bouton-grise-conditionnel` (BOUTONS-GRISES-1) doit voir la
-// vraie forme d'un bouton grise : l'action d'un widget d'action qui vaut
-// `null` selon l'etat, ecrite en ternaire, en litteral ou par une variable.
-// Il ne doit pas confondre une ligne sans action (contenu), un envoi deja
-// parti ou le relais d'un composant du core.
+// Le controle `bouton-grise-conditionnel` doit voir la vraie forme d'un bouton
+// grise : l'action d'un widget d'action qui vaut `null` selon l'etat, ecrite en
+// ternaire, en litteral ou par une variable. Il ne doit pas confondre une ligne
+// sans action (contenu), un envoi deja parti ou le relais d'un composant du
+// core.
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/verifier_revue.dart';

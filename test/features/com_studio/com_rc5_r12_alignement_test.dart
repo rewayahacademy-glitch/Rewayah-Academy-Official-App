@@ -1,11 +1,10 @@
-// R-12 (decision du directeur, 05/10) : « Mode focus » et « Quitter le
-// focus » s'alignent au debut de leur ligne (a droite en arabe), apres ce
-// qui les precede ; ils ne sont plus repousses au bout de la ligne
-// (`WrapAlignment.spaceBetween`). Sur la vraie `StudioPage`, a 320 en texte
-// x2, 390, 1440 et en arabe.
+// R-12 : « Mode focus » et « Quitter le focus » s'alignent au debut de leur
+// ligne (a droite en arabe), apres ce qui les precede ; ils ne sont plus
+// repousses au bout de la ligne (`WrapAlignment.spaceBetween`). Sur la vraie
+// `StudioPage`, a 320 en texte x2, 390, 1440 et en arabe.
 //
-// Contre-preuve : a 71e3e555 (Wrap en `spaceBetween`), a 1440 le bouton
-// restait au bout de la ligne, loin de ce qui le precede.
+// Contre-preuve : a 71e3e555 (Wrap en `spaceBetween`), a 1440 le bouton restait
+// au bout de la ligne, loin de ce qui le precede.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

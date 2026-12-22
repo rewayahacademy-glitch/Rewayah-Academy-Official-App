@@ -1,12 +1,10 @@
-// H26 (pilote, 18/12/2026) : « la raison d'une annulation se lit partout ».
-// ELV-2-BIS a mis le motif sur les cartes et les details ; ici, les listes et
-// les endroits restes muets :
+// « la raison d'une annulation se lit partout ».
 // - l'historique de la famille (la liste, plus seulement le detail) ;
 // - « Ma classe » de l'eleve (la colonne d'etat) ;
 // - la page Classe de l'enseignant (les seances annulees avant la prochaine) ;
-// - la salle refusee a l'enseignant d'une seance annulee.
-// La meme phrase partout (regle 4), a la mesure du lecteur ; un texte long se
-// replie (regle 7).
+// - la salle refusee a l'enseignant d'une seance annulee. La meme phrase
+// partout (regle 4), a la mesure du lecteur ; un texte long se replie (regle
+// 7).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -283,7 +281,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        // L'heure et la date barrees (ANNUL-VIS-1), une seule annonce.
+        // L'heure et la date barrees, une seule annonce.
         expect(
           tester
               .widgetList<TexteHeureSeance>(

@@ -198,7 +198,7 @@ Future<void> _ouvrirFeuille(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// La seconde confirmation (directeur, 02/11/2026) : « Oui, rembourser ».
+/// La seconde confirmation : « Oui, rembourser ».
 Future<void> _oui(WidgetTester tester) async {
   await tester.tap(find.text(t.admin.finance.pai.rembOui));
   await tester.pumpAndSettle();

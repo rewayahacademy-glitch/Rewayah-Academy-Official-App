@@ -1,6 +1,6 @@
-// PERSONNES-PERF : les demandes de photos d'une meme image de l'ecran partent
-// en UN appel `photos_personnes` (au lieu d'un par avatar), une demande en vol
-// est rejointe, et la reponse rendue a chaque demandeur ne change pas.
+// Les demandes de photos d'une meme image de l'ecran partent en UN appel
+// `photos_personnes` (au lieu d'un par avatar), une demande en vol est
+// rejointe, et la reponse rendue a chaque demandeur ne change pas.
 
 import 'dart:async';
 import 'dart:convert';
@@ -14,7 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 String _id(int n) => '9e9c0000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
 
-/// PERF-C : un peu plus que la fenetre de regroupement des photos.
+/// Un peu plus que la fenetre de regroupement des photos.
 const Duration _apresFenetre = Duration(milliseconds: 80);
 
 void main() {
@@ -207,7 +207,7 @@ void main() {
         compteCourant: () => compte,
       );
       final Future<Map<String, SourcePhoto>> a = port.sources(<String>[_id(2)]);
-      // PERF-C : la demande part a la fin de la fenetre de regroupement.
+      // La demande part a la fin de la fenetre de regroupement.
       await Future<void>.delayed(_apresFenetre);
       compte = 'compte-b';
       final Future<Map<String, SourcePhoto>> b = port.sources(<String>[_id(2)]);
@@ -219,8 +219,8 @@ void main() {
     });
   });
 
-  // PERF-C (29/11/2026) : les URL signees d'une meme fenetre partent en un
-  // appel par seau ; un chemin que le lot ne signe pas est signe seul.
+  // Les URL signees d'une meme fenetre partent en un appel par seau ; un chemin
+  // que le lot ne signe pas est signe seul.
   group('PhotosSupabase.urlSignee (PERF-C)', () {
     late List<String> appels;
     late PhotosSupabase port;

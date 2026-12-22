@@ -20,7 +20,7 @@ import 'capacite_indisponible.dart';
 export '../comptable/modeles_comptable.dart'
     show IndicateursReserve, ModeObjectifReserve;
 
-/// La regle d'alimentation automatique (§9.3).
+/// La regle d'alimentation automatique.
 enum RegleAlimentation {
   /// Desactivee.
   desactivee,
@@ -38,7 +38,7 @@ enum RegleAlimentation {
   proposee,
 }
 
-/// La cadence d'alimentation (§9.4).
+/// La cadence d'alimentation.
 enum CadenceAlimentation {
   /// A chaque cycle de cloture.
   clotureCycle,
@@ -57,7 +57,7 @@ enum CadenceAlimentation {
 }
 
 /// La politique de la Reserve strategique, telle que la Direction l'a
-/// enregistree (§9.2 a §9.6).
+/// enregistree.
 @immutable
 class PolitiqueReserve {
   /// Cree la politique.
@@ -76,7 +76,7 @@ class PolitiqueReserve {
     this.auteur,
   });
 
-  /// La version (la Direction la fait evoluer, §9.6).
+  /// La version.
   final String version;
 
   /// Mode A (montant fixe) ou B (couverture en mois).
@@ -105,8 +105,8 @@ class PolitiqueReserve {
   /// Le seuil d'alerte « sous objectif », en pour mille de l'objectif.
   final int? seuilAlertePourMille;
 
-  /// Vrai quand tout retrait exige une validation supplementaire (§9.5,
-  /// R-FIN-10). Vrai par defaut chez la source.
+  /// Vrai quand tout retrait exige une validation supplementaire. Vrai par
+  /// defaut chez la source.
   final bool retraitSoumisValidation;
 
   /// La date d'effet.
@@ -174,12 +174,11 @@ class BrouillonPolitiqueReserve {
   final bool retraitSoumisValidation;
 }
 
-/// La politique de la Reserve (CPT-BR-12).
+/// La politique de la Reserve.
 abstract interface class PortPolitiqueReserve {
   /// La politique en vigueur (lecture : Comptable et Direction).
   Future<PolitiqueReserve> politique();
 
-  /// Les indicateurs §9.7 (lecture : W01, W04).
   Future<IndicateursReserve> indicateurs();
 
   /// Enregistre une nouvelle version (Direction seulement, cle
@@ -189,11 +188,11 @@ abstract interface class PortPolitiqueReserve {
     required String cleIdempotence,
   });
 
-  /// Le journal des versions (CPT-BR-17).
+  /// Le journal des versions.
   Future<List<EntreeJournal>> journal();
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-12).
+/// **Aucune source serveur a ce jour**.
 class PolitiqueReserveIndisponible implements PortPolitiqueReserve {
   /// Cree l'implementation.
   const PolitiqueReserveIndisponible();
@@ -226,10 +225,9 @@ final Provider<PortPolitiqueReserve> portPolitiqueReserveProvider =
       (Ref _) => const PolitiqueReserveIndisponible(),
     );
 
-/// La politique de la Reserve en vigueur (lecture, CPT-BR-12), lue par la
-/// Tresorerie du comptable et par la direction. Definie une seule fois
-/// (NETTOYAGE-1, 11/11/2026). Aucune retentative silencieuse : l'ecran a son
-/// bouton « Reessayer ».
+/// La politique de la Reserve en vigueur, lue par la Tresorerie du comptable et
+/// par la direction. Definie une seule fois. Aucune retentative silencieuse :
+/// l'ecran a son bouton « Reessayer ».
 final FutureProvider<PolitiqueReserve> politiqueReserveProvider =
     FutureProvider.autoDispose<PolitiqueReserve>(
       (Ref ref) => ref.watch(portPolitiqueReserveProvider).politique(),

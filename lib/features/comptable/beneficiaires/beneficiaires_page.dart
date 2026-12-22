@@ -1,18 +1,16 @@
-// Beneficiaires vus par le Comptable (FIN-CPT-W07, liste ; spec §16, §27.2,
-// §35). Constructeur pose par CPT-F ; ecrit par la voie CPT-BEN (CPT-BEN-1).
+// Beneficiaires vus par le Comptable.
 //
 // Une phrase de contexte, les filtres par etat du profil (pastilles avec leur
-// nombre, `?filtre=infos` depuis Aujourd'hui), puis un tableau dense sur
-// bureau et des cartes ailleurs (`DataCollection`) : beneficiaire, type,
-// destination **masquee par la source** (« Mobile money · Operateur A •••• 4423 »),
-// etat du profil, paiements en attente. Toucher une ligne ouvre son profil
-// (W07). Aucun « Modifier coordonnees » nulle part (R-FIN-11, 12) : la seule
-// ecriture possible, ailleurs, est celle du beneficiaire lui-meme.
+// nombre, `?filtre=infos` depuis Aujourd'hui), puis un tableau dense sur bureau
+// et des cartes ailleurs (`DataCollection`) : beneficiaire, type, destination
+// **masquee par la source** (« Mobile money · Operateur A •••• 4423 »), etat du
+// profil, paiements en attente. Toucher une ligne ouvre son profil (W07). Aucun
+// « Modifier coordonnees » nulle part : la seule ecriture possible, ailleurs,
+// est celle du beneficiaire lui-meme.
 //
 // Cinq etats : chargement (squelette), contenu, vide (aucun beneficiaire, ou
 // aucun avec ce filtre), erreur (reessayer), hors ligne. Tant que la source
-// n'existe pas (production, `CapaciteIndisponible('CPT-BR-06')`), l'ecran
-// reste « en preparation », sans un chiffre.
+// n'existe pas, l'ecran reste « en preparation », sans un chiffre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,16 +1,14 @@
-// L'effet liquide de la navigation (decisions du directeur du 10/11/2026,
-// relayees par le garde-cap) : quand on change d'onglet dans la pilule, le
-// fond de l'onglet ouvert est une goutte molle qui se deplace au ressort,
+// L'effet liquide de la navigation : quand on change d'onglet dans la pilule,
+// le fond de l'onglet ouvert est une goutte molle qui se deplace au ressort,
 // s'etire dans le sens du mouvement puis se reforme.
 //
-// LIQUIDE-MATIERE (corrections du directeur du 11/11/2026) : la pilule et
-// le cercle Compte sont deux morceaux de la meme matiere (meme fond, meme
-// ombre, aucun contour). D'une zone a l'autre, le cercle est TIRE hors de la
-// pilule, comme une goutte d'huile qui se detache de l'ile principale : il
-// s'approche, s'y fond (une seule forme), puis s'eloigne ; un cou concave
-// (le contour de l'union, deux arcs de Bezier tangents aux deux silhouettes)
-// s'amincit avec la distance, puis se rompt d'un coup ; les deux bords
-// reprennent leur forme d'un petit rebond. Au retour vers un onglet, le
+// La pilule et le cercle Compte sont deux morceaux de la meme matiere (meme
+// fond, meme ombre, aucun contour). D'une zone a l'autre, le cercle est TIRE
+// hors de la pilule, comme une goutte d'huile qui se detache de l'ile
+// principale : il s'approche, s'y fond (une seule forme), puis s'eloigne ; un
+// cou concave (le contour de l'union, deux arcs de Bezier tangents aux deux
+// silhouettes) s'amincit avec la distance, puis se rompt d'un coup ; les deux
+// bords reprennent leur forme d'un petit rebond. Au retour vers un onglet, le
 // cercle s'approche, un cou se forme et il est absorbe : la pilule le recoit
 // d'un rebond. La couleur de selection n'entre jamais dans le cou : elle ne
 // change que sur la destination, en fondu.
@@ -19,15 +17,15 @@
 // d'abord la barre flottante, ensuite les profils de l'Accueil.
 //
 // - Au repos, la goutte ne se dessine pas : la destination ouverte garde son
-//   propre fond (rien ne change a l'ecran tant que rien ne bouge).
+// propre fond (rien ne change a l'ecran tant que rien ne bouge).
 // - Les deux bords de la goutte suivent deux ressorts : celui de devant, plus
-//   raide, arrive le premier ; celui de derriere suit. La goutte s'etire,
-//   puis se reforme. Aucun rebond (`AppMouvement.ressort*`).
-// - Les positions sont mesurees sur la mise en page : le miroir arabe est
-//   donc naturel.
+// raide, arrive le premier ; celui de derriere suit. La goutte s'etire, puis se
+// reforme. Aucun rebond (`AppMouvement.ressort*`).
+// - Les positions sont mesurees sur la mise en page : le miroir arabe est donc
+// naturel.
 // - « Reduire les animations » : changement immediat, aucune goutte.
-// - Aucun geste n'est retenu : la goutte suit le toucher, elle ne le
-//   retarde jamais (DECISION-FLUIDITE).
+// - Aucun geste n'est retenu : la goutte suit le toucher, elle ne le retarde
+// jamais.
 
 import 'dart:math' as math;
 
@@ -159,9 +157,9 @@ class _EtatIndicateurLiquide extends State<IndicateurLiquide>
     _haut,
     _bas,
   ]);
-  // LIQUIDE-MATIERE : le decalage du cercle vers la pilule (en points), le
-  // rebond du cercle (autour de 0), celui du bout de la pilule (autour de 0)
-  // et le fondu de la couleur sur la destination.
+  // Le decalage du cercle vers la pilule (en points), le rebond du cercle
+  // (autour de 0), celui du bout de la pilule (autour de 0) et le fondu de la
+  // couleur sur la destination.
   late final AnimationController _decalage = AnimationController.unbounded(
     vsync: this,
   );
@@ -446,9 +444,9 @@ class _EtatIndicateurLiquide extends State<IndicateurLiquide>
     final int? zoneAvant = _zoneDe(_ancien);
     final int? zoneApres = _zoneDe(i);
     _ancien = i;
-    // LIQUIDE-MATIERE : d'une zone a l'autre (la pilule, le cercle), aucune
-    // goutte de couleur ne voyage : la goutte saute a sa place, et c'est le
-    // cercle qui se detache de la pilule (ou y est absorbe).
+    // D'une zone a l'autre (la pilule, le cercle), aucune goutte de couleur ne
+    // voyage : la goutte saute a sa place, et c'est le cercle qui se detache de
+    // la pilule (ou y est absorbe).
     if (!sauter &&
         widget.matiere != null &&
         zoneAvant != null &&
@@ -542,8 +540,7 @@ class _EtatIndicateurLiquide extends State<IndicateurLiquide>
     etat: this,
     enMouvement: _enMouvement,
     // Deux frontieres de repeint : la goutte se repeint seule a chaque image,
-    // sans entrainer la page au-dessus ni les onglets au-dessous (mesure
-    // CanvasKit du 11/11/2026).
+    // sans entrainer la page au-dessus ni les onglets au-dessous.
     child: RepaintBoundary(
       child: CustomPaint(
         // La couche du dessous : le cou de matiere entre les zones.
@@ -597,9 +594,9 @@ class CoucheLiquide extends StatelessWidget {
 }
 
 /// Le cercle (ou toute zone ronde) qui se detache de la pilule : il s'en
-/// approche, s'y fond, puis en est tire, et reprend sa forme d'un petit
-/// rebond (LIQUIDE-MATIERE, directeur, 11/11/2026). Pose autour de la zone,
-/// sous un [IndicateurLiquide] ; ailleurs, l'enfant tel quel.
+/// approche, s'y fond, puis en est tire, et reprend sa forme d'un petit rebond.
+/// Pose autour de la zone, sous un [IndicateurLiquide] ; ailleurs, l'enfant tel
+/// quel.
 class ReceptionLiquide extends StatelessWidget {
   /// Cree la reception.
   const ReceptionLiquide({required this.child, super.key});
@@ -636,9 +633,9 @@ class ReceptionLiquide extends StatelessWidget {
   }
 }
 
-/// La pilule dont le cercle se detache : son bout, du cote du cercle,
-/// reprend sa forme d'un petit rebond (LIQUIDE-MATIERE). Pose autour de la
-/// zone, sous un [IndicateurLiquide] ; ailleurs, l'enfant tel quel.
+/// La pilule dont le cercle se detache : son bout, du cote du cercle, reprend
+/// sa forme d'un petit rebond. Pose autour de la zone, sous un
+/// [IndicateurLiquide] ; ailleurs, l'enfant tel quel.
 class BordLiquide extends StatelessWidget {
   /// Cree le bord.
   const BordLiquide({required this.child, super.key});
@@ -677,10 +674,10 @@ class BordLiquide extends StatelessWidget {
   }
 }
 
-/// La couche du dessous : le cou de matiere entre la pilule et le cercle
-/// (LIQUIDE-MATIERE). Il se peint SOUS les zones : seule sa part entre elles
-/// se voit, de leur fond, sous leur ombre. Avec elles, il forme une seule
-/// silhouette continue : deux arcs de Bezier tangents aux deux silhouettes.
+/// La couche du dessous : le cou de matiere entre la pilule et le cercle. Il se
+/// peint SOUS les zones : seule sa part entre elles se voit, de leur fond, sous
+/// leur ombre. Avec elles, il forme une seule silhouette continue : deux arcs
+/// de Bezier tangents aux deux silhouettes.
 class _PeintreLiquide extends CustomPainter {
   _PeintreLiquide({required this.etat, required Listenable repaint})
     : super(repaint: repaint);

@@ -1,26 +1,27 @@
-// ADM-23 : « Importer les formulaires de candidature », cote direction.
+// « Importer les formulaires de candidature », cote direction.
 //
 // Importer une fois les reponses des formulaires Google, pour reconnaitre et
-// pre-remplir, sans creer de compte, d'invitation ni de candidature
-// (`CATALOGUE_ECRANS_RECRUTEMENT.md`, fiche ADM-23 ; spec consolidee 3.2). Route
-// `/admin/personnes/candidatures/import`, distincte de l'import des inscriptions.
+// pre-remplir, sans creer de compte, d'invitation ni de candidature. Route
+// `/admin/personnes/candidatures/import`, distincte de l'import des
+// inscriptions.
 //
-// **Capacite `candidatures.importer`** : le super administrateur seul, en double
-// verification (aal2 exigee en base). L'ecran lit `peutImporter` et
+// **Capacite `candidatures.importer`** : le super administrateur seul, en
+// double verification (aal2 exigee en base). L'ecran lit `peutImporter` et
 // `doubleVerificationRequise` ; il ne devine rien d'un role.
 //
-// Huit pas, une question chacun, jamais une fenetre : deposer le fichier, apercu,
-// colonnes, doublons, erreurs, comptes, confirmation, rapport. Sur telephone, les
-// pas se suivent sous une barre de progression ; sur tablette, les huit disques
-// sont en haut ; sur bureau, un rail des pas est au bord de debut et le pas au
-// bord de fin. Un seul bouton plein par pas, 16 sous son contenu.
+// Huit pas, une question chacun, jamais une fenetre : deposer le fichier,
+// apercu, colonnes, doublons, erreurs, comptes, confirmation, rapport. Sur
+// telephone, les pas se suivent sous une barre de progression ; sur tablette,
+// les huit disques sont en haut ; sur bureau, un rail des pas est au bord de
+// debut et le pas au bord de fin. Un seul bouton plein par pas, 16 sous son
+// contenu.
 //
-// Etats : chargement (`Skeleton` pendant l'analyse), contenu, vide (fichier sans
-// ligne), erreur (« L'analyse n'a pas abouti. » et « Reessayer »), hors ligne
-// (l'apercu reste, la confirmation n'est pas rendue), capacite indisponible,
-// acces refuse, double verification requise, fichier illisible, colonnes a
-// associer, ecart des comptes, jeton perime. Rien n'est dit importe avant la
-// reponse du serveur.
+// Etats : chargement (`Skeleton` pendant l'analyse), contenu, vide (fichier
+// sans ligne), erreur (« L'analyse n'a pas abouti. » et « Reessayer »), hors
+// ligne (l'apercu reste, la confirmation n'est pas rendue), capacite
+// indisponible, acces refuse, double verification requise, fichier illisible,
+// colonnes a associer, ecart des comptes, jeton perime. Rien n'est dit importe
+// avant la reponse du serveur.
 library;
 
 import 'dart:async';
@@ -135,9 +136,8 @@ class ImportFormulairesPage extends ConsumerWidget {
             construire: (CapacitesImportCandidatures c) =>
                 c.doubleVerificationRequise
                 ? EtatDoubleVerification(
-                    // CANDIDATS-FLUX (06/11/2026) : la montee en double
-                    // verification au geste (MFA-DIRECTION, 03/11/2026),
-                    // jamais une deconnexion.
+                    // La montee en double verification au geste, jamais une
+                    // deconnexion.
                     onAction: () => unawaited(_monter(context, ref)),
                   )
                 : _refus(),
@@ -163,10 +163,6 @@ class ImportFormulairesPage extends ConsumerWidget {
 }
 
 /// « Double verification requise » : le refus du serveur, en mots et en action.
-/// CANDIDATS-FLUX (06/11/2026) : l'action ouvre la feuille « Code de
-/// verification » de MFA-DIRECTION (`demanderDoubleVerification`), qui monte la
-/// session en `aal2` sans la fermer ; la PR 50 fermait la session, faute de
-/// cette feuille a l'epoque.
 class EtatDoubleVerification extends StatelessWidget {
   /// Cree l'etat.
   const EtatDoubleVerification({required this.onAction, super.key});

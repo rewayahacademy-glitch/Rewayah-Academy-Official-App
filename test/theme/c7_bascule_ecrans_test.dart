@@ -1,9 +1,5 @@
-// C7-BUGS 1 (directeur, 01/12/2026 : « j'ai change le theme de l'appareil en
-// plein cours et l'app a plante »), etape de reprise du 11/12 : le theme
-// bascule clair, sombre, systeme, plusieurs fois, sur les grands ecrans
-// (accueil, bureau, profil, espaces enseignant, adulte, controleur), avec une
-// animation en cours, par la racine reelle de l'application. Aucune exception
-// ne doit sortir, et le theme d'arrivee doit etre celui demande.
+// Aucune exception ne doit sortir, et le theme d'arrivee doit etre celui
+// demande.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

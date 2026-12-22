@@ -1,14 +1,13 @@
-// Lot PARTAGE-GENERIQUE (directeur, 11/11/2026 ; CAHIER-SALLE §7) : le
-// partage en direct est commun a tout support.
+// Le partage en direct est commun a tout support.
 //
-// Un support presente se decrit par un identifiant, une version, une page et
-// un nombre de pages (`ContenuPresente`). Ce fichier dit comment la salle
-// REND une page selon le support :
+// Un support presente se decrit par un identifiant, une version, une page et un
+// nombre de pages (`ContenuPresente`). Ce fichier dit comment la salle REND une
+// page selon le support :
 // - le Coran garde son lecteur (`PageCoranSalle`, hors de ce fichier) ;
-// - un support a pages d'images (livre de lecture, document converti en
-//   images a son depot) a un lecteur simple : [PageImageSupport] ;
+// - un support a pages d'images (livre de lecture, document converti en images
+// a son depot) a un lecteur simple : [PageImageSupport] ;
 // - un support que cette application ne connait pas rend un etat clair,
-//   [SupportIllisibleIci], jamais un ecran vide.
+// [SupportIllisibleIci], jamais un ecran vide.
 //
 // Le pointeur, l'ecriture, le glissement de page et « suivre la page » ne
 // lisent rien d'ici : ils travaillent sur la page a ratio fixe de

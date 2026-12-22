@@ -1,11 +1,8 @@
-// DUREE-INSECABLE-3 : captures de la carte de seance `CarteSession`
-// (Teaching Core) que DUREE-INSECABLE-2 n'avait pas : 390 et 1440 px, en
-// clair et en sombre, LTR et RTL, texte x1 et x2 ; plus 320 px texte x2 en
-// sombre. La duree prevue (« 45 min ») et le compte a rebours tiennent sur
-// une ligne et gardent leur ordre.
+// La duree prevue (« 45 min ») et le compte a rebours tiennent sur une ligne et
+// gardent leur ordre.
 //
 // Defaut connu, hors de cette etape : en RTL, la ponctuation d'un libelle
-// francais s'affiche inversee (reserve 4 de DUREE-INSECABLE-2).
+// francais s'affiche inversee.
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

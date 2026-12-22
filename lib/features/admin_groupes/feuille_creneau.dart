@@ -1,5 +1,3 @@
-// B2.2 bis (c), plan de nuit du pilote (24/10/2026) : « ajouter un creneau ».
-//
 // Une Classe peut se tenir plusieurs fois par semaine. La direction choisit un
 // jour et une heure (dans le fuseau de la Classe) ; le serveur repasse le
 // predicat d'affectation (memes refus, memes phrases que le deplacement) et
@@ -69,7 +67,7 @@ class FeuilleCreneau extends ConsumerStatefulWidget {
 class _FeuilleCreneauEtat extends ConsumerState<FeuilleCreneau> {
   int? _jour;
 
-  /// L'heure saisie, en minutes depuis minuit (RESTES-CL R-08 : 18:30 = 1110).
+  /// L'heure saisie, en minutes depuis minuit.
   int? _minutes;
   bool _envoi = false;
   String? _erreur;

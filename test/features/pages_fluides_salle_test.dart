@@ -1,12 +1,11 @@
-// PAGES-FLUIDES (directeur, 12/11/2026, apres une vraie seance) :
 // (12) « Les pages du Coran et de tout document sont trop pres des bords. Il
-// faut un cadre et des marges, pour lire sans que ca coince sur les cotes,
-// et pour laisser la place aux informations. »
+// faut un cadre et des marges, pour lire sans que ca coince sur les cotes, et
+// pour laisser la place aux informations. »
 //
-// Dans la vraie page `/salle` (`SallePage`, faux moteur du harnais) : a
-// 390 x 844 et a 1440 x 900, la page presentee a une marge laterale d'au
-// moins 16 dans sa boite, une reserve en haut et en bas, un arrondi, et rien
-// ne deborde. Ce n'est pas la preuve en production.
+// Dans la vraie page `/salle` (`SallePage`, faux moteur du harnais) : a 390 x
+// 844 et a 1440 x 900, la page presentee a une marge laterale d'au moins 16
+// dans sa boite, une reserve en haut et en bas, un arrondi, et rien ne deborde.
+// Ce n'est pas la preuve en production.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;

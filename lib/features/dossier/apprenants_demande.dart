@@ -4,8 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Un apprenant de la demande d'admission, tel que le titulaire le relit.
 typedef ApprenantDemande = ({String prenom, int? age, bool titulaire});
 
-/// Lit les apprenants de la demande (`mes_apprenants_demande`, admission,
-/// lot B) ; rend une liste vide sans source.
+/// Lit les apprenants de la demande ; rend une liste vide sans source.
 typedef LectureApprenantsDemande = Future<List<ApprenantDemande>> Function();
 
 Future<List<ApprenantDemande>> _lireSupabase() async {
@@ -36,7 +35,7 @@ final FutureProvider<List<ApprenantDemande>> apprenantsDemandeProvider =
       retry: (int _, Object _) => null,
     );
 
-/// Ou en est la demande d'admission, vue par la personne (admission, lot C).
+/// Ou en est la demande d'admission, vue par la personne.
 enum IssueDemandeFamille {
   /// La direction ne l'a pas encore decidee.
   enCours,
@@ -51,7 +50,7 @@ enum IssueDemandeFamille {
 /// La demande de la personne : son issue, la precision demandee, et, apres un
 /// refus, le modele du refus (`refus_general`, `refus_niveau`, `refus_besoins`,
 /// `refus_sans_reponse`) : la raison se lit dans l'application, pas seulement
-/// dans un courriel qui peut se perdre (audit famille, 22/11/2026).
+/// dans un courriel qui peut se perdre.
 typedef DemandeFamille = ({
   IssueDemandeFamille issue,
   String? precisions,
@@ -98,10 +97,9 @@ final FutureProvider<DemandeFamille?> demandeFamilleProvider =
     );
 
 /// Quand la demande a ete envoyee et quand la direction a decide (precisions
-/// demandees ou acceptation), tels que le serveur les rend
-/// (`ma_demande_admission`, PARCOURS-BOUT-EN-BOUT). Instants UTC : l'ecran les
-/// lit a l'heure de la personne. Aucune date inventee : `null` quand le
-/// serveur n'en donne pas.
+/// demandees ou acceptation), tels que le serveur les rend. Instants UTC :
+/// l'ecran les lit a l'heure de la personne. Aucune date inventee : `null`
+/// quand le serveur n'en donne pas.
 typedef DatesAdmission = ({DateTime? recueLe, DateTime? decisionLe});
 
 /// Lit les dates de `ma_demande_admission` ; `null` sans demande.

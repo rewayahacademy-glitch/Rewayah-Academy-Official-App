@@ -13,10 +13,10 @@ import 'pressable.dart';
 /// A grouped settings line. It contains presentation only: no profile write,
 /// provider, or navigation contract is coupled to this primitive.
 ///
-/// C'est aussi « la ligne qui se touche » de toute carte (lib/CLAUDE.md,
-/// K-54) : posee nue ([nue]) dans une carte qui porte deja fond et marge
-/// (`BentoTile`), sans icone de tete ([icon] nul), elle donne un titre, une
-/// legende et un chevron, et mene ailleurs ([lien]).
+/// C'est aussi « la ligne qui se touche » de toute carte : posee nue ([nue])
+/// dans une carte qui porte deja fond et marge (`BentoTile`), sans icone de
+/// tete ([icon] nul), elle donne un titre, une legende et un chevron, et mene
+/// ailleurs ([lien]).
 class SettingRow extends StatelessWidget {
   const SettingRow({
     required this.title,
@@ -35,12 +35,11 @@ class SettingRow extends StatelessWidget {
     this.enCours = false,
   });
 
-  /// Vrai : le geste de la ligne attend le serveur (H11-SUITE, directeur,
-  /// 18/12/2026 : « tout bouton qui attend le serveur montre son attente »).
-  /// L'anneau partage (`AttenteVivante`) prend la place du chevron et la
-  /// ligne ne se presse plus ; sur une ligne a [controle] (l'interrupteur
-  /// d'un reglage SENSIBLE), il se pose devant le controle, qui garde la
-  /// valeur relue, et l'ecran rend le controle inactif pendant l'attente.
+  /// Vrai : le geste de la ligne attend le serveur. L'anneau partage
+  /// (`AttenteVivante`) prend la place du chevron et la ligne ne se presse plus
+  /// ; sur une ligne a [controle] (l'interrupteur d'un reglage SENSIBLE), il se
+  /// pose devant le controle, qui garde la valeur relue, et l'ecran rend le
+  /// controle inactif pendant l'attente.
   final bool enCours;
 
   final String title;
@@ -65,33 +64,30 @@ class SettingRow extends StatelessWidget {
   final double? largeurControle;
 
   /// Vrai : la ligne est posee dans une carte qui porte deja le fond et la
-  /// marge (`BentoTile`, CORAN-CARTE-3). Ni fond, ni filet, ni marge propres :
-  /// le titre part du meme bord que le reste du contenu de la carte et le
-  /// chevron tombe sur son bord de fin. Hauteur : au moins la cible tactile
-  /// du mode (48, 72 en mode enfant), le texte pose en bas de cette cible
-  /// pour que l'air sous la derniere ligne soit celui de la carte. Titre et
-  /// legende a 8 (DESIGN-GOV, contrat A : titre et sous-titre). Chevron a la
-  /// taille du mode. Faux (defaut) : rendu inchange.
+  /// marge. Ni fond, ni filet, ni marge propres : le titre part du meme bord
+  /// que le reste du contenu de la carte et le chevron tombe sur son bord de
+  /// fin. Hauteur : au moins la cible tactile du mode (48, 72 en mode enfant),
+  /// le texte pose en bas de cette cible pour que l'air sous la derniere ligne
+  /// soit celui de la carte. Titre et legende a 8. Chevron a la taille du mode.
+  /// Faux (defaut) : rendu inchange.
   final bool nue;
 
   /// Vrai : annoncee comme lien (elle mene a un endroit, elle n'engage rien)
   /// plutot que comme bouton. Le titre, deja nom du lien, n'est pas relu.
   final bool lien;
 
-  /// Le nom lu de la ligne quand il differe du titre (NOUVEAUTES, 07/11/2026 :
-  /// « Preparer le fichier Wise du mois, nouveau »). Nul : le titre.
+  /// Le nom lu de la ligne quand il differe du titre. Nul : le titre.
   final String? libelleSemantique;
 
-  /// Vrai : le titre garde lui aussi la largeur de lecture (une phrase
-  /// d'etat, FLUIDITE-0). Faux par defaut : aucune autre ligne ne change.
+  /// Vrai : le titre garde lui aussi la largeur de lecture. Faux par defaut :
+  /// aucune autre ligne ne change.
   final bool titreLecture;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     final AppMetriques metriques = AppMetriques.of(context);
-    // H11-SUITE : une ligne en attente ne se presse plus (un second appui ne
-    // relance rien).
+    // Une ligne en attente ne se presse plus (un second appui ne relance rien).
     final active = enabled && onPress != null && !enCours;
     // Dans une [CarteLignes], la surface est celle de la carte : la ligne se
     // rend a plat, sans fond ni rayon ni filet propres (K-55).
@@ -159,8 +155,6 @@ class SettingRow extends StatelessWidget {
               Widget texte(String s, TextStyle style) => agrandi
                   ? TexteSansCoupure(s, style: style)
                   : Text(s, style: style);
-              // WEB-BUREAU, B4 : une description garde la largeur de lecture
-              // (800), meme dans une ligne qui occupe toute la colonne.
               Widget lecture(Widget enfant) => Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: ConstrainedBox(
@@ -261,8 +255,8 @@ class SettingRow extends StatelessWidget {
                       enCours &&
                       controle == null) ...<Widget>[
                     Ecart.hSm,
-                    // H11-SUITE : l'anneau prend la place du chevron, a sa
-                    // taille : rien ne bouge.
+                    // L'anneau prend la place du chevron, a sa taille : rien ne
+                    // bouge.
                     SizedBox.square(
                       dimension: AppSpacing.xl,
                       child: AttenteVivante(

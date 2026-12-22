@@ -13,7 +13,7 @@ import '../../core/photos/photo_personne.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 
-// Les lectures du Compte du tuteur (lot E du chantier Tuteur V1).
+// Les lectures du Compte du tuteur.
 //
 // Chaque provider passe par le PORT du contrat K6, jamais par un adaptateur :
 // le provider de production du port decide de la source (adaptateur reel ou
@@ -28,12 +28,12 @@ final FutureProvider<IdentiteTitulaire> identiteTitulaireProvider =
       return ref.watch(portIdentiteTitulaireProvider).lire();
     });
 
-/// EDIT-INFOS-PERSO (garde-cap, 12/11/2026) : vrai si la personne connectee
-/// peut changer son prenom et son nom. C'est la regle du serveur
-/// (`photo_adulte_moi()`, la meme que la garde `guard_profile_privileged_columns`
-/// applique a l'ecriture de ses noms : jamais un eleve mineur), lue par
-/// `peutPoserMaPhotoProvider` ; et l'ecriture doit etre branchee. Faux tant
-/// que rien n'est lu, et en cas d'erreur : l'action est absente.
+/// Vrai si la personne connectee peut changer son prenom et son nom. C'est la
+/// regle du serveur (`photo_adulte_moi()`, la meme que la garde
+/// `guard_profile_privileged_columns` applique a l'ecriture de ses noms :
+/// jamais un eleve mineur), lue par `peutPoserMaPhotoProvider` ; et l'ecriture
+/// doit etre branchee. Faux tant que rien n'est lu, et en cas d'erreur :
+/// l'action est absente.
 final FutureProvider<bool> peutModifierMonIdentiteProvider =
     FutureProvider.autoDispose<bool>((Ref ref) async {
       if (ref.watch(portIdentiteTitulaireProvider)
@@ -48,37 +48,35 @@ final FutureProvider<bool> peutModifierMonIdentiteProvider =
     }, retry: (int _, Object _) => null);
 
 // Les trois lectures d'argent et d'acces ci-dessous suivent la personne
-// connectee (revue FI-VAGUE-CORR-R, R7-04) : sur un appareil partage, la
-// personne suivante declenche une nouvelle lecture, jamais la valeur gardee
-// de la precedente (meme precedent que `monAccesProvider`).
+// connectee : sur un appareil partage, la personne suivante declenche une
+// nouvelle lecture, jamais la valeur gardee de la precedente (meme precedent
+// que `monAccesProvider`).
 
 /// L'acces de chaque profil eleve du foyer.
 final FutureProvider<List<AccesBeneficiaire>> accesFoyerProvider =
     FutureProvider<List<AccesBeneficiaire>>((Ref ref) async {
-      // R9 : apres la deconnexion, aucun appel (`acces_du_foyer` en 401).
+      // Apres la deconnexion, aucun appel (`acces_du_foyer` en 401).
       if (surveillerPersonneConnectee(ref) == null) {
         return const <AccesBeneficiaire>[];
       }
       return ref.watch(portAccesFoyerProvider).acces();
     });
 
-/// L'historique des paiements du foyer (indisponible tant que DB-CPT-03
-/// manque).
+/// L'historique des paiements du foyer.
 final FutureProvider<List<PaiementFoyer>> paiementsFoyerProvider =
     FutureProvider<List<PaiementFoyer>>((Ref ref) {
       surveillerPersonneConnectee(ref);
       return ref.watch(portPaiementsFoyerProvider).historique();
     });
 
-/// Les soldes des beneficiaires du foyer, pour le titulaire (EA-9 ;
-/// indisponibles tant que FI-BR-03, qui remplace EA-BR-23, manque).
+/// Les soldes des beneficiaires du foyer, pour le titulaire.
 final FutureProvider<SoldesFoyer> soldesFoyerProvider =
     FutureProvider<SoldesFoyer>((Ref ref) {
       surveillerPersonneConnectee(ref);
       return ref.watch(portPaiementsFoyerProvider).soldes();
     });
 
-/// Le canal d'aide de l'academie (indisponible tant que DB-CPT-07 manque).
+/// Le canal d'aide de l'academie.
 final FutureProvider<CanalSupport?> canalSupportProvider =
     FutureProvider<CanalSupport?>(
       (Ref ref) => ref.watch(portSupportProvider).canal(),
@@ -97,14 +95,13 @@ final FutureProvider<bool> profilEleveTitulaireExisteProvider =
 /// Une date en toutes lettres : « 30 octobre 2026 », « 1er novembre 2026 »
 /// (R8-05), en heure locale.
 ///
-/// DATE-ARABE-ISOLAT (garde-cap, 12/11/2026) : en arabe, le gabarit isole
-/// chaque morceau (jour, mois, annee) ; une phrase qui isole a son tour la
-/// date entiere (« Paiement du {date} », « expire le {date} ») donnait un isolat
-/// exterieur sans lettre forte, donc de gauche a droite, et la date se lisait
-/// a l'envers (annee, mois, jour). La marque de lettre arabe (U+061C, forte
-/// de droite a gauche) en tete lui donne le sens de l'interface
-/// ([enTeteArabe], `core/i18n/isolat_bidi.dart`) : une seule solution, a la
-/// source.
+/// En arabe, le gabarit isole chaque morceau (jour, mois, annee) ; une phrase
+/// qui isole a son tour la date entiere (« Paiement du {date} », « expire le
+/// {date} ») donnait un isolat exterieur sans lettre forte, donc de gauche a
+/// droite, et la date se lisait a l'envers (annee, mois, jour). La marque de
+/// lettre arabe (U+061C, forte de droite a gauche) en tete lui donne le sens de
+/// l'interface ([enTeteArabe], `core/i18n/isolat_bidi.dart`) : une seule
+/// solution, a la source.
 String dateLongue(DateTime date) {
   final DateTime locale = date.toLocal();
   final String texte = t.compte.tuteur.dateLongue(

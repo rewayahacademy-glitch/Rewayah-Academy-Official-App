@@ -29,23 +29,22 @@ import 'liste_appareils_eleve.dart';
 
 /// `/tuteur/foyer/:eleveId/appareils` : les appareils d'un profil eleve.
 ///
-/// Composition (manifeste section 2, contenu de l'ancienne capture « Profil »
-/// #33, rendu des lignes de Mon compte #6) : titre et phrase « Gerez les
-/// appareils autorises pour ... », UN groupe a filets (une ligne par appareil,
-/// son action « Retirer »), puis l'action dominante « Connecter un appareil »
-/// (emetteur QR du lot), puis deux encarts d'explication. Bureau : la liste et
-/// l'action a gauche, les explications a droite.
+/// Composition : titre et phrase « Gerez les appareils autorises pour ... », UN
+/// groupe a filets (une ligne par appareil, son action « Retirer »), puis
+/// l'action dominante « Connecter un appareil » (emetteur QR du lot), puis deux
+/// encarts d'explication. Bureau : la liste et l'action a gauche, les
+/// explications a droite.
 ///
 /// Honnetete :
 /// - aucune limite codee : le plafond reel est verifie par le serveur a la
-///   creation du code, et l'emetteur le dit (DB-APP-04) ;
-/// - le retrait se confirme, attend la reponse du service et dit qu'un
-///   appareil deja connecte le reste jusqu'a sa deconnexion (DB-APP-03) ;
-/// - « Appareil actuel » n'est pas affiche : la vue ne rend pas l'empreinte
-///   de l'appareil (C05 3.2 point 15).
+/// creation du code, et l'emetteur le dit ;
+/// - le retrait se confirme, attend la reponse du service et dit qu'un appareil
+/// deja connecte le reste jusqu'a sa deconnexion ;
+/// - « Appareil actuel » n'est pas affiche : la vue ne rend pas l'empreinte de
+/// l'appareil (C05 3.2 point 15).
 ///
-/// Etats : chargement (squelette), contenu, vide (aucun appareil), erreur
-/// (« Reessayer »), hors ligne (sans donnees : etat hors ligne ; avec donnees :
+/// Etats : chargement (squelette), contenu, vide (aucun appareil), erreur («
+/// Reessayer »), hors ligne (sans donnees : etat hors ligne ; avec donnees :
 /// retrait masque et phrase), profil introuvable.
 class AppareilsElevePage extends ConsumerStatefulWidget {
   /// Cree la page.
@@ -184,8 +183,7 @@ class _AppareilsElevePageState extends ConsumerState<AppareilsElevePage> {
 
     final Widget corps;
     if (horsLigne && !donnees.hasValue) {
-      // Le bandeau de `PageShell` dit le reseau, le bloc dit ce qui manque
-      // (EA-HL-DOUBLE-1).
+      // Le bandeau de `PageShell` dit le reseau, le bloc dit ce qui manque.
       corps = EtatSansDonnees(
         quoi: t.appareils.eleve.sansDonnees,
         onAction: () => relireAppareilsFoyer(ref),

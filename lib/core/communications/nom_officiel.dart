@@ -1,8 +1,7 @@
-// Le nom d'un compte officiel (directeur, 16/11/2026 ; 17/11/2026 : « il
-// s'appelle Ra_Praxis, Ra = Rewayah Academy », « supprime l'effet italique ») :
-// le nom affiche est « #Ra_Praxis », avec le « # » devant, SANS italique. Il est
-// rendu par l'application a partir de l'indicateur `officiel` du compte, comme
-// « #Ra_staff » (`MarqueStaff`) : jamais range dans le nom en base.
+// Le nom d'un compte officiel : le nom affiche est « #Ra_Praxis », avec le « #
+// » devant, SANS italique. Il est rendu par l'application a partir de
+// l'indicateur `officiel` du compte, comme « #Ra_staff » (`MarqueStaff`) :
+// jamais range dans le nom en base.
 //
 // **Seule regle** : la ligne de conversation, l'en-tete du fil, l'auteur d'une
 // bulle et la fiche du profil passent par ce fichier.

@@ -9,24 +9,21 @@ import '../theme/app_palette.dart';
 import '../theme/app_typography.dart';
 import 'montant_argent.dart';
 
-/// Un montant sensible (`SensitiveAmount`, spec Finance operationnelle §7.1 ;
-/// CPT-F), masque par-dessus [MontantArgent], sans second formateur.
+/// Un montant sensible, masque par-dessus [MontantArgent], sans second
+/// formateur.
 ///
-/// - **masque par defaut** a chaque session, revele par la bascule globale
-///   (`visibiliteMontantsProvider`, R-FIN-01 a 03) ;
-/// - **masque de longueur fixe par devise** (DR-06) : « •• •••,•• $ » pour
-///   10 $ comme pour 1 000 000 $, pour ne jamais trahir l'ordre de grandeur ;
-///   une devise sans decimales perd la virgule, rien d'autre ;
-/// - lu « Montant masque » par un lecteur d'ecran (spec §46), jamais le
-///   chiffre ; affiche, il est lu avec sa devise par [MontantArgent] ;
+/// - **masque par defaut** a chaque session, revele par la bascule globale ;
+/// - **masque de longueur fixe par devise** : « •• •••,•• $ » pour 10 $ comme
+/// pour 1 000 000 $, pour ne jamais trahir l'ordre de grandeur ; une devise
+/// sans decimales perd la virgule, rien d'autre ;
+/// - lu « Montant masque » par un lecteur d'ecran, jamais le chiffre ; affiche,
+/// il est lu avec sa devise par [MontantArgent] ;
 /// - chiffres tabulaires et meme corps que [MontantArgent] : la colonne ne
-///   bouge pas quand on revele.
+/// bouge pas quand on revele.
 ///
 /// Pour la confirmation d'un payout, qui doit **toujours** montrer le montant
-/// exact (§7.5, R-FIN-04), on pose un [MontantArgent] directement : ce
-/// widget n'a volontairement aucun parametre « toujours visible ».
-///
-/// **Fichier gele apres CPT-F** (`20_comptable/02_DECOUPAGE.md`, liste A).
+/// exact, on pose un [MontantArgent] directement : ce widget n'a volontairement
+/// aucun parametre « toujours visible ».
 class MontantSensible extends ConsumerWidget {
   /// Cree le montant.
   const MontantSensible(

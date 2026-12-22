@@ -1,5 +1,5 @@
-// La matrice des roles de la salle en tests purs : un test par ligne
-// « jamais » (pilotage 10_classe/V/01_MATRICE_ROLES.md section 6).
+// La matrice des roles de la salle en tests purs : un test par ligne « jamais
+// ».
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -88,9 +88,8 @@ void main() {
 
       test('$r : Commandes de l eleve seulement, ni pagination active, ni '
           'affichages', () {
-        // TB-4 (TB14) : rien de l'enseignant chez l'eleve. TB-10 (plan V2
-        // §19.3 point 4) : ses propres Commandes (lecture, focus, ecriture
-        // accordee), jamais celles de l'enseignant.
+        // Rien de l'enseignant chez l'eleve. Ses propres Commandes (lecture,
+        // focus, ecriture accordee), jamais celles de l'enseignant.
         for (final EtatDemoSalle e in EtatDemoSalle.values) {
           expect(_vue(r, e).commandesCompletes, isFalse);
           expect(_vue(r, e).voitPaginationCommandes, isFalse);
@@ -170,9 +169,7 @@ void main() {
 
     test('jamais Agrandir au dock : Micro, Camera, Tableau, Quitter '
         '(TB-4, S0.3)', () {
-      // TB-2 (VIS-01, D5) : Reseau quitte la barre ; TB-4 : Supports et
-      // Outils passent dans les Commandes, Partager n'est pas repris. S0.3 :
-      // le tableau blanc s'ouvre de la barre (rendu seulement avec
+      // S0.3 : le tableau blanc s'ouvre de la barre (rendu seulement avec
       // `ActionsSeance.onTableau`).
       expect(_vue(r).commandesDock, <CommandeDock>[
         CommandeDock.micro,
@@ -185,8 +182,8 @@ void main() {
     test('la ligne d etat ne porte pas son propre nom', () {
       expect(_vue(r).ligneEtat, isNot(contains('Sayyida')));
       expect(_vue(r).ligneEtat, 'Classe An-Nour · La séance se poursuit.');
-      // DUREE-INSECABLE-4 : la duree suit le nom de la Classe, donc sans
-      // ancre de sens au milieu de la ligne ; elle reste insecable.
+      // La duree suit le nom de la Classe, donc sans ancre de sens au milieu de
+      // la ligne ; elle reste insecable.
       expect(
         _vue(r, EtatDemoSalle.repos).ligneEtat,
         'Classe An-Nour · 32\u00A0min restantes',
@@ -324,7 +321,7 @@ void main() {
     test('camera non autorisee : aucun bouton Camera pour l eleve', () {
       for (final RoleSeance r in _eleves) {
         final VueSeance v = _vue(r).copyWith(cameraAutorisee: false);
-        // TB-2 (VIS-01) : Agrandir a quitte la barre de l'appel.
+        // Agrandir a quitte la barre de l'appel.
         expect(v.commandesDock, <CommandeDock>[
           CommandeDock.micro,
           CommandeDock.quitter,

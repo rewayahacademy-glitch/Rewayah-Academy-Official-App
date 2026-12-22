@@ -1,10 +1,6 @@
-// Captures avant / apres de la revue du directeur (CARTES-ECART-1, HIER-1) :
-// reglages du compte (cartes collees), tableau de bord de la direction
-// (tuiles et lignes serrees).
-//
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Meme fichier lance sur la base (avant) puis sur la branche (apres) : seul
-// `CAPTURE_DIR` change. Voir LISEZ-MOI.md.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Meme
+// fichier lance sur la base (avant) puis sur la branche (apres) : seul
+// `CAPTURE_DIR` change.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

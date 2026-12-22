@@ -1,5 +1,5 @@
-/// ABSENCE-PERIODE (11/12/2026) : la section « Absences annoncées » du
-/// planning de la direction (guide de l'enseignant, partie 6, ligne A3).
+/// La section « Absences annoncées » du planning de la direction (guide de
+/// l'enseignant, partie 6, ligne A3).
 ///
 /// Une ligne par absence annoncee par un enseignant : en cours, a venir, et
 /// celles ou l'enseignant n'est pas revenu a la date (la Classe est a confier :

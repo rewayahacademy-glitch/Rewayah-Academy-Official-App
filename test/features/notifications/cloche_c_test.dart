@@ -1,7 +1,6 @@
-// CLOCHE-C (directeur, 21/11/2026, DECISION-ANNONCES-NOTIFS-2026-11-21) : la
-// cloche ouvre un panneau ancre de 400 (840 et plus) ou une feuille du bas ;
-// trois onglets avec leur nombre, une ligne par element, detail, fermeture
-// avec « Annuler », « Tout marquer comme lu », 20 a la fois, tous les etats.
+// La cloche ouvre un panneau ancre de 400 (840 et plus) ou une feuille du bas ;
+// trois onglets avec leur nombre, une ligne par element, detail, fermeture avec
+// « Annuler », « Tout marquer comme lu », 20 a la fois, tous les etats.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -217,7 +216,7 @@ void main() {
           find.textContaining('Tout sur les séances', findRichText: true),
           findsWidgets,
         );
-        // ANNONCES-SANS-GOOGLE : aucune traduction, donc aucun « texte original ».
+        // Aucune traduction, donc aucun « texte original ».
         expect(find.text('Voir le texte original'), findsNothing);
         expect(find.textContaining('automatiquement'), findsNothing);
         await tester.tap(find.byKey(ContenuCloche.cleRetourListe));

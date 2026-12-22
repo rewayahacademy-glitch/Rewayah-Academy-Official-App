@@ -27,7 +27,7 @@ class VueFocusClasse extends ConsumerWidget {
   /// Cree le rendu focus.
   const VueFocusClasse({this.pageFeuilletee, super.key});
 
-  /// La page du feuillet (MUSHAF-MODES), ou `null` pour la page ouverte.
+  /// La page du feuillet, ou `null` pour la page ouverte.
   final int? pageFeuilletee;
 
   @override
@@ -54,7 +54,7 @@ class VueFocusClasse extends ConsumerWidget {
 
     if (vue.etat == EtatLecteur.indisponible) {
       return Center(
-        // CHARGEMENT-CODE-1 (K-59) : une phrase vraie par cause.
+        // Une phrase vraie par cause.
         child: PageNonArrivee(
           page: vue.numero,
           cause: vue.causeEchec ?? CauseEchecPage.inconnue,
@@ -63,9 +63,8 @@ class VueFocusClasse extends ConsumerWidget {
         ),
       );
     }
-    // Revue du pilote (04/12, point 6) : la page qui arrive n'est pas une
-    // page vide. Le squelette, puis au-dela de 20 s « la page n'est pas
-    // arrivee » et « Reessayer », comme le lecteur.
+    // Le squelette, puis au-dela de 20 s « la page n'est pas arrivee » et «
+    // Reessayer », comme le lecteur.
     if (vue.etat == EtatLecteur.chargement) {
       return AttentePageCoran(
         page: vue.numero,
@@ -89,9 +88,9 @@ class VueFocusClasse extends ConsumerWidget {
       etat.plageFocus,
     );
 
-    // MUSHAF-MODES : meme rendu que la lecture agrandie (texte continu, rosace
-    // en ligne), plus le surlignage discret de la plage que l'enseignant
-    // designe ; hors classe, la page ouverte en entier, sans phrase d'aide.
+    // Meme rendu que la lecture agrandie (texte continu, rosace en ligne), plus
+    // le surlignage discret de la plage que l'enseignant designe ; hors classe,
+    // la page ouverte en entier, sans phrase d'aide.
     if (vue.estMadina15) {
       return ColonneContinueDeLaPage(
         vue: vue,

@@ -1,6 +1,5 @@
-// RECHERCHE-LIVRAISON, D2 : l'adaptateur de `rechercher_personne_par_matricule`
-// (RECH-BACK-3), sur un faux serveur HTTP local. Ce que le serveur rend decide ;
-// l'adaptateur ne devine rien : un eleve, ou le meme vide ; une panne leve.
+// Ce que le serveur rend decide ; l'adaptateur ne devine rien : un eleve, ou le
+// meme vide ; une panne leve.
 
 import 'dart:convert';
 import 'dart:io';

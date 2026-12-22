@@ -1,8 +1,7 @@
-// COMPTE-ENSEIGNANT-IDENTITE (garde-cap, 12/11/2026) : le Compte de
-// l'enseignant ouvre les pages du titulaire du compte, communes au tuteur
-// (« Informations personnelles », « Methode de connexion »), sur son vrai
-// routeur ; le retour ramene a son Compte. La page Informations lit le fuseau
-// du profil par `mon_horloge` : sans fuseau, « Heure de cet appareil »,
+// Le Compte de l'enseignant ouvre les pages du titulaire du compte, communes au
+// tuteur (« Informations personnelles », « Methode de connexion »), sur son
+// vrai routeur ; le retour ramene a son Compte. La page Informations lit le
+// fuseau du profil par `mon_horloge` : sans fuseau, « Heure de cet appareil »,
 // jamais une ville supposee. Donnees fictives.
 
 import 'dart:async';
@@ -115,7 +114,7 @@ Future<GoRouter> _monter(WidgetTester tester, String depart) async {
             routeur = ref.read(routeurProvider);
             routeur.go(depart);
             // La langue courante et ses delegues : l'arabe se lit de droite a
-            // gauche (capture LETTRE-SERVEUR).
+            // gauche.
             return MaterialApp.router(
               theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
               locale: TranslationProvider.of(contexte).flutterLocale,
@@ -196,8 +195,8 @@ void main() {
       expect(find.byType(ProfilEnseignantPage), findsOneWidget);
     });
 
-    // LETTRE-SERVEUR : la lettre aux candidats enseignants, depuis le Compte ;
-    // le serveur decide qui la lit (ici le port n'est pas branche).
+    // La lettre aux candidats enseignants, depuis le Compte ; le serveur decide
+    // qui la lit (ici le port n'est pas branche).
     testWidgets('la ligne de la lettre ouvre /lire/lettre-enseignants', (
       WidgetTester tester,
     ) async {
@@ -271,9 +270,9 @@ void main() {
     });
   });
 
-  // R3 : le Compte de l'enseignant et les deux pages qu'il ouvre, 390, clair
-  // (theme du routeur) ; sombre et arabe pour les pages communes. Donnees
-  // fictives. Jamais sans CAPTURE_DIR.
+  // Le Compte de l'enseignant et les deux pages qu'il ouvre, 390, clair (theme
+  // du routeur) ; sombre et arabe pour les pages communes. Donnees fictives.
+  // Jamais sans CAPTURE_DIR.
   group('Capture : compte de l enseignant', skip: sautSansCapture, () {
     testWidgets('compte_390_clair', (WidgetTester tester) async {
       await _monter(tester, Routes.enseignantProfil);
@@ -281,7 +280,7 @@ void main() {
       await stabiliser(tester);
       debugPrint('PNG ${await capturerVue(tester, 'compte_390_clair')}');
     });
-    // LETTRE-SERVEUR : la ligne de la lettre dans le Compte, fr et ar.
+    // La ligne de la lettre dans le Compte, fr et ar.
     for (final (String nom, AppLocale langue) in <(String, AppLocale)>[
       ('fr', AppLocale.fr),
       ('ar', AppLocale.ar),

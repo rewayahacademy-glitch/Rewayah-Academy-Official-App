@@ -1,11 +1,8 @@
-// Les profils de paiement vus par le personnel (spec §16, §19, §27.2, §35 ;
-// CPT-BR-06). Pose par CPT-F avec son interface complete ; **propriete de la
-// voie CPT-BEN ensuite** (`20_comptable/02_DECOUPAGE.md`, liste B).
+// Les profils de paiement vus par le personnel.
 //
-// **Aucune ecriture de coordonnees par le personnel** (R-FIN-11, 12) : voir
-// un statut, une representation masquee, demander une mise a jour, relancer
-// (fil metier « Profil de paiement », CPT-COM), suspendre selon capacite,
-// marquer une verification requise. La lecture par la Direction depend de CPT-Q1.
+// **Aucune ecriture de coordonnees par le personnel** : voir un statut, une
+// representation masquee, demander une mise a jour, relancer, suspendre selon
+// capacite, marquer une verification requise.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,7 +63,7 @@ class ProfilPaiementBeneficiaire {
   /// L'identite.
   final IdentiteBeneficiaire identite;
 
-  /// L'etat du profil (§38, §18).
+  /// L'etat du profil.
   final EtatProfilPaiement etat;
 
   /// La methode masquee, s'il y en a une.
@@ -107,7 +104,7 @@ class FiltreBeneficiaires {
   final String? recherche;
 }
 
-/// Les beneficiaires (CPT-BR-06).
+/// Les beneficiaires.
 abstract interface class PortBeneficiairesPaiement {
   /// La liste, filtree.
   Future<List<ProfilPaiementBeneficiaire>> liste(FiltreBeneficiaires filtre);
@@ -127,16 +124,11 @@ abstract interface class PortBeneficiairesPaiement {
   /// Reprend les payouts.
   Future<ProfilPaiementBeneficiaire> reprendre(String beneficiaireId);
 
-  /// Marque la methode comme necessitant une verification (§16.2).
-  Future<ProfilPaiementBeneficiaire> marquerVerificationRequise(
-    String beneficiaireId,
-  );
-
-  /// Le journal d'un profil (CPT-BR-17).
+  /// Le journal d'un profil.
   Future<List<EntreeJournal>> journal(String beneficiaireId);
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-06).
+/// **Aucune source serveur a ce jour**.
 class BeneficiairesPaiementIndisponibles implements PortBeneficiairesPaiement {
   /// Cree l'implementation.
   const BeneficiairesPaiementIndisponibles();
@@ -166,11 +158,6 @@ class BeneficiairesPaiementIndisponibles implements PortBeneficiairesPaiement {
       Future<ProfilPaiementBeneficiaire>.error(_manque);
 
   @override
-  Future<ProfilPaiementBeneficiaire> marquerVerificationRequise(
-    String beneficiaireId,
-  ) => Future<ProfilPaiementBeneficiaire>.error(_manque);
-
-  @override
   Future<List<EntreeJournal>> journal(String beneficiaireId) =>
       Future<List<EntreeJournal>>.error(_manque);
 }
@@ -181,9 +168,8 @@ final Provider<PortBeneficiairesPaiement> portBeneficiairesPaiementProvider =
       (Ref _) => const BeneficiairesPaiementIndisponibles(),
     );
 
-/// PORTS-COMPTABLE, point 6 (garde-cap, 11/11/2026) : vrai quand les profils
-/// de paiement des beneficiaires ont un serveur, c'est-a-dire quand
-/// [portBeneficiairesPaiementProvider] n'est plus
+/// Point 6 : vrai quand les profils de paiement des beneficiaires ont un
+/// serveur, c'est-a-dire quand [portBeneficiairesPaiementProvider] n'est plus
 /// [BeneficiairesPaiementIndisponibles]. Faux en production : ni l'onglet
 /// Beneficiaires ni « Relancer » ne sont montres, jamais grises.
 final Provider<bool> beneficiairesOuvertsProvider = Provider<bool>(

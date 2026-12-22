@@ -70,10 +70,10 @@ List<Color> couleursCiel() => <Color>[
 /// `web/index.html`).
 const double reservePiedOuverture = AppSpacing.respiration;
 
-/// Le bord du pied (reprise du pilote, 04/12/2026) : 24 points, ou la zone
-/// sure du bas plus 8 quand elle est plus grande (iPhone installe : 34 + 8 =
-/// 42), pour que « Reessayer » reste hors de la zone du geste de retour a
-/// l'accueil. Meme regle que `.ouverture-pied` de `web/index.html`
+/// Le bord du pied : 24 points, ou la zone sure du bas plus 8 quand elle est
+/// plus grande (iPhone installe : 34 + 8 = 42), pour que « Reessayer » reste
+/// hors de la zone du geste de retour a l'accueil. Meme regle que
+/// `.ouverture-pied` de `web/index.html`
 /// (`max(24px, calc(env(safe-area-inset-bottom) + 8px))`).
 double bordPiedOuverture(double zoneSure) =>
     math.max(AppSpacing.xxl, zoneSure + AppSpacing.sm);
@@ -111,17 +111,15 @@ const double boitePraxisBas = 0.02;
 /// ([praxis]) et le haut du pied ([piedHaut]), le pied gardant [reserve] de
 /// hauteur (son bord compris).
 ///
-/// ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « RIEN SUR LE LOGO ») : un
-/// seul bloc, centre dans la hauteur de l'ecran, de haut en bas : le logo
-/// seul (rien au-dessus, rien dessus), 64 points de vide, Praxis, 24 points,
-/// le pied (la barre et la phrase de Praxis). Si le bloc ne tient pas,
-/// Praxis rapetisse d'abord, le logo jamais ; rien ne se chevauche. [rtl] ne
-/// change rien (bloc centre).
+/// Un seul bloc, centre dans la hauteur de l'ecran, de haut en bas : le logo
+/// seul (rien au-dessus, rien dessus), 64 points de vide, Praxis, 24 points, le
+/// pied (la barre et la phrase de Praxis). Si le bloc ne tient pas, Praxis
+/// rapetisse d'abord, le logo jamais ; rien ne se chevauche. [rtl] ne change
+/// rien (bloc centre).
 ///
 /// Le logo a sa taille d'avant (55 % de la largeur, 256 au plus, l'ancien
-/// `EcranDemarrage.largeurLogo`), bornee a 18 % de la hauteur, jamais sous
-/// le minimum du vertical. Meme calcul que `geo()` de `web/index.html`.
-/// **Pure.**
+/// `EcranDemarrage.largeurLogo`), bornee a 18 % de la hauteur, jamais sous le
+/// minimum du vertical. Meme calcul que `geo()` de `web/index.html`. **Pure.**
 ({Rect logo, double sol, double praxis, double? piedHaut}) placeOuverture(
   Size taille,
   double reserve, {
@@ -201,8 +199,8 @@ Geo geoOuverture(
 /// Les positions des couleurs de [couleursCiel].
 const List<double> positionsCiel = <double>[0, 0.2, 0.375, 0.5, 1];
 
-/// Le ciel seul : le degrade du decor, cale sur l'horizon de [geo]. Il ne
-/// bouge pas (ni porte ni route sur les ecrans de chargement, 16/12/2026).
+/// Le ciel seul : le degrade du decor, cale sur l'horizon de [geo]. Il ne bouge
+/// pas.
 class CielPeintre extends CustomPainter {
   /// Peint le ciel de [geo] ; [sombre] distingue les deux themes.
   CielPeintre(this.geo, {required this.sombre});
@@ -359,8 +357,9 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
   /// La hauteur du pied a la premiere image, avant sa mesure : la place de la
   /// barre de la page (16), sa phrase a la taille de texte de la personne
   /// (texte agrandi compris, interligne 1,5 comme la page), et son bord
-  /// ([bordPiedOuverture]). La meme formule que la page. Sans cela, la premiere image prendrait 64 et le pied
-  /// mesure ensuite ferait glisser le logo et Praxis (revue du 04/12/2026).
+  /// ([bordPiedOuverture]). La meme formule que la page. Sans cela, la premiere
+  /// image prendrait 64 et le pied mesure ensuite ferait glisser le logo et
+  /// Praxis.
   double _piedEstime(BuildContext context) {
     final Widget pied = widget.pied;
     if (pied is! PiedScenePraxis || pied.suite != null) return 0;
@@ -396,7 +395,7 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
             placeOuverture(geo.taille, reserve, rtl: geo.rtl);
         final Rect logo = place.logo;
         final double? piedHaut = place.piedHaut;
-        // Les mots de Praxis restent sous le logo (ECRAN-CHARGEMENT-LOGO).
+        // Les mots de Praxis restent sous le logo.
         regie.th.plafondMots = logo.bottom + AppSpacing.lg;
         return Stack(
           fit: StackFit.expand,
@@ -496,17 +495,14 @@ class PiedScenePraxis extends StatelessWidget {
   /// Ce qui s'ajoute quand l'attente dure.
   final Widget? suite;
 
-  /// La disposition de l'attente longue de l'ouverture HTML
-  /// (`.ouverture-lent` : la phrase, 16 points, puis le bouton ; ni barre ni
-  /// sa place). Seconde reprise du pilote du 04/12/2026 : le meme etat a la
-  /// meme mise en page des deux cotes.
+  /// La disposition de l'attente longue de l'ouverture HTML (`.ouverture-lent`
+  /// : la phrase, 16 points, puis le bouton ; ni barre ni sa place).
   final bool suiteDessous;
 
-  /// La place de la barre de la page au-dessus de la phrase : 4 de barre et
-  /// 12 d'ecart (`.ouverture-barre`, `gap: 12px`). Flutter ne dessine pas la
-  /// barre mais garde sa place : le pied a la meme hauteur des deux cotes,
-  /// donc la meme reserve, et rien ne saute au passage (revue finale du
-  /// 04/12/2026).
+  /// La place de la barre de la page au-dessus de la phrase : 4 de barre et 12
+  /// d'ecart (`.ouverture-barre`, `gap: 12px`). Flutter ne dessine pas la barre
+  /// mais garde sa place : le pied a la meme hauteur des deux cotes, donc la
+  /// meme reserve, et rien ne saute au passage.
   static const double placeBarre = AppSpacing.lg;
 
   /// La phrase : 16 points, demi-gras (`labelLarge`), interligne 1,5 comme

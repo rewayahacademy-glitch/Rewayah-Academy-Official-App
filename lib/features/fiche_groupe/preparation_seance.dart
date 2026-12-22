@@ -10,7 +10,7 @@ import '../../core/tc_parcours/libelles_parcours.dart';
 import '../salle/page_classe.dart';
 import '../salle/position_reprise.dart';
 
-/// La preparation pedagogique de la prochaine seance d'un groupe (CL-4.4).
+/// La preparation pedagogique de la prochaine seance d'un groupe.
 ///
 /// Trois elements au plus, ceux de la spec : le support prevu, la position de
 /// reprise et l'objectif. Aucune note de cours, aucun « point a renforcer »
@@ -34,9 +34,9 @@ class PreparationSeance {
   /// L'objectif de la seance.
   final String? objectif;
 
-  /// La derniere page du Coran presentee dans la Classe, lue au serveur
-  /// (CAHIER-C1) : l'ecran la dit « On reprend page N ». Une valeur, pas un
-  /// texte, pour suivre la langue de l'ecran.
+  /// La derniere page du Coran presentee dans la Classe, lue au serveur :
+  /// l'ecran la dit « On reprend page N ». Une valeur, pas un texte, pour
+  /// suivre la langue de l'ecran.
   final int? pageReprise;
 
   /// Vrai quand rien n'est renseigne.
@@ -67,9 +67,9 @@ class ProjectionEleve {
     this.lectureEchouee = false,
   });
 
-  /// Les intentions du travail donne encore a faire (« A apprendre · A
-  /// revoir »), lues au serveur. Jamais montrees sous « Objectif » : ce ne
-  /// sont pas des objectifs du programme (pilote, 08/11/2026).
+  /// Les intentions du travail donne encore a faire (« A apprendre · A revoir
+  /// »), lues au serveur. Jamais montrees sous « Objectif » : ce ne sont pas
+  /// des objectifs du programme.
   final String? travailAPreparer;
 
   /// Vrai quand la lecture du serveur a echoue : la fiche dit « Non
@@ -77,10 +77,10 @@ class ProjectionEleve {
   /// une absence de donnee.
   final bool lectureEchouee;
 
-  /// L'objectif en cours de l'eleve, en texte neutre (fiche ENS-11, EN-4).
+  /// L'objectif en cours de l'eleve, en texte neutre.
   final String? objectif;
 
-  /// La presence recente, en texte neutre, sans jugement (fiche ENS-11).
+  /// La presence recente, en texte neutre, sans jugement.
   final String? presenceRecente;
 
   /// La page de reprise, en texte lisible (« Page 24 »).
@@ -94,12 +94,12 @@ class ProjectionEleve {
   final String? cleAvatar;
 }
 
-/// La preparation de la prochaine seance d'un groupe. CAHIER-C1
-/// (06/11/2026) : la position de reprise vient du serveur, la derniere page
-/// presentee dans la salle ([pageRepriseClasseProvider]). `null` tant que
-/// rien n'est connu (lecture, echec, aucune page) : jamais une page supposee.
-/// Le support prevu et l'objectif restent sans source (C2, programme en
-/// donnees). La demonstration la surcharge.
+/// La preparation de la prochaine seance d'un groupe. La position de reprise
+/// vient du serveur, la derniere page presentee dans la salle
+/// ([pageRepriseClasseProvider]). `null` tant que rien n'est connu (lecture,
+/// echec, aucune page) : jamais une page supposee. Le support prevu et
+/// l'objectif restent sans source (C2, programme en donnees). La demonstration
+/// la surcharge.
 final ProviderFamily<PreparationSeance?, String> preparationSeanceProvider =
     Provider.family<PreparationSeance?, String>((Ref ref, String groupeId) {
       final int? page = ref.watch(
@@ -161,10 +161,9 @@ class LigneProjectionEleve {
 
 /// Les lignes pedagogiques des eleves d'une Classe, cote serveur.
 abstract interface class PortProjectionsEleves {
-  /// Les lignes des eleves actifs de la Classe [groupeId], par `studentId`.
-  /// Le serveur ne rend rien a qui n'enseigne pas la Classe (titulaire, ou
-  /// remplacant actif depuis ROSTER-REMPLACANT, 08/11/2026) : la carte reste
-  /// vide, sans erreur.
+  /// Les lignes des eleves actifs de la Classe [groupeId], par `studentId`. Le
+  /// serveur ne rend rien a qui n'enseigne pas la Classe : la carte reste vide,
+  /// sans erreur.
   Future<Map<String, LigneProjectionEleve>> projectionsDeLaClasse(
     String groupeId,
   );

@@ -1,10 +1,9 @@
-// BANDE-BARRE (garde-cap, 11/11/2026, decision du directeur) : relever les
-// ecrans sous NavShell ou une bande de couleur se voit sous la barre
-// flottante. Vrai routeur, sessions de test (aucune donnee reelle), 390 x
-// 844, clair et sombre, tuteur d'abord. Prefixe lu dans `CAPTURE_PREFIXE`
-// (« apres » par defaut).
+// Relever les ecrans sous NavShell ou une bande de couleur se voit sous la
+// barre flottante. Vrai routeur, sessions de test (aucune donnee reelle), 390 x
+// 844, clair et sombre, tuteur d'abord. Prefixe lu dans `CAPTURE_PREFIXE` («
+// apres » par defaut).
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'dart:io';
 

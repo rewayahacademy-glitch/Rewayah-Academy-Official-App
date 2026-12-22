@@ -1,12 +1,12 @@
-// CAP29-0 : le socle de la bibliotheque d'administration.
+// Le socle de la bibliotheque d'administration.
 //
 // Ce que le test prouve : la fonction est atteignable au clic reel depuis
-// Pedagogie, en sixieme position entre Programmes et Qualite (CAP29-01) ;
-// les routes existent ; le port absent dit « disponible au branchement
-// serveur » ; sans la capacite de lecture, « pas d'acces » ; une lecture en
-// echec propose « Reessayer » ; le double de demonstration porte au moins 200
-// supports, tous les types et tous les etats, filtre et pagine par curseur
-// sans total, et respecte l'immuabilite d'une version publiee.
+// Pedagogie, en sixieme position entre Programmes et Qualite ; les routes
+// existent ; le port absent dit « disponible au branchement serveur » ; sans la
+// capacite de lecture, « pas d'acces » ; une lecture en echec propose «
+// Reessayer » ; le double de demonstration porte au moins 200 supports, tous
+// les types et tous les etats, filtre et pagine par curseur sans total, et
+// respecte l'immuabilite d'une version publiee.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/admin_domaine.dart';

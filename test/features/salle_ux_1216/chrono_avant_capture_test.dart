@@ -1,8 +1,8 @@
-// SALLE-UX-1216, verificateur independant (16/12/2026) : avant l'heure
-// officielle, « Debut a HH:MM » est dans LA capsule du chrono (meme hauteur,
-// meme surface, meme encre que le decompte), et non en texte nu. Captures :
-// ile du telephone et en-tete de l'ordinateur, clair et sombre, avant et
-// apres T0 (`CAPTURE_DIR=... flutter test ...`). La salle reduite :
+// Verificateur independant : avant l'heure officielle, « Debut a HH:MM » est
+// dans LA capsule du chrono (meme hauteur, meme surface, meme encre que le
+// decompte), et non en texte nu. Captures : ile du telephone et en-tete de
+// l'ordinateur, clair et sombre, avant et apres T0
+// (`CAPTURE_DIR=... flutter test ...`). La salle reduite :
 // `test/features/salle_seance/barre_reduite_dynamique_test.dart`.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -142,7 +142,7 @@ void main() {
           await capturer(tester, 'chrono-apres-$nom');
         }
         expect(avant.hauteur, apres.hauteur);
-        // SALLE-UX-SUITE-1216 : aucun saut au debut officiel.
+        // Aucun saut au debut officiel.
         expect(avant.haut, apres.haut);
         expect(avant.ligne, apres.ligne);
         expect(avant.fond, apres.fond);

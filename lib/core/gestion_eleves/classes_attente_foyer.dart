@@ -1,8 +1,8 @@
-// CL-SANS-PROF (directeur, 01/12/2026) : un eleve place dans une classe qui
-// attend son enseignant a sa place ; la famille voit « Classe confirmee,
-// enseignant a venir ». Une seule lecture groupee pour tout le foyer
-// (`classes_attente_enseignant_foyer`, migration 20261210208000, index
-// seulement) : l'ecran filtre par eleve, il ne relit rien par profil.
+// Un eleve place dans une classe qui attend son enseignant a sa place ; la
+// famille voit « Classe confirmee, enseignant a venir ». Une seule lecture
+// groupee pour tout le foyer (`classes_attente_enseignant_foyer`, migration
+// 20261210208000, index seulement) : l'ecran filtre par eleve, il ne relit rien
+// par profil.
 //
 // Une classe sans enseignant n'apparait pas dans `mes_groupes_famille_v`
 // (jointure sur l'enseignant) et n'a aucune seance : sans cette lecture,
@@ -43,7 +43,6 @@ class ClasseAttenteFoyer {
               (
                 jour: (c['jour'] as num).toInt(),
                 heure: (c['heure'] as num).toInt(),
-                // HORAIRES-MINUTES (20261210216000) : 18:30 ; absente, 0.
                 minute: c['minute'] is num ? (c['minute'] as num).toInt() : 0,
               ),
       ],

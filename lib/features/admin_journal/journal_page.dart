@@ -185,8 +185,6 @@ class _JournalPageEtat extends ConsumerState<JournalPage> {
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     return PageShell(
       titre: t.admin.journal.titre,
@@ -259,17 +257,17 @@ class _Entete extends ConsumerWidget {
       children: <Widget>[
         const BandeauChaineJournal(),
         Ecart.vLg,
-        // FILTRES-1 : la periode et les deux menus sur UNE rangee qui defile
+        // La periode et les deux menus sur UNE rangee qui defile
         // (`RangeeFiltres`). La periode ne depend d'aucune lecture : elle
         // s'affiche meme quand les filtres de la base n'ont pas pu etre lus.
         //
         // **Deux menus, et non deux rangees de pastilles.** Le vocabulaire
-        // d'evenements et la liste des acteurs vivent en base et grandissent
-        // a chaque migration : les rendre en pastilles produisait une
-        // vingtaine de boutons qui repoussaient le journal sous le pli, et
-        // l'accent y decorait un inventaire au lieu de porter la selection.
-        // La periode, elle, a trois valeurs fixes : c'est un vrai selecteur,
-        // elle reste en pastilles.
+        // d'evenements et la liste des acteurs vivent en base et grandissent a
+        // chaque migration : les rendre en pastilles produisait une vingtaine
+        // de boutons qui repoussaient le journal sous le pli, et l'accent y
+        // decorait un inventaire au lieu de porter la selection. La periode,
+        // elle, a trois valeurs fixes : c'est un vrai selecteur, elle reste en
+        // pastilles.
         RangeeFiltres(
           filtres: <Widget>[
             for (final PeriodeJournal p in PeriodeJournal.values)
@@ -361,11 +359,9 @@ class BandeauChaineJournal extends ConsumerWidget {
 
     final TextStyle stylePhrase = textes.bodySmall ?? const TextStyle();
     return AppCard(
-      // PAGESHELL-200-1e : a 320 px en texte x2, la pastille (« Integrite
-      // inconnue ») et la phrase cote a cote debordaient de 17 px. Quand la
-      // pastille, mesuree telle qu'elle se rend, et le mot le plus long de
-      // la phrase ne tiennent pas cote a cote, la pastille passe au-dessus
-      // de la phrase, au debut de la ligne (decide par delegation le 09/10).
+      // Quand la pastille, mesuree telle qu'elle se rend, et le mot le plus
+      // long de la phrase ne tiennent pas cote a cote, la pastille passe
+      // au-dessus de la phrase, au debut de la ligne.
       child: _PastilleEtPhrase(
         motLePlusLong: largeurMotLePlusLong(
           context,
@@ -375,8 +371,8 @@ class BandeauChaineJournal extends ConsumerWidget {
         ),
         children: <Widget>[
           StatusPill(libelle: contenu.$1, ton: contenu.$2),
-          // COUPE-MOTS-1 : la phrase passe a la ligne entre ses mots, jamais
-          // dans un mot, ni au trait d'union de « ci-dessous ».
+          // La phrase passe a la ligne entre ses mots, jamais dans un mot, ni
+          // au trait d'union de « ci-dessous ».
           TexteSansCoupure(
             contenu.$3,
             style: stylePhrase,
@@ -457,8 +453,7 @@ class _Corps extends StatelessWidget {
 
     if (entrees.isEmpty) {
       // Un journal vide sous filtre est une impasse dont on peut sortir ; un
-      // journal vide tout court est une bonne nouvelle, pas une panne
-      // (`02-regles-ux.md` section 6).
+      // journal vide tout court est une bonne nouvelle, pas une panne.
       return _defilant(
         filtre
             ? EmptyState(
@@ -540,10 +535,6 @@ class _PiedDePage extends StatelessWidget {
 }
 
 /// Les six colonnes du journal, valables pour le tableau comme pour la carte.
-///
-/// Exposee plutot que privee : c'est elle que le test de `ADM-04` interroge
-/// pour verifier que la colonne identifiante est bien le type d'evenement, sans
-/// avoir a deduire la regle du pixel rendu.
 List<ColonneDonnees<EntreeJournal>> colonnesJournal() =>
     <ColonneDonnees<EntreeJournal>>[
       ColonneDonnees<EntreeJournal>(
@@ -621,12 +612,10 @@ String libelleEvenement(String type) => switch (type) {
   'demande_tranchee' => t.admin.journal.evtDemandeTranchee,
   'regle_posee' => t.admin.journal.evtReglePosee,
   'regle_close' => t.admin.journal.evtRegleClose,
-  // Les cinq ci-dessous manquaient : les lots `AGT-01`, `CTR-01` et `N2` ont
-  // ajoute leurs evenements en base sans ajouter leur libelle ici. Le repli
-  // faisait alors exactement son travail, et l'ecran affichait
-  // `agent_session_opened` a cote de « Dossier d'identite consulte ». La
-  // liste de reference est la base elle-meme : les chaines litterales passees
-  // a `log_sensitive_access()`.
+  // Le repli faisait alors exactement son travail, et l'ecran affichait
+  // `agent_session_opened` a cote de « Dossier d'identite consulte ». La liste
+  // de reference est la base elle-meme : les chaines litterales passees a
+  // `log_sensitive_access()`.
   'agent_token_issued' => t.admin.journal.evtAgentJetonEmis,
   'agent_token_revoked' => t.admin.journal.evtAgentJetonRevoque,
   'agent_session_opened' => t.admin.journal.evtAgentSessionOuverte,
@@ -674,15 +663,14 @@ String _date(DateTime quand) =>
     '${quand.day.toString().padLeft(2, '0')}/'
     '${quand.month.toString().padLeft(2, '0')}/${quand.year}';
 
-// HEURES-PROFIL H2 : a l'heure du profil.
 String _heure(DateTime quand) => heureChezMoi(quand);
 
 /// La pastille puis la phrase du bandeau de la chaine : cote a cote quand la
-/// pastille et le mot le plus long de la phrase y tiennent, sinon la
-/// pastille au-dessus de la phrase, au debut de la ligne (PAGESHELL-200-1e).
+/// pastille et le mot le plus long de la phrase y tiennent, sinon la pastille
+/// au-dessus de la phrase, au debut de la ligne.
 ///
-/// La pastille est mesuree par sa propre largeur intrinseque : son style
-/// reel (`StatusPill` et son fond), et non une copie de sa geometrie.
+/// La pastille est mesuree par sa propre largeur intrinseque : son style reel
+/// (`StatusPill` et son fond), et non une copie de sa geometrie.
 class _PastilleEtPhrase extends MultiChildRenderObjectWidget {
   const _PastilleEtPhrase({
     required this.motLePlusLong,

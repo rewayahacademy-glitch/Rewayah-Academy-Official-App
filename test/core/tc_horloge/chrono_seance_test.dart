@@ -1,4 +1,4 @@
-// LIVE-CHRONO-01 : le chrono est une fonction pure des horodatages.
+// Le chrono est une fonction pure des horodatages.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
@@ -275,8 +275,6 @@ void main() {
     });
   });
 
-  // Directeur, 11/11/2026 : a zero le chrono continue en croissant, dans la
-  // limite du depassement regle par la direction.
   group('depassement', () {
     final BornesChrono avecDepassement = BornesChrono(
       debutUtc: t0,

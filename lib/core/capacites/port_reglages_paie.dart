@@ -1,10 +1,9 @@
-// Les reglages de la paie que la direction fixe elle-meme (lot REGLAGES-PAIE,
-// 11/12/2026). Aujourd'hui un seul : le minimum de versement des gains de
-// remplacement (P5 du guide de l'enseignant, migration 20261211261000). Les
-// seances de remplacement d'un enseignant s'additionnent ; elles lui sont
-// versees quand leur total atteint ce minimum, sinon elles attendent le mois
-// suivant. Le serveur garde la lecture et le geste (direction, compte
-// valide) ; rien n'est calcule ici.
+// Les reglages de la paie que la direction fixe elle-meme. Aujourd'hui un seul
+// : le minimum de versement des gains de remplacement (P5 du guide de
+// l'enseignant, migration 20261211261000). Les seances de remplacement d'un
+// enseignant s'additionnent ; elles lui sont versees quand leur total atteint
+// ce minimum, sinon elles attendent le mois suivant. Le serveur garde la
+// lecture et le geste (direction, compte valide) ; rien n'est calcule ici.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,9 +55,7 @@ class ReglagesPaie {
   final List<MinimumAVenir> minimumsAVenir;
 }
 
-/// Les reglages du point de fin de seance que la direction change
-/// (POINT-DE-SEANCE, `point_seance.*` dans `app_config` ; REGLAGES-PAIE
-/// point 2, migration 20261211297100).
+/// Les reglages du point de fin de seance que la direction change.
 @immutable
 class ReglagesPointSeance {
   /// Cree les reglages.
@@ -110,8 +107,8 @@ class ReglagePaieRefuse implements Exception {
   String toString() => 'ReglagePaieRefuse($raison)';
 }
 
-/// H1-SUITE (18/12/2026) : pourquoi une seance terminee n'a pas de paie
-/// ecrite, telle que le serveur la nomme (`paie_seances_a_regler`).
+/// Pourquoi une seance terminee n'a pas de paie ecrite, telle que le serveur la
+/// nomme (`paie_seances_a_regler`).
 enum CauseSeancePaie {
   /// La politique du jour de la seance n'a aucun taux par eleve (octobre
   /// 2026, v1.0.0) : la direction fixe le montant.
@@ -134,10 +131,9 @@ enum CauseSeancePaie {
   /// restee ouverte : aucune decision ne s'y ecrit, la relire la ferme.
   dejaPayee,
 
-  /// H16-CAISSE (directeur, 18/12/2026, Q11) : la paie est due, mais les
-  /// fonds clients engages et la tresorerie libre ne la couvrent pas ; rien
-  /// n'est verse, la seance attend que l'argent arrive (voir
-  /// [SeancePaie.fonds]).
+  /// La paie est due, mais les fonds clients engages et la tresorerie libre ne
+  /// la couvrent pas ; rien n'est verse, la seance attend que l'argent arrive
+  /// (voir [SeancePaie.fonds]).
   fondsInsuffisants,
 
   /// Une autre cause : le calcul se reprend.
@@ -230,8 +226,8 @@ class DecisionSeancePaie {
   final DateTime? le;
 }
 
-/// H16-CAISSE (18/12/2026) : une paie due que l'argent ne couvre pas encore,
-/// telle que le serveur l'a constatee au dernier essai.
+/// Une paie due que l'argent ne couvre pas encore, telle que le serveur l'a
+/// constatee au dernier essai.
 @immutable
 class FondsSeancePaie {
   /// Cree le constat.
@@ -365,23 +361,23 @@ class SeancePaie {
   /// payee : la ligne restee ouverte est fermee, la paie reste celle ecrite.
   final bool dejaPayee;
 
-  /// H13 (18/12/2026) : les examens de la paie de ce cours (contestation
-  /// d'un enseignant, signalement), ouverts ou decides ; vide sinon.
+  /// Les examens de la paie de ce cours (contestation d'un enseignant,
+  /// signalement), ouverts ou decides ; vide sinon.
   final List<ExamenPaie> examens;
 
-  /// H16-CAISSE : ce qui est du et ce qui manque quand la paie attend
-  /// l'argent ([CauseSeancePaie.fondsInsuffisants]) ; `null` sinon.
+  /// Ce qui est du et ce qui manque quand la paie attend l'argent
+  /// ([CauseSeancePaie.fondsInsuffisants]) ; `null` sinon.
   final FondsSeancePaie? fonds;
 
   /// Vrai quand un examen de ce cours attend la decision de la direction.
   bool get examenOuvert => examens.any((ExamenPaie e) => e.decision == null);
 }
 
-/// H16-TER (19/12/2026) : la somme qui manquait a la tresorerie libre pour
-/// rembourser une famille. Le remboursement est parti (il n'est jamais
-/// refuse) ; la direction remet la somme, puis le dit par son seul geste,
-/// « J'ai remis la somme ». Tout est ecrit par le serveur
-/// (`private.h16ter_manque_json`) ; rien n'est calcule ici.
+/// La somme qui manquait a la tresorerie libre pour rembourser une famille. Le
+/// remboursement est parti (il n'est jamais refuse) ; la direction remet la
+/// somme, puis le dit par son seul geste, « J'ai remis la somme ». Tout est
+/// ecrit par le serveur (`private.h16ter_manque_json`) ; rien n'est calcule
+/// ici.
 @immutable
 class SommeARemettre {
   /// Cree la ligne.
@@ -450,8 +446,8 @@ class SeancesPaieADecider {
   /// Les seances, de la plus ancienne a la plus recente.
   final List<SeancePaie> seances;
 
-  /// H16-TER : les sommes a remettre, de la plus ancienne a la plus recente ;
-  /// vide quand rien ne manque (ou d'un serveur d'avant le lot).
+  /// Les sommes a remettre, de la plus ancienne a la plus recente ; vide quand
+  /// rien ne manque (ou d'un serveur d'avant le lot).
   final List<SommeARemettre> manques;
 
   /// Vrai quand rien n'attend la direction.
@@ -511,7 +507,7 @@ abstract interface class PortReglagesPaie {
   /// serveur a ecrits.
   Future<ReglagesPointSeance> fixerPointSeance(ReglagesPointSeance reglages);
 
-  /// H1-SUITE : les seances terminees dont la paie attend une decision.
+  /// Les seances terminees dont la paie attend une decision.
   Future<SeancesPaieADecider> seancesADecider();
 
   /// Paie la seance [seanceId] au montant [montantMineur] fixe par la
@@ -530,10 +526,10 @@ abstract interface class PortReglagesPaie {
   /// ecrite (toujours en file si la cause demeure).
   Future<SeancePaie> reprendreSeance(String seanceId);
 
-  /// H16-TER : « J'ai remis la somme » sur la ligne [ligne], avec la [cle] du
-  /// geste (la meme a chaque nouvel essai). Rend la ligne telle que le
-  /// serveur l'a ecrite (qui, quand) ; une ligne deja fermee est rendue
-  /// telle qu'elle est. Une ligne introuvable devient [SeancePaieRefusee]
+  /// « J'ai remis la somme » sur la ligne [ligne], avec la [cle] du geste (la
+  /// meme a chaque nouvel essai). Rend la ligne telle que le serveur l'a ecrite
+  /// (qui, quand) ; une ligne deja fermee est rendue telle qu'elle est. Une
+  /// ligne introuvable devient [SeancePaieRefusee]
   /// ([RefusSeancePaie.dejaReglee]) ; un refus de droit remonte tel quel.
   Future<SommeARemettre> remettreSomme({
     required int ligne,
@@ -613,8 +609,7 @@ final reglagesPointSeanceProvider =
       (Ref ref) => ref.watch(portReglagesPaieProvider).lirePointSeance(),
     );
 
-/// H1-SUITE : les seances dont la paie attend la direction, relues apres
-/// chaque geste.
+/// Les seances dont la paie attend la direction, relues apres chaque geste.
 ///
 /// Trois essais espaces au plus, puis « Reessayer » a la main ; aucun pour un
 /// serveur d'avant le lot (le bloc n'est pas rendu).

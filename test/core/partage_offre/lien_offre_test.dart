@@ -1,7 +1,6 @@
-// CAND-06 : le lien de l'offre. Toujours le site public, jamais l'application
-// (directeur, 14/11/2026), dans la langue de la carte ; la configuration
-// (`SITE_URL`) choisit l'origine quand elle est valide et n'est pas
-// l'application. Le lien ne porte aucun parametre.
+// Toujours le site public, jamais l'application, dans la langue de la carte ;
+// la configuration (`SITE_URL`) choisit l'origine quand elle est valide et
+// n'est pas l'application. Le lien ne porte aucun parametre.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,9 +1,9 @@
-// Les elements enregistres (`SavedForLater`, spec section 8.3 ; COM-BR-12).
+// Les elements enregistres.
 //
 // « Enregistrer » garde une REFERENCE vers l'objet canonique (message,
 // publication, element du Studio), jamais une copie metier concurrente. Tant
-// qu'aucun contrat serveur n'existe, le port de production dit
-// « indisponible » et l'ecran ne propose pas l'action.
+// qu'aucun contrat serveur n'existe, le port de production dit « indisponible »
+// et l'ecran ne propose pas l'action.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,9 +39,8 @@ abstract interface class PortElementsEnregistres {
   Future<void> retirer(ObjetLie objet);
 }
 
-/// Les elements enregistres tant qu'aucun contrat n'existe (COM-BR-12) :
-/// chaque appel echoue avec [CapaciteIndisponible], jamais une liste vide
-/// inventee.
+/// Les elements enregistres tant qu'aucun contrat n'existe : chaque appel
+/// echoue avec [CapaciteIndisponible], jamais une liste vide inventee.
 class ElementsEnregistresIndisponibles implements PortElementsEnregistres {
   /// Cree l'implementation.
   const ElementsEnregistresIndisponibles();

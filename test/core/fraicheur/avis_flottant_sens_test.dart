@@ -1,7 +1,6 @@
-// LOT 4 ter : l'avis en haut (`AvisFlottant`, sous `CoucheAvis`) suit le sens
-// du texte. En arabe : l'icone a droite, la croix a gauche, le texte calé au
-// debut (a droite). En francais et en anglais : rien ne bouge (icone a
-// gauche, croix a droite, texte a gauche).
+// En arabe : l'icone a droite, la croix a gauche, le texte calé au debut (a
+// droite). En francais et en anglais : rien ne bouge (icone a gauche, croix a
+// droite, texte a gauche).
 //
 // Le sens vient de la langue de l'application (`MaterialApp.locale`, comme
 // `app.dart`), pose AU-DESSUS de la couche des avis : c'est ainsi que

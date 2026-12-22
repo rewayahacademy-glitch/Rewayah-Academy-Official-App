@@ -1,5 +1,5 @@
-// EA-3 : Ma classe de l'eleve adulte, atteinte depuis la VRAIE coquille
-// adulte en tapant la VRAIE destination « Ma classe » (K-07), puis ses etats.
+// Ma classe de l'eleve adulte, atteinte depuis la VRAIE coquille adulte en
+// tapant la VRAIE destination « Ma classe » (K-07), puis ses etats.
 
 import 'dart:async';
 
@@ -98,7 +98,6 @@ void main() {
     expect(find.byType(MaClasseAdultePage), findsOneWidget);
     // Des sections, pas d'onglets (R3, E13).
     expect(find.byType(TabBar), findsNothing);
-    // L'identite et la carte de seance CL-4, sans fork.
     expect(find.byType(IdentiteGroupe), findsOneWidget);
     expect(find.text(DonneesClasseDemo.classe), findsWidgets);
     expect(find.byType(CarteSession), findsOneWidget);
@@ -297,7 +296,7 @@ void main() {
     );
     expect(find.text(t.classe.entree.horsLigne), findsOneWidget);
     expect(find.text(t.classe.entree.rejoindre), findsNothing);
-    // EA-HL-DOUBLE-1 : avec donnees, le bandeau seul dit « hors ligne ».
+    // Avec donnees, le bandeau seul dit « hors ligne ».
     expectAvecDonnees();
   });
 
@@ -316,7 +315,7 @@ void main() {
 
     expect(find.byType(MaClasseAdultePage), findsOneWidget);
     expect(find.byWidgetPredicate(estHorsLigne), findsOneWidget);
-    // EA-HL-DOUBLE-1 : le bandeau dit le reseau, le bloc dit ce qui manque.
+    // Le bandeau dit le reseau, le bloc dit ce qui manque.
     expectSansDonnees(t.adulte.maClasse.sansDonnees);
     expect(find.text(t.commun.etats.echecServeur.titre), findsNothing);
     expect(find.byType(CarteSession), findsNothing);
@@ -472,8 +471,8 @@ void main() {
   });
 }
 
-/// NAV-REFONTE (09/11/2026) : dans la barre flottante du telephone, un onglet
-/// ferme n'ecrit plus son nom ; on le trouve par son nom lu.
+/// Dans la barre flottante du telephone, un onglet ferme n'ecrit plus son nom ;
+/// on le trouve par son nom lu.
 Finder _ongletMaClasse() => find.descendant(
   of: find.byKey(NavShell.barreBasseKey),
   matching: find.bySemanticsLabel(t.adulte.nav.maClasse),

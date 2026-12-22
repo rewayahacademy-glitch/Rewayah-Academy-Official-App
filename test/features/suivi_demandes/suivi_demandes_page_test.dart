@@ -1,15 +1,12 @@
-// OFFRES-FAM-1 : le suivi des demandes de creneau, cote famille.
+// Le suivi des demandes de creneau, cote famille.
 //
 // Ce que le test prouve :
-// - les quatre etapes de la decision du 09/10 (§4) : phrase de situation,
-//   prochaine etape, frise, rappel des jours et de l'heure, debut des cours
-//   dans le fuseau du foyer, motif en clair et suite d'une demande close ;
 // - la notice du creneau personnalise en attente, et elle seule ;
 // - aucune information sur les autres demandeurs (ni nombre, ni identite),
-//   aucun nom d'enseignant avant l'etape 3, alors que le serveur simule les
-//   connait ;
+// aucun nom d'enseignant avant l'etape 3, alors que le serveur simule les
+// connait ;
 // - les cinq etats : chargement, contenu, vide, erreur, hors ligne (avec et
-//   sans donnees) ; sans port, aucune carte inventee ;
+// sans donnees) ; sans port, aucune carte inventee ;
 // - la carte d'entree de l'accueil et son lien vers l'ecran ;
 // - les notifications de demonstration de chaque transition ;
 // - 320 px, texte a 200 %, LTR et RTL : aucun debordement, aucun mot coupe.
@@ -214,8 +211,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await _monter(tester, port: _seule(_ines));
-      // R7 : la classe est prete, elle attend son enseignant, sans delai
-      // annonce.
+      // La classe est prete, elle attend son enseignant, sans delai annonce.
       expect(
         find.text(t.suiviDemandes.situation.classeValidee),
         findsOneWidget,
@@ -248,7 +244,7 @@ void main() {
       );
       expect(find.text('Sayyida Maryam'), findsOneWidget);
       expect(find.text(t.suiviDemandes.etats.fait), findsNWidgets(3));
-      // R20 : apres l'enseignant, l'eleve est integre.
+      // Apres l'enseignant, l'eleve est integre.
       expect(find.text(t.suiviDemandes.etats.prochaine), findsOneWidget);
       await _demonter(tester);
     });

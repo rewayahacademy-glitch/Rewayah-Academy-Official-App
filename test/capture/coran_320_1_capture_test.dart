@@ -1,13 +1,11 @@
-// CORAN-320-1 : captures de la page Coran (route reelle `/eleve/coran`, la
-// vraie `MushafPage` sur le corpus de reference des tests, aucun serveur),
-// avant et apres le resserrement de l'en-tete, des mentions et de la
-// pagination a texte agrandi.
+// Captures de la page Coran (route reelle `/eleve/coran`, la vraie `MushafPage`
+// sur le corpus de reference des tests, aucun serveur), avant et apres le
+// resserrement de l'en-tete, des mentions et de la pagination a texte agrandi.
 // - prefixe `avant_` : lance sur le code d'avant (tete 6e2c91c4) avec
-//   CAPTURE_PREFIXE=avant ; prefixe `apres_` (defaut) sur le code d'apres.
-// - formats : 320 x 568 et 390 x 844 a texte x2 (clair, sombre, RTL),
-//   1440 x 900 a texte x1 (clair et sombre) ; plus, apres, le choix du rendu
-//   deplie a 320 x 568 x2.
-// Saute sans CAPTURE_DIR (voir LISEZ-MOI.md).
+// CAPTURE_PREFIXE=avant ; prefixe `apres_` (defaut) sur le code d'apres.
+// - formats : 320 x 568 et 390 x 844 a texte x2 (clair, sombre, RTL), 1440 x
+// 900 a texte x1 (clair et sombre) ; plus, apres, le choix du rendu deplie a
+// 320 x 568 x2. Saute sans CAPTURE_DIR.
 
 import 'dart:io';
 

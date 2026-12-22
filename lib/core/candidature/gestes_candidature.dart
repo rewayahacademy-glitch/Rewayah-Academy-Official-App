@@ -75,12 +75,11 @@ enum GesteCandidature {
   /// d'enseignant active (transition 14, `valider_piece_candidat`).
   validerPiece('validerPiece'),
 
-  /// Dispenser d'entretien (transition 45, `dispenser_entretien`, BE-1g) : la
-  /// candidature passe a la decision comme apres un entretien tenu.
+  /// Dispenser d'entretien : la candidature passe a la decision comme apres un
+  /// entretien tenu.
   dispenserEntretien('dispenserEntretien'),
 
-  /// Restreindre une candidature confirmee (transition 20, cause `manuelle`,
-  /// `restreindre_candidat`, APRES-CONFIRMEE).
+  /// Restreindre une candidature confirmee.
   restreindre('restreindre'),
 
   /// Demander une verification de la piece apres l'accueil : restriction de
@@ -95,8 +94,8 @@ enum GesteCandidature {
   /// les controles de sa cause (piece validee, versement compatible).
   leverRestriction('leverRestriction'),
 
-  /// Refaire l'entretien (transition 46, `refaire_entretien`, BE-1h) : la
-  /// candidature revient de la decision a l'entretien a planifier.
+  /// Refaire l'entretien : la candidature revient de la decision a l'entretien
+  /// a planifier.
   refaireEntretien('refaireEntretien');
 
   const GesteCandidature(this.capacite);
@@ -105,8 +104,7 @@ enum GesteCandidature {
   final String capacite;
 
   /// Le nom que le moteur du serveur donne a ce geste dans la cle `gestes` de
-  /// chaque ligne de candidature (GESTES-DU-SERVEUR : `private.gestes_de_la_ligne`,
-  /// noms de `candidature_gestes_regles`, plus `clore_complement`).
+  /// chaque ligne de candidature.
   String get nomServeur => switch (this) {
     demanderComplement => 'demander_complement',
     cloreComplement => 'clore_complement',
@@ -181,7 +179,7 @@ enum GesteCandidature {
 }
 
 /// La categorie d'une dispense d'entretien : un fondateur, ou une autre
-/// personne (BE-1g). Ecrite en base telle quelle (`fondateur`, `autre`).
+/// personne. Ecrite en base telle quelle (`fondateur`, `autre`).
 enum CategorieDispense {
   /// Un fondateur.
   fondateur('fondateur'),
@@ -375,7 +373,7 @@ class DemandeGeste {
   );
 
   /// Debloquer le versement : confirmer a la main un cas particulier, avec un
-  /// [motif] ecrit (il laisse une trace, DECISION-QUESTIONS-VERSEMENT §7).
+  /// [motif] ecrit.
   factory DemandeGeste.debloquerVersement({
     required String candidatureId,
     required int versionAttendue,

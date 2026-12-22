@@ -1,11 +1,9 @@
-// PE-D1 MESSAGERIE-FIABLE, relecture adverse 3 de la PR 657 (20/11/2026) :
 // - une lecture de page qui ne repond jamais ne fige plus le fil : au-dela de
-//   `AppDelais.requeteMax`, le comblement repart des plus recents et les
-//   relectures suivantes s'affichent ; la rangee « chargement » des messages
-//   precedents finit en echec, jamais sans fin ;
+// `AppDelais.requeteMax`, le comblement repart des plus recents et les
+// relectures suivantes s'affichent ; la rangee « chargement » des messages
+// precedents finit en echec, jamais sans fin ;
 // - une image envoyee sans session dit sa cause (« Reconnectez-vous »), comme
-//   le texte.
-// Donnees fictives seulement.
+// le texte. Donnees fictives seulement.
 
 import 'dart:async';
 import 'dart:typed_data';

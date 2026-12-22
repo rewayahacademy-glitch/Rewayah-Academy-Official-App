@@ -1,6 +1,6 @@
-// MA-GR-1 : dans un GroupeReglages, la valeur courte (« Active ») va au bord
-// de fin de la ligne quand libelle et valeur tiennent sur une ligne ; sinon
-// elle passe dessous, sans mot coupe ni debordement.
+// Dans un GroupeReglages, la valeur courte (« Active ») va au bord de fin de la
+// ligne quand libelle et valeur tiennent sur une ligne ; sinon elle passe
+// dessous, sans mot coupe ni debordement.
 
 import 'dart:ui' show CheckedState, Tristate;
 

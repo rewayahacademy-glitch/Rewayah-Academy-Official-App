@@ -1,17 +1,14 @@
-// L'arbre d'une famille (DECISIONS-ARBITREES F5, directeur, 28/11/2026 : « une
-// arborescence visuelle qui permet de visualiser les liens entre tuteur et
-// enfants »).
+// L'arbre d'une famille.
 //
 // Le titulaire est la racine. Dessous, d'un trait : le second adulte, puis les
-// enfants, puis les autres adultes. UNE PERSONNE, UNE CARTE (V1-FAMILLE-GESTES,
-// directeur, 29/11/2026) : le profil d'eleve d'un adulte se lit DANS sa carte
-// (« Apprend aussi », classe, phase, signaux), jamais dans une seconde carte
-// sans nom sous la sienne. La carte d'une personne qui apprend ouvre son
-// dossier d'eleve ; celle d'un adulte qui n'apprend pas n'ouvre rien (aucun
-// controle qui ne mene nulle part) mais porte, comme toutes, son menu
-// « Corriger » ([MenuCorrections]), pose a cote de la carte et non dedans :
-// jamais un bouton dans un bouton. Les traits sont des bordures de
-// `AppPalette`, jamais une couleur litterale.
+// enfants, puis les autres adultes. UNE PERSONNE, UNE CARTE : le profil d'eleve
+// d'un adulte se lit DANS sa carte (« Apprend aussi », classe, phase, signaux),
+// jamais dans une seconde carte sans nom sous la sienne. La carte d'une
+// personne qui apprend ouvre son dossier d'eleve ; celle d'un adulte qui
+// n'apprend pas n'ouvre rien (aucun controle qui ne mene nulle part) mais
+// porte, comme toutes, son menu « Corriger » ([MenuCorrections]), pose a cote
+// de la carte et non dedans : jamais un bouton dans un bouton. Les traits sont
+// des bordures de `AppPalette`, jamais une couleur litterale.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,7 +67,7 @@ class _Noeud {
   /// et le dossier).
   final EtatEleve? etat;
 
-  /// La situation, le meme mot que la liste (LOT 3B).
+  /// La situation, le meme mot que la liste.
   final SituationEleve situation;
   final List<SignalEleve> signaux;
 
@@ -400,7 +397,7 @@ class _CarteNoeud extends ConsumerWidget {
                 runSpacing: AppSpacing.xs,
                 children: <Widget>[
                   // Le meme mot que la liste, le volet et le dossier : la
-                  // situation (verificateur de #951).
+                  // situation.
                   if (noeud.phase != null)
                     StatusPill(
                       libelle: libelleSituation(

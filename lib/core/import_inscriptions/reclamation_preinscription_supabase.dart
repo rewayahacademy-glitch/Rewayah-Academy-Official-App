@@ -1,7 +1,6 @@
-/// Adaptateur IMM-ACCUEIL-FRONT : `reclamer_preinscription_apres_preuve()`
-/// (migrations 20261012185327 et 20261101000000). Le jeton de la session
-/// decide ; aucune cle de service. La reponse est lue strictement : une forme
-/// inattendue est un echec, jamais une famille inconnue.
+/// Le jeton de la session decide ; aucune cle de service. La reponse est lue
+/// strictement : une forme inattendue est un echec, jamais une famille
+/// inconnue.
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';

@@ -1,7 +1,3 @@
-// V0-DIAG-EQUIPE (28/11/2026) : l'accueil d'un invite `associe` dit son role et
-// mene a `/inscription/associe` avec le code retrouve par le serveur. (La feuille
-// d'invitation de l'ancienne page Equipe est remplacee par celle de la page
-// Equipe de la direction, testee dans `admin_equipe_direction/`.)
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

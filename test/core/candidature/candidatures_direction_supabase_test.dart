@@ -1,17 +1,16 @@
-// ADM-20 : l'adaptateur Supabase de la direction sur `capacites_candidatures` et
-// `lister_candidatures` (CAND-L1, redefinies par CAND-L2A2). Ce que le test
-// prouve :
+// L'adaptateur Supabase de la direction sur `capacites_candidatures` et
+// `lister_candidatures`. Ce que le test prouve :
 // - la forme envoyee : seules les cles que le serveur connait, avec les valeurs
-//   ecrites en base, jamais une cle sans valeur (une cle inconnue serait
-//   refusee, 22023) ;
+// ecrites en base, jamais une cle sans valeur (une cle inconnue serait refusee,
+// 22023) ;
 // - la forme lue : la ligne n'a aucun champ de contact, de genre ni de piece ;
-//   un compteur nul reste nul ; une etape inconnue ne casse pas la liste ;
-// - les refus : 42501 « genre du lecteur inconnu » devient une exception propre,
-//   tout autre 42501 devient `PermissionInsuffisante` ; une fonction absente
-//   (lot non verse) devient une capacite indisponible ; le reste remonte tel
-//   quel (jamais un faux vide) ;
+// un compteur nul reste nul ; une etape inconnue ne casse pas la liste ;
+// - les refus : 42501 « genre du lecteur inconnu » devient une exception
+// propre, tout autre 42501 devient `PermissionInsuffisante` ; une fonction
+// absente (lot non verse) devient une capacite indisponible ; le reste remonte
+// tel quel (jamais un faux vide) ;
 // - une reponse sans total, sans page ou sans taille de page n'est pas une
-//   page.
+// page.
 
 import 'dart:convert';
 
@@ -242,7 +241,7 @@ void main() {
         'paiement',
         'paysResidence',
         'recherche',
-        // CAND-AUTRES : les quatre axes des autres competences.
+        // Les quatre axes des autres competences.
         'competenceDomaine',
         'competenceNiveauMin',
         'competenceDisponibilite',
@@ -380,9 +379,6 @@ void main() {
 
     group('la recherche part comme le serveur la compare', () {
       test('une reference copiee a l\'ecran (traits d\'union insecables) retrouve la donnee', () {
-        // L'ecran affiche CAND-0000A1 avec des traits d'union insecables
-        // (U+2011) ; la donnee et la recherche du serveur gardent le trait
-        // d'union ordinaire.
         expect(
           filtreEnJson(
             const FiltreCandidatures(recherche: ' CAND\u20110000A1 '),

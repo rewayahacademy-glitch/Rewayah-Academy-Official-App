@@ -1,16 +1,13 @@
-// Fiche « Fraicheur et notifications » (27/10/2026), lignes 12 et 14 : le
-// nombre de non-lus vient d'un seul provider, derive de la liste du centre ;
-// la veille de fraicheur fait relire cette liste quand la table
-// `notifications` change (une notification ecrite par le serveur, une lecture
-// faite sur un autre appareil).
+// Fiche « Fraicheur et notifications », lignes 12 et 14 : le nombre de non-lus
+// vient d'un seul provider, derive de la liste du centre ; la veille de
+// fraicheur fait relire cette liste quand la table `notifications` change (une
+// notification ecrite par le serveur, une lecture faite sur un autre appareil).
 //
-// Le port de notifications est simule ; le canal de veille est pilote par le
-// test ; le reseau est simule en ligne. Aucun Supabase, aucun greffon.
+// Aucun Supabase, aucun greffon.
 //
-// Stabilite (07/11/2026, CI rouge du lot 1 sur 02bcad62) : la veille de
-// fraicheur ecoute `horsLigneProvider`. Sans surcharge du service de reseau,
-// ce test appelait le vrai greffon `connectivity_plus`, absent sous
-// `flutter test` : une MissingPluginException (canal
+// Stabilite : la veille de fraicheur ecoute `horsLigneProvider`. Sans surcharge
+// du service de reseau, ce test appelait le vrai greffon `connectivity_plus`,
+// absent sous `flutter test` : une MissingPluginException (canal
 // dev.fluttercommunity.plus/connectivity) tombait dans le test « le compte
 // vient de la liste, lue une fois » selon l'ordre des evenements, donc sous
 // charge (-j 6) seulement. Le reseau est maintenant simule, comme ailleurs.
@@ -229,8 +226,7 @@ void main() {
         await connecter();
         expect(conteneur.read(nonLuesProvider), 1);
         // La source disparait : la relecture echoue, Riverpod n'insiste pas
-        // tout seul, et le dernier compte connu reste (une relecture en echec
-        // garde la valeur precedente, `lib/CLAUDE.md`).
+        // tout seul, et le dernier compte connu reste.
         port.erreur = const CapaciteIndisponible('DB-CPT-04');
         conteneur.invalidate(notificationsTuteurProvider);
         await pumpEventQueue();

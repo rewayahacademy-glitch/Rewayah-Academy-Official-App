@@ -99,15 +99,6 @@ class VersionProgramme {
 
   /// Vrai quand la version peut encore etre modifiee.
   bool get modifiable => statut == StatutVersionProgramme.brouillon;
-
-  /// Ce qui s'affiche pour nommer la personne qui a cree la version.
-  String get creeParLibelle {
-    final String complet = <String?>[
-      creeParPrenom,
-      creeParNom,
-    ].whereType<String>().join(' ').trim();
-    return complet.isEmpty ? creeParIdentifiant : complet;
-  }
 }
 
 /// Un niveau du curriculum, au sein d'une version.
@@ -131,8 +122,8 @@ class NiveauProgramme {
     this.complet,
   });
 
-  /// Lit une ligne rendue par `programme_contenu_admin()` (CAHIER-C2) ou,
-  /// avant elle, par `programme_niveaux_admin()` (sans contenu).
+  /// Lit une ligne rendue par `programme_contenu_admin()` ou, avant elle, par
+  /// `programme_niveaux_admin()` (sans contenu).
   factory NiveauProgramme.depuisJson(Map<String, dynamic> json) {
     final Object? objectifs = json['objectifs'];
     final Object? durees = json['durees'];
@@ -165,7 +156,7 @@ class NiveauProgramme {
   /// L'identifiant technique du niveau.
   final String id;
 
-  /// Le code technique (ex. `F1-PHO-01`). Usage interne seulement.
+  /// Le code technique. Usage interne seulement.
   final String codeTechnique;
 
   /// Le nom humain, seul affiche en premier plan (ex. « Fondations de
@@ -182,24 +173,23 @@ class NiveauProgramme {
   /// Une description optionnelle.
   final String? description;
 
-  /// CAHIER-C2 : les objectifs observables de l'etape (3 a 5 a la
-  /// publication), dans l'ordre.
+  /// Les objectifs observables de l'etape (3 a 5 a la publication), dans
+  /// l'ordre.
   final List<String> objectifs;
 
-  /// CAHIER-C2 : la plage de support de l'etape, ou `null`.
+  /// La plage de support de l'etape, ou `null`.
   final PlageSupport? plage;
 
-  /// CAHIER-C2 : la duree prevue et la date limite, par code de tranche
-  /// d'age (`cohortes_age.code`).
+  /// La duree prevue et la date limite, par code de tranche d'age
+  /// (`cohortes_age.code`).
   final Map<String, DureeEtape> durees;
 
-  /// CAHIER-C2 : vrai quand le serveur juge l'etape publiable ; `null` quand
-  /// la lecture ne le dit pas (serveur d'avant C2).
+  /// Vrai quand le serveur juge l'etape publiable ; `null` quand la lecture ne
+  /// le dit pas (serveur d'avant C2).
   final bool? complet;
 }
 
-/// Les tranches d'age du programme, dans l'ordre (`cohortes_age`, decisions
-/// du 29/09 et du 12/10 : 6-9, 10-13, 14-17, 18+).
+/// Les tranches d'age du programme, dans l'ordre.
 const List<String> tranchesProgramme = <String>[
   'enfant_6_9',
   'enfant_10_13',
@@ -237,7 +227,7 @@ class DureeEtape {
 
 /// Le support d'une etape.
 enum SupportEtape {
-  /// Le livre de lecture de Rewayah (pas encore numerote au 05/11).
+  /// Le livre de lecture de Rewayah.
   livreRewayah('livre_rewayah'),
 
   /// Le Mushaf (604 pages).
@@ -372,7 +362,7 @@ class ServiceProgrammeSupabase implements ServiceProgramme {
     };
     List<dynamic> reponse;
     try {
-      // CAHIER-C2 : la lecture avec le contenu de chaque etape.
+      // La lecture avec le contenu de chaque etape.
       reponse = await _client.rpc<List<dynamic>>(
         'programme_contenu_admin',
         params: params,
@@ -457,7 +447,7 @@ class ServiceProgrammeSupabase implements ServiceProgramme {
   );
 }
 
-/// CAHIER-C2 (06/11/2026) : le contenu des etapes d'une version brouillon.
+/// Le contenu des etapes d'une version brouillon.
 ///
 /// Interface a part de [ServiceProgramme] pour ne rien imposer a ses
 /// implementations existantes (demonstration, tests).

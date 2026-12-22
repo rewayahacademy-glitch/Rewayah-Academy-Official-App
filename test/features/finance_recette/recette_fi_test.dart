@@ -160,8 +160,8 @@ Map<String, Set<AccentProfil?>> _accentsRendus(WidgetTester tester) {
     bool compte = false;
     e.visitAncestorElements((Element a) {
       habille = a.widget is IdentiteProfil || a.widget is BandeauProfil;
-      // NAV-REFONTE (09/11/2026) : le cercle Compte de la barre montre la
-      // personne connectee, jamais un profil eleve ; il n'est pas releve.
+      // Le cercle Compte de la barre montre la personne connectee, jamais un
+      // profil eleve ; il n'est pas releve.
       compte = a.widget is AvatarCompte;
       return !habille && !compte;
     });
@@ -295,9 +295,9 @@ Seance _coursEnDirect(String eleveId) {
   );
 }
 
-/// Aucun mot d'argent ni montant dans les textes rendus a l'enfant (guide
-/// §1.7, lecon 15). Les heures et capacites des cartes sont des chiffres :
-/// seuls les mots et les devises sont cherches.
+/// Aucun mot d'argent ni montant dans les textes rendus a l'enfant. Les heures
+/// et capacites des cartes sont des chiffres : seuls les mots et les devises
+/// sont cherches.
 void _sansCauseFinanciere(WidgetTester tester, String ecran) {
   final RegExp interdit = RegExp(
     r'pay|manque|usd|\$|€|solde|régularis|financ|recharg',
@@ -309,7 +309,6 @@ void _sansCauseFinanciere(WidgetTester tester, String ecran) {
   }
 }
 
-/// Le telephone de reference et l'ordinateur du guide §6 et §10.
 const Size _telephone = Size(390, 844);
 const Size _bureau = Size(1440, 900);
 
@@ -332,8 +331,8 @@ Future<void> Function(WidgetTester, Size) _tuteur(String chemin) =>
       await monterTuteurFi(tester, depart: chemin, taille: taille);
     };
 
-/// Les dix ecrans de la voie Finance (FI-12), chacun avec les blocs qui
-/// portent sa composition.
+/// Les dix ecrans de la voie Finance, chacun avec les blocs qui portent sa
+/// composition.
 final List<_EcranComposition> _ecransComposition = <_EcranComposition>[
   (
     nom: 'Foyer',
@@ -348,8 +347,8 @@ final List<_EcranComposition> _ecransComposition = <_EcranComposition>[
   (
     nom: 'Fiche > Finances',
     monter: _tuteur(Routes.ficheEleveSousPage(_ibrahim, 'finances')),
-    // R2-01 : sur bureau, trois colonnes (identite et parametres, vue
-    // financiere et actions, historique) ; sur telephone, une pile.
+    // Sur bureau, trois colonnes (identite et parametres, vue financiere et
+    // actions, historique) ; sur telephone, une pile.
     blocs: () {
       final Finder colonne = find.byKey(FinancesElevePage.colonneIdentiteKey);
       return <Finder>[
@@ -395,8 +394,8 @@ final List<_EcranComposition> _ecransComposition = <_EcranComposition>[
   (
     nom: 'Recharge',
     monter: _tuteur(Routes.tuteurFoyerRecharge),
-    // Les trois colonnes de la maquette 07 (revue FI-VAGUE-CORR-R R3-02) :
-    // profils, aide (bureau seulement), recapitulatif.
+    // Les trois colonnes de la maquette 07 : profils, aide (bureau seulement),
+    // recapitulatif.
     blocs: () => <Finder>[
       find.byKey(RechargeFoyerPage.profilsKey),
       find.byKey(RechargeFoyerPage.aideKey),
@@ -433,8 +432,8 @@ final List<_EcranComposition> _ecransComposition = <_EcranComposition>[
         taille: taille,
       );
     },
-    // R2-01 : sur bureau, trois colonnes (identite et parametres, vue
-    // financiere et actions, historique) ; sur telephone, une pile.
+    // Sur bureau, trois colonnes (identite et parametres, vue financiere et
+    // actions, historique) ; sur telephone, une pile.
     blocs: () {
       final Finder colonne = find.byKey(FinancesElevePage.colonneIdentiteKey);
       return <Finder>[
@@ -1200,10 +1199,9 @@ void main() {
         adresseDemoAdulte(EcranDemoAdulte.recharge),
       ]);
       expect(famille.keys, containsAll(<String>['Aïcha', 'Oumar']));
-      // Paiements du foyer ne pose plus aucun avatar : ses soldes sont
-      // portes par Ma famille (E-11, revue FI-VAGUE-R R1-06), comme Compte
-      // > Paiements du tuteur. Aucune couleur ne peut y changer (releve
-      // vide, dit ici pour ne pas le supposer).
+      // Paiements du foyer ne pose plus aucun avatar : ses soldes sont portes
+      // par Ma famille, comme Compte > Paiements du tuteur. Aucune couleur ne
+      // peut y changer (releve vide, dit ici pour ne pas le supposer).
       await monterAdulteFi(
         tester,
         adresseDemoAdulte(EcranDemoAdulte.paiementsFoyer),
@@ -1518,12 +1516,10 @@ void main() {
         tester,
         Routes.eleve,
         profilId: _ibrahim,
-        // L'Accueil `ELV-02` (JONCTION-LIGNES-1 : l'Interface guidee ouvre
-        // celui du Mode Accessibilite, DASH-MA-PROD).
         interface: InterfaceMode.standard,
         seances: <Seance>[_coursEnDirect(_ibrahim)],
         surcharges: <Override>[
-          // L'acces de l'enfant, borne a sa session (FI-BR-08, R4-02).
+          // L'acces de l'enfant, borne a sa session.
           portMonAccesProvider.overrideWithValue(
             const MonAccesFinanceDemo(JeuFoyerFinance.unARegulariser, _ibrahim),
           ),
@@ -1690,12 +1686,10 @@ void main() {
           tester,
           Routes.eleve,
           profilId: _ibrahim,
-          // L'Accueil `ELV-02` (JONCTION-LIGNES-1 : l'Interface guidee ouvre
-          // celui du Mode Accessibilite, DASH-MA-PROD).
           interface: InterfaceMode.standard,
           seances: <Seance>[_coursEnDirect(_ibrahim)],
           surcharges: <Override>[
-            // L'acces de l'enfant, borne a sa session (FI-BR-08, R4-02).
+            // L'acces de l'enfant, borne a sa session.
             portMonAccesProvider.overrideWithValue(
               MonAccesFinanceDemo(jeu, _ibrahim),
             ),
@@ -1754,9 +1748,8 @@ void main() {
           }
         }
       }
-      // Seules la demonstration et l'adaptateur de la source (FI-BR-06, qui
-      // decode la reponse du serveur) rendent un suivi ; aucun ecran n'en
-      // fabrique.
+      // Seules la demonstration et l'adaptateur de la source rendent un suivi ;
+      // aucun ecran n'en fabrique.
       expect(
         suivis.where(
           (String s) =>
@@ -1798,14 +1791,8 @@ void main() {
       }
       final List<String> fautes = <String>[
         for (final File f in _sources('lib'))
-          // Exception ecrite (CPT-FUS) : la demonstration du Comptable
-          // recopie l'exemple de la spec Comptable V1 §13.3 (« Bonus
-          // approuve 20 USD », total 212 USD), pas l'ancien bonus du guide.
           if (!f.path.contains('lib/features/demo/comptable/'))
             for (final (int n, String l) in _lignesDeCode(f))
-              // Exception ecrite : 20 $ est, depuis le 18/10/2026, le credit de
-              // parrainage de la politique (`parrainageCredit`), pas l'ancien
-              // bonus du guide.
               if (_ancienMontant.hasMatch(l) && !l.contains('parrainageCredit'))
                 '${f.path}:$n',
         for (final File f in Directory(
@@ -1838,12 +1825,12 @@ void main() {
         );
         return;
       }
-      // Rang 19 (03/11/2026) : la base et la pointe peuvent etre presentes
-      // dans un clone peu profond (recuperees une a une) sans l'histoire qui
-      // les relie a HEAD ; « merge-base --is-ancestor » y echoue a tort. Le
-      // job flutter-tests de la CI clone en profondeur 1 (actions/checkout
-      // sans fetch-depth, ci.yml) : ce test ne s'y joue pas. Il ne se joue
-      // que sur un clone complet, nulle part en CI.
+      // Rang 19 : la base et la pointe peuvent etre presentes dans un clone peu
+      // profond (recuperees une a une) sans l'histoire qui les relie a HEAD ; «
+      // merge-base --is-ancestor » y echoue a tort. Le job flutter-tests de la
+      // CI clone en profondeur 1 (actions/checkout sans fetch-depth, ci.yml) :
+      // ce test ne s'y joue pas. Il ne se joue que sur un clone complet, nulle
+      // part en CI.
       final ProcessResult peuProfond = Process.runSync('git', <String>[
         'rev-parse',
         '--is-shallow-repository',
@@ -1960,28 +1947,24 @@ void main() {
     });
   });
 
-  // ---------------------------------------------------------------------
-  // (c) La definition of done, §14, quand un test peut la mesurer
-  // ---------------------------------------------------------------------
-  //
   // Deja tenu ailleurs :
   // - recharge de un ou plusieurs profils dans le meme flux :
-  //   recharge_multi_profils_test.dart (un profil, plusieurs, tous) ;
-  // - resultat et etats intermediaires : resultat_recharge_test.dart (les
-  //   huit etats) ;
+  // recharge_multi_profils_test.dart (un profil, plusieurs, tous) ;
+  // - resultat et etats intermediaires : resultat_recharge_test.dart (les huit
+  // etats) ;
   // - essai visible : foyer_finances_test.dart (« Essai : n/2 »),
-  //   acces_finance_test.dart ;
+  // acces_finance_test.dart ;
   // - Revenus enseignant : revenus_enseignant_test.dart ; Admin Finance et
-  //   Politiques : finance_domaine_test.dart, vue_globale_finance_test.dart,
-  //   politiques_commerciales_test.dart ;
-  // - responsive : refus 8 et 9 (dix ecrans mesures a 390 x 844 et
-  //   1440 x 900 : colonnes, largeurs, navigation) ; clair et sombre, LTR et
-  //   RTL, texte 200 % : les balayages de chaque fichier d'ecran ci-dessus ;
+  // Politiques : finance_domaine_test.dart, vue_globale_finance_test.dart,
+  // politiques_commerciales_test.dart ;
+  // - responsive : refus 8 et 9 (dix ecrans mesures a 390 x 844 et 1440 x 900 :
+  // colonnes, largeurs, navigation) ; clair et sombre, LTR et RTL, texte 200 %
+  // : les balayages de chaque fichier d'ecran ci-dessus ;
   // - « acces impaye visible sans desactiver le compte » : refus 10, 10 bis
-  //   (enfant) et 10 ter (adulte autonome) ;
+  // (enfant) et 10 ter (adulte autonome) ;
   // - « aucune valeur critique dans les widgets » : refus 7 et 13, et
-  //   test/features/finance/finance_demo_test.dart (aucune valeur
-  //   commerciale de la politique hors finance_demo.dart) ;
+  // test/features/finance/finance_demo_test.dart (aucune valeur commerciale de
+  // la politique hors finance_demo.dart) ;
   // - « aucune fonction dupliquee » : refus 1.
   group('(c) definition of done §14', () {
     testWidgets('chaque ecran Finance du tuteur a sa route dans le routeur '

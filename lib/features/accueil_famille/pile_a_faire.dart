@@ -21,15 +21,14 @@ import '../presentation_tuteur/demandes_presentation_page.dart'
 import '../suivi_demandes/carte_suivi_demandes.dart';
 import 'ligne_whatsapp_famille.dart';
 
-/// La pile « À faire » de l'Accueil de la famille (maquettes famille, lot L2,
-/// R2 et R3 de `famille/ARCHITECTURE.md`).
+/// La pile « À faire » de l'Accueil de la famille.
 ///
-/// Un seul endroit pour ce qui attend un geste de la famille : l'alerte
-/// d'acces ou d'appareil ([alerte], rendue par l'Accueil), le suivi d'une
-/// demande de classe, la demande de presentation, l'invite de l'accord des
-/// visites et le numero WhatsApp. **Aucune carte n'est supprimee** : ce sont
-/// les memes cartes, chacune garde son geste, sa cle et sa regle d'affichage ;
-/// elles ne sont plus empilees au-dessus de la carte de la seance.
+/// Un seul endroit pour ce qui attend un geste de la famille : l'alerte d'acces
+/// ou d'appareil ([alerte], rendue par l'Accueil), le suivi d'une demande de
+/// classe, la demande de presentation, l'invite de l'accord des visites et le
+/// numero WhatsApp. **Aucune carte n'est supprimee** : ce sont les memes
+/// cartes, chacune garde son geste, sa cle et sa regle d'affichage ; elles ne
+/// sont plus empilees au-dessus de la carte de la seance.
 ///
 /// Quand rien n'attend la famille, la pile disparait entiere (un titre sans
 /// ligne serait un bloc vide) ; le compteur ne compte que ce qui s'affiche.
@@ -68,9 +67,9 @@ class PileAFaire extends ConsumerWidget {
             repli: CarteSuiviDemandes(),
           ),
           const CarteDemandePresentation(),
-          // L9 : les comptes d'avant l'accord des visites y sont conduits.
+          // Les comptes d'avant l'accord des visites y sont conduits.
           const InviteConsentementObservation(),
-          // WHATSAPP-FAMILLE (23/11/2026) : les comptes sans numero le donnent ici.
+          // Les comptes sans numero le donnent ici.
           const LigneWhatsappFamille(),
           Ecart.vLg,
         ],

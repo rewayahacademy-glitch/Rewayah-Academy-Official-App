@@ -44,8 +44,7 @@ const int joursParSemaine = 7;
 /// Le nombre d'heures d'un jour.
 const int heuresParJour = 24;
 
-/// Le nombre de seances d'une Classe par semaine (decision du directeur : trois
-/// seances par semaine, aux memes jours et a la meme heure).
+/// Le nombre de seances d'une Classe par semaine.
 const int seancesParClasse = 3;
 
 /// Un cours dont on connait le debut et la fin, en minutes depuis minuit du
@@ -163,12 +162,6 @@ class DisponibilitesDeclarees {
 
   /// Vrai quand aucun jour ne porte de debut.
   bool get estVide => jours.isEmpty;
-
-  /// Le nombre total d'heures de debut, tous jours confondus.
-  int get nombreDebuts => _debuts.values.fold(
-    0,
-    (int total, Set<int> heures) => total + heures.length,
-  );
 
   /// Les plages a envoyer pour un cours de [dureeMinutes] : toutes les heures
   /// entieres que touchent les cours possibles, regroupees par jour quand elles

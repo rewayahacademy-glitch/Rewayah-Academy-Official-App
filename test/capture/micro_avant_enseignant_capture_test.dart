@@ -1,9 +1,6 @@
-// Captures de recette MICRO-AVANT-ENSEIGNANT (directeur, 11/11/2026, defaut
-// SEC-1) : la salle de l'eleve qui attend son enseignant (la phrase a la place
-// du bouton du micro), puis la meme salle une fois le droit rendu (le bouton,
-// micro ferme). Telephone 390 et ordinateur 1440, clair et sombre, Interface
-// guidee, arabe.
-// Saute sans CAPTURE_DIR. Nommage : microattente_<role>_<etat>_<largeur>_<mode>.
+// Telephone 390 et ordinateur 1440, clair et sombre, Interface guidee, arabe.
+// Saute sans CAPTURE_DIR. Nommage :
+// microattente_<role>_<etat>_<largeur>_<mode>.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

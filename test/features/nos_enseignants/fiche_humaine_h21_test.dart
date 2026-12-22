@@ -1,18 +1,17 @@
-// H21 (directeur, 18/12/2026, maquette B, « un mini CV ») : la fiche « Nos
-// enseignants » parle a la premiere personne.
+// La fiche « Nos enseignants » parle a la premiere personne.
 //
 // 1. Le contrat : `bio_ecrite`, la langue maternelle, les ages des eleves, les
-//    debutants.
-// 2. Le lieu : « au Nigéria », « en Guinée », « aux États-Unis », « à
-//    Maurice »... ; « in the United States » ; « في ».
+// debutants.
+// 2. Le lieu : « au Nigéria », « en Guinée », « aux États-Unis », « à Maurice
+// »... ; « in the United States » ; « في ».
 // 3. Le texte de l'academie, phrase a phrase, en francais exact.
 // 4. Les lignes : rien de negatif (« aucune », « non », une lecture sans les
-//    regles n'ont pas de ligne), les ages simplement, les riwayat dans l'ordre
-//    des dix lecteurs.
+// regles n'ont pas de ligne), les ages simplement, les riwayat dans l'ordre des
+// dix lecteurs.
 // 5. La fiche : un homme qui recite Hafs seul, une femme qui recite quatre
-//    riwayat, un prenom en ecriture arabe avec sa bio, une personne sans
-//    reponse ; le pied (qui a ecrit quoi) ; l'enseignant accepte ouvre sa
-//    propre fiche, jamais celle d'un collegue.
+// riwayat, un prenom en ecriture arabe avec sa bio, une personne sans reponse ;
+// le pied (qui a ecrit quoi) ; l'enseignant accepte ouvre sa propre fiche,
+// jamais celle d'un collegue.
 // 6. Captures (CAPTURE_DIR) : 412, 1280 et 1440, vraies polices.
 //
 // Donnees fictives.
@@ -563,8 +562,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // H24 (regle 7 du directeur, 18/12/2026) : quatre lignes, puis « Lire la
-    // suite », qui ouvre la bio entiere ; plus « Tout lire » a trois lignes.
+    // Quatre lignes, puis « Lire la suite », qui ouvre la bio entiere ; plus «
+    // Tout lire » a trois lignes.
     testWidgets('une bio longue : quatre lignes, puis « Lire la suite »', (
       WidgetTester tester,
     ) async {
@@ -666,7 +665,7 @@ void main() {
   });
 
   // Les captures du lot : 412, 1280 et 1440, vraies polices. Jamais sans
-  // CAPTURE_DIR (CAPTURE_DIR=docs/current/captures/E2E/H21).
+  // CAPTURE_DIR.
   group('Capture : H21 (fiche)', skip: sautSansCapture, () {
     for (final (String nom, String id) in <(String, String)>[
       ('1-femme-quatre-riwayat', 'ens-sahura'),

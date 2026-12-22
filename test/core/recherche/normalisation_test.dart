@@ -1,5 +1,4 @@
-// RECH-1 : la forme de comparaison d'un texte de recherche, et les bornes de
-// la requete (spec §6.2, §6.4).
+// La forme de comparaison d'un texte de recherche, et les bornes de la requete.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/recherche/budgets_recherche.dart';

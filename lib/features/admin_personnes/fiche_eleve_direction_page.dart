@@ -163,11 +163,9 @@ class _Corps extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // V1-E-ELEVES-FAMILLES-B : la classe d'abord, c'est le geste du
-        // dossier (placer, transferer, retirer).
         SectionPlacementDossier(fiche: f),
-        // LOT 3B (ligne 13) : l'identite et les reponses d'admission sont
-        // rangees sous « Details », ferme par defaut.
+        // L'identite et les reponses d'admission sont rangees sous « Details »,
+        // ferme par defaut.
         _Details(fiche: f),
         Ecart.vXxl,
         if (f.paiement case final PaiementFiche paiement) ...<Widget>[
@@ -192,8 +190,8 @@ class _Corps extends ConsumerWidget {
         _SectionFamille(fiche: f),
         Ecart.vXxl,
         _SectionClasse(fiche: f),
-        // CY-E1 (01/12/2026) : les regles de l'eleve (ADM-06), sorties de
-        // l'ancienne page « Demandes et regles », s'ouvrent ici.
+        // CY-E1 : les regles de l'eleve, sorties de l'ancienne page « Demandes
+        // et regles », s'ouvrent ici.
         Ecart.vMd,
         LienFleche(
           key: const ValueKey<String>('fiche-eleve-regles'),
@@ -202,10 +200,7 @@ class _Corps extends ConsumerWidget {
             AppBottomSheet.ouvrir<void>(
               context,
               titre: t.cy.regles.titre(
-                dePrenom: deDevant(
-                  f.prenom ?? f.libelle,
-                  cle: 'cy.regles.titre',
-                ),
+                dePrenom: deDevant(f.prenom ?? f.libelle),
               ),
               libelleFermer: t.cy.regles.fermer,
               constructeur: (BuildContext _) =>
@@ -213,7 +208,7 @@ class _Corps extends ConsumerWidget {
             ),
           ),
         ),
-        // LOT 7 (13/12/2026) : la fiche a imprimer ou a partager, sur sa page.
+        // La fiche a imprimer ou a partager, sur sa page.
         Ecart.vMd,
         LienFleche(
           key: const ValueKey<String>('fiche-eleve-fiche-partage'),
@@ -253,8 +248,7 @@ class _Corps extends ConsumerWidget {
   }
 }
 
-/// La date et l'heure d'un geste du journal (LOT 3, ligne 84 : un journal
-/// date complet).
+/// La date et l'heure d'un geste du journal.
 String _dateHeure(DateTime d) =>
     t.commun.formats.dateHeure(date: _date(d), heure: heureMinute(d));
 
@@ -370,8 +364,8 @@ class _Entete extends StatelessWidget {
             StatusPill(libelle: etat.$1, ton: etat.$2),
             MenuCorrectionsDossier(fiche: f),
             MenuSuppressionDossier(fiche: f),
-            // LOT 5A (ligne 47) : la photo, corrigee avec un motif, et qui
-            // l'a changee, ecrit sur l'objet.
+            // La photo, corrigee avec un motif, et qui l'a changee, ecrit sur
+            // l'objet.
             ChangerPhotoDossier(eleveId: f.id),
           ],
         ),
@@ -402,9 +396,9 @@ String? _libelleTranche(FicheEleveDirection f) {
   _ => (t.admin.comptes.etatInconnu, TonEtat.neutre),
 };
 
-/// « Details » (LOT 3B, ligne 13) : ferme par defaut ; un bouton qui porte
-/// son verbe l'ouvre (« Afficher les details ») ou le ferme. Ouvrir ne lit
-/// rien de plus : la fiche est deja lue.
+/// « Details » : ferme par defaut ; un bouton qui porte son verbe l'ouvre («
+/// Afficher les details ») ou le ferme. Ouvrir ne lit rien de plus : la fiche
+/// est deja lue.
 class _Details extends StatefulWidget {
   const _Details({required this.fiche});
 
@@ -486,7 +480,7 @@ class _SectionIdentite extends StatelessWidget {
             child: Text(k.masquee),
           ),
       ],
-      // LOT 5A (ligne 47) : la langue de cours, corrigee avec un motif.
+      // La langue de cours, corrigee avec un motif.
       pied: CorrigerLangueDossier(fiche: f),
     );
   }
@@ -582,9 +576,9 @@ class _SectionProgression extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ProgressionFiche? p = fiche.progression;
-    // LOT 5A (revue du 14/12) : sans classe, la fiche ne porte pas de
-    // progression, mais l'etape posee a la main existe : elle est lue ici, et
-    // la section ne dit jamais « aucune etape » quand il y en a une.
+    // Sans classe, la fiche ne porte pas de progression, mais l'etape posee a
+    // la main existe : elle est lue ici, et la section ne dit jamais « aucune
+    // etape » quand il y en a une.
     final String? etapeSansClasse = p == null
         ? ref.watch(faitsCorrectionsProvider(fiche.id)).value?.etapeEnCours
         : null;
@@ -599,8 +593,7 @@ class _SectionProgression extends ConsumerWidget {
       nom: 'progression',
       titre: k.titre,
       vide: k.aucune,
-      // LOT 5A (ligne 48) : l'etape definie a la main, dans le programme
-      // publie.
+      // L'etape definie a la main, dans le programme publie.
       pied: DefinirEtapeDossier(eleveId: fiche.id),
       lignes: p == null
           ? <Widget?>[_ligne(k.etape, etapeSansClasse)]
@@ -650,7 +643,7 @@ class _SectionFamille extends StatelessWidget {
         ),
         LigneWhatsappDirection(
           cible: (candidatureId: null, profilId: tu.id),
-          // WHATSAPP-MODELES : « Ecrire avec un modele » pour cet eleve.
+          // « Ecrire avec un modele » pour cet eleve.
           eleveId: fiche.id,
         ),
       ],
@@ -659,7 +652,8 @@ class _SectionFamille extends StatelessWidget {
         runSpacing: AppSpacing.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
-          // La famille elle-meme, par son identifiant (directeur, 29/11/2026), jamais la liste des familles.
+          // La famille elle-meme, par son identifiant, jamais la liste des
+          // familles.
           if (fiche.foyerId case final String foyer)
             ActionPrincipale(
               libelle: k.ouvrir,
@@ -684,8 +678,8 @@ class _SectionClasse extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final List<ClasseFiche> classes = fiche.classes;
     final k = t.admin.ficheEleve.classe;
-    // HORLOGE-ET-LIEU : l'heure de la personne d'abord, « Heure de La Mecque »
-    // en second, jamais l'heure enregistree brute.
+    // L'heure de la personne d'abord, « Heure de La Mecque » en second, jamais
+    // l'heure enregistree brute.
     final Map<String, FuseauVu?> fuseaux = fuseauxDesCreneaux(
       ref,
       classes.map((ClasseFiche c) => c.fuseau),

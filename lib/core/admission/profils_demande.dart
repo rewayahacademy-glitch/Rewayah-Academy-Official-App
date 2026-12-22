@@ -1,24 +1,18 @@
-// Admission, lot C (fiche du 30/10/2026), puis ADMISSION-FICHES-AUTO
-// (directeur, 22/11/2026) : les fiches des eleves naissent maintenant dans la
-// transaction de l'acceptation (`accepter_admission` appelle
-// `private.admission_fiches_auto`, migration 20261130989000), a partir des
-// reponses de la demande ; la famille ne ressaisit rien et l'Accueil montre
-// les enfants deja crees. Ce qui suit n'est plus que la reprise : un enfant
-// que la base n'a pas pu creer (refus journalise `admission_fiche_auto_echec`)
-// est cree a la premiere ouverture de l'Accueil par la fonction Edge
-// `creer-profil-enfant`, puis lie (`lier_apprenant_profil`). Quand tout est
-// deja lie, la passe ne fait rien.
+// Ce qui suit n'est plus que la reprise : un enfant que la base n'a pas pu
+// creer (refus journalise `admission_fiche_auto_echec`) est cree a la premiere
+// ouverture de l'Accueil par la fonction Edge `creer-profil-enfant`, puis lie
+// (`lier_apprenant_profil`). Quand tout est deja lie, la passe ne fait rien.
 //
-// MINEUR-FANTOME (07/11/2026, correctif du garde-cap) : le genre de l'enfant
-// saisi dans la demande (questionnaire) part a `creer-profil-enfant`, qui le
-// pose dans app_metadata ; la RPC l'enregistre sur le profil. Absent ou hors
-// de public.gender, il n'est pas envoye : l'appel part sans genre et rien ne
-// bloque (la fonction Edge et la RPC le tolerent, regle B6).
+// Le genre de l'enfant saisi dans la demande (questionnaire) part a
+// `creer-profil-enfant`, qui le pose dans app_metadata ; la RPC l'enregistre
+// sur le profil. Absent ou hors de public.gender, il n'est pas envoye : l'appel
+// part sans genre et rien ne bloque (la fonction Edge et la RPC le tolerent,
+// regle B6).
 //
-// La creation n'est pas idempotente (DB-FOY-06) : un enfant deja lie n'est
-// jamais recree, et un profil du foyer au meme prenom que le serveur propose
-// (`profil_probable`, une reponse perdue) est lie au lieu d'en creer un
-// second. Au premier echec, on s'arrete : l'ouverture suivante reprend.
+// La creation n'est pas idempotente : un enfant deja lie n'est jamais recree,
+// et un profil du foyer au meme prenom que le serveur propose
+// (`profil_probable`, une reponse perdue) est lie au lieu d'en creer un second.
+// Au premier echec, on s'arrete : l'ouverture suivante reprend.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

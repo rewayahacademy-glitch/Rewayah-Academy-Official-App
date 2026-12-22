@@ -57,10 +57,10 @@ final Provider<PortProgressionFamille> portProgressionFamilleProvider =
       (Ref ref) => const ProgressionFamilleIndisponible(),
     );
 
-/// La progression lue pour completer « Ou j'en suis » (MA-PROGRESSION-ECRAN) :
-/// le niveau declare et le dernier jalon que l'enseignant a publie. Une
-/// lecture refusee ou en echec ne fait jamais tomber le bloc : `null`, et ses
-/// deux lignes se cachent. Sans nouvelle tentative automatique.
+/// La progression lue pour completer « Ou j'en suis » : le niveau declare et le
+/// dernier jalon que l'enseignant a publie. Une lecture refusee ou en echec ne
+/// fait jamais tomber le bloc : `null`, et ses deux lignes se cachent. Sans
+/// nouvelle tentative automatique.
 final FutureProviderFamily<ProgressionEleve?, String>
 progressionFamilleLueProvider =
     FutureProvider.family<ProgressionEleve?, String>((

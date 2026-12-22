@@ -1,19 +1,17 @@
-// L'apercu du profil d'un candidat dans un fil de messages, cote direction
-// (demande du directeur, 14/11/2026, relayee par le pilote) : photo, nom,
-// type, genre, pays, situation de la candidature, piece d'identite,
+// L'apercu du profil d'un candidat dans un fil de messages, cote direction :
+// photo, nom, type, genre, pays, situation de la candidature, piece d'identite,
 // entretien, dernieres decisions ; en bas, « Voir tout le dossier » ouvre la
-// fiche existante (`ADM-21`).
+// fiche existante.
 //
 // **Tout vient du serveur, par les lectures existantes de la direction** :
-// `lire_candidature` (portee de genre comprise, CAND-Q07), les entretiens
-// (V1-a) et l'historique. Aucune RPC nouvelle, aucun calcul ici. Un compte
-// qui n'est pas de la direction n'obtient rien : le serveur refuse, et
-// l'apercu ne rend rien (ni erreur, ni donnee). Il ne se pose d'ailleurs que
-// quand la personne qui lit est l'equipe du fil (`Participant.equipe` de
-// soi, rendu par le serveur), jamais d'apres un role.
+// `lire_candidature`, les entretiens (V1-a) et l'historique. Aucune RPC
+// nouvelle, aucun calcul ici. Un compte qui n'est pas de la direction n'obtient
+// rien : le serveur refuse, et l'apercu ne rend rien (ni erreur, ni donnee). Il
+// ne se pose d'ailleurs que quand la personne qui lit est l'equipe du fil
+// (`Participant.equipe` de soi, rendu par le serveur), jamais d'apres un role.
 //
-// Donnee non servie aujourd'hui : la langue du candidat (`lire_candidature`
-// ne la rend pas) ; elle n'est pas inventee.
+// Donnee non servie aujourd'hui : la langue du candidat (`lire_candidature` ne
+// la rend pas) ; elle n'est pas inventee.
 library;
 
 import 'dart:async';
@@ -223,8 +221,8 @@ class ApercuProfilCandidat extends ConsumerWidget {
             if (ouvrir != null) {
               ouvrir(chemin);
             } else {
-              // RECRUTEMENT-SANS-SORTIE : le dossier s'empile sur les
-              // Messages ; son retour ramene a la conversation.
+              // Le dossier s'empile sur les Messages ; son retour ramene a la
+              // conversation.
               unawaited(GoRouter.of(context).push<void>(chemin, extra: l.id));
             }
           },

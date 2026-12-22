@@ -89,8 +89,8 @@ class VueObservationTuteur {
   /// Vrai quand l'image de l'enfant est ouverte.
   ///
   /// La politique camera d'un mineur vaut `forbidden` tant que personne ne l'a
-  /// ouverte (ADR-009) : le cas le plus frequent est donc l'enfant present et
-  /// sans image, et l'ecran doit le dire plutot que de laisser un cadre noir.
+  /// ouverte : le cas le plus frequent est donc l'enfant present et sans image,
+  /// et l'ecran doit le dire plutot que de laisser un cadre noir.
   bool get mediaEnfantOuvert => monEnfant?.camera ?? false;
 
   /// Vrai quand il n'y a encore personne a montrer.

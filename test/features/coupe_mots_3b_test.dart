@@ -1,24 +1,21 @@
-// COUPE-MOTS-3b (reserves de COUPE-MOTS-3).
-//
 // 1. Taille de fichier, test d'ECRAN : l'Espace Classe enseignant
-//    (`FicheGroupePage`) recoit des ressources dont le titre court porte une
-//    taille ecrite avec une espace ORDINAIRE (« 8,1 Mo », aucune espace
-//    insecable prealable). L'ecran doit lier chaque nombre a son unite
-//    (`lierTaillesFichier` dans `emplacements_groupe.dart`). Remplacer cet
-//    appel par l'identite fait echouer le test.
-// 2. Texte francais dans l'interface arabe (RTL) : la valeur de progression
-//    (« Chapitre 1 · 60 % ») et les phrases du recapitulatif de
-//    l'observation (« ... avant l'envoi. », « Élève précis · Mariam S. »,
-//    « ... à l'administration. »), la capacite (« 3 élèves sur 6 places »)
-//    et le conseil d'appareil (« ... pris en charge. ») gardent leur ordre
-//    de lecture : le signe
-//    « % » a droite de « 60 », le point a droite du dernier mot, le point
-//    median a droite de « précis ». Mesure par la position des glyphes
-//    rendus (`getBoxesForSelection`), en francais (LTR) comme en arabe.
+// (`FicheGroupePage`) recoit des ressources dont le titre court porte une
+// taille ecrite avec une espace ORDINAIRE (« 8,1 Mo », aucune espace insecable
+// prealable). L'ecran doit lier chaque nombre a son unite (`lierTaillesFichier`
+// dans `emplacements_groupe.dart`). Remplacer cet appel par l'identite fait
+// echouer le test.
+// 2. Texte francais dans l'interface arabe (RTL) : la valeur de progression («
+// Chapitre 1 · 60 % ») et les phrases du recapitulatif de l'observation (« ...
+// avant l'envoi. », « Élève précis · Mariam S. », « ... à l'administration. »),
+// la capacite (« 3 élèves sur 6 places ») et le conseil d'appareil (« ... pris
+// en charge. ») gardent leur ordre de lecture : le signe « % » a droite de « 60
+// », le point a droite du dernier mot, le point median a droite de « précis ».
+// Mesure par la position des glyphes rendus (`getBoxesForSelection`), en
+// francais (LTR) comme en arabe.
 //
 // Contre-epreuve : sur l'ancien code (6e2c91c4), le test 1 echoue si
-// `lierTaillesFichier` est remplace par l'identite, et les tests 2 echouent
-// en arabe.
+// `lierTaillesFichier` est remplace par l'identite, et les tests 2 echouent en
+// arabe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -397,8 +394,6 @@ void main() {
           precedent: '60',
           suivant: _pourcent(langue),
         );
-        // La capacite et le conseil d'appareil, traduits en arabe depuis
-        // COM-RC tour 7 (lot L) : chacun dans l'ordre de sa langue.
         _capaciteDansLOrdre(tester, langue);
         if (langue == AppLocale.ar) {
           _aGaucheDe(

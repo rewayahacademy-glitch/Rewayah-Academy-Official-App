@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/mouvement/bascule_etat.dart';
 
-// R-35-SAUT (directeur, video du 03/12/2026) : un squelette plus haut que le
-// contenu faisait chuter la page d'un coup a la fin du fondu, et le
-// defilement sautait.
+// R-35-SAUT : un squelette plus haut que le contenu faisait chuter la page d'un
+// coup a la fin du fondu, et le defilement sautait.
 
 const Key _cleBascule = Key('bascule');
 

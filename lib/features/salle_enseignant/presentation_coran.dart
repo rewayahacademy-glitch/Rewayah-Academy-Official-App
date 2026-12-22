@@ -92,11 +92,9 @@ typedef IssuePresentationPage = ({SortPresentation sort, Object? erreur});
 /// c'est cette regle, plus que l'appel au moteur, qui devait vivre en un seul
 /// endroit.
 ///
-/// [QURAN-STAGE] Rien ici n'ecrit la position de lecture de qui que ce soit : ce
-/// qui voyage est un pointeur ephemere, qui vit le temps de la seance dans le
-/// moteur. Une page tournee pour tout le groupe n'ecrase pas le marque-page d'un
-/// eleve (invariant J2), et aucune methode de `ServiceCoran` autre que les
-/// lectures n'est appelee.
+/// Une page tournee pour tout le groupe n'ecrase pas le marque-page d'un eleve
+/// (invariant J2), et aucune methode de `ServiceCoran` autre que les lectures
+/// n'est appelee.
 class PresentateurCoran {
   /// Cree le presentateur sur le conteneur de providers.
   PresentateurCoran(this._ref);
@@ -121,10 +119,10 @@ class PresentateurCoran {
   Future<SortPresentation> presenterPage(int page) async =>
       (await presenterPageDetaillee(page)).sort;
 
-  /// [presenterPage], avec l'erreur de la lecture qui vient d'echouer
-  /// (CHARGEMENT-CODE-1, revue du pilote du 04/12) : la cause dite a
-  /// l'enseignant vient de CETTE lecture, jamais d'une erreur plus ancienne
-  /// gardee en cache. `introuvable` sans erreur : la page est lue, mais vide.
+  /// [presenterPage], avec l'erreur de la lecture qui vient d'echouer : la
+  /// cause dite a l'enseignant vient de CETTE lecture, jamais d'une erreur plus
+  /// ancienne gardee en cache. `introuvable` sans erreur : la page est lue,
+  /// mais vide.
   Future<IssuePresentationPage> presenterPageDetaillee(int page) async {
     final AsyncValue<PageCorpus?> deja = _ref.read(pageCorpusProvider(page));
     final PageCorpus? lue;
@@ -136,12 +134,11 @@ class PresentateurCoran {
       )..commencer(page);
       try {
         if (deja.hasError) {
-          // CHARGEMENT-CODE-1 : une page deja en echec (souvent la voisine
-          // prechargee) est en cours de relance par Riverpod, et sa relance
-          // suivante s'arrete faute d'ecoute : attendre son `future` ne
-          // finissait jamais, le panneau restait « en cours », fleches
-          // inertes. On relit la page une fois, directement ; lue, le rendu
-          // la reprend.
+          // Une page deja en echec (souvent la voisine prechargee) est en cours
+          // de relance par Riverpod, et sa relance suivante s'arrete faute
+          // d'ecoute : attendre son `future` ne finissait jamais, le panneau
+          // restait « en cours », fleches inertes. On relit la page une fois,
+          // directement ; lue, le rendu la reprend.
           lue = await _ref.read(portCorpusCoranProvider).page(page);
           _ref.invalidate(pageCorpusProvider(page));
         } else {
@@ -181,9 +178,8 @@ class PresentateurCoran {
     return _presenter(page: page, sourate: sourate, verset: verset);
   }
 
-  /// Range la page presentee (lot salle 3, directeur, 25/10/2026) : la
-  /// classe revient au tableau ou a la scene. Rien n'est efface ; « Ouvrir
-  /// le Coran » la presente de nouveau.
+  /// Range la page presentee : la classe revient au tableau ou a la scene. Rien
+  /// n'est efface ; « Ouvrir le Coran » la presente de nouveau.
   Future<void> fermer() => _ref
       .read(moteurSalleProvider)
       .presenterContenu(
@@ -216,10 +212,10 @@ class PresentateurCoran {
   }
 }
 
-/// PAGES-FLUIDES (directeur, 12/11/2026) : la page que l'enseignant vient de
-/// demander et qui n'est pas encore lue, ou `null`. L'ecran de l'enseignant
-/// le montre tout de suite (il a compris le geste) ; la page presentee a la
-/// classe, elle, ne change qu'une fois la page lue.
+/// La page que l'enseignant vient de demander et qui n'est pas encore lue, ou
+/// `null`. L'ecran de l'enseignant le montre tout de suite (il a compris le
+/// geste) ; la page presentee a la classe, elle, ne change qu'une fois la page
+/// lue.
 final NotifierProvider<PreparationPage, int?> pageEnPreparationProvider =
     NotifierProvider<PreparationPage, int?>(PreparationPage.new);
 

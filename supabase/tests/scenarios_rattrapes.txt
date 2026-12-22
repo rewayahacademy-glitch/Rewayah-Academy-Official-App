@@ -243,3 +243,5 @@ isole scenarios_liens_promotion.sql
 isole scenarios_listes_imprimees.sql
 # Documents attestés (22/12) : exemplaire d'un engagement signé, certificat d'inscription.
 scenarios_documents_attestes.sql
+# L'application se surveille (22/12) : constats horaires et alertes à la direction ; compte toute la base.
+isole scenarios_application_se_surveille.sql

@@ -171,10 +171,10 @@ void main() {
         admin: FauxServiceAdmin()..file = <Demande>[_demande()],
       );
 
-      // Deux regles affichees, une seule surchargee : un bouton de cloture
-      // sur l'autre echouerait apres le geste, et un bouton qui echoue apres
-      // le geste coute plus cher qu'un bouton absent. H16-CAISSE (18/12/2026) :
-      // la duree minimale payee, rendue par le serveur, ne s'affiche plus.
+      // Deux regles affichees, une seule surchargee : un bouton de cloture sur
+      // l'autre echouerait apres le geste, et un bouton qui echoue apres le
+      // geste coute plus cher qu'un bouton absent. La duree minimale payee,
+      // rendue par le serveur, ne s'affiche plus.
       expect(find.text(t.admin.demandes.changer), findsNWidgets(2));
       expect(find.text(t.admin.demandes.clore), findsOneWidget);
       expect(find.text(t.admin.demandes.sansSurcharge), findsOneWidget);
@@ -349,7 +349,7 @@ void main() {
       expect(find.text(t.formulaire.motif.manque), findsOneWidget);
       expect(regles.closes, isEmpty);
 
-      // FORM-L1 : le motif propose part tel quel.
+      // Le motif propose part tel quel.
       await tester.tap(find.text(t.motifs.cloreSurcharge.termine));
       await tester.pumpAndSettle();
       await tester.tap(clore);

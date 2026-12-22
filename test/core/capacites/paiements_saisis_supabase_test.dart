@@ -1,8 +1,8 @@
-// FAC-C-01 : l'adaptateur de la saisie des paiements. Les JSON de reference
-// sont ceux que rendent reellement `eleves_pour_paiement()` et
-// `enregistrer_paiement(...)` sur une base rejouee (migration
-// 20261017172000, fixtures de `scenarios_fac_c_paiements.sql`) : decodage
-// strict, parametres envoyes, refus et fonction absente.
+// L'adaptateur de la saisie des paiements. Les JSON de reference sont ceux que
+// rendent reellement `eleves_pour_paiement()` et `enregistrer_paiement(...)`
+// sur une base rejouee (migration 20261017172000, fixtures de
+// `scenarios_fac_c_paiements.sql`) : decodage strict, parametres envoyes, refus
+// et fonction absente.
 
 import 'dart:convert';
 

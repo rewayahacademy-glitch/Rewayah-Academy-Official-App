@@ -1,7 +1,7 @@
-// Captures de la dette D2 (08/11/2026) : dans Personnes, Comptes, un compte
-// supprime disparait de la liste aussitot la reponse du serveur, sans
-// deconnexion. Avant le geste, puis apres. 390x844 @3 et 1440x900 @1, clair,
-// francais. Donnees de test uniquement.
+// Captures de la dette D2 : dans Personnes, Comptes, un compte supprime
+// disparait de la liste aussitot la reponse du serveur, sans deconnexion. Avant
+// le geste, puis apres. 390x844 @3 et 1440x900 @1, clair, francais. Donnees de
+// test uniquement.
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 

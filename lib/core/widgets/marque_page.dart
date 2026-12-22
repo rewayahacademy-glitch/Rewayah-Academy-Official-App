@@ -55,14 +55,12 @@ class MarquePage extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
 
     // Le mot-marque est un titre : DM Sans (`titleLarge`, 22/28, 600). **Il est
-    // toujours plus petit que le titre de l'ecran qu'il surmonte** (HIER-1,
-    // revue du directeur du 01/10 : « Rewayah Academy » et « Apprendre le
-    // Coran... » etaient a la meme taille) : le titre d'ecran prend un
-    // `headline*`, la marque un cran en dessous. `display*` porte les valeurs
-    // chiffrees en Jakarta tabulaire (revue phase 0, jetons D6).
+    // toujours plus petit que le titre de l'ecran qu'il surmonte** : le titre
+    // d'ecran prend un `headline*`, la marque un cran en dessous. `display*`
+    // porte les valeurs chiffrees en Jakarta tabulaire (revue phase 0, jetons
+    // D6).
     //
-    // Aucun mot coupe a 320 px, texte x2 (PUB-1 : la marque partage sa ligne
-    // avec la croix de la presentation) : le mot le plus long se reduit juste
+    // Aucun mot coupe a 320 px, texte x2 : le mot le plus long se reduit juste
     // assez pour tenir ; a l'echelle 1, rien ne change.
     return Semantics(
       header: true,

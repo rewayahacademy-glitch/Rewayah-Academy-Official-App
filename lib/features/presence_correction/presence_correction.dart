@@ -105,8 +105,7 @@ abstract interface class PresenceCorrectionAdaptateur {
   Future<void> appliquer(PresenceCorrectionCommande commande);
 }
 
-/// Libelles fournis par l'integration, sans modifier les fichiers i18n dans ce
-/// lot UI. La production pourra les construire depuis slang.
+/// La production pourra les construire depuis slang.
 @immutable
 class PresenceCorrectionLibelles {
   /// Cree les libelles de la surface.
@@ -146,11 +145,11 @@ class PresenceCorrectionLibelles {
   /// l'enseignant n'en donne pas (K-45 : ton jamais punitif).
   final String? journalisation;
 
-  /// Les motifs proposes en puces pour une correction manuelle (FORM-L1).
-  /// Vide : le champ libre s'affiche seul.
+  /// Les motifs proposes en puces pour une correction manuelle. Vide : le champ
+  /// libre s'affiche seul.
   final List<String> motifsCorrection;
 
-  /// Les motifs proposes en puces pour une absence excusee (FORM-L1).
+  /// Les motifs proposes en puces pour une absence excusee.
   final List<String> motifsExcuse;
 
   /// Ce qui s'affiche quand on confirme sans motif ; a defaut, [motifRequis].

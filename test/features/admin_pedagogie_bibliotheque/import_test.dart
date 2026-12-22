@@ -1,13 +1,13 @@
-// DEPOT-SIMPLE (13/11/2026) : ajouter un document, le strict necessaire.
+// Ajouter un document, le strict necessaire.
 //
 // Ce que le test prouve : au depart une seule chose a faire (choisir un
-// fichier) ; le type se lit dans le CONTENU du fichier, pas dans son
-// extension ; un nom arabe passe, le nom est prerempli sans extension ni
-// suffixe de copie ; l'envoi part des le fichier choisi ; un seul bouton, rendu
-// seulement fichier verifie ; l'acces et le rangement partent au serveur ; un
-// lien reste possible par un geste discret ; « Plus de reglages » est replie ;
-// plus de vignette dans le formulaire ; CHAQUE cause d'echec a sa phrase, et
-// « la connexion a coupe » ne s'affiche que pour une vraie absence de reponse ;
+// fichier) ; le type se lit dans le CONTENU du fichier, pas dans son extension
+// ; un nom arabe passe, le nom est prerempli sans extension ni suffixe de copie
+// ; l'envoi part des le fichier choisi ; un seul bouton, rendu seulement
+// fichier verifie ; l'acces et le rangement partent au serveur ; un lien reste
+// possible par un geste discret ; « Plus de reglages » est replie ; plus de
+// vignette dans le formulaire ; CHAQUE cause d'echec a sa phrase, et « la
+// connexion a coupe » ne s'affiche que pour une vraie absence de reponse ;
 // reprise d'un brouillon ; sans capacite, rien ; 320 px, texte x2, LTR et RTL.
 import 'dart:typed_data';
 

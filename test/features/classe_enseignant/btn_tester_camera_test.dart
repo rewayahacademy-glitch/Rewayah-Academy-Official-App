@@ -1,9 +1,6 @@
-// BTN-TESTER-1 (revue du directeur 01/10) remplace par le lot salle 3
-// (pilote, 25/10/2026) : « Tester la camera », l'apercu fixe et la liste
-// d'equipement sont retires de la preparation (ils ne mesuraient rien). Le
-// test verifie leur absence, meme avec un test de camera branche, et que la
-// page reste sans debordement avec son seul bouton « Entrer », a 320 et
-// 1440 px, texte x1 et x2, en clair et en sombre.
+// Le test verifie leur absence, meme avec un test de camera branche, et que la
+// page reste sans debordement avec son seul bouton « Entrer », a 320 et 1440
+// px, texte x1 et x2, en clair et en sombre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

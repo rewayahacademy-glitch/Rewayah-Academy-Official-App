@@ -1,14 +1,10 @@
-// Rapprochement et remboursements (`ReconciliationWorkspace` ; spec §25,
-// §26, §48). Posee « en preparation » par CPT-F avec son constructeur
-// definitif ; **propriete de la voie CPT-ENC**, qui ecrit dans
-// `lib/features/comptable/encaissements/rapprochement/**`
-// (`20_comptable/02_DECOUPAGE.md`).
+// Rapprochement et remboursements.
 //
 // Etats : automatique, a verifier, rapproche, conflit, sans correspondance,
-// doublon potentiel. Journal par operation (§48) sans inventer d'audit. Lit
-// `portRapprochementProvider` (CPT-BR-14) et les remboursements de
-// `portEncaissementsProvider` (CPT-BR-15) ; sans source
-// (`CapaciteIndisponible`), la page reste « en preparation ».
+// doublon potentiel. Journal par operation sans inventer d'audit. Lit
+// `portRapprochementProvider` et les remboursements de
+// `portEncaissementsProvider` ; sans source (`CapaciteIndisponible`), la page
+// reste « en preparation ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

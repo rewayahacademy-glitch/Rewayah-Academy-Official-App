@@ -1,14 +1,14 @@
-// JONCTION-4 : captures de preuve de la jonction 282bc950 (feuille des
-// cartes de la classe passee par ZoneSaisie, parametre optionnel `sens`).
+// Captures de preuve de la jonction 282bc950 (feuille des cartes de la classe
+// passee par ZoneSaisie, parametre optionnel `sens`).
 //
-// En arabe (locale `ar`, sens RTL donne par la langue, pas force), a
-// 320 px et texte x2, clair et sombre : la feuille de l'enseignant avec ses
-// trois erreurs (titre vide, lien incomplet, devoir sans echeance), puis la
-// meme feuille avec un titre arabe et un texte francais (chaque champ prend
-// le sens de sa premiere lettre). En francais (LTR), la saisie mixte aussi.
-// Le meme script, rejoue sur le parent de 282bc950, donne les `avant_`.
+// En arabe (locale `ar`, sens RTL donne par la langue, pas force), a 320 px et
+// texte x2, clair et sombre : la feuille de l'enseignant avec ses trois erreurs
+// (titre vide, lien incomplet, devoir sans echeance), puis la meme feuille avec
+// un titre arabe et un texte francais (chaque champ prend le sens de sa
+// premiere lettre). En francais (LTR), la saisie mixte aussi. Le meme script,
+// rejoue sur le parent de 282bc950, donne les `avant_`.
 //
-// Sautees sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Sautees sans CAPTURE_DIR.
 
 import 'dart:io';
 

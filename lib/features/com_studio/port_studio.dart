@@ -66,8 +66,7 @@ enum SectionStudio {
   direction,
 }
 
-/// Une action ouverte a la personne dans un canal, portee par le canal rendu
-/// (COM-BR-16, forme b).
+/// Une action ouverte a la personne dans un canal, portee par le canal rendu.
 enum CapaciteCanal {
   /// Ecrire et envoyer un message dans ce canal.
   ecrire,
@@ -303,8 +302,7 @@ class ResultatsStudio {
   /// Le nombre total de resultats.
   int get total => canaux.length + messages.length + fichiers.length;
 
-  /// Les memes resultats, sans rien de ce qui viendrait d'un canal absent
-  /// (defense de surface, R-COM-08).
+  /// Les memes resultats, sans rien de ce qui viendrait d'un canal absent.
   ResultatsStudio sansCanalAbsent() => ResultatsStudio(
     canaux: canauxRendus(canaux, (ResumeCanal c) => c.visibilite),
     messages: canauxRendus(messages, (MessageTrouve m) => m.canal.visibilite),
@@ -312,7 +310,7 @@ class ResultatsStudio {
   );
 }
 
-/// Le Studio (COM-BR-08, COM-BR-02).
+/// Le Studio.
 abstract interface class PortStudio {
   /// Les canaux que la personne a le droit de voir. Un canal absent n'y
   /// figure pas.
@@ -371,18 +369,16 @@ class StudioIndisponible implements PortStudio {
       Future<void>.error(const CapaciteIndisponible('COM-BR-02'));
 }
 
-/// Le Studio employe par l'application. `lib/main.dart` ne branche rien
-/// avant BR-1 ; la demonstration le remplace par `overrideWithValue`, sous
-/// `environnementAutoriseDemo`.
+/// Le Studio employe par l'application.
 final Provider<PortStudio> portStudioProvider = Provider<PortStudio>(
   (Ref ref) => const StudioIndisponible(),
 );
 
-/// PORTS-DIRECTION (pilote, 11/11/2026) : vrai quand le Studio (bouton de l'en-tête, lien du tiroir, cible de la recherche) a un serveur,
-/// c'est-a-dire quand [portStudioProvider] n'est plus [StudioIndisponible]. Faux en production
-/// tant qu'aucun adaptateur n'est branche dans `lib/main.dart` : l'entree
-/// n'est pas montree, jamais un « indisponible ». La demonstration le
-/// surcharge et la garde ouverte.
+/// Vrai quand le Studio (bouton de l'en-tête, lien du tiroir, cible de la
+/// recherche) a un serveur, c'est-a-dire quand [portStudioProvider] n'est plus
+/// [StudioIndisponible]. Faux en production tant qu'aucun adaptateur n'est
+/// branche dans `lib/main.dart` : l'entree n'est pas montree, jamais un «
+/// indisponible ». La demonstration le surcharge et la garde ouverte.
 final Provider<bool> studioOuvertProvider = Provider<bool>(
   (Ref ref) => ref.watch(portStudioProvider) is! StudioIndisponible,
   // Lue sous la portee de la demonstration, qui surcharge le port.

@@ -1,21 +1,15 @@
-// Captures de recette de FILTRES-1b : chaque ecran a filtres de la branche
-// commune (les cas de `test/features/filtres1_rangee_unique_test.dart`,
-// doubles en memoire, vraies polices), en six vues :
+// * 320x568 texte x2 (hauteur d'un telephone reel), LTR et RTL, clair ;
+// * 320x568 texte x2, Interface guidee ;
+// * 390x844, clair ; 1440x900, clair ;
+// * 390x844, sombre ;
+// * 390x844, Interface guidee (theme `InterfaceMode.enfant`).
 //
-//   * 320x568 texte x2 (hauteur d'un telephone reel), LTR et RTL, clair ;
-//   * 320x568 texte x2, Interface guidee ;
-//   * 390x844, clair ; 1440x900, clair ;
-//   * 390x844, sombre ;
-//   * 390x844, Interface guidee (theme `InterfaceMode.enfant`).
-//
-// Plus des vues d'Observations (admin) avec un tuteur et un eleve retenus,
-// de 700 a 1440, texte x1 et x2, LTR et RTL (une seule rangee a cote de la
+// Plus des vues d'Observations (admin) avec un tuteur et un eleve retenus, de
+// 700 a 1440, texte x1 et x2, LTR et RTL (une seule rangee a cote de la
 // recherche ; la personne retenue en dernier se voit entiere).
 //
-// La rangee de filtres est amenee dans la vue (defilement vertical
-// seulement) : on la voit comme a l'ouverture. Saute sans CAPTURE_DIR (voir
-// `test/capture/LISEZ-MOI.md`). Sortie versionnee dans
-// `docs/current/captures/FILTRES-1b/`.
+// La rangee de filtres est amenee dans la vue (defilement vertical seulement) :
+// on la voit comme a l'ouverture. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

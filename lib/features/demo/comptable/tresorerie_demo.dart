@@ -93,7 +93,7 @@ class TresorerieDemo implements PortTresorerie {
     ),
   ];
 
-  /// Les couples refuses : le retrait de la Reserve sans capacite (R-FIN-10).
+  /// Les couples refuses : le retrait de la Reserve sans capacite.
   static const List<MouvementBloque> bloques = <MouvementBloque>[
     MouvementBloque(
       origine: Coffre.reserveStrategique,
@@ -213,8 +213,8 @@ class TresorerieDemo implements PortTresorerie {
       );
     }
     if (couple.sensible || origine.protege) {
-      // Le registre unique (CPT-VAL-1) : la demande part dans l'onglet
-      // « A valider » de la direction ; rien ne bouge avant sa decision.
+      // Le registre unique : la demande part dans l'onglet « A valider » de la
+      // direction ; rien ne bouge avant sa decision.
       RegistreValidationsDemo.instance.deposer(
         nature: origine == Coffre.reserveStrategique
             ? NatureDemandeValidation.retraitReserve

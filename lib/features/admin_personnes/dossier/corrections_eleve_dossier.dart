@@ -1,16 +1,16 @@
-// LOT 5A (14/12/2026, lignes 47 et 48 de l'inventaire) : trois corrections du
-// dossier d'un eleve, chacune un bouton qui porte son verbe, une feuille avec
-// un motif (FeuilleConfirmation), et sa verite ecrite sur l'objet (« Photo
-// changee par X, le ... ») lue au serveur (`faits_corrections_eleve`) :
+// Trois corrections du dossier d'un eleve, chacune un bouton qui porte son
+// verbe, une feuille avec un motif (FeuilleConfirmation), et sa verite ecrite
+// sur l'objet (« Photo changee par X, le ... ») lue au serveur
+// (`faits_corrections_eleve`) :
 //
 // - « Changer la photo » (comptes.corriger) : le fichier part dans le dossier
-//   de l'eleve seulement (depot ouvert dix minutes par le serveur), puis la
-//   cle est posee ;
+// de l'eleve seulement (depot ouvert dix minutes par le serveur), puis la cle
+// est posee ;
 // - « Corriger la langue de cours » (comptes.corriger) : une langue du
-//   catalogue ;
+// catalogue ;
 // - « Definir l'etape » (evaluation.evaluer) : une etape du programme PUBLIE,
-//   jamais une etape inventee. Sans programme publie, aucun bouton : la
-//   phrase le dit.
+// jamais une etape inventee. Sans programme publie, aucun bouton : la phrase le
+// dit.
 //
 // Aucun geste hors ligne. Un retour : l'avis en haut (`avisEphemereProvider`),
 // la feuille dit le refus du serveur. Regarder le dossier n'ecrit rien.
@@ -99,11 +99,10 @@ class PhraseCorrection extends ConsumerWidget {
 
 // --- La photo ---------------------------------------------------------------
 
-/// La feuille « Changer la photo » de [eleveId] (LOT 5A), ouverte directement
-/// par tout bouton qui porte ce verbe : l'en-tete du dossier, « Ce qui
-/// manque » du dossier et du volet (MANQUES-GESTES, 14/12/2026 : un bouton
-/// photo n'ouvre plus le dossier). [ajout] : l'eleve n'a pas encore de photo,
-/// la feuille dit « Ajouter » ; le geste serveur est le meme.
+/// La feuille « Changer la photo » de [eleveId], ouverte directement par tout
+/// bouton qui porte ce verbe : l'en-tete du dossier, « Ce qui manque » du
+/// dossier et du volet. [ajout] : l'eleve n'a pas encore de photo, la feuille
+/// dit « Ajouter » ; le geste serveur est le meme.
 Future<void> ouvrirChangerPhoto(
   BuildContext context,
   WidgetRef ref,
@@ -525,7 +524,7 @@ class _EtatChoixEtape extends State<_ChoixEtape> {
   );
 }
 
-// --- La relance de la famille (MANQUES-GESTES, 14/12/2026) -----------------
+// --- La relance de la famille -----------------
 
 /// La phrase ecrite sur l'objet pour la derniere relance : « Famille relancee
 /// par X, le ... » ; la meme dans le volet et dans le dossier.
@@ -539,16 +538,15 @@ String? phraseRelance(FicheRelance f) {
       : k.faitPar(par: isolerSens(d.par), le: le);
 }
 
-/// « Relancer la famille » (ou « Demander au tuteur », [libelle]) : la
-/// famille recoit une notification qui nomme ce qui manque (la photo, la
-/// fiche d'inscription). Le bouton n'est rendu que si le serveur dit que le
-/// geste peut aboutir ; sinon une phrase vraie dit pourquoi, y compris
-/// pendant la lecture, apres un echec de lecture (avec « Reessayer », qui
-/// relit seulement) et hors connexion (FINITIONS-MANQUES, 14/12/2026 : une
-/// ligne sans geste possible le dit). Sous le bouton,
-/// la verite du geste ecrite sur l'objet (« Famille relancee par X, le ... »).
-/// Une notification informe, elle n'agit pas : rien ne change pour la
-/// famille tant qu'elle n'a pas fait le geste elle-meme.
+/// « Relancer la famille » (ou « Demander au tuteur », [libelle]) : la famille
+/// recoit une notification qui nomme ce qui manque (la photo, la fiche
+/// d'inscription). Le bouton n'est rendu que si le serveur dit que le geste
+/// peut aboutir ; sinon une phrase vraie dit pourquoi, y compris pendant la
+/// lecture, apres un echec de lecture (avec « Reessayer », qui relit seulement)
+/// et hors connexion. Sous le bouton, la verite du geste ecrite sur l'objet («
+/// Famille relancee par X, le ... »). Une notification informe, elle n'agit pas
+/// : rien ne change pour la famille tant qu'elle n'a pas fait le geste
+/// elle-meme.
 class RelancerFamille extends ConsumerStatefulWidget {
   /// Cree le geste.
   const RelancerFamille({required this.eleveId, this.libelle, super.key});
@@ -671,8 +669,8 @@ class _EtatRelancer extends ConsumerState<RelancerFamille> {
             libelle: widget.libelle ?? k.relancer,
             fleche: false,
             alignerEnDebut: true,
-            // H11-TER : l'attente se voit (l'anneau prend la place du
-            // libelle d'avant), un seul envoi.
+            // L'attente se voit (l'anneau prend la place du libelle d'avant),
+            // un seul envoi.
             enCours: _enCours,
             onPress: _relancer,
           ),

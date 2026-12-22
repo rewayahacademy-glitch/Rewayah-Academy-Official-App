@@ -1,22 +1,17 @@
-// CARTES-PERSO-1c : captures de preuve des reserves de la revue
-// CARTES-PERSO-1b.
-//
-// (1) Lignes « Echeance : {date} » et « Aucune echeance » isolees : bloc de
-// la famille et feuille de l'enseignant, 320 px texte x2, arabe (RTL donne
-// par la langue) et francais. (2) La demonstration de la direction
+// (1) Lignes « Echeance : {date} » et « Aucune echeance » isolees : bloc de la
+// famille et feuille de l'enseignant, 320 px texte x2, arabe (RTL donne par la
+// langue) et francais. (2) La demonstration de la direction
 // (`surchargesDemoAdmin`) lit les cartes de demonstration, en lecture seule.
 //
-// Ancien en-tete CARTES-PERSO-1b, garde pour memoire :
 //
-// En arabe (locale `ar`, sens RTL donne par la langue, pas force) : la
-// feuille de l'enseignant a 320 px texte x2 avec ses aides, ses erreurs et
-// les descriptions des modeles ; l'emplacement de l'enseignant (phrase de
-// contexte) et celui de la famille (pictogrammes distincts) ; la vraie
-// feuille ouverte depuis la page de demonstration de l'enseignant. La
-// demonstration tuteur reelle est capturee par
-// `test/features/demo/demo_tuteur_cartes_test.dart`.
+// En arabe (locale `ar`, sens RTL donne par la langue, pas force) : la feuille
+// de l'enseignant a 320 px texte x2 avec ses aides, ses erreurs et les
+// descriptions des modeles ; l'emplacement de l'enseignant (phrase de contexte)
+// et celui de la famille (pictogrammes distincts) ; la vraie feuille ouverte
+// depuis la page de demonstration de l'enseignant. La demonstration tuteur
+// reelle est capturee par `test/features/demo/demo_tuteur_cartes_test.dart`.
 //
-// Sautees sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Sautees sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -1,9 +1,8 @@
-// Captures de la page Comptes separee par role (directeur, 30/10/2026), sur la
-// VRAIE application et le vrai routeur en demonstration d'administration : la
-// coque est dans chaque PNG. Comptes fictifs (aucune personne reelle).
+// Captures de la page Comptes separee par role, sur la VRAIE application et le
+// vrai routeur en demonstration d'administration : la coque est dans chaque
+// PNG. Comptes fictifs (aucune personne reelle).
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Les PNG du lot
-// sont ranges dans `docs/captures/2026-10-31-listes/`.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

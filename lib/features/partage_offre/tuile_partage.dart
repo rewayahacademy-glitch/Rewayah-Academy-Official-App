@@ -1,19 +1,15 @@
-// La tuile du portail `/attente` : « Aidez une personne a apprendre la parole
-// d'Allah. » (« une sœur » pour une femme), CAND-06.
+// Une carte entiere qui se touche et mene a la page de partage. **Pas de bouton
+// plein** : le portail garde une seule action pleine, celle de l'etat de la
+// candidature.
 //
-// Une carte entiere qui se touche et mene a la page de partage. **Pas de
-// bouton plein** : le portail garde une seule action pleine, celle de l'etat de
-// la candidature.
+// **Tres peu de mots** : l'invitation, puis la mention « Facultatif ». Ni
+// explication, ni hadith, ni description de l'offre : la page et la carte les
+// portent. **Elle parle de la personne qui apprendra, jamais de l'academie.**
+// Le mot suit le genre du profil (« une sœur » pour une femme, « une personne »
+// sinon), lu comme la carte, jamais devine.
 //
-// **Tres peu de mots** (directeur, 22/10/2026 : « la fierte de participer a un
-// geste noble et la simplicite ») : l'invitation, puis la mention
-// « Facultatif ». Ni explication, ni hadith, ni description de l'offre : la
-// page et la carte les portent. **Elle parle de la personne qui apprendra,
-// jamais de l'academie.** Le mot suit le genre du profil (« une sœur » pour une
-// femme, « une personne » sinon), lu comme la carte, jamais devine.
-//
-// Sans lien d'offre (aucune adresse de site connue), la tuile n'est pas rendue :
-// elle mene a une carte qui ne pourrait pas exister.
+// Sans lien d'offre (aucune adresse de site connue), la tuile n'est pas rendue
+// : elle mene a une carte qui ne pourrait pas exister.
 library;
 
 import 'package:flutter/material.dart';

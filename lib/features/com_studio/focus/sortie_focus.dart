@@ -1,26 +1,23 @@
-// Le Studio, Mode focus : la sortie (`FocusExitDock`, COM-STU-3 ; spec
-// section 10.4, section 10.5, section 10.6, section 22 « Focus », section 23
-// « Focus », section 24, R-COM-09, R-COM-10).
+// Le Studio, Mode focus : la sortie.
 //
 // Deux pieces :
 //
-// - [BandeauSortieFocus] (`FocusExitDock`) : la seule chose posee au-dessus
-//   du canal en Focus. L'identite minimale « Le Studio », l'indicateur
-//   discret « Focus active » (texte, jamais une couleur seule) et l'action
-//   « Quitter le focus », visible et lue par le lecteur d'ecran sur tous les
-//   gabarits. Sur ordinateur et tablette, l'indicateur rappelle la touche
-//   Echap.
+// - [BandeauSortieFocus] (`FocusExitDock`) : la seule chose posee au-dessus du
+// canal en Focus. L'identite minimale « Le Studio », l'indicateur discret «
+// Focus active » (texte, jamais une couleur seule) et l'action « Quitter le
+// focus », visible et lue par le lecteur d'ecran sur tous les gabarits. Sur
+// ordinateur et tablette, l'indicateur rappelle la touche Echap.
 // - [GardeSortieFocus] : les deux autres sorties. Echap (si aucun dialogue
-//   prioritaire n'est ouvert) et le retour explicite du telephone (geste ou
-//   touche retour) quittent le Focus au lieu de quitter la page.
+// prioritaire n'est ouvert) et le retour explicite du telephone (geste ou
+// touche retour) quittent le Focus au lieu de quitter la page.
 //
-// Echap n'est pris que s'il n'est pas deja consomme : une feuille, un
-// dialogue ou un menu ouvert par-dessus le recoit d'abord et se ferme, le
-// Focus reste. Le focus clavier n'est jamais piege : la garde n'ajoute
-// aucune portee de focus et ne prend jamais le focus elle-meme.
+// Echap n'est pris que s'il n'est pas deja consomme : une feuille, un dialogue
+// ou un menu ouvert par-dessus le recoit d'abord et se ferme, le Focus reste.
+// Le focus clavier n'est jamais piege : la garde n'ajoute aucune portee de
+// focus et ne prend jamais le focus elle-meme.
 //
-// Avec la reduction de mouvement, rien ne bouge : le bandeau apparait tel
-// quel (`ApparitionDouce` neutralisee), et la disposition change d'un coup.
+// Avec la reduction de mouvement, rien ne bouge : le bandeau apparait tel quel
+// (`ApparitionDouce` neutralisee), et la disposition change d'un coup.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -54,9 +51,8 @@ class BandeauSortieFocus extends StatelessWidget {
     // Le clavier physique est l'usage de l'ordinateur et de la tablette : le
     // telephone sort par le bouton ou le retour.
     final bool rappelEchap = AppGabarit.de(context) != Gabarit.mobile;
-    // Un groupe a part pour le lecteur d'ecran : l'etat et « Quitter le
-    // focus » restent deux noeuds distincts, jamais fondus dans la page
-    // (COM-RC : la saisie du fil defile desormais dans sa propre zone).
+    // Un groupe a part pour le lecteur d'ecran : l'etat et « Quitter le focus »
+    // restent deux noeuds distincts, jamais fondus dans la page.
     return ApparitionDouce(
       child: Semantics(
         container: true,
@@ -66,8 +62,8 @@ class BandeauSortieFocus extends StatelessWidget {
           spacing: AppSpacing.lg,
           runSpacing: AppSpacing.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
-          // R-12 (decision du directeur) : « Quitter le focus » suit l'etat,
-          // aligne au debut (a droite en arabe), jamais au bout de la ligne.
+          // R-12 : « Quitter le focus » suit l'etat, aligne au debut (a droite
+          // en arabe), jamais au bout de la ligne.
           alignment: WrapAlignment.start,
           children: <Widget>[
             Column(
@@ -189,7 +185,7 @@ class _GardeSortieFocusState extends State<GardeSortieFocus> {
       return false;
     }
     if (!_aucunDialoguePrioritaire()) return false;
-    // H19-G : le Focus a pris cet appui ; la page ne recule pas en plus.
+    // Le Focus a pris cet appui ; la page ne recule pas en plus.
     EchapRecule.prendre(evenement);
     widget.onQuitter();
     return true;

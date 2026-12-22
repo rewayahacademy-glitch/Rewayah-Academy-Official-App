@@ -1,23 +1,23 @@
-// ADM-21 : la candidature ouverte par la direction.
+// La candidature ouverte par la direction.
 //
 // Ce que le test prouve :
-// - les cinq etats (chargement, contenu, historique vide, erreur, hors ligne) et
-//   les etats propres de la fiche : capacite indisponible, hors portee et
-//   absente (deux textes), acces refuse, genre du lecteur inconnu, exception du
-//   super-admin, blocs non servis (chacun le dit seul) ;
+// - les cinq etats (chargement, contenu, historique vide, erreur, hors ligne)
+// et les etats propres de la fiche : capacite indisponible, hors portee et
+// absente (deux textes), acces refuse, genre du lecteur inconnu, exception du
+// super-admin, blocs non servis (chacun le dit seul) ;
 // - l'ordre des sections de la fiche ; aucun contact avant « Voir le contact »
-//   (et la lecture du contact est comptee une fois par ouverture) ; aucun genre,
-//   aucun code d'etat, de dependance ni nom de personne dans l'historique ;
-// - la prochaine action est le seul bouton plein, et seulement quand le
-//   serveur ouvre le geste ; hors ligne, aucun geste n'est rendu ;
+// (et la lecture du contact est comptee une fois par ouverture) ; aucun genre,
+// aucun code d'etat, de dependance ni nom de personne dans l'historique ;
+// - la prochaine action est le seul bouton plein, et seulement quand le serveur
+// ouvre le geste ; hors ligne, aucun geste n'est rendu ;
 // - chaque geste passe par une feuille de confirmation : ce qu'il exige est
-//   demande et nomme (motif, modele, elements, moyen, canal, jour), rien ne part
-//   tant qu'il manque quelque chose, le geste part avec la version attendue et
-//   une cle d'idempotence, le succes ne se dit qu'apres la reponse du serveur et
-//   la candidature est relue ;
+// demande et nomme (motif, modele, elements, moyen, canal, jour), rien ne part
+// tant qu'il manque quelque chose, le geste part avec la version attendue et
+// une cle d'idempotence, le succes ne se dit qu'apres la reponse du serveur et
+// la candidature est relue ;
 // - chaque refus nomme du serveur se dit en mots, dans la feuille, sans rien
-//   ecrire ; un essai non confirme rejoue la MEME cle, un champ change prend une
-//   cle neuve.
+// ecrire ; un essai non confirme rejoue la MEME cle, un champ change prend une
+// cle neuve.
 
 import 'dart:async';
 
@@ -334,7 +334,7 @@ void main() {
     ) async {
       await _monter(tester, _port());
       final List<Key> ordre = <Key>[
-        // BE-DOSSIER (16/11/2026) : trois etages, rubriques repliees.
+        // BE-DOSSIER : trois etages, rubriques repliees.
         EtageUnDossier.cle,
         ResumeDossier.cle,
         RubriqueDossier.cleDe(RubriqueDossierCode.piece),
@@ -374,10 +374,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await _monter(tester, _port());
-      // SALLE2-FICHE (directeur, 14/11/2026, « rien de vide affiché ») :
-      // blocages, controles, piece, affectation et courriels non servis ne
-      // sont plus rendus. L'entretien, dont le port manque a ce test, n'a pas
-      // de ligne : jamais « Disponible au branchement serveur » (16/11).
+      // SALLE2-FICHE : blocages, controles, piece, affectation et courriels non
+      // servis ne sont plus rendus. L'entretien, dont le port manque a ce test,
+      // n'a pas de ligne : jamais « Disponible au branchement serveur »
+      // (16/11).
       expect(find.text(_branchement), findsNothing);
       expect(
         find.byKey(RubriqueDossier.cleDe(RubriqueDossierCode.entretien)),
@@ -1448,8 +1448,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(t.recrutement.portail.elementCadre), findsOneWidget);
-      // COMPLEMENT-ET-FORMATS : en salle 1, tout ce que le candidat fournit,
-      // en deux groupes dans l'ordre de son parcours, sur une seule colonne.
+      // En salle 1, tout ce que le candidat fournit, en deux groupes dans
+      // l'ordre de son parcours, sur une seule colonne.
       expect(find.byKey(FeuilleGeste.cleGroupeReponses), findsOneWidget);
       expect(find.byKey(FeuilleGeste.cleGroupeDocuments), findsOneWidget);
       final List<String> documents = <String>[
@@ -1568,7 +1568,7 @@ void main() {
       );
     });
 
-    // DISPENSE-ECRAN (BE-1g, pilote 16/11/2026) : « Dispenser d'entretien ».
+    // « Dispenser d'entretien ».
     for (final (String nom, EtatCandidature etat, bool propose) cas
         in <(String, EtatCandidature, bool)>[
           ('entretien a planifier', EtatCandidature.entretienAPlanifier, true),
@@ -1683,7 +1683,6 @@ void main() {
       },
     );
 
-    // REFAIRE-ENTRETIEN (BE-1h, pilote 16/11/2026) : « Refaire l'entretien ».
     for (final (String nom, EtatCandidature etat, bool propose) cas
         in <(String, EtatCandidature, bool)>[
           ('decision en attente', EtatCandidature.decisionEnAttente, true),

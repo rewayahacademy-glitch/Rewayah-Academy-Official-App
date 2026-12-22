@@ -1,17 +1,12 @@
-// TB-8 (LIB-01 a LIB-04 ; plan V2 §3, §12, §19.1, UX-17) : la Bibliotheque
-// en seance.
+// La Bibliotheque en seance.
 //
-// Une seule bibliotheque (R14 : SurfaceBibliotheque) ; choisir une carte
-// ouvre un apercu personnel, la classe garde le support actuel jusqu'a
-// « Presenter » (UX-17) ; Presenter verifie le chargement ; un fichier non
-// charge ne remplace jamais le support (LIB-03) ; recherche sans resultat
-// et retour (LIB-04).
+// Une seule bibliotheque (R14 : SurfaceBibliotheque) ; choisir une carte ouvre
+// un apercu personnel, la classe garde le support actuel jusqu'a « Presenter »
+// ; Presenter verifie le chargement ; un fichier non charge ne remplace jamais
+// le support ; recherche sans resultat et retour.
 //
-// Revue du 09/10 : « Revenir aux supports » pendant l'ouverture n'active
-// rien ; « Presenter » est dans la vue de la feuille sans la faire defiler
-// (390 x1 et x2, 320 x2) ; apres un echec, le titre du message et
-// « Reessayer » sont visibles ensemble, au texte x2 aussi. Mesure : les
-// rectangles rendus et le toucher (hit test) aux coins, jamais le code.
+// Mesure : les rectangles rendus et le toucher (hit test) aux coins, jamais le
+// code.
 
 import 'dart:async';
 import 'dart:io';
@@ -128,9 +123,9 @@ Future<void> _taper(WidgetTester tester, Finder cible) async {
   await tester.pumpAndSettle();
 }
 
-/// Comme [_taper], mais l'appui ouvre une attente que le test tient : le
-/// bouton porte alors une attente vivante qui boucle (BOUTON-ATTENTE), et
-/// `pumpAndSettle` n'aboutirait jamais. On avance d'un temps fixe.
+/// Comme [_taper], mais l'appui ouvre une attente que le test tient : le bouton
+/// porte alors une attente vivante qui boucle, et `pumpAndSettle` n'aboutirait
+/// jamais. On avance d'un temps fixe.
 Future<void> _taperEnAttente(WidgetTester tester, Finder cible) async {
   await tester.ensureVisible(cible);
   await tester.pump(const Duration(milliseconds: 300));
@@ -442,10 +437,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // Revue du 09/10 : a la largeur du telephone, l'action est dans la vue de
-  // la feuille sans defiler, et apres un echec le titre du message et
-  // « Reessayer » se voient ensemble. Polices du depot : les memes lignes
-  // que les captures tb8_.
+  // Polices du depot : les memes lignes que les captures tb8_.
   group('TB-8 : l\'action et l\'echec dans la vue du telephone', () {
     setUpAll(chargerPolicesDuDepot);
     for (final (Size taille, double texte) in <(Size, double)>[
@@ -489,8 +481,6 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      // Verification TB-8 : a 320 x2, la vue de l'apercu ne fait qu'environ
-      // 51 px et le message d'ouverture y etait coupe (« Ouverture du »).
       // Le message entier est dans la vue, sous le doigt, sans defiler.
       testWidgets('LIB-03 : « Ouverture du support… » se lit entier pendant '
           'le chargement ($cas)', (WidgetTester tester) async {

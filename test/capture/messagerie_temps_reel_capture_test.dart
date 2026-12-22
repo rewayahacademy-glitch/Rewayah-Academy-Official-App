@@ -1,9 +1,8 @@
-// MESSAGERIE-TEMPS-REEL (14/11/2026) : captures R3 du lot. Donnees de test
-// seulement. Jamais sans `CAPTURE_DIR`.
-//   - le fil ouvert, un message arrive en direct (fr, ar ; 390 et 1440) ;
-//   - l'avis « Vous avez recu un nouveau message » (fr, en, ar ; 390) ;
-//   - l'acces aux Messages de la direction avec son nombre (fr, ar ; 390, 1440) ;
-//   - l'entree du candidat quand le temps reel est tombe (K-59 ; fr, ar ; 390).
+// Donnees de test seulement. Jamais sans `CAPTURE_DIR`.
+// - le fil ouvert, un message arrive en direct (fr, ar ; 390 et 1440) ;
+// - l'avis « Vous avez recu un nouveau message » (fr, en, ar ; 390) ;
+// - l'acces aux Messages de la direction avec son nombre (fr, ar ; 390, 1440) ;
+// - l'entree du candidat quand le temps reel est tombe (K-59 ; fr, ar ; 390).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

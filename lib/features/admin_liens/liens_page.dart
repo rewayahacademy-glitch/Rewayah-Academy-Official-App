@@ -1,8 +1,6 @@
-/// LIENS-PROMOTION (directeur, 22/12/2026 : « donner à chaque personne un lien
-/// pour savoir qui ou quelle page facebook a envoyé telle visite ») : un lien
-/// par personne, page ou groupe, et ce que chacun apporte : visites, appuis sur
-/// « S'inscrire », inscriptions, familles qui ont payé. Le meilleur en tête, ou
-/// rangés par endroit avec le total de chacun.
+/// Un lien par personne, page ou groupe, et ce que chacun apporte : visites,
+/// appuis sur « S'inscrire », inscriptions, familles qui ont payé. Le meilleur
+/// en tête, ou rangés par endroit avec le total de chacun.
 library;
 
 import 'dart:async';

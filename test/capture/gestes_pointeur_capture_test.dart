@@ -1,12 +1,9 @@
-// Captures de recette GESTES-POINTEUR (directeur, 11/11/2026, cahier de la
-// salle §8) : le pointeur et son sillage sur la page, « Yasmine recite » chez
-// l'enseignant et chez un camarade, « Votre enseignant vous appelle ».
 // Telephone 390 et ordinateur 1440, clair et sombre, une en arabe.
 //
 // **Captures de test, pas de la vraie application** : la salle est montee avec
 // les donnees de demonstration des tests (`DonneesSeanceDemo`), sans serveur ;
-// l'annonce et le pointeur sont ceux du code livre.
-// Saute sans CAPTURE_DIR. Nommage : gestes_<scene>_<largeur>_<mode>.
+// l'annonce et le pointeur sont ceux du code livre. Saute sans CAPTURE_DIR.
+// Nommage : gestes_<scene>_<largeur>_<mode>.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -187,8 +184,8 @@ void main() {
       }
     }
 
-    // POINTEUR (directeur, 12/11/2026) : l'anneau creux pose SUR un mot, au
-    // telephone, clair et sombre. Le mot doit rester lisible dans l'anneau.
+    // POINTEUR : l'anneau creux pose SUR un mot, au telephone, clair et sombre.
+    // Le mot doit rester lisible dans l'anneau.
     for (final ThemeMode mode in _modes) {
       testWidgets('gestes_pointeur_anneau_sur_texte_390_${mode.name}', (
         WidgetTester tester,

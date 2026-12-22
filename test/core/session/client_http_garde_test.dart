@@ -1,6 +1,6 @@
-// Session coupee cote serveur (prod du 01/11/2026, 18:09 UTC) : une 401 de
-// PostgREST qui refuse le JETON declenche la fin de session, une fois par
-// intervalle ; toute autre reponse passe intacte.
+// Session coupee cote serveur : une 401 de PostgREST qui refuse le JETON
+// declenche la fin de session, une fois par intervalle ; toute autre reponse
+// passe intacte.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -99,8 +99,8 @@ void main() {
     );
   });
 
-  // MFA-APPAREIL (directeur, 15/12/2026) : la revocation de la session
-  // memorisee de la direction est retenue, une fois, et elle seule.
+  // La revocation de la session memorisee de la direction est retenue, une
+  // fois, et elle seule.
   test(
     'revocation retenue : rien ne part, une seule fois, ce jeton seul',
     () async {

@@ -10,11 +10,9 @@ import '../widgets/nav_shell.dart';
 import 'etat_routeur_sur.dart';
 import 'routes.dart';
 
-/// FIL-ARIANE (directeur, 06/11/2026 : « impossible de sortir de cette page,
-/// et c'est partout pareil sur ordinateur […] pour la file d'ariane c'est
-/// maintenant ») : le fil d'Ariane se **calcule**, il ne s'ecrit pas page par
-/// page. Ce fichier tient le calcul, pur et testable sans routeur ; le rendu
-/// est `FilAriane` (`lib/core/widgets/fil_ariane.dart`), pose par `PageShell`.
+/// Le fil d'Ariane se **calcule**, il ne s'ecrit pas page par page. Ce fichier
+/// tient le calcul, pur et testable sans routeur ; le rendu est `FilAriane`
+/// (`lib/core/widgets/fil_ariane.dart`), pose par `PageShell`.
 
 /// Un segment du fil : un libelle, et le chemin ou il mene. Le dernier segment
 /// (la page courante) n'a pas de chemin.
@@ -67,10 +65,9 @@ class PlanFil {
   /// Les autres pages nommees de l'arbre (chemin vers libelle).
   final Map<String, String> libelles;
 
-  /// ESPACE-APPRENDRE (lot 5) : pour l'eleve, l'espace Apprendre, parent de la
-  /// Bibliotheque et de la fiche d'un document (le fil dit « Apprendre >
-  /// Bibliotheque > document », pas « Compte > ... »). `null` : les autres
-  /// roles, qui gardent le Compte.
+  /// Pour l'eleve, l'espace Apprendre, parent de la Bibliotheque et de la fiche
+  /// d'un document (le fil dit « Apprendre > Bibliotheque > document », pas «
+  /// Compte > ... »). `null` : les autres roles, qui gardent le Compte.
   final SegmentFil? apprendre;
 
   /// Le Compte du role (la ou vivent les reglages, la Bibliotheque, les
@@ -152,8 +149,8 @@ List<SegmentFil> ancetresFil({
   ]);
 
   List<SegmentFil> segments = parAdresse(page);
-  // ESPACE-APPRENDRE : la Bibliotheque et la fiche d'un document de l'eleve
-  // sont sous l'espace Apprendre, quel que soit l'ecran d'ou l'on vient.
+  // La Bibliotheque et la fiche d'un document de l'eleve sont sous l'espace
+  // Apprendre, quel que soit l'ecran d'ou l'on vient.
   final SegmentFil? apprendre = plan.apprendre;
   if (apprendre != null && _sousLaBibliotheque(page)) {
     final String? biblio = plan._libelle(Routes.tcBibliotheque);
@@ -172,9 +169,9 @@ List<SegmentFil> ancetresFil({
       ]);
     }
   }
-  // H19-G (enseignant S2-9, contrat §6) : la fiche d'une classe appartient a
-  // « Classes » (la barre l'y allume) ; sans page d'avant (rechargement,
-  // sortie de la salle), c'est son parent, comme pour sa fleche.
+  // La fiche d'une classe appartient a « Classes » (la barre l'y allume) ; sans
+  // page d'avant (rechargement, sortie de la salle), c'est son parent, comme
+  // pour sa fleche.
   if (segments.isEmpty &&
       page.startsWith('${Routes.enseignantGroupe}/') &&
       plan.racines.containsKey(Routes.enseignantClasses)) {
@@ -198,9 +195,9 @@ List<SegmentFil> ancetresFil({
     for (final SegmentFil s in segments)
       if (s.chemin != page) s,
   ];
-  // BUREAU-NAV (contrat §6) : un dossier ouvert depuis une liste porte la file
-  // de cette liste dans son adresse (`depuis=liste`, BE-SUIVANT) ; le maillon
-  // de la liste la rouvre dans l'etat ou on l'a laissee (filtre, tri, page).
+  // Un dossier ouvert depuis une liste porte la file de cette liste dans son
+  // adresse (`depuis=liste`, BE-SUIVANT) ; le maillon de la liste la rouvre
+  // dans l'etat ou on l'a laissee (filtre, tri, page).
   final Map<String, String> file = _fileDeLAdresse(chemin);
   if (file.isNotEmpty && ancetres.isNotEmpty) {
     final SegmentFil liste = ancetres.last;
@@ -212,9 +209,8 @@ List<SegmentFil> ancetresFil({
       );
     }
   }
-  // H19-G (S3-1, contrat §6) : un dossier ouvert depuis la liste des
-  // enseignants (`depuis=enseignants`) a cette liste pour parent, meme apres
-  // un rechargement ou un lien direct.
+  // Un dossier ouvert depuis la liste des enseignants (`depuis=enseignants`) a
+  // cette liste pour parent, meme apres un rechargement ou un lien direct.
   if (ancetres.isNotEmpty &&
       page.startsWith('${Routes.adminPersonnesCandidatures}/') &&
       _depuisDeLAdresse(chemin) == Routes.origineEnseignants &&
@@ -360,12 +356,12 @@ PlanFil? planFilPour(SessionState session) {
   }
   final Map<String, String> racines = <String, String>{
     for (final Destination d in destinations) d.chemin: d.libelle,
-    // ONGLETS-FAMILLE : le Foyer a quitte la barre du tuteur (branche cachee,
-    // rangee dans Compte) mais reste une page de premier niveau pour le fil.
+    // Le Foyer a quitte la barre du tuteur (branche cachee, rangee dans Compte)
+    // mais reste une page de premier niveau pour le fil.
     if (role == AppRole.guardian) Routes.tuteurFoyer: t.nav.tuteur.foyer,
-    // ESPACE-APPRENDRE (lot 5) : le lecteur du Coran vit dans la branche
-    // Apprendre (la barre y allume Apprendre) ; il reste une page de premier
-    // niveau, comme quand il etait lui-meme la destination : pas de fil.
+    // Le lecteur du Coran vit dans la branche Apprendre (la barre y allume
+    // Apprendre) ; il reste une page de premier niveau, comme quand il etait
+    // lui-meme la destination : pas de fil.
     if (destinations.any((Destination d) => d.chemin == Routes.eleveApprendre))
       Routes.eleveCoran: destinations
           .firstWhere((Destination d) => d.chemin == Routes.eleveApprendre)
@@ -439,26 +435,25 @@ class ContexteFilAriane extends InheritedWidget {
   if (routeur == null) {
     return null;
   }
-  // CRASH-MON-ESPACE (12/11/2026) : une page poussee hors du routeur
-  // (`Navigator.push` d'une `MaterialPageRoute`, les sous-pages du Compte de
-  // l'enseignant) n'a pas de `Page` dans ses reglages. `GoRouterState.of`
-  // (go_router 18.0.1, state.dart:139) remonte alors au navigateur de la
-  // coquille, dont la page n'a pas d'etat associe, puis
-  // `Navigator.maybeOf(contexte du navigateur)` lui rend le MEME navigateur :
-  // la boucle `while (true)` ne finit jamais, rien n'est leve, et
-  // l'application gele (en production : « tout plante »). Une telle page n'a
-  // pas de place dans la pile du routeur : pas de fil.
+  // Une page poussee hors du routeur (`Navigator.push` d'une
+  // `MaterialPageRoute`, les sous-pages du Compte de l'enseignant) n'a pas de
+  // `Page` dans ses reglages. `GoRouterState.of` (go_router 18.0.1,
+  // state.dart:139) remonte alors au navigateur de la coquille, dont la page
+  // n'a pas d'etat associe, puis `Navigator.maybeOf(contexte du navigateur)`
+  // lui rend le MEME navigateur : la boucle `while (true)` ne finit jamais,
+  // rien n'est leve, et l'application gele (en production : « tout plante »).
+  // Une telle page n'a pas de place dans la pile du routeur : pas de fil.
   if (ModalRoute.of(context)?.settings is! Page<Object?>) {
     return null;
   }
-  // GOROUTERSTATE-SUR : la lecture sure, seule permise (page du routeur ici,
-  // donc trouvee au premier tour).
+  // La lecture sure, seule permise (page du routeur ici, donc trouvee au
+  // premier tour).
   final GoRouterState? etat = etatRouteurSur(context);
   if (etat == null) {
     return null;
   }
-  // BUREAU-NAV : le chemin rendu garde sa requete (la file d'ou vient un
-  // dossier, pour le fil) ; la pile se lit sur le seul chemin.
+  // Le chemin rendu garde sa requete (la file d'ou vient un dossier, pour le
+  // fil) ; la pile se lit sur le seul chemin.
   final String chemin = etat.uri.path;
   final String adresse = etat.uri.toString();
   // Les ecrans de la pile, du bas vers le haut : la page la plus profonde de

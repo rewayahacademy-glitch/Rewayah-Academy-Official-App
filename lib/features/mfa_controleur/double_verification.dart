@@ -1,13 +1,12 @@
-// MFA-DIRECTION (garde-cap G12, pilote, 03/11/2026) : la montee en `aal2` au
-// moment d'un geste qui l'exige, jamais a l'entree.
+// La montee en `aal2` au moment d'un geste qui l'exige, jamais a l'entree.
 //
 // Un geste de la direction refuse par le serveur (42501, rendu en
 // [PermissionInsuffisante]) alors que la session est en `aal1` ouvre une
-// feuille « Code de vérification » : sans facteur enrole, elle dit d'activer
-// la double verification dans Compte > Securite ; avec un facteur, elle
-// demande le code. Un code accepte eleve le jeton a `aal2` (le serveur
-// d'authentification le pose ; rien ici ne l'accorde) et le geste est rejoue
-// une fois. La base re-verifie toujours (`app_aal()`).
+// feuille « Code de vérification » : sans facteur enrole, elle dit d'activer la
+// double verification dans Compte > Securite ; avec un facteur, elle demande le
+// code. Un code accepte eleve le jeton a `aal2` (le serveur d'authentification
+// le pose ; rien ici ne l'accorde) et le geste est rejoue une fois. La base
+// re-verifie toujours (`app_aal()`).
 
 import 'dart:async';
 
@@ -206,7 +205,7 @@ class _FeuilleCodeState extends ConsumerState<_FeuilleCode> {
               TextField(
                 key: CleDoubleVerification.champ,
                 controller: _code,
-                // Champ de code : ni copier ni coller (directeur, 07/11/2026).
+                // Champ de code : ni copier ni coller.
                 enableInteractiveSelection: false,
                 autofocus: true,
                 onSubmitted: (String _) => unawaited(_valider(facteurId)),

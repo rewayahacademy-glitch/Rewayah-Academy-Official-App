@@ -1,11 +1,9 @@
-// PERSONNES-PERF (21/11/2026) : une liste de personnes avec leurs avatars, servie
-// par le VRAI adaptateur `PhotosSupabase` (le serveur est simule). Ce qui change
-// dans ce lot ne se voit pas : 24 avatars de la meme image partent desormais en
-// UN appel `photos_personnes` (au lieu de 24). La capture prouve que la liste se
-// rend a l'identique ; le test compte les appels.
+// Une liste de personnes avec leurs avatars, servie par le VRAI adaptateur
+// `PhotosSupabase` (le serveur est simule). Ce qui change dans ce lot ne se
+// voit pas : 24 avatars de la meme image partent desormais en UN appel
+// `photos_personnes` (au lieu de 24). La capture prouve que la liste se rend a
+// l'identique ; le test compte les appels.
 //
-// CAPTURE_DIR=docs/current/captures/E2E/PERSONNES-PERF \
-//   flutter test --no-pub test/capture/personnes_perf_avatars_capture_test.dart
 //
 // Donnees fictives : des prenoms faits de syllabes.
 

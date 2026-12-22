@@ -1,5 +1,5 @@
-// LOT 1-A (13/12/2026) : un seul seuil d'ouverture, le reglage
-// groupe.minimum_lancement, lu du serveur ; jamais une valeur de l'ecran.
+// Un seul seuil d'ouverture, le reglage groupe.minimum_lancement, lu du serveur
+// ; jamais une valeur de l'ecran.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';

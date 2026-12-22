@@ -1,5 +1,5 @@
-// CANDIDATS-FLUX (06/11/2026) : la route de l'import des formulaires de
-// candidature (ADM-23, portee de la PR 50), sous Personnes > Candidatures.
+// La route de l'import des formulaires de candidature, sous Personnes >
+// Candidatures.
 //
 // **Aucun `GoRouter` n'est construit ici** (un seul routeur,
 // `lib/core/router/app_router.dart`) : ce fichier rend une route, que le
@@ -7,19 +7,16 @@
 // par le routeur, qui seul la connait.
 //
 // La route se declare AVANT `Routes.adminPersonnesCandidature`
-// (`/admin/personnes/candidatures/:reference`, contrainte R5) : sinon
-// « import » serait lu comme une reference `CAND-...`.
-//
-// Une vraie route et non une page empilee : le robot du 06/11 a montre qu'une
-// page posee par `Navigator.push` restait au-dessus quand la direction allait
-// ailleurs par l'adresse.
+// (`/admin/personnes/candidatures/:reference`, contrainte R5) : sinon « import
+// » serait lu comme une reference `CAND-...`.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/go_route_sure.dart';
-import 'import_formulaires_page.dart';
+import '../../core/router/page_differee.dart';
+import 'import_formulaires_page.dart' deferred as d_import_formulaires_page;
 
 /// Les chemins du lot.
 abstract final class RoutesCandidatsFlux {
@@ -35,7 +32,17 @@ List<RouteBase> routesCandidatsFlux(Widget Function(Widget page) coquille) =>
     <RouteBase>[
       GoRouteSure(
         path: RoutesCandidatsFlux.importFormulaires,
-        builder: (BuildContext _, GoRouterState _) =>
-            coquille(const ImportFormulairesPage()),
+        builder: (BuildContext _, GoRouterState _) => coquille(
+          PageDifferee(
+            cle: 'd_import_formulaires_page',
+            charger: d_import_formulaires_page.loadLibrary,
+            construire: () => d_import_formulaires_page.ImportFormulairesPage(),
+          ),
+        ),
       ),
     ];
+
+/// L'import des formulaires, charge a la demande.
+final List<MorceauDiffere> morceauxDifferesCandidatsFlux = <MorceauDiffere>[
+  ('d_import_formulaires_page', d_import_formulaires_page.loadLibrary),
+];

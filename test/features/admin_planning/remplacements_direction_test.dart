@@ -1,23 +1,23 @@
-// Remplacements cote direction (finir REMPL-1, 31/10/2026), sur ports fictifs.
+// Remplacements cote direction, sur ports fictifs.
 //
 // Ce que le test prouve :
 // - l'adaptateur lit le bilan et les refus du serveur sans rien calculer ;
 // - le planning dit l'etat de remplacement d'une seance et le bilan de la
-//   semaine par titulaire et par classe ;
+// semaine par titulaire et par classe ;
 // - le menu d'une seance prevue a venir ouvre la feuille ; une seance deja
-//   remplacee n'a pas de menu ;
+// remplacee n'a pas de menu ;
 // - R12 : un enseignant du genre de la classe part sans choix hors genre ; un
-//   enseignant de l'autre genre est dit avant le bouton, et part avec le choix
-//   explicite ;
+// enseignant de l'autre genre est dit avant le bouton, et part avec le choix
+// explicite ;
 // - un refus du serveur (occupe) se dit en phrase, la liste est relue ;
 // - sans port, ni menu ni bilan ;
 // - H18-BIS : une seance annulee faute d'eleve qui peut entrer garde sa ligne,
-//   avec la phrase du serveur, sans menu ;
+// avec la phrase du serveur, sans menu ;
 // - un seul bouton plein dans la feuille ; 320 px et texte a 200 %.
-// - H28 (19/12/2026) : pendant la seance, remplacee ou non, le menu ouvre la
-//   feuille ; elle le dit avant la liste, la designation le dit, et les refus
-//   propres (un enseignant est dans la salle, deja retenu) et l'absence de
-//   tout enseignant possible se disent en phrase.
+// - H28 : pendant la seance, remplacee ou non, le menu ouvre la feuille ; elle
+// le dit avant la liste, la designation le dit, et les refus propres (un
+// enseignant est dans la salle, deja retenu) et l'absence de tout enseignant
+// possible se disent en phrase.
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,8 +64,8 @@ class _Planning implements PortPlanningDirection {
   Future<List<SeancePlanning>> semaine(DateTime lundi) async => _seances();
 }
 
-/// H28 : une seance commencee il y a dix minutes, deja remplacee (le
-/// remplacant retenu a pu la laisser).
+/// Une seance commencee il y a dix minutes, deja remplacee (le remplacant
+/// retenu a pu la laisser).
 SeancePlanning _seanceEnCours() => SeancePlanning(
   id: 's-4',
   classe: 'Jim',
@@ -107,8 +107,7 @@ class _RemplacementsEnCours extends _Remplacements {
   }
 }
 
-/// H18-BIS : une seance annulee a T + 30 parce qu'aucun eleve ne pouvait
-/// entrer.
+/// Une seance annulee a T + 30 parce qu'aucun eleve ne pouvait entrer.
 class _PlanningSansEleve implements PortPlanningDirection {
   @override
   Future<List<SeancePlanning>> semaine(DateTime lundi) async =>
@@ -347,7 +346,7 @@ void main() {
             'hors_genre': true,
           },
           <String, dynamic>{'seance_id': 'x', 'etat': 'inconnu'},
-          // H18-BIS : l'annulation faute d'eleve, avec son motif.
+          // L'annulation faute d'eleve, avec son motif.
           <String, dynamic>{
             'seance_id': 'a',
             'etat': 'sans_eleve',
@@ -386,12 +385,11 @@ void main() {
         resultatDesignationDepuisErreur('RemplacementDejaPris'),
         ResultatDesignation.dejaPris,
       );
-      // H27 (19/12/2026) : sans eleve, aucune designation.
+      // Sans eleve, aucune designation.
       expect(
         resultatDesignationDepuisErreur('RemplacementSansEleve'),
         ResultatDesignation.sansEleve,
       );
-      // H28 (19/12/2026) : pendant la seance.
       expect(
         resultatDesignationDepuisErreur('SeanceTenue'),
         ResultatDesignation.seanceTenue,

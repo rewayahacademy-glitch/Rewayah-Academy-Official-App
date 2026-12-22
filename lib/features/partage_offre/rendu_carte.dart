@@ -1,7 +1,7 @@
 // Le rendu de la carte en image : la carte est peinte par Flutter, puis lue en
 // PNG a 1080 x 1920 (`CartePartage.echelleExport`). Aucun serveur n'intervient.
-// LOT 7 : la meme lecture sert aux fiches de l'eleve (A4 et story), a leur
-// propre echelle d'export (parametre `echelle`).
+// La meme lecture sert aux fiches de l'eleve (A4 et story), a leur propre
+// echelle d'export (parametre `echelle`).
 //
 // Le rendu est une dependance injectable : sous `flutter test`, `toImage` ne
 // rend la main que dans `tester.runAsync`, et les tests de la page n'ont besoin

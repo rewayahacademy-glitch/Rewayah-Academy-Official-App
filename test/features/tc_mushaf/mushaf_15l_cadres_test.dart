@@ -1,5 +1,5 @@
-// MUSHAF-15L : le cadre ornemental (propositions A, B, C), le fond de la page,
-// la page pleine hauteur et les contrastes.
+// Le cadre ornemental (propositions A, B, C), le fond de la page, la page
+// pleine hauteur et les contrastes.
 
 import 'dart:io';
 

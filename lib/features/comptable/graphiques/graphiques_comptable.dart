@@ -1,17 +1,15 @@
-// Les graphiques du Comptable (COMPTA-GRAPH-1, decision du directeur du
-// 11/10 qui leve DR-09 ; maquettes FIN-CPT-W01 a W06, M01 a M03).
+// Les graphiques du Comptable.
 //
 // Dessines en `CustomPainter` (aucune dependance de graphique), avec les
 // couleurs des jetons existants seulement (`AppPalette`, aucune couleur
 // litterale). Trois regles tiennent ensemble :
 //
-// - **les montants masques masquent aussi le dessin** : la forme d'une barre
-//   ou d'une courbe dit le montant aussi surement que le chiffre. Masques,
-//   les graphiques ne sont pas dessines, une phrase le dit (meme principe
-//   que `JaugeSensible`, CPT-DIR-2) ;
-// - **jamais la couleur seule** : chaque serie a sa legende ecrite, et
-//   chaque graphique a son alternative accessible, le tableau des valeurs
-//   (`TableauValeurs`), dont les montants se masquent comme les autres ;
+// - **les montants masques masquent aussi le dessin** : la forme d'une barre ou
+// d'une courbe dit le montant aussi surement que le chiffre. Masques, les
+// graphiques ne sont pas dessines, une phrase le dit ;
+// - **jamais la couleur seule** : chaque serie a sa legende ecrite, et chaque
+// graphique a son alternative accessible, le tableau des valeurs
+// (`TableauValeurs`), dont les montants se masquent comme les autres ;
 // - **le lecteur d'ecran lit le resume** que l'ecran donne, pas le dessin.
 
 import 'dart:math' as math;

@@ -1,7 +1,6 @@
-// PE-D12 (pilote, 20/11/2026 : « un geste qui montre une attente sans rien
-// relire trompe la personne ») : tirer l'accueil du candidat (`/attente`) vers
-// le bas relit vraiment son dossier. Le faux service du dossier compte ses
-// lectures ; la relecture est la vraie (`RelectureGenerale`).
+// PE-D12 : tirer l'accueil du candidat (`/attente`) vers le bas relit vraiment
+// son dossier. Le faux service du dossier compte ses lectures ; la relecture
+// est la vraie (`RelectureGenerale`).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

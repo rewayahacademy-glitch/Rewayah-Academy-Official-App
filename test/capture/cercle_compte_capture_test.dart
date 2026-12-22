@@ -1,11 +1,10 @@
-// Captures du correctif du cercle Compte (decision du directeur du 09/11/2026,
-// relayee par le garde-cap le 10/11) : cercle d'environ 64, photo a environ
-// 95 % dans un fin liseré blanc, +10 % quand il est ouvert ; la meme regle
-// pour les ronds du selecteur de profils de l'Accueil du foyer. Accueil et
-// Compte du tuteur sur le VRAI routeur, foyer fictif A (donnees de test), a
-// 320 et 1440, texte x1 et x2, clair et sombre.
+// Captures du correctif du cercle Compte : cercle d'environ 64, photo a environ
+// 95 % dans un fin liseré blanc, +10 % quand il est ouvert ; la meme regle pour
+// les ronds du selecteur de profils de l'Accueil du foyer. Accueil et Compte du
+// tuteur sur le VRAI routeur, foyer fictif A (donnees de test), a 320 et 1440,
+// texte x1 et x2, clair et sombre.
 //
-// Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

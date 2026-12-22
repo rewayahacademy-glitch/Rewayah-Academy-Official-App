@@ -1,11 +1,4 @@
-// Captures de CAND-07 (« Vos autres talents », le parcours facultatif de la salle
-// d'attente) : l'introduction, les competences par famille, les niveaux, la
-// disponibilite et l'accord, les reponses enregistrees, la tuile du portail, puis
-// les etats (pas encore ouvert, termine, erreur, hors ligne, pas encore branche,
-// reponses retirees) et le cote direction (ligne de la fiche, filtre de la
-// liste). 390x844 et 1440x900, clair ; le sombre ; l'arabe de droite a gauche.
-//
-// Saute sans CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
+// Saute sans CAPTURE_DIR.
 
 import 'dart:async';
 

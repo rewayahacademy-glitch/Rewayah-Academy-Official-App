@@ -22,8 +22,8 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/zone_saisie.dart';
 
-/// Configuration > Protection des enfants (PE, 18/10/2026) : le responsable
-/// de la protection des enfants, que l'administration nomme elle-meme.
+/// Configuration > Protection des enfants : le responsable de la protection des
+/// enfants, que l'administration nomme elle-meme.
 ///
 /// Deux reglages de `app_config` (`protection_enfants.responsable_nom` et
 /// `protection_enfants.responsable_courriel`), vides par defaut. Ils sont lus
@@ -33,10 +33,10 @@ import '../../core/widgets/zone_saisie.dart';
 /// verifie le format ; l'ecran ne fait que prevenir (courriel plausible, nom
 /// court).
 ///
-/// Le representant dans l'Union europeenne (19/10/2026) est regle ici aussi, en
-/// dessous : un reglage de `app_config` (`conformite.representant_ue`), vide
-/// par defaut ; vide, les textes juridiques affichent « Rewayah Academy ». Il
-/// a sa propre lecture, donc ses propres etats.
+/// Le representant dans l'Union europeenne est regle ici aussi, en dessous : un
+/// reglage de `app_config` (`conformite.representant_ue`), vide par defaut ;
+/// vide, les textes juridiques affichent « Rewayah Academy ». Il a sa propre
+/// lecture, donc ses propres etats.
 ///
 /// Etats : chargement (squelette), contenu (deux lignes, puis le representant),
 /// vide (« Non renseigne » sur chaque ligne, cas normal), erreur de lecture

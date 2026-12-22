@@ -68,7 +68,6 @@ void main() {
         ),
       );
       expect(find.text(prochaine), findsOneWidget);
-      // Ordre de MA-6 : resultat, travail, support, prochaine seance, aide.
       final List<Finder> ordre = <Finder>[
         find.byKey(ApresSeanceAccessibilite.cleRetourClasse),
         find.text(LibellesGroupe.avantProchainCours),

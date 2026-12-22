@@ -1,17 +1,16 @@
-// ECRAN-CHARGEMENT-1216 (directeur, 16/12/2026) : l'ecran d'ouverture
-// (`web/index.html`).
+// L'ecran d'ouverture (`web/index.html`).
 //
-// 1. « Je veux juste une animation comme celle dans la salle » : Praxis
-//    reprend le mouvement de repos du dessin de reference (`Corps.pas`,
-//    `peindrePraxis`, `praxis_pancarte.dart`) : il respire, ses mains suivent,
-//    il cligne, il rebondit un peu toutes les 3 s. Le script de la page
-//    regroupe les elements du SVG enregistre (pieds, corps, yeux, mains) : ce
-//    test verifie que le SVG a bien l'ordre que le script suppose, et que les
-//    temps sont ceux du dessin de reference.
+// 1. « Je veux juste une animation comme celle dans la salle » : Praxis reprend
+// le mouvement de repos du dessin de reference (`Corps.pas`, `peindrePraxis`,
+// `praxis_pancarte.dart`) : il respire, ses mains suivent, il cligne, il
+// rebondit un peu toutes les 3 s. Le script de la page regroupe les elements du
+// SVG enregistre (pieds, corps, yeux, mains) : ce test verifie que le SVG a
+// bien l'ordre que le script suppose, et que les temps sont ceux du dessin de
+// reference.
 // 2. « les phrases que Praxis prononce doivent avoir du sens » : apres la
-//    phrase de l'etat, ses conseils pour la classe, les memes que dans
-//    l'avant-salle (assets/i18n, t.avantSalle.conseils), dans les trois
-//    langues de la page.
+// phrase de l'etat, ses conseils pour la classe, les memes que dans
+// l'avant-salle (assets/i18n, t.avantSalle.conseils), dans les trois langues de
+// la page.
 import 'dart:convert';
 import 'dart:io';
 

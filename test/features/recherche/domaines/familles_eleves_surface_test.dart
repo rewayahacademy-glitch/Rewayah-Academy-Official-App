@@ -1,7 +1,7 @@
-// RECH-D2, surface : la route /recherche du tuteur sur le foyer de
-// demonstration (ports reels de la demo : AccesFoyerDemo, ClassesFoyerDemo,
-// ResolutionRaDemo). Un RA exact retrouve l'eleve ; un debut de RA ou un RA
-// etranger ne rend rien et ne dit rien (spec RECH-03 §3, §7.2 ; REC-02).
+// Surface : la route /recherche du tuteur sur le foyer de demonstration (ports
+// reels de la demo : AccesFoyerDemo, ClassesFoyerDemo, ResolutionRaDemo). Un RA
+// exact retrouve l'eleve ; un debut de RA ou un RA etranger ne rend rien et ne
+// dit rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

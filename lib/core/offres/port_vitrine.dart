@@ -1,9 +1,7 @@
 /// VT-F : le port de la vitrine des classes pour la famille.
 ///
-/// Une lecture (`vitrine_pour_eleve`), le choix (`choisir_carte_vitrine`) et,
-/// VT-STOCK-E, le genre manquant demande sur place
-/// (`renseigner_genre_eleve`). Le client ne trie rien et ne filtre rien : il
-/// montre les cartes dans l'ordre du serveur.
+/// Le client ne trie rien et ne filtre rien : il montre les cartes dans l'ordre
+/// du serveur.
 library;
 
 import 'package:flutter/foundation.dart';

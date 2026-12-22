@@ -1,13 +1,11 @@
-// D9 (24/10/2026, decision du pilote deleguee par le directeur) : en salle,
-// la page du Coran presentee se lit comme dans un mushaf, quinze lignes de
-// l'edition de Medine, et non plus en texte continu.
+// En salle, la page du Coran presentee se lit comme dans un mushaf, quinze
+// lignes de l'edition de Medine, et non plus en texte continu.
 //
-// Le composant partage de page que `panneau_enseignant.dart` attendait
-// (« faute d'un widget partage de page de mushaf ») : `pageMushafProvider`
-// assemble corpus, sourates et mise en page ; `PageMadina15` compose la page
-// avec UthmanicHafs. Sans cette police ou sans mise en page Madina, un etat
-// visible dit ce qui manque et quoi faire (K-59), jamais un texte continu
-// illisible.
+// Le composant partage de page que `panneau_enseignant.dart` attendait (« faute
+// d'un widget partage de page de mushaf ») : `pageMushafProvider` assemble
+// corpus, sourates et mise en page ; `PageMadina15` compose la page avec
+// UthmanicHafs. Sans cette police ou sans mise en page Madina, un etat visible
+// dit ce qui manque et quoi faire (K-59), jamais un texte continu illisible.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -40,9 +38,9 @@ import '../tc_mushaf/police_mushaf.dart';
 import '../tc_mushaf/preparation_pages_madina15.dart';
 
 /// Vrai quand la page [numero] se compose vraiment (mise en page Madina et
-/// police UthmanicHafs lues) : la salle ne lui donne toute la largeur ou
-/// toute la hauteur qu'alors ; un etat d'attente ou d'erreur garde la
-/// composition qui tient son action a l'ecran (SALLE-ERR-320-1).
+/// police UthmanicHafs lues) : la salle ne lui donne toute la largeur ou toute
+/// la hauteur qu'alors ; un etat d'attente ou d'erreur garde la composition qui
+/// tient son action a l'ecran.
 bool pageCoranLisible(WidgetRef ref, int numero) =>
     ref.watch(pageMushafProvider(numero)).value?.estMadina15 == true &&
     ref.watch(policeMushafDisponibleProvider).value == true;
@@ -60,9 +58,9 @@ bool pageCoranEnErreur(WidgetRef ref, int numero) {
   return resolues && !pageCoranLisible(ref, numero);
 }
 
-/// PAGES-FLUIDES : vrai tant que la mise en page de [numero] (ou ce que sa
-/// source promet) n'est pas encore lue. La page calculee se resout alors
-/// sans lignes : ce n'est pas une erreur, c'est une attente.
+/// Vrai tant que la mise en page de [numero] (ou ce que sa source promet) n'est
+/// pas encore lue. La page calculee se resout alors sans lignes : ce n'est pas
+/// une erreur, c'est une attente.
 bool _miseEnPageEnLecture(WidgetRef ref, int numero) {
   bool attend(AsyncValue<Object?> v) =>
       (!v.hasValue && !v.hasError) || (v.isLoading && !v.hasValue);
@@ -70,9 +68,9 @@ bool _miseEnPageEnLecture(WidgetRef ref, int numero) {
       attend(ref.watch(disponibiliteLayoutProvider));
 }
 
-/// S0 : les etats de la page et du panneau de l'enseignant se posent sur
-/// la carte claire de la salle de seance, et non plus sur son fond
-/// (`PageImmersive`) : leur encre est alors celle de la carte.
+/// Les etats de la page et du panneau de l'enseignant se posent sur la carte
+/// claire de la salle de seance, et non plus sur son fond (`PageImmersive`) :
+/// leur encre est alors celle de la carte.
 class SurCarteSalle extends InheritedWidget {
   /// Pose [child] sur la carte de la salle de seance.
   const SurCarteSalle({required super.child, super.key});
@@ -81,8 +79,8 @@ class SurCarteSalle extends InheritedWidget {
   bool updateShouldNotify(SurCarteSalle ancien) => false;
 }
 
-/// SALLE-ENCRE-1 : l'encre des etats sans page, celle du fond de la salle
-/// (`surfaceInverse`), ou celle de la carte sous [SurCarteSalle].
+/// L'encre des etats sans page, celle du fond de la salle (`surfaceInverse`),
+/// ou celle de la carte sous [SurCarteSalle].
 AppColorPair encreSalle(BuildContext context) {
   final AppPalette palette = AppPalette.of(context);
   return context.dependOnInheritedWidgetOfExactType<SurCarteSalle>() == null
@@ -123,15 +121,15 @@ class PageCoranSalle extends ConsumerStatefulWidget {
   /// Le tutoiement de la salle (Interface guidee), lu par la salle.
   final bool tutoie;
 
-  /// S0 : posee dans la surface a page fixe de la salle de seance.
+  /// Posee dans la surface a page fixe de la salle de seance.
   final bool surCarte;
 
   /// Le numero de la page du mushaf, de 1 a 604.
   final int numero;
 
-  /// PAGES-FLUIDES : vrai quand l'enseignant a demande une autre page, qui
-  /// n'est pas encore lue : une barre fine le dit en tete de la page (le
-  /// geste est compris), l'ancienne page reste lisible dessous.
+  /// Vrai quand l'enseignant a demande une autre page, qui n'est pas encore lue
+  /// : une barre fine le dit en tete de la page (le geste est compris),
+  /// l'ancienne page reste lisible dessous.
   final bool enPreparation;
 
   /// La page composee (tests et captures).
@@ -142,10 +140,10 @@ class PageCoranSalle extends ConsumerStatefulWidget {
     'page-coran-salle-indisponible',
   );
 
-  /// PAGES-FLUIDES : le squelette du premier affichage, a la forme d'une page.
+  /// Le squelette du premier affichage, a la forme d'une page.
   static const Key cleSquelette = ValueKey<String>('page-coran-salle-attente');
 
-  /// PAGES-FLUIDES : la barre « page demandee, en lecture ».
+  /// La barre « page demandee, en lecture ».
   static const Key clePreparation = ValueKey<String>(
     'page-coran-salle-preparation',
   );
@@ -160,8 +158,6 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
   /// suivante se lit.
   PageMushafVM? _montree;
 
-  /// Revue du pilote (04/12, point 2) : la page demandee pendant que
-  /// l'ancienne reste montree, et son delai de 20 s (A8).
   int? _attendue;
   late final DelaiSansNouvelle _delai;
   bool _perdue = false;
@@ -224,9 +220,9 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
     _perdue = false;
   }
 
-  // MUSHAF-FLUIDE (10/12/2026) : la page precedente et la suivante sont
-  // mesurees au repos ; le tour de page ne mesure plus rien dans l'image du
-  // geste (une page par tour dans la salle : une de chaque cote).
+  // La page precedente et la suivante sont mesurees au repos ; le tour de page
+  // ne mesure plus rien dans l'image du geste (une page par tour dans la salle
+  // : une de chaque cote).
   @override
   Widget build(BuildContext context) => PreparationPagesMadina15(
     page: widget.numero,
@@ -246,11 +242,11 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
     ),
   );
 
-  /// Lit en avance les pages voisines de [numero]. Les familles de pages ne
-  /// se jettent pas : une lecture faite reste en cache pour le tour suivant.
-  /// LIVRES-2 : aucune requete en base ; une voisine est le plus souvent dans
-  /// la meme tranche de vingt pages, deja lue, et sinon sa tranche est un
-  /// petit fichier du site, garde sur l'appareil.
+  /// Lit en avance les pages voisines de [numero]. Les familles de pages ne se
+  /// jettent pas : une lecture faite reste en cache pour le tour suivant.
+  /// Aucune requete en base ; une voisine est le plus souvent dans la meme
+  /// tranche de vingt pages, deja lue, et sinon sa tranche est un petit fichier
+  /// du site, garde sur l'appareil.
   void _prechargerVoisines(int numero) {
     for (final int voisine in pagesVoisines(numero)) {
       ref.read(pageMushafProvider(voisine));
@@ -261,7 +257,7 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
     final int numero = widget.numero;
     final AsyncValue<PageMushafVM> page = ref.watch(pageMushafProvider(numero));
     final AsyncValue<bool> police = ref.watch(policeMushafDisponibleProvider);
-    // Les etats sans page se posent sur le fond de la salle (SALLE-ENCRE-1).
+    // Les etats sans page se posent sur le fond de la salle.
     final AppColorPair salle = encreSalle(context);
     // Revue du pilote (04/12, point mineur) : un numero hors de l'edition
     // n'est pas une page « pas arrivee » ; « Reessayer » n'y changerait rien.
@@ -367,8 +363,8 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
       return ancienne != null
           ? _composee(context, ancienne)
           : AttentePageCoran(
-              // CHARGEMENT-CODE-1 : passe 20 s sans reponse, la page est dite
-              // « pas arrivee », sans cause (A8).
+              // Passe 20 s sans reponse, la page est dite « pas arrivee », sans
+              // cause (A8).
               page: numero,
               attente: _squelette(context),
               onReessayer: () => _relire(numero),
@@ -379,9 +375,7 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
     _montree = null;
     _finAttente();
     if (vue != null && vue.numero == numero) {
-      // Revue du pilote (04/12, point mineur) : le texte de cette page n'est
-      // pas installe. Reessayer n'y changerait rien : la phrase le dit, sans
-      // bouton.
+      // Reessayer n'y changerait rien : la phrase le dit, sans bouton.
       if (vue.etat == EtatLecteur.corpusAbsent) {
         return EmptyState(
           key: PageCoranSalle.cleIndisponible,
@@ -397,9 +391,8 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
           encre: salle,
         );
       }
-      // Revue du pilote (04/12, point 5) : le texte est arrive, la
-      // composition de Medine non. La phrase le dit, avec sa cause ; ce
-      // n'est pas une page « pas arrivee ».
+      // La phrase le dit, avec sa cause ; ce n'est pas une page « pas arrivee
+      // ».
       if (vue.etat == EtatLecteur.lecture && !vue.estMadina15) {
         // Revue finale (04/12, point 4) : hors ligne d'abord, comme la page
         // « pas arrivee » et le panneau : « Vous etes hors ligne », sans
@@ -425,8 +418,8 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
         );
       }
     }
-    // CHARGEMENT-CODE-1 (K-59) : la phrase de la police seulement quand c'est
-    // la police qui manque ; une page qui n'est pas arrivee dit sa cause.
+    // La phrase de la police seulement quand c'est la police qui manque ; une
+    // page qui n'est pas arrivee dit sa cause.
     final bool pageEnDefaut = vue == null || vue.numero != numero
         ? page.hasError
         : vue.etat == EtatLecteur.indisponible;
@@ -510,16 +503,16 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
     };
   }
 
-  /// RECHARGE-1 (03/11/2026) : la page se calcule a partir de quatre
-  /// lectures ; une source en echec restait en echec si on n'invalidait que
-  /// la page. On relit tout, police comprise.
+  /// La page se calcule a partir de quatre lectures ; une source en echec
+  /// restait en echec si on n'invalidait que la page. On relit tout, police
+  /// comprise.
   void _relire(int numero) {
     ref.invalidate(policeMushafDisponibleProvider);
     relireSourcesDeLaPage(ref, numero);
   }
 
-  /// PAGES-FLUIDES : le premier affichage, a la forme d'une page entiere
-  /// (et non six lignes en haut d'un ecran vide).
+  /// Le premier affichage, a la forme d'une page entiere (et non six lignes en
+  /// haut d'un ecran vide).
   Widget _squelette(BuildContext context) {
     final bool plein = pleinEcranSalle(context);
     return Padding(
@@ -548,19 +541,16 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
     final AppPalette palette = AppPalette.of(context);
     final AppMetriques metriques = AppMetriques.of(context);
     final bool plein = pleinEcranSalle(context);
-    // Meme papier que la bibliotheque personnelle (`surfaceRaised`, SALLE-PAGE-THEME,
-    // 12/12/2026) : un texte coranique ne se lit pas sur un fond de scene video.
+    // Meme papier que la bibliotheque personnelle : un texte coranique ne se
+    // lit pas sur un fond de scene video.
     return DecoratedBox(
       key: PageCoranSalle.cle,
-      // S0.2c, K4 : dans `/salle`, la page remplit sa boite. Amende par la
-      // demande du directeur du 12/11/2026 (cadre et marges, PAGES-FLUIDES) :
-      // la boite de la page est entouree d'une marge et arrondie
-      // (`margesPageSalle`, `pageSalle`) ; la page en suit l'arrondi.
+      // S0.2c, K4 : dans `/salle`, la page remplit sa boite.
       decoration: palette.surfaceRaised.decoration(
         borderRadius: plein ? arrondiPageSalle : metriques.arrondi,
       ),
-      // S0.2d, K4 : aucune marge interieure en plein cadre ; la marge est
-      // celle de la boite (demande du directeur du 12/11/2026).
+      // S0.2d, K4 : aucune marge interieure en plein cadre ; la marge est celle
+      // de la boite.
       child: Padding(
         padding: plein ? EdgeInsets.zero : const EdgeInsets.all(AppSpacing.md),
         child: Stack(
@@ -597,16 +587,15 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
   }
 }
 
-/// PAGES-FLUIDES : la barre fine qui dit « la page demandee se lit ». Sous
-/// « reduire les animations », une barre fixe : l'information reste, sans
-/// mouvement.
+/// La barre fine qui dit « la page demandee se lit ». Sous « reduire les
+/// animations », une barre fixe : l'information reste, sans mouvement.
 ///
-/// C7-BUGS 2 (directeur, 01/12/2026) : elle ne s'allume qu'apres
-/// [AppMouvement.delaiBarrePreparation]. Avant, elle naissait des la demande
-/// et disparaissait des la page lue (souvent moins de 0,3 s) : un trait
-/// anime traversait toute la largeur de la page en un eclair, a chaque tour
-/// de page non prechargee. Meme regle que le squelette
-/// ([AppMouvement.delaiSquelette]) : sous le delai, on n'affiche rien.
+/// C7-BUGS 2 : elle ne s'allume qu'apres [AppMouvement.delaiBarrePreparation].
+/// Avant, elle naissait des la demande et disparaissait des la page lue
+/// (souvent moins de 0,3 s) : un trait anime traversait toute la largeur de la
+/// page en un eclair, a chaque tour de page non prechargee. Meme regle que le
+/// squelette ([AppMouvement.delaiSquelette]) : sous le delai, on n'affiche
+/// rien.
 class _BarrePreparation extends StatefulWidget {
   const _BarrePreparation({required this.palette});
 

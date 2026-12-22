@@ -1,6 +1,6 @@
-// #Ra_staff (decision du directeur, 14/11/2026) : l'equipe s'affiche partout
-// avec l'icone de l'application et le nom exact « #Ra_staff », identique dans
-// toutes les langues, jamais le nom d'une personne ni « Administration ».
+// #Ra_staff : l'equipe s'affiche partout avec l'icone de l'application et le
+// nom exact « #Ra_staff », identique dans toutes les langues, jamais le nom
+// d'une personne ni « Administration ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,9 +1,9 @@
-// GESTION-ELEVES, V1-E-EQUIPE : le port des contacts masques (contrat §3.6,
-// §4.3). Un message d'un enseignant ou d'un collaborateur a une famille a ete
-// filtre par le serveur : le numero, l'adresse ou le lien est masque, l'original
-// est garde a part. Ce port liste les signalements, lit l'original (avec un
-// motif, lecture tracee) et enregistre la decision de la direction. Formes
-// relues dans `20261210160000_ge_antifuite.sql` (branche s-antifuite).
+// V1-E-EQUIPE : le port des contacts masques. Un message d'un enseignant ou
+// d'un collaborateur a une famille a ete filtre par le serveur : le numero,
+// l'adresse ou le lien est masque, l'original est garde a part. Ce port liste
+// les signalements, lit l'original (avec un motif, lecture tracee) et
+// enregistre la decision de la direction. Formes relues dans
+// `20261210160000_ge_antifuite.sql` (branche s-antifuite).
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

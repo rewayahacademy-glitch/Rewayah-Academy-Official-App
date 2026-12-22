@@ -1,5 +1,5 @@
-// COM-BACK-1 : decodage et appels des adaptateurs Supabase des Messages
-// metier et des annonces, sur un faux appel RPC (aucun reseau).
+// Decodage et appels des adaptateurs Supabase des Messages metier et des
+// annonces, sur un faux appel RPC (aucun reseau).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
@@ -210,8 +210,8 @@ void main() {
       );
     });
 
-    // PERF-C (29/11/2026) : la liste se lit par pages de 50, chaque fil avec
-    // son seul dernier message (`com_lister_fils_resume`, PERF-S #767).
+    // La liste se lit par pages de 50, chaque fil avec son seul dernier
+    // message.
     test(
       'PERF-C : la liste lit com_lister_fils_resume (50), meme resume',
       () async {

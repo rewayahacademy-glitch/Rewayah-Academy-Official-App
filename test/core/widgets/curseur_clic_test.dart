@@ -1,11 +1,11 @@
-// CURSEUR-CLIC (directeur, 08/11/2026) : « sur web c'est excessif ; [...] sur
-// chaque lien, quand tu viens pour cliquer, c'est le curseur de copier qui
-// s'affiche, alors que tu as besoin de la fleche pour cliquer vite ».
+// « sur web c'est excessif ; [...] sur chaque lien, quand tu viens pour
+// cliquer, c'est le curseur de copier qui s'affiche, alors que tu as besoin de
+// la fleche pour cliquer vite ».
 //
-// Sous le `SelectionArea` racine (decision du 07/11), un `Text` s'entoure de
-// son propre curseur de texte. Ce qui se touche (`Pressable`, donc boutons,
-// liens, lignes, cartes) doit garder la fleche et sortir de la
-// selection ; le texte de contenu reste copiable.
+// Sous le `SelectionArea` racine, un `Text` s'entoure de son propre curseur de
+// texte. Ce qui se touche (`Pressable`, donc boutons, liens, lignes, cartes)
+// doit garder la fleche et sortir de la selection ; le texte de contenu reste
+// copiable.
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';

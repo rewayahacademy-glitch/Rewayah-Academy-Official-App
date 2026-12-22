@@ -1,6 +1,6 @@
-// NOS-ENSEIGNANTS-FLUIDE (12/12/2026) : la photo d'un avatar se decode a la
-// taille affichee (x densite), jamais en pleine taille ; une liste de 60
-// lignes ne construit que les lignes d'un ecran.
+// La photo d'un avatar se decode a la taille affichee (x densite), jamais en
+// pleine taille ; une liste de 60 lignes ne construit que les lignes d'un
+// ecran.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

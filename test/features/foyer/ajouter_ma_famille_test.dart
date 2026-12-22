@@ -70,7 +70,7 @@ void main() {
   ) async {
     taille(tester, const Size(390, 844));
     // « Ajouter ma famille » par son adresse : Mon espace, qui l'ouvrait, est
-    // supprime (MON-ESPACE-ADULTE-SUPPR, 11/11/2026).
+    // supprime.
     final GoRouter routeur = await monter(
       tester,
       adresseDemoAdulte(
@@ -166,7 +166,6 @@ void main() {
       find.byKey(FormulaireProfilEleve.prenomKey),
       'Yusuf',
     );
-    // V1-NOMS-DOUBLES : le nom de famille est demande ; ici, un autre nom.
     if (find.byKey(FormulaireProfilEleve.nomChoixKey).evaluate().isNotEmpty) {
       await tester.tap(find.text(t.nomsDoubles.autreNom));
       await tester.pumpAndSettle();

@@ -1,9 +1,4 @@
-// Captures du lot BIBLIOTHEQUE-UNE : la bibliotheque de l'eleve (contenu, vide,
-// erreur, hors ligne, arabe, sombre), la fiche d'un lien externe et d'un audio,
-// et le formulaire de la direction. Par le VRAI routeur.
-//
-// CAPTURE_DIR=docs/current/captures/E2E/bibliotheque-une flutter test \
-//   test/features/tc_catalogue/capture_bibliotheque_une_test.dart
+// Par le VRAI routeur.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -72,7 +67,7 @@ final List<LibraryResource> _catalogue = <LibraryResource>[
     rayon: codeRayonPlusLoin,
   ),
   // Un document dont le titre et la description sont en arabe : le contenu
-  // arabe se rend dans la police du Coran (directeur, 13/11/2026).
+  // arabe se rend dans la police du Coran.
   ressource(
     id: 'tajwid',
     titre: 'أحكام التجويد',
@@ -128,8 +123,8 @@ Future<void> _eleve(
   await monterRouteur(
     tester,
     adresse,
-    // ESPACE-APPRENDRE (lot 5) : la liste se lit en tuteur (l'eleve a celle
-    // d'Apprendre) ; une fiche reste celle de l'eleve.
+    // La liste se lit en tuteur (l'eleve a celle d'Apprendre) ; une fiche reste
+    // celle de l'eleve.
     source: FausseSourceSession(
       sessionActive(
         Uri.parse(adresse).path == Routes.tcBibliotheque
@@ -228,7 +223,7 @@ void main() {
   // document arabe, sur sa fiche.
   capture('19-fiche-document-arabe-390', '$bib/tajwid', _surcharges);
 
-  // D1 : la confirmation avant d'ouvrir un lien (la feuille, ouverte au toucher).
+  // La confirmation avant d'ouvrir un lien (la feuille, ouverte au toucher).
   testWidgets('15-lien-confirmation-390', (tester) async {
     await monterRouteur(
       tester,
@@ -242,7 +237,7 @@ void main() {
     await capturerVue(tester, '15-lien-confirmation-390');
   }, skip: sautSansCapture != false);
 
-  // D2 : lecture du Coran et ecole suivie sur la fiche.
+  // Lecture du Coran et ecole suivie sur la fiche.
   capture(
     '16-fiche-lecture-ecole-390',
     '$bib/priere',

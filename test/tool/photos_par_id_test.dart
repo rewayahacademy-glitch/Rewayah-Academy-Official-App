@@ -1,8 +1,8 @@
-// PHOTOS-A (garde-cap, 04/11/2026) : tout portrait d'une personne lit
-// `photoPersonneProvider(son id)`, par les composants existants (PhotoEleve,
-// PhotoEnseignant, AvatarNom/TuileSansImage avec personneId). Un ecran qui
-// passe encore une URL (`urlSignee:`) a un portrait tire son image d'une cle
-// copiee ailleurs : la photo posee n'y apparait pas sans recharger.
+// Tout portrait d'une personne lit `photoPersonneProvider(son id)`, par les
+// composants existants (PhotoEleve, PhotoEnseignant, AvatarNom/TuileSansImage
+// avec personneId). Un ecran qui passe encore une URL (`urlSignee:`) a un
+// portrait tire son image d'une cle copiee ailleurs : la photo posee n'y
+// apparait pas sans recharger.
 //
 // Ce test echoue si un fichier de lib/features passe `urlSignee:`, hors des
 // composants eux-memes et du socle. Le socle ne peut que diminuer : un fichier
@@ -17,16 +17,15 @@ import 'package:flutter_test/flutter_test.dart';
 const Set<String> _composants = <String>{
   'lib/features/tc_mes_groupes/photo_enseignant.dart',
   'lib/features/foyer/photo_eleve.dart',
-  // PHOTO-CANDIDATURE-FIGEE : la photo figee du dossier n'est pas la photo
-  // d'une personne mais un objet precis du dossier, lu par photoDossierProvider
-  // (source unique). La lire par l'id de la personne rendrait la photo du jour,
-  // le defaut que ce lot corrige. Le garde-cap confirme cette entree.
+  // La photo figee du dossier n'est pas la photo d'une personne mais un objet
+  // precis du dossier, lu par photoDossierProvider (source unique). La lire par
+  // l'id de la personne rendrait la photo du jour, le defaut que ce lot
+  // corrige.
   'lib/features/admin_candidature/portrait_dossier_fige.dart',
 };
 
 /// Ce qui reste a brancher, et seulement cela.
 const Set<String> _socle = <String>{
-  // PHOTOS-B (Fin de seance) : l'Accueil famille.
   'lib/features/accueil_famille/carte_classe_seance.dart',
   // Outil de developpement (GALERIE), force a false en production.
   'lib/features/_dev/galerie/catalogue_galerie.dart',

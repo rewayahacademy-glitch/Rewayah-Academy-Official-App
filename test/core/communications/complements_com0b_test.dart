@@ -1,13 +1,9 @@
-// COM-F-b : les complements COM-0b du socle (02_DECOUPAGE, COM-F) et les
-// mineurs de la revue COM-F-R.
-//
-// - Capacites Communications (COM-BR-16, COM-BR-A01) : une source unique,
-//   fermee en production, ouverte seulement par surcharge ; aucun fichier des
-//   Communications ne lit un role.
-// - Icones des voies (02_DEC-01) : posees d'avance, distinctes, Le Studio a
-//   la sienne.
+// - Capacites Communications : une source unique, fermee en production, ouverte
+// seulement par surcharge ; aucun fichier des Communications ne lit un role.
+// - Icones des voies (02_DEC-01) : posees d'avance, distinctes, Le Studio a la
+// sienne.
 // - m3 : « Ouvrir » et « Retirer » sans le nom a l'ecran, le nom pour le
-//   lecteur d'ecran.
+// lecteur d'ecran.
 // - n1 : l'etat d'erreur ne repete pas son titre.
 
 import 'dart:io';
@@ -148,7 +144,7 @@ void main() {
           'lib/features/com_communaute',
           'lib/features/com_messages',
           'lib/features/com_studio',
-          // COM-RC (R-26) : le vocal et le centre de notifications aussi.
+          // Le vocal et le centre de notifications aussi.
           'lib/features/com_vocal',
           'lib/features/notifications',
         ])
@@ -164,8 +160,6 @@ void main() {
         for (final String fichier in <String>[
           'lib/core/widgets/badge_non_lu.dart',
           'lib/core/widgets/carte_piece_jointe.dart',
-          // COM-RC tour 4 (N-7) : la recherche partagee et la tete de page
-          // confiee (`TetePageConfiee`) aussi.
           'lib/core/widgets/champ_recherche.dart',
           'lib/core/widgets/espace_travail_adaptatif.dart',
           'lib/core/widgets/fil_discussion.dart',

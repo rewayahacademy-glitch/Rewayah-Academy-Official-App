@@ -4,11 +4,11 @@ import '../tc_bibliotheque/recherche_catalogue.dart';
 /// cherche et pour la requete.
 ///
 /// Elle ne s'applique qu'a la **representation de recherche**, jamais au texte
-/// affiche et jamais au texte coranique canonique (spec §6.4) : minuscules,
-/// sans accent francais (`RechercheCatalogue.normaliser`), translitteration
-/// savante repliee (« Al-Fātiḥa » trouve « al-fatiha »), traits d'union lus
-/// comme des espaces, apostrophes retirees, arabe sans voyelles breves ni
-/// allongement, formes de l'alif et du ya reunies.
+/// affiche et jamais au texte coranique canonique : minuscules, sans accent
+/// francais (`RechercheCatalogue.normaliser`), translitteration savante repliee
+/// (« Al-Fātiḥa » trouve « al-fatiha »), traits d'union lus comme des espaces,
+/// apostrophes retirees, arabe sans voyelles breves ni allongement, formes de
+/// l'alif et du ya reunies.
 String normaliserPourRecherche(String texte) {
   final StringBuffer sortie = StringBuffer();
   for (final int unite in RechercheCatalogue.normaliser(texte).runes) {

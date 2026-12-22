@@ -1,5 +1,5 @@
-// AD-5 : l'adaptateur de production du port de revue, sans Supabase. Il ne
-// fait aucun appel serveur de plus que la file existante.
+// L'adaptateur de production du port de revue, sans Supabase. Il ne fait aucun
+// appel serveur de plus que la file existante.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_comptes.dart' show EtatPiece;
@@ -171,7 +171,6 @@ void main() {
       d.verifications.every(
         (VerificationRevue v) =>
             v.obligatoire &&
-            // Jusqu'a AD-7 : pas d'attestation d'une piece non consultable.
             !v.modifiable &&
             v.etat == EtatVerification.aFaire &&
             v.origine == OrigineVerification.humaine,
@@ -180,8 +179,8 @@ void main() {
     );
     expect(d.accords, isEmpty);
     expect(d.peutValider, isFalse);
-    // AD-M3-PROD : ni signature ni decision branchees (production jusqu'a
-    // BR-1) : refus et consultation fermes comme la validation.
+    // AD-M3-PROD : ni signature ni decision branchees : refus et consultation
+    // fermes comme la validation.
     expect(d.peutRefuser || d.peutVoirPiece, isFalse);
     expect(d.blocagesValidation, <BlocageRevue>[
       BlocageRevue.decisionIndisponible,
@@ -243,8 +242,8 @@ void main() {
     );
   });
 
-  // K-47 (HL-A-6) : tant que dossiers_en_attente rend aussi les tuteurs
-  // pending_kyc (BR-1.c), l'adaptateur les ecarte, sans appel de plus.
+  // K-47 : tant que dossiers_en_attente rend aussi les tuteurs pending_kyc,
+  // l'adaptateur les ecarte, sans appel de plus.
   test('K-47 : les lignes de tuteur sont ecartees de la file', () async {
     int appels = 0;
     final DossierAValider tuteur = DossierAValider(
@@ -323,8 +322,7 @@ void main() {
     expect(lectures, 0);
   });
 
-  // MUT-A-3 : a BR-1, l'apercu sera rebranche avant ou avec la decision. Une
-  // piece consultable ne suffit pas : sans `decider_dossier`, la validation
+  // Une piece consultable ne suffit pas : sans `decider_dossier`, la validation
   // reste fermee et dit pourquoi.
   test('apercu branche sans decision : la validation reste fermee', () async {
     final RevueDossiersDepuisValidation port = RevueDossiersDepuisValidation(
@@ -354,8 +352,8 @@ void main() {
     ]);
   });
 
-  // AD-M3-PROD (decision du directeur du 27/09, S1 -> a) : le branchement
-  // de production ne signe aucune URL et n'appelle jamais decider_dossier.
+  // AD-M3-PROD : le branchement de production ne signe aucune URL et n'appelle
+  // jamais decider_dossier.
   test(
     'sans signature branchee, la piece reste fermee, rien n est signe',
     () async {
@@ -380,8 +378,8 @@ void main() {
     },
   );
 
-  // L2-02 : l'apercu est demande par identifiant de document ; un refus de la
-  // porte (403) est un acces interdit, jamais une panne.
+  // L'apercu est demande par identifiant de document ; un refus de la porte
+  // (403) est un acces interdit, jamais une panne.
   test('L2-02 : apercu par documentId, le refus de la porte remonte', () async {
     final List<String> demandes = <String>[];
     final RevueDossiersDepuisValidation port = RevueDossiersDepuisValidation(
@@ -410,8 +408,8 @@ void main() {
     expect(demandes, <String>['d1']);
   });
 
-  // Boucle 1 (K1, 24/10/2026) : la validation est ouverte. Elle appelle
-  // `decider_dossier` avec `approuve` vrai et sans motif, et rend « valide ».
+  // Boucle 1 : la validation est ouverte. Elle appelle `decider_dossier` avec
+  // `approuve` vrai et sans motif, et rend « valide ».
   test('valider : decider_dossier approuve, sans motif', () async {
     final List<(String, bool, String?)> appels = <(String, bool, String?)>[];
     final RevueDossiersDepuisValidation port = RevueDossiersDepuisValidation(
@@ -650,7 +648,7 @@ void main() {
       );
       expect(
         await port.resultatDecision(dossierId: 'p1', commandeId: 'c1'),
-        // Toujours present : en attente, jamais un echec (Q-AD8-9).
+        // Toujours present : en attente, jamais un echec.
         isA<EtatCommandeEnAttente>(),
       );
       expect(recharges, 1);

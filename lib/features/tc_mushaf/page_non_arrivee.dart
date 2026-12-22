@@ -30,7 +30,7 @@ enum RegistrePageNonArrivee {
   tutoiement,
 
   /// L'adulte qui lit en eleve : vouvoiement, renvoye vers son enseignant et
-  /// non vers la direction (revue de rework du 04/12).
+  /// non vers la direction.
   vouvoiementEleve,
 
   /// La salle, vue de qui presente la page : vouvoiement, « le cours continue »
@@ -105,9 +105,8 @@ RegistrePageNonArrivee registrePageNonArrivee(TextesLecteurCoran? enrobage) =>
 /// La phrase de la cause seule (sans titre) : aussi lue par le panneau de
 /// l'enseignant quand une page qu'il voulait presenter n'a pas pu etre lue.
 ///
-/// [horsLigne] l'emporte sur la cause, comme dans [textesPageNonArrivee]
-/// (revue du pilote du 04/12) : jamais « ce n'est pas votre reseau » a un
-/// appareil coupe.
+/// [horsLigne] l'emporte sur la cause, comme dans [textesPageNonArrivee] :
+/// jamais « ce n'est pas votre reseau » a un appareil coupe.
 String phraseCausePage(
   CauseEchecPage cause,
   RegistrePageNonArrivee registre, {
@@ -233,13 +232,13 @@ class _PageNonArriveeEtat extends ConsumerState<PageNonArrivee> {
   }
 }
 
-/// Le delai « sans nouvelle » d'une page attendue (A8, revue finale du 04/12) :
-/// [surPerdu] sonne apres [AppDelais.requeteMax] **sans aucun octet recu pour
-/// cette page**, la meme regle que le transport. Chaque changement du signal
-/// donne a [armer] (un morceau recu d'un fichier de la page, voir
-/// `progresPageCoranProvider`) repart de zero : un telechargement lent de la
-/// page qui avance n'est jamais dit « pas arrive ». Revue adverse finale
-/// (04/12, point 2) : un autre telechargement ne le repousse pas.
+/// Le delai « sans nouvelle » d'une page attendue : [surPerdu] sonne apres
+/// [AppDelais.requeteMax] **sans aucun octet recu pour cette page**, la meme
+/// regle que le transport. Chaque changement du signal donne a [armer] (un
+/// morceau recu d'un fichier de la page, voir `progresPageCoranProvider`)
+/// repart de zero : un telechargement lent de la page qui avance n'est jamais
+/// dit « pas arrive ». Revue adverse finale (04/12, point 2) : un autre
+/// telechargement ne le repousse pas.
 class DelaiSansNouvelle {
   /// Cree le delai ; il ne court qu'apres [armer].
   DelaiSansNouvelle({required this.surPerdu});

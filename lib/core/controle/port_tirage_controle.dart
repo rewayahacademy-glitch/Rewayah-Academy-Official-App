@@ -170,11 +170,11 @@ enum StatutTirage {
   controlee,
 
   /// Aucune entree du controleur avant la fin de la seance : le serveur a
-  /// envoye le rapport a l'administration (BR-CT-15).
+  /// envoye le rapport a l'administration.
   nonControlee,
 
-  /// Un autre controle etait deja ouvert sur cette classe : un seul controle
-  /// a la fois par classe (BR-CT-18).
+  /// Un autre controle etait deja ouvert sur cette classe : un seul controle a
+  /// la fois par classe.
   dejaControlee,
 }
 
@@ -386,10 +386,6 @@ abstract interface class PortTirageControle {
     required int page,
     required int taille,
   });
-
-  /// Signale un conflit sur une mission attribuee. [cleConflit] doit rester
-  /// stable lors des reprises de la meme commande; le serveur est idempotent.
-  Future<void> declarerConflit(String missionId, {required String cleConflit});
 }
 
 /// L'identifiant de la dependance serveur, pour la trace et les tests

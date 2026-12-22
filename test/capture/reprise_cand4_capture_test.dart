@@ -1,13 +1,13 @@
-// Captures R3 de REPRISE-CAND-4 (08/11/2026) : le menu « ... » d'une ligne de
-// la file des candidatures, repris de la PR 45 sur main. Donnees de test
-// uniquement (`faux_candidatures_direction.dart`), aucune personne reelle.
+// Donnees de test uniquement (`faux_candidatures_direction.dart`), aucune
+// personne reelle.
 //
 // Scenes, en francais et en arabe, a 390 et a 1440 :
-// 1. le menu ouvert sur une ligne : « Ouvrir le dossier », les gestes ordinaires,
-//    puis les destructifs en ton d'alerte ;
-// 2. « Mettre en pause » choisi : le dossier relu, la meme feuille que la fiche.
+// 1. le menu ouvert sur une ligne : « Ouvrir le dossier », les gestes
+// ordinaires, puis les destructifs en ton d'alerte ;
+// 2. « Mettre en pause » choisi : le dossier relu, la meme feuille que la
+// fiche.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -2,15 +2,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-// Les noms que la consultation admin des observations affiche (lot E,
-// sous-paquet 3). `guardian_session_visit` ne porte que des identifiants : les
-// noms des tuteurs et des eleves viennent de `profiles`, ceux des classes de
-// `groupes`, tous deux lisibles par l'administration seule
-// (`profiles_admin_all`, `0001_fondations.sql` ; `groupes`, `0017`).
+// Les noms que la consultation admin des observations affiche.
+// `guardian_session_visit` ne porte que des identifiants : les noms des tuteurs
+// et des eleves viennent de `profiles`, ceux des classes de `groupes`, tous
+// deux lisibles par l'administration seule (`profiles_admin_all`,
+// `0001_fondations.sql` ; `groupes`, `0017`).
 //
 // **Lu seulement quand l'historique l'est** : l'ecran n'interroge l'annuaire
-// qu'apres une page de visites rendue, jamais tant que le port dit
-// « indisponible ». Aucune ecriture.
+// qu'apres une page de visites rendue, jamais tant que le port dit «
+// indisponible ». Aucune ecriture.
 
 /// Une personne trouvee par la recherche.
 @immutable

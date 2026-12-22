@@ -1,6 +1,6 @@
-// La dette de la famille (PAIEMENT-FAMILLE-ACCES, D7) : un port de lecture
-// seule, a cote des finances du foyer. Le serveur (`ma_dette_famille()`)
-// decide ; l'ecran n'ecrit rien et ne calcule rien.
+// La dette de la famille : un port de lecture seule, a cote des finances du
+// foyer. Le serveur (`ma_dette_famille()`) decide ; l'ecran n'ecrit rien et ne
+// calcule rien.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

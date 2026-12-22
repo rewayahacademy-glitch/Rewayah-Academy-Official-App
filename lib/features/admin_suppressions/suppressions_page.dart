@@ -1,4 +1,4 @@
-/// CPT-SUPPR-EXPORT : les demandes de suppression de compte, cote direction.
+/// Les demandes de suppression de compte, cote direction.
 ///
 /// Une carte par demande : qui, depuis quand, le motif, ce qui reste du. Pour
 /// une demande en attente, le geste « Traiter la demande » anonymise le compte.
@@ -6,10 +6,10 @@
 /// le solde restant du y figure.
 ///
 /// Le geste n'est rendu que si le serveur dit la demande traitable
-/// (`delai_ecoule`) et qu'aucune seance n'est a venir (le serveur refuse
-/// sinon) : sinon la raison le remplace, jamais un bouton grise (lib/CLAUDE.md).
-/// L'ecran lit une capacite, jamais un role. Aucun delai calcule ici.
-/// Etats : chargement, contenu, vide, erreur, hors ligne, port absent.
+/// (`delai_ecoule`) et qu'aucune seance n'est a venir (le serveur refuse sinon)
+/// : sinon la raison le remplace, jamais un bouton grise. L'ecran lit une
+/// capacite, jamais un role. Aucun delai calcule ici. Etats : chargement,
+/// contenu, vide, erreur, hors ligne, port absent.
 library;
 
 import 'dart:async';
@@ -83,9 +83,9 @@ enum RetourSuppression {
   horsLigne,
 }
 
-/// Les deux sections de l'ecran (SUPPRIMER-bis, 03/11/2026).
+/// Les deux sections de l'ecran.
 enum SectionSuppressions {
-  /// Les demandes de l'interesse (CPT-SUPPR-EXPORT).
+  /// Les demandes de l'interesse.
   demandes,
 
   /// Les comptes supprimes par la direction ou un tuteur, a restaurer
@@ -150,7 +150,7 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
     });
     RetourSuppression retour;
     try {
-      // MFA-DIRECTION : en aal1, le code est demande puis le geste rejoue.
+      // En aal1, le code est demande puis le geste rejoue.
       retour = switch (await avecDoubleVerification(
         context,
         ref,

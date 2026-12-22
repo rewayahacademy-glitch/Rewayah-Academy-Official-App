@@ -51,9 +51,9 @@ String detailDeLaVille(Ville v) {
   return region == null || region == v.nom ? pays : '$region, $pays';
 }
 
-/// H20 : les villes du pays declare [pays] d'abord ([duPays] dans l'ordre du
-/// serveur, puis celles de [toutes] qui en sont), ensuite les autres, sans
-/// doublon, [max] au plus. Sans pays declare, [toutes] telle quelle.
+/// Les villes du pays declare [pays] d'abord ([duPays] dans l'ordre du serveur,
+/// puis celles de [toutes] qui en sont), ensuite les autres, sans doublon,
+/// [max] au plus. Sans pays declare, [toutes] telle quelle.
 List<Ville> villesDuPaysDAbord(
   List<Ville> toutes,
   List<Ville> duPays,
@@ -89,11 +89,11 @@ class ChoixVille extends ConsumerStatefulWidget {
   /// ville » quand elle n'est pas dans [paysDeclare]).
   final ValueChanged<Ville> onChoisie;
 
-  /// H20 : le pays ou la personne a dit vivre (ISO 3166-1 alpha-2), ou `null`.
+  /// Le pays ou la personne a dit vivre (ISO 3166-1 alpha-2), ou `null`.
   final String? paysDeclare;
 
-  /// H20 : appelee quand la personne touche une ville hors de [paysDeclare] :
-  /// la ville d'avant n'est plus retenue tant qu'elle n'a pas repondu.
+  /// Appelee quand la personne touche une ville hors de [paysDeclare] : la
+  /// ville d'avant n'est plus retenue tant qu'elle n'a pas repondu.
   final VoidCallback? onRetiree;
 
   /// La ville deja choisie, retenue d'emblee.
@@ -109,15 +109,14 @@ class ChoixVille extends ConsumerStatefulWidget {
   /// Cle du texte de credit.
   static const Key cleCredit = ValueKey<String>('choix-ville-credit');
 
-  /// H20 : la phrase qui demande de confirmer une ville hors du pays declare.
+  /// La phrase qui demande de confirmer une ville hors du pays declare.
   static const Key cleConfirmation = ValueKey<String>(
     'choix-ville-confirmation',
   );
 
-  /// H20 : « Oui, c'est ma ville ».
   static const Key cleOui = ValueKey<String>('choix-ville-oui');
 
-  /// H20 : « Choisir une autre ville ».
+  /// « Choisir une autre ville ».
   static const Key cleAutre = ValueKey<String>('choix-ville-autre');
 
   @override
@@ -135,10 +134,10 @@ class _EtatChoixVille extends ConsumerState<ChoixVille> {
   Ville? _choisie;
   final FocusNode _focusChamp = FocusNode();
 
-  /// H20 : la ville touchee hors du pays declare, en attente de la reponse.
+  /// La ville touchee hors du pays declare, en attente de la reponse.
   Ville? _aConfirmer;
 
-  /// H20 : les villes deja confirmees pendant ce choix (jamais redemande).
+  /// Les villes deja confirmees pendant ce choix (jamais redemande).
   final Set<int> _confirmees = <int>{};
 
   @override
@@ -178,7 +177,7 @@ class _EtatChoixVille extends ConsumerState<ChoixVille> {
       final PortLieu port = ref.read(portLieuProvider);
       final List<Ville> liste;
       if (cherche && pays != null && pays.isNotEmpty) {
-        // H20 : les deux lectures partent ensemble ; le pays declare d'abord.
+        // Les deux lectures partent ensemble ; le pays declare d'abord.
         final List<List<Ville>> lus = await Future.wait(<Future<List<Ville>>>[
           port.rechercher(texte),
           ref.read(portVillePaysProvider).rechercherDansLePays(texte, pays),
@@ -224,8 +223,8 @@ class _EtatChoixVille extends ConsumerState<ChoixVille> {
     final int? id = int.tryParse(r.valeurs.first);
     final Ville? v = _liste.where((Ville x) => x.id == id).firstOrNull;
     if (v == null) return;
-    // H20 : une ville hors du pays declare se confirme avant d'etre retenue ;
-    // rien ne part d'ici avant la reponse.
+    // Une ville hors du pays declare se confirme avant d'etre retenue ; rien ne
+    // part d'ici avant la reponse.
     if (horsDuPaysDeclare(v, widget.paysDeclare) &&
         !_confirmees.contains(v.id)) {
       setState(() {
@@ -328,8 +327,8 @@ class _EtatChoixVille extends ConsumerState<ChoixVille> {
             '${_recherche ? 'r' : 'p'}${_liste.map((Ville v) => v.id).join(',')}',
           ),
           autoriserSaisieLibre: false,
-          // H12-TER : des cartes de meme largeur a toutes les tailles d'ecran
-          // (jamais la grille bento, dont les tuiles sont inegales).
+          // Des cartes de meme largeur a toutes les tailles d'ecran (jamais la
+          // grille bento, dont les tuiles sont inegales).
           compacte: true,
           valeurInitiale: retenueDansLaListe
               ? ReponseChoix(valeurs: <String>{'${retenue.id}'})
@@ -348,8 +347,8 @@ class _EtatChoixVille extends ConsumerState<ChoixVille> {
     );
   }
 
-  /// H20 : la liste repliee sur la ville touchee, la phrase dessous et les
-  /// deux gestes, chacun avec son verbe.
+  /// La liste repliee sur la ville touchee, la phrase dessous et les deux
+  /// gestes, chacun avec son verbe.
   Widget _confirmation(BuildContext context, TextTheme textes, Ville v) {
     final h = t.lieu;
     return Column(

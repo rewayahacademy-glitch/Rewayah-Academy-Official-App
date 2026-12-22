@@ -6,12 +6,12 @@ import '../../core/tc_observation/guardian_observation_policy.dart';
 import '../../core/theme/app_spacing.dart';
 
 /// « Comment ca marche ? » : les visites d'observation expliquees depuis la
-/// politique EFFECTIVE (decision 03 section 1 bis-4). Aucune valeur n'est
-/// codee ici : sans politique lue, l'ecran dit que les valeurs s'affichent
-/// depuis la classe, il n'en invente pas.
+/// politique EFFECTIVE (decision 03 section 1 bis-4). Aucune valeur n'est codee
+/// ici : sans politique lue, l'ecran dit que les valeurs s'affichent depuis la
+/// classe, il n'en invente pas.
 ///
 /// Textes en cles `consentement.comment.*`, reutilisables par l'observation
-/// (lot C-obs) sans import Dart (00_OWNERSHIP section 6 bis).
+/// sans import Dart (00_OWNERSHIP section 6 bis).
 class ExplicationObservation extends StatelessWidget {
   /// Cree l'explication.
   const ExplicationObservation({super.key, this.politique});

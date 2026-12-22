@@ -1,15 +1,11 @@
-// Captures de recette MUSHAF-DIR-1 et MA-CORAN-X2-1 (05/10/2026) : les etats
-// sans texte du lecteur du Coran du Mode Accessibilite (page non chargee,
-// page vide), rendu page et verset agrandi.
-//
 // - phrases francaises de gauche a droite (point final a la fin) ;
 // - l'etat s'arrete au-dessus des commandes et defile : une capture a
-//   l'ouverture, et une seconde (`_defile`) apres avoir amene la derniere
-//   ligne utile a l'ecran (« Reessayer », ou la phrase de la page vide).
+// l'ouverture, et une seconde (`_defile`) apres avoir amene la derniere ligne
+// utile a l'ecran (« Reessayer », ou la phrase de la page vide).
 //
 // 320 x2, 390 x2, 1440 x1 ; clair et sombre ; Idriss (adulte, vouvoye) et
 // Mariam (mineure, tutoyee). Chaque capture mesure qu'aucun mot n'est coupe.
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

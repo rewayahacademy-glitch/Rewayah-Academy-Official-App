@@ -1,13 +1,13 @@
-/// Les remplacements vus par la direction (finir REMPL-1, 31/10/2026).
+/// Les remplacements vus par la direction.
 ///
 /// **Ce que le serveur porte, et que Flutter ne decide jamais** (migration
 /// `20261102400000_remplacements_direction.sql`) :
 /// - qui peut remplacer une seance : les enseignants libres a l'instant exact
-///   de la seance (R12, regle stricte), chacun avec `genreCompatible` ;
+/// de la seance (R12, regle stricte), chacun avec `genreCompatible` ;
 /// - la designation (`designer_remplacant_admin`) : un enseignant de l'autre
-///   genre n'est accepte que sur choix explicite ([horsGenre]), trace en base ;
+/// genre n'est accepte que sur choix explicite ([horsGenre]), trace en base ;
 /// - l'agregat d'une periode, par titulaire et par classe, et l'etat de chaque
-///   seance concernee. Aucun seuil : la decision reste a la direction.
+/// seance concernee. Aucun seuil : la decision reste a la direction.
 ///
 /// Sans port ([portRemplacementsDirectionProvider] vaut `null`), rien n'est
 /// rendu : aucune action, aucun chiffre invente.
@@ -27,12 +27,12 @@ enum EtatRemplacementSeance {
   /// Un collegue l'a prise, ou la direction a designe un remplacant.
   remplacee,
 
-  /// H18-BIS (18/12/2026) : seance annulee par l'application, sans enseignant,
-  /// parce qu'aucun eleve de la classe ne pouvait entrer (acces suspendu) : ni
-  /// remplacement ni report (migration `20261220100000`).
+  /// Seance annulee par l'application, sans enseignant, parce qu'aucun eleve de
+  /// la classe ne pouvait entrer (acces suspendu) : ni remplacement ni report
+  /// (migration `20261220100000`).
   sansEleveAccesSuspendu,
 
-  /// H18-BIS : la meme annulation, pour une classe qui n'avait aucun eleve.
+  /// La meme annulation, pour une classe qui n'avait aucun eleve.
   sansEleveAucun,
 }
 
@@ -88,7 +88,7 @@ class RemplacementsTitulaire {
   /// Le nom de la classe.
   final String classe;
 
-  /// R16 : le numero de la classe parmi ses classes paralleles.
+  /// Le numero de la classe parmi ses classes paralleles.
   final int? numeroDansFamille;
 
   /// Les seances ou le titulaire a ete absent ou remplace.
@@ -158,17 +158,17 @@ enum ResultatDesignation {
   /// reportee, ou commencee depuis plus que `seance_non_tenue_minutes` (H28).
   seanceIndisponible,
 
-  /// H27 (19/12/2026) : aucun eleve ne peut entrer dans la seance ; elle
-  /// n'est plus a remplacer (`RemplacementSansEleve`).
+  /// Aucun eleve ne peut entrer dans la seance ; elle n'est plus a remplacer
+  /// (`RemplacementSansEleve`).
   sansEleve,
 
-  /// H28 (19/12/2026) : pendant la seance, un enseignant est dans la salle
-  /// (celui qui la tient, le titulaire ou le dernier remplacant) : elle n'a
-  /// pas besoin de remplacant (`SeanceTenue`).
+  /// Pendant la seance, un enseignant est dans la salle (celui qui la tient, le
+  /// titulaire ou le dernier remplacant) : elle n'a pas besoin de remplacant
+  /// (`SeanceTenue`).
   seanceTenue,
 
-  /// H28 : cet enseignant a deja ete retenu pour cette seance (pris ou
-  /// designe) et l'a laissee : il ne la reprend pas (`RemplacantDejaRetenu`).
+  /// Cet enseignant a deja ete retenu pour cette seance (pris ou designe) et
+  /// l'a laissee : il ne la reprend pas (`RemplacantDejaRetenu`).
   dejaRetenu,
 }
 
@@ -234,8 +234,6 @@ remplacementsSemaineProvider =
         portRemplacementsDirectionProvider,
       );
       if (port == null) return Future<BilanRemplacements?>.value();
-      // HEURES-PROFIL H5 : les lundis 00 h au fuseau du profil, pas a
-      // celui de l'appareil.
       final ({DateTime debut, DateTime fin}) b = bornesSemaineChezMoi(lundi);
       return port.periode(b.debut, b.fin);
     }, retry: (int _, Object _) => null);

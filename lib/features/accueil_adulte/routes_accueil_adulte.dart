@@ -20,6 +20,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/apprendre/documents_apprendre.dart' show cheminApprendre;
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/go_route_sure.dart';
+import '../../core/router/page_differee.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
@@ -32,36 +33,40 @@ import '../foyer/nos_prix_page.dart';
 import '../foyer/recharge_selon_espace.dart';
 import '../foyer/routes_n2_foyer_adulte.dart' show RoutesN2;
 import '../mon_espace_adulte/mes_finances_page.dart';
-import '../parcours_offres/parcours_offres_page.dart';
+import '../parcours_offres/parcours_offres_page.dart'
+    deferred as d_parcours_offres_page;
 import '../suivi_famille/suivi_famille_page.dart';
 import '../tc_mes_groupes/routes_tc_a.dart' show preparerSalleEleve;
 import 'accueil_adulte_page.dart';
 import 'historique_seances_adulte_page.dart';
 import 'retour_accueil_famille.dart';
 
+const String _cleParcours = 'routes_accueil_adulte.d_parcours_offres_page';
+
+/// Le parcours de l'eleve adulte, charge a la demande.
+final List<MorceauDiffere> morceauxDifferesAccueilAdulte = <MorceauDiffere>[
+  (_cleParcours, d_parcours_offres_page.loadLibrary),
+];
+
 /// Ou mene `/eleve` : l'Accueil adulte quand la capacite est servie, sinon
 /// rien (l'accueil de l'eleve reste). Fonction pure.
 String? redirectionAccueilEleve({required bool capaciteAccueilAdulte}) =>
     capaciteAccueilAdulte ? Routes.eleveAdulte : null;
 
-/// Ou mene une adresse de ses finances (`/eleve/finances`, lot F1) : nulle
-/// part ailleurs pour le compte « eleve autonome » (C-24, EA-ROLE-1), a
-/// l'accueil de l'eleve pour tout autre compte. La capacite decide, jamais le
-/// role : un compte eleve sans elle (un enfant) n'y entre pas. Fonction pure.
+/// Ou mene une adresse de ses finances : nulle part ailleurs pour le compte «
+/// eleve autonome », a l'accueil de l'eleve pour tout autre compte. La capacite
+/// decide, jamais le role : un compte eleve sans elle (un enfant) n'y entre
+/// pas. Fonction pure.
 ///
-/// Tant que la capacite est en lecture ([enLecture], rechargement de la
-/// page, FN-112), rien n'est decide : la lecture reveille le routeur.
+/// Tant que la capacite est en lecture, rien n'est decide : la lecture reveille
+/// le routeur.
 String? redirectionFinancesAdulte({
   required bool eleveAutonome,
   bool enLecture = false,
 }) => eleveAutonome || enLecture ? null : Routes.eleve;
 
-/// Les routes : l'Accueil adulte, l'historique de ses seances, le suivi de
-/// ses demandes et ses finances.
-///
-/// La cloche n'est pas ici : depuis le lot B2 (29/10/2026), la coquille de
-/// l'eleve la pose sur toutes les pages de l'eleve adulte et elle mene a
-/// `Routes.eleveNotifications`.
+/// Les routes : l'Accueil adulte, l'historique de ses seances, le suivi de ses
+/// demandes et ses finances.
 List<GoRoute> routesAccueilAdulte() => <GoRoute>[
   GoRouteSure(
     path: Routes.eleveAdulte,
@@ -92,11 +97,10 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
           // N2 (E1) : Ma classe, dans la branche Apprendre.
           onVoirMaClasse: () =>
               GoRouter.of(contexte).go(RoutesN2.eleveAdulteClasse),
-          // ONBOARDING-TUTEUR : le retour a l'Accueil famille, pour le
-          // tuteur qui suit aussi des cours (jamais pour un compte
-          // « Moi » : le routeur l'y renverrait).
-          // NAV-FAMILLE-ENSEIGNANT : entre depuis la famille (`retour`), il
-          // y revient, sans que la redirection le renvoie ici.
+          // Le retour a l'Accueil famille, pour le tuteur qui suit aussi des
+          // cours (jamais pour un compte « Moi » : le routeur l'y renverrait).
+          // Entre depuis la famille (`retour`), il y revient, sans que la
+          // redirection le renvoie ici.
           onRetourAccueilFamille: _retourFamille(
             contexte,
             montre: ref.watch(retourAccueilFamilleProvider),
@@ -106,21 +110,28 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
       },
     ),
   ),
-  // ADULTE-FICHE : son propre parcours, la page du parcours de la famille
-  // (`ParcoursOffresPage`), pour lui-meme. `/tuteur/parcours/<id>` est hors
-  // du prefixe du role `student` : sans cette entree, l'eleve adulte
-  // autonome n'avait aucun chemin vers sa fiche.
+  // Son propre parcours, la page du parcours de la famille
+  // (`ParcoursOffresPage`), pour lui-meme. `/tuteur/parcours/<id>` est hors du
+  // prefixe du role `student` : sans cette entree, l'eleve adulte autonome
+  // n'avait aucun chemin vers sa fiche.
   GoRouteSure(
     path: Routes.eleveAdulteParcours,
     builder: (BuildContext contexte, GoRouterState _) => Consumer(
-      builder: (BuildContext _, WidgetRef ref, Widget? _) => ParcoursOffresPage(
-        eleveId:
+      builder: (BuildContext _, WidgetRef ref, Widget? _) {
+        final String eleveId =
             ref.watch(
               sessionProvider.select((SessionState s) => s.profileId),
             ) ??
-            '',
-        soi: true,
-      ),
+            '';
+        return PageDifferee(
+          cle: _cleParcours,
+          charger: d_parcours_offres_page.loadLibrary,
+          construire: () => d_parcours_offres_page.ParcoursOffresPage(
+            eleveId: eleveId,
+            soi: true,
+          ),
+        );
+      },
     ),
   ),
   GoRouteSure(
@@ -130,7 +141,7 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
           onRetour: () => GoRouter.of(contexte).go(Routes.eleveAdulte),
         ),
   ),
-  // BACK-FRONT-SUIVI-1 : l'eleve adulte autonome suit lui-meme ses demandes.
+  // L'eleve adulte autonome suit lui-meme ses demandes.
   GoRouteSure(
     path: Routes.eleveAdulteDemandes,
     builder: (BuildContext _, GoRouterState _) =>
@@ -138,14 +149,14 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
   ),
   GoRouteSure(
     path: '${Routes.eleveAdulteDemandes}/:demandeId',
-    // SUIVI-ATTENTE : un seul ecran de suivi ; l'ancienne frise reste le repli.
+    // Un seul ecran de suivi ; l'ancienne frise reste le repli.
     builder: (BuildContext _, GoRouterState etat) => DetailDemandeEntree(
       demandeId: etat.pathParameters['demandeId'] ?? '',
       attente: CheminsAttente.adulte,
       ancien: CheminsSuivi.adulte,
     ),
   ),
-  // SUIVI-ATTENTE : le suivi de l'attente de sa classe, cinq etapes.
+  // Le suivi de l'attente de sa classe, cinq etapes.
   GoRouteSure(
     path: '${Routes.eleveAdulteAttente}/:demandeId',
     builder: (BuildContext _, GoRouterState etat) => SuiviAttentePage(
@@ -153,9 +164,9 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
       chemins: CheminsAttente.adulte,
     ),
   ),
-  // Lot F1 : ses finances, dans la branche Accueil (la destination reste
-  // allumee). La page d'arrivee porte le nom de la carte tapee (EA-4c) ; sans
-  // source serveur (FI-BR-17), elle dit que rien n'est encore publie.
+  // Ses finances, dans la branche Accueil (la destination reste allumee). La
+  // page d'arrivee porte le nom de la carte tapee ; sans source serveur, elle
+  // dit que rien n'est encore publie.
   GoRouteSure(
     path: Routes.eleveFinances,
     redirect: (BuildContext contexte, GoRouterState _) =>
@@ -219,9 +230,9 @@ String? _redirectionFinances(BuildContext contexte) {
   );
 }
 
-/// Le retour de l'espace de l'eleve vers la famille (NAV-FAMILLE-ENSEIGNANT,
-/// 11/12/2026) : l'adresse d'origine quand l'espace la porte, sinon
-/// l'Accueil famille, toujours marquee comme un retour volontaire.
+/// Le retour de l'espace de l'eleve vers la famille : l'adresse d'origine quand
+/// l'espace la porte, sinon l'Accueil famille, toujours marquee comme un retour
+/// volontaire.
 VoidCallback? _retourFamille(
   BuildContext contexte, {
   required bool montre,

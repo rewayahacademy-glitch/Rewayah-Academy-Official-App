@@ -1,14 +1,13 @@
-// R8-03 (revue FI-VAGUE-R) : la regle « aucun mot coupe a 320 px et 200 % »
-// (lecon 8, K-54, K-61) mesuree sur CHAQUE ecran Finance, dans sa
-// composition reelle : la coquille comprise (vrai routeur, coquilles de
-// demonstration de l'adulte, de l'enseignant et de la direction), avec les
-// VRAIES polices du depot. Les tests a 320 px de chaque ecran ne verifiaient
-// que l'absence d'exception : une coupure en plein mot n'en leve pas
-// (« Politiques / commerci / ales », R8-02).
+// La regle « aucun mot coupe a 320 px et 200 % » (lecon 8, K-54, K-61) mesuree
+// sur CHAQUE ecran Finance, dans sa composition reelle : la coquille comprise
+// (vrai routeur, coquilles de demonstration de l'adulte, de l'enseignant et de
+// la direction), avec les VRAIES polices du depot. Les tests a 320 px de chaque
+// ecran ne verifiaient que l'absence d'exception : une coupure en plein mot
+// n'en leve pas (« Politiques / commerci / ales », R8-02).
 //
-// Exception ecrite : la barre basse de la coquille (`nav_shell.dart`) est
-// hors de cette vague (R5-07 / R8-01, lot navigation et accessibilite). Ses
-// libelles sont exclus de la mesure, et SEULEMENT eux.
+// Exception ecrite : la barre basse de la coquille (`nav_shell.dart`) est hors
+// de cette vague (R5-07 / R8-01, lot navigation et accessibilite). Ses libelles
+// sont exclus de la mesure, et SEULEMENT eux.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -191,7 +190,7 @@ _Cas _admin(String nom, String depart, {List<Override>? surcharges}) => (
 );
 
 final List<_Cas> _cas = <_Cas>[
-  // Foyer (FI-4, FI-5).
+  // Foyer.
   _tuteur('Foyer, a regulariser', Routes.tuteurFoyer),
   _tuteur(
     'Foyer, cinq profils',
@@ -203,7 +202,7 @@ final List<_Cas> _cas = <_Cas>[
     Routes.tuteurFoyer,
     surcharges: _productionTuteur,
   ),
-  // Fiche > Finances (FI-6a).
+  // Fiche > Finances.
   _tuteur(
     'Finances, a regulariser',
     Routes.ficheEleveSousPage(_ibrahim, 'finances'),
@@ -218,7 +217,7 @@ final List<_Cas> _cas = <_Cas>[
     Routes.ficheEleveSousPage(_ibrahim, 'finances'),
     surcharges: _productionTuteur,
   ),
-  // Fiche > Mouvements (FI-6b).
+  // Fiche > Mouvements.
   _tuteur(
     'Mouvements, a regulariser',
     Routes.ficheEleveSousPage(_ibrahim, 'mouvements'),
@@ -228,14 +227,14 @@ final List<_Cas> _cas = <_Cas>[
     Routes.ficheEleveSousPage(_ibrahim, 'mouvements'),
     surcharges: _productionTuteur,
   ),
-  // Recharge (FI-7).
+  // Recharge.
   _tuteur('Recharge, une seule page', Routes.rechargePour(<String>[_ibrahim])),
   _tuteur(
     'Recharge, production',
     Routes.tuteurFoyerRecharge,
     surcharges: _productionTuteur,
   ),
-  // Resultat (FI-8).
+  // Resultat.
   for (final EtatPaiement e in <EtatPaiement>[
     EtatPaiement.termine,
     EtatPaiement.attenteConfirmation,
@@ -253,7 +252,7 @@ final List<_Cas> _cas = <_Cas>[
     ),
     surcharges: _productionTuteur,
   ),
-  // Acces (FI-9a) : fiche, Compte, enfant.
+  // Acces : fiche, Compte, enfant.
   _tuteur(
     'Acces fiche, a regulariser',
     Routes.ficheEleveSousPage(_ibrahim, 'acces'),
@@ -284,7 +283,7 @@ final List<_Cas> _cas = <_Cas>[
       taille: _vue,
     ),
   ),
-  // Mes finances de l'adulte autonome (FI-9b).
+  // Mes finances de l'adulte autonome.
   _adulte('Adulte, paiements', EcranDemoAdulte.paiements),
   _adulte(
     'Adulte, paiements a regulariser',
@@ -309,7 +308,7 @@ final List<_Cas> _cas = <_Cas>[
     monter: (WidgetTester tester) =>
         _monterProduction(tester, MesMouvementsPage(onRetour: () {})),
   ),
-  // Revenus de l'enseignant (FI-10).
+  // Revenus de l'enseignant.
   (
     nom: 'Revenus enseignant',
     monter: (WidgetTester tester) => monterEnseignantFi(tester, taille: _vue),
@@ -319,8 +318,8 @@ final List<_Cas> _cas = <_Cas>[
     monter: (WidgetTester tester) =>
         _monterProduction(tester, const RevenusEnseignantPage()),
   ),
-  // Vue globale et Politiques (FI-11) : coquille admin, puis la
-  // demonstration `/demo/finance` (R8-02).
+  // Vue globale et Politiques : coquille admin, puis la demonstration
+  // `/demo/finance` (R8-02).
   _admin('Vue globale', Routes.adminFinance),
   _admin(
     'Vue globale, production',

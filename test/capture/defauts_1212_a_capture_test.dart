@@ -1,9 +1,8 @@
-// DEFAUTS-1212-A (12/12/2026) : le retour depuis un fil ouvert sur la page
-// d'une Classe (famille), sur le VRAI routeur, en captures (390 et 1280, clair
-// et sombre), avec des donnees de demonstration.
+// Le retour depuis un fil ouvert sur la page d'une Classe (famille), sur le
+// VRAI routeur, en captures (390 et 1280, clair et sombre), avec des donnees de
+// demonstration.
 //
-// Saute sans CAPTURE_DIR (mode d'emploi : `test/capture/LISEZ-MOI.md`).
-// Chaque parcours verifie aussi ou mene le retour.
+// Saute sans CAPTURE_DIR. Chaque parcours verifie aussi ou mene le retour.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

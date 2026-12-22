@@ -1,9 +1,8 @@
-// ECRAN-CHARGEMENT-LOGO (directeur, 16/12/2026 : « j'ai bien dit RIEN SUR LE
-// LOGO, oui, rien ») : la vraie page (web/index.html) dans Chromium, de 360 x
-// 640 a 1440 x 900, en francais et en arabe, etats `premiere` et `meme` :
-// Praxis et sa lumiere entierement sous le logo, 64 points au moins, la barre
-// sous Praxis, la phrase sous la barre (test/web/ouverture_logo_seul_harnais.mjs).
-// Saute sans Node 18 ou sans Playwright.
+// La vraie page (web/index.html) dans Chromium, de 360 x 640 a 1440 x 900, en
+// francais et en arabe, etats `premiere` et `meme` : Praxis et sa lumiere
+// entierement sous le logo, 64 points au moins, la barre sous Praxis, la phrase
+// sous la barre (test/web/ouverture_logo_seul_harnais.mjs). Saute sans Node 18
+// ou sans Playwright.
 
 import 'dart:io';
 

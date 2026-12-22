@@ -13,7 +13,7 @@ import 'status_pill.dart';
 /// ou une phrase ; chaque `ton...` sa famille. **Fichier gele apres CPT-F**
 /// (`20_comptable/02_DECOUPAGE.md`, liste A).
 
-/// Le mot d'un etat de paiement sortant (§15).
+/// Le mot d'un etat de paiement sortant.
 String libellePaiementSortant(EtatPaiementSortant etat) {
   final p = t.comptable.statuts.paiement;
   return switch (etat) {
@@ -56,7 +56,7 @@ TonEtat tonPaiementSortant(EtatPaiementSortant etat) => switch (etat) {
   EtatPaiementSortant.echoue => TonEtat.alerte,
 };
 
-/// Le mot d'un etat d'encaissement (§24.1).
+/// Le mot d'un etat d'encaissement.
 String libelleEncaissement(EtatEncaissement etat) {
   final e = t.comptable.statuts.encaissement;
   return switch (etat) {
@@ -83,7 +83,7 @@ TonEtat tonEncaissement(EtatEncaissement etat) => switch (etat) {
   EtatEncaissement.echoue || EtatEncaissement.chargeback => TonEtat.alerte,
 };
 
-/// Le mot d'un etat de rapprochement (§25).
+/// Le mot d'un etat de rapprochement.
 String libelleRapprochement(EtatRapprochement etat) {
   final r = t.comptable.statuts.rapprochement;
   return switch (etat) {
@@ -106,7 +106,7 @@ TonEtat tonRapprochement(EtatRapprochement etat) => switch (etat) {
   EtatRapprochement.doublonPotentiel => TonEtat.alerte,
 };
 
-/// Le mot d'un etat de profil de paiement (§38, §18).
+/// Le mot d'un etat de profil de paiement.
 String libelleProfilPaiement(EtatProfilPaiement etat) {
   final p = t.comptable.statuts.profil;
   return switch (etat) {
@@ -131,7 +131,7 @@ TonEtat tonProfilPaiement(EtatProfilPaiement etat) => switch (etat) {
   EtatProfilPaiement.suspendu => TonEtat.alerte,
 };
 
-/// Le mot d'un retour de capacite de payout (§42).
+/// Le mot d'un retour de capacite de payout.
 String libelleCapacitePayout(CapacitePayout capacite) {
   final c = t.comptable.statuts.capacite;
   return switch (capacite) {
@@ -152,7 +152,7 @@ TonEtat tonCapacitePayout(CapacitePayout capacite) => switch (capacite) {
   CapacitePayout.soldePrestataireInsuffisant => TonEtat.alerte,
 };
 
-/// Le mot d'un etat de la Reserve strategique (§49).
+/// Le mot d'un etat de la Reserve strategique.
 String libelleEtatReserve(EtatReserve etat) {
   final r = t.comptable.statuts.reserve;
   return switch (etat) {
@@ -174,7 +174,7 @@ TonEtat tonEtatReserve(EtatReserve etat) => switch (etat) {
   EtatReserve.mouvementSensible => TonEtat.avertissement,
 };
 
-/// Le mot d'un etat d'obligation de contractuel (§22.3).
+/// Le mot d'un etat d'obligation de contractuel.
 String libelleObligationContractuel(EtatObligationContractuel etat) {
   final o = t.comptable.statuts.obligation;
   return switch (etat) {
@@ -198,7 +198,7 @@ TonEtat tonObligationContractuel(EtatObligationContractuel etat) =>
       EtatObligationContractuel.refusee => TonEtat.alerte,
     };
 
-/// Le mot d'un etat de remboursement (§26).
+/// Le mot d'un etat de remboursement.
 String libelleRemboursement(EtatRemboursement etat) {
   final r = t.comptable.statuts.remboursement;
   return switch (etat) {
@@ -219,7 +219,7 @@ TonEtat tonRemboursement(EtatRemboursement etat) => switch (etat) {
   EtatRemboursement.refuse => TonEtat.alerte,
 };
 
-/// Le mot d'une demande de validation (CPT-BR-09).
+/// Le mot d'une demande de validation.
 String libelleDemandeValidation(EtatDemandeValidation etat) {
   final v = t.comptable.statuts.validation;
   return switch (etat) {
@@ -236,8 +236,8 @@ TonEtat tonDemandeValidation(EtatDemandeValidation etat) => switch (etat) {
   EtatDemandeValidation.refusee => TonEtat.alerte,
 };
 
-/// La phrase d'une raison de blocage (`CPT-BR.md` §1), rendue telle quelle :
-/// l'ecran ne la deduit jamais (DR-19).
+/// La phrase d'une raison de blocage, rendue telle quelle : l'ecran ne la
+/// deduit jamais.
 String libelleRaisonBlocage(RaisonBlocage raison) {
   final r = t.comptable.statuts.raison;
   return switch (raison) {
@@ -261,7 +261,7 @@ String libelleRaisonBlocage(RaisonBlocage raison) {
   };
 }
 
-/// Le mot d'un type d'alerte (§28).
+/// Le mot d'un type d'alerte.
 String libelleAlerteComptable(TypeAlerteComptable type) {
   final a = t.comptable.alertes;
   return switch (type) {
@@ -281,24 +281,7 @@ String libelleAlerteComptable(TypeAlerteComptable type) {
   };
 }
 
-/// La famille d'un type d'alerte : alerte pour un echec ou un doublon,
-/// avertissement pour ce qui attend, accent pour ce qui est a payer.
-TonEtat tonAlerteComptable(TypeAlerteComptable type) => switch (type) {
-  TypeAlerteComptable.enseignantsAPayer ||
-  TypeAlerteComptable.contractuelsAEcheance => TonEtat.accent,
-  TypeAlerteComptable.payoutEchoue ||
-  TypeAlerteComptable.paiementFamilleEchoue ||
-  TypeAlerteComptable.doublonPotentiel ||
-  TypeAlerteComptable.soldePrestataireInsuffisant => TonEtat.alerte,
-  TypeAlerteComptable.infosManquantes ||
-  TypeAlerteComptable.transactionNonRapprochee ||
-  TypeAlerteComptable.remboursementEnAttente ||
-  TypeAlerteComptable.reserveSousObjectif ||
-  TypeAlerteComptable.methodeModifieeRecemment ||
-  TypeAlerteComptable.validationRequise => TonEtat.avertissement,
-};
-
-/// Le nom d'un coffre (§8.1).
+/// Le nom d'un coffre.
 String libelleCoffre(Coffre coffre) {
   final c = t.comptable.coffres;
   return switch (coffre) {

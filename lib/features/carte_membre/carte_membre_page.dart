@@ -123,9 +123,7 @@ class CarteMembrePage extends ConsumerWidget {
           ? k.titre
           : lu == null || lu.prenom.isEmpty
           ? k.lignePersonne
-          : k.titrePersonne(
-              dePrenom: deDevant(lu.prenom, cle: 'carteMembre.titrePersonne'),
-            ),
+          : k.titrePersonne(dePrenom: deDevant(lu.prenom)),
       onRetour: onRetour,
       child: ColonneSousPage(
         child: sansDonneesHorsLigne(lecture, horsLigne: horsLigne)
@@ -602,12 +600,7 @@ class _CarteState extends ConsumerState<_Carte> {
                 : Semantics(
                     key: ClesCarteMembre.recto,
                     image: true,
-                    label: k.apercu.recto(
-                      dePrenom: deDevant(
-                        faits.prenom,
-                        cle: 'carteMembre.apercu.recto',
-                      ),
-                    ),
+                    label: k.apercu.recto(dePrenom: deDevant(faits.prenom)),
                     child: ExcludeSemantics(
                       child: RectoCarte(
                         faits: faits,
@@ -714,12 +707,7 @@ class _CarteState extends ConsumerState<_Carte> {
     }
     if (_lecture) return e.pasCreeeEnfant;
     if (widget.dossier.droit == DroitCarte.soi) return e.pasCreee;
-    return e.pasCreeePersonne(
-      dePrenom: deDevant(
-        widget.dossier.prenom,
-        cle: 'carteMembre.etat.pasCreeePersonne',
-      ),
-    );
+    return e.pasCreeePersonne(dePrenom: deDevant(widget.dossier.prenom));
   }
 
   /// La hauteur de l'apercu de l'image a partager.
@@ -797,12 +785,7 @@ class _CarteState extends ConsumerState<_Carte> {
             : Semantics(
                 key: ClesCarteMembre.image,
                 image: true,
-                label: k.apercu.image(
-                  dePrenom: deDevant(
-                    faits.prenom,
-                    cle: 'carteMembre.apercu.image',
-                  ),
-                ),
+                label: k.apercu.image(dePrenom: deDevant(faits.prenom)),
                 child: ExcludeSemantics(
                   child: FittedBox(
                     child: ImagePartageCarte(

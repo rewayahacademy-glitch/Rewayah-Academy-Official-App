@@ -1,7 +1,6 @@
-// UX-010 (revue UX, lot 10) : sur ordinateur, a 1200 x 760 avec les deux
-// panneaux, les grandes fleches de page sortaient de l'ecran : la boite
-// elargie de la page (plafond 1,4) ne leur laissait pas la place. La boite
-// rogne sa marge vide, jamais la page Madina.
+// Sur ordinateur, a 1200 x 760 avec les deux panneaux, les grandes fleches de
+// page sortaient de l'ecran : la boite elargie de la page (plafond 1,4) ne leur
+// laissait pas la place. La boite rogne sa marge vide, jamais la page Madina.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

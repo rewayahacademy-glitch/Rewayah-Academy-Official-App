@@ -1,13 +1,12 @@
-// MAJEUR (directeur, 16/11/2026) : le cœur de l'attestation « 18 ans ou plus ».
-// Ce que le test prouve :
+// MAJEUR : le cœur de l'attestation « 18 ans ou plus ». Ce que le test prouve :
 // - le modele lit la cle `majorite` de l'etat du candidat (vraie, fausse, sans
-//   declaration) et un serveur d'avant, qui ne la rend pas, vaut « non servie » :
-//   jamais un candidat bloque par une question que le serveur ne pose pas ;
+// declaration) et un serveur d'avant, qui ne la rend pas, vaut « non servie » :
+// jamais un candidat bloque par une question que le serveur ne pose pas ;
 // - l'adaptateur envoie `p_majeur`, rend la declaration relue, jamais un faux
-//   succes ; `declaration_deja_faite` et `majorite_requise` deviennent deux
-//   exceptions typees, distinctes ;
-// - le dossier de la direction lit `majorite` ; le filtre de la file envoie la cle
-//   `majorite` seulement quand elle est posee.
+// succes ; `declaration_deja_faite` et `majorite_requise` deviennent deux
+// exceptions typees, distinctes ;
+// - le dossier de la direction lit `majorite` ; le filtre de la file envoie la
+// cle `majorite` seulement quand elle est posee.
 
 import 'dart:convert';
 

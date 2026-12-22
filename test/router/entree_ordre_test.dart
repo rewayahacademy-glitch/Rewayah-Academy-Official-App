@@ -1,6 +1,5 @@
-// ENTREE-ORDRE (PLAN-LOTS rang 22 0, constat du directeur du 05/11/2026) :
-// pour un nouveau profil, le questionnaire passe avant l'e-mail et la
-// connexion ; quelqu'un qui revient garde la connexion. Sur le vrai routeur.
+// Pour un nouveau profil, le questionnaire passe avant l'e-mail et la connexion
+// ; quelqu'un qui revient garde la connexion. Sur le vrai routeur.
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

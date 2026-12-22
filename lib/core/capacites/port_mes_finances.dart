@@ -25,12 +25,12 @@ abstract interface class PortMesFinances {
   /// etat), `null` quand aucune n'est encore rendue (pas encore inscrit).
   Future<FinancesProfil?> finances();
 
-  /// Les mouvements de ce seul profil, le plus recent d'abord (FI-BR-05) :
-  /// historique en ajout seul, aucune ecriture exposee.
+  /// Les mouvements de ce seul profil, le plus recent d'abord : historique en
+  /// ajout seul, aucune ecriture exposee.
   Future<List<MouvementProfil>> mouvements();
 }
 
-/// **Aucune source serveur a ce jour** (FI-BR-17).
+/// **Aucune source serveur a ce jour**.
 class MesFinancesIndisponible implements PortMesFinances {
   /// Cree l'implementation.
   const MesFinancesIndisponible();
@@ -51,8 +51,8 @@ final Provider<PortMesFinances> portMesFinancesProvider =
     Provider<PortMesFinances>((Ref _) => const MesFinancesIndisponible());
 
 /// Mes finances, relues a chaque ouverture : `autoDispose`, la lecture est
-/// liberee des que plus aucun ecran ne la regarde (revue FI-VAGUE-R R4-05),
-/// et un retour de recharge relit donc le solde au lieu de montrer l'ancien.
+/// liberee des que plus aucun ecran ne la regarde, et un retour de recharge
+/// relit donc le solde au lieu de montrer l'ancien.
 final FutureProvider<FinancesProfil?> mesFinancesProvider =
     FutureProvider.autoDispose<FinancesProfil?>((Ref ref) {
       surveillerPersonneConnectee(ref);

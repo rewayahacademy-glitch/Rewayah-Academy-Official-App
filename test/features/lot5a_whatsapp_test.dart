@@ -1,23 +1,23 @@
-// LOT 5A (14/12/2026), lignes 41 et 42 de l'inventaire : le composant
-// WhatsApp unique de la direction et ses deux gestes.
+// Lignes 41 et 42 de l'inventaire : le composant WhatsApp unique de la
+// direction et ses deux gestes.
 //
 // Ce que le test prouve, un critere par test :
 // - le numero, « Ouvrir WhatsApp », et la phrase ecrite sur l'objet (qui l'a
-//   ajoute ou donne, et quand) ;
+// ajoute ou donne, et quand) ;
 // - sans numero, « Demander le numero » et « Ajouter le numero » quand le
-//   serveur dit qu'ils peuvent aboutir ; la demande part avec sa cle, l'avis
-//   en haut le dit, la fiche est relue ;
+// serveur dit qu'ils peuvent aboutir ; la demande part avec sa cle, l'avis en
+// haut le dit, la fiche est relue ;
 // - un refus du serveur se dit dans l'avis (echec), jamais dans le contenu ;
-// - sans demande d'admission, ou sans compte famille : aucun bouton, une
-//   phrase vraie dit pourquoi ;
+// - sans demande d'admission, ou sans compte famille : aucun bouton, une phrase
+// vraie dit pourquoi ;
 // - une demande deja faite aujourd'hui : la phrase le dit, pas de bouton ;
 // - « Ajouter le numero » : le champ de l'inscription, un motif, le numero
-//   international part ;
+// international part ;
 // - hors ligne : aucun geste ; masque : rien ; lecture impossible : la phrase
-//   et « Reessayer » ;
+// et « Reessayer » ;
 // - la ligne de l'accueil de la famille dit le jour de la demande, et la
-//   notification `whatsapp_demande` a son texte.
-// Captures (CAPTURE_DIR) : 390, 1280, 1440 en francais, anglais, arabe.
+// notification `whatsapp_demande` a son texte. Captures (CAPTURE_DIR) : 390,
+// 1280, 1440 en francais, anglais, arabe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -197,7 +197,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(_avis(tester), contains('demain'));
       expect(_avis(tester), contains('Amina K.'));
-      // Revue du 14/12 : deja demande aujourd'hui est une information.
       expect(
         ProviderScope.containerOf(
           tester.element(find.byKey(LigneWhatsappDirection.cleLigne)),

@@ -94,7 +94,7 @@ class _FeuillePointSeanceEtat extends ConsumerState<FeuillePointSeance> {
             ),
           );
       if (!mounted) return;
-      // La reussite se voit, apres la confirmation du serveur (FLUIDITE §2).
+      // La reussite se voit, apres la confirmation du serveur.
       setState(() {
         _envoi = false;
         _reussite = Object();

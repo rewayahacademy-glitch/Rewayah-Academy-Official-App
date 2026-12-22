@@ -1,11 +1,10 @@
-// VIDEO-SOBRE (directeur, 30/11 et 03/12/2026, regle 7) : « support ou
-// tableau a l'ecran : les vignettes montrent l'avatar ou la photo, avec le
-// halo actuel de la parole, jamais la video elle-meme. »
+// « support ou tableau a l'ecran : les vignettes montrent l'avatar ou la photo,
+// avec le halo actuel de la parole, jamais la video elle-meme. »
 //
-// Le vrai cadre de la salle (`SceneClasse.cadreHorsGrille`, celui du ruban,
-// de la vignette et de la capsule), nourri par le faux moteur du harnais qui
-// a une image pour chacun : la scene video decide seule si l'image est
-// montree. Le moteur, lui, se desabonne de la meme piste
+// Le vrai cadre de la salle (`SceneClasse.cadreHorsGrille`, celui du ruban, de
+// la vignette et de la capsule), nourri par le faux moteur du harnais qui a une
+// image pour chacun : la scene video decide seule si l'image est montree. Le
+// moteur, lui, se desabonne de la meme piste
 // (`test/core/video/video_sobre_test.dart`).
 
 import 'package:flutter/material.dart';
@@ -151,8 +150,7 @@ void main() {
     expect(_cadre(tester, 'e1').image, isNull);
   });
 
-  // L16 (regle 7 du directeur, 30/11 ; ordre du pilote du 11/12/2026) : un
-  // document a l'ecran, l'eleve ne recoit la video de personne.
+  // Un document a l'ecran, l'eleve ne recoit la video de personne.
   testWidgets('eleve, support a l\'ecran : l\'enseignant et le camarade qui '
       'parle en avatar, le halo garde', (WidgetTester tester) async {
     await _monter(tester, role: 'student', scene: _support);

@@ -185,11 +185,8 @@ enum RaisonCoupureCamera {
   /// la camera s'arrete, le micro continue.
   horsEcran,
 
-  /// Arbitrage du pilote du 04/12/2026 (revue finale, point 1) : la coupure
-  /// est finie, mais elle avait dure plus de
-  /// [AppDelais.coupureSansArretMax] et la capture est arretee. Elle ne
-  /// repart jamais sans geste : l'ecran dit de toucher Camera pour envoyer
-  /// de nouveau son image.
+  /// Elle ne repart jamais sans geste : l'ecran dit de toucher Camera pour
+  /// envoyer de nouveau son image.
   aRallumer,
 }
 
@@ -197,12 +194,12 @@ enum RaisonCoupureCamera {
 /// (`null` : rien ne la coupe) ?
 ///
 /// - hors de l'ecran : pour tous les roles ;
-/// - un partage en cours : pour l'enseignant qui conduit, sauf s'il a
-///   rallume sa camera lui-meme pendant ce partage ([rallumeeParGeste]).
+/// - un partage en cours : pour l'enseignant qui conduit, sauf s'il a rallume
+/// sa camera lui-meme pendant ce partage ([rallumeeParGeste]).
 ///
-/// L'eleve qui ne parle pas garde sa camera (arbitrage du 03/12) : ses
-/// camarades ne la recoivent pas, et `dynacast` suspend les couches que
-/// personne ne demande ; elle ne coute donc presque rien en envoi.
+/// L'eleve qui ne parle pas garde sa camera : ses camarades ne la recoivent
+/// pas, et `dynacast` suspend les couches que personne ne demande ; elle ne
+/// coute donc presque rien en envoi.
 RaisonCoupureCamera? coupureCamera({
   required String roleLocal,
   required bool partage,
@@ -285,11 +282,11 @@ enum RepriseCameraSdk {
   ouvrirCapture,
 }
 
-/// VIDEO-SOBRE (revue du pilote du 04/12, point 4) : comment reprendre la
-/// camera locale, d'apres sa piste publiee ([publiee]), sa sourdine
-/// ([muette]), sa capture ([captureActive], `Track.isActive` du SDK) et une
-/// capture figee par le systeme ([captureFigee], `MediaStreamTrack.muted` :
-/// iOS au retour de veille ; `isActive` ne la voit pas).
+/// Comment reprendre la camera locale, d'apres sa piste publiee ([publiee]), sa
+/// sourdine ([muette]), sa capture ([captureActive], `Track.isActive` du SDK)
+/// et une capture figee par le systeme ([captureFigee],
+/// `MediaStreamTrack.muted` : iOS au retour de veille ; `isActive` ne la voit
+/// pas).
 RepriseCameraSdk repriseCamera({
   required bool publiee,
   required bool muette,
@@ -414,25 +411,23 @@ enum IssueCameraSobre {
 }
 
 /// Les applications de LA politique, une a une, et jamais pendant une
-/// reconnexion (reprise du pilote, PR 804, 03/12/2026).
+/// reconnexion.
 ///
-/// Revue du pilote du 04/12 (points 1 et 2) : DEUX files distinctes.
 ///
-/// - [faire] : la file de la camera locale. Une reprise de camera peut
-///   attendre une invite (30 s au plus) : rien d'autre ne l'attend ;
+/// - [faire] : la file de la camera locale. Une reprise de camera peut attendre
+/// une invite (30 s au plus) : rien d'autre ne l'attend ;
 /// - [faireVideos] : la file des abonnements et de la qualite des videos
-///   recues. Elle ne depend jamais de la camera : un desabonnement part
-///   pendant qu'une invite camera est ouverte ;
-/// - [toutDeSuite] : hors de toute file, pour ce qui protege la voix (le
-///   repli du reseau, l'« audio seul » choisi par la personne) : le
-///   desabonnement et la couche basse partent sans attendre, comme avant le
-///   lot ;
+/// recues. Elle ne depend jamais de la camera : un desabonnement part pendant
+/// qu'une invite camera est ouverte ;
+/// - [toutDeSuite] : hors de toute file, pour ce qui protege la voix (le repli
+/// du reseau, l'« audio seul » choisi par la personne) : le desabonnement et la
+/// couche basse partent sans attendre, comme avant le lot ;
 /// - dans chaque file, deux applications ne se croisent jamais ;
 /// - lien ferme ([lienOuvert] faux : reconnexion, salle en train de se
-///   rouvrir), une tache ne touche ni la camera ni les abonnements : elle est
-///   retenue, et [lienRouvert] applique tout au retour ;
-/// - [auRetour] : au retour au premier plan, la voix d'abord, ensuite
-///   seulement la camera.
+/// rouvrir), une tache ne touche ni la camera ni les abonnements : elle est
+/// retenue, et [lienRouvert] applique tout au retour ;
+/// - [auRetour] : au retour au premier plan, la voix d'abord, ensuite seulement
+/// la camera.
 class CoordinationSobre {
   CoordinationSobre({
     required this.lienOuvert,
@@ -629,11 +624,8 @@ class _FileSobre {
   }
 }
 
-/// Le pilote de la camera locale : il la coupe d'elle-meme quand
-/// [coupureCamera] le demande, et la rend quand la raison disparait, mais
-/// **seulement** si c'est lui qui l'avait coupee. Une camera fermee par la
-/// personne reste fermee ; une camera rallumee par l'enseignant pendant un
-/// partage reste allumee jusqu'a la fin de ce partage.
+/// Une camera fermee par la personne reste fermee ; une camera rallumee par
+/// l'enseignant pendant un partage reste allumee jusqu'a la fin de ce partage.
 class PiloteCameraSobre {
   bool _coupeeAuto = false;
   bool _rallumeePendantPartage = false;
@@ -679,8 +671,6 @@ class PiloteCameraSobre {
   /// pour la phrase de l'ecran ; `null` apres une reprise reussie.
   Object? get erreurReprise => _erreurReprise;
 
-  /// Vrai quand la camera est fermee par ce pilote (et non par la
-  /// personne) : c'est lui qui la rendra.
   bool get coupeeAuto => _coupeeAuto;
 
   /// Vrai quand l'enseignant a rallume sa camera pendant le partage en
@@ -756,9 +746,9 @@ class PiloteCameraSobre {
       _raison = null;
       return IssueCameraSobre.renduePlusTard;
     }
-    // La coupure est levee AVANT la reprise, et pour de bon : une reprise
-    // qui echoue (revue du pilote du 04/12, point 4) n'est jamais retentee
-    // au changement de scene suivant ; la personne rallume d'un geste.
+    // La coupure est levee AVANT la reprise, et pour de bon : une reprise qui
+    // echoue n'est jamais retentee au changement de scene suivant ; la personne
+    // rallume d'un geste.
     _coupeeAuto = false;
     _raison = null;
     _erreurReprise = null;
@@ -847,13 +837,13 @@ class PiloteCameraSobre {
   bool? get voulue => _voulue;
 }
 
-/// Le rendu video de chaque identite, garde tant que sa piste ne change pas
-/// (revue de la PR 806, 03/12/2026) : un rendu recree a chaque dessin
-/// relance l'initialisation du lecteur natif (source et ecouteur reposes) ;
-/// pendant un changement de theme, une douzaine de fois de suite.
+/// Le rendu video de chaque identite, garde tant que sa piste ne change pas :
+/// un rendu recree a chaque dessin relance l'initialisation du lecteur natif
+/// (source et ecouteur reposes) ; pendant un changement de theme, une douzaine
+/// de fois de suite.
 ///
-/// [rendu] rend LE MEME widget pour la meme piste (comparee par identite),
-/// et un neuf ([creer]) quand la piste change.
+/// [rendu] rend LE MEME widget pour la meme piste (comparee par identite), et
+/// un neuf ([creer]) quand la piste change.
 class CacheRendus<P extends Object> {
   final Map<String, ({P piste, Widget rendu})> _rendus =
       <String, ({P piste, Widget rendu})>{};

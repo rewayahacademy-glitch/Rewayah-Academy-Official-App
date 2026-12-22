@@ -1,7 +1,6 @@
-// PORTRAIT-LIENS (30/11/2026) : la coquille de la direction, du bureau
-// restreint (enseignant ou comptable a capacites d'equipe) et de l'associe
-// montre les memes pages a 390 en portrait (tiroir Menu) et a 1440 (panneau),
-// lues dans la meme table que le panneau.
+// La coquille de la direction, du bureau restreint (enseignant ou comptable a
+// capacites d'equipe) et de l'associe montre les memes pages a 390 en portrait
+// (tiroir Menu) et a 1440 (panneau), lues dans la meme table que le panneau.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

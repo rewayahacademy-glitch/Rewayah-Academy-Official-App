@@ -104,8 +104,8 @@ String raisonExclusion(ExclusLot e, GesteLot geste) {
           etat: e.etat,
         ),
       );
-    // PE-LISTE-CANDIDATURES : le controle d'admission faux, nomme ; la
-    // conversation impossible, et pourquoi.
+    // Le controle d'admission faux, nomme ; la conversation impossible, et
+    // pourquoi.
     case RaisonExclusion.controlesNonSatisfaits:
       return e.detail == null
           ? r.controles
@@ -161,7 +161,7 @@ String raisonLigneRapport(
     case 'elements_invalides':
     case 'element_non_permis':
       return r.elementNonPermis;
-    // PE-LISTE-CANDIDATURES : le meme texte, au meme candidat, le meme jour.
+    // Le meme texte, au meme candidat, le meme jour.
     case 'deja_envoye':
       return r.dejaEnvoye;
     default:
@@ -223,10 +223,9 @@ class FeuilleLot extends ConsumerStatefulWidget {
   /// La feuille se ferme, avec le rapport ou `null`.
   final ValueChanged<RapportLot?> onFermer;
 
-  /// Relecture adverse de la PR 658 (R2) : l'apercu ne retient aucune
-  /// candidature de ce lot. La page passe alors ces candidatures en fin de
-  /// selection, pour que le lot suivant porte sur d'autres. `null` quand il
-  /// n'y a rien au-dela de ce lot : la feuille n'en dit rien.
+  /// La page passe alors ces candidatures en fin de selection, pour que le lot
+  /// suivant porte sur d'autres. `null` quand il n'y a rien au-dela de ce lot :
+  /// la feuille n'en dit rien.
   final ValueChanged<List<String>>? onAucunEligible;
 
   /// La cle de la feuille.
@@ -282,7 +281,7 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
   /// Le serveur a refuse la cle (`cle_idempotence_reutilisee`) alors que
   /// l'essai precedent etait incertain : le premier envoi est peut-etre parti,
   /// avec le contenu d'avant. L'ecran le dit et invite a verifier avant de
-  /// recommencer (relecture adverse de la PR 658, R4).
+  /// recommencer.
   bool _premierPeutEtreParti = false;
 
   /// La cle d'idempotence du lot en cours : neuve a chaque demande, gardee
@@ -341,13 +340,13 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
   /// d'envoyer une seconde fois.
   bool _incertain = false;
 
-  /// Vrai quand le serveur compare aussi le contenu (motif et modele) a la
-  /// cle du lot : admettre, demander un complement, ecrire. Pour mettre en
-  /// pause, lever la pause, refuser et dispenser, la cle ne couvre que le geste
-  /// et les candidatures : la meme cle avec un autre motif ou un autre modele
-  /// rendrait en silence le premier rapport (relecture adverse de la PR 658,
-  /// R1). Ces gestes gardent donc le comportement d'avant : un champ change,
-  /// une cle neuve, et le serveur dit `jeton_perime` si le premier est passe.
+  /// Vrai quand le serveur compare aussi le contenu (motif et modele) a la cle
+  /// du lot : admettre, demander un complement, ecrire. Pour mettre en pause,
+  /// lever la pause, refuser et dispenser, la cle ne couvre que le geste et les
+  /// candidatures : la meme cle avec un autre motif ou un autre modele rendrait
+  /// en silence le premier rapport. Ces gestes gardent donc le comportement
+  /// d'avant : un champ change, une cle neuve, et le serveur dit `jeton_perime`
+  /// si le premier est passe.
   bool get _empreinteCouvreContenu => switch (_geste) {
     GesteLot.admettre || GesteLot.demanderComplement || GesteLot.ecrire => true,
     GesteLot.mettreEnPause ||
@@ -372,9 +371,9 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
       ? widget.capacites.listes.modelesRefus
       : widget.capacites.listes.modelesPause;
 
-  /// PE-LISTE-CANDIDATURES : un complement en lot demande UN element, choisi
-  /// dans les listes fermees du serveur (les deux salles), parmi celles qui ont
-  /// un mot ; la cloture n'est pas un element a demander.
+  /// Un complement en lot demande UN element, choisi dans les listes fermees du
+  /// serveur (les deux salles), parmi celles qui ont un mot ; la cloture n'est
+  /// pas un element a demander.
   bool get _complement => _geste == GesteLot.demanderComplement;
 
   ///
@@ -412,8 +411,7 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
     ];
   }
 
-  /// PE-LISTE-CANDIDATURES : ecrire porte un message pour la personne, et non
-  /// un motif interne.
+  /// Ecrire porte un message pour la personne, et non un motif interne.
   bool get _ecrire => _geste == GesteLot.ecrire;
 
   int? get _nombreSaisi => int.tryParse(_nombre.text.trim());

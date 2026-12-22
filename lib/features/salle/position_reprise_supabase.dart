@@ -1,8 +1,7 @@
-// CAHIER-C1 (06/11/2026) : l'adaptateur Supabase de la position de reprise.
-// Trois RPC de la migration 20261110100000 : `enregistrer_page_presentee`,
-// `position_reprise_classe`, `position_reprise_seance`. Le serveur porte les
-// gardes (enseignant effectif de la seance pour ecrire ; direction,
-// titulaire ou remplacant pour lire).
+// L'adaptateur Supabase de la position de reprise. Trois RPC de la migration
+// 20261110100000 : `enregistrer_page_presentee`, `position_reprise_classe`,
+// `position_reprise_seance`. Le serveur porte les gardes (enseignant effectif
+// de la seance pour ecrire ; direction, titulaire ou remplacant pour lire).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

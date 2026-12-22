@@ -1,8 +1,6 @@
-// COM-ANN-2 : la file de moderation de l'Administration des communications
-// (`ModerationQueue`, spec section 5.5). Les actions ne se montrent qu'avec
-// la capacite du serveur, une decision n'est dite qu'apres l'accuse, les
-// motifs viennent du socle, la regle visee reprend les textes de COM-COMU-2
-// sans importer sa voie. Rendu verifie a 390, 768 et 1440, et en arabe.
+// La file de moderation de l'Administration des communications
+// (`ModerationQueue`, spec section 5.5). Rendu verifie a 390, 768 et 1440, et
+// en arabe.
 
 import 'dart:io';
 
@@ -55,7 +53,6 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(d.extraitAffilie), findsOneWidget);
-        // La regle visee : le texte de COM-COMU-2, repris dans la voie.
         expect(find.text(m.regleMotif.lienAffilie), findsOneWidget);
         expect(
           regleVisee(MotifSignalement.lienAffilie),

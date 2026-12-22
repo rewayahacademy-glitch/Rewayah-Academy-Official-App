@@ -40,17 +40,17 @@ GoRoute _portail() => GoRoute(
       const Scaffold(body: Text('portail')),
 );
 
-// FN-101 : une piece de test porte l'en-tete d'un vrai PNG, sinon le
-// controle du contenu la refuse avant l'envoi.
+// Une piece de test porte l'en-tete d'un vrai PNG, sinon le controle du contenu
+// la refuse avant l'envoi.
 PieceAEnvoyer _piece({int octets = 1024}) => PieceAEnvoyer(
   octets: entetePng(octets),
   nomFichier: 'piece.PNG',
   type: TypePiece.carteIdentite,
 );
 
-/// SANS-BARRE-FIXE (PLAN-TROIS-SALLES-2026-11-07 §2.2) : les actions d'une
-/// page sont dans le fil, apres le contenu ; on les fait venir a l'ecran
-/// avant de les toucher, comme le ferait la personne en defilant.
+/// Les actions d'une page sont dans le fil, apres le contenu ; on les fait
+/// venir a l'ecran avant de les toucher, comme le ferait la personne en
+/// defilant.
 Future<void> _toucher(
   WidgetTester tester,
   Finder cible, {
@@ -84,8 +84,8 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  // Lot E6 (decision du directeur du 17/10/2026) : la carte d'accuse vit sur
-  // la page unique des accords, avec sa case ; « J'ai lu » ne signe plus rien.
+  // La carte d'accuse vit sur la page unique des accords, avec sa case ; « J'ai
+  // lu » ne signe plus rien.
   group('ADR-011 : ce que vous devez savoir, sur la page des accords', () {
     testWidgets('le texte A3, une fois, avec sa case, puis l envoi', (
       WidgetTester tester,
@@ -206,8 +206,8 @@ void main() {
           ],
           surcharges: <Override>[
             serviceDossierProvider.overrideWithValue(dossier),
-            // La re-signature (JUR-LIEN-385-1) lit la session : elle a son
-            // propre test, dossier_resignature_test.dart.
+            // La re-signature lit la session : elle a son propre test,
+            // dossier_resignature_test.dart.
             resignatureContratEnseignantProvider.overrideWithValue(false),
           ],
         ),
@@ -232,15 +232,14 @@ void main() {
       expect(find.text(t.contrat.pointCoordonnees), findsOneWidget);
       // PLAN-TROIS-SALLES §2 : une seule ligne en haut, l'action en bas.
       expect(find.byKey(LireJusquEnBas.cle), findsOneWidget);
-      // La clause des visites de controle, en paragraphe separe (texte valide
-      // le 02/10/2026, POLITIQUE_CONTROLE_ENSEIGNANTS.md partie A).
+      // La clause des visites de controle, en paragraphe separe.
       expect(find.text(t.contrat.clauseControle.titre), findsOneWidget);
       expect(find.text(t.contrat.clauseControle.texte), findsOneWidget);
       expect(find.text(t.contrat.e1.quoi), findsOneWidget);
 
-      // Case de l'article 9 jamais precochee : sans elle, rien n'est signe.
-      // Le bouton n'est jamais grise (BOUTONS-GRISES-1) : l'appui dit ce qui
-      // manque, l'annonce et rend le focus a la case.
+      // Case de l'article 9 jamais precochee : sans elle, rien n'est signe. Le
+      // bouton n'est jamais grise : l'appui dit ce qui manque, l'annonce et
+      // rend le focus a la case.
       await _toucher(tester, find.text(t.contrat.accepter));
       await tester.pumpAndSettle();
       expect(dossier.contratsAcceptes, isEmpty);
@@ -396,10 +395,10 @@ void main() {
       return (dossier, selecteur);
     }
 
-    // SANS-BARRE-FIXE (directeur, 07/11) : les gestes ne sont plus dans une
-    // barre collee ; ils suivent le contenu et s'atteignent en defilant. Le
-    // test garde l'invariant qui compte : chaque geste, une fois atteint,
-    // est entierement dans le cadre du telephone, jamais coupe.
+    // Les gestes ne sont plus dans une barre collee ; ils suivent le contenu et
+    // s'atteignent en defilant. Le test garde l'invariant qui compte : chaque
+    // geste, une fois atteint, est entierement dans le cadre du telephone,
+    // jamais coupe.
     testWidgets('les deux gestes s atteignent dans un telephone, en '
         'defilant', (WidgetTester tester) async {
       // L'invariant que les trois echecs mesuraient sans le dire : sur le
@@ -408,7 +407,7 @@ void main() {
       // present et hors cadre est un bouton absent pour la personne qui tient
       // le telephone.
       await monter(tester, _piece());
-      // Lot E7 : « Choisir la photo » parait une fois le type choisi.
+      // « Choisir la photo » parait une fois le type choisi.
       await _toucher(tester, find.text(t.kyc.carteIdentite));
       await tester.pumpAndSettle();
 
@@ -446,10 +445,7 @@ void main() {
       expect(dossier.depots, isEmpty);
     });
 
-    // DECISION-ENTREE-2026-10-17 (lot E7), qui remplace ici BOUTONS-GRISES-1 :
-    // « Choisir la photo » n'agit qu'avec un type, « Envoyer ma piece »
-    // qu'avec une photo. Ce qui reste a faire est dit d'avance, jamais
-    // reproche a l'appui.
+    // Ce qui reste a faire est dit d'avance, jamais reproche a l'appui.
     testWidgets('sans type : pas de photo, envoi inactif, la phrase le dit '
         "d'avance", (WidgetTester tester) async {
       final List<String> annonces = ecouterAnnonces(tester);
@@ -492,8 +488,8 @@ void main() {
             .onPress,
         isNotNull,
       );
-      // SALLE-1-TOUT-ICI : le lien « Choisir la photo » dit ce qui reste ;
-      // la phrase ne le repete plus (action au premier ecran a 390 x 844).
+      // Le lien « Choisir la photo » dit ce qui reste ; la phrase ne le repete
+      // plus (action au premier ecran a 390 x 844).
       expect(find.text(t.kyc.manqueType), findsNothing);
 
       await _toucher(tester, find.text(t.kyc.choisirFichier));
@@ -675,8 +671,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(dossier.depots, isEmpty);
-      // COMPLEMENT-ET-FORMATS : la phrase des formats dit aussi « Mo » ; le
-      // refus se cherche par son texte exact.
+      // La phrase des formats dit aussi « Mo » ; le refus se cherche par son
+      // texte exact.
       expect(
         find.text(
           t.kyc.tropVolumineux(
@@ -692,8 +688,8 @@ void main() {
     testWidgets('FN-101 : un texte nomme .pdf est refuse avant l envoi', (
       WidgetTester tester,
     ) async {
-      // Parcours 1, piege 1.12 (31/10/2026) : 53 octets de texte passaient
-      // pour une piece d'identite.
+      // Parcours 1, piege 1.12 : 53 octets de texte passaient pour une piece
+      // d'identite.
       final (FauxServiceDossier dossier, _) = await monter(
         tester,
         PieceAEnvoyer(
@@ -872,7 +868,7 @@ void main() {
 
     test('garde-fou : 2026-10-jur pour l enseignant seulement en '
         'demonstration ou une fois la politique publiee', () {
-      // La politique est publiee (05/10/2026) : 2026-10-jur par defaut.
+      // La politique est publiee : 2026-10-jur par defaut.
       expect(
         VersionsContrat.pour(SorteContrat.contratEnseignant),
         VersionsContrat.textesJuridiques,

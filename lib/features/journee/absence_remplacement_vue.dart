@@ -1,16 +1,13 @@
-/// Les vues d'`ENS-13` (absence sur une seance) et d'`ENS-13B` (offre de
-/// remplacement), posees dans Aujourd'hui (EN-8).
-///
 /// - La feuille d'absence est elle-meme l'etape de relecture (UX_REVIEW_04
-///   ligne 14, a) : la seance rappelee en haut, la notice, puis « Annuler » au
-///   bord de debut et « Declarer mon absence » au bord de fin. Pas de seconde
-///   fenetre de confirmation.
+/// ligne 14, a) : la seance rappelee en haut, la notice, puis « Annuler » au
+/// bord de debut et « Declarer mon absence » au bord de fin. Pas de seconde
+/// fenetre de confirmation.
 /// - La feuille « Assurer ce remplacement ? » montre la Classe, la date,
-///   l'heure locale, la duree et le nombre d'eleves avant le bouton (ligne 15,
-///   a). « Pas cette fois » en secondaire.
-/// - Pendant l'envoi, le bouton porte son etat de chargement ; la feuille ne
-///   se ferme que sur la reponse. Sans reponse, elle le dit et rien ne change
-///   (E7) : aucun etat n'est suppose.
+/// l'heure locale, la duree et le nombre d'eleves avant le bouton (ligne 15,
+/// a). « Pas cette fois » en secondaire.
+/// - Pendant l'envoi, le bouton porte son etat de chargement ; la feuille ne se
+/// ferme que sur la reponse. Sans reponse, elle le dit et rien ne change (E7) :
+/// aucun etat n'est suppose.
 library;
 
 import 'dart:math' as math;
@@ -34,7 +31,6 @@ import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/status_pill.dart';
 
-/// Le libelle d'un etat d'absence, mot pour mot du doc 04 §17.2.
 String libelleEtatAbsence(EtatAbsence etat) => switch (etat) {
   EtatAbsence.enregistree => t.enseignant.journee.absence.etats.enregistree,
   EtatAbsence.recherche => t.enseignant.journee.absence.etats.recherche,
@@ -71,8 +67,7 @@ class PastilleAbsence extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
     // « Seance annulee » est un etat de seance : la pastille partagee, avec
-    // l'icone d'annulation (ANNUL-VIS-1). Les autres etats sont ceux de
-    // l'absence.
+    // l'icone d'annulation. Les autres etats sont ceux de l'absence.
     child: etat == EtatAbsence.seanceAnnulee
         ? PastilleEtatSeance(
             key: const ValueKey<String>('journee-etat-absence'),
@@ -164,10 +159,10 @@ List<LigneCleValeur> lignesRemplacement(
   ),
 ];
 
-/// ECARTS-MAQUETTES (Remplacements) : l'offre dans un panneau enfonce, comme la
-/// maquette `enseignant/remplacement.html` : la Classe en titre, sa date dessous,
-/// puis l'heure, la duree et les eleves cote a cote, la cle au-dessus de sa
-/// valeur. Les cellules se replient quand la place manque. Memes donnees que
+/// L'offre dans un panneau enfonce, comme la maquette
+/// `enseignant/remplacement.html` : la Classe en titre, sa date dessous, puis
+/// l'heure, la duree et les eleves cote a cote, la cle au-dessus de sa valeur.
+/// Les cellules se replient quand la place manque. Memes donnees que
 /// [lignesRemplacement] ; rien n'est ajoute.
 class PanneauOffreRemplacement extends StatelessWidget {
   /// Cree le panneau. [avecClasse] faux quand le nom est deja le titre de la
@@ -284,8 +279,8 @@ class PanneauOffreRemplacement extends StatelessWidget {
   }
 }
 
-/// La carte « Remplacement » d'Aujourd'hui (doc 04 §17.3) : le mot sur la
-/// pastille, pas une couleur seule (UX_REVIEW_04 ligne 15, c).
+/// La carte « Remplacement » d'Aujourd'hui : le mot sur la pastille, pas une
+/// couleur seule (UX_REVIEW_04 ligne 15, c).
 class CarteRemplacement extends StatelessWidget {
   /// Cree la carte.
   const CarteRemplacement({required this.offre, required this.date, super.key});
@@ -303,8 +298,6 @@ class CarteRemplacement extends StatelessWidget {
     final String? groupe = offre.groupeId;
     return AppCard(
       key: ValueKey<String>('journee-carte-remplacement-${offre.seanceId}'),
-      // E11 et doc 04 §17.3 : le remplacant ouvre la Classe remplacee, ou le
-      // bloc « A preparer » donne l'objectif, le support et la reprise.
       // `push` : le retour se referme sur Aujourd'hui (R1).
       actions: groupe == null
           ? null
@@ -502,6 +495,6 @@ class _ActionsEnvoiEtat<T> extends State<_ActionsEnvoi<T>> {
   }
 }
 
-/// L'heure d'un instant, a l'heure du profil ([heureChezMoi], HEURES-PROFIL
-/// H1, 12/11/2026) : `quand.hour` donnait l'heure de l'appareil.
+/// L'heure d'un instant, a l'heure du profil : `quand.hour` donnait l'heure de
+/// l'appareil.
 String hhmmAbsence(DateTime quand) => heureChezMoi(quand);

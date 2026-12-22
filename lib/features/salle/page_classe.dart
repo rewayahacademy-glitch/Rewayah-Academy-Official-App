@@ -1,6 +1,6 @@
-// S01 (reprise du 10/12/2026, SOURCES-DE-VERITE §1) : une seule page courante
-// de la Classe, lue par la salle, la Bibliotheque, la page de la classe, le
-// cahier et la preparation. Jamais recalculee par un ecran.
+// Une seule page courante de la Classe, lue par la salle, la Bibliotheque, la
+// page de la classe, le cahier et la preparation. Jamais recalculee par un
+// ecran.
 //
 // Ordre : la page presentee en direct, sinon la memoire de cet appareil
 // (reactive), sinon le serveur (relu apres chaque ecriture reussie).

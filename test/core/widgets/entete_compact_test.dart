@@ -1,12 +1,11 @@
-// SUPERPOS-1, reprise du relecteur : l'en-tete de page compact selon
-// l'echelle HIER-1. A 320 en texte double, « Dossiers a valider » et son
-// sous-titre prenaient la moitie de l'ecran, et un titre long passait sur
-// quatre lignes. En mode compact, le titre reste un palier au-dessus d'un
-// titre de section agrandi, le sous-titre descend d'un rang du corps, et le
-// disque retour passe au-dessus quand un mot du titre ne tiendrait pas a
-// cote. Mesure a 320 x2 : en-tete de 242 (38 % de 640), titre de 46.
-// Contre-epreuve faite : sur l'ancien code, titre de 56 (« Dossiers a
-// valider ») et titre long reduit a 43,5, sous un titre de section agrandi.
+// A 320 en texte double, « Dossiers a valider » et son sous-titre prenaient la
+// moitie de l'ecran, et un titre long passait sur quatre lignes. En mode
+// compact, le titre reste un palier au-dessus d'un titre de section agrandi, le
+// sous-titre descend d'un rang du corps, et le disque retour passe au-dessus
+// quand un mot du titre ne tiendrait pas a cote. Mesure a 320 x2 : en-tete de
+// 242 (38 % de 640), titre de 46. Contre-epreuve faite : sur l'ancien code,
+// titre de 56 (« Dossiers a valider ») et titre long reduit a 43,5, sous un
+// titre de section agrandi.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;

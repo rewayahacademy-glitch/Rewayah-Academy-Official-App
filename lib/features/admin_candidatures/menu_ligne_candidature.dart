@@ -1,6 +1,5 @@
-// Le menu « ... » d'une ligne de la file (LISTES-1 ; REPRISE-CAND-4, 08/11/2026,
-// repris de la PR 45) : « Ouvrir le dossier », puis
-// **les gestes que l'etat de la ligne permet**, calcules par la table de
+// Le menu « ... » d'une ligne de la file : « Ouvrir le dossier », puis **les
+// gestes que l'etat de la ligne permet**, calcules par la table de
 // `gestes_proposes.dart` (la meme que celle de la fiche, pas une copie).
 //
 // Ce que le menu ne fait pas : il ne decide rien. La ligne ne porte ni la
@@ -13,8 +12,8 @@
 // L'ordre est celui de la frequence : le dossier d'abord, les gestes ordinaires
 // ensuite, les gestes destructifs (refuser, retrait, ecarter un moyen) a la
 // suite, en ton d'alerte, separes par un trait (`MenuActions`). « Choisir le
-// responsable » n'y est pas : la liste des responsables n'est pas servie
-// (`CAND-BR-04`), et un geste qui ne peut pas aboutir n'est pas offert.
+// responsable » n'y est pas : la liste des responsables n'est pas servie, et un
+// geste qui ne peut pas aboutir n'est pas offert.
 library;
 
 import 'package:flutter/material.dart';
@@ -91,8 +90,8 @@ class MenuLigneCandidature extends StatelessWidget {
     super.key,
   });
 
-  /// WHATSAPP-LISTES : « Ecrire sur WhatsApp » (numero lu au toucher), ou
-  /// `null` : pas d'entree (sans `peutVoirContact`, ou hors ligne).
+  /// « Ecrire sur WhatsApp » (numero lu au toucher), ou `null` : pas d'entree
+  /// (sans `peutVoirContact`, ou hors ligne).
   final VoidCallback? onWhatsapp;
 
   /// La ligne.
@@ -128,7 +127,7 @@ class MenuLigneCandidature extends StatelessWidget {
         ),
       for (final GesteCandidature g in gestesDuMenuLigne(ligne, capacites))
         if (!g.destructif) _entree(g),
-      // WHATSAPP-LISTES : apres les gestes ordinaires, avant les destructifs.
+      // Apres les gestes ordinaires, avant les destructifs.
       if (onWhatsapp != null) entreeEcrireWhatsapp(onWhatsapp!),
       for (final GesteCandidature g in gestesDuMenuLigne(ligne, capacites))
         if (g.destructif) _entree(g),

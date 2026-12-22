@@ -8,8 +8,7 @@ import 'fonction_indisponible.dart';
 
 /// La lecture et l'ecriture des couches d'annotation.
 ///
-/// **Contrat produit par Agent D** (`TEACHING_CORE_CONTRACTS.md` section 10),
-/// consomme par C, E, F et Q.
+/// **Contrat produit par Agent D**, consomme par C, E, F et Q.
 ///
 /// Aucune methode ne prend, ne rend ni ne modifie le support : une couche ne
 /// connait de lui que son identifiant. C'est ce qui rend l'invariant « une
@@ -37,9 +36,6 @@ abstract class PortAnnotations {
 
   /// Pose un marqueur semantique.
   Future<void> poserMarqueur(String coucheId, MarqueurSemantique marqueur);
-
-  /// Retire un marqueur semantique.
-  Future<void> retirerMarqueur(String coucheId, String marqueurId);
 
   /// Annule le dernier geste de la couche.
   Future<void> annulerDernier(String coucheId);
@@ -144,14 +140,6 @@ class AnnotationsMemoire implements PortAnnotations {
   );
 
   @override
-  Future<void> retirerMarqueur(String coucheId, String marqueurId) async =>
-      _muter(
-        coucheId,
-        (AnnotationLayer couche) =>
-            couche.sansMarqueur(marqueurId, majAUtc: _maintenant()),
-      );
-
-  @override
   Future<void> annulerDernier(String coucheId) async => _muter(
     coucheId,
     (AnnotationLayer couche) => couche.sansDernier(majAUtc: _maintenant()),
@@ -205,10 +193,10 @@ class AnnotationsMemoire implements PortAnnotations {
 
 /// Le depot d'annotations quand aucun serveur n'est branche.
 ///
-/// SALLE-ROBUSTE : aucune couche n'existe (`couche` rend `null`, que les
-/// ecrans traitent deja comme « rien a annoter »), aucun flux n'emet, et toute
-/// ecriture leve [FonctionIndisponible]. Il ne simule rien : un trait dessine
-/// ici ne serait pas conserve, et le dire vaut mieux que le laisser croire.
+/// Aucune couche n'existe (`couche` rend `null`, que les ecrans traitent deja
+/// comme « rien a annoter »), aucun flux n'emet, et toute ecriture leve
+/// [FonctionIndisponible]. Il ne simule rien : un trait dessine ici ne serait
+/// pas conserve, et le dire vaut mieux que le laisser croire.
 class AnnotationsIndisponibles implements PortAnnotations, PortIndisponible {
   /// Cree le depot indisponible.
   const AnnotationsIndisponibles();
@@ -240,10 +228,6 @@ class AnnotationsIndisponibles implements PortAnnotations, PortIndisponible {
 
   @override
   Future<void> poserMarqueur(String coucheId, MarqueurSemantique marqueur) =>
-      Future<void>.error(_echec);
-
-  @override
-  Future<void> retirerMarqueur(String coucheId, String marqueurId) =>
       Future<void>.error(_echec);
 
   @override

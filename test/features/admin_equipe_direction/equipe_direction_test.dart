@@ -1,9 +1,6 @@
-// GESTION-ELEVES, V1-E-EQUIPE : la page « Equipe de la direction » et la page
-// d'un collaborateur, par le VRAI routeur (coque d'administration comprise),
-// avec le faux port. Puis les captures R3.
-//
-// CAPTURE_DIR=docs/current/captures/E2E/GE-E-EQUIPE flutter test \
-//   test/features/admin_equipe_direction/equipe_direction_test.dart
+// V1-E-EQUIPE : la page « Equipe de la direction » et la page d'un
+// collaborateur, par le VRAI routeur (coque d'administration comprise), avec le
+// faux port. Puis les captures R3.
 import 'dart:async';
 
 import 'package:flutter/material.dart';

@@ -1,7 +1,7 @@
-// LUMIERE-RETARD (11/11/2026) : l'adaptateur serveur de `retard_en_direct(uuid)`
-// (migration 20261122700000). Branche `portRetardEnDirectProvider` dans
-// `lib/main.dart`. Une ligne mal formee est ignoree, jamais devinee ; une
-// reponse qui n'est pas une liste est une erreur (le fournisseur emet `null`).
+// L'adaptateur serveur de `retard_en_direct(uuid)` (migration 20261122700000).
+// Branche `portRetardEnDirectProvider` dans `lib/main.dart`. Une ligne mal
+// formee est ignoree, jamais devinee ; une reponse qui n'est pas une liste est
+// une erreur (le fournisseur emet `null`).
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';

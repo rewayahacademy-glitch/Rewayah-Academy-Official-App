@@ -53,8 +53,8 @@ class InvitationEnCours {
   /// n'a encore rien saisi.
   final String? code;
 
-  /// CAND-04 : la personne est venue par le lien direct du candidat
-  /// (`candidature=1`), pour deposer une candidature sans code.
+  /// La personne est venue par le lien direct du candidat (`candidature=1`),
+  /// pour deposer une candidature sans code.
   final bool candidature;
 
   /// L'adresse de l'ecran du code, avec le code s'il est connu ; sinon, pour
@@ -78,7 +78,7 @@ String? _codePlausible(String? brut) {
   return RegExp(r'^[A-Za-z0-9 -]+$').hasMatch(c) ? c : null;
 }
 
-/// CAND-04 : le parametre du lien direct du candidat.
+/// Le parametre du lien direct du candidat.
 const String parametreCandidature = 'candidature';
 
 /// Pose la marque, avec [code] s'il est connu. Un code deja garde n'est pas
@@ -128,12 +128,11 @@ InvitationEnCours? lireInvitationEnCours({DateTime? maintenant}) {
 void oublierInvitationEnCours() =>
     effacerMemoireAppareil(clefInvitationEnCours);
 
-/// Pose la marque si [adresse] est un lien d'invitation
-/// (`invitation=1`, avec ou sans `code`) ou le lien direct du candidat
-/// (`candidature=1`, CAND-04).
+/// Pose la marque si [adresse] est un lien d'invitation (`invitation=1`, avec
+/// ou sans `code`) ou le lien direct du candidat.
 ///
-/// L'application route sur le fragment (`/#/connexion?...`) : les parametres
-/// se lisent dans l'adresse et dans la requete du fragment.
+/// L'application route sur le fragment (`/#/connexion?...`) : les parametres se
+/// lisent dans l'adresse et dans la requete du fragment.
 void retenirInvitationDepuisAdresse(Uri adresse) {
   final Map<String, String> p = <String, String>{
     ...adresse.queryParameters,
@@ -141,9 +140,9 @@ void retenirInvitationDepuisAdresse(Uri adresse) {
   };
   final bool candidature = p[parametreCandidature] == '1';
   if (p['invitation'] == '1' || candidature) {
-    // INVITATION-COMPTE (07/11/2026) : le code du lien du candidat ne sert
-    // qu'a creer son compte (fonction Edge `invitation-compte`) ; ce n'est
-    // pas un code d'enseignant, l'ecran du code ne le recoit pas.
+    // Le code du lien du candidat ne sert qu'a creer son compte (fonction Edge
+    // `invitation-compte`) ; ce n'est pas un code d'enseignant, l'ecran du code
+    // ne le recoit pas.
     retenirInvitationEnCours(
       // Au retour du lien de connexion, le code voyage sous `code_invitation`
       // (le `code` de l'adresse est celui du flux de connexion).

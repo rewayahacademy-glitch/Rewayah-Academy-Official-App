@@ -1,7 +1,7 @@
-// P2-16 : mesure de performance des animations sur 3 parcours du role
-// Tuteur. Compte les images dessinees jusqu'a la fin des animations
-// (pumpAndSettle renvoie ce nombre) et verifie qu'elles restent bornees,
-// puis qu'aucune animation ne tourne encore une fois stabilise.
+// Mesure de performance des animations sur 3 parcours du role Tuteur. Compte
+// les images dessinees jusqu'a la fin des animations (pumpAndSettle renvoie ce
+// nombre) et verifie qu'elles restent bornees, puis qu'aucune animation ne
+// tourne encore une fois stabilise.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

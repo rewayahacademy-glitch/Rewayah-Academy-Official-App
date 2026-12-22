@@ -1,6 +1,6 @@
-// COURRIELS-1 : l'adaptateur des e-mails sortants. Noms de fonctions et
-// parametres, decodage strict, erreurs serveur mappees (22023 champ, P0002
-// introuvable, 42501 refus, PGRST202 fonction absente), reseau remonte tel quel.
+// L'adaptateur des e-mails sortants. Noms de fonctions et parametres, decodage
+// strict, erreurs serveur mappees (22023 champ, P0002 introuvable, 42501 refus,
+// PGRST202 fonction absente), reseau remonte tel quel.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/courriels_supabase.dart';

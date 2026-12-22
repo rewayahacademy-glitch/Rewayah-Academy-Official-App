@@ -1,14 +1,12 @@
-// Contre-preuves de la revue COM-MSG-1 :
-//
 // 1. Ordinateur, VRAI routeur : la recherche survit a l'ouverture d'un fil
-//    (`/messages` vers `/messages/:filId` pose une nouvelle page), et la
-//    liste ne repasse pas par le squelette.
+// (`/messages` vers `/messages/:filId` pose une nouvelle page), et la liste ne
+// repasse pas par le squelette.
 // 2. Telephone : le retour du systeme, puis celui de la page, referment la
-//    recherche plein ecran au lieu de quitter les Messages.
-// 3. Un fil sans autre participant que soi n'a jamais un libelle vide, ni
-//    dans la liste, ni dans l'en-tete, ni pour le lecteur d'ecran.
+// recherche plein ecran au lieu de quitter les Messages.
+// 3. Un fil sans autre participant que soi n'a jamais un libelle vide, ni dans
+// la liste, ni dans l'en-tete, ni pour le lecteur d'ecran.
 // 4. Deux messages identiques envoyes coup sur coup partent sous deux cles
-//    d'idempotence ; un nouvel essai rejoue la cle de l'echec.
+// d'idempotence ; un nouvel essai rejoue la cle de l'echec.
 
 import 'dart:async';
 

@@ -46,7 +46,7 @@ void main() {
     ]) {
       for (final Size taille in <Size>[t390, t1280]) {
         for (final PersonneFin p in personnesFin) {
-          // F01 : seul dans la salle apres la fin prevue.
+          // Seul dans la salle apres la fin prevue.
           testWidgets('${_n(taille)}-${p.nom}-${_th(theme)}-f01-fin-seul', (
             WidgetTester tester,
           ) async {
@@ -65,7 +65,7 @@ void main() {
           });
         }
 
-        // F02 : le panneau des eleves, l'enseignant.
+        // Le panneau des eleves, l'enseignant.
         testWidgets('${_n(taille)}-enseignant-${_th(theme)}-f02-pastilles', (
           WidgetTester tester,
         ) async {
@@ -84,7 +84,7 @@ void main() {
           );
         });
 
-        // F02 : la fin de seance et sa pastille « A completer ».
+        // La fin de seance et sa pastille « A completer ».
         testWidgets('${_n(taille)}-enseignant-${_th(theme)}-f02-fin-recap', (
           WidgetTester tester,
         ) async {
@@ -125,7 +125,7 @@ void main() {
         ThemeMode.dark,
       ]) {
         for (final Size taille in <Size>[t390, t1280]) {
-          // F03 : le cahier, avec une exception, puis tout nominal.
+          // Le cahier, avec une exception, puis tout nominal.
           for (final String etat in <String>[
             'une exception',
             'constat nominal',
@@ -144,7 +144,7 @@ void main() {
             });
           }
 
-          // F04 : la classe avant, le cahier, la classe apres.
+          // La classe avant, le cahier, la classe apres.
           testWidgets(
             '${_n(taille)}-enseignant-${_th(theme)}-f04-classe-avant-apres',
             (WidgetTester tester) async {

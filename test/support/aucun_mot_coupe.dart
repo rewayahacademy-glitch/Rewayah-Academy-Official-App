@@ -1,11 +1,10 @@
-// Le controle mesurable de la lecon 8 (K-54, K-61, COUPE-MOTS-1) : un
-// libelle passe a la ligne ENTRE les mots, jamais dans un mot, et n'est pas
-// tronque par une ellipse.
+// Le controle mesurable de la lecon 8 : un libelle passe a la ligne ENTRE les
+// mots, jamais dans un mot, et n'est pas tronque par une ellipse.
 //
-// Pour chaque paragraphe rendu sous un finder, chaque mot (suite de
-// caracteres sans espace) est mesure par `getBoxesForSelection` : toutes ses
-// boites doivent etre sur la meme ligne. Un « Remplacem / ent » donne deux
-// boites a deux hauteurs differentes, et le test echoue en nommant le mot.
+// Pour chaque paragraphe rendu sous un finder, chaque mot (suite de caracteres
+// sans espace) est mesure par `getBoxesForSelection` : toutes ses boites
+// doivent etre sur la meme ligne. Un « Remplacem / ent » donne deux boites a
+// deux hauteurs differentes, et le test echoue en nommant le mot.
 
 import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter/rendering.dart';
@@ -49,10 +48,10 @@ List<String> motsCoupes(
       final List<TextBox> boites = p.getBoxesForSelection(
         TextSelection(baseOffset: m.start, extentOffset: m.end),
       );
-      // Deux boites sont sur la meme ligne quand leurs hauteurs se
-      // recouvrent : un glyphe d'une police de repli (le trait d'union
-      // insecable U+2011 de « An‑Nour ») a une boite plus haute sur la MEME
-      // ligne (BENTO-3) ; un mot coupe a deux boites l'une sous l'autre.
+      // Deux boites sont sur la meme ligne quand leurs hauteurs se recouvrent :
+      // un glyphe d'une police de repli (le trait d'union insecable U+2011 de «
+      // An‑Nour ») a une boite plus haute sur la MEME ligne ; un mot coupe a
+      // deux boites l'une sous l'autre.
       if (_lignesDistinctes(boites) > 1) {
         fautes.add('$texte : ${m.group(0)}');
       }
@@ -93,12 +92,12 @@ final RegExp motifDuree = RegExp(
   unicode: true,
 );
 
-/// DUREE-INSECABLE-1 : les durees des paragraphes trouves sous [ou].
+/// Les durees des paragraphes trouves sous [ou].
 ///
 /// [mesurees] : chaque duree rendue (« texte : duree »), pour prouver que la
-/// mesure porte sur quelque chose ; [coupees] : celles qui occupent plus
-/// d'une ligne (« Cours dans 3 h / 28 »). Le detecteur de mots
-/// ([motsCoupes]) ne les voit pas : la coupure tombe ENTRE deux mots.
+/// mesure porte sur quelque chose ; [coupees] : celles qui occupent plus d'une
+/// ligne (« Cours dans 3 h / 28 »). Le detecteur de mots ([motsCoupes]) ne les
+/// voit pas : la coupure tombe ENTRE deux mots.
 ({List<String> mesurees, List<String> coupees}) mesurerDurees(
   WidgetTester tester,
   Finder ou,
@@ -136,19 +135,19 @@ void verifierDureesSurUneLigne(WidgetTester tester, Finder ou) {
   expect(r.coupees, isEmpty, reason: 'Une duree scindee sur deux lignes');
 }
 
-/// COUPE-MOTS-3 : une taille de fichier rendue (« 8,1 Mo », « 640 Ko »),
-/// espaces ordinaires ou insecables entre le nombre et l'unite.
+/// Une taille de fichier rendue (« 8,1 Mo », « 640 Ko »), espaces ordinaires ou
+/// insecables entre le nombre et l'unite.
 final RegExp motifTaille = RegExp(
   r'\d+(?:[,.]\d+)?[ \u00A0\u202F]*(?:o|Ko|Mo|Go|To|KB|MB|GB|TB)(?![\p{L}\p{N}])',
   unicode: true,
 );
 
-/// COUPE-MOTS-3 : les tailles de fichier des paragraphes trouves sous [ou].
+/// Les tailles de fichier des paragraphes trouves sous [ou].
 ///
-/// [mesurees] : chaque taille rendue (« texte : taille »), pour prouver que
-/// la mesure porte sur quelque chose ; [coupees] : celles qui occupent plus
-/// d'une ligne (« 8,1 / Mo »). Le detecteur de mots ([motsCoupes]) ne les
-/// voit pas : la coupure tombe ENTRE deux mots.
+/// [mesurees] : chaque taille rendue (« texte : taille »), pour prouver que la
+/// mesure porte sur quelque chose ; [coupees] : celles qui occupent plus d'une
+/// ligne (« 8,1 / Mo »). Le detecteur de mots ([motsCoupes]) ne les voit pas :
+/// la coupure tombe ENTRE deux mots.
 ({List<String> mesurees, List<String> coupees}) mesurerTailles(
   WidgetTester tester,
   Finder ou,
@@ -175,17 +174,17 @@ final RegExp motifTaille = RegExp(
   return (mesurees: mesurees, coupees: coupees);
 }
 
-/// COUPE-MOTS-4 : les ponctuations hautes (« ? ! : ; ») et les guillemets
-/// fermants rendus seuls en debut de ligne, et les guillemets ouvrants
-/// laisses seuls en fin de ligne, dans les paragraphes trouves sous [ou],
-/// sous la forme « texte : signe ». La typographie francaise les lie au mot
-/// voisin par une espace insecable ; une espace ordinaire les laisse partir
-/// a la ligne (« Pourquoi ce changement / ? »).
+/// Les ponctuations hautes (« ? ! : ; ») et les guillemets fermants rendus
+/// seuls en debut de ligne, et les guillemets ouvrants laisses seuls en fin de
+/// ligne, dans les paragraphes trouves sous [ou], sous la forme « texte : signe
+/// ». La typographie francaise les lie au mot voisin par une espace insecable ;
+/// une espace ordinaire les laisse partir a la ligne (« Pourquoi ce changement
+/// / ? »).
 ///
-/// [ligneVisuelleRtl] : vrai (defaut), un paragraphe RTL sans arabe est
-/// aussi lu sur sa ligne VISUELLE ([_ponctuationsDeplaceesRtl]). Faux
-/// seulement pour un ecran dont la traduction arabe est connue incomplete
-/// (repli francais attendu, `ecransTraduitsEnArabe`).
+/// [ligneVisuelleRtl] : vrai (defaut), un paragraphe RTL sans arabe est aussi
+/// lu sur sa ligne VISUELLE ([_ponctuationsDeplaceesRtl]). Faux seulement pour
+/// un ecran dont la traduction arabe est connue incomplete (repli francais
+/// attendu, `ecransTraduitsEnArabe`).
 List<String> ponctuationsIsolees(
   WidgetTester tester,
   Finder ou, {
@@ -237,23 +236,22 @@ final RegExp _lettreRtl = RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
 /// Une lettre ou un chiffre : le mot auquel un signe se lie.
 final RegExp _lettreOuChiffre = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
-/// COUPE-MOTS-FOND-1 (relecture) : la ligne VISUELLE d'un texte latin rendu
-/// dans un paragraphe de droite a gauche (une cle sans traduction arabe,
-/// servie en repli francais dans une interface RTL).
+/// La ligne VISUELLE d'un texte latin rendu dans un paragraphe de droite a
+/// gauche (une cle sans traduction arabe, servie en repli francais dans une
+/// interface RTL).
 ///
-/// L'algorithme bidirectionnel range le signe final d'un texte latin du
-/// cote du sens du paragraphe : « Pourquoi ce changement ? » s'affiche
-/// « ? Pourquoi ce changement », et a la ligne « ? changement » ;
-/// « ... de trancher. » donne « .trancher ». Le signe reste sur la meme
-/// ligne LOGIQUE que son mot (le controle par lignes ne le voit pas), mais
-/// sa boite n'est plus collee au mot : elle est en tete de ligne visuelle.
+/// L'algorithme bidirectionnel range le signe final d'un texte latin du cote du
+/// sens du paragraphe : « Pourquoi ce changement ? » s'affiche « ? Pourquoi ce
+/// changement », et a la ligne « ? changement » ; « ... de trancher. » donne «
+/// .trancher ». Le signe reste sur la meme ligne LOGIQUE que son mot (le
+/// controle par lignes ne le voit pas), mais sa boite n'est plus collee au mot
+/// : elle est en tete de ligne visuelle.
 ///
-/// Chaque signe final (« ? ! : ; . , … » et « ») est lu par sa boite de
-/// glyphe (`getBoxesForSelection`) : il doit etre a DROITE du dernier
-/// caractere de son mot, sur la meme ligne ; un guillemet ouvrant, a gauche
-/// du premier caractere du mot qui suit. Un paragraphe qui contient de
-/// l'arabe suit la typographie arabe (le point a gauche de la phrase est
-/// juste) : il n'est pas mesure ici.
+/// Chaque signe final (« ? ! : ; . , … » et « ») est lu par sa boite de glyphe
+/// (`getBoxesForSelection`) : il doit etre a DROITE du dernier caractere de son
+/// mot, sur la meme ligne ; un guillemet ouvrant, a gauche du premier caractere
+/// du mot qui suit. Un paragraphe qui contient de l'arabe suit la typographie
+/// arabe (le point a gauche de la phrase est juste) : il n'est pas mesure ici.
 List<String> _ponctuationsDeplaceesRtl(RenderParagraph p, String texte) {
   if (p.textDirection != TextDirection.rtl || _lettreRtl.hasMatch(texte)) {
     return const <String>[];

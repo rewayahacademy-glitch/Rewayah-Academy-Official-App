@@ -23179,7 +23179,13 @@
       "versementManquantUn": "No transfer is recorded for {enseignant} for last month's pay ({mois}): pay is sent by the 5th at the latest.",
       "versementManquantPlusieurs": "No transfer is recorded for {nombre} teachers for last month's pay ({mois}): pay is sent by the 5th at the latest.",
       "remboursementDu": "A first month paid for a time slot request is to be refunded: confirm the refund in Finance.",
-      "remboursementDuDelai": "No class was found in time for a time slot request: the first month paid is to be refunded. Confirm the refund in Finance."
+      "remboursementDuDelai": "No class was found in time for a time slot request: the first month paid is to be refunded. Confirm the refund in Finance.",
+      "souci": "The app has noticed a problem. To be checked today.",
+      "souciTaches": "An automatic task of the app has been failing for an hour (emails, alerts or announcements). To be checked today.",
+      "souciCourriels": "Emails that are not going out: {nombre}. To be checked today.",
+      "souciPaiements": "A payment announced by Stripe could not be linked to a family. Check it in Stripe and in Finance.",
+      "souciNotifications": "Notifications that could not be written since yesterday: {nombre}. To be checked today.",
+      "souciVisio": "This month's lessons have already used {nombre}% of the video minutes in the plan. Once the plan runs out, nobody can enter a class: check it."
     }
   },
   "fichePartage": {

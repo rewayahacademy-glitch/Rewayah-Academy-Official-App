@@ -1,20 +1,19 @@
-/// RECRUTEMENT-SANS-SORTIE (directeur, 14/11/2026) : la conversation avec la
-/// personne s'ouvre DANS son dossier. « Ecrire a {nom} » ne fait plus quitter
-/// le dossier : sur ordinateur, un volet de cote a droite (Material 3, « side
-/// sheet » standard : le dossier reste lisible et utilisable a cote) ; au
-/// telephone et a la tablette, une surface plein ecran qui se replie sur le
-/// dossier, a la meme position. On ecrit, on replie, on continue.
+/// La conversation avec la personne s'ouvre DANS son dossier. « Ecrire a {nom}
+/// » ne fait plus quitter le dossier : sur ordinateur, un volet de cote a
+/// droite (Material 3, « side sheet » standard : le dossier reste lisible et
+/// utilisable a cote) ; au telephone et a la tablette, une surface plein ecran
+/// qui se replie sur le dossier, a la meme position. On ecrit, on replie, on
+/// continue.
 ///
 /// Le fil est celui de la page Messages (`FilEnPlace` -> `FilContextuel`) :
 /// temps reel, coches de lecture et envoi honnete ne sont pas recrees.
 ///
-/// CONVERSATIONS-PARTOUT (directeur, 16/11/2026) : ni titre, ni lien, ni bloc
-/// d'identite de plus au-dessus du fil. La conversation a la mise en page de la
-/// messagerie refaite : la barre compacte (`BarreConversation` : retour ou
-/// croix, avatar a cote du nom, « Ouvrir dans Messages » en bouton d'icone), le
-/// fil pleine page, ses marges. Aucune variante locale : tout vient de
-/// `FilEnPlace`. « Ouvrir dans Messages » empile la page Messages, et son
-/// retour ramene au dossier.
+/// Ni titre, ni lien, ni bloc d'identite de plus au-dessus du fil. La
+/// conversation a la mise en page de la messagerie refaite : la barre compacte
+/// (`BarreConversation` : retour ou croix, avatar a cote du nom, « Ouvrir dans
+/// Messages » en bouton d'icone), le fil pleine page, ses marges. Aucune
+/// variante locale : tout vient de `FilEnPlace`. « Ouvrir dans Messages »
+/// empile la page Messages, et son retour ramene au dossier.
 library;
 
 import 'dart:async';
@@ -69,11 +68,10 @@ class VoletConversation extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: e.conversationAvec(nom: conversation.nom),
-      // Le volet vit a cote de la page (hors de son Scaffold) : le champ du
-      // fil demande une surface Material au-dessus de lui.
-      // MESSAGERIE-COULEURS : Echap ferme le volet, depuis le champ comme depuis
-      // la barre. Le volet prend le focus a son ouverture : sans cela, la
-      // touche resterait dans le dossier.
+      // Le volet vit a cote de la page (hors de son Scaffold) : le champ du fil
+      // demande une surface Material au-dessus de lui. Echap ferme le volet,
+      // depuis le champ comme depuis la barre. Le volet prend le focus a son
+      // ouverture : sans cela, la touche resterait dans le dossier.
       child: CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
           const SingleActivator(LogicalKeyboardKey.escape): onReplier,

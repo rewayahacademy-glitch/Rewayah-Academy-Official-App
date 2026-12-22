@@ -1,12 +1,11 @@
-// EN-TETES AU TELEPHONE (directeur, 10/11/2026 ; arbitrages du pilote et du
-// garde-cap). Sous 600, une page de niveau 2 ou plus (celle qui porte un disque
-// retour) a une barre compacte : retour et titre cote a cote, le titre un palier
-// au-dessus d'un titre de section (HIER-1, sans reduction), a la ligne entre
-// ses mots, deux lignes au plus. Un titre plus long est abrege en fin de mot,
-// suivi de « … » : aucun mot coupe (COUPE-MOTS-1), le titre entier au lecteur
-// d'ecran et en infobulle a la pression longue. Un mot plus large que la ligne,
-// ou un texte au-dela de 130 %, garde l'en-tete d'avant ; le grand titre reste
-// celui des pages racines, de la tablette et du bureau.
+// EN-TETES AU TELEPHONE. Sous 600, une page de niveau 2 ou plus (celle qui
+// porte un disque retour) a une barre compacte : retour et titre cote a cote,
+// le titre un palier au-dessus d'un titre de section, a la ligne entre ses
+// mots, deux lignes au plus. Un titre plus long est abrege en fin de mot, suivi
+// de « … » : aucun mot coupe, le titre entier au lecteur d'ecran et en
+// infobulle a la pression longue. Un mot plus large que la ligne, ou un texte
+// au-dela de 130 %, garde l'en-tete d'avant ; le grand titre reste celui des
+// pages racines, de la tablette et du bureau.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;

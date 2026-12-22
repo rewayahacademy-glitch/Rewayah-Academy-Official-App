@@ -1,9 +1,9 @@
-// SUPERPOS-1, reprise du relecteur : captures de preuve, avant (tete de la
-// branche avant la reprise, 2b42d97d) et apres (variable `PHASE`, par defaut
-// `apres`). En-tete compact (« Dossiers a valider », fil des echanges), fil a
-// l'arrivee, Interface guidee (fil),
-// lecteur du Coran du Mode Accessibilite avec lecteur d'ecran, aides et
-// erreurs de l'invitation du conjoint. Jamais sans `CAPTURE_DIR`.
+// Reprise du relecteur : captures de preuve, avant (tete de la branche avant la
+// reprise, 2b42d97d) et apres (variable `PHASE`, par defaut `apres`). En-tete
+// compact (« Dossiers a valider », fil des echanges), fil a l'arrivee,
+// Interface guidee (fil), lecteur du Coran du Mode Accessibilite avec lecteur
+// d'ecran, aides et erreurs de l'invitation du conjoint. Jamais sans
+// `CAPTURE_DIR`.
 
 import 'dart:io';
 

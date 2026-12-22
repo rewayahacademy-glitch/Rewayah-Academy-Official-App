@@ -1,5 +1,3 @@
-// SALLE-FINITIONS, SALF-02 : la pause montre le Praxis unique et sa pancarte,
-// quelle que soit la taille de la classe.
 
 import 'dart:math' as math;
 

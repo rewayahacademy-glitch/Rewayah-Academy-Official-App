@@ -55,19 +55,6 @@ class Demande {
   /// Identifiant immuable du profil concerne.
   final String sujetIdentifiant;
 
-  /// Comment nommer le profil concerne a l'ecran.
-  ///
-  /// **Se replie sur l'identifiant immuable quand le prenom est masque.** En
-  /// mode observation, `demandes_en_attente()` rend `subject_first_name` nul
-  /// depuis la migration `0016` : sans ce repli, la fiche afficherait un titre
-  /// vide, et les phrases construites autour du prenom (« Reaffectation
-  /// demandee pour … ») se termineraient dans le vide.
-  String get sujetLibelle =>
-      sujetPrenom.isEmpty ? sujetIdentifiant : sujetPrenom;
-
-  /// Vrai quand le prenom du profil concerne est lisible.
-  bool get sujetPrenomConnu => sujetPrenom.isNotEmpty;
-
   /// Le motif, obligatoire : une demande sans motif ne se tranche pas.
   final String motif;
 
@@ -84,13 +71,14 @@ class Demande {
   final DateTime creeeLe;
 }
 
-/// Les demandes des quatre parties (file `ADM-06`).
+/// Les demandes des quatre parties.
 ///
-/// L3-02 (A-06) : le matching individuel (prendre un eleve, `eleves_en_attente_v`)
-/// est retire. Ce port ne porte plus que `demander`, le nom du fichier reste
-/// pour ne pas toucher cinquante imports ; le renommer est un lot a part.
+/// L3-02 (A-06) : le matching individuel (prendre un eleve,
+/// `eleves_en_attente_v`) est retire. Ce port ne porte plus que `demander`, le
+/// nom du fichier reste pour ne pas toucher cinquante imports ; le renommer est
+/// un lot a part.
 abstract interface class ServiceMatching {
-  /// Depose une demande. Elle atteint la file de `ADM-06`.
+  /// Depose une demande.
   Future<void> demander({
     required SorteDemande sorte,
     required String sujetId,

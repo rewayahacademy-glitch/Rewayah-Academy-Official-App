@@ -2,15 +2,14 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// C6-CHARGEMENT (04/12/2026, revue adverse finale, point 5) : l'ecran de
-/// mise a jour ne rend jamais la main. Il n'est sur que parce que la seule
-/// question de depart (`beforeunload`) de l'application est celle de
+/// L'ecran de mise a jour ne rend jamais la main. Il n'est sur que parce que la
+/// seule question de depart (`beforeunload`) de l'application est celle de
 /// `GardeFermeture`, qui bloque deja l'avis de mise a jour pendant un appel.
 /// Une seconde question, armee hors appel, ferait refuser le rechargement et
 /// laisserait la personne enfermee derriere l'ecran de mise a jour.
 ///
-/// Le test lit le code de `lib/` sans ses commentaires : seul le fichier web
-/// de `GardeFermeture` a le droit d'ecouter `beforeunload`.
+/// Le test lit le code de `lib/` sans ses commentaires : seul le fichier web de
+/// `GardeFermeture` a le droit d'ecouter `beforeunload`.
 void main() {
   const String seulAutorise = 'lib/core/video/garde_fermeture_web.dart';
 

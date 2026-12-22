@@ -1,11 +1,10 @@
-// SOURATES (directeur, 11/11/2026, option A) : « l'enseignant coche la
-// sourate au cahier ». Les 17 sourates des bases de chaque eleve d'une
-// Classe, avec celles deja validees, lues au serveur
-// (`sourates_bases_classe`, migration 20261122900000). La liste et son ordre
-// d'etude viennent du serveur (source unique) : rien n'est ecrit ici.
+// SOURATES : « l'enseignant coche la sourate au cahier ». Les 17 sourates des
+// bases de chaque eleve d'une Classe, avec celles deja validees, lues au
+// serveur (`sourates_bases_classe`, migration 20261122900000). La liste et son
+// ordre d'etude viennent du serveur (source unique) : rien n'est ecrit ici.
 //
-// Sans branchement (tests, demonstration), le port ne lit rien : le cahier
-// ne propose aucune sourate, jamais une liste supposee.
+// Sans branchement (tests, demonstration), le port ne lit rien : le cahier ne
+// propose aucune sourate, jamais une liste supposee.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,10 +48,10 @@ abstract interface class PortSouratesClasse {
   /// l'ordre d'etude, par `studentId`.
   Future<Map<String, List<SourateBases>>> souratesDeLaClasse(String groupeId);
 
-  /// CORRIGER-SOURATE : les sourates validees de [groupeId] que la personne
-  /// connectee peut retirer, par `studentId` puis numero, avec leur limite
-  /// (`null` : sans limite). Le serveur seul en decide
-  /// (`sourates_retirables_classe`, migration 20261123820000).
+  /// Les sourates validees de [groupeId] que la personne connectee peut
+  /// retirer, par `studentId` puis numero, avec leur limite (`null` : sans
+  /// limite). Le serveur seul en decide (`sourates_retirables_classe`,
+  /// migration 20261123820000).
   Future<Map<String, Map<int, DateTime?>>> souratesRetirables(String groupeId);
 
   /// Retire la sourate [numero] des sourates validees de [eleveId]. Leve
@@ -162,8 +161,8 @@ souratesClasseProvider =
       retry: (int _, Object _) => null,
     );
 
-/// CORRIGER-SOURATE : les sourates que la personne connectee peut retirer
-/// dans une Classe, par `groupeId`.
+/// Les sourates que la personne connectee peut retirer dans une Classe, par
+/// `groupeId`.
 final FutureProviderFamily<Map<String, Map<int, DateTime?>>, String>
 souratesRetirablesProvider =
     FutureProvider.family<Map<String, Map<int, DateTime?>>, String>(

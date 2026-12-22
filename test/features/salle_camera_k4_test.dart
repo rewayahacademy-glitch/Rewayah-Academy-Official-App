@@ -22,8 +22,8 @@ import 'package:rewayah_academy/features/salle/salle_page.dart';
 import '../support/harnais.dart';
 import '../teaching_core/e/faux/faux_classe.dart';
 
-// K4 n° 13 (pilote, 30/10/2026) : un nouveau jeton quand la politique de
-// camera de l'eleve change pendant la seance.
+// K4 n° 13 : un nouveau jeton quand la politique de camera de l'eleve change
+// pendant la seance.
 
 AccesSalle _acces(String role, {bool camera = false}) => AccesSalle(
   urlServeur: 'wss://exemple.invalid',

@@ -293,9 +293,9 @@ enum RefusExamenPaie {
   /// Aucune politique, ou aucun taux de change, pour ecrire l'argent.
   calculImpossible,
 
-  /// H16-CAISSE (directeur, 18/12/2026, Q11) : les fonds clients engages et
-  /// la tresorerie libre ne couvrent pas l'ecart ; rien n'est ecrit, l'examen
-  /// reste ouvert ([ExamenPaieRefuse.manque] dit ce qui manque).
+  /// Les fonds clients engages et la tresorerie libre ne couvrent pas l'ecart ;
+  /// rien n'est ecrit, l'examen reste ouvert ([ExamenPaieRefuse.manque] dit ce
+  /// qui manque).
   fondsInsuffisants,
 }
 
@@ -307,8 +307,7 @@ class ExamenPaieRefuse implements Exception {
   /// La raison.
   final RefusExamenPaie raison;
 
-  /// H16-CAISSE : ce qui manque (USD), quand le serveur le dit ; `null`
-  /// sinon.
+  /// Ce qui manque (USD), quand le serveur le dit ; `null` sinon.
   final Montant? manque;
 
   @override

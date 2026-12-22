@@ -1,35 +1,35 @@
 // Le port du message qui previent par e-mail les personnes des formulaires
 // importes : `PortPrevenirCandidats`, pour le geste « Prevenir par e-mail » de
-// la direction (CAND-PREVENIR, directeur, 24/10/2026, `CAND-BR-16`).
+// la direction.
 //
 // Deux RPC, reservees a la direction de son cote
 // (`20261024010000_cand_prevenir_par_courriel.sql`) :
 //
 // - `apercu_prevenir_par_courriel` : trois comptes par adresse (a prevenir,
-//   deja prevenus, deja inscrits) et l'etat de l'inscription en ligne. Aucune
-//   adresse n'est rendue ;
+// deja prevenus, deja inscrits) et l'etat de l'inscription en ligne. Aucune
+// adresse n'est rendue ;
 // - `prevenir_par_courriel` : met le message en file pour chaque personne a
-//   prevenir, au plus [limite] par appel. Une adresse deja en file n'est jamais
-//   reprise : rejouer apres une coupure du reseau n'envoie rien en double.
+// prevenir, au plus [limite] par appel. Une adresse deja en file n'est jamais
+// reprise : rejouer apres une coupure du reseau n'envoie rien en double.
 //
-// Le refus metier arrive **dans la reponse** (`{erreur: 'inscription_fermee'}`),
-// sans ecriture : il devient une [ErreurPrevenirCandidats] typee. Les messages
-// partent par la file des courriels dans les minutes qui suivent : « mis en
-// file » n'est pas « recu ».
+// Le refus metier arrive **dans la reponse**
+// (`{erreur: 'inscription_fermee'}`), sans ecriture : il devient une
+// [ErreurPrevenirCandidats] typee. Les messages partent par la file des
+// courriels dans les minutes qui suivent : « mis en file » n'est pas « recu ».
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../capacites/capacite_indisponible.dart';
 
-/// La dependance serveur du message qui previent les candidats (`CAND-BR-16`),
-/// pour la trace et les tests : jamais affichee.
+/// La dependance serveur du message qui previent les candidats, pour la trace
+/// et les tests : jamais affichee.
 const String dependancePrevenirCandidats = 'CAND-BR-16';
 
-/// La taille d'un envoi par defaut. CANDIDATS-FLUX (06/11/2026) : le serveur
-/// accepte de 1 a 2000, et la file des courriels etale d'elle-meme l'envoi sur
-/// les jours suivants (reglage `courriels.non_essentiels_par_jour`) : un seul
-/// envoi met tout le monde en file.
+/// La taille d'un envoi par defaut. Le serveur accepte de 1 a 2000, et la file
+/// des courriels etale d'elle-meme l'envoi sur les jours suivants (reglage
+/// `courriels.non_essentiels_par_jour`) : un seul envoi met tout le monde en
+/// file.
 const int limitePrevenirParDefaut = 2000;
 
 /// La cle du reglage de la direction : le nombre d'envois non essentiels par
@@ -70,7 +70,7 @@ class ApercuPrevenir {
       dejaPrevenus: compte('dejaPrevenus'),
       dejaInscrits: compte('dejaInscrits'),
       inscriptionOuverte: ouverte,
-      // CANDIDATS-FLUX : un serveur d'avant le lot ne le rend pas.
+      // Un serveur d'avant le lot ne le rend pas.
       desinscrits: j['desinscrits'] == null ? 0 : compte('desinscrits'),
     );
   }

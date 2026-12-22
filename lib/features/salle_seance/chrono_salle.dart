@@ -69,20 +69,15 @@ final Provider<DateTime Function()> horlogeChronoProvider =
       };
     });
 
-/// S06 (reprise du 10/12/2026) : LA lecture de « maintenant » de la salle
-/// (ancre du serveur, sinon horloge de l'appareil, sans aucun message). Le
-/// chrono, la fin de seance et la presence la lisent ; aucun ecran ne lit
-/// `DateTime.now()` pour l'heure de la seance.
+/// LA lecture de « maintenant » de la salle (ancre du serveur, sinon horloge de
+/// l'appareil, sans aucun message). Le chrono, la fin de seance et la presence
+/// la lisent ; aucun ecran ne lit `DateTime.now()` pour l'heure de la seance.
 final Provider<DateTime Function()> maintenantProvider = horlogeChronoProvider;
 
 /// Les ancres dont la relecture a deja ete demandee apres un saut.
 final Expando<bool> _relectureDemandee = Expando<bool>('relecture');
 
-/// Revue adverse finale du 04/12 (point 2) : vrai quand la salle peut se
-/// quitter d'elle-meme a la coupure : l'heure du serveur est connue
-/// ([heureServeurConnueProvider]) et l'heure lue ne suit pas l'horloge de
-/// l'appareil (saut en avant non encore corrige par une relecture). Sinon,
-/// aucune sortie locale anticipee : la coupure du serveur fait foi.
+/// Sinon, aucune sortie locale anticipee : la coupure du serveur fait foi.
 final Provider<bool Function()> sortieLocalePermiseProvider =
     Provider<bool Function()>((Ref ref) {
       final bool connue = ref.watch(heureServeurConnueProvider);
@@ -136,14 +131,14 @@ class ChronoSalle extends StatefulWidget {
     super.key,
   });
 
-  /// DYNAMIQUE-CHRONO-1 : les marques posees par la salle (presence,
-  /// recitation) ; la pause y est ajoutee ici, d'apres l'instant.
+  /// Les marques posees par la salle (presence, recitation) ; la pause y est
+  /// ajoutee ici, d'apres l'instant.
   final List<MarqueChrono> marques;
 
-  /// DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026) : faux, la ligne repliee
-  /// (l'anneau, « Reste 37:51 », les marques en points de couleur, lues) ;
-  /// vrai, chaque marque en clair, puis la commande de la pause et son echec.
-  /// Hors de la Dynamique chrono (anciens en-tetes), tout reste visible.
+  /// Faux, la ligne repliee (l'anneau, « Reste 37:51 », les marques en points
+  /// de couleur, lues) ; vrai, chaque marque en clair, puis la commande de la
+  /// pause et son echec. Hors de la Dynamique chrono (anciens en-tetes), tout
+  /// reste visible.
   final bool deplie;
 
   /// Un toucher de la ligne du chrono deplie ou replie la Dynamique chrono ;
@@ -161,7 +156,7 @@ class ChronoSalle extends StatefulWidget {
   /// La cle de la ligne du chrono (tests de geometrie).
   static const Key cleLigne = ValueKey<String>('chrono-salle-ligne');
 
-  /// SALLE-UX-1216 : « Debut a 21:30 », avant l'heure officielle.
+  /// « Debut a 21:30 », avant l'heure officielle.
   static const Key cleAvantDebut = ValueKey<String>('chrono-salle-avant-debut');
 
   /// La cle du toucher qui deplie ou replie (tests).
@@ -186,12 +181,12 @@ class ChronoSalle extends StatefulWidget {
   /// dirige la seance. Jamais appele a l'ouverture.
   final ValueChanged<EtatChronoVivant>? onEtat;
 
-  /// FN-023 : dans la pilule d'etat, le chrono garde l'encre de la pilule
-  /// (couche sombre du telephone, pilule translucide) au lieu de l'encre
-  /// discrete de l'en-tete, pour garder son contraste.
+  /// Dans la pilule d'etat, le chrono garde l'encre de la pilule (couche sombre
+  /// du telephone, pilule translucide) au lieu de l'encre discrete de
+  /// l'en-tete, pour garder son contraste.
   final bool garderCouleur;
 
-  /// LIVE-PAUSE-01 : la pause programmee de la seance, ou `null`.
+  /// La pause programmee de la seance, ou `null`.
   final PauseSeance? pause;
 
   /// Demarre ou termine la pause ; `null` sans capacite (rien n'est rendu).
@@ -216,7 +211,7 @@ class ChronoSalle extends StatefulWidget {
   /// La cle du noeud lu par le lecteur d'ecran.
   static const Key cleAnnonce = ValueKey<String>('chrono-salle-annonce');
 
-  /// DYNAMIQUE-CHRONO-2 : « Reste 38:00 » pendant la pause (barre depliee).
+  /// « Reste 38:00 » pendant la pause (barre depliee).
   static const Key cleResteSeance = ValueKey<String>('chrono-salle-reste');
 
   /// La cle du texte de pause.
@@ -328,8 +323,8 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
 
   /// Les pauses du chrono, d'apres l'etat servi : en cours ou prise.
   List<PauseChrono> _pauses() {
-    // DYNAMIQUE-CHRONO-2 : passee l'heure de reprise, la pause ne fige plus
-    // le chrono, meme si le message de fin n'est pas encore arrive.
+    // Passee l'heure de reprise, la pause ne fige plus le chrono, meme si le
+    // message de fin n'est pas encore arrive.
     final PauseSeance? p = pauseALInstant(widget.pause, _instant);
     final DateTime? debut = p?.debutUtc;
     if (p == null || debut == null) {
@@ -386,8 +381,8 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
   /// pause est une marque de la barre, son texte n'est plus pose a cote).
   MarqueChrono? _marquePause(ChronoSeance chrono) {
     final PauseSeance? p = pauseALInstant(widget.pause, _instant);
-    // DYNAMIQUE-CHRONO-2 : une marque de pause posee par la barre (« Pause
-    // proposee ») tient lieu de celle-ci.
+    // Une marque de pause posee par la barre (« Pause proposee ») tient lieu de
+    // celle-ci.
     if (p == null ||
         chrono.prevuEcoule ||
         widget.marques.any((MarqueChrono m) => m.estPause)) {
@@ -404,8 +399,8 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
       case StatutPause.nonPrise:
         return null;
       case StatutPause.programmee when p.motif == MotifPause.priere:
-        // DYNAMIQUE-CHRONO-2 : la pause de priere s'annonce d'avance, a son
-        // heure (celle que le serveur propose, sinon l'heure prevue).
+        // La pause de priere s'annonce d'avance, a son heure (celle que le
+        // serveur propose, sinon l'heure prevue).
         final DateTime? heure = p.proposerAUtc ?? p.debutPrevuUtc;
         final String texte = heure == null
             ? t.salle.dynamique.priereNom
@@ -429,9 +424,8 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
         if (reprise == null) {
           return marque(GenreMarqueChrono.pauseEnCours, d.prevue, d.prevue);
         }
-        // DYNAMIQUE-CHRONO-2 (relecture du 13/11/2026) : depliee, l'heure
-        // exacte en clair, « Reprise a 01:30 » ; les chiffres de la ligne
-        // comptent jusqu'a elle.
+        // Depliee, l'heure exacte en clair, « Reprise a 01:30 » ; les chiffres
+        // de la ligne comptent jusqu'a elle.
         return marque(
           GenreMarqueChrono.pauseEnCours,
           d.repriseA(heure: _heure(reprise)),
@@ -474,10 +468,9 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
           ),
         ),
       );
-      // SALLE-UX-SUITE-1216 (verificateur, 16/12/2026) : la meme hauteur de
-      // ligne que le decompte (sa cible de 48 quand la ligne se deplie au
-      // toucher) : « Debut a » et « Reste » sur la meme ligne de base, aucun
-      // saut au debut officiel.
+      // La meme hauteur de ligne que le decompte (sa cible de 48 quand la ligne
+      // se deplie au toucher) : « Debut a » et « Reste » sur la meme ligne de
+      // base, aucun saut au debut officiel.
       if (widget.onBasculer == null) return avant;
       return ConstrainedBox(
         constraints: const BoxConstraints(minHeight: AppSpacing.titreEcran),
@@ -489,8 +482,8 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
         ),
       );
     }
-    // DYNAMIQUE-CHRONO-2 : pendant une pause, les chiffres comptent jusqu'a
-    // la reprise, et le lecteur d'ecran dit la pause et l'heure de reprise.
+    // Pendant une pause, les chiffres comptent jusqu'a la reprise, et le
+    // lecteur d'ecran dit la pause et l'heure de reprise.
     final PauseSeance? enPause = pauseALInstant(widget.pause, _instant);
     final DateTime? reprise = chrono.enPause ? enPause?.repriseUtc : null;
     final ({Duration restant, Duration duree})? comptePause =
@@ -644,9 +637,8 @@ class _ChronoSalleEtat extends State<ChronoSalle> with WidgetsBindingObserver {
               ],
             ),
           ),
-        // DYNAMIQUE-CHRONO-2 : pendant la pause, le temps restant de la
-        // seance se lit en clair (les chiffres de la ligne sont ceux de la
-        // pause).
+        // Pendant la pause, le temps restant de la seance se lit en clair (les
+        // chiffres de la ligne sont ceux de la pause).
         if (reprise != null)
           Text(
             d.chrono.resteSeance(temps: formaterChronoCourt(chrono.restant)),

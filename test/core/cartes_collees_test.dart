@@ -42,8 +42,8 @@ bool _estCarte(Widget w) =>
     w is CarteLignes ||
     w is CarteGroupee ||
     w is SettingRow ||
-    // VIVANT (20/11/2026) : les cases du bento de l'accueil de la direction
-    // sont des cartes de contenu comme les autres, la case de Praxis aussi.
+    // VIVANT : les cases du bento de l'accueil de la direction sont des cartes
+    // de contenu comme les autres, la case de Praxis aussi.
     w is CaseVivante ||
     w is HerosPraxis;
 
@@ -284,12 +284,12 @@ void main() {
           for (int i = 1; i < cles.length; i++) {
             final Rect avant = tester.getRect(find.byKey(cles[i - 1]));
             final Rect apres = tester.getRect(find.byKey(cles[i]));
-            // SUPERPOS-1 : cote a cote, les cartes s'empilent quand un mot
-            // ne tient pas dans une carte (320 px) ; l'ecart se mesure sur
-            // l'axe reellement pris. Lot E2 : a 1440, les options passent en
-            // bento, liste comprise ; deux cartes d'une meme bande se
-            // mesurent aussi a l'horizontale (deux cartes de liste qui se
-            // recouvriraient donnent toujours un ecart negatif).
+            // Cote a cote, les cartes s'empilent quand un mot ne tient pas dans
+            // une carte (320 px) ; l'ecart se mesure sur l'axe reellement pris.
+            // A 1440, les options passent en bento, liste comprise ; deux
+            // cartes d'une meme bande se mesurent aussi a l'horizontale (deux
+            // cartes de liste qui se recouvriraient donnent toujours un ecart
+            // negatif).
             final bool enLigne = apres.top < avant.bottom;
             final double ecart = enLigne
                 ? apres.left - avant.right
@@ -340,9 +340,8 @@ void main() {
         surcharges: <Override>[
           serviceAdminProvider.overrideWithValue(admin),
           serviceValidationProvider.overrideWithValue(validation),
-          // H10 (18/12/2026) : la case « Élèves à placer » porte le nombre
-          // de la vue « À placer » de la page Élèves ; sans ces compteurs,
-          // elle ne s'affiche pas.
+          // La case « Élèves à placer » porte le nombre de la vue « À placer »
+          // de la page Élèves ; sans ces compteurs, elle ne s'affiche pas.
           compteursGestionProvider.overrideWith(
             (_) async => const CompteursGestion(
               situations: SituationsEleves(
@@ -356,17 +355,17 @@ void main() {
               ),
             ),
           ),
-          // H10 : « Demandes à trancher » porte le nombre de la page qu'elle
-          // ouvre, pour qui voit les classes (H10-BIS : sans, pas de case).
+          // « Demandes à trancher » porte le nombre de la page qu'elle ouvre,
+          // pour qui voit les classes (H10-BIS : sans, pas de case).
           capacitesDirectionProvider.overrideWith(
             (_) async =>
                 const CapacitesDirection(codes: <String>{'classes.voir'}),
           ),
           nombreDemandesCreneauxATraiterProvider.overrideWith((_) async => 4),
         ],
-        // VIVANT (20/11/2026) : les cases du bento sont comptees
-        // (`CaseVivante`). Sans lecture du recrutement, la page montre huit
-        // cases : Praxis, les six cases-chiffres, « Ce qui a changé ».
+        // VIVANT : les cases du bento sont comptees (`CaseVivante`). Sans
+        // lecture du recrutement, la page montre huit cases : Praxis, les six
+        // cases-chiffres, « Ce qui a changé ».
         minimumSurfaces: 8,
       );
     });
@@ -379,9 +378,9 @@ void main() {
         surcharges: <Override>[
           sourceSessionProvider.overrideWithValue(FausseSourceSession()),
         ],
-        // PROFILS P4 (garde-cap, 11/11/2026) : les interrupteurs que rien ne
-        // lisait et la confidentialite grisee sont retires ; il reste quatre
-        // surfaces sans foyer ni push autorise.
+        // PROFILS P4 : les interrupteurs que rien ne lisait et la
+        // confidentialite grisee sont retires ; il reste quatre surfaces sans
+        // foyer ni push autorise.
         minimumSurfaces: 4,
       );
     });

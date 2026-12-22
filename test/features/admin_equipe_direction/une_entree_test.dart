@@ -555,7 +555,6 @@ void main() {
       );
     });
 
-    // Relecture du 30/11 (R4) : capacites posees, mission non donnee.
     testWidgets('capacites et mission : la mission non donnee est nommee, '
         'avec sa raison, jamais « vous avez accepte » seul', (
       WidgetTester tester,

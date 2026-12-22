@@ -1,6 +1,5 @@
-// CHIFFRES-ACADEMIE : le rythme de lecture. Une lecture a la fois, une par
-// minute, aucune onglet cache, tout de suite au retour si la minute est
-// passee.
+// Une lecture a la fois, une par minute, aucune onglet cache, tout de suite au
+// retour si la minute est passee.
 
 import 'dart:async';
 

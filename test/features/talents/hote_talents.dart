@@ -1,6 +1,3 @@
-// Le harnais de CAND-07 : la page « Vos autres talents » (`/attente/talents`) ou
-// le portail (`/attente`) montes sur un routeur de test, avec le double du port
-// des autres competences et un service de dossier en memoire.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

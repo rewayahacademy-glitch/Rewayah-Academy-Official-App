@@ -1,15 +1,11 @@
-// Outil de capture d'ecran fidele, pour comparer l'implementation aux
-// maquettes du directeur (recette C11 du chantier Tuteur V1, prototype
-// `pilotage-tuteur-v1/02_code/capture_proto`, integre en phase 0c1).
-//
 // Ce que l'outil prouve : un PNG rendu avec les VRAIES polices et icones du
-// depot, a une taille de vue fixee, sous le vrai theme. Ce qu'il ne prouve
-// pas : la fidelite a une maquette (c'est la lecture de la planche qui le
-// dit), ni un service branche, ni un parcours.
+// depot, a une taille de vue fixee, sous le vrai theme. Ce qu'il ne prouve pas
+// : la fidelite a une maquette (c'est la lecture de la planche qui le dit), ni
+// un service branche, ni un parcours.
 //
 // **Jamais execute sans `CAPTURE_DIR`** : sans cette variable, les groupes de
 // capture sont sautes (`sautSansCapture`), donc la CI ne les lance pas et
-// n'ecrit rien sur le disque. Mode d'emploi : `test/capture/LISEZ-MOI.md`.
+// n'ecrit rien sur le disque.
 
 import 'dart:async';
 import 'dart:convert';
@@ -71,10 +67,9 @@ Future<List<String>> chargerPolicesDuDepot() async {
     await chargeur.load();
     chargees.add(nom);
   }
-  // Polices differees (PR 265) : celles que le manifeste ne declare plus
-  // (l'arabe d'interface) sont chargees depuis leur asset, sous leur nom de
-  // famille, comme le fait l'application ; celles du Coran, par le moteur
-  // des livres (LIVRES-1).
+  // Polices differees : celles que le manifeste ne declare plus (l'arabe
+  // d'interface) sont chargees depuis leur asset, sous leur nom de famille,
+  // comme le fait l'application ; celles du Coran, par le moteur des livres.
   chargees.addAll(
     await chargerPolicesDifferees(familles: policesDifferees.keys),
   );
@@ -83,13 +78,13 @@ Future<List<String>> chargerPolicesDuDepot() async {
   return chargees;
 }
 
-/// L11 : la base locale de l'appareil (drift, `path_provider`) n'a pas de
-/// greffon sous `flutter test`. Plusieurs ecrans l'ouvrent en passant
-/// (profils locaux, cahiers, preferences) ; sans reponse du greffon, la
-/// lecture echouait APRES la capture et faisait tomber le test. Le canal
-/// repond desormais par une attente qui ne se termine pas : la base reste
-/// « en ouverture », exactement comme sur un appareil lent, et la capture
-/// montre l'ecran tel qu'il est rendu sans elle.
+/// La base locale de l'appareil (drift, `path_provider`) n'a pas de greffon
+/// sous `flutter test`. Plusieurs ecrans l'ouvrent en passant (profils locaux,
+/// cahiers, preferences) ; sans reponse du greffon, la lecture echouait APRES
+/// la capture et faisait tomber le test. Le canal repond desormais par une
+/// attente qui ne se termine pas : la base reste « en ouverture », exactement
+/// comme sur un appareil lent, et la capture montre l'ecran tel qu'il est rendu
+/// sans elle.
 void neutraliserStockageAppareil() {
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(
@@ -246,9 +241,8 @@ void masquerRubanDebug() {
 }
 
 /// Ecrit TOUTE la vue en PNG, sans cadre [cadreCapture] : pour capturer un
-/// ecran monte par le harnais d'un test existant (EA-HL-DOUBLE-1, reprise).
-/// La vue doit etre a la densite 1 : la couche racine porte deja la mise a
-/// l'echelle de la densite.
+/// ecran monte par le harnais d'un test existant. La vue doit etre a la densite
+/// 1 : la couche racine porte deja la mise a l'echelle de la densite.
 Future<String> capturerVue(WidgetTester tester, String nom) async {
   assert(tester.view.devicePixelRatio == 1, 'capturerVue : densite 1 seule');
   final OffsetLayer couche =

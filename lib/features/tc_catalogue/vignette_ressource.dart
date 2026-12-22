@@ -55,10 +55,9 @@ class VignetteRessource extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Le Coran garde SA couverture standard (celle de l'etagere de la salle,
-    // directeur, 11/11/2026) : double filet, medaillon, « القرآن الكريم » et
-    // l'edition, toujours en arabe, dans la police du Coran ; une vignette
-    // deposee se pose par-dessus, comme pour les autres types.
+    // Le Coran garde SA couverture standard : double filet, medaillon, « القرآن
+    // الكريم » et l'edition, toujours en arabe, dans la police du Coran ; une
+    // vignette deposee se pose par-dessus, comme pour les autres types.
     if (couverture.type == TypeRessource.quran) {
       return AspectRatio(
         aspectRatio: rapport,
@@ -167,10 +166,6 @@ class VignetteRessource extends StatelessWidget {
 }
 
 /// Le peintre des quatre motifs.
-///
-/// Un `CustomPainter` et non quatre assets : quatre images embarquees
-/// peseraient sur les 20 Mo que `docs/archive/2026-09-pre-remise-a-plat/produit/bibliotheque-contenu.md` fixe a
-/// l'application entiere, pour un dessin qui tient en vingt lignes.
 class _MotifPeintre extends CustomPainter {
   const _MotifPeintre({required this.motif, required this.encre});
 

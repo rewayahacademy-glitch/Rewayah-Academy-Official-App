@@ -1,7 +1,6 @@
-// SALLE-3-ACCUEIL (plan des trois salles, accepte par le directeur le
-// 07/11/2026) : la carte « Bienvenue dans l'equipe » de l'espace enseignant
-// qui n'a pas encore de Classe. En tete, ce qui reste a configurer, puis le
-// rappel des remplacements.
+// La carte « Bienvenue dans l'equipe » de l'espace enseignant qui n'a pas
+// encore de Classe. En tete, ce qui reste a configurer, puis le rappel des
+// remplacements.
 //
 // **Une seule liste** : celle de « Premiers pas » (`listeAConfigurerProvider`,
 // `reste_a_configurer.dart`) : versement, photo, langues, fuseau,
@@ -10,8 +9,8 @@
 // carte ne dit jamais « tout est configure ».
 //
 // Le rappel des remplacements ne promet que ce que l'ecran fait : l'offre
-// s'affiche sur la page Journee. La notification sur l'appareil (PUSH-1) viendra
-// avec son propre texte.
+// s'affiche sur la page Journee. La notification sur l'appareil viendra avec
+// son propre texte.
 library;
 
 import 'package:flutter/material.dart';
@@ -101,9 +100,8 @@ class CarteBienvenueEquipe extends ConsumerWidget {
                   onPress: () => allerVersReste(context, reste, prenom: prenom),
                 ),
               ),
-            // NETTOYAGE-1 (garde-cap, 11/11/2026) : la carte ouvre « Premiers
-            // pas », la meme liste en detail. Quand tout est fait, la liste
-            // et ce lien disparaissent ensemble.
+            // La carte ouvre « Premiers pas », la meme liste en detail. Quand
+            // tout est fait, la liste et ce lien disparaissent ensemble.
             Ecart.vSm,
             Align(
               alignment: AlignmentDirectional.centerStart,

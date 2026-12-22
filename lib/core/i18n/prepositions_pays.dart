@@ -1,21 +1,21 @@
-// H21 (directeur, 18/12/2026, fiche B) : « J'habite au Nigéria », « en
-// Guinée », « aux Émirats arabes unis », « à Maurice ». Le francais choisit la
-// preposition d'un pays par son genre, son nombre et son usage (une ile, une
-// cite-Etat) : aucune regle ne la deduit du nom, elle se lit dans une table par
-// code ISO 3166-1 alpha-2, celui de `pays_iso.dart`.
+// « J'habite au Nigéria », « en Guinée », « aux Émirats arabes unis », « à
+// Maurice ». Le francais choisit la preposition d'un pays par son genre, son
+// nombre et son usage (une ile, une cite-Etat) : aucune regle ne la deduit du
+// nom, elle se lit dans une table par code ISO 3166-1 alpha-2, celui de
+// `pays_iso.dart`.
 //
 // Ce fichier ne porte aucun texte visible : il dit seulement la forme du lieu.
 // Les mots (« au {pays} », « in the {pays} », « في {pays} ») sont dans
 // `assets/i18n`, sous `nosEnseignants.fiche.lieu`.
 //
 // - Francais : `au` (masculin qui commence par une consonne), `aux` (pluriel,
-//   et les « Iles ... »), `a` (ile ou cite sans article : « à Maurice », « à
-//   Singapour », « à Oman »), `aLa` (« à la Barbade »), `aL` (« à l'Île de
-//   Man »), sinon `en` (feminin, ou masculin qui commence par une voyelle :
-//   « en Iran », « en Ouzbékistan »).
-// - Anglais : « in », et « in the » pour les noms qui prennent l'article
-//   (« in the United States », « in the Gambia ») : la forme `aux`, que le
-//   texte anglais ecrit « in the {pays} ».
+// et les « Iles ... »), `a` (ile ou cite sans article : « à Maurice », « à
+// Singapour », « à Oman »), `aLa` (« à la Barbade »), `aL` (« à l'Île de Man
+// »), sinon `en` (feminin, ou masculin qui commence par une voyelle : « en Iran
+// », « en Ouzbékistan »).
+// - Anglais : « in », et « in the » pour les noms qui prennent l'article (« in
+// the United States », « in the Gambia ») : la forme `aux`, que le texte
+// anglais ecrit « in the {pays} ».
 // - Arabe : « في » pour tous.
 library;
 

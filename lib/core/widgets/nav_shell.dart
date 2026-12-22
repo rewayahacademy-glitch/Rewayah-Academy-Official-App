@@ -50,9 +50,9 @@ class Destination {
     this.compteurLu,
   });
 
-  /// ACCUEIL-CANDIDAT (directeur, 20/11/2026) : un nombre a montrer en
-  /// pastille sur l'icone (les messages recus non lus, par exemple), ou
-  /// `null` (par defaut : rien ne change). 0 ou moins : rien n'est pose.
+  /// Un nombre a montrer en pastille sur l'icone (les messages recus non lus,
+  /// par exemple), ou `null` (par defaut : rien ne change). 0 ou moins : rien
+  /// n'est pose.
   final int? compteur;
 
   /// La phrase que le lecteur d'ecran entend apres le libelle quand
@@ -83,16 +83,14 @@ class Destination {
     return aCompteur && compteurLu != null ? '$base, $compteurLu' : base;
   }
 
-  /// NAV-REFONTE (decision du directeur du 09/11/2026) : vrai pour la
-  /// destination du Compte (Compte, Profil, Mon espace selon le role). Sur
-  /// telephone, elle quitte la pilule et devient le cercle a sa fin, avec la
-  /// photo de la personne. Une seule par role ; les autres formes (rail,
-  /// colonne laterale) la gardent dans leur liste.
+  /// Vrai pour la destination du Compte (Compte, Profil, Mon espace selon le
+  /// role). Sur telephone, elle quitte la pilule et devient le cercle a sa fin,
+  /// avec la photo de la personne. Une seule par role ; les autres formes
+  /// (rail, colonne laterale) la gardent dans leur liste.
   final bool compte;
 
-  /// NOUVEAUTES (07/11/2026) : la cle de nouveaute de cet onglet ; le badge
-  /// « Nouveau » s'y pose tant que le serveur la signale, et l'appui la
-  /// marque vue.
+  /// NOUVEAUTES : la cle de nouveaute de cet onglet ; le badge « Nouveau » s'y
+  /// pose tant que le serveur la signale, et l'appui la marque vue.
   final String? nouveaute;
 
   /// Le libelle affiche et lu.
@@ -113,11 +111,11 @@ class Destination {
   final bool enPied;
 
   /// Faux quand la destination n'est **pas essentielle** : le Mode
-  /// Accessibilite (`InterfaceMode.enfant`) ne la met pas dans la barre
-  /// (MA-NAV-1). Elle reste une route de la meme arborescence, atteinte par
-  /// un autre chemin de l'ecran (l'Accueil de l'eleve porte un bloc Coran
-  /// permanent). Vrai par defaut : seule une destination qui a un autre acces
-  /// peut passer a faux, sinon un ecran n'aurait plus d'entree.
+  /// Accessibilite (`InterfaceMode.enfant`) ne la met pas dans la barre. Elle
+  /// reste une route de la meme arborescence, atteinte par un autre chemin de
+  /// l'ecran (l'Accueil de l'eleve porte un bloc Coran permanent). Vrai par
+  /// defaut : seule une destination qui a un autre acces peut passer a faux,
+  /// sinon un ecran n'aurait plus d'entree.
   final bool essentielle;
 }
 
@@ -160,9 +158,8 @@ List<Destination> destinationsPour({
   bool eleveAdulte = false,
 }) {
   final List<Destination> completes = switch (role) {
-    // Lot B2 : Aujourd'hui mene a `/eleve` (que le routeur ouvre sur
-    // l'accueil adulte), Apprendre a l'espace Apprendre (lot 5), Suivi a ses
-    // seances, Profil au compte.
+    // Aujourd'hui mene a `/eleve` (que le routeur ouvre sur l'accueil adulte),
+    // Apprendre a l'espace Apprendre, Suivi a ses seances, Profil au compte.
     AppRole.student when eleveAdulte => <Destination>[
       Destination(
         libelle: t.nav.eleve.aujourdhui,
@@ -201,11 +198,10 @@ List<Destination> destinationsPour({
         chemin: Routes.eleveSuivi,
       ),
       Destination(
-        // ESPACE-APPRENDRE (lot 5, 12/11/2026) : l'onglet s'appelle
-        // « Apprendre » pour le mineur comme pour l'adulte ; il ouvre
-        // l'espace a trois onglets, le Coran est un document de sa
-        // Bibliotheque. MA-CMD-1 (02/10/2026) : la destination RESTE dans la
-        // barre du Mode Accessibilite (4 destinations).
+        // L'onglet s'appelle « Apprendre » pour le mineur comme pour l'adulte ;
+        // il ouvre l'espace a trois onglets, le Coran est un document de sa
+        // Bibliotheque. La destination RESTE dans la barre du Mode
+        // Accessibilite (4 destinations).
         libelle: t.nav.eleve.apprendre,
         icone: AppIcons.apprendre,
         chemin: Routes.eleveApprendre,
@@ -218,12 +214,11 @@ List<Destination> destinationsPour({
       ),
     ],
     // **Accueil, Messages, Suivi, Compte**, dans cet ordre et sur tous les
-    // formats (ONGLETS-FAMILLE, accepte par le directeur le 11/12/2026 ;
-    // auparavant Accueil, Foyer, Historique, Compte). Le Foyer (les profils
-    // des enfants) est range dans Compte : il reste une branche de la coquille
-    // tuteur, la derniere, hors de cette liste, et le cercle Compte est allume
-    // quand on y est (`_CoquilleNavigation`). L'ordre de cette liste est celui
-    // des branches de la coquille tuteur dans `app_router.dart`.
+    // formats. Le Foyer (les profils des enfants) est range dans Compte : il
+    // reste une branche de la coquille tuteur, la derniere, hors de cette
+    // liste, et le cercle Compte est allume quand on y est
+    // (`_CoquilleNavigation`). L'ordre de cette liste est celui des branches de
+    // la coquille tuteur dans `app_router.dart`.
     AppRole.guardian => <Destination>[
       Destination(
         libelle: t.nav.tuteur.accueil,
@@ -268,9 +263,9 @@ List<Destination> destinationsPour({
         icone: AppIcons.classes,
         chemin: Routes.enseignantClasses,
       ),
-      // NAV-REFONTE (decision du directeur du 09/11/2026) : Messages entre
-      // dans la barre ; les disponibilites en sortent (remplies a l'accueil,
-      // salle 3, puis modifiables par « Mes disponibilites » dans Compte).
+      // Messages entre dans la barre ; les disponibilites en sortent (remplies
+      // a l'accueil, salle 3, puis modifiables par « Mes disponibilites » dans
+      // Compte).
       Destination(
         libelle: t.com.socle.lexique.messages,
         icone: AppIcons.discussion,
@@ -284,11 +279,11 @@ List<Destination> destinationsPour({
       ),
     ],
     // **Controle, Historique, Echanges, Compte**, dans cet ordre et sur tous
-    // les formats (C13, document 08 du 27/09/2026 §4.1). Le choix precedent,
-    // « une seule destination, qui ne monte pas de barre », est remplace par
-    // ce document, plus recent (DESIGN-GOV §1). Les trois premieres sont les
-    // branches de la coquille controleur dans `app_router.dart`, dans le meme
-    // ordre ; Compte est `/compte`, partage, rejoint par `go`.
+    // les formats. Le choix precedent, « une seule destination, qui ne monte
+    // pas de barre », est remplace par ce document, plus recent. Les trois
+    // premieres sont les branches de la coquille controleur dans
+    // `app_router.dart`, dans le meme ordre ; Compte est `/compte`, partage,
+    // rejoint par `go`.
     AppRole.controller => <Destination>[
       Destination(
         libelle: t.nav.controleur.controle,
@@ -313,16 +308,13 @@ List<Destination> destinationsPour({
       ),
     ],
     // **Aujourd'hui, Paiements, Tresorerie, Compte**, dans cet ordre et sur
-    // tous les formats (Comptable V1, CPT-F ; spec Finance operationnelle
-    // §45 « bottom navigation reelle » ; `UX_REVIEW_FINANCE_COMPTABLE_L0.md`
-    // §3, DR-01). Les planches montraient une barre de 7 a 10 entrees : le
-    // depot n'en admet que quatre, le second niveau (A effectuer,
-    // Contractuels, Beneficiaires ; Coffres, Encaissements, Rapprochement)
-    // vit en onglets dans la page (`navigation_comptable.dart`). Les trois
+    // tous les formats. Les planches montraient une barre de 7 a 10 entrees :
+    // le depot n'en admet que quatre, le second niveau (A effectuer,
+    // Contractuels, Beneficiaires ; Coffres, Encaissements, Rapprochement) vit
+    // en onglets dans la page (`navigation_comptable.dart`). Les trois
     // premieres sont les branches de la coquille comptable dans
     // `app_router.dart`, dans le meme ordre ; Compte est `/compte`, partage,
-    // rejoint par `go`. ADR-003 (« hors de l'arborescence en MVP-0 ») est
-    // remplace par la spec du 04/10/2026.
+    // rejoint par `go`.
     AppRole.accountant => <Destination>[
       Destination(
         libelle: t.comptable.nav.aujourdhui,
@@ -409,28 +401,21 @@ List<Destination> secondairesPour({required AppRole role}) =>
 /// La navigation de premier niveau, dans ses trois formes.
 ///
 /// **Une seule liste de destinations alimente les trois formes** : barre basse
-/// flottante sous 600, colonne laterale a partir de 600, repliee en rail de
-/// 80 ou depliee en barre laterale de 256 avec le mot-symbole
-/// (`docs/archive/2026-09-pre-remise-a-plat/design/03-architecture-information.md`
-/// section 5 ; manifeste visuel Tuteur V1 sections 3.4 et 4). Trois listes
+/// flottante sous 600, colonne laterale a partir de 600, repliee en rail de 80
+/// ou depliee en barre laterale de 256 avec le mot-symbole. Trois listes
 /// finiraient par diverger.
 ///
 /// Deux regles portees par l'API :
 ///
 /// - **quatre destinations au maximum**, pour tous les roles. C'est la seule
-///   chose qui empeche la barre basse de devenir un menu. Une cinquieme est
-///   refusee par une assertion, pas par la relecture ;
-/// - **zero destination est un cas legitime**, et meme une : le controleur
-///   n'en a qu'une (l'eleve en a quatre dans les deux presentations depuis
-///   MA-2). Aucun chrome
-///   n'est alors rendu, et l'ecran occupe toute la place.
+/// chose qui empeche la barre basse de devenir un menu. Une cinquieme est
+/// refusee par une assertion, pas par la relecture ;
+/// - **zero destination est un cas legitime**, et meme une : le controleur n'en
+/// a qu'une. Aucun chrome n'est alors rendu, et l'ecran occupe toute la place.
 ///
 /// **Zone sure** : la barre basse consomme l'encart bas, le contenu ne le
 /// recoit donc plus ; la barre ne recoit pas l'encart haut, qui appartient au
-/// contenu. Avant le 24/09/2026, la barre posee dans une `Column` sous un
-/// contenu en `SafeArea` complet appliquait l'encart bas deux fois et
-/// consommait aussi l'encart haut (recette C11, section 5.6). Meme regle
-/// pour la colonne laterale et l'encart de son cote.
+/// contenu. Meme regle pour la colonne laterale et l'encart de son cote.
 class NavShell extends StatelessWidget {
   /// Cles stables pour verifier les trois presentations adaptatives du shell.
   static const Key barreBasseKey = ValueKey<String>('nav-shell-barre-basse');
@@ -442,8 +427,8 @@ class NavShell extends StatelessWidget {
   );
   static const Key railKey = ValueKey<String>('nav-shell-rail');
 
-  /// H19-E (STU-3 au telephone) : la cle du nom de l'espace ecrit en haut,
-  /// sous la barre basse, quand la personne a plusieurs espaces.
+  /// La cle du nom de l'espace ecrit en haut, sous la barre basse, quand la
+  /// personne a plusieurs espaces.
   static const Key cleContexteTelephone = ValueKey<String>(
     'nav-shell-contexte-telephone',
   );
@@ -455,7 +440,7 @@ class NavShell extends StatelessWidget {
   static const Key boutonRepliKey = ValueKey<String>('nav-shell-bouton-repli');
 
   /// Cle du Compte au pied du panneau (photo, prenom, menu), sur tablette et
-  /// ordinateur (NAV-REFONTE etape 3).
+  /// ordinateur.
   static const Key piedCompteKey = ValueKey<String>('nav-shell-pied-compte');
 
   /// La cle de la pastille du compteur de la destination [chemin].
@@ -535,21 +520,20 @@ class NavShell extends StatelessWidget {
   /// reste visible sur tablette et bureau.
   final bool masquerBarreBasse;
 
-  /// NAV-REFONTE, etape 2a (decision du directeur du 09/11/2026) : ce que le
-  /// halo du cercle Compte signale (alerte urgente, nouveautes a lire), ou
-  /// `null` : aucun halo, le cercle mene directement au Compte. Calcule hors
-  /// du shell par une fonction pure de la source ; jamais deduit d'un role.
-  /// La barre flottante seule le montre (le rail et la colonne a l'etape 3).
+  /// Etape 2a : ce que le halo du cercle Compte signale (alerte urgente,
+  /// nouveautes a lire), ou `null` : aucun halo, le cercle mene directement au
+  /// Compte. Calcule hors du shell par une fonction pure de la source ; jamais
+  /// deduit d'un role. La barre flottante seule le montre (le rail et la
+  /// colonne a l'etape 3).
   final EtatHaloCompte? halo;
 
   /// Appele quand le cercle Compte est touche avec un [halo] : la coquille y
-  /// marque « Nouveau » comme vu (il s'eteint) ; Urgent reste allume tant
-  /// que la situation dure (arbitrage du garde-cap du 09/11/2026).
+  /// marque « Nouveau » comme vu (il s'eteint) ; Urgent reste allume tant que
+  /// la situation dure.
   final void Function(EtatHaloCompte halo)? onHaloTouche;
 
-  /// NAV-REFONTE etape 3 (11/11/2026) : « Se deconnecter », dans le menu du
-  /// Compte au pied du panneau (tablette et ordinateur). Nul : l'entree n'est
-  /// pas proposee (un test, une galerie) ; le Compte reste atteint.
+  /// Nul : l'entree n'est pas proposee (un test, une galerie) ; le Compte reste
+  /// atteint.
   final VoidCallback? onDeconnexion;
 
   /// L'autre espace de la meme personne, dans le menu du Compte (tablette et
@@ -557,11 +541,11 @@ class NavShell extends StatelessWidget {
   /// qui porte des capacites d'equipe. Nul : rien.
   final EntreeEspace? entreeEspace;
 
-  /// H5-H6 (STU-3) : le nom du contexte ou la personne travaille (« Enseignant »,
-  /// « Bureau de la direction »), ecrit sous son nom au pied du panneau, quand
-  /// elle en a plusieurs. Nul : rien. H19-E (STU-3 au telephone) : sous la
-  /// barre basse, le meme nom est ecrit en haut de l'ecran, comme le bureau
-  /// ecrit le sien dans sa barre ; rien ne bouge dans la barre du bas.
+  /// Le nom du contexte ou la personne travaille (« Enseignant », « Bureau de
+  /// la direction »), ecrit sous son nom au pied du panneau, quand elle en a
+  /// plusieurs. Nul : rien. Sous la barre basse, le meme nom est ecrit en haut
+  /// de l'ecran, comme le bureau ecrit le sien dans sa barre ; rien ne bouge
+  /// dans la barre du bas.
   final String? contexte;
 
   /// Vrai quand le rail replie garde le **nom visible** de chaque
@@ -579,11 +563,10 @@ class NavShell extends StatelessWidget {
 
   /// Hauteur minimale de la barre basse flottante, hors zone sure.
   ///
-  /// PE-E3 (directeur, 19/11/2026 : « barre du bas moins haute, zones
-  /// tactiles plus genereuses ») : la hauteur de la capsule de l'onglet ouvert
-  /// (une cible de 48) et un retrait de 4 de chaque cote, et plus 64. La
-  /// capsule est concentrique a la pilule (rayon interieur = rayon exterieur
-  /// moins la marge : deux arrondis pleins).
+  /// PE-E3 : la hauteur de la capsule de l'onglet ouvert (une cible de 48) et
+  /// un retrait de 4 de chaque cote, et plus 64. La capsule est concentrique a
+  /// la pilule (rayon interieur = rayon exterieur moins la marge : deux
+  /// arrondis pleins).
   static const double hauteurBarre =
       AppTouchTarget.standard + 2 * retraitCapsule;
 
@@ -592,9 +575,8 @@ class NavShell extends StatelessWidget {
   /// de la pilule au droit d'un onglet ouvre cet onglet.
   static const double retraitCapsule = AppSpacing.xs;
 
-  /// COHERENCE-VISUELLE (11/12/2026) : le rayon de la capsule de l'onglet
-  /// ouvert, concentrique a la pilule : `AppRadius.interieur(rayon de la
-  /// pilule, retrait)`.
+  /// Le rayon de la capsule de l'onglet ouvert, concentrique a la pilule :
+  /// `AppRadius.interieur(rayon de la pilule, retrait)`.
   static final double rayonCapsule = AppRadius.interieur(
     hauteurBarre / 2,
     retraitCapsule,
@@ -605,16 +587,15 @@ class NavShell extends StatelessWidget {
   /// soulignement depuis NAV-REFONTE.
   static const double epaisseurSoulignement = 3;
 
-  /// NAV-REFONTE : l'anneau d'accent du cercle Compte quand il est ouvert.
+  /// L'anneau d'accent du cercle Compte quand il est ouvert.
   static const double epaisseurAnneauCompte = 3;
 
-  /// NAV-REFONTE : sous cette largeur d'ecran, les marges laterales de la
-  /// barre flottante passent de 16 a 12 (le cercle prend sa place).
+  /// Sous cette largeur d'ecran, les marges laterales de la barre flottante
+  /// passent de 16 a 12 (le cercle prend sa place).
   static const double largeurEtroite = 360;
 
-  /// Vrai quand la presentation courante est le Mode Accessibilite (guide) :
-  /// lu dans le theme (`AppMetriques`), jamais passe en parametre d'ecran
-  /// (MA-NAV-1).
+  /// Vrai quand la presentation courante est le Mode Accessibilite (guide) : lu
+  /// dans le theme (`AppMetriques`), jamais passe en parametre d'ecran.
   static bool guide(BuildContext context) =>
       Theme.of(context).extension<AppMetriques>()?.estEnfant ?? false;
 
@@ -637,9 +618,8 @@ class NavShell extends StatelessWidget {
   /// pour ne pas etre un chiffre litteral au milieu du dessin.
   static const double epaisseurContourGuide = 2;
 
-  // HALO 2a-bis (pilote, 11/11/2026) : l'arbitre des lumieres, pose une
-  // seule fois ici, couvre l'ecran et le cercle Compte reunis ; une seule
-  // lumiere y tourne a la fois.
+  // HALO 2a-bis : l'arbitre des lumieres, pose une seule fois ici, couvre
+  // l'ecran et le cercle Compte reunis ; une seule lumiere y tourne a la fois.
   @override
   Widget build(BuildContext context) =>
       ArbitreLumieres(child: _construire(context));
@@ -657,8 +637,8 @@ class NavShell extends StatelessWidget {
       if (masquerBarreBasse) {
         return child;
       }
-      // FIL-ARIANE : la barre basse est une sortie visible ; `PageShell` n'y
-      // ajoute pas de disque retour de repli.
+      // La barre basse est une sortie visible ; `PageShell` n'y ajoute pas de
+      // disque retour de repli.
       return NavigationDeCoquille(
         child: _CoquilleBarreBasse(
           guide: guide(context),
@@ -740,9 +720,8 @@ class _CoquilleBarreBasseEtat extends State<_CoquilleBarreBasse> {
   /// Les cles de l'effet liquide : stables d'une construction a l'autre.
   final _ClesLiquide _cles = _ClesLiquide();
 
-  /// BANDE-BARRE : la hauteur de la barre flottante, mesuree (zone sure
-  /// comprise) ; l'encart bas de la page. Avant la premiere mesure, celle
-  /// de la barre standard.
+  /// La hauteur de la barre flottante, mesuree (zone sure comprise) ; l'encart
+  /// bas de la page. Avant la premiere mesure, celle de la barre standard.
   final ValueNotifier<double> _hauteurBarre = ValueNotifier<double>(
     NavShell.hauteurBarre + AppSpacing.md,
   );
@@ -750,10 +729,8 @@ class _CoquilleBarreBasseEtat extends State<_CoquilleBarreBasse> {
   /// Vrai quand la barre effacee a fini son fondu et a quitte l'arbre.
   bool _barreRetiree = false;
 
-  /// BARRE-FLUIDE-ONGLETS (directeur, 12/12/2026 : « le switch entre les
-  /// liens plante un peu, surtout juste apres le chargement ») : le routeur
-  /// reconstruit la coquille a chaque changement d'un provider qu'il lit
-  /// (notifications, nouveautes, session), avec une liste de destinations
+  /// Le routeur reconstruit la coquille a chaque changement d'un provider qu'il
+  /// lit (notifications, nouveautes, session), avec une liste de destinations
   /// NEUVE mais identique. Sans memoire, chaque tick reconstruisait toute la
   /// barre pendant la goutte (mesure : 10 ticks = 36 onglets reconstruits au
   /// lieu de 6). La barre est donc gardee tant que ce qu'elle montre ne change
@@ -829,11 +806,10 @@ class _CoquilleBarreBasseEtat extends State<_CoquilleBarreBasse> {
       fond: _fondDePage,
       child: EffacementBarreBasse(controleur: _controleur, child: widget.child),
     );
-    // BANDE-BARRE (directeur, 11/11/2026, apres le 10/11) : la barre FLOTTE
-    // sur la page. Aucune place reservee : le contenu passe sous la pilule
-    // et le cercle, et jamais un rectangle ne le coupe au-dessus d'eux. La
-    // fin du contenu n'est jamais cachee : la page recoit la hauteur de la
-    // barre en encart bas (`MediaQuery.padding`), qu'une page qui defile
+    // La barre FLOTTE sur la page. Aucune place reservee : le contenu passe
+    // sous la pilule et le cercle, et jamais un rectangle ne le coupe au-dessus
+    // d'eux. La fin du contenu n'est jamais cachee : la page recoit la hauteur
+    // de la barre en encart bas (`MediaQuery.padding`), qu'une page qui defile
     // ajoute a sa fin et qu'un menu evite. Une feuille du bas ouverte par la
     // page efface la barre le temps qu'elle reste ouverte
     // (`ControleurBarreBasse.effacerPourUneFeuille`).
@@ -883,8 +859,7 @@ class _CoquilleBarreBasseEtat extends State<_CoquilleBarreBasse> {
                           duration: AppMouvement.feuilleFermeture,
                           curve: AppMouvement.sortie,
                           // Effacee : une fois le fondu fini, la barre quitte
-                          // l'arbre (MA-CMD-1 : elle n'existe plus pour le
-                          // lecteur d'ecran ni pour le toucher).
+                          // l'arbre.
                           onEnd: () {
                             if (mounted && _controleur.value) {
                               setState(() => _barreRetiree = true);
@@ -918,12 +893,10 @@ class _CoquilleBarreBasseEtat extends State<_CoquilleBarreBasse> {
   }
 }
 
-/// H19-E (STU-3 au telephone, decision du pilote du 18/12/2026 : « l'espace
-/// de l'enseignant ecrit son nom comme le bureau ecrit "Bureau de la
-/// direction", rien deplace dans la barre du bas ») : le nom de l'espace ou
-/// travaille la personne qui en a plusieurs, une ligne en haut de l'ecran,
-/// dans la zone sure, au-dessus de la page. Texte seul, jamais un bouton : on
-/// change d'espace au cercle Compte (« Profil »), la ligne qui ecrit la cible.
+/// Le nom de l'espace ou travaille la personne qui en a plusieurs, une ligne en
+/// haut de l'ecran, dans la zone sure, au-dessus de la page. Texte seul, jamais
+/// un bouton : on change d'espace au cercle Compte (« Profil »), la ligne qui
+/// ecrit la cible.
 class _ContexteEcritEnHaut extends StatelessWidget {
   const _ContexteEcritEnHaut({required this.contexte, required this.child});
 
@@ -1039,14 +1012,14 @@ class _BarreFlottante extends StatelessWidget {
   final void Function(EtatHaloCompte halo)? onHaloTouche;
 
   /// Mode Accessibilite : barre plus haute, onglets plus larges et espaces,
-  /// libelles toujours visibles, contraste renforce (MA-NAV-1).
+  /// libelles toujours visibles, contraste renforce.
   final bool guide;
   final List<Destination> destinations;
   final int? indexActif;
   final void Function(String chemin) onAller;
 
-  /// NAV-REFONTE (09/11/2026) : les onglets de la pilule, toutes les
-  /// destinations sauf celle du cercle Compte ([Destination.compte]).
+  /// Les onglets de la pilule, toutes les destinations sauf celle du cercle
+  /// Compte ([Destination.compte]).
   List<Destination> get _onglets => <Destination>[
     for (final Destination d in destinations)
       if (!d.compte) d,
@@ -1083,8 +1056,8 @@ class _BarreFlottante extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final AppMetriques metriques = _metriques(context);
 
-    // MA-CMD-1 : quatre onglets de 72 doivent tenir a 320 ; marges et ecarts
-    // se resserrent alors (le Coran reste dans la barre).
+    // Quatre onglets de 72 doivent tenir a 320 ; marges et ecarts se resserrent
+    // alors (le Coran reste dans la barre).
     final bool serre = destinations.length >= 4;
     final double ecart = serre ? AppSpacing.xs : AppSpacing.sm;
 
@@ -1093,10 +1066,10 @@ class _BarreFlottante extends StatelessWidget {
       child: SafeArea(
         top: false,
         minimum: const EdgeInsets.only(bottom: AppSpacing.md),
-        // INTEG-MINEURS-1 : la marge laterale ne tombe jamais a zero (la barre
-        // touchait les deux bords a 320). Quand les minimums des onglets ne
-        // tiennent plus dans ce qui reste, ce sont les onglets qui prennent des
-        // parts egales (`_largeursOnglets` rend nul), pas la marge qui cede.
+        // La marge laterale ne tombe jamais a zero (la barre touchait les deux
+        // bords a 320). Quand les minimums des onglets ne tiennent plus dans ce
+        // qui reste, ce sont les onglets qui prennent des parts egales
+        // (`_largeursOnglets` rend nul), pas la marge qui cede.
         child: Builder(
           builder: (BuildContext contexte) => _cadre(
             contexte,
@@ -1119,8 +1092,8 @@ class _BarreFlottante extends StatelessWidget {
   ) {
     final bool serre = destinations.length >= 4;
     final Destination? compte = _compte;
-    // NAV-REFONTE : marges laterales de 16, 12 sous 360 (le cercle prend sa
-    // place a cote de la pilule) ; 8 en Mode Accessibilite.
+    // Marges laterales de 16, 12 sous 360 (le cercle prend sa place a cote de
+    // la pilule) ; 8 en Mode Accessibilite.
     final double marge = guide
         ? margeGuide
         : (MediaQuery.sizeOf(context).width < NavShell.largeurEtroite
@@ -1128,17 +1101,15 @@ class _BarreFlottante extends StatelessWidget {
               : AppSpacing.lg);
     final Widget pilule = DecoratedBox(
       decoration: BoxDecoration(
-        // LIQUIDE-MATIERE (directeur, 11/11/2026) : la matiere de la barre,
-        // sans contour (il cassait l'illusion). COHERENCE-VISUELLE
-        // (directeur, 11/12/2026 : l'ombre est « primitive, années 1990 ») :
-        // plus d'ombre ; la barre se detache par sa teinte
+        // La matiere de la barre, sans contour (il cassait l'illusion). Plus
+        // d'ombre ; la barre se detache par sa teinte
         // ([AppPalette.surfaceMatiere]).
         color: guide
             ? palette.surfaceRaised.background
             : palette.surfaceMatiere.background,
         borderRadius: guide ? metriques.arrondi : AppRadius.arrondiFull,
-        // Guide (sans effet liquide) : contour franc (`borderStrong`), pour
-        // que la barre se detache du fond (MA-NAV-1).
+        // Guide (sans effet liquide) : contour franc (`borderStrong`), pour que
+        // la barre se detache du fond.
         border: guide
             ? Border.fromBorderSide(
                 palette.borderStrong.asBorderSide(
@@ -1202,20 +1173,19 @@ class _BarreFlottante extends StatelessWidget {
               : Row(
                   children: <Widget>[
                     Expanded(
-                      // LIQUIDE-MATIERE : le bout de la pilule reprend sa
-                      // forme d'un petit rebond (mesure, rebond compris).
+                      // Le bout de la pilule reprend sa forme d'un petit rebond
+                      // (mesure, rebond compris).
                       child: BordLiquide(
                         child: KeyedSubtree(key: cles.pilule, child: pilule),
                       ),
                     ),
-                    // MA-CMD-1 : en Mode Accessibilite, quatre cibles de 72
-                    // tiennent a 320 ; l'ecart avec la tuile se resserre a 4,
-                    // comme entre les onglets.
-                    // Le rond reserve deja sa place choisie (64) : 8 jusqu'a la
-                    // pilule, meme ouvert (decision du 10/11/2026).
+                    // En Mode Accessibilite, quatre cibles de 72 tiennent a 320
+                    // ; l'ecart avec la tuile se resserre a 4, comme entre les
+                    // onglets. Le rond reserve deja sa place choisie (64) : 8
+                    // jusqu'a la pilule, meme ouvert.
                     if (guide && serre) Ecart.hXs else Ecart.hSm,
-                    // LIQUIDE-MATIERE : le cercle se detache de la pilule (ou
-                    // y est absorbe) par un cou de matiere.
+                    // Le cercle se detache de la pilule (ou y est absorbe) par
+                    // un cou de matiere.
                     ReceptionLiquide(
                       child: _CercleCompte(
                         key: cles.cercle,
@@ -1235,9 +1205,9 @@ class _BarreFlottante extends StatelessWidget {
     );
   }
 
-  /// L'effet liquide (decisions du directeur du 10/11/2026) autour de la
-  /// rangee standard : la goutte de l'onglet ouvert, et le pont jusqu'au
-  /// cercle Compte. Le Mode Accessibilite garde ses tuiles, sans goutte.
+  /// L'effet liquide autour de la rangee standard : la goutte de l'onglet
+  /// ouvert, et le pont jusqu'au cercle Compte. Le Mode Accessibilite garde ses
+  /// tuiles, sans goutte.
   Widget _liquide(BuildContext context, AppPalette palette, Widget rangee) {
     if (guide) return rangee;
     final List<Destination> onglets = _onglets;
@@ -1261,12 +1231,12 @@ class _BarreFlottante extends StatelessWidget {
     );
   }
 
-  /// La rangee de la pilule standard (NAV-REFONTE) : l'onglet actif montre son
-  /// nom a cote de l'icone pleine, sur un fond doux ; les autres n'ont que leur
-  /// icone (cible de 48, nom lu et en infobulle).
+  /// La rangee de la pilule standard : l'onglet actif montre son nom a cote de
+  /// l'icone pleine, sur un fond doux ; les autres n'ont que leur icone (cible
+  /// de 48, nom lu et en infobulle).
   ///
   /// Si le nom ne tient pas a cote de l'icone (320 points, texte x2), il passe
-  /// SOUS l'icone, sans ellipse ni coupure (arbitrage du garde-cap du 09/11).
+  /// SOUS l'icone, sans ellipse ni coupure.
   Widget _rangeeStandard(BuildContext contexte, BoxConstraints c) {
     final List<Destination> onglets = _onglets;
     final int? actif = _actifOnglet;
@@ -1362,19 +1332,19 @@ class _BarreFlottante extends StatelessWidget {
 
   /// Les onglets du Mode Accessibilite dans [c] (ecart [ecart]).
   ///
-  /// COUPE-MOTS-4 (decide par delegation le 09/10) : a 320 en texte x2,
-  /// l'echelle commune des libelles ne descendait jamais sous 1, et quatre
-  /// onglets ne laissaient pas a « Historique » ou « Disponibilités » leur
-  /// largeur : « Historiq / ue », « Contrôl / e », « Échang / es ». Dans
-  /// l'ordre, et seulement si le cas precedent ne suffit pas :
+  /// A 320 en texte x2, l'echelle commune des libelles ne descendait jamais
+  /// sous 1, et quatre onglets ne laissaient pas a « Historique » ou «
+  /// Disponibilités » leur largeur : « Historiq / ue », « Contrôl / e », «
+  /// Échang / es ». Dans l'ordre, et seulement si le cas precedent ne suffit
+  /// pas :
   ///
-  /// 1. une rangee, chaque onglet recevant son mot le plus long a l'echelle
-  ///    de l'appareil (au plus 1) ;
+  /// 1. une rangee, chaque onglet recevant son mot le plus long a l'echelle de
+  /// l'appareil (au plus 1) ;
   /// 2. une rangee, l'echelle reduite jusqu'a [echelleMinimaleLisible]
-  ///    (reduction bornee, comme la barre standard) ;
+  /// (reduction bornee, comme la barre standard) ;
   /// 3. deux rangees de deux onglets : la barre grandit, chaque onglet a la
-  ///    moitie de la largeur. Toutes les destinations restent visibles
-  ///    (pas de defilement, qui en cacherait une a l'utilisateur guide).
+  /// moitie de la largeur. Toutes les destinations restent visibles (pas de
+  /// defilement, qui en cacherait une a l'utilisateur guide).
   Widget _rangeesGuide(
     BuildContext contexte,
     AppMetriques metriques,
@@ -1487,9 +1457,8 @@ class _BarreFlottante extends StatelessWidget {
   /// Les largeurs des onglets du Mode Accessibilite dans [disponible] (ecarts
   /// deja retires), ou nul pour des parts egales.
   ///
-  /// INTEG-RC-1 : avec quatre onglets a 320 (Coran garde dans la barre,
-  /// MA-CMD-1), des parts egales ne laissaient pas a « Accueil » ses 4 de
-  /// chaque cote (MA-NAV-1). Chaque onglet recoit donc son minimum
+  /// Avec quatre onglets a 320, des parts egales ne laissaient pas a « Accueil
+  /// » ses 4 de chaque cote. Chaque onglet recoit donc son minimum
   /// ([_minimumsOnglets]), puis une part egale du reste. Si ces minimums ne
   /// tiennent pas, parts egales.
   List<double>? _largeursOnglets(List<double> minimums, double disponible) {
@@ -1583,8 +1552,8 @@ class _OngletBarre extends ConsumerWidget {
     final bool nouveau = estNouveau(ref, destination.nouveaute);
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    // COHERENCE-VISUELLE : les encres de la barre lavande (au repos,
-    // l'encre de la barre ; ouvert, celle de la pastille).
+    // Les encres de la barre lavande (au repos, l'encre de la barre ; ouvert,
+    // celle de la pastille).
     final Color encre = actif
         ? palette.selectionBarre.onBackground
         : palette.surfaceMatiere.onBackground;
@@ -1604,8 +1573,8 @@ class _OngletBarre extends ConsumerWidget {
             top: -AppSpacing.xl,
             child: BadgeNouveau(cle: destination.nouveaute!),
           ),
-        // ACCUEIL-CANDIDAT : le compteur a cheval sur le coin de fin de
-        // l'icone, cercle borde de la couleur de la barre.
+        // Le compteur a cheval sur le coin de fin de l'icone, cercle borde de
+        // la couleur de la barre.
         if (destination.aCompteur)
           PositionedDirectional(
             top: -AppSpacing.sm,
@@ -1619,19 +1588,19 @@ class _OngletBarre extends ConsumerWidget {
       ],
     );
 
-    // NAV-REFONTE : onglet ouvert = fond doux, icone pleine, nom visible
-    // (trois signaux, jamais la couleur seule) ; fermes = icone seule, le nom
-    // lu par le lecteur d'ecran et montre en infobulle.
-    // Pendant que la goutte se deplace, c'est elle qui peint le fond doux.
+    // Onglet ouvert = fond doux, icone pleine, nom visible (trois signaux,
+    // jamais la couleur seule) ; fermes = icone seule, le nom lu par le lecteur
+    // d'ecran et montre en infobulle. Pendant que la goutte se deplace, c'est
+    // elle qui peint le fond doux.
     final bool goutte = IndicateurLiquide.enMouvement(context);
-    // LIQUIDE-MATIERE : arrivee depuis le cercle, la couleur gagne l'onglet
-    // en fondu, une fois le pont de matiere rompu.
+    // Arrivee depuis le cercle, la couleur gagne l'onglet en fondu, une fois le
+    // pont de matiere rompu.
     final Animation<double>? fondu = IndicateurLiquide.fonduDestination(
       context,
     );
-    // COHERENCE-VISUELLE : rayon concentrique a la pilule (rayon de la
-    // pilule moins le retrait). Nom empile, la pilule grandit avec son nom et
-    // reste une pilule : la capsule, plus basse de deux retraits, l'est aussi.
+    // Rayon concentrique a la pilule (rayon de la pilule moins le retrait). Nom
+    // empile, la pilule grandit avec son nom et reste une pilule : la capsule,
+    // plus basse de deux retraits, l'est aussi.
     final BorderRadius rayon = empile
         ? AppRadius.arrondiFull
         : BorderRadius.circular(NavShell.rayonCapsule);
@@ -1714,11 +1683,10 @@ class _OngletBarre extends ConsumerWidget {
         },
         libelleSemantique: destination.libelleLu(nouveau: nouveau),
         arrondiFocus: AppRadius.arrondiFull,
-        // COHERENCE-VISUELLE (directeur, 11/12/2026, regle `rayon-imbrique`) :
-        // la capsule de l'onglet ouvert remplit sa colonne, a
-        // [NavShell.retraitCapsule] des quatre bords. Centree, elle laissait
-        // 11 a 12 sur les cotes (le jeu de la colonne ouverte) contre 4 en
-        // haut et en bas.
+        // La capsule de l'onglet ouvert remplit sa colonne, a
+        // [NavShell.retraitCapsule] des quatre bords. Centree, elle laissait 11
+        // a 12 sur les cotes (le jeu de la colonne ouverte) contre 4 en haut et
+        // en bas.
         child: ExcludeSemantics(
           child: actif
               ? Padding(
@@ -1775,8 +1743,8 @@ class _CercleCompte extends StatelessWidget {
   final bool guide;
   final void Function(String chemin) onAller;
 
-  /// Le halo, ou `null` : sans halo, le toucher ouvre le Compte ; avec un
-  /// halo, la feuille « En ce moment » (decision du directeur du 09/11).
+  /// Le halo, ou `null` : sans halo, le toucher ouvre le Compte ; avec un halo,
+  /// la feuille « En ce moment ».
   final EtatHaloCompte? halo;
 
   @override
@@ -1807,12 +1775,11 @@ class _CercleCompte extends StatelessWidget {
               : AppElevation.lueurHaloTuile(etat.couleurs.lueur),
         ),
         child: ConstrainedBox(
-          // La meme hauteur minimale que la pilule du Mode Accessibilite.
-          // Une cible de large (72) au moins : la tuile prend la part d'un
-          // onglet, pour que quatre cibles tiennent a 320 (MA-CMD-1).
-          // Revue du pilote du 09/11/2026 : « Compte » touchait le contour
-          // a 320 en texte x2. La tuile garde 4 de chaque cote du nom et
-          // s'elargit d'un palier (8) au plus : les onglets gardent 72.
+          // La meme hauteur minimale que la pilule du Mode Accessibilite. Une
+          // cible de large (72) au moins : la tuile prend la part d'un onglet,
+          // pour que quatre cibles tiennent a 320. La tuile garde 4 de chaque
+          // cote du nom et s'elargit d'un palier (8) au plus : les onglets
+          // gardent 72.
           constraints: BoxConstraints(
             minWidth: metriques.cibleTactile,
             maxWidth: metriques.cibleTactile + AppSpacing.sm,
@@ -1874,23 +1841,20 @@ class _CercleCompte extends StatelessWidget {
         ),
       );
     } else {
-      // Decisions du directeur du 10/11/2026 : non choisi, un rond de 58 et
-      // une photo de 48 dans un bord clair ; choisi, un rond de 64 et une
-      // photo de 52, bord d'accent ; le passage suit un ressort. Jamais la
-      // couleur seule : la taille change, et l'etat « selectionne » est lu.
+      // Jamais la couleur seule : la taille change, et l'etat « selectionne »
+      // est lu.
       dessin = Tooltip(
         message: destination.libelle,
         excludeFromSemantics: true,
         child: CercleSelectionnable(
           choisi: actif,
-          // LIQUIDE-MATIERE : un morceau de la meme matiere que la pilule
-          // (son fond, son ombre, aucun contour) ; l'accent n'y vient qu'une
-          // fois le cou rompu.
+          // Un morceau de la meme matiere que la pilule (son fond, son ombre,
+          // aucun contour) ; l'accent n'y vient qu'une fois le cou rompu.
           matiere: palette.surfaceMatiere.background,
           fonduAccent: IndicateurLiquide.fonduDestination(context),
-          // COHERENCE-VISUELLE (directeur, 11/12/2026) : la pastille au
-          // premier plan, entiere par-dessus le bord ; l'evenement s'il y en
-          // a un, sinon l'engrenage (le cercle abrite aussi les reglages).
+          // La pastille au premier plan, entiere par-dessus le bord ;
+          // l'evenement s'il y en a un, sinon l'engrenage (le cercle abrite
+          // aussi les reglages).
           pastille: etat == null
               ? const PastilleHaloCompte.reglages()
               : PastilleHaloCompte(etat: etat),
@@ -1932,7 +1896,7 @@ class _CercleCompte extends StatelessWidget {
   }
 }
 
-/// Un onglet de la barre basse du Mode Accessibilite (MA-NAV-1).
+/// Un onglet de la barre basse du Mode Accessibilite.
 ///
 /// Memes destinations et memes routes que [_OngletBarre] ; seule la
 /// presentation change : cible de `cibleTactile` (72) au moins, icone de 32,
@@ -1978,9 +1942,9 @@ class _OngletBarreGuide extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: metriques.cibleTactile),
               child: Padding(
-                // MA-NAV-1 : 4 au moins de chaque cote du libelle, qui ne
-                // touche jamais le bord de sa pastille ; il reduit au besoin
-                // son echelle (jamais sous 1) au lieu de couper un mot.
+                // 4 au moins de chaque cote du libelle, qui ne touche jamais le
+                // bord de sa pastille ; il reduit au besoin son echelle (jamais
+                // sous 1) au lieu de couper un mot.
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.xs,
                   vertical: AppSpacing.sm,
@@ -2082,12 +2046,11 @@ class _AvecColonne extends ConsumerWidget {
         ),
         Expanded(
           // La colonne consomme l'encart de son cote (debut de lecture) : le
-          // contenu ne le recoit plus.
-          // WEB-BUREAU (A11Y, 06/11/2026) : le contenu est un conteneur
-          // semantique a lui. Sans lui, la barriere modale des pages de son
-          // navigateur (`BlockSemantics`) effacait de l'arbre d'accessibilite
-          // tout ce qui est peint avant elle, donc la colonne : ni lecteur
-          // d'ecran ni robot n'y trouvaient la navigation.
+          // contenu ne le recoit plus. Le contenu est un conteneur semantique a
+          // lui. Sans lui, la barriere modale des pages de son navigateur
+          // (`BlockSemantics`) effacait de l'arbre d'accessibilite tout ce qui
+          // est peint avant elle, donc la colonne : ni lecteur d'ecran ni robot
+          // n'y trouvaient la navigation.
           child: Semantics(
             container: true,
             explicitChildNodes: true,
@@ -2160,9 +2123,6 @@ class _Colonne extends StatelessWidget {
             );
     }
 
-    // NAV-REFONTE etape 3 (09/11/2026) : la destination du Compte (Compte,
-    // Profil, Mon espace) quitte la liste ; elle vit au pied du panneau, en
-    // photo, prenom et menu ([PiedComptePanneau]).
     final int iCompte = destinations.indexWhere((Destination d) => d.compte);
     final List<Widget> haut = <Widget>[
       for (int i = 0; i < destinations.length; i++)
@@ -2185,8 +2145,8 @@ class _Colonne extends StatelessWidget {
         if (destinations[i].enPied && i != iCompte)
           item(destinations[i], actif: i == indexActif, entree: false),
       if (iCompte != -1)
-        // COUPE-MOTS-1 : la meme echelle que les libelles de la colonne (une
-        // seule echelle par rail), initiale de la photo comprise.
+        // La meme echelle que les libelles de la colonne (une seule echelle par
+        // rail), initiale de la photo comprise.
         MediaQuery(
           data: commune == null
               ? MediaQuery.of(context)
@@ -2237,8 +2197,7 @@ class _Colonne extends StatelessWidget {
                             _EnteteColonne(
                               repliee: repliee,
                               onBasculer: onBasculer,
-                              // LOGO-APP : la premiere destination est
-                              // l'accueil du role.
+                              // La premiere destination est l'accueil du role.
                               onAccueil: () =>
                                   onAller(destinations.first.chemin),
                             ),
@@ -2306,17 +2265,17 @@ extension on _Colonne {
     return besoin > base + 1 ? besoin.ceilToDouble() : base;
   }
 
-  /// L'echelle commune des libelles visibles de la colonne (COUPE-MOTS-1
-  /// points 5 et 6), ou nulle quand le rail n'a que des icones.
+  /// L'echelle commune des libelles visibles de la colonne, ou nulle quand le
+  /// rail n'a que des icones.
   ///
-  /// - Rail a libelles (80, ou 96 en guide) : le plafond de la barre basse
-  ///   (1,5 ; 1,3 en guide), puis l'echelle qui fait tenir le mot le plus
-  ///   long de tous (« Disponibilites », « Historique »), jamais sous
-  ///   [echelleMinimaleLisible] (0,85) a 100 %, ni sous 1 quand le texte
-  ///   est agrandi ; au-dela, le rail s'elargit ([_largeur]) plutot que de
-  ///   tronquer « Contr... Histori... » ou de couper « Disponibilit / es ».
-  /// - Barre laterale depliee : l'echelle de l'appareil, reduite au besoin
-  ///   pour tous les libelles a la fois, jamais sous 1.
+  /// - Rail a libelles (80, ou 96 en guide) : le plafond de la barre basse (1,5
+  /// ; 1,3 en guide), puis l'echelle qui fait tenir le mot le plus long de tous
+  /// (« Disponibilites », « Historique »), jamais sous [echelleMinimaleLisible]
+  /// (0,85) a 100 %, ni sous 1 quand le texte est agrandi ; au-dela, le rail
+  /// s'elargit ([_largeur]) plutot que de tronquer « Contr... Histori... » ou
+  /// de couper « Disponibilit / es ».
+  /// - Barre laterale depliee : l'echelle de l'appareil, reduite au besoin pour
+  /// tous les libelles a la fois, jamais sous 1.
   TextScaler? _echelleLibelles(BuildContext context) {
     if (repliee && !libellesDansLeRail) return null;
     final TextTheme textes = Theme.of(context).textTheme;
@@ -2338,9 +2297,8 @@ extension on _Colonne {
         _largeurRailDeBase - _retraitLibelleRail,
         _styleLibelleRail(textes),
         // Reduction bornee : jamais sous 85 % du theme a 100 % ; quand
-        // l'utilisateur agrandit le texte (facteur > 1), jamais sous la
-        // taille du theme (WCAG 1.4.4, revue COUPE-MOTS-1-R M1). Au-dela,
-        // le rail s'elargit ([_largeur]).
+        // l'utilisateur agrandit le texte (facteur > 1), jamais sous la taille
+        // du theme. Au-dela, le rail s'elargit ([_largeur]).
         plancher: MediaQuery.textScalerOf(context).scale(1) > 1
             ? 1
             : echelleMinimaleLisible,
@@ -2390,10 +2348,10 @@ TextScaler _commune(
   return f < d ? TextScaler.linear(f) : depart;
 }
 
-/// Le bouton du panneau de navigation (NAV-REFONTE etape 3, brief du
-/// 09/11/2026) : un seul carre a icone de panneau, toujours a la meme place,
-/// panneau ouvert ou replie ; les deux fleches d'avant disparaissent. Le seul
-/// composant de sa fonction : `NavShell` et `AdminShell` le posent tous deux.
+/// Le bouton du panneau de navigation : un seul carre a icone de panneau,
+/// toujours a la meme place, panneau ouvert ou replie ; les deux fleches
+/// d'avant disparaissent. Le seul composant de sa fonction : `NavShell` et
+/// `AdminShell` le posent tous deux.
 class BoutonPanneau extends StatelessWidget {
   /// Cree le bouton.
   const BoutonPanneau({
@@ -2462,17 +2420,16 @@ class BoutonPanneau extends StatelessWidget {
   }
 }
 
-/// La tete du panneau (NAV-REFONTE etape 3, brief du 09/11/2026) : **un seul
-/// bouton carre**, icone de panneau, toujours a la meme place en haut, le
-/// panneau ouvert ou replie (les deux fleches de l'ancien bouton rond
-/// disparaissent) ; ouvert, le logo horizontal le suit. Replie, le bouton
-/// reste seul en tete du rail : son bord de debut tombe a 16 dans les deux
-/// formes (16 de marge ouverte, cible de 48 centree dans le rail de 80).
+/// La tete du panneau : **un seul bouton carre**, icone de panneau, toujours a
+/// la meme place en haut, le panneau ouvert ou replie (les deux fleches de
+/// l'ancien bouton rond disparaissent) ; ouvert, le logo horizontal le suit.
+/// Replie, le bouton reste seul en tete du rail : son bord de debut tombe a 16
+/// dans les deux formes (16 de marge ouverte, cible de 48 centree dans le rail
+/// de 80).
 ///
-/// Le logo (LOGO-APP, README du logo : en-tete large `logo-horizontal`) est
-/// le seul de l'ecran et ramene a l'accueil du role ; au debut de ligne,
-/// jamais retourne en arabe. Le bouton, lui, suit la `Directionality` : son
-/// trait de panneau passe a droite avec le panneau.
+/// Le logo est le seul de l'ecran et ramene a l'accueil du role ; au debut de
+/// ligne, jamais retourne en arabe. Le bouton, lui, suit la `Directionality` :
+/// son trait de panneau passe a droite avec le panneau.
 class _EnteteColonne extends StatelessWidget {
   const _EnteteColonne({
     required this.repliee,
@@ -2493,15 +2450,14 @@ class _EnteteColonne extends StatelessWidget {
     );
 
     if (repliee) {
-      // Le bouton en tete, a sa place ; puis le symbole (32, zone de
-      // protection de 8 comprise dans ses 48), seul logo du rail (LOGO-APP,
-      // `symbole-plein` en barre etroite).
+      // Le bouton en tete, a sa place ; puis le symbole (32, zone de protection
+      // de 8 comprise dans ses 48), seul logo du rail.
       return Padding(
         padding: const EdgeInsets.only(top: AppSpacing.md),
         child: Column(
           children: <Widget>[
-            // A 16 du bord de debut, comme ouvert, meme quand le rail
-            // s'elargit pour un nom (COUPE-MOTS-1) : il ne bouge jamais.
+            // A 16 du bord de debut, comme ouvert, meme quand le rail s'elargit
+            // pour un nom : il ne bouge jamais.
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Padding(
@@ -2549,15 +2505,15 @@ class _EnteteColonne extends StatelessWidget {
   }
 }
 
-/// Le Compte au pied du panneau (NAV-REFONTE etape 3, brief du 09/11/2026) :
-/// la photo de la personne (ou son initiale), son prenom quand le panneau
-/// est ouvert, et un menu : le Compte du role (Compte, Profil, Mon espace),
-/// le theme, « Se deconnecter ». Replie : la photo seule, et son nom en
-/// infobulle. Le halo du cercle Compte du telephone l'entoure ; il ajoute en
-/// tete du menu l'entree « En ce moment », qui ouvre la meme feuille.
+/// Le Compte au pied du panneau : la photo de la personne (ou son initiale),
+/// son prenom quand le panneau est ouvert, et un menu : le Compte du role
+/// (Compte, Profil, Mon espace), le theme, « Se deconnecter ». Replie : la
+/// photo seule, et son nom en infobulle. Le halo du cercle Compte du telephone
+/// l'entoure ; il ajoute en tete du menu l'entree « En ce moment », qui ouvre
+/// la meme feuille.
 ///
-/// Mode Accessibilite (MA-NAV-1) : le nom de la destination reste ecrit sous
-/// la photo dans le rail replie, cible de 72.
+/// Mode Accessibilite : le nom de la destination reste ecrit sous la photo dans
+/// le rail replie, cible de 72.
 class PiedComptePanneau extends ConsumerWidget {
   /// Cree le pied.
   const PiedComptePanneau({
@@ -2590,9 +2546,9 @@ class PiedComptePanneau extends ConsumerWidget {
   /// La cle de la ligne du contexte, sous le nom.
   static const Key cleContexte = ValueKey<String>('pied-compte-contexte');
 
-  /// H5-H6 (17/12/2026, STU-3) : le contexte ou la personne travaille, ecrit
-  /// sous son nom, au meme endroit que le selecteur (l'entree [entreeEspace]
-  /// du menu, qui nomme l'autre). Nul : rien (une personne d'un seul contexte).
+  /// Le contexte ou la personne travaille, ecrit sous son nom, au meme endroit
+  /// que le selecteur (l'entree [entreeEspace] du menu, qui nomme l'autre). Nul
+  /// : rien (une personne d'un seul contexte).
   final String? contexte;
 
   @override
@@ -2615,8 +2571,7 @@ class PiedComptePanneau extends ConsumerWidget {
     );
 
     final List<EntreeAction> actions = <EntreeAction>[
-      // C7-BUGS 3 (directeur, 01/12/2026 : « le halo [...] ne mene nulle
-      // part ») : la premiere entree porte le titre du halo et y mene tout
+      // C7-BUGS 3 : la premiere entree porte le titre du halo et y mene tout
       // droit, alerte comprise : le Compte est l'entree suivante de ce menu,
       // aucune feuille n'est utile ici (allerAuHalo).
       if (etat != null)
@@ -2736,8 +2691,8 @@ class PiedComptePanneau extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      // COUPE-MOTS-1 : le nom passe a la ligne entre ses mots ;
-                      // un mot trop long reduit le texte, jamais sous 1.
+                      // Le nom passe a la ligne entre ses mots ; un mot trop
+                      // long reduit le texte, jamais sous 1.
                       TexteSansCoupure(
                         nom,
                         style:
@@ -2783,8 +2738,7 @@ class PiedComptePanneau extends ConsumerWidget {
         horizontal: repliee ? AppSpacing.xs : AppSpacing.md,
         vertical: AppSpacing.xs,
       ),
-      // Le panneau n'a pas de Material au-dessus de lui : le menu en a besoin
-      // (comme le cercle Compte du telephone, revue du pilote du 09/11).
+      // Le panneau n'a pas de Material au-dessus de lui : le menu en a besoin.
       child: Material(
         type: MaterialType.transparency,
         child: Semantics(
@@ -2827,7 +2781,7 @@ class _ItemColonne extends ConsumerWidget {
   final bool libelleSousIcone;
 
   /// Mode Accessibilite : cible de 72, icone de 32, fond plein a l'etat actif
-  /// dans les deux themes, encre forte au repos (MA-NAV-1).
+  /// dans les deux themes, encre forte au repos.
   final bool guide;
   final VoidCallback onPress;
 
@@ -3011,8 +2965,7 @@ class _ItemColonne extends ConsumerWidget {
                     ),
                   ),
                   Ecart.vXs,
-                  // COUPE-MOTS-1 (VERIF-CT-2) : plus de « Contr... Histori... »
-                  // a 768 px et 200 % : l'echelle commune du rail
+                  // Histori... » a 768 px et 200 % : l'echelle commune du rail
                   // (`_Colonne`, plafonnee a 1,5) fait tenir chaque mot.
                   TexteSansCoupure(
                     destination.libelle,

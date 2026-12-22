@@ -1,9 +1,9 @@
-// S0.3b et standard des commandes d'appel (pilote et directeur, 24/10/2026) :
-// la palette du tableau blanc. Une seconde pilule, posee SUR le tableau quand
-// il est ouvert : verticale au bord droit sur ordinateur et tablette,
-// horizontale juste au-dessus de la pilule d'appel au telephone. Memes boutons
-// ronds que l'appel, icones seules, outil actif rempli : stylet, surligneur,
-// gomme, annuler, tout effacer, fermer le tableau.
+// S0.3b et standard des commandes d'appel : la palette du tableau blanc. Une
+// seconde pilule, posee SUR le tableau quand il est ouvert : verticale au bord
+// droit sur ordinateur et tablette, horizontale juste au-dessus de la pilule
+// d'appel au telephone. Memes boutons ronds que l'appel, icones seules, outil
+// actif rempli : stylet, surligneur, gomme, annuler, tout effacer, fermer le
+// tableau.
 
 import 'dart:async';
 

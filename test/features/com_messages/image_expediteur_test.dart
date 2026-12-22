@@ -1,16 +1,16 @@
-// IMAGE-EXPEDITEUR (urgence production, 16/11/2026) : la photo ne se peignait
-// ni chez l'expediteur ni chez le destinataire. Reproduit dans Chromium (build
-// web release, Playwright) : le stockage n'envoie pas d'en-tete CORS sur le
-// GET ; `Image.network` lit par octets (fetch), le navigateur refuse, la bulle
-// reste un aplat de la couleur moyenne, et le repli vers l'image complete
-// echoue de la meme facon. Avec `WebHtmlElementStrategy.fallback`, l'image
-// passe par une balise <img>, qui n'exige aucun en-tete CORS, et se peint.
+// La photo ne se peignait ni chez l'expediteur ni chez le destinataire.
+// Reproduit dans Chromium (build web release, Playwright) : le stockage
+// n'envoie pas d'en-tete CORS sur le GET ; `Image.network` lit par octets
+// (fetch), le navigateur refuse, la bulle reste un aplat de la couleur moyenne,
+// et le repli vers l'image complete echoue de la meme facon. Avec
+// `WebHtmlElementStrategy.fallback`, l'image passe par une balise <img>, qui
+// n'exige aucun en-tete CORS, et se peint.
 //
 // Le test de VM ne peut pas rejouer le navigateur : il prouve que la bulle
 // demande bien ce repli (une adresse reseau de la bulle, de la miniature comme
 // de l'image complete), dans l'enchainement exact de l'expediteur : envoi,
 // confirmation, relecture du fil, bulle avec pixels. La preuve du rendu est la
-// capture Chromium (`docs/current/captures/E2E/IMAGE-EXPEDITEUR/`).
+// capture Chromium.
 
 import 'dart:async';
 import 'dart:io';
@@ -35,9 +35,9 @@ const ImageMessage _image = ImageMessage(
   couleurMoyenne: '#67201c',
 );
 
-/// C3 PHOTOS DU CHAT (revue du 03/12/2026) : une source reseau en echec est
-/// abandonnee (point 2). Pour lire la strategie de la miniature reseau, ses
-/// reponses restent ici en attente, sans erreur.
+/// C3 PHOTOS DU CHAT : une source reseau en echec est abandonnee (point 2).
+/// Pour lire la strategie de la miniature reseau, ses reponses restent ici en
+/// attente, sans erreur.
 class _ClientPendant implements HttpClient {
   @override
   bool autoUncompress = false;

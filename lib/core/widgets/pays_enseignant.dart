@@ -94,8 +94,7 @@ class PaysEnseignant extends StatelessWidget {
   /// Le fuseau IANA de la personne ([PaysEnseignant.duFuseau]), ou nul.
   final String? fuseau;
 
-  /// Le pays declare par l'enseignant (`teacher_profiles.country`, nom en
-  /// clair depuis FORM-L8), ou nul.
+  /// Le pays declare par l'enseignant, ou nul.
   final String? pays;
 
   /// Le code ISO en majuscules s'il est bien de deux lettres, sinon nul.
@@ -128,13 +127,6 @@ class PaysEnseignant extends StatelessWidget {
     return (nom == null || nom.isEmpty) ? null : nom;
   }
 
-  /// La ligne du pays, ou nul quand rien n'est declare : pour un emplacement
-  /// facultatif (`LigneCleValeur.complement`).
-  static Widget? siDeclare(String? pays, {TextStyle? style}) =>
-      nomAffichable(pays) == null
-      ? null
-      : PaysEnseignant(pays: pays, style: style);
-
   @override
   Widget build(BuildContext context) {
     // Un fuseau se lit par son pays (code ISO), puis comme un code.
@@ -142,9 +134,9 @@ class PaysEnseignant extends StatelessWidget {
     final String? codePropre = codeValide(
       fuseau != null ? paysDuFuseau(fuseau) : codeIso,
     );
-    // DRAPEAUX-bis (FINITION 22 b) : un nom stocke en clair (francais, depuis
-    // FORM-L8) se lit dans la langue de l'ecran quand le pays est reconnu ;
-    // un nom inconnu (ecrit dans « Autre ») reste tel quel.
+    // DRAPEAUX-bis (FINITION 22 b) : un nom stocke en clair se lit dans la
+    // langue de l'ecran quand le pays est reconnu ; un nom inconnu (ecrit dans
+    // « Autre ») reste tel quel.
     final String? nom = parCodeIso
         ? (codePropre == null ? null : nomDuPays(codePropre))
         : nomPaysDansLaLangue(nomAffichable(pays));
@@ -516,7 +508,7 @@ final Map<String, String> _codesParNomFrancais = <String, String>{
 /// inconnu, il reste tel quel (jamais un trou). Nul si [nom] est nul.
 String? nomPaysDansLaLangue(String? nom) {
   if (nom == null) return null;
-  // H12-TER : la ville ecrit un code ISO (« GN ») ; il se lit par son nom.
+  // La ville ecrit un code ISO (« GN ») ; il se lit par son nom.
   final PaysIso? parCode = nom.trim().length == 2
       ? paysDuCode(nom.trim())
       : null;

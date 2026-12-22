@@ -1,14 +1,14 @@
-// L'adaptateur Supabase des Messages metier (COM-BACK-1 ; COM-BR-01,
-// COM-BR-02), sur les RPC `com_*` de la migration 20261016090000.
+// L'adaptateur Supabase des Messages metier, sur les RPC `com_*` de la
+// migration 20261016090000.
 //
-// Le serveur decide de tout : les paires autorisees (spec section 3.2), le
-// fil absent quand il est refuse (`null`), la capacite d'ecrire. Un refus de
-// compte (eleve mineur, compte desactive) ou une RPC pas encore deployee se
-// lit comme une capacite indisponible, jamais comme une liste vide inventee.
+// Le serveur decide de tout : les paires autorisees (spec section 3.2), le fil
+// absent quand il est refuse (`null`), la capacite d'ecrire. Un refus de compte
+// (eleve mineur, compte desactive) ou une RPC pas encore deployee se lit comme
+// une capacite indisponible, jamais comme une liste vide inventee.
 //
 // Non branche par defaut : `portMessagesMetierProvider` reste neutre tant que
 // les migrations ne sont pas appliquees et que les libelles ne sont pas
-// fournis (voir le rapport COM-BACK-1).
+// fournis.
 
 import 'dart:async';
 import 'dart:collection';
@@ -48,8 +48,8 @@ const Set<TypeObjetLie> _typesServeur = <TypeObjetLie>{
   TypeObjetLie.candidature,
 };
 
-/// PERF-C : la reponse brute d'une lecture de la liste des fils, et la
-/// fonction qui l'a rendue (le resume par pages, ou l'ancienne liste entiere).
+/// La reponse brute d'une lecture de la liste des fils, et la fonction qui l'a
+/// rendue (le resume par pages, ou l'ancienne liste entiere).
 class _ListeBrute {
   const _ListeBrute(this.brut, {required this.resume});
 
@@ -96,9 +96,9 @@ class MessagesMetierSupabase
   /// images gardees. `null` : un seul compte (tests, faux).
   final String? Function()? utilisateur;
 
-  /// C3 (revue du 04/12, point 4) : l'etat de l'image d'un message, relu
-  /// quand le serveur repond `deja_une_image` a un nouvel essai ; `null` :
-  /// aucune relecture (tests, faux).
+  /// L'etat de l'image d'un message, relu quand le serveur repond
+  /// `deja_une_image` a un nouvel essai ; `null` : aucune relecture (tests,
+  /// faux).
   final EtatImageDuMessage? etatImageDuMessage;
 
   /// Relecture adverse du 04/12, point 1 : l'etat et la date de creation
@@ -113,7 +113,7 @@ class MessagesMetierSupabase
   /// L'heure des jonctions et du repli des non-lus (remplacee dans les tests).
   final DateTime Function() _horloge;
 
-  /// IMAGES-MESSAGERIE : les fonctions Edge ; `null` : aucune image.
+  /// Les fonctions Edge ; `null` : aucune image.
   final AppelFonction? _fonctions;
   final http.Client _transport;
 
@@ -160,12 +160,8 @@ class MessagesMetierSupabase
   int _completesEnVol = 0;
   final Queue<Completer<void>> _fileCompletes = Queue<Completer<void>>();
 
-  /// Revue finale du 04/12, point 4 : les lectures d'images completes qui
-  /// attendent leur tour, par cle, avec le nombre de bulles qui les attendent.
   final Map<String, _TourComplet> _toursEnFile = <String, _TourComplet>{};
 
-  /// Relecture adverse du 04/12, point 3 : la vraie fin d'un appel d'image
-  /// complete coupe a sa borne, par cle ; sa place reste prise jusque-la.
   final Map<String, Future<void>> _finsTardives = <String, Future<void>>{};
 
   /// Change a chaque oubli (autre compte) : un lot d'avant ne se relance pas.
@@ -226,11 +222,10 @@ class MessagesMetierSupabase
         });
   }
 
-  /// PERF-C (29/11/2026) : vrai quand le serveur ne connait pas
-  /// `com_lister_fils_resume` (migration 20261210199500 pas installee, base
-  /// de test plus ancienne) : la liste se lit d'un bloc par `com_lister_fils`,
-  /// comme avant. Pas garde toute la session : retente apres
-  /// [AppDelais.reessaiNonLus], comme les non-lus.
+  /// Vrai quand le serveur ne connait pas `com_lister_fils_resume` (migration
+  /// 20261210199500 pas installee, base de test plus ancienne) : la liste se
+  /// lit d'un bloc par `com_lister_fils`, comme avant. Pas garde toute la
+  /// session : retente apres [AppDelais.reessaiNonLus], comme les non-lus.
   bool _sansResume = false;
   DateTime _sansResumeDepuis = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -280,12 +275,9 @@ class MessagesMetierSupabase
     return lecture;
   }
 
-  /// PERSONNES-PERF : vrai quand le serveur ne connait pas encore
-  /// `com_non_lus_par_objet` (migration 20261130968000 pas installee) : les
-  /// non-lus se tirent de `com_lister_fils`, comme avant, sans erreur visible.
-  ///
-  /// Relecture du 21/11 (M2) : ce repli n'est pas garde toute la session ;
-  /// apres [AppDelais.reessaiNonLus], la lecture legere est retentee.
+  /// Vrai quand le serveur ne connait pas encore `com_non_lus_par_objet`
+  /// (migration 20261130968000 pas installee) : les non-lus se tirent de
+  /// `com_lister_fils`, comme avant, sans erreur visible.
   bool _sansNonLus = false;
   DateTime _sansNonLusDepuis = DateTime.fromMillisecondsSinceEpoch(0);
   Future<List<NonLusFil>>? _nonLusEnCours;
@@ -388,8 +380,8 @@ class MessagesMetierSupabase
     }
   }
 
-  /// PERF-C : la premiere page de la liste (les 50 fils a l'activite la plus
-  /// recente ; toute la liste avec un serveur d'avant).
+  /// La premiere page de la liste (les 50 fils a l'activite la plus recente ;
+  /// toute la liste avec un serveur d'avant).
   @override
   Future<List<ResumeFil>> fils() async => (await pageFils()).fils;
 
@@ -643,7 +635,7 @@ class MessagesMetierSupabase
     final Stopwatch total = Stopwatch()..start();
     final Stopwatch etape = Stopwatch()..start();
     void temps(String nom) {
-      // Mesure du temps de l'envoi (IMAGES-CORRECTIF, B) : lue dans la console.
+      // Mesure du temps de l'envoi : lue dans la console.
       journalDev(
         '[images-temps] $nom : ${etape.elapsedMilliseconds} ms '
         '(cumul ${total.elapsedMilliseconds} ms)',
@@ -675,9 +667,8 @@ class MessagesMetierSupabase
       finEnvoiImage();
     } on Object catch (e) {
       echecEtapeEnvoiImage(enCours, e);
-      // C3 (revue du 04/12) : une etape figee est arretee a sa borne ; la
-      // bulle dit qu'il est possible que l'image ne soit pas arrivee, et
-      // propose « Reessayer ».
+      // Une etape figee est arretee a sa borne ; la bulle dit qu'il est
+      // possible que l'image ne soit pas arrivee, et propose « Reessayer ».
       if (e is TimeoutException) throw const EchecImage(RefusImage.reseau);
       rethrow;
     }
@@ -697,8 +688,8 @@ class MessagesMetierSupabase
     temps('message cree');
     progression?.messageCree(messageId);
     progression?.call(0.05);
-    // C3 (revue du 04/12) : chaque etape a sa borne ; au-dela, l'envoi
-    // s'arrete et la trace dit ou ([TimeoutException], puis « Reessayer »).
+    // Chaque etape a sa borne ; au-dela, l'envoi s'arrete et la trace dit ou
+    // ([TimeoutException], puis « Reessayer »).
     etape(EtapeEnvoiImage.demandeDepot);
     final Map<String, dynamic> depot;
     try {
@@ -719,11 +710,10 @@ class MessagesMetierSupabase
         },
       }).timeout(AppDelais.requeteMax);
     } on EchecImage catch (e) {
-      // C3 (revue du 04/12, point 4) : un nouvel essai du MEME message (meme
-      // cle) que le serveur refuse par `deja_une_image` : si l'image de ce
-      // message est confirmee, elle est arrivee (la confirmation avait
-      // abouti, sa reponse s'etait perdue). Elle est montree envoyee, jamais
-      // renvoyee.
+      // Un nouvel essai du MEME message (meme cle) que le serveur refuse par
+      // `deja_une_image` : si l'image de ce message est confirmee, elle est
+      // arrivee (la confirmation avait abouti, sa reponse s'etait perdue). Elle
+      // est montree envoyee, jamais renvoyee.
       if (e.refus != RefusImage.dejaUneImage ||
           !await _imageConfirmee(messageId)) {
         rethrow;
@@ -786,15 +776,15 @@ class MessagesMetierSupabase
     });
   }
 
-  /// C3 (revue du 04/12, point 5) : les `PUT` encore ouverts, par cle
-  /// d'idempotence du message : un nouvel essai attend leur fermeture (jamais
-  /// deux envois de 2 Mo pour la meme photo).
+  /// Les `PUT` encore ouverts, par cle d'idempotence du message : un nouvel
+  /// essai attend leur fermeture (jamais deux envois de 2 Mo pour la meme
+  /// photo).
   final Map<String, Future<void>> _depotsOuverts = <String, Future<void>>{};
 
-  /// Le `PUT` signe : exactement les en-tetes exiges par le serveur. C3 (revue
-  /// du 04/12, point 5) : a [borne], la requete est VRAIMENT interrompue
-  /// (`AbortableRequest`), puis [TimeoutException] ; un `PUT` encore ouvert
-  /// pour la meme [cle] est attendu avant d'en lancer un autre.
+  /// Le `PUT` signe : exactement les en-tetes exiges par le serveur. A [borne],
+  /// la requete est VRAIMENT interrompue (`AbortableRequest`), puis
+  /// [TimeoutException] ; un `PUT` encore ouvert pour la meme [cle] est attendu
+  /// avant d'en lancer un autre.
   Future<void> _deposer(
     String cle,
     Map<String, dynamic> cible,
@@ -877,8 +867,8 @@ class MessagesMetierSupabase
       );
     }
     _verifierCompte();
-    // IMAGES-CORRECTIF : la liste gardee ne connait pas une image arrivee
-    // depuis sa lecture ; [frais] la jette.
+    // La liste gardee ne connait pas une image arrivee depuis sa lecture ;
+    // [frais] la jette.
     if (frais) _miniatures.remove(filId);
     final Future<Map<String, AdresseImage>>? gardees = _miniatures[filId];
     if (gardees != null) {
@@ -958,8 +948,8 @@ class MessagesMetierSupabase
       _toursEnFile[cle]?.attentes += 1;
       return garde;
     }
-    // C3 (revue du 04/12) : au plus [_completesParalleles] images completes
-    // en vol ; les autres attendent leur tour (jamais une rafale de 2 Mo).
+    // Au plus [_completesParalleles] images completes en vol ; les autres
+    // attendent leur tour (jamais une rafale de 2 Mo).
     final Future<AdresseImage?> lecture = _aSonTour(
       cle,
       () =>
@@ -985,14 +975,12 @@ class MessagesMetierSupabase
     return lecture;
   }
 
-  /// Revue adverse finale du 04/12, point 2 : l'age du depot, calcule par la
-  /// base (`message_image_lire_depot` rend `age_s`, depuis le dernier lien
-  /// signe). Revue adverse finale 2, point 5 : un depot que la base ne rend
-  /// plus (`ImageIntentionIndisponible`) n'est JAMAIS lu comme abandonne sans
-  /// relire son etat : confirme entre-temps, l'age est inconnu (`null`, la
-  /// photo arrive a la relecture du fil) ; encore en attente (plus d'un jour)
-  /// ou deja retire, il est hors delai. Etat illisible, toute autre erreur :
-  /// `null`, l'abandon n'est pas declare.
+  /// Revue adverse finale 2, point 5 : un depot que la base ne rend plus
+  /// (`ImageIntentionIndisponible`) n'est JAMAIS lu comme abandonne sans relire
+  /// son etat : confirme entre-temps, l'age est inconnu (`null`, la photo
+  /// arrive a la relecture du fil) ; encore en attente (plus d'un jour) ou deja
+  /// retire, il est hors delai. Etat illisible, toute autre erreur : `null`,
+  /// l'abandon n'est pas declare.
   @override
   Future<Duration?> ageDepotImage(String imageId) async {
     if (!estUuid(imageId)) return null;
@@ -1112,9 +1100,6 @@ class MessagesMetierSupabase
         const EchecImage(RefusImage.depotIndisponible),
       );
     } on EchecImage catch (e) {
-      // Verification du 04/12, point 1 : `depot_indisponible` (410) dit un
-      // depot qui n'est plus en attente (confirme, retire) ou de plus d'un
-      // jour ; l'etat de l'image est relu pour dire ce qu'il est devenu.
       if (e.refus != RefusImage.depotIndisponible) rethrow;
       return _issueRelue(imageId, e);
     }
@@ -1366,11 +1351,10 @@ class MessagesMetierSupabase
           }, 'm'),
         );
 
-    // C3 (revue du 04/12) : un lot en echec passager (tout le lot, ou les
-    // seules images dont la lecture R2 a echoue un instant) est reessaye UNE
-    // fois, groupe, apres [AppDelais.reessaiSecoursImages] ; ensuite chaque
-    // bulle recoit l'erreur et montre « Reessayer » (jamais N lectures en
-    // parallele).
+    // Un lot en echec passager (tout le lot, ou les seules images dont la
+    // lecture R2 a echoue un instant) est reessaye UNE fois, groupe, apres
+    // [AppDelais.reessaiSecoursImages] ; ensuite chaque bulle recoit l'erreur
+    // et montre « Reessayer » (jamais N lectures en parallele).
     Future<void> tour() async {
       List<String> encore = ids;
       try {
@@ -1398,9 +1382,9 @@ class MessagesMetierSupabase
     unawaited(tour());
   }
 
-  /// C3 : ce que le NAVIGATEUR voit en lisant une adresse signee qui n'a pas
-  /// peint, une fois par session et par compte, transmis au serveur dans
-  /// `diag` : `http:<statut>`, ou la classe d'une erreur sans statut
+  /// Ce que le NAVIGATEUR voit en lisant une adresse signee qui n'a pas peint,
+  /// une fois par session et par compte, transmis au serveur dans `diag` :
+  /// `http:<statut>`, ou la classe d'une erreur sans statut
   /// (`erreur:ClientException` dans un navigateur : refus CORS ou reseau).
   /// Jamais l'adresse.
   Future<String?> _diagnostic(String? url) {
@@ -1423,22 +1407,19 @@ class MessagesMetierSupabase
     }
   }
 
-  /// La borne d'un appel de secours. C3 (revue finale du 04/12, point 2) :
-  /// une image complete pese jusqu'a 2,7 Mo en base64, elle a la borne du
-  /// depot ([AppDelais.depotImageMax], 90 s) ; les miniatures gardent
-  /// [AppDelais.requeteMax].
+  /// La borne d'un appel de secours. Une image complete pese jusqu'a 2,7 Mo en
+  /// base64, elle a la borne du depot ([AppDelais.depotImageMax], 90 s) ; les
+  /// miniatures gardent [AppDelais.requeteMax].
   @visibleForTesting
   static Duration borneOctets(String sorte) =>
       sorte == 'c' ? AppDelais.depotImageMax : AppDelais.requeteMax;
 
   /// Un appel de secours : `{ images: [{ id, mime, octets_base64 }] }`, borne
-  /// par [borneOctets] (au-dela : [TimeoutException], une panne
-  /// passagere). C3 (revue du 04/12, point 3) : `{ id, erreur:
-  /// 'lecture_passagere' }` dit une lecture de R2 en echec pour cette image ;
-  /// elle va dans `passageres`, jamais dans les vides. C3 (revue finale du
-  /// 04/12, point 2) : une reponse arrivee apres la borne n'est pas jetee ;
-  /// ses octets vont dans la memoire (meme compte), et une bulle qui ecoute
-  /// [octetsArrives] les peint.
+  /// par [borneOctets] (au-dela : [TimeoutException], une panne passagere).
+  /// `{ id, erreur: 'lecture_passagere' }` dit une lecture de R2 en echec pour
+  /// cette image ; elle va dans `passageres`, jamais dans les vides. Une
+  /// reponse arrivee apres la borne n'est pas jetee ; ses octets vont dans la
+  /// memoire (meme compte), et une bulle qui ecoute [octetsArrives] les peint.
   Future<_LuesOctets> _lireOctets(
     AppelFonction fonctions,
     Map<String, dynamic> corps,
@@ -1570,20 +1551,19 @@ class _FonctionAbsente implements Exception {
   const _FonctionAbsente();
 }
 
-/// PE-D1 (MESSAGERIE-FIABLE) : ce que devient une erreur de
-/// `com_envoyer_message` pour le fil.
+/// PE-D1 : ce que devient une erreur de `com_envoyer_message` pour le fil.
 ///
 /// - un refus CONNU du serveur (`com_envoyer_message` et
-///   `com_envoyer_message_interne` ne levent que ceux-la) : [EnvoiRefuse], sa
-///   vraie phrase, jamais reessaye ni dit « connexion » : 42501 (plus le droit
-///   d'ecrire, conversation fermee), 22023 et 23514 (texte vide ou trop long),
-///   53400 (limite du jour d'un candidat) ;
+/// `com_envoyer_message_interne` ne levent que ceux-la) : [EnvoiRefuse], sa
+/// vraie phrase, jamais reessaye ni dit « connexion » : 42501 (plus le droit
+/// d'ecrire, conversation fermee), 22023 et 23514 (texte vide ou trop long),
+/// 53400 (limite du jour d'un candidat) ;
 /// - une panne passagere (aucune reponse, delai depasse, passerelle en 5xx,
-///   session a renouveler, base surchargee, requete annulee, conflit de
-///   verrou, connexion perdue) : [EnvoiCoupe], reessaye par le fil sous la
-///   meme cle (jamais deux messages) ;
-/// - tout autre code : `null`, l'erreur reste un echec ordinaire, avec
-///   « Reessayer » et le brouillon garde (la regle K-59 n'est pas elargie).
+/// session a renouveler, base surchargee, requete annulee, conflit de verrou,
+/// connexion perdue) : [EnvoiCoupe], reessaye par le fil sous la meme cle
+/// (jamais deux messages) ;
+/// - tout autre code : `null`, l'erreur reste un echec ordinaire, avec «
+/// Reessayer » et le brouillon garde (la regle K-59 n'est pas elargie).
 ///
 /// Le classement se fait par TYPE (`is`), jamais par le nom du type : le nom
 /// est illisible dans le JavaScript minifie de l'application web.
@@ -1661,8 +1641,8 @@ ResumeFil resumeFilJson(
   final String? dernierTexte = messages.isEmpty
       ? null
       : texteOptionnel(messages.last, 'texte');
-  // IMAGES-CORRECTIF : une photo sans legende (texte de remplissage) s'apercoit
-  // « Photo » ; le serveur ne rend ni une image en attente ni un depot annule.
+  // Une photo sans legende (texte de remplissage) s'apercoit « Photo » ; le
+  // serveur ne rend ni une image en attente ni un depot annule.
   final bool photoSeule =
       dernierTexte != null &&
       ImageMessage.depuisJson(messages.last['image']) != null &&
@@ -1681,7 +1661,7 @@ ResumeFil resumeFilJson(
     apercuPhoto: photoSeule,
     dernierMessageLe: instantOptionnel(fil, 'dernier_message_le'),
     attention: _attention(fil['non_lus']),
-    // NOUVEAU-FILS : un serveur plus ancien ne rend pas la cle (faux).
+    // Un serveur plus ancien ne rend pas la cle (faux).
     nouveau: fil['nouveau'] == true,
   );
 }
@@ -1727,9 +1707,9 @@ FilMetier filMetierJson(
   );
 }
 
-/// C3 PHOTOS DU CHAT : les miniatures d'un fil en attente d'un appel groupe.
-/// Ce qu'un appel de secours rend : les images lues, et celles dont la
-/// lecture de R2 a echoue un instant (C3, revue du 04/12, point 3).
+/// C3 PHOTOS DU CHAT : les miniatures d'un fil en attente d'un appel groupe. Ce
+/// qu'un appel de secours rend : les images lues, et celles dont la lecture de
+/// R2 a echoue un instant.
 typedef _LuesOctets = ({
   Map<String, AdresseImage> lues,
   Set<String> passageres,
@@ -1742,8 +1722,6 @@ class _LotOctets {
   bool envoye = false;
 }
 
-/// Revue finale du 04/12, point 4 : une lecture d'image complete qui attend
-/// son tour.
 class _TourComplet {
   /// Reveillee quand une place se libere, ou a l'abandon.
   final Completer<void> reveil = Completer<void>();

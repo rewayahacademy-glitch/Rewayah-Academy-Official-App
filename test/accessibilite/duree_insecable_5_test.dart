@@ -50,7 +50,7 @@ const String _nbsp = ' ';
 const String _lrm = '‎';
 
 /// Le defaut releve par la relecture, tel qu'il etait dans
-/// `lib/core/widgets/data_collection.dart` (DUREE-INSECABLE-4).
+/// `lib/core/widgets/data_collection.dart`.
 const String _libelleCorrige =
     r"label: '${colonne.titre} : ${sansAncre(colonne.texte(ligne))}',";
 const String _libelleFautif =
@@ -212,6 +212,14 @@ List<File> _libAvec(File copie) => <File>[
       f,
 ];
 
+/// Un ecran qui remplit une colonne avec une duree, et le composant [copie].
+/// La garde lit `lib/` entier une seule fois, dans la partie 2 : chaque lecture
+/// coute une minute et demie, et chaque mutation la refaisait.
+List<File> _ecranAvec(File copie) => <File>[
+  File('lib/features/admin_comptes/comptes_page.dart'),
+  copie,
+];
+
 void main() {
   group(
     '1. Mode tableau : libelle parle de la cellule sans ancre au milieu',
@@ -258,8 +266,8 @@ void main() {
     },
   );
 
-  // Reprise (relecture adverse) : a 1440 px en RTL, l'identifiant passait
-  // a la ligne a son trait d'union (« TEACHER- / AS-000001 »).
+  // Reprise (relecture adverse) : a 1440 px en RTL, l'identifiant passait a la
+  // ligne a son trait d'union.
   for (final TextDirection sens in TextDirection.values) {
     testWidgets('Comptes, 1440 px, ${sens.name} : l\'identifiant tient sur '
         'une ligne', (WidgetTester tester) async {
@@ -290,12 +298,6 @@ void main() {
         reason: '${_libelles(tester)}',
       );
       semantique.dispose();
-      // DUREE-FOND-1 : l'identifiant de Comptes est tenu sur une ligne par
-      // COUPE-MOTS-4 sur la ligne reunie (identifiantInsecable,
-      // TexteSansCoupure, test/features/coupe_mots_4/comptes_identifiant_test),
-      // et non par la colonne `insecable` de cette branche, non reprise
-      // (disposition de DataCollection reservee a COUPE-MOTS-FOND-1, decide
-      // par delegation le 10/10).
     }, skip: true);
   }
 
@@ -315,10 +317,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(t.admin.comptes.colonneIdentifiant), findsNothing);
     expect(find.textContaining('TEACHER-AS-000001'), findsOneWidget);
-    // DUREE-FOND-1 : le repli en cartes a texte agrandi touche la
-    // disposition de DataCollection, reservee a COUPE-MOTS-FOND-1 pendant ce
-    // lot ; seule la correction des ancres y est reprise (decide par
-    // delegation le 10/10). Le test reste ecrit pour la reunion.
+    // Le test reste ecrit pour la reunion.
   }, skip: true);
 
   testWidgets('Qualite, 390 px : la collection repliee en cartes dans le '
@@ -503,14 +502,14 @@ Widget seule(Seance s) => Text(s.duree);
         .readAsStringSync();
 
     /// Une copie de data_collection.dart ou [avant] est remplace par
-    /// [apres] ; la garde lancee sur lib/ avec cette copie.
+    /// [apres] ; la garde lancee sur un ecran avec cette copie.
     List<AncreGlissee> garde(String avant, String apres) {
       expect(source, contains(avant));
       final Directory dossier = Directory.systemTemp.createTempSync('dc5b');
       addTearDown(() => dossier.deleteSync(recursive: true));
       final File fautif = File('${dossier.path}/data_collection.dart')
         ..writeAsStringSync(source.replaceFirst(avant, apres));
-      return ancresGlissees(_libAvec(fautif))
+      return ancresGlissees(_ecranAvec(fautif))
           .where((AncreGlissee a) => a.fichier == fautif.path)
           .toList();
     }
@@ -518,8 +517,8 @@ Widget seule(Seance s) => Text(s.duree);
     const String cellule =
         '    return Semantics(\n'
         r"      label: '${colonne.titre} : ${sansAncre(colonne.texte(ligne))}',";
-    // COUPE-MOTS-FOND-1 : le resume ecarte la valeur deja affichee en tete
-    // de carte ; la mutation remplace toujours le resume entier.
+    // Le resume ecarte la valeur deja affichee en tete de carte ; la mutation
+    // remplace toujours le resume entier.
     const String resume =
         '    final String resume = enchainer(\n'
         '      secondaires\n'
@@ -664,7 +663,7 @@ String ailleurs(int l) {
       addTearDown(() => dossier.deleteSync(recursive: true));
       final File fautif = File('${dossier.path}/data_collection.dart')
         ..writeAsStringSync(source.replaceFirst(_libelleCorrige, apres));
-      return ancresGlissees(_libAvec(fautif))
+      return ancresGlissees(_ecranAvec(fautif))
           .where((AncreGlissee a) => a.fichier == fautif.path)
           .toList();
     }

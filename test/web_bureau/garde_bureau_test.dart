@@ -72,12 +72,12 @@ final List<String> _details = <String>[];
 const String _fichier = 'test/web_bureau/exceptions_bureau.txt';
 const bool _ecrire = bool.fromEnvironment('GARDE_BUREAU_ECRIRE');
 
-/// Les exceptions ecrites de la definition (§7) : ni barre laterale ni fil
-/// attendus. Elles ne sont pas rendues (porte, salle, pages d'entree).
+/// Les exceptions ecrites de la definition : ni barre laterale ni fil attendus.
+/// Elles ne sont pas rendues (porte, salle, pages d'entree).
 bool _horsDefinition(String modele) =>
     modele == Routes.racine ||
     modele == Routes.salle ||
-    // La salle d'observation (§7, exception permanente, plein ecran).
+    // La salle d'observation.
     modele.startsWith('/tc/observation') ||
     // La projection des classes sur grand ecran (CL-E2, maquette : plein
     // ecran, sortie par Echap), sans coque par construction.
@@ -88,8 +88,7 @@ bool _horsDefinition(String modele) =>
     modele.startsWith('/attente') ||
     modele.startsWith('/juridique') ||
     modele.startsWith('/avis') ||
-    // Page d'entree publique, ouverte depuis les courriels avant connexion
-    // (H14-B, pilote 18/12).
+    // Page d'entree publique, ouverte depuis les courriels avant connexion.
     modele == Routes.installer ||
     modele == Routes.bienvenue ||
     modele == Routes.accesRefuse ||
@@ -133,7 +132,7 @@ List<String> _mesurer(WidgetTester tester, PlanFil? plan, String chemin) {
       plan.racines.containsKey(chemin) ||
       plan.accueil.chemin == chemin;
   if (!racine && !fil) infractions.add('B3');
-  // B4 : un texte suivi (plus de 68 caracteres) ne depasse pas 800 px.
+  // Un texte suivi (plus de 68 caracteres) ne depasse pas 800 px.
   for (final Element e in find.byType(RichText).evaluate()) {
     final RenderObject? r = e.renderObject;
     if (r is RenderParagraph &&
@@ -144,9 +143,9 @@ List<String> _mesurer(WidgetTester tester, PlanFil? plan, String chemin) {
       break;
     }
   }
-  // B6 : la tete FIXE de la page mesure au plus 160 px. Une tete qui defile
-  // avec le corps (elle est sous un `Scrollable` de la page) n'est pas collee
-  // au-dessus du contenu : elle n'est pas concernee.
+  // La tete FIXE de la page mesure au plus 160 px. Une tete qui defile avec le
+  // corps (elle est sous un `Scrollable` de la page) n'est pas collee au-dessus
+  // du contenu : elle n'est pas concernee.
   for (final Element e in find.byKey(PageShell.teteKey).evaluate()) {
     final RenderObject? r = e.renderObject;
     if (r is RenderBox &&
@@ -158,7 +157,7 @@ List<String> _mesurer(WidgetTester tester, PlanFil? plan, String chemin) {
       break;
     }
   }
-  // B7 : la zone d'action collee mesure au plus 96 px.
+  // La zone d'action collee mesure au plus 96 px.
   for (final Element e in find.byKey(PageShell.zoneActionKey).evaluate()) {
     final RenderObject? r = e.renderObject;
     if (r is RenderBox && r.hasSize && r.size.height > 96) {
@@ -166,7 +165,7 @@ List<String> _mesurer(WidgetTester tester, PlanFil? plan, String chemin) {
       break;
     }
   }
-  // B5 : le bouton dessine (sa boite peinte), pas la rangee qui le porte.
+  // Le bouton dessine (sa boite peinte), pas la rangee qui le porte.
   for (final Element e in find.byType(ActionPrincipale).evaluate()) {
     final Finder peint = find.descendant(
       of: find.byWidget(e.widget),

@@ -1,17 +1,17 @@
-/// CADRE-ECRAN (pilote, 07/11/2026) : la page ou le candidat enseignant lit
-/// et accepte le cadre religieux et pedagogique.
+/// La page ou le candidat enseignant lit et accepte le cadre religieux et
+/// pedagogique.
 ///
-/// Avant elle, aucun candidat ne pouvait envoyer sa candidature : le portail
-/// et la carte du recapitulatif menaient a la page des accords, qui ne
-/// presente pas le cadre ; on tournait en rond.
+/// Avant elle, aucun candidat ne pouvait envoyer sa candidature : le portail et
+/// la carte du recapitulatif menaient a la page des accords, qui ne presente
+/// pas le cadre ; on tournait en rond.
 ///
 /// - Le texte et sa version sont lus sur le serveur ([texteCadreProvider]),
-///   jamais ecrits ici. Le texte ne s'affiche que si sa version est celle que
-///   le serveur exige (`cadreReligieux.versionRequise` du dossier).
+/// jamais ecrits ici. Le texte ne s'affiche que si sa version est celle que le
+/// serveur exige (`cadreReligieux.versionRequise` du dossier).
 /// - L'acceptation passe par le mecanisme des consentements existant
-///   (`PortConsentements.accepter`, comme le code de conduite), donc par la
-///   policy `contract_acceptances_cadre_religieux_candidat` : le serveur
-///   decide, l'ecran relit le dossier et dit ce que le serveur rend.
+/// (`PortConsentements.accepter`, comme le code de conduite), donc par la
+/// policy `contract_acceptances_cadre_religieux_candidat` : le serveur decide,
+/// l'ecran relit le dossier et dit ce que le serveur rend.
 /// - Accepte, la page propose « Completer ma candidature ».
 ///
 /// Les cinq etats : chargement (squelette), contenu (le texte, la case et le
@@ -204,8 +204,8 @@ class _ContenuCadreEtat extends ConsumerState<ContenuCadre> {
             libelle: widget.candidature.questionnaireOuvert
                 ? t.recrutement.portail.completer
                 : t.commun.retour,
-            // H19-G : « Retour » recule d'un pas (la page est empilee) ;
-            // « Completer » mene au formulaire.
+            // « Retour » recule d'un pas (la page est empilee) ; « Completer »
+            // mene au formulaire.
             onPress: () => widget.candidature.questionnaireOuvert
                 ? GoRouter.of(context).go(Routes.attenteCandidature)
                 : retourBureau(context, repli: Routes.attente),

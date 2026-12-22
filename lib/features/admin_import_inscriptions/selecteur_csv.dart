@@ -1,4 +1,4 @@
-/// IMM-ACCUEIL-FRONT : d'ou vient le fichier CSV de l'import.
+/// D'ou vient le fichier CSV de l'import.
 ///
 /// Une interface, parce qu'aucun test ne peut ouvrir une boite de dialogue
 /// native. Le selecteur reel utilise `file_picker` (deja une dependance de

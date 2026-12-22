@@ -1,9 +1,9 @@
-// L'adaptateur Supabase de la veille des messages (MESSAGERIE-TEMPS-REEL,
-// 14/11/2026) : un canal Realtime abonne aux insertions et modifications de
-// `public.com_signaux` (migration 20261125800000), filtrees sur la personne.
+// L'adaptateur Supabase de la veille des messages : un canal Realtime abonne
+// aux insertions et modifications de `public.com_signaux` (migration
+// 20261125800000), filtrees sur la personne.
 //
-// Le filtre de la ligne n'est qu'une economie : la RLS de la table (chacun
-// sa ligne) est appliquee par Realtime avec le jeton de l'abonne. Le paquet ne
+// Le filtre de la ligne n'est qu'une economie : la RLS de la table (chacun sa
+// ligne) est appliquee par Realtime avec le jeton de l'abonne. Le paquet ne
 // porte ni texte ni nom ; seuls l'identifiant du fil et la nature sont lus.
 
 import 'dart:async';

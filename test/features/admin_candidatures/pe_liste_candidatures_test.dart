@@ -1,14 +1,14 @@
-// PE-LISTE-CANDIDATURES (PE-C4, 20/11/2026) : la liste traitee par groupes.
+// La liste traitee par groupes.
 //
 // Ce que le test prouve (sur le double du port, donnees fictives) :
 // - « Selectionner la page », puis « Selectionner les N resultats » avec le
-//   nombre exact rendu par le serveur ; la selection suit l'ordre de la liste ;
+// nombre exact rendu par le serveur ; la selection suit l'ordre de la liste ;
 // - au-dela du plafond du serveur, les gestes restent offerts et le lot part
-//   avec les 200 premieres ;
+// avec les 200 premieres ;
 // - un filtre qui change retire la selection de tous les resultats ;
 // - les gestes groupes neufs : l'apercu dit qui ne sera pas concerne et
-//   pourquoi ; « Ecrire » exige son message ; le complement exige son element
-//   et part avec lui ;
+// pourquoi ; « Ecrire » exige son message ; le complement exige son element et
+// part avec lui ;
 // - le tri par anciennete est envoye au serveur et inscrit dans l'adresse.
 
 import 'package:flutter/material.dart';

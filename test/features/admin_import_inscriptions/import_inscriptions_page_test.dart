@@ -1,12 +1,12 @@
-// IMM-ACCUEIL-FRONT : l'ecran « Importer les inscriptions » de la direction.
+// L'ecran « Importer les inscriptions » de la direction.
 //
 // Ce que le test prouve : les cinq etats (chargement, contenu, vide, erreur,
 // hors ligne) et le port absent ; la double verification et l'acces refuse ;
 // l'apercu ligne par ligne avec ses erreurs ; l'essai a blanc du serveur ;
 // l'envoi (confirmation, options par foyer et pour tout le lot, un fichier a
 // point-virgule repart en virgules) ; le resultat (crees, deja presents,
-// refuses avec motif, invitations) ; une coupure laisse l'import « non
-// confirme » et se rejoue ; 320 px, texte x2, LTR et RTL.
+// refuses avec motif, invitations) ; une coupure laisse l'import « non confirme
+// » et se rejoue ; 320 px, texte x2, LTR et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -532,7 +532,7 @@ void main() {
       expect(find.text(a.resultat.personnesCreees), findsOneWidget);
       expect(find.text(a.resultat.personnesPresentes), findsOneWidget);
       expect(find.text(a.resultat.invitations), findsOneWidget);
-      // I1 : les familles s'invitent juste sous la carte ; rien ne part seul.
+      // Les familles s'invitent juste sous la carte ; rien ne part seul.
       expect(find.text(t.i1.import.invitationsAide), findsOneWidget);
       expect(_cle('import-invitations-familles'), findsOneWidget);
       // Les lignes refusees gardent leur motif.

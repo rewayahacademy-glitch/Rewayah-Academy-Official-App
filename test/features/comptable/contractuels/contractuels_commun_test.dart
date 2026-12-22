@@ -1,5 +1,5 @@
-// CPT-CTR-1 : la lecture d'un montant saisi (entier en unites mineures, sans
-// flottant) et les quatre zones de W06.
+// La lecture d'un montant saisi (entier en unites mineures, sans flottant) et
+// les quatre zones de W06.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/port_obligations_contractuels.dart';

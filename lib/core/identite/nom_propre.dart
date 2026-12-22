@@ -1,7 +1,7 @@
-// NOM-PROPRE (INCIDENT-CANDIDATS, directeur, 14/11/2026) : un prenom et un nom
-// s'ecrivent en lettres (toutes ecritures, signes diacritiques compris),
-// espaces, trait d'union et apostrophes ; au moins deux lettres ; ni chiffre,
-// ni symbole, ni emoji. Meme regle que `private.nom_propre_valide` (migration
+// Un prenom et un nom s'ecrivent en lettres (toutes ecritures, signes
+// diacritiques compris), espaces, trait d'union et apostrophes ; au moins deux
+// lettres ; ni chiffre, ni symbole, ni emoji. Meme regle que
+// `private.nom_propre_valide` (migration
 // 20261125950000) : le serveur decide, l'ecran previent avant l'envoi.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';

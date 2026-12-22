@@ -37,10 +37,6 @@ import 'feuille_micro_bloque.dart';
 import 'temoin_micro.dart' show BarresVoix, VoixLocale;
 import 'vue_seance.dart';
 
-/// Pilote (26/10/2026, C1, C2, C4) : les commandes posees sur la page (la
-/// capsule, le profil, la pilule de l'appel, « Commandes », le zoom) sont une
-/// couche sombre dans les deux themes ([AppPalette.coucheSalle]) : leur
-/// contenu se rend dans le theme sombre, encres claires.
 class CoucheSalle extends StatelessWidget {
   const CoucheSalle({required this.child, super.key});
 
@@ -67,25 +63,24 @@ enum FondBoutonAppel {
   /// Disque plein de la paire primaire : Camera, en guidee (Q1).
   primaire,
 
-  /// Surface surelevee, icone a l'encre de succes : Reseau (image CLV-06).
+  /// Surface surelevee, icone a l'encre de succes : Reseau.
   reseau,
 }
 
 /// Quitter la seance, apres confirmation : le dock (Quitter) et l'icone de
 /// sortie de l'en-tete guide passent par la meme question.
 ///
-/// Enseignant ([cahier], celui qui conduit la seance) : « Quitter et ouvrir
-/// le cahier », la suite est le cahier de transmission (S l.861-863). Jamais
-/// « Terminer pour tous » ni « Prolonger ». Le rail enseignant passe aussi par
+/// Enseignant ([cahier], celui qui conduit la seance) : « Quitter et ouvrir le
+/// cahier », la suite est le cahier de transmission (S l.861-863). Jamais «
+/// Terminer pour tous » ni « Prolonger ». Le rail enseignant passe aussi par
 /// cette question.
 ///
-/// SORTIE-SALLE (directeur, 11/11/2026) : la consequence se dit avant le
-/// choix (K-58). Quand l'appel peut continuer hors de l'ecran ([reduire]
-/// renseigne : la salle l'a confie au controleur de session), la question
-/// propose d'abord « Reduire la salle » (le seul bouton plein, recommande :
-/// la classe continue d'entendre), puis « Quitter » (alerte douce), puis
-/// « Rester ». Sans [reduire], aucun bouton qui ne pourrait pas aboutir :
-/// la confirmation simple d'avant, aux mots precises.
+/// La consequence se dit avant le choix (K-58). Quand l'appel peut continuer
+/// hors de l'ecran ([reduire] renseigne : la salle l'a confie au controleur de
+/// session), la question propose d'abord « Reduire la salle » (le seul bouton
+/// plein, recommande : la classe continue d'entendre), puis « Quitter » (alerte
+/// douce), puis « Rester ». Sans [reduire], aucun bouton qui ne pourrait pas
+/// aboutir : la confirmation simple d'avant, aux mots precises.
 Future<void> confirmerQuitterSeance(
   BuildContext context,
   VoidCallback quitter, {
@@ -105,8 +100,6 @@ Future<void> confirmerQuitterSeance(
           ? t.salle.sortie.conduite
           : t.salle.seance.quitterConsequence,
       libelleConfirmer: cahier ? libelleQuitter : t.salle.quitter,
-      // Spec CLV-06, textes exacts : « Rester » et « Quitter et ouvrir le
-      // cahier ».
       libelleAnnuler: cahier ? t.salle.seance.rester : null,
     );
     if (confirme) quitter();
@@ -243,10 +236,9 @@ class BoutonAppel extends StatelessWidget {
   /// place de l'icone, rien d'autre ne change.
   final bool enCours;
 
-  /// BARRE-ORDINATEUR (directeur, 11/11/2026), tuile nommee seulement : un
-  /// panneau ouvert ou le tableau montre ([TonTuileSalle.ouvert], un trait
-  /// sous l'icone) ; `null` : ni l'un ni l'autre. L'aplat lilas ([retenu])
-  /// reste a l'outil tenu.
+  /// Tuile nommee seulement : un panneau ouvert ou le tableau montre
+  /// ([TonTuileSalle.ouvert], un trait sous l'icone) ; `null` : ni l'un ni
+  /// l'autre. L'aplat lilas ([retenu]) reste a l'outil tenu.
   final bool? ouvert;
 
   /// L'icone pleine ([AppIcon.actif]) : deuxieme signal d'un etat tenu ou
@@ -265,11 +257,8 @@ class BoutonAppel extends StatelessWidget {
   /// (standard du 24/10, telephone).
   final String? nom;
 
-  /// Un outil ou un panneau (Bibliotheque, Pointeur, Ecrire, Eleves) : la
-  /// regle des bascules du lot 3 (25/10/2026), comme le tableau : retenu ou
-  /// ouvert, sombre neutre ; ferme, violet de marque. Jamais la couleur
-  /// primaire seule, qui se confondait avec un micro coupe. `null` : bouton
-  /// ordinaire.
+  /// Jamais la couleur primaire seule, qui se confondait avec un micro coupe.
+  /// `null` : bouton ordinaire.
   final bool? retenu;
 
   /// Le noeud de focus du bouton : la salle y rend le focus a la fermeture
@@ -285,18 +274,17 @@ class BoutonAppel extends StatelessWidget {
   final VoidCallback onPress;
   final FondBoutonAppel fond;
 
-  /// Faux : le bouton reste rendu mais ne repond pas (Micro et Camera
-  /// pendant la reconnexion, lot CL-7, UX_REVIEW U1). Aucun gris (K-56) :
-  /// sa couleur reste celle de son etat.
+  /// Faux : le bouton reste rendu mais ne repond pas. Aucun gris (K-56) : sa
+  /// couleur reste celle de son etat.
   final bool actif;
 
   /// `null` : bouton ordinaire. Sinon l'etat de la bascule (vrai : active).
   final bool? bascule;
 
-  /// Sans effet depuis le lot salle 3 (pilote, 25/10/2026, « active =
-  /// neutre ») : le tableau suit la regle des autres bascules, ouvert sombre
-  /// neutre, ferme violet de marque (son icone ne change pas d'un etat a
-  /// l'autre : la teinte et le libelle portent l'etat). Garde pour l'appelant.
+  /// Sans effet depuis le lot salle 3 : le tableau suit la regle des autres
+  /// bascules, ouvert sombre neutre, ferme violet de marque (son icone ne
+  /// change pas d'un etat a l'autre : la teinte et le libelle portent l'etat).
+  /// Garde pour l'appelant.
   final bool ouvertPrimaire;
 
   @override
@@ -309,8 +297,8 @@ class BoutonAppel extends StatelessWidget {
       // l'aplat lilas de la tuile ; sinon, la tuile au repos.
       _ when retenu != null => TonAppel.actif,
       false => TonAppel.coupe,
-      // SALLE-UN-SEUL-CORPS : ouverte, le fond de la barre ; le signe vivant
-      // est pose par-dessus ([TemoinBoutonMicro]).
+      // Ouverte, le fond de la barre ; le signe vivant est pose par-dessus
+      // ([TemoinBoutonMicro]).
       true || null => TonAppel.actif,
     };
     final String semantique = libelleSemantique ?? libelle;
@@ -320,7 +308,7 @@ class BoutonAppel extends StatelessWidget {
     final String lu = enCours
         ? '$acteEtEtat, ${t.commun.chargement}'
         : acteEtEtat;
-    // Ordinateur (plan du 26/10/2026) : la tuile nommee de la barre sombre.
+    // Ordinateur : la tuile nommee de la barre sombre.
     final String? leNom = nom;
     if (leNom != null) {
       final String? touche = raccourci;
@@ -400,31 +388,28 @@ class DockSeance extends StatelessWidget {
   /// l'enseignant : c'est la barre entiere qui la porte, une seule fois.
   final Key? cleDock;
 
-  /// GRILLE-COMMANDES (11/11/2026) : faux dans la barre du telephone de
-  /// l'enseignant, ou « Reduire la salle » est en haut (la fleche de retour
-  /// de la capsule) et dans la question de Quitter, jamais dans la barre.
+  /// Faux dans la barre du telephone de l'enseignant, ou « Reduire la salle »
+  /// est en haut (la fleche de retour de la capsule) et dans la question de
+  /// Quitter, jamais dans la barre.
   final bool avecReduire;
 
-  /// RUBAN-TELEPHONE (directeur, 11/11/2026, cahier §8) : vrai quand la salle
-  /// pose la phrase d'etat de l'eleve en haut ([StatutMicroEnAttente]) : la pilule ne la porte plus au-dessus d'elle.
+  /// Vrai quand la salle pose la phrase d'etat de l'eleve en haut
+  /// ([StatutMicroEnAttente]) : la pilule ne la porte plus au-dessus d'elle.
   final bool statutEnTete;
 
-  /// CORAN-GRAND (directeur, 11/11/2026), avec [nommee] : les tuiles se
-  /// posent l'une sous l'autre, a la largeur de la colonne des commandes de
-  /// l'ordinateur, dans le meme ordre.
+  /// Avec [nommee] : les tuiles se posent l'une sous l'autre, a la largeur de
+  /// la colonne des commandes de l'ordinateur, dans le meme ordre.
   final bool colonne;
 
-  /// BARRE-ORDINATEUR (11/11/2026) : les raccourcis clavier sont actifs ;
-  /// chaque tuile nommee montre sa touche dans l'infobulle (M, V, T).
+  /// Les raccourcis clavier sont actifs ; chaque tuile nommee montre sa touche
+  /// dans l'infobulle (M, V, T).
   final bool raccourcis;
 
-  /// Plan de composition du 26/10/2026 (Q1) : sur ordinateur, chaque bouton
-  /// porte son nom dessous ([BoutonAppel.nom]).
   final bool nommee;
 
-  /// Fiche 1 (26/10/2026), ligne 4 : la pilule de l'enseignant au telephone,
-  /// des disques nommes (Micro, Camera, Eleves, Quitter) sur la pilule
-  /// sombre ; une bascule coupee porte son etat pour nom (« Micro coupé »).
+  /// Fiche 1, ligne 4 : la pilule de l'enseignant au telephone, des disques
+  /// nommes (Micro, Camera, Eleves, Quitter) sur la pilule sombre ; une bascule
+  /// coupee porte son etat pour nom (« Micro coupé »).
   final bool rond;
 
   bool get _nommee => nommee || rond;
@@ -449,8 +434,8 @@ class DockSeance extends StatelessWidget {
   final bool microOuvert;
   final bool cameraAllumee;
 
-  /// VIDEO-SOBRE : la camera est coupee d'elle-meme ([EtatLocalSeance
-  /// .imageRetenue]) : la commande dit que l'image n'est pas envoyee.
+  /// La camera est coupee d'elle-meme ([EtatLocalSeance .imageRetenue]) : la
+  /// commande dit que l'image n'est pas envoyee.
   final bool imageRetenue;
 
   /// Le micro ou la camera n'a pas encore repondu a l'appui
@@ -460,13 +445,13 @@ class DockSeance extends StatelessWidget {
   /// Voir [microEnAttente].
   final bool cameraEnAttente;
 
-  /// Faux dans la barre du telephone de l'enseignant (arbitrage du pilote du
-  /// 04/12, barre sous 840) : la case garde « Camera », jamais une barre
-  /// passee en icones ; c'est l'annonce qui dit l'image non envoyee.
+  /// Faux dans la barre du telephone de l'enseignant : la case garde « Camera
+  /// », jamais une barre passee en icones ; c'est l'annonce qui dit l'image non
+  /// envoyee.
   final bool imageDansLeNom;
 
   /// Le support occupe l'ecran (focus local) : « Reduire » est rendu avant
-  /// Quitter, pour en sortir (TB-2).
+  /// Quitter, pour en sortir.
   final bool agrandi;
 
   Widget? _bouton(BuildContext context, CommandeDock commande) {
@@ -493,8 +478,8 @@ class DockSeance extends StatelessWidget {
           icone: (cameraAllumee ? AppIcons.camera : AppIcons.cameraCoupee),
           bascule: cameraAllumee,
           enCours: cameraEnAttente,
-          // Le mot d'etat sous l'icone (ETATS-BTN-1) ; la reconnexion garde
-          // le nom de la commande, qu'elle dit indisponible.
+          // Le mot d'etat sous l'icone ; la reconnexion garde le nom de la
+          // commande, qu'elle dit indisponible.
           libelle: cameraAllumee
               ? t.salle.cameraAllumee
               : imageRetenue
@@ -511,9 +496,6 @@ class DockSeance extends StatelessWidget {
                   : t.salle.ouvrirCamera),
           actif: vue.commandesPublicationActives,
           fond: colore ? FondBoutonAppel.primaire : FondBoutonAppel.surface,
-          // Revue finale du 04/12 (point 2) : l'image retenue se dit dans
-          // le nom de la colonne de l'ordinateur ; sous 840 points, la case
-          // garde « Camera » (arbitrage du pilote du 04/12).
           nom: _nommee
               ? (!cameraAllumee && imageRetenue && imageDansLeNom
                     ? t.videoSobre.imageNonEnvoyee
@@ -526,8 +508,8 @@ class DockSeance extends StatelessWidget {
           raccourci: nommee && raccourcis && cameraAllumee ? 'V' : null,
           onPress: camera,
         );
-        // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : la camera allumee
-        // porte le meme signe que le micro ouvert (la pastille ; sans voix).
+        // La camera allumee porte le meme signe que le micro ouvert (la
+        // pastille ; sans voix).
         return cameraAllumee
             ? TemoinBoutonMicro(
                 rond: !_nommee,
@@ -544,8 +526,8 @@ class DockSeance extends StatelessWidget {
         return BoutonAppel(
           key: const ValueKey<String>('bouton-agrandir'),
           icone: noms.icone,
-          // Bascule a deux etats comme micro et camera (ETATS-BTN-1) : plein
-          // quand le support occupe l'ecran, contour seul sinon, mot d'etat.
+          // Bascule a deux etats comme micro et camera : plein quand le support
+          // occupe l'ecran, contour seul sinon, mot d'etat.
           bascule: agrandi,
           libelle: noms.etat,
           libelleSemantique: noms.semantique,
@@ -566,14 +548,13 @@ class DockSeance extends StatelessWidget {
         final VoidCallback? tableau = actions.onTableau;
         if (tableau == null) return null;
         final bool ouvert = vue.tableauOuvert;
-        // Une bascule comme micro et camera (ETATS-BTN-1) : disque plein
-        // quand le tableau est ouvert, mot d'etat dessous.
+        // Une bascule comme micro et camera : disque plein quand le tableau est
+        // ouvert, mot d'etat dessous.
         //
-        // BARRE-ORDINATEUR (directeur, 11/11/2026), sur ordinateur : le
-        // tableau n'est plus une bascule « coupee » en violet (le violet,
-        // tableau ferme, se lisait « Tableau allume » sur le Coran) ; c'est
-        // un support montre a la classe : ferme au repos, ouvert avec le
-        // trait, l'icone pleine et l'etat lu. Son icone est celle du
+        // Sur ordinateur : le tableau n'est plus une bascule « coupee » en
+        // violet (le violet, tableau ferme, se lisait « Tableau allume » sur le
+        // Coran) ; c'est un support montre a la classe : ferme au repos, ouvert
+        // avec le trait, l'icone pleine et l'etat lu. Son icone est celle du
         // tableau, plus celle d'Ecrire.
         return BoutonAppel(
           key: const ValueKey<String>('bouton-tableau'),
@@ -600,7 +581,7 @@ class DockSeance extends StatelessWidget {
           icone: AppIcons.raccrocher,
           libelle: t.salle.quitter,
           libelleSemantique: t.salle.seance.sortir,
-          // SALLE-1E (13) : apres la fin, l'action de fin est la seule pleine.
+          // Apres la fin, l'action de fin est la seule pleine.
           fond: vue.apresLaFin
               ? FondBoutonAppel.surface
               : FondBoutonAppel.alerte,
@@ -609,31 +590,30 @@ class DockSeance extends StatelessWidget {
             context,
             quitter,
             cahier: vue.quitterOuvreCahier,
-            // SORTIE-SALLE : `onRetour` n'est donne par `/salle` que si
-            // l'appel continue hors de l'ecran ; la question propose alors
-            // de reduire la salle plutot que d'en sortir (jamais en
-            // Interface guidee, voir `_boutonReduire`).
+            // `onRetour` n'est donne par `/salle` que si l'appel continue hors
+            // de l'ecran ; la question propose alors de reduire la salle plutot
+            // que d'en sortir (jamais en Interface guidee, voir
+            // `_boutonReduire`).
             reduire: vue.role == RoleSeance.guidee ? null : actions.onRetour,
           ),
         );
     }
   }
 
-  /// SORTIE-SALLE (directeur, 11/11/2026) : « Reduire la salle », la seance
-  /// continue et la barre « Seance toujours en direct » y ramene. Seulement
-  /// sur tablette et ordinateur (la barre nommee [nommee], ou la pilule de
-  /// l'eleve) : au telephone, la pilule micro · camera · quitter ne grossit
-  /// pas (fiche 1), et le geste est propose par la question de Quitter et
-  /// par le retour du telephone. Rendu seulement quand l'appel peut
-  /// continuer hors de l'ecran ([ActionsSeance.onRetour] renseigne).
+  /// « Reduire la salle », la seance continue et la barre « Seance toujours en
+  /// direct » y ramene. Seulement sur tablette et ordinateur (la barre nommee
+  /// [nommee], ou la pilule de l'eleve) : au telephone, la pilule micro ·
+  /// camera · quitter ne grossit pas (fiche 1), et le geste est propose par la
+  /// question de Quitter et par le retour du telephone. Rendu seulement quand
+  /// l'appel peut continuer hors de l'ecran ([ActionsSeance.onRetour]
+  /// renseigne).
   Widget? _boutonReduire(BuildContext context) {
     final VoidCallback? reduire = actions.onRetour;
     // L'Interface guidee (un mode d'affichage, pas un droit) garde un seul
-    // geste de sortie : un enfant seul ne doit pas laisser l'appel ouvert
-    // sans le voir.
-    // SALLE-1E (14) : apres la fin, une seule facon de sortir.
-    // SALLE-1E (15) : l'eleve n'a pas une fleche sans mot dans sa barre ;
-    // « Reduire » lui est propose par la question de « Quitter ».
+    // geste de sortie : un enfant seul ne doit pas laisser l'appel ouvert sans
+    // le voir. Apres la fin, une seule facon de sortir. L'eleve n'a pas une
+    // fleche sans mot dans sa barre ; « Reduire » lui est propose par la
+    // question de « Quitter ».
     if (reduire == null ||
         vue.apresLaFin ||
         (!nommee && vue.role == RoleSeance.eleve) ||
@@ -660,13 +640,13 @@ class DockSeance extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
-    // MICRO-AVANT-ENSEIGNANT : la phrase d'attente du micro, au-dessus du dock.
+    // La phrase d'attente du micro, au-dessus du dock.
     final String? texteMicro = vue.texteMicroEnAttente;
     final Widget? statutCamera = statutEnTete || texteMicro == null
         ? null
         : StatutMicroEnAttente(texte: texteMicro);
-    // TB-2 : tant que le focus local est actif ([agrandi]), sa sortie reste
-    // dans la pilule, avant Quitter.
+    // Tant que le focus local est actif ([agrandi]), sa sortie reste dans la
+    // pilule, avant Quitter.
     final List<CommandeDock> voulues = <CommandeDock>[
       for (final CommandeDock c in commandes ?? vue.commandesDock)
         if (vue.commandesDock.contains(c)) c,
@@ -688,14 +668,13 @@ class DockSeance extends StatelessWidget {
       if (commande == CommandeDock.quitter) {
         boutons.addAll(avantQuitter);
         if (plus != null) boutons.add(plus!);
-        // SORTIE-SALLE : les deux gestes cote a cote, jamais confondus.
+        // Les deux gestes cote a cote, jamais confondus.
         if (reduire != null) boutons.add(reduire);
       }
       final Widget? bouton = _bouton(context, commande);
       if (bouton != null) boutons.add(bouton);
-      // SALLE-CONFORT-ELEVE (pilote, 12/12/2026) : le geste standard des
-      // applications de visio, a cote de la camera ; l'enseignant garde sa
-      // ligne du tiroir « Plus » (CHANGER-CAMERA-2).
+      // Le geste standard des applications de visio, a cote de la camera ;
+      // l'enseignant garde sa ligne du tiroir « Plus ».
       final Future<String?> Function()? changer = actions.onChangerCamera;
       if (commande == CommandeDock.camera &&
           bouton != null &&
@@ -710,25 +689,23 @@ class DockSeance extends StatelessWidget {
       boutons.addAll(avantQuitter);
       if (plus != null) boutons.add(plus!);
     }
-    // SALLE-CONFORT-ELEVE : la phrase d'un echec du changement de camera se
-    // pose au-dessus de la barre.
+    // La phrase d'un echec du changement de camera se pose au-dessus de la
+    // barre.
     Widget hote(Widget barre) =>
         boutons.any((Widget b) => b is BoutonChangerCamera)
         ? HotePhraseCamera(child: barre)
         : barre;
-    // SALLE-1E (14) : plus rien a commander (apres la fin, seul dans la
-    // salle : la sortie est sur la scene) : ni pilule vide ni point.
+    // Plus rien a commander (apres la fin, seul dans la salle : la sortie est
+    // sur la scene) : ni pilule vide ni point.
     if (boutons.isEmpty && statutCamera == null) {
       return const SizedBox.shrink();
     }
-    // Ordinateur (plan du 26/10/2026) : les tuiles nommees se posent dans la
-    // barre sombre de la salle, sans pilule.
+    // Ordinateur : les tuiles nommees se posent dans la barre sombre de la
+    // salle, sans pilule.
     if (rond) {
       // Fiche 1, ligne 4 : la pilule sombre de l'appel, les disques nommes
-      // centres ; texte agrandi, elle passe sur deux rangees.
-      // Pilote C2 : la pilule sombre dans les deux themes, disques clairs.
-      // SALLE-UN-SEUL-CORPS (directeur, 11/12/2026) : la pilule prend la
-      // surface du theme courant (claire ou sombre), plus de couche sombre
+      // centres ; texte agrandi, elle passe sur deux rangees. La pilule prend
+      // la surface du theme courant (claire ou sombre), plus de couche sombre
       // imposee.
       return Center(
         heightFactor: 1,
@@ -793,7 +770,7 @@ class DockSeance extends StatelessWidget {
         padding: EdgeInsets.all(telephone ? AppSpacing.xs : AppSpacing.sm),
         // Les boutons gardent leur taille a toute echelle de texte ; si la
         // rangee ne tient plus en largeur, la pilule passe sur deux rangees,
-        // toujours sans mot (directeur, 24/10/2026).
+        // toujours sans mot.
         child: Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -816,11 +793,11 @@ class DockSeance extends StatelessWidget {
   }
 }
 
-/// SALLE-CONFORT-ELEVE : « Changer de camera » dans la barre de l'eleve,
-/// juste apres la camera. Meme composant que les autres commandes
-/// ([BoutonAppel]) ; [geste] rend la phrase de l'echec, ou `null`. La phrase
-/// se pose au-dessus de la barre, dans [HotePhraseCamera] (la camera d'avant
-/// reste allumee) ; on peut toujours reessayer, le bouton n'est jamais grise.
+/// « Changer de camera » dans la barre de l'eleve, juste apres la camera. Meme
+/// composant que les autres commandes ([BoutonAppel]) ; [geste] rend la phrase
+/// de l'echec, ou `null`. La phrase se pose au-dessus de la barre, dans
+/// [HotePhraseCamera] (la camera d'avant reste allumee) ; on peut toujours
+/// reessayer, le bouton n'est jamais grise.
 class BoutonChangerCamera extends StatefulWidget {
   const BoutonChangerCamera({
     required this.geste,
@@ -970,12 +947,11 @@ class BoutonPlusAppel extends StatelessWidget {
   );
 }
 
-/// MICRO-AVANT-ENSEIGNANT (directeur, 11/11/2026) : « Votre micro s'ouvrira
-/// quand votre enseignant sera là. », rendue au-dessus de la pilule a la
-/// place du bouton du micro que le serveur refuserait
-/// ([VueSeance.texteMicroEnAttente]). Un texte d'etat non interactif, lu avant le dock ; annonce par le lecteur
-/// d'ecran quand il apparait, et centre parce qu'il parle de la pilule qu'il
-/// surmonte.
+/// « Votre micro s'ouvrira quand votre enseignant sera là. », rendue au-dessus
+/// de la pilule a la place du bouton du micro que le serveur refuserait
+/// ([VueSeance.texteMicroEnAttente]). Un texte d'etat non interactif, lu avant
+/// le dock ; annonce par le lecteur d'ecran quand il apparait, et centre parce
+/// qu'il parle de la pilule qu'il surmonte.
 ///
 /// Il porte son propre fond (la surface des pilules de la salle, opaque) : a
 /// 320 points en texte x2, le dock flotte sur le support, et une phrase sans
@@ -997,9 +973,9 @@ class StatutMicroEnAttente extends StatelessWidget {
   );
 }
 
-/// Le fond des phrases d'etat de la salle : la surface des pilules (opaque),
-/// un filet qui la detache d'un support de meme couleur, et l'encre de cette
-/// surface pour le texte ([child]). Partage par [StatutMicroEnAttente] (RUBAN-TELEPHONE).
+/// Le fond des phrases d'etat de la salle : la surface des pilules (opaque), un
+/// filet qui la detache d'un support de meme couleur, et l'encre de cette
+/// surface pour le texte ([child]). Partage par [StatutMicroEnAttente].
 class FondStatutSalle extends StatelessWidget {
   const FondStatutSalle({required this.child, super.key});
 
@@ -1095,10 +1071,9 @@ class _BoutonMicroState extends State<_BoutonMicro> {
     final bool colore = vue.dockColore;
     // Bloque : jamais montre ouvert (P09.6).
     final bool ouvert = widget.microOuvert && !vue.microBloque;
-    // Le mot d'etat (ETATS-BTN-1) : « Micro ouvert » / « Micro coupe », en
-    // standard comme en guidee ; le nom de la commande (« Micro », « Parler »
-    // en guidee) reste dit par l'indisponibilite (reconnexion) et par l'acte
-    // lu.
+    // Le mot d'etat : « Micro ouvert » / « Micro coupe », en standard comme en
+    // guidee ; le nom de la commande (« Micro », « Parler » en guidee) reste
+    // dit par l'indisponibilite (reconnexion) et par l'acte lu.
     final String libelle = ouvert ? t.salle.microOuvert : t.salle.microCoupe;
     final Widget bouton = BoutonAppel(
       key: const ValueKey<String>('bouton-micro'),
@@ -1113,7 +1088,7 @@ class _BoutonMicroState extends State<_BoutonMicro> {
           ) ??
           (ouvert ? t.salle.fermerMicro : t.salle.ouvrirMicro),
       actif: vue.commandesPublicationActives,
-      // SALLE-UN-SEUL-CORPS : plus de vert ; ouvert, le violet de marque.
+      // Plus de vert ; ouvert, le violet de marque.
       fond: FondBoutonAppel.surface,
       nom: ouvert ? widget.nom : widget.nomCoupe ?? widget.nom,
       raccourci: widget.raccourci,
@@ -1124,14 +1099,12 @@ class _BoutonMicroState extends State<_BoutonMicro> {
   }
 }
 
-/// SALLE-L14-L15 (PDF du 01/12 p. 2 : « ajouter un petit effet quand le micro
-/// est allume pour permettre de le voir d'un coup en plus de la couleur
-/// violette qui disparait ») : sur le bouton Micro ouvert, trois barres qui
-/// suivent la voix dans une pastille au coin, et, quand la personne parle, un
-/// anneau autour du bouton rond (comme Google Meet). Rien ne change de place ni
-/// de taille : la pastille et l'anneau sont peints par-dessus le bord. L'etat
-/// reste dit par le mot et l'icone (« Micro ouvert »), jamais par la couleur
-/// seule ; la pastille n'est pas lue (elle redirait le meme etat).
+/// Sur le bouton Micro ouvert, trois barres qui suivent la voix dans une
+/// pastille au coin, et, quand la personne parle, un anneau autour du bouton
+/// rond (comme Google Meet). Rien ne change de place ni de taille : la pastille
+/// et l'anneau sont peints par-dessus le bord. L'etat reste dit par le mot et
+/// l'icone (« Micro ouvert »), jamais par la couleur seule ; la pastille n'est
+/// pas lue (elle redirait le meme etat).
 class TemoinBoutonMicro extends StatelessWidget {
   /// Pose le temoin sur [child] ; [rond] : le bouton est un disque (anneau).
   const TemoinBoutonMicro({
@@ -1141,8 +1114,8 @@ class TemoinBoutonMicro extends StatelessWidget {
     super.key,
   });
 
-  /// SALLE-UN-SEUL-CORPS : faux pour la camera allumee : la meme pastille,
-  /// barres au repos, sans anneau (rien a entendre).
+  /// Faux pour la camera allumee : la meme pastille, barres au repos, sans
+  /// anneau (rien a entendre).
   final bool voix;
 
   /// Le bouton Micro.
@@ -1154,7 +1127,7 @@ class TemoinBoutonMicro extends StatelessWidget {
   /// La pastille des barres (tests).
   static const Key clePastille = ValueKey<String>('bouton-micro-voix');
 
-  /// SALLE-UN-SEUL-CORPS : la meme pastille sur la camera allumee (tests).
+  /// La meme pastille sur la camera allumee (tests).
   static const Key clePastilleCamera = ValueKey<String>('bouton-camera-signe');
 
   /// L'anneau de la voix (tests).

@@ -1,6 +1,5 @@
-// MISE-A-JOUR-SILENCIEUSE (15/12/2026) : le fichier garde son nom ; il ne
-// porte plus de bandeau ni d'avis, seulement la mise a jour silencieuse et la
-// regle « jamais pendant une seance ».
+// Le fichier garde son nom ; il ne porte plus de bandeau ni d'avis, seulement
+// la mise a jour silencieuse et la regle « jamais pendant une seance ».
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -18,11 +17,10 @@ import 'nouvelle_version.dart';
 /// ailleurs (salle reduite : la garde de fermeture est armee,
 /// [GardeFermeture.armee]), ou elle remplit le cahier de transmission d'une
 /// seance : un cahier non envoye, base de la paie de l'enseignant, serait
-/// perdu (revue du 04/12/2026). Le cahier arme [GardeSaisie] tant qu'il est
-/// monte : ouvert par `GoRouter.push` depuis la Journee, son adresse n'est
-/// pas celle de la configuration du routeur (revue finale du 04/12/2026).
-/// Son adresse (`Routes.cahierPour`) compte aussi, quand on y arrive par
-/// `go`, avant que la page soit montee.
+/// perdu. Le cahier arme [GardeSaisie] tant qu'il est monte : ouvert par
+/// `GoRouter.push` depuis la Journee, son adresse n'est pas celle de la
+/// configuration du routeur. Son adresse (`Routes.cahierPour`) compte aussi,
+/// quand on y arrive par `go`, avant que la page soit montee.
 bool seanceEnCours(String chemin) =>
     GardeFermeture.armee ||
     GardeSaisie.armee ||
@@ -48,22 +46,17 @@ Listenable ecouteSeance(Listenable? routeur) => Listenable.merge(<Listenable?>[
   GardeSaisie.suivi,
 ]);
 
-/// La mise a jour silencieuse (MISE-A-JOUR-SILENCIEUSE, directeur,
-/// 15/12/2026 : « arreter de forcer l'installation d'une mise a jour. C'est
-/// une application de cours. […] l'application peut se mettre a jour
-/// automatiquement, individuellement, en arriere-plan, lorsque celle-ci
-/// n'est pas active ou bien a la reouverture » ; remplace PE-D9 du
-/// 19/11/2026, « la mise a jour se propose »).
+/// La mise a jour silencieuse.
 ///
 /// Ne dessine RIEN : plus d'avis « Une nouvelle version de l'application est
-/// prete », plus de « Mettre a jour » ni de « Plus tard ». La nouvelle
-/// version se charge :
+/// prete », plus de « Mettre a jour » ni de « Plus tard ». La nouvelle version
+/// se charge :
 /// - a la prochaine ouverture (le navigateur charge le code servi) ;
 /// - au retour au premier plan apres une vraie absence
-///   ([absenceAvantMiseAJour]) : l'ecran de mise a jour avec Praxis
-///   ([CoucheMiseAJour]) se pose, puis la page se recharge a la meme adresse ;
+/// ([absenceAvantMiseAJour]) : l'ecran de mise a jour avec Praxis
+/// ([CoucheMiseAJour]) se pose, puis la page se recharge a la meme adresse ;
 /// - quand la personne le choisit, par « Mettre a jour maintenant » sur la
-///   ligne « Version de l'application » du Compte (`LigneMiseAJour`).
+/// ligne « Version de l'application » du Compte (`LigneMiseAJour`).
 ///
 /// Jamais pendant une seance ([enSeance] : salle, appel en cours, cahier),
 /// jamais hors ligne : une mise a jour abandonnee se fera a la prochaine

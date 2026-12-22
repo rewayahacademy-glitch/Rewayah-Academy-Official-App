@@ -15,8 +15,7 @@ class FauxCapacites implements PortCapacitesDirection {
         codes: <String>{for (final CapaciteDirection c in capacites) c.code},
       );
 
-  /// Une valeur donnee telle quelle (EQUIPE-UNE-ENTREE : une mission sur les
-  /// candidatures, avec ou sans capacite).
+  /// Une valeur donnee telle quelle.
   FauxCapacites.valeur(CapacitesDirection valeur) : _valeur = valeur;
 
   final CapacitesDirection _valeur;

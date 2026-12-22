@@ -18,14 +18,13 @@ import '../../../core/widgets/montant_sensible.dart';
 import '../../../core/widgets/pastilles_comptable.dart';
 import 'catalogue_galerie.dart';
 
-/// Les entrees de galerie des composants partages du Comptable V1 (CPT-F,
-/// spec §7, §16.3 ; DR-06) : le masque des montants, la destination masquee,
-/// la famille des pastilles de statut, et les trois composants du dossier
-/// `lib/core/widgets/comptable/` (Reserve, activite, synthese de tresorerie).
+/// Les entrees de galerie des composants partages du Comptable V1 : le masque
+/// des montants, la destination masquee, la famille des pastilles de statut, et
+/// les trois composants du dossier `lib/core/widgets/comptable/` (Reserve,
+/// activite, synthese de tresorerie).
 ///
-/// Inscrits par CPT-RC (revue CPT-R, M2 et m1). Dans un fichier a part du
-/// catalogue, comme les entrees du Tuteur V1 : ces composants arrivent
-/// ensemble et le catalogue n'a qu'une ligne a changer.
+/// Dans un fichier a part du catalogue, comme les entrees du Tuteur V1 : ces
+/// composants arrivent ensemble et le catalogue n'a qu'une ligne a changer.
 ///
 /// Les composants qui lisent la visibilite des montants sont rendus sous une
 /// `ProviderScope` qui fixe l'etat (masques ou affiches) : la galerie montre

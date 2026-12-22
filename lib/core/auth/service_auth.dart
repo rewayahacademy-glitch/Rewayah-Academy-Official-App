@@ -23,19 +23,18 @@ import 'adresse_retour.dart';
 abstract interface class ServiceAuth {
   /// Envoie un lien de connexion a usage unique.
   ///
-  /// [jetonControle] : le jeton du controle anti-robot (Turnstile, lot
-  /// ANTI-ROBOT du 03/11/2026), passe a Supabase comme `captchaToken` ; nul
-  /// quand aucun controle n'est pose (reglage vide).
+  /// [jetonControle] : le jeton du controle anti-robot, passe a Supabase comme
+  /// `captchaToken` ; nul quand aucun controle n'est pose (reglage vide).
   Future<void> envoyerLienCourriel(String courriel, {String? jetonControle});
 
   /// Ouvre une session avec le code a 6 chiffres du courriel de connexion.
   ///
-  /// ONBOARDING-BOUCLE (directeur, 14/11/2026) : le lien du courriel s'ouvre
-  /// souvent dans un autre navigateur que celui ou la connexion a ete demandee
-  /// (appli de messagerie) ; le flux PKCE y echoue (`flow_state_not_found`) et
-  /// les reponses du questionnaire, gardees dans l'appareil, n'y sont pas. Le
-  /// code se saisit dans le meme navigateur : aucune etape ne passe par un
-  /// autre. Jette une `AuthException` si le code est faux ou expire.
+  /// Le lien du courriel s'ouvre souvent dans un autre navigateur que celui ou
+  /// la connexion a ete demandee (appli de messagerie) ; le flux PKCE y echoue
+  /// (`flow_state_not_found`) et les reponses du questionnaire, gardees dans
+  /// l'appareil, n'y sont pas. Le code se saisit dans le meme navigateur :
+  /// aucune etape ne passe par un autre. Jette une `AuthException` si le code
+  /// est faux ou expire.
   Future<void> verifierCodeCourriel(String courriel, String code);
 
   /// Ouvre une session avec un courriel et un mot de passe.
@@ -53,8 +52,7 @@ abstract interface class ServiceAuth {
   Future<void> connexionGoogle();
 
   /// Ferme la session **locale** et rend la main aussitot ; le serveur est
-  /// prevenu ensuite, au mieux, sans que l'appel ne l'attende (fiche du
-  /// 27/10/2026, ligne 16 : sortie en moins de 2 secondes, meme sans reseau).
+  /// prevenu ensuite, au mieux, sans que l'appel ne l'attende.
   Future<void> deconnexion();
 }
 
@@ -62,8 +60,8 @@ abstract interface class ServiceAuth {
 class ServiceAuthSupabase implements ServiceAuth {
   /// Cree le service a partir d'un client Supabase.
   ///
-  /// [memoire] : les appareils memorises de la direction (MFA-APPAREIL) ;
-  /// nul, aucune session n'est jamais gardee a la sortie.
+  /// [memoire] : les appareils memorises de la direction ; nul, aucune session
+  /// n'est jamais gardee a la sortie.
   const ServiceAuthSupabase(this._client, {this._memoire, this._maintenant});
 
   final SupabaseClient _client;
@@ -75,25 +73,23 @@ class ServiceAuthSupabase implements ServiceAuth {
   /// **Sur le web, c'est l'origine servie, pas le reglage du serveur.** Sans
   /// elle, Supabase retombe sur son propre « Site URL » : une valeur reglee une
   /// fois dans un tableau de bord, invisible depuis le depot, et qui renvoie
-  /// tout le monde au meme endroit quel que soit le domaine d'ou l'on est
-  /// parti -- une preproduction comprise. Sur mobile, il n'y a pas d'origine :
-  /// le schema d'application reste celui que le paquet declare, donc `null`.
+  /// tout le monde au meme endroit quel que soit le domaine d'ou l'on est parti
+  /// -- une preproduction comprise. Sur mobile, il n'y a pas d'origine : le
+  /// schema d'application reste celui que le paquet declare, donc `null`.
   ///
-  /// POSTULER-ICI (16/11/2026) : elle garde la marque du candidat
-  /// (`candidature=1`, ou l'invitation) de la page d'ou la demande part, pour
-  /// que le lien ouvert dans un autre navigateur reprenne le bon parcours
-  /// (`adresse_retour.dart`).
+  /// Elle garde la marque du candidat (`candidature=1`, ou l'invitation) de la
+  /// page d'ou la demande part, pour que le lien ouvert dans un autre
+  /// navigateur reprenne le bon parcours (`adresse_retour.dart`).
   String? get _retour => adresseRetourConnexion(
     courante: Uri.base,
     origine: kIsWeb ? Uri.base.origin : null,
   );
 
-  /// LANGUE-LIEN (pilote, 20/11/2026) : la langue de l'interface voyage avec
-  /// la demande (`data.langue` : fr, ar, en), pour que le courriel d'un compte
-  /// tout neuf parte dans sa langue (les modeles `supabase/templates/*.html`
-  /// lisent `.Data.langue`). Cote serveur (GoTrue), `data` ne sert qu'a
-  /// l'inscription : un compte deja confirme garde ses metadonnees, la langue
-  /// qu'il a choisie n'est donc pas ecrasee.
+  /// La langue de l'interface voyage avec la demande (`data.langue` : fr, ar,
+  /// en), pour que le courriel d'un compte tout neuf parte dans sa langue (les
+  /// modeles `supabase/templates/*.html` lisent `.Data.langue`). Cote serveur
+  /// (GoTrue), `data` ne sert qu'a l'inscription : un compte deja confirme
+  /// garde ses metadonnees, la langue qu'il a choisie n'est donc pas ecrasee.
   @override
   Future<void> envoyerLienCourriel(String courriel, {String? jetonControle}) =>
       _client.auth.signInWithOtp(
@@ -151,15 +147,15 @@ class ServiceAuthSupabase implements ServiceAuth {
     );
   }
 
-  /// MFA-APPAREIL (directeur, 15/12/2026) : la direction qui a coche « Se
-  /// souvenir de cet appareil » et dont la memoire court encore sort sans que
-  /// sa session `aal2` soit revoquee. Son jeton de rafraichissement est range
-  /// dans le coffre, et la demande de revocation de CETTE session est retenue
-  /// ([retenirRevocation]) : la sortie locale reste entiere (session effacee,
-  /// `signedOut` publie, session persistee retiree par supabase_flutter).
+  /// La direction qui a coche « Se souvenir de cet appareil » et dont la
+  /// memoire court encore sort sans que sa session `aal2` soit revoquee. Son
+  /// jeton de rafraichissement est range dans le coffre, et la demande de
+  /// revocation de CETTE session est retenue ([retenirRevocation]) : la sortie
+  /// locale reste entiere (session effacee, `signedOut` publie, session
+  /// persistee retiree par supabase_flutter).
   ///
-  /// Rien n'est garde pour une session `aal1`, une memoire echue (effacee
-  /// ici) ou un compte sans memoire : la sortie revoque comme avant. Au moindre
+  /// Rien n'est garde pour une session `aal1`, une memoire echue (effacee ici)
+  /// ou un compte sans memoire : la sortie revoque comme avant. Au moindre
   /// echec du coffre, la session est revoquee : le cas sur est le defaut.
   Future<void> _rangerSessionMemorisee() async {
     final MemoireAppareil? memoire = _memoire;

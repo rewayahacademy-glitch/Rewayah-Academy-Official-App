@@ -1,7 +1,7 @@
-// IMAGES-CORRECTIF : une bulle en echec ne porte plus de bouton « Reessayer » ;
-// la ligne « Non confirme · Toucher pour reessayer » (ou l'icone d'alerte)
-// ouvre un menu avec « Reessayer » et « Supprimer ». Un seul geste pour les
-// tests qui rejouent ou suppriment une bulle.
+// Une bulle en echec ne porte plus de bouton « Reessayer » ; la ligne « Non
+// confirme · Toucher pour reessayer » (ou l'icone d'alerte) ouvre un menu avec
+// « Reessayer » et « Supprimer ». Un seul geste pour les tests qui rejouent ou
+// suppriment une bulle.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

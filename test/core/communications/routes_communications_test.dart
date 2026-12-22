@@ -1,6 +1,6 @@
-// COM-F : les routes, coquilles et cloches des Communications, sur le VRAI
-// routeur (K-07) : chaque nouvelle route resout vers son ecran, chaque
-// entree de coquille est TAPEE depuis la coquille reelle.
+// Les routes, coquilles et cloches des Communications, sur le VRAI routeur
+// (K-07) : chaque nouvelle route resout vers son ecran, chaque entree de
+// coquille est TAPEE depuis la coquille reelle.
 
 import 'dart:ui' show Tristate;
 
@@ -70,9 +70,9 @@ Future<GoRouter> _monterAdmin(
     ProviderScope(
       overrides: <Override>[
         ...surchargesDemoAdmin(environnement: 'staging'),
-        // PORTS-DIRECTION (pilote, 11/11/2026) : Le Studio et la Moderation
-        // ne sont montres qu'avec leur serveur ; ces tests en verifient la
-        // coquille, ils posent donc leurs ports de demonstration.
+        // Le Studio et la Moderation ne sont montres qu'avec leur serveur ; ces
+        // tests en verifient la coquille, ils posent donc leurs ports de
+        // demonstration.
         portStudioProvider.overrideWithValue(portDemo()),
         portModerationProvider.overrideWithValue(
           ModerationAdministrationDemo(maintenant: maintenantTest),
@@ -98,8 +98,6 @@ Future<GoRouter> _monterAdmin(
 String _chemin(GoRouter routeur) =>
     routeur.routerDelegate.currentConfiguration.uri.path;
 
-/// Un enseignant qui est aussi controleur : deux espaces, donc le raccourci
-/// Espaces de CT-9 dans l'en-tete, a cote de la cloche.
 class _DeuxEspaces extends EspacesCompteControleur {
   @override
   EspacesCompte build() => const EspacesCompte(
@@ -111,8 +109,7 @@ class _DeuxEspaces extends EspacesCompteControleur {
   );
 }
 
-/// Le meme compte a deux espaces, vu depuis l'espace de controle (m4 de
-/// COM-F-b-R : le controleur passe aussi par l'en-tete des espaces).
+/// Le meme compte a deux espaces, vu depuis l'espace de controle.
 class _DeuxEspacesControle extends EspacesCompteControleur {
   @override
   EspacesCompte build() => const EspacesCompte(
@@ -127,8 +124,8 @@ class _DeuxEspacesControle extends EspacesCompteControleur {
 Finder _dans(Key cle, Finder cible) =>
     find.descendant(of: find.byKey(cle), matching: cible);
 
-/// BUREAU-NAV (contrat §2) : l'icone des Messages de la direction, toujours
-/// dans l'en-tete, compteur a zero compris.
+/// L'icone des Messages de la direction, toujours dans l'en-tete, compteur a
+/// zero compris.
 const Key _cleMessagesAdmin = ValueKey<String>('admin-messages-non-lus');
 
 /// La cloche des notifications, et non l'icone des Messages (meme composant).
@@ -138,15 +135,15 @@ final Finder _clocheNotifications = find.byWidgetPredicate(
 
 void main() {
   group('Chaque route Communications resout vers son ecran', () {
-    // (chemin, role, ecran, destination active de la barre ou null).
-    // null : pas de coquille. -1 : coquille sans onglet actif, la cloche
-    // y est la seule entree active (COM-F-Q5).
+    // (chemin, role, ecran, destination active de la barre ou null). null : pas
+    // de coquille. -1 : coquille sans onglet actif, la cloche y est la seule
+    // entree active.
     final List<(String, AppRole, Type, int?)>
     table = <(String, AppRole, Type, int?)>[
       (Routes.tuteurMessages, AppRole.guardian, MessagesPage, 1),
       (Routes.tuteurFilPour('f1'), AppRole.guardian, MessagesPage, 1),
-      // NAV-REFONTE (09/11/2026) : Messages est la troisieme destination
-      // de l'enseignant (index 2), et non plus une pose de Classes.
+      // Messages est la troisieme destination de l'enseignant (index 2), et non
+      // plus une pose de Classes.
       (Routes.enseignantMessages, AppRole.teacher, MessagesPage, 2),
       (Routes.enseignantFilPour('f1'), AppRole.teacher, MessagesPage, 2),
       (Routes.enseignantCommunaute, AppRole.teacher, CommunautePage, 0),
@@ -157,10 +154,6 @@ void main() {
         0,
       ),
       (Routes.enseignantNotifications, AppRole.teacher, NotificationsPage, -1),
-      // WEB-BUREAU (b), garde-cap du 06/11/2026 : l'annonce de Classe est
-      // dans la coquille de l'enseignant (plus une tache sans barre).
-      // FINITIONS-COQUILLE FIN-03 (12/12/2026) : une page de classe allume
-      // l'onglet qui la possede (`proprietaireDeLaPage`).
       (
         Routes.publierAnnoncePour('g1'),
         AppRole.teacher,
@@ -258,8 +251,7 @@ void main() {
       expect(lieu(routeur), Routes.enseignantNotifications);
       expect(find.byType(NotificationsPage), findsOneWidget);
 
-      // Le retour ramene a la page d'ou l'on a ouvert la cloche (contrat de
-      // navigation §4, NAV-FAMILLE-ENSEIGNANT NAV-20 et NAV-22), jamais a
+      // Le retour ramene a la page d'ou l'on a ouvert la cloche, jamais a
       // l'Accueil du tuteur.
       await tester.tap(find.byType(DisqueRetour));
       await stabiliser(tester);
@@ -283,7 +275,7 @@ void main() {
       await toucherVoirTout(tester);
       expect(lieu(routeur), Routes.controleurNotifications);
       expect(find.byType(NotificationsPage), findsOneWidget);
-      // COM-F-Q5 : la cloche est la seule entree active, aucun onglet.
+      // La cloche est la seule entree active, aucun onglet.
       expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, isNull);
     });
 
@@ -294,8 +286,8 @@ void main() {
       expect(find.byType(ClocheNotifications), findsNothing);
     });
 
-    // Lot B2 (29/10/2026) : l'adresse des notifications de l'eleve adulte
-    // ramene le mineur a son accueil (Q5).
+    // L'adresse des notifications de l'eleve adulte ramene le mineur a son
+    // accueil (Q5).
     testWidgets('le mineur qui tape /eleve/notifications revient a l accueil', (
       WidgetTester tester,
     ) async {
@@ -372,9 +364,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // COM-F-Q5-R : sous 600, la page est decoupee du padding sous le
-    // Scaffold ; le clavier, deja evite par le Scaffold, ne doit pas
-    // l'etre une seconde fois par la page.
+    // Sous 600, la page est decoupee du padding sous le Scaffold ; le clavier,
+    // deja evite par le Scaffold, ne doit pas l'etre une seconde fois par la
+    // page.
     testWidgets('390, clavier ouvert : le clavier n est compte qu une fois', (
       WidgetTester tester,
     ) async {
@@ -449,21 +441,19 @@ void main() {
       await tester.tap(find.text(t.com.socle.navigation.ongletMessages).first);
       await stabiliser(tester);
       expect(_chemin(routeur), Routes.adminCommunicationsMessages);
-      // COM-FUS : l'onglet Messages monte la page de COM-MSG-2.
       expect(find.byType(MessagesAdminPage), findsOneWidget);
       expect(find.byType(AdministrationCommunicationsPage), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
-    // COM-F-b (UX_REV-03) : la seconde entree reelle de COM-W04, avec la
-    // recherche. La racine Operations mene a Groupes, jamais ici.
+    // La racine Operations mene a Groupes, jamais ici.
     testWidgets(
       'tableau de bord : Communications sous Operations, Operations allume',
       (WidgetTester tester) async {
         final GoRouter routeur = await _monterAdmin(tester, Routes.admin);
-        // NAV-SOUS-LIENS (14/11/2026, point 2) : sur ordinateur, l'Accueil
-        // n'a plus la ligne Communications ; elle est un sous-lien
-        // d'Operations dans le panneau (au telephone, la ligne reste).
+        // Sur ordinateur, l'Accueil n'a plus la ligne Communications ; elle est
+        // un sous-lien d'Operations dans le panneau (au telephone, la ligne
+        // reste).
         expect(
           find.byKey(const ValueKey<String>('tableau-communications')),
           findsNothing,
@@ -516,8 +506,8 @@ void main() {
           ),
         );
         expect(icone(AppIcons.studio), findsOneWidget);
-        // BUREAU-NAV (contrat §2) : la seule icone de discussion est celle des
-        // Messages, toujours posee dans l'en-tete ; Le Studio ne l'emprunte pas.
+        // La seule icone de discussion est celle des Messages, toujours posee
+        // dans l'en-tete ; Le Studio ne l'emprunte pas.
         expect(
           find.descendant(
             of: find.byKey(_cleMessagesAdmin),
@@ -555,9 +545,8 @@ void main() {
       }
     });
 
-    // CLOCHE-EN-HAUT (directeur, 16/11/2026) : sous 600, la cloche est dans
-    // la barre du haut (globale, joignable de partout), plus dans l'en-tete
-    // de la page.
+    // Sous 600, la cloche est dans la barre du haut (globale, joignable de
+    // partout), plus dans l'en-tete de la page.
     testWidgets('390 : la cloche de la barre du haut y mene', (
       WidgetTester tester,
     ) async {
@@ -673,10 +662,10 @@ void main() {
         )
         in <(AppRole, String, EspacesCompteControleur Function())>[
           (AppRole.teacher, Routes.enseignantJournee, _DeuxEspaces.new),
-          // COM-FUS (m4 de COM-F-b-R) : le meme cas pour le controleur.
+          // Le meme cas pour le controleur.
           (AppRole.controller, Routes.controleur, _DeuxEspacesControle.new),
         ]) {
-      // H19-E (STU-3) : l'enseignant n'a plus le raccourci (voir plus bas).
+      // L'enseignant n'a plus le raccourci (voir plus bas).
       final String attendu = role == AppRole.teacher
           ? 'contexte ecrit, cloche seule'
           : 'raccourci puis cloche, une fois';
@@ -807,7 +796,7 @@ void main() {
         expect(champ(), findsNothing);
         expect(find.bySemanticsLabel(t.nav.admin.recherche), findsOneWidget);
         expect(_clocheNotifications, findsOneWidget);
-        // BUREAU-NAV (contrat §2) : l'icone des messages reste, a zero aussi.
+        // L'icone des messages reste, a zero aussi.
         expect(find.byKey(_cleMessagesAdmin), findsOneWidget);
         expect(tester.takeException(), isNull);
       },

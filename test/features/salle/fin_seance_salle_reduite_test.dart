@@ -1,9 +1,8 @@
-// FERMETURE-15, revue finale du 04/12 (point 1) : la fin de la seance vit
-// avec l'appel. La vraie page `/salle` (`SallePage`, faux moteur, controleur
-// de session de l'application) qu'on quitte deux minutes avant la fin, l'appel
-// tenu (salle reduite, l'ile « Seance toujours en direct » au-dessus de la
-// page) : la cloche sonne a la fin prevue, l'ile dit le compte a rebours, et
-// la salle se quitte d'elle-meme a la coupure + 5 s.
+// La vraie page `/salle` (`SallePage`, faux moteur, controleur de session de
+// l'application) qu'on quitte deux minutes avant la fin, l'appel tenu (salle
+// reduite, l'ile « Seance toujours en direct » au-dessus de la page) : la
+// cloche sonne a la fin prevue, l'ile dit le compte a rebours, et la salle se
+// quitte d'elle-meme a la coupure + 5 s.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SemanticsNode;

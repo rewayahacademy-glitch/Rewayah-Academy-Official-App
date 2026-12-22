@@ -1,8 +1,8 @@
-// La moderation des communications (spec section 5.5 ; COM-BR-06).
+// La moderation des communications.
 //
 // Ce n'est PAS le signalement pedagogique (`PortSignalement`, enseignant vers
-// l'administration, sur un eleve) : objets et destinataires different, les
-// deux ne se melangent pas (UX_REVIEW L0, section 1.5).
+// l'administration, sur un eleve) : objets et destinataires different, les deux
+// ne se melangent pas (UX_REVIEW L0, section 1.5).
 //
 // Les actions de moderation ne se montrent qu'avec la capacite donnee par le
 // serveur (`CapacitesModeration`), jamais deduite d'un role. Aucune sanction
@@ -129,7 +129,7 @@ class ElementModeration {
   final String? extrait;
 }
 
-/// Ce que le serveur rend pour un signalement (revue COM-R, R-18).
+/// Ce que le serveur rend pour un signalement.
 enum ResultatSignalement {
   /// Le signalement est enregistre (ou rejoue avec la meme cle).
   enregistre,
@@ -177,9 +177,9 @@ abstract interface class PortModeration {
   });
 }
 
-/// La moderation tant qu'aucun contrat n'existe (COM-BR-06) : chaque appel
-/// echoue avec [CapaciteIndisponible]. L'ecran dit « moderation
-/// indisponible » (spec section 25), jamais un faux signalement accepte.
+/// La moderation tant qu'aucun contrat n'existe : chaque appel echoue avec
+/// [CapaciteIndisponible]. L'ecran dit « moderation indisponible » (spec
+/// section 25), jamais un faux signalement accepte.
 class ModerationIndisponible implements PortModeration {
   /// Cree l'implementation.
   const ModerationIndisponible();
@@ -222,11 +222,10 @@ Duration? _sansRetentative(int essai, Object erreur) => null;
 /// Les capacites de moderation de la personne connectee (signaler, voir la
 /// file, agir), relues a chaque ouverture d'un ecran qui les lit.
 ///
-/// Le SEUL provider de ces capacites (revue COM-R, R-23) : la publication de
-/// la Communaute (« Signaler ») et la file de l'Administration des
-/// communications le lisent tous deux. Un port neutre echoue tout de suite
-/// (`CapaciteIndisponible`), sans nouvel essai ; il suit le port de sa portee
-/// (demonstration, tests).
+/// Le SEUL provider de ces capacites : la publication de la Communaute («
+/// Signaler ») et la file de l'Administration des communications le lisent tous
+/// deux. Un port neutre echoue tout de suite (`CapaciteIndisponible`), sans
+/// nouvel essai ; il suit le port de sa portee (demonstration, tests).
 final FutureProvider<CapacitesModeration> capacitesModerationProvider =
     FutureProvider.autoDispose<CapacitesModeration>(
       (Ref ref) => ref.watch(portModerationProvider).capacites(),
@@ -234,11 +233,11 @@ final FutureProvider<CapacitesModeration> capacitesModerationProvider =
       dependencies: <ProviderOrFamily>[portModerationProvider],
     );
 
-/// PORTS-DIRECTION (pilote, 11/11/2026) : vrai quand l'onglet « Modération » des communications a un serveur,
-/// c'est-a-dire quand [portModerationProvider] n'est plus [ModerationIndisponible]. Faux en production
-/// tant qu'aucun adaptateur n'est branche dans `lib/main.dart` : l'entree
-/// n'est pas montree, jamais un « indisponible ». La demonstration le
-/// surcharge et la garde ouverte.
+/// Vrai quand l'onglet « Modération » des communications a un serveur,
+/// c'est-a-dire quand [portModerationProvider] n'est plus
+/// [ModerationIndisponible]. Faux en production tant qu'aucun adaptateur n'est
+/// branche dans `lib/main.dart` : l'entree n'est pas montree, jamais un «
+/// indisponible ». La demonstration le surcharge et la garde ouverte.
 final Provider<bool> moderationOuverteProvider = Provider<bool>(
   (Ref ref) => ref.watch(portModerationProvider) is! ModerationIndisponible,
   // Lue sous la portee de la demonstration, qui surcharge le port.

@@ -1,13 +1,12 @@
-// Le Studio, Mode focus : la restauration (`FocusStateRestorer`, COM-STU-3 ;
-// spec section 10.5, section 20 « FocusStateRestorer », R-COM-10).
+// Le Studio, Mode focus : la restauration.
 //
-// Le Focus est un ETAT local du canal (COM-W03F), jamais une route : le canal,
-// son fil, son champ et l'espace adaptatif restent montes pendant tout le
-// Focus (la coquille du Studio garde leur sous-arbre par une cle globale).
-// Ce qui ne survit pas de soi-meme a ce changement de disposition, c'est ce
-// qui depend de la LARGEUR : en Focus, le fil passe a la largeur de lecture,
-// ses bulles se recomposent, et la position de lecture en pixels perd son
-// sens (elle est meme rognee si le fil raccourcit). D'ou ce restaurateur.
+// Le Focus est un ETAT local du canal, jamais une route : le canal, son fil,
+// son champ et l'espace adaptatif restent montes pendant tout le Focus (la
+// coquille du Studio garde leur sous-arbre par une cle globale). Ce qui ne
+// survit pas de soi-meme a ce changement de disposition, c'est ce qui depend de
+// la LARGEUR : en Focus, le fil passe a la largeur de lecture, ses bulles se
+// recomposent, et la position de lecture en pixels perd son sens (elle est meme
+// rognee si le fil raccourcit). D'ou ce restaurateur.
 //
 // Avant le Focus, il capture localement, aupres des sources inscrites :
 //

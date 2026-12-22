@@ -1,7 +1,7 @@
-// Constat de la salle, defaut R-1 (11/11/2026) : les barres de reseau etaient
-// toujours pleines (valeur 3 par defaut, jamais ecrite). Elles disent
-// maintenant la qualite que le serveur de visio mesure ; inconnue, aucune
-// barre n'est montree.
+// Constat de la salle, defaut R-1 : les barres de reseau etaient toujours
+// pleines (valeur 3 par defaut, jamais ecrite). Elles disent maintenant la
+// qualite que le serveur de visio mesure ; inconnue, aucune barre n'est
+// montree.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

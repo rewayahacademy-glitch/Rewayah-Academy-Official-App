@@ -1,8 +1,7 @@
-// OPERATIONS-PORTRAIT (directeur, 21/11/2026) : captures R3 du lot.
 // L'Espace de traitement au telephone en portrait, son selecteur de pages
-// ouvert (toutes les pages d'Operations, dont « Les chiffres de
-// l'academie ») ; l'Accueil et son lien vers les chiffres ; en francais et en
-// arabe. Sautees sans CAPTURE_DIR.
+// ouvert (toutes les pages d'Operations, dont « Les chiffres de l'academie ») ;
+// l'Accueil et son lien vers les chiffres ; en francais et en arabe. Sautees
+// sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

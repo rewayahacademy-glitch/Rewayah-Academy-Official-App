@@ -1,6 +1,6 @@
-// SALLE-2-ENTRETIEN (07/11/2026) : « Faisons connaissance », la page de
-// l'entretien du candidat (moments ouverts, reservation, date, « Rejoindre
-// l'entretien »), sur le serveur V1-b (doubles ici).
+// « Faisons connaissance », la page de l'entretien du candidat (moments
+// ouverts, reservation, date, « Rejoindre l'entretien »), sur le serveur V1-b
+// (doubles ici).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -193,8 +193,8 @@ void main() {
     expect(find.byKey(ContenuEntretien.carteKey), findsNothing);
   });
 
-  // H4-BIS (18/12/2026) : sans moment ouvert, la verite courte, rien a faire,
-  // aucun bouton ; jamais un appel promis.
+  // Sans moment ouvert, la verite courte, rien a faire, aucun bouton ; jamais
+  // un appel promis.
   testWidgets('aucun moment ouvert : la verite courte, aucun bouton', (
     WidgetTester tester,
   ) async {
@@ -275,8 +275,8 @@ void main() {
     expect(find.text('حجز هذا الموعد'), findsOneWidget);
   });
 
-  // ENTRETIEN-ATTENTE (directeur, 16/11/2026) : la page sans moment ouvert, a
-  // 360 de large, en francais et en arabe. Saute sans CAPTURE_DIR.
+  // La page sans moment ouvert, a 360 de large, en francais et en arabe. Saute
+  // sans CAPTURE_DIR.
   group('Capture ENTRETIEN-ATTENTE', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {

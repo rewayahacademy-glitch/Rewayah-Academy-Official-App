@@ -1,7 +1,6 @@
-// Le detecteur de pages mortes de la console (lot V1-MENAGE, directeur,
-// 29/11/2026) : chaque route /admin du routeur est atteinte par un lien, ou
-// c'est une redirection declaree ; sinon elle figure dans
-// tool/pages_tolerees.txt, qui ne fait que retrecir.
+// Le detecteur de pages mortes de la console : chaque route /admin du routeur
+// est atteinte par un lien, ou c'est une redirection declaree ; sinon elle
+// figure dans tool/pages_tolerees.txt, qui ne fait que retrecir.
 
 import 'dart:io';
 

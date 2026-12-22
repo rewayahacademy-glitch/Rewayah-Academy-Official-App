@@ -1,4 +1,4 @@
-// ALERTE-1 : ordre de lecture des alertes, port neutre et capacite.
+// Ordre de lecture des alertes, port neutre et capacite.
 
 import 'dart:async';
 

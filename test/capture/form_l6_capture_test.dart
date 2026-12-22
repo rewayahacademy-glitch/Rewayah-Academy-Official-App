@@ -1,9 +1,7 @@
-// Captures de recette FORM-L6 (Foyer : nom prerempli, age choisi en puces ;
-// invitation du conjoint : nom prerempli). Vrais ecrans, ouverts par de vrais
-// tap ; l'identite du titulaire vient d'un double du port du Compte, la
-// creation d'un faux port (aucun serveur).
+// Vrais ecrans, ouverts par de vrais tap ; l'identite du titulaire vient d'un
+// double du port du Compte, la creation d'un faux port (aucun serveur).
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Nommage :
+// Saute sans CAPTURE_DIR. Nommage :
 // forml6_<etat>_<largeur>_x<echelle>_<mode>.png.
 
 import 'package:flutter/material.dart';

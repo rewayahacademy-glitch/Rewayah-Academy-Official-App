@@ -1,7 +1,4 @@
-// Captures de recette de FORM-L2 : le choix de l'eleve ou de l'enseignant
-// dans une liste, sur les vraies feuilles des ecrans Classes et Evaluations.
-// 390x844 et 1440x900, clair et sombre ; 320 a texte x2, clair et sombre
-// (K-61). Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -1,8 +1,8 @@
-// SUIVI-ATTENTE (13/11/2026) : la notification « tout_est_pret » est lue par
-// l'adaptateur (evenement connu, destination du tuteur ou de l'adulte), dite
-// dans le registre de chacun, et nomme l'enfant au tuteur : un tuteur de deux
-// enfants dans la meme classe recoit deux avis, chacun avec le prenom de son
-// enfant. Jamais un identifiant ; jamais une phrase de repli.
+// La notification « tout_est_pret » est lue par l'adaptateur (evenement connu,
+// destination du tuteur ou de l'adulte), dite dans le registre de chacun, et
+// nomme l'enfant au tuteur : un tuteur de deux enfants dans la meme classe
+// recoit deux avis, chacun avec le prenom de son enfant. Jamais un identifiant
+// ; jamais une phrase de repli.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';

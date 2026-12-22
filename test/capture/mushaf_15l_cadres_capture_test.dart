@@ -1,9 +1,8 @@
-// MUSHAF-15L : captures du cadre retenu (C : un ornement en haut et en bas), l ecran du
+// Captures du cadre retenu (C : un ornement en haut et en bas), l ecran du
 // lecteur en entier (en-tete et commandes comprises) : la page 544 a 390 points
 // en clair et en sombre, plus la page 1 en clair.
 //
-// Saute sans CAPTURE_DIR. Sortie de preuve :
-// docs/current/captures/MUSHAF-15L/cadres/.
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

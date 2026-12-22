@@ -1,5 +1,4 @@
-// MESSAGERIE-TEMPS-REEL (14/11/2026, retour du directeur en production) : la
-// messagerie metier (candidat et direction compris) n'etait ni en direct ni
+// La messagerie metier (candidat et direction compris) n'etait ni en direct ni
 // signalee. Le serveur pose desormais, a chaque message recu et a chaque
 // lecture, une ligne de `public.com_signaux` pour la personne concernee
 // (migration 20261125800000), publiee dans Realtime.
@@ -226,10 +225,10 @@ class EtatVeilleMessagesControleur extends Notifier<EtatVeilleMessages> {
     );
   }
 
-  /// PERSONNES-PERF : le canal est rejoint, mais une relecture vient d'etre
-  /// faite pour un retour precedent (canal qui se rejoint en boucle) : l'etat
-  /// redit « en direct » sans monter le rang. La relecture qui couvre ce retour
-  /// est programmee par la veille, a la fin de sa fenetre.
+  /// Le canal est rejoint, mais une relecture vient d'etre faite pour un retour
+  /// precedent (canal qui se rejoint en boucle) : l'etat redit « en direct »
+  /// sans monter le rang. La relecture qui couvre ce retour est programmee par
+  /// la veille, a la fin de sa fenetre.
   void enDirectSansRelire() {
     if (state.enDirect) return;
     state = EtatVeilleMessages(
@@ -241,8 +240,7 @@ class EtatVeilleMessagesControleur extends Notifier<EtatVeilleMessages> {
 }
 
 /// Monte a chaque lecture des messages reussie (non-lus, liste) : la veille
-/// s'en sert pour rouvrir tout de suite un canal qu'elle avait ferme
-/// (relecture du 21/11, M3).
+/// s'en sert pour rouvrir tout de suite un canal qu'elle avait ferme.
 final NotifierProvider<LecturesMessagesReussies, int>
 lecturesMessagesReussiesProvider =
     NotifierProvider<LecturesMessagesReussies, int>(
@@ -303,8 +301,8 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
   bool reouvrirAuRetour = false;
   int echecs = 0;
   Duration attente = AppDelais.reouvertureCanalMin;
-  // PERF-C : un changement arrive (ou peut-etre manque) pendant que
-  // l'application etait cachee ; le retour relit une fois.
+  // Un changement arrive (ou peut-etre manque) pendant que l'application etait
+  // cachee ; le retour relit une fois.
   bool aRelireAuRetour = false;
 
   // Un seul minuteur de repli a la fois, rearme apres son tic.
@@ -312,7 +310,7 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
     repli?.cancel();
     repli = null;
     if (!horsDirect) return;
-    // PERF-C : cachee, aucun tic ; le retour relit.
+    // Cachee, aucun tic ; le retour relit.
     if (!visible) {
       aRelireAuRetour = true;
       return;
@@ -331,8 +329,8 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
     attente = AppDelais.reouvertureCanalMin;
     horsDirect = false;
     armerRepli();
-    // PERF-C : un canal qui se rejoint pendant que l'application est cachee
-    // (le navigateur ralentit le battement du canal d'un onglet cache, qui se
+    // Un canal qui se rejoint pendant que l'application est cachee (le
+    // navigateur ralentit le battement du canal d'un onglet cache, qui se
     // reconnecte alors en boucle) ne fait rien relire ; le retour relit.
     if (!visible) {
       aRelireAuRetour = true;
@@ -368,7 +366,7 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
       case CanalMessagesRejoint():
         rejoint();
       case final FilABouge f:
-        // PERF-C : cachee, le signal est note ; le retour relit une fois.
+        // Cachee, le signal est note ; le retour relit une fois.
         if (visible) {
           etat.signaler(f);
         } else {
@@ -430,8 +428,6 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
       armerRepli();
       return;
     }
-    // Relecture du 21/11 (M3) : au retour de l'onglet, un canal ferme par
-    // la veille se rouvre tout de suite, sans attendre la fin de sa pause.
     if (reouvrirAuRetour || reouverture != null) {
       reouvrirAuRetour = false;
       reouverture?.cancel();

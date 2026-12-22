@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-/// Ce qu'est une ressource lourde du moteur des livres (lot LIVRES-1,
-/// directeur, 30/11/2026) : une police de livre, une page, un document.
+/// Ce qu'est une ressource lourde du moteur des livres : une police de livre,
+/// une page, un document.
 enum NatureRessource {
   /// Une police de livre (Coran, livres arabes).
   police,
@@ -12,8 +12,8 @@ enum NatureRessource {
   /// Un document entier (PDF, livre numerique).
   document,
 
-  /// Les donnees d'un livre (lot LIVRES-2) : son sommaire, ou une tranche de
-  /// ses pages (texte, mise en page), en JSON UTF-8.
+  /// Les donnees d'un livre : son sommaire, ou une tranche de ses pages (texte,
+  /// mise en page), en JSON UTF-8.
   donnees,
 }
 
@@ -23,12 +23,11 @@ sealed class SourceRessource {
   const SourceRessource();
 }
 
-/// Un fichier statique du deploiement web (lot LIVRES-2) : `web/livres/...`
-/// dans le depot, copie tel quel dans `build/web` et servi par Vercel, a
-/// cote de `main.dart.js`. Ce n'est pas un asset Flutter : il n'est ni
-/// declare par `pubspec.yaml` ni precharge, le moteur le demande au bon
-/// moment. Son nom porte son empreinte : une nouvelle version a une nouvelle
-/// adresse.
+/// Un fichier statique du deploiement web : `web/livres/...` dans le depot,
+/// copie tel quel dans `build/web` et servi par Vercel, a cote de
+/// `main.dart.js`. Ce n'est pas un asset Flutter : il n'est ni declare par
+/// `pubspec.yaml` ni precharge, le moteur le demande au bon moment. Son nom
+/// porte son empreinte : une nouvelle version a une nouvelle adresse.
 final class SourceWeb extends SourceRessource {
   /// Cree la source sur [chemin], relatif a la racine du site (`livres/...`).
   const SourceWeb(this.chemin);

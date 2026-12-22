@@ -1,12 +1,11 @@
-// ANTI-CRASH (garde-cap, 12/11/2026) : une erreur dans le `build` d'un widget
-// donne la carte « Cet element n'a pas pu s'afficher » avec « Reessayer », a
-// la place du seul element fautif ; le reste de l'ecran (coquille, barre,
-// autres actions) reste utilisable. La carte s'affiche meme sans theme, sans
-// `MediaQuery` ni `Directionality`. Les gestionnaires d'erreurs sont
-// enchaines, jamais ecrases.
+// Une erreur dans le `build` d'un widget donne la carte « Cet element n'a pas
+// pu s'afficher » avec « Reessayer », a la place du seul element fautif ; le
+// reste de l'ecran (coquille, barre, autres actions) reste utilisable. La carte
+// s'affiche meme sans theme, sans `MediaQuery` ni `Directionality`. Les
+// gestionnaires d'erreurs sont enchaines, jamais ecrases.
 //
-// La page introuvable du routeur (errorBuilder) est prouvee sur le vrai
-// routeur par test/router/etats_transverses_test.dart.
+// La page introuvable du routeur (errorBuilder) est prouvee sur le vrai routeur
+// par test/router/etats_transverses_test.dart.
 
 import 'dart:ui' show ErrorCallback, PlatformDispatcher;
 

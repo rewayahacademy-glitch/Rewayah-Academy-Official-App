@@ -1,13 +1,11 @@
-// C1-FENETRE, arbitrage du pilote du 04/12/2026 (point 1) : tout calcul de
-// T-5 passe par `ancre.a()` (l'ancre chronometree de FERMETURE-15). Une
-// horloge de l'appareil changee APRES la mesure ne fait pas basculer les
+// Une horloge de l'appareil changee APRES la mesure ne fait pas basculer les
 // ecrans a des instants differents : l'Accueil et la Classe du tuteur
-// (`MaintenantABascule` sur `heureServeurDepuisAncre`) et l'avant-salle
-// passent ensemble a « Rejoindre la salle ».
+// (`MaintenantABascule` sur `heureServeurDepuisAncre`) et l'avant-salle passent
+// ensemble a « Rejoindre la salle ».
 //
-// SALLE-20-ENSEIGNANT (11/12/2026, guide partie 6) : la salle de l'enseignant
-// s'ouvre a T-20. Son halo (la Journee, Mes classes : la meme cadence) est
-// donc deja allume a T-8 ; il ne bascule plus a T-5 avec les eleves.
+// La salle de l'enseignant s'ouvre a T-20. Son halo (la Journee, Mes classes :
+// la meme cadence) est donc deja allume a T-8 ; il ne bascule plus a T-5 avec
+// les eleves.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,7 +27,6 @@ import 'package:rewayah_academy/features/salle/avant_salle.dart';
 import '../fixtures/tuteur/faux_seances_famille.dart';
 import '../support/harnais.dart';
 
-/// Un chronometre monotone pilote par le test : le temps reel ecoule.
 class _Chrono implements Stopwatch {
   Duration ecoule = Duration.zero;
 

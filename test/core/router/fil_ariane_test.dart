@@ -1,6 +1,5 @@
-// FIL-ARIANE (directeur, 06/11/2026) : le fil se calcule depuis l'arbre des
-// routes du role et la pile du routeur ; au telephone, une page hors coquille
-// garde un disque retour.
+// Le fil se calcule depuis l'arbre des routes du role et la pile du routeur ;
+// au telephone, une page hors coquille garde un disque retour.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

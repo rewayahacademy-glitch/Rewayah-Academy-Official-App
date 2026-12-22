@@ -363,7 +363,7 @@ class _ComposerVocalState extends ConsumerState<ComposerVocal> {
     if (!mounted || !_machine.enregistre) return;
     final bool limite = _machine.tic(_horloge());
     if (limite) {
-      // R-COM-04 : arret a 3:00, puis pre-ecoute. Rien ne part.
+      // Rien ne part.
       unawaited(_arreter(limite: true));
     } else {
       setState(() {});

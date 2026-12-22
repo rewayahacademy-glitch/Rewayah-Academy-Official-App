@@ -1,5 +1,5 @@
-// D12 (24/10/2026) : sans identifiant de seance, la presence n'appelle jamais
-// le service (plus de `session_id=eq.` toutes les 20 s en production).
+// Sans identifiant de seance, la presence n'appelle jamais le service (plus de
+// `session_id=eq.` toutes les 20 s en production).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +18,7 @@ class _ServiceCompte implements ServicePresence {
   }
 }
 
-/// R9 : la presence n'est lue que pour une personne connectee.
+/// La presence n'est lue que pour une personne connectee.
 class _Connecte extends SessionControleur {
   @override
   SessionState build() => const SessionState(

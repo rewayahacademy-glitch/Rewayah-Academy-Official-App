@@ -1,15 +1,13 @@
-// COM-RC tour 7, passe finale (M) des Messages :
-//
-// - l'enseignante de la Classe An-Nour porte dans les Messages le meme nom
-//   que sur la page de la Classe et dans l'annonce (« Sayyida Mariam ») ;
-// - les donnees de demonstration des Messages suivent la langue de
-//   l'interface : en arabe, aucun texte francais (constat sur
-//   com_messages_liste_tuteur_390_rtl_clair : « .semaine prochaine ») ;
-// - la ligne compacte du fil garde ce nom plus long entier a 320 en
-//   texte x2, sans depasser le sixieme de l'ecran (borne du lot F) ;
-// - passe de controle visuel : Studio et Communaute suivent aussi la
-//   langue, deux initiales arabes ne forment plus un mot (« سم »), et les
-//   guillemets arabes se lisent tournes vers l'exterieur.
+// - l'enseignante de la Classe An-Nour porte dans les Messages le meme nom que
+// sur la page de la Classe et dans l'annonce (« Sayyida Mariam ») ;
+// - les donnees de demonstration des Messages suivent la langue de l'interface
+// : en arabe, aucun texte francais (constat sur
+// com_messages_liste_tuteur_390_rtl_clair : « .semaine prochaine ») ;
+// - la ligne compacte du fil garde ce nom plus long entier a 320 en texte x2,
+// sans depasser le sixieme de l'ecran ;
+// - passe de controle visuel : Studio et Communaute suivent aussi la langue,
+// deux initiales arabes ne forment plus un mot (« سم »), et les guillemets
+// arabes se lisent tournes vers l'exterieur.
 //
 // Contre-preuve : a 3901f0e6, les fixtures nommaient « Mme Mariam » et
 // ecrivaient leurs textes en francais en dur, quelle que soit la langue.
@@ -384,8 +382,7 @@ void main() {
       expect(find.text('SM'), findsOneWidget);
     });
 
-    // LOT 7 (14/12) : l'article « ال » ne donne pas l'initiale ; la lettre
-    // qui le suit, si.
+    // L'article « ال » ne donne pas l'initiale ; la lettre qui le suit, si.
     testWidgets('sans l alif de l article « ال »', (WidgetTester tester) async {
       await monter(tester, 'عبد الرحمن محمد');
       expect(find.text('ع\u200Cر'), findsOneWidget);
@@ -514,9 +511,9 @@ void main() {
 
       parcourir(lireAr());
       expect(visuels, isEmpty);
-      // Six chaines citantes sur la ligne Communications ; la jonction
-      // (JONCTION-LIGNES-1) en ajoute d'autres (Comptable, cartes de la
-      // classe) : toutes en ordre logique, aucune ne doit manquer.
+      // Six chaines citantes sur la ligne Communications ; la jonction en
+      // ajoute d'autres (Comptable, cartes de la classe) : toutes en ordre
+      // logique, aucune ne doit manquer.
       expect(cites.length, greaterThanOrEqualTo(6));
       // Pas d'espace a l'interieur des guillemets arabes.
       expect(
@@ -630,9 +627,9 @@ void main() {
         ),
       ),
     );
-    // BULLES-MESSAGERIE : la ligne d'une conversation tient sur deux lignes
-    // (le nom, l'apercu), chacune d'une seule ligne de texte : a 326, aucun
-    // nom, ni celui d'une classe, ne passe a la ligne au trait d'union.
+    // La ligne d'une conversation tient sur deux lignes (le nom, l'apercu),
+    // chacune d'une seule ligne de texte : a 326, aucun nom, ni celui d'une
+    // classe, ne passe a la ligne au trait d'union.
     final Finder ligne = find.byType(LigneConversation);
     expect(ligne, findsWidgets);
     for (final Element e in ligne.evaluate()) {

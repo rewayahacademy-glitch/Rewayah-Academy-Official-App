@@ -11,8 +11,6 @@ class PlanningDirectionSupabase implements PortPlanningDirection {
 
   @override
   Future<List<SeancePlanning>> semaine(DateTime lundi) async {
-    // HEURES-PROFIL H5 (12/11/2026) : les bornes sont les lundis 00 h au
-    // fuseau du PROFIL, plus ceux de l'appareil.
     final ({DateTime debut, DateTime fin}) b = bornesSemaineChezMoi(lundi);
     final Map<String, SeancePlanning> parId = <String, SeancePlanning>{};
     for (final SeancePlanning s in await _lire(b.debut)) {

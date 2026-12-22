@@ -126,14 +126,14 @@ class AssiduiteRecente {
 /// Ce type ne porte, a aucun niveau d'imbrication : ni telephone, ni email, ni
 /// adresse, ni geolocalisation, ni identite des tuteurs, ni coordonnees de
 /// famille, ni paiement, ni identifiant prive d'appareil, **ni nom de famille,
-/// pas meme une initiale** (decision D-08, ADR-008).
+/// pas meme une initiale**.
 ///
 /// **Et cette protection ne tient pas par ce fichier.** Elle tient parce que la
 /// vue serveur ne delivre pas ces colonnes : `teacher_roster_v` a retire
 /// `last_name` en 0005, et `profiles` n'accorde aucune policy `select` a
-/// l'enseignant. Une projection Dart qui reconstituerait une donnee par jointure
-/// serait un contournement, pas une commodite. Le present type en est la
-/// **preuve lisible**, pas la barriere.
+/// l'enseignant. Une projection Dart qui reconstituerait une donnee par
+/// jointure serait un contournement, pas une commodite. Le present type en est
+/// la **preuve lisible**, pas la barriere.
 @immutable
 class TeacherStudentProjection {
   /// Cree une projection.

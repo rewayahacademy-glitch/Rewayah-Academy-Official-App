@@ -1,12 +1,8 @@
-// V1-EQUIPE-INVITER-EXISTANT : inviter dans l'equipe une personne DEJA inscrite.
 // La feuille a deux chemins (une personne deja inscrite, une nouvelle
 // personne), la liste montre l'invitation « en attente de sa reponse » et la
-// revoque, les entrees du tableau de bord et de la liste des enseignants ouvrent
-// la meme feuille, et la personne invitee voit sa ligne « Accepter » / « Refuser ».
-// Puis les captures R3.
-//
-// CAPTURE_DIR=docs/current/captures/E2E/V1-EQUIPE-INVITER-EXISTANT flutter test \
-//   test/features/admin_equipe_direction/inviter_existant_test.dart
+// revoque, les entrees du tableau de bord et de la liste des enseignants
+// ouvrent la meme feuille, et la personne invitee voit sa ligne « Accepter » /
+// « Refuser ». Puis les captures R3.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;

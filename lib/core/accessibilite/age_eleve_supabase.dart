@@ -1,13 +1,13 @@
-// L'age de l'eleve lu sur le serveur (garde-cap et pilote, 11/11/2026).
+// L'age de l'eleve lu sur le serveur.
 //
 // Une lecture, sous la session de l'appelant, aucune ecriture :
-// `student_profiles.student_type` de l'eleve. Les politiques de la table
-// (0001 : « eleve L soi, tuteur L E foyer ») decident qui peut la lire : un
-// eleve lit la sienne, un tuteur celle d'un enfant de son foyer ; personne
-// d'autre n'obtient de ligne, et l'age reste inconnu (vouvoiement).
+// `student_profiles.student_type` de l'eleve. Les politiques de la table (0001
+// : « eleve L soi, tuteur L E foyer ») decident qui peut la lire : un eleve lit
+// la sienne, un tuteur celle d'un enfant de son foyer ; personne d'autre
+// n'obtient de ligne, et l'age reste inconnu (vouvoiement).
 //
-// Aucun age n'est calcule ici : le serveur dit `minor` ou `autonomous`
-// (la meme source que l'Accueil du Mode Accessibilite,
+// Aucun age n'est calcule ici : le serveur dit `minor` ou `autonomous` (la meme
+// source que l'Accueil du Mode Accessibilite,
 // `accueil_accessibilite_supabase.dart`).
 
 import 'package:supabase_flutter/supabase_flutter.dart';

@@ -1,9 +1,9 @@
-/// OFFRES-FAM-1 : les mots du suivi des demandes de creneau.
+/// Les mots du suivi des demandes de creneau.
 ///
 /// Fonctions pures, partagees par l'ecran de suivi, la carte de l'accueil et
 /// les notifications de demonstration : les trois disent la meme chose de la
-/// meme demande. Aucune ne lit un nombre de demandeurs ni une identite
-/// d'autrui : le contrat n'en porte pas (`port_suivi_demandes.dart`).
+/// meme demande. Aucune ne lit un nombre de demandeurs ni une identite d'autrui
+/// : le contrat n'en porte pas (`port_suivi_demandes.dart`).
 library;
 
 import '../../core/i18n/elision.dart';
@@ -40,7 +40,7 @@ String deFuseau(String fuseauIana, {String? cle}) {
   if (_fuseauxUniversels.contains(nu)) {
     return 'UTC';
   }
-  return deDevant(villeDuFuseauLibelle(nu), cle: cle);
+  return deDevant(villeDuFuseauLibelle(nu));
 }
 
 /// « Lundi, mardi et jeudi » : jours tries et dedoublonnes, le premier avec
@@ -170,8 +170,8 @@ String motifDemande(MotifCloture motif, String prenom) => switch (motif) {
   MotifCloture.inconnu => t.suiviDemandes.close.motif.inconnu,
 };
 
-/// La phrase de situation (decision du 09/10, §4), `null` pour une demande
-/// close (son motif la remplace).
+/// La phrase de situation, `null` pour une demande close (son motif la
+/// remplace).
 String? situationDemande(EtapeDemande etape) => switch (etape) {
   EtapeDemande.envoyee => t.suiviDemandes.situation.envoyee,
   EtapeDemande.listeAttente => t.suiviDemandes.situation.listeAttente,
@@ -185,48 +185,28 @@ String? situationDemande(EtapeDemande etape) => switch (etape) {
 /// Le titre d'une notification de transition : qui, puis ce qui a change.
 String titreNotificationDemande(SuiviDemande d) => switch (d.etape) {
   EtapeDemande.envoyee => t.suiviDemandes.notification.envoyee(
-    dePrenom: deDevant(d.prenom, cle: 'suiviDemandes.notification.envoyee'),
+    dePrenom: deDevant(d.prenom),
   ),
   EtapeDemande.listeAttente => t.suiviDemandes.notification.listeAttente(
-    dePrenom: deDevant(
-      d.prenom,
-      cle: 'suiviDemandes.notification.listeAttente',
-    ),
+    dePrenom: deDevant(d.prenom),
   ),
   EtapeDemande.eleveIntegre => t.suiviDemandes.notification.eleveIntegre(
-    dePrenom: deDevant(
-      d.prenom,
-      cle: 'suiviDemandes.notification.eleveIntegre',
-    ),
+    dePrenom: deDevant(d.prenom),
   ),
   EtapeDemande.coursCommences => t.suiviDemandes.notification.coursCommences(
-    dePrenom: deDevant(
-      d.prenom,
-      cle: 'suiviDemandes.notification.coursCommences',
-    ),
+    dePrenom: deDevant(d.prenom),
   ),
   EtapeDemande.classeValidee => t.suiviDemandes.notification.classeValidee(
-    dePrenom: deDevant(
-      d.prenom,
-      cle: 'suiviDemandes.notification.classeValidee',
-    ),
+    dePrenom: deDevant(d.prenom),
   ),
   EtapeDemande.enseignantAffecte =>
     t.suiviDemandes.notification.enseignantAffecte(
-      dePrenom: deDevant(
-        d.prenom,
-        cle: 'suiviDemandes.notification.enseignantAffecte',
-      ),
+      dePrenom: deDevant(d.prenom),
     ),
   EtapeDemande.close when d.motif == MotifCloture.dejaEnClasse =>
-    t.suiviDemandes.notification.dejaEnClasse(
-      dePrenom: deDevant(
-        d.prenom,
-        cle: 'suiviDemandes.notification.dejaEnClasse',
-      ),
-    ),
+    t.suiviDemandes.notification.dejaEnClasse(dePrenom: deDevant(d.prenom)),
   EtapeDemande.close => t.suiviDemandes.notification.close(
-    dePrenom: deDevant(d.prenom, cle: 'suiviDemandes.notification.close'),
+    dePrenom: deDevant(d.prenom),
     motif: _minusculeInitiale(motifDemande(d.motif!, d.prenom)),
   ),
 };
@@ -243,17 +223,11 @@ String titreNotificationChangement(SuiviDemande d) {
   return switch (c.type) {
     TypeChangementClasse.fusion =>
       t.suiviDemandes.notification.changementFusion(
-        dePrenom: deDevant(
-          d.prenom,
-          cle: 'suiviDemandes.notification.changementFusion',
-        ),
+        dePrenom: deDevant(d.prenom),
       ),
     TypeChangementClasse.transfert =>
       t.suiviDemandes.notification.changementTransfert(
-        dePrenom: deDevant(
-          d.prenom,
-          cle: 'suiviDemandes.notification.changementTransfert',
-        ),
+        dePrenom: deDevant(d.prenom),
       ),
   };
 }

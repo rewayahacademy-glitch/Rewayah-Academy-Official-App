@@ -1,6 +1,6 @@
-// LIVRES-2 : un livre en tranches, servi par le site (`web/livres/`) et garde
-// sur l'appareil. Version, integrite, hors ligne, echec puis nouvel essai,
-// decodage une seule fois, prechargement du livre entier.
+// Un livre en tranches, servi par le site (`web/livres/`) et garde sur
+// l'appareil. Version, integrite, hors ligne, echec puis nouvel essai, decodage
+// une seule fois, prechargement du livre entier.
 
 import 'dart:convert';
 import 'dart:io';

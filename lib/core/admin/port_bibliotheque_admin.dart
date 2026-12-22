@@ -1,20 +1,19 @@
-/// CAP29-0 : le port de la bibliotheque, cote administration.
+/// Le port de la bibliotheque, cote administration.
 ///
-/// L'administration depose une ressource, prouve ses droits, verifie le
-/// rendu, publie une version immuable, l'attribue a des classes et peut la
-/// retirer (spec CAP-29, §3 a §5). Ce port est le **contrat** que l'ecran fixe
-/// et que le serveur (lot CAP29-BACK-1, 2, zone Codex) satisfait : l'ecran ne
-/// presume ni schema, ni stockage, ni signature.
+/// L'administration depose une ressource, prouve ses droits, verifie le rendu,
+/// publie une version immuable, l'attribue a des classes et peut la retirer. Ce
+/// port est le **contrat** que l'ecran fixe et que le serveur satisfait :
+/// l'ecran ne presume ni schema, ni stockage, ni signature.
 ///
 /// Garanties que le port porte et que Flutter ne decide jamais :
 /// - **autorisation** : les capacites ([CapacitesBibliotheque],
-///   [CapacitesSupport]) sont rendues par le serveur ; un widget les lit, il ne
-///   lit jamais un role ;
+/// [CapacitesSupport]) sont rendues par le serveur ; un widget les lit, il ne
+/// lit jamais un role ;
 /// - **catalogue** : filtres et pagination cote serveur, curseur, aucun total ;
 /// - **versions** : une version publiee est immuable, une nouvelle version est
-///   un nouveau brouillon ; la publication est atomique ;
-/// - **fichier** : intention, depot, confirmation ; le client ne voit ni cle
-///   de stockage, ni URL signee durable (R2, jamais Supabase Storage) ;
+/// un nouveau brouillon ; la publication est atomique ;
+/// - **fichier** : intention, depot, confirmation ; le client ne voit ni cle de
+/// stockage, ni URL signee durable (R2, jamais Supabase Storage) ;
 /// - **concurrence** : chaque ecriture porte la revision attendue.
 ///
 /// Aucun branchement serveur : en production [portBibliothequeAdminProvider]
@@ -28,7 +27,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'modeles_bibliotheque_admin.dart';
 
-/// La dependance serveur des ecrans (lots CAP29-BACK-1 et CAP29-BACK-2).
+/// La dependance serveur des ecrans.
 const String dependanceBibliothequeAdmin = 'CAP29-BACK-1';
 
 /// Ce que la personne connectee peut faire dans la bibliotheque, rendu par le
@@ -83,7 +82,7 @@ final class BibliothequeHorsLigne extends ErreurBibliotheque {
 }
 
 /// La demande de depot a echoue pour une cause connue : l'ecran dit laquelle,
-/// jamais « la connexion s'est interrompue » a la place (DEPOT-SIMPLE).
+/// jamais « la connexion s'est interrompue » a la place.
 final class DepotImpossible extends ErreurBibliotheque {
   /// Cree l'erreur.
   const DepotImpossible(this.cause, {this.reglage});
@@ -190,16 +189,15 @@ abstract interface class PortBibliothequeAdmin {
     required String cle,
   });
 
-  /// DEPOT-SIMPLE : enregistre ET publie un document depose par la direction,
-  /// en un appel. Le serveur remplit par defaut les droits restes vides,
-  /// approuve la revue (tracee) et ouvre le document aux inscrits. TOUT OU
-  /// RIEN : une publication bloquee rend [PublicationBloquee] sans rien avoir
-  /// ecrit. [public] : tous les inscrits ou adultes seulement (`null` garde les
-  /// tranches deja reglees). Leve [DepotDirectAbsent] si le serveur n'a pas
-  /// encore la fonction. [acces] :
-  /// lire dans l'application seulement, ou telechargement permis.
-  /// [droitTiers] : la declaration « l'academie a le droit de diffuser ce
-  /// document », exigee hors du rayon des cours. Idempotent par [cle].
+  /// Enregistre ET publie un document depose par la direction, en un appel. Le
+  /// serveur remplit par defaut les droits restes vides, approuve la revue
+  /// (tracee) et ouvre le document aux inscrits. TOUT OU RIEN : une publication
+  /// bloquee rend [PublicationBloquee] sans rien avoir ecrit. [public] : tous
+  /// les inscrits ou adultes seulement (`null` garde les tranches deja
+  /// reglees). Leve [DepotDirectAbsent] si le serveur n'a pas encore la
+  /// fonction. [acces] : lire dans l'application seulement, ou telechargement
+  /// permis. [droitTiers] : la declaration « l'academie a le droit de diffuser
+  /// ce document », exigee hors du rayon des cours. Idempotent par [cle].
   Future<ResultatPublication> deposerDirect({
     required String supportId,
     required int revisionAttendue,

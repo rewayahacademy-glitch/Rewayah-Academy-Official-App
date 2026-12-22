@@ -106,9 +106,6 @@ class ClePraxis {
 
   /// Le motif ecrit en revoquant.
   final String? motifRevocation;
-
-  /// Vrai quand cette cle n'a jamais servi.
-  bool get jamaisServie => derniereUtilisationLe == null;
 }
 
 /// Les reglages de Praxis et ses cles.
@@ -157,8 +154,8 @@ class EtatPraxis {
   /// sinon Praxis ne voit que celles-la et n'annonce rien.
   final List<String> essaiFils;
 
-  /// Les donnees reelles sont ouvertes (PX-2) : faux a l'installation ; tant
-  /// qu'il est faux, Praxis ne lit aucun dossier ni aucune conversation reels.
+  /// Les donnees reelles sont ouvertes : faux a l'installation ; tant qu'il est
+  /// faux, Praxis ne lit aucun dossier ni aucune conversation reels.
   final bool donneesReelles;
 
   /// Le dernier tir de la routine horaire ; `null` tant qu'aucun n'a ete note.

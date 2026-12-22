@@ -76,8 +76,8 @@ class _ConsentementObservationPageState
 
   Future<void> _accepter() async {
     if (!_cochee) {
-      // Jamais grise (BOUTONS-GRISES-1) : sans la case, l'appui dit ce qui
-      // manque, l'annonce et rend le focus a la case.
+      // Jamais grise : sans la case, l'appui dit ce qui manque, l'annonce et
+      // rend le focus a la case.
       final String message = t.formulaire.manqueAccord;
       setState(() => _erreur = message);
       signalerManque(context, message, champ: _focusCase);
@@ -264,10 +264,10 @@ class _Echec extends StatelessWidget {
   }
 }
 
-/// L'invite des comptes existants, a poser la ou l'on veut la signaler
-/// (Compte, lot E ; demande A-3) : elle ne s'affiche que si la lecture des
-/// acceptations **reussit** et montre la version non signee. Rien pendant la
-/// lecture ni en echec : une invite n'affirme rien qu'elle n'a pas lu.
+/// L'invite des comptes existants, a poser la ou l'on veut la signaler : elle
+/// ne s'affiche que si la lecture des acceptations **reussit** et montre la
+/// version non signee. Rien pendant la lecture ni en echec : une invite
+/// n'affirme rien qu'elle n'a pas lu.
 class InviteConsentementObservation extends ConsumerWidget {
   /// Cree l'invite.
   const InviteConsentementObservation({super.key});
@@ -279,9 +279,8 @@ class InviteConsentementObservation extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     void ouvrir() => GoRouter.of(context).go(Routes.tuteurCompteConsentements);
-    // L9 : posee sur l'accueil du tuteur ; toute la carte mene a l'accord
-    // (decision du 17/10, cartes entierement cliquables). L'ecart du bas
-    // n'existe que si la carte s'affiche.
+    // Posee sur l'accueil du tuteur ; toute la carte mene a l'accord. L'ecart
+    // du bas n'existe que si la carte s'affiche.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,

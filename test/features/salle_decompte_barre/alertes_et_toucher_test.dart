@@ -1,10 +1,9 @@
-// SALLE-DECOMPTE-BARRE, revue independante du 16/12/2026 :
 // - une alerte arrivee pendant que la fin presse (avertissement des cinq
-//   minutes) n'est pas consommee sans etre vue : elle attend, son temps ne
-//   court pas, et elle se montre apres ;
-// - pendant « La seance est finie » (jusqu'a 14 min si la cloche est
-//   muette), le toucher de la barre sert comme au repos : il deplie la
-//   barre, puis la fin revient.
+// minutes) n'est pas consommee sans etre vue : elle attend, son temps ne court
+// pas, et elle se montre apres ;
+// - pendant « La seance est finie » (jusqu'a 14 min si la cloche est muette),
+// le toucher de la barre sert comme au repos : il deplie la barre, puis la fin
+// revient.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

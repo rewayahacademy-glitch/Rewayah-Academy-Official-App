@@ -1,8 +1,7 @@
-// BARRE-FLUIDE-ONGLETS (directeur, 12/12/2026 : « le switch entre les liens
-// plante un peu, surtout juste apres le chargement ») : MESURE des
-// reconstructions pendant un changement d'onglet, par trames de 16 ms, juste
-// apres le premier affichage. Compte les elements reconstruits par type
-// (`debugOnRebuildDirtyWidget`) : la page d'arrivee, la coquille et la barre.
+// MESURE des reconstructions pendant un changement d'onglet, par trames de 16
+// ms, juste apres le premier affichage. Compte les elements reconstruits par
+// type (`debugOnRebuildDirtyWidget`) : la page d'arrivee, la coquille et la
+// barre.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

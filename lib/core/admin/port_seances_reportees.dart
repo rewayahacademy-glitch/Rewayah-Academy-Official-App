@@ -61,20 +61,19 @@ class SeanceReportee {
   /// (toujours vide pour l'enseignant lui-meme).
   final String enseignant;
 
-  /// H18 : la date que le serveur propose (UTC), libre pour l'enseignant et
-  /// les eleves ; nulle s'il n'en trouve aucune.
+  /// La date que le serveur propose (UTC), libre pour l'enseignant et les
+  /// eleves ; nulle s'il n'en trouve aucune.
   final DateTime? proposee;
 
-  /// H18 : le moment ou l'application fixe la date proposee si personne ne
-  /// l'a fait (UTC) ; nul pour un report d'avant H18, que seule une personne
-  /// fixe.
+  /// Le moment ou l'application fixe la date proposee si personne ne l'a fait
+  /// (UTC) ; nul pour un report d'avant H18, que seule une personne fixe.
   final DateTime? echeance;
 
-  /// H18 : le moment ou l'application a renonce et prevenu la direction (UTC).
+  /// Le moment ou l'application a renonce et prevenu la direction (UTC).
   final DateTime? relanceLe;
 
-  /// H18 : le preavis, en heures, que le choix de l'enseignant respecte
-  /// (reglage de la direction) ; nul pour la direction.
+  /// Le preavis, en heures, que le choix de l'enseignant respecte (reglage de
+  /// la direction) ; nul pour la direction.
   final int? preavisHeures;
 
   /// La duree de la seance, que la nouvelle garde.
@@ -95,15 +94,14 @@ enum MotifNouvelleDateRefusee {
   /// La classe est close.
   classeClose,
 
-  /// Le jour choisi est un jour de fermeture publiee pour la classe
-  /// (CALENDRIER-ET-PAUSES).
+  /// Le jour choisi est un jour de fermeture publiee pour la classe.
   jourFerme,
 
   /// La personne connectee ne peut pas fixer de date.
   nonAutorisee,
 
-  /// H18 : l'enseignant a choisi un moment plus proche que le preavis de la
-  /// direction ([NouvelleDateRefusee.heures]).
+  /// L'enseignant a choisi un moment plus proche que le preavis de la direction
+  /// ([NouvelleDateRefusee.heures]).
   tropProche,
 
   /// Un refus que le client ne connait pas.
@@ -119,7 +117,7 @@ class NouvelleDateRefusee implements Exception {
   /// Le motif.
   final MotifNouvelleDateRefusee motif;
 
-  /// H18 : le preavis en heures, lu dans le DETAIL d'un refus
+  /// Le preavis en heures, lu dans le DETAIL d'un refus
   /// [MotifNouvelleDateRefusee.tropProche] ; nul sinon.
   final int? heures;
 
@@ -130,7 +128,7 @@ class NouvelleDateRefusee implements Exception {
   String toString() => 'NouvelleDateRefusee(${motif.name})';
 }
 
-/// H18 : qui a fixe la nouvelle date, ecrit sur le report par le serveur.
+/// Qui a fixe la nouvelle date, ecrit sur le report par le serveur.
 enum AuteurNouvelleDate {
   /// L'enseignant de la classe.
   enseignant,
@@ -142,9 +140,9 @@ enum AuteurNouvelleDate {
   application,
 }
 
-/// H18 : une seance reportee lue par la famille (le tuteur, ou l'eleve
-/// adulte) : la seance non tenue, puis la nouvelle date, qui l'a fixee et
-/// quand. Jamais le nom d'un enseignant ni celui d'un autre eleve.
+/// Une seance reportee lue par la famille (le tuteur, ou l'eleve adulte) : la
+/// seance non tenue, puis la nouvelle date, qui l'a fixee et quand. Jamais le
+/// nom d'un enseignant ni celui d'un autre eleve.
 @immutable
 class ReportFamille {
   /// Cree la ligne.
@@ -195,12 +193,12 @@ abstract interface class PortSeancesReportees {
   /// apres maintenant).
   Future<String> fixer({required String reportId, required DateTime debut});
 
-  /// H18 : les seances reportees de l'enseignant connecte, sans nouvelle date
-  /// (20 au plus), chacune avec la date proposee et l'echeance.
+  /// Les seances reportees de l'enseignant connecte, sans nouvelle date (20 au
+  /// plus), chacune avec la date proposee et l'echeance.
   Future<List<SeanceReportee>> mesReports();
 
-  /// H18 : les seances reportees des eleves de la famille connectee (20 au
-  /// plus), tant que la nouvelle seance n'est pas passee.
+  /// Les seances reportees des eleves de la famille connectee (20 au plus),
+  /// tant que la nouvelle seance n'est pas passee.
   Future<List<ReportFamille>> reportsFamille();
 }
 
@@ -219,7 +217,7 @@ final FutureProvider<List<SeanceReportee>?> seancesReporteesProvider =
       return port.lister();
     }, retry: (int _, Object _) => null);
 
-/// H18 : les seances reportees de l'enseignant connecte ; `null` sans port.
+/// Les seances reportees de l'enseignant connecte ; `null` sans port.
 final FutureProvider<List<SeanceReportee>?> mesSeancesReporteesProvider =
     FutureProvider<List<SeanceReportee>?>((Ref ref) {
       final PortSeancesReportees? port = ref.watch(
@@ -229,7 +227,7 @@ final FutureProvider<List<SeanceReportee>?> mesSeancesReporteesProvider =
       return port.mesReports();
     }, retry: (int _, Object _) => null);
 
-/// H18 : les seances reportees de la famille connectee ; `null` sans port.
+/// Les seances reportees de la famille connectee ; `null` sans port.
 final FutureProvider<List<ReportFamille>?> seancesReporteesFamilleProvider =
     FutureProvider<List<ReportFamille>?>((Ref ref) {
       final PortSeancesReportees? port = ref.watch(

@@ -19,11 +19,6 @@ import 'page_shell.dart' show RelaisTetePage, TetePageConfiee;
 import 'pressable.dart';
 
 /// Ce qu'une colonne devient quand le tableau se replie en cartes.
-///
-/// C'est la regle de transformation de `docs/archive/2026-09-pre-remise-a-plat/design/05-regles-responsive.md`
-/// section 4, portee par le type plutot que par la vigilance : « la colonne
-/// identifiante devient le titre, deux a trois colonnes deviennent la ligne
-/// secondaire, le reste passe dans le detail ».
 enum RoleColonne {
   /// Le titre de la carte. **Une seule par collection.**
   identifiante,
@@ -69,19 +64,18 @@ class ColonneDonnees<T> {
   /// l'identifiant doit tenir entier).
   final Widget? Function(BuildContext context, T ligne)? portrait;
 
-  /// L3 des listes (01/11/2026), mode opt-in : la colonne porte l'action
-  /// principale de la ligne (un bouton, rendu par [rendu]). Elle reste un
-  /// noeud a part du lecteur d'ecran : au tableau, sa cellule est une
-  /// frontiere ; en carte, elle se pose apres les informations, hors de leur
-  /// regroupement (sans cela, le bouton se fondait dans la carte et ne
-  /// s'atteignait plus seul). Faux par defaut : les autres listes ne changent
-  /// pas.
+  /// L3 des listes, mode opt-in : la colonne porte l'action principale de la
+  /// ligne (un bouton, rendu par [rendu]). Elle reste un noeud a part du
+  /// lecteur d'ecran : au tableau, sa cellule est une frontiere ; en carte,
+  /// elle se pose apres les informations, hors de leur regroupement (sans cela,
+  /// le bouton se fondait dans la carte et ne s'atteignait plus seul). Faux par
+  /// defaut : les autres listes ne changent pas.
   final bool action;
 
-  /// LISTES-2 : faux, la colonne n'entre pas dans la ligne secondaire d'une
-  /// ligne dense de telephone ([DataCollection.densiteTelephone]) ; elle reste
-  /// au tableau. Pour garder cette ligne sur une ligne : l'essentiel seulement
-  /// (« matricule · classe · tuteur »).
+  /// Faux, la colonne n'entre pas dans la ligne secondaire d'une ligne dense de
+  /// telephone ([DataCollection.densiteTelephone]) ; elle reste au tableau.
+  /// Pour garder cette ligne sur une ligne : l'essentiel seulement (« matricule
+  /// · classe · tuteur »).
   final bool ligneDense;
 
   /// L'en-tete de colonne, en rendu tableau. Il sert aussi de libelle parle en
@@ -140,7 +134,7 @@ enum SensTri {
   decroissant,
 }
 
-/// Le tri d'une colonne, tel que l'ecran le fournit (LISTES-1).
+/// Le tri d'une colonne, tel que l'ecran le fournit.
 @immutable
 class TriColonne {
   /// Cree un tri.
@@ -156,7 +150,7 @@ class TriColonne {
   final VoidCallback onTrier;
 }
 
-/// La selection multiple d'une table, telle que l'ecran la tient (LISTES-1).
+/// La selection multiple d'une table, telle que l'ecran la tient.
 ///
 /// L'ecran **possede** la selection (ensemble d'identifiants, cle de requete) :
 /// la collection n'en garde rien. Elle pose une colonne de cases, et une case
@@ -281,35 +275,33 @@ class DataCollection<T> extends StatelessWidget {
     this.lignesCartes = false,
   });
 
-  /// LISTES-3 (directeur, 01/11/2026, `DECISION-LISTES-2026-10-23.md`
-  /// §5 quater) : vrai, **au bureau**, chaque ligne du tableau est une carte
-  /// claire arrondie (rayon `AppRadius.xs`), separee de la suivante par un
-  /// petit espace (`AppSpacing.sm`), sans filet ni cadre de tableau ; la
-  /// rangee d'en-tetes, discrete (petites lettres, encre attenuee, fond de la
-  /// page), reste seule collee. Ne vaut que dans le rendu par tranches
-  /// ([tete] ou [prendTeteDePage]) ; sous le seuil du tableau, rien ne change
-  /// (§5 ter). Opt-in, adopte liste par liste.
+  /// Vrai, **au bureau**, chaque ligne du tableau est une carte claire arrondie
+  /// (rayon `AppRadius.xs`), separee de la suivante par un petit espace
+  /// (`AppSpacing.sm`), sans filet ni cadre de tableau ; la rangee d'en-tetes,
+  /// discrete (petites lettres, encre attenuee, fond de la page), reste seule
+  /// collee. Ne vaut que dans le rendu par tranches ([tete] ou
+  /// [prendTeteDePage]) ; sous le seuil du tableau, rien ne change. Opt-in,
+  /// adopte liste par liste.
   final bool lignesCartes;
 
-  /// LISTES-2 (directeur, 30/10/2026) : ce qui precede les lignes et
-  /// **defile avec elles** (choix de vue, filtres, recherche, synthese), au
-  /// lieu de rester fixe au-dessus de la liste. Au bureau, seule la rangee
-  /// d'en-tetes de colonnes reste collee ; le pied ([piedCollant]) vient
-  /// apres la derniere ligne. Opt-in, adopte liste par liste
-  /// (`DECISION-LISTES-2026-10-23.md` §5 ter). `null` : le rendu d'avant.
+  /// Ce qui precede les lignes et **defile avec elles** (choix de vue, filtres,
+  /// recherche, synthese), au lieu de rester fixe au-dessus de la liste. Au
+  /// bureau, seule la rangee d'en-tetes de colonnes reste collee ; le pied
+  /// ([piedCollant]) vient apres la derniere ligne. Opt-in, adopte liste par
+  /// liste. `null` : le rendu d'avant.
   final Widget? tete;
 
-  /// LISTES-2 : vrai, la collection **prend la tete de la page**
+  /// Vrai, la collection **prend la tete de la page**
   /// (`PageShell(teteAvecLaListe: true)`, [TetePageConfiee]) et la pose en
   /// premier element de son defilement, avant [tete]. Implique le rendu de
   /// [tete] (defilement par tranches) meme sans elle.
   final bool prendTeteDePage;
 
-  /// LISTES-2 : vrai, sous le seuil du tableau, une **ligne dense** par objet
-  /// au lieu d'une carte : la colonne identifiante, puis les autres sur une
-  /// ligne (« matricule · classe · tuteur »), 64 px au moins (la cible du mode
-  /// en Interface guidee, plus 8 avec une case ou un menu), filets fins dans
-  /// un seul cadre (K-55). Une colonne a pastille ne montre que sa valeur non
+  /// Vrai, sous le seuil du tableau, une **ligne dense** par objet au lieu
+  /// d'une carte : la colonne identifiante, puis les autres sur une ligne («
+  /// matricule · classe · tuteur »), 64 px au moins (la cible du mode en
+  /// Interface guidee, plus 8 avec une case ou un menu), filets fins dans un
+  /// seul cadre (K-55). Une colonne a pastille ne montre que sa valeur non
   /// vide. Ne vaut que dans le rendu par tranches ([tete] ou
   /// [prendTeteDePage]).
   final bool densiteTelephone;
@@ -318,11 +310,10 @@ class DataCollection<T> extends StatelessWidget {
   /// sa droite UNE colonne (le nom, puis la legende alignee sous le debut du
   /// nom, jamais sous le portrait ; la legende tient sur une ligne, « ... » si
   /// elle est trop longue). Faux par defaut : les autres listes gardent la
-  /// legende sur toute la largeur sous le portrait (« Nos enseignants »,
-  /// directeur, 12/12/2026).
+  /// legende sur toute la largeur sous le portrait.
   final bool legendeSousLeNom;
 
-  /// Vrai quand la collection se rend par tranches (LISTES-2).
+  /// Vrai quand la collection se rend par tranches.
   bool get _parTranches => tete != null || prendTeteDePage;
 
   /// Ce qui se pose **sous les lignes et ne defile pas** : le pied d'une liste
@@ -367,34 +358,33 @@ class DataCollection<T> extends StatelessWidget {
   static bool enTableau(BuildContext context) =>
       AppGabarit.de(context) == Gabarit.desktop;
 
-  /// Vrai : la collection **ne defile pas elle-meme**, elle prend la hauteur
-  /// de ses lignes et defile avec la page (`PageShell(defilante: true)`).
+  /// Vrai : la collection **ne defile pas elle-meme**, elle prend la hauteur de
+  /// ses lignes et defile avec la page (`PageShell(defilante: true)`).
   ///
-  /// Pourquoi (ONGLETS-COUPE-1) : en cartes, il n'y a pas d'en-tete de
-  /// colonnes a garder colle. Une page qui pose une introduction, des actions
-  /// et des filtres au-dessus d'une collection qui defile seule ne laissait,
-  /// a 320 px et au texte agrandi, plus aucune hauteur a la liste : la
-  /// colonne debordait de 52 a 480 px. En cartes, tout defile donc ensemble ;
-  /// en tableau, l'en-tete reste colle et la collection defile seule.
+  /// Pourquoi : en cartes, il n'y a pas d'en-tete de colonnes a garder colle.
+  /// Une page qui pose une introduction, des actions et des filtres au-dessus
+  /// d'une collection qui defile seule ne laissait, a 320 px et au texte
+  /// agrandi, plus aucune hauteur a la liste : la colonne debordait de 52 a 480
+  /// px. En cartes, tout defile donc ensemble ; en tableau, l'en-tete reste
+  /// colle et la collection defile seule.
   final bool defileAvecLaPage;
 
-  /// Faux quand la collection est **une section** d'une liste qui defile
-  /// deja (Pedagogie > Qualite : une collection par type d'anomalie, toutes
-  /// dans le meme defilement) : elle pose alors toutes ses lignes a leur
-  /// hauteur, sans defileur propre, et l'en-tete de colonnes ouvre la
-  /// section. Une liste dans une liste qui defile n'a pas de hauteur
-  /// (« Vertical viewport was given unbounded height », FILTRES-1b) ; vrai
-  /// par defaut, le comportement d'avant.
+  /// Faux quand la collection est **une section** d'une liste qui defile deja
+  /// (Pedagogie > Qualite : une collection par type d'anomalie, toutes dans le
+  /// meme defilement) : elle pose alors toutes ses lignes a leur hauteur, sans
+  /// defileur propre, et l'en-tete de colonnes ouvre la section. Une liste dans
+  /// une liste qui defile n'a pas de hauteur ; vrai par defaut, le comportement
+  /// d'avant.
   final bool defileSeule;
 
   /// La hauteur sous laquelle une collection ne se lit plus : un titre et
   /// quatre lignes de liste, a l'echelle du texte de [context] (L4-07). Une
-  /// ligne de liste vaut au moins une cible tactile et ses deux marges
-  /// (72) ; deux lignes de texte plus leurs marges si le texte, agrandi, les
-  /// depasse. C'est le `minimumEtire` d'une `ColonneCorps` qui la porte
-  /// (FILTRES-1b) : quand l'intro, les filtres et la tete ne laissent plus
-  /// quatre lignes a la liste, la page defile au lieu de la reduire a une
-  /// ligne et demie (1366 x 650 : 120 px de liste sous 506 px de tete).
+  /// ligne de liste vaut au moins une cible tactile et ses deux marges (72) ;
+  /// deux lignes de texte plus leurs marges si le texte, agrandi, les depasse.
+  /// C'est le `minimumEtire` d'une `ColonneCorps` qui la porte : quand l'intro,
+  /// les filtres et la tete ne laissent plus quatre lignes a la liste, la page
+  /// defile au lieu de la reduire a une ligne et demie (1366 x 650 : 120 px de
+  /// liste sous 506 px de tete).
   static double minimumLisible(BuildContext context) {
     final TextScaler echelle = MediaQuery.textScalerOf(context);
     final TextTheme textes = Theme.of(context).textTheme;
@@ -430,14 +420,14 @@ class DataCollection<T> extends StatelessWidget {
   /// la collection en pure lecture, comme avant l'ajout de ce parametre.
   final void Function(T ligne)? onSelectionner;
 
-  /// Vrai quand chaque colonne du tableau tient, a [largeur] et a l'echelle
-  /// du texte de [context] : le mot le plus long de son en-tete et de chacune
-  /// de ses cellules entre dans sa colonne SANS reduction (COUPE-MOTS-FOND-1).
+  /// Vrai quand chaque colonne du tableau tient, a [largeur] et a l'echelle du
+  /// texte de [context] : le mot le plus long de son en-tete et de chacune de
+  /// ses cellules entre dans sa colonne SANS reduction.
   ///
-  /// Une date (« 23/09/2026 »), une heure (« 18:12:00 »), un identifiant
-  /// (« TEACHER-AS-000001 ») sont chacun un mot : ils ne se coupent jamais,
-  /// et un en-tete ne se tronque plus (« Entr... »). Quand le texte agrandi
-  /// ne tient pas, la collection passe en cartes, meme sur un bureau.
+  /// Une date, une heure (« 18:12:00 »), un identifiant sont chacun un mot :
+  /// ils ne se coupent jamais, et un en-tete ne se tronque plus (« Entr... »).
+  /// Quand le texte agrandi ne tient pas, la collection passe en cartes, meme
+  /// sur un bureau.
   @visibleForTesting
   static bool tientEnTableau<T>(
     BuildContext context, {
@@ -448,9 +438,8 @@ class DataCollection<T> extends StatelessWidget {
   }) {
     if (!largeur.isFinite || colonnes.isEmpty) return true;
     final TextScaler echelle = MediaQuery.textScalerOf(context);
-    // Seul le texte AGRANDI fait replier le tableau : a la taille du theme,
-    // la colonne trop etroite pour un identifiant le reduit, borne
-    // (COUPE-MOTS-4), comme avant.
+    // Seul le texte AGRANDI fait replier le tableau : a la taille du theme, la
+    // colonne trop etroite pour un identifiant le reduit, borne, comme avant.
     if (echelle.scale(1) <= 1) return true;
     final TextTheme textes = Theme.of(context).textTheme;
     final TextStyle enTete = textes.labelMedium ?? const TextStyle();
@@ -556,10 +545,8 @@ class DataCollection<T> extends StatelessWidget {
       return _CollectionParTranches<T>(collection: this);
     }
     final bool tableau = enTableau(context);
-    // JONCTION-LIGNES-1 : deux lignes de travail ont pose le meme besoin sous
-    // deux noms ([defileAvecLaPage], ONGLETS-COUPE-1 ; [defileSeule] a faux,
-    // FILTRES-1b). Un seul comportement : toutes les lignes a leur hauteur,
-    // sans defileur propre.
+    // Deux lignes de travail ont pose le meme besoin sous deux noms. Un seul
+    // comportement : toutes les lignes a leur hauteur, sans defileur propre.
     final bool enBloc = defileAvecLaPage || !defileSeule;
 
     Widget cartes() {
@@ -593,8 +580,8 @@ class DataCollection<T> extends StatelessWidget {
 
     if (!tableau) return cartes();
 
-    // COUPE-MOTS-FOND-1 : un tableau ou une colonne coupe un mot (texte
-    // agrandi) se replie en cartes, comme sur une tablette.
+    // Un tableau ou une colonne coupe un mot (texte agrandi) se replie en
+    // cartes, comme sur une tablette.
     return LayoutBuilder(
       builder: (BuildContext contexte, BoxConstraints contraintes) {
         final _MiseEnPage mise = _MiseEnPage.de(
@@ -822,8 +809,7 @@ class _EnTeteTableau<T> extends StatelessWidget {
   final List<T> lignes;
   final _MiseEnPage mise;
 
-  /// LISTES-3 ([DataCollection.lignesCartes]) : petites lettres, fond de la
-  /// page, aucun filet.
+  /// Petites lettres, fond de la page, aucun filet.
   final bool discret;
 
   @override
@@ -847,10 +833,9 @@ class _EnTeteTableau<T> extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
               child: colonne.tri == null
-                  // COUPE-MOTS-FOND-1 : l'en-tete passe a la ligne entre ses
-                  // mots, jamais tronque (« Entr... ») ; la collection
-                  // garantit que chacun de ses mots tient
-                  // ([DataCollection.tientEnTableau]).
+                  // L'en-tete passe a la ligne entre ses mots, jamais tronque
+                  // (« Entr... ») ; la collection garantit que chacun de ses
+                  // mots tient ([DataCollection.tientEnTableau]).
                   ? ExcludeSemantics(
                       child: TexteSansCoupure(colonne.titre, style: style),
                     )
@@ -1022,8 +1007,8 @@ class _LigneTableau<T> extends StatelessWidget {
   /// [DataCollection.auFocus].
   final bool autofocus;
 
-  /// LISTES-3 ([DataCollection.lignesCartes]) : la ligne est une carte, sans
-  /// filet de bas ; la carte qui l'enveloppe porte le fond et l'arrondi.
+  /// La ligne est une carte, sans filet de bas ; la carte qui l'enveloppe porte
+  /// le fond et l'arrondi.
   final bool enCarte;
 
   /// Nul quand le tableau n'a pas de selection : la ligne ne porte alors
@@ -1202,9 +1187,9 @@ class _Cellule<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget Function(BuildContext, T)? rendu = colonne.rendu;
     if (rendu != null) {
-      // Au debut de la cellule, a sa largeur naturelle : une pastille posee sans
-      // cet alignement s'etirait sur toute la colonne (138 a 164 points) et
-      // devenait une barre (LISTES-1, relecture visuelle K-04).
+      // Au debut de la cellule, a sa largeur naturelle : une pastille posee
+      // sans cet alignement s'etirait sur toute la colonne (138 a 164 points)
+      // et devenait une barre.
       final Widget cellule = Align(
         alignment: AlignmentDirectional.centerStart,
         child: rendu(context, ligne),
@@ -1214,18 +1199,17 @@ class _Cellule<T> extends StatelessWidget {
           ? Semantics(container: true, child: cellule)
           : cellule;
     }
-    // DUREE-INSECABLE-5 : la valeur suit le titre de la colonne dans le
-    // libelle parle ; une valeur ancree pour s'afficher seule (« 12 jours »,
-    // marque U+200E en tete) y perd son ancre ([sansAncre]), qui n'a pas a
-    // se trouver au milieu d'un libelle. Le texte affiche, seul dans sa
-    // cellule, la garde.
+    // La valeur suit le titre de la colonne dans le libelle parle ; une valeur
+    // ancree pour s'afficher seule (« 12 jours », marque U+200E en tete) y perd
+    // son ancre ([sansAncre]), qui n'a pas a se trouver au milieu d'un libelle.
+    // Le texte affiche, seul dans sa cellule, la garde.
     return Semantics(
       label: '${colonne.titre} : ${sansAncre(colonne.texte(ligne))}',
       excludeSemantics: true,
-      // COUPE-MOTS-4 : un mot plus long que sa colonne (un identifiant)
-      // reduit son echelle au lieu d'etre coupe. COUPE-MOTS-FOND-1 : le
-      // tableau n'est rendu que si chaque mot tient sans reduction
-      // ([DataCollection.tientEnTableau]) ; la reduction reste un filet.
+      // Un mot plus long que sa colonne (un identifiant) reduit son echelle au
+      // lieu d'etre coupe. Le tableau n'est rendu que si chaque mot tient sans
+      // reduction ([DataCollection.tientEnTableau]) ; la reduction reste un
+      // filet.
       child: _TexteCollection(colonne.texte(ligne), style: style),
     );
   }
@@ -1255,9 +1239,9 @@ class _Carte<T> extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
 
     // Une colonne a rendu riche (une pastille d'etat) garde sa pastille en
-    // carte : un etat noye dans une ligne de texte ne se lit plus (LISTES-1,
-    // relecture visuelle K-06). Un nombre seul (« 2 ») dit de quoi il est le
-    // nombre : le resume ci-dessous lit des colonnes qui portent deja ce titre.
+    // carte : un etat noye dans une ligne de texte ne se lit plus. Un nombre
+    // seul (« 2 ») dit de quoi il est le nombre : le resume ci-dessous lit des
+    // colonnes qui portent deja ce titre.
     final Iterable<ColonneDonnees<T>> pastilles = colonnes.where(
       (ColonneDonnees<T> c) =>
           c.role == RoleColonne.secondaire && c.rendu != null && !c.action,
@@ -1480,35 +1464,31 @@ ColonneDonnees<T> _avecTitreDuNombre<T>(ColonneDonnees<T> colonne) =>
 /// Un nombre seul, avec l'ancre de sens eventuelle : « 2 », « ‎12 ».
 final RegExp _nombreSeul = RegExp('^\\u200E?\\d+\$');
 
-/// Un identifiant technique a traits d'union ordinaires, dans un texte :
-/// des segments en capitales et chiffres, un chiffre au moins
-/// (« TEACHER-RB-000001 »).
+/// Un identifiant technique a traits d'union ordinaires, dans un texte : des
+/// segments en capitales et chiffres, un chiffre au moins.
 final RegExp _identifiantATraits = RegExp(
   r'(?<![A-Za-z0-9])(?=[A-Z0-9-]*[0-9])[A-Z0-9]+(?:-[A-Z0-9]+)+(?![A-Za-z0-9])',
 );
 
-/// [texte] tel que la collection l'affiche : chaque identifiant technique
-/// qu'il contient (« Rachid · TEACHER-RB-000001 ») prend des traits d'union
-/// insecables (U+2011), pour passer entier a la ligne au lieu de se couper
-/// a son trait (COUPE-MOTS-FOND-1, comme `identifiantInsecable` de
-/// COUPE-MOTS-4, mais pour tous les appelants). Les mots composes en
-/// minuscules (« Al-Badr ») ne sont pas touches.
+/// [texte] tel que la collection l'affiche : chaque identifiant technique qu'il
+/// contient prend des traits d'union insecables (U+2011), pour passer entier a
+/// la ligne au lieu de se couper a son trait. Les mots composes en minuscules
+/// (« Al-Badr ») ne sont pas touches.
 @visibleForTesting
 String identifiantsInsecables(String texte) => texte.replaceAllMapped(
   _identifiantATraits,
   (Match m) => m.group(0)!.replaceAll('-', '\u2011'),
 );
 
-/// Le titre d'une carte (COUPE-MOTS-FOND-1, point 2).
+/// Le titre d'une carte.
 ///
 /// Un titre qui tient a la taille des titres de carte (`titleMedium`, a
-/// l'echelle de l'appareil) est rendu tel quel. Un titre fait d'un seul mot
-/// qui n'y tient pas (un identifiant technique « GUARDIAN-FD-000014 » a
-/// traits insecables, a 320 px texte x2) n'est ni coupe a ses traits ni
-/// reduit sous la taille des autres titres : l'en-tete de sa colonne
-/// (« Personne ») reste le titre, a la taille des titres, et l'identifiant
-/// passe en sous-titre, entier, insecable, au style des valeurs tabulaires.
-/// La hierarchie est gardee : chaque carte a un titre a la meme taille.
+/// l'echelle de l'appareil) est rendu tel quel. Un titre fait d'un seul mot qui
+/// n'y tient pas n'est ni coupe a ses traits ni reduit sous la taille des
+/// autres titres : l'en-tete de sa colonne (« Personne ») reste le titre, a la
+/// taille des titres, et l'identifiant passe en sous-titre, entier, insecable,
+/// au style des valeurs tabulaires. La hierarchie est gardee : chaque carte a
+/// un titre a la meme taille.
 class _TitreCarte<T> extends StatelessWidget {
   const _TitreCarte({required this.colonne, required this.ligne});
 
@@ -1564,14 +1544,13 @@ class _TitreCarte<T> extends StatelessWidget {
 }
 
 /// Un texte de la collection (cellule, titre, ligne de carte) : un
-/// [TexteSansCoupure] dont les identifiants techniques ne se coupent jamais
-/// a leurs traits (COUPE-MOTS-FOND-1).
+/// [TexteSansCoupure] dont les identifiants techniques ne se coupent jamais a
+/// leurs traits.
 ///
-/// Le texte reste celui de la donnee tant que la ligne ne passe pas a un
-/// trait d'identifiant ; seulement quand elle s'y couperait (« Rachid ·
-/// TEACHER-RB- / 000001 »), les traits de l'identifiant deviennent
-/// insecables ([identifiantsInsecables]) et il passe entier a la ligne. Le
-/// lecteur d'ecran lit toujours le texte d'origine.
+/// Le texte reste celui de la donnee tant que la ligne ne passe pas a un trait
+/// d'identifiant ; seulement quand elle s'y couperait, les traits de
+/// l'identifiant deviennent insecables ([identifiantsInsecables]) et il passe
+/// entier a la ligne. Le lecteur d'ecran lit toujours le texte d'origine.
 class _TexteCollection extends StatelessWidget {
   const _TexteCollection(this.texte, {required this.style});
 
@@ -1594,9 +1573,9 @@ class _TexteCollection extends StatelessWidget {
     final TextStyle complet = DefaultTextStyle.of(context).style.merge(style);
     final TextDirection sens = Directionality.of(context);
     final TextScaler echelle = MediaQuery.textScalerOf(context);
-    // FLUIDITE (lot 2, 13/12/2026) : la reponse est gardee dans le cache des
-    // mesures de texte, comme celles de `TexteSansCoupure` : une cellule deja
-    // mesuree a cette largeur ne recree pas de `TextPainter` a chaque image.
+    // FLUIDITE : la reponse est gardee dans le cache des mesures de texte,
+    // comme celles de `TexteSansCoupure` : une cellule deja mesuree a cette
+    // largeur ne recree pas de `TextPainter` a chaque image.
     final double l = MesuresTexte.arrondie(largeur);
     return MesuresTexte.lire<bool>(
       ('identifiant', texte, complet, sens, echelle, l),
@@ -1661,10 +1640,9 @@ class PlaceCollection extends StatelessWidget {
       DataCollection.enTableau(context) ? Expanded(child: child) : child;
 }
 
-/// LISTES-2 : la collection rendue par tranches (`CustomScrollView`) : la tete
-/// de la page quand elle est prise, la [DataCollection.tete], puis le tableau
-/// (en-tete de colonnes colle) ou les lignes, puis le pied. Rien d'autre ne
-/// reste fixe.
+/// La collection rendue par tranches (`CustomScrollView`) : la tete de la page
+/// quand elle est prise, la [DataCollection.tete], puis le tableau (en-tete de
+/// colonnes colle) ou les lignes, puis le pied. Rien d'autre ne reste fixe.
 class _CollectionParTranches<T> extends StatefulWidget {
   const _CollectionParTranches({required this.collection});
 
@@ -1746,8 +1724,8 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
           ),
         );
         if (tableau && c.lignesCartes) {
-          // LISTES-3 : des cartes espacees, sans cadre de tableau ; les
-          // en-tetes discrets restent seuls colles.
+          // Des cartes espacees, sans cadre de tableau ; les en-tetes discrets
+          // restent seuls colles.
           tranches.addAll(<Widget>[
             PinnedHeaderSliver(
               child: _EnTeteTableau<T>(
@@ -1900,8 +1878,8 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
         }
         // La respiration de bas de liste.
         tranches.add(const SliverToBoxAdapter(child: Ecart.vXl));
-        // BANDE-SUITE : l'encart bas laisse au corps par `PageShell` (la
-        // barre flottante) ; nul ailleurs.
+        // L'encart bas laisse au corps par `PageShell` (la barre flottante) ;
+        // nul ailleurs.
         tranches.add(
           SliverToBoxAdapter(
             child: SizedBox(height: MediaQuery.paddingOf(context).bottom),
@@ -1913,7 +1891,7 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
   }
 }
 
-/// LISTES-2 : une ligne dense de telephone ([DataCollection.densiteTelephone]).
+/// Une ligne dense de telephone ([DataCollection.densiteTelephone]).
 class _LigneDense<T> extends StatelessWidget {
   const _LigneDense({
     required this.colonnes,
@@ -2086,9 +2064,9 @@ class _LigneDense<T> extends StatelessWidget {
                       _TitreCarte<T>(colonne: titre, ligne: ligne),
                 ),
               // L'essentiel seulement (`ColonneDonnees.ligneDense`), pour tenir
-              // sur une ligne ; jamais tronque ni coupe dans un mot (COUPE-MOTS) :
-              // la ligne passe a la ligne quand elle ne tient pas. Le rendu riche
-              // (le pays et son drapeau) la precede, entier.
+              // sur une ligne ; jamais tronque ni coupe dans un mot : la ligne
+              // passe a la ligne quand elle ne tient pas. Le rendu riche (le
+              // pays et son drapeau) la precede, entier.
               if (riches.isNotEmpty || resume.isNotEmpty)
                 Wrap(
                   spacing: AppSpacing.sm,
@@ -2196,9 +2174,8 @@ class _LigneDense<T> extends StatelessWidget {
               top: 0,
               bottom: 0,
               width: mise.largeurActions,
-              // Un noeud a part, comme la ligne de table : sans lui, le
-              // libelle de la pastille remontait dans le menu (« En attente
-              // Actions : … », lu par le robot a 390, L2 du 01/11/2026).
+              // Un noeud a part, comme la ligne de table : sans lui, le libelle
+              // de la pastille remontait dans le menu.
               child: Center(child: Semantics(container: true, child: menu)),
             ),
         ],

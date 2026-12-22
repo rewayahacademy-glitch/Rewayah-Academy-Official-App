@@ -1,8 +1,9 @@
-// CAND-06 : le rendu reel de la carte en image. Le vrai `toImage` de Flutter,
-// sans double : la taille de l'export (1080 x 1920), les tenebres violettes des
-// coins et la porte claire, la lisibilite du QR (chaque module relu dans les pixels), l'independance
-// du theme et de la taille de texte (memes octets), les quatre langues et les
-// deux variantes, et le rendu a travers l'apercu reduit de la page.
+// Le rendu reel de la carte en image. Le vrai `toImage` de Flutter, sans double
+// : la taille de l'export (1080 x 1920), les tenebres violettes des coins et la
+// porte claire, la lisibilite du QR (chaque module relu dans les pixels),
+// l'independance du theme et de la taille de texte (memes octets), les quatre
+// langues et les deux variantes, et le rendu a travers l'apercu reduit de la
+// page.
 
 import 'dart:typed_data';
 
@@ -26,9 +27,9 @@ import '../../fixtures/partage_offre/faux_partage_offre.dart';
 import 'hote_partage.dart';
 import 'image_carte.dart';
 
-/// BOUTON-ATTENTE : tant que le rendu reel court, « Partager » porte une
-/// attente vivante qui boucle, et `pumpAndSettle` n'aboutirait pas. On laisse
-/// l'horloge reelle tourner jusqu'a la fin de l'attente, 20 secondes au plus.
+/// Tant que le rendu reel court, « Partager » porte une attente vivante qui
+/// boucle, et `pumpAndSettle` n'aboutirait pas. On laisse l'horloge reelle
+/// tourner jusqu'a la fin de l'attente, 20 secondes au plus.
 Future<void> _attendreRendu(WidgetTester tester) async {
   bool enAttente() => tester
       .widgetList<ActionPrincipale>(

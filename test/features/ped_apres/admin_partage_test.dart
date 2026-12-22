@@ -1,7 +1,5 @@
-// PED-APRES-1, ADM-PED-APR-02 (reglage de partage dans la fiche de classe) et
-// ADM-PED-APR-03 (apercu familial et publication ciblee). Scenarios A05, A06,
-// A08, A12, A14, A15, A16, A17, A20, A21 et les etats des tableaux de la spec
-// (section 3).
+// Scenarios A05, A06, A08, A12, A14, A15, A16, A17, A20, A21 et les etats des
+// tableaux de la spec (section 3).
 //
 // Le serveur est le simulateur `FauxPartagePedagogique` : la priorite du
 // contrat y est appliquee, pour que la direction decide et que la famille lise
@@ -555,8 +553,8 @@ void main() {
       expect(find.text('Eleve genere 7'), findsOneWidget);
       // Toujours dans le meme contexte : une feuille, pas une route.
       expect(find.byType(FeuilleExceptionsPartage), findsOneWidget);
-      // FLUIDITE-2 (revue finale de #821, point 5) : la recherche est
-      // l'en-tete fixe de la feuille, hors du defilement de la liste.
+      // La recherche est l'en-tete fixe de la feuille, hors du defilement de la
+      // liste.
       expect(
         find.ancestor(
           of: find.byKey(const ValueKey<String>('partage-recherche-eleve')),
@@ -564,9 +562,9 @@ void main() {
         ),
         findsNothing,
       );
-      // Revue adverse finale (arbitrage du pilote du 04/12/2026, point 2) :
-      // le champ seul est fixe ; les deux phrases d'explication sont en tete
-      // du corps qui defile, dans l'ordre de `main`, une fois chacune.
+      // Revue adverse finale : le champ seul est fixe ; les deux phrases
+      // d'explication sont en tete du corps qui defile, dans l'ordre de `main`,
+      // une fois chacune.
       double haut(Finder f) => tester.getRect(f).top;
       Finder dansFeuille(String texte) => find.descendant(
         of: find.byType(AppBottomSheet),
@@ -589,8 +587,8 @@ void main() {
     });
   });
 
-  // FLUIDITE-2 (pilote, 04/12/2026, arbitrage 3) : une recherche sans
-  // resultat ne dit plus « Cette classe n'a encore aucun eleve ».
+  // Une recherche sans resultat ne dit plus « Cette classe n'a encore aucun
+  // eleve ».
   testWidgets('exceptions : une recherche sans resultat dit une phrase vraie', (
     WidgetTester tester,
   ) async {
@@ -957,7 +955,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Classe An-Nour').first);
       await tester.pumpAndSettle();
-      // L1 (01/11/2026) : la fiche est une page (l'inspecteur est retire).
+      // La fiche est une page (l'inspecteur est retire).
       expect(find.byKey(FicheClasseAdminPage.cleFiche), findsOneWidget);
       expect(
         find.descendant(

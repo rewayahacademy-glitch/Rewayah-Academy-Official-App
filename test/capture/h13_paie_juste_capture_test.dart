@@ -1,14 +1,11 @@
-// H13 « Paie juste, sans litige » (directeur, 18/12/2026 : « Quand est-ce que
-// le prof merite un tarif de cours ? [...] Il faut que ce reglage soit
-// fonctionnel pour qu'on puisse changer cela ») : captures R3 de la section
-// « Paie des enseignants » de la page Regles de la direction, avec ses quatre
-// reglages nouveaux (cours d'enfants, cours d'adultes, presence d'un eleve,
-// classe vide), a 1280 et 1440 en francais et en arabe, et a 390 en
-// francais ; puis la feuille d'un reglage ouverte, a 1280 et 1440. Vraies
-// polices. Rangees dans `docs/current/captures/E2E/h13-paie-juste/`.
-// La phrase de paie cote enseignant est capturee par
-// `test/features/revenus_enseignant/h13_paie_juste_test.dart` (groupe
-// « Captures H13 »). Sautees sans CAPTURE_DIR. Aucune donnee de personne.
+// H13 « Paie juste, sans litige » : captures R3 de la section « Paie des
+// enseignants » de la page Regles de la direction, avec ses quatre reglages
+// nouveaux (cours d'enfants, cours d'adultes, presence d'un eleve, classe
+// vide), a 1280 et 1440 en francais et en arabe, et a 390 en francais ; puis la
+// feuille d'un reglage ouverte, a 1280 et 1440. Vraies polices. La phrase de
+// paie cote enseignant est capturee par
+// `test/features/revenus_enseignant/h13_paie_juste_test.dart` (groupe «
+// Captures H13 »). Sautees sans CAPTURE_DIR. Aucune donnee de personne.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -20,8 +17,6 @@ import 'package:rewayah_academy/features/admin_configuration_regles/regles_page.
 
 import 'outil_capture.dart';
 
-/// Ce que `app_config` rendrait : les valeurs de production du 18/12/2026,
-/// et les trois reglages que H13 ecrit (70, 10 et 15 minutes).
 class _Config implements ServiceConfiguration {
   static const Map<String, Object?> _valeurs = <String, Object?>{
     'absence_threshold_minutes': 5,

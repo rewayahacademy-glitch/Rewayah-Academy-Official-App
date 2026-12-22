@@ -1,5 +1,4 @@
-// IMM-FRONT-1 (L2-07) : le matricule affiche, le role a cote, la copie.
-// Source : DECISION-IMMATRICULATION-2026-10-12 section 1.
+// Le matricule affiche, le role a cote, la copie.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

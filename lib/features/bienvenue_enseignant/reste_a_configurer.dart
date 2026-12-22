@@ -79,13 +79,6 @@ final Provider<ListeAConfigurer> listeAConfigurerProvider =
       ],
     );
 
-/// Ce qu'il reste a configurer, sans le compte.
-final Provider<List<ResteAConfigurer>> resteAConfigurerProvider =
-    Provider<List<ResteAConfigurer>>(
-      (Ref ref) => ref.watch(listeAConfigurerProvider).restes,
-      dependencies: <ProviderOrFamily>[listeAConfigurerProvider],
-    );
-
 /// Le libelle d'un element (les mots qui existent deja, aucun mot nouveau).
 String libelleReste(ResteAConfigurer reste) => switch (reste) {
   ResteAConfigurer.versement => t.comptable.beneficiaires.recevoir.configurer,

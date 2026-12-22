@@ -1,8 +1,7 @@
-// CPT-DIR-1 : `StrategicReservePolicyPanel` (spec §9.2 a §9.6, §37 ; R-FIN-08,
-// R-FIN-09).
+// `StrategicReservePolicyPanel`.
 //
 // - modes d'objectif (montant fixe, couverture en mois), cinq regles
-//   d'alimentation, cadences, seuil, retrait soumis a validation ;
+// d'alimentation, cadences, seuil, retrait soumis a validation ;
 // - 10 USD et 1 000 000 USD s'enregistrent pareil (aucune plage codee) ;
 // - saisie illisible : rien n'est envoye, l'erreur dit quoi corriger ;
 // - echec : la phrase reste, la cle d'idempotence est reprise a l'identique ;

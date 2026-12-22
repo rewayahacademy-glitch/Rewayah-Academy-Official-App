@@ -1,15 +1,13 @@
-// Le partage pedagogique avec les familles (PED-APRES-1, spec V1 du 11/10/2026).
+// Le partage pedagogique avec les familles.
 //
 // **Un seul port, trois besoins** : (1) ce que la famille d'un eleve peut lire
 // d'une seance, (2) la politique de partage par classe et par eleve, (3) la
-// publication ou la revocation ciblee d'un compte rendu. Les trois partagent
-// la meme verite serveur (la regle effective), d'ou un seul contrat.
+// publication ou la revocation ciblee d'un compte rendu. Les trois partagent la
+// meme verite serveur (la regle effective), d'ou un seul contrat.
 //
 // **Frontend seul.** Aucun adaptateur Supabase n'est ecrit ici : la production
 // rend `CapaciteIndisponible`. L'ecran dit alors « Le reglage de partage n'est
-// pas encore disponible. » et ne pose aucune fausse bascule. Le contrat de
-// chaque methode est ecrit dans `docs/current/PED-APRES/CONTRAT_PORTS_PED_APRES.md`
-// pour la carte PED-APRES-BACK.
+// pas encore disponible. » et ne pose aucune fausse bascule.
 //
 // **Confidentialite par la forme.** [CompteRenduFamille] n'a **aucun champ**
 // pour une note interne, un autre eleve ou une donnee de paie : le type ne peut
@@ -336,7 +334,7 @@ class LigneCompteRendu {
   final EtatDiffusion etat;
 }
 
-/// Une ligne de la liste des cahiers d'une classe (ADM-CAHIER-LECTURE).
+/// Une ligne de la liste des cahiers d'une classe.
 @immutable
 class LigneCahierClasse {
   /// Cree la ligne.
@@ -463,7 +461,7 @@ class ConflitPartage implements Exception {
   String toString() => 'ConflitPartage';
 }
 
-/// Le partage pedagogique (contrat PED-APRES, voir le document de contrat).
+/// Le partage pedagogique.
 abstract interface class PortPartagePedagogique {
   /// Le compte rendu que la famille de [eleveId] peut lire pour [seanceId].
   /// Jamais le cahier brut.

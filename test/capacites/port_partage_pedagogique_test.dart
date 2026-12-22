@@ -1,8 +1,8 @@
-// PED-APRES-1 : le port de partage pedagogique (contrat frontend, aucun
-// adaptateur Supabase). La production dit « indisponible » pour chaque
-// methode ; la demonstration n'existe que derriere le drapeau de demo ; la
-// projection familiale ne sait porter ni note interne ni autre eleve ; les
-// ecrans n'atteignent jamais `lesson_reports`.
+// Le port de partage pedagogique (contrat frontend, aucun adaptateur Supabase).
+// La production dit « indisponible » pour chaque methode ; la demonstration
+// n'existe que derriere le drapeau de demo ; la projection familiale ne sait
+// porter ni note interne ni autre eleve ; les ecrans n'atteignent jamais
+// `lesson_reports`.
 
 import 'dart:io';
 

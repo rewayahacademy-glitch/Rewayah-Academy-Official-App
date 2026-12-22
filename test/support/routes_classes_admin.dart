@@ -1,6 +1,6 @@
-// L1 des listes (01/11/2026), puis CL-E2 (30/11/2026) : la page Classes de la
-// direction et la fiche-page d'une classe, empilee au-dessus (meme forme que
-// le routeur de l'application), pour les tests qui ouvrent une classe.
+// L1 des listes, puis CL-E2 : la page Classes de la direction et la fiche-page
+// d'une classe, empilee au-dessus (meme forme que le routeur de l'application),
+// pour les tests qui ouvrent une classe.
 
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';

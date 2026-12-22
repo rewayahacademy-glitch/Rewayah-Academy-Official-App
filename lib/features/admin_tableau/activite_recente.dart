@@ -18,12 +18,11 @@ import 'bento_vivant.dart';
 /// bornee a trois lignes, puis « Voir tout » (DASH_STRATEGIE, D6).
 const int lignesActiviteRecente = 3;
 
-/// Les dernieres entrees du journal d'audit, pour l'Accueil (AD-X, colonne
-/// « Activite recente » d'ADMIN-SHELL-01).
+/// Les dernieres entrees du journal d'audit, pour l'Accueil.
 ///
-/// **Une source reelle, pas un decor** : `journal_audit()`, la meme lecture
-/// que le Journal (`ADM-04`), bornee a trois entrees. Aucune relance
-/// automatique : une erreur reste une erreur jusqu'a « Reessayer ».
+/// **Une source reelle, pas un decor** : `journal_audit()`, la meme lecture que
+/// le Journal, bornee a trois entrees. Aucune relance automatique : une erreur
+/// reste une erreur jusqu'a « Reessayer ».
 final FutureProvider<List<EntreeJournal>> activiteRecenteProvider =
     FutureProvider<List<EntreeJournal>>(
       (Ref ref) => ref
@@ -32,14 +31,13 @@ final FutureProvider<List<EntreeJournal>> activiteRecenteProvider =
       retry: (int retryCount, Object error) => null,
     );
 
-/// La case large « Ce qui a changé » de l'accueil (VIVANT, 20/11/2026).
+/// La case large « Ce qui a changé » de l'accueil.
 ///
-/// Une case du bento, comme les autres : son titre, trois lignes au plus,
-/// puis « Voir tout le journal ». Ses etats tiennent dans la case : forme de
-/// trois lignes pendant la lecture, une phrase quand rien n'a change, une
-/// phrase et « Réessayer » quand la lecture echoue (aucune relance
-/// automatique). Une erreur ici n'emporte que cette case : les nombres
-/// restent justes (D11).
+/// Une case du bento, comme les autres : son titre, trois lignes au plus, puis
+/// « Voir tout le journal ». Ses etats tiennent dans la case : forme de trois
+/// lignes pendant la lecture, une phrase quand rien n'a change, une phrase et «
+/// Réessayer » quand la lecture echoue (aucune relance automatique). Une erreur
+/// ici n'emporte que cette case : les nombres restent justes (D11).
 class ActiviteRecente extends ConsumerWidget {
   /// Cree la case.
   const ActiviteRecente({super.key, this.deuxColonnes = false});
@@ -52,8 +50,6 @@ class ActiviteRecente extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
@@ -215,5 +211,4 @@ String _deux(int n) => n.toString().padLeft(2, '0');
 String _date(DateTime quand) =>
     '${_deux(quand.day)}/${_deux(quand.month)}/${quand.year}';
 
-// HEURES-PROFIL H2 : a l'heure du profil.
 String _heure(DateTime quand) => heureChezMoi(quand);

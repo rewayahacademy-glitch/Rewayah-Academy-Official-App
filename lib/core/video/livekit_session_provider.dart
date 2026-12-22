@@ -20,28 +20,24 @@ import 'video_camarades.dart';
 import 'video_session_provider.dart';
 import 'video_sobre.dart';
 
-/// Le debit maximal de la video publiee, en bits par seconde : 600 kbit/s
-/// pour une capture 540p.
+/// Le debit maximal de la video publiee, en bits par seconde : 600 kbit/s pour
+/// une capture 540p.
 ///
-/// VIDEO-SOBRE (directeur, 03/12/2026 : « il faut que la resolution
-/// descende autour de 500 » ; arbitrage du pilote : environ 500p, debit
-/// maximal d'environ 600 kbit/s, 20 a 24 images par seconde). Avant :
-/// 1,2 Mbit/s en 720p (test K4 du 26/10/2026). La voix ne change pas.
+/// Avant : 1,2 Mbit/s en 720p. La voix ne change pas.
 const int debitMaxVideo = 600000;
 
-/// Le nombre d'images par seconde maximal de la video publiee (VIDEO-SOBRE,
-/// 03/12/2026 ; 30 avant).
+/// Le nombre d'images par seconde maximal de la video publiee.
 const int imagesParSecondeMax = 24;
 
-/// La capture de la camera : 960 x 540 (VIDEO-SOBRE, 03/12/2026).
+/// La capture de la camera : 960 x 540.
 ///
-/// Pourquoi 540 et non 500 tout rond : 888 x 500 n'est pas un format que
-/// les cameras savent produire. Sur Android et iOS, la capture se rabat sur
-/// le format natif le plus proche (souvent 960 x 540, parfois 800 x 480,
-/// qui n'est pas en 16:9), et le navigateur recadre a sa guise. 960 x 540
-/// est le preset standard le plus proche de 500 (`h540_169` du SDK),
-/// produit tel quel par les cameras ; ce qui coute, c'est le debit, plafonne
-/// a [debitMaxVideo] quelle que soit la taille.
+/// Pourquoi 540 et non 500 tout rond : 888 x 500 n'est pas un format que les
+/// cameras savent produire. Sur Android et iOS, la capture se rabat sur le
+/// format natif le plus proche (souvent 960 x 540, parfois 800 x 480, qui n'est
+/// pas en 16:9), et le navigateur recadre a sa guise. 960 x 540 est le preset
+/// standard le plus proche de 500 (`h540_169` du SDK), produit tel quel par les
+/// cameras ; ce qui coute, c'est le debit, plafonne a [debitMaxVideo] quelle
+/// que soit la taille.
 const lk.VideoParameters captureCamera = lk.VideoParameters(
   dimensions: lk.VideoDimensionsPresets.h540_169,
   encoding: lk.VideoEncoding(
@@ -99,16 +95,13 @@ lk.AdaptiveStreamPixelDensity _densiteVideoIci() {
   );
 }
 
-/// Les reglages de la salle pour les reseaux faibles (decision du directeur
-/// du 25/10/2026, audit reseau, `docs/current/maquettes/salle/LOT-3-2026-10-25.md`
-/// section 7) : capture 540p (VIDEO-SOBRE, 03/12/2026 ; 720p avant) en
+/// Les reglages de la salle pour les reseaux faibles : capture 540p en
 /// simulcast avec deux couches basses (180p et 360p) pour les liens faibles,
 /// 600 kbit/s et 24 images par seconde au plus ; quand le reseau ou le
-/// processeur faiblit, l'image perd un peu de taille et un peu de cadence,
-/// au lieu de garder sa taille et de saccader ; `adaptiveStream`
-/// pour TOUS les roles (D15 du 24/10/2026, qui le reservait a l'enseignant,
-/// est revu le 25/10/2026) et `dynacast`. Micro et camera restent fermes a
-/// l'entree : ces reglages ne publient rien.
+/// processeur faiblit, l'image perd un peu de taille et un peu de cadence, au
+/// lieu de garder sa taille et de saccader ; `adaptiveStream` pour TOUS les
+/// roles et `dynacast`. Micro et camera restent fermes a l'entree : ces
+/// reglages ne publient rien.
 ///
 /// **Les defauts de capture audio sont conserves volontairement.** La
 /// specification section 18 met en garde : une configuration « musicale »
@@ -116,20 +109,17 @@ lk.AdaptiveStreamPixelDensity _densiteVideoIci() {
 /// automatique. Pour de la recitation, ou l'intelligibilite prime sur la
 /// fidelite, ce serait un contresens.
 ///
-/// **Voix, revue le 11/11/2026 (cahier de la salle §5, mesures dans
-/// `docs/current/salle/MESURES-VOIX.md`).** Trois reglages changent, chacun
-/// mesure sur une vraie seance sous pertes :
 ///
 /// - la redondance audio (RED, RFC 2198) est **reellement** active : chaque
-///   paquet porte aussi le son du precedent, donc un paquet perdu isole ne
-///   s'entend plus. Elle etait demandee (`red: true`) mais jamais obtenue :
-///   voir [redPourLeSdk]. Elle ne repare pas deux paquets perdus de suite :
-///   sous des pertes en rafales, des mots tombent encore (defaut V-3) ;
-/// - 32 kbit/s au lieu de 24 : la recitation porte des consonnes sifflantes
-///   et emphatiques que le codec rabote a bas debit ; avec la redondance, la
-///   voix coute environ 70 kbit/s, moins que la plus petite couche video ;
+/// paquet porte aussi le son du precedent, donc un paquet perdu isole ne
+/// s'entend plus. Elle etait demandee (`red: true`) mais jamais obtenue : voir
+/// [redPourLeSdk]. Elle ne repare pas deux paquets perdus de suite : sous des
+/// pertes en rafales, des mots tombent encore (defaut V-3) ;
+/// - 32 kbit/s au lieu de 24 : la recitation porte des consonnes sifflantes et
+/// emphatiques que le codec rabote a bas debit ; avec la redondance, la voix
+/// coute environ 70 kbit/s, moins que la plus petite couche video ;
 /// - plus de DTX : il coupe l'emission pendant les silences et peut rogner
-///   l'attaque du mot qui suit. Une recitation ne se rogne pas.
+/// l'attaque du mot qui suit. Une recitation ne se rogne pas.
 ///
 /// La voix passe aussi devant la video pour le debit (`bitratePriority`).
 lk.RoomOptions optionsSalle() => const lk.RoomOptions(
@@ -166,14 +156,10 @@ const int debitVoix = 32000;
 /// `livekit_client` 2.12.0 inverse ce drapeau : il envoie au serveur
 /// `disableRed: publishOptions.red ?? true` (`participant/local.dart`, ligne
 /// 190). `red: true` y **desactive** donc la redondance, et la valeur par
-/// defaut du SDK aussi. Mesure du 11/11/2026 sur de vraies seances
-/// (`docs/current/salle/MESURES-VOIX.md`) : avec `true`, l'auditeur recoit
-/// 23 kbit/s et le navigateur reconstruit 6 a 7 % du son sous 10 a 20 % de
-/// pertes isolees ; avec `false`, il recoit 67 kbit/s (la voix et sa
-/// redondance) et n'en reconstruit plus que 0,1 a 0,2 %.
+/// defaut du SDK aussi.
 ///
-/// Le jour ou le SDK corrige l'inversion, cette constante repasse a `true`,
-/// et `tool/salle/mesure_voix.mjs` se rejoue : le debit recu le dit.
+/// Le jour ou le SDK corrige l'inversion, cette constante repasse a `true`, et
+/// `tool/salle/mesure_voix.mjs` se rejoue : le debit recu le dit.
 const bool redPourLeSdk = false;
 
 /// Vrai quand la camera s'allume d'elle-meme a l'entree : **jamais**, pour
@@ -184,12 +170,12 @@ const bool redPourLeSdk = false;
 /// [acces] reste en parametre : la regle se lit par role dans les tests.
 bool cameraAllumeeALEntree(AccesSalle acces) => false;
 
-/// ECRAN-EVEILLE (directeur, 11/11/2026) : les attentes entre deux essais de
-/// reprise sans geste, apres que le SDK a epuise les siens. Environ 6 minutes
-/// au total (un reseau domestique qui tombe revient souvent en quelques
-/// minutes) : au-dela, la salle dit « connexion perdue » et propose
-/// « Reessayer », comme avant. Une page cachee qui epuise ces essais attend
-/// son retour au premier plan et recommence, au lieu d'abandonner.
+/// Les attentes entre deux essais de reprise sans geste, apres que le SDK a
+/// epuise les siens. Environ 6 minutes au total (un reseau domestique qui tombe
+/// revient souvent en quelques minutes) : au-dela, la salle dit « connexion
+/// perdue » et propose « Reessayer », comme avant. Une page cachee qui epuise
+/// ces essais attend son retour au premier plan et recommence, au lieu
+/// d'abandonner.
 const List<Duration> delaisRepriseSansGeste = <Duration>[
   Duration.zero,
   Duration(seconds: 2),
@@ -215,28 +201,22 @@ const List<Duration> delaisRepriseSansGeste = <Duration>[
 /// refus arrete tout.
 const int essaisRepriseMemeJeton = 5;
 
-/// ENTREE-ROBUSTE (directeur, 12/11/2026, retours sur la salle, point 11 :
-/// « quand l'enseignant est deja en classe avec un eleve, l'eleve suivant a
-/// du mal a rejoindre ; ca marche, mais apres plusieurs tentatives ») : le
-/// nombre d'essais de la PREMIERE connexion a la salle, aux attentes des
+/// Le nombre d'essais de la PREMIERE connexion a la salle, aux attentes des
 /// [delaisRepriseSansGeste] (immediat, puis 2 s, puis 4 s). Avant ce lot, un
-/// seul essai : le moindre accroc menait a « Reessayer ». La raison reelle des
-/// echecs du 12/11 reste INCONNUE ; chaque essai manque est supervise
-/// ([signalerEntreeImpossible]).
+/// seul essai : le moindre accroc menait a « Reessayer ».
 const int essaisEntree = 3;
 
-/// HORS-SALLE-1 (directeur, 12/11/2026 au soir : « je dois revenir vite pour
-/// que le son revienne ») : relance le son recu apres TOUTE reprise de
-/// l'appel (reprise du SDK, reprise sans geste dans une salle neuve, retour
-/// a l'ecran), et non plus seulement au retour visible.
+/// Relance le son recu apres TOUTE reprise de l'appel (reprise du SDK, reprise
+/// sans geste dans une salle neuve, retour a l'ecran), et non plus seulement au
+/// retour visible.
 ///
 /// [demarrer] est `Room.startAudio` : dans `livekit_client` 2.12.0
-/// (`lib/src/core/room.dart`, `startAudio`), il relance chaque element audio
-/// de la page (`_audio_html.dart`, `startAllAudioElement`, `audio.play()`) et
-/// pose `canPlaybackAudio` ; un navigateur qui refuse faute de geste le met a
-/// faux. [peutJouer] relit `canPlaybackAudio` apres l'essai, et [poser] le
-/// dit au moteur (`sonBloque`) : l'annonce « Activer le son » apparait des que
-/// la page est visible. Une erreur de l'essai n'arrete jamais la reprise.
+/// (`lib/src/core/room.dart`, `startAudio`), il relance chaque element audio de
+/// la page (`_audio_html.dart`, `startAllAudioElement`, `audio.play()`) et pose
+/// `canPlaybackAudio` ; un navigateur qui refuse faute de geste le met a faux.
+/// [peutJouer] relit `canPlaybackAudio` apres l'essai, et [poser] le dit au
+/// moteur (`sonBloque`) : l'annonce « Activer le son » apparait des que la page
+/// est visible. Une erreur de l'essai n'arrete jamais la reprise.
 Future<void> relancerSonRecu({
   required Future<void> Function() demarrer,
   required bool Function() peutJouer,
@@ -250,8 +230,8 @@ Future<void> relancerSonRecu({
   poser(!peutJouer());
 }
 
-/// ENTREE-ROBUSTE : la nature d'un echec d'entree, pour decider d'insister et
-/// pour la supervision.
+/// La nature d'un echec d'entree, pour decider d'insister et pour la
+/// supervision.
 enum NatureEchecEntree {
   /// Le serveur refuse (jeton refuse, 401/403, motif d'acces) : on n'insiste
   /// JAMAIS, ce serait rentrer contre sa decision.
@@ -271,8 +251,8 @@ enum NatureEchecEntree {
   ouverteAilleurs,
 }
 
-/// ENTREE-ROBUSTE : classe l'erreur d'un essai d'entree ([NatureEchecEntree]).
-/// Dans `livekit_client` 2.12.0, un jeton refuse par LiveKit leve une
+/// Classe l'erreur d'un essai d'entree ([NatureEchecEntree]). Dans
+/// `livekit_client` 2.12.0, un jeton refuse par LiveKit leve une
 /// `ConnectException` portant le statut HTTP de la validation (401 ou 403).
 NatureEchecEntree natureEchecEntree(Object erreur) => switch (erreur) {
   EntreeOuverteAilleurs() => NatureEchecEntree.ouverteAilleurs,
@@ -287,11 +267,11 @@ NatureEchecEntree natureEchecEntree(Object erreur) => switch (erreur) {
   _ => NatureEchecEntree.transport,
 };
 
-/// SALLE-UX-1216 (verificateur independant, 16/12/2026) : vrai quand l'entree
-/// a echoue sur la liaison audio et video elle-meme (ICE, salle tombee pendant
-/// l'entree), jeton deja obtenu. Faux pour un refus (401/403), un delai, une
-/// signalisation injoignable ou une demande d'acces qui n'a pas abouti : ceux-
-/// la gardent leur cause d'avant (« La salle n'a pas pu s'ouvrir »).
+/// Vrai quand l'entree a echoue sur la liaison audio et video elle-meme (ICE,
+/// salle tombee pendant l'entree), jeton deja obtenu. Faux pour un refus
+/// (401/403), un delai, une signalisation injoignable ou une demande d'acces
+/// qui n'a pas abouti : ceux- la gardent leur cause d'avant (« La salle n'a pas
+/// pu s'ouvrir »).
 bool echecDuLienMedia(Object erreur) => switch (erreur) {
   lk.MediaConnectException() => true,
   EchecSalle() ||
@@ -316,24 +296,24 @@ String etapeEchecEntree(Object erreur) => switch (erreur) {
   _ => 'autre',
 };
 
-/// ENTREE-ROBUSTE : le statut HTTP porte par l'erreur, s'il y en a un.
+/// Le statut HTTP porte par l'erreur, s'il y en a un.
 int? statutEchecEntree(Object erreur) => switch (erreur) {
   lk.ConnectException(statusCode: final int s) when s != 0 => s,
   _ => null,
 };
 
-/// ENTREE-ROBUSTE : la logique des essais de la premiere entree, isolee pour
-/// etre tenue par les tests (et par le moteur de test de la salle).
+/// La logique des essais de la premiere entree, isolee pour etre tenue par les
+/// tests (et par le moteur de test de la salle).
 ///
 /// [essayer] fait l'essai numero `essai` (0 pour le premier) ; il ferme
 /// lui-meme ce qu'il a ouvert s'il echoue. Entre deux essais, [attendre] le
 /// delai suivant de [delaisRepriseSansGeste] (le premier essai part tout de
 /// suite). Un refus ([NatureEchecEntree.refus]) ou le meme compte ouvert
-/// ailleurs ([NatureEchecEntree.ouverteAilleurs]) arrete tout ; apres
-/// [essais] echecs, la derniere erreur est relevee. [signaler] est appele a
-/// chaque echec, avec le numero de l'essai (a partir de 1) et `definitif`
-/// vrai pour le dernier. Des que [interrompue] est vrai (sortie pendant
-/// l'attente ou pendant un essai), plus aucun essai : [EntreeInterrompue].
+/// ailleurs ([NatureEchecEntree.ouverteAilleurs]) arrete tout ; apres [essais]
+/// echecs, la derniere erreur est relevee. [signaler] est appele a chaque
+/// echec, avec le numero de l'essai (a partir de 1) et `definitif` vrai pour le
+/// dernier. Des que [interrompue] est vrai (sortie pendant l'attente ou pendant
+/// un essai), plus aucun essai : [EntreeInterrompue].
 Future<void> essayerEntree({
   required Future<void> Function(int essai) essayer,
   required bool Function() interrompue,
@@ -402,10 +382,10 @@ bool repriseSansGestePermise(lk.DisconnectReason? raison) => switch (raison) {
   _ => false,
 };
 
-/// FERMETURE-SALLE (11/11/2026, D-018) : vrai quand la deconnexion vient de
-/// la fermeture de la salle par le serveur (`DeleteRoom`, que le serveur
-/// n'appelle que pour une seance finie). Distinct de `participantRemoved`
-/// (l'enseignant a fait sortir quelqu'un, ou une visite a pris fin).
+/// Vrai quand la deconnexion vient de la fermeture de la salle par le serveur
+/// (`DeleteRoom`, que le serveur n'appelle que pour une seance finie). Distinct
+/// de `participantRemoved` (l'enseignant a fait sortir quelqu'un, ou une visite
+/// a pris fin).
 bool salleFermeeParLeServeur(lk.DisconnectReason? raison) =>
     raison == lk.DisconnectReason.roomDeleted;
 
@@ -542,11 +522,10 @@ class LiveKitSessionProvider
 
   final lk.Room Function() _creerSalle;
 
-  /// FERMETURE-15 (revue du pilote du 04/12/2026, point 10) : le serveur a
-  /// dit que la porte de la seance est fermee pour de bon. Le moteur quitte
-  /// la salle lui-meme, comme si le serveur l'avait supprimee : l'ecran de fin
-  /// de chaque role s'affiche (le cahier de transmission pour l'enseignant),
-  /// sans reprise et sans nouvelle demande pour cette seance.
+  /// Le serveur a dit que la porte de la seance est fermee pour de bon. Le
+  /// moteur quitte la salle lui-meme, comme si le serveur l'avait supprimee :
+  /// l'ecran de fin de chaque role s'affiche (le cahier de transmission pour
+  /// l'enseignant), sans reprise et sans nouvelle demande pour cette seance.
   @override
   Future<void> fermerLocalement() async {
     if (_acces == null) return;
@@ -562,15 +541,15 @@ class LiveKitSessionProvider
     _publierParticipants();
   }
 
-  /// MICRO-AVANT-ENSEIGNANT (11/11/2026) : voir [_permissionsChangees].
+  /// Voir [_permissionsChangees].
   final FiletPublication _filetPublication;
 
   @override
   void reveillerPublicationApres(Duration delai) =>
       _filetPublication.reveillerApres(delai);
 
-  /// FERMETURE-SALLE (11/11/2026, D-018) : demande au serveur de relire la
-  /// regle quand l'enseignant n'est plus la, et a la fin du depassement.
+  /// Demande au serveur de relire la regle quand l'enseignant n'est plus la, et
+  /// a la fin du depassement.
   final VeilleFermeture _veilleFermeture;
 
   bool _salleFermee = false;
@@ -586,11 +565,10 @@ class LiveKitSessionProvider
   @override
   Stream<AccesSalle> get accesMisAJour => _accesMisAJour.stream;
 
-  /// MICRO-AVANT-ENSEIGNANT (directeur, 11/11/2026) : le serveur change les
-  /// droits de publication du participant local (il les rend a l'eleve quand
-  /// son enseignant entre). Les capacites lues par les ecrans suivent ce que
-  /// LiveKit accorde ; rien ne s'ouvre seul : le micro reste ferme tant que
-  /// l'eleve ne l'ouvre pas lui-meme.
+  /// Le serveur change les droits de publication du participant local (il les
+  /// rend a l'eleve quand son enseignant entre). Les capacites lues par les
+  /// ecrans suivent ce que LiveKit accorde ; rien ne s'ouvre seul : le micro
+  /// reste ferme tant que l'eleve ne l'ouvre pas lui-meme.
   void _permissionsChangees(lk.ParticipantPermissionsUpdatedEvent e) {
     if (e.participant is! lk.LocalParticipant) {
       return;
@@ -600,9 +578,9 @@ class LiveKitSessionProvider
 
   /// Aligne l'acces lu par les ecrans sur ce que LiveKit accorde vraiment au
   /// participant local ([p]) : a chaque changement annonce par le serveur, et
-  /// apres une reprise sans geste (ECRAN-EVEILLE), ou la salle est rouverte
-  /// avec le jeton de l'entree, qui peut etre un jeton differe alors que le
-  /// droit avait ete rendu depuis.
+  /// apres une reprise sans geste, ou la salle est rouverte avec le jeton de
+  /// l'entree, qui peut etre un jeton differe alors que le droit avait ete
+  /// rendu depuis.
   ///
   /// Quand le droit de publier est la, le micro et la camera **voulus** avant
   /// une coupure sont rendus ([_restaurerMedias]) : rien ne s'ouvre que la
@@ -612,9 +590,9 @@ class LiveKitSessionProvider
     if (acces == null) {
       return;
     }
-    // RECITATION-MICRO-SEUL (11/11/2026) : le droit se lit source par source
-    // (sans liste de sources, LiveKit autorise toutes les sources). Pendant
-    // la recitation d'un camarade, le micro est ferme et la camera reste.
+    // Le droit se lit source par source (sans liste de sources, LiveKit
+    // autorise toutes les sources). Pendant la recitation d'un camarade, le
+    // micro est ferme et la camera reste.
     final ({bool micro, bool camera}) droits = _droitsDe(p);
     final AccesSalle? neuf = accesApresPermissions(
       acces,
@@ -646,8 +624,8 @@ class LiveKitSessionProvider
     }
   }
 
-  /// RECITATION-MICRO-SEUL : ce que la permission [p] de LiveKit accorde,
-  /// source par source ([droitsAccordes]).
+  /// Ce que la permission [p] de LiveKit accorde, source par source
+  /// ([droitsAccordes]).
   ({bool micro, bool camera}) _droitsDe(lk.ParticipantPermissions p) =>
       droitsAccordes(
         peutPublier: p.canPublish,
@@ -697,18 +675,18 @@ class LiveKitSessionProvider
   /// l'usager croirait sa camera cassee.
   bool _cameraAvantDegradation = false;
 
-  /// Le repli audio seul, avec hysteresis (lot salle 3, 25/10/2026).
+  /// Le repli audio seul, avec hysteresis.
   final RepliAudio _repli = RepliAudio();
 
-  /// Le battement du repli (11/11/2026) : voir [_battreRepli].
+  /// Le battement du repli : voir [_battreRepli].
   Timer? _battementRepli;
 
-  /// ECRAN-EVEILLE (11/11/2026) : le micro que la personne a voulu ouvert.
+  /// Le micro que la personne a voulu ouvert.
   ///
-  /// Pose par [reglerMicro] (son geste), remis a faux quand le serveur coupe
-  /// ce micro (geste « couper le micro » de l'enseignant) et a la sortie.
-  /// C'est ce qu'une reprise rend, et rien d'autre : un micro ferme par la
-  /// personne n'est jamais rouvert. La camera a deja sa memoire,
+  /// Pose par [reglerMicro] (son geste), remis a faux quand le serveur coupe ce
+  /// micro (geste « couper le micro » de l'enseignant) et a la sortie. C'est ce
+  /// qu'une reprise rend, et rien d'autre : un micro ferme par la personne
+  /// n'est jamais rouvert. La camera a deja sa memoire,
   /// [_cameraAvantDegradation].
   bool _microVoulu = false;
 
@@ -858,18 +836,17 @@ class LiveKitSessionProvider
     }
   }
 
-  /// ENTREE-ROBUSTE : vrai pendant les essais de la premiere entree. Une
-  /// deconnexion recue alors (essai manque) ne lance pas la reprise sans
-  /// geste : les essais de l'entree s'en chargent, un seul mecanisme a la
-  /// fois.
+  /// Vrai pendant les essais de la premiere entree. Une deconnexion recue alors
+  /// (essai manque) ne lance pas la reprise sans geste : les essais de l'entree
+  /// s'en chargent, un seul mecanisme a la fois.
   bool _entreeEnCours = false;
 
-  /// ENTREE-ROBUSTE : une deconnexion est arrivee pendant l'essai d'entree en
-  /// cours, avec sa raison ([_essaiEntree] et [rejoindre] la traitent).
+  /// Une deconnexion est arrivee pendant l'essai d'entree en cours, avec sa
+  /// raison ([_essaiEntree] et [rejoindre] la traitent).
   bool _tombeePendantEntree = false;
   lk.DisconnectReason? _raisonPendantEntree;
 
-  /// ENTREE-ROBUSTE : le navigateur bloque-t-il le son recu ?
+  /// Le navigateur bloque-t-il le son recu ?
   bool _sonBloque = false;
 
   final StreamController<bool> _sonBloqueFlux =
@@ -881,9 +858,9 @@ class LiveKitSessionProvider
   @override
   Stream<bool> get sonBloqueChange => _sonBloqueFlux.stream;
 
-  /// SALLE-1B (T01) : le son recu est-il REELLEMENT bloque ? `canPlaybackAudio`
-  /// reste faux sur Safari (iPad) alors que le son passe : il ne dit « bloque »
-  /// que si un element audio de la salle est aussi en pause dans le navigateur.
+  /// Le son recu est-il REELLEMENT bloque ? `canPlaybackAudio` reste faux sur
+  /// Safari (iPad) alors que le son passe : il ne dit « bloque » que si un
+  /// element audio de la salle est aussi en pause dans le navigateur.
   bool _sonReelBloque(lk.Room salle) =>
       !salle.canPlaybackAudio && sonRecuMuetDansLeNavigateur();
 
@@ -915,7 +892,7 @@ class LiveKitSessionProvider
     _poserSonBloque(_sonReelBloque(salle));
   }
 
-  /// HORS-SALLE-1 : [relancerSonRecu] sur la salle ouverte.
+  /// [relancerSonRecu] sur la salle ouverte.
   Future<void> _relancerSon() async {
     final lk.Room? salle = _salle;
     if (salle == null) {
@@ -955,9 +932,9 @@ class LiveKitSessionProvider
 
   @override
   Stream<List<ParticipantSalle>> get participants async* {
-    // Meme regle que [contenusPresentes] (31/10/2026) : la salle rouverte
-    // depuis la barre « Seance toujours en direct » doit retrouver qui est
-    // la et si son micro est ouvert, sans attendre le prochain evenement.
+    // Meme regle que [contenusPresentes] : la salle rouverte depuis la barre «
+    // Seance toujours en direct » doit retrouver qui est la et si son micro est
+    // ouvert, sans attendre le prochain evenement.
     final List<ParticipantSalle>? derniers = _derniersParticipants;
     if (derniers != null) {
       yield derniers;
@@ -990,16 +967,15 @@ class LiveKitSessionProvider
 
   bool _ouverteAilleurs = false;
 
-  /// Ce que devient la salle apres une deconnexion non voulue, selon la
-  /// raison donnee par LiveKit. UX-038 : le meme compte a ouvert la salle
-  /// ailleurs ; l'etat reste `echec`, le motif le dit a la salle.
+  /// Ce que devient la salle apres une deconnexion non voulue, selon la raison
+  /// donnee par LiveKit. Le meme compte a ouvert la salle ailleurs ; l'etat
+  /// reste `echec`, le motif le dit a la salle.
   @visibleForTesting
   static ({EtatSalle etat, bool ailleurs}) issueDeconnexion(
     lk.DisconnectReason? raison,
   ) => (
     etat: switch (raison) {
       lk.DisconnectReason.clientInitiated => EtatSalle.absent,
-      // 30/10/2026 : l'enseignant a fait sortir ce participant.
       lk.DisconnectReason.participantRemoved => EtatSalle.retire,
       _ => EtatSalle.echec,
     },
@@ -1018,8 +994,8 @@ class LiveKitSessionProvider
     if (!_etats.isClosed) {
       _etats.add(etat);
     }
-    // VIDEO-SOBRE : une application retenue pendant la reconnexion passe
-    // des que le lien est rouvert.
+    // Une application retenue pendant la reconnexion passe des que le lien est
+    // rouvert.
     if (_lienOuvert) unawaited(_sobre.lienRouvert());
   }
 
@@ -1038,11 +1014,11 @@ class LiveKitSessionProvider
     _salleFermee = false;
     _poser(EtatSalle.connexion);
 
-    // ENTREE-ROBUSTE (12/11/2026) : jusqu'a [essaisEntree] essais, une salle
-    // neuve a chaque fois, l'etat restant `connexion` entre deux essais
-    // (aucun ecran d'echec). Le jeton de l'entree sert tant qu'il vaut. Un
-    // refus du serveur n'est jamais reessaye ; une sortie pendant l'attente
-    // arrete tout ([quitter] change la generation et reveille l'attente).
+    // Jusqu'a [essaisEntree] essais, une salle neuve a chaque fois, l'etat
+    // restant `connexion` entre deux essais (aucun ecran d'echec). Le jeton de
+    // l'entree sert tant qu'il vaut. Un refus du serveur n'est jamais reessaye
+    // ; une sortie pendant l'attente arrete tout ([quitter] change la
+    // generation et reveille l'attente).
     _entreeEnCours = true;
     final DateTime? sortieDAvant = _derniereSortie;
     final Stopwatch duree = Stopwatch();
@@ -1140,8 +1116,8 @@ class LiveKitSessionProvider
     // aucun appareil (l'essai sur un poste sans camera faisait naitre le
     // bandeau « Aucune camera n'est trouvee »). [cameraAllumeeALEntree] le dit.
     _poser(EtatSalle.connecte);
-    // Lot salle 3 (audit reseau du 25/10/2026) : le diagnostic du transport,
-    // sans identite (nom de salle opaque), rien de visible en salle.
+    // Lot salle 3 : le diagnostic du transport, sans identite (nom de salle
+    // opaque), rien de visible en salle.
     final DiagnosticTransport diagnostic = DiagnosticTransport(
       salleOpaque: acces.nomSalle,
     );
@@ -1186,20 +1162,17 @@ class LiveKitSessionProvider
         _finAnnonceReprise();
         // `retabli` et non `connecte` : le protocole exige que le retour d'une
         // coupure se distingue d'une premiere connexion, faute de quoi l'ecran
-        // ne peut ni le dire ni rien en deduire.
-        // VIDEO-SOBRE : la voix d'abord ([CoordinationSobre.voixDAbord]) ;
-        // la politique (camera, abonnements video, que le serveur a pu
-        // rabonner) n'est relue qu'apres elle.
+        // ne peut ni le dire ni rien en deduire. La voix d'abord
+        // ([CoordinationSobre.voixDAbord]) ; la politique (camera, abonnements
+        // video, que le serveur a pu rabonner) n'est relue qu'apres elle.
         unawaited(
           _sobre.voixDAbord(() async {
             _poser(EtatSalle.retabli);
             _publierParticipants();
-            // HORS-SALLE-1 : le son recu est relance apres la reprise, meme
-            // page cachee ; un refus du navigateur se dit (« Activer le
-            // son »).
+            // Le son recu est relance apres la reprise, meme page cachee ; un
+            // refus du navigateur se dit (« Activer le son »).
             await _relancerSon();
-            // ECRAN-EVEILLE : une piste perdue pendant la coupure est
-            // rendue.
+            // Une piste perdue pendant la coupure est rendue.
             await _restaurerMedias();
           }),
         );
@@ -1210,21 +1183,19 @@ class LiveKitSessionProvider
         unawaited(_republierContenu());
       })
       ..on<lk.RoomDisconnectedEvent>((lk.RoomDisconnectedEvent e) {
-        // Lot salle 3 (audit reseau du 25/10/2026) : `quitter` cesse
-        // d'ecouter avant de fermer ; une deconnexion recue ici n'est donc
-        // pas voulue (reseau, serveur, salle fermee). Elle passe en echec
-        // avec sa raison : la salle dit « La connexion au cours est
-        // perdue » et propose « Reessayer » (nouveau jeton), jamais un ecran
-        // « Connexion » fige.
+        // Lot salle 3 : `quitter` cesse d'ecouter avant de fermer ; une
+        // deconnexion recue ici n'est donc pas voulue (reseau, serveur, salle
+        // fermee). Elle passe en echec avec sa raison : la salle dit « La
+        // connexion au cours est perdue » et propose « Reessayer » (nouveau
+        // jeton), jamais un ecran « Connexion » fige.
         final lk.DisconnectReason? raison = e.reason;
         signalerTransport('deconnexion', <String, Object?>{
           'salle': _acces?.nomSalle,
           'raison': raison?.name ?? 'inconnue',
         });
-        // ENTREE-ROBUSTE : pendant les essais de l'entree, ce sont eux qui
-        // decident ; la raison est gardee pour eux ([_essaiEntree]). Le meme
-        // compte ouvert ailleurs se retient tout de suite : jamais un essai
-        // de plus apres lui.
+        // Pendant les essais de l'entree, ce sont eux qui decident ; la raison
+        // est gardee pour eux ([_essaiEntree]). Le meme compte ouvert ailleurs
+        // se retient tout de suite : jamais un essai de plus apres lui.
         if (_entreeEnCours) {
           _tombeePendantEntree = true;
           _raisonPendantEntree = raison;
@@ -1239,8 +1210,6 @@ class LiveKitSessionProvider
       ..on<lk.ParticipantDisconnectedEvent>((
         lk.ParticipantDisconnectedEvent e,
       ) {
-        // Revue de la PR 806 : le rendu garde d'un participant parti est
-        // oublie.
         _rendus.oublier(e.participant.identity);
         _publierParticipants();
       })
@@ -1283,9 +1252,8 @@ class LiveKitSessionProvider
         final lk.Track? piste = e.publication.track;
         if (piste != null) _diagnostic?.suivrePiste(piste);
         _publierParticipants();
-        // VIDEO-SOBRE : une camera publiee (reprise, retour du droit) relit
-        // LA politique : hors de l'ecran ou pendant un partage, elle se
-        // recoupe.
+        // Une camera publiee (reprise, retour du droit) relit LA politique :
+        // hors de l'ecran ou pendant un partage, elle se recoupe.
         if (e.publication.source == lk.TrackSource.camera) {
           unawaited(_appliquerCameraSobre());
         }
@@ -1302,8 +1270,8 @@ class LiveKitSessionProvider
       })
       ..on<lk.TrackUnmutedEvent>((_) => _publierParticipants())
       ..on<lk.ActiveSpeakersChangedEvent>((_) => _publierParticipants())
-      // ENTREE-ROBUSTE : le navigateur bloque (ou rend) la lecture du son
-      // recu ; la salle montre alors « Activer le son ».
+      // Le navigateur bloque (ou rend) la lecture du son recu ; la salle montre
+      // alors « Activer le son ».
       ..on<lk.AudioPlaybackStatusChanged>(
         (lk.AudioPlaybackStatusChanged e) => _poserSonBloque(!e.isPlaying),
       )
@@ -1338,14 +1306,14 @@ class LiveKitSessionProvider
     _finAnnonceReprise();
     final ({EtatSalle etat, bool ailleurs}) issue = issueDeconnexion(raison);
     _ouverteAilleurs = issue.ailleurs;
-    // FERMETURE-SALLE : le serveur a ferme la salle elle-meme (seance
-    // finie). Ni une panne, ni une exclusion : la salle le dit.
+    // Le serveur a ferme la salle elle-meme (seance finie). Ni une panne, ni
+    // une exclusion : la salle le dit.
     _salleFermee = salleFermeeParLeServeur(raison);
-    // ECRAN-EVEILLE (11/11/2026) : le SDK a epuise ses propres essais
-    // (une dizaine, environ 45 secondes), souvent parce que l'ecran
-    // s'est eteint. Avant de dire « connexion perdue », le moteur
-    // reprend lui-meme l'appel, sans geste ([_reprendreSansGeste]).
-    // `duplicateIdentity` n'en est jamais ([repriseSansGestePermise]).
+    // Le SDK a epuise ses propres essais (une dizaine, environ 45 secondes),
+    // souvent parce que l'ecran s'est eteint. Avant de dire « connexion perdue
+    // », le moteur reprend lui-meme l'appel, sans geste
+    // ([_reprendreSansGeste]). `duplicateIdentity` n'en est jamais
+    // ([repriseSansGestePermise]).
     if (issue.etat == EtatSalle.echec &&
         repriseSansGestePermise(raison) &&
         _acces != null) {
@@ -1387,8 +1355,6 @@ class LiveKitSessionProvider
   /// tout le reste de la seance.
   void _recevoirDonnees(lk.DataReceivedEvent evenement) {
     final String sujet = evenement.topic ?? '';
-    // Tout paquet est relaye sur le canal generalise, avant le traitement
-    // specifique du socle qui suit : voir `TC_CONTRACT_REQUEST_F.md` §1.
     if (!_donnees.isClosed) {
       _donnees.add(
         paquetDepuisLeReseau(
@@ -1510,13 +1476,12 @@ class LiveKitSessionProvider
   /// Ce n'est pas une mesure maison de la bande passante (section 30
   /// l'interdit) : c'est la lecture du signal que LiveKit publie deja.
   ///
-  /// Lot salle 3 (audit reseau du 25/10/2026, decision du pilote) : repli en
-  /// deux paliers avec hysteresis ([RepliAudio]). Lien mediocre : videos
-  /// recues en couche basse, camera locale coupee. Lien perdu : videos recues
-  /// desabonnees (seule la voix circule). Retour apres deux bonnes mesures
-  /// consecutives, jamais sur une seule : pas de clignotement. Un « audio
-  /// seul » demande par l'usager ([reglerAudioSeul]) prime : on n'y touche
-  /// pas.
+  /// Lot salle 3 : repli en deux paliers avec hysteresis ([RepliAudio]). Lien
+  /// mediocre : videos recues en couche basse, camera locale coupee. Lien perdu
+  /// : videos recues desabonnees (seule la voix circule). Retour apres deux
+  /// bonnes mesures consecutives, jamais sur une seule : pas de clignotement.
+  /// Un « audio seul » demande par l'usager ([reglerAudioSeul]) prime : on n'y
+  /// touche pas.
   Future<void> _degrader(QualiteLien lien) async {
     final NiveauRepli avant = _repli.niveau;
     final NiveauRepli apres = _repli.mesurer(lien);
@@ -1542,8 +1507,7 @@ class LiveKitSessionProvider
     if (_salle == null && _pistesDeTest == null) {
       return;
     }
-    // Revue du pilote du 04/12 (point 1) : la voix d'abord, sans file. Les
-    // videos recues baissent (couche basse) ou partent (desabonnement) TOUT
+    // Les videos recues baissent (couche basse) ou partent (desabonnement) TOUT
     // DE SUITE, avant meme la camera locale : jamais derriere une reprise de
     // camera qui attend une invite.
     unawaited(_sobre.toutDeSuite(_accorderVideosMaintenant));
@@ -1624,8 +1588,8 @@ class LiveKitSessionProvider
     if (salle == null || _participants.isClosed) {
       return;
     }
-    // SYNCHRO-SESSION : la salle rejointe (ou rouverte) porte deja ses
-    // metadonnees ; le recitant se relit avec la liste.
+    // La salle rejointe (ou rouverte) porte deja ses metadonnees ; le recitant
+    // se relit avec la liste.
     _suivreRecitant();
     final List<ParticipantSalle> liste = <ParticipantSalle>[
       if (salle.localParticipant case final lk.LocalParticipant moi)
@@ -1635,15 +1599,15 @@ class LiveKitSessionProvider
     ];
     _derniersParticipants = liste;
     _participants.add(liste);
-    // MICRO-AVANT-ENSEIGNANT : l'enseignant est la et mon droit est encore
-    // ferme ? Le filet le redemande au serveur.
+    // L'enseignant est la et mon droit est encore ferme ? Le filet le redemande
+    // au serveur.
     final bool enseignantPresent = enseignantDansLaSalle(liste);
     _filetPublication.observer(
       acces: _acces,
       enseignantPresent: enseignantPresent,
     );
-    // FERMETURE-SALLE : l'enseignant n'est plus la et mon micro est permis ?
-    // La veille demande au serveur de relire la regle, a l'echeance.
+    // L'enseignant n'est plus la et mon micro est permis ? La veille demande au
+    // serveur de relire la regle, a l'echeance.
     _veilleFermeture.observer(
       acces: _acces,
       enseignantPresent: enseignantPresent,
@@ -1697,9 +1661,9 @@ class LiveKitSessionProvider
     try {
       await _reglerMicroDuSdk(local, actif: actif);
     } catch (e) {
-      // SITUATIONS-GRAVES (11/11/2026) : le navigateur refuse le micro
-      // (permission, micro pris, aucun micro). Rien n'est ouvert : la
-      // reprise ne doit pas le retenter seule, et l'ecran nomme la cause.
+      // Le navigateur refuse le micro (permission, micro pris, aucun micro).
+      // Rien n'est ouvert : la reprise ne doit pas le retenter seule, et
+      // l'ecran nomme la cause.
       if (actif) {
         _microVoulu = false;
         signalerMediaImpossible(
@@ -1711,14 +1675,14 @@ class LiveKitSessionProvider
       _publierParticipants();
       rethrow;
     }
-    // ECRAN-EVEILLE : le geste fait foi pour toute reprise a venir.
+    // Le geste fait foi pour toute reprise a venir.
     _microVoulu = actif;
     if (actif) _suivreFinDuMicro();
     _publierParticipants();
   }
 
-  /// CHANGER-CAMERA : la camera voulue, du choix de l'avant-salle puis de
-  /// chaque bascule ; reprise a chaque ouverture de la capture.
+  /// La camera voulue, du choix de l'avant-salle puis de chaque bascule ;
+  /// reprise a chaque ouverture de la capture.
   ChoixCamera? _choixCamera;
 
   String? _erreurCameraEntree;
@@ -1762,9 +1726,8 @@ class LiveKitSessionProvider
       // qui tourne encore n'est que sortie de sourdine.
       await (actif ? camera.reprendre() : camera.eteindre());
     } catch (e) {
-      // ENTREE-ROBUSTE (directeur, 12/11/2026 au soir) : la phrase du
-      // navigateur part a la supervision, plus a l'ecran (un eleve ne lit
-      // jamais « NotReadableError »).
+      // La phrase du navigateur part a la supervision, plus a l'ecran (un eleve
+      // ne lit jamais « NotReadableError »).
       if (actif) {
         signalerMediaImpossible(
           salleOpaque: _acces?.nomSalle,
@@ -1785,7 +1748,7 @@ class LiveKitSessionProvider
     _publierParticipants();
   }
 
-  /// CHANGER-CAMERA-2 : un changement de camera est en cours.
+  /// Un changement de camera est en cours.
   bool _changementCameraEnCours = false;
 
   @override
@@ -1821,12 +1784,10 @@ class LiveKitSessionProvider
     if (salle == null && _pistesDeTest == null) {
       return;
     }
-    // Revue du pilote du 04/12 (point 1) : cesser de RECEVOIR la video, et
-    // pas seulement d'en emettre : c'est la moitie du gain. Une salle de six
-    // coute autant en reception qu'en emission, et c'est la reception qui
-    // vide un forfait mobile. Tout de suite, hors de toute file : jamais
-    // derriere une camera. La fin de l'« audio seul » ne rabonne que ce que
-    // LA politique permet.
+    // Une salle de six coute autant en reception qu'en emission, et c'est la
+    // reception qui vide un forfait mobile. Tout de suite, hors de toute file :
+    // jamais derriere une camera. La fin de l'« audio seul » ne rabonne que ce
+    // que LA politique permet.
     unawaited(_sobre.toutDeSuite(_accorderVideosMaintenant));
     final CameraLocale? camera = _cameraLocale();
     if (camera == null) {
@@ -1839,10 +1800,8 @@ class LiveKitSessionProvider
       // Firefox.
       await camera.eteindre();
     } else if (_cameraAvantDegradation) {
-      // VIDEO-SOBRE : une coupure (partage, hors de l'ecran) garde la camera
-      // fermee ; elle sera rendue a la fin de cette coupure. Revue adverse
-      // du 04/12 (point 2) : par la reprise sobre, dans la file de la
-      // camera.
+      // Une coupure (partage, hors de l'ecran) garde la camera fermee ; elle
+      // sera rendue a la fin de cette coupure.
       _demanderRendu();
     }
   }
@@ -1880,7 +1839,6 @@ class LiveKitSessionProvider
       return;
     }
     if (!_rouvertureCameraVoulue()) {
-      // Une coupure tient encore : le pilote la rendra a sa fin.
       _direCoupureCamera();
       return;
     }
@@ -1903,16 +1861,16 @@ class LiveKitSessionProvider
   }
 
   // ---------------------------------------------------------------------
-  // CAMARADES (directeur, 12/11/2026) : chez un eleve, la video d'un
-  // camarade n'est recue que pendant qu'il recite.
+  // CAMARADES : chez un eleve, la video d'un camarade n'est recue que pendant
+  // qu'il recite.
   // ---------------------------------------------------------------------
 
   /// L'eleve qui recite, lu dans les metadonnees de la salle (ecrites par le
   /// serveur seul), ou `null`.
   String? get _recitant => recitantDesMetadonnees(_salle?.metadata);
 
-  /// SYNCHRO-SESSION (ligne 3.1) : le recitant dit a l'ecran, le meme que
-  /// celui qui decide des abonnements ([_recitant]).
+  /// Le recitant dit a l'ecran, le meme que celui qui decide des abonnements
+  /// ([_recitant]).
   String? _recitantVu;
   final StreamController<String?> _recitantFlux =
       StreamController<String?>.broadcast();
@@ -1931,10 +1889,6 @@ class LiveKitSessionProvider
     if (!_recitantFlux.isClosed) _recitantFlux.add(recitant);
   }
 
-  // ---------------------------------------------------------------------
-  // VIDEO-SOBRE (directeur, 30/11 et 03/12/2026) : LA politique video
-  // (`video_sobre.dart`), appliquee pour de vrai.
-  // ---------------------------------------------------------------------
 
   /// L'etat de la salle dit par l'ecran ([reglerSceneVideo]).
   SceneVideo _scene = SceneVideo.ordinaire;
@@ -2018,9 +1972,9 @@ class LiveKitSessionProvider
     horsEcran: _horsEcran,
   );
 
-  /// Applique LA politique : la camera locale dans sa file, les videos
-  /// recues dans la leur ([CoordinationSobre]) ; les videos n'attendent
-  /// jamais la camera (revue du pilote du 04/12, point 2).
+  /// Applique LA politique : la camera locale dans sa file, les videos recues
+  /// dans la leur ([CoordinationSobre]) ; les videos n'attendent jamais la
+  /// camera.
   Future<void> _appliquerSobre() => Future.wait(<Future<void>>[
     _sobre.faire(_appliquerCameraMaintenant),
     _sobre.faireVideos(_accorderVideosMaintenant),
@@ -2040,9 +1994,9 @@ class LiveKitSessionProvider
         : CameraSobreSdk(_PorteLiveKit(local, _choixCamera));
   }
 
-  /// Une reprise de camera manquee (fin d'une coupure, du repli, de
-  /// l'« audio seul ») : jamais retentee seule ; l'ecran dit la cause et
-  /// la personne rallume d'un geste (revue du pilote du 04/12, point 4).
+  /// Une reprise de camera manquee (fin d'une coupure, du repli, de l'« audio
+  /// seul ») : jamais retentee seule ; l'ecran dit la cause et la personne
+  /// rallume d'un geste.
   void _repriseManquee(Object erreur) {
     _cameraAvantDegradation = false;
     _erreurCameraEntree = '$erreur';
@@ -2103,8 +2057,6 @@ class LiveKitSessionProvider
       // bouton de la salle le dit (camera eteinte), un appui la rallume.
       journalDev('salle : camera sobre non appliquee : $e');
     }
-    // Revue finale du 04/12 (points 5 et 6) : ce qu'une tache abandonnee
-    // (lien ferme, voix en reprise) devait faire est rejoue ici.
     if (_arretDu) await _arreterCaptureMaintenant();
     if (_renduAttendu) await _rendreCameraMaintenant();
     _direCoupureCamera();
@@ -2117,9 +2069,6 @@ class LiveKitSessionProvider
   /// voyant s'eteint. Le micro n'est jamais touche.
   Timer? _minuteurCoupure;
 
-  /// Revue finale du 04/12 (point 6) : l'arret est du (le minuteur a
-  /// sonne) ; une tache d'arret abandonnee pendant une reconnexion ou une
-  /// reprise de la voix est rejouee par la politique au retour du lien.
   bool _arretDu = false;
 
   void _armerMinuteurCoupure() {
@@ -2157,20 +2106,19 @@ class LiveKitSessionProvider
     if (!_coupureFlux.isClosed) _coupureFlux.add(raison);
   }
 
-  /// Aligne les abonnements video sur LA politique
-  /// ([accorderAbonnementsVideo], [qualiteVideoRecue]), pour tous les
-  /// roles. Le son n'est jamais touche.
+  /// Aligne les abonnements video sur LA politique ([accorderAbonnementsVideo],
+  /// [qualiteVideoRecue]), pour tous les roles. Le son n'est jamais touche.
   ///
   /// **Pourquoi pas les permissions d'abonnement de la piste publiee**
   /// (`LocalParticipant.setTrackSubscriptionPermissions`, presente dans
-  /// livekit_client 2.12.0, `participant/local.dart` l. 908) : pour fermer
-  /// sa camera aux camarades, il faudrait `allParticipantsAllowed: false` et
-  /// la liste nominative de ceux qui gardent le droit. Or le controleur
-  /// invisible (CTR-02) et l'administration incognito n'apparaissent pas
-  /// dans la salle d'un eleve : absents de la liste, ils perdraient le son
-  /// ET l'image de l'eleve ; et un participant qui arrive n'entendrait plus
-  /// l'eleve tant que la liste n'est pas renvoyee. La regle tient donc par
-  /// l'abonnement de qui regarde, pas par la publication.
+  /// livekit_client 2.12.0, `participant/local.dart` l. 908) : pour fermer sa
+  /// camera aux camarades, il faudrait `allParticipantsAllowed: false` et la
+  /// liste nominative de ceux qui gardent le droit. Or le controleur invisible
+  /// et l'administration incognito n'apparaissent pas dans la salle d'un eleve
+  /// : absents de la liste, ils perdraient le son ET l'image de l'eleve ; et un
+  /// participant qui arrive n'entendrait plus l'eleve tant que la liste n'est
+  /// pas renvoyee. La regle tient donc par l'abonnement de qui regarde, pas par
+  /// la publication.
   Future<void> _accorderVideos() =>
       _sobre.faireVideos(_accorderVideosMaintenant);
 
@@ -2267,8 +2215,8 @@ class LiveKitSessionProvider
   /// Le rendu video garde par identite ([CacheRendus]).
   final CacheRendus<Object> _rendus = CacheRendus<Object>();
 
-  /// Banc d'essai sans SDK (revue du pilote du 04/12, points 1 et 2) : la
-  /// camera locale et les videos recues remplacees par des faux.
+  /// Banc d'essai sans SDK : la camera locale et les videos recues remplacees
+  /// par des faux.
   CameraLocale? _cameraDeTest;
   List<PisteDistante> Function()? _pistesDeTest;
 
@@ -2317,9 +2265,6 @@ class LiveKitSessionProvider
     return null;
   }
 
-  // ---------------------------------------------------------------------
-  // ECRAN-EVEILLE (directeur, 11/11/2026) : reprise sans geste.
-  // ---------------------------------------------------------------------
 
   @override
   set sourceJeton(Future<AccesSalle> Function()? source) =>
@@ -2331,11 +2276,9 @@ class LiveKitSessionProvider
     _sobre.changement();
     if (!visible) {
       // Le moteur ne coupe rien de la voix en arriere-plan : ni micro, ni son
-      // recu, ni connexion. VIDEO-SOBRE (directeur, 30/11/2026, regle 6) :
-      // la camera s'arrete et plus aucune video n'est recue
-      // ([_appliquerSobre]) ; tout revient au retour.
-      // La regle de l'eleve hors de l'application (HORS-SALLE-1 : 30 s, puis
-      // sortie de la salle) est tenue au-dessus, par le controleur de session
+      // recu, ni connexion. La camera s'arrete et plus aucune video n'est recue
+      // ([_appliquerSobre]) ; tout revient au retour. La regle de l'eleve hors
+      // de l'application est tenue au-dessus, par le controleur de session
       // (`GardeHorsApplication`), jamais ici.
       unawaited(_appliquerSobre());
       return;
@@ -2387,8 +2330,6 @@ class LiveKitSessionProvider
       case lk.TrackSource.microphone:
         _microVoulu = false;
       case lk.TrackSource.camera:
-        // VIDEO-SOBRE : la coupure du pilote (partage, hors de l'ecran) est
-        // la notre ; la camera reste « voulue » et sera rendue.
         if (_repli.niveau == NiveauRepli.aucun &&
             !_audioSeul &&
             !_piloteCamera.coupeeAuto) {
@@ -2406,18 +2347,13 @@ class LiveKitSessionProvider
     if (local == null || acces == null) {
       return;
     }
-    // RECITATION-MICRO-SEUL : le droit du serveur se lit source par source ;
-    // un micro que le serveur garde ferme n'est jamais tente, meme si la
-    // camera, elle, est permise.
+    // Le droit du serveur se lit source par source ; un micro que le serveur
+    // garde ferme n'est jamais tente, meme si la camera, elle, est permise.
     final ({bool micro, bool camera}) serveurPermet = _droitsDe(
       local.permissions,
     );
     final ({bool micro, bool camera}) aRouvrir = mediasARestaurer(
       microVoulu: _microVoulu,
-      // VIDEO-SOBRE : une camera coupee par le pilote n'est rendue que par
-      // lui, a la fin de la coupure.
-      // Une coupure qui tient encore (hors de l'ecran, partage) : le pilote
-      // retient qu'il devra la rendre ([_rouvertureCameraVoulue]).
       cameraVoulue:
           _cameraAvantDegradation &&
           !_piloteCamera.coupeeAuto &&
@@ -2589,10 +2525,10 @@ class LiveKitSessionProvider
     }
   }
 
-  /// ENTREE-ROBUSTE : le jeton d'un nouvel essai d'entree, par le meme chemin
-  /// que la reprise ([_jetonPourReprise]) : celui de l'entree tant qu'il vaut.
-  /// Un refus du serveur devient un refus d'entree (jamais reessaye) ; un
-  /// jeton neuf impossible pour cause de reseau, une coupure (reessayee).
+  /// Le jeton d'un nouvel essai d'entree, par le meme chemin que la reprise
+  /// ([_jetonPourReprise]) : celui de l'entree tant qu'il vaut. Un refus du
+  /// serveur devient un refus d'entree (jamais reessaye) ; un jeton neuf
+  /// impossible pour cause de reseau, une coupure (reessayee).
   Future<AccesSalle> _accesPourEssaiEntree() async {
     final ({AccesSalle? acces, bool definitif}) jeton =
         await _jetonPourReprise();
@@ -2606,10 +2542,10 @@ class LiveKitSessionProvider
     return acces;
   }
 
-  /// ENTREE-ROBUSTE : un essai d'entree, dans une salle NEUVE. En cas
-  /// d'echec, cette salle est fermee avant de relever l'erreur ; si la salle
-  /// a ete quittee pendant l'essai ([generation] changee), [quitter] l'a deja
-  /// fermee : [EntreeInterrompue].
+  /// Un essai d'entree, dans une salle NEUVE. En cas d'echec, cette salle est
+  /// fermee avant de relever l'erreur ; si la salle a ete quittee pendant
+  /// l'essai ([generation] changee), [quitter] l'a deja fermee :
+  /// [EntreeInterrompue].
   Future<void> _essaiEntree(AccesSalle acces, int generation) async {
     _tombeePendantEntree = false;
     _raisonPendantEntree = null;
@@ -2655,7 +2591,6 @@ class LiveKitSessionProvider
   Future<void> fermerSalleSeule() => _fermerSalleSeule();
 
   Future<void> _fermerSalleSeule() {
-    // Revue de la PR 804 : les rendus de l'ancienne salle sont oublies.
     _rendus.vider();
     return _detacherEtFermer();
   }
@@ -2727,10 +2662,9 @@ class LiveKitSessionProvider
     _ecouteur = ecouteur;
     _brancher(ecouteur);
     _poserSonBloque(_sonReelBloque(salle));
-    // MICRO-AVANT-ENSEIGNANT : la salle rouverte dit ce que le serveur
-    // accorde maintenant (le jeton de l'entree peut etre un jeton differe) ;
-    // les ecrans le lisent, et le filet redemande le droit si l'enseignant
-    // est la.
+    // La salle rouverte dit ce que le serveur accorde maintenant (le jeton de
+    // l'entree peut etre un jeton differe) ; les ecrans le lisent, et le filet
+    // redemande le droit si l'enseignant est la.
     if (salle.localParticipant case final lk.LocalParticipant moi) {
       _accorderAuxPermissions(moi.permissions);
     }
@@ -2744,19 +2678,19 @@ class LiveKitSessionProvider
       RepliAudio.intervalleBattement,
       (Timer _) => unawaited(_battreRepli()),
     );
-    // VIDEO-SOBRE : la voix d'abord ([CoordinationSobre.voixDAbord]) : tant
-    // que le son et le micro ne sont pas rendus, aucune application ne
-    // touche la camera (le SDK publie une piste a la fois). Ensuite la
-    // salle neuve relit LA politique ; une coupure finie pendant la reprise
-    // rend la camera ([PiloteCameraSobre.appliquer]).
+    // La voix d'abord ([CoordinationSobre.voixDAbord]) : tant que le son et le
+    // micro ne sont pas rendus, aucune application ne touche la camera (le SDK
+    // publie une piste a la fois). Ensuite la salle neuve relit LA politique ;
+    // une coupure finie pendant la reprise rend la camera
+    // ([PiloteCameraSobre.appliquer]).
     unawaited(
       _sobre.voixDAbord(() async {
         // `retabli`, comme apres une reprise du SDK : la salle et la barre
         // « Seance toujours en direct » le lisent deja.
         _poser(EtatSalle.retabli);
         _publierParticipants();
-        // HORS-SALLE-1 : la salle neuve relance le son recu tout de suite,
-        // sans attendre le retour a l'ecran.
+        // La salle neuve relance le son recu tout de suite, sans attendre le
+        // retour a l'ecran.
         await _relancerSon();
         await _restaurerMedias();
       }),
@@ -2767,8 +2701,8 @@ class LiveKitSessionProvider
 
   @override
   Future<void> quitter() async {
-    // ECRAN-EVEILLE : une reprise en route se tait, et la memoire du micro
-    // ne survit pas a la seance.
+    // Une reprise en route se tait, et la memoire du micro ne survit pas a la
+    // seance.
     _generation++;
     final int entrees = _entrees;
     _entreeEnCours = false;
@@ -2787,12 +2721,12 @@ class LiveKitSessionProvider
 
     _acces = null;
     _derniersParticipants = null;
-    // SYNCHRO-SESSION : plus de salle, plus de recitant.
+    // Plus de salle, plus de recitant.
     _suivreRecitant();
     _repli.remettre();
     _cameraAvantDegradation = false;
-    // VIDEO-SOBRE : ni la coupure automatique ni la scene ne survivent a la
-    // seance ; l'ecran repose la sienne a la prochaine entree.
+    // Ni la coupure automatique ni la scene ne survivent a la seance ; l'ecran
+    // repose la sienne a la prochaine entree.
     _piloteCamera.remettre();
     _annulerMinuteurCoupure();
     _renduAttendu = false;
@@ -2800,9 +2734,9 @@ class LiveKitSessionProvider
     _scene = SceneVideo.ordinaire;
     _sobre.remettre();
     _direCoupureCamera();
-    // Le refus de camera ne vaut que pour la seance ou il a eu lieu (revue de
-    // la PR 54) : le moteur vit toute l'application, et `rejoindre` passe par
-    // ici avant chaque entree.
+    // Le refus de camera ne vaut que pour la seance ou il a eu lieu : le moteur
+    // vit toute l'application, et `rejoindre` passe par ici avant chaque
+    // entree.
     _erreurCameraEntree = null;
     // **Ici, et seulement ici.** Quitter est un acte volontaire : la seance est
     // finie pour soi. Une deconnexion, elle, laisse le contenu en place --
@@ -2847,15 +2781,15 @@ class LiveKitSessionProvider
 final Provider<VideoSessionProvider> moteurSalleProvider =
     Provider<VideoSessionProvider>((Ref ref) {
       final LiveKitSessionProvider moteur = LiveKitSessionProvider(
-        // MICRO-AVANT-ENSEIGNANT : le filet passe par le service video, lu
-        // au moment de l'appel (un test peut le remplacer).
+        // Le filet passe par le service video, lu au moment de l'appel (un test
+        // peut le remplacer).
         retablirPublication: (AccesSalle acces) async {
           final ServiceVideo service = ref.read(serviceVideoProvider);
           if (service case final RetablissementPublication filet) {
             await filet.retablirPublication(acces);
           }
         },
-        // FERMETURE-SALLE : la verification passe par le meme service.
+        // La verification passe par le meme service.
         verifierSalle: (AccesSalle acces) async {
           final ServiceVideo service = ref.read(serviceVideoProvider);
           if (service case final VerificationSalle verification) {
@@ -2905,12 +2839,11 @@ class _PisteLiveKit implements PisteDistante {
       publication.setVideoQuality(qualiteSdk(qualite));
 }
 
-/// CHANGER-CAMERA-2 : passe de l'autre cote ([poser] recoit `true` pour
-/// l'arriere). Le SDK arrete l'ancienne capture avant d'ouvrir la nouvelle :
-/// si l'ouverture echoue, la camera d'avant est rouverte, pour ne laisser ni
-/// image figee ni ecran noir. Rend le cote enfin ouvert ; leve
-/// [EchecChangerCamera] (`cameraPerdue` si l'ancienne ne revient pas non
-/// plus).
+/// Passe de l'autre cote ([poser] recoit `true` pour l'arriere). Le SDK arrete
+/// l'ancienne capture avant d'ouvrir la nouvelle : si l'ouverture echoue, la
+/// camera d'avant est rouverte, pour ne laisser ni image figee ni ecran noir.
+/// Rend le cote enfin ouvert ; leve [EchecChangerCamera] (`cameraPerdue` si
+/// l'ancienne ne revient pas non plus).
 Future<bool> basculerCamera({
   required bool arriereActuel,
   required Future<void> Function(bool arriere) poser,
@@ -2928,8 +2861,8 @@ Future<bool> basculerCamera({
   }
 }
 
-/// VIDEO-SOBRE : la couche demandee au SDK pour une qualite recue ; basse,
-/// la couche du bas de la diffusion (`LOW`, 320 x 180).
+/// La couche demandee au SDK pour une qualite recue ; basse, la couche du bas
+/// de la diffusion (`LOW`, 320 x 180).
 lk.VideoQuality qualiteSdk(QualiteVideoRecue qualite) =>
     qualite == QualiteVideoRecue.basse
     ? lk.VideoQuality.LOW
@@ -2941,21 +2874,21 @@ QualiteVideoRecue qualiteDuSdk(lk.VideoQuality couche) =>
     ? QualiteVideoRecue.basse
     : QualiteVideoRecue.haute;
 
-/// VIDEO-SOBRE : la camera locale de LiveKit au plus pres
-/// ([PorteCameraSdk]) ; les regles vivent dans [CameraSobreSdk].
+/// La camera locale de LiveKit au plus pres ([PorteCameraSdk]) ; les regles
+/// vivent dans [CameraSobreSdk].
 ///
-/// - `garderCapture` : `stopCameraCaptureOnMute` faux, la piste est muette,
-///   la capture continue (livekit_client 2.12.0,
-///   `LocalTrack.mute(stopOnMute: false)`) ; levee de la sourdine sans
-///   `restartTrack`, donc sans `getUserMedia` ;
+/// - `garderCapture` : `stopCameraCaptureOnMute` faux, la piste est muette, la
+/// capture continue (livekit_client 2.12.0,
+/// `LocalTrack.mute(stopOnMute: false)`) ; levee de la sourdine sans
+/// `restartTrack`, donc sans `getUserMedia` ;
 /// - [retirer] : `removePublishedTrack`, qui arrete la capture
-///   (`stopLocalTrackOnUnpublish`).
+/// (`stopLocalTrackOnUnpublish`).
 class _PorteLiveKit implements PorteCameraSdk {
   _PorteLiveKit(this._local, this.choix);
 
   final lk.LocalParticipant _local;
 
-  /// CHANGER-CAMERA : la camera voulue a l'ouverture (voir [ChoixCamera]).
+  /// La camera voulue a l'ouverture (voir [ChoixCamera]).
   final ChoixCamera? choix;
 
   /// Lu par le SDK seulement quand la piste existe deja (sourdine posee ou

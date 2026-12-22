@@ -1,8 +1,6 @@
-// NAV-REFONTE etape 3 (brief du garde-cap du 09/11/2026, feu vert du pilote
-// du 11/11/2026) : le panneau de navigation de la tablette et de
-// l'ordinateur. Un seul bouton carre, a la meme place ouvert ou replie ; le
-// Compte quitte la liste et vit au pied, en photo, prenom et menu (Compte,
-// theme, sortie) ; replie, un rail d'icones a infobulles.
+// Un seul bouton carre, a la meme place ouvert ou replie ; le Compte quitte la
+// liste et vit au pied, en photo, prenom et menu (Compte, theme, sortie) ;
+// replie, un rail d'icones a infobulles.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -211,10 +209,6 @@ void main() {
       expect(find.text(t.compte.deconnexion), findsNothing);
     });
 
-    // C7-BUGS 3 (directeur, 01/12/2026 : « le halo [...] ne mene nulle
-    // part ») et arbitrage du pilote du 03/12 : l'entree du halo reste en
-    // tete du menu, a la meme place, porte le titre du halo (« 2 nouveautes a
-    // lire ») et mene tout droit a la page, sans feuille intermediaire.
     testWidgets('avec un halo : son titre en tete du menu, et il y mene', (
       WidgetTester tester,
     ) async {

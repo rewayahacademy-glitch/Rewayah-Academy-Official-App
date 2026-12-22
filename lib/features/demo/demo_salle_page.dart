@@ -1,11 +1,9 @@
 // La salle de seance en demonstration : /demo/salle (hors production).
 //
-// Sans parametre : la liste des liens par role, deroule (6 etats) puis
-// situations de secours CL-7 (9, 8 pour l enseignant), puis situations
-// Supports et tableau (TB-1b, `SituationTb`). Avec `role` et `etat` (ou
-// `role` et `tb`) : la salle en plein ecran, donnees fictives (seance_demo.dart) et
-// etat local (micro, camera, zoom, agrandi, panneaux). Aucun appel serveur
-// (consigne K-28). La guidee lit le theme `InterfaceMode.enfant`.
+// Avec `role` et `etat` (ou `role` et `tb`) : la salle en plein ecran, donnees
+// fictives (seance_demo.dart) et etat local (micro, camera, zoom, agrandi,
+// panneaux). Aucun appel serveur (consigne K-28). La guidee lit le theme
+// `InterfaceMode.enfant`.
 
 import 'dart:async';
 
@@ -62,9 +60,7 @@ List<RouteBase> routesDemoSalle(String environnement) {
       builder: (BuildContext _, GoRouterState etat) => DemoSallePage(
         role: _lire(RoleSeance.values, etat.uri.queryParameters['role']),
         etat: _lire(EtatDemoSalle.values, etat.uri.queryParameters['etat']),
-        // TB-1b : une situation Supports et tableau (`&tb=ped03`).
         situation: _lire(SituationTb.values, etat.uri.queryParameters['tb']),
-        // TB-11a : la salle d'un observateur (`&obs=tuteur`).
         observateur: _lire(
           ObservateurDemo.values,
           etat.uri.queryParameters['obs'],
@@ -73,11 +69,11 @@ List<RouteBase> routesDemoSalle(String environnement) {
         titre: etat.uri.queryParameters['titre'] == 'sayyida'
             ? TitreEnseignant.sayyida
             : TitreEnseignant.sayyid,
-        // TB-3 : l'enregistrement de demonstration (`&enr=inactif`).
+        // L'enregistrement de demonstration (`&enr=inactif`).
         enregistrement:
             _lire(EtatEnregistrement.values, etat.uri.queryParameters['enr']) ??
             EtatEnregistrement.actif,
-        // LIVE-CHRONO-01 : le chrono de la salle (`&chrono=1`).
+        // Le chrono de la salle (`&chrono=1`).
         avecChrono: etat.uri.queryParameters['chrono'] == '1',
       ),
     ),
@@ -97,13 +93,12 @@ String adresseDemoSalle(RoleSeance role, EtatDemoSalle etat) => Uri(
   queryParameters: <String, String>{'role': role.name, 'etat': etat.name},
 ).toString();
 
-/// L'adresse d'une situation Supports et tableau (TB-1b).
+/// L'adresse d'une situation Supports et tableau.
 String adresseDemoSalleTb(RoleSeance role, SituationTb situation) => Uri(
   path: Routes.demoSalle,
   queryParameters: <String, String>{'role': role.name, 'tb': situation.name},
 ).toString();
 
-/// TB-11a : l'adresse de la salle d'un observateur dans une situation.
 String adresseDemoSalleObservateur(
   ObservateurDemo observateur,
   SituationTb situation,
@@ -132,28 +127,25 @@ class DemoSallePage extends StatelessWidget {
     super.key,
   });
 
-  /// LIVE-CHRONO-01 : montre le chrono dans l'en-tete (`&chrono=1`). Faux par
-  /// defaut : les autres demonstrations gardent leur en-tete d'origine.
+  /// Montre le chrono dans l'en-tete (`&chrono=1`). Faux par defaut : les
+  /// autres demonstrations gardent leur en-tete d'origine.
   final bool avecChrono;
 
   final RoleSeance? role;
 
-  /// L'etat ; avec une [situation], il en remplace l'etat de base (TB-3 :
-  /// `&etat=visite` montre la notice de l'enfant pendant le partage).
+  /// L'etat ; avec une [situation], il en remplace l'etat de base.
   final EtatDemoSalle? etat;
 
-  /// TB-3 : l'enregistrement de la situation (actif par defaut).
+  /// L'enregistrement de la situation (actif par defaut).
   final EtatEnregistrement enregistrement;
 
-  /// TB-1b : la situation Supports et tableau ; elle prime sur [etat]. Une
-  /// situation sans objet pour le role ramene a la liste.
+  /// Une situation sans objet pour le role ramene a la liste.
   final SituationTb? situation;
 
   /// Le titre de l'enseignant de la demonstration (E16).
   final TitreEnseignant titre;
 
-  /// TB-11a : l'observateur (tuteur, controleur) ; il prime sur [role]. Sa
-  /// salle est la VRAIE `SallePage`, la presentation lue celle de
+  /// Sa salle est la VRAIE `SallePage`, la presentation lue celle de
   /// [situation] (une situation sans objet pour lui ramene a la liste).
   final ObservateurDemo? observateur;
 
@@ -275,7 +267,7 @@ String _libelleSituation(SituationTb s) => switch (s) {
   SituationTb.effacementTableau => t.salle.seance.demo.tb.effacementTableau,
 };
 
-/// Les etats du deroule ordinaire de la seance (lots CL-1 a CL-6).
+/// Les etats du deroule ordinaire de la seance.
 const List<EtatDemoSalle> etatsDemoSeance = <EtatDemoSalle>[
   EtatDemoSalle.repos,
   EtatDemoSalle.visite,
@@ -286,10 +278,10 @@ const List<EtatDemoSalle> etatsDemoSeance = <EtatDemoSalle>[
   EtatDemoSalle.fin,
 ];
 
-/// Les situations de secours (lot CL-7) proposees pour [role], dans l'ordre
-/// de la spec (P06, P05, P09, P10, P11, P12). Une situation sans objet pour
-/// un role n'est pas listee : la camera est toujours permise a l'enseignant
-/// (matrice des roles), donc pas de « Camera interdite » pour lui.
+/// Les situations de secours proposees pour [role], dans l'ordre de la spec
+/// (P06, P05, P09, P10, P11, P12). Une situation sans objet pour un role n'est
+/// pas listee : la camera est toujours permise a l'enseignant (matrice des
+/// roles), donc pas de « Camera interdite » pour lui.
 List<EtatDemoSalle> etatsDemoSecours(RoleSeance role) => <EtatDemoSalle>[
   for (final EtatDemoSalle etat in EtatDemoSalle.values)
     if (!etatsDemoSeance.contains(etat) &&
@@ -449,28 +441,27 @@ class SalleDemo extends StatefulWidget {
     super.key,
   });
 
-  /// LIVE-CHRONO-01 : l'en-tete porte le chrono de la seance.
+  /// L'en-tete porte le chrono de la seance.
   final bool avecChrono;
 
   final RoleSeance role;
   final EtatDemoSalle etat;
   final VoidCallback onSortir;
 
-  /// TB-3 : l'enregistrement de la situation (actif par defaut).
+  /// L'enregistrement de la situation (actif par defaut).
   final EtatEnregistrement enregistrement;
 
-  /// TB-1b : la situation Supports et tableau, ou `null`. Ses donnees
-  /// viennent de `DonneesSeanceDemo.vueTb` (une seule source).
+  /// Ses donnees viennent de `DonneesSeanceDemo.vueTb` (une seule source).
   final SituationTb? situation;
 
   /// Le titre de l'enseignant de la demonstration (E16).
   final TitreEnseignant titre;
 
-  /// MA-5 : tutoiement selon l'age (mineur ou adulte) ; `null` : par le role.
+  /// Tutoiement selon l'age (mineur ou adulte) ; `null` : par le role.
   final bool? tutoiement;
 
-  /// MA-5 : l'eleve courant de la demonstration (Mariam par defaut, Idriss
-  /// dans la demonstration du Mode Accessibilite).
+  /// L'eleve courant de la demonstration (Mariam par defaut, Idriss dans la
+  /// demonstration du Mode Accessibilite).
   final String prenomEleve;
 
   @override
@@ -484,9 +475,6 @@ class _SalleDemoState extends State<SalleDemo> {
 
   bool _micro = true;
 
-  /// TB-7b : le depot d'annotations de la demonstration, en memoire (le
-  /// « double local assume » de `AnnotationsMemoire`) : les notes vivent le
-  /// temps de la salle ouverte, rien n'est envoye ni enregistre (TB-BR).
   /// `null` quand l'hote en fournit deja un (tests, Classe Live).
   late final AnnotationsMemoire? _depot = _depotDemonstration();
 
@@ -511,7 +499,7 @@ class _SalleDemoState extends State<SalleDemo> {
     super.dispose();
   }
 
-  /// EN-10 : la camera de l'enseignant ne s'allume jamais sans son geste.
+  /// La camera de l'enseignant ne s'allume jamais sans son geste.
   late bool _camera = widget.role != RoleSeance.enseignant;
 
   /// La connexion apres « Reessayer » ; `null` : celle de l'etat choisi.
@@ -520,7 +508,7 @@ class _SalleDemoState extends State<SalleDemo> {
   /// L'eleve a quitte la salle avant la fin (apres confirmation).
   bool _quittee = false;
 
-  /// UI-03 (TB-1b) : le focus local part de l'etat local `agrandi` existant.
+  /// Le focus local part de l'etat local `agrandi` existant.
   late bool _agrandi = widget.situation == SituationTb.ui03;
   double _zoom = 1;
 
@@ -545,22 +533,22 @@ class _SalleDemoState extends State<SalleDemo> {
             etat: widget.etat,
             enregistrement: widget.enregistrement,
           );
-    // LIVE-CHRONO-01 : la demonstration porte les bornes d'une vraie seance,
-    // fixees une fois a l'ouverture de l'ecran. Hors `&chrono=1`, l'en-tete
-    // garde sa forme d'origine (les mesures d'autres lots en dependent).
+    // La demonstration porte les bornes d'une vraie seance, fixees une fois a
+    // l'ouverture de l'ecran. Hors `&chrono=1`, l'en-tete garde sa forme
+    // d'origine (les mesures d'autres lots en dependent).
     if (!widget.avecChrono) {
       return vue;
     }
     final bool depasse = vue.horloge is HorlogeDepassee;
     return vue.copyWith(
       chrono: depasse ? _chronoDepasse : _chronoEnCours,
-      // LIVE-PAUSE-01 : la pause de la demonstration, locale a l'ecran.
+      // La pause de la demonstration, locale a l'ecran.
       pause: depasse ? null : _pause,
     );
   }
 
-  /// LIVE-PAUSE-01 : la pause programmee 20 minutes apres T0 (dans huit
-  /// minutes), demarree et terminee a la main par l'enseignant de la demo.
+  /// La pause programmee 20 minutes apres T0 (dans huit minutes), demarree et
+  /// terminee a la main par l'enseignant de la demo.
   late PauseSeance _pause = PauseSeance(
     statut: StatutPause.programmee,
     dureePrevueMinutes: 10,
@@ -600,13 +588,13 @@ class _SalleDemoState extends State<SalleDemo> {
     depasse: true,
   );
 
-  /// La file de recitation locale (EN-9) : « Faire reciter » donne la parole
-  /// sans serveur, par le modele de `ControleurRecitation`.
+  /// La file de recitation locale : « Faire reciter » donne la parole sans
+  /// serveur, par le modele de `ControleurRecitation`.
   late FileRecitation _recitation = _donnees().recitation;
 
   late PanneauOuvert _panneau = _donnees().panneau;
 
-  /// TB-3 : le contexte deplie depuis la capsule (etat local d'interface).
+  /// Le contexte deplie depuis la capsule (etat local d'interface).
   late ContexteOuvert _contexte = _donnees().contexte;
 
   // Les commandes sans effet en demonstration (cloche, reglages, compte,
@@ -619,17 +607,17 @@ class _SalleDemoState extends State<SalleDemo> {
 
   void _basculerPanneau(PanneauOuvert panneau) => setState(() {
     _panneau = _panneau == panneau ? PanneauOuvert.aucun : panneau;
-    // TB-4 (plan V2 §18.3) : un seul panneau secondaire a la fois ; les
-    // Commandes remplacent le contexte deplie.
+    // Un seul panneau secondaire a la fois ; les Commandes remplacent le
+    // contexte deplie.
     if (_panneau == PanneauOuvert.commandes) _contexte = ContexteOuvert.aucun;
   });
 
-  /// TB-4 : l'affichage choisi dans les Commandes ; `null` : celui de la
-  /// situation. Demonstration : rien n'est diffuse (TB-BR-13).
+  /// L'affichage choisi dans les Commandes ; `null` : celui de la situation.
+  /// Demonstration : rien n'est diffuse.
   AffichagePartage? _affichage;
 
-  /// TB-4 : la page choisie dans les Commandes ; `null` : celle de la
-  /// situation. Demonstration : rien n'est diffuse (BR-1).
+  /// La page choisie dans les Commandes ; `null` : celle de la situation.
+  /// Demonstration : rien n'est diffuse.
   int? _page;
 
   void _changerPage(VueSeance vue, int pas) {
@@ -655,28 +643,26 @@ class _SalleDemoState extends State<SalleDemo> {
   /// Le support ouvert depuis le panneau Supports ; `null` : celui de l'etat.
   SupportSeance? _support;
 
-  /// TB-8 : le support presente depuis la Bibliotheque ; `null` : celui de
-  /// la situation.
+  /// Le support presente depuis la Bibliotheque ; `null` : celui de la
+  /// situation.
   SupportPageFixe? _presente;
 
-  /// TB-9 : le support a ete range ; la surface revient au tableau libre
-  /// (aucun support presente, aucune diapositive) jusqu'au prochain
-  /// « Presenter ».
+  /// Le support a ete range ; la surface revient au tableau libre (aucun
+  /// support presente, aucune diapositive) jusqu'au prochain « Presenter ».
   bool _range = false;
 
-  /// TB-9 : les supports ranges pendant la seance, a leur page.
+  /// Les supports ranges pendant la seance, a leur page.
   final List<SupportPageFixe> _ranges = <SupportPageFixe>[];
 
-  /// TB-7a, TB-9 : les notes de la seance ; `null` : celles de la
-  /// situation. Ranger n'y touche pas ; « Effacer les notes » retire celles
-  /// de la surface montree. Rien n'est diffuse (TB-BR).
+  /// Ranger n'y touche pas ; « Effacer les notes » retire celles de la surface
+  /// montree. Rien n'est diffuse (TB-BR).
   List<TraitVectoriel>? _notes;
 
-  /// TB-10 : les autorisations d'ecrire donnees ou retirees dans la
-  /// demonstration, par prenom ; absentes : celles de la situation.
+  /// Les autorisations d'ecrire donnees ou retirees dans la demonstration, par
+  /// prenom ; absentes : celles de la situation.
   final Map<String, bool> _ecriture = <String, bool>{};
 
-  /// TB-9 : le tableau libre a ete efface (« … du tableau ? »).
+  /// Le tableau libre a ete efface (« … du tableau ? »).
   bool _tableauEfface = false;
 
   /// TB-RC (revue TB-R, M1 ; plan V2 §12) : le support recu apres
@@ -684,8 +670,7 @@ class _SalleDemoState extends State<SalleDemo> {
   /// support revient (aucun chargement reel avant BR-1).
   EtatSupportRecu? _supportRecu;
 
-  /// TB-9 (plan V2 §3 « Ranger reellement », §19.2 points 4 et 5) : le
-  /// support presente rejoint les supports ranges, a sa page ; le tableau
+  /// Le support presente rejoint les supports ranges, a sa page ; le tableau
   /// libre revient, sans copie des notes du support. Aucune confirmation.
   void _ranger(VueSeance vue) {
     final SupportPageFixe? presente = vue.supportPresente;
@@ -700,8 +685,8 @@ class _SalleDemoState extends State<SalleDemo> {
     });
   }
 
-  /// TB-9 (plan V2 §12) : apres confirmation, les notes de la surface
-  /// montree (la page, ou le tableau libre) sont retirees.
+  /// Apres confirmation, les notes de la surface montree (la page, ou le
+  /// tableau libre) sont retirees.
   void _effacerNotes(VueSeance vue) {
     final ContentPosition? ancrage = vue.ancrageSurface;
     if (ancrage == null) return;
@@ -712,8 +697,6 @@ class _SalleDemoState extends State<SalleDemo> {
       ];
       if (vue.effacementDuTableau) _tableauEfface = true;
     });
-    // TB-7b : les notes ecrites dans la demonstration (depot en memoire)
-    // de cette surface s'effacent aussi.
     final AnnotationsMemoire? depot = _depot;
     if (depot == null) return;
     for (final AnnotationLayer couche in depot.couches.toList()) {
@@ -725,12 +708,11 @@ class _SalleDemoState extends State<SalleDemo> {
     }
   }
 
-  /// TB-8 (LIB-02, LIB-03) : « Presenter ». Le chargement se verifie avant
-  /// tout changement ; en demonstration, le cahier sans fichier echoue et la
-  /// classe garde le support d'avant. Le futur rend l'activation, que la
-  /// Bibliotheque n'appelle que si l'enseignant n'a pas renonce pendant le
-  /// chargement. Le support s'active a la page de sa position (ancrage page),
-  /// sinon a la premiere. Rien n'est diffuse (BR-1).
+  /// Le chargement se verifie avant tout changement ; en demonstration, le
+  /// cahier sans fichier echoue et la classe garde le support d'avant. Le futur
+  /// rend l'activation, que la Bibliotheque n'appelle que si l'enseignant n'a
+  /// pas renonce pendant le chargement. Le support s'active a la page de sa
+  /// position (ancrage page), sinon a la premiere. Rien n'est diffuse.
   Future<VoidCallback> _presenter(
     LibraryResource ressource,
     ContentPosition? position,
@@ -747,8 +729,8 @@ class _SalleDemoState extends State<SalleDemo> {
     return () {
       if (!mounted) return;
       setState(() {
-        // TB-9 : reprendre un support range le retire des ranges ; ses
-        // notes de la seance l'attendent a sa page.
+        // Reprendre un support range le retire des ranges ; ses notes de la
+        // seance l'attendent a sa page.
         _range = false;
         _ranges.removeWhere((SupportPageFixe s) => s.id == ressource.id);
         final SupportPageFixe presente = DonneesSeanceDemo.pagePresentee(
@@ -768,7 +750,7 @@ class _SalleDemoState extends State<SalleDemo> {
     };
   }
 
-  /// « Ouvrir » (CLV-08) : le support affiche change, le panneau se ferme.
+  /// « Ouvrir » : le support affiche change, le panneau se ferme.
   void _ouvrirSupport(SupportDisponible choisi) => setState(() {
     _support = choisi.contenu ?? _support;
     _page = null;
@@ -806,7 +788,7 @@ class _SalleDemoState extends State<SalleDemo> {
         ),
         _ => _presente,
       },
-      // TB-9 : range, plus aucun support presente.
+      // Range, plus aucun support presente.
       sansSupportPresente: _range,
       supportsRanges: List<SupportPageFixe>.unmodifiable(_ranges),
       eleves: _ecriture.isEmpty
@@ -832,8 +814,6 @@ class _SalleDemoState extends State<SalleDemo> {
           : null,
     );
     final bool enseignant = widget.role == RoleSeance.enseignant;
-    // Fin de seance de l'enseignant : CLV-10 (le cahier n'existe pas en
-    // demonstration : « Ouvrir le cahier » ramene a la liste des etats).
     if (enseignant && vue.estFinie) {
       return FinSeanceEnseignant(
         vue: vue,
@@ -848,7 +828,6 @@ class _SalleDemoState extends State<SalleDemo> {
         onRevenirJournee: widget.onSortir,
       );
     }
-    // Fin de seance ou sortie volontaire de l'eleve : CLV-09.
     final IssueSeance? issue = _quittee
         ? IssueSeance.quittee
         : DonneesSeanceDemo.issueEleve(widget.etat);
@@ -857,11 +836,11 @@ class _SalleDemoState extends State<SalleDemo> {
     }
     late final ActionsSeance actions;
     actions = ActionsSeance(
-      // TB-4 (CMD-01) : « Commandes » ouvre et reduit le panneau ; les trois
-      // affichages, un clic chacun ; « Ajuster a l'ecran » remet le zoom
-      // local a 100 %. Etat local, rien n'est diffuse.
-      // TB-10 : l'eleve et la guidee ont leurs Commandes dans les
-      // situations Supports et tableau (lecture, focus, ecriture accordee).
+      // « Commandes » ouvre et reduit le panneau ; les trois affichages, un
+      // clic chacun ; « Ajuster a l'ecran » remet le zoom local a 100 %. Etat
+      // local, rien n'est diffuse. L'eleve et la guidee ont leurs Commandes
+      // dans les situations Supports et tableau (lecture, focus, ecriture
+      // accordee).
       onCommandes: enseignant || widget.situation != null
           ? () => _basculerPanneau(PanneauOuvert.commandes)
           : null,
@@ -884,9 +863,9 @@ class _SalleDemoState extends State<SalleDemo> {
       onNotifications: _inerte,
       onReglages: _inerte,
       onCompte: _inerte,
-      // TB-3 : « Detail du reseau » du contexte enseignant ouvre la feuille
-      // du reseau, comme en Classe Live (sans mesure : l'etat de la
-      // connexion de demonstration).
+      // « Detail du reseau » du contexte enseignant ouvre la feuille du reseau,
+      // comme en Classe Live (sans mesure : l'etat de la connexion de
+      // demonstration).
       onReseau: enseignant
           ? () => unawaited(
               AppBottomSheet.ouvrir<void>(
@@ -910,19 +889,18 @@ class _SalleDemoState extends State<SalleDemo> {
       onSupports: enseignant
           ? () => _basculerPanneau(PanneauOuvert.supports)
           : null,
-      // TB-10 : « Ecrire » de l'eleve autorise, dans les situations
-      // Supports et tableau (depot en memoire, rien n'est diffuse).
+      // « Ecrire » de l'eleve autorise, dans les situations Supports et tableau
+      // (depot en memoire, rien n'est diffuse).
       onOutil: enseignant || widget.situation != null
           ? (OutilEnseignement _) => _inerte()
           : null,
-      // TB-10 (UX-20) : « Autoriser a ecrire » et « Retirer l'autorisation
-      // d'ecrire » sur la fiche ; etat local de la demonstration, rien
-      // n'est diffuse (TB-BR-10).
+      // « Autoriser a ecrire » et « Retirer l'autorisation d'ecrire » sur la
+      // fiche ; etat local de la demonstration, rien n'est diffuse.
       onAutoriserEcrire: enseignant && widget.situation != null
           ? (EleveSeance e) =>
                 setState(() => _ecriture[e.prenom] = !e.peutEcrire)
           : null,
-      // TB-4 : la page change dans la demonstration (diffusion a BR-1).
+      // La page change dans la demonstration.
       onPagePrecedente: enseignant ? () => _changerPage(vue, -1) : null,
       onPageSuivante: enseignant ? () => _changerPage(vue, 1) : null,
       // Le rail sort de la salle (apres confirmation) : en demonstration,
@@ -938,38 +916,36 @@ class _SalleDemoState extends State<SalleDemo> {
             )
           : null,
       onNoter: enseignant ? (EleveSeance _) => _inerte() : null,
-      // EN-9b : la feuille « Signaler un besoin » d'EN-4, sans envoi.
       onSignaler: enseignant
           ? (EleveSeance e) => unawaited(signalerDepuisSeance(context, e, vue))
           : null,
-      // Le panneau Supports : « Ouvrir » agit. EN-10 : « Voir toute la
-      // bibliotheque » ouvre le selecteur de ressources (donnees de la
-      // demonstration ; catalogue cable a BR-1).
+      // Le panneau Supports : « Ouvrir » agit. « Voir toute la bibliotheque »
+      // ouvre le selecteur de ressources.
       onOuvrirSupport: enseignant ? _ouvrirSupport : null,
       onBibliotheque: enseignant
           ? () => _basculerPanneau(PanneauOuvert.ressources)
           : null,
-      // TB-8 : la Bibliotheque unique dans les situations Supports et
-      // tableau (catalogue de demonstration par le port, ci-dessous).
+      // La Bibliotheque unique dans les situations Supports et tableau
+      // (catalogue de demonstration par le port, ci-dessous).
       onPresenter: enseignant && widget.situation != null ? _presenter : null,
-      // TB-9 : ranger et effacer les notes, dans les situations Supports et
-      // tableau (Bibliotheque unique) ; rien n'est diffuse (TB-BR).
+      // Ranger et effacer les notes, dans les situations Supports et tableau
+      // (Bibliotheque unique) ; rien n'est diffuse (TB-BR).
       onRanger: enseignant && widget.situation != null
           ? () => _ranger(vue)
           : null,
       onEffacerNotes: enseignant && widget.situation != null
           ? () => _effacerNotes(vue)
           : null,
-      // Secours (CL-7), sans serveur : « Reessayer » simule le retour de la
-      // connexion (« Connexion retablie. ») ; « Continuer sans micro »
-      // laisse le micro coupe. Ouvrir les reglages : BR-1 (non rendu).
+      // Secours, sans serveur : « Reessayer » simule le retour de la connexion
+      // (« Connexion retablie. ») ; « Continuer sans micro » laisse le micro
+      // coupe.
       onReessayerConnexion: () =>
           setState(() => _connexion = ConnexionSeance.retablie),
       onContinuerSansMicro: () => setState(() => _micro = false),
-      // TB-3 : l'avatar et l'oeil de la capsule deplient le contexte,
-      // « Reduire » le replie ; etat local, rien n'est diffuse.
-      // TB-4 (plan V2 §18.3) : le contexte deplie remplace les Commandes
-      // (un seul panneau secondaire), qui ne reviennent pas a sa fermeture.
+      // L'avatar et l'oeil de la capsule deplient le contexte, « Reduire » le
+      // replie ; etat local, rien n'est diffuse. Le contexte deplie remplace
+      // les Commandes (un seul panneau secondaire), qui ne reviennent pas a sa
+      // fermeture.
       onContexte: (ContexteOuvert c) => setState(() {
         _contexte = c;
         if (c != ContexteOuvert.aucun && _panneau == PanneauOuvert.commandes) {
@@ -993,8 +969,8 @@ class _SalleDemoState extends State<SalleDemo> {
     // (K-28) : les initiales en repli (E5).
     return ProviderScope(
       overrides: <Override>[
-        // TB-8 : la Bibliotheque unique, alimentee par le port du catalogue
-        // avec les supports de la demonstration (aucun serveur, K-28).
+        // La Bibliotheque unique, alimentee par le port du catalogue avec les
+        // supports de la demonstration (aucun serveur, K-28).
         donneesCatalogueProvider(DonneesSeanceDemo.groupeDemo).overrideWith(
           (Ref _) => lireDonneesCatalogue(
             catalogue: DonneesSeanceDemo.catalogueTb,

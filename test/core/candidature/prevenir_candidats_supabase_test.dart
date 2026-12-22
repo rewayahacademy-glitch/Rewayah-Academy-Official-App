@@ -1,4 +1,4 @@
-// CAND-PREVENIR : l'adaptateur des RPC `apercu_prevenir_par_courriel` et
+// L'adaptateur des RPC `apercu_prevenir_par_courriel` et
 // `prevenir_par_courriel`.
 //
 // Ce que le test prouve : les parametres envoyes sont ceux de la signature
@@ -6,9 +6,9 @@
 // modeles ; `{erreur: 'inscription_fermee'}` devient une erreur typee, ainsi
 // qu'un code inconnu ; `42501`, `22023`, une fonction pas encore versee et une
 // coupure du reseau se traduisent ; une forme inattendue est une erreur.
-// CANDIDATS-FLUX (06/11/2026) : `etat_file_courriels` sans parametre, les
-// desinscrits lus (zero pour un serveur d'avant le lot), et le reglage ecrit
-// puis relu dans `app_config` (une ecriture ignoree par la RLS est un echec).
+// `etat_file_courriels` sans parametre, les desinscrits lus (zero pour un
+// serveur d'avant le lot), et le reglage ecrit puis relu dans `app_config` (une
+// ecriture ignoree par la RLS est un echec).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_configuration.dart';
 import 'package:rewayah_academy/core/candidature/port_prevenir_candidats.dart';

@@ -1,4 +1,4 @@
-// TRANSITIONS (directeur, 11/11/2026) : un seul catalogue de transitions,
+// TRANSITIONS : un seul catalogue de transitions,
 // `lib/core/mouvement/app_transitions.dart`, applique a trois endroits (le
 // theme, `pageGlissee`, `AppBottomSheet`). Ce test refuse toute transition
 // definie ailleurs, et verifie le depart, l'arrivee, le miroir en arabe et le

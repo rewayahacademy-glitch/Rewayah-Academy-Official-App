@@ -1,8 +1,8 @@
-// La Bibliotheque en tete de la page des Classes (garde-cap, 11/11/2026) :
-// « Ma classe » de l'eleve, « Mes classes » de l'enseignant (PROFILS P3). Un
-// toucher dans la barre, puis un sur cette ligne. Elle sort du Compte. Lue sur
-// la capacite `bibliothequeDansMaClasse`, jamais sur un role ; rien quand la
-// capacite manque.
+// La Bibliotheque en tete de la page des Classes : « Ma classe » de l'eleve, «
+// Mes classes » de l'enseignant (PROFILS P3). Un toucher dans la barre, puis un
+// sur cette ligne. Elle sort du Compte. Lue sur la capacite
+// `bibliothequeDansMaClasse`, jamais sur un role ; rien quand la capacite
+// manque.
 
 import 'dart:async';
 
@@ -22,10 +22,10 @@ class EntreeBibliothequeMaClasse extends ConsumerWidget {
   /// Cree l'entree.
   const EntreeBibliothequeMaClasse({super.key, this.legende, this.chemin});
 
-  /// ESPACE-APPRENDRE (lot 5) : l'endroit ou la ligne mene, quand ce n'est pas
-  /// la Bibliotheque d'origine de `/tc/bibliotheque` (l'enseignant). L'eleve y
-  /// passe `Routes.eleveApprendre` : un raccourci vers l'espace Apprendre, pas
-  /// une seconde Bibliotheque.
+  /// L'endroit ou la ligne mene, quand ce n'est pas la Bibliotheque d'origine
+  /// de `/tc/bibliotheque` (l'enseignant). L'eleve y passe
+  /// `Routes.eleveApprendre` : un raccourci vers l'espace Apprendre, pas une
+  /// seconde Bibliotheque.
   final String? chemin;
 
   /// La cle de la ligne.

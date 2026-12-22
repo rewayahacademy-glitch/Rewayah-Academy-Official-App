@@ -1,8 +1,7 @@
-// REGRESSION (directeur, 22/11/2026, telephone, arabe, sombre) : l'apercu d'un
-// compte (feuille du bas) ne s'affichait qu'a moitie, le reste etait hors
-// ecran. Ce test ouvre l'apercu a 390 x 844 (texte x1 et x2, fr et ar) et
-// verifie que chaque libelle est a l'ecran (apres defilement de la feuille si
-// le texte est agrandi), sans exception.
+// REGRESSION : l'apercu d'un compte (feuille du bas) ne s'affichait qu'a
+// moitie, le reste etait hors ecran. Ce test ouvre l'apercu a 390 x 844 (texte
+// x1 et x2, fr et ar) et verifie que chaque libelle est a l'ecran (apres
+// defilement de la feuille si le texte est agrandi), sans exception.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

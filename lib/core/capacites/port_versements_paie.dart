@@ -1,16 +1,12 @@
-// Versements de paie notes par la direction (lot FINANCE-ENSEIGNANT,
-// 06/11/2026, socle commun aux deux options posees au directeur ; migration
-// 20261110710000).
+// Versements de paie notes par la direction.
 //
 // La direction ou la comptabilite **note** un versement fait hors de
 // l'application (virement, mobile money) ; l'enseignant le voit. Aucun
-// prestataire, aucun calcul : le montant est celui que la direction a verse,
-// la tresorerie est ecrite par le serveur. La reference est celle de
-// l'operation, jamais un numero de compte (le serveur refuse les espaces).
+// prestataire, aucun calcul : le montant est celui que la direction a verse, la
+// tresorerie est ecrite par le serveur. La reference est celle de l'operation,
+// jamais un numero de compte (le serveur refuse les espaces).
 //
-// Ou l'afficher n'est pas tranche ici : l'ecran des revenus de l'enseignant
-// appartient au lot REVENUS-VERITE, l'ecran Finance de la direction a
-// `features/admin_finance`. Ce port est le point d'entree des deux.
+// Ce port est le point d'entree des deux.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -174,8 +170,8 @@ final Provider<PortVersementsPaie> portVersementsPaieProvider =
       (Ref _) => const VersementsPaieIndisponibles(),
     );
 
-/// Le serveur refuse de noter le versement : le mois attend un point de fin
-/// de seance de l'enseignant (POINT-DE-SEANCE, P7 du guide de l'enseignant).
+/// Le serveur refuse de noter le versement : le mois attend un point de fin de
+/// seance de l'enseignant.
 class VersementAttentePoint implements Exception {
   /// Cree le refus.
   const VersementAttentePoint();

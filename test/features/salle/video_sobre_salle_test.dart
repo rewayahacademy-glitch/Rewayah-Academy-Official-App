@@ -1,12 +1,8 @@
-// VIDEO-SOBRE (directeur, 30/11 et 03/12/2026,
-// `docs/current/DECISION-VIDEO-SOBRE-2026-11-30.md`) : la vraie page `/salle`
-// (`SallePage`, faux moteur, controleur de session de l'application) dit au
-// moteur ce qu'elle montre (`reglerSceneVideo`), ecoute la coupure
-// automatique de la camera (`coupureCameraChange`) et la dit par une annonce
-// discrete ; fermee pendant que l'appel continue, elle pose une scene « salle
-// fermee » ; la sortie de la salle remet la scene a l'ordinaire.
-//
-// Captures (CAPTURE_DIR) : docs/current/captures/E2E/C2-VIDEO-SOBRE/.
+// La vraie page `/salle` (`SallePage`, faux moteur, controleur de session de
+// l'application) dit au moteur ce qu'elle montre (`reglerSceneVideo`), ecoute
+// la coupure automatique de la camera (`coupureCameraChange`) et la dit par une
+// annonce discrete ; fermee pendant que l'appel continue, elle pose une scene «
+// salle fermee » ; la sortie de la salle remet la scene a l'ordinaire.
 
 import 'dart:async';
 
@@ -48,10 +44,8 @@ ParticipantSalle _qui(String id, String role, {bool local = false}) =>
       qualite: QualiteLien.bonne,
     );
 
-/// Revue finale du 04/12 (point 7) : un faux moteur qui applique LA vraie
-/// politique ([PiloteCameraSobre], [qualiteVideoRecue]) a ce que la page lui
-/// dit. Les contre-epreuves de la page verifient ce qu'il fait reellement :
-/// la sourdine de la camera, la raison dite a l'ecran, les videos recues.
+/// Les contre-epreuves de la page verifient ce qu'il fait reellement : la
+/// sourdine de la camera, la raison dite a l'ecran, les videos recues.
 class _MoteurSobre extends FauxMoteurSalle {
   _MoteurSobre({required this.role});
 
@@ -695,8 +689,8 @@ void main() {
       final String nom = '${taille.width.toInt()}x${taille.height.toInt()}';
       final bool telephone = taille.width < 840;
 
-      /// Sur ordinateur, la colonne nommee dit l'image non envoyee ; sous
-      /// 840 points, la case garde « Camera » (arbitrage du 04/12).
+      /// Sur ordinateur, la colonne nommee dit l'image non envoyee ; sous 840
+      /// points, la case garde « Camera ».
       void commandeDitImage() {
         if (telephone) return;
         expect(find.text(t.videoSobre.imageNonEnvoyee), findsOneWidget);

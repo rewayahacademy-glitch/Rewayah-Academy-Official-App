@@ -1,6 +1,6 @@
-// C4 CANDIDATS (directeur, 03/12/2026 : « le guide est caché ») : la carte du
-// guide en tête de l'onglet Dossier, son état « Lu » / « Pas encore lu » servi
-// par le serveur, et l'ouverture du guide comptée une fois.
+// C4 CANDIDATS : la carte du guide en tête de l'onglet Dossier, son état « Lu »
+// / « Pas encore lu » servi par le serveur, et l'ouverture du guide comptée une
+// fois.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -173,7 +173,6 @@ void main() {
     });
   });
 
-  // Preuve visuelle (R3) : `CAPTURE_DIR=docs/current/captures/E2E`.
   group('captures du guide', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

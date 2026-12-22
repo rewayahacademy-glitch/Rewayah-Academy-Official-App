@@ -1,8 +1,7 @@
-// TB-12 (recette, captures tb12_eleve_*_1440_x2) : la phrase « Zoom local,
-// sans effet sur les autres » de la rangee de l'eleve au bureau se lisait
-// coupee a texte x2 (« sans effet sur les a… »). Mesure sur le rendu, avec
-// les polices du depot : la phrase n'est jamais tronquee, et la rangee ne
-// grandit pas au-dela du bouton « Agrandir ».
+// La phrase « Zoom local, sans effet sur les autres » de la rangee de l'eleve
+// au bureau se lisait coupee a texte x2 (« sans effet sur les a… »). Mesure sur
+// le rendu, avec les polices du depot : la phrase n'est jamais tronquee, et la
+// rangee ne grandit pas au-dela du bouton « Agrandir ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

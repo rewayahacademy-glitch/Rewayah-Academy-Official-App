@@ -1,16 +1,16 @@
-/// I1 (02/11/2026) : le bloc « Familles a inviter » de la direction.
+/// Le bloc « Familles a inviter » de la direction.
 ///
-/// Pose sous la carte « Invitations a envoyer » de l'import des inscriptions
-/// et dans la page des invitations (carte « Une famille deja inscrite »).
-/// Une ligne par famille importee et confirmee : son adresse, le nombre de
+/// Pose sous la carte « Invitations a envoyer » de l'import des inscriptions et
+/// dans la page des invitations (carte « Une famille deja inscrite »). Une
+/// ligne par famille importee et confirmee : son adresse, le nombre de
 /// personnes, l'etat de son invitation (lu sur la file du serveur), et, quand
 /// l'envoi est possible, « Envoyer l'invitation ». « Envoyer a toutes les
-/// familles » demande une confirmation qui dit le nombre ; le serveur refuse
-/// si ce nombre a change entre-temps (rien ne part). Rien ne part tout seul.
+/// familles » demande une confirmation qui dit le nombre ; le serveur refuse si
+/// ce nombre a change entre-temps (rien ne part). Rien ne part tout seul.
 ///
-/// L'ecran lit une capacite, jamais un role : sans port, une phrase dit que
-/// la fonction n'est pas branchee. Etats : chargement (`Skeleton`), contenu,
-/// vide (`EmptyState`), erreur (`EtatSysteme`, « Reessayer »), hors ligne
+/// L'ecran lit une capacite, jamais un role : sans port, une phrase dit que la
+/// fonction n'est pas branchee. Etats : chargement (`Skeleton`), contenu, vide
+/// (`EmptyState`), erreur (`EtatSysteme`, « Reessayer »), hors ligne
 /// (`EtatSansDonnees`, et aucun bouton d'envoi : il ne peut pas aboutir).
 library;
 
@@ -93,8 +93,8 @@ class _InvitationsFamillesState extends ConsumerState<InvitationsFamilles> {
   };
 
   Future<void> _envoyer(PortFamillesImportees port, FoyerImporte f) async {
-    // ANTI-CRASH : le conteneur, pris avant l'attente, relit la liste meme
-    // si la page a ete quittee (`ref` leverait une StateError).
+    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
+    // quittee (`ref` leverait une StateError).
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,
@@ -122,8 +122,8 @@ class _InvitationsFamillesState extends ConsumerState<InvitationsFamilles> {
   }
 
   Future<void> _envoyerATous(PortFamillesImportees port, int n) async {
-    // ANTI-CRASH : le conteneur, pris avant l'attente, relit la liste meme
-    // si la page a ete quittee (`ref` leverait une StateError).
+    // Le conteneur, pris avant l'attente, relit la liste meme si la page a ete
+    // quittee (`ref` leverait une StateError).
     final ProviderContainer conteneur = ProviderScope.containerOf(
       context,
       listen: false,

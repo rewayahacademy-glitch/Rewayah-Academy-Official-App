@@ -1,6 +1,6 @@
-// COMPLEMENT-ET-FORMATS (directeur, 14/11/2026) : la liste fermee des formats
-// que la direction sait afficher, appliquee au depot (application) et sur les
-// seaux (serveur), avec la conversion d'une photo HEIC en JPEG.
+// La liste fermee des formats que la direction sait afficher, appliquee au
+// depot (application) et sur les seaux (serveur), avec la conversion d'une
+// photo HEIC en JPEG.
 
 import 'dart:io';
 import 'dart:typed_data';

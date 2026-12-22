@@ -1,4 +1,4 @@
-// ACCES-AGENTS-LISTE : la page « Accès des agents IA » avec AU MOINS UN jeton.
+// La page « Accès des agents IA » avec AU MOINS UN jeton.
 //
 // Le défaut prouvé ici : avec un jeton, la liste est une collection de données.
 // Posée dans le défilement de la page sans `defileAvecLaPage`, elle rendait un
@@ -9,7 +9,7 @@
 //
 // Ce que le cas prouve : la liste ET la section Praxis sont rendues, sans
 // exception, à 1440 et à 360 px ; et il n'y a qu'un seul défilement : celui de
-// la page (DECISION-DEFILEMENT-2026-11-01).
+// la page.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -110,8 +110,8 @@ void main() {
     });
   }
 
-  // R3 : la page avec un jeton, à 1440 px, en français ; la liste et la section
-  // Praxis sont visibles. Sautée sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+  // La page avec un jeton, à 1440 px, en français ; la liste et la section
+  // Praxis sont visibles. Sautée sans CAPTURE_DIR.
   group('ACCES-AGENTS-LISTE : capture', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

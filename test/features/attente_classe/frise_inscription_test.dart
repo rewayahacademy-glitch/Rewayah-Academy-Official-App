@@ -1,16 +1,16 @@
-// PARCOURS-BOUT-EN-BOUT (directeur, 22/11/2026) : la frise complete de
-// l'inscription, de la demande envoyee a l'enseignant affecte.
+// La frise complete de l'inscription, de la demande envoyee a l'enseignant
+// affecte.
 //
 // Ce que le test prouve :
-// - les huit etapes (dont le paiement avant le premier cours), dans l'ordre, et seulement des etats du serveur : rien
-//   n'est franchi que le serveur n'ait dit (les etapes de la classe restent
-//   « a venir » avant l'acceptation) ;
+// - les huit etapes (dont le paiement avant le premier cours), dans l'ordre, et
+// seulement des etats du serveur : rien n'est franchi que le serveur n'ait dit
+// (les etapes de la classe restent « a venir » avant l'acceptation) ;
 // - « a completer » remplace « acceptee » quand la direction demande une
-//   precision, et l'etape « lue » est alors faite ;
+// precision, et l'etape « lue » est alors faite ;
 // - une demande refusee n'a pas de frise ;
 // - les cinq etats : chargement, contenu, vide, erreur, hors ligne ;
-// - 390, 1280 et 1440 ; clair et sombre ; francais et arabe ; aucun mot
-//   coupe ; aucune barre de progression.
+// - 390, 1280 et 1440 ; clair et sombre ; francais et arabe ; aucun mot coupe ;
+// aucune barre de progression.
 
 import 'dart:async';
 
@@ -164,8 +164,8 @@ void main() {
         _etat(tester, CleEtapeInscription.enseignant),
         EtatEtapeAttente.aVenir,
       );
-      // P6 : le paiement est avant l'enseignant, a venir tant que la
-      // demande n'est pas acceptee, et il dit pourquoi.
+      // Le paiement est avant l'enseignant, a venir tant que la demande n'est
+      // pas acceptee, et il dit pourquoi.
       expect(
         _etat(tester, CleEtapeInscription.paiement),
         EtatEtapeAttente.aVenir,

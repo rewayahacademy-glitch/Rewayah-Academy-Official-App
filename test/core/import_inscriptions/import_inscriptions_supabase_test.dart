@@ -1,5 +1,5 @@
-// IMM-ACCUEIL-FRONT : l'adaptateur des RPC d'import. Lecture stricte des
-// reponses, options neutres non envoyees, erreurs du serveur traduites.
+// L'adaptateur des RPC d'import. Lecture stricte des reponses, options neutres
+// non envoyees, erreurs du serveur traduites.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/import_inscriptions/analyse_inscriptions.dart';
 import 'package:rewayah_academy/core/import_inscriptions/import_inscriptions_supabase.dart';

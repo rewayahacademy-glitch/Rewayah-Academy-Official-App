@@ -9,28 +9,25 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../observabilite/journal_dev.dart';
 import '../presence/service_presence.dart';
-import '../reseau/sondage_regulier.dart';
 import 'port_roster_enseignant.dart';
 import 'roster_classe_vm.dart';
 import 'teacher_student_projection.dart';
 
 /// Projette les quatorze etats de `presence_state` sur les neuf du contrat.
 ///
-/// **La seule correspondance du lot, et elle vit ici.** Une conversion dupliquee
-/// dans un widget divergerait au premier etat ajoute -- et l'invariant J4
-/// interdit justement d'en ajouter un quinzieme en base, ce qui rend cette table
-/// stable et verifiable.
+/// **La seule correspondance du lot, et elle vit ici.** Une conversion
+/// dupliquee dans un widget divergerait au premier etat ajoute -- et
+/// l'invariant J4 interdit justement d'en ajouter un quinzieme en base, ce qui
+/// rend cette table stable et verifiable.
 ///
 /// Deux choix meritent d'etre nommes :
 ///
 /// - `excusee` devient [EtatPresenceProjete.absent]. L'excuse est une decision
-///   administrative ; le roster live dit ou est la personne, et elle n'est pas
-///   la. L'information « c'est excuse » n'est pas perdue, elle n'appartient
-///   simplement pas a cette projection -- elle est demandee en section 1 de
-///   `docs/archive/2026-09-pre-remise-a-plat/teaching-core/TC_CONTRACT_REQUEST_E.md` ;
+/// administrative ; le roster live dit ou est la personne, et elle n'est pas
+/// la.
 /// - les trois etats de consolidation deviennent [EtatPresenceProjete.inconnu],
-///   **jamais `absent`** : ils qualifient une seance close, pas une place dans
-///   la salle.
+/// **jamais `absent`** : ils qualifient une seance close, pas une place dans la
+/// salle.
 EtatPresenceProjete projeterEtatPresence(EtatPresence etat) => switch (etat) {
   EtatPresence.planifiee ||
   EtatPresence.enAttente => EtatPresenceProjete.attendu,
@@ -51,16 +48,16 @@ EtatPresenceProjete projeterEtatPresence(EtatPresence etat) => switch (etat) {
 /// Lit une ligne de `teacher_roster_v` comme un volet **pedagogique**.
 ///
 /// Quatre colonnes et rien d'autre : `first_name`, `immutable_id`, `level`,
-/// `riwaya`. **`last_name` a ete retire de cette vue en 0005** (ADR-008,
-/// defaut 3.8), et personne ne le reintroduit, pas meme une initiale.
+/// `riwaya`. **`last_name` a ete retire de cette vue en 0005**, et personne ne
+/// le reintroduit, pas meme une initiale.
 ///
 /// `riwaya` est disponible et **volontairement pas projetee** : elle ne figure
 /// pas au contrat, et un agent n'ajoute pas un champ parce que la vue le lui
 /// offre.
 ///
 /// [EtatPresenceProjete.inconnu] est pose ici a dessein : cette lecture ne sait
-/// rien de la presence. C'est `presence_seance_v` qui le dira, et [composerRoster]
-/// qui fusionnera les deux -- dans cet ordre.
+/// rien de la presence. C'est `presence_seance_v` qui le dira, et
+/// [composerRoster] qui fusionnera les deux -- dans cet ordre.
 TeacherStudentProjection ficheDepuisRosterV(Map<String, dynamic> json) =>
     TeacherStudentProjection(
       firstName: json['first_name'] as String? ?? '',
@@ -70,8 +67,7 @@ TeacherStudentProjection ficheDepuisRosterV(Map<String, dynamic> json) =>
       // `teacher_roster_v` ne porte pas `interface_mode`, et `student_profiles`
       // n'accorde aucune policy select a l'enseignant. Le repli est `false`,
       // soit l'interface standard : promettre une Interface guidee qu'on n'a
-      // pas lue serait pire que de ne pas l'annoncer. Demande en section 1 de
-      // `TC_CONTRACT_REQUEST_E.md`.
+      // pas lue serait pire que de ne pas l'annoncer.
       interfaceGuidee: false,
     );
 
@@ -154,13 +150,12 @@ TeacherStudentProjection _fusionner(
 ///
 /// **Aucune vue neuve n'est creee, et c'est la consigne.** `teacher_roster_v`
 /// existe depuis 0001, a ete recreee en 0005 puis en 0014, est bornee a
-/// `teacher_id = auth.uid()` -- et n'avait **aucun consommateur Dart**. La voici
-/// branchee. `presence_seance_v` fournit l'etat, comme partout ailleurs dans le
-/// produit.
+/// `teacher_id = auth.uid()` -- et n'avait **aucun consommateur Dart**. La
+/// voici branchee. `presence_seance_v` fournit l'etat, comme partout ailleurs
+/// dans le produit.
 ///
 /// Ce que ce service **ne fait pas** : il n'appelle jamais `groupe_detail()`,
-/// qui rend `student_nom` et reste reserve a l'administration. L'ouvrir a
-/// l'enseignant serait un contournement de l'ADR-008, pas une optimisation.
+/// qui rend `student_nom` et reste reserve a l'administration.
 class RosterEnseignantSupabase implements PortRosterEnseignant {
   /// Cree le service.
   const RosterEnseignantSupabase(this._client);
@@ -239,55 +234,6 @@ class RosterEnseignantSupabase implements PortRosterEnseignant {
       }
     }
     return null;
-  }
-
-  @override
-  Stream<List<TeacherStudentProjection>> suivreRoster(String sessionId) {
-    // **La meme cadence que la presence, et la meme constante.** Deux des
-    // quatorze etats basculent avec le seul ecoulement du temps ; une cadence
-    // propre au roster finirait par ne plus dire la meme chose que la ligne de
-    // presence affichee a cote.
-    //
-    // L'ecran de Classe Live n'emprunte PAS ce chemin : il compose
-    // `rosterClasseProvider` au-dessus de `presenceSeanceProvider`, la boucle
-    // existante. Cette methode est la parce que le contrat l'exige, et pour un
-    // consommateur hors Riverpod.
-    final StreamController<List<TeacherStudentProjection>> sortie =
-        StreamController<List<TeacherStudentProjection>>();
-    SondageRegulier? sondage;
-
-    Future<bool> lire() async {
-      try {
-        final List<TeacherStudentProjection> roster = await rosterDeSeance(
-          sessionId,
-        );
-        if (!sortie.isClosed) {
-          sortie.add(roster);
-        }
-        return true;
-      } on EchecRoster catch (erreur) {
-        // Le flux ne s'interrompt jamais sur une erreur : la lecture suivante a
-        // lieu (apres un recul, `SondageRegulier`), et le reseau revient
-        // souvent en trois secondes.
-        journalDev('roster indisponible : $erreur');
-        return false;
-      }
-    }
-
-    sortie
-      ..onListen = () {
-        // Une minuterie annulable, et non une boucle `async*` qui attend : le
-        // depot a MESURE le defaut inverse -- un `Future.delayed` continue de
-        // courir apres la sortie de salle. R14 : decalage au hasard et recul
-        // apres echec, cadence moyenne inchangee.
-        sondage = SondageRegulier(cadence: cadencePresence, lire: lire)
-          ..demarrer();
-      }
-      ..onCancel = () {
-        sondage?.arreter();
-        return sortie.close();
-      };
-    return sortie.stream;
   }
 }
 

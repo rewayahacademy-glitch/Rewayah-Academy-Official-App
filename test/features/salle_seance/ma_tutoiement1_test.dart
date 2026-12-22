@@ -44,8 +44,8 @@ void main() {
         find.text(t.salle.fin.quittePhrase),
         tu ? findsNothing : findsOneWidget,
       );
-      // L'etat vide (Classe introuvable) suit le meme registre, avec la
-      // phrase neutre (MA-APRES-1b) : jamais « pas encore programmee ».
+      // L'etat vide (Classe introuvable) suit le meme registre, avec la phrase
+      // neutre : jamais « pas encore programmee ».
       expect(
         find.text(t.accessibilite.apres.prochaineInconnue),
         tu ? findsOneWidget : findsNothing,

@@ -1,12 +1,12 @@
-// DISPO-1, reprise apres verification croisee : les echecs d'enregistrement
-// d'une plage selon leur SENS (ajout ou retrait non confirme) et le nouvel
-// essai qui renvoie TOUTES les operations encore non confirmees.
+// Reprise apres verification croisee : les echecs d'enregistrement d'une plage
+// selon leur SENS (ajout ou retrait non confirme) et le nouvel essai qui
+// renvoie TOUTES les operations encore non confirmees.
 //
-// Contre-epreuve : les deux premiers tests echouent sur eb0a8b08 (message
-// « aucune heure n'est enregistree » pour des retraits refuses ; second envoi
-// qui oublie l'heure 22 et se ferme sur un faux succes). Ils n'emploient que
-// des cles presentes des deux cotes, plus des textes litteraux, pour que
-// l'ancien code compile.
+// Contre-epreuve : les deux premiers tests echouent sur eb0a8b08 (message «
+// aucune heure n'est enregistree » pour des retraits refuses ; second envoi qui
+// oublie l'heure 22 et se ferme sur un faux succes). Ils n'emploient que des
+// cles presentes des deux cotes, plus des textes litteraux, pour que l'ancien
+// code compile.
 
 import 'dart:async';
 

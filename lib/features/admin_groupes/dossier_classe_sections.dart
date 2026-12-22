@@ -1,15 +1,13 @@
-// GESTION-CLASSES, CL-E3 : ce que le dossier d'une classe ajoute a sa fiche
-// (`dossier_classe`, contrat CL-S2) et les gestes du dossier (contrat CL-S3) :
-// regler la classe (`regler_classe`), la fermer (`fermer_classe`), fixer la
-// nouvelle date d'une seance reportee (`fixer_date_seance`). Le changement
-// d'enseignant est la feuille de CL-SANS-PROF, elargie
-// (`affecter_enseignant_classe.dart`).
+// CL-E3 : ce que le dossier d'une classe ajoute a sa fiche (`dossier_classe`,
+// contrat CL-S2) et les gestes du dossier (contrat CL-S3) : regler la classe
+// (`regler_classe`), la fermer (`fermer_classe`), fixer la nouvelle date d'une
+// seance reportee (`fixer_date_seance`).
 //
 // Le serveur decide de tout ; l'ecran montre ce qu'il rend, ouvre les gestes
-// que la capacite permet, et dit un refus en une phrase par code
-// (`ge.codes`). Chaque geste part avec une cle d'envoi tiree a l'ouverture :
-// un envoi sans reponse se renvoie avec la meme cle (rien n'est fait deux
-// fois) ; apres un refus, une cle neuve part avec le nouveau choix.
+// que la capacite permet, et dit un refus en une phrase par code (`ge.codes`).
+// Chaque geste part avec une cle d'envoi tiree a l'ouverture : un envoi sans
+// reponse se renvoie avec la meme cle (rien n'est fait deux fois) ; apres un
+// refus, une cle neuve part avec le nouveau choix.
 
 import 'dart:async';
 
@@ -364,7 +362,7 @@ class _FeuilleReglerClasseEtat extends ConsumerState<FeuilleReglerClasse> {
     final AsyncValue<List<LangueCours>> langues = ref.watch(
       languesCoursProvider,
     );
-    // COURS-INDIVIDUEL : une seule place, que le serveur garde.
+    // Une seule place, que le serveur garde.
     final bool unSeulEleve =
         widget.capacite == 1 &&
         ref.watch(coursIndividuelProvider(widget.classeId)).value != null;

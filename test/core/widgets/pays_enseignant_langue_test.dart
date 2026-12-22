@@ -1,7 +1,7 @@
-// DRAPEAUX-bis (FINITION 22 b, 06/11/2026) : le nom du pays d'un enseignant,
-// stocke en clair et en francais (FORM-L8), se lit dans la langue de l'ecran.
-// Avant, l'arabe gardait « Côte d'Ivoire » en lettres latines (garde-cap,
-// 04/11). Un nom que la table ne connait pas reste tel quel.
+// DRAPEAUX-bis : le nom du pays d'un enseignant, stocke en clair et en
+// francais, se lit dans la langue de l'ecran. Avant, l'arabe gardait « Côte
+// d'Ivoire » en lettres latines. Un nom que la table ne connait pas reste tel
+// quel.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

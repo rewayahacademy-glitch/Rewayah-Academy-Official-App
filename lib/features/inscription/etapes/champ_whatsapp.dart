@@ -6,14 +6,15 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import 'telephone_etape.dart';
 
-/// WHATSAPP-FAMILLE (directeur, 23/11/2026) : « Votre numero WhatsApp ».
+/// « Votre numero WhatsApp ».
 ///
 /// Le meme champ que le telephone du candidat enseignant
 /// ([ChampNumeroTelephone] : drapeau et indicatif a gauche, numero a droite,
 /// liste des pays avec recherche) et les memes regles de lecture
 /// ([telephoneInternational] : chiffres seulement, longueur admise pour le
-/// pays, « 0 » national retire). Une phrase dit pourquoi on le demande. Le pays est propose d'apres
-/// l'appareil quand [paysInitial] est donne ; rien n'est devine sinon.
+/// pays, « 0 » national retire). Une phrase dit pourquoi on le demande. Le pays
+/// est propose d'apres l'appareil quand [paysInitial] est donne ; rien n'est
+/// devine sinon.
 ///
 /// [onChanged] rend le numero international (`+33612345678`) ou `null` tant
 /// qu'il ne se lit pas. Aucune erreur avant [tente].
@@ -43,11 +44,10 @@ class ChampWhatsapp extends StatefulWidget {
   /// Appele quand la personne valide au clavier.
   final VoidCallback? onValider;
 
-  /// NUMERO-LONGUEUR-PAYS (15/12/2026) : la phrase qui dirait pourquoi le
-  /// numero est refuse (pays manquant, numero vide, illisible, longueur
-  /// hors du pays), ou `null` quand il se lit ; rendue a chaque saisie, avant
-  /// meme [tente], pour un formulaire qui affiche l'erreur ailleurs (la
-  /// feuille « Corriger le numero » de la direction).
+  /// La phrase qui dirait pourquoi le numero est refuse (pays manquant, numero
+  /// vide, illisible, longueur hors du pays), ou `null` quand il se lit ;
+  /// rendue a chaque saisie, avant meme [tente], pour un formulaire qui affiche
+  /// l'erreur ailleurs (la feuille « Corriger le numero » de la direction).
   final ValueChanged<String?>? onRefus;
 
   @override
@@ -92,8 +92,8 @@ class _ChampWhatsappState extends State<ChampWhatsapp> {
     if (_international != null) {
       return null;
     }
-    // NUMERO-LONGUEUR-PAYS (15/12/2026) : un numero lisible mais trop long ou
-    // trop court pour son pays se dit tel quel, chiffres comptes.
+    // Un numero lisible mais trop long ou trop court pour son pays se dit tel
+    // quel, chiffres comptes.
     final LongueurRefusee? longueur = longueurRefusee(
       indicatif: indicatifDuPays(_pays)!,
       saisie: _numero.text,

@@ -1,14 +1,13 @@
-// L'accent d'un profil eleve (decision du directeur du 04/10/2026, K-62 ;
-// guide Finance V4 §3).
+// L'accent d'un profil eleve.
 //
-// Une couleur douce par profil, **choisie par le tuteur** dans les reglages
-// du profil. Elle sert a distinguer d'un coup d'oeil les profils d'un meme
-// foyer : jamais un statut, un niveau, une alerte ni une couleur de classe
-// (les classes gardent `AppPalette.teintesIdentite`). Elle est toujours posee
-// a cote d'un prenom, jamais a sa place.
+// Une couleur douce par profil, **choisie par le tuteur** dans les reglages du
+// profil. Elle sert a distinguer d'un coup d'oeil les profils d'un meme foyer :
+// jamais un statut, un niveau, une alerte ni une couleur de classe (les classes
+// gardent `AppPalette.teintesIdentite`). Elle est toujours posee a cote d'un
+// prenom, jamais a sa place.
 //
-// La cle [name] est ce que la source stocke (FI-BR-19) : jamais une couleur
-// libre. Les valeurs vivent dans `AppPalette.accentsProfil`.
+// La cle [name] est ce que la source stocke : jamais une couleur libre. Les
+// valeurs vivent dans `AppPalette.accentsProfil`.
 
 /// Les accents de profil, dans l'ordre ou le tuteur les voit.
 enum AccentProfil {

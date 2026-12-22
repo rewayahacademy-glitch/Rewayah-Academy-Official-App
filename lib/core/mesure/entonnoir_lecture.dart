@@ -1,8 +1,8 @@
-/// INSCRIPTION-MESURE : l'entonnoir lu par la direction, en UN appel a
-/// `inscription_entonnoir()` (migration `20261211250000`).
+/// L'entonnoir lu par la direction, en UN appel a `inscription_entonnoir()`
+/// (migration `20261211250000`).
 ///
-/// Des nombres seulement : par etape, les personnes distinctes vues sur 7 et
-/// 30 jours. Jamais un nom, une adresse ni un identifiant. Sans port
+/// Des nombres seulement : par etape, les personnes distinctes vues sur 7 et 30
+/// jours. Jamais un nom, une adresse ni un identifiant. Sans port
 /// ([portEntonnoirInscriptionProvider] vaut `null`), la section ne s'affiche
 /// pas.
 library;

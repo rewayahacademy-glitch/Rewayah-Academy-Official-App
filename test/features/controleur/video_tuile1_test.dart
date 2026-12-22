@@ -1,9 +1,8 @@
-// VIDEO-TUILE-1 (revue du directeur du 02/10/2026) : dans la salle du
-// controleur, a 320 et 390 px,
+// Dans la salle du controleur, a 320 et 390 px,
 // - chaque tuile video reste entiere dans l'ecran, a 16 px du bord ;
-// - chaque tuile finit 8 px au moins au-dessus du bandeau (SUPERPOS-1) ;
-// - une tuile sans image pose le nom centre sous le cercle (a 1 px pres),
-//   sans etiquette en bas a gauche ni « Sans image » ecrit.
+// - chaque tuile finit 8 px au moins au-dessus du bandeau ;
+// - une tuile sans image pose le nom centre sous le cercle (a 1 px pres), sans
+// etiquette en bas a gauche ni « Sans image » ecrit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -88,9 +87,8 @@ void main() {
           lessThanOrEqualTo(largeur - 16 + 0.5),
           reason: 'tuile $tuile trop pres du bord droit',
         );
-        // SUPERPOS-1 : la tuile finit au-dessus du bandeau « Visite de
-        // controle » (qui commence au bas de la zone de contenu), 8 px au
-        // moins.
+        // La tuile finit au-dessus du bandeau « Visite de controle » (qui
+        // commence au bas de la zone de contenu), 8 px au moins.
         expect(
           tuile.bottom,
           lessThanOrEqualTo(bandeau - 8),

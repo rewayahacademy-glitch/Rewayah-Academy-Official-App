@@ -1,6 +1,5 @@
-// REMB-14 (decision du directeur du 02/11/2026, DECISION-TARIFS-2026-10-18) :
-// le delai de retractation du texte « Annulation et remboursement » vient de
-// la politique (`remboursement_delai_jours`, publie par `tarifs_publics()`),
+// Le delai de retractation du texte « Annulation et remboursement » vient de la
+// politique (`remboursement_delai_jours`, publie par `tarifs_publics()`),
 // jamais du texte. « Premiere semaine » et « sauf geste de la direction »
 // disparaissent.
 

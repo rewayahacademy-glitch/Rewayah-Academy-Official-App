@@ -1,7 +1,3 @@
-// HORS-SALLE-2 : le texte de l'accord du journal des sorties est, mot pour
-// mot, celui de `docs/current/TEXTES-VALIDES/ACCORD-JOURNAL-SORTIES.md`
-// (PROPOSITION a valider par le directeur), en francais et en arabe ; et il
-// dit ce que le code fait, sans citer de loi ni inventer de duree.
 
 import 'dart:io';
 

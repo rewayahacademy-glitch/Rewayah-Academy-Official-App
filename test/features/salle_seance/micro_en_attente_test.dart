@@ -1,8 +1,7 @@
-// MICRO-AVANT-ENSEIGNANT (directeur, 11/11/2026, defaut SEC-1) : tant que
-// l'enseignant n'est pas dans la salle, le serveur refuse le micro d'un
-// eleve. A l'ecran : le bouton du micro n'est pas rendu (un bouton qui ne peut
-// pas aboutir n'est pas rendu), une phrase courte et douce dit pourquoi ; le
-// droit rendu, le bouton apparait et le micro reste ferme.
+// Tant que l'enseignant n'est pas dans la salle, le serveur refuse le micro
+// d'un eleve. A l'ecran : le bouton du micro n'est pas rendu (un bouton qui ne
+// peut pas aboutir n'est pas rendu), une phrase courte et douce dit pourquoi ;
+// le droit rendu, le bouton apparait et le micro reste ferme.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';

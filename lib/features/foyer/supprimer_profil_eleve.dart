@@ -1,5 +1,5 @@
-/// SUPPRIMER (garde-cap, 03/11/2026, PLAN-LOTS §12) : dans la fiche d'un
-/// enfant du foyer, la ligne « Supprimer le profil de … ».
+/// SUPPRIMER : dans la fiche d'un enfant du foyer, la ligne « Supprimer le
+/// profil de … ».
 ///
 /// Le geste passe par une confirmation qui dit la consequence (plus de
 /// connexion, les classes quittees, l'anonymisation a la fin du delai, la
@@ -66,9 +66,8 @@ class _SupprimerProfilEleveState extends ConsumerState<SupprimerProfilEleve> {
     final s = t.ficheEleve.supprimer;
     final String prenom = widget.profil.prenom;
     final String dePrenom = deDevant(prenom);
-    // SUPPRIMER-PRENOM (07/11/2026) : la feuille fait ecrire le prenom, et
-    // son bouton ne porte pas le libelle de la ligne : deux appuis rapides ne
-    // suppriment plus un enfant.
+    // La feuille fait ecrire le prenom, et son bouton ne porte pas le libelle
+    // de la ligne : deux appuis rapides ne suppriment plus un enfant.
     final bool oui = await ConfirmDestructive.demander(
       context,
       question: s.question(dePrenom: dePrenom),
@@ -100,9 +99,9 @@ class _SupprimerProfilEleveState extends ConsumerState<SupprimerProfilEleve> {
         ResultatSuppressionEnfant.dejaRetire => s.dejaRetire,
       };
     } on PermissionInsuffisante {
-      // D2 : un profil deja retire (par la direction, depuis une autre
-      // session) est refuse par le serveur. Le foyer est relu : si le profil
-      // n'y est plus, c'est un etat propre, pas un refus.
+      // Un profil deja retire (par la direction, depuis une autre session) est
+      // refuse par le serveur. Le foyer est relu : si le profil n'y est plus,
+      // c'est un etat propre, pas un refus.
       message = await _encoreDansLeFoyer() ? s.refuse : s.dejaRetire;
     } on CapaciteIndisponible {
       message = s.indisponible;

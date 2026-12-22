@@ -1,16 +1,15 @@
-// ETATS-MA-1, remplace dans la salle par le standard des commandes d'appel
-// (directeur, 24/10/2026, SALLE-PLAN-2026-10-24.md). Ancienne regle (decision
-// du 05/10/2026) : « le mot d'etat reste » sous le disque, deux rangees de
-// mots au-dela de 130 %. Nouvelle regle : la pilule d'appel est faite de
-// boutons ronds en ICONES SEULES, a toute echelle de texte ; l'etat se lit
-// par l'icone barree, le remplissage et l'infobulle / la semantique.
+// Remplace dans la salle par le standard des commandes d'appel. Ancienne regle
+// : « le mot d'etat reste » sous le disque, deux rangees de mots au-dela de 130
+// %. Nouvelle regle : la pilule d'appel est faite de boutons ronds en ICONES
+// SEULES, a toute echelle de texte ; l'etat se lit par l'icone barree, le
+// remplissage et l'infobulle / la semantique.
 //
 // - A 320 et 390 px, texte x1,5 et x2, clair et sombre, LTR et RTL : aucun
-//   texte dans le dock, l'infobulle de chaque bascule dit son etat, les
-//   boutons gardent leur taille (56), la pilule peut passer sur deux rangees,
-//   rien ne deborde, Quitter reste a l'ecran.
+// texte dans le dock, l'infobulle de chaque bascule dit son etat, les boutons
+// gardent leur taille (56), la pilule peut passer sur deux rangees, rien ne
+// deborde, Quitter reste a l'ecran.
 // - Jusqu'a 130 % en Mode Accessibilite, et hors Mode Accessibilite a toute
-//   taille : la meme pilule, sans mot.
+// taille : la meme pilule, sans mot.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,7 +91,7 @@ List<String> _motsAffiches(WidgetTester tester) => tester
 void _verifierPilule(WidgetTester tester, Size taille, {bool guidee = false}) {
   expect(_motsAffiches(tester), isEmpty, reason: 'mot dans le dock');
   expect(_bouton(_motsMicro), findsOneWidget);
-  // SALLE-1B (B05) : l'Interface guidee n'a que le micro et quitter.
+  // L'Interface guidee n'a que le micro et quitter.
   expect(_bouton(_motsCamera), guidee ? findsNothing : findsOneWidget);
   expect(_quitter(), findsOneWidget);
   // Interface guidee (Mode Accessibilite) : la cible du mode, 72, l'emporte.
@@ -145,15 +144,14 @@ void main() {
                 expect(tester.takeException(), isNull);
 
                 // Aucun mot sous un bouton ; l'etat vit dans l'infobulle.
-                // TB-2 : Agrandir a quitte la pilule hors focus local.
+                // Agrandir a quitte la pilule hors focus local.
                 _verifierPilule(tester, taille, guidee: true);
                 expect(
                   _bouton(<String>{t.salle.seance.agrandir}),
                   findsNothing,
                 );
 
-                // SALLE-1B (B05) : micro et quitter seuls ; l'ordre suit le
-                // sens de lecture.
+                // Micro et quitter seuls ; l'ordre suit le sens de lecture.
                 final Rect micro = tester.getRect(_bouton(_motsMicro));
                 final Rect quitter = tester.getRect(_quitter());
                 expect(micro.top, moreOrLessEquals(quitter.top, epsilon: 0.5));
@@ -207,8 +205,8 @@ void main() {
           expect(tester.takeException(), isNull);
           _verifierPilule(tester, taille, guidee: true);
           final Rect micro = tester.getRect(_bouton(_motsMicro));
-          // SALLE-1B (B05) : pas de camera pour l'enfant ; micro et quitter
-          // sont sur la meme rangee.
+          // Pas de camera pour l'enfant ; micro et quitter sont sur la meme
+          // rangee.
           final Rect quitter = tester.getRect(_quitter());
           expect(
             micro.center.dy,

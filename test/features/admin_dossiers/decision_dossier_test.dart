@@ -1,5 +1,5 @@
-// AD-8, revue : la machine d'etat des decisions ne double jamais une
-// commande et ne purge jamais une commande non resolue (P-ADM-10.6).
+// Revue : la machine d'etat des decisions ne double jamais une commande et ne
+// purge jamais une commande non resolue.
 
 import 'dart:async';
 
@@ -116,8 +116,8 @@ void main() {
     expect(port.appels, 1);
     expect(etat.nombreDecisions, 1);
 
-    // AD-NETTOYAGE-2 (n8) : une decision reussie n'est pas renvoyee non plus
-    // (Entree repetee apres la reponse) : l'etat est rendu, aucun appel.
+    // Une decision reussie n'est pas renvoyee non plus (Entree repetee apres la
+    // reponse) : l'etat est rendu, aucun appel.
     final EtatDecision encore = await n.envoyer(_refus(etat, id));
     expect(encore, isA<DecisionReussie>());
     expect(port.appels, 1);

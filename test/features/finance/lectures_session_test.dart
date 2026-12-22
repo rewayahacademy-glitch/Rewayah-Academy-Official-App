@@ -1,9 +1,8 @@
-// R7-04 (revue FI-VAGUE-R) : les lectures d'argent suivent la personne
-// connectee. Sur un appareil partage, le solde, les mouvements, les
-// beneficiaires de la recharge ou les revenus lus pour une personne ne
-// survivent jamais a sa deconnexion : la personne suivante declenche une
-// nouvelle lecture du port, au lieu de recevoir la valeur gardee de la
-// precedente. Meme precedent que `monAccesProvider` et
+// Les lectures d'argent suivent la personne connectee. Sur un appareil partage,
+// le solde, les mouvements, les beneficiaires de la recharge ou les revenus lus
+// pour une personne ne survivent jamais a sa deconnexion : la personne suivante
+// declenche une nouvelle lecture du port, au lieu de recevoir la valeur gardee
+// de la precedente. Meme precedent que `monAccesProvider` et
 // `identiteTitulaireProvider`.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -233,7 +232,6 @@ void main() {
       politiquesCommercialesProvider,
       () => politiques.lectures,
     ),
-    // Contre-revue FI-VAGUE-CORR-R (R7-04, mineur 2) : l'extension Foyer.
     ('acces du foyer (Compte)', accesFoyerProvider, () => accesFoyer.lectures),
     (
       'historique des paiements du foyer (Compte)',

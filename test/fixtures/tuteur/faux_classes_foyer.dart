@@ -1,8 +1,8 @@
 // Double du port des classes du foyer (contrat K6).
 //
-// PROPRIETE : coordinateur (`test/fixtures/tuteur/`). Une classe fictive,
-// enseignant sans nom reel et sans photo ; capacite et effectif imitent ce que
-// `mes_groupes_famille_v` rend, ils ne sont une regle nulle part.
+// Une classe fictive, enseignant sans nom reel et sans photo ; capacite et
+// effectif imitent ce que `mes_groupes_famille_v` rend, ils ne sont une regle
+// nulle part.
 
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';

@@ -1,7 +1,7 @@
-// SUPPRIMER (garde-cap, 03/11/2026, PLAN-LOTS §12) : dans Comptes, la
-// direction choisit des comptes de la page, confirme avec leur nombre, et lit
-// le resultat de chaque compte. Une seule action pleine ; aucun geste sur une
-// ligne qu'on ne voit pas ; la liste est relue apres chaque suppression.
+// SUPPRIMER : dans Comptes, la direction choisit des comptes de la page,
+// confirme avec leur nombre, et lit le resultat de chaque compte. Une seule
+// action pleine ; aucun geste sur une ligne qu'on ne voit pas ; la liste est
+// relue apres chaque suppression.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -137,12 +137,9 @@ Future<void> _cocher(WidgetTester tester, String nom) async {
 }
 
 void main() {
-  // SANS-BARRE-FIXE (decision du garde-cap, 07/11) : la barre des comptes
-  // choisis est la seule chose collee en bas, et seulement pendant une
-  // selection : une ligne de 56 dp au plus, absente sans selection, sans
-  // jamais cacher le dernier compte de la liste.
-  // Option (A) du garde-cap (07/11) : sur telephone (< 640 px), la barre
-  // vient dans le fil, en tete de la liste ; rien n'est colle en bas.
+  // La barre des comptes choisis est la seule chose collee en bas, et seulement
+  // pendant une selection : une ligne de 56 dp au plus, absente sans selection,
+  // sans jamais cacher le dernier compte de la liste.
   testWidgets('SANS-BARRE-FIXE 390 px : la barre de selection est dans le '
       'fil, en tete de la liste, rien de colle', (tester) async {
     await _monter(
@@ -163,8 +160,8 @@ void main() {
       tester.getRect(find.byKey(ComptesPage.barreSuppressionKey)).bottom,
       lessThanOrEqualTo(tester.getRect(find.textContaining('Lina').first).top),
     );
-    // Rien d'epingle (garde-cap, 07/11) : la barre defile avec la liste, et
-    // reste au-dessus de sa premiere ligne ; elle n'en cache aucune.
+    // Rien d'epingle : la barre defile avec la liste, et reste au-dessus de sa
+    // premiere ligne ; elle n'en cache aucune.
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
     await tester.pumpAndSettle();
     // Partie avec la liste : hors de l'arbre (lignes construites a la
@@ -432,8 +429,8 @@ void main() {
     },
   );
 
-  // MFA-DIRECTION : la direction en aal1 ; refus du serveur, feuille du code,
-  // code accepte, suppression rejouee une fois.
+  // La direction en aal1 ; refus du serveur, feuille du code, code accepte,
+  // suppression rejouee une fois.
   testWidgets(
     'direction en aal1 : le code est demande, la suppression rejouee',
     (tester) async {
@@ -461,9 +458,9 @@ void main() {
       await tester.tap(find.byKey(ComptesPage.supprimerSelectionKey));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Supprimer le compte').last);
-      // BOUTON-ATTENTE : « Supprimer le compte » reste en attente (attente
-      // vivante, qui boucle) tant que la feuille du code est ouverte ;
-      // pumpAndSettle n'aboutirait pas. On avance d'un temps fixe.
+      // « Supprimer le compte » reste en attente (attente vivante, qui boucle)
+      // tant que la feuille du code est ouverte ; pumpAndSettle n'aboutirait
+      // pas. On avance d'un temps fixe.
       for (int i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }

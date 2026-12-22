@@ -60,8 +60,8 @@ Future<void> _jusquALaClasse(
   await tester.ensureVisible(entree);
   await tester.tap(entree);
   await stabiliser(tester);
-  // L'Accueil rend UNE fois, quand ses lectures sont toutes arrivees (porte de
-  // chargement, 11/11/2026) : on attend ce rendu avant de chercher la carte.
+  // L'Accueil rend UNE fois, quand ses lectures sont toutes arrivees : on
+  // attend ce rendu avant de chercher la carte.
   await stabiliser(tester);
   // L'Accueil du tuteur fictif : la carte de la classe mene a la Classe.
   final Finder carte = find.byType(CarteClasseSeance).first;
@@ -73,9 +73,9 @@ Future<void> _jusquALaClasse(
 }
 
 void main() {
-  // ENTREE-ORDRE (05/11/2026) : l'entree de la demonstration reste sur la
-  // connexion d'un appareil qui a deja connu un compte ; elle ne suit pas
-  // l'appareil neuf sur le questionnaire (demande du directeur du 04/11).
+  // L'entree de la demonstration reste sur la connexion d'un appareil qui a
+  // deja connu un compte ; elle ne suit pas l'appareil neuf sur le
+  // questionnaire.
   setUp(() => ecrireMemoireAppareil(clefCompteConnu, '1'));
   tearDown(() => effacerMemoireAppareil(clefCompteConnu));
 

@@ -1,8 +1,7 @@
-// V2-e (04/11/2026) : la coche « fondateur » dans le menu de ligne des Comptes
-// (ADM-08), vues Direction et Enseignants, pour un membre du personnel au
-// compte actif. Le libelle dit l'etat ; le geste passe par le port ; le retour
-// local suit la reponse du serveur ; sans port ou sans lecture, rien n'est
-// propose.
+// La coche « fondateur » dans le menu de ligne des Comptes, vues Direction et
+// Enseignants, pour un membre du personnel au compte actif. Le libelle dit
+// l'etat ; le geste passe par le port ; le retour local suit la reponse du
+// serveur ; sans port ou sans lecture, rien n'est propose.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -97,9 +96,9 @@ Future<void> _monter(
 }
 
 /// Aucune coche « fondateur » sur la ligne de [nom]. Depuis la suppression de
-/// comptes (PR 210), une ligne d'eleve, de tuteur ou d'enseignant porte un
-/// menu (« Supprimer ce compte ») : on ouvre ce menu et on n'y trouve aucune
-/// entree de fondateur. Sans menu, rien a ouvrir.
+/// comptes, une ligne d'eleve, de tuteur ou d'enseignant porte un menu («
+/// Supprimer ce compte ») : on ouvre ce menu et on n'y trouve aucune entree de
+/// fondateur. Sans menu, rien a ouvrir.
 Future<void> _sansCoche(WidgetTester tester, String nom) async {
   final Finder menu = find.byWidgetPredicate(
     (Widget w) => w is MenuActions && w.objet == '$nom Test',

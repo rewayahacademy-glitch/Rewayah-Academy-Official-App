@@ -1,7 +1,7 @@
-// COUPE-MOTS-CTRL-1 : le Controle (demonstration, en direct et deja
-// controle) a 320 px et vrai texte x2 (densite 1), clair et sombre, LTR et
-// RTL, et a 1440 pour verifier que la pastille reste au bord de fin quand la
-// ligne suffit. Jamais sans `CAPTURE_DIR` (voir test/capture/LISEZ-MOI.md).
+// Le Controle (demonstration, en direct et deja controle) a 320 px et vrai
+// texte x2 (densite 1), clair et sombre, LTR et RTL, et a 1440 pour verifier
+// que la pastille reste au bord de fin quand la ligne suffit. Jamais sans
+// `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

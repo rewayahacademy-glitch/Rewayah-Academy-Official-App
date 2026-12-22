@@ -1,5 +1,4 @@
-/// ELV-2-BIS (pilote, 18/12/2026) : dans la salle, l'eleve lit ce qui se passe
-/// vraiment.
+/// Dans la salle, l'eleve lit ce qui se passe vraiment.
 ///
 /// La pancarte de Praxis disait toujours « Votre enseignant arrive bientôt. »,
 /// meme quand un remplacant etait recherche, qu'il arrivait, que la seance

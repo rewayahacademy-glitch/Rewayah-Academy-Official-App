@@ -1,12 +1,11 @@
-// Garde des mots de resultat interdits a l'ecran (mots-rewayah section 4,
-// relayee par le pilote le 11/11/2026) : « Reussi », « Echec », « En progres »,
-// « Maitrise » et « A revoir » ne s'affichent jamais. Ils peuvent rester dans
-// la base, jamais dans un texte visible.
+// Garde des mots de resultat interdits a l'ecran : « Reussi », « Echec », « En
+// progres », « Maitrise » et « A revoir » ne s'affichent jamais. Ils peuvent
+// rester dans la base, jamais dans un texte visible.
 //
 // La garde lit assets/i18n/*.i18n.json et refuse toute valeur qui EST l'un de
-// ces mots (un libelle, pas une phrase qui le contient). Les cas encore
-// ouverts sont nommes dans [_exceptions], avec leur raison : la liste ne fait
-// que retrecir, une entree se retire des que la decision est prise.
+// ces mots (un libelle, pas une phrase qui le contient). Les cas encore ouverts
+// sont nommes dans [_exceptions], avec leur raison : la liste ne fait que
+// retrecir, une entree se retire des que la decision est prise.
 
 import 'dart:convert';
 import 'dart:io';
@@ -21,8 +20,7 @@ const Set<String> _interdits = <String>{
   'à revoir',
 };
 
-/// Cle -> raison. En attente d'une decision du directeur ou du pilote
-/// (message de l'agent B du 11/11/2026).
+/// Cle -> raison.
 const Map<String, String> _exceptions = <String, String>{
   'enseignant.cahier.niveauEnProgres':
       'echelle de 4 niveaux, mots-rewayah en donne 3 : mot a decider',

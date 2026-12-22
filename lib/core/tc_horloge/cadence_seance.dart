@@ -1,5 +1,5 @@
-// Mes classes (directeur, 30/10/2026) : « Rejoindre » parait a l'ouverture
-// exacte de la salle, sans recharger, et « En direct » a T0, la fin a la fin.
+// Mes classes : « Rejoindre » parait a l'ouverture exacte de la salle, sans
+// recharger, et « En direct » a T0, la fin a la fin.
 //
 // Le battement d'une minute de la Journee n'etait pas aligne : pose a 14:00:40,
 // il ne voyait 14:40 qu'a 14:40:40. Ce minuteur se rearme a chaque passage sur
@@ -29,14 +29,12 @@ List<DateTime> basculesSeance(
   fin.add(grace),
 ];
 
-/// L'entree dans la salle a T-5 ([seuilEntreeSalle]), une heure du SERVEUR :
-/// le bouton passe de « Essayer la camera et le micro » a « Rejoindre la
-/// salle » a l'instant exact (C1-FENETRE, revue du pilote du 04/12/2026,
-/// points 1 et 2). A donner a [CadenceSeance.entreesServeur], qui la
-/// convertit a chaque armement par `ancre.a()` (arbitrage du pilote du
-/// 04/12/2026, point 1). Pour les ecrans qui ne font que se redessiner aux
-/// bascules (Journee, Mes classes, halo) : un ecran qui RELIT a chaque
-/// bascule ne la prend pas (consigne 29).
+/// L'entree dans la salle a T-5 ([seuilEntreeSalle]), une heure du SERVEUR : le
+/// bouton passe de « Essayer la camera et le micro » a « Rejoindre la salle » a
+/// l'instant exact. A donner a [CadenceSeance.entreesServeur], qui la convertit
+/// a chaque armement par `ancre.a()`. Pour les ecrans qui ne font que se
+/// redessiner aux bascules (Journee, Mes classes, halo) : un ecran qui RELIT a
+/// chaque bascule ne la prend pas (consigne 29).
 DateTime entreeSeance(DateTime debut) => debut.subtract(seuilEntreeSalle);
 
 /// L'heure du serveur a l'instant `appareil` de l'appareil (`ancre.a()`), ou
@@ -45,12 +43,11 @@ typedef HeureServeur = DateTime? Function(DateTime appareil);
 
 /// La minute pleine qui suit [instant].
 ///
-/// C1-FENETRE (arbitrage du pilote du 04/12/2026, point 1) : chaque ecran qui
-/// attend T-5 se reveille aux minutes pleines de l'heure du SERVEUR
-/// (`ancre.a()`), la meme grille pour tous (Journee, Mes classes, halo,
+/// Chaque ecran qui attend T-5 se reveille aux minutes pleines de l'heure du
+/// SERVEUR (`ancre.a()`), la meme grille pour tous (Journee, Mes classes, halo,
 /// Accueil, Classe du tuteur, avant-salle). T-5 tombe sur cette grille ; une
-/// horloge de l'appareil remise a l'heure apres la mesure est donc vue par
-/// tous les ecrans au meme reveil, et ils basculent ensemble.
+/// horloge de l'appareil remise a l'heure apres la mesure est donc vue par tous
+/// les ecrans au meme reveil, et ils basculent ensemble.
 DateTime prochaineMinutePleine(DateTime instant) => DateTime.utc(
   instant.year,
   instant.month,

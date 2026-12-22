@@ -1,6 +1,6 @@
-// Selection du texte (directeur, 07/11/2026) : la salle de cours est hors de
-// la selection (l'appui long y a un role). Meme salle (`SalleSeance`) que
-// `/salle`, montee par la demonstration.
+// Selection du texte : la salle de cours est hors de la selection (l'appui long
+// y a un role). Meme salle (`SalleSeance`) que `/salle`, montee par la
+// demonstration.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,7 +1,5 @@
-// ASSETS-DIR-1 : la politique de controle des enseignants (partie B de
-// `POLITIQUE_CONTROLE_ENSEIGNANTS.md`, validee le 02/10/2026), portee mot
-// pour mot avec les quatre valeurs de sa section 10 (pilotage
-// `COORDONNEES_LEGALES.md`, decide par delegation le 05/10/2026).
+// La politique de controle des enseignants, portee mot pour mot avec les quatre
+// valeurs de sa section 10.
 
 import 'dart:async';
 

@@ -1,7 +1,7 @@
-// MA-5 : l'entree et la salle en Mode Accessibilite. On ouvre la VRAIE route
-// de demonstration /demo/accessibilite au moment « fenetre ouverte », on tape
-// « Rejoindre » (preparation guidee), puis « Entrer dans la classe » : la
-// salle de l'eleve guide, sans navigation d'app ni commande hors de la salle
+// L'entree et la salle en Mode Accessibilite. On ouvre la VRAIE route de
+// demonstration /demo/accessibilite au moment « fenetre ouverte », on tape «
+// Rejoindre » (preparation guidee), puis « Entrer dans la classe » : la salle
+// de l'eleve guide, sans navigation d'app ni commande hors de la salle
 // existante ; l'observation dit « Ton parent… » a la mineure seulement.
 
 import 'package:flutter/material.dart';
@@ -117,11 +117,9 @@ void main() {
             const ValueKey<String>('vignette-support-pile'),
           );
           if (echelle >= 2) {
-            // Standard des commandes d'appel (directeur, 24/10/2026) : cette
-            // regle remplace MA-CMD-1 et ETATS-MA-1 dans la salle. Au-dela de
-            // 130 %, la pilule peut passer sur deux rangees, les boutons
-            // gardent leur taille et ne portent AUCUN mot ; le nom (et l'etat
-            // d'une bascule) est dans la semantique et l'infobulle.
+            // Au-dela de 130 %, la pilule peut passer sur deux rangees, les
+            // boutons gardent leur taille et ne portent AUCUN mot ; le nom (et
+            // l'etat d'une bascule) est dans la semantique et l'infobulle.
             final Finder dock = find.byKey(
               const ValueKey<String>('dock-seance'),
             );
@@ -159,8 +157,8 @@ void main() {
             expect(pile, findsOneWidget);
             final Finder chapitre = find.textContaining('Chapitre');
             expect(chapitre, findsWidgets);
-            // A6 = a (directeur, 27/09 ; TB-3) : le support reste en haut,
-            // la vignette le suit, elle ne le precede plus.
+            // A6 = a : le support reste en haut, la vignette le suit, elle ne
+            // le precede plus.
             expect(
               tester.getTopLeft(chapitre.first).dy,
               lessThan(tester.getTopLeft(pile).dy),
@@ -199,23 +197,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // Mesure faite avec les polices du depot, comme les autres mesures de mise
-  // en page de la salle (information_controle_test) : la police de test
-  // (Ahem, glyphes carres de 1 em) elargit chaque texte d'environ moitie et
-  // fait passer la mention de l'en-tete sur trois lignes, ce qu'aucun ecran
-  // reel ne montre. Mesure du 05/10/2026 a 390 x 844, texte x2 : en-tete 155
-  // + commandes 88 = 243 pour une limite de 253,2 (avec Ahem : 272).
+  // Mesure faite avec les polices du depot, comme les autres mesures de mise en
+  // page de la salle (information_controle_test) : la police de test (Ahem,
+  // glyphes carres de 1 em) elargit chaque texte d'environ moitie et fait
+  // passer la mention de l'en-tete sur trois lignes, ce qu'aucun ecran reel ne
+  // montre.
   group('MA-CMD-1 avec les vraies polices', () {
     setUpAll(chargerPolicesDuDepot);
 
-    // MA-CMD-1 (directeur, 02/10/2026) : a 200 % et a 390 px, en-tete et
-    // commandes tenaient dans 30 % de l'ecran ; les commandes se masquent et
-    // une touche sur l'ecran les fait revenir. ETATS-MA-1 (decision du
-    // 05/10/2026, option (a) : « le support cede un peu de hauteur ») : les
-    // commandes passent sur deux rangees pour garder le mot d'etat ; la
-    // borne passe a la moitie de l'ecran (mesure du 05/10/2026 : en-tete 155
-    // + commandes 240 = 395 pour 422). Le support garde l'autre moitie, et
-    // tout l'ecran quand les commandes se masquent.
+    // A 200 % et a 390 px, en-tete et commandes tenaient dans 30 % de l'ecran ;
+    // les commandes se masquent et une touche sur l'ecran les fait revenir. Les
+    // commandes passent sur deux rangees pour garder le mot d'etat ; la borne
+    // passe a la moitie de l'ecran. Le support garde l'autre moitie, et tout
+    // l'ecran quand les commandes se masquent.
     testWidgets('MA-CMD-1 : 390, texte x2, commandes compactes et masquables', (
       WidgetTester tester,
     ) async {
@@ -231,8 +225,8 @@ void main() {
       await tester.tap(entrer);
       await tester.pump(const Duration(milliseconds: 500));
 
-      // Le lien « En savoir plus » (JUR-APP-1) est bien la : la mesure le
-      // compte, il ne passe pas en etant cache.
+      // Le lien « En savoir plus » est bien la : la mesure le compte, il ne
+      // passe pas en etant cache.
       expect(find.text(t.salle.informationControle.lien), findsOneWidget);
 
       final double hauteurEntete = tester
@@ -273,15 +267,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // Q-3 = b (directeur, 05/10/2026) : sous 388 de large, le lien « En
-    // savoir plus » n'est pas affiche. Mesures avec le lien (avant) : 31,3 %
-    // a 320 x 690 texte x1,5 ; 30,8 % a 360 x 779 texte x2. Sans lien : 27,8 %
-    // et 26,7 %. Integration du 08/10 avec ETATS-MA-1 (decision du
-    // 05/10/2026, option (a)) : texte au-dela de 130 % en Mode Accessibilite,
-    // les commandes passent sur deux rangees pour garder le mot d'etat et la
-    // borne MA-CMD-1 passe a la moitie de l'ecran (comme le test 390 x 844
-    // ci-dessus). Mesure du 08/10/2026, sans lien : 104 + 216 = 320 pour 690
-    // (46,4 %) ; 120 + 240 = 360 pour 779 (46,2 %).
+    // Q-3 = b : sous 388 de large, le lien « En savoir plus » n'est pas
+    // affiche. Mesures avec le lien (avant) : 31,3 % a 320 x 690 texte x1,5 ;
+    // 30,8 % a 360 x 779 texte x2. Sans lien : 27,8 % et 26,7 %.
     for (final (Size taille, double echelle) in <(Size, double)>[
       (const Size(320, 690), 1.5),
       (const Size(360, 779), 2),
@@ -330,12 +318,11 @@ void main() {
       );
     }
 
-    // m1 (verification d'ETATS-MA-1) : la meme borne, mesuree aussi au plus
-    // petit ecran de reference, 320 x 568, texte x2 (borne 284, 50 % de 568).
-    // Les commandes se masquent (le support reprend alors tout l'ecran) et
-    // une touche les rend ; ce test garde la mesure et le masquage.
-    // ZOOM-LIB-1 (09/10/2026) : mesure reprise, en-tete 120 + commandes 240
-    // = 360 (63,4 %). Reduire l'en-tete seul ne peut pas tenir la borne :
+    // m1 : la meme borne, mesuree aussi au plus petit ecran de reference, 320 x
+    // 568, texte x2 (borne 284, 50 % de 568). Les commandes se masquent (le
+    // support reprend alors tout l'ecran) et une touche les rend ; ce test
+    // garde la mesure et le masquage. Mesure reprise, en-tete 120 + commandes
+    // 240 = 360 (63,4 %). Reduire l'en-tete seul ne peut pas tenir la borne :
     // les commandes laissent 284 - 240 = 44, moins que la cible du chevron
     // (48), et la mention, visible par principe (Children's Code), prend deux
     // lignes (64). L'en-tete compact est deja a son minimum (4 + 48 + 64 + 4).

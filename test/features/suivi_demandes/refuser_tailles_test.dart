@@ -1,9 +1,8 @@
-// Lot L6 (directeur, 04/12/2026 : « Ce bouton, il deborde, il sort du
-// conteneur ») : sur la carte d'une demande qui porte un autre creneau, les
-// boutons « Accepter » et « Refuser » restent entiers dans la carte, ont au
-// moins 44 points de haut, et leur libelle n'est jamais coupe, aux six
-// tailles de reference, en francais, en anglais et en arabe, et a 200 % de
-// texte. Donnees de demonstration (prenom fictif).
+// Sur la carte d'une demande qui porte un autre creneau, les boutons « Accepter
+// » et « Refuser » restent entiers dans la carte, ont au moins 44 points de
+// haut, et leur libelle n'est jamais coupe, aux six tailles de reference, en
+// francais, en anglais et en arabe, et a 200 % de texte. Donnees de
+// demonstration (prenom fictif).
 //
 // Captures : `CAPTURE_DIR=... flutter test <ce fichier>` (sautees sans).
 

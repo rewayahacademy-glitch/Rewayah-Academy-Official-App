@@ -1,12 +1,7 @@
-// Lot (A), 02/11/2026 : les remises particulieres accordees par la direction,
-// eleve par eleve (« Accès offert », « Prix spécial »), avec une raison et un
-// mois de fin. Demande du directeur : aucune valeur en dur, la direction les
-// saisit dans l'application.
-//
 // La source rend la liste des remises actives (`bourses_lister`) ; accorder
 // (`accorder_tarif_particulier`) et retirer (`retirer_bourse`) passent par le
-// serveur, qui verifie les droits et les valeurs. L'ecran ne calcule rien :
-// la facture du mois applique la remise (ligne « bourse » existante).
+// serveur, qui verifie les droits et les valeurs. L'ecran ne calcule rien : la
+// facture du mois applique la remise (ligne « bourse » existante).
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

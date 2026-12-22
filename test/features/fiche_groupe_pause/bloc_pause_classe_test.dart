@@ -1,7 +1,7 @@
-// LIVE-PAUSE-01 : le reglage de la pause dans la fiche de la classe.
+// Le reglage de la pause dans la fiche de la classe.
 //
-// Les cinq etats (chargement, contenu, vide, erreur, hors ligne), l'etat
-// « indisponible » de la production, la capacite lue (jamais le role), aucun
+// Les cinq etats (chargement, contenu, vide, erreur, hors ligne), l'etat «
+// indisponible » de la production, la capacite lue (jamais le role), aucun
 // bouton grise, la version perimee, 320 px texte x2, fr et ar, clair et sombre.
 
 import 'dart:async';
@@ -149,9 +149,9 @@ void main() {
     expect(find.byKey(BlocPauseClasse.cleEnregistrer), findsNothing);
   });
 
-  // PAUSE-SERVEUR (12/11/2026) : une classe sans reglage enregistre recoit la
-  // pause par defaut ; le serveur la rend (version 0) et le bloc montre la
-  // verite, pause active au milieu (45 min pour 90), jamais « Aucune pause ».
+  // Une classe sans reglage enregistre recoit la pause par defaut ; le serveur
+  // la rend (version 0) et le bloc montre la verite, pause active au milieu (45
+  // min pour 90), jamais « Aucune pause ».
   testWidgets('classe sans reglage : la pause par defaut, active, au milieu', (
     WidgetTester tester,
   ) async {

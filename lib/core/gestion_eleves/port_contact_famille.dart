@@ -1,6 +1,6 @@
-// Ecrire un e-mail a une famille (CONTRAT C9, PR #741) : le port, son
-// adaptateur Supabase et le provider. Le serveur decide de tout (capacite
-// `messages.ecrire_familles`, adresse du titulaire, file des courriels).
+// Ecrire un e-mail a une famille : le port, son adaptateur Supabase et le
+// provider. Le serveur decide de tout (capacite `messages.ecrire_familles`,
+// adresse du titulaire, file des courriels).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

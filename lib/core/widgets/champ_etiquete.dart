@@ -8,12 +8,12 @@ import 'point_rappel.dart';
 import 'zone_saisie.dart';
 
 /// Un champ de texte dont l'etiquette est un texte au-dessus, sur autant de
-/// lignes qu'il faut (FORM-CORR-1).
+/// lignes qu'il faut.
 ///
-/// L'etiquette flottante de Material tient sur une ligne et se coupe en
-/// « Nom du nouveau cy... » a 320 de large, texte a 200 % (revue C1-FORM-R,
-/// N1). Ici le libelle est un `Text` ordinaire : il passe a la ligne, et il
-/// reste lu par les lecteurs d'ecran comme le nom du champ.
+/// L'etiquette flottante de Material tient sur une ligne et se coupe en « Nom
+/// du nouveau cy... » a 320 de large, texte a 200 %. Ici le libelle est un
+/// `Text` ordinaire : il passe a la ligne, et il reste lu par les lecteurs
+/// d'ecran comme le nom du champ.
 class ChampEtiquete extends StatelessWidget {
   /// Cree le champ.
   const ChampEtiquete({
@@ -55,7 +55,6 @@ class ChampEtiquete extends StatelessWidget {
   /// Les indices de remplissage automatique (prenom, nom, adresse).
   final Iterable<String>? remplissage;
 
-  /// Le focus du champ, quand l'ecran le pilote.
   final FocusNode? focusNode;
 
   /// Appele a la validation au clavier.
@@ -69,7 +68,7 @@ class ChampEtiquete extends StatelessWidget {
 
   /// Vrai : l'etiquette porte la marque des champs obligatoires (le point de
   /// [PointRappel], fixe, au bord de debut), et le lecteur d'ecran l'annonce
-  /// apres le nom du champ (CLASSE-FORM-1). Faux par defaut : rendu inchange.
+  /// apres le nom du champ. Faux par defaut : rendu inchange.
   final bool obligatoire;
 
   /// Le nom du champ, ecrit en entier.
@@ -105,16 +104,16 @@ class ChampEtiquete extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Plusieurs lignes : la zone de saisie partagee, seule a porter un champ
-    // multiligne (SUPERPOS-1, reunie par JONCTION-LIGNES-1). Meme contrat :
-    // l'etiquette au-dessus, sur autant de lignes qu'il faut.
+    // multiligne. Meme contrat : l'etiquette au-dessus, sur autant de lignes
+    // qu'il faut.
     if (maxLines > 1) {
       final Widget zone = ZoneSaisie(
         controleur: controller,
         libelle: obligatoire
             ? t.formulaire.champObligatoire(champ: libelle)
             : libelle,
-        // Obligatoire (CLASSE-FORM-1) : l'etiquette porte la marque, posee
-        // par [TitreChamp] au-dessus ; la zone ne la redit pas a l'ecran.
+        // Obligatoire : l'etiquette porte la marque, posee par [TitreChamp]
+        // au-dessus ; la zone ne la redit pas a l'ecran.
         libelleVisible: obligatoire ? false : null,
         aide: indice,
         explication: aide,
@@ -188,14 +187,14 @@ class ChampEtiquete extends StatelessWidget {
 }
 
 /// Le titre d'un champ de formulaire, avec la marque des champs obligatoires
-/// quand il l'est (CLASSE-FORM-1).
+/// quand il l'est.
 ///
 /// **Seul point d'entree de ce motif** (K-10), range avec [ChampEtiquete] qui
-/// en est le premier lecteur : `ChampEtiquete`,
-/// `SelecteurPersonne` et les sections choisies d'un formulaire (public,
-/// genre, creneau, seuil) le partagent. Obligatoire : le point de
-/// [PointRappel], fixe, au bord de debut, un palier ([Ecart.hSm]), puis le
-/// nom du champ, qui prend la place restante. Sinon, le nom seul.
+/// en est le premier lecteur : `ChampEtiquete`, `SelecteurPersonne` et les
+/// sections choisies d'un formulaire (public, genre, creneau, seuil) le
+/// partagent. Obligatoire : le point de [PointRappel], fixe, au bord de debut,
+/// un palier ([Ecart.hSm]), puis le nom du champ, qui prend la place restante.
+/// Sinon, le nom seul.
 class TitreChamp extends StatelessWidget {
   /// Cree le titre.
   const TitreChamp(

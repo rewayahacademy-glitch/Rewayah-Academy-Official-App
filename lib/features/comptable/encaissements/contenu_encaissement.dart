@@ -1,12 +1,8 @@
-// Le detail d'un encaissement (FIN-CPT-W05, panneau a 1440 et page sous
-// 1200 ; spec §24.2, §24.3, §33, §43, §48).
+// Le detail d'un encaissement.
 //
-// Le panneau §33 : brut, frais, net, reference, prestataire, foyer,
-// affectation, rapprochement ; puis le journal de l'operation (§48), tel que
-// la source le rend. Flutter n'additionne rien : le net arrive calcule, les
-// frais aussi (§43, DR-23). « Confirme » seulement si la source le dit
-// (§24.3) : l'ecran n'en deduit jamais l'etat. Aucun « Voir le recu » : la
-// source n'en rend pas (UX_REVIEW §5.5, S).
+// Flutter n'additionne rien : le net arrive calcule, les frais aussi. «
+// Confirme » seulement si la source le dit : l'ecran n'en deduit jamais l'etat.
+// Aucun « Voir le recu » : la source n'en rend pas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -177,8 +173,8 @@ class ContenuEncaissement extends StatelessWidget {
   }
 }
 
-/// Le journal d'un encaissement ou d'un remboursement (§48), lu sur le port
-/// des encaissements ; rien n'est invente quand la source ne rend rien.
+/// Le journal d'un encaissement ou d'un remboursement, lu sur le port des
+/// encaissements ; rien n'est invente quand la source ne rend rien.
 class JournalOperation extends ConsumerWidget {
   /// Cree le journal.
   const JournalOperation({

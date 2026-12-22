@@ -35,7 +35,7 @@ ParticipantBrouillon _participant({
   entreLe: _debut,
   derniereTraceLe: _debut.add(const Duration(minutes: 40)),
   unite: unite,
-  // Une position de lecture commune donne la reprise proposee (doc 04 §20.1).
+  // Une position de lecture commune donne la reprise proposee.
   position: lu ? const PositionLecture(page: 2, sourate: 2, verset: 5) : null,
 );
 
@@ -167,7 +167,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // DUREE-INSECABLE-2 : insecable, et ancree en tete (U+200E).
+      // Insecable, et ancree en tete (U+200E).
       expect(
         find.text("\u200E38\u00A0min de cours, dont 7\u00A0min d'interruption"),
         findsOneWidget,
@@ -240,8 +240,8 @@ void main() {
       await tester.tap(find.text(t.enseignant.cahier.exceptionCorriger));
       await tester.pumpAndSettle();
 
-      // FORM-L1 : le motif se choisit en puces ; sans motif, Valider dit ce
-      // qui manque et rien ne part (bouton jamais grise, K-56).
+      // Le motif se choisit en puces ; sans motif, Valider dit ce qui manque et
+      // rien ne part (bouton jamais grise, K-56).
       await tester.tap(find.text(t.commun.valider));
       await tester.pumpAndSettle();
       expect(find.text(t.formulaire.motif.manque), findsOneWidget);
@@ -307,8 +307,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // EN-12 : la ligne ne montre que le nom humain ; le code est dans la
-      // feuille « Ajuster ».
+      // La ligne ne montre que le nom humain ; le code est dans la feuille «
+      // Ajuster ».
       expect(find.text('F1-PHO-01'), findsNothing);
       await tester.tap(find.text('Les points de sortie du sin'));
       await tester.pumpAndSettle();
@@ -359,9 +359,8 @@ void main() {
         expect(depot.cles, hasLength(1));
         expect(service.cahiersDeposes, isEmpty);
         // L'ecran le dit, et il ne retient pas l'enseignant : le retour a la
-        // journee est la, tout de suite.
-        // Jamais « Cahier enregistre » tant que le serveur n'a pas confirme
-        // (doc 04 §20.7 et §20.8).
+        // journee est la, tout de suite. Jamais « Cahier enregistre » tant que
+        // le serveur n'a pas confirme.
         expect(find.text(t.enseignant.cahier.enFileTitre), findsOneWidget);
         expect(find.text(t.enseignant.cahier.enFileDetail), findsOneWidget);
         expect(find.text(t.enseignant.cahier.depose), findsNothing);

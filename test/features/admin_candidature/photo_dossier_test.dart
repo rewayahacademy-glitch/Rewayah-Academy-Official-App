@@ -1,6 +1,6 @@
-// PHOTO-CANDIDATURE-FIGEE (07/11/2026) : la fiche de candidature de la
-// direction montre la photo envoyee avec la candidature (figee a l'envoi des
-// reponses), jamais la photo d'affichage du jour.
+// La fiche de candidature de la direction montre la photo envoyee avec la
+// candidature (figee a l'envoi des reponses), jamais la photo d'affichage du
+// jour.
 
 import 'package:flutter/widgets.dart' show Key, ValueKey;
 import 'package:flutter_riverpod/misc.dart' show Override;

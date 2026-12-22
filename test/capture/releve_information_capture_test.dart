@@ -1,9 +1,7 @@
-// Captures de recette RESEAU-PREUVE (11/11/2026) : la lecture « En savoir
-// plus » du bandeau de la salle, avec la phrase d'information du releve de
-// qualite de connexion a la suite du texte existant. Captures de TEST (le
-// vrai composant de lecture, ouvert depuis la vraie mention, hors de la
-// salle) : 390 et 1440, clair et sombre, plus l'arabe en Interface guidee.
-// Saute sans CAPTURE_DIR. Nommage : releve_information_<role>_<largeur>_<mode>.
+// Captures de TEST (le vrai composant de lecture, ouvert depuis la vraie
+// mention, hors de la salle) : 390 et 1440, clair et sombre, plus l'arabe en
+// Interface guidee. Saute sans CAPTURE_DIR. Nommage :
+// releve_information_<role>_<largeur>_<mode>.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

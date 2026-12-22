@@ -1,7 +1,7 @@
-// BE-2b (pilote, 17/11/2026) : le role `associe` n'ouvre que les candidatures.
 // Son accueil est la liste des candidatures (le serveur la filtre sur ses
 // missions) ; toute autre page de l'administration, y compris par adresse
-// tapee, le ramene a cet accueil ; sa navigation ne montre que « Candidatures ».
+// tapee, le ramene a cet accueil ; sa navigation ne montre que « Candidatures
+// ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

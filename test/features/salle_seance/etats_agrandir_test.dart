@@ -1,8 +1,7 @@
-// ETATS-BTN-1 (revue de la relecture, 02/10/2026) : la bascule Agrandir /
-// Reduire se lit par les trois signaux cumules (disque plein ou contour seul,
-// icone, mot d'etat) dans la barre du support (ZoomLocal). Dans le dock de la
-// seance, le standard des commandes d'appel (24/10/2026) le remplace : disque
-// rempli, icone seule, mot d'etat en infobulle.
+// La bascule Agrandir / Reduire se lit par les trois signaux cumules (disque
+// plein ou contour seul, icone, mot d'etat) dans la barre du support
+// (ZoomLocal). Dans le dock de la seance, le standard des commandes d'appel le
+// remplace : disque rempli, icone seule, mot d'etat en infobulle.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,9 +95,8 @@ void main() {
           hoteCapture(monter(agrandi: true), themeMode: luminosite),
         );
         await tester.pump();
-        // Actif : disque plein de contraste, icone reduire, le meme mot
-        // d'etat « Focus » (une ligne, ETATS-BTN-1) ; le nom lu dit la
-        // sortie (revue TB-R m1).
+        // Actif : disque plein de contraste, icone reduire, le meme mot d'etat
+        // « Focus » ; le nom lu dit la sortie (revue TB-R m1).
         final BoxDecoration plein = _decoration(tester, cle);
         expect(plein.color, palette.surfaceInverse.background);
         expect(plein.border, isNull);
@@ -121,9 +119,9 @@ void main() {
     }
   });
 
-  // TB-2 (VIS-01) : Agrandir a quitte la barre de l'appel ; seule sa sortie
-  // « Reduire » y reste tant que le focus local est actif, avec les trois
-  // signaux de la bascule active.
+  // Agrandir a quitte la barre de l'appel ; seule sa sortie « Reduire » y reste
+  // tant que le focus local est actif, avec les trois signaux de la bascule
+  // active.
   for (final ThemeMode luminosite in const <ThemeMode>[
     ThemeMode.light,
     ThemeMode.dark,
@@ -145,9 +143,9 @@ void main() {
         tester.element(find.byKey(_dockCle)),
       );
       final BoxDecoration plein = _decoration(tester, _dockCle);
-      // SALLE-UN-SEUL-CORPS (11/12/2026) : le fond de la barre (surface du
-      // theme), cerne d'un filet, icone reduire, le mot d'etat « Focus »
-      // dans l'infobulle et jamais en texte visible.
+      // Le fond de la barre (surface du theme), cerne d'un filet, icone
+      // reduire, le mot d'etat « Focus » dans l'infobulle et jamais en texte
+      // visible.
       expect(plein.color, palette.surfaceRaised.background);
       expect(plein.border, isNotNull);
       expect(_iconeAppel(tester, _dockCle), AppIcons.reduire.actif);

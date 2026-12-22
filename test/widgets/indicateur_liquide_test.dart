@@ -1,8 +1,8 @@
-// L'effet liquide de la barre flottante (decisions du directeur du
-// 10/11/2026) : au repos, rien ne change ; au changement de destination, la
-// goutte s'etire dans le sens du mouvement puis se reforme ; de la pilule au
-// cercle, elle passe par l'espace qui les separe (le pont) ; miroir en arabe ;
-// « reduire les animations » : changement immediat.
+// L'effet liquide de la barre flottante : au repos, rien ne change ; au
+// changement de destination, la goutte s'etire dans le sens du mouvement puis
+// se reforme ; de la pilule au cercle, elle passe par l'espace qui les separe
+// (le pont) ; miroir en arabe ; « reduire les animations » : changement
+// immediat.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -110,10 +110,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // LIQUIDE-MATIERE (corrections du directeur du 11/11/2026) : de la pilule
-  // au cercle, aucune goutte de couleur ne voyage ; le cercle est tire hors
-  // de la pilule : une seule forme, puis un cou qui s'amincit et se rompt
-  // d'un coup ; le cercle et le bout de la pilule rebondissent.
+  // De la pilule au cercle, aucune goutte de couleur ne voyage ; le cercle est
+  // tire hors de la pilule : une seule forme, puis un cou qui s'amincit et se
+  // rompt d'un coup ; le cercle et le bout de la pilule rebondissent.
   for (final TextDirection sens in TextDirection.values) {
     testWidgets('${sens.name} : vers le cercle, un cou concave qui '
         's amincit puis se rompt, jamais de couleur entre les deux', (

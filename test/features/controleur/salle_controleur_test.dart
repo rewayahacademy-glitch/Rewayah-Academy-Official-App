@@ -61,13 +61,12 @@ void main() {
     expect(find.text(t.salle.visiteControle.titre), findsOneWidget);
     expect(find.text(t.etat.enDirect), findsOneWidget);
     expect(find.text(t.salle.quitter), findsOneWidget);
-    // Le rappel du controleur, garde ; la mention « visite de controle
-    // possible », pour les participants seulement (CTRL-SALLE-1).
+    // Le rappel du controleur, garde ; la mention « visite de controle possible
+    // », pour les participants seulement.
     expect(find.text(t.salle.bandeauControle), findsOneWidget);
     expect(find.text(t.salle.bandeauPermanent), findsNothing);
-    // Aucune commande en bas. « Agrandir le support » est retire tant
-    // qu'aucun support n'est rendu : il agrandissait l'enseignant
-    // (CTRL-AGRANDIR-1, releve VERIF-CT-1).
+    // Aucune commande en bas. « Agrandir le support » est retire tant qu'aucun
+    // support n'est rendu : il agrandissait l'enseignant.
     for (final String agrandir in <String>[
       t.salle.visiteControle.agrandir,
       t.salle.visiteControle.reduire,
@@ -79,8 +78,6 @@ void main() {
     // Les eleves restent a la vue (la colonne de presence n'est pas
     // remplacee par un cadre agrandi).
     expect(find.text(t.presence.titre), findsWidgets);
-    // « Son reçu » est retire jusqu'a BR-1 (CTRL-SON-1, decision C5 = a) :
-    // la bascule locale ne coupait rien.
     for (final String son in <String>[
       t.salle.visiteControle.sonRecu,
       t.salle.visiteControle.sonCoupe,
@@ -118,7 +115,7 @@ void main() {
       find.textContaining(RegExp('discussion|chat', caseSensitive: false)),
       findsNothing,
     );
-    // Pas de duree de presence (LIVE-CHRONO-01).
+    // Pas de duree de presence.
     expect(find.textContaining(RegExp(r'\d+ ?min')), findsNothing);
 
     // Eleves sans camera : prenom et initiales, jamais une photo.
@@ -135,15 +132,15 @@ void main() {
     expect(find.byType(CompteRenduControlePage), findsOneWidget);
     expect(find.text(t.controleur.compteRendu.titre), findsWidgets);
     expect(Routes.controleurCompteRendu, '/controleur/compte-rendu');
-    // La visite part a l'arrivee (CT-4) : sa reponse simulee arrive ensuite.
+    // La visite part a l'arrivee : sa reponse simulee arrive ensuite.
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
     expect(find.text(t.controleur.compteRendu.visiteTransmise), findsOneWidget);
   });
 
-  // CTRL-RETOUR-1 : la sortie de salle porte `?seance=` (salle_page.dart,
-  // `_quitterControle`). La demonstration retombe sur sa visite par defaut
-  // sans ce parametre : seule l'adresse prouve que la visite voyage.
+  // La sortie de salle porte `?seance=` (salle_page.dart, `_quitterControle`).
+  // La demonstration retombe sur sa visite par defaut sans ce parametre : seule
+  // l'adresse prouve que la visite voyage.
   testWidgets('Quitter : l adresse du compte rendu porte la seance', (
     WidgetTester tester,
   ) async {

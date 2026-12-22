@@ -1,6 +1,5 @@
-// LOGO-1 : le favicon du web porte le trace du directeur. `web/favicon.svg`
-// est une copie octet pour octet du symbole violet de la marque
-// (`assets/brand/logo/violet/symbole-plein.svg`, README du logo : petit
+// `web/favicon.svg` est une copie octet pour octet du symbole violet de la
+// marque (`assets/brand/logo/violet/symbole-plein.svg`, README du logo : petit
 // format, favicon), jamais redessine ni rastérise par un agent, et la page
 // d'entree le declare.
 

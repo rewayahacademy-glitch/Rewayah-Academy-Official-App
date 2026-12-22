@@ -230,7 +230,7 @@ void main() {
         EspaceRecherche.eleve,
         EspaceRecherche.eleveGuide,
         EspaceRecherche.enseignant,
-        // RECH-D2 : la direction resout un matricule exact.
+        // La direction resout un matricule exact.
         EspaceRecherche.administration,
         // RECHERCHE D4 : le comptable cherche ses fils « Profil de paiement ».
         EspaceRecherche.comptable,
@@ -276,7 +276,7 @@ void main() {
       expect(enseignant, isNot(contains(DomaineRecherche.controle)));
       expect(controleur, contains(DomaineRecherche.controle));
       expect(controleur, isNot(contains(DomaineRecherche.classes)));
-      // D4 : le comptable n'a que ses fils ; ni finance, ni encaissements.
+      // Le comptable n'a que ses fils ; ni finance, ni encaissements.
       final Set<DomaineRecherche> comptable = await servis(
         EspaceRecherche.comptable,
       );
@@ -462,9 +462,8 @@ void main() {
     });
   });
 
-  // Directeur, 08/11/2026 : « groupe » est banni (mots-rewayah : « Classe »,
-  // jamais « groupe », hors identifiants du code). Aucun texte visible de la
-  // recherche ne le dit : intitules, resultats, vide, panne.
+  // Aucun texte visible de la recherche ne le dit : intitules, resultats, vide,
+  // panne.
   group('5. aucun « groupe » visible dans la recherche (D1 compris)', () {
     final RegExp groupe = RegExp('groupe|مجموعة', caseSensitive: false);
 
@@ -711,9 +710,9 @@ void main() {
     );
   });
 
-  // RECH-D2 (RECHERCHE-LIVRAISON) : la resolution d'un matricule exact, sur le
-  // branchement de production. Le serveur decide (quota, perimetre, role) ; la
-  // direction n'a que cette entree ; une panne est une panne.
+  // La resolution d'un matricule exact, sur le branchement de production. Le
+  // serveur decide (quota, perimetre, role) ; la direction n'a que cette entree
+  // ; une panne est une panne.
   group('7. matricule exact (D2) en production', () {
     const ContexteRecherche direction = ContexteRecherche(
       espace: EspaceRecherche.administration,
@@ -904,7 +903,7 @@ void main() {
   });
 }
 
-/// Un eleve de la direction (LOT 3B, ligne 49).
+/// Un eleve de la direction.
 const List<LigneEleve> _yanis = <LigneEleve>[
   LigneEleve(
     id: 'e-1',

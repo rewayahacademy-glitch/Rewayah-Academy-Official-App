@@ -372,15 +372,14 @@ import 'features/salle/reprise_support.dart';
 import 'features/salle/reprise_support_supabase.dart';
 import 'racine_reelle.dart';
 
-/// Les surcharges de l'application reelle (jamais le mode demonstration) :
-/// le port des classes du foyer bascule sur l'adaptateur Supabase des que le
-/// client est initialise (constat C-INT-1, `demandes/c.md`). Un provider
-/// partage ne doit pas dependre implicitement d'un service reseau pour son
-/// comportement par defaut ; ce branchement se fait ici et nulle part
-/// ailleurs.
-/// BIBLIOTHEQUE-UNE : la version courante d'un document et son fichier decrit
-/// sont lus ensemble, et l'ouverture lit ce que la version a decrit : une seule
-/// instance de chaque, partagee par les surcharges ci-dessous.
+/// Les surcharges de l'application reelle (jamais le mode demonstration) : le
+/// port des classes du foyer bascule sur l'adaptateur Supabase des que le
+/// client est initialise. Un provider partage ne doit pas dependre
+/// implicitement d'un service reseau pour son comportement par defaut ; ce
+/// branchement se fait ici et nulle part ailleurs. La version courante d'un
+/// document et son fichier decrit sont lus ensemble, et l'ouverture lit ce que
+/// la version a decrit : une seule instance de chaque, partagee par les
+/// surcharges ci-dessous.
 final VersionsSupabase _versionsBibliotheque = VersionsSupabase(
   Supabase.instance.client,
 );
@@ -397,7 +396,7 @@ List<Override> _surchargesAppReelle() => <Override>[
   portBrouillonServeurProvider.overrideWithValue(
     BrouillonServeurSupabase(Supabase.instance.client),
   ),
-  // NOS-ENSEIGNANTS (03/12/2026) : la page des enseignants lue au serveur.
+  // La page des enseignants lue au serveur.
   portNosEnseignantsProvider.overrideWithValue(
     NosEnseignantsSupabase(Supabase.instance.client),
   ),
@@ -413,8 +412,8 @@ List<Override> _surchargesAppReelle() => <Override>[
   portInscriptionAssocieProvider.overrideWithValue(
     InscriptionAssocieSupabase(Supabase.instance.client),
   ),
-  // ANTI-ROBOT (03/11/2026) : la cle PUBLIQUE du controle Turnstile, lue sans
-  // compte (migration 20261109000000) ; reglage vide : aucun controle.
+  // La cle PUBLIQUE du controle Turnstile, lue sans compte (migration
+  // 20261109000000) ; reglage vide : aucun controle.
   portCleTurnstileProvider.overrideWithValue(
     CleTurnstileSupabase(Supabase.instance.client),
   ),
@@ -426,17 +425,17 @@ List<Override> _surchargesAppReelle() => <Override>[
   portEspaceAdulteProvider.overrideWithValue(
     EspaceAdulteSupabase(Supabase.instance.client),
   ),
-  // Fraicheur (27/10/2026) : la veille Realtime des classes et des seances.
+  // Fraicheur : la veille Realtime des classes et des seances.
   portVeilleProvider.overrideWithValue(
     VeilleSupabase(Supabase.instance.client),
   ),
-  // MESSAGERIE-TEMPS-REEL (14/11/2026) : la veille Realtime des messages
-  // (`com_signaux`), sur un canal a part de la fraicheur.
+  // La veille Realtime des messages (`com_signaux`), sur un canal a part de la
+  // fraicheur.
   portVeilleMessagesProvider.overrideWithValue(
     VeilleMessagesSupabase(Supabase.instance.client),
   ),
-  // PERSONNES-PERF (20/11/2026) : onglet cache, la veille des messages espace
-  // ses relectures de repli ; au retour, elle relit tout de suite.
+  // Onglet cache, la veille des messages espace ses relectures de repli ; au
+  // retour, elle relit tout de suite.
   portVisibiliteProvider.overrideWithValue(const VisibiliteFlutter()),
   surchargeRevueDossiersProduction,
   // Direction : chaque port d'administration lit et ecrit par les RPC de
@@ -452,75 +451,72 @@ List<Override> _surchargesAppReelle() => <Override>[
   portRemplacementsDirectionProvider.overrideWithValue(
     RemplacementsDirectionSupabase(Supabase.instance.client),
   ),
-  // SNT (03/11/2026) : les seances reportees et la nouvelle date que la
-  // direction fixe (RPC lister_seances_reportees, fixer_nouvelle_date_seance).
-  // FICHE-ELEVE-DIRECTION (22/11/2026) : la fiche d'un eleve lue par la
-  // direction (RPC fiche_eleve_direction, migration 20261201010000).
+  // SNT : les seances reportees et la nouvelle date que la direction fixe (RPC
+  // lister_seances_reportees, fixer_nouvelle_date_seance). La fiche d'un eleve
+  // lue par la direction (RPC fiche_eleve_direction, migration 20261201010000).
   portFicheEleveDirectionProvider.overrideWithValue(
     FicheEleveDirectionSupabase(Supabase.instance.client),
   ),
-  // WHATSAPP-FAMILLE (23/11/2026) : le numero WhatsApp d'une famille, lu par
-  // la direction (RPC whatsapp_famille_direction).
+  // Le numero WhatsApp d'une famille, lu par la direction (RPC
+  // whatsapp_famille_direction).
   portWhatsappDirectionProvider.overrideWithValue(
     WhatsappDirectionSupabase(Supabase.instance.client),
   ),
   portWhatsappFamilleProvider.overrideWithValue(
     WhatsappFamilleSupabase(Supabase.instance.client),
   ),
-  // WHATSAPP-MODELES (15/12/2026) : les modeles WhatsApp et le contact note.
+  // Les modeles WhatsApp et le contact note.
   portModelesWhatsappProvider.overrideWithValue(
     ModelesWhatsappSupabase(Supabase.instance.client),
   ),
-  // LOT 5A (14/12/2026) : les corrections du dossier (photo, langue de
-  // cours, etape du programme publie), migration 20261214500000.
+  // Les corrections du dossier (photo, langue de cours, etape du programme
+  // publie), migration 20261214500000.
   portCorrectionsDossierProvider.overrideWithValue(
     CorrectionsDossierSupabase(Supabase.instance.client),
   ),
-  // MANQUES-GESTES (14/12/2026) : « Relancer la famille », migration
-  // 20261214600000.
+  // « Relancer la famille », migration 20261214600000.
   portRelanceFamilleProvider.overrideWithValue(
     RelanceFamilleSupabase(Supabase.instance.client),
   ),
   portSeancesReporteesProvider.overrideWithValue(
     SeancesReporteesSupabase(Supabase.instance.client),
   ),
-  // CALENDRIER-ET-PAUSES (12/11/2026) : le calendrier de l'ecole saisi par la
-  // direction, et la pause d'un mois (RPC calendrier_ecole_*, pause_*,
-  // pauses_*, migration 20261123910000).
+  // Le calendrier de l'ecole saisi par la direction, et la pause d'un mois (RPC
+  // calendrier_ecole_*, pause_*, pauses_*, migration 20261123910000).
   portCalendrierDirectionProvider.overrideWithValue(
     CalendrierDirectionSupabase(Supabase.instance.client),
   ),
   portPausesProvider.overrideWithValue(
     PausesSupabase(Supabase.instance.client),
   ),
-  // V2-e (04/11/2026) : la coche fondateur du personnel, tenue par la
-  // direction dans les Comptes (RPC fondateurs_personnel, poser_fondateur).
+  // La coche fondateur du personnel, tenue par la direction dans les Comptes
+  // (RPC fondateurs_personnel, poser_fondateur).
   portFondateursProvider.overrideWithValue(
     FondateursSupabase(Supabase.instance.client),
   ),
-  // D1-ter (03/11/2026) : les messages de l'academie transmis a la famille
-  // (vue concern_famille_v, lecture seule).
+  // Les messages de l'academie transmis a la famille (vue concern_famille_v,
+  // lecture seule).
   portMessagesAcademieProvider.overrideWithValue(
     MessagesAcademieSupabase(Supabase.instance.client),
   ),
-  // MA-PROGRESSION-ECRAN (12/11/2026) : ou en est l'eleve sur le programme,
-  // d'un seul appel (`ma_progression`, migrations 20261123830000 et
-  // 20261123905000, qui lit `etape_eleve_lecture` et `sourates_eleve`).
+  // Ou en est l'eleve sur le programme, d'un seul appel (`ma_progression`,
+  // migrations 20261123830000 et 20261123905000, qui lit `etape_eleve_lecture`
+  // et `sourates_eleve`).
   portMaProgressionProvider.overrideWithValue(
     MaProgressionSupabase(Supabase.instance.client),
   ),
-  // PROGRAMME-PUBLIE (14/11/2026) : le programme de l'academie, lisible meme
-  // sans etape propre (`programme_publie`, migration 20261125610000).
+  // Le programme de l'academie, lisible meme sans etape propre
+  // (`programme_publie`, migration 20261125610000).
   portProgrammePublieProvider.overrideWithValue(
     ProgrammePublieSupabase(Supabase.instance.client),
   ),
-  // SOCLE-PROGRAMME (12/11/2026) : la meme etape, lue par l'enseignant
-  // (`etape_eleve_lecture`) ; l'eleve et sa famille passent par `ma_progression`.
+  // La meme etape, lue par l'enseignant (`etape_eleve_lecture`) ; l'eleve et sa
+  // famille passent par `ma_progression`.
   portSuiviPedagogiqueProvider.overrideWithValue(
     SuiviPedagogiqueSupabase(Supabase.instance.client),
   ),
-  // POINT-DE-SEANCE (11/12/2026) : le point de fin de seance et l'historique
-  // des seances (migration 20261211294000).
+  // Le point de fin de seance et l'historique des seances (migration
+  // 20261211294000).
   portPointSeanceProvider.overrideWithValue(
     PointSeanceSupabase(Supabase.instance.client),
   ),
@@ -532,30 +528,29 @@ List<Override> _surchargesAppReelle() => <Override>[
   portReprisesAdminProvider.overrideWithValue(
     ReprisesAdminSupabase(Supabase.instance.client),
   ),
-  // IMM-ACCUEIL-FRONT : l'import des inscriptions actuelles (RPC de la
-  // direction ; le serveur reste la barriere).
+  // L'import des inscriptions actuelles (RPC de la direction ; le serveur reste
+  // la barriere).
   portImportInscriptionsProvider.overrideWithValue(
     ImportInscriptionsSupabase(Supabase.instance.client),
   ),
-  // CANDIDATS-FLUX (06/11/2026, porte de la PR 50) : l'import des formulaires
-  // de candidature (super administrateur en double verification) et « Prevenir
-  // par e-mail » (direction) ; le serveur reste la barriere.
+  // L'import des formulaires de candidature (super administrateur en double
+  // verification) et « Prevenir par e-mail » (direction) ; le serveur reste la
+  // barriere.
   portImportCandidaturesProvider.overrideWithValue(
     ImportCandidaturesSupabase(Supabase.instance.client),
   ),
   portPrevenirCandidatsProvider.overrideWithValue(
     PrevenirCandidatsSupabase(Supabase.instance.client),
   ),
-  // INVITATIONS-PERSONNELLES (lot 7, 07/11/2026) : les codes personnels des
-  // candidats importes ; avant la migration 20261120000000, la feuille dit
-  // que la fonction n'est pas encore branchee.
+  // Les codes personnels des candidats importes ; avant la migration
+  // 20261120000000, la feuille dit que la fonction n'est pas encore branchee.
   portInvitationsPersonnellesProvider.overrideWithValue(
     InvitationsPersonnellesSupabase(Supabase.instance.client),
   ),
   portRegroupementsAdminProvider.overrideWithValue(
     RegroupementsC11bisSupabase(Supabase.instance.client),
   ),
-  // L2-05 : les offres vitrine (creer, publier, retirer) par les RPC de 0043.
+  // Les offres vitrine (creer, publier, retirer) par les RPC de 0043.
   portOffresAdminProvider.overrideWithValue(
     OffresAdminSupabase(Supabase.instance.client),
   ),
@@ -563,9 +558,9 @@ List<Override> _surchargesAppReelle() => <Override>[
   portRegroupementsPagesProvider.overrideWithValue(
     RegroupementsPagesSupabase(Supabase.instance.client),
   ),
-  // Bibliotheque d'administration (CAP-29) : lectures, revue des droits,
-  // depot R2 et ecritures (brouillon, mise a jour de la fiche, controle,
-  // publication, attribution, retrait).
+  // Bibliotheque d'administration : lectures, revue des droits, depot R2 et
+  // ecritures (brouillon, mise a jour de la fiche, controle, publication,
+  // attribution, retrait).
   portBibliothequeAdminProvider.overrideWithValue(
     BibliothequeAdminSupabase(Supabase.instance.client),
   ),
@@ -576,54 +571,52 @@ List<Override> _surchargesAppReelle() => <Override>[
   portCatalogueProvider.overrideWithValue(
     CatalogueSupabase(Supabase.instance.client),
   ),
-  // BIBLIOTHEQUE-UNE : les fils morts de la fiche d'un document. La version
-  // publiee courante (`bibliotheque_version_lecteur`), puis l'URL de lecture
-  // signee par la fonction Edge `bibliotheque-lecture` apres controle du droit ;
-  // les octets d'une image ou d'une copie passent par la meme URL. Sans ces
-  // trois lignes, la fiche d'un document ne trouvait aucune version.
+  // Les fils morts de la fiche d'un document. La version publiee courante
+  // (`bibliotheque_version_lecteur`), puis l'URL de lecture signee par la
+  // fonction Edge `bibliotheque-lecture` apres controle du droit ; les octets
+  // d'une image ou d'une copie passent par la meme URL. Sans ces trois lignes,
+  // la fiche d'un document ne trouvait aucune version.
   portVersionsRessourceProvider.overrideWithValue(_versionsBibliotheque),
   portTelechargementProvider.overrideWithValue(_ouvertureBibliotheque),
   lecteurArtefactProvider.overrideWithValue(_ouvertureBibliotheque),
-  // BIBLIOTHEQUE-UNE : les vignettes deposees, URL signee par le serveur.
+  // Les vignettes deposees, URL signee par le serveur.
   portVignettesProvider.overrideWithValue(
     VignettesSupabase(Supabase.instance.client),
   ),
-  // BIBLIOTHEQUE-UNE (D3) : les etapes du programme publie, que la direction
-  // coche au lieu de taper un code (liste vide tant que rien n'est publie).
+  // Les etapes du programme publie, que la direction coche au lieu de taper un
+  // code (liste vide tant que rien n'est publie).
   portEtapesProgrammeProvider.overrideWithValue(
     EtapesProgrammeSupabase(Supabase.instance.client),
   ),
-  // RECHERCHE-LIVRAISON (directeur, 08/11/2026) : la recherche est servie en
-  // production. Les moteurs lisent les ports reels (classes, Bibliotheque,
-  // remplacements, roster, mission de controle) ; sans cette ligne, aucun
-  // domaine n'est servi et la loupe reste masquee.
+  // La recherche est servie en production. Les moteurs lisent les ports reels
+  // (classes, Bibliotheque, remplacements, roster, mission de controle) ; sans
+  // cette ligne, aucun domaine n'est servi et la loupe reste masquee.
   moteursRechercheProvider.overrideWith(moteursRechercheProduction),
-  // RECH-D2 : un matricule exact (`RA-26-4817`) se resout au serveur, quota
-  // et perimetre compris ; un eleve seulement. Sans cette ligne, la resolution
-  // rend « indisponible » (RECHERCHE-LIVRAISON, D2).
+  // Un matricule exact se resout au serveur, quota et perimetre compris ; un
+  // eleve seulement. Sans cette ligne, la resolution rend « indisponible ».
   portResolutionRaProvider.overrideWithValue(
     ResolutionRaSupabase(Supabase.instance.client),
   ),
-  // Une seule photo par personne, la meme partout (PHOTOS-2a) : la regle de
-  // qui voit quoi est au serveur (`photos_personnes`, 20261107300000).
+  // Une seule photo par personne, la meme partout : la regle de qui voit quoi
+  // est au serveur (`photos_personnes`, 20261107300000).
   portPhotosProvider.overrideWithValue(
     PhotosSupabase(Supabase.instance.client),
   ),
-  // L'enseignant envoie sa photo publique (PHOTOS-2a), qui remplace l'envoi
-  // non branche de photo_publique.dart.
+  // L'enseignant envoie sa photo publique, qui remplace l'envoi non branche de
+  // photo_publique.dart.
   envoiPhotoPubliqueProvider.overrideWith(
     (Ref ref) => EnvoiPhotoPubliqueServeur(
       port: ref.watch(portPhotosProvider),
       moi: () => ref.read(sessionProvider).profileId,
-      // PHOTOS-A : la photo partout, et la case photo de l'accueil
-      // enseignant, relues apres l'envoi.
+      // La photo partout, et la case photo de l'accueil enseignant, relues
+      // apres l'envoi.
       relire: (String id) => ref
         ..invalidate(photoPersonneProvider(id))
         ..invalidate(prerequisEnseignantServeurProvider),
     ),
   ),
-  // CAND-PHOTO : le candidat envoie sa photo (poser_photo_candidat), et
-  // donne ou retire son accord de publication.
+  // Le candidat envoie sa photo (poser_photo_candidat), et donne ou retire son
+  // accord de publication.
   envoiPhotoCandidatProvider.overrideWith(
     (Ref ref) => EnvoiPhotoPubliqueServeur(
       port: ref.watch(portPhotosProvider),
@@ -635,9 +628,9 @@ List<Override> _surchargesAppReelle() => <Override>[
   portAccordPublicationProvider.overrideWithValue(
     AccordPublicationSupabase(Supabase.instance.client),
   ),
-  // Classes de la direction (CONTRATS-MANQUANTS) : liste paginee et
-  // numerotee (R16, R17), fusion et transfert (R9, R10), pilotage par
-  // horaire (R19), enseignants proposables a la creation (CLASSE-FORM-1).
+  // Classes de la direction : liste paginee et numerotee (R16, R17), fusion et
+  // transfert (R9, R10), pilotage par horaire (R19), enseignants proposables a
+  // la creation.
   portClassesAdminProvider.overrideWithValue(
     ClassesAdminSupabase(Supabase.instance.client),
   ),
@@ -647,8 +640,8 @@ List<Override> _surchargesAppReelle() => <Override>[
   portPilotageProvider.overrideWithValue(
     PilotageSupabase(Supabase.instance.client),
   ),
-  // INSCRIPTION-MESURE : l'entonnoir de l'inscription, ecrit sans donnee
-  // personnelle (visite au hasard gardee sur l'appareil) et lu par la direction.
+  // L'entonnoir de l'inscription, ecrit sans donnee personnelle (visite au
+  // hasard gardee sur l'appareil) et lu par la direction.
   portEntonnoirProvider.overrideWithValue(
     EntonnoirServeur(
       appel: (String f, Map<String, dynamic> p) =>
@@ -662,7 +655,7 @@ List<Override> _surchargesAppReelle() => <Override>[
   portEntonnoirInscriptionProvider.overrideWithValue(
     EntonnoirInscriptionSupabase(Supabase.instance.client),
   ),
-  // CHIFFRES-ACADEMIE : la vitrine en chiffres, une lecture par minute.
+  // La vitrine en chiffres, une lecture par minute.
   portChiffresAcademieProvider.overrideWithValue(
     ChiffresAcademieSupabase(Supabase.instance.client),
   ),
@@ -677,13 +670,13 @@ List<Override> _surchargesAppReelle() => <Override>[
   portVerificationInvitationProvider.overrideWithValue(
     VerificationInvitationSupabase(Supabase.instance.client),
   ),
-  // I1 (02/11/2026) : l'invitation des familles importees, sur geste de la
-  // direction (migration 20261105300000).
+  // L'invitation des familles importees, sur geste de la direction (migration
+  // 20261105300000).
   portFamillesImporteesProvider.overrideWithValue(
     FamillesImporteesSupabase(Supabase.instance.client),
   ),
-  // Invitation d'un comptable par la direction (BF1-03, 20261017160200) :
-  // ports branches, ecrans d'emission et d'inscription a venir.
+  // Invitation d'un comptable par la direction : ports branches, ecrans
+  // d'emission et d'inscription a venir.
   portInvitationsComptableProvider.overrideWithValue(
     InvitationsComptableSupabase(Supabase.instance.client),
   ),
@@ -693,31 +686,30 @@ List<Override> _surchargesAppReelle() => <Override>[
   portInscriptionComptableProvider.overrideWithValue(
     InscriptionComptableSupabase(Supabase.instance.client),
   ),
-  // CAND-04 : l'inscription du candidat enseignant, par le lien public du site
-  // (sans code, quand le serveur l'ouvre) ou par un code d'invitation.
+  // L'inscription du candidat enseignant, par le lien public du site (sans
+  // code, quand le serveur l'ouvre) ou par un code d'invitation.
   portInscriptionCandidatProvider.overrideWithValue(
     InscriptionCandidatSupabase(Supabase.instance.client),
   ),
-  // CAND-NOM-LATIN : le nom en lettres latines du candidat, confirme par lui.
+  // Le nom en lettres latines du candidat, confirme par lui.
   portNomLatinProvider.overrideWithValue(
     NomLatinSupabase(Supabase.instance.client),
   ),
-  // LETTRE-SERVEUR : la lettre aux candidats enseignants, rendue par le
-  // serveur a qui a le droit de la lire (`lire_lettre_candidats`).
+  // La lettre aux candidats enseignants, rendue par le serveur a qui a le droit
+  // de la lire (`lire_lettre_candidats`).
   portLettreProvider.overrideWithValue(
     LettreSupabase(Supabase.instance.client),
   ),
-  // C4 CANDIDATS (03/12/2026) : « Lu » / « Pas encore lu » du guide, pose
-  // par le serveur (`guide_lecture_etat`, `marquer_guide_lu`).
+  // C4 CANDIDATS : « Lu » / « Pas encore lu » du guide, pose par le serveur
+  // (`guide_lecture_etat`, `marquer_guide_lu`).
   portLectureGuideProvider.overrideWithValue(
     LectureGuideSupabase(Supabase.instance.client),
   ),
-  // GUIDE-AVIS (21/11/2026) : les « J'aime » et « Pas clair » du guide, servis
-  // par le serveur (`lire_interactions_guide`, `donner_avis_guide`).
+  // Les « J'aime » et « Pas clair » du guide, servis par le serveur
+  // (`lire_interactions_guide`, `donner_avis_guide`).
   portInteractionsProvider.overrideWithValue(
     InteractionsGuideSupabase(Supabase.instance.client),
   ),
-  // GUIDE-COMMENTAIRES (21/11/2026) : la page de la direction.
   portCommentairesGuideProvider.overrideWithValue(
     CommentairesGuideSupabase(Supabase.instance.client),
   ),
@@ -743,8 +735,8 @@ List<Override> _surchargesAppReelle() => <Override>[
   portVitrineProvider.overrideWithValue(
     VitrineSupabase(Supabase.instance.client),
   ),
-  // SUIVI-ATTENTE (12/11/2026) : le suivi de l'attente de la classe, cinq
-  // etapes, et le reglage de l'enseignant (ce que les familles voient de lui).
+  // Le suivi de l'attente de la classe, cinq etapes, et le reglage de
+  // l'enseignant (ce que les familles voient de lui).
   portSuiviAttenteProvider.overrideWithValue(
     AttenteSupabase(Supabase.instance.client),
   ),
@@ -770,71 +762,69 @@ List<Override> _surchargesAppReelle() => <Override>[
   portSignatureContratProvider.overrideWithValue(
     SignatureContratSupabase(Supabase.instance.client),
   ),
-  // CAND-01 : le questionnaire de la Salle d'examen, son brouillon, l'envoi et
-  // le retrait de la candidature. Tant que le lot serveur n'est pas verse, les
-  // lectures rendent « capacite indisponible » et l'ecran le dit.
+  // Le questionnaire de la Salle d'examen, son brouillon, l'envoi et le retrait
+  // de la candidature. Tant que le lot serveur n'est pas verse, les lectures
+  // rendent « capacite indisponible » et l'ecran le dit.
   portMaCandidatureProvider.overrideWithValue(
     MaCandidatureSupabase(Supabase.instance.client),
   ),
-  // CAND-07 : « Vos autres talents » (autres competences du candidat, apres
-  // l'envoi de sa candidature) et le catalogue des competences que lit la
-  // direction. Tant que le lot serveur n'est pas verse, la tuile du portail
-  // n'est pas rendue et la page dit que l'etape n'est pas encore ouverte.
+  // « Vos autres talents » (autres competences du candidat, apres l'envoi de sa
+  // candidature) et le catalogue des competences que lit la direction. Tant que
+  // le lot serveur n'est pas verse, la tuile du portail n'est pas rendue et la
+  // page dit que l'etape n'est pas encore ouverte.
   portAutresCompetencesProvider.overrideWithValue(
     AutresCompetencesSupabase(Supabase.instance.client),
   ),
   portCatalogueCompetencesProvider.overrideWithValue(
     CatalogueCompetencesSupabase(Supabase.instance.client),
   ),
-  // ADM-20 : la file des candidatures de la direction (capacites et liste
-  // paginee au serveur). Sans lot serveur, l'ecran dit « Disponible au
-  // branchement serveur ».
+  // La file des candidatures de la direction (capacites et liste paginee au
+  // serveur). Sans lot serveur, l'ecran dit « Disponible au branchement serveur
+  // ».
   portCandidaturesDirectionProvider.overrideWithValue(
     CandidaturesDirectionSupabase(Supabase.instance.client),
   ),
-  // VISION-RECRUTEMENT (14/11/2026, migration 20261126500000) : qui attend
-  // quoi, au-dessus de la file. Sans migration, la carte ne s'affiche pas.
+  // Qui attend quoi, au-dessus de la file. Sans migration, la carte ne
+  // s'affiche pas.
   portAttentesRecrutementProvider.overrideWithValue(
     AttentesRecrutementSupabase(Supabase.instance.client),
   ),
-  // PHOTO-CANDIDATURE-FIGEE (07/11/2026, migration 20261121300000) : la photo
-  // envoyee avec la candidature, lue par la direction.
+  // La photo envoyee avec la candidature, lue par la direction.
   portPhotoDossierProvider.overrideWithValue(
     PhotoDossierSupabase(Supabase.instance.client),
   ),
-  // V2-a : les entretiens de la direction (ADM-21, bloc Entretien), sur les
-  // RPC de V1-a et V1-a-bis.
+  // Les entretiens de la direction, sur les RPC de V1-a et V1-a-bis.
   portEntretiensDirectionProvider.overrideWithValue(
     EntretiensDirectionSupabase(Supabase.instance.client),
   ),
-  // SALLE-2-ENTRETIEN (07/11/2026) : le compte rendu de qui mene l'entretien.
+  // Le compte rendu de qui mene l'entretien.
   portCompteRenduEntretienProvider.overrideWithValue(
     CompteRenduEntretienSupabase(Supabase.instance.client),
   ),
-  // SALLE-2-ENTRETIEN : les creneaux d'entretien de la direction (V1-b).
+  // Les creneaux d'entretien de la direction (V1-b).
   portCreneauxDirectionProvider.overrideWithValue(
     CreneauxDirectionSupabase(Supabase.instance.client),
   ),
-  // OF-E0 (29/11/2026) : la liste « Entretiens a faire en premier » (lecture
-  // serveur `entretiens_a_faire`, OF-S1).
+  // OF-E0 : la liste « Entretiens a faire en premier » (lecture serveur
+  // `entretiens_a_faire`, OF-S1).
   portEntretiensAFaireProvider.overrideWithValue(
     EntretiensAFaireSupabase(Supabase.instance.client),
   ),
-  // SALLE2-ENTRETIEN (14/11/2026) : le signal temps reel des entretiens
-  // (canal `entretiens`, migration 20261125820000) et les entretiens du jour.
+  // SALLE2-ENTRETIEN : le signal temps reel des entretiens (canal `entretiens`,
+  // migration 20261125820000) et les entretiens du jour.
   sourceSignalEntretiensProvider.overrideWithValue(
     signalEntretiensSupabase(Supabase.instance.client),
   ),
   lireEntretiensProvider.overrideWithValue(
     lireEntretiensSupabase(Supabase.instance.client),
   ),
-  // SALLE2-FICHE (14/11/2026) : la piece d'une candidature, decidee sur la
-  // fiche (migration 20261125900000).
+  // SALLE2-FICHE : la piece d'une candidature, decidee sur la fiche (migration
+  // 20261125900000).
   lirePieceCandidatureProvider.overrideWithValue(
     lirePieceCandidatureSupabase(Supabase.instance.client),
   ),
-  // PIECE-SUR-LA-FICHE (16/11/2026) : valider ou refuser la piece sur la
-  // fiche, par `decider_dossier` (le serveur reste la barriere).
+  // Valider ou refuser la piece sur la fiche, par `decider_dossier` (le serveur
+  // reste la barriere).
   deciderPieceProvider.overrideWithValue(
     ServiceValidationSupabase(Supabase.instance.client).decider,
   ),
@@ -847,12 +837,11 @@ List<Override> _surchargesAppReelle() => <Override>[
       motDePassePossible: Env.authParMotDePasseActive,
     ),
   ),
-  // H12 (18/12/2026) : changer d'adresse de connexion et fermer les sessions
-  // des autres appareils, par le service d'authentification.
+  // Changer d'adresse de connexion et fermer les sessions des autres appareils,
+  // par le service d'authentification.
   portSecuriteCompteProvider.overrideWithValue(
     SecuriteCompteSupabase(Supabase.instance.client),
   ),
-  // NOM-PROPRE (INCIDENT-CANDIDATS, 14/11/2026) : le nom a corriger.
   portNomPropreProvider.overrideWithValue(
     NomPropreSupabase(Supabase.instance.client),
   ),
@@ -862,23 +851,22 @@ List<Override> _surchargesAppReelle() => <Override>[
   portCarteMembreProvider.overrideWithValue(
     CarteMembreSupabase(Supabase.instance.client),
   ),
-  // DOCUMENTS-ATTESTES (22/12/2026) : les engagements signes et le certificat
-  // d'inscription (migration 20261222800000).
+  // Les engagements signes et le certificat d'inscription (migration
+  // 20261222800000).
   portDocumentsAttestesProvider.overrideWithValue(
     DocumentsAttestesSupabase(Supabase.instance.client),
   ),
-  // LISTES-IMPRIMEES (22/12/2026) : la trace d'une impression, et les moyens de
-  // joindre (`preparer_liste`, migration 20261222700000).
+  // La trace d'une impression, et les moyens de joindre (`preparer_liste`,
+  // migration 20261222700000).
   portListeImprimeeProvider.overrideWithValue(
     ListeImprimeeSupabase(Supabase.instance.client),
   ),
-  // CAND-06 : le genre du titulaire, lu sur son profil pour choisir la variante
-  // de la carte a partager (directeur, 22/10/2026). Jamais devine.
+  // Le genre du titulaire, lu sur son profil pour choisir la variante de la
+  // carte a partager. Jamais devine.
   portGenrePartageurProvider.overrideWithValue(
     GenrePartageurSupabase(Supabase.instance.client),
   ),
-  // Mes donnees : copie JSON et demande de suppression du compte
-  // (CPT-SUPPR-EXPORT, migration 20261018150000).
+  // Mes donnees : copie JSON et demande de suppression du compte.
   portMesDonneesProvider.overrideWithValue(
     MesDonneesSupabase(Supabase.instance.client),
   ),
@@ -898,19 +886,17 @@ List<Override> _surchargesAppReelle() => <Override>[
   portCourrielsProvider.overrideWithValue(
     CourrielsSupabase(Supabase.instance.client),
   ),
-  // La langue des e-mails et des messages de chaque personne (COURRIELS-2).
+  // La langue des e-mails et des messages de chaque personne.
   portLanguesCommunicationProvider.overrideWithValue(
     LanguesCommunicationSupabase(Supabase.instance.client),
   ),
-  // Le theme porte par le compte (PREFERENCES-PAR-COMPTE, migration
   // 20261123200000) ; la langue du compte est la langue ci-dessus.
   portThemeCompteProvider.overrideWithValue(
     ThemeCompteSupabase(Supabase.instance.client),
   ),
-  // Ce que le compte a deja vu, cote serveur (VU-UNE-FOIS, #541) : un bandeau
-  // ferme ne revient jamais, sur aucun appareil.
+  // Ce que le compte a deja vu, cote serveur : un bandeau ferme ne revient
+  // jamais, sur aucun appareil.
   portVusProvider.overrideWithValue(VusSupabase(Supabase.instance.client)),
-  // LP-2 : la liste des enseignants (lister_enseignants, LP-1).
   portEnseignantsProvider.overrideWithValue(
     EnseignantsSupabase(Supabase.instance.client),
   ),
@@ -924,13 +910,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   portRevenusEnseignantProvider.overrideWithValue(
     RevenusEnseignantSupabase(Supabase.instance.client),
   ),
-  // REVENUS-VERITE point 5 (migration 20261110210000) : l'aide Internet, les
-  // primes et les missions attribuees par la direction.
   portAutresRevenusProvider.overrideWithValue(
     AutresRevenusSupabase(Supabase.instance.client),
   ),
-  // REGLAGES-PAIE (migration 20261211297000) : le minimum de versement des
-  // remplacements, lu et fixe par la direction sur la paie des enseignants.
+  // Le minimum de versement des remplacements, lu et fixe par la direction sur
+  // la paie des enseignants.
   portReglagesPaieProvider.overrideWithValue(
     ReglagesPaieSupabase(Supabase.instance.client),
   ),
@@ -943,25 +927,23 @@ List<Override> _surchargesAppReelle() => <Override>[
   portMesFinancesProvider.overrideWithValue(
     MesFinancesSupabase(Supabase.instance.client),
   ),
-  // PAIEMENT-FAMILLE-ACCES (D7, migration 20261203100000) : la dette de la
-  // famille, lue par `ma_dette_famille()`.
+  // La dette de la famille, lue par `ma_dette_famille()`.
   portDetteFamilleProvider.overrideWithValue(
     DetteFamilleSupabase(Supabase.instance.client),
   ),
   portPaiementsFoyerProvider.overrideWithValue(
     PaiementsFoyerSupabase(Supabase.instance.client),
   ),
-  // Acces des eleves (FAC-F-01, migration 20261018170000) : suspension pour
-  // paiement le jour fixe par la politique ; l'enfant n'en lit jamais la cause.
+  // Acces des eleves : suspension pour paiement le jour fixe par la politique ;
+  // l'enfant n'en lit jamais la cause.
   portAccesFoyerProvider.overrideWithValue(
     AccesFoyerSupabase(Supabase.instance.client),
   ),
   portMonAccesProvider.overrideWithValue(
     MonAccesSupabase(Supabase.instance.client),
   ),
-  // Politique commerciale versionnee (FAC-A-01, migration 20261017170000) :
-  // lecture par la direction et la comptabilite, publication par la
-  // direction en double verification.
+  // Politique commerciale versionnee : lecture par la direction et la
+  // comptabilite, publication par la direction en double verification.
   portPolitiquesCommercialesProvider.overrideWithValue(
     PolitiquesCommercialesSupabase(Supabase.instance.client),
   ),
@@ -993,23 +975,21 @@ List<Override> _surchargesAppReelle() => <Override>[
   portPaiementsSaisisProvider.overrideWithValue(
     PaiementsSaisisSupabase(Supabase.instance.client),
   ),
-  // GESTION-ELEVES, socle Dart : les capacites de la direction lues sur
+  // Socle Dart : les capacites de la direction lues sur
   // `public.mes_capacites()` (aucun ecran ne les lit encore).
   portCapacitesDirectionProvider.overrideWithValue(
     CapacitesDirectionSupabase(Supabase.instance.client),
   ),
-  // FINANCE-ENSEIGNANT (06/11/2026, migration 20261110700000) : paie par
-  // fichier Wise ; l'enseignant saisit ses coordonnees, la direction exporte.
+  // Paie par fichier Wise ; l'enseignant saisit ses coordonnees, la direction
+  // exporte.
   portCoordonneesVersementProvider.overrideWithValue(
     CoordonneesVersementSupabase(Supabase.instance.client),
   ),
-  // FINANCE-ENSEIGNANT (06/11/2026, migration 20261110710000) : la direction
-  // note un versement fait ; l'enseignant le voit dans « Versements recus ».
+  // La direction note un versement fait ; l'enseignant le voit dans «
+  // Versements recus ».
   portVersementsPaieProvider.overrideWithValue(
     VersementsPaieSupabase(Supabase.instance.client),
   ),
-  // Lot (A), 02/11/2026 : acces offerts et prix speciaux, saisis par la
-  // direction (migrations 20261104800000 et 20261104900000).
   portTarifsParticuliersProvider.overrideWithValue(
     TarifsParticuliersSupabase(Supabase.instance.client),
   ),
@@ -1024,17 +1004,17 @@ List<Override> _surchargesAppReelle() => <Override>[
   portObligationsPayablesProvider.overrideWithValue(
     ObligationsPayablesSupabase(Supabase.instance.client),
   ),
-  // Validations de la direction (FAC-D-01, migration 20261018090000) : un
-  // paiement saisi par la comptabilite est credite apres validation.
+  // Validations de la direction : un paiement saisi par la comptabilite est
+  // credite apres validation.
   portValidationsFinanceProvider.overrideWithValue(
     ValidationsFinanceSupabase(Supabase.instance.client),
   ),
-  // N3, S2 : la pause programmee de la classe (LIVE-PAUSE-01), sur les cinq
-  // fonctions `pause_*` de `20261012061517_x2_22_pause_seance.sql`.
+  // N3, S2 : la pause programmee de la classe, sur les cinq fonctions `pause_*`
+  // de `20261012061517_x2_22_pause_seance.sql`.
   portPauseSeanceProvider.overrideWithValue(
     PauseSeanceSupabase(Supabase.instance.client),
   ),
-  // ELV-2-BIS : l'etat d'attente de la salle (eleve, tuteur qui observe), sur
+  // L'etat d'attente de la salle (eleve, tuteur qui observe), sur
   // `salle_etat_attente` de `20261220400000_elv2_salle_attente.sql`.
   portSalleAttenteProvider.overrideWithValue(
     SalleAttenteSupabase(Supabase.instance.client),
@@ -1059,14 +1039,14 @@ List<Override> _surchargesAppReelle() => <Override>[
   envoiCompteRenduProvider.overrideWithValue(
     EnvoiCompteRenduSupabase(Supabase.instance.client),
   ),
-  // Le roster de la visite (CTR-03A) : prenom et initiale, par seance.
+  // Le roster de la visite : prenom et initiale, par seance.
   rosterControleProvider.overrideWith(
     (Ref _, String seanceId) =>
         rosterVisiteSupabase(Supabase.instance.client, seanceId),
   ),
-  // Le releve automatique de la visite (CTR-03) : celui du rapport que le
-  // serveur cree a la fin de la seance (`controleur_lister_rapports`). Avant
-  // la fin, aucun rapport : l'ecran dit que le releve n'est pas encore recu.
+  // Le releve automatique de la visite : celui du rapport que le serveur cree a
+  // la fin de la seance (`controleur_lister_rapports`). Avant la fin, aucun
+  // rapport : l'ecran dit que le releve n'est pas encore recu.
   faitsVisiteProvider.overrideWith((Ref ref, String seanceId) async {
     final List<RapportControle> rapports = await ref
         .watch(portHistoriqueProvider)
@@ -1082,9 +1062,8 @@ List<Override> _surchargesAppReelle() => <Override>[
   portEtatPartagePersistantProvider.overrideWithValue(
     EtatPartageSupabase(Supabase.instance.client),
   ),
-  // ABSENCE-PERIODE (11/12/2026) : l'absence annoncee avec une date de depart
-  // et une date de retour (migration 20261211295000), et sa lecture par la
-  // direction.
+  // L'absence annoncee avec une date de depart et une date de retour (migration
+  // 20261211295000), et sa lecture par la direction.
   portAbsencesPeriodeProvider.overrideWithValue(
     AbsencesPeriodeSupabase(Supabase.instance.client),
   ),
@@ -1095,87 +1074,85 @@ List<Override> _surchargesAppReelle() => <Override>[
   declarationAbsenceProvider.overrideWithValue(
     DeclarationAbsenceSupabase(Supabase.instance.client),
   ),
-  // H25 : avant le geste, le titulaire lit si un eleve peut entrer.
+  // Avant le geste, le titulaire lit si un eleve peut entrer.
   lectureSansEleveProvider.overrideWithValue(
     LectureSansEleveSupabase(Supabase.instance.client),
   ),
   reponseRemplacementProvider.overrideWithValue(
     ReponseRemplacementSupabase(Supabase.instance.client),
   ),
-  // Mes classes (MES-CLASSES-ETAPE) : l'etape du programme de chaque Classe,
-  // lue sur le serveur ; en attente ou en panne, la liste reste sans etape.
+  // Mes classes : l'etape du programme de chaque Classe, lue sur le serveur ;
+  // en attente ou en panne, la liste reste sans etape.
   detailsClassesProvider.overrideWith(
     (Ref ref) =>
         ref.watch(detailsClassesServeurProvider).value ??
         const <String, DetailClasse>{},
   ),
-  // LUMIERE-RETARD : les eleves pas encore entres dans une seance en direct,
-  // au-dela du seuil du serveur (`retard_en_direct`) ; sans lecture, aucune lumiere.
+  // Les eleves pas encore entres dans une seance en direct, au-dela du seuil du
+  // serveur (`retard_en_direct`) ; sans lecture, aucune lumiere.
   portRetardEnDirectProvider.overrideWithValue(
     RetardEnDirectSupabase(Supabase.instance.client),
   ),
-  // Tableau commun des remplacements (REMPL-1), filtre par le serveur.
+  // Tableau commun des remplacements, filtre par le serveur.
   portRemplacementsProvider.overrideWithValue(
     RemplacementsSupabase(Supabase.instance.client),
   ),
-  // A3 : « Je suis pret » pendant la pre-alerte (meme adaptateur).
+  // « Je suis pret » pendant la pre-alerte (meme adaptateur).
   portPretRemplacementProvider.overrideWithValue(
     RemplacementsSupabase(Supabase.instance.client),
   ),
-  // Prerequis de l'enseignant (ENS-01), calcules par le serveur.
+  // Prerequis de l'enseignant, calcules par le serveur.
   surchargePrerequisEnseignant(),
-  // RESEAU-PREUVE (11/11/2026) : le releve de qualite de connexion, ecrit au
-  // serveur par l'appareil de chaque participant (sa ligne seulement).
+  // Le releve de qualite de connexion, ecrit au serveur par l'appareil de
+  // chaque participant (sa ligne seulement).
   portReleveQualiteProvider.overrideWithValue(
     ReleveQualiteSupabase(Supabase.instance.client),
   ),
-  // CAHIER-C1 (06/11/2026) : la position de reprise d'une Classe, tenue par
-  // le serveur (derniere page presentee dans la salle).
+  // La position de reprise d'une Classe, tenue par le serveur (derniere page
+  // presentee dans la salle).
   portPositionRepriseProvider.overrideWithValue(
     PositionRepriseSupabase(Supabase.instance.client),
   ),
-  // PARTAGE-GENERIQUE (11/11/2026) : la page de reprise des supports autres
-  // que le Coran. Sans la migration 20261123700000, le serveur repond que la
-  // fonction n'existe pas : rien n'est retenu, une phrase le dit.
+  // La page de reprise des supports autres que le Coran. Sans la migration
+  // 20261123700000, le serveur repond que la fonction n'existe pas : rien n'est
+  // retenu, une phrase le dit.
   portRepriseSupportProvider.overrideWithValue(
     RepriseSupportSupabase(Supabase.instance.client),
   ),
-  // CAMARADES (directeur, 12/11/2026) : le prenom des camarades de la
-  // Classe, pour tout eleve en salle. Sans la migration 20261124300000,
-  // l'ancienne lecture de l'eleve adulte prend le relais, sans erreur.
+  // CAMARADES : le prenom des camarades de la Classe, pour tout eleve en salle.
+  // Sans la migration 20261124300000, l'ancienne lecture de l'eleve adulte
+  // prend le relais, sans erreur.
   portCamaradesSalleProvider.overrideWithValue(
     CamaradesSalleSupabase(Supabase.instance.client),
   ),
-  // CAHIER-C2 (06/11/2026) : l'etape du programme de chaque eleve d'une
-  // Classe, choisie et datee par le serveur (version publiee seulement).
+  // L'etape du programme de chaque eleve d'une Classe, choisie et datee par le
+  // serveur (version publiee seulement).
   portEtapesElevesProvider.overrideWithValue(
     EtapesElevesSupabase(Supabase.instance.client),
   ),
-  // SOURATES (11/11/2026, option A) : les 17 sourates des bases de chaque
-  // eleve d'une Classe et celles deja validees, pour le cahier.
+  // SOURATES : les 17 sourates des bases de chaque eleve d'une Classe et celles
+  // deja validees, pour le cahier.
   portSouratesClasseProvider.overrideWithValue(
     SouratesClasseSupabase(Supabase.instance.client),
   ),
-  // ACCUEIL-INVITE (09/11/2026) : l'accueil unique des personnes invitees,
-  // devant l'inscription (`mon_invitation_accueil`,
-  // `accepter_invitation_nouveau_compte`, `refuser_invitation_sans_compte`).
+  // L'accueil unique des personnes invitees, devant l'inscription
+  // (`mon_invitation_accueil`, `accepter_invitation_nouveau_compte`,
+  // `refuser_invitation_sans_compte`).
   portAccueilInviteProvider.overrideWithValue(
     AccueilInviteSupabase(Supabase.instance.client),
   ),
-  // PROJECTION-ELEVES (08/11/2026) : la page de reprise et le travail en
-  // cours de chaque eleve, pour son enseignant titulaire
-  // (`groupe_roster_enseignant`, migration 0033).
+  // La page de reprise et le travail en cours de chaque eleve, pour son
+  // enseignant titulaire (`groupe_roster_enseignant`, migration 0033).
   portProjectionsElevesProvider.overrideWithValue(
     ProjectionsElevesSupabase(Supabase.instance.client),
   ),
-  // Tolere n° 1 et 18 (08/11/2026) : la demande de presentation standard du
-  // mineur a son tuteur (`demander_presentation_standard`, migration 0080).
+  // Tolere n° 1 et 18 : la demande de presentation standard du mineur a son
+  // tuteur (`demander_presentation_standard`, migration 0080).
   portDemandePresentationProvider.overrideWithValue(
     DemandePresentationSupabase(Supabase.instance.client),
   ),
-  // NON-BRANCHE-LIVRAISON 1 (08/11/2026) : ce que le cahier note pour chaque
-  // eleve (points a renforcer, pret pour le petit bilan), lu par
-  // `observations_classe` (CAHIER-C3).
+  // Ce que le cahier note pour chaque eleve (points a renforcer, pret pour le
+  // petit bilan), lu par `observations_classe`.
   portObservationsClasseProvider.overrideWithValue(
     ObservationsClasseSupabase(Supabase.instance.client),
   ),
@@ -1184,34 +1161,33 @@ List<Override> _surchargesAppReelle() => <Override>[
   portProgressionFamilleProvider.overrideWithValue(
     ProgressionFamilleSupabase(Supabase.instance.client),
   ),
-  // Partage pedagogique (PED-APRES-BACK, migration 20261018190000) : la
-  // famille ne lit que ce que la direction a laisse partager pour sa classe ;
-  // la direction regle, publie et revoque. La demonstration reste derriere
-  // `PLAYGROUND` (`portPartagePedagogiqueSelon`), qui n'emploie pas cette liste.
+  // Partage pedagogique : la famille ne lit que ce que la direction a laisse
+  // partager pour sa classe ; la direction regle, publie et revoque. La
+  // demonstration reste derriere `PLAYGROUND` (`portPartagePedagogiqueSelon`),
+  // qui n'emploie pas cette liste.
   portPartagePedagogiqueProvider.overrideWithValue(
     PartagePedagogiqueSupabase(Supabase.instance.client),
   ),
   portProfilEleveTitulaireProvider.overrideWithValue(
     ProfilEleveTitulaireSupabase(Supabase.instance.client),
   ),
-  // COULEUR-PROFIL (22 i, migration 20261110500000) : la couleur d'un profil,
-  // choisie par le tuteur pour son foyer ou par l'adulte pour le sien.
+  // La couleur d'un profil, choisie par le tuteur pour son foyer ou par
+  // l'adulte pour le sien.
   portAccentsProfilsProvider.overrideWithValue(
     AccentsProfilsSupabase(Supabase.instance.client),
   ),
   portInvitationConjointProvider.overrideWithValue(
     InvitationConjointSupabase(Supabase.instance.client),
   ),
-  // INVITATION-SECOND-ADULTE (07/11/2026, migration 20261111000000) :
-  // l'invitation en attente du titulaire, lue et renvoyee.
+  // L'invitation en attente du titulaire, lue et renvoyee.
   portInvitationEnvoyeeProvider.overrideWithValue(
     InvitationEnvoyeeSupabase(Supabase.instance.client),
   ),
-  // N2 (03/11/2026) : le second adulte du foyer. L'invitation recue
-  // (`mon_invitation_en_cours`, `repondre_invitation_conjoint`, 0053), la
-  // reprise du foyer (`etat_reprise_foyer`, `deposer_reprise_foyer`,
-  // `refuser_reprise_foyer`, 0098/0099) et le role dans le foyer
-  // (`mon_role_foyer`, 20261106700000), qui decide des lignes du Foyer.
+  // Le second adulte du foyer. L'invitation recue (`mon_invitation_en_cours`,
+  // `repondre_invitation_conjoint`, 0053), la reprise du foyer
+  // (`etat_reprise_foyer`, `deposer_reprise_foyer`, `refuser_reprise_foyer`,
+  // 0098/0099) et le role dans le foyer (`mon_role_foyer`, 20261106700000), qui
+  // decide des lignes du Foyer.
   portReponseInvitationProvider.overrideWithValue(
     ReponseInvitationSupabase(Supabase.instance.client),
   ),
@@ -1243,8 +1219,8 @@ List<Override> _surchargesAppReelle() => <Override>[
   portCapaciteEleveProvider.overrideWithValue(
     PortCapaciteEleveSupabase(Supabase.instance.client),
   ),
-  // IMM-ACCUEIL-FRONT : une famille deja inscrite par la direction est
-  // reconnue apres la preuve de son adresse (reclamer_preinscription_apres_preuve).
+  // Une famille deja inscrite par la direction est reconnue apres la preuve de
+  // son adresse (reclamer_preinscription_apres_preuve).
   portReclamationPreinscriptionProvider.overrideWithValue(
     ReclamationPreinscriptionSupabase(Supabase.instance.client),
   ),
@@ -1264,28 +1240,28 @@ List<Override> _surchargesAppReelle() => <Override>[
   portTravailAVenirProvider.overrideWithValue(
     travailAVenirSupabase(Supabase.instance.client),
   ),
-  // Accueil de l'eleve en Mode Accessibilite (RACCORDEMENT-1016) : prenom,
-  // Classe et prochaine seance reelle (`prochaine_seance_groupe`, puis
-  // `horloge_seance`), travail a venir de la Classe.
+  // Accueil de l'eleve en Mode Accessibilite : prenom, Classe et prochaine
+  // seance reelle (`prochaine_seance_groupe`, puis `horloge_seance`), travail a
+  // venir de la Classe.
   portAccueilAccessibiliteProvider.overrideWithValue(
     AccueilAccessibiliteSupabase(
       Supabase.instance.client,
       travail: travailAVenirSupabase(Supabase.instance.client),
     ),
   ),
-  // Salle (11/11/2026) : l'age de l'eleve devant l'ecran, lu sur son type
+  // Salle : l'age de l'eleve devant l'ecran, lu sur son type
   // (`student_profiles.student_type`), pour tutoyer un enfant dans la salle.
   portLectureAgeEleveProvider.overrideWithValue(
     LectureAgeEleveSupabase(Supabase.instance.client),
   ),
-  // Communications (COM-BACK-1) : Messages metier et annonces de Classe sur
-  // les RPC `com_*`, nommes dans la langue courante.
+  // Communications : Messages metier et annonces de Classe sur les RPC `com_*`,
+  // nommes dans la langue courante.
   portMessagesMetierProvider.overrideWithValue(
     MessagesMetierSupabase(
       appelRpcSupabase(Supabase.instance.client),
       libelles: const LibellesCommunicationSlang(),
       fonctions: appelFonctionSupabase(Supabase.instance.client),
-      // C3 (revue du 04/12, point 4) : une image deja confirmee est envoyee.
+      // Une image deja confirmee est envoyee.
       etatImageDuMessage: etatImageDuMessageSupabase(Supabase.instance.client),
       lireDepot: depotImageSupabase(Supabase.instance.client),
       // PE-D1 : un envoi refuse faute de session demande de se reconnecter.
@@ -1295,8 +1271,8 @@ List<Override> _surchargesAppReelle() => <Override>[
       utilisateur: () => Supabase.instance.client.auth.currentUser?.id,
     ),
   ),
-  // MESSAGES-CANDIDAT (CAND-Q06) : l'identifiant de ma candidature, pour
-  // ouvrir le fil du candidat avec la direction.
+  // L'identifiant de ma candidature, pour ouvrir le fil du candidat avec la
+  // direction.
   lireMaCandidatureIdProvider.overrideWithValue(
     lireMaCandidatureIdSupabase(appelRpcSupabase(Supabase.instance.client)),
   ),
@@ -1306,8 +1282,8 @@ List<Override> _surchargesAppReelle() => <Override>[
       libelles: const LibellesCommunicationSlang(),
     ),
   ),
-  // ANNONCES-SIMPLES (14/11/2026) : les publics de la direction et le fil
-  // d'annonces de la personne. Relu quand la personne connectee change.
+  // Les publics de la direction et le fil d'annonces de la personne. Relu quand
+  // la personne connectee change.
   portAnnoncesDirectionProvider.overrideWith((Ref ref) {
     ref.watch(sessionProvider.select((SessionState s) => s.profileId));
     return AnnoncesDirectionSupabase(
@@ -1327,11 +1303,11 @@ List<Override> _surchargesAppReelle() => <Override>[
     ref.watch(sessionProvider.select((SessionState s) => s.profileId));
     return ReglesAudienceSupabase(appelRpcSupabase(Supabase.instance.client));
   }),
-  // SALLE-2-ENTRETIEN (07/11/2026) : l'entretien du candidat (V1-b).
+  // L'entretien du candidat (V1-b).
   portEntretienCandidatProvider.overrideWithValue(
     EntretienCandidatSupabase(Supabase.instance.client),
   ),
-  // CADRE-ECRAN (07/11/2026) : le texte publie du cadre religieux.
+  // Le texte publie du cadre religieux.
   portTexteCadreProvider.overrideWithValue(
     TexteCadreSupabase(Supabase.instance.client),
   ),
@@ -1339,8 +1315,8 @@ List<Override> _surchargesAppReelle() => <Override>[
     ref.watch(sessionProvider.select((SessionState s) => s.profileId));
     return AlertesSupabase(appelRpcSupabase(Supabase.instance.client));
   }),
-  // NOUVEAUTES (07/11/2026) : relues quand la personne connectee change ou
-  // quand son compte devient valide (le serveur ne signale rien avant).
+  // NOUVEAUTES : relues quand la personne connectee change ou quand son compte
+  // devient valide (le serveur ne signale rien avant).
   portNouveautesProvider.overrideWith((Ref ref) {
     ref.watch(sessionProvider.select((SessionState s) => s.profileId));
     ref.watch(sessionProvider.select((SessionState s) => s.accountStatus));
@@ -1351,20 +1327,20 @@ List<Override> _surchargesAppReelle() => <Override>[
 /// Point d'entree unique de l'application.
 ///
 /// Une seule cible, toutes les plateformes : Windows, Android, iOS et Web. Le
-/// Web est ouvert a tous les roles (ADR-008), il n'y a donc aucune branche de
-/// demarrage par plateforme.
+/// Web est ouvert a tous les roles, il n'y a donc aucune branche de demarrage
+/// par plateforme.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // RETOUR-FERME-FEUILLE : avant `runApp`, donc avant l'observateur du
-  // routeur : le retour du navigateur ferme d'abord la feuille ouverte.
+  // Avant `runApp`, donc avant l'observateur du routeur : le retour du
+  // navigateur ferme d'abord la feuille ouverte.
   RetourFermeFeuille.installer();
 
   // TRANSITIONS, regle 9 : sur le web, un retour demande par le navigateur se
   // distingue de la fleche de l'application (hors web, rien n'est ecoute).
   RetourNavigateur.ecouter();
 
-  // REF-SUIVI (22/11/2026) : le `ref` du lien d'une organisation est garde
-  // avant tout redirigement du routeur.
+  // Le `ref` du lien d'une organisation est garde avant tout redirigement du
+  // routeur.
   capturerSourceInscription();
 
   // Une erreur d'affichage donne une carte « Reessayer », jamais un rectangle
@@ -1378,10 +1354,9 @@ Future<void> main() async {
   );
 
   // Jamais `LocaleSettings.useDeviceLocale()` : une langue systeme mal formee
-  // (« en-US@posix ») y levait et arretait l'application (CLAVIER-ENTREE-1).
-  // Lot 22 a : la langue choisie dans les Reglages (stockage du navigateur)
-  // est appliquee avant le premier ecran, sans passer par une autre ; a
-  // defaut, celle de l'appareil.
+  // (« en-US@posix ») y levait et arretait l'application. La langue choisie
+  // dans les Reglages (stockage du navigateur) est appliquee avant le premier
+  // ecran, sans passer par une autre ; a defaut, celle de l'appareil.
   await appliquerPreferenceLangue(langueMemoriseeAuDemarrage());
 
   // La configuration est injectee a la compilation, jamais versionnee.
@@ -1393,10 +1368,10 @@ Future<void> main() async {
     return;
   }
 
-  // L'observation par un agent IA (ADR-025) se decide ICI et nulle part
-  // ailleurs : l'identite sous laquelle le client parle a la base est une
-  // decision d'amorcage. Un ecran ne peut pas la prendre apres coup, puisque le
-  // client est deja construit quand le premier ecran s'affiche.
+  // L'observation par un agent IA se decide ICI et nulle part ailleurs :
+  // l'identite sous laquelle le client parle a la base est une decision
+  // d'amorcage. Un ecran ne peut pas la prendre apres coup, puisque le client
+  // est deja construit quand le premier ecran s'affiche.
   final String? jetonAgent = jetonAgentDeLUrl();
   if (jetonAgent != null) {
     await _demarrerObservation(jetonAgent);
@@ -1426,8 +1401,8 @@ Future<void> main() async {
     return;
   }
 
-  // Demonstration admin (AD-4) : `?demo=admin`, meme garde et meme repere.
-  // Aucun adaptateur serveur des ports de revue n'est branche (K-28).
+  // Demonstration admin : `?demo=admin`, meme garde et meme repere. Aucun
+  // adaptateur serveur des ports de revue n'est branche (K-28).
   if (Env.demoCompilee && demoAdminActiveIci) {
     _lancer(
       ProviderScope(
@@ -1456,19 +1431,18 @@ Future<void> main() async {
     return;
   }
 
-  // En production, la racine reelle seule (lot DEMO-PROD, 04/11/2026) :
-  // `Env.demoCompilee` est une constante, la branche de la demonstration
-  // n'est pas compilee. Hors production, la racine porte l'entree « Essayer
-  // la demonstration » (P2-07).
+  // En production, la racine reelle seule : `Env.demoCompilee` est une
+  // constante, la branche de la demonstration n'est pas compilee. Hors
+  // production, la racine porte l'entree « Essayer la demonstration » (P2-07).
   _lancer(
     Env.demoCompilee
         ? RacineDemonstrable(surchargesReelles: _surchargesAppReelle())
         : RacineReelle(surcharges: _surchargesAppReelle()),
   );
-  // Lot LIVRES-1 : les polices du Coran se chargent a la demande et se
-  // prechargent avant une seance prevue, jamais avant le premier ecran
-  // (`lib/core/livres/`). La police arabe d'interface, seulement quand
-  // l'arabe est applique (`polices_differees.dart`).
+  // Les polices du Coran se chargent a la demande et se prechargent avant une
+  // seance prevue, jamais avant le premier ecran (`lib/core/livres/`). La
+  // police arabe d'interface, seulement quand l'arabe est applique
+  // (`polices_differees.dart`).
   WidgetsBinding.instance.addPostFrameCallback(
     (Duration _) => signalerPremierEcran(),
   );
@@ -1492,13 +1466,12 @@ Future<void> _initialiserSupabase() async {
       authOptions: const FlutterAuthClientOptions(
         detectSessionInUriPredicate: estRetourAuthentification,
       ),
-      // LG-9 (22/12/2026) : sans delai, un envoi sur un reseau faible gardait
-      // son bouton en attente sans fin.
+      // Sans delai, un envoi sur un reseau faible gardait son bouton en attente
+      // sans fin.
       postgrestOptions: const PostgrestClientOptions(
         requestTimeout: AppDelais.envoiMax,
       ),
-      // Une session finie cote serveur ramene a « Se connecter » (prod du
-      // 01/11/2026 : 401 en boucle, ecran sans issue).
+      // Une session finie cote serveur ramene a « Se connecter ».
       httpClient: ClientHttpGarde(
         http.Client(),
         surJetonRefuse: terminerSessionRefusee,
@@ -1518,9 +1491,8 @@ Future<void> _initialiserSupabase() async {
 /// metier existe. Ouvrir l'application puis echouer a la premiere requete
 /// afficherait une coquille vide au lieu d'un refus.
 ///
-/// Quand la remise echoue, on demarre l'application **normalement**, sur
-/// `AGT-00`, qui dit ce qui s'est passe. Pas d'ecran d'erreur separe : un agent
-/// qui a un jeton valide sous la main doit pouvoir s'en servir tout de suite.
+/// Pas d'ecran d'erreur separe : un agent qui a un jeton valide sous la main
+/// doit pouvoir s'en servir tout de suite.
 Future<void> _demarrerObservation(String jeton) async {
   final PorteurSessionAgent porteur = PorteurSessionAgent(
     jeton: jeton,

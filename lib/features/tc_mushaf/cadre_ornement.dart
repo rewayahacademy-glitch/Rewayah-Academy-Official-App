@@ -5,13 +5,12 @@ import 'package:flutter/material.dart';
 import '../../core/marque/ornement_traces.g.dart';
 import '../../core/marque/peinture_ornement.dart';
 
-/// Les cotes du cadre ornemental d'une page du Mushaf de Medine (MUSHAF-15L).
+/// Les cotes du cadre ornemental d'une page du Mushaf de Medine.
 ///
-/// **Un seul cadre, le plus simple** (decision du directeur, 11/10/2026 :
-/// « plus c'est simple et moins charge mieux c'est ») : un ornement de la
-/// marque en haut et en bas de la page, entre deux filets, sans bords lateraux.
-/// Il vit dans la marge et reste mince : chaque bande prend [epaisseurRelative]
-/// de la hauteur de la page, soit 4 % en tout.
+/// **Un seul cadre, le plus simple** : un ornement de la marque en haut et en
+/// bas de la page, entre deux filets, sans bords lateraux. Il vit dans la marge
+/// et reste mince : chaque bande prend [epaisseurRelative] de la hauteur de la
+/// page, soit 4 % en tout.
 @immutable
 class GeometrieCadreMushaf {
   /// Cree la geometrie du cadre d'une page haute de [hauteurPage].
@@ -43,11 +42,10 @@ class CadreMushaf extends StatelessWidget {
     super.key,
   });
 
-  /// MUSHAF-L18 (directeur, PDF du 01/12, p. 1 : « ajoute aussi un cadre plus
-  /// solide ») : le cadre est ferme sur les quatre cotes, deux filets (le
-  /// second plus fin, a 55 %). Les ornements du haut et du bas restent ceux
-  /// de la marque (03/12 : « ne supprime pas non plus tout le branding »).
-  /// Faux : le cadre d'origine, en haut et en bas seulement (la salle).
+  /// Le cadre est ferme sur les quatre cotes, deux filets (le second plus fin,
+  /// a 55 %). Les ornements du haut et du bas restent ceux de la marque (03/12
+  /// : « ne supprime pas non plus tout le branding »). Faux : le cadre
+  /// d'origine, en haut et en bas seulement (la salle).
   final bool ferme;
 
   /// Les cotes du cadre.

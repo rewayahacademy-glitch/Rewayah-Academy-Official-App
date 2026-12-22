@@ -1,7 +1,6 @@
-// CT-2 : CTR-01 Controle refondu. La coquille s'ouvre depuis la VRAIE route
-// de demonstration (/demo/controleur) pour chacune des quatre situations ;
-// en direct, on TAPE « Commencer le controle » et on arrive dans /salle
-// avec le billet de la seance (rôle controleur, CT-3 completera la salle).
+// La coquille s'ouvre depuis la VRAIE route de demonstration (/demo/controleur)
+// pour chacune des quatre situations ; en direct, on TAPE « Commencer le
+// controle » et on arrive dans /salle avec le billet de la seance.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -41,8 +40,8 @@ void main() {
         etat: etat,
       ),
       routes: <RouteBase>[
-        // Pose AVANT les routes de demonstration : la premiere qui
-        // correspond l'emporte. La demonstration entre dans SA salle (CT-3).
+        // Pose AVANT les routes de demonstration : la premiere qui correspond
+        // l'emporte. La demonstration entre dans SA salle.
         GoRoute(
           path: cheminDemoSalleControleur,
           builder: (BuildContext _, GoRouterState e) {
@@ -211,7 +210,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(port.demarrees, <String?>[mission.id]);
     expect(routeur.state.uri.path, Routes.salle);
-    // Le billet seul, jamais par l'URL (ADR-005) : aucun parametre de requete.
+    // Le billet seul, jamais par l'URL : aucun parametre de requete.
     expect(routeur.state.uri.queryParameters, isEmpty);
     expect(recu?.sessionId, mission.seanceId);
     expect(video.observations, isEmpty);
@@ -267,7 +266,6 @@ void main() {
       EtatMissionControle.indisponible,
     );
   });
-  // Revue CT-2 : « 1 eleves » ; en francais, 0 et 1 sont au singulier.
   test('le nombre d eleves s accorde', () {
     final e = t.controleur.controle;
     expect(e.eleves(n: 0), '0 élève');

@@ -1,6 +1,6 @@
-/// ABSENCE-PERIODE (11/12/2026) : les mots d'une absence annoncee, communs a
-/// la page de l'enseignant et a la section de la direction. Rien n'est
-/// calcule : chaque nombre vient du serveur.
+/// Les mots d'une absence annoncee, communs a la page de l'enseignant et a la
+/// section de la direction. Rien n'est calcule : chaque nombre vient du
+/// serveur.
 library;
 
 import '../../core/calendrier/libelles_calendrier.dart';

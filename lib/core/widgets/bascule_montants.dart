@@ -9,27 +9,23 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import 'bouton_icone.dart';
 
-/// Le controle global de visibilite des montants
-/// (`FinanceAmountVisibilityToggle`, spec §7.2 ; CPT-F) : « Afficher les
-/// montants » / « Masquer les montants ».
+/// Le controle global de visibilite des montants : « Afficher les montants » /
+/// « Masquer les montants ».
 ///
 /// Agit sur **toute** la surface Comptable (un seul etat,
-/// `visibiliteMontantsProvider`), pour la session seulement (§7.3). Un
-/// [BoutonIcone] dont le libelle lu dit l'action, oeil ouvert quand les
-/// montants sont masques (on peut les afficher), oeil barre quand ils sont
-/// affiches ; avec [avecEtat], le mot d'etat (« Montants masques ») est
-/// ecrit a cote, comme sur la planche H00, pour qu'on sache sans toucher.
+/// `visibiliteMontantsProvider`), pour la session seulement. Un [BoutonIcone]
+/// dont le libelle lu dit l'action, oeil ouvert quand les montants sont masques
+/// (on peut les afficher), oeil barre quand ils sont affiches ; avec
+/// [avecEtat], le mot d'etat (« Montants masques ») est ecrit a cote, comme sur
+/// la planche H00, pour qu'on sache sans toucher.
 ///
-/// Le mot d'etat cede la place au titre (CPT-F-CORR) : il n'est ecrit que
-/// sur tablette et bureau, et seulement s'il tient dans le quart de la
-/// largeur ([partMaxEtat]) a la taille de texte choisie. En dessous
-/// (telephone, texte agrandi), la bascule se reduit au bouton seul : son
-/// libelle lu dit toujours l'action, son infobulle dit l'etat puis l'action.
-/// Pose dans les actions d'un `EntetePage` (enfant non flexible), le mot
-/// d'etat prenait sinon toute la largeur et cassait le titre lettre par
-/// lettre a 320 px, texte x2.
-///
-/// **Fichier gele apres CPT-F** (`20_comptable/02_DECOUPAGE.md`, liste A).
+/// Le mot d'etat cede la place au titre : il n'est ecrit que sur tablette et
+/// bureau, et seulement s'il tient dans le quart de la largeur ([partMaxEtat])
+/// a la taille de texte choisie. En dessous (telephone, texte agrandi), la
+/// bascule se reduit au bouton seul : son libelle lu dit toujours l'action, son
+/// infobulle dit l'etat puis l'action. Pose dans les actions d'un `EntetePage`
+/// (enfant non flexible), le mot d'etat prenait sinon toute la largeur et
+/// cassait le titre lettre par lettre a 320 px, texte x2.
 class BasculeMontants extends ConsumerWidget {
   /// Cree la bascule.
   const BasculeMontants({super.key, this.avecEtat = false});

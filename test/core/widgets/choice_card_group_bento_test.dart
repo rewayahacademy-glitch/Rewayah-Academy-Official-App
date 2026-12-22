@@ -1,12 +1,11 @@
-// Lot E2 (decision du directeur du 17/10/2026) : sur grand ecran, les choix
-// passent en bento. Jamais plusieurs cartes de meme taille cote a cote ;
-// chaque choix est explique, parfois avec un exemple, et illustre ; toute la
-// carte reste la cible (E1). Sous 900 px, la liste du telephone reste, avec
-// son explication.
+// Sur grand ecran, les choix passent en bento. Jamais plusieurs cartes de meme
+// taille cote a cote ; chaque choix est explique, parfois avec un exemple, et
+// illustre ; toute la carte reste la cible (E1). Sous 900 px, la liste du
+// telephone reste, avec son explication.
 //
 // Contre-epreuve : sur le code d'avant E2, ce fichier ne compile pas
-// (`OptionChoix.explication`, `IllustrationChoix`, `etenduesBento` absents) ;
-// a 1440 les deux cartes de l'etape « usage » y font toutes deux 1136 x 112.
+// (`OptionChoix.explication`, `IllustrationChoix`, `etenduesBento` absents) ; a
+// 1440 les deux cartes de l'etape « usage » y font toutes deux 1136 x 112.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -133,8 +132,8 @@ void main() {
         for (int i = 0; i < n; i++) {
           for (int j = i + 1; j < n; j++) {
             // Jusqu'a 5 : aucune voisine de meme taille, dans aucun sens.
-            // Au-dela : jamais deux cartes identiques cote a cote dans une
-            // meme rangee (demande du directeur).
+            // Au-dela : jamais deux cartes identiques cote a cote dans une meme
+            // rangee.
             final bool touche = n <= 5
                 ? _voisines(p[i], p[j])
                 : _voisines(p[i], p[j]) && p[i].ligne == p[j].ligne;
@@ -376,7 +375,7 @@ void main() {
       expect(find.text(t.inscription.usage.coursQuestion), findsNothing);
     });
 
-    // ONBOARDING-PRAXIS (22/11/2026) : l'etape du genre (cartes en bento a
+    // L'etape du genre (cartes en bento a
     // 1440) reste celle du candidat enseignant ; le tuteur dit son genre sur
     // l'ecran « Vous, le tuteur du compte ». Meme exigence sur les deux :
     // chaque choix s'explique (K-58), toute la carte se touche.

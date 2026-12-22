@@ -1,13 +1,12 @@
-// `StrategicReservePolicyPanel` (spec §37, §9.2 a §9.6 ; CPT-DIR-1) : la
-// politique de la Reserve strategique, reglee par la Direction. Le titre
-// reste « Reserve strategique » (§9.1) ; le Comptable lit la politique et
-// l'execute (§9.6).
+// `StrategicReservePolicyPanel` : la politique de la Reserve strategique,
+// reglee par la Direction. Le titre reste « Reserve strategique » ; le
+// Comptable lit la politique et l'execute.
 //
 // Objectif : montant fixe ou couverture en mois. Alimentation : desactivee,
-// montant fixe, pourcentage, jusqu'a l'objectif, proposee. Cadence (§9.4).
-// Seuil d'alerte. Retrait soumis a validation. **Aucune borne commerciale
-// codee** : 10 USD et 1 000 000 USD s'enregistrent pareil (R-FIN-08, 09) ;
-// seule la validation serveur decidera des limites reelles.
+// montant fixe, pourcentage, jusqu'a l'objectif, proposee. Cadence. Seuil
+// d'alerte. Retrait soumis a validation. **Aucune borne commerciale codee** :
+// 10 USD et 1 000 000 USD s'enregistrent pareil ; seule la validation serveur
+// decidera des limites reelles.
 //
 // Le panneau ne lit rien : il recoit la politique et rend le brouillon a
 // [StrategicReservePolicyPanel.onEnregistrer]. Il ne calcule rien.
@@ -67,8 +66,8 @@ class StrategicReservePolicyPanelBloc extends ConsumerWidget {
   }
 }
 
-/// L'etat actuel de la Reserve (§9.7), en lecture : il ne s'affiche pas si
-/// la source ne le rend pas.
+/// L'etat actuel de la Reserve, en lecture : il ne s'affiche pas si la source
+/// ne le rend pas.
 class _EtatActuel extends ConsumerWidget {
   const _EtatActuel();
 

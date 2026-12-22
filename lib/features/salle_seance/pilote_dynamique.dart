@@ -1,18 +1,16 @@
-// DYNAMIQUE-CHRONO-2 (directeur, 12/11/2026, retours sur la salle, points 5,
-// 6, 14 et 15 ; `docs/current/salle/PLAN-RETOURS-2026-11-12.md`) : ce que la
-// Dynamique chrono dit, et quand.
+// Ce que la Dynamique chrono dit, et quand.
 //
 // - [PiloteDynamique] tient la file des alertes passageres (une a la fois),
-//   leur repli seul, et les marques qu'elles laissent. Il ne dessine rien :
-//   la barre ([DynamiqueChrono]) l'ecoute. Le temps des alertes se compte en
-//   battements ([avancer]), jamais a l'horloge murale : il reste juste dans
-//   les tests comme sur l'appareil.
+// leur repli seul, et les marques qu'elles laissent. Il ne dessine rien : la
+// barre ([DynamiqueChrono]) l'ecoute. Le temps des alertes se compte en
+// battements ([avancer]), jamais a l'horloge murale : il reste juste dans les
+// tests comme sur l'appareil.
 // - [SuiviArrivees] dit qui vient d'entrer, sans compter ceux qui etaient deja
-//   la quand on est entre soi-meme.
+// la quand on est entre soi-meme.
 // - [PilotePause] porte la pause proposee (Oui / Non, rappel, pause de priere,
-//   fin a l'heure) et dit a tous quand elle commence et quand elle finit. Il
-//   lit l'heure du serveur ([maintenant]) et n'agit que par les commandes du
-//   port ([CommandesPause]) : aucun droit n'est decide ici.
+// fin a l'heure) et dit a tous quand elle commence et quand elle finit. Il lit
+// l'heure du serveur ([maintenant]) et n'agit que par les commandes du port
+// ([CommandesPause]) : aucun droit n'est decide ici.
 //
 // Partage par la salle (`salle_page.dart`) et par la salle reduite
 // (`BarreSeanceEnDirect`) : la logique n'est ecrite qu'une fois.
@@ -73,8 +71,8 @@ class _Trace {
 
 /// La file des alertes et les marques de la Dynamique chrono.
 class PiloteDynamique extends ChangeNotifier {
-  /// Cree le pilote. Rien ne bat tant que [demarrer] n'est pas appele (les
-  /// tests appellent [avancer]).
+  /// Rien ne bat tant que [demarrer] n'est pas appele (les tests appellent
+  /// [avancer]).
   PiloteDynamique();
 
   final List<AlerteChrono> _file = <AlerteChrono>[];
@@ -91,11 +89,10 @@ class PiloteDynamique extends ChangeNotifier {
   /// Un numero neuf : une alerte reposee porte un nouvel identifiant.
   int get numero => ++_numero;
 
-  /// DYNAMIQUE-CHRONO-2 (relecture du 13/11/2026) : vrai tant que la barre
-  /// est depliee par-dessus le contenu (telephone, tablette) ; la capsule
-  /// video et la vignette de l'enseignant ne se rendent pas pendant ce
-  /// temps ([CacheSousDynamique]) : rien ne coupe la barre ni la ligne
-  /// d'etat descendue.
+  /// Vrai tant que la barre est depliee par-dessus le contenu (telephone,
+  /// tablette) ; la capsule video et la vignette de l'enseignant ne se rendent
+  /// pas pendant ce temps ([CacheSousDynamique]) : rien ne coupe la barre ni la
+  /// ligne d'etat descendue.
   final ValueNotifier<bool> parDessus = ValueNotifier<bool>(false);
 
   /// Le temps passe depuis la creation, en battements.
@@ -104,10 +101,9 @@ class PiloteDynamique extends ChangeNotifier {
   /// L'alerte montree, ou `null`.
   AlerteChrono? get alerte => _suspendu ? null : _courante;
 
-  /// SALLE-DECOMPTE-BARRE : vrai pendant que la fin de la seance presse
-  /// (avertissement, compte, coupure) : l'alerte n'est pas montree, son
-  /// temps ne court pas et un toucher ne la ferme pas ; elle se montre
-  /// apres, pour toute sa duree.
+  /// Vrai pendant que la fin de la seance presse (avertissement, compte,
+  /// coupure) : l'alerte n'est pas montree, son temps ne court pas et un
+  /// toucher ne la ferme pas ; elle se montre apres, pour toute sa duree.
   bool get suspendu => _suspendu;
   bool _suspendu = false;
 
@@ -352,16 +348,15 @@ class PiloteDynamique extends ChangeNotifier {
 /// aucune alerte pour eux, ni pour ceux que la visio annonce pendant
 /// [AppMouvement.calmeEntree] apres (elle ne donne pas toujours tout le monde
 /// d'un coup). Ensuite, chaque personne qui n'etait pas dans la liste
-/// precedente (hors soi et hors qui conduit) est une arrivee ; une personne
-/// qui part puis revient arrive de nouveau.
+/// precedente (hors soi et hors qui conduit) est une arrivee ; une personne qui
+/// part puis revient arrive de nouveau.
 ///
-/// SALLE-L14-L15 (SPEC salle §1.2, PDF du 01/12 p. 2 : « elle signale aussi
-/// quand quelqu'un sort ») : une personne absente de la liste depuis
-/// [attenteDepart] est un depart ([departs]) ; revenue avant, elle ne produit
-/// aucun message (ni depart ni arrivee) : une coupure de reseau de quelques
-/// secondes ne se lit pas comme un depart suivi d'un retour.
+/// Une personne absente de la liste depuis [attenteDepart] est un depart
+/// ([departs]) ; revenue avant, elle ne produit aucun message (ni depart ni
+/// arrivee) : une coupure de reseau de quelques secondes ne se lit pas comme un
+/// depart suivi d'un retour.
 class SuiviArrivees {
-  /// Le temps d'absence avant d'annoncer un depart (SPEC salle §1.2).
+  /// Le temps d'absence avant d'annoncer un depart.
   static const Duration attenteDepart = Duration(seconds: 8);
 
   Set<String>? _vus;
@@ -375,7 +370,6 @@ class SuiviArrivees {
   int get presents => _vus?.length ?? 0;
 
   /// Les participants qui viennent d'entrer, dans l'ordre de la liste.
-  /// [ecoule] : le temps du pilote ([PiloteDynamique.ecoule]).
   List<ParticipantSalle> observer(
     List<ParticipantSalle> liste, {
     Duration ecoule = Duration.zero,
@@ -442,9 +436,9 @@ class SuiviArrivees {
 /// La famille des alertes d'arrivee : elles se regroupent (+1, +2).
 const String groupeArrivees = 'arrivees';
 
-/// DYNAMIQUE-CHRONO-2, point 5 : « les arrivees d'eleves (+1, +2... animees) ».
-/// Le nombre roule tant que l'alerte est montree ; le prenom n'est dit que
-/// pour une seule arrivee. Aucun son.
+/// Point 5 : « les arrivees d'eleves (+1, +2... animees) ». Le nombre roule
+/// tant que l'alerte est montree ; le prenom n'est dit que pour une seule
+/// arrivee. Aucun son.
 void annoncerArrivees(PiloteDynamique pilote, List<String> prenoms) {
   if (prenoms.isEmpty) return;
   final AlerteChrono? montree = pilote.alerte;
@@ -480,9 +474,8 @@ void annoncerArrivees(PiloteDynamique pilote, List<String> prenoms) {
 /// La famille des alertes de depart : elles se regroupent (−1, −2).
 const String groupeDeparts = 'departs';
 
-/// SALLE-L14-L15 (PDF du 01/12 p. 2 : « elle signale aussi quand quelqu'un
-/// sort ») : « −1 » et le prenom pour un seul depart, « −2 » sans prenom
-/// ensuite ; [presents] : combien restent (« 3 dans la salle »). Aucun son.
+/// « −1 » et le prenom pour un seul depart, « −2 » sans prenom ensuite ;
+/// [presents] : combien restent (« 3 dans la salle »). Aucun son.
 void annoncerDeparts(
   PiloteDynamique pilote,
   List<String> prenoms, {
@@ -553,7 +546,6 @@ abstract interface class CommandesPause {
 ///   est passee).
 /// - Serveur d'avant PAUSE-SERVEUR : `proposerA` est nul, aucune proposition.
 class PilotePause {
-  /// Cree le pilote de la pause.
   PilotePause({
     required this.dynamique,
     required this.maintenant,
@@ -563,7 +555,7 @@ class PilotePause {
 
   static bool _jamais() => false;
 
-  /// L17 : le tutoiement de la salle (Interface guidee), lu au moment de dire.
+  /// Le tutoiement de la salle (Interface guidee), lu au moment de dire.
   final bool Function() _tutoie;
 
   /// La barre qui montre les alertes.
@@ -578,7 +570,7 @@ class PilotePause {
   /// Le delai avant de reposer une proposition restee sans reponse quand le
   /// serveur ne rend pas le reglage de la direction (`rappelMinutes`, lu de
   /// `seance.pause_rappel_minutes` : serveur ancien) ; sinon c'est ce reglage
-  /// qui fait foi (SERVEUR-PETITS, D-042), voir [delaiSansReponse].
+  /// qui fait foi, voir [delaiSansReponse].
   static const Duration rappelSansReponse = Duration(minutes: 5);
 
   /// Le delai avant de reposer une proposition restee sans reponse : le
@@ -679,9 +671,7 @@ class PilotePause {
         AlerteChrono(
           id: 'pause-fin-${_debutVu?.millisecondsSinceEpoch}',
           titre: d.pauseFinie,
-          // L17 (directeur, PDF du 01/12, p. 2 : « quand c'est l'heure de
-          // revenir il le dit et informe que les micros disponibles ») : la
-          // salle avait ferme le micro au debut de la pause.
+          // La salle avait ferme le micro au debut de la pause.
           detail: _tutoie()
               ? t.salle.scenePause.tu.finMessage
               : t.salle.scenePause.finMessage,
@@ -963,12 +953,11 @@ class PilotePause {
   }
 }
 
-/// Les essais d'une commande que la salle envoie seule (revue du 13/11/2026,
-/// I7). Apres un echec, l'essai suivant attend [AppDelais.essaiSeulAttente],
-/// puis le double a chaque echec ; apres [PilotePause.essaisSeuls] echecs,
-/// plus aucun essai tant que la personne n'a pas fait le geste ([relancer]).
-/// Le compte repart de zero quand l'objet change (une autre pause, une autre
-/// heure de priere).
+/// Les essais d'une commande que la salle envoie seule. Apres un echec, l'essai
+/// suivant attend [AppDelais.essaiSeulAttente], puis le double a chaque echec ;
+/// apres [PilotePause.essaisSeuls] echecs, plus aucun essai tant que la
+/// personne n'a pas fait le geste ([relancer]). Le compte repart de zero quand
+/// l'objet change (une autre pause, une autre heure de priere).
 class _EssaisSeuls {
   Object? _pour;
   int _echecs = 0;
@@ -1014,15 +1003,14 @@ const String groupeRecitation = 'recitation';
 /// La cle de la marque de l'appel recu (jusqu'au toucher de la barre).
 const String cleAppelRecu = 'appel-recu';
 
-/// DYNAMIQUE-CHRONO-2, point 5 : « {Prenom} recite » ; un prenom que celui
-/// qui regarde ne connait pas se dit « Un eleve recite ».
+/// Point 5 : « {Prenom} recite » ; un prenom que celui qui regarde ne connait
+/// pas se dit « Un eleve recite ».
 String titreRecitation(String prenom) => prenom.trim().isEmpty
     ? t.salle.dynamique.unEleveRecite
     : t.tc.classe.recitation.actif(prenom: prenom);
 
-/// DYNAMIQUE-CHRONO-2, point 5 : l'appel recu par l'eleve, dans sa barre, en
-/// plus du son et de la vibration ; sa marque reste jusqu'a ce qu'il touche
-/// la barre.
+/// Point 5 : l'appel recu par l'eleve, dans sa barre, en plus du son et de la
+/// vibration ; sa marque reste jusqu'a ce qu'il touche la barre.
 AlerteChrono alerteAppelRecu({required bool tutoie, required int numero}) {
   final String titre = tutoie
       ? t.salle.gestes.appelRecuTitreTutoie

@@ -1,16 +1,16 @@
-// FAC-F-01 : l'acces suspendu pour paiement (migration 20261018170000).
+// L'acces suspendu pour paiement (migration 20261018170000).
 //
 // Ce que ces tests tiennent :
-// - l'enfant lit « Accès à cette classe temporairement indisponible. Ton
-//   tuteur peut gérer l'accès. » et jamais une cause, un montant ni le mot
-//   « paiement » ;
+// - l'enfant lit « Accès à cette classe temporairement indisponible. Ton tuteur
+// peut gérer l'accès. » et jamais une cause, un montant ni le mot « paiement »
+// ;
 // - le tuteur lit le motif et dispose du bouton Payer, qui mene a la recharge
-//   existante avec l'eleve deja coche ;
+// existante avec l'eleve deja coche ;
 // - l'eleve adulte lit son propre motif et le meme bouton ;
 // - l'adaptateur ne rend a l'enfant aucune place (le serveur ne la lui donne
-//   pas) et la rend au tuteur ;
+// pas) et la rend au tuteur ;
 // - les trois notifications (relance, suspension, retablissement) ont un
-//   libelle, un type et la destination Payer.
+// libelle, un type et la destination Payer.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

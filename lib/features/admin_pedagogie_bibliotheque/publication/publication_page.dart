@@ -1,23 +1,23 @@
-/// CAP29-D : verifier et publier (spec CAP-29 §3.5, §4.3, maquette M03).
+/// CAP29-D : verifier et publier.
 ///
 /// L'ecran reunit ce qu'il faut pour decider : la source et le fichier, la
-/// revue des droits (la fonction unique de revue, atteinte aussi par
-/// « Completer les droits » de la fiche), et le controle de la version.
+/// revue des droits (la fonction unique de revue, atteinte aussi par «
+/// Completer les droits » de la fiche), et le controle de la version.
 ///
 /// - **Chaque critere est rendu par le serveur** (valide, bloque, pas encore
-///   evalue) ; aucun compteur code en dur, aucun critere presume valide.
+/// evalue) ; aucun compteur code en dur, aucun critere presume valide.
 /// - **« Publier la version » n'est jamais grise** : tant que le serveur n'a
-///   pas tout valide, le bouton reste actif et la phrase du blocage est
-///   visible a cote, avec la liste de ce qui bloque et comment le lever (la
-///   maquette M03 montre un bouton desactive : elle n'est pas copiee).
+/// pas tout valide, le bouton reste actif et la phrase du blocage est visible a
+/// cote, avec la liste de ce qui bloque et comment le lever (la maquette M03
+/// montre un bouton desactive : elle n'est pas copiee).
 /// - Quand tout est valide, une **confirmation recapitulative** dit la portee
-///   et l'effet (version immuable, visible des classes attribuees) ; le succes
-///   n'est annonce qu'apres la reponse du serveur ; la publication est
-///   atomique, jamais a moitie.
+/// et l'effet (version immuable, visible des classes attribuees) ; le succes
+/// n'est annonce qu'apres la reponse du serveur ; la publication est atomique,
+/// jamais a moitie.
 /// - La publication n'est offerte qu'avec la capacite `peutPublier`, jamais
-///   selon un role ; sans elle, le controle reste consultable.
+/// selon un role ; sans elle, le controle reste consultable.
 /// - Idempotence : une cle par tentative, gardee tant que la publication n'a
-///   pas abouti (un reseau coupe ne publie pas deux fois).
+/// pas abouti (un reseau coupe ne publie pas deux fois).
 library;
 
 import 'dart:async';

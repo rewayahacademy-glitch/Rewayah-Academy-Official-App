@@ -1,11 +1,8 @@
 // Le sens d'ecriture d'une chaine, lu dans la chaine elle-meme.
 //
-// DOCK-X2-1 (complement de la fiche, defaut bidi anterieur) : une phrase
-// francaise posee dans une interface de droite a gauche (traduction arabe
-// absente, la chaine retombe sur le francais) recevait le sens de l'arbre ;
-// son point final, neutre, passait alors en tete (« .controle possible »).
-// Comme MUSHAF-DIR-1, la phrase garde le sens de SA langue : celui de son
-// premier caractere fort.
+// Une phrase francaise posee dans une interface de droite a gauche (traduction
+// arabe absente, la chaine retombe sur le francais) recevait le sens de l'arbre
+// ; son point final, neutre, passait alors en tete (« .controle possible »).
 
 import 'package:flutter/widgets.dart'
     show BuildContext, Directionality, TextAlign, TextDirection;

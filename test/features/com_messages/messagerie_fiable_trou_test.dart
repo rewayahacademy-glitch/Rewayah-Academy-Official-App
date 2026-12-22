@@ -1,13 +1,11 @@
-// PE-D1 MESSAGERIE-FIABLE, relecture adverse 2 de la PR 657 (20/11/2026) :
-// - jamais de fil troue : plus de 50 messages arrives entre deux relectures
-//   (la nouvelle page ne recoupe plus l'ecran) sont comblés par les pages du
-//   trou, ou l'ecran repart des plus recents avec la rangee du haut ;
+// - jamais de fil troue : plus de 50 messages arrives entre deux relectures (la
+// nouvelle page ne recoupe plus l'ecran) sont comblés par les pages du trou, ou
+// l'ecran repart des plus recents avec la rangee du haut ;
 // - une session finie ne se dit pas « conversation fermee » ;
 // - la fin du fil (page vide, sans plus anciens) fait disparaitre la rangee
-//   (les messages sont en ajout seul : declencheur com_messages_ajout_seul) ;
+// (les messages sont en ajout seul : declencheur com_messages_ajout_seul) ;
 // - « Fichiers partages » garde les fichiers des pages chargees quand un
-//   message arrive, et montre le nouveau.
-// Donnees fictives seulement.
+// message arrive, et montre le nouveau. Donnees fictives seulement.
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';

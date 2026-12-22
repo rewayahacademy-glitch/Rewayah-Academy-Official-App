@@ -1,5 +1,5 @@
-// L'adaptateur Supabase de la bibliotheque, cote administration (CAP-29),
-// sur les RPC `library_admin_capacites`, `library_get_catalogue`,
+// L'adaptateur Supabase de la bibliotheque, cote administration, sur les RPC
+// `library_admin_capacites`, `library_get_catalogue`,
 // `library_get_catalogue_facettes`, `library_get_detail` et
 // `admin_library_review_rights`, plus le depot R2 de la fonction Edge
 // `bibliotheque-upload` ([BibliothequeUploadSupabase]).
@@ -7,11 +7,11 @@
 // Les ecritures passent par les RPC de la migration 20261016100700 :
 // `library_creer_brouillon`, `library_nouvelle_version`,
 // `library_controler_version`, `library_publier_version`,
-// `library_classes_attribuables`, `library_attribuer` et `library_retirer`.
-// Les criteres de controle et la publiabilite sont ceux du serveur. La mise a
-// jour de la fiche (`mettreAJour`) passe par `library_mettre_a_jour`
-// (RACCORDEMENT-1016, migration 20261016102100), sous controle de revision ;
-// le serveur rend `peutModifier` tant que le support n'est pas retire.
+// `library_classes_attribuables`, `library_attribuer` et `library_retirer`. Les
+// criteres de controle et la publiabilite sont ceux du serveur. La mise a jour
+// de la fiche (`mettreAJour`) passe par `library_mettre_a_jour`, sous controle
+// de revision ; le serveur rend `peutModifier` tant que le support n'est pas
+// retire.
 
 import 'dart:convert';
 import 'dart:typed_data';

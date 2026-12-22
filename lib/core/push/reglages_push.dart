@@ -1,5 +1,5 @@
-// PUSH-1 : la lecture des reglages et les trois gestes (activer, retirer,
-// regler une categorie). Logique sans widget, testee seule.
+// La lecture des reglages et les trois gestes (activer, retirer, regler une
+// categorie). Logique sans widget, testee seule.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -10,11 +10,11 @@ import 'navigateur_push.dart';
 import 'port_push.dart';
 import 'push_supabase.dart';
 
-/// La cle de la memoire de l'appareil : la demande de la premiere connexion
-/// a deja recu sa reponse (NOTIF-DEFAUT).
+/// La cle de la memoire de l'appareil : la demande de la premiere connexion a
+/// deja recu sa reponse.
 const String cleMemoireInvitationPush = 'rewayah.notifications.invitation';
 
-/// H14 : la cle de la memoire de l'appareil pour un moment de la demande.
+/// La cle de la memoire de l'appareil pour un moment de la demande.
 String cleMemoireMoment(MomentPush moment) {
   final String? code = moment.code;
   return code == null
@@ -22,10 +22,10 @@ String cleMemoireMoment(MomentPush moment) {
       : '$cleMemoireInvitationPush.$code';
 }
 
-/// H14 : oublie les reponses de cet appareil a la demande. Appele quand la
-/// deconnexion retire l'abonnement de l'appareil : la personne suivante qui
-/// se connecte ici est invitee a son tour (sans cela, la reponse « deja
-/// demande » survivait a l'abonnement retire, et l'appareil restait muet).
+/// Oublie les reponses de cet appareil a la demande. Appele quand la
+/// deconnexion retire l'abonnement de l'appareil : la personne suivante qui se
+/// connecte ici est invitee a son tour (sans cela, la reponse « deja demande »
+/// survivait a l'abonnement retire, et l'appareil restait muet).
 void oublierInvitationsPush() {
   for (final MomentPush m in MomentPush.values) {
     effacerMemoireAppareil(cleMemoireMoment(m));
@@ -36,12 +36,12 @@ void oublierInvitationsPush() {
 final Provider<NavigateurPush> navigateurPushProvider =
     Provider<NavigateurPush>((Ref ref) => const NavigateurPushSysteme());
 
-/// H14-B : l'installation de l'application web ; remplacee par les tests.
+/// L'installation de l'application web ; remplacee par les tests.
 final Provider<InstallationApplication> installationProvider =
     Provider<InstallationApplication>((Ref ref) => const InstallationSysteme());
 
-/// H14-B : ce que permet cet appareil pour installer l'application, relu a
-/// chaque ouverture de la page ou d'un lien.
+/// Ce que permet cet appareil pour installer l'application, relu a chaque
+/// ouverture de la page ou d'un lien.
 final FutureProvider<EtatInstallation> etatInstallationProvider =
     FutureProvider.autoDispose<EtatInstallation>(
       (Ref ref) => ref.watch(installationProvider).etat(),

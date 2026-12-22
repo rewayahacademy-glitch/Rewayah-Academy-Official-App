@@ -4,9 +4,9 @@
 # par exemple `eleve.accueil.rejoindre`
 # (docs/archive/2026-09-pre-remise-a-plat/architecture/etape-2-core-flutter.md section 5).
 #
-# `flat_map` est indispensable : le composant AudioLabel resout un fichier son
-# a partir de la MEME chaine de cle que le texte, pour que les deux ne puissent
-# pas diverger.
+# `flat_map` reste faux : la table recopie chaque texte une seconde fois, et
+# elle partait dans le premier telechargement de chaque famille. Le composant
+# AudioLabel, qui lit un texte par sa cle, a ses sept cles dans `cle_audio.dart`.
 
 base_locale: fr
 fallback_strategy: base_locale
@@ -21,7 +21,7 @@ translate_var: t
 enum_name: AppLocale
 class_name: Traductions
 
-flat_map: true
+flat_map: false
 timestamp: false
 # Pas de nombre de chaines dans l'en-tete genere : cette ligne changeait a chaque
 # cle ajoutee et mettait en conflit toutes les PR qui touchent aux textes

@@ -1,7 +1,5 @@
-// V1-E-ELEVES-FAMILLES : modeles immuables des listes Eleves et Familles, de
-// l'arbre d'une famille et du journal (CONTRAT-V1 §3.2). Format exact : les
-// exemples JSON du contrat. Aucune valeur n'est devinee : un champ absent
-// reste nul.
+// Format exact : les exemples JSON du contrat. Aucune valeur n'est devinee : un
+// champ absent reste nul.
 
 import '../identite/lien_titulaire.dart';
 import 'modeles_personnes.dart';
@@ -86,7 +84,7 @@ ClasseCourte? _classe(Object? v) {
   );
 }
 
-/// La situation d'un eleve : une liste de la page Eleves chacune (LOT 3).
+/// La situation d'un eleve : une liste de la page Eleves chacune.
 enum SituationEleve {
   /// Accepte, sans classe, aucune demande d'horaire vivante.
   aPlacer,
@@ -177,7 +175,7 @@ class DepartEleve {
     );
   }
 
-  /// La date d'effet (AAAA-MM-JJ).
+  /// La date d'effet.
   final String le;
 
   /// La nature serveur.
@@ -251,18 +249,17 @@ class LigneEleve {
     );
   }
 
-  /// L'identifiant de la personne qui s'occupe de la famille (filtre « Qui
-  /// s'en occupe », LOT 3B ligne 86).
+  /// L'identifiant de la personne qui s'occupe de la famille.
   final String? responsableId;
 
-  /// La derniere relance « Envoyer les horaires » reussie (LOT 3B, lignes
-  /// 65/72) : la verite du geste ecrite sur la ligne.
+  /// La derniere relance « Envoyer les horaires » reussie : la verite du geste
+  /// ecrite sur la ligne.
   final DateTime? relanceLe;
 
   /// L'etat serveur (`private.ge_etat_eleve`) : la phrase d'etat (ligne 16).
   final EtatEleve? etat;
 
-  /// La situation : la liste ou l'eleve se trouve (LOT 3, ligne 20).
+  /// La situation : la liste ou l'eleve se trouve.
   final SituationEleve situation;
 
   /// La plus ancienne demande d'horaire vivante (situation `demandes`).
@@ -284,7 +281,6 @@ class LigneEleve {
   /// L'identifiant du profil d'eleve.
   final String id;
 
-  /// Le matricule `RA-26-0000`.
   final String matricule;
 
   /// Le prenom.
@@ -552,20 +548,20 @@ class NoeudAdulte {
   /// Statut d'une invitation en cours (second adulte).
   final String? invitationStatut;
 
-  /// Le role du compte (`guardian`, `student`), tel que le serveur le rend
-  /// (`lire_famille`, V1-FAMILLE-GESTES) ; nul s'il ne le rend pas.
+  /// Le role du compte (`guardian`, `student`), tel que le serveur le rend ;
+  /// nul s'il ne le rend pas.
   final String? role;
 
   /// Un profil d'eleve adulte retire existe : il se retablit, il ne se recree
-  /// pas (`lire_famille`, V1-FAMILLE-GESTES).
+  /// pas.
   final bool profilRetire;
 
   /// Vrai pour un compte de tuteur.
   bool get tuteur => role == 'guardian';
 }
 
-/// Un profil retire comme profil en double (`lire_famille.doublesRetires`,
-/// V1-FAMILLE-GESTES) : qui, quand, et le profil garde de la meme personne.
+/// Un profil retire comme profil en double : qui, quand, et le profil garde de
+/// la meme personne.
 class DoubleRetire {
   /// Cree.
   const DoubleRetire({
@@ -653,7 +649,7 @@ class NoeudEnfant {
   /// dossier (ligne 16).
   final EtatEleve? etat;
 
-  /// La situation, le meme mot que la liste (LOT 3B).
+  /// La situation, le meme mot que la liste.
   final SituationEleve situation;
 
   /// Le profil d'eleve.
@@ -810,7 +806,7 @@ class Famille {
   /// Les 20 dernieres lignes du journal.
   final List<LigneJournal> journal;
 
-  /// Les profils retires comme doubles (V1-FAMILLE-GESTES).
+  /// Les profils retires comme doubles.
   final List<DoubleRetire> doublesRetires;
 }
 
@@ -861,10 +857,10 @@ class DossierEleve {
     );
   }
 
-  /// Le fuseau IANA du foyer (LOT 3B, ligne 12).
+  /// Le fuseau IANA du foyer.
   final String? fuseau;
 
-  /// La situation, le meme mot que la liste (LOT 3B, `private.ge_situation`).
+  /// La situation, le meme mot que la liste.
   final SituationEleve situation;
 
   /// La langue de cours (code), pour la ligne d'identite du dossier (ligne 9).

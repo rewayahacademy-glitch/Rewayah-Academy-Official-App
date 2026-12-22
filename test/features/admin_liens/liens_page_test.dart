@@ -1,9 +1,5 @@
-// LIENS-PROMOTION (directeur, 22/12/2026) : un lien par personne ou page, créé
-// seul ou en lot, copié prêt à envoyer, et ses résultats classés ou rangés par
-// endroit.
-//
-// Avec CAPTURE_DIR, les mêmes parcours écrivent leurs images pour
-// `docs/current/captures/E2E/liens-promotion/`.
+// Un lien par personne ou page, créé seul ou en lot, copié prêt à envoyer, et
+// ses résultats classés ou rangés par endroit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

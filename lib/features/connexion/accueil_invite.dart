@@ -57,8 +57,7 @@ enum RoleInvite {
   /// Le candidat d'un formulaire importe.
   candidat('candidat'),
 
-  /// Un collaborateur de la direction (role `associe`, V0-DIAG-EQUIPE,
-  /// 28/11/2026) : son code mene a `/inscription/associe`.
+  /// Un collaborateur de la direction : son code mene a `/inscription/associe`.
   associe('associe');
 
   const RoleInvite(this.valeur);
@@ -101,9 +100,9 @@ class InvitationAccueil {
   final String? prenomInvitant;
 
   /// Le code de l'invitation d'enseignant de CETTE adresse, retrouve par le
-  /// serveur (INVITATION-CODE-ACCUEIL, 14/11/2026), ou nul. Il permet a la
-  /// personne arrivee par Google ou par « Retrouver mon acces » d'etre menee a
-  /// son inscription sans recopier un code.
+  /// serveur, ou nul. Il permet a la personne arrivee par Google ou par «
+  /// Retrouver mon acces » d'etre menee a son inscription sans recopier un
+  /// code.
   final String? code;
 }
 
@@ -130,9 +129,8 @@ abstract interface class PortAccueilInvite {
   /// L'invitation de la session sans profil, ou `null`. Une panne remonte.
   Future<InvitationAccueil?> lire();
 
-  /// Accepte l'invitation de foyer en creant le compte (decision du directeur
-  /// du 09/11/2026 : le profil nait a l'acceptation, dans le foyer qui
-  /// invite). [cle] rend la nouvelle tentative sure. Une panne remonte.
+  /// Accepte l'invitation de foyer en creant le compte. [cle] rend la nouvelle
+  /// tentative sure. Une panne remonte.
   Future<IssueReponseInvite> accepter({
     required String prenom,
     required String nom,
@@ -184,9 +182,9 @@ class _PorteAccueilInviteState extends ConsumerState<PorteAccueilInvite> {
       if (invitation == null) return widget.enfant;
       // Un candidat connecte (Google, lien ou code), sans profil, avec une
       // invitation de candidat en attente pour son adresse : directement le
-      // depot de candidature, comme le lien `candidature=1` (CAND-04), jamais
-      // « Pour qui creez-vous ce compte ? ». La marque est posee ici, avant le
-      // rendu de l'inscription, qui la lit pour ouvrir l'ecran de l'invitation.
+      // depot de candidature, comme le lien `candidature=1`, jamais « Pour qui
+      // creez-vous ce compte ? ». La marque est posee ici, avant le rendu de
+      // l'inscription, qui la lit pour ouvrir l'ecran de l'invitation.
       if (invitation.role == RoleInvite.candidat) {
         retenirInvitationEnCours(candidature: true);
         return widget.enfant;

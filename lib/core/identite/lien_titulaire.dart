@@ -1,9 +1,3 @@
-// V1-NOMS-DOUBLES (directeur, 29/11/2026) : « Assumer automatiquement que les
-// enfants sont les fils du tuteur est une erreur : un tuteur peut inscrire des
-// proches, des nieces, des cousins qui sont sous sa responsabilite mais pas
-// forcement le meme nom de famille. » Le lien entre le titulaire et l'enfant se
-// demande ; il part avec la demande (`lien_titulaire`, `lien_precision`) et
-// les lectures de la direction le rendent (arbre de la famille, dossier).
 
 /// Le lien du titulaire avec un enfant. Les valeurs de [valeurSql] sont celles
 /// du CHECK de `candidature_apprenants.lien_titulaire`.

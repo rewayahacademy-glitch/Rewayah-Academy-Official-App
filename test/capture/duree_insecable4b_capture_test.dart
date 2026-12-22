@@ -1,14 +1,13 @@
-// DUREE-INSECABLE-4 (reprise apres relecture adverse) : captures sur les
-// PAGES REELLES, et non plus sur la carte seule.
+// Captures sur les PAGES REELLES, et non plus sur la carte seule.
 //
 // - Ma classe adulte (demonstration adulte) : 1440 clair LTR, 390 clair LTR,
-//   390 sombre RTL, 320 texte x2 sombre RTL, 390 Interface guidee clair RTL ;
-// - Mode Accessibilite (Mariam, Idriss) : 1440 clair RTL, 320 texte x2
-//   sombre RTL, 390 Interface guidee sombre LTR ;
-// - Comptes (administration), repliee en cartes : 800 clair LTR et 320
-//   texte x2 sombre RTL ; la colonne « 12 jours » est jointe sans ancre de
-//   sens au milieu (la marque est invisible : la preuve est le test
-//   `duree_insecable_4_test.dart`, la capture montre le rendu).
+// 390 sombre RTL, 320 texte x2 sombre RTL, 390 Interface guidee clair RTL ;
+// - Mode Accessibilite (Mariam, Idriss) : 1440 clair RTL, 320 texte x2 sombre
+// RTL, 390 Interface guidee sombre LTR ;
+// - Comptes (administration), repliee en cartes : 800 clair LTR et 320 texte x2
+// sombre RTL ; la colonne « 12 jours » est jointe sans ancre de sens au milieu
+// (la marque est invisible : la preuve est le test
+// `duree_insecable_4_test.dart`, la capture montre le rendu).
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

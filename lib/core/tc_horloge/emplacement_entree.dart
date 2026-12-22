@@ -8,7 +8,7 @@ import '../video/pre_vol.dart' show seuleAvantSalleOuverte;
 import 'mon_horloge.dart';
 import 'session_clock_vm.dart';
 
-/// Qui regarde l'emplacement d'entree (CL-4.2).
+/// Qui regarde l'emplacement d'entree.
 enum RoleEntree {
   /// Eleve en interface standard.
   eleve,
@@ -16,7 +16,7 @@ enum RoleEntree {
   /// Eleve en Interface guidee.
   eleveGuide,
 
-  /// Enseignant : « Rejoindre la salle » (CTA-FIN-1), par la preparation.
+  /// Enseignant : « Rejoindre la salle », par la preparation.
   enseignant,
 }
 
@@ -197,10 +197,10 @@ class EmplacementEntree {
             : t.classe.entree.annonce.attente,
         dst: dst,
       ),
-      // FN-027 (01/11/2026) : pendant la seance, le temps restant jusqu'a la
-      // fin prevue, sur toutes les cartes qui lisent cet emplacement (Journee
-      // de l'enseignant, Accueil de l'adulte, Ma classe). Le minuteur de
-      // l'ecran avance a chaque minute pleine (`CadenceSeance`).
+      // Pendant la seance, le temps restant jusqu'a la fin prevue, sur toutes
+      // les cartes qui lisent cet emplacement (Journee de l'enseignant, Accueil
+      // de l'adulte, Ma classe). Le minuteur de l'ecran avance a chaque minute
+      // pleine (`CadenceSeance`).
       PhaseSeance.enCours => _bouton(
         role,
         EtatEntree.enDirect,
@@ -214,7 +214,7 @@ class EmplacementEntree {
         annonce: t.classe.entree.enDirect,
         dst: dst,
       ),
-      // R6 : jamais de nombre negatif, « Temps prevu ecoule ».
+      // Jamais de nombre negatif, « Temps prevu ecoule ».
       PhaseSeance.prolongee => _bouton(
         role,
         EtatEntree.enDirect,
@@ -232,14 +232,12 @@ class EmplacementEntree {
         nomClasse,
         detail: imminent
             ? t.classe.entree.salleOuverteImminent
-            // C1-FENETRE (03/12/2026) : avant T-5, c'est l'avant-salle (essai
-            // de la camera et du micro) ; la salle ouvre 5 minutes avant.
-            // SALLE-20-ENSEIGNANT (11/12/2026) : pas pour l'enseignant, dont
-            // la salle s'ouvre avec l'avant-salle.
+            // Avant T-5, c'est l'avant-salle (essai de la camera et du micro) ;
+            // la salle ouvre 5 minutes avant. Pas pour l'enseignant, dont la
+            // salle s'ouvre avec l'avant-salle.
             : seuleAvantSalleOuverte(reste, enseignant: enseignant)
             ? phraseAvecValeur(
-                // L'eleve en Interface guidee est tutoye (revue du pilote,
-                // 04/12/2026, point 3).
+                // L'eleve en Interface guidee est tutoye.
                 (String d) => tutoiement
                     ? t.avantSalle.tu.entreeEssai(duree: d)
                     : t.avantSalle.entreeEssai(duree: d),
@@ -290,9 +288,8 @@ class EmplacementEntree {
   /// Vrai quand « Reessayer » occupe l'emplacement (hors ligne, lecture).
   final bool reessayer;
 
-  /// C1-FENETRE : vrai de T-20 a T-5, quand le bouton mene a l'avant-salle
-  /// (essai de la camera et du micro) et que la classe n'est pas encore
-  /// ouverte.
+  /// Vrai de T-20 a T-5, quand le bouton mene a l'avant-salle (essai de la
+  /// camera et du micro) et que la classe n'est pas encore ouverte.
   final bool essaiSeulement;
 
   /// Vrai quand l'emplacement est un bouton.
@@ -337,9 +334,8 @@ class EmplacementEntree {
       role: role,
       etat: etat,
       forme: FormeEntree.bouton,
-      // C1-FENETRE (arbitrage du pilote, 03/12/2026, consigne 34) : de T-20 a
-      // T-5, le bouton dit ce qu'il fait (essayer la camera et le micro) ;
-      // a T-5, il redevient « Rejoindre la salle ».
+      // De T-20 a T-5, le bouton dit ce qu'il fait (essayer la camera et le
+      // micro) ; a T-5, il redevient « Rejoindre la salle ».
       libelle: essaiSeulement
           ? t.avantSalle.essayerBouton
           : enseignant
@@ -349,12 +345,7 @@ class EmplacementEntree {
           ? t.avantSalle.essayerLecteur(classe: nomClasse)
           : enseignant
           ? t.enseignant.journee.rejoindreSalleLecteur(classe: nomClasse)
-          : t.classe.entree.rejoindreLecteur(
-              deClasse: deDevant(
-                nomClasse,
-                cle: 'classe.entree.rejoindreLecteur',
-              ),
-            ),
+          : t.classe.entree.rejoindreLecteur(deClasse: deDevant(nomClasse)),
       detail: detail,
       annonce: annonce,
       avisDst: dst,
@@ -376,9 +367,9 @@ class EmplacementEntree {
 
 /// Le compte a rebours de l'eleve et du tuteur : « Cours dans 3 h 28 », puis,
 /// au-dela du jour, « Cours demain a 19:00 » ou « Cours dans 4 jours », jamais
-/// « Cours dans 110 h 14 » (directeur, 12/11/2026). [debut] : l'heure du
-/// profil, jamais celle de l'appareil. RTL-ISOL-1 : chaque valeur passe par
-/// [phraseAvecValeur] (« الدرس بعد 3 h 28 », jamais « h 28 3 »).
+/// « Cours dans 110 h 14 ». [debut] : l'heure du profil, jamais celle de
+/// l'appareil. Chaque valeur passe par [phraseAvecValeur] (« الدرس بعد 3 h 28
+/// », jamais « h 28 3 »).
 String _coursDans(Duration reste, DateTime debut) {
   // Sous le jour, la duree reste celle d'avant (a la minute, tronquee) : seul
   // le franchissement du jour change de mot.
@@ -403,13 +394,12 @@ String _coursDans(Duration reste, DateTime debut) {
   );
 }
 
-/// La ligne de contexte de l'enseignant, au format d'E11 : « Dans 1 h 24 »
-/// (ENSEIGNANT-2026-09-26, E11), et non « Cours dans 1 h 24 ».
+/// La ligne de contexte de l'enseignant, au format d'E11 : « Dans 1 h 24 », et
+/// non « Cours dans 1 h 24 ».
 ///
 /// Le formateur unique ([LibellesGroupe.compteAReboursAvec]) avec les mots de
 /// l'enseignant : au-dela du jour, « Demain a 19:00 » ou « Dans 4 jours »,
-/// jamais « Dans 116 h 52 » (directeur, 30/10/2026). [debut] : l'heure locale
-/// du cours.
+/// jamais « Dans 116 h 52 ». [debut] : l'heure locale du cours.
 String _dansEnseignant(Duration reste, DateTime debut) =>
     LibellesGroupe.compteAReboursAvec(
       reste,

@@ -1,17 +1,16 @@
-// L'historique des seances passees de l'eleve adulte (DASH-EA-PROD) : la
-// page dediee qu'ouvre « Voir tout » des dernieres seances de l'Accueil
-// adulte (DASH_STRATEGIE.md D6, §3.7 rang 4).
+// L'historique des seances passees de l'eleve adulte : la page dediee qu'ouvre
+// « Voir tout » des dernieres seances de l'Accueil adulte.
 //
 // Aucun composant neuf : `PageShell` (titre, retour, bandeau hors ligne),
 // `BlocAsynchrone` + `Skeleton` (chargement, echec avec « Reessayer »,
-// indisponible sans), `EmptyState` (vide subi), `EtatSysteme` (hors ligne)
-// et la liste des seances passees de l'Accueil (`ListeSeancesPassees`).
+// indisponible sans), `EmptyState` (vide subi), `EtatSysteme` (hors ligne) et
+// la liste des seances passees de l'Accueil (`ListeSeancesPassees`).
 //
-// Le provider [historiqueSeancesAdulteProvider] lit le port de l'eleve
-// adulte (`port_espace_adulte.dart`), branche par `lib/main.dart` : toutes
-// les seances tenues de l'eleve, par pages serveur. Sans adaptateur, il rend
-// `CapaciteIndisponible`, que la page dit comme tel (D10 : rien d'invente).
-// La demonstration le surcharge (K-28).
+// Le provider [historiqueSeancesAdulteProvider] lit le port de l'eleve adulte
+// (`port_espace_adulte.dart`), branche par `lib/main.dart` : toutes les seances
+// tenues de l'eleve, par pages serveur. Sans adaptateur, il rend
+// `CapaciteIndisponible`, que la page dit comme tel (D10 : rien d'invente). La
+// demonstration le surcharge (K-28).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,19 +51,16 @@ class HistoriqueSeancesAdultePage extends ConsumerWidget {
   /// Lignes du squelette : la forme d'une page de seances, sans fausse date.
   static const int lignesSquelette = 5;
 
-  /// La cle du bloc « rien a afficher » hors ligne (EA-HL-DOUBLE-1).
+  /// La cle du bloc « rien a afficher » hors ligne.
   static const Key sansDonneesKey = Key('adulte.historique.sansDonnees');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // HEURES-PROFIL H1 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    // Hors ligne se dit une fois (EA-HL-DOUBLE-1), comme l'Accueil : le
-    // bandeau de `PageShell` le dit ; des seances deja lues restent
-    // affichees, et sans elles le bloc dit ce qui manque. Une capacite
-    // absente reste dite indisponible.
+    // Hors ligne se dit une fois, comme l'Accueil : le bandeau de `PageShell`
+    // le dit ; des seances deja lues restent affichees, et sans elles le bloc
+    // dit ce qui manque. Une capacite absente reste dite indisponible.
     final AsyncValue<List<SeancePasseeAdulte>> lecture = lectureHorsLigne(
       ref.watch(historiqueSeancesAdulteProvider),
       horsLigne: horsLigne,

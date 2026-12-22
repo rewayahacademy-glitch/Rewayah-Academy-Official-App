@@ -1,20 +1,19 @@
-/// SUIVI-ATTENTE (S5) : « Me presenter », le geste de l'enseignant a
-/// l'affectation.
+/// « Me presenter », le geste de l'enseignant a l'affectation.
 ///
 /// Un message deja redige, modifiable, envoye par les **Messages existants**
 /// aux tuteurs des eleves mineurs de la classe et aux eleves adultes : une
-/// conversation par famille, ouverte par le serveur sur la paire qu'il
-/// autorise (`conversationsPourObjet`, `ouvrirConversation`, `envoyer`). Ce
-/// lot ne construit aucune messagerie.
+/// conversation par famille, ouverte par le serveur sur la paire qu'il autorise
+/// (`conversationsPourObjet`, `ouvrirConversation`, `envoyer`). Ce lot ne
+/// construit aucune messagerie.
 ///
 /// - **jamais de message prive a un mineur** : le serveur ne propose que des
-///   tuteurs et des adultes (un mineur n'est jamais une partie) ; l'ecran ne
-///   contacte rien d'autre que ce que le serveur propose ;
+/// tuteurs et des adultes (un mineur n'est jamais une partie) ; l'ecran ne
+/// contacte rien d'autre que ce que le serveur propose ;
 /// - **aucun echange de telephone ni de contact hors de l'application** : le
-///   rappel le dit, l'ecran n'en demande aucun ;
-/// - **jamais deux fois** : une famille qui a deja un echange avec
-///   l'enseignant ne recoit pas la presentation (comptee et dite), et la cle
-///   d'idempotence de chaque envoi reste la meme a chaque nouvel essai.
+/// rappel le dit, l'ecran n'en demande aucun ;
+/// - **jamais deux fois** : une famille qui a deja un echange avec l'enseignant
+/// ne recoit pas la presentation (comptee et dite), et la cle d'idempotence de
+/// chaque envoi reste la meme a chaque nouvel essai.
 ///
 /// Etats : chargement, contenu, vide (aucune famille ne peut recevoir de
 /// message), erreur (« Reessayer »), envoi en cours, envoye, echec partiel.

@@ -1,17 +1,10 @@
-/// RECRUT-ECRANS : ce que l'administration voit de la signature d'un dossier
-/// (contrat C-17 de la feuille de liaison, 10/10/2026).
+/// Ce que l'administration voit de la signature d'un dossier.
 ///
-/// **Ecart a la feuille, a arbitrer par Codex.** Le contrat C-17 place
-/// `statutContrat` et `statutAccuse` dans `DossierAValider` et
-/// `EtatDossier`, qui sont dans des fichiers `service_*.dart` (zone de
-/// Codex) ; la revue des dossiers lit d'ailleurs `PortRevueDossiers`, pas
-/// `ServiceValidation`. Ce port separe, cle par l'identifiant de dossier de la
-/// revue, evite de toucher un port existant sans ligne « accepte ». Quand
-/// Codex aura ajoute les deux champs aux ports existants, ce port peut
-/// disparaitre : l'ecran n'en lit que [StatutsSignature].
+/// Ce port separe, cle par l'identifiant de dossier de la revue, evite de
+/// toucher un port existant sans ligne « accepte ».
 ///
-/// Les statuts sont calcules par le serveur : jamais compares cote client a
-/// une constante de version.
+/// Les statuts sont calcules par le serveur : jamais compares cote client a une
+/// constante de version.
 library;
 
 import 'package:flutter/foundation.dart';

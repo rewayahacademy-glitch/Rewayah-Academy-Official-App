@@ -1,13 +1,13 @@
-// Lot O, sous-paquet 1 : l'entree dans l'observation et l'explication de
-// premiere utilisation (maquette V8 M2, logigramme V7). Chaque parcours part
-// d'une classe et se fait en TOUCHANT les boutons : « Observer la seance »,
-// « Comment ca marche ? », « Observer maintenant », « Pas maintenant », le
-// disque retour, « Reessayer ».
+// Sous-paquet 1 : l'entree dans l'observation et l'explication de premiere
+// utilisation (maquette V8 M2, logigramme V7). Chaque parcours part d'une
+// classe et se fait en TOUCHANT les boutons : « Observer la seance », « Comment
+// ca marche ? », « Observer maintenant », « Pas maintenant », le disque retour,
+// « Reessayer ».
 //
 // La classe est ici un double minimal : ses deux boutons appellent
-// `ouvrirObservation`, exactement le geste que le bloc Observation de la
-// classe (lot C, sous-paquet 2) doit poser. Le parcours depuis la vraie
-// navigation de l'application est dans `entree_observation_navigation_test`.
+// `ouvrirObservation`, exactement le geste que le bloc Observation de la classe
+// doit poser. Le parcours depuis la vraie navigation de l'application est dans
+// `entree_observation_navigation_test`.
 
 import 'dart:async';
 
@@ -55,11 +55,9 @@ final String _cleVue = clefExplicationVue('p1');
 /// dans la base).
 const Size _tailleSalle = Size(390, 844);
 
-/// Libelle du lien « Comment ca marche ? » de la classe double (le vrai
-/// libelle appartient au lot C).
+/// Libelle du lien « Comment ca marche ? » de la classe double.
 const String _commentCaMarche = 'Comment ca marche ?';
 
-/// La classe, reduite a son bloc Observation : les deux gestes du lot C.
 class _ClasseDouble extends StatelessWidget {
   const _ClasseDouble({required this.classeId, this.eleveId});
 
@@ -147,8 +145,8 @@ Future<void> _monter(
           theme: AppTheme.pour(interface, Brightness.light),
           darkTheme: AppTheme.pour(interface, Brightness.dark),
           themeMode: mode,
-          // Sens et echelle du texte des captures (EA-HL-DOUBLE-1d) ; par
-          // defaut, ceux de l'application.
+          // Sens et echelle du texte des captures ; par defaut, ceux de
+          // l'application.
           builder: (BuildContext contexte, Widget? app) => Directionality(
             textDirection: direction,
             child: MediaQuery(
@@ -708,9 +706,8 @@ void main() {
       expect(find.byType(PanneauObservationTuteur), findsOneWidget);
     });
 
-    // EA-HL-DOUBLE-1d : le reseau tombe apres la verification prealable.
-    // L'echec de l'entree, pose sous le bandeau, dit ce qui manque ; ni
-    // « Connexion impossible », ni « Verifiez votre connexion ».
+    // L'echec de l'entree, pose sous le bandeau, dit ce qui manque ; ni «
+    // Connexion impossible », ni « Verifiez votre connexion ».
     testWidgets('hors ligne pendant l\'entree : l\'echec ne redit pas le '
         'reseau sous le bandeau', (WidgetTester tester) async {
       final FauxPortVisite visites = FauxPortVisite(
@@ -870,9 +867,6 @@ void main() {
     });
   });
 
-  // EA-HL-DOUBLE-1d : l'echec de l'entree quand le reseau tombe apres la
-  // verification (revue EA-HL-DOUBLE-1c-R, mineur 3), dans tous ses formats ;
-  // et la verification hors ligne a 320 texte x2, LTR et RTL (mineur 2).
   // Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1d', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -989,9 +983,7 @@ void main() {
     }
   });
 
-  // EA-HL-DOUBLE-1c : Interface guidee et texte x2 de la verification de
-  // l'observation hors ligne (revue EA-HL-DOUBLE-1-R, m4). Sautees sans
-  // CAPTURE_DIR.
+  // Sautees sans CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1c', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -1020,9 +1012,9 @@ void main() {
     }
   });
 
-  // EA-HL-DOUBLE-1 (reprise) : captures de preuve de la verification de
-  // l'observation hors ligne : le motif dit ce qui manque, le bandeau seul
-  // dit le reseau. Sautees sans CAPTURE_DIR.
+  // Captures de preuve de la verification de l'observation hors ligne : le
+  // motif dit ce qui manque, le bandeau seul dit le reseau. Sautees sans
+  // CAPTURE_DIR.
   group('Capture EA-HL-DOUBLE-1', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

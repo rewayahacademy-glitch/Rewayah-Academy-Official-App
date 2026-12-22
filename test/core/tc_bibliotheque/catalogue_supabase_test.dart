@@ -1,4 +1,4 @@
-// N4 : la lecture des reponses du catalogue lecteur du serveur
+// La lecture des reponses du catalogue lecteur du serveur
 // (`bibliotheque_catalogue_lecteur`, `_recents_lecteur`, `_reprise_lecteur`).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/catalogue_supabase.dart';

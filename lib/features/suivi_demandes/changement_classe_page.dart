@@ -1,17 +1,15 @@
-/// ECHELLE-FAM-ETATS-1 : l'ecran de resultat d'une fusion ou d'un transfert,
-/// cote famille (R9, R10, R16, `DECISION-CLASSES-SIMULTANEES-2026-10-10.md`).
+/// L'ecran de resultat d'une fusion ou d'un transfert, cote famille.
 ///
-/// La famille y lit, pour un seul eleve : sa **nouvelle classe**, le **titre
-/// de son enseignant** et son **horaire**, dans le fuseau du foyer, avec la
-/// date du changement. Rien d'autre : **jamais le nombre de classes
-/// paralleles**, ni d'autres eleves, ni une phrase qui dise que des enfants
-/// sont ensemble ou separes (R4 corrigee : chaque enfant a simplement son
-/// suivi).
+/// La famille y lit, pour un seul eleve : sa **nouvelle classe**, le **titre de
+/// son enseignant** et son **horaire**, dans le fuseau du foyer, avec la date
+/// du changement. Rien d'autre : **jamais le nombre de classes paralleles**, ni
+/// d'autres eleves, ni une phrase qui dise que des enfants sont ensemble ou
+/// separes (R4 corrigee : chaque enfant a simplement son suivi).
 ///
 /// Etats : chargement (`Skeleton` dans `BlocAsynchrone`), contenu, vide (un
-/// changement qui n'est plus a afficher : `EmptyState`), erreur
-/// (`EtatSysteme`, « Reessayer »), hors ligne (le bandeau de `PageShell` ;
-/// `EtatSansDonnees` seulement si rien n'a pu etre lu).
+/// changement qui n'est plus a afficher : `EmptyState`), erreur (`EtatSysteme`,
+/// « Reessayer »), hors ligne (le bandeau de `PageShell` ; `EtatSansDonnees`
+/// seulement si rien n'a pu etre lu).
 library;
 
 import 'package:flutter/material.dart';
@@ -149,12 +147,7 @@ class _Resultat extends StatelessWidget {
           entete: Semantics(
             header: true,
             child: TexteSansCoupure(
-              c.titre(
-                dePrenom: deDevant(
-                  d.prenom,
-                  cle: 'suiviDemandes.changement.titre',
-                ),
-              ),
+              c.titre(dePrenom: deDevant(d.prenom)),
               style: textes.titleMedium ?? const TextStyle(),
             ),
           ),

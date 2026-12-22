@@ -1,6 +1,5 @@
-// EN-6 : captures de Premiers pas (ENS-01), du Profil (ENS-05) et de la photo
-// publique (ENS-05A). Jamais sans `CAPTURE_DIR` (voir
-// test/capture/LISEZ-MOI.md).
+// Captures de Premiers pas, du Profil et de la photo publique. Jamais sans
+// `CAPTURE_DIR`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

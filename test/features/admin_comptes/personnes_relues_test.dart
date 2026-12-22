@@ -1,9 +1,9 @@
-// Dette D2 (directeur, 07/11/2026) : « Dans l'admin, un profil retire reste
-// affiche jusqu'a la deconnexion. » Les listes de personnes de
-// l'administration sont gardees pour toute la session ; seule celle des
-// comptes etait relue apres une suppression. Ce test supprime un compte
-// depuis Comptes, puis verifie que chaque autre liste est relue. Sans le
-// signal `personnesModifieesProvider`, chaque compteur reste a 1 (ROUGE).
+// Dette D2 : « Dans l'admin, un profil retire reste affiche jusqu'a la
+// deconnexion. » Les listes de personnes de l'administration sont gardees pour
+// toute la session ; seule celle des comptes etait relue apres une suppression.
+// Ce test supprime un compte depuis Comptes, puis verifie que chaque autre
+// liste est relue. Sans le signal `personnesModifieesProvider`, chaque compteur
+// reste a 1 (ROUGE).
 
 import 'dart:async';
 

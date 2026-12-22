@@ -13,8 +13,7 @@ import 'modeles_enseignant.dart';
 /// Ce que le role Enseignant lit et ecrit.
 ///
 /// **Le contrat partage du lot « role Enseignant ».** Ecrit par l'Agent Z,
-/// consomme par les agents A a E, modifie par personne d'autre
-/// (`docs/archive/2026-09-pre-remise-a-plat/architecture/TEACHER_FILE_OWNERSHIP.md`).
+/// consomme par les agents A a E, modifie par personne d'autre.
 ///
 /// Il ne remplace pas `ServicePlanning`, qui suffit deja pour les
 /// disponibilites, le fuseau et les affectations, ni `ServicePresence`, ni
@@ -134,9 +133,9 @@ class ServiceEnseignantSupabase implements ServiceEnseignant {
               CahierEnRetard.depuisJson(ligne as Map<String, dynamic>),
         )
         .toList(growable: false);
-    // CAHIER-C3-LISTE (20261113000000) : l'echeance du rappel et la regle de
-    // chaque ligne. Tant que la migration n'est pas installee, la lecture
-    // echoue : la liste reste lue, regle de la semaine (rien n'est invente).
+    // L'echeance du rappel et la regle de chaque ligne. Tant que la migration
+    // n'est pas installee, la lecture echoue : la liste reste lue, regle de la
+    // semaine (rien n'est invente).
     final Map<String, (DateTime?, bool)> echeances =
         <String, (DateTime?, bool)>{};
     try {

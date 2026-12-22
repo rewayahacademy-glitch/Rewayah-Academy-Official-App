@@ -1,8 +1,8 @@
-/// SALLE2-FICHE (directeur, 14/11/2026) : la piece d'identite d'une
-/// candidature, lue pour la fiche de la direction (`piece_dossier_candidat`,
-/// migration 20261125900000) : le profil, le document le plus recent et son
-/// etat. La piece s'ouvre et se decide sur place par le circuit existant des
-/// dossiers (`RevueDossier`, `decider_dossier`), sans quitter la fiche.
+/// SALLE2-FICHE : la piece d'identite d'une candidature, lue pour la fiche de
+/// la direction (`piece_dossier_candidat`, migration 20261125900000) : le
+/// profil, le document le plus recent et son etat. La piece s'ouvre et se
+/// decide sur place par le circuit existant des dossiers (`RevueDossier`,
+/// `decider_dossier`), sans quitter la fiche.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,8 +31,8 @@ enum StatutPieceCandidature {
   inconnu,
 }
 
-/// Le genre du fichier de la piece, tel que le serveur l'a enregistre au depot
-/// (PIECE-TYPE, migration 20261129490000). Jamais devine par l'ecran.
+/// Le genre du fichier de la piece, tel que le serveur l'a enregistre au depot.
+/// Jamais devine par l'ecran.
 enum GenreFichierPiece {
   /// Un PDF.
   pdf,

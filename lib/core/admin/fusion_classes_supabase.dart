@@ -26,8 +26,8 @@ class FusionClassesSupabase implements PortFusionClasses {
       _client.rpc<Object?>(fonction, params: params);
 
   /// Un geste (fusion, transfert) : des que le serveur repond, fait ou refus
-  /// metier, les listes et compteurs se relisent ensemble (ligne 53, lot 2) ;
-  /// pas sur une erreur reseau ni une capacite manquante (42501).
+  /// metier, les listes et compteurs se relisent ensemble ; pas sur une erreur
+  /// reseau ni une capacite manquante (42501).
   Future<Object?> _geste(String fonction, Map<String, dynamic> params) async {
     final Object? brut;
     try {

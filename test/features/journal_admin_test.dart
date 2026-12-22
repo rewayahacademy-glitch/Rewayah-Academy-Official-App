@@ -328,7 +328,7 @@ void main() {
       await _monter(tester, service: service);
 
       // Le troisieme registre de `EmptyState` : rien a traiter n'est pas une
-      // panne (`02-regles-ux.md` section 6). Aucun bouton, donc.
+      // panne. Aucun bouton, donc.
       expect(find.text(t.admin.journal.vide), findsOneWidget);
       expect(find.text(t.admin.journal.effacerFiltres), findsNothing);
     });

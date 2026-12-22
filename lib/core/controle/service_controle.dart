@@ -4,21 +4,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../planning/service_planning.dart';
 
 /// Le nombre de seances que le planning global lit d'un coup.
-///
-/// Une borne, et non une pagination : `CTR-01` regarde ce qui se passe
-/// maintenant et ce qui arrive ensuite, pas l'histoire de l'academie. Deux cents
-/// seances a venir, c'est deja plusieurs semaines de production a l'echelle du
-/// MVP-0 ; au dela, l'ecran le dit en pied de liste plutot que de faire croire a
-/// une liste complete.
 const int plafondPlanningGlobal = 200;
 
 /// De combien une seance reste visible apres son heure de fin.
 ///
 /// **Le meme quart d'heure que la base** : `autoriser_jeton_video()` accepte
-/// jusqu'a `fin + 15 minutes` (ADR-005), et `rejoindre_observation()` reprend
-/// cette borne mot pour mot. Un planning qui retirerait la ligne plus tot
-/// masquerait une salle encore ouverte ; plus tard, il proposerait une porte
-/// que le backend refuse.
+/// jusqu'a `fin + 15 minutes`, et `rejoindre_observation()` reprend cette borne
+/// mot pour mot. Un planning qui retirerait la ligne plus tot masquerait une
+/// salle encore ouverte ; plus tard, il proposerait une porte que le backend
+/// refuse.
 const Duration graceApresFin = Duration(minutes: 15);
 
 /// Ce que le controle qualite lit et ce qu'il peut faire.
@@ -63,10 +57,4 @@ class ServiceControleSupabase implements ServiceControle {
 final Provider<ServiceControle> serviceControleProvider =
     Provider<ServiceControle>(
       (Ref ref) => ServiceControleSupabase(Supabase.instance.client),
-    );
-
-/// Le planning global, relu a la demande.
-final FutureProvider<List<Seance>> planningGlobalProvider =
-    FutureProvider<List<Seance>>(
-      (Ref ref) => ref.watch(serviceControleProvider).planning(),
     );

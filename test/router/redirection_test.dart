@@ -123,8 +123,8 @@ void main() {
       );
     });
 
-    // CAND-06 : la carte a partager vit dans le sous-arbre du portail, ouvert
-    // au compte en attente (le candidat), sans rien d'autre a ouvrir.
+    // La carte a partager vit dans le sous-arbre du portail, ouvert au compte
+    // en attente (le candidat), sans rien d'autre a ouvrir.
     test('la carte a partager (/attente/partage) reste atteignable', () {
       for (final AppRole role in <AppRole>[AppRole.teacher, AppRole.guardian]) {
         expect(
@@ -139,7 +139,7 @@ void main() {
       }
     });
 
-    // K-47 (HL-A-6) : la piece d'identite ne concerne que l'enseignant.
+    // K-47 : la piece d'identite ne concerne que l'enseignant.
     test('le depot de piece : ouvert a l enseignant, ferme au tuteur', () {
       String? pour(AppRole role) => deciderRedirection(
         session: _session(role: role, statut: AccountStatus.pendingKyc),
@@ -376,7 +376,7 @@ void main() {
       Routes.cahierPour('seance-1'),
       Routes.groupePour('groupe-1'),
       Routes.revuePour('groupe-1'),
-      // COMPTE-ENSEIGNANT-IDENTITE : les pages du titulaire, depuis le Compte.
+      // Les pages du titulaire, depuis le Compte.
       Routes.enseignantProfilInformations,
       Routes.enseignantProfilSecurite,
     ];
@@ -634,7 +634,6 @@ void main() {
       expect(Routes.publiques, <String>{
         Routes.connexion,
         Routes.bienvenue,
-        // Admission, lot B : le questionnaire avant le compte.
         Routes.commencer,
         Routes.agentEntree,
         Routes.juridique,
@@ -904,9 +903,6 @@ void main() {
           cheminDemande: Routes.inscription,
           maintenant: maintenant,
         ),
-        // La racine du tuteur est son accueil, `TUT-01`, et non l'ecran de
-        // gestion des appareils : c'est le suivi du foyer qui accueille le
-        // parent, pas son administration.
         Routes.tuteurAccueil,
       );
     });
@@ -1071,8 +1067,8 @@ void main() {
               maintenant: maintenant,
             );
             if (role == AppRole.student && entree.key == '/tc/bibliotheque') {
-              // ESPACE-APPRENDRE (lot 5) : l'eleve a une seule Bibliotheque,
-              // celle d'Apprendre ; l'ancienne liste le renvoie la-bas.
+              // L'eleve a une seule Bibliotheque, celle d'Apprendre ;
+              // l'ancienne liste le renvoie la-bas.
               expect(decision, Routes.eleveApprendre);
             } else if (doitPasser) {
               expect(decision, isNull);

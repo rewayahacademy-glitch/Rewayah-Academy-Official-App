@@ -1,7 +1,7 @@
-// BIBLIOTHEQUE-SALLE (directeur, 12/11/2026, point 10) : le bouton du milieu
-// de la scene s'appelle « Bibliotheque » et fait le geste de la Bibliotheque
-// de l'appareil : le panneau de droite sur ordinateur, le tiroir « Bibliotheque
-// et outils » (« Plus ») sous 840 points. Rien ne s'ouvre au milieu.
+// Le bouton du milieu de la scene s'appelle « Bibliotheque » et fait le geste
+// de la Bibliotheque de l'appareil : le panneau de droite sur ordinateur, le
+// tiroir « Bibliotheque et outils » (« Plus ») sous 840 points. Rien ne s'ouvre
+// au milieu.
 //
 // Captures R3 seulement avec CAPTURE_DIR.
 

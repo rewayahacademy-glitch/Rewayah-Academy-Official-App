@@ -1,20 +1,19 @@
-// La visibilite d'un canal du Studio (`StudioChannelVisibility`, spec
-// section 9.2 et section 20 ; R-COM-08 ; contrat COM-BR-08).
+// La visibilite d'un canal du Studio.
 //
-// Le frontend CONSOMME un statut donne par le serveur, il ne le calcule
-// jamais : aucun role n'est lu ici. Quatre statuts :
+// Le frontend CONSOMME un statut donne par le serveur, il ne le calcule jamais
+// : aucun role n'est lu ici. Quatre statuts :
 //
 // - visible : ouvert a toute l'equipe, rien n'est ajoute a l'ecran ;
 // - restreint : ouvert a une partie de l'equipe, dit en toutes lettres ;
-// - prive autorise : prive, et la personne en est membre, dit en toutes
-//   lettres ;
-// - absent : la personne n'y a pas acces. **Le canal n'est pas rendu** :
-//   ni ligne, ni cadenas, ni compte, ni resultat de recherche (spec
-//   section 9.2 : « Ne pas afficher une liste de canaux cadenas inutiles »).
+// - prive autorise : prive, et la personne en est membre, dit en toutes lettres
+// ;
+// - absent : la personne n'y a pas acces. **Le canal n'est pas rendu** : ni
+// ligne, ni cadenas, ni compte, ni resultat de recherche (spec section 9.2 : «
+// Ne pas afficher une liste de canaux cadenas inutiles »).
 //
-// Le port de production ne rend deja que les canaux autorises ; l'ecran
-// garde en plus une defense de surface ([canauxRendus]) : un statut
-// « absent » qui arriverait quand meme n'est jamais montre.
+// Le port de production ne rend deja que les canaux autorises ; l'ecran garde
+// en plus une defense de surface ([canauxRendus]) : un statut « absent » qui
+// arriverait quand meme n'est jamais montre.
 
 import 'package:flutter/material.dart';
 
@@ -46,9 +45,9 @@ enum VisibiliteCanal {
 
 /// Les elements dont la visibilite est rendue, dans le meme ordre.
 ///
-/// Defense de surface (R-COM-08) : le port ne doit rendre que des canaux
-/// autorises, mais un statut « absent » n'est jamais affiche, quel que soit
-/// le chemin par lequel il arrive.
+/// Defense de surface : le port ne doit rendre que des canaux autorises, mais
+/// un statut « absent » n'est jamais affiche, quel que soit le chemin par
+/// lequel il arrive.
 List<T> canauxRendus<T>(
   Iterable<T> elements,
   VisibiliteCanal Function(T element) visibilite,

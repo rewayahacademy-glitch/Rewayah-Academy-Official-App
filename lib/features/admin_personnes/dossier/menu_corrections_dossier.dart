@@ -272,20 +272,19 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// FLUIDITE-2 : la recherche d'une famille, posee dans l'en-tete fixe de
-  /// la feuille ([ouvrir], le seul chemin qui cree la feuille). Creee pour
-  /// tous les gestes ; seul le rattachement l'affiche.
+  /// La recherche d'une famille, posee dans l'en-tete fixe de la feuille
+  /// ([ouvrir], le seul chemin qui cree la feuille). Creee pour tous les gestes
+  /// ; seul le rattachement l'affiche.
   final RechercheFamille rechercheFamille;
 
-  /// FLUIDITE-2 : vrai tant que la feuille cherche une famille (la feuille
-  /// garde alors toute sa hauteur) ; passe a faux quand la famille est
-  /// choisie.
+  /// Vrai tant que la feuille cherche une famille (la feuille garde alors toute
+  /// sa hauteur) ; passe a faux quand la famille est choisie.
   final ValueNotifier<bool> choixFamille;
 
-  /// FLUIDITE-2 (arbitrage du pilote du 04/12/2026, point 3a) : vrai tant
-  /// que la feuille est a l'etape de saisie ; le champ et « Rechercher »
-  /// restent alors en tete, au-dessus de « Famille choisie », comme sur
-  /// `main`. Faux a l'apercu et a la fin, ou `main` ne les montrait pas.
+  /// Vrai tant que la feuille est a l'etape de saisie ; le champ et «
+  /// Rechercher » restent alors en tete, au-dessus de « Famille choisie »,
+  /// comme sur `main`. Faux a l'apercu et a la fin, ou `main` ne les montrait
+  /// pas.
   final ValueNotifier<bool> rechercheVisible;
 
   /// Le geste.
@@ -380,9 +379,9 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
   ConsumerState<FeuilleCorrection> createState() => _EtatCorrection();
 }
 
-/// FLUIDITE-2 (revue finale, point 5) : la recherche d'une famille, partagee
-/// entre l'en-tete fixe (le champ, « Rechercher ») et la feuille (qui
-/// interroge le serveur et montre les familles).
+/// La recherche d'une famille, partagee entre l'en-tete fixe (le champ, «
+/// Rechercher ») et la feuille (qui interroge le serveur et montre les
+/// familles).
 class RechercheFamille extends ChangeNotifier {
   /// La saisie.
   final TextEditingController saisie = TextEditingController();
@@ -491,7 +490,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
   RechercheFamille get _rechercheFamille => widget.rechercheFamille;
   TextEditingController get _recherche => _rechercheFamille.saisie;
 
-  /// Une cle par intention, creee a l'ouverture de la feuille (§4.1).
+  /// Une cle par intention, creee a l'ouverture de la feuille.
   final String _cle = const Uuid().v4();
   _Etape _etape = _Etape.saisie;
   String? _genre;
@@ -1126,7 +1125,6 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         ...factures
       else if (n('facturesAnnulees') case final int c when c > 0)
         k.facturesAnnulees(n: c),
-      // V1-GESTES-SUITE : la bourse du double, que le profil garde porte aussi.
       if (n('boursesFermees') case final int c when c > 0) k.boursesFermees,
       if (n('seancesAVenirQuittees') case final int c when c > 0)
         k.seancesQuittees(n: c),
@@ -1398,8 +1396,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // La phrase en tete du corps, toujours a la meme place (arbitrage du
-        // pilote du 04/12/2026, point 2).
+        // La phrase en tete du corps, toujours a la meme place.
         Text(textesCorrection(_g, _c).phrase, style: textes.bodyMedium),
         if (!sansChamp) ...<Widget>[Ecart.vLg, ..._saisie(context)],
         Ecart.vLg,

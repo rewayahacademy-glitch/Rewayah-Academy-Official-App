@@ -1,10 +1,9 @@
-// COM-MSG-2 (K-07) : les entrees reelles des Messages metier de
-// l'enseignant, chacune TAPEE depuis la vraie coquille et le vrai routeur
-// (`app_router.dart`) : Mes classes (la ligne « Messages metier »), l'Espace
-// Classe (`FicheGroupePage`, « Ecrire a la famille », jamais un bloc
-// « Messages » general, 02_DEC-11) et la cloche (une notification qui
-// ouvre le fil, avec le double de `PortNotifications` et son champ
-// `destination`). Aucune destination ajoutee : Classes reste allumee.
+// Les entrees reelles des Messages metier de l'enseignant, chacune TAPEE depuis
+// la vraie coquille et le vrai routeur (`app_router.dart`) : Mes classes (la
+// ligne « Messages metier »), l'Espace Classe (`FicheGroupePage`, « Ecrire a la
+// famille », jamais un bloc « Messages » general, 02_DEC-11) et la cloche (une
+// notification qui ouvre le fil, avec le double de `PortNotifications` et son
+// champ `destination`). Aucune destination ajoutee : Classes reste allumee.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -93,7 +92,6 @@ FauxMessagesMetier _port({bool yusufOuvrable = true}) => FauxMessagesMetier(
       id: 'fil-yasmine',
       autre: _fatima,
       objets: <ObjetLie>[_classe(), _eleve('eleve-yasmine', 'Yasmine')],
-      // §25 « objet lie inaccessible » : Yasmine a quitte la Classe.
       objetsInaccessibles: const <String>{'eleve-yasmine'},
     ),
     filAvec(
@@ -213,8 +211,7 @@ Future<GoRouter> _monter(
   return routeur;
 }
 
-// NAV-FAMILLE-ENSEIGNANT : la page du dessus, page empilee comprise (la
-// cloche empile, contrat de navigation §4).
+// La page du dessus, page empilee comprise.
 String _chemin(GoRouter routeur) =>
     (routeur.routerDelegate.currentConfiguration.isEmpty
             ? routeur.routerDelegate.currentConfiguration.uri
@@ -283,8 +280,8 @@ void main() {
         );
         expect(_chemin(routeur), Routes.enseignantMessages);
         expect(find.byType(ListeFils), findsOneWidget);
-        // NAV-REFONTE (09/11/2026) : Messages est la troisieme destination
-        // de l'enseignant ; elle s'allume.
+        // Messages est la troisieme destination de l'enseignant ; elle
+        // s'allume.
         final NavShell coquille = tester.widget<NavShell>(
           find.byType(NavShell),
         );
@@ -352,7 +349,7 @@ void main() {
           find.byType(EnteteFilContexte),
           taille.width < 600 ? findsNothing : findsOneWidget,
         );
-        // Un fil vit sous Messages (NAV-REFONTE, 09/11/2026).
+        // Un fil vit sous Messages.
         expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 2);
         expect(tester.takeException(), isNull);
       });
@@ -442,7 +439,7 @@ void main() {
         tester,
         _dansEntree(find.text('Fatima, Parent de Yasmine')),
       );
-      // BULLES-MESSAGERIE : le contexte est ferme sous 1 600 points.
+      // Le contexte est ferme sous 1 600 points.
       await ouvrirContexte(tester);
       expect(find.byType(PanneauContexteFil), findsOneWidget);
       expect(

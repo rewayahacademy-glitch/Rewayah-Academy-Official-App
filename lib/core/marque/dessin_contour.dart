@@ -1,11 +1,9 @@
-/// Le dessin du symbole en contour, tel que livre par le directeur.
-///
 /// Dart pur (lu aussi par `tool/generer_contour.dart`). L'instance vit dans
 /// `contour_traces.g.dart`, **genere** depuis
 /// `assets/brand/logo/violet/symbole-contour.svg` : les chaines [traces] sont
 /// les attributs `d` recopies octet pour octet, la boite [largeur] x [hauteur]
-/// est le `viewBox`, [epaisseur] le `stroke-width` du fichier. Le fichier est un
-/// **trait** (pas un aplat) : les traces se peignent en `stroke`, jamais en
+/// est le `viewBox`, [epaisseur] le `stroke-width` du fichier. Le fichier est
+/// un **trait** (pas un aplat) : les traces se peignent en `stroke`, jamais en
 /// `fill`. Aucune couleur ici : un SVG livre n'en a qu'une, que le support
 /// choisit d'apres son fond (`peinture_contour.dart`).
 library;

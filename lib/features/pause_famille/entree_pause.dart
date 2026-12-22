@@ -1,7 +1,7 @@
-// CALENDRIER-ET-PAUSES (lot 2, 12/11/2026) : l'entree « Demander une pause
-// d'un mois », une ligne sous la carte de suivi : chez le tuteur pour l'enfant
-// choisi, chez l'eleve adulte pour lui-meme. Jamais chez un enfant : il n'est
-// pas celui qui demande (le serveur refuse aussi).
+// L'entree « Demander une pause d'un mois », une ligne sous la carte de suivi :
+// chez le tuteur pour l'enfant choisi, chez l'eleve adulte pour lui-meme.
+// Jamais chez un enfant : il n'est pas celui qui demande (le serveur refuse
+// aussi).
 
 import 'dart:async';
 

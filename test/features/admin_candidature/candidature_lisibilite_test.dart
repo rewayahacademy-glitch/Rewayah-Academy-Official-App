@@ -1,11 +1,10 @@
-// ADM-21 : la lisibilite de la candidature entiere. A chaque etat de la fiche
-// (contenu, controles servis, pause, refusee, confirmee restreinte, erreur,
-// hors ligne, capacite indisponible, hors portee, absente, acces refuse, genre
-// inconnu) et chaque feuille de geste, a chaque configuration (320 x 568 texte
-// x2, 390 x 844, 1440 x 900 texte x1 et x2, francais et arabe de droite a
-// gauche) : aucun debordement, aucun mot coupe ni tronque, une ponctuation
-// jamais seule, une reference jamais coupee, une seule action pleine par
-// surface.
+// La lisibilite de la candidature entiere. A chaque etat de la fiche (contenu,
+// controles servis, pause, refusee, confirmee restreinte, erreur, hors ligne,
+// capacite indisponible, hors portee, absente, acces refuse, genre inconnu) et
+// chaque feuille de geste, a chaque configuration (320 x 568 texte x2, 390 x
+// 844, 1440 x 900 texte x1 et x2, francais et arabe de droite a gauche) : aucun
+// debordement, aucun mot coupe ni tronque, une ponctuation jamais seule, une
+// reference jamais coupee, une seule action pleine par surface.
 //
 // Avec les VRAIES polices du depot (`chargerPolicesDuDepot`) : le texte de test
 // par defaut (Ahem) est plus large que toute police du produit et ne mesure
@@ -50,8 +49,8 @@ FauxCandidaturesDirection _port(
     ResponsablePossible(id: 'r2', nom: 'Leila Benkacem'),
   ],
 }) => FauxCandidaturesDirection(
-  // DEBLOQUER-VERSEMENT-ECRAN : le geste est ouvert par le serveur ici aussi,
-  // pour que sa feuille soit lue comme les autres.
+  // Le geste est ouvert par le serveur ici aussi, pour que sa feuille soit lue
+  // comme les autres.
   capacitesRendues: capacitesAvecDeblocage,
   details: <DetailCandidature>[detail],
   erreurLire: erreurLire,

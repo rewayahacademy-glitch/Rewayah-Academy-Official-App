@@ -1,5 +1,4 @@
-// GUIDE-PRIME (11/12/2026) : le guide de l'enseignant prime (directeur,
-// 11/12/2026). Les trois notifications du lot (migration
+// Le guide de l'enseignant prime. Les trois notifications du lot (migration
 // 20261211212000_guide_prime_assiduite.sql) : l'avertissement d'assiduite a
 // l'enseignant, la classe a confier a un autre et l'enseignant sorti de la
 // salle, a la direction. Les textes ne disent que ce que le serveur a ecrit.

@@ -82,13 +82,13 @@ class RechargeFoyerSupabase
   final Map<String, FormulairePaiement> _formulaires =
       <String, FormulairePaiement>{};
 
-  /// PAY-UX : la demande de paiement de chaque commande ouverte dans cette
-  /// session (recapitulatif et cle), pour redemander un formulaire neuf.
+  /// La demande de paiement de chaque commande ouverte dans cette session
+  /// (recapitulatif et cle), pour redemander un formulaire neuf.
   final Map<String, ({String recapitulatifId, String cle})> _demandes =
       <String, ({String recapitulatifId, String cle})>{};
 
-  /// H1 : toute commande en attente se reprend, meme apres un rechargement de
-  /// la page ; sans la memoire de cette session, le serveur relit lui-meme le
+  /// Toute commande en attente se reprend, meme apres un rechargement de la
+  /// page ; sans la memoire de cette session, le serveur relit lui-meme le
   /// recapitulatif et la cle de la commande (`reprendre`).
   @override
   bool peutRouvrir(String commandeId) => true;
@@ -96,8 +96,8 @@ class RechargeFoyerSupabase
   @override
   Future<FormulairePaiement?> rouvrirFormulaire(String commandeId) async {
     final ({String recapitulatifId, String cle})? d = _demandes[commandeId];
-    // La meme cle rend la meme commande ; le serveur ferme l'ancien
-    // formulaire puis en ouvre un neuf (PAY-UX).
+    // La meme cle rend la meme commande ; le serveur ferme l'ancien formulaire
+    // puis en ouvre un neuf.
     if (d != null) {
       await payer(recapitulatifId: d.recapitulatifId, cle: d.cle);
     } else {
@@ -106,8 +106,8 @@ class RechargeFoyerSupabase
     return _formulaires[commandeId];
   }
 
-  /// H1 : le formulaire n'a pas pu envoyer un paiement ; la cause part au
-  /// journal du serveur. Un echec de cet envoi ne dit rien a la famille.
+  /// Le formulaire n'a pas pu envoyer un paiement ; la cause part au journal du
+  /// serveur. Un echec de cet envoi ne dit rien a la famille.
   @override
   void signalerFormulaire(String commandeId, String etape, String message) {
     unawaited(
@@ -151,10 +151,10 @@ class RechargeFoyerSupabase
           if (e.status == 503 || e.status == 404) {
             throw const CapaciteIndisponible(_dependance);
           }
-          // PAY-UX : l'ancien formulaire n'a pas pu etre ferme ; aucune
-          // nouvelle session n'est ouverte.
+          // L'ancien formulaire n'a pas pu etre ferme ; aucune nouvelle session
+          // n'est ouverte.
           if (e.status == 409) throw const PaiementPrecedentOuvert();
-          // PAIEMENT-FAMILLE-PRIX : la dette ou les mois ont change.
+          // La dette ou les mois ont change.
           if (e.status == 422) throw const MontantChange();
           rethrow;
         }
@@ -170,7 +170,7 @@ class RechargeFoyerSupabase
           beneficiaireRechargeJson(b),
       ];
 
-  // Le contrat par offres (EA-10) n'a pas de source dans la Finance V4.
+  // Le contrat par offres n'a pas de source dans la Finance V4.
   @override
   Future<RecapitulatifRecharge> verifier(List<ChoixRecharge> choix) =>
       Future<RecapitulatifRecharge>.error(
@@ -223,7 +223,7 @@ class RechargeFoyerSupabase
       await _payer(<String, dynamic>{
         ...corps,
         'retour': adresseRetour(),
-        // PAY-UX : la langue des lignes de paiement.
+        // La langue des lignes de paiement.
         'langue': LocaleSettings.instance.currentLocale == AppLocale.ar
             ? 'ar'
             : 'fr',
@@ -255,10 +255,10 @@ class RechargeFoyerSupabase
   Future<SuiviPaiement> suivre(String commandeId) async {
     final SuiviPaiement suivi = await _lireSuivi(commandeId);
     if (suivi.etat != EtatPaiement.attenteConfirmation) return suivi;
-    // H1 (FAM-3) : une commande en attente est relue chez Stripe par le
-    // serveur. Paiement deja confirme la-bas (webhook en retard ou perdu) : le
-    // serveur credite, et l'etat a jour est relu une fois. Tout echec de cette
-    // verification laisse l'etat lu, sans relance.
+    // Une commande en attente est relue chez Stripe par le serveur. Paiement
+    // deja confirme la-bas (webhook en retard ou perdu) : le serveur credite,
+    // et l'etat a jour est relu une fois. Tout echec de cette verification
+    // laisse l'etat lu, sans relance.
     try {
       final Object? v = await _payer(<String, dynamic>{'verifier': commandeId});
       if (v is Map && v['issue'] != null) return await _lireSuivi(commandeId);
@@ -444,8 +444,8 @@ ProrataExplique _prorata(Map<String, dynamic> p) => ProrataExplique(
   seancesDuMois: entierJson(p, 'seancesDuMois'),
 );
 
-/// Le libelle d'un trimestre ou d'une annee payes d'avance (tarifs du
-/// 18/10/2026), ou `null` : un mois ou un reste a payer se lisent en montant.
+/// Le libelle d'un trimestre ou d'une annee payes d'avance, ou `null` : un mois
+/// ou un reste a payer se lisent en montant.
 (Montant, String)? _formuleRedigee(Map<String, dynamic> f) {
   final Montant m = montantJson(f['montant'], 'montant');
   return switch (texteJson(f, 'formule')) {

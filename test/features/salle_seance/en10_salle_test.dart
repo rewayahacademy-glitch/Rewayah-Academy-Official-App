@@ -1,8 +1,8 @@
-// EN-10 : la salle B cote enseignant. Camera jamais allumee seule,
-// selecteur de ressources (Recents, Cette Classe, Tous les supports,
-// recherche) qui ne quitte pas la salle. TB-4 (CMD-01) : la barre de l'appel
-// est Micro, Camera, Quitter ; Supports devient la Bibliotheque des
-// Commandes, les outils leur onglet « Outils », Partager n'est pas repris.
+// La salle B cote enseignant. Camera jamais allumee seule, selecteur de
+// ressources (Recents, Cette Classe, Tous les supports, recherche) qui ne
+// quitte pas la salle. La barre de l'appel est Micro, Camera, Quitter ;
+// Supports devient la Bibliotheque des Commandes, les outils leur onglet «
+// Outils », Partager n'est pas repris.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,15 +36,15 @@ Future<void> _monter(WidgetTester tester, Size taille) async {
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
 
 Future<void> _ouvrirSelecteur(WidgetTester tester) async {
-  // TB-4 : Commandes, puis la Bibliotheque, premiere entree du panneau.
+  // Commandes, puis la Bibliotheque, premiere entree du panneau.
   await tester.tap(find.byKey(DeclencheurCommandes.cle));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 300));
   await tester.tap(find.byKey(CommandesPedagogiques.cleBibliotheque));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 600));
-  // Le panneau Supports (CLV-08), puis « Voir toute la bibliotheque »
-  // (bureau) ou « Voir tout » (feuille et volet).
+  // Le panneau Supports, puis « Voir toute la bibliotheque » (bureau) ou « Voir
+  // tout » (feuille et volet).
   final Finder bureau = find.text(
     t.salle.seance.panneauSupports.voirBibliotheque,
   );
@@ -74,7 +74,7 @@ void main() {
         expect(_cle('bouton-supports'), findsNothing);
         expect(_cle('dock-partager'), findsNothing);
         expect(_cle('dock-outils'), findsNothing);
-        // EN-12 (17 d) : dock serre, icone seule ; le libelle reste lu.
+        // Dock serre, icone seule ; le libelle reste lu.
         expect(
           find.bySemanticsLabel(
             RegExp(

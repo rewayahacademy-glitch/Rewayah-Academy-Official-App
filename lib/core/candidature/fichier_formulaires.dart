@@ -1,15 +1,14 @@
-// Le fichier que la direction depose pour l'import des formulaires (`ADM-23`) :
-// ce que le client sait de lui avant de l'envoyer, et rien d'autre.
+// Le fichier que la direction depose pour l'import des formulaires : ce que le
+// client sait de lui avant de l'envoyer, et rien d'autre.
 //
-// - le classeur et l'onglet, deduits du nom d'un export Google Sheets
-//   (« <classeur> - <onglet>.csv »), a corriger si le nom ne les dit pas. Ils
-//   entrent dans la **reference source** de chaque reponse : rejouer un fichier
-//   corrige n'ajoute rien seulement si ces deux noms ne changent pas ;
+// - le classeur et l'onglet, deduits du nom d'un export Google Sheets («
+// <classeur> - <onglet>.csv »), a corriger si le nom ne les dit pas. Ils
+// entrent dans la **reference source** de chaque reponse : rejouer un fichier
+// corrige n'ajoute rien seulement si ces deux noms ne changent pas ;
 // - le texte en CSV a virgules (le serveur ne lit que la virgule) et ses
-//   colonnes, pour dire au pas « Colonnes » quel titre est lu comme quoi ;
+// colonnes, pour dire au pas « Colonnes » quel titre est lu comme quoi ;
 // - la reference source d'une ligne, que le serveur attend pour un choix de
-//   doublon et ne rend pas dans l'apercu (`CONTRAT_PORTS_CANDIDATURES.md`,
-//   section 2 : « classeur | onglet | horodatage ecrit dans le fichier »).
+// doublon et ne rend pas dans l'apercu.
 //
 // Le client ne decide de rien d'autre : l'analyse, les issues et les groupes
 // sont ceux du serveur.

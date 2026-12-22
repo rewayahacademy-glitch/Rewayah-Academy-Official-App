@@ -388,8 +388,8 @@ void main() {
       expect(tester.getRect(find.text('Accueil')).bottom, lessThan(0));
     });
 
-    // SANS-BARRE-FIXE : sur une page defilante, la tete defile toujours avec
-    // le contenu, quelle que soit la hauteur (PLAN-TROIS-SALLES §2.2).
+    // Sur une page defilante, la tete defile toujours avec le contenu, quelle
+    // que soit la hauteur.
     testWidgets('SANS-BARRE-FIXE : a 1440 x 900 aussi, la tete defile', (
       WidgetTester tester,
     ) async {

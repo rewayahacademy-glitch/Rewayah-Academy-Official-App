@@ -1,7 +1,4 @@
-// TRANSPARENCE (30/10/2026) : l'adaptateur de `politique_commerciale_famille`.
-// Le JSON de reference est celui que rend reellement la fonction sur une base
-// rejouee (migration 20261031100000), lue par un tuteur le 30/10 : v1.0.0 en
-// vigueur, repartition de la v2.0.0 a venir.
+// TRANSPARENCE : l'adaptateur de `politique_commerciale_famille`.
 
 import 'dart:convert';
 

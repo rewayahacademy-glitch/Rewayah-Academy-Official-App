@@ -1,9 +1,9 @@
-// Les indicatifs telephoniques des pays (`CAND-04`, `CAND-F12`), pour que la
-// personne **choisisse** l'indicatif dans la liste des pays (recherche en
-// francais ou en arabe, `pays_iso.dart`) au lieu de le taper.
+// Les indicatifs telephoniques des pays, pour que la personne **choisisse**
+// l'indicatif dans la liste des pays (recherche en francais ou en arabe,
+// `pays_iso.dart`) au lieu de le taper.
 //
-// Une table de donnees : le code ISO du pays et l'indicatif de l'UIT, sans le
-// « + ». Elle ne contient que des indicatifs que le serveur reconnait
+// Une table de donnees : le code ISO du pays et l'indicatif de l'UIT, sans le «
+// + ». Elle ne contient que des indicatifs que le serveur reconnait
 // (`private.indicatifs_telephoniques`, migration
 // `20261022000600_cand_l3_inscription_import_rapprochement.sql`) : un test les
 // lit dans la migration et echoue si un indicatif d'ici manque la-bas. Un
@@ -24,9 +24,8 @@ const Set<String> indicatifsQuiGardentLeZero = <String>{
   '225',
   '241',
   '229',
-  // NUMERO-LONGUEUR-PAYS (15/12/2026) : au Congo-Brazzaville, tout mobile
-  // commence par 0 (9 chiffres, `06...`) ; au Burkina Faso, certains mobiles
-  // commencent par 0 (8 chiffres).
+  // Au Congo-Brazzaville, tout mobile commence par 0 (9 chiffres, `06...`) ; au
+  // Burkina Faso, certains mobiles commencent par 0 (8 chiffres).
   '242',
   '226',
 };
@@ -41,13 +40,12 @@ const int chiffresMaximum = 15;
 /// L'indicatif (sans « + ») du pays [iso], ou `null` s'il n'en a pas.
 String? indicatifDuPays(String? iso) => _parPays[iso?.toUpperCase()];
 
-/// PE-B8 (20/11/2026) : les territoires qui ont leur indicatif sans etre dans
-/// la liste ISO 3166-1 de `pays_iso.dart`. Le Kosovo (+383) : reconnu par le
-/// serveur (`private.indicatifs_telephoniques`), absent de la liste des pays
-/// parce que son code `XK` n'est pas un code ISO officiel et que le serveur
-/// refuserait `XK` comme pays de residence. Il n'existe donc **que pour
-/// l'indicatif** : le serveur ne recoit jamais `XK`, seulement le numero
-/// `+383...`.
+/// PE-B8 : les territoires qui ont leur indicatif sans etre dans la liste ISO
+/// 3166-1 de `pays_iso.dart`. Le Kosovo (+383) : reconnu par le serveur
+/// (`private.indicatifs_telephoniques`), absent de la liste des pays parce que
+/// son code `XK` n'est pas un code ISO officiel et que le serveur refuserait
+/// `XK` comme pays de residence. Il n'existe donc **que pour l'indicatif** : le
+/// serveur ne recoit jamais `XK`, seulement le numero `+383...`.
 const List<PaysIso> paysHorsIsoAvecIndicatif = <PaysIso>[
   PaysIso('XK', 'Kosovo', 'كوسوفو', 'Kosovo'),
 ];
@@ -150,13 +148,14 @@ String indicatifAffiche(String indicatif) => '\u2066+$indicatif\u2069';
 /// - les chiffres arabo-indiens et persans sont lus comme des chiffres ;
 /// - les espaces, points, tirets, barres obliques et parentheses sont ignores ;
 /// - le 0 de debut (le « 0 » national : `06...` pour la France) est retire,
-///   sauf pour [indicatifsQuiGardentLeZero] ;
+/// sauf pour [indicatifsQuiGardentLeZero] ;
 /// - un « + », une lettre, ou un numero qui repete un 0 apres celui-la ne se
-///   lit pas : la personne doit le corriger, rien n'est devine ;
-/// - le numero complet compte de [chiffresMinimum] a [chiffresMaximum] chiffres ;
-/// - NUMERO-LONGUEUR-PAYS (15/12/2026) : le numero national a une longueur
-///   admise pour le pays ([longueurNationale]) ; un « +221 » suivi de 10
-///   chiffres est refuse, le Senegal en a 9 ([longueurRefusee] dit pourquoi).
+/// lit pas : la personne doit le corriger, rien n'est devine ;
+/// - le numero complet compte de [chiffresMinimum] a [chiffresMaximum] chiffres
+/// ;
+/// Le numero national a une longueur admise pour le pays ([longueurNationale])
+/// ; un « +221 » suivi de 10 chiffres est refuse, le Senegal en a 9
+/// ([longueurRefusee] dit pourquoi).
 String? telephoneInternational({
   required String indicatif,
   required String saisie,
@@ -173,9 +172,8 @@ String? telephoneInternational({
   return '+$indicatif$national';
 }
 
-/// NUMERO-LONGUEUR-PAYS (directeur, 15/12/2026) : les longueurs qu'un numero
-/// national peut avoir dans un pays, de [min] a [max] chiffres (un pays a
-/// longueur fixe a `min == max`).
+/// Les longueurs qu'un numero national peut avoir dans un pays, de [min] a
+/// [max] chiffres (un pays a longueur fixe a `min == max`).
 typedef LongueurNationale = ({int min, int max});
 
 /// La longueur admise d'un numero national pour [indicatif] (sans « + »), ou

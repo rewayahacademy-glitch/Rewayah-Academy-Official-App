@@ -1,6 +1,6 @@
-// H1 (ENS-5) : « Recevoir mes paiements » ne pose sa question au serveur que
-// si le jeton ne dit pas deja que la reponse est un refus. Le serveur reste le
-// juge (`private.versement_enseignant`) ; l'ecran n'envoie plus de 403.
+// « Recevoir mes paiements » ne pose sa question au serveur que si le jeton ne
+// dit pas deja que la reponse est un refus. Le serveur reste le juge
+// (`private.versement_enseignant`) ; l'ecran n'envoie plus de 403.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

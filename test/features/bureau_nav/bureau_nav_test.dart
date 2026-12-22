@@ -1,10 +1,10 @@
-// BUREAU-NAV (contrat de navigation du 20/11/2026, §2, §4, §5, §6) : sur le
-// VRAI routeur et la vraie application de demonstration de la direction.
+// Sur le VRAI routeur et la vraie application de demonstration de la direction.
 //
 // - le retour ramene d'ou l'on vient : une page empilee se retire et la liste
-//   revient avec son filtre ; apres un lien direct, le parent logique (la
-//   liste avec son filtre), jamais l'Accueil d'office ;
-// - a la racine d'une rubrique, le retour (touche du systeme) mene a l'Accueil ;
+// revient avec son filtre ; apres un lien direct, le parent logique (la liste
+// avec son filtre), jamais l'Accueil d'office ;
+// - a la racine d'une rubrique, le retour (touche du systeme) mene a l'Accueil
+// ;
 // - l'icone des messages reste dans l'en-tete, compteur a zero compris ;
 // - le fil d'Ariane du dossier ramene a la liste dans son etat.
 
@@ -158,8 +158,8 @@ void main() {
     });
   }
 
-  // R3 : de vraies images (polices du depot), ecrites seulement quand
-  // `CAPTURE_DIR` est pose (docs/current/captures/E2E/pe-bureau-nav/).
+  // De vraies images (polices du depot), ecrites seulement quand `CAPTURE_DIR`
+  // est pose.
   group('Capture : PE bureau-nav', skip: sautSansCapture, () {
     setUpAll(() async {
       await chargerPolicesDuDepot();

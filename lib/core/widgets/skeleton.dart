@@ -85,7 +85,7 @@ class Skeleton extends StatefulWidget {
   ///
   /// Le squelette a la forme de ce qui arrive : dix lignes de table y tiennent
   /// dans la meme hauteur que dix vraies lignes, et le contenu ne saute pas au
-  /// moment ou il remplace le squelette (LISTES-1).
+  /// moment ou il remplace le squelette.
   const Skeleton.tableDense({this.lignes = 10, super.key, this.differe = true})
     : hauteur = AppSpacing.lg,
       largeur = null,
@@ -149,10 +149,9 @@ class _SkeletonState extends State<Skeleton>
       duration: AppMouvement.refletSquelette,
     );
     if (reflet.isAnimating) return;
-    // Correction du garde-cap (07/11) : tous les squelettes d'un ecran passent
-    // ENSEMBLE. La phase se cale sur l'horloge commune des images (le meme
-    // instant d'origine pour tous), pas sur l'instant ou chacun apparait :
-    // dix lignes chargees a des moments differents restent alignees.
+    // La phase se cale sur l'horloge commune des images (le meme instant
+    // d'origine pour tous), pas sur l'instant ou chacun apparait : dix lignes
+    // chargees a des moments differents restent alignees.
     final int periode = AppMouvement.refletSquelette.inMilliseconds;
     final int maintenant =
         SchedulerBinding.instance.currentSystemFrameTimeStamp.inMilliseconds;
@@ -239,8 +238,8 @@ class _SkeletonState extends State<Skeleton>
         children: <Widget>[
           DecoratedBox(
             // La surface enfoncee : c'est le plan des pistes et des zones en
-            // attente de contenu (`01-systeme-visuel.md` section 2). Aucun
-            // filet : un squelette n'est pas une carte, c'est un trou.
+            // attente de contenu. Aucun filet : un squelette n'est pas une
+            // carte, c'est un trou.
             decoration: palette.surfaceSunken.decoration(
               borderRadius: AppRadius.arrondiEnfantDe(metriques.rayon),
             ),
@@ -270,7 +269,7 @@ class _SkeletonState extends State<Skeleton>
   }
 }
 
-/// L'intensite du reflet en theme clair (garde-cap, 07/11 : 0,85).
+/// L'intensite du reflet en theme clair.
 const double _intensiteClair = 0.85;
 
 /// L'intensite du reflet en theme sombre : une encre claire, donc bien plus

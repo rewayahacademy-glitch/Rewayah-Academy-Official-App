@@ -1,7 +1,7 @@
-// PERSONNES-UNE-PAGE (b) : quand les mots de quatre sections ne tiennent pas
-// sur un telephone, des sections qui portent TOUTES une icone la montrent
-// seule (le nom reste lu et en infobulle), au lieu d'un menu sans icone. Sans
-// icone, rien ne change : le menu, comme avant.
+// Quand les mots de quatre sections ne tiennent pas sur un telephone, des
+// sections qui portent TOUTES une icone la montrent seule (le nom reste lu et
+// en infobulle), au lieu d'un menu sans icone. Sans icone, rien ne change : le
+// menu, comme avant.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

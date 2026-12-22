@@ -4,17 +4,17 @@ import '../domain/enums.dart';
 import '../theme/app_delais.dart';
 import 'port_identite_titulaire.dart';
 
-/// L'identite du titulaire lue sans backend nouveau (contrat K6, lot E).
+/// L'identite du titulaire lue sans backend nouveau.
 ///
-/// - Prenom, nom et statut : `profiles`, ligne de la personne connectee
-///   (policy `profiles_self_select`) ; l'identifiant est celui de la session,
-///   comme `SourceSessionSupabase`.
+/// - Prenom, nom et statut : `profiles`, ligne de la personne connectee (policy
+/// `profiles_self_select`) ; l'identifiant est celui de la session, comme
+/// `SourceSessionSupabase`.
 /// - Courriel et methode de connexion : la session Supabase
-///   (`auth.currentUser`), jamais une requete.
+/// (`auth.currentUser`), jamais une requete.
 ///
-/// - Ecriture ([modifier], EDIT-INFOS-PERSO, 12/11/2026) : le prenom et le
-///   nom seuls, sur la ligne de soi, par la politique `profiles_self_update` ;
-///   le serveur refuse le changement a un eleve mineur.
+/// - Ecriture : le prenom et le nom seuls, sur la ligne de soi, par la
+/// politique `profiles_self_update` ; le serveur refuse le changement a un
+/// eleve mineur.
 class IdentiteTitulaireSupabase implements PortIdentiteTitulaire {
   /// Cree l'adaptateur.
   ///
@@ -53,9 +53,9 @@ class IdentiteTitulaireSupabase implements PortIdentiteTitulaire {
       courriel: utilisateur.email,
       appMetadata: utilisateur.appMetadata,
       motDePassePossible: motDePassePossible,
-      // H12 : la demande de changement d'adresse en cours, telle que la
-      // session la connait (mise a jour par `updateUser`, et a chaque
-      // renouvellement de la session), sans requete de plus.
+      // La demande de changement d'adresse en cours, telle que la session la
+      // connait (mise a jour par `updateUser`, et a chaque renouvellement de la
+      // session), sans requete de plus.
       courrielEnAttente: utilisateur.newEmail,
       courrielDemandeLe: utilisateur.emailChangeSentAt,
     );
@@ -68,10 +68,10 @@ class IdentiteTitulaireSupabase implements PortIdentiteTitulaire {
       throw StateError('Aucune session ouverte : identite non modifiable.');
     }
     final Map<String, String> champs = champsIdentite(prenom: prenom, nom: nom);
-    // EDIT-INFOS-PERSO (garde-cap, 12/11/2026) : la ligne de soi, et elle
-    // seule (`profiles_self_update`) ; la garde `guard_profile_privileged_columns`
-    // refuse au serveur le changement de nom d'un eleve mineur. Une ligne non
-    // ecrite (aucune rendue) est un echec, jamais une reussite supposee.
+    // La ligne de soi, et elle seule (`profiles_self_update`) ; la garde
+    // `guard_profile_privileged_columns` refuse au serveur le changement de nom
+    // d'un eleve mineur. Une ligne non ecrite (aucune rendue) est un echec,
+    // jamais une reussite supposee.
     final List<Map<String, dynamic>> ecrites = await _client
         .from('profiles')
         .update(champs)

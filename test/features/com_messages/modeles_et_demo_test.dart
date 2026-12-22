@@ -1,6 +1,6 @@
-// COM-MSG-1 : fonctions pures (recherche, mises en mots), port de
-// demonstration et fixtures (spec section 3.2 et section 26), et la
-// demonstration rendue sous son routeur (hors production).
+// Fonctions pures (recherche, mises en mots), port de demonstration et fixtures
+// (spec section 3.2 et section 26), et la demonstration rendue sous son routeur
+// (hors production).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

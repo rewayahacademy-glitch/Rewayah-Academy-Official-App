@@ -7,8 +7,6 @@ import 'package:rewayah_academy/core/tc_realtime/port_realtime_pedagogique.dart'
 import 'package:rewayah_academy/core/tc_realtime/port_transport_donnees.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 
-/// Les fabriques communes aux tests du lot F.
-///
 /// Elles vivent sous `test/teaching_core/f/` parce que `test/support/` est
 /// interdit aux agents Teaching Core (decision D-06) : un fichier de 40 Ko deja
 /// modifie par le chantier enseignant est un point de collision certain.

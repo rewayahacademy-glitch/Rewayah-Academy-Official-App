@@ -1,9 +1,9 @@
-// COUPE-MOTS-1 (part 2/2) : aucun mot coupe, mesure par mot
-// (getBoxesForSelection), en VRAIES polices, dans les composants partages
-// corriges par la part 2 : titre de feuille (AppBottomSheet), photo publique
-// (ENS-05A), ligne de GroupeReglages (offre « Assurer ce remplacement ? »),
-// carte « Remplacement », LienFleche (« Ecrire a l'administration ») et cle
-// de LigneCleValeur (« Reconnexions » a 100 %). LTR et RTL.
+// Aucun mot coupe, mesure par mot (getBoxesForSelection), en VRAIES polices,
+// dans les composants partages corriges par la part 2 : titre de feuille
+// (AppBottomSheet), photo publique, ligne de GroupeReglages (offre « Assurer ce
+// remplacement ? »), carte « Remplacement », LienFleche (« Ecrire a
+// l'administration ») et cle de LigneCleValeur (« Reconnexions » a 100 %). LTR
+// et RTL.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

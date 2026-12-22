@@ -1,19 +1,15 @@
-// ENS-11 Fiche eleve hors seance et ENS-12 Signaler un besoin (EN-4, vague
-// Enseignant). Doc 04 §14 et §22 ; 00_MAQUETTES_ENSEIGNANT, ENS-11 ;
-// UX_REVIEW_04 lignes 12 et 13.
-//
-// - Une seule colonne, sans onglets (E13). Hors seance, la seule action est
-//   « Signaler un besoin » (E14) : ni Faire reciter, ni Appeler, ni Noter.
-// - Aucune donnee privee des familles (E5) : la fiche ne lit que la
-//   projection pedagogique (`MembreSeance`, `ProjectionEleve`, R15). La photo
-//   de l'eleve est visible de son enseignant (K-44), initiales en repli.
+// - Une seule colonne, sans onglets (E13). Hors seance, la seule action est «
+// Signaler un besoin » (E14) : ni Faire reciter, ni Appeler, ni Noter.
+// - Aucune donnee privee des familles (E5) : la fiche ne lit que la projection
+// pedagogique (`MembreSeance`, `ProjectionEleve`, R15). La photo de l'eleve est
+// visible de son enseignant (K-44), initiales en repli.
 // - Sous 840, une feuille (`AppBottomSheet`) ; a partir de 840, un panneau qui
-//   prend la place de la colonne des eleves de l'Espace Classe, jamais un
-//   troisieme panneau (contrat D). Echap ferme l'une et l'autre.
-// - Envoi (tri du 31/10/2026) : quand la fiche connait la Classe, le
-//   signalement part par `portSignalementProvider` (`deposer_student_concern`,
-//   0059, adaptateur pose dans main.dart) ; sans Classe ou sans serveur, il ne
-//   part nulle part et l'ecran le dit honnetement (K-28).
+// prend la place de la colonne des eleves de l'Espace Classe, jamais un
+// troisieme panneau (contrat D). Echap ferme l'une et l'autre.
+// - Envoi : quand la fiche connait la Classe, le signalement part par
+// `portSignalementProvider` (`deposer_student_concern`, 0059, adaptateur pose
+// dans main.dart) ; sans Classe ou sans serveur, il ne part nulle part et
+// l'ecran le dit honnetement (K-28).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -62,8 +58,7 @@ class EleveFiche {
   /// La Classe (identifiant) : sans elle, le signalement ne peut pas partir.
   final String? groupeId;
 
-  /// La seance d'ou part le signalement, si applicable (doc 04 §22.2) :
-  /// nulle hors seance.
+  /// La seance d'ou part le signalement, si applicable : nulle hors seance.
   final String? seanceId;
 
   /// L'eleve, tel que la Classe le connait.
@@ -84,7 +79,7 @@ class EleveFiche {
 Future<void> ouvrirFicheEleve(BuildContext context, EleveFiche eleve) {
   return AppBottomSheet.ouvrir<void>(
     context,
-    // Le nom humain comme titre, pas « Fiche de » (K-42 §5).
+    // Le nom humain comme titre, pas « Fiche de ».
     titre: eleve.prenom,
     constructeur: (BuildContext contexte) => FicheEleveEnseignant(
       eleve: eleve,
@@ -93,7 +88,7 @@ Future<void> ouvrirFicheEleve(BuildContext context, EleveFiche eleve) {
   );
 }
 
-/// Ouvre « Signaler un besoin » pour un eleve (ENS-12).
+/// Ouvre « Signaler un besoin » pour un eleve.
 Future<void> ouvrirSignalement(BuildContext context, EleveFiche eleve) {
   return AppBottomSheet.ouvrir<void>(
     context,
@@ -139,7 +134,7 @@ Future<void> Function(SignalementBesoin)? envoiSignalement(
   };
 }
 
-/// La fiche d'un eleve hors seance (ENS-11), une seule colonne.
+/// La fiche d'un eleve hors seance, une seule colonne.
 class FicheEleveEnseignant extends StatelessWidget {
   /// Cree la fiche.
   const FicheEleveEnseignant({
@@ -187,9 +182,9 @@ class FicheEleveEnseignant extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // AVATAR-1 : couple avatar + texte du composant partage. Le prenom est
-        // deja le titre (K-42 §5) : seul l'identifiant Academie accompagne la
-        // photo, centre verticalement sur le cercle.
+        // Couple avatar + texte du composant partage. Le prenom est deja le
+        // titre : seul l'identifiant Academie accompagne la photo, centre
+        // verticalement sur le cercle.
         AvatarNom.enLigne(
           prenom: eleve.prenom,
           nom: t.enseignant.eleve.identifiant(id: membre.identifiantImmuable),
@@ -211,10 +206,10 @@ class FicheEleveEnseignant extends StatelessWidget {
             ),
           ),
         ),
-        // L12 (maquette `enseignant/eleve.html`, VISION-ECOLE) : la fiche se
-        // lit dans l'ordre des questions du suivi. Chaque donnee garde sa
-        // ligne ; « Comment on le mesure » et « A quelle vitesse » n'ont encore
-        // ni donnee ni ecran cote serveur : rien n'est invente a leur place.
+        // La fiche se lit dans l'ordre des questions du suivi. Chaque donnee
+        // garde sa ligne ; « Comment on le mesure » et « A quelle vitesse »
+        // n'ont encore ni donnee ni ecran cote serveur : rien n'est invente a
+        // leur place.
         Ecart.vXl,
         SectionHeader(titre: t.enseignant.eleve.ouIlEnEst),
         Ecart.vSm,
@@ -230,8 +225,8 @@ class FicheEleveEnseignant extends StatelessWidget {
               libelle: t.enseignant.eleve.travail,
               legende: travail,
             ),
-            // PROJECTION-ELEVES : le travail donne encore a faire, sous le
-            // libelle existant « Travail a preparer » (aucun mot nouveau).
+            // Le travail donne encore a faire, sous le libelle existant «
+            // Travail a preparer » (aucun mot nouveau).
             LigneRubrique(
               icone: AppIcons.cahier,
               libelle: t.admin.groupes.cahiers.rubriqueTravail,
@@ -247,9 +242,9 @@ class FicheEleveEnseignant extends StatelessWidget {
                 ),
               ),
           ],
-          // CAHIER-C2 : l'etape du programme, sa liste d'objectifs et la date a
-          // laquelle elle doit etre finie, lues au serveur pour la Classe. Elle
-          // rejoint la carte (ECARTS-MAQUETTES : une carte par question).
+          // L'etape du programme, sa liste d'objectifs et la date a laquelle
+          // elle doit etre finie, lues au serveur pour la Classe. Elle rejoint
+          // la carte.
           suite: (List<LigneRubrique> avant) => eleve.groupeId == null
               ? GroupeReglages(lignes: avant)
               : BlocEtapeEleve(
@@ -261,9 +256,8 @@ class FicheEleveEnseignant extends StatelessWidget {
         Ecart.vXl,
         SectionHeader(titre: t.enseignant.eleve.ouIlVa),
         Ecart.vSm,
-        // NON-BRANCHE-LIVRAISON 1 : ce que le dernier cahier a note pour
-        // cet eleve (points a renforcer, pret pour le petit bilan), dans la
-        // meme carte que l'objectif.
+        // Ce que le dernier cahier a note pour cet eleve (points a renforcer,
+        // pret pour le petit bilan), dans la meme carte que l'objectif.
         _CarteQuestion(
           lignes: <LigneRubrique>[
             LigneRubrique(
@@ -280,9 +274,9 @@ class FicheEleveEnseignant extends StatelessWidget {
                   lignesAvant: avant,
                 ),
         ),
-        // POINT-DE-SEANCE : l'historique des seances, ecrit par le systeme
-        // a partir des points de fin de seance. Son ecart n'existe que s'il
-        // rend quelque chose (pas de vide quand il n'y a rien).
+        // L'historique des seances, ecrit par le systeme a partir des points de
+        // fin de seance. Son ecart n'existe que s'il rend quelque chose (pas de
+        // vide quand il n'y a rien).
         if (eleve.groupeId != null)
           BlocHistoriqueSeances(
             eleveId: membre.studentId,
@@ -334,9 +328,9 @@ class _CarteQuestion extends StatelessWidget {
   Widget build(BuildContext context) => suite(lignes);
 }
 
-/// L'etape du programme d'un eleve (CAHIER-C2), lue au serveur. Pendant la
-/// lecture, rien ne s'affiche ; une lecture en echec ou sans etape publiee le
-/// dit en une ligne, jamais une etape supposee.
+/// L'etape du programme d'un eleve, lue au serveur. Pendant la lecture, rien ne
+/// s'affiche ; une lecture en echec ou sans etape publiee le dit en une ligne,
+/// jamais une etape supposee.
 class BlocEtapeEleve extends ConsumerWidget {
   /// Cree le bloc.
   const BlocEtapeEleve({
@@ -367,11 +361,11 @@ class BlocEtapeEleve extends ConsumerWidget {
     }
     final EtapeEleve? etape = etapes.hasValue ? etapes.value![studentId] : null;
     if (etape == null) {
-      // SOCLE-PROGRAMME (12/11/2026) : un eleve qui a declare savoir lire n'a
-      // pas d'etape supposee ; la lecture unique le dit (« en attente de
-      // l'entretien de lecture »), la meme reponse que chez l'eleve. Une
-      // lecture en echec (fonction absente, reseau) est un etat d'erreur
-      // honnete (« non renseigne »), jamais « pas encore d'etape publiee ».
+      // Un eleve qui a declare savoir lire n'a pas d'etape supposee ; la
+      // lecture unique le dit (« en attente de l'entretien de lecture »), la
+      // meme reponse que chez l'eleve. Une lecture en echec (fonction absente,
+      // reseau) est un etat d'erreur honnete (« non renseigne »), jamais « pas
+      // encore d'etape publiee ».
       final AsyncValue<SuiviPedagogique?> lecture =
           etapes.hasError || ref.watch(portSuiviPedagogiqueProvider) == null
           ? const AsyncValue<SuiviPedagogique?>.data(null)
@@ -440,11 +434,11 @@ class BlocEtapeEleve extends ConsumerWidget {
   }
 }
 
-/// Ce que le dernier cahier a note pour un eleve (CAHIER-C3, lu par
-/// `observations_classe`) : les objectifs de l'etape a renforcer et « Pret
-/// pour le petit bilan », avec la date de la seance. Pendant la lecture,
-/// rien ne s'affiche, comme l'etape ; une lecture en echec le dit comme une
-/// panne (jamais « rien a renforcer »), et la ligne relit au toucher.
+/// Ce que le dernier cahier a note pour un eleve : les objectifs de l'etape a
+/// renforcer et « Pret pour le petit bilan », avec la date de la seance.
+/// Pendant la lecture, rien ne s'affiche, comme l'etape ; une lecture en echec
+/// le dit comme une panne (jamais « rien a renforcer »), et la ligne relit au
+/// toucher.
 class BlocObservationsEleve extends ConsumerWidget {
   /// Cree le bloc.
   const BlocObservationsEleve({
@@ -614,7 +608,7 @@ class PanneauFicheEleve extends StatelessWidget {
   }
 }
 
-/// Les categories reellement supportees (doc 04 §22.1).
+/// Les categories reellement supportees.
 enum CategorieBesoin {
   /// Probleme pedagogique.
   pedagogique,
@@ -628,8 +622,8 @@ enum CategorieBesoin {
   /// Changement.
   changement,
 
-  /// Securite d'un enfant (PE, 18/10/2026) : prioritaire, lu par la direction
-  /// seulement, sans message pour la famille.
+  /// Securite d'un enfant : prioritaire, lu par la direction seulement, sans
+  /// message pour la famille.
   securiteEnfant,
 
   /// Autre : un detail est alors demande.
@@ -673,13 +667,13 @@ class SignalementBesoin {
   /// L'eleve, prerempli.
   final String studentId;
 
-  /// La Classe, preremplie (doc 04 §22.2, §33 n. 7).
+  /// La Classe, preremplie.
   final String classe;
 
-  /// La seance, si applicable (doc 04 §22.2).
+  /// La seance, si applicable.
   final String? seanceId;
 
-  /// L'horodatage de l'envoi (doc 04 §22.2).
+  /// L'horodatage de l'envoi.
   final DateTime horodatage;
 
   /// La categorie.
@@ -692,14 +686,10 @@ class SignalementBesoin {
   final String resumePartageable;
 }
 
-/// « Signaler un besoin » (ENS-12) : la categorie en liste a choix unique,
-/// « Details internes » et « Resume partageable » separes, chacun avec une
-/// aide qui dit qui le lira, et la notice du doc 04 §22.3.
-///
-/// Sans [envoi] (demonstration, aucun serveur branche : K-28), la
-/// confirmation dit que **rien n'a ete envoye** ; avec [envoi], elle dit que
-/// le signalement est transmis, et seulement une fois le serveur d'accord
-/// (sinon l'erreur et « Reessayer »).
+/// Sans [envoi] (demonstration, aucun serveur branche : K-28), la confirmation
+/// dit que **rien n'a ete envoye** ; avec [envoi], elle dit que le signalement
+/// est transmis, et seulement une fois le serveur d'accord (sinon l'erreur et «
+/// Reessayer »).
 class SignalerBesoin extends StatefulWidget {
   /// Cree le formulaire.
   const SignalerBesoin({required this.eleve, super.key, this.envoi});
@@ -835,8 +825,8 @@ class _SignalerBesoinState extends State<SignalerBesoin> {
           ),
         );
       } on Object {
-        // Jamais de faux succes (E7, doc 04 §22.5) : les champs restent
-        // saisis, la feuille reste ouverte, « Reessayer » relance l'envoi.
+        // Jamais de faux succes : les champs restent saisis, la feuille reste
+        // ouverte, « Reessayer » relance l'envoi.
         if (mounted) {
           setState(() {
             _enCours = false;
@@ -866,10 +856,9 @@ class _SignalerBesoinState extends State<SignalerBesoin> {
     );
 
     if (_termine) {
-      // Succes honnete : en demonstration (aucun [envoi]), on ne pretend
-      // jamais qu'un envoi reel a eu lieu ; apres un envoi reel accepte par
-      // le serveur, on dit qu'il est transmis (N1, 02/11/2026 : la feuille
-      // disait « rien n'a été envoyé » apres un vrai envoi).
+      // Succes honnete : en demonstration (aucun [envoi]), on ne pretend jamais
+      // qu'un envoi reel a eu lieu ; apres un envoi reel accepte par le
+      // serveur, on dit qu'il est transmis.
       final bool reel = widget.envoi != null;
       return Semantics(
         key: SignalerBesoin.confirmationKey,
@@ -926,9 +915,9 @@ class _SignalerBesoinState extends State<SignalerBesoin> {
         ),
         Ecart.vSm,
         // Un choix unique en liste, toutes les options visibles (UX_REVIEW_04
-        // n° 13 b) : jamais un menu deroulant cache. EN-12 (K-42, regles 1
-        // et 4) : une liste groupee compacte, une ligne a radio par
-        // categorie, comme le choix du theme du Compte.
+        // n° 13 b) : jamais un menu deroulant cache. Une liste groupee
+        // compacte, une ligne a radio par categorie, comme le choix du theme du
+        // Compte.
         RadioGroup<CategorieBesoin>(
           groupValue: _categorie,
           onChanged: (CategorieBesoin? c) => setState(() {
@@ -981,7 +970,7 @@ class _SignalerBesoinState extends State<SignalerBesoin> {
         if (_categorie == CategorieBesoin.securiteEnfant)
           const NoticeSecuriteEnfant()
         else ...<Widget>[
-          // L7 : une phrase-type par categorie, « Autre » pour l'ecrire.
+          // Une phrase-type par categorie, « Autre » pour l'ecrire.
           Text(
             t.enseignant.signalement.resume,
             style: palette.inkStrong.applyTo(

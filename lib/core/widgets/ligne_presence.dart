@@ -94,8 +94,7 @@ class LignePresence extends StatelessWidget {
                 t.presence.entreeMinutes(minutes: '$minutes'),
               ),
       // Un retard sous la minute n'existe pas : le seuil est de cinq minutes
-      // par defaut, et il se regle en base, jamais ici.
-      // DUREE-INSECABLE-4 : insecable seulement. La phrase suit le role
+      // par defaut, et il se regle en base, jamais ici. La phrase suit le role
       // (« Eleve · 7 min apres l'heure ») : l'ancre de sens se pose sur la
       // ligne entiere, et seulement quand la duree la commence ([build]).
       RepereTemps.retard => LibellesGroupe.insecable(

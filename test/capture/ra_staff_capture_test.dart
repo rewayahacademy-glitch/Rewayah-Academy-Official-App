@@ -1,8 +1,8 @@
-// #Ra_staff (decision du directeur, 14/11/2026) : captures avant / apres de
-// l'equipe dans les Messages de trois roles (candidat, enseignant, tuteur),
-// par l'adaptateur reel (`filMetierJson`, parties « equipe »), 390 et 1440,
-// francais et arabe. Donnees de test seulement. Jamais sans `CAPTURE_DIR`.
-// `CAPTURE_PHASE` (avant, apres) prefixe les fichiers.
+// #Ra_staff : captures avant / apres de l'equipe dans les Messages de trois
+// roles (candidat, enseignant, tuteur), par l'adaptateur reel (`filMetierJson`,
+// parties « equipe »), 390 et 1440, francais et arabe. Donnees de test
+// seulement. Jamais sans `CAPTURE_DIR`. `CAPTURE_PHASE` (avant, apres) prefixe
+// les fichiers.
 
 import 'dart:io';
 

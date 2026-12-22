@@ -1,11 +1,10 @@
-// La coquille enseignant en demonstration : /demo/enseignant (hors production,
-// EN-1b).
+// La coquille enseignant en demonstration : /demo/enseignant.
 //
 // Sans parametre : les liens ecran x situation. Avec `ecran` (aujourdhui,
 // classes, disponibilites, profil) et `etat` (nominal, vide, horsLigne) : la
 // VRAIE coquille (`NavShell`, destinations de `destinationsPour`) et la VRAIE
-// page de la destination, ses providers surcharges par un ProviderScope sur
-// les donnees d'enseignant_demo.dart (K-35). Les fournisseurs reels restent en
+// page de la destination, ses providers surcharges par un ProviderScope sur les
+// donnees d'enseignant_demo.dart (K-35). Les fournisseurs reels restent en
 // place, aucun port reseau n'est modifie : aucun appel serveur (K-28).
 
 import 'package:flutter/material.dart';
@@ -161,41 +160,39 @@ List<Override> surchargesCoquilleEnseignantDemo(EtatDemoEnseignant etat) {
   );
   return <Override>[
     sessionProvider.overrideWith(_SessionEnseignantDemo.new),
-    // Lot F1 : la ligne « Revenus estimés » d'Aujourd'hui reste dans la
-    // demonstration.
+    // La ligne « Revenus estimés » d'Aujourd'hui reste dans la demonstration.
     destinationRevenusProvider.overrideWithValue(
       adresseDemoEnseignant(EcranDemoEnseignant.revenus, etat: etat),
     ),
     horsLigneProvider.overrideWith(
       (Ref _) => Stream<bool>.value(etat == EtatDemoEnseignant.horsLigne),
     ),
-    // Aujourd'hui (ENS-02), a l'heure fixe de la demonstration (lundi
-    // 28 septembre 2026, 16 h) : les seances fictives restent a venir.
+    // Aujourd'hui, a l'heure fixe de la demonstration (lundi 28 septembre 2026,
+    // 16 h) : les seances fictives restent a venir.
     maintenantJourneeProvider.overrideWithValue(
       () => DonneesEnseignantDemo.maintenant,
     ),
     seancesEnseignantProvider.overrideWith((Ref _) async => seances),
-    // Absence et remplacement (ENS-13, ENS-13B, EN-8) : des reponses
-    // simulees qui ne quittent pas l'appareil (K-28). Hors ligne, aucune
-    // reponse, donc aucun etat (E7).
+    // Absence et remplacement : des reponses simulees qui ne quittent pas
+    // l'appareil (K-28). Hors ligne, aucune reponse, donc aucun etat (E7).
     declarationAbsenceProvider.overrideWithValue(
       DeclarationAbsenceDemo(horsLigne: etat == EtatDemoEnseignant.horsLigne),
     ),
     reponseRemplacementProvider.overrideWithValue(
       ReponseRemplacementDemo(horsLigne: etat == EtatDemoEnseignant.horsLigne),
     ),
-    // REMPL-1 : le tableau commun des remplacements, filtre par genre et
-    // premier arrive, premier servi, simule sur l'appareil (K-28). Le genre
-    // est un parametre de la demonstration (Sayyid : un enseignant). C'est
-    // la seule source des offres (REMPL-1b) : l'Alerte utile de la Journee
-    // et l'ecran commun le lisent tous deux.
+    // Le tableau commun des remplacements, filtre par genre et premier arrive,
+    // premier servi, simule sur l'appareil (K-28). Le genre est un parametre de
+    // la demonstration (Sayyid : un enseignant). C'est la seule source des
+    // offres : l'Alerte utile de la Journee et l'ecran commun le lisent tous
+    // deux.
     portRemplacementsProvider.overrideWithValue(remplacements),
     // Surcharge aussi : sous ce ProviderScope imbrique, le flux se
     // resoudrait sinon dans le conteneur racine, ou le port est absent, et
     // l'Alerte utile de la Journee resterait vide.
     offresCommunesProvider.overrideWith((Ref _) => remplacements.suivre()),
-    // Classes (ENS-09) : les quatre Classes, leur niveau, leur langue et le
-    // remplacement d'Al-Fatiha. Le cahier non valide d'Al-Badr vient de
+    // Classes : les quatre Classes, leur niveau, leur langue et le remplacement
+    // d'Al-Fatiha. Le cahier non valide d'Al-Badr vient de
     // `cahiersEnRetardProvider`, plus bas.
     groupesEnseignantProvider.overrideWith(
       (Ref _) async =>
@@ -226,13 +223,13 @@ List<Override> surchargesCoquilleEnseignantDemo(EtatDemoEnseignant etat) {
       presenceSeanceProvider(
         s.id,
       ).overrideWith((Ref _) => Stream<List<PresenceParticipant>?>.value(null)),
-    // Disponibilites (ENS-06), hebdomadaires et sans date (E15).
+    // Disponibilites, hebdomadaires et sans date (E15).
     monFuseauProvider.overrideWith(
       (Ref _) async => DonneesEnseignantDemo.fuseau,
     ),
-    // FUSEAU-IDENTITE-PRO : le fuseau du profil des ecrans de l'enseignant
-    // (Identite professionnelle, disponibilites) vient de `mon_horloge`.
-    // Demonstration : fuseau et decalage fictifs, poses ici, jamais lus.
+    // Le fuseau du profil des ecrans de l'enseignant (Identite professionnelle,
+    // disponibilites) vient de `mon_horloge`. Demonstration : fuseau et
+    // decalage fictifs, poses ici, jamais lus.
     monHorlogeProvider.overrideWith(
       (Ref _) async => MonHorloge(
         maintenantServeur: DateTime.now().toUtc(),
@@ -246,16 +243,16 @@ List<Override> surchargesCoquilleEnseignantDemo(EtatDemoEnseignant etat) {
       (Ref _) async =>
           vide ? const <Creneau>[] : DonneesEnseignantDemo.disponibilites,
     ),
-    // Classes disponibles (ENS-06), une par etat.
+    // Classes disponibles, une par etat.
     sectionClassesDisponiblesProvider.overrideWithValue(
       ClassesDisponiblesDemo(
         offres: vide ? const <OffreClasseDemo>[] : DonneesEnseignantDemo.offres,
       ),
     ),
-    // Mes revenus (FI-10) : le double de la Finance (FI-BR-11), calcule dans
-    // la demonstration, jamais dans l'ecran. Le provider de l'ecran est
-    // surcharge aussi : sous ce ProviderScope imbrique, il se resoudrait
-    // sinon dans le conteneur racine, ou le port reste indisponible.
+    // Mes revenus : le double de la Finance, calcule dans la demonstration,
+    // jamais dans l'ecran. Le provider de l'ecran est surcharge aussi : sous ce
+    // ProviderScope imbrique, il se resoudrait sinon dans le conteneur racine,
+    // ou le port reste indisponible.
     portRevenusEnseignantProvider.overrideWithValue(
       RevenusEnseignantDemo(vide: vide),
     ),
@@ -275,10 +272,9 @@ List<Override> surchargesCoquilleEnseignantDemo(EtatDemoEnseignant etat) {
     releveEnseignantProvider.overrideWith(
       (Ref ref) => ref.watch(portRevenusEnseignantProvider).releve(),
     ),
-    // Profil (ENS-05).
-    // Pays et langues se choisissent (FORM-L8) : l'ecriture reste sur
-    // l'appareil (K-28) et le profil relu la reflete. Les langues proposees
-    // sont celles que la base publie a sa creation (`0043`).
+    // Profil. Pays et langues se choisissent : l'ecriture reste sur l'appareil
+    // (K-28) et le profil relu la reflete. Les langues proposees sont celles
+    // que la base publie a sa creation (`0043`).
     profilEnseignantProvider.overrideWith(
       (Ref ref) async => ref.watch(declarationEnseignantDemoProvider).profil,
     ),
@@ -295,15 +291,15 @@ List<Override> surchargesCoquilleEnseignantDemo(EtatDemoEnseignant etat) {
     acceptationsProvider.overrideWith(
       (Ref _) async => DonneesEnseignantDemo.acceptations,
     ),
-    // Photo publique (ENS-05A) : sans photo au depart, un choix et un envoi
-    // fictifs qui ne quittent pas l'appareil (K-28).
+    // Photo publique : sans photo au depart, un choix et un envoi fictifs qui
+    // ne quittent pas l'appareil (K-28).
     photoPubliqueProvider.overrideWith(PhotoPubliqueControleur.new),
     choixPhotoPubliqueProvider.overrideWithValue(const _ChoixPhotoDemo()),
     envoiPhotoPubliqueProvider.overrideWithValue(const _EnvoiPhotoDemo()),
-    // RECRUT-ECRANS : la signature du contrat d'enseignant, en memoire.
+    // La signature du contrat d'enseignant, en memoire.
     portSignatureContratProvider.overrideWithValue(SignatureContratDemo()),
-    // Premiers pas (ENS-01) : la photo manque, le reste est confirme (sauf
-    // les disponibilites dans la situation vide).
+    // Premiers pas : la photo manque, le reste est confirme (sauf les
+    // disponibilites dans la situation vide).
     prerequisEnseignantProvider.overrideWith(
       (Ref ref) => PrerequisEnseignant(
         photo: ref.watch(photoPubliqueProvider) != null,
@@ -324,9 +320,9 @@ class _ChoixPhotoDemo implements ChoixPhotoPublique {
   Future<PhotoChoisie?> choisir() async => const PhotoChoisie();
 }
 
-/// La declaration d'absence de la demonstration (ENS-13, EN-8) : rien ne
-/// part. L'etat n'arrive qu'apres la reponse simulee ; hors ligne, aucune
-/// reponse, donc aucun etat (E7).
+/// La declaration d'absence de la demonstration : rien ne part. L'etat n'arrive
+/// qu'apres la reponse simulee ; hors ligne, aucune reponse, donc aucun etat
+/// (E7).
 class DeclarationAbsenceDemo implements DeclarationAbsence {
   /// Cree le port ; [horsLigne] simule l'absence de reponse.
   const DeclarationAbsenceDemo({this.horsLigne = false});
@@ -342,8 +338,8 @@ class DeclarationAbsenceDemo implements DeclarationAbsence {
       );
 }
 
-/// La reponse aux offres de la demonstration (ENS-13B, EN-8) : rien ne part.
-/// La confirmation n'arrive qu'apres la reponse simulee ; hors ligne, jamais.
+/// La reponse aux offres de la demonstration : rien ne part. La confirmation
+/// n'arrive qu'apres la reponse simulee ; hors ligne, jamais.
 class ReponseRemplacementDemo implements ReponseRemplacement {
   /// Cree le port ; [horsLigne] simule l'absence de reponse.
   const ReponseRemplacementDemo({this.horsLigne = false});
@@ -448,9 +444,8 @@ class CoquilleEnseignantDemo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Premiers pas : un flux d'activation, sans barre ni destination active
-    // (00_MAQUETTES planche 1, R4).
-    // Cahier de seance (ENS-04) : l'ecran de sortie de seance, sans barre
-    // (planche 4, R5). Aucune ecriture ne part (K-28).
+    // (00_MAQUETTES planche 1, R4). Cahier de seance : l'ecran de sortie de
+    // seance, sans barre (planche 4, R5). Aucune ecriture ne part (K-28).
     if (ecran == EcranDemoEnseignant.cahier) {
       return ProviderScope(
         key: ValueKey<EtatDemoEnseignant>(etat),
@@ -497,9 +492,9 @@ class CoquilleEnseignantDemo extends StatelessWidget {
           child: switch (ecran) {
             EcranDemoEnseignant.aujourdhui => const JourneePage(),
             // An-Nour ouvre le VRAI Espace Classe enseignant de la
-            // demonstration de Classe (CL-4, perfectionne en EN-3), avant sa
-            // fenetre (E11, R4 : « Preparer la seance ») ; les autres Classes
-            // n'ont pas de donnees de Classe et ne s'ouvrent pas (E3).
+            // demonstration de Classe, avant sa fenetre (E11, R4 : « Preparer
+            // la seance ») ; les autres Classes n'ont pas de donnees de Classe
+            // et ne s'ouvrent pas (E3).
             EcranDemoEnseignant.classes => MesClassesPage(
               ouvrable: (String id) => id == DonneesClasseDemo.groupeId,
               onOuvrirClasse: (String id) {
@@ -533,12 +528,11 @@ class CoquilleEnseignantDemo extends StatelessWidget {
   }
 }
 
-/// Les surcharges du cahier de demonstration (ENS-04, EN-7) : le brouillon
-/// d'Al-Badr, une soumission fictive et l'horloge de la demonstration.
+/// Les surcharges du cahier de demonstration : le brouillon d'Al-Badr, une
+/// soumission fictive et l'horloge de la demonstration.
 ///
-/// Situation `vide` : aucun constat. Situation `horsLigne` : le cahier reste
-/// en file, et l'ecran dit « En attente d'envoi », jamais « Cahier
-/// enregistre » (doc 04 §20.8).
+/// Situation `vide` : aucun constat. Situation `horsLigne` : le cahier reste en
+/// file, et l'ecran dit « En attente d'envoi », jamais « Cahier enregistre ».
 List<Override> surchargesCahierDemo(
   EtatDemoEnseignant etat, {
   bool deja = false,

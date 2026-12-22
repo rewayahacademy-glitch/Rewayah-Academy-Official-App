@@ -45,11 +45,10 @@ class PhotoEnseignant extends StatelessWidget {
     this.repliInitiales = false,
   });
 
-  /// Vrai sur un ecran de l'eleve (Accueil du Mode Accessibilite, MA-3) :
-  /// une photo manquante y montre les initiales, comme `PhotoEleve` cote
-  /// famille. Le manque est une donnee pour l'enseignant et l'administration,
-  /// jamais un avertissement pour un enfant. Faux partout ailleurs : l'etat
-  /// « photo manquante » reste explicite (D-01).
+  /// Vrai sur un ecran de l'eleve : une photo manquante y montre les initiales,
+  /// comme `PhotoEleve` cote famille. Le manque est une donnee pour
+  /// l'enseignant et l'administration, jamais un avertissement pour un enfant.
+  /// Faux partout ailleurs : l'etat « photo manquante » reste explicite (D-01).
   final bool repliInitiales;
 
   /// L'enseignant concerne.
@@ -63,11 +62,10 @@ class PhotoEnseignant extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // PHOTOS-A (04/11/2026) : avec un vrai id, dans une ProviderScope, tout
-    // vient de la source unique : l'image, et « Photo a fournir » quand elle
-    // a repondu « aucune photo ». Ni urlSignee ni la cle lue au chargement
-    // (teacher_photo_cle) ne decident plus rien ; pendant la lecture, les
-    // initiales.
+    // Avec un vrai id, dans une ProviderScope, tout vient de la source unique :
+    // l'image, et « Photo a fournir » quand elle a repondu « aucune photo ». Ni
+    // urlSignee ni la cle lue au chargement (teacher_photo_cle) ne decident
+    // plus rien ; pendant la lecture, les initiales.
     final bool sourcePartagee =
         enseignant.enseignantId.isNotEmpty &&
         context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
@@ -135,10 +133,10 @@ class PhotoEnseignant extends StatelessWidget {
   }
 }
 
-/// La pastille « Photo a fournir » d'un enseignant, decidee comme le cercle
-/// de [PhotoEnseignant] (PHOTOS-A, 04/11/2026) : sur la source unique quand
-/// l'id est connu (rien tant qu'elle n'a pas repondu), sinon sur la cle lue
-/// au chargement. [avant] (un ecart) ne se pose qu'avec la pastille.
+/// La pastille « Photo a fournir » d'un enseignant, decidee comme le cercle de
+/// [PhotoEnseignant] : sur la source unique quand l'id est connu (rien tant
+/// qu'elle n'a pas repondu), sinon sur la cle lue au chargement. [avant] (un
+/// ecart) ne se pose qu'avec la pastille.
 Widget pastillePhotoAFournir(EnseignantVM enseignant, {Widget? avant}) {
   Widget pastille() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,

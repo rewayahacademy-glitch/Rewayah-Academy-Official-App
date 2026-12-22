@@ -1,11 +1,11 @@
-// Le panneau Eleves (CLV-07), enseignant seulement.
+// Le panneau Eleves, enseignant seulement.
 //
-// Repris de l'ancienne fiche de seance de `/tc/classe` (supprimee le
-// 17/10/2026) : memes intitules (Niveau, Objectif actuel, Derniere seance,
-// A reprendre, Presence recente, Travail actuel), memes quatre actions
-// (Rappeler, Choisir pour reciter, Noter, Signaler un besoin), statuts de la liste de la vue
-// (`VueSeance.eleves`, source unique du compteur, I-6). Connaissance privee
-// minimale : ni telephone, ni e-mail, ni tuteur, ni « present » / « absent ».
+// Repris de l'ancienne fiche de seance de `/tc/classe` : memes intitules
+// (Niveau, Objectif actuel, Derniere seance, A reprendre, Presence recente,
+// Travail actuel), memes quatre actions (Rappeler, Choisir pour reciter, Noter,
+// Signaler un besoin), statuts de la liste de la vue (`VueSeance.eleves`,
+// source unique du compteur, I-6). Connaissance privee minimale : ni telephone,
+// ni e-mail, ni tuteur, ni « present » / « absent ».
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -62,7 +62,7 @@ String libelleStatutEleve(StatutEleveSeance statut, {bool apresFin = false}) =>
 /// defaut (demonstration, sans identifiant), son prenom.
 String cleEleveSeance(EleveSeance eleve) => eleve.id ?? eleve.prenom;
 
-/// Le ton de la pastille d'un statut (SALLE-1D, F02).
+/// Le ton de la pastille d'un statut.
 TonEtat _tonStatut(StatutEleveSeance statut, {bool apresFin = false}) =>
     switch (statut) {
       StatutEleveSeance.connecte => TonEtat.succes,
@@ -96,8 +96,8 @@ Color _couleurPastille(
   _ => _encreStatut(palette, statut, apresFin: apresFin).asBorderSide().color,
 };
 
-/// Le corps des intitules et valeurs de la fiche (image CLV-07 : ≈ 13 px).
-/// Plus Jakarta Sans n'a pas d'axe `opsz` : la retaille est sure.
+/// Le corps des intitules et valeurs de la fiche. Plus Jakarta Sans n'a pas
+/// d'axe `opsz` : la retaille est sure.
 const double _corpsFiche = 13;
 
 TextStyle _styleFiche(BuildContext context) =>
@@ -121,15 +121,14 @@ class PanneauEleves extends StatefulWidget {
     super.key,
   });
 
-  /// SALLE-1E (21, 22) : la seance est finie ; les statuts se disent
-  /// « Present », « Absent », « Parti ».
+  /// La seance est finie ; les statuts se disent « Present », « Absent », «
+  /// Parti ».
   final bool apresFin;
 
   final List<EleveSeance> eleves;
   final ActionsSeance actions;
 
-  /// RUBAN-ORDINATEUR (MODES-AFFICHAGE §4, directeur, 11/11/2026) : les
-  /// visages vivants des eleves, en mode Document ou Tableau (le ruban de
+  /// Les visages vivants des eleves, en mode Document ou Tableau (le ruban de
   /// l'enseignant sur ordinateur). Chaque carte d'eleve dans la salle porte
   /// alors son cadre ([CadreVisage]) a la place de l'initiale ; l'eleve qui
   /// recite passe en premier, son cadre en grand. `null` (mode Classe : les
@@ -137,9 +136,8 @@ class PanneauEleves extends StatefulWidget {
   /// photo, jamais une seconde image de la meme personne.
   final VisagesPanneau? visages;
 
-  /// TB-10 (plan V2 §4.3, §20 ; UX-20) : la fiche porte « Autoriser a
-  /// ecrire » ou « Retirer l'autorisation d'ecrire » (capacite de la vue,
-  /// [VueSeance.voitAutorisationEcrire], et rappel
+  /// La fiche porte « Autoriser a ecrire » ou « Retirer l'autorisation d'ecrire
+  /// » (capacite de la vue, [VueSeance.voitAutorisationEcrire], et rappel
   /// [ActionsSeance.onAutoriserEcrire]).
   final bool autorisationEcrire;
 
@@ -148,18 +146,15 @@ class PanneauEleves extends StatefulWidget {
   /// gestion des participants, plan V2 §4.3). `null` : rien.
   final Widget? entete;
 
-  /// Directeur, 11/11/2026 (lot SALLE-ORDINATEUR) : la tete du panneau sur
-  /// ordinateur, la video de l'enseignant et « Eleves 2/3 », premier element
-  /// de la MEME liste (elle defile avec les cartes, elle ne flotte pas).
   /// `null` : rien.
   final Widget? tete;
 
-  /// La file de recitation (EN-9), en tete du panneau : l'eleve en cours,
-  /// puis « A suivre ». `null` : pas de bloc.
+  /// La file de recitation, en tete du panneau : l'eleve en cours, puis « A
+  /// suivre ». `null` : pas de bloc.
   final FileRecitation? recitation;
 
   /// Feuille du telephone : ecarts resserres, pour que la liste des trois
-  /// inscrits tienne entiere sous la fiche depliee (image CLV-07 mobile).
+  /// inscrits tienne entiere sous la fiche depliee.
   final bool serre;
 
   /// Colonne desktop : intitules au corps des valeurs (image desktop) ;
@@ -232,8 +227,8 @@ class _PanneauElevesState extends State<PanneauEleves> {
     final int premier = enTete == null ? 0 : 1;
     final int contexte = premier + (entete == null ? 0 : 1);
     final int tete = contexte + (file == null ? 0 : 1);
-    // RUBAN-ORDINATEUR (MODES-AFFICHAGE §2, regle 5) : en ruban, l'eleve qui
-    // recite passe en premier ; les autres gardent leur ordre.
+    // En ruban, l'eleve qui recite passe en premier ; les autres gardent leur
+    // ordre.
     final String? recitant = file?.actif;
     final List<EleveSeance> eleves = widget.visages == null || recitant == null
         ? widget.eleves
@@ -247,8 +242,8 @@ class _PanneauElevesState extends State<PanneauEleves> {
           ];
     return ListView.separated(
       key: const ValueKey<String>('panneau-eleves'),
-      // Colonne desktop : la liste se mesure, la colonne s'arrete apres elle
-      // (image CLV-07) ; au-dela de la hauteur disponible, elle defile.
+      // Colonne desktop : la liste se mesure, la colonne s'arrete apres elle ;
+      // au-dela de la hauteur disponible, elle defile.
       shrinkWrap: widget.large,
       // Telephone : la feuille descend jusqu'au bord de l'ecran, la liste
       // defile jusque sous la barre du systeme.
@@ -306,10 +301,10 @@ class _CarteEleve extends StatelessWidget {
 
   final bool apresFin;
 
-  /// GESTES-POINTEUR : cet eleve recite ; son bouton termine la recitation.
+  /// Cet eleve recite ; son bouton termine la recitation.
   final bool recite;
 
-  /// RUBAN-ORDINATEUR : les visages vivants (modes Document et Tableau).
+  /// Les visages vivants (modes Document et Tableau).
   final VisagesPanneau? visages;
 
   final EleveSeance eleve;
@@ -343,8 +338,8 @@ class _CarteEleve extends StatelessWidget {
               recite: recite,
               apresFin: apresFin,
             ),
-            // RESEAU-ELEVES : un reseau mauvais depuis plusieurs secondes se
-            // dit en une ligne dans la carte, jamais en alerte qui derange.
+            // Un reseau mauvais depuis plusieurs secondes se dit en une ligne
+            // dans la carte, jamais en alerte qui derange.
             if (eleve.phraseReseau case final String phrase)
               _PhraseReseau(
                 key: ValueKey<String>('reseau-phrase-${cleEleveSeance(eleve)}'),
@@ -399,34 +394,29 @@ class _EnTeteEleve extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final bool connecte = eleve.statut == StatutEleveSeance.connecte;
     final String statut = libelleStatutEleve(eleve.statut, apresFin: apresFin);
-    // Verification TB-10 : en arabe a 320 x2, « Peut ecrire » etait
-    // tronque en « الكتاب… » (une ligne et points de suspension). Les
-    // deux mentions d'etat se lisent entieres : le droit d'ecrire passe
-    // a la ligne, en bloc, quand il ne tient pas a cote du statut.
+    // Les deux mentions d'etat se lisent entieres : le droit d'ecrire passe a
+    // la ligne, en bloc, quand il ne tient pas a cote du statut.
     final Widget role = Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
-        // SALLE-1D (F02) : le statut de l'eleve est LA pastille du produit
-        // (`StatusPill`), la meme que celle de la salle et du cahier.
+        // Le statut de l'eleve est LA pastille du produit (`StatusPill`), la
+        // meme que celle de la salle et du cahier.
         StatusPill(
           key: ValueKey<String>('statut-${cleEleveSeance(eleve)}'),
           libelle: statut,
           ton: _tonStatut(eleve.statut, apresFin: apresFin),
         ),
-        // RESEAU-ELEVES (directeur, 11/11/2026) : le reseau de l'eleve,
-        // les memes barres que la video (`SignalVideo`) : nombre de
-        // barres, teinte d'attention a une barre, et le libelle lu avec
-        // la carte. Sans mesure stable : aucun signe.
+        // Le reseau de l'eleve, les memes barres que la video (`SignalVideo`) :
+        // nombre de barres, teinte d'attention a une barre, et le libelle lu
+        // avec la carte. Sans mesure stable : aucun signe.
         if (connecte && eleve.reseau?.barres != null)
           SignalVideo(
             key: ValueKey<String>('reseau-${cleEleveSeance(eleve)}'),
             barres: eleve.reseau!.barres!,
           ),
-        // TB-10 (plan V2 §12 « Autorisation de dessin » : eleve et droit
-        // visibles dans Participants ; planche 8) : l'icone et le mot,
-        // jamais la couleur seule.
+        // L'icone et le mot, jamais la couleur seule.
         if (eleve.peutEcrire)
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -458,9 +448,9 @@ class _EnTeteEleve extends StatelessWidget {
     final TextStyle styleNom = palette.inkStrong.applyTo(
       textes.titleSmall ?? const TextStyle(),
     );
-    // RUBAN-ORDINATEUR : en mode Document ou Tableau, l'eleve dans la salle
-    // porte son cadre vivant (sa camera, ou sa photo, ou son initiale dans
-    // le cadre) ; celui qui recite, en grand au-dessus de son nom.
+    // En mode Document ou Tableau, l'eleve dans la salle porte son cadre vivant
+    // (sa camera, ou sa photo, ou son initiale dans le cadre) ; celui qui
+    // recite, en grand au-dessus de son nom.
     final VisagesPanneau? visages = this.visages;
     final String? identite = eleve.profilId;
     final bool vivant = visages != null && connecte && identite != null;
@@ -508,8 +498,8 @@ class _EnTeteEleve extends StatelessWidget {
         ],
       );
     } else {
-      // AVATAR-1 : couple avatar + prenom du composant partage ; la ligne de
-      // role est le statut, avec son point.
+      // Couple avatar + prenom du composant partage ; la ligne de role est le
+      // statut, avec son point.
       contenu = AvatarNom.enLigne(
         key: const ValueKey<String>('ruban-initiale'),
         prenom: eleve.prenom,
@@ -553,9 +543,8 @@ class _EnTeteEleve extends StatelessWidget {
   }
 }
 
-/// RESEAU-ELEVES : la phrase courte d'un reseau mauvais qui dure (« On
-/// entend peut-etre mal Yasmine »), l'icone du reseau et le mot, jamais la
-/// couleur seule.
+/// La phrase courte d'un reseau mauvais qui dure (« On entend peut-etre mal
+/// Yasmine »), l'icone du reseau et le mot, jamais la couleur seule.
 class _PhraseReseau extends StatelessWidget {
   const _PhraseReseau({required this.phrase, super.key});
 
@@ -722,8 +711,8 @@ class _GrilleFiche extends StatelessWidget {
         champ(t.tc.classe.fiche.travailActuel, fiche.travailActuel),
     ];
     if (gauches.isEmpty && droites.isEmpty) {
-      // SALLE-1E (30) : « Suivi pedagogique indisponible » ne dit rien a faire
-      // a l'enseignant en pleine seance : la ligne est retiree.
+      // « Suivi pedagogique indisponible » ne dit rien a faire a l'enseignant
+      // en pleine seance : la ligne est retiree.
       return const SizedBox.shrink(key: ValueKey<String>('fiche-eleve-vide'));
     }
     // Une seule colonne quand tous les faits tiennent d'un cote : jamais une
@@ -810,8 +799,8 @@ class _Champ extends StatelessWidget {
         ? corps
         : Theme.of(context).textTheme.bodySmall ?? const TextStyle();
     final int coupure = objectif ? valeur.indexOf(' (') : -1;
-    // Donnee venue de la fiche : isolee en arabe, pour que ses chiffres et
-    // ses parentheses restent a leur place (revue du 09/10).
+    // Donnee venue de la fiche : isolee en arabe, pour que ses chiffres et ses
+    // parentheses restent a leur place.
     String isole(String texte) => donneeDansLeSens(context, texte);
     final Widget texteValeur = coupure > 0
         ? Text.rich(
@@ -829,10 +818,9 @@ class _Champ extends StatelessWidget {
         : large &&
               valeur.length <= _valeurCourte &&
               MediaQuery.textScalerOf(context).scale(1) <= 1
-        // Colonne desktop : une valeur courte tient sur sa ligne (image
-        // CLV-07 : « 3 séances cette semaine »), quitte a se reduire un peu.
-        // Texte agrandi : la valeur passe a la ligne plutot que d'annuler
-        // l'agrandissement (W-144).
+        // Colonne desktop : une valeur courte tient sur sa ligne, quitte a se
+        // reduire un peu. Texte agrandi : la valeur passe a la ligne plutot que
+        // d'annuler l'agrandissement (W-144).
         ? FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
@@ -872,7 +860,6 @@ class _ActionsEleve extends StatelessWidget {
   final ActionsSeance actions;
   final bool serre;
 
-  /// GESTES-POINTEUR : cet eleve recite.
   final bool recite;
 
   /// Colonne desktop : deux rangees de deux, pour qu'aucun libelle ne se
@@ -886,11 +873,11 @@ class _ActionsEleve extends StatelessWidget {
     liste = <(AppIcon, String, ValueChanged<EleveSeance>?)>[
       // Ordre de E14 : Faire reciter, Appeler, Noter, Signaler.
       //
-      // GESTES-POINTEUR (directeur, 11/11/2026) : ces deux gestes agissent
-      // dans la salle. Pour un eleve qui n'y est pas, ils ne peuvent pas
-      // aboutir : ils ne sont pas rendus (un absent se joint par les
-      // notifications et le remplacement, jamais par un second circuit).
-      // L'eleve qui recite porte « Terminer la recitation » a la place.
+      // Ces deux gestes agissent dans la salle. Pour un eleve qui n'y est pas,
+      // ils ne peuvent pas aboutir : ils ne sont pas rendus (un absent se joint
+      // par les notifications et le remplacement, jamais par un second
+      // circuit). L'eleve qui recite porte « Terminer la recitation » a la
+      // place.
       (
         AppIcons.reciter,
         recite
@@ -936,10 +923,10 @@ class _ActionsEleve extends StatelessWidget {
     );
     return Padding(
       padding: EdgeInsets.only(top: serre ? AppSpacing.xs : AppSpacing.sm),
-      // TB-RC (TB-10 reste a, TB_RAPPORT §d n. 23) : le nombre de colonnes
-      // se mesure. Quatre tant que chaque mot tient dans sa tuile, sinon
-      // deux, sinon une : jamais un mot coupe (« Appeler di / scrèteme /
-      // nt » a 768 et 1440 x2). Colonne desktop : deux au plus (images).
+      // TB-RC : le nombre de colonnes se mesure. Quatre tant que chaque mot
+      // tient dans sa tuile, sinon deux, sinon une : jamais un mot coupe («
+      // Appeler di / scrèteme / nt » a 768 et 1440 x2). Colonne desktop : deux
+      // au plus (images).
       child: LayoutBuilder(
         builder: (BuildContext contexte, BoxConstraints c) {
           int colonnes = colonnesSansCoupure(
@@ -969,10 +956,10 @@ class _ActionsEleve extends StatelessWidget {
   }
 }
 
-/// TB-RC (TB-10 reste a) : le plus grand nombre de colonnes (4, 2 ou 1) ou
-/// chaque mot de chaque [libelles] tient dans sa tuile, au style et au
-/// texte de l'appareil (marges de `BoutonOutil` en tuile comprises). Un
-/// espace insecable garde ses deux mots ensemble.
+/// TB-RC : le plus grand nombre de colonnes (4, 2 ou 1) ou chaque mot de chaque
+/// [libelles] tient dans sa tuile, au style et au texte de l'appareil (marges
+/// de `BoutonOutil` en tuile comprises). Un espace insecable garde ses deux
+/// mots ensemble.
 @visibleForTesting
 int colonnesSansCoupure(
   BuildContext context, {
@@ -1005,11 +992,11 @@ int colonnesSansCoupure(
   return 1;
 }
 
-/// TB-10 (plan V2 §4.3, §20 ; UX-20) : « Autoriser a ecrire » ou « Retirer
-/// l'autorisation d'ecrire », pres de la personne, apres ses quatre actions.
-/// La consequence se dit avant le choix (K-58) ; bouton discret pose en bas
-/// de la carte, sur toute sa largeur (K-56). Rien d'irreversible : le droit
-/// se retire comme il se donne, les traits restent.
+/// « Autoriser a ecrire » ou « Retirer l'autorisation d'ecrire », pres de la
+/// personne, apres ses quatre actions. La consequence se dit avant le choix
+/// (K-58) ; bouton discret pose en bas de la carte, sur toute sa largeur
+/// (K-56). Rien d'irreversible : le droit se retire comme il se donne, les
+/// traits restent.
 class _AutorisationEcrire extends StatelessWidget {
   const _AutorisationEcrire({
     required this.eleve,
@@ -1112,8 +1099,8 @@ String _prenomDe(String cle, List<EleveSeance> eleves) {
   return cle;
 }
 
-/// La file de recitation (EN-9) : l'eleve en cours, puis « A suivre ».
-/// Ni minuteur par eleve (E9), ni evaluation (E8) : des prenoms, rien d'autre.
+/// La file de recitation : l'eleve en cours, puis « A suivre ». Ni minuteur par
+/// eleve (E9), ni evaluation (E8) : des prenoms, rien d'autre.
 class FileRecitationSeance extends StatelessWidget {
   const FileRecitationSeance({
     required this.file,
@@ -1196,10 +1183,9 @@ class FileRecitationSeance extends StatelessWidget {
   }
 }
 
-/// RUBAN-ORDINATEUR (MODES-AFFICHAGE §4) : ce qu'il faut au panneau pour
-/// montrer les visages vivants, sans connaitre le moteur de la salle (il
-/// recoit des widgets deja montes, ADR-001). Decide par `/salle`
-/// (`salle_page.dart`), transmis par `PorteeMediaSalle`.
+/// Ce qu'il faut au panneau pour montrer les visages vivants, sans connaitre le
+/// moteur de la salle. Decide par `/salle` (`salle_page.dart`), transmis par
+/// `PorteeMediaSalle`.
 class VisagesPanneau {
   /// Cree les visages.
   const VisagesPanneau({required this.image, this.parle});
@@ -1318,12 +1304,11 @@ class _EtatCadreVivant extends State<CadreVivant> {
   );
 }
 
-/// RUBAN-ORDINATEUR (MODES-AFFICHAGE §5) : la tete d'une carte qui passe de
-/// l'initiale au cadre vivant (vers le ruban) ou l'inverse (vers la grille).
-/// Dans le meme temps et le meme sens que la grille du centre
-/// ([PassageScene]) : vers le ruban, le cadre grandit en fondu (240 ms) ;
-/// vers la grille, il s'efface plus vite (160 ms). La carte change de
-/// hauteur sur le ressort sans rebond, rien ne saute. Rien au montage
+/// La tete d'une carte qui passe de l'initiale au cadre vivant (vers le ruban)
+/// ou l'inverse (vers la grille). Dans le meme temps et le meme sens que la
+/// grille du centre ([PassageScene]) : vers le ruban, le cadre grandit en fondu
+/// (240 ms) ; vers la grille, il s'efface plus vite (160 ms). La carte change
+/// de hauteur sur le ressort sans rebond, rien ne saute. Rien au montage
 /// (arrivee, reconnexion). « Reduire les animations » : un fondu seul.
 class _PassageCadre extends StatelessWidget {
   const _PassageCadre({required this.vivant, required this.child});

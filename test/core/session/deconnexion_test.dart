@@ -560,9 +560,9 @@ void main() {
       expect(auth.deconnexions, 1);
       expect(ouvertures, 1);
       expect((await _lignes(base))['sessions_a_venir'], 0);
-      // PREFERENCES-PAR-COMPTE (11/11/2026) : la table des reglages reste,
-      // mais le theme et la langue de l'appareil reviennent a « Systeme » et
-      // le pointeur vers le compte sorti est efface.
+      // La table des reglages reste, mais le theme et la langue de l'appareil
+      // reviennent a « Systeme » et le pointeur vers le compte sorti est
+      // efface.
       final Map<String, String> reglages = <String, String>{
         for (final PreferenceLocaleData l
             in await base.select(base.preferenceLocale).get())

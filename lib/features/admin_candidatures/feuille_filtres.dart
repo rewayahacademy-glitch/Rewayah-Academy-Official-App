@@ -1,17 +1,16 @@
-// BE-LISTE-2 : la feuille « Filtres » et la feuille « Trier » de la liste des
-// candidatures.
+// La feuille « Filtres » et la feuille « Trier » de la liste des candidatures.
 //
 // Un seul bouton pour filtrer, un seul pour trier. « Filtres » contient tous
 // les filtres de la liste : la salle, l'etat, l'issue, la pause, le versement,
 // le pays, le genre, la piece, le responsable, les reponses (ijaza, langue,
 // riwaya, public, jours, heures) et les autres competences. Au telephone c'est
 // une feuille, a l'ordinateur une boite (`AppBottomSheet`). Chaque choix
-// s'applique tout de suite a la liste derriere la feuille ; la feuille n'a ni
-// « Appliquer » ni faux bouton.
+// s'applique tout de suite a la liste derriere la feuille ; la feuille n'a ni «
+// Appliquer » ni faux bouton.
 //
-// Les phrases d'explication des files (« la plus ancienne depuis 1 jour »)
-// sont dites ici, en petit, sous le nom de chaque file : la rangee des files
-// garde la place pour les noms.
+// Les phrases d'explication des files (« la plus ancienne depuis 1 jour ») sont
+// dites ici, en petit, sous le nom de chaque file : la rangee des files garde
+// la place pour les noms.
 library;
 
 import 'package:flutter/material.dart';
@@ -254,8 +253,8 @@ class _FeuilleFiltresEtat extends ConsumerState<FeuilleFiltres> {
         ],
         (EtatVersement? v) => _f.avec(paiement: () => v),
       ),
-      // PE-LISTE-CANDIDATURES : il ne manque rien au dossier (calcule au
-      // serveur, la lecture de Praxis), puis la pile et l'etiquette de Praxis.
+      // Il ne manque rien au dossier (calcule au serveur, la lecture de
+      // Praxis), puis la pile et l'etiquette de Praxis.
       _menu<bool>('complet', f.dossier, _f.dossierComplet, <EntreeFiltre<bool>>[
         EntreeFiltre<bool>(valeur: true, libelle: f.dossierComplet),
         EntreeFiltre<bool>(valeur: false, libelle: f.dossierIncomplet),
@@ -297,8 +296,8 @@ class _FeuilleFiltresEtat extends ConsumerState<FeuilleFiltres> {
         ],
         (String? v) => _f.avec(responsable: () => v),
       ),
-      // MAJEUR-DIRECTION (17/11/2026) : la cle serveur `majorite` existait sans
-      // controle. Les trois valeurs sont celles du serveur.
+      // La cle serveur `majorite` existait sans controle. Les trois valeurs
+      // sont celles du serveur.
       _menu<String>('age', r.age, _f.majorite, <EntreeFiltre<String>>[
         EntreeFiltre<String>(valeur: 'attestee', libelle: r.ageAttestee),
         EntreeFiltre<String>(valeur: 'non_attestee', libelle: r.ageNonAttestee),
@@ -551,7 +550,7 @@ class FeuilleTri extends StatelessWidget {
       enPanneau: true,
       filtres: <Widget>[
         choix(TriCandidatures.activite, r.activite),
-        // PE-LISTE-CANDIDATURES : celle qui attend depuis le plus longtemps.
+        // Celle qui attend depuis le plus longtemps.
         choix(TriCandidatures.ancienne, r.anciennete),
         choix(TriCandidatures.recente, r.reception),
       ],

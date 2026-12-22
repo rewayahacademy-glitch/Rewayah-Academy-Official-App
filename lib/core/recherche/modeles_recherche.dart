@@ -1,44 +1,44 @@
 import 'package:flutter/foundation.dart';
 
-/// Les domaines de recherche (spec RECH-03 §3, §12).
+/// Les domaines de recherche.
 ///
 /// **Un domaine est un moteur metier, jamais un index commun** : chacun porte
 /// sa propre autorite de lecture et la liste exacte de ses champs
 /// recherchables. L'ordre de l'enumeration est l'ordre d'affichage stable.
 enum DomaineRecherche {
-  /// Classes et seances (RECH-D1).
+  /// Classes et seances.
   classes,
 
-  /// Supports de la Bibliotheque (RECH-D1).
+  /// Supports de la Bibliotheque.
   supports,
 
-  /// Familles, eleves et identifiant RA exact (RECH-D2, apres Immatriculation).
+  /// Familles, eleves et identifiant RA exact.
   personnes,
 
-  /// Enseignants et remplacements (RECH-D3).
+  /// Enseignants et remplacements.
   enseignants,
 
-  /// Projection pedagogique : eleves d'une classe, travaux (RECH-D3).
+  /// Projection pedagogique : eleves d'une classe, travaux.
   pedagogie,
 
-  /// Missions et rapports de controle (RECH-D3).
+  /// Missions et rapports de controle.
   controle,
 
-  /// Offres de remplacement d'un enseignant (RECH-D3).
+  /// Offres de remplacement d'un enseignant.
   remplacements,
 
-  /// Finance FI et CPT (RECH-D4).
+  /// Finance FI et CPT.
   finances,
 
-  /// Fils de Messagerie et du Studio, jamais le corps des messages (RECH-D4).
+  /// Fils de Messagerie et du Studio, jamais le corps des messages.
   fils,
 }
 
 /// L'espace depuis lequel la recherche est ouverte.
 ///
-/// **Un choix d'interface, jamais une preuve d'autorisation** (spec §7.1) : le
-/// serveur l'intersecte avec les capacites reelles de la personne. Un adulte
-/// autonome garde le role `guardian` ; son espace d'eleve est une capacite.
+/// **Un choix d'interface, jamais une preuve d'autorisation** : le serveur
+/// l'intersecte avec les capacites reelles de la personne. Un adulte autonome
+/// garde le role `guardian` ; son espace d'eleve est une capacite.
 enum EspaceRecherche {
   /// Espace du tuteur et du foyer.
   famille,
@@ -63,7 +63,7 @@ enum EspaceRecherche {
 }
 
 /// Le contexte d'une recherche : un choix de l'interface, a intersecter cote
-/// serveur avec les droits (spec §8.2).
+/// serveur avec les droits.
 @immutable
 class ContexteRecherche {
   /// Cree un contexte.
@@ -72,9 +72,8 @@ class ContexteRecherche {
   /// L'espace actif demande.
   final EspaceRecherche espace;
 
-  /// Le domaine propre a la page d'ouverture (Bibliotheque, Espace Classe) :
-  /// il passe en premier et borne la recherche (§6.1 point 4). `null` : la
-  /// surface commune.
+  /// Le domaine propre a la page d'ouverture (Bibliotheque, Espace Classe) : il
+  /// passe en premier et borne la recherche. `null` : la surface commune.
   final DomaineRecherche? domaineCible;
 
   @override
@@ -120,8 +119,8 @@ enum TypeResultat {
   fil,
 }
 
-/// Les destinations qu'un resultat peut ouvrir : une liste blanche
-/// (spec §8.2). Une chaine venue de la base ne devient jamais une adresse.
+/// Les destinations qu'un resultat peut ouvrir : une liste blanche. Une chaine
+/// venue de la base ne devient jamais une adresse.
 enum KindCible {
   /// La classe.
   classe,
@@ -173,8 +172,8 @@ class CibleRecherche {
   int get hashCode => Object.hash(kind, reference);
 }
 
-/// Un resultat : **une liste blanche**, jamais un export du modele de base
-/// (spec §8.2, SEC-R10). Aucun lien signe, aucun champ prive.
+/// Un resultat : **une liste blanche**, jamais un export du modele de base.
+/// Aucun lien signe, aucun champ prive.
 @immutable
 class ResultatRecherche {
   /// Cree un resultat.
@@ -193,8 +192,8 @@ class ResultatRecherche {
   /// La reference opaque, stable dans une reponse.
   final String reference;
 
-  /// Le titre, en texte pur : le surlignage est segmente cote interface,
-  /// jamais insere comme HTML (SEC-R11).
+  /// Le titre, en texte pur : le surlignage est segmente cote interface, jamais
+  /// insere comme HTML.
   final String titre;
 
   /// Une courte ligne de contexte (« Votre classe · Mercredi · 18 h »).
@@ -207,7 +206,7 @@ class ResultatRecherche {
   final CibleRecherche cible;
 }
 
-/// Les issues d'un domaine qui n'est pas `ok` (spec §8.2, §13.3).
+/// Les issues d'un domaine qui n'est pas `ok`.
 ///
 /// Chacune a son texte : **une panne n'est jamais « aucun resultat »**.
 enum StatutRecherche {
@@ -260,7 +259,7 @@ final class ReponseOk extends ReponseDomaine {
   /// l'appelant, au contexte, a la requete et au filtre.
   final String? curseurSuivant;
 
-  /// Vrai quand d'autres resultats existent : jamais un total (SEC-R09).
+  /// Vrai quand d'autres resultats existent : jamais un total.
   final bool aPlus;
 }
 

@@ -1,8 +1,6 @@
-// IMAGES-MESSAGERIE : le choix d'une photo par `image_picker` (decision du
-// directeur relayee par le pilote le 16/11/2026) : la galerie, ou l'appareil
-// photo. Au telephone (Android, iOS), la personne a deux choix, « Prendre une
-// photo » et « Choisir dans la galerie » ; ailleurs, le selecteur de fichiers
-// du systeme.
+// Le choix d'une photo par `image_picker` : la galerie, ou l'appareil photo. Au
+// telephone (Android, iOS), la personne a deux choix, « Prendre une photo » et
+// « Choisir dans la galerie » ; ailleurs, le selecteur de fichiers du systeme.
 
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';

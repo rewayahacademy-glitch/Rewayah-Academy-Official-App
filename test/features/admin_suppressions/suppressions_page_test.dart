@@ -1,12 +1,11 @@
-// CPT-SUPPR-EXPORT : l'ecran de la direction qui traite les demandes de
-// suppression de compte.
+// L'ecran de la direction qui traite les demandes de suppression de compte.
 //
-// Ce que le test prouve : les cinq etats et le port absent ; le geste
-// n'existe que si le serveur dit le delai ecoule et qu'aucune seance n'est a
-// venir, sinon la raison le remplace ; le solde, les seances et le foyer sont
-// dits avant la confirmation ; la confirmation dit que l'acte est irreversible
-// et renoncer n'envoie rien ; chaque refus du serveur a sa phrase ; une
-// coupure ne pretend rien et relit la liste ; 320 px, texte x2, LTR et RTL.
+// Ce que le test prouve : les cinq etats et le port absent ; le geste n'existe
+// que si le serveur dit le delai ecoule et qu'aucune seance n'est a venir,
+// sinon la raison le remplace ; le solde, les seances et le foyer sont dits
+// avant la confirmation ; la confirmation dit que l'acte est irreversible et
+// renoncer n'envoie rien ; chaque refus du serveur a sa phrase ; une coupure ne
+// pretend rien et relit la liste ; 320 px, texte x2, LTR et RTL.
 import 'dart:async';
 
 import 'package:flutter/material.dart';

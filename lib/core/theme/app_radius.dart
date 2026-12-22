@@ -2,14 +2,15 @@ import 'package:flutter/widgets.dart';
 
 /// Les cinq rayons de l'application, pas un de plus.
 ///
-/// Source : `docs/archive/2026-09-pre-remise-a-plat/produit/design-tokens.md` section 8.
-/// `tool/verifier_jetons.dart` echoue sur tout `BorderRadius.circular` construit
-/// avec une valeur litterale ailleurs que dans ce fichier : c'est ainsi qu'un
-/// rayon de 20 invente au fil d'un ecran ne peut pas entrer dans le produit.
+/// `tool/verifier_jetons.dart` echoue sur tout `BorderRadius.circular`
+/// construit avec une valeur litterale ailleurs que dans ce fichier : c'est
+/// ainsi qu'un rayon de 20 invente au fil d'un ecran ne peut pas entrer dans le
+/// produit.
 ///
-/// **Le rayon d'un enfant est plus petit que celui de son parent.** Une vignette
-/// dans une carte [md] prend [sm]. L'inverse produit l'effet de bulle qui date
-/// le produit. [enfantDe] applique la regle sans avoir a s'en souvenir.
+/// **Le rayon d'un enfant est plus petit que celui de son parent.** Une
+/// vignette dans une carte [md] prend [sm]. L'inverse produit l'effet de bulle
+/// qui date le produit. [enfantDe] applique la regle sans avoir a s'en
+/// souvenir.
 abstract final class AppRadius {
   /// Pastilles, petits controles, vignettes.
   static const double xs = 8;
@@ -23,10 +24,8 @@ abstract final class AppRadius {
   /// Tuiles Bento, feuilles de bas d'ecran.
   static const double lg = 24;
 
-  /// ENTREE-PRAXIS (maquette « Praxis vous accueille », confirmee par le
-  /// directeur le 20/11/2026) : la feuille et la carte du formulaire de la
-  /// page d'entree, posees sur la scene de Praxis. Hors de l'echelle : ce
-  /// rayon ne sert qu'a cette page.
+  /// La feuille et la carte du formulaire de la page d'entree, posees sur la
+  /// scene de Praxis. Hors de l'echelle : ce rayon ne sert qu'a cette page.
   static const double entree = 40;
 
   /// Avatars, pilules d'etat. Volontairement enorme : c'est un demi-cercle
@@ -84,13 +83,13 @@ abstract final class AppRadius {
   /// Le rayon interieur d'une forme posee dans une autre : **rayon exterieur
   /// moins la marge** qui les separe, jamais sous le plus petit cran ([xs]).
   ///
-  /// C'est la regle des coins concentriques (PARCOURS-ENSEIGNANT, PLAN §16) :
-  /// une case de rayon 24 et de marge 12 porte des enfants de rayon 12, et les
-  /// deux courbes restent paralleles. [enfantDe] ne connait pas la marge : il
-  /// rend le cran d'en dessous quelle que soit la distance, et l'arrondi de
-  /// l'enfant parait trop ouvert des que la marge depasse l'ecart entre deux
-  /// crans (carte [lg] a marge 24 : [enfantDe] rend 16, la regle rend 8).
-  /// [enfantDe] reste tel quel pour les ecrans qui en dependent.
+  /// C'est la regle des coins concentriques : une case de rayon 24 et de marge
+  /// 12 porte des enfants de rayon 12, et les deux courbes restent paralleles.
+  /// [enfantDe] ne connait pas la marge : il rend le cran d'en dessous quelle
+  /// que soit la distance, et l'arrondi de l'enfant parait trop ouvert des que
+  /// la marge depasse l'ecart entre deux crans (carte [lg] a marge 24 :
+  /// [enfantDe] rend 16, la regle rend 8). [enfantDe] reste tel quel pour les
+  /// ecrans qui en dependent.
   static double interieur(double exterieur, double marge) {
     final double r = exterieur - marge;
     return r < xs ? xs : r;

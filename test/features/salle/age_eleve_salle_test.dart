@@ -1,10 +1,9 @@
-// SALLE (garde-cap et pilote, 11/11/2026) : un ENFANT etait vouvoye dans la
-// salle, parce que l'age de l'eleve n'etait jamais lu (port neutre « avant
-// BR-1 », sans date). La salle lit maintenant le type de l'eleve devant
-// l'ecran sur le serveur (`student_profiles.student_type`), une fois.
+// SALLE : un ENFANT etait vouvoye dans la salle, parce que l'age de l'eleve
+// n'etait jamais lu. La salle lit maintenant le type de l'eleve devant l'ecran
+// sur le serveur (`student_profiles.student_type`), une fois.
 //
-// Ces tests echouent sans la correction : la vue de la seance d'un eleve
-// mineur restait au vouvoiement.
+// Ces tests echouent sans la correction : la vue de la seance d'un eleve mineur
+// restait au vouvoiement.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;

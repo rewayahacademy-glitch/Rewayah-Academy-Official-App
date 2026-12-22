@@ -64,8 +64,7 @@ class PageEtat extends StatelessWidget {
   /// affiche.
   final String? dependance;
 
-  /// L'icone, si elle doit differer de celle de la nature (EA-HL-DOUBLE-1 :
-  /// hors ligne, le « wifi barre » est celui du bandeau de [PageShell]).
+  /// L'icone, si elle doit differer de celle de la nature.
   final AppIcon? icone;
 
   /// Une illustration a la place du cercle d'icone.

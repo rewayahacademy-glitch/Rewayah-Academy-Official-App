@@ -18,7 +18,7 @@ import '../comptable/statuts_comptable.dart';
 import '../finance/montant.dart';
 import 'capacite_indisponible.dart';
 
-/// Une ligne de prevision datee (§32).
+/// Une ligne de prevision datee.
 @immutable
 class LignePrevision {
   /// Cree la ligne.
@@ -42,7 +42,7 @@ class LignePrevision {
   final bool entree;
 }
 
-/// Un couple de coffres permis par la politique (§10), avec sa sensibilite.
+/// Un couple de coffres permis par la politique, avec sa sensibilite.
 @immutable
 class MouvementPermis {
   /// Cree le couple.
@@ -59,11 +59,11 @@ class MouvementPermis {
   /// Le coffre de destination.
   final Coffre destination;
 
-  /// Vrai quand le mouvement exige une validation supplementaire (§10.3).
+  /// Vrai quand le mouvement exige une validation supplementaire.
   final bool sensible;
 
   /// Le montant propose par la politique (manque a completer, allocation
-  /// automatique), modifiable (K-57, DR-15).
+  /// automatique), modifiable.
   final Montant? montantPropose;
 }
 
@@ -127,7 +127,7 @@ class ResultatMouvement {
   /// La demande de validation ouverte, pour un mouvement sensible.
   final EtatDemandeValidation? validation;
 
-  /// L'entree de journal rendue (§48).
+  /// L'entree de journal rendue.
   final EntreeJournal? journal;
 
   /// La raison du refus, quand la source refuse le mouvement (ni execute, ni
@@ -135,7 +135,7 @@ class ResultatMouvement {
   final RaisonBlocage? refus;
 }
 
-/// La tresorerie (CPT-BR-04, 05).
+/// La tresorerie.
 abstract interface class PortTresorerie {
   /// La synthese : detenue, libre, protegee, transit.
   Future<SyntheseTresorerie> resume();
@@ -143,7 +143,7 @@ abstract interface class PortTresorerie {
   /// Les sept coffres, dans l'ordre de `Coffre.values`.
   Future<List<SoldeCoffre>> coffres();
 
-  /// L'historique des allocations (§48).
+  /// L'historique des allocations.
   Future<List<EntreeJournal>> historique(FiltreHistoriqueTresorerie filtre);
 
   /// La prevision datee.
@@ -153,7 +153,7 @@ abstract interface class PortTresorerie {
   Future<List<MouvementPermis>> mouvementsPermis();
 
   /// Les mouvements attendus que la politique refuse au Comptable, avec leur
-  /// raison (R-FIN-10).
+  /// raison.
   Future<List<MouvementBloque>> mouvementsBloques();
 
   /// Un transfert entre deux coffres, une fois (cle d'idempotence).
@@ -164,11 +164,11 @@ abstract interface class PortTresorerie {
     required String cleIdempotence,
   });
 
-  /// Le journal d'un mouvement (CPT-BR-17).
+  /// Le journal d'un mouvement.
   Future<List<EntreeJournal>> journal(String mouvementId);
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-04).
+/// **Aucune source serveur a ce jour**.
 class TresorerieIndisponible implements PortTresorerie {
   /// Cree l'implementation.
   const TresorerieIndisponible();
@@ -219,10 +219,11 @@ class TresorerieIndisponible implements PortTresorerie {
 final Provider<PortTresorerie> portTresorerieProvider =
     Provider<PortTresorerie>((Ref _) => const TresorerieIndisponible());
 
-/// PORTS-COMPTABLE (pilote, 11/11/2026) : vrai quand les blocs de la Tresorerie (synthese, Reserve, coffres, prevision, historique, politique, mouvements) a un serveur,
-/// c'est-a-dire quand [portTresorerieProvider] n'est plus [TresorerieIndisponible]. Faux en production
-/// tant qu'aucun adaptateur n'est branche : l'entree n'est pas montree,
-/// jamais un « indisponible ». La demonstration le surcharge.
+/// Vrai quand les blocs de la Tresorerie (synthese, Reserve, coffres,
+/// prevision, historique, politique, mouvements) a un serveur, c'est-a-dire
+/// quand [portTresorerieProvider] n'est plus [TresorerieIndisponible]. Faux en
+/// production tant qu'aucun adaptateur n'est branche : l'entree n'est pas
+/// montree, jamais un « indisponible ». La demonstration le surcharge.
 final Provider<bool> tresorerieOuverteProvider = Provider<bool>(
   (Ref ref) => ref.watch(portTresorerieProvider) is! TresorerieIndisponible,
   // Lue sous la portee de la demonstration, qui surcharge le port.

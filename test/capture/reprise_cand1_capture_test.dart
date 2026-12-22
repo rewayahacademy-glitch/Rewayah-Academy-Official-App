@@ -1,13 +1,12 @@
-// Captures R3 de REPRISE-CAND-1 (08/11/2026) : le traitement groupe des
-// candidatures, repris de la PR 45 sur main. Donnees de test uniquement
-// (`faux_candidatures_direction.dart`), aucune personne reelle.
+// Donnees de test uniquement (`faux_candidatures_direction.dart`), aucune
+// personne reelle.
 //
 // Scenes, en francais et en arabe, a 390 et a 1440 :
 // 1. trois candidatures retenues : la barre du lot, collee en bas ;
 // 2. « Mettre en pause » : l'apercu du serveur, une candidature exclue ;
 // 3. le lot fait : le rapport ligne par ligne.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`).
+// Saute sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

@@ -72,7 +72,6 @@ class FauxLecteurQr implements LecteurQr {
   }
 }
 
-/// Le service d'appairage de l'appareil eleve, pilote par le test.
 class FauxServiceEnfantPilote implements ServiceEnfant {
   /// Ce que le prochain appairage rendra.
   AppairageReussi reponse = const AppairageReussi(

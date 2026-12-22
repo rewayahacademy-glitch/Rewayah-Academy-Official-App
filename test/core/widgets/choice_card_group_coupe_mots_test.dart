@@ -1,18 +1,16 @@
-// COUPE-MOTS-4 (1) : `ChoiceCardGroup`, composant partage, coupait des mots
-// a 320 px en texte x2 (« nor / malement », « obser / vation »,
-// « administ / ration », « Acc / essibilité », « Présentat / ion »).
+// `ChoiceCardGroup`, composant partage, coupait des mots a 320 px en texte x2
+// (« nor / malement », « obser / vation », « administ / ration », « Acc /
+// essibilité », « Présentat / ion »).
 //
 // En liste, l'icone et le radio prenaient la largeur du libelle et de sa
-// description : la colonne de texte n'avait plus la place d'un mot long.
-// Le composant pose desormais l'icone et le radio sur leur propre rangee
-// quand un mot ne tient pas a cote d'eux, et chaque texte passe par
-// `TexteSansCoupure`.
+// description : la colonne de texte n'avait plus la place d'un mot long. Le
+// composant pose desormais l'icone et le radio sur leur propre rangee quand un
+// mot ne tient pas a cote d'eux, et chaque texte passe par `TexteSansCoupure`.
 //
 // Ce test porte sur le composant, avec les libelles reels de ses appelants
 // (compte rendu du Controleur, fiche eleve, reglages). Les tests d'ecran des
-// appelants sont dans `test/features/coupe_mots_4/`.
-// Contre-epreuve : sur l'ancien code (5a52ff30), ce test echoue en nommant
-// les mots coupes.
+// appelants sont dans `test/features/coupe_mots_4/`. Contre-epreuve : sur
+// l'ancien code (5a52ff30), ce test echoue en nommant les mots coupes.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,10 +1,7 @@
-// CAND-06 : ce qui personnalise la carte a partager, sans ecran.
+// Ce qui personnalise la carte a partager, sans ecran.
 //
 // La langue de la carte : le francais, l'anglais, le portugais et l'arabe, et
-// seulement ces quatre (directeur, 22/10/2026 : « pas les langues
-// vernaculaires, juste les internationales ; regarde la langue dans laquelle le
-// candidat veut enseigner et utilise celle-la », puis « il va aussi avoir le
-// portugais »). La variante : lue sur le profil, jamais devinee.
+// seulement ces quatre. La variante : lue sur le profil, jamais devinee.
 
 import 'dart:async';
 

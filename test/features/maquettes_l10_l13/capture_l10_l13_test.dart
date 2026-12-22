@@ -1,11 +1,11 @@
-// L10 a L13 (maquettes de l'enseignant, 11/12/2026) : captures R3 des ecrans
-// de l'espace de l'enseignant. Sautees sans CAPTURE_DIR.
+// L10 a L13 : captures R3 des ecrans de l'espace de l'enseignant. Sautees sans
+// CAPTURE_DIR.
 //
 // Donnees fictives : celles de la demonstration de l'enseignant
 // (`test/support/demo`). Ce fichier ne depend que de ce qui existe avant et
 // apres le lot : il sert aux captures « avant » (sur `main`) comme « apres ».
-// Regenerer : `CAPTURE_DIR=<dossier> flutter test
-// test/features/maquettes_l10_l13/capture_l10_l13_test.dart`.
+// Regenerer :
+// `CAPTURE_DIR=<dossier> flutter test test/features/maquettes_l10_l13/capture_l10_l13_test.dart`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

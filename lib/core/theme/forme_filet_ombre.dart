@@ -7,20 +7,17 @@ import 'app_radius.dart';
 /// Le contour d'une surface qui flotte (liste d'un menu) : un filet et les
 /// ombres des jetons ([AppElevation]), a la place de l'elevation de Material.
 ///
-/// Les ombres sont peintes **hors** de la forme (la liste reste nette), puis
-/// le filet par-dessus le bord. « Une surface elevee porte un filet ET une
-/// ombre » ([AppElevation]) ; en sombre, la liste se detache par sa surface et
-/// son filet ([AppElevation.dialogue]).
+/// Les ombres sont peintes **hors** de la forme (la liste reste nette), puis le
+/// filet par-dessus le bord. « Une surface elevee porte un filet ET une ombre »
+/// ([AppElevation]) ; en sombre, la liste se detache par sa surface et son
+/// filet ([AppElevation.dialogue]).
 ///
-/// **Une seule forme pour tous les menus** (LISTES-1, 23/10/2026) : posee par
-/// `AppTheme.pour` dans `popupMenuTheme`, elle habille `MenuActions` et
-/// `MenuFiltre` sans que l'un ni l'autre n'ait a la repeter. Elle sortait de
-/// `menu_filtre.dart` (ONGLETS-COUPE-1), ou elle etait privee : le correctif
-/// n'avait ete fait que d'un cote, et les menus d'actions retombaient sur le
-/// rectangle de rayon 4 et l'ombre noire de Material.
-///
-/// Regle LISTES-1 : `docs/current/DECISION-LISTES-2026-10-23.md`
-/// (List-first, human-first).
+/// **Une seule forme pour tous les menus** : posee par `AppTheme.pour` dans
+/// `popupMenuTheme`, elle habille `MenuActions` et `MenuFiltre` sans que l'un
+/// ni l'autre n'ait a la repeter. Elle sortait de `menu_filtre.dart`, ou elle
+/// etait privee : le correctif n'avait ete fait que d'un cote, et les menus
+/// d'actions retombaient sur le rectangle de rayon 4 et l'ombre noire de
+/// Material.
 class FormeFiletEtOmbre extends ShapeBorder {
   /// Cree la forme.
   const FormeFiletEtOmbre({

@@ -1,9 +1,3 @@
-// L'adaptateur Supabase des autres competences (`PortAutresCompetences`,
-// `PortCatalogueCompetences`), sur les RPC du lot CAND-AUTRES
-// (`20261022000500_cand_autres_competences.sql`) :
-// `lire_autres_competences`, `enregistrer_autres_competences`,
-// `retirer_autres_competences` et `lire_catalogue_competences`.
-//
 // Les refus metier arrivent **dans la reponse** (`{"erreur": "..."}`), jamais
 // en exception : le serveur les rend pour qu'ils ne laissent aucune ecriture.
 // 42501 dit « non autorise » (pas le titulaire d'une candidature d'enseignant,

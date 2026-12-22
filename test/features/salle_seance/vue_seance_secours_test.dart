@@ -1,7 +1,3 @@
-// T-S1 du lot CL-7 (ecrans de secours) : le modele, les textes et la
-// demonstration. Un test pur par ligne des tableaux de
-// `10_classe/07_SECOURS.md` section 2, puis les boutons des etats qui ont
-// deja un rendu (acces retire, cote eleve et enseignant).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -159,7 +155,7 @@ void main() {
     test('eleve standard : pas de bouton, statut non interactif', () {
       final VueSeance v = _vue(RoleSeance.eleve, EtatDemoSalle.cameraInterdite);
       expect(v.commandesDock, isNot(contains(CommandeDock.camera)));
-      // SALLE-1B : plus de phrase « Caméra désactivée pour ce profil. ».
+      // Plus de phrase « Caméra désactivée pour ce profil. ».
       expect(VueSeance.optionQS1, isTrue);
     });
 

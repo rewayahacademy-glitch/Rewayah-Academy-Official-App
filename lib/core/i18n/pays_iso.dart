@@ -1,10 +1,10 @@
 // La liste des pays de la planete (ISO 3166-1 alpha-2), avec leur nom en
-// francais et en arabe, pour le formulaire des avis (DECISION-AVIS-2026-10-19).
+// francais et en arabe, pour le formulaire des avis.
 //
-// Une table de donnees, pas des libelles d'ecran : le nom d'un pays est un
-// nom propre, il suit la langue de l'interface comme `villes_fuseau.dart`. Le
-// serveur ne recoit que le code a deux lettres. Une langue sans table (espagnol,
-// portugais) lit le nom francais.
+// Une table de donnees, pas des libelles d'ecran : le nom d'un pays est un nom
+// propre, il suit la langue de l'interface comme `villes_fuseau.dart`. Le
+// serveur ne recoit que le code a deux lettres. Une langue sans table
+// (espagnol, portugais) lit le nom francais.
 
 import 'strings.g.dart';
 
@@ -22,7 +22,7 @@ class PaysIso {
   /// Le nom en arabe.
   final String ar;
 
-  /// Le nom en anglais (LANGUES-1).
+  /// Le nom en anglais.
   final String en;
 
   /// Le nom dans la langue active de l'interface.
@@ -55,12 +55,12 @@ PaysIso? paysDuCode(String? code) => _parCode[code?.toUpperCase()];
 /// inconnu (jamais un trou).
 String nomDuPays(String code) => paysDuCode(code)?.nom ?? code;
 
-/// PE-B8 (20/11/2026) : les autres noms courants d'un pays, que la recherche
-/// lit en plus de ses noms officiels (jamais affiches) : le nom usuel
-/// (« Angleterre », « بريطانيا »), le sigle (« USA », « UAE »), l'ancien nom
-/// (« Swaziland », « Birmanie » pour Myanmar) ou le nom de la capitale qui
-/// sert de nom (« Kinshasa »). Liste ecrite a la main, a completer quand un
-/// candidat ne trouve pas son pays.
+/// PE-B8 : les autres noms courants d'un pays, que la recherche lit en plus de
+/// ses noms officiels (jamais affiches) : le nom usuel (« Angleterre », «
+/// بريطانيا »), le sigle (« USA », « UAE »), l'ancien nom (« Swaziland », «
+/// Birmanie » pour Myanmar) ou le nom de la capitale qui sert de nom («
+/// Kinshasa »). Liste ecrite a la main, a completer quand un candidat ne trouve
+/// pas son pays.
 List<String> motsAlternatifsDuPays(String code) =>
     _autresNoms[code.toUpperCase()] ?? const <String>[];
 

@@ -1,6 +1,6 @@
-// INVITATION-CODE-ACCUEIL (14/11/2026) : le serveur rend le code de l'invitation
-// d'enseignant de l'adresse de la session ; il est lu, et retenu pour que
-// l'inscription ouvre l'ecran de l'invitation avec lui.
+// Le serveur rend le code de l'invitation d'enseignant de l'adresse de la
+// session ; il est lu, et retenu pour que l'inscription ouvre l'ecran de
+// l'invitation avec lui.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/features/connexion/accueil_invite.dart';

@@ -1,13 +1,9 @@
-// Les obligations payables (`TeacherPayableObligation` etendu aux
-// contractuels, spec §13, §14, §15, §30, §31 ; CPT-BR-01). Pose par CPT-F
-// avec son interface complete ; **propriete de la voie CPT-PAY ensuite**
-// (`20_comptable/02_DECOUPAGE.md`, liste B).
+// Les obligations payables.
 //
-// Le montant est **calcule a la source** : jamais un champ de saisie
-// (R-FIN-16). Un recalcul = une nouvelle version (R-FIN-18). « Signaler un
-// ecart » cree un signalement lie a une ligne, sans montant saisi
-// (R-FIN-17). Consolidation par beneficiaire (§14.4) ; la Classe reste un
-// filtre (§14.5).
+// Le montant est **calcule a la source** : jamais un champ de saisie. Un
+// recalcul = une nouvelle version. « Signaler un ecart » cree un signalement
+// lie a une ligne, sans montant saisi. Consolidation par beneficiaire ; la
+// Classe reste un filtre.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,7 +39,7 @@ class ObligationPayable {
   final String id;
 
   /// La version du calcul : un payout se soumet pour (id, version), et une
-  /// version changee est refusee « recalculee » (DR-13).
+  /// version changee est refusee « recalculee ».
   final String version;
 
   /// La periode lisible (« Octobre 2026 »).
@@ -52,13 +48,13 @@ class ObligationPayable {
   /// Le beneficiaire.
   final IdentiteBeneficiaire beneficiaire;
 
-  /// Les lignes de calcul, chacune avec sa source (§13.3).
+  /// Les lignes de calcul, chacune avec sa source.
   final List<LigneCalcul> lignes;
 
-  /// Le montant final, dans sa devise. Jamais modifie ici (§13.2).
+  /// Le montant final, dans sa devise. Jamais modifie ici.
   final Montant montant;
 
-  /// L'etat (§15).
+  /// L'etat.
   final EtatPaiementSortant etat;
 
   /// L'echeance.
@@ -84,15 +80,14 @@ class ObligationPayable {
   /// a fait ou en a en report ; `null` sinon.
   final PartRemplacement? remplacement;
 
-  /// Le nombre de seances du mois dont le point de fin de seance manque
-  /// (POINT-DE-SEANCE, P7 du guide) : au-dessus de 0, le versement attend.
+  /// Le nombre de seances du mois dont le point de fin de seance manque :
+  /// au-dessus de 0, le versement attend.
   final int pointsManquants;
 }
 
-/// La part des remplacements d'un enseignant pour un mois (PAIE-SUITE,
-/// migration 20261211261000) : les gains de remplacement s'additionnent et
-/// sont verses quand leur total atteint le minimum fixe par la direction.
-/// Chaque montant vient du serveur.
+/// La part des remplacements d'un enseignant pour un mois : les gains de
+/// remplacement s'additionnent et sont verses quand leur total atteint le
+/// minimum fixe par la direction. Chaque montant vient du serveur.
 @immutable
 class PartRemplacement {
   /// Cree la part.
@@ -154,7 +149,7 @@ class FiltreObligations {
   int get hashCode => Object.hash(filtre, type, classe);
 }
 
-/// Un signalement d'ecart depose (§13.4).
+/// Un signalement d'ecart depose.
 @immutable
 class SignalementEcart {
   /// Cree le signalement.
@@ -178,7 +173,7 @@ class SignalementEcart {
   final DateTime date;
 }
 
-/// Les obligations payables (CPT-BR-01).
+/// Les obligations payables.
 abstract interface class PortObligationsPayables {
   /// La liste, filtree.
   Future<List<ObligationPayable>> liste(FiltreObligations filtre);
@@ -187,9 +182,9 @@ abstract interface class PortObligationsPayables {
   Future<ObligationPayable> detail(String obligationId);
 
   /// « Signaler un ecart » sur une ligne, avec un motif choisi et **aucun
-  /// montant** (R-FIN-17). [cleIdempotence] est generee par l'app une fois
-  /// par signalement et rejouee telle quelle : un double appui ou une
-  /// reponse perdue ne cree qu'un signalement (`CPT-BR.md` §1).
+  /// montant**. [cleIdempotence] est generee par l'app une fois par signalement
+  /// et rejouee telle quelle : un double appui ou une reponse perdue ne cree
+  /// qu'un signalement.
   Future<SignalementEcart> signalerEcart({
     required String obligationId,
     required String ligneId,
@@ -197,11 +192,11 @@ abstract interface class PortObligationsPayables {
     required String cleIdempotence,
   });
 
-  /// Le journal d'une obligation (CPT-BR-17).
+  /// Le journal d'une obligation.
   Future<List<EntreeJournal>> journal(String obligationId);
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-01).
+/// **Aucune source serveur a ce jour**.
 class ObligationsPayablesIndisponibles implements PortObligationsPayables {
   /// Cree l'implementation.
   const ObligationsPayablesIndisponibles();

@@ -1,9 +1,8 @@
-// PLAN-DE-CLASSE A (lot 5, 13/11/2026), les ecrans de la direction, par le
-// vrai routeur : l'etape d'une classe deja ouverte, le jour de debut d'un
-// eleve, qui n'a pas d'etape et pourquoi (Diagnostics), l'impasse du brouillon
-// (Programmes). Les regles sont prouvees cote serveur
-// (supabase/tests/scenarios_plan_de_classe_a.sql) ; ici, le geste envoye et la
-// phrase montree.
+// Les ecrans de la direction, par le vrai routeur : l'etape d'une classe deja
+// ouverte, le jour de debut d'un eleve, qui n'a pas d'etape et pourquoi
+// (Diagnostics), l'impasse du brouillon (Programmes). Les regles sont prouvees
+// cote serveur (supabase/tests/scenarios_plan_de_classe_a.sql) ; ici, le geste
+// envoye et la phrase montree.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

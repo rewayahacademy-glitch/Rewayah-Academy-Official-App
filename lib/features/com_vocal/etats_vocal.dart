@@ -39,7 +39,7 @@ enum EtatVocal {
   limiteProche,
 
   /// 8. 3:00 atteint : l'enregistrement s'est arrete seul et passe en
-  /// pre-ecoute (R-COM-04), sans rien envoyer.
+  /// pre-ecoute, sans rien envoyer.
   limiteAtteinte,
 
   /// 9. Pre-ecoute : duree, ecoute, « Supprimer », « Envoyer ».

@@ -1,19 +1,19 @@
-// L'observation structuree du controleur (CTR-03A, CT-5, doc 08 P-CTR-05) :
-// nature, domaine, personne concernee, texte. Brouillon en memoire seulement
-// (C12) : rien n'est persiste, rien ne part avant « Envoyer le compte rendu ».
+// L'observation structuree du controleur : nature, domaine, personne concernee,
+// texte. Brouillon en memoire seulement (C12) : rien n'est persiste, rien ne
+// part avant « Envoyer le compte rendu ».
 //
 // Le roster autorise est neutre par defaut : aucun eleve, aucun appel serveur
-// (K-28). La source reelle (BR-1, `14_controleur/CT-BR.md`) se branche dans
-// `main.dart` ; la demonstration le surcharge.
+// (K-28). La source reelle se branche dans `main.dart` ; la demonstration le
+// surcharge.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
-/// Le nom d'un eleve tel que le controleur le lit (decision du directeur
-/// C7 = a, 27/09) : le prenom et l'initiale du nom, « Mariam S. ». Une seule
-/// fonction pour la liste de l'observation et pour l'Historique.
+/// Le nom d'un eleve tel que le controleur le lit : le prenom et l'initiale du
+/// nom, « Mariam S. ». Une seule fonction pour la liste de l'observation et
+/// pour l'Historique.
 ///
 /// [nom] peut etre le nom ou deja son initiale : seule sa premiere lettre
 /// (graphème entier, arabe compris) est gardee, en majuscule, suivie d'un
@@ -75,8 +75,7 @@ enum PersonneConcernee {
 }
 
 /// Un eleve du roster autorise : un identifiant pedagogique, le prenom et
-/// l'initiale du nom (decision du directeur C7 = a, 27/09 ; minimum C8).
-/// Jamais de photo, jamais le nom de famille entier.
+/// l'initiale du nom. Jamais de photo, jamais le nom de famille entier.
 @immutable
 class EleveRoster {
   /// Cree l'entree.
@@ -134,9 +133,9 @@ bool texteObligatoire({
   required NatureObservation? nature,
 }) => important || nature == NatureObservation.interventionAdmin;
 
-/// Le roster autorise de la visite de la seance donnee, lu PAR SEANCE
-/// (CTRL-SEANCE-1) : l'observation de la Classe A ne propose jamais les
-/// prenoms de la Classe B. **Neutre par defaut** : aucun eleve.
+/// Le roster autorise de la visite de la seance donnee, lu PAR SEANCE :
+/// l'observation de la Classe A ne propose jamais les prenoms de la Classe B.
+/// **Neutre par defaut** : aucun eleve.
 final FutureProviderFamily<List<EleveRoster>, String> rosterControleProvider =
     FutureProvider.family<List<EleveRoster>, String>(
       (Ref _, String _) async => const <EleveRoster>[],

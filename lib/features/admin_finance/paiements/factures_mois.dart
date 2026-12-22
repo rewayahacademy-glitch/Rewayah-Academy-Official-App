@@ -1,13 +1,12 @@
-// Les factures du mois, emises par la direction depuis l'onglet « Paiements »
-// (FAC-B-01, `emettre_factures_mois` ; passation du 17/10/2026, point 2).
+// Les factures du mois, emises par la direction depuis l'onglet « Paiements ».
 //
-// Deux lignes : le mois courant et le suivant, les seuls que la source
-// accepte. Chacune ouvre une fiche qui dit ce que fait l'emission (une
-// facture par eleve au tarif publie, les credits deja recus reglent les mois
-// qu'ils couvrent) avant le bouton. L'issue est celle que rend la source :
-// nombre de factures emises et de mois regles, refus nomme (droits, mois,
-// aucun prix publie), ou issue inconnue (D5). Une facture deja emise ne
-// l'est jamais deux fois : « Reessayer » est sans risque.
+// Deux lignes : le mois courant et le suivant, les seuls que la source accepte.
+// Chacune ouvre une fiche qui dit ce que fait l'emission (une facture par eleve
+// au tarif publie, les credits deja recus reglent les mois qu'ils couvrent)
+// avant le bouton. L'issue est celle que rend la source : nombre de factures
+// emises et de mois regles, refus nomme (droits, mois, aucun prix publie), ou
+// issue inconnue (D5). Une facture deja emise ne l'est jamais deux fois : «
+// Reessayer » est sans risque.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

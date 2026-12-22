@@ -1,4 +1,4 @@
-/// DEPOT-SIMPLE (13/11/2026) : ce que l'application deduit seule d'un fichier.
+/// Ce que l'application deduit seule d'un fichier.
 ///
 /// La personne choisit un fichier, et rien d'autre : le type (PDF, audio,
 /// image) se lit dans le contenu lui-meme (sa signature), jamais dans

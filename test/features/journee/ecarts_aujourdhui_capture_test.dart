@@ -1,6 +1,5 @@
-// ECARTS-MAQUETTES, Aujourd'hui de l'enseignant : captures 390 et 1440, clair
-// et sombre, donnees de demonstration. Sautees sans CAPTURE_DIR
-// (test/capture/LISEZ-MOI.md).
+// Aujourd'hui de l'enseignant : captures 390 et 1440, clair et sombre, donnees
+// de demonstration. Sautees sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

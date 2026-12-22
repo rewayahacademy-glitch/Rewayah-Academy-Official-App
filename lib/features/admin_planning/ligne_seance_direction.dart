@@ -1,6 +1,6 @@
 /// Une ligne de seance de la direction : la classe, ce qui la situe dans le
-/// temps et chez qui, et son etat en pastille. Partagee par le planning et
-/// les incidents (DASH-ADM-PLANNING, DASH-ADM-INC).
+/// temps et chez qui, et son etat en pastille. Partagee par le planning et les
+/// incidents.
 library;
 
 import 'package:flutter/material.dart';
@@ -13,9 +13,9 @@ import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/status_pill.dart';
 import 'planning_libelles.dart';
 
-/// La ligne d'une seance : un rapport, jamais un bouton grise. Quand le
-/// serveur permet un geste sur la seance (designer un remplacant), il passe
-/// par [actions], dans le menu de la ligne (LISTES-1, `MenuActions`).
+/// La ligne d'une seance : un rapport, jamais un bouton grise. Quand le serveur
+/// permet un geste sur la seance (designer un remplacant), il passe par
+/// [actions], dans le menu de la ligne.
 class LigneSeanceDirection extends StatelessWidget {
   /// Cree la ligne. [detail] tient en trois lignes au plus (horaire,
   /// enseignant, remplacement) ; [mot] est le mot du statut.
@@ -60,10 +60,10 @@ class LigneSeanceDirection extends StatelessWidget {
     return SettingRow(
       title: classe,
       description: detail,
-      // H28 (19/12/2026) : une seance en cours a desormais son menu (la
-      // designation pendant la seance) ; a 320 px en texte x2, la pastille
-      // « En direct » et le menu ne tiennent plus sur une ligne : le menu
-      // passe dessous au lieu de deborder.
+      // Une seance en cours a desormais son menu (la designation pendant la
+      // seance) ; a 320 px en texte x2, la pastille « En direct » et le menu ne
+      // tiennent plus sur une ligne : le menu passe dessous au lieu de
+      // deborder.
       controle: actions.isEmpty
           ? etat
           : Wrap(

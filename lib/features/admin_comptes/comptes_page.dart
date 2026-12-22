@@ -83,8 +83,7 @@ class ComptesPage extends ConsumerStatefulWidget {
     this.requete = const <String, String>{},
   });
 
-  /// Ouvre la page sur les seuls acces echus (DASH-ADM-ECHUS, adresse
-  /// `Routes.adminPersonnesComptesEchus`).
+  /// Ouvre la page sur les seuls acces echus.
   final bool echusSeulement;
 
   /// Les parametres de l'adresse (`vue`, `etat`, `filtre`, `tri`) : la page
@@ -97,8 +96,8 @@ class ComptesPage extends ConsumerStatefulWidget {
     'comptes-barre-suppression',
   );
 
-  /// Le resultat d'une suppression et la limite d'une selection, dans le fil
-  /// de la page, au-dessus de la liste (SANS-BARRE-FIXE).
+  /// Le resultat d'une suppression et la limite d'une selection, dans le fil de
+  /// la page, au-dessus de la liste.
   static const Key avisSuppressionKey = ValueKey<String>(
     'comptes-avis-suppression',
   );
@@ -154,21 +153,18 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     microseconds: 300 * Duration.microsecondsPerMillisecond,
   );
 
-  // 25 par defaut, comme Classes (relecture du pilote, PR 126) ; §5.3 fixe
-  // le choix 25, 50 ou 100, pas la valeur de depart.
   int _taillePage = 25;
 
   /// La vue affichee au dernier rendu (celle que les gestes modifient).
   VueComptes _vue = VueComptes.enseignants;
 
-  /// LISTES-3 : au bureau, le panneau des filtres et de la recherche est
-  /// deplie.
+  /// Au bureau, le panneau des filtres et de la recherche est deplie.
   bool _filtresOuverts = false;
 
-  /// SUPPRIMER : les comptes choisis (DECISION-LISTES §6). Un changement de
-  /// page ou de tri les garde ; un filtre, une recherche ou une vue qui
-  /// change les retire, avec un message. Gardes par identifiant, avec leur
-  /// nom pour la confirmation et le resultat.
+  /// SUPPRIMER : les comptes choisis. Un changement de page ou de tri les garde
+  /// ; un filtre, une recherche ou une vue qui change les retire, avec un
+  /// message. Gardes par identifiant, avec leur nom pour la confirmation et le
+  /// resultat.
   final Map<String, CompteAdmin> _choisis = <String, CompteAdmin>{};
 
   /// Le serveur supprime au plus 200 comptes par appel
@@ -181,17 +177,17 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
   /// Ce que la derniere suppression a donne, dit en tete de la liste.
   BilanSuppression? _bilan;
 
-  /// V2-e : les fondateurs connus au dernier rendu, ou `null` tant que le
-  /// serveur ne les a pas rendus (alors la coche n'est pas proposee).
+  /// Les fondateurs connus au dernier rendu, ou `null` tant que le serveur ne
+  /// les a pas rendus (alors la coche n'est pas proposee).
   Set<String>? _fondateurs;
 
-  /// Les villes des enseignants et ce qui ne concorde pas (HORLOGE-ET-LIEU) :
-  /// lues seulement dans la vue des enseignants.
+  /// Les villes des enseignants et ce qui ne concorde pas : lues seulement dans
+  /// la vue des enseignants.
   Map<String, LieuEnseignantDirection> _lieux =
       const <String, LieuEnseignantDirection>{};
   List<IncoherenceLieu> _incoherences = const <IncoherenceLieu>[];
 
-  /// V2-e : le retour local de la coche fondateur.
+  /// Le retour local de la coche fondateur.
   RetourAvis? _retour;
 
   @override
@@ -228,7 +224,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
             AppRole.accountant ||
             AppRole.associe ||
             AppRole.controller => VueComptes.direction,
-            // Les eleves et les tuteurs ont leurs pages (GESTION-ELEVES).
+            // Les eleves et les tuteurs ont leurs pages.
             AppRole.student || AppRole.guardian => null,
           };
         }
@@ -393,8 +389,8 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     // La selection se recale sur la liste lue avant que la barre (collee en
     // bas, hors du corps) ne la dise.
     if (comptes.hasValue) _tranche(comptes.requireValue);
-    // DOSSIER-DIRECTION (PE-C1) : la reference du dossier de chaque compte qui
-    // peut porter une candidature d'enseignant, pour ouvrir LE dossier.
+    // La reference du dossier de chaque compte qui peut porter une candidature
+    // d'enseignant, pour ouvrir LE dossier.
     _references = comptes.hasValue
         ? ref
                   .watch(
@@ -405,7 +401,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
                   .value ??
               const <String, String>{}
         : const <String, String>{};
-    // HORLOGE-ET-LIEU : la vue n'est connue qu'apres `_tranche`.
+    // La vue n'est connue qu'apres `_tranche`.
     if (_vue == VueComptes.enseignants) {
       _lieux =
           ref.watch(lieuxEnseignantsProvider).value ??
@@ -418,13 +414,12 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     final bool barreCollee = _barreCollee(context);
     return PageShell(
       titre: t.admin.comptes.titre,
-      // LISTES-2 (directeur, 30/10/2026) : la tete de la page (retour,
-      // « Comptes ▾ », actions) defile avec la liste, qui la prend
-      // (`DataCollection.prendTeteDePage`). Rien de fixe au-dessus des
-      // lignes, sauf la barre de l'application.
+      // La tete de la page (retour, « Comptes ▾ », actions) defile avec la
+      // liste, qui la prend (`DataCollection.prendTeteDePage`). Rien de fixe
+      // au-dessus des lignes, sauf la barre de l'application.
       teteAvecLaListe: true,
-      // LISTES-3 (§5 quater, lot L2) : pleine largeur au bureau, pas de
-      // retour (la barre laterale navigue), filtres derriere une icone.
+      // Pleine largeur au bureau, pas de retour (la barre laterale navigue),
+      // filtres derriere une icone.
       listeBureau: true,
       actionsEntete: <Widget>[
         if (DataCollection.enTableau(context))
@@ -438,12 +433,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
       ],
       // `DataCollection` porte son propre defilement.
       defilante: false,
-      // DECISION-LISTES §6 : la barre de selection et le resultat flottent
-      // au-dessus du pied de liste ; rien ne pousse le tableau.
-      // Option (A) du garde-cap (07/11) : a partir de 640 px, la barre de
-      // selection tient sur une ligne et reste collee sous la liste ; sur
-      // telephone, ou elle prend deux lignes (BarreSelection C-26), elle
-      // vient dans le fil, en tete de la liste.
       actions: barreCollee ? _zoneSuppression() : null,
       child: ColonneCorps(
         children: <Widget>[
@@ -635,7 +624,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
           Ecart.vSm,
         ],
         if (_vue == VueComptes.enseignants) ...<Widget>[
-          // I7 : les changements d'heure a venir de leurs fuseaux.
+          // Les changements d'heure a venir de leurs fuseaux.
           const BlocChangementsHeure(),
         ],
         if (_vue == VueComptes.enseignants &&
@@ -657,9 +646,9 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
           Ecart.vSm,
         ],
         if (bureau) ...<Widget>[
-          // LISTES-3 (bureau) : les vues sur la rangee ; recherche et filtres
-          // en panneau, derriere l'icone de la tete. LISTES-2 : la decision
-          // attendue reste une puce visible, a cote des vues.
+          // Les vues sur la rangee ; recherche et filtres en panneau, derriere
+          // l'icone de la tete. La decision attendue reste une puce visible, a
+          // cote des vues.
           if (attendent > 0)
             Row(
               children: <Widget>[
@@ -685,10 +674,9 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
         if (synthese != null) ...<Widget>[Ecart.vSm, synthese],
         _filtresActifs(filtre),
         Ecart.vSm,
-        // SANS-BARRE-FIXE (garde-cap, 07/11) : ce qui se dit de la
-        // suppression et, sous 640 px, la barre de selection sont en tete de
-        // la liste ET defilent avec elle : rien d'epingle au-dessus des
-        // lignes, aucune ligne cachee.
+        // Ce qui se dit de la suppression et, sous 640 px, la barre de
+        // selection sont en tete de la liste ET defilent avec elle : rien
+        // d'epingle au-dessus des lignes, aucune ligne cachee.
         if (_avisSuppression() case final Widget avis) ...<Widget>[
           avis,
           Ecart.vMd,
@@ -736,21 +724,21 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
       prendTeteDePage: true,
       tete: commandes,
       densiteTelephone: true,
-      // LISTES-3 (§5 quater) : au bureau, des cartes espacees.
+      // Au bureau, des cartes espacees.
       lignesCartes: true,
       lignes: lignesPage,
       cle: (CompteAdmin c) => ValueKey<String>(c.profilId),
       colonnes: colonnes,
-      // PERSONNES-UNE-PAGE (a) : toute la ligne s'ouvre ; le menu « ... »
-      // reste, et le toucher n'ouvre pas la ligne.
+      // Toute la ligne s'ouvre ; le menu « ... » reste, et le toucher n'ouvre
+      // pas la ligne.
       onSelectionner: (CompteAdmin c) => _ouvrirLigne(context, c, colonnes),
       // Une colonne d'actions seulement si au moins un compte de la vue en a
       // une, jugee sur toute la liste (la largeur ne saute pas d'une page a
       // l'autre).
       actionsLigne: visibles.any(_aUneAction) ? _actions : null,
-      // SUPPRIMER (garde-cap, 03/11/2026) : l'operation groupee existe
-      // (`direction_supprimer_comptes`), la case aussi (LISTES-1 §5.6). Seule
-      // la page visible se coche ; un compte de la direction n'a pas de case.
+      // SUPPRIMER : l'operation groupee existe (`direction_supprimer_comptes`),
+      // la case aussi. Seule la page visible se coche ; un compte de la
+      // direction n'a pas de case.
       selection: lignesPage.any(_supprimableIci)
           ? SelectionCollection<CompteAdmin>(
               estCochee: (CompteAdmin c) => _choisis.containsKey(c.profilId),
@@ -816,8 +804,8 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
         .length;
     final bool menuEtat = parEtat.length > 1 || filtre.etat != null;
     final bool puceEchus = filtre.echus || echus > 0;
-    // LISTES-2 : l'exception qui appelle un geste (une decision attendue) est
-    // une puce, en tete de la rangee : un toucher retient « En attente ».
+    // L'exception qui appelle un geste (une decision attendue) est une puce, en
+    // tete de la rangee : un toucher retient « En attente ».
     final int attendent = parEtat[EtatAffiche.attente] ?? 0;
     // Etroit (telephone), la rangee n'a la place que du menu d'etat : la
     // ligne en attente porte sa puce, passe en tete, et le menu « État »
@@ -829,7 +817,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
 
     return RangeeFiltres(
       replier: false,
-      // LISTES-3 : au bureau, les filtres en panneau, derriere l'icone.
+      // Au bureau, les filtres en panneau, derriere l'icone.
       enPanneau: panneau,
       filtres: <Widget>[
         if (puceAttente) _puceAttente(filtre, attendent),
@@ -856,8 +844,8 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
                   ),
             ],
           ),
-        // DASH-ADM-ECHUS : les acces echus de la vue, rendus des qu'il y en
-        // a, ou quand le filtre est retenu (il doit pouvoir se relacher).
+        // Les acces echus de la vue, rendus des qu'il y en a, ou quand le
+        // filtre est retenu (il doit pouvoir se relacher).
         if (puceEchus)
           FilterPill(
             key: const ValueKey<String>('comptes-filtre-echus'),
@@ -870,8 +858,8 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     );
   }
 
-  /// LISTES-2 : la decision attendue, une puce ; un toucher retient
-  /// « En attente », un second le relache.
+  /// La decision attendue, une puce ; un toucher retient « En attente », un
+  /// second le relache.
   Widget _puceAttente(FiltreComptes filtre, int attendent) => FilterPill(
     key: const ValueKey<String>('comptes-attente'),
     libelle: t.admin.comptes.etatEnAttente,
@@ -1001,8 +989,8 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
   }
 
   /// Vrai a partir de 640 px : la barre de selection tient sur une ligne et
-  /// reste collee sous la liste ; sous ce seuil, elle vient en tete de la
-  /// liste et defile avec elle (option (A) du garde-cap, 07/11).
+  /// reste collee sous la liste ; sous ce seuil, elle vient en tete de la liste
+  /// et defile avec elle.
   static bool _barreCollee(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= BarreSelection.largeurCoteACote;
 
@@ -1041,11 +1029,11 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     onToutEffacer: _toutEffacer,
   );
 
-  /// La seule phrase qui reste au-dessus des lignes, et seulement quand elle
-  /// a lieu d'etre : un compte au role illisible n'entre dans aucune vue.
-  /// Le nombre de comptes est dans le choix de la vue et le pied (« 1-28 sur
-  /// 28 ») ; ce qui attend une decision est la puce « En attente » de la
-  /// rangee des filtres (LISTES-2).
+  /// La seule phrase qui reste au-dessus des lignes, et seulement quand elle a
+  /// lieu d'etre : un compte au role illisible n'entre dans aucune vue. Le
+  /// nombre de comptes est dans le choix de la vue et le pied (« 1-28 sur 28 »)
+  /// ; ce qui attend une decision est la puce « En attente » de la rangee des
+  /// filtres.
   Widget? _synthese(List<CompteAdmin> comptes) {
     final int roleIllisible = comptes
         .where((CompteAdmin c) => c.role == null)
@@ -1078,8 +1066,8 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
       onTrier: () => _trier(champ),
     );
 
-    // LISTES-2 : seule l'exception s'affiche ; « Actif » ne se repete pas sur
-    // chaque ligne (la cellule reste vide, le filtre d'etat le garde).
+    // Seule l'exception s'affiche ; « Actif » ne se repete pas sur chaque ligne
+    // (la cellule reste vide, le filtre d'etat le garde).
     String exception(CompteAdmin c) {
       final EtatAffiche e = EtatAffiche.de(c);
       return e == EtatAffiche.actif ? '' : _libelleEtat(e);
@@ -1092,19 +1080,18 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     final ColonneDonnees<CompteAdmin> personne = ColonneDonnees<CompteAdmin>(
       titre: t.admin.comptes.colonnePersonne,
       role: RoleColonne.identifiante,
-      // Au bureau (LISTES-3), le nom prend la largeur qu'il faut pour tenir
-      // sur une ligne, comme Classes (relecture du pilote, PR 126).
+      // Au bureau, le nom prend la largeur qu'il faut pour tenir sur une ligne,
+      // comme Classes.
       flex: bureau ? 3 : 2,
       tri: tri(ChampTriComptes.nom),
       texte: (CompteAdmin c) => c.libelle == c.identifiant
           ? identifiantInsecable(c.identifiant)
           : c.libelle,
-      // LISTES-3 (bureau) : le cercle, le nom, l'exception d'etat dessous
-      // dans la meme pastille qu'au telephone, comme Classes.
+      // Le cercle, le nom, l'exception d'etat dessous dans la meme pastille
+      // qu'au telephone, comme Classes.
       rendu: bureau
           ? (BuildContext _, CompteAdmin c) => AvatarNom.enLigne(
               prenom: c.prenom ?? '',
-              // PHOTOS-2a : la photo de la personne, vue par la direction.
               avatar: PhotoEleve(
                 prenom: c.prenom ?? '',
                 cleAvatar: null,
@@ -1118,10 +1105,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
               roleWidget: pastille(c),
             )
           : null,
-      // PHOTOS-B, arbitrage du pilote (06/11/2026) : au telephone, le meme
-      // cercle avant le titre de la carte, qui garde sa taille et son repli
-      // d'identifiant (gardes coupe-mots et hierarchie) ; l'etat garde sa
-      // colonne de pastilles.
       portrait: bureau
           ? null
           // Une ligne sans nom (identite masquee : l'identifiant seul) n'a
@@ -1142,8 +1125,8 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
             texte: (CompteAdmin c) => identifiantInsecable(c.identifiant),
           )
         : null;
-    // Au bureau, l'etat est sous le nom (LISTES-3) ; le filtre « État » du
-    // panneau et la puce « En attente » le gardent.
+    // Au bureau, l'etat est sous le nom ; le filtre « État » du panneau et la
+    // puce « En attente » le gardent.
     final ColonneDonnees<CompteAdmin>? etat = bureau
         ? null
         : ColonneDonnees<CompteAdmin>(
@@ -1155,7 +1138,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
           );
     final ColonneDonnees<CompteAdmin> inscrit = ColonneDonnees<CompteAdmin>(
       titre: t.admin.comptes.colonneAttente,
-      // LISTES-2 : la ligne dense du telephone garde l'essentiel.
+      // La ligne dense du telephone garde l'essentiel.
       ligneDense: false,
       tabulaire: true,
       tri: tri(ChampTriComptes.inscrit),
@@ -1223,9 +1206,9 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     });
   }
 
-  /// DOSSIER-DIRECTION (PE-C1) : les references des dossiers d'enseignant,
-  /// par profil. Vide tant qu'elles ne sont pas lues (ou si le serveur ne les
-  /// sert pas) : l'entree garde alors son ancienne destination.
+  /// Les references des dossiers d'enseignant, par profil. Vide tant qu'elles
+  /// ne sont pas lues (ou si le serveur ne les sert pas) : l'entree garde alors
+  /// son ancienne destination.
   Map<String, String> _references = const <String, String>{};
 
   /// Vrai quand la ligne ouvre un dossier (`ouvreUnDossier`).
@@ -1235,8 +1218,8 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
   void _ouvrirDossier(BuildContext context, CompteAdmin c) =>
       ouvrirDossierDuCompte(context, c, _references);
 
-  /// L2 des listes (constat du directeur, 01/11/2026) : une ligne « En
-  /// attente » d'une demande d'admission porte l'action qui la debloque.
+  /// L2 des listes : une ligne « En attente » d'une demande d'admission porte
+  /// l'action qui la debloque.
   static bool _ouvreUneDemande(CompteAdmin c) => ouvreUneDemande(c);
 
   /// Vrai quand la ligne a au moins une action.
@@ -1270,11 +1253,10 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     );
   }
 
-  /// SANS-BARRE-FIXE (decision du garde-cap, 07/11) : la barre des comptes
-  /// choisis est la seule chose collee en bas, et **seulement pendant une
-  /// selection** ; une seule ligne (56 dp au plus) ; elle disparait des que
-  /// rien n'est choisi. Le resultat d'une suppression et la limite
-  /// (« tropGrand ») vont dans le fil, au-dessus de la liste
+  /// La barre des comptes choisis est la seule chose collee en bas, et
+  /// **seulement pendant une selection** ; une seule ligne (56 dp au plus) ;
+  /// elle disparait des que rien n'est choisi. Le resultat d'une suppression et
+  /// la limite (« tropGrand ») vont dans le fil, au-dessus de la liste
   /// ([_avisSuppression]).
   Widget? _zoneSuppression() {
     final int n = _choisis.length;
@@ -1365,10 +1347,10 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     });
   }
 
-  /// PERSONNES-UNE-PAGE (a) : ce que fait le toucher d'une ligne entiere. Un
-  /// enseignant qui a un dossier ouvre son dossier ; toute autre personne
-  /// (eleve, famille, direction) n'a pas de fiche : la ligne ouvre l'apercu,
-  /// avec ce que la vue montre deja et les gestes du menu de la ligne.
+  /// Ce que fait le toucher d'une ligne entiere. Un enseignant qui a un dossier
+  /// ouvre son dossier ; toute autre personne (eleve, famille, direction) n'a
+  /// pas de fiche : la ligne ouvre l'apercu, avec ce que la vue montre deja et
+  /// les gestes du menu de la ligne.
   void _ouvrirLigne(
     BuildContext context,
     CompteAdmin c,
@@ -1388,9 +1370,8 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
             if (colonne.role != RoleColonne.identifiante)
               (titre: colonne.titre, valeur: colonne.texte(c)),
         ],
-        // Un geste qui efface ne se presente jamais dans un apercu de lecture
-        // (pilote, 21/11/2026) : il reste dans le menu « ... » de la ligne,
-        // avec sa confirmation.
+        // Un geste qui efface ne se presente jamais dans un apercu de lecture :
+        // il reste dans le menu « ... » de la ligne, avec sa confirmation.
         gestes: <EntreeAction>[
           for (final EntreeAction g in _gestes(context, c))
             if (!g.destructif) g,

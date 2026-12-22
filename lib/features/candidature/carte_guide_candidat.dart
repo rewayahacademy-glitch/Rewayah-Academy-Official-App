@@ -1,18 +1,17 @@
-// C4 CANDIDATS (directeur, 03/12/2026 : « le guide est caché ») : le guide de
-// l'enseignant, en tête de l'onglet Dossier du candidat, au-dessus de la
-// ligne de flottaison.
+// C4 CANDIDATS : le guide de l'enseignant, en tête de l'onglet Dossier du
+// candidat, au-dessus de la ligne de flottaison.
 //
 // Avant ce lot, le guide était à trois gestes (Messages, puis « À savoir »,
-// puis un lien) : un peu plus de cent candidats l'avaient lu sur plus de
-// sept cents. La carte dit s'il est lu (« Lu » / « Pas encore lu », servi par
-// le serveur, `guide_lecture_etat`) et l'ouvre d'un toucher.
+// puis un lien) : un peu plus de cent candidats l'avaient lu sur plus de sept
+// cents. La carte dit s'il est lu (« Lu » / « Pas encore lu », servi par le
+// serveur, `guide_lecture_etat`) et l'ouvre d'un toucher.
 //
 // K-56 : la carte n'a pas de bouton plein (celui de l'écran reste « à faire
 // maintenant ») ; le guide s'ouvre par un lien à flèche.
 //
-// États : chargement (la carte, sans pastille), contenu (« Lu » ou « Pas
-// encore lu »), erreur, hors ligne ou capacité pas encore installée (la carte,
-// sans pastille : le guide reste à un toucher, la page du guide dit le reste).
+// États : chargement (la carte, sans pastille), contenu (« Lu » ou « Pas encore
+// lu »), erreur, hors ligne ou capacité pas encore installée (la carte, sans
+// pastille : le guide reste à un toucher, la page du guide dit le reste).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

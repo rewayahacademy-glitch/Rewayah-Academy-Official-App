@@ -1,7 +1,6 @@
-// C1-FENETRE (arbitrage du pilote du 03/12/2026, consigne 34) : « un parent
-// qui lit « Salle ouverte » a T-15 alors que la salle est fermee, c'est
-// faux ». De T-20 a T-5, seul l'essai de la camera et du micro est ouvert ;
-// les quatre etiquettes de phase le disent, et « Salle ouverte » revient a
+// « un parent qui lit « Salle ouverte » a T-15 alors que la salle est fermee,
+// c'est faux ». De T-20 a T-5, seul l'essai de la camera et du micro est ouvert
+// ; les quatre etiquettes de phase le disent, et « Salle ouverte » revient a
 // T-5. Un test par etiquette, en francais, en anglais et en arabe.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

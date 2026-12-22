@@ -1,10 +1,8 @@
-// Le rapprochement (`ReconciliationWorkspace`, spec §25, §48 ; CPT-BR-14).
-// Pose par CPT-F avec son interface complete ; **propriete de la voie
-// CPT-ENC ensuite** (`20_comptable/02_DECOUPAGE.md`, liste B).
+// Le rapprochement.
 //
 // Relier paiement attendu, transaction prestataire, mensualite, frais,
 // remboursement, payout, preuve ; `rapprocher` et `marquerDoublon` sont
-// journalises par la source. Un doublon n'est jamais silencieux (§47).
+// journalises par la source. Un doublon n'est jamais silencieux.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +13,7 @@ import '../comptable/statuts_comptable.dart';
 import '../finance/montant.dart';
 import 'capacite_indisponible.dart';
 
-/// La nature d'un element a relier (§25).
+/// La nature d'un element a relier.
 enum NatureElementRapprochement {
   /// Un paiement attendu.
   paiementAttendu,
@@ -72,7 +70,7 @@ class ElementRapprochement {
   /// Le montant.
   final Montant montant;
 
-  /// L'etat (§25).
+  /// L'etat.
   final EtatRapprochement etat;
 
   /// La reference.
@@ -84,8 +82,8 @@ class ElementRapprochement {
   /// L'element deja relie, s'il y en a un.
   final String? cibleId;
 
-  /// Le libelle rendu de l'element relie (« Mensualite d'octobre ·
-  /// Youssef ») : l'ecran ne montre jamais un identifiant (CPT-ENC-2).
+  /// Le libelle rendu de l'element relie (« Mensualite d'octobre · Youssef ») :
+  /// l'ecran ne montre jamais un identifiant.
   final String? cibleLibelle;
 
   /// Ce que la source permet (`rapprocher`).
@@ -128,7 +126,7 @@ class FiltreRapprochement {
   final NatureElementRapprochement? nature;
 }
 
-/// Le rapprochement (CPT-BR-14).
+/// Le rapprochement.
 abstract interface class PortRapprochement {
   /// Les elements a rapprocher, filtres.
   Future<List<ElementRapprochement>> aRapprocher(FiltreRapprochement filtre);
@@ -149,11 +147,11 @@ abstract interface class PortRapprochement {
     required String cleIdempotence,
   });
 
-  /// Le journal d'un element (CPT-BR-17).
+  /// Le journal d'un element.
   Future<List<EntreeJournal>> journal(String elementId);
 }
 
-/// **Aucune source serveur a ce jour** (CPT-BR-14).
+/// **Aucune source serveur a ce jour**.
 class RapprochementIndisponible implements PortRapprochement {
   /// Cree l'implementation.
   const RapprochementIndisponible();
@@ -190,10 +188,11 @@ class RapprochementIndisponible implements PortRapprochement {
 final Provider<PortRapprochement> portRapprochementProvider =
     Provider<PortRapprochement>((Ref _) => const RapprochementIndisponible());
 
-/// PORTS-COMPTABLE (pilote, 11/11/2026) : vrai quand l'onglet « Rapprochement » du comptable a un serveur,
-/// c'est-a-dire quand [portRapprochementProvider] n'est plus [RapprochementIndisponible]. Faux en production
-/// tant qu'aucun adaptateur n'est branche : l'entree n'est pas montree,
-/// jamais un « indisponible ». La demonstration le surcharge.
+/// Vrai quand l'onglet « Rapprochement » du comptable a un serveur,
+/// c'est-a-dire quand [portRapprochementProvider] n'est plus
+/// [RapprochementIndisponible]. Faux en production tant qu'aucun adaptateur
+/// n'est branche : l'entree n'est pas montree, jamais un « indisponible ». La
+/// demonstration le surcharge.
 final Provider<bool> rapprochementOuvertProvider = Provider<bool>(
   (Ref ref) =>
       ref.watch(portRapprochementProvider) is! RapprochementIndisponible,

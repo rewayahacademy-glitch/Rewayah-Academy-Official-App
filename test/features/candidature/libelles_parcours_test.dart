@@ -1,7 +1,6 @@
-// CAND-01 : chaque code que rend le serveur a ses textes, en francais ET en
-// arabe (CAND-Q13 : le parcours du candidat est livre en arabe). slang retombe
-// en silence sur le francais quand une cle arabe manque : seul ce test le dit.
-// Un code sans texte ne s'affiche jamais tel quel.
+// Chaque code que rend le serveur a ses textes, en francais ET en arabe. slang
+// retombe en silence sur le francais quand une cle arabe manque : seul ce test
+// le dit. Un code sans texte ne s'affiche jamais tel quel.
 
 import 'dart:convert';
 import 'dart:io';
@@ -126,10 +125,8 @@ void main() {
 
       test('chaque carte de choix se decrit, puis dit ce qu elle entraine ou '
           'donne un exemple', () {
-        // Directive du directeur du 22/10/2026 : des cartes decrites avec ce
-        // que le choix entraine et un exemple, pour des personnes peu a
-        // l'aise avec la technologie. Les listes longues (langues, pays,
-        // riwayat) se cherchent, elles ne se decrivent pas une a une.
+        // Les listes longues (langues, pays, riwayat) se cherchent, elles ne se
+        // decrivent pas une a une.
         const Set<FormeQuestion> cartes = <FormeQuestion>{
           FormeQuestion.choix,
           FormeQuestion.choixMultiple,
@@ -260,9 +257,8 @@ void main() {
   }
 
   test('en arabe, la paie se dit « الراتب », jamais « أجر »', () {
-    // Decision du directeur du 22/10/2026 : « أجر » evoque la recompense
-    // d'Allah. Le seul texte qui contient ces lettres est un autre mot
-    // (« سأجربه », « je l'essaierai »), dans un message d'exemple.
+    // Le seul texte qui contient ces lettres est un autre mot (« سأجربه », « je
+    // l'essaierai »), dans un message d'exemple.
     final List<String> fautes = <String>[];
     void parcourir(Object? noeud, String chemin) {
       if (noeud is Map<String, dynamic>) {

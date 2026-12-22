@@ -25,7 +25,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../classes/nom_classe_distinct.dart';
 
-/// Les etats serveur d'une absence declaree (doc 04 §17.2).
+/// Les etats serveur d'une absence declaree.
 enum EtatAbsence {
   /// `Absence enregistree`.
   enregistree,
@@ -45,17 +45,17 @@ enum EtatAbsence {
   /// `Demande annulee`.
   demandeAnnulee,
 
-  /// H23 (18/12/2026) : l'absence est ecrite, mais aucun eleve ne peut entrer
-  /// dans la seance (H18-BIS) : elle n'est proposee a aucun remplacant. Rendu
-  /// par le serveur (`sansEleve` de `declarer_absence_seance`), jamais deduit.
+  /// L'absence est ecrite, mais aucun eleve ne peut entrer dans la seance
+  /// (H18-BIS) : elle n'est proposee a aucun remplacant. Rendu par le serveur
+  /// (`sansEleve` de `declarer_absence_seance`), jamais deduit.
   sansEleve,
 }
 
-/// H25 (18/12/2026) : l'etat de l'absence du titulaire tel que la vue de ses
-/// seances le porte (`absence_etat` de `mes_seances_enseignant_v`, migration
-/// 20261220700000), pour que la carte de la journee le garde apres un
-/// rechargement ; `null` quand rien n'est ecrit ou que la vue ne le porte pas
-/// encore. Les memes etats que la reponse du geste (`etatAbsenceServeur`).
+/// L'etat de l'absence du titulaire tel que la vue de ses seances le porte
+/// (`absence_etat` de `mes_seances_enseignant_v`, migration 20261220700000),
+/// pour que la carte de la journee le garde apres un rechargement ; `null`
+/// quand rien n'est ecrit ou que la vue ne le porte pas encore. Les memes etats
+/// que la reponse du geste (`etatAbsenceServeur`).
 EtatAbsence? etatAbsenceDepuisVue(Object? valeur) => switch (valeur) {
   'sans_eleve' => EtatAbsence.sansEleve,
   'enregistree' => EtatAbsence.enregistree,
@@ -97,13 +97,12 @@ class OffreRemplacement {
   /// Le nombre d'eleves.
   final int nbEleves;
 
-  /// R16 : le numero de la Classe parmi les classes paralleles de meme
-  /// categorie, jours et heure, attribue par le serveur. Nul tant qu'il ne le
-  /// rend pas.
+  /// Le numero de la Classe parmi les classes paralleles de meme categorie,
+  /// jours et heure, attribue par le serveur. Nul tant qu'il ne le rend pas.
   final int? numeroDansFamille;
 
-  /// R16 : le code court de la Classe, a defaut de numero. Nul tant que le
-  /// serveur ne le rend pas.
+  /// Le code court de la Classe, a defaut de numero. Nul tant que le serveur ne
+  /// le rend pas.
   final String? codeCourt;
 
   /// Le nom de la Classe, sans ambiguite parmi les classes paralleles (R16).
@@ -111,8 +110,7 @@ class OffreRemplacement {
       nomClasseDistinct(classe, numero: numeroDansFamille, code: codeCourt);
 
   /// La Classe remplacee : le remplacant y trouve l'objectif, le support, la
-  /// reprise et les eleves (doc 04 §17.3, question §33 n. 11). `null` si le
-  /// serveur ne la donne pas.
+  /// reprise et les eleves. `null` si le serveur ne la donne pas.
   final String? groupeId;
 }
 
@@ -129,17 +127,15 @@ abstract interface class ReponseRemplacement {
   Future<bool> assurer(OffreRemplacement offre);
 }
 
-/// Le port de declaration : absent avant BR-1, donc pas d'action affichee.
 final Provider<DeclarationAbsence?> declarationAbsenceProvider =
     Provider<DeclarationAbsence?>((Ref _) => null);
 
-/// Le port de reponse aux offres : absent avant BR-1.
 final Provider<ReponseRemplacement?> reponseRemplacementProvider =
     Provider<ReponseRemplacement?>((Ref _) => null);
 
-/// H25 (18/12/2026) : le port qui dit au titulaire, avant le geste « Signaler
-/// mon absence », si un eleve peut entrer dans sa seance (la regle de H18-BIS,
-/// lue par le serveur : `ma_seance_sans_eleve`).
+/// Le port qui dit au titulaire, avant le geste « Signaler mon absence », si un
+/// eleve peut entrer dans sa seance (la regle de H18-BIS, lue par le serveur :
+/// `ma_seance_sans_eleve`).
 abstract interface class LectureSansEleve {
   /// Vrai quand aucun eleve ne peut entrer dans [seanceId], faux sinon ;
   /// `null` quand le serveur ne le dit pas.

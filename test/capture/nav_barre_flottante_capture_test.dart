@@ -1,11 +1,6 @@
-// Captures du lot NAV-REFONTE, etape 1 (decisions du directeur du 09/11/2026) :
-// la barre flottante du telephone, pilule et cercle Compte, pour chaque role
-// NavShell ; 320 et 1440 (la colonne laterale ne change qu'a l'etape 3),
-// texte x1 et x2, clair et sombre, arabe, Mode Accessibilite.
-//
 // Scene composee avec le VRAI NavShell et les vraies destinations
 // (`destinationsPour`) ; le contenu de page est un gabarit vide. Saute sans
-// CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

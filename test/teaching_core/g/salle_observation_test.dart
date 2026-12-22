@@ -1,12 +1,11 @@
-// Lot O, sous-paquet 2 : la salle d'observation (maquettes V8 M3, M4, D1 ;
-// decision du directeur `03` section 1 bis-5). Chaque parcours part d'une
-// classe et se fait en TOUCHANT les boutons : « Observer la seance »,
-// « Observer maintenant », « Agrandir », « Reduire », « Quitter », la
-// confirmation, le retour du systeme.
+// Sous-paquet 2 : la salle d'observation. Chaque parcours part d'une classe et
+// se fait en TOUCHANT les boutons : « Observer la seance », « Observer
+// maintenant », « Agrandir », « Reduire », « Quitter », la confirmation, le
+// retour du systeme.
 //
-// La classe est ici un double minimal qui appelle `ouvrirObservation`, le
-// geste du bloc Observation de la classe (lot C). Le parcours depuis la vraie
-// navigation de l'application est dans `entree_observation_navigation_test`.
+// La classe est ici un double minimal qui appelle `ouvrirObservation`, le geste
+// du bloc Observation de la classe. Le parcours depuis la vraie navigation de
+// l'application est dans `entree_observation_navigation_test`.
 
 import 'dart:async';
 
@@ -42,7 +41,7 @@ import '../e/faux/faux_classe.dart'
 import 'faux/faux_observation.dart';
 import 'support/hote_tc_g.dart';
 
-/// La classe, reduite a son bouton « Observer la seance » (lot C).
+/// La classe, reduite a son bouton « Observer la seance ».
 class _ClasseDouble extends StatelessWidget {
   const _ClasseDouble({required this.classeId, this.eleveId});
 
@@ -553,11 +552,10 @@ void main() {
       expect(find.text(v.quitterQuestion), findsOneWidget);
     });
   });
-  // PAGESHELL-200-1 (reserve 2 de la revue OBS-COUPE-1b) : des la
-  // tablette, la barre de D1 gardait « Agrandir » au centre a sa largeur
+  // Des la tablette, la barre de D1 gardait « Agrandir » au centre a sa largeur
   // propre ; de 680 a 840 px a texte agrandi, « Quitter » n'avait plus que
-  // quelques points et se lisait lettre par lettre (« Son recu » aussi a
-  // 300 %). Elle passe en deux rangees quand une seule ne tient pas.
+  // quelques points et se lisait lettre par lettre (« Son recu » aussi a 300
+  // %). Elle passe en deux rangees quand une seule ne tient pas.
   group('PAGESHELL-200-1 : barre large sans mot coupe', () {
     for (final double largeur in const <double>[
       680,
@@ -619,15 +617,13 @@ void main() {
       }
     }
   });
-  // PAGESHELL-200-1 (reserve 1 de la revue OBS-COUPE-1b) : sur telephone a
-  // 200 %, la tete de `PageShell` defile et le corps non defilant recevait
-  // toute la hauteur de la vue sous elle ; la salle depassait de la hauteur
-  // de la tete et le bas de sa barre passait sous la zone sure au premier
-  // affichage (390x844 : bas du panneau a 834 pour une zone sure a 810).
-  // PAGESHELL-200-1c : la regle vaut pour une salle qui tient avec son
-  // support a hauteur lisible. A 200 %, la salle ne tenait qu'en ecrasant le
-  // support (13 px visibles en Interface guidee a 390x844) : elle defile
-  // maintenant (groupe « support visible » plus bas).
+  // Sur telephone a 200 %, la tete de `PageShell` defile et le corps non
+  // defilant recevait toute la hauteur de la vue sous elle ; la salle depassait
+  // de la hauteur de la tete et le bas de sa barre passait sous la zone sure au
+  // premier affichage (390x844 : bas du panneau a 834 pour une zone sure a
+  // 810). A 200 %, la salle ne tenait qu'en ecrasant le support (13 px visibles
+  // en Interface guidee a 390x844) : elle defile maintenant (groupe « support
+  // visible » plus bas).
   group('PAGESHELL-200-1 : barre entiere au premier affichage', () {
     const EdgeInsets zoneSure = EdgeInsets.only(top: 47, bottom: 34);
     for (final (Size, double, TextDirection) cas
@@ -675,11 +671,9 @@ void main() {
       });
     }
   });
-  // TUILE-TUTEUR-1 : sans image, la vignette du tuteur prend la tuile sans
-  // image partagee (VIDEO-TUILE-1) : cercle, nom centre dessous, une seule
-  // fois ; « Camera fermee » reste lu.
+  // Sans image, la vignette du tuteur prend la tuile sans image partagee :
+  // cercle, nom centre dessous, une seule fois ; « Camera fermee » reste lu.
   group('TUILE-TUTEUR-1 : vignette sans image', () {
-    // TUILE-TUTEUR-1b : les deux sens d'ecriture (revue du 4 octobre 2026).
     for (final (Size, double, TextDirection) cas
         in const <(Size, double, TextDirection)>[
           (Size(390, 844), 1, TextDirection.ltr),
@@ -757,9 +751,6 @@ void main() {
         final Rect attente = tester.getRect(find.text(v.supportIndisponible));
         expect(attente.top, greaterThanOrEqualTo(support.top));
         expect(attente.bottom, lessThanOrEqualTo(support.bottom));
-        // TUILE-TUTEUR-1b : la vignette se voit vraiment, une fois amenee a
-        // l'ecran (a 320 px et 200 %, elle est sous le pli) : son cercle est
-        // dans la fenetre, pas seulement dans son cadre.
         final Finder enfant = find.byKey(
           const ValueKey<String>('vignette-enfant'),
         );
@@ -785,9 +776,6 @@ void main() {
       });
     }
 
-    // TUILE-TUTEUR-1b : sans image, la parole se voit par les ondes dans le
-    // coin de la tuile (l'etiquette du bas n'est plus la pour les porter), et
-    // se dit au lecteur d'ecran.
     for (final TextDirection sens in TextDirection.values) {
       testWidgets('ondes de parole sans image, ${sens.name}', (
         WidgetTester tester,
@@ -843,9 +831,7 @@ void main() {
       });
     }
   });
-  // PAGESHELL-200-1b : en Interface guidee a 320 px et 200 %, le titre de
-  // la salle, serre contre la pastille du direct, se coupait dans un mot
-  // (« Class / e »). La pastille passe sous le titre.
+  // La pastille passe sous le titre.
   group('PAGESHELL-200-1b : en-tete sans mot coupe', () {
     for (final InterfaceMode interface in InterfaceMode.values) {
       for (final TextDirection sens in TextDirection.values) {
@@ -879,14 +865,11 @@ void main() {
       }
     }
   });
-  // PAGESHELL-200-1b (reserves 1 et 2 de la revue PAGESHELL-200-1) : a 200 %
-  // sous une tete qui defile, le corps recevait `vue - tete` sans connaitre
-  // la hauteur dont la salle a besoin (bandeau et barre agrandis). En
-  // paysage sous les barres du systeme et en portrait a hauteur atypique, la
+  // En paysage sous les barres du systeme et en portrait a hauteur atypique, la
   // colonne de la salle debordait et le bas de la barre sortait de la zone
-  // sure, sans que la page puisse defiler pour l'atteindre (defileur a 0).
-  // Le corps recoit maintenant max(minimum utile, vue - tete) : aucun
-  // debordement, et la barre entiere est toujours atteignable.
+  // sure, sans que la page puisse defiler pour l'atteindre (defileur a 0). Le
+  // corps recoit maintenant max(minimum utile, vue - tete) : aucun debordement,
+  // et la barre entiere est toujours atteignable.
   group('PAGESHELL-200-1b : geometrie de la salle a 200 %', () {
     // (taille, zone sure, sens, la salle tient-elle sans defiler ?)
     for (final (Size, EdgeInsets, TextDirection, bool) cas
@@ -1125,10 +1108,6 @@ void main() {
       }
     }
   });
-  // PAGESHELL-200-1c (revue adverse, mineur 3) : la ligne du bandeau (icone,
-  // decompte, visites) debordait de 6 px a 320x568 a 100 %, de 1,3 px a
-  // 390x844 a 130 % en Interface guidee, et de 71 px a 320x568 a 130 %, ou
-  // les visites s'ecrasaient a une lettre par ligne (bandeau de 696 px).
   group('PAGESHELL-200-1c : bandeau du decompte sans debordement', () {
     for (final (Size, double, InterfaceMode) cas
         in const <(Size, double, InterfaceMode)>[
@@ -1137,11 +1116,9 @@ void main() {
           (Size(320, 568), 1.3, InterfaceMode.standard),
           (Size(390, 844), 1.3, InterfaceMode.enfant),
           (Size(360, 800), 1.3, InterfaceMode.standard),
-          // PAGESHELL-200-1d : 320 px a 200 %.
           (Size(320, 568), 2, InterfaceMode.standard),
           (Size(320, 568), 2, InterfaceMode.enfant),
         ]) {
-      // PAGESHELL-200-1d : en LTR et en RTL.
       for (final TextDirection sens in TextDirection.values) {
         testWidgets('${cas.$1.width.toInt()}x${cas.$1.height.toInt()}, texte '
             'x${cas.$2}, ${cas.$3.name}, ${sens.name}', (
@@ -1214,12 +1191,9 @@ void main() {
       }
     }
   });
-  // PAGESHELL-200-1d (reserve 1 de la revue PAGESHELL-200-1c-R2 ; decide
-  // par delegation le 05/10) : sur telephone, les vignettes (cameras de
-  // l'enseignant et de l'enfant) font partie du « reste » qui defile avec
-  // la page. Avant, elles restaient cachees dans le defileur imbrique (142
-  // px a 390x844 a 200 % en Interface guidee, 116 a 320x568) : la page
-  // defilee jusqu'au bout montrait le support puis la barre, sans camera.
+  // Avant, elles restaient cachees dans le defileur imbrique (142 px a 390x844
+  // a 200 % en Interface guidee, 116 a 320x568) : la page defilee jusqu'au bout
+  // montrait le support puis la barre, sans camera.
   group('PAGESHELL-200-1d : les vignettes defilent avec la page', () {
     const EdgeInsets zoneSure = EdgeInsets.only(top: 47, bottom: 34);
     for (final (Size, double, InterfaceMode) cas
@@ -1287,11 +1261,9 @@ void main() {
       }
     }
   });
-  // PAGESHELL-200-1d (reserve 3 de la revue PAGESHELL-200-1c-R2 : la
-  // mutation `minimumEtire: AppTouchTarget.standard` survivait). Le minimum
-  // de la zone etiree n'est pas redondant : avec « Agrandir », le support
-  // est seul dans la zone, sans le defileur qui en garantit la hauteur ;
-  // c'est `minimumEtire` qui le garde lisible quand le bandeau et la barre
+  // Le minimum de la zone etiree n'est pas redondant : avec « Agrandir », le
+  // support est seul dans la zone, sans le defileur qui en garantit la hauteur
+  // ; c'est `minimumEtire` qui le garde lisible quand le bandeau et la barre
   // agrandis ne lui laissent presque rien (320x568 a 200 %, paysage).
   group('PAGESHELL-200-1d : support agrandi a sa hauteur lisible', () {
     for (final (Size, double, InterfaceMode) cas
@@ -1342,8 +1314,6 @@ void main() {
   });
 }
 
-/// PAGESHELL-200-1c : la barre entiere se rejoint dans la zone sure, en
-/// defilant la page jusqu'au bout quand elle defile.
 Future<void> _verifierBarreAtteignable(
   WidgetTester tester,
   Size taille,
@@ -1369,9 +1339,7 @@ Future<void> _verifierBarreAtteignable(
   }
 }
 
-/// PAGESHELL-200-1c : la zone du support (le defileur imbrique de la salle)
-/// montre, sans defiler, l'en-tete et le support a sa hauteur lisible. Avant,
-/// elle pouvait n'etre qu'une fenetre de 48 px sur le haut de l'en-tete.
+/// Avant, elle pouvait n'etre qu'une fenetre de 48 px sur le haut de l'en-tete.
 Future<void> _verifierSupportVisible(WidgetTester tester) async {
   final Finder support = find.byKey(
     const ValueKey<String>('support-observation'),

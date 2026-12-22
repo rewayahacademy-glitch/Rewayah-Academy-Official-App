@@ -1,6 +1,3 @@
-// RACCORDEMENT-1016 : les adaptateurs branches le 16/10 parlent aux bonnes
-// RPC, avec les bons parametres, et decodent ce que le serveur rend.
-//
 // Le VRAI client Supabase parle a un serveur HTTP local (aucun service reel,
 // aucune dependance ajoutee), comme `classes_foyer_supabase_tri_test.dart` ;
 // les annonces passent par un faux appel RPC, comme
@@ -175,8 +172,8 @@ void main() {
   setUp(() async {
     serveur = _Serveur();
     await serveur.demarrer();
-    // `horloge_classe` (concierge (a), 24/10/2026) n'est pas encore sur la
-    // base : l'adaptateur garde l'ancien chemin.
+    // `horloge_classe` n'est pas encore sur la base : l'adaptateur garde
+    // l'ancien chemin.
     serveur.reponses['rpc/horloge_classe'] = (
       statut: 404,
       corps: <String, dynamic>{'code': 'PGRST202', 'message': 'absente'},

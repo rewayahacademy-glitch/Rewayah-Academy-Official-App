@@ -1,16 +1,13 @@
-// Captures de recette MA-TUTOIEMENT-1 (decision A4 = a) :
-//
 // - le lecteur du Coran du Mode Accessibilite ouvert par Idriss (adulte) sur
-//   une page illisible et sur une page vide : phrases vouvoyees, rendu du
-//   Coran intouche ; 390 x1 et x2, 320 x2, 1440 x1, clair et sombre ; plus
-//   Mariam (mineure, tutoyee) a 390 clair pour comparaison, et le verset
-//   agrandi a 390 x2 ;
-// - la VRAIE salle (`SallePage`) apres « Quitter », age inconnu (port neutre
-//   de l'application) : ecran de fin vouvoye ; memes formats.
+// une page illisible et sur une page vide : phrases vouvoyees, rendu du Coran
+// intouche ; 390 x1 et x2, 320 x2, 1440 x1, clair et sombre ; plus Mariam
+// (mineure, tutoyee) a 390 clair pour comparaison, et le verset agrandi a 390
+// x2 ;
+// - la VRAIE salle (`SallePage`) apres « Quitter », age inconnu (port neutre de
+// l'application) : ecran de fin vouvoye ; memes formats.
 //
-// Chaque capture mesure aussi qu'aucun mot n'est coupe ni tronque.
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Sortie dans
-// `docs/current/captures/MA-TUTOIEMENT-1/`. Donnees de demonstration.
+// Chaque capture mesure aussi qu'aucun mot n'est coupe ni tronque. Saute sans
+// CAPTURE_DIR. Donnees de demonstration.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,9 +24,9 @@ import '../support/demo/demo_accessibilite_page.dart';
 import '../teaching_core/c/goldens/corpus_reference.dart';
 import 'outil_capture.dart';
 
-/// La mesure : aucun mot coupe ni tronque, sans aucune exception.
-/// MA-CORAN-X2-1 (05/10/2026) : « Reessayer » n'est plus exclu a 320 x2 ;
-/// l'etat sans texte s'arrete au-dessus des commandes et defile.
+/// La mesure : aucun mot coupe ni tronque, sans aucune exception. « Reessayer »
+/// n'est plus exclu a 320 x2 ; l'etat sans texte s'arrete au-dessus des
+/// commandes et defile.
 void _mesurer(WidgetTester tester) {
   final List<String> fautes = motsCoupes(
     tester,

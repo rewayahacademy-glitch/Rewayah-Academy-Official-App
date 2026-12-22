@@ -1,12 +1,8 @@
-// Adaptateur AVIS-PUBLICS : les RPC de la migration 20261019120000
-// (`avis_lien_etat`, `avis_deposer`, `avis_lien_creer`, `avis_liens_lister`,
-// `avis_lien_fermer`, `avis_lister_admin`, `avis_moderer`).
-//
 // Erreurs : une fonction absente du serveur (PGRST202) se dit
 // [CapaciteIndisponible] ; un refus (42501 : pas la direction) se dit
 // [PermissionInsuffisante] ; `22023` sur un depot devient [ChampAvisInvalide]
-// (le message du serveur est le nom du champ), `P0002` devient [LienAvisFerme] ;
-// sur la moderation, `P0002`, `55000` et `22023` deviennent un
+// (le message du serveur est le nom du champ), `P0002` devient [LienAvisFerme]
+// ; sur la moderation, `P0002`, `55000` et `22023` deviennent un
 // [ModerationAvisRefusee]. Toute autre erreur (reseau, serveur) remonte telle
 // quelle : l'ecran ne dit jamais un succes qu'il ignore.
 
@@ -138,7 +134,7 @@ List<Object?> _liste(Object? brut, String cle) =>
     brut == null ? const <Object?>[] : listeJson(brut, cle);
 
 /// Les parametres de `avis_deposer`. Pure, testee : le mois part au premier
-/// jour (`AAAA-MM-01`), un titre vide part nul.
+/// jour, un titre vide part nul.
 Map<String, dynamic> parametresDepot(String jeton, DepotAvis a) {
   final String titre = (a.titre ?? '').trim();
   return <String, dynamic>{

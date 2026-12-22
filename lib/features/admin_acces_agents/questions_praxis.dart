@@ -71,12 +71,11 @@ class _QuestionsPraxisEtat extends ConsumerState<QuestionsPraxis> {
   String? _message;
   String? _erreur;
 
-  // H11-SUITE : la question dont la reponse part. Sa ligne montre l'attente
-  // (anneau et phrase dans la colonne d'etat) et n'offre plus « Repondre »
-  // tant que le serveur n'a pas dit oui ou non : une seule reponse part.
+  // La question dont la reponse part. Sa ligne montre l'attente (anneau et
+  // phrase dans la colonne d'etat) et n'offre plus « Repondre » tant que le
+  // serveur n'a pas dit oui ou non : une seule reponse part.
   String? _reponseEnVol;
 
-  // HEURES-PROFIL H2 : a l'heure du profil.
   String _quand(DateTime instant) {
     final DateTime date = chezMoi(instant);
     return '${date.day.toString().padLeft(2, '0')}/'

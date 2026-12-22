@@ -1,5 +1,5 @@
-// IMM-ACCUEIL-FRONT : le lecteur de CSV (guillemets, point-virgule et
-// virgule, BOM, lignes vides) et la reecriture a virgules qui part au serveur.
+// Le lecteur de CSV (guillemets, point-virgule et virgule, BOM, lignes vides)
+// et la reecriture a virgules qui part au serveur.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/import_inscriptions/analyseur_csv.dart';
 import 'package:rewayah_academy/features/admin_import_inscriptions/selecteur_csv.dart';

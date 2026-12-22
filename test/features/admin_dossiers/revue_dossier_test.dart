@@ -1,6 +1,5 @@
-// AD-6 : la revue ADM-02B sur la VRAIE coque admin et le vrai routeur, en
-// demonstration (`?demo=admin`). Chaque geste part d'un bouton reel (K-07) :
-// Personnes dans la barre laterale ou le tiroir, puis la ligne du dossier.
+// Chaque geste part d'un bouton reel (K-07) : Personnes dans la barre laterale
+// ou le tiroir, puis la ligne du dossier.
 
 import 'dart:async';
 
@@ -92,8 +91,8 @@ Finder _ligne(String debutNom) =>
 
 Future<void> _ouvrir(WidgetTester tester, String prenom) async {
   await _ouvrirDossiers(tester);
-  // L5 : la liste construit ses lignes a la demande (une seule barre de
-  // defilement) ; une ligne hors de la vue se fait defiler jusqu'a elle.
+  // La liste construit ses lignes a la demande (une seule barre de defilement)
+  // ; une ligne hors de la vue se fait defiler jusqu'a elle.
   await tester.scrollUntilVisible(
     _ligne(prenom),
     200,
@@ -165,8 +164,8 @@ void main() {
     WidgetTester tester,
   ) async {
     await _monter(tester, const Size(1440, 900));
-    // L5 : plus d'ouverture automatique du premier dossier ; la ligne
-    // l'ouvre, en page.
+    // Plus d'ouverture automatique du premier dossier ; la ligne l'ouvre, en
+    // page.
     await _ouvrir(tester, 'Omar');
     // Omar est selectionne automatiquement (premier de la file).
     expect(find.text("Dossier d'Omar Haddad"), findsOneWidget);
@@ -183,7 +182,7 @@ void main() {
     expect(find.textContaining('http'), findsNothing);
     expect(find.textContaining('demo-fictif'), findsNothing);
     expect(find.textContaining('DEMO-D01'), findsNothing);
-    // AD-7 : Voir la piece est actif, sans legende d'indisponibilite.
+    // Voir la piece est actif, sans legende d'indisponibilite.
     expect(_bouton(tester, 'Voir la pièce').onPress, isNotNull);
     expect(
       find.text('La consultation de la pièce est indisponible pour le moment.'),
@@ -211,8 +210,8 @@ void main() {
     WidgetTester tester,
   ) async {
     await _monter(tester, const Size(1440, 900));
-    // L5 : plus d'ouverture automatique du premier dossier ; la ligne
-    // l'ouvre, en page.
+    // Plus d'ouverture automatique du premier dossier ; la ligne l'ouvre, en
+    // page.
     await _ouvrir(tester, 'Omar');
     // Valider ferme n'est pas rendu : le lien tient sa place.
     expect(find.text('Valider le dossier'), findsNothing);
@@ -247,13 +246,13 @@ void main() {
     WidgetTester tester,
   ) async {
     await _monter(tester, const Size(1440, 900));
-    // L5 : plus d'ouverture automatique du premier dossier ; la ligne
-    // l'ouvre, en page.
+    // Plus d'ouverture automatique du premier dossier ; la ligne l'ouvre, en
+    // page.
     await _ouvrir(tester, 'Omar');
     expect(find.text('Refuser le dossier'), findsOneWidget);
     await _taperTexte(tester, 'Refuser le dossier');
-    // AD-8 : le motif est dans 02D (dialogue a 1440), plus en ligne.
-    // FORM-L1 : motifs en puces ; le champ s'ouvre par « Autre ».
+    // Le motif est dans 02D (dialogue a 1440), plus en ligne. Motifs en puces ;
+    // le champ s'ouvre par « Autre ».
     expect(find.byKey(SelecteurMotif.cleAutre), findsOneWidget);
     expect(find.text(t.dossiers.refus.corps), findsOneWidget);
     final ActionPrincipale confirmer = tester.widget<ActionPrincipale>(
@@ -268,8 +267,8 @@ void main() {
     expect(confirmer.pleineLargeur, isFalse);
     // Un seul bouton destructif dans la surface : l'autre est Annuler.
     expect(find.text(t.commun.annuler), findsOneWidget);
-    // 02D s'ouvre sur la zone du motif (clavier, lecteur d'ecran) : la
-    // premiere puce, sans geste (FORM-L1, contre-epreuve du 08/10).
+    // 02D s'ouvre sur la zone du motif (clavier, lecteur d'ecran) : la premiere
+    // puce, sans geste.
     _focusSurPremierePuce(tester);
 
     // « Refuser » a vide : l'erreur, et le focus revient dans la zone.
@@ -321,13 +320,12 @@ void main() {
     WidgetTester tester,
   ) async {
     await _monter(tester, const Size(1440, 900));
-    // L5 : plus d'ouverture automatique du premier dossier ; la ligne
-    // l'ouvre, en page.
+    // Plus d'ouverture automatique du premier dossier ; la ligne l'ouvre, en
+    // page.
     await _ouvrir(tester, 'Omar');
     await _taperTexte(tester, _points[0]);
     await _taperTexte(tester, _points[1]);
-    // L5 : le dossier est une page ; on revient a la liste pour en ouvrir
-    // un autre.
+    // Le dossier est une page ; on revient a la liste pour en ouvrir un autre.
     await _retourListe(tester);
     await tester.tap(_ligne('Amina'));
     await _stabiliser(tester);
@@ -346,8 +344,8 @@ void main() {
     WidgetTester tester,
   ) async {
     await _monter(tester, const Size(1440, 900));
-    // L5 : plus d'ouverture automatique du premier dossier ; la ligne
-    // l'ouvre, en page.
+    // Plus d'ouverture automatique du premier dossier ; la ligne l'ouvre, en
+    // page.
     await _ouvrir(tester, 'Omar');
     for (final String p in _points) {
       await _taperTexte(tester, p);
@@ -387,8 +385,8 @@ void main() {
     );
   });
 
-  // 200 % : le controle de fin de ligne d'un `GroupeReglages` (« Voir la
-  // piece ») passe sous le libelle au lieu de deborder (AD-6, corrections).
+  // 200 % : le controle de fin de ligne d'un `GroupeReglages` (« Voir la piece
+  // ») passe sous le libelle au lieu de deborder.
   for (final double texte in <double>[1, 2]) {
     testWidgets('390 a ${texte * 100} % : actions dans la marge de 16', (
       WidgetTester tester,
@@ -396,7 +394,7 @@ void main() {
       await _monter(tester, const Size(390, 844));
       await _ouvrir(tester, 'Omar');
       // Le texte grandit une fois le dossier ouvert : le tiroir de la coque a
-      // 200 % n'est pas l'objet de ce test (hors AD-6).
+      // 200 % n'est pas l'objet de ce test.
       tester.platformDispatcher.textScaleFactorTestValue = texte;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await _stabiliser(tester);
@@ -410,8 +408,8 @@ void main() {
             )
             .first,
       );
-      // HL-A-5 : Valider ferme n'est pas rendu ; le lien tient sa place au
-      // bord de debut, puis Refuser en pleine largeur dessous.
+      // Valider ferme n'est pas rendu ; le lien tient sa place au bord de
+      // debut, puis Refuser en pleine largeur dessous.
       expect(find.text('Valider le dossier'), findsNothing);
       await tester.ensureVisible(find.text('Refuser le dossier'));
       await _stabiliser(tester);
@@ -445,16 +443,16 @@ void main() {
     WidgetTester tester,
   ) async {
     await _monter(tester, const Size(1440, 900));
-    // L5 : plus d'ouverture automatique du premier dossier ; la ligne
-    // l'ouvre, en page.
+    // Plus d'ouverture automatique du premier dossier ; la ligne l'ouvre, en
+    // page.
     await _ouvrir(tester, 'Omar');
     expect(find.text('Valider le dossier'), findsNothing);
     final Rect carte = tester.getRect(find.byType(GroupeReglages).last);
     final Rect lien = tester.getRect(
       find.text('Terminez les vérifications requises.'),
     );
-    // HL-A-5 : la ligne d'etat a la place exacte de Valider, dans la meme
-    // rangee que Refuser, au bord de fin (texte + retrait de LienFleche).
+    // La ligne d'etat a la place exacte de Valider, dans la meme rangee que
+    // Refuser, au bord de fin (texte + retrait de LienFleche).
     final Rect refuser = tester.getRect(find.text('Refuser le dossier'));
     // Police de test large : la rangee passe a la ligne ; le Wrap garde
     // l'ordre (Refuser puis la ligne d'etat) et le bord de fin.
@@ -478,8 +476,8 @@ void main() {
     testWidgets('390 : $prenom -> $texte', (WidgetTester tester) async {
       await _monter(tester, const Size(390, 844));
       await _ouvrir(tester, prenom);
-      // Yanis : la raison est dite une fois, dans la carte ; l'emplacement
-      // de decision dit « pas pret » (HL-A-5, §10.11).
+      // Yanis : la raison est dite une fois, dans la carte ; l'emplacement de
+      // decision dit « pas pret ».
       expect(find.text(texte), findsOneWidget);
       if (prenom == 'Yanis') {
         expect(find.text(t.dossiers.revue.pasPret), findsOneWidget);
@@ -494,8 +492,6 @@ void main() {
         refuserFerme ? findsNothing : findsOneWidget,
       );
       if (prenom == 'Yanis' || prenom == 'Adam') {
-        // §10.4 : la carte reste, sans case active ni cochee (absence de
-        // controle, pas controle negatif).
         expect(find.text('Vérifications'), findsOneWidget);
         for (final String p in _points) {
           expect(find.text(p), findsOneWidget);
@@ -526,10 +522,10 @@ void main() {
         horsLigneProvider.overrideWith((Ref ref) => Stream<bool>.value(true)),
       ],
     );
-    // L5 : plus d'ouverture automatique du premier dossier ; la ligne
-    // l'ouvre, en page.
+    // Plus d'ouverture automatique du premier dossier ; la ligne l'ouvre, en
+    // page.
     await _ouvrir(tester, 'Omar');
-    // EA-HL-DOUBLE-1 : le bandeau dit le reseau, la note dit ce qui manque.
+    // Le bandeau dit le reseau, la note dit ce qui manque.
     expect(find.text(t.dossiers.revue.etats.horsLigne), findsOneWidget);
     expectHorsLigneUneFois();
     expect(find.text('Valider le dossier'), findsNothing);
@@ -551,14 +547,14 @@ void main() {
         ),
       ],
     );
-    // L5 : plus d'ouverture automatique du premier dossier ; la ligne
-    // l'ouvre, en page.
+    // Plus d'ouverture automatique du premier dossier ; la ligne l'ouvre, en
+    // page.
     await _ouvrir(tester, 'Omar');
     expect(find.text('Vous n’avez plus accès à ce dossier.'), findsOneWidget);
     expect(find.text('Nom'), findsNothing);
     expect(find.text(_points[0]), findsNothing);
     await _taperTexte(tester, 'Retour aux dossiers');
-    // L5 : le retour ramene a la liste, pleine largeur.
+    // Le retour ramene a la liste, pleine largeur.
     expect(find.byKey(DossiersPage.cleFile), findsOneWidget);
   });
 
@@ -574,8 +570,8 @@ void main() {
         ),
       ],
     );
-    // L5 : plus d'ouverture automatique du premier dossier ; la ligne
-    // l'ouvre, en page.
+    // Plus d'ouverture automatique du premier dossier ; la ligne l'ouvre, en
+    // page.
     await _ouvrir(tester, 'Omar');
     expect(find.text('Chargement du dossier…'), findsOneWidget);
     expect(find.text('Valider le dossier'), findsNothing);

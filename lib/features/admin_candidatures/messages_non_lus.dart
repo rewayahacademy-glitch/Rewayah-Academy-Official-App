@@ -1,8 +1,8 @@
-// Les messages non lus d'une candidature, dans la liste de la direction
-// (MESSAGES-CANDIDAT, CAND-Q06) : un message que personne ne voit ne sert a
-// rien. Lus par la messagerie metier existante (`lireNonLus`), jamais par un second
-// circuit : le serveur ne rend a la direction que les fils de son cote
-// (CAND-Q07), donc le compte ne dit rien d'un autre cote.
+// Les messages non lus d'une candidature, dans la liste de la direction : un
+// message que personne ne voit ne sert a rien. Lus par la messagerie metier
+// existante (`lireNonLus`), jamais par un second circuit : le serveur ne rend a
+// la direction que les fils de son cote, donc le compte ne dit rien d'un autre
+// cote.
 //
 // Sans compte a montrer (capacite indisponible, lecture qui echoue, aucun
 // message), rien n'est rendu : la liste reste celle d'avant.
@@ -22,16 +22,14 @@ import '../com_messages/port_messages_metier.dart';
 /// chaque signal de la veille des messages.
 final FutureProvider<Map<String, int>> nonLusParCandidatureProvider =
     FutureProvider.autoDispose<Map<String, int>>((Ref ref) async {
-      // MESSAGERIE-TEMPS-REEL (14/11/2026) : relue a chaque message recu ou
-      // lecture faite, sans rouvrir la liste.
+      // Relue a chaque message recu ou lecture faite, sans rouvrir la liste.
       ref.watch(
         etatVeilleMessagesProvider.select((EtatVeilleMessages e) => e.rang),
       );
       try {
-        // PERSONNES-PERF (20/11/2026) : la lecture legere des non-lus
-        // (`com_non_lus_par_objet`) au lieu de toute la messagerie ; memes
-        // fils, memes comptes, et repli sur `fils()` tant que le serveur ne
-        // la connait pas.
+        // La lecture legere des non-lus (`com_non_lus_par_objet`) au lieu de
+        // toute la messagerie ; memes fils, memes comptes, et repli sur
+        // `fils()` tant que le serveur ne la connait pas.
         final List<NonLusFil> nonLus = await lireNonLus(
           ref.watch(portMessagesMetierProvider),
         );

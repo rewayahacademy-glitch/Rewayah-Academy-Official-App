@@ -1,10 +1,9 @@
-// La couleur d'accent des profils eleves, choisie par le tuteur (decision du
-// directeur du 04/10/2026, K-62 ; FI-2, FI-BR-19).
+// La couleur d'accent des profils eleves, choisie par le tuteur.
 //
-// Source serveur : `student_profiles.accent_key` (COULEUR-PROFIL, 22 i,
-// migration 20261110500000), servie par `AccentsProfilsSupabase`, surcharge
-// dans `lib/main.dart`. La demonstration garde le choix en memoire. Une cle
-// de jeton ([AccentProfil]) par profil, jamais une couleur libre.
+// Source serveur : `student_profiles.accent_key`, servie par
+// `AccentsProfilsSupabase`, surcharge dans `lib/main.dart`. La demonstration
+// garde le choix en memoire. Une cle de jeton ([AccentProfil]) par profil,
+// jamais une couleur libre.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,7 +22,7 @@ abstract interface class PortAccentsProfils {
 }
 
 /// Le port par defaut, hors production (tests, galerie) : la production le
-/// surcharge par `AccentsProfilsSupabase` (FI-BR-19).
+/// surcharge par `AccentsProfilsSupabase`.
 class AccentsProfilsIndisponibles implements PortAccentsProfils {
   /// Cree l'implementation.
   const AccentsProfilsIndisponibles();

@@ -36,9 +36,9 @@ class ClientHttpGarde extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest requete) async {
     if (revocationRetenue(requete)) {
-      // MFA-APPAREIL : la sortie locale est faite par gotrue ; la session
-      // `aal2` rangee sur cet appareil n'est pas revoquee. Aucune requete ne
-      // part ; la reponse est celle d'une sortie reussie, sans corps.
+      // La sortie locale est faite par gotrue ; la session `aal2` rangee sur
+      // cet appareil n'est pas revoquee. Aucune requete ne part ; la reponse
+      // est celle d'une sortie reussie, sans corps.
       return http.StreamedResponse(
         const Stream<List<int>>.empty(),
         204,
@@ -77,15 +77,15 @@ class ClientHttpGarde extends http.BaseClient {
   void close() => _interne.close();
 }
 
-/// Les jetons d'acces dont la revocation ne doit pas partir (MFA-APPAREIL).
+/// Les jetons d'acces dont la revocation ne doit pas partir.
 ///
 /// Quand la direction se deconnecte d'un appareil memorise, gotrue efface la
-/// session locale puis demande au serveur de la revoquer (`POST
-/// /auth/v1/logout`), sans moyen public de ne faire que la premiere moitie.
-/// Le jeton retenu ici fait taire cette seule demande, une fois : la session
-/// `aal2` reste valable cote serveur, et son jeton de rafraichissement est
-/// range dans le coffre (`stockage_securise.dart`, `MemoireAppareil`). Toute autre sortie, et
-/// toute autre requete, part telle quelle.
+/// session locale puis demande au serveur de la revoquer
+/// (`POST /auth/v1/logout`), sans moyen public de ne faire que la premiere
+/// moitie. Le jeton retenu ici fait taire cette seule demande, une fois : la
+/// session `aal2` reste valable cote serveur, et son jeton de rafraichissement
+/// est range dans le coffre (`stockage_securise.dart`, `MemoireAppareil`).
+/// Toute autre sortie, et toute autre requete, part telle quelle.
 final Set<String> _revocationsRetenues = <String>{};
 
 /// Retient, une fois, la revocation de la session de [jetonAcces].

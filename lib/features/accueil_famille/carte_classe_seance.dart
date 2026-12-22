@@ -24,18 +24,17 @@ import '../tc_mes_groupes/photo_enseignant.dart';
 import 'bloc_seance.dart';
 
 /// La carte classe de l'Accueil : l'eleve, sa classe et son enseignant, la
-/// prochaine seance ; **la carte entiere est le lien** vers la classe
-/// (DASH-TUT-CTA, DASH_STRATEGIE §3.4, D4, D5) : plus de bouton plein
-/// « Voir la classe », pour qu'un blocage puisse porter le seul bouton
-/// primaire de l'ecran.
+/// prochaine seance ; **la carte entiere est le lien** vers la classe : plus de
+/// bouton plein « Voir la classe », pour qu'un blocage puisse porter le seul
+/// bouton primaire de l'ecran.
 ///
-/// Maquettes V1 (telephone) et V2 (tablette, bureau) ; manifeste, composants
-/// « Carte classe » et « Bloc seance ». Aucune action concurrente : le lien
-/// « fournir une photo » de la maquette V1 n'est pas repris (defaut C3, un
-/// seul blocage, et aucune regle de photo en base, point P6).
+/// Maquettes V1 (telephone) et V2 (tablette, bureau) ; manifeste, composants «
+/// Carte classe » et « Bloc seance ». Aucune action concurrente : le lien «
+/// fournir une photo » de la maquette V1 n'est pas repris (defaut C3, un seul
+/// blocage, et aucune regle de photo en base, point P6).
 ///
-/// **La carte n'est un lien que si la classe est connue** : sans identifiant
-/// de classe, elle ne pourrait mener nulle part (`lib/CLAUDE.md`).
+/// **La carte n'est un lien que si la classe est connue** : sans identifiant de
+/// classe, elle ne pourrait mener nulle part.
 class CarteClasseSeance extends StatelessWidget {
   /// Cree la carte.
   const CarteClasseSeance({
@@ -73,7 +72,7 @@ class CarteClasseSeance extends StatelessWidget {
 
   /// L'horloge de la classe lue au serveur, quand l'Accueil l'a deja (elle
   /// ouvre « Rejoindre la salle avec ») ; elle confirme alors l'etat que la
-  /// seance seule ne sait pas dire (UX-009).
+  /// seance seule ne sait pas dire.
   final SessionClockVM? horlogeClasse;
 
   /// Relit l'instant serveur et la seance quand l'ouverture de la salle ne
@@ -100,7 +99,7 @@ class CarteClasseSeance extends StatelessWidget {
     // bouton dans un bouton.
     final bool lien = laClasse != null && !classe.hasError && !seance.hasError;
     // Sans classe lisible, la carte n'est pas un bouton grise : elle n'est
-    // simplement pas un lien (lib/CLAUDE.md).
+    // simplement pas un lien.
     VoidCallback? ouvrir;
     if (lien) {
       ouvrir = () => onVoirClasse(laClasse.classe.groupeId);
@@ -136,8 +135,8 @@ class CarteClasseSeance extends StatelessWidget {
             onReessayer: onReessayerSeance,
             onRecharger: onRecharger,
           ),
-          // L'indice du lien, pas un bouton : la carte entiere s'ouvre. Il ferme
-          // la carte, sous le conseil appareil du bureau (DASH-TUT-CTA-b).
+          // L'indice du lien, pas un bouton : la carte entiere s'ouvre. Il
+          // ferme la carte, sous le conseil appareil du bureau.
           if (lien) ...<Widget>[
             Ecart.vXl,
             ExcludeSemantics(
@@ -193,9 +192,9 @@ class _Identite extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
 
-    // AVATAR-1 : l'eleve est un couple avatar + prenom du composant partage
-    // (prenom centre sur le cercle) ; la classe et l'enseignant se lisent
-    // dessous, ils ne sont pas le texte de l'avatar.
+    // L'eleve est un couple avatar + prenom du composant partage (prenom centre
+    // sur le cercle) ; la classe et l'enseignant se lisent dessous, ils ne sont
+    // pas le texte de l'avatar.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -265,9 +264,8 @@ class _Identite extends StatelessWidget {
         ),
       ),
       Ecart.vSm,
-      // Photo publique de l'enseignant quand l'hote sait la resoudre
-      // (DB-CRS-09), sinon son initiale : jamais le portrait de l'eleve a sa
-      // place.
+      // Photo publique de l'enseignant quand l'hote sait la resoudre, sinon son
+      // initiale : jamais le portrait de l'eleve a sa place.
       MergeSemantics(
         child: AvatarNom.enLigne(
           prenom: c.enseignant.nomAffichage,
@@ -382,8 +380,8 @@ class _Seance extends StatelessWidget {
       affichage: affichage,
       onRecharger: onRecharger,
     );
-    // R8 : avant la porte du serveur, l'heure d'ouverture de la salle ; le
-    // bouton pour y entrer vit hors de la carte, qui est un lien.
+    // Avant la porte du serveur, l'heure d'ouverture de la salle ; le bouton
+    // pour y entrer vit hors de la carte, qui est un lien.
     final String? ouvre = heureOuvertureSalle(laSeance);
     if (affichage.etat != EtatSeanceFamille.aVenir || ouvre == null) {
       return bloc;
@@ -395,7 +393,7 @@ class _Seance extends StatelessWidget {
         bloc,
         Ecart.vSm,
         Text(
-          // C1-FENETRE : l'avant-salle d'abord, la classe 5 minutes avant.
+          // L'avant-salle d'abord, la classe 5 minutes avant.
           t.avantSalle.carteOuvre(
             heure: ouvre,
             classe: heureOuvertureClasse(laSeance) ?? ouvre,

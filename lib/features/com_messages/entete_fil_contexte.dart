@@ -1,13 +1,11 @@
-// L'en-tete contextuel d'un fil metier (`ContextThreadHeader`, spec
-// section 19, section 20 ; COM-M01 « header contextuel, identite autorisee,
-// contexte Classe/eleve »).
+// L'en-tete contextuel d'un fil metier.
 //
 // Il recoit un modele DEJA NETTOYE par le port (spec section 20) : les
-// interlocuteurs autorises, les objets du fil (Classe, eleve, dossier,
-// mission, autre objet autorise) et l'indicateur d'attention. Il ne lit aucun
-// role et n'affiche aucune coordonnee : le `Participant` du socle n'en porte
-// pas. Les mises en mots partagees par la liste, le panneau et le fil
-// (noms, objets, nature d'objet) vivent ici, une seule fois.
+// interlocuteurs autorises, les objets du fil (Classe, eleve, dossier, mission,
+// autre objet autorise) et l'indicateur d'attention. Il ne lit aucun role et
+// n'affiche aucune coordonnee : le `Participant` du socle n'en porte pas. Les
+// mises en mots partagees par la liste, le panneau et le fil (noms, objets,
+// nature d'objet) vivent ici, une seule fois.
 
 import 'package:flutter/material.dart';
 
@@ -97,7 +95,7 @@ AppIcon iconeTypeObjet(TypeObjetLie type) => switch (type) {
   TypeObjetLie.dossier => AppIcons.dossiers,
   TypeObjetLie.mission => AppIcons.controleQualite,
   TypeObjetLie.remplacement => AppIcons.reaffectation,
-  // CPT-BR-11 : l'icone de la destination Paiements du Comptable.
+  // L'icone de la destination Paiements du Comptable.
   TypeObjetLie.profilPaiement => AppIcons.paiements,
   TypeObjetLie.candidature => AppIcons.dossiers,
   TypeObjetLie.publication ||
@@ -189,10 +187,10 @@ class EnteteFilContexte extends StatelessWidget {
     'entete-fil-raccourci-contexte',
   );
 
-  /// Apercu du profil (directeur, 14/11/2026) : toucher la photo ou le nom
-  /// ouvre le contexte (le profil, les participants), le meme geste que (i),
-  /// qui reste le controle lu et atteint au clavier. Contexte deja en vue, ou
-  /// hors d'un espace : l'identite seule.
+  /// Apercu du profil : toucher la photo ou le nom ouvre le contexte (le
+  /// profil, les participants), le meme geste que (i), qui reste le controle lu
+  /// et atteint au clavier. Contexte deja en vue, ou hors d'un espace :
+  /// l'identite seule.
   static Widget _raccourciContexte(BuildContext context, Widget identite) {
     final VoidCallback? ouvrir = EspaceTravailAdaptatif.ouvrirContexteDe(
       context,
@@ -259,14 +257,12 @@ class EnteteFilContexte extends StatelessWidget {
                     context,
                     AvatarNom.enLigne(
                       prenom: prenom,
-                      // Lot K : a l'affichage seulement (la phrase lue est
-                      // celle de l'en-tete), le trait d'union insecable
-                      // (U+2011) garde « An-Nour » entier : a 1440, le nom se
-                      // coupait en « An- » puis « Nour ».
+                      // A l'affichage seulement (la phrase lue est celle de
+                      // l'en-tete), le trait d'union insecable (U+2011) garde «
+                      // An-Nour » entier : a 1440, le nom se coupait en « An- »
+                      // puis « Nour ».
                       nom: noms.replaceAll('-', '\u2011'),
                       role: ligneObjets,
-                      // PHOTOS-2b et #Ra_staff : l'avatar du premier
-                      // interlocuteur.
                       avatar: AvatarParticipant(
                         participant: interlocuteurs.isEmpty
                             ? null
@@ -331,9 +327,9 @@ class EnteteFilContexte extends StatelessWidget {
           style: styleNoms,
         ),
         if (avecObjets)
-          // Lot K, point 5 (COM-CAPT tour 4, n. 1) : les objets passent a la
-          // ligne, deux lignes au plus (« Classe An-Nour · A... » a 320 en
-          // texte x2) ; la phrase entiere reste lue par l'en-tete.
+          // Point 5 : les objets passent a la ligne, deux lignes au plus («
+          // Classe An-Nour · A... » a 320 en texte x2) ; la phrase entiere
+          // reste lue par l'en-tete.
           Text(
             ligneObjets,
             maxLines: 2,

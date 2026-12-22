@@ -1,15 +1,15 @@
-// PRAXIS-VISIBLE : le travail de Praxis dans la file des candidatures.
+// Le travail de Praxis dans la file des candidatures.
 //
-//  - [MarqueTravailPraxis] : sous le nom d'une ligne, discretement, la pile
-//    ou Praxis a range le dossier et son etiquette (« Praxis : Pret a decider
-//    · Pepite »), quand elles existent ;
-//  - [LienTravailPraxis] : le lien vers la page « Le travail de Praxis », avec
-//    le nombre de dossiers ranges.
+// - [MarqueTravailPraxis] : sous le nom d'une ligne, discretement, la pile ou
+// Praxis a range le dossier et son etiquette (« Praxis : Pret a decider ·
+// Pepite »), quand elles existent ;
+// - [LienTravailPraxis] : le lien vers la page « Le travail de Praxis », avec
+// le nombre de dossiers ranges.
 //
-// La liste est paginee au serveur (`lister_candidatures`), qui ne connait ni
-// la pile ni l'etiquette : elle ne peut pas etre filtree par elles sans un
-// changement du serveur. Le filtre vit donc dans la page « Le travail de
-// Praxis » (adresse `?pile=…&etiquette=…`).
+// La liste est paginee au serveur (`lister_candidatures`), qui ne connait ni la
+// pile ni l'etiquette : elle ne peut pas etre filtree par elles sans un
+// changement du serveur. Le filtre vit donc dans la page « Le travail de Praxis
+// » (adresse `?pile=…&etiquette=…`).
 //
 // Une lecture qui echoue, un refus du serveur (lecteur qui n'est pas la
 // direction) ou rien a dire : rien n'est rendu, la file reste celle d'avant.

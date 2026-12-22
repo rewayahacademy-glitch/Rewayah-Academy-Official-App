@@ -1,7 +1,7 @@
-/// Le bas d'une feuille d'administration (CLASSE-FORM-1), commun a la
-/// creation d'une classe (`groupes_page.dart`) et a la creation depuis des
-/// demandes semblables (OFFRES-ADM-1, `admin_regroupements`) : un seul
-/// endroit pour la place du bouton plein, sa largeur et son repli hors ligne.
+/// Le bas d'une feuille d'administration, commun a la creation d'une classe
+/// (`groupes_page.dart`) et a la creation depuis des demandes semblables : un
+/// seul endroit pour la place du bouton plein, sa largeur et son repli hors
+/// ligne.
 library;
 
 import 'package:flutter/material.dart';

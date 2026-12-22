@@ -1,11 +1,11 @@
-// Echanges (CTR-04, CT-6) : la troisieme destination de la coquille
-// controleur (C13). La liste des fils, un par mission (C17), puis le fil
-// ouvert : contexte de la visite epingle en haut, messages, champ de reponse
-// et envoi honnete (composant generique `FilDiscussion`).
+// Echanges : la troisieme destination de la coquille controleur (C13). La liste
+// des fils, un par mission (C17), puis le fil ouvert : contexte de la visite
+// epingle en haut, messages, champ de reponse et envoi honnete (composant
+// generique `FilDiscussion`).
 //
 // Aucun serveur (K-28) : le port par defaut echoue, la demonstration le
-// remplace. Titre d'un fil : « {Classe} · {date de la mission} », jamais un
-// nom de personne (UX_REVIEW_08 question 7).
+// remplace. Titre d'un fil : « {Classe} · {date de la mission} », jamais un nom
+// de personne (UX_REVIEW_08 question 7).
 
 import 'dart:async';
 
@@ -44,14 +44,13 @@ String titreFilEchange(FilEchange fil) => t.controleur.echanges.titreFil(
 
 /// La page Echanges du controleur : la liste des fils, ou le fil ouvert.
 class EchangesControleurPage extends ConsumerStatefulWidget {
-  /// Cree la page ; [missionOuverte] ouvre directement le fil de cette
-  /// mission (« Ecrire a l'administration », P-CTR-06).
+  /// Cree la page ; [missionOuverte] ouvre directement le fil de cette mission.
   const EchangesControleurPage({super.key, this.missionOuverte});
 
   /// La mission dont le fil s'ouvre a l'arrivee, ou nulle pour la liste.
   final String? missionOuverte;
 
-  /// Le contexte de la visite en une phrase (en-tete compact, SUPERPOS-1).
+  /// Le contexte de la visite en une phrase.
   static const Key contexteCompactKey = ValueKey<String>(
     'echanges-contexte-compact',
   );
@@ -114,8 +113,6 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
 
   @override
   Widget build(BuildContext context) {
-    // HEURES-PROFIL H2 (12/11/2026) : la page ecoute le fuseau du profil ;
-    // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final String? mission = _mission;
     return mission == null ? _vueListe() : _vueFil(mission);
@@ -158,8 +155,8 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
   Widget _vueFil(String mission) {
     final e = t.controleur.echanges;
     final FilEchange? fil = _fil.value;
-    // CONVERSATIONS-PARTOUT : au telephone, la conversation est une page a elle
-    // (la barre compacte et le fil du composant partage, comme Messages).
+    // Au telephone, la conversation est une page a elle (la barre compacte et
+    // le fil du composant partage, comme Messages).
     final bool pleinEcran =
         fil != null && AppGabarit.de(context) == Gabarit.mobile;
     final Widget corps = _borne(
@@ -179,7 +176,7 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
                 id: m.id,
                 auteur: switch (m.auteur) {
                   AuteurEchange.controleur => e.auteurVous,
-                  // #Ra_staff (directeur, 14/11/2026).
+                  // #Ra_staff.
                   AuteurEchange.administration => MarqueStaff.designation,
                 },
                 texte: m.texte,
@@ -204,8 +201,8 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
             annonce: (String auteur, String texte) =>
                 e.nouveauMessage(deAuteur: deDevant(auteur), texte: texte),
           ),
-          // Serveur muet : le message passe « non envoye », avec un
-          // nouvel essai, au lieu de rester « en cours » (CTRL-DELAI-1).
+          // Serveur muet : le message passe « non envoye », avec un nouvel
+          // essai, au lieu de rester « en cours ».
           onEnvoyer: (String texte) =>
               _port.envoyer(f.id, texte).timeout(AppDelais.requeteMax),
         ),
@@ -233,7 +230,7 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
   static Widget _pastille(EtatFilEchange etat) => switch (etat) {
     EtatFilEchange.reponseRecue => StatusPill(
       libelle: t.controleur.echanges.reponseRecue,
-      // Couleur neutre (decision du directeur C8 = a, 27/09).
+      // Couleur neutre.
       ton: TonEtat.neutre,
     ),
     EtatFilEchange.enAttente => StatusPill(
@@ -243,8 +240,8 @@ class _EchangesControleurPageState extends ConsumerState<EchangesControleurPage>
   };
 }
 
-/// Le contexte de la visite, joint automatiquement et non modifiable
-/// (P-CTR-06, W-337) : Classe, date, heure.
+/// Le contexte de la visite, joint automatiquement et non modifiable : Classe,
+/// date, heure.
 class _ContexteEpingle extends StatelessWidget {
   const _ContexteEpingle({required this.fil});
 
@@ -259,12 +256,12 @@ class _ContexteEpingle extends StatelessWidget {
       e.contexte,
       style: palette.inkMuted.applyTo(textes.labelLarge ?? const TextStyle()),
     );
-    // SUPERPOS-1 : en-tete compact (`EnteteCompact`, meme seuil que le
-    // titre). A texte agrandi ou sur une vue basse, les trois lignes cle /
-    // valeur poussaient le fil et sa saisie hors de l'ecran (320 en texte
-    // double : la page entiere n'etait qu'en-tete). Le titre du fil dit deja
-    // la Classe et la date : le contexte ne les redit pas, il tient en une
-    // phrase qui dit ce qu'il ajoute (l'heure) et qu'il est joint.
+    // En-tete compact (`EnteteCompact`, meme seuil que le titre). A texte
+    // agrandi ou sur une vue basse, les trois lignes cle / valeur poussaient le
+    // fil et sa saisie hors de l'ecran (320 en texte double : la page entiere
+    // n'etait qu'en-tete). Le titre du fil dit deja la Classe et la date : le
+    // contexte ne les redit pas, il tient en une phrase qui dit ce qu'il ajoute
+    // (l'heure) et qu'il est joint.
     if (EnteteCompact.actif(context)) {
       return Semantics(
         key: EchangesControleurPage.contexteCompactKey,

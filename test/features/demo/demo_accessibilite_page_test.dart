@@ -1,5 +1,3 @@
-// MA-1b : /demo/accessibilite n'existe pas en production, et ouvre, depuis la
-// vraie route, le VRAI Espace Classe eleve en Mode Accessibilite.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

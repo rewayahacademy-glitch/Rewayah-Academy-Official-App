@@ -1,6 +1,6 @@
-// CLOCHE-C (directeur, 21/11/2026) : la cloche ouvre un panneau (ordinateur)
-// ou une feuille (telephone) ; la page complete s'atteint par « Voir tout ».
-// Les tests qui allaient a la page par la cloche passent par ce lien.
+// La cloche ouvre un panneau (ordinateur) ou une feuille (telephone) ; la page
+// complete s'atteint par « Voir tout ». Les tests qui allaient a la page par la
+// cloche passent par ce lien.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/features/notifications/cloche/contenu_cloche.dart';

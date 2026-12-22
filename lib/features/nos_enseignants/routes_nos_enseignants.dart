@@ -1,7 +1,6 @@
-// NOS-ENSEIGNANTS (lot DRAPEAUX-ENSEIGNANTS, PR 2) : les routes de la page. Le
-// routeur unique (`lib/core/router/app_router.dart`) ne recoit que deux lignes
-// d'inclusion : sous `/compte` (eleve et direction, espace commun a tous les
-// roles actifs) et sous `/tuteur/compte` (le tuteur, dont `/compte/...` est
+// Le routeur unique (`lib/core/router/app_router.dart`) ne recoit que deux
+// lignes d'inclusion : sous `/compte` (eleve et direction, espace commun a tous
+// les roles actifs) et sous `/tuteur/compte` (le tuteur, dont `/compte/...` est
 // l'alias). **Cette fonction ne construit jamais un `GoRouter`.**
 //
 // La barriere reste le serveur (`nos_enseignants*` refusent tout autre role) ;

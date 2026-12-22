@@ -50,8 +50,7 @@ class SalleDeLEleve {
   /// l'eleve n'est pas ferme.
   final bool parSeance;
 
-  /// Sans seance rejoignable connue, l'horloge de la Classe ouvre la porte
-  /// (concierge (a), pilote, 24/10/2026).
+  /// Sans seance rejoignable connue, l'horloge de la Classe ouvre la porte.
   final bool parClasse;
 
   /// La prochaine seance de l'eleve, telle que le serveur la rend.
@@ -67,12 +66,11 @@ class SalleDeLEleve {
   /// Vrai quand l'eleve peut entrer maintenant.
   bool get rejoignable => parSeance || parClasse;
 
-  /// C1-FENETRE (revue adverse, 03/12/2026, points 2 et 3) : vrai quand la
-  /// salle est REELLEMENT ouverte a [maintenantServeurUtc], c'est-a-dire
-  /// rejoignable et pas seulement en avant-salle (de T-20 a T-5, seul l'essai
-  /// de la camera et du micro l'est). Par la seance : son debut ; par la
-  /// Classe (seance pas encore creee) : son horloge. Un instant ou une heure
-  /// inconnus ne prouvent rien : faux, aucun halo vert sans preuve.
+  /// Vrai quand la salle est REELLEMENT ouverte a [maintenantServeurUtc],
+  /// c'est-a-dire rejoignable et pas seulement en avant-salle (de T-20 a T-5,
+  /// seul l'essai de la camera et du micro l'est). Par la seance : son debut ;
+  /// par la Classe (seance pas encore creee) : son horloge. Un instant ou une
+  /// heure inconnus ne prouvent rien : faux, aucun halo vert sans preuve.
   bool reellementOuverte(DateTime? maintenantServeurUtc) {
     if (!rejoignable) return false;
     final SeanceFamille? s = seance;
@@ -90,12 +88,11 @@ class SalleDeLEleve {
   }
 }
 
-/// La salle d'un eleve du foyer, **seule source** de « salle rejoignable »
-/// cote tuteur (Accueil et halo du cercle Compte).
+/// La salle d'un eleve du foyer, **seule source** de « salle rejoignable » cote
+/// tuteur (Accueil et halo du cercle Compte).
 ///
-/// Une lecture absente ou en echec n'ouvre rien ; des seances fermees
-/// (paiement, lot B du 02/11/2026) non plus : le serveur refuserait de toute
-/// facon (porte `acces_paye`).
+/// Une lecture absente ou en echec n'ouvre rien ; des seances fermees non plus
+/// : le serveur refuserait de toute facon (porte `acces_paye`).
 final ProviderFamily<SalleDeLEleve, CleSalleEleve> salleDeLEleveProvider =
     Provider.autoDispose.family<SalleDeLEleve, CleSalleEleve>((
       Ref ref,
@@ -144,8 +141,8 @@ final ProviderFamily<SalleDeLEleve, CleSalleEleve> salleDeLEleveProvider =
 /// est REELLEMENT ouverte ([SalleDeLEleve.reellementOuverte] : pas seulement
 /// l'avant-salle de T-20 a T-5), avec cette salle ; `null` quand aucune ne
 /// l'est, ou que les profils ne se lisent pas encore. Le filtre est dans la
-/// boucle (revue adverse, 03/12/2026, point 3) : l'essai d'un premier enfant
-/// ne cache pas la salle ouverte d'un second.
+/// boucle : l'essai d'un premier enfant ne cache pas la salle ouverte d'un
+/// second.
 final ProviderFamily<
   ({ProfilEleveFoyer eleve, SalleDeLEleve salle})?,
   DateTime?

@@ -335,8 +335,6 @@ void main() {
               'fermeture15_hors_ligne_fin_${nomRole}_${largeur}_${langue.name}';
           testWidgets(nom, (WidgetTester tester) async {
             await tester.runAsync(() => LocaleSettings.setLocale(langue));
-            // Arbitrage du 04/12, 05:20 (c) : le faux moteur sait dire la
-            // salle fermee, comme le moteur LiveKit.
             final FauxMoteurFermeture moteur = FauxMoteurFermeture();
             final (
               _,

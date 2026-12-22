@@ -1,6 +1,5 @@
-// H5-H6 (17/12/2026) : la garde des contextes du retour du navigateur
-// (STU-3, FAM-6) : `contexteDe`, `retourChangeDeContexte`,
-// `retourChangeDEnfant`.
+// La garde des contextes du retour du navigateur : `contexteDe`,
+// `retourChangeDeContexte`, `retourChangeDEnfant`.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/navigation/retour_ferme_feuille.dart';

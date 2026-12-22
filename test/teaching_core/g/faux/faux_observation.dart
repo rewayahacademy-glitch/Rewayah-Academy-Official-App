@@ -151,7 +151,6 @@ class FauxPortPolitique implements PortPolitiqueObservation {
   /// Combien de fois le budget ponctuel a ete lu.
   int lecturesBudget = 0;
 
-  /// Le flux que le test pilote a la main.
   final StreamController<BudgetObservation> flux =
       StreamController<BudgetObservation>.broadcast();
 

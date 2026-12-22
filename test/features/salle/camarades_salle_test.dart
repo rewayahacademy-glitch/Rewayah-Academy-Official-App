@@ -1,15 +1,14 @@
-// CAMARADES (directeur, 12/11/2026, journal D-040) : « il faut que les autres
-// eleves voient celui qui recite, au moins une partie du nom, la photo [...]
-// mais la vraie video, c'est seulement celui qui recite ; sinon on ne voit
-// que sa photo. »
+// CAMARADES : « il faut que les autres eleves voient celui qui recite, au moins
+// une partie du nom, la photo [...] mais la vraie video, c'est seulement celui
+// qui recite ; sinon on ne voit que sa photo. »
 //
-// A travers la vraie page `/salle` (`SallePage`) et le faux moteur du
-// harnais, en mode Classe (la grille), eleve enfant (Interface guidee) et
-// eleve adulte, a 390 et 1440 :
+// A travers la vraie page `/salle` (`SallePage`) et le faux moteur du harnais,
+// en mode Classe (la grille), eleve enfant (Interface guidee) et eleve adulte,
+// a 390 et 1440 :
 // - chaque camarade a son prenom (lu par `camaradesSalleProvider`, jamais le
-//   nom de famille), meme chez un enfant ;
+// nom de famille), meme chez un enfant ;
 // - un camarade camera allumee qui ne recite pas est montre sans video (sa
-//   photo, ou sa couleur et son initiale) ;
+// photo, ou sa couleur et son initiale) ;
 // - celui qui recite est en video, l'enseignant aussi ;
 // - chez l'enseignant, rien ne change : toutes les cameras.
 
@@ -319,7 +318,6 @@ void main() {
     });
   }
 
-  // Captures R3 : CAPTURE_DIR=docs/current/captures/E2E/camarades.
   group('captures', () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String nom, Size taille, ThemeMode theme, AppLocale langue)

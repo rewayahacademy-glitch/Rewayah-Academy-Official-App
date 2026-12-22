@@ -1,9 +1,6 @@
-// Captures avant / apres de BENTO-1 : le Centre de commande de la direction,
-// dont les six compteurs etaient six carres identiques (damier).
-//
-// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
-// Meme fichier lance sur la base (avant) puis sur la branche (apres) : seul
-// `CAPTURE_DIR` change. Voir LISEZ-MOI.md.
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien. Meme
+// fichier lance sur la base (avant) puis sur la branche (apres) : seul
+// `CAPTURE_DIR` change.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -71,7 +68,6 @@ void main() {
             'centre_commande_390_sombre',
             1,
           ),
-          // BENTO-1b : texte double, une colonne a 320 px, plusieurs a 1440.
           (
             const Size(320, 3000),
             ThemeMode.light,
@@ -84,7 +80,6 @@ void main() {
             'centre_commande_1440x2_clair',
             2,
           ),
-          // BENTO-1b : memes largeurs et echelles en sombre.
           (
             const Size(320, 1500),
             ThemeMode.dark,

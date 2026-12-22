@@ -1,6 +1,4 @@
-// Lot SUPPORTS-ETAGERE (directeur, 11/11/2026 ; CAHIER-SALLE §7) : l'etagere
-// des supports. L16 (refonte des espaces, 04/12/2026 ; salle/SPEC.md §8) : le
-// dernier document en tete, une couverture ouvre le document pour
+// Le dernier document en tete, une couverture ouvre le document pour
 // l'enseignant seul ; plus de fiche, ni « Afficher », ni liste de pages.
 
 import 'package:flutter/material.dart';
@@ -95,8 +93,7 @@ void main() {
     // La mention de la direction, autrefois sur la fiche, reste lisible sous
     // chaque demonstration (rien n'est perdu).
     expect(find.text(t.salle.etagere.aValiderDetail), findsNWidgets(2));
-    // LISTES-1 : la recherche reste fermee sous huit supports, la loupe
-    // l'ouvre.
+    // La recherche reste fermee sous huit supports, la loupe l'ouvre.
     expect(
       find.byKey(const ValueKey<String>('bibliotheque-recherche')),
       findsNothing,

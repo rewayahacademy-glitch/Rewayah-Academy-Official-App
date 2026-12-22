@@ -1,10 +1,9 @@
-// Le choix du mois d'une vue chiffree (Revenus estimes de l'enseignant, Vue
-// globale de la direction ; FI-Q18 (a), revue FI-VAGUE-R R5-05, R6-03).
+// Le choix du mois d'une vue chiffree.
 //
 // Le menu ne propose QUE les mois que la source sait rendre (`mois`), le plus
 // recent d'abord : aucun mois n'est fabrique ici. Un axe ouvert (la liste
-// grandit chaque mois) : un menu, jamais une rangee de pastilles
-// (`MenuFiltre`, regle des axes ouverts).
+// grandit chaque mois) : un menu, jamais une rangee de pastilles (`MenuFiltre`,
+// regle des axes ouverts).
 
 import 'package:flutter/widgets.dart';
 

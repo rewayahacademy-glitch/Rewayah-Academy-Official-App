@@ -1,6 +1,5 @@
-// PORTRAIT-LIENS (directeur, 29/11/2026) : captures R3. Des pages de la
-// direction a 390 en portrait et a 844 x 390 en paysage, sous la vraie
-// coquille. Sautees sans CAPTURE_DIR.
+// Des pages de la direction a 390 en portrait et a 844 x 390 en paysage, sous
+// la vraie coquille. Sautees sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

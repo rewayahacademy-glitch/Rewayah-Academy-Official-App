@@ -68,21 +68,19 @@ class SelecteurSection<T> extends StatelessWidget {
     super.key,
   });
 
-  /// CLOCHE-C (pilote, 21/11/2026, apres « le directeur a rejete les filtres
-  /// en menus deroulants », RESTE-A-FAIRE §0 bis) : les icones des sections
-  /// ne se montrent qu'a l'etroit (320, texte agrandi), a la place du menu
-  /// deroulant ; ailleurs, les libelles seuls. Faux par defaut : rien ne
-  /// change ailleurs.
+  /// Les icones des sections ne se montrent qu'a l'etroit (320, texte agrandi),
+  /// a la place du menu deroulant ; ailleurs, les libelles seuls. Faux par
+  /// defaut : rien ne change ailleurs.
   final bool iconesEnRepli;
 
-  /// Option (Personnes, 29/11/2026) : en mode segmente naturel, sous une
-  /// contrainte lache, le selecteur et sa cle epousent leurs segments au lieu
-  /// de s'etirer. Faux par defaut : aucun autre ecran ne change.
+  /// Option : en mode segmente naturel, sous une contrainte lache, le selecteur
+  /// et sa cle epousent leurs segments au lieu de s'etirer. Faux par defaut :
+  /// aucun autre ecran ne change.
   final bool epouseSegments;
 
-  /// Mode opt-in (pilote, 01/11/2026, relecture de la PR 126) : en menu, le
-  /// declencheur prend la largeur de son plus long libelle, et non toute la
-  /// rangee. Faux par defaut : les autres pages ne changent pas.
+  /// Mode opt-in : en menu, le declencheur prend la largeur de son plus long
+  /// libelle, et non toute la rangee. Faux par defaut : les autres pages ne
+  /// changent pas.
   final bool menuAuContenu;
 
   /// Le nom du groupe de sections (« Sections de la pedagogie »), annonce par
@@ -184,8 +182,8 @@ class SelecteurSection<T> extends StatelessWidget {
     double libelleMax = 0;
     double motMax = 0;
     for (final Segment<T> section in sections) {
-      // CLOCHE-C : la pastille du nombre tient sur la ligne du libelle, qui
-      // ne passe plus a la ligne : tout le libelle compte comme un mot.
+      // La pastille du nombre tient sur la ligne du libelle, qui ne passe plus
+      // a la ligne : tout le libelle compte comme un mot.
       final double pastille = section.aUnCompteur
           ? mesurer('${section.compteur}') + AppSpacing.lg
           : 0;
@@ -220,9 +218,9 @@ class SelecteurSection<T> extends StatelessWidget {
           largeur: disponible,
           largeurLibelleMax: libelleMax,
           largeurMotMax: motMax,
-          // CLOCHE-C : un libelle a pastille tient sur une ligne ; sa marge
-          // est celle que `ControleSegmente` peint vraiment (4 de piste et 8
-          // de marge interieure de chaque cote).
+          // Un libelle a pastille tient sur une ligne ; sa marge est celle que
+          // `ControleSegmente` peint vraiment (4 de piste et 8 de marge
+          // interieure de chaque cote).
           margeSegment: sections.any((Segment<T> s) => s.aUnCompteur)
               ? 2 * (AppSpacing.xs + AppSpacing.sm)
               : _margeSegment,
@@ -232,10 +230,10 @@ class SelecteurSection<T> extends StatelessWidget {
           container: true,
           label: libelle,
           child: switch (mode) {
-            // PERSONNES-UNE-PAGE (b) : quatre sections au plus, qui portent
-            // TOUTES une icone, et dont les mots ne tiennent pas : les icones
-            // seules, jamais un menu sans icone (le nom reste lu et en
-            // infobulle). Sans icone, rien ne change : le menu.
+            // Quatre sections au plus, qui portent TOUTES une icone, et dont
+            // les mots ne tiennent pas : les icones seules, jamais un menu sans
+            // icone (le nom reste lu et en infobulle). Sans icone, rien ne
+            // change : le menu.
             ModeSelecteurSection.menu
                 when sections.length <= maxSegmentsTelephone &&
                     sections.every((Segment<T> s) => s.icone != null) =>

@@ -50,8 +50,8 @@ import 'majorite_etape.dart';
 import 'portail_candidature.dart';
 import 'praxis_candidat.dart';
 
-// H4-BIS (18/12/2026) : `Depliant` est monte au core avec « Lire la suite » ;
-// les ecrans qui l'importaient d'ici le trouvent toujours ici.
+// `Depliant` est monte au core avec « Lire la suite » ; les ecrans qui
+// l'importaient d'ici le trouvent toujours ici.
 export '../../core/widgets/texte_tout_lire.dart' show Depliant;
 
 bool _effetsReduits(BuildContext context) =>
@@ -110,9 +110,9 @@ class OngletDossier extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final CandidatureDossier c = dossier.candidature;
-    // CAN-2 : les moments d'entretien ne se lisent que pour qui attend de le
-    // choisir ; une lecture qui echoue laisse la carte d'avant (jamais une
-    // promesse d'attente sans preuve).
+    // Les moments d'entretien ne se lisent que pour qui attend de le choisir ;
+    // une lecture qui echoue laisse la carte d'avant (jamais une promesse
+    // d'attente sans preuve).
     final bool attendUnMoment =
         c.etat == EtatCandidature.entretienAPlanifier &&
         c.etape == EtapeCandidature.verifications;
@@ -139,11 +139,11 @@ class OngletDossier extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // SALLE2-ENTRETIEN (directeur, 14/11/2026) : l'entretien proche ou
-        // ouvert, en tete (une alerte urgente va toujours en tete).
+        // SALLE2-ENTRETIEN : l'entretien proche ou ouvert, en tete (une alerte
+        // urgente va toujours en tete).
         const CarteEntretienProche(),
-        // A9 : l'annonce nouvelle, en une ligne qui se ferme, AU-DESSUS du
-        // titre (maquette) ; sans annonce, la marge de tete d'une page.
+        // L'annonce nouvelle, en une ligne qui se ferme, AU-DESSUS du titre
+        // (maquette) ; sans annonce, la marge de tete d'une page.
         AnnonceEnLigne(onVoir: onVoirAnnonces),
         // Le titre de la page : celui de `PageShell`, pose ici pour passer
         // sous l'annonce.
@@ -160,27 +160,27 @@ class OngletDossier extends ConsumerWidget {
           _AvisPerime(horsLigne: horsLigne, onRelire: onRelire),
           Ecart.vLg,
         ],
-        // C4 CANDIDATS (directeur, 03/12/2026) : le guide de l'enseignant en
-        // premier, au-dessus de la ligne de flottaison (il etait a trois
-        // gestes, dans Messages puis « A savoir »). Une candidature retiree
-        // ou fermee garde sa propre suite en tete (reprise, ou rien).
+        // C4 CANDIDATS : le guide de l'enseignant en premier, au-dessus de la
+        // ligne de flottaison (il etait a trois gestes, dans Messages puis « A
+        // savoir »). Une candidature retiree ou fermee garde sa propre suite en
+        // tete (reprise, ou rien).
         if (!lu.retiree && !lu.fermee) ...<Widget>[
           const CarteGuideCandidat(),
           Ecart.vLg,
         ],
-        // MAJEUR (directeur, 16/11/2026) : l'age a attester, la ou le
-        // candidat est (rien n'est rendu une fois fait).
+        // MAJEUR : l'age a attester, la ou le candidat est (rien n'est rendu
+        // une fois fait).
         CarteMajorite(candidature: c),
-        // H20 (directeur, 18/12/2026) : la ville hors du pays declare, dite au
-        // candidat tant qu'il ne l'a ni corrigee ni confirmee. H20-BIS : la
-        // page de la ville s'ouvre a son adresse (`/ville`, ouverte au
-        // candidat par le routeur) ; son retour ramene ici.
+        // La ville hors du pays declare, dite au candidat tant qu'il ne l'a ni
+        // corrigee ni confirmee. La page de la ville s'ouvre a son adresse
+        // (`/ville`, ouverte au candidat par le routeur) ; son retour ramene
+        // ici.
         if (!lu.retiree && !lu.fermee)
           LigneEcartVille(
             onCorriger: () => GoRouter.of(context).push<void>(Routes.ville),
           ),
-        // H4-BIS : sans moment ouvert, la phrase de passage redirait
-        // « accepte » au-dessus du titre qui le dit deja.
+        // Sans moment ouvert, la phrase de passage redirait « accepte »
+        // au-dessus du titre qui le dit deja.
         if (passage != null && !lu.sansMoment) ...<Widget>[
           Text(passage, key: EnteteSalle.passageKey, style: textes.bodyLarge),
           Ecart.vLg,
@@ -238,8 +238,8 @@ class OngletDossier extends ConsumerWidget {
               onPress: () => routeur?.go(action.chemin),
             )
           else if (lu.sansMoment && !lu.attendMajorite)
-            // H4-BIS (directeur, 18/12/2026) : la verite, resumee puis
-            // tronquee ; la meme carte sur la page « Faisons connaissance ».
+            // La verite, resumee puis tronquee ; la meme carte sur la page «
+            // Faisons connaissance ».
             CarteRienAFaire.verite(key: cleRien)
           else
             CarteRienAFaire(
@@ -252,9 +252,8 @@ class OngletDossier extends ConsumerWidget {
             Ecart.vMd,
             Text(lu.ensuite!, key: cleEnsuite, style: muet),
           ],
-          // SALLE-2-ENTRETIEN : l'entretien a fixer ou fixe garde son entree
-          // (« Voir mon entretien »), quand il n'est pas deja l'action a
-          // faire maintenant.
+          // L'entretien a fixer ou fixe garde son entree (« Voir mon entretien
+          // »), quand il n'est pas deja l'action a faire maintenant.
           if (entretien != null &&
               !lu.sansMoment &&
               action?.chemin != Routes.attenteEntretien) ...<Widget>[
@@ -269,13 +268,11 @@ class OngletDossier extends ConsumerWidget {
               ),
             ),
           ],
-          // H14-C (directeur, 18/12/2026 : « un lien de téléchargement de
-          // l'app là où c'est visible surtout pour les candidats ») : une
-          // ligne discrète sous ce qu'il y a à faire, rendue seulement sur
+          // Une ligne discrète sous ce qu'il y a à faire, rendue seulement sur
           // un téléphone où l'application n'est pas encore installée ; sur
-          // ordinateur aussi, pour le candidat seulement (H14, pilote,
-          // 18/12) : « Installer l'application sur votre téléphone », qui
-          // ouvre le QR code de /installer.
+          // ordinateur aussi, pour le candidat seulement : « Installer
+          // l'application sur votre téléphone », qui ouvre le QR code de
+          // /installer.
           const LienInstallerApplication(
             ecartAvant: Ecart.vSm,
             aussiSurOrdinateur: true,
@@ -322,8 +319,8 @@ class OngletDossier extends ConsumerWidget {
   }
 }
 
-/// « Ce que vous voyez n'a pas pu etre mis a jour » : une phrase vraie et
-/// « Reessayer » (contrat de navigation §8). Hors connexion, elle le dit.
+/// « Ce que vous voyez n'a pas pu etre mis a jour » : une phrase vraie et «
+/// Reessayer ». Hors connexion, elle le dit.
 class _AvisPerime extends StatelessWidget {
   const _AvisPerime({required this.horsLigne, required this.onRelire});
 
@@ -453,7 +450,7 @@ class _EtatCarteAFaire extends State<CarteAFaire>
                 widget.phrase,
                 style: fond.applyTo(textes.bodyLarge ?? const TextStyle()),
               ),
-              // DESIGN-GOV B : l'objet vers le bouton qui agit dessus, 16.
+              // L'objet vers le bouton qui agit dessus, 16.
               Ecart.vLg,
               Theme(
                 data: themeBouton,
@@ -474,11 +471,11 @@ class _EtatCarteAFaire extends State<CarteAFaire>
   }
 }
 
-/// Praxis sur l'accueil du candidat (directeur, 20/11/2026) : present, en
-/// plus petit que sur les autres ecrans, pour pointer UNE information
-/// urgente. Il ne dit que des faits rendus par le serveur pour ce candidat ;
-/// rien quand il n'y a rien a dire. Le dessin est celui d'[AvatarPraxisCandidat]
-/// (eveille, puis pose yeux ouverts ; immobile sous « Reduire les effets »).
+/// Praxis sur l'accueil du candidat : present, en plus petit que sur les autres
+/// ecrans, pour pointer UNE information urgente. Il ne dit que des faits rendus
+/// par le serveur pour ce candidat ; rien quand il n'y a rien a dire. Le dessin
+/// est celui d'[AvatarPraxisCandidat] (eveille, puis pose yeux ouverts ;
+/// immobile sous « Reduire les effets »).
 class PraxisDuDossier extends StatelessWidget {
   /// Cree la ligne. [soucieux] : un blocage a signaler.
   const PraxisDuDossier({
@@ -541,11 +538,9 @@ class CarteRienAFaire extends StatelessWidget {
   /// Cree la carte.
   const CarteRienAFaire({super.key, this.phrase, this.detail}) : suite = null;
 
-  /// H4-BIS (directeur, 18/12/2026 : « tu ne promets rien, tu leur dis la
-  /// verite » ; « il faut le resumer, puis le tronquer ») : le candidat
-  /// accepte sans moment d'entretien ouvert lit le resume, puis « Lire la
-  /// suite ». La meme carte dans l'onglet Dossier et sur la page « Faisons
-  /// connaissance ».
+  /// Le candidat accepte sans moment d'entretien ouvert lit le resume, puis «
+  /// Lire la suite ». La meme carte dans l'onglet Dossier et sur la page «
+  /// Faisons connaissance ».
   CarteRienAFaire.verite({super.key})
     : phrase = null,
       detail = t.recrutement.verite.resume,
@@ -628,9 +623,7 @@ class CarteRienAFaire extends StatelessWidget {
   }
 }
 
-/// Une ligne du dossier : son nom, son etat, et au toucher ce qu'elle est
-/// (directeur, PLAN §15.2 : « une ligne du dossier se deplie au toucher :
-/// description, exemple si possible »).
+/// Une ligne du dossier : son nom, son etat, et au toucher ce qu'elle est.
 class LigneDepliable extends StatefulWidget {
   /// Cree la ligne.
   const LigneDepliable({required this.ligne, super.key});
@@ -655,8 +648,8 @@ class _EtatLigneDepliable extends State<LigneDepliable> {
     // Un texte tres agrandi (ou 320 de large) : l'etat passe sous le nom, qui
     // garde toute la largeur ; aucun mot ne se coupe.
     final bool agrandi = MediaQuery.textScalerOf(context).scale(14) / 14 > 1.3;
-    // Une ligne simple (directeur, 20/11/2026) : le nom et sa pastille ; ce
-    // qui la precise (legende, description) se lit en la depliant.
+    // Une ligne simple : le nom et sa pastille ; ce qui la precise (legende,
+    // description) se lit en la depliant.
     final Widget nom = Text(
       l.libelle,
       style: palette.inkStrong.applyTo(textes.bodyLarge ?? const TextStyle()),
@@ -736,8 +729,8 @@ class _EtatLigneDepliable extends State<LigneDepliable> {
   }
 }
 
-/// A9 : l'annonce nouvelle de l'academie, en UNE ligne qui se ferme. Fermee
-/// (ou glissee), elle est comptee « vue » et ne vit plus que dans la rubrique
+/// L'annonce nouvelle de l'academie, en UNE ligne qui se ferme. Fermee (ou
+/// glissee), elle est comptee « vue » et ne vit plus que dans la rubrique
 /// Annonces de l'onglet Messages, ou toutes les annonces sont rangees.
 class AnnonceEnLigne extends ConsumerStatefulWidget {
   /// Cree la ligne. [onVoir] ouvre la rubrique Annonces.

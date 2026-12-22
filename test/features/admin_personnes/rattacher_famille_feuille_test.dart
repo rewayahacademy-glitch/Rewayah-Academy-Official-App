@@ -1,14 +1,10 @@
-// FLUIDITE-2, revue finale de #821 (pilote, 04/12/2026, points 5 et 6) : la
-// vraie feuille « Rattacher a une autre famille » (menu des corrections du
-// dossier). Le champ et « Rechercher » sont l'en-tete fixe de la feuille ;
-// la feuille garde toute sa hauteur tant que la liste des familles existe,
-// et descend quand la famille est choisie.
-// Revue adverse finale (arbitrage du pilote du 04/12/2026, point 3a) : la
-// phrase d'explication est dans le corps qui defile ; la famille choisie, le
-// champ et « Rechercher » restent au-dessus de « Famille choisie », comme sur
-// `main`. Revue de 82a04da9 : l'aide revient sous le champ (point 3), la
-// croix ne change jamais de place (point 2), « Rechercher » clavier ouvert
-// ne deplace pas le champ (point 1).
+// Le champ et « Rechercher » sont l'en-tete fixe de la feuille ; la feuille
+// garde toute sa hauteur tant que la liste des familles existe, et descend
+// quand la famille est choisie. Revue adverse finale : la phrase d'explication
+// est dans le corps qui defile ; la famille choisie, le champ et « Rechercher »
+// restent au-dessus de « Famille choisie », comme sur `main`. Revue de 82a04da9
+// : l'aide revient sous le champ (point 3), la croix ne change jamais de place
+// (point 2), « Rechercher » clavier ouvert ne deplace pas le champ (point 1).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

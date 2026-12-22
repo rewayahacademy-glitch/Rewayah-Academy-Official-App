@@ -142,8 +142,8 @@ void main() {
         await _poser(tester);
 
         final double session = tester.getTopLeft(find.byType(CarteSession)).dy;
-        // SALLE-1E (28) : « Avant » n'est pas dessine tant que son port
-        // n'est pas branche (cas de ce test) ; la Bibliotheque suit la seance.
+        // « Avant » n'est pas dessine tant que son port n'est pas branche (cas
+        // de ce test) ; la Bibliotheque suit la seance.
         expect(find.text(LibellesGroupe.avantProchainCours), findsNothing);
         final double bibliotheque = tester
             .getTopLeft(find.text(LibellesGroupe.bibliotheque))
@@ -167,10 +167,9 @@ void main() {
   });
 
   group('La Session Card', () {
-    // FUSEAUX (04/11/2026) : sans lecture des interlocuteurs, la seconde
-    // heure est celle de la classe, sous son vrai nom, jamais « Chez Sayyid »
-    // (le defaut central du releve : l'heure de la classe sous le nom de
-    // l'enseignant).
+    // FUSEAUX : sans lecture des interlocuteurs, la seconde heure est celle de
+    // la classe, sous son vrai nom, jamais « Chez Sayyid » (le defaut central
+    // du releve : l'heure de la classe sous le nom de l'enseignant).
     testWidgets(
       'sans interlocuteurs, la seconde heure est celle de la classe',
       (WidgetTester tester) async {
@@ -201,8 +200,8 @@ void main() {
           ],
         );
         await tester.pump();
-        // SALLE-1C (E06) : une fois, l'heure de la seance ; plus de bloc
-        // « En ce moment » (l'heure courante).
+        // Une fois, l'heure de la seance ; plus de bloc « En ce moment »
+        // (l'heure courante).
         expect(find.text(t.tc.groupe.horloges.chezVous), findsOneWidget);
         expect(find.text('Chez Sayyid Youssouf'), findsOneWidget);
         expect(find.text(t.tc.groupe.horloges.enCeMoment), findsNothing);
@@ -308,7 +307,6 @@ void main() {
     ) async {
       await avecLargeur(tester, largeurMobile, () async {
         await _poser(tester, groupeId: GroupesDemonstration.alIhsan);
-        // CL-4.3 : la phrase vient de l'emplacement d'entree unique (R4).
         expect(
           find.textContaining(t.classe.entree.annonce.attente),
           findsOneWidget,
@@ -325,7 +323,7 @@ void main() {
     ) async {
       await avecLargeur(tester, largeurMobile, () async {
         await _poser(tester, groupeId: GroupesDemonstration.alHikma);
-        // R6 : « Temps prevu ecoule », jamais un nombre negatif.
+        // « Temps prevu ecoule », jamais un nombre negatif.
         expect(
           find.textContaining(t.classe.entree.tempsEcoule),
           findsOneWidget,
@@ -352,7 +350,6 @@ void main() {
       await avecLargeur(tester, largeurMobile, () async {
         await _poser(tester, groupeId: GroupesDemonstration.alBaqara);
         expect(find.byType(NoticeChangementHeure), findsOneWidget);
-        // CL-4.3 : l'avis, sous les heures, vient d'EmplacementEntree.
         expect(
           find.text(t.classe.entree.dst(avant: '13:00', apres: '12:00')),
           findsOneWidget,
@@ -377,8 +374,8 @@ void main() {
       await avecLargeur(tester, largeurMobile, () async {
         await _poser(tester);
         expect(find.byType(BlocBibliotheque), findsOneWidget);
-        // Port non branche : on n'invente pas une etagere, et on ne montre
-        // plus « Bientot disponible » a la famille (SALLE-1E, 28).
+        // Port non branche : on n'invente pas une etagere, et on ne montre plus
+        // « Bientot disponible » a la famille.
         expect(find.text(LibellesGroupe.emplacementNonBranche), findsNothing);
       });
     });
@@ -421,7 +418,7 @@ void main() {
     ) async {
       await avecLargeur(tester, largeurMobile, () async {
         await _poser(tester);
-        // SALLE-1E (28) : aucun texte d'etat interne devant la famille.
+        // Aucun texte d'etat interne devant la famille.
         expect(
           find.descendant(
             of: find.byType(EmplacementAvantProchainCours),
@@ -520,8 +517,8 @@ void main() {
       });
     });
 
-    // BOUTONS-GRISES-1 : sans action de reprise branchee, le bouton n'est
-    // pas rendu (il etait grise).
+    // Sans action de reprise branchee, le bouton n'est pas rendu (il etait
+    // grise).
     testWidgets('sans action branchee, pas de bouton grise', (
       WidgetTester tester,
     ) async {

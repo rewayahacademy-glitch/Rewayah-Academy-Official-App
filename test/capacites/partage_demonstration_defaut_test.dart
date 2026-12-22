@@ -1,5 +1,4 @@
-// Decision du directeur (11/10/2026) : le partage automatique est ACTIVE par
-// defaut. La demonstration le montre : un passage a `false` fait tomber ce test.
+// La demonstration le montre : un passage a `false` fait tomber ce test.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/partage_pedagogique_demonstration.dart';

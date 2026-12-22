@@ -1,5 +1,5 @@
-// La garde des echeances de `tool/branchement_tolere.txt` (pilote,
-// 11/11/2026) : une echeance depassee fait echouer `verifier_branchement`.
+// La garde des echeances de `tool/branchement_tolere.txt` : une echeance
+// depassee fait echouer `verifier_branchement`.
 
 import 'package:flutter_test/flutter_test.dart';
 

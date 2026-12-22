@@ -172,8 +172,8 @@ void main() {
               comptesEchus: 0,
             ),
         ),
-        // H10-BIS : la case des dossiers n'existe que quand un dossier
-        // attend ; celle des demandes, pour qui voit les classes.
+        // La case des dossiers n'existe que quand un dossier attend ; celle des
+        // demandes, pour qui voit les classes.
         serviceValidationProvider.overrideWithValue(
           FauxServiceValidation()
             ..file = <DossierAValider>[
@@ -195,8 +195,7 @@ void main() {
               const CapacitesDirection(codes: <String>{'classes.voir'}),
         ),
         nombreDemandesCreneauxATraiterProvider.overrideWith((Ref _) async => 2),
-        // H10 (18/12/2026) : « Élèves à placer » lit les compteurs de la page
-        // Élèves.
+        // « Élèves à placer » lit les compteurs de la page Élèves.
         compteursGestionProvider.overrideWith(
           (Ref _) async => const CompteursGestion(
             situations: SituationsEleves(
@@ -222,7 +221,7 @@ void main() {
     for (final String ar in <String>[
       'ملفات للاعتماد',
       'طلبات للحسم',
-      // H10 : « Élèves à placer » (le mot de la vue « À placer »).
+      // « Élèves à placer » (le mot de la vue « À placer »).
       'طلاب بانتظار التسكين',
       'دفاتر متابعة ناقصة',
       'ما الذي تغيّر',

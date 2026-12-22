@@ -1,13 +1,12 @@
 // Mode demonstration tuteur (P2-07) : socle.
 //
-// Donnees fictives, aucun appel serveur, jamais en production
-// (03_DECISIONS_COORDINATEUR.md, decisions 1 et 6 ; 00_REPRISE.md 5.4).
+// Donnees fictives, aucun appel serveur, jamais en production.
 //
-// L'interrupteur se lit a l'execution (`?demo=tuteur` dans l'adresse) parce
-// que le deploiement force `PLAYGROUND=false` et qu'on ne touche pas au
-// workflow. La garde, elle, est compilee : `ENVIRONNEMENT=production` la
-// ferme quelle que soit l'adresse, et une compilation de publication sans
-// `ENVIRONNEMENT` declare aussi (DEMO-ENV-1).
+// L'interrupteur se lit a l'execution (`?demo=tuteur` dans l'adresse) parce que
+// le deploiement force `PLAYGROUND=false` et qu'on ne touche pas au workflow.
+// La garde, elle, est compilee : `ENVIRONNEMENT=production` la ferme quelle que
+// soit l'adresse, et une compilation de publication sans `ENVIRONNEMENT`
+// declare aussi.
 
 import 'dart:async';
 
@@ -111,18 +110,17 @@ const String valeurDemoTuteur = 'tuteur';
 /// Vrai si l'environnement compile autorise la demonstration.
 ///
 /// Tout ce qui ressemble a `production` (casse, espaces) ferme la porte, et un
-/// environnement vide aussi. DEMO-ENV-1 (AD-R m13) : une compilation de
-/// publication qui ne declare pas `ENVIRONNEMENT` la ferme aussi, car
-/// [Env.environnement] y vaudrait `developpement` par defaut et ouvrirait
-/// toutes les demonstrations. [declare] et [publication] sont injectables
-/// pour les tests ; en debogage et en test, l'environnement par defaut reste
-/// ouvert.
+/// environnement vide aussi. Une compilation de publication qui ne declare pas
+/// `ENVIRONNEMENT` la ferme aussi, car [Env.environnement] y vaudrait
+/// `developpement` par defaut et ouvrirait toutes les demonstrations. [declare]
+/// et [publication] sont injectables pour les tests ; en debogage et en test,
+/// l'environnement par defaut reste ouvert.
 bool environnementAutoriseDemo(
   String environnement, {
   bool declare = Env.environnementDeclare,
-  // DEMO-ENV-1-M1 : ce branchement n'est garde que par la relecture. En
-  // debogage et sous `flutter test`, kReleaseMode vaut toujours faux : un
-  // test l'affirmant serait une tautologie. `declare` est, lui, teste.
+  // Ce branchement n'est garde que par la relecture. En debogage et sous
+  // `flutter test`, kReleaseMode vaut toujours faux : un test l'affirmant
+  // serait une tautologie. `declare` est, lui, teste.
   bool publication = kReleaseMode,
 }) {
   if (publication && !declare) {
@@ -132,10 +130,10 @@ bool environnementAutoriseDemo(
   return normalise.isNotEmpty && !normalise.contains('prod');
 }
 
-/// Valeur du parametre qui nomme la demonstration d'un dossier d'enseignant
-/// (AD-NETTOYAGE-2, n1) : `?demo=enseignant&dossier=...`, alias de
-/// `?demo=tuteur&dossier=...` qui reste accepte. Sans `dossier`, elle ne
-/// montre rien d'enseignant et n'ouvre donc pas la demonstration.
+/// Valeur du parametre qui nomme la demonstration d'un dossier d'enseignant :
+/// `?demo=enseignant&dossier=...`, alias de `?demo=tuteur&dossier=...` qui
+/// reste accepte. Sans `dossier`, elle ne montre rien d'enseignant et n'ouvre
+/// donc pas la demonstration.
 const String valeurDemoEnseignant = 'enseignant';
 
 /// Vrai si l'adresse demande la demonstration tuteur, ou celle d'un dossier
@@ -161,12 +159,12 @@ bool get demoTuteurActiveIci =>
 /// Les surcharges de la demonstration tuteur.
 ///
 /// Leve une [StateError] si l'environnement ne l'autorise pas : meme appelee
-/// par erreur, elle ne produit rien en production. [eleves] remplace les
-/// eleves du foyer (la demonstration adulte y met le foyer Diallo, EA-1b).
+/// par erreur, elle ne produit rien en production. [eleves] remplace les eleves
+/// du foyer.
 ///
-/// Avec [dossiers] et [titulaire] (AD-10), la personne est le titulaire d'un
-/// dossier du jeu de revue : sa session et son portail d'attente lisent le
-/// meme etat que la revue admin, et « Corriger » depose une piece fictive.
+/// Avec [dossiers] et [titulaire], la personne est le titulaire d'un dossier du
+/// jeu de revue : sa session et son portail d'attente lisent le meme etat que
+/// la revue admin, et « Corriger » depose une piece fictive.
 List<Override> surchargesDemoTuteur({
   String? environnement,
   List<EleveDuFoyer>? eleves,
@@ -178,8 +176,8 @@ List<Override> surchargesDemoTuteur({
     throw StateError('Demonstration interdite en production.');
   }
   final bool avecDossier = dossiers != null && titulaire != null;
-  // FI-4 : avec un jeu Finance, le foyer est celui du jeu (memes
-  // identifiants que ses finances), avec ses couleurs de profil.
+  // Avec un jeu Finance, le foyer est celui du jeu (memes identifiants que ses
+  // finances), avec ses couleurs de profil.
   final JeuFoyerFinance? jeu = finances;
   final List<FinancesProfil> profilsFinance = jeu == null
       ? const <FinancesProfil>[]
@@ -212,8 +210,8 @@ List<Override> surchargesDemoTuteur({
                             identifiantImmuable: 'STUD-FI-${p.profilId}',
                             mode: InterfaceMode.standard,
                             camera: CameraPolicy.allowed,
-                            // L'echeance d'acces du meme jeu (FI-1c-CORR) :
-                            // jamais « sans echeance » pour un payant.
+                            // L'echeance d'acces du meme jeu : jamais « sans
+                            // echeance » pour un payant.
                             finAcces: _finAccesDemo(jeu, p.profilId),
                           ),
                       ]),
@@ -234,7 +232,7 @@ List<Override> surchargesDemoTuteur({
     ],
     portAccesFoyerProvider.overrideWithValue(const AccesFoyerDemo()),
     // La couleur de profil choisie par le tuteur (K-62) : gardee en memoire,
-    // rien n'est envoye (FI-BR-19).
+    // rien n'est envoye.
     portAccentsProfilsProvider.overrideWithValue(
       AccentsProfilsEnMemoire(<String, AccentProfil>{
         DonneesDemo.aichaId: AccentProfil.menthe,
@@ -251,8 +249,8 @@ List<Override> surchargesDemoTuteur({
       }),
     ),
     portClassesFoyerProvider.overrideWithValue(const ClassesFoyerDemo()),
-    // L4-05 : « Avant le prochain cours » lit un travail realiste, jamais
-    // « pas encore relie » alors que le port existe.
+    // « Avant le prochain cours » lit un travail realiste, jamais « pas encore
+    // relie » alors que le port existe.
     portTravailAVenirProvider.overrideWithValue(const TravailAVenirDemo()),
     portSeancesFamilleProvider.overrideWithValue(SeancesFamilleDemo()),
     // Lectures des ecrans tuteur encore adossees a Supabase : rendues vides
@@ -276,8 +274,8 @@ List<Override> surchargesDemoTuteur({
           VueDemoAdulte.titulaire,
         ),
       ),
-    // OFFRES-FAM-1 : le suivi des demandes du foyer de demonstration, et les
-    // notifications de ses transitions (foyer de demonstration seulement).
+    // Le suivi des demandes du foyer de demonstration, et les notifications de
+    // ses transitions (foyer de demonstration seulement).
     if (!avecDossier && eleves == null) ...surchargesSuiviDemandesDemo(),
     seancesDuSuiviProvider.overrideWith((Ref ref) async => const <Seance>[]),
     mesGroupesProvider.overrideWith(
@@ -310,16 +308,16 @@ List<Override> surchargesDemoTuteur({
     // Presence (Accueil, verification prealable) et pieces signees (Compte).
     servicePresenceProvider.overrideWithValue(const PresenceDemo()),
     acceptationsProvider.overrideWith((Ref ref) async => const <Acceptation>[]),
-    // L2-07 : le matricule visible en demonstration (IMM-FRONT-1), fictif,
-    // pour le tuteur, les enfants et les adultes du foyer Diallo.
+    // Le matricule visible en demonstration, fictif, pour le tuteur, les
+    // enfants et les adultes du foyer Diallo.
     portMatriculeProvider.overrideWithValue(
       const MatriculeDemo(_matriculesDemo),
     ),
-    // RECH-1 : la recherche de demonstration (milliers de classes et de
-    // supports fictifs), en fin de liste : des tests indexent les premieres
-    // surcharges. En production, aucun moteur n'est raccorde.
-    // RECH-D2 : le domaine « familles et eleves » sur les ports du foyer de
-    // demonstration, et un RA exact joue par un faux serveur borne au foyer.
+    // La recherche de demonstration (milliers de classes et de supports
+    // fictifs), en fin de liste : des tests indexent les premieres surcharges.
+    // En production, aucun moteur n'est raccorde. Le domaine « familles et
+    // eleves » sur les ports du foyer de demonstration, et un RA exact joue par
+    // un faux serveur borne au foyer.
     portResolutionRaProvider.overrideWithValue(
       const ResolutionRaDemo(<String, ElevePourRa>{
         'RA-26-5302': ElevePourRa(
@@ -343,7 +341,7 @@ List<Override> surchargesDemoTuteur({
   ];
 }
 
-/// Valeur du parametre qui ouvre la demonstration admin (AD-4).
+/// Valeur du parametre qui ouvre la demonstration admin.
 const String valeurDemoAdmin = 'admin';
 
 /// Vrai si l'adresse demande la demonstration admin.
@@ -359,19 +357,19 @@ bool demoAdminActive({required Uri adresse, required String environnement}) =>
 bool get demoAdminActiveIci =>
     demoAdminActive(adresse: Uri.base, environnement: Env.environnement);
 
-/// Le delai avant l'arrivee d'une alerte urgente dans la demonstration admin
-/// (ALERTE-1) : assez long pour regarder la page d'abord.
+/// Le delai avant l'arrivee d'une alerte urgente dans la demonstration admin :
+/// assez long pour regarder la page d'abord.
 const Duration dureeArriveeAlerteDemo = Duration(seconds: 20);
 
 /// Les surcharges de la demonstration admin.
 ///
 /// Une seule [EtatRevueDemo] partagee par les doubles : une bascule de
 /// politique se voit dans la file. Leve une [StateError] en production.
-/// [avecAlertes] (ALERTE-1) : la visite montre des alertes fictives, une
-/// urgente en tete ; [arriveeAlerte] : le delai avant qu'une seconde alerte
-/// urgente arrive en cours de visite, sans recharger. Sans [avecAlertes]
-/// (defaut, tests des autres ecrans), la source des alertes reste celle de
-/// la production : indisponible, ni cloche ni bandeau.
+/// [avecAlertes] : la visite montre des alertes fictives, une urgente en tete ;
+/// [arriveeAlerte] : le delai avant qu'une seconde alerte urgente arrive en
+/// cours de visite, sans recharger. Sans [avecAlertes] (defaut, tests des
+/// autres ecrans), la source des alertes reste celle de la production :
+/// indisponible, ni cloche ni bandeau.
 List<Override> surchargesDemoAdmin({
   String? environnement,
   EtatRevueDemo? etat,
@@ -385,8 +383,8 @@ List<Override> surchargesDemoAdmin({
     throw StateError('Demonstration interdite en production.');
   }
   final EtatRevueDemo e = etat ?? EtatRevueDemo.initial();
-  // CLASSE-FORM-1 : une classe creee en demonstration se voit dans la liste
-  // et compte dans la charge de son enseignant.
+  // Une classe creee en demonstration se voit dans la liste et compte dans la
+  // charge de son enseignant.
   final ClassesCreeesDemo creees = ClassesCreeesDemo();
   final RegroupementsDemo regroupementsPortDemo = RegroupementsDemo(
     depart: <RegroupementDemandes>[
@@ -432,9 +430,8 @@ List<Override> surchargesDemoAdmin({
     demandesProvider.overrideWith(
       (Ref ref) async => demandesDemo(e.maintenant.toLocal()),
     ),
-    // AD-X : les classes fictives (collection et inspecteur, ADM-09). Seule
-    // la creation ecrit (CLASSE-FORM-1, en memoire) ; ajouter, retirer et
-    // cloturer restent « indisponibles ».
+    // AD-X : les classes fictives. Seule la creation ecrit ; ajouter, retirer
+    // et cloturer restent « indisponibles ».
     groupesProvider.overrideWith((Ref ref) async => creees.toutes()),
     // CL-E3 : le dossier d'une classe, lu des memes classes fictives.
     portDossierDepuisGroupes(),
@@ -442,11 +439,9 @@ List<Override> surchargesDemoAdmin({
     // paralleles de meme cle, un grand volume simule, les classes creees).
     portClassesAdminProvider.overrideWithValue(classesAdminDemo),
     portFusionClassesProvider.overrideWithValue(fusionDemo),
-    // ECHELLE-CTRL-DIRECT-1 : les regles et l'historique audite des tirages.
+    // Les regles et l'historique audite des tirages.
     portTirageControleProvider.overrideWithValue(TirageDemo()),
-    // ECHELLE-ADM-PILOTAGE-1 : le tableau de pilotage par horaire.
-    // DASH-ADM-PLANNING, DASH-ADM-INC : le planning de la semaine et les
-    // incidents des 24 dernieres heures.
+    // Le tableau de pilotage par horaire.
     portPlanningDirectionProvider.overrideWithValue(
       PlanningDirectionDemo(maintenant: () => e.maintenant),
     ),
@@ -463,12 +458,12 @@ List<Override> surchargesDemoAdmin({
       EnseignantsClasseDemo(creees),
     ),
     portCreationClasseProvider.overrideWithValue(CreationClasseDemo(creees)),
-    // OFFRES-ADM-1 : les demandes semblables reunies, en memoire.
-    // ECHELLE-ADM-LISTES-1 : 10 000 demandes simulees, paginees par le port.
+    // Les demandes semblables reunies, en memoire. 10 000 demandes simulees,
+    // paginees par le port.
     portRegroupementsAdminProvider.overrideWithValue(regroupementsPortDemo),
     portRegroupementsPagesProvider.overrideWithValue(regroupementsPortDemo),
-    // RECRUT-ECRANS : les invitations d'enseignants (admin et verification du
-    // code par le candidat) et les statuts de signature des dossiers.
+    // Les invitations d'enseignants (admin et verification du code par le
+    // candidat) et les statuts de signature des dossiers.
     ...surchargesInvitationsDemo(),
     portStatutsSignatureProvider.overrideWithValue(
       const StatutsSignatureDemo(),
@@ -490,34 +485,34 @@ List<Override> surchargesDemoAdmin({
         cartes: cartesClasseDemo(DateTime.now()),
       ),
     ),
-    // ALERTE-1 : alertes fictives, une urgente en tete ; une seconde urgente
-    // arrive en cours de visite, sans recharger (temps reel simule).
+    // Alertes fictives, une urgente en tete ; une seconde urgente arrive en
+    // cours de visite, sans recharger (temps reel simule).
     if (avecAlertes)
       portAlertesProvider.overrideWithValue(
         AlertesDemo(arrivee: arriveeAlerte),
       ),
-    // La Vue globale de la Finance (FI-11a) : les chiffres de la
-    // demonstration, jamais en production (K-09).
+    // La Vue globale de la Finance : les chiffres de la demonstration, jamais
+    // en production (K-09).
     portFinanceDirectionProvider.overrideWithValue(
       const FinanceDirectionDemo(),
     ),
-    // Les Politiques commerciales (FI-11b) : la version de lancement et un
-    // brouillon ; la publication reste indisponible, ici aussi.
+    // Les Politiques commerciales : la version de lancement et un brouillon ;
+    // la publication reste indisponible, ici aussi.
     portPolitiquesCommercialesProvider.overrideWithValue(
       const PolitiquesCommercialesDemo(),
     ),
     // Tous les autres services admin adosses a Supabase : « indisponible ».
     ...surchargesServicesAdminIndisponibles(sauf: servicesFournis),
-    // CAP29-0 : la bibliotheque d'administration, en demonstration.
-    // [bibliotheque] pose un autre double (tests) ; [bibliothequeAbsente]
-    // laisse le port nul, comme en production.
+    // La bibliotheque d'administration, en demonstration. [bibliotheque] pose
+    // un autre double (tests) ; [bibliothequeAbsente] laisse le port nul, comme
+    // en production.
     if (!bibliothequeAbsente)
       portBibliothequeAdminProvider.overrideWithValue(
         bibliotheque ?? BibliothequeAdminDemo(),
       ),
-    // RECH-1 : la recherche de demonstration (milliers de classes et de
-    // supports fictifs), en fin de liste : des tests indexent les premieres
-    // surcharges. En production, aucun moteur n'est raccorde.
+    // La recherche de demonstration (milliers de classes et de supports
+    // fictifs), en fin de liste : des tests indexent les premieres surcharges.
+    // En production, aucun moteur n'est raccorde.
     moteursRechercheProvider.overrideWithValue(moteursDemoRecherche()),
   ];
 }
@@ -556,18 +551,17 @@ class SourceSessionDemoAdmin implements SourceSession {
   Future<void> rafraichir() async {}
 }
 
-/// Parametre d'adresse du dossier de la personne en demonstration (AD-10).
+/// Parametre d'adresse du dossier de la personne en demonstration.
 const String parametreDossierDemo = 'dossier';
 
-/// K-47 (HL-A-6) : DEMONSTRATION ENSEIGNANT. La titulaire est une enseignante
-/// (la piece ne concerne jamais le tuteur) ; l'adresse garde `demo=tuteur`
-/// pour ne pas casser les liens existants, mais ne montre AUCUN parcours
-/// tuteur. Le parcours tuteur voulu est `?demo=tuteur` sans `dossier` :
-/// arrivee directe sur /tuteur (capture HL-A-5 n° 15).
-/// ?demo=tuteur&dossier=refuse|refuse-fige|verification : la personne est
-/// Amina Benali, titulaire d'un dossier refuse (motif fictif), refuse sans
-/// correction permise (AD-BR-28), ou en cours de verification.
-/// Nul sans ce parametre : la demonstration tuteur habituelle.
+/// K-47 : DEMONSTRATION ENSEIGNANT. La titulaire est une enseignante (la piece
+/// ne concerne jamais le tuteur) ; l'adresse garde `demo=tuteur` pour ne pas
+/// casser les liens existants, mais ne montre AUCUN parcours tuteur. Le
+/// parcours tuteur voulu est `?demo=tuteur` sans `dossier` : arrivee directe
+/// sur /tuteur. ?demo=tuteur&dossier=refuse|refuse-fige|verification : la
+/// personne est Amina Benali, titulaire d'un dossier refuse (motif fictif),
+/// refuse sans correction permise, ou en cours de verification. Nul sans ce
+/// parametre : la demonstration tuteur habituelle.
 ({EtatRevueDemo dossiers, String titulaire})? dossierTitulaireDemoPour(
   Uri adresse, {
   DateTime? maintenant,
@@ -589,9 +583,9 @@ const String parametreDossierDemo = 'dossier';
   return (dossiers: e, titulaire: id);
 }
 
-/// La session du titulaire d'un dossier de demonstration (AD-10) : son statut
-/// de compte suit l'etat partage, relu a chaque [rafraichir], comme le
-/// rafraichissement de jeton relit le profil en production.
+/// La session du titulaire d'un dossier de demonstration : son statut de compte
+/// suit l'etat partage, relu a chaque [rafraichir], comme le rafraichissement
+/// de jeton relit le profil en production.
 class SourceSessionDemoTitulaire implements SourceSession {
   SourceSessionDemoTitulaire(this.dossiers, this.titulaire);
 
@@ -895,10 +889,10 @@ List<Override> surchargesInvitationsDemo() {
   ];
 }
 
-/// Les matricules fictifs de la demonstration (L2-07, DECISION-IMMATRICULATION
-/// section 1) : format `RA-AA-NNNN`, role affiche a cote. Les anciens codes
-/// (`RA-AB0034`) ne sont pas repris. Un enfant garde son matricule d'un
-/// foyer de demonstration a l'autre (Aicha, deux fixtures, une personne).
+/// Les matricules fictifs de la demonstration : format `RA-AA-NNNN`, role
+/// affiche a cote. Les anciens codes (`RA-AB0034`) ne sont pas repris. Un
+/// enfant garde son matricule d'un foyer de demonstration a l'autre (Aicha,
+/// deux fixtures, une personne).
 const Map<String, Matricule> _matriculesDemo = <String, Matricule>{
   DonneesDemo.tuteurId: Matricule(
     valeur: 'RA-26-5301',

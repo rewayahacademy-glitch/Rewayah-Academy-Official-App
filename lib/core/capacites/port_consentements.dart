@@ -42,18 +42,9 @@ abstract interface class PortConsentements {
 
 /// Les consentements tant que leur adaptateur n'est pas livre.
 ///
-/// - [signees] est **branchable sans backend** (`ServiceAcceptations`, policy
-///   `contract_acceptances_self_read`) : l'adaptateur reel
-///   `lib/core/capacites/consentements_supabase.dart` est ecrit par le **lot
-///   A** (`00_OWNERSHIP.md` section 3), qui remplace alors l'implementation du
-///   provider ci-dessous.
-/// - [aRenouveler] attend une source serveur (DB-ADM-03) : `etat_dossier()`
-///   ignore la version, sauf celle du code de conduite de l'enseignant
-///   (`code_conduite_signe`, voir l'en-tete de `VersionsContrat`).
-/// - [accepter] est possible par insertion de soi (`contract_acceptances`),
-///   mais **seulement apres validation par le directeur du texte de la
-///   nouvelle version** (point P2, DB-ADM-02) : d'ici la, rien n'est
-///   enregistre et rien n'est pretendu.
+/// - [aRenouveler] attend une source serveur : `etat_dossier()` ignore la
+/// version, sauf celle du code de conduite de l'enseignant
+/// (`code_conduite_signe`, voir l'en-tete de `VersionsContrat`).
 class ConsentementsIndisponibles implements PortConsentements {
   /// Cree l'implementation.
   const ConsentementsIndisponibles();
@@ -75,9 +66,8 @@ class ConsentementsIndisponibles implements PortConsentements {
   }) => Future<void>.error(const CapaciteIndisponible('DB-ADM-02'));
 }
 
-/// Les consentements employes par l'application : l'adaptateur reel du lot A
-/// ([consentementsLotAProvider], demande A-3). [ConsentementsIndisponibles]
-/// reste la reponse honnete d'un contexte sans adaptateur.
+/// [ConsentementsIndisponibles] reste la reponse honnete d'un contexte sans
+/// adaptateur.
 final Provider<PortConsentements> portConsentementsProvider =
     Provider<PortConsentements>(
       (Ref ref) => ref.watch(consentementsLotAProvider),

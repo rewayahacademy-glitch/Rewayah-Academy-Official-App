@@ -40,15 +40,14 @@ const Map<String, String> _memoiresLegitimes = <String, String>{
   // vit que le temps de la session, par conception.
   'PositionDockMemoire': 'lib/core/tc_outils/etat_outils.dart',
   // Etat partage du Teaching Core, lots presents et testes mais non branches
-  // depuis `main` (CLAUDE.md, « Etat du code a connaitre ») : sa persistance
-  // serveur reste a ecrire, et aucune donnee fictive n'y est semee.
+  // depuis `main` : sa persistance serveur reste a ecrire, et aucune donnee
+  // fictive n'y est semee.
   'EtatPartageMemoire':
       'lib/core/tc_etat_partage/providers_tc_etat_partage.dart',
-  // Brouillons des communications (COM-F, spec Communications V1 section 8.2
-  // et section 20) : la memoire de session est le comportement V1 retenu,
-  // aucun stockage local n'etant approuve pour le texte d'un message. Elle
-  // part vide, aucune donnee fictive n'y est semee, et elle est videe quand
-  // la personne connectee change (COM-BR-12).
+  // Brouillons des communications : la memoire de session est le comportement
+  // V1 retenu, aucun stockage local n'etant approuve pour le texte d'un
+  // message. Elle part vide, aucune donnee fictive n'y est semee, et elle est
+  // videe quand la personne connectee change.
   'BrouillonsMemoire': 'lib/core/communications/port_brouillons.dart',
 };
 
@@ -61,11 +60,11 @@ const Map<String, String> _memoiresLegitimes = <String, String>{
 /// `port_horloge_seance.dart`) sont resorbees par la reprise de `33503fe`
 /// (phase 0, point P8).
 const Map<String, String> _detteConnue = <String, String>{
-  // La Bibliotheque sert un catalogue local vide et ses versions en
-  // production (`portCatalogueProvider`, `portVersionsProvider`) : une liste
-  // vide trompeuse, que les principes de `00_CONTRATS_PARTAGES` interdisent.
-  // Releve par la revue phase 0 (routes D9) ; a remplacer par une
-  // implementation `Indisponible` ou l'adaptateur reel (lot C).
+  // La Bibliotheque sert un catalogue local vide et ses versions en production
+  // (`portCatalogueProvider`, `portVersionsProvider`) : une liste vide
+  // trompeuse, que les principes de `00_CONTRATS_PARTAGES` interdisent. Releve
+  // par la revue phase 0 (routes D9) ; a remplacer par une implementation
+  // `Indisponible` ou l'adaptateur reel.
   'CatalogueLocal': 'lib/core/tc_bibliotheque/donnees_catalogue.dart',
   'VersionsLocales': 'lib/core/tc_bibliotheque/donnees_catalogue.dart',
 };

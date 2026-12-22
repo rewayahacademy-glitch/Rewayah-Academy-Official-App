@@ -1,4 +1,3 @@
-// CL-4.2 : /demo/classe n'existe pas en production, et liste role x etat.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -80,7 +79,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.pump();
-    // CL-4.4 : le VRAI ecran enseignant, et son bouton.
     expect(find.byType(FicheGroupePage), findsOneWidget);
     expect(find.text('Rejoindre la salle'), findsOneWidget);
   });

@@ -1,4 +1,3 @@
-// V1-E-ELEVES-FAMILLES : ports de lecture Eleves et Familles (CONTRAT-V1 §4.3).
 // Les ecrans codent contre ces interfaces ; le provider rend l'adaptateur
 // Supabase ; les tests le remplacent par le faux (test/support).
 
@@ -21,10 +20,10 @@ enum VueEleves {
   /// les anciennes adresses).
   sansClasse('sans_classe'),
 
-  /// A placer : sans classe, aucune demande d'horaire vivante (LOT 3).
+  /// A placer : sans classe, aucune demande d'horaire vivante.
   aPlacer('a_placer'),
 
-  /// Demandes : sans classe, une demande d'horaire vivante (LOT 3).
+  /// Demandes : sans classe, une demande d'horaire vivante.
   demandes('demandes'),
 
   /// En classe.
@@ -92,8 +91,8 @@ class FiltreEleves {
     responsable: j['responsable'] as String?,
   );
 
-  /// « Qui s'en occupe » (LOT 3B, ligne 86) : l'identifiant d'un membre de
-  /// l'equipe, ou [aucunResponsable] pour les familles que personne ne suit.
+  /// « Qui s'en occupe » : l'identifiant d'un membre de l'equipe, ou
+  /// [aucunResponsable] pour les familles que personne ne suit.
   final String? responsable;
 
   /// La valeur du filtre « personne ne s'en occupe ».
@@ -195,8 +194,7 @@ abstract interface class PortEleves {
     String? curseur,
   });
 
-  /// Mes vues enregistrees de la liste Eleves (`mes_vues_liste`, LOT 3B
-  /// ligne 86).
+  /// Mes vues enregistrees de la liste Eleves.
   Future<List<VueEnregistree>> mesVues();
 
   /// Enregistre (ou remplace, meme nom) la vue courante

@@ -1,8 +1,4 @@
-// COM-RC tour 2, lot E (hors lot C constate) : a 320 x 640, texte x2, la
-// colonne du flux de la Communaute debordait de 37 (bandeau des regles,
-// categories, entree de la recherche et entree du composer, tous fixes
-// autour de la liste). Ils defilent maintenant avec le flux. Mesure avec la
-// police des tests, celle du constat du lot C.
+// Ils defilent maintenant avec le flux.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

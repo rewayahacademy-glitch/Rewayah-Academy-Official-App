@@ -1,20 +1,19 @@
-/// CHIFFRES-ACADEMIE : le rythme de lecture de la page.
+/// Le rythme de lecture de la page.
 ///
-/// « Temps reel » sans charger la base (directeur, 20/11/2026) :
+/// « Temps reel » sans charger la base :
 ///
-/// - **une seule lecture a la fois** : une lecture en vol n'en lance jamais
-///   une seconde ;
-/// - **relue toutes les [intervalle]** (une minute), le delai partant de la
-///   FIN de la lecture precedente ;
-/// - **aucune lecture quand l'onglet est cache** : la minuterie en cours va
-///   a son terme une fois, note que la lecture est due, et plus rien ne
-///   tourne ;
-/// - **tout de suite au retour sur l'onglet**, si la minute est passee
-///   pendant qu'il etait cache ; sinon la minuterie suit son cours ;
-/// - une lecture sans reponse apres 12 s est tenue pour perdue : elle ne
-///   fige ni le rythme ni l'ecran ;
+/// - **une seule lecture a la fois** : une lecture en vol n'en lance jamais une
+/// seconde ;
+/// - **relue toutes les [intervalle]** (une minute), le delai partant de la FIN
+/// de la lecture precedente ;
+/// - **aucune lecture quand l'onglet est cache** : la minuterie en cours va a
+/// son terme une fois, note que la lecture est due, et plus rien ne tourne ;
+/// - **tout de suite au retour sur l'onglet**, si la minute est passee pendant
+/// qu'il etait cache ; sinon la minuterie suit son cours ;
+/// - une lecture sans reponse apres 12 s est tenue pour perdue : elle ne fige
+/// ni le rythme ni l'ecran ;
 /// - un echec garde les chiffres deja lus : la page ne se vide pas, la minute
-///   suivante retente.
+/// suivante retente.
 ///
 /// Aucune horloge d'animation, aucun abonnement : une minuterie d'une minute.
 library;

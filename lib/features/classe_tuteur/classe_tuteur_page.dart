@@ -80,9 +80,9 @@ class _ClasseTuteurPageEtat extends ConsumerState<ClasseTuteurPage>
         enseignant: LibellesGroupe.enseignantNomme(c.classe.classe.enseignant),
       ),
       onRetour: () => retourBureau(context, repli: Routes.tuteurAccueil),
-      // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : « Essayer » devient
-      // « Rejoindre la salle » a T-5 pile, au meme instant que l'Accueil et
-      // le cercle Compte (un seul minuteur, sur l'ancre serveur).
+      // « Essayer » devient « Rejoindre la salle » a T-5 pile, au meme instant
+      // que l'Accueil et le cercle Compte (un seul minuteur, sur l'ancre
+      // serveur).
       construire: (ContexteClasse c) => BasculeEntreeEleves(
         eleveIds: <String>[c.eleveId],
         maintenantServeurUtc: maintenant,
@@ -93,11 +93,11 @@ class _ClasseTuteurPageEtat extends ConsumerState<ClasseTuteurPage>
   }
 }
 
-/// R-16 (decision du directeur du 05/10, choix a) : vrai quand la carte de
-/// seance passe avant les annonces de la Classe. Une seance ouverte (salle
-/// ouverte, en direct, prolongee) ou qui commence bientot (dans moins de
-/// [seuilImminence], le seuil « C'est bientot » de l'Accueil eleve) ne
-/// doit pas finir sous le pli ; sinon l'annonce reste en haut.
+/// R-16 : vrai quand la carte de seance passe avant les annonces de la Classe.
+/// Une seance ouverte (salle ouverte, en direct, prolongee) ou qui commence
+/// bientot (dans moins de [seuilImminence], le seuil « C'est bientot » de
+/// l'Accueil eleve) ne doit pas finir sous le pli ; sinon l'annonce reste en
+/// haut.
 ///
 /// Pure, a l'instant serveur : sans horloge serveur, aucun etat d'ouverture
 /// n'est affirme et l'annonce garde la tete.
@@ -139,8 +139,7 @@ class _Contenu extends ConsumerWidget {
 
     // La prochaine seance de l'eleve (K2). Un eleve n'a qu'une classe active a
     // la fois (`groupe_membres_actif_uidx`, `0017`) ; une seance qui se dit
-    // d'une AUTRE classe est ecartee, une seance sans classe connue
-    // (DB-CRS-13) est gardee.
+    // d'une AUTRE classe est ecartee, une seance sans classe connue est gardee.
     final AsyncValue<SeanceFamille?> lue = ref.watch(
       prochaineSeanceProvider(eleveId),
     );
@@ -161,10 +160,9 @@ class _Contenu extends ConsumerWidget {
       onReessayerSeance: () => ref.invalidate(prochaineSeanceProvider(eleveId)),
     );
 
-    // L5 (11/12/2026) : les rubriques en deux groupes, ce qu'on suit d'un
-    // regard (planning, travail, progression, historique), puis les documents.
-    // Memes lignes, memes adresses (`segmentsClasse`) : seul le regroupement
-    // change.
+    // Les rubriques en deux groupes, ce qu'on suit d'un regard (planning,
+    // travail, progression, historique), puis les documents. Memes lignes,
+    // memes adresses (`segmentsClasse`) : seul le regroupement change.
     final Widget rubriques = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -228,17 +226,17 @@ class _Contenu extends ConsumerWidget {
       prenom: contexte.eleve.prenom,
     );
 
-    // CARTES-PERSO-1 : les cartes que l'enseignant de la Classe compose, en
-    // lecture pour le tuteur (la capacite de modifier vient de leur lecture).
+    // Les cartes que l'enseignant de la Classe compose, en lecture pour le
+    // tuteur (la capacite de modifier vient de leur lecture).
     final Widget cartes = BlocCartesClasse(groupeId: classeId);
-    // PORTS-CARTES-CLASSE : sans serveur, ni bloc de cartes ni son ecart.
+    // Sans serveur, ni bloc de cartes ni son ecart.
     final bool cartesOuvertes = ref.watch(cartesClasseOuvertesProvider);
 
-    // COM-F : les emplacements des Communications, vides tant que leurs
-    // voies ne les remplissent pas (annonces de la Classe en tete, entree
-    // des Messages apres les rubriques) ; la page dit de quel cote poser
-    // l'ecart, rendu seulement quand l'emplacement rend quelque chose.
-    // R-16 : une seance ouverte ou proche passe avant les annonces.
+    // Les emplacements des Communications, vides tant que leurs voies ne les
+    // remplissent pas (annonces de la Classe en tete, entree des Messages apres
+    // les rubriques) ; la page dit de quel cote poser l'ecart, rendu seulement
+    // quand l'emplacement rend quelque chose. R-16 : une seance ouverte ou
+    // proche passe avant les annonces.
     final bool seanceEnTete = seanceAvantAnnonces(
       seance.value,
       maintenantServeurUtc: maintenantServeurUtc,
@@ -293,7 +291,7 @@ class _Contenu extends ConsumerWidget {
             // colonne.
             Expanded(
               flex: 60,
-              // CARTES-PERSO-1 : les cartes de la Classe sous sa carte.
+              // Les cartes de la Classe sous sa carte.
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,

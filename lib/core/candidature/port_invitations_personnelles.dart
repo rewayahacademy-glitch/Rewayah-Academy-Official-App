@@ -1,17 +1,17 @@
-// Le port des codes personnels des candidats importes (INVITATIONS-PERSONNELLES,
-// lot 7 du plan des trois salles, 07/11/2026) : `PortInvitationsPersonnelles`.
+// Le port des codes personnels des candidats importes :
+// `PortInvitationsPersonnelles`.
 //
 // Trois RPC, reservees au super administrateur en double verification
 // (`20261120000000_invitations_candidats_importes.sql`) :
 //
 // - `apercu_invitations_candidats_importes` : des comptes par situation, et le
-//   plafond du jour. Aucune adresse n'est rendue ;
+// plafond du jour. Aucune adresse n'est rendue ;
 // - `envoyer_invitations_candidats_importes(p_attendu, p_limite)` : pour chaque
-//   personne a inviter ou dont le code a expire, une invitation a code neuve et
-//   son e-mail existant `invitation_enseignant`. Le serveur refuse si le nombre
-//   a change depuis l'apercu, ou si le plafond du jour (300) est atteint ;
+// personne a inviter ou dont le code a expire, une invitation a code neuve et
+// son e-mail existant `invitation_enseignant`. Le serveur refuse si le nombre a
+// change depuis l'apercu, ou si le plafond du jour (300) est atteint ;
 // - `lien_invitation_candidat_importe(p_reponse, p_courriel)` : le code d'une
-//   reponse, pour « Copier le lien » (sans e-mail).
+// reponse, pour « Copier le lien » (sans e-mail).
 //
 // Les refus metier arrivent **dans la reponse** (`{erreur: ...}`), sans
 // ecriture : ils deviennent des [ErreurInvitationsPersonnelles] typees. « Mis

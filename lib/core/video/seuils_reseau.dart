@@ -1,27 +1,19 @@
-// Lot RESEAU-ELEVES (directeur, 11/11/2026 ; cahier de la salle §5 et §6) :
-// la qualite du lien de chaque participant, telle que le serveur de visio la
-// mesure, filtree pour ne jamais faire clignoter un signe. Dart pur, sans
-// SDK ni widget : la salle y lit ce qu'elle montre.
+// La qualite du lien de chaque participant, telle que le serveur de visio la
+// mesure, filtree pour ne jamais faire clignoter un signe. Dart pur, sans SDK
+// ni widget : la salle y lit ce qu'elle montre.
 //
 // **Ce que cette qualite est, et ce qu'elle n'est pas.** LiveKit calcule pour
-// chaque participant une note de lien (excellente, bonne, mediocre, perdue)
-// a partir des pertes, de la gigue et du debit qu'il voit passer. C'est un
-// INDICE que la voix peut arriver abimee, pas une preuve : la mesure de ce
-// que l'auditeur entend vraiment (le « son reconstruit » du navigateur,
-// `docs/current/salle/MESURES-VOIX.md`) n'est pas encore lue en direct. Les
-// phrases de la salle disent donc « peut-etre » : elles ne promettent pas plus
-// que ce qu'on mesure.
+// chaque participant une note de lien (excellente, bonne, mediocre, perdue) a
+// partir des pertes, de la gigue et du debit qu'il voit passer. C'est un INDICE
+// que la voix peut arriver abimee, pas une preuve : la mesure de ce que
+// l'auditeur entend vraiment n'est pas encore lue en direct. Les phrases de la
+// salle disent donc « peut-etre » : elles ne promettent pas plus que ce qu'on
+// mesure.
 //
-// **Le seuil vient de la mesure.** `MESURES-VOIX.md` (banc du 11/11/2026) :
-// sous des pertes isolees ou un lien de type 3G, la voix arrive intacte (zero
-// mot perdu) ; c'est quand le lien devient mauvais (pertes en rafales de 10 %
-// et plus) que des mots tombent, et c'est exactement la que LiveKit passe la
-// note a « mediocre » et la salle coupe l'image (« La regle : ce que
-// l'application fait sous chaque seuil », ligne « Lien mediocre »). Le signe
-// « Reseau faible » et la phrase « on vous entend peut-etre mal » partent donc
-// du meme seuil que le repli audio : `mediocre` ou `perdue`. Un lien « bon »
-// (deux barres) ne declenche rien : le banc ne montre aucune perte de mot a
-// ce niveau.
+// Le signe « Reseau faible » et la phrase « on vous entend peut-etre mal »
+// partent donc du meme seuil que le repli audio : `mediocre` ou `perdue`. Un
+// lien « bon » (deux barres) ne declenche rien : le banc ne montre aucune perte
+// de mot a ce niveau.
 
 import 'dart:async';
 
@@ -31,27 +23,25 @@ import 'video_session_provider.dart';
 
 /// Le temps qu'une nouvelle qualite doit tenir avant d'etre montree.
 ///
-/// Justification : le serveur de visio publie un changement de note des
-/// qu'il le voit, et une rafale de pertes d'une seconde suffit a faire passer
-/// la note de bonne a mediocre puis de nouveau a bonne. Montrer chaque
-/// changement ferait clignoter les barres (cahier §6 : un indicateur qui
-/// trompe n'aide pas). Trois secondes ecartent un passage d'une ou deux
-/// secondes, et restent courtes devant une phrase de recitation : le signe
+/// Justification : le serveur de visio publie un changement de note des qu'il
+/// le voit, et une rafale de pertes d'une seconde suffit a faire passer la note
+/// de bonne a mediocre puis de nouveau a bonne. Montrer chaque changement
+/// ferait clignoter les barres. Trois secondes ecartent un passage d'une ou
+/// deux secondes, et restent courtes devant une phrase de recitation : le signe
 /// suit le reseau reel sans le retarder au point de mentir.
 const Duration tenueAvantChangement = Duration(seconds: 3);
 
-/// Le temps de mauvais lien avant la phrase (« On entend peut-etre mal
-/// Yasmine », « Votre connexion est faible »).
+/// Le temps de mauvais lien avant la phrase (« On entend peut-etre mal Yasmine
+/// », « Votre connexion est faible »).
 ///
-/// Justification : la demande du directeur est « depuis plusieurs
-/// secondes », jamais une alerte qui derange le cours. Huit secondes, c'est
-/// plus de deux fois [tenueAvantChangement] : la phrase ne vient qu'apres un
-/// signe deja stable, quand le mauvais lien a dure le temps d'un verset
-/// court. Un mauvais lien plus bref se lit dans les barres, sans phrase.
+/// Huit secondes, c'est plus de deux fois [tenueAvantChangement] : la phrase ne
+/// vient qu'apres un signe deja stable, quand le mauvais lien a dure le temps
+/// d'un verset court. Un mauvais lien plus bref se lit dans les barres, sans
+/// phrase.
 const Duration tenueAvantAlerte = Duration(seconds: 8);
 
-/// SALLE-L14-L15 (SPEC salle §3, hysteresis) : une qualite qui REMONTE doit
-/// tenir plus longtemps qu'une qualite qui descend avant d'etre montree.
+/// Une qualite qui REMONTE doit tenir plus longtemps qu'une qualite qui descend
+/// avant d'etre montree.
 ///
 /// Justification : remonter plus lentement que descendre empeche les barres de
 /// battre sur un reseau qui hesite (une bonne seconde entre deux mauvaises ne
@@ -59,9 +49,9 @@ const Duration tenueAvantAlerte = Duration(seconds: 8);
 /// moins que [tenueAvantAlerte].
 const Duration tenueAvantRemontee = Duration(seconds: 5);
 
-/// SALLE-L14-L15 (SPEC salle §3) : le temps minimum entre deux phrases
-/// « Reseau faible » d'un meme participant. Un reseau qui hesite ne redit pas
-/// sa phrase toutes les dix secondes ; les barres, elles, suivent toujours.
+/// Le temps minimum entre deux phrases « Reseau faible » d'un meme participant.
+/// Un reseau qui hesite ne redit pas sa phrase toutes les dix secondes ; les
+/// barres, elles, suivent toujours.
 const Duration ecartEntreAlertes = Duration(seconds: 60);
 
 int _rang(QualiteLien q) => switch (q) {
@@ -113,13 +103,13 @@ class EtatReseau {
   String toString() => 'EtatReseau(${qualite.name}, alerte: $alerte)';
 }
 
-/// Le filtre d'un participant : une qualite n'est montree qu'apres avoir
-/// tenu [tenueAvantChangement] ; l'alerte ne vient qu'apres
-/// [tenueAvantAlerte] de mauvais lien, et ne s'eteint que quand la qualite
-/// montree redevient bonne (un bon passage d'une seconde ne l'eteint pas).
+/// Le filtre d'un participant : une qualite n'est montree qu'apres avoir tenu
+/// [tenueAvantChangement] ; l'alerte ne vient qu'apres [tenueAvantAlerte] de
+/// mauvais lien, et ne s'eteint que quand la qualite montree redevient bonne
+/// (un bon passage d'une seconde ne l'eteint pas).
 ///
-/// SALLE-L14-L15 : une qualite qui remonte tient [tenueAvantRemontee] ; deux
-/// alertes commencent a [ecartEntreAlertes] l'une de l'autre au moins.
+/// Une qualite qui remonte tient [tenueAvantRemontee] ; deux alertes commencent
+/// a [ecartEntreAlertes] l'une de l'autre au moins.
 class FiltreQualite {
   QualiteLien _montree = QualiteLien.inconnue;
   QualiteLien _brute = QualiteLien.inconnue;
@@ -209,13 +199,12 @@ class FiltreQualite {
 /// identite, l'identifiant de profil que le serveur a mis dans le jeton).
 ///
 /// **Ce suivi n'envoie rien.** Il vit en memoire, le temps de la seance :
-/// aucune ecriture en base, aucun envoi. Le releve conserve comme preuve
-/// (lot RESEAU-PREUVE, 11/11/2026) est `releve_qualite.dart` : il lit
-/// [etats] et n'envoie au serveur que la ligne du participant local
-/// (`docs/current/salle/DROIT-RELEVE-QUALITE.md`).
+/// aucune ecriture en base, aucun envoi. Le releve conserve comme preuve est
+/// `releve_qualite.dart` : il lit [etats] et n'envoie au serveur que la ligne
+/// du participant local.
 ///
-/// Il tient sa propre minuterie : quand une qualite doit devenir stable ou
-/// une alerte s'allumer sans nouvelle mesure (LiveKit ne publie que les
+/// Il tient sa propre minuterie : quand une qualite doit devenir stable ou une
+/// alerte s'allumer sans nouvelle mesure (LiveKit ne publie que les
 /// changements), [quandChange] est appele au bon moment.
 class SuiviReseau {
   /// Cree le suivi.

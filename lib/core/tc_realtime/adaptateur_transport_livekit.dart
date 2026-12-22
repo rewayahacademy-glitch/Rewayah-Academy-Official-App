@@ -15,18 +15,18 @@ import 'port_transport_donnees.dart';
 /// ## Ce qu'il reutilise reellement
 ///
 /// - les **capacites signees** du jeton (`AccesSalle.capacites`), calculees par
-///   `autoriser_jeton_video()` et posees par `create-room-token` ;
+/// `autoriser_jeton_video()` et posees par `create-room-token` ;
 /// - l'**etat de connexion** (`VideoSessionProvider.etats`), dont
-///   `EtatSalle.retabli` est le signal qui declenche une restauration d'etat ;
-/// - S1 (24/10/2026) : la primitive de donnees du moteur,
-///   `publierDonnees` a l'emission et `donneesRecues` a la reception. Le
-///   canal (fiable ou ephemere) voyage dans le sujet : c'est le moteur qui
-///   pose et relit le suffixe ([suffixeSujetEphemere]), l'adaptateur ne fait
-///   que traduire un booleen en [CanalFiabilite], dans les deux sens.
+/// `EtatSalle.retabli` est le signal qui declenche une restauration d'etat ;
+/// - S1 : la primitive de donnees du moteur, `publierDonnees` a l'emission et
+/// `donneesRecues` a la reception. Le canal (fiable ou ephemere) voyage dans le
+/// sujet : c'est le moteur qui pose et relit le suffixe
+/// ([suffixeSujetEphemere]), l'adaptateur ne fait que traduire un booleen en
+/// [CanalFiabilite], dans les deux sens.
 ///
-/// Le transport est donc [DisponibiliteTransport.complet] : plan de controle
-/// et plan de donnees. Le droit d'emettre reste celui du jeton signe ; un
-/// refus du moteur remonte en [EchecTransport], jamais avale.
+/// Le transport est donc [DisponibiliteTransport.complet] : plan de controle et
+/// plan de donnees. Le droit d'emettre reste celui du jeton signe ; un refus du
+/// moteur remonte en [EchecTransport], jamais avale.
 class AdaptateurTransportLiveKit implements PortTransportDonnees {
   /// Cree l'adaptateur pour une salle deja ouverte.
   ///

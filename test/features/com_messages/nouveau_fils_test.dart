@@ -1,8 +1,8 @@
-// NOUVEAU-FILS (directeur, 16/11/2026) : le badge « Nouveau » dans la liste des
-// conversations. Le serveur dit `nouveau` (moins de 7 jours, jamais lue par
-// l'equipe) ; l'ecran ne decide rien : il pose le badge du composant existant
-// (`BadgeNouveau`), dit « aucun message » pour une conversation vide, et offre
-// le filtre « Nouveaux » a cote de « Tous » et « Non lus ».
+// Le badge « Nouveau » dans la liste des conversations. Le serveur dit
+// `nouveau` (moins de 7 jours, jamais lue par l'equipe) ; l'ecran ne decide
+// rien : il pose le badge du composant existant (`BadgeNouveau`), dit « aucun
+// message » pour une conversation vide, et offre le filtre « Nouveaux » a cote
+// de « Tous » et « Non lus ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

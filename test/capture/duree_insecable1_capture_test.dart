@@ -1,15 +1,15 @@
-// DUREE-INSECABLE-1 : durees a 320 px et texte x2, en LTR et en RTL.
+// Durees a 320 px et texte x2, en LTR et en RTL.
 //
 // Avant : « Cours dans 3 h / 28 » scinde sur deux lignes (carte de seance
 // `CarteSession` de l'Accueil Mode Accessibilite, bloc de seance de l'Accueil
-// famille) ; « Aucune séan » rogne sous l'avatar du selecteur de profils.
-// Apres : la duree reste sur une ligne (espaces insecables du formatage
-// partage), le sous-titre du selecteur passe a la ligne entre ses mots.
+// famille) ; « Aucune séan » rogne sous l'avatar du selecteur de profils. Apres
+// : la duree reste sur une ligne (espaces insecables du formatage partage), le
+// sous-titre du selecteur passe a la ligne entre ses mots.
 //
 // Reprise apres revue : a 390 px et 1440 px texte x1, la rangee tient, et
 // chaque etat reste sur une ligne (« Dans 3 h 28 », « Aucune séance ») ; le
-// prefixe « refuse » montre l'etat refuse (91aec131), ou il passait a la
-// ligne meme quand la place ne manquait pas.
+// prefixe « refuse » montre l'etat refuse (91aec131), ou il passait a la ligne
+// meme quand la place ne manquait pas.
 //
 // Prefixe des PNG : variable `CAPTURE_PREFIXE` (avant / apres).
 import 'dart:io';

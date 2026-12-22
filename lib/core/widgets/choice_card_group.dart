@@ -51,8 +51,7 @@ class OptionChoix {
   final String? description;
 
   /// Ce qu'il faut savoir avant de choisir : quand prendre cette option et ce
-  /// qu'elle change (K-58, decision du directeur du 17/10/2026). Toujours
-  /// visible, sur telephone comme sur grand ecran.
+  /// qu'elle change. Toujours visible, sur telephone comme sur grand ecran.
   final String? explication;
 
   /// Un cas concret, facultatif, quand il aide a comprendre avant de
@@ -83,10 +82,10 @@ class OptionChoix {
 }
 
 /// L'illustration d'une carte de choix, dessinee en code avec les jetons du
-/// theme (lot E2) : une scene douce (disques et arc peints par
-/// [CustomPainter]) autour d'une icone principale, entouree d'au plus trois
-/// icones secondaires qui racontent l'option. Aucune image, aucune couleur
-/// en dur : tout vient de la palette et du catalogue Phosphor.
+/// theme : une scene douce (disques et arc peints par [CustomPainter]) autour
+/// d'une icone principale, entouree d'au plus trois icones secondaires qui
+/// racontent l'option. Aucune image, aucune couleur en dur : tout vient de la
+/// palette et du catalogue Phosphor.
 @immutable
 class IllustrationChoix {
   /// Cree une illustration.
@@ -111,16 +110,12 @@ class ReponseChoix {
 
   /// Le texte saisi quand la carte « Autre » est retenue.
   final String? saisieLibre;
-
-  /// Vrai quand l'utilisateur a repondu quelque chose d'exploitable.
-  bool get renseignee =>
-      valeurs.isNotEmpty || (saisieLibre != null && saisieLibre!.isNotEmpty);
 }
 
 /// Selection par cartes, avec repli « Autre » en saisie libre.
 ///
-/// **Seul point d'entree pour tout choix propose a l'utilisateur** (ADR-013),
-/// dans l'onboarding comme ailleurs. La carte « Autre » est systematique : elle
+/// **Seul point d'entree pour tout choix propose a l'utilisateur**, dans
+/// l'onboarding comme ailleurs. La carte « Autre » est systematique : elle
 /// n'est pas une option de l'appelant, parce qu'un parcours qui n'offre aucune
 /// issue a celui qui ne se reconnait dans aucune reponse est un parcours qui
 /// perd cet utilisateur.
@@ -151,22 +146,20 @@ class ChoiceCardGroup extends StatefulWidget {
 
   /// Au-dela de ce nombre d'options, les cartes ne s'alignent plus sur la
   /// taille de texte de leurs voisines ([TexteSansCoupure.voisins]) : chaque
-  /// carte mesurait les mots de toutes les autres, a chaque toucher (N x N
-  /// mesures ; avec des centaines de langues, environ 1 s de gel apres chaque
-  /// toucher, CANDIDATURE-UX). Dans une longue liste, chaque ligne garde sa
-  /// propre taille.
+  /// carte mesurait les mots de toutes les autres, a chaque toucher. Dans une
+  /// longue liste, chaque ligne garde sa propre taille.
   static const int maxVoisins = 6;
 
-  /// Vrai pour poser deux options courtes **en ligne, a toutes les largeurs**
-  /// (AVIS-UI, 24/10/2026) : cartes de liste (radio et libelle) de meme
-  /// largeur, cote a cote meme sur telephone, sans bento ni pile. La carte
-  /// « Autre », si elle est permise, reste pleine largeur dessous.
+  /// Vrai pour poser deux options courtes **en ligne, a toutes les largeurs** :
+  /// cartes de liste (radio et libelle) de meme largeur, cote a cote meme sur
+  /// telephone, sans bento ni pile. La carte « Autre », si elle est permise,
+  /// reste pleine largeur dessous.
   final bool enLigne;
 
-  /// Mode du questionnaire d'inscription sur ordinateur (UX-046, fiche
-  /// ONBOARDING §2) : chaque carte montre en tete la lettre (A, B, C...) qui
-  /// la choisit au clavier. La lettre est dessinee, pas lue : le lecteur
-  /// d'ecran garde le libelle seul. Le clavier lui-meme est tenu par l'ecran.
+  /// Mode du questionnaire d'inscription sur ordinateur : chaque carte montre
+  /// en tete la lettre (A, B, C...) qui la choisit au clavier. La lettre est
+  /// dessinee, pas lue : le lecteur d'ecran garde le libelle seul. Le clavier
+  /// lui-meme est tenu par l'ecran.
   final bool lettres;
 
   /// Vrai (par defaut) : en selection multiple, la phrase « Plusieurs reponses
@@ -184,9 +177,7 @@ class ChoiceCardGroup extends StatefulWidget {
 
   /// Vrai pour des choix **de meme taille a toutes les largeurs** : jamais de
   /// bento (dont les tuiles sont inegales), la disposition [coteACote] du
-  /// telephone partout (admission, lot B, 29/10/2026 : « Je m'inscris pour
-  /// moi » et « J'inscris mon enfant », deux grands choix egaux). Sans effet
-  /// sans [coteACote].
+  /// telephone partout. Sans effet sans [coteACote].
   final bool choixEgaux;
 
   /// Les reponses les plus courantes.
@@ -198,7 +189,7 @@ class ChoiceCardGroup extends StatefulWidget {
   /// Vrai pour autoriser plusieurs reponses.
   final bool selectionMultiple;
 
-  /// Reponse pre-cochee, utile a l'onboarding de confirmation (ADR-014).
+  /// Reponse pre-cochee, utile a l'onboarding de confirmation.
   final ReponseChoix? valeurInitiale;
 
   /// Legacy flows may keep an "Other" text answer. New scheduling choices use
@@ -209,10 +200,9 @@ class ChoiceCardGroup extends StatefulWidget {
   static const String valeurAutre = r'$autre';
 
   /// Largeur d'ecran a partir de laquelle les options passent en disposition
-  /// bento (lot E2, decision du directeur du 17/10/2026) : sur grand ecran,
-  /// des cartes propres au grand ecran, jamais les cartes du mobile etirees.
-  /// Il faut aussi que le groupe ait la place de quatre colonnes de
-  /// [GrilleBento] ; sinon la liste reste.
+  /// bento : sur grand ecran, des cartes propres au grand ecran, jamais les
+  /// cartes du mobile etirees. Il faut aussi que le groupe ait la place de
+  /// quatre colonnes de [GrilleBento] ; sinon la liste reste.
   static const double seuilBento = 900;
 
   /// La hauteur minimale d'une ligne de la grille bento des choix : une
@@ -330,7 +320,7 @@ class _ChoiceCardGroupState extends State<ChoiceCardGroup> {
         : option.illustration ??
               (option.icone == null ? null : IllustrationChoix(option.icone!)),
     // Cartes empilees de meme largeur : titres et descriptions gardent la meme
-    // taille d'une carte a l'autre (COUPE-MOTS-1 point 6).
+    // taille d'une carte a l'autre.
     voisinsLibelle: _sansVoisins(verticale: verticale, bento: bento)
         ? const <String>[]
         : <String>[for (final OptionChoix o in widget.options) o.libelle],
@@ -379,15 +369,14 @@ class _ChoiceCardGroupState extends State<ChoiceCardGroup> {
     ),
   );
 
-  /// Vrai quand chaque mot de chaque libelle tient sur une ligne d'une
-  /// carte cote a cote de cette [largeur] de groupe.
+  /// Vrai quand chaque mot de chaque libelle tient sur une ligne d'une carte
+  /// cote a cote de cette [largeur] de groupe.
   ///
-  /// SUPERPOS-1 (decide par delegation le 05/10) : a 320 en texte double,
-  /// une carte n'a que 92 de contenu ; « homme » s'y coupait en « hom /
-  /// me ». Les cartes s'empilent alors, chacune pleine largeur, avec la
-  /// meme anatomie (radio, disque, titre centre) : aucun mot n'est coupe.
-  /// La liste en ligne ne suffisait pas : l'icone et le radio y prennent
-  /// encore la place du mot.
+  /// A 320 en texte double, une carte n'a que 92 de contenu ; « homme » s'y
+  /// coupait en « hom / me ». Les cartes s'empilent alors, chacune pleine
+  /// largeur, avec la meme anatomie (radio, disque, titre centre) : aucun mot
+  /// n'est coupe. La liste en ligne ne suffisait pas : l'icone et le radio y
+  /// prennent encore la place du mot.
   bool _motsTiennent(BuildContext context, double largeur) {
     final int n = widget.options.length;
     if (n == 0 || !largeur.isFinite) return true;
@@ -396,8 +385,8 @@ class _ChoiceCardGroupState extends State<ChoiceCardGroup> {
     final double contenu = carte - 2 * AppSpacing.xl - 2;
     final TextTheme textes = Theme.of(context).textTheme;
     final TextScaler echelle = MediaQuery.textScalerOf(context);
-    // COUPE-MOTS-4 : la description et la raison d'indisponibilite comptent
-    // aussi (« obser / vation » dans une description).
+    // La description et la raison d'indisponibilite comptent aussi (« obser /
+    // vation » dans une description).
     for (final OptionChoix option in widget.options) {
       for (final (String?, TextStyle?) e in <(String?, TextStyle?)>[
         (option.libelle, textes.titleMedium),
@@ -478,17 +467,17 @@ class _ChoiceCardGroupState extends State<ChoiceCardGroup> {
 
   /// [ChoiceCardGroup.enLigne] : les options cote a cote, en cartes de liste.
   ///
-  /// SOURATES (pilote, 11/11/2026) : un nom long (« At-Takathur ») passait
-  /// sous sa case et allongeait sa carte seule. La carte compacte garde
-  /// toujours son libelle a cote du repere (le texte se reduit, borne, par
-  /// [TexteSansCoupure]) et ne passe plus par un `LayoutBuilder` : la rangee
-  /// peut donc se poser dans une `IntrinsicHeight` etiree, et les cartes
-  /// d'une meme rangee ont toujours la meme hauteur.
+  /// SOURATES : un nom long (« At-Takathur ») passait sous sa case et
+  /// allongeait sa carte seule. La carte compacte garde toujours son libelle a
+  /// cote du repere (le texte se reduit, borne, par [TexteSansCoupure]) et ne
+  /// passe plus par un `LayoutBuilder` : la rangee peut donc se poser dans une
+  /// `IntrinsicHeight` etiree, et les cartes d'une meme rangee ont toujours la
+  /// meme hauteur.
   ///
   /// Repli : quand un mot d'une option ne tient pas a cote de sa case, meme
   /// reduit a [echelleMinimaleLisible] (320 en texte x2), toute la rangee
-  /// s'empile en cartes pleine largeur ([_liste]) : jamais un mot coupe,
-  /// jamais une carte seule plus haute que sa voisine.
+  /// s'empile en cartes pleine largeur ([_liste]) : jamais un mot coupe, jamais
+  /// une carte seule plus haute que sa voisine.
   Widget _rangeeEnLigne() => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints contraintes) =>
         _optionsTiennentEnLigne(context, contraintes.maxWidth)
@@ -574,9 +563,9 @@ class _ChoiceCardGroupState extends State<ChoiceCardGroup> {
           ),
           Ecart.vMd,
         ],
-        // Lot E2 : au-dela de [ChoiceCardGroup.seuilBento] d'ecran, et si le
-        // groupe a la place de quatre colonnes a l'echelle du texte, les
-        // options passent en bento ; sinon la disposition du telephone.
+        // Au-dela de [ChoiceCardGroup.seuilBento] d'ecran, et si le groupe a la
+        // place de quatre colonnes a l'echelle du texte, les options passent en
+        // bento ; sinon la disposition du telephone.
         if (widget.compacte)
           _listeCompacte()
         else if (widget.enLigne)
@@ -669,8 +658,8 @@ class _Carte extends StatelessWidget {
   /// disque au-dessus du titre, radio (ou coche) en haut a droite.
   final bool verticale;
 
-  /// AVIS-UI : la carte de liste en ligne ([ChoiceCardGroup.enLigne]),
-  /// serree : marges de 16 et 12, hauteur minimale de la seule cible tactile.
+  /// La carte de liste en ligne ([ChoiceCardGroup.enLigne]), serree : marges de
+  /// 16 et 12, hauteur minimale de la seule cible tactile.
   final bool compacte;
 
   final String libelle;
@@ -712,11 +701,11 @@ class _Carte extends StatelessWidget {
         : dejaPris != null
         ? page.surfaceSunken
         : page.surfaceRaised;
-    // QUESTIONNAIRE-FIN (directeur, 04/11/2026) : sur la marque, la carte
-    // retenue est blanche, mais la description, l'anneau et le point
-    // gardaient l'encre blanche de la page et disparaissaient. La carte lit
-    // donc ses encres sur son propre fond : celles de la page quand elles s'y
-    // lisent, sinon celles de sa paire (voir [paletteDeCarte]).
+    // Sur la marque, la carte retenue est blanche, mais la description,
+    // l'anneau et le point gardaient l'encre blanche de la page et
+    // disparaissaient. La carte lit donc ses encres sur son propre fond :
+    // celles de la page quand elles s'y lisent, sinon celles de sa paire (voir
+    // [paletteDeCarte]).
     final AppPalette palette = paletteDeCarte(page, paire);
 
     final TextStyle styleSecondaire = palette.inkMuted.applyTo(
@@ -734,13 +723,12 @@ class _Carte extends StatelessWidget {
       ?raisonIndisponible,
     ].join('. ');
 
-    // E1 (demande du directeur du 17/10) : **toute la carte est la cible** et
-    // elle doit se lire comme telle. Le [Pressable] couvre toute la surface
-    // (geste opaque, curseur main sur le Web, clavier), le repere de
-    // selection est en tete cote `start`, et le survol change le fond (calque
-    // d'interaction, comme `AppCard`) et le titre (encre d'accent), pas
-    // seulement le filet. La hauteur minimale (112, 224 cote a cote) depasse
-    // toujours la cible tactile du mode courant.
+    // **toute la carte est la cible** et elle doit se lire comme telle. Le
+    // [Pressable] couvre toute la surface (geste opaque, curseur main sur le
+    // Web, clavier), le repere de selection est en tete cote `start`, et le
+    // survol change le fond (calque d'interaction, comme `AppCard`) et le titre
+    // (encre d'accent), pas seulement le filet. La hauteur minimale (112, 224
+    // cote a cote) depasse toujours la cible tactile du mode courant.
     final double cible = AppMetriques.of(context).cibleTactile;
     final Widget carte = Semantics(
       checked: retenue,
@@ -925,11 +913,10 @@ extension on _Carte {
   /// Le contenu de la carte en liste : repere (radio ou case) en tete cote
   /// `start`, icone, textes.
   ///
-  /// COUPE-MOTS-4 (decide par delegation le 09/10) : a 320 en texte double,
-  /// l'icone et le radio laissaient trop peu de place aux textes, et des
-  /// mots s'y coupaient (« nor / malement », « administ / ration »,
-  /// « Acc / essibilité »). Quand un mot d'un texte ne tient pas a cote
-  /// d'eux, a l'echelle de l'appareil, le radio et l'icone passent sur une
+  /// A 320 en texte double, l'icone et le radio laissaient trop peu de place
+  /// aux textes, et des mots s'y coupaient (« nor / malement », « administ /
+  /// ration », « Acc / essibilité »). Quand un mot d'un texte ne tient pas a
+  /// cote d'eux, a l'echelle de l'appareil, le radio et l'icone passent sur une
   /// rangee au-dessus et les textes prennent toute la largeur de la carte.
   /// Chaque texte passe par [TexteSansCoupure] : un mot qui ne tiendrait
   /// toujours pas se reduit (echelle bornee) au lieu d'etre coupe.
@@ -965,17 +952,16 @@ extension on _Carte {
         for (final (int i, (String texte, TextStyle style))
             in aEcrire.indexed) ...<Widget>[
           if (i > 0) texte == raisonIndisponible ? Ecart.vSm : Ecart.vXs,
-          // Le titre garde un nom compose entier (« Abd al-Rahman B. ») :
-          // il ne passe pas a la ligne apres son trait d'union. Lot E2 : les
-          // explications et exemples aussi (« vous-même » restait coupe a
-          // 320 en texte double), aucun mot d'une carte de choix ne se coupe.
+          // Le titre garde un nom compose entier (« Abd al-Rahman B. ») : il ne
+          // passe pas a la ligne apres son trait d'union. Les explications et
+          // exemples aussi (« vous-même » restait coupe a 320 en texte double),
+          // aucun mot d'une carte de choix ne se coupe.
           TexteSansCoupure(
             texte,
             style: style,
             nomsComposesEntiers: true,
-            // Les cartes d'un meme groupe gardent la meme taille de texte
-            // (FORM-MINEURS) : le titre avec les titres, la description avec
-            // les descriptions.
+            // Les cartes d'un meme groupe gardent la meme taille de texte : le
+            // titre avec les titres, la description avec les descriptions.
             voisins: i == 0
                 ? voisinsLibelle
                 : texte == description || texte == explication
@@ -1032,14 +1018,13 @@ extension on _Carte {
     );
   }
 
-  /// Le contenu de la carte cote a cote : repere (radio ou case) en haut
-  /// cote `start` (E1, 17/10), icone dans un disque puis titre, centres.
+  /// Le contenu de la carte cote a cote : repere (radio ou case) en haut cote
+  /// `start` (E1, 17/10), icone dans un disque puis titre, centres.
   ///
-  /// SUPERPOS-1 (decision du 05/10/2026, prise par delegation) : le radio a
-  /// sa propre ligne, en tete, dans le flux. Peint dans un `Stack`, il
-  /// recouvrait le disque de l'icone a 320 de large (92 de contenu par
-  /// carte). La carte est posee dans une `IntrinsicHeight` (groupe cote a
-  /// cote) : le contenu prend la hauteur restante, centre.
+  /// Le radio a sa propre ligne, en tete, dans le flux. Peint dans un `Stack`,
+  /// il recouvrait le disque de l'icone a 320 de large (92 de contenu par
+  /// carte). La carte est posee dans une `IntrinsicHeight` (groupe cote a cote)
+  /// : le contenu prend la hauteur restante, centre.
   Widget _contenuVertical(
     AppPalette palette,
     AppColorPair paire,
@@ -1138,19 +1123,19 @@ extension on _Carte {
     ],
   );
 
-  /// Le contenu d'une tuile bento (lot E2) : l'illustration et les textes,
-  /// arranges selon la forme de la tuile, pour que deux tuiles voisines ne
-  /// se ressemblent jamais.
+  /// Le contenu d'une tuile bento : l'illustration et les textes, arranges
+  /// selon la forme de la tuile, pour que deux tuiles voisines ne se
+  /// ressemblent jamais.
   ///
   /// * Tuile large, options longues : repere en tete cote `start`, textes au
-  ///   milieu, illustration cote `end`.
-  /// * Tuile large, options courtes (cote a cote) : repere sur sa rangee,
-  ///   puis illustration et textes cote a cote.
-  /// * Tuile carree ou haute : repere sur sa rangee, illustration, puis
-  ///   textes dessous.
+  /// milieu, illustration cote `end`.
+  /// * Tuile large, options courtes (cote a cote) : repere sur sa rangee, puis
+  /// illustration et textes cote a cote.
+  /// * Tuile carree ou haute : repere sur sa rangee, illustration, puis textes
+  /// dessous.
   ///
-  /// Aucun `LayoutBuilder` ici : la grille mesure les hauteurs intrinseques
-  /// des tuiles d'une meme bande pour les egaliser.
+  /// Aucun `LayoutBuilder` ici : la grille mesure les hauteurs intrinseques des
+  /// tuiles d'une meme bande pour les egaliser.
   Widget _contenuBento(
     AppPalette palette,
     AppColorPair paire,
@@ -1533,8 +1518,8 @@ class _Croissance extends StatelessWidget {
 /// La lettre qui choisit l'option de rang [rang] au clavier : A, B, C...
 String lettreChoix(int rang) => String.fromCharCode(0x41 + rang);
 
-/// La lettre du clavier d'une option (UX-046) : un carre a filet fin, la
-/// lettre au centre, exclue du lecteur d'ecran (le libelle suffit).
+/// La lettre du clavier d'une option : un carre a filet fin, la lettre au
+/// centre, exclue du lecteur d'ecran (le libelle suffit).
 class LettreChoix extends StatelessWidget {
   /// Cree la lettre.
   const LettreChoix({required this.lettre, super.key});

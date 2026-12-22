@@ -124,22 +124,21 @@ typedef LectureWeb = Future<Uint8List> Function(String chemin);
 /// Calcule le sha256 hexadecimal d'octets.
 typedef CalculEmpreinte = Future<String> Function(Uint8List octets);
 
-/// Le chargeur du moteur des livres (lot LIVRES-1) : il donne une ressource du
-/// catalogue a la demande.
+/// Le chargeur du moteur des livres : il donne une ressource du catalogue a la
+/// demande.
 ///
 /// - Gardee sur l'appareil et intacte : servie sans reseau (hors ligne
-///   compris), son dernier usage note.
+/// compris), son dernier usage note.
 /// - Sinon telechargee **une fois par version** (la cle porte l'empreinte),
-///   verifiee (taille et sha256), gardee, puis les anciennes versions et les
-///   moins utilisees retirees au-dela de [limiteOctets].
+/// verifiee (taille et sha256), gardee, puis les anciennes versions et les
+/// moins utilisees retirees au-dela de [limiteOctets].
 /// - Un fichier recu qui n'est pas celui du catalogue n'est jamais garde. Venu
-///   de R2 ou du site ([SourceWeb] : le texte du Coran et sa mise en page,
-///   lot LIVRES-2), il est refuse ([MotifEchecLivre.integrite]) : un texte
-///   sacre ne s'affiche jamais sans etre verifie. Venu du meme deploiement que
-///   le code (asset, une police), il est affiche une fois et signale : c'est
-///   le catalogue qui est en retard, pas le fichier qui est faux.
+/// de R2 ou du site, il est refuse ([MotifEchecLivre.integrite]) : un texte
+/// sacre ne s'affiche jamais sans etre verifie. Venu du meme deploiement que le
+/// code (asset, une police), il est affiche une fois et signale : c'est le
+/// catalogue qui est en retard, pas le fichier qui est faux.
 /// - Deux demandes de la meme ressource en meme temps partagent un seul
-///   telechargement.
+/// telechargement.
 ///
 /// Aucune lecture de la base de donnees : les fichiers viennent de
 /// l'application, du site ou de R2.
@@ -191,11 +190,10 @@ class ChargeurLivres {
 
   int _epoque = 0;
 
-  /// CHARGEMENT-CODE-1 (revue adverse finale, 04/12, point 2) : le signal
-  /// « le telechargement de CETTE ressource avance », par cle de version
-  /// ([RessourceLivre.cle]). Il change a chaque reponse ou morceau recu pour
-  /// cette ressource seulement : le prechargement du livre, les polices ou les
-  /// pages voisines ne le touchent pas. Un ecran qui attend une page ecoute
+  /// Le signal « le telechargement de CETTE ressource avance », par cle de
+  /// version ([RessourceLivre.cle]). Il change a chaque reponse ou morceau recu
+  /// pour cette ressource seulement : le prechargement du livre, les polices ou
+  /// les pages voisines ne le touchent pas. Un ecran qui attend une page ecoute
   /// les ressources de cette page, et dit « pas arrivee » apres
   /// [AppDelais.requeteMax] **sans aucun octet recu pour elle**.
   ValueListenable<int> progresDe(String cle) =>
@@ -365,13 +363,12 @@ class ChargeurLivres {
 
   /// Telecharge [adresse].
   ///
-  /// CHARGEMENT-CODE-1 (revue du pilote, 04/12) : une requete bloquee gardait
-  /// sa place dans `_enVol`, et « Reessayer » s'y raccrochait sans rien
-  /// relancer. Le delai [AppDelais.requeteMax] vaut **sans nouvelle** : pour
-  /// la reponse, puis entre deux morceaux recus. Un telechargement lent qui
-  /// avance n'est jamais coupe ; une requete muette echoue en
-  /// `TimeoutException`, rangee « inconnue » (on ne sait pas si c'est le
-  /// reseau ou le serveur).
+  /// Une requete bloquee gardait sa place dans `_enVol`, et « Reessayer » s'y
+  /// raccrochait sans rien relancer. Le delai [AppDelais.requeteMax] vaut
+  /// **sans nouvelle** : pour la reponse, puis entre deux morceaux recus. Un
+  /// telechargement lent qui avance n'est jamais coupe ; une requete muette
+  /// echoue en `TimeoutException`, rangee « inconnue » (on ne sait pas si c'est
+  /// le reseau ou le serveur).
   ///
   /// [surOctets] est appele a la reponse puis a chaque morceau recu.
   Future<Uint8List> _telechargerParDefaut(

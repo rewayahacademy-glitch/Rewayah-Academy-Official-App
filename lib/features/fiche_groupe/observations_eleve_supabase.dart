@@ -1,8 +1,7 @@
-// NON-BRANCHE-LIVRAISON 1 (08/11/2026) : l'adaptateur Supabase des
-// observations du cahier. Une RPC de la migration 20261110610000 :
-// `observations_classe(p_groupe_id uuid)`. Le serveur porte la garde (memes
-// lecteurs que la position de reprise : direction, titulaire, remplacant ;
-// 42501 sinon).
+// L'adaptateur Supabase des observations du cahier. Une RPC de la migration
+// 20261110610000 : `observations_classe(p_groupe_id uuid)`. Le serveur porte la
+// garde (memes lecteurs que la position de reprise : direction, titulaire,
+// remplacant ; 42501 sinon).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

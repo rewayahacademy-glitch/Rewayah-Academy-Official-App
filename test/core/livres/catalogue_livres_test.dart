@@ -1,5 +1,5 @@
-// LIVRES-1 : chaque ligne du catalogue dit la verite sur son fichier. Un
-// fichier change sans que sa ligne change : ce test echoue.
+// Chaque ligne du catalogue dit la verite sur son fichier. Un fichier change
+// sans que sa ligne change : ce test echoue.
 
 import 'dart:io';
 

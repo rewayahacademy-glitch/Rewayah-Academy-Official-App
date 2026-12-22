@@ -1,12 +1,11 @@
-// CT-9 : commutation d'espaces et etats transverses du controle.
+// Commutation d'espaces et etats transverses du controle.
 //
-// Par la VRAIE route de demonstration (/demo/controleur) : Enseignant et
-// Admin passent en Controle par `Compte > Espaces` (C6), le raccourci
-// d'en-tete ouvre le MEME selecteur, une mission en cours retient en
-// Controle (§4.2), l'acces revoque pendant la navigation ne laisse rien du
-// contenu (C7, P-CTR-01), la mission indisponible ramene au Controle
-// (P-CTR-08), l'utilisateur sans capacite est refuse, et la propre Classe de
-// l'Enseignant-Controleur n'est jamais proposee.
+// Par la VRAIE route de demonstration (/demo/controleur) : Enseignant et Admin
+// passent en Controle par `Compte > Espaces` (C6), le raccourci d'en-tete ouvre
+// le MEME selecteur, une mission en cours retient en Controle, l'acces revoque
+// pendant la navigation ne laisse rien du contenu, la mission indisponible
+// ramene au Controle, l'utilisateur sans capacite est refuse, et la propre
+// Classe de l'Enseignant-Controleur n'est jamais proposee.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -83,8 +82,8 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
   await tester.pumpAndSettle();
 }
 
-/// Aucune action de l'autre role ne reste active en Controle (C6, §9.3) :
-/// la barre est celle du controleur, quatre destinations.
+/// Aucune action de l'autre role ne reste active en Controle : la barre est
+/// celle du controleur, quatre destinations.
 void _coquilleControle() {
   expect(find.byType(NavShell), findsOneWidget);
   expect(find.byType(AdminShell), findsNothing);
@@ -135,8 +134,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Capacites recalculees : en Controle, le compte est celui du
-      // controleur (§4.2).
+      // Capacites recalculees : en Controle, le compte est celui du controleur.
       expect(find.text(t.compte.roles.controller), findsWidgets);
 
       await _toucher(tester, _ligne(EspaceTravail.enseignement));
@@ -409,9 +407,9 @@ void main() {
           },
         ).toString(),
       );
-      // Seance finie, mission indisponible : le compte rendu se termine
-      // quand meme (C1) ; « Cette mission n'est plus disponible. » ne
-      // garde que l'entree en mission (P-CTR-08).
+      // Seance finie, mission indisponible : le compte rendu se termine quand
+      // meme (C1) ; « Cette mission n'est plus disponible. » ne garde que
+      // l'entree en mission.
       expect(find.text(t.controleur.controle.indisponible), findsNothing);
       expect(
         find.byKey(

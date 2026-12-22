@@ -58,12 +58,11 @@ class ClassesFoyerIndisponible implements PortClassesFoyer {
 }
 
 /// Les classes du foyer employees par l'application. Par defaut,
-/// **indisponible** (etat honnete, aucun appel serveur implicite) : les
-/// widget tests qui ne branchent aucun service reseau n'ont donc rien a
-/// surcharger. L'adaptateur reel `ClassesFoyerSupabase` (lectures sous RLS,
-/// `0019` ; revue C, M2 ; demandes C-1, C-12, constat C-INT-1) est branche
-/// explicitement au demarrage reel de l'application (`lib/main.dart`), jamais
-/// ici : un provider partage ne doit pas dependre implicitement d'un service
-/// reseau (`Supabase.instance`) pour son comportement par defaut.
+/// **indisponible** (etat honnete, aucun appel serveur implicite) : les widget
+/// tests qui ne branchent aucun service reseau n'ont donc rien a surcharger.
+/// L'adaptateur reel `ClassesFoyerSupabase` est branche explicitement au
+/// demarrage reel de l'application (`lib/main.dart`), jamais ici : un provider
+/// partage ne doit pas dependre implicitement d'un service reseau
+/// (`Supabase.instance`) pour son comportement par defaut.
 final Provider<PortClassesFoyer> portClassesFoyerProvider =
     Provider<PortClassesFoyer>((Ref ref) => const ClassesFoyerIndisponible());

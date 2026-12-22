@@ -9,10 +9,10 @@ const String _cle = 'rewayah.appareil_salle';
 
 String? _enMemoire;
 
-/// SALLE-SECOND-APPAREIL : l'identifiant de CET appareil (en navigateur : de cet
-/// onglet, qui survit a un rechargement). Il ne designe personne : une valeur au
-/// hasard, jamais un droit. Deux onglets ont deux identifiants, donc le second
-/// demande la permission du premier.
+/// L'identifiant de CET appareil (en navigateur : de cet onglet, qui survit a
+/// un rechargement). Il ne designe personne : une valeur au hasard, jamais un
+/// droit. Deux onglets ont deux identifiants, donc le second demande la
+/// permission du premier.
 String identifiantAppareilSalle() {
   final String? vu = _enMemoire ?? onglet.lireDansOnglet(_cle);
   if (vu != null && vu.length == 36) {

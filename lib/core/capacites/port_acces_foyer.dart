@@ -17,8 +17,8 @@ enum EtatAccesAffiche {
 
 /// L'etat affichable d'une echeance d'acces a un instant donne.
 ///
-/// Pure. Une date passee se dit « expiree », jamais « valide » (DB-FOY-05) ;
-/// l'instant d'echeance lui-meme est deja passe.
+/// Pure. Une date passee se dit « expiree », jamais « valide » ; l'instant
+/// d'echeance lui-meme est deja passe.
 EtatAccesAffiche etatAccesAffiche({
   required DateTime? finAcces,
   required DateTime maintenantUtc,
@@ -38,20 +38,20 @@ EtatAccesAffiche etatAccesAffiche({
 /// ordinaire, et toujours en production tant que FI-BR-08 manque) : rien a
 /// dire de plus que l'ouverture des seances.
 enum EtatPlace {
-  /// La conservation de la place (7 jours au lancement, selon la politique)
-  /// est terminee : la place est liberee et l'acces aux seances payantes est
-  /// suspendu. **Le compte reste ouvert** (guide §1.7) : historique, contenus
-  /// acquis et paiements restent lisibles.
+  /// La conservation de la place (7 jours au lancement, selon la politique) est
+  /// terminee : la place est liberee et l'acces aux seances payantes est
+  /// suspendu. **Le compte reste ouvert** : historique, contenus acquis et
+  /// paiements restent lisibles.
   liberee,
 
   /// Une periode est de nouveau financee apres une suspension : l'acces aux
   /// seances payantes est reactive.
   reactivee,
 
-  /// Le paiement du mois n'est pas recu au jour de suspension de la politique
-  /// (le 4, FAC-F-01) : les seances payantes sont fermees, **la place est
-  /// encore gardee** et le compte reste ouvert. Le paiement rend l'acces tout
-  /// de suite. Rendu au tuteur et a l'adulte autonome, **jamais a l'enfant**.
+  /// Le paiement du mois n'est pas recu au jour de suspension de la politique :
+  /// les seances payantes sont fermees, **la place est encore gardee** et le
+  /// compte reste ouvert. Le paiement rend l'acces tout de suite. Rendu au
+  /// tuteur et a l'adulte autonome, **jamais a l'enfant**.
   suspenduPaiement,
 }
 
@@ -101,13 +101,12 @@ class AccesBeneficiaire {
   /// reactivation passent par [place] (FI-BR-08).
   final String? statutServeur;
 
-  /// **Reserve**, toujours `null` (DB-FOY-05). Jamais affiche brut.
+  /// **Reserve**, toujours `null`. Jamais affiche brut.
   final String? motif;
 
-  /// Vrai quand les seances payantes sont ouvertes (periode financee, FI2,
-  /// FI-BR-08), faux sinon, `null` quand la source ne le rend pas encore.
-  /// **Aucune cause ni montant** : l'enfant lit cet etat, jamais pourquoi
-  /// (FI12, guide §1.7).
+  /// Vrai quand les seances payantes sont ouvertes, faux sinon, `null` quand la
+  /// source ne le rend pas encore. **Aucune cause ni montant** : l'enfant lit
+  /// cet etat, jamais pourquoi.
   final bool? seancesPayantesOuvertes;
 
   /// Les seances d'essai deja utilisees, `null` hors essai (FI4).
@@ -116,21 +115,20 @@ class AccesBeneficiaire {
   /// Le nombre maximal d'essais rendu par la politique, `null` hors essai.
   final int? essaisMax;
 
-  /// Place liberee (acces suspendu) ou acces reactive, rendu par la source
-  /// (FI-BR-08) ; `null` sinon. Le tuteur et l'adulte autonome le lisent ;
-  /// l'enfant n'en lit que l'ouverture des seances, sa copie reste neutre.
+  /// Place liberee (acces suspendu) ou acces reactive, rendu par la source ;
+  /// `null` sinon. Le tuteur et l'adulte autonome le lisent ; l'enfant n'en lit
+  /// que l'ouverture des seances, sa copie reste neutre.
   final EtatPlace? place;
 
   /// Le jour ou la place a ete liberee ou l'acces reactive, quand la source
   /// le rend.
   final DateTime? datePlace;
 
-  /// Vrai quand la personne qui lit cette ligne gere elle-meme son acces
-  /// (eleve adulte autonome, son propre tuteur, ADR-009) ; faux pour un
-  /// enfant, que son tuteur gere ; `null` quand la source ne le rend pas
-  /// encore (FI-BR-08). **Une capacite de la ligne, jamais un role** : elle
-  /// choisit seulement la copie des seances fermees (guide §1.7), et
-  /// `null` garde la copie de l'enfant (contre-revue FI-VAGUE-CORR).
+  /// Vrai quand la personne qui lit cette ligne gere elle-meme son acces ; faux
+  /// pour un enfant, que son tuteur gere ; `null` quand la source ne le rend
+  /// pas encore. **Une capacite de la ligne, jamais un role** : elle choisit
+  /// seulement la copie des seances fermees, et `null` garde la copie de
+  /// l'enfant.
   final bool? gereSonAcces;
 }
 
@@ -165,24 +163,20 @@ class AccesFoyerIndisponible implements PortAccesFoyer {
 final Provider<PortAccesFoyer> portAccesFoyerProvider =
     Provider<PortAccesFoyer>((Ref ref) => const AccesFoyerIndisponible());
 
-/// L'acces de la personne connectee, eleve (enfant ou adulte autonome) :
-/// contrat FI-BR-08, revue FI-VAGUE-R (R4-02).
-///
 /// Pourquoi un port a part plutot qu'un filtre a l'ecran : [PortAccesFoyer]
-/// rend le foyer entier, pour le titulaire. Filtrer a l'ecran chargerait
-/// quand meme les prenoms et l'ouverture des freres et soeurs sur l'appareil
-/// de l'enfant. Ici, le perimetre est celui de la session, comme
-/// `PortMesFinances` : le serveur ne rend que la ligne de la personne
-/// connectee, et l'ecran n'a aucun identifiant a fournir (donc aucun a
-/// falsifier). **Sans montant ni cause** : la meme ligne que
-/// [AccesBeneficiaire].
+/// rend le foyer entier, pour le titulaire. Filtrer a l'ecran chargerait quand
+/// meme les prenoms et l'ouverture des freres et soeurs sur l'appareil de
+/// l'enfant. Ici, le perimetre est celui de la session, comme `PortMesFinances`
+/// : le serveur ne rend que la ligne de la personne connectee, et l'ecran n'a
+/// aucun identifiant a fournir (donc aucun a falsifier). **Sans montant ni
+/// cause** : la meme ligne que [AccesBeneficiaire].
 abstract interface class PortMonAcces {
   /// L'acces de la seule personne connectee, `null` quand elle n'a pas de
   /// ligne d'acces (tuteur, enseignant, eleve pas encore inscrit).
   Future<AccesBeneficiaire?> monAcces();
 }
 
-/// **Aucune source serveur a ce jour** (FI-BR-08).
+/// **Aucune source serveur a ce jour**.
 class MonAccesIndisponible implements PortMonAcces {
   /// Cree l'implementation.
   const MonAccesIndisponible();

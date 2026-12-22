@@ -1,12 +1,12 @@
-/// PROGRAMME-PUBLIE (14/11/2026) : le programme de l'academie, tel que le
-/// serveur le publie (`programme_publie`, migration 20261125610000), lisible par
-/// l'eleve et sa famille meme sans etape propre.
+/// Le programme de l'academie, tel que le serveur le publie
+/// (`programme_publie`, migration 20261125610000), lisible par l'eleve et sa
+/// famille meme sans etape propre.
 ///
 /// **Aucun calcul ici** : le serveur decide ce qui sort (version publiee
 /// seulement ; matieres et durees selon la tranche d'age et la regle de
 /// `ma_progression`, aucune duree pour l'enfant de 6 a 9 ans qui lit pour
-/// lui-meme). Ce fichier ne fait que lire la reponse et la rendre telle quelle ;
-/// une valeur absente reste absente.
+/// lui-meme). Ce fichier ne fait que lire la reponse et la rendre telle quelle
+/// ; une valeur absente reste absente.
 library;
 
 import 'package:flutter/foundation.dart' show immutable;

@@ -1,14 +1,11 @@
-// CARTES-PERSO-1b : captures de preuve de la deuxieme revue adverse.
+// En arabe (locale `ar`, sens RTL donne par la langue, pas force) : la feuille
+// de l'enseignant a 320 px texte x2 avec ses aides, ses erreurs et les
+// descriptions des modeles ; l'emplacement de l'enseignant (phrase de contexte)
+// et celui de la famille (pictogrammes distincts) ; la vraie feuille ouverte
+// depuis la page de demonstration de l'enseignant. La demonstration tuteur
+// reelle est capturee par `test/features/demo/demo_tuteur_cartes_test.dart`.
 //
-// En arabe (locale `ar`, sens RTL donne par la langue, pas force) : la
-// feuille de l'enseignant a 320 px texte x2 avec ses aides, ses erreurs et
-// les descriptions des modeles ; l'emplacement de l'enseignant (phrase de
-// contexte) et celui de la famille (pictogrammes distincts) ; la vraie
-// feuille ouverte depuis la page de demonstration de l'enseignant. La
-// demonstration tuteur reelle est capturee par
-// `test/features/demo/demo_tuteur_cartes_test.dart`.
-//
-// Sautees sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+// Sautees sans CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

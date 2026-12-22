@@ -264,7 +264,7 @@ class _ScannerPageState extends ConsumerState<ScannerPage>
     }
 
     // Tablette et bureau : le panneau centre commun aux taches de l'appareil
-    // eleve (D1 #24), en-tete aligne sur le panneau (REVUE R-07).
+    // eleve, en-tete aligne sur le panneau (REVUE R-07).
     return PageShell(
       child: PanneauAppareilEleve(
         titre: t.eleveConnexion.lecteur.titre,
@@ -428,11 +428,11 @@ class _Etat extends StatelessWidget {
   }
 }
 
-/// Le plein cadre du telephone (salle M3 #20) : la camera occupe tout le
-/// corps de la page, dans un cadre sombre ; le disque retour 48 et le titre
-/// se posent en haut du cadre, la consigne et « Saisir le code » dans une
-/// barre posee en bas du cadre (REVUE R-08). Hors lecture, l'etat (refus,
-/// camera, verification) prend le milieu du cadre, entre les deux barres.
+/// Le plein cadre du telephone : la camera occupe tout le corps de la page,
+/// dans un cadre sombre ; le disque retour 48 et le titre se posent en haut du
+/// cadre, la consigne et « Saisir le code » dans une barre posee en bas du
+/// cadre (REVUE R-08). Hors lecture, l'etat (refus, camera, verification) prend
+/// le milieu du cadre, entre les deux barres.
 ///
 /// La camera va bord a bord, comme M3 ; le bandeau hors ligne et la zone sure
 /// ne s'appliquent qu'aux barres posees sur le cadre.

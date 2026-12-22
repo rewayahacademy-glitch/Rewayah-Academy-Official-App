@@ -1,9 +1,9 @@
-// T7 : fin de seance enseignant (CLV-10) et adaptateur `/salle`.
+// Fin de seance enseignant et adaptateur `/salle`.
 //
-// CLV-10 : textes exacts, recapitulatif derive de la MEME liste que le
-// compteur (I-6), aucune mention d'enregistrement, jamais « absent » ;
-// jamais rendu pour l'eleve ni la guidee. `DepuisSalle` : role sans salle de
-// seance = null (controleur invisible), annonce d'observation a l'enseignant.
+// Textes exacts, recapitulatif derive de la MEME liste que le compteur (I-6),
+// aucune mention d'enregistrement, jamais « absent » ; jamais rendu pour
+// l'eleve ni la guidee. `DepuisSalle` : role sans salle de seance = null
+// (controleur invisible), annonce d'observation a l'enseignant.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,9 +152,8 @@ void main() {
   });
 
   group('CLV-10 : fin de seance enseignant', () {
-    // UX-040 (31/10/2026) : apres « Quitter », la seance continue (FN-006) ;
-    // l'ecran ne dit ni « Seance terminee » ni « Terminee », et propose d'y
-    // retourner.
+    // Apres « Quitter », la seance continue ; l'ecran ne dit ni « Seance
+    // terminee » ni « Terminee », et propose d'y retourner.
     for (final MapEntry<String, Size> taille in _tailles.entries) {
       testWidgets('UX-040 : seance quittee, jamais « terminee » '
           '(${taille.key})', (WidgetTester tester) async {
@@ -193,8 +192,8 @@ void main() {
           "Le point de fin de séance vous attend. Tant qu'il manque, la paie du mois attend.",
           'Sayyid Ibrahim',
           'Fin',
-          // HEURE-PROFIL : sans fuseau de profil lu (ce test), l'heure est
-          // celle de l'appareil, et l'ecran le dit.
+          // Sans fuseau de profil lu (ce test), l'heure est celle de
+          // l'appareil, et l'ecran le dit.
           '18:45 · Heure de cet appareil',
           '2 élèves présents',
           'sur 3 inscrits',
@@ -210,22 +209,22 @@ void main() {
         // Aucune mention d'enregistrement, aucune presence au sens J3.
         expect(find.text(t.salle.bandeauPermanent), findsNothing);
         expect(find.textContaining('bsent'), findsNothing);
-        // SALLE-1E (21) : apres la fin, « Present » dit l'etat (les chiffres
-        // viennent de la liste du serveur) ; « absent » reste exclu ici.
+        // Apres la fin, « Present » dit l'etat (les chiffres viennent de la
+        // liste du serveur) ; « absent » reste exclu ici.
         expect(find.textContaining('Foyer'), findsNothing);
         final bool desktop = taille.key == 'desktop';
         // En-tete « Terminee » et rail : desktop seulement (images).
         expect(find.text('Terminée'), desktop ? findsOneWidget : findsNothing);
-        // UX-040 : la barre de l'enseignant (NavShell), jamais un rail a
-        // part ; aucune barre basse au telephone.
+        // La barre de l'enseignant (NavShell), jamais un rail a part ; aucune
+        // barre basse au telephone.
         expect(find.byKey(const ValueKey<String>('rail-seance')), findsNothing);
         expect(find.byType(NavShell), desktop ? findsOneWidget : findsNothing);
       });
     }
 
-    // Lot salle 3 (pilote, 25/10/2026) : sur ordinateur, la fin tient dans
-    // 1440 x 768 sans defilement ; carte et actions cote a cote ;
-    // « Retourner dans la salle » seule action pleine.
+    // Lot salle 3 : sur ordinateur, la fin tient dans 1440 x 768 sans
+    // defilement ; carte et actions cote a cote ; « Retourner dans la salle »
+    // seule action pleine.
     for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
       testWidgets('ordinateur 1440 x 768 : tout tient, sans defilement '
           '(${mode.name})', (WidgetTester tester) async {
@@ -273,8 +272,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    // RECHARGE-1 (03/11/2026) : « Reessayer » refaisait la meme recherche de
-    // route, sans effet ; il disparait, la phrase dit ou remplir le cahier.
+    // « Reessayer » refaisait la meme recherche de route, sans effet ; il
+    // disparait, la phrase dit ou remplir le cahier.
     for (final Size taille in const <Size>[Size(1440, 900), Size(390, 844)]) {
       testWidgets('etat d erreur : la phrase, aucun Reessayer fictif '
           '(${taille.width.toInt()})', (WidgetTester tester) async {
@@ -327,7 +326,6 @@ void main() {
         expect(find.byKey(_recap), findsNothing);
         expect(find.text('Écrire le point de fin de séance'), findsNothing);
       }
-      // La demonstration : fin eleve = CLV-09, sans recapitulatif.
       fixerVueCapture(tester, const Size(1440, 900), 1);
       await tester.pumpWidget(
         hoteCapture(
@@ -384,8 +382,8 @@ void main() {
       expect(vue?.texteNotice, 'Un parent observe cette séance');
     });
 
-    // Fiche 0 de la salle, ligne 16 (relevee le 12/11/2026) : a plusieurs
-    // visites en meme temps, le nombre, sans prenoms.
+    // Fiche 0 de la salle, ligne 16 : a plusieurs visites en meme temps, le
+    // nombre, sans prenoms.
     test('deux parents regardent : « 2 parents observent cette seance », '
         'sans prenoms', () {
       final VueSeance? vue = DepuisSalle.vue(
@@ -431,7 +429,7 @@ void main() {
 
     test('presence : jamais absent, et le compteur suit la liste', () {
       final VueSeance? vue = DepuisSalle.vue(
-        // S04 : le direct LiveKit prime ; Mariam y est, Aicha n'y est plus.
+        // Le direct LiveKit prime ; Mariam y est, Aicha n'y est plus.
         salle: _salle(
           'teacher',
           participants: const <ParticipantSalle>[

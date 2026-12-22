@@ -3,14 +3,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../i18n/strings.g.dart';
 
-/// Le representant dans l'Union europeenne, tel que la direction l'a saisi
-/// (decision du directeur, 19/10/2026).
+/// Le representant dans l'Union europeenne, tel que la direction l'a saisi.
 ///
 /// **Rien n'est en dur** : le nom est un reglage de `app_config`
 /// (`conformite.representant_ue`), vide tant que la direction n'a rien saisi.
-/// Vide, non connecte ou lecture en erreur, les textes juridiques affichent
-/// « Rewayah Academy » ([representantUeAffiche]). Meme modele que le
-/// responsable de la protection des enfants.
+/// Vide, non connecte ou lecture en erreur, les textes juridiques affichent «
+/// Rewayah Academy » ([representantUeAffiche]). Meme modele que le responsable
+/// de la protection des enfants.
 abstract interface class PortRepresentantUe {
   /// Le nom du representant (vide si rien n'est saisi). Leve si la lecture
   /// n'a pas abouti : l'ecran de la direction dit alors l'erreur, les textes

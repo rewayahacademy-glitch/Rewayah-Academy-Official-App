@@ -90,7 +90,7 @@ List<Override> _surcharges({
   if (vitrine != null) portVitrineProvider.overrideWithValue(vitrine),
   elevesDuFoyerProvider.overrideWith((Ref _) async => eleves),
   photoPersonneProvider.overrideWith((Ref _, String _) async => _photo),
-  // H24 : [connecte], la personne de la session (l'adulte lui-meme, `e1`).
+  // [connecte], la personne de la session (l'adulte lui-meme, `e1`).
   if (connecte == null)
     sansPersonneConnectee()
   else

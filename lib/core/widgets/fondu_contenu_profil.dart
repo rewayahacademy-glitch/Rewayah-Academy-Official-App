@@ -1,16 +1,15 @@
-// PROFILS-EFFET (directeur, 12/11/2026, 07:11 UTC) : « On abandonne la goutte
-// entre profils, on ajoute un simple effet pour le contenu du profil et un
-// autre qui montre le profil selectionne. »
+// « On abandonne la goutte entre profils, on ajoute un simple effet pour le
+// contenu du profil et un autre qui montre le profil selectionne. »
 //
-// Cet effet-ci est celui du contenu : quand le profil change, le contenu
-// change par un fondu court, avec un leger glissement (une translation d'un
-// ajout de liste au plus). L'autre effet, le profil selectionne, est le rond
-// de `CercleSelectionnable` : il grandit au ressort et son anneau prend
-// l'accent en douceur.
+// Cet effet-ci est celui du contenu : quand le profil change, le contenu change
+// par un fondu court, avec un leger glissement (une translation d'un ajout de
+// liste au plus). L'autre effet, le profil selectionne, est le rond de
+// `CercleSelectionnable` : il grandit au ressort et son anneau prend l'accent
+// en douceur.
 //
 // La selection n'attend jamais l'effet : le rond est pris des le toucher, le
-// contenu suit. Durees et courbes viennent de `AppMouvement` ; sous
-// « reduire les animations », le changement est instantane ; jamais de boucle.
+// contenu suit. Durees et courbes viennent de `AppMouvement` ; sous « reduire
+// les animations », le changement est instantane ; jamais de boucle.
 
 import 'package:flutter/widgets.dart';
 

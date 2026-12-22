@@ -1,15 +1,16 @@
-/// ESPACE-APPRENDRE (lot 5) : la vignette d'un document de la planche.
+/// La vignette d'un document de la planche.
 ///
-/// Trois cas, dans cet ordre : la vignette deposee ([DocumentPlanche.vignette]),
-/// sinon la couverture de livre de l'academie (`CouvertureSupport`, le Coran
-/// garde la sienne) pour un document, sinon une vignette par defaut **selon le
-/// type** (audio, video, lien externe : une surface douce et l'icone du type).
+/// Trois cas, dans cet ordre : la vignette deposee
+/// ([DocumentPlanche.vignette]), sinon la couverture de livre de l'academie
+/// (`CouvertureSupport`, le Coran garde la sienne) pour un document, sinon une
+/// vignette par defaut **selon le type** (audio, video, lien externe : une
+/// surface douce et l'icone du type).
 ///
-/// Dans l'application, la vignette COMPLETE vient de la couche des ecrans :
-/// la couverture de la Bibliotheque une (`VignetteRessource`, lot 3, vignette
-/// deposee par-dessus) est posee dans [DocumentPlanche.vignette] ; un composant
-/// du core ne depend pas d'un ecran. La vignette par defaut de ce fichier ne
-/// sert qu'a un document que cette couche n'a pas habille (demonstration, test).
+/// Dans l'application, la vignette COMPLETE vient de la couche des ecrans : la
+/// couverture de la Bibliotheque une est posee dans [DocumentPlanche.vignette]
+/// ; un composant du core ne depend pas d'un ecran. La vignette par defaut de
+/// ce fichier ne sert qu'a un document que cette couche n'a pas habille
+/// (demonstration, test).
 library;
 
 import 'package:flutter/material.dart';

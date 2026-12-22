@@ -1,6 +1,5 @@
-// EA-HL-DOUBLE-1 (decision du 04/10 deleguee par le directeur, K-42) : hors
-// ligne se dit une seule fois. Le bandeau de `PageShell` est le signal ; une
-// lecture deja faite reste affichee ; un bloc ne vient que si rien ne peut
+// Hors ligne se dit une seule fois. Le bandeau de `PageShell` est le signal ;
+// une lecture deja faite reste affichee ; un bloc ne vient que si rien ne peut
 // l'etre, et il dit ce qui manque.
 
 import 'dart:convert';
@@ -29,7 +28,7 @@ const Set<String> _permises = <String>{
   'commun.etats.horsLigne.titre',
   'commun.etats.horsLigne.phrase',
   'salle.secours.horsLigne',
-  // CHARGEMENT-CODE-1 : page du Coran dans la salle, sans bandeau.
+  // Page du Coran dans la salle, sans bandeau.
   'tc.coran.echecPage.salleTitreHorsLigne',
   'tc.coran.echecPage.eleveTuTitreHorsLigne',
   'salle.preparation.eleve.demo.horsLigne',
@@ -37,13 +36,13 @@ const Set<String> _permises = <String>{
   'classe.entree.demo.etats.horsLigne',
   'enseignant.demo.etatHorsLigne',
   'adulte.demo.reseauCoupe',
-  // Le nom de l'etat montre par la demonstration des Communications
-  // (JONCTION-LIGNES-1), comme ceux de la salle et de l'enseignant.
+  // Le nom de l'etat montre par la demonstration des Communications, comme ceux
+  // de la salle et de l'enseignant.
   'com.messages.demo.horsLigne',
   'com.communaute.demo.horsLigne',
   'com.studio.demo.horsLigne',
-  // Le bandeau hors ligne des Communications (D-FUS-3), le bandeau lui-meme :
-  // son message, generique ou propre a la page (JONCTION-LIGNES-1).
+  // Le bandeau hors ligne des Communications, le bandeau lui-meme : son
+  // message, generique ou propre a la page.
   'com.socle.composants.etats.horsLigne',
   'com.annonces.administration.horsLigne',
   'com.annonces.administration.moderation.horsLigne',
@@ -60,8 +59,8 @@ const Set<String> _permises = <String>{
   // c1_avant_salle_*_6_hors_ligne_tu.png).
   'avantSalle.tu.horsLigne',
   'salle.secours.reconnexion',
-  // RESEAU-ELEVES (11/11/2026, D-017) : dans la salle, la situation de reseau
-  // se dit une seule fois, dans l'ile ; ce sont ses textes.
+  // Dans la salle, la situation de reseau se dit une seule fois, dans l'ile ;
+  // ce sont ses textes.
   'salle.reseau.faible',
   'salle.reseau.perdu',
   'salle.reseau.onVousEntendMal',
@@ -73,10 +72,8 @@ const Set<String> _permises = <String>{
   'salle.preparation.eleve.guidee.horsLigne',
   'salle.secours.echecGuidee',
   'salle.seance.demo.etats.echec',
-  // La qualite du lien de la salle (« Connexion instable », « Reseau
-  // faible »), dite par la salle elle-meme, sans
-  // bandeau (EA-HL-DOUBLE-1e : la garde cherche desormais ces formes
-  // partout ailleurs, sans exception).
+  // La qualite du lien de la salle (« Connexion instable », « Reseau faible »),
+  // dite par la salle elle-meme, sans bandeau.
   'salle.preparation.connexionInstable',
   'salle.preparation.reseauFaible',
   'salle.secours.reseauFaible',
@@ -90,10 +87,6 @@ const Set<String> _permises = <String>{
   'tc.observation.fin.deconnexion',
   'controleur.historique.faitsIndisponibles',
   'controleur.compteRendu.faitsAbsents',
-  // Textes du cahier sources « commentaire du directeur, LIB-CAHIER-1 »
-  // (tool/libelles_sources.json) : non reecrits par l'agent. Ils redisent le
-  // reseau sous le bandeau ; l'arbitrage est remonte au directeur
-  // (EA-HL-DOUBLE-1, reprise).
   'enseignant.cahier.enFileDetailHorsLigne',
   'enseignant.cahier.exceptionHorsLigne',
 };
@@ -240,10 +233,8 @@ void main() {
     expect(fautifs, isEmpty);
   });
 
-  // EA-HL-DOUBLE-1e (K-59, decide par delegation le 05/10, DIR-REP-1) :
-  // « Rewayah n'a pas repondu » est inexact quand c'est l'appareil qui est
-  // hors ligne. Un envoi ou une lecture restes sans reponse disent la cause
-  // probable sans l'affirmer, en une seule formulation.
+  // Un envoi ou une lecture restes sans reponse disent la cause probable sans
+  // l'affirmer, en une seule formulation.
   test('catalogue : jamais « Rewayah n a pas repondu », une seule '
       'formulation de la cause probable', () {
     final Map<String, String> textes = <String, String>{};
@@ -320,14 +311,11 @@ void main() {
     // cause supposee. Chacune est nommee ; aucune autre ne passe.
     const Set<String> faits = <String>{
       'adulte.reprise.phrases.attenteAdministration',
-      // L'etat d'une capacite que le serveur dit fermee (Comptable, CPT-F),
-      // nom d'un statut (JONCTION-LIGNES-1).
+      // L'etat d'une capacite que le serveur dit fermee, nom d'un statut.
       'comptable.statuts.capacite.temporairementIndisponible',
-      // Acces de l'eleve ferme par le serveur (FI-9a) : copie du guide
-      // §1.7, mot pour mot (JONCTION-LIGNES-1).
       'argent.acces.enfantTitre',
       'dossiers.file.indisponible',
-      // CAND-04 : l'inscription du candidat que le serveur dit fermee
+      // L'inscription du candidat que le serveur dit fermee
       // (`CapaciteIndisponible` de `inscrire_candidat`, sans code).
       'inscription.candidat.indisponible',
       'dossiers.revue.pieceIndisponible',
@@ -335,12 +323,11 @@ void main() {
       'dossiers.refus.indisponible',
       'dossiers.validation.indisponible',
       // Aucun moteur de recherche n'est raccorde en production : fait de
-      // l'application, pas cause supposee d'un echec (RECH-0, INTEG-NUIT-2).
+      // l'application, pas cause supposee d'un echec.
       'recherche.etats.nonRaccorde.titre',
-      // SITUATIONS-GRAVES (11/11/2026, D-019) : l'acces a la salle que le
-      // serveur dit suspendu pour cette personne (motif rendu par
-      // `create-room-token`), sans rien dire d'un paiement : fait annonce
-      // par le serveur, pas cause supposee.
+      // L'acces a la salle que le serveur dit suspendu pour cette personne
+      // (motif rendu par `create-room-token`), sans rien dire d'un paiement :
+      // fait annonce par le serveur, pas cause supposee.
       'salle.situations.accesSuspenduTitre',
     };
     expect(<String>[

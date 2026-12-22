@@ -1,6 +1,3 @@
-// Le harnais de CAND-06 : la page de partage (`/attente/partage`) ou le portail
-// (`/attente`) montes sur un routeur de test, avec les doubles du menu de
-// partage, de l'enregistrement et du rendu de la carte.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

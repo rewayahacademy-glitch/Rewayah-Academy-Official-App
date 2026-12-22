@@ -1,12 +1,10 @@
-// Captures de recette de l'ajout d'un profil eleve (lot B, sous-paquet 2),
-// sur le VRAI routeur : 390x844 et 1440x900, clair et sombre, chaque etat,
-// et les planches maquette | rendu contre le gabarit d'etape V6 (#12 E1
-// « pour qui », #14 E3 « age »).
+// Captures de recette de l'ajout d'un profil eleve, sur le VRAI routeur :
+// 390x844 et 1440x900, clair et sombre, chaque etat, et les planches maquette |
+// rendu contre le gabarit d'etape V6.
 //
-// Saute sans CAPTURE_DIR (voir `test/capture/LISEZ-MOI.md`). Planches :
-// CAPTURE_MAQUETTE_E1 et CAPTURE_MAQUETTE_E3 (panneaux decoupes de
-// « onboarding mobile 1.png », x 150 et 1195, y 55, 462 x 784 px).
-// Donnees : fixtures de test uniquement.
+// Saute sans CAPTURE_DIR. Planches : CAPTURE_MAQUETTE_E1 et CAPTURE_MAQUETTE_E3
+// (panneaux decoupes de « onboarding mobile 1.png », x 150 et 1195, y 55, 462 x
+// 784 px). Donnees : fixtures de test uniquement.
 
 import 'dart:async';
 import 'dart:io';

@@ -1,13 +1,12 @@
-// Constat de la salle, defaut S-1 (11/11/2026) : au telephone, l'enseignant
-// tourne la page au doigt. Le sens du geste est celui du support (mushaf :
-// la page suivante vient en glissant vers la droite), pas celui de
-// l'interface ; un outil retenu, ou l'absence de rappel, retire le geste.
+// Constat de la salle, defaut S-1 : au telephone, l'enseignant tourne la page
+// au doigt. Le sens du geste est celui du support (mushaf : la page suivante
+// vient en glissant vers la droite), pas celui de l'interface ; un outil
+// retenu, ou l'absence de rappel, retire le geste.
 //
-// MUSHAF-FLUIDE (10/12/2026, « comme de l'elastique ») : la page suit le
-// doigt a 1:1 ; lachee au-dela du seuil, elle sort dans le sens du geste et
-// ne repasse jamais par le centre avant l'action ; la feuille suivante arrive
-// du cote oppose ; sous le seuil, la page revient ; mouvement reduit :
-// changement immediat.
+// La page suit le doigt a 1:1 ; lachee au-dela du seuil, elle sort dans le sens
+// du geste et ne repasse jamais par le centre avant l'action ; la feuille
+// suivante arrive du cote oppose ; sous le seuil, la page revient ; mouvement
+// reduit : changement immediat.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -334,7 +333,6 @@ void main() {
     },
   );
 
-  // Revue de #849.
   group('pendant la sortie', () {
     Future<void> sortir(WidgetTester tester) async {
       final TestGesture doigt = await _poserDoigt(tester, 100);

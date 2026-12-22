@@ -74,12 +74,12 @@ class EntreeJournee {
 ///
 /// [pauses] sont les pauses de priere que le **serveur** a placees dans les
 /// seances du jour (`pause_prevue_seance`) : l'application ne calcule plus
-/// aucune heure de priere (PRIERE-1). Une seance sans pause n'en porte aucune.
+/// aucune heure de priere. Une seance sans pause n'en porte aucune.
 ///
 /// [pauseMaximale] vient de `regle_effective()`, jamais d'une constante : c'est
 /// elle qui dit a partir de quand un trou entre deux cours cesse d'etre une
 /// pause pour devenir du temps libre, et elle peut differer d'un profil a
-/// l'autre (ADR-017 section 2.4, invariant I10).
+/// l'autre.
 ///
 /// Les seances annulees sont ecartees : elles n'occupent pas la journee et ne
 /// creent donc aucune pause entre elles et la suivante. Leur etat se lit sur
@@ -172,13 +172,12 @@ Seance? prochainCours(List<Seance> seances, DateTime maintenant) {
 /// [prochainCours] ecarte les seances annulees, et c'est ce qu'il faut pour un
 /// bloc qui dit « ce qui vient ». Mais un enfant qui ouvre son ecran a l'heure
 /// de son cours doit apprendre qu'il n'aura pas lieu, sinon il attend devant un
-/// ecran qui ne dit rien. C'est le cinquieme etat de `ELV-02`, et l'un des cinq
-/// etats par enfant de `TUT-01` : la fonction vit donc ici, avec
-/// [prochainCours], et non dans un ecran.
+/// ecran qui ne dit rien.
 ///
-/// Ne sont retenues que les seances du jour civil courant qui ne sont pas encore
-/// passees : une annulation d'hier n'a plus rien a annoncer. Bornes du jour
-/// calculees en composantes de date, jamais par addition de vingt-quatre heures.
+/// Ne sont retenues que les seances du jour civil courant qui ne sont pas
+/// encore passees : une annulation d'hier n'a plus rien a annoncer. Bornes du
+/// jour calculees en composantes de date, jamais par addition de vingt-quatre
+/// heures.
 Seance? seanceAnnuleeDuJour(List<Seance> seances, DateTime maintenant) {
   final DateTime debutJour = DateTime(
     maintenant.year,
@@ -208,9 +207,8 @@ Seance? seanceAnnuleeDuJour(List<Seance> seances, DateTime maintenant) {
 
 /// Les interruptions prevues pendant une seance.
 ///
-/// C'est ce que `ELV-02` annonce avant le cours : l'eleve et son tuteur voient
-/// les interruptions a l'avance, pas au moment ou elles arrivent. La pause est
-/// celle que le serveur a placee ; aucune heure n'est calculee ici.
+/// La pause est celle que le serveur a placee ; aucune heure n'est calculee
+/// ici.
 List<InterruptionPriere> interruptionsDe(PausePrevue? pause) {
   final InterruptionPriere? interruption = pause?.versInterruption();
   return interruption == null

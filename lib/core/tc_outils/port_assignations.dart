@@ -8,8 +8,8 @@ import 'learning_assignment.dart';
 
 /// La lecture et l'ecriture du travail a preparer.
 ///
-/// **Contrat produit par Agent D** (`TEACHING_CORE_CONTRACTS.md` section 11),
-/// consomme par A (slot « Avant le prochain cours »), E, H et Q.
+/// **Contrat produit par Agent D**, consomme par A (slot « Avant le prochain
+/// cours »), E, H et Q.
 abstract class PortAssignations {
   /// Le travail d'un groupe, eventuellement filtre sur un eleve.
   Future<List<LearningAssignment>> pourGroupe(
@@ -20,10 +20,6 @@ abstract class PortAssignations {
   /// Le travail a venir, **au maximum trois**, filtre pour un eleve quand il
   /// est donne.
   ///
-  /// **`studentId` filtre a la source depuis l'amendement §2.1 de
-  /// `TC_CONTRACT_REQUEST_H.md`** (entérine le 21/09 par Agent Z) : sans lui, un
-  /// appelant qui filtrerait apres coup pouvait recevoir moins de trois
-  /// actions alors que le groupe en portait assez pour cet eleve.
   /// `null` = le groupe entier, comme [LearningAssignment.studentId].
   ///
   /// Le plafond est garanti par l'implementation, jamais par l'appelant : un
@@ -174,9 +170,9 @@ class AssignationsMemoire implements PortAssignations {
 
 /// Le depot du travail a preparer quand aucun serveur n'est branche.
 ///
-/// SALLE-ROBUSTE : aucun travail n'est connu (listes vides), et creer ou
-/// changer un travail leve [FonctionIndisponible]. Il ne simule pas une
-/// creation : un travail « pose » ici ne serait vu de personne.
+/// Aucun travail n'est connu (listes vides), et creer ou changer un travail
+/// leve [FonctionIndisponible]. Il ne simule pas une creation : un travail «
+/// pose » ici ne serait vu de personne.
 class AssignationsIndisponibles implements PortAssignations, PortIndisponible {
   /// Cree le depot indisponible.
   const AssignationsIndisponibles();

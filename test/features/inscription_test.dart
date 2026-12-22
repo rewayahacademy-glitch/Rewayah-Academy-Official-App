@@ -43,7 +43,6 @@ import '../support/demo/recrutement_demo.dart';
 import '../support/harnais.dart';
 import 'inscription/portes_aide.dart';
 
-/// Admission, lot B : le questionnaire deja repondu avant le compte.
 class _QuestionnaireRepondu extends QuestionnaireControleur {
   _QuestionnaireRepondu(this._q);
   final QuestionnaireInscription _q;
@@ -113,9 +112,9 @@ class _SourceCapricieuse extends FausseSourceSession {
   }
 }
 
-/// INSCRIPTION-3 : une source dont le rafraichissement reste en attente
-/// jusqu'a ce qu'on le libere ; on voit l'ecran entre la creation du profil et
-/// le depart vers `/attente`.
+/// Une source dont le rafraichissement reste en attente jusqu'a ce qu'on le
+/// libere ; on voit l'ecran entre la creation du profil et le depart vers
+/// `/attente`.
 class _SourceRetenue extends FausseSourceSession {
   final Completer<void> _porte = Completer<void>();
 
@@ -304,7 +303,7 @@ class _PortAssocieNeutre implements PortInscriptionAssocie {
   }) async => ResultatInscriptionAssocie.inconnue;
 }
 
-/// Un code d'invitation deja verifie et retenu (RECRUT-ECRANS, C-14).
+/// Un code d'invitation deja verifie et retenu.
 class _CodeDejaRetenu extends CodeInvitationRetenu {
   _CodeDejaRetenu(this._code);
   final String _code;
@@ -312,7 +311,7 @@ class _CodeDejaRetenu extends CodeInvitationRetenu {
   String? build() => _code;
 }
 
-/// Une inscription de comptable qui note ses appels (lot F2).
+/// Une inscription de comptable qui note ses appels.
 class _InscriptionComptable implements PortInscriptionComptable {
   _InscriptionComptable([
     this.resultat = ResultatInscriptionComptable.consommee,
@@ -337,8 +336,8 @@ class _InscriptionComptable implements PortInscriptionComptable {
   }
 }
 
-/// WHATSAPP-FAMILLE : le titulaire donne son numero WhatsApp. Le pays est
-/// propose d'apres la langue de l'appareil (les Etats-Unis sous test).
+/// Le titulaire donne son numero WhatsApp. Le pays est propose d'apres la
+/// langue de l'appareil (les Etats-Unis sous test).
 Future<void> _donnerWhatsapp(WidgetTester tester) async {
   await tester.enterText(find.byKey(ChampWhatsapp.numeroKey), '2025550123');
   await tester.pump();
@@ -357,7 +356,7 @@ Future<void> _comptableJusquALaCreation(WidgetTester tester) async {
 }
 
 /// Le parcours enseignant (candidat) jusqu'au recapitulatif : l'identite, le
-/// genre, puis le telephone (CAND-04), dont l'indicatif se choisit.
+/// genre, puis le telephone, dont l'indicatif se choisit.
 Future<void> _enseignantJusquAuRecap(WidgetTester tester) async {
   await _taper(tester, find.byKey(const Key('inscription-lien-enseignant')));
   await tester.enterText(find.byKey(const Key('inscription-prenom')), 'Ali');
@@ -389,7 +388,7 @@ ActionPrincipale _cta(WidgetTester tester) => tester
 
 Future<void> _taper(WidgetTester tester, Finder cible) async {
   // Un champ qui garde le focus ramene la page sur lui a chaque image : la page
-  // est plus longue depuis les questions de chaque enfant (V1-NOMS-DOUBLES).
+  // est plus longue depuis les questions de chaque enfant.
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pump();
   await tester.ensureVisible(cible);
@@ -398,8 +397,6 @@ Future<void> _taper(WidgetTester tester, Finder cible) async {
   await tester.pumpAndSettle();
 }
 
-/// V1-NOMS-DOUBLES : la famille repond pour l'enfant de [rang] : son nom de
-/// famille (le meme que le titulaire, ou un autre) et le lien.
 Future<void> _repondreEnfant(
   WidgetTester tester,
   int rang, {
@@ -441,10 +438,8 @@ Future<void> _continuer(WidgetTester tester) =>
     _taper(tester, find.text(t.commun.continuer));
 
 void main() {
-  // L'appareil de test est en en-US : depuis LANGUES-1, « Systeme » y ouvre
-  // l'anglais, et la remise a zero de la langue a la deconnexion y renverrait
-  // les tests suivants. Ces ecrans sont verifies en francais : l'appareil
-  // du test est donc francais (comme `localesTestValue = es` ailleurs).
+  // Ces ecrans sont verifies en francais : l'appareil du test est donc francais
+  // (comme `localesTestValue = es` ailleurs).
   setUp(() {
     final TestWidgetsFlutterBinding liaison =
         TestWidgetsFlutterBinding.ensureInitialized();
@@ -455,7 +450,7 @@ void main() {
   });
   tearDownAll(() => LocaleSettings.setLocale(AppLocale.fr));
 
-  // I1 (02/11/2026, UX-013, UX-017) : l'invitation d'enseignant en cours.
+  // L'invitation d'enseignant en cours.
   group('I1 : invitation en cours', () {
     tearDown(oublierInvitationEnCours);
 
@@ -468,8 +463,8 @@ void main() {
       expect(find.text(t.inscription.usage.question), findsNothing);
     });
 
-    // CAND-04 (06/11/2026) : le lien direct du candidat pose la marque, et
-    // l'inscription reprend sur l'ecran du code en mode candidature.
+    // Le lien direct du candidat pose la marque, et l'inscription reprend sur
+    // l'ecran du code en mode candidature.
     test('le lien direct du candidat pose la marque candidature', () {
       retenirInvitationDepuisAdresse(
         Uri.parse('https://app.exemple/connexion?mode=creer&candidature=1'),
@@ -494,8 +489,8 @@ void main() {
       expect(lireInvitationEnCours()?.candidature, isTrue);
     });
 
-    // INVITATION-COMPTE (07/11/2026) : le lien du candidat porte un code qui
-    // ne sert qu'a creer son compte ; l'ecran du code ne le recoit jamais.
+    // Le lien du candidat porte un code qui ne sert qu'a creer son compte ;
+    // l'ecran du code ne le recoit jamais.
     test('le lien du candidat avec son code : la marque candidature, sans '
         'le code', () {
       retenirInvitationDepuisAdresse(
@@ -529,7 +524,7 @@ void main() {
     testWidgets('la creation du profil enseignant efface l\'invitation', (
       WidgetTester tester,
     ) async {
-      // CAND-04 : l'enseignant invite est un candidat ; son inscription
+      // L'enseignant invite est un candidat ; son inscription
       // (`inscrire_candidat`, avec le code) efface l'invitation en cours.
       final FauxInscriptionCandidat candidat = FauxInscriptionCandidat(
         cleOuverte: false,
@@ -572,7 +567,6 @@ void main() {
       await passerApprendre(tester);
 
       expect(find.text(t.inscription.usage.question), findsOneWidget);
-      // Admission, lot B (directeur, 29/10/2026) : les deux choix du mandat.
       expect(find.text('Je m\'inscris pour moi'), findsOneWidget);
       expect(
         find.text(
@@ -688,9 +682,9 @@ void main() {
       expect(t.inscription.usage.enseignant, 'لدي رمز دعوة');
     });
 
-    // CAND-04 : l'enseignant est un candidat, avec ou sans code. Le code verifie
-    // part avec `inscrire_candidat`, qui cree le compte et la candidature d'un
-    // coup ; le service de profil du tuteur n'est plus appele.
+    // L'enseignant est un candidat, avec ou sans code. Le code verifie part
+    // avec `inscrire_candidat`, qui cree le compte et la candidature d'un coup
+    // ; le service de profil du tuteur n'est plus appele.
     testWidgets(
       'le code d invitation retenu part avec l inscription du candidat',
       (WidgetTester tester) async {
@@ -763,7 +757,7 @@ void main() {
       expect(candidat.creations, isEmpty);
     });
 
-    // Lot F2 : le comptable invite, par son propre code et sa propre RPC.
+    // Le comptable invite, par son propre code et sa propre RPC.
     testWidgets('sans verification servie, aucun lien comptable', (
       WidgetTester tester,
     ) async {
@@ -771,7 +765,6 @@ void main() {
       expect(find.byKey(const Key('inscription-lien-comptable')), findsNothing);
     });
 
-    // Suite de BE-2a-2 : l'associe invite, par son propre code.
     testWidgets('sans port d\'associe, aucun lien associe', (
       WidgetTester tester,
     ) async {
@@ -860,9 +853,9 @@ void main() {
       expect(find.text(t.onboarding.pourQui.titre), findsOneWidget);
     });
 
-    // ONBOARDING-PRAXIS : le parent qui ne suit pas de cours dit son prenom,
-    // son nom et son genre (« Vous, le tuteur du compte ») ; le parent qui
-    // suit des cours a deja dit son prenom et son genre : seulement le nom.
+    // Le parent qui ne suit pas de cours dit son prenom, son nom et son genre
+    // (« Vous, le tuteur du compte ») ; le parent qui suit des cours a deja dit
+    // son prenom et son genre : seulement le nom.
     for (final bool suit in <bool>[true, false]) {
       testWidgets('ONBOARDING-PRAXIS : « Famille », cours $suit : rien n est '
           'redemande, et tout part avec la demande', (
@@ -1129,8 +1122,8 @@ void main() {
       expect(find.text(t.inscription.champRequis), findsOneWidget);
     });
 
-    // NOM-PROPRE (INCIDENT-CANDIDATS, 14/11/2026) : un chiffre ne passe pas ;
-    // la phrase dit d'ecrire en lettres, et rien ne part.
+    // Un chiffre ne passe pas ; la phrase dit d'ecrire en lettres, et rien ne
+    // part.
     testWidgets('identite : un nom en chiffres est refuse, en mots', (
       WidgetTester tester,
     ) async {
@@ -1225,8 +1218,8 @@ void main() {
     });
   });
 
-  // WHATSAPP-FAMILLE (23/11/2026), captures R3 : l'ecran du titulaire avec
-  // « Votre numero WhatsApp ». Jamais sans `CAPTURE_DIR`.
+  // Captures R3 : l'ecran du titulaire avec « Votre numero WhatsApp ». Jamais
+  // sans `CAPTURE_DIR`.
   group('Capture : WHATSAPP-FAMILLE', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -1271,8 +1264,6 @@ void main() {
     });
   });
 
-  // V1-NOMS-DOUBLES (29/11/2026), captures R3 : le nom et le lien demandes pour
-  // chaque enfant, puis la question posee quand un nom est ecrit deux fois.
   // Jamais sans `CAPTURE_DIR`.
   group('Capture : V1-NOMS-DOUBLES', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);

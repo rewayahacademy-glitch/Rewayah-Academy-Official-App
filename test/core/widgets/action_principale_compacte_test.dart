@@ -1,9 +1,8 @@
-// Lot I (COM-RC5), R-12 choix a (decision du directeur du 05/10) : le
-// format reduit d'`ActionPrincipale` (`compacte: true`) ne prend plus toute
-// la largeur offerte par un parent souple. Avant, un `Center` sans
-// `widthFactor` l'etirait et centrait la pastille au milieu de sa ligne
-// (« Mode focus », « Quitter le focus », « Enregistrer »). Le parent la
-// place desormais : en debut de ligne, miroir en arabe.
+// R-12 choix a : le format reduit d'`ActionPrincipale` (`compacte: true`) ne
+// prend plus toute la largeur offerte par un parent souple. Avant, un `Center`
+// sans `widthFactor` l'etirait et centrait la pastille au milieu de sa ligne («
+// Mode focus », « Quitter le focus », « Enregistrer »). Le parent la place
+// desormais : en debut de ligne, miroir en arabe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

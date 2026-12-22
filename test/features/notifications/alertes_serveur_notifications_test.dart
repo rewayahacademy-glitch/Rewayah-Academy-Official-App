@@ -1,9 +1,8 @@
-// ALERTES-SERVEUR (11/12/2026, migration 20261211294700) : deux alertes
-// nouvelles a la direction, posees par le serveur seul. Le versement de paie
-// manquant le 3 du mois (P9 du guide de l'enseignant) et la garantie d'une
-// demande de creneau a rembourser (VT-PAIEMENT). La sortie d'un enseignant
-// dont l'application est tuee reprend `enseignant_sorti_salle` (GUIDE-PRIME).
-// Les textes ne disent que ce que le serveur a ecrit.
+// Deux alertes nouvelles a la direction, posees par le serveur seul. Le
+// versement de paie manquant le 3 du mois (P9 du guide de l'enseignant) et la
+// garantie d'une demande de creneau a rembourser (VT-PAIEMENT). La sortie d'un
+// enseignant dont l'application est tuee reprend `enseignant_sorti_salle`. Les
+// textes ne disent que ce que le serveur a ecrit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +19,17 @@ String _titre(String evenement, Map<String, dynamic> params) =>
     contenuNotificationPour(evenement, params).titre;
 
 List<NotificationTuteur> _notifs() => <NotificationTuteur>[
+  NotificationTuteur(
+    id: 's0',
+    titre: _titre('application_souci', <String, dynamic>{
+      'portee': 'direction',
+      'sujet': 'courriels',
+      'nombre': 4,
+    }),
+    date: instantCloche.subtract(const Duration(minutes: 2)),
+    lue: false,
+    evenement: 'application_souci',
+  ),
   NotificationTuteur(
     id: 's1',
     titre: _titre('paie_versement_manquant', <String, dynamic>{
@@ -68,6 +78,35 @@ void main() {
       destinationNotificationAutorisee('/admin/operations/planning'),
       true,
     );
+  });
+
+  test('un souci de l application dit lequel, et mene a une page ouverte', () async {
+    expect(evenementsNotificationConnus, contains('application_souci'));
+    expect(destinationNotificationAutorisee('/admin'), true);
+    for (final AppLocale l in AppLocale.values) {
+      await LocaleSettings.setLocale(l);
+      final Set<String> titres = <String>{
+        for (final String sujet in <String>[
+          'taches',
+          'courriels',
+          'paiements',
+          'notifications',
+          'visio',
+          'inconnu',
+        ])
+          _titre('application_souci', <String, dynamic>{
+            'portee': 'direction',
+            'sujet': sujet,
+            'nombre': 72,
+          }),
+      };
+      expect(titres, hasLength(6), reason: l.languageCode);
+      expect(
+        titres.where((String x) => x.contains('72')),
+        hasLength(3),
+        reason: l.languageCode,
+      );
+    }
   });
 
   test('versement manquant : le nom pour un enseignant, le nombre sinon, '
@@ -144,6 +183,7 @@ void main() {
   );
 
   group('Captures ALERTES-SERVEUR', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
     for (final AppLocale langue in <AppLocale>[
       AppLocale.fr,

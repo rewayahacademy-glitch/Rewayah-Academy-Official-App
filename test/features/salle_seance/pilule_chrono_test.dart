@@ -1,7 +1,5 @@
-// FN-023 : les salles du 26/10 (ordinateur, telephone de l'enseignant, plein
-// ecran de l'eleve) n'ont pas d'autre en-tete que la pilule d'etat ; le chrono
-// du temps restant y est porte. Sans bornes, en Interface guidee, ou sans le
-// drapeau (ancien `ChromeSeance`, qui rend son chrono lui-meme) : rien.
+// Sans bornes, en Interface guidee, ou sans le drapeau (ancien `ChromeSeance`,
+// qui rend son chrono lui-meme) : rien.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -79,7 +77,7 @@ Future<void> _poser(
   await tester.pump(const Duration(seconds: 1));
 }
 
-/// Ce que la capsule donne a lire (CHRONO-ETAT, 11/11/2026).
+/// Ce que la capsule donne a lire.
 String _texte(WidgetTester tester) {
   final ChronoVivant c = tester.widget<ChronoVivant>(find.byType(ChronoVivant));
   return c.chrono.prevuEcoule
@@ -108,12 +106,10 @@ void main() {
         maintenant: _t0.add(const Duration(minutes: 57, seconds: 30)),
       );
       expect(_texte(tester), '02:30');
-      // DYNAMIQUE-CHRONO-1 (directeur, 12/11/2026) : le mot est visible.
       expect(find.text(t.salle.seance.chrono.reste), findsOneWidget);
     });
   }
 
-  // Revue du pilote (PR 113) : l'annonce du lecteur d'ecran s'accorde.
   testWidgets('annonce : 1 min au singulier, 2 min au pluriel', (
     WidgetTester tester,
   ) async {
@@ -158,8 +154,8 @@ void main() {
 
   for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
     for (final bool ligne in <bool>[false, true]) {
-      // DYNAMIQUE-CHRONO-1 : `aLaLigne` n'existe plus (la barre repliee
-      // tient sur une ligne) ; les deux passages restent.
+      // `aLaLigne` n'existe plus (la barre repliee tient sur une ligne) ; les
+      // deux passages restent.
       testWidgets('${langue.name}, 320 px, texte x2, passage $ligne : '
           'aucun debordement', (WidgetTester tester) async {
         await _poser(

@@ -1,8 +1,7 @@
-// Les mots de la file des candidatures (`ADM-20`) : chaque etape, etat, issue,
-// versement et salle se dit par son libelle, **jamais par son code**
-// (`CATALOGUE_ECRANS_RECRUTEMENT.md` 5.4 et 5.6). Ce fichier ne decide rien : il
-// traduit ce que le serveur a rendu en mots et en ton, et ne recalcule ni
-// l'etape, ni l'etat, ni un compteur.
+// Les mots de la file des candidatures : chaque etape, etat, issue, versement
+// et salle se dit par son libelle, **jamais par son code**. Ce fichier ne
+// decide rien : il traduit ce que le serveur a rendu en mots et en ton, et ne
+// recalcule ni l'etape, ni l'etat, ni un compteur.
 library;
 
 import '../../core/candidature/modeles_autres_competences.dart';
@@ -119,8 +118,8 @@ String libelleVersement(EtatVersement versement) {
 /// Le nom du pays de residence dans la langue de l'interface, ou `null`.
 String? libellePays(String? code) => code == null ? null : nomDuPays(code);
 
-/// SALLE2-GENRE (directeur, 14/11/2026) : « Homme » ou « Femme », en mots
-/// (jamais par la couleur seule), ou `null` quand le serveur ne le rend pas.
+/// SALLE2-GENRE : « Homme » ou « Femme », en mots (jamais par la couleur
+/// seule), ou `null` quand le serveur ne le rend pas.
 String? libelleGenre(String? code) => switch (code) {
   'male' => t.admin.candidatures.genres.male,
   'female' => t.admin.candidatures.genres.female,
@@ -128,8 +127,7 @@ String? libelleGenre(String? code) => switch (code) {
 };
 
 /// La reference `CAND-…` telle qu'elle s'affiche : traits d'union insecables,
-/// comme les autres identifiants (`UX`, « TEACHER-AS-000001 »). Elle ne se
-/// montre qu'a la direction.
+/// comme les autres identifiants. Elle ne se montre qu'a la direction.
 String referenceAffichee(LigneCandidature ligne) =>
     identifiantInsecable(ligne.reference);
 
@@ -202,13 +200,13 @@ String? rappelFiltres(FiltreCandidatures filtre) {
       filtre.pieceEnAttente!
           ? r.attentes.pieceAValider
           : t.recrutement.file.pieceSansAttente,
-    // NOUVEAU-LISTE : l'axe « nouveaux », en mots.
+    // L'axe « nouveaux », en mots.
     if (filtre.nouveau != null)
       filtre.nouveau!
           ? t.recrutement.file.nouveaux
           : t.recrutement.file.pasNouveaux,
     if (filtre.paysResidence != null) libellePays(filtre.paysResidence)!,
-    // Autres competences (CAND-07) : chaque axe pose, en mots.
+    // Autres competences : chaque axe pose, en mots.
     if (filtre.competenceDomaine != null)
       nomDomaineFiltre(filtre.competenceDomaine!),
     if (filtre.competenceNiveauMin != null)

@@ -35,9 +35,9 @@ Future<void> ouvrirFeuilleMicroBloque(
     constructeur: (BuildContext contexte) => FeuilleMicroBloque(vue: vue),
     actions: (BuildContext contexte) => ActionsMicroBloque(
       avecReglages: actions.onOuvrirReglages != null,
-      // SITUATIONS-GRAVES (11/11/2026) : le refus du navigateur est connu
-      // (la cause est dite) ; apres avoir autorise ou libere le micro, la
-      // personne retente d'un appui, par le meme geste que le bouton Micro.
+      // Le refus du navigateur est connu (la cause est dite) ; apres avoir
+      // autorise ou libere le micro, la personne retente d'un appui, par le
+      // meme geste que le bouton Micro.
       avecReessayer: vue.causeMicro != null && actions.onMicro != null,
       onContinuer: () => Navigator.of(contexte).pop(_Choix.continuer),
       onReglages: () => Navigator.of(contexte).pop(_Choix.reglages),
@@ -94,8 +94,8 @@ class ActionsMicroBloque extends StatelessWidget {
   final VoidCallback onContinuer;
   final VoidCallback onReglages;
 
-  /// SITUATIONS-GRAVES : « Reessayer » devient l'action principale (la
-  /// cause est connue, la personne vient de la reparer).
+  /// « Reessayer » devient l'action principale (la cause est connue, la
+  /// personne vient de la reparer).
   final bool avecReessayer;
   final VoidCallback? onReessayer;
 
@@ -123,8 +123,8 @@ class ActionsMicroBloque extends StatelessWidget {
               pleineLargeur: false,
             ),
           ),
-          // SITUATIONS-GRAVES : avec « Reessayer », les reglages passent en
-          // secondaire ; le seul plein est « Reessayer ».
+          // Avec « Reessayer », les reglages passent en secondaire ; le seul
+          // plein est « Reessayer ».
           if (avecReglages && avecReessayer)
             IntrinsicWidth(
               child: ActionPrincipale(

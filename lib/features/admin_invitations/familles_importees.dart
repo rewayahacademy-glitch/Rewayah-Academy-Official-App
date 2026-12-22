@@ -1,10 +1,9 @@
-/// I1 (02/11/2026) : l'invitation des familles importees par la direction
-/// (DECISION-IMMATRICULATION-2026-10-12.md §5).
+/// L'invitation des familles importees par la direction.
 ///
 /// Une famille deja inscrite, importee puis confirmee, recoit un e-mail qui
 /// l'invite a se connecter avec son adresse : elle y retrouve son foyer sans
-/// rien ressaisir. **Rien ne part tout seul** : chaque envoi est un geste de
-/// la direction, un foyer a la fois ou tous apres confirmation du nombre
+/// rien ressaisir. **Rien ne part tout seul** : chaque envoi est un geste de la
+/// direction, un foyer a la fois ou tous apres confirmation du nombre
 /// (`envoyer_invitations_familles_importees(p_attendu)` refuse si le nombre a
 /// change entre-temps). L'etat de chaque foyer vient de la file d'e-mails du
 /// serveur, jamais de l'horloge de l'appareil.

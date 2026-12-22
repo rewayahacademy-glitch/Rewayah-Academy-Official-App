@@ -856,8 +856,8 @@ void main() {
     });
   });
 
-  // Captures R3 (CAPTURE_DIR=docs/current/captures/E2E/CL-SANS-PROF) : les
-  // VRAIES pages, polices du depot, densite 1. Sautees sans CAPTURE_DIR.
+  // Captures R3 : les VRAIES pages, polices du depot, densite 1. Sautees sans
+  // CAPTURE_DIR.
   group('captures R3', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -944,8 +944,8 @@ void main() {
     }
   });
 
-  // Captures R3 (CAPTURE_DIR=docs/current/captures/E2E/RESTES-CL-HORAIRES) :
-  // R-07d, l'avertissement quand l'enseignant n'a pas declare l'heure.
+  // Captures R3 : R-07d, l'avertissement quand l'enseignant n'a pas declare
+  // l'heure.
   group('captures R3 RESTES-CL', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

@@ -1,7 +1,7 @@
-// Captures du tolere n° 1 et 18 (08/11/2026) : « Mon espace » de
-// l'Interface guidee sur `/compte`, la demande de presentation standard du
-// mineur envoyee, puis la meme demande sans reseau. 390x844 @3 et
-// 1440x900 @1, clair, francais et arabe. Donnees de test uniquement.
+// Captures du tolere n° 1 et 18 : « Mon espace » de l'Interface guidee sur
+// `/compte`, la demande de presentation standard du mineur envoyee, puis la
+// meme demande sans reseau. 390x844 @3 et 1440x900 @1, clair, francais et
+// arabe. Donnees de test uniquement.
 //
 // Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
 

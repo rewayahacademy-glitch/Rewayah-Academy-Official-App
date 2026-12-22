@@ -1,5 +1,5 @@
-// FAC-D-01 : l'adaptateur des validations de la direction. Les JSON de
-// reference sont ceux que rendent reellement `finance_validations_lister`,
+// L'adaptateur des validations de la direction. Les JSON de reference sont ceux
+// que rendent reellement `finance_validations_lister`,
 // `finance_validation_decider` et `finance_validation_journal` sur une base
 // rejouee (migration 20261018090000, fixtures de
 // `scenarios_fac_d_validation_paiements.sql`) : decodage strict, parametres

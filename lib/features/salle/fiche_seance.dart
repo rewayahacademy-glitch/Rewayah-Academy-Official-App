@@ -17,10 +17,10 @@ import '../../core/widgets/status_pill.dart';
 import '../salle_seance/vue_seance.dart' show FicheEleveSeance;
 import '../tc_espace_groupe/roster_classe.dart';
 
-/// La fiche courte d'un eleve pour le panneau Eleves de la salle sur
-/// ordinateur (plan de composition du 26/10/2026) : les memes faits que la
-/// fiche ([_Faits]), avec les memes mots. Un fait que le serveur ne projette
-/// pas reste vide, et la carte ne le montre pas (jamais « - »).
+/// La fiche courte d'un eleve pour le panneau Eleves de la salle sur ordinateur
+/// : les memes faits que la fiche ([_Faits]), avec les memes mots. Un fait que
+/// le serveur ne projette pas reste vide, et la carte ne le montre pas (jamais
+/// « - »).
 FicheEleveSeance ficheDeSeance(TeacherStudentProjection eleve) {
   final ResumeSeance? derniere = eleve.lastLesson;
   final AssiduiteRecente? assiduite = eleve.recentAttendance;
@@ -44,10 +44,10 @@ FicheEleveSeance ficheDeSeance(TeacherStudentProjection eleve) {
   );
 }
 
-/// Le rappel discret d'un eleve (spec section 10.2) : `null` quand il est
-/// parti (reussite silencieuse, rien ne s'affiche), sinon le message de
-/// l'echec, choisi sur le motif. Le meme pour la fiche et pour le panneau
-/// Eleves de la salle sur ordinateur (plan de composition du 26/10/2026).
+/// Le rappel discret d'un eleve (spec section 10.2) : `null` quand il est parti
+/// (reussite silencieuse, rien ne s'affiche), sinon le message de l'echec,
+/// choisi sur le motif. Le meme pour la fiche et pour le panneau Eleves de la
+/// salle sur ordinateur.
 ///
 /// Le cooldown se dit **sans reproche** : ce n'est pas une erreur de
 /// l'enseignant, c'est la protection contre le spam, et elle annonce quand
@@ -160,7 +160,7 @@ class _FicheSeanceEtat extends ConsumerState<FicheSeance> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         // Prenom et identifiant d'academie, l'un sous l'autre. L'identifiant
-        // remplace le nom de famille dans toute desambiguisation (ADR-008).
+        // remplace le nom de famille dans toute desambiguisation.
         Text(eleve.firstName, style: textes.titleLarge ?? const TextStyle()),
         Text(eleve.academyId, style: textes.labelMedium ?? const TextStyle()),
         Ecart.vSm,
@@ -170,8 +170,8 @@ class _FicheSeanceEtat extends ConsumerState<FicheSeance> {
               libelle: libelleEtatProjete(eleve.liveStatus),
               ton: tonEtatProjete(eleve.liveStatus),
             ),
-            // « Mode Accessibilite » en libelle neutre, JAMAIS « mode
-            // enfant » ni raison ou diagnostic (decision D-07, Q6 du 27/09).
+            // « Mode Accessibilite » en libelle neutre, JAMAIS « mode enfant »
+            // ni raison ou diagnostic.
             if (eleve.interfaceGuidee) ...<Widget>[
               Ecart.hSm,
               StatusPill(
@@ -190,7 +190,7 @@ class _FicheSeanceEtat extends ConsumerState<FicheSeance> {
           // sont admin-only, et `student_reading_position` n'accorde aucune
           // lecture a l'enseignant. Une fiche blanche laisserait croire que
           // l'eleve n'a pas de parcours ; ce texte dit que la donnee n'est pas
-          // ouverte. Demande en section 1 de `TC_CONTRACT_REQUEST_E.md`.
+          // ouverte.
           EmptyState(
             message: t.tc.classe.fiche.sansPedagogie,
             invitation: t.tc.classe.fiche.sansPedagogieDetail,

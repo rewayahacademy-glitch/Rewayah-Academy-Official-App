@@ -1,7 +1,7 @@
-// ECARTS-MAQUETTES, Remplacements de l'enseignant : captures de l'ecran et de
-// la feuille « Assurer ce remplacement ? », 390 et 1440, clair et sombre,
-// donnees de demonstration. Sautees sans CAPTURE_DIR
-// (test/capture/LISEZ-MOI.md). `CAPTURE_PREFIXE` nomme la serie (avant, apres).
+// Remplacements de l'enseignant : captures de l'ecran et de la feuille «
+// Assurer ce remplacement ? », 390 et 1440, clair et sombre, donnees de
+// demonstration. Sautees sans CAPTURE_DIR. `CAPTURE_PREFIXE` nomme la serie
+// (avant, apres).
 
 import 'dart:io';
 

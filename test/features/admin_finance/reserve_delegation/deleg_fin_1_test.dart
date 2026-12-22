@@ -1,17 +1,14 @@
-// DELEG-FIN-1 (decision du directeur du 11/10, spec V1 §21.2 a §21.4) : le
-// controle de la Direction sur les delegations du Comptable.
+// Le controle de la Direction sur les delegations du Comptable.
 //
-// - suspension immediate de toutes les delegations (confirmation, une cle
-//   par demande, jamais de succes avant la reponse, « non confirme » sur
-//   echec) ;
+// - suspension immediate de toutes les delegations (confirmation, une cle par
+// demande, jamais de succes avant la reponse, « non confirme » sur echec) ;
 // - expiration (etat rendu par la source, jamais deduit), renouvellement ;
-// - sorties retenues par le delai de securite : liste, annulation
-//   confirmee, cinq etats (chargement, contenu, vide, erreur, hors ligne) et
-//   « pas encore disponible » ;
-// - exceptions : coffres autorises, beneficiaires exclus, plafond plus bas
-//   que la politique generale (jamais plus haut) ; rendues au brouillon ;
-// - cote Comptable : la raison rendue par la source est dite, jamais
-//   deduite ;
+// - sorties retenues par le delai de securite : liste, annulation confirmee,
+// cinq etats (chargement, contenu, vide, erreur, hors ligne) et « pas encore
+// disponible » ;
+// - exceptions : coffres autorises, beneficiaires exclus, plafond plus bas que
+// la politique generale (jamais plus haut) ; rendues au brouillon ;
+// - cote Comptable : la raison rendue par la source est dite, jamais deduite ;
 // - 320 px, texte x2, LTR et RTL.
 import 'dart:async';
 

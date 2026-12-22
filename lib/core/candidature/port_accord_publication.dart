@@ -1,7 +1,6 @@
-// L'accord de publication de l'enseignant (CAND-PHOTO, 06/11/2026, demande du
-// directeur) : « Votre nom, votre photo et votre pays peuvent apparaitre sur
-// le site public de Rewayah Academy ». Separe de la candidature, facultatif,
-// donne puis retirable. Le serveur
+// L'accord de publication de l'enseignant : « Votre nom, votre photo et votre
+// pays peuvent apparaitre sur le site public de Rewayah Academy ». Separe de la
+// candidature, facultatif, donne puis retirable. Le serveur
 // (`20261110330000_cand_photo.sql`) enregistre l'accord avec la version du
 // texte, la date et le nom du compte comme signature : l'application n'envoie
 // ni le nom ni la date.

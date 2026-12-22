@@ -1,6 +1,6 @@
-/// F0 (directeur, 29/11/2026) : la direction choisit toutes les heures de la
-/// journee, nuit comprise (0 h a 23 h), pour l'horaire d'une classe. Le serveur
-/// accepte deja 0 a 23 ; l'ecran ne bornait que par des constantes recopiees.
+/// La direction choisit toutes les heures de la journee, nuit comprise (0 h a
+/// 23 h), pour l'horaire d'une classe. Le serveur accepte deja 0 a 23 ; l'ecran
+/// ne bornait que par des constantes recopiees.
 ///
 /// Une seule source pour les quatre menus d'heure des classes. La regle de nuit
 /// du moteur (22 h - 6 h enfants, 0 h - 4 h adultes) se calcule a l'heure de
@@ -26,10 +26,9 @@ final List<int> heuresClasse = List<int>.unmodifiable(<int>[
 /// chiffres, pour que la liste reste alignee et dans l'ordre).
 String heureClasseDeuxChiffres(int heure) => heure.toString().padLeft(2, '0');
 
-/// La largeur du champ de l'heure du premier creneau d'une classe
-/// (HORAIRES-MINUTES, 04/12/2026), a la taille de texte 1 : seul sur sa ligne,
-/// assez pour « 18:30 », l'exemple et la phrase d'erreur ; jamais toute la
-/// largeur de la feuille.
+/// La largeur du champ de l'heure du premier creneau d'une classe, a la taille
+/// de texte 1 : seul sur sa ligne, assez pour « 18:30 », l'exemple et la phrase
+/// d'erreur ; jamais toute la largeur de la feuille.
 const double largeurChampHeureClasse = 280;
 
 /// La largeur du champ de l'heure d'un creneau suivant : il partage sa ligne

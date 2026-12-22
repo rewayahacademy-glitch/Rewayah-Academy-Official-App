@@ -71,8 +71,8 @@ final class NomNonLatin implements Exception {
 
 /// Le port du nom latin.
 abstract interface class PortNomLatin {
-  /// Lit l'etat du nom du titulaire. `PermissionInsuffisante` sans candidature ;
-  /// `CapaciteIndisponible('CAND-NOM-LATIN')` sans lot serveur.
+  /// Lit l'etat du nom du titulaire. `PermissionInsuffisante` sans candidature
+  /// ; `CapaciteIndisponible` sans lot serveur.
   Future<EtatNomLatin> lire();
 
   /// Confirme [nomLatin] (deja nettoye). Rend le nom latin retenu. Leve

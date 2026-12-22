@@ -1,11 +1,12 @@
-// PX-2 (niveau B) : les propositions que Praxis PREPARE et que la direction
-// valide ou ecarte (`direction_praxis_propositions`, `direction_praxis_valider`,
-// `direction_praxis_ecarter`). Praxis n'execute jamais un geste : valider appelle
-// la porte publique du geste, sous l'identite de la personne qui valide, et le
-// moteur decide comme pour un geste fait a la main.
+// Les propositions que Praxis PREPARE et que la direction valide ou ecarte
+// (`direction_praxis_propositions`, `direction_praxis_valider`,
+// `direction_praxis_ecarter`). Praxis n'execute jamais un geste : valider
+// appelle la porte publique du geste, sous l'identite de la personne qui
+// valide, et le moteur decide comme pour un geste fait a la main.
 //
-// Une lecture qui echoue ne rend jamais « aucune proposition » : l'appelant voit
-// l'erreur. Le SERVEUR garde les cotes de la direction qui lit (hors_portee).
+// Une lecture qui echoue ne rend jamais « aucune proposition » : l'appelant
+// voit l'erreur. Le SERVEUR garde les cotes de la direction qui lit
+// (hors_portee).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -250,8 +251,8 @@ final Provider<ServicePropositionsPraxis> servicePropositionsPraxisProvider =
 /// une liste vide) ; pas de nouvel essai automatique.
 final FutureProvider<List<PropositionPraxis>> propositionsPraxisProvider =
     FutureProvider.autoDispose<List<PropositionPraxis>>(
-      // H5-H6 (STU-1) : le travail de Praxis est celui de la direction ; un
-      // collaborateur n'en a aucune proposition, sans demande perdue d'avance.
+      // Le travail de Praxis est celui de la direction ; un collaborateur n'en
+      // a aucune proposition, sans demande perdue d'avance.
       (Ref ref) => ref.watch(lecturesDirectionProvider)
           ? ref.watch(servicePropositionsPraxisProvider).ouvertes()
           : Future<List<PropositionPraxis>>.value(const <PropositionPraxis>[]),

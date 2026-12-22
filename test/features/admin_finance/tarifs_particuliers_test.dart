@@ -1,10 +1,7 @@
-// Lot (A), 02/11/2026 : « Accès offert » et « Prix spécial » dans l'onglet
-// « Paiements » de la direction.
-//
 // - la liste des remises actives (les bourses de la politique n'y sont pas) ;
 // - depuis la fiche de paiement d'un eleve : la fiche « Accès offert ou prix
-//   spécial », reduction et raison controlees avant envoi, ce qui part au
-//   serveur (nature, reduction en pour mille, mois de fin, raison) ;
+// spécial », reduction et raison controlees avant envoi, ce qui part au serveur
+// (nature, reduction en pour mille, mois de fin, raison) ;
 // - les refus rendus par le serveur (remise deja active) ;
 // - le retrait d'une remise, raison obligatoire ;
 // - l'adaptateur Supabase : lecture de `bourses_lister`, parametres et refus.

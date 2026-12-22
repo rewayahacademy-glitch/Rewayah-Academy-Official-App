@@ -1,8 +1,7 @@
-// INVITATION-SECOND-ADULTE et INVITATION-COMPTE (pilote et garde-cap,
-// 07/11/2026). FR et AR, 390 et 1440 : l'invitation envoyee du titulaire
-// (echeance, renvois restants, « Renvoyer l'invitation »), puis apres le
-// renvoi ; le lien d'une invitation de foyer ouvert par un autre compte.
-// Prefixe des PNG : `invitation_compte_`. Saute sans CAPTURE_DIR.
+// FR et AR, 390 et 1440 : l'invitation envoyee du titulaire (echeance, renvois
+// restants, « Renvoyer l'invitation »), puis apres le renvoi ; le lien d'une
+// invitation de foyer ouvert par un autre compte. Prefixe des PNG :
+// `invitation_compte_`. Saute sans CAPTURE_DIR.
 //
 // Ce ne sont pas les captures du robot de la pile locale (R3).
 

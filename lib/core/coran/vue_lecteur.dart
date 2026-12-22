@@ -24,9 +24,9 @@ enum EtatLecteur {
   indisponible,
 }
 
-/// Pourquoi la page est [EtatLecteur.indisponible] (CHARGEMENT-CODE-1,
-/// 03/12/2026, K-59) : une phrase vraie par cause, jamais « reseau » pour un
-/// refus du serveur. La police de l'edition a son propre etat, a part.
+/// Pourquoi la page est [EtatLecteur.indisponible] : une phrase vraie par
+/// cause, jamais « reseau » pour un refus du serveur. La police de l'edition a
+/// son propre etat, a part.
 enum CauseEchecPage {
   /// Aucune reponse : le transport a echoue.
   reseau,
