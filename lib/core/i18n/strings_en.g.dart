@@ -28901,6 +28901,7 @@ class _Traductions$juridique$annulation$s2$en extends Traductions$juridique$annu
 	@override String get titre => '2. Stopping the lessons';
 	@override List<String> get blocs => [
 		'You can stop whenever you want, without giving a reason and at no cost. Lessons continue until the end of the month already paid.',
+		'After the withdrawal period, if you paid several months in advance, stopping remains your right. The months that have started are counted at the normal monthly price, and the rest is refunded.',
 		'A registration during the month pays only the remaining sessions of the month.',
 	];
 }
