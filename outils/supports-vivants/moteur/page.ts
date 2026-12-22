@@ -63,6 +63,7 @@ let ton: Ton = "enfant";
 const etats = () => { const m = memoire.lire(); document.querySelectorAll<HTMLElement>("[data-ouvre]").forEach((b) => { const id = b.dataset.ouvre as NomSupport, x = m[`${id}-${ton}`], s = b.querySelector(".etat")!, la = SUPPORTS[id].tons.includes(ton); (b as HTMLButtonElement).disabled = !la; s.textContent = !la ? "Enfants et adolescents" : x ? `Fait ${x.jour === new Date().toDateString() ? "aujourd'hui" : "l'autre jour"} à ${x.h}${x.r?.length ? `, à renforcer : ${x.r.join(" ")}` : ""}` : ""; }); };
 document.querySelectorAll<HTMLButtonElement>("[data-ton-choix]").forEach((b) => b.addEventListener("click", () => { ton = b.dataset.tonChoix as Ton; document.querySelectorAll("[data-ton-choix]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); $("#portes").dataset.ton = ton; etats(); }));
 document.querySelectorAll<HTMLButtonElement>("[data-ouvre]").forEach((b) => b.addEventListener("click", () => { dernier = b; void ouvrir(b.dataset.ouvre as NomSupport, ton); }));
+document.querySelectorAll<HTMLButtonElement>("[data-essai]").forEach((b) => b.addEventListener("click", () => { dernier = b; void ouvrir("lettres", b.dataset.essai as Ton); }));
 etats();
 
 // ───────── L'élève et l'enseignant, et le studio du lecteur ─────────

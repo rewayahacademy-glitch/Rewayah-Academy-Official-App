@@ -213,8 +213,8 @@ export class Lettres extends Support {
       await this.recit(async () => {
         if (this.enfant) { await this.dit("e34", null, null); await this.dit("e35", null, null); } else await this.dit(null, "a19", null);
         b.g.classList.add("disparait"); T.mettre("gros-b"); await this.pause(0.4);
-        if (this.enfant) { const l = langue(2); l.catch(() => {}); await this.dit("e36", null, null); await l; } else if (!this.vous) { await this.dit(null, "a20", null); await langue(1.7); T.a.b.langue.c = 0; await this.dit(null, "a21", null); } else { const l = langue(2.2); l.catch(() => {}); await this.dit(null, null, "d19"); await l; }
-        T.a.b.langue.c = 0; if (this.vous) { T.mettre("bas"); await this.dit(null, null, "d20"); await this.dit(null, null, "d21"); }
+        if (this.enfant) { const l = langue(2); l.catch(() => {}); await this.dit("e36", null, null); await l; } else if (!this.vous) { await this.dit(null, "a20", null); await langue(1.7); T.a.b.langue.c = 0; await this.dit(null, "a21", null); await this.dit(null, "a22", null); } else { const l = langue(2.2); l.catch(() => {}); await this.dit(null, null, "d19"); await l; }
+        T.a.b.langue.c = 0; if (this.vous) { T.mettre("bas"); await this.dit(null, null, "d20"); await this.dit(null, null, "d21"); await this.dit(null, null, "d22"); }
       }, false); T.a.b.langue.c = 0; T.mettre("bas"); b.g.classList.remove("disparait");
     }
     // Sans aide : trois lettres, dans le désordre. C'est l'objectif.
@@ -344,7 +344,7 @@ export class Lettres extends Support {
         };
         const lache = m.prise(this.e, {
           bas: (q) => { d = q; bouge = false; if (Math.abs(q.x - g.p.x) < 160 && Math.abs(q.y - g.p.y) < 220) { tenu = true; g.x.w = g.y.w = 30; bruit("appui-1"); return true; } const i = sur(q); if (i >= 0) { essaie(i); return true; } },
-          bouge: (q) => { if (!tenu) return; if (Math.hypot(q.x - d.x, q.y - d.y) > 14) bouge = true; if (!bouge) return; const i = sur(q); viser(i); if (i >= 0) g.vers({ x: X[i], y: Y - 218, k: 0.4 }, 24, 0.85); else g.vers({ x: q.x, y: Math.min(q.y - 70, 330), k: 0.5 }, 30, 0.9); },
+          bouge: (q) => { if (!tenu) return; if (Math.hypot(q.x - d.x, q.y - d.y) > 14) bouge = true; if (!bouge) return; const i = sur(q); viser(i); if (i >= 0) g.vers({ x: X[i], y: Y - 242, k: 0.4 }, 24, 0.85); else g.vers({ x: q.x, y: Math.min(q.y - 70, 330), k: 0.5 }, 30, 0.9); },
           haut: (q) => { if (!tenu) return; tenu = false; if (!bouge) { this.entendre(`m-${c.id}`); return; } const i = sur(q); if (i >= 0) essaie(i); else { viser(-1); rend(); } },
         });
       }));

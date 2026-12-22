@@ -80,7 +80,7 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
 .aide{margin:12px 0 0!important;font-size:16px!important;line-height:1.4;min-height:2.8em}
 .gestes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;max-width:720px}
 .b{min-height:52px;border-radius:14px;padding:8px 18px;background:rgba(17,14,32,.3);color:#fff;font:800 17px/1.1 var(--titre);transition:transform .16s,background .16s}
-.b:active{transform:scale(.96)}.b.fort{background:#fff;color:var(--encre);flex:1 1 150px}.b.plein{width:100%}.b:disabled{opacity:.45;cursor:default}
+.b[data-essai]{border:0;background:var(--accent,#6538E4);color:#fff;flex:1 1 92px;padding-inline:8px}.b:active{transform:scale(.96)}.b.fort{background:#fff;color:var(--encre);flex:1 1 150px}.b.plein{width:100%}.b:disabled{opacity:.45;cursor:default}
 .b.rond{width:52px;padding:0;display:grid;place-items:center}.b.rond svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .coche{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px;margin-right:6px}
 .note-auto{margin:14px 0 0!important;font-size:16px!important}
@@ -329,6 +329,19 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
     </div>
   </header>
 
+  <section class="partie bande lila"><div class="large">
+    <h2>Vos remarques sur les lettres</h2>
+    <dl class="manque">
+      <div><dt>La voix étouffée</dt><dd>Retirée. À la place, une voix nette, libre de droits : une professeure d'arabe. C'est une femme : dites-moi si elle vous convient. Votre lien YouTube reste le bienvenu.</dd></div>
+      <div><dt>Ils parlaient sur la lettre</dt><dd>Quand la lettre se dit, ils se taisent. Ils attendent la fin, puis reprennent. Pareil dans les quatre supports.</dd></div>
+      <div><dt>Les choses qui se mélangent</dt><dd>L'image s'arrête au-dessus de la lettre, puis se range dessous. Les trois points restent visibles. Et un point posé dessous ne part plus dessus.</dd></div>
+      <div><dt>Les points carrés</dt><dd>Ils sont ronds. Dans un mot du Coran, ils gardent la forme du mushaf.</dd></div>
+      <div><dt>Le scénario</dt><dd>L'enfant rallume un phare. L'adolescent éclaire un mot du Coran. L'adulte remplit son tableau. Une lumière ne s'allume que s'il réussit sans aide ; ce qui dort encore revient avant la fin.</dd></div>
+    </dl>
+    <h3 class="sous-h">Rejouer les lettres</h3>
+    <div class="gestes"><button type="button" class="b fort" data-essai="enfant">Enfant</button><button type="button" class="b fort" data-essai="adolescent">Adolescent</button><button type="button" class="b fort" data-essai="adulte">Adulte</button></div>
+  </div></section>
+
   <section class="partie bande blanc"><div class="large">
     <h2>Les quatre supports, en entier</h2>
     <p>Montez le son. Parlez-leur dessus, touchez avant la fin, trompez-vous exprès : ils suivent.</p>
@@ -343,7 +356,7 @@ h2{font:800 clamp(25px,4.4vw,38px)/1.08 var(--titre);letter-spacing:-.025em;marg
 
   <section class="partie bande lila"><div class="large">
     <h2>Les vraies voix</h2>
-    <p>Voici celles que j'ai trouvées. Le site IslamHouse permet de les reprendre en citant la source. Elles jouent déjà dans les leçons : touchez pour les entendre.</p>
+    <p>Voici celles que j'ai trouvées. On a le droit de les reprendre, et la source est écrite sous chacune. Elles jouent déjà dans les leçons : touchez pour les entendre.</p>
     <div id="trouvees"></div>
     <h3 class="sous-h">Votre lecteur, quand vous voulez</h3>
     <p>Il dit chaque son une seule fois, et sa voix prend aussitôt la place de l'autre, partout. Essayez : une lettre suffit pour juger.</p>

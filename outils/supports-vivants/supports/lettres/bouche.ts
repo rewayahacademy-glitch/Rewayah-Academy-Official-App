@@ -114,10 +114,11 @@ export class Bouche {
   surLettre: (n: Nom) => void = () => {};
   /** Sans aide : l'élève place la langue, ou ferme les lèvres, et lâche. Rend la lettre qu'il a faite. */
   essai(): Promise<Nom> {
-    const { p, ok } = promesse<Nom>(); this.anneau.setAttribute("opacity", "1"); this.doigtLevre.setAttribute("opacity", "1"); let tient = false, garde: ReturnType<typeof setTimeout> | null = null;
+    // Chaque essai part du repos : une langue restée entre les dents empêcherait de fermer les lèvres.
+    this.montre(null); const { p, ok } = promesse<Nom>(); this.anneau.setAttribute("opacity", "1"); this.doigtLevre.setAttribute("opacity", "1"); let tient = false, garde: ReturnType<typeof setTimeout> | null = null;
     const rendre = (n: Nom) => { if (garde) clearTimeout(garde); this.anneau.setAttribute("opacity", "0"); this.doigtLevre.setAttribute("opacity", "0"); lache(); ok(n); };
     const lache = this.m.prise(this.e, {
-      bas: (q) => { if (Math.hypot(q.x - this.lx.x, q.y - this.ly.x) < 120) { tient = true; bruit("appui-1"); return true; } if (Math.hypot(q.x - 792, q.y - 520) < 130) { this.lev.c = 1; this.allume("ba"); bruit("appui-1"); setTimeout(() => { this.lev.c = 0; this.lev.v -= 14; this.poufs.push({ x: 806, y: 466, t: 0, f: 1 }); bruit("bulle-1", 1.3); rendre("ba"); }, 260); return true; } },
+      bas: (q) => { const levres = Math.hypot(q.x - 792, q.y - 520); if (levres > 90 && Math.hypot(q.x - this.lx.x, q.y - this.ly.x) < 130) { tient = true; bruit("appui-1"); return true; } if (levres < 130) { this.lev.c = 1; this.allume("ba"); bruit("appui-1"); setTimeout(() => { this.lev.c = 0; this.lev.v -= 14; this.poufs.push({ x: 806, y: 466, t: 0, f: 1 }); bruit("bulle-1", 1.3); rendre("ba"); }, 260); return true; } },
       bouge: (q) => { if (!tient) return; const t = { x: borne(q.x - 26, 560, 782), y: borne(q.y - 20, 366, 560) }, a = (["ta", "tha"] as const).find((n) => Math.hypot(t.x - LIEU[n].x, t.y - LIEU[n].y) < 42), c = a ? LIEU[a] : t; this.lx.c = c.x; this.ly.c = c.y; const avant = this.lettre; this.allume(a ?? null); if (a !== avant) { if (garde) clearTimeout(garde); garde = a ? setTimeout(() => { tient = false; rendre(a); }, 620) : null; } },
       haut: () => { if (!tient) return; tient = false; if (this.lettre === "ta" || this.lettre === "tha") rendre(this.lettre); else { this.lx.c = LIEU.repos.x; this.ly.c = LIEU.repos.y; } },
     });

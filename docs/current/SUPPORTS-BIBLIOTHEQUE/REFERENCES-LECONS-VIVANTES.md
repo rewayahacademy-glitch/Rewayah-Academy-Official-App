@@ -37,6 +37,7 @@ est protégé. L'ordre des leçons reste celui du programme de l'académie.
 | de Graaff et ses collègues, 2007 | L'image aide surtout si on la retire peu à peu | L'image s'efface, la lettre reste |
 | Longcamp et ses collègues, 2005 | Écrire à la main fait mieux reconnaître une lettre que la taper | L'élève écrit la lettre du doigt |
 | James et Engelhardt, 2012 | C'est l'écriture libre qui éveille le circuit de la lecture, plus que repasser sur un trait | Après le modèle, il écrit de mémoire, puis il compare |
+| Roediger et Karpicke, 2006 (https://pubmed.ncbi.nlm.nih.gov/16507066/) | Se tester fait mieux retenir, une semaine plus tard, que relire (chez des étudiants) | Chaque étape finit par une question sans aide, et ce qui résiste revient avant la fin |
 
 ## Les vraies voix : d'où elles viennent, et le droit de s'en servir
 
@@ -45,8 +46,13 @@ droits sont **entièrement ouverts** ; le visiteur peut utiliser les contenus et
 la source**. Le détail de chaque extrait (page, fichier, début, fin) : `outils/supports-vivants/lecons/lecteur.json`.
 
 **mp3quran.net**, page « confidentialité » (https://www.mp3quran.net/ar/privacy), lue le 22/12/2026 : « All rights are available to everyone, and we allow any
-visitor or developer to copy any material ». Pris là : la sourate 86, de la même lecture d'al-Minshâwî (la sourate 112 y a la même durée au millième), et
-les repères de versets, qui ont servi de contrôle.
+visitor or developer to copy any material ». Pris là : la sourate 86, de la même lecture d'al-Minshâwî (la sourate 112 y a la même durée au millième) ;
+le premier souffle du verset 14:27, pour la leçon des lettres ; et les repères de versets, qui ont servi de contrôle.
+
+**archive.org**, « The Arabic Alphabet 2 », Rima Bitar, 2016 (https://archive.org/details/TheArabicAlphabet2), fiche lue le 22/12/2026 : **CC0 1.0**, domaine
+public, on peut la copier, la modifier et la publier sans rien demander. Pris là : ب ت ث. On la crédite quand même. Seule retouche : la consonne, plus faible que
+la voyelle, est relevée d'environ cinq décibels, pour qu'on l'entende sur un petit téléphone. Vérifié : sa troisième lettre n'est pas un « s » ; entre 6 et 12
+kilohertz, là où siffle un « s », elle est quinze à vingt décibels plus faible que le « س » de la même personne.
 
 - On coupe entre deux paroles, on met à la même force, rien d'autre. Une sourate n'est jamais modifiée.
 - La source est citée sur la page, et le cheikh est nommé quand il récite.

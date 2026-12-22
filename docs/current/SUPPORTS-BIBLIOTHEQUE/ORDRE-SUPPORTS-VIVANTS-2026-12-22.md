@@ -106,4 +106,14 @@ atteindre, sinon ça devient un simple jeu de passe temps. » Sur la leçon adul
 Améliorer les dessins des illustrations (lèvres, langue, dents etc.). Illustrer le plus la partie enfant et ado avec des dessins qui peuvent être associés aux
 lettres, mots, noms, etc. »
 
-Ce qui en a été fait, et ce qui ne l'est pas : `LECONS-VIVANTES-ETAT.md`. Les sources : `REFERENCES-LECONS-VIVANTES.md`.
+**Après avoir fini la leçon des lettres** (le 22/12 au soir, écrit dans la session des vidéos, qui l'a transmis mot pour mot ; dictés : « bas » est « ba »,
+« charger » est « glisser », « les abolitions » sont les ablutions). « J'ai fini avec les lettres. C'est bien, mais la voix, l'audio que tu as choisi, elle
+n'est pas claire. Elle est très étouffée, on ne peut pas apprendre avec ça. Donc moi, je vais aller sur YouTube et chercher une voix très claire qui est libre
+de droit. En plus, les personnages ne doivent pas parler en même temps que la lettre. Quand la lettre parle, quand le son passe, les personnages doivent
+attendre. Par exemple, je clique sur bas, l'audio doit finir de dire bas avant le commentaire des personnages. Sinon, ça ne sert à rien. Et fais attention aussi
+lorsque tu demandes de charger chaque chose sur la lettre qui lui correspond. Ça chevauche un peu. Parfois, ça se mélange. Par exemple, la troisième lettre avec
+les 3 points, elles disparaissent. Je ne sais pas aussi si on peut changer la forme des points. Actuellement, ce sont des carrés. Et adopter des vrais points
+arrondis. Je ne sais pas si c'est faisable. Et il faut aussi revoir le scénario pour qu'on puisse suivre le jeu, l'avancée, la maîtrise, la reconnaissance, tout
+ça logiquement, adapté à chaque âge. Il faut un vrai scénario, quoi. Je vais revoir les abolitions et les autres documents. »
+
+Ce qui en a été fait, et ce qui ne l'est pas : `LECONS-VIVANTES-ETAT.md`. Le scénario : `SCENARIO-LETTRES.md`. Les sources : `REFERENCES-LECONS-VIVANTES.md`.

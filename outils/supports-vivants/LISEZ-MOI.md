@@ -21,6 +21,7 @@ Un support a **deux visages et les mêmes étapes** : la **planche**, que l'ense
 | `moteur/planche.ts`, `direct.ts`, `demo.tsx` | La planche de l'enseignant ; ce que la classe partage en direct ; la démonstration à deux rôles. |
 | `moteur/studio.tsx`, `trouvees.tsx` | Le studio où le lecteur enregistre ; les vraies voix trouvées, à écouter. |
 | `supports/<support>/` | `lecon.ts` (l'élève), `planche.ts` (l'enseignant), et ses dessins. La liste : `supports/index.ts`. |
+| `supports/lettres/carnet.ts` | **Ce qui se remplit pendant une leçon de lettres** : le phare (enfant), le mot du Coran (adolescent), le tableau (adulte). Le scénario : `docs/current/SUPPORTS-BIBLIOTHEQUE/SCENARIO-LETTRES.md`. |
 | `lecons/<leçon>/repliques.py` | Ce qu'ils disent, scène par scène et ton par ton. Il écrit `repliques.json`. `lecons/commun` : ce qui sert partout. |
 | `lecons/<leçon>/mesures.json`, `lecteur-mesures.json` | Des nombres seulement : débuts, mots, lèvres. |
 | `lecons/lecteur.json` | **Les vraies voix** : d'où vient chaque son, où il commence, à qui le créditer. |
@@ -40,6 +41,8 @@ node page/construire.mjs sortie               # sortie/ n'est jamais versionné
 
 ```
 bash essais/tous.sh <adresse> <dossier>       # le robot fait ce que la main lui montre : s'il va au bout, la main montre juste
+PARLE=1 node essais/robot.js <adresse> lettres enfant      # à vitesse normale : jamais un personnage par-dessus la vraie voix
+node essais/rien-ne-se-cache.js <adresse>     # un doigt maladroit glisse les images : aucun point de lettre ne disparaît
 node essais/deux-appareils.js <adresse>       # l'enseignant sur un appareil, l'élève sur l'autre
 node essais/studio.js <adresse> <dossier>     # enregistrer, découper une liste, entendre aussitôt
 ```
@@ -81,4 +84,7 @@ bash voix/ranger.sh garder sortie             # tout ranger dans le dépôt priv
 5. **Rien ne descend jusqu'à la cheville** chez un homme ; la prière se fait comme le livret du cheikh Ibn Baz la décrit ; aucune plaisanterie pendant une position
    ou une récitation ; aucun prophète, ange ou compagnon.
 6. Pour un débutant, **une seule chose à la fois** : une parole par position, trois ou quatre lignes par page.
-7. Les mots de Rewayah : compétence `mots-rewayah`. Pas de musique, pas de cloche.
+7. **Un seul son à la fois** : tout son du lecteur passe par `lecteurParle` (`moteur/voix.ts`), qui fait taire les personnages et les bruits, puis les laisse
+   reprendre. Un support n'a rien à écrire pour cela.
+8. **Rien ne recouvre une lettre.** Les points de nos leçons sont ronds (`arabeRond`, `Lettre`) ; ceux du Coran restent ceux de sa police.
+9. Les mots de Rewayah : compétence `mots-rewayah`. Pas de musique, pas de cloche.

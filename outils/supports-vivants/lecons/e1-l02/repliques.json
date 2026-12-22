@@ -8,7 +8,6 @@
    "e5",
    "e6",
    "e8",
-   "e10",
    "e11",
    "e12",
    "e13",
@@ -52,13 +51,6 @@
  },
  "scenes": {
   "e1": [
-   {
-    "id": "e01",
-    "qui": "k",
-    "texte": "Te revoilà ! On t'attendait.",
-    "s": "enthousiaste",
-    "e": "sourire"
-   },
    {
     "id": "e02",
     "qui": "b",
@@ -234,13 +226,6 @@
   ],
   "e4": [
    {
-    "id": "e30",
-    "qui": "k",
-    "texte": "Et maintenant, on les fabrique avec la bouche !",
-    "s": "enthousiaste",
-    "e": "sourire"
-   },
-   {
     "id": "e31",
     "qui": "b",
     "texte": "Pour b, ferme tes deux lèvres, comme un poisson.",
@@ -282,21 +267,6 @@
     "qui": "k",
     "texte": "C'est vrai. La langue entre les dents, et tu souffles doucement. À toi !",
     "s": "amuse toi:invite"
-   },
-   {
-    "id": "e37",
-    "qui": "b",
-    "texte": "Moi, je ne te la dis pas : je suis un dessin !",
-    "s": "amuse",
-    "e": "sourire",
-    "g": "coeur"
-   },
-   {
-    "id": "e38",
-    "qui": "k",
-    "texte": "Le vrai son, c'est une vraie voix qui te l'apprendra.",
-    "s": "tendre",
-    "e": "tendre"
    }
   ],
   "e5": [
@@ -389,13 +359,6 @@
   ],
   "e6": [
    {
-    "id": "e60",
-    "qui": "k",
-    "texte": "Le soir tombe, les bateaux rentrent au port. Range chacun chez lui !",
-    "s": "tendre",
-    "e": "sourire"
-   },
-   {
     "id": "e61",
     "qui": "b",
     "texte": "Oui, bien vu ! | C'est ça ! | Encore un ! | Et hop, au port !",
@@ -409,26 +372,6 @@
     "texte": "Bravo ! | Exactement ! | Tu as l'œil !",
     "dit": "Bravo ! Exactement ! Tu as l'œil !",
     "s": "enthousiaste",
-    "e": "sourire"
-   },
-   {
-    "id": "e63",
-    "qui": "b",
-    "texte": "Tout le monde est rentré, et personne n'a coulé !",
-    "s": "rire",
-    "e": "rire"
-   },
-   {
-    "id": "e70",
-    "qui": "k",
-    "texte": "À toi d'en dessiner une. Pose ton doigt à droite, et glisse !",
-    "s": "invite"
-   },
-   {
-    "id": "e71",
-    "qui": "b",
-    "texte": "Oh, le beau bateau ! Et maintenant, ses points. C'est toi qui choisis !",
-    "s": "surpris bateau:enthousiaste",
     "e": "sourire"
    },
    {
@@ -447,13 +390,6 @@
    }
   ],
   "e8": [
-   {
-    "id": "e80",
-    "qui": "k",
-    "texte": "Et maintenant, un vrai mot du Coran. Nos trois sœurs y sont !",
-    "s": "tendre",
-    "e": "tendre"
-   },
    {
     "id": "e81",
     "qui": "b",
@@ -521,69 +457,6 @@
     "vif": 1
    }
   ],
-  "e10": [
-   {
-    "id": "e100",
-    "qui": "k",
-    "texte": "Aujourd'hui, quatre missions. Et à chaque mission accomplie, une porte s'allume !",
-    "s": "enthousiaste",
-    "g": "ouvertes"
-   },
-   {
-    "id": "e101",
-    "qui": "b",
-    "texte": "Quatre ? Et le goûter, il est derrière quelle porte ?",
-    "s": "interroge",
-    "e": "amuse"
-   },
-   {
-    "id": "e102",
-    "qui": "k",
-    "texte": "Derrière la quatrième, Bilal.",
-    "s": "complice",
-    "e": "gene",
-    "vif": 1
-   },
-   {
-    "id": "e103",
-    "qui": "b",
-    "texte": "Alors on se dépêche ! Euh… on s'applique, je veux dire.",
-    "s": "gene",
-    "e": "amuse",
-    "vif": 1
-   },
-   {
-    "id": "e160",
-    "qui": "k",
-    "texte": "Une porte s'allume ! | Et de deux ! | Et de trois ! | La dernière porte !",
-    "dit": "Une porte s'allume ! Et de deux ! Et de trois ! La dernière porte !",
-    "s": "enthousiaste",
-    "e": "sourire"
-   },
-   {
-    "id": "e164",
-    "qui": "k",
-    "texte": "Toutes les portes sont allumées. Cette leçon est à toi !",
-    "s": "enthousiaste",
-    "e": "sourire",
-    "g": "ouvertes"
-   },
-   {
-    "id": "e165",
-    "qui": "b",
-    "texte": "Et moi, j'ai droit à mon goûter ?",
-    "s": "invite",
-    "e": "amuse"
-   },
-   {
-    "id": "e166",
-    "qui": "k",
-    "texte": "J'avais promis. Vas-y !",
-    "s": "rire",
-    "e": "enthousiaste",
-    "vif": 1
-   }
-  ],
   "e11": [
    {
     "id": "e110",
@@ -624,25 +497,11 @@
     "e": "tendre"
    },
    {
-    "id": "e161",
-    "qui": "b",
-    "texte": "Encore un petit tour, et la porte s'allume.",
-    "s": "invite",
-    "e": "sourire"
-   },
-   {
     "id": "e162",
     "qui": "k",
     "texte": "Il y a une lettre qui se cache encore. On la cherche ensemble ?",
     "s": "invite",
     "e": "sourire"
-   },
-   {
-    "id": "e163",
-    "qui": "b",
-    "texte": "Neuf sur dix ! Moi, à ton âge, je confondais encore mes chaussures.",
-    "s": "rire",
-    "e": "amuse"
    }
   ],
   "e12": [
@@ -1012,13 +871,6 @@
     "texte": "À toi. Mets ta main devant ta bouche : tu dois sentir l'air.",
     "s": "amuse toi:invite",
     "e": "sourire"
-   },
-   {
-    "id": "a23",
-    "qui": "k",
-    "texte": "Et pour le vrai son, il faut une vraie voix. Nous, on est des dessins.",
-    "s": "tendre",
-    "e": "sourire"
    }
   ],
   "a3": [
@@ -1111,13 +963,6 @@
     "s": "sourire"
    },
    {
-    "id": "a51",
-    "qui": "b",
-    "texte": "Propre. Pose les points : c'est toi qui choisis la lettre.",
-    "s": "enthousiaste",
-    "e": "sourire"
-   },
-   {
     "id": "a52",
     "qui": "k",
     "texte": "Et maintenant, une enquête. Voici la Fatiha.",
@@ -1190,36 +1035,6 @@
   ],
   "a10": [
    {
-    "id": "a100",
-    "qui": "k",
-    "texte": "Quatre objectifs aujourd'hui. Pas un de moins.",
-    "s": "sourire",
-    "e": "interroge"
-   },
-   {
-    "id": "a101",
-    "qui": "b",
-    "texte": "Et si je les ai déjà ?",
-    "s": "complice",
-    "e": "interroge"
-   },
-   {
-    "id": "a102",
-    "qui": "k",
-    "texte": "Alors montre, au lieu de parler.",
-    "s": "complice",
-    "e": "gene",
-    "vif": 1
-   },
-   {
-    "id": "a160",
-    "qui": "k",
-    "texte": "Premier objectif : atteint. | Deuxième. | Troisième. | Quatrième. Complet !",
-    "dit": "Premier objectif : atteint. Deuxième. Troisième. Quatrième. Complet !",
-    "s": "sourire",
-    "e": "sourire"
-   },
-   {
     "id": "a161",
     "qui": "b",
     "texte": "Il en faut neuf sur dix. On refait un tour ?",
@@ -1232,22 +1047,6 @@
     "texte": "Une lettre résiste encore. On la reprend, seule.",
     "s": "reflexion",
     "e": "tendre"
-   },
-   {
-    "id": "a163",
-    "qui": "b",
-    "texte": "D'accord. Là, je suis impressionné.",
-    "s": "surpris",
-    "e": "sourire",
-    "vif": 1
-   },
-   {
-    "id": "a164",
-    "qui": "k",
-    "texte": "Attends la suite.",
-    "s": "complice",
-    "e": "amuse",
-    "vif": 1
    }
   ],
   "a11": [
@@ -1563,14 +1362,6 @@
     "texte": "Essayez, la main devant la bouche. Vous devez sentir l'air.",
     "s": "invite",
     "e": "sourire"
-   },
-   {
-    "id": "d23",
-    "qui": "b",
-    "texte": "Nous, nous sommes des dessins. Le vrai son, c'est une vraie voix qui vous l'apprendra.",
-    "s": "tendre",
-    "e": "tendre",
-    "g": "coeur"
    }
   ],
   "d3": [
@@ -1642,13 +1433,6 @@
     "qui": "k",
     "texte": "Écrivez-la du doigt. En arabe, on part de la droite.",
     "s": "invite"
-   },
-   {
-    "id": "d40",
-    "qui": "b",
-    "texte": "C'est une belle ligne. Posez les points que vous voulez.",
-    "s": "sourire",
-    "e": "sourire"
    }
   ],
   "d4": [
@@ -1726,36 +1510,6 @@
   ],
   "d10": [
    {
-    "id": "d100",
-    "qui": "k",
-    "texte": "Quatre objectifs pour aujourd'hui. Vous saurez exactement lesquels sont atteints.",
-    "s": "sourire",
-    "e": "tendre"
-   },
-   {
-    "id": "d101",
-    "qui": "b",
-    "texte": "Moi, j'en ai un cinquième : ne pas me tromper devant vous.",
-    "s": "complice",
-    "e": "amuse"
-   },
-   {
-    "id": "d102",
-    "qui": "k",
-    "texte": "Celui-là est ambitieux.",
-    "s": "complice",
-    "e": "gene",
-    "vif": 1
-   },
-   {
-    "id": "d160",
-    "qui": "k",
-    "texte": "Premier objectif atteint. | Le deuxième aussi. | Et le troisième. | Les quatre sont atteints.",
-    "dit": "Premier objectif atteint. Le deuxième aussi. Et le troisième. Les quatre sont atteints.",
-    "s": "sourire",
-    "e": "sourire"
-   },
-   {
     "id": "d161",
     "qui": "b",
     "texte": "Il en faut neuf sur dix. On refait un tour ?",
@@ -1768,13 +1522,6 @@
     "texte": "Une lettre résiste encore. Reprenons-la, seule.",
     "s": "tendre",
     "e": "tendre"
-   },
-   {
-    "id": "d163",
-    "qui": "b",
-    "texte": "Et vous n'avez même pas eu besoin de moi.",
-    "s": "amuse",
-    "e": "sourire"
    }
   ],
   "d11": [
