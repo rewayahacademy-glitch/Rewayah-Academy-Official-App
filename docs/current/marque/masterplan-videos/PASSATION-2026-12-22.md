@@ -62,7 +62,7 @@ le style à la session des supports.** Son message entier : §00 bis. Où en est
 | Publier deux par jour, quotas gratuits | commencé : la 36 est en ligne sur trois réseaux ; dates jusqu'au bout dans `plan.json` |
 | Mots-dièse, descriptions | fait pour toutes ; les titres YouTube manquaient pour 102 vidéos, écrits le soir même |
 | Autres outils gratuits | YouTube relié ; Instagram possible en janvier (vingt par mois avec Metricool), s'il dit oui |
-| Style transmis aux supports, puis ses remarques sur leurs leçons | fait, mot pour mot, le 22/12 au soir |
+| Style transmis aux supports, puis ses remarques sur leurs leçons | fait, mot pour mot, le 22/12 au soir : lettres, ablutions, Coran (`docs/current/SUPPORTS-BIBLIOTHEQUE/PAROLES-DIRECTEUR-2026-12-22-SOIR.md`) |
 | Session de la mini-série | lancée, elle travaille |
 
 ## 00 bis. Le message du directeur du 22/12/2026 (après avoir gardé les 78 vidéos), mot pour mot
