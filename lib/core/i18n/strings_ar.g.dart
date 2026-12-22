@@ -11335,7 +11335,7 @@ class _Traductions$contrats$identite$ar extends Traductions$contrats$identite$fr
 	@override String get effacerNaissance => 'حذف تاريخ الميلاد';
 	@override String get effacerNationalite => 'حذف الجنسية';
 	@override String get enregistrer => 'حفظ';
-	@override String get fait => 'حُفظت بياناتك.';
+	@override String get fait => 'حُدِّثت بياناتك.';
 	@override String get erreurNom => 'اكتب اسمك الكامل بالحروف اللاتينية.';
 	@override String get erreurAdresse => 'اكتب عنوانًا لا يقلّ عن 5 أحرف ولا يزيد على 200 حرف.';
 	@override String get erreurPiece => 'اكتب خانتين إلى أربع خانات.';
@@ -18099,7 +18099,7 @@ class _Traductions$fichePartage$fait$ar extends Traductions$fichePartage$fait$fr
 
 	// Translations
 	@override String get impression => 'فُتحت نافذة الطباعة في المتصفح.';
-	@override String get enregistrement => 'حُفظت صورة البطاقة.';
+	@override String get enregistrement => 'نُزِّلت صورة البطاقة على جهازك.';
 	@override String get partage => 'أُرسلت القصة.';
 	@override String get pdf => 'ملف PDF للبطاقة جاهز.';
 }
