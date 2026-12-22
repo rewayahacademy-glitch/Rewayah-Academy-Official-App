@@ -14,6 +14,10 @@ import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/controle_segmente.dart';
 import '../carte_membre/textes_carte.dart' show dateCarte;
 
+/// Largeur a partir de laquelle les pages des contrats se posent en deux
+/// colonnes.
+const double largeurColonnesContrat = 900;
+
 /// La langue dans laquelle un contrat s'ouvre : celle de l'interface.
 LangueCarte langueDeLecture() => LangueCarte.values.firstWhere(
   (LangueCarte l) => l.name == LocaleSettings.currentLocale.languageCode,
@@ -36,6 +40,10 @@ String nomFonction(FonctionSignataire f) => switch (f) {
     t.contrats.fonctions.fondateurDirecteur,
   FonctionSignataire.representant => t.contrats.fonctions.representant,
 };
+
+/// [mot] en tete d'une ligne : « Directeur ».
+String enTete(String mot) =>
+    mot.isEmpty ? mot : mot[0].toUpperCase() + mot.substring(1);
 
 /// « À signer avant le 5 janvier 2027 ».
 String echeanceContrat(ContratALire c) => switch (c.signerAvant) {
@@ -138,7 +146,7 @@ class PointsContrat extends StatelessWidget {
   const PointsContrat({required this.points, required this.langue, super.key});
 
   /// Les points, dans l'ordre.
-  final List<({String titre, String texte})> points;
+  final List<PointContrat> points;
 
   /// Leur langue.
   final LangueCarte langue;
@@ -152,8 +160,7 @@ class PointsContrat extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          for (final (int i, ({String titre, String texte}) p)
-              in points.indexed) ...<Widget>[
+          for (final (int i, PointContrat p) in points.indexed) ...<Widget>[
             if (i > 0) Ecart.vLg,
             TexteSansCoupure(p.titre, style: textes.titleSmall),
             Ecart.vXs,
@@ -215,16 +222,17 @@ class ChoixLangueContrat extends StatelessWidget {
 }
 
 /// Ouvre un texte en entier, sur la surface de lecture de l'application.
+/// [version] : celle du texte, quand la page la connait.
 Future<void> ouvrirTexteContrat(
   BuildContext context, {
   required String titre,
-  required String version,
   required WidgetBuilder texte,
+  String? version,
   WidgetBuilder? actions,
 }) => AppBottomSheet.ouvrirLecture<void>(
   context,
   titre: titre,
-  sousTitre: t.contrats.version(version: version),
+  sousTitre: version == null ? null : t.contrats.version(version: version),
   libelleFermer: t.commun.fermer,
   actions: actions,
   constructeur: (BuildContext contexte) =>

@@ -170,11 +170,11 @@ class ContratsDirectionSupabase implements PortContratsDirection {
   );
 
   @override
-  Future<List<PieceLue>> apercu(
+  Future<ApercuContrat> apercu(
     SorteContratComplet sorte,
     String version,
     LangueCarte langue,
-  ) async => piecesDepuis(
+  ) async => apercuDepuis(
     await _appelerContrat(_client, 'contrat_apercu', <String, Object?>{
       'p_sorte': sorte.valeurBase,
       'p_version': version,

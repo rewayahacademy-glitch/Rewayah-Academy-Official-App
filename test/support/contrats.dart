@@ -311,6 +311,9 @@ class FauxPortContratsDirection implements PortContratsDirection {
   /// Ce que la prochaine demande leve.
   Exception? refus;
 
+  /// La reponse de `contrat_apercu` ; un exemple court sinon.
+  Object? Function(LangueCarte langue)? apercuJson;
+
   /// Les mises en vigueur recues.
   final List<(SorteContratComplet, String, FonctionSignataire)> gestes = [];
 
@@ -321,11 +324,13 @@ class FauxPortContratsDirection implements PortContratsDirection {
   }
 
   @override
-  Future<List<PieceLue>> apercu(
+  Future<ApercuContrat> apercu(
     SorteContratComplet sorte,
     String version,
     LangueCarte langue,
-  ) async => piecesDepuis(contratALireJson(langue: langue.name));
+  ) async => apercuDepuis(
+    apercuJson?.call(langue) ?? contratALireJson(langue: langue.name),
+  );
 
   @override
   Future<ContratsDirection> mettreEnVigueur({

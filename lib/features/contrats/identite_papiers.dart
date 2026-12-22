@@ -215,11 +215,14 @@ class _EtatFormulaire extends ConsumerState<_Formulaire> {
           onChoix: (DateTime d) => setState(() => _naissance = d),
         ),
         if (_naissance != null)
-          LienFleche(
-            libelle: i.effacerNaissance,
-            fleche: false,
-            alignerEnDebut: true,
-            onPress: () => setState(() => _naissance = null),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              libelle: i.effacerNaissance,
+              fleche: false,
+              alignerEnDebut: true,
+              onPress: () => setState(() => _naissance = null),
+            ),
           ),
         Ecart.vXl,
         CarteLignes(

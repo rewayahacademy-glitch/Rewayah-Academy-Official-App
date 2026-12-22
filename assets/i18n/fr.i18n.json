@@ -1497,6 +1497,8 @@
       "titre": "Vous avez signé",
       "phrase": "Le {date} à {heure}, sous le nom {nom}.",
       "phraseSansNom": "Le {date} à {heure}.",
+      "academie": "Pour l'académie : {nom}, {fonction}, le {date}",
+      "annexe": "Signée avec le contrat, le {date}",
       "exemplaire": "Télécharger ou imprimer",
       "remplace": "Remplacé par une version plus récente",
       "fini": "Contrat terminé",
@@ -1562,8 +1564,8 @@
       "prete": "Prêt. Il n'est encore demandé à personne.",
       "enVigueur": "En vigueur depuis le {date}, signé par {nom}.",
       "signatures(plural, param=n)": {
-        "one": "{signes} signature sur {n} personne concernée",
-        "other": "{signes} signatures sur {n} personnes concernées"
+        "one": "Signatures : {signes} sur {n} personne concernée",
+        "other": "Signatures : {signes} sur {n} personnes concernées"
       },
       "lire": "Lire le texte",
       "lireIntro": "Les nombres viennent des réglages d'aujourd'hui. Les noms s'écrivent au moment de signer.",
@@ -1589,7 +1591,7 @@
       },
       "echec": "La mise en vigueur n'est pas confirmée. Rechargez la page pour voir l'état du contrat, puis réessayez.",
       "erreur": "Les contrats n'ont pas pu être lus. Réessayez dans un instant.",
-      "personnes": "Qui a signé",
+      "personnes": "Personnes concernées",
       "pasSigne": "Pas encore signé",
       "ancien": "Ancien accord signé le {date}",
       "attendre": "Veut attendre la fin du délai pour changer d'avis avant de commencer les cours",
@@ -12309,7 +12311,6 @@
       "contratAucun": "Aucun contrat enregistré",
       "contratAucunDetail": "Votre dossier n'est pas encore passé par la signature.",
       "contratErreur": "Vos contrats n'ont pas pu être lus.",
-      "contratLectureSeule": "Ces pièces sont en lecture seule.",
       "personnel": "Mes réglages",
       "deconnexionQuestion": "Se déconnecter de cet appareil\u00a0?",
       "deconnexionConfirmer": "Me déconnecter maintenant",

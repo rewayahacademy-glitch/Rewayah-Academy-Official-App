@@ -36,7 +36,6 @@ import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/zone_saisie.dart';
 import '../carte_membre/textes_carte.dart' show dateCarte;
-import 'contrat_signe.dart' show TexteDeServeur;
 import 'texte_contrat.dart';
 
 /// Les cles de la page, pour les tests.
@@ -67,10 +66,6 @@ abstract final class ClesContratsDirection {
   static Key personne(String profilId) =>
       ValueKey<String>('contrats-personne-$profilId');
 }
-
-/// Largeur a partir de laquelle les textes et les personnes se posent cote a
-/// cote.
-const double _largeurColonnes = 900;
 
 /// Les personnes montrees a la fois.
 const int _parPage = 20;
@@ -145,7 +140,7 @@ class _Contenu extends StatelessWidget {
                     ? 0
                     : AppSpacing.section,
               ),
-              child: _sorte(v, large: c.maxWidth >= _largeurColonnes),
+              child: _sorte(v, large: c.maxWidth >= largeurColonnesContrat),
             ),
       ],
     ),
@@ -216,18 +211,21 @@ class _Version extends StatelessWidget {
               ],
               if (v.enVigueurLe == null) ...<Widget>[
                 Ecart.vLg,
-                ActionPrincipale(
-                  key: ClesContratsDirection.signer(v.sorte),
-                  libelle: d.signer,
-                  pleineLargeur: false,
-                  onPress: () => unawaited(
-                    AppBottomSheet.ouvrir<void>(
-                      context,
-                      titre: d.signer,
-                      constructeur: (BuildContext _) => _FeuilleSignature(
-                        version: v,
-                        concernees: concernees,
-                        jours: contrats.delaiJours ?? 0,
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ActionPrincipale(
+                    key: ClesContratsDirection.signer(v.sorte),
+                    libelle: d.signer,
+                    pleineLargeur: false,
+                    onPress: () => unawaited(
+                      AppBottomSheet.ouvrir<void>(
+                        context,
+                        titre: d.signer,
+                        constructeur: (BuildContext _) => _FeuilleSignature(
+                          version: v,
+                          concernees: concernees,
+                          jours: contrats.delaiJours ?? 0,
+                        ),
                       ),
                     ),
                   ),
@@ -250,7 +248,7 @@ class _Version extends StatelessWidget {
                     ouvrirTexteContrat(
                       context,
                       titre: nomPiece(p),
-                      version: v.version,
+                      version: p == PieceContrat.contrat ? v.version : null,
                       texte: (BuildContext _) => _Apercu(version: v, piece: p),
                     ),
                   ),
@@ -292,21 +290,47 @@ class _EtatApercu extends State<_Apercu> {
           onChange: (LangueCarte l) => setState(() => _langue = l),
         ),
         Ecart.vLg,
-        TexteDeServeur(
-          lecture: (WidgetRef ref) => ref.watch(apercuContratProvider(cle)),
-          relire: (WidgetRef ref) => ref.invalidate(apercuContratProvider(cle)),
-          piece: widget.piece,
-          langue: _langue,
-          avant: Text(
-            t.contrats.direction.lireIntro,
-            style: AppPalette.of(context).inkMuted.applyTo(
-              Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
-            ),
-          ),
+        Consumer(
+          builder: (BuildContext _, WidgetRef ref, Widget? _) =>
+              BlocAsynchrone<ApercuContrat>(
+                valeur: ref.watch(apercuContratProvider(cle)),
+                squelette: const Skeleton.texte(lignes: 12),
+                titreEchec: t.contrats.direction.erreur,
+                onReessayer: () => ref.invalidate(apercuContratProvider(cle)),
+                construire: (ApercuContrat a) => _texte(context, a),
+              ),
         ),
       ],
     );
   }
+
+  Widget _texte(BuildContext context, ApercuContrat a) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      Text(
+        t.contrats.direction.lireIntro,
+        style: AppPalette.of(context).inkMuted.applyTo(
+          Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+        ),
+      ),
+      Ecart.vLg,
+      // Ce que la personne lira d'abord.
+      if (widget.piece == PieceContrat.contrat &&
+          a.points.isNotEmpty) ...<Widget>[
+        SectionHeader(titre: t.contrats.points),
+        Ecart.vMd,
+        AppCard(
+          child: PointsContrat(points: a.points, langue: _langue),
+        ),
+        Ecart.vXl,
+        SectionHeader(titre: t.contrats.texte),
+        Ecart.vMd,
+      ],
+      for (final PieceLue p in a.pieces)
+        if (p.piece == widget.piece)
+          TexteContrat(texte: p.texte, langue: _langue),
+    ],
+  );
 }
 
 /// Signer pour l'academie : ce que cela declenche, puis le nom et la fonction.
@@ -411,7 +435,7 @@ class _EtatFeuilleSignature extends ConsumerState<_FeuilleSignature> {
               OptionChoix(
                 cle: ClesContratsDirection.fonction(x),
                 valeur: x.valeurBase,
-                libelle: nomFonction(x),
+                libelle: enTete(nomFonction(x)),
               ),
           ],
           onChange: (ReponseChoix r) => setState(

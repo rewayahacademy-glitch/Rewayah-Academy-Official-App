@@ -659,7 +659,6 @@ libelle-sans-source|assets/i18n/fr.i18n.json|enseignant.profil.contratAucun : Au
 libelle-sans-source|assets/i18n/fr.i18n.json|enseignant.profil.contratAucunDetail : Votre dossier n'est pas encore passé par la signature.
 libelle-sans-source|assets/i18n/fr.i18n.json|enseignant.profil.contratDetail : Version {version}, accepté le {date}
 libelle-sans-source|assets/i18n/fr.i18n.json|enseignant.profil.contratErreur : Vos contrats n'ont pas pu être lus.
-libelle-sans-source|assets/i18n/fr.i18n.json|enseignant.profil.contratLectureSeule : Ces pièces sont en lecture seule : un contrat qui s'édite depuis l'écran de la personne qu'il engage n'est plus un contrat.
 libelle-sans-source|assets/i18n/fr.i18n.json|enseignant.profil.contratSection : Contrat et accusés
 libelle-sans-source|assets/i18n/fr.i18n.json|enseignant.profil.deconnexionConsequence : Votre journée, vos créneaux et vos cahiers restent enregistrés. Il faudra un nouveau lien de connexion pour revenir.
 libelle-sans-source|assets/i18n/fr.i18n.json|enseignant.profil.deconnexionQuestion : Se déconnecter de cet appareil ?

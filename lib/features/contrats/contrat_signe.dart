@@ -132,123 +132,141 @@ class _EtatVueContratSigne extends ConsumerState<VueContratSigne> {
               const <ContratSigne>[])
         if (x.id != c.id) x,
     ];
-    return Column(
-      key: _tete,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        AppCard(
-          key: ClesContratSigne.carte,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(s.titre, style: textes.titleMedium),
-                    ),
+    final List<Widget> etat = <Widget>[
+      AppCard(
+        key: ClesContratSigne.carte,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(s.titre, style: textes.titleMedium),
                   ),
-                  if (_pastille(c.etat) case final String mot) ...<Widget>[
-                    Ecart.hSm,
-                    StatusPill(libelle: mot, ton: TonEtat.neutre),
-                  ],
+                ),
+                if (_pastille(c.etat) case final String mot) ...<Widget>[
+                  Ecart.hSm,
+                  StatusPill(libelle: mot, ton: TonEtat.neutre),
                 ],
-              ),
-              Ecart.vXs,
-              Text(switch (c.nom) {
-                final String nom => s.phrase(
-                  date: date,
-                  heure: heure,
-                  nom: isolerSens(nom),
-                ),
-                null => s.phraseSansNom(date: date, heure: heure),
-              }, style: textes.bodyLarge),
-              if (c.academie case final SignatureAcademie a) ...<Widget>[
-                Ecart.vSm,
-                Text(
-                  t.contrats.parties.academieSigne(
-                    nom: isolerSens(a.nom),
-                    fonction: nomFonction(a.fonction),
-                    date: dateCarte(t, a.le.toLocal()),
-                  ),
-                  style: AppPalette.of(context).inkMuted
-                      .applyTo(textes.bodyMedium ?? const TextStyle()),
-                ),
               ],
-              Ecart.vLg,
-              ActionPrincipale(
+            ),
+            Ecart.vXs,
+            Text(switch (c.nom) {
+              final String nom => s.phrase(
+                date: date,
+                heure: heure,
+                nom: isolerSens(nom),
+              ),
+              null => s.phraseSansNom(date: date, heure: heure),
+            }, style: textes.bodyLarge),
+            if (c.academie case final SignatureAcademie a) ...<Widget>[
+              Ecart.vSm,
+              Text(
+                s.academie(
+                  nom: isolerSens(a.nom),
+                  fonction: nomFonction(a.fonction),
+                  date: dateCarte(t, a.le.toLocal()),
+                ),
+                style: AppPalette.of(context).inkMuted
+                    .applyTo(textes.bodyMedium ?? const TextStyle()),
+              ),
+            ],
+            Ecart.vLg,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ActionPrincipale(
                 key: ClesContratSigne.exemplaire,
                 libelle: s.exemplaire,
                 pleineLargeur: false,
                 onPress: () => ouvrirExemplaire(context, ref, c),
               ),
-            ],
-          ),
+            ),
+          ],
+        ),
+      ),
+      if (c.sorte == SorteContratComplet.enseignant) ...<Widget>[
+        Ecart.vLg,
+        GroupeReglages(
+          lignes: <LigneRubrique>[
+            LigneRubrique(
+              cle: ClesContratSigne.identite,
+              icone: AppIcons.profil,
+              libelle: t.contrats.identite.ligne,
+              legende: t.contrats.identite.ligneDetail,
+              onPress: () => unawaited(ouvrirIdentitePapiers(context)),
+            ),
+          ],
+        ),
+      ],
+    ];
+    final List<Widget> lecture = <Widget>[
+      if (c.langues.length > 1) ...<Widget>[
+        ChoixLangueContrat(
+          langues: c.langues,
+          valeur: _langue,
+          onChange: (LangueCarte l) => setState(() => _langue = l),
         ),
         Ecart.vXl,
-        if (c.langues.length > 1) ...<Widget>[
-          ChoixLangueContrat(
-            langues: c.langues,
-            valeur: _langue,
-            onChange: (LangueCarte l) => setState(() => _langue = l),
-          ),
-          Ecart.vXl,
+      ],
+      SectionHeader(titre: t.contrats.texte),
+      Ecart.vMd,
+      GroupeReglages(
+        lignes: <LigneRubrique>[
+          for (final PieceContrat p in c.pieces)
+            LigneRubrique(
+              cle: ClesContratSigne.piece(p),
+              icone: AppIcons.document,
+              libelle: nomPiece(p),
+              onPress: () => _relire(c, p, _langue),
+            ),
         ],
-        SectionHeader(titre: t.contrats.texte),
+      ),
+      if (precedents.isNotEmpty) ...<Widget>[
+        Ecart.vXl,
+        SectionHeader(titre: t.contrats.precedents),
         Ecart.vMd,
         GroupeReglages(
           lignes: <LigneRubrique>[
-            for (final PieceContrat p in c.pieces)
+            for (final ContratSigne x in precedents)
               LigneRubrique(
-                cle: ClesContratSigne.piece(p),
+                cle: ClesContratSigne.precedent(x.version),
                 icone: AppIcons.document,
-                libelle: nomPiece(p),
-                onPress: () => _relire(c, p, _langue),
+                libelle: t.contrats.pieces.contrat,
+                legende: s.detail(
+                  date: dateCarte(t, x.signeLe.toLocal()),
+                  version: x.version,
+                ),
+                onPress: () => _relire(
+                  x,
+                  PieceContrat.contrat,
+                  x.langues.contains(_langue)
+                      ? _langue
+                      : x.langues.firstOrNull ?? LangueCarte.fr,
+                ),
               ),
           ],
         ),
-        if (precedents.isNotEmpty) ...<Widget>[
-          Ecart.vXl,
-          SectionHeader(titre: t.contrats.precedents),
-          Ecart.vMd,
-          GroupeReglages(
-            lignes: <LigneRubrique>[
-              for (final ContratSigne x in precedents)
-                LigneRubrique(
-                  cle: ClesContratSigne.precedent(x.version),
-                  icone: AppIcons.document,
-                  libelle: t.contrats.pieces.contrat,
-                  legende: s.detail(
-                    date: dateCarte(t, x.signeLe.toLocal()),
-                    version: x.version,
-                  ),
-                  onPress: () => _relire(
-                    x,
-                    PieceContrat.contrat,
-                    x.langues.contains(_langue)
-                        ? _langue
-                        : x.langues.firstOrNull ?? LangueCarte.fr,
-                  ),
-                ),
-            ],
-          ),
-        ],
-        if (c.sorte == SorteContratComplet.enseignant) ...<Widget>[
-          Ecart.vXl,
-          GroupeReglages(
-            lignes: <LigneRubrique>[
-              LigneRubrique(
-                cle: ClesContratSigne.identite,
-                icone: AppIcons.profil,
-                libelle: t.contrats.identite.ligne,
-                legende: t.contrats.identite.ligneDetail,
-                onPress: () => unawaited(ouvrirIdentitePapiers(context)),
-              ),
-            ],
-          ),
-        ],
       ],
+    ];
+    Widget pile(List<Widget> enfants) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: enfants,
+    );
+    return LayoutBuilder(
+      key: _tete,
+      builder: (BuildContext _, BoxConstraints place) =>
+          place.maxWidth < largeurColonnesContrat
+          ? pile(<Widget>[...etat, Ecart.vXl, ...lecture])
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(child: pile(etat)),
+                Ecart.hXxl,
+                Expanded(child: pile(lecture)),
+              ],
+            ),
     );
   }
 
@@ -263,7 +281,7 @@ class _EtatVueContratSigne extends ConsumerState<VueContratSigne> {
         ouvrirTexteContrat(
           context,
           titre: nomPiece(piece),
-          version: c.version,
+          version: piece == PieceContrat.contrat ? c.version : null,
           texte: (BuildContext _) => TexteDeServeur(
             lecture: (WidgetRef ref) =>
                 ref.watch(texteSigneProvider((c.id, langue))),
@@ -293,7 +311,6 @@ class TexteDeServeur extends ConsumerWidget {
     required this.relire,
     required this.piece,
     required this.langue,
-    this.avant,
     super.key,
   });
 
@@ -309,9 +326,6 @@ class TexteDeServeur extends ConsumerWidget {
   /// Sa langue.
   final LangueCarte langue;
 
-  /// Une phrase avant le texte.
-  final Widget? avant;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       BlocAsynchrone<List<PieceLue>>(
@@ -322,7 +336,6 @@ class TexteDeServeur extends ConsumerWidget {
         construire: (List<PieceLue> l) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            if (avant case final Widget a) ...<Widget>[a, Ecart.vLg],
             for (final PieceLue p in l)
               if (p.piece == piece)
                 TexteContrat(texte: p.texte, langue: langue),

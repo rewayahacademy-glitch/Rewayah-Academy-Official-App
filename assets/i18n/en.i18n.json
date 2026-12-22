@@ -1497,6 +1497,8 @@
       "titre": "You have signed",
       "phrase": "On {date} at {heure}, under the name {nom}.",
       "phraseSansNom": "On {date} at {heure}.",
+      "academie": "For the academy: {nom}, {fonction}, on {date}",
+      "annexe": "Signed with the contract, on {date}",
       "exemplaire": "Download or print",
       "remplace": "Replaced by a more recent version",
       "fini": "Contract ended",
@@ -1562,8 +1564,8 @@
       "prete": "Ready. No one is asked to sign it yet.",
       "enVigueur": "In force since {date}, signed by {nom}.",
       "signatures(plural, param=n)": {
-        "one": "{signes} signature out of {n} person concerned",
-        "other": "{signes} signatures out of {n} people concerned"
+        "one": "Signatures: {signes} out of {n} person concerned",
+        "other": "Signatures: {signes} out of {n} people concerned"
       },
       "lire": "Read the text",
       "lireIntro": "The figures come from today's settings. Names are written at the time of signing.",
@@ -1589,7 +1591,7 @@
       },
       "echec": "The entry into force is not confirmed. Reload the page to see the state of the contract, then try again.",
       "erreur": "The contracts could not be read. Try again in a moment.",
-      "personnes": "Who has signed",
+      "personnes": "People concerned",
       "pasSigne": "Not signed yet",
       "ancien": "Earlier agreement signed on {date}",
       "attendre": "Wants to wait until the cancellation period ends before lessons start",
@@ -12321,7 +12323,6 @@
       "contratAucun": "No contract recorded",
       "contratAucunDetail": "Your file has not yet gone through signing.",
       "contratErreur": "Your contracts could not be loaded.",
-      "contratLectureSeule": "These documents are read-only.",
       "personnel": "My settings",
       "deconnexionQuestion": "Sign out of this device?",
       "deconnexionConfirmer": "Sign me out now",

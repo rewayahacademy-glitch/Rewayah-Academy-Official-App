@@ -3,6 +3,7 @@
 // qu'une fois nommee.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -16,10 +17,12 @@ import 'package:rewayah_academy/core/profil/service_acceptations.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_enregistrement_fichier.dart';
 import 'package:rewayah_academy/core/widgets/champ_date.dart';
+import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
 import 'package:rewayah_academy/features/contrats/contrat_page.dart';
 import 'package:rewayah_academy/features/contrats/contrat_signe.dart';
 import 'package:rewayah_academy/features/contrats/contrats_direction_page.dart';
 import 'package:rewayah_academy/features/contrats/identite_papiers.dart';
+import 'package:rewayah_academy/features/contrats/ligne_contrat.dart';
 import 'package:rewayah_academy/features/contrats/texte_contrat.dart';
 import 'package:rewayah_academy/features/documents_attestes/section_attestes.dart';
 
@@ -429,6 +432,61 @@ void main() {
           ..refus = const ContratRefuse(RefusContrat.panne),
       );
       expect(find.text(t.contrats.direction.erreur), findsOneWidget);
+    });
+  });
+
+  group('Le Compte', () {
+    Future<void> compte(
+      WidgetTester tester,
+      FauxPortContrats port, {
+      bool toujours = false,
+    }) => _monter(
+      tester,
+      Consumer(
+        builder: (BuildContext context, WidgetRef ref, Widget? _) => Column(
+          children: <Widget>[
+            ?attenteContrat(context, ref),
+            GroupeReglages(
+              lignes: <LigneRubrique>[
+                const LigneRubrique(libelle: 'autre'),
+                ?ligneMonContrat(context, ref, toujours: toujours),
+              ],
+            ),
+          ],
+        ),
+      ),
+      surcharges: <Override>[portContratsProvider.overrideWithValue(port)],
+    );
+
+    testWidgets('une signature attendue se voit en tete et sur la ligne', (
+      WidgetTester tester,
+    ) async {
+      await compte(
+        tester,
+        FauxPortContrats(
+          lu: (LangueCarte l) => contratALireJson(langue: l.name),
+        ),
+      );
+      expect(find.byKey(cleAttenteContrat), findsOneWidget);
+      expect(
+        find.text(t.contrats.ligne.aSigner(date: '5 janvier 2027')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('rien a signer, ou une panne : rien ne s ajoute au Compte', (
+      WidgetTester tester,
+    ) async {
+      await compte(tester, FauxPortContrats());
+      expect(find.byKey(cleAttenteContrat), findsNothing);
+      expect(find.byKey(cleLigneContrat), findsNothing);
+      await compte(
+        tester,
+        FauxPortContrats()..refus = const ContratRefuse(RefusContrat.panne),
+        toujours: true,
+      );
+      expect(find.byKey(cleAttenteContrat), findsNothing);
+      expect(find.byKey(cleLigneContrat), findsOneWidget);
     });
   });
 

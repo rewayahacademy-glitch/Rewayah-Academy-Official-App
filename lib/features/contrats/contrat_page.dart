@@ -30,6 +30,7 @@ import '../../core/widgets/carte_groupee.dart' show FiletCarte;
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/page_compte.dart' show ColonneSousPage;
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
@@ -69,10 +70,6 @@ abstract final class ClesContrat {
   /// Le lien qui ouvre le nom en lettres latines.
   static const Key donnerNom = ValueKey<String>('contrat-donner-nom');
 }
-
-/// Largeur a partir de laquelle la lecture et la signature se posent cote a
-/// cote.
-const double _largeurColonnes = 900;
 
 /// La page « Mon contrat ».
 class ContratPage extends ConsumerStatefulWidget {
@@ -132,7 +129,9 @@ class _EtatContratPage extends ConsumerState<ContratPage> {
               onReessayer: relire,
               construire: _contenu,
             ),
-          AccordsSignesAvant(seuls: montre != null && montre.estVide),
+          ColonneSousPage(
+            child: AccordsSignesAvant(seuls: montre != null && montre.estVide),
+          ),
         ],
       ),
     );
@@ -310,7 +309,7 @@ class _EtatContratASigner extends ConsumerState<_ContratASigner> {
     final List<Widget> signature = _signature(context);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints c) =>
-          c.maxWidth < _largeurColonnes
+          c.maxWidth < largeurColonnesContrat
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[...lecture, Ecart.vSection, ...signature],
@@ -588,11 +587,14 @@ class _Parties extends StatelessWidget {
           ),
           if (corriger case final VoidCallback geste) ...<Widget>[
             Ecart.vSm,
-            LienFleche(
-              key: ClesContrat.donnerNom,
-              libelle: t.contrats.nom.corriger,
-              alignerEnDebut: true,
-              onPress: geste,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                key: ClesContrat.donnerNom,
+                libelle: t.contrats.nom.corriger,
+                alignerEnDebut: true,
+                onPress: geste,
+              ),
             ),
           ],
         ],
