@@ -28873,7 +28873,7 @@ class _Traductions$recrutement$talents$intro$ar extends Traductions$recrutement$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get texte => 'تنمو الأكاديمية، وستحتاج إلى من يساعدها في التنظيم ومرافقة الأسر ومسك الحسابات والتعريف بها. إن كان لديك ما تُتقنه غير التدريس فأخبرنا به: لن نتواصل معك إلا إذا وُجدت حاجة مناسبة.';
+	@override String get texte => 'تنمو الأكاديمية، وستحتاج إلى من يساعدها في التنظيم ومرافقة الأسر ومسك الحسابات والتعريف بها. إن كان لديك ما تُتقنه غير التدريس فأخبرنا به: لن نتواصل معك إلا إذا وُجدت حاجة مناسبة، قبل نشر أي إعلان.';
 	@override late final _Traductions$recrutement$talents$intro$facultatif$ar facultatif = _Traductions$recrutement$talents$intro$facultatif$ar._(_root);
 	@override late final _Traductions$recrutement$talents$intro$usage$ar usage = _Traductions$recrutement$talents$intro$usage$ar._(_root);
 	@override late final _Traductions$recrutement$talents$intro$liberte$ar liberte = _Traductions$recrutement$talents$intro$liberte$ar._(_root);
@@ -53755,7 +53755,7 @@ extension on TraductionsAr {
 			'recrutement.talents.tuile.facultatif' => 'اختياري. لا يغيّر ذلك شيئًا في طلب ترشحك للتدريس.',
 			'recrutement.talents.tuile.enregistre' => 'إجاباتك محفوظة. يمكنك تعديلها.',
 			'recrutement.talents.tuile.enregistreClose' => 'إجاباتك محفوظة. يمكنك سحبها.',
-			'recrutement.talents.intro.texte' => 'تنمو الأكاديمية، وستحتاج إلى من يساعدها في التنظيم ومرافقة الأسر ومسك الحسابات والتعريف بها. إن كان لديك ما تُتقنه غير التدريس فأخبرنا به: لن نتواصل معك إلا إذا وُجدت حاجة مناسبة.',
+			'recrutement.talents.intro.texte' => 'تنمو الأكاديمية، وستحتاج إلى من يساعدها في التنظيم ومرافقة الأسر ومسك الحسابات والتعريف بها. إن كان لديك ما تُتقنه غير التدريس فأخبرنا به: لن نتواصل معك إلا إذا وُجدت حاجة مناسبة، قبل نشر أي إعلان.',
 			'recrutement.talents.intro.facultatif.titre' => 'اختياري',
 			'recrutement.talents.intro.facultatif.texte' => 'لا يغيّر ذلك شيئًا في طلب ترشحك للتدريس.',
 			'recrutement.talents.intro.usage.titre' => 'ماذا نفعل بإجاباتك',

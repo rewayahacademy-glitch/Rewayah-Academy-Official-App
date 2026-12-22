@@ -19614,7 +19614,7 @@ class _Traductions$recrutement$talents$intro$en extends Traductions$recrutement$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get texte => 'The academy is growing. It will need help to organize itself, support families, keep its accounts or make itself known. If you can do something else, tell us: we will contact you only if a need matches.';
+	@override String get texte => 'The academy is growing. It will need help to organize itself, support families, keep its accounts or make itself known. If you can do something else, tell us: we will contact you only if a need matches, before posting an announcement.';
 	@override late final _Traductions$recrutement$talents$intro$facultatif$en facultatif = _Traductions$recrutement$talents$intro$facultatif$en._(_root);
 	@override late final _Traductions$recrutement$talents$intro$usage$en usage = _Traductions$recrutement$talents$intro$usage$en._(_root);
 	@override late final _Traductions$recrutement$talents$intro$liberte$en liberte = _Traductions$recrutement$talents$intro$liberte$en._(_root);
@@ -42170,7 +42170,7 @@ extension on TraductionsEn {
 			'recrutement.talents.tuile.facultatif' => 'Optional. This changes nothing about your teacher application.',
 			'recrutement.talents.tuile.enregistre' => 'Your answers are saved. You can edit them.',
 			'recrutement.talents.tuile.enregistreClose' => 'Your answers are saved. You can withdraw them.',
-			'recrutement.talents.intro.texte' => 'The academy is growing. It will need help to organize itself, support families, keep its accounts or make itself known. If you can do something else, tell us: we will contact you only if a need matches.',
+			'recrutement.talents.intro.texte' => 'The academy is growing. It will need help to organize itself, support families, keep its accounts or make itself known. If you can do something else, tell us: we will contact you only if a need matches, before posting an announcement.',
 			'recrutement.talents.intro.facultatif.titre' => 'Optional',
 			'recrutement.talents.intro.facultatif.texte' => 'This changes nothing about your teacher application.',
 			'recrutement.talents.intro.usage.titre' => 'What we do with it',

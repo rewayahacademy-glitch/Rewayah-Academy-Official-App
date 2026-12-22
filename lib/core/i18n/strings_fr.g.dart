@@ -40148,8 +40148,8 @@ class Traductions$recrutement$talents$intro$fr {
 
 	// Translations
 
-	/// fr: 'L'académie grandit. Elle aura besoin d'aide pour s'organiser, accompagner les familles, tenir ses comptes ou se faire connaître. Si vous savez faire autre chose, dites-le : nous vous contacterons seulement si un besoin correspond.'
-	String get texte => 'L\'académie grandit. Elle aura besoin d\'aide pour s\'organiser, accompagner les familles, tenir ses comptes ou se faire connaître. Si vous savez faire autre chose, dites-le : nous vous contacterons seulement si un besoin correspond.';
+	/// fr: 'L'académie grandit. Elle aura besoin d'aide pour s'organiser, accompagner les familles, tenir ses comptes ou se faire connaître. Si vous savez faire autre chose, dites-le : nous vous contacterons seulement si un besoin correspond, avant de publier une annonce.'
+	String get texte => 'L\'académie grandit. Elle aura besoin d\'aide pour s\'organiser, accompagner les familles, tenir ses comptes ou se faire connaître. Si vous savez faire autre chose, dites-le : nous vous contacterons seulement si un besoin correspond, avant de publier une annonce.';
 
 	late final Traductions$recrutement$talents$intro$facultatif$fr facultatif = Traductions$recrutement$talents$intro$facultatif$fr.internal(_root);
 	late final Traductions$recrutement$talents$intro$usage$fr usage = Traductions$recrutement$talents$intro$usage$fr.internal(_root);
@@ -80136,7 +80136,7 @@ extension on Traductions {
 			'recrutement.talents.tuile.facultatif' => 'Facultatif. Cela ne change rien à votre candidature d\'enseignant.',
 			'recrutement.talents.tuile.enregistre' => 'Vos réponses sont enregistrées. Vous pouvez les modifier.',
 			'recrutement.talents.tuile.enregistreClose' => 'Vos réponses sont enregistrées. Vous pouvez les retirer.',
-			'recrutement.talents.intro.texte' => 'L\'académie grandit. Elle aura besoin d\'aide pour s\'organiser, accompagner les familles, tenir ses comptes ou se faire connaître. Si vous savez faire autre chose, dites-le : nous vous contacterons seulement si un besoin correspond.',
+			'recrutement.talents.intro.texte' => 'L\'académie grandit. Elle aura besoin d\'aide pour s\'organiser, accompagner les familles, tenir ses comptes ou se faire connaître. Si vous savez faire autre chose, dites-le : nous vous contacterons seulement si un besoin correspond, avant de publier une annonce.',
 			'recrutement.talents.intro.facultatif.titre' => 'Facultatif',
 			'recrutement.talents.intro.facultatif.texte' => 'Cela ne change rien à votre candidature d\'enseignant.',
 			'recrutement.talents.intro.usage.titre' => 'Ce que nous en faisons',
