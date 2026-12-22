@@ -1060,7 +1060,15 @@ declare
     'annuler_document(text,text)',
     -- Ouverte aussi a anon (voir v_anon_ok). Volatile parce qu'elle compte les essais (private.plafond_horaire) ;
     -- n'ecrit rien d'autre.
-    'verifier_document(text)'
+    'verifier_document(text)',
+    -- STUDIO (20261224100000, 22/12) : la personne invitee ne laisse a la direction qu'un dossier de sa propre mission
+    -- (private.mission_droit_dossier) ; confier, repondre et ranger les aides, la direction seule
+    -- (private.studio_direction) ; cles de rejeu, journal.
+    'studio_laisser(uuid,text,uuid)',
+    'studio_confier(uuid,text,integer,integer,uuid)',
+    'studio_retourner(bigint,text,text)',
+    'studio_ressource_ajouter(text,text,text,text,text,integer,uuid)',
+    'studio_ressource_retirer(uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

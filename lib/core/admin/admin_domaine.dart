@@ -266,6 +266,7 @@ List<({String libelle, String chemin})> ciblesRechercheAdmin({
     libelle: t.com.socle.navigation.communications,
     chemin: Routes.adminOperationsCommunications,
   ),
+  (libelle: t.studio.titre, chemin: RoutesGestionEleves.studio),
   (libelle: t.admin.liensPromotion.titre, chemin: Routes.adminOperationsLiens),
   // Trouvable a toutes les largeurs, telephone compris.
   (libelle: t.admin.chiffres.lien, chemin: Routes.adminOperationsChiffres),
