@@ -35,7 +35,7 @@ for s in [int(k) for k in sys.argv[3:]]:
     bout = lambda P: (P[0]["m"][0][0], max(P[-1]["e"][1], P[-1]["m"][-1][1])); G = []
     for v, P in L:
         a, b = bout(P)
-        if G and b - bout(G[-1][0][1])[0] <= MAX: G[-1].append((v, P))
+        if G and (b - bout(G[-1][0][1])[0] <= MAX or G[-1][-1][1][-1].get("j")): G[-1].append((v, P))
         else: G.append([(v, P)])
     V, F = {}, []; limites = [bout(P) for _, P in L]; h = int(.02 * SR)
     def creux(p, q):  # le point le plus silencieux entre deux lectures
@@ -47,7 +47,7 @@ for s in [int(k) for k in sys.argv[3:]]:
         a0, b0 = limites[n][0], limites[n + len(g) - 1][1]; av = limites[n - 1][1] if n else max(0, a0 - .5); ap = limites[n + len(g)][0] if n + len(g) < len(limites) else min(len(x) / SR, b0 + .6)
         a, b = max(creux(av, a0) if n else a0 - .2, a0 - .3, 0), min(creux(b0, ap) if n + len(g) < len(limites) else b0 + .5, b0 + .5, len(x) / SR); nom = f"c{s:03d}-{len(F) + 1}"; F.append([f"lecteur/{nom}.mp4", ecrire(nom, bords(x[int(a * SR):int(b * SR)].copy(), .02, .12), "56k")])
         c = lambda t: r(t - a + TETE)
-        for v, P in g: V[v] = {"f": len(F) - 1, "p": [{"m": [[c(p), c(q)] for p, q in y["m"]], "e": [c(y["e"][0]), c(y["e"][1])], **({"k": [[c(p), c(q)] for p, q in y["k"]]} if "k" in y else {})} for y in P]}
+        for v, P in g: V[v] = {"f": len(F) - 1, "p": [{"i": y.get("i", 0), "m": [[c(p), c(q)] for p, q in y["m"]], "e": [c(y["e"][0]), c(y["e"][1])], **({"k": [[c(p), c(q)] for p, q in y["k"]]} if "k" in y else {}), **({"j": 1} if y.get("j") else {}), **({"z": c(y["z"])} if "z" in y else {})} for y in P]}
         n += len(g)
-    T = f"{PAGE}/lecteur/coran.json"; tout = json.load(open(T)) if os.path.exists(T) else {}; tout[str(s)] = {"f": F, "v": V}; json.dump(tout, open(T, "w"), separators=(",", ":")); sortie["coran"][str(s)] = {"n": len(F), "poids": sum(k for _, k in F)}; print("sourate", s, ":", len(F), "morceaux,", sum(k for _, k in F) // 1024, "Ko", flush=True)
+    T = f"{PAGE}/lecteur/coran.json"; tout = json.load(open(T)) if os.path.exists(T) else {}; tout[str(s)] = {"f": F, "v": V}; json.dump(tout, open(T, "w"), separators=(",", ":")); pauses = {str(v): [y["i"] + len(y["m"]) - 1 for y in P[:-1]] for v, P in L if v and len(P) > 1}; sortie["coran"][str(s)] = {"n": len(F), "poids": sum(k for _, k in F), **({"p": pauses} if pauses else {})}; print("sourate", s, ":", len(F), "morceaux,", sum(k for _, k in F) // 1024, "Ko", flush=True)
 json.dump(sortie, open(M, "w"), separators=(",", ":"))

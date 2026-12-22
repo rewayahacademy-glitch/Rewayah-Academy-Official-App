@@ -12,7 +12,7 @@ import { chiffre, mettreEnPages, Mot, Page, paysage, Sourate, TAILLE, themeDe } 
 
 /** La page elle-même : la même pour la planche de l'enseignant et pour la leçon. */
 export const pageCoran = (P: Page, S: Sourate, ton: keyof typeof TAILLE) => {
-  const d = el("div", `grand-coran ${ton}`), t = el("div", "texte-g"), bande = el("div", "bande-g"), mots: { b: HTMLButtonElement; m: Mot }[] = []; t.dir = "rtl"; t.lang = "ar"; t.style.setProperty("--em", String(TAILLE[ton].em));
+  const d = el("div", `grand-coran ${ton}`), t = el("div", "texte-g"), bande = el("div", "bande-g"), mots: { b: HTMLButtonElement; m: Mot }[] = []; t.dir = "rtl"; t.lang = "ar"; t.style.setProperty("--em", String(P.em ?? TAILLE[ton].em));
   P.forEach((l) => { const r = el("div", "ligne-g"); l.forEach((m) => { const b = el("button", "mot-g"); b.type = "button"; b.append(el("span", "", m.t)); r.append(b); if (m.fin) r.append(el("span", "fin-g", chiffre(m.fin))); mots.push({ b, m }); }); t.append(r); });
   const peindre = (k: number) => { bande.innerHTML = `<svg viewBox="0 0 1000 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${paysage(themeDe(S.s), k)}</svg>`; }; peindre(0); d.append(t, bande); return { d, mots, peindre };
 };

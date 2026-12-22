@@ -26,7 +26,8 @@ export const donnees = () => {
   const V = {}; for (const f of readdirSync(join(depot, "web/livres")).filter((x) => x.startsWith("madina15-p")).sort()) for (const page of lis(join(depot, "web/livres", f)).donnees) for (const l of page.split("\n")) if (l.startsWith("T;")) for (const seg of l.split(";").slice(2).join(";").split("¦")) { const [s, v, , ...t] = seg.split(":"); (V[`${s}:${v}`] ??= []).push(t.join(":")); }
   const verset = (s, v) => { const t = V[`${s}:${v}`]; if (!t) throw new Error(`verset ${s}:${v} introuvable`); return t.join(" "); };
   const som = readdirSync(join(depot, "web/livres")).find((x) => x.startsWith("tanzil-sommaire")), noms = lis(join(depot, "web/livres", som)).sourates, basmala = verset(1, 1);
-  const coran = noms.filter(([n]) => n === 1 || n >= 78).map(([n, nom, , , nb]) => ({ s: n, nom, basmala: n === 1 ? "" : basmala, v: Array.from({ length: nb }, (_, i) => verset(n, i + 1)) }));
+  const voix = lis(join(racine, "lecons/lecteur-mesures.json")) ?? { paroles: null, coran: {} };
+  const coran = noms.filter(([n]) => n === 1 || n >= 78).map(([n, nom, , , nb]) => ({ s: n, nom, basmala: n === 1 ? "" : basmala, v: Array.from({ length: nb }, (_, i) => verset(n, i + 1)), ...(voix.coran[n]?.p ? { pauses: voix.coran[n].p } : {}) }));
   if (coran.length !== 38 || coran.reduce((a, s) => a + s.v.length, 0) !== 571) throw new Error("le Coran aux grands mots n'est pas entier");
   const fatiha = coran[0].v, mot = verset(14, 27).split(" ")[0]; if ([...fatiha.join("")].includes("ث")) throw new Error("la Fatiha contient ث ?");
   // Chaque parole de la prière et des ablutions doit se trouver, au signe près, dans le document validé.
@@ -38,6 +39,6 @@ export const donnees = () => {
   }
   const mb = join(racine, "lecons/e1-l02/mesures.json"), bruits = existsSync(mb) ? lis(mb).bruits : null; if (muettes) console.log(`  ${muettes} répliques attendent encore leur voix (elles s'écrivent, en silence)`);
   // Traduction publiée (King Fahd / Montada, quranenc.com, lue le 22/12/2026) : seulement le début du verset.
-  const voix = lis(join(racine, "lecons/lecteur-mesures.json")) ?? { paroles: null, coran: {} }, lecteur = { ...voix, sources: lis(join(racine, "lecons/lecteur.json")).sources };
+  const lecteur = { ...voix, sources: lis(join(racine, "lecons/lecteur.json")).sources };
   return { supports, bruits, lecteur, fatiha, mot, verset: { fr: "Allah affermit les croyants par la parole ferme…", ref: "Coran, sourate Ibrâhîm (14), verset 27" }, mots: {}, coran };
 };

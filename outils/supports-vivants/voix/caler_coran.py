@@ -6,7 +6,9 @@ Lit   : <dossier>/em/SSS.npy (la probabilité de chaque son, 50 fois par seconde
 
 Le texte est celui du Mushaf de Médine, jamais retapé : il est seulement traduit en suite de sons, pour l'oreille de l'ordinateur. Rien ici ne
 juge une récitation ; c'est un repère de temps, à faire écouter à un enseignant."""
-import json, sys, numpy as np
+import json, subprocess, sys, numpy as np
+try: from numba import njit
+except ImportError: njit = lambda f: f  # sans numba : le même résultat, cent fois plus lent
 F = 0.02  # un pas = 20 ms
 V = None
 CONS = {"ء": "ʔ", "أ": "ʔ", "إ": "ʔ", "ؤ": "ʔ", "ئ": "ʔ", "ٔ": "ʔ", "ب": "b", "ت": "t", "ث": "θ", "ج": "J", "ح": "H", "خ": "x", "د": "d", "ذ": "ð", "ر": "r", "ز": "z", "س": "s", "ش": "ʃ", "ص": "S", "ض": "D", "ط": "T", "ظ": "Z", "ع": "ʕ", "غ": "ɣ", "ف": "f", "ق": "q", "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h", "و": "w", "ي": "j", "ة": "t"}
@@ -50,56 +52,118 @@ def sons(mot, premier, dernier):
 
 def phrase(mots): return [sons(m, i == 0, i == len(mots) - 1) for i, m in enumerate(mots)]
 
-def viterbi(E, S):
-    """Le chemin le plus vraisemblable : à quel pas commence et finit chaque son de la suite S. Rend aussi une note par son."""
-    vide = E[:, V["<pad>"]]; K = {s: np.maximum(E[:, [V[x] for x in SONS[s].split() if x in V]].max(1), -7.5) for s in set(S)}
-    n = 2 * len(S) + 1; T = len(E); D = np.full(n, -1e9, np.float32); B = np.zeros((T, n), np.int8); C = np.empty((T, n), np.float32); C[:, 0::2] = vide[:, None]
-    for i, s in enumerate(S): C[:, 2 * i + 1] = K[s]
-    double = np.zeros(n, bool)
-    for i in range(1, len(S)): double[2 * i + 1] = S[i] == S[i - 1]
-    D[0], D[1] = C[0, 0], C[0, 1]
+NOMS = {s: k for k, s in enumerate(SONS)}
+def entend(E):
+    """Pour chaque pas : le silence, puis la vraisemblance de chacun de nos sons (la meilleure de ses variantes)."""
+    return np.stack([E[:, V["<pad>"]]] + [np.maximum(E[:, [V[x] for x in v.split() if x in V]].max(1), -7.5) for v in SONS.values()], 1).astype(np.float32)
+
+@njit
+def avance(K, S, B, garde):
+    """Le chemin le plus vraisemblable dans la suite « silence, son, silence, son… » ; un son redoublé demande un silence entre les deux."""
+    T, n = len(K), 2 * len(S) + 1; D = np.full(n, -1e9, np.float32); N = np.empty(n, np.float32); D[0] = K[0, 0]; D[1] = K[0, 1 + S[0]]
     for t in range(1, T):
-        a = D; b = np.concatenate([[-1e9], D[:-1]]); c = np.concatenate([[-1e9, -1e9], D[:-2]]); c[0::2] = -1e9; c[double] = -1e9
-        M = np.stack([a, b, c]); k = M.argmax(0); B[t] = k; D = M[k, np.arange(n)] + C[t]
-    e = n - 1 if D[n - 1] >= D[n - 2] else n - 2; tot = float(D[e]); Z = np.zeros(T, int)
+        for j in range(n):
+            m, k = D[j], 0
+            if j and D[j - 1] > m: m, k = D[j - 1], 1
+            if j > 2 and j & 1 and S[j >> 1] != S[(j >> 1) - 1] and D[j - 2] > m: m, k = D[j - 2], 2
+            N[j] = m + (K[t, 1 + S[j >> 1]] if j & 1 else K[t, 0])
+            if garde: B[t, j] = k
+        D, N = N, D
+    return D
+
+def suite(blocs): return np.array([NOMS[s] for b in blocs for m in phrase(b) for s in m], np.int64)
+VIDE = np.zeros((1, 1), np.int8)
+@njit
+def chemin(K, S):
+    """À quel pas commence et finit chaque son de la suite S."""
+    T, n = len(K), 2 * len(S) + 1; B = np.zeros((T, n), np.int8); D = avance(K, S, B, True); e = n - 1 if D[n - 1] >= D[n - 2] else n - 2; deb = np.zeros(len(S), np.int64); fin = np.zeros(len(S), np.int64)
     for t in range(T - 1, -1, -1):
-        Z[t] = e; e -= int(B[t, e])
-    deb, fin, note = [], [], []
-    for i in range(len(S)):
-        I = np.flatnonzero(Z == 2 * i + 1); deb.append(int(I[0])); fin.append(int(I[-1]) + 1); note.append(float(C[I, 2 * i + 1].max()))
-    return deb, fin, note, tot
+        if e & 1:
+            if not fin[e >> 1]: fin[e >> 1] = t + 1
+            deb[e >> 1] = t
+        e -= B[t, e]
+    return deb, fin
+
+def voix(fichier, n):
+    """Où l'on entend quelqu'un, pas par pas (seize décibels sous la voix pleine)."""
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", fichier, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32); h = int(F * 16000)
+    e = np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1)); e = np.convolve(e, np.ones(3) / 3, "same"); v = e > np.percentile(e, 95) * 10 ** (-16 / 20); return np.pad(v, (0, max(0, n - len(v))))[:n]
 
 def caler(E, blocs):
     """`blocs` : des phrases (listes de mots), dans l'ordre où on les entend. Rend, pour chacune, [début, fin] de chaque mot et sa note."""
-    P = [phrase(b) for b in blocs]; S = [s for p in P for m in p for s in m]; deb, fin, note, tot = viterbi(E, S); R = []; k = 0
+    P = [phrase(b) for b in blocs]; S = suite(blocs); deb, fin = chemin(E, S); notes = [float(E[a:b, 1 + x].max()) for a, b, x in zip(deb, fin, S)]; R = []; k = 0
     for p in P:
         W = []; N = []
-        for m in p: W.append([deb[k], fin[k + len(m) - 1]]); N += note[k:k + len(m)]; k += len(m)
+        for m in p: W.append([int(deb[k]), int(fin[k + len(m) - 1])]); N += notes[k:k + len(m)]; k += len(m)
         R.append((W, float(np.mean(N))))
-    return R, tot
+    return R
 
-def une(d, s, B, texte, coupes):
-    E = np.load(f"{d}/em/{s:03d}.npy").astype(np.float32); c = coupes[str(s)]; t = texte[str(s)]; joint = c.get("ensemble") or []
+def une(d, s, texte, coupes):
+    """Une sourate. Chaque verset est d'abord supposé lu d'un trait ; on cherche ensuite, à l'oreille, où le cheikh l'a coupé, et s'il a repris
+    quelques mots avant de continuer. Une phrase = [premier mot, mot d'après le dernier]."""
+    E = entend(np.load(f"{d}/em/{s:03d}.npy").astype(np.float32)); Q = voix(f"{d}/menshawi_{s:03d}.mp3", len(E)); t = texte[str(s)]; joint = coupes[str(s)].get("ensemble") or []
     G = [("b", 0, t["b"].split())] if s != 1 else [("p", 0, "أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيۡطَٰنِ ٱلرَّجِيمِ".split())]
     for i, v in enumerate(t["v"], 1):
         if joint and i == joint[1]: G[-1][2].extend(v.split())
         else: G.append(("v", i, v.split()))
-    cadre = {}
-    for i, v in enumerate(c["versets"], 1):
-        if v: cadre[i] = (v[0][1], v[-1][2])
-    blocs = []; plan = []
-    for g, i, M in G:
-        k = sum(1 for b in c["versets"][i - 1] if b[0] == 1) if g == "v" else 1; P = [M]
-        if k > 1 and len(M) >= 6:  # le cheikh a coupé le verset : la durée de chacune de ses phrases dit à peu près où, on essaie les mots voisins
-            a, z = cadre[i]; e = E[max(0, int((a - 1.2) / F)):int((z + 1.0) / F)]; D = [b[2] - b[1] for b in c["versets"][i - 1] if b[0] == 1]; poids = np.cumsum([len(x) for x in phrase(M)]); vise = [int(np.searchsorted(poids, poids[-1] * f)) + 1 for f in np.cumsum(D)[:-1] / sum(D)]
-            essais = [()]
-            for m in vise: essais = [q + (x,) for q in essais for x in range(max(2, m - 2), min(len(M) - 1, m + 2) + 1) if not q or x >= q[-1] + 2]
-            P = max(([M[u:w] for u, w in zip((0,) + q, q + (len(M),))] for q in essais + [()]), key=lambda q: caler(e, [r for p in q for r in (p, p)])[1])
-        for p in P: blocs += [p, p]; plan.append((g, i, len(p)))
-    R, _ = caler(E, blocs); out = {"avant": [], "v": {}}; pire = []
-    for n, (g, i, nb) in enumerate(plan):
-        (T, nt), (K, nk) = R[2 * n], R[2 * n + 1]; x = {"m": [[round(a * F, 2), round(b * F, 2)] for a, b in T], "e": [round(K[0][0] * F, 2), round(K[-1][1] * F, 2)], "k": [[round(a * F, 2), round(b * F, 2)] for a, b in K], "n": [round(nt, 2), round(nk, 2)]}
-        (out["avant"] if g != "v" else out["v"].setdefault(str(i), [])).append(x); pire.append((round(nt, 2), i))
+    PH = [[(0, len(M))] for _, _, M in G]
+    def tout():
+        blocs, plan = [], []
+        for n, (_, _, M) in enumerate(G):
+            for u, w in PH[n]: blocs += [M[u:w], M[u:w]]; plan.append((n, u))
+        return caler(E, blocs), plan
+    R, plan = tout(); change = False
+    for n, (g, i, M) in enumerate(G):
+        a, z = R[2 * n][0][0][0], R[2 * n + 1][0][-1][1]; H = coupes[str(s)]["versets"][i - 1] if g == "v" else []
+        # Un long verset coupé dérègle ses voisins : on cherche alors dans l'intervalle donné par la hauteur des voix, qui ne connaît pas le texte.
+        if H and (sum(1 for b in H if b[0] == 1) > 1 or H[-1][2] - H[0][1] > 14): a, z = int(H[0][1] / F) - 38, int(H[-1][2] / F) + 10
+        if len(M) < 2 or ((z - a) * F < 8 and not M[0].startswith("كَلَّا")): continue
+        e, q0 = E[max(0, a - 12):z + 30], Q[max(0, a - 12):z + 30]; L = PH[n]
+        def peine(L):
+            """Ce qui ne va pas : une reprise de trop, des enfants bien plus longs ou plus courts que le cheikh, une voix que rien n'explique."""
+            deb, fin = chemin(e, suite([b for u, w in L for b in (M[u:w], M[u:w])])); k, bouts = 0, []
+            for u, w in L:
+                m = sum(map(len, phrase(M[u:w])))
+                for _ in (0, 1): bouts.append((deb[k], fin[k + m - 1])); k += m
+            D = [sorted((x[1] - x[0], y[1] - y[0])) for x, y in zip(bouts[::2], bouts[1::2])]; p = sum(100 * max(0, np.log((g - .7 / F) / max(1, c))) for c, g in D if g > .7 / F + c)
+            for (_, x), (y, _) in zip(bouts, bouts[1:]):  # une voix qui commence et finit entre deux passages
+                g = q0[x:max(x, y - 5)].astype(int); o = np.flatnonzero(np.diff(np.concatenate([[1], g, [0]])))
+                r = [(o[c], o[c + 1]) for c in range(1 if len(o) % 2 else 0, len(o) - 1, 2)]; p += 20 * F * sum(v - u for u, v in r if v - u >= 9)
+            return p + sum(4 for k in range(len(L) - 1) if L[k + 1][0] < L[k][1])
+        def vaut(b): S = suite(b); return float(avance(e, S, VIDE, False)[-2:].max()) + 0.6 * len(S)       # un mot de plus à entendre ne doit pas être un défaut
+        def meilleur(C, seuil=None):
+            """Le meilleur découpage : la peine se calcule seulement tant qu'elle peut encore changer l'ordre."""
+            R = sorted(((vaut([b for u, w in x for b in (M[u:w], M[u:w])]), x) for x in C), key=lambda r: -r[0]); top = seuil or (-1e9, None)
+            for v, x in R:
+                if v <= top[0]: break
+                p = v - peine(x)
+                if p > top[0]: top = (p, x)
+            return top
+        n0 = meilleur([L])[0]
+        juste = lambda L: all(w > u for u, w in L) and all(L[k][0] <= L[k + 1][0] <= L[k][1] < L[k + 1][1] for k in range(len(L) - 1))
+        def avec(L, q, y, b): return [(L[k][0], y) if k == q else (y - b, L[k][1]) if k == q + 1 else L[k] for k in range(len(L))]
+        def voisins(L, q, e, r=7): return [x for x in (avec(L, q, L[q][1] + dy, b) for dy in range(-e, e + 1) for b in range(r)) if x[q + 1][0] >= 0]
+        for _ in range(6):
+            essais = [y for y in (L[:q] + [(u, x), (x - b, w)] + L[q + 1:] for q, (u, w) in enumerate(L) for x in range(u + 1, w) for b in range(5)) if juste(y)]
+            if not essais: break
+            top = meilleur(essais)
+            # Les coupes se tiennent entre elles : on les ajuste ensemble, avec les mots que le cheikh reprend.
+            for _ in range(3):
+                avant = top[0]
+                for q in range(len(top[1]) - 1): x = top[1]; top = meilleur([y for y in voisins(x, q, 3) + ([z for y in voisins(x, q, 1, 5) for z in voisins(y, q + 1, 1, 5)] if q + 2 < len(x) else []) if juste(y)], top)
+                if top[0] <= avant: break
+            if top[0] < n0 + 20: break
+            n0, L = top; change = True
+        PH[n] = L
+    if change: R, plan = tout()
+    out = {"avant": [], "v": {}}; pire = []
+    for k, (n, u) in enumerate(plan):
+        g, i, _ = G[n]; (T, nt), (K, nk) = R[2 * k], R[2 * k + 1]
+        x = {"i": u, "m": [[round(a * F, 2), round(b * F, 2)] for a, b in T], "e": [round(K[0][0] * F, 2), round(K[-1][1] * F, 2)], "k": [[round(a * F, 2), round(b * F, 2)] for a, b in K], "n": [round(nt, 2), round(nk, 2)]}
+        pire.append((round(nt, 2), i)); c = len(t["v"][i - 1].split()) if g == "v" and joint and i == joint[0] else 0
+        if c and len(PH[n]) == 1:  # deux versets lus d'un seul souffle : chacun retrouve ses mots (`j` : la suite est au verset d'après ; `z` : là où les enfants reprennent le tout)
+            out["v"][str(i)] = [{**x, "m": x["m"][:c], "k": x["k"][:c], "e": [x["e"][0], x["k"][c - 1][1]], "j": 1}]; out["v"][str(i + 1)] = [{**x, "m": x["m"][c:], "k": x["k"][c:], "e": [x["k"][c][0], x["e"][1]], "z": x["e"][0]}]
+        else: (out["avant"] if g != "v" else out["v"].setdefault(str(i), [])).append(x)
     return out, sorted(pire)[:3]
 
 if __name__ == "__main__":
@@ -107,4 +171,4 @@ if __name__ == "__main__":
     try: tout = json.load(open(sortie))
     except Exception: pass
     for s in [int(x) for x in sys.argv[4:]]:
-        out, pire = une(d, s, None, texte, coupes); tout[str(s)] = out; print(s, "notes les plus basses :", pire, "| phrases :", {k: len(v) for k, v in out["v"].items() if len(v) > 1}, flush=True); json.dump(tout, open(sortie, "w"))
+        out, pire = une(d, s, texte, coupes); tout[str(s)] = out; print(s, "notes les plus basses :", pire, "| phrases :", {k: len(v) for k, v in out["v"].items() if len(v) > 1}, flush=True); json.dump(tout, open(sortie, "w"))

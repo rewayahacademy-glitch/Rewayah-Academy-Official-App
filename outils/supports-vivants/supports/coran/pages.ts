@@ -1,29 +1,44 @@
 /**
  * La mise en pages du Coran aux grands mots : quelques lignes, des mots très grands (directeur, 22/12/2026). Le texte est celui du Mushaf de
- * Médine de l'application (KFGQPC, `web/livres/madina15-*`), jamais retapé, et ne se rend qu'avec sa police. On ne coupe jamais un mot, et
- * un verset qui tient sur une page n'est jamais coupé en deux.
+ * Médine de l'application (KFGQPC, `web/livres/madina15-*`), jamais retapé, et ne se rend qu'avec sa police. On ne coupe jamais un mot. Un
+ * verset qui tient sur une page n'est jamais coupé en deux ; un long verset s'écrit un peu plus petit, seul sur sa page, plutôt que d'être coupé ;
+ * et s'il faut le couper quand même, c'est là où le cheikh reprend son souffle.
  */
 import type { Ton } from "../../moteur/scene";
 
-export type Sourate = { s: number; nom: string; v: string[]; basmala: string };
+/** `pauses` : dans un long verset, le rang des mots après lesquels le cheikh s'arrête. */
+export type Sourate = { s: number; nom: string; v: string[]; basmala: string; pauses?: Record<string, number[]> };
 /** `v` : le verset (0 : la basmala d'ouverture) ; `i` : le rang du mot dans le verset ; `fin` : le numéro à poser après ce mot. */
 export type Mot = { t: string; v: number; i: number; fin?: number };
-export type Page = Mot[][];
-export const TAILLE: Record<Ton, { em: number; lignes: number }> = { enfant: { em: 16, lignes: 3 }, adolescent: { em: 12.2, lignes: 4 }, adulte: { em: 12.2, lignes: 4 } };
+/** `em` : la taille des mots, quand la page n'est pas à la taille ordinaire. */
+export type Page = Mot[][] & { em?: number };
+type Taille = { em: number; lignes: number };
+export const TAILLE: Record<Ton, Taille> = { enfant: { em: 16, lignes: 3 }, adolescent: { em: 12.2, lignes: 4 }, adulte: { em: 12.2, lignes: 4 } };
+/** Pour un long verset : un peu plus petit, une ligne de plus. */
+const LONG: Record<Ton, Taille> = { enfant: { em: 12.2, lignes: 4 }, adolescent: { em: 10, lignes: 5 }, adulte: { em: 10, lignes: 5 } };
 let ctx: CanvasRenderingContext2D | null = null;
 const largeur = (t: string) => { ctx ??= document.createElement("canvas").getContext("2d")!; ctx.font = "100px UthmanicHafs"; return ctx.measureText(t).width / 100; };
 export const chiffre = (n: number) => String(n).split("").map((c) => String.fromCharCode(0x0660 + Number(c))).join("");
 
 export const mettreEnPages = (S: Sourate, ton: Ton): Page[] => {
-  const { em, lignes } = TAILLE[ton], place = 93 / em, vide = 0.24, versets: Mot[][] = []; if (S.basmala) versets.push(S.basmala.split(" ").map((t, i) => ({ t, v: 0, i })));
+  const T = TAILLE[ton], G = LONG[ton], vide = 0.24, versets: Mot[][] = []; if (S.basmala) versets.push(S.basmala.split(" ").map((t, i) => ({ t, v: 0, i })));
   S.v.forEach((v, j) => { const M: Mot[] = v.split(" ").filter(Boolean).map((t, i) => ({ t, v: j + 1, i })); M[M.length - 1].fin = j + 1; versets.push(M); });
   const l = (m: Mot) => largeur(m.t) + (m.fin ? vide * 0.6 + largeur(chiffre(m.fin)) : 0), P: Page[] = []; let page: Page = [], ligne: Mot[] = [], x = 0;
   const finLigne = () => { if (ligne.length) { page.push(ligne); ligne = []; x = 0; } }, finPage = () => { finLigne(); if (page.length) { P.push(page); page = []; } };
-  /** Combien de lignes prendrait ce verset, en partant de là où l'on est. */
-  const lignesDe = (M: Mot[], x0: number) => { let n = 0, w = x0; for (const m of M) { const d = l(m); if (w && w + vide + d > place) { n++; w = d; } else w += (w ? vide : 0) + d; } return n; };
+  /** Les lignes de ces mots, à cette taille, la première déjà remplie jusqu'à `x0`. */
+  const couper = (M: Mot[], { em }: Taille, x0 = 0) => { const L: Mot[][] = [[]]; let w = x0; for (const m of M) { const d = l(m); if (w && w + vide + d > 93 / em) { L.push([]); w = 0; } w += (w ? vide : 0) + d; L[L.length - 1].push(m); } return L; };
   for (const M of versets) {
-    const reste = lignes - page.length - (ligne.length ? 1 : 0), faut = lignesDe(M, x), seul = lignesDe(M, 0) + 1; if ((page.length || ligne.length) && faut > reste && seul <= lignes) finPage(); if (M[0].v === 1 && S.basmala) finLigne();
-    for (const m of M) { const d = l(m); if (x && x + vide + d > place) { finLigne(); if (page.length >= lignes) finPage(); } ligne.push(m); x += (x ? vide : 0) + d; } if (M[0].v === 0) { finLigne(); if (page.length >= lignes) finPage(); }
+    const v = M[0].v; if (v === 1 && S.basmala) finLigne(); const seul = couper(M, T).length;
+    if (seul <= T.lignes) {
+      if ((page.length || ligne.length) && page.length + couper(M, T, x).length > T.lignes) finPage(); couper(M, T, x).forEach((q, k) => { if (k) finLigne(); q.forEach((m) => { x += (x ? vide : 0) + l(m); ligne.push(m); }); }); if (v === 0) finLigne(); continue;
+    }
+    // Un long verset : seul, un peu plus petit ; et s'il déborde encore, on tourne la page à une pause du cheikh, sinon en parts égales.
+    finPage(); const pauses = S.pauses?.[v] ?? []; let k = 0;
+    while (k < M.length) {
+      const reste = M.slice(k), L = couper(reste, G); let n = reste.length;
+      if (L.length > G.lignes) { const tient = L.slice(0, G.lignes).flat().length, ici = pauses.filter((q) => q >= k && q < k + tient).pop(); n = ici !== undefined ? ici - k + 1 : Math.min(tient, Math.ceil(reste.length / Math.ceil(L.length / G.lignes))); }
+      const bout = reste.slice(0, n), q: Page = couper(bout, T).length <= T.lignes ? couper(bout, T) : Object.assign(couper(bout, G), { em: G.em }); P.push(q); k += n;
+    }
   }
   finPage(); return P;
 };
