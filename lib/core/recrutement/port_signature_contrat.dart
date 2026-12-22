@@ -150,12 +150,6 @@ final class ContratIntrouvable extends ErreurSignature {
   const ContratIntrouvable();
 }
 
-/// Le serveur ne conserve pas encore de copie documentaire a telecharger.
-final class CopieSigneeIndisponible extends ErreurSignature {
-  /// Cree l'erreur.
-  const CopieSigneeIndisponible();
-}
-
 /// Le port.
 abstract interface class PortSignatureContrat {
   /// Le contrat courant.
@@ -177,9 +171,6 @@ abstract interface class PortSignatureContrat {
 
   /// La derniere signature, `null` si jamais signe.
   Future<Signature?> maSignature(SorteContrat kind);
-
-  /// URL signee de courte duree vers la copie signee.
-  Future<String> copieSigneeUrl(SorteContrat kind);
 }
 
 /// La lecture de la traduction de courtoisie d'un contrat. Port a part : le
@@ -345,12 +336,6 @@ final class SignatureContratSupabase
       if (_estHorsLigne(error)) throw const HorsLigneSignature();
       rethrow;
     }
-  }
-
-  @override
-  Future<String> copieSigneeUrl(SorteContrat kind) async {
-    _exigerContratEnseignant(kind);
-    throw const CopieSigneeIndisponible();
   }
 
   static Signature _signatureDepuisJson(

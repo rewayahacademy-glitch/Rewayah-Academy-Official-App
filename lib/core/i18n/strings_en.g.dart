@@ -6776,9 +6776,6 @@ class _Traductions$recrutement$signature$en extends Traductions$recrutement$sign
 	@override String get signer => 'Sign the contract';
 	@override String dejaSigne({required Object date, required Object version}) => 'Signed on ${date}, version ${version}.';
 	@override String signePar({required Object nom}) => 'Signed by ${nom}';
-	@override String get copie => 'Download my copy';
-	@override String get copieLien => 'The link to your copy is copied. Paste it into your browser: it stays valid for a few minutes.';
-	@override String get copieErreur => 'Your copy could not be prepared. Try again in a moment.';
 	@override String nouvelleVersion({required Object version}) => 'The contract has been updated since your last signature (version ${version}). Read it again, then sign again.';
 	@override String get versionPerimee => 'The contract was updated while you were reading. The text is reloaded: read it again, then sign again.';
 	@override String get horsLigne => 'The contract is not signed. Try again in a moment.';

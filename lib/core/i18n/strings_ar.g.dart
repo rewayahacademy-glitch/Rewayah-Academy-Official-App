@@ -13530,9 +13530,6 @@ class _Traductions$recrutement$signature$ar extends Traductions$recrutement$sign
 	@override String get signer => 'توقيع العقد';
 	@override String dejaSigne({required Object date, required Object version}) => 'وُقّع في ⁨${date}⁩، الإصدار ⁨${version}⁩.';
 	@override String signePar({required Object nom}) => 'وقّعه ⁨${nom}⁩';
-	@override String get copie => 'تنزيل نسختي';
-	@override String get copieLien => 'نُسخ رابط نسختك. الصقه في متصفحك: يبقى صالحًا بضع دقائق.';
-	@override String get copieErreur => 'تعذّر إعداد نسختك. أعد المحاولة بعد لحظات.';
 	@override String nouvelleVersion({required Object version}) => 'تم تحديث العقد منذ آخر توقيع لك (الإصدار ⁨${version}⁩). أعد قراءته ثم وقّع من جديد.';
 	@override String get versionPerimee => 'تم تحديث العقد أثناء قراءتك. أُعيد تحميل النص: أعد قراءته ثم وقّع من جديد.';
 	@override String get horsLigne => 'لم يُوقَّع العقد. أعد المحاولة بعد لحظات.';

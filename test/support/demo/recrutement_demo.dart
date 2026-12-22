@@ -220,10 +220,6 @@ class SignatureContratDemo implements PortSignatureContrat {
 
   @override
   Future<Signature?> maSignature(SorteContrat kind) async => _signature;
-
-  @override
-  Future<String> copieSigneeUrl(SorteContrat kind) async =>
-      'https://exemple.test/copie-signee/demo';
 }
 
 /// Les statuts de signature des dossiers de demonstration : la plupart sont

@@ -54,8 +54,21 @@ heures écrites avant le 19 décembre au soir sont celles de Paris, deux heures 
   qu'elle savait faire (imprimer, image, story, WhatsApp) et se télécharge en PDF.
 - **Aucun mot coupé** entre deux pages d'un contrat.
 
-**Puis les contrats complets** : un agent les écrit (statut, paie, absences, départ, données, signatures). Vous lirez le
-texte avant que quelqu'un le signe.
+**Puis les contrats complets.** Rien n'est demandé à personne tant que vous n'avez pas signé pour l'académie.
+
+- **Où les lire** : Configuration, puis Contrats. Chaque texte est en français, en anglais et en arabe.
+- **L'enseignant** : son nom, son statut d'indépendant, sa paie en entier, les retards, les absences, le départ, ses
+  droits. Il signe sur son téléphone, retrouve son contrat dans son compte et l'imprime.
+- **La famille** : le prix, le mois payé d'avance, les 14 jours pour changer d'avis, l'arrêt, la protection de l'enfant.
+- **Pour une banque, un logement ou un visa** : l'enseignant peut demander une attestation, le relevé de ses séances et le
+  relevé de ses versements, chacun avec un code à vérifier sur le site.
+- **Le site** : le code d'un contrat dit s'il est signé, par qui pour l'académie, à quelle date, et s'il est terminé.
+- **Corrigé au passage** : un second papier annulait le premier ; le texte du site parlait d'abonnement alors que chaque
+  mois se paie séparément ; un bouton « Télécharger ma copie » qui n'avait jamais marché est retiré.
+- **À décider par vous** : treize points, dans la page des contrats. Trois demandent vraiment votre avis : le prix pendant
+  les fermetures (Ramadan et Aïd), les frais quand une banque donne raison à une famille, la déclaration de
+  non-condamnation.
+- **Avant de signer** : faites relire par un avocat. Je ne suis pas juriste.
 
 **Ensuite, le Studio** (vos maquettes confirmées le 22 décembre) :
 

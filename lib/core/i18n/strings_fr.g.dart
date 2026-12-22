@@ -9253,16 +9253,16 @@ class Traductions$contrats$pieces$fr {
 	String get contrat => 'Le contrat';
 
 	/// fr: 'Annexe 1 : le code de conduite'
-	String get conduite => 'Annexe 1 : le code de conduite';
+	String get conduite => 'Annexe 1 : le code de conduite';
 
 	/// fr: 'Annexe 2 : le cadre religieux et pédagogique'
-	String get cadre => 'Annexe 2 : le cadre religieux et pédagogique';
+	String get cadre => 'Annexe 2 : le cadre religieux et pédagogique';
 
 	/// fr: 'Annexe 3 : les conditions de rémunération'
-	String get remuneration => 'Annexe 3 : les conditions de rémunération';
+	String get remuneration => 'Annexe 3 : les conditions de rémunération';
 
 	/// fr: 'Annexe 4 : les visites, les mesures et l'enregistrement'
-	String get information => 'Annexe 4 : les visites, les mesures et l\'enregistrement';
+	String get information => 'Annexe 4 : les visites, les mesures et l\'enregistrement';
 }
 
 // Path: contrats.parties
@@ -9295,7 +9295,7 @@ class Traductions$contrats$parties$fr {
 	String matricule({required Object matricule}) => 'Matricule ${matricule}';
 
 	/// fr: 'Élèves inscrits : {prenoms}'
-	String eleves({required Object prenoms}) => 'Élèves inscrits : ${prenoms}';
+	String eleves({required Object prenoms}) => 'Élèves inscrits : ${prenoms}';
 }
 
 // Path: contrats.fonctions
@@ -9365,8 +9365,8 @@ class Traductions$contrats$signature$fr {
 
 	/// fr: '(one) {Vous avez {jours} jour après votre premier paiement pour changer d'avis. Voulez-vous que les cours commencent sans attendre ?} (other) {Vous avez {jours} jours après votre premier paiement pour changer d'avis. Voulez-vous que les cours commencent sans attendre ?}'
 	String debut({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
-		one: 'Vous avez ${jours} jour après votre premier paiement pour changer d\'avis. Voulez-vous que les cours commencent sans attendre ?',
-		other: 'Vous avez ${jours} jours après votre premier paiement pour changer d\'avis. Voulez-vous que les cours commencent sans attendre ?',
+		one: 'Vous avez ${jours} jour après votre premier paiement pour changer d\'avis. Voulez-vous que les cours commencent sans attendre ?',
+		other: 'Vous avez ${jours} jours après votre premier paiement pour changer d\'avis. Voulez-vous que les cours commencent sans attendre ?',
 	);
 
 	/// fr: 'Si vous changez d'avis ensuite, les séances déjà suivies restent dues.'
@@ -9382,7 +9382,7 @@ class Traductions$contrats$signature$fr {
 	String get champ => 'Votre nom complet';
 
 	/// fr: 'Écrivez-le comme dans le contrat : {nom}.'
-	String champExplication({required Object nom}) => 'Écrivez-le comme dans le contrat : ${nom}.';
+	String champExplication({required Object nom}) => 'Écrivez-le comme dans le contrat : ${nom}.';
 
 	/// fr: 'Signer le contrat'
 	String get signer => 'Signer le contrat';
@@ -9409,7 +9409,7 @@ class Traductions$contrats$manque$fr {
 	String get nom => 'Écrivez votre nom complet pour signer.';
 
 	/// fr: 'Ce n'est pas le nom du contrat. Écrivez : {nom}.'
-	String nomDifferent({required Object nom}) => 'Ce n\'est pas le nom du contrat. Écrivez : ${nom}.';
+	String nomDifferent({required Object nom}) => 'Ce n\'est pas le nom du contrat. Écrivez : ${nom}.';
 }
 
 // Path: contrats.echec
@@ -9427,7 +9427,7 @@ class Traductions$contrats$echec$fr {
 	String get acces => 'Ce contrat ne peut pas être signé depuis ce compte.';
 
 	/// fr: 'Votre signature n'est pas confirmée. Vérifiez votre connexion, puis réessayez : un contrat ne se signe jamais deux fois.'
-	String get panne => 'Votre signature n\'est pas confirmée. Vérifiez votre connexion, puis réessayez : un contrat ne se signe jamais deux fois.';
+	String get panne => 'Votre signature n\'est pas confirmée. Vérifiez votre connexion, puis réessayez : un contrat ne se signe jamais deux fois.';
 }
 
 // Path: contrats.signe
@@ -9448,7 +9448,7 @@ class Traductions$contrats$signe$fr {
 	String phraseSansNom({required Object date, required Object heure}) => 'Le ${date} à ${heure}.';
 
 	/// fr: 'Pour l'académie : {nom}, {fonction}, le {date}'
-	String academie({required Object nom, required Object fonction, required Object date}) => 'Pour l\'académie : ${nom}, ${fonction}, le ${date}';
+	String academie({required Object nom, required Object fonction, required Object date}) => 'Pour l\'académie : ${nom}, ${fonction}, le ${date}';
 
 	/// fr: 'Signée avec le contrat, le {date}'
 	String annexe({required Object date}) => 'Signée avec le contrat, le ${date}';
@@ -9597,10 +9597,10 @@ class Traductions$contrats$notifications$fr {
 	// Translations
 
 	/// fr: 'Votre contrat est prêt : lisez-le, puis signez-le avant le {date}.'
-	String aSigner({required Object date}) => 'Votre contrat est prêt : lisez-le, puis signez-le avant le ${date}.';
+	String aSigner({required Object date}) => 'Votre contrat est prêt : lisez-le, puis signez-le avant le ${date}.';
 
 	/// fr: 'Votre contrat est prêt : lisez-le, puis signez-le.'
-	String get aSignerSansDate => 'Votre contrat est prêt : lisez-le, puis signez-le.';
+	String get aSignerSansDate => 'Votre contrat est prêt : lisez-le, puis signez-le.';
 }
 
 // Path: contrats.direction
@@ -9615,7 +9615,7 @@ class Traductions$contrats$direction$fr {
 	String get titre => 'Contrats';
 
 	/// fr: 'Un contrat est prêt tant que la direction ne l'a pas signé. Le signer le met en vigueur : chaque personne concernée est prévenue et signe à son tour.'
-	String get intro => 'Un contrat est prêt tant que la direction ne l\'a pas signé. Le signer le met en vigueur : chaque personne concernée est prévenue et signe à son tour.';
+	String get intro => 'Un contrat est prêt tant que la direction ne l\'a pas signé. Le signer le met en vigueur : chaque personne concernée est prévenue et signe à son tour.';
 
 	/// fr: 'Contrat de l'enseignant'
 	String get enseignant => 'Contrat de l\'enseignant';
@@ -9631,8 +9631,8 @@ class Traductions$contrats$direction$fr {
 
 	/// fr: '(one) {Signatures : {signes} sur {n} personne concernée} (other) {Signatures : {signes} sur {n} personnes concernées}'
 	String signatures({required num n, required Object signes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: 'Signatures : ${signes} sur ${n} personne concernée',
-		other: 'Signatures : ${signes} sur ${n} personnes concernées',
+		one: 'Signatures : ${signes} sur ${n} personne concernée',
+		other: 'Signatures : ${signes} sur ${n} personnes concernées',
 	);
 
 	/// fr: 'Lire le texte'
@@ -13474,15 +13474,6 @@ class Traductions$recrutement$signature$fr {
 
 	/// fr: 'Signé par {nom}'
 	String signePar({required Object nom}) => 'Signé par ${nom}';
-
-	/// fr: 'Télécharger ma copie'
-	String get copie => 'Télécharger ma copie';
-
-	/// fr: 'Le lien de votre copie est copié. Collez-le dans votre navigateur : il reste valable quelques minutes.'
-	String get copieLien => 'Le lien de votre copie est copié. Collez-le dans votre navigateur : il reste valable quelques minutes.';
-
-	/// fr: 'Votre copie n'a pas pu être préparée. Réessayez dans un instant.'
-	String get copieErreur => 'Votre copie n\'a pas pu être préparée. Réessayez dans un instant.';
 
 	/// fr: 'Le contrat a été mis à jour depuis votre dernière signature (version {version}). Relisez-le, puis signez de nouveau.'
 	String nouvelleVersion({required Object version}) => 'Le contrat a été mis à jour depuis votre dernière signature (version ${version}). Relisez-le, puis signez de nouveau.';
@@ -39653,8 +39644,8 @@ class Traductions$contrats$direction$feuille$fr {
 
 	/// fr: '(one) {Le délai pour signer est de {jours} jour. Ensuite, personne ne perd un accès ni une classe : vous voyez la liste et vous décidez.} (other) {Le délai pour signer est de {jours} jours. Ensuite, personne ne perd un accès ni une classe : vous voyez la liste et vous décidez.}'
 	String delai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
-		one: 'Le délai pour signer est de ${jours} jour. Ensuite, personne ne perd un accès ni une classe : vous voyez la liste et vous décidez.',
-		other: 'Le délai pour signer est de ${jours} jours. Ensuite, personne ne perd un accès ni une classe : vous voyez la liste et vous décidez.',
+		one: 'Le délai pour signer est de ${jours} jour. Ensuite, personne ne perd un accès ni une classe : vous voyez la liste et vous décidez.',
+		other: 'Le délai pour signer est de ${jours} jours. Ensuite, personne ne perd un accès ni une classe : vous voyez la liste et vous décidez.',
 	);
 
 	/// fr: 'Ce geste ne se défait pas. Pour corriger un texte, il faudra une nouvelle version.'

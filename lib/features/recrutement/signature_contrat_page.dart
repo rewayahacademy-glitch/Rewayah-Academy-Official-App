@@ -8,7 +8,7 @@
 /// l'horodatage est celui du serveur (contrat C-16).
 ///
 /// Etats : chargement, contenu a signer, **deja signe** (lecture seule : la
-/// signature existante, la case et le nom figes, la copie telechargeable),
+/// signature existante, la case et le nom figes),
 /// **version perimee** (le texte est recharge, le nom conserve, une nouvelle
 /// signature est demandee), **nom vide** (erreur de champ, bouton inactif),
 /// hors ligne, erreur, contrat introuvable, texte altere, port absent.
@@ -30,7 +30,6 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/dossier/service_dossier.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/strings.g.dart';
-import '../../core/recrutement/ouvreur_lien.dart';
 import '../../core/recrutement/port_signature_contrat.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
@@ -42,7 +41,6 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/etat_systeme.dart';
-import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/lire_jusqu_en_bas.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
@@ -100,13 +98,9 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
   bool _accuse = false;
   bool _envoi = false;
 
-  /// La copie signee se prepare au serveur (une adresse signee) : le lien
-  /// montre l'anneau, un second appui n'envoie rien.
-  bool _copieEnCours = false;
   bool _versionPerimee = false;
   String? _erreur;
   String? _erreurNom;
-  String? _info;
 
   @override
   void dispose() {
@@ -142,7 +136,6 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
       _envoi = true;
       _erreur = null;
       _erreurNom = null;
-      _info = null;
     });
     String? erreur;
     String? erreurNom;
@@ -182,28 +175,6 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
         _accuse = false;
       }
     });
-  }
-
-  Future<void> _copie(ContratCourant contrat) async {
-    final PortSignatureContrat? port = ref.read(portSignatureContratProvider);
-    if (port == null || _copieEnCours) return;
-    final r = t.recrutement.signature;
-    setState(() => _copieEnCours = true);
-    try {
-      final String url = await port.copieSigneeUrl(contrat.kind);
-      final ResultatOuverture res = await ref.read(ouvreurLienProvider)(
-        Uri.parse(url),
-      );
-      if (mounted) {
-        setState(
-          () => _info = res == ResultatOuverture.copie ? r.copieLien : null,
-        );
-      }
-    } on Object {
-      if (mounted) setState(() => _info = r.copieErreur);
-    } finally {
-      if (mounted) setState(() => _copieEnCours = false);
-    }
   }
 
   @override
@@ -366,19 +337,6 @@ class _SignatureContratPageState extends ConsumerState<SignatureContratPage> {
             majuscules: TextCapitalization.words,
           ),
           Ecart.vMd,
-          if (_info != null) ...<Widget>[
-            Semantics(liveRegion: true, child: Text(_info!, style: doux)),
-            Ecart.vMd,
-          ],
-          // Hors ligne, la copie ne peut pas etre preparee : le lien n'est pas
-          // rendu (un bouton qui ne peut pas aboutir n'existe pas).
-          if (!horsLigne)
-            LienFleche(
-              key: const ValueKey<String>('signature-copie'),
-              libelle: r.copie,
-              enCours: _copieEnCours,
-              onPress: () => unawaited(_copie(contrat)),
-            ),
           Ecart.vLg,
           ActionPrincipale(
             libelle: t.commun.continuer,
