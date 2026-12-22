@@ -976,6 +976,10 @@ abstract final class Routes {
   /// refuser, retirer), sous Operations. Atteint depuis l'Accueil.
   static const String adminOperationsAvis = '/admin/operations/avis';
 
+  /// LIENS-PROMOTION (22/12/2026) : creer un lien par endroit ou l'on partage
+  /// et lire ce que chacun apporte.
+  static const String adminOperationsLiens = '/admin/operations/liens';
+
   /// COURRIELS-1 : les e-mails sortants (ecrire a la main, suivre la file
   /// d'envoi, voir les adresses d'envoi), sous Operations. Atteint depuis
   /// l'Accueil.

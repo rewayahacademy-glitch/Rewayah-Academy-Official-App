@@ -1,6 +1,7 @@
 -- LIENS-PROMOTION (directeur, 22/12/2026 : « il faut me donner un outil pour créer des liens personnalisés pour
 -- permettre de suivre les promotions et savoir quelle source nous apporte le plus de trafic [...] l'interface qui va
--- avec et pour lire ces retours. c'est urgent »).
+-- avec et pour lire ces retours. c'est urgent » ; puis : « je veux donner à chaque personne un lien pour savoir qui
+-- ou quelle page facebook a envoyé telle visite. et retrouver les stats bien organisées après »).
 --
 -- La source d'un compte est déjà notée (`private.sources_inscription`, REF-SUIVI, 22/11/2026). Ici : les liens que la
 -- direction crée et nomme, le nombre de passages par lien et par jour, et leur lecture jusqu'au paiement.
@@ -19,6 +20,8 @@ CREATE TABLE IF NOT EXISTS private.liens_promotion (
     CONSTRAINT liens_promotion_page CHECK (page IN ('accueil', 'familles', 'tarifs', 'inscription', 'recrutement')),
   langue text NOT NULL DEFAULT 'fr'
     CONSTRAINT liens_promotion_langue CHECK (langue IN ('fr', 'ar', 'en', 'es', 'pt')),
+  promotion text
+    CONSTRAINT liens_promotion_promotion CHECK (pg_catalog.char_length(pg_catalog.btrim(promotion)) BETWEEN 1 AND 60),
   cree_le timestamptz NOT NULL DEFAULT pg_catalog.now(),
   cree_par uuid,
   range_le timestamptz
@@ -159,6 +162,7 @@ BEGIN
       'liens', coalesce((
         SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                  'ref', x.ref, 'nom', l.nom, 'source', l.source, 'page', l.page, 'langue', l.langue,
+                 'promotion', l.promotion,
                  'cree_le', l.cree_le, 'range', l.range_le IS NOT NULL,
                  'visites', coalesce(v.visites, 0), 'clics', coalesce(v.clics, 0),
                  'inscriptions', coalesce(a.inscriptions, 0), 'candidats', coalesce(a.candidats, 0),
@@ -176,33 +180,56 @@ BEGIN
 END;
 $function$;
 
--- Crée un lien, ou nomme une fin d'adresse déjà partagée à la main (ses passages et ses inscriptions la suivent).
-CREATE OR REPLACE FUNCTION public.lien_promotion_creer(
-  p_ref text, p_nom text, p_source text, p_page text DEFAULT 'accueil', p_langue text DEFAULT 'fr')
-RETURNS text
+-- Crée un lien par nom ([p_liens] : [{"ref", "nom"}], 100 au plus), avec le même endroit, la même page et la même
+-- promotion, et rend les fins retenues. Une fin déjà partagée à la main se nomme ainsi : ses passages et ses
+-- inscriptions la suivent. Une fin qui appartient à un autre lien est refusée seule, et numérotée dans une liste.
+CREATE OR REPLACE FUNCTION public.liens_promotion_creer(
+  p_liens jsonb, p_source text, p_page text DEFAULT 'accueil', p_langue text DEFAULT 'fr', p_promotion text DEFAULT NULL)
+RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
+  v_lien jsonb;
+  v_ref text;
+  v_base text;
+  v_rang integer;
   v_n integer;
+  v_total integer := CASE WHEN pg_catalog.jsonb_typeof(p_liens) = 'array' THEN pg_catalog.jsonb_array_length(p_liens) ELSE 0 END;
+  v_faits jsonb := '[]'::jsonb;
 BEGIN
   IF NOT coalesce(public.app_role() = 'admin' AND public.app_account_valid(), false) THEN
     RAISE EXCEPTION 'reserve a la direction' USING ERRCODE = '42501';
   END IF;
-  IF p_ref IS NULL OR p_ref !~ '^[a-z0-9-]{1,48}$' THEN
-    RAISE EXCEPTION 'FinInvalide' USING ERRCODE = '22023';
+  IF v_total NOT BETWEEN 1 AND 100 THEN
+    RAISE EXCEPTION 'ListeInvalide' USING ERRCODE = '22023';
   END IF;
-  INSERT INTO private.liens_promotion (ref, nom, source, page, langue, cree_par)
-  VALUES (p_ref, pg_catalog.btrim(p_nom), p_source, p_page, p_langue, auth.uid())
-  ON CONFLICT (ref) DO NOTHING;
-  GET DIAGNOSTICS v_n = ROW_COUNT;
-  IF v_n = 0 THEN
-    RAISE EXCEPTION 'FinPrise' USING ERRCODE = '23505';
-  END IF;
-  PERFORM public.log_sensitive_access('lien_promotion_cree', 'liens_promotion', p_ref,
-    pg_catalog.jsonb_build_object('source', p_source));
-  RETURN p_ref;
+  FOR v_lien IN SELECT x FROM pg_catalog.jsonb_array_elements(p_liens) x LOOP
+    v_base := v_lien ->> 'ref';
+    IF v_base IS NULL OR v_base !~ '^[a-z0-9-]{1,48}$' THEN
+      RAISE EXCEPTION 'FinInvalide' USING ERRCODE = '22023';
+    END IF;
+    v_ref := v_base;
+    v_rang := 1;
+    LOOP
+      INSERT INTO private.liens_promotion (ref, nom, source, page, langue, promotion, cree_par)
+      VALUES (v_ref, pg_catalog.btrim(v_lien ->> 'nom'), p_source, p_page, p_langue,
+              nullif(pg_catalog.btrim(p_promotion), ''), auth.uid())
+      ON CONFLICT (ref) DO NOTHING;
+      GET DIAGNOSTICS v_n = ROW_COUNT;
+      EXIT WHEN v_n = 1;
+      IF v_total = 1 OR v_rang >= 99 THEN
+        RAISE EXCEPTION 'FinPrise' USING ERRCODE = '23505';
+      END IF;
+      v_rang := v_rang + 1;
+      v_ref := pg_catalog.left(v_base, 45) || '-' || v_rang;
+    END LOOP;
+    v_faits := v_faits || pg_catalog.to_jsonb(v_ref);
+  END LOOP;
+  PERFORM public.log_sensitive_access('liens_promotion_crees', 'liens_promotion', v_faits ->> 0,
+    pg_catalog.jsonb_build_object('source', p_source, 'nombre', v_total));
+  RETURN v_faits;
 END;
 $function$;
 
@@ -224,12 +251,12 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.lien_promotion_passage(text, text) FROM PUBLIC, service_role;
 REVOKE ALL ON FUNCTION public.liens_promotion(integer) FROM PUBLIC, anon, service_role;
-REVOKE ALL ON FUNCTION public.lien_promotion_creer(text, text, text, text, text) FROM PUBLIC, anon, service_role;
+REVOKE ALL ON FUNCTION public.liens_promotion_creer(jsonb, text, text, text, text) FROM PUBLIC, anon, service_role;
 REVOKE ALL ON FUNCTION public.lien_promotion_ranger(text, boolean) FROM PUBLIC, anon, service_role;
 -- Le visiteur du site n'a pas de compte : lui seul (et l'application) ajoute un passage, et rien d'autre.
 GRANT EXECUTE ON FUNCTION public.lien_promotion_passage(text, text) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.liens_promotion(integer) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.lien_promotion_creer(text, text, text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.liens_promotion_creer(jsonb, text, text, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.lien_promotion_ranger(text, boolean) TO authenticated;
 
 -- Les liens donnés au directeur le 22/12/2026, avant cet écran.

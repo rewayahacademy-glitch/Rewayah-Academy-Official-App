@@ -281,6 +281,7 @@ List<({String libelle, String chemin})> ciblesRechercheAdmin({
   ),
   if (studio)
     (libelle: t.com.socle.navigation.studio, chemin: Routes.adminStudio),
+  (libelle: t.admin.liensPromotion.titre, chemin: Routes.adminOperationsLiens),
   // CHIFFRES-ACADEMIE : trouvable a toutes les largeurs, telephone compris.
   (libelle: t.admin.chiffres.lien, chemin: Routes.adminOperationsChiffres),
 ];
@@ -630,6 +631,10 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
       (
         libelle: t.courriels.admin.outil,
         chemin: Routes.adminOperationsCourriels,
+      ),
+      (
+        libelle: t.admin.liensPromotion.titre,
+        chemin: Routes.adminOperationsLiens,
       ),
       (libelle: t.avis.admin.outil, chemin: Routes.adminOperationsAvis),
       // CHIFFRES-ACADEMIE : une entree discrete, la derniere du domaine.

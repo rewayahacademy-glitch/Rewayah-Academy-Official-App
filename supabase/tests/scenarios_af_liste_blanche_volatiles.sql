@@ -888,8 +888,9 @@ declare
     -- d'adresse de 48 signes au plus), sans donnee de personne ; 20 000 par heure au total, 300 fins inconnues au plus.
     -- Ouverte aussi a anon (voir v_anon_ok).
     'lien_promotion_passage(text,text)',
-    -- LIENS-PROMOTION : la direction seule (42501 sinon) cree un lien, le range ou le remet ; journal d'acces.
-    'lien_promotion_creer(text,text,text,text,text)',
+    -- LIENS-PROMOTION : la direction seule (42501 sinon) cree des liens (100 au plus), en range un ou le remet ; journal
+    -- d'acces.
+    'liens_promotion_creer(jsonb,text,text,text,text)',
     'lien_promotion_ranger(text,boolean)',
     -- GE V1-S-ANTIFUITE (29/11/2026) : lecture tracee du message d'origine d'un
     -- signalement de contact. Garde : private.exiger_capacite

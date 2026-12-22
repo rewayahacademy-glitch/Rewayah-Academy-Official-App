@@ -42,13 +42,13 @@ INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, l
 -- 1. Droits.
 SELECT pg_temp.vrai(has_function_privilege('anon', 'public.lien_promotion_passage(text,text)', 'EXECUTE')
   AND NOT has_function_privilege('anon', 'public.liens_promotion(integer)', 'EXECUTE')
-  AND NOT has_function_privilege('anon', 'public.lien_promotion_creer(text,text,text,text,text)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.liens_promotion_creer(jsonb,text,text,text,text)', 'EXECUTE')
   AND NOT has_function_privilege('anon', 'public.lien_promotion_ranger(text,boolean)', 'EXECUTE')
   AND NOT has_table_privilege('authenticated', 'private.liens_promotion', 'SELECT')
   AND NOT has_table_privilege('authenticated', 'private.liens_promotion_jours', 'SELECT'), '1. droits');
 SELECT pg_temp.qui(pg_temp.u('mere'));
 SELECT pg_temp.vrai(pg_temp.refus('SELECT public.liens_promotion()') = '42501', '1. une famille ne lit pas');
-SELECT pg_temp.vrai(pg_temp.refus($s$SELECT public.lien_promotion_creer('lp-a', 'A', 'autre')$s$) = '42501',
+SELECT pg_temp.vrai(pg_temp.refus($s$SELECT public.liens_promotion_creer('[{"ref":"lp-a","nom":"A"}]', 'autre')$s$) = '42501',
   '1. une famille ne crée pas');
 
 -- 2. Passages, sans compte.
@@ -69,16 +69,23 @@ SELECT pg_temp.vrai(public.lien_promotion_passage('facebook'), '2. un lien cré�
 
 -- 3. Création.
 SELECT pg_temp.qui(pg_temp.u('adm'));
-SELECT pg_temp.vrai(public.lien_promotion_creer('lp-mosquee', '  Mosquée de Lyon ', 'organisation', 'familles', 'ar')
-  = 'lp-mosquee', '3. une fin déjà partagée se nomme');
+SELECT pg_temp.vrai(public.liens_promotion_creer('[{"ref":"lp-mosquee","nom":"  Mosquée de Lyon "}]', 'organisation',
+  'familles', 'ar', ' Inscriptions 2027 ') = '["lp-mosquee"]', '3. une fin déjà partagée se nomme');
 SELECT pg_temp.vrai((SELECT x ->> 'nom' = 'Mosquée de Lyon' AND x ->> 'visites' = '3' AND x ->> 'clics' = '1'
-                       AND x ->> 'langue' = 'ar' FROM pg_temp.lien('lp-mosquee') x), '3. elle garde ses passages');
-SELECT pg_temp.vrai(pg_temp.refus($s$SELECT public.lien_promotion_creer('lp-mosquee', 'B', 'autre')$s$) = '23505',
-  '3. une fin prise est refusée');
-SELECT pg_temp.vrai(pg_temp.refus($s$SELECT public.lien_promotion_creer('Lp', 'B', 'autre')$s$) = '22023',
+                       AND x ->> 'langue' = 'ar' AND x ->> 'promotion' = 'Inscriptions 2027'
+                       FROM pg_temp.lien('lp-mosquee') x), '3. elle garde ses passages');
+SELECT pg_temp.vrai(pg_temp.refus($s$SELECT public.liens_promotion_creer('[{"ref":"lp-mosquee","nom":"B"}]', 'autre')$s$)
+  = '23505', '3. une fin prise est refusée');
+SELECT pg_temp.vrai(pg_temp.refus($s$SELECT public.liens_promotion_creer('[{"ref":"Lp","nom":"B"}]', 'autre')$s$) = '22023',
   '3. une fin mal formée est refusée');
-SELECT pg_temp.vrai(pg_temp.refus($s$SELECT public.lien_promotion_creer('lp-b', ' ', 'autre')$s$) = '23514',
+SELECT pg_temp.vrai(pg_temp.refus($s$SELECT public.liens_promotion_creer('[{"ref":"lp-b","nom":" "}]', 'autre')$s$) = '23514',
   '3. un nom vide est refusé');
+SELECT pg_temp.vrai(pg_temp.refus($s$SELECT public.liens_promotion_creer('[]', 'autre')$s$) = '22023'
+  AND pg_temp.refus($s$SELECT public.liens_promotion_creer((SELECT jsonb_agg(jsonb_build_object('ref', 'lp-n' || n, 'nom', 'N'))
+      FROM generate_series(1, 101) n), 'autre')$s$) = '22023', '3. de un à cent liens');
+SELECT pg_temp.vrai(public.liens_promotion_creer(
+    '[{"ref":"lp-amina","nom":"Amina"},{"ref":"lp-amina","nom":"Amina B."},{"ref":"lp-page","nom":"Page Coran"}]', 'personne')
+  = '["lp-amina","lp-amina-2","lp-page"]', '3. une liste : un lien par nom, un homonyme numéroté');
 
 -- 4. Lecture jusqu'au paiement.
 INSERT INTO private.sources_inscription (profile_id, source_ref, source_ref_le) VALUES
