@@ -283,29 +283,6 @@ const double echelleMinimaleLisible = 0.85;
 /// lettre a la ligne.
 const double _margeArrondi = 2;
 
-/// L'echelle de [context], bornee pour que le mot le plus long de [texte]
-/// tienne dans [largeur] (jamais sous [echelleMinimaleLisible]) et, si [maxLignes] est donne, pour
-/// que le texte entier tienne si possible dans ce nombre de lignes. Les mots
-/// de [voisins] comptent comme les siens (voir [TexteSansCoupure.voisins]).
-TextScaler echelleSansCoupure(
-  BuildContext context,
-  String texte,
-  TextStyle? style,
-  double largeur, {
-  int? maxLignes,
-  List<String> voisins = const <String>[],
-  double plancher = 1,
-}) => _echelleBornee(
-  echelle: MediaQuery.textScalerOf(context),
-  complet: DefaultTextStyle.of(context).style.merge(style),
-  sens: Directionality.of(context),
-  texte: texte,
-  largeur: largeur,
-  maxLignes: maxLignes,
-  voisins: voisins,
-  plancher: plancher,
-);
-
 TextScaler _echelleBornee({
   required TextScaler echelle,
   required TextStyle complet,
@@ -330,8 +307,17 @@ TextScaler _echelleBornee({
   }
   if (signes * lettre <= l - _margeArrondi) return echelle;
   return MesuresTexte.lire<TextScaler>(
-    ('echelle', texte, voisins.join('\u0000'), complet, sens, echelle, l,
-        maxLignes, plancher),
+    (
+      'echelle',
+      texte,
+      voisins.join('\u0000'),
+      complet,
+      sens,
+      echelle,
+      l,
+      maxLignes,
+      plancher,
+    ),
     () => _echelleMesuree(
       echelle: echelle,
       complet: complet,
@@ -431,55 +417,6 @@ TextScaler echelleCommuneSansCoupure(
   }
   if (borne < plancher) borne = plancher;
   return borne >= facteur ? echelle : TextScaler.linear(borne);
-}
-
-/// Repartit [largeur] entre des libelles voisins de largeur libre (onglets
-/// d'une barre basse) : chacun recoit son mot le plus long a l'echelle
-/// commune, plus [marge], puis une part egale du reste. L'echelle commune
-/// est la plus grande, au plus celle de [context] et jamais sous [plancher],
-/// qui laisse tenir tous ces mots ensemble : le conteneur s'elargit pour le
-/// mot long au lieu de le couper (« Disponibilites »). Si meme au plancher
-/// ils ne tiennent pas, les largeurs rendues depassent [largeur] (voir la
-/// fin de la fonction).
-({TextScaler echelle, List<double> largeurs}) repartitionSansCoupure(
-  BuildContext context, {
-  required List<String> textes,
-  required double largeur,
-  TextStyle? style,
-  double marge = 0,
-  double plancher = 1,
-}) {
-  final TextScaler echelle = MediaQuery.textScalerOf(context);
-  final double facteur = echelle.scale(1);
-  final int n = textes.length;
-  if (n == 0 || !largeur.isFinite) {
-    return (echelle: echelle, largeurs: <double>[]);
-  }
-  final List<double> mots = <double>[
-    for (final String texte in textes)
-      largeurMotLePlusLong(context, texte, style, TextScaler.noScaling),
-  ];
-  final double somme = mots.fold<double>(0, (double a, double b) => a + b);
-  final double fixe = n * (marge + _margeArrondi);
-  double borne = facteur;
-  if (somme > 0 && somme * borne + fixe > largeur) {
-    borne = (largeur - fixe) / somme;
-  }
-  if (borne < plancher) borne = plancher;
-  final List<double> besoins = <double>[
-    for (final double m in mots) m * borne + marge + _margeArrondi,
-  ];
-  final double reste =
-      largeur - besoins.fold<double>(0, (double a, double b) => a + b);
-  return (
-    echelle: borne >= facteur ? echelle : TextScaler.linear(borne),
-    // Au plancher, si les mots ne tiennent toujours pas ensemble, chacun
-    // garde sa largeur : leur somme depasse [largeur] et l'appelant fait
-    // defiler la rangee (le conteneur s'elargit, aucun mot n'est coupe).
-    largeurs: reste < 0
-        ? besoins
-        : <double>[for (final double b in besoins) b + reste / n],
-  );
 }
 
 /// Le cache des mesures de texte (FLUIDITE-TEXTE, 13/12/2026) : un tableau de

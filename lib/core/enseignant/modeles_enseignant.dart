@@ -190,12 +190,6 @@ class SeanceEnseignant {
   /// passe par le concierge, qui la cree.
   final bool aCreer;
 
-  /// Vrai quand cette seance est la reunion d'un groupe.
-  ///
-  /// Une seance sans groupe est un cours individuel anterieur au pivot du
-  /// 19 septembre 2026, pas une donnee incomplete.
-  bool get estGroupe => groupeId != null;
-
   /// La duree prevue.
   Duration get duree => fin.difference(debut);
 

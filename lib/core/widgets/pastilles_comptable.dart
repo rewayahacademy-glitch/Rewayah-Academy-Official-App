@@ -281,23 +281,6 @@ String libelleAlerteComptable(TypeAlerteComptable type) {
   };
 }
 
-/// La famille d'un type d'alerte : alerte pour un echec ou un doublon,
-/// avertissement pour ce qui attend, accent pour ce qui est a payer.
-TonEtat tonAlerteComptable(TypeAlerteComptable type) => switch (type) {
-  TypeAlerteComptable.enseignantsAPayer ||
-  TypeAlerteComptable.contractuelsAEcheance => TonEtat.accent,
-  TypeAlerteComptable.payoutEchoue ||
-  TypeAlerteComptable.paiementFamilleEchoue ||
-  TypeAlerteComptable.doublonPotentiel ||
-  TypeAlerteComptable.soldePrestataireInsuffisant => TonEtat.alerte,
-  TypeAlerteComptable.infosManquantes ||
-  TypeAlerteComptable.transactionNonRapprochee ||
-  TypeAlerteComptable.remboursementEnAttente ||
-  TypeAlerteComptable.reserveSousObjectif ||
-  TypeAlerteComptable.methodeModifieeRecemment ||
-  TypeAlerteComptable.validationRequise => TonEtat.avertissement,
-};
-
 /// Le nom d'un coffre (§8.1).
 String libelleCoffre(Coffre coffre) {
   final c = t.comptable.coffres;

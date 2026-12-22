@@ -397,13 +397,6 @@ abstract interface class PortConseils {
     int taille = 20,
   });
 
-  /// Les enseignants conseilles pour la classe [classe].
-  Future<PageCurseur<Conseil>> enseignantsConseilles(
-    String classe, {
-    String? curseur,
-    int taille = 20,
-  });
-
   /// LOT 4 (ligne 39) : les enseignants possibles d'un creneau qui n'est pas
   /// encore une classe. [projet] : `type_public`, `genre_public`,
   /// `langue_code`, `fuseau`, `creneaux` (jour, heure) et `eleves`. Seules
@@ -411,15 +404,6 @@ abstract interface class PortConseils {
   Future<EnseignantsDuCreneau> enseignantsPourCreneau(
     Map<String, Object?> projet, {
     int taille = 20,
-  });
-
-  /// Les profils qui ressemblent a [eleve] ou [apprenant].
-  Future<PageCurseur<Conseil>> profilsSemblables({
-    String? eleve,
-    String? apprenant,
-    Map<String, Object?> filtre = const <String, Object?>{},
-    String? curseur,
-    int taille = 50,
   });
 }
 

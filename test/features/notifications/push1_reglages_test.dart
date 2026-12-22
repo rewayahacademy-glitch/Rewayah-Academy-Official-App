@@ -79,9 +79,6 @@ class _Navigateur implements NavigateurPush {
   bool geste = false;
 
   @override
-  Future<bool> besoinGeste() async => geste;
-
-  @override
   String get appareil => 'Android';
 }
 

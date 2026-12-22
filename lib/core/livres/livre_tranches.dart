@@ -116,9 +116,6 @@ class LecteurLivre<S extends Object, T extends Object> {
     return indice != null && _decodes.containsKey(livre.tranches[indice].cle);
   }
 
-  /// Telecharge et garde sur l'appareil tout le livre ([prechargerLivre]).
-  Future<bool> toutPrecharger() => prechargerLivre(_chargeur, livre);
-
   Future<R> _lire<R extends Object>(
     RessourceLivre r,
     R Function(Map<String, Object?> json) decoder,

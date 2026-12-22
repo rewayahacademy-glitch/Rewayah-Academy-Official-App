@@ -993,25 +993,6 @@ const double hauteurCadreSansImage = AppTouchTarget.standard;
 /// panneau.
 const double ratioVideoPanneau = 4 / 3;
 
-/// Le rapport de la video de l'enseignant dans le panneau des Eleves, pour un
-/// panneau de [largeur] sur un ecran haut de [hauteurEcran].
-///
-/// 4:3 quand l'ecran est assez haut ; sur un ecran bas, la video ne prend
-/// jamais plus du sixieme de la hauteur : « l'enseignant a plus besoin de voir
-/// les profils de ses eleves que le sien » (directeur, 11/11/2026). Sans cette
-/// borne, a 1024 x 768 en texte agrandi, la video poussait une carte d'eleve
-/// hors du panneau.
-double ratioVideoDuPanneau({
-  required double largeur,
-  required double hauteurEcran,
-}) {
-  final double hauteur = math.min(
-    largeur / ratioVideoPanneau,
-    hauteurEcran / 6,
-  );
-  return hauteur <= 0 ? ratioVideoPanneau : largeur / hauteur;
-}
-
 /// Le centre : la page, le tableau ou la scene.
 ///
 /// CORAN-GRAND (directeur, 11/11/2026 : « Sur PC, il faut que le Coran soit

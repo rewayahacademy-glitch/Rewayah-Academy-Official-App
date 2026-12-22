@@ -288,22 +288,6 @@ class ControleurTalents extends ChangeNotifier {
     }
   }
 
-  /// Ce qui manque pour enregistrer, toutes etapes confondues, avec l'etape a
-  /// rouvrir : `null` quand tout y est.
-  ({EtapeTalents etape, ManqueTalents manque})? get premierManque {
-    for (final EtapeTalents e in <EtapeTalents>[
-      EtapeTalents.competences,
-      EtapeTalents.niveaux,
-      EtapeTalents.disponibilite,
-    ]) {
-      final ManqueTalents? m = manque(e);
-      if (m != null) {
-        return (etape: e, manque: m);
-      }
-    }
-    return null;
-  }
-
   // --- Ce qu'on envoie -----------------------------------------------------
 
   /// Les domaines et leur niveau, tels qu'envoyes au serveur.

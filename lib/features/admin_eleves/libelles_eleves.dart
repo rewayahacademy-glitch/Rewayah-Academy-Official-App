@@ -38,15 +38,6 @@ String libellePhase(PhaseEleve p) => switch (p) {
   PhaseEleve.inconnue => t.ge.eleves.signal.inconnu,
 };
 
-/// Le ton d'une phase.
-TonEtat tonPhase(PhaseEleve p) => switch (p) {
-  PhaseEleve.accepteSansClasse => TonEtat.avertissement,
-  PhaseEleve.enClasse => TonEtat.succes,
-  PhaseEleve.enPause => TonEtat.neutre,
-  PhaseEleve.suspendu => TonEtat.alerte,
-  PhaseEleve.parti || PhaseEleve.inconnue => TonEtat.neutre,
-};
-
 /// Le mot d'un signal.
 String libelleSignal(SignalEleve s) => switch (s) {
   SignalEleve.paiementRetard => t.ge.eleves.signal.paiementRetard,

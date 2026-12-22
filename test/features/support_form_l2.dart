@@ -233,12 +233,6 @@ class FauxGroupesFormL2 implements ServiceGroupes {
     required String studentId,
     required String motif,
   }) async {}
-
-  @override
-  Future<void> cloturer({
-    required String groupeId,
-    required String motif,
-  }) async {}
 }
 
 /// Une creation de classe qui retient tout, genre et fuseau compris

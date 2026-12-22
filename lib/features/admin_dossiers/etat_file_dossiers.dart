@@ -193,14 +193,6 @@ class SelectionDossierNotifier extends Notifier<SelectionDossier> {
     autoFaite: true,
   );
 
-  /// Selection automatique du premier, une seule fois par session.
-  void choisirAuto(String id) {
-    if (state.autoFaite) {
-      return;
-    }
-    state = SelectionDossier(dossierId: id, autoFaite: true);
-  }
-
   /// Referme le detail en gardant la selection.
   void fermerDetail() => state = SelectionDossier(
     dossierId: state.dossierId,

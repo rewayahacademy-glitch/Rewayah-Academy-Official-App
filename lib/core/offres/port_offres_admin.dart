@@ -223,13 +223,6 @@ class OffresAdminIndisponible implements PortOffresAdmin {
       Future<void>.error(_absente);
 }
 
-/// Les offres, relues par `ref.invalidate` apres chaque changement confirme.
-final FutureProvider<List<OffreAdmin>> offresAdminProvider =
-    FutureProvider<List<OffreAdmin>>(
-      (Ref ref) => ref.watch(portOffresAdminProvider).lister(),
-      retry: (int _, Object _) => null,
-    );
-
 /// Les langues et les regles du formulaire de creation.
 final FutureProvider<ReglesCreationOffre> reglesCreationOffreProvider =
     FutureProvider<ReglesCreationOffre>(

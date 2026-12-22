@@ -250,8 +250,4 @@ class AppHaloColor {
           stops: _arrets,
           transform: GradientRotation(angle),
         ).createShader(zone);
-
-  /// Valeur brute de la pastille, reservee aux tests de contraste.
-  @visibleForTesting
-  List<Color> get debugTeintes => _teintes;
 }

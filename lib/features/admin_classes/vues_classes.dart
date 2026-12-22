@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/gestion_eleves/modeles_classes.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
-import '../../core/planning/service_planning.dart' show Creneau;
 import '../../core/tc_horloge/creneau_chez_moi.dart';
 import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
 import '../../core/theme/app_palette.dart';
@@ -169,16 +168,6 @@ Map<String, FuseauVu?> fuseauxDesLignes(
   WidgetRef ref,
   Iterable<LigneClasse> lignes,
 ) => fuseauxDesCreneaux(ref, lignes.map((LigneClasse c) => c.fuseau));
-
-/// Le creneau le plus proche d'une ligne, ou `null`.
-Creneau? premierCreneau(LigneClasse c) => c.creneaux.isEmpty
-    ? null
-    : Creneau(
-        jour: c.creneaux.first.jour,
-        heure: c.creneaux.first.heure,
-        minute: c.creneaux.first.minute,
-        fuseau: c.fuseau,
-      );
 
 /// La carte d'une classe (vue « Grille ») : nom, public, phase, horaire,
 /// enseignant, places, langue, signaux. Toucher la carte ouvre la classe.

@@ -62,18 +62,6 @@ class FauxConseils implements PortConseils {
     return _page;
   }
 
-  @override
-  Future<PageCurseur<Conseil>> enseignantsConseilles(
-    String classe, {
-    String? curseur,
-    int taille = 20,
-  }) async => const PageCurseur<Conseil>(
-    lignes: <Conseil>[],
-    total: 0,
-    suivant: null,
-    taille: 20,
-  );
-
   /// Les enseignants possibles d'un creneau (LOT 4).
   EnseignantsDuCreneau enseignantsCreneau = const EnseignantsDuCreneau(
     lignes: <EnseignantPossible>[],
@@ -98,18 +86,4 @@ class FauxConseils implements PortConseils {
     if (femmes != null && projet['genre_public'] == 'femmes') return femmes;
     return enseignantsCreneau;
   }
-
-  @override
-  Future<PageCurseur<Conseil>> profilsSemblables({
-    String? eleve,
-    String? apprenant,
-    Map<String, Object?> filtre = const <String, Object?>{},
-    String? curseur,
-    int taille = 50,
-  }) async => const PageCurseur<Conseil>(
-    lignes: <Conseil>[],
-    total: 0,
-    suivant: null,
-    taille: 50,
-  );
 }

@@ -54,17 +54,6 @@ class ConseilsSupabase implements PortConseils {
   });
 
   @override
-  Future<PageCurseur<Conseil>> enseignantsConseilles(
-    String classe, {
-    String? curseur,
-    int taille = 20,
-  }) => _lire('enseignants_conseilles', <String, Object?>{
-    'p_classe_id': classe,
-    'p_curseur': curseur,
-    'p_taille': taille,
-  });
-
-  @override
   Future<EnseignantsDuCreneau> enseignantsPourCreneau(
     Map<String, Object?> projet, {
     int taille = 20,
@@ -80,19 +69,4 @@ class ConseilsSupabase implements PortConseils {
       },
     ),
   );
-
-  @override
-  Future<PageCurseur<Conseil>> profilsSemblables({
-    String? eleve,
-    String? apprenant,
-    Map<String, Object?> filtre = const <String, Object?>{},
-    String? curseur,
-    int taille = 50,
-  }) => _lire('profils_semblables', <String, Object?>{
-    'p_eleve_id': eleve,
-    'p_apprenant_id': apprenant,
-    'p_options': filtre,
-    'p_curseur': curseur,
-    'p_taille': taille,
-  });
 }

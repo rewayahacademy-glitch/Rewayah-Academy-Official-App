@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/scheduler.dart';
 
 /// Ce que le prechargement a decide.
@@ -34,10 +33,6 @@ DateTime? _premierEcran;
 /// image). Avant, aucun prechargement ne part.
 void signalerPremierEcran([DateTime? quand]) =>
     _premierEcran ??= quand ?? DateTime.now();
-
-/// Oublie le premier ecran (tests).
-@visibleForTesting
-void oublierPremierEcran() => _premierEcran = null;
 
 /// Le prechargement « au bon moment » du moteur des livres (lot LIVRES-1,
 /// directeur, 30/11/2026) : avant une seance prevue (Journee de

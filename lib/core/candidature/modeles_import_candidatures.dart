@@ -598,15 +598,6 @@ class ApercuImport {
   /// Le nombre de colonnes dont un champ est reconnu.
   int get colonnesReconnues =>
       colonnes.where((ColonneLue c) => c.champ != null).length;
-
-  /// Les lignes de l'issue [issue].
-  Iterable<LigneApercu> deIssue(IssueLigne issue) =>
-      lignes.where((LigneApercu l) => l.issue == issue);
-
-  /// Les lignes qui portent au moins un avertissement ou un motif.
-  Iterable<LigneApercu> get avecRemarques => lignes.where(
-    (LigneApercu l) => l.motifs.isNotEmpty || l.avertissements.isNotEmpty,
-  );
 }
 
 /// Le choix de la direction pour un groupe de doublons, tel que le serveur le

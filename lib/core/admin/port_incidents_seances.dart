@@ -18,9 +18,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../capacites/capacite_indisponible.dart';
 import '../domain/enums.dart' show StatutSeance;
 
-/// La duree que couvre la page, la meme que le compteur de la tuile.
-const Duration fenetreIncidents = Duration(hours: 24);
-
 /// Les statuts que la tuile compte.
 const Set<StatutSeance> statutsIncident = <StatutSeance>{
   StatutSeance.incidentTechnique,

@@ -282,9 +282,6 @@ class FauxServiceVideoClasse implements ServiceVideo {
   }
 
   @override
-  Future<void> observerEnControle(String seanceId) async {}
-
-  @override
   Future<void> annoncerSortie(String seanceId) async {
     sorties.add(seanceId);
     journal.add('annonce');
@@ -420,10 +417,6 @@ class FauxRosterEnseignant implements PortRosterEnseignant {
   Future<List<TeacherStudentProjection>> rosterDeSeance(
     String sessionId,
   ) async => fiches;
-
-  @override
-  Stream<List<TeacherStudentProjection>> suivreRoster(String sessionId) =>
-      Stream<List<TeacherStudentProjection>>.value(fiches);
 }
 
 /// Le rappel discret, en memoire.

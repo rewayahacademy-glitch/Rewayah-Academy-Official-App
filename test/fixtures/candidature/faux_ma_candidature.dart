@@ -582,17 +582,6 @@ class FauxMaCandidature implements PortMaCandidature {
   /// L'erreur jetee par [modifierPaysVersement], si elle est posee.
   Object? erreurPaysVersement;
 
-  @override
-  Future<CandidatureDossier> modifierPaysVersement(String pays) async {
-    paysVersementModifies.add(pays);
-    final Object? e = erreurPaysVersement;
-    if (e != null) {
-      // ignore: only_throw_errors
-      throw e;
-    }
-    return candidatureApresRetrait;
-  }
-
   /// MAJEUR : les declarations demandees a [attesterMajorite], dans l'ordre.
   final List<bool> attestationsMajorite = <bool>[];
 

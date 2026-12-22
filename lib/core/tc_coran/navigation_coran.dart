@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../coran/service_coran.dart';
 import '../session/session_controleur.dart';
-import '../session/session_state.dart';
 import '../tc_bibliotheque/content_position.dart';
 import '../tc_etat_partage/port_etat_partage.dart';
 import '../tc_etat_partage/shared_content_state.dart';
@@ -172,15 +171,3 @@ final Provider<PortNavigationCoran> portNavigationCoranProvider =
 /// il n'y a alors aucun etat partage a suivre.
 final Provider<PortEtatPartage?> portEtatPartageCoranProvider =
     Provider<PortEtatPartage?>((Ref ref) => null);
-
-/// La derniere position personnelle du lecteur.
-final FutureProvider<PositionLecture?> dernierePositionCoranProvider =
-    FutureProvider<PositionLecture?>((Ref ref) {
-      final SessionState session = ref.watch(sessionProvider);
-      if (session.profileId == null) {
-        return Future<PositionLecture?>.value();
-      }
-      return ref
-          .watch(portNavigationCoranProvider)
-          .dernierePositionPersonnelle();
-    });

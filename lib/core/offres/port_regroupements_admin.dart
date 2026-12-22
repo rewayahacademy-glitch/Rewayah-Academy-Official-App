@@ -37,7 +37,6 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../capacites/capacite_indisponible.dart';
 import '../capacites/port_enseignants_classe.dart' show GenreClasse;
 import 'decoupage_classes.dart';
 import 'occurrence_creneau.dart';
@@ -248,10 +247,6 @@ class RegroupementDemandes {
     minimum: minimum,
   );
 
-  /// Le nombre de classes possibles : celui du serveur, sinon celui du
-  /// decoupage (jamais une classe sous le minimum connu).
-  int get classesPossiblesLues => classesPossibles ?? decoupage.classes;
-
   /// Vrai quand le quota est atteint : la classe peut ouvrir complete.
   bool get pret => nombreEleves >= quota;
 
@@ -331,23 +326,3 @@ abstract interface class PortRegroupementsAdmin {
 /// Le port : absent avant le branchement serveur.
 final Provider<PortRegroupementsAdmin?> portRegroupementsAdminProvider =
     Provider<PortRegroupementsAdmin?>((Ref _) => null);
-
-/// L'identifiant de la dependance serveur, pour la trace et les tests
-/// (jamais affiche).
-const String dependanceRegroupements = 'DB-OFFRES-ADM-1';
-
-/// Les regroupements ouverts. Sans port : [CapaciteIndisponible], que
-/// l'ecran dit en clair. Aucune retentative automatique : une source
-/// indisponible le reste, et un echec se relit par « Reessayer ».
-final FutureProvider<List<RegroupementDemandes>> regroupementsAdminProvider =
-    FutureProvider<List<RegroupementDemandes>>((Ref ref) {
-      final PortRegroupementsAdmin? port = ref.watch(
-        portRegroupementsAdminProvider,
-      );
-      if (port == null) {
-        return Future<List<RegroupementDemandes>>.error(
-          const CapaciteIndisponible(dependanceRegroupements),
-        );
-      }
-      return port.regroupements();
-    }, retry: (int _, Object _) => null);

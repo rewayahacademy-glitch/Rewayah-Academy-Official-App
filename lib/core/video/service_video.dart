@@ -214,13 +214,6 @@ abstract interface class ServiceVideo {
   /// l'inscription a la seance, et ne rend que le role eleve.
   Future<AccesSalle> acces(String seanceId, {String? eleveId});
 
-  /// Inscrit l'appelant comme **observateur invisible** d'une seance en cours.
-  ///
-  /// Reservee au controle qualite, et journalisee nommement : identite, seance,
-  /// horodatage (ADR-011). La base refuse une seance close, une seance pas
-  /// encore commencee, et une seance dont l'appelant est deja partie prenante.
-  Future<void> observerEnControle(String seanceId);
-
   /// Annonce un depart **volontaire**, avant de se deconnecter.
   ///
   /// C'est la seule ecriture de presence confiee au client, et c'est elle qui
@@ -540,11 +533,6 @@ class ServiceVideoSupabase
   // sortie : un echec ici doit remonter a l'ecran, qui dira que la visite n'a
   // pas eu lieu. Continuer vers la salle apres un refus n'y ferait entrer
   // personne et remplacerait un message clair par l'impasse d'acces.
-  @override
-  Future<void> observerEnControle(String seanceId) => _client.rpc<void>(
-    'rejoindre_observation',
-    params: <String, dynamic>{'p_session_id': seanceId},
-  );
 
   @override
   Future<void> annoncerSortie(String seanceId) async {

@@ -201,9 +201,6 @@ class CarteDesBlocs {
     return estSemantique(position) ? null : cadre;
   }
 
-  /// Vrai quand la carte sait placer cette position.
-  bool connait(ContentPosition position) => rectDe(position) != null;
-
   /// Les blocs connus, dans un ordre quelconque.
   Iterable<BlocAncre> get blocs => _blocs.values;
 

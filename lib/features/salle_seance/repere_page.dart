@@ -103,7 +103,4 @@ class ReperePage {
     final Rect scene = MatrixUtils.transformRect(inverse, Offset.zero & boite);
     return scene.shift(-page.topLeft).intersect(Offset.zero & page.size);
   }
-
-  /// Le rectangle de la page tel qu'il se voit a l'ecran (lecture comprise).
-  Rect get pageALEcran => MatrixUtils.transformRect(lecture, page);
 }

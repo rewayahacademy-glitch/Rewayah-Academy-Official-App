@@ -206,9 +206,6 @@ class ServiceVideoControleurDemo implements ServiceVideo {
       accesControleurDemo(role: role);
 
   @override
-  Future<void> observerEnControle(String seanceId) async {}
-
-  @override
   Future<void> annoncerSortie(String seanceId) async {}
 }
 

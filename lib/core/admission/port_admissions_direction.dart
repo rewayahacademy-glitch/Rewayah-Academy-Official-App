@@ -235,19 +235,6 @@ class DemandeAdmission {
 
   /// Les apprenants de la demande.
   final List<ApprenantAdmission> apprenants;
-
-  /// Vrai quand une acceptation s'annule encore (sept jours ; le serveur
-  /// compte depuis l'acceptation et refuse si un enfant est en classe).
-  bool acceptationAnnulableA(DateTime maintenant) =>
-      etat == EtatDemandeAdmission.acceptee &&
-      derniereActivite != null &&
-      maintenant.difference(derniereActivite!).inDays < 7;
-
-  /// Vrai quand un refus s'annule encore (sept jours, regle serveur).
-  bool refusAnnulableA(DateTime maintenant) =>
-      etat == EtatDemandeAdmission.refusee &&
-      derniereActivite != null &&
-      maintenant.difference(derniereActivite!).inDays < 7;
 }
 
 /// Une page d'une liste.

@@ -127,11 +127,6 @@ abstract interface class PortBeneficiairesPaiement {
   /// Reprend les payouts.
   Future<ProfilPaiementBeneficiaire> reprendre(String beneficiaireId);
 
-  /// Marque la methode comme necessitant une verification (§16.2).
-  Future<ProfilPaiementBeneficiaire> marquerVerificationRequise(
-    String beneficiaireId,
-  );
-
   /// Le journal d'un profil (CPT-BR-17).
   Future<List<EntreeJournal>> journal(String beneficiaireId);
 }
@@ -164,11 +159,6 @@ class BeneficiairesPaiementIndisponibles implements PortBeneficiairesPaiement {
   @override
   Future<ProfilPaiementBeneficiaire> reprendre(String beneficiaireId) =>
       Future<ProfilPaiementBeneficiaire>.error(_manque);
-
-  @override
-  Future<ProfilPaiementBeneficiaire> marquerVerificationRequise(
-    String beneficiaireId,
-  ) => Future<ProfilPaiementBeneficiaire>.error(_manque);
 
   @override
   Future<List<EntreeJournal>> journal(String beneficiaireId) =>

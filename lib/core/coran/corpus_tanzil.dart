@@ -174,7 +174,4 @@ class CorpusTanzil {
       juzNumero: s.juzDesPages[numero - 1],
     );
   }
-
-  /// Telecharge et garde tout le livre, sans le decoder.
-  Future<bool> toutPrecharger() => _lecteur.toutPrecharger();
 }

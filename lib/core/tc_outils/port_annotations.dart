@@ -38,9 +38,6 @@ abstract class PortAnnotations {
   /// Pose un marqueur semantique.
   Future<void> poserMarqueur(String coucheId, MarqueurSemantique marqueur);
 
-  /// Retire un marqueur semantique.
-  Future<void> retirerMarqueur(String coucheId, String marqueurId);
-
   /// Annule le dernier geste de la couche.
   Future<void> annulerDernier(String coucheId);
 }
@@ -144,14 +141,6 @@ class AnnotationsMemoire implements PortAnnotations {
   );
 
   @override
-  Future<void> retirerMarqueur(String coucheId, String marqueurId) async =>
-      _muter(
-        coucheId,
-        (AnnotationLayer couche) =>
-            couche.sansMarqueur(marqueurId, majAUtc: _maintenant()),
-      );
-
-  @override
   Future<void> annulerDernier(String coucheId) async => _muter(
     coucheId,
     (AnnotationLayer couche) => couche.sansDernier(majAUtc: _maintenant()),
@@ -240,10 +229,6 @@ class AnnotationsIndisponibles implements PortAnnotations, PortIndisponible {
 
   @override
   Future<void> poserMarqueur(String coucheId, MarqueurSemantique marqueur) =>
-      Future<void>.error(_echec);
-
-  @override
-  Future<void> retirerMarqueur(String coucheId, String marqueurId) =>
       Future<void>.error(_echec);
 
   @override

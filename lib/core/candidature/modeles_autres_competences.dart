@@ -209,9 +209,6 @@ class EntreeCatalogue {
   /// La famille connue de cette version, ou `null`.
   FamilleCompetence? get famille => FamilleCompetence.depuisSql(familleCode);
 
-  /// Vrai pour la competence « Autre domaine », la seule qui porte un texte.
-  bool get estAutre => code == codeAutre;
-
   /// Le code de la competence au texte libre.
   static const String codeAutre = 'autre';
 }

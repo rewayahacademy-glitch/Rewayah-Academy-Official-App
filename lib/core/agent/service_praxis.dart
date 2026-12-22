@@ -106,9 +106,6 @@ class ClePraxis {
 
   /// Le motif ecrit en revoquant.
   final String? motifRevocation;
-
-  /// Vrai quand cette cle n'a jamais servi.
-  bool get jamaisServie => derniereUtilisationLe == null;
 }
 
 /// Les reglages de Praxis et ses cles.

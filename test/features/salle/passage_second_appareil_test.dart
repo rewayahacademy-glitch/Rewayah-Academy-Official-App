@@ -130,9 +130,6 @@ class _ServiceSansReseau implements ServiceVideo {
 
   @override
   Future<void> annoncerSortie(String seanceId) async {}
-
-  @override
-  Future<void> observerEnControle(String seanceId) async {}
 }
 
 FunctionException _conflit(Map<String, Object?> details) =>

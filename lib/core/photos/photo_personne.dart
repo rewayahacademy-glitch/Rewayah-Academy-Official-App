@@ -58,9 +58,6 @@ abstract interface class PortPhotos {
   /// Pose (ou retire, avec `null`) sa propre photo.
   Future<SourcePhoto?> poserMaPhoto(String? cle);
 
-  /// Le tuteur pose (ou retire) la photo d'un enfant mineur de son foyer.
-  Future<SourcePhoto?> poserPhotoEleve(String eleveId, String? cle);
-
   /// CAND-PHOTO : le candidat (candidature en cours, compte pas encore
   /// actif) pose (ou retire) sa photo, celle qu'il gardera enseignant.
   Future<SourcePhoto?> poserPhotoCandidat(String? cle);
@@ -95,10 +92,6 @@ class PhotosNeutres implements PortPhotos {
 
   @override
   Future<SourcePhoto?> poserMaPhoto(String? cle) =>
-      Future<SourcePhoto?>.error(UnsupportedError('photos non branchees'));
-
-  @override
-  Future<SourcePhoto?> poserPhotoEleve(String eleveId, String? cle) =>
       Future<SourcePhoto?>.error(UnsupportedError('photos non branchees'));
 
   @override

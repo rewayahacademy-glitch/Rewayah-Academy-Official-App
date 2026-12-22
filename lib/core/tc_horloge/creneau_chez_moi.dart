@@ -310,30 +310,6 @@ DateTime? instantDeMurale(FuseauVu fuseau, DateTime murale) {
 /// La cle d'un creneau : son jour, son heure et son fuseau d'origine.
 typedef CleCreneau = ({int jour, int heure, String fuseau});
 
-/// Le creneau lu par la personne, `null` tant que le fuseau n'est pas lu ou
-/// quand il ne peut pas l'etre.
-final FutureProviderFamily<CreneauChezMoi?, CleCreneau>
-creneauChezMoiProvider = FutureProvider.family<CreneauChezMoi?, CleCreneau>((
-  Ref ref,
-  CleCreneau c,
-) async {
-  // L'horloge de la personne et celle de La Mecque d'abord : sans elles, aucune
-  // heure locale n'est posee.
-  try {
-    await ref.watch(monHorlogeProvider.future);
-  } on Object {
-    // Lecture en echec : l'heure de l'appareil, dite comme telle ailleurs.
-  }
-  final FuseauVu? f = await ref.watch(fuseauVuProvider(c.fuseau).future);
-  if (f == null) return null;
-  return creneauChezMoi(
-    jour: c.jour,
-    heure: c.heure,
-    fuseauCreneau: f,
-    maintenant: _maintenant(),
-  );
-}, retry: (int _, Object _) => null);
-
 /// Le libelle du creneau pour l'ecran, sur une ligne : « Mercredi 19:00 · Heure
 /// de La Mecque : 21:00 », ou, sans lecture du fuseau, « Mercredi 19:00 (heure de
 /// Paris) ».

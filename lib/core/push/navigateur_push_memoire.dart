@@ -21,9 +21,6 @@ class NavigateurPushSysteme implements NavigateurPush {
   Future<String?> desactiver() async => null;
 
   @override
-  Future<bool> besoinGeste() async => false;
-
-  @override
   String get appareil => 'Application';
 }
 

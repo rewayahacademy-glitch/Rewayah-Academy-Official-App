@@ -231,19 +231,6 @@ class TraitVectoriel {
   /// (rendu en [EpaisseurTrait.moyenne]).
   final EpaisseurTrait? epaisseur;
 
-  /// Le meme trait, avec un autre jeu de points.
-  TraitVectoriel avecPoints(List<PointNormalise> nouveaux) => TraitVectoriel(
-    id: id,
-    ancrage: ancrage,
-    points: List<PointNormalise>.unmodifiable(nouveaux),
-    outil: outil,
-    intention: intention,
-    pression: pression,
-    inclinaison: inclinaison,
-    epaisseur: epaisseur,
-    couleur: couleur,
-  );
-
   @override
   bool operator ==(Object other) =>
       other is TraitVectoriel &&

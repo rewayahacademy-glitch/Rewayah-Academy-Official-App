@@ -3863,19 +3863,6 @@ class _RafraichisseurRoutage extends ChangeNotifier {
   void declencher() => notifyListeners();
 }
 
-/// Racine de l'application, branchee sur le routeur.
-class AppRouterDelegateHote extends ConsumerWidget {
-  /// Cree l'hote du routeur.
-  const AppRouterDelegateHote({required this.constructeur, super.key});
-
-  /// Construit l'application a partir de la configuration de routage.
-  final Widget Function(BuildContext context, GoRouter routeur) constructeur;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      constructeur(context, ref.watch(routeurProvider));
-}
-
 /// Les routes atteignables, exposees pour les tests d'arborescence.
 @visibleForTesting
 List<String> cheminsDeclares(GoRouter routeur) {
@@ -3899,23 +3886,6 @@ List<String> cheminsDeclares(GoRouter routeur) {
   parcourir(routeur.configuration.routes, '');
   return chemins;
 }
-
-/// Redirige vers la racine du role, sans passer par une route intermediaire.
-@visibleForTesting
-String racineDe(AppRole? role) =>
-    role == null ? Routes.connexion : Routes.racinePour(role);
-
-/// Traduit le role de session en role d'Espace Groupe (Teaching Core, lot A).
-///
-/// **Un role different, pas un doublon** : `AppRole` vient du JWT et porte
-/// six valeurs, `RoleEspaceGroupe` n'en porte que quatre et decide
-/// uniquement de ce que l'Espace Groupe affiche. Le controleur et le
-/// comptable n'atteignent jamais `/tc/groupes` (`_teachingCoreAutorise` dans
-/// `redirection.dart` le refuse), le repli `eleve` ici ne sert donc qu'a
-/// satisfaire le type : aucun de ces deux roles ne le lit jamais.
-@visibleForTesting
-RoleEspaceGroupe roleEspaceGroupePour(AppRole? role) =>
-    _roleEspaceGroupePour(role);
 
 RoleEspaceGroupe _roleEspaceGroupePour(AppRole? role) => switch (role) {
   AppRole.guardian => RoleEspaceGroupe.tuteur,

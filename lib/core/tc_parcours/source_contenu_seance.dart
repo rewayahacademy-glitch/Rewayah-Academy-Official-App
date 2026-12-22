@@ -1,5 +1,4 @@
 import '../tc_bibliotheque/content_position.dart';
-import '../tc_bibliotheque/content_range.dart';
 
 /// Ce que le lot H a besoin de savoir du contenu presente en classe.
 ///
@@ -22,18 +21,6 @@ import '../tc_bibliotheque/content_range.dart';
 /// produite -- c'est l'invariant `D-19`, « le Groupe est permanent, la Classe
 /// Live est temporaire ».
 abstract class SourceContenuSeance {
-  /// La position ou la seance s'est arretee. `null` quand elle est inconnue.
-  ///
-  /// `null` n'est pas une position par defaut : le post-cours dit alors qu'il ne
-  /// sait pas, plutot que de proposer la premiere page d'un support.
-  Future<ContentPosition?> positionDeReprise(String sessionId);
-
-  /// Les plages reellement travaillees pendant la seance.
-  ///
-  /// Vide quand rien n'a ete presente ou que la trace n'existe pas. Une liste
-  /// vide dit « aucune plage connue », elle ne promet pas que rien n'a ete fait.
-  Future<List<ContentRange>> rangesTravailles(String sessionId);
-
   /// La position ou le **groupe** reprend, toutes seances confondues.
   ///
   /// C'est elle qui rend l'action contextuelle « Reprendre le cours ». `null`
@@ -52,13 +39,6 @@ abstract class SourceContenuSeance {
 class ContenuSeanceIndisponible implements SourceContenuSeance {
   /// Cree la source vide.
   const ContenuSeanceIndisponible();
-
-  @override
-  Future<ContentPosition?> positionDeReprise(String sessionId) async => null;
-
-  @override
-  Future<List<ContentRange>> rangesTravailles(String sessionId) async =>
-      const <ContentRange>[];
 
   @override
   Future<ContentPosition?> repriseDeGroupe(String groupeId) async => null;

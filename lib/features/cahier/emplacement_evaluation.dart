@@ -35,9 +35,6 @@ class EmplacementEvaluation extends StatelessWidget {
   /// Appele avec les valeurs retenues, vide si rien ne l'est.
   final ValueChanged<Set<String>> onChange;
 
-  /// Vrai quand l'emplacement a quelque chose a montrer.
-  bool get renseigne => echelle?.isNotEmpty ?? false;
-
   @override
   Widget build(BuildContext context) {
     final List<OptionChoix>? options = echelle;

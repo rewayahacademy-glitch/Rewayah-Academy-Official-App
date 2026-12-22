@@ -47,9 +47,6 @@ enum RoleSeance {
           mode == InterfaceMode.enfant ? RoleSeance.guidee : RoleSeance.eleve,
         _ => null,
       };
-
-  /// Vrai pour les deux vues d'eleve.
-  bool get estEleve => this != RoleSeance.enseignant;
 }
 
 /// L'horloge de la seance, vue de l'enseignant seulement.
@@ -1683,9 +1680,6 @@ class VueSeance {
   /// capte (reponse A-01 du directeur, 17/10/2026). Le champ [enregistrement]
   /// reste lu par la demonstration, sans effet a l'ecran.
   bool get voitPointEnregistrement => false;
-
-  /// L'oeil : seulement si la donnee du controle existe (§4.3).
-  bool get voitOeilControle => controle != null;
 
   /// Le nom lu de l'avatar de la capsule (§20) : « Afficher les informations
   /// de Sayyid Ibrahim » ; le nom n'est jamais ecrit dans la capsule.

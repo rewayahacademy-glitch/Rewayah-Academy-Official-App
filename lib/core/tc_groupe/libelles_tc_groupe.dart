@@ -89,10 +89,6 @@ abstract final class LibellesGroupe {
   /// La photo obligatoire manque.
   static String get photoManquante => t.tc.groupe.enseignant.photoManquante;
 
-  /// Ce que cela signifie, sans accuser l'enseignant devant les familles.
-  static String get photoManquanteDetail =>
-      t.tc.groupe.enseignant.photoManquanteDetail;
-
   /// Le separateur du produit entre deux fragments d'une meme ligne.
   ///
   /// Un point median, jamais un tiret : le tiret long est refuse par
@@ -225,10 +221,6 @@ abstract final class LibellesGroupe {
     EcheanceDst.j1 => dstJ1,
   };
 
-  /// Le detail du deplacement, avec deux heures deja rendues.
-  static String dstDetail({required String avant, required String apres}) =>
-      t.tc.groupe.dst.detail(avant: avant, apres: apres);
-
   /// Le conseil d'appareil, discret et sans jugement.
   static String get conseilAppareil => t.tc.groupe.session.conseilAppareil;
 
@@ -266,10 +258,6 @@ abstract final class LibellesGroupe {
 
   /// Un emplacement dont le port n'est pas encore branche.
   static String get emplacementNonBranche => t.tc.groupe.emplacement.nonBranche;
-
-  /// Ce qui manque, dit sans jargon.
-  static String get emplacementNonBrancheDetail =>
-      t.tc.groupe.emplacement.nonBrancheDetail;
 
   /// DUREE-INSECABLE-1 : une duree ne se scinde jamais sur deux lignes.
   ///

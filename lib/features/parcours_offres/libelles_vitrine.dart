@@ -7,15 +7,6 @@ import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/vitrine.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 
-/// Le cote d'une classe ; `null` pour une classe mixte (la carte ne le dit pas).
-String? phraseCote(CoteVitrine? cote) => switch (cote) {
-  CoteVitrine.filles => t.vitrine.coteFilles,
-  CoteVitrine.garcons => t.vitrine.coteGarcons,
-  CoteVitrine.femmes => t.vitrine.coteFemmes,
-  CoteVitrine.hommes => t.vitrine.coteHommes,
-  CoteVitrine.mixte || null => null,
-};
-
 /// Le public d'une carte (« Garcons », « Filles », « Hommes », « Femmes »,
 /// « Classe mixte ») ; `null` quand le serveur ne rend pas de cote.
 String? phrasePublic(CoteVitrine? cote) => switch (cote) {
@@ -25,13 +16,6 @@ String? phrasePublic(CoteVitrine? cote) => switch (cote) {
   CoteVitrine.hommes => t.vitrine.publicHommes,
   CoteVitrine.mixte => t.vitrine.publicMixte,
   null => null,
-};
-
-/// Le rang court d'un jour deja choisi (« 1er », « 2e », « 3e »).
-String rangCourt(int rang) => switch (rang) {
-  0 => t.vitrine.rang1,
-  1 => t.vitrine.rang2,
-  _ => t.vitrine.rang3,
 };
 
 /// Le moment de la journee d'une heure, dit (maquette `carteV`, icone du

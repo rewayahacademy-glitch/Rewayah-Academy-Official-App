@@ -112,9 +112,6 @@ class ChoixClasse {
 
   /// La personne connectee peut placer (capacite lue par le serveur).
   final bool peutPlacer;
-
-  /// Il reste au moins une place.
-  bool get aDeLaPlace => effectif < seuilMax;
 }
 
 /// La file des choix de classe.

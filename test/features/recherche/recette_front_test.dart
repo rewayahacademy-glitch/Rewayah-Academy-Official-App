@@ -329,8 +329,4 @@ class _RosterVide extends PortRosterEnseignant {
     required String academyId,
     String? sessionId,
   }) async => null;
-
-  @override
-  Stream<List<TeacherStudentProjection>> suivreRoster(String sessionId) =>
-      const Stream<List<TeacherStudentProjection>>.empty();
 }

@@ -223,9 +223,6 @@ abstract interface class ServiceGroupes {
     required String studentId,
     required String motif,
   });
-
-  /// Cloture un groupe : tous ses membres actifs sont retires.
-  Future<void> cloturer({required String groupeId, required String motif});
 }
 
 /// L'implementation reelle.
@@ -411,13 +408,6 @@ class ServiceGroupesSupabase implements ServiceGroupes {
     // Ligne 53 (lot 2) : listes et compteurs relus ensemble.
     signalerGeste();
   }
-
-  @override
-  Future<void> cloturer({required String groupeId, required String motif}) =>
-      _client.rpc<void>(
-        'cloturer_groupe',
-        params: <String, dynamic>{'p_groupe_id': groupeId, 'p_motif': motif},
-      );
 }
 
 /// Le service des groupes employe par l'application.

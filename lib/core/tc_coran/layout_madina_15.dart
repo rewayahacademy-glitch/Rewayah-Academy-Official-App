@@ -139,9 +139,6 @@ class LayoutMadina15 implements PortLayoutMushaf {
 
   /// Le sommaire (noms des sourates, basmala).
   Future<SommaireMadina15> sommaire() => _lecteur.sommaire();
-
-  /// Telecharge et garde tout le livre, sans le decoder.
-  Future<bool> toutPrecharger() => _lecteur.toutPrecharger();
 }
 
 /// Analyse une page generee (format dans `tool/generer_layout_madina_15.dart`).

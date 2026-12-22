@@ -298,18 +298,6 @@ class BeneficiairesPaiementDemo implements PortBeneficiairesPaiement {
   }
 
   @override
-  Future<ProfilPaiementBeneficiaire> marquerVerificationRequise(
-    String beneficiaireId,
-  ) async {
-    final ProfilPaiementBeneficiaire p = _trouver(beneficiaireId);
-    return _avec(
-      p,
-      etat: EtatProfilPaiement.enVerification,
-      permissions: p.permissions,
-    );
-  }
-
-  @override
   Future<List<EntreeJournal>> journal(String beneficiaireId) async {
     final ProfilPaiementBeneficiaire p = _trouver(beneficiaireId);
     final DateTime? modifiee = p.derniereModification;

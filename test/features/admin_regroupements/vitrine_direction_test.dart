@@ -56,25 +56,9 @@ class _Moteur implements PortConseils {
   );
 
   @override
-  Future<PageCurseur<Conseil>> enseignantsConseilles(
-    String classe, {
-    String? curseur,
-    int taille = 20,
-  }) => throw UnimplementedError();
-
-  @override
   Future<EnseignantsDuCreneau> enseignantsPourCreneau(
     Map<String, Object?> projet, {
     int taille = 20,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<PageCurseur<Conseil>> profilsSemblables({
-    String? eleve,
-    String? apprenant,
-    Map<String, Object?> filtre = const <String, Object?>{},
-    String? curseur,
-    int taille = 50,
   }) => throw UnimplementedError();
 }
 

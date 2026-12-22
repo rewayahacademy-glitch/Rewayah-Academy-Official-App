@@ -64,9 +64,3 @@ final Provider<ServiceControle> serviceControleProvider =
     Provider<ServiceControle>(
       (Ref ref) => ServiceControleSupabase(Supabase.instance.client),
     );
-
-/// Le planning global, relu a la demande.
-final FutureProvider<List<Seance>> planningGlobalProvider =
-    FutureProvider<List<Seance>>(
-      (Ref ref) => ref.watch(serviceControleProvider).planning(),
-    );

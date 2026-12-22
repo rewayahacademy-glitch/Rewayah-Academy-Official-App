@@ -10,7 +10,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../tc_bibliotheque/content_position.dart';
-import '../tc_bibliotheque/content_range.dart';
 import '../tc_etat_partage/codec_etat_partage.dart';
 import '../tc_outils/assignations_supabase.dart';
 import 'port_travail_a_venir.dart';
@@ -22,13 +21,6 @@ class ContenuSeanceSupabase implements SourceContenuSeance {
   const ContenuSeanceSupabase(this._client);
 
   final SupabaseClient _client;
-
-  @override
-  Future<ContentPosition?> positionDeReprise(String sessionId) async => null;
-
-  @override
-  Future<List<ContentRange>> rangesTravailles(String sessionId) async =>
-      const <ContentRange>[];
 
   @override
   Future<ContentPosition?> repriseDeGroupe(String groupeId) async {

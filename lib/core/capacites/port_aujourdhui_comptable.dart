@@ -178,15 +178,6 @@ class AujourdhuiComptable {
   /// bureau) : relancer, rapprocher, valider, reprendre un echec.
   List<ElementAttention> get aTraiterHorsPaiements =>
       aTraiter.where((ElementAttention e) => !e.type.estPaiement).toList();
-
-  /// Vrai quand rien n'attend le Comptable : aucune file, aucune echeance,
-  /// aucun encaissement ni activite recente. La tresorerie et la Reserve
-  /// restent affichees : un jour calme n'est pas un ecran vide de chiffres.
-  bool get estCalme =>
-      file.isEmpty &&
-      echeances.isEmpty &&
-      encaissementsRecents.isEmpty &&
-      activite.isEmpty;
 }
 
 /// Les familles de paiements a effectuer parmi les types d'alerte (§28).

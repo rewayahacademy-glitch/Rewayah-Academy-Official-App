@@ -30,10 +30,6 @@ export '../offres/port_suivi_demandes.dart'
 /// Le nombre d'etapes du suivi.
 const int nombreEtapesAttente = 5;
 
-/// Les jours pendant lesquels le suivi reste en tete de l'accueil apres le
-/// premier cours (S6). Le serveur decide : il rend `visible_accueil`.
-const int joursApresPremierCours = 7;
-
 /// L'etat d'une etape (rendu par le serveur).
 enum EtatEtapeAttente {
   /// Franchie.

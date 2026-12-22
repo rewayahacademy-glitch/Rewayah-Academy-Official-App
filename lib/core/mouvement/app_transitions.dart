@@ -27,21 +27,6 @@ import '../theme/app_gabarit.dart';
 import '../theme/app_mouvement.dart';
 import 'retour_navigateur.dart';
 
-/// Les types de transition du catalogue, par relation entre deux surfaces.
-enum TypeTransition {
-  /// Deux destinations de meme niveau (onglets) : fondu enchaine.
-  onglet,
-
-  /// Descente vers un detail, et retour : axe partage horizontal.
-  descente,
-
-  /// Une fenetre au-dessus (dialogue, confirmation) : zoom leger et fondu.
-  fenetre,
-
-  /// Une surface temporaire du bas : montee, fermeture en tirant.
-  feuille,
-}
-
 /// Le catalogue : durees, distances et constructeurs de chaque type.
 abstract final class AppTransitions {
   /// Part de la transition pendant laquelle la surface quittee s'efface,

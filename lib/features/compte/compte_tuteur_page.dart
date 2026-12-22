@@ -20,9 +20,7 @@ import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/avatar_nom.dart';
-import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/entete_compte.dart';
 import '../../core/widgets/groupe_preferences.dart';
 import '../../core/widgets/groupe_reglages.dart';
@@ -434,91 +432,6 @@ class CarteIdentiteCompte extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// « Se deconnecter » : une carte a part, en bas, rouge et centree
-/// (maquettes V3), toujours precedee d'une confirmation. Une session de
-/// demonstration se ferme localement (`fermerDemo`), sans appel reseau.
-///
-/// Publique pour que « Mon espace » de l'eleve adulte (EA-4) la reprenne
-/// telle quelle, sans copie (K-51).
-class CarteDeconnexion extends ConsumerStatefulWidget {
-  /// Cree la carte.
-  const CarteDeconnexion({super.key});
-
-  @override
-  ConsumerState<CarteDeconnexion> createState() => _CarteDeconnexionState();
-}
-
-class _CarteDeconnexionState extends ConsumerState<CarteDeconnexion> {
-  bool _enCours = false;
-  bool _echec = false;
-
-  Future<void> _seDeconnecter() async {
-    if (_enCours) {
-      return;
-    }
-    final bool confirme = await ConfirmDestructive.demander(
-      context,
-      question: t.compte.tuteur.deconnexion.question,
-      consequence: t.compte.tuteur.deconnexion.consequence,
-      libelleConfirmer: t.compte.tuteur.deconnexion.confirmer,
-    );
-    if (!confirme || !mounted) {
-      return;
-    }
-    if (ref.read(sessionProvider.notifier).fermerDemo()) {
-      return;
-    }
-    setState(() {
-      _enCours = true;
-      _echec = false;
-    });
-    try {
-      await seDeconnecter(context, ref);
-    } on Object {
-      if (mounted) {
-        setState(() => _echec = true);
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _enCours = false);
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        // Une sortie n'est pas l'action principale : niveau destructif du core,
-        // texte a l'encre d'alerte, centre (K-54, K-56).
-        ActionPrincipale(
-          libelle: t.compte.deconnexion,
-          niveau: NiveauAction.destructive,
-          enCours: _enCours,
-          onPress: _enCours ? null : _seDeconnecter,
-        ),
-        if (_echec) ...<Widget>[
-          Ecart.vSm,
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              t.compte.tuteur.deconnexion.echec,
-              textAlign: TextAlign.center,
-              style: palette.inkAlert.applyTo(
-                textes.bodyMedium ?? const TextStyle(),
-              ),
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

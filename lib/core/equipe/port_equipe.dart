@@ -150,11 +150,6 @@ final FutureProvider<List<Mission>> missionsProvider = _lecture(
   (PortEquipe p) => p.missions(),
 );
 
-/// Les attributions.
-final FutureProvider<List<Attribution>> attributionsProvider = _lecture(
-  (PortEquipe p) => p.attributions(),
-);
-
 /// Les attributions actives d'une personne (sa page collaborateur).
 final attributionsDeProvider = FutureProvider.autoDispose
     .family<List<Attribution>, String>((Ref ref, String profil) {
@@ -171,7 +166,3 @@ final attributionsDeProvider = FutureProvider.autoDispose
 final FutureProvider<List<String>> gestesOuvertsProvider = _lecture(
   (PortEquipe p) => p.gestesOuverts(),
 );
-
-/// Les invitations d'associes.
-final FutureProvider<List<InvitationAssocie>> invitationsAssocieProvider =
-    _lecture((PortEquipe p) => p.invitations());

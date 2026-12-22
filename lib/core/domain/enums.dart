@@ -325,33 +325,6 @@ enum SorteDemande {
   }
 }
 
-/// Ou en est une demande. Contrainte SQL `matching_requests.status`.
-enum StatutDemande {
-  /// En attente d'une decision de l'administration.
-  enAttente('pending'),
-
-  /// Accordee, et son effet est deja applique en base.
-  accordee('approved'),
-
-  /// Refusee, avec un motif.
-  refusee('rejected');
-
-  const StatutDemande(this.valeurSql);
-
-  /// La valeur telle qu'elle existe en base.
-  final String valeurSql;
-
-  /// Lit un statut depuis sa valeur SQL. `null` si absent ou inconnu.
-  static StatutDemande? depuisSql(String? valeur) {
-    for (final StatutDemande statut in StatutDemande.values) {
-      if (statut.valeurSql == valeur) {
-        return statut;
-      }
-    }
-    return null;
-  }
-}
-
 /// Les regles qui peuvent differer d'un profil a l'autre (ADR-017 section 2.4).
 ///
 /// **Aucune de ces valeurs n'est une constante Dart.** Elles se lisent par

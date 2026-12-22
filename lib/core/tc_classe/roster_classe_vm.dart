@@ -144,12 +144,6 @@ class RosterClasseVM {
     return null;
   }
 
-  /// L'eleve qui recite en ce moment, s'il est encore au roster.
-  TeacherStudentProjection? get eleveActif {
-    final String? id = file.actif;
-    return id == null ? null : parAcademyId(id);
-  }
-
   /// Le meme roster, avec une autre file de recitation.
   RosterClasseVM avecFile(FileRecitation nouvelle) => RosterClasseVM(
     eleves: eleves,

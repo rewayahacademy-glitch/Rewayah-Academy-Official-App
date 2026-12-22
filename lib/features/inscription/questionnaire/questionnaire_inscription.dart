@@ -408,15 +408,6 @@ class EtapeQuestionnaire {
     _ => false,
   };
 
-  /// Vrai pour un interlude (un toucher, pas une question).
-  bool get interlude => switch (sorte) {
-    SorteEtape.famille ||
-    SorteEtape.depart ||
-    SorteEtape.chemin ||
-    SorteEtape.recap => true,
-    _ => false,
-  };
-
   /// Le chapitre de l'ecran ; `null` pour l'accueil et la branche
   /// « Enseigner ».
   Chapitre? get chapitre => switch (sorte) {

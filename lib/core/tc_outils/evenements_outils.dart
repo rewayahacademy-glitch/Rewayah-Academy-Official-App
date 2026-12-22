@@ -1,11 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../tc_bibliotheque/content_position.dart';
-import '../tc_bibliotheque/content_range.dart';
 import '../tc_realtime/port_realtime_pedagogique.dart';
 import 'annotation_layer.dart';
 import 'intention_pedagogique.dart';
-import 'masquage.dart';
 
 /// Ce que les outils pedagogiques ont a dire au reste de la classe.
 ///
@@ -165,105 +163,6 @@ class EvenementPointeur extends EvenementOutil {
   };
 }
 
-/// Un marqueur semantique a ete pose ou retire. **Fiable** : c'est une
-/// metadonnee de plage, elle survit a la seance.
-@immutable
-class EvenementMarqueur extends EvenementOutil {
-  /// Annonce la pose d'un marqueur.
-  const EvenementMarqueur.pose({
-    required this.coucheId,
-    required MarqueurSemantique this.marqueur,
-  }) : marqueurId = null,
-       retire = false;
-
-  /// Annonce le retrait d'un marqueur.
-  const EvenementMarqueur.retrait({
-    required this.coucheId,
-    required String this.marqueurId,
-  }) : marqueur = null,
-       retire = true;
-
-  /// La couche concernee.
-  final String coucheId;
-
-  /// Le marqueur pose, quand il s'agit d'une pose.
-  final MarqueurSemantique? marqueur;
-
-  /// Le marqueur retire, quand il s'agit d'un retrait.
-  final String? marqueurId;
-
-  /// Vrai pour un retrait.
-  final bool retire;
-
-  @override
-  CanalFiabilite get canal => CanalFiabilite.fiable;
-
-  @override
-  String get type => 'tc.outils.marqueur';
-
-  @override
-  Map<String, dynamic> charge() => <String, dynamic>{
-    'couche_id': coucheId,
-    'retire': retire,
-    if (marqueur != null)
-      'marqueur': <String, dynamic>{
-        'id': marqueur!.id,
-        'plage': _plageJson(marqueur!.plage),
-        'intention': marqueur!.intention.valeurSql,
-        'note': marqueur!.note,
-      },
-    if (marqueurId != null) 'marqueur_id': marqueurId,
-  };
-}
-
-/// Le focus de la classe a change. **Fiable.**
-@immutable
-class EvenementFocus extends EvenementOutil {
-  /// Annonce la plage mise au centre, ou `null` pour sortir du focus.
-  const EvenementFocus({required this.plage});
-
-  /// La plage au centre, ou `null`.
-  final ContentRange? plage;
-
-  @override
-  CanalFiabilite get canal => CanalFiabilite.fiable;
-
-  @override
-  String get type => 'tc.outils.focus';
-
-  @override
-  Map<String, dynamic> charge() => <String, dynamic>{
-    'plage': plage == null ? null : _plageJson(plage!),
-  };
-}
-
-/// Le masquage a change. **Fiable.**
-@immutable
-class EvenementMasquage extends EvenementOutil {
-  /// Annonce l'etat courant du masquage.
-  const EvenementMasquage({required this.plan});
-
-  /// Le plan complet, et non un delta : un eleve qui arrive en retard doit
-  /// pouvoir se remettre a jour avec un seul message.
-  final PlanMasquage plan;
-
-  @override
-  CanalFiabilite get canal => CanalFiabilite.fiable;
-
-  @override
-  String get type => 'tc.outils.masquage';
-
-  @override
-  Map<String, dynamic> charge() => <String, dynamic>{
-    'masquees': <Map<String, dynamic>>[
-      for (final ContentRange plage in plan.plages) _plageJson(plage),
-    ],
-    'revelees': <Map<String, dynamic>>[
-      for (final ContentRange plage in plan.revelees) _plageJson(plage),
-    ],
-  };
-}
-
 /// Confie les evenements des outils au transport d'Agent F.
 ///
 /// C'est **le seul point de contact** entre le lot D et le realtime, et il tient
@@ -316,13 +215,6 @@ Map<String, dynamic> _positionJson(ContentPosition position) =>
       'section_id': position.sectionId,
       'fraction': position.fraction,
     };
-
-Map<String, dynamic> _plageJson(ContentRange plage) => <String, dynamic>{
-  'resource_id': plage.resourceId,
-  'resource_version_id': plage.resourceVersionId,
-  'debut': _positionJson(plage.debut),
-  'fin': _positionJson(plage.fin),
-};
 
 List<Map<String, double>> _pointsJson(List<PointNormalise> points) =>
     <Map<String, double>>[

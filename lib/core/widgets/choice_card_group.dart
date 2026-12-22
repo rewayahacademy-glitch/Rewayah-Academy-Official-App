@@ -111,10 +111,6 @@ class ReponseChoix {
 
   /// Le texte saisi quand la carte « Autre » est retenue.
   final String? saisieLibre;
-
-  /// Vrai quand l'utilisateur a repondu quelque chose d'exploitable.
-  bool get renseignee =>
-      valeurs.isNotEmpty || (saisieLibre != null && saisieLibre!.isNotEmpty);
 }
 
 /// Selection par cartes, avec repli « Autre » en saisie libre.

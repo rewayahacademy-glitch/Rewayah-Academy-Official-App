@@ -1450,12 +1450,6 @@ abstract final class Routes {
     <String, String?>{parametreFiltreComptable: filtre},
   );
 
-  /// L'adresse des beneficiaires, filtree (`?filtre=infos`, par exemple).
-  static String comptableBeneficiairesFiltres({String? filtre}) => _avecRequete(
-    comptableBeneficiaires,
-    <String, String?>{parametreFiltreComptable: filtre},
-  );
-
   /// La Tresorerie ouverte sur « Alimenter la Reserve strategique ».
   static String get comptableTresorerieAlimenter => _avecRequete(
     comptableTresorerie,

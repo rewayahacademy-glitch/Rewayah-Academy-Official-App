@@ -38,14 +38,6 @@ String libelleGesteMission(String code) {
 String phraseGestes(List<String> gestes) =>
     gestes.map(libelleGesteMission).join(', ');
 
-/// Le role d'une personne de l'equipe, en mot ; vide pour un role inconnu.
-String libelleRoleEquipe(String role) => switch (role) {
-  'associe' => t.admin.comptes.roleAssocie,
-  'teacher' => t.admin.comptes.roleEnseignant,
-  'accountant' => t.admin.comptes.roleComptable,
-  _ => '',
-};
-
 /// Le cote tel que le serveur l'a ecrit, en mot : « hommes » ou « femmes ».
 String? libelleCoteEquipe(String? cote) => switch (cote) {
   'male' => t.admin.equipe.cote.male,

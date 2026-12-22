@@ -164,12 +164,6 @@ class DisponibilitesDeclarees {
   /// Vrai quand aucun jour ne porte de debut.
   bool get estVide => jours.isEmpty;
 
-  /// Le nombre total d'heures de debut, tous jours confondus.
-  int get nombreDebuts => _debuts.values.fold(
-    0,
-    (int total, Set<int> heures) => total + heures.length,
-  );
-
   /// Les plages a envoyer pour un cours de [dureeMinutes] : toutes les heures
   /// entieres que touchent les cours possibles, regroupees par jour quand elles
   /// se suivent. Rien n'est envoye pour un jour sans debut.

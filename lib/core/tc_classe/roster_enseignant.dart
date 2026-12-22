@@ -9,7 +9,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../observabilite/journal_dev.dart';
 import '../presence/service_presence.dart';
-import '../reseau/sondage_regulier.dart';
 import 'port_roster_enseignant.dart';
 import 'roster_classe_vm.dart';
 import 'teacher_student_projection.dart';
@@ -239,55 +238,6 @@ class RosterEnseignantSupabase implements PortRosterEnseignant {
       }
     }
     return null;
-  }
-
-  @override
-  Stream<List<TeacherStudentProjection>> suivreRoster(String sessionId) {
-    // **La meme cadence que la presence, et la meme constante.** Deux des
-    // quatorze etats basculent avec le seul ecoulement du temps ; une cadence
-    // propre au roster finirait par ne plus dire la meme chose que la ligne de
-    // presence affichee a cote.
-    //
-    // L'ecran de Classe Live n'emprunte PAS ce chemin : il compose
-    // `rosterClasseProvider` au-dessus de `presenceSeanceProvider`, la boucle
-    // existante. Cette methode est la parce que le contrat l'exige, et pour un
-    // consommateur hors Riverpod.
-    final StreamController<List<TeacherStudentProjection>> sortie =
-        StreamController<List<TeacherStudentProjection>>();
-    SondageRegulier? sondage;
-
-    Future<bool> lire() async {
-      try {
-        final List<TeacherStudentProjection> roster = await rosterDeSeance(
-          sessionId,
-        );
-        if (!sortie.isClosed) {
-          sortie.add(roster);
-        }
-        return true;
-      } on EchecRoster catch (erreur) {
-        // Le flux ne s'interrompt jamais sur une erreur : la lecture suivante a
-        // lieu (apres un recul, `SondageRegulier`), et le reseau revient
-        // souvent en trois secondes.
-        journalDev('roster indisponible : $erreur');
-        return false;
-      }
-    }
-
-    sortie
-      ..onListen = () {
-        // Une minuterie annulable, et non une boucle `async*` qui attend : le
-        // depot a MESURE le defaut inverse -- un `Future.delayed` continue de
-        // courir apres la sortie de salle. R14 : decalage au hasard et recul
-        // apres echec, cadence moyenne inchangee.
-        sondage = SondageRegulier(cadence: cadencePresence, lire: lire)
-          ..demarrer();
-      }
-      ..onCancel = () {
-        sondage?.arreter();
-        return sortie.close();
-      };
-    return sortie.stream;
   }
 }
 

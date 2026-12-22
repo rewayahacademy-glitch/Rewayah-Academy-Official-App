@@ -205,17 +205,6 @@ class MaCandidatureSupabase implements PortMaCandidature {
   }
 
   @override
-  Future<CandidatureDossier> modifierPaysVersement(String pays) async {
-    final Map<String, dynamic> brut = _objet(
-      await _appel(_client, 'modifier_mon_pays_versement', <String, dynamic>{
-        'p_pays': pays,
-      }),
-    );
-    _refus(brut);
-    return _candidatureRelue(brut);
-  }
-
-  @override
   Future<MajoriteCandidature> attesterMajorite({required bool majeur}) async {
     final Map<String, dynamic> brut = _objet(
       await _appel(_client, 'attester_majorite', <String, dynamic>{

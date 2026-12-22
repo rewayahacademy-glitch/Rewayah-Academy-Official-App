@@ -107,12 +107,6 @@ class _FauxGroupes implements ServiceGroupes {
     required String studentId,
     required String motif,
   }) async {}
-
-  @override
-  Future<void> cloturer({
-    required String groupeId,
-    required String motif,
-  }) async {}
 }
 
 List<Override> _surcharges(FauxPortPolitique port) => <Override>[

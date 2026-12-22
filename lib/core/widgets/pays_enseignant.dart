@@ -128,13 +128,6 @@ class PaysEnseignant extends StatelessWidget {
     return (nom == null || nom.isEmpty) ? null : nom;
   }
 
-  /// La ligne du pays, ou nul quand rien n'est declare : pour un emplacement
-  /// facultatif (`LigneCleValeur.complement`).
-  static Widget? siDeclare(String? pays, {TextStyle? style}) =>
-      nomAffichable(pays) == null
-      ? null
-      : PaysEnseignant(pays: pays, style: style);
-
   @override
   Widget build(BuildContext context) {
     // Un fuseau se lit par son pays (code ISO), puis comme un code.

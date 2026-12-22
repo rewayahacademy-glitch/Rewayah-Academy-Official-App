@@ -203,12 +203,6 @@ abstract interface class PortMaCandidature {
     required String cleIdempotence,
   });
 
-  /// PAYS-VERSEMENT (directeur, 15/11/2026) : change le pays de versement
-  /// d'une candidature deja envoyee. Le serveur vide les operateurs, remet les
-  /// coordonnees a valider et recalcule le paiement ; la candidature n'est
-  /// jamais refusee pour ce motif. Rend le bloc candidature relu.
-  Future<CandidatureDossier> modifierPaysVersement(String pays);
-
   /// MAJEUR (directeur, 16/11/2026) : la personne atteste elle-meme avoir 18 ans
   /// ou plus ([majeur] vrai), ou declare avoir moins de 18 ans ([majeur] faux :
   /// la candidature est alors mise en pause, rien n'est supprime). Rend

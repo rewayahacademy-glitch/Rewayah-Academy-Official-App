@@ -9,7 +9,6 @@
 library;
 
 import '../../core/candidature/disponibilites_declarees.dart';
-import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
@@ -162,6 +161,3 @@ String? regionDuFuseau(String iana) {
   final String region = iana.split('/').first;
   return texteParcours('fuseau.regions.$region');
 }
-
-/// Une heure « HH:MM » isolee pour rester a sa place dans une phrase arabe.
-String heureIsolee(String heure) => isolerSens(heure);

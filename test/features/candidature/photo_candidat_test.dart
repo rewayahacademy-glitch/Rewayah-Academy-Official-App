@@ -39,10 +39,6 @@ class _FauxPort implements PortPhotos {
   }
 
   @override
-  Future<SourcePhoto?> poserPhotoEleve(String eleveId, String? cle) async =>
-      null;
-
-  @override
   Future<SourcePhoto?> poserPhotoCandidat(String? cle) async {
     appels.add('poserPhotoCandidat:$cle');
     return null;

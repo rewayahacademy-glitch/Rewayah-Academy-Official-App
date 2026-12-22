@@ -99,15 +99,6 @@ class VersionProgramme {
 
   /// Vrai quand la version peut encore etre modifiee.
   bool get modifiable => statut == StatutVersionProgramme.brouillon;
-
-  /// Ce qui s'affiche pour nommer la personne qui a cree la version.
-  String get creeParLibelle {
-    final String complet = <String?>[
-      creeParPrenom,
-      creeParNom,
-    ].whereType<String>().join(' ').trim();
-    return complet.isEmpty ? creeParIdentifiant : complet;
-  }
 }
 
 /// Un niveau du curriculum, au sein d'une version.

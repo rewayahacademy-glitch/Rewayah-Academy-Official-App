@@ -685,10 +685,6 @@ class EtatArbitreLumieres extends ChangeNotifier {
     return elue;
   }
 
-  /// Le nombre de lumieres inscrites (tests).
-  @visibleForTesting
-  int get inscrites => _inscrites.length;
-
   void _inscrire(Object jeton, NatureHalo nature) {
     if (_inscrites[jeton] == nature) return;
     _inscrites.remove(jeton);

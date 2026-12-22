@@ -1,18 +1,6 @@
 import '../i18n/strings.g.dart';
 import 'annotation_layer.dart';
 import 'intention_pedagogique.dart';
-import 'port_dock_hote.dart';
-
-/// Le libelle d'un outil du Teaching Dock.
-String libelleOutilDock(OutilDock outil) => switch (outil) {
-  OutilDock.bibliotheque => t.tc.outils.dock.bibliotheque,
-  OutilDock.focus => t.tc.outils.dock.focus,
-  OutilDock.marquer => t.tc.outils.dock.marquer,
-  OutilDock.masquer => t.tc.outils.dock.masquer,
-  OutilDock.stylet => t.tc.outils.dock.stylet,
-  OutilDock.pointeur => t.tc.outils.dock.pointeur,
-  OutilDock.revision => t.tc.outils.dock.revision,
-};
 
 /// Le libelle utilisateur d'une intention pedagogique.
 ///

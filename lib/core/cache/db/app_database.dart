@@ -18,14 +18,6 @@ class ProfilsFoyer extends Table {
   /// Prenom.
   TextColumn get prenom => text()();
 
-  /// Mode d'interface, valeur SQL (`child` ou `standard`).
-  TextColumn get modeInterface =>
-      text().withDefault(const Constant('standard'))();
-
-  /// Politique camera, valeur SQL (`allowed` ou `forbidden`).
-  TextColumn get politiqueCamera =>
-      text().withDefault(const Constant('forbidden'))();
-
   /// Cle du fichier avatar dans le cache media. Jamais l'URL signee, qui
   /// expire, ni l'original, qui n'est jamais transporte (ADR-012).
   TextColumn get cleAvatarCache => text().nullable()();

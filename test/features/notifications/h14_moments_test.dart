@@ -92,9 +92,6 @@ class FauxNavigateur implements NavigateurPush {
   }
 
   @override
-  Future<bool> besoinGeste() async => false;
-
-  @override
   String get appareil => nom;
 }
 

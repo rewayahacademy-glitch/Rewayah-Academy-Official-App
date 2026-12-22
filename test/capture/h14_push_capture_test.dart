@@ -48,9 +48,6 @@ class _Navigateur implements NavigateurPush {
   Future<String?> desactiver() async => null;
 
   @override
-  Future<bool> besoinGeste() async => true;
-
-  @override
   String get appareil => 'iPhone';
 }
 

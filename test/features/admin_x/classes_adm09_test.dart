@@ -121,12 +121,6 @@ class _Groupes implements ServiceGroupes {
     required String studentId,
     required String motif,
   }) async {}
-
-  @override
-  Future<void> cloturer({
-    required String groupeId,
-    required String motif,
-  }) async => clotures.add(groupeId);
 }
 
 /// Le dossier des classes du faux service ; la fermeture le previent.

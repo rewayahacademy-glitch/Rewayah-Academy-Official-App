@@ -95,10 +95,6 @@ abstract final class RoutesGestionEleves {
   static String elevesVue(String vue) =>
       '$eleves?vue=${Uri.encodeQueryComponent(vue)}';
 
-  /// L'adresse de la page Classes ouverte sur une vue (valeur du serveur).
-  static String classesVue(String vue) =>
-      '$classes?vue=${Uri.encodeQueryComponent(vue)}';
-
   /// L'adresse de la fiche d'une classe.
   static String classePour(String classeId) =>
       '$classes/${Uri.encodeComponent(classeId)}';

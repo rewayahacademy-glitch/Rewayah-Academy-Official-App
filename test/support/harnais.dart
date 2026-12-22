@@ -550,10 +550,6 @@ class FauxServiceAvatar implements ServiceAvatar {
   @override
   Future<String> urlSignee(String cleAvatar) async =>
       'https://exemple.test/$cleAvatar';
-
-  @override
-  Future<String> urlSigneePhotoEnseignant(String cle) async =>
-      'https://exemple.test/$cle';
 }
 
 /// Un selecteur de photo qui rend toujours la meme image.
@@ -1231,16 +1227,6 @@ class FauxServiceVideo implements ServiceVideo {
   /// base -- seance close, role insuffisant, deja partie prenante -- et aucun
   /// test ne peut le produire autrement.
   Object? refusInscription;
-
-  @override
-  Future<void> observerEnControle(String seanceId) async {
-    final Object? refus = refusInscription;
-    if (refus != null) {
-      // ignore: only_throw_errors
-      throw refus;
-    }
-    observations.add(seanceId);
-  }
 
   @override
   Future<AccesSalle> acces(String seanceId, {String? eleveId}) async {

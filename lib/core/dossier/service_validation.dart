@@ -127,13 +127,6 @@ class DossierAValider {
   /// La reference `CAND-…` de cette candidature, ou `null`.
   final String? candidatureReference;
 
-  /// Vrai quand l'identite de la personne est lisible.
-  ///
-  /// Fausse en mode observation, ou `dossiers_en_attente()` rend les noms
-  /// nuls : c'est alors l'identifiant immuable qui designe la personne, et
-  /// l'afficher deux fois n'apprend rien.
-  bool get nomConnu => prenom.isNotEmpty || nom.isNotEmpty;
-
   /// Comment nommer cette personne a l'ecran.
   ///
   /// **Se replie sur l'identifiant immuable plutot que sur une ligne vide.**
@@ -153,14 +146,6 @@ class DossierAValider {
   /// justement sur lui (« le nom correspond a celui du compte ») : ailleurs,
   /// il allonge la ligne sans rien ajouter au jugement (ADR-008).
   String get libelleCourt => prenom.isEmpty ? identifiantImmuable : prenom;
-
-  /// Vrai quand un verdict est possible : il faut une piece, et qu'elle soit
-  /// visible par ce lecteur.
-  ///
-  /// **Un dossier sans piece n'est pas jugeable, et ce n'est pas une panne** :
-  /// il n'y a rien a constater, donc rien a trancher. L'ecran le dit au lieu
-  /// de proposer deux boutons qui echoueraient.
-  bool get jugeable => documentId != null && etatPiece == EtatPiece.aVerifier;
 
   /// Depuis combien de jours cette personne attend, en jours pleins.
   int joursDAttente(DateTime maintenant) =>
@@ -368,17 +353,5 @@ final FutureProvider<List<DossierAValider>> dossiersAValiderProvider =
       final ServiceValidation service = ref.watch(serviceValidationProvider);
       return service is ServiceValidationSupabase
           ? service.aValider()
-          : service.enAttente();
-    }, retry: (int retryCount, Object error) => null);
-
-/// PERSONNES-UNE-PAGE (d) : les pieces a verifier, avec la reference du
-/// dossier de candidature quand le service sait la rendre ; sinon la file
-/// simple. Aucune retentative automatique (meme raison que
-/// [dossiersEnAttenteProvider]).
-final FutureProvider<List<DossierAValider>> piecesAVerifierProvider =
-    FutureProvider.autoDispose<List<DossierAValider>>((Ref ref) {
-      final ServiceValidation service = ref.watch(serviceValidationProvider);
-      return service is ServiceValidationSupabase
-          ? service.enAttenteAvecReferences()
           : service.enAttente();
     }, retry: (int retryCount, Object error) => null);

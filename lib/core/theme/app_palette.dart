@@ -417,10 +417,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
           onBackground: Color(0xFFF1ECFA),
         );
 
-  /// VT-F : la couleur de la lueur douce de la carte conseillee (l'accent de
-  /// marque), pour [AppElevation.lueurConseillee].
-  AppShadowColor get lueurAccent => AppShadowColor(surfacePrimary.background);
-
   /// VT-F (maquette de la vitrine, 29/11/2026) : la teinte d'une carte dit le
   /// moment de la journee chez la famille. Un fond, son encre et la pastille
   /// des jours, dans les deux themes.
@@ -598,13 +594,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     );
   }
 
-  /// S0.2d, retouche du pilote (24/10/2026) : la ligne d'etat de la salle au
-  /// telephone, translucide (fond a 70 %) sur la page ; l'encre reste celle
-  /// de la surface.
-  AppColorPair get ligneSalle => AppColorPair(
-    background: surfaceRaised.background.withValues(alpha: 0.7),
-    onBackground: surfaceRaised.onBackground,
-  );
   Color get voile =>
       const Color(0xFF000000).withValues(alpha: estSombre ? 0.56 : 0.32);
   AppShadowColor get ombreDialogue => const AppShadowColor(Color(0xFF000000));
@@ -1376,18 +1365,7 @@ enum MomentDuJour {
   soir,
 
   /// De 20 h a 5 h.
-  nuit;
-
-  /// Le moment d'une heure (0 a 23), comme la maquette de la vitrine le dit.
-  static MomentDuJour deHeure(int heure) => heure < 5
-      ? MomentDuJour.nuit
-      : heure < 12
-      ? MomentDuJour.matin
-      : heure < 17
-      ? MomentDuJour.apresMidi
-      : heure < 20
-      ? MomentDuJour.soir
-      : MomentDuJour.nuit;
+  nuit,
 }
 
 /// VT-F : la teinte d'un moment de la journee (fond, encre, pastille).

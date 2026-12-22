@@ -318,10 +318,6 @@ class BrouillonInscriptionControleur extends Notifier<BrouillonInscription> {
     _garderSurLeServeur(const BrouillonInscription());
   }
 
-  /// Retient si le parent suit aussi des cours.
-  void choisirParentSuitDesCours({required bool suit}) =>
-      _poser(state.copier(parentSuitDesCours: suit));
-
   /// Retient l'identite, et le nom en lettres latines quand l'etape l'a
   /// demande (vide sinon : un nom latin ne survit pas a un nom qui n'en
   /// demande plus).

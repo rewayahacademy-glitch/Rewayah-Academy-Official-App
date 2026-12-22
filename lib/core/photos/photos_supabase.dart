@@ -167,15 +167,6 @@ class PhotosSupabase implements PortPhotos {
     ),
   ).values.firstOrNull;
 
-  @override
-  Future<SourcePhoto?> poserPhotoEleve(String eleveId, String? cle) async =>
-      lignes(
-        await _client.rpc<Object?>(
-          'poser_photo_eleve',
-          params: <String, dynamic>{'p_eleve': eleveId, 'p_cle': cle},
-        ),
-      ).values.firstOrNull;
-
   /// CAND-PHOTO : `poser_photo_candidat` (20261110330000).
   ///
   /// PE-B10 : la pose est idempotente (elle remplace la cle de la photo du

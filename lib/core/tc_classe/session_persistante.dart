@@ -882,12 +882,6 @@ controleurSessionProvider = Provider<ControleurSessionPersistante>((Ref ref) {
   return controleur;
 });
 
-/// Le port, pour qui n'a pas besoin des commandes du controleur.
-final Provider<PortSessionPersistante> portSessionPersistanteProvider =
-    Provider<PortSessionPersistante>(
-      (Ref ref) => ref.watch(controleurSessionProvider),
-    );
-
 /// L'etat de la classe en cours, observe.
 ///
 /// L'etat courant, **puis** le flux : le meme motif que `contenusPresentes` dans
@@ -915,10 +909,6 @@ class _ServiceVideoDiffere implements ServiceVideo {
   @override
   Future<AccesSalle> acces(String seanceId, {String? eleveId}) =>
       _lire().acces(seanceId, eleveId: eleveId);
-
-  @override
-  Future<void> observerEnControle(String seanceId) =>
-      _lire().observerEnControle(seanceId);
 
   @override
   Future<void> annoncerSortie(String seanceId) =>

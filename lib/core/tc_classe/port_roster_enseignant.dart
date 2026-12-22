@@ -66,7 +66,4 @@ abstract class PortRosterEnseignant {
     required String academyId,
     String? sessionId,
   });
-
-  /// Le roster en continu pendant la seance.
-  Stream<List<TeacherStudentProjection>> suivreRoster(String sessionId);
 }
