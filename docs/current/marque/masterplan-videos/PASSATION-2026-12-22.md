@@ -16,7 +16,7 @@ le style à la session des supports.** Son message entier : §00 bis. Où en est
   vidéo le **27/12 à 9 h**, reprise possible le 1er janvier (20 de plus). **Buffer gratuit suffit pour tout le reste** (10 publications en attente
   par réseau, à remplir de nouveau quand on veut), mais il refuse l'envoi de fichiers tant que le directeur ne l'a pas **reconnecté** dans les
   réglages de ses connecteurs. Programmer : compétence `videos-rewayah`, section 10.
-- **31 nouvelles vidéos (79 à 109) et 4 refaites (2, 7, 34, 56)** : sur la page « Vos vidéos, à valider »,
+- **34 nouvelles vidéos (79 à 112) et 4 refaites (2, 7, 34, 56)** : sur la page « Vos vidéos, à valider »,
   https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH, onglet « Nouvelles ». Personnages, séries, suite de l'histoire :
   `SAISON-1-BILAL-ET-KHADIJA.md`. **Une nouvelle vidéo ne part jamais avant son « Je garde »** (outil ArtifactData, collection `avis`, un document par
   vidéo ; un choix fait avant le 22/12 14 h UTC ne compte pas pour les refaites). Quand il a gardé : la retirer de `NEUVES`/`ATTEND`

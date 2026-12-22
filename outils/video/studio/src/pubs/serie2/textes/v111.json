@@ -1,0 +1,155 @@
+{
+ "video": "V111",
+ "titre": "Regarde ton frère !",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "serie": "On ose en parler · 9",
+ "mots": "parents",
+ "legende": "« Regarde ton frère ! » Vous l'avez entendu, vous aussi ? À envoyer à votre frère ou à votre sœur, même trente ans après.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #parentsmusulmans #educationislamique #rappelislam #islam",
+ "images": [
+  {
+   "type": "scene",
+   "de": "l5",
+   "pieces": [
+    {
+     "f": "eleve-lit",
+     "x": 330,
+     "k": 0.9
+    },
+    {
+     "i": "cooking-pot",
+     "x": 770,
+     "k": 1.0,
+     "c": "lilas",
+     "q": "l5:cachais"
+    }
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l8",
+   "g": {
+    "i": "users-three",
+    "t": "Son frère",
+    "q": "l8:Un"
+   },
+   "d": {
+    "i": "student",
+    "t": "Lui-même",
+    "s": "il y a un mois",
+    "q": "l8:lui"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l8:mois"
+   }
+  },
+  {
+   "type": "chemin",
+   "de": "l9",
+   "a": "l10",
+   "etapes": [
+    {
+     "t": "Il y a un mois",
+     "q": "l9:Il"
+    },
+    {
+     "t": "Ce soir",
+     "q": "l9:Écoute-toi"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "« Regarde ton frère ! » J'ai entendu ça toute mon enfance.",
+   "dit": "Regarde ton frère ! J'ai entendu ça toute mon enfance.",
+   "en": "\"Look at your brother!\" I heard that my whole childhood.",
+   "s": "amuse enfance:gene"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Je croyais que ça te donnait envie d'apprendre !",
+   "en": "I thought it made you want to learn!",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Envie de t'enfermer dans le placard, oui !",
+   "en": "It made me want to lock you in the cupboard!",
+   "s": "rire"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Aïe… Tu ne me l'avais jamais dit.",
+   "en": "Ouch… You never told me that.",
+   "s": "touche"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Tu récitais une page entière. Et moi, je me cachais dans la cuisine.",
+   "en": "You'd recite a whole page. And I'd go and hide in the kitchen.",
+   "s": "gene"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "Moi, j'avais peur. Si tu me rattrapais, je n'étais plus le meilleur.",
+   "en": "I was scared. If you caught up with me, I wasn't the best any more.",
+   "s": "touche"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Donc ça n'a aidé personne !",
+   "en": "So it didn't help either of us!",
+   "s": "surpris"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Un enfant, on le compare à un seul enfant : lui, il y a un mois.",
+   "en": "Compare a child with only one child: himself, a month ago.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "« Il y a un mois, tu butais sur ce mot. Écoute-toi maintenant ! »",
+   "dit": "Il y a un mois, tu butais sur ce mot. Écoute-toi maintenant !",
+   "en": "\"A month ago, you stumbled over that word. Listen to yourself now!\"",
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Et là, il gagne. Sans que personne ne perde.",
+   "en": "And he wins. Without anyone losing.",
+   "s": "tendre"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "À envoyer à votre frère, ou à votre sœur. Même trente ans après !",
+   "en": "Send this to your brother, or your sister. Even thirty years later!",
+   "v": true,
+   "s": "amuse"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Et pour que quelqu'un écoute votre enfant, lui et pas un autre, on est là : rewayahacademy.com.",
+   "dit": "Et pour que quelqu'un écoute votre enfant, lui et pas un autre, on est là : Rewayah academy point com.",
+   "en": "And for someone who listens to your child, and not to someone else's, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "tendre"
+  }
+ ]
+}

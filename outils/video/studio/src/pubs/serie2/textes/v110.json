@@ -1,0 +1,180 @@
+{
+ "video": "V110",
+ "titre": "Mon frère, ma sœur",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "suivre",
+ "mots": "adultes",
+ "legende": "Bilal retient des pages entières et perd ses clés. Khadija a deux enfants, quarante projets et zéro patience. Suivez-les : l'histoire ne fait que commencer.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l2",
+   "titre": "Khadija",
+   "etapes": [
+    {
+     "v": 2,
+     "l": "enfants",
+     "q": "l2:Deux"
+    },
+    {
+     "v": 40,
+     "l": "projets",
+     "q": "l2:quarante"
+    },
+    {
+     "v": 0,
+     "l": "patience",
+     "q": "l2:zéro"
+    }
+   ]
+  },
+  {
+   "type": "liste",
+   "de": "l5",
+   "titre": "Ici, on en parle",
+   "items": [
+    {
+     "i": "megaphone",
+     "t": "Quand on crie",
+     "q": "l5:crie"
+    },
+    {
+     "i": "smiley-sad",
+     "t": "Quand on a honte",
+     "q": "l5:honte"
+    },
+    {
+     "i": "battery-low",
+     "t": "Quand on n'a plus envie",
+     "q": "l5:envie"
+    }
+   ]
+  },
+  {
+   "type": "lettre",
+   "de": "l6",
+   "etapes": [
+    {
+     "ar": "ب",
+     "l": "une lettre",
+     "q": "l6:lettre"
+    },
+    {
+     "ar": "بَاب",
+     "l": "un mot : la porte",
+     "q": "l6:mot"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l11",
+   "pieces": [
+    {
+     "i": "key",
+     "x": 540,
+     "k": 1.4,
+     "q": "l11:clés",
+     "jeu": "saute"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "k",
+   "texte": "Lui, c'est mon grand frère. Il retient des pages entières, et il perd ses clés.",
+   "en": "This is my big brother. He memorises whole pages, and he loses his keys.",
+   "v": true,
+   "s": "amuse"
+  },
+  {
+   "id": "l2",
+   "qui": "b",
+   "texte": "Elles étaient dans ta main ! Elle, c'est Khadija, ma petite sœur. Deux enfants, quarante projets, zéro patience.",
+   "en": "They were in your hand! And this is Khadija, my little sister. Two children, forty projects, zero patience.",
+   "s": "surpris petite:amuse"
+  },
+  {
+   "id": "l3",
+   "qui": "k",
+   "texte": "Zéro patience, moi ?!",
+   "en": "Zero patience, me?!",
+   "s": "surpris"
+  },
+  {
+   "id": "l4",
+   "qui": "b",
+   "texte": "Vous avez vu ? Elle m'a laissé finir ma phrase. C'est un record.",
+   "en": "Did you see that? She let me finish my sentence. That's a record.",
+   "v": true,
+   "s": "rire"
+  },
+  {
+   "id": "l5",
+   "qui": "k",
+   "texte": "Ici, on dit ce que tout le monde tait : quand on crie, quand on a honte, quand on n'a plus envie.",
+   "en": "Here, we say what everyone keeps quiet: when you shout, when you're ashamed, when you've lost the will.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l6",
+   "qui": "b",
+   "texte": "On apprend aussi une lettre, puis un mot. En souriant.",
+   "en": "We also learn a letter, then a word. With a smile.",
+   "v": true,
+   "s": "sourire"
+  },
+  {
+   "id": "l7",
+   "qui": "k",
+   "texte": "Et en ce moment, on apprend à lire à maman.",
+   "en": "And right now, we're teaching Mum to read.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l8",
+   "qui": "b",
+   "texte": "Khadija ! C'était une surprise !",
+   "en": "Khadija! That was meant to be a surprise!",
+   "s": "surpris"
+  },
+  {
+   "id": "l9",
+   "qui": "k",
+   "texte": "On est dessinés, oui. Mais nos histoires se passent chez vous.",
+   "en": "Yes, we're drawings. But our stories happen in your home.",
+   "v": true,
+   "s": "tendre"
+  },
+  {
+   "id": "l10",
+   "qui": "b",
+   "texte": "Suivez-nous : l'histoire ne fait que commencer.",
+   "en": "Follow us: the story's only just beginning.",
+   "v": true,
+   "s": "enthousiaste"
+  },
+  {
+   "id": "l11",
+   "qui": "k",
+   "texte": "Et si vous trouvez ses clés, on est preneurs !",
+   "en": "And if you find his keys, let us know!",
+   "v": true,
+   "s": "amuse"
+  },
+  {
+   "id": "l12",
+   "qui": "b",
+   "texte": "Dans ta main, Khadija. Encore. À bientôt : rewayahacademy.com.",
+   "dit": "Dans ta main, Khadija. Encore. À bientôt : Rewayah academy point com.",
+   "en": "In your hand, Khadija. Again. See you soon: rewayahacademy.com",
+   "v": true,
+   "s": "rire bientôt:sourire"
+  }
+ ]
+}

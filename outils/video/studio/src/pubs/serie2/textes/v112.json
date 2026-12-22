@@ -1,0 +1,170 @@
+{
+ "video": "V112",
+ "titre": "Dix-huit versets reçus",
+ "forme": "dialogue",
+ "famille": "valeur",
+ "demande": "envoyer",
+ "serie": "On ose en parler · 10",
+ "mots": "adultes",
+ "legende": "On s'envoie des versets comme on s'envoie la météo. Vendredi prochain, un seul verset, lu jusqu'au bout. À envoyer dans le groupe de la famille.\n\nApprendre à lire le Coran, en petite classe : rewayahacademy.com\n\n#coran #apprendrelecoran #rappelislam #musulman #islam",
+ "images": [
+  {
+   "type": "nombre",
+   "de": "l2",
+   "a": "l3",
+   "etapes": [
+    {
+     "v": 0,
+     "l": "verset lu",
+     "q": "l2:Zéro"
+    },
+    {
+     "v": 18,
+     "l": "cœurs envoyés",
+     "q": "l2:cœurs"
+    }
+   ]
+  },
+  {
+   "type": "duel",
+   "de": "l6",
+   "g": {
+    "t": "18",
+    "s": "versets, un cœur",
+    "q": "l6:marché"
+   },
+   "d": {
+    "t": "1",
+    "s": "verset, jusqu'au bout",
+    "q": "l6:seul"
+   },
+   "gagne": {
+    "c": "d",
+    "q": "l6:bout"
+   }
+  },
+  {
+   "type": "mot",
+   "de": "l8",
+   "lignes": [
+    {
+     "t": "Un cœur",
+     "q": "l8:Un",
+     "jeu": "barre",
+     "qJeu": "l8:mot"
+    },
+    {
+     "t": "Un mot",
+     "q": "l8:mot",
+     "jeu": "bandeau"
+    }
+   ]
+  },
+  {
+   "type": "scene",
+   "de": "l10",
+   "pieces": [
+    {
+     "f": "telephone",
+     "x": 320,
+     "k": 0.85
+    },
+    {
+     "f": "famille",
+     "x": 760,
+     "k": 0.85,
+     "q": "l10:famille"
+    }
+   ]
+  }
+ ],
+ "lignes": [
+  {
+   "id": "l1",
+   "qui": "b",
+   "texte": "Vendredi, j'ai reçu dix-huit versets. J'en ai lu… zéro.",
+   "en": "On Friday, I got eighteen verses. I read… zero.",
+   "s": "sourire zéro:gene"
+  },
+  {
+   "id": "l2",
+   "qui": "k",
+   "texte": "Zéro ?! Mais tu as mis des cœurs partout !",
+   "en": "Zero?! But you put hearts on all of them!",
+   "s": "surpris"
+  },
+  {
+   "id": "l3",
+   "qui": "b",
+   "texte": "Un cœur, ça va plus vite que de lire…",
+   "en": "A heart is quicker than reading…",
+   "s": "gene"
+  },
+  {
+   "id": "l4",
+   "qui": "k",
+   "texte": "Et moi, j'en ai envoyé sept. Je ne sais même plus lesquels.",
+   "en": "And I sent seven. I can't even remember which ones.",
+   "s": "gene"
+  },
+  {
+   "id": "l5",
+   "qui": "b",
+   "texte": "On s'envoie des versets comme on s'envoie la météo.",
+   "en": "We send each other verses the way we send the weather.",
+   "s": "reflexion"
+  },
+  {
+   "id": "l6",
+   "qui": "k",
+   "texte": "On fait un marché. Vendredi, un seul verset. Mais lu jusqu'au bout.",
+   "en": "Let's make a deal. On Friday, just one verse. But read to the end.",
+   "s": "tendre"
+  },
+  {
+   "id": "l7",
+   "qui": "b",
+   "texte": "Et je réponds quoi, si je n'ai plus le droit au cœur ?",
+   "en": "And what do I answer, if hearts aren't allowed?",
+   "s": "invite"
+  },
+  {
+   "id": "l8",
+   "qui": "k",
+   "texte": "Un mot. Ce que tu as compris.",
+   "en": "A word. What you understood.",
+   "s": "tendre"
+  },
+  {
+   "id": "l9",
+   "qui": "b",
+   "texte": "Maman va croire que je suis malade !",
+   "en": "Mum's going to think I'm ill!",
+   "s": "rire"
+  },
+  {
+   "id": "l10",
+   "qui": "k",
+   "texte": "Envoyez cette vidéo dans le groupe de la famille. On verra qui la regarde jusqu'au bout.",
+   "en": "Send this video to the family group. We'll see who watches to the end.",
+   "v": true,
+   "s": "amuse"
+  },
+  {
+   "id": "l11",
+   "qui": "b",
+   "texte": "C'est fait. J'ai mis un cœur !",
+   "en": "Done. I put a heart on it!",
+   "s": "rire"
+  },
+  {
+   "id": "l12",
+   "qui": "k",
+   "texte": "Bilal ! Pour lire ces versets vous-même, on est là : rewayahacademy.com.",
+   "dit": "Bilal ! Pour lire ces versets vous-même, on est là : Rewayah academy point com.",
+   "en": "Bilal! To read those verses yourself, we're here: rewayahacademy.com",
+   "v": true,
+   "s": "rire même:sourire"
+  }
+ ]
+}

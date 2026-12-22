@@ -9,6 +9,7 @@ import json, os, re, subprocess, sys
 ICI = os.path.dirname(os.path.abspath(__file__)); STUDIO = ICI + "/../../studio"; T = STUDIO + "/src/pubs/serie2/textes"
 DEPOT = "https://huggingface.co/datasets/rewayah/voix-rewayah/resolve/main/serie-2026-12/videos-2026-12-22/{}-fini.mp4"
 sec = lambda h: sum(float(x) * k for x, k in zip(h.replace(",", ".").split(":"), (3600, 60, 1)))
+DECALE = {"v73": -500}   # millisecondes : à l'instant calculé, les yeux sont fermés
 texte = lambda v: json.load(open(f"{T}/{v}.json", encoding="utf-8"))
 
 
@@ -18,7 +19,7 @@ def couverture(v):
     for bloc in open(f"{STUDIO}/out/{v}.fr.srt", encoding="utf-8").read().strip().split("\n\n"):
         _, temps, *dit = bloc.split("\n"); vu += len(mots(" ".join(dit))); fin = sec(temps.split(" --> ")[1])
         if vu >= but * 0.95: break
-    return int(fin * 1000) - 120
+    return int(fin * 1000) - 120 + DECALE.get(v, 0)
 
 
 def info(v, quand):
