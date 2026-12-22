@@ -1,8 +1,25 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 22 décembre 2026. Dans la partie 1, les
+servent aux agents, pas à vous. Mise à jour : 23 décembre 2026. Dans la partie 1, les
 heures écrites avant le 19 décembre au soir sont celles de Paris, deux heures de moins que votre téléphone.
+
+---
+
+## 0 bis. Le 23 décembre 2026
+
+**Le compte Stripe des cours est réglé** : nom, adresse, numéro et courriel de l'académie, nom sur les relevés des familles,
+facture, Google Pay, secteur « enseignement », alertes à chaque paiement. Les paiements en plusieurs fois et les moyens
+coréens sont coupés. Les virements vers votre banque portent « REWAYAH COURS ».
+
+**Les supports payants ont leur propre compte Stripe**, rempli et prêt à envoyer. Stripe y sera le vendeur officiel : la TVA
+de chaque pays est son affaire.
+
+**Les contrats et les papiers en arabe et en anglais sont réécrits**, dans leur langue, et non plus traduits. Une phrase ne
+finit plus seule en haut d'une page.
+
+**À faire par vous :** relire les contrats du 23 décembre avant de les signer pour l'académie ; un vrai paiement avec une
+carte approvisionnée, que nous rembourserons ensuite.
 
 ---
 

@@ -36,6 +36,7 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   treize points à valider par lui, relecture d'un avocat, annuler un mois ni payé ni suivi, bouton « Arrêter » des
   familles, contrats dans « Mes données », effacement des pièces d'identité à 90 jours (promis, pas codé). Captures :
   `docs/current/captures/E2E/CONTRATS-1222/`.
+- **CONTRATS-1223** (directeur, 23/12/2026 : « tu ne dois pas les traduire, tu dois les écrire de base dans la même langue ») : branche `claude/suite-1223`. Contrats, annexes et papiers réécrits en arabe et en anglais (version `2026-12-23`, migrations `20261226120100` à `120600`) ; une fin de phrase ne part plus seule en haut d'une page ; captures `captures/E2E/CONTRATS-1223/`.
 - **CANAL-SUPPORTS** (directeur, 23/12/2026) : branche `claude/suite-1223`. Base, paiement et webhook du second compte Stripe
   codés et testés ; écrans en maquettes, à valider ; second compte à ouvrir par le directeur. Voir
   `docs/current/CANAL-SUPPORTS/00-LIRE-D-ABORD.md`.

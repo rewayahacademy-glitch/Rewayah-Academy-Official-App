@@ -25,10 +25,20 @@ d'ouvrir un compte. Possible plus tard ; la part de chacun est déjà calculée 
 
 ## Ce qui manque
 
-1. Le directeur : ouvrir le second compte Stripe, y mettre un compte bancaire à part, poser les trois clés dans Supabase.
+1. Le second compte Stripe est rempli (nuit du 23/12) : il reste au directeur « Accepter et envoyer », puis les trois clés à
+   poser dans Supabase. Un compte bancaire à part se change ensuite dans ce compte.
 2. Son accord sur les maquettes, puis les écrans (famille, enfant, direction, comptable), la notification et le reçu.
 3. Le contrat avec chaque partenaire : sa part, et qui supporte les frais de Stripe (aujourd'hui, la part se compte sur le prix
    payé moins les remboursements, avant frais).
-4. La TVA d'un contenu numérique vendu en Europe et au Royaume-Uni : à voir avec un comptable avant la première vente.
+4. **La TVA : décision du pilote, 23/12.** Sur ce compte, Stripe est le vendeur officiel (« Managed Payments ») : il calcule,
+   encaisse et déclare la TVA dans plus de 80 pays, et traite la fraude et les litiges, pour 3,5 % de plus par vente. Réservé
+   aux produits entièrement numériques : jamais un cours en direct. Ce que cela impose au code, à faire avec les écrans :
+   - `managed_payments: { enabled: true }`, et `ui_mode` hébergé ou `embedded_page` : `elements` n'est pas accepté ;
+   - un `tax_code` admissible par ligne (`txcd_10302000` cahier à télécharger, `txcd_20060158` leçons enregistrées,
+     `txcd_20060358` cours écrit) ;
+   - ni `automatic_tax`, ni `payment_method_types`, ni description de paiement propre au relevé ;
+   - la taxe et la devise locale s'ajoutent au prix : le webhook compare le prix hors taxe, pas le total ;
+   - Stripe peut rembourser de lui-même dans les 60 jours : `charge.refunded` ferme déjà le support.
+   Sources : docs.stripe.com/payments/managed-payments/eligibility et /update-checkout (lues le 23/12).
 5. Un remboursement refusé par la banque après coup est seulement journalisé, pas annoncé à la direction.
 6. Les magasins : dans leur version, aucune offre ni aucun prix (voir `../HARMONISATION-2026-12-17/ETUDE-MAGASINS-2026-12-22.md`).
