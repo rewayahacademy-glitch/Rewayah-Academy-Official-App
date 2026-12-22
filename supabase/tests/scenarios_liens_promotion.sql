@@ -13,7 +13,8 @@ CREATE FUNCTION pg_temp.qui(p uuid) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
   PERFORM set_config('request.jwt.claim.sub', coalesce(p::text, ''), true);
   PERFORM set_config('request.jwt.claims',
-    CASE WHEN p IS NULL THEN '{}' ELSE json_build_object('sub', p, 'role', 'authenticated')::text END, true);
+    CASE WHEN p IS NULL THEN '{}' ELSE json_build_object('sub', p, 'role', 'authenticated', 'app_metadata',
+      json_build_object('role', (SELECT x.role FROM public.profiles x WHERE x.id = p)))::text END, true);
 END $$;
 CREATE FUNCTION pg_temp.refus(p_sql text) RETURNS text LANGUAGE plpgsql AS $$
 BEGIN EXECUTE p_sql; RETURN 'aucun'; EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE; END $$;
@@ -116,9 +117,11 @@ SELECT pg_temp.vrai(pg_temp.lien('lp-invente-1', 30) IS NULL AND pg_temp.lien('l
 SELECT pg_temp.vrai(pg_temp.lien('whatsapp-groupes', 7) IS NOT NULL, '5. un lien créé se montre toujours');
 
 -- 6. Ranger.
-SELECT pg_temp.vrai(public.lien_promotion_ranger('facebook', true) AND (pg_temp.lien('facebook') ->> 'range')::boolean
-  AND public.lien_promotion_ranger('facebook', false) AND NOT (pg_temp.lien('facebook') ->> 'range')::boolean
-  AND NOT public.lien_promotion_ranger('lp-absent', true), '6. ranger et remettre');
+SELECT pg_temp.vrai(public.lien_promotion_ranger('facebook', true), '6. ranger un lien');
+SELECT pg_temp.vrai((pg_temp.lien('facebook') ->> 'range')::boolean, '6. il est rangé');
+SELECT pg_temp.vrai(public.lien_promotion_ranger('facebook', false), '6. remettre un lien');
+SELECT pg_temp.vrai(NOT (pg_temp.lien('facebook') ->> 'range')::boolean, '6. il est de retour');
+SELECT pg_temp.vrai(NOT public.lien_promotion_ranger('lp-absent', true), '6. un lien absent rend faux');
 \o
 SELECT 'LIENS-PROMOTION : tout est vert' AS resultat;
 ROLLBACK;
