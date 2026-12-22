@@ -195,7 +195,20 @@ class AccueilAdultePage extends ConsumerWidget {
     this.onVoirMaClasse,
     this.onMesFinances,
     this.onRetourAccueilFamille,
+    this.messagesNonLus = 0,
+    this.onMessages,
   });
+
+  /// Le nombre de conversations non lues. Sa barre n'a pas d'onglet Messages :
+  /// une reponse de l'enseignant ou de la direction s'annonce ici, et
+  /// seulement quand elle attend.
+  final int messagesNonLus;
+
+  /// Ouvre les conversations non lues. Nul : pas de ligne (D9).
+  final VoidCallback? onMessages;
+
+  /// La cle de la ligne des conversations non lues.
+  static const Key messagesKey = Key('adulte.accueil.messages');
 
   /// Revient a l'Accueil famille (ONBOARDING-TUTEUR, 09/11/2026) : le tuteur qui
   /// suit aussi des cours a un foyer a retrouver. Nul : pas de carte (D9).
@@ -298,6 +311,8 @@ class AccueilAdultePage extends ConsumerWidget {
         onMesFinances: onMesFinances,
         onRetourAccueilFamille: onRetourAccueilFamille,
         child: _AvecSuiviAttente(
+          messagesNonLus: messagesNonLus,
+          onMessages: onMessages,
           child: echecHorsLigne
               ? EtatSansDonnees(
                   key: sansDonneesKey,
@@ -327,8 +342,14 @@ class AccueilAdultePage extends ConsumerWidget {
 /// SUIVI-ATTENTE (S6) : le suivi de l'attente de la classe en tete de
 /// l'accueil, tant qu'il n'est pas termine ; silencieux sans demande.
 class _AvecSuiviAttente extends StatelessWidget {
-  const _AvecSuiviAttente({required this.child});
+  const _AvecSuiviAttente({
+    required this.messagesNonLus,
+    required this.onMessages,
+    required this.child,
+  });
 
+  final int messagesNonLus;
+  final VoidCallback? onMessages;
   final Widget child;
 
   @override
@@ -336,6 +357,19 @@ class _AvecSuiviAttente extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
+      if (messagesNonLus > 0 && onMessages != null) ...<Widget>[
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: LienFleche(
+            key: AccueilAdultePage.messagesKey,
+            icone: AppIcons.discussion,
+            libelle: t.com.socle.conversationsNonLues(n: messagesNonLus),
+            alignerEnDebut: true,
+            onPress: onMessages,
+          ),
+        ),
+        Ecart.vMd,
+      ],
       const CarteSuiviAttente(chemins: CheminsAttente.adulte),
       // H14-C (directeur, 18/12/2026 : « sans oublier les élèves/famille ») :
       // une ligne discrète sous la salutation, rendue seulement sur un

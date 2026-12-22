@@ -44,6 +44,9 @@ const Set<String> evenementsNotificationConnus = <String>{
   // MESSAGERIE-PUSH (14/11/2026, migration 20261125850000) : un candidat a
   // ecrit a la direction.
   'message_candidat_recu',
+  // LG-1 (migration 20261222200000) : un message attend la famille,
+  // l'enseignant ou le candidat.
+  'message_recu',
   // Relance avant echeance, acces suspendu pour paiement, acces retabli
   // (FAC-F-01, migration 20261018170000).
   'paiement_relance',
@@ -261,6 +264,12 @@ final RegExp _destinationMessagesDirection = RegExp(
   r'^/admin/operations/communications/messages(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$',
 );
 
+/// LG-1 (migration 20261222200000) : une conversation de la famille, de
+/// l'enseignant ou du candidat (la meme forme que la contrainte SQL).
+final RegExp _destinationConversation = RegExp(
+  r'^/(tuteur|enseignant|attente)/messages/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+);
+
 /// Vrai si [destination] est un ecran que l'ouverture d'une notification peut
 /// atteindre. Pure.
 bool destinationNotificationAutorisee(String? destination) =>
@@ -270,6 +279,7 @@ bool destinationNotificationAutorisee(String? destination) =>
         _destinationVitrine.hasMatch(destination) ||
         _destinationDemandeCreneau.hasMatch(destination) ||
         _destinationMessagesDirection.hasMatch(destination) ||
+        _destinationConversation.hasMatch(destination) ||
         _destinationsGestionEleves.any(
           (RegExp forme) => forme.hasMatch(destination),
         ));
@@ -877,7 +887,8 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'demande_prise_en_charge' ||
   'creneau_contre_propose' ||
   'places_disponibles' => TypeNotification.messageMetier,
-  'message_candidat_recu' => TypeNotification.messageMetier,
+  'message_candidat_recu' ||
+  'message_recu' => TypeNotification.messageMetier,
   'push_essai' => TypeNotification.messageMetier,
   'annonce_direction' => TypeNotification.annonceDirection,
   'remplacement_personne_en_salle' => TypeNotification.remplacement,

@@ -9,7 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../gestion_eleves/reponse_geste.dart';
 
-/// Le geste de la famille.
+/// Les gestes de la famille sur sa demande.
 abstract interface class PortContreProposition {
   /// Accepte ([accepte] vrai) ou refuse le creneau propose pour [demande].
   Future<ReponseGeste> repondre(
@@ -17,6 +17,10 @@ abstract interface class PortContreProposition {
     required bool accepte,
     required String cle,
   });
+
+  /// Retire les demandes encore en attente de l'eleve [eleve]. Le serveur
+  /// refuse quand plus rien n'attend.
+  Future<void> retirer(String eleve);
 }
 
 /// L'adaptateur Supabase.
@@ -36,6 +40,15 @@ class ContrePropositionSupabase implements PortContreProposition {
     'p_accepte': accepte,
     'p_cle': cle,
   });
+
+  @override
+  Future<void> retirer(String eleve) => _client.rpc<void>(
+    'retirer_demande_horaire',
+    params: <String, Object?>{
+      'p_membre_id': eleve,
+      'p_motif': 'retrait_famille',
+    },
+  );
 }
 
 /// Le port employe par l'application.

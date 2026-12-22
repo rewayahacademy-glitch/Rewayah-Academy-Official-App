@@ -477,6 +477,8 @@ NotificationContenu contenuNotificationPour(
     'piece_identite_deposee' => push1.pieceIdentite,
     // MESSAGERIE-PUSH (14/11/2026) : un candidat a ecrit a la direction.
     'message_candidat_recu' => push1.messageCandidat,
+    // LG-1 (22/12/2026) : la famille, l'enseignant et le candidat.
+    'message_recu' => push1.messageRecu,
     'signalement_eleve_recu' => push1.signalementEleve,
     'suppression_compte_demandee' => push1.suppressionCompte,
     'remplacement_personne_en_salle' => push1.personneEnSalle,

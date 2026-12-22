@@ -487,6 +487,12 @@ export const TEXTES: Record<string, Ligne> = {
     en: 'Payout details are waiting to be validated in the app.',
   },
   // MESSAGERIE-PUSH (14/11/2026) : a la direction, quand un candidat ecrit.
+  // LG-1 (22/12/2026) : la famille, l'enseignant, le candidat. Jamais le nom de qui ecrit, ni le texte.
+  message_recu: {
+    fr: 'Vous avez un nouveau message : lisez-le dans l\'application.',
+    ar: 'لديكم رسالة جديدة: اقرؤوها في التطبيق.',
+    en: 'You have a new message: read it in the app.',
+  },
   message_candidat_recu: {
     fr: 'Un candidat vous a écrit : lisez son message dans l\'application.',
     ar: 'كتب إليكم مرشّح: اقرؤوا رسالته في التطبيق.',
@@ -772,6 +778,16 @@ const PAIEMENTS_ECHOUES: Pluriel = {
   }),
 }
 
+const CONVERSATIONS: Pluriel = {
+  fr: (n) => `${n} conversations ont un nouveau message : lisez-les dans l'application`,
+  en: (n) => `${n} conversations have a new message: read them in the app`,
+  ar: (n) => nombreAr(n, {
+    deux: 'محادثتان فيهما رسالة جديدة: اقرؤوهما في التطبيق',
+    pluriel: (k) => `${k} محادثات فيها رسالة جديدة: اقرؤوها في التطبيق`,
+    accusatif: (k) => `${k} محادثةً فيها رسالة جديدة: اقرؤوها في التطبيق`,
+    genitif: (k) => `${k} محادثة فيها رسالة جديدة: اقرؤوها في التطبيق`,
+  }),
+}
 const MESSAGES_CANDIDATS: Pluriel = {
   fr: (n) => `${n} candidats vous ont écrit : lisez leurs messages dans l'application`,
   en: (n) => `${n} candidates wrote to you: read their messages in the app`,
@@ -803,6 +819,7 @@ export const PLURIELS: Record<string, Pluriel> = {
   piece_identite_deposee: PIECES,
   signalement_eleve_recu: SIGNALEMENTS,
   message_candidat_recu: MESSAGES_CANDIDATS,
+  message_recu: CONVERSATIONS,
 }
 
 function lireChoix(c: string | Choix, portee: string | null): string {

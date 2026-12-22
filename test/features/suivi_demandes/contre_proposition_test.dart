@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/offres/vitrine.dart';
 import 'package:rewayah_academy/features/parcours_offres/vitrine_carte.dart';
 import 'package:rewayah_academy/features/suivi_demandes/libelles_suivi_demandes.dart';
+import 'package:rewayah_academy/features/suivi_demandes/retrait_demande.dart';
 import 'package:rewayah_academy/features/suivi_demandes/suivi_demandes_page.dart';
 
 import '../../support/harnais.dart';
@@ -34,6 +35,14 @@ class _FauxReponse implements PortContreProposition {
     appels.add(accepte);
     if (refus != null) throw GesteRefuse(refus!);
     return const ReponseGeste(ok: true, code: 'fait');
+  }
+
+  final List<String> retraits = <String>[];
+
+  @override
+  Future<void> retirer(String eleve) async {
+    retraits.add(eleve);
+    if (refus != null) throw StateError(refus!);
   }
 }
 
@@ -260,5 +269,59 @@ void main() {
         );
       });
     }
+  });
+
+  group('LG-12 : la famille retire sa demande', () {
+    Future<_FauxReponse> retirer(
+      WidgetTester tester, {
+      required bool confirmer,
+      String? refus,
+    }) async {
+      final _FauxReponse port = _FauxReponse(refus: refus);
+      await _monter(
+        tester,
+        _demande(),
+        surcharges: <Override>[
+          portContrePropositionProvider.overrideWithValue(port),
+        ],
+      );
+      await tester.tap(find.byKey(RetraitDemande.lienKey('d1')));
+      await tester.pumpAndSettle();
+      expect(find.text(t.suiviDemandes.retrait.consequence), findsOneWidget);
+      await tester.tap(
+        find
+            .text(
+              confirmer
+                  ? t.suiviDemandes.retrait.confirmer
+                  : t.suiviDemandes.retrait.garder,
+            )
+            .last,
+      );
+      await tester.pumpAndSettle();
+      return port;
+    }
+
+    testWidgets('confirmee : le serveur retire la demande de l eleve', (
+      WidgetTester tester,
+    ) async {
+      final _FauxReponse port = await retirer(tester, confirmer: true);
+      expect(port.retraits, <String>['e1']);
+      expect(find.text(t.suiviDemandes.retrait.echec), findsNothing);
+    });
+
+    testWidgets('« Garder la demande » : rien n est ecrit', (
+      WidgetTester tester,
+    ) async {
+      final _FauxReponse port = await retirer(tester, confirmer: false);
+      expect(port.retraits, isEmpty);
+    });
+
+    testWidgets('refus du serveur : la phrase le dit, le lien reste', (
+      WidgetTester tester,
+    ) async {
+      await retirer(tester, confirmer: true, refus: 'deja traitee');
+      expect(find.text(t.suiviDemandes.retrait.echec), findsOneWidget);
+      expect(find.byKey(RetraitDemande.lienKey('d1')), findsOneWidget);
+    });
   });
 }

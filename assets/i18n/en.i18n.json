@@ -14149,6 +14149,15 @@
     }
   },
   "suiviDemandes": {
+    "retrait": {
+      "lien": "Withdraw the request",
+      "question": "Withdraw {dePrenom}'s request?",
+      "consequence": "The management will stop working on it. If you have already paid the first month for this request, it is returned to you in full. You can choose another time slot whenever you like.",
+      "confirmer": "Withdraw the request",
+      "garder": "Keep the request",
+      "fait": "{dePrenom}'s request is withdrawn.",
+      "echec": "The request was not withdrawn. It may already have moved forward: check its step, then try again."
+    },
     "garantie": {
       "titre": "First month",
       "etatAPayer": "To pay",
@@ -14545,6 +14554,7 @@
           "retourListe": "Back to the list"
         }
       },
+      "conversationsNonLues(plural, param=n)": {"one": "{n} unread conversation", "other": "{n} unread conversations"},
       "lexique": {
         "messages": "Messages",
         "messagesMetier": "Messages",
@@ -18724,6 +18734,7 @@
       "demandeHoraireRecue": "A new schedule request needs review.",
       "creneauPersonnalise": "A custom schedule is requested.",
       "pieceIdentite": "An ID document needs checking.",
+      "messageRecu": "You have a new message.",
       "messageCandidat": "A candidate has written to you: reply in Messages.",
       "signalementEleve": "A report is waiting for your decision.",
       "suppressionCompte": "An account deletion is requested.",

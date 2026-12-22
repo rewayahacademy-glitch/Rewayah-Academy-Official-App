@@ -14137,6 +14137,15 @@
     }
   },
   "suiviDemandes": {
+    "retrait": {
+      "lien": "Retirer la demande",
+      "question": "Retirer la demande {dePrenom}\u00a0?",
+      "consequence": "La direction n'y travaillera plus. Si vous avez déjà payé le premier mois pour cette demande, il vous est rendu en entier. Vous pourrez choisir un autre créneau quand vous voulez.",
+      "confirmer": "Retirer la demande",
+      "garder": "Garder la demande",
+      "fait": "Demande {dePrenom} retirée.",
+      "echec": "La demande n'a pas été retirée. Elle a peut-être déjà avancé\u00a0: regardez son étape, puis réessayez."
+    },
     "garantie": {
       "titre": "Premier mois",
       "etatAPayer": "À payer",
@@ -14533,6 +14542,7 @@
           "retourListe": "Retour à la liste"
         }
       },
+      "conversationsNonLues(plural, param=n)": {"one": "{n} conversation non lue", "other": "{n} conversations non lues"},
       "lexique": {
         "messages": "Messages",
         "messagesMetier": "Messages",
@@ -18712,6 +18722,7 @@
       "demandeHoraireRecue": "Une nouvelle demande d'horaire est à examiner.",
       "creneauPersonnalise": "Un horaire personnalisé est demandé.",
       "pieceIdentite": "Une pièce d'identité est à vérifier.",
+      "messageRecu": "Vous avez un nouveau message.",
       "messageCandidat": "Un candidat vous a écrit\u00a0: répondez-lui dans Messages.",
       "signalementEleve": "Un signalement attend votre décision.",
       "suppressionCompte": "Une suppression de compte est demandée.",

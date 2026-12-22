@@ -63,6 +63,7 @@ import '../../core/widgets/status_pill.dart';
 import 'bloc_garantie_demande.dart';
 import 'carte_contre_proposition.dart';
 import 'libelles_suivi_demandes.dart';
+import 'retrait_demande.dart';
 
 /// Les demandes en cours d'abord, les demandes closes ensuite ; l'ordre du
 /// serveur est garde a l'interieur de chaque groupe.
@@ -223,6 +224,10 @@ class CarteDemande extends StatelessWidget {
         eleveId: d.eleveId,
         prenom: d.prenom,
       ),
+      if (d.etape == EtapeDemande.envoyee) ...<Widget>[
+        Ecart.vLg,
+        RetraitDemande(demande: d),
+      ],
     ];
 
     final Widget titre = Semantics(
@@ -266,9 +271,8 @@ class CarteDemande extends StatelessWidget {
               ),
               alignerEnFin: true,
               onPress: () => unawaited(
-                GoRouter.maybeOf(
-                  context,
-                )?.push<void>(Routes.tuteurChangementPour(d.demandeId)),
+                GoRouter.maybeOf(context)
+                    ?.push<void>(Routes.tuteurChangementPour(d.demandeId)),
               ),
             )
           : close && d.peutChoisirAutreCreneau
@@ -277,9 +281,8 @@ class CarteDemande extends StatelessWidget {
               libelle: t.suiviDemandes.close.choisirAutre(prenom: d.prenom),
               alignerEnFin: true,
               onPress: () => unawaited(
-                GoRouter.maybeOf(
-                  context,
-                )?.push<void>(Routes.parcoursPour(d.eleveId)),
+                GoRouter.maybeOf(context)
+                    ?.push<void>(Routes.parcoursPour(d.eleveId)),
               ),
             )
           : null,
