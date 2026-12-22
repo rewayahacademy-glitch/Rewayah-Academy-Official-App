@@ -1,0 +1,89 @@
+"""Mini-série animée : la banque de vrais bruits. Tous viennent de FSD50K (Freesound), seulement des clips du DOMAINE PUBLIC (CC0), vérifié à chaque fois.
+Usage : python bruits_vrais.py [nom …]    → studio/public/serie-animee/bruits/<nom>.wav (48 kHz mono, pic −3 dB ; jamais versionné)
+Aucune voix de personne ici : des objets, des pas, un ronflement. Ni musique, ni cloche."""
+import json, os, sys, zlib
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import numpy as np, soundfile as sf
+from huggingface_hub import hf_hub_download
+from scipy.signal import resample_poly
+from bruits import SR, S, SORTIE, attaque, bande, bords, mou, piece, pose
+
+DEPOT, CLE, ICI = "Fhrozen/FSD50k", "hf_proxyinjectedplaceholder000000000", os.environ.get("FSD", "/tmp/fsd50k")
+_info, _sons = {}, {}
+
+
+def info():
+    if not _info:
+        for s in ("dev", "eval"):
+            for k, v in json.load(open(hf_hub_download(DEPOT, f"metadata/{s}_clips_info_FSD50K.json", repo_type="dataset", local_dir=ICI, token=CLE))).items(): _info[k] = (s, v["license"], v["title"], v["uploader"])
+    return _info
+
+
+def son(k):
+    k = str(k)
+    if k not in _sons:
+        s, lic, *_ = info()[k]
+        if "publicdomain/zero" not in lic: sys.exit(f"ARRÊT : {k} n'est pas du domaine public")
+        x, sr = sf.read(hf_hub_download(DEPOT, f"clips/{s}/{k}.wav", repo_type="dataset", local_dir=ICI, token=CLE)); x = x.mean(1) if x.ndim > 1 else x
+        _sons[k] = bande(resample_poly(x, 160, 147) if sr == 44100 else x, 40, None, 1)
+    return _sons[k]
+
+
+def coupe(k, a, b, e=0.006, s=0.04): x = son(k)[S(a): S(b)]; return bords(x / (np.abs(x).max() + 1e-9), e, s)
+
+
+def coups(k, n, long, ecart=0.24, avant=0.012, saute=0, propre=False):
+    """Les n chocs les plus nets d'un enregistrement, dans l'ordre où ils viennent."""
+    x = son(k); e = np.sqrt(np.convolve(x ** 2, np.ones(S(0.004)) / S(0.004), "same")); m = np.maximum(0, e - np.concatenate([np.zeros(S(0.02)), e[: -S(0.02)]])); r = []
+    m[: S(0.05)] = 0; m[-S(long):] = 0
+    while len(r) < n + saute and m.max() > 0: i = int(m.argmax()); r.append((m[i], i)); m[max(0, i - S(ecart)): i + S(ecart)] = 0
+    f = [bords((lambda q: q / (np.abs(q).max() + 1e-9))(x[max(0, i - S(avant)): i - S(avant) + S(long)]), 0.003, long * 0.45) for _, i in sorted(r[saute:], key=lambda q: q[1])]
+    return f
+
+
+R = lambda nom: np.random.default_rng(zlib.crc32(nom.encode()))
+def couches(d, *L):
+    y = np.zeros(S(d))
+    for x, t, g in L: pose(y, x, t, g)
+    return y
+
+
+def boite_tombe():
+    r = R("boite"); y = np.zeros(S(2.4)); f = coupe(33913, 0.0, 0.7); m = coupe(414848, *_env(414848)); c = coupe(184742, 0.1, 1.7); l = coupe(398515, *_env(398515, 1.2)); cle = coupe(432913, 0, 1.05)
+    for x, t, g in ((mou(r, 0.3, 78, 0.07), 0, 0.8), (m, 0.0, 0.9), (f, 0.0, 0.75), (f, 0.21, 0.42), (f, 0.36, 0.25), (c, 0.05, 0.4), (l, 0.04, 0.55), (cle, 0.42, 0.35)): pose(y, x, t, g)
+    return piece(y, r, 0.12)
+
+
+def _env(k, d=1.0):
+    """Le début du plus fort événement et une durée : pour couper sans écouter."""
+    x = son(k); e = np.sqrt(np.convolve(x ** 2, np.ones(S(0.01)) / S(0.01), "same")); i = int(np.argmax(e > 0.35 * e.max())); a = max(0, i / SR - 0.02); return a, min(len(x) / SR, a + d)
+
+
+porte = lambda x, haut=950: bande(piece(x, R("porte"), 0.22), 60, haut)
+def ronfle(a, b): return porte(coupe(432996, a, b, 0.05, 0.12))
+
+
+def ronfle_coupe():
+    x = son(432996); x = x / np.abs(x).max(); d = x[S(0.0): S(1.25)].copy(); d[-S(0.03):] *= np.linspace(1, 0, S(0.03)); g = x[S(4.55): S(4.55) + S(0.3)] * np.interp(np.arange(S(0.3)), [0, S(0.05), S(0.3)], [0, 0.8, 0])
+    return porte(np.concatenate([d, np.zeros(S(0.1)), g, np.zeros(S(0.3))]), 1100)
+
+
+B = {
+    "ronfle": lambda: ronfle(0.0, 13.6), "ronfle-un": lambda: ronfle(4.4, 8.7), "ronfle-coupe": ronfle_coupe,
+    "boite-tombe": boite_tombe, "boite-vacille": lambda: piece(coupe(405761, *_env(405761, 2.2)), R("v"), 0.1),
+    "bouton-roule": lambda: piece(coupe(329031, 0.5, 2.6), R("b"), 0.1), "bouton-roule-2": lambda: piece(coupe(329033, 0.0, 2.1), R("b"), 0.1), "cle-tombe": lambda: piece(coupe(432913, 0, 1.05), R("c"), 0.12),
+    "papier": lambda: coupe(341805, 0.0, 2.6, 0.02, 0.3), "papier-2": lambda: coupe(341805, 4.3, 6.4, 0.02, 0.3), "page": lambda: coupe(211246, 0.1, 1.7, 0.02, 0.2),
+    "vol-1": lambda: coupe(395265, 0, 0.55, 0.004, 0.1), "vol-2": lambda: coupe(389690, 0.32, 0.8, 0.01, 0.1), "chat": lambda: coupe(415107, 0, 0.84, 0.01, 0.1),
+    "marmite": lambda: bande(coupe(180935, 1, 17, 0.5, 0.5), 90, 3800), "frigo": lambda: coupe(413566, 0, 15.9, 0.4, 0.4), "horloge": lambda: piece(np.tile(coupe(418896, 0, 2.0, 0.001, 0.01), 4), R("h"), 0.14), "chaise": lambda: piece(coupe(188204, 12.0, 12.75, 0.03, 0.12), R("ch"), 0.12),
+}
+for nom, k, n, d in (("pas-claque", 260118, 6, 0.3), ("pas-doux", 272539, 6, 0.26), ("ciseaux", 412865, 4, 0.42), ("couteau", 404969, 5, 0.3), ("claque", 395375, 3, 0.35)):
+    for i in range(n): B[f"{nom}-{i + 1}"] = (lambda k=k, n=n, d=d, i=i: coups(k, n, d)[i])
+for i, k in enumerate((406271, 406273, 406276, 406278)): B[f"toc-{i + 1}"] = (lambda k=k: bords(son(k)[: S(0.34)], 0.002, 0.15))
+
+if __name__ == "__main__":
+    SORTIE.mkdir(parents=True, exist_ok=True); noms = sys.argv[1:] or list(B); info()
+    with ThreadPoolExecutor(8) as ex: list(ex.map(son, [432996, 33913, 414848, 184742, 398515, 432913, 405761, 329031, 329033, 341805, 211246, 395265, 389690, 415107, 180935, 413566, 418896, 188204, 260118, 272539, 412865, 404969, 395375, 406271, 406273, 406276, 406278]))
+    for n in noms:
+        x = np.asarray(B[n](), float); x = x / (np.abs(x).max() + 1e-9) * 10 ** (-3 / 20); sf.write(SORTIE / f"{n}.wav", x, SR, subtype="PCM_16")
+    print(len(noms), "bruits prêts")

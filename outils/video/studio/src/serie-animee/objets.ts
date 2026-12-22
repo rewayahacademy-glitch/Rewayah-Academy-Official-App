@@ -73,3 +73,18 @@ export const chat = (e: EtatChat): string => {
     + oeil(-1) + oeil(1) + P(`M${n1(-9 + lx * 1.2)} ${n1(11 + ty)}h18l-9 10Z`, "#D98BA8") + L(`M${n1(lx * 1.2)} ${n1(21 + ty)}v6M${n1(-15 + lx * 1.2)} ${n1(30 + ty)}q8 6 15 -3q8 9 15 3`, "#5A4A72", 4) + [-1, 1].map((c) => L(`M${n1(c * 30 + lx)} ${n1(20 + ty)}l${c * 46} -6M${n1(c * 30 + lx)} ${n1(28 + ty)}l${c * 46} 6`, "#FFFFFF", 2.6, 0.75)).join("") + "</g>";
   return s + "</g>";
 };
+
+/** La pantoufle qui tourne dans l'air, vue de dessus puis de dessous : `tour` en degrés autour de sa largeur. Longue d'environ 300 unités, pointe en haut. */
+export const pantoufleVole = (tour: number): string => {
+  const c = Math.cos((tour * Math.PI) / 180), s = Math.sin((tour * Math.PI) / 180), ky = Math.max(0.3, Math.abs(c)), ep = 34 * Math.abs(s);
+  const forme = "M0 -152C52 -152 74 -108 70 -58C67 -18 54 6 55 46C57 96 40 150 0 150C-40 150 -57 96 -55 46C-54 6 -67 -18 -70 -58C-74 -108 -52 -152 0 -152Z";
+  const tranche = `<g transform="translate(0 ${n1(ep * 0.5)}) scale(1 ${n1(ky * 100) / 100})">${P(forme, "#2C1552", 'stroke="#1D0D3A" stroke-width="8"')}</g>`;
+  const dessus = P(forme, "#5B3FA8", 'stroke="#2C1552" stroke-width="7"') + P("M0 -112C30 -112 46 -86 44 -50C42 -18 34 8 35 46C36 84 24 124 0 124C-24 124 -36 84 -35 46C-34 8 -42 -18 -44 -50C-46 -86 -30 -112 0 -112Z", "#E9DBFF")
+    + P("M-73 -46C-78 -112 -54 -160 0 -160C54 -160 78 -112 73 -46C70 -14 40 -2 0 -2C-40 -2 -70 -14 -73 -46Z", "#8652E6", 'stroke="#4E2983" stroke-width="7"') + L("M-66 -26C-40 -6 40 -6 66 -26", "#DCCAFD", 15) + L("M-44 -126C-28 -142 -10 -146 8 -146", "#B892FF", 11, 0.9) + C(0, -72, 36, "#FFF3E0", 'stroke="#D9C3A8" stroke-width="5"') + [[-13, -84, 11], [12, -80, 9], [-2, -58, 12]].map(([x, y, r]) => C(x, y, r, "#FFFFFF", 'opacity=".9"')).join("");
+  const semelle = P(forme, "#3D2070", 'stroke="#1D0D3A" stroke-width="7"') + P("M0 -132C40 -132 56 -98 52 -56C49 -18 39 6 40 44C41 88 28 130 0 130C-28 130 -41 88 -40 44C-39 6 -49 -18 -52 -56C-56 -98 -40 -132 0 -132Z", "#523091") + [-104, -80, -56, -32, 60, 84, 106].map((y) => L(`M${-34 + Math.abs(y) * 0.06} ${y}Q0 ${y + 13} ${34 - Math.abs(y) * 0.06} ${y}`, "#2C1552", 8)).join("");
+  return tranche + `<g transform="translate(0 ${n1(-ep * 0.5)}) scale(1 ${n1(ky * 100) / 100})">${c >= 0 ? dessus : semelle}</g>`;
+};
+export const couteau = (): string => P("M8 -9L128 -7C120 8 96 15 60 15L8 13Z", "#D6D0E4", 'stroke="#6E6590" stroke-width="3" stroke-linejoin="round"') + P("M-58 -9Q-62 2 -56 13H12V-11H-50Z", "#5A2036", 'stroke="#3A1022" stroke-width="3" stroke-linejoin="round"') + C(-38, 1, 3, "#D6D0E4") + C(-14, 1, 3, "#D6D0E4");
+export const planche = (): string => R(-190, -22, 380, 24, "#C98B52", 9, 'stroke="#8A5433" stroke-width="4"') + L("M-160 -12H120", "#E3B27C", 4, 0.7);
+/** Des rondelles d'oignon, `n` déjà coupées. */
+export const rondelles = (n: number): string => Array.from({ length: n }, (_, i) => `<ellipse cx="${-70 + i * 21}" cy="${-33 - (i % 2) * 3}" rx="21" ry="12" fill="#F3D9E8" stroke="#C27AA0" stroke-width="4" transform="rotate(${(i % 3) * 7 - 7} ${-70 + i * 21} -33)"/>`).join("");

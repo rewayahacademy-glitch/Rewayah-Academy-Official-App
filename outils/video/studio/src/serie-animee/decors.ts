@@ -107,15 +107,15 @@ export const cuisine = (): string => {
   return s;
 };
 
-/** La table, devant : le plateau est en y = −430 ; la toile cirée tombe devant, on ne voit pas les jambes de ceux qui sont assis. */
-export const TABLE = { y: -430, l: 940 };
+/** La table, devant : le plateau est en y = −352 ; la toile cirée tombe devant, on ne voit pas les jambes de ceux qui sont assis. */
+export const TABLE = { y: -352, l: 960 };
 export const table = (l = TABLE.l): string => {
   const y = TABLE.y, g = -l / 2, d = l / 2, x0 = g + 34, x1 = d - 34, ond = 15, n = 9;
   let s = `<ellipse cx="0" cy="${40}" rx="${l * 0.56}" ry="34" fill="#2A1650" opacity=".32"/>` + R(g + 60, y + 60, 44, -y + 0, "#8A5433", 8) + R(d - 104, y + 60, 44, -y + 0, "#8A5433", 8);
-  let bas = `M${x0} ${y + 20}V${y + 190}`;
-  for (let i = 0; i < n; i++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n; bas += `Q${n1((a + b) / 2)} ${y + 190 + (i % 2 ? -ond : ond * 1.6)} ${n1(b)} ${y + 190}`; }
+  const t0 = y + 206; let bas = `M${x0} ${y + 20}V${t0}`;
+  for (let i = 0; i < n; i++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n; bas += `Q${n1((a + b) / 2)} ${t0 + (i % 2 ? -ond : ond * 1.6)} ${n1(b)} ${t0}`; }
   bas += `V${y + 20}Z`;
-  s += P(bas, "#F3E3D2") + `<path d="${bas}" fill="url(#cire)"/>` + [0.12, 0.27, 0.46, 0.63, 0.82].map((u) => L(`M${x0 + (x1 - x0) * u} ${y + 44}V${y + 184}`, "#C79B8A", 6, 0.35)).join("");
+  s += P(bas, "#F3E3D2") + `<path d="${bas}" fill="url(#cire)"/>` + [0.12, 0.27, 0.46, 0.63, 0.82].map((u) => L(`M${x0 + (x1 - x0) * u} ${y + 44}V${t0 - 8}`, "#C79B8A", 6, 0.35)).join("");
   s += P(`M${g + 26} ${y - 34}H${d - 26}L${d} ${y + 22}Q${d} ${y + 34} ${d - 14} ${y + 34}H${g + 14}Q${g} ${y + 34} ${g} ${y + 22}Z`, "#F8EADB") + `<path d="M${g + 26} ${y - 34}H${d - 26}L${d} ${y + 22}Q${d} ${y + 34} ${d - 14} ${y + 34}H${g + 14}Q${g} ${y + 34} ${g} ${y + 22}Z" fill="url(#cire)" opacity=".55"/>` + L(`M${g + 12} ${y + 31}H${d - 12}`, "#C79B8A", 6, 0.6);
   return `<defs><pattern id="cire" width="96" height="96" patternUnits="userSpaceOnUse"><path d="M0 48H96M48 0V96" stroke="#C75C6E" stroke-width="5" opacity=".28"/><circle cx="48" cy="48" r="9" fill="#C75C6E" opacity=".45"/><circle cx="0" cy="0" r="6" fill="#8652E6" opacity=".45"/><circle cx="96" cy="0" r="6" fill="#8652E6" opacity=".45"/><circle cx="0" cy="96" r="6" fill="#8652E6" opacity=".45"/><circle cx="96" cy="96" r="6" fill="#8652E6" opacity=".45"/></pattern></defs>${s}`;
 };
