@@ -12,7 +12,7 @@ import { Bouche, MUET, Visage } from "./tete";
 export const IPS = 30;
 const SOUS = 8, DT = 1 / (IPS * SOUS), PRE = 0.8;
 
-type Nombres = "x" | "y" | "k" | "bas" | "saut" | "etire" | "face" | "penche" | "dos" | "ep" | "tourneCorps" | "lacet" | "tangage" | "roulis" | "tx" | "ty" | "gx" | "gy" | "ga" | "gc" | "dx" | "dy" | "da" | "dc" | "gex" | "gey" | "gek" | "dex" | "dey" | "dek" | "pgx" | "pgy" | "pga" | "pdx" | "pdy" | "pda" | "lunettes";
+type Nombres = "x" | "y" | "k" | "bas" | "saut" | "etire" | "face" | "penche" | "dos" | "ep" | "tourneCorps" | "lacet" | "tangage" | "roulis" | "tx" | "ty" | "gx" | "gy" | "ga" | "gc" | "dx" | "dy" | "da" | "dc" | "gex" | "gey" | "gek" | "dex" | "dey" | "dek" | "pgx" | "pgy" | "pga" | "pdx" | "pdy" | "pda" | "lunettes" | "brille";
 /** Les moteurs du corps : rire, trembler (le rire qu'on avale), marcher (pas par seconde), hauteur du pas, bras qui balancent, pointe des pieds, sanglot. */
 type Modes = "rit" | "tremble" | "cadence" | "leve" | "balance" | "pointe" | "sanglote" | "foulee";
 export type Cle = Partial<Record<Nombres | Modes, number>> & {
@@ -23,7 +23,7 @@ export type Cle = Partial<Record<Nombres | Modes, number>> & {
   trajet?: number;
   humeur?: Humeur; v?: Partial<Visage>; regard?: [number, number];
   mainG?: NomMain; mainD?: NomMain; coudeG?: [number, number] | null; coudeD?: [number, number] | null; coudes?: "bas" | "haut";
-  gm?: number; dm?: number; gz?: number; dz?: number; tientG?: string; tientD?: string; sansPantoufle?: number;
+  gm?: number; dm?: number; gz?: number; dz?: number; tientG?: string; tientD?: string; sansPantoufle?: number; reflet?: string;
 };
 
 const D = (f: number, z: number, r = 0): Dyn => ({ f, z, r });
@@ -33,7 +33,7 @@ const DYN: Record<string, Dyn & { apres?: number }> = {
   lacet: { ...D(3.9, 0.72, -0.18), apres: 0.045 }, tangage: { ...D(4.1, 0.6), apres: 0.045 }, roulis: { ...D(3.2, 0.5), apres: 0.06 }, tx: { ...D(3.6, 0.6), apres: 0.04 }, ty: { ...D(4, 0.55), apres: 0.04 },
   gx: D(3.5, 0.66, -0.3), gy: D(3.5, 0.62, -0.3), ga: D(4.2, 0.52), gc: D(5, 1), dx: D(3.5, 0.66, -0.3), dy: D(3.5, 0.62, -0.3), da: D(4.2, 0.52), dc: D(5, 1),
   gex: D(3.4, 0.8), gey: D(3.4, 0.8), gek: D(4, 1), dex: D(3.4, 0.8), dey: D(3.4, 0.8), dek: D(4, 1),
-  pgx: D(4.5, 0.95), pgy: D(6, 0.9), pga: D(6, 0.8), pdx: D(4.5, 0.95), pdy: D(6, 0.9), pda: D(6, 0.8), lunettes: D(5, 0.65),
+  pgx: D(4.5, 0.95), pgy: D(6, 0.9), pga: D(6, 0.8), pdx: D(4.5, 0.95), pdy: D(6, 0.9), pda: D(6, 0.8), lunettes: D(5, 0.65), brille: D(3, 1),
   rit: D(5, 1), tremble: D(5, 1), cadence: D(4, 1), leve: D(4, 1), balance: D(4, 1), pointe: D(5, 1), sanglote: D(4, 1), foulee: D(4, 1),
   oeil: D(9, 0.75, 1), oeilD: D(8, 0.9), rieur: D(6.5, 0.9), lourd: D(6, 0.9), coin: D(6, 0.9), iris: D(8, 0.8), rx: D(12, 0.95, 1), ry: D(12, 0.95, 1),
   sg: D(7, 0.5, 0.6), sd: D(6.4, 0.5, 0.6), fronce: D(7, 0.8), inquiet: D(6, 0.8), c: D(6.5, 0.7), o: D(8.5, 0.62), l: D(7.5, 0.62), dents: D(12, 1), dentsB: D(12, 1), dec: D(6, 0.7), joue: D(7, 0.45, 0.5), rouge: D(1.6, 1), larme: D(1.2, 1), sueur: D(6, 1),

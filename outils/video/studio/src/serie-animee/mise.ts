@@ -9,7 +9,7 @@ import * as O from "./objets";
 
 /** Le pied de la table, et le dessus de la table dans le repère du décor. */
 export const T = 150, DESSUS = T + TABLE.y;
-export const OU = { maman: { x: -250, y: T - 30 }, yahya: { x: 40, y: T - 30 }, nafi: { x: 330, y: T - 40 }, placard: PLACARD.x + PLACARD.l / 2, porte: PORTE.x + PORTE.l / 2 };
+export const OU = { maman: { x: -214, y: T - 30 }, yahya: { x: 34, y: T - 30 }, nafi: { x: 276, y: T - 40 }, placard: PLACARD.x + PLACARD.l / 2, porte: PORTE.x + PORTE.l / 2 };
 export const ombre = (x: number, y: number, l = 170, o = 0.32) => `<ellipse cx="${n1(x)}" cy="${n1(y + 5)}" rx="${n1(l)}" ry="${n1(l * 0.12)}" fill="#2A1650" opacity="${o}"/>`;
 /** La lampe éclaire quelqu'un : le liseré se met du bon côté selon sa place. */
 export const eclaire = (id: string, x: number, svg: string, heure: Heure = "soir", force = 1, lampeX = LAMPE.x) => `${filtreLumiere(id, borne((lampeX - x) / 520, -0.8, 0.8), -0.84, heure, force)}<g filter="url(#${id})">${svg}</g>`;
@@ -31,4 +31,10 @@ export const mainSeule = (nom: Nom, x: number, y: number, a: number, m: NomMain,
   const g = GENS[nom], t = g.tenue, w = g.grosBras[1] * k, w2 = g.grosBras[2] * k * 0.98;
   return `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(a)})"><path d="M${n1(-l)} ${n1(-w * 1.05)}L${n1(-6 * k)} ${n1(-w2 * 0.62)}Q${n1(4 * k)} 0 ${n1(-6 * k)} ${n1(w2 * 0.62)}L${n1(-l)} ${n1(w * 1.05)}Z" fill="${t.base}" stroke="${t.trait}" stroke-width="${n1(5 * k)}" stroke-linejoin="round" paint-order="stroke"/><path d="M${n1(-60 * k)} ${n1(-w2 * 0.3)}Q${n1(-110 * k)} ${n1(w2 * 0.2)} ${n1(-190 * k)} ${n1(-w2 * 0.1)}M${n1(-90 * k)} ${n1(w2 * 0.5)}Q${n1(-150 * k)} ${n1(w2 * 0.4)} ${n1(-210 * k)} ${n1(w2 * 0.66)}" fill="none" stroke="${t.trait}" stroke-width="${n1(4 * k)}" stroke-linecap="round" opacity=".6"/><path d="M${n1(-16 * k)} ${n1(-w2 * 0.6)}Q${n1(-6 * k)} 0 ${n1(-16 * k)} ${n1(w2 * 0.6)}" fill="none" stroke="${t.clair}" stroke-width="${n1(7 * k)}" stroke-linecap="round" opacity=".7"/></g>`
     + dessinMain({ x, y }, a, MAINS[m], miroir, g.main * k, g.P, true);
+};
+/** Le ronflement qu'on voit : des « z » qui flottent depuis la porte. `ronfle(t)` dit s'il ronfle ; dès qu'il s'arrête, plus rien ne part. */
+export const zzz = (t: number, x: number, y: number, ronfle: (t: number) => boolean, sens: 1 | -1 = -1, k = 1) => {
+  let s = "";
+  for (let i = Math.floor((t - 2.6) / 0.62); i * 0.62 <= t; i++) { const n = i * 0.62, a = t - n; if (a < 0 || a > 2.4 || !ronfle(n)) continue; const u = a / 2.4, c = (0.55 + u * 0.75 + (((i % 3) + 3) % 3) * 0.12) * k; s += `<text x="${n1(x + sens * (u * 300 + Math.sin(a * 2.4 + i) * 26) * k)}" y="${n1(y - u * 250 * k)}" font-family="'DM Sans',sans-serif" font-weight="800" font-size="${n1(92 * c)}" fill="#F2EBFF" stroke="#3A2378" stroke-width="${n1(13 * c)}" stroke-linejoin="round" paint-order="stroke" opacity="${n1(borne(a * 5) * borne((2.4 - a) * 1.6) * 10) / 10}" transform="rotate(${n1(Math.sin(a * 2 + i) * 12)} ${n1(x + sens * u * 300 * k)} ${n1(y - u * 250 * k)})">z</text>`; }
+  return s;
 };

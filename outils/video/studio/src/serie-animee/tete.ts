@@ -173,7 +173,7 @@ export const moustache = (T: Tete, m: DessinBouche, couleur: string, l = 57): st
 };
 
 /** Une larme qui coule (`k` 0 à 1), ou une goutte de sueur au front. */
-export const goutte = (o: Pt, t: number, r: number) => `<path d="M${n1(o.x)} ${n1(o.y - r * 1.9)}C${n1(o.x + r * 0.5)} ${n1(o.y - r * 0.7)} ${n1(o.x + r)} ${n1(o.y - r * 0.1)} ${n1(o.x)} ${n1(o.y + r)}C${n1(o.x - r)} ${n1(o.y - r * 0.1)} ${n1(o.x - r * 0.5)} ${n1(o.y - r * 0.7)} ${n1(o.x)} ${n1(o.y - r * 1.9)}Z" fill="#CFE4FF" stroke="#8FB4F0" stroke-width="1.6" opacity="${n1(t)}"/>`;
+export const goutte = (o: Pt, t: number, r: number) => `<g opacity="${n1(t)}" transform="translate(${n1(o.x)} ${n1(o.y)}) scale(${n1(r * 10) / 100})"><path d="M0 -21C3 -12 10 -6 10 2A10 10 0 0 1 -10 2C-10 -6 -3 -12 0 -21Z" fill="#DDEBFF" stroke="#7F9FE0" stroke-opacity=".7" stroke-width="2"/><path d="M-5 0A5.5 5.5 0 0 0 0 6" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round"/><circle cx="4" cy="-3" r="2" fill="#FFF"/></g>`;
 
 /** L'ouverture d'un khimar autour du visage, et son capuchon, dans le repère que donne `H`. `gros` : l'épaisseur du voile au sommet et sur les côtés. */
 export const voile = (T: Tete, H: (q: Pt) => Pt, gros: [number, number], front: number, ferme = 1) => {

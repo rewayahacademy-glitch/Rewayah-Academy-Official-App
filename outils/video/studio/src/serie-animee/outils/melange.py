@@ -62,6 +62,11 @@ def main(fiche, voix, mesures, sortie):
         t1 = deb[l["plan"]] + l["a"] + len(x) / SR
         if t1 > c: print(f"ATTENTION {l['id']} finit {t1 - c:.2f} s après la fin")
     for s in F["sons"]:
+        if s.get("cadence"):  # des pas, des coups qui se répètent : `n` variantes, `cadence` par seconde, jusqu'à `fin` ; `pan` peut aller de l'un à l'autre
+            t, k, h = s["a"], 0, s.get("pan", 0)
+            while t < s["fin"]:
+                u = (t - s["a"]) / max(1e-6, s["fin"] - s["a"]); pose(B, lire(bruits / f"{s['nom']}-{k % s.get('n', 1) + 1}.wav"), deb[s["plan"]] + t, db(s.get("g", -16) + R.uniform(-1.5, 1)), h[0] + (h[1] - h[0]) * u if isinstance(h, list) else h); k += 1; t += 1 / s["cadence"]
+            continue
         x = lire(bruits / f"{s['nom']}.wav")
         if s.get("v", 1) != 1: x = np.interp(np.arange(0, len(x), s["v"]), np.arange(len(x)), x)
         if s.get("d"): n = min(len(x), S(s["d"])); x = x[:n].copy(); k = min(n, S(0.08)); x[-k:] *= np.linspace(1, 0, k)

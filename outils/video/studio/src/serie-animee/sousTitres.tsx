@@ -47,13 +47,16 @@ const decoupeAnglais = (s: string, n: number): string[] => {
 };
 /** En haut : le symbole, le nom de la série, et la mention obligatoire. Discret : c'est un film, pas une affiche. */
 export const Entete: React.FC<{ numero: number; a?: number }> = ({ numero, a = 1 }) => (
-  <div style={{ position: "absolute", left: 40, right: 40, top: 40, height: 74, display: "flex", alignItems: "center", gap: 18, opacity: a }}>
+  <AbsoluteFill style={{ opacity: a }}>
+  <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 250, background: `linear-gradient(${rgba("#3A1F78", 0.66)}, ${rgba("#3A1F78", 0.3)} 48%, ${rgba("#3A1F78", 0)})` }} />
+  <div style={{ position: "absolute", left: 40, right: 40, top: 40, height: 74, display: "flex", alignItems: "center", gap: 18 }}>
     <Img src={staticFile("logo/symbole-plein.svg")} style={{ width: 66, height: 66 }} />
     <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
       <span style={{ fontFamily: P.titre, fontWeight: 800, fontSize: 31, color: C.blanc, letterSpacing: -0.3, textShadow: `0 2px 10px ${rgba("#160B33", 0.75)}` }}>Un mot par soir · {numero}</span>
       <span style={{ fontFamily: P.texte, fontWeight: 600, fontSize: 21, color: "#E6DAFB", textShadow: `0 1px 8px ${rgba("#160B33", 0.85)}` }}>Personnages dessinés · voix de synthèse</span>
     </div>
   </div>
+  </AbsoluteFill>
 );
 /** La fin : l'académie signe, deux secondes. Le logo n'est ni animé ni redessiné. */
 export const Signature: React.FC<{ t: number; suite: string }> = ({ t, suite }) => (

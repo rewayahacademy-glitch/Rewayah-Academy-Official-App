@@ -9,7 +9,7 @@ import type { Bouche } from "./tete";
 
 export type Qui = Nom | "maitre" | "demba" | "tata";
 export type Ligne = { id: string; plan: string; a: number; qui: Qui; texte: string; en: string; dit?: string; effet?: "chuchote" | "porte" | "telephone"; g?: number; pan?: number; /** Hauteur du sous-titre, s'il gêne. */ y?: number; /** Sans sous-titre (un souffle, un rire). */ muet?: boolean };
-export type Son = { plan: string; a: number; nom: string; g?: number; pan?: number; d?: number; v?: number };
+export type Son = { plan: string; a: number; nom: string; g?: number; pan?: number | [number, number]; d?: number; v?: number; /** Se répète (des pas) : tant par seconde, jusqu'à `fin`, avec `n` variantes. */ cadence?: number; fin?: number; n?: number };
 export type Fiche = { id: string; numero: number; titre: string; plans: { id: string; d: number }[]; lignes: Ligne[]; sons: Son[]; fonds?: { nom: string; de: string; a: string; g: number }[] };
 export type Mesure = { duree: number; mots: [number, number][]; levres: string; force: string };
 

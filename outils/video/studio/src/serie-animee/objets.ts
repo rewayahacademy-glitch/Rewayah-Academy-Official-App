@@ -88,3 +88,40 @@ export const couteau = (): string => P("M8 -9L128 -7C120 8 96 15 60 15L8 13Z", "
 export const planche = (): string => R(-190, -22, 380, 24, "#C98B52", 9, 'stroke="#8A5433" stroke-width="4"') + L("M-160 -12H120", "#E3B27C", 4, 0.7);
 /** Des rondelles d'oignon, `n` déjà coupées. */
 export const rondelles = (n: number): string => Array.from({ length: n }, (_, i) => `<ellipse cx="${-70 + i * 21}" cy="${-33 - (i % 2) * 3}" rx="21" ry="12" fill="#F3D9E8" stroke="#C27AA0" stroke-width="4" transform="rotate(${(i % 3) * 7 - 7} ${-70 + i * 21} -33)"/>`).join("");
+/** La pantoufle tenue par le talon, comme une raquette : pour `tientG` / `tientD` (repère de la main, pouce vers le haut). */
+export const pantoufleEnMain = (): string => `<g transform="translate(32 -66) rotate(7) scale(.52)">${pantoufleVole(0)}</g>`;
+
+/**
+ * La lettre dépliée, vue de dos (celui qui la lit nous la cache). Deux points coupés, le troisième tient encore le bas replié.
+ * On devine l'encre à travers le papier : de gros mots, un par ligne, jamais lisibles.
+ */
+export const lettreDos = (l = 176, h = 236): string => {
+  const p = h * 0.3, y0 = -h / 2, y1 = h / 2;
+  let s = P(`M${-l / 2} ${y0 + 3}L${l / 2} ${y0 - 3}L${l / 2 + 3} ${y1}L${-l / 2 + 2} ${y1 + 3}Z`, "#FFF1D8", 'stroke="#CBAF84" stroke-width="4" stroke-linejoin="round"') + P(`M${-l / 2 + 1} ${y1 - p}L${l / 2 + 2} ${y1 - p - 4}L${l / 2 + 3} ${y1}L${-l / 2 + 2} ${y1 + 3}Z`, "#EFDCBB", 'opacity=".75"') + L(`M${-l / 2 + 3} ${y1 - p}L${l / 2} ${y1 - p - 4}M${-l / 2 + 3} ${y0 + h * 0.34}Q0 ${y0 + h * 0.36} ${l / 2 - 2} ${y0 + h * 0.33}`, "#D3B98F", 3.4, 0.9);
+  for (let i = 0; i < 4; i++) { const y = y0 + 34 + i * ((h - p - 46) / 4), w = 50 + hasard(i, 11) * 46; let x = -w / 2 + (hasard(i, 3) - 0.5) * 16, d = ""; const fin = x + w; while (x < fin) { const q = 16 + hasard(i * 7 + x, 2) * 16; d += `M${n1(x)} ${n1(y)}q${n1(q / 2)} ${n1(9 + hasard(x, 7) * 9)} ${n1(q)} ${n1(-3 + hasard(x, 4) * 5)}`; if (hasard(x, 9) > 0.45) d += `M${n1(x + q / 2)} ${n1(y + (hasard(x, 3) > 0.5 ? 20 : -11))}h.1`; x += q + 5; } s += L(d, "#7C6590", 6, 0.26); }
+  [-46, 2].forEach((x) => { s += L(`M${x - 6} ${n1(y1 - p - 14)}q-5 -8 0 -15M${x + 7} ${n1(y1 - p + 10)}q6 7 1 15`, "#7A3FE0", 4.4, 0.85); });
+  return s + L(`M34 ${n1(y1 - p - 12)}L62 ${n1(y1 - p + 12)}`, "#7A3FE0", 8) + L(`M36 ${n1(y1 - p - 12)}L59 ${n1(y1 - p + 8)}`, "#B493FF", 2.6);
+};
+
+// ─────────── Le frigo, vu de dedans ───────────
+/** La brique de lait, tenue par le milieu ; (0, 0) au centre. Une vache étonnée, et le mot. */
+export const brique = (): string => P("M-58 -74L58 -74L58 92L-58 92Z", "#F7F1FC", 'stroke="#8D6FD2" stroke-width="6" stroke-linejoin="round"') + P("M-58 -74L-40 -118H40L58 -74Z", "#D9CBF5", 'stroke="#8D6FD2" stroke-width="6" stroke-linejoin="round"') + R(-42, -138, 84, 22, "#8652E6", 5, 'stroke="#4E2983" stroke-width="5"') + R(-58, -60, 116, 54, "#8652E6")
+  + `<text x="0" y="-19" font-family="'DM Sans',sans-serif" font-weight="800" font-size="42" text-anchor="middle" fill="#FFFFFF">LAIT</text>`
+  + P("M-26 26C-46 14 -48 34 -30 40C-28 66 -14 80 0 80C14 80 28 66 30 40C48 34 46 14 26 26C16 16 -16 16 -26 26Z", "#FFFFFF", 'stroke="#241555" stroke-width="4"') + P("M4 20C18 16 30 24 30 40C20 46 8 40 4 20Z", "#241555") + `<ellipse cx="0" cy="66" rx="19" ry="12" fill="#F2B8C6" stroke="#241555" stroke-width="3"/>` + C(-7, 66, 2.6, "#241555") + C(7, 66, 2.6, "#241555") + C(-13, 42, 4.4, "#241555") + C(15, 40, 4.4, "#FFFFFF") + C(15, 40, 2.6, "#241555");
+/** Le bord du frigo, tout près de l'objectif : les parois, la grille du haut, l'étagère du bas et ce qu'on y range. Repère de l'écran (1 080 × 1 920). */
+export const dansLeFrigo = (): string => {
+  let s = P("M0 0H1080V1920H0ZM84 150Q84 120 114 120H966Q996 120 996 150V1800H84Z", "#DCE6F7", 'fill-rule="evenodd"') + P("M0 0H84V1920H0Z", "#C3D0EA") + P("M996 0H1080V1920H996Z", "#B4C3E2") + L("M84 150V1790M996 150V1790", "#98A9CF", 7, 0.7);
+  s += [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => L(`M${126 + i * 92} 0V112`, "#A9BADD", 12)).join("") + R(0, 100, 1080, 26, "#EEF4FF") + R(372, 126, 336, 44, "#FFFFFF", 22, 'opacity=".95"');
+  s += R(0, 1786, 1080, 34, "#F4F8FF") + R(0, 1820, 1080, 100, "#A9BADD") + L("M0 1824H1080", "#7F93C2", 8, 0.6) + `<g transform="translate(0 234)">`;
+  // Un bocal, des œufs, un citron, un reste.
+  s += R(14, 1330, 178, 226, "#F7F1FC", 26, 'opacity=".9"') + R(28, 1396, 150, 146, "#C75C6E", 18) + R(6, 1296, 194, 50, "#8E5A34", 14);
+  s += [0, 1, 2].map((i) => `<ellipse cx="${272 + i * 74}" cy="1506" rx="36" ry="46" fill="${i === 1 ? "#F3DCC6" : "#FBEBDD"}" stroke="#D9B79A" stroke-width="4"/>`).join("") + P("M222 1512H434L420 1556H236Z", "#8D63CE", 'stroke="#5A3A97" stroke-width="5"');
+  s += `<ellipse cx="820" cy="1506" rx="58" ry="46" fill="#FFD25E" stroke="#C98B3C" stroke-width="5"/>` + P("M878 1506q16 -6 20 4q-8 10 -20 8Z", "#FFD25E", 'stroke="#C98B3C" stroke-width="5"') + R(926, 1392, 150, 164, "#6F5BC4", 20, 'stroke="#43278E" stroke-width="6"') + R(916, 1366, 170, 40, "#F7F1FC", 12, 'stroke="#43278E" stroke-width="6"');
+  return s + "</g>";
+};
+/** Le verre de thé de Bilal, tenu par le bord ; (0, 0) au milieu. */
+export const verreThe = (): string => P("M-25 -38C-21 -10 -21 14 -17 34Q0 42 17 34C21 14 21 -10 25 -38Z", "#FFFFFF", 'opacity=".5"') + P("M-22 -16C-20 0 -20 18 -16 32Q0 39 16 32C20 18 20 0 22 -16Q0 -10 -22 -16Z", "#C9743F") + `<ellipse cx="0" cy="-16" rx="22" ry="5.5" fill="#E29A63"/>` + L("M-25 -38C-21 -10 -21 14 -17 34Q0 42 17 34C21 14 21 -10 25 -38", "#8D6FD2", 4.4) + `<ellipse cx="0" cy="-38" rx="25" ry="6" fill="none" stroke="#8D6FD2" stroke-width="4.4"/>` + L("M-14 -28C-12 -8 -12 8 -10 22", "#FFFFFF", 4, 0.8);
+/** Le carnet du tailleur (il y dessinait ses clients), et son mètre ruban déroulé. */
+export const carnet = (): string => R(-58, -40, 116, 80, "#5A2036", 8, 'stroke="#3A1024" stroke-width="5"') + R(-46, -34, 98, 68, "#8E3752", 5) + R(30, -40, 12, 80, "#FFB45E") + C(-10, -6, 13, "none", 'stroke="#FFD79A" stroke-width="4.5"') + L("M-32 22Q-10 2 12 22", "#FFD79A", 4.5);
+export const metre = (): string => { const c = courbeRuban; return L(c, "#B9783A", 25) + L(c, "#FFD25E", 18) + `<path d="${c}" fill="none" stroke="#7E3F1C" stroke-width="9" stroke-dasharray="2.5 11"/>`; };
+const courbeRuban = "M-120 20C-80 -30 -30 -20 -20 10C-10 44 40 40 46 6C52 -30 100 -30 124 10";

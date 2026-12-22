@@ -73,6 +73,8 @@ export type Etat = {
   lunettes: number;
   /** Ce qu'une main tient, dessiné sous les doigts : du texte SVG dans le repère de la main (0, 0 = poignet). */
   tientG: string; tientD: string;
+  /** Ce que ses lunettes reflètent (un dessin d'environ 70 × 50, centré), et combien on le voit (0 à 1). */
+  reflet: string; brille: number;
   /** Une pantoufle manque (maman) : −1 le pied gauche, 1 le droit, 0 aucune. */
   sansPantoufle: number;
 };
@@ -82,7 +84,7 @@ export const DEBOUT = (n: Nom): Etat => {
     x: 0, y: 0, k: 1, bas: 0, saut: 0, etire: 0, face: 0, penche: 0, dos: 0, ep: 0, tourneCorps: 0, lacet: 0, tangage: 0, roulis: 0, tx: 0, ty: 0,
     gx: -g.epaule - 34, gy: 30 + L * 0.975, ga: 92, gc: 1, gz: 1, dx: g.epaule + 34, dy: 30 + L * 0.975, da: 88, dc: -1, dz: 1,
     gex: 0, gey: 0, gek: 0, dex: 0, dey: 0, dek: 0, mainG: MAINS.repos, mainD: MAINS.repos, gm: 1, dm: -1,
-    pgx: -g.hanche * 0.5, pgy: 0, pga: 0, pdx: g.hanche * 0.5, pdy: 0, pda: 0, vx: 0, vv: 0, v: NEUTRE, b: MUET, force: 0, t: 0, lunettes: 0, tientG: "", tientD: "", sansPantoufle: 0,
+    pgx: -g.hanche * 0.5, pgy: 0, pga: 0, pdx: g.hanche * 0.5, pdy: 0, pda: 0, vx: 0, vv: 0, v: NEUTRE, b: MUET, force: 0, t: 0, lunettes: 0, reflet: "", brille: 0, tientG: "", tientD: "", sansPantoufle: 0,
   };
 };
 
@@ -184,9 +186,9 @@ const dessinTete = (n: Nom, e: Etat, q: Os, id: string) => {
     const verre = (cote: number) => courbe(Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * 2 * Math.PI, ca = Math.cos(a), sa = Math.sin(a); return cyl(cote * cxv + lw * Math.sign(ca) * Math.pow(Math.abs(ca), ex), cy + lh * Math.sign(sa) * Math.pow(Math.abs(sa), ex)); }), true);
     const br = (cote: number) => { const a = cyl(cote * (cxv + lw), cy - 5), b = T.p3(cote * (g.M.l + 1), cy - leve * 0.55 + 2, -8); return (b.x - a.x) * cote > 1.5 ? `M${n1(a.x)} ${n1(a.y)}L${n1(b.x)} ${n1(b.y)}` : ""; };
     const mt = rond ? "#C98B3C" : "#4A4458", ep = rond ? 6 : 4.6, rf = (cote: number) => { const a = cyl(cote * cxv - lw * 0.42, cy - lh * 0.46), b = cyl(cote * cxv - lw * 0.02, cy - lh * 0.62); return ligne(`M${n1(a.x)} ${n1(a.y)}L${n1(b.x)} ${n1(b.y)}`, "#FFF", 6, 0.6); };
-    lunettes = `<g fill="#FFFFFF" fill-opacity=".1" stroke="${mt}" stroke-width="${ep}" stroke-linejoin="round" stroke-linecap="round"><path d="${verre(-1)}"/><path d="${verre(1)}"/><path d="${courbe([cyl(-(cxv - lw), cy - 5), cyl(0, cy - 11), cyl(cxv - lw, cy - 5)])}" fill="none"/><path d="${br(-1)}${br(1)}" fill="none"/></g>${rf(-1)}${rf(1)}`;
+    lunettes = `<g fill="#FFFFFF" fill-opacity=".1" stroke="${mt}" stroke-width="${ep}" stroke-linejoin="round" stroke-linecap="round"><path d="${verre(-1)}"/><path d="${verre(1)}"/><path d="${courbe([cyl(-(cxv - lw), cy - 5), cyl(0, cy - 11), cyl(cxv - lw, cy - 5)])}" fill="none"/><path d="${br(-1)}${br(1)}" fill="none"/></g>${e.reflet && e.brille > 0.02 ? [-1, 1].map((c) => { const o = cyl(c * cxv, cy); return `<clipPath id="${id}v${c + 1}"><path d="${verre(c)}"/></clipPath><g clip-path="url(#${id}v${c + 1})" opacity="${n1(e.brille * 10) / 10}"><g transform="translate(${n1(o.x)} ${n1(o.y)})">${e.reflet}</g></g>`; }).join("") : ""}${rf(-1)}${rf(1)}`;
   }
-  const larmes = v.larme > 0.55 ? [-1, 1].map((k) => { const y = ((e.t * 0.42 + (k > 0 ? 0.45 : 0)) % 1), p = T.p(k * (g.M.oeil.x + 9), g.M.oeil.y + 22 + y * 74, 5); return goutte(p, borne((v.larme - 0.55) * 3) * borne((1 - y) * 4), 10); }).join("") : "";
+  const larmes = v.larme > 0.55 ? [-1, 1].map((k) => { const y = ((e.t * 0.42 + (k > 0 ? 0.45 : 0)) % 1), a = borne((v.larme - 0.55) * 3) * borne((1 - y) * 4), ou = (u: number) => T.p(k * (g.M.oeil.x + 4 + u * 9), g.M.oeil.y + g.M.oeil.h * 0.95 + u * 72, 5); return ligne(courbe([0, y * 0.35, y * 0.7, y].map(ou)), "#FFFFFF", 6, a * 0.38) + goutte(ou(y), a, 10); }).join("") : "";
   const sueur = v.sueur > 0.05 ? goutte(T.p(g.M.l * 0.72, -66 + ((e.t * 0.7) % 1) * 22, 8), v.sueur, 11) : "";
   const tr = `translate(${n1(o.x)} ${n1(o.y)}) rotate(${n1(r)}) scale(${n1(sx * 1000) / 1000} ${n1(sy * 1000) / 1000})`;
   const defs = `<radialGradient id="${id}j"><stop offset="0" stop-color="${g.P.joue}" stop-opacity=".75"/><stop offset="1" stop-color="${g.P.joue}" stop-opacity="0"/></radialGradient><linearGradient id="${id}p" gradientUnits="userSpaceOnUse" x1="${-g.M.l}" x2="${g.M.l}" y1="-60" y2="80"><stop offset="0" stop-color="${melange(g.P.base, g.P.lumiere, 0.75)}"/><stop offset=".5" stop-color="${g.P.base}"/><stop offset="1" stop-color="${melange(g.P.base, g.P.ombre, 0.55)}"/></linearGradient><clipPath id="${id}t"><path d="${T.contour}"/></clipPath>`;
@@ -248,8 +250,8 @@ export const personnage = (n: Nom, e: Etat, id: string): string => {
     s += forme(plein, V.fond, melange(V.fond, "#110E20", 0.35), 6) + tt.visage;
     s += `<path d="${plein}${vo.trou}" fill="${V.base}" fill-rule="evenodd"/>`;
     const plis = n === "khadija"
-      ? [[entre(lg, eg, 0.2), { x: N.x - 40, y: N.y + 70 }, { x: N.x + 30, y: N.y + 96 }, { x: pd.x - 34, y: pd.y - 34 }], [entre(ld, ed, 0.35), { x: N.x + 34, y: N.y + 52 }, { x: N.x - 30, y: N.y + 100 }, { x: pg.x + 34, y: pg.y - 16 }]]
-      : [[entre(lg, eg, 0.4), { x: mix(eg.x, N.x, 0.35), y: N.y + 62 }, { x: mix(pg.x, N.x, 0.3), y: yBas - 18 }], [entre(ld, ed, 0.4), { x: mix(ed.x, N.x, 0.35), y: N.y + 62 }, { x: mix(pd.x, N.x, 0.3), y: yBas - 18 }], [{ x: N.x + q.sf * 20 - 6, y: N.y + 48 }, { x: N.x + q.sf * 16 + 4, y: mix(N.y, yBas, 0.7) }, { x: N.x + sv, y: yBas - 8 }]];
+      ? [[{ x: entre(lg, eg, 0.24).x + 16, y: entre(lg, eg, 0.24).y + 4 }, { x: N.x - 40, y: N.y + 70 }, { x: N.x + 30, y: N.y + 96 }, { x: pd.x - 34, y: pd.y - 34 }], [{ x: entre(ld, ed, 0.36).x - 16, y: entre(ld, ed, 0.36).y + 6 }, { x: N.x + 34, y: N.y + 52 }, { x: N.x - 30, y: N.y + 100 }, { x: pg.x + 34, y: pg.y - 16 }]]
+      : [[{ x: entre(lg, eg, 0.42).x + 20, y: entre(lg, eg, 0.42).y + 12 }, { x: mix(eg.x, N.x, 0.35), y: N.y + 62 }, { x: mix(pg.x, N.x, 0.3), y: yBas - 18 }], [{ x: entre(ld, ed, 0.42).x - 20, y: entre(ld, ed, 0.42).y + 12 }, { x: mix(ed.x, N.x, 0.35), y: N.y + 62 }, { x: mix(pd.x, N.x, 0.3), y: yBas - 18 }], [{ x: N.x + q.sf * 20 - 6, y: N.y + 48 }, { x: N.x + q.sf * 16 + 4, y: mix(N.y, yBas, 0.7) }, { x: N.x + sv, y: yBas - 8 }]];
     s += plis.map((p) => ligne(courbe(p), V.fond, 5, 0.85)).join("") + ligne(vo.pli(0.5), V.bord, 4, 0.75) + ligne(vo.trou, V.bord, 5.5);
     const ourl = courbe(drapD.slice(4, 9).map((p) => ({ x: p.x, y: p.y - 9 })));
     s += ligne(ourl, V.bord, n === "nafi" ? 6 : 4.5, 0.85);
