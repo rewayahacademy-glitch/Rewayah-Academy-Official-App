@@ -6508,6 +6508,30 @@
         "miseAJour": "Mise à jour le {date}",
         "fermer": "Fermer"
       },
+      "individuel": {
+        "creneauxContexte": "Un cours individuel se donne au départ {n} fois par semaine. Ajoutez ou retirez une ligne selon ce qui est convenu avec l'élève.",
+        "formatTitre": "Format",
+        "groupe": "Classe",
+        "groupeDetail": "Plusieurs élèves suivent les mêmes créneaux avec le même enseignant.",
+        "nom": "Cours individuel",
+        "detail": "Un seul élève avec son enseignant, à un prix que vous réglez ici.",
+        "prixTitre": "Prix par mois",
+        "prixDetail": "Hors taxes, pour l'élève de ce cours. Vous pourrez le changer sur la page de la classe.",
+        "creer": "Créer le cours individuel",
+        "horsTaxes": "{prix} hors taxes",
+        "prixSuivant": "Prix dès {mois}",
+        "partEnseignant": "L'enseignant reçoit",
+        "parHeure": "{montant} par heure donnée",
+        "changer": "Changer le prix",
+        "changerIntro": "Le nouveau prix s'applique dès {mois}. Un mois déjà facturé garde son prix, et la part de l'enseignant suit le prix du mois.",
+        "enregistrer": "Enregistrer le prix",
+        "rienAChanger": "Rien n'a changé\u00a0: choisissez un autre prix.",
+        "prixRefuse": "Ce prix n'a pas été accepté. Rien n'a changé.",
+        "nonConfirme": "Le prix n'est pas confirmé\u00a0: la réponse du serveur n'est pas arrivée. Pressez de nouveau.",
+        "horsLigne": "Le prix pourra être changé quand la connexion sera revenue.",
+        "lectureErreur": "Le prix de ce cours n'a pas pu être lu.",
+        "reessayer": "Réessayer"
+      },
       "formulaire": {
         "contexte": "Une classe réunit un enseignant et ses élèves sur un même créneau chaque semaine. Choisissez le public et le genre\u00a0: la liste des enseignants, le seuil et le nom de la classe en découlent.",
         "titrePublic": "Public",
@@ -7100,6 +7124,10 @@
         "refusValeur": "Le nombre d'élèves doit être un nombre entier de 1 à {max}. Choisissez une autre valeur."
       },
       "paiementFamilles": {
+        "individuel": "Prix d'un cours individuel",
+        "individuelDetail": "Par mois, hors taxes. Proposé pour chaque nouveau cours individuel\u00a0; le prix d'un cours déjà créé se change sur la page de sa classe.",
+        "bornesIndividuel": "De {min} à {max} par mois.",
+        "refusIndividuel": "Ce prix n'a pas été accepté\u00a0: il va de {min} à {max} par mois. Rien n'a changé.",
         "section": "Paiement des familles",
         "intro": "Ce qu'une famille peut payer en une fois, pour chaque profil.",
         "moisMax": "Mois payables en une fois",

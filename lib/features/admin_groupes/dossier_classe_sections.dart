@@ -19,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/admin/enseignants_classe.dart';
 import '../../core/admin/port_classes_admin.dart';
 import '../../core/admin/service_groupes.dart';
+import '../../core/capacites/port_cours_individuel.dart';
 import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/dossier_classe.dart';
@@ -363,6 +364,10 @@ class _FeuilleReglerClasseEtat extends ConsumerState<FeuilleReglerClasse> {
     final AsyncValue<List<LangueCours>> langues = ref.watch(
       languesCoursProvider,
     );
+    // COURS-INDIVIDUEL : une seule place, que le serveur garde.
+    final bool unSeulEleve =
+        widget.capacite == 1 &&
+        ref.watch(coursIndividuelProvider(widget.classeId)).value != null;
     return FeuilleGesteDirection(
       intro: r.intro(nom: widget.nom),
       champs: <Widget>[
@@ -374,18 +379,20 @@ class _FeuilleReglerClasseEtat extends ConsumerState<FeuilleReglerClasse> {
           aide: t.admin.groupes.nomClasse.aide,
           onChanged: (String _) => setState(() {}),
         ),
-        Ecart.vLg,
-        Text(r.champCapacite, style: Theme.of(context).textTheme.bodySmall),
-        Ecart.vSm,
-        SelecteurEntier(
-          proposees: const <int>[1, 2, 3, 4, 5, 6],
-          min: 1,
-          max: 6,
-          libelleChamp: r.champCapacite,
-          affichage: (int n) => t.admin.groupes.formulaire.seuilValeur(n: n),
-          valeurInitiale: _capacite,
-          onChange: (int? v) => setState(() => _capacite = v),
-        ),
+        if (!unSeulEleve) ...<Widget>[
+          Ecart.vLg,
+          Text(r.champCapacite, style: Theme.of(context).textTheme.bodySmall),
+          Ecart.vSm,
+          SelecteurEntier(
+            proposees: const <int>[1, 2, 3, 4, 5, 6],
+            min: 1,
+            max: 6,
+            libelleChamp: r.champCapacite,
+            affichage: (int n) => t.admin.groupes.formulaire.seuilValeur(n: n),
+            valeurInitiale: _capacite,
+            onChange: (int? v) => setState(() => _capacite = v),
+          ),
+        ],
         if (langues.value case final List<LangueCours> liste
             when liste.isNotEmpty) ...<Widget>[
           Ecart.vLg,

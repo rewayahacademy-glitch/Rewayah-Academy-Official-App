@@ -330,6 +330,9 @@ declare
     -- Classe a plusieurs creneaux et mixite (29/10), duree par creneau (30/10) :
     -- direction active seulement.
     'creer_classe_creneaux_admin(uuid,text,text,smallint,text,jsonb,text,smallint)',
+    -- Cours individuel (22/12/2026) : direction active seulement (private.ind_direction).
+    'creer_cours_individuel(uuid,text,text,text,jsonb,text,bigint,smallint)',
+    'cours_individuel_fixer_prix(uuid,bigint)',
     'modifier_creneau_classe_admin(uuid,integer,integer,integer,integer,integer,text)',
     'ajouter_creneau_classe_admin(uuid,integer,integer,integer)',
     -- Surcharge a 3 arguments (20261025020000), toujours presente a cote de celle a 4 : direction active seulement (app_account_valid ET admin).

@@ -243,6 +243,9 @@ const List<String> clesRegles = <String>[
   // fois, pour chaque profil (migration 20261220200000). Un serveur d'avant
   // H22 ne le rend pas.
   clePaiementMoisMax,
+  // COURS-INDIVIDUEL (directeur, 22/12/2026, migration 20261222500000) : le
+  // prix propose pour un nouveau cours. Un serveur d'avant ne le rend pas.
+  cleIndividuelPrix,
 ];
 
 /// PRIERE-1 : les reglages de la priere, `app_config` (cles `priere.*`).
@@ -356,6 +359,11 @@ const ({int min, int max}) bornesPaieContestationJours = (min: 1, max: 365);
 /// le declencheur `app_config_paie_reglages_h13`, migration 20261220200000).
 /// Le serveur le lit au moment de proposer et d'accepter un paiement.
 const String clePaiementMoisMax = 'paiement.mois_max';
+
+/// COURS-INDIVIDUEL : le prix par mois, hors taxes, propose pour un nouveau
+/// cours individuel, en unite mineure (de 1000 a 100000, verifie par le
+/// declencheur `app_config_individuel`).
+const String cleIndividuelPrix = 'individuel.prix_mensuel_mineur';
 
 /// Les bornes du reglage des mois payables en une fois (declencheur serveur).
 const ({int min, int max}) bornesPaiementMoisMax = (min: 1, max: 12);

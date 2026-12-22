@@ -6508,6 +6508,30 @@
         "miseAJour": "Updated on {date}",
         "fermer": "Close"
       },
+      "individuel": {
+        "creneauxContexte": "An individual course starts at {n} sessions per week. Add or remove a line as agreed with the student.",
+        "formatTitre": "Format",
+        "groupe": "Class",
+        "groupeDetail": "Several students share the same time slots with the same teacher.",
+        "nom": "Individual course",
+        "detail": "A single student with their teacher, at a price you set here.",
+        "prixTitre": "Price per month",
+        "prixDetail": "Before tax, for the student of this course. You can change it on the class page.",
+        "creer": "Create the individual course",
+        "horsTaxes": "{prix} before tax",
+        "prixSuivant": "Price from {mois}",
+        "partEnseignant": "The teacher receives",
+        "parHeure": "{montant} per hour taught",
+        "changer": "Change the price",
+        "changerIntro": "The new price applies from {mois}. A month already billed keeps its price, and the teacher's share follows the price of the month.",
+        "enregistrer": "Save the price",
+        "rienAChanger": "Nothing has changed: choose another price.",
+        "prixRefuse": "This price was not accepted. Nothing has changed.",
+        "nonConfirme": "The price is not confirmed: the server's answer did not arrive. Press again.",
+        "horsLigne": "The price can be changed once the connection is back.",
+        "lectureErreur": "The price of this course could not be read.",
+        "reessayer": "Try again"
+      },
       "formulaire": {
         "contexte": "A class brings together a teacher and their students on the same slot each week. Choose the audience and the gender: the teachers list, the ceiling and the class name follow from them.",
         "titrePublic": "Audience",
@@ -7007,6 +7031,10 @@
         "refusValeur": "The number of students must be a whole number from 1 to {max}. Choose another value."
       },
       "paiementFamilles": {
+        "individuel": "Price of an individual course",
+        "individuelDetail": "Per month, before tax. Suggested for each new individual course; the price of an existing course is changed on its class page.",
+        "bornesIndividuel": "From {min} to {max} per month.",
+        "refusIndividuel": "This price was not accepted: it ranges from {min} to {max} per month. Nothing has changed.",
         "section": "Family payments",
         "intro": "What a family can pay at once, for each profile.",
         "moisMax": "Months payable at once",
