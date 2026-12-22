@@ -53,3 +53,18 @@ ensemble, après l'accord du directeur. Le contrat de la famille (`CONTRATS-1222
 
 Version : changer « 2026-11-v2 » demande aussi le réglage serveur `candidatures.confidentialite_version`, le même jour (voir `textes_juridiques.dart`). La livraison 6
 a corrigé ces mêmes textes sans changer la version ; faire pareil, ou décider d'une nouvelle version pour les six textes à la fois.
+
+## Fusionnée, pas en ligne : GitHub est bloqué (22/12/2026, 22 h 03 UTC)
+
+- La correction est dans `main` (`f494f93c6`, PR 1054, fusion permise par le directeur). **La mise en ligne n'a pas démarré** : « The job was not started because recent
+  account payments have failed or your spending limit needs to be increased. » Le site et l'application servent toujours la livraison 6 ; rien n'est cassé.
+- **Tant que ce n'est pas réglé, rien ne peut partir en ligne**, ni site ni application, pour aucune session. Seul le directeur peut le régler :
+  https://github.com/settings/billing, « Budgets and alerts », budget pour « Actions » (ou la carte, si un paiement a échoué).
+- Ensuite, relancer la mise en ligne : exécution 51181537946, « Re-run failed jobs » (le garde-fou l'interdit aux agents), ou la prochaine fusion dans `main`, qui
+  emporte tout.
+- **Cause probable, et leçon.** Passer la PR en « prête » a lancé tous les contrôles : 236 minutes (environ 1,40 $ au tarif de 0,006 $ la minute), alors que le
+  pilote joue les tests sur sa machine pour épargner ces minutes. Le blocage est arrivé juste après. Pour une correction du site, les tests de `site-public/`
+  suffisent, et la mise en ligne les rejoue : ne pas relancer les contrôles entiers sans raison. Une mise en ligne coûte 13 minutes (0,08 $).
+- Quand elle est faite : relire les cinq langues (`/fr/tarifs`, `/fr/contact`), puis `calendrier.py --plan`, la page des vidéos et le tableau du Drive : les vidéos 9,
+  11 et 52 deviennent libres, 96 et 108 attendent encore « Je garde ».
+
