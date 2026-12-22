@@ -97,6 +97,9 @@ il faut un essai avec une carte alimentée. Dans Stripe, Google Pay est éteint 
 déclarée : ni Apple Pay ni Google Pay ne peuvent apparaître. Le relevé bancaire des familles affiche « PISI-REWAYAH
 ACADEMY ».
 
+**Les magasins d'applications, étude faite, rien de lancé :** Android est possible sans commission si l'application ne vend
+rien. Sur iPhone, Apple veut sa commission pour les cours en petit groupe. L'étude est dans `ETUDE-MAGASINS-2026-12-22.md`.
+
 **À essayer :** ouvrir vous-même un lien de promotion, puis revenir sur la page des liens : la visite doit s'afficher.
 **Pas encore prouvé :** un reçu, tant qu'aucun vrai paiement n'est passé.
 
