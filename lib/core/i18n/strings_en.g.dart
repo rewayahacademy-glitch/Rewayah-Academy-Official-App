@@ -151,6 +151,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$historiqueSeances$en historiqueSeances = _Traductions$historiqueSeances$en._(_root);
 	@override late final _Traductions$alertesServeur$en alertesServeur = _Traductions$alertesServeur$en._(_root);
 	@override late final _Traductions$fichePartage$en fichePartage = _Traductions$fichePartage$en._(_root);
+	@override late final _Traductions$carteMembre$en carteMembre = _Traductions$carteMembre$en._(_root);
 	@override late final _Traductions$paieExamen$en paieExamen = _Traductions$paieExamen$en._(_root);
 	@override late final _Traductions$h18$en h18 = _Traductions$h18$en._(_root);
 }
@@ -3315,6 +3316,38 @@ class _Traductions$fichePartage$en extends Traductions$fichePartage$fr {
 	@override late final _Traductions$fichePartage$refus$en refus = _Traductions$fichePartage$refus$en._(_root);
 	@override String get sansDonnees => 'the student\'s sheet';
 	@override late final _Traductions$fichePartage$feuille$en feuille = _Traductions$fichePartage$feuille$en._(_root);
+}
+
+// Path: carteMembre
+class _Traductions$carteMembre$en extends Traductions$carteMembre$fr {
+	_Traductions$carteMembre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ligne => 'My membership card';
+	@override String get ligneDetail => 'View it, print it, share it';
+	@override String get lignePersonne => 'Membership card';
+	@override String get lignePersonneDetail => 'View it, print it, download it';
+	@override String get titre => 'My membership card';
+	@override String titrePersonne({required Object dePrenom}) => '${dePrenom}\'s card';
+	@override String get titreRepli => 'Membership card';
+	@override String get sansDonnees => 'The card could not be loaded';
+	@override late final _Traductions$carteMembre$aucune$en aucune = _Traductions$carteMembre$aucune$en._(_root);
+	@override late final _Traductions$carteMembre$espaces$en espaces = _Traductions$carteMembre$espaces$en._(_root);
+	@override late final _Traductions$carteMembre$etat$en etat = _Traductions$carteMembre$etat$en._(_root);
+	@override late final _Traductions$carteMembre$choix$en choix = _Traductions$carteMembre$choix$en._(_root);
+	@override late final _Traductions$carteMembre$langues$en langues = _Traductions$carteMembre$langues$en._(_root);
+	@override late final _Traductions$carteMembre$actions$en actions = _Traductions$carteMembre$actions$en._(_root);
+	@override String get papier => 'The PDF is exactly the size of a bank card, front and back. Printing gives an A4 sheet to cut out and fold.';
+	@override late final _Traductions$carteMembre$refaire$en refaire = _Traductions$carteMembre$refaire$en._(_root);
+	@override late final _Traductions$carteMembre$annuler$en annuler = _Traductions$carteMembre$annuler$en._(_root);
+	@override late final _Traductions$carteMembre$partage$en partage = _Traductions$carteMembre$partage$en._(_root);
+	@override late final _Traductions$carteMembre$apercu$en apercu = _Traductions$carteMembre$apercu$en._(_root);
+	@override late final _Traductions$carteMembre$fait$en fait = _Traductions$carteMembre$fait$en._(_root);
+	@override late final _Traductions$carteMembre$echec$en echec = _Traductions$carteMembre$echec$en._(_root);
+	@override late final _Traductions$carteMembre$carte$en carte = _Traductions$carteMembre$carte$en._(_root);
+	@override late final _Traductions$carteMembre$feuille$en feuille = _Traductions$carteMembre$feuille$en._(_root);
 }
 
 // Path: paieExamen
@@ -16879,6 +16912,200 @@ class _Traductions$fichePartage$feuille$en extends Traductions$fichePartage$feui
 	@override String get mot => 'A word from the teacher';
 	@override late final _Traductions$fichePartage$feuille$billet$en billet = _Traductions$fichePartage$feuille$billet$en._(_root);
 	@override String get mention => 'REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644';
+}
+
+// Path: carteMembre.aucune
+class _Traductions$carteMembre$aucune$en extends Traductions$carteMembre$aucune$fr {
+	_Traductions$carteMembre$aucune$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'No card yet';
+	@override String get phrase => 'A membership card can be created once the enrolment is accepted and the account is active.';
+	@override String get retour => 'Go back';
+}
+
+// Path: carteMembre.espaces
+class _Traductions$carteMembre$espaces$en extends Traductions$carteMembre$espaces$fr {
+	_Traductions$carteMembre$espaces$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get eleve => 'Student';
+	@override String get tuteur => 'Guardian';
+	@override String get enseignant => 'Teacher';
+	@override String get equipe => 'Team';
+	@override String get direction => 'Management';
+}
+
+// Path: carteMembre.etat
+class _Traductions$carteMembre$etat$en extends Traductions$carteMembre$etat$fr {
+	_Traductions$carteMembre$etat$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String creee({required Object creee, required Object fin}) => 'Created on ${creee}. Valid until ${fin}.';
+	@override String get aRefaire => 'The name or role has changed since this card was made. Remake it so that it tells the truth.';
+	@override String get pasCreee => 'Your card has not been created yet. Here is a preview.';
+	@override String pasCreeePersonne({required Object dePrenom}) => '${dePrenom}\'s card has not been created yet. Here is a preview.';
+	@override String get pasCreeeEnfant => 'Your card has not been created yet. Your guardian can create it from their account.';
+}
+
+// Path: carteMembre.choix
+class _Traductions$carteMembre$choix$en extends Traductions$carteMembre$choix$fr {
+	_Traductions$carteMembre$choix$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get langue => 'Card language';
+	@override String get photo => 'Include the photo';
+	@override String get photoDetail => 'Without a photo, the academy\'s door takes its place.';
+	@override String get sansPhoto => 'No photo on this profile: the academy\'s door takes its place.';
+}
+
+// Path: carteMembre.langues
+class _Traductions$carteMembre$langues$en extends Traductions$carteMembre$langues$fr {
+	_Traductions$carteMembre$langues$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get fr => 'Français';
+	@override String get en => 'English';
+	@override String get ar => 'العربية';
+}
+
+// Path: carteMembre.actions
+class _Traductions$carteMembre$actions$en extends Traductions$carteMembre$actions$fr {
+	_Traductions$carteMembre$actions$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get creer => 'Create the card';
+	@override String get telecharger => 'Download';
+	@override String get imprimer => 'Print';
+	@override String get partager => 'Share';
+	@override String get enregistrer => 'Save the image';
+	@override String get refaire => 'Remake the card';
+	@override String get annuler => 'Cancel the card';
+}
+
+// Path: carteMembre.refaire
+class _Traductions$carteMembre$refaire$en extends Traductions$carteMembre$refaire$fr {
+	_Traductions$carteMembre$refaire$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Remake the card';
+	@override String get consequence => 'The old card will no longer be valid: anyone who scans it will read that it has been replaced.';
+}
+
+// Path: carteMembre.annuler
+class _Traductions$carteMembre$annuler$en extends Traductions$carteMembre$annuler$fr {
+	_Traductions$carteMembre$annuler$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Cancel this card?';
+	@override String get consequence => 'Anyone who scans it will read that it is cancelled. A cancelled card does not come back; a new one can be created.';
+}
+
+// Path: carteMembre.partage
+class _Traductions$carteMembre$partage$en extends Traductions$carteMembre$partage$fr {
+	_Traductions$carteMembre$partage$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The image to share';
+	@override String get adulte => 'The name, the role and the member ID, without the verification code.';
+	@override String get mineur => 'The first name only: no photo, no surname, no member ID, no code.';
+	@override String get carre => 'Square';
+	@override String get vertical => 'Vertical';
+	@override String get texte => 'Member of Rewayah Academy';
+}
+
+// Path: carteMembre.apercu
+class _Traductions$carteMembre$apercu$en extends Traductions$carteMembre$apercu$fr {
+	_Traductions$carteMembre$apercu$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String recto({required Object dePrenom}) => 'Front of ${dePrenom}\'s card';
+	@override String get verso => 'Back of the card: the code to scan';
+	@override String image({required Object dePrenom}) => '${dePrenom}\'s image to share';
+}
+
+// Path: carteMembre.fait
+class _Traductions$carteMembre$fait$en extends Traductions$carteMembre$fait$fr {
+	_Traductions$carteMembre$fait$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get creee => 'Card created.';
+	@override String get annulee => 'Card cancelled.';
+	@override String get telechargee => 'Card downloaded.';
+	@override String get impression => 'The print window is open. Keep the actual size (100%).';
+	@override String get partagee => 'Image shared.';
+	@override String get enregistree => 'Image saved.';
+}
+
+// Path: carteMembre.echec
+class _Traductions$carteMembre$echec$en extends Traductions$carteMembre$echec$fr {
+	_Traductions$carteMembre$echec$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get acces => 'This card is not yours: it was not created.';
+	@override String get pasMembre => 'The card was not created: the enrolment is not accepted, or it has ended.';
+	@override String get tropDeCartes => 'Too many cards created within the hour. Try again in an hour.';
+	@override String get panne => 'The server did not confirm the card. Try again.';
+	@override String get rendu => 'The card could not be drawn. Reload the page, then try again.';
+	@override String get impression => 'The browser did not open printing. Download the card, then print it.';
+	@override String get telechargement => 'The card was not downloaded. Try again.';
+	@override String get partage => 'Sharing did not go through. Save the image, then send it.';
+}
+
+// Path: carteMembre.carte
+class _Traductions$carteMembre$carte$en extends Traductions$carteMembre$carte$fr {
+	_Traductions$carteMembre$carte$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$carteMembre$carte$roles$en roles = _Traductions$carteMembre$carte$roles$en._(_root);
+	@override String get matricule => 'Member ID';
+	@override String get verifier => 'Verify this card';
+	@override String get scanner => 'Scan the code, or type it at';
+	@override String get depuis => 'Member since';
+	@override String get jusquAu => 'Valid until';
+	@override String mois({required Object mois, required Object annee}) => '${mois} ${annee}';
+	@override String date({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}';
+	@override String get membre => 'Member of Rewayah Academy';
+}
+
+// Path: carteMembre.feuille
+class _Traductions$carteMembre$feuille$en extends Traductions$carteMembre$feuille$fr {
+	_Traductions$carteMembre$feuille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Membership card to cut out';
+	@override String get decouper => 'Cut along the marks.';
+	@override String get plier => 'Fold in the middle, design facing out.';
+	@override String get coller => 'Glue the two sides together.';
+	@override String get regle => 'This line measures 5 cm. If not, print at 100%.';
 }
 
 // Path: paieExamen.enseignant
@@ -31130,6 +31357,27 @@ class _Traductions$fichePartage$feuille$billet$en extends Traductions$ficheParta
 	// Translations
 	@override String get titre => 'Rewayah Academy';
 	@override String get phrase => 'Scan to find the academy.';
+}
+
+// Path: carteMembre.carte.roles
+class _Traductions$carteMembre$carte$roles$en extends Traductions$carteMembre$carte$roles$fr {
+	_Traductions$carteMembre$carte$roles$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get eleve => 'Student';
+	@override String get eleveFille => 'Student';
+	@override String get tuteur => 'Guardian';
+	@override String get tutrice => 'Guardian';
+	@override String get enseignant => 'Teacher';
+	@override String get enseignante => 'Teacher';
+	@override String get equipe => 'Team';
+	@override String get comptable => 'Accountant';
+	@override String get comptableFemme => 'Accountant';
+	@override String get controleur => 'Reviewer';
+	@override String get controleuse => 'Reviewer';
+	@override String get direction => 'Management';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -56489,6 +56737,94 @@ extension on TraductionsEn {
 			'fichePartage.feuille.billet.titre' => 'Rewayah Academy',
 			'fichePartage.feuille.billet.phrase' => 'Scan to find the academy.',
 			'fichePartage.feuille.mention' => 'REWAYAH ACADEMY LTD, an institution registered in the United Kingdom, No. 16624644',
+			'carteMembre.ligne' => 'My membership card',
+			'carteMembre.ligneDetail' => 'View it, print it, share it',
+			'carteMembre.lignePersonne' => 'Membership card',
+			'carteMembre.lignePersonneDetail' => 'View it, print it, download it',
+			'carteMembre.titre' => 'My membership card',
+			'carteMembre.titrePersonne' => ({required Object dePrenom}) => '${dePrenom}\'s card',
+			'carteMembre.titreRepli' => 'Membership card',
+			'carteMembre.sansDonnees' => 'The card could not be loaded',
+			'carteMembre.aucune.titre' => 'No card yet',
+			'carteMembre.aucune.phrase' => 'A membership card can be created once the enrolment is accepted and the account is active.',
+			'carteMembre.aucune.retour' => 'Go back',
+			'carteMembre.espaces.eleve' => 'Student',
+			'carteMembre.espaces.tuteur' => 'Guardian',
+			'carteMembre.espaces.enseignant' => 'Teacher',
+			'carteMembre.espaces.equipe' => 'Team',
+			'carteMembre.espaces.direction' => 'Management',
+			'carteMembre.etat.creee' => ({required Object creee, required Object fin}) => 'Created on ${creee}. Valid until ${fin}.',
+			'carteMembre.etat.aRefaire' => 'The name or role has changed since this card was made. Remake it so that it tells the truth.',
+			'carteMembre.etat.pasCreee' => 'Your card has not been created yet. Here is a preview.',
+			'carteMembre.etat.pasCreeePersonne' => ({required Object dePrenom}) => '${dePrenom}\'s card has not been created yet. Here is a preview.',
+			'carteMembre.etat.pasCreeeEnfant' => 'Your card has not been created yet. Your guardian can create it from their account.',
+			'carteMembre.choix.langue' => 'Card language',
+			'carteMembre.choix.photo' => 'Include the photo',
+			'carteMembre.choix.photoDetail' => 'Without a photo, the academy\'s door takes its place.',
+			'carteMembre.choix.sansPhoto' => 'No photo on this profile: the academy\'s door takes its place.',
+			'carteMembre.langues.fr' => 'Français',
+			'carteMembre.langues.en' => 'English',
+			'carteMembre.langues.ar' => 'العربية',
+			'carteMembre.actions.creer' => 'Create the card',
+			'carteMembre.actions.telecharger' => 'Download',
+			'carteMembre.actions.imprimer' => 'Print',
+			'carteMembre.actions.partager' => 'Share',
+			'carteMembre.actions.enregistrer' => 'Save the image',
+			'carteMembre.actions.refaire' => 'Remake the card',
+			'carteMembre.actions.annuler' => 'Cancel the card',
+			'carteMembre.papier' => 'The PDF is exactly the size of a bank card, front and back. Printing gives an A4 sheet to cut out and fold.',
+			'carteMembre.refaire.titre' => 'Remake the card',
+			'carteMembre.refaire.consequence' => 'The old card will no longer be valid: anyone who scans it will read that it has been replaced.',
+			'carteMembre.annuler.titre' => 'Cancel this card?',
+			'carteMembre.annuler.consequence' => 'Anyone who scans it will read that it is cancelled. A cancelled card does not come back; a new one can be created.',
+			'carteMembre.partage.titre' => 'The image to share',
+			'carteMembre.partage.adulte' => 'The name, the role and the member ID, without the verification code.',
+			'carteMembre.partage.mineur' => 'The first name only: no photo, no surname, no member ID, no code.',
+			'carteMembre.partage.carre' => 'Square',
+			'carteMembre.partage.vertical' => 'Vertical',
+			'carteMembre.partage.texte' => 'Member of Rewayah Academy',
+			'carteMembre.apercu.recto' => ({required Object dePrenom}) => 'Front of ${dePrenom}\'s card',
+			'carteMembre.apercu.verso' => 'Back of the card: the code to scan',
+			'carteMembre.apercu.image' => ({required Object dePrenom}) => '${dePrenom}\'s image to share',
+			'carteMembre.fait.creee' => 'Card created.',
+			'carteMembre.fait.annulee' => 'Card cancelled.',
+			'carteMembre.fait.telechargee' => 'Card downloaded.',
+			'carteMembre.fait.impression' => 'The print window is open. Keep the actual size (100%).',
+			'carteMembre.fait.partagee' => 'Image shared.',
+			'carteMembre.fait.enregistree' => 'Image saved.',
+			'carteMembre.echec.acces' => 'This card is not yours: it was not created.',
+			'carteMembre.echec.pasMembre' => 'The card was not created: the enrolment is not accepted, or it has ended.',
+			'carteMembre.echec.tropDeCartes' => 'Too many cards created within the hour. Try again in an hour.',
+			'carteMembre.echec.panne' => 'The server did not confirm the card. Try again.',
+			'carteMembre.echec.rendu' => 'The card could not be drawn. Reload the page, then try again.',
+			'carteMembre.echec.impression' => 'The browser did not open printing. Download the card, then print it.',
+			'carteMembre.echec.telechargement' => 'The card was not downloaded. Try again.',
+			'carteMembre.echec.partage' => 'Sharing did not go through. Save the image, then send it.',
+			'carteMembre.carte.roles.eleve' => 'Student',
+			'carteMembre.carte.roles.eleveFille' => 'Student',
+			'carteMembre.carte.roles.tuteur' => 'Guardian',
+			'carteMembre.carte.roles.tutrice' => 'Guardian',
+			'carteMembre.carte.roles.enseignant' => 'Teacher',
+			'carteMembre.carte.roles.enseignante' => 'Teacher',
+			'carteMembre.carte.roles.equipe' => 'Team',
+			'carteMembre.carte.roles.comptable' => 'Accountant',
+			'carteMembre.carte.roles.comptableFemme' => 'Accountant',
+			'carteMembre.carte.roles.controleur' => 'Reviewer',
+			'carteMembre.carte.roles.controleuse' => 'Reviewer',
+			'carteMembre.carte.roles.direction' => 'Management',
+			'carteMembre.carte.matricule' => 'Member ID',
+			'carteMembre.carte.verifier' => 'Verify this card',
+			'carteMembre.carte.scanner' => 'Scan the code, or type it at',
+			'carteMembre.carte.depuis' => 'Member since',
+			'carteMembre.carte.jusquAu' => 'Valid until',
+			'carteMembre.carte.mois' => ({required Object mois, required Object annee}) => '${mois} ${annee}',
+			'carteMembre.carte.date' => ({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}',
+			'carteMembre.carte.membre' => 'Member of Rewayah Academy',
+			'carteMembre.feuille.titre' => 'Membership card to cut out',
+			'carteMembre.feuille.decouper' => 'Cut along the marks.',
+			'carteMembre.feuille.plier' => 'Fold in the middle, design facing out.',
+			'carteMembre.feuille.coller' => 'Glue the two sides together.',
+			'carteMembre.feuille.regle' => 'This line measures 5 cm. If not, print at 100%.',
 			'paieExamen.enseignant.contester' => 'I dispute the pay for this session',
 			'paieExamen.enseignant.jusquAu' => ({required Object date}) => 'You can dispute the pay for this session until ${date}.',
 			'paieExamen.enseignant.contestee' => ({required Object date}) => 'You disputed the pay for this session on ${date}. The management reviews your entry and exit times measured by the room, then decides.',

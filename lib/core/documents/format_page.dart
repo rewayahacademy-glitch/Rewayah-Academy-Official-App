@@ -22,11 +22,11 @@ class FormatPage {
     unitesParMm: 10,
   );
 
-  /// La feuille A4, a 5 unites par millimetre.
+  /// La feuille A4, a 6 unites par millimetre.
   static const FormatPage a4 = FormatPage(
     largeurMm: 210,
     hauteurMm: 297,
-    unitesParMm: 5,
+    unitesParMm: 6,
   );
 
   /// La largeur, en millimetres.
@@ -47,8 +47,11 @@ class FormatPage {
   /// La surface de dessin.
   Size get taille => Size(largeurMm * unitesParMm, hauteurMm * unitesParMm);
 
-  /// Les pixels par unite de dessin pour sortir a [ppp] points par pouce.
-  double echellePour(double ppp) => ppp / mmParPouce / unitesParMm;
+  /// Les pixels par unite de dessin pour sortir a [ppp] points par pouce au
+  /// moins. Arrondi au quart superieur : les deux cotes tombent alors sur un
+  /// nombre entier de pixels, et le bord de la page n'est jamais a demi peint.
+  double echellePour(double ppp) =>
+      (ppp / mmParPouce / unitesParMm * 4).ceil() / 4;
 
   /// La taille, en unites de dessin, d'un texte de [points] points.
   double texte(double points) =>

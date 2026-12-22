@@ -153,6 +153,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$historiqueSeances$fr historiqueSeances = Traductions$historiqueSeances$fr.internal(_root);
 	late final Traductions$alertesServeur$fr alertesServeur = Traductions$alertesServeur$fr.internal(_root);
 	late final Traductions$fichePartage$fr fichePartage = Traductions$fichePartage$fr.internal(_root);
+	late final Traductions$carteMembre$fr carteMembre = Traductions$carteMembre$fr.internal(_root);
 	late final Traductions$paieExamen$fr paieExamen = Traductions$paieExamen$fr.internal(_root);
 	late final Traductions$h18$fr h18 = Traductions$h18$fr.internal(_root);
 }
@@ -6442,6 +6443,58 @@ class Traductions$fichePartage$fr {
 	String get sansDonnees => 'la fiche de l\'élève';
 
 	late final Traductions$fichePartage$feuille$fr feuille = Traductions$fichePartage$feuille$fr.internal(_root);
+}
+
+// Path: carteMembre
+class Traductions$carteMembre$fr {
+	Traductions$carteMembre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ma carte de membre'
+	String get ligne => 'Ma carte de membre';
+
+	/// fr: 'La voir, l'imprimer, la partager'
+	String get ligneDetail => 'La voir, l\'imprimer, la partager';
+
+	/// fr: 'Carte de membre'
+	String get lignePersonne => 'Carte de membre';
+
+	/// fr: 'La voir, l'imprimer, la télécharger'
+	String get lignePersonneDetail => 'La voir, l\'imprimer, la télécharger';
+
+	/// fr: 'Ma carte de membre'
+	String get titre => 'Ma carte de membre';
+
+	/// fr: 'Carte {dePrenom}'
+	String titrePersonne({required Object dePrenom}) => 'Carte ${dePrenom}';
+
+	/// fr: 'Carte de membre'
+	String get titreRepli => 'Carte de membre';
+
+	/// fr: 'La carte n'a pas pu être chargée'
+	String get sansDonnees => 'La carte n\'a pas pu être chargée';
+
+	late final Traductions$carteMembre$aucune$fr aucune = Traductions$carteMembre$aucune$fr.internal(_root);
+	late final Traductions$carteMembre$espaces$fr espaces = Traductions$carteMembre$espaces$fr.internal(_root);
+	late final Traductions$carteMembre$etat$fr etat = Traductions$carteMembre$etat$fr.internal(_root);
+	late final Traductions$carteMembre$choix$fr choix = Traductions$carteMembre$choix$fr.internal(_root);
+	late final Traductions$carteMembre$langues$fr langues = Traductions$carteMembre$langues$fr.internal(_root);
+	late final Traductions$carteMembre$actions$fr actions = Traductions$carteMembre$actions$fr.internal(_root);
+
+	/// fr: 'Le PDF a la taille exacte d'une carte bancaire, recto et verso. L'impression donne une feuille A4 à découper et à plier.'
+	String get papier => 'Le PDF a la taille exacte d\'une carte bancaire, recto et verso. L\'impression donne une feuille A4 à découper et à plier.';
+
+	late final Traductions$carteMembre$refaire$fr refaire = Traductions$carteMembre$refaire$fr.internal(_root);
+	late final Traductions$carteMembre$annuler$fr annuler = Traductions$carteMembre$annuler$fr.internal(_root);
+	late final Traductions$carteMembre$partage$fr partage = Traductions$carteMembre$partage$fr.internal(_root);
+	late final Traductions$carteMembre$apercu$fr apercu = Traductions$carteMembre$apercu$fr.internal(_root);
+	late final Traductions$carteMembre$fait$fr fait = Traductions$carteMembre$fait$fr.internal(_root);
+	late final Traductions$carteMembre$echec$fr echec = Traductions$carteMembre$echec$fr.internal(_root);
+	late final Traductions$carteMembre$carte$fr carte = Traductions$carteMembre$carte$fr.internal(_root);
+	late final Traductions$carteMembre$feuille$fr feuille = Traductions$carteMembre$feuille$fr.internal(_root);
 }
 
 // Path: paieExamen
@@ -35170,6 +35223,334 @@ class Traductions$fichePartage$feuille$fr {
 	String get mention => 'REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644';
 }
 
+// Path: carteMembre.aucune
+class Traductions$carteMembre$aucune$fr {
+	Traductions$carteMembre$aucune$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Pas encore de carte'
+	String get titre => 'Pas encore de carte';
+
+	/// fr: 'La carte de membre se crée quand l'inscription est acceptée et le compte actif.'
+	String get phrase => 'La carte de membre se crée quand l\'inscription est acceptée et le compte actif.';
+
+	/// fr: 'Revenir en arrière'
+	String get retour => 'Revenir en arrière';
+}
+
+// Path: carteMembre.espaces
+class Traductions$carteMembre$espaces$fr {
+	Traductions$carteMembre$espaces$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élève'
+	String get eleve => 'Élève';
+
+	/// fr: 'Tuteur'
+	String get tuteur => 'Tuteur';
+
+	/// fr: 'Enseignant'
+	String get enseignant => 'Enseignant';
+
+	/// fr: 'Équipe'
+	String get equipe => 'Équipe';
+
+	/// fr: 'Direction'
+	String get direction => 'Direction';
+}
+
+// Path: carteMembre.etat
+class Traductions$carteMembre$etat$fr {
+	Traductions$carteMembre$etat$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Créée le {creee}. Valable jusqu'au {fin}.'
+	String creee({required Object creee, required Object fin}) => 'Créée le ${creee}. Valable jusqu\'au ${fin}.';
+
+	/// fr: 'Le nom ou le rôle a changé depuis cette carte. Refaites-la pour qu'elle dise vrai.'
+	String get aRefaire => 'Le nom ou le rôle a changé depuis cette carte. Refaites-la pour qu\'elle dise vrai.';
+
+	/// fr: 'Votre carte n'est pas encore créée. En voici l'aperçu.'
+	String get pasCreee => 'Votre carte n\'est pas encore créée. En voici l\'aperçu.';
+
+	/// fr: 'La carte {dePrenom} n'est pas encore créée. En voici l'aperçu.'
+	String pasCreeePersonne({required Object dePrenom}) => 'La carte ${dePrenom} n\'est pas encore créée. En voici l\'aperçu.';
+
+	/// fr: 'Ta carte n'est pas encore créée. Ton tuteur peut la créer depuis son compte.'
+	String get pasCreeeEnfant => 'Ta carte n\'est pas encore créée. Ton tuteur peut la créer depuis son compte.';
+}
+
+// Path: carteMembre.choix
+class Traductions$carteMembre$choix$fr {
+	Traductions$carteMembre$choix$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Langue de la carte'
+	String get langue => 'Langue de la carte';
+
+	/// fr: 'Mettre la photo'
+	String get photo => 'Mettre la photo';
+
+	/// fr: 'Sans photo, la porte de l'académie prend sa place.'
+	String get photoDetail => 'Sans photo, la porte de l\'académie prend sa place.';
+
+	/// fr: 'Aucune photo sur ce profil : la porte de l'académie prend sa place.'
+	String get sansPhoto => 'Aucune photo sur ce profil : la porte de l\'académie prend sa place.';
+}
+
+// Path: carteMembre.langues
+class Traductions$carteMembre$langues$fr {
+	Traductions$carteMembre$langues$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Français'
+	String get fr => 'Français';
+
+	/// fr: 'English'
+	String get en => 'English';
+
+	/// fr: 'العربية'
+	String get ar => 'العربية';
+}
+
+// Path: carteMembre.actions
+class Traductions$carteMembre$actions$fr {
+	Traductions$carteMembre$actions$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Créer la carte'
+	String get creer => 'Créer la carte';
+
+	/// fr: 'Télécharger'
+	String get telecharger => 'Télécharger';
+
+	/// fr: 'Imprimer'
+	String get imprimer => 'Imprimer';
+
+	/// fr: 'Partager'
+	String get partager => 'Partager';
+
+	/// fr: 'Enregistrer l'image'
+	String get enregistrer => 'Enregistrer l\'image';
+
+	/// fr: 'Refaire la carte'
+	String get refaire => 'Refaire la carte';
+
+	/// fr: 'Annuler la carte'
+	String get annuler => 'Annuler la carte';
+}
+
+// Path: carteMembre.refaire
+class Traductions$carteMembre$refaire$fr {
+	Traductions$carteMembre$refaire$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Refaire la carte'
+	String get titre => 'Refaire la carte';
+
+	/// fr: 'L'ancienne carte ne sera plus valable : en la scannant, on lira qu'elle a été remplacée.'
+	String get consequence => 'L\'ancienne carte ne sera plus valable : en la scannant, on lira qu\'elle a été remplacée.';
+}
+
+// Path: carteMembre.annuler
+class Traductions$carteMembre$annuler$fr {
+	Traductions$carteMembre$annuler$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Annuler cette carte ?'
+	String get titre => 'Annuler cette carte ?';
+
+	/// fr: 'En la scannant, on lira qu'elle est annulée. Une carte annulée ne revient pas ; une nouvelle peut être créée.'
+	String get consequence => 'En la scannant, on lira qu\'elle est annulée. Une carte annulée ne revient pas ; une nouvelle peut être créée.';
+}
+
+// Path: carteMembre.partage
+class Traductions$carteMembre$partage$fr {
+	Traductions$carteMembre$partage$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'L'image à partager'
+	String get titre => 'L\'image à partager';
+
+	/// fr: 'Le nom, le rôle et le matricule, sans le code de vérification.'
+	String get adulte => 'Le nom, le rôle et le matricule, sans le code de vérification.';
+
+	/// fr: 'Le prénom seulement : ni photo, ni nom de famille, ni matricule, ni code.'
+	String get mineur => 'Le prénom seulement : ni photo, ni nom de famille, ni matricule, ni code.';
+
+	/// fr: 'Carrée'
+	String get carre => 'Carrée';
+
+	/// fr: 'Verticale'
+	String get vertical => 'Verticale';
+
+	/// fr: 'Membre de Rewayah Academy'
+	String get texte => 'Membre de Rewayah Academy';
+}
+
+// Path: carteMembre.apercu
+class Traductions$carteMembre$apercu$fr {
+	Traductions$carteMembre$apercu$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Recto de la carte {dePrenom}'
+	String recto({required Object dePrenom}) => 'Recto de la carte ${dePrenom}';
+
+	/// fr: 'Verso de la carte : le code à scanner'
+	String get verso => 'Verso de la carte : le code à scanner';
+
+	/// fr: 'Image à partager {dePrenom}'
+	String image({required Object dePrenom}) => 'Image à partager ${dePrenom}';
+}
+
+// Path: carteMembre.fait
+class Traductions$carteMembre$fait$fr {
+	Traductions$carteMembre$fait$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Carte créée.'
+	String get creee => 'Carte créée.';
+
+	/// fr: 'Carte annulée.'
+	String get annulee => 'Carte annulée.';
+
+	/// fr: 'Carte téléchargée.'
+	String get telechargee => 'Carte téléchargée.';
+
+	/// fr: 'La fenêtre d'impression est ouverte. Gardez la taille réelle (100 %).'
+	String get impression => 'La fenêtre d\'impression est ouverte. Gardez la taille réelle (100 %).';
+
+	/// fr: 'Image partagée.'
+	String get partagee => 'Image partagée.';
+
+	/// fr: 'Image enregistrée.'
+	String get enregistree => 'Image enregistrée.';
+}
+
+// Path: carteMembre.echec
+class Traductions$carteMembre$echec$fr {
+	Traductions$carteMembre$echec$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Cette carte n'est pas la vôtre : elle n'a pas été créée.'
+	String get acces => 'Cette carte n\'est pas la vôtre : elle n\'a pas été créée.';
+
+	/// fr: 'La carte n'a pas été créée : l'inscription n'est pas acceptée, ou elle a pris fin.'
+	String get pasMembre => 'La carte n\'a pas été créée : l\'inscription n\'est pas acceptée, ou elle a pris fin.';
+
+	/// fr: 'Trop de cartes créées dans l'heure. Réessayez dans une heure.'
+	String get tropDeCartes => 'Trop de cartes créées dans l\'heure. Réessayez dans une heure.';
+
+	/// fr: 'Le serveur n'a pas confirmé la carte. Réessayez.'
+	String get panne => 'Le serveur n\'a pas confirmé la carte. Réessayez.';
+
+	/// fr: 'La carte n'a pas pu être dessinée. Rechargez la page, puis réessayez.'
+	String get rendu => 'La carte n\'a pas pu être dessinée. Rechargez la page, puis réessayez.';
+
+	/// fr: 'Le navigateur n'a pas ouvert l'impression. Téléchargez la carte, puis imprimez-la.'
+	String get impression => 'Le navigateur n\'a pas ouvert l\'impression. Téléchargez la carte, puis imprimez-la.';
+
+	/// fr: 'La carte n'a pas été téléchargée. Réessayez.'
+	String get telechargement => 'La carte n\'a pas été téléchargée. Réessayez.';
+
+	/// fr: 'Le partage n'a pas abouti. Enregistrez l'image, puis envoyez-la.'
+	String get partage => 'Le partage n\'a pas abouti. Enregistrez l\'image, puis envoyez-la.';
+}
+
+// Path: carteMembre.carte
+class Traductions$carteMembre$carte$fr {
+	Traductions$carteMembre$carte$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$carteMembre$carte$roles$fr roles = Traductions$carteMembre$carte$roles$fr.internal(_root);
+
+	/// fr: 'Matricule'
+	String get matricule => 'Matricule';
+
+	/// fr: 'Vérifiez cette carte'
+	String get verifier => 'Vérifiez cette carte';
+
+	/// fr: 'Scannez le code, ou saisissez-le sur'
+	String get scanner => 'Scannez le code, ou saisissez-le sur';
+
+	/// fr: 'Membre depuis'
+	String get depuis => 'Membre depuis';
+
+	/// fr: 'Valable jusqu'au'
+	String get jusquAu => 'Valable jusqu\'au';
+
+	/// fr: '{mois} {annee}'
+	String mois({required Object mois, required Object annee}) => '${mois} ${annee}';
+
+	/// fr: '{jour} {mois} {annee}'
+	String date({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}';
+
+	/// fr: 'Membre de Rewayah Academy'
+	String get membre => 'Membre de Rewayah Academy';
+}
+
+// Path: carteMembre.feuille
+class Traductions$carteMembre$feuille$fr {
+	Traductions$carteMembre$feuille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Carte de membre à découper'
+	String get titre => 'Carte de membre à découper';
+
+	/// fr: 'Découpez le long des repères.'
+	String get decouper => 'Découpez le long des repères.';
+
+	/// fr: 'Pliez au milieu, le dessin à l'extérieur.'
+	String get plier => 'Pliez au milieu, le dessin à l\'extérieur.';
+
+	/// fr: 'Collez les deux faces.'
+	String get coller => 'Collez les deux faces.';
+
+	/// fr: 'Ce trait mesure 5 cm. Sinon, imprimez à 100 %.'
+	String get regle => 'Ce trait mesure 5 cm. Sinon, imprimez à 100 %.';
+}
+
 // Path: paieExamen.enseignant
 class Traductions$paieExamen$enseignant$fr {
 	Traductions$paieExamen$enseignant$fr.internal(this._root);
@@ -63193,6 +63574,51 @@ class Traductions$fichePartage$feuille$billet$fr {
 
 	/// fr: 'Scannez pour retrouver l'académie.'
 	String get phrase => 'Scannez pour retrouver l\'académie.';
+}
+
+// Path: carteMembre.carte.roles
+class Traductions$carteMembre$carte$roles$fr {
+	Traductions$carteMembre$carte$roles$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élève'
+	String get eleve => 'Élève';
+
+	/// fr: 'Élève'
+	String get eleveFille => 'Élève';
+
+	/// fr: 'Tuteur'
+	String get tuteur => 'Tuteur';
+
+	/// fr: 'Tutrice'
+	String get tutrice => 'Tutrice';
+
+	/// fr: 'Enseignant'
+	String get enseignant => 'Enseignant';
+
+	/// fr: 'Enseignante'
+	String get enseignante => 'Enseignante';
+
+	/// fr: 'Équipe'
+	String get equipe => 'Équipe';
+
+	/// fr: 'Comptable'
+	String get comptable => 'Comptable';
+
+	/// fr: 'Comptable'
+	String get comptableFemme => 'Comptable';
+
+	/// fr: 'Contrôleur'
+	String get controleur => 'Contrôleur';
+
+	/// fr: 'Contrôleuse'
+	String get controleuse => 'Contrôleuse';
+
+	/// fr: 'Direction'
+	String get direction => 'Direction';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -93731,6 +94157,94 @@ extension on Traductions {
 			'fichePartage.feuille.billet.titre' => 'Rewayah Academy',
 			'fichePartage.feuille.billet.phrase' => 'Scannez pour retrouver l\'académie.',
 			'fichePartage.feuille.mention' => 'REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644',
+			'carteMembre.ligne' => 'Ma carte de membre',
+			'carteMembre.ligneDetail' => 'La voir, l\'imprimer, la partager',
+			'carteMembre.lignePersonne' => 'Carte de membre',
+			'carteMembre.lignePersonneDetail' => 'La voir, l\'imprimer, la télécharger',
+			'carteMembre.titre' => 'Ma carte de membre',
+			'carteMembre.titrePersonne' => ({required Object dePrenom}) => 'Carte ${dePrenom}',
+			'carteMembre.titreRepli' => 'Carte de membre',
+			'carteMembre.sansDonnees' => 'La carte n\'a pas pu être chargée',
+			'carteMembre.aucune.titre' => 'Pas encore de carte',
+			'carteMembre.aucune.phrase' => 'La carte de membre se crée quand l\'inscription est acceptée et le compte actif.',
+			'carteMembre.aucune.retour' => 'Revenir en arrière',
+			'carteMembre.espaces.eleve' => 'Élève',
+			'carteMembre.espaces.tuteur' => 'Tuteur',
+			'carteMembre.espaces.enseignant' => 'Enseignant',
+			'carteMembre.espaces.equipe' => 'Équipe',
+			'carteMembre.espaces.direction' => 'Direction',
+			'carteMembre.etat.creee' => ({required Object creee, required Object fin}) => 'Créée le ${creee}. Valable jusqu\'au ${fin}.',
+			'carteMembre.etat.aRefaire' => 'Le nom ou le rôle a changé depuis cette carte. Refaites-la pour qu\'elle dise vrai.',
+			'carteMembre.etat.pasCreee' => 'Votre carte n\'est pas encore créée. En voici l\'aperçu.',
+			'carteMembre.etat.pasCreeePersonne' => ({required Object dePrenom}) => 'La carte ${dePrenom} n\'est pas encore créée. En voici l\'aperçu.',
+			'carteMembre.etat.pasCreeeEnfant' => 'Ta carte n\'est pas encore créée. Ton tuteur peut la créer depuis son compte.',
+			'carteMembre.choix.langue' => 'Langue de la carte',
+			'carteMembre.choix.photo' => 'Mettre la photo',
+			'carteMembre.choix.photoDetail' => 'Sans photo, la porte de l\'académie prend sa place.',
+			'carteMembre.choix.sansPhoto' => 'Aucune photo sur ce profil : la porte de l\'académie prend sa place.',
+			'carteMembre.langues.fr' => 'Français',
+			'carteMembre.langues.en' => 'English',
+			'carteMembre.langues.ar' => 'العربية',
+			'carteMembre.actions.creer' => 'Créer la carte',
+			'carteMembre.actions.telecharger' => 'Télécharger',
+			'carteMembre.actions.imprimer' => 'Imprimer',
+			'carteMembre.actions.partager' => 'Partager',
+			'carteMembre.actions.enregistrer' => 'Enregistrer l\'image',
+			'carteMembre.actions.refaire' => 'Refaire la carte',
+			'carteMembre.actions.annuler' => 'Annuler la carte',
+			'carteMembre.papier' => 'Le PDF a la taille exacte d\'une carte bancaire, recto et verso. L\'impression donne une feuille A4 à découper et à plier.',
+			'carteMembre.refaire.titre' => 'Refaire la carte',
+			'carteMembre.refaire.consequence' => 'L\'ancienne carte ne sera plus valable : en la scannant, on lira qu\'elle a été remplacée.',
+			'carteMembre.annuler.titre' => 'Annuler cette carte ?',
+			'carteMembre.annuler.consequence' => 'En la scannant, on lira qu\'elle est annulée. Une carte annulée ne revient pas ; une nouvelle peut être créée.',
+			'carteMembre.partage.titre' => 'L\'image à partager',
+			'carteMembre.partage.adulte' => 'Le nom, le rôle et le matricule, sans le code de vérification.',
+			'carteMembre.partage.mineur' => 'Le prénom seulement : ni photo, ni nom de famille, ni matricule, ni code.',
+			'carteMembre.partage.carre' => 'Carrée',
+			'carteMembre.partage.vertical' => 'Verticale',
+			'carteMembre.partage.texte' => 'Membre de Rewayah Academy',
+			'carteMembre.apercu.recto' => ({required Object dePrenom}) => 'Recto de la carte ${dePrenom}',
+			'carteMembre.apercu.verso' => 'Verso de la carte : le code à scanner',
+			'carteMembre.apercu.image' => ({required Object dePrenom}) => 'Image à partager ${dePrenom}',
+			'carteMembre.fait.creee' => 'Carte créée.',
+			'carteMembre.fait.annulee' => 'Carte annulée.',
+			'carteMembre.fait.telechargee' => 'Carte téléchargée.',
+			'carteMembre.fait.impression' => 'La fenêtre d\'impression est ouverte. Gardez la taille réelle (100 %).',
+			'carteMembre.fait.partagee' => 'Image partagée.',
+			'carteMembre.fait.enregistree' => 'Image enregistrée.',
+			'carteMembre.echec.acces' => 'Cette carte n\'est pas la vôtre : elle n\'a pas été créée.',
+			'carteMembre.echec.pasMembre' => 'La carte n\'a pas été créée : l\'inscription n\'est pas acceptée, ou elle a pris fin.',
+			'carteMembre.echec.tropDeCartes' => 'Trop de cartes créées dans l\'heure. Réessayez dans une heure.',
+			'carteMembre.echec.panne' => 'Le serveur n\'a pas confirmé la carte. Réessayez.',
+			'carteMembre.echec.rendu' => 'La carte n\'a pas pu être dessinée. Rechargez la page, puis réessayez.',
+			'carteMembre.echec.impression' => 'Le navigateur n\'a pas ouvert l\'impression. Téléchargez la carte, puis imprimez-la.',
+			'carteMembre.echec.telechargement' => 'La carte n\'a pas été téléchargée. Réessayez.',
+			'carteMembre.echec.partage' => 'Le partage n\'a pas abouti. Enregistrez l\'image, puis envoyez-la.',
+			'carteMembre.carte.roles.eleve' => 'Élève',
+			'carteMembre.carte.roles.eleveFille' => 'Élève',
+			'carteMembre.carte.roles.tuteur' => 'Tuteur',
+			'carteMembre.carte.roles.tutrice' => 'Tutrice',
+			'carteMembre.carte.roles.enseignant' => 'Enseignant',
+			'carteMembre.carte.roles.enseignante' => 'Enseignante',
+			'carteMembre.carte.roles.equipe' => 'Équipe',
+			'carteMembre.carte.roles.comptable' => 'Comptable',
+			'carteMembre.carte.roles.comptableFemme' => 'Comptable',
+			'carteMembre.carte.roles.controleur' => 'Contrôleur',
+			'carteMembre.carte.roles.controleuse' => 'Contrôleuse',
+			'carteMembre.carte.roles.direction' => 'Direction',
+			'carteMembre.carte.matricule' => 'Matricule',
+			'carteMembre.carte.verifier' => 'Vérifiez cette carte',
+			'carteMembre.carte.scanner' => 'Scannez le code, ou saisissez-le sur',
+			'carteMembre.carte.depuis' => 'Membre depuis',
+			'carteMembre.carte.jusquAu' => 'Valable jusqu\'au',
+			'carteMembre.carte.mois' => ({required Object mois, required Object annee}) => '${mois} ${annee}',
+			'carteMembre.carte.date' => ({required Object jour, required Object mois, required Object annee}) => '${jour} ${mois} ${annee}',
+			'carteMembre.carte.membre' => 'Membre de Rewayah Academy',
+			'carteMembre.feuille.titre' => 'Carte de membre à découper',
+			'carteMembre.feuille.decouper' => 'Découpez le long des repères.',
+			'carteMembre.feuille.plier' => 'Pliez au milieu, le dessin à l\'extérieur.',
+			'carteMembre.feuille.coller' => 'Collez les deux faces.',
+			'carteMembre.feuille.regle' => 'Ce trait mesure 5 cm. Sinon, imprimez à 100 %.',
 			'paieExamen.enseignant.contester' => 'Je conteste la paie de cette séance',
 			'paieExamen.enseignant.jusquAu' => ({required Object date}) => 'Vous pouvez contester la paie de cette séance jusqu\'au ${date}.',
 			'paieExamen.enseignant.contestee' => ({required Object date}) => 'Vous avez contesté la paie de cette séance le ${date}. La direction relit vos heures d\'entrée et de sortie mesurées par la salle, puis décide.',

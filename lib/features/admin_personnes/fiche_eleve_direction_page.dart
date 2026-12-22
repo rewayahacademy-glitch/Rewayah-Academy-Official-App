@@ -57,6 +57,7 @@ import '../../core/widgets/status_pill.dart';
 import '../admin_admissions/ligne_whatsapp_direction.dart';
 import '../admin_admissions/reponses_admission.dart';
 import '../candidature/onglet_dossier.dart' show Depliant;
+import '../carte_membre/ligne_carte_membre.dart';
 import '../foyer/fiche_eleve_page.dart' show ColonnesFiche, SurfaceFiche;
 import '../foyer/photo_eleve.dart';
 import '../inscription/questionnaire/interludes_onboarding.dart'
@@ -218,6 +219,11 @@ class _Corps extends ConsumerWidget {
           key: const ValueKey<String>('fiche-eleve-fiche-partage'),
           libelle: t.fichePartage.lienDossier,
           onPress: () => context.push(RoutesGestionEleves.fichePour(f.id)),
+        ),
+        LienCarteMembre(
+          personneId: f.id,
+          onPress: () =>
+              context.push(RoutesGestionEleves.carteMembrePour(f.id)),
         ),
         Ecart.vXxl,
         _SectionPresences(fiche: f),

@@ -30,6 +30,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/selecteur_theme.dart';
 import '../../core/widgets/setting_row.dart';
+import '../carte_membre/ligne_carte_membre.dart';
 import '../foyer/photo_eleve.dart';
 import '../nos_enseignants/ligne_nos_enseignants.dart';
 import '../nos_enseignants/routes_nos_enseignants.dart';
@@ -166,6 +167,10 @@ class _ComptePageState extends ConsumerState<ComptePage> {
         },
         sections: <SectionCompte, List<LigneRubrique>>{
           SectionCompte.monEspace: <LigneRubrique>[
+            ?ligneCarteMembre(
+              ref,
+              onPress: () => unawaited(context.push(Routes.compteCarte)),
+            ),
             // BIBLIO-LECTURE : pour qui peut ouvrir la Bibliotheque.
             if (projection.afficheBibliotheque)
               LigneRubrique(

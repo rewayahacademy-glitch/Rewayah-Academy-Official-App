@@ -199,8 +199,13 @@ class _PeintreMedaillon extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const double haut = PiedMedaillon.depassement;
+    // Sur un fond violet profond, la bande et l'anneau s'y perdraient : encre.
     final Paint profond = Paint()
-      ..color = AppPaletteFiche.violetProfond.background;
+      ..color =
+          (fond == AppPaletteFiche.violetProfond
+                  ? AppPaletteFiche.encre
+                  : AppPaletteFiche.violetProfond)
+              .background;
     canvas.drawRect(Rect.fromLTRB(0, haut, size.width, size.height), profond);
     final Offset centre = Offset(size.width / 2, haut - 3);
     canvas
@@ -356,13 +361,21 @@ class _PeintreBillet extends CustomPainter {
 /// l'annee des affiches (« 2027 »), depuis le debut de la ligne.
 class BandeSituation extends StatelessWidget {
   /// Cree la bande.
-  const BandeSituation({required this.texte, required this.style, super.key});
+  const BandeSituation({
+    required this.texte,
+    required this.style,
+    this.couleur = AppPaletteFiche.lavande,
+    super.key,
+  });
 
   /// Le mot de la situation.
   final String texte;
 
-  /// Son style (encre sur lavande).
+  /// Son style, sans couleur : elle vient de [couleur].
   final TextStyle style;
+
+  /// Le fond de la bande et l'encre posee dessus.
+  final AppColorPair couleur;
 
   /// L'inclinaison, en radians (environ 2 degres).
   static const double inclinaison = -0.035;
@@ -379,7 +392,7 @@ class BandeSituation extends StatelessWidget {
         Directionality.of(context),
       ),
       child: DecoratedBox(
-        decoration: AppPaletteFiche.lavande.decoration(),
+        decoration: couleur.decoration(),
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
             AppSpacing.lg,
@@ -387,11 +400,7 @@ class BandeSituation extends StatelessWidget {
             AppSpacing.xl,
             AppSpacing.xs,
           ),
-          child: Text(
-            texte,
-            key: cle,
-            style: AppPaletteFiche.lavande.applyTo(style),
-          ),
+          child: Text(texte, key: cle, style: couleur.applyTo(style)),
         ),
       ),
     );
@@ -409,6 +418,7 @@ class TitreAjuste extends StatelessWidget {
     this.texte, {
     required this.styles,
     this.lignes = 2,
+    this.hauteurMax = double.infinity,
     super.key,
   });
 
@@ -420,6 +430,9 @@ class TitreAjuste extends StatelessWidget {
 
   /// Le nombre de lignes au-dela duquel on passe a la taille suivante.
   final int lignes;
+
+  /// La hauteur au-dela de laquelle on passe a la taille suivante.
+  final double hauteurMax;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -463,7 +476,10 @@ class TitreAjuste extends StatelessWidget {
       textDirection: sens,
       maxLines: sansLimite ? null : lignes,
     )..layout(maxWidth: largeur);
-    bool tient = !mesure.didExceedMaxLines && mesure.width <= largeur;
+    bool tient =
+        !mesure.didExceedMaxLines &&
+        mesure.width <= largeur &&
+        (sansLimite || mesure.height <= hauteurMax);
     mesure.dispose();
     for (final String morceau in variante.split(' ')) {
       if (!tient) break;

@@ -1452,6 +1452,12 @@ abstract final class AppPaletteFiche {
     onBackground: Color(0xFFFFFFFF),
   );
 
+  /// L'encre comme fond : la carte de membre de la direction.
+  static const AppColorPair encre = AppColorPair(
+    background: Color(0xFF110E20),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
   /// L'encre douce posee sur le violet profond (les reseaux, la mention).
   static const AppInkColor lavandeSurProfond = AppInkColor(Color(0xFFDCCAFD));
 

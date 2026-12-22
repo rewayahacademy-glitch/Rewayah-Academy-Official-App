@@ -36,6 +36,7 @@ import '../../core/widgets/pastille_financiere.dart';
 import '../../core/widgets/selecteur_couleur_profil.dart';
 import '../../core/widgets/skeleton.dart';
 import '../appareils/liste_appareils_eleve.dart' show EncartAppareils;
+import '../carte_membre/ligne_carte_membre.dart';
 import '../compte/ligne_matricule.dart';
 import 'finances_foyer.dart';
 import 'foyer_page.dart';
@@ -624,6 +625,11 @@ class ParametresEleve extends ConsumerWidget {
             libelle: t.ficheEleve.lignes.informations,
             legende: t.ficheEleve.lignes.informationsLegende,
             onPress: () => onAller(sousPage('informations')),
+          ),
+          ?ligneCarteMembre(
+            ref,
+            personneId: profil.eleveId,
+            onPress: () => onAller(sousPage('carte')),
           ),
           LigneRubrique(
             icone: AppIcons.lecon,

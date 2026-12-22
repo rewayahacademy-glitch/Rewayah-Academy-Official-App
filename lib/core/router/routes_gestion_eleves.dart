@@ -25,6 +25,10 @@ abstract final class RoutesGestionEleves {
   /// Capacite : `eleves.voir`.
   static const String ficheEleve = '/admin/eleves/:eleveId/fiche';
 
+  /// La carte de membre d'une personne, depuis son dossier (eleve, tuteur,
+  /// enseignant, equipe). Le serveur decide de qui la direction peut l'ouvrir.
+  static const String carteMembre = '/admin/membres/:profilId/carte';
+
   /// La page Familles. Capacite : `eleves.voir`.
   static const String familles = '/admin/familles';
 
@@ -106,6 +110,10 @@ abstract final class RoutesGestionEleves {
   /// L'adresse de la fiche a imprimer ou a partager d'un eleve.
   static String fichePour(String eleveId) =>
       '$eleves/${Uri.encodeComponent(eleveId)}/fiche';
+
+  /// L'adresse de la carte de membre de [profilId].
+  static String carteMembrePour(String profilId) =>
+      '/admin/membres/${Uri.encodeComponent(profilId)}/carte';
 
   /// L'adresse de la page d'une famille.
   static String famillePour(String foyerId) =>

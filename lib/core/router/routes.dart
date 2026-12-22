@@ -419,7 +419,7 @@ abstract final class Routes {
   static String ficheElevePour(String eleveId) => '$tuteurFoyer/$eleveId';
 
   /// Une sous-page de la fiche : `informations`, `inscription`, `interface`,
-  /// `camera`, `acces`, `finances`, `mouvements` ou `appareils`.
+  /// `camera`, `acces`, `finances`, `mouvements`, `appareils` ou `carte`.
   static String ficheEleveSousPage(String eleveId, String segment) =>
       '${ficheElevePour(eleveId)}/$segment';
 
@@ -434,6 +434,7 @@ abstract final class Routes {
     'finances',
     'mouvements',
     'appareils',
+    'carte',
   ];
 
   /// Appairage d'un appareil pour un eleve donne.
@@ -543,6 +544,7 @@ abstract final class Routes {
     'consentements',
     'mes-donnees',
     'sorties',
+    'carte',
   ];
 
   /// Ancienne page des preferences du titulaire (PROFILS P2) : les
@@ -1593,6 +1595,10 @@ abstract final class Routes {
   /// Securite de la direction : la double verification (MFA-DIRECTION,
   /// 03/11/2026).
   static const String compteSecurite = '/compte/securite';
+
+  /// La carte de membre de la personne connectee. Le tuteur la rejoint sous
+  /// `/tuteur/compte`.
+  static const String compteCarte = '/compte/carte';
 
   /// Mes donnees : la copie de ses donnees et la demande de suppression du
   /// compte (CPT-SUPPR-EXPORT). Le tuteur la rejoint sous `/tuteur/compte`.

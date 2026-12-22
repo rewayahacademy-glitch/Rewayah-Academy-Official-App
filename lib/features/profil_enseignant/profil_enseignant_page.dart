@@ -41,6 +41,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pays_enseignant.dart' show nomPaysDansLaLangue;
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../carte_membre/ligne_carte_membre.dart';
 import '../code_conduite/code_conduite.dart';
 import '../compte/donnees_compte.dart' show identiteTitulaireProvider;
 import '../compte/espaces_compte.dart';
@@ -299,6 +300,10 @@ class ProfilEnseignantPage extends ConsumerWidget {
                   unawaited(context.push(Routes.enseignantProfilIdentite)),
             ),
           ?publication,
+          ?ligneCarteMembre(
+            ref,
+            onPress: () => unawaited(context.push(Routes.compteCarte)),
+          ),
           // SUIVI-ATTENTE (S4), H21 : « Ma bio et ma fiche », ce que les
           // familles lisent de l'enseignant, tant que le reglage est branche.
           if (ref.watch(portPresentationEnseignantProvider) != null)

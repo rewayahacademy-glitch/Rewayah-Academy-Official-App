@@ -232,6 +232,13 @@ void main() {
 
   test('un texte de 6 points tient sa taille sur la carte', () {
     expect(FormatPage.carte.texte(6), closeTo(21.17, 0.01));
-    expect(FormatPage.carte.echellePour(600) * 856, closeTo(2022, 1));
+    for (final FormatPage f in <FormatPage>[FormatPage.carte, FormatPage.a4]) {
+      for (final double ppp in <double>[127, 300, 600]) {
+        final double e = f.echellePour(ppp);
+        expect(e * f.unitesParMm * 25.4, greaterThanOrEqualTo(ppp - 0.001));
+        expect(f.taille.width * e % 1, 0, reason: 'largeur entiere');
+        expect(f.taille.height * e % 1, 0, reason: 'hauteur entiere');
+      }
+    }
   });
 }

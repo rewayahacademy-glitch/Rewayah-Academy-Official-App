@@ -23053,6 +23053,126 @@
       "mention": "REWAYAH ACADEMY LTD, institution immatriculée au Royaume-Uni, n° 16624644"
     }
   },
+  "carteMembre": {
+    "ligne": "Ma carte de membre",
+    "ligneDetail": "La voir, l'imprimer, la partager",
+    "lignePersonne": "Carte de membre",
+    "lignePersonneDetail": "La voir, l'imprimer, la télécharger",
+    "titre": "Ma carte de membre",
+    "titrePersonne": "Carte {dePrenom}",
+    "titreRepli": "Carte de membre",
+    "sansDonnees": "La carte n'a pas pu être chargée",
+    "aucune": {
+      "titre": "Pas encore de carte",
+      "phrase": "La carte de membre se crée quand l'inscription est acceptée et le compte actif.",
+      "retour": "Revenir en arrière"
+    },
+    "espaces": {
+      "eleve": "Élève",
+      "tuteur": "Tuteur",
+      "enseignant": "Enseignant",
+      "equipe": "Équipe",
+      "direction": "Direction"
+    },
+    "etat": {
+      "creee": "Créée le {creee}. Valable jusqu'au {fin}.",
+      "aRefaire": "Le nom ou le rôle a changé depuis cette carte. Refaites-la pour qu'elle dise vrai.",
+      "pasCreee": "Votre carte n'est pas encore créée. En voici l'aperçu.",
+      "pasCreeePersonne": "La carte {dePrenom} n'est pas encore créée. En voici l'aperçu.",
+      "pasCreeeEnfant": "Ta carte n'est pas encore créée. Ton tuteur peut la créer depuis son compte."
+    },
+    "choix": {
+      "langue": "Langue de la carte",
+      "photo": "Mettre la photo",
+      "photoDetail": "Sans photo, la porte de l'académie prend sa place.",
+      "sansPhoto": "Aucune photo sur ce profil : la porte de l'académie prend sa place."
+    },
+    "langues": {
+      "fr": "Français",
+      "en": "English",
+      "ar": "العربية"
+    },
+    "actions": {
+      "creer": "Créer la carte",
+      "telecharger": "Télécharger",
+      "imprimer": "Imprimer",
+      "partager": "Partager",
+      "enregistrer": "Enregistrer l'image",
+      "refaire": "Refaire la carte",
+      "annuler": "Annuler la carte"
+    },
+    "papier": "Le PDF a la taille exacte d'une carte bancaire, recto et verso. L'impression donne une feuille A4 à découper et à plier.",
+    "refaire": {
+      "titre": "Refaire la carte",
+      "consequence": "L'ancienne carte ne sera plus valable : en la scannant, on lira qu'elle a été remplacée."
+    },
+    "annuler": {
+      "titre": "Annuler cette carte ?",
+      "consequence": "En la scannant, on lira qu'elle est annulée. Une carte annulée ne revient pas ; une nouvelle peut être créée."
+    },
+    "partage": {
+      "titre": "L'image à partager",
+      "adulte": "Le nom, le rôle et le matricule, sans le code de vérification.",
+      "mineur": "Le prénom seulement : ni photo, ni nom de famille, ni matricule, ni code.",
+      "carre": "Carrée",
+      "vertical": "Verticale",
+      "texte": "Membre de Rewayah Academy"
+    },
+    "apercu": {
+      "recto": "Recto de la carte {dePrenom}",
+      "verso": "Verso de la carte : le code à scanner",
+      "image": "Image à partager {dePrenom}"
+    },
+    "fait": {
+      "creee": "Carte créée.",
+      "annulee": "Carte annulée.",
+      "telechargee": "Carte téléchargée.",
+      "impression": "La fenêtre d'impression est ouverte. Gardez la taille réelle (100 %).",
+      "partagee": "Image partagée.",
+      "enregistree": "Image enregistrée."
+    },
+    "echec": {
+      "acces": "Cette carte n'est pas la vôtre : elle n'a pas été créée.",
+      "pasMembre": "La carte n'a pas été créée : l'inscription n'est pas acceptée, ou elle a pris fin.",
+      "tropDeCartes": "Trop de cartes créées dans l'heure. Réessayez dans une heure.",
+      "panne": "Le serveur n'a pas confirmé la carte. Réessayez.",
+      "rendu": "La carte n'a pas pu être dessinée. Rechargez la page, puis réessayez.",
+      "impression": "Le navigateur n'a pas ouvert l'impression. Téléchargez la carte, puis imprimez-la.",
+      "telechargement": "La carte n'a pas été téléchargée. Réessayez.",
+      "partage": "Le partage n'a pas abouti. Enregistrez l'image, puis envoyez-la."
+    },
+    "carte": {
+      "roles": {
+        "eleve": "Élève",
+        "eleveFille": "Élève",
+        "tuteur": "Tuteur",
+        "tutrice": "Tutrice",
+        "enseignant": "Enseignant",
+        "enseignante": "Enseignante",
+        "equipe": "Équipe",
+        "comptable": "Comptable",
+        "comptableFemme": "Comptable",
+        "controleur": "Contrôleur",
+        "controleuse": "Contrôleuse",
+        "direction": "Direction"
+      },
+      "matricule": "Matricule",
+      "verifier": "Vérifiez cette carte",
+      "scanner": "Scannez le code, ou saisissez-le sur",
+      "depuis": "Membre depuis",
+      "jusquAu": "Valable jusqu'au",
+      "mois": "{mois} {annee}",
+      "date": "{jour} {mois} {annee}",
+      "membre": "Membre de Rewayah Academy"
+    },
+    "feuille": {
+      "titre": "Carte de membre à découper",
+      "decouper": "Découpez le long des repères.",
+      "plier": "Pliez au milieu, le dessin à l'extérieur.",
+      "coller": "Collez les deux faces.",
+      "regle": "Ce trait mesure 5 cm. Sinon, imprimez à 100 %."
+    }
+  },
   "paieExamen": {
     "enseignant": {
       "contester": "Je conteste la paie de cette séance",
