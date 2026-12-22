@@ -26,7 +26,10 @@ laisse partir dès que la phrase y est.
 **Décidé par le directeur, le 22/12/2026.** À la question « La carte doit-elle être débitée dès la demande, ou seulement au premier cours ? », il a répondu :
 « **Dès la demande, sinon on peut pas affecter un prof** ». L'application ne change pas ; ce sont les textes qui changent. Ne plus reposer la question.
 
-**Qui le fait** : la session « Lancement final DY Academy », qui fait les mises en ligne depuis le 22/12 (cette session-ci n'a pas pu lui écrire ; le directeur lui
-donne la consigne). Vérifié de nouveau sur la version en ligne `23f8b7f97` : les deux
+**Qui le fait** : la session « Lancement final DY Academy », qui fait les mises en ligne depuis le 22/12 (cette session-ci n'a pas pu lui écrire, essayé deux fois,
+à 17 h 11 et à 20 h 25 UTC : « resource was not found » ; ne pas réessayer, le directeur lui donne la consigne, ou dit oui à cette session-ci). Vérifié de nouveau sur la version en ligne `23f8b7f97` : les deux
 changements s'appliquent sans conflit, 203 tests réussis avant et après, la phrase est sur l'accueil, les tarifs, « Comment ça marche » et la page des familles.
 Les textes juridiques sont aussi dans l'application (`textes_juridiques.dart`, version 2026-11-v2) : nouvelle version à faire relire par le directeur.
+
+**Relu le 22/12 à 20 h 10 UTC** : le site en ligne dit toujours « Rien n'est facturé avant l'ouverture de la classe ». Le dossier du site n'a pas changé entre
+`23f8b7f97` et `945d6baa2` (`main`) : la correction s'y pose telle quelle.
