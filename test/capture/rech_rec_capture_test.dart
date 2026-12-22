@@ -26,7 +26,6 @@ import 'package:rewayah_academy/features/demo/recherche/resolution_ra_demo.dart'
 import 'package:rewayah_academy/features/recherche/domaines/familles_eleves/moteur_personnes.dart';
 import 'package:rewayah_academy/features/recherche/domaines/familles_eleves/port_resolution_ra.dart';
 import 'package:rewayah_academy/features/recherche/domaines/finance_communications/moteur_fils.dart';
-import 'package:rewayah_academy/features/recherche/domaines/finance_communications/moteur_finances.dart';
 import 'package:rewayah_academy/features/recherche/ecran/ecran_recherche.dart'
     show cleChampRecherche;
 
@@ -34,6 +33,7 @@ import '../router/support_routeur.dart' show sessionActive, surchargesRouteur;
 import '../support/demo/communications/com_studio_demo.dart';
 import '../support/demo/comptable/encaissements_demo.dart';
 import '../support/demo/mode_demonstration.dart';
+import '../support/demo/recherche/moteur_finances.dart';
 import '../support/demo/repere_demonstration.dart';
 import '../support/harnais.dart';
 import 'outil_capture.dart';

@@ -245,8 +245,12 @@ String? deciderRedirection({
         }
         if (cheminDemande == Routes.connexion) {
           final String? cible = cheminRetourValide(retour);
-          if (cible != null &&
-              _dansLeSousArbre(Uri.parse(cible).path, Routes.lecture)) {
+          // LG-10 (22/12/2026) : le lien d'un courriel (l'entretien, une
+          // conversation) mene ou il promet, pas a l'accueil du candidat.
+          final String? chemin = cible == null ? null : Uri.parse(cible).path;
+          if (chemin != null &&
+              (_dansLeSousArbre(chemin, Routes.lecture) ||
+                  _dansLeSousArbre(chemin, Routes.attente))) {
             return cible;
           }
         }
