@@ -862,6 +862,7 @@ li, dd { text-wrap: wrap; }
 .contact-ligne h2 { font-size: var(--t-moyen); line-height: 1.2; }
 .contact-ligne .section-links { margin-top: var(--e-2); }
 .contact-ligne .lien-fleche > span { font-size: var(--t-moyen); font-family: var(--police-titre); font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+@media (max-width: 599px) { .contact-ligne .lien-fleche > span { font-size: clamp(15px, 4.4vw, 18px); } }
 @media (min-width: 600px) {
   .contact-ligne { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--e-6); align-items: baseline; }
   .contact-ligne h2 { grid-column: 1 / span 4; }
@@ -972,6 +973,10 @@ li, dd { text-wrap: wrap; }
 .site-footer .brand img { width: 180px; }
 .footer-identity { display: grid; gap: var(--e-4); align-content: start; justify-items: start; }
 .pied-accroche { margin: 0; max-width: 30ch; color: var(--sur-pied-doux); font-size: var(--t-corps); line-height: 1.5; text-wrap: balance; }
+.site-footer .pied-whatsapp { gap: var(--e-3); min-height: 48px; color: var(--sur-pied); font-size: var(--t-corps); font-weight: 600; line-height: 1.35; }
+.pied-whatsapp svg { flex: none; width: 28px; height: 28px; }
+.pied-whatsapp__texte { display: grid; }
+.pied-whatsapp bdi { font-weight: 400; white-space: nowrap; }
 .footer-title { font-weight: 700; font-size: var(--t-corps); }
 .pied-volet > summary { list-style: none; }
 .pied-volet > summary::-webkit-details-marker { display: none; }

@@ -1752,9 +1752,13 @@
      "id": "support",
      "title": "Como contactar o apoio?",
      "paragraphs": [
-      "Para um problema de acesso ou uma questão sobre o seu espaço, escreva para support@rewayahacademy.com."
+      "Para um problema de acesso ou uma questão sobre o seu espaço, escreva-nos pelo WhatsApp para o +44 20 4620 6465, ou para support@rewayahacademy.com."
      ],
      "links": [
+      {
+       "label": "Escrever pelo WhatsApp",
+       "href": "https://wa.me/442046206465"
+      },
       {
        "label": "Escrever ao apoio",
        "href": "mailto:support@rewayahacademy.com"
@@ -1868,10 +1872,23 @@
   },
   "/fr/contact": {
    "title": "Contactar a Rewayah Academy",
-   "description": "Os contactos da Rewayah Academy para as questões gerais, o apoio, o recrutamento e a faturação.",
+   "description": "Como contactar a Rewayah Academy: o número oficial de WhatsApp e os endereços para o apoio, o recrutamento e a faturação.",
    "h1": "Contactar a Rewayah Academy",
-   "intro": "Escolha o endereço que corresponde ao seu pedido.",
+   "intro": "Escreva-nos pelo WhatsApp, ou escolha o endereço que corresponde ao seu pedido.",
    "sections": [
+    {
+     "id": "whatsapp",
+     "title": "WhatsApp",
+     "paragraphs": [
+      "Para uma questão sobre as aulas, a inscrição ou o pagamento: +44 20 4620 6465."
+     ],
+     "links": [
+      {
+       "label": "Escrever pelo WhatsApp",
+       "href": "https://wa.me/442046206465"
+      }
+     ]
+    },
     {
      "id": "general",
      "title": "Questão geral ou institucional",
@@ -1928,13 +1945,13 @@
      "id": "limites",
      "title": "Como nos contactar",
      "paragraphs": [
-      "Respondemos por e-mail. Não há número de telefone nem WhatsApp."
+      "Respondemos por escrito, pelo WhatsApp e por e-mail."
      ]
     }
    ],
    "cta": {
-    "label": "Escrever com uma questão geral",
-    "href": "mailto:contact@rewayahacademy.com"
+    "label": "Escrever pelo WhatsApp",
+    "href": "https://wa.me/442046206465"
    },
    "indexable": true,
    "status": "ready"

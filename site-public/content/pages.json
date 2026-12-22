@@ -37,6 +37,10 @@
       "support": "support@rewayahacademy.com",
       "recruitment": "recrutement@rewayahacademy.com",
       "billing": "invoices@rewayahacademy.com"
+    },
+    "whatsapp": {
+      "label": "+44 20 4620 6465",
+      "href": "https://wa.me/442046206465"
     }
   },
   "pages": {
@@ -1775,9 +1779,13 @@
           "id": "support",
           "title": "Comment contacter l'assistance ?",
           "paragraphs": [
-            "Pour un problème d'accès ou une question sur votre espace, écrivez à support@rewayahacademy.com."
+            "Pour un problème d'accès ou une question sur votre espace, écrivez-nous sur WhatsApp au +44 20 4620 6465, ou à support@rewayahacademy.com."
           ],
           "links": [
+            {
+              "label": "Écrire sur WhatsApp",
+              "href": "https://wa.me/442046206465"
+            },
             {
               "label": "Écrire à l'assistance",
               "href": "mailto:support@rewayahacademy.com"
@@ -1891,10 +1899,23 @@
     },
     "/fr/contact": {
       "title": "Contacter Rewayah Academy",
-      "description": "Les coordonnées de Rewayah Academy pour les questions générales, l'assistance, le recrutement et la facturation.",
+      "description": "Les coordonnées de Rewayah Academy : le numéro WhatsApp officiel, et les adresses pour l'assistance, le recrutement et la facturation.",
       "h1": "Contacter Rewayah Academy",
-      "intro": "Choisissez l'adresse correspondant à votre demande.",
+      "intro": "Écrivez-nous sur WhatsApp, ou choisissez l'adresse qui correspond à votre demande.",
       "sections": [
+        {
+          "id": "whatsapp",
+          "title": "WhatsApp",
+          "paragraphs": [
+            "Pour une question sur les cours, l'inscription ou le paiement : +44 20 4620 6465."
+          ],
+          "links": [
+            {
+              "label": "Écrire sur WhatsApp",
+              "href": "https://wa.me/442046206465"
+            }
+          ]
+        },
         {
           "id": "general",
           "title": "Question générale ou institutionnelle",
@@ -1951,13 +1972,13 @@
           "id": "limites",
           "title": "Comment nous joindre",
           "paragraphs": [
-            "Nous répondons par e-mail. Il n'y a pas de numéro de téléphone ni de WhatsApp."
+            "Nous répondons par écrit, sur WhatsApp et par e-mail."
           ]
         }
       ],
       "cta": {
-        "label": "Écrire pour une question générale",
-        "href": "mailto:contact@rewayahacademy.com"
+        "label": "Écrire sur WhatsApp",
+        "href": "https://wa.me/442046206465"
       },
       "indexable": true,
       "status": "ready"

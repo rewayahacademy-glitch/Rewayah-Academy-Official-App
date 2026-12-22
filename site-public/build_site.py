@@ -75,6 +75,10 @@ REQUIRED = {
 APP_LINKS = {"/connexion"}
 # Formule institutionnelle publiable telle quelle (registre de marque M-19, 29/09 et 14/10/2026).
 PIED_ACCROCHE = "Rewayah Academy enseigne le Coran en ligne depuis le 1er mai 2024."
+# Le numero WhatsApp officiel (directeur, 22/12/2026). L'application le porte dans lib/core/marque/contact_academie.dart.
+WHATSAPP = {"label": "+44\u00a020\u00a04620\u00a06465", "href": "https://wa.me/442046206465"}
+# Phosphor 2.1.1, « whatsapp-logo », plein : la famille d'icones des publications.
+ICONE_WHATSAPP = ('<svg aria-hidden="true" viewBox="0 0 256 256" width="24" height="24" fill="currentColor"><path d="M152.58,145.23l23,11.48A24,24,0,0,1,152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155ZM232,128A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-40,24a8,8,0,0,0-4.42-7.16l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88A40,40,0,0,0,192,152Z"/></svg>')
 
 NAV = (
     ("Cours", "/fr/cours"),
@@ -256,6 +260,8 @@ def load_content() -> tuple[dict[str, dict], dict]:
     }
     if set(site["contacts"].values()) != expected_contacts:
         raise ValueError("Public contacts differ from the four approved aliases")
+    if site.get("whatsapp") != WHATSAPP:
+        raise ValueError("The WhatsApp number differs from the approved one")
     social = site.get("social_links")
     if not isinstance(social, list) or {item.get("href") for item in social} != {
         "https://www.facebook.com/share/1CVee2teiN/",
@@ -1572,6 +1578,8 @@ def donnees_structurees(origin: str) -> str:
                     "https://www.facebook.com/share/1CVee2teiN/",
                     "https://www.instagram.com/rewayahacademy/",
                 ],
+                "contactPoint": {"@type": "ContactPoint", "contactType": "customer service",
+                                 "telephone": "+44-20-4620-6465", "url": WHATSAPP["href"]},
             },
             {
                 "@type": "WebSite",
@@ -1795,7 +1803,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
   </main>
   {simulator}
   <footer class="site-footer"><div class="pied-calques" aria-hidden="true"><div class="pied-carte"><span class="pied-carte__points"></span></div><span class="pied-symbole"></span></div><div class="site-footer__inner">
-     <div class="footer-identity"><a class="brand" href="/fr/" aria-label="Rewayah Academy, accueil"><img src="{ASSETS}/{LOGO["horizontal-encre"][0] if jour else "logo-horizontal-white.svg"}" width="1027" height="287" alt=""></a><p class="pied-accroche">{esc(PIED_ACCROCHE)}</p></div>
+     <div class="footer-identity"><a class="brand" href="/fr/" aria-label="Rewayah Academy, accueil"><img src="{ASSETS}/{LOGO["horizontal-encre"][0] if jour else "logo-horizontal-white.svg"}" width="1027" height="287" alt=""></a><p class="pied-accroche">{esc(PIED_ACCROCHE)}</p><a class="pied-whatsapp" href="{WHATSAPP["href"]}">{ICONE_WHATSAPP}<span class="pied-whatsapp__texte"><span>Écrivez-nous sur WhatsApp</span> <bdi dir="ltr">{WHATSAPP["label"]}</bdi></span></a></div>
     <details class="pied-volet pied-volet--liens" open><summary class="footer-title">Découvrir</summary><nav aria-label="Découvrir Rewayah"><ul>{discovery_links}</ul></nav></details>
     <details class="pied-volet pied-volet--legal" open><summary class="footer-title">Informations légales</summary><div class="pied-legal"><nav class="footer-legal" aria-label="Navigation légale"><ul>{footer_links}</ul></nav>
       <div class="pied-societe"><p><span>REWAYAH ACADEMY LTD</span> <span>Société\u00a0n°\u00a016624644</span></p><address><span>71-75 Shelton Street</span> <span>Covent Garden, London</span> <span>WC2H 9JQ, Royaume-Uni</span></address><p>{anchor(academy_facebook['label'], academy_facebook['href'])}</p><p>{anchor(academy_instagram['label'], academy_instagram['href'])}</p><p>{anchor(author_facebook['label'], author_facebook['href'])}</p><p class="pied-credit"><span>Français</span> <span>{esc(site['author_credit'])}</span></p></div></div></details>

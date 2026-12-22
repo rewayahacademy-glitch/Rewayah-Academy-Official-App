@@ -1752,9 +1752,13 @@
      "id": "support",
      "title": "¿Cómo contactar con el soporte?",
      "paragraphs": [
-      "Para un problema de acceso o una pregunta sobre su espacio, escriba a support@rewayahacademy.com."
+      "Para un problema de acceso o una pregunta sobre su espacio, escríbanos por WhatsApp al +44 20 4620 6465, o a support@rewayahacademy.com."
      ],
      "links": [
+      {
+       "label": "Escribir por WhatsApp",
+       "href": "https://wa.me/442046206465"
+      },
       {
        "label": "Escribir al soporte",
        "href": "mailto:support@rewayahacademy.com"
@@ -1868,10 +1872,23 @@
   },
   "/fr/contact": {
    "title": "Contactar con Rewayah Academy",
-   "description": "Los datos de contacto de Rewayah Academy para las preguntas generales, el soporte, el reclutamiento y la facturación.",
+   "description": "Cómo contactar con Rewayah Academy: el número oficial de WhatsApp y las direcciones para el soporte, el reclutamiento y la facturación.",
    "h1": "Contactar con Rewayah Academy",
-   "intro": "Elija la dirección que corresponde a su solicitud.",
+   "intro": "Escríbanos por WhatsApp, o elija la dirección que corresponde a su solicitud.",
    "sections": [
+    {
+     "id": "whatsapp",
+     "title": "WhatsApp",
+     "paragraphs": [
+      "Para una pregunta sobre las clases, la inscripción o el pago: +44 20 4620 6465."
+     ],
+     "links": [
+      {
+       "label": "Escribir por WhatsApp",
+       "href": "https://wa.me/442046206465"
+      }
+     ]
+    },
     {
      "id": "general",
      "title": "Pregunta general o institucional",
@@ -1928,13 +1945,13 @@
      "id": "limites",
      "title": "Cómo comunicarse con nosotros",
      "paragraphs": [
-      "Respondemos por correo electrónico. No hay número de teléfono ni WhatsApp."
+      "Respondemos por escrito, por WhatsApp y por correo electrónico."
      ]
     }
    ],
    "cta": {
-    "label": "Escribir por una pregunta general",
-    "href": "mailto:contact@rewayahacademy.com"
+    "label": "Escribir por WhatsApp",
+    "href": "https://wa.me/442046206465"
    },
    "indexable": true,
    "status": "ready"

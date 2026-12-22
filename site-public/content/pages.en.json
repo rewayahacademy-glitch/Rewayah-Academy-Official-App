@@ -1752,9 +1752,13 @@
      "id": "support",
      "title": "How do I contact support?",
      "paragraphs": [
-      "For an access problem or a question about your space, write to support@rewayahacademy.com."
+      "For an access problem or a question about your space, write to us on WhatsApp at +44 20 4620 6465, or to support@rewayahacademy.com."
      ],
      "links": [
+      {
+       "label": "Write on WhatsApp",
+       "href": "https://wa.me/442046206465"
+      },
       {
        "label": "Write to support",
        "href": "mailto:support@rewayahacademy.com"
@@ -1868,10 +1872,23 @@
   },
   "/fr/contact": {
    "title": "Contact Rewayah Academy",
-   "description": "How to reach Rewayah Academy for general questions, support, recruitment and billing.",
+   "description": "How to reach Rewayah Academy: the official WhatsApp number, and the addresses for support, recruitment and billing.",
    "h1": "Contact Rewayah Academy",
-   "intro": "Choose the address that matches your request.",
+   "intro": "Write to us on WhatsApp, or choose the address that matches your request.",
    "sections": [
+    {
+     "id": "whatsapp",
+     "title": "WhatsApp",
+     "paragraphs": [
+      "For a question about classes, enrolment or payment: +44 20 4620 6465."
+     ],
+     "links": [
+      {
+       "label": "Write on WhatsApp",
+       "href": "https://wa.me/442046206465"
+      }
+     ]
+    },
     {
      "id": "general",
      "title": "General or institutional question",
@@ -1928,13 +1945,13 @@
      "id": "limites",
      "title": "How to reach us",
      "paragraphs": [
-      "We reply by e-mail. There is no phone number and no WhatsApp."
+      "We reply in writing, on WhatsApp and by e-mail."
      ]
     }
    ],
    "cta": {
-    "label": "Write with a general question",
-    "href": "mailto:contact@rewayahacademy.com"
+    "label": "Write on WhatsApp",
+    "href": "https://wa.me/442046206465"
    },
    "indexable": true,
    "status": "ready"
