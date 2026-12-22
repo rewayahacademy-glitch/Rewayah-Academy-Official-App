@@ -16,18 +16,21 @@ BEGIN EXECUTE p_sql; RETURN 'aucun'; EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE;
 
 INSERT INTO auth.users (id, email) VALUES
   (pg_temp.u('adm'), 'li-adm@test.invalid'), (pg_temp.u('mere'), 'li-mere@test.invalid'),
-  (pg_temp.u('e1'), 'li-e1@test.invalid');
+  (pg_temp.u('e1'), 'li-e1@test.invalid'), (pg_temp.u('elle'), 'li-elle@test.invalid'),
+  (pg_temp.u('lui'), 'li-lui@test.invalid');
 SELECT set_config('session_replication_role', 'replica', true);
 INSERT INTO public.households (id, primary_guardian_id, timezone) VALUES (pg_temp.u('f'), pg_temp.u('mere'), 'Europe/Paris');
 INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender) VALUES
   (pg_temp.u('adm'), 'LI-ADM-0001', 'admin', NULL, 'Direction', 'LI', 'active', 'female'),
   (pg_temp.u('mere'), 'LI-TUT-0001', 'guardian', pg_temp.u('f'), 'Amina', 'LI', 'active', 'female'),
-  (pg_temp.u('e1'), 'LI-ELV-0001', 'student', pg_temp.u('f'), 'Nour', 'LI', 'active', 'female');
+  (pg_temp.u('e1'), 'LI-ELV-0001', 'student', pg_temp.u('f'), 'Nour', 'LI', 'active', 'female'),
+  (pg_temp.u('elle'), 'LI-ENS-0001', 'teacher', NULL, 'Maryam', 'LI', 'active', 'female'),
+  (pg_temp.u('lui'), 'LI-ENS-0002', 'teacher', NULL, 'Omar', 'LI', 'active', 'male');
 INSERT INTO public.student_profiles (profile_id, student_type) VALUES (pg_temp.u('e1'), 'minor');
 INSERT INTO public.candidatures (id, type_code, profile_id, genre, nom_complet, etape, issue, source) VALUES
   (pg_temp.u('c-mere'), 'famille', pg_temp.u('mere'), 'female', 'Amina LI', 'confirmee', 'en_cours', 'lien_public'),
-  (pg_temp.u('c-elle'), 'enseignant', NULL, 'female', 'Maryam LI', 'confirmee', 'en_cours', 'lien_public'),
-  (pg_temp.u('c-lui'), 'enseignant', NULL, 'male', 'Omar LI', 'confirmee', 'en_cours', 'lien_public');
+  (pg_temp.u('c-elle'), 'enseignant', pg_temp.u('elle'), 'female', 'Maryam LI', 'confirmee', 'en_cours', 'lien_public'),
+  (pg_temp.u('c-lui'), 'enseignant', pg_temp.u('lui'), 'male', 'Omar LI', 'confirmee', 'en_cours', 'lien_public');
 INSERT INTO public.candidature_contacts (candidature_id, courriel, telephone) VALUES
   (pg_temp.u('c-mere'), 'li-mere@test.invalid', '+33600000001'),
   (pg_temp.u('c-elle'), 'li-elle@test.invalid', '+33600000002'),
