@@ -1,0 +1,132 @@
+// Une phrase de notification qui lit un parametre que la lecture ecarte retombe
+// sur sa forme vague, sans que rien ne le dise : la fermeture perdait ses
+// dates, le changement d'heure ses horaires, l'invitation dans l'equipe son
+// sens (22/12/2026). Ces tests passent par la vraie lecture d'une ligne.
+
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
+
+String _titre(String evenement, Map<String, dynamic> params) =>
+    notificationDepuis(<String, dynamic>{
+      'id': 'n1',
+      'evenement': evenement,
+      'params': params,
+      'cree_le': '2026-12-22T10:00:00Z',
+      'lu_le': null,
+      'destination': '/admin',
+    }, titrePour: contenuNotificationPour).titre;
+
+void main() {
+  setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+  test('chaque parametre lu par une phrase traverse la lecture', () {
+    final String source = File(
+      'lib/features/notifications/contenu_notification.dart',
+    ).readAsStringSync();
+    final Set<String> lus = <String>{
+      for (final RegExp forme in <RegExp>[
+        RegExp(r"params\['([a-z0-9_]+)'\]"),
+        RegExp(r"_texteParam\(\s*params,\s*'([a-z0-9_]+)'"),
+        RegExp(r"entier\('([a-z0-9_]+)'\)"),
+      ])
+        for (final RegExpMatch m in forme.allMatches(source)) m.group(1)!,
+    };
+    expect(lus.length, greaterThan(40));
+    expect(
+      lus.difference(<String>{
+        ...motsNotification,
+        ...nombresNotification,
+        ...drapeauxNotification,
+        ...formesNotification,
+      }),
+      isEmpty,
+    );
+  });
+
+  test('une fermeture dit ses dates et la premiere seance', () {
+    final String titre = _titre('fermeture_annoncee', <String, dynamic>{
+      'du': '2026-12-28',
+      'au': '2027-01-02',
+      'nombre': 3,
+      'premiere_jour': '2026-12-28',
+      'premiere_heure': '19:00',
+    });
+    expect(titre, contains('28 décembre'));
+    expect(titre, contains('2 janvier'));
+    expect(titre, contains('3'));
+    expect(titre, contains('19:00'));
+  });
+
+  test('un changement d heure dit l heure d avant et celle d apres', () {
+    final String titre = _titre('creneau_change', <String, dynamic>{
+      'motif': 'changement_heure',
+      'date_changement': '2027-03-28',
+      'portee': 'foyer',
+      'changements': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'jour_avant': 3,
+          'jour_apres': 3,
+          'avant': '19:00',
+          'apres': '20:00',
+        },
+      ],
+    });
+    expect(titre, contains('19:00'));
+    expect(titre, contains('20:00'));
+  });
+
+  test('une invitation dans l equipe se dit comme une invitation', () {
+    expect(
+      _titre('capacites_changees', <String, dynamic>{'invitation': true}),
+      t.notifications.evenements.invitationEquipe,
+    );
+  });
+
+  test('un souci de l application dit lequel et combien', () {
+    expect(
+      _titre('application_souci', <String, dynamic>{
+        'sujet': 'courriels',
+        'nombre': 4,
+      }),
+      t.alertesServeur.notifications.souciCourriels(nombre: '4'),
+    );
+  });
+
+  test('l enseignant sorti de la salle est nomme a la direction', () {
+    final String titre = _titre('enseignant_sorti_salle', <String, dynamic>{
+      'enseignant': 'Enseignant A',
+      'classe': 'An-Nour',
+      'session_id': 'x',
+    });
+    expect(titre, contains('Enseignant A'));
+    expect(titre, contains('An-Nour'));
+  });
+
+  test('un identifiant ou une liste d eleves ne traverse jamais', () {
+    final Map<String, dynamic> vus = <String, dynamic>{};
+    notificationDepuis(
+      <String, dynamic>{
+        'id': 'n1',
+        'evenement': 'classe_supprimee',
+        'params': <String, dynamic>{
+          'groupe_id': 'g-1',
+          'source_id': 's-1',
+          'eleves': <String>['e-1'],
+          'classe': 'An-Nour',
+        },
+        'cree_le': '2026-12-22T10:00:00Z',
+        'lu_le': null,
+        'destination': null,
+      },
+      titrePour: (String e, Map<String, dynamic> p) {
+        vus.addAll(p);
+        return const NotificationContenu(titre: 'x');
+      },
+    );
+    expect(vus, <String, dynamic>{'classe': 'An-Nour'});
+  });
+}
